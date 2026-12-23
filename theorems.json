@@ -32753,6 +32753,7 @@
     "dependents": [
       "ContinuousLinearMap.isStarProjection_cfc_belowGap",
       "LinearPMap.gapProjection_apply_of_eigenvector",
+      "LinearPMap.gapProjection_shiftedEnergy",
       "QuantumTheory.Transport.Topology.GappedBlochSystem.occupiedProjector_eq_cfc",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.0.LinearPMap.gapProjection_change_anchor"
     ],
@@ -32762,10 +32763,11 @@
     "compiledConsumers": [
       "ContinuousLinearMap.isStarProjection_cfc_belowGap",
       "LinearPMap.gapProjection_apply_of_eigenvector",
+      "LinearPMap.gapProjection_shiftedEnergy",
       "QuantumTheory.Transport.Topology.GappedBlochSystem.occupiedProjector_eq_cfc",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.0.LinearPMap.gapProjection_change_anchor"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -52158,7 +52160,8 @@
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hamiltonian_eq_pauliOperator",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_hamiltonian_line",
       "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.frame_spectral"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli.0.InternalSpace.sum_pauliAxis"
@@ -52181,9 +52184,10 @@
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hamiltonian_eq_pauliOperator",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_hamiltonian_line",
       "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.frame_spectral"
     ],
-    "compiledConsumerCount": 16,
+    "compiledConsumerCount": 17,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61356,6 +61360,8 @@
     "directWrapperOf": null,
     "dependents": [
       "LinearPMap.exists_eigenbasis_of_isCompactOperator_lowerResolvent",
+      "LinearPMap.gapProjection_apply_hamiltonian",
+      "LinearPMap.gapProjection_shiftedEnergy",
       "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
       "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
       "LinearPMap.lowerResolvent_isPositive",
@@ -61369,12 +61375,14 @@
     "completedMention": false,
     "compiledConsumers": [
       "LinearPMap.exists_eigenbasis_of_isCompactOperator_lowerResolvent",
+      "LinearPMap.gapProjection_apply_hamiltonian",
+      "LinearPMap.gapProjection_shiftedEnergy",
       "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
       "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
       "LinearPMap.lowerResolvent_isPositive",
       "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -62962,6 +62970,105 @@
     "reviewFindings": []
   },
   {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {m : ℝ} (hA : IsSelfAdjoint A) (hm : A.HasFormLowerBound m) {a μ : ℝ} (ha : a < m) (hμ : a < μ)\n  (hg : -(μ - a)⁻¹ ∉ spectrum ℝ (-A.lowerResolvent hA ha hm)),\n  have P := A.gapProjection hA ha hm hμ hg;\n  ∃ G,\n    ∀ (x : H),\n      Filter.Tendsto (fun t => t⁻¹ • ((if ht : 0 < t then A.heatOperator hA hm ht else 1) (P x) - P x))\n        (nhdsWithin 0 (Set.Ioi 0)) (nhds (G x))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.exists_bounded_heatDerivative_gapProjection",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.977108182._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 6,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ha",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hμ",
+        "index": 11,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hg",
+        "index": 12,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "After projection onto the occupied spectral subspace, the right strong derivative\nof heat evolution at time zero acts on all inputs by a single bounded operator. The\nunprojected heat derivative still requires its input to belong to the Hamiltonian domain.\nThis is a strong (vectorwise) limit, not an assertion of operator-norm convergence.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LinearPMap.gapProjection_shiftedEnergy",
+      "LinearPMap.tendsto_heatOperator_differenceQuotient_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m),\n  IsCompactOperator ⇑(A.lowerResolvent hA ha hm) →\n    ∃ b,\n      ∀ (i : (A.lowerResolvent hA ha hm).EigenvectorIndex),\n        (A.lowerResolvent hA ha hm) (b i) = ↑↑i.fst • b i ∧ ∃ x, ↑x = b i ∧ ↑A x = ↑(a + (↑i.fst)⁻¹) • b i",
     "standardAxioms": [
@@ -63142,6 +63249,107 @@
       "LinearPMap.isTraceClass_heatOperator_iff_of_compact_lowerResolvent",
       "LinearPMap.lowerResolvent_isPositive",
       "Real.forall_summable_exp_neg_mul_iff_card_le"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m μ : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m) (hμ : a < μ)\n  (hg : -(μ - a)⁻¹ ∉ spectrum ℝ (-A.lowerResolvent hA ha hm)) (x : ↥A.domain),\n  ∃ (hx : (A.gapProjection hA ha hm hμ hg) ↑x ∈ A.domain),\n    ↑A ⟨(A.gapProjection hA ha hm hμ hg) ↑x, hx⟩ = (A.gapProjection hA ha hm hμ hg) (↑A x)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.gapProjection_apply_hamiltonian",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.3281898394._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ha",
+        "index": 9,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hμ",
+        "index": 11,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hg",
+        "index": 12,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The occupied projection intertwines the Hamiltonian on its original domain.\nThe membership proof is explicit because the unbounded Hamiltonian cannot be applied\nto an arbitrary Hilbert-space vector.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LinearPMap.apply_sub_smul_lowerResolvent",
+      "LinearPMap.lowerResolvent_apply_shift",
+      "LinearPMap.lowerResolvent_isPositive",
+      "LinearPMap.lowerResolvent_mem_domain"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -63486,6 +63694,111 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m μ : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m) (hμ : a < μ)\n  (hg : -(μ - a)⁻¹ ∉ spectrum ℝ (-A.lowerResolvent hA ha hm)),\n  ∃ S,\n    ‖S‖ ≤ μ - a ∧\n      ∀ (x : H),\n        ∃ (hx : (A.gapProjection hA ha hm hμ hg) x ∈ A.domain),\n          ↑A ⟨(A.gapProjection hA ha hm hμ hg) x, hx⟩ - ↑a • (A.gapProjection hA ha hm hμ hg) x = S x",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.gapProjection_shiftedEnergy",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.2224785803._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ha",
+        "index": 9,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hμ",
+        "index": 11,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hg",
+        "index": 12,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The shifted energy on the entire occupied subspace is bounded by the distance from\nthe lower-resolvent anchor to the cut. In particular **every** projected vector belongs\nto the original Hamiltonian domain; neither pure-point spectrum nor a core of eigenvectors\nis required. The cutoff separates its support from the infinite-energy coordinate zero.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.exists_bounded_heatDerivative_gapProjection"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.continuousOn_belowGap",
+      "LinearPMap.apply_sub_smul_lowerResolvent",
+      "LinearPMap.lowerResolvent_isPositive",
+      "LinearPMap.lowerResolvent_mem_domain"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.exists_bounded_heatDerivative_gapProjection"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -65594,6 +65907,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LinearPMap.gapProjection_apply_hamiltonian",
       "LinearPMap.lowerResolvent_apply_of_eigenvector",
       "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
       "LinearPMap.tendsto_heatOperator_apply_zero",
@@ -65606,13 +65920,14 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LinearPMap.gapProjection_apply_hamiltonian",
       "LinearPMap.lowerResolvent_apply_of_eigenvector",
       "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
       "LinearPMap.tendsto_heatOperator_apply_zero",
       "LinearPMap.tendsto_heatOperator_differenceQuotient_zero",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.tendsto_heatGeneratorError_apply"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -65884,8 +66199,10 @@
       "LinearPMap.continuousWithinAt_heatOperator_zero_iff",
       "LinearPMap.exists_eigenbasis_of_isCompactOperator_lowerResolvent",
       "LinearPMap.forall_isTraceClass_heatOperator_iff_card_le",
+      "LinearPMap.gapProjection_apply_hamiltonian",
       "LinearPMap.gapProjection_apply_of_eigenvector",
       "LinearPMap.gapProjection_isStarProjection",
+      "LinearPMap.gapProjection_shiftedEnergy",
       "LinearPMap.heatOperator_apply_of_eigenvector",
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_le",
@@ -65910,8 +66227,10 @@
       "LinearPMap.continuousWithinAt_heatOperator_zero_iff",
       "LinearPMap.exists_eigenbasis_of_isCompactOperator_lowerResolvent",
       "LinearPMap.forall_isTraceClass_heatOperator_iff_card_le",
+      "LinearPMap.gapProjection_apply_hamiltonian",
       "LinearPMap.gapProjection_apply_of_eigenvector",
       "LinearPMap.gapProjection_isStarProjection",
+      "LinearPMap.gapProjection_shiftedEnergy",
       "LinearPMap.heatOperator_apply_of_eigenvector",
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_le",
@@ -65924,7 +66243,7 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.0.LinearPMap.gapProjection_change_anchor"
     ],
-    "compiledConsumerCount": 17,
+    "compiledConsumerCount": 19,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -65999,6 +66318,8 @@
     "dependents": [
       "LinearPMap.apply_sub_smul_lowerResolvent",
       "LinearPMap.exists_eigenbasis_of_isCompactOperator_lowerResolvent",
+      "LinearPMap.gapProjection_apply_hamiltonian",
+      "LinearPMap.gapProjection_shiftedEnergy",
       "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
       "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
       "LinearPMap.lowerResolvent_isPositive",
@@ -66010,12 +66331,14 @@
     "compiledConsumers": [
       "LinearPMap.apply_sub_smul_lowerResolvent",
       "LinearPMap.exists_eigenbasis_of_isCompactOperator_lowerResolvent",
+      "LinearPMap.gapProjection_apply_hamiltonian",
+      "LinearPMap.gapProjection_shiftedEnergy",
       "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
       "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
       "LinearPMap.lowerResolvent_isPositive",
       "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -69705,12 +70028,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -69748,6 +70068,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LinearPMap.exists_bounded_heatDerivative_gapProjection",
       "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff"
     ],
     "dependencies": [
@@ -69758,9 +70079,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LinearPMap.exists_bounded_heatDerivative_gapProjection",
       "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -105325,6 +105647,7 @@
       "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse",
       "QuantumTheory.LinearResponse.finiteLehmannTableResponse_sub_static",
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.response_at_unit_rate",
       "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable",
       "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable",
       "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_static_add_contact",
@@ -105341,6 +105664,7 @@
       "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse",
       "QuantumTheory.LinearResponse.finiteLehmannTableResponse_sub_static",
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.response_at_unit_rate",
       "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable",
       "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable",
       "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_static_add_contact",
@@ -105348,7 +105672,7 @@
       "SecondQuantization.Fermionic.Transport.tendsto_quadraticConductivity_sub_swap_sub_bastin",
       "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.unitRate_conductivity_swap"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -155666,6 +155990,7 @@
       "QuantumTheory.Models.QWZ.berryCurvature_xy_eq",
       "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature",
+      "QuantumTheory.Models.QWZ.tendsto_interbandCurrentCorrelator_sum",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_derivative_has_pauli_form",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.continuous_northConnectionDerivativeX",
@@ -155681,12 +156006,13 @@
       "QuantumTheory.Models.QWZ.berryCurvature_xy_eq",
       "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature",
+      "QuantumTheory.Models.QWZ.tendsto_interbandCurrentCorrelator_sum",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_derivative_has_pauli_form",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.continuous_northConnectionDerivativeX",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_northConnectionY"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -155701,7 +156027,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {m : ℝ} (hgap : (QuantumTheory.Models.QWZ.blochHamiltonian m).IsFermiGapped 0) (e hbar : ℝ) (n : ℕ),\n  (QuantumTheory.Models.QWZ.finiteCleanHall hgap e hbar n).hallComponent 0 1 =\n    ↑(e ^ 2 / hbar * (QuantumTheory.Models.QWZ.midpointCellArea n / (2 * Real.pi) ^ 2)) *\n      ∑ ij,\n        QuantumTheory.Models.QWZ.interbandHallWeight hgap (QuantumTheory.Models.QWZ.midpointMomentum ij) (1, 0) (0, 1)",
     "standardAxioms": [
       "Classical.choice",
@@ -155711,11 +156037,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer",
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -155737,14 +156063,18 @@
     "docString": "The finite Hall benchmark equals the midpoint quadrature of the independently\nformed dc interband weight, with measure `d²k/(2π)²` and prefactor `e²/ℏ`.\nThis identifies the spectral formula, not a thermodynamic or adiabatic limit.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Models.QWZ.tendsto_interbandCurrentCorrelator_sum"
+    ],
     "dependencies": [
       "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.tendsto_interbandCurrentCorrelator_sum"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -156455,6 +156785,66 @@
     "reviewFindings": []
   },
   {
+    "terminal": true,
+    "statement": "∀ {m : ℝ} (hgap : (QuantumTheory.Models.QWZ.blochHamiltonian m).IsFermiGapped 0) (e hbar : ℝ) (n : ℕ),\n  Filter.Tendsto\n    (fun z =>\n      ↑(e ^ 2 / hbar * (QuantumTheory.Models.QWZ.midpointCellArea n / (2 * Real.pi) ^ 2)) *\n        ∑ ij,\n          Complex.I / (2 * z) *\n            (QuantumTheory.Models.QWZ.interbandCurrentCorrelator hgap (QuantumTheory.Models.QWZ.midpointMomentum ij)\n                (1, 0) (0, 1) z -\n              QuantumTheory.Models.QWZ.interbandCurrentCorrelator hgap (QuantumTheory.Models.QWZ.midpointMomentum ij)\n                (0, 1) (1, 0) z))\n    (nhdsWithin 0 {0}ᶜ) (nhds ((QuantumTheory.Models.QWZ.finiteCleanHall hgap e hbar n).hallComponent 0 1))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.QWZ.tendsto_interbandCurrentCorrelator_sum",
+    "module": "LeanCondensedMatter.Models.QWZ",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hgap",
+        "index": 1,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Removal of the complex energy regulator at fixed grid size in the gapped, half-filled\ntwo-band model. This includes approach from the upper half-plane, without exchanging it\nwith grid refinement or invoking a many-body Kubo identity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.QWZ.energy_pos",
+      "QuantumTheory.Models.QWZ.finiteCleanHall_hallComponent_eq_interbandSum",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.tendsto_antisymm_twoPoles"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": false,
     "statement": "∀ (P : QuantumTheory.Transport.Topology.PeriodicBlochProjector QuantumTheory.Models.QWZ.reciprocalLattice),\n  Filter.Tendsto (QuantumTheory.Models.QWZ.midpointChernSum P) Filter.atTop\n    (nhds (P.chernIntegral (Set.Ico (-Real.pi) Real.pi ×ˢ Set.Ico (-Real.pi) Real.pi)))",
     "standardAxioms": [
@@ -156796,6 +157186,159 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "QuantumTheory.LinearResponse.finiteLehmannTableResponse 1 1 1\n      QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.table =\n    (3 - Complex.I) / 10 ∧\n  QuantumTheory.Transport.finiteConductivityTableValue { volume := 1, volume_pos := ⋯ } 1 1 1\n      { lehmann := QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.table, contact := 0 } =\n    -(2 + Complex.I) / 10",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.response_at_unit_rate",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "At `ω = η = ℏ = V = 1`, the retarded response and its electric-field\nnormalization are nonzero. No contact or multiplicity factor is added.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.finiteLehmannTableResponse_eq_complexEnergyResponse",
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (z : ℂ),\n  QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse\n      QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.table z =\n    Complex.I / 2 / (-2 + z) + Complex.I / 2 / (2 + z)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Only the two oppositely ordered transitions at nonzero momentum contribute.\nThe source sign is that of unit signed charge. Division is totalized at a pole;\na pole value in this identity is not a physical limit.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.response_at_unit_rate"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.measured_entry",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.source_entry"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.response_at_unit_rate"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (k : Fin 2),\n  have p := if k = 0 then 0 else 1;\n  have h := { effectiveMass := 1, rashbaVelocity := 1, exchangeSplitting := 0 };\n  ∃ S c,\n    0 < c ∧\n      Matrix.conjTranspose S * S = ↑c • 1 ∧\n        (QuantumTheory.Models.RashbaExchange.hamiltonian h 0 p * S =\n            S *\n              Matrix.diagonal fun b =>\n                ↑(QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.table.energy (k, b))) ∧\n          (∀ (a b : Fin 2),\n              QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.table.matrixA (k, a) (k, b) =\n                ((↑c)⁻¹ •\n                    (Matrix.conjTranspose S *\n                        (QuantumTheory.ConservationLaw.conventionalCurrent\n                            (QuantumTheory.Models.RashbaExchange.velocityOperator h 1 0 p))\n                          ((1 / 2) • InternalSpace.pauliZ) *\n                      S))\n                  a b) ∧\n            ∀ (a b : Fin 2),\n              QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.table.matrixB (k, a) (k, b) =\n                ((↑c)⁻¹ • (Matrix.conjTranspose S * QuantumTheory.Models.RashbaExchange.velocityOperator h 0 0 p * S)) a\n                  b",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.table_eigenframe",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Each momentum block of the table is supported by an actual orthogonal eigenframe\nof the sampled Hamiltonian. Both columns in a block have the same positive squared\nnorm `c`, so the two current tables use precisely the normalized matrix elements.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.frame_spectral"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -269381,8 +269924,7 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heatGeneratorSymbol_mul_bound",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatGeneratorError_mul_lowerResolvent_le",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.tendsto_heatGeneratorError_apply",
-      "LinearPMap.tendsto_heatOperator_differenceQuotient_zero",
-      "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff"
+      "LinearPMap.tendsto_heatOperator_differenceQuotient_zero"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -270074,8 +270616,7 @@
     "singleConsumerChain": [
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatGeneratorError_le",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.tendsto_heatGeneratorError_apply",
-      "LinearPMap.tendsto_heatOperator_differenceQuotient_zero",
-      "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff"
+      "LinearPMap.tendsto_heatOperator_differenceQuotient_zero"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -286088,7 +286629,8 @@
     "singleConsumerChain": [
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.interband_trace_sub",
       "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature",
-      "QuantumTheory.Models.QWZ.finiteCleanHall_hallComponent_eq_interbandSum"
+      "QuantumTheory.Models.QWZ.finiteCleanHall_hallComponent_eq_interbandSum",
+      "QuantumTheory.Models.QWZ.tendsto_interbandCurrentCorrelator_sum"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -286464,6 +287006,65 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.QWZ.chernIntegral_neg_mass"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (A B d : ℂ),\n  d ≠ 0 →\n    Filter.Tendsto (fun z => Complex.I / (2 * z) * (A / (z - d) - B / (z + d) - (B / (z - d) - A / (z + d))))\n      (nhdsWithin 0 {0}ᶜ) (nhds (-Complex.I * (A - B) / d ^ 2))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.tendsto_antisymm_twoPoles",
+    "module": "LeanCondensedMatter.Models.QWZ",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hd",
+        "index": 3,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.QWZ.tendsto_interbandCurrentCorrelator_sum"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.tendsto_interbandCurrentCorrelator_sum"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -287099,6 +287700,168 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (k : Fin 2),\n  Matrix.conjTranspose (QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.frame✝ k) *\n        QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.frame✝ k =\n      ↑(QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.normSq✝ k) • 1 ∧\n    QuantumTheory.Models.RashbaExchange.hamiltonian QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.params✝ 0\n          (QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.py✝ k) *\n        QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.frame✝ k =\n      QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.frame✝ k *\n        Matrix.diagonal fun b => ↑(QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.energy✝ k b)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.frame_spectral",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Orthogonal equal-norm columns and diagonalization of the *model Hamiltonian*,\nincluding the scalar kinetic energy shift.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.table_eigenframe"
+    ],
+    "dependencies": [
+      "InternalSpace.pauliCombination_eq_components"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.table_eigenframe"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (k : Fin 2),\n  QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.inFrame✝ k\n      (QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.measured✝ k) =\n    if k = 0 then 0 else (1 / 2) • InternalSpace.pauliX",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.measured_entry",
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse",
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.response_at_unit_rate"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.measured_entry",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (k : Fin 2),\n  QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.inFrame✝ k\n      (QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.source✝ k) =\n    -InternalSpace.pauliY",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.source_entry",
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse",
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.response_at_unit_rate"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.source_entry",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse"
     ],
     "compiledConsumerCount": 1,
     "axioms": [

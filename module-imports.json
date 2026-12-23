@@ -3792,6 +3792,16 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark",
+      "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/TwoMomentumBenchmark.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.RashbaExchange.Model",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
+        "LeanCondensedMatter.Transport.FiniteConductivityTable"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Models.RashbaExchange.VelocityPositionObstruction",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/VelocityPositionObstruction.lean",
       "imports": [
@@ -3821,6 +3831,7 @@
         "LeanCondensedMatter.Models.RashbaExchange.SpinCurrent",
         "LeanCondensedMatter.Models.RashbaExchange.SpinTorque",
         "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
+        "LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark",
         "LeanCondensedMatter.Models.RashbaExchange.VelocityPositionObstruction"
       ],
       "externalImportCount": 0
