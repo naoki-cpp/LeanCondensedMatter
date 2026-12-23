@@ -2,6 +2,7 @@ import LeanCondensedMatter.Transport.Analysis.BornTransitionRate
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Transport.Analysis.CutoffPlancherel
 import LeanCondensedMatter.Transport.Analysis.FermiCircle
+import LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion
 import LeanCondensedMatter.Transport.Analysis.MomentumGrid
 import LeanCondensedMatter.Transport.Analysis.PolarFourierShell
 import LeanCondensedMatter.Transport.Analysis.RadialDensityOfStates
