@@ -82,6 +82,21 @@ def hamiltonian (v m px py : ℝ) : Matrix2 :=
   simp [hamiltonian, InternalSpace.pauliCombination_eq_components,
     diracPauliCoefficients]
 
+/-- The explicit massive-Dirac Hamiltonian matrix is Hermitian. -/
+theorem hamiltonian_isHermitian (v m px py : ℝ) :
+    (hamiltonian v m px py).IsHermitian := by
+  rw [hamiltonian_eq_pauliCombination]
+  let u : PauliAxis → ℝ
+    | .x => v * px
+    | .y => v * py
+    | .z => m
+  have hcoefficients :
+      diracPauliCoefficients v m px py = fun axis => (u axis : ℂ) := by
+    funext axis
+    cases axis <;> rfl
+  rw [hcoefficients]
+  exact InternalSpace.pauliCombination_ofReal_isHermitian u
+
 /-- Velocity operator `v_μ = ∂H₀/∂p_μ = v σ_μ`. -/
 def velocity (direction : Fin 2) (v : ℝ) : Matrix2 :=
   ((v : ℝ) : ℂ) • InternalSpace.inPlanePauli direction

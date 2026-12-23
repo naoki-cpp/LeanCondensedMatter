@@ -79,21 +79,6 @@ theorem inPlaneCurrentOperator_eq_chargeVelocity_smul_inPlanePauliOperator
   simp [inPlanePauli, inPlanePauliAxis, InternalSpace.pauliBasis]
   module
 
-/-- The explicit massive-Dirac Hamiltonian matrix is Hermitian. -/
-theorem hamiltonian_isHermitian (v m px py : ℝ) :
-    (hamiltonian v m px py).IsHermitian := by
-  rw [hamiltonian_eq_pauliCombination]
-  let u : PauliAxis → ℝ
-    | .x => v * px
-    | .y => v * py
-    | .z => m
-  have hcoefficients :
-      diracPauliCoefficients v m px py = fun axis => (u axis : ℂ) := by
-    funext axis
-    cases axis <;> rfl
-  rw [hcoefficients]
-  exact InternalSpace.pauliCombination_ofReal_isHermitian u
-
 /-- The velocity matrix is Hermitian in either in-plane direction. -/
 theorem velocity_isHermitian (direction : Fin 2) (v : ℝ) :
     (velocity direction v).IsHermitian := by
