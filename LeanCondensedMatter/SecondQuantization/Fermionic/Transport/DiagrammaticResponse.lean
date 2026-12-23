@@ -248,6 +248,44 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
     (congrArg (fun S : PowerSeries ℂ => PowerSeries.coeff n S)
       (PowerSeries.hasFPowerSeriesAt_coeff_iff.mp hh).2)
 
+open Classical in
+/-- The finite Peierls coefficient selects original Wick amplitudes by
+connectivity of the graph with the two current groups identified internally.
+The normalized contact expectation stays separate; no DC or infinite-volume
+limit is taken. -/
+theorem coeff_taylorSeries_peierlsThermalResponse_eq_sum_preconnected
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (m : ℤ)
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (n : ℕ) :
+    let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
+    let C := oneParticleMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source
+    let a := fun i j => b.repr (J K measured (b j)) i
+    let c := fun i j => b.repr (J K source (b j)) i
+    let d := fun i j => b.repr (C (b j)) i
+    let w := fun t : ℝ =>
+      Complex.exp (Complex.I * ((2 * Real.pi * (m : ℝ) / β : ℝ) : ℂ) * (t : ℂ))
+    PowerSeries.coeff n (PowerSeries.taylorSeries
+      (peierlsThermalResponse b geometry measured source K ε β μ q hbar m g)) =
+      (∫ t in (0 : ℝ)..β, w t *
+        ∑ p : (Mode × Mode) × (Mode × Mode), (a p.1.1 p.1.2 * c p.2.1 p.2.2) *
+          ∑ D : VacuumFreeFixedWickDiagram Mode r 2 n (pairedObservableExternalLabels p),
+            if (D.1.1.vertexGraph.map (Sum.map observablePairOwner id)).Preconnected then
+              D.1.1.dysonAmplitude (fun i => ε i - μ) β g (Common.pairedExternalTimes t 0)
+            else 0) +
+      PowerSeries.coeff n (normalizedWeightedSourceDysonSeries (E := 1) ε β μ g
+        creationAnnihilationSourceLabels (fun _ => 0) (fun p => d p.1 p.2)) := by
+  intro J C a c d w
+  rw [(analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
+      b geometry measured source K ε β μ q hbar hβ m g n).2]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro t _
+  exact congrArg (fun z : ℂ => w t * z)
+    (coeff_weightedGroupedSourceCumulantSeries_pair_eq_sum_preconnected
+      (fun i => ε i - μ) β t 0 hβ.le g a c n)
+
 /-- The zero-coupling one-particle evaluation table for the same Peierls
 vertices, including the Fermi-occupation contact expectation. -/
 def freePeierlsConductivityTable
