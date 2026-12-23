@@ -1167,7 +1167,8 @@ private theorem north_rectangle {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d)
       (edge (northConnectionY m) d a b - edge (northConnectionY m) c a b) := by
   have hs : ∀ k ∈ Set.Icc c d ×ˢ Set.Icc a b, √(energySq m k) + northMass m k ≠ 0 := by
     intro k hk
-    convert h k.swap ⟨hk.2, hk.1⟩ using 1 <;> simp [energySq, northMass, add_comm, add_left_comm, add_assoc]
+    convert h k.swap ⟨hk.2, hk.1⟩ using 1
+    simp [energySq, northMass, add_comm, add_left_comm, add_assoc]
   exact green_cell hab hcd (fun k hk => berryCurvature_lower_eq_northCurl hgap k (h k hk))
     (continuousOn_northDx hgap h) (continuousOn_northDx hgap hs)
     (continuousOn_northY hgap h) (continuousOn_northY hgap hs)
@@ -1269,7 +1270,7 @@ private theorem chart_edge_jump (hm₂ : m < 2) (hm₀ : 0 < m) :
     continuous_cos.div (continuous_const.add (continuous_sin.pow 2)) (fun _ => by positivity)
   have he := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := π / 2) (b := π)
     (f := fun y : ℝ => arctan (sin y)) (f' := fun y => cos y / (1 + sin y ^ 2))
-    (fun y _ => by simpa only [Function.comp_def, one_div, div_eq_mul_inv, mul_comm] using
+    (fun y _ => by simpa only [Function.comp_def, one_div, div_eq_mul_inv, one_mul, mul_comm] using
       ((hasDerivAt_arctan (sin y)).comp y (hasDerivAt_sin y))) (hc.intervalIntegrable _ _)
   simpa only [sin_pi, sin_pi_div_two, arctan_zero, arctan_one, zero_sub] using he
 
@@ -1311,7 +1312,7 @@ theorem chernIntegral_eq_one_of_pos_of_lt_two (hm₀ : 0 < m) (hm₂ : m < 2) :
   change -(∫ k in Set.Ico (-π) π ×ˢ Set.Ico (-π) π, curv hgap k) / (2 * π) = 1
   rw [← cell_eq_set hπ hπ hcont.continuousOn, symm_cell_four hcont π e₁ e₂, hQ]
   field_simp [pi_ne_zero]
-  <;> ring
+  ring
 
 /-- The negative inner phase has the opposite occupied Chern integral by
 mass reversal, in the same oriented cell and with the same normalization. -/
@@ -1344,7 +1345,7 @@ theorem fderiv_transverse_at_crossing (x y : ℝ) (hx : sin x = 0) (hy : sin y =
 
 /-- In the angle cell, the two transverse components vanish only at Γ, X,
 Y and M. At such points the third component selects the north or south pole. -/
-theorem transverse_zero_iff_corner {k : ℝ × ℝ}
+private theorem transverse_zero_iff_corner {k : ℝ × ℝ}
     (hk : k ∈ Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π)) :
     (sin k.1 = 0 ∧ sin k.2 = 0) ↔
       k.1 ∈ ({0, π} : Finset ℝ) ∧ k.2 ∈ ({0, π} : Finset ℝ) := by
@@ -1355,6 +1356,31 @@ theorem transverse_zero_iff_corner {k : ℝ × ℝ}
     constructor
     · rcases h₁ with h | h <;> simp [h]
     · rcases h₂ with h | h <;> simp [h]
+
+include hgap in
+/-- Preimages of the south pole of the normalized Pauli vector are exactly
+the negative-mass corners of the half-open Brillouin cell. -/
+theorem normalized_south_iff_corner_negative {k : ℝ × ℝ}
+    (hk : k ∈ Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π)) :
+    (coefficients m k .x / √(energySq m k) = 0 ∧
+      coefficients m k .y / √(energySq m k) = 0 ∧
+      coefficients m k .z / √(energySq m k) = -1) ↔
+      k.1 ∈ ({0, π} : Finset ℝ) ∧ k.2 ∈ ({0, π} : Finset ℝ) ∧ coefficients m k .z < 0 := by
+  have he := energy_pos hgap k
+  change (sin k.1 / _ = 0 ∧ sin k.2 / _ = 0 ∧ northMass m k / _ = -1) ↔
+    _ ∧ _ ∧ northMass m k < 0
+  simp only [div_eq_zero_iff, he.ne', or_false, div_eq_iff he.ne', neg_one_mul]
+  constructor
+  · rintro ⟨hx, hy, hz⟩
+    have hc := (transverse_zero_iff_corner hk).mp ⟨hx, hy⟩
+    exact ⟨hc.1, hc.2, by linarith⟩
+  · rintro ⟨hx, hy, hz⟩
+    obtain ⟨h₁, h₂⟩ := (transverse_zero_iff_corner hk).mpr ⟨hx, hy⟩
+    refine ⟨h₁, h₂, ?_⟩
+    have hE : √(energySq m k) = -northMass m k := by
+      change √(sin k.1 ^ 2 + sin k.2 ^ 2 + northMass m k ^ 2) = _
+      simp [h₁, h₂, Real.sqrt_sq_eq_abs, abs_of_neg hz]
+    linarith
 
 /-- The occupied Chern integral equals minus the oriented south-pole preimage
 count of this normalized QWZ Pauli vector. In the south chart the outward
