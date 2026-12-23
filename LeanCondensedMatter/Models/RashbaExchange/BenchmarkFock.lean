@@ -74,6 +74,7 @@ private theorem eigen (i : Ix) :
       kineticEnergy params 0 (sample l).2 +
         (if b = 0 then -(1 * (sample l).2) else 1 * (sample l).2) := rfl
   rw [energies]
+  simp only [vec, inner_smul_right, inner_add_right, coordInner]
   by_cases h : k = l
   · subst k; fin_cases l <;> fin_cases a <;> fin_cases b <;>
       norm_num [vec, inner_smul_right, inner_add_right, coordInner, sample, params, hamiltonian, kineticEnergy,
@@ -120,25 +121,27 @@ private theorem transformed (M : Fin 2 → PauliMatrix) (i j : Ix) :
   obtain ⟨l,b⟩ := j
   change inner ℂ (u • e k 0 + (if a = 0 then -u else u) • e k 1) (F (block M) (vec (l,b))) = _
   simp only [inner_add_left, inner_smul_left, coordOpVec]
-  have hn : (starRingEnd ℂ) u * u = (1/2 : ℂ) := by
-    norm_num [u, Complex.ext_iff, Complex.div_re, Complex.div_im, Complex.normSq_apply]
+  have h2 : (starRingEnd ℂ) (2:ℂ) = 2 := map_ofNat _ _
   by_cases h : k = l
   · subst l; fin_cases a <;> fin_cases b <;>
-      norm_num [frame, Matrix.mul_apply, Fin.sum_univ_two, ← hn, -one_div] <;> ring
+      norm_num [frame, u, Matrix.mul_apply, Fin.sum_univ_two, h2] <;>
+      ring_nf <;> norm_num [Complex.I_sq, h2] <;> ring
   · simp [h]
 
 private theorem physicalTable : finiteLehmannTableOfEigenbasis one data (F J) (F V) = table := by
   have hv (i : Ix) : data.basis i = vec i := by simp [data, B, OrthonormalBasis.coe_toHilbertBasis]
-  have hA (i j : Ix) := transformed matA i j
-  have hB (i j : Ix) := transformed matB i j
-  unfold finiteLehmannTableOfEigenbasis
-  congr 1
-  · funext i j
-    simp only [hv, current_block]
-    exact hA i j
-  · funext i j
-    simp only [hv]
-    simpa only [matB, one_smul] using hB i j
+  have hA : (fun i j : Ix => inner ℂ (data.basis i) (F J (data.basis j))) = table.matrixA := by
+    funext i j
+    rw [hv, hv, current_block]
+    exact transformed matA i j
+  have hB : (fun i j : Ix => inner ℂ (data.basis i) (F V (data.basis j))) = table.matrixB := by
+    funext i j
+    rw [hv, hv]
+    change _ = (if i.1 = j.1 then
+      ((1/2:ℂ) • (frame.conjTranspose * ((1:ℂ) • matB i.1) * frame)) i.2 j.2 else 0)
+    rw [one_smul]
+    exact transformed matB i j
+  exact congrArg₂ (FiniteLehmannTable.mk table.energy table.probability) hA hB
 
 /-- A single electron in the lower spin-x orbital of the positive-momentum sample
 gives the nonzero two-momentum response on the entire fermionic Fock space. The
@@ -165,12 +168,18 @@ theorem exists_stationary_fock_response :
     simpa only [Metric.mem_sphere, dist_zero_right] using data.basis.orthonormal.1 (1,0)⟩
   let ρ := (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedFunctional
   have resp (ω η : ℝ) (hη : 0 < η) := finiteRashbaMomentum_response_of_occupied_eigenbasis
-    params sample 1 (by norm_num) data (1,0) (by norm_num [data, table, CollinearGrid.table])
+    params sample 1 (by norm_num) data (1,0) (by
+      change (if ((1,0):Ix) = (1,0) then (1:ℝ) else 0) = 1
+      simp)
     1 S 1 0 1 0 ω η hη
   have eqn (ω η : ℝ) (hη : 0 < η) : channel.infiniteTimeAdiabaticResponse
       (freePropagatorGroup many) 1 ρ ω η = finiteLehmannTableResponse 1 ω η table := by
-    simpa only [Complex.ofReal_one, one_smul, map_zero, add_zero, physicalTable]
-      using (resp ω η hη).2
+    have hh := (resp ω η hη).2
+    change channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1 ρ ω η =
+      finiteLehmannTableResponse 1 ω η (finiteLehmannTableOfEigenbasis one data (F J)
+        (F (((1:ℝ):ℂ) • V))) + ρ 0 at hh
+    rw [Complex.ofReal_one, one_smul, physicalTable, map_zero, add_zero] at hh
+    exact hh
   refine ⟨ψ, (resp 1 1 (by norm_num)).1, eqn, (eqn 1 1 (by norm_num)).trans response_at_unit_rate.1, ?_⟩
   rw [eqn 1 1 (by norm_num)]
   simpa only [Transport.finiteConductivityTableValue, add_zero] using response_at_unit_rate.2
