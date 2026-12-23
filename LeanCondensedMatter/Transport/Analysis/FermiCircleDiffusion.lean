@@ -71,8 +71,10 @@ theorem circleStreamingMoment_bounds (a b : ℝ) (ha : 0 < a) :
   have hc : circleMean (fun θ => Real.cos θ ^ 2) = 1 / 2 := by
     simpa using AngularHarmonics.circleMean_quadraticCosine 0 0 1
   let f := fun θ : ℝ => Real.cos θ ^ 2 / (a ^ 2 + b ^ 2 * Real.cos θ ^ 2)
-  have hf : Continuous f := Continuous.div (by fun_prop) (by fun_prop) (fun θ =>
-    (shellDen_pos a b θ ha).ne')
+  have hc₂ : Continuous (fun θ : ℝ => Real.cos θ ^ 2) := Real.continuous_cos.pow 2
+  have hd : Continuous (fun θ : ℝ => a ^ 2 + b ^ 2 * Real.cos θ ^ 2) :=
+    continuous_const.add (continuous_const.mul hc₂)
+  have hf : Continuous f := hc₂.div hd (fun θ => (shellDen_pos a b θ ha).ne')
   have hs (θ : ℝ) : Real.cos θ ^ 2 ≤ 1 := by
     nlinarith [Real.sin_sq_add_cos_sq θ, sq_nonneg (Real.sin θ)]
   change _ ≤ circleMean f ∧ circleMean f ≤ _
@@ -104,7 +106,7 @@ def uniformCircleDensityResponse (r s b : ℝ) : ℝ :=
 
 /-- Solve the full angular Fourier–Laplace equation at positive Laplace rate.
 The real density mean is identified explicitly. No density/current moment
-closure is imposed. The signs correspond to streaming (+i b \cos\theta). -/
+closure is imposed. The signs correspond to streaming `+i b cos θ`. -/
 theorem uniformCircleDensityResponse_realization (r s b : ℝ) (hr : 0 < r) (hs : 0 < s) :
     ∃ f g : ℝ → ℝ, Continuous f ∧ Continuous g ∧
       Function.Periodic f (2 * Real.pi) ∧ Function.Periodic g (2 * Real.pi) ∧
@@ -179,33 +181,44 @@ theorem uniformCircleDensityResponse_realization (r s b : ℝ) (hr : 0 < r) (hs 
     dsimp [a]
     ring
 
-/-- At the parabolic scale (s=\varepsilon^2 z, b=\varepsilon qv) the normalized
-density response tends to (1/(z+Dq^2)), with (D=v^2/(2r)).
+/-- At the parabolic scale `s = ε² z, b = ε qv` the normalized
+density response tends to `1/(z + Dq²)`, with `D = v²/(2r)`.
 This is a positive-real Laplace statement and makes no claim about a real-frequency pole. -/
 theorem tendsto_uniformCircleDensityResponse_diffusive
     (r z q v : ℝ) (hr : 0 < r) (hz : 0 < z) :
     Tendsto (fun ε : ℝ => ε ^ 2 * uniformCircleDensityResponse r (ε ^ 2 * z) (ε * (q * v)))
       (𝓝[>] 0) (𝓝 (1 / (z + (v ^ 2 / (2 * r)) * q ^ 2))) := by
   let A := fun ε : ℝ => circleStreamingMoment (ε ^ 2 * z + r) (ε * (q * v))
+  let x : ℝ → ℝ := fun ε => ε ^ 2 * z + r
+  let y : ℝ → ℝ := fun ε => ε * (q * v)
+  let d₁ : ℝ → ℝ := fun ε => 2 * (x ε ^ 2 + y ε ^ 2)
+  let d₂ : ℝ → ℝ := fun ε => 2 * x ε ^ 2
+  have hx : Continuous x := ((continuous_id.pow 2).mul continuous_const).add continuous_const
+  have hy : Continuous y := continuous_id.mul continuous_const
+  have hd₁ : Continuous d₁ := continuous_const.mul ((hx.pow 2).add (hy.pow 2))
+  have hd₂ : Continuous d₂ := continuous_const.mul (hx.pow 2)
+  have hnz : 2 * r ^ 2 ≠ 0 := by positivity
+  have hd₁₀ : d₁ 0 ≠ 0 := by simpa [d₁, x, y] using hnz
+  have hd₂₀ : d₂ 0 ≠ 0 := by simpa [d₂, x] using hnz
+  have hlim₁ : Tendsto (fun ε : ℝ => 1 / d₁ ε) (𝓝[>] 0) (𝓝 (1 / d₁ 0)) :=
+    (continuousAt_const.div hd₁.continuousAt hd₁₀).continuousWithinAt
+  have hlim₂ : Tendsto (fun ε : ℝ => 1 / d₂ ε) (𝓝[>] 0) (𝓝 (1 / d₂ 0)) :=
+    (continuousAt_const.div hd₂.continuousAt hd₂₀).continuousWithinAt
   have h₁ : Tendsto (fun ε : ℝ => 1 / (2 * ((ε ^ 2 * z + r) ^ 2 + (ε * (q * v)) ^ 2)))
       (𝓝[>] 0) (𝓝 (1 / (2 * r ^ 2))) := by
-    have h : ContinuousAt (fun ε : ℝ =>
-        1 / (2 * ((ε ^ 2 * z + r) ^ 2 + (ε * (q * v)) ^ 2))) 0 :=
-      continuousAt_const.div (by fun_prop) (by simpa using (by positivity : 2 * r ^ 2 ≠ 0))
-    simpa using h.continuousWithinAt (s := Set.Ioi 0)
+    simpa [d₁, x, y] using hlim₁
   have h₂ : Tendsto (fun ε : ℝ => 1 / (2 * (ε ^ 2 * z + r) ^ 2))
       (𝓝[>] 0) (𝓝 (1 / (2 * r ^ 2))) := by
-    have h : ContinuousAt (fun ε : ℝ => 1 / (2 * (ε ^ 2 * z + r) ^ 2)) 0 :=
-      continuousAt_const.div (by fun_prop) (by simpa using (by positivity : 2 * r ^ 2 ≠ 0))
-    simpa using h.continuousWithinAt (s := Set.Ioi 0)
+    simpa [d₂, x] using hlim₂
   have hA : Tendsto A (𝓝[>] 0) (𝓝 (1 / (2 * r ^ 2))) := by
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' h₁ h₂
       (Filter.Eventually.of_forall fun ε => ?_) (Filter.Eventually.of_forall fun ε => ?_)
     · exact (circleStreamingMoment_bounds _ _ (add_pos_of_nonneg_of_pos (by positivity) hr)).1
     · exact (circleStreamingMoment_bounds _ _ (add_pos_of_nonneg_of_pos (by positivity) hr)).2
   have hpow : Tendsto (fun ε : ℝ => (ε * (q * v)) ^ 2) (𝓝[>] 0) (𝓝 0) := by
-    have h : ContinuousAt (fun ε : ℝ => (ε * (q * v)) ^ 2) 0 := by fun_prop
-    simpa using h.continuousWithinAt (s := Set.Ioi 0)
+    have h : Tendsto (fun ε : ℝ => y ε ^ 2) (𝓝[>] 0) (𝓝 (y 0 ^ 2)) :=
+      (hy.pow 2).continuousAt.continuousWithinAt
+    simpa [y] using h
   have hd : 0 < z + r * (q * v) ^ 2 * (1 / (2 * r ^ 2)) :=
     add_pos_of_pos_of_nonneg hz (by positivity)
   have ht := (tendsto_const_nhds (x := (1 : ℝ))).sub (hpow.mul hA)
@@ -213,7 +226,7 @@ theorem tendsto_uniformCircleDensityResponse_diffusive
     ((tendsto_const_nhds (x := r * (q * v) ^ 2)).mul hA)
   have hl := ht.div hb hd.ne'
   rw [zero_mul, sub_zero, show z + r * (q * v) ^ 2 * (1 / (2 * r ^ 2)) =
-    z + v ^ 2 / (2 * r) * q ^ 2 by field_simp [hr.ne']; ring] at hl
+    z + v ^ 2 / (2 * r) * q ^ 2 by field_simp [hr.ne'] <;> ring] at hl
   refine hl.congr' ?_
   filter_upwards [self_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))] with ε hε
   have he : ε ≠ 0 := (Set.mem_Ioi.mp hε).ne'
