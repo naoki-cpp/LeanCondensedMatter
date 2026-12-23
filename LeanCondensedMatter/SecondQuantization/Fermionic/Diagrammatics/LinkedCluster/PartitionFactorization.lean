@@ -529,7 +529,7 @@ open Classical in
 /-- The integrated Dyson coefficient at a fixed external partition and
 interaction order is the Koszul-signed Cauchy coefficient of the product
 of connected Dyson diagram series. -/
-private theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
+theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
     {K n : ℕ}
     (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * K))).card)

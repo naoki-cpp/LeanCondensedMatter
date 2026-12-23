@@ -317,13 +317,31 @@ physical product. Selected words use their original slots in order; omitted
 words contribute the identity. This holds at arbitrary chemical potential and
 nonnegative inverse temperature, including source/interaction ties.
 
-**Remaining for grouped source cumulants.** Relate the vacuum-free join
-condition above to connectedness of
-[the grouped vertex graph](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexDiagram.lean)
-including the interaction vertices. Check zero interaction order, a tied insertion
-at positive order, and the existing two-bilinear result (both cross-pairing signs).
-Even block exchange does not imply that the operators commute. Neither nonlocal
-groupings nor convergence in the coupling follow from the partition formula.
+**Proved for the full grouped graph at each finite interaction order.**
+[`map_inl_preconnected_iff_connectedOver`](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/GroupedGraph.lean)
+identifies the partition join condition with preconnectedness after identifying
+source slots in the same group. Every group must be represented, every original
+component must meet a source, and interaction vertices are not identified.
+[`coeff_groupedSourceCumulant_eq_sum_preconnected`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/GroupedSourceMoments.lean)
+then expresses each coefficient of the grouped cumulant as a sum of the
+original signed, integrated vacuum-free Wick amplitudes, selected by the full
+grouped graph. This uses a nonempty source set, separated even groups and
+`0 ≤ β`. Grouping decides which diagrams survive; it does not change their
+order or signs.
+
+As a sign check at a tied first-order insertion, take two modes with zero free
+Hamiltonian, normalized trace, and bilinears
+`A = c†₀ c₁`, `B = c†₁ c₀`, `V = c†₀ c₀`. In stable order `A B V` the
+connected trace is `⟨ABV⟩ − ⟨AB⟩⟨V⟩ = 1/4 − (1/4)(1/2) = 1/8`, since
+`⟨A⟩ = ⟨B⟩ = 0`. Reversing the two source events gives `−1/8`; the
+single Dyson interaction contributes a further minus in either order.
+This checks the pointwise integrand, not its simplex integral.
+
+An explicit signed comparison for general kernel-weighted bilinears is still
+separate. Interpreting a group as one time-local operator requires its slot times
+to agree. Even block exchange does not imply that the operators commute.
+Neither nonlocal groupings nor convergence in the coupling follow from this
+coefficient formula.
 
 ## Two-point series and self-energy
 

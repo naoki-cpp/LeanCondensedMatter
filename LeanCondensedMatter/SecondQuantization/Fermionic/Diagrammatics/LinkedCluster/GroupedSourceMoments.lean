@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Combinatorics.Cumulant.Product
+import LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph
 import LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.PartitionRefinement
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants
 
@@ -138,6 +138,64 @@ theorem weightedGroupedSourceCumulantSeries_eq_sum_connectedOver {ι : Type*} [F
     (groupedSourceCumulant_eq_sum_connectedOver ε β g (labels p) times ρ hS heven hsep hβ)
 
 open Combinatorics
+
+open Classical in
+/-- At each finite interaction order, a grouped cumulant is the sum of the
+actual vacuum-free amplitudes whose full vertex graph becomes preconnected
+when only the source slots are identified. Neither grouping nor discarding
+disconnected terms changes the orientation or signs in the amplitude. -/
+theorem coeff_groupedSourceCumulant_eq_sum_preconnected
+    {B : Type*} (group : Fin (2 * E) → B) (hs : Function.Surjective group)
+    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β) (g : NumberConservingVertexLabel Mode r → ℂ)
+    (labels : Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    (hE : 0 < E) (n : ℕ)
+    (heven : ∀ A : (Finpartition.fibers group).parts, Even A.1.card)
+    (hsep : ∀ A B : (Finpartition.fibers group).parts, A ≠ B →
+      (∀ x ∈ A.1, ∀ y ∈ B.1, x < y) ∨ (∀ x ∈ A.1, ∀ y ∈ B.1, y < x)) :
+    PowerSeries.coeff n (Finpartition.cumulantFromMoment
+      (fun C => externalSubsetMomentSeries ε β g labels times (C.sup id))
+      (Finpartition.fibers group).parts) =
+      ∑ d : VacuumFreeFixedWickDiagram Mode r E n labels,
+        if (d.1.1.vertexGraph.map (Sum.map group id)).Preconnected then
+          d.1.1.dysonAmplitude ε β g times else 0 := by
+  classical
+  let : Nonempty (Fin (2 * E)) := ⟨⟨0, by omega⟩⟩
+  let ρ := Finpartition.fibers group
+  let κ := externalSubsetConnectedDiagramSeries ε β g labels times
+  let X := VacuumFreeFixedWickDiagram Mode r E n labels
+  let πd (d : X) := d.1.1.vertexGraph.componentPartitionAlong Sum.inl
+  let w (d : X) := d.1.1.dysonAmplitude ε β g times
+  have hf (π : Finpartition (Finset.univ : Finset (Fin (2 * E)))) :
+      PowerSeries.coeff n (PowerSeries.C (externalPartitionSourceSign π) *
+          Finpartition.partitionProduct κ π) =
+        ∑ d : X, if πd d = π then w d else 0 := by
+    rw [PowerSeries.coeff_C_mul, Finpartition.partitionProduct, ← Finset.prod_coe_sort π.parts]
+    by_cases h : ∀ A : π.parts, Even A.1.card
+    · rw [sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries π h ε β hβ g labels times]
+      congr 2
+      apply Fintype.prod_congr
+      intro A
+      simp [κ, externalSubsetConnectedDiagramSeries, π.ne_empty A.2, h A]
+    · obtain ⟨A, hA⟩ := not_forall.mp h
+      rw [fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock π A hA ε β g labels times,
+        Finset.prod_eq_zero (Finset.mem_univ A)
+          ((externalSubsetSeries_eq_zero_of_odd ε β g labels times A.1 hA).2), map_zero, mul_zero]
+  rw [groupedSourceCumulant_eq_sum_connectedOver ε β g labels times ρ
+    Finset.univ_nonempty.ne_empty heven hsep (fun _ => hβ), map_sum]
+  calc
+    _ = ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * E))),
+        ∑ d : X, if πd d = π then (if π.IsConnectedOver ρ then w d else 0) else 0 := by
+      apply Finset.sum_congr rfl
+      intro π _
+      split_ifs with h
+      · simpa only [ite_eq_left h] using hf π
+      · simp
+    _ = _ := by
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro d _
+      simp only [Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+      rw [← d.1.1.vertexGraph.map_inl_preconnected_iff_connectedOver group hs d.2]
 
 private theorem vacuumFreeSourceDysonSeries_no_slots {m : ℕ} (hm : m = 0)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
