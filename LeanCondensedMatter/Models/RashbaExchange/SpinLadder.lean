@@ -26,12 +26,14 @@ variable {Grid Ω : Type*} [LinearOrder Grid] [Fintype Grid] [Fintype Ω]
 local notation "Mode" => SpinfulMode Grid
 local notation "F" => Common.finiteHilbertOperatorAlgEquiv (Config := Mode)
 
+omit [LinearOrder Grid] in
 private theorem impurity_spin_commute (V : Matrix Grid Grid ℂ) (spinScale : ℝ) (direction : Fin 2) :
     Commute (F (Finsupp.blockDiagonalLinear ((Equiv.prodComm (Fin 2) Grid).trans toLex) (fun _ => V)))
       (F (spinOneBodyLinear (Site := Grid) spinScale (cartesianBasisVector (inPlanePauliAxis direction)))) := by
   exact (Finsupp.blockDiagonalLinear_commute_swap (toLex : Grid × Fin 2 ≃ Mode) V
     (spinMatrix spinScale (cartesianBasisVector (inPlanePauliAxis direction)))).map F
 
+omit [LinearOrder Grid] in
 private theorem hilbert_spin_torque (params : HamiltonianParameters) (hm : params.effectiveMass ≠ 0)
     (hΔ : params.exchangeSplitting = 0) (momentum : Grid → ℝ × ℝ) (direction : Fin 2) (spinScale : ℝ) :
     let K := F (finiteRashbaMomentumHamiltonian params momentum)
@@ -39,10 +41,18 @@ private theorem hilbert_spin_torque (params : HamiltonianParameters) (hm : param
     K * Q - Q * K = (2 * Complex.I * params.effectiveMass * params.rashbaVelocity : ℂ) •
       F (conventionalCurrent (finiteRashbaMomentumVelocity params momentum direction)
         (spinOneBodyLinear spinScale (cartesianBasisVector .z))) := by
-  have ht := congrArg F (lie_finiteRashbaMomentumHamiltonian_inPlaneSpin params hm hΔ momentum
-    direction spinScale)
-  change F (_ * _ - _ * _) = F (_ • _) at ht
-  simpa only [map_sub, map_mul, map_smul] using ht
+  let K := finiteRashbaMomentumHamiltonian params momentum
+  let S := spinOneBodyLinear (Site := Grid) spinScale (cartesianBasisVector (inPlanePauliAxis direction))
+  let J := conventionalCurrent (finiteRashbaMomentumVelocity params momentum direction)
+    (spinOneBodyLinear spinScale (cartesianBasisVector .z))
+  let c : ℂ := 2 * Complex.I * params.effectiveMass * params.rashbaVelocity
+  have hmapped : K * S - S * K = c • J := lie_finiteRashbaMomentumHamiltonian_inPlaneSpin
+    params hm hΔ momentum direction spinScale
+  change F K * F S - F S * F K = c • F J
+  calc
+    _ = F (K * S - S * K) := by rw [map_sub, map_mul, map_mul]
+    _ = F (c • J) := congrArg F hmapped
+    _ = _ := map_smul F c J
 
 /-- A spin-independent but otherwise anisotropic finite ensemble dresses the spectral spin
 insertion and the bare conventional current together. The right hand side is the spin-weighted
