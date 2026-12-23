@@ -151,6 +151,14 @@ bound uses the residual probe and initial density, with no supplied residual
 bound. This coarse estimate grows linearly in time and does not prove the
 feedback is small at the relaxation timescale.
 
+For the same finite kinetic equation, `integral_orbitalAngularDissipation` gives
+the exact energy drop on `[a,b]`: it equals the time integral of
+`∑_{p,q} W(p,q) ‖ρ_q − ρ_p‖²_F` over **ordered** angular pairs (both densities
+at the same time). If `W ≥ m > 0`, `angularSpread_integral_le_energy_drop`
+bounds the time integral of the unweighted pair spread by this drop divided by
+`m`. This controls a time integral, not the instantaneous feedback: the spread
+also vanishes on every angularly constant matrix, including non-dipole ones.
+
 Nor can the residual be set to zero on grounds of parity:
 [ModeObstruction](../../LeanCondensedMatter/Models/OrbitalRelaxation/ModeObstruction.lean)
 shows that at nonzero radius and `c₁² ≠ c₂²`, the second Hamiltonian
