@@ -245,6 +245,87 @@ def observablePairPartition : Finpartition (Finset.univ : Finset (Fin 4)) where
   sup_parts := by decide
   bot_notMem := by decide
 
+/-- Identify the two adjacent creation-annihilation pairs for graph connectivity. -/
+def observablePairOwner (i : Fin 4) : Fin 2 :=
+  if i < 2 then 0 else 1
+
+private theorem fibers_observablePairOwner :
+    Finpartition.fibers observablePairOwner = observablePairPartition := by
+  apply Finpartition.eq_of_part_eq_on
+  intro i _
+  have h₀ : ∀ j : Fin 4, j ∈ ({0, 1} : Finset (Fin 4)) →
+      observablePairPartition.part j = {0, 1} :=
+    fun j hj => observablePairPartition.part_eq_of_mem (by decide) hj
+  have h₁ : ∀ j : Fin 4, j ∈ ({2, 3} : Finset (Fin 4)) →
+      observablePairPartition.part j = {2, 3} :=
+    fun j hj => observablePairPartition.part_eq_of_mem (by decide) hj
+  fin_cases i
+  · rw [h₀ _ (by decide)]
+    ext j
+    rw [Finpartition.mem_fibers_part]
+    fin_cases j <;> decide
+  · rw [h₀ _ (by decide)]
+    ext j
+    rw [Finpartition.mem_fibers_part]
+    fin_cases j <;> decide
+  · rw [h₁ _ (by decide)]
+    ext j
+    rw [Finpartition.mem_fibers_part]
+    fin_cases j <;> decide
+  · rw [h₁ _ (by decide)]
+    ext j
+    rw [Finpartition.mem_fibers_part]
+    fin_cases j <;> decide
+
+open Classical in
+/-- In the two-bilinear response, the coefficient of the kernel-weighted
+normalized covariance keeps exactly the vacuum-free diagrams connected after
+grouping the two slots of each observable. The original oriented Dyson
+amplitude, with its interaction weights and sign, is unchanged. -/
+theorem coeff_weightedGroupedSourceCumulantSeries_pair_eq_sum_preconnected
+    (ε : Mode → ℝ) (β τ τ' : ℝ) (hβ : 0 ≤ β)
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ)
+    (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) :
+    PowerSeries.coeff n (weightedGroupedSourceCumulantSeries (E := 2) ε β g
+        pairedObservableExternalLabels (Common.pairedExternalTimes τ τ') observablePairPartition
+        (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)) =
+      ∑ p : (Mode × Mode) × (Mode × Mode),
+        (leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2) *
+          ∑ d : VacuumFreeFixedWickDiagram Mode r 2 n (pairedObservableExternalLabels p),
+            if (d.1.1.vertexGraph.map (Sum.map observablePairOwner id)).Preconnected then
+              d.1.1.dysonAmplitude ε β g (Common.pairedExternalTimes τ τ') else 0 := by
+  unfold weightedGroupedSourceCumulantSeries
+  rw [map_sum]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  rw [PowerSeries.coeff_C_mul, ← fibers_observablePairOwner]
+  have hs : Function.Surjective observablePairOwner := by
+    intro b
+    fin_cases b
+    · exact ⟨0, rfl⟩
+    · exact ⟨2, rfl⟩
+  rw [coeff_groupedSourceCumulant_eq_sum_preconnected (E := 2) observablePairOwner hs ε β hβ g
+    (pairedObservableExternalLabels p) (Common.pairedExternalTimes τ τ') (by decide) n]
+  · rw [fibers_observablePairOwner]
+    intro A
+    have ha : A.1 = {0, 1} ∨ A.1 = {2, 3} := by
+      simpa [observablePairPartition] using A.2
+    rcases ha with ha | ha <;> rw [ha] <;> decide
+  · rw [fibers_observablePairOwner]
+    intro A B hAB
+    have ha : A.1 = {0, 1} ∨ A.1 = {2, 3} := by
+      simpa [observablePairPartition] using A.2
+    have hb : B.1 = {0, 1} ∨ B.1 = {2, 3} := by
+      simpa [observablePairPartition] using B.2
+    rcases ha with ha | ha <;> rcases hb with hb | hb
+    · exact False.elim (hAB (Subtype.ext (ha.trans hb.symm)))
+    · rw [ha, hb]
+      left
+      decide
+    · rw [ha, hb]
+      right
+      decide
+    · exact False.elim (hAB (Subtype.ext (ha.trans hb.symm)))
+
 /-- The grouped covariance uses the full four-field moment and its two
 two-field restrictions. The ordinary two-element cumulant is their covariance. -/
 private theorem groupedPairedObservableMoment_eq_covariance

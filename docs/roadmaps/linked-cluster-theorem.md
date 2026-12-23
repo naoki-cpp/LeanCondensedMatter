@@ -337,11 +337,18 @@ connected trace is `⟨ABV⟩ − ⟨AB⟩⟨V⟩ = 1/4 − (1/4)(1/2) = 1/8`, s
 single Dyson interaction contributes a further minus in either order.
 This checks the pointwise integrand, not its simplex integral.
 
-An explicit signed comparison for general kernel-weighted bilinears is still
-separate. Interpreting a group as one time-local operator requires its slot times
-to agree. Even block exchange does not imply that the operators commute.
-Neither nonlocal groupings nor convergence in the coupling follow from this
-coefficient formula.
+**Proved for the finite Peierls response coefficients.**
+[`coeff_weightedGroupedSourceCumulantSeries_pair_eq_sum_preconnected`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservable.lean)
+applies the full grouped-graph test to the two current bilinears with arbitrary
+one-body kernels. It preserves the two kernel weights and the oriented Wick
+amplitude of each diagram.
+[`coeff_taylorSeries_peierlsThermalResponse_eq_sum_preconnected`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticResponse.lean)
+identifies each coupling Taylor coefficient of the existing finite Peierls
+thermal response with this connected diagram sum integrated against the
+Matsubara phase, plus the separate normalized contact coefficient. This does
+not establish a DC or thermodynamic limit. Interpreting a group as one
+time-local operator requires its slot times to agree. Even block exchange
+does not imply that the operators commute.
 
 ## Two-point series and self-energy
 
