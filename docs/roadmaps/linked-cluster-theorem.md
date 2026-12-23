@@ -325,9 +325,27 @@ component must meet a source, and interaction vertices are not identified.
 [`coeff_groupedSourceCumulant_eq_sum_preconnected`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/GroupedSourceMoments.lean)
 then expresses each coefficient of the grouped cumulant as a sum of the
 original signed, integrated vacuum-free Wick amplitudes, selected by the full
-grouped graph. This uses a nonempty source set, separated even groups and
-`0 ≤ β`. Grouping decides which diagrams survive; it does not change their
-order or signs.
+grouped graph. Its [grand-canonical version](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/GroupedSourceMoments.lean),
+`coeff_grandCanonicalGroupedSourceCumulant_eq_sum_preconnected`, applies the
+same graph test directly to the physical subset moments above. At arbitrary
+`μ` the product of the external-field factors multiplies the signed sum at
+dispersion `ε − μ`; it need not be one for an even word. This uses a nonempty
+source set, separated even groups and `0 ≤ β`. Grouping changes neither the
+order nor the signs.
+
+A selected subset may be empty: its normalized moment is one. This differs
+from adding an extra labeled identity as a vertex. The graph theorem indexes
+represented (nonempty) blocks. An explicit empty word does not change any
+subset moment upon inclusion. Its one-source cumulant is one; its mixed
+cumulant with other sources is zero by [independence across the singleton
+and the remaining sources](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/Independence.lean).
+
+At order zero one can make *both* cross-pairing signs visible. Take two
+finite modes at zero free Hamiltonian, normalized trace, and
+`Xᵢ = cᵢ + c†ᵢ`. In the four slots of two bilinears put
+`X₀, X₀ + X₁, X₀ + 2X₁, 2X₀ + 3X₁`. Wick's three signed contributions are
+`8 − 5 + 6 = 9`; the grouped covariance subtracts only the within-source
+product `8`, leaving `−5 + 6 = 1`.
 
 As a sign check at a tied first-order insertion, take two modes with zero free
 Hamiltonian, normalized trace, and bilinears

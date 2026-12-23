@@ -98,6 +98,24 @@ theorem cumulantFromMoment_eq_sum_connectedOver
   rw [Finset.sum_filter]
   exact Finset.sum_congr rfl fun π _ => by simp only [htop]
 
+/-- Rescaling each elementary slot rescales the ordinary cumulant of the
+grouped moments by the product on the whole support. Each Möbius term uses
+each slot exactly once, even though its partition is a partition of groups. -/
+theorem cumulantFromMoment_grouped_mul_elementWeights
+    (ρ : Finpartition S) (a : α → R) (m : Finset α → R) :
+    cumulantFromMoment (fun C => (∏ x ∈ C.sup id, a x) * m (C.sup id)) ρ.parts =
+      (∏ x ∈ S, a x) * cumulantFromMoment (fun C => m (C.sup id)) ρ.parts := by
+  classical
+  by_cases h : ρ.parts = ∅
+  · simp [h]
+  simp only [cumulantFromMoment, h, ite_false, weightedPartitionSum, partitionProduct,
+    Finset.prod_mul_distrib, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro q _
+  rw [← ρ.prod_parts_coarseningsOrderIsoBlockPartitions_symm q (fun B => ∏ x ∈ B, a x),
+    prod_prod_parts]
+  ac_rfl
+
 open Classical in
 /-- The classical Leonov–Shiryaev formula: the cumulant of groups of elementary
 variables is the sum of elementary cumulant products connected after grouping. -/

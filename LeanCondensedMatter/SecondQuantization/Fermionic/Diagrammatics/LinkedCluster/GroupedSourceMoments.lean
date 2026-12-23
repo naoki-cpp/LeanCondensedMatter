@@ -197,6 +197,30 @@ theorem coeff_groupedSourceCumulant_eq_sum_preconnected
       simp only [Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
       rw [← d.1.1.vertexGraph.map_inl_preconnected_iff_connectedOver group hs d.2]
 
+open Classical in
+/-- The ordinary cumulant of the physical, vacuum-normalized source moments
+at arbitrary chemical potential. The external-field factor multiplies the
+signed connected sum; even source words need not be particle-number neutral.
+For time-local words take the slot times constant on each source fiber. -/
+theorem coeff_grandCanonicalGroupedSourceCumulant_eq_sum_preconnected
+    {B : Type*} (group : Fin (2 * E) → B) (hs : Function.Surjective group)
+    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β) (g : NumberConservingVertexLabel Mode r → ℂ)
+    (labels : Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    (hE : 0 < E) (n : ℕ)
+    (heven : ∀ A : (Finpartition.fibers group).parts, Even A.1.card)
+    (hsep : ∀ A B : (Finpartition.fibers group).parts, A ≠ B →
+      (∀ x ∈ A.1, ∀ y ∈ B.1, x < y) ∨ (∀ x ∈ A.1, ∀ y ∈ B.1, y < x)) :
+    PowerSeries.coeff n (Finpartition.cumulantFromMoment
+      (fun C => grandCanonicalExternalSubsetMomentSeries ε β μ g labels times (C.sup id))
+      (Finpartition.fibers group).parts) =
+      externalFieldFamilyChemicalPotentialFactor μ labels times *
+        ∑ d : VacuumFreeFixedWickDiagram Mode r E n labels,
+          if (d.1.1.vertexGraph.map (Sum.map group id)).Preconnected then
+            d.1.1.dysonAmplitude (fun k => ε k - μ) β g times else 0 := by
+  unfold grandCanonicalExternalSubsetMomentSeries externalFieldFamilyChemicalPotentialFactor
+  rw [Finpartition.cumulantFromMoment_grouped_mul_elementWeights, ← map_prod, PowerSeries.coeff_C_mul,
+    coeff_groupedSourceCumulant_eq_sum_preconnected group hs _ β hβ g labels times hE n heven hsep]
+
 private theorem vacuumFreeSourceDysonSeries_no_slots {m : ℕ} (hm : m = 0)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
