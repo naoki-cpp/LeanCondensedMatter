@@ -447,6 +447,22 @@ private theorem bandProjector_oppositeBand_eq_complement (band : TwoBand) :
   rw [TwoBand.sum_band_eq_add_oppositeBand _ band] at h
   exact eq_sub_of_add_eq' h
 
+private def interbandCurrentTrace (k u v : ℝ × ℝ) : ℂ :=
+  let H := (blochHamiltonian m).hamiltonian
+  let X := fderiv ℝ H k u
+  let Y := fderiv ℝ H k v
+  let P := (bandProjector hgap .lower).projector k
+  let Q := (bandProjector hgap .upper).projector k
+  ContinuousLinearMap.finiteDimensionalOperatorTrace (P * X * Q * Y)
+
+/-- The two interband terms of the half-filled current correlator, at complex
+energy transfer `z` (retarded for `0 < z.im`). The minus sign on the reversed
+transition is its occupation difference; cyclicity puts both traces in
+occupied-projector-first order. See Qi–Wu–Zhang Eq. (A2). -/
+def interbandCurrentCorrelator (k u v : ℝ × ℝ) (z : ℂ) : ℂ :=
+  let d : ℂ := ((2 * √(energySq m k) : ℝ) : ℂ)
+  interbandCurrentTrace hgap k u v / (z - d) - interbandCurrentTrace hgap k v u / (z + d)
+
 /-- Dimensionless clean interband dc Hall weight at half filling, with measured
 direction `u` first. The two Hamiltonian derivatives are the current vertices
 without the external charge/Planck prefactor. This is the spectral dc expression
@@ -912,6 +928,46 @@ theorem bhz_midpointHallComponents (e hbar : ℝ) (n : ℕ) (hhbar : 0 < hbar) :
 
 open Filter
 open scoped Topology
+
+private theorem tendsto_antisymm_twoPoles (A B d : ℂ) (hd : d ≠ 0) :
+    Tendsto (fun z : ℂ => Complex.I / (2 * z) *
+      ((A / (z - d) - B / (z + d)) - (B / (z - d) - A / (z + d))))
+      (𝓝[≠] 0) (𝓝 (-Complex.I * (A - B) / d ^ 2)) := by
+  have hc : ContinuousAt (fun z : ℂ => Complex.I * (A - B) / ((z - d) * (z + d))) 0 := by
+    have hn : ContinuousAt (fun _ : ℂ => Complex.I * (A - B)) 0 := continuousAt_const
+    have hden : ContinuousAt (fun z : ℂ => (z - d) * (z + d)) 0 := by fun_prop
+    exact hn.div hden (by simpa using mul_ne_zero (neg_ne_zero.mpr hd) hd)
+  have hm : ∀ᶠ z in 𝓝 (0 : ℂ), z ≠ d := continuousAt_id.eventually_ne hd.symm
+  have hp : ∀ᶠ z in 𝓝 (0 : ℂ), z ≠ -d := continuousAt_id.eventually_ne (neg_ne_zero.mpr hd).symm
+  apply Tendsto.congr' (f₁ := fun z : ℂ => Complex.I * (A - B) / ((z - d) * (z + d)))
+  · filter_upwards [self_mem_nhdsWithin, hm.filter_mono nhdsWithin_le_nhds,
+      hp.filter_mono nhdsWithin_le_nhds] with z hz h1 h2
+    have hz' : z ≠ 0 := hz
+    have h2' : z + d ≠ 0 := by simpa only [sub_neg_eq_add] using sub_ne_zero.mpr h2
+    field_simp [hz', sub_ne_zero.mpr h1, h2']
+    ring
+  · simpa [pow_two, div_neg, neg_div] using hc.tendsto.mono_left (nhdsWithin_le_nhds (s := ({0}ᶜ : Set ℂ)))
+
+/-- Removal of the complex energy regulator at fixed grid size in the gapped, half-filled
+two-band model. This includes approach from the upper half-plane, without exchanging it
+with grid refinement or invoking a many-body Kubo identity. -/
+theorem tendsto_interbandCurrentCorrelator_sum (e hbar : ℝ) (n : ℕ) :
+    Tendsto (fun z : ℂ => (((e ^ 2 / hbar) * (midpointCellArea n / (2 * π) ^ 2) : ℝ) : ℂ) *
+      ∑ ij : Fin n × Fin n, Complex.I / (2 * z) *
+        (interbandCurrentCorrelator hgap (midpointMomentum ij) (1, 0) (0, 1) z -
+         interbandCurrentCorrelator hgap (midpointMomentum ij) (0, 1) (1, 0) z))
+      (𝓝[≠] 0) (𝓝 ((finiteCleanHall hgap e hbar n).hallComponent 0 1)) := by
+  rw [finiteCleanHall_hallComponent_eq_interbandSum]
+  apply tendsto_const_nhds.mul
+  apply tendsto_finsetSum
+  intro ij _
+  let k := midpointMomentum ij
+  have hd : ((2 * √(energySq m k) : ℝ) : ℂ) ≠ 0 := by
+    exact_mod_cast (mul_pos zero_lt_two (energy_pos hgap k)).ne'
+  simpa only [interbandCurrentCorrelator, interbandHallWeight, interbandCurrentTrace,
+    map_sub, k] using tendsto_antisymm_twoPoles
+      (interbandCurrentTrace hgap k (1, 0) (0, 1))
+      (interbandCurrentTrace hgap k (0, 1) (1, 0)) _ hd
 
 /-- The actual finite sums converge to the existing signed Chern integral with fixed
 smooth projector and centered reciprocal cell. This is geometric quadrature, not a
