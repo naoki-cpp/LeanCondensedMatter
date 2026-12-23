@@ -110,7 +110,7 @@ private theorem proj_eq_bandProjector (m a r : ℝ) (ha : 0 < a) (hr : 0 < r)
     exact_mod_cast (show (bandSign b / (a*r)) * (a*(r*cs q)) = bandSign b*cs q by
       field_simp [ha.ne', hr.ne'])
   push_cast at hX hY
-  simp [proj, Pi.smul_apply, rashbaPauliCoefficients, hX, hY, sub_eq_add_neg]
+  simp [proj, Pi.smul_apply, rashbaPauliCoefficients, hX, hY, sub_eq_add_neg, add_assoc]
 
 private def angularRung (s v c : ℝ) : PauliMatrix :=
   (1/4 : ℂ) • ∑ q : Fin 4, proj s q * vertex v c q * proj s q
@@ -121,7 +121,7 @@ private theorem angularRung_eq (b : TwoBand) (v c : ℝ) :
     norm_num [angularRung, proj, vertex, cs, sn, pauliX, pauliY, Matrix.mul_apply, Fin.sum_univ_two,
       Fin.sum_univ_four, Matrix.smul_apply, smul_eq_mul, Complex.ofReal_mul, Complex.I_sq]
   all_goals ring_nf
-  all_goals simp [Complex.I_sq]
+  all_goals simp
   all_goals ring
 
 /-- The four-angle rung uses the existing Rashba spectral projectors on an energy shell
