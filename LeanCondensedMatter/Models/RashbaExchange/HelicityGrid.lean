@@ -71,7 +71,8 @@ private theorem frame_eigen (m α : ℝ) (p : ℝ × ℝ) (hg : E m α p ≠ 0) 
     ext i j
     fin_cases i <;> fin_cases j <;>
       norm_num [hamiltonian, pauliCombination_eq_components, rashbaPauliCoefficients,
-        pauliX, pauliY, pauliZ, Matrix.one_apply] <;> ring
+        pauliX, pauliY, pauliZ, Matrix.one_apply]
+    ring
   intro u' ε
   rw [hM]
   change !![(ε : ℂ), (e : ℂ) * u; (e : ℂ) * (starRingEnd ℂ) u, (ε : ℂ)] * frame u =
@@ -167,7 +168,7 @@ theorem spectralResponse [Fintype κ] (m α q h : ℝ) (p : κ → ℝ × ℝ) (
   let u := phase m α (p k)
   have hu : (starRingEnd ℂ) u * u = 1 := unit_phase m α _ (hg k)
   have hU : (u + (starRingEnd ℂ) u) / 2 = ((α * (p k).2 / E m α (p k) : ℝ) : ℂ) := by
-    apply Complex.ext <;> simp [u, phase, Complex.div_ofNat_re, Complex.div_ofNat_im] <;> ring
+    apply Complex.ext <;> simp [u, phase, Complex.div_ofNat_re, Complex.div_ofNat_im]
   have hA := measured_off u hu (((p k).2 / m * h / 2 : ℝ) : ℂ)
   have hB := source_off u hu (α : ℂ) (((p k).1 / m : ℝ) : ℂ) (q : ℂ)
   rw [hU] at hB
