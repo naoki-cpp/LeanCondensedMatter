@@ -1,8 +1,9 @@
 """Exact bare transverse spin/charge response of two sampled Rashba momenta.
 
 The model is the block Hamiltonian and conventional current in
-Models/RashbaExchange/FiniteMomentumSpinResponse.lean. This independent
-finite matrix check is not a Lean instantiation of its spectral basis.
+Models/RashbaExchange/FiniteMomentumSpinResponse.lean. The exact scalar-table
+certificate in TwoMomentumBenchmark.lean is checked here by independent
+unitary-matrix and Laplace-transform calculations.
 No position, disorder, or DC/volume limit is used.
 """
 
