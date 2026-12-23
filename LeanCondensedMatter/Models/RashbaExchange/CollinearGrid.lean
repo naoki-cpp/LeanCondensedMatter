@@ -152,10 +152,7 @@ theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
     have hi := congrArg Complex.im hz
     simp [Complex.mul_im] at hi
     exact hi.elim hh.ne' hη.ne'
-  have hv : (V.volume : ℂ) ≠ 0 := by exact_mod_cast V.volume_pos.ne'
   have he : (η : ℂ) ≠ 0 := by exact_mod_cast hη.ne'
-  have hd : (g : ℂ) ^ 2 + ((hbar : ℂ) * (η : ℂ)) ^ 2 ≠ 0 := by
-    exact_mod_cast (by positivity : 0 < g ^ 2 + (hbar * η) ^ 2).ne'
   rw [div_add_div _ _ hm hp]
   have hprod : (-(g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) *
       ((g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) =
@@ -172,8 +169,13 @@ theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
   rw [hnum]
   push_cast
   simp only [neg_div, div_neg, neg_neg]
-  rw [← div_eq_mul_inv]
-  field_simp [hv, he, hd, pow_two] <;> ring
+  rw [← div_eq_mul_inv, div_div]
+  let D : ℂ := (g : ℂ) ^ 2 + ((hbar : ℂ) * (η : ℂ)) ^ 2
+  change (c : ℂ) * (hbar : ℂ) * (η : ℂ) / (D * ((V.volume : ℂ) * -(η : ℂ))) =
+    (-(hbar : ℂ) * (c : ℂ)) / ((V.volume : ℂ) * D)
+  rw [show D * ((V.volume : ℂ) * -(η : ℂ)) =
+    -(((V.volume : ℂ) * D) * (η : ℂ)) by ring, div_neg, mul_div_mul_right _ _ he]
+  ring
 
 /-- At fixed zero driving frequency the finite clean table has a complex limit as the
 switching rate decreases to zero. An exactly degenerate block has zero residue and
@@ -193,8 +195,8 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
   · by_cases hg : 2 * α * p k = 0
     · rcases mul_eq_zero.mp hg with hα | hp
       · have hα' : α = 0 := (mul_eq_zero.mp hα).resolve_left (by norm_num)
-        simp [hα']
-      · simp [hp]
+        simp [term, hα']
+      · simp [term, hp]
     · have hd : V.volume * (2 * α * p k) ^ 2 ≠ 0 :=
         mul_ne_zero V.volume_pos.ne' (pow_ne_zero _ hg)
       let den (η : ℝ) := V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)
