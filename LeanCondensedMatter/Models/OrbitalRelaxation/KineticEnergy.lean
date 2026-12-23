@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Models.OrbitalRelaxation.KineticProjection
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 set_option linter.style.header false
 
@@ -76,32 +77,36 @@ theorem norm_matrixEntry_le_sqrt_orbitalKineticEnergy
       Finset.single_le_sum (fun q _ => Finset.sum_nonneg fun a _ => Finset.sum_nonneg fun b _ =>
         Complex.normSq_nonneg (X q a b)) (Finset.mem_univ p)
 
-private theorem scalarCollision_nonpos (data : AngularKernelMoments Ω)
-    (hK : ∀ p q, data.kernel p q = data.kernel q p) (f : Ω → ℝ) :
-    (∑ p, f p * finiteCollision data.kernel f p) ≤ 0 := by
-  have hnonneg : 0 ≤ ∑ p, ∑ q, data.kernel p q * (f q - f p)^2 :=
-    Finset.sum_nonneg fun p _ => Finset.sum_nonneg fun q _ =>
-      mul_nonneg (data.kernel_nonneg p q) (sq_nonneg _)
-  linarith [two_mul_sum_mul_finiteCollision_eq_neg_sum_sq data.kernel hK f]
+/-- Weighted angular differences of the full matrix density. The gain-minus-loss
+generator uses an unnormalized sum, so both orientations of each pair occur here.
+No moment projection or degree-two rate enters this quadratic form. -/
+def orbitalAngularDissipation (data : AngularKernelMoments Ω) (X : Ω → ComplexOrbitalMatrix) : ℝ :=
+  ∑ i, ∑ j, ∑ p, ∑ q, data.kernel p q * Complex.normSq (X q i j - X p i j)
 
-private theorem finiteCollisionEnergy_nonpos (data : AngularKernelMoments Ω)
-    (hK : ∀ p q, data.kernel p q = data.kernel q p) (X : Ω → ComplexOrbitalMatrix) :
-    (∑ p, ∑ i, ∑ j, (star (X p i j) * matrixAngularCollision data X p i j).re) ≤ 0 := by
-  rw [Finset.sum_comm]
-  apply Finset.sum_nonpos
-  intro i _
-  rw [Finset.sum_comm]
-  apply Finset.sum_nonpos
-  intro j _
-  simpa [matrixAngularCollision_apply, finiteCollision, Complex.mul_re, Complex.star_def,
-    Finset.sum_add_distrib] using add_nonpos
-      (scalarCollision_nonpos data hK (fun p => (X p i j).re))
-      (scalarCollision_nonpos data hK (fun p => (X p i j).im))
+private theorem entry_collision_dissipation (data : AngularKernelMoments Ω)
+    (hK : ∀ p q, data.kernel p q = data.kernel q p) (X : Ω → ComplexOrbitalMatrix)
+    (i j : Fin 3) :
+    2 * (∑ p, (star (X p i j) * matrixAngularCollision data X p i j).re) =
+      - ∑ p, ∑ q, data.kernel p q * Complex.normSq (X q i j - X p i j) := by
+  let u (p : Ω) := (X p i j).re
+  let v (p : Ω) := (X p i j).im
+  calc
+    _ = 2 * (∑ p, u p * finiteCollision data.kernel u p) +
+        2 * (∑ p, v p * finiteCollision data.kernel v p) := by
+      simp [u, v, matrixAngularCollision_apply, finiteCollision,
+        Complex.mul_re, Finset.sum_add_distrib, mul_add]
+    _ = _ := by
+      rw [two_mul_sum_mul_finiteCollision_eq_neg_sum_sq data.kernel hK u,
+        two_mul_sum_mul_finiteCollision_eq_neg_sum_sq data.kernel hK v]
+      simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, u, v, mul_add,
+        Finset.sum_add_distrib, sq, neg_add_rev]
+      ring
 
-private theorem orbitalKineticRHS_energyPair_nonpos (ℏ : ℝ) (data : AngularKernelMoments Ω)
+private theorem orbitalKineticRHS_energyPair (ℏ : ℝ) (data : AngularKernelMoments Ω)
     (hK : ∀ p q, data.kernel p q = data.kernel q p) (H X : Ω → ComplexOrbitalMatrix)
     (hH : ∀ p, (H p)ᴴ = H p) :
-    (∑ p, ∑ i, ∑ j, (star (X p i j) * orbitalKineticRHS ℏ data H X p i j).re) ≤ 0 := by
+    2 * (∑ p, ∑ i, ∑ j, (star (X p i j) * orbitalKineticRHS ℏ data H X p i j).re) =
+      -orbitalAngularDissipation data X := by
   have hzero (p : Ω) :
       (∑ i, ∑ j, (star (X p i j) * orbitalPrecession ℏ (H p) (X p) i j).re) = 0 := by
     have hd := precessionTrace_re_eq_zero ℏ (H p) (X p) (hH p)
@@ -111,7 +116,81 @@ private theorem orbitalKineticRHS_energyPair_nonpos (ℏ : ℝ) (data : AngularK
     simpa only [map_sum, Complex.reCLM_apply] using hd
   simp only [orbitalKineticRHS, Matrix.add_apply, mul_add, Complex.add_re, Finset.sum_add_distrib,
     hzero, zero_add]
-  exact finiteCollisionEnergy_nonpos data hK X
+  rw [Finset.sum_comm (f := fun p i =>
+    ∑ j, (star (X p i j) * matrixAngularCollision data X p i j).re)]
+  simp_rw [Finset.sum_comm (f := fun p j =>
+    (star (X p _ j) * matrixAngularCollision data X p _ j).re)]
+  calc
+    _ = ∑ i, ∑ j, 2 * (∑ p, (star (X p i j) * matrixAngularCollision data X p i j).re) := by
+      simp only [Finset.mul_sum]
+    _ = ∑ i, ∑ j, -∑ p, ∑ q, data.kernel p q * Complex.normSq (X q i j - X p i j) :=
+      Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+        entry_collision_dissipation data hK X i j
+    _ = _ := by simp only [orbitalAngularDissipation, Finset.sum_neg_distrib]
+
+/-- Exact dissipation of the full squared Frobenius norm. Hermitian precession is
+energy-neutral even when its Hamiltonian varies across the angular grid. -/
+theorem hasDerivAt_orbitalKineticEnergy (ℏ : ℝ) (data : AngularKernelMoments Ω)
+    (hK : ∀ p q, data.kernel p q = data.kernel q p) (H : Ω → ComplexOrbitalMatrix)
+    (hH : ∀ p, (H p)ᴴ = H p) (ρ : ℝ → Ω → ComplexOrbitalMatrix) (t : ℝ)
+    (hρ : ∀ p i j, HasDerivAt (fun s => ρ s p i j)
+      (orbitalKineticRHS ℏ data H (ρ t) p i j) t) :
+    HasDerivAt (fun s => orbitalKineticEnergy (ρ s)) (-orbitalAngularDissipation data (ρ t)) t := by
+  rw [← orbitalKineticRHS_energyPair ℏ data hK H (ρ t) hH]
+  unfold orbitalKineticEnergy
+  simp only [Finset.mul_sum]
+  exact HasDerivAt.fun_sum fun p _ => HasDerivAt.fun_sum fun i _ =>
+    HasDerivAt.fun_sum fun j _ => hasDerivAt_kineticNormSq (hρ p i j)
+
+/-- On a finite time window the entire cost of angular differences is paid by the
+initial-to-final energy drop, with no assumption that the density stays mean-zero. -/
+theorem integral_orbitalAngularDissipation (ℏ : ℝ) (data : AngularKernelMoments Ω)
+    (hK : ∀ p q, data.kernel p q = data.kernel q p) (H : Ω → ComplexOrbitalMatrix)
+    (hH : ∀ p, (H p)ᴴ = H p) (ρ : ℝ → Ω → ComplexOrbitalMatrix) {a b : ℝ} (hab : a ≤ b)
+    (hρ : ∀ t ∈ Set.Icc a b, ∀ p i j, HasDerivAt (fun s => ρ s p i j)
+      (orbitalKineticRHS ℏ data H (ρ t) p i j) t) :
+    (∫ s in a..b, orbitalAngularDissipation data (ρ s)) =
+      orbitalKineticEnergy (ρ a) - orbitalKineticEnergy (ρ b) := by
+  have hc (p : Ω) (i j : Fin 3) : ContinuousOn (fun s => ρ s p i j) (Set.uIcc a b) := by
+    rw [Set.uIcc_of_le hab]
+    exact fun t ht => (hρ t ht p i j).continuousAt.continuousWithinAt
+  have hD : ContinuousOn (fun s => orbitalAngularDissipation data (ρ s)) (Set.uIcc a b) := by
+    unfold orbitalAngularDissipation
+    fun_prop (disch := assumption)
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := a) (b := b)
+    (fun t ht => hasDerivAt_orbitalKineticEnergy ℏ data hK H hH ρ t
+      (hρ t (by simpa [Set.uIcc_of_le hab] using ht))) hD.neg.intervalIntegrable
+  rw [intervalIntegral.integral_neg] at h
+  linarith
+
+/-- A uniform lower bound on the symmetric rates controls the time integral of the
+unweighted angular spread of the full density. For positive `m` the resulting
+bound is independent of the length of the time window; it does not supply a
+pointwise smallness estimate for discarded modes. -/
+theorem angularSpread_integral_le_energy_drop (ℏ : ℝ) (data : AngularKernelMoments Ω)
+    (hK : ∀ p q, data.kernel p q = data.kernel q p) {m : ℝ} (hm : ∀ p q, m ≤ data.kernel p q)
+    (H : Ω → ComplexOrbitalMatrix) (hH : ∀ p, (H p)ᴴ = H p)
+    (ρ : ℝ → Ω → ComplexOrbitalMatrix) {a b : ℝ} (hab : a ≤ b)
+    (hρ : ∀ t ∈ Set.Icc a b, ∀ p i j, HasDerivAt (fun s => ρ s p i j)
+      (orbitalKineticRHS ℏ data H (ρ t) p i j) t) :
+    m * (∫ s in a..b, ∑ i, ∑ j, ∑ p, ∑ q, Complex.normSq (ρ s q i j - ρ s p i j)) ≤
+      orbitalKineticEnergy (ρ a) - orbitalKineticEnergy (ρ b) := by
+  have hc (p : Ω) (i j : Fin 3) : ContinuousOn (fun s => ρ s p i j) (Set.uIcc a b) := by
+    rw [Set.uIcc_of_le hab]
+    exact fun t ht => (hρ t ht p i j).continuousAt.continuousWithinAt
+  rw [← integral_orbitalAngularDissipation ℏ data hK H hH ρ hab hρ,
+    ← intervalIntegral.integral_const_mul]
+  unfold orbitalAngularDissipation
+  apply intervalIntegral.integral_mono_on hab
+  · apply ContinuousOn.intervalIntegrable
+    fun_prop (disch := assumption)
+  · apply ContinuousOn.intervalIntegrable
+    fun_prop (disch := assumption)
+  · intro t _
+    simp only [Finset.mul_sum]
+    exact Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ =>
+      Finset.sum_le_sum fun p _ => Finset.sum_le_sum fun q _ =>
+        mul_le_mul_of_nonneg_right (hm p q) (Complex.normSq_nonneg _)
 
 /-- Under symmetric nonnegative angular scattering and Hermitian precession Hamiltonians,
 the supplied kinetic trajectory cannot increase its total squared Frobenius norm.
@@ -122,20 +201,17 @@ theorem orbitalKineticEnergy_antitoneOn_Icc (ℏ : ℝ) (data : AngularKernelMom
     (hρ : ∀ t ∈ Set.Icc a b, ∀ p i j, HasDerivAt (fun s => ρ s p i j)
       (orbitalKineticRHS ℏ data H (ρ t) p i j) t) :
     AntitoneOn (fun t => orbitalKineticEnergy (ρ t)) (Set.Icc a b) := by
-  have hd (t : ℝ) (ht : t ∈ Set.Icc a b) :
-      HasDerivAt (fun s => orbitalKineticEnergy (ρ s))
-        (2 * ∑ p, ∑ i, ∑ j, (star (ρ t p i j) * orbitalKineticRHS ℏ data H (ρ t) p i j).re) t := by
-    unfold orbitalKineticEnergy
-    simp only [Finset.mul_sum]
-    exact HasDerivAt.fun_sum fun p _ => HasDerivAt.fun_sum fun i _ =>
-      HasDerivAt.fun_sum fun j _ => hasDerivAt_kineticNormSq (hρ t ht p i j)
+  have hd (t : ℝ) (ht : t ∈ Set.Icc a b) :=
+    hasDerivAt_orbitalKineticEnergy ℏ data hK H hH ρ t (hρ t ht)
   refine antitoneOn_of_deriv_nonpos (convex_Icc a b) (fun t ht =>
     (hd t ht).continuousAt.continuousWithinAt) (fun t ht =>
     (hd t (interior_subset ht)).differentiableAt.differentiableWithinAt) ?_
   intro t ht
   rw [(hd t (interior_subset ht)).deriv]
-  exact mul_nonpos_of_nonneg_of_nonpos (by norm_num)
-    (orbitalKineticRHS_energyPair_nonpos ℏ data hK H (ρ t) hH)
+  apply neg_nonpos.mpr
+  exact Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+    Finset.sum_nonneg fun p _ => Finset.sum_nonneg fun q _ =>
+      mul_nonneg (data.kernel_nonneg p q) (Complex.normSq_nonneg _)
 
 end
 end QuantumTheory.Models.OrbitalRelaxation
