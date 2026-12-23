@@ -282,8 +282,9 @@ theorem coeff_taylorSeries_peierlsThermalResponse_eq_sum_preconnected
   congr 1
   apply intervalIntegral.integral_congr
   intro t _
-  rw [coeff_weightedGroupedSourceCumulantSeries_pair_eq_sum_preconnected
-    _ β t 0 hβ.le g a c n]
+  exact congrArg (fun z : ℂ => w t * z)
+    (coeff_weightedGroupedSourceCumulantSeries_pair_eq_sum_preconnected
+      (fun i => ε i - μ) β t 0 hβ.le g a c n)
 
 /-- The zero-coupling one-particle evaluation table for the same Peierls
 vertices, including the Fermi-occupation contact expectation. -/
