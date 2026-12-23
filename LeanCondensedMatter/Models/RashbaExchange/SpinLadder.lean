@@ -18,7 +18,7 @@ namespace QuantumTheory.Models.RashbaExchange
 
 open QuantumTheory.SpinfulModes QuantumTheory.SpinHalf QuantumTheory.ConservationLaw
 open QuantumTheory.Transport QuantumTheory.Transport.FiniteDisorderEnsemble
-open SecondQuantization
+open SecondQuantization InternalSpace
 
 noncomputable section
 
@@ -59,12 +59,16 @@ theorem finiteRashba_spin_ladder_ward
     direction spinScale)
   change F (_ * _ - _ * _) = F (_ • _) at ht
   rw [map_sub, map_mul, map_mul, map_smul] at ht
+  have htorque : ensemble.baseHamiltonian.1 * spin - spin * ensemble.baseHamiltonian.1 =
+      (2 * Complex.I * params.effectiveMass * params.rashbaVelocity : ℂ) • current := by
+    rw [hbase]
+    exact ht
   have h := sR.resummedLadderVertex_ward_with_commutator sA spin
     (fun X => by simpa only [one_mul] using
       ensemble.mul_secondMoment_mul_of_commutes 1 X spin (fun _ => Commute.one_right _) hcomm)
     (fun X => by simpa only [mul_one] using
       ensemble.mul_secondMoment_mul_of_commutes spin X 1 hcomm (fun _ => Commute.one_right _)) hinv
-  simpa only [hbase, spin, current, ht] using h
+  simpa only [htorque] using h
 
 end
 end QuantumTheory.Models.RashbaExchange
