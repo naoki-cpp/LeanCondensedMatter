@@ -104,8 +104,7 @@ private lemma mixH (data : AngularKernelMoments AxesCornersLabel)
   simp only [fixedRadiusOrbitalHamiltonian, Matrix.map_apply, hd]
   rcases p with ⟨⟨a,s⟩, n⟩ | ⟨⟨a,b,c⟩, n⟩
   · fin_cases a <;> fin_cases s <;> fin_cases i <;> fin_cases j <;>
-      norm_num [axesCornersDirection, signedAxisDirection, orbitalHamiltonian] <;>
-      push_cast <;> ring
+      norm_num [axesCornersDirection, signedAxisDirection, orbitalHamiltonian]
   · have h : (Real.sqrt 3) ≠ 0 := by positivity
     have hz : (↑(Real.sqrt 3) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr h
     have hsq : (↑(Real.sqrt 3) : ℂ) ^ 2 = 3 := by exact_mod_cast sqrtThreeSq
@@ -120,10 +119,13 @@ private theorem twice_entry (ℏ : ℝ) (H X : ComplexOrbitalMatrix) (i j : Fin 
         ∑ k, ∑ l, (H i k * H k l * X l j -
           2 * H i k * X k l * H l j + X i k * H k l * H l j) := by
   simp only [orbitalPrecession, Matrix.neg_apply, Matrix.smul_apply, smul_eq_mul,
-      Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_three, mul_inv_rev, Complex.inv_I] <;>
-    ring_nf <;> simp [Complex.I_sq] <;> ring
+      Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_three, mul_inv_rev, Complex.inv_I]
+  ring_nf
+  simp [Complex.I_sq]
+  ring
 
 set_option maxHeartbeats 3000000 in
+-- Expand the independent signed axis and corner sums for all Cartesian entries.
 /-- The exact matrix feedback is centered for the 120 equally weighted labels
 of the axes-and-corners quadrature, independently of the collision weights. -/
 theorem axesCorners_sum_shellFeedbackProbe (data : AngularKernelMoments AxesCornersLabel)
@@ -140,7 +142,7 @@ theorem axesCorners_sum_shellFeedbackProbe (data : AngularKernelMoments AxesCorn
     norm_num [Fin.sum_univ_three, Fin.sum_univ_two, cartesianAngularMomentum,
       Matrix.cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply,
       orbitalRate_eq, cornerSigns, cornerSign, AxesCornersLabel, div_eq_mul_inv] <;>
-    push_cast <;> simp only [← inv_pow] <;> ring
+    simp only [← inv_pow] <;> ring
 
 /-- A concrete positive constant-rate shell has the exact matrix centering
 needed by the two-mode energy-drop estimate. -/
