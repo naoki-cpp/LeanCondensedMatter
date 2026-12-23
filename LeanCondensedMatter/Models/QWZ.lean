@@ -718,13 +718,13 @@ private theorem mSineCircle_transition_density (m r t : ℝ) (hr : 0 < r) (hr' :
     rw [hys, hcosx]
     change deriv (fun u => π - arcsin (r * cos u)) t = _
     rw [hx.deriv]
-    field_simp [hcs.ne'] <;> ring
+    field_simp [hcs.ne']
   have hd₂ : deriv (fun u => (mSineCircle r u).2) t =
       sin (mSineCircle r t).1 / cos (mSineCircle r t).2 := by
     rw [hxc, hcosy]
     change deriv (fun u => π - arcsin (r * sin u)) t = _
     rw [hy.deriv]
-    field_simp [hss.ne'] <;> ring
+    field_simp [hss.ne']
   rw [hd₁, hd₂]
   apply gaugeTransition_apply_sineAngularVelocity
   · rw [hxc, hys, mul_pow, mul_pow, ← mul_add, cos_sq_add_sin_sq, mul_one]
