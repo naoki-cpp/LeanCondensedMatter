@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
+import LeanCondensedMatter.Transport.FiniteConductivityTable
 
 set_option linter.style.header false
 
@@ -50,7 +50,7 @@ private def inFrame (k : Fin 2) (M : PauliMatrix) : PauliMatrix :=
   ((normSq k : ℂ)⁻¹) • ((frame k).conjTranspose * M * frame k)
 
 private def measured (k : Fin 2) : PauliMatrix :=
-  ConservationLaw.conventionalCurrent (velocityOperator params 1 0 (py k)) ((1/2 : ℂ) • pauliZ)
+  ConservationLaw.conventionalCurrent (velocityOperator params 1 0 (py k)) ((1 / 2 : ℂ) • pauliZ)
 
 private def source (k : Fin 2) : PauliMatrix := velocityOperator params 0 0 (py k)
 
@@ -84,7 +84,7 @@ theorem table_eigenframe (k : Fin 2) :
   all_goals intro a b; simp only [table, entry, ite_true]; rfl
 
 private theorem measured_entry (k : Fin 2) :
-    inFrame k (measured k) = if k = 0 then 0 else (1/2 : ℂ) • pauliX := by
+    inFrame k (measured k) = if k = 0 then 0 else (1 / 2 : ℂ) • pauliX := by
   ext i j
   fin_cases k <;> fin_cases i <;> fin_cases j <;>
     norm_num [inFrame, measured, ConservationLaw.conventionalCurrent,
@@ -112,9 +112,12 @@ theorem spectralResponse (z : ℂ) :
 /-- At `ω = η = ℏ = V = 1`, the retarded response and its electric-field
 normalization are nonzero. No contact or multiplicity factor is added. -/
 theorem response_at_unit_rate :
-    let χ := finiteLehmannTableResponse 1 1 1 table
-    χ = (3 - Complex.I) / 10 ∧ χ / (-1 + Complex.I) = -(2 + Complex.I) / 10 := by
-  dsimp only
+    finiteLehmannTableResponse 1 1 1 table = (3 - Complex.I) / 10 ∧
+      Transport.finiteConductivityTableValue ⟨1, by norm_num⟩ 1 1 1 ⟨table, 0⟩ =
+        -(2 + Complex.I) / 10 := by
+  simp only [Transport.finiteConductivityTableValue, Transport.finiteVolumeConductivityFromVectorPotential,
+    Transport.finiteVolumeConductivityNormalization, Transport.adiabaticElectricFieldFactor,
+    add_zero, Complex.ofReal_one, one_mul, mul_one, ← div_eq_mul_inv]
   rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ one_ne_zero, spectralResponse]
   norm_num [Complex.ext_iff, Complex.div_re, Complex.div_im, Complex.normSq_apply]
 
