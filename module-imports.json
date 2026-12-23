@@ -1691,6 +1691,12 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint",
+      "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/AffineFixedPoint.lean",
+      "imports": [],
+      "externalImportCount": 6
+    },
+    {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Diagonal",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Diagonal.lean",
       "imports": [],
@@ -1923,6 +1929,7 @@
       "name": "LeanCondensedMatter.Math.OperatorTheory",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint",
         "LeanCondensedMatter.Math.OperatorTheory.Diagonal",
         "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation",
         "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
@@ -2708,7 +2715,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundary",
@@ -3012,6 +3019,7 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace"
       ],
@@ -7141,6 +7149,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
+        "LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.Finite",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
@@ -7195,6 +7204,7 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
+        "LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint",
         "LeanCondensedMatter.Transport.Disorder.Ladder"
       ],
       "externalImportCount": 5
@@ -7205,7 +7215,7 @@
       "imports": [
         "LeanCondensedMatter.Transport.Disorder.Finite"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
@@ -7244,6 +7254,7 @@
       "name": "LeanCondensedMatter.Transport.Disorder.SCBA",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/SCBA.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.Born",
         "LeanCondensedMatter.Transport.Disorder.Finite",
