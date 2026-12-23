@@ -24,7 +24,7 @@ noncomputable section
 variable {Site : Type*}
 
 private abbrev Ix (S : Type*) := SpinfulMode S
-private abbrev Space (S : Type*) [Fintype S] := EuclideanSpace ℂ (Ix S)
+private abbrev Space (S : Type*) := EuclideanSpace ℂ (Ix S)
 
 private def flip (x : Ix Site) : Ix Site := toLex ((ofLex x).1, Fin.rev (ofLex x).2)
 @[simp] private theorem rev_zero : Fin.rev (0 : Fin 2) = 1 := rfl
