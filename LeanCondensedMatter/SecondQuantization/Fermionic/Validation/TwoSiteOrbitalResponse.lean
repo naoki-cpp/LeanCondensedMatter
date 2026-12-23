@@ -32,6 +32,8 @@ open _root_.SecondQuantization.Fermionic.AlgebraicFock
 open QuantumTheory.LinearResponse
 open QuantumTheory.Models.OrbitalTransport.TwoSite
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 noncomputable section
 
 /-- Full finite fermionic Fock space for four spinless orbital modes. -/
@@ -108,7 +110,9 @@ theorem orbitalChargeResponseChannel_retardedKernel_eq_zero
       expectation channel.measured channel.source τ s = 0 := by
     apply CharZero.neg_eq_self_iff.mp
     simpa only [commutatorSusceptibility, map_neg, neg_lie, mul_neg] using h
-  simp only [ResponseChannel.retardedKernel, retardedSusceptibility, hz, ite_self]
+  change (if s ≤ τ then commutatorSusceptibility U (orbitalFreeSystem Δ t).hbar
+    expectation channel.measured channel.source τ s else 0) = 0
+  rw [hz, ite_self]
 
 /-- In the full Gibbs state the symmetry is derived from the actual
 one-particle Hamiltonian. The fixed measurement has no contact by definition;
@@ -125,8 +129,11 @@ theorem orbitalChargeResponseChannel_causalResponse_gibbs_eq_zero
       orbitalFockParity.conjStarAlgEquiv
       orbitalFockParity.toContinuousLinearEquiv.conjContinuousAlgEquiv.continuous
       (orbitalFockParity_hamiltonian Δ t)
-  have hK := orbitalChargeResponseChannel_retardedKernel_eq_zero Δ t ρ.toNormalizedFunctional
-    (ρ.expectation_conjStarAlgEquiv_of_fixed orbitalFockParity hρ) τ
+  have hK (s : ℝ) :
+      (orbitalChargeResponseChannel t).retardedKernel (freePropagatorGroup sys) sys.hbar
+        ρ.toNormalizedFunctional τ s = 0 :=
+    orbitalChargeResponseChannel_retardedKernel_eq_zero Δ t ρ.toNormalizedFunctional
+      (ρ.expectation_conjStarAlgEquiv_of_fixed orbitalFockParity hρ) τ s
   change (orbitalChargeResponseChannel t).causalResponse (freePropagatorGroup sys) sys.hbar
     ρ.toNormalizedFunctional f τ = 0
   rw [ResponseChannel.causalResponse]
