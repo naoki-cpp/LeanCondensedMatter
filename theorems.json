@@ -49204,12 +49204,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Over a commutative ℚ-algebra, the paired formal Frobenius equations fix the invariant to the square of the constant term of the first solution. The formal Bessel Wronskian uses this independently of the second solution’s constant term; no convergence is assumed.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "FrobeniusWronskian.invariant_eq_C_square",
     "module": "LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian",
@@ -49988,12 +49987,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Compresses an operator-norm diagonal sum to a basis-index subset: if Q acts as the subset indicator on the basis, the restricted sum equals Q(AQ). This is the step that restricts the grand-canonical Gibbs expansion to a particle-number sector.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "HilbertBasis.hasSum_diagonalTerm_compression",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Diagonal",
@@ -83541,7 +83539,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "The first coefficient of the formal logarithm of a normalized complex power series equals its first original coefficient; retain as a general power-series identity.",
+    "retainedRationale": "For a formal power series with constant coefficient one over a commutative ℚ-algebra, the coefficients of degree one in the series and its formal logarithm agree. No analytic convergence or complex coefficient field is required.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -84712,7 +84710,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "finite-replica interpretation of the fixed-order replica polynomial as the factorial-normalized coefficient of `Z ^ n`; this bridges the formal replica variable with actual integer powers.",
+    "retainedRationale": "For a normalized series over a characteristic-zero field, evaluating the degree-indexed replica coefficient polynomial at a natural replica count n gives m! times the coefficient of degree m in the nth power. This is an integer evaluation, not analytic continuation.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -104595,7 +104593,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "scalar transported quantity has no localization-correction contribution to the retarded response.",
+    "retainedRationale": "On exact differentials where the measured flux agrees with the nested symmetrization, a scalar transported quantity eliminates the localization correction to the retarded response. No equality is asserted for an independently specified flux.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -156809,7 +156807,7 @@
     "dependencies": [
       "Finsupp.blockDiagonalLinear_entry",
       "QuantumTheory.Models.RashbaExchange.hamiltonian_isHermitian",
-      "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix"
+      "SecondQuantization.Fermionic.isSelfAdjoint_boundedOneBodyOperator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -182872,12 +182870,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "For ℏ > 0, a continuous weight and a gap with positive continuous slope spanning [−R,R] with R > 0, the positive-width radial Born integral tends to (2π/ℏ) times the radial density of states and weight at the zero of the gap. This is not a discrete-to-continuum limit.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.tendsto_radial_integral_regularizedBornRate",
     "module": "LeanCondensedMatter.Transport.Analysis.BornTransitionRate",
@@ -201964,7 +201961,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Free Gibbs normalization fixes the zeroth coefficient for any algebraic interaction, without a finite field-word expansion or summability at positive orders.",
+    "retainedRationale": "For a summable free grand-canonical Gibbs weight, the bosonic Dyson series has constant coefficient one for any algebraic interaction; summability of positive-order interaction coefficients is not required.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -206710,7 +206707,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Moves annihilation across the algebraic Fock diagonal trace by occupation reindexing, independently of Gibbs weights.",
+    "retainedRationale": "Reindexing occupation states moves annihilation across the algebraic diagonal tsum. The equality neither supplies summability nor makes either product trace class on completed Fock space.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -206767,7 +206764,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Moves creation across the algebraic Fock diagonal trace without a Gibbs assumption, as used by the creation case of KMS rotation.",
+    "retainedRationale": "Reindexing occupation states moves creation across the algebraic diagonal tsum, as used in KMS rotation. This does not assert convergence of the diagonal sum or trace class on completed Fock space.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -209029,12 +209026,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "For a nonempty sharp-number sector with summable canonical Gibbs weights, the full-space canonical density is the sector density between the coordinate embedding and its pullback: it acts as zero outside that sector.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.canonicalFullGibbsDensityOperator_eq_sector_embedding",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalCompatibility",
@@ -215909,7 +215905,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "The canonical finite Gibbs expectation commutes with coefficientwise finite operator integration.",
+    "retainedRationale": "Finite Gibbs expectation commutes with the coefficientwise operator integral on an oriented interval when each diagonal coefficient is interval integrable; integrability of all off-diagonal coefficients is not required.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -228140,7 +228136,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumFockHamiltonian_selfAdjoint",
       "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma",
       "SecondQuantization.Fermionic.isSelfAdjoint_boundedOneBodyOperator",
       "SecondQuantization.Fermionic.star_boundedOneBodyMatrixUnit"
@@ -228153,12 +228148,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumFockHamiltonian_selfAdjoint",
       "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma",
       "SecondQuantization.Fermionic.isSelfAdjoint_boundedOneBodyOperator",
       "SecondQuantization.Fermionic.star_boundedOneBodyMatrixUnit"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -243954,12 +243948,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "In the finite exterior source algebra over formal power series, the connected source polynomial is the finite nilpotent logarithm of the normalized moment polynomial, with β ≥ 0 required when at least four source slots are present. No analytic logarithm or arbitrary grouped transport observable is asserted.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.externalSubsetSourceCumulantPolynomial_eq_finiteLog_moments",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ExteriorSourceMoments",
@@ -246011,13 +246004,12 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
+      "retainedReaudit",
       "consumerChain"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Grand-canonical summability over fermionic occupations is equivalent to summability of the one-particle Boltzmann weights at energies εᵢ − μ. This is used to control the mean particle number; it requires no bosonic positive-gap condition.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.grandCanonicalGibbsSummable_iff_mode",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability",
@@ -247108,18 +247100,10 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "SecondQuantization.Fermionic.isSelfAdjoint_boundedOneBodyOperator",
-      "QuantumTheory.Models.RashbaExchange.realSpaceRashbaHamiltonian_isSelfAdjoint",
-      "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping_isSelfAdjoint"
-    ],
-    "singleCompiledConsumer": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -247141,6 +247125,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumFockHamiltonian_selfAdjoint",
       "QuantumTheory.Models.RashbaExchange.realSpaceRashbaHamiltonian_isSelfAdjoint"
     ],
     "dependencies": [
@@ -247149,9 +247134,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumFockHamiltonian_selfAdjoint",
       "QuantumTheory.Models.RashbaExchange.realSpaceRashbaHamiltonian_isSelfAdjoint"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

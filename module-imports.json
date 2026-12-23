@@ -1929,7 +1929,7 @@
       "name": "LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian",
       "sourceFile": "LeanCondensedMatter/Math/RingTheory/FrobeniusWronskian.lean",
       "imports": [],
-      "externalImportCount": 5
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.RingTheory.Idempotents.Commutator",
