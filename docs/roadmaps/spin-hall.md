@@ -205,12 +205,13 @@ a boundary spin density or a device conversion coefficient with the others.
 | [Engel–Halperin–Rashba, Eqs. (8), (10)](https://arxiv.org/pdf/cond-mat/0505535v1#page=3) | **Finite Lean mechanism target (R5).** Asymmetric scattering weights and coordinate shifts are distinct. The paper evaluates both currents for charged scatterers in bulk n-GaAs; its side-jump formula includes both velocity and coordinate corrections. |
 | [Khaetskii, Eqs. (24), (25), (30)](https://arxiv.org/pdf/cond-mat/0510815v2#page=5) | **Analytic boundary (R3).** Short-range and very smooth disorder give different ballistic cubic-model results. The linear-model cancellation is a separate case; changing the potential range is not by itself a counterexample to the stationary linear torque identity. |
 | [Liu–Lei, Sec. III.B](https://arxiv.org/pdf/cond-mat/0605687v1#page=6) | **Analytic boundary (R7).** In diffusive, quasiclassical SCBA the discrete square momentum sum may give nonzero total response where the corresponding infinite-system integral cancels. The finite-size calculation models collisional broadening and does not compute spin density at a reflecting edge. |
-| [Sonin, Eqs. (15)–(18)](https://arxiv.org/pdf/0909.3156v1#page=3) | **Boundary validation (R7).** In the hard-wall collisional Rashba model, an incident/reflected-wave interference calculation yields edge spin accumulation without a bulk out-of-plane spin current. Compare a local spin density or its boundary integral, not a bulk current or a voltage. |
+| [Sonin, Eqs. (15)–(18)](https://arxiv.org/pdf/0909.3156v1#page=3) | **Validation reference only (R7).** In the hard-wall collisional Rashba model, an incident/reflected-wave interference calculation yields edge spin accumulation without a bulk out-of-plane spin current. Compare a local spin density or its boundary integral, not a bulk current or a voltage. |
 
 R5's [finite impurity model](../../LeanCondensedMatter/Models/Parabolic2DEG/SpinOrbitImpurity.lean)
-now separates `skewWeight`, the forward-minus-reverse second-Born transition
-weight, and `sideJump`, the first-Born phase-gradient displacement and its
-weighted sum over two exit channels in a fixed spin frame. These are finite
+now separates `skewWeight`, the forward-minus-reverse difference of squared
+first-plus-second-Born amplitudes, and `sideJump`, the first-Born phase-gradient
+displacement and its weighted sum over two exit channels for nonzero impurity
+strength in a fixed spin frame. These are finite
 scattering quantities, not the transport coefficients of a driven many-impurity
 medium. In particular, the weighted two-exit sum is not the complete
 side-jump conductivity of Engel–Halperin–Rashba.
