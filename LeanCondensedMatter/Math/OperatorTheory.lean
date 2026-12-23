@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint
 import LeanCondensedMatter.Math.OperatorTheory.Exponential
 import LeanCondensedMatter.Math.OperatorTheory.FunctionSpace
 import LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded
@@ -12,7 +13,7 @@ set_option linter.style.header false
 /-!
 # Operator theory
 
-Exponentials acting on eigenvectors, function-space operators, bounded unitary evolution,
+Affine fixed-point equations, exponentials acting on eigenvectors, function-space operators, bounded unitary evolution,
 unbounded operator theory including resolvents and Stone evolution, spectral theory,
 positive and projection-valued measures, diagonal operators and their real expectations.
 -/

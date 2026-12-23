@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint
 import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
@@ -117,10 +118,9 @@ theorem inPlaneLadderSolvedVector_fixedPoint
 theorem inPlaneLadderSolvedVector_eq_resummedLadderVertex
     (rung : Fin 2 → ℂ) (hunit : IsUnit (1 - inPlaneLadderCLM rung)) :
     inPlaneLadderSolvedVector rung =
-      resummedLadderVertex
-        (inPlaneLadderCLM rung) hunit
+      Ring.inverse (1 - inPlaneLadderCLM rung)
         (![1, 0] : Fin 2 → ℂ) := by
-  exact (eq_resummedLadderVertex_iff _ hunit _ _).mpr
+  exact (ContinuousLinearMap.eq_inverse_one_sub_apply_iff _ hunit _ _).mpr
     (inPlaneLadderSolvedVector_fixedPoint rung ((inPlaneLadderShift_isUnit_iff rung).mp hunit))
 
 /-- Exact remainder after keeping the transverse coefficient once, as in

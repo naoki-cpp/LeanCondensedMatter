@@ -1,3 +1,4 @@
+import Mathlib.Algebra.GroupWithZero.Units.Basic
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundary
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
@@ -61,11 +62,9 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperat
         source e v m probeEnergy broadening disorderStrength hbar pMax =
       inPlaneCurrentOperator e v
         (Matrix.transpose (Matrix.planarRotationBlock
-          (resummedLadderVertex
-            (inPlaneLadderCLM
+          (Ring.inverse (1 - inPlaneLadderCLM
               (finiteCutoffContinuumBornDysonCurrentRungVector
                 v m probeEnergy broadening disorderStrength hbar pMax))
-            hunit
             (![1, 0] : Fin 2 → ℂ))) source) := by
   rw [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator,
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,

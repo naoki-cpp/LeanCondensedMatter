@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Transport.Disorder.Born
 import LeanCondensedMatter.Transport.Disorder.Finite
@@ -346,8 +347,8 @@ theorem resummedLadderVertex_charge_ward_consistency
     (hinvertible : IsUnit (1 - ensemble.retardedAdvancedLadderCLM
       (sR.green .retarded) (sA.green .advanced))) :
     (spectralParameter .advanced eA ηA - spectralParameter .retarded eR ηR) •
-      (sR.green .retarded * resummedLadderVertex (ensemble.retardedAdvancedLadderCLM
-        (sR.green .retarded) (sA.green .advanced)) hinvertible charge * sA.green .advanced) =
+      (sR.green .retarded * Ring.inverse (1 - ensemble.retardedAdvancedLadderCLM
+        (sR.green .retarded) (sA.green .advanced)) charge * sA.green .advanced) =
       sR.green .retarded * charge - charge * sA.green .advanced := by
   let ladder := ensemble.retardedAdvancedLadderCLM (sR.green .retarded) (sA.green .advanced)
   let scale := spectralParameter .advanced eA ηA - spectralParameter .retarded eR ηR
@@ -364,7 +365,7 @@ theorem resummedLadderVertex_charge_ward_consistency
     simp only [dressed, scbaShift, selfEnergy, mul_sub, sub_mul, symmetry.baseHamiltonian_commute.eq,
       Algebra.algebraMap_eq_smul_one, mul_smul_comm, smul_mul_assoc, one_mul, mul_one, sub_smul]
     abel
-  rw [(eq_resummedLadderVertex_iff ladder hinvertible _ _).mpr hfixed,
+  rw [(ContinuousLinearMap.eq_inverse_one_sub_apply_iff ladder hinvertible _ _).mpr hfixed,
     map_smul] at hinsertion
   simpa only [mul_smul_comm, smul_mul_assoc] using hinsertion
 
@@ -386,8 +387,8 @@ theorem tendsto_norm_charge_insertion_atTop_of_green_jump
     (hjump : ∀ᶠ i in l, jump ≤ ‖(sR i).green .retarded * charge -
       charge * (sA i).green .advanced‖) :
     Tendsto (fun i => ‖(sR i).green .retarded *
-      resummedLadderVertex (ensemble.retardedAdvancedLadderCLM
-        ((sR i).green .retarded) ((sA i).green .advanced)) (hinv i) charge *
+      Ring.inverse (1 - ensemble.retardedAdvancedLadderCLM
+        ((sR i).green .retarded) ((sA i).green .advanced)) charge *
       (sA i).green .advanced‖) l atTop := by
   refine tendsto_atTop.2 fun b => ?_
   have hsmall := (hsep.norm.mul_const b).eventually
