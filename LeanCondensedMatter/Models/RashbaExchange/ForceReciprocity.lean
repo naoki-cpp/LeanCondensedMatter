@@ -27,6 +27,9 @@ private abbrev Ix (S : Type*) := SpinfulMode S
 private abbrev Space (S : Type*) [Fintype S] := EuclideanSpace ℂ (Ix S)
 
 private def flip (x : Ix Site) : Ix Site := toLex ((ofLex x).1, Fin.rev (ofLex x).2)
+@[simp] private theorem rev_zero : Fin.rev (0 : Fin 2) = 1 := rfl
+@[simp] private theorem rev_one : Fin.rev (1 : Fin 2) = 0 := rfl
+
 private def phase (x : Ix Site) : ℂ := if (ofLex x).2 = 0 then 1 else -1
 
 @[simp] private theorem flip_flip (x : Ix Site) : flip (flip x) = x := by
@@ -36,7 +39,8 @@ private def phase (x : Ix Site) : ℂ := if (ofLex x).2 = 0 then 1 else -1
 private def flipEquiv : Ix Site ≃ Ix Site := ⟨flip, flip, flip_flip, flip_flip⟩
 
 @[simp] private theorem phase_flip (x : Ix Site) : phase (flip x) = -phase x := by
-  rcases x with ⟨i,j⟩; fin_cases j <;> norm_num [phase, flip, Fin.rev, ofLex, toLex, Equiv.refl_apply]
+  obtain ⟨⟨i,j⟩,rfl⟩ := (toLex : Site × Fin 2 ≃ Ix Site).surjective x
+  fin_cases j <;> norm_num [phase, flip]
 
 @[simp] private theorem phase_mul (x : Ix Site) : phase x * phase x = 1 := by
   simp [phase]; split_ifs <;> simp
@@ -104,20 +108,21 @@ omit [Fintype Site] in
 private theorem forward_reverse (M : Site → ℝ) (i j : Ix Site) :
     star (forward geometry bond onsite M (flip i) (flip j)) =
       phase i * phase j * forward geometry bond onsite (-M) i j := by
-  rcases i with ⟨u,a⟩; rcases j with ⟨v,b⟩
+  obtain ⟨⟨u,a⟩,rfl⟩ := (toLex : Site × Fin 2 ≃ Ix Site).surjective i
+  obtain ⟨⟨v,b⟩,rfl⟩ := (toLex : Site × Fin 2 ≃ Ix Site).surjective j
   by_cases huv : u = v
   · subst v
     fin_cases a <;> fin_cases b <;>
-      norm_num [forward, realSpaceRashbaForwardAmplitude, flip, phase, Fin.rev, ofLex, toLex, Equiv.refl_apply,
+      norm_num [forward, realSpaceRashbaForwardAmplitude, flip, phase, 
         InternalSpace.pauliZ, Matrix.one_apply, Complex.star_def]
   · cases hb : bond u v with
     | none =>
       fin_cases a <;> fin_cases b <;>
-        simp [forward, realSpaceRashbaForwardAmplitude, flip, phase, Fin.rev, ofLex, toLex, Equiv.refl_apply, huv, hb]
+        simp [forward, realSpaceRashbaForwardAmplitude, flip, phase, huv, hb]
     | some tc =>
       rcases tc with ⟨t,c⟩
       fin_cases a <;> fin_cases b <;>
-        norm_num [forward, realSpaceRashbaForwardAmplitude, flip, phase, Fin.rev, ofLex, toLex, Equiv.refl_apply, huv, hb,
+        norm_num [forward, realSpaceRashbaForwardAmplitude, flip, phase, huv, hb,
           rashbaBondBlock, InternalSpace.pauliX, InternalSpace.pauliY, Matrix.one_apply,
           Complex.star_def] <;> ring
 
@@ -174,9 +179,9 @@ private theorem displacement_reverse (i : Bool) :
   apply transform; intro a b
   by_cases h : a = b
   · subst b
-    rcases a with ⟨s,k⟩
-    cases i <;> fin_cases k <;> norm_num [Matrix.diagonal, phase, flip, coordinate, parity,
-      Matrix.smul_apply, smul_eq_mul, Fin.rev, ofLex, toLex, Equiv.refl_apply, Matrix.of_apply, Complex.star_def] <;> ring
+    simp only [Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_apply_eq]
+    obtain ⟨⟨s,k⟩,rfl⟩ := (toLex : Site × Fin 2 ≃ Ix Site).surjective a
+    cases i <;> fin_cases k <;> norm_num [phase, flip, coordinate, parity, Complex.star_def] <;> ring
   · have nh : flip a ≠ flip b := fun e => h (by simpa using congrArg flip e)
     simp [Matrix.diagonal, Matrix.smul_apply, h, nh]
 
