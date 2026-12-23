@@ -70,6 +70,19 @@ proves that constant `⟨S_i⟩` forces zero conventional current when `α ≠ 0
 This finite version of [Chalaev–Loss, Eqs. (42)–(45)](https://arxiv.org/pdf/cond-mat/0407342#page=5)
 does not prove relaxation to stationarity, a DC limit or cancellation of a proper current.
 
+**Finite disorder ladder.** For a finite spin-independent ensemble, the SCBA
+self-energies and the RA ladder use the same map `X ↦ E[V X V]`.
+[The spin Ward insertion](../../LeanCondensedMatter/Models/RashbaExchange/SpinLadder.lean)
+contains both `(z_A−z_R) S_i` and `[H₀,S_i]=2 i m_eff α J_i^z`.
+It applies to anisotropic momentum mixing, conditional on an SCBA solution
+on each side and an invertible ladder. In an [exact two-point test](../../scripts/rashba_spin_ladder_benchmark.py)
+the two signs of a pure backscattering potential have equal weight,
+the rung norm is at most 1/2, and dropping either term gives a wrong
+nonzero Green jump. A second two-direction sample has equal forward and
+backward transfer weights and a strictly contractive rung, yet its single-energy
+ordered RA bubble is −1. Neither sample is the continuously rotation-invariant
+2D Fermi surface or the DC conductivity after angular and energy integration.
+
 **Position obstruction.** At fixed momentum `Tr v_i = 2 p_i/m_eff`, whereas
 a matrix commutator is traceless.
 [`no_pointwise_rashba_position_of_nonzero_parabolic_velocity`](../../LeanCondensedMatter/Models/RashbaExchange/VelocityPositionObstruction.lean)

@@ -335,6 +335,41 @@ namespace FiniteSCBASolution
 
 variable {ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω)}
 
+/-- A disorder vertex which is equivariant for the second moment need not commute
+with the clean Hamiltonian. In that case the bare retarded–advanced Ward insertion
+retains the torque `H₀ Q - Q H₀` as well as the spectral separation. The same
+canonical second moment occurs in both self-energies and in the ladder. -/
+theorem resummedLadderVertex_ward_with_commutator
+    {eR ηR eA ηA : ℝ}
+    (sR : FiniteSCBASolution ensemble eR ηR) (sA : FiniteSCBASolution ensemble eA ηA)
+    (Q : H →L[ℂ] H)
+    (hR : ∀ X, ensemble.secondMoment X * Q = ensemble.secondMoment (X * Q))
+    (hL : ∀ X, Q * ensemble.secondMoment X = ensemble.secondMoment (Q * X))
+    (hinvertible : IsUnit (1 - ensemble.retardedAdvancedLadderCLM
+      (sR.green .retarded) (sA.green .advanced))) :
+    sR.green .retarded *
+      Ring.inverse (1 - ensemble.retardedAdvancedLadderCLM (sR.green .retarded) (sA.green .advanced))
+        ((spectralParameter .advanced eA ηA - spectralParameter .retarded eR ηR) • Q +
+          (ensemble.baseHamiltonian.1 * Q - Q * ensemble.baseHamiltonian.1)) *
+      sA.green .advanced = sR.green .retarded * Q - Q * sA.green .advanced := by
+  let ladder := ensemble.retardedAdvancedLadderCLM (sR.green .retarded) (sA.green .advanced)
+  let scale := spectralParameter .advanced eA ηA - spectralParameter .retarded eR ηR
+  let dressed := Q * ensemble.scbaShift .advanced eA ηA (sA.selfEnergy .advanced) -
+    ensemble.scbaShift .retarded eR ηR (sR.selfEnergy .retarded) * Q
+  have hinsertion : sR.green .retarded * dressed * sA.green .advanced =
+      sR.green .retarded * Q - Q * sA.green .advanced :=
+    resolvent_intertwining_defect_eq Q
+      (sR.shift_inverse_pair .retarded).2 (sA.shift_inverse_pair .advanced).1
+  have hfixed : dressed = (scale • Q + (ensemble.baseHamiltonian.1 * Q - Q * ensemble.baseHamiltonian.1)) + ladder dressed := by
+    dsimp only [ladder, scale]
+    rw [retardedAdvancedLadderCLM_apply, hinsertion, map_sub,
+      ← hR, ← hL]
+    simp only [dressed, scbaShift, selfEnergy, mul_sub, sub_mul,
+      Algebra.algebraMap_eq_smul_one, mul_smul_comm, smul_mul_assoc, one_mul, mul_one, sub_smul]
+    abel
+  rw [(ContinuousLinearMap.eq_inverse_one_sub_apply_iff ladder hinvertible _ _).mpr hfixed] at hinsertion
+  exact hinsertion
+
 /-- Finite SCBA Ward consistency at independent retarded and advanced spectral points.
 For `Q = 1` the sign and energy arguments are those of the Velický identity in Janiš,
 arXiv:cond-mat/0010044, Eq. (26a); here the two-particle insertion uses a conditional
@@ -350,24 +385,10 @@ theorem resummedLadderVertex_charge_ward_consistency
       (sR.green .retarded * Ring.inverse (1 - ensemble.retardedAdvancedLadderCLM
         (sR.green .retarded) (sA.green .advanced)) charge * sA.green .advanced) =
       sR.green .retarded * charge - charge * sA.green .advanced := by
-  let ladder := ensemble.retardedAdvancedLadderCLM (sR.green .retarded) (sA.green .advanced)
-  let scale := spectralParameter .advanced eA ηA - spectralParameter .retarded eR ηR
-  let dressed := charge * ensemble.scbaShift .advanced eA ηA (sA.selfEnergy .advanced) -
-    ensemble.scbaShift .retarded eR ηR (sR.selfEnergy .retarded) * charge
-  have hinsertion : sR.green .retarded * dressed * sA.green .advanced =
-      sR.green .retarded * charge - charge * sA.green .advanced :=
-    resolvent_intertwining_defect_eq charge
-      (sR.shift_inverse_pair .retarded).2 (sA.shift_inverse_pair .advanced).1
-  have hfixed : dressed = scale • charge + ladder dressed := by
-    dsimp only [ladder, scale]
-    rw [retardedAdvancedLadderCLM_apply, hinsertion, map_sub,
-      ← symmetry.secondMoment_mul_charge, ← symmetry.charge_mul_secondMoment]
-    simp only [dressed, scbaShift, selfEnergy, mul_sub, sub_mul, symmetry.baseHamiltonian_commute.eq,
-      Algebra.algebraMap_eq_smul_one, mul_smul_comm, smul_mul_assoc, one_mul, mul_one, sub_smul]
-    abel
-  rw [(ContinuousLinearMap.eq_inverse_one_sub_apply_iff ladder hinvertible _ _).mpr hfixed,
-    map_smul] at hinsertion
-  simpa only [mul_smul_comm, smul_mul_assoc] using hinsertion
+  have h := sR.resummedLadderVertex_ward_with_commutator sA charge
+    symmetry.secondMoment_mul_charge symmetry.charge_mul_secondMoment hinvertible
+  simpa only [symmetry.baseHamiltonian_commute.eq, sub_self, add_zero, map_smul, mul_smul_comm,
+    smul_mul_assoc] using h
 
 open Filter Topology in
 /-- As the complex spectral separation tends to zero, a charge-weighted Green jump bounded

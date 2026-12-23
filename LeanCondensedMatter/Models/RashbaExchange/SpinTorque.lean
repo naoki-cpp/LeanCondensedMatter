@@ -68,7 +68,9 @@ private theorem lie_hamiltonian_inPlaneSpin
 
 variable {Grid : Type*}
 
-private theorem lie_finiteRashbaMomentumHamiltonian_inPlaneSpin
+/-- The block-diagonal in-plane spin torque is the longitudinally matched conventional
+z-spin current, without requiring a finite grid or any disorder model. -/
+theorem lie_finiteRashbaMomentumHamiltonian_inPlaneSpin
     (params : HamiltonianParameters) (hm : params.effectiveMass ≠ 0)
     (hΔ : params.exchangeSplitting = 0) (momentum : Grid → ℝ × ℝ)
     (direction : Fin 2) (ℏ : ℝ) :
