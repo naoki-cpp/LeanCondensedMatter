@@ -65,9 +65,13 @@ or a single energy pole requires a different benchmark.
   The vertices are derivatives of the Hamiltonian, the lower band is filled, the upper
   band is empty, and the denominator is the squared band separation `(2E)²`.
   The physical quadrature uses a nonempty grid and positive ℏ; the algebraic equality
-  also allows an empty sum and Lean’s totalized division. This calculation starts at
-  the dc spectral expression; deriving it from a positive-regulator response is a
-  separate step.
+  also allows an empty sum and Lean’s totalized division. At fixed grid size,
+  `tendsto_interbandCurrentCorrelator_sum` starts one step earlier, from the two oppositely oriented interband poles of the half-filled
+  current correlator in Eq. (A2). Antisymmetrizing the vertices before division by the
+  complex energy transfer `z` removes the apparent pole at zero. The punctured limit
+  includes retarded approaches `Im z > 0` and recovers exactly the finite Hall benchmark.
+  No simultaneous grid/regulator limit, Matsubara continuation, or many-body reduction
+  is used.
   Rounding the midpoint sum cannot serve as either proof: at `m = −1, N = 1`
   the existing formula gives `−π`.
 - **Bernevig–Hughes–Zhang.** In the [decoupled lattice model](https://arxiv.org/pdf/cond-mat/0611399#page=6)
