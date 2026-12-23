@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Models.RashbaExchange.HelicityGrid
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
@@ -113,6 +114,26 @@ theorem spectralResponse [Fintype κ] (m α q h : ℝ) (p : κ → ℝ) (f : κ 
   · simp [term, t, FiniteLehmannTable.transitionNumerator, table, entry, measured_entry,
       source_entry, energy, Fin.sum_univ_two, pauliX, pauliY]
     ring
+
+/-- If the lower helicity has the fixed spin-x label 0 at every sampled
+momentum, the line and two-dimensional spectral calculations agree without
+relabeling occupations. For negative αp the two labels are interchanged. -/
+theorem spectralResponse_eq_helicity_of_pos [Fintype κ] (m α q h : ℝ) (p : κ → ℝ)
+    (f : κ × Fin 2 → ℝ) (hp : ∀ k, 0 < α * p k) (z : ℂ) :
+    finiteLehmannTableComplexEnergyResponse (table m α q h p f) z =
+      finiteLehmannTableComplexEnergyResponse
+        (HelicityGrid.table m α q h (fun k => (0, p k)) f) z := by
+  have hE (k : κ) : spinOrbitEnergy ⟨m, α, 0⟩ 0 (p k) = α * p k := by
+    unfold spinOrbitEnergy spinOrbitEnergySq
+    rw [show α ^ 2 * (0 ^ 2 + p k ^ 2) + 0 ^ 2 = (α * p k) ^ 2 by ring,
+      Real.sqrt_sq (hp k).le]
+  rw [spectralResponse, HelicityGrid.spectralResponse m α q h (fun k => (0, p k)) f
+    (fun k => (hE k).symm ▸ (hp k).ne') z]
+  apply Finset.sum_congr rfl
+  intro k _
+  simp only [hE, div_self (hp k).ne', mul_one]
+  push_cast
+  ring
 
 open Filter Topology
 
