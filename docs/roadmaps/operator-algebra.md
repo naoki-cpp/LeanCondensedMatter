@@ -251,21 +251,25 @@ The [scalar proof](../../LeanCondensedMatter/Math/Analysis/InfiniteSum/Exponenti
 uses Mathlib’s finite fiber sums and geometric series; its ordinary
 L-series API fixes natural indices and does not supply this arbitrary-family criterion.
 
+For the sharp occupied-energy multiplier in a gap
+([#2552](https://github.com/naoki-cpp/LeanCondensedMatter/issues/2552)),
+[`LinearPMap.gapProjection`](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/LowerResolventCalculus.lean)
+uses the signed bounded coordinate `s = −1/(E−a)`. If `a < μ` and
+`−1/(μ−a)` is outside its spectrum, the multiplier `1[s < −1/(μ−a)]`
+is continuous on that spectrum and vanishes at zero. It defines an
+orthogonal projection, independent of the admissible anchor, that selects
+precisely the domain eigenvectors below `μ` without a pure-point assumption.
+In the finite-band [Bloch transport API](../../LeanCondensedMatter/Transport/Topology.lean),
+the supplied smooth occupied projector agrees pointwise with the sharp CFC
+of the Bloch Hamiltonian. This identification does not construct a smooth
+family from pointwise gaps alone.
+
 **Open work.**
 
-- **Beyond heat ([#2552](https://github.com/naoki-cpp/LeanCondensedMatter/issues/2552)).**
-  Heat itself no longer needs a new spectral calculus. For a proposed non-heat
-  observable, first specify its multiplier `f` and the spectrum on which it is
-  needed. If `r ↦ f(a + 1/r)` on the positive spectrum of the lower resolvent
-  extends continuously to its whole spectrum, use bounded continuous calculus
-  there; at a spectral accumulation point `r = 0` this requires a limit.
-  For that new multiplier, prove that the result is independent of the anchor
-  and agrees with the intended observable. Boundedness alone is not enough. For instance, a sharp energy cutoff across
-  a spectral gap is continuous on the spectrum; one that jumps on the spectrum
-  cannot be obtained by this continuous-multiplier argument. In that case a
-  separate spectral projection or bounded Borel calculus is needed. See
-  [Teschl, §3.1, Thms. 3.1 and 3.7](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=102)
-  for the projection-valued-measure route; it is not a consequence of the heat theorem.
+- **A jump on the spectrum.** Neither the heat construction nor the gapped
+  projection supplies a bounded Borel calculus for an arbitrary discontinuous
+  multiplier. See [Teschl, §3.1, Thms. 3.1 and 3.7](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=102)
+  for the projection-valued-measure route.
 - **Variational principle.** At `β > 0`, specify finite energy via the quadratic
   form of `H − m I`. Prove the free-energy bound for noncommuting density
   operators and characterize equality when the Gibbs state is admissible.

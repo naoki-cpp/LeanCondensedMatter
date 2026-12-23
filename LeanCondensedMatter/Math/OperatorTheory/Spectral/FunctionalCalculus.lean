@@ -63,8 +63,8 @@ theorem cfcHom_apply_eigenvector {T : H →L[ℂ] H} (hT : IsSelfAdjoint T) {v :
 /-- The continuous functional calculus acts on an eigenvector by evaluating the function
 at its eigenvalue. This follows from Mathlib's continuous-map induction principle on the
 spectrum, since the eigenvector identity is closed under addition, multiplication and limits. -/
-theorem cfc_apply_eigenvector {T : H →L[ℂ] H} (hT : IsSelfAdjoint T) {v : H} {c : ℝ}
-    (hv : (T : H →ₗ[ℂ] H) v = (c : ℂ) • v) {f : ℝ → ℝ} (hf : Continuous f) :
+theorem cfc_apply_eigenvector_of_continuousOn {T : H →L[ℂ] H} (hT : IsSelfAdjoint T) {v : H} {c : ℝ}
+    (hv : (T : H →ₗ[ℂ] H) v = (c : ℂ) • v) {f : ℝ → ℝ} (hf : ContinuousOn f (spectrum ℝ T)) :
     cfc f T v = ((f c : ℝ) : ℂ) • v := by
   rcases eq_or_ne v 0 with rfl | hv0
   · simp
@@ -74,8 +74,44 @@ theorem cfc_apply_eigenvector {T : H →L[ℂ] H} (hT : IsSelfAdjoint T) {v : H}
     exact (Module.End.hasEigenvalue_of_hasEigenvector
       (x := v) ⟨Module.End.mem_eigenspace_iff.mpr hv, hv0⟩).mem_spectrum
   let z : spectrum ℝ T := ⟨c, hc⟩
-  rw [cfc_apply f T hT hf.continuousOn]
+  rw [cfc_apply f T hT hf]
   exact cfcHom_apply_eigenvector hT z hv _
+
+/-- Globally continuous specialization of spectral eigenvector evaluation. -/
+theorem cfc_apply_eigenvector {T : H →L[ℂ] H} (hT : IsSelfAdjoint T) {v : H} {c : ℝ}
+    (hv : (T : H →ₗ[ℂ] H) v = (c : ℂ) • v) {f : ℝ → ℝ} (hf : Continuous f) :
+    cfc f T v = ((f c : ℝ) : ℂ) • v :=
+  cfc_apply_eigenvector_of_continuousOn hT hv hf.continuousOn
+
+namespace ContinuousLinearMap
+
+omit [CompleteSpace H] in
+/-- The sharp multiplier below a cut is continuous on the spectrum when the cut lies in a gap.
+It need not be continuous on the entire real line. -/
+theorem continuousOn_belowGap {T : H →L[ℂ] H} {μ : ℝ} (hgap : μ ∉ spectrum ℝ T) :
+    ContinuousOn (fun E : ℝ => if E < μ then (1 : ℝ) else 0) (spectrum ℝ T) := by
+  intro E hE
+  apply ContinuousAt.continuousWithinAt
+  rcases lt_or_gt_of_ne (ne_of_mem_of_not_mem hE hgap) with h | h
+  · apply (continuousAt_const (y := (1 : ℝ))).congr
+    filter_upwards [gt_mem_nhds h] with t ht using (ite_eq_left ht).symm
+  · apply (continuousAt_const (y := (0 : ℝ))).congr
+    filter_upwards [lt_mem_nhds h] with t ht using (ite_eq_right ht.not_gt).symm
+
+/-- The sharp Fermi multiplier in a spectral gap is an orthogonal projection. -/
+theorem isStarProjection_cfc_belowGap {T : H →L[ℂ] H} (hT : IsSelfAdjoint T)
+    {μ : ℝ} (hgap : μ ∉ spectrum ℝ T) :
+    IsStarProjection (cfc (fun E : ℝ => if E < μ then (1 : ℝ) else 0) T) := by
+  let f := fun E : ℝ => if E < μ then (1 : ℝ) else 0
+  have hf : ContinuousOn f (spectrum ℝ T) := continuousOn_belowGap hgap
+  constructor
+  · change cfc f T * cfc f T = cfc f T
+    rw [← cfc_mul f f T hf hf]
+    exact cfc_congr fun E _ => by by_cases h : E < μ <;> simp [f, h]
+  · rw [cfc_apply f T hT hf]
+    exact cfcHom_predicate hT _
+
+end ContinuousLinearMap
 
 namespace HilbertBasis
 
