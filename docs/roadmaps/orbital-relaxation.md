@@ -171,6 +171,17 @@ factor growing with the length of the window. It is not a pointwise decay
 estimate on `R`, and a scalar fourth-moment fit alone does not supply matrix
 centering.
 
+For the actual six signed axes, `octahedral_sum_shellFeedbackProbe` evaluates
+the entire matrix sum as `[12r⁴(c₁²−c₂²)/(5ℏ²)] L`, independently of the
+three sampled scattering weights. Thus for nonzero radius and ℏ this grid
+centers the probe **iff** `c₁²=c₂²`; cubic symmetry alone is insufficient.
+On that locus `octahedral_centered_feedback_energy` gives
+`∑ₚ ‖Bₚ‖²_F = 6A²`. In the positive-coupling, positive-rate regime above
+the tracking estimate specializes to
+`e(t) ≤ e(a) + A [E(a)−E(t)]/(144 d m)` since `N=6`.
+This is neither pointwise cancellation at the nodes nor a decay time.
+An anisotropic physical shell still requires its own centering argument.
+
 Nor can the residual be set to zero on grounds of parity:
 [ModeObstruction](../../LeanCondensedMatter/Models/OrbitalRelaxation/ModeObstruction.lean)
 shows that at nonzero radius and `c₁² ≠ c₂²`, the second Hamiltonian
