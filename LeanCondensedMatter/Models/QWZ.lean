@@ -670,6 +670,7 @@ theorem gaugeTransition_apply_sineAngularVelocity (m : ℝ) (k : ℝ × ℝ)
 def mSineCircle (r t : ℝ) : ℝ × ℝ :=
   (π - arcsin (r * cos t), π - arcsin (r * sin t))
 
+set_option maxHeartbeats 600000 in
 private theorem mSineCircle_transition_density (m r t : ℝ) (hr : 0 < r) (hr' : r < 1) :
     let k := mSineCircle r t;
     -(northConnectionY m k.swap - southConnectionY m k.swap) *
@@ -689,28 +690,34 @@ private theorem mSineCircle_transition_density (m r t : ℝ) (hr : 0 < r) (hr' :
     simp [mSineCircle, sin_pi_sub, sin_arcsin hc₁.le hc₂.le]
   have hys : sin (mSineCircle r t).2 = r * sin t := by
     simp [mSineCircle, sin_pi_sub, sin_arcsin hs₁.le hs₂.le]
-  have hcs : 0 < √(1 - (r * cos t) ^ 2) := Real.sqrt_pos.2 (by nlinarith)
-  have hss : 0 < √(1 - (r * sin t) ^ 2) := Real.sqrt_pos.2 (by nlinarith)
+  have hcs : 0 < √(1 - (r * cos t) ^ 2) := Real.sqrt_pos.2 (sub_pos.mpr (by simpa using sq_lt_sq' hc₁ hc₂))
+  have hss : 0 < √(1 - (r * sin t) ^ 2) := Real.sqrt_pos.2 (sub_pos.mpr (by simpa using sq_lt_sq' hs₁ hs₂))
   have hcosx : cos (mSineCircle r t).1 = -√(1 - (r * cos t) ^ 2) := by
     simp [mSineCircle, cos_pi_sub, cos_arcsin]
   have hcosy : cos (mSineCircle r t).2 = -√(1 - (r * sin t) ^ 2) := by
     simp [mSineCircle, cos_pi_sub, cos_arcsin]
-  have hx := (((Real.hasDerivAt_arcsin hc₁.ne' hc₂.ne).comp t
-    ((Real.hasDerivAt_cos t).const_mul r)).const_sub π).deriv
-  have hy := (((Real.hasDerivAt_arcsin hs₁.ne' hs₂.ne).comp t
-    ((Real.hasDerivAt_sin t).const_mul r)).const_sub π).deriv
+  have hdx : HasDerivAt (fun u : ℝ => r * cos u) (r * -sin t) t :=
+    (Real.hasDerivAt_cos t).const_mul r
+  have hdy : HasDerivAt (fun u : ℝ => r * sin u) (r * cos t) t :=
+    (Real.hasDerivAt_sin t).const_mul r
+  have hx : HasDerivAt (fun u : ℝ => π - arcsin (r * cos u))
+      (-((1 / √(1 - (r * cos t) ^ 2)) * (r * -sin t))) t :=
+    ((Real.hasDerivAt_arcsin hc₁.ne' hc₂.ne).comp t hdx).const_sub π
+  have hy : HasDerivAt (fun u : ℝ => π - arcsin (r * sin u))
+      (-((1 / √(1 - (r * sin t) ^ 2)) * (r * cos t))) t :=
+    ((Real.hasDerivAt_arcsin hs₁.ne' hs₂.ne).comp t hdy).const_sub π
   have hd₁ : deriv (fun u => (mSineCircle r u).1) t =
       -sin (mSineCircle r t).2 / cos (mSineCircle r t).1 := by
     rw [hys, hcosx]
     change deriv (fun u => π - arcsin (r * cos u)) t = _
-    rw [hx]
-    field_simp
+    rw [hx.deriv]
+    field_simp [hcs.ne'] <;> ring
   have hd₂ : deriv (fun u => (mSineCircle r u).2) t =
       sin (mSineCircle r t).1 / cos (mSineCircle r t).2 := by
     rw [hxc, hcosy]
     change deriv (fun u => π - arcsin (r * sin u)) t = _
-    rw [hy]
-    field_simp
+    rw [hy.deriv]
+    field_simp [hss.ne'] <;> ring
   rw [hd₁, hd₂]
   apply gaugeTransition_apply_sineAngularVelocity
   · rw [hxc, hys, mul_pow, mul_pow, ← mul_add, cos_sq_add_sin_sq, mul_one]
