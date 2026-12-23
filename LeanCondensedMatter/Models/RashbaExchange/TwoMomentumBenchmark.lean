@@ -69,5 +69,25 @@ theorem response_at_unit_rate :
   rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ one_ne_zero, spectralResponse]
   norm_num [Complex.ext_iff, Complex.div_re, Complex.div_im, Complex.normSq_apply]
 
+/-- With the same sample and occupation, the clean response at zero drive frequency
+is real at every positive switching rate. Its limit is not the totalized value at
+simultaneously zero frequency and zero switching. -/
+theorem zero_frequency_conductivity (η : ℝ) (hη : 0 < η) :
+    Transport.finiteConductivityTableValue ⟨1, by norm_num⟩ 1 0 η ⟨table, 0⟩ =
+      ((-1 / (4 + η ^ 2) : ℝ) : ℂ) := by
+  rw [table, CollinearGrid.conductivity_zero_frequency _ _ _ _ _ _ _ _ _ (by norm_num) hη]
+  norm_num [py, occupation, Fin.sum_univ_two]
+
+open Filter Topology in
+/-- Positive switching tends to zero at fixed zero driving frequency. -/
+theorem tendsto_zero_frequency_conductivity :
+    Tendsto (fun η : ℝ =>
+      Transport.finiteConductivityTableValue ⟨1, by norm_num⟩ 1 0 η ⟨table, 0⟩)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (-1 / 4 : ℂ)) := by
+  have ht := CollinearGrid.tendsto_conductivity_zero_frequency
+    ⟨1, by norm_num⟩ 1 1 1 1 1 py occupation (by norm_num)
+  norm_num [table, py, occupation, Fin.sum_univ_two] at ht ⊢
+  exact ht
+
 end
 end QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark
