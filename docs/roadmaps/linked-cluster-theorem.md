@@ -300,12 +300,18 @@ sign prescription. For the two kernel-weighted bilinears the
 is already proved. Evenness alone does not allow arbitrary regrouping: sorting the two
 even blocks `{1,3}|{2,4}` into increasing slot order requires one transposition.
 
-**Next for time-local operators.** For each selected observable subset, give the
-legs of each even block one common time and keep their prescribed order at ties.
-At fixed interaction order identify the stably ordered product of *whole* observables
-and interaction vertices with the oriented mixed-time Wick amplitude, including
-its coupling factors and Dyson sign. Reuse the subset theorem above; for vacuum-free
-diagrams, identify its join condition with connectedness of
+**Proved at fixed interaction order and fixed vertex times.**
+[`evenBlockDysonIntegrand_eq_sum_fixedTimeAmplitude`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/DysonDiagramExpansion/VertexCoefficients.lean)
+equates the stable product of contiguous even source words and whole interaction
+vertices, under the free Gibbs expectation and summed with their interaction weights,
+to the existing oriented Wick-diagram sum. A monotone slot-to-source map gives each
+word one time; equal-time ties retain the given leg order, with sources before
+interactions. Only the interactions contribute Dyson factors. The external
+chemical-potential factor is retained; even need not mean number conserving.
+
+**Remaining for grouped source cumulants.** Identify the compact slot order on
+each selected observable subset with the original subset-moment API. Then relate
+the vacuum-free join condition above to connectedness of
 [the grouped vertex graph](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexDiagram.lean)
 including the interaction vertices. Check zero interaction order, a tied insertion
 at positive order, and the existing two-bilinear result (both cross-pairing signs).

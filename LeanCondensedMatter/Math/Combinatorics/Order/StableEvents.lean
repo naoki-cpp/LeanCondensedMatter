@@ -211,4 +211,37 @@ theorem stableEventOrder_eq_flatMap_of_monotone
   exact fun x => iff_of_true (stableEventOrder_all_mem leftTime σ x)
     (List.mem_flatMap.mpr ⟨owner x, hall _, (hmem _ _).2 rfl⟩)
 
+/-- Expand a source event into its elementary slots in input order; a right-hand
+event remains a single event. Sources without slots expand to the empty word. -/
+def sourceEventBlock {m k n : ℕ} (owner : Fin m → Fin k) :
+    Fin k ⊕ Fin n → List (Fin m ⊕ Fin n)
+  | .inl a => ((List.finRange m).filter (fun i => owner i = a)).map Sum.inl
+  | .inr v => [.inr v]
+
+/-- Stable ordering commutes with expanding contiguous time-local sources.
+Their slot-to-source map is monotone, so equal-time source, leg and right-hand
+event ties all keep the original left-first convention. -/
+theorem stableEventOrder_expandSourceEvent {m k n : ℕ}
+    (owner : Fin m → Fin k) (hmono : Monotone owner)
+    (time : Fin k → α) (σ : Fin n → α) :
+    stableEventOrder (time ∘ owner) σ =
+      (stableEventOrder time σ).flatMap (sourceEventBlock owner) := by
+  apply stableEventOrder_eq_flatMap_of_monotone (time ∘ owner) σ (Sum.elim time σ)
+    eventRank (fun _ _ h => finSumFinEquiv.injective (Fin.ext h))
+    (stableEventOrder time σ) (stableEventOrder_nodup time σ)
+    (stableEventOrder_all_mem time σ)
+    ((stableEventOrder_pairwise time σ).imp fun {a b} h => (eventPrecedes_iff time σ a b).1 h)
+    (Sum.map owner (id : Fin n → Fin n))
+  · rintro (a | a) (x | x) <;> simp [sourceEventBlock, eq_comm]
+  · rintro (x | x) <;> rfl
+  · rintro (x | x) (y | y) h
+    · exact hmono h
+    · exact (owner x).isLt.le.trans (Nat.le_add_right _ y.val)
+    · exact False.elim (not_le_of_gt y.isLt (Nat.le_trans (Nat.le_add_right _ x.val) h))
+    · simpa [eventRank] using Nat.add_le_add_left (Nat.le_of_add_le_add_left h) k
+  · rintro (a | v)
+    · apply List.pairwise_map.mpr
+      exact (List.pairwise_lt_finRange m).filter _
+    · simp [sourceEventBlock]
+
 end Combinatorics

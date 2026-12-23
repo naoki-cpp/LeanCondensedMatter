@@ -284,6 +284,30 @@ private theorem sourceVertexDysonIntegrand_eq_sum
   simp only [map_smul, smul_eq_mul]
   ring
 
+/-- Fixed-order, fixed-time Wick expansion for a stable product of whole
+time-local even source words and number-conserving interaction vertices. Only
+interaction vertices carry couplings and the Dyson sign. The external chemical
+potential factor need not be one for a general even word. The slots supplied
+here are the consecutively indexed fields of the chosen source words. -/
+theorem evenBlockDysonIntegrand_eq_sum_fixedTimeAmplitude
+    {r E k n : ℕ} (ε : Mode → ℝ) (β μ : ℝ)
+    (g : NumberConservingVertexLabel Mode r → ℂ)
+    (labels : Fin (2 * E) → FieldLabel Mode)
+    (owner : Fin (2 * E) → Fin k) (hmono : Monotone owner)
+    (heven : ∀ v, 2 ∣ Fintype.card {i // owner i = v})
+    (time : Fin k → ℝ) (σ : Fin n → ℝ) :
+    (-1 : ℂ) ^ n * ∑ q : Fin n → NumberConservingVertexLabel Mode r,
+        (∏ i, g (q i)) * finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
+          (((stableEventOrder time σ).map fun e =>
+            ((sourceEventBlock owner e).map
+              (vertexEventOperator ε labels (time ∘ owner) q σ)).prod).prod) =
+      externalFieldFamilyChemicalPotentialFactor μ labels (time ∘ owner) *
+        ∑ d : FixedWickDiagram Mode r E n labels,
+          d.1.dysonFixedTimeAmplitude (fun i => ε i - μ) β g (time ∘ owner) σ := by
+  simpa only [sourceVertexDysonIntegrand,
+    sourceVertexProduct_eq_evenBlockProduct ε labels owner hmono heven] using
+    sourceVertexDysonIntegrand_eq_sum ε β μ g labels (time ∘ owner) σ
+
 omit [LinearOrder Mode] [Fintype Mode] in
 private theorem externalFieldFamilyChemicalPotentialFactor_zero {E : ℕ}
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
