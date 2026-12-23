@@ -51,8 +51,6 @@ private def flipEquiv : Ix Site ≃ Ix Site := ⟨flip, flip, flip_flip, flip_fl
 @[simp] private theorem norm_phase (x : Ix Site) : ‖phase x‖ = 1 := by
   unfold phase; split_ifs <;> simp
 
-variable [Fintype Site]
-
 private def thetaApply (v : Space Site) : Space Site :=
   WithLp.toLp 2 fun i => phase i * star (v (flip i))
 
@@ -60,6 +58,8 @@ private theorem thetaApply_sq (v : Space Site) : thetaApply (thetaApply v) = -v 
   apply PiLp.ext; intro i
   change phase i * star (phase (flip i) * star (v (flip (flip i)))) = -v i
   simp [← mul_assoc (phase i)]
+
+variable [Fintype Site]
 
 /-- Physical spin-half reversal in real-space spin coordinates. -/
 def spinTimeReversal : Space Site ≃ₗᵢ⋆[ℂ] Space Site where
@@ -113,7 +113,7 @@ private theorem forward_reverse (M : Site → ℝ) (i j : Ix Site) :
   by_cases huv : u = v
   · subst v
     fin_cases a <;> fin_cases b <;>
-      norm_num [forward, realSpaceRashbaForwardAmplitude, flip, phase, 
+      norm_num [forward, realSpaceRashbaForwardAmplitude, flip, phase,
         InternalSpace.pauliZ, Matrix.one_apply, Complex.star_def] <;> ring
   · cases hb : bond u v with
     | none =>
