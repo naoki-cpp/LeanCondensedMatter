@@ -8,7 +8,7 @@ import Mathlib.Tactic.Abel
 set_option linter.style.header false
 
 /-!
-# Norm estimates for finite weighted averages
+# Analysis of finite weighted averages
 
 Nonnegative weights preserve pointwise norm bounds, and normalized weights preserve
 uniform distance bounds. The underlying linear and bilinear identities belong to linear algebra.
@@ -31,6 +31,14 @@ theorem tendsto_finiteWeightedAverage {ι E : Type*} [NormedAddCommGroup E] [Nor
       (nhds (finiteWeightedAverage w a)) := by
   simp only [finiteWeightedAverage, finiteWeightedSum_apply]
   exact tendsto_finsetSum _ fun ω _ => tendsto_const_nhds.smul (hf ω)
+
+/-- Finite weighted averaging preserves continuity, without normalization or positivity. -/
+theorem continuous_finiteWeightedAverage {ι E : Type*} [TopologicalSpace ι]
+    [NormedAddCommGroup E] [NormedSpace ℂ E] (f : Ω → ι → E)
+    (hf : ∀ ω, Continuous (f ω)) :
+    Continuous (fun t => finiteWeightedAverage w (fun ω => f ω t)) :=
+  continuous_iff_continuousAt.mpr fun t =>
+    tendsto_finiteWeightedAverage w (a := fun ω => f ω t) (fun ω => (hf ω).continuousAt)
 
 /-- A pointwise norm bound passes to a nonnegative weighted finite sum.
 Normalization of the weights is not needed. -/

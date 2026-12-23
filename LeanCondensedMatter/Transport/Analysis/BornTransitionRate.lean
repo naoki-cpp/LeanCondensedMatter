@@ -38,6 +38,19 @@ theorem regularizedBornRate_eq_energyWidth
   unfold regularizedBornRate Lorentzian.spectralKernel
   field_simp [hhbar.ne', hd, hd']
 
+/-- The rate is twice the switching rate times the squared resolvent magnitude and weight. -/
+theorem regularizedBornRate_eq_inv_normSq
+    (hbar η E E' w : ℝ) (hhbar : 0 < hbar) (hη : 0 < η) :
+    regularizedBornRate hbar η (E' - E) w =
+      2 * η * (Complex.normSq ((E : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I - (E' : ℂ)))⁻¹ * w := by
+  rw [regularizedBornRate_eq_energyWidth _ _ _ _ hhbar hη]
+  simp only [Lorentzian.spectralKernel, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
+    show ((E : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I).re = E by simp,
+    show ((E : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I).im = hbar * η by simp,
+    Complex.ofReal_re, Complex.ofReal_im, sub_zero, ← pow_two]
+  rw [sub_sq_comm E E', add_comm ((E' - E) ^ 2), div_eq_mul_inv (hbar * η), ← mul_assoc,
+    show 2 / hbar * (hbar * η) = 2 * η by field_simp]
+
 /-- The golden-rule prefactor times the on-shell weight on a fixed energy window. -/
 theorem tendsto_integral_regularizedBornRate
     (hbar radius : ℝ) (hhbar : 0 < hbar) (hradius : 0 < radius)

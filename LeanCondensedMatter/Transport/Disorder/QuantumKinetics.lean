@@ -11,6 +11,7 @@ import LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision
 import LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation
+import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Algebra.Lie.OfAssociative
@@ -102,10 +103,7 @@ theorem hasDerivAt_average_of_vonNeumann
     exact HasDerivAt.fun_sum (fun ω _ => (hX ω).const_smul (ensemble.probability ω : ℂ))
   change HasDerivAt (fun s => ensemble.average (fun ω => X ω s))
     (ensemble.average (c • F)) t at hd
-  rw [map_smul] at hd
-  dsimp only [F] at hd
-  rw [ensemble.average_configuration_lie hcentered] at hd
-  exact hd
+  simpa only [map_smul, F, ensemble.average_configuration_lie hcentered] using hd
 
 /-- Subtracting the exact mean equation gives the fluctuation dynamics.
 The last two terms form a centered impurity commutator; neither may be
@@ -131,13 +129,6 @@ theorem hasDerivAt_fluctuation_of_vonNeumann
   simp only [LieRing.of_associative_ring_bracket, mul_add, add_mul, mul_sub, sub_mul]
   congr 1
   abel
-
-private theorem continuous_average_operators (Y : Ω → ℝ → Op)
-    (hY : ∀ ω, Continuous (Y ω)) :
-    Continuous (fun s => ensemble.average (fun ω => Y ω s)) := by
-  exact continuous_iff_continuousAt.mpr fun t =>
-    LinearMap.tendsto_finiteWeightedAverage ensemble.probability (a := fun ω => Y ω t)
-      (fun ω => (hY ω).continuousAt)
 
 /-- Exact finite-time interaction-picture fluctuation equation. The source
 retains the entire impurity commutator minus its ensemble mean; the initial
@@ -165,11 +156,11 @@ theorem fluctuation_interactionPicture_eq_initial_add_integral
   intro system g F
   have hcont (ξ : Ω) : Continuous (X ξ) :=
     continuous_iff_continuousAt.2 fun s => (hX s ξ).continuousAt
-  have hmean := ensemble.continuous_average_operators X hcont
+  have hmean := LinearMap.continuous_finiteWeightedAverage ensemble.probability X hcont
   have hsource : Continuous F := by
     dsimp only [F]
     exact (((commutator ℂ Op (ensemble.impurityPotential ω).1).continuous.comp (hcont ω)).sub
-        (ensemble.continuous_average_operators
+        (LinearMap.continuous_finiteWeightedAverage ensemble.probability
           (fun ξ s => ⁅(ensemble.impurityPotential ξ).1,
             X ξ s - ensemble.average (fun ζ => X ζ s)⁆)
           (fun ξ => (commutator ℂ Op (ensemble.impurityPotential ξ).1).continuous.comp
@@ -212,13 +203,13 @@ theorem fluctuation_interactionPicture_eq_born_add_remainder
     ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))
   have hcont (ξ : Ω) : Continuous (X ξ) :=
     continuous_iff_continuousAt.2 fun s => (hX s ξ).continuousAt
-  have hm : Continuous m := ensemble.continuous_average_operators X hcont
+  have hm : Continuous m := LinearMap.continuous_finiteWeightedAverage ensemble.probability X hcont
   have hg (ξ : Ω) : Continuous (g ξ) := (hcont ξ).sub hm
   have hA : Continuous A :=
     ((commutator ℂ Op (ensemble.impurityPotential ω).1).continuous.comp hm).const_smul c
   have hB : Continuous B :=
     (((commutator ℂ Op (ensemble.impurityPotential ω).1).continuous.comp (hg ω)).sub
-      (ensemble.continuous_average_operators
+      (LinearMap.continuous_finiteWeightedAverage ensemble.probability
         (fun ξ s => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)
         (fun ξ => (commutator ℂ Op (ensemble.impurityPotential ξ).1).continuous.comp (hg ξ)))).const_smul c
   have hsplit (s : ℝ) :
@@ -226,7 +217,7 @@ theorem fluctuation_interactionPicture_eq_born_add_remainder
         ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)) =
         A s + B s := by
     dsimp only [A, B, g]
-    simp only [LieRing.of_associative_ring_bracket, mul_sub, sub_mul, smul_sub]
+    simp only [lie_sub, smul_sub]
     abel
   have h := ensemble.fluctuation_interactionPicture_eq_initial_add_integral
     hcentered hbar hbar_pos X hX ω t₀ t
@@ -239,8 +230,7 @@ theorem fluctuation_interactionPicture_eq_born_add_remainder
   rw [intervalIntegral.integral_add
     ((continuous_heisenbergEvolution_of_continuous system A hA).intervalIntegrable t₀ t)
     ((continuous_heisenbergEvolution_of_continuous system B hB).intervalIntegrable t₀ t)] at h
-  rw [← add_assoc] at h
-  exact h
+  simpa only [← add_assoc] using h
 
 /-- Exact finite-time decomposition of the mean equation in the
 Schrödinger picture. The initial-fluctuation contribution, the two impurity
@@ -292,9 +282,7 @@ theorem hasDerivAt_average_eq_born_add_remainder
       (fun ω => ⁅(ensemble.impurityPotential ω).1, remainder ω⁆) := by
     funext ω
     rw [hsplit ω]
-    simp only [Pi.add_apply, Pi.smul_apply, LieRing.of_associative_ring_bracket,
-      mul_add, add_mul, mul_smul_comm, smul_mul_assoc, smul_sub]
-    abel
+    simp only [Pi.add_apply, Pi.smul_apply, lie_add, lie_smul]
   rw [hfun, map_add, map_add, map_smul] at hd
   simp only [smul_add] at hd
   convert hd using 1
@@ -352,7 +340,7 @@ theorem norm_fluctuation_le_of_common_initial
       (fun ζ => X ζ s) 0 B
       (fun ζ => by simpa only [sub_zero] using htrajectory s ζ) ξ
   have hsource (s : ℝ) : ‖E s (F s)‖ ≤ 6 * ‖c‖ * M * B := by
-    rw [show ‖E s (F s)‖ = ‖F s‖ from norm_heisenbergEvolution _ _ _]
+    simp only [E, norm_heisenbergEvolution]
     exact (ensemble.norm_impurity_source_le ω (X ω s) (fun ξ => g ξ s) c
       M B (2 * B) hpotential (htrajectory s ω) (fun ξ => hg ξ s)).trans_eq (by ring)
   have h := ensemble.fluctuation_interactionPicture_eq_initial_add_integral
@@ -363,8 +351,8 @@ theorem norm_fluctuation_le_of_common_initial
   have hint := intervalIntegral.norm_integral_le_of_norm_le_const
     (a := (0 : ℝ)) (b := t) (C := 6 * ‖c‖ * M * B)
     (f := fun s => E s (F s)) (fun s _ => hsource s)
-  rw [← h, show ‖E t (g ω t)‖ = ‖g ω t‖ from norm_heisenbergEvolution _ _ _,
-    sub_zero] at hint
+  rw [← h] at hint
+  simp only [E, norm_heisenbergEvolution, sub_zero] at hint
   simpa only [g, c, norm_neg] using hint
 
 /-- Second-order Born scattering contribution to the Schrödinger-picture
@@ -494,17 +482,6 @@ private theorem inner_secondMoment_of_diagonal
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _
 
-private theorem regularizedBornRate_eq_inv_normSq
-    (hbar η E E' w : ℝ) (hhbar : 0 < hbar) (hη : 0 < η) :
-    regularizedBornRate hbar η (E' - E) w =
-      2 * η * (Complex.normSq (spectralParameterOfRegulator E (hbar * η) - (E' : ℂ)))⁻¹ * w := by
-  rw [regularizedBornRate_eq_energyWidth _ _ _ _ hhbar hη]
-  simp only [Lorentzian.spectralKernel, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
-    spectralParameterOfRegulator_re, spectralParameterOfRegulator_im, Complex.ofReal_re,
-    Complex.ofReal_im, sub_zero, ← pow_two]
-  rw [sub_sq_comm E E', add_comm ((E' - E) ^ 2), div_eq_mul_inv (hbar * η), ← mul_assoc,
-    show 2 / hbar * (hbar * η) = 2 * η by field_simp]
-
 /-- At fixed switching rate the total Born weight is `−2/ℏ` times the imaginary
 part of the Born self-energy at energy half-width `ℏη`. Compare Piraud, Pezzé and
 Sanchez-Palencia, arXiv:1211.5872, Eqs. (11), (38)–(41). This finite sum
@@ -522,6 +499,7 @@ theorem sum_regularizedBornTransitionRate_eq_neg_im_bornSelfEnergyOfRegulator
     ensemble.inner_secondMoment_of_diagonal b _ _ hG, Complex.im_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [regularizedBornTransitionRate, regularizedBornRate_eq_inv_normSq _ _ _ _ _ hhbar hη,
+    ← spectralParameterOfRegulator,
     Complex.im_mul_ofReal, Complex.inv_im, Complex.sub_im, spectralParameterOfRegulator_im,
     Complex.ofReal_im, sub_zero, div_eq_mul_inv (-(hbar * η)), ← mul_assoc (-(2 / hbar)),
     ← mul_assoc (-(2 / hbar)), neg_mul_neg, show 2 / hbar * (hbar * η) = 2 * η by field_simp]
@@ -564,7 +542,7 @@ theorem sum_regularizedBornTransitionRate_mul_eq_retardedAdvancedLadderCLM
   rw [retardedAdvancedLadderCLM_apply, ensemble.inner_secondMoment_of_diagonal b _ _ hX,
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun m _ => ?_
-  rw [regularizedBornTransitionRate, regularizedBornRate_eq_inv_normSq _ _ _ _ _ hhbar hη]
+  rw [regularizedBornTransitionRate, regularizedBornRate_eq_inv_normSq _ _ _ _ _ hhbar hη, ← spectralParameterOfRegulator]
   dsimp only [z]
   push_cast
   ring
@@ -599,26 +577,21 @@ theorem inner_regularizedBornCollisionIntegral
   change ((1 / hbar ^ 2 : ℝ) : ℂ) • L (ensemble.average F) = _
   rw [show L (ensemble.average F) = ensemble.average (fun ω => L (F ω)) from
     ensemble.map_average L.toLinearMap F]
-  have hprod (S T : Op) (i j : ι) :
-      inner ℂ (b i) ((S * T) (b j)) =
-        ∑ n : ι, inner ℂ (b i) (S (b n)) * inner ℂ (b n) (T (b j)) := by
-    have hs := b.sum_inner_mul_inner (S.adjoint (b i)) (T (b j))
-    simpa only [ContinuousLinearMap.adjoint_inner_left, mul_apply_eq_comp] using hs.symm
   have hW (ω : Ω) (i j : ι) : inner ℂ (b i) (W ω (b j)) = r i j * v ω i j :=
     inner_backwardHeisenbergLaplaceTransform_of_eigenvectors system (b j) (b i)
       (energy j) (energy i) (heigen j) (heigen i) (ensemble.impurityPotential ω).1 η hη
   have hk (ω : Ω) (i j : ι) :
       inner ℂ (b i) ((⁅W ω, A⁆ : Op) (b j)) = k ω i j := by
     change inner ℂ (b i) ((W ω * A - A * W ω) (b j)) = _
-    rw [sub_apply, inner_sub_right, hprod, hprod, ← Finset.sum_sub_distrib]
-    simp only [hW, k, a]
+    simp only [sub_apply, inner_sub_right, b.inner_clm_mul_eq_sum,
+      ← Finset.sum_sub_distrib, hW, k, a]
   have hpoint (ω : Ω) : L (F ω) =
       ∑ n : ι, (v ω m n * k ω n l - k ω m n * v ω n l) := by
     let V := (ensemble.impurityPotential ω).1
     let C : Op := ⁅W ω, A⁆
     change inner ℂ (b m) ((V * C - C * V) (b l)) = _
-    rw [sub_apply, inner_sub_right, hprod, hprod, ← Finset.sum_sub_distrib]
-    simp only [C, hk, v, V]
+    simp only [sub_apply, inner_sub_right, b.inner_clm_mul_eq_sum,
+      ← Finset.sum_sub_distrib, C, hk, v, V]
   simp only [hpoint, smul_eq_mul]
 
 /-- Matrix elements of the regularized Born collision integral on real diagonal input.
@@ -937,14 +910,11 @@ theorem norm_bornScatteringTerm_sub_le
   rw [heq, norm_smul, norm_smul]
   have hbound (ω : Ω) : ‖F d ω‖ ≤ 2 * M * ((2 * M * D) * |t|) := by
     apply norm_lie_le_of_le _ _ (hpotential ω)
-    rw [show ‖E (-t) (∫ s in (0 : ℝ)..t, E s ⁅(ensemble.impurityPotential ω).1, d s⁆)‖ =
-      ‖∫ s in (0 : ℝ)..t, E s ⁅(ensemble.impurityPotential ω).1, d s⁆‖
-      from norm_heisenbergEvolution _ _ _]
+    simp only [E, norm_heisenbergEvolution]
     simpa only [sub_zero] using intervalIntegral.norm_integral_le_of_norm_le_const
       (a := (0 : ℝ)) (b := t) (C := 2 * M * D)
       (f := fun s => E s ⁅(ensemble.impurityPotential ω).1, d s⁆) (fun s hs => by
-        rw [show ‖E s ⁅(ensemble.impurityPotential ω).1, d s⁆‖ =
-          ‖⁅(ensemble.impurityPotential ω).1, d s⁆‖ from norm_heisenbergEvolution _ _ _]
+        simp only [E, norm_heisenbergEvolution]
         exact norm_lie_le_of_le _ _ (hpotential ω) (hD s hs))
   have havg := LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
     ensemble.probability_nonneg ensemble.probability_sum (F d)
@@ -1014,12 +984,11 @@ theorem norm_deriv_average_sub_born_le
       ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))
     have hsource (s : ℝ) (hs : s ∈ Set.uIoc 0 t) :
         ‖E s (F s)‖ ≤ 4 * ‖c‖ * M * D := by
-      rw [show ‖E s (F s)‖ = ‖F s‖ from norm_heisenbergEvolution _ _ _]
+      simp only [E, norm_heisenbergEvolution]
       exact (ensemble.norm_impurity_source_le ω (g ω s) (fun ξ => g ξ s) c
         M D D hpotential (hg ω s hs) (fun ξ => hg ξ s hs)).trans_eq (by ring)
     change ‖E (-t) (∫ s in (0 : ℝ)..t, E s (F s))‖ ≤ _
-    rw [show ‖E (-t) (∫ s in (0 : ℝ)..t, E s (F s))‖ =
-      ‖∫ s in (0 : ℝ)..t, E s (F s)‖ from norm_heisenbergEvolution _ _ _]
+    simp only [E, norm_heisenbergEvolution]
     simpa only [sub_zero] using intervalIntegral.norm_integral_le_of_norm_le_const
       (a := (0 : ℝ)) (b := t) (C := 4 * ‖c‖ * M * D)
       (f := fun s => E s (F s)) hsource
@@ -1054,9 +1023,9 @@ theorem norm_average_sub_free_backward_le
     ⁅(ensemble.impurityPotential ξ).1, g ξ u⁆)
   have hcont (ξ : Ω) : Continuous (X ξ) :=
     continuous_iff_continuousAt.2 fun u => (hX u ξ).continuousAt
-  have hm : Continuous m := ensemble.continuous_average_operators X hcont
+  have hm : Continuous m := LinearMap.continuous_finiteWeightedAverage ensemble.probability X hcont
   have hF : Continuous F :=
-    (ensemble.continuous_average_operators
+    (LinearMap.continuous_finiteWeightedAverage ensemble.probability
       (fun ξ u => ⁅(ensemble.impurityPotential ξ).1, g ξ u⁆)
       (fun ξ => (commutator ℂ Op (ensemble.impurityPotential ξ).1).continuous.comp
         ((hcont ξ).sub hm))).const_smul c
@@ -1079,7 +1048,7 @@ theorem norm_average_sub_free_backward_le
         ensemble.norm_fluctuation_le_of_common_initial hcentered hbar hbar_pos
           X hX X₀ hinit M hpotential ξ u
     have havg := ensemble.norm_average_impurity_lie_le (fun ξ => g ξ u) M D hpotential hg
-    rw [show ‖E u (F u)‖ = ‖F u‖ from norm_heisenbergEvolution _ _ _]
+    simp only [E, norm_heisenbergEvolution]
     dsimp only [F]
     rw [norm_smul]
     calc
@@ -1121,7 +1090,7 @@ theorem norm_deriv_average_add_collisionIntegral_le
   let E := heisenbergEvolution (freePropagatorGroup system)
   let n : ℝ → Op := fun s => E (t - s) (m t)
   let D : ℝ := 12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t ^ 2
-  have hm : Continuous m := ensemble.continuous_average_operators X
+  have hm : Continuous m := LinearMap.continuous_finiteWeightedAverage ensemble.probability X
     (fun ξ => continuous_iff_continuousAt.2 fun s => (hX s ξ).continuousAt)
   have hn : Continuous n := (continuous_heisenbergEvolution system (m t)).comp
     (continuous_const.sub continuous_id)
