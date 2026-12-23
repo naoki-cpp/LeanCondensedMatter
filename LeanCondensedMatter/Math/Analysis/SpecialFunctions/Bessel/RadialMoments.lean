@@ -153,6 +153,22 @@ noncomputable section
 open MeasureTheory
 open scoped Interval
 
+/-- Pull the normalized Wronskian out of the oriented radial integral.
+The origin is harmless because `J₁(0) = 0`, independently of the values of `Y`. -/
+private theorem integral_wronskianBesselIntegrand_eq_const_mul
+    (Y0 Y1 : ℝ → ℂ) (hW : RealWronskianCondition Y0 Y1) (R : ℝ) :
+    (∫ r in (0 : ℝ)..R, Complex.besselJ 1 (r : ℂ) ^ 2 *
+        (Complex.besselJ 1 (r : ℂ) * Y0 r - Complex.besselJ 0 (r : ℂ) * Y1 r)) =
+      (((2 / Real.pi : ℝ) : ℂ)) * ∫ r in (0 : ℝ)..R, Complex.besselJ 1 (r : ℂ) ^ 2 / (r : ℂ) := by
+  rw [← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro r _
+  by_cases hr : r = 0
+  · subst r
+    simp [Complex.besselJ_zero]
+  · simp only [hW r hr]
+    ring
+
 /-- The finite-radius Gaussian Wronskian-weighted Bessel integral is an explicit
 endpoint expression, under only the standard Wronskian condition.
 The Y functions never need values or continuity at r=0. -/
@@ -166,29 +182,8 @@ theorem integral_wronskianBesselIntegrand_eq_endpoints
       (((2 / Real.pi : ℝ) : ℂ)) *
         ((1 - (Complex.besselJ 0 (R : ℂ) ^ 2 +
             Complex.besselJ 1 (R : ℂ) ^ 2)) / 2) := by
-  calc
-    _ = (∫ r in (0 : ℝ)..R,
-          (((2 / Real.pi : ℝ) : ℂ)) *
-            (Complex.besselJ 1 (r : ℂ) ^ 2 / (r : ℂ))) := by
-        apply intervalIntegral.integral_congr
-        intro r _
-        change Complex.besselJ 1 (r : ℂ) ^ 2 *
-            (Complex.besselJ 1 (r : ℂ) * Y0 r -
-              Complex.besselJ 0 (r : ℂ) * Y1 r) =
-          (((2 / Real.pi : ℝ) : ℂ)) *
-            (Complex.besselJ 1 (r : ℂ) ^ 2 / (r : ℂ))
-        by_cases hr : r = 0
-        · subst r
-          simp [Complex.besselJ_zero]
-        · rw [hW r hr]
-          ring
-    _ = (((2 / Real.pi : ℝ) : ℂ)) *
-          (∫ r in (0 : ℝ)..R,
-            Complex.besselJ 1 (r : ℂ) ^ 2 / (r : ℂ)) := by
-        rw [intervalIntegral.integral_const_mul]
-    _ = _ := by
-        rw [integral_besselJ_one_sq_div]
-        simp [Complex.besselJ_zero]
+  rw [integral_wronskianBesselIntegrand_eq_const_mul Y0 Y1 hW, integral_besselJ_one_sq_div]
+  simp [Complex.besselJ_zero]
 
 /-- The Wronskian-weighted Bessel radial integral has universal cutoff
 limit `1/π` for any pair of functions satisfying the normalized real-axis
@@ -202,17 +197,10 @@ theorem tendsto_integral_wronskianBesselIntegrand_one_div_pi
           (Complex.besselJ 1 (r : ℂ) * Y0 r -
             Complex.besselJ 0 (r : ℂ) * Y1 r))
       Filter.atTop (nhds (((1 / Real.pi : ℝ) : ℂ))) := by
-  have hlimit := (tendsto_integral_besselJ_one_sq_div).const_mul
-    (((2 / Real.pi : ℝ) : ℂ))
-  have hscale : (((2 / Real.pi : ℝ) : ℂ)) * (1 / 2 : ℂ) =
-      ((1 / Real.pi : ℝ) : ℂ) := by
-    push_cast
-    ring
-  rw [hscale] at hlimit
-  refine hlimit.congr' (Filter.Eventually.of_forall fun R => ?_)
-  rw [integral_besselJ_one_sq_div]
-  simpa [Complex.besselJ_zero] using
-    (integral_wronskianBesselIntegrand_eq_endpoints Y0 Y1 hW R).symm
+  simp_rw [integral_wronskianBesselIntegrand_eq_const_mul Y0 Y1 hW]
+  convert tendsto_integral_besselJ_one_sq_div.const_mul (((2 / Real.pi : ℝ) : ℂ)) using 1
+  push_cast
+  ring
 
 
 end
