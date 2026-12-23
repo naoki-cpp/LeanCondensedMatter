@@ -141,7 +141,6 @@ theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
     ((g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)))) *
     ((V.volume : ℂ) * -(η : ℂ))⁻¹ =
     ((-hbar * c / (V.volume * (g ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ)
-  have hs : 0 < hbar * η := mul_pos hh hη
   have hm : -(g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)) ≠ 0 := by
     intro hz
     have hi := congrArg Complex.im hz
@@ -202,10 +201,12 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
       let den (η : ℝ) := V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)
       have hden : ContinuousAt den 0 := by dsimp [den]; fun_prop
       have hd0 : den 0 ≠ 0 := by simpa [den] using hd
-      have hc := Complex.continuous_ofReal.continuousAt.comp
-        (ContinuousAt.div (continuousAt_const (y :=
-          -hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α))) hden hd0)
-      simpa only [Function.comp_def, den, mul_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero] using
+      have hn : ContinuousAt (fun _ : ℝ =>
+          -hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α)) 0 :=
+        continuousAt_const
+      have hc : ContinuousAt (term k) 0 :=
+        Complex.continuous_ofReal.continuousAt.comp (hn.div hden hd0)
+      simpa only [term, mul_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero] using
         hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
   · filter_upwards [self_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))] with η hη
     exact (conductivity_zero_frequency V m α q h hbar η p f hh hη).symm
