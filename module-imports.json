@@ -2834,6 +2834,15 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridResponse",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/ManyBody/FiniteGridResponse.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.MassiveDirac.Model.Basic",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Models.MassiveDirac.ManyBody.PointwiseHall",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/ManyBody/PointwiseHall.lean",
       "imports": [
@@ -3375,6 +3384,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder",
+        "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridResponse",
         "LeanCondensedMatter.Models.MassiveDirac.ManyBody.PointwiseHall",
         "LeanCondensedMatter.Models.MassiveDirac.Model",
         "LeanCondensedMatter.Models.MassiveDirac.Propagator",
@@ -3537,6 +3547,7 @@
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.Gibbs.State",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Symmetry",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal",
         "LeanCondensedMatter.Transport.OnsagerCasimir"
       ],
@@ -3563,11 +3574,18 @@
       "externalImportCount": 3
     },
     {
+      "name": "LeanCondensedMatter.Models.Parabolic2DEG.SpinOrbitImpurity",
+      "sourceFile": "LeanCondensedMatter/Models/Parabolic2DEG/SpinOrbitImpurity.lean",
+      "imports": [],
+      "externalImportCount": 7
+    },
+    {
       "name": "LeanCondensedMatter.Models.Parabolic2DEG",
       "sourceFile": "LeanCondensedMatter/Models/Parabolic2DEG.lean",
       "imports": [
         "LeanCondensedMatter.Models.Parabolic2DEG.Model",
-        "LeanCondensedMatter.Models.Parabolic2DEG.Response"
+        "LeanCondensedMatter.Models.Parabolic2DEG.Response",
+        "LeanCondensedMatter.Models.Parabolic2DEG.SpinOrbitImpurity"
       ],
       "externalImportCount": 0
     },
@@ -3586,7 +3604,7 @@
         "LeanCondensedMatter.Transport.Topology",
         "LeanCondensedMatter.Transport.Topology.TimeReversal"
       ],
-      "externalImportCount": 19
+      "externalImportCount": 20
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands",
@@ -3642,9 +3660,19 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Models.RashbaExchange.BenchmarkFock",
+      "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/BenchmarkFock.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.RashbaExchange.MomentumGridLehmann",
+        "LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Models.RashbaExchange.CollinearGrid",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/CollinearGrid.lean",
       "imports": [
+        "LeanCondensedMatter.Models.RashbaExchange.HelicityGrid",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
@@ -3677,6 +3705,35 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization"
       ],
       "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Models.RashbaExchange.ForceReciprocity",
+      "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/ForceReciprocity.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean",
+        "LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping",
+        "LeanCondensedMatter.QuantumTheory.Gibbs.State",
+        "LeanCondensedMatter.Transport.OnsagerCasimir"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Models.RashbaExchange.HelicityGrid",
+      "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/HelicityGrid.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.RashbaExchange.Model",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable"
+      ],
+      "externalImportCount": 1
+    },
+    {
+      "name": "LeanCondensedMatter.Models.RashbaExchange.IsotropicFermiShell",
+      "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/IsotropicFermiShell.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral"
+      ],
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion",
@@ -3792,6 +3849,15 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.Models.RashbaExchange.SpinLadder",
+      "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/SpinLadder.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.RashbaExchange.SpinTorque",
+        "LeanCondensedMatter.Transport.Disorder.SCBA"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Models.RashbaExchange.SpinTorque",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/SpinTorque.lean",
       "imports": [
@@ -3845,19 +3911,21 @@
         "LeanCondensedMatter.Models.RashbaExchange.Bastin.Berry",
         "LeanCondensedMatter.Models.RashbaExchange.Bastin.Pole",
         "LeanCondensedMatter.Models.RashbaExchange.Bastin.ResponseBridge",
+        "LeanCondensedMatter.Models.RashbaExchange.BenchmarkFock",
         "LeanCondensedMatter.Models.RashbaExchange.Current",
+        "LeanCondensedMatter.Models.RashbaExchange.ForceReciprocity",
+        "LeanCondensedMatter.Models.RashbaExchange.IsotropicFermiShell",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Interband",
         "LeanCondensedMatter.Models.RashbaExchange.Model.OperatorSpectral",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
-        "LeanCondensedMatter.Models.RashbaExchange.MomentumGridLehmann",
         "LeanCondensedMatter.Models.RashbaExchange.Operator",
         "LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping",
         "LeanCondensedMatter.Models.RashbaExchange.RectangleBenchmark",
         "LeanCondensedMatter.Models.RashbaExchange.Response",
         "LeanCondensedMatter.Models.RashbaExchange.SpinCurrent",
-        "LeanCondensedMatter.Models.RashbaExchange.SpinTorque",
+        "LeanCondensedMatter.Models.RashbaExchange.SpinLadder",
         "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
         "LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark",
         "LeanCondensedMatter.Models.RashbaExchange.VelocityPositionObstruction"
@@ -7024,8 +7092,10 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteOrbitalResponse.lean",
       "imports": [
         "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Finite",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
+        "LeanCondensedMatter.QuantumTheory.Gibbs.State",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Symmetry",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization"
       ],
       "externalImportCount": 2
@@ -7100,7 +7170,7 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
         "LeanCondensedMatter.Transport.Analysis.RelaxationTime"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
