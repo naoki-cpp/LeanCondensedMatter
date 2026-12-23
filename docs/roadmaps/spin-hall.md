@@ -33,7 +33,13 @@ switching rate by the one-body Lehmann table plus the contact expectation. The [
 zero exchange, and one electron in the lowest orbital. For y flow of z spin driven by
 the x charge vertex, at `ω=η=1` and zero contact it gives `(3−i)/10` before
 field normalization and `−(2+i)/10` afterwards. The [Lean certificate](../../LeanCondensedMatter/Models/RashbaExchange/TwoMomentumBenchmark.lean)
-diagonalizes the sampled Hamiltonian and transforms the two model vertices in the same frame.
+specializes [the collinear-grid response](../../LeanCondensedMatter/Models/RashbaExchange/CollinearGrid.lean):
+on any finite grid of `(0,p)` at zero exchange, both vertices and the Hamiltonian
+use the same spin-x frame. For populations `f₋, f₊` in fixed spin-x order, each
+momentum contributes the two ordered poles at `z = ±2αp` with equal residue
+`i(f₋−f₊)(p/m)ℏ_spin qα/2`. The labels do not swap at negative momenta.
+This is a signed-vertex, contact-free susceptibility; physical retarded evaluation
+takes positive imaginary energy and positive mass.
 It evaluates their ordered four-orbital Lehmann table; it does not identify this explicit
 eigenframe with the noncanonical one chosen by the full-Fock theorem. The identity within
 one momentum block lifts to the total occupation of its two spin modes,
@@ -162,7 +168,7 @@ The entrywise Lean identification and formal certificate remain open.
 
 1. **Finite response.** Complete the rectangle certificate in Lean. Separately
    connect the explicit two-momentum spectral certificate to the full-Fock response
-   in its specified occupied state and extend the evaluation to variable grids. Fix the source, contact and volume normalization before
+   in its specified occupied state and extend the collinear-grid evaluation to general two-dimensional grids. Fix the source, contact and volume normalization before
    comparing with the [intrinsic benchmark](https://doi.org/10.1103/PhysRevLett.92.126603);
    justify the order of continuum and broadening limits.
 2. **Proper and inverse currents.** Derive a local torque-divergence law under

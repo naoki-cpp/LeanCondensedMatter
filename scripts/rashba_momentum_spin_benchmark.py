@@ -56,6 +56,31 @@ def test_transverse_response():
     assert transverse_response(occupied=0)[0] == 0
 
 
+def test_collinear_grid():
+    """Use spectral projectors in the laboratory basis rather than spin-frame columns."""
+    m, h, z = 2, 3, 1 + 2 * I
+    # Mixed populations, opposite momenta, repeated and zero samples.
+    grid = [(-1, 3, 1), (2, 2, 4), (2, 0, 1), (0, 1, 0)]
+    for alpha in (-2, 0, 1):
+        for q in (-1, 0, 2):
+            direct = 0
+            poles = 0
+            for p, w0, w1 in grid:
+                f = [Rational(w0, 12), Rational(w1, 12)]
+                vy = Rational(p, m) * eye(2) + alpha * SX
+                j = h * (vy * SZ + SZ * vy) / 4
+                b = -q * alpha * SY
+                for a, sa in enumerate((-1, 1)):
+                    for c, sc in enumerate((-1, 1)):
+                        pa, pc = (eye(2) + sa * SX) / 2, (eye(2) + sc * SX) / 2
+                        direct += ((f[c] - f[a]) * (pa * j * pc * b).trace()
+                                   / (z + (sa - sc) * alpha * p))
+                r = I * (f[0] - f[1]) * Rational(p, m) * h * q * alpha / 2
+                poles += r / (z - 2 * alpha * p) + r / (z + 2 * alpha * p)
+            assert simplify(direct - poles) == 0
+
+
 if __name__ == "__main__":
+    test_collinear_grid()
     test_transverse_response()
     print("response and unit-volume conductivity:", transverse_response())
