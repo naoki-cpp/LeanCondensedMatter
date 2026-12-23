@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Geometry.AngularKernel
 import LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure
+import LeanCondensedMatter.Models.OrbitalRelaxation.MicroscopicReduction
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -21,7 +22,8 @@ The loss rate `I₂` is a finite Legendre-weighted angular sum.
 This is a discrete cubic grid, not the continuous SO(3)-invariant
 sphere integral. In particular the off-diagonal quadrupoles vanish
 identically on this grid, while the diagonal quadrupoles are nonzero.
-The stationary kinetic closure remains a separate physical hypothesis.
+The matrix feedback is centered only on a special coupling locus, not by cubic
+symmetry alone. The stationary kinetic closure remains a separate physical hypothesis.
 -/
 
 namespace QuantumTheory.Models.OrbitalRelaxation
@@ -110,5 +112,94 @@ theorem octahedral_polarization_eq_exp (W : ℝ → ℝ)
       closure.polarization 0 *
         Real.exp (-(orbitalRate axis ℏ ((6 * W 0)⁻¹) c₁ c₂ r * t)) := by
   rw [closure.polarization_eq_exp, octahedral_degreeTwoRate]
+
+/-! ## Centering and size of the microscopic feedback -/
+
+private theorem signedAxisHamiltonian (W : ℝ → ℝ)
+    (hp : 0 ≤ W 1) (hm : 0 ≤ W (-1)) (ho : 0 ≤ W 0)
+    (c₁ c₂ r : ℝ) (a : Fin 3) (s : Fin 2) :
+    fixedRadiusOrbitalHamiltonian (octahedralMoments W hp hm ho) c₁ c₂ r (a, s) =
+      Matrix.diagonal (fun i => if a = i then 0 else ((c₁ * r ^ 2 : ℝ) : ℂ)) := by
+  ext i j
+  change ((orbitalHamiltonian c₁ c₂ (fun k => r * signedAxisDirection (a, s) k) i j : ℝ) : ℂ) = _
+  fin_cases a <;> fin_cases i <;> fin_cases j <;> fin_cases s <;>
+    norm_num [orbitalHamiltonian, signedAxisDirection, Matrix.diagonal_apply]
+
+private theorem neg_precession_twice_diag (ℏ : ℝ) (D : Fin 3 → ℂ)
+    (X : ComplexOrbitalMatrix) (i j : Fin 3) :
+    -(orbitalPrecession ℏ (Matrix.diagonal D) (orbitalPrecession ℏ (Matrix.diagonal D) X) i j) =
+      ((D i - D j) / (ℏ : ℂ)) ^ 2 * X i j := by
+  simp only [orbitalPrecession, Matrix.smul_apply, smul_eq_mul, Matrix.sub_apply,
+    Matrix.diagonal_mul, Matrix.mul_diagonal, mul_inv_rev, Complex.inv_I]
+  ring_nf
+  simp [Complex.I_sq]
+
+private theorem octahedralFeedback_apply (W : ℝ → ℝ)
+    (hp : 0 ≤ W 1) (hm : 0 ≤ W (-1)) (ho : 0 ≤ W 0)
+    (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) (a : Fin 3) (s : Fin 2) :
+    shellFeedbackProbe (octahedralMoments W hp hm ho) axis ℏ c₁ c₂ r (a, s) =
+      ((if a = axis then 0 else (c₁ * r ^ 2 / ℏ) ^ 2) - orbitalRate axis ℏ 1 c₁ c₂ r) •
+        cartesianAngularMomentum 1 axis := by
+  ext i j
+  simp only [shellFeedbackProbe, orbitalDipolePrecessionProbe, signedAxisHamiltonian,
+    Matrix.sub_apply, Matrix.neg_apply, Matrix.smul_apply, Complex.real_smul,
+    neg_precession_twice_diag, Complex.ofReal_sub, sub_mul]
+  congr 1
+  fin_cases axis <;> fin_cases a <;> fin_cases i <;> fin_cases j <;>
+    norm_num [cartesianAngularMomentum, Matrix.cartesianRotationGenerator,
+      LinearMap.toMatrix'_apply, cross_apply] <;> ring
+
+/-- The six axial nodes resolve diagonal quadrupoles but miss the mixed fourth
+moments. Their *matrix* residual sum is proportional to the dipole, with a
+coefficient measuring the mismatch of the two squared orbital couplings. -/
+theorem octahedral_sum_shellFeedbackProbe (W : ℝ → ℝ)
+    (hp : 0 ≤ W 1) (hm : 0 ≤ W (-1)) (ho : 0 ≤ W 0)
+    (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) :
+    ∑ p, shellFeedbackProbe (octahedralMoments W hp hm ho) axis ℏ c₁ c₂ r p =
+      (12 * r ^ 4 / (5 * ℏ ^ 2) * (c₁ ^ 2 - c₂ ^ 2)) • cartesianAngularMomentum 1 axis := by
+  rw [Fintype.sum_prod_type]
+  simp_rw [octahedralFeedback_apply, ← Finset.sum_smul]
+  apply congrArg (fun s : ℝ => s • cartesianAngularMomentum 1 axis)
+  fin_cases axis <;> norm_num [Fin.sum_univ_three, Fin.sum_univ_two, orbitalRate_eq,
+    div_eq_mul_inv] <;> ring
+
+/-- For nonzero radius and Planck scale, the six-axis centering criterion is
+exact. In particular a pure off-diagonal coupling is invisible on these nodes. -/
+theorem octahedral_sum_shellFeedbackProbe_eq_zero_iff (W : ℝ → ℝ)
+    (hp : 0 ≤ W 1) (hm : 0 ≤ W (-1)) (ho : 0 ≤ W 0)
+    (axis : Fin 3) {ℏ r : ℝ} (hℏ : ℏ ≠ 0) (hr : r ≠ 0) (c₁ c₂ : ℝ) :
+    (∑ p, shellFeedbackProbe (octahedralMoments W hp hm ho) axis ℏ c₁ c₂ r p) = 0 ↔
+      c₁ ^ 2 = c₂ ^ 2 := by
+  have hL : cartesianAngularMomentum 1 axis ≠ 0 := by
+    intro h
+    have he := congrArg (fun M : ComplexOrbitalMatrix => M (axis + 1) (axis + 2)) h
+    fin_cases axis <;> norm_num [cartesianAngularMomentum, Matrix.cartesianRotationGenerator,
+      LinearMap.toMatrix'_apply, cross_apply] at he
+  rw [octahedral_sum_shellFeedbackProbe, smul_eq_zero, or_iff_left hL, mul_eq_zero,
+    or_iff_right (by positivity : 12 * r ^ 4 / (5 * ℏ ^ 2) ≠ 0), sub_eq_zero]
+
+private theorem dipole_sq_norm (axis : Fin 3) (s : ℝ) :
+    ∑ i, ∑ j, Complex.normSq ((s • cartesianAngularMomentum 1 axis) i j) = 2 * s ^ 2 := by
+  fin_cases axis <;> norm_num [Fin.sum_univ_three, cartesianAngularMomentum,
+    Matrix.cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply,
+    Complex.real_smul, Complex.normSq_mul, Complex.normSq_ofReal, pow_two] <;> ring
+
+/-- On the isotropic-square locus the six-node matrix centering hypothesis of
+`shellMoments_twoMode_error_sq_le_energy_drop` holds and its probe budget is
+exactly six times the squared coupling, not an assumed residual bound. -/
+theorem octahedral_centered_feedback_energy (W : ℝ → ℝ)
+    (hp : 0 ≤ W 1) (hm : 0 ≤ W (-1)) (ho : 0 ≤ W 0)
+    (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) (hc : c₁ ^ 2 = c₂ ^ 2) :
+    let B := shellFeedbackProbe (octahedralMoments W hp hm ho) axis ℏ c₁ c₂ r
+    (∑ p, B p) = 0 ∧ orbitalKineticEnergy B = 6 * (orbitalRate axis ℏ 1 c₁ c₂ r) ^ 2 := by
+  dsimp only
+  constructor
+  · rw [octahedral_sum_shellFeedbackProbe, hc, sub_self, mul_zero, zero_smul]
+  · rw [orbitalKineticEnergy, Fintype.sum_prod_type]
+    simp_rw [octahedralFeedback_apply, dipole_sq_norm]
+    have h (a : Fin 3) : orbitalRate a ℏ 1 c₁ c₂ r = (2 / 3 : ℝ) * (c₁ * r ^ 2 / ℏ) ^ 2 := by
+      rw [orbitalRate_eq, ← hc]
+      ring
+    fin_cases axis <;> norm_num [h, Fin.sum_univ_three, Fin.sum_univ_two] <;> ring
 
 end QuantumTheory.Models.OrbitalRelaxation
