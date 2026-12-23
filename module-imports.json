@@ -1871,7 +1871,7 @@
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
-        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolvent"
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus"
       ],
       "externalImportCount": 4
     },
@@ -1882,6 +1882,15 @@
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent"
       ],
       "externalImportCount": 1
+    },
+    {
+      "name": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus",
+      "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Unbounded/LowerResolventCalculus.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolvent"
+      ],
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation",
@@ -3435,7 +3444,7 @@
       "imports": [
         "LeanCondensedMatter.Models.OrbitalRelaxation.KineticProjection"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.KineticProjection",
@@ -3689,6 +3698,15 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.Models.RashbaExchange.MomentumGridLehmann",
+      "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/MomentumGridLehmann.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.RashbaExchange.FiniteMomentumSpinResponse",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Models.RashbaExchange.Operator",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Operator.lean",
       "imports": [
@@ -3790,12 +3808,12 @@
         "LeanCondensedMatter.Models.RashbaExchange.Bastin.Pole",
         "LeanCondensedMatter.Models.RashbaExchange.Bastin.ResponseBridge",
         "LeanCondensedMatter.Models.RashbaExchange.Current",
-        "LeanCondensedMatter.Models.RashbaExchange.FiniteMomentumSpinResponse",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Interband",
         "LeanCondensedMatter.Models.RashbaExchange.Model.OperatorSpectral",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
+        "LeanCondensedMatter.Models.RashbaExchange.MomentumGridLehmann",
         "LeanCondensedMatter.Models.RashbaExchange.Operator",
         "LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping",
         "LeanCondensedMatter.Models.RashbaExchange.RectangleBenchmark",
@@ -7553,6 +7571,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent"
       ],
       "externalImportCount": 13

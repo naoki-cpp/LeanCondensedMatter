@@ -22681,14 +22681,14 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.eventPrecedes_iff_of_rank",
-      "SecondQuantization.Common.stableEventOrder_paired"
+      "Combinatorics.stableEventOrder_expandSourceEvent"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.eventPrecedes_iff_of_rank",
-      "SecondQuantization.Common.stableEventOrder_paired"
+      "Combinatorics.stableEventOrder_expandSourceEvent"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -25483,7 +25483,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.stableEventOrder_eq_flatMap_of_monotone",
-      "SecondQuantization.Common.stableEventOrder_paired",
+      "Combinatorics.stableEventOrder_expandSourceEvent",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex"
     ],
     "dependencies": [],
@@ -25492,7 +25492,7 @@
     "compiledConsumers": [
       "Combinatorics.stableEventEquiv",
       "Combinatorics.stableEventOrder_eq_flatMap_of_monotone",
-      "SecondQuantization.Common.stableEventOrder_paired",
+      "Combinatorics.stableEventOrder_expandSourceEvent",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex"
     ],
     "compiledConsumerCount": 4,
@@ -25519,20 +25519,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Combinatorics.stableEventOrder_eq_flatMap_of_monotone",
-      "SecondQuantization.Common.stableEventOrder_paired",
-      "SecondQuantization.Fermionic.sourceVertexProduct_eq_pairedObservableProduct",
-      "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_eq_four_fields",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -25611,7 +25603,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.stableEventOrder_paired"
+      "Combinatorics.stableEventOrder_expandSourceEvent"
     ],
     "dependencies": [
       "Combinatorics.instAntisymmSumFinEventPrecedes",
@@ -25622,9 +25614,74 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.stableEventOrder_paired"
+      "Combinatorics.stableEventOrder_expandSourceEvent"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} [inst : LinearOrder α] {m k n : ℕ} (owner : Fin m → Fin k),\n  Monotone owner →\n    ∀ (time : Fin k → α) (σ : Fin n → α),\n      Combinatorics.stableEventOrder (time ∘ owner) σ =\n        List.flatMap (Combinatorics.sourceEventBlock owner) (Combinatorics.stableEventOrder time σ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.stableEventOrder_expandSourceEvent",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Order.StableEvents",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hmono",
+        "index": 6,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Stable ordering commutes with expanding contiguous time-local sources.\nTheir slot-to-source map is monotone, so equal-time source, leg and right-hand\nevent ties all keep the original left-first convention.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.stableEventOrder_paired",
+      "SecondQuantization.Fermionic.sourceVertexProduct_eq_evenBlockProduct"
+    ],
+    "dependencies": [
+      "Combinatorics.eventPrecedes_iff",
+      "Combinatorics.stableEventOrder_all_mem",
+      "Combinatorics.stableEventOrder_eq_flatMap_of_monotone",
+      "Combinatorics.stableEventOrder_nodup",
+      "Combinatorics.stableEventOrder_pairwise"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.stableEventOrder_paired",
+      "SecondQuantization.Fermionic.sourceVertexProduct_eq_evenBlockProduct"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25665,7 +25722,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.stableEventOrder_eq_flatMap_of_monotone",
-      "SecondQuantization.Common.stableEventOrder_paired",
+      "Combinatorics.stableEventOrder_expandSourceEvent",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex"
     ],
     "dependencies": [],
@@ -25674,7 +25731,7 @@
     "compiledConsumers": [
       "Combinatorics.stableEventEquiv",
       "Combinatorics.stableEventOrder_eq_flatMap_of_monotone",
-      "SecondQuantization.Common.stableEventOrder_paired",
+      "Combinatorics.stableEventOrder_expandSourceEvent",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex"
     ],
     "compiledConsumerCount": 4,
@@ -25781,7 +25838,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.stableEventOrder_eq_flatMap_of_monotone",
-      "SecondQuantization.Common.stableEventOrder_paired",
+      "Combinatorics.stableEventOrder_expandSourceEvent",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.eventBlockShuffle_compare",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex"
     ],
@@ -25793,7 +25850,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.stableEventOrder_eq_flatMap_of_monotone",
-      "SecondQuantization.Common.stableEventOrder_paired",
+      "Combinatorics.stableEventOrder_expandSourceEvent",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.eventBlockShuffle_compare",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex"
     ],
@@ -32661,6 +32718,69 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] {T : H →L[ℂ] H} {μ : ℝ},\n  μ ∉ spectrum ℝ T → ContinuousOn (fun E => if E < μ then 1 else 0) (spectrum ℝ T)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "ContinuousLinearMap.continuousOn_belowGap",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hgap",
+        "index": 5,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The sharp multiplier below a cut is continuous on the spectrum when the cut lies in a gap.\nIt need not be continuous on the entire real line.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ContinuousLinearMap.isStarProjection_cfc_belowGap",
+      "LinearPMap.gapProjection_apply_of_eigenvector",
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.occupiedProjector_eq_cfc",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.0.LinearPMap.gapProjection_change_anchor"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ContinuousLinearMap.isStarProjection_cfc_belowGap",
+      "LinearPMap.gapProjection_apply_of_eigenvector",
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.occupiedProjector_eq_cfc",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.0.LinearPMap.gapProjection_change_anchor"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (U : H →L[ℂ] H),\n  star U * T = CFC.abs T → ∀ (x : H), (CFC.abs T).diagonalExpectationValue ⋯ x = ‖inner ℂ (U x) (T x)‖",
     "standardAxioms": [
       "Classical.choice",
@@ -35218,6 +35338,84 @@
     "completedMention": false,
     "compiledConsumers": [
       "ContinuousLinearMap.isTraceClass_rankOne"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H},\n  IsSelfAdjoint T → ∀ {μ : ℝ}, μ ∉ spectrum ℝ T → IsStarProjection (cfc (fun E => if E < μ then 1 else 0) T)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "ContinuousLinearMap.isStarProjection_cfc_belowGap",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus.2035075167._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hT",
+        "index": 5,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hgap",
+        "index": 7,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The sharp Fermi multiplier in a spectral gap is an orthogonal projection.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.gapProjection_isStarProjection"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.continuousOn_belowGap"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.gapProjection_isStarProjection"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -47129,17 +47327,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Finsupp.blockDiagonalLinear_entry",
-      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumFockHamiltonian_selfAdjoint",
-      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumFreeSystem"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -60736,6 +60929,83 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] {A : H →ₗ.[ℂ] H} {m : ℝ},\n  A.HasFormLowerBound m → ∀ (x : ↥A.domain) (E : ℝ), ↑A x = ↑E • ↑x → ↑x ≠ 0 → m ≤ E",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.HasFormLowerBound.le_of_eigenvector",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolvent",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 5,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hx",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hx₀",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "On a nonzero domain eigenvector the certified form bound is an energy lower bound.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.gapProjection_apply_of_eigenvector",
+      "LinearPMap.heatOperator_apply_of_eigenvector",
+      "LinearPMap.lowerResolvent_apply_of_eigenvector"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.gapProjection_apply_of_eigenvector",
+      "LinearPMap.heatOperator_apply_of_eigenvector",
+      "LinearPMap.lowerResolvent_apply_of_eigenvector"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] {A : H →ₗ.[ℂ] H},\n  A.IsFormalAdjoint A → ∀ (z : ℂ) (x : ↥A.domain), |z.im| * ‖↑x‖ ≤ ‖↑A x - z • ↑x‖",
     "standardAxioms": [
       "Classical.choice",
@@ -61083,9 +61353,9 @@
     "dependents": [
       "LinearPMap.exists_eigenbasis_of_isCompactOperator_lowerResolvent",
       "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
+      "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
       "LinearPMap.lowerResolvent_isPositive",
-      "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor"
+      "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff"
     ],
     "dependencies": [
       "LinearPMap.lowerResolvent_mem_domain",
@@ -61096,9 +61366,9 @@
     "compiledConsumers": [
       "LinearPMap.exists_eigenbasis_of_isCompactOperator_lowerResolvent",
       "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
+      "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
       "LinearPMap.lowerResolvent_isPositive",
-      "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor"
+      "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -62888,6 +63158,345 @@
   },
   {
     "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m μ : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m) (hμ : a < μ)\n  (hg : -(μ - a)⁻¹ ∉ spectrum ℝ (-A.lowerResolvent hA ha hm)) (x : ↥A.domain) (E : ℝ),\n  ↑A x = ↑E • ↑x → (A.gapProjection hA ha hm hμ hg) ↑x = if E < μ then ↑x else 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.gapProjection_apply_of_eigenvector",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.4290701948._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ha",
+        "index": 9,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hμ",
+        "index": 11,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hg",
+        "index": 12,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hx",
+        "index": 15,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "On the original domain this is the identity on occupied eigenstates and annihilates\nunoccupied ones. No discreteness of the spectrum or choice of eigenbasis is needed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "ContinuousLinearMap.continuousOn_belowGap",
+      "LinearPMap.HasFormLowerBound.le_of_eigenvector",
+      "LinearPMap.lowerResolvent_apply_of_eigenvector",
+      "LinearPMap.lowerResolvent_isPositive",
+      "cfc_apply_eigenvector_of_continuousOn"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m μ : ℝ} (hA : IsSelfAdjoint A) {b n : ℝ} (ha : a < m) (hm : A.HasFormLowerBound m) (hμ : a < μ)\n  (hg : -(μ - a)⁻¹ ∉ spectrum ℝ (-A.lowerResolvent hA ha hm)) (hb : b < n) (hn : A.HasFormLowerBound n) (hbμ : b < μ)\n  (hg' : -(μ - b)⁻¹ ∉ spectrum ℝ (-A.lowerResolvent hA hb hn)),\n  A.gapProjection hA ha hm hμ hg = A.gapProjection hA hb hn hbμ hg'",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.gapProjection_eq_of_anchor",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.4097722387._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ha",
+        "index": 11,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 12,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hμ",
+        "index": 13,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hg",
+        "index": 14,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hb",
+        "index": 15,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hn",
+        "index": 16,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hbμ",
+        "index": 17,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hg'",
+        "index": 18,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Any two admissible anchors of the same Hamiltonian give the same projection, including\nfor operators with continuous spectrum. The gap is expressed in each bounded coordinate.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.0.LinearPMap.gapProjection_change_anchor"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m μ : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m) (hμ : a < μ)\n  (hg : -(μ - a)⁻¹ ∉ spectrum ℝ (-A.lowerResolvent hA ha hm)), IsStarProjection (A.gapProjection hA ha hm hμ hg)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.gapProjection_isStarProjection",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.948640457._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ha",
+        "index": 9,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": false,
+        "physicalAnnotation": null,
+        "name": "hμ",
+        "index": 11,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hg",
+        "index": 12,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "ContinuousLinearMap.isStarProjection_cfc_belowGap",
+      "LinearPMap.lowerResolvent_isPositive"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m β : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m) (hβ : 0 < β),\n  IsCompactOperator ⇑(A.lowerResolvent hA ha hm) →\n    ∀ (hK : (A.heatOperator hA hm hβ).IsTraceClass), HasSum (fun i => Real.exp (-β * (a + (↑i.fst)⁻¹))) (hK.realTrace ⋯)",
     "standardAxioms": [
       "Classical.choice",
@@ -63160,7 +63769,8 @@
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Heat.0.LinearPMap.exists_diagonal_heatOperator_of_compact"
     ],
     "dependencies": [
-      "LinearPMap.lowerResolvent_apply_shift",
+      "LinearPMap.HasFormLowerBound.le_of_eigenvector",
+      "LinearPMap.lowerResolvent_apply_of_eigenvector",
       "LinearPMap.lowerResolvent_isPositive",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.continuous_heatResolventFunction",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heatResolventFunction_of_pos",
@@ -64829,6 +65439,100 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] {A : H →ₗ.[ℂ] H} {a m : ℝ}\n  [inst_2 : CompleteSpace H] (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m) (x : ↥A.domain) (E : ℝ),\n  ↑A x = ↑E • ↑x → (A.lowerResolvent hA ha hm) ↑x = ↑(E - a)⁻¹ • ↑x",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.lowerResolvent_apply_of_eigenvector",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolvent",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolvent.2691469398._hygCtx._hyg.29",
+        "index": 6,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ha",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 9,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hx",
+        "index": 12,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The positive lower resolvent acts on a domain eigenvector by the reciprocal energy shift.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.gapProjection_apply_of_eigenvector",
+      "LinearPMap.heatOperator_apply_of_eigenvector"
+    ],
+    "dependencies": [
+      "LinearPMap.HasFormLowerBound.le_of_eigenvector",
+      "LinearPMap.lowerResolvent_apply_shift"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.gapProjection_apply_of_eigenvector",
+      "LinearPMap.heatOperator_apply_of_eigenvector"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] {A : H →ₗ.[ℂ] H} {a m : ℝ}\n  [inst_2 : CompleteSpace H] (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m) (x : ↥A.domain),\n  (A.lowerResolvent hA ha hm) (↑A x - ↑a • ↑x) = ↑x",
     "standardAxioms": [
       "Classical.choice",
@@ -64886,10 +65590,10 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearPMap.heatOperator_apply_of_eigenvector",
+      "LinearPMap.lowerResolvent_apply_of_eigenvector",
+      "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
       "LinearPMap.tendsto_heatOperator_apply_zero",
       "LinearPMap.tendsto_heatOperator_differenceQuotient_zero",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.tendsto_heatGeneratorError_apply"
     ],
     "dependencies": [
@@ -64898,13 +65602,125 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearPMap.heatOperator_apply_of_eigenvector",
+      "LinearPMap.lowerResolvent_apply_of_eigenvector",
+      "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
       "LinearPMap.tendsto_heatOperator_apply_zero",
       "LinearPMap.tendsto_heatOperator_differenceQuotient_zero",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.tendsto_heatGeneratorError_apply"
     ],
     "compiledConsumerCount": 5,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m : ℝ} (hA : IsSelfAdjoint A) {b n : ℝ} (ha : a < m) (hm : A.HasFormLowerBound m) (hb : b < n)\n  (hn : A.HasFormLowerBound n),\n  b ≤ a → A.lowerResolvent hA hb hn = cfc (fun r => r / (1 + (a - b) * r)) (A.lowerResolvent hA ha hm)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.704459756._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ha",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 11,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hb",
+        "index": 12,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hn",
+        "index": 13,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hba",
+        "index": 14,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Bounded change of resolvent coordinate. Both lower bounds are imposed on the same\nHamiltonian domain; the smaller anchor is obtained by `r ↦ r/(1+(a-b)r)`.\nSee [Teschl, §2.4, Eq. (2.81)](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=87).",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.0.LinearPMap.gapProjection_change_anchor"
+    ],
+    "dependencies": [
+      "LinearPMap.apply_sub_smul_lowerResolvent",
+      "LinearPMap.lowerResolvent_apply_shift",
+      "LinearPMap.lowerResolvent_isPositive",
+      "LinearPMap.lowerResolvent_mem_domain"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.0.LinearPMap.gapProjection_change_anchor"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -65064,15 +65880,19 @@
       "LinearPMap.continuousWithinAt_heatOperator_zero_iff",
       "LinearPMap.exists_eigenbasis_of_isCompactOperator_lowerResolvent",
       "LinearPMap.forall_isTraceClass_heatOperator_iff_card_le",
+      "LinearPMap.gapProjection_apply_of_eigenvector",
+      "LinearPMap.gapProjection_isStarProjection",
       "LinearPMap.heatOperator_apply_of_eigenvector",
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_le",
       "LinearPMap.isTraceClass_heatOperator_of_isHilbertSchmidt_lowerResolvent",
+      "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
       "LinearPMap.one_le_norm_heatOperator_sub_one_of_zero_mem_lowerResolvent_spectrum",
       "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatGeneratorError_mul_lowerResolvent_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.0.LinearPMap.gapProjection_change_anchor"
     ],
     "dependencies": [
       "LinearPMap.apply_sub_smul_lowerResolvent",
@@ -65086,17 +65906,21 @@
       "LinearPMap.continuousWithinAt_heatOperator_zero_iff",
       "LinearPMap.exists_eigenbasis_of_isCompactOperator_lowerResolvent",
       "LinearPMap.forall_isTraceClass_heatOperator_iff_card_le",
+      "LinearPMap.gapProjection_apply_of_eigenvector",
+      "LinearPMap.gapProjection_isStarProjection",
       "LinearPMap.heatOperator_apply_of_eigenvector",
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_le",
       "LinearPMap.isTraceClass_heatOperator_of_isHilbertSchmidt_lowerResolvent",
+      "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
       "LinearPMap.one_le_norm_heatOperator_sub_one_of_zero_mem_lowerResolvent_spectrum",
       "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatGeneratorError_mul_lowerResolvent_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.0.LinearPMap.gapProjection_change_anchor"
     ],
-    "compiledConsumerCount": 13,
+    "compiledConsumerCount": 17,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -65172,9 +65996,9 @@
       "LinearPMap.apply_sub_smul_lowerResolvent",
       "LinearPMap.exists_eigenbasis_of_isCompactOperator_lowerResolvent",
       "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
+      "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
       "LinearPMap.lowerResolvent_isPositive",
-      "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor"
+      "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -65183,9 +66007,9 @@
       "LinearPMap.apply_sub_smul_lowerResolvent",
       "LinearPMap.exists_eigenbasis_of_isCompactOperator_lowerResolvent",
       "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
+      "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
       "LinearPMap.lowerResolvent_isPositive",
-      "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor"
+      "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff"
     ],
     "compiledConsumerCount": 6,
     "axioms": [
@@ -107614,6 +108438,7 @@
     "dependents": [
       "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse",
       "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary",
+      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentum_singleOccupied_response",
       "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_eq_lehmannResolvent"
     ],
     "dependencies": [
@@ -107625,9 +108450,10 @@
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse",
       "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary",
+      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentum_singleOccupied_response",
       "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_eq_lehmannResolvent"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148374,6 +149200,96 @@
     "reviewFindings": []
   },
   {
+    "terminal": true,
+    "statement": "∀ {Ω : Type u_2} [inst : Fintype Ω] (ℏ : ℝ) (data : AngularKernel.AngularKernelMoments Ω),\n  (∀ (p q : Ω), data.kernel p q = data.kernel q p) →\n    ∀ {m : ℝ},\n      (∀ (p q : Ω), m ≤ data.kernel p q) →\n        ∀ (H : Ω → QuantumTheory.Models.OrbitalRelaxation.ComplexOrbitalMatrix),\n          (∀ (p : Ω), Matrix.conjTranspose (H p) = H p) →\n            ∀ (ρ : ℝ → Ω → QuantumTheory.Models.OrbitalRelaxation.ComplexOrbitalMatrix) {a b : ℝ},\n              a ≤ b →\n                (∀ t ∈ Set.Icc a b,\n                    ∀ (p : Ω) (i j : Fin 3),\n                      HasDerivAt (fun s => ρ s p i j)\n                        (QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS ℏ data H (ρ t) p i j) t) →\n                  m * ∫ (s : ℝ) in a..b, ∑ i, ∑ j, ∑ p, ∑ q, Complex.normSq (ρ s q i j - ρ s p i j) ≤\n                    QuantumTheory.Models.OrbitalRelaxation.orbitalKineticEnergy (ρ a) -\n                      QuantumTheory.Models.OrbitalRelaxation.orbitalKineticEnergy (ρ b)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.OrbitalRelaxation.angularSpread_integral_le_energy_drop",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hK",
+        "index": 4,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 6,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hH",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hab",
+        "index": 12,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hρ",
+        "index": 13,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A uniform lower bound on the symmetric rates controls the time integral of the\nunweighted angular spread of the full density. For positive `m` the resulting\nbound is independent of the length of the time window; it does not supply a\npointwise smallness estimate for discarded modes.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.OrbitalRelaxation.integral_orbitalAngularDissipation"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": false,
     "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (A B X : Ω → QuantumTheory.Models.OrbitalRelaxation.ComplexOrbitalMatrix),\n  QuantumTheory.Models.OrbitalRelaxation.angularTraceMoment (fun p => A p + B p) X =\n    QuantumTheory.Models.OrbitalRelaxation.angularTraceMoment A X +\n      QuantumTheory.Models.OrbitalRelaxation.angularTraceMoment B X",
     "standardAxioms": [
@@ -149198,6 +150114,84 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Ω : Type u_2} [inst : Fintype Ω] (ℏ : ℝ) (data : AngularKernel.AngularKernelMoments Ω),\n  (∀ (p q : Ω), data.kernel p q = data.kernel q p) →\n    ∀ (H : Ω → QuantumTheory.Models.OrbitalRelaxation.ComplexOrbitalMatrix),\n      (∀ (p : Ω), Matrix.conjTranspose (H p) = H p) →\n        ∀ (ρ : ℝ → Ω → QuantumTheory.Models.OrbitalRelaxation.ComplexOrbitalMatrix) (t : ℝ),\n          (∀ (p : Ω) (i j : Fin 3),\n              HasDerivAt (fun s => ρ s p i j)\n                (QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS ℏ data H (ρ t) p i j) t) →\n            HasDerivAt (fun s => QuantumTheory.Models.OrbitalRelaxation.orbitalKineticEnergy (ρ s))\n              (-QuantumTheory.Models.OrbitalRelaxation.orbitalAngularDissipation data (ρ t)) t",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.OrbitalRelaxation.hasDerivAt_orbitalKineticEnergy",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hK",
+        "index": 4,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hH",
+        "index": 6,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hρ",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Exact dissipation of the full squared Frobenius norm. Hermitian precession is\nenergy-neutral even when its Hamiltonian varies across the angular grid.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.integral_orbitalAngularDissipation",
+      "QuantumTheory.Models.OrbitalRelaxation.orbitalKineticEnergy_antitoneOn_Icc"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.hasDerivAt_kineticNormSq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.integral_orbitalAngularDissipation",
+      "QuantumTheory.Models.OrbitalRelaxation.orbitalKineticEnergy_antitoneOn_Icc"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (data : AngularKernel.AngularKernelMoments Ω) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ),\n  0 < QuantumTheory.Models.OrbitalRelaxation.orbitalRate axis ℏ 1 c₁ c₂ r →\n    (∀ (p q : Ω), data.kernel p q = data.kernel q p) →\n      ∀ (ρ : ℝ → Ω → QuantumTheory.Models.OrbitalRelaxation.ComplexOrbitalMatrix) (t : ℝ),\n        (∀ (p : Ω) (i j : Fin 3),\n            HasDerivAt (fun s => ρ s p i j)\n              (QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS ℏ data\n                (QuantumTheory.Models.OrbitalRelaxation.fixedRadiusOrbitalHamiltonian data c₁ c₂ r) (ρ t) p i j)\n              t) →\n          have A := QuantumTheory.Models.OrbitalRelaxation.orbitalRate axis ℏ 1 c₁ c₂ r;\n          have Q := QuantumTheory.Models.OrbitalRelaxation.shellQuadrupoleMoment data axis ℏ c₁ c₂ r;\n          HasDerivAt (fun s => QuantumTheory.Models.OrbitalRelaxation.shellDipoleMoment axis (ρ s)) (-A * Q (ρ t)) t ∧\n            HasDerivAt (fun s => Q (ρ s))\n              (QuantumTheory.Models.OrbitalRelaxation.shellDipoleMoment axis (ρ t) - data.degreeTwoRate * Q (ρ t) +\n                QuantumTheory.Models.OrbitalRelaxation.shellQuadrupoleFeedback data axis ℏ c₁ c₂ r (ρ t))\n              t",
     "standardAxioms": [
       "Classical.choice",
@@ -149280,6 +150274,92 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Ω : Type u_2} [inst : Fintype Ω] (ℏ : ℝ) (data : AngularKernel.AngularKernelMoments Ω),\n  (∀ (p q : Ω), data.kernel p q = data.kernel q p) →\n    ∀ (H : Ω → QuantumTheory.Models.OrbitalRelaxation.ComplexOrbitalMatrix),\n      (∀ (p : Ω), Matrix.conjTranspose (H p) = H p) →\n        ∀ (ρ : ℝ → Ω → QuantumTheory.Models.OrbitalRelaxation.ComplexOrbitalMatrix) {a b : ℝ},\n          a ≤ b →\n            (∀ t ∈ Set.Icc a b,\n                ∀ (p : Ω) (i j : Fin 3),\n                  HasDerivAt (fun s => ρ s p i j)\n                    (QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS ℏ data H (ρ t) p i j) t) →\n              ∫ (s : ℝ) in a..b, QuantumTheory.Models.OrbitalRelaxation.orbitalAngularDissipation data (ρ s) =\n                QuantumTheory.Models.OrbitalRelaxation.orbitalKineticEnergy (ρ a) -\n                  QuantumTheory.Models.OrbitalRelaxation.orbitalKineticEnergy (ρ b)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.OrbitalRelaxation.integral_orbitalAngularDissipation",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hK",
+        "index": 4,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hH",
+        "index": 6,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hab",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hρ",
+        "index": 11,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "On a finite time window the entire cost of angular differences is paid by the\ninitial-to-final energy drop, with no assumption that the density stays mean-zero.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.angularSpread_integral_le_energy_drop"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.OrbitalRelaxation.hasDerivAt_orbitalKineticEnergy"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.angularSpread_integral_le_energy_drop"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (data : AngularKernel.AngularKernelMoments Ω)\n  (X : Ω → QuantumTheory.Models.OrbitalRelaxation.ComplexOrbitalMatrix) (p : Ω) (i j : Fin 3),\n  QuantumTheory.Models.OrbitalRelaxation.matrixAngularCollision data X p i j =\n    (finiteCollision fun p q => ↑(data.kernel p q)) (fun q => X q i j) p",
     "standardAxioms": [
       "Classical.choice",
@@ -149304,14 +150384,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.finiteCollisionEnergy_nonpos",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.entry_collision_dissipation",
       "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticProjection.0.QuantumTheory.Models.OrbitalRelaxation.trace_matrixAngularCollision"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.finiteCollisionEnergy_nonpos",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.entry_collision_dissipation",
       "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticProjection.0.QuantumTheory.Models.OrbitalRelaxation.trace_matrixAngularCollision"
     ],
     "compiledConsumerCount": 2,
@@ -150301,8 +151381,7 @@
       "QuantumTheory.Models.OrbitalRelaxation.shellMoments_twoMode_error_le_of_initialKineticEnergy"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair_nonpos",
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.hasDerivAt_kineticNormSq"
+      "QuantumTheory.Models.OrbitalRelaxation.hasDerivAt_orbitalKineticEnergy"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -157428,7 +158507,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Grid : Type u_1} [inst : LinearOrder Grid] [inst_1 : Fintype Grid]\n  (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (momentum : Grid → ℝ × ℝ),\n  IsSelfAdjoint (QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumFockHamiltonian params momentum)",
     "standardAxioms": [
       "Classical.choice",
@@ -157438,13 +158517,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -157456,7 +158531,9 @@
     "docString": "The sampled Rashba Hamiltonian is self-adjoint on the entire finite\nFock space, for arbitrary real Rashba, exchange, and mass parameters.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentum_singleOccupied_response"
+    ],
     "dependencies": [
       "Finsupp.blockDiagonalLinear_entry",
       "QuantumTheory.Models.RashbaExchange.hamiltonian_isHermitian",
@@ -157465,9 +158542,80 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumFreeSystem"
+      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumFreeSystem",
+      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentum_singleOccupied_response"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Grid : Type u_1} [inst : LinearOrder Grid] [inst_1 : Fintype Grid]\n  (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (momentum : Grid → ℝ × ℝ) (hbar : ℝ)\n  (hhbar : 0 < hbar)\n  (occupied : Fin (Module.finrank ℂ (EuclideanSpace ℂ (QuantumTheory.SpinfulModes.SpinfulMode Grid)))) (spinScale : ℝ)\n  (component : QuantumTheory.SpinHalf.SpinSpace) (measured source : Fin 2) (q : ℝ)\n  (contact :\n    SecondQuantization.Common.FiniteHilbertFock\n        (SecondQuantization.Fermionic.Occupation (QuantumTheory.SpinfulModes.SpinfulMode Grid)) →L[ℂ]\n      SecondQuantization.Common.FiniteHilbertFock\n        (SecondQuantization.Fermionic.Occupation (QuantumTheory.SpinfulModes.SpinfulMode Grid)))\n  (ω η : ℝ),\n  0 < η →\n    let K := QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumHamiltonian params momentum;\n    have one := SecondQuantization.Fermionic.Transport.finiteHoppingOneParticleFreeSystem K ⋯ hbar hhbar;\n    have many := QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumFreeSystem params momentum hbar hhbar;\n    let data := QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData.ofSingleOccupied one occupied;\n    have ψ := ⟨data.basis occupied, ⋯⟩;\n    have ρ :=\n      (QuantumTheory.pure (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedFunctional;\n    have J :=\n      (QuantumTheory.ConservationLaw.conventionalCurrent\n          (QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumVelocity params momentum measured))\n        ((QuantumTheory.SpinfulModes.spinOneBodyLinear spinScale) component);\n    have B := ↑q • QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumVelocity params momentum source;\n    have F := SecondQuantization.Common.finiteHilbertOperatorAlgEquiv;\n    QuantumTheory.LinearResponse.IsStationary (QuantumTheory.LinearResponse.freePropagatorGroup many) ρ ∧\n      (QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumSpinChargeChannel params momentum spinScale component\n              measured source q contact).infiniteTimeAdiabaticResponse\n          (QuantumTheory.LinearResponse.freePropagatorGroup many) hbar ρ ω η =\n        QuantumTheory.LinearResponse.finiteLehmannTableResponse hbar ω η\n            (QuantumTheory.LinearResponse.finiteLehmannTableOfEigenbasis one data (F J) (F B)) +\n          ρ.toContinuousLinearMap contact",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentum_singleOccupied_response",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.MomentumGridLehmann",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hhbar",
+        "index": 6,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hη",
+        "index": 16,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Occupy one spectral orbital of the sampled Hamiltonian and embed it into full Fock\nspace. Its pure state is stationary. At positive switching rate the response of the\nactual finite-grid channel is the measured-first one-body Lehmann sum plus the expectation\nof the supplied contact, with the same state in both terms. In a degenerate eigenspace the\nchosen orbital refers to the spectral theorem's eigenbasis; no uniqueness is asserted.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.infiniteTimeAdiabaticTransform_commutator_eq_susceptibility",
+      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumFockHamiltonian_selfAdjoint",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
+      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable",
+      "SecondQuantization.Fermionic.Transport.isStationary_oneParticleFockState"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -170393,6 +171541,73 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {K : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup K] [inst_1 : NormedSpace ℝ K] [inst_2 : NormedAddCommGroup H]\n  [inst_3 : InnerProductSpace ℂ H] [inst_4 : CompleteSpace H] {Lstar : Submodule ℤ K} [inst_5 : FiniteDimensional ℂ H]\n  (S : QuantumTheory.Transport.Topology.GappedBlochSystem Lstar) (k : K),\n  S.occupiedProjector.projector k = cfc (fun E => if E < S.fermiLevel then 1 else 0) (S.blochHamiltonian.hamiltonian k)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.Topology.GappedBlochSystem.occupiedProjector_eq_cfc",
+    "module": "LeanCondensedMatter.Transport.Topology",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Transport.Topology.28620574._hygCtx._hyg.22",
+        "index": 6,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Transport.Topology.28620574._hygCtx._hyg.30",
+        "index": 8,
+        "implicit": true
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The supplied smooth occupied projector agrees pointwise with the continuous functional\ncalculus of the sharp Fermi step. This identifies the projector, not a choice of band\neigenvectors or a proof that a general momentum-dependent cutoff is smooth.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "ContinuousLinearMap.continuousOn_belowGap",
+      "cfc_apply_eigenvector_of_continuousOn"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -219795,22 +221010,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "SecondQuantization.Common.legOrderPerm_sign_of_even_blocks",
-      "SecondQuantization.Common.legOrderPerm_sign_paired",
-      "SecondQuantization.Fermionic.sourceVertexProduct_eq_pairedObservableProduct",
-      "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_eq_four_fields",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties"
-    ],
-    "singleCompiledConsumer": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": "When the external slots are arranged in consecutive even-sized owner blocks with a common time in each block, their mixed ordering with the even internal blocks has positive permutation sign, including equal-time ties.",
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.legOrderPerm_sign_of_even_blocks",
@@ -219846,7 +221051,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.legOrderPerm_sign_paired"
+      "SecondQuantization.Common.legOrderPerm_sign_paired",
+      "SecondQuantization.Fermionic.sourceVertexProduct_eq_evenBlockProduct"
     ],
     "dependencies": [
       "Fintype.dvd_sum_equiv_sigma_of_dvd_card",
@@ -219855,9 +221061,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.legOrderPerm_sign_paired"
+      "SecondQuantization.Common.legOrderPerm_sign_paired",
+      "SecondQuantization.Fermionic.sourceVertexProduct_eq_evenBlockProduct"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -219881,12 +221088,19 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "SecondQuantization.Common.legOrderPerm_sign_paired",
+      "SecondQuantization.Fermionic.sourceVertexProduct_eq_pairedObservableProduct",
+      "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_eq_four_fields",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer"
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -222495,12 +223709,19 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "SecondQuantization.Common.stableEventOrder_paired",
+      "SecondQuantization.Fermionic.sourceVertexProduct_eq_pairedObservableProduct",
+      "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_eq_four_fields",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer"
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -222517,11 +223738,7 @@
       "SecondQuantization.Fermionic.sourceVertexProduct_eq_pairedObservableProduct"
     ],
     "dependencies": [
-      "Combinatorics.eventPrecedes_iff",
-      "Combinatorics.stableEventOrder_all_mem",
-      "Combinatorics.stableEventOrder_eq_flatMap_of_monotone",
-      "Combinatorics.stableEventOrder_nodup",
-      "Combinatorics.stableEventOrder_pairwise",
+      "Combinatorics.stableEventOrder_expandSourceEvent",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.monotone_pairedExternalOwner",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.pairedExternalTimes_eq_comp"
     ],
@@ -226876,6 +228093,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_finiteLehmannTable",
+      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentum_singleOccupied_response",
       "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator",
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse.0.SecondQuantization.Fermionic.Transport.finiteSecondQuantization_peierlsEnergyCoordinates"
@@ -226890,11 +228108,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_finiteLehmannTable",
+      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentum_singleOccupied_response",
       "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator",
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse.0.SecondQuantization.Fermionic.Transport.finiteSecondQuantization_peierlsEnergyCoordinates"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -227075,9 +228294,7 @@
       "SecondQuantization.Fermionic.AlgebraicFock.inner_finiteSecondQuantization_oneParticle",
       "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_oneParticleFock",
       "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock",
-      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable",
-      "SecondQuantization.Fermionic.Transport.displacementConductivity_oneParticleFock_eq_finiteLehmannTable",
-      "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_finiteLehmannTable"
+      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -230341,12 +231558,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -230392,6 +231606,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentum_singleOccupied_response",
       "SecondQuantization.Fermionic.Transport.displacementConductivity_oneParticleFock_eq_finiteLehmannTable"
     ],
     "dependencies": [
@@ -230404,9 +231619,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentum_singleOccupied_response",
       "SecondQuantization.Fermionic.Transport.displacementConductivity_oneParticleFock_eq_finiteLehmannTable"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -232608,18 +233824,10 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "SecondQuantization.Fermionic.Transport.isStationary_oneParticleFockState",
-      "SecondQuantization.Fermionic.Transport.displacementConductivity_oneParticleFock_eq_finiteLehmannTable",
-      "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_finiteLehmannTable"
-    ],
-    "singleCompiledConsumer": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -232649,6 +233857,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentum_singleOccupied_response",
       "SecondQuantization.Fermionic.Transport.displacementConductivity_oneParticleFock_eq_finiteLehmannTable"
     ],
     "dependencies": [
@@ -232658,9 +233867,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentum_singleOccupied_response",
       "SecondQuantization.Fermionic.Transport.displacementConductivity_oneParticleFock_eq_finiteLehmannTable"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -242797,6 +244007,73 @@
     "reviewFindings": []
   },
   {
+    "terminal": true,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E k n : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (owner : Fin (2 * E) → Fin k),\n  Monotone owner →\n    (∀ (v : Fin k), 2 ∣ Fintype.card { i // owner i = v }) →\n      ∀ (time : Fin k → ℝ) (σ : Fin n → ℝ),\n        (-1) ^ n *\n            ∑ q,\n              (∏ i, g (q i)) *\n                (SecondQuantization.Common.finiteGibbsExpectation\n                    (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β)\n                  (List.map\n                      (fun e =>\n                        (List.map (SecondQuantization.Fermionic.vertexEventOperator ε labels (time ∘ owner) q σ)\n                            (Combinatorics.sourceEventBlock owner e)).prod)\n                      (Combinatorics.stableEventOrder time σ)).prod =\n          SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor μ labels (time ∘ owner) *\n            ∑ d, (↑d).dysonFixedTimeAmplitude (fun i => ε i - μ) β g (time ∘ owner) σ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.evenBlockDysonIntegrand_eq_sum_fixedTimeAmplitude",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hmono",
+        "index": 13,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "heven",
+        "index": 14,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Fixed-order, fixed-time Wick expansion for a stable product of whole\ntime-local even source words and number-conserving interaction vertices. Only\ninteraction vertices carry couplings and the Dyson sign. The external chemical\npotential factor need not be one for a general even word. The slots supplied\nhere are the consecutively indexed fields of the chosen source words.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SecondQuantization.Fermionic.sourceVertexProduct_eq_evenBlockProduct",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients.0.SecondQuantization.Fermionic.sourceVertexDysonIntegrand_eq_sum"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": false,
     "statement": "∀ {Mode : Type u_1} {V : Type u_2} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module (PowerSeries ℂ) V] {r E : ℕ} (b : Module.Basis (Fin (2 * E)) (PowerSeries ℂ) V) (ε : Mode → ℝ)\n  (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  (4 ≤ S.card ∧ Even S.card → 0 ≤ β) →\n    (b.ExteriorAlgebra.repr\n          (∑ π,\n            (List.ofFn fun i =>\n                SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times\n                    ↑((Fintype.equivFin ↥π.parts).symm i) •\n                  b.ExteriorAlgebra ↑((Fintype.equivFin ↥π.parts).symm i)).prod))\n        S =\n      SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S",
     "standardAxioms": [
@@ -249268,6 +250545,77 @@
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients.0.SecondQuantization.Fermionic.sourceVertexDysonIntegrand_eq_sum"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {E n k r : ℕ} (ε : Mode → ℝ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (owner : Fin (2 * E) → Fin k),\n  Monotone owner →\n    (∀ (v : Fin k), 2 ∣ Fintype.card { i // owner i = v }) →\n      ∀ (time : Fin k → ℝ) (q : Fin n → SecondQuantization.Common.NumberConservingVertexLabel Mode r) (σ : Fin n → ℝ),\n        SecondQuantization.Fermionic.sourceVertexProduct ε labels (time ∘ owner) q σ =\n          (List.map\n              (fun e =>\n                (List.map (SecondQuantization.Fermionic.vertexEventOperator ε labels (time ∘ owner) q σ)\n                    (Combinatorics.sourceEventBlock owner e)).prod)\n              (Combinatorics.stableEventOrder time σ)).prod",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.sourceVertexProduct_eq_evenBlockProduct",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hmono",
+        "index": 9,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "heven",
+        "index": 10,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The signed elementary product of contiguous even source blocks equals the\nstable product of whole blocks and interaction vertices. Each block is a\nnoncommutative word in its original slots; there is no operator-commutation\nassumption, including at equal times.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.evenBlockDysonIntegrand_eq_sum_fixedTimeAmplitude"
+    ],
+    "dependencies": [
+      "Combinatorics.stableEventOrder_expandSourceEvent",
+      "SecondQuantization.Common.legOrderPerm_sign_of_even_blocks"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.evenBlockDysonIntegrand_eq_sum_fixedTimeAmplitude"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -268553,10 +269901,8 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heatOperator_eq_cfc_heatResolventFunction"
     ],
     "dependencies": [
-      "LinearPMap.apply_sub_smul_lowerResolvent",
-      "LinearPMap.lowerResolvent_apply_shift",
+      "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
       "LinearPMap.lowerResolvent_isPositive",
-      "LinearPMap.lowerResolvent_mem_domain",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.continuous_heatResolventFunction",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heatResolventFunction_of_nonpos",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heatResolventFunction_of_pos"
@@ -269386,6 +270732,149 @@
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolvent.0.LinearPMap.lowerShiftEquiv_inverse_bound"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m μ : ℝ} (hA : IsSelfAdjoint A) {b n : ℝ} (ha : a < m) (hm : A.HasFormLowerBound m) (hμ : a < μ)\n  (hg : -(μ - a)⁻¹ ∉ spectrum ℝ (-A.lowerResolvent hA ha hm)) (hb : b < n) (hn : A.HasFormLowerBound n) (hbμ : b < μ)\n  (hg' : -(μ - b)⁻¹ ∉ spectrum ℝ (-A.lowerResolvent hA hb hn)),\n  b ≤ a → A.gapProjection hA hb hn hbμ hg' = A.gapProjection hA ha hm hμ hg",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.0.LinearPMap.gapProjection_change_anchor",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.460395795._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ha",
+        "index": 11,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 12,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hμ",
+        "index": 13,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hg",
+        "index": 14,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hb",
+        "index": 15,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hn",
+        "index": 16,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hbμ",
+        "index": 17,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hg'",
+        "index": 18,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hba",
+        "index": 19,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.gapProjection_eq_of_anchor"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.continuousOn_belowGap",
+      "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
+      "LinearPMap.lowerResolvent_isPositive"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.gapProjection_eq_of_anchor"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -282672,7 +284161,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Ω : Type u_2} [inst : Fintype Ω] (data : AngularKernel.AngularKernelMoments Ω),\n  (∀ (p q : Ω), data.kernel p q = data.kernel q p) →\n    ∀ (X : Ω → QuantumTheory.Models.OrbitalRelaxation.ComplexOrbitalMatrix),\n      ∑ p, ∑ i, ∑ j, (star (X p i j) * QuantumTheory.Models.OrbitalRelaxation.matrixAngularCollision data X p i j).re ≤\n        0",
+    "statement": "∀ {Ω : Type u_2} [inst : Fintype Ω] (data : AngularKernel.AngularKernelMoments Ω),\n  (∀ (p q : Ω), data.kernel p q = data.kernel q p) →\n    ∀ (X : Ω → QuantumTheory.Models.OrbitalRelaxation.ComplexOrbitalMatrix) (i j : Fin 3),\n      2 * ∑ p, (star (X p i j) * QuantumTheory.Models.OrbitalRelaxation.matrixAngularCollision data X p i j).re =\n        -∑ p, ∑ q, data.kernel p q * Complex.normSq (X q i j - X p i j)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -282680,17 +284169,22 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.entry_collision_dissipation",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair",
+      "QuantumTheory.Models.OrbitalRelaxation.hasDerivAt_orbitalKineticEnergy"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer"
+      "singleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.finiteCollisionEnergy_nonpos",
+    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.entry_collision_dissipation",
     "module": "LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy",
     "hypotheses": [
       {
@@ -282707,16 +284201,16 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair_nonpos"
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair"
     ],
     "dependencies": [
       "QuantumTheory.Models.OrbitalRelaxation.matrixAngularCollision_apply",
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.scalarCollision_nonpos"
+      "two_mul_sum_mul_finiteCollision_eq_neg_sum_sq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair_nonpos"
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -282734,7 +284228,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Ω : Type u_2} [inst : Fintype Ω] (ℏ : ℝ) (data : AngularKernel.AngularKernelMoments Ω),\n  (∀ (p q : Ω), data.kernel p q = data.kernel q p) →\n    ∀ (H X : Ω → QuantumTheory.Models.OrbitalRelaxation.ComplexOrbitalMatrix),\n      (∀ (p : Ω), Matrix.conjTranspose (H p) = H p) →\n        ∑ p, ∑ i, ∑ j, (star (X p i j) * QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS ℏ data H X p i j).re ≤\n          0",
+    "statement": "∀ {Ω : Type u_2} [inst : Fintype Ω] (ℏ : ℝ) (data : AngularKernel.AngularKernelMoments Ω),\n  (∀ (p q : Ω), data.kernel p q = data.kernel q p) →\n    ∀ (H X : Ω → QuantumTheory.Models.OrbitalRelaxation.ComplexOrbitalMatrix),\n      (∀ (p : Ω), Matrix.conjTranspose (H p) = H p) →\n        2 *\n            ∑ p,\n              ∑ i,\n                ∑ j, (star (X p i j) * QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS ℏ data H X p i j).re =\n          -QuantumTheory.Models.OrbitalRelaxation.orbitalAngularDissipation data X",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -282752,7 +284246,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair_nonpos",
+    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair",
     "module": "LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy",
     "hypotheses": [
       {
@@ -282777,85 +284271,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.OrbitalRelaxation.orbitalKineticEnergy_antitoneOn_Icc"
+      "QuantumTheory.Models.OrbitalRelaxation.hasDerivAt_orbitalKineticEnergy"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.finiteCollisionEnergy_nonpos",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.entry_collision_dissipation",
       "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.kineticTrace_eq_entrySum",
       "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.precessionTrace_re_eq_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.OrbitalRelaxation.orbitalKineticEnergy_antitoneOn_Icc"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Ω : Type u_2} [inst : Fintype Ω] (data : AngularKernel.AngularKernelMoments Ω),\n  (∀ (p q : Ω), data.kernel p q = data.kernel q p) → ∀ (f : Ω → ℝ), ∑ p, f p * (finiteCollision data.kernel) f p ≤ 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.scalarCollision_nonpos",
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.finiteCollisionEnergy_nonpos",
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair_nonpos",
-      "QuantumTheory.Models.OrbitalRelaxation.orbitalKineticEnergy_antitoneOn_Icc",
-      "QuantumTheory.Models.OrbitalRelaxation.shellMoments_twoMode_error_le_of_initialKineticEnergy"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.scalarCollision_nonpos",
-    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hK",
-        "index": 3,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.finiteCollisionEnergy_nonpos"
-    ],
-    "dependencies": [
-      "two_mul_sum_mul_finiteCollision_eq_neg_sum_sq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.finiteCollisionEnergy_nonpos"
+      "QuantumTheory.Models.OrbitalRelaxation.hasDerivAt_orbitalKineticEnergy"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -282881,16 +284307,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.hasDerivAt_kineticNormSq",
-      "QuantumTheory.Models.OrbitalRelaxation.orbitalKineticEnergy_antitoneOn_Icc",
-      "QuantumTheory.Models.OrbitalRelaxation.shellMoments_twoMode_error_le_of_initialKineticEnergy"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
+      "singleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -282913,13 +284334,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.OrbitalRelaxation.orbitalKineticEnergy_antitoneOn_Icc"
+      "QuantumTheory.Models.OrbitalRelaxation.hasDerivAt_orbitalKineticEnergy"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.OrbitalRelaxation.orbitalKineticEnergy_antitoneOn_Icc"
+      "QuantumTheory.Models.OrbitalRelaxation.hasDerivAt_orbitalKineticEnergy"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -282947,9 +284368,8 @@
     "soleCompiledConsumerPrivate": true,
     "singleConsumerChain": [
       "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.kineticTrace_eq_entrySum",
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair_nonpos",
-      "QuantumTheory.Models.OrbitalRelaxation.orbitalKineticEnergy_antitoneOn_Icc",
-      "QuantumTheory.Models.OrbitalRelaxation.shellMoments_twoMode_error_le_of_initialKineticEnergy"
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair",
+      "QuantumTheory.Models.OrbitalRelaxation.hasDerivAt_orbitalKineticEnergy"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -282969,13 +284389,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair_nonpos"
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair_nonpos"
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -283003,9 +284423,8 @@
     "soleCompiledConsumerPrivate": true,
     "singleConsumerChain": [
       "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.precessionTrace_re_eq_zero",
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair_nonpos",
-      "QuantumTheory.Models.OrbitalRelaxation.orbitalKineticEnergy_antitoneOn_Icc",
-      "QuantumTheory.Models.OrbitalRelaxation.shellMoments_twoMode_error_le_of_initialKineticEnergy"
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair",
+      "QuantumTheory.Models.OrbitalRelaxation.hasDerivAt_orbitalKineticEnergy"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -283034,13 +284453,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair_nonpos"
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair_nonpos"
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.orbitalKineticRHS_energyPair"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -292688,6 +294107,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.evenBlockDysonIntegrand_eq_sum_fixedTimeAmplitude",
       "SecondQuantization.Fermionic.measurableLocallyBounded_sourceVertexDysonIntegrand",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_sourceDysonCoefficient"
     ],
@@ -292700,10 +294120,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.evenBlockDysonIntegrand_eq_sum_fixedTimeAmplitude",
       "SecondQuantization.Fermionic.measurableLocallyBounded_sourceVertexDysonIntegrand",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_sourceDysonCoefficient"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -298899,14 +300320,14 @@
     "directWrapperOf": null,
     "dependents": [
       "ContinuousLinearMap.eigenbasisPVM_map_spectralPoint",
-      "cfc_apply_eigenvector"
+      "cfc_apply_eigenvector_of_continuousOn"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "ContinuousLinearMap.eigenbasisPVM_map_spectralPoint",
-      "cfc_apply_eigenvector"
+      "cfc_apply_eigenvector_of_continuousOn"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -298935,7 +300356,9 @@
     "singleConsumerChain": [],
     "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "directWrapper"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -298977,9 +300400,9 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "The continuous functional calculus acts on an eigenvector by evaluating the function\nat its eigenvalue. This follows from Mathlib's continuous-map induction principle on the\nspectrum, since the eigenvector identity is closed under addition, multiplication and limits.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
+    "docString": "Globally continuous specialization of spectral eigenvector evaluation.",
+    "directWrapperTargetModule": "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
+    "directWrapperOf": "cfc_apply_eigenvector_of_continuousOn",
     "dependents": [
       "ContinuousLinearMap.spectral_jensen_exp_neg_mul_eq_iff_eigenvector",
       "HilbertBasis.diagonalExpectationValue_abs_of_diagonal",
@@ -298989,7 +300412,7 @@
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral.0.ContinuousLinearMap.cfcAbs_apply_eigenvector"
     ],
     "dependencies": [
-      "cfcHom_apply_eigenvector"
+      "cfc_apply_eigenvector_of_continuousOn"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -299002,6 +300425,93 @@
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral.0.ContinuousLinearMap.cfcAbs_apply_eigenvector"
     ],
     "compiledConsumerCount": 6,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H},\n  IsSelfAdjoint T →\n    ∀ {v : H} {c : ℝ}, ↑T v = ↑c • v → ∀ {f : ℝ → ℝ}, ContinuousOn f (spectrum ℝ T) → (cfc f T) v = ↑(f c) • v",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "cfc_apply_eigenvector_of_continuousOn",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus.890203923._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hT",
+        "index": 5,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hv",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hf",
+        "index": 10,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The continuous functional calculus acts on an eigenvector by evaluating the function\nat its eigenvalue. This follows from Mathlib's continuous-map induction principle on the\nspectrum, since the eigenvector identity is closed under addition, multiplication and limits.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.gapProjection_apply_of_eigenvector",
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.occupiedProjector_eq_cfc",
+      "cfc_apply_eigenvector"
+    ],
+    "dependencies": [
+      "cfcHom_apply_eigenvector"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.gapProjection_apply_of_eigenvector",
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.occupiedProjector_eq_cfc",
+      "cfc_apply_eigenvector"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -302824,14 +304334,14 @@
     "directWrapperOf": null,
     "dependents": [
       "AngularKernel.sum_mul_finiteCollision_le_of_lower_bound",
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.scalarCollision_nonpos"
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.entry_collision_dissipation"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "AngularKernel.sum_mul_finiteCollision_le_of_lower_bound",
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.scalarCollision_nonpos"
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy.0.QuantumTheory.Models.OrbitalRelaxation.entry_collision_dissipation"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
