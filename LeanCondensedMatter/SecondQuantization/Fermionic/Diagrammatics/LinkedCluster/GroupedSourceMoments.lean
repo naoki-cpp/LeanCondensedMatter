@@ -137,4 +137,166 @@ theorem weightedGroupedSourceCumulantSeries_eq_sum_connectedOver {ι : Type*} [F
   exact Finset.sum_congr rfl fun p _ => congrArg (PowerSeries.C (w p) * ·)
     (groupedSourceCumulant_eq_sum_connectedOver ε β g (labels p) times ρ hS heven hsep hβ)
 
+open Combinatorics
+
+private theorem vacuumFreeSourceDysonSeries_no_slots {m : ℕ} (hm : m = 0)
+    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
+    (g : NumberConservingVertexLabel Mode r → ℂ)
+    (labels : Fin (2 * m) → FieldLabel Mode) (times : Fin (2 * m) → ℝ) :
+    vacuumFreeSourceDysonSeries ε β g labels times = 1 := by
+  classical
+  subst m
+  rw [vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries ε β hβ]
+  let : IsEmpty (Fin (2 * 0)) := inferInstanceAs (IsEmpty (Fin 0))
+  let S : Finset (Fin (2 * 0)) := Finset.univ
+  have hs : S = ∅ := Finset.univ_eq_empty
+  let : Unique (Finpartition S) :=
+    hs ▸ inferInstanceAs (Unique (Finpartition (⊥ : Finset (Fin (2 * 0)))))
+  change (∑ π : Finpartition S, _) = _
+  rw [Fintype.sum_unique]
+  have hparts : (default : Finpartition S).parts = ∅ := Finpartition.parts_eq_empty_iff.mpr hs
+  let : IsEmpty ↥(default : Finpartition S).parts := ⟨fun b => by simpa [hparts] using b.2⟩
+  simp [show (default : Finpartition S) = ⊤ from Subsingleton.elim _ _,
+    externalPartitionSourceSign_top (E := 0) S]
+
+/-- Enumerating selected slots and then extracting one word gives exactly its
+original ordered list of slots, or the empty word at an unselected source. -/
+private theorem map_selectedFiber {m k d : ℕ} (owner : Fin m → Fin k)
+    (A : Finset (Fin k))
+    (e : Fin d ≃o ↥(Finset.univ.filter fun i => owner i ∈ A)) (v : Fin k) :
+    (((List.finRange d).filter fun i => owner (e i).1 = v).map fun i => (e i).1) =
+      if v ∈ A then (List.finRange m).filter (fun i => owner i = v) else [] := by
+  classical
+  let L := ((List.finRange d).filter fun i => owner (e i).1 = v).map fun i => (e i).1
+  have hs : L.Pairwise (· < ·) := List.pairwise_map.mpr
+    (((List.pairwise_lt_finRange d).filter _).imp fun h => e.strictMono h)
+  by_cases hv : v ∈ A
+  · rw [ite_eq_left hv]
+    have ht := (List.pairwise_lt_finRange m).filter (fun i => decide (owner i = v))
+    apply List.Perm.eq_of_pairwise (fun _ _ _ _ hab hba => (lt_asymm hab hba).elim) hs ht
+    apply (List.perm_ext_iff_of_nodup (hs.imp fun h => ne_of_lt h)
+      (ht.imp fun h => ne_of_lt h)).mpr
+    intro j
+    simp only [L, List.mem_map, List.mem_filter, List.mem_finRange, true_and, decide_eq_true_eq]
+    constructor
+    · rintro ⟨i, hi, rfl⟩
+      exact hi
+    · intro hj
+      let s : ↥(Finset.univ.filter fun i => owner i ∈ A) := ⟨j, by simp [hj, hv]⟩
+      exact ⟨e.symm s, by simpa [s] using hj, by simp [s]⟩
+  · rw [ite_eq_right hv]
+    apply List.eq_nil_iff_forall_not_mem.mpr
+    intro j hj
+    obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hj
+    have ha : owner (e i).1 ∈ A := (Finset.mem_filter.mp (e i).2).2
+    have he : owner (e i).1 = v := of_decide_eq_true (List.mem_filter.mp hi).2
+    exact hv (he ▸ ha)
+
+private theorem selectedFiber_even {m k d : ℕ} (owner : Fin m → Fin k)
+    (A : Finset (Fin k)) (e : Fin d ≃o ↥(Finset.univ.filter fun i => owner i ∈ A))
+    (h : ∀ v, 2 ∣ Fintype.card {i // owner i = v}) (v : Fin k) :
+    2 ∣ Fintype.card {i // owner (e i).1 = v} := by
+  classical
+  by_cases hv : v ∈ A
+  · let e' := (e.toEquiv.subtypeEquivOfSubtype (p := fun j => owner j.1 = v)).trans
+      (Equiv.subtypeSubtypeEquivSubtype
+        (p := fun i => i ∈ Finset.univ.filter (fun j => owner j ∈ A))
+        (q := fun i => owner i = v) (fun {_} he => Finset.mem_filter.mpr
+          ⟨Finset.mem_univ _, he.symm ▸ hv⟩))
+    exact (Fintype.card_congr e').symm ▸ h v
+  · let : IsEmpty {i // owner (e i).1 = v} :=
+      ⟨fun i => hv (i.2 ▸ (Finset.mem_filter.mp (e i.1).2).2)⟩
+    simp
+
+private theorem selectedMoment_mul_partition
+    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
+    (g : NumberConservingVertexLabel Mode r → ℂ)
+    (labels : Fin (2 * E) → FieldLabel Mode)
+    (times : Fin (2 * E) → ℝ)
+    (S : Finset (Fin (2 * E))) (heven : Even S.card) :
+    grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S *
+        PowerSeries.normalizeByConstantCoeff
+          (dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
+            (fieldInteractionOn Finset.univ create annihilate NumberConservingVertexLabel.localLeg g)) =
+      sourceVertexDysonSeries ε β μ g
+        (Finset.restrictEvenOrder labels S heven)
+        (Finset.restrictEvenOrder times S heven) := by
+  classical
+  rcases eq_or_ne S ∅ with rfl | hn
+  · rw [sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries ε β μ hβ]
+    let : IsEmpty (Fin (2 * ((∅ : Finset (Fin (2 * E))).card / 2))) :=
+      inferInstanceAs (IsEmpty (Fin 0))
+    let x := Finset.restrictEvenOrder labels ∅ heven
+    let u := Finset.restrictEvenOrder times ∅ heven
+    rw [vacuumFreeSourceDysonSeries_no_slots (by simp : (∅ : Finset (Fin (2 * E))).card / 2 = 0)
+      (fun k => ε k - μ) β hβ g x u]
+    have hf : externalFieldFamilyChemicalPotentialFactor μ x u = 1 := by
+      unfold externalFieldFamilyChemicalPotentialFactor
+      apply Finset.prod_of_isEmpty
+    rw [hf]
+    simp [grandCanonicalExternalSubsetMomentSeries, externalSubsetMomentSeries]
+  · exact grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries
+      ε β μ hβ g labels times S hn heven
+
+/-- Multiply the vacuum-normalized moment of selected even source words by
+the normalized vacuum partition series. Each coefficient of this product is
+the integrated physical operator product on the original slots, not compact
+labels. An omitted source contributes the unit, even at a source/interaction tie. -/
+theorem coeff_selectedEvenSourceMoment_mul_partition {k : ℕ}
+    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
+    (g : NumberConservingVertexLabel Mode r → ℂ)
+    (labels : Fin (2 * E) → FieldLabel Mode)
+    (owner : Fin (2 * E) → Fin k) (hmono : Monotone owner)
+    (heven : ∀ v, 2 ∣ Fintype.card {i // owner i = v})
+    (time : Fin k → ℝ) (A : Finset (Fin k))
+    (n : ℕ) :
+    PowerSeries.coeff n
+      (grandCanonicalExternalSubsetMomentSeries ε β μ g labels (time ∘ owner)
+        (Finset.univ.filter fun i => owner i ∈ A) *
+        PowerSeries.normalizeByConstantCoeff
+          (dysonTraceSeries (fermionEnergy (fun i => ε i - μ)) β
+            (fieldInteractionOn Finset.univ create annihilate NumberConservingVertexLabel.localLeg g))) =
+      intervalIntegral.orderedSimplexIntegral n β fun σ =>
+        (-1 : ℂ) ^ n * ∑ q : Fin n → NumberConservingVertexLabel Mode r,
+          (∏ i, g (q i)) * finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
+            (((stableEventOrder time σ).map fun e =>
+              match e with
+              | .inl a => if a ∈ A then
+                  ((sourceEventBlock owner (.inl a)).map
+                    (vertexEventOperator ε labels (time ∘ owner) q σ)).prod else 1
+              | .inr v => vertexEventOperator ε labels (time ∘ owner) q σ (.inr v)).prod) := by
+  classical
+  let S := Finset.univ.filter fun i => owner i ∈ A
+  have hS : Even S.card := by
+    apply even_iff_two_dvd.mpr
+    rw [show S = Finset.univ.filter (fun i => owner i ∈ A) from rfl,
+      ← Finset.sum_card_fiberwise_eq_card_filter Finset.univ A owner]
+    exact Finset.dvd_sum (fun v _ => by rw [← Fintype.card_subtype]; exact heven v)
+  rw [selectedMoment_mul_partition ε β μ hβ g labels (time ∘ owner) S hS,
+    sourceVertexDysonSeries, PowerSeries.coeff_mk]
+  let e := S.evenOrderIso hS
+  let f := fun i => (e i).1
+  apply intervalIntegral.orderedSimplexIntegral_congr
+  intro σ
+  dsimp only [sourceVertexDysonIntegrand]
+  apply congrArg ((-1 : ℂ) ^ n * ·)
+  apply Finset.sum_congr rfl
+  intro q _
+  apply congrArg ((∏ i, g (q i)) * ·)
+  apply congrArg (finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β)
+  change sourceVertexProduct ε (labels ∘ f) (time ∘ (owner ∘ f)) q σ = _
+  rw [sourceVertexProduct_eq_evenBlockProduct ε (labels ∘ f) (owner ∘ f)
+    (hmono.comp (fun _ _ h => e.monotone h)) (selectedFiber_even owner A e heven)]
+  apply congrArg List.prod
+  apply List.map_congr_left
+  rintro (a | v) _
+  · have he := map_selectedFiber owner A e a
+    have hh := congrArg (List.map (fun i => externalFieldOperator ε (time (owner i)) (labels i))) he
+    simp only [sourceEventBlock, List.map_map, Function.comp_def, vertexEventOperator]
+    change ((((List.finRange _).filter (fun i => decide (owner (f i) = a))).map
+      (fun i => externalFieldOperator ε (time (owner (f i))) (labels (f i)))).prod) = _
+    by_cases ha : a ∈ A <;>
+      simpa [ha, List.map_map, Function.comp_def, f, e] using congrArg List.prod hh
+  · simp [sourceEventBlock, vertexEventOperator]
+
 end SecondQuantization.Fermionic

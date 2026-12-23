@@ -309,9 +309,16 @@ word one time; equal-time ties retain the given leg order, with sources before
 interactions. Only the interactions contribute Dyson factors. The external
 chemical-potential factor is retained; even need not mean number conserving.
 
-**Remaining for grouped source cumulants.** Identify the compact slot order on
-each selected observable subset with the original subset-moment API. Then relate
-the vacuum-free join condition above to connectedness of
+For any subset of those ordered even words, including the empty subset,
+[`coeff_selectedEvenSourceMoment_mul_partition`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/GroupedSourceMoments.lean)
+identifies each coefficient of the grand-canonical subset moment **multiplied by**
+the normalized vacuum partition series with the ordered-simplex integral of the
+physical product. Selected words use their original slots in order; omitted
+words contribute the identity. This holds at arbitrary chemical potential and
+nonnegative inverse temperature, including source/interaction ties.
+
+**Remaining for grouped source cumulants.** Relate the vacuum-free join
+condition above to connectedness of
 [the grouped vertex graph](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexDiagram.lean)
 including the interaction vertices. Check zero interaction order, a tied insertion
 at positive order, and the existing two-bilinear result (both cross-pairing signs).
