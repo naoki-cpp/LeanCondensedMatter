@@ -189,6 +189,27 @@ scattering kernel, and strictly positive rate supplies the lower bound for
 the existing two-mode energy estimate. This is a finite-grid example:
 an anisotropic physical shell still requires its own centering argument.
 
+On a centered finite grid, `shellDipole_exp_error_sq_le` compares **the actual
+kinetic dipole** directly to an exponential, without assuming an unforced
+comparison solution. Put `k=A/d²`, `C=Σₚ‖Bₚ‖²_F/(2N³Adm)`,
+and `u(t)=P(a)exp(−(A/d)(t−a))`. The bound is
+
+```text
+|P(t)−u(t)|² ≤ A|Q(a)−P(a)/d|² + C [E(a)−E(t)] + k² P(a)²/2.
+```
+
+The terms separate preparation of the initial quadrupole, dissipation
+available to all discarded modes, and finite quadrupole inertia. The proof
+uses the full matrix equation: the squared two-moment error plus
+`C E + k²u²/2` cannot increase. In particular the estimate remains valid at
+`t=a+d/A` (one predicted relaxation time). On the axes-and-corners shell,
+`axesCornersConstant_shellDipole_exp_error_sq_le` establishes it with
+`N=120`, `d=120m`, and no centering hypothesis. For fixed Hamiltonian and
+bounded initial energy, the second term is bounded by a constant times
+`m⁻²`; the third is proportional to `m⁻⁴` for fixed initial dipole. Small
+total error also requires the displayed initial mismatch to be small. This
+controls a finite matrix trajectory, not a material or continuum lifetime.
+
 Nor can the residual be set to zero on grounds of parity:
 [ModeObstruction](../../LeanCondensedMatter/Models/OrbitalRelaxation/ModeObstruction.lean)
 shows that at nonzero radius and `c₁² ≠ c₂²`, the second Hamiltonian
@@ -356,7 +377,7 @@ Cubic symmetry alone fixes neither that form nor its coefficients.
 
 ## Open kinetic work
 
-1. **Control the omitted dynamics at the relaxation timescale.** Use the finite
+1. **Transfer the finite relaxation-window control to a physical shell.** Use the finite
    projection above and an independent coercivity bound on the mean-zero angular
    sector, not `I₂` as a proxy for all angular loss rates. A symmetric finite kernel
    with a positive uniform lower bound `w₀` has a gap lower bound `N w₀` for the
