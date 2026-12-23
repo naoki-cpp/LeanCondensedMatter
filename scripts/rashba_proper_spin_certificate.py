@@ -1,28 +1,22 @@
 #!/usr/bin/env python3
-"""Exact modular certificate for the centered 2 x 3 Rashba reference (SymPy).
+"""Exact certificates for the centered 2 x 3 Rashba reference (SymPy).
 
-This checks the explicit Gaussian-rational matrix, not the equality between
-that matrix and the Lean hopping operator. No floating-point arithmetic,
-numerical eigensolver, or eigenvector approximation is used.
+Run with --exact for the Gaussian-rational certificate in the centered
+energy coordinate t = 2E - 8. The default still uses i -> 10 in F_101,
+in the original coordinate t = 2E. Neither mode uses a numerical eigenbasis.
 """
+import argparse
 from itertools import product
 
-from sympy import Matrix, Poly, Symbol, eye, gcd, trace, zeros
-
-P = 101
-I = 10  # image of the Gaussian unit: I**2 = -1 mod P
-N = 12
+from sympy import GF, I, QQ_I, Matrix, Poly, Rational, Symbol, eye, zeros
+from sympy.polys.matrices import DomainMatrix
 
 
-def mod(matrix):
-    return matrix.applyfunc(lambda x: int(x) % P)
-
-
-def benchmark_matrices():
-    """Reduce M = 2H, centered X, D = Y sigma_z/2, B = i[H,X]."""
+def benchmark_matrices(unit, half):
+    """M = 2H, D = Y sigma_z/2, B = i[H,X], in the chosen coefficient field."""
     sites = list(product(range(2), range(3)))
-    m, x, d = zeros(N), zeros(N), zeros(N)
-    half = pow(2, -1, P)
+    n = 2*len(sites)
+    m, x, d = zeros(n), zeros(n), zeros(n)
     for u, (ux, uy) in enumerate(sites):
         for a in range(2):
             spin = 1 if a == 0 else -1
@@ -32,58 +26,74 @@ def benchmark_matrices():
         for v, (vx, vy) in enumerate(sites):
             dx, dy = ux-vx, uy-vy
             if (dx, dy) in ((1, 0), (0, 1)):
-                block = Matrix([[-2, I*dy-dx], [I*dy+dx, -2]])
-                # Take the adjoint before reduction (i maps to -i under conjugation).
-                reverse = Matrix([[-2, -I*dy+dx], [-I*dy-dx, -2]])
+                block = Matrix([[-2, unit*dy-dx], [unit*dy+dx, -2]])
+                # Conjugate before reducing i to an element of F_101.
+                reverse = Matrix([[-2, -unit*dy+dx], [-unit*dy-dx, -2]])
                 m[2*u:2*u+2, 2*v:2*v+2] = block
                 m[2*v:2*v+2, 2*u:2*u+2] = reverse
-    m = mod(m)
-    return m, mod(d), mod(I * half * (m*x-x*m))
+    return m, d, unit*half*(m*x-x*m)
 
 
-def certificate():
-    """Prove coprimality after reduction from Z[i, 1/10] to F_101.
+def polynomials(domain, m, d, b, shift):
+    """Compute f and the common-denominator response numerator modulo f.
 
-    Let f(t) = det(t I - M), C(t) = adj(t I - M), s = 2(omega+i eta).
-    A simple root lambda = 2E has eigenprojector C(lambda)/f'(lambda).
-    The displacement formula gives sigma_yx = 2/(V f'(lambda)) times
-      tr(C(lambda) D C(lambda+s) B)/f(lambda+s)
-      + tr(C(lambda) B C(lambda-s) D)/f(lambda-s).
-    Thus the numerator tested here is the common-denominator numerator
-    of those two fractions. Its gcd with the monic f being 1 modulo P
-    proves the corresponding resultant is nonzero over Q(i).
-    The same argument with f' proves simplicity of the entire spectrum.
-    For real lambda the shifted denominators are nonzero by Hermiticity
-    and eta > 0; their modular gcd is also checked independently.
+    At a simple eigenvalue lambda, C(lambda)/f'(lambda) is the projector and
+    C(lambda +/- s)/f(lambda +/- s) the two shifted resolvents, C(t)=adj(t-M).
+    The scalar response equals 2/(V f'(lambda)) times the two contractions
+    tr(C(lambda) D C(lambda+s) B)/f(lambda+s) and
+    tr(C(lambda) B C(lambda-s) D)/f(lambda-s), added in that order.
     """
-    assert I**2 % P == P-1
-    m, d, b = benchmark_matrices()
+    n = m.rows
+    m, d, b, one = (DomainMatrix.from_Matrix(a).convert_to(domain)
+                    for a in (m, d, b, eye(n)))
     t = Symbol("t")
-    f = Poly(m.charpoly(t).as_expr(), t, modulus=P)
-    assert gcd(f, f.diff()).is_one
-    # C(t) = sum_k t**(N-1-k) C_k, by the characteristic polynomial.
-    coeff = [eye(N)]
-    for c in f.all_coeffs()[1:-1]:
-        coeff.append(mod(m*coeff[-1] + c*eye(N)))
-    shift = (7+2*I) * pow(5, -1, P) % P
-    power = [Poly(t**(N-1-k), t, modulus=P) for k in range(N)]
-    plus = [Poly((t+shift)**(N-1-k), t, modulus=P) for k in range(N)]
-    minus = [Poly((t-shift)**(N-1-k), t, modulus=P) for k in range(N)]
-    r1 = r2 = Poly(0, t, modulus=P)
-    for k, j in product(range(N), repeat=2):
-        a = int(trace(coeff[k]*d*coeff[j]*b)) % P
-        c = int(trace(coeff[k]*b*coeff[j]*d)) % P
-        r1 = (r1 + a*power[k]*plus[j]) % f
-        r2 = (r2 + c*power[k]*minus[j]) % f
-    fp = Poly(f.as_expr().subs(t, t+shift), t, modulus=P)
-    fm = Poly(f.as_expr().subs(t, t-shift), t, modulus=P)
-    numerator = (r1*fm + r2*fp) % f
-    assert gcd(f, fp*fm).is_one
-    assert gcd(f, numerator).is_one
-    print("f mod 101:", f.as_expr())
-    print("response numerator mod 101:", numerator.as_expr())
+    f = Poly.from_list(m.charpoly(), t, domain=domain)
+    coeff = [one]
+    for c in f.rep.to_list()[1:-1]:
+        coeff.append(m*coeff[-1] + one*c)
+    # W[k,j] = tr(C_k D C_j B); cyclicity gives tr(C_k B C_j D) = W[j,k].
+    left = [(c*d).to_list() for c in coeff]
+    right = [(c*b).to_list() for c in coeff]
+    w = [[sum((a[i][j]*b_[j][i] for i, j in product(range(n), repeat=2)), domain.zero)
+          for b_ in right] for a in left]
+    x = Poly(t, t, domain=domain)
+    plus, minus = x + shift, x - shift
+    xp, pp, mp = ([p**i for i in reversed(range(n))] for p in (x, plus, minus))
+    rp = rm = f.zero
+    for k, j in product(range(n), repeat=2):
+        rp += (xp[k]*pp[j] % f).mul_ground(w[k][j])
+        rm += (xp[k]*mp[j] % f).mul_ground(w[j][k])
+    fp, fm = f.compose(plus), f.compose(minus)
+    return f, fp*fm, (rp*fm + rm*fp) % f
+
+
+def certificate(exact=False):
+    if exact:
+        m, d, b = benchmark_matrices(I, Rational(1, 2))
+        assert all(a == a.adjoint() for a in (m, d, b))
+        f, den, num = polynomials(QQ_I, m-8*eye(m.rows), d, b, (7+2*I)/5)
+        t = f.gens[0]
+        factors = [Poly(p, t, domain=QQ_I) for p in (
+            t**2-2, t**4-32*t**2+208, t**6-42*t**4+144*t**2-32)]
+        assert f == factors[0]*factors[1]*factors[2]
+        for h in factors:
+            # Actual Bezout equalities over Q(i), not just a numerical gcd.
+            a, b_, g = h.gcdex(num % h)
+            assert g.is_one and a*h + b_*(num % h) == g
+        print("centered charpoly factors (t = 2E - 8):", *(h.as_expr() for h in factors))
+    else:
+        p = 101
+        unit = 10
+        assert unit**2 % p == p-1
+        m, d, b = benchmark_matrices(unit, pow(2, -1, p))
+        f, den, num = polynomials(GF(p), m, d, b, (7+2*unit)*pow(5, -1, p) % p)
+        print("f mod 101:", f.as_expr())
+        print("response numerator mod 101:", num.as_expr())
+    assert f.gcd(f.diff()).is_one and f.gcd(den).is_one and f.gcd(num).is_one
     print("All three gcds equal 1; exact matrix spectrum simple and response nonzero.")
 
 
 if __name__ == "__main__":
-    certificate()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--exact", action="store_true", help="use Q(i) instead of F_101")
+    certificate(parser.parse_args().exact)
