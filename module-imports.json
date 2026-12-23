@@ -3392,6 +3392,14 @@
       "externalImportCount": 3
     },
     {
+      "name": "LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering",
+      "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/AxesCornersScattering.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.OrbitalRelaxation.MicroscopicReduction"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.CommutatorEquation",
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/CommutatorEquation.lean",
       "imports": [
@@ -3578,7 +3586,7 @@
         "LeanCondensedMatter.Transport.Topology",
         "LeanCondensedMatter.Transport.Topology.TimeReversal"
       ],
-      "externalImportCount": 18
+      "externalImportCount": 19
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands",
@@ -3639,7 +3647,8 @@
       "imports": [
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable"
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
+        "LeanCondensedMatter.Transport.FiniteConductivityTable"
       ],
       "externalImportCount": 0
     },
@@ -3913,6 +3922,7 @@
         "LeanCondensedMatter.Models.MagneticTriangle",
         "LeanCondensedMatter.Models.MassiveDirac",
         "LeanCondensedMatter.Models.OrbitalRelaxation.AngularBlocks",
+        "LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering",
         "LeanCondensedMatter.Models.OrbitalRelaxation.CommutatorEquation",
         "LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering",
         "LeanCondensedMatter.Models.OrbitalRelaxation.DynamicClosure",
