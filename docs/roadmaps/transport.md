@@ -123,7 +123,10 @@ differentials, not a unique current density. A localizer may commute with an
 internal moment but not with continuum angular momentum.
 
 - **Internal orbitals.** In the [two-site model](../../LeanCondensedMatter/Models/OrbitalTransport/TwoSite.lean),
-  hopping conserves total internal angular momentum. For a coordinate equal to
+  both site projectors commute with the internal moment, and hopping conserves
+  that moment in total. The fixed Fock channel uses the projected outgoing bond
+  transport of orbital moment in its measured slot and of unit charge in its
+  source slot. For a coordinate equal to
   one at site zero and zero at site one, the orbital displacement derivative
   is the crystal-field torque **minus** the conventional outgoing flux.
   The negative transpose law concerns the one-particle Gibbs **displacement**
