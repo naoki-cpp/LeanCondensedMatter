@@ -591,6 +591,28 @@ theorem tendsto_heatOperator_differenceQuotient_zero
   dsimp only [u]
   abel
 
+/-- After projection onto the occupied spectral subspace, the right strong derivative
+of heat evolution at time zero acts on all inputs by a single bounded operator. The
+unprojected heat derivative still requires its input to belong to the Hamiltonian domain.
+This is a strong (vectorwise) limit, not an assertion of operator-norm convergence. -/
+theorem exists_bounded_heatDerivative_gapProjection
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) {a μ : ℝ} (ha : a < m) (hμ : a < μ)
+    (hg : -((μ - a)⁻¹) ∉ spectrum ℝ (-lowerResolvent A hA ha hm)) :
+    let P := gapProjection A hA ha hm hμ hg
+    ∃ G : H →L[ℂ] H, ∀ x : H,
+      Tendsto (fun t : ℝ => t⁻¹ • ((if ht : 0 < t then heatOperator A hA hm ht else 1) (P x) - P x))
+        (𝓝[>] 0) (𝓝 (G x)) := by
+  let P := gapProjection A hA ha hm hμ hg
+  obtain ⟨S, _, hS⟩ := gapProjection_shiftedEnergy hA ha hm hμ hg
+  refine ⟨-(S + (a : ℂ) • P), ?_⟩
+  intro x
+  obtain ⟨hx, he⟩ := hS x
+  have hd := tendsto_heatOperator_differenceQuotient_zero hA hm ⟨P x, hx⟩
+  change A ⟨P x, hx⟩ - (a : ℂ) • P x = S x at he
+  change Tendsto _ _ (𝓝 (-(S x + (a : ℂ) • P x)))
+  rw [← sub_eq_iff_eq_add.mp he]
+  exact hd
+
 /-- The right strong derivative at zero exists exactly on the original
 operator domain and equals `-A x` there. This identifies the generator in
 [Engel–Nagel, Definition II.1.2](https://www.math.uni-tuebingen.de/de/forschung/agfa/members/engel-nagel_one-parameter-semigroups.pdf#page=65),

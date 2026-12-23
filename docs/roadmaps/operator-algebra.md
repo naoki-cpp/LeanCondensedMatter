@@ -259,6 +259,12 @@ uses the signed bounded coordinate `s = −1/(E−a)`. If `a < μ` and
 is continuous on that spectrum and vanishes at zero. It defines an
 orthogonal projection, independent of the admissible anchor, that selects
 precisely the domain eigenvectors below `μ` without a pure-point assumption.
+Its **entire range**, not just its eigenvectors, belongs to the Hamiltonian
+domain: if `P` is the occupied projection, `(H−a)P` acts on all vectors by a
+bounded operator of norm at most `μ−a`. On `D(H)` one has `HPx = PHx`.
+The right strong derivative of heat evolution on projected inputs is therefore
+represented on the whole Hilbert space by a bounded operator. These statements
+do not place the unoccupied subspace inside `D(H)`.
 In the finite-band [Bloch transport API](../../LeanCondensedMatter/Transport/Topology.lean),
 the supplied smooth occupied projector agrees pointwise with the sharp CFC
 of the Bloch Hamiltonian. This identification does not construct a smooth
