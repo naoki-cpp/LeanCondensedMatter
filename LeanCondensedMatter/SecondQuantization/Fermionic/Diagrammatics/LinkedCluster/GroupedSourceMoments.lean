@@ -238,10 +238,10 @@ private theorem selectedMoment_mul_partition
   · exact grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries
       ε β μ hβ g labels times S hn heven
 
-/-- The coefficient of the vacuum-normalized moment on a union of whole ordered
-even source words, times its vacuum series, is the integrated physical operator
-product. The slots on the right are the original slots, not compact labels.
-An omitted source contributes the unit, even at a source/interaction tie. -/
+/-- Multiply the vacuum-normalized moment of selected even source words by
+the normalized vacuum partition series. Each coefficient of this product is
+the integrated physical operator product on the original slots, not compact
+labels. An omitted source contributes the unit, even at a source/interaction tie. -/
 theorem coeff_selectedEvenSourceMoment_mul_partition {k : ℕ}
     (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
@@ -262,8 +262,8 @@ theorem coeff_selectedEvenSourceMoment_mul_partition {k : ℕ}
             (((stableEventOrder time σ).map fun e =>
               match e with
               | .inl a => if a ∈ A then
-                  (((List.finRange (2 * E)).filter fun i => owner i = a).map
-                    (fun i => externalFieldOperator ε (time (owner i)) (labels i))).prod else 1
+                  ((sourceEventBlock owner (.inl a)).map
+                    (vertexEventOperator ε labels (time ∘ owner) q σ)).prod else 1
               | .inr v => vertexEventOperator ε labels (time ∘ owner) q σ (.inr v)).prod) := by
   classical
   let S := Finset.univ.filter fun i => owner i ∈ A
