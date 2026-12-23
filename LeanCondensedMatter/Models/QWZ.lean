@@ -1660,7 +1660,8 @@ theorem exists_norm_regularizedFiniteInterbandHall_sub_le (e hbar : ℝ) :
   cases n with
   | zero =>
     rw [regularizedFiniteInterbandHall, finiteCleanHall_hallComponent_eq_interbandSum]
-    simp
+    simp only [Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_pow, Complex.ofReal_ofNat,
+      Finset.univ_eq_empty, Finset.sum_empty, mul_zero, sub_self, norm_zero]
     positivity
   | succ n =>
     let N := n + 1
