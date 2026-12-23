@@ -54,11 +54,17 @@ or a single energy pole requires a different benchmark.
   invariant or derive the [clean Kubo response](transport.md#clean-tknn-target).
   `tendsto_finiteCleanHall_hallComponent_zero_of_two_lt_abs` evaluates that limit
   in the outer phases; the two inner gapped intervals remain unevaluated.
-  **Next:** for `0 < m < 2` the north-chart denominator vanishes at M. Instead use
-  [Sticlet et al.'s oriented degree count, Eqs. (4), (6), (12)–(13) and Table I](https://arxiv.org/pdf/1201.6613#page=3).
-  At Γ, X, Y and M the chiralities are `+,−,−,+` and the masses are
-  `m+2,m,m,m−2`. Prove the signed count equals the existing occupied integral
-  with its minus sign, then use mass reversal for the other interval.
+  For `0 < m < 2`, `northChart_singular_iff` locates the **only** northern-gauge
+  singularity on `[0,2π)²` at M = (π,π). Away from M,
+  `berryCurvature_lower_eq_northCurl_of_ne_M` gives the occupied projector curvature
+  as the curl of the northern connection. At M, `hasFDerivAt_transverse_at_M`
+  computes the differential of the first two normalized Pauli components:
+  `−I/(2−m)`. Its determinant is positive in the plane, whereas the outward-oriented
+  south-pole chart reverses orientation. Compare
+  [Sticlet et al., Eqs. (4), (6), (12)–(13)](https://arxiv.org/pdf/1201.6613#page=3).
+  **Still open:** relate this regular-preimage count (or the limiting circulation around
+  the puncture) to the signed occupied curvature integral, then use mass reversal.
+  A local Jacobian alone does not evaluate either inner-phase integral.
   Independently, `finiteCleanHall_hallComponent_eq_interbandSum` identifies each finite
   Hall quadrature with the two-current spectral dc expression
   of [Qi–Wu–Zhang, Eqs. (3) and (A2)](https://arxiv.org/pdf/cond-mat/0505308#page=7).
