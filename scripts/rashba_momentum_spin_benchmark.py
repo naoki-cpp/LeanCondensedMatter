@@ -80,7 +80,45 @@ def test_collinear_grid():
             assert simplify(direct - poles) == 0
 
 
+def test_full_fock_response():
+    """Use CAR on all 16 occupations; do not use the fitted two-pole formula."""
+    n = 4
+    a = [zeros(2**n) for _ in range(n)]
+    for mode in range(n):
+        for occ in range(2**n):
+            if (occ >> mode) & 1:
+                a[mode][occ ^ (1 << mode), occ] = (-1)**((occ % (1 << mode)).bit_count())
+    for i in range(n):
+        for j in range(n):
+            assert a[i]*a[j].H + a[j].H*a[i] == int(i == j)*eye(2**n)
+    def lift(matrix):
+        return sum((matrix[i,j] * a[i].H * a[j] for i in range(n)
+                    for j in range(n) if matrix[i,j]), zeros(2**n))
+    h = lift(diag(zeros(2), HALF*eye(2) + SX))
+    j = lift(diag(zeros(2), HALF*SZ))
+    b = lift(diag(-SY, -SY))
+    # The physical state in the canonical occupation basis, not a single
+    # arbitrary vector selected by a numerical eigensolver at a degeneracy.
+    ket = zeros(2**n, 1)
+    ket[1 << 2], ket[1 << 3] = (1+I)/2, -(1+I)/2
+    rho = (ket * ket.H).applyfunc(simplify)
+    assert rho.trace() == 1 and rho*rho == rho
+    assert (h*ket + HALF*ket).applyfunc(simplify) == zeros(2**n, 1) and h*rho == rho*h
+    # Resolvent of the finite Liouville operator on that pure-state support.
+    # The spectral sums are evaluated without diagonalizing the 16-state matrix.
+    e = -HALF
+    def susceptibility(w, eta):
+        z = w + I*eta
+        plus = ((z+e)*eye(2**n) - h).inv()
+        minus = ((z-e)*eye(2**n) + h).inv()
+        return simplify((rho*(b*minus*j - j*plus*b)).trace())
+    assert susceptibility(1, 1) == (3-I)/10
+    for eta in range(1, 4):
+        assert simplify(susceptibility(0, eta)/(-eta) + Rational(1, 4+eta**2)) == 0
+
+
 if __name__ == "__main__":
+    test_full_fock_response()
     test_collinear_grid()
     test_transverse_response()
     print("response and unit-volume conductivity:", transverse_response())
