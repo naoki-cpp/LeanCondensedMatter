@@ -403,25 +403,28 @@ Annotated reference list. One entry per source: full citation, what it is used f
 ### Spin Hall scattering and boundaries
 
 - **H.-A. Engel, B. I. Halperin and E. I. Rashba.** [Theory of Spin Hall Conductivity in n-Doped GaAs](https://doi.org/10.1103/PhysRevLett.95.166605). *Phys. Rev. Lett.* **95**, 166605 (2005).
-  - [Eqs. (8) and (10)](https://arxiv.org/pdf/cond-mat/0505535#page=3) distinguish
-    skew scattering from a transverse displacement at charged impurities.
-    Their bulk semiconductor coefficients do not fix a finite Rashba response.
+  - [Eqs. (8) and (10)](https://arxiv.org/pdf/cond-mat/0505535v1#page=3) separate
+    skew and side-jump currents at charged impurities in bulk n-GaAs.
+    The side-jump result includes velocity and coordinate corrections; it
+    does not fix a coefficient for the finite impurity benchmark.
 
 - **A. Khaetskii.** [Intrinsic spin current for an arbitrary Hamiltonian and scattering potential](https://doi.org/10.1103/PhysRevB.73.115323). *Phys. Rev. B* **73**, 115323 (2006).
-  - [Eqs. (24), (25) and (30)](https://arxiv.org/pdf/cond-mat/0510815#page=5)
-    compare short-range and smooth disorder in the ballistic generalized
-    Rashba model. The cubic response depends on the potential range;
-    the linear case retains cancellation.
+  - [Eqs. (24), (25) and (30)](https://arxiv.org/pdf/cond-mat/0510815v2#page=5)
+    distinguish delta-correlated from very smooth scattering in the ballistic
+    cubic model; Eq. (25) treats the separate linear cancellation.
 
 - **S. Y. Liu and X. L. Lei.** [Spin Hall effect in infinitely large and finite-size diffusive Rashba two-dimensional electron systems: A helicity-basis nonequilibrium Green's function approach](https://doi.org/10.1103/PhysRevB.73.205327). *Phys. Rev. B* **73**, 205327 (2006).
-  - [Sec. III.B](https://arxiv.org/pdf/cond-mat/0605687#page=7) compares a
-    discrete momentum sum with bulk cancellation in a diffusive model.
-    This is not an open-boundary spin-density calculation.
+  - [Sec. III.B](https://arxiv.org/pdf/cond-mat/0605687v1#page=6) compares discrete
+    square momentum sampling, at modeled collisional broadening, with bulk
+    cancellation in the diffusive SCBA calculation. This is not an
+    open-boundary spin-density calculation.
 
 - **E. B. Sonin.** [Edge spin accumulation: Spin Hall effect without bulk spin current](https://doi.org/10.1103/PhysRevB.81.113304). *Phys. Rev. B* **81**, 113304 (2010).
-  - [Eqs. (15)–(17)](https://arxiv.org/pdf/0909.3156#page=3) use a
-    Boltzmann distribution and interfering incident and reflected waves.
-    Edge polarization in this model does not establish bulk spin flow.
+  - [Eqs. (15)–(18)](https://arxiv.org/pdf/0909.3156v1#page=3) combine the
+    collisional Boltzmann distribution with hard-wall interference to obtain
+    edge spin accumulation without bulk out-of-plane spin current.
+    The published treatment assumes a mean free path longer than the
+    spin-orbit length.
 
 ### Spin Hall conversion and validation boundaries
 
