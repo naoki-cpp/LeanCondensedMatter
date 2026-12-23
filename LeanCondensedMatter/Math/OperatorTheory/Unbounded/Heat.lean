@@ -158,6 +158,43 @@ theorem heatOperator_le
   rw [heatOperator, ← Algebra.algebraMap_eq_smul_one]
   exact cfc_le_algebraMap _ _ R hs (continuous_heatResolventFunction _ _).continuousOn hR
 
+/-- The heat discarded by a sharp occupied-energy cutoff is at most the Boltzmann
+factor at the cut in operator norm. No compactness, basis or trace assumption is used.
+The zero resolvent coordinate represents infinite energy and contributes zero. -/
+theorem norm_heatOperator_mul_one_sub_gapProjection_le
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (hβ : 0 < β)
+    {a μ : ℝ} (ha : a < m) (hμ : a < μ)
+    (hg : -((μ - a)⁻¹) ∉ spectrum ℝ (-lowerResolvent A hA ha hm)) :
+    ‖heatOperator A hA hm hβ * (1 - gapProjection A hA ha hm hμ hg)‖ ≤
+      Real.exp (-β * μ) := by
+  let R := lowerResolvent A hA ha hm
+  let f := fun s : ℝ => if s < -((μ - a)⁻¹) then (1 : ℝ) else 0
+  have hR := (lowerResolvent_isPositive hA ha hm).isSelfAdjoint
+  have hf : ContinuousOn f ((-·) '' spectrum ℝ R) := by
+    rw [← cfc_map_spectrum _ R hR continuous_neg.continuousOn, cfc_neg_id (R := ℝ) R hR]
+    exact ContinuousLinearMap.continuousOn_belowGap hg
+  have hfn : ContinuousOn (fun r : ℝ => f (-r)) (spectrum ℝ R) :=
+    hf.comp continuous_neg.continuousOn (Set.mapsTo_image _ _)
+  rw [heatOperator_eq_cfc_heatResolventFunction hA hm hβ ha hm]
+  change ‖cfc (heatResolventFunction a β) R * (1 - cfc f (-R))‖ ≤ _
+  rw [← cfc_comp_neg f R hf hR, ← cfc_one ℝ R, ← cfc_sub (1 : ℝ → ℝ) (fun r => f (-r)) R continuousOn_const hfn]
+  simp only [Pi.one_apply]
+  rw [← cfc_mul (heatResolventFunction a β) (fun r : ℝ => 1 - f (-r)) R
+      (continuous_heatResolventFunction a β).continuousOn (continuousOn_const.sub hfn)]
+  apply norm_cfc_le (Real.exp_nonneg _)
+  intro r _
+  by_cases hr : 0 < r
+  · rw [heatResolventFunction_of_pos _ hβ hr]
+    by_cases hcut : (μ - a)⁻¹ < r
+    · simp [f, neg_lt_neg_iff, hcut, Real.exp_nonneg]
+    · have he : μ - a ≤ r⁻¹ := by
+        simpa using inv_anti₀ hr (le_of_not_gt hcut)
+      simp only [f, neg_lt_neg_iff, ite_eq_right hcut, sub_zero, mul_one,
+        Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+      exact Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left (by linarith only [he]) (neg_nonpos.mpr hβ.le))
+  · rw [heatResolventFunction_of_nonpos _ hβ (le_of_not_gt hr), zero_mul, norm_zero]
+    exact Real.exp_nonneg _
+
 private theorem norm_heatOperator_mul_lowerResolvent_sub_le
     (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (hβ : 0 < β) :
     ‖heatOperator A hA hm hβ * lowerResolvent A hA (sub_one_lt m) hm -

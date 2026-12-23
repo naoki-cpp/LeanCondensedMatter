@@ -264,7 +264,11 @@ domain: if `P` is the occupied projection, `(H−a)P` acts on all vectors by a
 bounded operator of norm at most `μ−a`. On `D(H)` one has `HPx = PHx`.
 The right strong derivative of heat evolution on projected inputs is therefore
 represented on the whole Hilbert space by a bounded operator. These statements
-do not place the unoccupied subspace inside `D(H)`.
+do not place the unoccupied subspace inside `D(H)`. At positive time the discarded
+heat satisfies `‖exp(−γH)(I−P)‖ ≤ exp(−γμ)`. If heat is already trace class at
+`β > 0`, the [trace-ideal estimate](../../LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/Heat.lean)
+bounds the trace norm of the discarded part at `β+γ` by
+`exp(−γμ) ‖exp(−βH)‖₁`; it does not infer trace class from the gap.
 In the finite-band [Bloch transport API](../../LeanCondensedMatter/Transport/Topology.lean),
 the supplied smooth occupied projector agrees pointwise with the sharp CFC
 of the Bloch Hamiltonian. This identification does not construct a smooth
