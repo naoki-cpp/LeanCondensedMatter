@@ -51,6 +51,45 @@ theorem traceNorm_heatOperator_unoccupied_le {μ γ : ℝ} (hγ : 0 < γ) (hμ :
     (mul_le_mul_of_nonneg_right (norm_heatOperator_mul_one_sub_gapProjection_le hA hm hγ ha hμ hg)
       hK.traceNorm_nonneg)⟩
 
+/-- The error of replacing a heat-weighted observable trace by its occupied contribution.
+The same scalar `z` normalizes both traces: choose the full partition function for an
+expectation contribution, or `1` for the unnormalized trace. This is not an error bound
+for a truncated state normalized by its own partition function. -/
+theorem norm_heatObservable_div_sub_occupied_le
+    {A : H →ₗ.[ℂ] H} {a m β γ μ : ℝ}
+    (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m)
+    (hβ : 0 < β) (hγ : 0 < γ) (hμ : a < μ)
+    (hg : -((μ - a)⁻¹) ∉ spectrum ℝ (-A.lowerResolvent hA ha hm))
+    (hK : IsTraceClass (A.heatOperator hA hm hβ)) (W : H →L[ℂ] H) (z : ℂ) :
+    let K := A.heatOperator hA hm (add_pos hβ hγ)
+    let P := A.gapProjection hA ha hm hμ hg
+    ∃ (hFull : IsTraceClass (K * W)) (hOcc : IsTraceClass (K * P * W)),
+      ‖hFull.trace / z - hOcc.trace / z‖ ≤
+        ‖W‖ * (Real.exp (-γ * μ) * hK.traceNorm) / ‖z‖ := by
+  dsimp only
+  let K := A.heatOperator hA hm (add_pos hβ hγ)
+  let P := A.gapProjection hA ha hm hμ hg
+  have hTotal : IsTraceClass K := by
+    dsimp only [K]
+    rw [LinearPMap.heatOperator_add hA hm hβ hγ]
+    exact hK.comp_right _
+  let hOcc := (hTotal.comp_right P).comp_right W
+  obtain ⟨hTail, hBound⟩ :=
+    LinearPMap.traceNorm_heatOperator_unoccupied_le hA ha hm hβ hγ hμ hg hK
+  refine ⟨hTotal.comp_right W, hOcc, ?_⟩
+  have heq : (K * P * W) + K * (1 - P) * W = K * W := by
+    rw [← add_mul, ← mul_add]
+    simp
+  have hadd := hOcc.trace_add (hTail.comp_right W)
+  have htrace : (hTotal.comp_right W).trace = hOcc.trace + (hTail.comp_right W).trace := by
+    have hcongr {S T : H →L[ℂ] H} (e : S = T) (hS : IsTraceClass S)
+        (hT : IsTraceClass T) : hT.trace = hS.trace := by cases e; rfl
+    exact (hcongr heq _ _).trans hadd
+  rw [← sub_div, htrace, add_sub_cancel_left, norm_div]
+  exact div_le_div_of_nonneg_right
+    ((hTail.norm_trace_comp_right_le W).trans
+      (mul_le_mul_of_nonneg_left hBound (norm_nonneg W))) (norm_nonneg z)
+
 /-- Exact Boltzmann summability criterion at a fixed positive time. -/
 theorem isTraceClass_heatOperator_iff_of_compact_lowerResolvent
     (hR : IsCompactOperator (lowerResolvent A hA ha hm)) :

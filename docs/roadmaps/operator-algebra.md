@@ -269,6 +269,11 @@ heat satisfies `‖exp(−γH)(I−P)‖ ≤ exp(−γμ)`. If heat is already t
 `β > 0`, the [trace-ideal estimate](../../LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/Heat.lean)
 bounds the trace norm of the discarded part at `β+γ` by
 `exp(−γμ) ‖exp(−βH)‖₁`; it does not infer trace class from the gap.
+For a bounded observable `W`, `LinearPMap.norm_heatObservable_div_sub_occupied_le`
+converts this into a bound on the discarded contribution to
+`Tr(exp(−(β+γ)H) W) / Z`: multiply the trace-norm bound by `‖W‖ / ‖Z‖`.
+Both traces use the same normalization `Z` (for example, the full partition
+function), not the partition function of the truncated state.
 In the finite-band [Bloch transport API](../../LeanCondensedMatter/Transport/Topology.lean),
 the supplied smooth occupied projector agrees pointwise with the sharp CFC
 of the Bloch Hamiltonian. This identification does not construct a smooth
