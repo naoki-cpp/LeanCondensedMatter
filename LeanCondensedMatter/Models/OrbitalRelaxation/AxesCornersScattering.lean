@@ -151,4 +151,34 @@ theorem axesCornersConstant_sum_shellFeedbackProbe (m : ℝ) (hm : 0 ≤ m)
     ∑ p, shellFeedbackProbe (axesCornersConstantMoments m hm) axis ℏ c₁ c₂ r p = 0 :=
   axesCorners_sum_shellFeedbackProbe _ rfl axis ℏ c₁ c₂ r
 
+/-- The 120-label matrix equation tracks the dipole exponential at rate
+`A/(120m)` within an explicit error, for arbitrary orbital couplings with
+positive `A`. No matrix centering or two-mode closure is assumed. -/
+theorem axesCornersConstant_shellDipole_exp_error_sq_le
+    (m : ℝ) (hm : 0 < m) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ)
+    (hA : 0 < orbitalRate axis ℏ 1 c₁ c₂ r) (ρ : ℝ → AxesCornersLabel → ComplexOrbitalMatrix)
+    {a t : ℝ} (hat : a ≤ t)
+    (hρ : ∀ s ∈ Set.Icc a t, ∀ p i j, HasDerivAt (fun z => ρ z p i j)
+      (orbitalKineticRHS ℏ (axesCornersConstantMoments m hm.le)
+        (fixedRadiusOrbitalHamiltonian (axesCornersConstantMoments m hm.le) c₁ c₂ r)
+        (ρ s) p i j) s) :
+    let data := axesCornersConstantMoments m hm.le
+    let A := orbitalRate axis ℏ 1 c₁ c₂ r
+    let d := 120 * m
+    let P s := shellDipoleMoment axis (ρ s)
+    let Q s := shellQuadrupoleMoment data axis ℏ c₁ c₂ r (ρ s)
+    let B := shellFeedbackProbe data axis ℏ c₁ c₂ r
+    (P t - P a * Real.exp (-(A / d) * (t - a))) ^ 2 ≤
+      A * (Q a - P a / d) ^ 2 + orbitalKineticEnergy B / (2 * 120 ^ 3 * A * d * m) *
+        (orbitalKineticEnergy (ρ a) - orbitalKineticEnergy (ρ t)) +
+      (A / d ^ 2) ^ 2 / 2 * (P a) ^ 2 := by
+  have hd : (axesCornersConstantMoments m hm.le).degreeTwoRate = 120 * m := by
+    simp [AngularKernelMoments.degreeTwoRate, axesCornersConstantMoments]
+  have hcard : (Fintype.card AxesCornersLabel : ℝ) = 120 := by norm_num [AxesCornersLabel]
+  simpa only [hd, hcard] using
+    shellDipole_exp_error_sq_le (axesCornersConstantMoments m hm.le) axis ℏ c₁ c₂ r hA
+      (hd.symm ▸ mul_pos (by norm_num : (0:ℝ)<120) hm)
+      (axesCornersConstant_sum_shellFeedbackProbe m hm.le axis ℏ c₁ c₂ r)
+      (fun _ _ => rfl) hm (fun _ _ => le_rfl) ρ hat hρ
+
 end QuantumTheory.Models.OrbitalRelaxation
