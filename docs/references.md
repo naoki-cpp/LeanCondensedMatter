@@ -234,6 +234,12 @@ Annotated reference list. One entry per source: full citation, what it is used f
     SCBA and ladder constructions form a conserving approximation. Conservation requires an
     explicit compatibility theorem.
 
+- **N. A. Sinitsyn, Q. Niu and A. H. MacDonald.** [Coordinate shift in the semiclassical Boltzmann
+  equation and the anomalous Hall effect](https://doi.org/10.1103/PhysRevB.73.075318).
+  *Physical Review B* **73**, 075318 (2006). [Eqs. (16), (21)–(22)](https://arxiv.org/pdf/cond-mat/0511310#page=4)
+  specify the Born expansion and gauge-invariant scattering coordinate shift. The finite
+  spin-orbit impurity benchmark uses a constant spin frame, not a general-band conductivity.
+
 - **N. A. Sinitsyn, A. H. MacDonald, T. Jungwirth, V. K. Dugaev, and Jairo Sinova.** “Anomalous
   Hall Effect in a Two-Dimensional Dirac Band: The Link between the Kubo–Středa Formula and the
   Semiclassical Boltzmann Equation Approach.” *Physical Review B* **75**, 045315 (2007). DOI:
