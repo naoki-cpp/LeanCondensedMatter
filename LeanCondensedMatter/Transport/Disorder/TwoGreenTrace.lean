@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Algebra.FiniteGeometric
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Disorder.Resolvent
@@ -35,14 +36,6 @@ variable [FiniteDimensional ℂ H] [Fintype Ω]
 namespace FiniteDisorderEnsemble
 
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
-
-private theorem finiteDysonTruncation {B : Type*} [Ring B] [Algebra ℂ B]
-    (z : ℂ) (P F G : B) (h : G = F + z • (P * G)) (n : ℕ) :
-    G = (∑ k ∈ Finset.range n, z ^ k • (P ^ k * F)) + z ^ n • (P ^ n * G) := by
-  let Q := z • P
-  have hQ : G = F + Q * G := by simpa only [Q, smul_mul_assoc] using h
-  simpa only [Q, Finset.sum_mul, smul_pow, smul_mul_assoc] using
-    IsSelfEnergy.eq_leftDyson_truncation hQ n
 
 /-- Fourth-order coefficient of the canonical ordered two-Green trace along a real scaling of
 one disorder configuration. The term multiplying the fourth power is continuous at zero, so
@@ -119,7 +112,7 @@ theorem configurationTwoGreenTrace_fourthOrder
     have hlt : L' t = L + (t : ℂ) • ((L * V) * L' t) := dyson energyLeft regulatorLeft hL
     have hrt : R' t = R + (t : ℂ) • ((R * V) * R' t) := dyson energyRight regulatorRight hR
     change twoGreenVertexTraceKernel X (L' t) Y (R' t) = _ + _ * rem t
-    nth_rw 1 [finiteDysonTruncation _ _ _ _ hlt 4]
+    nth_rw 1 [Algebra.eq_sum_smul_pow_mul_add_of_eq_add_smul_mul _ _ _ _ hlt 4]
     simp only [twoGreenVertexTraceKernel, mul_add, add_mul, map_add, Finset.mul_sum,
       Finset.sum_mul, map_sum, mul_smul_comm, smul_mul_assoc, map_smul, smul_eq_mul, rem]
     rw [← add_assoc]
@@ -127,7 +120,7 @@ theorem configurationTwoGreenTrace_fourthOrder
     rw [← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro p hp
-    nth_rw 1 [finiteDysonTruncation _ _ _ _ hrt (4 - p)]
+    nth_rw 1 [Algebra.eq_sum_smul_pow_mul_add_of_eq_add_smul_mul _ _ _ _ hrt (4 - p)]
     have hp' : p + (4 - p) = 4 := Nat.add_sub_of_le (Nat.le_of_lt (Finset.mem_range.mp hp))
     simp only [mul_add, map_add, Finset.mul_sum, map_sum, mul_smul_comm, map_smul, smul_eq_mul]
     congr 1
