@@ -37,6 +37,20 @@ private theorem exists_diagonal_heatOperator_of_compact
   rw [← hx] at he ⊢
   exact heatOperator_apply_of_eigenvector hA hm hβ x _ he
 
+/-- Thermal truncation error in trace norm: trace-class heat at the earlier time `β`
+suffices to control the unoccupied tail at `β + γ`. This requires neither a compact
+resolvent nor a finite-dimensional occupied subspace. -/
+theorem traceNorm_heatOperator_unoccupied_le {μ γ : ℝ} (hγ : 0 < γ) (hμ : a < μ)
+    (hg : -((μ - a)⁻¹) ∉ spectrum ℝ (-lowerResolvent A hA ha hm))
+    (hK : IsTraceClass (heatOperator A hA hm hβ)) :
+    ∃ h : IsTraceClass (heatOperator A hA hm (add_pos hβ hγ) *
+        (1 - gapProjection A hA ha hm hμ hg)),
+      h.traceNorm ≤ Real.exp (-γ * μ) * hK.traceNorm := by
+  rw [heatOperator_add hA hm hβ hγ, mul_assoc]
+  exact ⟨hK.comp_right _, (hK.traceNorm_comp_right_le _).trans
+    (mul_le_mul_of_nonneg_right (norm_heatOperator_mul_one_sub_gapProjection_le hA hm hγ ha hμ hg)
+      hK.traceNorm_nonneg)⟩
+
 /-- Exact Boltzmann summability criterion at a fixed positive time. -/
 theorem isTraceClass_heatOperator_iff_of_compact_lowerResolvent
     (hR : IsCompactOperator (lowerResolvent A hA ha hm)) :
