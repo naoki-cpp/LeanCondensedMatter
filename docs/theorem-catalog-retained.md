@@ -41,7 +41,7 @@ using a zero-consumer signal as grounds for changing its retention.
 
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_add_correction` — For a flux represented by nested symmetrization on exact differentials, its retarded response splits into the symmetrized-flux response and a localization correction. This correction is not the torque dipole in the derivative of an orbital or spin displacement.
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_of_commutes` — If the transported observable commutes with every localizer of an exact differential, the localization correction drops out on those differentials. This is an exact identity, not a limit or a commutation requirement on all one-forms.
-- `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_smul_one` — scalar transported quantity has no localization-correction contribution to the retarded response.
+- `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_smul_one` — On exact differentials where the measured flux agrees with the nested symmetrization, a scalar transported quantity eliminates the localization correction to the retarded response. No equality is asserted for an independently specified flux.
 
 - `Combinatorics.SlotShuffle.leftSlot_consRight` — canonical outer-slot decomposition rule on the ambient shuffle representation.
 - `Combinatorics.SlotShuffle.rightSlot_consRight_zero` — canonical outer-slot decomposition rule on the ambient shuffle representation.
@@ -326,8 +326,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.comp_operatorIntervalIntegral` — Left-composition with a fixed operator
   commutes with `operatorIntervalIntegral`: `L ∘ (∫ F) = ∫ (L ∘ F)`, given interval-integrability of
   every matrix coefficient `F` contributes.
-- `SecondQuantization.Common.finiteGibbsExpectation_operatorIntervalIntegral` — The canonical finite
-  Gibbs expectation commutes with coefficientwise finite operator integration.
+- `SecondQuantization.Common.finiteGibbsExpectation_operatorIntervalIntegral` — Finite Gibbs expectation commutes with the coefficientwise operator integral on an oriented interval when each diagonal coefficient is interval integrable; integrability of all off-diagonal coefficients is not required.
 - `SecondQuantization.Common.support_interactionPicture_apply_subset_reachableSupport_succ` —
   Applying an interaction-picture insertion to a vector supported at one reachable order produces
   only configurations reachable at the next order.
@@ -372,7 +371,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Transport.continuous_spectralResolvent_energy` — Continuity of either self-adjoint spectral resolvent along the real-energy axis at fixed nonzero signed broadening.
 - `SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components` — Fermionic pairing-level factorization of the relative shuffle sign and mixed contraction values into the external-component sign and component products, without conflating it with the full amplitude.
 - `Combinatorics.VertexDiagram.EvenBlocks.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components` — Permutation-sign factorization relating the relative shuffle, global mixed-time order, and component-local orders; retain as the independent sign bridge.
-- `PowerSeries.coeff_one_logOf` — The first coefficient of the formal logarithm of a normalized complex power series equals its first original coefficient; retain as a general power-series identity.
+- `PowerSeries.coeff_one_logOf` — For a formal power series with constant coefficient one over a commutative ℚ-algebra, the coefficients of degree one in the series and its formal logarithm agree. No analytic convergence or complex coefficient field is required.
 - `Combinatorics.PairingOn.isSplit_inr` — intrinsic closure of the right part of a split pairing, derived from the left-closure definition and the involutive partner map; retain this symmetric mathematical consequence as an independently usable split-pairing fact.
 - `Combinatorics.singleCycleContribution_univ_eq_sum_isCycleOn` — intrinsic finite-permutation formula identifying the connected contribution on the full index set with the sum over full cycles. Retain the combinatorial identity independently of its current private assignment-to-trace bridge.
 - `BerryGeometry.projectorCurvatureComplex_isSelfAdjoint` — pointwise reality of the projector-curvature trace for self-adjoint arguments, independent of periodicity or idempotence; the periodic Bloch curvature specializes this identity.
@@ -410,7 +409,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Fredholm.diagonalDet_eq_finsetProd` — finite-support reduction of the diagonal Fredholm determinant even when the ambient index type is infinite; this is distinct from the finite-index-type formula.
 - `Fredholm.diagonalDet_eq_det_one_add_diagonalOp` — canonical finite-dimensional consistency theorem identifying the diagonal Fredholm determinant with the ordinary determinant of `1 + diagonalOp`.
 - `HilbertBasis.one_add_diagonalOp_has_nonzero_kernel_vector_of_diagonalDet_eq_zero` — spectral consequence of determinant vanishing: for an absolutely summable diagonal perturbation, `1 + diagonalOp` has a nonzero kernel vector. Retain as the Fredholm criterion endpoint.
-- `PowerSeries.replicaCoeffPolynomial_eval_nat` — finite-replica interpretation of the fixed-order replica polynomial as the factorial-normalized coefficient of `Z ^ n`; this bridges the formal replica variable with actual integer powers.
+- `PowerSeries.replicaCoeffPolynomial_eval_nat` — For a normalized series over a characteristic-zero field, evaluating the degree-indexed replica coefficient polynomial at a natural replica count n gives m! times the coefficient of degree m in the nth power. This is an integer evaluation, not analytic continuation.
 - `QuantumTheory.LinearResponse.expectation_hamiltonian_evolveDensityOperator` — complex density-state Hamiltonian expectation conservation; the density-state presentation is an independently useful endpoint of the general commutation law.
 - `Models.Heisenberg.excitationHamiltonian_isPositive` — physical positivity of the exchange excitation Hamiltonian at nonnegative coupling; retain the order-theoretic stability endpoint even without a compiled consumer.
 - `Models.Heisenberg.hamiltonian_eq_spinSum` — For ℏ ≠ 0 and N ≥ 2, the exchange Hamiltonian equals −(2J/ℏ²) times the sum of neighboring spin products. The two-site sum counts the same unordered bond twice; for N ≥ 3 each bond occurs once.
@@ -655,8 +654,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Bosonic.eigenbasisGibbsSummable_grandCanonicalEnergy_iff` — For arbitrary modes this characterizes convergence by strict scaled gaps and shifted one-particle summability.
 - `SecondQuantization.Bosonic.eigenbasisGibbsSummable_grandCanonicalEnergy_iff_of_finite` — For finite modes and positive inverse temperature, convergence is equivalent to the chemical potential lying below every energy.
 - `SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition_eq_coe_grandCanonicalPartitionFunction` — Identifies the algebraic diagonal sum with the real grand partition function without assuming convergence; used in the completed heat trace proof.
-- `SecondQuantization.Bosonic.tsumTrace_annihilate_comp` — Moves annihilation across the algebraic Fock diagonal trace by occupation reindexing, independently of Gibbs weights.
-- `SecondQuantization.Bosonic.tsumTrace_create_comp` — Moves creation across the algebraic Fock diagonal trace without a Gibbs assumption, as used by the creation case of KMS rotation.
+- `SecondQuantization.Bosonic.tsumTrace_annihilate_comp` — Reindexing occupation states moves annihilation across the algebraic diagonal tsum. The equality neither supplies summability nor makes either product trace class on completed Fock space.
+- `SecondQuantization.Bosonic.tsumTrace_create_comp` — Reindexing occupation states moves creation across the algebraic diagonal tsum, as used in KMS rotation. This does not assert convergence of the diagonal sum or trace class on completed Fock space.
 - `SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_boson` — Normalizes every bosonic pairing weight to one without counting crossings.
 - `SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_fermion` — Exposes the fermionic crossing sign for the grand-canonical Gibbs pairing sum.
 - `SecondQuantization.Common.BlochDeDominicis.four_position_pairings_and_weights` — Checks exhaustiveness and the adjacent, crossing and nested weights (1, ζ, 1) in the four-point formula.
@@ -1142,7 +1141,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.symmetricTimeOrderedProduct_occupationDgamma_eq_four_fields` — Even bilinear vertices exchange with positive parity at distinct times and obey the symmetric tie convention at equal time, while preserving the order inside each vertex.
 - `SecondQuantization.Bosonic.carriesParticleNumberCharge_annihilate` — Bosonic annihilation has total particle-number charge −1 on nonzero matrix elements, excluding the misleading truncation of the vacuum sector.
 - `SecondQuantization.Bosonic.carriesParticleNumberCharge_create` — Bosonic creation has total particle-number charge +1 on occupation states, fixing its sector-shifting action independently of the one-particle dispersion.
-- `SecondQuantization.Bosonic.constantCoeff_grandCanonicalGibbsDysonSeries` — Free Gibbs normalization fixes the zeroth coefficient for any algebraic interaction, without a finite field-word expansion or summability at positive orders.
+- `SecondQuantization.Bosonic.constantCoeff_grandCanonicalGibbsDysonSeries` — For a summable free grand-canonical Gibbs weight, the bosonic Dyson series has constant coefficient one for any algebraic interaction; summability of positive-order interaction coefficients is not required.
 - `SecondQuantization.Bosonic.comm_dGamma_createVector` — The commutator [dΓ(T), a†(v)] = a†(Tv) is the algebraic action of an additive one-body lift on a bosonic creation field.
 - `SecondQuantization.Bosonic.dGamma_comp_oneParticleEmbedding` — On the embedded one-boson sector the additive operator dΓ(T) is intertwined with T; this is the model-independent bridge for one-excitation Hamiltonians.
 - `SecondQuantization.Bosonic.dGamma_eq_sum_of_eigenbasis` — On algebraic bosonic Fock space a complete finite orthonormal eigenbasis, with supplied complex eigenvalues, diagonalizes the additive lift as a sum of mode number operators weighted by those eigenvalues. The quadratic magnon Fourier formula is one specialization.
@@ -1269,6 +1268,13 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.RashbaExchange.finiteCutoffBastinConductivityTensor_hallComponent_rashba_zero` — The physically normalized finite-cutoff Bastin Hall component vanishes at zero Rashba velocity for the model's occupation and energy window. This is a finite-response statement distinct from the pointwise closed-form Berry expression.
 - `QuantumTheory.Models.SpinPumping.dGamma_exchangeTransport_eq_spinCurrent` — Identifies the exchange-model transport term on an exact spatial differential with the algebraic Fock lift of the conventional symmetrized spin current. The identity does not suppress the independent spin torque or prove a pumped DC signal.
 - `QuantumTheory.Models.SpinPumping.interfaceResolvent_eq_solution` — For nonzero kinetic coefficient and nonreal spectral parameter, the spin-channel interface resolvent is exactly the H² solution of the inhomogeneous step-potential equation on the full line. This does not give on-shell scattering amplitudes or a pumping limit.
+
+- `FrobeniusWronskian.invariant_eq_C_square` — Over a commutative ℚ-algebra, the paired formal Frobenius equations fix the invariant to the square of the constant term of the first solution. The formal Bessel Wronskian uses this independently of the second solution’s constant term; no convergence is assumed.
+- `HilbertBasis.hasSum_diagonalTerm_compression` — Compresses an operator-norm diagonal sum to a basis-index subset: if Q acts as the subset indicator on the basis, the restricted sum equals Q(AQ). This is the step that restricts the grand-canonical Gibbs expansion to a particle-number sector.
+- `QuantumTheory.Transport.tendsto_radial_integral_regularizedBornRate` — For ℏ > 0, a continuous weight and a gap with positive continuous slope spanning [−R,R] with R > 0, the positive-width radial Born integral tends to (2π/ℏ) times the radial density of states and weight at the zero of the gap. This is not a discrete-to-continuum limit.
+- `SecondQuantization.Common.canonicalFullGibbsDensityOperator_eq_sector_embedding` — For a nonempty sharp-number sector with summable canonical Gibbs weights, the full-space canonical density is the sector density between the coordinate embedding and its pullback: it acts as zero outside that sector.
+- `SecondQuantization.Fermionic.externalSubsetSourceCumulantPolynomial_eq_finiteLog_moments` — In the finite exterior source algebra over formal power series, the connected source polynomial is the finite nilpotent logarithm of the normalized moment polynomial, with β ≥ 0 required when at least four source slots are present. No analytic logarithm or arbitrary grouped transport observable is asserted.
+- `SecondQuantization.Fermionic.grandCanonicalGibbsSummable_iff_mode` — Grand-canonical summability over fermionic occupations is equivalent to summability of the one-particle Boltzmann weights at energies εᵢ − μ. This is used to control the mean particle number; it requires no bosonic positive-gap condition.
 
 ## Other retained API contracts (outside theorem audit)
 
