@@ -2,7 +2,6 @@ import Mathlib.RingTheory.Derivation.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.RingTheory.PowerSeries.Derivative
 import Mathlib.Algebra.Module.Rat
-import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -63,8 +62,8 @@ theorem coeff_derivative_X_mul_derivative (A : R⟦X⟧) (n : ℕ) :
         ((n + 1 : ℕ) : R) ^ 2 * PowerSeries.coeff (n + 1) A := by
   rw [PowerSeries.coeff_derivative, PowerSeries.coeff_succ_X_mul,
     PowerSeries.coeff_derivative]
-  simp only [Nat.cast_add, Nat.cast_one]
-  ring
+  simp only [Nat.cast_succ, pow_two]
+  ac_rfl
 
 /-- The first integral of the formal equations equals the square of the initial constant
 coefficient. Here the kernel of the formal derivative consists of constant series. -/
@@ -75,14 +74,11 @@ theorem invariant_eq_C_square [Algebra ℚ R]
         B + PowerSeries.derivative A) :
     invariant PowerSeries.derivative PowerSeries.X A B =
       PowerSeries.C ((PowerSeries.constantCoeff A) ^ 2) := by
-  have hderiv := derivation_invariant_eq_zero PowerSeries.derivative PowerSeries.X A B hA hB
-  have hconst :
-      PowerSeries.constantCoeff (invariant PowerSeries.derivative PowerSeries.X A B) =
-        PowerSeries.constantCoeff (PowerSeries.C ((PowerSeries.constantCoeff A) ^ 2)) := by
-    simp [invariant, PowerSeries.constantCoeff_X, pow_two]
   letI : HasUniqueDiv R := .of_module_rat R
-  exact PowerSeries.derivative.ext
-    (by simpa only [PowerSeries.derivative_C] using hderiv) hconst
+  apply PowerSeries.derivative.ext
+  · simpa only [PowerSeries.derivative_C] using
+      derivation_invariant_eq_zero PowerSeries.derivative PowerSeries.X A B hA hB
+  · simp [invariant, pow_two]
 
 end
 
