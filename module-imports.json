@@ -1333,7 +1333,7 @@
       "name": "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
       "sourceFile": "LeanCondensedMatter/Math/FunctionalAnalysis/InnerProductSpace/HilbertBasis.lean",
       "imports": [],
-      "externalImportCount": 7
+      "externalImportCount": 9
     },
     {
       "name": "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
@@ -6994,6 +6994,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticResponse.lean",
       "imports": [
+        "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
@@ -7358,6 +7359,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
+        "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
         "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",

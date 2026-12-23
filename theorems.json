@@ -58733,6 +58733,71 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (w : Ω → ℝ) {ι : Type u_2} {E : Type u_3} [inst_1 : TopologicalSpace ι]\n  [inst_2 : NormedAddCommGroup E] [inst_3 : NormedSpace ℂ E] (f : Ω → ι → E),\n  (∀ (ω : Ω), Continuous (f ω)) → Continuous fun t => (LinearMap.finiteWeightedAverage w) fun ω => f ω t",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearMap.continuous_finiteWeightedAverage",
+    "module": "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hf",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Finite weighted averaging preserves continuity, without normalization or positivity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_born_add_remainder",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_add_collisionIntegral_le"
+    ],
+    "dependencies": [
+      "LinearMap.tendsto_finiteWeightedAverage"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_born_add_remainder",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_add_collisionIntegral_le"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (w : Ω → ℝ) {E : Type u_2} [inst_1 : AddCommMonoid E] [inst_2 : _root_.Module ℂ E],\n  ∑ ω, w ω = 1 → ∀ (value : E), ((LinearMap.finiteWeightedAverage w) fun x => value) = value",
     "standardAxioms": [
       "Classical.choice",
@@ -61027,15 +61092,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.tendsto_finiteTimeRegularizedBornCollisionIntegral",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_average_operators"
+      "LinearMap.continuous_finiteWeightedAverage",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.tendsto_finiteTimeRegularizedBornCollisionIntegral"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.tendsto_finiteTimeRegularizedBornCollisionIntegral",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_average_operators"
+      "LinearMap.continuous_finiteWeightedAverage",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.tendsto_finiteTimeRegularizedBornCollisionIntegral"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -80858,6 +80923,65 @@
       "ContinuousLinearMap.exists_hilbertBasis_extension_eigenvectorFamily"
     ],
     "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} {H : Type u_2} [inst : Fintype ι] [inst_1 : NormedAddCommGroup H] [inst_2 : InnerProductSpace ℂ H]\n  [CompleteSpace H] (b : OrthonormalBasis ι ℂ H) (S T : H →L[ℂ] H) (i j : ι),\n  inner ℂ (b i) ((S * T) (b j)) = ∑ n, inner ℂ (b i) (S (b n)) * inner ℂ (b n) (T (b j))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "OrthonormalBasis.inner_clm_mul_eq_sum",
+    "module": "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis.2453716084._hygCtx._hyg.16",
+        "index": 5,
+        "implicit": true
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The matrix coefficient of a product in a finite orthonormal basis.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral",
+      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral",
+      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -170705,9 +170829,9 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_eq_born_add_remainder"
     ],
     "dependencies": [
+      "LinearMap.continuous_finiteWeightedAverage",
       "QuantumTheory.LinearResponse.continuous_heisenbergEvolution_of_continuous",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_average_operators"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -170791,10 +170915,10 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial"
     ],
     "dependencies": [
+      "LinearMap.continuous_finiteWeightedAverage",
       "QuantumTheory.LinearResponse.continuous_heisenbergEvolution_of_continuous",
       "QuantumTheory.LinearResponse.heisenbergEvolution_eq_add_integral_of_vonNeumann_source",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_fluctuation_of_vonNeumann",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_average_operators"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_fluctuation_of_vonNeumann"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -171271,6 +171395,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_decouples_iff"
     ],
     "dependencies": [
+      "OrthonormalBasis.inner_clm_mul_eq_sum",
       "QuantumTheory.LinearResponse.inner_backwardHeisenbergLaplaceTransform_of_eigenvectors",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.map_average",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_laplaceTransform"
@@ -171906,6 +172031,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_add_collisionIntegral_le"
     ],
     "dependencies": [
+      "LinearMap.continuous_finiteWeightedAverage",
       "QuantumTheory.LinearResponse.continuous_heisenbergEvolution_of_continuous",
       "QuantumTheory.LinearResponse.heisenbergEvolution_eq_add_integral_of_vonNeumann_source",
       "QuantumTheory.LinearResponse.heisenbergEvolution_heisenbergEvolution",
@@ -171913,7 +172039,6 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_of_vonNeumann",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.uniformPotentialBound_nonneg",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_average_operators",
       "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_impurity_lie_le"
     ],
     "crossModuleDirectWrapper": false,
@@ -172996,12 +173121,12 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "LinearMap.continuous_finiteWeightedAverage",
       "QuantumTheory.LinearResponse.continuous_heisenbergEvolution",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_average_operators"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -174939,10 +175064,10 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "QuantumTheory.Transport.regularizedBornRate_eq_inv_normSq",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_apply_eigenvector",
       "QuantumTheory.Transport.spectralParameterOfRegulator_im",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_secondMoment_of_diagonal",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornRate_eq_inv_normSq"
+      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_secondMoment_of_diagonal"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -175033,10 +175158,10 @@
     "dependents": [],
     "dependencies": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.retardedAdvancedLadderCLM_apply",
+      "QuantumTheory.Transport.regularizedBornRate_eq_inv_normSq",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_apply_eigenvector",
       "QuantumTheory.Transport.star_spectralParameterOfRegulator",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_secondMoment_of_diagonal",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornRate_eq_inv_normSq"
+      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_secondMoment_of_diagonal"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -185601,15 +185726,84 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.tendsto_integral_regularizedBornRate",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornRate_eq_inv_normSq"
+      "QuantumTheory.Transport.regularizedBornRate_eq_inv_normSq",
+      "QuantumTheory.Transport.tendsto_integral_regularizedBornRate"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.tendsto_integral_regularizedBornRate",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornRate_eq_inv_normSq"
+      "QuantumTheory.Transport.regularizedBornRate_eq_inv_normSq",
+      "QuantumTheory.Transport.tendsto_integral_regularizedBornRate"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (hbar η E E' w : ℝ),\n  0 < hbar →\n    0 < η →\n      QuantumTheory.Transport.regularizedBornRate hbar η (E' - E) w =\n        2 * η * (Complex.normSq (↑E + ↑(hbar * η) * Complex.I - ↑E'))⁻¹ * w",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.regularizedBornRate_eq_inv_normSq",
+    "module": "LeanCondensedMatter.Transport.Analysis.BornTransitionRate",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hhbar",
+        "index": 5,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hη",
+        "index": 6,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The rate is twice the switching rate times the squared resolvent magnitude and weight.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_eq_neg_im_bornSelfEnergyOfRegulator",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_mul_eq_retardedAdvancedLadderCLM"
+    ],
+    "dependencies": [
+      "QuantumTheory.Transport.regularizedBornRate_eq_energyWidth"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_eq_neg_im_bornSelfEnergyOfRegulator",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_mul_eq_retardedAdvancedLadderCLM"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -187267,8 +187461,7 @@
       "QuantumTheory.Transport.spectralParameterOfRegulator_sub_real_ne_zero",
       "QuantumTheory.Transport.spectralParameter_im",
       "QuantumTheory.Transport.spectralResolvent_eq_integral_boundedEvolution",
-      "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornRate_eq_inv_normSq"
+      "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -187287,10 +187480,9 @@
       "QuantumTheory.Transport.spectralParameterOfRegulator_sub_real_ne_zero",
       "QuantumTheory.Transport.spectralParameter_im",
       "QuantumTheory.Transport.spectralResolvent_eq_integral_boundedEvolution",
-      "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornRate_eq_inv_normSq"
+      "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one"
     ],
-    "compiledConsumerCount": 15,
+    "compiledConsumerCount": 14,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -187421,8 +187613,7 @@
       "QuantumTheory.Transport.eigenbasisTransitionData_frequencyTerm_eq_lehmannResolventTerm",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.Transport.spectralParameter_re",
-      "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornRate_eq_inv_normSq"
+      "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -187431,10 +187622,9 @@
       "QuantumTheory.Transport.eigenbasisTransitionData_frequencyTerm_eq_lehmannResolventTerm",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.Transport.spectralParameter_re",
-      "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornRate_eq_inv_normSq"
+      "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -238015,6 +238205,7 @@
       "SecondQuantization.Fermionic.Transport.infiniteTimeAdiabaticResponse_eq_finiteLehmannTable_of_diagonal_oneBody"
     ],
     "dependencies": [
+      "OrthonormalBasis.inner_clm_mul_eq_sum",
       "QuantumTheory.DensityOperator.toNormalizedFunctional_apply",
       "QuantumTheory.LinearResponse.inner_heisenbergEvolution_of_eigenvectors",
       "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_lie",
@@ -311338,79 +311529,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (Y : Ω → ℝ → H →L[ℂ] H), (∀ (ω : Ω), Continuous (Y ω)) → Continuous fun s => ensemble.average fun ω => Y ω s",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_average_operators",
-    "module": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.2460212069._hygCtx._hyg.13",
-        "index": 4,
-        "implicit": true
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hY",
-        "index": 8,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_born_add_remainder",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_add_collisionIntegral_le"
-    ],
-    "dependencies": [
-      "LinearMap.tendsto_finiteWeightedAverage"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_born_add_remainder",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_add_collisionIntegral_le"
-    ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  {ι : Type u_3} [inst_4 : Fintype ι] (b : OrthonormalBasis ι ℂ H) (X : H →L[ℂ] H) (d : ι → ℂ),\n  (∀ (i : ι), X (b i) = d i • b i) →\n    ∀ (v : H),\n      inner ℂ v ((ensemble.secondMoment X) v) =\n        ∑ m, d m * ↑(∑ ω, ensemble.probability ω * ‖inner ℂ (b m) (↑(ensemble.impurityPotential ω) v)‖ ^ 2)",
     "standardAxioms": [
       "Classical.choice",
@@ -311632,77 +311750,6 @@
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (hbar η E E' w : ℝ),\n  0 < hbar →\n    0 < η →\n      QuantumTheory.Transport.regularizedBornRate hbar η (E' - E) w =\n        2 * η * (Complex.normSq (QuantumTheory.Transport.spectralParameterOfRegulator E (hbar * η) - ↑E'))⁻¹ * w",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornRate_eq_inv_normSq",
-    "module": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hhbar",
-        "index": 5,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hη",
-        "index": 6,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_eq_neg_im_bornSelfEnergyOfRegulator",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_mul_eq_retardedAdvancedLadderCLM"
-    ],
-    "dependencies": [
-      "QuantumTheory.Transport.regularizedBornRate_eq_energyWidth",
-      "QuantumTheory.Transport.spectralParameterOfRegulator_im",
-      "QuantumTheory.Transport.spectralParameterOfRegulator_re"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_eq_neg_im_bornSelfEnergyOfRegulator",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_mul_eq_retardedAdvancedLadderCLM"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
