@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge
@@ -276,7 +277,7 @@ private theorem norm_resummed_sub_column_le
     let c := inPlaneLadderSolvedVector r
     let d : (Fin 2 → ℂ) →ₗ[ℂ] V := j.comp (inPlaneLadderCLM r).toLinearMap -
       L.toLinearMap.comp j
-    ‖resummedLadderVertex L (isUnit_one_sub_of_norm_lt_one hsmall) (j (![1, 0] : Fin 2 → ℂ)) -
+    ‖Ring.inverse (1 - L) (j (![1, 0] : Fin 2 → ℂ)) -
       j c‖ ≤ (‖c 0‖ * ‖d ((![1, 0] : Fin 2 → ℂ))‖ +
         ‖c 1‖ * ‖d ((![0, 1] : Fin 2 → ℂ))‖) / (1 - ‖L‖) := by
   intro c d
@@ -284,7 +285,7 @@ private theorem norm_resummed_sub_column_le
   let t := (![0, 1] : Fin 2 → ℂ)
   let K := inPlaneLadderCLM r
   let Y := j b
-  let U := resummedLadderVertex L (isUnit_one_sub_of_norm_lt_one hsmall) Y
+  let U := Ring.inverse (1 - L) Y
   have hdec : c = c 0 • b + c 1 • t := by
     funext i
     fin_cases i <;> simp [b, t, Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -296,7 +297,8 @@ private theorem norm_resummed_sub_column_le
   have hc : j c = Y + j (K c) := by
     have h := congrArg j (inPlaneLadderSolvedVector_fixedPoint r hdet)
     exact h.trans (j.map_add _ _)
-  have hU : U = Y + L U := (eq_resummedLadderVertex_iff _ _ _ _).mp rfl
+  have hU : U = Y + L U :=
+    (ContinuousLinearMap.eq_inverse_one_sub_apply_iff L (isUnit_one_sub_of_norm_lt_one hsmall) Y U).mp rfl
   have hdiff : U - j c = L (U - j c) - d c := by
     change U - j c = L (U - j c) - (j (K c) - L (j c))
     rw [map_sub]
@@ -328,8 +330,8 @@ theorem norm_resummedFreeLadder_sub_bornDysonDressedSource_le_column_gaps
     let J := fun z => inPlaneCurrentOperator e v ((Matrix.planarRotationBlock z).transpose source)
     let gap := fun z => J (K z) - L (J z)
     let c := inPlaneLadderSolvedVector r
-    ∀ hsmall : ‖L‖ < 1,
-      ‖resummedLadderVertex L (isUnit_one_sub_of_norm_lt_one hsmall) (currentOperator source e v) -
+    ‖L‖ < 1 →
+      ‖Ring.inverse (1 - L) (currentOperator source e v) -
         finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
           source e v m energy η strength hbar pMax‖ ≤
         (‖c 0‖ * ‖gap ((![1, 0] : Fin 2 → ℂ))‖ +

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
@@ -372,14 +373,9 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
     ‖ensemble.connectedTwoGreenInsertionOfRegulators
         energyLeft regulatorLeft energyRight regulatorRight vertex -
       ensemble.freeGreenOfRegulator energyLeft regulatorLeft *
-        (resummedLadderVertex
-          (ensemble.retardedAdvancedLadderCLM
+        (Ring.inverse (1 - ensemble.retardedAdvancedLadderCLM
             (ensemble.freeGreenOfRegulator energyLeft regulatorLeft)
-            (ensemble.freeGreenOfRegulator energyRight regulatorRight))
-          (isUnit_one_sub_of_norm_lt_one
-            ((ensemble.norm_freeGreenLadder_le_uniformPotential_sq energyLeft regulatorLeft
-              energyRight regulatorRight hregLeft hregRight potentialBound hpotential).trans_lt hsmall))
-          vertex - vertex) *
+            (ensemble.freeGreenOfRegulator energyRight regulatorRight)) vertex - vertex) *
         ensemble.freeGreenOfRegulator energyRight regulatorRight‖ ≤
       (((|regulatorLeft|⁻¹) ^ 3 * potentialBound ^ 2) *
           ‖vertex‖ * ((|regulatorRight|⁻¹) ^ 2 * potentialBound) +
@@ -407,11 +403,11 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
       energyLeft regulatorLeft energyRight regulatorRight
       hregLeft hregRight potentialBound hpotential
   have hinvertible : IsUnit (1 - ladder) := isUnit_one_sub_of_norm_lt_one (hq.trans_lt hsmall)
-  let dressed := resummedLadderVertex ladder hinvertible vertex
-  let truncated := finiteLadderVertex ladder vertex 1
+  let dressed := Ring.inverse (1 - ladder) vertex
+  let truncated := (fun v : H →L[ℂ] H => vertex + ladder v)^[2] 0
   have htail : ‖truncated - dressed‖ ≤
       q ^ 2 / (1 - q) * ‖vertex‖ :=
-    norm_finiteLadderVertex_sub_resummedLadderVertex_le ladder hinvertible vertex q hq hsmall 1
+    ContinuousLinearMap.norm_iterate_affine_sub_inverse_one_sub_le ladder hinvertible vertex q hq hsmall 2
   rw [← sub_add_sub_cancel connected firstRung (freeLeft * (dressed - vertex) * freeRight)]
   refine (norm_add_le _ _).trans (add_le_add
     (ensemble.norm_connectedTwoGreen_sub_firstBornRung_le_cubic
@@ -422,7 +418,7 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
         freeLeft * (truncated - dressed) * freeRight := by
     dsimp only [firstRung]
     rw [← sub_mul, ← mul_sub, sub_sub_eq_add_sub, add_comm (ladder vertex)]
-    simp only [truncated, finiteLadderVertex, Function.iterate_succ_apply',
+    simp only [truncated, Function.iterate_succ_apply',
       Function.iterate_zero_apply, map_zero, add_zero]
   rw [hdiff]
   refine norm_mul₃_le.trans ?_
