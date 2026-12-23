@@ -161,8 +161,8 @@ theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
   rw [hprod]
   have hnum : Complex.I * ((c / 2 : ℝ) : ℂ) *
         ((g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) +
-      Complex.I * ((c / 2 : ℝ) : ℂ) *
-        (-(g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) =
+      (-(g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) *
+        (Complex.I * ((c / 2 : ℝ) : ℂ)) =
       -((c : ℂ) * (hbar : ℂ) * (η : ℂ)) := by
     push_cast
     linear_combination ((c : ℂ) * (hbar : ℂ) * (η : ℂ)) * Complex.I_sq
@@ -203,7 +203,7 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
       have hden : ContinuousAt den 0 := by dsimp [den]; fun_prop
       have hd0 : den 0 ≠ 0 := by simpa [den] using hd
       have hc := Complex.continuous_ofReal.continuousAt.comp
-        (ContinuousAt.div (continuousAt_const (c :=
+        (ContinuousAt.div (continuousAt_const (y :=
           -hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α))) hden hd0)
       simpa only [Function.comp_def, den, mul_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero] using
         hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
