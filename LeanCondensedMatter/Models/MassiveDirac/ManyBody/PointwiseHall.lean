@@ -1,4 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.TwoModeResponse
@@ -160,7 +161,8 @@ private theorem twoModeGibbsMarginal (eps : Fin 2 → ℝ) (beta mu : ℝ) (i : 
     SecondQuantization.Fermionic.fermionEnergy_eq_sum,
     Finset.sum_insert h01, Finset.sum_singleton,
     mul_add, Real.exp_add]
-  fin_cases i
+  have hi : i = 0 ∨ i = 1 := by fin_cases i <;> decide
+  rcases hi with rfl | rfl
   all_goals field_simp [h0, h1]
   all_goals simp only [sub_eq_add_neg, add_comm]
   all_goals ring
@@ -195,7 +197,9 @@ theorem pointwiseGrandCanonicalFockHallResponse_eq_lehmann
     simpa [f, SecondQuantization.Common.thermalOccupation,
       SecondQuantization.Common.Statistics.zetaInt_fermion] using twoModeGibbsMarginal eps beta mu i
   exact twoModeFockHallKuboResponse_eq_oneBodyTable eps p f (by linarith [hm 0, hm 1])
-    _ _ hbar hhbar _ _ eta heta
+    _ _ hbar hhbar (eigenbasisGibbsProbability_nonneg E beta)
+    (hasSum_eigenbasisGibbsProbability E beta (eigenbasisGibbsSummable_of_finite E beta))
+    eta heta
 
 /-- The normalized many-body Gibbs response yields Fermi--Dirac band occupations, without
 normalizing them as one-particle probabilities. No global infinite-volume Gibbs state is used. -/
