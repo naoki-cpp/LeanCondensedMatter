@@ -73,7 +73,7 @@ private theorem axesCorners_sum_second (i j : Fin 3) :
   fin_cases i <;> fin_cases j <;>
     norm_num [Fin.sum_univ_two, Fin.sum_univ_three, cornerDirection,
       cornerSigns, cornerSign, signedAxisDirection, div_eq_mul_inv] <;>
-    field_simp [h, ← pow_two] <;> simp [sqrtThreeSq]
+    field_simp [h, ← pow_two] <;> norm_num [sqrtThreeSq]
 
 /-- A constant nonnegative rate gives explicit zeroth, first, and second
 collision moments on the equally weighted 120-label angular grid. -/
@@ -111,7 +111,7 @@ private lemma mixH (data : AngularKernelMoments AxesCornersLabel)
     have hsq : (↑(Real.sqrt 3) : ℂ) ^ 2 = 3 := by exact_mod_cast sqrtThreeSq
     fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;> fin_cases c <;>
       norm_num [axesCornersDirection, cornerDirection, cornerSigns, cornerSign, orbitalHamiltonian] <;>
-      field_simp [hz, ← pow_two] <;> ring_nf <;> norm_num [hsq]
+      field_simp [hz, ← pow_two] <;> ring_nf <;> rw [hsq] <;> ring
 
 
 private theorem twice_entry (ℏ : ℝ) (H X : ComplexOrbitalMatrix) (i j : Fin 3) :
@@ -134,13 +134,13 @@ theorem axesCorners_sum_shellFeedbackProbe (data : AngularKernelMoments AxesCorn
     Matrix.sub_apply, Matrix.smul_apply, Complex.real_smul, twice_entry,
     Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   rw [Fintype.sum_sum_type]
-  simp only [Fintype.sum_prod_type, mixH, Finset.sum_const, Finset.card_univ,
+  simp only [Fintype.sum_prod_type, mixH, hd, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul]
   fin_cases axis <;> fin_cases i <;> fin_cases j <;>
     norm_num [Fin.sum_univ_three, Fin.sum_univ_two, cartesianAngularMomentum,
       Matrix.cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply,
       orbitalRate_eq, cornerSigns, cornerSign, AxesCornersLabel, div_eq_mul_inv] <;>
-    push_cast <;> ring
+    push_cast <;> simp only [← inv_pow] <;> ring
 
 /-- A concrete positive constant-rate shell has the exact matrix centering
 needed by the two-mode energy-drop estimate. -/
