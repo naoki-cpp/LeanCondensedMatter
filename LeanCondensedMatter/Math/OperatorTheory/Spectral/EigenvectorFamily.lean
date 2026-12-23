@@ -213,18 +213,13 @@ theorem exists_diagonal_hilbertBasis
     (hcompact : IsCompactOperator T) (hself : IsSelfAdjoint T) :
     ∃ (u : Set H) (b : HilbertBasis u ℂ H) (w : u → ℝ),
       ∀ i, T (b i) = (w i : ℂ) • b i := by
-  classical
-  obtain ⟨u, b, j, -, hb_j, hker⟩ :=
+  obtain ⟨u, b, j, hj, hb, hker⟩ :=
     exists_hilbertBasis_extension_eigenvectorFamily hcompact hself.isSymmetric
-  have heigen (x : u) : ∃ c : ℝ, T (b x) = (c : ℂ) • b x := by
-    by_cases hx : x ∈ Set.range j
-    · rcases hx with ⟨a, rfl⟩
-      refine ⟨a.1.1, ?_⟩
-      rw [hb_j]
-      exact apply_eigenvectorFamily hcompact a
-    · refine ⟨0, ?_⟩
-      simpa using hker x hx
-  choose w hw using heigen
-  exact ⟨u, b, w, hw⟩
+  refine ⟨u, b, Function.extend j (fun a => a.1.1) 0, fun x => ?_⟩
+  by_cases hx : x ∈ Set.range j
+  · obtain ⟨a, rfl⟩ := hx
+    rw [hj.extend_apply, hb]
+    exact apply_eigenvectorFamily hcompact a
+  · simpa [Function.extend_apply' _ _ _ hx] using hker x hx
 
 end ContinuousLinearMap
