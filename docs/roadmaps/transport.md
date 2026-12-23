@@ -129,12 +129,15 @@ internal moment but not with continuum angular momentum.
   The negative transpose law concerns the one-particle Gibbs **displacement**
   responses, not the [fixed bond-flux channel](../../LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteOrbitalResponse.lean)
   on the full fermionic Fock space.
-- **Open selection rule.** In the basis `(0pₓ,0pᵧ,1pₓ,1pᵧ)`, lift
-  `diag(1,−1,1,−1)` to Fock space by changing the sign of each occupied
-  `pᵧ` orbital. Show that it preserves the Hamiltonian and charge source
-  but negates the orbital flux. Prove the mixed retarded kernel vanishes
-  at every lag in invariant states. For a field-dependent flux also check
-  the contact; reciprocity alone does not prove a nonzero response.
+- **Orbital sign selection rule.** The unitary `diag(1,−1,1,−1)` in the
+  two-site orbital basis preserves the orbital-diagonal hopping and the charge
+  source but negates the outgoing orbital flux. Its existing exterior lift
+  gives zero mixed retarded kernel at every pair of times in any invariant
+  Fock state, including the Gibbs state. The fixed-observable contact is zero
+  by construction. Separately, the one-particle Gibbs displacement-force
+  coefficients vanish with their actual induced contacts at positive switching
+  rate. The negative Onsager transpose alone does not imply either zero;
+  orbital-mixing hopping need not respect this selection rule.
 - **Continuum angular momentum.** For [`L_z = X P_y − Y P_x`](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/Orbital.lean)
   and a multiplication localizer `M = N(df)` commuting with both positions on a common
   invariant domain, `[M,L_z] = X[M,P_y] − Y[M,P_x]`. Given a velocity

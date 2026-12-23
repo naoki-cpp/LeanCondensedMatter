@@ -1,7 +1,9 @@
 import LeanCondensedMatter.Models.OrbitalTransport.TwoSite
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.QuantumTheory.Dynamics.Free
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Symmetry
+import LeanCondensedMatter.QuantumTheory.Gibbs.State
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Finite
 import Mathlib.Analysis.Matrix.Hermitian
 import Mathlib.Tactic.NormNum
 
@@ -55,6 +57,81 @@ noncomputable def orbitalChargeResponseChannel (hoppingStrength : ℝ) :
   ResponseChannel.fixed
     (finiteSecondQuantization ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (outgoingBondFlux hoppingStrength 0)))
     (finiteSecondQuantization ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (chargeBondSource hoppingStrength)))
+
+private abbrev orbitalBasis := Common.finiteHilbertOrthonormalBasis (Config := Fin 4)
+
+/-- On exterior degrees the one-particle sign acts on each occupied orbital.
+The definition is the existing unitary exterior lift, including vacuum. -/
+noncomputable def orbitalFockParity : OrbitalFock ≃ₗᵢ[ℂ] OrbitalFock :=
+  finiteHilbertMap orbitalBasis orbitalBasis orbitalParity
+
+private theorem orbitalFockParity_conj
+    (A B : OneParticleSpace →L[ℂ] OneParticleSpace)
+    (h : orbitalParity.conjStarAlgEquiv A = B) :
+    orbitalFockParity.conjStarAlgEquiv (finiteSecondQuantization A) = finiteSecondQuantization B := by
+  have hAB (x : OneParticleSpace) : orbitalParity (A x) = B (orbitalParity x) := by
+    have h' := congrArg (fun D : OneParticleSpace →L[ℂ] OneParticleSpace => D (orbitalParity x)) h
+    rw [LinearIsometryEquiv.conjStarAlgEquiv_apply_apply, LinearIsometryEquiv.symm_apply_apply] at h'
+    exact h'
+  exact finiteHilbertMap_conj_dGamma_of_basis orbitalBasis.toBasis orbitalBasis
+    LinearMap.id (fun _ => rfl) orbitalParity orbitalParity.toLinearEquiv.toLinearMap
+    (by ext; rfl) A.toLinearMap B.toLinearMap hAB
+
+private theorem orbitalFockParity_hamiltonian (Δ t : ℝ) :
+    orbitalFockParity.conjStarAlgEquiv (orbitalFreeSystem Δ t).hamiltonian.1 =
+      (orbitalFreeSystem Δ t).hamiltonian.1 :=
+  orbitalFockParity_conj _ _ (orbitalParity_hamiltonian Δ t)
+
+/-- The actual mixed fixed-observable retarded kernel is zero at every pair
+of times in any state invariant under the Fock orbital-sign symmetry. -/
+theorem orbitalChargeResponseChannel_retardedKernel_eq_zero
+    (Δ t : ℝ) (expectation : NormalizedFunctional (OrbitalFock →L[ℂ] OrbitalFock))
+    (hω : ∀ A : OrbitalFock →L[ℂ] OrbitalFock, expectation (orbitalFockParity.conjStarAlgEquiv A) = expectation A)
+    (τ s : ℝ) :
+    (orbitalChargeResponseChannel t).retardedKernel (freePropagatorGroup (orbitalFreeSystem Δ t))
+      (orbitalFreeSystem Δ t).hbar expectation τ s = 0 := by
+  let channel := orbitalChargeResponseChannel t
+  let U := freePropagatorGroup (orbitalFreeSystem Δ t)
+  let Φ := orbitalFockParity.conjStarAlgEquiv
+  have hU := freePropagatorGroup_fixed_of_hamiltonian_fixed (orbitalFreeSystem Δ t)
+    Φ (orbitalFockParity_hamiltonian Δ t)
+  have hA : Φ channel.measured = -channel.measured := by
+    change Φ (finiteSecondQuantization ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (outgoingBondFlux t 0))) =
+      -(finiteSecondQuantization ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (outgoingBondFlux t 0)))
+    rw [← map_neg]
+    exact orbitalFockParity_conj _ _ (orbitalParity_outgoingBondFlux t)
+  have hB : Φ channel.source = channel.source := orbitalFockParity_conj _ _ (orbitalParity_chargeBondSource t)
+  have h := commutatorSusceptibility_symmetry U Φ hU
+    (orbitalFreeSystem Δ t).hbar expectation hω channel.measured channel.source τ s
+  rw [hA, hB] at h
+  have hz : commutatorSusceptibility U (orbitalFreeSystem Δ t).hbar
+      expectation channel.measured channel.source τ s = 0 := by
+    apply CharZero.neg_eq_self_iff.mp
+    simpa only [commutatorSusceptibility, map_neg, neg_lie, mul_neg] using h
+  simp only [ResponseChannel.retardedKernel, retardedSusceptibility, hz, ite_self]
+
+/-- In the full Gibbs state the symmetry is derived from the actual
+one-particle Hamiltonian. The fixed measurement has no contact by definition;
+the separately modeled displacement contacts are treated in the one-particle model. -/
+theorem orbitalChargeResponseChannel_causalResponse_gibbs_eq_zero
+    (Δ t β : ℝ) (f : ℝ → ℝ) (τ : ℝ) :
+    let sys := orbitalFreeSystem Δ t
+    (orbitalChargeResponseChannel t).causalResponse (freePropagatorGroup sys) sys.hbar
+      (QuantumTheory.gibbsState sys.hamiltonian β).toNormalizedFunctional f τ = 0 := by
+  intro sys
+  let ρ := QuantumTheory.gibbsState sys.hamiltonian β
+  have hρ : orbitalFockParity.conjStarAlgEquiv ρ.op = ρ.op :=
+    QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed sys.hamiltonian β
+      orbitalFockParity.conjStarAlgEquiv
+      orbitalFockParity.toContinuousLinearEquiv.conjContinuousAlgEquiv.continuous
+      (orbitalFockParity_hamiltonian Δ t)
+  have hK := orbitalChargeResponseChannel_retardedKernel_eq_zero Δ t ρ.toNormalizedFunctional
+    (ρ.expectation_conjStarAlgEquiv_of_fixed orbitalFockParity hρ) τ
+  change (orbitalChargeResponseChannel t).causalResponse (freePropagatorGroup sys) sys.hbar
+    ρ.toNormalizedFunctional f τ = 0
+  rw [ResponseChannel.causalResponse]
+  simp only [hK, mul_zero, intervalIntegral.integral_zero, zero_add]
+  exact ResponseChannel.fixed_contactExpectation _ _ _ _ _
 
 end
 end SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse

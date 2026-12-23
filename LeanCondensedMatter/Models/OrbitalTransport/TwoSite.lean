@@ -3,6 +3,7 @@ import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean
 import LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Symmetry
 import LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal
 import LeanCondensedMatter.Transport.OnsagerCasimir
 import Mathlib.Analysis.CStarAlgebra.Matrix
@@ -345,6 +346,142 @@ theorem orbitalChargeForceResponse_eq_neg_reverse
   have h := data.displacementForceResponse_reverse volume ω η hη () 1 0
   change R 1 0 = Complex.ofReal ((-1 : ℝ) * 1) * R 0 1 at h
   simpa only [mul_one, Complex.ofReal_neg, Complex.ofReal_one, neg_one_mul] using h
+
+private def orbitalSign (i : Fin 4) : ℂ := if i = 0 ∨ i = 2 then 1 else -1
+
+/-- The unitary sign change of both $p_y$ orbitals, leaving the $p_x$ orbitals fixed. -/
+noncomputable def orbitalParity : OneParticleSpace ≃ₗᵢ[ℂ] OneParticleSpace :=
+  LinearIsometryEquiv.piLpCongrRight (p := 2)
+    (fun i : Fin 4 => if i = 0 ∨ i = 2 then LinearIsometryEquiv.refl ℂ ℂ
+      else LinearIsometryEquiv.neg ℂ)
+
+private theorem orbitalParity_apply (x : OneParticleSpace) (i : Fin 4) :
+    orbitalParity x i = orbitalSign i * x i := by
+  simp only [orbitalParity, LinearIsometryEquiv.piLpCongrRight_apply]
+  change (if i = 0 ∨ i = 2 then LinearIsometryEquiv.refl ℂ ℂ
+    else LinearIsometryEquiv.neg ℂ) (x i) = _
+  unfold orbitalSign
+  split <;> simp_all
+
+private theorem orbitalParity_conj_toEuclideanCLM (A B : OrbitalMatrix)
+    (h : ∀ i j, orbitalSign i * A i j = B i j * orbitalSign j) :
+    orbitalParity.conjStarAlgEquiv ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) A) =
+      (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) B := by
+  apply ContinuousLinearMap.ext
+  intro y
+  obtain ⟨x, rfl⟩ := orbitalParity.surjective y
+  rw [LinearIsometryEquiv.conjStarAlgEquiv_apply_apply,
+    LinearIsometryEquiv.symm_apply_apply]
+  apply PiLp.ext
+  intro i
+  rw [orbitalParity_apply]
+  change orbitalSign i * (∑ j, A i j * x j) = ∑ j, B i j * orbitalParity x j
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun j _ => by
+    rw [orbitalParity_apply, ← mul_assoc, h i j, mul_assoc]
+
+/-- The crystal field and orbital-preserving hopping are even under the unitary orbital sign. -/
+theorem orbitalParity_hamiltonian (Δ t : ℝ) :
+    orbitalParity.conjStarAlgEquiv ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (hamiltonian Δ t)) =
+      (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (hamiltonian Δ t) := by
+  apply orbitalParity_conj_toEuclideanCLM
+  intro i j
+  fin_cases i <;> fin_cases j <;> simp [orbitalSign, hamiltonian, crystalField, hopping]
+
+/-- The real orbital-sign symmetry preserves the charge source because
+the hopping does not mix `p_x` with `p_y`. -/
+theorem orbitalParity_chargeBondSource (t : ℝ) :
+    orbitalParity.conjStarAlgEquiv ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (chargeBondSource t)) =
+      (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (chargeBondSource t) := by
+  apply orbitalParity_conj_toEuclideanCLM
+  intro i j
+  fin_cases i <;> fin_cases j <;>
+    simp [orbitalSign, chargeBondSource, heisenbergDerivation_apply, heisenbergScale,
+      LieRing.of_associative_ring_bracket, hopping,
+      chargeProjectorZero]
+
+/-- Orbital bond flux is odd under the same unitary orbital sign. -/
+theorem orbitalParity_outgoingBondFlux (t : ℝ) :
+    orbitalParity.conjStarAlgEquiv ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (outgoingBondFlux t 0)) =
+      -((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (outgoingBondFlux t 0)) := by
+  rw [← map_neg]
+  apply orbitalParity_conj_toEuclideanCLM
+  intro i j
+  fin_cases i <;> fin_cases j <;>
+    simp [orbitalSign, outgoingBondFlux, heisenbergDerivation_apply, heisenbergScale,
+      LieRing.of_associative_ring_bracket, hopping,
+      localOrbitalMoment_entries]
+
+private theorem orbitalParity_charge :
+    orbitalParity.conjStarAlgEquiv (displacement 0).1 = (displacement 0).1 := by
+  apply orbitalParity_conj_toEuclideanCLM
+  intro i j
+  fin_cases i <;> fin_cases j <;> simp [orbitalSign, displacementMatrix, chargeProjectorZero]
+
+private theorem orbitalParity_orbital :
+    orbitalParity.conjStarAlgEquiv (displacement 1).1 = -(displacement 1).1 := by
+  change orbitalParity.conjStarAlgEquiv ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (displacementMatrix 1)) =
+    -((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (displacementMatrix 1))
+  rw [← map_neg]
+  apply orbitalParity_conj_toEuclideanCLM
+  intro i j
+  fin_cases i <;> fin_cases j <;>
+    simp [orbitalSign, displacementMatrix, localOrbitalMoment_entries]
+
+/-- The orbital-preserving two-site Gibbs model has no mixed orbital-charge
+displacement-force response at positive switching rate. The unitary that flips
+the sign of each `p_y` component fixes the Hamiltonian and charge displacement
+while reversing the orbital displacement. This vanishing includes the
+source-induced contact; the negative Onsager exchange by itself would not
+imply vanishing. Orbital-mixing hopping is not covered. -/
+theorem orbitalChargeForceResponse_eq_zero
+    (Δ t β : ℝ) (volume : PositiveVolume) (ω η : ℝ) (hη : 0 < η) :
+    let data := reciprocityData Δ t β
+    let sys := data.system ()
+    let R := fun i j =>
+      (ResponseChannel.ofDisplacement sys.hbar sys.hamiltonian.1
+        (data.observable () i).1 (data.observable () j).1 1).infiniteTimeAdiabaticResponse
+        (freePropagatorGroup sys) sys.hbar (data.density ()).toNormalizedFunctional ω η /
+          (volume.volume : ℂ)
+    R 1 0 = 0 ∧ R 0 1 = 0 := by
+  intro data sys R
+  let ρ := gibbsState (system Δ t).hamiltonian β
+  let Φ := orbitalParity.conjStarAlgEquiv
+  let U := freePropagatorGroup (system Δ t)
+  let A := (displacement 1).1
+  let B := (displacement 0).1
+  have hH : Φ (system Δ t).hamiltonian.1 = (system Δ t).hamiltonian.1 :=
+    orbitalParity_hamiltonian Δ t
+  have hρ : Φ ρ.op = ρ.op :=
+    gibbsState_op_fixed_of_hamiltonian_fixed (system Δ t).hamiltonian β Φ
+      orbitalParity.toContinuousLinearEquiv.conjContinuousAlgEquiv.continuous hH
+  have hU := freePropagatorGroup_fixed_of_hamiltonian_fixed (system Δ t) Φ hH
+  have hA : Φ A = -A := orbitalParity_orbital
+  have hB : Φ B = B := orbitalParity_charge
+  have hK (τ s : ℝ) :
+      commutatorSusceptibility U (system Δ t).hbar ρ.toNormalizedFunctional A B τ s = 0 := by
+    have h := commutatorSusceptibility_symmetry U Φ hU (system Δ t).hbar
+      ρ.toNormalizedFunctional (ρ.expectation_conjStarAlgEquiv_of_fixed orbitalParity hρ) A B τ s
+    rw [hA, hB] at h
+    apply CharZero.neg_eq_self_iff.mp
+    simpa only [commutatorSusceptibility, map_neg, neg_lie, mul_neg] using h
+  have hχ : adiabaticFrequencyDomainSusceptibility U (system Δ t).hbar
+      ρ.toNormalizedFunctional A B ω η = 0 := by
+    simp only [adiabaticFrequencyDomainSusceptibility,
+      adiabaticFrequencySusceptibilityIntegrand, retardedSusceptibility, hK, ite_self,
+      mul_zero, MeasureTheory.integral_zero]
+  have hR : R 1 0 = 0 := by
+    dsimp only [R]
+    rw [ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement _ _
+      (isStationary_toNormalizedFunctional_of_commute_hamiltonian sys (data.density ())
+        (data.density_stationary ())) _ _ _ _ hη]
+    change (-(Complex.I * (ω : ℂ) - (η : ℂ)) *
+      adiabaticFrequencyDomainSusceptibility U (system Δ t).hbar
+        ρ.toNormalizedFunctional A B ω η) / (volume.volume : ℂ) = 0
+    rw [hχ, mul_zero, zero_div]
+  have hreverse : R 1 0 = -R 0 1 :=
+    orbitalChargeForceResponse_eq_neg_reverse Δ t β volume ω η hη
+  exact ⟨hR, neg_eq_zero.mp (hreverse.symm.trans hR)⟩
 
 end Reciprocity
 
