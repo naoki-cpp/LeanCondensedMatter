@@ -92,8 +92,14 @@ or a single energy pole requires a different benchmark.
   current correlator in Eq. (A2). Antisymmetrizing the vertices before division by the
   complex energy transfer `z` removes the apparent pole at zero. The punctured limit
   includes retarded approaches `Im z > 0` and recovers exactly the finite Hall benchmark.
-  No simultaneous grid/regulator limit, Matsubara continuation, or many-body reduction
-  is used.
+  With `Δₘ² = minimumEnergySq m > 0`, the same two-pole identity gives a uniform
+  `O(‖z‖²)` discrepancy from the finite dc quadrature for `0 < ‖z‖` and
+  `‖z‖² ≤ 2 Δₘ²`, independently of the number of midpoint samples.
+  `tendsto_regularizedFiniteInterbandHall` therefore allows simultaneous refinement
+  and regulator removal along a common filter. Its inner-phase specialization
+  `tendsto_regularizedFiniteInterbandHall_inner` gives `±e²/h` with the mass sign.
+  This uses a fixed gapped, half-filled model and the interband formula; it is not a
+  gap-closing limit, Matsubara continuation, or a general many-body Kubo reduction.
   Rounding the midpoint sum cannot serve as either proof: at `m = −1, N = 1`
   the existing formula gives `−π`.
 - **Bernevig–Hughes–Zhang.** In the [decoupled lattice model](https://arxiv.org/pdf/cond-mat/0611399#page=6)
