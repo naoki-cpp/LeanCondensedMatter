@@ -77,10 +77,12 @@ theorem metallicFermiShell (m a ε : ℝ) (hm : 0 < m) (ha : 0 < a) (hε : 0 < �
     cases b <;> simp only [bandSign_lower, bandSign_upper] <;> linear_combination hk2
   · change HasDerivAt (fun x : ℝ => x ^ 2 / (2 * m) + bandSign b * a * x) (K / m) r
     rw [← hd]
-    convert ((((hasDerivAt_id r).pow 2).div_const (2 * m)).add
-      ((hasDerivAt_id r).const_mul (bandSign b * a))) using 1
-    field_simp [hm.ne']
-    ring
+    have hp : HasDerivAt (fun x : ℝ => x^2) (2*r) r := by
+      simpa using hasDerivAt_pow 2 r
+    have he : (2*r)/(2*m) = r/m := by ring
+    have h := (hp.div_const (2*m)).add (hasDerivAt_const_mul (x := r) (bandSign b*a))
+    rw [he] at h
+    exact h
 
 private def cs : Fin 4 → ℝ := ![1, 0, -1, 0]
 private def sn : Fin 4 → ℝ := ![0, 1, 0, -1]
@@ -107,6 +109,7 @@ private theorem proj_eq_bandProjector (m a r : ℝ) (ha : 0 < a) (hr : 0 < r)
   have hY : (↑(bandSign b) / ↑(a*r) : ℂ) * ↑(a*(r*cs q)) = ↑(bandSign b*cs q) := by
     exact_mod_cast (show (bandSign b / (a*r)) * (a*(r*cs q)) = bandSign b*cs q by
       field_simp [ha.ne', hr.ne'])
+  push_cast at hX hY
   simp [proj, Pi.smul_apply, rashbaPauliCoefficients, hX, hY, sub_eq_add_neg]
 
 private def angularRung (s v c : ℝ) : PauliMatrix :=
@@ -200,8 +203,9 @@ theorem isotropicFermiShell_transverseTrace (m a ε c : ℝ)
       (c : ℂ) • pauliY) * A) = 0 := by
   have hc := (isotropicFermiShell_vertex_cancellation m a ε c hm hε).mp hfixed
   subst c
-  norm_num [Matrix.trace, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul,
-    Fin.sum_univ_two, pauliX, pauliY, pauliZ]
+  dsimp only
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Fin.sum_univ_two]
+  norm_num [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, pauliX, pauliY, pauliZ]
   ring
 
 end
