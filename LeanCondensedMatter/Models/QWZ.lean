@@ -1369,7 +1369,7 @@ theorem normalized_south_iff_corner_negative {k : ℝ × ℝ}
   have he := energy_pos hgap k
   change (sin k.1 / _ = 0 ∧ sin k.2 / _ = 0 ∧ northMass m k / _ = -1) ↔
     _ ∧ _ ∧ northMass m k < 0
-  simp only [div_eq_zero_iff, he.ne', or_false, div_eq_iff he.ne', neg_one_mul]
+  simp only [div_eq_iff he.ne', zero_mul, neg_one_mul]
   constructor
   · rintro ⟨hx, hy, hz⟩
     have hc := (transverse_zero_iff_corner hk).mp ⟨hx, hy⟩
