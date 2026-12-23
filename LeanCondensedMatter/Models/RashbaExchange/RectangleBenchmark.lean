@@ -108,22 +108,26 @@ private theorem twice_forwardAmplitude_eq (u v : Site) (a b : Fin 2) :
   · subst v
     fin_cases a <;> fin_cases b <;>
       norm_num [realSpaceRashbaForwardAmplitude, referenceForwardEntry, Matrix.one_apply, InternalSpace.pauliZ]
-  · simp only [realSpaceRashbaForwardAmplitude, ofLex_toLex, huv, if_false, rectangularRashbaBonds,
-        referenceForwardEntry]
-    split
+  · by_cases hb : ((ofLex u).1.val = (ofLex v).1.val + 1 ∧ (ofLex u).2 = (ofLex v).2) ∨
+        ((ofLex u).1 = (ofLex v).1 ∧ (ofLex u).2.val = (ofLex v).2.val + 1)
     · fin_cases a <;> fin_cases b <;>
-        norm_num [rashbaBondBlock, params, geometry, Matrix.one_apply, InternalSpace.pauliX,
+        norm_num [realSpaceRashbaForwardAmplitude, referenceForwardEntry, rectangularRashbaBonds,
+          huv, hb, rashbaBondBlock, params, geometry, Matrix.one_apply, InternalSpace.pauliX,
           InternalSpace.pauliY, Prod.fst_sub, Prod.snd_sub, Complex.I_mul_I] <;>
-        ring_nf <;> simp [Complex.I_sq] <;> ring
-    · simp
+        ring_nf <;> try simp [Complex.I_sq] <;> ring
+    · simp [realSpaceRashbaForwardAmplitude, rectangularRashbaBonds, referenceForwardEntry, huv, hb]
+
 
 /-- The certificate's reference matrix is exactly twice the realized hopping,
 including reverse conjugation and the full onsite term. -/
 theorem twice_hopping_amplitude_eq (u v : Site) (a b : Fin 2) :
     2 * hopping.amplitude (toLex (u, a)) (toLex (v, b)) =
       referenceForwardEntry u v a b + star (referenceForwardEntry v u b a) := by
-  rw [hopping, realSpaceRashbaHopping, LinearMap.ofFiniteAmplitudes_apply]
+  let A : Matrix (SpinfulMode Site) (SpinfulMode Site) ℂ :=
+    realSpaceRashbaForwardAmplitude geometry (rectangularRashbaBonds params 1 1) (fun _ => 4) (fun _ => 1 / 2)
+  rw [hopping, realSpaceRashbaHopping, LinearMap.ofFiniteAmplitudes_apply (A + star A) _ _]
   simp only [Matrix.add_apply, Matrix.star_apply, mul_add]
+  dsimp only [A]
   rw [← twice_forwardAmplitude_eq u v a b, ← twice_forwardAmplitude_eq v u b a]
   simp [mul_comm]
 
@@ -138,7 +142,8 @@ theorem chargeSourceX_amplitude_eq (u v : Site) (a b : Fin 2) :
         (fun k : SpinfulMode Site => ((geometry (ofLex k).1).1 : ℂ))⁆
       (Finsupp.single (toLex (v, b)) 1) (toLex (u, a))) = _
   rw [Finsupp.lie_diagonalOperator_single_apply]
-  simp [ConservationLaw.heisenbergScale, geometry, LinearMap.amplitude] <;> ring
+  simp [ConservationLaw.heisenbergScale, geometry, LinearMap.amplitude]
+  ring
 
 /-- Entry of the centered spin displacement in the site-spin basis. -/
 theorem spinDisplacementY_amplitude_eq (u v : Site) (a b : Fin 2) :
