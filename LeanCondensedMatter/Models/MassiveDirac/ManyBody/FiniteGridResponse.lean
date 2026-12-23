@@ -31,7 +31,7 @@ open scoped BigOperators
 
 noncomputable section
 
-variable {Grid : Type*} [Fintype Grid] [DecidableEq Grid]
+variable {Grid : Type*} [Fintype Grid]
 
 local notation "Spinor" => EuclideanSpace ℂ (Fin 2 × Grid)
 local notation "Operator" => Spinor →L[ℂ] Spinor
@@ -41,21 +41,27 @@ one-body sample potential, with the clean symbol from
 [Ado et al., Eq. (1a)](https://arxiv.org/pdf/1504.03658#page=2).
 The potential need not be momentum diagonal. -/
 def finiteGridHamiltonian (px py : Grid → ℝ) (v m : ℝ)
-    (V : Operator) : Operator :=
-  Matrix.toEuclideanCLM (Matrix.blockDiagonal (fun k => hamiltonian v m (px k) (py k))) + V
+    (V : Operator) : Operator := by
+  classical
+  exact Matrix.toEuclideanCLM (n := Fin 2 × Grid) (𝕜 := ℂ)
+    (Matrix.blockDiagonal (fun k => hamiltonian v m (px k) (py k))) + V
 
 /-- The measured or source current, repeated at each sampled momentum. -/
-def finiteGridCurrent (direction : Fin 2) (e v : ℝ) : Operator :=
-  Matrix.toEuclideanCLM (Matrix.blockDiagonal (fun _ : Grid => current direction e v))
+def finiteGridCurrent (direction : Fin 2) (e v : ℝ) : Operator := by
+  classical
+  exact Matrix.toEuclideanCLM (n := Fin 2 × Grid) (𝕜 := ℂ)
+    (Matrix.blockDiagonal (fun _ : Grid => current direction e v))
 
 theorem finiteGridHamiltonian_isSelfAdjoint (px py : Grid → ℝ) (v m : ℝ)
     (V : Operator) (hV : IsSelfAdjoint V) :
     IsSelfAdjoint (finiteGridHamiltonian px py v m V) := by
+  classical
   apply IsSelfAdjoint.add _ hV
-  change star (Matrix.toEuclideanCLM (Matrix.blockDiagonal
-    (fun k => hamiltonian v m (px k) (py k)))) = _
+  let op := Matrix.toEuclideanCLM (n := Fin 2 × Grid) (𝕜 := ℂ)
+  change star (op (Matrix.blockDiagonal (fun k => hamiltonian v m (px k) (py k)))) =
+    op (Matrix.blockDiagonal (fun k => hamiltonian v m (px k) (py k)))
   rw [← map_star]
-  apply congrArg Matrix.toEuclideanCLM
+  apply congrArg op
   change (Matrix.blockDiagonal (fun k => hamiltonian v m (px k) (py k))).conjTranspose = _
   rw [Matrix.blockDiagonal_conjTranspose]
   exact congrArg Matrix.blockDiagonal (funext fun k => hamiltonian_isHermitian v m (px k) (py k))
@@ -164,12 +170,21 @@ theorem finiteGridFockConductivity_eq_finiteTable
   let hH := finiteGridHamiltonian_isSelfAdjoint px py v m V hV
   let one := energySystem b H hH hbar hhbar
   let U := b.repr.conjStarAlgEquiv
-  unfold finiteGridFockConductivity
-  rw [finiteVolumeConductivity_finiteGrandCanonicalGibbs_eq_finiteTable
-    vol one (quadraticSystem one) rfl rfl ε (energySystem_apply b H hH hbar hhbar ε hε)
-    β μ (U (finiteGridCurrent measured e v)) (U (finiteGridCurrent source e v)) (U C) ω η hη]
-  congr 1
-  simp only [oneBodyLehmannTable, finiteGridConductivityTable, U, inner_energyCoordinates]
+  let A := U (finiteGridCurrent measured e v)
+  let B := U (finiteGridCurrent source e v)
+  let D := U C
+  let f := SecondQuantization.Common.thermalOccupation .fermion (fun j => ε j - μ) β
+  calc
+    _ = finiteConductivityTableValue vol one.hbar ω η
+        ⟨oneBodyLehmannTable ε f A B, ∑ i, inner ℂ (coordBasis i) (D (coordBasis i)) * (f i : ℂ)⟩ :=
+      finiteVolumeConductivity_finiteGrandCanonicalGibbs_eq_finiteTable
+        vol one (quadraticSystem one) rfl rfl ε (energySystem_apply b H hH hbar hhbar ε hε)
+        β μ A B D ω η hη
+    _ = _ := by
+      change finiteConductivityTableValue vol hbar ω η _ = _
+      congr 1
+      simp only [oneBodyLehmannTable, finiteGridConductivityTable, A, B, D, U, f,
+        inner_energyCoordinates]
 
 /-- A finite quenched average preserves the equality, using the same sample
 measure on both sides. The weight normalization and nonnegativity are data
@@ -245,7 +260,7 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_bastin
     β μ lower upper radius one (fun s => quadraticSystem (one s))
     (fun _ => rfl) (fun _ => rfl) ε hdiag A B D hb hr hgap hl hu ?_
   intro s
-  simpa only [A, B, D, U, oneBodyLehmannTable, finiteGridConductivityTable,
+  simpa only [A, B, D, U, one, energySystem, oneBodyLehmannTable, finiteGridConductivityTable,
     inner_energyCoordinates] using hstatic s
 
 end
