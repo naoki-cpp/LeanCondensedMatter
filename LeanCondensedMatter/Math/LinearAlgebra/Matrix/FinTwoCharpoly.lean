@@ -156,7 +156,9 @@ theorem tendsto_planarRotationBlock_mulVec
   have h : Continuous (fun x : (Fin 2 → S) × (Fin 2 → S) =>
       ((Matrix.planarRotationBlock x.1).mulVec x.2)) :=
     (continuous_planarRotationBlock.comp continuous_fst).matrix_mulVec continuous_snd
-  exact (h.tendsto (rung₀, coefficients₀)).comp (hrung.prodMk_nhds hcoefficients)
+  have hpair : Tendsto (fun a => (rung a, coefficients a)) l
+      (nhds (rung₀, coefficients₀)) := hrung.prodMk_nhds hcoefficients
+  simpa only [Function.comp_def] using (h.tendsto (rung₀, coefficients₀)).comp hpair
 
 /-- Convergence of planar coefficients propagates to the shifted determinant. -/
 theorem tendsto_det_one_sub_planarRotationBlock
@@ -168,6 +170,6 @@ theorem tendsto_det_one_sub_planarRotationBlock
       (nhds ((1 - Matrix.planarRotationBlock rung₀).det)) := by
   have h : Continuous (fun c : Fin 2 → S => (1 - planarRotationBlock c).det) :=
     (continuous_const.sub continuous_planarRotationBlock).matrix_det
-  exact (h.tendsto rung₀).comp hrung
+  simpa only [Function.comp_def] using (h.tendsto rung₀).comp hrung
 
 end Matrix
