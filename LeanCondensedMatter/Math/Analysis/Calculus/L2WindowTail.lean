@@ -45,7 +45,7 @@ private theorem sqrt_mass_restrict_le {R : Type*} [MeasurableSpace R] {μ : Meas
 are bounded by arbitrarily small multiples of a product with bounded L² masses. -/
 theorem tendsto_integral_of_window_tail_le_mul_norm
     {R T E V : Type*} [MeasurableSpace R] [NormedAddCommGroup E]
-    [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V]
+    [NormedAddCommGroup V] [NormedSpace ℝ V]
     (μ : Measure R) (L : Filter T) (K : T → R → V) (G A : T → R → E)
     (D : ℕ → Set R) (hD : ∀ n, MeasurableSet (D n))
     (B : ℝ) (hB : 0 ≤ B)
