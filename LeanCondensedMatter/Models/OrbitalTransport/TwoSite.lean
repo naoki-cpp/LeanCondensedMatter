@@ -251,8 +251,9 @@ theorem orbitalDisplacement_eq :
   have hP : chargeProjectorZero = Matrix.diagonal (![1, 1, 0, 0] : Fin 4 → ℂ) := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [chargeProjectorZero, Matrix.diagonal]
-  rw [LinearMap.symmetrizedProduct_eq_mul_of_commutes _ _
-    (siteProjector_commute_totalOrbital 0), hP]
+  have h := siteProjector_commute_totalOrbital 0
+  change Commute chargeProjectorZero (localOrbitalMoment 0 + localOrbitalMoment 1) at h
+  rw [LinearMap.symmetrizedProduct_eq_mul_of_commutes _ _ h, hP]
   simp only [localOrbitalMoment_entries, show (1 : Fin 2) ≠ 0 by decide, ite_false]
   ext i j
   simp only [Matrix.add_apply, Matrix.diagonal_mul]
