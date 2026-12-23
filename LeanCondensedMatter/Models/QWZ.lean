@@ -17,6 +17,7 @@ import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -606,6 +607,146 @@ negative of this function at exchanged coordinates. -/
 def northConnectionY (m : ℝ) (k : ℝ × ℝ) : ℝ :=
   let e := √(energySq m k)
   sin k.1 * cos k.2 / (2 * e * (e + northMass m k))
+
+/-- The y component of the occupied southern connection, with x component
+`-southConnectionY m k.swap`. Its denominator is nonzero at M for `m < 2`. -/
+def southConnectionY (m : ℝ) (k : ℝ × ℝ) : ℝ :=
+  let e := √(energySq m k)
+  (-(sin k.1 * cos k.2) / (2 * e * (e - northMass m k)))
+
+/-- On the chart overlap, the difference of the occupied connection forms is the
+angular differential in the transverse coordinates `(sin k.1, sin k.2)`.
+In particular the transition form does not depend on the mass. -/
+theorem northConnectionY_sub_southConnectionY (m : ℝ) (k : ℝ × ℝ)
+    (h : sin k.1 ^ 2 + sin k.2 ^ 2 ≠ 0) :
+    northConnectionY m k - southConnectionY m k =
+      sin k.1 * cos k.2 / (sin k.1 ^ 2 + sin k.2 ^ 2) := by
+  let e := √(energySq m k)
+  let z := northMass m k
+  have he : e ^ 2 = sin k.1 ^ 2 + sin k.2 ^ 2 + z ^ 2 := by
+    exact Real.sq_sqrt (energySq_nonneg m k)
+  have ht : 0 < sin k.1 ^ 2 + sin k.2 ^ 2 :=
+    lt_of_le_of_ne (by positivity) h.symm
+  have he0 : e ≠ 0 := by
+    intro hh
+    rw [hh] at he
+    nlinarith [sq_nonneg z]
+  have hplus : e + z ≠ 0 := by
+    intro hh
+    rw [eq_neg_of_add_eq_zero_left hh] at he
+    nlinarith
+  have hminus : e - z ≠ 0 := by
+    intro hh
+    rw [sub_eq_zero.mp hh] at he
+    linarith
+  change sin k.1 * cos k.2 / (2 * e * (e + z)) -
+    -(sin k.1 * cos k.2) / (2 * e * (e - z)) = _
+  have hfactor : (e + z) * (e - z) = sin k.1 ^ 2 + sin k.2 ^ 2 := by
+    rw [show (e + z) * (e - z) = e ^ 2 - z ^ 2 by ring, he]
+    ring
+  rw [← hfactor]
+  field_simp
+  ring
+
+/-- The transition 1-form evaluates to one on the lift of the positive angular
+velocity of a circle in transverse sine coordinates. The inequalities exclude
+the chart pole and coordinate folds. This is a local winding ingredient, not
+a Stokes formula for the punctured Brillouin torus. -/
+theorem gaugeTransition_apply_sineAngularVelocity (m : ℝ) (k : ℝ × ℝ)
+    (h : sin k.1 ^ 2 + sin k.2 ^ 2 ≠ 0)
+    (hx : cos k.1 ≠ 0) (hy : cos k.2 ≠ 0) :
+    -(northConnectionY m k.swap - southConnectionY m k.swap) * (-sin k.2 / cos k.1) +
+      (northConnectionY m k - southConnectionY m k) * (sin k.1 / cos k.2) = 1 := by
+  have hs : sin k.swap.1 ^ 2 + sin k.swap.2 ^ 2 ≠ 0 := by
+    simpa [add_comm] using h
+  rw [northConnectionY_sub_southConnectionY m k.swap hs,
+    northConnectionY_sub_southConnectionY m k h]
+  simp only [Prod.fst_swap, Prod.snd_swap]
+  rw [add_comm (sin k.2 ^ 2) (sin k.1 ^ 2)]
+  field_simp
+  ring
+
+/-- Counterclockwise transverse sine circle lifted to the chart near M. -/
+def mSineCircle (r t : ℝ) : ℝ × ℝ :=
+  (π - arcsin (r * cos t), π - arcsin (r * sin t))
+
+private theorem hasDerivAt_pi_sub_arcsin {g : ℝ → ℝ} {t d : ℝ}
+    (hg : HasDerivAt g d t) (h₁ : g t ≠ -1) (h₂ : g t ≠ 1) :
+    HasDerivAt (fun u => π - arcsin (g u)) (-(1 / √(1 - (g t) ^ 2) * d)) t := by
+  have ha : HasDerivAt Real.arcsin (1 / √(1 - (g t) ^ 2)) (g t) :=
+    Real.hasDerivAt_arcsin h₁ h₂
+  simpa only [Function.comp_apply] using (ha.comp t hg).const_sub π
+
+set_option maxHeartbeats 400000 in
+-- Both inverse-sine chain rules and the lifted tangent comparison share this local budget.
+private theorem mSineCircle_transition_density (m r t : ℝ) (hr : 0 < r) (hr' : r < 1) :
+    let k := mSineCircle r t;
+    -(northConnectionY m k.swap - southConnectionY m k.swap) *
+        deriv (fun u => (mSineCircle r u).1) t +
+      (northConnectionY m k - southConnectionY m k) *
+        deriv (fun u => (mSineCircle r u).2) t = 1 := by
+  dsimp only
+  have hc : |r * cos t| < 1 := by
+    rw [abs_mul, abs_of_pos hr]
+    exact (mul_le_of_le_one_right hr.le (abs_cos_le_one t)).trans_lt hr'
+  have hs : |r * sin t| < 1 := by
+    rw [abs_mul, abs_of_pos hr]
+    exact (mul_le_of_le_one_right hr.le (abs_sin_le_one t)).trans_lt hr'
+  obtain ⟨hc₁, hc₂⟩ := abs_lt.mp hc
+  obtain ⟨hs₁, hs₂⟩ := abs_lt.mp hs
+  have hxc : sin (mSineCircle r t).1 = r * cos t := by
+    simp [mSineCircle, sin_pi_sub, sin_arcsin hc₁.le hc₂.le]
+  have hys : sin (mSineCircle r t).2 = r * sin t := by
+    simp [mSineCircle, sin_pi_sub, sin_arcsin hs₁.le hs₂.le]
+  have hcs : 0 < √(1 - (r * cos t) ^ 2) := Real.sqrt_pos.2 (sub_pos.mpr (by simpa using sq_lt_sq' hc₁ hc₂))
+  have hss : 0 < √(1 - (r * sin t) ^ 2) := Real.sqrt_pos.2 (sub_pos.mpr (by simpa using sq_lt_sq' hs₁ hs₂))
+  have hcosx : cos (mSineCircle r t).1 = -√(1 - (r * cos t) ^ 2) := by
+    simp [mSineCircle, cos_pi_sub, cos_arcsin]
+  have hcosy : cos (mSineCircle r t).2 = -√(1 - (r * sin t) ^ 2) := by
+    simp [mSineCircle, cos_pi_sub, cos_arcsin]
+  have hdx : HasDerivAt (fun u : ℝ => r * cos u) (r * -sin t) t :=
+    (Real.hasDerivAt_cos t).const_mul r
+  have hdy : HasDerivAt (fun u : ℝ => r * sin u) (r * cos t) t :=
+    (Real.hasDerivAt_sin t).const_mul r
+  have hx : HasDerivAt (fun u : ℝ => π - arcsin (r * cos u))
+      (-((1 / √(1 - (r * cos t) ^ 2)) * (r * -sin t))) t :=
+    hasDerivAt_pi_sub_arcsin hdx hc₁.ne' hc₂.ne
+  have hy : HasDerivAt (fun u : ℝ => π - arcsin (r * sin u))
+      (-((1 / √(1 - (r * sin t) ^ 2)) * (r * cos t))) t :=
+    hasDerivAt_pi_sub_arcsin hdy hs₁.ne' hs₂.ne
+  have hd₁ : deriv (fun u => (mSineCircle r u).1) t =
+      -sin (mSineCircle r t).2 / cos (mSineCircle r t).1 := by
+    rw [hys, hcosx]
+    change deriv (fun u => π - arcsin (r * cos u)) t = _
+    rw [hx.deriv]
+    field_simp [hcs.ne']
+  have hd₂ : deriv (fun u => (mSineCircle r u).2) t =
+      sin (mSineCircle r t).1 / cos (mSineCircle r t).2 := by
+    rw [hxc, hcosy]
+    change deriv (fun u => π - arcsin (r * sin u)) t = _
+    rw [hy.deriv]
+    field_simp [hss.ne']
+  rw [hd₁, hd₂]
+  apply gaugeTransition_apply_sineAngularVelocity
+  · rw [hxc, hys, mul_pow, mul_pow, ← mul_add, cos_sq_add_sin_sq, mul_one]
+    exact pow_ne_zero _ hr.ne'
+  · rw [hcosx]
+    exact neg_ne_zero.mpr hcs.ne'
+  · rw [hcosy]
+    exact neg_ne_zero.mpr hss.ne'
+
+/-- On the counterclockwise sine-coordinate circle lifted around M, the north
+minus south connection has circulation `2π`. This does not integrate the
+curvature on the punctured torus or evaluate the Chern integral. -/
+theorem gaugeTransition_circulation_M (m r : ℝ) (hr : 0 < r) (hr' : r < 1) :
+    (∫ t in (0 : ℝ)..(2 * π),
+      let k := mSineCircle r t;
+      -(northConnectionY m k.swap - southConnectionY m k.swap) *
+          deriv (fun u => (mSineCircle r u).1) t +
+        (northConnectionY m k - southConnectionY m k) *
+          deriv (fun u => (mSineCircle r u).2) t) = 2 * π := by
+  simp_rw [mSineCircle_transition_density m r _ hr hr']
+  simp [intervalIntegral.integral_const]
 
 private def northConnectionDerivativeX (m : ℝ) (k : ℝ × ℝ) : ℝ :=
   let e := √(energySq m k)
