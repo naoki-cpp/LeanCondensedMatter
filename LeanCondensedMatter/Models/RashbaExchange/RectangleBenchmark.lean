@@ -227,6 +227,49 @@ theorem conductivityYX_eq_finiteLehmannTable :
   rw [lift spinDisplacementY, lift chargeSourceX] at h
   exact h
 
+private theorem singleOccupied_lehmann {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (T : FiniteLehmannTable ι) (k : ι)
+    (hp : ∀ j, T.probability j = if j = k then 1 else 0) (z : ℂ) :
+    -finiteLehmannTableComplexEnergyResponse T z =
+      ∑ n, (T.matrixA k n * T.matrixB n k /
+        (((T.energy k - T.energy n : ℝ) : ℂ) + z) -
+        T.matrixA n k * T.matrixB k n /
+        (((T.energy n - T.energy k : ℝ) : ℂ) + z)) := by
+  classical
+  let w := fun m n => T.matrixA m n * T.matrixB n m /
+    (((T.energy m - T.energy n : ℝ) : ℂ) + z)
+  have ht (m n : ι) : T.transitionNumerator m n /
+      (((T.energy m - T.energy n : ℝ) : ℂ) + z) =
+      (if n = k then w m n else 0) - (if m = k then w m n else 0) := by
+    by_cases hm : m = k <;> by_cases hn : n = k <;>
+      simp [FiniteLehmannTable.transitionNumerator, hp, hm, hn, w, neg_div]
+  rw [finiteLehmannTableComplexEnergyResponse, Fintype.sum_prod_type]
+  simp_rw [ht, Finset.sum_sub_distrib, neg_sub]
+  simp [Finset.sum_ite_irrel, w]
+
+/-- The actual finite proper-current response as the two ordered contractions of the
+single occupied orbital. No simple-spectrum hypothesis is needed for this step;
+the factors in the denominators are in the physical `H` energy units. -/
+theorem conductivityYX_eq_occupied_resolvent_sum :
+    let F := Common.finiteHilbertOperatorAlgEquiv (Config := SpinfulMode Site)
+    let data := EnergyEigenbasisLehmannData.ofSingleOccupied system occupied
+    let T := finiteLehmannTableOfEigenbasis system data (F spinDisplacementY) (F chargeSourceX)
+    let z : ℂ := 7 / 10 + Complex.I * (1 / 5)
+    conductivityYX = (∑ n, (T.matrixA occupied n * T.matrixB n occupied /
+        (((T.energy occupied - T.energy n : ℝ) : ℂ) + z) -
+        T.matrixA n occupied * T.matrixB occupied n /
+        (((T.energy n - T.energy occupied : ℝ) : ℂ) + z))) / 6 := by
+  intro F data T z
+  have hp (j) : T.probability j = if j = occupied then 1 else 0 := rfl
+  have hz : ((1 : ℝ) : ℂ) * ((7 / 10 : ℝ) : ℂ) +
+      Complex.I * (((1 : ℝ) : ℂ) * ((1 / 5 : ℝ) : ℂ)) = z := by norm_num [z]
+  have e := finiteLehmannTableResponse_eq_complexEnergyResponse 1 (7 / 10) (1 / 5) T one_ne_zero
+  rw [hz] at e
+  calc
+    conductivityYX = -finiteLehmannTableResponse 1 (7 / 10) (1 / 5) T / 6 :=
+      conductivityYX_eq_finiteLehmannTable
+    _ = _ := by rw [e, singleOccupied_lehmann T occupied hp z]
+
 end RectangleBenchmark
 end
 end QuantumTheory.Models.RashbaExchange
