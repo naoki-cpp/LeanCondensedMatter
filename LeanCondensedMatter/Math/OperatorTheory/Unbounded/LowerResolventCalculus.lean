@@ -150,6 +150,98 @@ theorem gapProjection_eq_of_anchor (hA : IsSelfAdjoint A) {b n : ℝ}
   · exact gapProjection_change_anchor hA hb hn hbμ hg' ha hm hμ hg hab
   · exact (gapProjection_change_anchor hA ha hm hμ hg hb hn hbμ hg' hba).symm
 
+
+/-- The shifted energy on the entire occupied subspace is bounded by the distance from
+the lower-resolvent anchor to the cut. In particular **every** projected vector belongs
+to the original Hamiltonian domain; neither pure-point spectrum nor a core of eigenvectors
+is required. The cutoff separates its support from the infinite-energy coordinate zero. -/
+theorem gapProjection_shiftedEnergy (hA : IsSelfAdjoint A) (ha : a < m)
+    (hm : HasFormLowerBound A m) (hμ : a < μ)
+    (hg : -((μ - a)⁻¹) ∉ spectrum ℝ (-lowerResolvent A hA ha hm)) :
+    ∃ S : H →L[ℂ] H, ‖S‖ ≤ μ - a ∧ ∀ x : H,
+      ∃ hx : gapProjection A hA ha hm hμ hg x ∈ A.domain,
+        A ⟨_, hx⟩ - (a : ℂ) • gapProjection A hA ha hm hμ hg x = S x := by
+  let R := lowerResolvent A hA ha hm
+  let c := -((μ - a)⁻¹)
+  let f := fun s : ℝ => if s < c then (1 : ℝ) else 0
+  let g := fun s : ℝ => -(min s c)⁻¹ * f s
+  have hc : c < 0 := neg_neg_of_pos (inv_pos.mpr (sub_pos.mpr hμ))
+  have hf : ContinuousOn f (spectrum ℝ (-R)) := ContinuousLinearMap.continuousOn_belowGap hg
+  have hg' : ContinuousOn g (spectrum ℝ (-R)) := by
+    apply ContinuousOn.mul _ hf
+    exact ((continuous_id.min continuous_const).continuousOn.inv₀
+      fun s _ => ((min_le_right s c).trans_lt hc).ne).neg
+  have hfac : R * cfc g (-R) = cfc f (-R) := by
+    have hid : cfc (fun s : ℝ => -s) (-R) = R := by
+      rw [cfc_neg_id (R := ℝ) (-R) (lowerResolvent_isPositive hA ha hm).isSelfAdjoint.neg, neg_neg]
+    nth_rewrite 1 [← hid]
+    rw [← cfc_mul _ _ (-R) continuous_neg.continuousOn hg']
+    apply cfc_congr
+    intro s _
+    by_cases hs : s < c
+    · simp [g, f, hs, min_eq_left hs.le, (hs.trans hc).ne]
+    · simp [g, f, hs]
+  refine ⟨cfc g (-R), ?_, ?_⟩
+  · apply norm_cfc_le (sub_nonneg.mpr hμ.le)
+    intro s _
+    by_cases hs : s < c
+    · simp only [g, f, hs, ite_true, min_eq_left hs.le, mul_one, norm_neg, Real.norm_eq_abs,
+        abs_inv, abs_of_neg (hs.trans hc)]
+      have hs' : (μ - a)⁻¹ ≤ -s := by simpa [c] using (neg_le_neg hs.le)
+      have := (inv_anti₀ (inv_pos.mpr (sub_pos.mpr hμ)) hs')
+      simpa using this
+    · simp [g, f, hs, sub_nonneg.mpr hμ.le]
+  · intro x
+    let y := cfc g (-R) x
+    have hxy : R y = gapProjection A hA ha hm hμ hg x :=
+      congrArg (fun T : H →L[ℂ] H => T x) hfac
+    have hx := hxy ▸ lowerResolvent_mem_domain hA ha hm y
+    refine ⟨hx, ?_⟩
+    have he := apply_sub_smul_lowerResolvent hA ha hm y
+    change A ⟨R y, _⟩ - (a : ℂ) • R y = y at he
+    have heq : (⟨_, hx⟩ : A.domain) = ⟨R y, lowerResolvent_mem_domain hA ha hm y⟩ :=
+      Subtype.ext hxy.symm
+    rw [heq, ← hxy]
+    exact he
+
+/-- The occupied projection intertwines the Hamiltonian on its original domain.
+The membership proof is explicit because the unbounded Hamiltonian cannot be applied
+to an arbitrary Hilbert-space vector. -/
+theorem gapProjection_apply_hamiltonian (hA : IsSelfAdjoint A) (ha : a < m)
+    (hm : HasFormLowerBound A m) (hμ : a < μ)
+    (hg : -((μ - a)⁻¹) ∉ spectrum ℝ (-lowerResolvent A hA ha hm))
+    (x : A.domain) :
+    ∃ hx : gapProjection A hA ha hm hμ hg (x : H) ∈ A.domain,
+      A ⟨_, hx⟩ = gapProjection A hA ha hm hμ hg (A x) := by
+  let R := lowerResolvent A hA ha hm
+  let P := gapProjection A hA ha hm hμ hg
+  have hR : IsSelfAdjoint R := (lowerResolvent_isPositive hA ha hm).isSelfAdjoint
+  have hc : Commute R P := by
+    let f := fun s : ℝ => if s < -((μ - a)⁻¹) then (1 : ℝ) else 0
+    change Commute R (cfc f (-R))
+    have hid : cfc (fun s : ℝ => -s) (-R) = R := by
+      rw [cfc_neg_id (R := ℝ) (-R) hR.neg, neg_neg]
+    nth_rewrite 1 [← hid]
+    exact cfc_commute_cfc _ _ _
+  let y := A x - (a : ℂ) • (x : H)
+  have hp : R (P y) = P (x : H) := calc
+    R (P y) = P (R y) := congrArg (fun T : H →L[ℂ] H => T y) hc.eq
+    _ = P (x : H) := congrArg P (lowerResolvent_apply_shift hA ha hm x)
+  have hx := hp ▸ lowerResolvent_mem_domain hA ha hm (P y)
+  refine ⟨hx, ?_⟩
+  have he := apply_sub_smul_lowerResolvent hA ha hm (P y)
+  change A ⟨R (P y), _⟩ - (a : ℂ) • R (P y) = P y at he
+  have hdom : (⟨_, hx⟩ : A.domain) = ⟨R (P y), lowerResolvent_mem_domain hA ha hm (P y)⟩ :=
+    Subtype.ext hp.symm
+  change A ⟨P (x : H), hx⟩ = P (A x)
+  suffices A ⟨P (x : H), hx⟩ - (a : ℂ) • P (x : H) =
+      P (A x) - (a : ℂ) • P (x : H) from sub_left_inj.mp this
+  calc
+    _ = A ⟨R (P y), _⟩ - (a : ℂ) • R (P y) :=
+      congrArg₂ (· - ·) (congrArg A hdom) (congrArg ((a : ℂ) • ·) hp.symm)
+    _ = P y := he
+    _ = _ := by dsimp only [y]; rw [P.map_sub, P.map_smul]
+
 end
 
 end LinearPMap
