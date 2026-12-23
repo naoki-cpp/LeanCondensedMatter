@@ -317,13 +317,22 @@ physical product. Selected words use their original slots in order; omitted
 words contribute the identity. This holds at arbitrary chemical potential and
 nonnegative inverse temperature, including source/interaction ties.
 
-**Remaining for grouped source cumulants.** Relate the vacuum-free join
-condition above to connectedness of
-[the grouped vertex graph](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexDiagram.lean)
-including the interaction vertices. Check zero interaction order, a tied insertion
-at positive order, and the existing two-bilinear result (both cross-pairing signs).
-Even block exchange does not imply that the operators commute. Neither nonlocal
-groupings nor convergence in the coupling follow from the partition formula.
+**Proved for the full grouped graph at each finite interaction order.**
+[`map_inl_preconnected_iff_connectedOver`](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/GroupedGraph.lean)
+identifies the partition join condition with preconnectedness after identifying
+source slots in the same group. Every group must be represented, every original
+component must meet a source, and interaction vertices are not identified.
+[`coeff_groupedSourceCumulant_eq_sum_preconnected`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/GroupedSourceMoments.lean)
+then expresses each coefficient of the grouped cumulant as a sum of the
+original signed, integrated vacuum-free Wick amplitudes, selected by the full
+grouped graph. This uses a nonempty source set, separated even groups and
+`0 ≤ β`. Grouping decides which diagrams survive; it does not change their
+order or signs.
+
+An explicit signed comparison with the two kernel-weighted bilinears and
+a concrete positive-order tied insertion are still separate checks. Even block
+exchange does not imply that the operators commute. Neither nonlocal groupings
+nor convergence in the coupling follow from this coefficient formula.
 
 ## Two-point series and self-energy
 
