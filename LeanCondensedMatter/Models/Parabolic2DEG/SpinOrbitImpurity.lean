@@ -74,17 +74,16 @@ theorem sideJump (u a : ℝ) (hu : u ≠ 0) :
   have h (d : ℝ) (hd : d ^ 2 = 1) : shiftY u a (0,d) (1,0) = a / (1 + a ^ 2) := by
     have hD : deriv (fun t : ℝ => u * a * (0 * (0 + t) - (d + t) * 1)) 0 = -(u*a) := by
       simp only [zero_mul, zero_sub, mul_one]
-      simpa using (((hasDerivAt_const 0 d).add (hasDerivAt_id 0)).neg.const_mul (u*a)).deriv
+      simp
     have hn : u * u + (u * a * -d) * (u * a * -d) = u ^ 2 * (1 + a ^ 2) := by
       linear_combination u ^ 2 * a ^ 2 * hd
     have hp : 0 < 1 + a ^ 2 := by positivity
     unfold shiftY
     dsimp only [amplitude, Complex.normSq_apply]
     rw [hD, deriv_const]
-    simp only [add_zero, zero_mul, zero_sub, mul_one, mul_zero, sub_zero]
+    simp only [add_zero, zero_sub, mul_one, mul_zero, sub_zero]
     rw [hn]
     field_simp
-    ring
   refine ⟨h, ?_⟩
   have hp : 0 < 1 + a ^ 2 := by positivity
   norm_num [Finset.sum_insert, h, amplitude, Complex.normSq_apply]
