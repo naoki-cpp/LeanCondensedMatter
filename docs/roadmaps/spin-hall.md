@@ -194,36 +194,48 @@ three characteristic factors. Neither computation yet proves
 `conductivityYX ≠ 0` in Lean: the adjugate-to-Lehmann identity and the
 characteristic polynomial/numerator certificate still need formal proofs.
 
+## Evidence map: scattering and boundaries
+
+The [four primary sources](../references.md#spin-hall-scattering-and-boundaries)
+support different claims. None identifies a finite conventional current,
+a boundary spin density or a device conversion coefficient with the others.
+
+| Source | Role and scope |
+| --- | --- |
+| [Engel–Halperin–Rashba, Eqs. (8), (10)](https://arxiv.org/pdf/cond-mat/0505535v1#page=3) | **Finite Lean mechanism target (R5).** Asymmetric scattering weights and coordinate shifts are distinct. The paper evaluates both currents for charged scatterers in bulk n-GaAs; its side-jump formula includes both velocity and coordinate corrections. |
+| [Khaetskii, Eqs. (24), (25), (30)](https://arxiv.org/pdf/cond-mat/0510815v2#page=5) | **Analytic boundary (R3).** Short-range and very smooth disorder give different ballistic cubic-model results. The linear-model cancellation is a separate case; changing the potential range is not by itself a counterexample to the stationary linear torque identity. |
+| [Liu–Lei, Sec. III.B](https://arxiv.org/pdf/cond-mat/0605687v1#page=6) | **Analytic boundary (R7).** In diffusive, quasiclassical SCBA the discrete square momentum sum may give nonzero total response where the corresponding infinite-system integral cancels. The finite-size calculation models collisional broadening and does not compute spin density at a reflecting edge. |
+| [Sonin, Eqs. (15)–(18)](https://arxiv.org/pdf/0909.3156v1#page=3) | **Boundary validation (R7).** In the hard-wall collisional Rashba model, an incident/reflected-wave interference calculation yields edge spin accumulation without a bulk out-of-plane spin current. Compare a local spin density or its boundary integral, not a bulk current or a voltage. |
+
+R5's [finite impurity model](../../LeanCondensedMatter/Models/Parabolic2DEG/SpinOrbitImpurity.lean)
+now separates `skewWeight`, the forward-minus-reverse second-Born transition
+weight, and `sideJump`, the first-Born phase-gradient displacement and its
+weighted sum over two exit channels in a fixed spin frame. These are finite
+scattering quantities, not the transport coefficients of a driven many-impurity
+medium. In particular, the weighted two-exit sum is not the complete
+side-jump conductivity of Engel–Halperin–Rashba.
+
 ## Open targets
 
-1. **Finite response.** Complete the rectangle certificate in Lean. Extend the clean collinear evaluation to general two-dimensional grids. Fix the source, contact and volume normalization before
-   comparing with the [intrinsic benchmark](https://doi.org/10.1103/PhysRevLett.92.126603);
-   justify the order of continuum and broadening limits.
-2. **Proper and inverse currents.** Derive a local torque-divergence law under
-   explicit localization, gauge and boundary assumptions. Instantiate
-   [displacement reciprocity](transport.md#tensor-symmetry-and-magnetic-reciprocity)
-   for a Rashba spin force and reversed exchange field, including the connection
-   to the electric source. A conventional current need not obey the
-   [proper-current sign rule](https://arxiv.org/pdf/cond-mat/0503505#page=2).
-3. **Disorder: test the ladder against the spin equation of motion.** Specify
-   a static spin-independent covariance, justify the ladder sum and reproduce
-   the [isotropic short-range cancellation](https://doi.org/10.1103/PhysRevB.70.041303).
-   Then use an anisotropic kernel as a consistency check: if the total
-   in-plane spin is stationary, the uniform conventional current must still
-   vanish. [Inoue et al., Eq. (30)](https://arxiv.org/pdf/cond-mat/0402442#page=3)
-   uses angular averages, not a stationary counterexample. A nonzero response
-   at finite frequency is not a DC result. For a separate disorder-range
-   comparison change the Hamiltonian: in the ballistic *cubic* model,
-   [Khaetskii, Eqs. (24), (25), (30)](https://arxiv.org/pdf/cond-mat/0510815#page=5)
-   distinguishes short-range from very smooth scattering, while the linear
-   model retains cancellation.
-4. **Extrinsic response.** In a finite spin-dependent impurity model,
-   distinguish an asymmetric scattering probability from a lateral shift
-   per event. Compute [skew and side-jump currents](https://arxiv.org/pdf/cond-mat/0505535#page=3)
-   separately without importing material coefficients.
-5. **Bulk, edge and devices.** Compare [finite momentum spacing](https://arxiv.org/pdf/cond-mat/0605687#page=7)
-   with the continuum at fixed broadening before taking a DC limit. Compute
-   the spin density near a [reflecting boundary](https://arxiv.org/pdf/0909.3156#page=3): accumulation
-   need not imply a bulk spin current. Connecting either observable to a
+1. **Finite response.** The [2D clean evaluation](../../LeanCondensedMatter/Models/RashbaExchange/HelicityGrid.lean)
+   now covers nondegenerate momenta at zero exchange. Complete the separate
+   open-rectangle nonvanishing certificate in Lean, and fix source, contacts
+   and volume normalization before comparing with the
+   [intrinsic benchmark](https://doi.org/10.1103/PhysRevLett.92.126603).
+2. **Proper and inverse currents.** The
+   [finite displacement-force theorem](../../LeanCondensedMatter/Models/RashbaExchange/ForceReciprocity.lean)
+   treats direct and inverse forces at reversed exchange with induced
+   contacts. Connecting that force source to the electric source or deriving
+   a local torque-divergence law still requires explicit localization,
+   gauge and boundary assumptions.
+3. **Disorder.** The [two-sheet Fermi-shell calculation](../../LeanCondensedMatter/Models/RashbaExchange/IsotropicFermiShell.lean)
+   gives the short-range isotropic ladder cancellation in the intraband
+   on-shell approximation. Controlling the error of that approximation is
+   distinct from the finite Ward identity or the stationary torque condition
+   for anisotropic scalar scattering. A nonzero finite-frequency response is
+   not a DC result.
+4. **Bulk, edge and devices.** Compare momentum sums and integrals at fixed
+   broadening before removing the regulator. A finite hard-wall spin-density
+   calculation would be a separate boundary benchmark. A
    [measured conversion angle](../references.md#spin-hall-conversion-and-validation-boundaries)
-   in a diffusive bilayer requires a model of diffusion and interface transfer.
+   in a diffusive bilayer further requires diffusion and interface transfer.
