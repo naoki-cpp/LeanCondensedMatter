@@ -143,6 +143,31 @@ theorem lowerResolvent_isPositive
     rw [← hx]
     exact (mul_nonneg (sub_nonneg.mpr ha.le) (sq_nonneg _)).trans (lowerShift_inner_bound hm u)
 
+omit [CompleteSpace H] in
+/-- On a nonzero domain eigenvector the certified form bound is an energy lower bound. -/
+theorem HasFormLowerBound.le_of_eigenvector (hm : HasFormLowerBound A m)
+    (x : A.domain) (E : ℝ) (hx : A x = (E : ℂ) • (x : H)) (hx₀ : (x : H) ≠ 0) : m ≤ E := by
+  have h := hm x
+  rw [hx, inner_smul_right, inner_self_eq_norm_sq_to_K] at h
+  change m * ‖(x : H)‖ ^ 2 ≤ ((E : ℂ) * (‖(x : H)‖ : ℂ) ^ 2).re at h
+  rw [← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re] at h
+  exact (mul_le_mul_iff_of_pos_right (sq_pos_of_pos (norm_pos_iff.mpr hx₀))).mp h
+
+/-- The positive lower resolvent acts on a domain eigenvector by the reciprocal energy shift. -/
+theorem lowerResolvent_apply_of_eigenvector (hA : IsSelfAdjoint A) (ha : a < m)
+    (hm : HasFormLowerBound A m) (x : A.domain) (E : ℝ) (hx : A x = (E : ℂ) • (x : H)) :
+    lowerResolvent A hA ha hm (x : H) = (((E - a)⁻¹ : ℝ) : ℂ) • (x : H) := by
+  by_cases hzero : (x : H) = 0
+  · simp [hzero]
+  have hEa := sub_pos.mpr (ha.trans_le (hm.le_of_eigenvector x E hx hzero))
+  let R := lowerResolvent A hA ha hm
+  have he := lowerResolvent_apply_shift hA ha hm x
+  rw [hx, ← sub_smul, (lowerResolvent A hA ha hm).map_smul, ← Complex.ofReal_sub] at he
+  calc
+    R (x : H) = (((E - a)⁻¹ : ℝ) : ℂ) • ((↑(E - a) : ℂ) • R (x : H)) := by
+      rw [smul_smul, ← Complex.ofReal_mul, inv_mul_cancel₀ hEa.ne', Complex.ofReal_one, one_smul]
+    _ = _ := congrArg (_ • ·) he
+
 end
 
 end LinearPMap

@@ -5,6 +5,7 @@ Authors: Naoki Yano
 -/
 import LeanCondensedMatter.Math.Geometry.Berry.Pointwise
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import Mathlib.Algebra.Star.StarProjection
 import Mathlib.Analysis.Calculus.ContDiff.Basic
@@ -32,8 +33,8 @@ lattice. Hamiltonians are smooth self-adjoint bounded operators. Projector famil
 star projections, so self-adjointness and idempotence reuse Mathlib's `IsStarProjection` rather
 than being duplicated as project-local fields.
 
-No spectral-calculus construction of the occupied projector is assumed here. A later gapped
-Hamiltonian bridge can prove that a concrete periodic projector is the occupied spectral projector.
+The smooth occupied projector is supplied as data. Its eigenvector characterization identifies
+it pointwise with the sharp Fermi multiplier of the bounded Hamiltonian in the spectral gap.
 -/
 
 namespace QuantumTheory.Transport.Topology
@@ -114,6 +115,28 @@ structure GappedBlochSystem (Lstar : Submodule ℤ K) [FiniteDimensional ℂ H] 
       blochHamiltonian.hamiltonian k x = (energy : ℂ) • x →
         occupiedProjector.projector k x =
           if energy < fermiLevel then x else 0
+
+/-- The supplied smooth occupied projector agrees pointwise with the continuous functional
+calculus of the sharp Fermi step. This identifies the projector, not a choice of band
+eigenvectors or a proof that a general momentum-dependent cutoff is smooth. -/
+theorem GappedBlochSystem.occupiedProjector_eq_cfc {Lstar : Submodule ℤ K}
+    [FiniteDimensional ℂ H] (S : GappedBlochSystem (H := H) Lstar) (k : K) :
+    S.occupiedProjector.projector k =
+      cfc (fun E : ℝ => if E < S.fermiLevel then (1 : ℝ) else 0)
+        (S.blochHamiltonian.hamiltonian k) := by
+  let T := S.blochHamiltonian.hamiltonian k
+  have hT : IsSelfAdjoint T := S.blochHamiltonian.selfAdjoint k
+  have hg : S.fermiLevel ∉ spectrum ℝ T := fun h => S.fermiGap k (spectrum.algebraMap_mem ℂ h)
+  apply ContinuousLinearMap.coe_injective
+  apply (hT.isSymmetric.eigenvectorBasis rfl).toBasis.ext
+  intro i
+  let E := hT.isSymmetric.eigenvalues rfl i
+  let x := hT.isSymmetric.eigenvectorBasis rfl i
+  have hx : T x = (E : ℂ) • x := hT.isSymmetric.apply_eigenvectorBasis rfl i
+  change S.occupiedProjector.projector k x = cfc _ T x
+  rw [S.occupiedProjector_apply_eigenvector k E x hx,
+    cfc_apply_eigenvector_of_continuousOn hT hx (ContinuousLinearMap.continuousOn_belowGap hg)]
+  by_cases h : E < S.fermiLevel <;> simp [h]
 
 namespace PeriodicBlochProjector
 
