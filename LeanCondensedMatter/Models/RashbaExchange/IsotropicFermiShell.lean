@@ -42,7 +42,6 @@ private theorem radius_pos (m a ε : ℝ) (hm : 0 < m) (ha : 0 < a) (hε : 0 < �
     (b : TwoBand) : 0 < radius m a ε b := by
   have hk : m * a < shellScale m a ε := by
     apply (sq_lt_sq₀ (by positivity) (Real.sqrt_nonneg _)).mp
-    unfold shellScale
     rw [Real.sq_sqrt (by positivity)]
     linarith [show 0 < 2 * m * ε by positivity]
   cases b <;> simp only [radius, bandSign_lower, bandSign_upper, neg_one_mul, one_mul] <;>
@@ -70,12 +69,14 @@ theorem metallicFermiShell (m a ε : ℝ) (hm : 0 < m) (ha : 0 < a) (hε : 0 < �
     field_simp [hm.ne']
     ring
   refine ⟨hr, ?_, ?_⟩
-  · rw [bandEnergy, axisSpinOrbitEnergy m a r ha hr]
+  · change bandEnergy ⟨m,a,0⟩ b r 0 = ε
+    rw [bandEnergy, axisSpinOrbitEnergy m a r ha hr]
     simp only [kineticEnergy, zero_pow (by decide : 2 ≠ 0), add_zero]
     change (K - bandSign b * m * a)^2 / (2*m) + bandSign b * (a*(K - bandSign b*m*a)) = ε
     field_simp [hm.ne']
     cases b <;> simp only [bandSign_lower, bandSign_upper] <;> linear_combination hk2
-  · rw [← hd]
+  · change HasDerivAt (fun x : ℝ => x ^ 2 / (2 * m) + bandSign b * a * x) (K / m) r
+    rw [← hd]
     convert ((((hasDerivAt_id r).pow 2).div_const (2 * m)).add
       ((hasDerivAt_id r).const_mul (bandSign b * a))) using 1
     field_simp [hm.ne']
@@ -100,12 +101,13 @@ private theorem proj_eq_bandProjector (m a r : ℝ) (ha : 0 < a) (hr : 0 < r)
     simp only [zero_pow (by decide : 2 ≠ 0), add_zero, mul_pow, ← mul_add, hunit, mul_one]
     rw [← mul_pow, Real.sqrt_sq (by positivity)]
   rw [bandProjector_eq_pauliCombination, hE, pauliCombination_eq_components]
-  have hX : (bandSign b / (a*r)) * (a*(r*sn q)) = bandSign b*sn q := by
-    field_simp [ha.ne', hr.ne']; ring
-  have hY : (bandSign b / (a*r)) * (-a*(r*cs q)) = -(bandSign b*cs q) := by
-    field_simp [ha.ne', hr.ne']; ring
-  simp [proj, Pi.smul_apply, rashbaPauliCoefficients, ← Complex.ofReal_mul, hX, hY,
-    sub_eq_add_neg]
+  have hX : (↑(bandSign b) / ↑(a*r) : ℂ) * ↑(a*(r*sn q)) = ↑(bandSign b*sn q) := by
+    exact_mod_cast (show (bandSign b / (a*r)) * (a*(r*sn q)) = bandSign b*sn q by
+      field_simp [ha.ne', hr.ne'])
+  have hY : (↑(bandSign b) / ↑(a*r) : ℂ) * ↑(a*(r*cs q)) = ↑(bandSign b*cs q) := by
+    exact_mod_cast (show (bandSign b / (a*r)) * (a*(r*cs q)) = bandSign b*cs q by
+      field_simp [ha.ne', hr.ne'])
+  simp [proj, Pi.smul_apply, rashbaPauliCoefficients, hX, hY, sub_eq_add_neg]
 
 private def angularRung (s v c : ℝ) : PauliMatrix :=
   (1/4 : ℂ) • ∑ q : Fin 4, proj s q * vertex v c q * proj s q
@@ -129,7 +131,7 @@ theorem projectedFermiShellVelocity (m a r c : ℝ) (ha : 0 < a) (hr : 0 < r)
         bandProjector ⟨m,a,0⟩ b (r * cs q) (r * sn q) =
       ((-(bandSign b * (r/m) + c) / 4 : ℝ) : ℂ) • pauliY := by
   rw [← angularRung_eq b (r/m) c, angularRung]
-  congr 1
+  apply congrArg ((1/4 : ℂ) • ·)
   apply Finset.sum_congr rfl
   intro q _
   rw [proj_eq_bandProjector m a r ha hr]
@@ -153,10 +155,16 @@ private theorem rung_eq (m a ε c : ℝ) (hm : 0 < m) (hε : 0 < ε) :
   have hplus := angularRung_eq .upper (radius m a ε .upper / m) c
   have hminus := angularRung_eq .lower (radius m a ε .lower / m) c
   simp only [bandSign_upper, bandSign_lower] at hplus hminus
-  rw [isotropicFermiShellRung, hplus, hminus, smul_add, smul_smul, smul_smul, ← add_smul]
-  congr 1
-  rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_add, ← Complex.ofReal_mul]
-  congr 1
+  rw [isotropicFermiShellRung, hplus, hminus]
+  simp only [smul_smul, ← add_smul]
+  apply congrArg (· • pauliY)
+  simp only [← Complex.ofReal_mul, ← Complex.ofReal_add]
+  apply congrArg (fun x : ℝ => (x : ℂ))
+  have hw : density m a ε .upper + density m a ε .lower = 2*m := by
+    simp only [density, radius, bandSign_upper, bandSign_lower]
+    field_simp [hm.ne', hk.ne']
+    ring
+  rw [hw]
   simp only [density, radius, bandSign_upper, bandSign_lower]
   field_simp [hm.ne', hk.ne']
   ring
@@ -175,6 +183,26 @@ theorem isotropicFermiShell_vertex_cancellation (m a ε c : ℝ)
   · intro h
     subst c
     simp
+
+/-- With the fixed-point charge vertex, the transverse conventional z-spin receiver
+has zero RA trace. The two Green functions are spectral combinations of the same
+in-plane spin matrix; their coefficients are arbitrary, so the interband products
+need not be discarded in this final trace. The scalar prefactors of the two currents
+do not affect the zero. -/
+theorem isotropicFermiShell_transverseTrace (m a ε c : ℝ)
+    (hm : 0 < m) (hε : 0 < ε)
+    (hfixed : -(c : ℂ) • pauliY = -(a : ℂ) • pauliY + isotropicFermiShellRung m a ε c)
+    (px py : ℝ) (r₀ r₁ a₀ a₁ : ℂ) :
+    let S := (py : ℂ) • pauliX - (px : ℂ) • pauliY
+    let R := r₀ • (1 : PauliMatrix) + r₁ • S
+    let A := a₀ • (1 : PauliMatrix) + a₁ • S
+    Matrix.trace (pauliZ * R * (((px / m : ℝ) : ℂ) • (1 : PauliMatrix) -
+      (c : ℂ) • pauliY) * A) = 0 := by
+  have hc := (isotropicFermiShell_vertex_cancellation m a ε c hm hε).mp hfixed
+  subst c
+  norm_num [Matrix.trace, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul,
+    Fin.sum_univ_two, pauliX, pauliY, pauliZ]
+  ring
 
 end
 end QuantumTheory.Models.RashbaExchange
