@@ -65,15 +65,11 @@ Fock space, for arbitrary real Rashba, exchange, and mass parameters. -/
 theorem finiteRashbaMomentumFockHamiltonian_selfAdjoint
     (params : HamiltonianParameters) (momentum : Grid → ℝ × ℝ) :
     IsSelfAdjoint (finiteRashbaMomentumFockHamiltonian params momentum) := by
-  rw [isSelfAdjoint_iff]
-  apply AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix
+  apply isSelfAdjoint_boundedOneBodyOperator
   intro i j
-  let A := finiteRashbaMomentumHamiltonian params momentum
-  change star (A (Finsupp.single j 1) i) = A (Finsupp.single i 1) j
   obtain ⟨⟨x, a⟩, rfl⟩ := (toLex : Grid × Fin 2 ≃ SpinfulMode Grid).surjective i
   obtain ⟨⟨y, b⟩, rfl⟩ := (toLex : Grid × Fin 2 ≃ SpinfulMode Grid).surjective j
-  dsimp [A, finiteRashbaMomentumHamiltonian]
-  rw [Finsupp.blockDiagonalLinear_entry, Finsupp.blockDiagonalLinear_entry]
+  simp only [LinearMap.amplitude, finiteRashbaMomentumHamiltonian, Finsupp.blockDiagonalLinear_entry]
   by_cases h : x = y
   · subst y
     simpa using (hamiltonian_isHermitian params (momentum x).1 (momentum x).2).apply b a
