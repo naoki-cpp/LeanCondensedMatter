@@ -43,11 +43,16 @@ private theorem regularizedTracedBastinEnergyIntegral_energyCoordinates
   intro U
   have traceU (T : Op) : finiteDimensionalOperatorTrace (U T) =
       finiteDimensionalOperatorTrace T := by
-    simpa only [finiteDimensionalOperatorTrace_apply] using
-      LinearMap.trace_conj' (T : Spinor →ₗ[ℂ] Spinor) b.repr.toLinearEquiv
+    have hconj : ((U T : EuclideanSpace ℂ Mode →L[ℂ] EuclideanSpace ℂ Mode) :
+        EuclideanSpace ℂ Mode →ₗ[ℂ] EuclideanSpace ℂ Mode) =
+        b.repr.toLinearEquiv.conj (T : Spinor →ₗ[ℂ] Spinor) := by
+      ext x
+      rfl
+    rw [finiteDimensionalOperatorTrace_apply, finiteDimensionalOperatorTrace_apply, hconj]
+    exact LinearMap.trace_conj' _ _
   have resU (z : ℂ) : resolvent (U H) z = U (resolvent H z) := by
     unfold resolvent
-    rw [map_ringInverse, map_sub, AlgEquivClass.commutes]
+    rw [map_ringInverse, map_sub, AlgHomClass.commutes]
   have kernelU (E : ℝ) : regularizedBastinTraceIntegrand (U H) (U X) (U Y) E Γ =
       regularizedBastinTraceIntegrand H X Y E Γ := by
     unfold regularizedBastinTraceIntegrand regularizedBastinOperatorIntegrand
@@ -124,6 +129,7 @@ theorem norm_finiteGridBornLadderRADefect_le
 the supplied SCBA ladder trace and the exact averaged RR/AA, sea, and
 endpoint terms. Even for a fully resummed RA vertex, no same-side
 Bethe–Salpeter equation is assumed here. -/
+set_option maxHeartbeats 600000 in
 theorem finiteGrid_bastin_add_BornLadderCorrection
     (D : Ensemble) (Γ a d : ℝ) (f f' : ℝ → ℂ)
     (e v : ℝ) (measured source : Fin 2) (S : ∀ E, D.FiniteSCBASolution E Γ)
@@ -166,7 +172,9 @@ theorem finiteGrid_bastin_add_BornLadderCorrection
     change (∫ E in a..d, f' E *
       (D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y - model E)) = _
     simp_rw [mul_sub]
-    rw [intervalIntegral.integral_sub (hsum.symm ▸ IntervalIntegrable.sum Finset.univ hw) hmodel]
+    have hsumInt : IntervalIntegrable (fun E => ∑ s, weighted s E) volume a d := by
+      simpa only [Finset.sum_apply] using IntervalIntegrable.sum Finset.univ hw
+    rw [intervalIntegral.integral_sub (hsum.symm ▸ hsumInt) hmodel]
     rw [hsum, intervalIntegral.integral_finsetSum hw]
     simp only [weighted, intervalIntegral.integral_const_mul, FiniteDisorderEnsemble.average,
       LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply, smul_eq_mul]
@@ -185,6 +193,7 @@ RA term replaced converges to zero *after adding back the signed model
 correction*. In this display the replacement is written as exact Bastin
 plus the correction. Finite-window endpoint, same-side and sea terms
 are not set to zero. No smallness of the correction is asserted. -/
+set_option maxHeartbeats 600000 in
 theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder_add_correction
     {α : Type*} (L : Filter α) (η Γ : α → ℝ)
     (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0)))
@@ -207,7 +216,7 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder_add_correctio
     let X : Op := finiteGridCurrent measured e v
     let Y : Op := finiteGridCurrent source e v
     let f := SecondQuantization.Common.thermalOccupation .fermion (fun u : ℝ => u - μ) β
-    let f' := fun E : ℝ => (deriv f E : ℂ)
+    let f' := fun E : ℝ => Complex.ofReal (deriv f E)
     let correction := fun x => finiteGridBornLadderCorrection D (Γ x) a d f' e v measured source (S x)
     let bastin := fun x => D.average (fun s => regularizedTracedBastinEnergyIntegral
       (D.configurationHamiltonian s).1 X Y (Γ x) a d (fun E => (f E : ℂ)))
@@ -242,8 +251,10 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder_add_correctio
     funext x
     simp only [Complex.add_re, mul_add, sub_add_eq_sub_sub, sub_add_cancel]
     simp_rw [regularizedTracedBastinEnergyIntegral_energyCoordinates, ← hs]
+    have reSum (g : Ω → ℂ) : (∑ s, g s).re = ∑ s, (g s).re := by
+      simpa only [Complex.reCLM_apply] using map_sum Complex.reCLM g Finset.univ
     simp only [bastin, FiniteDisorderEnsemble.average, LinearMap.finiteWeightedAverage,
-      LinearMap.finiteWeightedSum_apply, smul_eq_mul, Complex.sum_re, Complex.mul_re,
+      LinearMap.finiteWeightedSum_apply, smul_eq_mul, reSum, Complex.mul_re,
       Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, Finset.sum_sub_distrib,
       Finset.mul_sum]
     congr 1
