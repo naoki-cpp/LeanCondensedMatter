@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Models.MassiveDirac.Model
 import LeanCondensedMatter.Models.MassiveDirac.ManyBody.PointwiseHall
 import LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridResponse
+import LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteBornLadder
 import LeanCondensedMatter.Models.MassiveDirac.Propagator
 import LeanCondensedMatter.Models.MassiveDirac.Streda
 import LeanCondensedMatter.Models.MassiveDirac.Bastin
