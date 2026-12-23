@@ -81,6 +81,97 @@ Its derivative is the proper current [Shi et al., Eq. (5)](https://arxiv.org/pdf
 def spinDisplacementY : Module.End ℂ (SpinfulMode Site →₀ ℂ) :=
   LinearMap.symmetrizedProduct (K := ℂ) Xy Sz
 
+/-! ### Site-spin coordinates of the finite matrix certificate
+
+These entries use the same site-first order and parameter values as
+`scripts/rashba_proper_spin_certificate.py`. They identify the matrices;
+they do not certify the characteristic polynomial or a nonzero conductivity. -/
+
+/-- Oriented contribution to the reference matrix `M = 2H`: a forward bond,
+or half the diagonal onsite term. The reverse contribution is its adjoint. -/
+def referenceForwardEntry (u v : Site) (a b : Fin 2) : ℂ :=
+  if u = v then
+    if a = b then (if a = 0 then 9 else 7) / 2 else 0
+  else if ((ofLex u).1.val = (ofLex v).1.val + 1 ∧ (ofLex u).2 = (ofLex v).2) ∨
+      ((ofLex u).1 = (ofLex v).1 ∧ (ofLex u).2.val = (ofLex v).2.val + 1) then
+    if a = b then -2 else
+      Complex.I * ((ofLex u).2.val - (ofLex v).2.val : ℂ) +
+      (if a = 0 then -1 else 1) * ((ofLex u).1.val - (ofLex v).1.val : ℂ)
+  else 0
+
+private theorem twice_forwardAmplitude_eq (u v : Site) (a b : Fin 2) :
+    2 * realSpaceRashbaForwardAmplitude geometry (rectangularRashbaBonds params 1 1)
+        (fun _ => 4) (fun _ => 1 / 2) (toLex (u, a)) (toLex (v, b)) =
+      referenceForwardEntry u v a b := by
+  classical
+  by_cases huv : u = v
+  · subst v
+    fin_cases a <;> fin_cases b <;>
+      norm_num [realSpaceRashbaForwardAmplitude, referenceForwardEntry, Matrix.one_apply, InternalSpace.pauliZ]
+  · by_cases hb : ((ofLex u).1.val = (ofLex v).1.val + 1 ∧ (ofLex u).2 = (ofLex v).2) ∨
+        ((ofLex u).1 = (ofLex v).1 ∧ (ofLex u).2.val = (ofLex v).2.val + 1)
+    · fin_cases a <;> fin_cases b <;>
+        norm_num [realSpaceRashbaForwardAmplitude, referenceForwardEntry, rectangularRashbaBonds,
+          huv, hb, rashbaBondBlock, params, geometry, Matrix.one_apply, InternalSpace.pauliX,
+          InternalSpace.pauliY, Prod.fst_sub, Prod.snd_sub, Complex.I_mul_I] <;>
+        ring_nf <;> simp [Complex.I_sq]
+      all_goals ring
+    · simp [realSpaceRashbaForwardAmplitude, rectangularRashbaBonds, referenceForwardEntry, huv, hb]
+
+
+/-- The certificate's reference matrix is exactly twice the realized hopping,
+including reverse conjugation and the full onsite term. -/
+theorem twice_hopping_amplitude_eq (u v : Site) (a b : Fin 2) :
+    2 * hopping.amplitude (toLex (u, a)) (toLex (v, b)) =
+      referenceForwardEntry u v a b + star (referenceForwardEntry v u b a) := by
+  let A : Matrix (SpinfulMode Site) (SpinfulMode Site) ℂ :=
+    realSpaceRashbaForwardAmplitude geometry (rectangularRashbaBonds params 1 1) (fun _ => 4) (fun _ => 1 / 2)
+  rw [hopping, realSpaceRashbaHopping, LinearMap.ofFiniteAmplitudes_apply (A + star A) _ _]
+  simp only [Matrix.add_apply, Matrix.star_apply, mul_add]
+  dsimp only [A]
+  rw [← twice_forwardAmplitude_eq u v a b, ← twice_forwardAmplitude_eq v u b a]
+  simp
+
+/-- Charge source entry of the reference matrix: the commutator multiplies
+the hopping by the oriented column-minus-row position difference. -/
+theorem chargeSourceX_amplitude_eq (u v : Site) (a b : Fin 2) :
+    chargeSourceX.amplitude (toLex (u, a)) (toLex (v, b)) =
+      Complex.I * ((ofLex v).1.val - (ofLex u).1.val : ℂ) *
+        hopping.amplitude (toLex (u, a)) (toLex (v, b)) := by
+  change (ConservationLaw.heisenbergScale 1) *
+    (⁅hopping, Finsupp.diagonalOperator
+        (fun k : SpinfulMode Site => ((geometry (ofLex k).1).1 : ℂ))⁆
+      (Finsupp.single (toLex (v, b)) 1) (toLex (u, a))) = _
+  rw [Finsupp.lie_diagonalOperator_single_apply]
+  simp [ConservationLaw.heisenbergScale, geometry, LinearMap.amplitude]
+  ring
+
+/-- Entry of the centered spin displacement in the site-spin basis. -/
+theorem spinDisplacementY_amplitude_eq (u v : Site) (a b : Fin 2) :
+    spinDisplacementY.amplitude (toLex (u, a)) (toLex (v, b)) =
+      if u = v ∧ a = b then
+        ((ofLex u).2.val - 1 : ℂ) * (if a = 0 then 1 / 2 else -(1 / 2))
+      else 0 := by
+  classical
+  let dy : SpinfulMode Site → ℂ := fun k => ((geometry (ofLex k).1).2 : ℂ)
+  let S := spinOneBodyLinear (Site := Site) 1 (SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z)
+  have hS : S (Finsupp.single (toLex (v, b)) 1) (toLex (u, a)) =
+      if u = v then ((1 / 2 : ℂ) • InternalSpace.pauliZ) a b else 0 := by
+    change Finsupp.blockDiagonalLinear toLex
+        (fun _ : Site => SpinHalf.spinMatrix 1 (SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z))
+        (Finsupp.single (toLex (v, b)) 1) (toLex (u, a)) = _
+    rw [Finsupp.blockDiagonalLinear_entry, SpinHalf.spinMatrix_cartesianBasisVector]
+    norm_num [InternalSpace.pauliBasis]
+  change (LinearMap.symmetrizedProduct (K := ℂ) (Finsupp.diagonalOperator dy) S
+    (Finsupp.single (toLex (v, b)) 1)) (toLex (u, a)) = _
+  rw [LinearMap.symmetrizedProduct_apply, Finsupp.smul_apply, smul_eq_mul, Finsupp.add_apply,
+    Finsupp.diagonalOperator_apply, Finsupp.diagonalOperator_single, map_smul, Finsupp.smul_apply,
+    smul_eq_mul, hS]
+  by_cases he : u = v
+  · subst v
+    fin_cases a <;> fin_cases b <;> norm_num [dy, geometry, InternalSpace.pauliZ] <;> ring
+  · simp [he]
+
 private def occupiedExpectation : NormalizedFunctional (Fock →L[ℂ] Fock) :=
   let data := EnergyEigenbasisLehmannData.ofSingleOccupied system occupied
   let ψ : ↥(Metric.sphere (0 : OneParticleSpace) 1) :=
@@ -135,6 +226,49 @@ theorem conductivityYX_eq_finiteLehmannTable :
   dsimp only at h
   rw [lift spinDisplacementY, lift chargeSourceX] at h
   exact h
+
+private theorem singleOccupied_lehmann {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (T : FiniteLehmannTable ι) (k : ι)
+    (hp : ∀ j, T.probability j = if j = k then 1 else 0) (z : ℂ) :
+    -finiteLehmannTableComplexEnergyResponse T z =
+      ∑ n, (T.matrixA k n * T.matrixB n k /
+        (((T.energy k - T.energy n : ℝ) : ℂ) + z) -
+        T.matrixA n k * T.matrixB k n /
+        (((T.energy n - T.energy k : ℝ) : ℂ) + z)) := by
+  classical
+  let w := fun m n => T.matrixA m n * T.matrixB n m /
+    (((T.energy m - T.energy n : ℝ) : ℂ) + z)
+  have ht (m n : ι) : T.transitionNumerator m n /
+      (((T.energy m - T.energy n : ℝ) : ℂ) + z) =
+      (if n = k then w m n else 0) - (if m = k then w m n else 0) := by
+    by_cases hm : m = k <;> by_cases hn : n = k <;>
+      simp [FiniteLehmannTable.transitionNumerator, hp, hm, hn, w, neg_div]
+  rw [finiteLehmannTableComplexEnergyResponse, Fintype.sum_prod_type]
+  simp_rw [ht, Finset.sum_sub_distrib, neg_sub]
+  simp [Finset.sum_ite_irrel, w]
+
+/-- The actual finite proper-current response as the two ordered contractions of the
+single occupied orbital. No simple-spectrum hypothesis is needed for this step;
+the factors in the denominators are in the physical `H` energy units. -/
+theorem conductivityYX_eq_occupied_resolvent_sum :
+    let F := Common.finiteHilbertOperatorAlgEquiv (Config := SpinfulMode Site)
+    let data := EnergyEigenbasisLehmannData.ofSingleOccupied system occupied
+    let T := finiteLehmannTableOfEigenbasis system data (F spinDisplacementY) (F chargeSourceX)
+    let z : ℂ := 7 / 10 + Complex.I * (1 / 5)
+    conductivityYX = (∑ n, (T.matrixA occupied n * T.matrixB n occupied /
+        (((T.energy occupied - T.energy n : ℝ) : ℂ) + z) -
+        T.matrixA n occupied * T.matrixB occupied n /
+        (((T.energy n - T.energy occupied : ℝ) : ℂ) + z))) / 6 := by
+  intro F data T z
+  have hp (j) : T.probability j = if j = occupied then 1 else 0 := rfl
+  have hz : ((1 : ℝ) : ℂ) * ((7 / 10 : ℝ) : ℂ) +
+      Complex.I * (((1 : ℝ) : ℂ) * ((1 / 5 : ℝ) : ℂ)) = z := by norm_num [z]
+  have e := finiteLehmannTableResponse_eq_complexEnergyResponse 1 (7 / 10) (1 / 5) T one_ne_zero
+  rw [hz] at e
+  calc
+    conductivityYX = -finiteLehmannTableResponse 1 (7 / 10) (1 / 5) T / 6 :=
+      conductivityYX_eq_finiteLehmannTable
+    _ = _ := by rw [e, singleOccupied_lehmann T occupied hp z]
 
 end RectangleBenchmark
 end
