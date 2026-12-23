@@ -2,6 +2,8 @@ import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
 
+import LeanCondensedMatter.Transport.FiniteConductivityTable
+
 set_option linter.style.header false
 
 /-!
@@ -111,6 +113,100 @@ theorem spectralResponse [Fintype κ] (m α q h : ℝ) (p : κ → ℝ) (f : κ 
   · simp [term, t, FiniteLehmannTable.transitionNumerator, table, entry, measured_entry,
       source_entry, energy, Fin.sum_univ_two, pauliX, pauliY]
     ring
+
+open Filter Topology
+
+/-- Exact zero-frequency conductivity at positive switching rate. Combining the two
+ordered poles cancels the electric-field factor. The remaining denominator is the
+sum of squared band separation and squared switching energy. -/
+theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
+    (m α q h hbar η : ℝ) (p : κ → ℝ) (f : κ × Fin 2 → ℝ)
+    (hh : 0 < hbar) (hη : 0 < η) :
+    Transport.finiteConductivityTableValue V hbar 0 η ⟨table m α q h p f, 0⟩ =
+      ∑ k, ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
+        (V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ) := by
+  rw [Transport.finiteConductivityTableValue, add_zero,
+    finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hh.ne', spectralResponse]
+  simp only [Complex.ofReal_zero, mul_zero, zero_add,
+    Transport.finiteVolumeConductivityFromVectorPotential, Finset.sum_mul,
+    Transport.finiteVolumeConductivityNormalization, Transport.adiabaticElectricFieldFactor,
+    add_zero]
+  apply Finset.sum_congr rfl
+  intro k _
+  let g : ℝ := 2 * α * p k
+  let c : ℝ := (f (k, 0) - f (k, 1)) * (p k / m) * h * q * α
+  change (Complex.I * ((c / 2 : ℝ) : ℂ) /
+    (-(g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) +
+    Complex.I * ((c / 2 : ℝ) : ℂ) /
+    ((g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)))) *
+    ((V.volume : ℂ) * -(η : ℂ))⁻¹ =
+    ((-hbar * c / (V.volume * (g ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ)
+  have hs : 0 < hbar * η := mul_pos hh hη
+  have hm : -(g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)) ≠ 0 := by
+    intro hz
+    have hi := congrArg Complex.im hz
+    simp [Complex.mul_im] at hi
+    exact hi.elim hh.ne' hη.ne'
+  have hp : (g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)) ≠ 0 := by
+    intro hz
+    have hi := congrArg Complex.im hz
+    simp [Complex.mul_im] at hi
+    exact hi.elim hh.ne' hη.ne'
+  have hv : (V.volume : ℂ) ≠ 0 := by exact_mod_cast V.volume_pos.ne'
+  have he : (η : ℂ) ≠ 0 := by exact_mod_cast hη.ne'
+  have hd : (g : ℂ) ^ 2 + ((hbar : ℂ) * (η : ℂ)) ^ 2 ≠ 0 := by
+    exact_mod_cast (by positivity : 0 < g ^ 2 + (hbar * η) ^ 2).ne'
+  rw [div_add_div _ _ hm hp]
+  have hprod : (-(g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) *
+      ((g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) =
+        -((g : ℂ) ^ 2 + ((hbar : ℂ) * (η : ℂ)) ^ 2) := by
+    linear_combination ((hbar : ℂ) * (η : ℂ)) ^ 2 * Complex.I_sq
+  rw [hprod]
+  have hnum : Complex.I * ((c / 2 : ℝ) : ℂ) *
+        ((g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) +
+      Complex.I * ((c / 2 : ℝ) : ℂ) *
+        (-(g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) =
+      -((c : ℂ) * (hbar : ℂ) * (η : ℂ)) := by
+    push_cast
+    linear_combination ((c : ℂ) * (hbar : ℂ) * (η : ℂ)) * Complex.I_sq
+  rw [hnum]
+  push_cast
+  simp only [neg_div, div_neg, neg_neg]
+  rw [← div_eq_mul_inv]
+  field_simp [hv, he, hd, pow_two] <;> ring
+
+/-- At fixed zero driving frequency the finite clean table has a complex limit as the
+switching rate decreases to zero. An exactly degenerate block has zero residue and
+contributes zero before and after the limit. This is not a thermodynamic or
+disordered steady-state limit. -/
+theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
+    (m α q h hbar : ℝ) (p : κ → ℝ) (f : κ × Fin 2 → ℝ) (hh : 0 < hbar) :
+    Tendsto (fun η : ℝ =>
+      Transport.finiteConductivityTableValue V hbar 0 η ⟨table m α q h p f, 0⟩)
+      (nhdsWithin 0 (Set.Ioi 0))
+      (nhds (∑ k, ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
+        (V.volume * (2 * α * p k) ^ 2) : ℝ) : ℂ))) := by
+  let term (k : κ) (η : ℝ) : ℂ :=
+    ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
+      (V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ)
+  refine (tendsto_finsetSum (f := term) _ (fun k _ => ?_)).congr' ?_
+  · by_cases hg : 2 * α * p k = 0
+    · rcases mul_eq_zero.mp hg with hα | hp
+      · have hα' : α = 0 := (mul_eq_zero.mp hα).resolve_left (by norm_num)
+        simp [hα']
+      · simp [hp]
+    · have hd : V.volume * (2 * α * p k) ^ 2 ≠ 0 :=
+        mul_ne_zero V.volume_pos.ne' (pow_ne_zero _ hg)
+      let den (η : ℝ) := V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)
+      have hden : ContinuousAt den 0 := by dsimp [den]; fun_prop
+      have hd0 : den 0 ≠ 0 := by simpa [den] using hd
+      have hc := Complex.continuous_ofReal.continuousAt.comp
+        (ContinuousAt.div (continuousAt_const (c :=
+          -hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α))) hden hd0)
+      simpa only [Function.comp_def, den, mul_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero] using
+        hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
+  · filter_upwards [self_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))] with η hη
+    exact (conductivity_zero_frequency V m α q h hbar η p f hh hη).symm
 
 end
 end QuantumTheory.Models.RashbaExchange.CollinearGrid

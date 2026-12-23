@@ -40,6 +40,14 @@ momentum contributes two terms with denominators `z ∓ 2αp` and the same numer
 `i(f₋−f₊)(p/m)ℏ_spin qα/2`. The labels do not swap at negative momenta. If the splitting or population difference vanishes, the block contributes zero, not a pole.
 This is a signed-vertex, contact-free susceptibility; physical retarded evaluation
 takes positive imaginary energy and positive mass.
+At zero driving frequency and positive switching rate, the same two ordered poles
+cancel the electric-field factor exactly. The finite complex conductivity then
+has a right limit as the switching rate tends to zero: each nondegenerate block
+contributes its signed occupation-weighted numerator divided by the squared
+splitting, and every exactly degenerate block contributes zero. The two-momentum
+certificate gives `−1/(4+η²)` and limit `−1/4` at the same unit scales.
+This fixed finite model does not interchange a thermodynamic, disorder, or
+continuum limit with removal of switching.
 The two-point specialization evaluates the ordered four-orbital Lehmann table; it does not identify this explicit
 eigenframe with the noncanonical one chosen by the full-Fock theorem. The identity within
 one momentum block lifts to the total occupation of its two spin modes,
