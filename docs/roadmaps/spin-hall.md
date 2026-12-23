@@ -32,8 +32,10 @@ switching rate by the one-body Lehmann table plus the contact expectation. The [
 `p=(0,0),(0,1)`, unit mass, Rashba velocity, signed charge, volume and both ℏ scales,
 zero exchange, and one electron in the lowest orbital. For y flow of z spin driven by
 the x charge vertex, at `ω=η=1` and zero contact it gives `(3−i)/10` before
-field normalization and `−(2+i)/10` afterwards. This is an independent exact
-finite check, not yet a Lean proof evaluating that particular eigenbasis. The identity within
+field normalization and `−(2+i)/10` afterwards. The [Lean certificate](../../LeanCondensedMatter/Models/RashbaExchange/TwoMomentumBenchmark.lean)
+diagonalizes the sampled Hamiltonian and transforms the two model vertices in the same frame.
+It evaluates their ordered four-orbital Lehmann table; it does not identify this explicit
+eigenframe with the noncanonical one chosen by the full-Fock theorem. The identity within
 one momentum block lifts to the total occupation of its two spin modes,
 not a scalar on Fock space. To drop that term from the retarded kernel,
 show that this occupation commutes with both the free Hamiltonian and the
@@ -159,9 +161,8 @@ The entrywise Lean identification and formal certificate remain open.
 ## Open targets
 
 1. **Finite response.** Complete the rectangle certificate in Lean. Separately
-   derive the clean interband sum on the momentum grid and exhibit a nonzero
-   transverse response at fixed stationary occupations, spin polarization, frequency
-   and switching rate. Fix the source, contact and volume normalization before
+   connect the explicit two-momentum spectral certificate to the full-Fock response
+   in its specified occupied state and extend the evaluation to variable grids. Fix the source, contact and volume normalization before
    comparing with the [intrinsic benchmark](https://doi.org/10.1103/PhysRevLett.92.126603);
    justify the order of continuum and broadening limits.
 2. **Proper and inverse currents.** Derive a local torque-divergence law under
