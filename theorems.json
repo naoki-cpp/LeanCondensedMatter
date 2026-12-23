@@ -3254,7 +3254,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "canonical first-order perturbation formula for the off-diagonal Berry connection relating eigenvector derivatives to Hamiltonian-derivative matrix elements and level spacings.",
+    "retainedRationale": "At a point with supplied differentiated eigenpairs, the off-diagonal Berry connection is i times the Hamiltonian-derivative matrix element divided by Eₙ−Eₘ, assuming these eigenenergies differ. Different band labels alone are insufficient.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -6004,8 +6004,7 @@
     "directWrapperOf": null,
     "dependents": [
       "BesselRadialMoments.integral_wronskianBesselIntegrand_eq_endpoints",
-      "BesselRadialMoments.tendsto_integral_besselJ_one_sq_div",
-      "BesselRadialMoments.tendsto_integral_wronskianBesselIntegrand_one_div_pi"
+      "BesselRadialMoments.tendsto_integral_besselJ_one_sq_div"
     ],
     "dependencies": [
       "BesselHypergeometric.besselJ_nat_hasDerivAt",
@@ -6018,10 +6017,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "BesselRadialMoments.integral_wronskianBesselIntegrand_eq_endpoints",
-      "BesselRadialMoments.tendsto_integral_besselJ_one_sq_div",
-      "BesselRadialMoments.tendsto_integral_wronskianBesselIntegrand_one_div_pi"
+      "BesselRadialMoments.tendsto_integral_besselJ_one_sq_div"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -6036,7 +6034,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ (Y0 Y1 : ℝ → ℂ),\n  BesselSecondKind.RealWronskianCondition Y0 Y1 →\n    ∀ (R : ℝ),\n      ∫ (r : ℝ) in 0..R, Complex.besselJ 1 ↑r ^ 2 * (Complex.besselJ 1 ↑r * Y0 r - Complex.besselJ 0 ↑r * Y1 r) =\n        ↑(2 / Real.pi) * ((1 - (Complex.besselJ 0 ↑R ^ 2 + Complex.besselJ 1 ↑R ^ 2)) / 2)",
     "standardAxioms": [
       "Classical.choice",
@@ -6046,7 +6044,7 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
       "retainedReaudit"
@@ -6071,18 +6069,15 @@
     "docString": "The finite-radius Gaussian Wronskian-weighted Bessel integral is an explicit\nendpoint expression, under only the standard Wronskian condition.\nThe Y functions never need values or continuity at r=0.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "BesselRadialMoments.tendsto_integral_wronskianBesselIntegrand_one_div_pi"
-    ],
+    "dependents": [],
     "dependencies": [
-      "BesselRadialMoments.integral_besselJ_one_sq_div"
+      "BesselRadialMoments.integral_besselJ_one_sq_div",
+      "_private.LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.RadialMoments.0.BesselRadialMoments.integral_wronskianBesselIntegrand_eq_const_mul"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "BesselRadialMoments.tendsto_integral_wronskianBesselIntegrand_one_div_pi"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -6188,9 +6183,8 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_bornLadder_add_adoBesselReferences"
     ],
     "dependencies": [
-      "BesselRadialMoments.integral_besselJ_one_sq_div",
-      "BesselRadialMoments.integral_wronskianBesselIntegrand_eq_endpoints",
-      "BesselRadialMoments.tendsto_integral_besselJ_one_sq_div"
+      "BesselRadialMoments.tendsto_integral_besselJ_one_sq_div",
+      "_private.LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.RadialMoments.0.BesselRadialMoments.integral_wronskianBesselIntegrand_eq_const_mul"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -6693,7 +6687,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "The order-one harmonic term has a two-exponential majorant with the adjacent factorial normalization.",
+    "retainedRationale": "Bounds the nth order-one harmonic term by twice the nth exponential-series term at ‖z/2‖². This factorial majorant yields absolute summability.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -25365,7 +25359,7 @@
       "retainedReaudit",
       "consumerChain"
     ],
-    "retainedRationale": "intrinsic finite-permutation formula identifying the connected contribution on the full index set with the sum over full cycles. Retain the combinatorial identity independently of its current private assignment-to-trace bridge.",
+    "retainedRationale": "For a nonempty finite index set, expands the full-support contribution over single-cycle permutations with a common exchange weight. The public assignment-sum trace formula uses this expansion.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -34650,7 +34644,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Hilbert-basis independence of the Hilbert–Schmidt inner product, independently meaningful even when its current consumer is the private basis-independence proof for trace.",
+    "retainedRationale": "The Hilbert–Schmidt inner product of two Hilbert–Schmidt operators is independent of the Hilbert basis. The public trace-class diagonal-sum theorem uses this equality for arbitrary bases.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -60367,7 +60361,7 @@
       "retainedReaudit",
       "consumerChain"
     ],
-    "retainedRationale": "the symmetric localization equals left multiplication with the half-commutator correction; also yields ordinary multiplication for commuting factors.",
+    "retainedRationale": "Over a field of characteristic different from two, the symmetrized product of two associative-algebra elements is their ordinary product minus half their unscaled commutator. For commuting factors it reduces to ordinary multiplication.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -75030,13 +75024,12 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
+      "retainedReaudit",
       "consumerChain"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "A continuous second-coordinate derivative integrates to zero over a rectangle with c ≤ d when its primitive agrees at the second-coordinate endpoints c and d for every first coordinate. The outer-phase Chern cancellation uses this without a boundary condition in the first coordinate.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "MeasureTheory.setIntegral_prod_Ico_eq_zero_of_hasDerivAt_snd",
     "module": "LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral",
@@ -75489,13 +75482,12 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
+      "retainedReaudit",
       "consumerChain"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "For a < b and a continuous real integrand on the plane, the square midpoint sums converge to its unnormalized area integral on [a,b) × [a,b). The finite Chern-sum limit uses the convergence, not exactness on any finite grid.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "MidpointRule.tendsto_squareSum",
     "module": "LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule",
@@ -158737,7 +158729,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "canonical `[simp]` trace-one rule for each Pauli-form band projector, independently useful even when no compiled consumer remains.",
+    "retainedRationale": "The two-band Pauli expression has trace one even at zero splitting, where it need not be an idempotent spectral projector. Nonzero splitting is required to use this pair as the two orthogonal band projectors.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -158839,7 +158831,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "At nonzero spin-orbit splitting, the squared-gap-normalized interband imaginary current block equals signed-charge-squared Rashba–exchange Berry curvature; gauge-independent finite-band physics.",
+    "retainedRationale": "At nonzero splitting, twice the imaginary part of the ordered x–y opposite-band current block, divided by the squared gap, equals charge squared times this band's Berry curvature. The swapped-order difference is a separate identity.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -173240,7 +173232,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "The same conductivity evaluates through the displacement/charge Lehmann table without a separate contact table.",
+    "retainedRationale": "At positive switching rate, the stationary displacement-channel conductivity equals minus the displacement/source Lehmann table response divided by the positive volume. No separate contact table is needed.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -175034,7 +175026,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "For one increasing regular radial branch the local inverse derivative identifies the DOS with the derivative of the normalized ball count, not with a sum over disconnected shells.",
+    "retainedRationale": "A supplied radius derivative 1/s with s > 0 gives the derivative of the d-dimensional radial state count at μ. It does not construct an inverse dispersion, prove branch monotonicity, or sum over shells.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -201252,7 +201244,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Compatibility of completed bosonic creation with the finite-support algebraic core; keep separate from annihilation because its weighted domain differs.",
+    "retainedRationale": "On the finite-support core, completed creation agrees with algebraic creation through the embedding with weight √(nᵢ+1). Annihilation uses √nᵢ; the two maximal single-mode domains nevertheless coincide.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -243537,12 +243529,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Over the formal Dyson coefficient ring, the vacuum-normalized moment polynomial is the finite nilpotent exterior exponential of the connected source polynomial. Nonnegative β is required when at least four elementary slots exist. The inverse finite-log theorem uses this direction.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.externalSubsetMomentPolynomial_eq_exp_sourceCumulants",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ExteriorSourceMoments",
@@ -246418,12 +246409,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "For a nonempty support partitioned into separated even blocks, the ordinary cumulant of normalized subset moments selects signed elementary partitions connected over those blocks. Nonnegative β is required when at least four support slots exist. This is the unweighted identity underlying the weighted sum.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.groupedSourceCumulant_eq_sum_connectedOver",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments",
@@ -251229,7 +251219,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "An arbitrary finite weighted family of grouped source cumulants retains signed elementary refinements connected over the grouping.",
+    "retainedRationale": "For a nonempty support partitioned into separated even blocks, a finite weighted sum of grouped source cumulants keeps the signed elementary partitions connected over that grouping. The inverse temperature must be nonnegative when the support contains at least four slots.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -259627,6 +259617,65 @@
       "BesselRadialMoments.integral_besselJ_one_sq_div"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (Y0 Y1 : ℝ → ℂ),\n  BesselSecondKind.RealWronskianCondition Y0 Y1 →\n    ∀ (R : ℝ),\n      ∫ (r : ℝ) in 0..R, Complex.besselJ 1 ↑r ^ 2 * (Complex.besselJ 1 ↑r * Y0 r - Complex.besselJ 0 ↑r * Y1 r) =\n        ↑(2 / Real.pi) * ∫ (r : ℝ) in 0..R, Complex.besselJ 1 ↑r ^ 2 / ↑r",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.RadialMoments.0.BesselRadialMoments.integral_wronskianBesselIntegrand_eq_const_mul",
+    "module": "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.RadialMoments",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hW",
+        "index": 2,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Pull the normalized Wronskian out of the oriented radial integral.\nThe origin is harmless because `J₁(0) = 0`, independently of the values of `Y`.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "BesselRadialMoments.integral_wronskianBesselIntegrand_eq_endpoints",
+      "BesselRadialMoments.tendsto_integral_wronskianBesselIntegrand_one_div_pi"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "BesselRadialMoments.integral_wronskianBesselIntegrand_eq_endpoints",
+      "BesselRadialMoments.tendsto_integral_wronskianBesselIntegrand_one_div_pi"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
