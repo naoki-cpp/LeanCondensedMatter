@@ -62,9 +62,13 @@ or a single energy pole requires a different benchmark.
   `−I/(2−m)`. Its determinant is positive in the plane, whereas the outward-oriented
   south-pole chart reverses orientation. Compare
   [Sticlet et al., Eqs. (4), (6), (12)–(13)](https://arxiv.org/pdf/1201.6613#page=3).
-  **Still open:** relate this regular-preimage count (or the limiting circulation around
-  the puncture) to the signed occupied curvature integral, then use mass reversal.
-  A local Jacobian alone does not evaluate either inner-phase integral.
+  On the overlap, `northConnectionY_sub_southConnectionY` gives the angular
+  differential in the transverse sine coordinates. The explicit lifted circle
+  `mSineCircle` has north-minus-south circulation `2π`
+  (`gaugeTransition_circulation_M`), with counterclockwise orientation in those
+  coordinates. **Still open:** connect the local transition integral to the
+  signed occupied curvature integral by a punctured-cell boundary argument, then
+  use mass reversal. Neither inner-phase integral is evaluated here.
   Independently, `finiteCleanHall_hallComponent_eq_interbandSum` identifies each finite
   Hall quadrature with the two-current spectral dc expression
   of [Qi–Wu–Zhang, Eqs. (3) and (A2)](https://arxiv.org/pdf/cond-mat/0505308#page=7).
