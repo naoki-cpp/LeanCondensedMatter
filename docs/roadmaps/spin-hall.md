@@ -170,7 +170,13 @@ tr(C(λ) D C(λ+s) B) f(λ−s) + tr(C(λ) B C(λ−s) D) f(λ+s).
 Modulo 101 with `i ↦ 10`, the derivative, shifted denominator product and
 numerator are each coprime to `f`. This certifies simple spectrum and nonzero
 yx response for every singly occupied eigenstate of the **reference matrix**.
-The entrywise Lean identification and formal certificate remain open.
+`twice_hopping_amplitude_eq`, `spinDisplacementY_amplitude_eq` and
+`chargeSourceX_amplitude_eq` identify the benchmark entries in its site-spin
+basis. Run the script with `--exact` to check the same numerator over ℚ(i):
+after centering `t = 2E − 8`, it verifies a Bézout identity for each of the
+three characteristic factors. Neither computation yet proves
+`conductivityYX ≠ 0` in Lean: the adjugate-to-Lehmann identity and the
+characteristic polynomial/numerator certificate still need formal proofs.
 
 ## Open targets
 
