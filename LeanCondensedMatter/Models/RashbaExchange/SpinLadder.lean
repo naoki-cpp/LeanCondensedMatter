@@ -26,6 +26,24 @@ variable {Grid Ω : Type*} [LinearOrder Grid] [Fintype Grid] [Fintype Ω]
 local notation "Mode" => SpinfulMode Grid
 local notation "F" => Common.finiteHilbertOperatorAlgEquiv (Config := Mode)
 
+private theorem impurity_spin_commute (V : Matrix Grid Grid ℂ) (spinScale : ℝ) (direction : Fin 2) :
+    Commute (F (Finsupp.blockDiagonalLinear ((Equiv.prodComm (Fin 2) Grid).trans toLex) (fun _ => V)))
+      (F (spinOneBodyLinear (Site := Grid) spinScale (cartesianBasisVector (inPlanePauliAxis direction)))) := by
+  exact (Finsupp.blockDiagonalLinear_commute_swap (toLex : Grid × Fin 2 ≃ Mode) V
+    (spinMatrix spinScale (cartesianBasisVector (inPlanePauliAxis direction)))).map F
+
+private theorem hilbert_spin_torque (params : HamiltonianParameters) (hm : params.effectiveMass ≠ 0)
+    (hΔ : params.exchangeSplitting = 0) (momentum : Grid → ℝ × ℝ) (direction : Fin 2) (spinScale : ℝ) :
+    let K := F (finiteRashbaMomentumHamiltonian params momentum)
+    let Q := F (spinOneBodyLinear (Site := Grid) spinScale (cartesianBasisVector (inPlanePauliAxis direction)))
+    K * Q - Q * K = (2 * Complex.I * params.effectiveMass * params.rashbaVelocity : ℂ) •
+      F (conventionalCurrent (finiteRashbaMomentumVelocity params momentum direction)
+        (spinOneBodyLinear spinScale (cartesianBasisVector .z))) := by
+  have ht := congrArg F (lie_finiteRashbaMomentumHamiltonian_inPlaneSpin params hm hΔ momentum
+    direction spinScale)
+  change F (_ * _ - _ * _) = F (_ • _) at ht
+  simpa only [map_sub, map_mul, map_smul] using ht
+
 /-- A spin-independent but otherwise anisotropic finite ensemble dresses the spectral spin
 insertion and the bare conventional current together. The right hand side is the spin-weighted
 Green jump. Existence of the retarded/advanced SCBA solutions and invertibility of the
@@ -53,16 +71,11 @@ theorem finiteRashba_spin_ladder_ward
   have hcomm (ω : Ω) : Commute (ensemble.impurityPotential ω).1 spin := by
     obtain ⟨V, hv⟩ := himp ω
     rw [hv]
-    exact (Finsupp.blockDiagonalLinear_commute_swap (toLex : Grid × Fin 2 ≃ Mode) V
-      (spinMatrix spinScale (cartesianBasisVector (inPlanePauliAxis direction)))).map F
-  have ht := congrArg F (lie_finiteRashbaMomentumHamiltonian_inPlaneSpin params hm hΔ momentum
-    direction spinScale)
-  change F (_ * _ - _ * _) = F (_ • _) at ht
-  rw [map_sub, map_mul, map_mul, map_smul] at ht
+    exact impurity_spin_commute V spinScale direction
   have htorque : ensemble.baseHamiltonian.1 * spin - spin * ensemble.baseHamiltonian.1 =
       (2 * Complex.I * params.effectiveMass * params.rashbaVelocity : ℂ) • current := by
     rw [hbase]
-    exact ht
+    exact hilbert_spin_torque params hm hΔ momentum direction spinScale
   have h := sR.resummedLadderVertex_ward_with_commutator sA spin
     (fun X => by simpa only [one_mul] using
       ensemble.mul_secondMoment_mul_of_commutes 1 X spin (fun _ => Commute.one_right _) hcomm)
