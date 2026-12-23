@@ -117,6 +117,12 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.Math.Algebra.FiniteGeometric",
+      "sourceFile": "LeanCondensedMatter/Math/Algebra/FiniteGeometric.lean",
+      "imports": [],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.Math.Algebra.QCommutator",
       "sourceFile": "LeanCondensedMatter/Math/Algebra/QCommutator.lean",
       "imports": [],
@@ -139,6 +145,7 @@
       "sourceFile": "LeanCondensedMatter/Math/Algebra.lean",
       "imports": [
         "LeanCondensedMatter.Math.Algebra.ConnectedCorrelation",
+        "LeanCondensedMatter.Math.Algebra.FiniteGeometric",
         "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.Math.Algebra.SubalgebraRestriction",
         "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct"
@@ -7403,6 +7410,7 @@
       "name": "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/TwoGreenTrace.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Algebra.FiniteGeometric",
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",

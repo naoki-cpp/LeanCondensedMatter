@@ -1,0 +1,1 @@
+{"Algebra.eq_sum_smul_pow_mul_add_of_eq_add_smul_mul":"∀ {R : Type u_1} {B : Type u_2} [inst : CommSemiring R] [inst_1 : Ring B] [inst_2 : Algebra R B] (z : R) (P F G : B),\n  G = F + z • (P * G) → ∀ (n : ℕ), G = ∑ k ∈ Finset.range n, z ^ k • (P ^ k * F) + z ^ n • (P ^ n * G)"}

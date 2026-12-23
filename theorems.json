@@ -429,6 +429,74 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {R : Type u_1} {B : Type u_2} [inst : CommSemiring R] [inst_1 : Ring B] [inst_2 : Algebra R B] (z : R) (P F G : B),\n  G = F + z • (P * G) → ∀ (n : ℕ), G = ∑ k ∈ Finset.range n, z ^ k • (P ^ k * F) + z ^ n • (P ^ n * G)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "Algebra.eq_sum_smul_pow_mul_add_of_eq_add_smul_mul",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationTwoGreenTrace_fourthOrder",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedTwoGreenTrace_fourthOrder_of_site_wick",
+      "QuantumTheory.Models.MassiveDirac.finiteSiteBastinHall_fourthOrder_of_site_wick",
+      "QuantumTheory.Models.MassiveDirac.finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed",
+      "QuantumTheory.Models.MassiveDirac.finiteSiteBastinHall_fourthOrder_eq_massiveDirac_add_blockDefects"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Algebra.eq_sum_smul_pow_mul_add_of_eq_add_smul_mul",
+    "module": "LeanCondensedMatter.Math.Algebra.FiniteGeometric",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "An exact finite expansion of a left-multiplicative affine equation with a scalar\ncoefficient. The remainder retains the original solution; neither invertibility nor\ncommutativity of the target ring is needed. The unweighted equation is the case `z = 1`.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationTwoGreenTrace_fourthOrder"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationTwoGreenTrace_fourthOrder"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Ring A] [inst_2 : Algebra K A] [NeZero 2] (Q : A),\n  (1 / 2) • (1 + Q) + (1 / 2) • (1 + -Q) = 1",
     "standardAxioms": [
       "Quot.sound",
@@ -170263,11 +170331,11 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedTwoGreenTrace_fourthOrder_of_site_wick"
     ],
     "dependencies": [
+      "Algebra.eq_sum_smul_pow_mul_add_of_eq_add_smul_mul",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_isSelfEnergy",
       "QuantumTheory.Transport.IsSelfEnergy.leftDyson",
       "QuantumTheory.Transport.continuous_twoGreenVertexTraceKernel",
-      "QuantumTheory.Transport.spectralParameterOfRegulator_not_mem_spectrum",
-      "_private.LeanCondensedMatter.Transport.Disorder.TwoGreenTrace.0.QuantumTheory.Transport.FiniteDisorderEnsemble.finiteDysonTruncation"
+      "QuantumTheory.Transport.spectralParameterOfRegulator_not_mem_spectrum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -175957,75 +176025,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {B : Type u_3} [inst : Ring B] {F G Q : B},\n  G = F + Q * G → ∀ (n : ℕ), G = (∑ k ∈ Finset.range n, Q ^ k) * F + Q ^ n * G",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "QuantumTheory.Transport.IsSelfEnergy.eq_leftDyson_truncation",
-      "_private.LeanCondensedMatter.Transport.Disorder.TwoGreenTrace.0.QuantumTheory.Transport.FiniteDisorderEnsemble.finiteDysonTruncation",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationTwoGreenTrace_fourthOrder",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedTwoGreenTrace_fourthOrder_of_site_wick",
-      "QuantumTheory.Models.MassiveDirac.finiteSiteBastinHall_fourthOrder_of_site_wick",
-      "QuantumTheory.Models.MassiveDirac.finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed",
-      "QuantumTheory.Models.MassiveDirac.finiteSiteBastinHall_fourthOrder_eq_massiveDirac_add_blockDefects"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.IsSelfEnergy.eq_leftDyson_truncation",
-    "module": "LeanCondensedMatter.Transport.Disorder.Resolvent",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Exact finite truncation of the left-oriented Dyson recurrence with combined rung `Q`.\nThe order is `Q^k * F`, and the remainder ends in the actual dressed value `G`.\nNo two-sided equation, inverse, norm bound or infinite series is needed.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Transport.Disorder.TwoGreenTrace.0.QuantumTheory.Transport.FiniteDisorderEnsemble.finiteDysonTruncation"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Transport.Disorder.TwoGreenTrace.0.QuantumTheory.Transport.FiniteDisorderEnsemble.finiteDysonTruncation"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -312078,67 +312077,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.shift_inverse_pair"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {B : Type u_3} [inst : Ring B] [inst_1 : Algebra ℂ B] (z : ℂ) (P F G : B),\n  G = F + z • (P * G) → ∀ (n : ℕ), G = ∑ k ∈ Finset.range n, z ^ k • (P ^ k * F) + z ^ n • (P ^ n * G)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.TwoGreenTrace.0.QuantumTheory.Transport.FiniteDisorderEnsemble.finiteDysonTruncation",
-    "module": "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 7,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationTwoGreenTrace_fourthOrder"
-    ],
-    "dependencies": [
-      "QuantumTheory.Transport.IsSelfEnergy.eq_leftDyson_truncation"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationTwoGreenTrace_fourthOrder"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
