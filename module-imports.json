@@ -174,8 +174,10 @@
     {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/EntrywiseIntegral.lean",
-      "imports": [],
-      "externalImportCount": 4
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly"
+      ],
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
@@ -194,6 +196,12 @@
     {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.IntervalConcentration",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/IntervalConcentration.lean",
+      "imports": [],
+      "externalImportCount": 4
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/L2WindowTail.lean",
       "imports": [],
       "externalImportCount": 4
     },
@@ -219,6 +227,7 @@
         "LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral",
         "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
         "LeanCondensedMatter.Math.Analysis.Calculus.IntervalConcentration",
+        "LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail",
         "LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule"
       ],
       "externalImportCount": 0
@@ -1463,7 +1472,7 @@
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Matrix/FinTwoCharpoly.lean",
       "imports": [],
-      "externalImportCount": 6
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
@@ -3012,6 +3021,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/HallZeroBroadeningIntegral.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialDenominator",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
@@ -3043,6 +3053,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/LongitudinalZeroBroadeningIntegral.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral",
         "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide",
@@ -3231,6 +3242,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/OrientationTail.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus.CurriedDominatedConvergence",
+        "LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid",
@@ -7171,7 +7183,9 @@
     {
       "name": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/GaussianCrossed.lean",
-      "imports": [],
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail"
+      ],
       "externalImportCount": 6
     },
     {

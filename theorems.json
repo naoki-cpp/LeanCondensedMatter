@@ -72232,6 +72232,67 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {S : Type u_2} [inst : TopologicalSpace S] [inst_1 : Neg S] [ContinuousNeg S], Continuous Matrix.planarRotationBlock",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Matrix.continuous_planarRotationBlock",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly.2020536920._hygCtx._hyg.16",
+        "index": 3,
+        "implicit": true
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A planar block depends continuously on both coefficients.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Matrix.tendsto_det_one_sub_planarRotationBlock",
+      "Matrix.tendsto_planarRotationBlock_mulVec",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_broadening_zero_of_boundary_realRenormalization_lt_one"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Matrix.tendsto_det_one_sub_planarRotationBlock",
+      "Matrix.tendsto_planarRotationBlock_mulVec",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_broadening_zero_of_boundary_realRenormalization_lt_one"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {R : Type u_1} [inst : CommRing R] (a b : Fin 3 → R),\n  LinearMap.toMatrix' (crossProduct a) * LinearMap.toMatrix' (crossProduct b) -\n      LinearMap.toMatrix' (crossProduct b) * LinearMap.toMatrix' (crossProduct a) =\n    LinearMap.toMatrix' (crossProduct ((crossProduct a) b))",
     "standardAxioms": [
       "Classical.choice",
@@ -72563,7 +72624,6 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero",
       "QuantumTheory.Transport.inPlaneLadderSolvedVector_sub_firstOrder",
       "QuantumTheory.Transport.inPlaneLadderSolvedVector_zero_transverse",
-      "QuantumTheory.Transport.tendsto_inPlaneLadderDeterminant",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.weakDisorderTargetLadderDeterminant_ne_zero"
     ],
     "dependencies": [
@@ -72578,10 +72638,9 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero",
       "QuantumTheory.Transport.inPlaneLadderSolvedVector_sub_firstOrder",
       "QuantumTheory.Transport.inPlaneLadderSolvedVector_zero_transverse",
-      "QuantumTheory.Transport.tendsto_inPlaneLadderDeterminant",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.weakDisorderTargetLadderDeterminant_ne_zero"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -73666,6 +73725,68 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {𝕜 : Type u_1} [inst : RCLike 𝕜] {μ : MeasureTheory.Measure ℝ} (rung : ℝ → Fin 2 → 𝕜) (coefficients : Fin 2 → 𝕜)\n  (a b : ℝ),\n  (∀ (i : Fin 2), IntervalIntegrable (fun p => rung p i) μ a b) →\n    ∀ (direction : Fin 2),\n      IntervalIntegrable (fun p => (Matrix.planarRotationBlock (rung p)).mulVec coefficients direction) μ a b ∧\n        ∫ (p : ℝ) in a..b, (Matrix.planarRotationBlock (rung p)).mulVec coefficients direction ∂μ =\n          (Matrix.planarRotationBlock fun i => ∫ (p : ℝ) in a..b, rung p i ∂μ).mulVec coefficients direction",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Matrix.planarRotationBlock_mulVec_intervalIntegrable_and_integral_eq",
+    "module": "LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hrung",
+        "index": 7,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Integrating a planar block applied to a fixed vector commutes with entrywise integration.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm"
+    ],
+    "dependencies": [
+      "Matrix.planarRotationBlock_mulVec_one",
+      "Matrix.planarRotationBlock_mulVec_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {R : Type u_1} [inst : CommRing R] (c v : Fin 2 → R),\n  (Matrix.planarRotationBlock c).mulVec v 1 = c 1 * v 0 + c 0 * v 1",
     "standardAxioms": [
       "Classical.choice",
@@ -73690,9 +73811,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Matrix.planarRotationBlock_mulVec_intervalIntegrable_and_integral_eq",
       "QuantumTheory.Models.MassiveDirac.continuumBornAngularRetardedAdvancedPauliXIntegral_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary_eq_rungSolvedProvenance",
-      "QuantumTheory.Transport.inPlaneLadderAction_integrable_and_integral_eq",
       "QuantumTheory.Transport.inPlaneLadderAction_solved_apply_y",
       "QuantumTheory.Transport.integral_inPlanePauliRung",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
@@ -73702,9 +73823,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Matrix.planarRotationBlock_mulVec_intervalIntegrable_and_integral_eq",
       "QuantumTheory.Models.MassiveDirac.continuumBornAngularRetardedAdvancedPauliXIntegral_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary_eq_rungSolvedProvenance",
-      "QuantumTheory.Transport.inPlaneLadderAction_integrable_and_integral_eq",
       "QuantumTheory.Transport.inPlaneLadderAction_solved_apply_y",
       "QuantumTheory.Transport.integral_inPlanePauliRung",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
@@ -73750,12 +73871,12 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Matrix.planarRotationBlock_mulVec_intervalIntegrable_and_integral_eq",
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.Longitudinal.ZeroBroadeningWeakDisorder.tendsto_disorder_mul_momentum_integral",
       "QuantumTheory.Models.MassiveDirac.continuumBornAngularRetardedAdvancedPauliXIntegral_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMomentumIntegral_broadening_zero",
-      "QuantumTheory.Transport.inPlaneLadderAction_integrable_and_integral_eq",
       "QuantumTheory.Transport.integral_inPlanePauliRung",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
@@ -73764,12 +73885,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Matrix.planarRotationBlock_mulVec_intervalIntegrable_and_integral_eq",
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.Longitudinal.ZeroBroadeningWeakDisorder.tendsto_disorder_mul_momentum_integral",
       "QuantumTheory.Models.MassiveDirac.continuumBornAngularRetardedAdvancedPauliXIntegral_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMomentumIntegral_broadening_zero",
-      "QuantumTheory.Transport.inPlaneLadderAction_integrable_and_integral_eq",
       "QuantumTheory.Transport.integral_inPlanePauliRung",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
@@ -74307,6 +74428,156 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {S : Type u_2} [inst : CommRing S] [inst_1 : TopologicalSpace S] [IsTopologicalRing S] {ι : Type u_3} {l : Filter ι}\n  {rung : ι → Fin 2 → S} {rung₀ : Fin 2 → S},\n  Filter.Tendsto rung l (nhds rung₀) →\n    Filter.Tendsto (fun a => (1 - Matrix.planarRotationBlock (rung a)).det) l\n      (nhds (1 - Matrix.planarRotationBlock rung₀).det)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Matrix.tendsto_det_one_sub_planarRotationBlock",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly.1592705726._hygCtx._hyg.16",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hrung",
+        "index": 8,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Convergence of planar coefficients propagates to the shifted determinant.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderDeterminant_broadening_zero_of_boundary_realRenormalization_lt_one",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero",
+      "QuantumTheory.Transport.tendsto_inPlaneLadderSolvedVector"
+    ],
+    "dependencies": [
+      "Matrix.continuous_planarRotationBlock"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderDeterminant_broadening_zero_of_boundary_realRenormalization_lt_one",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero",
+      "QuantumTheory.Transport.tendsto_inPlaneLadderSolvedVector"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {S : Type u_2} [inst : Ring S] [inst_1 : TopologicalSpace S] [IsTopologicalRing S] {ι : Type u_3} {l : Filter ι}\n  {rung coefficients : ι → Fin 2 → S} {rung₀ coefficients₀ : Fin 2 → S},\n  Filter.Tendsto rung l (nhds rung₀) →\n    Filter.Tendsto coefficients l (nhds coefficients₀) →\n      Filter.Tendsto (fun a => (Matrix.planarRotationBlock (rung a)).mulVec (coefficients a)) l\n        (nhds ((Matrix.planarRotationBlock rung₀).mulVec coefficients₀))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Matrix.tendsto_planarRotationBlock_mulVec",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly.4095116778._hygCtx._hyg.16",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hrung",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hcoefficients",
+        "index": 11,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Joint convergence of a planar block and its input vector.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMomentumIntegral_broadening_zero",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegral_broadening_zero"
+    ],
+    "dependencies": [
+      "Matrix.continuous_planarRotationBlock"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMomentumIntegral_broadening_zero",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegral_broadening_zero"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {R : Type u_1} [inst : CommRing R] (M : Matrix (Fin 2) (Fin 2) R), M * M.transpose = 1 → M.det = -1 → M.trace = 0",
     "standardAxioms": [
       "Classical.choice",
@@ -74365,6 +74636,97 @@
       "Matrix.sq_eq_one_of_mul_transpose_eq_one_det_neg_one"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} {E : Type u_2} {V : Type u_3} [inst : MeasurableSpace R] [inst_1 : NormedAddCommGroup E]\n  [inst_2 : NormedAddCommGroup V] {μ : MeasureTheory.Measure R} {K : R → V} {G A : R → E} {C : ℝ},\n  0 ≤ C →\n    MeasureTheory.AEStronglyMeasurable K μ →\n      MeasureTheory.MemLp G 2 μ →\n        MeasureTheory.MemLp A 2 μ →\n          (∀ᵐ (r : R) ∂μ, ‖K r‖ ≤ C * (‖G r‖ * ‖A r‖)) →\n            MeasureTheory.Integrable K μ ∧\n              ∫ (r : R), ‖K r‖ ∂μ ≤ C * (√(∫ (r : R), ‖G r‖ ^ 2 ∂μ) * √(∫ (r : R), ‖A r‖ ^ 2 ∂μ))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "MeasureTheory.integrable_and_integral_norm_le_mul_sqrt_mass",
+    "module": "LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hC",
+        "index": 11,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 12,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hG",
+        "index": 13,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 14,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hb",
+        "index": 15,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A measurable function bounded by a constant times a product of L² norms\nis integrable, with its norm integral bounded by the product of the L² masses.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm",
+      "QuantumTheory.Transport.integral_norm_gaussianCrossedTraceKernel_le"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm",
+      "QuantumTheory.Transport.integral_norm_gaussianCrossedTraceKernel_le"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -74844,6 +75206,100 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_integral_disk_weightedBornDysonCrossed_ordered"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} {T : Type u_2} {E : Type u_3} {V : Type u_4} [inst : MeasurableSpace R] [inst_1 : NormedAddCommGroup E]\n  [inst_2 : NormedAddCommGroup V] [inst_3 : NormedSpace ℝ V] (μ : MeasureTheory.Measure R) (L : Filter T)\n  (K : T → R → V) (G A : T → R → E) (D : ℕ → Set R),\n  (∀ (n : ℕ), MeasurableSet (D n)) →\n    ∀ (B : ℝ),\n      0 ≤ B →\n        (∀ᶠ (u : T) in L,\n            MeasureTheory.AEStronglyMeasurable (K u) μ ∧\n              MeasureTheory.MemLp (G u) 2 μ ∧\n                MeasureTheory.MemLp (A u) 2 μ ∧ √(∫ (r : R), ‖G u r‖ ^ 2 ∂μ) * √(∫ (r : R), ‖A u r‖ ^ 2 ∂μ) ≤ B) →\n          (∀ (n : ℕ),\n              (∀ᶠ (u : T) in L, MeasureTheory.IntegrableOn (K u) (D n) μ) ∧\n                Filter.Tendsto (fun u => ∫ (r : R) in D n, K u r ∂μ) L (nhds 0)) →\n            (∀ δ > 0, ∃ n, ∀ᶠ (u : T) in L, ∀ᵐ (r : R) ∂μ.restrict (D n)ᶜ, ‖K u r‖ ≤ δ * (‖G u r‖ * ‖A u r‖)) →\n              Filter.Tendsto (fun u => ∫ (r : R), K u r ∂μ) L (nhds 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm",
+    "module": "LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hD",
+        "index": 14,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hB",
+        "index": 16,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hG",
+        "index": 17,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hlocal",
+        "index": 18,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "htail",
+        "index": 19,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Vanishing integrals on measurable windows extend to the full space if the tails\nare bounded by arbitrarily small multiples of a product with bounded L² masses.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.tendsto_integral_univ_weightedCrossedDressingError",
+      "QuantumTheory.Transport.tendsto_integral_gaussianCrossedTraceKernel_of_window_tail"
+    ],
+    "dependencies": [
+      "MeasureTheory.integrable_and_integral_norm_le_mul_sqrt_mass",
+      "_private.LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail.0.MeasureTheory.sqrt_mass_restrict_le"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.tendsto_integral_univ_weightedCrossedDressingError",
+      "QuantumTheory.Transport.tendsto_integral_gaussianCrossedTraceKernel_of_window_tail"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -120684,8 +121140,8 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroadeningBoundary_disorder_zero"
     ],
     "dependencies": [
+      "Matrix.tendsto_det_one_sub_planarRotationBlock",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero",
-      "QuantumTheory.Transport.tendsto_inPlaneLadderDeterminant",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.weakDisorderTargetLadderDeterminant_ne_zero"
     ],
     "crossModuleDirectWrapper": false,
@@ -141954,8 +142410,8 @@
       "QuantumTheory.Models.MassiveDirac.eventually_isUnit_finiteCutoffContinuumBornDysonLadderShift_broadening_zero_of_boundary_realRenormalization_lt_one"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one",
-      "QuantumTheory.Transport.tendsto_inPlaneLadderDeterminant"
+      "Matrix.tendsto_det_one_sub_planarRotationBlock",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -142129,10 +142585,10 @@
     ],
     "dependencies": [
       "Matrix.det_one_sub_planarRotationBlock",
+      "Matrix.tendsto_det_one_sub_planarRotationBlock",
       "QuantumTheory.Models.MassiveDirac.inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero",
-      "QuantumTheory.Transport.tendsto_inPlaneLadderDeterminant",
       "QuantumTheory.Transport.tendsto_inPlaneLadderSolvedVector_y_div",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.weakDisorderTargetLadderDeterminant_ne_zero"
     ],
@@ -142436,11 +142892,11 @@
     ],
     "dependencies": [
       "Matrix.planarRotationBlock_mulVec_zero",
+      "Matrix.tendsto_planarRotationBlock_mulVec",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteBroadeningSameSideRadialEndpoint_broadening_zero",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVector_broadening_zero_of_boundary_realRenormalization_lt_one",
-      "QuantumTheory.Transport.tendsto_inPlaneLadderAction",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm"
     ],
     "crossModuleDirectWrapper": false,
@@ -142581,9 +143037,9 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceConductivity_broadening_zero"
     ],
     "dependencies": [
+      "Matrix.tendsto_planarRotationBlock_mulVec",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVector_broadening_zero_of_boundary_realRenormalization_lt_one",
-      "QuantumTheory.Transport.tendsto_inPlaneLadderAction",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm"
     ],
     "crossModuleDirectWrapper": false,
@@ -143179,9 +143635,9 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "Matrix.continuous_planarRotationBlock",
       "QuantumTheory.Models.MassiveDirac.continuous_inPlaneCurrentOperator",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVector_broadening_zero_of_boundary_realRenormalization_lt_one",
-      "QuantumTheory.Transport.continuous_planarRotationBlock"
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVector_broadening_zero_of_boundary_realRenormalization_lt_one"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -145108,6 +145564,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm",
       "QuantumTheory.Models.MassiveDirac.continuous_bornDysonRealSpaceGreen",
       "QuantumTheory.Models.MassiveDirac.continuous_crossedTrace",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonFourierVertex",
@@ -145117,7 +145574,6 @@
       "QuantumTheory.Transport.gaussianCrossedTraceKernel_weighted_sub",
       "QuantumTheory.Transport.integral_momentumDisk_eq_polar",
       "QuantumTheory.Transport.norm_gaussianCrossedTraceKernel_le",
-      "QuantumTheory.Transport.tendsto_integral_of_window_tail_le_mul_norm",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.crossed_eventually_pos",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.crossed_isCompact_disk",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.crossed_neg_mem_disk",
@@ -172139,56 +172595,6 @@
   },
   {
     "terminal": false,
-    "statement": "Continuous Matrix.planarRotationBlock",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.continuous_planarRotationBlock",
-    "module": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The represented isotropic matrix depends continuously on the full coefficient vector.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_broadening_zero_of_boundary_realRenormalization_lt_one",
-      "QuantumTheory.Transport.tendsto_inPlaneLadderAction"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_broadening_zero_of_boundary_realRenormalization_lt_one",
-      "QuantumTheory.Transport.tendsto_inPlaneLadderAction"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (hamiltonian : H →L[ℂ] H),\n  IsSelfAdjoint hamiltonian →\n    ∀ (current₁ current₂ : H →L[ℂ] H) (broadening : ℝ),\n      0 < broadening →\n        Continuous fun energy =>\n          QuantumTheory.Transport.regularizedBastinOperatorIntegrand hamiltonian current₁ current₂ energy broadening",
     "standardAxioms": [
       "Classical.choice",
@@ -175038,68 +175444,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (rung : ℝ → Fin 2 → ℂ) (coefficients : Fin 2 → ℂ) (a b : ℝ),\n  (∀ (i : Fin 2), IntervalIntegrable (fun p => rung p i) MeasureTheory.volume a b) →\n    ∀ (direction : Fin 2),\n      IntervalIntegrable (fun p => (Matrix.planarRotationBlock (rung p)).mulVec coefficients direction)\n          MeasureTheory.volume a b ∧\n        ∫ (p : ℝ) in a..b, (Matrix.planarRotationBlock (rung p)).mulVec coefficients direction =\n          (Matrix.planarRotationBlock fun i => ∫ (p : ℝ) in a..b, rung p i).mulVec coefficients direction",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.inPlaneLadderAction_integrable_and_integral_eq",
-    "module": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hrung",
-        "index": 4,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Integrating the in-plane ladder action against a fixed coefficient vector amounts to\nintegrating its rung vector. Integrability and the integral identity share the same hypotheses.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm"
-    ],
-    "dependencies": [
-      "Matrix.planarRotationBlock_mulVec_one",
-      "Matrix.planarRotationBlock_mulVec_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ (rung : Fin 2 → ℂ),\n  (Matrix.planarRotationBlock rung).mulVec (QuantumTheory.Transport.inPlaneLadderSolvedVector rung) 1 =\n    QuantumTheory.Transport.inPlaneLadderSolvedVector rung 1",
     "standardAxioms": [
       "Classical.choice",
@@ -176176,6 +176520,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "MeasureTheory.integrable_and_integral_norm_le_mul_sqrt_mass",
       "QuantumTheory.Transport.norm_gaussianCrossedTraceKernel_le"
     ],
     "crossModuleDirectWrapper": false,
@@ -181898,140 +182243,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {l : Filter ι} {rung coefficients : ι → Fin 2 → ℂ} {rung₀ coefficients₀ : Fin 2 → ℂ},\n  Filter.Tendsto rung l (nhds rung₀) →\n    Filter.Tendsto coefficients l (nhds coefficients₀) →\n      Filter.Tendsto (fun a => (Matrix.planarRotationBlock (rung a)).mulVec (coefficients a)) l\n        (nhds ((Matrix.planarRotationBlock rung₀).mulVec coefficients₀))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.tendsto_inPlaneLadderAction",
-    "module": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hrung",
-        "index": 6,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hcoefficients",
-        "index": 7,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Convergence of rung and coefficient vectors propagates to the complete ladder action.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMomentumIntegral_broadening_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegral_broadening_zero"
-    ],
-    "dependencies": [
-      "QuantumTheory.Transport.continuous_planarRotationBlock"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMomentumIntegral_broadening_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegral_broadening_zero"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ι : Type u_1} {l : Filter ι} {rung : ι → Fin 2 → ℂ} {rung₀ : Fin 2 → ℂ},\n  Filter.Tendsto rung l (nhds rung₀) →\n    Filter.Tendsto (fun a => (1 - Matrix.planarRotationBlock (rung a)).det) l\n      (nhds (1 - Matrix.planarRotationBlock rung₀).det)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.tendsto_inPlaneLadderDeterminant",
-    "module": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hrung",
-        "index": 4,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Convergence of rung vectors propagates to the shifted-ladder determinant.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderDeterminant_broadening_zero_of_boundary_realRenormalization_lt_one",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero",
-      "QuantumTheory.Transport.tendsto_inPlaneLadderSolvedVector"
-    ],
-    "dependencies": [
-      "Matrix.det_one_sub_planarRotationBlock"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderDeterminant_broadening_zero_of_boundary_realRenormalization_lt_one",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero",
-      "QuantumTheory.Transport.tendsto_inPlaneLadderSolvedVector"
-    ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {ι : Type u_1} {l : Filter ι} {rung : ι → Fin 2 → ℂ} {rung₀ : Fin 2 → ℂ},\n  Filter.Tendsto rung l (nhds rung₀) →\n    (1 - Matrix.planarRotationBlock rung₀).det ≠ 0 →\n      Filter.Tendsto (fun a => QuantumTheory.Transport.inPlaneLadderSolvedVector (rung a)) l\n        (nhds (QuantumTheory.Transport.inPlaneLadderSolvedVector rung₀))",
     "standardAxioms": [
       "Classical.choice",
@@ -182077,7 +182288,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVector_broadening_zero_of_boundary_realRenormalization_lt_one"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.tendsto_inPlaneLadderDeterminant"
+      "Matrix.tendsto_det_one_sub_planarRotationBlock"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -182231,8 +182442,8 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_integral_univ_weightedCrossedOrientationError"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.norm_gaussianCrossedTraceKernel_le",
-      "QuantumTheory.Transport.tendsto_integral_of_window_tail_le_mul_norm"
+      "MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm",
+      "QuantumTheory.Transport.norm_gaussianCrossedTraceKernel_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -182240,99 +182451,6 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_integral_univ_weightedCrossedOrientationError"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {R : Type u_2} {T : Type u_3} [inst_1 : MeasurableSpace R]\n  (μ : MeasureTheory.Measure R) (L : Filter T) (K : T → R → ℂ) (G A : T → R → Matrix ι ι ℂ) (D : ℕ → Set R),\n  (∀ (n : ℕ), MeasurableSet (D n)) →\n    ∀ (B : ℝ),\n      0 ≤ B →\n        (∀ᶠ (u : T) in L,\n            MeasureTheory.AEStronglyMeasurable (K u) μ ∧\n              MeasureTheory.MemLp (G u) 2 μ ∧\n                MeasureTheory.MemLp (A u) 2 μ ∧ √(∫ (r : R), ‖G u r‖ ^ 2 ∂μ) * √(∫ (r : R), ‖A u r‖ ^ 2 ∂μ) ≤ B) →\n          (∀ (n : ℕ),\n              (∀ᶠ (u : T) in L, MeasureTheory.IntegrableOn (K u) (D n) μ) ∧\n                Filter.Tendsto (fun u => ∫ (r : R) in D n, K u r ∂μ) L (nhds 0)) →\n            (∀ δ > 0, ∃ n, ∀ᶠ (u : T) in L, ∀ᵐ (r : R) ∂μ.restrict (D n)ᶜ, ‖K u r‖ ≤ δ * (‖G u r‖ * ‖A u r‖)) →\n              Filter.Tendsto (fun u => ∫ (r : R), K u r ∂μ) L (nhds 0)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.tendsto_integral_of_window_tail_le_mul_norm",
-    "module": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hD",
-        "index": 11,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hB",
-        "index": 13,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hG",
-        "index": 14,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hlocal",
-        "index": 15,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "htail",
-        "index": 16,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Vanishing compact-window integrals extend to the whole displacement domain\nwhen the tail is bounded by an arbitrarily small multiple of the product of\ntwo functions with bounded product of L² norms. This form also applies to sums\nof crossed words whose small currents occur in different positions.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_integral_univ_weightedCrossedDressingError",
-      "QuantumTheory.Transport.tendsto_integral_gaussianCrossedTraceKernel_of_window_tail"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Transport.Disorder.GaussianCrossed.0.QuantumTheory.Transport.sqrt_mass_restrict_le"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_integral_univ_weightedCrossedDressingError",
-      "QuantumTheory.Transport.tendsto_integral_gaussianCrossedTraceKernel_of_window_tail"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -256156,6 +256274,65 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : MeasurableSpace R] {μ : MeasureTheory.Measure R} {E : Type u_2} [inst_1 : NormedAddCommGroup E]\n  {F : R → E}, MeasureTheory.MemLp F 2 μ → ∀ (s : Set R), √(∫ (r : R) in s, ‖F r‖ ^ 2 ∂μ) ≤ √(∫ (r : R), ‖F r‖ ^ 2 ∂μ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail.0.MeasureTheory.sqrt_mass_restrict_le",
+    "module": "LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hF",
+        "index": 6,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A] (V : ℝ → A),\n  Continuous V →\n    ∀ (L : A →L[ℂ] ℂ) (C : A) (n : ℕ) (c β : ℝ),\n      ∫ (t : ℝ) in c..β, L (-V t * (Dyson.coeff (fun s => V (c + s)) n (t - c) * C)) =\n        L (Dyson.coeff (fun s => V (c + s)) (n + 1) (β - c) * C)",
     "standardAxioms": [
       "Classical.choice",
@@ -276816,12 +276993,12 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegral_broadening_zero"
     ],
     "dependencies": [
+      "Matrix.planarRotationBlock_mulVec_intervalIntegrable_and_integral_eq",
       "Matrix.planarRotationBlock_mulVec_one",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteBroadeningBornCurrentRungRadialIntegrand",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero",
-      "QuantumTheory.Transport.inPlaneLadderAction_integrable_and_integral_eq",
       "QuantumTheory.Transport.momentumMeasurePrefactor_pos"
     ],
     "crossModuleDirectWrapper": false,
@@ -277064,6 +277241,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMomentumIntegral_broadening_zero"
     ],
     "dependencies": [
+      "Matrix.planarRotationBlock_mulVec_intervalIntegrable_and_integral_eq",
       "Matrix.planarRotationBlock_mulVec_zero",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteBroadeningBornCurrentRungRadialIntegrand",
       "QuantumTheory.Models.MassiveDirac.finiteBroadeningSameSide_integrable_and_integral_eq_endpoint",
@@ -277071,7 +277249,6 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient",
-      "QuantumTheory.Transport.inPlaneLadderAction_integrable_and_integral_eq",
       "QuantumTheory.Transport.momentumMeasurePrefactor_pos"
     ],
     "crossModuleDirectWrapper": false,
@@ -297011,65 +297188,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.norm_gaussianCrossedTraceKernel_le"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {R : Type u_2} [inst_1 : MeasurableSpace R] {μ : MeasureTheory.Measure R}\n  {F : R → Matrix ι ι ℂ},\n  MeasureTheory.MemLp F 2 μ → ∀ (s : Set R), √(∫ (r : R) in s, ‖F r‖ ^ 2 ∂μ) ≤ √(∫ (r : R), ‖F r‖ ^ 2 ∂μ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.GaussianCrossed.0.QuantumTheory.Transport.sqrt_mass_restrict_le",
-    "module": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hF",
-        "index": 6,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.tendsto_integral_of_window_tail_le_mul_norm"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.tendsto_integral_of_window_tail_le_mul_norm"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
