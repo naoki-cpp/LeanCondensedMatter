@@ -417,35 +417,21 @@ def hamiltonianDerivative (k u : K) : H →L[ℂ] H :=
 private theorem occupied_commutes (k : K) :
     S.blochHamiltonian.hamiltonian k * S.occupiedProjector.projector k =
       S.occupiedProjector.projector k * S.blochHamiltonian.hamiltonian k := by
+  rw [S.occupiedProjector_eq_cfc k]
   let T := S.blochHamiltonian.hamiltonian k
-  let P := S.occupiedProjector.projector k
-  have hT := (S.blochHamiltonian.selfAdjoint k).isSymmetric
-  apply ContinuousLinearMap.coe_injective
-  apply (hT.eigenvectorBasis rfl).toBasis.ext
-  intro i
-  let E := hT.eigenvalues rfl i
-  let x := hT.eigenvectorBasis rfl i
-  have hx : T x = (E : ℂ) • x := hT.apply_eigenvectorBasis rfl i
-  have hp : P x = if E < S.fermiLevel then x else 0 :=
-    S.occupiedProjector_apply_eigenvector k E x hx
-  change T (P x) = P (T x)
-  rw [hx, map_smul, hp]
-  split_ifs <;> simp [hx]
+  let f := fun E : ℝ => if E < S.fermiLevel then (1 : ℝ) else 0
+  have h := (cfc_commute_cfc (id : ℝ → ℝ) f T).eq
+  rw [cfc_id ℝ T (S.blochHamiltonian.selfAdjoint k)] at h
+  exact h
 
 variable {ι : Type*} [Fintype ι]
 
+omit [FiniteDimensional ℂ H] in
 private theorem inner_apply_of_eigenvector (T : H →L[ℂ] H) (hT : IsSelfAdjoint T)
     {x y : H} {E : ℝ} (hx : T x = (E : ℂ) • x) :
     inner ℂ x (T y) = (E : ℂ) * inner ℂ x y := by
   have hadj : T.adjoint = T := hT.star_eq
   rw [← adjoint_inner_left, hadj, hx, inner_smul_left, Complex.conj_ofReal]
-
-private theorem occupied_eigenvector (k : K) (b : OrthonormalBasis ι ℂ H)
-    (E : ι → ℝ) (he : ∀ i, S.blochHamiltonian.hamiltonian k (b i) = (E i : ℂ) • b i)
-    (i : ι) : S.occupiedProjector.projector k (b i) =
-      ((if E i < S.fermiLevel then (1 : ℝ) else 0) : ℂ) • b i := by
-  rw [S.occupiedProjector_apply_eigenvector k (E i) (b i) (he i)]
-  split_ifs <;> simp
 
 /-- The antisymmetrized two-vertex interband dc weight in a pointwise energy basis,
 before the overall charge, reduced Planck constant and momentum measure factors.
@@ -479,7 +465,9 @@ theorem interbandHallWeightInBasis_eq_neg_berryCurvature (k u v : K)
   let V (w : K) := S.hamiltonianDerivative k w
   let c (A : H →L[ℂ] H) (i j : ι) := inner ℂ (b i) (A (b j))
   let p (i : ι) : ℝ := if E i < S.fermiLevel then 1 else 0
-  have hP (i : ι) : P (b i) = (p i : ℂ) • b i := S.occupied_eigenvector k b E he i
+  have hP (i : ι) : P (b i) = (p i : ℂ) • b i := by
+    have h := S.occupiedProjector_apply_eigenvector k (E i) (b i) (he i)
+    by_cases hi : E i < S.fermiLevel <;> simpa [P, Q, p, hi] using h
   have hPstar : IsSelfAdjoint P := (Q.isStarProjection k).isSelfAdjoint
   have hTstar : IsSelfAdjoint T := S.blochHamiltonian.selfAdjoint k
   have clP (A : H →L[ℂ] H) (i j : ι) : c (P * A) i j = (p i : ℂ) * c A i j :=
@@ -506,18 +494,19 @@ theorem interbandHallWeightInBasis_eq_neg_berryCurvature (k u v : K)
       fun q => (Q.isStarProjection q).isIdempotentElem
     have h := fderiv_fun_mul' hdP hdP
     rw [funext hi] at h
+    rw [add_comm]
     exact DFunLike.congr_fun h.symm w
   have hdComm (w : K) : V w * P + T * D w = D w * T + P * V w := by
     have h₁ := fderiv_fun_mul' hdT hdP
     have h₂ := fderiv_fun_mul' hdP hdT
     rw [funext S.occupied_commutes, h₂] at h₁
+    rw [add_comm (V w * P), add_comm (D w * T)]
     exact DFunLike.congr_fun h₁.symm w
   have hdSame (w : K) {i j : ι} (hi : E i < S.fermiLevel) (hj : E j < S.fermiLevel) :
       c (D w) i j = 0 := by
     have h := congrArg (fun X => c X i j) (hdIdem w)
     rw [cadd, crP, clP] at h
-    simp [p, hi, hj] at h
-    exact add_left_cancel (h.trans (add_zero _).symm)
+    simpa [p, hi, hj] using h
   have hdDiff (w : K) {i j : ι} (hi : E i < S.fermiLevel) (hj : ¬ E j < S.fermiLevel) :
       c (D w) i j = c (V w) i j / ((E i : ℂ) - (E j : ℂ)) ∧
       c (D w) j i = c (V w) j i / ((E i : ℂ) - (E j : ℂ)) := by
@@ -541,12 +530,12 @@ theorem interbandHallWeightInBasis_eq_neg_berryCurvature (k u v : K)
   intro i _
   rw [clP, csub, cmul, cmul, ← Finset.sum_sub_distrib]
   by_cases hi : E i < S.fermiLevel
-  · simp only [hi, if_true, p, Complex.ofReal_one, one_mul]
+  · simp only [if_pos hi, p, Complex.ofReal_one, one_mul]
     apply Finset.sum_congr rfl
     intro j _
     by_cases hj : E j < S.fermiLevel
     · simp [hj, hdSame u hi hj, hdSame v hi hj]
-    · simp only [hj, if_false, (hdDiff u hi hj).1, (hdDiff u hi hj).2,
+    · simp only [if_neg hj, (hdDiff u hi hj).1, (hdDiff u hi hj).2,
         (hdDiff v hi hj).1, (hdDiff v hi hj).2]
       rw [div_mul_div_comm, div_mul_div_comm, ← sub_div, ← pow_two]
   · simp [p, hi]
@@ -579,7 +568,6 @@ theorem interbandHallIntegral_eq_chernIntegral
   simp only [interbandHallWeight_eq_neg_berryCurvature,
     MeasureTheory.integral_neg, PeriodicBlochProjector.chernIntegral, planckConstantFromReduced]
   field_simp [Real.pi_ne_zero, hhbar.ne']
-  <;> ring
 
 end GappedBlochSystem
 
