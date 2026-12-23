@@ -64,8 +64,10 @@ or a single energy pole requires a different benchmark.
   of [Qi–Wu–Zhang, Eqs. (3) and (A2)](https://arxiv.org/pdf/cond-mat/0505308#page=7).
   The vertices are derivatives of the Hamiltonian, the lower band is filled, the upper
   band is empty, and the denominator is the squared band separation `(2E)²`.
-  This calculation starts at the dc spectral expression; deriving that expression
-  from a positive-regulator response is a separate step.
+  The physical quadrature uses a nonempty grid and positive ℏ; the algebraic equality
+  also allows an empty sum and Lean’s totalized division. This calculation starts at
+  the dc spectral expression; deriving it from a positive-regulator response is a
+  separate step.
   Rounding the midpoint sum cannot serve as either proof: at `m = −1, N = 1`
   the existing formula gives `−π`.
 - **Bernevig–Hughes–Zhang.** In the [decoupled lattice model](https://arxiv.org/pdf/cond-mat/0611399#page=6)
