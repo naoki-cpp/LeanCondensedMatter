@@ -11,16 +11,17 @@ Spin time reversal is `iσ_y K`, not coordinate conjugation alone.
 The spin-independent potential and the geometric Rashba hopping are even;
 the site-dependent exchange along z reverses sign. The conjugate spin force
 couples to the position times spin, so the measured current is its full time
-derivative, not the conventional velocity-spin vertex alone. See Shi et al.,
+derivative, not the conventional velocity-spin vertex alone. We set ℏ and the
+charge coupled to the scalar position force to one. See Shi et al.,
 [Eq. (5) and reciprocal forces](https://arxiv.org/abs/cond-mat/0503505).
 -/
 
 namespace QuantumTheory.Models.RashbaExchange.ForceReciprocity
-open SpinfulModes LinearResponse Transport
+open SpinfulModes LinearResponse Transport ContinuousLinearMap
 open scoped BigOperators Matrix
 noncomputable section
 
-variable {Site : Type*} [Fintype Site] [DecidableEq Site]
+variable {Site : Type*}
 
 private abbrev Ix (S : Type*) := SpinfulMode S
 private abbrev Space (S : Type*) [Fintype S] := EuclideanSpace ℂ (Ix S)
@@ -35,7 +36,7 @@ private def phase (x : Ix Site) : ℂ := if (ofLex x).2 = 0 then 1 else -1
 private def flipEquiv : Ix Site ≃ Ix Site := ⟨flip, flip, flip_flip, flip_flip⟩
 
 @[simp] private theorem phase_flip (x : Ix Site) : phase (flip x) = -phase x := by
-  rcases x with ⟨i,j⟩; fin_cases j <;> norm_num [phase, flip, Fin.rev]
+  rcases x with ⟨i,j⟩; fin_cases j <;> norm_num [phase, flip, Fin.rev, ofLex, toLex, Equiv.refl_apply]
 
 @[simp] private theorem phase_mul (x : Ix Site) : phase x * phase x = 1 := by
   simp [phase]; split_ifs <;> simp
@@ -46,32 +47,36 @@ private def flipEquiv : Ix Site ≃ Ix Site := ⟨flip, flip, flip_flip, flip_fl
 @[simp] private theorem norm_phase (x : Ix Site) : ‖phase x‖ = 1 := by
   unfold phase; split_ifs <;> simp
 
+variable [Fintype Site]
+
 private def thetaApply (v : Space Site) : Space Site :=
   WithLp.toLp 2 fun i => phase i * star (v (flip i))
 
 private theorem thetaApply_sq (v : Space Site) : thetaApply (thetaApply v) = -v := by
   apply PiLp.ext; intro i
   change phase i * star (phase (flip i) * star (v (flip (flip i)))) = -v i
-  simp [mul_assoc, ← mul_assoc (phase i)]
+  simp [← mul_assoc (phase i)]
 
 /-- Physical spin-half reversal in real-space spin coordinates. -/
 def spinTimeReversal : Space Site ≃ₗᵢ⋆[ℂ] Space Site where
   toFun := thetaApply
   invFun := fun v => -thetaApply v
-  left_inv v := by rw [thetaApply_sq, neg_neg]
+  left_inv v := by change -thetaApply (thetaApply v) = v; rw [thetaApply_sq, neg_neg]
   right_inv v := by
     have h : thetaApply (-thetaApply v) = -thetaApply (thetaApply v) := by
       apply PiLp.ext; intro i; simp [thetaApply]
     rw [h, thetaApply_sq, neg_neg]
   map_add' v w := by apply PiLp.ext; intro i; simp [thetaApply,mul_add]
   map_smul' z v := by
-    apply PiLp.ext; intro i; simp [thetaApply, smul_eq_mul, mul_comm, mul_left_comm]
+    apply PiLp.ext; intro i; simp [thetaApply, smul_eq_mul, mul_left_comm]
   norm_map' v := by
     rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
     refine congrArg Real.sqrt ?_
     change ∑ i, ‖phase i * star (v (flip i))‖ ^ 2 = _
     simp only [norm_mul, norm_phase, one_mul, norm_star]
     exact (flipEquiv (Site := Site)).sum_comp (fun i => ‖v i‖ ^ 2)
+
+variable [DecidableEq Site]
 
 private abbrev op := Matrix.toEuclideanCLM (n := Ix Site) (𝕜 := ℂ)
 
@@ -95,6 +100,7 @@ variable (onsite : Site → ℝ)
 private abbrev forward (M : Site → ℝ) : Matrix (Ix Site) (Ix Site) ℂ :=
   realSpaceRashbaForwardAmplitude geometry bond onsite M
 
+omit [Fintype Site] in
 private theorem forward_reverse (M : Site → ℝ) (i j : Ix Site) :
     star (forward geometry bond onsite M (flip i) (flip j)) =
       phase i * phase j * forward geometry bond onsite (-M) i j := by
@@ -102,16 +108,16 @@ private theorem forward_reverse (M : Site → ℝ) (i j : Ix Site) :
   by_cases huv : u = v
   · subst v
     fin_cases a <;> fin_cases b <;>
-      norm_num [forward, realSpaceRashbaForwardAmplitude, flip, phase, Fin.rev,
+      norm_num [forward, realSpaceRashbaForwardAmplitude, flip, phase, Fin.rev, ofLex, toLex, Equiv.refl_apply,
         InternalSpace.pauliZ, Matrix.one_apply, Complex.star_def]
   · cases hb : bond u v with
     | none =>
       fin_cases a <;> fin_cases b <;>
-        simp [forward, realSpaceRashbaForwardAmplitude, flip, phase, Fin.rev, huv, hb]
+        simp [forward, realSpaceRashbaForwardAmplitude, flip, phase, Fin.rev, ofLex, toLex, Equiv.refl_apply, huv, hb]
     | some tc =>
       rcases tc with ⟨t,c⟩
       fin_cases a <;> fin_cases b <;>
-        norm_num [forward, realSpaceRashbaForwardAmplitude, flip, phase, Fin.rev, huv, hb,
+        norm_num [forward, realSpaceRashbaForwardAmplitude, flip, phase, Fin.rev, ofLex, toLex, Equiv.refl_apply, huv, hb,
           rashbaBondBlock, InternalSpace.pauliX, InternalSpace.pauliY, Matrix.one_apply,
           Complex.star_def] <;> ring
 
@@ -122,6 +128,15 @@ def realSpaceSystem (M : Site → ℝ) : BoundedFreeSystem (Space Site) where
     IsSelfAdjoint.map (op (Site := Site)) (IsSelfAdjoint.add_star_self _)⟩
   hbar := 1
   hbar_pos := by norm_num
+
+/-- No second model is substituted: the canonical single-particle amplitudes
+are those of the repository's finite Rashba hopping, including both bond orientations. -/
+theorem realSpaceSystem_hamiltonian_eq_hopping (M : Site → ℝ) :
+    (realSpaceSystem geometry bond onsite M).hamiltonian.1 =
+      op (fun i j => (realSpaceRashbaHopping geometry bond onsite M).amplitude i j) := by
+  apply congrArg (op (Site := Site))
+  ext i j
+  exact (LinearMap.ofFiniteAmplitudes_apply _ i j).symm
 
 private theorem hamiltonian_reverse (M : Site → ℝ) :
     (spinTimeReversal (Site := Site)).conjugateOperator (realSpaceSystem geometry bond onsite M).hamiltonian.1 =
@@ -161,7 +176,7 @@ private theorem displacement_reverse (i : Bool) :
   · subst b
     rcases a with ⟨s,k⟩
     cases i <;> fin_cases k <;> norm_num [Matrix.diagonal, phase, flip, coordinate, parity,
-      Matrix.smul_apply, smul_eq_mul, Fin.rev, Complex.star_def] <;> ring
+      Matrix.smul_apply, smul_eq_mul, Fin.rev, ofLex, toLex, Equiv.refl_apply, Matrix.of_apply, Complex.star_def] <;> ring
   · have nh : flip a ≠ flip b := fun e => h (by simpa using congrArg flip e)
     simp [Matrix.diagonal, Matrix.smul_apply, h, nh]
 
@@ -172,8 +187,10 @@ private theorem gibbs_reverse {H : Type*} [NormedAddCommGroup H] [InnerProductSp
   have he : Θ.conjugateOperator (gibbsOp A β) = gibbsOp B β := by
     rw [gibbsOp_eq_exp, gibbsOp_eq_exp, Θ.conjugateOperator_exp]
     exact congrArg NormedSpace.exp (by
-      change Θ.conjugateOperatorRingHom ((-β) • A.1) = _
-      rw [map_real_smul _ Θ.conjugateOperator.continuous, h])
+      calc
+        Θ.conjugateOperator ((-β) • A.1) = (-β) • Θ.conjugateOperator A.1 :=
+          Θ.conjugateOperatorReal.map_smul _ _
+        _ = _ := congrArg ((-β) • ·) h)
   have hz : gibbsPartitionFunction B β = gibbsPartitionFunction A β := by
     apply Complex.ofReal_injective
     have e := Θ.conjugateOperator_trace (isTraceClass_of_finiteDimensional _)
@@ -182,9 +199,7 @@ private theorem gibbs_reverse {H : Type*} [NormedAddCommGroup H] [InnerProductSp
         (isTraceClass_of_finiteDimensional (gibbsOp K β)).trace := IsTraceClass.coe_realTrace _ _
     simpa only [← id A, ← id B, Complex.star_def, Complex.conj_ofReal] using e
   rw [gibbsState_op, gibbsState_op, hz]
-  change Θ.conjugateOperatorRingHom _ = _
-  rw [map_real_smul _ Θ.conjugateOperator.continuous]
-  exact congrArg _ he
+  exact (Θ.conjugateOperatorReal.map_smul _ _).trans (congrArg ((gibbsPartitionFunction A β)⁻¹ • ·) he)
 
 /-- The exchange texture is reversed at every site. Both displacement forces
 use the same finite Gibbs ensemble convention and volume normalization. -/
