@@ -46,19 +46,6 @@ variable {H Ω : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable [Fintype Ω]
 
-namespace IsSelfEnergy
-
-/-- Exact finite truncation of the left-oriented Dyson recurrence with combined rung `Q`.
-The order is `Q^k * F`, and the remainder ends in the actual dressed value `G`.
-No two-sided equation, inverse, norm bound or infinite series is needed. -/
-theorem eq_leftDyson_truncation {B : Type*} [Ring B] {F G Q : B} (h : G = F + Q * G) (n : ℕ) :
-    G = (∑ k ∈ Finset.range n, Q ^ k) * F + Q ^ n * G := by
-  have hF : F = (1 - Q) * G := by
-    simpa only [sub_mul, one_mul] using eq_sub_of_add_eq h.symm
-  rw [hF, ← mul_assoc, geom_sum_mul_neg, sub_mul, one_mul, sub_add_cancel]
-
-end IsSelfEnergy
-
 namespace FiniteDisorderEnsemble
 
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
