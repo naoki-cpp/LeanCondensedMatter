@@ -69,7 +69,8 @@ noncomputable def shellQuadrupoleMoment (data : AngularKernelMoments Ω) (axis :
   angularTraceMoment (orbitalDipolePrecessionProbe data axis ℏ c₁ c₂ r) X /
     orbitalRate axis ℏ 1 c₁ c₂ r
 
-private noncomputable def shellFeedbackProbe (data : AngularKernelMoments Ω) (axis : Fin 3)
+/-- Twice-precessed probe after subtraction of the two-mode dipole component. -/
+noncomputable def shellFeedbackProbe (data : AngularKernelMoments Ω) (axis : Fin 3)
     (ℏ c₁ c₂ r : ℝ) (p : Ω) : ComplexOrbitalMatrix :=
   -orbitalPrecession ℏ (fixedRadiusOrbitalHamiltonian data c₁ c₂ r p)
     (orbitalDipolePrecessionProbe data axis ℏ c₁ c₂ r p) -
@@ -209,6 +210,15 @@ noncomputable def shellQuadrupoleFeedbackEnvelope (data : AngularKernelMoments �
       (∑ p, ∑ i, ∑ j, ‖shellFeedbackProbe data axis ℏ c₁ c₂ r p i j‖) *
       Real.sqrt (orbitalKineticEnergy X₀) / orbitalRate axis ℏ 1 c₁ c₂ r
 
+private theorem fixedRadiusHamiltonian_adjoint (data : AngularKernelMoments Ω)
+    (c₁ c₂ r : ℝ) (p : Ω) : (fixedRadiusOrbitalHamiltonian data c₁ c₂ r p)ᴴ =
+      fixedRadiusOrbitalHamiltonian data c₁ c₂ r p := by
+  ext i j
+  simp only [Matrix.conjTranspose_apply, fixedRadiusOrbitalHamiltonian, Matrix.map_apply,
+    Complex.star_def, Complex.conj_ofReal]
+  exact congrArg (fun M : OrbitalMatrix => (M i j : ℂ))
+    (orbitalHamiltonian_transpose c₁ c₂ (fun k => r * data.direction p k))
+
 /-- Fixed-shell comparison with no separately postulated smallness or residual bound:
 the trajectory contractivity controls the residual by its explicit probe and initial
 full density. The linear-in-time bound is a finite-window estimate, not a derivation
@@ -233,15 +243,8 @@ theorem shellMoments_twoMode_error_le_of_initialKineticEnergy
   apply shellMoments_twoMode_error_le_of_matrixKinetics
     data axis ℏ c₁ c₂ r hA hd hsym ρ u v ht₀ htT hρ hu hv
   intro s hs
-  have hH (p : Ω) : (fixedRadiusOrbitalHamiltonian data c₁ c₂ r p)ᴴ =
-      fixedRadiusOrbitalHamiltonian data c₁ c₂ r p := by
-    ext i j
-    simp only [Matrix.conjTranspose_apply, fixedRadiusOrbitalHamiltonian, Matrix.map_apply,
-      Complex.star_def, Complex.conj_ofReal]
-    exact congrArg (fun M : OrbitalMatrix => (M i j : ℂ))
-      (orbitalHamiltonian_transpose c₁ c₂ (fun k => r * data.direction p k))
   have hE := orbitalKineticEnergy_antitoneOn_Icc ℏ data hsym
-    (fixedRadiusOrbitalHamiltonian data c₁ c₂ r) hH ρ hρ
+    (fixedRadiusOrbitalHamiltonian data c₁ c₂ r) (fixedRadiusHamiltonian_adjoint data c₁ c₂ r) ρ hρ
   have h0 : (0 : ℝ) ∈ Set.Icc 0 T := ⟨le_rfl, ht₀.trans htT⟩
   have hnorm (p : Ω) (i j : Fin 3) : ‖ρ s p i j‖ ≤ Real.sqrt (orbitalKineticEnergy (ρ 0)) :=
     (norm_matrixEntry_le_sqrt_orbitalKineticEnergy (ρ s) p i j).trans
@@ -249,5 +252,85 @@ theorem shellMoments_twoMode_error_le_of_initialKineticEnergy
   rw [shellQuadrupoleFeedback, abs_div, abs_of_pos hA, shellQuadrupoleFeedbackEnvelope]
   exact div_le_div_of_nonneg_right
     (abs_angularTraceMoment_le_of_entry_norm _ _ _ hnorm) hA.le
+
+/-- If the *matrix* feedback probe sums to zero, dissipation pays for the squared
+tracking error on the whole window. The bound uses the actual energy drop; no
+uniform density anisotropy or pointwise decay of the feedback is assumed. -/
+theorem shellMoments_twoMode_error_sq_le_energy_drop [Nonempty Ω]
+    (data : AngularKernelMoments Ω) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ)
+    (hA : 0 < orbitalRate axis ℏ 1 c₁ c₂ r) (hd : 0 < data.degreeTwoRate)
+    (hcenter : ∑ p, shellFeedbackProbe data axis ℏ c₁ c₂ r p = 0)
+    (hsym : ∀ p q, data.kernel p q = data.kernel q p)
+    {m : ℝ} (hm : 0 < m) (hlower : ∀ p q, m ≤ data.kernel p q)
+    (ρ : ℝ → Ω → ComplexOrbitalMatrix) (u v : ℝ → ℝ) {a t : ℝ} (hat : a ≤ t)
+    (hρ : ∀ s ∈ Set.Icc a t, ∀ p i j, HasDerivAt (fun z => ρ z p i j)
+      (orbitalKineticRHS ℏ data (fixedRadiusOrbitalHamiltonian data c₁ c₂ r) (ρ s) p i j) s)
+    (hu : ∀ s ∈ Set.Icc a t, HasDerivAt u (-(orbitalRate axis ℏ 1 c₁ c₂ r) * v s) s)
+    (hv : ∀ s ∈ Set.Icc a t, HasDerivAt v (u s - data.degreeTwoRate * v s) s) :
+    let A := orbitalRate axis ℏ 1 c₁ c₂ r
+    let B := shellFeedbackProbe data axis ℏ c₁ c₂ r
+    let err (s : ℝ) := (shellDipoleMoment axis (ρ s) - u s) ^ 2 +
+      A * (shellQuadrupoleMoment data axis ℏ c₁ c₂ r (ρ s) - v s) ^ 2
+    err t ≤ err a + orbitalKineticEnergy B / (4 * (Fintype.card Ω : ℝ) ^ 3 *
+      A * data.degreeTwoRate * m) * (orbitalKineticEnergy (ρ a) - orbitalKineticEnergy (ρ t)) := by
+  intro A B err
+  let d := data.degreeTwoRate
+  let N : ℝ := Fintype.card Ω
+  let C := orbitalKineticEnergy B / (4 * N ^ 3 * A * d * m)
+  let x s := shellDipoleMoment axis (ρ s) - u s
+  let y s := shellQuadrupoleMoment data axis ℏ c₁ c₂ r (ρ s) - v s
+  let g s := shellQuadrupoleFeedback data axis ℏ c₁ c₂ r (ρ s)
+  let D s := orbitalAngularDissipation data (ρ s)
+  let E s := orbitalKineticEnergy (ρ s)
+  have hN : 0 < N := by dsimp [N]; exact_mod_cast Fintype.card_pos
+  have hB : 0 ≤ orbitalKineticEnergy B := Finset.sum_nonneg fun _ _ =>
+    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => Complex.normSq_nonneg _
+  have budget (s : ℝ) : A * g s ^ 2 ≤ 2 * d * C * D s := by
+    have h := angularTraceMoment_sq_le_of_centered B (ρ s) hcenter
+    have hspread : m * (∑ i, ∑ j, ∑ p, ∑ q, Complex.normSq (ρ s q i j - ρ s p i j)) ≤ D s := by
+      dsimp only [D, orbitalAngularDissipation]
+      simp only [Finset.mul_sum]
+      exact Finset.sum_le_sum fun _ _ => Finset.sum_le_sum fun _ _ =>
+        Finset.sum_le_sum fun p _ => Finset.sum_le_sum fun q _ =>
+          mul_le_mul_of_nonneg_right (hlower p q) (Complex.normSq_nonneg _)
+    have hbound : (2 * (Fintype.card Ω : ℝ) ^ 3 * angularTraceMoment B (ρ s) ^ 2) * m ≤
+        orbitalKineticEnergy B * D s := by
+      apply (mul_le_mul_of_nonneg_right h hm.le).trans
+      rw [mul_assoc, mul_comm _ m]
+      exact mul_le_mul_of_nonneg_left hspread hB
+    change A * (angularTraceMoment B (ρ s) / A) ^ 2 ≤
+      2 * d * (orbitalKineticEnergy B / (4 * N ^ 3 * A * d * m)) * D s
+    have ha : 0 < A := hA
+    have hd' : 0 < d := hd
+    field_simp
+    dsimp only [N] at *
+    linarith only [hbound]
+  let V s := err s + C * E s
+  let V' s := -2 * A * d * y s ^ 2 + 2 * A * y s * g s - C * D s
+  have hV (s : ℝ) (hs : s ∈ Set.Icc a t) : HasDerivAt V (V' s) s := by
+    obtain ⟨hP,hQ⟩ := hasDerivAt_shellDipole_and_quadrupole_of_matrixKinetics
+      data axis ℏ c₁ c₂ r hA hsym ρ s (hρ s hs)
+    have hx : HasDerivAt x (-A * y s) s := ((hP.sub (hu s hs))).congr_deriv (by dsimp [A,y]; ring)
+    have hy : HasDerivAt y (x s - d * y s + g s) s :=
+      (hQ.sub (hv s hs)).congr_deriv (by dsimp [x,y,g,d]; ring)
+    have hE := hasDerivAt_orbitalKineticEnergy ℏ data hsym _
+      (fixedRadiusHamiltonian_adjoint data c₁ c₂ r) ρ s (hρ s hs)
+    apply (((hx.pow 2).add ((hy.pow 2).const_mul A)).add (hE.const_mul C)).congr_deriv
+    dsimp only [V', D]
+    push_cast
+    ring
+  have hanti : AntitoneOn V (Set.Icc a t) := by
+    apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc _ _) (f' := V')
+    · exact fun s hs => (hV s hs).continuousAt.continuousWithinAt
+    · exact fun s hs => (hV s (interior_subset hs)).hasDerivWithinAt
+    · intro s _
+      apply (le_of_mul_le_mul_left (a := 2 * d) _ (mul_pos (by norm_num) hd))
+      rw [mul_zero]
+      dsimp only [V']
+      nlinarith only [budget s, mul_nonneg hA.le (sq_nonneg (2 * d * y s - g s))]
+  have ht := hanti (Set.left_mem_Icc.mpr hat) (Set.right_mem_Icc.mpr hat) hat
+  change err t + C * E t ≤ err a + C * E a at ht
+  change err t ≤ err a + C * (E a - E t)
+  linarith
 
 end QuantumTheory.Models.OrbitalRelaxation

@@ -159,6 +159,18 @@ bounds the time integral of the unweighted pair spread by this drop divided by
 `m`. This controls a time integral, not the instantaneous feedback: the spread
 also vanishes on every angularly constant matrix, including non-dipole ones.
 
+There is a sharper tracking bound when the finite grid centers the **matrix**
+probe `B = −T K − A L`, i.e. `∑ₚ Bₚ = 0`. With `N>0` grid points,
+`d=I₂>0`, positive `m` as above, and
+`σ² = N⁻¹ ∑ₚ ‖Bₚ‖²_F`, write `e = (P−u)² + A(Q−v)²` for the squared error
+against an unforced two-mode solution. Then
+`e(t) ≤ e(a) + σ² [E(a)−E(t)]/(4 N² A d m)` on the kinetic window, where
+`E = ∑ₚ ‖ρₚ‖²_F`. Indeed, the centered trace pairing only sees differences,
+and completing the square gives `e′ ≤ A R²/(2d)`. This estimate has no
+factor growing with the length of the window. It is not a pointwise decay
+estimate on `R`, and a scalar fourth-moment fit alone does not supply matrix
+centering.
+
 Nor can the residual be set to zero on grounds of parity:
 [ModeObstruction](../../LeanCondensedMatter/Models/OrbitalRelaxation/ModeObstruction.lean)
 shows that at nonzero radius and `c₁² ≠ c₂²`, the second Hamiltonian
@@ -330,9 +342,9 @@ Cubic symmetry alone fixes neither that form nor its coefficients.
    projection above and an independent coercivity bound on the mean-zero angular
    sector, not `I₂` as a proxy for all angular loss rates. A symmetric finite kernel
    with a positive uniform lower bound `w₀` has a gap lower bound `N w₀` for the
-   unnormalized gain/loss sum over `N` directions. The gap and the commutator
-   scale are inputs to the next elimination estimate; the linear-in-time envelope
-   does not prove that estimate. In the two-mode model `A/I₂²` is the scale ratio.
+   unnormalized gain/loss sum over `N` directions. For the centered tracking bound above, establish the
+   matrix cancellation and quantify the probe size on physical angular grids;
+   without centering a mean-mode remainder must also be controlled. In the two-mode model `A/I₂²` is the scale ratio.
    Neglect of direct impurity orbital relaxation is a different approximation;
    weakening a fixed-shape kernel at fixed `A>0` makes this ratio larger.
    Separately derive the physical elastic collision and on-shell geometry before
