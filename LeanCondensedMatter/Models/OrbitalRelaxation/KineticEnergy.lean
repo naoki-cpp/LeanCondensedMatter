@@ -61,6 +61,70 @@ variable {Ω : Type*} [Fintype Ω]
 def orbitalKineticEnergy (X : Ω → ComplexOrbitalMatrix) : ℝ :=
   ∑ p, ∑ i, ∑ j, Complex.normSq (X p i j)
 
+private theorem orderedDiffProduct (b x : Ω → ℂ) (hb : ∑ p, b p = 0) :
+    ∑ p, ∑ q, (b q - b p) * (x q - x p) =
+      2 * (Fintype.card Ω : ℂ) * ∑ p, b p * x p := by
+  simp_rw [sub_mul, mul_sub, Finset.sum_sub_distrib]
+  simp only [← Finset.sum_mul, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
+    nsmul_eq_mul, hb, zero_mul, mul_zero, sub_zero, zero_sub, sub_neg_eq_add]
+  simp only [mul_assoc, ← Finset.mul_sum]
+  ring
+
+private theorem orderedDiffNorm (b : Ω → ℂ) (hb : ∑ p, b p = 0) :
+    ∑ p, ∑ q, Complex.normSq (b q - b p) =
+      2 * (Fintype.card Ω : ℝ) * ∑ p, Complex.normSq (b p) := by
+  have h := congrArg Complex.re (orderedDiffProduct b (fun p => star (b p)) hb)
+  simp only [Complex.star_def] at h
+  simp only [← map_sub (starRingEnd ℂ)] at h
+  simpa only [Complex.mul_conj, Complex.star_def, Complex.re_sum,
+    Complex.mul_re, Complex.re_ofNat, Complex.im_ofNat, Complex.natCast_re,
+    Complex.natCast_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_mul,
+    sub_zero, Complex.mul_im, add_zero, zero_add] using h
+
+/-- The squared trace pairing against a centered angular matrix field sees only
+the pairwise spread of the density. The spread sums ordered pairs; the energy
+of the probe is an unnormalized sum. -/
+theorem angularTraceMoment_sq_le_of_centered [Nonempty Ω] (B X : Ω → ComplexOrbitalMatrix)
+    (hB : ∑ p, B p = 0) :
+    2 * (Fintype.card Ω : ℝ) ^ 3 * angularTraceMoment B X ^ 2 ≤
+      orbitalKineticEnergy B * (∑ i, ∑ j, ∑ p, ∑ q, Complex.normSq (X q i j - X p i j)) := by
+  classical
+  let I := Fin 3 × Fin 3 × Ω × Ω
+  let b (k : I) := B k.2.2.2 k.1 k.2.1 - B k.2.2.1 k.1 k.2.1
+  let x (k : I) := X k.2.2.2 k.2.1 k.1 - X k.2.2.1 k.2.1 k.1
+  have hc (i j : Fin 3) : ∑ p, B p i j = 0 := by
+    simpa only [Matrix.sum_apply, Matrix.zero_apply] using
+      congrArg (fun M : ComplexOrbitalMatrix => M i j) hB
+  have hab (i j : Fin 3) := congrArg Complex.re
+    (orderedDiffProduct (fun p => B p i j) (fun p => X p j i) (hc i j))
+  simp only [Complex.re_sum, Complex.mul_re (2 * _), Complex.mul_re 2, Complex.mul_im 2,
+    Complex.re_ofNat, Complex.im_ofNat, Complex.natCast_re, Complex.natCast_im, mul_zero,
+    zero_mul, sub_zero, add_zero] at hab
+  have hb : ∑ k, Complex.normSq (b k) = 2 * (Fintype.card Ω : ℝ) * orbitalKineticEnergy B := by
+    simp only [I, b, Fintype.sum_prod_type, orderedDiffNorm _ (hc _ _), ← Finset.mul_sum]
+    unfold orbitalKineticEnergy
+    congr 1
+    rw [Finset.sum_comm (f := fun p i => ∑ j, Complex.normSq (B p i j))]
+    simp_rw [Finset.sum_comm (f := fun p j => Complex.normSq (B p _ j))]
+  have hx : ∑ k, Complex.normSq (x k) = ∑ i, ∑ j, ∑ p, ∑ q, Complex.normSq (X q i j - X p i j) := by
+    simp only [I, x, Fintype.sum_prod_type]
+    rw [Finset.sum_comm (f := fun i j => ∑ p, ∑ q, Complex.normSq (X q j i - X p j i))]
+  have hz : ∑ k, (b k * x k).re = 2 * (Fintype.card Ω : ℝ) ^ 2 * angularTraceMoment B X := by
+    simp only [I, b, x, Fintype.sum_prod_type, hab, ← Finset.mul_sum, angularTraceMoment,
+      Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Complex.re_sum]
+    rw [Finset.sum_comm (f := fun p i => ∑ j, (B p i j * X p j i).re)]
+    simp_rw [Finset.sum_comm (f := fun p j => (B p _ j * X p j _).re)]
+    field_simp
+  have h := Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul Finset.univ
+    (fun k _ => Complex.normSq_nonneg (b k)) (fun k _ => Complex.normSq_nonneg (x k))
+    (r := fun k => (b k * x k).re) (fun k _ => by
+      rw [← Complex.normSq_mul, Complex.normSq_apply]
+      nlinarith only [sq_nonneg (b k * x k).im])
+  rw [hz, hb, hx] at h
+  have hN : 0 < (Fintype.card Ω : ℝ) := by exact_mod_cast Fintype.card_pos
+  apply (le_of_mul_le_mul_left (a := 2 * (Fintype.card Ω : ℝ)) _ (by positivity))
+  linarith only [h]
+
 /-- Each entry is bounded by the square root of the total squared Frobenius norm. -/
 theorem norm_matrixEntry_le_sqrt_orbitalKineticEnergy
     (X : Ω → ComplexOrbitalMatrix) (p : Ω) (i j : Fin 3) :
