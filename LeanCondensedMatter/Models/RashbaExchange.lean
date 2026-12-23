@@ -12,7 +12,7 @@ import LeanCondensedMatter.Models.RashbaExchange.Bastin.Berry
 import LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands
 import LeanCondensedMatter.Models.RashbaExchange.Bastin.ResponseBridge
 import LeanCondensedMatter.Models.RashbaExchange.Bastin.Pole
-import LeanCondensedMatter.Models.RashbaExchange.MomentumGridLehmann
+import LeanCondensedMatter.Models.RashbaExchange.BenchmarkFock
 import LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark
 import LeanCondensedMatter.Models.RashbaExchange.SpinLadder
 import LeanCondensedMatter.Models.RashbaExchange.RectangleBenchmark

@@ -26,6 +26,47 @@ variable {Grid : Type*} [LinearOrder Grid] [Fintype Grid]
 local notation "Mode" => SpinfulMode Grid
 local notation "Fock" => Common.FiniteHilbertFock (Occupation Mode)
 
+/-- The finite Fock response can be evaluated in a prescribed eigenframe, not just in
+the spectral theorem's arbitrary basis inside degenerate eigenspaces. -/
+theorem finiteRashbaMomentum_response_of_occupied_eigenbasis {ι : Type*} [Fintype ι]
+    (params : HamiltonianParameters) (momentum : Grid → ℝ × ℝ) (hbar : ℝ) (hhbar : 0 < hbar)
+    (data : EnergyEigenbasisLehmannData (finiteHoppingOneParticleFreeSystem
+      (finiteRashbaMomentumHamiltonian params momentum)
+      (finiteRashbaMomentumFockHamiltonian_selfAdjoint params momentum) hbar hhbar) ι)
+    (occupied : ι) (hocc : data.probability occupied = 1)
+    (spinScale : ℝ) (component : SpinHalf.SpinSpace) (measured source : Fin 2) (q : ℝ)
+    (contact : Fock →L[ℂ] Fock) (ω η : ℝ) (hη : 0 < η) :
+    let K := finiteRashbaMomentumHamiltonian params momentum
+    let one := finiteHoppingOneParticleFreeSystem K
+      (finiteRashbaMomentumFockHamiltonian_selfAdjoint params momentum) hbar hhbar
+    let many := finiteRashbaMomentumFreeSystem params momentum hbar hhbar
+    let ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Mode) 1) :=
+      ⟨data.basis occupied, by simpa only [Metric.mem_sphere, dist_zero_right] using
+        data.basis.orthonormal.1 occupied⟩
+    let ρ := (QuantumTheory.pure (H := Fock) (oneParticleFockState ψ)).toNormalizedFunctional
+    let J := ConservationLaw.conventionalCurrent (finiteRashbaMomentumVelocity params momentum measured)
+      (spinOneBodyLinear spinScale component)
+    let B := (q : ℂ) • finiteRashbaMomentumVelocity params momentum source
+    let F := Common.finiteHilbertOperatorAlgEquiv (Config := Mode)
+    IsStationary (freePropagatorGroup many) ρ ∧
+      (finiteRashbaMomentumSpinChargeChannel params momentum spinScale component measured source q contact
+        ).infiniteTimeAdiabaticResponse (freePropagatorGroup many) hbar ρ ω η =
+        finiteLehmannTableResponse hbar ω η (finiteLehmannTableOfEigenbasis one data (F J) (F B)) +
+          ρ contact := by
+  intro K one many ψ ρ J B F
+  have hH := (finiteSecondQuantization_ofAlgebraic K).symm
+  refine ⟨isStationary_oneParticleFockState one many hH ψ (data.energy occupied)
+    (data.hamiltonian_apply_basis occupied), ?_⟩
+  have h := adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable
+    one many hH rfl data occupied hocc
+    (F J) (F B) ω η hη
+  dsimp only at h
+  rw [finiteSecondQuantization_ofAlgebraic J, finiteSecondQuantization_ofAlgebraic B] at h
+  rw [ResponseChannel.infiniteTimeAdiabaticResponse,
+    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility]
+  exact congrArg (· + ρ contact) h
+
+
 /-- Occupy one spectral orbital of the sampled Hamiltonian and embed it into full Fock
 space. Its pure state is stationary. At positive switching rate the response of the
 actual finite-grid channel is the measured-first one-body Lehmann sum plus the expectation
@@ -54,18 +95,9 @@ theorem finiteRashbaMomentum_singleOccupied_response
         ).infiniteTimeAdiabaticResponse (freePropagatorGroup many) hbar ρ ω η =
         finiteLehmannTableResponse hbar ω η (finiteLehmannTableOfEigenbasis one data (F J) (F B)) +
           ρ contact := by
-  intro K one many data ψ ρ J B F
-  have hH := (finiteSecondQuantization_ofAlgebraic K).symm
-  refine ⟨isStationary_oneParticleFockState one many hH ψ (data.energy occupied)
-    (data.hamiltonian_apply_basis occupied), ?_⟩
-  have h := adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable
-    one many hH rfl data occupied (by simp [data, EnergyEigenbasisLehmannData.ofSingleOccupied])
-    (F J) (F B) ω η hη
-  dsimp only at h
-  rw [finiteSecondQuantization_ofAlgebraic J, finiteSecondQuantization_ofAlgebraic B] at h
-  rw [ResponseChannel.infiniteTimeAdiabaticResponse,
-    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility]
-  exact congrArg (· + ρ contact) h
+  exact finiteRashbaMomentum_response_of_occupied_eigenbasis params momentum hbar hhbar
+    (.ofSingleOccupied _ occupied) occupied (by simp [EnergyEigenbasisLehmannData.ofSingleOccupied])
+    spinScale component measured source q contact ω η hη
 
 end
 end QuantumTheory.Models.RashbaExchange
