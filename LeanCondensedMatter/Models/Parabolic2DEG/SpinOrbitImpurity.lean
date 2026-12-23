@@ -38,7 +38,8 @@ def amplitude (u a : ℝ) (p k : ℝ × ℝ) : ℂ :=
 
 theorem amplitude_swap (u a : ℝ) (p k : ℝ × ℝ) :
     amplitude u a k p = star (amplitude u a p k) := by
-  apply Complex.ext <;> simp [amplitude] <;> ring
+  apply Complex.ext <;> simp [amplitude]
+  ring
 
 /-- First plus second Born terms, with all four intermediate shell points present. -/
 def bornAmplitude (u a g : ℝ) (p k : ℝ × ℝ) : ℂ :=
@@ -52,13 +53,14 @@ theorem skewWeight (u a g d : ℝ) :
     Complex.normSq (bornAmplitude u a g (0,d) (1,0)) -
       Complex.normSq (bornAmplitude u a g (1,0) (0,d)) = 16 * g * a * d * u ^ 3 := by
   simp [bornAmplitude, amplitude, Complex.normSq_apply, Complex.mul_re, Complex.mul_im,
-    Complex.add_re, Complex.add_im] <;> ring
+    Complex.add_re, Complex.add_im]
+  ring
 
 /-- The y component of minus the phase differential in the constant spin frame.
 The common y translation differentiates in both momenta, not just the outgoing momentum. -/
 def shiftY (u a : ℝ) (p k : ℝ × ℝ) : ℝ :=
   let v := fun t : ℝ => amplitude u a (p.1, p.2 + t) (k.1, k.2 + t)
-  -((v 0).re * deriv (fun t => (v t).im) 0 -
+  show ℝ from -((v 0).re * deriv (fun t => (v t).im) 0 -
     (v 0).im * deriv (fun t => (v t).re) 0) / Complex.normSq (v 0)
 
 /-- The per-event displacement agrees on the upper and lower exit channels; multiplying
@@ -76,16 +78,18 @@ theorem sideJump (u a : ℝ) (hu : u ≠ 0) :
     have hn : u * u + (u * a * -d) * (u * a * -d) = u ^ 2 * (1 + a ^ 2) := by
       linear_combination u ^ 2 * a ^ 2 * hd
     have hp : 0 < 1 + a ^ 2 := by positivity
-    simp only [shiftY, amplitude, hD, deriv_const, mul_zero, sub_zero, add_zero,
-      Complex.normSq_apply, zero_mul, zero_sub, mul_one]
+    unfold shiftY
+    dsimp only [amplitude, Complex.normSq_apply]
+    rw [hD, deriv_const]
+    simp only [add_zero, zero_mul, zero_sub, mul_one, mul_zero, sub_zero]
     rw [hn]
     field_simp
-    <;> ring
+    ring
   refine ⟨h, ?_⟩
   have hp : 0 < 1 + a ^ 2 := by positivity
   norm_num [Finset.sum_insert, h, amplitude, Complex.normSq_apply]
-  <;> field_simp
-  <;> ring
+  field_simp
+  ring
 
 end
 
