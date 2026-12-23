@@ -678,6 +678,7 @@ private theorem hasDerivAt_pi_sub_arcsin {g : ℝ → ℝ} {t d : ℝ}
   simpa only [Function.comp_apply] using (ha.comp t hg).const_sub π
 
 set_option maxHeartbeats 400000 in
+-- Both inverse-sine chain rules and the lifted tangent comparison share this local budget.
 private theorem mSineCircle_transition_density (m r t : ℝ) (hr : 0 < r) (hr' : r < 1) :
     let k := mSineCircle r t;
     -(northConnectionY m k.swap - southConnectionY m k.swap) *
