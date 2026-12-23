@@ -671,7 +671,7 @@ def mSineCircle (r t : ℝ) : ℝ × ℝ :=
   (π - arcsin (r * cos t), π - arcsin (r * sin t))
 
 private theorem mSineCircle_transition_density (m r t : ℝ) (hr : 0 < r) (hr' : r < 1) :
-    let k := mSineCircle r t
+    let k := mSineCircle r t;
     -(northConnectionY m k.swap - southConnectionY m k.swap) *
         deriv (fun u => (mSineCircle r u).1) t +
       (northConnectionY m k - southConnectionY m k) *
@@ -725,7 +725,7 @@ minus south connection has circulation `2π`. This does not integrate the
 curvature on the punctured torus or evaluate the Chern integral. -/
 theorem gaugeTransition_circulation_M (m r : ℝ) (hr : 0 < r) (hr' : r < 1) :
     (∫ t in (0 : ℝ)..(2 * π),
-      let k := mSineCircle r t
+      let k := mSineCircle r t;
       -(northConnectionY m k.swap - southConnectionY m k.swap) *
           deriv (fun u => (mSineCircle r u).1) t +
         (northConnectionY m k - southConnectionY m k) *
