@@ -181,6 +181,37 @@ def twoModeFockHallKuboResponse (energy : Fin 2 → ℝ)
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup S) hbar omega VB VA 0 eta) /
       (2 * (-(eta : ℂ)))
 
+/-- The antisymmetric four-state response is the corresponding one-body table
+response whenever the occupation difference agrees. The doubly occupied sector
+adds the same amount to both marginals. -/
+theorem twoModeFockHallKuboResponse_eq_oneBodyTable
+    (energy : Fin 2 → ℝ) (probability : Occupation (Fin 2) → ℝ)
+    (f : Fin 2 → ℝ) (hf : f 0 - f 1 = probability {0} - probability {1})
+    (A B : Matrix (Fin 2) (Fin 2) ℂ) (hbar : ℝ) (hhbar : 0 < hbar)
+    (hpos : ∀ n, 0 ≤ probability n) (hsum : HasSum probability 1)
+    (eta : ℝ) (heta : 0 < eta) :
+    twoModeFockHallKuboResponse energy probability A B hbar hhbar hpos hsum eta =
+      (finiteLehmannTableResponse hbar 0 eta ⟨energy, f, A, B⟩ -
+        finiteLehmannTableResponse hbar 0 eta ⟨energy, f, B, A⟩) /
+        (2 * (-(eta : ℂ))) := by
+  have hrev : f 1 - f 0 = probability {1} - probability {0} := by linarith
+  have htable (X Y : Matrix (Fin 2) (Fin 2) ℂ) :
+      finiteLehmannTableResponse hbar 0 eta
+        (twoModeFockLehmannTable energy probability X Y) =
+        finiteLehmannTableResponse hbar 0 eta ⟨energy, f, X, Y⟩ := by
+    rw [twoModeFockLehmannTableResponse_eq]
+    unfold finiteLehmannTableResponse
+    rw [Fintype.sum_prod_type]
+    simp only [Fin.sum_univ_two, finiteLehmannTableTransitionData_weight_diag,
+      LehmannTransitionData.frequencyTerm, lehmannTerm, zero_mul, zero_add, add_zero]
+    simp only [finiteLehmannTableTransitionData, orderedLehmannTransitionData,
+      orderedLehmannTransitionWeight, hf, hrev]
+  unfold twoModeFockHallKuboResponse
+  dsimp only
+  rw [← twoModeFockLehmannTableResponse_eq_kubo energy probability A B hbar 0 eta hhbar hpos hsum heta,
+    ← twoModeFockLehmannTableResponse_eq_kubo energy probability B A hbar 0 eta hhbar hpos hsum heta,
+    htable A B, htable B A]
+
 /-- At positive switching rate the real static Hall response is a real rational function.
 The regulator is the switching rate in physical time, so its energy scale is `hbar * eta`.
 This is an exact full-Fock response identity, before momentum integration. -/
