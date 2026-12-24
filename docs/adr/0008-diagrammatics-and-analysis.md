@@ -13,7 +13,7 @@ Combinatorial factorization alone establishes neither a physical amplitude nor c
 Use the same quartic diagram data for two external legs and for general even external
 arity. Keep the two-point Dyson and 1PI endpoints in `TwoPoint` and the signed
 subset moment and cumulant identities in `LinkedCluster.SourceCumulants`. The
-generic event order knows neither arity nor statistics; quartic leg order and
-multilinear vertex products are separate Common consumers.
+generic event order knows neither arity nor statistics; even-width leg order and vacuum decomposition
+belong to combinatorics, while multilinear vertex products belong to Common.
 
-Evidence: [connected-decomposition mathematics](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/ConnectedDecomposition.lean), [stable finite event order](../../LeanCondensedMatter/Math/Combinatorics/Order/StableEvents.lean), [internal-line 1PI restriction](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VacuumDecomposition.lean), [time-ordered vertex products](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexProduct.lean), and [analytic linked-cluster endpoint](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Analytic.lean).
+Evidence: [connected-decomposition mathematics](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/ConnectedDecomposition.lean), [stable finite event order](../../LeanCondensedMatter/Math/Combinatorics/Order/StableEvents.lean), [internal-line 1PI restriction](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/TwoPoint.lean), [time-ordered vertex products](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexProduct.lean), and [analytic linked-cluster endpoint](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Analytic.lean).

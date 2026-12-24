@@ -416,7 +416,7 @@
     "SecondQuantization.Fermionic.Diagrammatics.TwoPoint",
     "SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
     "SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
-    "SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
+    "Math.Combinatorics.PerfectPairing.VacuumDecomposition",
     "Math.Combinatorics.PerfectPairing.VertexGraph"
   ],
   "docs/roadmaps/thermal-expectation-architecture.md": [

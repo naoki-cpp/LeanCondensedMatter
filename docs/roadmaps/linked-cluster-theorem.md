@@ -371,7 +371,7 @@ does not imply that the operators commute.
 ## Two-point series and self-energy
 
 For two fields on finitely many fermionic modes with number-conserving
-vertices of arbitrary fixed even width, removing vacuum components leaves a connected series.
+vertices of arbitrary fixed even width, [removing vacuum components](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VacuumDecomposition.lean) leaves a connected series.
 Both external propagators remain.
 
 [`vacuumFreeSourceDysonSeries_eq_connected_two`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/PartitionFactorization.lean)
@@ -393,7 +393,7 @@ function instead gives `fᵢ − 1/2`.
 
 **One-particle irreducibility.** `unamputatedOneParticleIrreducibleTwoPointDysonSeries`
 takes a single dispersion with no separate `μ` factor. It retains both external
-propagators and [requires a nonempty interaction sector](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VacuumDecomposition.lean).
+propagators and [requires a nonempty interaction sector](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/TwoPoint.lean).
 The **full** graph must be connected before and after removal of any single
 internal pair, keeping other parallel pairs. For a preconnected finite-leg pairing with even
 unmarked arities, [`PairingOn.preconnected_withoutPair_iff_marked_connected`](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexGraph.lean)

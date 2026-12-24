@@ -309,7 +309,8 @@ The stable order used in the diagrams does not perform symmetric averaging.
 
 ### External support and connected components
 
-An interaction vertex is externally supported exactly when it is reachable from an
+In [VacuumDecomposition](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VacuumDecomposition.lean),
+an interaction vertex is externally supported exactly when it is reachable from an
 external vertex in the vertex graph. The interaction support is the general
 marked-graph construction `G.reachableSupport Sum.inl Sum.inr`. Paired legs have
 reachable incident vertices, so a support split is partner-invariant without a valence assumption.
