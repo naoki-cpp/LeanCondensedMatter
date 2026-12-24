@@ -1,8 +1,8 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialIntegrand
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
-import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Ring
 
@@ -48,7 +48,7 @@ def radialCoefficient
   let d (s : SpectralSide) := finiteCutoffContinuumBornDysonPauliCoefficient .z
     s v m p 0 probeEnergy broadening disorderStrength hbar pMax
   let rung (l r : SpectralSide) := Matrix.planarRotationBlock
-    (pauliRungAngularCoefficient (a l) (a r) (d l) (d r))
+    (integratedPauliSandwichCoefficients (a l) (a r) (d l) (d r))
   2 * q ^ 2 *
     (((rung .retarded .advanced).mulVec dressed) measured -
       (1 / 2 : ℂ) *
@@ -127,10 +127,10 @@ theorem angularTraceIntegral_eq_radialCoefficient
     ((hrr.add haa).const_mul (1 / 2 : ℂ)), intervalIntegral.integral_const_mul,
     intervalIntegral.integral_add hrr haa]
   dsimp only [ra, rr, aa, angularTrace, a, b, d]
-  simp only [integral_trace_inPlanePauliRung]
+  simp only [integral_trace_polarPauliOperator_inPlane_sandwich]
   unfold radialCoefficient
   dsimp only
-  simp only [← inPlaneLadderCLM_apply, map_smul, Pi.smul_apply, smul_eq_mul]
+  simp only [Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul]
   ring
 
 /-- Rotational closure gives the two in-plane tensor symmetries of the radial coefficient. -/
