@@ -533,7 +533,9 @@ The finite-support coordinate expansion belongs to `LinearAlgebra.Finsupp.Operat
 of grading shifts. It uses Mathlib's `Finsupp.linearCombination_apply_of_mem_supported` with
 `Finsupp.basisSingleOne`, the same basis used for extensionality.
 `Finsupp.commute_of_single_smul` uses this basis to prove commutation from commuting index maps
-and invariant weights. It applies to distinct bosonic modes and local Holstein–Primakoff spins.
+and invariant weights. `Finsupp.localShiftAlgebra` closes shifts that read and update only a
+specified set of sites under algebra operations. Disjoint sets give commuting algebras, so
+Holstein–Primakoff spin polynomials commute across sites without a finite-site assumption.
 Basis-diagonal operators are represented by the algebra homomorphism
 `Finsupp.diagonalOperator : (Config → ℂ) →ₐ[ℂ] End`.
 

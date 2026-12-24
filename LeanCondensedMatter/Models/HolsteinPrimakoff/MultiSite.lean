@@ -65,31 +65,28 @@ theorem mem_simultaneousSubspace_of_mem_spinAlgebra (hbar : ℝ) (twiceSpin : �
   | mul A B _ _ hA hB =>
     exact hA (B ψ) (hB ψ hψ)
 
+/-- Every local spin polynomial acts only on the specified site. -/
+theorem spinAlgebra_le_localShiftAlgebra (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) :
+    spinAlgebra hbar twiceSpin i ≤ Finsupp.localShiftAlgebra ℂ ℕ {i} := by
+  apply Algebra.adjoin_mono
+  simp only [Set.insert_subset_iff, Set.singleton_subset_iff]
+  refine ⟨⟨_, _, spinPlus_basisState hbar twiceSpin i, fun n _ hk => removeOccupation_apply_ne hk n, ?_⟩,
+    ⟨_, _, spinMinus_basisState hbar twiceSpin i, fun n _ hk => createOccupation_apply_ne hk n, ?_⟩,
+    ⟨_, _, spinZ_basisState hbar twiceSpin i, fun _ _ _ => rfl, ?_⟩⟩
+  all_goals
+    intro n m h
+    simp only [Set.eqOn_singleton] at h ⊢
+    simp [h]
+
 /-- Distinct sites' local spin algebras commute, including all local spin polynomials.
 This holds on the ambient algebraic Fock space and hence on its physical sector. -/
 theorem commute_of_mem_spinAlgebra (hbar : ℝ) (twiceSpin : ℕ) {i j : Mode} (hij : i ≠ j)
     {A B : FockSpace Mode →ₗ[ℂ] FockSpace Mode}
     (hA : A ∈ spinAlgebra hbar twiceSpin i) (hB : B ∈ spinAlgebra hbar twiceSpin j) :
     Commute A B := by
-  apply Algebra.commute_of_mem_adjoin_of_forall_mem_commute hB
-  intro b hb
-  refine (Algebra.commute_of_mem_adjoin_of_forall_mem_commute hA ?_).symm
-  intro a ha
-  suffices h : Commute a b from h.symm
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
-  rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl <;>
-    apply Finsupp.commute_of_single_smul
-  all_goals
-    try with_reducible first
-    | exact spinPlus_basisState _ _ _
-    | exact spinMinus_basisState _ _ _
-    | exact spinZ_basisState _ _ _
-  all_goals
-    intro n
-    simp only [removeOccupation_apply_ne hij, removeOccupation_apply_ne hij.symm,
-      createOccupation_apply_ne hij, createOccupation_apply_ne hij.symm,
-      removeOccupation_comm i j, createOccupation_comm i j,
-      removeOccupation_createOccupation_of_ne hij, removeOccupation_createOccupation_of_ne hij.symm]
+  exact Finsupp.commute_of_mem_localShiftAlgebra (Set.disjoint_singleton.mpr hij)
+    (spinAlgebra_le_localShiftAlgebra hbar twiceSpin i hA)
+    (spinAlgebra_le_localShiftAlgebra hbar twiceSpin j hB)
 
 section FiniteSites
 variable [Fintype Mode]
