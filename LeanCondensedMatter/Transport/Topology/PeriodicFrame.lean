@@ -16,7 +16,7 @@ criterion ([Monaco et al., Theorem 2.5(i)](https://arxiv.org/pdf/1612.09552#page
 namespace QuantumTheory.Transport.Topology.PeriodicBlochProjector
 
 open Set MeasureTheory InnerProductSpace
-open scoped InnerProductSpace
+open scoped ContDiff InnerProductSpace
 
 noncomputable section
 
@@ -32,7 +32,10 @@ private theorem directionalDerivative_rankOne (ψ : K → H) {k : K}
       rankOne ℂ (fderiv ℝ ψ k u) (ψ k) + rankOne ℂ (ψ k) (fderiv ℝ ψ k u) := by
   ext z
   have hF : DifferentiableAt ℝ P.projector k := P.smooth.differentiable (by simp) k
-  have h := DFunLike.congr_fun (fderiv_clm_apply hF (differentiableAt_const (c := z))) u
+  let evaluate := (ContinuousLinearMap.apply ℂ H z).restrictScalars ℝ
+  have he := evaluate.hasFDerivAt.comp k hF.hasFDerivAt
+  have h : fderiv ℝ (fun q => P.projector q z) k u = P.directionalDerivative k u z :=
+    DFunLike.congr_fun he.fderiv u
   have hr : (fun q => P.projector q z) = fun q => ⟪ψ q, z⟫_ℂ • ψ q := by
     funext q
     rw [hP q, rankOne_apply]
@@ -44,12 +47,14 @@ private theorem directionalDerivative_rankOne (ψ : K → H) {k : K}
 private def frameConnection (ψ : K → H) (u : K) (k : K) : ℝ :=
   -(⟪ψ k, fderiv ℝ ψ k u⟫_ℂ).im
 
+omit [CompleteSpace H] [FiniteDimensional ℂ H] in
 private theorem frameConnection_contDiff (ψ : K → H) (hψ : ContDiff ℝ 2 ψ) (u : K) :
     ContDiff ℝ 1 (frameConnection ψ u) :=
   (Complex.imCLM.contDiff.comp
     ((hψ.of_le (by norm_num : (1 : ℕ∞ω) ≤ 2)).inner ℂ
       ((hψ.fderiv_right (by norm_num : (1 : ℕ∞ω) + 1 ≤ 2)).clm_apply contDiff_const))).neg
 
+omit [CompleteSpace H] [FiniteDimensional ℂ H] in
 private theorem frameConnection_periodic (ψ : K → H)
     (hper : ∀ (G : L) (k : K), ψ (G +ᵥ k) = ψ k) (u : K) (G : L) (k : K) :
     frameConnection ψ u (G +ᵥ k) = frameConnection ψ u k := by
@@ -122,7 +127,7 @@ theorem chernIntegral_eq_zero_of_periodicFrame
   have hg0 : (∫ k in Ico a b ×ˢ Ico c d, g k) = 0 := by
     refine setIntegral_prod_Ico_eq_zero_of_hasDerivAt_snd hcd A g hg ?_ ?_
     · intro x y
-      exact (hA.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt
+      exact (hA.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt y
         ((hasDerivAt_const y x).prodMk (hasDerivAt_id y))
     · intro x
       have h := frameConnection_periodic ψ hper (1, 0) ⟨(0, d - c), hy⟩ (x, c)
@@ -138,7 +143,7 @@ theorem chernIntegral_eq_zero_of_periodicFrame
     apply setIntegral_prod_Ico_eq_zero_of_hasDerivAt_snd hab (fun k => B k.swap)
       (fun k => f k.swap) (hf.comp continuous_swap)
     · intro y x
-      exact (hB.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt
+      exact (hB.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt x
         ((hasDerivAt_id x).prodMk (hasDerivAt_const x y))
     · intro y
       have h := frameConnection_periodic ψ hper (0, 1) ⟨(b - a, 0), hx⟩ (a, y)
