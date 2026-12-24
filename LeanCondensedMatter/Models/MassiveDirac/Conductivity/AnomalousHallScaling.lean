@@ -2,7 +2,6 @@ import LeanCondensedMatter.Transport.Core.ConductivityScaling
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadder
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderZeroBroadening
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalWeakDisorder
-import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderZeroBroadening
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossing
 import LeanCondensedMatter.Models.MassiveDirac.TransportDomain
 
@@ -47,47 +46,45 @@ variable (p : AheScalingParameters)
 /-- Normalized response at spectral width η and the fixed disorder strength in p. -/
 def finiteBroadeningPair (η : ℝ) : DimensionlessConductivityPair :=
   ConductivityTensor.dimensionlessPair p.e p.hbar
-    (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor
+    (FiniteCutoffBornDyson.surfaceTensor
       p.e p.v p.m p.probeEnergy η p.disorderStrength p.hbar p.pMax)
 
 /-- Normalized zero-width boundary at variable disorder strength W. -/
 def zeroBroadeningPairAtDisorder (W : ℝ) : DimensionlessConductivityPair :=
   ConductivityTensor.dimensionlessPair p.e p.hbar
-    (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary
+    (FiniteCutoffBornDyson.surfaceBoundary
       p.e p.v p.m p.probeEnergy W p.hbar p.pMax)
 
 /-- The longitudinal coordinate is the normalized xx entry. -/
 @[simp] theorem finiteBroadeningPair_sxx (η : ℝ) :
     (p.finiteBroadeningPair η).sxx = dimensionlessSheetConductivity p.e p.hbar
-      ((finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor
+      ((FiniteCutoffBornDyson.surfaceTensor
         p.e p.v p.m p.probeEnergy η p.disorderStrength p.hbar p.pMax).component 0 0) := rfl
 
 /-- Planar isotropy identifies the Hall projection with ordered xy. -/
 theorem finiteBroadeningPair_sxy (η : ℝ) :
     (p.finiteBroadeningPair η).sxy = dimensionlessSheetConductivity p.e p.hbar
-      ((finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor
+      ((FiniteCutoffBornDyson.surfaceTensor
         p.e p.v p.m p.probeEnergy η p.disorderStrength p.hbar p.pMax).component 0 1) := by
   unfold finiteBroadeningPair ConductivityTensor.dimensionlessPair
   rw [ConductivityTensor.hallComponent_zero_one_eq_of_isPlanarIsotropic
-    _ (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor_isPlanarIsotropic
+    _ (FiniteCutoffBornDyson.surfaceTensor_isPlanarIsotropic
       p.e p.v p.m p.probeEnergy η p.disorderStrength p.hbar p.pMax)]
 
 /-- The longitudinal boundary is the normalized xx entry at W. -/
 @[simp] theorem zeroBroadeningPairAtDisorder_sxx (W : ℝ) :
     (p.zeroBroadeningPairAtDisorder W).sxx = dimensionlessSheetConductivity p.e p.hbar
-      ((finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary
+      ((FiniteCutoffBornDyson.surfaceBoundary
         p.e p.v p.m p.probeEnergy W p.hbar p.pMax).component 0 0) := rfl
 
 /-- The Hall boundary has the same xy orientation as the finite-width response. -/
 theorem zeroBroadeningPairAtDisorder_sxy (W : ℝ) :
     (p.zeroBroadeningPairAtDisorder W).sxy = dimensionlessSheetConductivity p.e p.hbar
-      (finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary
-        p.e p.v p.m p.probeEnergy W p.hbar p.pMax) := by
+      ((FiniteCutoffBornDyson.surfaceBoundary
+        p.e p.v p.m p.probeEnergy W p.hbar p.pMax).component 0 1) := by
   unfold zeroBroadeningPairAtDisorder ConductivityTensor.dimensionlessPair
   rw [ConductivityTensor.hallComponent_zero_one_eq_of_isPlanarIsotropic
-    _ (by constructor <;> simp [
-      finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary])]
-  rfl
+    _ (by constructor <;> simp [FiniteCutoffBornDyson.surfaceBoundary])]
 
 /-- At fixed positive disorder the two normalized coordinates converge as η → 0⁺. -/
 theorem tendsto_zeroBroadening
@@ -100,7 +97,7 @@ theorem tendsto_zeroBroadening
       (nhdsWithin 0 (Set.Ioi 0)) (nhds (b.sxx, b.sxy)) := by
   dsimp only
   have entry (j : Fin 2) := ((dimensionlessSheetConductivity p.e p.hbar).continuous.tendsto _).comp
-    (tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor_component_broadening_zero
+    (FiniteCutoffBornDyson.tendsto_surfaceTensor_component
       0 j p.e p.toFixedCutoffMetallicBornRegime hrenorm hdet)
   simp only [finiteBroadeningPair_sxy, zeroBroadeningPairAtDisorder_sxy]
   exact (entry 0).prodMk_nhds (entry 1)

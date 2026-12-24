@@ -1,96 +1,74 @@
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadder
-import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalZeroBroadening
-import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderZeroBroadening
+import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral
+import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial
 import LeanCondensedMatter.Models.MassiveDirac.TransportDomain
 
 set_option linter.style.header false
 
 /-!
-# Zero-broadening massive-Dirac conductivity tensor
+# Fixed-cutoff Born–Dyson surface conductivity at zero broadening
 
-This module owns the physical `ConductivityTensor (Fin 2)` seam after the componentwise
-zero-broadening boundary has been formed. The ordered `xx` and `xy` scalar boundaries remain
-owned by their component modules; this layer completes the tensor using rotational closure and
-propagates the common broadening limit to every component.
-
-The Hall projection is deliberately downstream. It consumes this neutral tensor seam rather than
-owning the tensor boundary itself.
+The longitudinal and ordered xy momentum integrals share a physical normalization.
+Planar isotropy supplies the other entries before the Hall projection. The limit
+holds at fixed positive disorder under the stated renormalization and ladder bounds.
 -/
 
-namespace QuantumTheory.Models.MassiveDirac
+namespace QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson
 
 noncomputable section
-
-open QuantumTheory.Transport
 
 open Filter QuantumTheory.Transport
 
 /-- The finite-broadening dressed Středa conductivity tensor has the planar-isotropic
 component structure proved by the angular and radial response identities. -/
-theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor_isPlanarIsotropic
+theorem surfaceTensor_isPlanarIsotropic
     (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
-    (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor
-      e v m probeEnergy broadening disorderStrength hbar pMax).IsPlanarIsotropic := by
+    (surfaceTensor e v m probeEnergy broadening disorderStrength hbar pMax).IsPlanarIsotropic := by
   constructor
-  · simp [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor,
+  · simp [surfaceTensor,
       finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_yy_eq_xx]
-  · simp [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor,
+  · simp [surfaceTensor,
       finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_yx_eq_neg_xy]
 
-/-- Physical fixed-cutoff conductivity tensor after the componentwise `η → 0⁺` boundary has been
-formed at fixed positive disorder. -/
-def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary
-    (e v m probeEnergy disorderStrength hbar pMax : ℝ) : ConductivityTensor (Fin 2) where
+/-- Zero-width RA surface tensor. Both independent entries include the momentum measure. -/
+def surfaceBoundary (e v m probeEnergy disorderStrength hbar pMax : ℝ) : ConductivityTensor (Fin 2) where
   component :=
-    let xx :=
-      finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary
+    let c : ℂ := (bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ)
+    let xx := c *
+      finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary
         e v m probeEnergy disorderStrength hbar pMax
-    let xy :=
-      finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary
+    let xy := c *
+      finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary
         e v m probeEnergy disorderStrength hbar pMax
     !![xx, xy; -xy, xx]
 
-/-- Every finite-`η` conductivity tensor component converges to the corresponding entry of the
-physical zero-broadening conductivity tensor. The off-diagonal `yx` and diagonal `yy` cases are
-obtained from the finite-`η` rotational identities rather than assigned independently. -/
-theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor_component_broadening_zero
-    (measured source : Fin 2)
-    (e : ℝ) (regime : FixedCutoffMetallicBornRegime)
+/-- All four components converge as η → 0⁺ at fixed disorder and cutoff. -/
+theorem tendsto_surfaceTensor_component (i j : Fin 2) (e : ℝ) (r : FixedCutoffMetallicBornRegime)
     (hrenorm : finiteCutoffContinuumBornBoundaryRealRenormalization
-      regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax < 1)
+      r.v r.m r.probeEnergy r.disorderStrength r.hbar r.pMax < 1)
     (hdet : finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary
-      regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax ≠ 0) :
-    Tendsto
-      (fun broadening : ℝ =>
-        (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor
-          e regime.v regime.m regime.probeEnergy broadening regime.disorderStrength regime.hbar
-          regime.pMax).component measured source)
+      r.v r.m r.probeEnergy r.disorderStrength r.hbar r.pMax ≠ 0) :
+    Tendsto (fun η =>
+      (surfaceTensor e r.v r.m r.probeEnergy η r.disorderStrength r.hbar r.pMax).component i j)
       (nhdsWithin 0 (Set.Ioi 0))
-      (nhds
-        ((finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary
-          e regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax).component
-          measured source)) := by
+      (nhds ((surfaceBoundary e r.v r.m r.probeEnergy r.disorderStrength r.hbar r.pMax).component
+        i j)) := by
+  let c : ℂ := (bastinStredaConductivityNormalization r.hbar (momentumMeasurePrefactor r.hbar) : ℝ)
   have hxx :=
-    tendsto_finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceConductivity_broadening_zero
-      e regime hrenorm hdet
+    (tendsto_finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMomentumIntegral_broadening_zero
+      e r hrenorm hdet).const_mul c
   have hxy :=
-    tendsto_finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceConductivity_broadening_zero
-      e regime hrenorm hdet
-  have hiso (broadening : ℝ) :=
-    finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor_isPlanarIsotropic
-      e regime.v regime.m regime.probeEnergy broadening regime.disorderStrength regime.hbar
-        regime.pMax
-  fin_cases measured <;> fin_cases source
-  · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary] using hxx
-  · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary] using hxy
-  · apply Tendsto.congr' ?_ hxy.neg
-    filter_upwards with broadening
-    exact (hiso broadening).2.symm
-  · apply Tendsto.congr' ?_ hxx
-    filter_upwards with broadening
-    exact (hiso broadening).1.symm
+    (tendsto_finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegral_broadening_zero
+      e r hrenorm hdet).const_mul c
+  have iso (η : ℝ) := surfaceTensor_isPlanarIsotropic
+    e r.v r.m r.probeEnergy η r.disorderStrength r.hbar r.pMax
+  fin_cases i <;> fin_cases j
+  · exact hxx
+  · exact hxy
+  · exact hxy.neg.congr' (.of_forall fun η => (iso η).2.symm)
+  · exact hxx.congr' (.of_forall fun η => (iso η).1.symm)
 
 end
 
-end QuantumTheory.Models.MassiveDirac
+end QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson
