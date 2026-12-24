@@ -66,25 +66,28 @@ structure FiniteBornLadderSolution (D : Ensemble) (E Γ : ℝ) where
 
 namespace FiniteBornLadderSolution
 
-variable {D : Ensemble} {E Γ : ℝ} (S : FiniteBornLadderSolution D E Γ)
-
 /-- RA ladder dressing for a source operator at the SCBA energy and width. -/
-def dressed (J : Op) : Op :=
+def dressed {D : Ensemble} {E Γ : ℝ} (S : FiniteBornLadderSolution D E Γ)
+    (J : Op) : Op :=
   Ring.inverse (1 - D.retardedAdvancedLadderCLM (S.scba.green .retarded) (S.scba.green .advanced)) J
 
 /-- The source and the one-particle solution use the same disorder second moment. -/
-theorem dressed_eq (J : Op) :
+theorem dressed_eq {D : Ensemble} {E Γ : ℝ} (S : FiniteBornLadderSolution D E Γ)
+    (J : Op) :
     S.dressed J = J +
       D.secondMoment (S.scba.green .retarded * S.dressed J * S.scba.green .advanced) := by
-  rw [← D.retardedAdvancedLadderCLM_apply _ _ (S.dressed J)]
+  rw [← D.retardedAdvancedLadderCLM_apply (S.scba.green .retarded) (S.scba.green .advanced)
+    (S.dressed J)]
   exact (eq_inverse_one_sub_apply_iff _ S.ladder_isUnit J (S.dressed J)).mp rfl
 
 /-- RA trace with the source dressed by the SCBA ladder. -/
-def raTrace (X Y : Op) : ℂ :=
+def raTrace {D : Ensemble} {E Γ : ℝ} (S : FiniteBornLadderSolution D E Γ)
+    (X Y : Op) : ℂ :=
   twoGreenVertexTraceKernel X (S.scba.green .retarded) (S.dressed Y) (S.scba.green .advanced)
 
 /-- Trace residual bound with separate retarded, advanced and connected insertion errors. -/
-def raErrorBound (X Y : Op) : ℝ :=
+def raErrorBound {D : Ensemble} {E Γ : ℝ} (S : FiniteBornLadderSolution D E Γ)
+    (X Y : Op) : ℝ :=
   let R := S.scba.green .retarded
   let A := S.scba.green .advanced
   ((Module.finrank ℂ Spinor : ℝ) * ‖X‖) *
@@ -94,18 +97,17 @@ def raErrorBound (X Y : Op) : ℝ :=
 
 end FiniteBornLadderSolution
 
-section
-
-variable {D : Ensemble} {Γ : ℝ} (S : ∀ E, FiniteBornLadderSolution D E Γ)
-  (X Y : Op) (a d : ℝ)
-
 /-- Signed change to the Bastin integral when replacing the averaged RA trace. -/
-def finiteGridBornLadderCorrection (f' : ℝ → ℂ) : ℂ :=
+def finiteGridBornLadderCorrection
+    {D : Ensemble} {Γ : ℝ} (S : ∀ E, FiniteBornLadderSolution D E Γ)
+    (X Y : Op) (a d : ℝ) (f' : ℝ → ℂ) : ℂ :=
   ∫ E in a..d, f' E *
     (D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y - (S E).raTrace X Y)
 
 /-- The occupation-weighted residual controls the signed correction on an ordered window. -/
-theorem norm_finiteGridBornLadderCorrection_le (had : a ≤ d) (f' : ℝ → ℂ) :
+theorem norm_finiteGridBornLadderCorrection_le
+    {D : Ensemble} {Γ : ℝ} (S : ∀ E, FiniteBornLadderSolution D E Γ)
+    (X Y : Op) (a d : ℝ) (had : a ≤ d) (f' : ℝ → ℂ) :
     let bound := fun E => ‖f' E‖ * (S E).raErrorBound X Y
     IntervalIntegrable bound volume a d →
       ‖finiteGridBornLadderCorrection S X Y a d f'‖ ≤ ∫ E in a..d, bound E := by
@@ -114,7 +116,7 @@ theorem norm_finiteGridBornLadderCorrection_le (had : a ≤ d) (f' : ℝ → ℂ
   refine intervalIntegral.norm_integral_le_of_norm_le had (.of_forall ?_) hint
   intro E _
   rw [norm_mul]
-  refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
+  refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg (f' E))
   simpa only [abs_neg, FiniteBornLadderSolution.raErrorBound, FiniteBornLadderSolution.raTrace]
     using D.norm_averagedTwoGreenTrace_sub_dressed_le_residuals E Γ E (-Γ)
       (neg_ne_zero.mpr (S E).scba.broadening_pos.ne') X Y
@@ -123,7 +125,9 @@ theorem norm_finiteGridBornLadderCorrection_le (had : a ≤ d) (f' : ℝ → ℂ
 set_option maxHeartbeats 600000 in
 -- Elaborating the lifted ensemble average and the interval-integral rewrites needs a larger budget.
 /-- Replacing the RA term leaves the same-side, sea and endpoint terms unchanged. -/
-theorem finiteGrid_bastin_add_BornLadderCorrection (f f' : ℝ → ℂ)
+theorem finiteGrid_bastin_add_BornLadderCorrection
+    {D : Ensemble} {Γ : ℝ} (S : ∀ E, FiniteBornLadderSolution D E Γ)
+    (X Y : Op) (a d : ℝ) (f f' : ℝ → ℂ)
     (hf : ContinuousOn f (Set.uIcc a d))
     (hf' : ∀ E ∈ Set.Ioo (min a d) (max a d), HasDerivAt f (f' E) E)
     (hfi : IntervalIntegrable f' volume a d)
@@ -145,8 +149,6 @@ theorem finiteGrid_bastin_add_BornLadderCorrection (f f' : ℝ → ℂ)
   simp_rw [mul_sub]
   rw [intervalIntegral.integral_sub hra.1 hmodel]
   ring
-
-end
 
 variable [LinearOrder Mode]
 
