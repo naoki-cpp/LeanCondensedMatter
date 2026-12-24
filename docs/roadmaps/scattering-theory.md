@@ -88,6 +88,15 @@ of replacing the history by clean backward evolution. With `M = λ M₀` and
   Centering alone fails: for `ℏ = η = 1`, `H₀ = diag(0,1)`, `A = diag(1,0)`
   and equiprobable `V = ±[[1,1],[1,−1]]`, the endpoint moments are `1` and
   `−1`, and the upper-right output is `−1 − i`.
+- **Momentum blocks from statistical translation symmetry.**
+  [`inner_regularizedBornCollisionIntegral_eq_zero_of_onsiteTranslation`](../../LeanCondensedMatter/Transport/Disorder/BornCollision.lean)
+  uses an actual probability-preserving reindexing of the configurations for
+  each finite lattice translation and the normalized on-site Fourier matrix
+  elements. If the input has no entries between distinct momentum characters,
+  neither does the regulated Born collision. One configuration need not be
+  translation invariant, and entries between distinct internal bands at the
+  same momentum may remain. This establishes finite momentum-block closure
+  of the collision, not a scalar occupation equation or a kinetic scaling limit.
 - **Removing the regulator.** [`tendsto_integral_regularizedBornRate`](../../LeanCondensedMatter/Transport/Analysis/BornTransitionRate.lean) gives `(2π/ℏ) w(0)`
   as `η → 0⁺` for a supplied continuous weight on `[−R,R]`, `R, ℏ > 0`.
   `tendsto_radial_integral_regularizedBornRate` derives the radial Jacobian
