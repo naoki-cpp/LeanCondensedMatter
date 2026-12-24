@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
+import LeanCondensedMatter.Math.OperatorAlgebra.Ideals.Compact
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.InnerProductSpace.StarOrder
@@ -64,6 +65,15 @@ theorem hasSum_diagonalTerm_compression (b : HilbertBasis ι ℂ H)
 Analytic results about its action and compactness state absolute summability explicitly. -/
 def diagonalOp (b : HilbertBasis ι ℂ H) (a : ι → ℂ) : H →L[ℂ] H :=
   ∑' i, diagonalTerm b a i
+
+/-- The diagonal series converges in operator norm inside the closed submodule of compact
+operators. No trace-class factorization is needed. -/
+theorem isCompactOperator_diagonalOp (b : HilbertBasis ι ℂ H) (a : ι → ℂ)
+    (ha : Summable fun i => ‖a i‖) : IsCompactOperator (b.diagonalOp a) := by
+  change b.diagonalOp a ∈ compactOperator (RingHom.id ℂ) H H
+  refine (b.summable_diagonalTerm a ha).hasSum.mem
+    (s := compactOperator (RingHom.id ℂ) H H) isClosed_setOfPred_isCompactOperator ?_
+  exact fun i => (InnerProductSpace.isCompactOperator_rankOne (𝕜 := ℂ) (b i) (b i)).smul (a i)
 
 /-- The diagonal operator acts on each basis vector by its corresponding coefficient. -/
 theorem diagonalOp_apply_basis (b : HilbertBasis ι ℂ H) (a : ι → ℂ)

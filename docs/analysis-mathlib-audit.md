@@ -96,7 +96,9 @@ self-adjoint specialization, spectral trace identities, and the compact self-adj
 of general trace-class membership, trace norm, and complex trace.
 
 `Math/OperatorTheory/Diagonal.lean` owns the neutral Hilbert-basis diagonal construction, including
-the absolutely summable rank-one series, basis action, and compactness.
+the absolutely summable rank-one series, basis action, compactness, and positivity for nonnegative
+real coefficients. `HilbertBasis.isCompactOperator_diagonalOp` combines the project rank-one lemma
+with Mathlib’s `HasSum.mem` and `isClosed_setOfPred_isCompactOperator` in the operator norm.
 
 The basis-independent general complex trace is `IsTraceClass.trace`. For self-adjoint
 trace-class operators, `IsTraceClass.realTrace` transports that proved-real scalar losslessly to
@@ -317,6 +319,9 @@ These are future analysis targets rather than gaps to be hidden by compatibility
 interval partition ([CLP-2, Eq. 1.11.2](https://personal.math.ubc.ca/~CLP/CLP2/combined_clp_2.pdf#page=242)).
 Mathlib's `trapezoidal_integral_one` averages endpoint values, and `BoxIntegral.unitPartition`
 tags boxes at an upper vertex. Neither evaluates the function at the cell midpoint.
+`MidpointRule.tendsto_squareSum` requires continuity on the closed square. Coordinate projections
+onto the closed interval preserve the nodes and the integral. The rectangle identity in
+`PeriodicIntegral` converts the product integral to iterated interval integrals.
 
 ## Finite Fourier character orthogonality
 

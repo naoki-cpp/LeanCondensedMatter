@@ -1579,7 +1579,8 @@ theorem tendsto_midpointChernSum :
     Tendsto (midpointChernSum P) atTop
       (𝓝 (P.chernIntegral (Set.Ico (-π) π ×ˢ Set.Ico (-π) π))) := by
   have hpi : -π < π := by linarith [Real.pi_pos]
-  have h := MidpointRule.tendsto_squareSum hpi _ (P.continuous_berryCurvature (1, 0) (0, 1))
+  have h := MidpointRule.tendsto_squareSum hpi _
+    (P.continuous_berryCurvature (1, 0) (0, 1)).continuousOn
   change Tendsto (fun n : ℕ => -midpointCurvatureIntegral P n / (2 * π)) atTop
     (𝓝 (-(∫ k in Set.Ico (-π) π ×ˢ Set.Ico (-π) π, P.berryCurvature k (1, 0) (0, 1)) / (2 * π)))
   simp_rw [midpointCurvatureIntegral_eq_squareSum]
