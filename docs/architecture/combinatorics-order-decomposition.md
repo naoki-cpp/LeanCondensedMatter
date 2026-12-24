@@ -1,14 +1,13 @@
 # Finite-family order decomposition
 
 `Combinatorics.Shuffle.FamilyOrderShuffle` owns the decomposition of a global finite order into local
-fiber orders and an order-preserving family shuffle. Its sized API accepts an explicit block-size
-function together with a proof that each size is the cardinality of its fiber. The canonical
-`Fintype.card` API is a specialization of that seam.
+fiber orders and an order-preserving family shuffle. `familyOrderDecompositionEquiv` uses
+`FamilyOrders F size` with an explicit block size and a proof of each fiber cardinality.
+For canonical sizes pass `fun i => Fintype.card (F i)` and `fun _ => rfl`.
 
-`familyOrdersOfOrder` extracts the fiber-local orders used by the decomposition equivalence.
-`familyOrdersOfOrder_strictMono` states that those orders increase in ambient slot number.
-The slot-image, increasing-enumeration, and uniqueness implementation remains private to the
-family module.
+`inducedFamilyOrders` extracts the fiber-local orders used by the decomposition equivalence.
+`strictMono_inducedFamilyOrders` states that those orders increase in ambient slot number.
+`familyOrder_eq_of_strictMono` gives uniqueness without exposing the slot-image construction.
 
 `Shuffle.FinpartitionOrderShuffle` is the semantic adapter for a finite partition. It keeps
 `Finset.card` in the partition-facing `PartOrders` and `PartShuffle` types, so downstream
@@ -65,7 +64,7 @@ graded Koszul sign with arbitrary degrees.
 
 `Combinatorics.Shuffle.SlotShuffle` owns order-preserving interleavings of two slot families, their left
 and right position sets, complement enumeration, and uniqueness from the left position set.
-`slotShuffleLeftSlotSetEquiv` constructs its inverse by increasing enumeration of the left set
+`SlotShuffle.equivPowersetCard` constructs its inverse by increasing enumeration of the left set
 and its complement.
 The left-slot subsets use Mathlib's `Set.powersetCard`; the ambient binomial-cardinality theorem
 follows from this direct equivalence and `Set.powersetCard.card`.

@@ -43,9 +43,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_of_commutes` — If the transported observable commutes with every localizer of an exact differential, the localization correction drops out on those differentials. This is an exact identity, not a limit or a commutation requirement on all one-forms.
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_smul_one` — On exact differentials where the measured flux agrees with the nested symmetrization, a scalar transported quantity eliminates the localization correction to the retarded response. No equality is asserted for an independently specified flux.
 
-- `Combinatorics.SlotShuffle.leftSlot_consRight` — canonical outer-slot decomposition rule on the ambient shuffle representation.
-- `Combinatorics.SlotShuffle.rightSlot_consRight_zero` — canonical outer-slot decomposition rule on the ambient shuffle representation.
-- `Combinatorics.SlotShuffle.rightSlot_consRight_succ` — canonical outer-slot decomposition rule on the ambient shuffle representation.
+- `Combinatorics.SlotShuffle.consRight_slotEquiv_inl` — canonical outer-slot decomposition rule on the ambient shuffle representation.
+- `Combinatorics.SlotShuffle.consRight_slotEquiv_inr_zero` — canonical outer-slot decomposition rule on the ambient shuffle representation.
+- `Combinatorics.SlotShuffle.consRight_slotEquiv_inr_succ` — canonical outer-slot decomposition rule on the ambient shuffle representation.
 - `QuantumTheory.coe_bornProbability` — identifies the complex embedding of a measurable event's Born probability with the canonical density expectation of its effect.
 - `SecondQuantization.Common.analyticDysonPartitionFunction_zero` — canonical `@[simp]` zero-coupling specialization of the interacting analytic partition function to the finite pure-point Gibbs partition function.
 - `SecondQuantization.Common.completedPhaseMultiplier_apply` — canonical `@[simp]` coordinate-action rule for the isometric phase multiplier, exposing the public completed-Fock API.
@@ -138,9 +138,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `intervalIntegral.hasDerivAt_orderedSimplexIntegral_succ` — fundamental-theorem-of-calculus endpoint for ordered-simplex integrals: differentiation in the upper bound exposes the outermost time coordinate; retain as core analytic API even without a current code consumer.
 - `Combinatorics.SlotShuffle.sum_succ_succ` — canonical outer-slot decomposition rule on the ambient shuffle representation.
 - `Combinatorics.FamilySlotShuffle.cons_slotEquiv_succ` — canonical `[simp]` computation rule for tail-block coordinates under the recursive family-shuffle constructor.
-- `Combinatorics.SlotShuffle.leftSlot_consLeft_succ` — canonical outer-slot decomposition rule on the ambient shuffle representation.
-- `Combinatorics.SlotShuffle.leftSlot_consLeft_zero` — canonical outer-slot decomposition rule on the ambient shuffle representation.
-- `Combinatorics.SlotShuffle.rightSlot_consLeft` — canonical outer-slot decomposition rule on the ambient shuffle representation.
+- `Combinatorics.SlotShuffle.consLeft_slotEquiv_inl_succ` — canonical outer-slot decomposition rule on the ambient shuffle representation.
+- `Combinatorics.SlotShuffle.consLeft_slotEquiv_inl_zero` — canonical outer-slot decomposition rule on the ambient shuffle representation.
+- `Combinatorics.SlotShuffle.consLeft_slotEquiv_inr` — canonical outer-slot decomposition rule on the ambient shuffle representation.
 - `BerryGeometry.PointwiseEigenbasisData.berryConnection_diagonal_im_eq_zero` — canonical gauge-local Berry-connection fact that each diagonal connection element is real; this is a physically meaningful endpoint derived from Hermiticity, not proof routing.
 - `BerryGeometry.PointwiseEigenbasisData.berryCurvature_swap` — canonical antisymmetry of pointwise Berry curvature under exchange of parameter directions.
 - `BerryGeometry.PointwiseEigenbasisData.berryConnection_offDiagonal_eq` — At a point with supplied differentiated eigenpairs, the off-diagonal Berry connection is i times the Hamiltonian-derivative matrix element divided by Eₙ−Eₘ, assuming these eigenenergies differ. Different band labels alone are insufficient.
@@ -911,14 +911,12 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.PairingOn.vertexGraph_componentBlock_partner` — A partner orbit lies in a single component block, allowing restriction to a chosen connected component.
 - `Combinatorics.PairingOn.vertexGraph_eq_withoutPair_sup_edge` — Reconstructs the projected graph from a single partner-orbit cut by adjoining its projected edge without discarding parallel pairs.
 - `Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin` — The complement enumeration recovers right slots in increasing order, independently of the particular perturbation integrand.
-- `Combinatorics.assembleFamilyOrderOfSize_ambientRelabel` — Identifies the induced change of global order under ambient relabeling while all local orders stay fixed.
-- `Combinatorics.assembleFamilyOrderOfSize_slot` — Recovers a fiber vertex at its shuffled global slot without a finite family index or ambient finiteness assumption.
-- `Combinatorics.familyOrderDecompositionEquivOfSize_owner` — Recovers the original block label of an ambient vertex from the inverse shuffle after decomposition.
+- `Combinatorics.assembleFamilyOrder_ambientRelabel` — Identifies the induced change of global order under ambient relabeling while all local orders stay fixed.
+- `Combinatorics.assembleFamilyOrder_slot` — Recovers a fiber vertex at its shuffled global slot without a finite family index or ambient finiteness assumption.
+- `Combinatorics.familyOrderDecompositionEquiv_owner` — Recovers the original block label of an ambient vertex from the inverse shuffle after decomposition.
 - `Combinatorics.familyOrder_eq_of_strictMono` — Characterizes the induced local order uniquely by increasing ambient slots, independently of the implementation of sorting.
 - `Combinatorics.permutationSum_univ_eq_sum_perm` — Identifies the full-support moment with the unrestricted permutation sum at arbitrary exchange weight, independently of its orbit decomposition.
 - `Combinatorics.sign_relative_eq_pow_orderedFamilyInversions` — Splits the sign into within-block and between-block factors assuming only ordered source blocks, with no order required on the target or local slots.
-- `Combinatorics.sum_familyShuffles_eq_sum_fixedSizeOwners` — Reindexes arbitrary weights over monotone shuffles as a sum over assignments with specified fiber sizes.
-- `Combinatorics.sum_leftSlotSet` — Reindexes sums over fixed-cardinality supports by order-preserving shuffles for arbitrary additive commutative monoids.
 - `Combinatorics.FamilySlotShuffleTo.sum_integral_eq_mul_prod` — Interleaving fixed local orders gives the product of their simplex integrals, with a common scalar and possibly empty blocks. No sum over local orders or factorial normalization is needed.
 - `Dyson.coeff_one` — Fixes the negative interaction integral as the first coefficient before inserting a scalar coupling.
 - `Dyson.coeff_conj` — Every coefficient of a continuous Dyson interaction transforms under a fixed two-sided similarity. The factors need not be unitary; the result applies to the time-translation similarity in the interaction picture.

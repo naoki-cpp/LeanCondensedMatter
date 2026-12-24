@@ -298,7 +298,7 @@ theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.sum_leftSlotSet_standardiz
               ((VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv
                 (E := E) shuffle).symm q)).1 := by
   classical
-  rw [sum_leftSlotSet]
+  rw [← Equiv.sum_comp (SlotShuffle.equivPowersetCard m k)]
   refine Finset.sum_congr rfl fun shuffle _ => ?_
   exact (Equiv.sum_comp
     (VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv (E := E) shuffle).symm

@@ -233,6 +233,7 @@ theorem FamilySlotShuffleTo.sum_integral_eq_mul_prod
   subst total
   exact FamilySlotShuffle.sum_integral_eq_prod size β localIntegrand hlocal
 
+open Classical in
 /-- The finite-family ordered-simplex integral product identity, indexed by
 assignments of ambient interaction slots to blocks rather than by
 order-preserving shuffles. The owner/shuffle equivalence ensures every
@@ -244,15 +245,14 @@ theorem FamilySlotShuffleTo.sum_fixedSizeOwner_integral_eq_prod
     (hTotal : (∑ i, size i) = total) (β : ℝ)
     (localIntegrand : ∀ i, (Fin (size i) → ℝ) → ℂ)
     (hlocal : ∀ i, MeasurableLocallyBounded (localIntegrand i)) :
-    (∑ owner ∈ fixedSizeOwnerFiniteDomain
-        (ι := ι) (size := size) (total := total),
+    (∑ owner : {o : Fin total → ι //
+        ∀ i, Fintype.card {v : Fin total // o v = i} = size i},
       orderedSimplexIntegral total β
-        ((familyShuffleOwnerEquiv.symm owner).ambientIntegrand localIntegrand)) =
+        (((FamilySlotShuffleTo.equivOwner (size := size) (total := total)).symm owner).ambientIntegrand localIntegrand)) =
       ∏ i, orderedSimplexIntegral (size i) β (localIntegrand i) := by
   classical
-  rw [← sum_familyShuffles_eq_sum_fixedSizeOwners
-    (size := size) (total := total)
-    (fun shuffle => orderedSimplexIntegral total β (shuffle.ambientIntegrand localIntegrand))]
+  refine (Equiv.sum_comp (FamilySlotShuffleTo.equivOwner (size := size) (total := total)).symm
+    (fun shuffle => orderedSimplexIntegral total β (shuffle.ambientIntegrand localIntegrand))).trans ?_
   subst total
   exact FamilySlotShuffle.sum_integral_eq_prod size β localIntegrand hlocal
 
@@ -271,8 +271,8 @@ theorem sum_order_orderedSimplexIntegral_eq_mul_prod_sum_familyOrders
     (globalIntegrand : (Fin total ≃ α) → (Fin total → ℝ) → ℂ)
     (localIntegrand : ∀ i, (Fin (size i) ≃ F i) → (Fin (size i) → ℝ) → ℂ)
     (c : ℂ)
-    (hshuffle : ∀ (orders : FamilyOrdersOf F size) (shuffle : FamilySlotShuffleTo size total),
-      globalIntegrand (assembleFamilyOrderOfSize F size e orders shuffle) =
+    (hshuffle : ∀ (orders : FamilyOrders F size) (shuffle : FamilySlotShuffleTo size total),
+      globalIntegrand (assembleFamilyOrder F size e orders shuffle) =
         fun τ => c * shuffle.ambientIntegrand (fun i => localIntegrand i (orders i)) τ)
     (hlocal : ∀ i order, intervalIntegral.MeasurableLocallyBounded (localIntegrand i order)) :
     (∑ order : Fin total ≃ α,
@@ -284,7 +284,7 @@ theorem sum_order_orderedSimplexIntegral_eq_mul_prod_sum_familyOrders
     (fun i order => intervalIntegral.orderedSimplexIntegral (size i) β (localIntegrand i order))
     c (fun orders => FamilySlotShuffleTo.sum_integral_eq_mul_prod size total hTotal β
       (fun i => localIntegrand i (orders i))
-      (fun shuffle => globalIntegrand (assembleFamilyOrderOfSize F size e orders shuffle))
+      (fun shuffle => globalIntegrand (assembleFamilyOrder F size e orders shuffle))
       c (hshuffle orders) (fun i => hlocal i (orders i)))
 
 end Combinatorics
