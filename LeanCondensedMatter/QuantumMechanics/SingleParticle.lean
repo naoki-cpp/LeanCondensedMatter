@@ -1,13 +1,12 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.PositionGenerator
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.SpinfulModes
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum
-import LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital
 
 set_option linter.style.header false
 
 /-!
 # Single-particle quantum mechanics
 
-Single-particle observables and dynamics: orbital angular momentum and concrete continuum
-realizations, including current representations supplied by the quantum-theory conservation laws.
+Single-particle position, spinful modes and continuum dynamics, including the
+Cartesian realization of orbital angular momentum.
 -/

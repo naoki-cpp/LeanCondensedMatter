@@ -147,12 +147,20 @@ internal moment but not with continuum angular momentum.
   representation of localizer evolution, nonzero ℏ and `P_j = −iℏ ∂_j`, the
   multiplication rule `[M,P_j] = iℏ (∂_j M)` rewrites the [flux correction](../../LeanCondensedMatter/Math/Analysis/ConservationLaw/SymmetricLocalizationAlgebra.lean)
   `[v,[M,L_z]]/4` as `(iℏ/4)[v, X∂_y M − Y∂_x M]`.
-  `orbitalTransport_eq_symmetrizedCurrentFlux_comp_iff` proves the conventional flux
+  [`orbitalTransport_eq_symmetrizedCurrentFlux_comp_iff`](../../LeanCondensedMatter/Transport/OrbitalCurrent.lean)
+  proves the conventional flux
   represents the weak transport exactly when this outer commutator vanishes for every
   test `f`. Nonzero `[M,L_z]` rules out the localizer-commutation hypothesis, not
   necessarily the representative. For example, on Cartesian polynomials in units ℏ = 1,
   `M = X` gives `[X,L_z] = −iY`: the correction is zero for `v = P_x` but `−I/4`
   for `v = P_y`. Agreement on exact differentials does not select a unique extension.
+- **Planar rotation generator.** The [inverse rotation and its signed Jacobian](../../LeanCondensedMatter/Math/Geometry/PlanarRotation.lean)
+  use Mathlib's `HasFDerivAt.hasLineDerivAt` for the two coordinate directions.
+  The half-density pullback has a derivative at angle zero for functions valued
+  in any real normed space, assuming pointwise differentiability of the function
+  and angular speed. In the [Cartesian realization](../../LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/OrbitalRotation.lean),
+  multiplying this derivative by iℏ yields the symmetrically localized orbital
+  observable. Global invertibility and unitarity remain separate questions.
 
 For [spin pumping](../architecture/linear-response.md#continuum-exchange-driven-spin-current-response),
 derive the interface flux from regional balance with boundary conditions;

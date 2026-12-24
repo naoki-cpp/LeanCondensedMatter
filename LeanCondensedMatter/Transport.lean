@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Transport.Core
+import LeanCondensedMatter.Transport.OrbitalCurrent
 import LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion
 import LeanCondensedMatter.Transport.Topology
 import LeanCondensedMatter.Transport.Topology.TimeReversal
@@ -16,7 +17,7 @@ set_option linter.style.header false
 /-!
 # Transport
 
-Model-independent conductivity, reciprocity and Kubo symmetry, periodic Bloch data,
+Model-independent conductivity, orbital current, reciprocity and Kubo symmetry, periodic Bloch data,
 Lehmann resolvents, static Bastin–Středa kernels and finite-disorder theory.
 Concrete Hamiltonian benchmarks belong to `Models`.
 -/
