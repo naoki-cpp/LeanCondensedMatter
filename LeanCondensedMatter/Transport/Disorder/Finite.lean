@@ -131,7 +131,8 @@ theorem average_doubleCommutator_eq_secondMoment (P Q A : H →L[ℂ] H) :
       (fun ω => P * (V ω * (Q * A) * V ω) * 1) +
       (fun ω => (A * P) * (V ω * Q * V ω) * 1) := by
     funext ω
-    simp only [Pi.add_apply, Pi.sub_apply, one_mul, mul_one, mul_sub, sub_mul, mul_assoc] <;> abel
+    simp only [Pi.add_apply, Pi.sub_apply, one_mul, mul_one, mul_sub, sub_mul, mul_assoc]
+    abel
   rw [hsplit, map_add, map_sub, map_sub, hmap, hmap, hmap, hmap]
   simp only [one_mul, mul_one, mul_assoc]
 
