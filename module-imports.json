@@ -656,6 +656,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus.AbsolutelyContinuous",
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
+        "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle"
       ],
       "externalImportCount": 2
@@ -676,8 +677,7 @@
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle"
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition"
       ],
       "externalImportCount": 1
     },
@@ -1289,8 +1289,7 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/SlotShuffle.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
-        "LeanCondensedMatter.Math.Combinatorics.Order.Finite"
+        "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition"
       ],
       "externalImportCount": 8
     },
@@ -1723,7 +1722,7 @@
       "name": "LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/AffineFixedPoint.lean",
       "imports": [],
-      "externalImportCount": 6
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Diagonal",
@@ -1778,6 +1777,12 @@
         "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.Schwartz1D"
       ],
       "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Math.OperatorTheory.MatrixInverse",
+      "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/MatrixInverse.lean",
+      "imports": [],
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.POVM.Basic",
@@ -1977,6 +1982,7 @@
         "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
         "LeanCondensedMatter.Math.OperatorTheory.Exponential",
         "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace",
+        "LeanCondensedMatter.Math.OperatorTheory.MatrixInverse",
         "LeanCondensedMatter.Math.OperatorTheory.POVM",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral",
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded"
@@ -2730,6 +2736,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Vertex/BornDyson/DressedCurrent.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
+        "LeanCondensedMatter.Math.OperatorTheory.MatrixInverse",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundary",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
@@ -2790,6 +2797,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Vertex/Ladder/RegulatorBoundary.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
+        "LeanCondensedMatter.Math.OperatorTheory.MatrixInverse",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryIntegral",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
@@ -2800,6 +2808,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Vertex/Ladder/RegulatorBoundaryWeakDisorder.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
+        "LeanCondensedMatter.Math.OperatorTheory.MatrixInverse",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.WeakDisorder",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryTransverseWeakDisorder",
@@ -3068,10 +3077,12 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint",
+        "LeanCondensedMatter.Math.OperatorTheory.MatrixInverse",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge",
-        "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace"
+        "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
+        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningProvenance",
@@ -5815,6 +5826,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight"
       ],
@@ -6837,7 +6849,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderExchange",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
@@ -7417,10 +7429,9 @@
       "name": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/InPlaneLadder.lean",
       "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
-        "LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint"
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly"
       ],
-      "externalImportCount": 7
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.Ladder",
