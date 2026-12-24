@@ -6,7 +6,7 @@
 topology, resolvent and finite-disorder modules, not concrete [models](../../LeanCondensedMatter/Models.lean).
 Import [`Transport.Analysis`](../../LeanCondensedMatter/Transport/Analysis.lean) for the full
 analysis package. Individual leaves also enter through other routes: for example,
-`Disorder.QuantumKinetics` imports `Analysis.BornTransitionRate`.
+`Disorder.BornCollision.Eigenbasis` imports `Analysis.BornTransitionRate`.
 
 `Math.OperatorAlgebra.FiniteTrace` owns ordinary trace, cyclicity, matrix/operator
 transport and differentiation. Response meaning and normalization belong downstream.
@@ -419,7 +419,10 @@ between these regularizations.
 
 `LinearResponse.Perturbation.TransitionProbability` gives a squared Dyson
 matrix element at fixed time. `Disorder.QuantumKinetics` controls the
-finite-time mean equation and the separately switched collision integral.
+finite-time mean equation and its free-history approximation error.
+`Disorder.BornCollision.Kernel` defines the switched collision integral and
+proves convergence at fixed positive switching rate.
+`Disorder.BornCollision.Eigenbasis` derives its matrix elements and rate sum rules.
 In finite dimension at positive switching rate, the collision integral has
 zero trace for every input by cyclicity of the outer commutator. This holds
 even when the collision couples populations and coherences.

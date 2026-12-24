@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Transport.Disorder.QuantumKinetics
+import LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis
 import Mathlib.Algebra.Group.AddChar
 
 set_option linter.style.header false
@@ -6,7 +6,7 @@ set_option linter.style.header false
 /-!
 # Finite-basis restrictions of the regularized Born collision
 
-The collision integral already in `QuantumKinetics` admits two different
+The switched Born collision integral admits two different
 finite-basis restrictions. For scalar orbital-identity impurity blocks, its
 same-momentum projection is entrywise loss minus gain, including orbital
 coherence. This does not imply invariance of the momentum-diagonal subspace.
