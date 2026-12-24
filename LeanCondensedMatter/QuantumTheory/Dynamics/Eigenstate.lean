@@ -40,18 +40,12 @@ theorem inner_heisenbergEvolution_of_eigenvectors
     ContinuousLinearMap.adjoint_inner_right,
     freePropagator_apply_of_eigenvector system final energyFinal hfinal t]
   simp only [inner_smul_left, inner_smul_right, starRingEnd_apply]
-  have hphase :
-      star (Complex.exp (-(Complex.I * (((t * energyFinal) / system.hbar : ℝ) : ℂ)))) *
-        Complex.exp (-(Complex.I * (((t * energyInitial) / system.hbar : ℝ) : ℂ))) =
-      Complex.exp (Complex.I * ((((energyFinal - energyInitial) * t) /
-        system.hbar : ℝ) : ℂ)) := by
-    simp only [Complex.exp_eq_exp_ℂ]
-    rw [NormedSpace.star_exp, ← NormedSpace.exp_add]
-    congr 1
-    simp
-    ring
-  rw [mul_comm] at hphase
-  rw [← mul_assoc, hphase]
+  rw [← mul_assoc]
+  simp only [Complex.exp_eq_exp_ℂ, NormedSpace.star_exp]
+  rw [← NormedSpace.exp_add]
+  congr 2
+  simp
+  ring
 
 /-- The backward Heisenberg Laplace transform multiplies each matrix element
 between energy eigenvectors by the corresponding resolvent denominator.
