@@ -58,7 +58,7 @@ theorem completedExterior_create (v : Common.CompletedFock Mode)
     completedExterior (AlgebraicFock.create _ v x) =
       completedCreateField v (completedExterior x) := by
   simp [AlgebraicFock.create_apply, completedExterior, completedExteriorRepresentation,
-    ContinuousLinearMap.mul_apply_eq_comp]
+    mul_apply_eq_comp]
 
 private theorem completedExterior_annihilate (v : Common.CompletedFock Mode)
     (x : AlgebraicFock (Common.CompletedFock Mode)) :
@@ -73,12 +73,12 @@ private theorem completedExterior_annihilate (v : Common.CompletedFock Mode)
       change star (completedCreateField v)
         (completedExterior (AlgebraicFock.create _ w x)) =
           completedExterior (AlgebraicFock.annihilate _ v (AlgebraicFock.create _ w x))
-      rw [AlgebraicFock.annihilate] at hx
-      rw [completedExterior_create, AlgebraicFock.annihilate, AlgebraicFock.annihilateDual_create_apply,
+      simp only [AlgebraicFock.annihilate, LinearMap.comp_apply] at hx ⊢
+      rw [completedExterior_create, AlgebraicFock.annihilateDual_create_apply,
         map_sub, map_smul, completedExterior_create, ← hx]
       apply eq_sub_of_add_eq
       simpa only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add, add_apply,
-        mul_apply_eq_comp, smul_apply, ContinuousLinearMap.id_apply] using
+        mul_apply_eq_comp, AlgebraicFock.innerDual_apply, smul_apply, ContinuousLinearMap.id_apply] using
         DFunLike.congr_fun (completedAnticomm_adjoint_createField v w) (completedExterior x)
 
 private theorem inner_completedExterior_create (v : Common.CompletedFock Mode)
