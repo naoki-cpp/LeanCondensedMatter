@@ -203,7 +203,7 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder
     rw [hbase]
     simp [finiteGridHamiltonian]
   have h := tendsto_finiteGridFockConductivity_quenched_sub_bastin L η Γ hη hΓ vol
-    D.probability b ε px py e v m β μ (fun s => (D.impurityPotential s).1) C
+    D.law.weights b ε px py e v m β μ (fun s => (D.impurityPotential s).1) C
     (fun s => (D.impurityPotential s).2) (fun s i => by rw [← hs]; exact hε s i)
     measured source hbar hhbar a d radius hr hgap hl hu hblock hstatic
   have hre : Tendsto (fun x => pref * (correction x).re) L (nhds 0) := by

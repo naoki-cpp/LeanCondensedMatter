@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
@@ -209,8 +210,7 @@ theorem averagedTwoGreenTrace_fourthOrder_of_site_wick
     fun ω => ens.configurationTwoGreenTrace_fourthOrder energy η energy (-η)
       hη.ne' (neg_ne_zero.mpr hη.ne') ω X Y
   refine ⟨fun t => ens.average (fun ω => r ω t), ?_, ?_, fun t => ?_⟩
-  · change ContinuousAt (fun t => ∑ ω, (ens.probability ω : ℂ) * r ω t) 0
-    exact tendsto_finsetSum _ fun ω _ => continuousAt_const.mul (hr0 ω)
+  · exact LinearMap.tendsto_finiteWeightedAverage ens.law.weights (f := r) (a := fun ω => r ω 0) hr0
   · have he (ω : Ω) : r ω 0 = ∑ a, ∑ b, ∑ c, ∑ d,
         ((u ω a : ℂ) * u ω b * u ω c * u ω d) * W a b c d := by
       rw [hr4 ω]

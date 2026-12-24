@@ -3,6 +3,7 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.Normed.Module.Basic
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
 import Mathlib.Tactic.Abel
 
 set_option linter.style.header false
@@ -58,41 +59,6 @@ theorem norm_finiteWeightedAverage_le_sum_of_forall {E : Type*}
     _ ≤ ∑ ω, w ω * bound ω :=
       Finset.sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left (hpoint ω) (hw ω)
 
-/-- A normalized nonnegative finite weighted average preserves uniform norm bounds. -/
-theorem norm_finiteWeightedAverage_le_of_forall {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℂ E]
-    (hw : ∀ ω, 0 ≤ w ω) (hsum : ∑ ω, w ω = 1)
-    (response : Ω → E) (bound : ℝ) (hpoint : ∀ ω, ‖response ω‖ ≤ bound) :
-    ‖finiteWeightedAverage w response‖ ≤ bound := by
-  calc
-    _ ≤ ∑ ω, w ω * bound :=
-      norm_finiteWeightedAverage_le_sum_of_forall w hw response (fun _ => bound) hpoint
-    _ = bound := by rw [← Finset.sum_mul, hsum, one_mul]
-
-/-- A normalized average preserves a uniform distance bound from a fixed center. -/
-theorem norm_finiteWeightedAverage_sub_le_of_forall {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℂ E]
-    (hw : ∀ ω, 0 ≤ w ω) (hsum : ∑ ω, w ω = 1)
-    (response : Ω → E) (center : E) (bound : ℝ)
-    (hpoint : ∀ ω, ‖response ω - center‖ ≤ bound) :
-    ‖finiteWeightedAverage w response - center‖ ≤ bound := by
-  have h := norm_finiteWeightedAverage_le_of_forall w hw hsum
-    (fun ω => response ω - center) bound hpoint
-  change ‖finiteWeightedAverage w (response - fun _ => center)‖ ≤ bound at h
-  rwa [map_sub, finiteWeightedAverage_const w hsum] at h
-
-/-- Centering a family within a uniform ball increases its norm bound by at most a factor two. -/
-theorem norm_sub_finiteWeightedAverage_le_of_forall {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℂ E]
-    (hw : ∀ ω, 0 ≤ w ω) (hsum : ∑ ω, w ω = 1)
-    (response : Ω → E) (center : E) (bound : ℝ)
-    (hpoint : ∀ ω, ‖response ω - center‖ ≤ bound) (ω : Ω) :
-    ‖response ω - finiteWeightedAverage w response‖ ≤ 2 * bound := by
-  rw [show response ω - finiteWeightedAverage w response =
-    (response ω - center) - (finiteWeightedAverage w response - center) by abel, two_mul]
-  exact (norm_sub_le _ _).trans (add_le_add (hpoint ω)
-    (norm_finiteWeightedAverage_sub_le_of_forall w hw hsum response center bound hpoint))
-
 /-- Weighted squared distances decompose into the variance and the squared distance
 from the mean to the chosen center. Normalization, not positivity, is needed. -/
 theorem sum_mul_norm_sub_finiteWeightedAverage_sq_add {E : Type*}
@@ -112,30 +78,71 @@ theorem sum_mul_norm_sub_finiteWeightedAverage_sq_add {E : Type*}
     finiteWeightedSum_apply, smul_eq_mul, add_comm] using
     (finiteWeightedSum_bilinear_eq_mean_add_centered w hsum B d d).symm
 
+end
+
+end LinearMap
+
+namespace Convexity.StdSimplex
+
+open LinearMap
+
+variable {Ω : Type*} [Fintype Ω] (p : StdSimplex ℝ Ω)
+
+/-- A normalized nonnegative finite weighted average preserves uniform norm bounds. -/
+theorem norm_finiteWeightedAverage_le_of_forall {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (response : Ω → E) (bound : ℝ) (hpoint : ∀ ω, ‖response ω‖ ≤ bound) :
+    ‖finiteWeightedAverage p.weights response‖ ≤ bound := by
+  calc
+    _ ≤ ∑ ω, p.weights ω * bound :=
+      norm_finiteWeightedAverage_le_sum_of_forall p.weights p.nonneg response (fun _ => bound) hpoint
+    _ = bound := by rw [← Finset.sum_mul, p.total_of_fintype, one_mul]
+
+/-- A normalized average preserves a uniform distance bound from a fixed center. -/
+theorem norm_finiteWeightedAverage_sub_le_of_forall {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (response : Ω → E) (center : E) (bound : ℝ)
+    (hpoint : ∀ ω, ‖response ω - center‖ ≤ bound) :
+    ‖finiteWeightedAverage p.weights response - center‖ ≤ bound := by
+  have h := norm_finiteWeightedAverage_le_of_forall p
+    (fun ω => response ω - center) bound hpoint
+  change ‖finiteWeightedAverage p.weights (response - fun _ => center)‖ ≤ bound at h
+  rwa [map_sub, finiteWeightedAverage_const p.weights p.total_of_fintype] at h
+
+/-- Centering a family within a uniform ball increases its norm bound by at most a factor two. -/
+theorem norm_sub_finiteWeightedAverage_le_of_forall {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (response : Ω → E) (center : E) (bound : ℝ)
+    (hpoint : ∀ ω, ‖response ω - center‖ ≤ bound) (ω : Ω) :
+    ‖response ω - finiteWeightedAverage p.weights response‖ ≤ 2 * bound := by
+  rw [show response ω - finiteWeightedAverage p.weights response =
+    (response ω - center) - (finiteWeightedAverage p.weights response - center) by abel, two_mul]
+  exact (norm_sub_le _ _).trans (add_le_add (hpoint ω)
+    (norm_finiteWeightedAverage_sub_le_of_forall p response center bound hpoint))
+
 /-- In a complex inner product space the mean distance from the mean is at most
 the radius of any enclosing ball. Individual centered distances can be larger. -/
 theorem sum_norm_sub_finiteWeightedAverage_le_of_forall {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    (hw : ∀ ω, 0 ≤ w ω) (hsum : ∑ ω, w ω = 1)
-    (response : Ω → E) (center : E) (bound : ℝ) (hbound : 0 ≤ bound)
+    (response : Ω → E) (center : E) (bound : ℝ)
     (hpoint : ∀ ω, ‖response ω - center‖ ≤ bound) :
-    ∑ ω, w ω * ‖response ω - finiteWeightedAverage w response‖ ≤ bound := by
-  apply le_of_sq_le_sq _ hbound
+    ∑ ω, p.weights ω * ‖response ω - finiteWeightedAverage p.weights response‖ ≤ bound := by
+  obtain ⟨i⟩ := p.nonempty
+  apply le_of_sq_le_sq _ ((norm_nonneg _).trans (hpoint i))
   refine (Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul Finset.univ
-    (fun ω _ => hw ω) (g := fun ω => w ω * ‖response ω - finiteWeightedAverage w response‖ ^ 2)
-    (fun ω _ => mul_nonneg (hw ω) (sq_nonneg _)) (fun ω _ => ?_)).trans ?_
-  · rw [mul_pow, sq (w ω), mul_assoc]
-  rw [hsum, one_mul]
+    (fun ω _ => p.weights_nonneg ω)
+    (g := fun ω => p.weights ω * ‖response ω - finiteWeightedAverage p.weights response‖ ^ 2)
+    (fun ω _ => mul_nonneg (p.weights_nonneg ω) (sq_nonneg _)) (fun ω _ => ?_)).trans ?_
+  · rw [mul_pow, sq (p.weights ω), mul_assoc]
+  rw [p.total_of_fintype, one_mul]
   calc
-    _ ≤ (∑ ω, w ω * ‖response ω - finiteWeightedAverage w response‖ ^ 2) +
-        ‖finiteWeightedAverage w response - center‖ ^ 2 :=
+    _ ≤ (∑ ω, p.weights ω * ‖response ω - finiteWeightedAverage p.weights response‖ ^ 2) +
+        ‖finiteWeightedAverage p.weights response - center‖ ^ 2 :=
       le_add_of_nonneg_right (sq_nonneg _)
-    _ = ∑ ω, w ω * ‖response ω - center‖ ^ 2 :=
-      sum_mul_norm_sub_finiteWeightedAverage_sq_add w hsum response center
-    _ ≤ ∑ ω, w ω * bound ^ 2 := Finset.sum_le_sum fun ω _ =>
-      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (hpoint ω) 2) (hw ω)
-    _ = _ := by rw [← Finset.sum_mul, hsum, one_mul]
+    _ = ∑ ω, p.weights ω * ‖response ω - center‖ ^ 2 :=
+      sum_mul_norm_sub_finiteWeightedAverage_sq_add p.weights p.total_of_fintype response center
+    _ ≤ ∑ ω, p.weights ω * bound ^ 2 := Finset.sum_le_sum fun ω _ =>
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (hpoint ω) 2) (p.weights_nonneg ω)
+    _ = _ := by rw [← Finset.sum_mul, p.total_of_fintype, one_mul]
 
-end
-
-end LinearMap
+end Convexity.StdSimplex
