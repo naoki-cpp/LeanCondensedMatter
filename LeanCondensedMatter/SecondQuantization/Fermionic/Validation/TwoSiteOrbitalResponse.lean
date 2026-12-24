@@ -65,10 +65,10 @@ slots, transporting the internal moment in the measured slot and unit charge
 in the source slot. This identifies the concrete channel, not a new response. -/
 theorem orbitalChargeResponseChannel_eq_bondTransport (t : ℝ) :
     orbitalChargeResponseChannel t = ResponseChannel.fixed
-      (finiteSecondQuantization (Matrix.toEuclideanCLM
+      (finiteSecondQuantization ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ))
         (QuantumTheory.ConservationLaw.bondTransport (QuantumTheory.ConservationLaw.heisenbergScale 1)
           (hopping t) (localOrbitalMoment 0 + localOrbitalMoment 1) siteProjector 0 1)))
-      (finiteSecondQuantization (Matrix.toEuclideanCLM
+      (finiteSecondQuantization ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ))
         (QuantumTheory.ConservationLaw.bondTransport (QuantumTheory.ConservationLaw.heisenbergScale 1)
           (hopping t) 1 siteProjector 0 1))) := by
   unfold orbitalChargeResponseChannel
