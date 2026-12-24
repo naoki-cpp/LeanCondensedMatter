@@ -199,19 +199,6 @@ theorem exteriorBasis_orderedProd
   let grouped := FamilySlotShuffleTo.ofBlockOrder size order.symm slots
   let ord := S.orderIsoOfFin (show S.card = S.card from rfl)
   let sh := π.shuffleOfIncreasingOrder
-  have hmem (B : π.parts) (j : Fin (size B)) :
-      (ord (sh.slotEquiv ⟨B, j⟩) : I) ∈ B.val :=
-    (π.mem_shuffleOfIncreasingOrder_blockSlotSet B _).mp
-      ((sh.mem_blockSlotSet B _).mpr (sh.owner_slotEquiv ⟨B, j⟩))
-  have hlocal (B : π.parts) (j : Fin (size B)) :
-      (ord (sh.slotEquiv ⟨B, j⟩) : I) =
-        (B.val.orderIsoOfFin rfl j : I) := by
-    apply congrFun (Finset.orderEmbOfFin_unique
-      (s := B.val) (show B.val.card = size B from rfl)
-      (f := fun j : Fin (size B) => (ord (sh.slotEquiv ⟨B, j⟩) : I))
-      (hmem B) ?_) j
-    intro i j hij
-    exact Subtype.coe_lt_coe.mpr (ord.strictMono (sh.strictMono B hij))
   have hb (T : Finset I) : b.ExteriorAlgebra T =
       (List.ofFn (fun i : Fin T.card => ExteriorAlgebra.ι R (b (T.orderIsoOfFin rfl i : I)))).prod := by
     rw [ExteriorAlgebra.basis_apply]
@@ -219,21 +206,10 @@ theorem exteriorBasis_orderedProd
   let perm := grouped.ambientRelabel sh
   have hperm (k : Fin S.card) :
       perm k = sh.slotEquiv ⟨order.symm (ofLex (slots k)).1, (ofLex (slots k)).2⟩ := rfl
-  have hgzero : grouped.orderedBlockInversionCount order = 0 := by
-    unfold FamilySlotShuffleTo.orderedBlockInversionCount
-    refine Finset.sum_eq_zero fun ij hij => ?_
-    by_cases hlt : order ij.1 < order ij.2
-    · rw [ite_eq_left hlt, grouped.blockInversionCount_of_ne (Finset.mem_offDiag.mp hij).2.2]
-      refine Finset.sum_eq_zero fun p _ => Finset.sum_eq_zero fun q _ => ?_
-      apply ite_eq_right
-      intro h
-      exact not_lt_of_gt hlt ((FamilySlotShuffleTo.ofBlockOrder_lt_iff size order.symm slots ij.2 ij.1
-        (Finset.mem_offDiag.mp hij).2.2.symm q p).mp h)
-    · rw [ite_eq_right hlt]
   have hsign : Equiv.Perm.sign perm =
       (-1 : ℤˣ) ^ sh.orderedBlockInversionCount order := by
     rw [FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add grouped sh order,
-      hgzero, zero_add]
+      FamilySlotShuffleTo.orderedBlockInversionCount_ofBlockOrder size order slots, zero_add]
   calc
     _ = (List.ofFn (fun i => (List.ofFn fun j : Fin (size (order.symm i)) =>
           ExteriorAlgebra.ι R (b ((order.symm i).val.orderIsoOfFin rfl j : I))).prod)).prod := by
@@ -245,8 +221,10 @@ theorem exteriorBasis_orderedProd
       congr 1
       congr 1
       funext k
-      rw [hperm, hlocal]
-      rfl
+      rw [hperm]
+      exact congrArg (fun i => ExteriorAlgebra.ι R (b i))
+        (π.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv
+          (order.symm (ofLex (slots k)).1) (ofLex (slots k)).2).symm
     _ = _ := by
       change ExteriorAlgebra.ιMulti R S.card ((fun k => b (ord k : I)) ∘ perm) = _
       rw [AlternatingMap.map_perm, hsign, hb]

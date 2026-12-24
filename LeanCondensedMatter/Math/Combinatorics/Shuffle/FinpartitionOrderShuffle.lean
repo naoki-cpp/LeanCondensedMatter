@@ -97,6 +97,19 @@ theorem mem_shuffleOfIncreasingOrder_blockSlotSet [LinearOrder α]
   rw [Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet, Subtype.ext_iff]
   exact π.part_eq_iff_mem B.2
 
+/-- Reading a shuffled slot in ambient order enumerates its part in increasing order. -/
+theorem orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv [LinearOrder α]
+    (π : Finpartition s) (B : π.parts) (j : Fin B.1.card) :
+    s.orderEmbOfFin rfl (π.shuffleOfIncreasingOrder.slotEquiv ⟨B, j⟩) =
+      B.1.orderEmbOfFin rfl j := by
+  apply congrFun (Finset.orderEmbOfFin_unique (s := B.1) rfl
+    (f := fun i => s.orderEmbOfFin rfl (π.shuffleOfIncreasingOrder.slotEquiv ⟨B, i⟩)) ?_
+    ((s.orderEmbOfFin rfl).strictMono.comp (π.shuffleOfIncreasingOrder.strictMono B))) j
+  intro i
+  exact (π.mem_shuffleOfIncreasingOrder_blockSlotSet B _).mp
+    ((π.shuffleOfIncreasingOrder.mem_blockSlotSet B _).mpr
+      (π.shuffleOfIncreasingOrder.owner_slotEquiv ⟨B, i⟩))
+
 /-- For a partition of the full `Fin n` family, the canonical increasing
 shuffle occupies precisely the slots belonging to each block. -/
 theorem shuffleOfIncreasingOrderFull_blockSlotSet
@@ -123,32 +136,15 @@ theorem shuffleOfIncreasingOrder_blockInversionCount [LinearOrder α]
       ∑ x ∈ (C : Finset α),
         ∑ y ∈ (D : Finset α),
           if y < x then (1 : ℕ) else 0 := by
-  classical
-  let o := S.orderIsoOfFin rfl
-  let emb := (S.orderEmbOfFin rfl).toEmbedding
-  let idx := σ.shuffleOfIncreasingOrder.blockSlotSet
-  have hmem (T : σ.parts) : (idx T).map emb = (T : Finset α) := by
-    ext x
-    rw [Finset.mem_map]
-    constructor
-    · rintro ⟨i, hi, rfl⟩
-      exact (σ.mem_shuffleOfIncreasingOrder_blockSlotSet T i).mp hi
-    · intro hx
-      let y : ↥S := ⟨x, σ.le T.2 hx⟩
-      have hy : emb (o.symm y) = x := congrArg Subtype.val (o.apply_symm_apply y)
-      refine ⟨o.symm y, (σ.mem_shuffleOfIncreasingOrder_blockSlotSet T _).mpr ?_, hy⟩
-      change emb (o.symm y) ∈ T.1
-      rwa [hy]
-  have horder (i j : Fin S.card) : emb j < emb i ↔ j < i := o.lt_iff_lt
-  rw [σ.shuffleOfIncreasingOrder.blockInversionCount_eq_sum_blockSlotSet hCD]
-  calc
-    _ = ∑ x ∈ idx C, ∑ y ∈ idx D,
-          if emb y < emb x then 1 else 0 := by
-      simp only [idx, horder]
-    _ = ∑ x ∈ (idx C).map emb,
-          ∑ y ∈ (idx D).map emb, if y < x then 1 else 0 := by
-      simp only [Finset.sum_map]
-    _ = _ := by rw [hmem C, hmem D]
+  rw [σ.shuffleOfIncreasingOrder.blockInversionCount_of_ne hCD]
+  conv_rhs =>
+    rw [← Finset.map_orderEmbOfFin_univ C.1 rfl, ← Finset.map_orderEmbOfFin_univ D.1 rfl]
+  simp only [Finset.sum_map]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  refine if_congr ?_ rfl rfl
+  change _ ↔ D.1.orderEmbOfFin rfl j < C.1.orderEmbOfFin rfl i
+  rw [← σ.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv D j,
+    ← σ.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv C i, (S.orderEmbOfFin rfl).lt_iff_lt]
 
 /-- Increasing reindexing of a partition preserves its ordered inter-block inversion
 count when the block order is transported along the induced block equivalence. -/

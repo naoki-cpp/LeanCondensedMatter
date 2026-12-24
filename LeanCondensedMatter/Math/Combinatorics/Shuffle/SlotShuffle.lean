@@ -74,14 +74,6 @@ theorem SlotShuffle.sdiffLeftSlots_orderEmbOfFin {m n : ℕ}
     σ.strictMonoRight
   exact congrFun h.symm j
 
-/-- The local right slots identified with the ambient complement of the left slots in increasing
-order. -/
-noncomputable def SlotShuffle.sdiffLeftSlotsOrderEquiv {m n : ℕ}
-    (σ : SlotShuffle m n) :
-    Fin n ≃ ↥((Finset.univ : Finset (Fin (m + n))) \ σ.leftSlots) :=
-  (((Finset.univ : Finset (Fin (m + n))) \ σ.leftSlots).orderIsoOfFin
-    σ.card_sdiff_leftSlots).toEquiv
-
 /-- A slot shuffle is uniquely determined by the ambient positions of its left slots. -/
 theorem SlotShuffle.eq_of_leftSlots_eq {m n : ℕ} {σ τ : SlotShuffle m n}
     (hslots : σ.leftSlots = τ.leftSlots) : σ = τ := by
@@ -116,17 +108,7 @@ private noncomputable def SlotShuffle.ofLeftSlotSet {m n : ℕ} (s : Set.powerse
 
 private theorem SlotShuffle.ofLeftSlotSet_leftSlots {m n : ℕ} (s : Set.powersetCard (Fin (m + n)) m) :
     (SlotShuffle.ofLeftSlotSet s).leftSlots = s.1 := by
-  ext x
-  change x ∈ SumEquiv.leftImage (SlotShuffle.ofLeftSlotSet s).slotEquiv ↔ x ∈ s.1
-  rw [SumEquiv.mem_leftImage_iff]
-  constructor
-  · rintro ⟨i, rfl⟩
-    exact (s.1.orderIsoOfFin s.2 i).2
-  · intro hx
-    refine ⟨(s.1.orderIsoOfFin s.2).symm ⟨x, hx⟩, ?_⟩
-    change ((s.1.orderIsoOfFin s.2 ((s.1.orderIsoOfFin s.2).symm ⟨x, hx⟩) : ↥s.1) :
-      Fin (m + n)) = x
-    simp
+  exact Finset.image_orderEmbOfFin_univ s.1 s.2
 
 /-- Ambient slot shuffles are equivalent to their ambient left-slot sets. -/
 noncomputable def SlotShuffle.equivPowersetCard (m n : ℕ) :
