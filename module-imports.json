@@ -1239,7 +1239,7 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/FamilySlotShuffle.lean",
       "imports": [],
-      "externalImportCount": 8
+      "externalImportCount": 12
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
@@ -1275,10 +1275,11 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/FinpartitionOrderShuffle.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle"
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions"
       ],
       "externalImportCount": 5
     },
@@ -6628,8 +6629,8 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series",
