@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorTheory.Unbounded.Adjoint
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnalytic
@@ -12,8 +13,8 @@ The completed creation and annihilation operators are densely defined mutual adj
 maximal weighted-shift domains. Consequently both operators are closed.
 
 The bounded coordinate shift and the real diagonal weight give formal adjointness.
-Testing the adjoints on occupation vectors recovers both maximal domains
-(cf. Robinson, arXiv:1204.0712, pp. 2–3).
+Testing on occupation vectors identifies the creation adjoint; closedness of the weighted shift
+then gives the reverse adjoint identity (cf. Robinson, arXiv:1204.0712, pp. 2–3).
 -/
 
 namespace SecondQuantization
@@ -26,19 +27,15 @@ variable {Mode : Type*}
 /-- The completed creation operator is densely defined. -/
 theorem completedCreate_denseDomain (i : Mode) :
     Dense (((completedCreate i).domain : Submodule ℂ (CompletedFockSpace Mode)) :
-      Set (CompletedFockSpace Mode)) := by
-  change Dense ((completedCreateDomain i : Submodule ℂ (CompletedFockSpace Mode)) :
-    Set (CompletedFockSpace Mode))
-  exact Common.completedDiagonalOperator_denseDomain
+      Set (CompletedFockSpace Mode)) :=
+  Common.completedDiagonalOperator_denseDomain
     (fun n : Occupation Mode => (Real.sqrt (n i + 1 : ℝ) : ℂ))
 
 /-- The completed annihilation operator is densely defined. -/
 theorem completedAnnihilate_denseDomain (i : Mode) :
     Dense (((completedAnnihilate i).domain : Submodule ℂ (CompletedFockSpace Mode)) :
-      Set (CompletedFockSpace Mode)) := by
-  change Dense ((completedAnnihilateDomain i : Submodule ℂ (CompletedFockSpace Mode)) :
-    Set (CompletedFockSpace Mode))
-  exact Common.completedDiagonalOperator_denseDomain
+      Set (CompletedFockSpace Mode)) :=
+  Common.completedDiagonalOperator_denseDomain
     (fun n : Occupation Mode => (Real.sqrt (n i : ℝ) : ℂ))
 
 /-- Completed creation and annihilation are formal adjoints on their maximal weighted domains. -/
@@ -98,28 +95,24 @@ theorem completedCreate_adjoint_eq_completedAnnihilate (i : Mode) :
   exact (LinearPMap.eq_of_le_of_domain_eq h
     (le_antisymm h.1 (completedCreate_adjoint_domain_le_annihilateDomain i))).symm
 
-/-- The adjoint of completed annihilation is completed creation.
-The raised occupation vectors test the entire creation weight. -/
+/-- Adjoint involutivity for the closed creation operator gives the reverse adjoint identity. -/
 theorem completedAnnihilate_adjoint_eq_completedCreate (i : Mode) :
     (completedAnnihilate i).adjoint = completedCreate i := by
-  have h := (completedCreate_isFormalAdjoint_completedAnnihilate i).symm.le_adjoint
-    (completedAnnihilate_denseDomain i)
-  refine (LinearPMap.eq_of_le_of_domain_eq h (le_antisymm h.1 ?_)).symm
-  intro y hy
-  let z : (completedAnnihilate i).adjoint.domain := ⟨y, hy⟩
-  change y ∈ completedCreateDomain i
-  rw [Common.mem_completedDiagonalDomain_iff]
-  convert lp.memℓp (Common.completedCoordinatePullback
-    (createOccupation i) (createOccupation_injective i) ((completedAnnihilate i).adjoint z)) using 1
-  funext n
-  rw [Common.completedCoordinatePullback_apply]
-  have ha := ((completedAnnihilate i).adjoint_isFormalAdjoint (completedAnnihilate_denseDomain i)).symm
-    (⟨Common.completedBasisState (createOccupation i n),
-      Common.completedBasisState_mem_completedDiagonalDomain _ _⟩ : (completedAnnihilate i).domain) z
-  rw [completedAnnihilate_basisState i _, createOccupation_apply_same,
-    removeOccupation_createOccupation] at ha
-  simpa only [inner_smul_left, Common.inner_completedBasisState_left,
-    Complex.conj_ofReal, Nat.cast_add_one] using ha
+  rw [← completedCreate_adjoint_eq_completedAnnihilate]
+  refine (completedCreate i).adjoint_adjoint_eq_of_isClosed (completedCreate_denseDomain i) ?_
+  let w := fun n : Occupation Mode => (Real.sqrt (n i + 1 : ℝ) : ℂ)
+  let J := Common.completedCoordinateEmbedding (createOccupation i) (createOccupation_injective i)
+  have hiso := (isometry_id (α := CompletedFockSpace Mode)).prodMap J.isometry
+  change IsClosed ((completedCreate i).graph : Set (CompletedFockSpace Mode × CompletedFockSpace Mode))
+  convert hiso.isClosedEmbedding.isClosedMap _ (Common.completedDiagonalOperator_isClosed w) using 1
+  ext z
+  constructor
+  · intro hz
+    obtain ⟨x, rfl⟩ := ((completedCreate i).mem_graph_iff').1 hz
+    exact ⟨_, (Common.completedDiagonalOperator w).mem_graph x, rfl⟩
+  · rintro ⟨y, hy, rfl⟩
+    obtain ⟨x, rfl⟩ := ((Common.completedDiagonalOperator w).mem_graph_iff').1 hy
+    exact (completedCreate i).mem_graph x
 
 end
 end Bosonic
