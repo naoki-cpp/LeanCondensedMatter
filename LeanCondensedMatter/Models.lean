@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Models.HolsteinPrimakoff.MultiSite
+import LeanCondensedMatter.Models.HolsteinPrimakoff.Tensor
 import LeanCondensedMatter.Models.Hopping.Scaling
 import LeanCondensedMatter.Models.KronigPenney
 import LeanCondensedMatter.Models.Heisenberg.SpinWaveSpectrum

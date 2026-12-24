@@ -113,6 +113,15 @@ transports each local `spinAlgebra` via `spinRepresentation`.
 This does not put canonical bosonic commutators on the capped space or identify
 the spin space with unrestricted Fock space.
 
+[`spinTensorEquiv`](../../LeanCondensedMatter/Models/HolsteinPrimakoff/Tensor.lean)
+composes Mathlib's `Module.Basis.piTensorProduct` basis identification with
+`spinStateEquiv`. The tensor of local coordinate vectors maps to the corresponding
+occupation vector. For each element of a site's spin algebra,
+`exists_spinTensor_factor` gives a one-site endomorphism whose tensor extension
+by identities intertwines with the Fock action. This holds on arbitrary tensor
+states, including entangled states. The equivalence is algebraic and carries no
+isometry claim.
+
 **Quadratic ring.** On [unrestricted algebraic Fock space](../../LeanCondensedMatter/Models/Heisenberg/QuadraticMagnon.lean)
 the polarized energy is \(-2JNs^2\); the excitation bond is
 \(2Js(n_i+n_j-a_i^\dagger a_j-a_j^\dagger a_i)\).
