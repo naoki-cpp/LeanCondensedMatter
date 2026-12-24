@@ -8,11 +8,10 @@ set_option linter.style.header false
 /-! # The Chern obstruction to a periodic Bloch frame
 
 The curvature of a line projector described by a single normalized frame is the curl of
-its Berry connection. On a rectangle, the two-coordinate fundamental theorem reduces the
-curvature integral to opposite-edge differences, the smooth Stokes cancellation of
-[Monaco et al., Eq. (7.5)](https://arxiv.org/pdf/1612.09552#page=37). Periodicity makes
-these differences vanish. This is the smooth rank-one necessity direction of the frame
-criterion ([Theorem 2.5(i)](https://arxiv.org/pdf/1612.09552#page=9)), not general Chern integrality.
+its Berry connection. Periodicity cancels opposite edges, as in the smooth Stokes step
+in [Monaco et al., Eq. (7.5)](https://arxiv.org/pdf/1612.09552#page=37). This gives the
+smooth rank-one necessity of [Theorem 2.5(i)](https://arxiv.org/pdf/1612.09552#page=9),
+not general Chern integrality.
 -/
 
 namespace QuantumTheory.Transport.Topology.PeriodicBlochProjector
@@ -141,16 +140,21 @@ theorem chernIntegral_eq_zero_of_periodicFrame
     simpa [B, show (⟨(b - a, 0), hx⟩ : Lrect) +ᵥ ((a, y) : ℝ × ℝ) = (b, y) by
       change ((b - a) + a, 0 + y) = (b, y)
       simp] using frameConnection_periodic ψ hper (0, 1) ⟨(b - a, 0), hx⟩ (a, y)
-  have hboundary := setIntegral_prod_Ico_deriv_add_eq_boundary (A := B) (B := fun k => -A k) hab hcd
+  have hbder (x y : ℝ) : HasDerivAt (B ∘ fun t : ℝ => (t, y)) (f (x, y)) x := by
+    exact (hB.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt x
+      ((hasDerivAt_id x).prodMk (hasDerivAt_const x y))
+  have hader (x y : ℝ) : HasDerivAt (A ∘ fun t : ℝ => (x, t)) (g (x, y)) y := by
+    exact (hA.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt y
+      ((hasDerivAt_const y x).prodMk (hasDerivAt_id y))
+  have hboundary := setIntegral_prod_Ico_deriv_add_eq_boundary
+    (A := B) (B := fun k => -A k) (f := f) (g := fun k => -g k) hab hcd
     hB.continuous.continuousOn hA.continuous.neg.continuousOn hf.continuousOn hg.neg.continuousOn
-    (fun x _ y _ => (hB.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt x
-      ((hasDerivAt_id x).prodMk (hasDerivAt_const x y)))
-    (fun x _ y _ => ((hA.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt y
-      ((hasDerivAt_const y x).prodMk (hasDerivAt_id y))).neg)
+    (fun x _ y _ => hbder x y) (fun x _ y _ => (hader x y).neg)
   unfold chernIntegral
   simp_rw [fun k => Q.berryCurvature_eq_frameCurl ψ hψ hnorm hQ k (1, 0) (0, 1)]
   change -(∫ k in Ico a b ×ˢ Ico c d, f k - g k) / (2 * Real.pi) = 0
-  simp_rw [sub_eq_add_neg, hboundary]
+  simp only [sub_eq_add_neg]
+  rw [hboundary]
   simp [hAface, hBface]
 
 end

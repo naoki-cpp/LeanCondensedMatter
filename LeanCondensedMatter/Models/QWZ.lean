@@ -984,8 +984,7 @@ private theorem chernIntegral_eq_zero_of_two_lt (hm : 2 < m) :
     hgd.continuousOn (hgd.comp continuous_swap).continuousOn
     (fun x _ y _ => hasDerivAt_northConnectionY hgap x y (hreg _))
     (fun x _ y _ => hasDerivAt_northConnectionY hgap y x (hreg _))
-  change -(∫ k in Set.Ico (-π) π ×ˢ Set.Ico (-π) π,
-    (bandProjector hgap .lower).berryCurvature k (1, 0) (0, 1)) / (2 * π) = 0
+  unfold PeriodicBlochProjector.chernIntegral
   simp_rw [fun k => berryCurvature_lower_eq_northCurl hgap k (hreg k)]
   change -(∫ k in Set.Ico (-π) π ×ˢ Set.Ico (-π) π, g k + g k.swap) / (2 * π) = 0
   rw [hboundary]
