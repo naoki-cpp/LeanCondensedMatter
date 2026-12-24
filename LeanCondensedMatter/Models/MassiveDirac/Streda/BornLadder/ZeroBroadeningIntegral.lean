@@ -80,8 +80,13 @@ private theorem momentumIntegral_eq_endpoint
   let radialRung : ℝ → (Fin 2 → ℂ) := fun p output =>
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand
       output 0 v m p probeEnergy broadening disorderStrength hbar pMax
-  let same (side : SpectralSide) :=
-    sameSideIntegrand side v m probeEnergy broadening disorderStrength hbar pMax
+  let same : SpectralSide → ℝ → ℂ := fun side p =>
+    (p : ℂ) * (finiteCutoffContinuumBornDysonDenominator
+      side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ ^ 2 *
+      (finiteCutoffContinuumBornEffectiveEnergy
+          side v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
+        finiteCutoffContinuumBornEffectiveMass
+          side v m probeEnergy broadening disorderStrength hbar pMax ^ 2)
   have hpref : pref ≠ 0 := by
     dsimp [pref, weightedMomentumMeasurePrefactor]
     exact_mod_cast mul_ne_zero (ne_of_gt hdisorder)
@@ -101,7 +106,7 @@ private theorem momentumIntegral_eq_endpoint
       rw [radialIntegrand, angularTraceIntegral_eq_radialCoefficient, radialCoefficient_xx_eq_denominatorForm]
       simp only [Matrix.planarRotationBlock_mulVec_zero, finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
         Matrix.transpose_apply, Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero]
-      dsimp [q, solved, radialRung, same, sameSideIntegrand]
+      dsimp [q, solved, radialRung, same]
       rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
         finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
         finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm,
@@ -122,10 +127,10 @@ private theorem momentumIntegral_eq_endpoint
       ring_nf
     obtain ⟨hActionInt, hActionEq⟩ := Matrix.planarRotationBlock_mulVec_intervalIntegrable_and_integral_eq (μ := volume)
       radialRung solved 0 pMax hRadialRung 0
-    obtain ⟨hrr, hrrEq⟩ := sameSideIntegrand_integrable_and_integral_eq_endpoint
+    obtain ⟨hrr, hrrEq⟩ := sameSide_integrable_and_integral_eq_endpoint
       .retarded v m probeEnergy broadening disorderStrength hbar pMax
       hvelocity hbroadening hdisorder.le hpMax
-    obtain ⟨haa, haaEq⟩ := sameSideIntegrand_integrable_and_integral_eq_endpoint
+    obtain ⟨haa, haaEq⟩ := sameSide_integrable_and_integral_eq_endpoint
       .advanced v m probeEnergy broadening disorderStrength hbar pMax
       hvelocity hbroadening hdisorder.le hpMax
     unfold momentumIntegral

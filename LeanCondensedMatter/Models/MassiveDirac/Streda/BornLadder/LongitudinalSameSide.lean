@@ -98,30 +98,32 @@ def sameSideBoundary
       (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
         side v m 0 probeEnergy disorderStrength hbar pMax)⁻¹)
 
-/-- Radial integrand of one bare same-side branch, including the polar Jacobian. -/
-def sameSideIntegrand (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℝ → ℂ :=
-  fun p => (p : ℂ) * (finiteCutoffContinuumBornDysonDenominator
-    side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ ^ 2 *
-    (finiteCutoffContinuumBornEffectiveEnergy
-        side v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
-      finiteCutoffContinuumBornEffectiveMass
-        side v m probeEnergy broadening disorderStrength hbar pMax ^ 2)
-
-set_option maxHeartbeats 600000 in
--- Normalize the denominator in both the interval-integrability and endpoint goals.
 /-- The finite-broadening bare-source same-side radial integrand is integrable and evaluates to the
 canonical endpoint. -/
-theorem sameSideIntegrand_integrable_and_integral_eq_endpoint
+theorem sameSide_integrable_and_integral_eq_endpoint
     (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
     (hvelocity : v ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
-    let f := sameSideIntegrand side v m probeEnergy broadening disorderStrength hbar pMax
-    IntervalIntegrable f volume 0 pMax ∧
-      (∫ p in (0 : ℝ)..pMax, f p) =
-        sameSideEndpoint side v m probeEnergy broadening disorderStrength hbar pMax := by
-  intro f
+    IntervalIntegrable
+        (fun p : ℝ =>
+          (p : ℂ) *
+            (finiteCutoffContinuumBornDysonDenominator
+              side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ ^ 2 *
+            (finiteCutoffContinuumBornEffectiveEnergy
+                side v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
+              finiteCutoffContinuumBornEffectiveMass
+                side v m probeEnergy broadening disorderStrength hbar pMax ^ 2)) volume 0 pMax ∧
+      (∫ p in (0 : ℝ)..pMax,
+        (p : ℂ) *
+          (finiteCutoffContinuumBornDysonDenominator
+            side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ ^ 2 *
+          (finiteCutoffContinuumBornEffectiveEnergy
+              side v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
+            finiteCutoffContinuumBornEffectiveMass
+              side v m probeEnergy broadening disorderStrength hbar pMax ^ 2)) =
+        sameSideEndpoint
+          side v m probeEnergy broadening disorderStrength hbar pMax := by
   let A : ℂ :=
     finiteCutoffContinuumBornEffectiveEnergy
         side v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
@@ -133,7 +135,6 @@ theorem sameSideIntegrand_integrable_and_integral_eq_endpoint
       (finiteCutoffContinuumBornDysonDenominator_ne_zero
         side v m p 0 probeEnergy broadening disorderStrength hbar pMax
         hbroadening hdisorder hpMax)
-  dsimp only [f, sameSideIntegrand]
   simpa [A, sameSideEndpoint,
     finiteCutoffContinuumBornDysonDenominator, mul_comm, mul_left_comm, mul_assoc] using
     (intervalIntegrable_and_integral_radialQuadraticInverseSquare
