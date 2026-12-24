@@ -64,7 +64,9 @@ private theorem regularizedTracedBastinEnergyIntegral_energyCoordinates
 
 /-- A one-particle SCBA solution with an invertible RA ladder at the same energy and width. -/
 structure FiniteBornLadderSolution (D : Ensemble) (E Γ : ℝ) where
+  /-- The one-particle solution supplying both regulated Green operators. -/
   scba : D.FiniteSCBASolution E Γ
+  /-- Invertibility of the RA equation for the dressed source. -/
   ladder_isUnit : IsUnit (1 - D.retardedAdvancedLadderCLM
     (scba.green .retarded) (scba.green .advanced))
 
