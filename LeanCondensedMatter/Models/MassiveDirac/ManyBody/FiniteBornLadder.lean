@@ -5,17 +5,11 @@ import LeanCondensedMatter.Transport.Disorder.Streda
 set_option linter.style.header false
 
 /-!
-# The supplied finite SCBA ladder comparison for massive-Dirac Fock transport
+# Finite SCBA ladder comparison for massive-Dirac Fock transport
 
-The exact side starts with the same sampled Hamiltonians, normalized weights,
-ordered charge-current vertices, and contact as the finite Fock reduction.
-On the approximation side a supplied SCBA solution supplies both Green sides,
-and the *same* second moment determines the RA source ladder. Only the RA term
-is replaced; the cutoff, RR/AA and conventional II contributions remain exact.
-
-The integrated RA error is bounded by occupation-weighted propagator and
-vertex residuals, including possible crossed contributions. Convergence of
-this bound to zero is a separate hypothesis in the Fock comparison.
+Only the RA trace is replaced. The exact RR/AA, sea and endpoint terms remain.
+The Fock limit requires decay of the integrated propagator and connected vertex
+residuals, which can include crossed contributions.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
@@ -70,127 +64,89 @@ structure FiniteBornLadderSolution (D : Ensemble) (E Γ : ℝ) where
   ladder_isUnit : IsUnit (1 - D.retardedAdvancedLadderCLM
     (scba.green .retarded) (scba.green .advanced))
 
-/-- The dressed source solves the ladder equation for the same second moment as the SCBA. -/
-theorem FiniteBornLadderSolution.source_fixedPoint
-    {D : Ensemble} {E Γ : ℝ} (S : FiniteBornLadderSolution D E Γ)
-    (e v : ℝ) (source : Fin 2) :
-    let J : Op := finiteGridCurrent source e v
-    let L := D.retardedAdvancedLadderCLM (S.scba.green .retarded) (S.scba.green .advanced)
-    let dressed := Ring.inverse (1 - L) J
-    dressed = J + D.secondMoment (S.scba.green .retarded * dressed * S.scba.green .advanced) := by
-  intro J L dressed
-  rw [← D.retardedAdvancedLadderCLM_apply (S.scba.green .retarded) (S.scba.green .advanced) dressed]
-  exact (eq_inverse_one_sub_apply_iff L S.ladder_isUnit J dressed).mp rfl
+namespace FiniteBornLadderSolution
+
+variable {D : Ensemble} {E Γ : ℝ} (S : FiniteBornLadderSolution D E Γ)
+
+/-- RA ladder dressing for a source operator at the SCBA energy and width. -/
+def dressed (J : Op) : Op :=
+  Ring.inverse (1 - D.retardedAdvancedLadderCLM (S.scba.green .retarded) (S.scba.green .advanced)) J
+
+/-- The source and the one-particle solution use the same disorder second moment. -/
+theorem dressed_eq (J : Op) :
+    S.dressed J = J +
+      D.secondMoment (S.scba.green .retarded * S.dressed J * S.scba.green .advanced) := by
+  rw [← D.retardedAdvancedLadderCLM_apply _ _ (S.dressed J)]
+  exact (eq_inverse_one_sub_apply_iff _ S.ladder_isUnit J (S.dressed J)).mp rfl
+
+/-- RA trace with the source dressed by the SCBA ladder. -/
+def raTrace (X Y : Op) : ℂ :=
+  twoGreenVertexTraceKernel X (S.scba.green .retarded) (S.dressed Y) (S.scba.green .advanced)
 
 /-- Trace residual bound with separate retarded, advanced and connected insertion errors. -/
-def finiteGridBornLadderRAErrorBound
-    (D : Ensemble) (E Γ : ℝ) (e v : ℝ) (measured source : Fin 2)
-    (S : D.FiniteSCBASolution E Γ) : ℝ :=
-    let X : Op := finiteGridCurrent measured e v
-    let Y : Op := finiteGridCurrent source e v
-    let R := S.green .retarded
-    let A := S.green .advanced
-    let dressed := Ring.inverse (1 - D.retardedAdvancedLadderCLM R A) Y
-    ((Module.finrank ℂ Spinor : ℝ) * ‖X‖) *
-      (‖D.averagedGreenOfRegulator E Γ - R‖ * ‖Y‖ * |Γ|⁻¹ +
-        ‖R‖ * ‖Y‖ * ‖D.averagedGreenOfRegulator E (-Γ) - A‖ +
-        ‖D.connectedTwoGreenInsertionOfRegulators E Γ E (-Γ) Y - R * (dressed - Y) * A‖)
+def raErrorBound (X Y : Op) : ℝ :=
+  let R := S.scba.green .retarded
+  let A := S.scba.green .advanced
+  ((Module.finrank ℂ Spinor : ℝ) * ‖X‖) *
+    (‖D.averagedGreenOfRegulator E Γ - R‖ * ‖Y‖ * |Γ|⁻¹ +
+      ‖R‖ * ‖Y‖ * ‖D.averagedGreenOfRegulator E (-Γ) - A‖ +
+      ‖D.connectedTwoGreenInsertionOfRegulators E Γ E (-Γ) Y - R * (S.dressed Y - Y) * A‖)
 
-/-- At fixed positive broadening, the RA defect is bounded by the two
-mean Green mismatches and the connected insertion minus the actual ladder
-correction. The latter is not discarded or assumed to be noncrossing. -/
-theorem norm_finiteGridBornLadderRADefect_le
-    (D : Ensemble) (E Γ : ℝ) (e v : ℝ) (measured source : Fin 2)
-    (S : D.FiniteSCBASolution E Γ) :
-    let X : Op := finiteGridCurrent measured e v
-    let Y : Op := finiteGridCurrent source e v
-    let R := S.green .retarded
-    let A := S.green .advanced
-    let dressed := Ring.inverse (1 - D.retardedAdvancedLadderCLM R A) Y
-    ‖D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y -
-      twoGreenVertexTraceKernel X R dressed A‖ ≤
-      finiteGridBornLadderRAErrorBound D E Γ e v measured source S := by
-  intro X Y R A dressed
-  simpa only [abs_neg, finiteGridBornLadderRAErrorBound] using D.norm_averagedTwoGreenTrace_sub_dressed_le_residuals
-    E Γ E (-Γ) (neg_ne_zero.mpr S.broadening_pos.ne') X Y R dressed A
+end FiniteBornLadderSolution
 
-/-- Replacing just the RA term contributes the occupation-weighted difference
-of the exact and modeled RA traces. This is a signed correction to the
-canonical regulated Bastin integral, not a separate conductivity convention. -/
-def finiteGridBornLadderCorrection
-    (D : Ensemble) (Γ a d : ℝ) (f' : ℝ → ℂ)
-    (e v : ℝ) (measured source : Fin 2) (S : ∀ E, FiniteBornLadderSolution D E Γ) : ℂ :=
-  let X : Op := finiteGridCurrent measured e v
-  let J : Op := finiteGridCurrent source e v
+section
+
+variable {D : Ensemble} {Γ : ℝ} (S : ∀ E, FiniteBornLadderSolution D E Γ)
+  (X Y : Op) (a d : ℝ)
+
+/-- Signed change to the Bastin integral when replacing the averaged RA trace. -/
+def finiteGridBornLadderCorrection (f' : ℝ → ℂ) : ℂ :=
   ∫ E in a..d, f' E *
-    (D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X J -
-      twoGreenVertexTraceKernel X ((S E).scba.green .retarded)
-        (Ring.inverse (1 - D.retardedAdvancedLadderCLM ((S E).scba.green .retarded)
-          ((S E).scba.green .advanced)) J) ((S E).scba.green .advanced))
+    (D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y - (S E).raTrace X Y)
 
 /-- The occupation-weighted residual controls the signed correction on an ordered window. -/
-theorem norm_finiteGridBornLadderCorrection_le
-    (D : Ensemble) (Γ a d : ℝ) (had : a ≤ d) (f' : ℝ → ℂ)
-    (e v : ℝ) (measured source : Fin 2) (S : ∀ E, FiniteBornLadderSolution D E Γ) :
-    let bound := fun E => ‖f' E‖ *
-      finiteGridBornLadderRAErrorBound D E Γ e v measured source (S E).scba
+theorem norm_finiteGridBornLadderCorrection_le (had : a ≤ d) (f' : ℝ → ℂ) :
+    let bound := fun E => ‖f' E‖ * (S E).raErrorBound X Y
     IntervalIntegrable bound volume a d →
-      ‖finiteGridBornLadderCorrection D Γ a d f' e v measured source S‖ ≤
-        ∫ E in a..d, bound E := by
+      ‖finiteGridBornLadderCorrection S X Y a d f'‖ ≤ ∫ E in a..d, bound E := by
   intro bound hint
   simp only [finiteGridBornLadderCorrection]
   refine intervalIntegral.norm_integral_le_of_norm_le had (.of_forall ?_) hint
   intro E _
   rw [norm_mul]
-  exact mul_le_mul_of_nonneg_left
-    (norm_finiteGridBornLadderRADefect_le D E Γ e v measured source (S E).scba)
-    (norm_nonneg _)
+  refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
+  simpa only [abs_neg, FiniteBornLadderSolution.raErrorBound, FiniteBornLadderSolution.raTrace]
+    using D.norm_averagedTwoGreenTrace_sub_dressed_le_residuals E Γ E (-Γ)
+      (neg_ne_zero.mpr (S E).scba.broadening_pos.ne') X Y
+      ((S E).scba.green .retarded) ((S E).dressed Y) ((S E).scba.green .advanced)
 
 set_option maxHeartbeats 600000 in
 -- Elaborating the lifted ensemble average and the interval-integral rewrites needs a larger budget.
-/-- The finite-window Bastin quantity plus the RA correction consists of
-the supplied SCBA ladder trace and the exact averaged RR/AA, sea, and
-endpoint terms. Even for a fully resummed RA vertex, no same-side
-Bethe–Salpeter equation is assumed here. -/
-theorem finiteGrid_bastin_add_BornLadderCorrection
-    (D : Ensemble) (Γ a d : ℝ) (f f' : ℝ → ℂ)
-    (e v : ℝ) (measured source : Fin 2) (S : ∀ E, FiniteBornLadderSolution D E Γ)
-    (facts : ∀ s, TracedStredaKernelFacts (D.configurationHamiltonian s).1 Γ a d f f') :
-    let X : Op := finiteGridCurrent measured e v
-    let Y : Op := finiteGridCurrent source e v
-    let model := fun E => twoGreenVertexTraceKernel X ((S E).scba.green .retarded)
-      (Ring.inverse (1 - D.retardedAdvancedLadderCLM ((S E).scba.green .retarded)
-        ((S E).scba.green .advanced)) Y) ((S E).scba.green .advanced)
-    IntervalIntegrable (fun E => f' E * model E) volume a d →
+/-- Replacing the RA term leaves the same-side, sea and endpoint terms unchanged. -/
+theorem finiteGrid_bastin_add_BornLadderCorrection (f f' : ℝ → ℂ)
+    (hf : ContinuousOn f (Set.uIcc a d))
+    (hf' : ∀ E ∈ Set.Ioo (min a d) (max a d), HasDerivAt f (f' E) E)
+    (hfi : IntervalIntegrable f' volume a d)
+    (hmodel : IntervalIntegrable (fun E => f' E * (S E).raTrace X Y) volume a d) :
     D.average (fun s => regularizedTracedBastinEnergyIntegral
       (D.configurationHamiltonian s).1 X Y Γ a d f) +
-      finiteGridBornLadderCorrection D Γ a d f' e v measured source S =
-    -(∫ E in a..d, f' E * model E) +
+      finiteGridBornLadderCorrection S X Y a d f' =
+    -(∫ E in a..d, f' E * (S E).raTrace X Y) +
       D.average (fun s =>
         let H := (D.configurationHamiltonian s).1
         regularizedTracedStredaBoundaryTerm H X Y Γ a d f +
         (∫ E in a..d, f' E * sameSideVertexTraceRemainder X Y
           (retardedResolvent H E Γ) (advancedResolvent H E Γ)) +
         (∫ E in a..d, f E * regularizedStredaIITraceKernel H X Y E Γ)) := by
-  intro X Y model hmodel
-  have hnonempty : Nonempty Ω := by
-    by_contra h
-    letI : IsEmpty Ω := not_nonempty_iff.mp h
-    simpa using D.probability_sum
-  let s := Classical.choice hnonempty
   have hΓ := (S a).scba.broadening_pos
-  have hfi := (facts s).occupationDerivative_intervalIntegrable
   have hra := D.integral_weightedAveragedRetardedAdvanced Γ a d hΓ.ne' f' hfi X Y
-  have hc : finiteGridBornLadderCorrection D Γ a d f' e v measured source S =
-      (∫ E in a..d, f' E * D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y) -
-        ∫ E in a..d, f' E * model E := by
-    change (∫ E in a..d, f' E *
-      (D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y - model E)) = _
-    simp_rw [mul_sub]
-    exact intervalIntegral.integral_sub hra.1 hmodel
-  rw [hc, D.average_regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders
-    Γ a d hΓ f f' (facts s).occupation_continuous (facts s).occupation_hasDerivAt hfi X Y]
+  rw [D.average_regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders Γ a d hΓ f f'
+    hf hf' hfi X Y, finiteGridBornLadderCorrection]
+  simp_rw [mul_sub]
+  rw [intervalIntegral.integral_sub hra.1 hmodel]
   ring
+
+end
 
 variable [LinearOrder Mode]
 
@@ -222,9 +178,8 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder
     let Y : Op := finiteGridCurrent source e v
     let f := SecondQuantization.Common.thermalOccupation .fermion (fun u : ℝ => u - μ) β
     let f' := fun E : ℝ => Complex.ofReal (deriv f E)
-    let bound := fun x E => ‖f' E‖ *
-      finiteGridBornLadderRAErrorBound D E (Γ x) e v measured source (S x E).scba
-    let correction := fun x => finiteGridBornLadderCorrection D (Γ x) a d f' e v measured source (S x)
+    let bound := fun x E => ‖f' E‖ * (S x E).raErrorBound X Y
+    let correction := fun x => finiteGridBornLadderCorrection (S x) X Y a d f'
     let bastin := fun x => D.average (fun s => regularizedTracedBastinEnergyIntegral
       (D.configurationHamiltonian s).1 X Y (Γ x) a d (fun E => (f E : ℂ)))
     let pref := bastinStredaTraceConductivityPrefactor hbar / vol.volume
@@ -239,9 +194,7 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder
   have hc : Tendsto correction L (nhds 0) := by
     apply tendsto_zero_iff_norm_tendsto_zero.mpr
     apply squeeze_zero' (.of_forall fun _ => norm_nonneg _) _ hsmall
-    exact .of_forall fun x =>
-      norm_finiteGridBornLadderCorrection_le D (Γ x) a d had f' e v measured source
-        (S x) (hint x)
+    exact .of_forall fun x => norm_finiteGridBornLadderCorrection_le (S x) X Y a d had f' (hint x)
   have hs (s : Ω) : (D.configurationHamiltonian s).1 =
       finiteGridHamiltonian px py v m (D.impurityPotential s).1 := by
     change D.baseHamiltonian.1 + (D.impurityPotential s).1 = _
@@ -251,39 +204,24 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder
     D.probability b ε px py e v m β μ (fun s => (D.impurityPotential s).1) C
     (fun s => (D.impurityPotential s).2) (fun s i => by rw [← hs]; exact hε s i)
     measured source hbar hhbar a d radius hr hgap hl hu hblock hstatic
-  have heq : (fun x =>
-      (D.average (fun s => finiteGridFockConductivity vol (b s) (ε s) px py e v m β μ
-        (D.impurityPotential s).1 (C s) (D.impurityPotential s).2 measured source hbar hhbar 0
-        (η x))).re - pref * (bastin x).re) =
-      fun x => ∑ s, D.probability s *
-        ((finiteGridFockConductivity vol (b s) (ε s) px py e v m β μ
-          (D.impurityPotential s).1 (C s) (D.impurityPotential s).2 measured source hbar hhbar 0
-          (η x)).re - pref *
-          (regularizedTracedBastinEnergyIntegral ((b s).repr.conjStarAlgEquiv
-            (finiteGridHamiltonian px py v m (D.impurityPotential s).1))
-            ((b s).repr.conjStarAlgEquiv X) ((b s).repr.conjStarAlgEquiv Y)
-            (Γ x) a d (fun E => (f E : ℂ))).re) := by
-    funext x
-    simp_rw [regularizedTracedBastinEnergyIntegral_energyCoordinates, ← hs]
-    have reSum (g : Ω → ℂ) : (∑ s, g s).re = ∑ s, (g s).re := by
-      simpa only [Complex.reCLM_apply] using map_sum Complex.reCLM g Finset.univ
-    simp only [bastin, FiniteDisorderEnsemble.average, LinearMap.finiteWeightedAverage,
-      LinearMap.finiteWeightedSum_apply, smul_eq_mul, reSum, Complex.mul_re,
-      Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
-      Finset.mul_sum]
-    rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl ?_
-    intro s _
-    ring
-  have hexact : Tendsto (fun x =>
-      (D.average (fun s => finiteGridFockConductivity vol (b s) (ε s) px py e v m β μ
-        (D.impurityPotential s).1 (C s) (D.impurityPotential s).2 measured source hbar hhbar 0
-        (η x))).re - pref * (bastin x).re) L (nhds 0) := by
-    rw [heq]
-    exact h
   have hre : Tendsto (fun x => pref * (correction x).re) L (nhds 0) := by
     simpa [Function.comp_def] using ((Complex.continuous_re.tendsto 0).comp hc).const_mul pref
-  simpa only [Complex.add_re, mul_add, sub_add_eq_sub_sub, sub_zero] using hexact.sub hre
+  have hdiff := h.sub hre
+  rw [sub_zero] at hdiff
+  refine hdiff.congr' (.of_forall fun x => ?_)
+  simp only [Complex.add_re, mul_add, sub_add_eq_sub_sub]
+  congr 1
+  simp_rw [regularizedTracedBastinEnergyIntegral_energyCoordinates, ← hs]
+  have reSum (g : Ω → ℂ) : (∑ s, g s).re = ∑ s, (g s).re := by
+    simpa only [Complex.reCLM_apply] using map_sum Complex.reCLM g Finset.univ
+  simp only [bastin, FiniteDisorderEnsemble.average, LinearMap.finiteWeightedAverage,
+    LinearMap.finiteWeightedSum_apply, smul_eq_mul, reSum, Complex.mul_re,
+    Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
+    Finset.mul_sum]
+  rw [← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl ?_
+  intro s _
+  ring
 
 end
 
