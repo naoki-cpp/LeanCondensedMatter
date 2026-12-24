@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorTheory.MatrixInverse
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryIntegral
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
@@ -67,14 +68,17 @@ theorem eventually_isUnit_finiteCutoffContinuumBornDysonLadderShift_broadening_z
       finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary
         regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax ≠ 0) :
     ∀ᶠ broadening : ℝ in nhdsWithin 0 (Set.Ioi 0),
-      IsUnit (1 - inPlaneLadderCLM
+      IsUnit (1 - Matrix.toCLMAlgEquiv (Fin 2) ℂ (Matrix.planarRotationBlock
         (finiteCutoffContinuumBornDysonCurrentRungVector
-          regime.v regime.m regime.probeEnergy broadening regime.disorderStrength regime.hbar regime.pMax)) := by
+          regime.v regime.m regime.probeEnergy broadening regime.disorderStrength
+          regime.hbar regime.pMax))) := by
   have hdetLimit :=
     tendsto_finiteCutoffContinuumBornDysonLadderDeterminant_broadening_zero_of_boundary_realRenormalization_lt_one
       regime hrenorm
   filter_upwards [hdetLimit.eventually_ne hdet] with broadening hbroadening
-  exact (inPlaneLadderShift_isUnit_iff _).mpr hbroadening
+  rw [← map_one (Matrix.toCLMAlgEquiv (Fin 2) ℂ), ← map_sub, isUnit_map_iff,
+    Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
+  exact hbroadening
 
 /-- The solved in-plane ladder vector converges at fixed disorder whenever the boundary determinant
 is nonzero. -/
@@ -101,9 +105,11 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVector_broadening_zero
       (1 - Matrix.planarRotationBlock (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
           regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax)).det ≠ 0 := by
     simpa [finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary] using hdet
-  simpa [finiteCutoffContinuumBornDysonLadderSolvedVector,
-    finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary] using
-    (tendsto_inPlaneLadderSolvedVector hrung hdet')
+  simp only [finiteCutoffContinuumBornDysonLadderSolvedVector,
+    finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
+    inPlaneLadderSolvedVector]
+  refine Matrix.tendsto_inv_mulVec (tendsto_const_nhds.sub ?_) tendsto_const_nhds hdet'
+  exact Matrix.continuous_planarRotationBlock.continuousAt.tendsto.comp hrung
 
 end
 

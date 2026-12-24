@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint
+import LeanCondensedMatter.Math.OperatorTheory.MatrixInverse
 import LeanCondensedMatter.Math.OperatorTheory.Exponential
 import LeanCondensedMatter.Math.OperatorTheory.FunctionSpace
 import LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded

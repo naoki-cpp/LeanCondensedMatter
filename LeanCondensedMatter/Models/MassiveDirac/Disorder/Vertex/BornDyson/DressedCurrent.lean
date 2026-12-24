@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorTheory.MatrixInverse
 import Mathlib.Algebra.GroupWithZero.Units.Basic
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundary
@@ -50,26 +51,23 @@ noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCur
 
 /-! ## Algebraic and physical-fixed-point bridge -/
 
-/-- When the shifted ladder operator is invertible, every source-indexed insertion is the rotated canonical
-resummed source-`x` ladder vertex. The same rotation determines both in-plane source directions. -/
+/-- Both source directions use the rotated inverse action on the first source.
+The identity of totalized inverses also holds at a singular shift. -/
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_eq_rotatedResummed
     (source : Fin 2)
-    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
-    (hunit : IsUnit (1 - inPlaneLadderCLM
-      (finiteCutoffContinuumBornDysonCurrentRungVector
-        v m probeEnergy broadening disorderStrength hbar pMax))) :
+    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
         source e v m probeEnergy broadening disorderStrength hbar pMax =
       inPlaneCurrentOperator e v
         (Matrix.transpose (Matrix.planarRotationBlock
-          (Ring.inverse (1 - inPlaneLadderCLM
+          (Ring.inverse (1 - Matrix.toCLMAlgEquiv (Fin 2) ℂ (Matrix.planarRotationBlock
               (finiteCutoffContinuumBornDysonCurrentRungVector
-                v m probeEnergy broadening disorderStrength hbar pMax))
+                v m probeEnergy broadening disorderStrength hbar pMax)))
             (![1, 0] : Fin 2 → ℂ))) source) := by
   rw [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator,
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
     finiteCutoffContinuumBornDysonLadderSolvedVector,
-    inPlaneLadderSolvedVector_eq_resummedLadderVertex _ hunit]
+    inPlaneLadderSolvedVector, Matrix.inv_mulVec_eq_ringInverse_apply, map_sub, map_one]
 
 @[simp]
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder

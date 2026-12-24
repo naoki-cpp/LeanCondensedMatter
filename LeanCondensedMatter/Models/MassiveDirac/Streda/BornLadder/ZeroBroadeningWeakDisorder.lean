@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorTheory.MatrixInverse
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
@@ -120,8 +121,12 @@ theorem tendsto_orderedXY_momentumIntegral
   have hdisorderC : (disorderStrength : ℂ) ≠ 0 := by
     exact_mod_cast ne_of_gt hdisorder
   unfold momentumBoundary
-  simp only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
-    inPlaneLadderAction_solved_apply_y]
+  have hy (r : Fin 2 → ℂ) :
+      (Matrix.planarRotationBlock r).mulVec (inPlaneLadderSolvedVector r) 1 =
+        inPlaneLadderSolvedVector r 1 :=
+    Matrix.map_mulVec_inv_one_sub_of_map_eq_zero (Matrix.planarRotationBlock r) ![1, 0]
+      (LinearMap.proj (φ := fun _ => ℂ) 1) rfl
+  simp only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary, hy]
   dsimp [q, measure]
   unfold weightedMomentumMeasurePrefactor
   push_cast
