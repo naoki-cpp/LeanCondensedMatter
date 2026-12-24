@@ -106,13 +106,11 @@ theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
     funext t
     cases t with
     | inl e =>
-        fin_cases e
-        · rw [show Combinatorics.sourceEventBlock (n := n) Common.pairedExternalOwner (.inl 0) =
-              [.inl 0, .inl 1] from rfl]
-          simp [field, times, Common.twoPointExternalTimes, Common.pairedExternalTimes,
-            Common.pairedExternalOwner, pairedObservableExternalLabels, vertexEventOperator]
-        · rw [show Combinatorics.sourceEventBlock (n := n) Common.pairedExternalOwner (.inl 1) =
-              [.inl 2, .inl 3] from rfl]
+        have hblock : Combinatorics.sourceEventBlock (n := n) Common.pairedExternalOwner (.inl e) =
+            if e = 0 then [.inl 0, .inl 1] else [.inl 2, .inl 3] := by
+          fin_cases e <;> rfl
+        rw [hblock]
+        fin_cases e <;>
           simp [field, times, Common.twoPointExternalTimes, Common.pairedExternalTimes,
             Common.pairedExternalOwner, pairedObservableExternalLabels, vertexEventOperator]
     | inr v => simp [vertex, Combinatorics.sourceEventBlock, vertexEventOperator]
@@ -245,10 +243,12 @@ private theorem fibers_pairedExternalOwner_parts :
     split <;> simp
   · simp only [Finset.mem_insert, Finset.mem_singleton]
     rintro (rfl | rfl)
-    · have h : π.part 0 ∈ π.parts := π.part_mem.2 (Finset.mem_univ _)
-      simpa only [hpart, if_pos (by decide : (0 : Fin 4).val < 2)] using h
-    · have h : π.part 2 ∈ π.parts := π.part_mem.2 (Finset.mem_univ _)
-      simpa only [hpart, if_neg (by decide : ¬ (2 : Fin 4).val < 2)] using h
+    · have h : π.part 0 = {0, 1} := (hpart 0).trans (by decide)
+      rw [← h]
+      exact π.part_mem.2 (Finset.mem_univ _)
+    · have h : π.part 2 = {2, 3} := (hpart 2).trans (by decide)
+      rw [← h]
+      exact π.part_mem.2 (Finset.mem_univ _)
 
 open Classical in
 /-- In the two-bilinear response, the coefficient of the kernel-weighted
