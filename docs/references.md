@@ -220,6 +220,12 @@ Annotated reference list. One entry per source: full citation, what it is used f
 
 ### Conserving approximations and disorder transport
 
+- **L. Levitov.** [Quantum Transport, MIT 8.513, Lectures 5–7](https://www.mit.edu/~levitov/8513/lec567.pdf) (2008).
+  - **Project use:** Sections 4–5 identify the density and current harmonics of the Boltzmann equation
+    and derive the shell coefficient `D = v_F² τ_tr/2` at leading spatial gradient.
+    The uniform-kernel Lean calculation solves the streaming equation before taking a positive-real Laplace
+    scaling limit; it is not a microscopic finite-wavevector Ward or real-frequency result.
+
 - **Aoki, Tsuji, Eckstein, Kollar, Oka and Werner.** [Nonequilibrium dynamical mean-field theory and its applications](https://doi.org/10.1103/RevModPhys.86.779). *Reviews of Modern Physics* **86**, 779–837 (2014). [arXiv:1310.5329](https://arxiv.org/abs/1310.5329).
   - **Basis and significance:** [Eqs. (38a,b)](https://arxiv.org/pdf/1310.5329#page=10) place the dressed propagator on opposite sides of the self-energy. One substitution gives the corresponding ordered quadratic remainders.
   - **Scope and assumptions:** The paper uses contour convolution. The finite-disorder application uses ordinary operator multiplication; the algebraic iteration neither constructs a contour convolution nor assumes convergence of a Dyson series.

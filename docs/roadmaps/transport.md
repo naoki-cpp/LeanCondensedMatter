@@ -408,8 +408,14 @@ fixed-point equation on the whole angular space at zero frequency and wavevector
 Reflection symmetry `w(2π−θ) = w(θ)` separately gives eigenvalue
 `−⟨w(θ) (1 − cos(n θ))⟩` on each integer harmonic
 (`circleCollision_harmonic`), with `n = 0` the density mode and
-`n = 1` the existing transport rate. This does not prove a nonconstant-mode
-gap, eliminate streaming-induced harmonics, or identify a microscopic diffuson.
+`n = 1` the existing transport rate. For uniform angular scattering at rate `r > 0`, the
+[Fourier–Laplace response](../../LeanCondensedMatter/Transport/Analysis/FermiCircleDiffusion.lean)
+solves streaming and collision together for a unit density source, without
+a first-harmonic truncation. With Laplace rate `s = ε² z > 0` and streaming
+strength `b = ε q v`, the density response multiplied by `ε²` tends to
+`1/(z + D q²)` with `D = v²/(2r)`. This does not eliminate higher harmonics
+for general kernels, identify the finite-`q` microscopic RA vertex, or
+continue the result to real frequency.
 With collision prefactor `A`, `τ > 0` and
 `A r₁ τ = 1`, `circleCollision_stationary_electricField` gives a particular solution
 `q E v τ cos φ` of `A C_w f = −q E v cos φ`; `circle_electricField_current_eq`

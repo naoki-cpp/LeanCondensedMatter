@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Transport.Core
+import LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion
 import LeanCondensedMatter.Transport.Topology
 import LeanCondensedMatter.Transport.Topology.TimeReversal
 import LeanCondensedMatter.Transport.FiniteConductivityTable
