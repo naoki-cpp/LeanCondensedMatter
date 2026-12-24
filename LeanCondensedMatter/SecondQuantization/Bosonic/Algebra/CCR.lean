@@ -123,6 +123,7 @@ theorem numberOperator_eq_diagonalOperator (i : Mode) :
 
 end
 
+/-- The bosonic creation and annihilation operators on algebraic Fock space satisfy the CCR. -/
 noncomputable def exchangeAlgebra {Mode : Type*} [DecidableEq Mode] :
     Common.ExchangeAlgebra Common.Statistics.boson Mode (Module.End ℂ (FockSpace Mode)) where
   annihilate := annihilate
