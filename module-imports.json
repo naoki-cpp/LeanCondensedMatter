@@ -880,7 +880,7 @@
         "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
         "LeanCondensedMatter.Math.Combinatorics.Order.Finite"
       ],
-      "externalImportCount": 9
+      "externalImportCount": 11
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.DeletedPositions",
