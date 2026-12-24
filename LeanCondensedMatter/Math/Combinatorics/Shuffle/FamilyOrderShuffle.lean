@@ -204,8 +204,9 @@ noncomputable def familyOrderDecompositionEquiv {total : ℕ} (size : ι → ℕ
       (Equiv.sigmaCongrRight (inducedFamilyOrders F size hcard ambientEquiv order)).trans
           (ambientEquiv.symm.trans order.symm) = shuffle.slotEquiv
     rw [horders]
-    ext z
-    simp [order, assembleFamilyOrder]
+    apply Equiv.ext
+    rintro ⟨i, j⟩
+    exact assembleFamilyOrder_symm_apply F size ambientEquiv orders shuffle i j
 
 /-- The inverse shuffle of a decomposed global order recovers the
 family index of the vertex occupying each ambient slot. -/
