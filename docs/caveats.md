@@ -14,8 +14,9 @@ applies.
 
 - **Hilbert-basis diagonal operators are not trace-class-specific.**
   `Math/OperatorTheory/Diagonal.lean` constructs the absolutely summable rank-one series and proves
-  its basis action and compactness. Positivity and trace-class membership are separate adapters
-  under `Math/OperatorAlgebra/TraceClass/`.
+  its basis action, compactness, and positivity for nonnegative real coefficients.
+  Trace-class membership follows from the general diagonal criterion in
+  `Math/OperatorAlgebra/TraceClass/General.lean`.
 
 - **The general trace-class API is not yet complete as a normed operator ideal.**
   `ContinuousLinearMap.IsTraceClass T` is implemented through Hilbert–Schmidt membership of

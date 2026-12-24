@@ -1,3 +1,5 @@
+import LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral
+import Mathlib.Topology.Order.ProjIcc
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Prod
@@ -38,18 +40,10 @@ The quadrature is defined for the empty grid by the empty sum. -/
 noncomputable def squareSum (a b : ℝ) (f : ℝ × ℝ → ℝ) (n : ℕ) : ℝ :=
   ((b - a) / n) ^ 2 * ∑ ij : Fin n × Fin n, f (node a b ij.1, node a b ij.2)
 
-/-- The square midpoint sums of a continuous function converge to the integral.
-Midpoints and evaluation points belong to the same shrinking cell. The estimate
-uses uniform continuity, not the smoothness required for a higher-order error formula.
-See [DLMF §3.5(iv)](https://dlmf.nist.gov/3.5#iv) for the open one-dimensional rule. -/
-theorem tendsto_squareSum {a b : ℝ} (hab : a < b) (f : ℝ × ℝ → ℝ) (hf : Continuous f) :
+private theorem tendsto_squareSum_of_continuous {a b : ℝ} (hab : a < b) (f : ℝ × ℝ → ℝ) (hf : Continuous f) :
     Tendsto (squareSum a b f) atTop
       (𝓝 (∫ k in Ico a b ×ˢ Ico a b, f k)) := by
-  have hFubini : (∫ k in Ico a b ×ˢ Ico a b, f k) = ∫ x in a..b, ∫ y in a..b, f (x, y) := by
-    rw [Measure.volume_eq_prod, setIntegral_prod f ((hf.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
-      (prod_mono Ico_subset_Icc_self Ico_subset_Icc_self))]
-    simp only [intervalIntegral.integral_of_le hab.le, integral_Ico_eq_integral_Ioc]
-  rw [hFubini]
+  rw [setIntegral_prod_Ico_eq_intervalIntegral hab.le hab.le hf.continuousOn]
   refine Metric.tendsto_atTop.mpr fun ε hε => ?_
   let η := ε / (2 * (b - a) ^ 2)
   have hba := sub_pos.mpr hab
@@ -152,5 +146,32 @@ theorem tendsto_squareSum {a b : ℝ} (hab : a < b) (f : ℝ × ℝ → ℝ) (hf
     field_simp [hnreal.ne', hba.ne']
   rw [htot]
   linarith
+
+/-- Midpoint quadrature only needs continuity on the closed square. Clamping both coordinates
+preserves every sample and the integral, including for the empty grid.
+See [DLMF §3.5(iv)](https://dlmf.nist.gov/3.5#iv) for the open one-dimensional rule. -/
+theorem tendsto_squareSum {a b : ℝ} (hab : a < b) (f : ℝ × ℝ → ℝ)
+    (hf : ContinuousOn f (Icc a b ×ˢ Icc a b)) :
+    Tendsto (squareSum a b f) atTop
+      (𝓝 (∫ k in Ico a b ×ˢ Ico a b, f k)) := by
+  let p := Set.projIcc a b hab.le
+  let g : ℝ × ℝ → ℝ := fun z => f (p z.1, p z.2)
+  have hg : Continuous g := hf.comp_continuous
+    ((continuous_subtype_val.comp (continuous_projIcc.comp continuous_fst)).prodMk
+      (continuous_subtype_val.comp (continuous_projIcc.comp continuous_snd)))
+    (fun z => ⟨(p z.1).property, (p z.2).property⟩)
+  have heq : EqOn g f (Icc a b ×ˢ Icc a b) := by
+    rintro ⟨x, y⟩ ⟨hx, hy⟩
+    simp only [g, p, Set.projIcc_of_mem _ hx, Set.projIcc_of_mem _ hy]
+  have hs : squareSum a b g = squareSum a b f := by
+    funext n
+    unfold squareSum
+    apply congrArg (((b - a) / n) ^ 2 * ·)
+    exact Finset.sum_congr rfl fun ij _ => heq
+      ⟨Ioo_subset_Icc_self (node_mem_Ioo hab ij.1), Ioo_subset_Icc_self (node_mem_Ioo hab ij.2)⟩
+  have h := tendsto_squareSum_of_continuous hab g hg
+  rw [hs, setIntegral_congr_fun (measurableSet_Ico.prod measurableSet_Ico)
+    (heq.mono (prod_mono Ico_subset_Icc_self Ico_subset_Icc_self))] at h
+  exact h
 
 end MidpointRule
