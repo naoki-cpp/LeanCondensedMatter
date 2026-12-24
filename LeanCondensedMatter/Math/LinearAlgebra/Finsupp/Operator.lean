@@ -110,22 +110,12 @@ theorem blockDiagonalLinear_entry
     blockDiagonalLinear label S (Finsupp.single (label (y, b)) 1) (label (x, a)) =
       if x = y then S y a b else 0 := by
   classical
-  simp only [blockDiagonalLinear_single, mul_one, Finsupp.finsetSum_apply]
+  simp only [blockDiagonalLinear_single, mul_one, Finsupp.finsetSum_apply,
+    Finsupp.single_apply, label.injective.eq_iff, Prod.mk.injEq]
   by_cases h : x = y
   · subst y
-    rw [ite_eq_left rfl, Finset.sum_eq_single a]
-    · simp
-    · intro c _ hca
-      apply Finsupp.single_eq_of_ne
-      intro he
-      exact hca (congrArg Prod.snd (label.injective he)).symm
-    · simp
-  · rw [ite_eq_right h]
-    apply Finset.sum_eq_zero
-    intro c _
-    apply Finsupp.single_eq_of_ne
-    intro he
-    exact h (congrArg Prod.fst (label.injective he))
+    simp
+  · simp [h, Ne.symm h]
 
 /-- Every endomorphism of a finite free module is the sum of its matrix units
 weighted by its coordinate entries. -/
@@ -180,11 +170,7 @@ theorem diagonalOperator_single (a : Config → R) (c : Config) :
     diagonalOperator a (Finsupp.single c 1) = a c • Finsupp.single c 1 := by
   classical
   ext i
-  rw [diagonalOperator_apply, Finsupp.smul_apply, smul_eq_mul]
-  by_cases h : i = c
-  · subst i
-    rfl
-  · rw [Finsupp.single_eq_of_ne h, mul_zero, mul_zero]
+  by_cases h : c = i <;> simp [diagonalOperator_apply, h]
 
 /-- Left and right diagonal multiplication rescale the target and source
 coordinates, respectively. No finite-index or invertibility assumption is needed. -/
@@ -354,13 +340,8 @@ theorem bondOperator_eq_projected (K : (Site →₀ R) →ₗ[R] (Site →₀ R)
     intro v
     change Finsupp.single a (K (Finsupp.single b (v b)) a) =
       K.amplitude a b • Finsupp.single a (v b)
-    have hs : Finsupp.single b (v b) = (v b) • Finsupp.single b (1 : R) := by
-      ext z
-      by_cases hz : b = z <;> simp [hz]
-    rw [hs, map_smul]
-    ext z
-    by_cases hz : a = z <;>
-      simp [Finsupp.smul_apply, smul_eq_mul, hz, mul_comm]
+    rw [← Finsupp.smul_single_one b (v b), map_smul]
+    simp [Finsupp.smul_single, mul_comm (v b)]
   simp only [bondOperator, h]
 
 /-- Reversing the bond orientation negates the one-particle bond operator. -/
@@ -378,11 +359,7 @@ theorem lie_matrixUnit_self (K : (Site →₀ R) →ₗ[R] (Site →₀ R))
   let column (y : Site) := K (Finsupp.single y 1)
   have hsingle (y : Site) (c : R) :
       K (Finsupp.single y c) = c • column y := by
-    change K (Finsupp.single y c) = c • K (Finsupp.single y 1)
-    rw [← map_smul]
-    congr 1
-    ext z
-    simp [Finsupp.single_apply]
+    rw [← Finsupp.smul_single_one y c, map_smul]
   simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp,
     bondOperator, amplitude, Finset.sum_sub_distrib, neg_sub]
   apply Finsupp.basisSingleOne.ext
