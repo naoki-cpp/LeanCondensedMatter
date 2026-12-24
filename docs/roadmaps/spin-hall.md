@@ -236,7 +236,12 @@ side-jump conductivity of Engel–Halperin–Rashba.
    for anisotropic scalar scattering. A nonzero finite-frequency response is
    not a DC result.
 4. **Bulk, edge and devices.** Compare momentum sums and integrals at fixed
-   broadening before removing the regulator. A finite hard-wall spin-density
-   calculation would be a separate boundary benchmark. A
+   broadening before removing the regulator. The
+   [one-particle two-row strip](../../LeanCondensedMatter/Models/RashbaExchange/EdgeSpinDensity.lean)
+   has opposite row-resolved z-spin densities for a selected Bloch state,
+   and the opposite-momentum state reverses both signs. Equal occupations
+   cancel the density on each edge. This occupation benchmark does not
+   compute a field-induced imbalance, a bulk spin current, or Sonin's
+   collisional hard-wall profile. A
    [measured conversion angle](../references.md#spin-hall-conversion-and-validation-boundaries)
    in a diffusive bilayer further requires diffusion and interface transfer.
