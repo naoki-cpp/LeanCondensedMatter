@@ -102,10 +102,12 @@ private theorem berryCurvature_eq_frameCurl (ψ : K → H) (hψ : ContDiff ℝ 2
     change fderiv ℝ (fun t => -(⟪ψ t, fderiv ℝ ψ t b⟫_ℂ).im) k a = _ at h
     change fderiv ℝ (fun t => -(⟪ψ t, fderiv ℝ ψ t b⟫_ℂ).im) k a = _
     simpa [ContinuousLinearMap.comp_apply, fderivInnerCLM_apply] using h
-  have hs := hψ.contDiffAt.isSymmSndFDerivAt
+  have hs : IsSymmSndFDerivAt ℝ ψ k := hψ.contDiffAt.isSymmSndFDerivAt
     (show minSmoothness ℝ 2 ≤ (2 : ℕ∞ω) from by simp)
-  rw [hcurv, hdc, hdc, hs u v, Complex.add_im, Complex.add_im,
-    ← inner_conj_symm (𝕜 := ℂ) (fderiv ℝ ψ k u) (fderiv ℝ ψ k v), Complex.conj_im]
+  have hconj : (⟪fderiv ℝ ψ k v, fderiv ℝ ψ k u⟫_ℂ).im =
+      -(⟪fderiv ℝ ψ k u, fderiv ℝ ψ k v⟫_ℂ).im := by
+    rw [← inner_conj_symm (𝕜 := ℂ) (fderiv ℝ ψ k v) (fderiv ℝ ψ k u), Complex.conj_im]
+  rw [hcurv, hdc u v, hdc v u, hs u v, Complex.add_im, Complex.add_im, hconj]
   ring
 
 variable {Lrect : Submodule ℤ (ℝ × ℝ)}
