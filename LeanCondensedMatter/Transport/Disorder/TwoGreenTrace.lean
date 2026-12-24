@@ -241,8 +241,7 @@ theorem norm_averagedTwoGreenTrace_sub_dressed_le_residuals
   let meanR := ensemble.averagedGreenOfRegulator energyRight regulatorRight
   have hmeanR : ‖meanR‖ ≤ |regulatorRight|⁻¹ := by
     unfold meanR averagedGreenOfRegulator
-    refine LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
-      ensemble.probability_nonneg ensemble.probability_sum _ _ fun ω => ?_
+    refine ensemble.law.norm_finiteWeightedAverage_le_of_forall _ _ fun ω => ?_
     exact norm_resolvent_spectralParameterOfRegulator_le
       (ensemble.configurationHamiltonian ω).1
       (ensemble.configurationHamiltonian ω).2 energyRight regulatorRight hregRight

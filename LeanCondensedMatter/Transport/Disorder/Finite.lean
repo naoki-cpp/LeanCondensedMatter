@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.QuantumTheory.Dynamics.Free
 import LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
 import Mathlib.Tactic.Abel
 
 set_option linter.style.header false
@@ -31,21 +32,19 @@ noncomputable section
 
 variable {H Ω : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-variable [Fintype Ω]
 
 /-- Exact finite disorder data on a bounded Hilbert-space Hamiltonian. -/
-structure FiniteDisorderEnsemble where
+structure FiniteDisorderEnsemble [Fintype Ω] where
   /-- Clean bounded self-adjoint Hamiltonian. -/
   baseHamiltonian : Observable H
   /-- Bounded self-adjoint impurity potential in each finite configuration. -/
   impurityPotential : Ω → Observable H
-  /-- Probability weight of each configuration. -/
-  probability : Ω → ℝ
-  probability_nonneg : ∀ ω, 0 ≤ probability ω
-  probability_sum : ∑ ω, probability ω = 1
+  /-- The normalized, nonnegative law on configurations. -/
+  law : Convexity.StdSimplex ℝ Ω
 
 namespace FiniteDisorderEnsemble
 
+variable [Fintype Ω]
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 
 /-- Exact configuration Hamiltonian `Hω = H₀ + Vω`. -/
@@ -63,7 +62,7 @@ noncomputable def configurationSystem
 /-- Exact normalized finite disorder averaging for any complex module. -/
 noncomputable def average {E : Type*} [AddCommMonoid E] [Module ℂ E] :
     (Ω → E) →ₗ[ℂ] E :=
-  LinearMap.finiteWeightedAverage ensemble.probability
+  LinearMap.finiteWeightedAverage ensemble.law.weights
 
 /-- A complex-linear map can be applied either before or after finite disorder averaging. -/
 theorem map_average {E F : Type*} [AddCommMonoid E] [Module ℂ E] [AddCommMonoid F] [Module ℂ F]
@@ -75,16 +74,7 @@ theorem map_average {E F : Type*} [AddCommMonoid E] [Module ℂ E] [AddCommMonoi
 @[simp]
 theorem average_const {E : Type*} [AddCommMonoid E] [Module ℂ E] (value : E) :
     ensemble.average (fun _ => value) = value :=
-  LinearMap.finiteWeightedAverage_const ensemble.probability ensemble.probability_sum value
-
-/-- A uniform impurity-norm upper bound is automatically nonnegative in a
-normalized finite disorder ensemble. -/
-theorem uniformPotentialBound_nonneg (bound : ℝ)
-    (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ bound) :
-    0 ≤ bound := by
-  exact (norm_nonneg _).trans
-    (LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
-      ensemble.probability_nonneg ensemble.probability_sum _ _ hpotential)
+  LinearMap.finiteWeightedAverage_const ensemble.law.weights ensemble.law.total_of_fintype value
 
 /-- Normalized finite second-moment map `X ↦ E[Vω X Vω]`, represented canonically as a
 bounded complex-linear map on bounded operators. This is exact finite-ensemble data and carries no
@@ -159,7 +149,7 @@ theorem inner_secondMoment_of_diagonal
     {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℂ H) (X : H →L[ℂ] H) (d : ι → ℂ)
     (hdiag : ∀ i, X (b i) = d i • b i) (v : H) :
     inner ℂ v (ensemble.secondMoment X v) =
-      ∑ m, d m * ((∑ ω, ensemble.probability ω *
+      ∑ m, d m * ((∑ ω, ensemble.law.weights ω *
         ‖inner ℂ (b m) ((ensemble.impurityPotential ω).1 v)‖ ^ 2 : ℝ) : ℂ) := by
   have h (ω : Ω) :
       inner ℂ v (((ensemble.impurityPotential ω).1 * X * (ensemble.impurityPotential ω).1) v) =
@@ -227,9 +217,9 @@ theorem secondMoment_rankOne_of_eigenvectors
 Neither centering nor a uniform potential bound is needed. -/
 theorem norm_secondMoment_le :
     ‖ensemble.secondMoment‖ ≤
-      ∑ ω, ensemble.probability ω * ‖(ensemble.impurityPotential ω).1‖ ^ 2 := by
-  refine LinearMap.norm_finiteWeightedAverage_le_sum_of_forall ensemble.probability
-    ensemble.probability_nonneg _ _ fun ω => ?_
+      ∑ ω, ensemble.law.weights ω * ‖(ensemble.impurityPotential ω).1‖ ^ 2 := by
+  refine LinearMap.norm_finiteWeightedAverage_le_sum_of_forall ensemble.law.weights
+    ensemble.law.nonneg _ _ fun ω => ?_
   rw [sq]
   exact ContinuousLinearMap.opNorm_mulLeftRight_apply_apply_le ℂ _ _ _
 
@@ -239,16 +229,16 @@ theorem secondMoment_dissipative
     (hkernel : ∀ ψ : H, γ * (inner ℂ ψ (kernel ψ)).im ≤ 0) (ψ : H) :
     γ * (inner ℂ ψ (ensemble.secondMoment kernel ψ)).im ≤ 0 := by
   rw [ensemble.secondMoment_eq_average]
-  change γ * (inner ℂ ψ ((∑ ω, (ensemble.probability ω : ℂ) •
+  change γ * (inner ℂ ψ ((∑ ω, (ensemble.law.weights ω : ℂ) •
     ((ensemble.impurityPotential ω).1 * kernel * (ensemble.impurityPotential ω).1)) ψ)).im ≤ 0
   simp only [sum_apply, smul_apply, inner_sum, inner_smul_right, Complex.im_sum,
     Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero, Finset.mul_sum]
   apply Finset.sum_nonpos
   intro ω _
   let V := (ensemble.impurityPotential ω).1
-  change γ * (ensemble.probability ω * (inner ℂ ψ (V (kernel (V ψ)))).im) ≤ 0
+  change γ * (ensemble.law.weights ω * (inner ℂ ψ (V (kernel (V ψ)))).im) ≤ 0
   rw [← (ensemble.impurityPotential ω).2.isSymmetric.apply_clm ψ (kernel (V ψ)), mul_left_comm]
-  exact mul_nonpos_of_nonneg_of_nonpos (ensemble.probability_nonneg ω) (hkernel (V ψ))
+  exact mul_nonpos_of_nonneg_of_nonpos (ensemble.law.weights_nonneg ω) (hkernel (V ψ))
 
 /-- For scalar impurities the entire second-moment map is `E[uω²] • id`.
 The coefficient is a raw second moment; the amplitudes need not be centered. -/

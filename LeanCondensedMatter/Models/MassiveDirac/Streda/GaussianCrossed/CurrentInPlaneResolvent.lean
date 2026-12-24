@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Transport.Analysis.PolarFourierShell
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Tactic.NoncommRing
@@ -195,7 +196,7 @@ theorem disorder_mul_gaussianCrossed_transverseCurrent_origin
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient,
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
-    weightedMomentumMeasurePrefactor, pauliRungAngularCoefficient,
+    weightedMomentumMeasurePrefactor, InternalSpace.integratedPauliSandwichCoefficients,
     InternalSpace.pauliSandwichInPlaneCoefficients]
   ring
 

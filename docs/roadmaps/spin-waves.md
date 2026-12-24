@@ -10,10 +10,16 @@ Unless stated otherwise, numbering follows Stancil and Prabhakar,
 
 ## Existing infrastructure
 
-- [SpinHalf](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/SpinHalf.lean)
-  and [Pauli matrices](../../LeanCondensedMatter/Math/LinearAlgebra/Matrix/Pauli.lean) underlie the
-  [site exchange and one-flip embedding](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/SpinHalfManyBody.lean)
-  via `LinearIsometryEquiv.piLpCongrLeft` and `isometryOfOrthonormal` respectively.
+- [Single-spin observables](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/SpinHalf.lean)
+  use `spinMatrix` for the normalization \(S_a = \hbar\sigma_a/2\).
+  In the [configuration representation](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/SpinHalfManyBody.lean),
+  `atSite i` is a complex algebra homomorphism. Mathlib's `Matrix.mulVec_mulVec`
+  gives its product law with all other site labels fixed. The contraction
+  `spinDot` therefore inherits the single-spin Casimir \(3\hbar^2 I/4\) at
+  coincident sites (`spinDot_self`). At distinct sites `spinDot_eq_exchange`
+  gives \(\hbar^2(2P_{ij}-I)/4\), where \(P_{ij}\) swaps the two labels.
+- Site exchange uses `LinearIsometryEquiv.piLpCongrLeft`. The one-flip embedding
+  uses `isometryOfOrthonormal` for the configurations with one down spin.
 - [Ladders](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CreationAnnihilation.lean),
   [CCR and mode number operators](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CCR.lean)
   are algebraic. [`Common.fieldInteractionOn`](../../LeanCondensedMatter/SecondQuantization/Common/Algebra/FieldLabel.lean)

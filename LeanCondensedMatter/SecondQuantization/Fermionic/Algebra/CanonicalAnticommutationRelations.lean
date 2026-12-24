@@ -75,12 +75,12 @@ theorem anticomm_annihilate_create (i j : Mode) :
 /-! ## Exchange-algebra instance and occupation projector -/
 
 /-- The fermionic exchange algebra. -/
-noncomputable instance exchangeAlgebra :
-    Common.ExchangeAlgebra Common.Statistics.fermion Mode (Occupation Mode) where
+noncomputable def exchangeAlgebra :
+    Common.ExchangeAlgebra Common.Statistics.fermion Mode (Module.End ℂ (OccupationFock Mode)) where
   annihilate := annihilate
   create := create
   annihilate_create i j := by
-    simpa using anticomm_annihilate_create i j
+    simpa [Module.End.one_eq_id] using anticomm_annihilate_create i j
   annihilate_annihilate i j := by
     simpa using anticomm_annihilate_annihilate i j
   create_create i j := by

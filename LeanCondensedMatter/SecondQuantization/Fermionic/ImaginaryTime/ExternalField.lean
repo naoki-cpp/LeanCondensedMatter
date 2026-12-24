@@ -123,8 +123,8 @@ theorem qCommutator_timedFieldOperator (ε : Mode → ℝ)
         (LinearMap.id : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) := by
   rw [timedFieldOperator_eq_smul, timedFieldOperator_eq_smul,
     LinearMap.map_smul₂, map_smul, smul_smul]
-  erw [Common.ExchangeAlgebra.qCommutator_ladderOperator .fermion (Occupation Mode) A.label B.label,
-    smul_smul, timedFieldCommutatorCoeff]
+  erw [exchangeAlgebra.qCommutator_ladderOperator A.label B.label,
+    smul_smul, timedFieldCommutatorCoeff, Module.End.one_eq_id]
 
 /-- A field evolved with physical dispersion `ε` remains an eigenoperator of the
 Gibbs/KMS evolution at thermal dispersion `ξ`. The physical time coordinate is unchanged;

@@ -37,9 +37,9 @@ private def momentumEndpoint
     v m probeEnergy broadening disorderStrength hbar pMax
   let xx := 2 * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock rung).mulVec solved) 0 -
     (((2 * Real.pi : ℝ) : ℂ)) * q ^ 2 *
-      (finiteBroadeningSameSideRadialEndpoint
+      (sameSideEndpoint
           .retarded v m probeEnergy broadening disorderStrength hbar pMax +
-        finiteBroadeningSameSideRadialEndpoint
+        sameSideEndpoint
           .advanced v m probeEnergy broadening disorderStrength hbar pMax)
   let xy := (-2 : ℂ) * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock rung).mulVec solved) 1
   (xx, xy)
@@ -56,9 +56,9 @@ def momentumBoundary
     v m probeEnergy disorderStrength hbar pMax
   let xx := 2 * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock rung).mulVec solved) 0 -
     (((2 * Real.pi : ℝ) : ℂ)) * q ^ 2 *
-      (zeroBroadeningSameSideRadialEndpoint
+      (sameSideBoundary
           .retarded v m probeEnergy disorderStrength hbar pMax +
-        zeroBroadeningSameSideRadialEndpoint
+        sameSideBoundary
           .advanced v m probeEnergy disorderStrength hbar pMax)
   let xy := (-2 : ℂ) * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock rung).mulVec solved) 1
   (xx, xy)
@@ -127,10 +127,10 @@ private theorem momentumIntegral_eq_endpoint
       ring_nf
     obtain ⟨hActionInt, hActionEq⟩ := Matrix.planarRotationBlock_mulVec_intervalIntegrable_and_integral_eq (μ := volume)
       radialRung solved 0 pMax hRadialRung 0
-    obtain ⟨hrr, hrrEq⟩ := finiteBroadeningSameSide_integrable_and_integral_eq_endpoint
+    obtain ⟨hrr, hrrEq⟩ := sameSide_integrable_and_integral_eq_endpoint
       .retarded v m probeEnergy broadening disorderStrength hbar pMax
       hvelocity hbroadening hdisorder.le hpMax
-    obtain ⟨haa, haaEq⟩ := finiteBroadeningSameSide_integrable_and_integral_eq_endpoint
+    obtain ⟨haa, haaEq⟩ := sameSide_integrable_and_integral_eq_endpoint
       .advanced v m probeEnergy broadening disorderStrength hbar pMax
       hvelocity hbroadening hdisorder.le hpMax
     unfold momentumIntegral
@@ -206,16 +206,13 @@ theorem tendsto_momentumIntegral
     finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
       side v m p probeEnergy disorderStrength hbar pMax
       hvelocity hhbar hdisorder hmetal hcutoff hrenorm
-  have hRR := tendsto_finiteBroadeningSameSideRadialEndpoint_broadening_zero
-    .retarded v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
-    (hden .retarded 0) (hden .retarded pMax)
-  have hAA := tendsto_finiteBroadeningSameSideRadialEndpoint_broadening_zero
-    .advanced v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
-    (hden .advanced 0) (hden .advanced pMax)
+  have same (side : SpectralSide) := tendsto_sameSideEndpoint
+    side v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+    (hden side 0) (hden side pMax)
   let q : ℂ := ((-e : ℝ) : ℂ) * (v : ℂ)
   let pref : ℂ := weightedMomentumMeasurePrefactor disorderStrength hbar
   have hxx := ((tendsto_pi_nhds.mp hAction 0).const_mul (2 * q ^ 2 * pref⁻¹)).sub
-    ((hRR.add hAA).const_mul (((2 * Real.pi : ℝ) : ℂ) * q ^ 2))
+    (((same .retarded).add (same .advanced)).const_mul (((2 * Real.pi : ℝ) : ℂ) * q ^ 2))
   have hxy := (tendsto_pi_nhds.mp hAction 1).const_mul ((-2 : ℂ) * q ^ 2 * pref⁻¹)
   apply Tendsto.congr' ?_ (hxx.prodMk_nhds hxy)
   filter_upwards [self_mem_nhdsWithin] with η hη

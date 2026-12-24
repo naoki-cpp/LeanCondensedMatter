@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -57,13 +58,14 @@ def ensemble (matched : Bool) (base : Observable H) (P : Fin 2 → Observable H)
   impurityPotential q := ⟨∑ a, (siteAmplitude matched q a : ℂ) • (P a).1, by
     rw [Fin.sum_univ_two]
     exact (isSelfAdjoint_siteTerm matched q P 0).add (isSelfAdjoint_siteTerm matched q P 1)⟩
-  probability q := weight matched q.1 * weight matched q.2
-  probability_nonneg := by
-    intro q
-    cases matched <;> by_cases h₁ : q.1 = 1 <;> by_cases h₂ : q.2 = 1 <;>
-      norm_num [weight, h₁, h₂]
-  probability_sum := by
-    cases matched <;> norm_num [weight, Fintype.sum_prod_type, Fin.sum_univ_three]
+  law := {
+    weights := Finsupp.equivFunOnFinite.symm fun q => weight matched q.1 * weight matched q.2
+    nonneg q := by
+      cases matched <;> by_cases h₁ : q.1 = 1 <;> by_cases h₂ : q.2 = 1 <;>
+        norm_num [weight, h₁, h₂]
+    total := by
+      cases matched <;>
+        norm_num [Finsupp.sum_fintype, weight, Fintype.sum_prod_type, Fin.sum_univ_three] }
 
 variable (base : Observable H) (P : Fin 2 → Observable H)
 

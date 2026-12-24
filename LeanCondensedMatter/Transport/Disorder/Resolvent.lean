@@ -147,7 +147,7 @@ theorem im_inner_self_averagedGreenOfRegulator_apply
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) (v : H) :
     (inner ℂ v (ensemble.averagedGreenOfRegulator energy regulator v)).im =
       -regulator *
-        ∑ ω, ensemble.probability ω *
+        ∑ ω, ensemble.law.weights ω *
           ‖ensemble.configurationGreenOfRegulator energy regulator ω v‖ ^ 2 := by
   have him (ω : Ω) :
       (inner ℂ v (ensemble.configurationGreenOfRegulator energy regulator ω v)).im =
@@ -158,11 +158,11 @@ theorem im_inner_self_averagedGreenOfRegulator_apply
         (ensemble.configurationHamiltonian ω).1 (ensemble.configurationHamiltonian ω).2
         (spectralParameterOfRegulator energy regulator)
         (by simpa only [spectralParameterOfRegulator_im] using hregulator) v
-  change (inner ℂ v ((∑ ω, (ensemble.probability ω : ℂ) •
+  change (inner ℂ v ((∑ ω, (ensemble.law.weights ω : ℂ) •
     ensemble.configurationGreenOfRegulator energy regulator ω) v)).im = _
   simp only [sum_apply, smul_apply, inner_sum, inner_smul_right, Complex.im_sum,
     Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero, him]
-  simp_rw [mul_left_comm (ensemble.probability _) (-regulator)]
+  simp_rw [mul_left_comm (ensemble.law.weights _) (-regulator)]
   rw [← Finset.mul_sum]
 
 /-- Average the uniform lower bound from the finite family of spectral shifts.
@@ -193,11 +193,11 @@ private theorem averagedGreenOfRegulator_antilipschitz
   refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
   rw [mul_comm _ K]
   calc
-    ‖v‖ ^ 2 = ∑ ω, ensemble.probability ω * ‖v‖ ^ 2 := by
-      rw [← Finset.sum_mul, ensemble.probability_sum, one_mul]
-    _ ≤ ∑ ω, ensemble.probability ω * (K * ‖G ω v‖ ^ 2) :=
-      Finset.sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left (hpoint ω) (ensemble.probability_nonneg ω)
-    _ = K * ∑ ω, ensemble.probability ω * ‖G ω v‖ ^ 2 := by
+    ‖v‖ ^ 2 = ∑ ω, ensemble.law.weights ω * ‖v‖ ^ 2 := by
+      rw [← Finset.sum_mul, ensemble.law.total_of_fintype, one_mul]
+    _ ≤ ∑ ω, ensemble.law.weights ω * (K * ‖G ω v‖ ^ 2) :=
+      Finset.sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left (hpoint ω) (ensemble.law.weights_nonneg ω)
+    _ = K * ∑ ω, ensemble.law.weights ω * ‖G ω v‖ ^ 2 := by
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun ω _ => mul_left_comm _ _ _
     _ ≤ _ := mul_le_mul_of_nonneg_left (le_abs_self _) hK.le
@@ -255,7 +255,7 @@ theorem im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) (v : H) :
     let G := ensemble.averagedGreenOfRegulator energy regulator
     (inner ℂ (G v) (ensemble.exactSelfEnergyOfRegulator energy regulator hregulator (G v))).im =
-      -regulator * ∑ ω, ensemble.probability ω *
+      -regulator * ∑ ω, ensemble.law.weights ω *
         ‖ensemble.configurationGreenOfRegulator energy regulator ω v - G v‖ ^ 2 := by
   intro G
   let selfEnergy := ensemble.exactSelfEnergyOfRegulator energy regulator hregulator
@@ -271,16 +271,16 @@ theorem im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen
   rw [spectralParameterOfRegulator_im,
     ensemble.im_inner_self_averagedGreenOfRegulator_apply energy regulator hregulator v] at him
   let F := fun ω => ensemble.configurationGreenOfRegulator energy regulator ω v
-  have hmean : LinearMap.finiteWeightedAverage ensemble.probability F = G v :=
+  have hmean : LinearMap.finiteWeightedAverage ensemble.law.weights F = G v :=
     (ensemble.map_average (ContinuousLinearMap.apply ℂ H v).toLinearMap _).symm
-  have hvar := LinearMap.sum_mul_norm_sub_finiteWeightedAverage_sq_add ensemble.probability
-    ensemble.probability_sum F (0 : H)
+  have hvar := LinearMap.sum_mul_norm_sub_finiteWeightedAverage_sq_add ensemble.law.weights
+    ensemble.law.total_of_fintype F (0 : H)
   simp only [hmean, sub_zero] at hvar
-  change -regulator * (∑ ω, ensemble.probability ω * ‖F ω‖ ^ 2) =
+  change -regulator * (∑ ω, ensemble.law.weights ω * ‖F ω‖ ^ 2) =
     (inner ℂ (G v) (selfEnergy (G v))).im - regulator * ‖G v‖ ^ 2 at him
   rw [← hvar, mul_add] at him
   change (inner ℂ (G v) (selfEnergy (G v))).im =
-    -regulator * ∑ ω, ensemble.probability ω * ‖F ω - G v‖ ^ 2
+    -regulator * ∑ ω, ensemble.law.weights ω * ‖F ω - G v‖ ^ 2
   linarith only [him]
 
 /-- The exact averaged-Dyson self-energy is dissipative in the signed half-plane. -/
@@ -293,7 +293,7 @@ theorem exactSelfEnergyOfRegulator_dissipative
   rw [ensemble.im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen
     energy regulator hregulator w, ← mul_assoc, mul_neg, ← pow_two, neg_mul]
   exact neg_nonpos.mpr (mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun ω _ =>
-    mul_nonneg (ensemble.probability_nonneg ω) (sq_nonneg _)))
+    mul_nonneg (ensemble.law.weights_nonneg ω) (sq_nonneg _)))
 
 
 /-- Exact disorder average of a two-operator insertion with a fixed middle vertex. -/
@@ -319,7 +319,8 @@ theorem averagedOperatorInsertion_eq_mean_add_connected
     (LinearMap.mul ℂ (H →L[ℂ] H)).comp
       ((LinearMap.mul ℂ (H →L[ℂ] H)).flip vertex)
   exact LinearMap.finiteWeightedSum_bilinear_eq_mean_add_centered
-    (fun ω => (ensemble.probability ω : ℂ)) (by exact_mod_cast ensemble.probability_sum) B left right
+    (fun ω => (ensemble.law.weights ω : ℂ))
+    (by exact_mod_cast ensemble.law.total_of_fintype) B left right
 
 /-- Exact connected two-Green insertion (disorder covariance), not a ladder approximation. -/
 noncomputable def connectedTwoGreenInsertionOfRegulators
@@ -336,8 +337,7 @@ theorem norm_connectedOperatorInsertion_le
     (L R : Ω → H →L[ℂ] H) (vertex L₀ R₀ : H →L[ℂ] H) {a b : ℝ}
     (hL : ∀ ω, ‖L ω - L₀‖ ≤ a) (hR : ∀ ω, ‖R ω - R₀‖ ≤ b) :
     ‖ensemble.connectedOperatorInsertion L R vertex‖ ≤ a * ‖vertex‖ * b := by
-  obtain ⟨ω, _, _⟩ := Finset.exists_ne_zero_of_sum_ne_zero
-    (ensemble.probability_sum.trans_ne one_ne_zero)
+  obtain ⟨ω⟩ := ensemble.law.nonempty
   have ha := (norm_nonneg _).trans (hL ω)
   have hb := (norm_nonneg _).trans (hR ω)
   -- Recenter only the left factor at L₀; the right fluctuation has zero mean.
@@ -349,23 +349,22 @@ theorem norm_connectedOperatorInsertion_le
   rw [← h]
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x => ?_
   let d := fun ω => (R ω - ensemble.average R) x
-  have hd : ∑ ω, ensemble.probability ω * ‖d ω‖ ≤ b * ‖x‖ := by
+  have hd : ∑ ω, ensemble.law.weights ω * ‖d ω‖ ≤ b * ‖x‖ := by
     have hpoint (ω : Ω) : ‖R ω x - R₀ x‖ ≤ b * ‖x‖ :=
       ((R ω - R₀).le_opNorm x).trans (mul_le_mul_of_nonneg_right
         (hR ω) (norm_nonneg _))
     simpa only [d, sub_apply, average, LinearMap.finiteWeightedAverage,
       LinearMap.finiteWeightedSum_apply, sum_apply, smul_apply] using
-      LinearMap.sum_norm_sub_finiteWeightedAverage_le_of_forall ensemble.probability
-        ensemble.probability_nonneg ensemble.probability_sum (fun ω => R ω x) (R₀ x)
-        (b * ‖x‖) (mul_nonneg hb (norm_nonneg _)) hpoint
+      ensemble.law.sum_norm_sub_finiteWeightedAverage_le_of_forall (fun ω => R ω x) (R₀ x)
+        (b * ‖x‖) hpoint
   have hpoint (ω : Ω) : ‖(L ω - L₀) (vertex (d ω))‖ ≤ a * ‖vertex‖ * ‖d ω‖ := by
     rw [mul_assoc]
     exact ((L ω - L₀).le_opNorm _).trans (mul_le_mul
       (hL ω) (vertex.le_opNorm _) (norm_nonneg _) ha)
-  have havg := LinearMap.norm_finiteWeightedAverage_le_sum_of_forall ensemble.probability
-    ensemble.probability_nonneg _ _ hpoint
-  rw [show (∑ ω, ensemble.probability ω * (a * ‖vertex‖ * ‖d ω‖)) =
-    a * ‖vertex‖ * (∑ ω, ensemble.probability ω * ‖d ω‖) from by
+  have havg := LinearMap.norm_finiteWeightedAverage_le_sum_of_forall ensemble.law.weights
+    ensemble.law.nonneg _ _ hpoint
+  rw [show (∑ ω, ensemble.law.weights ω * (a * ‖vertex‖ * ‖d ω‖)) =
+    a * ‖vertex‖ * (∑ ω, ensemble.law.weights ω * ‖d ω‖) from by
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _] at havg
   refine le_trans ?_ (havg.trans (mul_le_mul_of_nonneg_left hd

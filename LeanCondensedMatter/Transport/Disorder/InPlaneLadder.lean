@@ -1,10 +1,5 @@
-import LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint
-import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
-import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
-import LeanCondensedMatter.Transport.Disorder.Ladder
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.Complex.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
@@ -15,10 +10,9 @@ set_option linter.style.header false
 # Isotropic in-plane ladder coefficient algebra
 
 A two-component rung `r = (X,Y)` acts through the matrix
-`[[X, -Y], [Y, X]]`. The canonical action, determinant, generic
-resummation bridge, and convergence statements use the full coefficient
-vector. The fixed-point solution for the first Cartesian basis vector is
-explicit when the shifted determinant is nonzero.
+`[[X, -Y], [Y, X]]`. The source is the first Cartesian basis vector.
+The longitudinal and transverse formulas use the full coefficient vector.
+The inverse action for arbitrary matrices and sources belongs to `MatrixInverse`.
 -/
 
 namespace QuantumTheory.Transport
@@ -26,59 +20,21 @@ namespace QuantumTheory.Transport
 noncomputable section
 
 open Filter
-open scoped Interval
+open scoped Matrix
 
-/-- The two-component ladder as a bounded complex-linear endomorphism, suitable for
-the generic ladder resummation API. -/
-noncomputable def inPlaneLadderCLM
-    (rung : Fin 2 → ℂ) :
-    (Fin 2 → ℂ) →L[ℂ] (Fin 2 → ℂ) :=
-  LinearMap.toContinuousLinearMap (Matrix.mulVecLin (Matrix.planarRotationBlock rung))
-
-@[simp]
-theorem inPlaneLadderCLM_apply
-    (rung coefficients : Fin 2 → ℂ) :
-    inPlaneLadderCLM rung coefficients = ((Matrix.planarRotationBlock rung).mulVec coefficients) :=
-  rfl
-
-/-- The shifted ladder endomorphism is invertible exactly when its matrix determinant is nonzero. -/
-theorem inPlaneLadderShift_isUnit_iff
-    (rung : Fin 2 → ℂ) :
-    IsUnit (1 - inPlaneLadderCLM rung) ↔ (1 - Matrix.planarRotationBlock rung).det ≠ 0 := by
-  let E : Matrix (Fin 2) (Fin 2) ℂ ≃ₐ[ℂ]
-      ((Fin 2 → ℂ) →L[ℂ] (Fin 2 → ℂ)) :=
-    Matrix.toLinAlgEquiv'.trans (Module.End.toContinuousLinearMap (Fin 2 → ℂ))
-  change IsUnit (1 - E (Matrix.planarRotationBlock rung)) ↔ (1 - Matrix.planarRotationBlock rung).det ≠ 0
-  rw [← map_one E, ← map_sub E, isUnit_map_iff E]
-  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-
-/-- Exact coefficient vector of the ladder fixed point for the first Cartesian basis vector. -/
+/-- First column of the totalized inverse shift. The fixed-point interpretation
+requires a nonzero shifted determinant. -/
 def inPlaneLadderSolvedVector (rung : Fin 2 → ℂ) : Fin 2 → ℂ :=
-  ![(1 - rung 0) / (1 - Matrix.planarRotationBlock rung).det,
-    rung 1 / (1 - Matrix.planarRotationBlock rung).det]
+  (1 - Matrix.planarRotationBlock rung)⁻¹ *ᵥ ![1, 0]
 
 @[simp] theorem inPlaneLadderSolvedVector_apply_x (rung : Fin 2 → ℂ) :
     inPlaneLadderSolvedVector rung 0 =
-      (1 - rung 0) / (1 - Matrix.planarRotationBlock rung).det := rfl
+      (1 - rung 0) / (1 - Matrix.planarRotationBlock rung).det :=
+  congrFun (Matrix.inv_one_sub_planarRotationBlock_mulVec_first rung) 0
 
 @[simp] theorem inPlaneLadderSolvedVector_apply_y (rung : Fin 2 → ℂ) :
-    inPlaneLadderSolvedVector rung 1 = rung 1 / (1 - Matrix.planarRotationBlock rung).det := rfl
-
-/-- Convergence of rung vectors propagates to the solved ladder vector whenever the limiting
-shifted-ladder determinant is nonzero. -/
-theorem tendsto_inPlaneLadderSolvedVector
-    {ι : Type*} {l : Filter ι}
-    {rung : ι → (Fin 2 → ℂ)} {rung₀ : (Fin 2 → ℂ)}
-    (hrung : Tendsto rung l (nhds rung₀))
-    (hdet : (1 - Matrix.planarRotationBlock rung₀).det ≠ 0) :
-    Tendsto
-      (fun a => inPlaneLadderSolvedVector (rung a))
-      l (nhds (inPlaneLadderSolvedVector rung₀)) := by
-  have hcoord := tendsto_pi_nhds.mp hrung
-  have hdetLimit := Matrix.tendsto_det_one_sub_planarRotationBlock hrung
-  refine tendsto_pi_nhds.mpr (Fin.forall_fin_two.mpr ⟨?_, ?_⟩)
-  · exact (tendsto_const_nhds.sub (hcoord 0)).div hdetLimit hdet
-  · exact (hcoord 1).div hdetLimit hdet
+    inPlaneLadderSolvedVector rung 1 = rung 1 / (1 - Matrix.planarRotationBlock rung).det :=
+  congrFun (Matrix.inv_one_sub_planarRotationBlock_mulVec_first rung) 1
 
 /-- A normalized transverse rung limit passes to the dressed transverse
 coefficient by division by the limiting shifted-ladder determinant. Neither
@@ -88,40 +44,8 @@ theorem tendsto_inPlaneLadderSolvedVector_y_div
     {b D : ℂ} (hy : Tendsto (fun q => rung q 1 / scale q) l (nhds b))
     (hdet : Tendsto (fun q => (1 - Matrix.planarRotationBlock (rung q)).det) l (nhds D)) (hD : D ≠ 0) :
     Tendsto (fun q => inPlaneLadderSolvedVector (rung q) 1 / scale q) l (nhds (b / D)) := by
+  simp only [inPlaneLadderSolvedVector_apply_y]
   exact (hy.div hdet hD).congr' (.of_forall fun _ => div_right_comm _ _ _)
-
-/-- With no transverse bare source, the transverse action equals the solved coordinate.
-This is an algebraic property of the totalized formula, even at a singular rung. -/
-theorem inPlaneLadderAction_solved_apply_y (rung : Fin 2 → ℂ) :
-    ((Matrix.planarRotationBlock rung).mulVec (inPlaneLadderSolvedVector rung)) 1 =
-      inPlaneLadderSolvedVector rung 1 := by
-  rw [Matrix.planarRotationBlock_mulVec_one, inPlaneLadderSolvedVector_apply_x, inPlaneLadderSolvedVector_apply_y]
-  ring
-
-/-- The explicit coefficient vector solves the two-component ladder fixed-point equation. -/
-theorem inPlaneLadderSolvedVector_fixedPoint
-    (rung : Fin 2 → ℂ) (hdet : (1 - Matrix.planarRotationBlock rung).det ≠ 0) :
-    inPlaneLadderSolvedVector rung =
-      (![1, 0] : Fin 2 → ℂ) + ((Matrix.planarRotationBlock rung).mulVec (inPlaneLadderSolvedVector rung)) := by
-  let M := 1 - Matrix.planarRotationBlock rung
-  have hv : inPlaneLadderSolvedVector rung = M⁻¹.mulVec (![1, 0] : Fin 2 → ℂ) :=
-    (Matrix.inv_one_sub_planarRotationBlock_mulVec_first rung).symm
-  have hunit : IsUnit M.det := isUnit_iff_ne_zero.mpr hdet
-  apply sub_eq_iff_eq_add.mp
-  calc
-    _ = M.mulVec (inPlaneLadderSolvedVector rung) := by
-      simp only [M, Matrix.sub_mulVec, Matrix.one_mulVec]
-    _ = _ := by
-      rw [hv, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv M hunit, Matrix.one_mulVec]
-
-/-- The explicit two-component solution is the generic algebraically resummed ladder vertex. -/
-theorem inPlaneLadderSolvedVector_eq_resummedLadderVertex
-    (rung : Fin 2 → ℂ) (hunit : IsUnit (1 - inPlaneLadderCLM rung)) :
-    inPlaneLadderSolvedVector rung =
-      Ring.inverse (1 - inPlaneLadderCLM rung)
-        (![1, 0] : Fin 2 → ℂ) := by
-  exact (ContinuousLinearMap.eq_inverse_one_sub_apply_iff _ hunit _ _).mpr
-    (inPlaneLadderSolvedVector_fixedPoint rung ((inPlaneLadderShift_isUnit_iff rung).mp hunit))
 
 /-- Exact remainder after keeping the transverse coefficient once, as in
 Ado et al., arXiv:1504.03658, Eqs. (9)–(11). Use the signed transverse entry of
@@ -147,79 +71,6 @@ theorem inPlaneLadderSolvedVector_zero_transverse (x : ℂ) :
       (![(1 - x)⁻¹, 0] : Fin 2 → ℂ) := by
   funext direction
   fin_cases direction <;> simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.det_one_sub_planarRotationBlock, pow_two]
-
-
-/-! ## Polar Pauli rung
-
-[Ado et al., Eq. (9)](https://arxiv.org/pdf/1504.03658#page=4) uses `Gᴬ σₓ Gᴿ`;
-for the `Gᴿ Γ Gᴬ` ladder convention, only the transverse coefficient changes sign.
-The angular integral is a full `2π` integral, not a circle mean; same-side inputs are also allowed.
--/
-
-open InternalSpace MeasureTheory ContinuousLinearMap
-
-/-- Full-angle coefficient vector of an in-plane polar Pauli rung. -/
-def pauliRungAngularCoefficient (aR aA dR dA : ℂ) : Fin 2 → ℂ :=
-  fun i => ((2 * Real.pi : ℝ) : ℂ) * pauliSandwichInPlaneCoefficients aR aA dR dA i
-
-/-- The full-angle retarded-advanced polar Pauli rung acts through the canonical in-plane ladder
-action, preserving the complete coefficient vector until the operator boundary. -/
-theorem integral_inPlanePauliRung
-    (aR aA bR bA dR dA : ℂ) (coefficients : Fin 2 → ℂ) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-      polarPauliOperator aR bR dR θ *
-        inPlanePauliOperator coefficients *
-        polarPauliOperator aA bA dA θ) =
-      inPlanePauliOperator
-        (((Matrix.planarRotationBlock (pauliRungAngularCoefficient aR aA dR dA)).mulVec coefficients)) := by
-  let H := polarPauliInPlaneHarmonics aR bR dR aA bA dA coefficients
-  let L := (Matrix.toEuclideanCLM : PauliMatrix ≃⋆ₐ[ℂ] PauliOperator).toAlgEquiv.toLinearEquiv.toLinearMap
-  calc
-    _ = ∫ θ in (0 : ℝ)..(2 * Real.pi), (H.map L).eval θ := by
-      apply intervalIntegral.integral_congr
-      intro θ _
-      rw [H.eval_map]
-      change _ = (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (H.eval θ)
-      simp only [polarPauliOperator, inPlanePauliOperator_eq_toEuclideanCLM, ← map_mul]
-      rw [polarPauliMatrix_inPlane_sandwich_eq_harmonics]
-    _ = _ := by
-      rw [(H.map L).integral_eval, inPlanePauliOperator_eq_toEuclideanCLM]
-      change (((2 * Real.pi : ℝ) : ℂ) • L H.constant) = L _
-      rw [← map_smul]
-      apply congrArg L
-      simp [H, polarPauliInPlaneHarmonics, pauliRungAngularCoefficient, pauliSandwichInPlaneCoefficients,
-        Matrix.planarRotationBlock_mulVec_zero, Matrix.planarRotationBlock_mulVec_one, smul_add, smul_smul]
-      module
-
-/-- Full-angle trace of a polar Pauli rung with a measured in-plane Pauli vertex. -/
-theorem integral_trace_inPlanePauliRung
-    (measured : Fin 2) (q aL aR bL bR dL dR : ℂ)
-    (coefficients : Fin 2 → ℂ) :
-    (∫ θ in (0 : ℝ)..(2 * Real.pi),
-      finiteDimensionalOperatorTrace
-        ((q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (inPlanePauli measured)) *
-          polarPauliOperator aL bL dL θ *
-          inPlanePauliOperator coefficients *
-          polarPauliOperator aR bR dR θ)) =
-      2 * q *
-        ((Matrix.planarRotationBlock (pauliRungAngularCoefficient aL aR dL dR)).mulVec coefficients) measured := by
-  let rung : ℝ → PauliOperator := fun θ =>
-    polarPauliOperator aL bL dL θ *
-      inPlanePauliOperator coefficients *
-      polarPauliOperator aR bR dR θ
-  have hrungIntegrable : IntervalIntegrable rung volume 0 (2 * Real.pi) := by
-    apply Continuous.intervalIntegrable
-    exact ((continuous_polarPauliOperator aL bL dL).mul continuous_const).mul
-      (continuous_polarPauliOperator aR bR dR)
-  let L : PauliOperator →L[ℂ] ℂ :=
-    finiteDimensionalOperatorTrace.comp
-      (ContinuousLinearMap.mul ℂ PauliOperator (q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (inPlanePauli measured)))
-  convert L.intervalIntegral_comp_comm hrungIntegrable using 1
-  · simp only [L, rung, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply', mul_assoc]
-  · dsimp only [rung]
-    rw [integral_inPlanePauliRung]
-    exact (trace_inPlanePauliOperator measured q
-      (((Matrix.planarRotationBlock (pauliRungAngularCoefficient aL aR dL dR)).mulVec coefficients))).symm
 
 end
 

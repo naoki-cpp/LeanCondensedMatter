@@ -295,7 +295,7 @@ using a zero-consumer signal as grounds for changing its retention.
   is a nonzero bounded operator.
 - `QuantumTheory.Models.MassiveDirac.continuumBornPauliGreenDenominator_retarded_mul_advanced_radial_eq` —
   The radial Cartesian Born denominators multiply to the canonical real weak-Born RA product.
-- `QuantumTheory.Models.MassiveDirac.finiteBroadeningSameSide_integrable_and_integral_eq_endpoint` —
+- `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.sameSide_integrable_and_integral_eq_endpoint` —
   The finite-broadening bare-source same-side radial integrand is integrable and evaluates to the
   canonical endpoint.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialIntegrand_xy_eq_denominatorForm` —
@@ -382,7 +382,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `InternalSpace.inPlanePauliOperator_injective` — faithful representation of the in-plane Pauli coefficient vector as a bounded operator; retains uniqueness of the two coefficients independently of downstream proof use.
 - `QuantumTheory.Models.MassiveDirac.continuumBornAngularRetardedAdvancedPauliXIntegral_eq` — exact full-angle closure of the Born-dressed source-`x` retarded-advanced Green-product rung in the in-plane Pauli span.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction_eq` — exact full-angle Born-Dyson rung action on an arbitrary in-plane vertex, connecting the microscopic operator integral to the canonical two-component ladder algebra.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_eq_rotatedResummed` — physical fixed-point identification of the source-indexed current insertion under ladder regularity, connecting the explicit rotated solution to generic resummation.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_eq_rotatedResummed` — Identifies the source-indexed current insertion with the rotated inverse action, including its totalized value at a singular shift.
 - `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_broadening_zero_of_boundary_realRenormalization_lt_one` — fixed-disorder zero-broadening limit of the full dressed current operator for either in-plane source direction; retain this independently useful response boundary.
 - `Finpartition.bind_restrict_eq_of_le` — canonical reconstruction law for a refinement: restricting it to each block of a coarser partition and binding those restrictions recovers the original refinement. This is the left-inverse proof underlying `refinementsOrderIsoFiberPartitions`, even when compiled consumers report zero.
 - `Finpartition.replicaPolynomial_eval_nat_eq_sum_labelings` — combinatorial interpretation of replica-polynomial evaluation at a natural replica count as independently labelled partition blocks. It connects the formal replica variable to actual finite labelings, not just a proof transformation.
@@ -618,15 +618,13 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.norm_radialInterbandCurrentAmplitude_le` — Momentum-uniform interband amplitude bound including zero energy.
 - `QuantumTheory.Models.MassiveDirac.norm_radialSpectatorResolvent_le_inv_margin` — Uniform spectral-margin bound for the spectator resolvent on either spectral side.
 - `QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonGreenOperator` — Finite-width adjoint relation between the retarded and advanced Green operators.
-- `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenance_disorder_zero` — Joint one-sided limit of the two rung-solved components, consumed by the noncrossing conductivity classification.
+- `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_hallMomentumTerms` — Joint one-sided limit of the two rung-solved components, consumed by the noncrossing conductivity classification.
 - `QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map` — Identifies the full Born distribution after merging degenerate eigenvalue labels, not just its mean.
 - `QuantumTheory.Observable.integral_spectralMeasure` — Identifies the scalar spectral integral of a continuous test function with the density-state expectation of its continuous functional calculus.
 - `QuantumTheory.Observable.measurementExpectation_eq_discrete` — Connects the general spectral mean to the finite eigenbasis measurement via integration against the pushed-forward distribution.
 - `QuantumTheory.Observable.measurementExpectation_spectralOperatorIntegral` — A measurable real function on the observable's spectrum with a uniform pointwise bound has a Born mean equal to the density state's real expectation of its spectral operator integral. Continuity and finite dimension are not required.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.norm_retardedAdvancedLadderCLM_le` — Bounds the supplied-Green ladder by the actual second-moment norm and the two propagator norms.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.norm_secondMoment_le` — Bounds the raw second-moment map by the probability-weighted mean squared potential norm.
-- `QuantumTheory.Transport.inPlaneLadderCLM_apply` — Normalizes the bounded ladder operator to its vector action for coordinate simplification.
-- `QuantumTheory.Transport.inPlaneLadderSolvedVector_eq_resummedLadderVertex` — Identifies the explicit vector solution with the generic resummed vertex used by the Massive Dirac dressed current.
 - `QuantumTheory.Transport.inPlaneLadderSolvedVector_zero_transverse` — Reduces the unmixed rung to a scalar longitudinal factor and zero transverse response at the weak-disorder boundary.
 - `QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_eq_spectral` — Identifies the occupation-weighted traced Bastin energy integral with its finite eigenbasis integral at any fixed signed width; evaluation at zero is not a DC limit.
 - `ContinuousLinearMap.tendsto_iterate_affine_of_norm_lt_one` — Convergence of finite affine iterates to the inverse-defined solution under invertibility and a contraction bound without imposing completeness.
@@ -897,7 +895,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet` — Reindexing blocks by occupied positions and preserving order identifies the total inversion count without dependent casts.
 - `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_sum_offDiag` — Reduces the ordered sum to a supplied support while permitting zero-sized blocks inside it.
 - `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton` — A subsingleton family has zero inter-block inversions irrespective of its slot count.
-- `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card` — A prefix preserves inversion counts modulo a common divisor of remaining fiber sizes under uniform comparisons.
+- `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card` — Deleting uniformly compared fibers preserves inversion counts modulo a common divisor of their sizes.
 - `Combinatorics.FamilySlotShuffleTo.sum_fixedSizeOwner_integral_eq_prod` — Expresses the ordered-simplex product as a sum over prescribed-size owner assignments, including zero-size blocks.
 - `Combinatorics.PairingOn.exists_marked_mem_componentBlock_withoutPair` — A component incident to one end of a cut contains a marked vertex whenever unmarked arities are even, without a bound on marked arity.
 - `Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair` — A component containing exactly one cut endpoint has an odd original leg count, independent of vertex arities.
@@ -1278,12 +1276,8 @@ using a zero-consumer signal as grounds for changing its retention.
 
 ## Other retained API contracts (outside theorem audit)
 
-These structural interfaces are worth retaining, but they are not independent proof declarations
-for theorem-audit suppression. Lean compiles proof-valued structure-field projections as
-`kind = theorem`; `TheoremCatalog.lean` deliberately excludes those projections from its theorem
-audit. The definitions listed here also lie outside that audit.
+These definitions lie outside the theorem audit.
 
-- **`QuantumTheory.Transport.FiniteDisorderEnsemble.probability_sum`** — structure-field normalization of the finite disorder ensemble: all configuration probability weights sum to one.
 - **`Combinatorics.Pairing.eraseZeroPairEmbedding`** — canonical embedding of the smaller pairing's ordered pair positions into the ambient pairing; unlike a caller-specific cast it preserves the pair index abstraction.
 - **`Combinatorics.Pairing.eraseZeroOrderIso`** — canonical strictly increasing equivalence between surviving positions and the smaller finite index type after removing zero and its partner.
 - **`Combinatorics.Pairing.eraseZeroPair`** — canonical pairing obtained from restricting a fixed-point-free involution away from position zero and its partner, the recursive datum of the first-pair decomposition.

@@ -52,4 +52,21 @@ theorem setIntegral_prod_Ico_eq_boundary_fst
     (hg.comp continuous_swap.continuousOn (fun _ h => ⟨h.2, h.1⟩))
     (fun y hy x hx => hderiv x hx y hy)
 
+/-- Coordinatewise FTC for a sum of partial derivatives on a rectangle.
+The endpoint order in each face difference is upper minus lower. For a
+curl use the negative of the first connection component in the second term. -/
+theorem setIntegral_prod_Ico_deriv_add_eq_boundary
+    {a b c d : ℝ} {A B f g : ℝ × ℝ → ℝ} (hab : a ≤ b) (hcd : c ≤ d)
+    (hf : ContinuousOn f (Icc a b ×ˢ Icc c d)) (hg : ContinuousOn g (Icc a b ×ˢ Icc c d))
+    (hx : ∀ x ∈ Icc a b, ∀ y ∈ Icc c d, HasDerivAt (fun t => A (t, y)) (f (x, y)) x)
+    (hy : ∀ x ∈ Icc a b, ∀ y ∈ Icc c d, HasDerivAt (fun t => B (x, t)) (g (x, y)) y) :
+    (∫ p in Ico a b ×ˢ Ico c d, f p + g p) =
+      (∫ y in c..d, A (b, y) - A (a, y)) + ∫ x in a..b, B (x, d) - B (x, c) := by
+  have hi {q : ℝ × ℝ → ℝ} (hq : ContinuousOn q (Icc a b ×ˢ Icc c d)) :
+      IntegrableOn q (Ico a b ×ˢ Ico c d) :=
+    (hq.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
+      (prod_mono Ico_subset_Icc_self Ico_subset_Icc_self)
+  rw [integral_add (hi hf) (hi hg), setIntegral_prod_Ico_eq_boundary_fst hab hcd hf hx,
+    setIntegral_prod_Ico_eq_boundary_snd hab hcd hg hy]
+
 end MeasureTheory

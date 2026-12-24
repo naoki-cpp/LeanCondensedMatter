@@ -211,18 +211,20 @@ theorem componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external
     (ext := fun B => 2 * d.externalPairCount B)
     (V := fun B => ↥(rightSubtypeSector B.1)) (L := fun _ _ => Fin (2 * r))
     (n := 2) d.componentLegShuffle d.componentExternalShuffle blockOrder e
-    (fun _ _ => by simpa using even_two_mul r) ?_ ?_ ?_
+    (fun _ _ => by simpa using even_two_mul r) ?_ ?_
   · intro B C _ p q
     change d.componentLegShuffle.slotEquiv ⟨C, FiniteIndex.singletonIndex (r := r) _ _ q⟩ <
       d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.singletonIndex (r := r) _ _ p⟩ ↔ _
     simp only [d.componentLegShuffle_singletonIndex, Fin.lt_def, FiniteIndex.singletonIndex_val]
     rfl
-  · intro B C p v q
-    change d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.singletonIndex (r := r) _ _ p⟩ <
-      d.componentLegShuffle.slotEquiv ⟨C, FiniteIndex.blockIndex (r := r) v q⟩
-    rw [d.componentLegShuffle_singletonIndex, d.componentLegShuffle_blockIndex]
-    exact FiniteIndex.singletonIndex_lt_blockIndex _ _ _
-  · intro B C hBC v w p t q
+  · intro B C hBC v p t x
+    obtain ⟨q | ⟨w, q⟩, rfl⟩ := (e C).surjective x
+    · change d.componentLegShuffle.slotEquiv ⟨C, FiniteIndex.singletonIndex (r := r) _ _ q⟩ <
+        d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.blockIndex (r := r) v p⟩ ↔
+        d.componentLegShuffle.slotEquiv ⟨C, FiniteIndex.singletonIndex (r := r) _ _ q⟩ <
+        d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.blockIndex (r := r) v t⟩
+      simp only [d.componentLegShuffle_singletonIndex, d.componentLegShuffle_blockIndex,
+        FiniteIndex.singletonIndex_lt_blockIndex]
     change d.componentLegShuffle.slotEquiv ⟨C, FiniteIndex.blockIndex (r := r) w q⟩ <
       d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.blockIndex (r := r) v p⟩ ↔
       d.componentLegShuffle.slotEquiv ⟨C, FiniteIndex.blockIndex (r := r) w q⟩ <

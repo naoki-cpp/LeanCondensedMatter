@@ -133,9 +133,10 @@ not dimension-independent transport invariants. `LeanCondensedMatter.Math.Analys
 owns the reusable constant/first/second harmonic
 coefficient decomposition and ordinary full-angle cancellation laws. `Transport.Analysis.PolarFourier`
 consumes the same coefficient data for phase-weighted radial-axis reduction while keeping the
-zeroth, first-cosine, and second-cosine kernels explicit. Model layers supply coefficient values;
-Model-independent Pauli algebra belongs to `LinearAlgebra.Matrix.Pauli`; propagator data and
-physical radial normalizations remain model-owned. The opt-in mathematical
+zeroth, first-cosine, and second-cosine kernels explicit. Model layers supply coefficient values.
+`LinearAlgebra.Matrix.Pauli` owns the Pauli matrix algebra.
+`Math.Analysis.Fourier.PauliHarmonics` integrates the polar Pauli sandwich and its trace
+over a full turn, including the factor `2π`. Models supply propagator data and radial normalization. The opt-in mathematical
 modules `LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative`, `Primitive`, and
 `ImproperLimit` own uniform angular bounds, finite radial differentiation, integration by parts,
 and conditional improper limits without a physical momentum measure.
@@ -400,9 +401,16 @@ between these regularizations.
   fixed-point problem. Neither is the exact self-energy by definition.
   See the [centered expansion](../roadmaps/transport.md#proved-disorder-chain)
   and [dissipative branch](../roadmaps/impurity-vertex-correction.md#scba-boundary).
-- **Vertices.** `Disorder.Ladder` resums a bounded linear map on the space
-  where `I − L` is invertible. An invariant subspace such as the in-plane
-  Pauli coefficients needs its own inverse, not one on the full space.
+- **Vertices.** `Disorder.Ladder` constructs the finite second-moment ladder map.
+  `Math.OperatorTheory.AffineFixedPoint` bounds the error of any trial vertex
+  by its residual for a strict contraction. A closed rotation block on two
+  vectors already gives a solution for a source in that pair when its shifted
+  determinant is nonzero. Uniqueness in the ambient space is a separate question.
+  `Math.OperatorTheory.MatrixInverse` uses Mathlib's `map_ringInverse` to identify
+  matrix and operator inverses for any finite index type, including singular
+  shifts. Their zero value there need not solve the affine equation.
+  `Disorder.InPlaneLadder` owns the isotropic first-column formulas and the
+  transverse expansion used for the two in-plane current directions.
   The Ward section of `Disorder.SCBA` couples a charge insertion to the same self-consistent
   second moment; [homogeneous consistency](../roadmaps/impurity-vertex-correction.md#conservation-bridge)
   does not establish a diffusion pole.
@@ -527,8 +535,10 @@ Středa remainder merely to obtain a radial logarithmic primitive. The RR/AA
 same-side remainder stays in its own response-specific module.
 
 `Disorder.Vertex.BornDyson.DressedCurrent` owns the source-indexed dressed current,
-its source evaluations, and its fixed-disorder zero-broadening insertion. Continuity of the in-plane coefficient action belongs to `Transport.Disorder.InPlaneLadder`;
-the Pauli current realization belongs to `Model.Operator`.
+its source evaluations, and its fixed-disorder zero-broadening insertion.
+`Transport.Disorder.InPlaneLadder` derives continuity of the solved vector from
+`Matrix.continuous_planarRotationBlock` and Mathlib’s `continuousAt_matrix_inv`.
+The Pauli current realization belongs to `Model.Operator`.
 Středa trace adapters consume these results; the same-side remainder and conductivity normalization
 remain separate.
 

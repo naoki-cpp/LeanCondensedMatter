@@ -2,7 +2,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.Math.Algebra.QCommutator
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderExchange
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
@@ -82,13 +82,8 @@ theorem completedAnticomm_operator_operator
     ScalarExchange.qCommutator (-1 : ℂ) (operator C) (operator D) =
       Common.FieldLabel.exchangeValue .fermion C D •
         ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := by
-  cases C <;> cases D <;>
-    simp only [operator, Common.FieldLabel.ladderOperator, completedAnticomm_create_create,
-      completedAnticomm_create_annihilate, completedAnticomm_annihilate_create,
-      completedAnticomm_annihilate_annihilate, Common.FieldLabel.exchangeValue,
-      Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_neg,
-      ite_smul, one_smul, zero_smul]
-
+  simpa only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one] using!
+    completedExchangeAlgebra.qCommutator_ladderOperator C D
 
 /-- Right-associated bounded product of completed thermal ladder operators. -/
 noncomputable def operatorProduct (l : List (Common.FieldLabel Mode)) :

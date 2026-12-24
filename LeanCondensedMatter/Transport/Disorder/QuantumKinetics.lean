@@ -68,8 +68,8 @@ theorem average_configuration_lie
     change ensemble.baseHamiltonian.1 + V ω - ensemble.baseHamiltonian.1 = V ω
     abel
   have h := LinearMap.finiteWeightedSum_bilinear_eq_mean_add_centered
-    (fun ω => (ensemble.probability ω : ℂ))
-    (by exact_mod_cast ensemble.probability_sum) B K X
+    (fun ω => (ensemble.law.weights ω : ℂ))
+    (by exact_mod_cast ensemble.law.total_of_fintype) B K X
   change ensemble.average (fun ω => K ω * X ω - X ω * K ω) =
     (ensemble.average K * ensemble.average X - ensemble.average X * ensemble.average K) +
       ensemble.average (fun ω =>
@@ -99,7 +99,7 @@ theorem hasDerivAt_average_of_vonNeumann
   have hd : HasDerivAt (fun s => ensemble.average (fun ω => X ω s))
       (ensemble.average (fun ω => c • F ω)) t := by
     simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply]
-    exact HasDerivAt.fun_sum (fun ω _ => (hX ω).const_smul (ensemble.probability ω : ℂ))
+    exact HasDerivAt.fun_sum (fun ω _ => (hX ω).const_smul (ensemble.law.weights ω : ℂ))
   change HasDerivAt (fun s => ensemble.average (fun ω => X ω s))
     (ensemble.average (c • F)) t at hd
   simpa only [map_smul, F, ensemble.average_configuration_lie hcentered] using hd
@@ -155,11 +155,11 @@ theorem fluctuation_interactionPicture_eq_initial_add_integral
   intro system g F
   have hcont (ξ : Ω) : Continuous (X ξ) :=
     continuous_iff_continuousAt.2 fun s => (hX s ξ).continuousAt
-  have hmean := LinearMap.continuous_finiteWeightedAverage ensemble.probability X hcont
+  have hmean := LinearMap.continuous_finiteWeightedAverage ensemble.law.weights X hcont
   have hsource : Continuous F := by
     dsimp only [F]
     exact (((commutator ℂ Op (ensemble.impurityPotential ω).1).continuous.comp (hcont ω)).sub
-        (LinearMap.continuous_finiteWeightedAverage ensemble.probability
+        (LinearMap.continuous_finiteWeightedAverage ensemble.law.weights
           (fun ξ s => ⁅(ensemble.impurityPotential ξ).1,
             X ξ s - ensemble.average (fun ζ => X ζ s)⁆)
           (fun ξ => (commutator ℂ Op (ensemble.impurityPotential ξ).1).continuous.comp
@@ -202,13 +202,13 @@ theorem fluctuation_interactionPicture_eq_born_add_remainder
     ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))
   have hcont (ξ : Ω) : Continuous (X ξ) :=
     continuous_iff_continuousAt.2 fun s => (hX s ξ).continuousAt
-  have hm : Continuous m := LinearMap.continuous_finiteWeightedAverage ensemble.probability X hcont
+  have hm : Continuous m := LinearMap.continuous_finiteWeightedAverage ensemble.law.weights X hcont
   have hg (ξ : Ω) : Continuous (g ξ) := (hcont ξ).sub hm
   have hA : Continuous A :=
     ((commutator ℂ Op (ensemble.impurityPotential ω).1).continuous.comp hm).const_smul c
   have hB : Continuous B :=
     (((commutator ℂ Op (ensemble.impurityPotential ω).1).continuous.comp (hg ω)).sub
-      (LinearMap.continuous_finiteWeightedAverage ensemble.probability
+      (LinearMap.continuous_finiteWeightedAverage ensemble.law.weights
         (fun ξ s => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)
         (fun ξ => (commutator ℂ Op (ensemble.impurityPotential ξ).1).continuous.comp (hg ξ)))).const_smul c
   have hsplit (s : ℝ) :
@@ -292,8 +292,7 @@ private theorem norm_average_impurity_lie_le
     (hV : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
     (hY : ∀ ω, ‖Y ω‖ ≤ D) :
     ‖ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, Y ω⁆)‖ ≤ 2 * M * D :=
-  LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
-    ensemble.probability_nonneg ensemble.probability_sum _ _
+  ensemble.law.norm_finiteWeightedAverage_le_of_forall _ _
     (fun ω => norm_lie_le_of_le _ _ (hV ω) (hY ω))
 
 private theorem norm_impurity_source_le
@@ -334,8 +333,7 @@ theorem norm_fluctuation_le_of_common_initial
   let F : ℝ → Op := fun s => c • (⁅(ensemble.impurityPotential ω).1, X ω s⁆ -
     ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))
   have hg (ξ : Ω) (s : ℝ) : ‖g ξ s‖ ≤ 2 * B := by
-    exact LinearMap.norm_sub_finiteWeightedAverage_le_of_forall
-      ensemble.probability ensemble.probability_nonneg ensemble.probability_sum
+    exact ensemble.law.norm_sub_finiteWeightedAverage_le_of_forall
       (fun ζ => X ζ s) 0 B
       (fun ζ => by simpa only [sub_zero] using htrajectory s ζ) ξ
   have hsource (s : ℝ) : ‖E s (F s)‖ ≤ 6 * ‖c‖ * M * B := by
@@ -435,7 +433,7 @@ private theorem finiteTimeRegularizedBornCollisionIntegral_eq_average
       exact (by fun_prop : Continuous (fun τ : ℝ => Complex.exp (-(η : ℂ) * (τ : ℂ)))).smul
         ((continuous_heisenbergEvolution system (ensemble.impurityPotential ω).1).comp continuous_neg)
     exact (((ensemble.bornCollisionLinearMap ω A).continuous.comp hc).const_smul
-      (ensemble.probability ω : ℂ)).intervalIntegrable 0 t
+      (ensemble.law.weights ω : ℂ)).intervalIntegrable 0 t
 
 /-- Exponentially regularized half-line collision integral. This is not
 a claim of existence of the unregularized Markov limit. -/
@@ -458,7 +456,7 @@ theorem regularizedBornCollisionIntegral_eq_integral_kernel
   rw [MeasureTheory.integral_finsetSum]
   · simp only [MeasureTheory.integral_smul]
   · intro ω _
-    let L : Op →L[ℂ] Op := (ensemble.probability ω : ℂ) • ContinuousLinearMap.id ℂ Op
+    let L : Op →L[ℂ] Op := (ensemble.law.weights ω : ℂ) • ContinuousLinearMap.id ℂ Op
     exact L.integrable_comp ((ensemble.bornCollisionLinearMap ω A).integrable_comp
       (integrableOn_backwardHeisenbergLaplaceIntegrand
         ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩ η hη (ensemble.impurityPotential ω).1))
@@ -487,7 +485,7 @@ noncomputable def regularizedBornTransitionRate
     {ι : Type*} [Fintype ι] (hbar η : ℝ) (b : OrthonormalBasis ι ℂ H)
     (energy : ι → ℝ) (m n : ι) : ℝ :=
   regularizedBornRate hbar η (energy m - energy n)
-    (∑ ω, ensemble.probability ω *
+    (∑ ω, ensemble.law.weights ω *
       ‖inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n))‖ ^ 2)
 
 /-- The regularized Born transition weights are nonnegative. -/
@@ -497,7 +495,7 @@ theorem regularizedBornTransitionRate_nonneg
     0 ≤ ensemble.regularizedBornTransitionRate hbar η b energy m n := by
   unfold regularizedBornTransitionRate regularizedBornRate
   exact mul_nonneg (mul_nonneg (by positivity) (Lorentzian.spectralKernel_nonneg _ _ hη))
-    (Finset.sum_nonneg fun ω _ => mul_nonneg (ensemble.probability_nonneg ω) (sq_nonneg _))
+    (Finset.sum_nonneg fun ω _ => mul_nonneg (ensemble.law.weights_nonneg ω) (sq_nonneg _))
 
 /-- At positive width the support of the Born kernel is determined by impurity
 matrix elements on configurations of positive probability, not energy matching.
@@ -507,11 +505,11 @@ theorem regularizedBornTransitionRate_pos_iff
     {ι : Type*} [Fintype ι] (hbar η : ℝ) (hhbar : 0 < hbar) (hη : 0 < η)
     (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ) (m n : ι) :
     0 < ensemble.regularizedBornTransitionRate hbar η b energy m n ↔
-      ∃ ω, 0 < ensemble.probability ω ∧
+      ∃ ω, 0 < ensemble.law.weights ω ∧
         inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n)) ≠ 0 := by
   unfold regularizedBornTransitionRate regularizedBornRate Lorentzian.spectralKernel
   rw [mul_pos_iff_of_pos_left (by positivity), Finset.sum_pos_iff_of_nonneg
-    (fun ω _ => mul_nonneg (ensemble.probability_nonneg ω) (sq_nonneg _))]
+    (fun ω _ => mul_nonneg (ensemble.law.weights_nonneg ω) (sq_nonneg _))]
   simp only [Finset.mem_univ, true_and, mul_pos_iff, not_lt_of_ge
     (sq_nonneg (_ : ℝ)), and_false, or_false, sq_pos_iff, norm_ne_zero_iff]
 
@@ -751,7 +749,7 @@ theorem inner_regularizedBornCollisionIntegral_diag
     simp only [ContinuousLinearMap.coe_coe, hsym.apply_clm] at hc
     rw [← hc, Complex.mul_conj, Complex.normSq_eq_norm_sq]
   change ((1 / hbar ^ 2 : ℝ) : ℂ) *
-      ((ensemble.probability ω : ℂ) * (inner ℂ (b m) (V (b n)) *
+      ((ensemble.law.weights ω : ℂ) * (inner ℂ (b m) (V (b n)) *
         inner ℂ (b n) (V (b m)))) *
       (((2 * Lorentzian.spectralKernel x η : ℝ) : ℂ) *
         ((occupation m : ℂ) - (occupation n : ℂ))) = _
@@ -845,7 +843,7 @@ theorem tendsto_finiteTimeRegularizedBornCollisionIntegral
           ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩ η hη (ensemble.impurityPotential ω).1))
       Filter.tendsto_id
   exact tendsto_const_nhds.smul
-    (LinearMap.tendsto_finiteWeightedAverage ensemble.probability hω)
+    (LinearMap.tendsto_finiteWeightedAverage ensemble.law.weights hω)
 
 /-- If the earlier mean operator is reconstructed by free backward
 evolution of its present value, the time-nonlocal Born scattering term
@@ -966,8 +964,7 @@ theorem norm_bornScatteringTerm_sub_le
       (f := fun s => E s ⁅(ensemble.impurityPotential ω).1, d s⁆) (fun s hs => by
         simp only [E, norm_heisenbergEvolution]
         exact norm_lie_le_of_le _ _ (hpotential ω) (hD s hs))
-  have havg := LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
-    ensemble.probability_nonneg ensemble.probability_sum (F d)
+  have havg := ensemble.law.norm_finiteWeightedAverage_le_of_forall (F d)
     (2 * M * ((2 * M * D) * |t|)) hbound
   calc
     _ ≤ ‖c‖ * (‖c‖ * (2 * M * ((2 * M * D) * |t|))) :=
@@ -1015,7 +1012,7 @@ theorem norm_deriv_average_sub_born_le
   rw [hd.deriv, add_sub_cancel_left]
   let B := ‖X₀‖
   have hB : 0 ≤ B := norm_nonneg _
-  have hM : 0 ≤ M := ensemble.uniformPotentialBound_nonneg M hpotential
+  have hM : 0 ≤ M := (norm_nonneg _).trans (hpotential ensemble.law.nonempty.some)
   let D : ℝ := 6 * ‖c‖ * M * B * |t|
   have hg (ξ : Ω) (s : ℝ) (hs : s ∈ Set.uIoc 0 t) : ‖g ξ s‖ ≤ D := by
     have hm : min 0 t ≤ s ∧ s ≤ max 0 t := Set.uIoc_subset_uIcc hs
@@ -1073,9 +1070,9 @@ theorem norm_average_sub_free_backward_le
     ⁅(ensemble.impurityPotential ξ).1, g ξ u⁆)
   have hcont (ξ : Ω) : Continuous (X ξ) :=
     continuous_iff_continuousAt.2 fun u => (hX u ξ).continuousAt
-  have hm : Continuous m := LinearMap.continuous_finiteWeightedAverage ensemble.probability X hcont
+  have hm : Continuous m := LinearMap.continuous_finiteWeightedAverage ensemble.law.weights X hcont
   have hF : Continuous F :=
-    (LinearMap.continuous_finiteWeightedAverage ensemble.probability
+    (LinearMap.continuous_finiteWeightedAverage ensemble.law.weights
       (fun ξ u => ⁅(ensemble.impurityPotential ξ).1, g ξ u⁆)
       (fun ξ => (commutator ℂ Op (ensemble.impurityPotential ξ).1).continuous.comp
         ((hcont ξ).sub hm))).const_smul c
@@ -1087,7 +1084,7 @@ theorem norm_average_sub_free_backward_le
         simpa only [system, m, g, F, c, smul_add] using
           ensemble.hasDerivAt_average_of_vonNeumann hcentered hbar X u (hX u)) hi
     rw [show E t (m t) = _ from h, add_sub_cancel_left]
-  have hM : 0 ≤ M := ensemble.uniformPotentialBound_nonneg M hpotential
+  have hM : 0 ≤ M := (norm_nonneg _).trans (hpotential ensemble.law.nonempty.some)
   let C : ℝ := 12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t
   have hbound (u : ℝ) (hu : u ∈ Set.uIoc s t) : ‖E u (F u)‖ ≤ C := by
     rw [Set.uIoc_of_le hst] at hu
@@ -1140,7 +1137,7 @@ theorem norm_deriv_average_add_collisionIntegral_le
   let E := heisenbergEvolution (freePropagatorGroup system)
   let n : ℝ → Op := fun s => E (t - s) (m t)
   let D : ℝ := 12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t ^ 2
-  have hm : Continuous m := LinearMap.continuous_finiteWeightedAverage ensemble.probability X
+  have hm : Continuous m := LinearMap.continuous_finiteWeightedAverage ensemble.law.weights X
     (fun ξ => continuous_iff_continuousAt.2 fun s => (hX s ξ).continuousAt)
   have hn : Continuous n := (continuous_heisenbergEvolution system (m t)).comp
     (continuous_const.sub continuous_id)

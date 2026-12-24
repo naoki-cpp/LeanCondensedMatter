@@ -5,7 +5,6 @@ import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.Algebra.BigOperators.ModEq
 import Lean.Elab.Tactic.Omega
-import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -170,20 +169,15 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq
     Nat.ModEq n
       (σ.orderedBlockInversionCount blockOrder)
       (τ.orderedBlockInversionCount blockOrder) := by
-  classical
   unfold FamilySlotShuffleTo.orderedBlockInversionCount
-  refine Nat.ModEq.sum (n := n) ?_
-  intro ij hij
-  simp only [Finset.mem_offDiag] at hij
-  by_cases hlt : blockOrder ij.1 < blockOrder ij.2
-  · simp only [hlt, ite_eq_left]
-    exact h ij.1 ij.2 hij.2.2
-  · simp only [hlt, ite_false]
-    exact Nat.ModEq.refl 0
+  refine Nat.ModEq.sum fun ij hij => ?_
+  split_ifs
+  · exact h _ _ (Finset.mem_offDiag.mp hij).2.2
+  · exact Nat.ModEq.refl 0
 
-/-- A selected prefix determines the inversion count modulo a common divisor of the
-remaining fiber sizes, provided each remaining fiber compares uniformly with each
-slot of another block. -/
+/-- Deleting fibers whose sizes are divisible by `n` preserves inversion counts modulo
+`n` if each fiber compares uniformly with each slot of every other block and the
+retained slots keep their cross-block order. The deleted fibers may be interleaved. -/
 theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card
     [Fintype ι] {size ext : ι → ℕ} {total totalExt : ℕ}
     {V : ι → Type*} {L : ∀ i, V i → Type*}
@@ -196,55 +190,42 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card
     (hext : ∀ i j, i ≠ j → ∀ p q,
       (σ.slotEquiv ⟨j, e j (.inl q)⟩ < σ.slotEquiv ⟨i, e i (.inl p)⟩) ↔
         τ.slotEquiv ⟨j, q⟩ < τ.slotEquiv ⟨i, p⟩)
-    (hprefix : ∀ i j (p : Fin (ext i)) (v : V j) (q : L j v),
-      σ.slotEquiv ⟨i, e i (.inl p)⟩ < σ.slotEquiv ⟨j, e j (.inr ⟨v, q⟩)⟩)
-    (hint : ∀ i j, i ≠ j → ∀ (v : V i) (w : V j) (p r : L i v) (q : L j w),
-      (σ.slotEquiv ⟨j, e j (.inr ⟨w, q⟩)⟩ < σ.slotEquiv ⟨i, e i (.inr ⟨v, p⟩)⟩) ↔
-      (σ.slotEquiv ⟨j, e j (.inr ⟨w, q⟩)⟩ < σ.slotEquiv ⟨i, e i (.inr ⟨v, r⟩)⟩)) :
+    (huniform : ∀ i j, i ≠ j → ∀ (v : V i) (p r : L i v) (q : Fin (size j)),
+      (σ.slotEquiv ⟨j, q⟩ < σ.slotEquiv ⟨i, e i (.inr ⟨v, p⟩)⟩) ↔
+      (σ.slotEquiv ⟨j, q⟩ < σ.slotEquiv ⟨i, e i (.inr ⟨v, r⟩)⟩)) :
     Nat.ModEq n (σ.orderedBlockInversionCount order) (τ.orderedBlockInversionCount order) := by
   classical
   let : ∀ i, Fintype (V i) := fun i => Fintype.ofFinite (V i)
+  have dropFiber (i : ι) (f : Fin (size i) → ℕ)
+      (hf : ∀ v (p r : L i v), f (e i (.inr ⟨v, p⟩)) = f (e i (.inr ⟨v, r⟩))) :
+      Nat.ModEq n (∑ p, f p) (∑ p, f (e i (.inl p))) := by
+    rw [← Equiv.sum_comp (e i) f, Fintype.sum_sum_type]
+    have hd : n ∣ ∑ x : Σ v : V i, L i v, f (e i (.inr x)) := by
+      refine Fintype.dvd_sum_equiv_sigma_of_dvd_card (Equiv.refl _) _ ?_ (hcard i)
+      rintro ⟨v, p⟩ ⟨w, r⟩ h
+      change v = w at h
+      subst w
+      exact hf v p r
+    unfold Nat.ModEq
+    rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hd, add_zero, Nat.mod_mod]
   apply σ.orderedBlockInversionCount_modEq τ order
   intro i j hij
   rw [σ.blockInversionCount_of_ne hij, τ.blockInversionCount_of_ne hij]
-  let f (p : Fin (ext i) ⊕ (Σ v : V i, L i v))
-      (q : Fin (ext j) ⊕ (Σ w : V j, L j w)) : ℕ :=
-    if σ.slotEquiv ⟨j, e j q⟩ < σ.slotEquiv ⟨i, e i p⟩ then 1 else 0
-  have hsum :
-      (∑ p : Fin (size i), ∑ q : Fin (size j),
-        if σ.slotEquiv ⟨j, q⟩ < σ.slotEquiv ⟨i, p⟩ then (1 : ℕ) else 0) =
-        ∑ p, ∑ q, f p q := by
-    rw [← Equiv.sum_comp (e i)]
-    apply Finset.sum_congr rfl
-    intro p _
-    exact (Equiv.sum_comp (e j) _).symm
-  rw [hsum, Fintype.sum_sum_type]
-  have hselected :
-      (∑ p : Fin (ext i), ∑ q, f (.inl p) q) =
-        ∑ p : Fin (ext i), ∑ q : Fin (ext j),
-          if τ.slotEquiv ⟨j, q⟩ < τ.slotEquiv ⟨i, p⟩ then (1 : ℕ) else 0 := by
-    apply Finset.sum_congr rfl
-    intro p _
-    rw [Fintype.sum_sum_type]
-    have hz : (∑ q : Σ w : V j, L j w, f (.inl p) (.inr q)) = 0 := by
-      apply Finset.sum_eq_zero
-      rintro ⟨w, q⟩ _
-      exact ite_eq_right (not_lt_of_ge (le_of_lt (hprefix i j p w q)))
-    rw [hz, add_zero]
-    exact Finset.sum_congr rfl fun q _ => if_congr (hext i j hij p q) rfl rfl
-  have hremaining : n ∣ ∑ p : Σ v : V i, L i v, ∑ q, f (.inr p) q := by
-    refine Fintype.dvd_sum_equiv_sigma_of_dvd_card (Equiv.refl _) _ ?_ (hcard i)
-    rintro ⟨v, p⟩ ⟨w, r⟩ h
-    change v = w at h
-    subst w
-    apply Finset.sum_congr rfl
-    intro q _
-    rcases q with q | ⟨w, q⟩
-    · simp only [f, hprefix j i q v p, hprefix j i q v r, ite_true]
-    · exact if_congr (hint i j hij v w p r q) rfl rfl
-  rw [hselected]
-  unfold Nat.ModEq
-  rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hremaining, add_zero, Nat.mod_mod]
+  let f (p : Fin (size i)) (q : Fin (size j)) : ℕ :=
+    if σ.slotEquiv ⟨j, q⟩ < σ.slotEquiv ⟨i, p⟩ then 1 else 0
+  refine (dropFiber i (fun p => ∑ q, f p q) ?_).trans ?_
+  · exact fun v p r => Finset.sum_congr rfl fun q _ =>
+      if_congr (huniform i j hij v p r q) rfl rfl
+  refine Nat.ModEq.sum fun p _ => ?_
+  let a := e i (.inl p)
+  refine (dropFiber j (f a) ?_).trans ?_
+  · intro w q r
+    have hne (b : Fin (size j)) : σ.slotEquiv ⟨j, b⟩ ≠ σ.slotEquiv ⟨i, a⟩ :=
+      σ.slotEquiv.injective.ne (fun h => hij (congrArg Sigma.fst h).symm)
+    have h := not_congr (huniform j i hij.symm w q r a)
+    simp only [not_lt, le_iff_lt_or_eq, hne, or_false] at h
+    exact if_congr h rfl rfl
+  simp only [f, a, hext i j hij, Nat.ModEq]
 
 /-- Transport the total ordered inter-block inversion count along a block equivalence
 preserving pairwise inversion counts and the chosen block order. The ambient slot
@@ -304,12 +285,10 @@ theorem FamilySlotShuffleTo.blockInversionCount_add_swap
   rw [shuffle.blockInversionCount_of_ne hij,
     shuffle.blockInversionCount_of_ne hij.symm]
   conv_lhs => rhs; rw [Finset.sum_comm]
-  rw [← Finset.sum_add_distrib]
+  simp_rw [← Finset.sum_add_distrib]
   calc
     _ = ∑ _p : Fin (size i), ∑ _q : Fin (size j), (1 : ℕ) := by
-      refine Finset.sum_congr rfl fun p _ => ?_
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun q _ => ?_
+      refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
       have hne : shuffle.slotEquiv ⟨i, p⟩ ≠ shuffle.slotEquiv ⟨j, q⟩ :=
         shuffle.slotEquiv.injective.ne (fun h => hij (congrArg Sigma.fst h))
       rcases lt_or_gt_of_ne hne with hlt | hlt <;> simp [hlt, asymm hlt]

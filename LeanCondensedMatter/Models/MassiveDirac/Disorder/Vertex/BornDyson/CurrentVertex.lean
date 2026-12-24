@@ -47,7 +47,7 @@ open scoped Interval
 /-- Complete full-angle finite-`η` Born-Dyson retarded-advanced in-plane rung vector. -/
 def finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector
     (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) : Fin 2 → ℂ :=
-  pauliRungAngularCoefficient
+  integratedPauliSandwichCoefficients
     (finiteCutoffContinuumBornDysonScalarCoefficient
       .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)
     (finiteCutoffContinuumBornDysonScalarCoefficient
@@ -90,7 +90,7 @@ theorem finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction_e
   unfold finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector
   simp_rw [finiteCutoffContinuumBornDysonGreenOperator_polar_eq]
-  rw [integral_inPlanePauliRung]
+  rw [integral_polarPauliOperator_inPlane_sandwich]
 
 /-! ## Common denominator form -/
 
@@ -144,7 +144,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_deno
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
       Matrix.planarRotationBlock,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
-      pauliRungAngularCoefficient, pauliSandwichInPlaneCoefficients,
+      integratedPauliSandwichCoefficients, pauliSandwichInPlaneCoefficients,
       finiteCutoffContinuumBornDysonScalarCoefficient,
       finiteCutoffContinuumBornDysonPauliCoefficient, InternalSpace.pauliAxisComponent,
       mul_inv_rev] <;>
@@ -205,7 +205,7 @@ theorem finiteCutoffContinuumBornDysonLadderSolvedVector_zero_disorder
   fin_cases output <;>
     simp [finiteCutoffContinuumBornDysonLadderSolvedVector,
       finiteCutoffContinuumBornDysonCurrentRungVector,
-      inPlaneLadderSolvedVector, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.det_one_sub_planarRotationBlock]
 
 end
