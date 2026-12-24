@@ -278,7 +278,10 @@ slot relabeling and increasing standardization, using the finite-slot equivalenc
   into three interaction segments; an interaction tied with a cut goes after the corresponding
   external event.
 
-`MixedTimePairing` transports both endpoints between fixed and mixed-time leg orders.
+[MixedTimePairing](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/MixedTimePairing.lean) transports both endpoints
+between fixed and mixed-time leg orders over any linearly ordered timestamp type.
+[Components](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/MixedTimePairing/Components.lean) restricts this transport
+to connected components and factors the relative permutation sign.
 Injective interaction times guarantee equality of mixed-time pairings after any
 slot relabeling. With ties, the relabeling can change their order; in general the
 pairing must be transported along the induced permutation of leg positions.

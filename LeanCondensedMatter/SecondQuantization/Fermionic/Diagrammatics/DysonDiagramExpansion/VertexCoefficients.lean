@@ -2,7 +2,7 @@ import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
 import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedFields
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexProduct
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude

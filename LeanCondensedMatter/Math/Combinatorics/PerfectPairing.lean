@@ -3,6 +3,7 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
@@ -16,6 +17,7 @@ set_option linter.style.header false
 
 Fixed-point-free involutions on arbitrary types, normalized pairs on finite ordered types,
 matching and pairing evaluation, restriction and reindexing, component decompositions,
+mixed-time transport,
 crossing parity, and first-pair deletion and insertion.
 For crossing-weighted permutation sums, import `Combinatorics.Permutation.PairingBridge`.
 -/
