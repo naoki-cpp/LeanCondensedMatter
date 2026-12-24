@@ -22,17 +22,6 @@ open MeasureTheory Filter
 open scoped Topology
 open AngularHarmonics
 
-private theorem circleMean_const' (c : ℝ) : circleMean (fun _ => c) = c := by
-  unfold circleMean
-  rw [intervalIntegral.integral_const]
-  simp only [sub_zero, smul_eq_mul]
-  field_simp [Real.pi_ne_zero]
-
-private theorem circleMean_mul' (c : ℝ) (f : ℝ → ℝ) :
-    circleMean (fun θ => c * f θ) = c * circleMean f := by
-  unfold circleMean
-  rw [intervalIntegral.integral_const_mul, mul_div_assoc]
-
 private theorem circleMean_mono' {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
     (h : ∀ θ, f θ ≤ g θ) : circleMean f ≤ circleMean g := by
   unfold circleMean
@@ -43,17 +32,9 @@ private theorem circleMean_mono' {f g : ℝ → ℝ} (hf : Continuous f) (hg : C
 private theorem circleCollision_uniform (r : ℝ) (f : ℝ → ℝ) (hf : Continuous f)
     (hp : Function.Periodic f (2 * Real.pi)) (φ : ℝ) :
     circleCollision (fun _ => r) f φ = r * (circleMean f - f φ) := by
-  rw [circleCollision_eq_gain_sub _ _ continuous_const hf, circleMean_const']
-  unfold circleGain
-  rw [circleMean_mul']
-  have h : circleMean (fun θ => f (φ + θ)) = circleMean f := by
-    simp only [add_comm φ]
-    unfold circleMean
-    rw [intervalIntegral.integral_comp_add_right]
-    congr 1
-    rw [zero_add, add_comm (2 * Real.pi) φ]
-    simpa only [zero_add] using hp.intervalIntegral_add_eq φ 0
-  rw [h, mul_sub]
+  rw [circleCollision_eq_gain_sub _ _ continuous_const hf, circleGain, circleMean_const_mul,
+    show circleMean (fun _ => r) = r by simpa using circleMean_affineCosine r 0]
+  simp only [add_comm φ, circleMean_comp_add_right hp, mul_sub]
 
 private theorem shellDen_pos (a b θ : ℝ) (ha : 0 < a) :
     0 < a ^ 2 + b ^ 2 * Real.cos θ ^ 2 :=
@@ -90,7 +71,7 @@ theorem circleStreamingMoment_bounds (a b : ℝ) (ha : 0 < a) :
       rw [one_div, mul_comm (a ^ 2)⁻¹, ← div_eq_mul_inv]
       exact div_le_div_of_nonneg_left (sq_nonneg _)
         (sq_pos_of_pos ha) (le_add_of_nonneg_right (mul_nonneg (sq_nonneg _) (sq_nonneg _))))
-  rw [circleMean_mul', hc] at h₁ h₂
+  rw [circleMean_const_mul, hc] at h₁ h₂
   have ha₂ := (sq_pos_of_pos ha).ne'
   have hab₂ : a ^ 2 + b ^ 2 ≠ 0 :=
     (add_pos_of_pos_of_nonneg (sq_pos_of_pos ha) (sq_nonneg b)).ne'
@@ -143,27 +124,22 @@ theorem uniformCircleDensityResponse_realization (r s b : ℝ) (hr : 0 < r) (hs 
       dsimp [f, d]
       field_simp [hd θ, ha.ne']
       ring]
-    rw [circleMean_mul', AngularHarmonics.circleMean_linearCombination 1 (-b ^ 2)
+    rw [circleMean_const_mul, AngularHarmonics.circleMean_linearCombination 1 (-b ^ 2)
       (f := fun _ => (1 : ℝ)) (g := fun θ => Real.cos θ ^ 2 / d θ)
       (continuous_const.intervalIntegrable _ _)
       ((Continuous.div (by fun_prop) df hd).intervalIntegrable _ _)]
     change (1 + r * M) / a * (1 * circleMean (fun _ => (1 : ℝ)) + (-b ^ 2) * K) = M
-    rw [circleMean_const']
+    rw [show circleMean (fun _ => (1 : ℝ)) = 1 by simpa using circleMean_affineCosine 1 0]
     field_simp [ha.ne']
     dsimp [a]
     linear_combination -hM
   have mg : circleMean g = 0 := by
-    have htrans : circleMean (fun θ => g (θ + Real.pi)) = circleMean g := by
-      unfold circleMean
-      rw [intervalIntegral.integral_comp_add_right]
-      congr 1
-      rw [zero_add, add_comm (2 * Real.pi) Real.pi]
-      simpa only [zero_add] using pg.intervalIntegral_add_eq Real.pi 0
+    have htrans := circleMean_comp_add_right pg Real.pi
     have hneg (θ : ℝ) : g (θ + Real.pi) = (-1) * g θ := by
       simp only [g, d, Real.cos_add_pi, neg_sq]
       ring
     simp_rw [hneg] at htrans
-    rw [circleMean_mul'] at htrans
+    rw [circleMean_const_mul] at htrans
     linarith
   refine ⟨f, g, hf, hg, pf, pg, mf, mg, ?_, ?_⟩
   · intro θ
