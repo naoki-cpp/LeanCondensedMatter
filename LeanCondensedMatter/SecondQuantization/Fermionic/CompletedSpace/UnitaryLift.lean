@@ -57,12 +57,8 @@ theorem completedExterior_create (v : Common.CompletedFock Mode)
     (x : AlgebraicFock (Common.CompletedFock Mode)) :
     completedExterior (AlgebraicFock.create _ v x) =
       completedCreateField v (completedExterior x) := by
-  change completedExteriorRepresentation (ExteriorAlgebra.ι ℂ v * x) _ = _
-  rw [map_mul]
-  change completedExteriorRepresentation (ExteriorAlgebra.ι ℂ v)
-    (completedExterior x) = _
-  rw [show completedExteriorRepresentation (ExteriorAlgebra.ι ℂ v) =
-    completedCreateField v from ExteriorAlgebra.lift_ι_apply ℂ _ _ v]
+  simp [AlgebraicFock.create_apply, completedExterior, completedExteriorRepresentation,
+    mul_apply_eq_comp]
 
 private theorem completedExterior_annihilate (v : Common.CompletedFock Mode)
     (x : AlgebraicFock (Common.CompletedFock Mode)) :
@@ -77,17 +73,13 @@ private theorem completedExterior_annihilate (v : Common.CompletedFock Mode)
       change star (completedCreateField v)
         (completedExterior (AlgebraicFock.create _ w x)) =
           completedExterior (AlgebraicFock.annihilate _ v (AlgebraicFock.create _ w x))
-      rw [completedExterior_create]
-      have hc : AlgebraicFock.annihilate _ v (AlgebraicFock.create _ w x) =
-          inner ℂ v w • x - AlgebraicFock.create _ w (AlgebraicFock.annihilate _ v x) :=
-        AlgebraicFock.annihilateDual_create_apply _ (AlgebraicFock.innerDual _ v) w x
-      rw [hc, map_sub, map_smul, completedExterior_create, ← hx]
-      generalize completedExterior x = ψ
-      have h := congrArg (fun T : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode =>
-        T ψ) (completedAnticomm_adjoint_createField v w)
-      simp only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add, add_apply,
-        mul_apply_eq_comp, smul_apply, ContinuousLinearMap.id_apply] at h
-      exact eq_sub_of_add_eq h
+      simp only [AlgebraicFock.annihilate, LinearMap.comp_apply] at hx ⊢
+      rw [completedExterior_create, AlgebraicFock.annihilateDual_create_apply,
+        map_sub, map_smul, completedExterior_create, ← hx]
+      apply eq_sub_of_add_eq
+      simpa only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add, add_apply,
+        mul_apply_eq_comp, AlgebraicFock.innerDual_apply, smul_apply, ContinuousLinearMap.id_apply] using
+        DFunLike.congr_fun (completedAnticomm_adjoint_createField v w) (completedExterior x)
 
 private theorem inner_completedExterior_create (v : Common.CompletedFock Mode)
     (x y : AlgebraicFock (Common.CompletedFock Mode)) :
@@ -101,9 +93,8 @@ private theorem completedExterior_denseRange :
     DenseRange (completedExterior (Mode := Mode)) := by
   classical
   change Dense (LinearMap.range (completedExterior (Mode := Mode)) : Set (CompletedFockSpace Mode))
-  apply Submodule.dense_iff_topologicalClosure_eq_top.mpr
-  refine top_unique ((Common.completedHilbertBasis (Config := Occupation Mode)).dense_span.ge.trans
-    (Submodule.topologicalClosure_mono (Submodule.span_le.mpr ?_)))
+  refine (Submodule.dense_iff_topologicalClosure_eq_top.mpr
+    (Common.completedHilbertBasis (Config := Occupation Mode)).dense_span).mono (Submodule.span_le.mpr ?_)
   rintro _ ⟨n, rfl⟩
   rw [Common.completedHilbertBasis_apply]
   change ∃ x, completedExterior x = completedBasisState n
@@ -253,12 +244,7 @@ theorem completedFockUnitary_joint_continuous {X : Type*} [TopologicalSpace X]
     | algebraMap a =>
         simp only [completedExterior_algebraMap, map_smul, completedFockUnitary_vacuum]
         exact continuous_const
-    | add x y hx hy =>
-        simp only [map_add]
-        change Continuous
-          ((fun t => completedFockUnitary (e t) (completedExterior x)) +
-            (fun t => completedFockUnitary (e t) (completedExterior y)))
-        exact hx.add hy
+    | add x y hx hy => simpa only [map_add, Pi.add_def] using hx.add hy
     | ι_mul x v hx =>
         change Continuous (fun t =>
           completedFockUnitary (e t) (completedExterior (AlgebraicFock.create _ v x)))
