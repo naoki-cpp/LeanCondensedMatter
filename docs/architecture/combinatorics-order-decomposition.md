@@ -29,8 +29,10 @@ the partition-facing order and shuffle types while sharing the family extraction
 
 `FamilySlotShuffle` owns the order-preserving slot equivalence, finite instances, total-size
 transport, empty-family construction, and the relative ambient permutation `ambientRelabel`.
-It does not define inversion counts or import modular
-arithmetic for those laws.
+It also owns `ownerFiberEquiv`, `card_ownerFiber` and the finite set `blockSlotSet`.
+The block embedding maps the local slots injectively into the ambient slots. Thus
+`mem_blockSlotSet` tests ownership and `card_blockSlotSet` recovers the prescribed size,
+including zero for an empty block. Matching occupied sets imply equal sizes after reindexing.
 
 `Shuffle.FamilySlotShuffleInversions` owns the inter-block inversion counts, their total relative to an
 explicit block order, and modular transport. `Shuffle.FamilySlotShuffleSign` derives relative permutation

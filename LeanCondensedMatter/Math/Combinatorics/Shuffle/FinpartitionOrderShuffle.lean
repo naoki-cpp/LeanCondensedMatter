@@ -1,6 +1,7 @@
+import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fintype.BigOperators
@@ -94,6 +95,13 @@ noncomputable def shuffleOfIncreasingOrderFull {n : ℕ}
     Combinatorics.FamilySlotShuffleTo (fun B : π.parts => (B : Finset (Fin n)).card) n :=
   (Combinatorics.FamilySlotShuffleTo.castTotalEquiv (by simp)) π.shuffleOfIncreasingOrder
 
+/-- An increasing shuffle assigns a slot to the part containing its ambient element. -/
+theorem mem_shuffleOfIncreasingOrder_blockSlotSet [LinearOrder α]
+    (π : Finpartition s) (B : π.parts) (i : Fin s.card) :
+    i ∈ π.shuffleOfIncreasingOrder.blockSlotSet B ↔ (s.orderIsoOfFin rfl i).1 ∈ B.1 := by
+  rw [Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet, Subtype.ext_iff]
+  exact π.part_eq_iff_mem B.2
+
 /-- For a partition of the full `Fin n` family, the canonical increasing
 shuffle occupies precisely the slots belonging to each block. -/
 theorem shuffleOfIncreasingOrderFull_blockSlotSet
@@ -101,29 +109,16 @@ theorem shuffleOfIncreasingOrderFull_blockSlotSet
     (B : π.parts) :
     π.shuffleOfIncreasingOrderFull.blockSlotSet B =
         (B : Finset (Fin n)) := by
-  classical
   let s : Finset (Fin n) := Finset.univ
-  let o : Fin s.card ≃ ↥s := (s.orderIsoOfFin rfl).toEquiv
-  let orders := π.inducedPartOrders o
-  let hcard : s.card = n := by simp [s]
-  have ho (z : ↥s) : Fin.cast hcard (o.symm z) = z.1 := by
-    apply Fin.ext
-    exact Combinatorics.univ_orderIsoOfFin_symm_val rfl z
-  have hslot (i : Fin (B : Finset (Fin n)).card) :
-      π.shuffleOfIncreasingOrderFull.slotEquiv ⟨B, i⟩ =
-        (orders B i).1 := by
-    calc
-      _ = Fin.cast hcard (o.symm (π.equivSigmaParts.symm ⟨B, orders B i⟩)) := rfl
-      _ = (π.equivSigmaParts.symm ⟨B, orders B i⟩).1 := ho _
-      _ = (orders B i).1 := rfl
+  let o := s.orderIsoOfFin rfl
   ext x
-  simp only [Combinatorics.FamilySlotShuffleTo.blockSlotSet, Finset.mem_image,
-    Finset.mem_univ, true_and, hslot]
-  constructor
-  · rintro ⟨i, hi⟩
-    simpa [hi] using (orders B i).2
-  · intro hx
-    exact ⟨(orders B).symm ⟨x, hx⟩, by simp⟩
+  let z : ↥s := ⟨x, Finset.mem_univ x⟩
+  have hx : Fin.cast (Finset.card_fin n).symm x = o.symm z :=
+    Fin.ext (Combinatorics.univ_orderIsoOfFin_symm_val rfl z).symm
+  rw [shuffleOfIncreasingOrderFull, Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet,
+    Combinatorics.FamilySlotShuffleTo.owner_castTotalEquiv, hx,
+    ← Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet, mem_shuffleOfIncreasingOrder_blockSlotSet]
+  exact (congrArg (fun y : ↥s => y.1 ∈ B.1) (o.apply_symm_apply z)).to_iff
 
 /-- In the canonical increasing shuffle, block inversions are precisely inversions of the ambient labels. -/
 theorem shuffleOfIncreasingOrder_blockInversionCount [LinearOrder α]
@@ -138,22 +133,18 @@ theorem shuffleOfIncreasingOrder_blockInversionCount [LinearOrder α]
   let emb : Fin S.card ↪ α :=
     ⟨fun i => (o i).1, fun i j h => o.injective (Subtype.ext h)⟩
   let idx := σ.shuffleOfIncreasingOrder.blockSlotSet
-  let orders := σ.inducedPartOrders o.toEquiv
   have hmem (T : σ.parts) : (idx T).map emb = (T : Finset α) := by
-    have hslot (j : Fin (T : Finset α).card) :
-        emb (σ.shuffleOfIncreasingOrder.slotEquiv ⟨T, j⟩) = (orders T j).1 := by
-      change (o (o.symm (σ.equivSigmaParts.symm ⟨T, orders T j⟩))).1 = _
-      rw [o.apply_symm_apply]
-      rfl
     ext x
-    simp only [idx, Combinatorics.FamilySlotShuffleTo.blockSlotSet,
-      Finset.mem_map, Finset.mem_image, Finset.mem_univ, true_and]
+    rw [Finset.mem_map]
     constructor
-    · rintro ⟨_, ⟨j, rfl⟩, rfl⟩
-      rw [hslot]
-      exact (orders T j).2
+    · rintro ⟨i, hi, rfl⟩
+      exact (σ.mem_shuffleOfIncreasingOrder_blockSlotSet T i).mp hi
     · intro hx
-      exact ⟨_, ⟨(orders T).symm ⟨x, hx⟩, rfl⟩, by simp [hslot]⟩
+      let y : ↥S := ⟨x, σ.le T.2 hx⟩
+      have hy : emb (o.symm y) = x := congrArg Subtype.val (o.apply_symm_apply y)
+      refine ⟨o.symm y, (σ.mem_shuffleOfIncreasingOrder_blockSlotSet T _).mpr ?_, hy⟩
+      change emb (o.symm y) ∈ T.1
+      rwa [hy]
   have horder (i j : Fin S.card) : emb j < emb i ↔ j < i := o.lt_iff_lt
   rw [σ.shuffleOfIncreasingOrder.blockInversionCount_eq_sum_blockSlotSet hCD]
   calc

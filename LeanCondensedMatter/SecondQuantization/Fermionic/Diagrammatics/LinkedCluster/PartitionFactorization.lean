@@ -1,8 +1,8 @@
 import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components
@@ -220,8 +220,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
   refine (Fintype.prod_sum weight).symm.trans ?_
   refine Finset.prod_congr rfl fun B _ => ?_
   have hsize : (S ∩ τ.blockSlotSet B).card = size B := by
-    simp only [S, Finset.univ_inter, FamilySlotShuffleTo.blockSlotSet,
-      Finset.card_image_of_injective _ (τ.strictMono B).injective, Finset.card_univ, Fintype.card_fin]
+    simp [S]
   conv_rhs => rw [← hsize]
   refine Eq.trans ?_ (sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
     (fun d : {d : WickDiagram Mode r (B.1.card / 2)

@@ -1,6 +1,10 @@
+import Mathlib.Logic.Embedding.Basic
 import Mathlib.Logic.Equiv.Prod
 import Mathlib.Logic.Equiv.Sum
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Finset.Card
+import Mathlib.Data.Finset.Image
+import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Data.Fintype.Sigma
@@ -137,6 +141,47 @@ def FamilySlotShuffleTo.ownerFiberEquiv
     (σ : FamilySlotShuffleTo size total) (i : ι) :
     {v : Fin total // σ.owner v = i} ≃ Fin (size i) :=
   (σ.slotEquiv.symm.subtypeEquiv (fun _ => Iff.rfl)).trans (Equiv.sigmaSubtype i)
+
+open Classical in
+/-- Every shuffle has exactly the prescribed number of ambient slots
+owned by each block, including empty blocks. -/
+theorem FamilySlotShuffleTo.card_ownerFiber
+    {size : ι → ℕ} {total : ℕ}
+    (σ : FamilySlotShuffleTo size total) (i : ι) :
+    Fintype.card {v : Fin total // σ.owner v = i} = size i := by
+  classical
+  simpa using Fintype.card_congr (σ.ownerFiberEquiv i)
+
+/-- The actual ambient positions occupied by one block of a finite-family
+shuffle. This set is independent of how the block's local slots are named. -/
+def FamilySlotShuffleTo.blockSlotSet
+    {size : ι → ℕ} {total : ℕ}
+    (shuffle : FamilySlotShuffleTo size total) (i : ι) :
+    Finset (Fin total) :=
+  Finset.univ.map ((Function.Embedding.sigmaMk (β := fun j => Fin (size j)) i).trans
+    shuffle.slotEquiv.toEmbedding)
+
+@[simp]
+theorem FamilySlotShuffleTo.card_blockSlotSet {size : ι → ℕ} {total : ℕ}
+    (σ : FamilySlotShuffleTo size total) (i : ι) :
+    (σ.blockSlotSet i).card = size i := by
+  rw [FamilySlotShuffleTo.blockSlotSet, Finset.card_map, Finset.card_fin]
+
+/-- A slot belongs to the occupied set of its unique shuffle owner. -/
+theorem FamilySlotShuffleTo.mem_blockSlotSet
+    {size : ι → ℕ} {total : ℕ}
+    (σ : FamilySlotShuffleTo size total) (i : ι) (v : Fin total) :
+    v ∈ σ.blockSlotSet i ↔ σ.owner v = i := by
+  simp only [FamilySlotShuffleTo.blockSlotSet, Finset.mem_map, Finset.mem_univ, true_and]
+  obtain ⟨⟨j, p⟩, rfl⟩ := σ.slotEquiv.surjective v
+  rw [σ.owner_slotEquiv]
+  constructor
+  · rintro ⟨q, h⟩
+    exact congrArg Sigma.fst (σ.slotEquiv.injective h).symm
+  · intro h
+    change j = i at h
+    subst j
+    exact ⟨p, rfl⟩
 
 /-- A fixed local owner fiber is relabeled in increasing order by the
 permutation between two order-preserving family shuffles. This is
