@@ -31,7 +31,7 @@ def angularTraceIntegral
     (measured source : Fin 2)
     (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
   ∫ θ in (0 : ℝ)..(2 * Real.pi),
-    finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge
+    surfaceTrace
       measured source e v m (p * Real.cos θ) (p * Real.sin θ)
       probeEnergy broadening disorderStrength hbar pMax
 

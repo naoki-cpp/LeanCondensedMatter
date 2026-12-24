@@ -553,7 +553,7 @@
     "tendsto_quadraticConductivity_sub_swap_sub_bastin",
     "secondMoment_rankOne_of_eigenvectors",
     "finiteSiteBastinHall_fourthOrder_of_site_wick",
-    "two_two_site_pairings_eq_bornDyson_terms_with_residuals",
+    "two_two_site_pairings_eq_terms_with_residuals",
     "finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect",
     "SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
     "Math.Analysis.PowerSeries.AnalyticTaylor",

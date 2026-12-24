@@ -106,13 +106,12 @@ theorem angularTraceIntegral_eq_radialCoefficient
   let aa := angularTrace .advanced .advanced (q • bare)
   have hbridge :
       (fun θ : ℝ =>
-        finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge
+        surfaceTrace
           measured source e v m (p * Real.cos θ) (p * Real.sin θ)
           probeEnergy broadening disorderStrength hbar pMax) =
         fun θ : ℝ => ra θ - (1 / 2 : ℂ) * (rr θ + aa θ) := by
     funext θ
-    unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge
-      sameSideVertexTraceRemainder
+    simp only [surfaceTrace, sameSideVertexTraceRemainder]
     rw [twoGreenVertexTraceKernel_swap_pairs
       (currentOperator source e v) _ (currentOperator measured e v)]
     unfold twoGreenVertexTraceKernel
