@@ -1,16 +1,14 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative
 import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import LeanCondensedMatter.Math.Analysis.ODE
-import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation
+import Mathlib.Data.Matrix.Basic
+import Mathlib.LinearAlgebra.CrossProduct
+import Mathlib.LinearAlgebra.Matrix.Hermitian
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
-
-set_option linter.style.header false
 
 /-!
 # Angular momentum from rotation generators
@@ -79,6 +77,26 @@ theorem cartesianAngularMomentum_commutator (ℏ : ℝ) (axis : Fin 3) :
   rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul,
     ← smul_sub, ← smul_sub, cartesianRotationGenerator_commutator]
 
+/-- The dipole measures the imaginary part of the transverse coherence.
+In particular, every real orbital density matrix has zero OAM. -/
+theorem trace_mul_cartesianAngularMomentum {ρ : Matrix (Fin 3) (Fin 3) ℂ}
+    (hρ : ρ.IsHermitian) (ℏ : ℝ) (axis : Fin 3) :
+    (ρ * cartesianAngularMomentum ℏ axis).trace =
+      ↑(2 * ℏ * (ρ (axis + 2) (axis + 1)).im) := by
+  have hc := hρ.apply (axis + 1) (axis + 2)
+  rw [Complex.star_def] at hc
+  have hs := Complex.sub_conj (ρ (axis + 2) (axis + 1))
+  rw [hc] at hs
+  have hG : cartesianRotationGenerator (R := ℂ) axis =
+      single (axis + 2) (axis + 1) 1 - single (axis + 1) (axis + 2) 1 := by
+    ext i j
+    fin_cases axis <;> fin_cases i <;> fin_cases j <;>
+      simp [cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply]
+  rw [trace_mul_comm, cartesianAngularMomentum, hG, Matrix.smul_mul, sub_mul, trace_smul,
+    trace_sub, trace_single_mul, trace_single_mul, one_smul, one_smul, ← neg_sub, hs]
+  apply Complex.ext <;> simp
+  ring
+
 /-- The dimensionless orbital observable on the real p_x,p_y plane is
 the restriction of the full-angle vector rotation, not the spinor generator
 of a half-angle rotation. -/
@@ -98,82 +116,6 @@ theorem planarOrbitalMatrix_eq_rotationGenerator (i j : Fin 2) :
       (Complex.I * ((1 : ℝ) : ℂ)) • deriv (fun t => cartesianRotation 2 t i.castSucc j.castSucc) 0 := by
   rw [← cartesianAngularMomentum_eq_rotationGenerator]
   simp [planarOrbitalMatrix, cartesianAngularMomentum]
-
-/-! ## Quadrupolar directions of the Cartesian three-orbital representation
-
-The compact real Lie algebra of traceless skew-Hermitian matrices splits
-into real skew matrices and imaginary symmetric traceless matrices.
-The latter directions generate orbital quadrupoles (the traceless part
-of orbital angular position), not spatial rotations. The normalization
-here is dimensionless, with the generator convention at ℏ = 1.
-
-See Han et al., Phys. Rev. Lett. 134, 036305 (2025), and the spin-1
-dipole/quadrupole SU(3) representation in Nat. Commun. 14, 3626 (2023),
-doi:10.1038/s41467-023-39232-8. The Hermitian quadrupole agrees with
-Chen, Zhang and Pu, arXiv:2005.08498, Eq. (S14).
--/
-
-/-- Symmetric trace-free Cartesian tensor direction, multiplied by i
-to give a candidate infinitesimal special-unitary action. -/
-noncomputable def cartesianQuadrupoleDirection (i j : Fin 3) :
-    Matrix (Fin 3) (Fin 3) ℂ :=
-  fun a b => Complex.I * ((1 / 2 : ℂ) *
-    ((if a = i ∧ b = j then 1 else 0) + (if a = j ∧ b = i then 1 else 0)) -
-      (if i = j ∧ a = b then 1 / 3 else 0))
-
-/-- The quadrupolar direction is skew-Hermitian. -/
-theorem cartesianQuadrupoleDirection_conjTranspose (i j : Fin 3) :
-    (cartesianQuadrupoleDirection i j).conjTranspose =
-      -cartesianQuadrupoleDirection i j := by
-  ext a b
-  simp [cartesianQuadrupoleDirection, Matrix.conjTranspose_apply,
-    apply_ite (starRingEnd ℂ), map_ofNat, and_comm, eq_comm, add_comm]
-
-/-- The scalar phase direction has been removed. -/
-theorem cartesianQuadrupoleDirection_trace (i j : Fin 3) :
-    Matrix.trace (cartesianQuadrupoleDirection i j) = 0 := by
-  fin_cases i <;> fin_cases j <;>
-    norm_num [cartesianQuadrupoleDirection, Matrix.trace, Fin.sum_univ_three] <;> ring
-
-/-- Dimensionless orbital quadrupole, defined from the internal Lie direction
-rather than from products of angular momentum. -/
-noncomputable def cartesianOrbitalQuadrupole (i j : Fin 3) :
-    Matrix (Fin 3) (Fin 3) ℂ :=
-  (Complex.I * ((1 : ℝ) : ℂ)) • cartesianQuadrupoleDirection i j
-
-open scoped Matrix.Norms.L2Operator in
-/-- The quadrupole is the physical infinitesimal generator of the
-exponential of its internal direction. -/
-theorem cartesianOrbitalQuadrupole_eq_generator (i j a b : Fin 3) :
-    cartesianOrbitalQuadrupole i j a b =
-      (Complex.I * ((1 : ℝ) : ℂ)) • deriv (fun t : ℝ =>
-        (NormedSpace.exp ((t : ℂ) • cartesianQuadrupoleDirection i j)) a b) 0 := by
-  exact (smul_deriv_exp 1 (cartesianQuadrupoleDirection i j)
-    (Matrix.entryLinearMap ℂ ℂ a b).toContinuousLinearMap).symm
-
-/-- The conventional traceless anticommutator is a realization of the
-internal generator, not its defining equation. The angular momenta
-are dimensionless; the Cartesian Casimir is 2. -/
-theorem cartesianOrbitalQuadrupole_eq_angularMomentum (i j : Fin 3) :
-    cartesianOrbitalQuadrupole i j =
-      (1 / 2 : ℂ) • (cartesianAngularMomentum 1 i * cartesianAngularMomentum 1 j +
-        cartesianAngularMomentum 1 j * cartesianAngularMomentum 1 i) -
-      (if i = j then (2 / 3 : ℂ) else 0) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
-  have hδ (p q r s : Fin 3) :
-      (if p = q then (1 : ℂ) else 0) * (if r = s then 1 else 0) =
-        (if p = q ∧ r = s then 1 else 0) := by
-    split_ifs <;> simp_all
-  ext a b
-  simp only [cartesianOrbitalQuadrupole, cartesianQuadrupoleDirection, cartesianAngularMomentum,
-    Complex.ofReal_one, mul_one, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Complex.I_mul_I,
-    neg_smul, one_smul, Matrix.neg_apply, cartesianRotationGenerator, crossProduct_matrix_mul,
-    Matrix.smul_apply, smul_eq_mul, Matrix.sub_apply, Matrix.add_apply, Matrix.one_apply,
-    vecMulVec_apply, dotProduct_single_one, Pi.single_apply, hδ, ← mul_assoc, neg_one_mul]
-  have hji : j = i ↔ i = j := eq_comm
-  by_cases hij : i = j <;> by_cases hab : a = b <;>
-    simp [hji, hij, hab]
-  all_goals ring
-
 
 end Cartesian
 

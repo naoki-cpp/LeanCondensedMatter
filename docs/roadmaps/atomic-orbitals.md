@@ -6,26 +6,33 @@ alone does not identify this subspace.
 
 ## Cartesian p-shell operators
 
-[OrbitalAngularPosition](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/OrbitalAngularPosition.lean)
+[OrbitalMultipoles](../../LeanCondensedMatter/QuantumMechanics/OrbitalMultipoles.lean)
 uses the Hermitian convention for the adjoint space of SU(3). A traceless
 skew-Hermitian generator G corresponds to the observable iG at ℏ = 1.
 The rotation algebra acts by commutators with the real Cartesian generators.
 There is no assumption that the Hamiltonian commutes with all of SU(3).
 
-- `cartesianOrbitalMultipoles` synthesizes the unique real dipole and quadrupole
-  coordinates of a traceless Hermitian observable. In the ordered real basis
+- [Quadrupole](../../LeanCondensedMatter/QuantumMechanics/OrbitalMultipoles/Quadrupole.lean)
+  defines orbital angular position (OAP) directly from the symmetric trace-free
+  directions, independently of angular momentum. For a trace-one Hermitian ρ,
+  the expectation of Qᵢⱼ is δᵢⱼ/3 − Re ρᵢⱼ. A real unit orbital n thus retains
+  its axis via δᵢⱼ/3 − nᵢ nⱼ even when its dipole vanishes.
+- [Decomposition](../../LeanCondensedMatter/QuantumMechanics/OrbitalMultipoles/Decomposition.lean)
+  relates Qᵢⱼ to the traceless half-anticommutator of the Cartesian angular
+  momenta. Every traceless Hermitian observable has a unique expansion in
+  `cartesianOrbitalMultipoles`. In the ordered real basis
   (`p_x`, `p_y`, `p_z`), the dipoles are (λ₇, −λ₅, λ₂) in the usual Gell-Mann convention.
   The five OAP coordinates specify xx, yy, yz, zx, xy entries of its real part.
   The zz entry is fixed by the trace.
-- `cartesianRotationGenerator_lie_orbitalMultipoles` gives the two actions.
+  `cartesianRotationGenerator_lie_orbitalMultipoles` gives the two actions.
   `cartesianOrbitalMultipoles_casimir` gives eigenvalues 2 and 6, and
   `cartesianOrbitalMultipoles_sectors_irreducible` proves irreducibility
   under the infinitesimal rotations by generating each occupied sector.
-- For a trace-one Hermitian ρ, the expectation of Qᵢⱼ is δᵢⱼ/3 − Re ρᵢⱼ.
-  Thus a real unit orbital n has zero dipole and retains its axis via
-  δᵢⱼ/3 − nᵢ nⱼ. For the diagonal crystal field,
-  `heisenbergDerivation_diagonal_cartesianOrbital` gives the coupling of
-  `L_z/ℏ` to `Q_xy` and its cyclic partners. See [Han et al.](../references.md#centrosymmetric-orbital-and-spin-relaxation)
+- [Dynamics](../../LeanCondensedMatter/QuantumMechanics/OrbitalMultipoles/Dynamics.lean)
+  describes how the Heisenberg derivation couples the two sectors. For a
+  diagonal crystal field, `heisenbergDerivation_diagonal_cartesianOrbital`
+  gives the coupling of `L_z/ℏ` to `Q_xy` and its cyclic partners. See
+  [Han et al.](../references.md#centrosymmetric-orbital-and-spin-relaxation)
   for the OAP convention.
 
 These are results on **operators** in the p shell. Identifying the separate

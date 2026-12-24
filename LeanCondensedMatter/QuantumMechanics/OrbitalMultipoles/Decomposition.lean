@@ -1,8 +1,7 @@
-import LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital
-import LeanCondensedMatter.QuantumTheory.Dynamics.HeisenbergDerivation
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation
+import LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital
+import LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Quadrupole
 import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.Algebra.Lie.SkewAdjoint
 import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.LinearAlgebra.Matrix.Hermitian
@@ -17,17 +16,13 @@ import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!
-# Orbital angular position in the Cartesian p shell
+# Dipole and quadrupole sectors of the Cartesian p shell
 
 In Hermitian conventions the adjoint space of SU(3) consists of traceless
 Hermitian matrices. Physical rotations act by conjugation in the real
-Cartesian basis. The vector and symmetric trace-free tensor parts are
-orbital angular momentum (OAM) and orbital angular position (OAP).
-The scalar in the unshifted anticommutator is excluded throughout.
-
-For the spinless p-shell model and its coherent dynamics see Han, Lee and
-Kim, Phys. Rev. Lett. 128, 176601 (2022), Eqs. (1)–(2). The decomposition
-does not assume an SU(3)-invariant Hamiltonian.
+Cartesian basis. Orbital angular momentum and orbital angular position
+form the vector and symmetric trace-free tensor summands, respectively.
+The decomposition does not assume an SU(3)-invariant Hamiltonian.
 -/
 
 namespace QuantumTheory
@@ -39,11 +34,28 @@ noncomputable section
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-/-- Five independent OAP directions in the order of the real entries
-`xx, yy, yz, zx, xy`. Tracelessness fixes the remaining diagonal entry. -/
-def cartesianOrbitalPositionBasis : Fin 5 → Matrix (Fin 3) (Fin 3) ℂ :=
-  let Q := cartesianOrbitalQuadrupole
-  ![Q 2 2 - Q 0 0, Q 2 2 - Q 1 1, (-2 : ℂ) • Q 1 2, (-2 : ℂ) • Q 2 0, (-2 : ℂ) • Q 0 1]
+/-- The conventional traceless anticommutator is a realization of the
+internal generator, not its defining equation. The angular momenta
+are dimensionless; the Cartesian Casimir is 2. -/
+theorem cartesianOrbitalQuadrupole_eq_angularMomentum (i j : Fin 3) :
+    cartesianOrbitalQuadrupole i j =
+      (1 / 2 : ℂ) • (cartesianAngularMomentum 1 i * cartesianAngularMomentum 1 j +
+        cartesianAngularMomentum 1 j * cartesianAngularMomentum 1 i) -
+      (if i = j then (2 / 3 : ℂ) else 0) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
+  have hδ (p q r s : Fin 3) :
+      (if p = q then (1 : ℂ) else 0) * (if r = s then 1 else 0) =
+        (if p = q ∧ r = s then 1 else 0) := by
+    split_ifs <;> simp_all
+  ext a b
+  simp only [cartesianOrbitalQuadrupole, cartesianQuadrupoleDirection, cartesianAngularMomentum,
+    Complex.ofReal_one, mul_one, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Complex.I_mul_I,
+    neg_smul, one_smul, Matrix.neg_apply, cartesianRotationGenerator, crossProduct_matrix_mul,
+    Matrix.smul_apply, smul_eq_mul, Matrix.sub_apply, Matrix.add_apply, Matrix.one_apply,
+    vecMulVec_apply, dotProduct_single_one, Pi.single_apply, hδ, ← mul_assoc, neg_one_mul]
+  have hji : j = i ↔ i = j := eq_comm
+  by_cases hij : i = j <;> by_cases hab : a = b <;>
+    simp [hji, hij, hab]
+  all_goals ring
 
 /-- Real linear synthesis of the dipole and quadrupole in units of ℏ = 1. -/
 def cartesianOrbitalMultipoles :
@@ -235,91 +247,6 @@ theorem cartesianOrbitalMultipoles_sectors_irreducible
     have hdiag := T.add_mem (T.smul_mem (w 0 / 2) (rot 1 hzx)) (T.smul_mem (w 1 / 2) (rot 0 hyz))
     exact T.add_mem (T.add_mem (T.sub_mem hdiag (T.smul_mem _ hyz)) (T.smul_mem _ hzx))
       (T.smul_mem _ hE)
-
-/-! ## Density matrix and coherent dynamics -/
-
-/-- A quadrupole measures the real part of the orbital density matrix.
-For a normalized real orbital along n this gives δᵢⱼ/3 − nᵢ nⱼ.
-Positivity is unnecessary for the trace identity. -/
-theorem trace_mul_cartesianOrbitalQuadrupole {ρ : Matrix (Fin 3) (Fin 3) ℂ}
-    (hρ : ρ.IsHermitian) (ht : ρ.trace = 1) (i j : Fin 3) :
-    (ρ * cartesianOrbitalQuadrupole i j).trace =
-      ↑((if i = j then (1 : ℝ) / 3 else 0) - (ρ i j).re) := by
-  have hQ : cartesianOrbitalQuadrupole i j =
-      (if i = j then (1 : ℂ) / 3 else 0) • (1 : Matrix (Fin 3) (Fin 3) ℂ) -
-      (1 / 2 : ℂ) • (single i j 1 + single j i 1) := by
-    ext a b
-    simp only [cartesianOrbitalQuadrupole, cartesianQuadrupoleDirection,
-      Complex.ofReal_one, mul_one, Matrix.smul_apply, smul_eq_mul, ← mul_assoc,
-      Complex.I_mul_I, Matrix.sub_apply, Matrix.add_apply, single_apply, Matrix.one_apply]
-    by_cases hij : i = j <;> by_cases hab : a = b <;> simp [hij, hab, eq_comm]
-  have hc : (starRingEnd ℂ) (ρ i j) = ρ j i := hρ.apply j i
-  rw [trace_mul_comm, hQ, sub_mul, Matrix.smul_mul, Matrix.smul_mul, add_mul,
-    one_mul, trace_sub, trace_smul, trace_smul, ht, trace_add, trace_single_mul, trace_single_mul]
-  split <;> simp [Complex.re_eq_add_conj, hc] <;> ring
-
-/-- The dipole measures the imaginary part of the transverse coherence.
-In particular, every real orbital density matrix has zero OAM. -/
-theorem trace_mul_cartesianAngularMomentum {ρ : Matrix (Fin 3) (Fin 3) ℂ}
-    (hρ : ρ.IsHermitian) (ℏ : ℝ) (axis : Fin 3) :
-    (ρ * cartesianAngularMomentum ℏ axis).trace =
-      ↑(2 * ℏ * (ρ (axis + 2) (axis + 1)).im) := by
-  have hc := hρ.apply (axis + 1) (axis + 2)
-  rw [Complex.star_def] at hc
-  have hs := Complex.sub_conj (ρ (axis + 2) (axis + 1))
-  rw [hc] at hs
-  have hG : cartesianRotationGenerator (R := ℂ) axis =
-      single (axis + 2) (axis + 1) 1 - single (axis + 1) (axis + 2) 1 := by
-    ext i j
-    fin_cases axis <;> fin_cases i <;> fin_cases j <;>
-      simp [cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply]
-  rw [trace_mul_comm, cartesianAngularMomentum, hG, Matrix.smul_mul, sub_mul, trace_smul,
-    trace_sub, trace_single_mul, trace_single_mul, one_smul, one_smul, ← neg_sub, hs]
-  apply Complex.ext <;> simp
-  ring
-
-open ConservationLaw
-
-/-- The Cartan bracket in Hermitian conventions. Transposing both inputs
-fixes the dipole output and reverses the quadrupole output. Thus inputs
-of like parity produce a dipole, and mixed parity produces a quadrupole. -/
-theorem heisenbergDerivation_cartesianOrbitalMultipoles (ℏ : ℝ)
-    {H A : Matrix (Fin 3) (Fin 3) ℂ} (hH : H.IsHermitian) (hA : A.IsHermitian) :
-    ∃! x, heisenbergDerivation ℏ H A = cartesianOrbitalMultipoles x ∧
-      heisenbergDerivation ℏ Hᵀ Aᵀ = cartesianOrbitalMultipoles (x.1, -x.2) := by
-  have h : (heisenbergDerivation ℏ H A).IsHermitian ∧
-      (heisenbergDerivation ℏ H A).trace = 0 := by
-    rw [heisenbergDerivation_apply, Ring.lie_def]
-    constructor
-    · rw [Matrix.IsHermitian, conjTranspose_smul, conjTranspose_sub, conjTranspose_mul,
-        conjTranspose_mul, hH.eq, hA.eq]
-      simp [heisenbergScale, neg_div, neg_smul, ← smul_neg]
-    · rw [trace_smul, trace_sub, trace_mul_comm, sub_self, smul_zero]
-  obtain ⟨⟨l, q⟩, hx, hu⟩ := (isHermitian_trace_zero_iff_existsUnique_cartesianOrbitalMultipoles _).mp h
-  refine ⟨(l, q), ⟨hx.symm, ?_⟩, fun y hy => hu y hy.1.symm⟩
-  have ht : heisenbergDerivation ℏ Hᵀ Aᵀ = -(heisenbergDerivation ℏ H A)ᵀ := by
-    rw [heisenbergDerivation_apply, heisenbergDerivation_apply, transpose_smul,
-      Matrix.lie_transpose, ← smul_neg, lie_skew]
-  rw [ht, ← hx, transpose_cartesianOrbitalMultipoles, ← map_neg]
-  simp
-
-/-- In a principal-axis basis, the dipole and the transverse OAP obey
-the two coupled Heisenberg equations of Han et al. The frequency is the
-signed energy splitting divided by ℏ (physically ℏ > 0). The factor of two
-comes from the half-anticommutator in the definition of the quadrupole. -/
-theorem heisenbergDerivation_diagonal_cartesianOrbital (ℏ : ℝ) (E : Fin 3 → ℝ)
-    (axis : Fin 3) :
-    let D := heisenbergDerivation ℏ (diagonal fun i => (E i : ℂ))
-    let ω := (E (axis + 1) - E (axis + 2)) / ℏ
-    let L := cartesianAngularMomentum 1 axis
-    let Q := cartesianOrbitalQuadrupole (axis + 1) (axis + 2)
-    D L = (-2 * ω) • Q ∧ D Q = (ω / 2) • L := by
-  dsimp only
-  constructor <;> ext i j <;> fin_cases axis <;> fin_cases i <;> fin_cases j <;>
-    simp [heisenbergScale, Ring.lie_def, diagonal_mul, mul_diagonal,
-      cartesianOrbitalQuadrupole, cartesianQuadrupoleDirection, cartesianAngularMomentum,
-      cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply, Complex.real_smul,
-      div_eq_mul_inv, ← mul_assoc] <;> ring
 
 end
 

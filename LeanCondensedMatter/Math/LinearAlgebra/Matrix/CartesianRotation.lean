@@ -135,8 +135,7 @@ theorem cartesianRotation_transpose (axis : Fin 3) (t : ℝ) :
     Matrix.transpose_mul, crossProduct_matrix_transpose, Real.sin_neg, Real.cos_neg, smul_neg, neg_smul]
 
 /-- Entrywise real/imaginary decomposition of a traceless skew-Hermitian
-Cartesian generator into the rotation and quadrupole sectors.
-The corresponding Hermitian observables are treated in `OrbitalAngularPosition`. -/
+Cartesian generator into the rotation and quadrupole sectors. -/
 theorem cartesianSpecialUnitaryDirection_decomposition
     (G : Matrix (Fin 3) (Fin 3) ℂ)
     (hG : G.conjTranspose = -G) (ht : Matrix.trace G = 0) :
