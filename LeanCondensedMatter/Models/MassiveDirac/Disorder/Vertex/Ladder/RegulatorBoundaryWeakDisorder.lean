@@ -298,8 +298,8 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
     rw [show a * a ^ 2 = a ^ 3 by ring] at h
     apply h.congr'
     filter_upwards [hwpos, hA.eventually_ne ha, hD.eventually_ne hd] with q hq hAq hDq
-    change -(R q 1 / (q.1 : ℂ)) ^ 2 / (A q * D q) =
-      (A q / D q - (A q)⁻¹) / (q.1 : ℂ) ^ 2
+    rw [show S q 0 = A q / D q from inPlaneLadderSolvedVector_apply_x (R q)]
+    change -(R q 1 / (q.1 : ℂ)) ^ 2 / (A q * D q) = (A q / D q - (A q)⁻¹) / (q.1 : ℂ) ^ 2
     field_simp [hAq, hDq, Complex.ofReal_ne_zero.mpr hq.ne']
     simp only [D, Matrix.det_one_sub_planarRotationBlock, A]
     ring
