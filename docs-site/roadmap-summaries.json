@@ -59,5 +59,5 @@
   "R058": "With the source fixed, a local balance determines the flux on test-function differentials, not a unique current density. A localizer may commute with an internal moment but not with continuum…",
   "R059": "Use a gapped lattice model to test Hall quantization. An isolated Weyl node or a single energy pole requires a different benchmark.",
   "R060": "Reduce the finite Fock trace before averaging disorder. Derive the weak-disorder Hall coefficient separately, including crossed diagrams.",
-  "R061": "The pure Dirac cone has a normalized Born–ladder surface response, not a full scaling law. At a fixed cutoff enclosing the metallic shell, take broadening to zero at fixed positive disorder with…"
+  "R061": "The pure Dirac cone has a normalized Born–ladder surface response, in units of \\(e^2/h\\). At fixed positive disorder and a cutoff enclosing the metallic shell, both coordinates converge as the…"
 }
