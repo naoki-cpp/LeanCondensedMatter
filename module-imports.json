@@ -1424,6 +1424,12 @@
       "externalImportCount": 6
     },
     {
+      "name": "LeanCondensedMatter.Math.Geometry.PlanarRotation",
+      "sourceFile": "LeanCondensedMatter/Math/Geometry/PlanarRotation.lean",
+      "imports": [],
+      "externalImportCount": 7
+    },
+    {
       "name": "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
       "sourceFile": "LeanCondensedMatter/Math/Geometry/SiteCoordinates.lean",
       "imports": [
@@ -1442,6 +1448,7 @@
       "sourceFile": "LeanCondensedMatter/Math/Geometry.lean",
       "imports": [
         "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
+        "LeanCondensedMatter.Math.Geometry.PlanarRotation",
         "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
         "LeanCondensedMatter.Math.Geometry.SphericalMoments"
       ],
@@ -4099,11 +4106,8 @@
     {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/Orbital.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",
-        "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative"
-      ],
-      "externalImportCount": 11
+      "imports": [],
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
@@ -4412,6 +4416,16 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.OrbitalRotation",
+      "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/OrbitalRotation.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
+        "LeanCondensedMatter.Math.Geometry.PlanarRotation",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital"
+      ],
+      "externalImportCount": 4
+    },
+    {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Probability.Basic1D",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Probability/Basic1D.lean",
       "imports": [],
@@ -4441,6 +4455,7 @@
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.SelfAdjoint1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Probability1D",
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.OrbitalRotation",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Probability.Integral1D"
       ],
       "externalImportCount": 0
@@ -4468,7 +4483,6 @@
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.PositionGenerator",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.SpinfulModes"
@@ -7463,6 +7477,7 @@
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
         "LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion",
         "LeanCondensedMatter.Transport.Analysis.BornTransitionRate",
@@ -7624,6 +7639,15 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal",
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
         "LeanCondensedMatter.Transport.Core.ConductivityTensor"
+      ],
+      "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.Transport.OrbitalCurrent",
+      "sourceFile": "LeanCondensedMatter/Transport/OrbitalCurrent.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital"
       ],
       "externalImportCount": 2
     },
@@ -7830,6 +7854,7 @@
         "LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime",
         "LeanCondensedMatter.Transport.LehmannResolvent",
         "LeanCondensedMatter.Transport.OnsagerCasimir",
+        "LeanCondensedMatter.Transport.OrbitalCurrent",
         "LeanCondensedMatter.Transport.Resolvent",
         "LeanCondensedMatter.Transport.Streda",
         "LeanCondensedMatter.Transport.Topology",
