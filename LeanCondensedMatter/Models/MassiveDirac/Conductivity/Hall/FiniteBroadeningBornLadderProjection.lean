@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderZeroBroadening
-import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderZeroBroadening
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningWeakDisorder
 import Mathlib.Tactic.FieldSimp
@@ -31,8 +30,6 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
-
 open Filter QuantumTheory.Transport
 
 namespace FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder
@@ -46,8 +43,7 @@ theorem tendsto_hallComponent
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
       (fun disorderStrength : ℝ =>
-        (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary
-          e v m probeEnergy disorderStrength hbar pMax).hallComponent 0 1)
+        (surfaceBoundary e v m probeEnergy disorderStrength hbar pMax).hallComponent 0 1)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
         (((-2 * e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 + m ^ 2) /
@@ -75,9 +71,7 @@ theorem tendsto_hallComponent
   have hnormalized :=
     hresponse.const_mul (((bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ) : ℂ))
   rw [htarget] at hnormalized
-  simpa [ConductivityTensor.hallComponent,
-    finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary,
-    finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary] using hnormalized
+  simpa [ConductivityTensor.hallComponent, surfaceBoundary] using hnormalized
 
 end FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder
 

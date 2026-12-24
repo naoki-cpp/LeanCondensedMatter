@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderZeroBroadening
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderProjection
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
@@ -69,8 +70,7 @@ theorem tendsto_hallComponent_nonCrossing
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
       (fun disorderStrength : ℝ =>
-        (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary
-          e v m probeEnergy disorderStrength hbar pMax).hallComponent 0 1)
+        (surfaceBoundary e v m probeEnergy disorderStrength hbar pMax).hallComponent 0 1)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (((nonCrossingHallConductivity e hbar m probeEnergy : ℝ) : ℂ))) := by
   have h :=

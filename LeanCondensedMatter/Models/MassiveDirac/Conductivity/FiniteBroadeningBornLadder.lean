@@ -21,7 +21,7 @@ thermodynamic, or simultaneous limit is taken, and the candidate is not identifi
 disorder average.
 -/
 
-namespace QuantumTheory.Models.MassiveDirac
+namespace QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson
 
 noncomputable section
 
@@ -30,7 +30,7 @@ open QuantumTheory.Transport
 /-- Physically normalized finite-cutoff finite-`η` Středa surface conductivity tensor. The upstream
 angle integral already supplies the angular measure, so the combined Středa conductivity
 normalization is attached without an additional `2π` factor. -/
-noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor
+def surfaceTensor
     (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
     ConductivityTensor (Fin 2) where
   component := fun measured source =>
@@ -40,4 +40,4 @@ noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceCo
 
 end
 
-end QuantumTheory.Models.MassiveDirac
+end QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson

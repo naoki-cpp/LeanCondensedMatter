@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
-import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalZeroBroadening
+import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderZeroBroadening
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.Drude
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningWeakDisorder
 import Mathlib.Tactic.FieldSimp
@@ -37,8 +37,7 @@ theorem tendsto_disorder_mul_conductivity
     Tendsto
       (fun disorderStrength : ℝ =>
         (disorderStrength : ℂ) *
-          finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary
-            e v m probeEnergy disorderStrength hbar pMax)
+          (surfaceBoundary e v m probeEnergy disorderStrength hbar pMax).component 0 0)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
         (((e ^ 2 * hbar * v ^ 2 * (probeEnergy ^ 2 - m ^ 2) /
@@ -66,9 +65,7 @@ theorem tendsto_disorder_mul_conductivity
   have hnormalized :=
     hmomentum.const_mul (((bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ) : ℂ))
   rw [htarget] at hnormalized
-  simpa [
-    finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary,
-    mul_assoc, mul_left_comm, mul_comm] using hnormalized
+  simpa [surfaceBoundary, mul_assoc, mul_left_comm, mul_comm] using hnormalized
 
 /-- The scaled Born-Dyson conductivity converges directly to the microscopic Born-RTA scaled
 benchmark evaluated at any positive reference disorder strength. -/
@@ -81,8 +78,7 @@ theorem tendsto_disorder_mul_conductivity_born_rta
     Tendsto
       (fun disorderStrength : ℝ =>
         (disorderStrength : ℂ) *
-          finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary
-            e v m probeEnergy disorderStrength hbar pMax)
+          (surfaceBoundary e v m probeEnergy disorderStrength hbar pMax).component 0 0)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
         (((referenceDisorderStrength *

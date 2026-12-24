@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderZeroBroadening
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.AnalyticWronskian
 import LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.RadialMoments
@@ -239,7 +240,7 @@ theorem tendsto_bornLadder_add_adoBesselReferences
     ∀ c d : ℂ, Tendsto A atTop (𝓝 c) → Tendsto B atTop (𝓝 0) →
       Tendsto B (nhdsWithin 0 (Set.Ioi 0)) (𝓝 d) →
       Tendsto (fun n =>
-        (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary
+        (FiniteCutoffBornDyson.surfaceBoundary
           e v m μ (w n) hbar pMax).hallComponent 0 1 +
         (Real.pi : ℂ) * X * (∫ s in (0 : ℝ)..hi n,
           (J 1 s) ^ 2 * (J 1 s * Y₀ s - J 0 s * Y₁ s)) +

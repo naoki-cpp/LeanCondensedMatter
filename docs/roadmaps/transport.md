@@ -356,8 +356,7 @@ Check that swapping the axes flips both signs on a lattice model with
   This does not interchange a finite-broadening limit and momentum integration.
 - **Massive Dirac non-crossing surface response.**
   For a [fixed cutoff containing the metallic shell](../../LeanCondensedMatter/Models/MassiveDirac/TransportDomain.lean),
-  the [longitudinal](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/FiniteBroadeningBornLadderLongitudinalZeroBroadening.lean)
-  and [ordered xy](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/FiniteBroadeningBornLadderZeroBroadening.lean)
+  the [longitudinal and ordered xy](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/FiniteBroadeningBornLadderZeroBroadening.lean)
   Born–Dyson limits take broadening to zero at fixed positive disorder,
   with real renormalization below one and nonzero limiting ladder determinant.
   For `ℏ > 0`, `v ≠ 0`, `|m| < ε_F`, `ε_F² − m² < v² p_max²`, the **boundary formulas**
