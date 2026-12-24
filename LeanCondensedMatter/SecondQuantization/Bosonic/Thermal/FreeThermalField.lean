@@ -66,7 +66,7 @@ theorem operator_comp_orderedProduct_eq_operatorPeelSum
     C.operator fields (fun D _ => by
       simpa only [Statistics.zetaInt_boson, Int.cast_one] using!
         sub_eq_iff_eq_add.mp
-          (ExchangeAlgebra.qCommutator_ladderOperator .boson (Occupation Mode) C D))
+          (exchangeAlgebra.qCommutator_ladderOperator C D))
   simpa [orderedProduct, operatorPeelSum,
     Module.End.mul_eq_comp] using h
 
