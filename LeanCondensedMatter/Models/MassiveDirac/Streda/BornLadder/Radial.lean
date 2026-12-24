@@ -187,13 +187,13 @@ private theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngu
     ring
 
 /-- After radial integration, the finite-`η` ordered `yx` Středa response is the negative of `xy`. -/
-theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_yx_eq_neg_xy
+theorem FiniteCutoffBornDyson.momentumIntegral_yx_eq_neg_xy
     (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
-    finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral
+    FiniteCutoffBornDyson.momentumIntegral
         1 0 e v m probeEnergy broadening disorderStrength hbar pMax =
-      -finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral
+      -FiniteCutoffBornDyson.momentumIntegral
         0 1 e v m probeEnergy broadening disorderStrength hbar pMax := by
-  unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral
+  unfold FiniteCutoffBornDyson.momentumIntegral
   rw [← intervalIntegral.integral_neg]
   apply intervalIntegral.integral_congr
   intro p _
@@ -203,13 +203,13 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumInte
     mul_neg]
 
 /-- After radial integration, the two finite-`η` diagonal Středa responses are equal. -/
-theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_yy_eq_xx
+theorem FiniteCutoffBornDyson.momentumIntegral_yy_eq_xx
     (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
-    finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral
+    FiniteCutoffBornDyson.momentumIntegral
         1 1 e v m probeEnergy broadening disorderStrength hbar pMax =
-      finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral
+      FiniteCutoffBornDyson.momentumIntegral
         0 0 e v m probeEnergy broadening disorderStrength hbar pMax := by
-  unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral
+  unfold FiniteCutoffBornDyson.momentumIntegral
   apply intervalIntegral.integral_congr
   intro p _
   simp only [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient,

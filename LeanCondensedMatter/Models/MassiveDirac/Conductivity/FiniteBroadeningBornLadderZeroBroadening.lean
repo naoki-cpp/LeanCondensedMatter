@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadder
-import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral
-import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral
+import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial
 import LeanCondensedMatter.Models.MassiveDirac.TransportDomain
 
@@ -27,21 +26,16 @@ theorem surfaceTensor_isPlanarIsotropic
     (surfaceTensor e v m probeEnergy broadening disorderStrength hbar pMax).IsPlanarIsotropic := by
   constructor
   · simp [surfaceTensor,
-      finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_yy_eq_xx]
+      momentumIntegral_yy_eq_xx]
   · simp [surfaceTensor,
-      finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_yx_eq_neg_xy]
+      momentumIntegral_yx_eq_neg_xy]
 
 /-- Zero-width RA surface tensor. Both independent entries include the momentum measure. -/
 def surfaceBoundary (e v m probeEnergy disorderStrength hbar pMax : ℝ) : ConductivityTensor (Fin 2) where
   component :=
     let c : ℂ := (bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ)
-    let xx := c *
-      finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary
-        e v m probeEnergy disorderStrength hbar pMax
-    let xy := c *
-      finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary
-        e v m probeEnergy disorderStrength hbar pMax
-    !![xx, xy; -xy, xx]
+    let row := momentumBoundary e v m probeEnergy disorderStrength hbar pMax
+    !![c * row.1, c * row.2; -(c * row.2), c * row.1]
 
 /-- All four components converge as η → 0⁺ at fixed disorder and cutoff. -/
 theorem tendsto_surfaceTensor_component (i j : Fin 2) (e : ℝ) (r : FixedCutoffMetallicBornRegime)
@@ -55,12 +49,9 @@ theorem tendsto_surfaceTensor_component (i j : Fin 2) (e : ℝ) (r : FixedCutoff
       (nhds ((surfaceBoundary e r.v r.m r.probeEnergy r.disorderStrength r.hbar r.pMax).component
         i j)) := by
   let c : ℂ := (bastinStredaConductivityNormalization r.hbar (momentumMeasurePrefactor r.hbar) : ℝ)
-  have hxx :=
-    (tendsto_finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMomentumIntegral_broadening_zero
-      e r hrenorm hdet).const_mul c
-  have hxy :=
-    (tendsto_finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegral_broadening_zero
-      e r hrenorm hdet).const_mul c
+  have row := tendsto_momentumIntegral e r hrenorm hdet
+  have hxx := row.fst.const_mul c
+  have hxy := row.snd.const_mul c
   have iso (η : ℝ) := surfaceTensor_isPlanarIsotropic
     e r.v r.m r.probeEnergy η r.disorderStrength r.hbar r.pMax
   fin_cases i <;> fin_cases j
