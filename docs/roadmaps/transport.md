@@ -160,19 +160,22 @@ a local exchange torque is not itself the transferred current.
 
 ## Proved disorder chain
 
-The finite configuration law is a Mathlib `Convexity.StdSimplex ℝ Ω`. Its real
-weights give the complex-linear ensemble average by a finite sum. Uniform norm
-bounds use both nonnegativity and normalization. The variance identity also
-holds for signed weights summing to one.
+For a finite ensemble of bounded self-adjoint Hamiltonians, the averaged
+resolvent is invertible off the real axis, even in infinite dimension.
 
 For a [normalized finite ensemble](../../LeanCondensedMatter/Transport/Disorder/Finite.lean)
 with bounded self-adjoint `H₀, Vω`, write `Gω = (z − H₀ − Vω)⁻¹`,
 `Ḡ = E[Gω]` and `G₀ = (z − H₀)⁻¹` for `z = E + iγ`, `γ ≠ 0`.
 [`averagedGreenOfRegulator_isUnit`](../../LeanCondensedMatter/Transport/Disorder/Resolvent.lean)
-gives invertibility even in infinite dimension and allows the exact self-energy definition `Σ = G₀⁻¹ − Ḡ⁻¹`.
+allows the exact self-energy definition `Σ = G₀⁻¹ − Ḡ⁻¹`.
 At this width, `Im ⟨Ḡv, ΣḠv⟩ = −γ E[‖Gωv − Ḡv‖²]`. Surjectivity of
 `Ḡ` gives the signed dissipative inequality for every vector
 (`exactSelfEnergyOfRegulator_dissipative`), without centering or a Born closure.
+
+The configuration law is a Mathlib `Convexity.StdSimplex ℝ Ω`. Its real weights
+give the complex-linear ensemble average by a finite sum. Uniform norm bounds
+use both nonnegativity and normalization. The variance identity also holds for
+signed weights summing to one.
 
 [Born theory](../../LeanCondensedMatter/Transport/Disorder/Born.lean) uses the raw
 second moment `C₂(X) = E[V X V]`. Only for `V = u I` on the **whole** space
