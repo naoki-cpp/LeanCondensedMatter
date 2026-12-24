@@ -92,9 +92,9 @@ private theorem inner_completedExterior_create (v : Common.CompletedFock Mode)
 private theorem completedExterior_denseRange :
     DenseRange (completedExterior (Mode := Mode)) := by
   classical
+  change Dense (LinearMap.range (completedExterior (Mode := Mode)) : Set (CompletedFockSpace Mode))
   refine (Submodule.dense_iff_topologicalClosure_eq_top.mpr
-    (Common.completedHilbertBasis (Config := Occupation Mode)).dense_span).mono
-      (Submodule.span_le.mpr ?_)
+    (Common.completedHilbertBasis (Config := Occupation Mode)).dense_span).mono (Submodule.span_le.mpr ?_)
   rintro _ ⟨n, rfl⟩
   rw [Common.completedHilbertBasis_apply]
   change ∃ x, completedExterior x = completedBasisState n
@@ -244,7 +244,7 @@ theorem completedFockUnitary_joint_continuous {X : Type*} [TopologicalSpace X]
     | algebraMap a =>
         simp only [completedExterior_algebraMap, map_smul, completedFockUnitary_vacuum]
         exact continuous_const
-    | add x y hx hy => simpa only [map_add] using hx.add hy
+    | add x y hx hy => simpa only [map_add, Pi.add_def] using hx.add hy
     | ι_mul x v hx =>
         change Continuous (fun t =>
           completedFockUnitary (e t) (completedExterior (AlgebraicFock.create _ v x)))
