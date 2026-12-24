@@ -530,12 +530,12 @@ theorem interbandHallWeightInBasis_eq_neg_berryCurvature (k u v : K)
   intro i _
   rw [clP, csub, cmul, cmul, ← Finset.sum_sub_distrib]
   by_cases hi : E i < S.fermiLevel
-  · simp only [if_pos hi, p, Complex.ofReal_one, one_mul]
+  · simp only [ite_eq_left hi, p, Complex.ofReal_one, one_mul]
     apply Finset.sum_congr rfl
     intro j _
     by_cases hj : E j < S.fermiLevel
     · simp [hj, hdSame u hi hj, hdSame v hi hj]
-    · simp only [if_neg hj, (hdDiff u hi hj).1, (hdDiff u hi hj).2,
+    · simp only [ite_eq_right hj, (hdDiff u hi hj).1, (hdDiff u hi hj).2,
         (hdDiff v hi hj).1, (hdDiff v hi hj).2]
       rw [div_mul_div_comm, div_mul_div_comm, ← sub_div, ← pow_two]
   · simp [p, hi]
