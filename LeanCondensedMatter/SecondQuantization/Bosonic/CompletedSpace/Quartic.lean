@@ -76,18 +76,13 @@ theorem completedQuarticVertexOperator_algebraicCore
       algebraicToCompleted (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg q x) := by
   exact ((LinearPMap.image_iff _).mpr (quartic_mem_graph q x)).symm
 
-private theorem dense_of_contains_finiteSupport {D : Submodule ℂ (CompletedFockSpace Mode)}
-    (h : ∀ x, algebraicToCompleted x ∈ D) : Dense (D : Set (CompletedFockSpace Mode)) := by
-  apply Dense.mono ?_ (Common.algebraicToCompleted_denseRange (Config := Occupation Mode))
-  rintro _ ⟨x, rfl⟩
-  exact h x
-
 /-- The exact domain of every completed quartic vertex is dense. -/
 theorem completedQuarticVertexOperator_denseDomain
     (q : Common.NumberConservingVertexLabel Mode 2) :
     Dense (((completedQuarticVertexOperator q).domain :
       Submodule ℂ (CompletedFockSpace Mode)) : Set (CompletedFockSpace Mode)) :=
-  dense_of_contains_finiteSupport (algebraicToCompleted_mem_completedQuarticVertexOperator_domain q)
+  Common.algebraicToCompleted_denseRange.mono (Set.range_subset_iff.mpr
+    (algebraicToCompleted_mem_completedQuarticVertexOperator_domain q))
 
 /-- Common domain of a finite family of completed quartic vertices. -/
 noncomputable def completedQuarticInteractionDomain
@@ -143,7 +138,8 @@ theorem completedQuarticInteractionDomain_dense
     (support : Finset (Common.NumberConservingVertexLabel Mode 2)) :
     Dense ((completedQuarticInteractionDomain support :
       Submodule ℂ (CompletedFockSpace Mode)) : Set (CompletedFockSpace Mode)) :=
-  dense_of_contains_finiteSupport (algebraicToCompleted_mem_completedQuarticInteractionDomain support)
+  Common.algebraicToCompleted_denseRange.mono (Set.range_subset_iff.mpr
+    (algebraicToCompleted_mem_completedQuarticInteractionDomain support))
 
 /-- The finite completed quartic interaction agrees with the algebraic quartic interaction on the
 finite-support core. -/

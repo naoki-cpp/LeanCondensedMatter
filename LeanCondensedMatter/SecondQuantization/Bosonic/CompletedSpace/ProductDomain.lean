@@ -110,13 +110,6 @@ private theorem create_annihilate_apply (i : Mode) (ψ : CompletedFockSpace Mode
     rw [ite_eq_right hni, completedAnnihilate_apply, removeOccupation_createOccupation,
       createOccupation_apply_same, ← Nat.cast_add_one, ← mul_assoc, sqrt_natCast_mul_self]
 
-private theorem annihilate_create_apply (i : Mode) (ψ : CompletedFockSpace Mode)
-    (hψ : ψ ∈ completedCreateDomain i)
-    (hout : completedCreate i ⟨ψ, hψ⟩ ∈ completedAnnihilateDomain i) (n : Occupation Mode) :
-    completedAnnihilate i ⟨completedCreate i ⟨ψ, hψ⟩, hout⟩ n = ((n i : ℂ) + 1) * ψ n := by
-  rw [completedAnnihilate_apply]
-  exact weighted_create_on_image i ⟨ψ, hψ⟩ n
-
 /-- The maximal domain of `aᵢ† aᵢ` is exactly the number-operator domain. -/
 theorem mem_completedNumberOperatorDomain_iff_annihilate_mem_completedCreateDomain
     (i : Mode) (ψ : CompletedFockSpace Mode) :
@@ -124,11 +117,8 @@ theorem mem_completedNumberOperatorDomain_iff_annihilate_mem_completedCreateDoma
       ∃ hψ : ψ ∈ completedAnnihilateDomain i,
         completedAnnihilate i ⟨ψ, hψ⟩ ∈ completedCreateDomain i := by
   constructor
-  · intro hψ
-    let x : (completedNumberOperator i).domain := ⟨ψ, hψ⟩
-    exact
-      ⟨completedNumberOperatorDomain_le_completedAnnihilateDomain i hψ,
-        completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain i x⟩
+  · exact fun hψ => ⟨completedNumberOperatorDomain_le_completedAnnihilateDomain i hψ,
+      completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain i ⟨ψ, hψ⟩⟩
   · rintro ⟨hψ, hout⟩
     change Memℓp (fun n : Occupation Mode => (n i : ℂ) * ψ n) 2
     convert lp.memℓp (completedCreate i ⟨completedAnnihilate i ⟨ψ, hψ⟩, hout⟩) using 1
@@ -141,17 +131,15 @@ theorem mem_completedNumberOperatorDomain_iff_create_mem_completedAnnihilateDoma
       ∃ hψ : ψ ∈ completedCreateDomain i,
         completedCreate i ⟨ψ, hψ⟩ ∈ completedAnnihilateDomain i := by
   constructor
-  · intro hψ
-    let x : (completedNumberOperator i).domain := ⟨ψ, hψ⟩
-    exact
-      ⟨completedNumberOperatorDomain_le_completedCreateDomain i hψ,
-        completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain i x⟩
+  · exact fun hψ => ⟨completedNumberOperatorDomain_le_completedCreateDomain i hψ,
+      completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain i ⟨ψ, hψ⟩⟩
   · rintro ⟨hψ, hout⟩
     have hplus : ψ ∈ Common.completedDiagonalDomain
         (fun n : Occupation Mode => (n i : ℂ) + 1) := by
       rw [Common.mem_completedDiagonalDomain_iff]
       convert lp.memℓp (completedAnnihilate i ⟨completedCreate i ⟨ψ, hψ⟩, hout⟩) using 1
-      exact (funext (annihilate_create_apply i ψ hψ hout)).symm
+      exact funext fun n => by
+        rw [completedAnnihilate_apply, weighted_create_on_image]
     change ψ ∈ Common.completedDiagonalDomain (fun n : Occupation Mode => (n i : ℂ))
     simpa only [add_neg_cancel_right] using
       Common.mem_completedDiagonalDomain_add_const
@@ -193,10 +181,11 @@ theorem completedAnnihilateAfterCreate_eq_id_add_numberOperator (i : Mode) :
   intro ψ
   apply lp.ext
   funext n
-  exact (annihilate_create_apply i ψ
-    (completedNumberOperatorDomain_le_completedCreateDomain i ψ.2)
-    (completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain i ψ) n).trans
-    (by rw [add_mul, one_mul, add_comm]; rfl)
+  change completedAnnihilate i
+      ⟨completedCreate i ⟨ψ.1, completedNumberOperatorDomain_le_completedCreateDomain i ψ.2⟩,
+        completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain i ψ⟩ n = _
+  rw [completedAnnihilate_apply, weighted_create_on_image, add_mul, one_mul, add_comm]
+  rfl
 
 /-- Equal-mode completed bosonic CCR on the explicit common product domain `Dom(Nᵢ)`. -/
 theorem completedComm_annihilate_create_self (i : Mode) :
