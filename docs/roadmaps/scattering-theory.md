@@ -63,7 +63,7 @@ of replacing the history by clean backward evolution. With `M = λ M₀` and
   sends the initial state to a non-square-summable sequence, so it is not an instance of
   the repository’s bounded Dyson hypothesis.
 - **Exponential switching.** For `η, ℏ > 0`, insert `exp(−ηs)` in `Jₜ`.
-  For fixed input the [switched integral](../../LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean)
+  For fixed input the [switched integral](../../LeanCondensedMatter/Transport/Disorder/BornCollision/Kernel.lean)
   converges in operator norm as `t → ∞` at fixed `η`. The finite-time kernel is expressed
   directly through the raw second moment `C₂(X) = E[V X V]`: for `P = U₀(s)`, `Q = U₀(−s)`,
   it is `exp(−ηs) [C₂(P) Q A − C₂(A P) Q − P C₂(Q A) + A P C₂(Q)]`.
@@ -120,7 +120,7 @@ transport inserts `1 − cos θ` under the average ([Ado et al., Eqs. (18)–(20
 **Finite spectral measure.** Fix a finite orthonormal energy basis, `ℏ, η > 0`,
 `Wₘₙ = regularizedBornTransitionRate m n` and `A|m⟩ = fₘ|m⟩`. Evaluate the
 clean resolvents `G₀ᴿ,ᴬ` at `Eₙ ± iℏη`. The [same raw second moment](../../LeanCondensedMatter/Transport/Disorder/Finite.lean)
-`C₂(X) = E[V X V]` enters both [identities](../../LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean):
+`C₂(X) = E[V X V]` enters both [identities](../../LeanCondensedMatter/Transport/Disorder/BornCollision/Eigenbasis.lean):
 
 ```text
 ∑ₘ Wₘₙ    = −(2/ℏ) Im ⟨n|C₂(G₀ᴿ)|n⟩,
