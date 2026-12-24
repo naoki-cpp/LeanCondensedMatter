@@ -215,8 +215,10 @@
     {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/MidpointRule.lean",
-      "imports": [],
-      "externalImportCount": 10
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral"
+      ],
+      "externalImportCount": 11
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral",
@@ -231,11 +233,13 @@
         "LeanCondensedMatter.Math.Analysis.Calculus.AbsolutelyContinuous",
         "LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative",
         "LeanCondensedMatter.Math.Analysis.Calculus.CompactSupportInterval",
+        "LeanCondensedMatter.Math.Analysis.Calculus.CurriedDominatedConvergence",
         "LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral",
         "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
         "LeanCondensedMatter.Math.Analysis.Calculus.IntervalConcentration",
         "LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail",
-        "LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule"
+        "LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule",
+        "LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral"
       ],
       "externalImportCount": 0
     },
@@ -501,6 +505,7 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
         "LeanCondensedMatter.Math.Analysis.Fourier.OscillatoryIntegral",
         "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
+        "LeanCondensedMatter.Math.Analysis.Fourier.Plancherel",
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels",
         "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent"
       ],
@@ -859,9 +864,11 @@
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
+        "LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
+        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Product",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Replica"
       ],
       "externalImportCount": 0
@@ -1316,6 +1323,7 @@
         "LeanCondensedMatter.Math.Combinatorics.IncidenceAlgebra.Mobius",
         "LeanCondensedMatter.Math.Combinatorics.OrbitRepresentatives",
         "LeanCondensedMatter.Math.Combinatorics.Order.ListFlatMap",
+        "LeanCondensedMatter.Math.Combinatorics.Order.StableEvents",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle",
@@ -1516,6 +1524,8 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.AffineSpace.Translation",
         "LeanCondensedMatter.Math.LinearAlgebra.Eigenspace.Conjugation",
+        "LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.PartitionRefinement",
+        "LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.SourceExponential",
         "LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.SourceMonomials",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
@@ -1716,7 +1726,8 @@
       "name": "LeanCondensedMatter.Math.OperatorTheory.Diagonal",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Diagonal.lean",
       "imports": [
-        "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis"
+        "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Ideals.Compact"
       ],
       "externalImportCount": 6
     },
@@ -2041,6 +2052,7 @@
         "LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction",
+        "LeanCondensedMatter.Math.RingTheory.PowerSeries.FiniteLog",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica"
       ],
