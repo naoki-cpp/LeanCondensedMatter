@@ -199,15 +199,10 @@ theorem exteriorBasis_orderedProd
   let grouped := FamilySlotShuffleTo.ofBlockOrder size order.symm slots
   let ord := S.orderIsoOfFin (show S.card = S.card from rfl)
   let sh := π.shuffleOfIncreasingOrder
-  let po := π.inducedPartOrders ord.toEquiv
-  have hassm : π.assembleOrder po sh = ord.toEquiv :=
-    (π.orderDecompositionEquiv).symm_apply_apply ord.toEquiv
   have hmem (B : π.parts) (j : Fin (size B)) :
-      (ord (sh.slotEquiv ⟨B, j⟩) : I) ∈ B.val := by
-    have h := π.assembleOrder_apply_slot po sh B j
-    rw [hassm] at h
-    rw [show (ord (sh.slotEquiv ⟨B, j⟩) : I) = (po B j : I) from congrArg Subtype.val h]
-    exact (po B j).property
+      (ord (sh.slotEquiv ⟨B, j⟩) : I) ∈ B.val :=
+    (π.mem_shuffleOfIncreasingOrder_blockSlotSet B _).mp
+      ((sh.mem_blockSlotSet B _).mpr (sh.owner_slotEquiv ⟨B, j⟩))
   have hlocal (B : π.parts) (j : Fin (size B)) :
       (ord (sh.slotEquiv ⟨B, j⟩) : I) =
         (B.val.orderIsoOfFin rfl j : I) := by
@@ -223,10 +218,7 @@ theorem exteriorBasis_orderedProd
     rfl
   let perm := grouped.ambientRelabel sh
   have hperm (k : Fin S.card) :
-      perm k = sh.slotEquiv
-        (VertexDiagram.orderedLegEquiv (Leg := Fin) size order.symm (ofLex (slots k))) := by
-    simp [perm, grouped, FamilySlotShuffleTo.ambientRelabel, FamilySlotShuffleTo.ofBlockOrder]
-    rfl
+      perm k = sh.slotEquiv ⟨order.symm (ofLex (slots k)).1, (ofLex (slots k)).2⟩ := rfl
   have hgzero : grouped.orderedBlockInversionCount order = 0 := by
     unfold FamilySlotShuffleTo.orderedBlockInversionCount
     refine Finset.sum_eq_zero fun ij hij => ?_

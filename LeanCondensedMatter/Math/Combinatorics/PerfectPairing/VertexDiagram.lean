@@ -22,6 +22,13 @@ assumptions. In particular, vertices with zero legs remain vertices of the graph
 
 namespace Combinatorics
 
+/-- Recover the original incident vertex and its local leg from an ordered
+dependent block. No pairing, finiteness or common arity is required. -/
+def VertexDiagram.orderedLegEquiv {V I Label : Type*} {Leg : Label → Type*}
+    (q : V → Label) (order : I ≃ V) :
+    Lex (Σ i : I, Leg (q (order i))) ≃ (Σ v : V, Leg (q v)) :=
+  ofLex.trans (order.sigmaCongrLeft (β := fun v => Leg (q v)))
+
 /-- A diagram has a labelling and a single pairing of the legs over its vertices.
 The labelling can be a function on all vertices, or separate functions on sectors
 with different admissible labels. Incidence is always the first projection. -/
@@ -571,7 +578,7 @@ The two sectors need not share a label type. -/
 abbrev EvenBlocks (r : ℕ) (ExternalLabel InternalLabel : Type*) (E N : ℕ)
     (S : Finset (Fin N)) :=
   VertexDiagram.Data ((Fin (2 * E) → ExternalLabel) × (↥S → InternalLabel))
-    (fun _ (v : Fin (2 * E) ⊕ ↥S) => Fin (VertexDiagram.singletonBlockSize (2 * r) v))
+    (fun _ (v : Fin (2 * E) ⊕ ↥S) => Fin (FiniteIndex.singletonBlockSize (2 * r) v))
 
 namespace EvenBlocks
 
@@ -580,8 +587,8 @@ variable {ExternalLabel InternalLabel : Type*} {r E N : ℕ} {S : Finset (Fin N)
 /-- Canonical external-first coordinates on the intrinsic legs. -/
 private noncomputable def blockLegEquiv (E : ℕ) (S : Finset (Fin N)) :
     Fin (2 * (r * S.card + E)) ≃
-      (Σ v : Fin (2 * E) ⊕ ↥S, Fin (VertexDiagram.singletonBlockSize (2 * r) v)) :=
-  (FiniteIndex.singletonBlockEquiv (r := r) E S).trans (VertexDiagram.singletonBlockLegEquiv (2 * r)).symm
+      (Σ v : Fin (2 * E) ⊕ ↥S, Fin (FiniteIndex.singletonBlockSize (2 * r) v)) :=
+  (FiniteIndex.singletonBlockEquiv (r := r) E S).trans (FiniteIndex.singletonBlockSigmaEquiv (2 * r)).symm
 
 /-- Ordered coordinates for evaluation and signs. The inverse uses the same
 leg equivalence, so transporting the pairing back recovers the diagram. -/
@@ -668,7 +675,7 @@ theorem vertexGraph_eq_ordered
     funext p
     cases p using FiniteIndex.singletonBlock_cases (r := r) (S := S) (E := E) <;>
       simp [blockLegEquiv, FiniteIndex.singletonIndex, FiniteIndex.blockIndex,
-        FiniteIndex.singletonBlockVertex, VertexDiagram.singletonBlockLegEquiv]
+        FiniteIndex.singletonBlockVertex, FiniteIndex.singletonBlockSigmaEquiv]
   rw [h]
   exact (VertexDiagram.fixedLegDataEquiv_vertexGraph (blockLegEquiv (r := r) E S) d).symm
 

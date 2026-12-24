@@ -264,7 +264,7 @@ slot relabeling and increasing standardization, using the finite-slot equivalenc
   or expectation.
 - [LegOrder](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/LegOrder.lean)
   expands that stable order into singleton source legs and arbitrary even-width interaction blocks.
-  `FamilySlotShuffleTo.ofBlockOrder` and `VertexDiagram.singletonBlockLegEquiv` retain
+  `FamilySlotShuffleTo.ofBlockOrder` and `FiniteIndex.singletonBlockSigmaEquiv` retain
   local leg indices, discarding only the singleton index. By `legOrderPerm_sign` only
   source inversions contribute to `Fermionic.sourceOrderSign`: interaction blocks have even
   width. `timedLegField` attaches times and labels to the ordered positions.

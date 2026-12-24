@@ -73,23 +73,17 @@ theorem FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet
   simp only [FamilySlotShuffleTo.blockSlotSet, Finset.sum_map, Function.Embedding.trans_apply,
     Equiv.toEmbedding_apply, Function.Embedding.sigmaMk_apply]
 
-/-- Matching occupied sets give the same pairwise inversion counts after reindexing.
-Their cardinalities force `size₁ i = size₂ (e i)`, so no separate size hypothesis or
-transport between the two local slot types is needed. -/
+/-- For distinct blocks, only the occupied sets of the two blocks affect the inversion count.
+Matching positions force equal cardinalities without identifying the index types. -/
 theorem FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet
     {κ : Type*} {size₁ : ι → ℕ} {size₂ : κ → ℕ} {total : ℕ}
     (σ : FamilySlotShuffleTo size₁ total)
     (τ : FamilySlotShuffleTo size₂ total)
-    (e : ι ≃ κ)
-    (hset : ∀ i, σ.blockSlotSet i = τ.blockSlotSet (e i))
-    (i j : ι) :
-    σ.blockInversionCount i j = τ.blockInversionCount (e i) (e j) := by
-  by_cases hij : i = j
-  · subst j
-    simp
-  · rw [σ.blockInversionCount_eq_sum_blockSlotSet hij,
-      τ.blockInversionCount_eq_sum_blockSlotSet (e.injective.ne hij),
-      hset i, hset j]
+    {i j : ι} {k l : κ} (hij : i ≠ j) (hkl : k ≠ l)
+    (hi : σ.blockSlotSet i = τ.blockSlotSet k) (hj : σ.blockSlotSet j = τ.blockSlotSet l) :
+    σ.blockInversionCount i j = τ.blockInversionCount k l := by
+  rw [σ.blockInversionCount_eq_sum_blockSlotSet hij,
+    τ.blockInversionCount_eq_sum_blockSlotSet hkl, hi, hj]
 
 /-- Total inter-block inversion count relative to an explicit ordering of the blocks.
 
@@ -282,7 +276,8 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet
     σ.orderedBlockInversionCount orderσ =
       τ.orderedBlockInversionCount orderτ :=
   σ.orderedBlockInversionCount_eq_of_blockInversionCount τ e
-    (fun i j _ => σ.blockInversionCount_eq_of_blockSlotSet τ e hset i j) orderσ orderτ horder
+    (fun i j hij => σ.blockInversionCount_eq_of_blockSlotSet τ hij (e.injective.ne hij)
+      (hset i) (hset j)) orderσ orderτ horder
 
 /-- For distinct blocks, the two opposite inter-block inversion counts add up
 to the total number of pairs of slots between the blocks. -/
