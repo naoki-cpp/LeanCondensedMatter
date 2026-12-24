@@ -155,27 +155,6 @@ theorem particleNumber_removeOccupation_of_pos {i : Mode} {n : Occupation Mode} 
   conv_rhs => rw [← createOccupation_removeOccupation_of_pos h]
   rw [particleNumber_createOccupation]
 
-/-- Creating particles in two modes commutes. -/
-theorem createOccupation_comm (i j : Mode) (n : Occupation Mode) :
-    createOccupation i (createOccupation j n) = createOccupation j (createOccupation i n) := by
-  simp only [createOccupation]
-  exact add_right_comm n (singleOccupation j) (singleOccupation i)
-
-/-- Occupation decrements commute, including repeated removal from a single mode. -/
-theorem removeOccupation_comm (i j : Mode) (n : Occupation Mode) :
-    removeOccupation i (removeOccupation j n) = removeOccupation j (removeOccupation i n) :=
-  tsub_right_comm
-
-/-- Creation and removal in distinct modes commute. -/
-theorem removeOccupation_createOccupation_of_ne {i j : Mode} (h : i ≠ j) (n : Occupation Mode) :
-    removeOccupation i (createOccupation j n) = createOccupation j (removeOccupation i n) := by
-  ext k
-  rcases eq_or_ne k i with rfl | hki
-  · rw [removeOccupation_apply_same, createOccupation_apply_ne h,
-      createOccupation_apply_ne h, removeOccupation_apply_same]
-  · rw [removeOccupation_apply_ne hki]
-    simp only [createOccupation, Finsupp.add_apply, removeOccupation_apply_ne hki]
-
 end Bosonic
 
 end SecondQuantization

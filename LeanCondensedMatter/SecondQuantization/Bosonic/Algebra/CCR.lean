@@ -10,7 +10,7 @@ set_option linter.style.header false
 
 The bosonic creation and annihilation operators satisfy `[a_i,a_j]=0`, `[a_i†,a_j†]=0`, and
 `[a_i,a_j†]=δ_ij`. The occupation-basis proofs establish these relations using the generic
-commutator algebra in `Algebra.ScalarExchange`. The same diagonal ladder product gives the
+locality theorem `Finsupp.commute_of_mem_localShiftAlgebra` at distinct modes. The diagonal products give the
 single-mode number operator, independently of any choice of dispersion.
 -/
 
@@ -31,36 +31,31 @@ theorem sqrt_natCast_mul_self (k : ℕ) :
     Real.mul_self_sqrt (Nat.cast_nonneg k)
   exact_mod_cast h
 
-/-! ## `[a_i†, a_j†] = 0` -/
+private theorem localLadders (i : Mode) :
+    create i ∈ Finsupp.localShiftAlgebra ℂ ℕ {i} ∧
+    annihilate i ∈ Finsupp.localShiftAlgebra ℂ ℕ {i} := by
+  refine ⟨Algebra.subset_adjoin ⟨_, _, create_basisState_eq i, fun n _ hk => createOccupation_apply_ne hk n, ?_⟩,
+    Algebra.subset_adjoin ⟨_, _, annihilate_basisState_eq i, fun n _ hk => removeOccupation_apply_ne hk n, ?_⟩⟩
+  all_goals
+    intro n m h
+    simp only [Set.eqOn_singleton] at h ⊢
+    simp [h]
 
 theorem comm_create_create (i j : Mode) :
     ScalarExchange.qCommutator (1 : ℂ) (create i) (create j) = 0 := by
-  apply Common.linearMap_ext_basisState
-  intro n
-  rw [LinearMap.zero_apply]
-  rw [ScalarExchange.qCommutator_apply, one_smul]
+  rw [ScalarExchange.qCommutator_eq, one_smul, sub_eq_zero]
   rcases eq_or_ne i j with rfl | hij
-  · exact sub_self _
-  rw [create_basisState_eq, map_smul, create_basisState_eq, create_basisState_eq, map_smul,
-    create_basisState_eq, createOccupation_apply_ne hij, createOccupation_apply_ne hij.symm,
-    smul_smul, smul_smul, createOccupation_comm i j n, mul_comm, sub_self]
-
-/-! ## `[a_i, a_j] = 0` -/
+  · rfl
+  exact Finsupp.commute_of_mem_localShiftAlgebra (Set.disjoint_singleton.mpr hij)
+    (localLadders i).1 (localLadders j).1
 
 theorem comm_annihilate_annihilate (i j : Mode) :
     ScalarExchange.qCommutator (1 : ℂ) (annihilate i) (annihilate j) = 0 := by
-  apply Common.linearMap_ext_basisState
-  intro n
-  rw [LinearMap.zero_apply]
-  rw [ScalarExchange.qCommutator_apply, one_smul]
+  rw [ScalarExchange.qCommutator_eq, one_smul, sub_eq_zero]
   rcases eq_or_ne i j with rfl | hij
-  · exact sub_self _
-  rw [annihilate_basisState_eq, map_smul, annihilate_basisState_eq,
-    annihilate_basisState_eq, map_smul, annihilate_basisState_eq,
-    removeOccupation_apply_ne hij, removeOccupation_apply_ne hij.symm,
-    smul_smul, smul_smul, removeOccupation_comm i j, mul_comm, sub_self]
-
-/-! ## `[a_i, a_j†] = δ_ij` -/
+  · rfl
+  exact Finsupp.commute_of_mem_localShiftAlgebra (Set.disjoint_singleton.mpr hij)
+    (localLadders i).2 (localLadders j).2
 
 /-- `a_i a_i†` acts diagonally with eigenvalue `n_i + 1`. -/
 theorem annihilate_create_basisState_same (i : Mode) (n : Occupation Mode) :
@@ -87,17 +82,15 @@ theorem comm_annihilate_create (i j : Mode) :
       if i = j then
         (LinearMap.id : FockSpace Mode →ₗ[ℂ] FockSpace Mode)
       else 0 := by
-  apply Common.linearMap_ext_basisState
-  intro n
-  rw [ScalarExchange.qCommutator_apply, one_smul]
   rcases eq_or_ne i j with rfl | hij
-  · rw [ite_eq_left rfl, LinearMap.id_apply, annihilate_create_basisState_same,
-      create_annihilate_basisState_same, ← sub_smul, add_sub_cancel_left, one_smul]
-  · rw [ite_eq_right hij, LinearMap.zero_apply, create_basisState_eq, map_smul,
-      annihilate_basisState_eq,
-      createOccupation_apply_ne hij, annihilate_basisState_eq, map_smul, create_basisState_eq,
-      removeOccupation_apply_ne hij.symm, removeOccupation_createOccupation_of_ne hij n,
-      smul_smul, smul_smul, mul_comm, sub_self]
+  · apply Common.linearMap_ext_basisState
+    intro n
+    rw [ScalarExchange.qCommutator_apply, one_smul, ite_eq_left rfl, LinearMap.id_apply,
+      annihilate_create_basisState_same, create_annihilate_basisState_same,
+      ← sub_smul, add_sub_cancel_left, one_smul]
+  rw [ite_eq_right hij, ScalarExchange.qCommutator_eq, one_smul, sub_eq_zero]
+  exact Finsupp.commute_of_mem_localShiftAlgebra (Set.disjoint_singleton.mpr hij)
+    (localLadders i).2 (localLadders j).1
 
 /-! ## Mode number operator -/
 
