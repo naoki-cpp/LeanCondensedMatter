@@ -138,7 +138,11 @@ weak-disorder Hall coefficient separately, including crossed diagrams.
   [clean two-mode calculation](../../LeanCondensedMatter/Models/MassiveDirac/ManyBody/PointwiseHall.lean)
   gives the real static Hall response as the switching rate tends to zero
   from above at one momentum. The grand-canonical weights are Fermi occupations,
-  not a normalized one-particle distribution.
+  not a normalized one-particle distribution. The [clean-grid comparison](../../LeanCondensedMatter/Models/MassiveDirac/ManyBody/FiniteGridCleanHall.lean)
+  identifies the clean finite-grid response at positive switching rate with
+  this pointwise response summed over grid labels and divided by the physical
+  volume. Its fixed-grid limit is the same Fermi-weighted Berry sum; it does
+  not assert convergence of a grid to a continuum momentum integral.
   Extend to a finite momentum grid with two orbitals per point and static
   one-body disorder. For each configuration reduce the Fock response to
   one-particle transitions weighted by Fermi occupation differences.

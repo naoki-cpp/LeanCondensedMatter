@@ -1,4 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.TwoModeResponse
@@ -40,7 +41,8 @@ private def bandMode : TwoBand → Fin 2
   | .lower => 0
   | .upper => 1
 
-private def pointwiseFockCurrentMatrix (direction : Fin 2) (e v m px py : ℝ)
+/-- Current matrix in the pointwise Fock energy coordinates (lower mode first). -/
+def pointwiseFockCurrentMatrix (direction : Fin 2) (e v m px py : ℝ)
     (hE : energy v m px py ≠ 0) : Matrix (Fin 2) (Fin 2) ℂ :=
   fun i j => inner ℂ ((pointwiseEigenbasisData v m px py hE).eigenbasis (modeBand i))
     (currentOperator direction e v
@@ -128,6 +130,75 @@ theorem tendsto_pointwiseDiagonalFockHallResponse_re
   rw [hvalue] at h
   exact h
 
+private theorem twoModeGibbsMarginal (eps : Fin 2 → ℝ) (beta mu : ℝ) (i : Fin 2) :
+    let E := SecondQuantization.Common.grandCanonicalEnergy (Config := Finset (Fin 2)) eps mu
+    let p := eigenbasisGibbsProbability E beta
+    p {i} + p {0, 1} = (Real.exp (beta * (eps i - mu)) + 1)⁻¹ := by
+  classical
+  let E := SecondQuantization.Common.grandCanonicalEnergy (Config := Finset (Fin 2)) eps mu
+  let p := eigenbasisGibbsProbability E beta
+  change p {i} + p {0, 1} = _
+  have henergy : E = SecondQuantization.Fermionic.fermionEnergy (fun i => eps i - mu) := by
+    funext n
+    exact SecondQuantization.Common.grandCanonicalEnergy_eq_shifted eps mu n
+  have hZ : eigenbasisPartitionFunction E beta =
+      (1 + Real.exp (-beta * (eps 0 - mu))) *
+        (1 + Real.exp (-beta * (eps 1 - mu))) := by
+    simpa only [SecondQuantization.Common.grandCanonicalPartitionFunction, E,
+      Fin.prod_univ_two] using
+      SecondQuantization.Fermionic.grandCanonicalPartitionFunction_eq_prod eps beta mu
+  have hf : (Real.exp (beta * (eps i - mu)) + 1)⁻¹ =
+      Real.exp (-beta * (eps i - mu)) / (1 + Real.exp (-beta * (eps i - mu))) := by
+    rw [show -beta * (eps i - mu) = -(beta * (eps i - mu)) by ring, Real.exp_neg]
+    field_simp [Real.exp_ne_zero]
+  rw [hf]
+  have h0 := ne_of_gt (add_pos zero_lt_one (Real.exp_pos (-beta * (eps 0 - mu))))
+  have h1 := ne_of_gt (add_pos zero_lt_one (Real.exp_pos (-beta * (eps 1 - mu))))
+  have h01 : (0 : Fin 2) ∉ ({1} : Finset (Fin 2)) := by decide
+  simp only [p, eigenbasisGibbsProbability]
+  simp only [hZ]
+  simp only [eigenbasisBoltzmannWeight, henergy,
+    SecondQuantization.Fermionic.fermionEnergy_eq_sum,
+    Finset.sum_insert h01, Finset.sum_singleton,
+    mul_add, Real.exp_add]
+  have hi : i = 0 ∨ i = 1 := by fin_cases i <;> decide
+  rcases hi with rfl | rfl
+  all_goals field_simp [h0, h1]
+
+/-- The Fermi weights and two independent vertices of one nondegenerate
+clean momentum block, in the same band basis as the pointwise Fock response. -/
+def pointwiseThermalLehmannTable (measured source : Fin 2)
+    (beta mu e v m px py : ℝ) (hE : energy v m px py ≠ 0) :
+    QuantumTheory.LinearResponse.FiniteLehmannTable (Fin 2) :=
+  let eps := fun i => bandEnergy (modeBand i) v m px py
+  ⟨eps, SecondQuantization.Common.thermalOccupation .fermion (fun i => eps i - mu) beta,
+    pointwiseFockCurrentMatrix measured e v m px py hE,
+    pointwiseFockCurrentMatrix source e v m px py hE⟩
+
+open QuantumTheory.LinearResponse in
+/-- At positive switching rate the canonical two-band Lehmann table gives
+the existing four-state pointwise Fock Hall response. -/
+theorem pointwiseGrandCanonicalFockHallResponse_eq_lehmann
+    (beta mu e v m px py hbar : ℝ) (hhbar : 0 < hbar)
+    (eta : ℝ) (heta : 0 < eta) (hE : energy v m px py ≠ 0) :
+    pointwiseGrandCanonicalFockHallResponse beta mu e v m px py hbar hhbar eta hE =
+      (finiteLehmannTableResponse hbar 0 eta
+          (pointwiseThermalLehmannTable 0 1 beta mu e v m px py hE) -
+        finiteLehmannTableResponse hbar 0 eta
+          (pointwiseThermalLehmannTable 1 0 beta mu e v m px py hE)) / (2 * (-(eta : ℂ))) := by
+  classical
+  let eps : Fin 2 → ℝ := fun i => bandEnergy (modeBand i) v m px py
+  let E := SecondQuantization.Common.grandCanonicalEnergy (Config := Finset (Fin 2)) eps mu
+  let p := eigenbasisGibbsProbability E beta
+  let f := SecondQuantization.Common.thermalOccupation .fermion (fun i => eps i - mu) beta
+  have hm (i : Fin 2) : p {i} + p {0, 1} = f i := by
+    simpa [f, SecondQuantization.Common.thermalOccupation,
+      SecondQuantization.Common.Statistics.zetaInt_fermion] using twoModeGibbsMarginal eps beta mu i
+  exact twoModeFockHallKuboResponse_eq_oneBodyTable eps p f (by linarith [hm 0, hm 1])
+    _ _ hbar hhbar (eigenbasisGibbsProbability_nonneg E beta)
+    (hasSum_eigenbasisGibbsProbability E beta (eigenbasisGibbsSummable_of_finite E beta))
+    eta heta
+
 /-- The normalized many-body Gibbs response yields Fermi--Dirac band occupations, without
 normalizing them as one-particle probabilities. No global infinite-volume Gibbs state is used. -/
 theorem tendsto_pointwiseGrandCanonicalFockHallResponse_re
@@ -142,36 +213,9 @@ theorem tendsto_pointwiseGrandCanonicalFockHallResponse_re
   let eps : Fin 2 → ℝ := fun i => bandEnergy (modeBand i) v m px py
   let E := SecondQuantization.Common.grandCanonicalEnergy (Config := Finset (Fin 2)) eps mu
   let p := eigenbasisGibbsProbability E beta
-  have henergy : E = SecondQuantization.Fermionic.fermionEnergy (fun i => eps i - mu) := by
-    funext n
-    exact SecondQuantization.Common.grandCanonicalEnergy_eq_shifted eps mu n
-  have hZ : eigenbasisPartitionFunction E beta =
-      (1 + Real.exp (-beta * (eps 0 - mu))) *
-        (1 + Real.exp (-beta * (eps 1 - mu))) := by
-    simpa only [SecondQuantization.Common.grandCanonicalPartitionFunction, E,
-      Fin.prod_univ_two] using
-      SecondQuantization.Fermionic.grandCanonicalPartitionFunction_eq_prod eps beta mu
   have hocc (i : Fin 2) : p {i} + p {0, 1} =
-      (Real.exp (beta * (eps i - mu)) + 1)⁻¹ := by
-    have hf : (Real.exp (beta * (eps i - mu)) + 1)⁻¹ =
-        Real.exp (-beta * (eps i - mu)) / (1 + Real.exp (-beta * (eps i - mu))) := by
-      rw [show -beta * (eps i - mu) = -(beta * (eps i - mu)) by ring, Real.exp_neg]
-      field_simp [Real.exp_ne_zero]
-    rw [hf]
-    have h0 := ne_of_gt (add_pos zero_lt_one (Real.exp_pos (-beta * (eps 0 - mu))))
-    have h1 := ne_of_gt (add_pos zero_lt_one (Real.exp_pos (-beta * (eps 1 - mu))))
-    have h01 : (0 : Fin 2) ∉ ({1} : Finset (Fin 2)) := by decide
-    simp only [p, eigenbasisGibbsProbability]
-    simp only [hZ]
-    simp only [eigenbasisBoltzmannWeight, henergy,
-      SecondQuantization.Fermionic.fermionEnergy_eq_sum,
-      Finset.sum_insert h01, Finset.sum_singleton,
-      mul_add, Real.exp_add]
-    fin_cases i
-    all_goals field_simp [h0, h1]
-    all_goals simp only [sub_eq_add_neg, add_comm]
-    all_goals simp [eps, modeBand]
-    all_goals ring
+      (Real.exp (beta * (eps i - mu)) + 1)⁻¹ :=
+    twoModeGibbsMarginal eps beta mu i
   have h := tendsto_pointwiseDiagonalFockHallResponse_re p
     (eigenbasisGibbsProbability_nonneg E beta)
     (hasSum_eigenbasisGibbsProbability E beta (eigenbasisGibbsSummable_of_finite E beta))
