@@ -56,7 +56,7 @@ theorem lowerResolvent_eq_cfc_of_anchor_le (hA : IsSelfAdjoint A) {b n : ℝ}
       R x = (y : H) + ((a - b : ℝ) : ℂ) • R (y : H)).symm
   change S = cfc g R
   apply (isUnit_cfc d R hd.continuousOn hR fun r hr => (hdpos r hr).ne').mul_left_cancel
-  rw [hprod, ← cfc_mul _ _ R hd.continuousOn
+  rw [hprod, ← cfc_mul d g R hd.continuousOn
     (continuousOn_id.div hd.continuousOn fun r hr => (hdpos r hr).ne')]
   refine (cfc_id' ℝ R hR).symm.trans (cfc_congr fun r hr => ?_)
   change r = d r * (r / d r)
