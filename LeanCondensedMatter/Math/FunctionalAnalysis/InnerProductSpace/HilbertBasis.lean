@@ -89,7 +89,7 @@ theorem OrthonormalBasis.completeOrthogonalIdempotents_rankOne
   refine CompleteOrthogonalIdempotents.iff_ortho_complete.mpr ⟨?_, b.sum_rankOne_eq_id⟩
   intro i j hij
   simp only [ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp_rankOne,
-    b.inner_eq_ite, if_neg hij, zero_smul]
+    b.inner_eq_ite, ite_eq_right hij, zero_smul]
 
 namespace HilbertBasis
 

@@ -67,7 +67,7 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
   let P (i : ι) := InnerProductSpace.rankOne ℂ (basis i) (basis i)
   have haction (i : ι) : hamiltonian * P i = (eigenvalue i : ℂ) • P i := by
     simp only [P, ContinuousLinearMap.mul_def, InnerProductSpace.comp_rankOne, hdiag,
-      map_smul, ContinuousLinearMap.smul_apply]
+      map_smul, smul_apply]
   refine (regularizedBastinTraceIntegrand_eq_bandBlockSum hamiltonian hself P eigenvalue
     basis.completeOrthogonalIdempotents_rankOne haction current₁ current₂ energy broadening).trans ?_
   rw [regularizedBastinSpectralTraceSum, Fintype.sum_prod_type, Finset.sum_comm]
