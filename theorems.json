@@ -8768,7 +8768,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.familyShuffleOwnerEquiv"
+      "Combinatorics.FamilySlotShuffleTo.equivOwner"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -9018,7 +9018,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {size : ι → ℕ} {total : ℕ} {σ τ : Combinatorics.FamilySlotShuffleTo size total},\n  σ.slotEquiv = τ.slotEquiv → σ = τ",
+    "statement": "∀ {ι : Type u_1} {size : ι → ℕ} {total : ℕ} {x y : Combinatorics.FamilySlotShuffleTo size total},\n  x.slotEquiv = y.slotEquiv → x = y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -9039,9 +9039,9 @@
     "hypotheses": [
       {
         "usedByType": false,
-        "usedByProof": true,
+        "usedByProof": null,
         "physicalAnnotation": null,
-        "name": "h",
+        "name": "slotEquiv",
         "index": 5,
         "implicit": false
       }
@@ -9076,7 +9076,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ι : Type u_1} {size : ι → ℕ} {total : ℕ} {σ τ : Combinatorics.FamilySlotShuffleTo size total},\n  σ = τ ↔ σ.slotEquiv = τ.slotEquiv",
+    "statement": "∀ {ι : Type u_1} {size : ι → ℕ} {total : ℕ} {x y : Combinatorics.FamilySlotShuffleTo size total},\n  x = y ↔ x.slotEquiv = y.slotEquiv",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10131,7 +10131,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (size : ι → ℕ) (total : ℕ),\n  ∑ i, size i = total →\n    ∀ (β : ℝ) (localIntegrand : (i : ι) → (Fin (size i) → ℝ) → ℂ),\n      (∀ (i : ι), intervalIntegral.MeasurableLocallyBounded (localIntegrand i)) →\n        ∑ owner ∈ Combinatorics.fixedSizeOwnerFiniteDomain,\n            intervalIntegral.orderedSimplexIntegral total β\n              ((Combinatorics.familyShuffleOwnerEquiv.symm owner).ambientIntegrand localIntegrand) =\n          ∏ i, intervalIntegral.orderedSimplexIntegral (size i) β (localIntegrand i)",
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (size : ι → ℕ) (total : ℕ),\n  ∑ i, size i = total →\n    ∀ (β : ℝ) (localIntegrand : (i : ι) → (Fin (size i) → ℝ) → ℂ),\n      (∀ (i : ι), intervalIntegral.MeasurableLocallyBounded (localIntegrand i)) →\n        ∑ owner,\n            intervalIntegral.orderedSimplexIntegral total β\n              ((Combinatorics.FamilySlotShuffleTo.equivOwner.symm owner).ambientIntegrand localIntegrand) =\n          ∏ i, intervalIntegral.orderedSimplexIntegral (size i) β (localIntegrand i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10175,7 +10175,6 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Combinatorics.sum_familyShuffles_eq_sum_fixedSizeOwners",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle.0.Combinatorics.FamilySlotShuffle.sum_integral_eq_prod"
     ],
     "crossModuleDirectWrapper": false,
@@ -18453,7 +18452,7 @@
     "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "The complement of the left slots has the right perturbation order.",
+    "docString": "The complement of the left slots has one position per right slot.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -18473,6 +18472,306 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n) (i : Fin m),\n  σ.consLeft.slotEquiv (Sum.inl i.succ) = Fin.cast ⋯ (σ.slotEquiv (Sum.inl i)).succ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": true,
+    "reviewQueues": [
+      "retainedReaudit"
+    ],
+    "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Combinatorics.SlotShuffle.consLeft_slotEquiv_inl_succ",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft_boundary"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft_boundary"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n), σ.consLeft.slotEquiv (Sum.inl 0) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": true,
+    "reviewQueues": [
+      "retainedReaudit"
+    ],
+    "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Combinatorics.SlotShuffle.consLeft_slotEquiv_inl_zero",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft_boundary"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft_boundary"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n) (j : Fin n),\n  σ.consLeft.slotEquiv (Sum.inr j) = Fin.cast ⋯ (σ.slotEquiv (Sum.inr j)).succ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": true,
+    "reviewQueues": [
+      "retainedReaudit"
+    ],
+    "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Combinatorics.SlotShuffle.consLeft_slotEquiv_inr",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft_boundary"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft_boundary"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n) (i : Fin m),\n  σ.consRight.slotEquiv (Sum.inl i) = Fin.cast ⋯ (σ.slotEquiv (Sum.inl i)).succ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": true,
+    "reviewQueues": [
+      "retainedReaudit"
+    ],
+    "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Combinatorics.SlotShuffle.consRight_slotEquiv_inl",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight_boundary"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight_boundary"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n) (j : Fin n),\n  σ.consRight.slotEquiv (Sum.inr j.succ) = Fin.cast ⋯ (σ.slotEquiv (Sum.inr j)).succ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": true,
+    "reviewQueues": [
+      "retainedReaudit"
+    ],
+    "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Combinatorics.SlotShuffle.consRight_slotEquiv_inr_succ",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight_boundary"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight_boundary"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n), σ.consRight.slotEquiv (Sum.inr 0) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": true,
+    "reviewQueues": [
+      "retainedReaudit"
+    ],
+    "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Combinatorics.SlotShuffle.consRight_slotEquiv_inr_zero",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight_boundary"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight_boundary"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18549,7 +18848,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m n : ℕ} {σ τ : Combinatorics.SlotShuffle m n}, σ.slotEquiv = τ.slotEquiv → σ = τ",
+    "statement": "∀ {m n : ℕ} {x y : Combinatorics.SlotShuffle m n}, x.slotEquiv = y.slotEquiv → x = y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18570,15 +18869,15 @@
     "hypotheses": [
       {
         "usedByType": false,
-        "usedByProof": true,
+        "usedByProof": null,
         "physicalAnnotation": null,
-        "name": "h",
+        "name": "slotEquiv",
         "index": 4,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "Two ambient slot shuffles are equal when their slot equivalences are equal.",
+    "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -18609,7 +18908,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {m n : ℕ} {σ τ : Combinatorics.SlotShuffle m n}, σ = τ ↔ σ.slotEquiv = τ.slotEquiv",
+    "statement": "∀ {m n : ℕ} {x y : Combinatorics.SlotShuffle m n}, x = y ↔ x.slotEquiv = y.slotEquiv",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18640,156 +18939,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n) (i : Fin m),\n  σ.consLeft.slotEquiv (Sum.inl i.succ) = Fin.cast ⋯ (σ.slotEquiv (Sum.inl i)).succ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.SlotShuffle.leftSlot_consLeft_succ",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft_boundary"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft_boundary"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n), σ.consLeft.slotEquiv (Sum.inl 0) = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.SlotShuffle.leftSlot_consLeft_zero",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft_boundary"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft_boundary"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n) (i : Fin m),\n  σ.consRight.slotEquiv (Sum.inl i) = Fin.cast ⋯ (σ.slotEquiv (Sum.inl i)).succ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.SlotShuffle.leftSlot_consRight",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight_boundary"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight_boundary"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18843,156 +18992,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n) (j : Fin n),\n  σ.consLeft.slotEquiv (Sum.inr j) = Fin.cast ⋯ (σ.slotEquiv (Sum.inr j)).succ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.SlotShuffle.rightSlot_consLeft",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft_boundary"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft_boundary"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n) (j : Fin n),\n  σ.consRight.slotEquiv (Sum.inr j.succ) = Fin.cast ⋯ (σ.slotEquiv (Sum.inr j)).succ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.SlotShuffle.rightSlot_consRight_succ",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight_boundary"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight_boundary"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n), σ.consRight.slotEquiv (Sum.inr 0) = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.SlotShuffle.rightSlot_consRight_zero",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight_boundary"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight_boundary"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20991,11 +20990,17 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "Combinatorics.VertexDiagram.EvenBlocks.sum_leftSlotSet_standardizedSupportFiber",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.fixedSupportFiberSum_eq_cauchyFactor",
+      "SecondQuantization.Fermionic.sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoeff",
+      "SecondQuantization.Fermionic.sourceDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "retainedReaudit"
+      "retainedReaudit",
+      "consumerChain"
     ],
     "retainedRationale": "Fixed-cardinality external-support fibers can be reindexed by standardized external and vacuum data.",
     "retainedNeedsReview": true,
@@ -21011,9 +21016,7 @@
     "dependents": [
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.fixedSupportFiberSum_eq_cauchyFactor"
     ],
-    "dependencies": [
-      "Combinatorics.sum_leftSlotSet"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -22016,7 +22019,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ι : Type u_1} {α : Type u_2} (F : ι → Type u_3) {total : ℕ} (size : ι → ℕ) (ambientEquiv : α ≃ (i : ι) × F i)\n  (orders : Combinatorics.FamilyOrdersOf F size) (σ τ : Combinatorics.FamilySlotShuffleTo size total),\n  (σ.ambientRelabel τ).symm.trans (Combinatorics.assembleFamilyOrderOfSize F size ambientEquiv orders σ) =\n    Combinatorics.assembleFamilyOrderOfSize F size ambientEquiv orders τ",
+    "statement": "∀ {ι : Type u_1} {α : Type u_2} (F : ι → Type u_3) {total : ℕ} (size : ι → ℕ) (ambientEquiv : α ≃ (i : ι) × F i)\n  (orders : Combinatorics.FamilyOrders F size) (σ τ : Combinatorics.FamilySlotShuffleTo size total),\n  (σ.ambientRelabel τ).symm.trans (Combinatorics.assembleFamilyOrder F size ambientEquiv orders σ) =\n    Combinatorics.assembleFamilyOrder F size ambientEquiv orders τ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -22034,7 +22037,7 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "Combinatorics.assembleFamilyOrderOfSize_ambientRelabel",
+    "name": "Combinatorics.assembleFamilyOrder_ambientRelabel",
     "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
     "hypotheses": [],
     "externalAxioms": [],
@@ -22062,7 +22065,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {α : Type u_2} (F : ι → Type u_3) {total : ℕ} (size : ι → ℕ) (ambientEquiv : α ≃ (i : ι) × F i)\n  (orders : Combinatorics.FamilyOrdersOf F size) (shuffle : Combinatorics.FamilySlotShuffleTo size total) (i : ι)\n  (j : Fin (size i)),\n  (Combinatorics.assembleFamilyOrderOfSize F size ambientEquiv orders shuffle) (shuffle.slotEquiv ⟨i, j⟩) =\n    ambientEquiv.symm ⟨i, (orders i) j⟩",
+    "statement": "∀ {ι : Type u_1} {α : Type u_2} (F : ι → Type u_3) {total : ℕ} (size : ι → ℕ) (ambientEquiv : α ≃ (i : ι) × F i)\n  (orders : Combinatorics.FamilyOrders F size) (shuffle : Combinatorics.FamilySlotShuffleTo size total) (i : ι)\n  (j : Fin (size i)),\n  (Combinatorics.assembleFamilyOrder F size ambientEquiv orders shuffle) (shuffle.slotEquiv ⟨i, j⟩) =\n    ambientEquiv.symm ⟨i, (orders i) j⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -22080,7 +22083,7 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "Combinatorics.assembleFamilyOrderOfSize_slot",
+    "name": "Combinatorics.assembleFamilyOrder_slot",
     "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
     "hypotheses": [],
     "externalAxioms": [],
@@ -22091,7 +22094,7 @@
       "Finpartition.assembleOrder_apply_slot"
     ],
     "dependencies": [
-      "Combinatorics.assembleFamilyOrderOfSize_symm_apply"
+      "Combinatorics.assembleFamilyOrder_symm_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -22114,7 +22117,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {α : Type u_2} (F : ι → Type u_3) {total : ℕ} (size : ι → ℕ) (ambientEquiv : α ≃ (i : ι) × F i)\n  (orders : Combinatorics.FamilyOrdersOf F size) (shuffle : Combinatorics.FamilySlotShuffleTo size total) (i : ι)\n  (j : Fin (size i)),\n  (Combinatorics.assembleFamilyOrderOfSize F size ambientEquiv orders shuffle).symm\n      (ambientEquiv.symm ⟨i, (orders i) j⟩) =\n    shuffle.slotEquiv ⟨i, j⟩",
+    "statement": "∀ {ι : Type u_1} {α : Type u_2} (F : ι → Type u_3) {total : ℕ} (size : ι → ℕ) (ambientEquiv : α ≃ (i : ι) × F i)\n  (orders : Combinatorics.FamilyOrders F size) (shuffle : Combinatorics.FamilySlotShuffleTo size total) (i : ι)\n  (j : Fin (size i)),\n  (Combinatorics.assembleFamilyOrder F size ambientEquiv orders shuffle).symm (ambientEquiv.symm ⟨i, (orders i) j⟩) =\n    shuffle.slotEquiv ⟨i, j⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -22130,7 +22133,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Combinatorics.assembleFamilyOrderOfSize_symm_apply",
+    "name": "Combinatorics.assembleFamilyOrder_symm_apply",
     "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
     "hypotheses": [],
     "externalAxioms": [],
@@ -22138,14 +22141,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.assembleFamilyOrderOfSize_slot",
+      "Combinatorics.assembleFamilyOrder_slot",
       "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.assembleFamilyOrderOfSize_slot",
+      "Combinatorics.assembleFamilyOrder_slot",
       "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
     ],
     "compiledConsumerCount": 2,
@@ -23162,7 +23165,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ι : Type u_1} {α : Type u_2} (F : ι → Type u_3) [inst : (i : ι) → Fintype (F i)] {total : ℕ} (size : ι → ℕ)\n  (hcard : ∀ (i : ι), Fintype.card (F i) = size i) (ambientEquiv : α ≃ (i : ι) × F i) (order : Fin total ≃ α)\n  (v : Fin total),\n  (((Combinatorics.familyOrderDecompositionEquivOfSize F size hcard ambientEquiv) order).2.slotEquiv.symm v).fst =\n    (ambientEquiv (order v)).fst",
+    "statement": "∀ {ι : Type u_1} {α : Type u_2} (F : ι → Type u_3) [inst : (i : ι) → Fintype (F i)] {total : ℕ} (size : ι → ℕ)\n  (hcard : ∀ (i : ι), Fintype.card (F i) = size i) (ambientEquiv : α ≃ (i : ι) × F i) (order : Fin total ≃ α)\n  (v : Fin total),\n  (((Combinatorics.familyOrderDecompositionEquiv F size hcard ambientEquiv) order).2.slotEquiv.symm v).fst =\n    (ambientEquiv (order v)).fst",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -23180,7 +23183,7 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "Combinatorics.familyOrderDecompositionEquivOfSize_owner",
+    "name": "Combinatorics.familyOrderDecompositionEquiv_owner",
     "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
     "hypotheses": [
       {
@@ -23217,7 +23220,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ι : Type u_1} {α : Type u_2} (F : ι → Type u_3) [inst : (i : ι) → Fintype (F i)] {total : ℕ} (size : ι → ℕ)\n  (hcard : ∀ (i : ι), Fintype.card (F i) = size i) (ambientEquiv : α ≃ (i : ι) × F i) (order : Fin total ≃ α) (i : ι)\n  (localOrder : Fin (size i) ≃ F i),\n  (StrictMono fun j => order.symm (ambientEquiv.symm ⟨i, localOrder j⟩)) →\n    localOrder = Combinatorics.familyOrderOfOrder✝ F size hcard ambientEquiv order i",
+    "statement": "∀ {ι : Type u_1} {α : Type u_2} (F : ι → Type u_3) [inst : (i : ι) → Fintype (F i)] {total : ℕ} (size : ι → ℕ)\n  (hcard : ∀ (i : ι), Fintype.card (F i) = size i) (ambientEquiv : α ≃ (i : ι) × F i) (order : Fin total ≃ α) (i : ι)\n  (localOrder : Fin (size i) ≃ F i),\n  (StrictMono fun j => order.symm (ambientEquiv.symm ⟨i, localOrder j⟩)) →\n    localOrder = Combinatorics.inducedFamilyOrders F size hcard ambientEquiv order i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -23256,12 +23259,12 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "Uniqueness of an increasing local fiber order under an ambient\nglobal vertex order. Reused directly by component-order decomposition.",
+    "docString": "Uniqueness of an increasing local fiber order under an ambient\nglobal order.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Combinatorics.familyOrdersOfOrder_strictMono",
+      "Combinatorics.strictMono_inducedFamilyOrders",
       "StrictMono.eq_of_fin_range_subset",
       "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle.0.Combinatorics.familyGlobalSlot_injective"
     ],
@@ -23269,66 +23272,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ι : Type u_1} {α : Type u_2} (F : ι → Type u_3) [inst : (i : ι) → Fintype (F i)] {total : ℕ} (size : ι → ℕ)\n  (hcard : ∀ (i : ι), Fintype.card (F i) = size i) (ambientEquiv : α ≃ (i : ι) × F i) (order : Fin total ≃ α) (i : ι),\n  StrictMono fun j =>\n    order.symm (ambientEquiv.symm ⟨i, (Combinatorics.familyOrdersOfOrder F size hcard ambientEquiv order i) j⟩)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.familyOrdersOfOrder_strictMono",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hcard",
-        "index": 6,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The extracted local order of each fiber is strictly increasing in ambient slot number.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.familyOrder_eq_of_strictMono"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle.0.Combinatorics.card_familyGlobalSlots"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.familyOrder_eq_of_strictMono",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle.0.Combinatorics.familyShuffleOfOrder"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26244,6 +26187,66 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {ι : Type u_1} {α : Type u_2} (F : ι → Type u_3) [inst : (i : ι) → Fintype (F i)] {total : ℕ} (size : ι → ℕ)\n  (hcard : ∀ (i : ι), Fintype.card (F i) = size i) (ambientEquiv : α ≃ (i : ι) × F i) (order : Fin total ≃ α) (i : ι),\n  StrictMono fun j =>\n    order.symm (ambientEquiv.symm ⟨i, (Combinatorics.inducedFamilyOrders F size hcard ambientEquiv order i) j⟩)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.strictMono_inducedFamilyOrders",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hcard",
+        "index": 6,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The extracted local order of each fiber is strictly increasing in ambient slot number.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.familyOrder_eq_of_strictMono"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle.0.Combinatorics.card_familyGlobalSlots"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.familyOrder_eq_of_strictMono",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle.0.Combinatorics.familyShuffleOfOrder"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {S T : Finset α} (h : T ⊆ S) (x : ↥T),\n  (Combinatorics.subsetSumSdiffEquiv h) (Sum.inl x) = ⟨↑x, ⋯⟩",
     "standardAxioms": [
       "Classical.choice",
@@ -26430,114 +26433,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_4} {M : Type u_5} [inst : Fintype ι] [inst_1 : AddCommMonoid M] {size : ι → ℕ} {total : ℕ}\n  (weight : Combinatorics.FamilySlotShuffleTo size total → M),\n  ∑ σ, weight σ = ∑ o ∈ Combinatorics.fixedSizeOwnerFiniteDomain, weight (Combinatorics.familyShuffleOwnerEquiv.symm o)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "Reindexes arbitrary weights over monotone shuffles as a sum over assignments with specified fiber sizes.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.sum_familyShuffles_eq_sum_fixedSizeOwners",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Reindex an arbitrary weighted family-shuffle sum by assignments\nwith the same fixed local cardinalities. In particular, this counts\nno spurious permutations of the slots inside a block.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.FamilySlotShuffleTo.sum_fixedSizeOwner_integral_eq_prod"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.FamilySlotShuffleTo.sum_fixedSizeOwner_integral_eq_prod"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {M : Type u_1} [inst : AddCommMonoid M] (m n : ℕ) (F : ↑(Set.powersetCard (Fin (m + n)) m) → M),\n  ∑ s, F s = ∑ σ, F σ.toLeftSlotSet",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Combinatorics.sum_leftSlotSet",
-      "Combinatorics.VertexDiagram.EvenBlocks.sum_leftSlotSet_standardizedSupportFiber",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.fixedSupportFiberSum_eq_cauchyFactor",
-      "SecondQuantization.Fermionic.sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoeff",
-      "SecondQuantization.Fermionic.sourceDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
-    ],
-    "retainedRationale": "Reindexes sums over fixed-cardinality supports by order-preserving shuffles for arbitrary additive commutative monoids.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.sum_leftSlotSet",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Reindex a finite sum over left-slot sets by ambient slot shuffles.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.sum_leftSlotSet_standardizedSupportFiber"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.sum_leftSlotSet_standardizedSupportFiber"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ι : Type u_4} {α : Type u_5} {R : Type u_6} [inst : Fintype ι] [inst_1 : Fintype α] [inst_2 : DecidableEq α]\n  [inst_3 : CommSemiring R] (F : ι → Type u_7) [inst_4 : (i : ι) → Fintype (F i)] [inst_5 : (i : ι) → DecidableEq (F i)]\n  (size : ι → ℕ),\n  (∀ (i : ι), Fintype.card (F i) = size i) →\n    ∀ {total : ℕ} (e : α ≃ (i : ι) × F i) (globalWeight : Fin total ≃ α → R)\n      (localWeight : (i : ι) → Fin (size i) ≃ F i → R) (c : R),\n      (∀ (orders : Combinatorics.FamilyOrdersOf F size),\n          ∑ shuffle, globalWeight (Combinatorics.assembleFamilyOrderOfSize F size e orders shuffle) =\n            c * ∏ i, localWeight i (orders i)) →\n        ∑ order, globalWeight order = c * ∏ i, ∑ order, localWeight i order",
+    "statement": "∀ {ι : Type u_4} {α : Type u_5} {R : Type u_6} [inst : Fintype ι] [inst_1 : Fintype α] [inst_2 : DecidableEq α]\n  [inst_3 : CommSemiring R] (F : ι → Type u_7) [inst_4 : (i : ι) → Fintype (F i)] [inst_5 : (i : ι) → DecidableEq (F i)]\n  (size : ι → ℕ),\n  (∀ (i : ι), Fintype.card (F i) = size i) →\n    ∀ {total : ℕ} (e : α ≃ (i : ι) × F i) (globalWeight : Fin total ≃ α → R)\n      (localWeight : (i : ι) → Fin (size i) ≃ F i → R) (c : R),\n      (∀ (orders : Combinatorics.FamilyOrders F size),\n          ∑ shuffle, globalWeight (Combinatorics.assembleFamilyOrder F size e orders shuffle) =\n            c * ∏ i, localWeight i (orders i)) →\n        ∑ order, globalWeight order = c * ∏ i, ∑ order, localWeight i order",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26604,7 +26500,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {α : Type u_3} [inst_1 : Fintype α] [inst_2 : DecidableEq α] (F : ι → Type u_4)\n  [inst_3 : (i : ι) → Fintype (F i)] [inst_4 : (i : ι) → DecidableEq (F i)] (size : ι → ℕ),\n  (∀ (i : ι), Fintype.card (F i) = size i) →\n    ∀ {total : ℕ},\n      ∑ i, size i = total →\n        ∀ (e : α ≃ (i : ι) × F i) (β : ℝ) (globalIntegrand : Fin total ≃ α → (Fin total → ℝ) → ℂ)\n          (localIntegrand : (i : ι) → Fin (size i) ≃ F i → (Fin (size i) → ℝ) → ℂ) (c : ℂ),\n          (∀ (orders : Combinatorics.FamilyOrdersOf F size) (shuffle : Combinatorics.FamilySlotShuffleTo size total),\n              globalIntegrand (Combinatorics.assembleFamilyOrderOfSize F size e orders shuffle) = fun τ =>\n                c * shuffle.ambientIntegrand (fun i => localIntegrand i (orders i)) τ) →\n            (∀ (i : ι) (order : Fin (size i) ≃ F i),\n                intervalIntegral.MeasurableLocallyBounded (localIntegrand i order)) →\n              ∑ order, intervalIntegral.orderedSimplexIntegral total β (globalIntegrand order) =\n                c * ∏ i, ∑ order, intervalIntegral.orderedSimplexIntegral (size i) β (localIntegrand i order)",
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {α : Type u_3} [inst_1 : Fintype α] [inst_2 : DecidableEq α] (F : ι → Type u_4)\n  [inst_3 : (i : ι) → Fintype (F i)] [inst_4 : (i : ι) → DecidableEq (F i)] (size : ι → ℕ),\n  (∀ (i : ι), Fintype.card (F i) = size i) →\n    ∀ {total : ℕ},\n      ∑ i, size i = total →\n        ∀ (e : α ≃ (i : ι) × F i) (β : ℝ) (globalIntegrand : Fin total ≃ α → (Fin total → ℝ) → ℂ)\n          (localIntegrand : (i : ι) → Fin (size i) ≃ F i → (Fin (size i) → ℝ) → ℂ) (c : ℂ),\n          (∀ (orders : Combinatorics.FamilyOrders F size) (shuffle : Combinatorics.FamilySlotShuffleTo size total),\n              globalIntegrand (Combinatorics.assembleFamilyOrder F size e orders shuffle) = fun τ =>\n                c * shuffle.ambientIntegrand (fun i => localIntegrand i (orders i)) τ) →\n            (∀ (i : ι) (order : Fin (size i) ≃ F i),\n                intervalIntegral.MeasurableLocallyBounded (localIntegrand i order)) →\n              ∑ order, intervalIntegral.orderedSimplexIntegral total β (globalIntegrand order) =\n                c * ∏ i, ∑ order, intervalIntegral.orderedSimplexIntegral (size i) β (localIntegrand i order)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42171,7 +42067,7 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.orderedDataEquiv_partner_componentOrderedLegEquiv"
     ],
     "dependencies": [
-      "Combinatorics.assembleFamilyOrderOfSize_slot"
+      "Combinatorics.assembleFamilyOrder_slot"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -248399,7 +248295,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [
-      "Combinatorics.assembleFamilyOrderOfSize_symm_apply",
+      "Combinatorics.assembleFamilyOrder_symm_apply",
       "Combinatorics.sum_order_orderedSimplexIntegral_eq_mul_prod_sum_familyOrders",
       "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components",
       "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
@@ -269820,9 +269716,9 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Combinatorics.SlotShuffle.leftSlot_consLeft_succ",
-      "Combinatorics.SlotShuffle.leftSlot_consLeft_zero",
-      "Combinatorics.SlotShuffle.rightSlot_consLeft",
+      "Combinatorics.SlotShuffle.consLeft_slotEquiv_inl_succ",
+      "Combinatorics.SlotShuffle.consLeft_slotEquiv_inl_zero",
+      "Combinatorics.SlotShuffle.consLeft_slotEquiv_inr",
       "intervalIntegral.orderedSimplexIntegral_congr"
     ],
     "crossModuleDirectWrapper": false,
@@ -269872,9 +269768,9 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Combinatorics.SlotShuffle.leftSlot_consRight",
-      "Combinatorics.SlotShuffle.rightSlot_consRight_succ",
-      "Combinatorics.SlotShuffle.rightSlot_consRight_zero",
+      "Combinatorics.SlotShuffle.consRight_slotEquiv_inl",
+      "Combinatorics.SlotShuffle.consRight_slotEquiv_inr_succ",
+      "Combinatorics.SlotShuffle.consRight_slotEquiv_inr_zero",
       "intervalIntegral.orderedSimplexIntegral_congr"
     ],
     "crossModuleDirectWrapper": false,
@@ -275103,7 +274999,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.familyOrdersOfOrder_strictMono"
+      "Combinatorics.strictMono_inducedFamilyOrders"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle.0.Combinatorics.familyGlobalSlot_injective"
@@ -275111,7 +275007,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.familyOrdersOfOrder_strictMono"
+      "Combinatorics.strictMono_inducedFamilyOrders"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
