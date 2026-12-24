@@ -210,6 +210,17 @@ of **exact means**, not with an approximate dressed vertex.
 A pointwise two-Green trace is one term of a conductivity calculation.
 Its error depends separately on both propagators and the dressed source.
 
+For a common positive broadening and a smooth occupation on a finite energy
+window, the [exact quenched Středa decomposition](../../LeanCondensedMatter/Transport/Disorder/Streda.lean)
+puts the normalized ensemble average of the ordered RA insertion inside the
+occupation-weighted integral. The RR/AA, conventional sea and both weighted
+cutoff terms remain configuration-wise averages. The [finite MassiveDirac
+comparison](../../LeanCondensedMatter/Models/MassiveDirac/ManyBody/FiniteBornLadder.lean)
+uses this identity before replacing only the RA term. The dynamical contact,
+static Ward cancellation and positive-volume normalization remain explicit in
+the separate Fock-to-static comparison; the trace identity alone does not
+derive any of them or exchange a regulator limit with a volume limit.
+
 In finite dimension `d`, fix measured and source vertices `K, J`.
 Let `Gᴸ, Gᴿ` be the left and right resolvents of the same disorder
 configuration. Approximate the ensemble means `Ḡᴸ, Ḡᴿ` by `P, Q` and
