@@ -40,7 +40,9 @@ private theorem directionalDerivative_rankOne (ψ : K → H) {k : K}
     funext q
     rw [hP q, rankOne_apply]
   have hprod := (hψ.hasFDerivAt.inner ℂ (hasFDerivAt_const z k)).smul hψ.hasFDerivAt
-  rw [hr, hprod.fderiv] at h
+  have hp := hprod.fderiv
+  change fderiv ℝ (fun q => ⟪ψ q, z⟫_ℂ • ψ q) k = _ at hp
+  rw [hr, hp] at h
   simpa [directionalDerivative, rankOne_apply, ContinuousLinearMap.smulRight_apply,
     ContinuousLinearMap.comp_apply, fderivInnerCLM_apply, add_comm] using h.symm
 
@@ -95,8 +97,9 @@ private theorem berryCurvature_eq_frameCurl (ψ : K → H) (hψ : ContDiff ℝ 2
     have hi := hdiff.hasFDerivAt.inner ℂ (hdd.hasFDerivAt.clm_apply
       (hasFDerivAt_const b k))
     have hd := (Complex.imCLM.hasFDerivAt.comp k hi).neg.fderiv
-    exact DFunLike.congr_fun hd a |> fun h => by
-      simpa [frameConnection, ContinuousLinearMap.comp_apply, fderivInnerCLM_apply] using h
+    have h := DFunLike.congr_fun hd a
+    change fderiv ℝ (fun t => -(⟪ψ t, fderiv ℝ ψ t b⟫_ℂ).im) k a = _ at h
+    simpa [frameConnection, ContinuousLinearMap.comp_apply, fderivInnerCLM_apply] using h
   have hs := hψ.contDiffAt.isSymmSndFDerivAt
     (show minSmoothness ℝ 2 ≤ (2 : ℕ∞ω) from by simp)
   rw [hcurv, hdc, hdc, hs u v, Complex.add_im, Complex.add_im,
