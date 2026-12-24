@@ -1118,12 +1118,14 @@ private theorem green_cell {f B g : ℝ × ℝ → ℝ} {a b c d : ℝ} (hab : a
       exact fun y hy' => h (x, y) ⟨hx', hy'⟩
     _ = (∫ k in Set.Ico a b ×ˢ Set.Ico c d, g k) +
         ∫ k in Set.Ico a b ×ˢ Set.Ico c d, g k.swap := by
-      rw [cell_eq_set hab hcd (hc.add hs), integral_add (hi hc) (hi hs)]
+      rw [cell_eq_set (f := fun k => g k + g k.swap) hab hcd (hc.add hs),
+        integral_add (hi hc) (hi hs)]
     _ = _ := by
       rw [setIntegral_prod_Ico_eq_boundary_fst hab hcd hc hx,
         setIntegral_prod_Ico_eq_boundary_snd (f := fun k => B k.swap) hab hcd hs
-          (fun x hx' y hy' => hy y hy' x hx'),
-        edge_sub hab hcd hB, edge_sub hcd hab hB']
+          (fun x hx' y hy' => hy y hy' x hx'), edge_sub hab hcd hB]
+      change edge B b c d - edge B a c d + (∫ x in a..b, B (d, x) - B (c, x)) = _
+      rw [edge_sub hcd hab hB']
 
 include hgap in
 private theorem continuousOn_northY {s : Set (ℝ × ℝ)}
