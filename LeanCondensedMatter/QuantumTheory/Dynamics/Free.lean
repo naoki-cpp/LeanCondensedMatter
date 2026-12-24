@@ -173,18 +173,10 @@ theorem integrableOn_backwardHeisenbergLaplaceIntegrand
     (η : ℝ) (hη : 0 < η) (A : H →L[ℂ] H) :
     MeasureTheory.IntegrableOn (backwardHeisenbergLaplaceIntegrand system η A)
       (Set.Ioi 0) MeasureTheory.volume := by
-  let p : ℝ → ℂ := fun τ => Complex.exp (-(η : ℂ) * (τ : ℂ))
-  have hp : MeasureTheory.IntegrableOn p (Set.Ioi 0) MeasureTheory.volume :=
-    integrableOn_exp_mul_complex_Ioi (a := -(η : ℂ))
-      (by simpa using neg_lt_zero.mpr hη) 0
-  have hmajor : MeasureTheory.IntegrableOn (fun τ => ‖A‖ * ‖p τ‖)
-      (Set.Ioi 0) MeasureTheory.volume := hp.norm.const_mul ‖A‖
-  have hc : Continuous (backwardHeisenbergLaplaceIntegrand system η A) :=
-    (show Continuous p by dsimp only [p]; fun_prop).smul
-      ((continuous_heisenbergEvolution system A).comp continuous_neg)
-  apply hmajor.mono' hc.aestronglyMeasurable
-  exact Filter.Eventually.of_forall fun τ => by
-    rw [backwardHeisenbergLaplaceIntegrand, norm_smul, norm_heisenbergEvolution, mul_comm]
+  exact (integrableOn_exp_mul_complex_Ioi (a := -(η : ℂ))
+    (by simpa using neg_lt_zero.mpr hη) 0).smul_bdd ‖A‖
+      ((continuous_heisenbergEvolution system A).comp continuous_neg).aestronglyMeasurable
+      (Filter.Eventually.of_forall fun τ => (norm_heisenbergEvolution _ A (-τ)).le)
 
 /-- Heisenberg evolution of an observable, bundled with the preserved self-adjointness proof. -/
 noncomputable def heisenbergObservable (A : Observable H) (t : ℝ) : Observable H :=
