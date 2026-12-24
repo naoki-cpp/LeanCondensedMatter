@@ -298,10 +298,10 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.finiteBroadeningSameSide_integrable_and_integral_eq_endpoint` —
   The finite-broadening bare-source same-side radial integrand is integrable and evaluates to the
   canonical endpoint.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm` —
+- `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialIntegrand_xy_eq_denominatorForm` —
   The ordered `xy` radial Hall-surface integrand is the measured-`x`, source-`y` Středa radial
   response in explicit common RA Born-Dyson denominator form.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm` —
+- `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient_xx_eq_denominatorForm` —
   The ordered `xx` finite-`η` dressed Středa angular coefficient in explicit denominator form.
 - `QuantumTheory.Models.MassiveDirac.norm_targetCenteredInterbandBastinPairIntegral_radial_le` —
   Uniform radial bound for any occupation bounded by one on the energy window, including a strict Fermi step.
@@ -806,7 +806,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.AheScalingParameters.zeroBroadeningPairAtDisorder_sxy` — Identifies the Hall projection of the zero-broadening tensor with its ordered xy boundary at arbitrary disorder.
 - `QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXRadialIntegrand_y_massless` — The massless transverse kernel vanishes before radial integration, fixing the pointwise simplification boundary.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian` — Identifies the finite-broadening traceless in-plane current with its real Lorentzian radial integral before any change of variables or on-shell limit.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient` — Reduces the finite-broadening angular trace at arbitrary measured and source directions, retaining both bare same-side terms in addition to the dressed mixed rung.
+- `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient` — Reduces the finite-broadening angular trace at arbitrary measured and source directions, retaining both bare same-side terms in addition to the dressed mixed rung.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_yx_eq_neg_xy` — Fixes the Hall sign of the full momentum integral under exchange of measured and source axes before conductivity normalization.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_yy_eq_xx` — Establishes equality of the two longitudinal momentum integrals at finite cutoff and broadening without imposing a clean limit.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornPolarGreenIntegralOfRegulator_eq` — The full polar integral fixes the radial Jacobian and angular factor 2π before the disorder and momentum-measure prefactors are applied.

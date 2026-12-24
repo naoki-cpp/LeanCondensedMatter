@@ -99,13 +99,11 @@ private theorem momentumIntegral_eq_endpoint
   apply Prod.ext
   · change momentumIntegral 0 0 e v m probeEnergy broadening disorderStrength hbar pMax = _
     have hpointwise : ∀ p : ℝ,
-        finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand
-            0 0 e v m p probeEnergy broadening disorderStrength hbar pMax =
+        radialIntegrand 0 0 e v m p probeEnergy broadening disorderStrength hbar pMax =
           2 * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock (radialRung p)).mulVec solved) 0 -
             (((2 * Real.pi : ℝ) : ℂ)) * q ^ 2 * (same .retarded p + same .advanced p) := by
       intro p
-      rw [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient,
-        finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm]
+      rw [radialIntegrand, angularTraceIntegral_eq_radialCoefficient, radialCoefficient_xx_eq_denominatorForm]
       simp only [Matrix.planarRotationBlock_mulVec_zero, finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
         Matrix.transpose_apply, Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero]
       dsimp [q, solved, radialRung, same]
@@ -147,18 +145,17 @@ private theorem momentumIntegral_eq_endpoint
         finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient]
   · change momentumIntegral 0 1 e v m probeEnergy broadening disorderStrength hbar pMax = _
     have hpointwise : ∀ p : ℝ,
-        finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand
-            0 1 e v m p probeEnergy broadening disorderStrength hbar pMax =
+        radialIntegrand 0 1 e v m p probeEnergy broadening disorderStrength hbar pMax =
           (-2 : ℂ) * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock (radialRung p)).mulVec solved) 1 := by
       intro p
-      rw [finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm]
+      rw [radialIntegrand_xy_eq_denominatorForm]
       simp only [Matrix.planarRotationBlock_mulVec_one]
       dsimp [q, pref, solved, radialRung]
       rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
         finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
         finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm,
         finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm]
-      unfold finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialNumerator
+      unfold hallRadialNumerator
       dsimp only
       simp only [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
         Matrix.transpose_apply, Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero]

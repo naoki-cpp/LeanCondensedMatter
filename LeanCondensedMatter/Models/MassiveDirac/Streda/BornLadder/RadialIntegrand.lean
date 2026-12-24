@@ -18,18 +18,16 @@ introduced here. Physical conductivity normalization remains downstream under
 `MassiveDirac.Conductivity`.
 -/
 
-namespace QuantumTheory.Models.MassiveDirac
+namespace QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson
 
 noncomputable section
 
-open QuantumTheory.Transport
-
-open MeasureTheory QuantumTheory.Transport
+open MeasureTheory
 open scoped Interval
 
 /-- Full polar-angle integral of the finite-`η` RA-dressed Středa surface trace bridge at fixed
 radial momentum for the requested measured/source pair. -/
-noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral
+def angularTraceIntegral
     (measured source : Fin 2)
     (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
   ∫ θ in (0 : ℝ)..(2 * Real.pi),
@@ -39,22 +37,19 @@ noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAn
 
 /-- Radial integrand for the finite-`η` pair-indexed Středa surface response after the full
 polar-angle integral, including exactly one polar Jacobian factor `p`. -/
-def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand
+def radialIntegrand
     (measured source : Fin 2)
     (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
-  (p : ℂ) *
-    finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral
-      measured source e v m p probeEnergy broadening disorderStrength hbar pMax
+  (p : ℂ) * angularTraceIntegral measured source e v m p probeEnergy broadening disorderStrength hbar pMax
 
 /-- Finite-cutoff polar momentum integral of the finite-`η` pair-indexed Středa surface response
 before the Bastin/Středa trace prefactor and physical momentum-measure prefactor are attached. -/
-def FiniteCutoffBornDyson.momentumIntegral
+def momentumIntegral
     (measured source : Fin 2)
     (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
   ∫ p in (0 : ℝ)..pMax,
-    finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand
-      measured source e v m p probeEnergy broadening disorderStrength hbar pMax
+    radialIntegrand measured source e v m p probeEnergy broadening disorderStrength hbar pMax
 
 end
 
-end QuantumTheory.Models.MassiveDirac
+end QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson
