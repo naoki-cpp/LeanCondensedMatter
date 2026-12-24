@@ -6,6 +6,19 @@ This note records the stable ownership and dependency boundaries of
 
 ## Ownership
 
+### Exchange relations and representations
+
+`Common.ExchangeAlgebra s Mode A` bundles a choice of ladder operators in a complex
+algebra `A`. Both occupation representations take `A` to be `Module.End ℂ` of their
+algebraic Fock space. Pass the family explicitly so that distinct choices can coexist
+in the same algebra.
+
+`Common.fieldVertexOperator` multiplies a word in a monoid. `Common.fieldInteractionOn`
+also needs finite sums and complex scalar multiplication. These operations work in
+Mathlib's `TensorAlgebra ℂ V` before imposing exchange relations. Applying
+`TensorAlgebra.lift ℂ f` evaluates the interaction by replacing each generator
+`TensorAlgebra.ι ℂ v` with `f v` in the same order.
+
 ### Current linear-response interface
 
 The shared theory in `QuantumTheory.LinearResponse` takes a one-parameter unitary group,

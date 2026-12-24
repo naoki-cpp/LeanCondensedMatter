@@ -2,7 +2,8 @@ import Mathlib.Data.Fintype.Sum
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.DeriveFintype
 import Mathlib.Algebra.BigOperators.Fin
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
+import Mathlib.Basic.Complex.Basic
+import Mathlib.Tactic.Ring
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 
 set_option linter.style.header false
@@ -25,8 +26,6 @@ inductive FieldLabel (Mode : Type*) where
   | annihilation (mode : Mode)
   | creation (mode : Mode)
   deriving DecidableEq, Fintype
-
-variable {Config : Type*}
 
 namespace FieldLabel
 
@@ -92,18 +91,22 @@ theorem NumberConservingVertexLabel.totalEnergyShift_sub_chemicalPotential {k : 
     Fin.sum_const, nsmul_eq_mul]
   ring
 
+/-- Multiply the images of a word in order, with the empty word mapping to one. -/
+def orderedOperatorProduct {Label A : Type*} [Monoid A] {n : ℕ}
+    (op : Label → A) (q : Fin n → Label) : A :=
+  (List.ofFn fun i => op (q i)).prod
+
 /-- Ordered product for a vertex described by a finite family of ladder fields, whose width may depend on its label. -/
-noncomputable abbrev fieldVertexOperator {Label : Type*} {width : Label → ℕ}
-    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (legs : ∀ q : Label, Fin (width q) → FieldLabel Mode) (q : Label) :
-    AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
+abbrev fieldVertexOperator {Label A : Type*} [Monoid A] {width : Label → ℕ}
+    (create annihilate : Mode → A)
+    (legs : ∀ q : Label, Fin (width q) → FieldLabel Mode) (q : Label) : A :=
   orderedOperatorProduct (fun l : FieldLabel Mode => l.ladderOperator create annihilate) (legs q)
 
 /-- Interaction on a finite set of labels with label-dependent local widths. -/
-noncomputable def fieldInteractionOn {Label : Type*} {width : Label → ℕ} (support : Finset Label)
-    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (legs : ∀ q : Label, Fin (width q) → FieldLabel Mode) (g : Label → ℂ) :
-    AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
+def fieldInteractionOn {Label A : Type*} [Monoid A] [AddCommMonoid A] [SMul ℂ A]
+    {width : Label → ℕ} (support : Finset Label)
+    (create annihilate : Mode → A)
+    (legs : ∀ q : Label, Fin (width q) → FieldLabel Mode) (g : Label → ℂ) : A :=
   ∑ q ∈ support, g q • fieldVertexOperator create annihilate legs q
 
 /-- The canonical external labels for `T c_i(τ) c_j†(τ')`: external slot `0` is annihilation

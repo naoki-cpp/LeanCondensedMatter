@@ -123,12 +123,12 @@ theorem numberOperator_eq_diagonalOperator (i : Mode) :
 
 end
 
-noncomputable instance exchangeAlgebra {Mode : Type*} [DecidableEq Mode] :
-    Common.ExchangeAlgebra Common.Statistics.boson Mode (Occupation Mode) where
+noncomputable def exchangeAlgebra {Mode : Type*} [DecidableEq Mode] :
+    Common.ExchangeAlgebra Common.Statistics.boson Mode (Module.End ℂ (FockSpace Mode)) where
   annihilate := annihilate
   create := create
   annihilate_create i j := by
-    by_cases h : i = j <;> simpa [h] using comm_annihilate_create i j
+    by_cases h : i = j <;> simpa [h, Module.End.one_eq_id] using comm_annihilate_create i j
   annihilate_annihilate i j := by
     simpa using comm_annihilate_annihilate i j
   create_create i j := by
