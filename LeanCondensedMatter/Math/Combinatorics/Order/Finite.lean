@@ -51,6 +51,12 @@ theorem StrictMono.eq_of_fin_range_subset {α : Type*} [LinearOrder α]
       obtain ⟨j, hj⟩ := h i
       exact Finset.mem_image.mpr ⟨j, Finset.mem_univ _, hj⟩) hg).symm
 
+/-- An increasing map between finite ordinals of equal size preserves every index. -/
+theorem StrictMono.fin_cast_apply {m n : ℕ} {f : Fin m → Fin n} (hf : StrictMono f)
+    (h : n = m) (i : Fin m) : Fin.cast h (f i) = i := by
+  subst n
+  exact congrFun (strictMono_id.eq_of_fin_range_subset hf (fun j => ⟨f j, rfl⟩)).symm i
+
 /-- Enumerating a finite subset of an increasing enumeration agrees with enumerating its image. -/
 theorem Finset.orderEmbOfFin_comp_image
     {α : Type*} [LinearOrder α] {m k : ℕ} (S : Finset α) (hS : S.card = m)

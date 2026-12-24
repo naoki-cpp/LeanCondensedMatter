@@ -210,11 +210,12 @@ noncomputable def FamilySlotShuffleTo.ofOwner
     {ι : Type*} {size : ι → ℕ} {total : ℕ}
     (owner : Fin total → ι)
     (hcard : ∀ i, Fintype.card {v : Fin total // owner v = i} = size i) :
-    FamilySlotShuffleTo size total :=
-  (familyOrderDecompositionEquiv
-    (fun i : ι => {v : Fin total // owner v = i})
-    size hcard (Equiv.sigmaFiberEquiv owner).symm
-    (Equiv.refl (Fin total))).2
+    FamilySlotShuffleTo size total where
+  slotEquiv := (Equiv.sigmaCongrRight fun i =>
+    (Fintype.orderIsoFinOfCardEq {v : Fin total // owner v = i} (hcard i)).toEquiv).trans
+      (Equiv.sigmaFiberEquiv owner)
+  strictMono i := fun _ _ h =>
+    (Fintype.orderIsoFinOfCardEq {v : Fin total // owner v = i} (hcard i)).strictMono h
 
 open Classical in
 /-- At fixed block sizes, assignments of all ambient slots to named
@@ -265,14 +266,10 @@ theorem FamilySlotShuffleTo.nonempty_iff_sum
   · rintro ⟨σ⟩
     simpa [Fintype.card_sigma] using (Fintype.card_congr σ.slotEquiv)
   · intro hsum
-    let α := Σ i : ι, Fin (size i)
-    have hcard : Fintype.card (Fin n) = Fintype.card α := by
-      simpa [α] using hsum.symm
-    let order : Fin n ≃ α := Fintype.equivOfCardEq hcard
-    let dec := familyOrderDecompositionEquiv
-      (F := fun i : ι => Fin (size i)) (α := α) (total := n)
-      size (fun i => by simp) (Equiv.refl α)
-    exact ⟨(dec order).2⟩
+    have hc : Fintype.card (Fin n) = Fintype.card (Σ i, Fin (size i)) := by
+      simpa [Fintype.card_sigma] using hsum.symm
+    exact ⟨(familyOrderDecompositionEquiv (fun i => Fin (size i)) size
+      (fun i => Fintype.card_fin _) (Equiv.refl _) (Fintype.equivOfCardEq hc)).2⟩
 
 /-- Sum over all orders of an arbitrary finite family by first summing over
 interleavings, then over the individual fiber orders. Empty fibers are retained,
