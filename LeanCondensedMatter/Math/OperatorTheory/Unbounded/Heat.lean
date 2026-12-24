@@ -770,13 +770,10 @@ theorem heatOperator_eq_cfc_of_boundedRealization
   have hsub : cfc (fun E : ℝ => E - a) B = B - algebraMap ℝ (H →L[ℂ] H) a := by
     rw [cfc_sub (fun E : ℝ => E) (fun _ => a) B continuousOn_id continuousOn_const,
       cfc_id' ℝ B hB, cfc_const a B hB]
-  have hleft : cfc f B * (B - algebraMap ℝ (H →L[ℂ] H) a) = 1 := calc
-    _ = cfc (fun E => f E * (E - a)) B := by
-      rw [← hsub]
-      exact (cfc_mul f (fun E : ℝ => E - a) B hf
-        (continuous_id.sub continuous_const).continuousOn).symm
-    _ = cfc (fun _ : ℝ => (1 : ℝ)) B := cfc_congr fun E hE => inv_mul_cancel₀ (hpos E hE).ne'
-    _ = 1 := by rw [cfc_const 1 B hB, map_one]
+  have hleft : cfc f B * (B - algebraMap ℝ (H →L[ℂ] H) a) = 1 := by
+    rw [← hsub]
+    exact (cfcUnits (fun E : ℝ => E - a) B (fun E hE => (hpos E hE).ne')
+      (continuous_id.sub continuous_const).continuousOn hB).inv_val
   let R := lowerResolvent A hA (sub_one_lt m) hm
   have hR : R = cfc f B := by
     ext x

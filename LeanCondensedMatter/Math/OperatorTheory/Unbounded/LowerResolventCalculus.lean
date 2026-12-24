@@ -36,8 +36,6 @@ theorem lowerResolvent_eq_cfc_of_anchor_le (hA : IsSelfAdjoint A) {b n : ℝ}
   have hdpos (r : ℝ) (hr : r ∈ spectrum ℝ R) : 0 < d r :=
     add_pos_of_pos_of_nonneg zero_lt_one
       (mul_nonneg (sub_nonneg.mpr hba) (spectrum_nonneg_of_nonneg hR0 hr))
-  have hi : ContinuousOn (fun r => (d r)⁻¹) (spectrum ℝ R) :=
-    hd.continuousOn.inv₀ fun r hr => (hdpos r hr).ne'
   have hcoord : cfc d R = 1 + (a - b) • R := by
     rw [show d = (fun r : ℝ => 1 + (a - b) * r) from rfl,
       cfc_const_add (1 : ℝ) (fun r : ℝ => (a - b) * r) R (continuous_const.mul continuous_id).continuousOn hR,
@@ -56,17 +54,14 @@ theorem lowerResolvent_eq_cfc_of_anchor_le (hA : IsSelfAdjoint A) {b n : ℝ}
       _root_.smul_apply, RCLike.real_smul_eq_coe_smul (K := ℂ), RCLike.ofReal_eq_complex_ofReal]
     exact (by rw [← hy, hab, R.map_add, R.map_smul, ha'] :
       R x = (y : H) + ((a - b : ℝ) : ℂ) • R (y : H)).symm
-  have hinv : cfc (fun r => (d r)⁻¹) R * cfc d R = 1 := by
-    rw [← cfc_mul _ _ R hi hd.continuousOn]
-    exact (cfc_congr fun r hr => inv_mul_cancel₀ (hdpos r hr).ne').trans (cfc_one ℝ R)
   change S = cfc g R
-  calc
-    S = (cfc (fun r => (d r)⁻¹) R * cfc d R) * S := by rw [hinv, one_mul]
-    _ = cfc (fun r => (d r)⁻¹) R * R := by rw [mul_assoc, hprod]
-    _ = cfc (fun r => (d r)⁻¹) R * cfc (fun r : ℝ => r) R := by rw [cfc_id' ℝ R hR]
-    _ = cfc g R := by
-      rw [← cfc_mul (fun r => (d r)⁻¹) (fun r : ℝ => r) R hi continuousOn_id]
-      exact cfc_congr fun r _ => by simp only [g, div_eq_mul_inv, mul_comm]
+  apply (isUnit_cfc d R hd.continuousOn hR fun r hr => (hdpos r hr).ne').mul_left_cancel
+  rw [hprod, ← cfc_mul _ _ R hd.continuousOn
+    (continuousOn_id.div hd.continuousOn fun r hr => (hdpos r hr).ne')]
+  refine (cfc_id' ℝ R hR).symm.trans (cfc_congr fun r hr => ?_)
+  change r = d r * (r / d r)
+  rw [mul_comm, div_mul_cancel₀ _ (hdpos r hr).ne']
+
 /-- The bounded occupied-state projection at a specified lower-resolvent anchor. The
 threshold must lie above the anchor, with its image outside the resolvent spectrum. -/
 def gapProjection (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (ha : a < m)
