@@ -42,7 +42,7 @@ theorem stableEventOrder_two_zero (τ τ' : ℝ) (σ : Fin 0 → ℝ) :
 
 variable {E₁ E₂ m n r : ℕ}
 
-open Combinatorics.VertexDiagram (singletonBlockSize singletonBlockLegEquiv)
+open Combinatorics.FiniteIndex (singletonBlockSize singletonBlockSigmaEquiv)
 
 private theorem eventBlockSize_sum (E n : ℕ) :
     (∑ e : Fin (2 * E) ⊕ Fin n, singletonBlockSize (2 * r) e) = 2 * (r * n + E) := by
@@ -74,12 +74,12 @@ noncomputable def timeOrderedLegEquiv {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     Fin (2 * (r * n + E)) ≃ Fin (2 * E) ⊕ (Fin n × Fin (2 * r)) :=
   (eventBlockShuffle (r := r) externalTime σ).slotEquiv.symm.trans
-    (singletonBlockLegEquiv (2 * r))
+    (singletonBlockSigmaEquiv (2 * r))
 
 /-- Atomic legs in the same local coordinates as the event shuffle. -/
 def eventLegs {E n : ℕ} (e : (Fin (2 * E) ⊕ Fin n)) :
     List (Fin (2 * E) ⊕ (Fin n × Fin (2 * r))) :=
-  List.ofFn fun l => singletonBlockLegEquiv (2 * r) ⟨e, l⟩
+  List.ofFn fun l => singletonBlockSigmaEquiv (2 * r) ⟨e, l⟩
 
 /-- Expanding a single event commutes with relabeling its slots, independently of times or ties. -/
 private theorem map_eventLegs
@@ -96,7 +96,7 @@ theorem ofFn_timeOrderedLegEquiv {E n : ℕ}
       (stableEventOrder externalTime σ).flatMap (eventLegs (r := r)) := by
   let order := stableEventEquiv externalTime σ
   let iso := eventBlockSlots (r := r) externalTime σ
-  let block := singletonBlockLegEquiv (A := Fin (2 * E)) (B := Fin n) (2 * r)
+  let block := singletonBlockSigmaEquiv (A := Fin (2 * E)) (B := Fin n) (2 * r)
   change List.ofFn (fun p => block ⟨order (ofLex (iso.toEquiv p)).1,
     (ofLex (iso.toEquiv p)).2⟩) = _
   rw [Combinatorics.FiniteIndex.ofFn_dependentBlockOrderIso iso (fun i l => block ⟨order i, l⟩),
@@ -208,7 +208,7 @@ noncomputable def legOrderPerm {E n : ℕ}
 private noncomputable def fixedEventSlotEquiv (E n : ℕ) :
     (Σ e : (Fin (2 * E) ⊕ Fin n), Fin (singletonBlockSize (2 * r) e)) ≃
       Fin (2 * (r * n + E)) :=
-  (singletonBlockLegEquiv (2 * r)).trans
+  (singletonBlockSigmaEquiv (2 * r)).trans
     ((finCongr (by simp)).trans
       (Combinatorics.FiniteIndex.singletonBlockUnivEquiv (r := r) E n)).symm
 
@@ -289,7 +289,7 @@ theorem timeOrderedLegPosition_interaction_lt_iff
     (timeOrderedLegPosition (r := r) externalTime σ
       (Sum.inr (v, l)) <
         timeOrderedLegPosition (r := r) externalTime σ a) := by
-  obtain ⟨⟨event, p⟩, rfl⟩ := (singletonBlockLegEquiv (2 * r)).surjective a
+  obtain ⟨⟨event, p⟩, rfl⟩ := (singletonBlockSigmaEquiv (2 * r)).surjective a
   have hne' : (Sum.inr v : (Fin (2 * E) ⊕ Fin n)) ≠ event := by
     intro h
     subst event
@@ -299,7 +299,7 @@ theorem timeOrderedLegPosition_interaction_lt_iff
   have h₂ := eventBlockShuffle_compare (r := r) externalTime σ
     (Sum.inr v) event hne' l p
   let pos := timeOrderedLegPosition (r := r) externalTime σ
-  let block := singletonBlockLegEquiv (A := Fin (2 * E)) (B := Fin n) (2 * r)
+  let block := singletonBlockSigmaEquiv (A := Fin (2 * E)) (B := Fin n) (2 * r)
   change pos (block ⟨.inr v, k⟩) < pos (block ⟨event, p⟩) ↔
     pos (block ⟨.inr v, l⟩) < pos (block ⟨event, p⟩)
   simp only [pos, block, timeOrderedLegPosition,

@@ -238,34 +238,14 @@ noncomputable def FamilySlotShuffleTo.reindexEquiv
     ext v
     simp only [Equiv.trans_apply, Equiv.symm_apply_apply]
 
-/-- Recover the original incident vertex and its local leg from an ordered
-dependent block. No pairing, finiteness or common arity is required. -/
-def VertexDiagram.orderedLegEquiv {V I Label : Type*} {Leg : Label → Type*}
-    (q : V → Label) (order : I ≃ V) :
-    Lex (Σ i : I, Leg (q (order i))) ≃ (Σ v : V, Leg (q v)) :=
-  ofLex.trans (order.sigmaCongrLeft (β := fun v => Leg (q v)))
-
-/-- Sizes of a family of singletons and a family of uniform blocks. -/
-abbrev VertexDiagram.singletonBlockSize {A B : Type*} (k : ℕ) : A ⊕ B → ℕ
-  | .inl _ => 1
-  | .inr _ => k
-
-/-- When one sector has singleton fibers and the other has constant arity,
-drop the unique local coordinate and retain the other sector's local indices. -/
-def VertexDiagram.singletonBlockLegEquiv {A B : Type*} (k : ℕ) :
-    (Σ v : A ⊕ B, Fin (VertexDiagram.singletonBlockSize k v)) ≃ A ⊕ (B × Fin k) :=
-  (Equiv.sumSigmaDistrib _).trans
-    (Equiv.sumCongr (Equiv.sigmaUnique A (fun _ => Fin 1)) (Equiv.sigmaEquivProd B (Fin k)))
-
 /-- Concatenate the blocks in the given order, keeping each block's local order.
 The enumeration of the lexicographic sum fixes the ambient size and allows empty blocks. -/
 noncomputable def FamilySlotShuffleTo.ofBlockOrder {κ : Type*} [Preorder κ] {total : ℕ}
     (size : ι → ℕ) (order : κ ≃ ι)
     (slots : Fin total ≃o Lex (Σ i : κ, Fin (size (order i)))) :
-    FamilySlotShuffleTo size total where
-  slotEquiv := (VertexDiagram.orderedLegEquiv (Leg := Fin) size order).symm.trans slots.symm.toEquiv
-  strictMono := ((reindexEquiv order size).symm
-    ⟨toLex.trans slots.symm.toEquiv, fun _ _ _ hpq => slots.symm.strictMono (Sigma.Lex.right _ _ hpq)⟩).strictMono
+    FamilySlotShuffleTo size total :=
+  (reindexEquiv order size).symm
+    ⟨toLex.trans slots.symm.toEquiv, fun _ _ _ hpq => slots.symm.strictMono (Sigma.Lex.right _ _ hpq)⟩
 
 /-- Slots from distinct contiguous blocks compare by block order alone. -/
 theorem FamilySlotShuffleTo.ofBlockOrder_lt_iff {κ : Type*} [Preorder κ] {total : ℕ}

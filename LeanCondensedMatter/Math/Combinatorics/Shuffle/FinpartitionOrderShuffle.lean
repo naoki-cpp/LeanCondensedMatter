@@ -78,11 +78,6 @@ noncomputable def orderDecompositionEquiv (π : Finpartition s) :
     (hcard := fun B => Fintype.card_coe (B : Finset α))
     π.equivSigmaParts
 
-/-- The canonical family of part-local orders induced by an ambient order. -/
-noncomputable def inducedPartOrders (π : Finpartition s) (order : Fin s.card ≃ ↥s) :
-    π.PartOrders :=
-  (π.orderDecompositionEquiv order).1
-
 /-- The canonical partition shuffle preserves the increasing order of
 elements within each block. -/
 noncomputable def shuffleOfIncreasingOrder [LinearOrder α]
@@ -130,8 +125,7 @@ theorem shuffleOfIncreasingOrder_blockInversionCount [LinearOrder α]
           if y < x then (1 : ℕ) else 0 := by
   classical
   let o := S.orderIsoOfFin rfl
-  let emb : Fin S.card ↪ α :=
-    ⟨fun i => (o i).1, fun i j h => o.injective (Subtype.ext h)⟩
+  let emb := (S.orderEmbOfFin rfl).toEmbedding
   let idx := σ.shuffleOfIncreasingOrder.blockSlotSet
   have hmem (T : σ.parts) : (idx T).map emb = (T : Finset α) := by
     ext x

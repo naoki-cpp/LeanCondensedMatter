@@ -17,8 +17,8 @@ fiber cardinalities, including zero for empty blocks.
 `Finset.card` in the partition-facing `PartOrders` and `PartShuffle` types, so downstream
 diagrammatic APIs do not acquire cardinality casts. The adapter uses the sized family API with
 `F B := ↥(B : Finset α)` and `Fintype.card ↥B = B.card`.
-Its `inducedPartOrders` and increasing shuffle are the two projections of the same decomposition
-equivalence; reconstruction uses its inverse law instead of a separate compatibility API.
+The first projection of `π.orderDecompositionEquiv order` gives the part-local orders.
+The second gives their shuffle. The inverse reconstructs the global order.
 
 The generic family index may contain empty fibers; those fibers remain zero-size blocks in the
 shuffle. A `Finpartition` instead indexes nonempty parts. The adapter retains that invariant and
@@ -26,6 +26,10 @@ the partition-facing order and shuffle types while sharing the family extraction
 
 
 ## Family-shuffle structure, inversion counts, and signs
+
+`FamilySlotShuffleTo.ofBlockOrder` reindexes a lexicographic sum using the given block order.
+`FiniteIndex.Block` supplies the singleton and uniform block coordinates. The diagram-specific
+`orderedLegEquiv` belongs to `PerfectPairing.VertexDiagram`.
 
 `FamilySlotShuffle` owns the order-preserving slot equivalence, finite instances, total-size
 transport, empty-family construction, and the relative ambient permutation `ambientRelabel`.

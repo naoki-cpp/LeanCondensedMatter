@@ -1,6 +1,8 @@
 import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import Mathlib.Logic.Equiv.Fin.Basic
+import Mathlib.Logic.Equiv.Prod
+import Mathlib.Logic.Equiv.Sum
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.List.OfFn
 import Mathlib.Order.Sigma
@@ -226,6 +228,18 @@ noncomputable def evenBlockFinsetEquiv {α : Type*} [LinearOrder α] (r : ℕ) (
     ((S.orderIsoOfFin rfl).toEquiv.prodCongr (Equiv.refl (Fin (2 * r))))
 
 section SingletonBlock
+
+/-- Sizes of a family of singletons and a family of uniform blocks. -/
+abbrev singletonBlockSize {A B : Type*} (k : ℕ) : A ⊕ B → ℕ
+  | .inl _ => 1
+  | .inr _ => k
+
+/-- When one sector has singleton fibers and the other has constant arity,
+drop the unique local coordinate and retain the other sector's local indices. -/
+def singletonBlockSigmaEquiv {A B : Type*} (k : ℕ) :
+    (Σ v : A ⊕ B, Fin (singletonBlockSize k v)) ≃ A ⊕ (B × Fin k) :=
+  (Equiv.sumSigmaDistrib _).trans
+    (Equiv.sumCongr (Equiv.sigmaUnique A (fun _ => Fin 1)) (Equiv.sigmaEquivProd B (Fin k)))
 
 variable {r E N : ℕ}
 
