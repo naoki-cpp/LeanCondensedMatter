@@ -526,6 +526,13 @@ theorem chernIntegral_oppositeBand (band : TwoBand) :
   simp only [PeriodicBlochProjector.chernIntegral, bandProjector_oppositeBand_eq_complement,
     PeriodicBlochProjector.berryCurvature_complement, integral_neg, neg_div, neg_neg]
 
+private def halfShift (k : ℝ × ℝ) : ℝ × ℝ := (k.1 + π, k.2 + π)
+
+private theorem energy_halfShift (m : ℝ) (k : ℝ × ℝ) :
+    energySq (-m) (halfShift k) = energySq m k := by
+  simp only [halfShift, energySq, sin_add_pi, cos_add_pi]
+  ring
+
 private theorem hamiltonian_neg_mass_halfShift (m : ℝ) (k : ℝ × ℝ) :
     (blochHamiltonian (-m)).hamiltonian ((π, π) + k) = -(blochHamiltonian m).hamiltonian k := by
   rcases k with ⟨x, y⟩
@@ -545,10 +552,9 @@ private theorem hamiltonian_neg_mass_halfShift (m : ℝ) (k : ℝ × ℝ) :
 private theorem projector_neg_mass_halfShift
     (hneg : (blochHamiltonian (-m)).IsFermiGapped 0) (k : ℝ × ℝ) :
     (bandProjector hneg .lower).projector ((π, π) + k) = (bandProjector hgap .upper).projector k := by
-  have h := hamiltonian_sq (-m) ((π, π) + k)
-  rw [hamiltonian_neg_mass_halfShift, neg_sq, hamiltonian_sq m k] at h
-  have he : energySq (-m) ((π, π) + k) = energySq m k :=
-    Complex.ofReal_injective (smul_left_injective ℂ one_ne_zero h.symm)
+  have he : energySq (-m) ((π, π) + k) = energySq m k := by
+    rw [add_comm (π, π) k]
+    exact energy_halfShift m k
   simp only [bandProjector, he, hamiltonian_neg_mass_halfShift,
     TwoBand.bandSign_lower, TwoBand.bandSign_upper, neg_div, Complex.ofReal_neg, neg_smul, smul_neg, neg_neg]
 
@@ -882,6 +888,13 @@ private theorem eq_zero_or_pi_of_sin_eq_zero {x : ℝ} (hx : x ∈ Set.Ico 0 (2 
       (by linarith [hx.2])).mp hsin
     exact Or.inr (sub_eq_zero.mp this)
 
+private theorem energy_at_M (m : ℝ) (hm : m < 2) :
+    √(energySq m (π, π)) = 2 - m := by
+  simp only [energySq, Real.sin_pi, Real.cos_pi, zero_pow (by decide : 2 ≠ 0), zero_add,
+    Real.sqrt_sq_eq_abs]
+  rw [abs_of_neg (by linarith : m + -1 + -1 < 0)]
+  ring
+
 /-- In the positive inner phase, M is the unique south-pole preimage in the
 half-open angle cell: exactly there the northern gauge denominator vanishes.
 The band gap itself stays open. -/
@@ -903,9 +916,8 @@ theorem northChart_singular_iff (hm₀ : 0 < m) (hm₂ : m < 2) {k : ℝ × ℝ}
       first | rfl | simp only [Real.cos_zero, Real.cos_pi] at hzero; linarith
   · intro hM
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj hM
-    simp only [energySq, Real.sin_pi, Real.cos_pi, zero_pow (by decide : 2 ≠ 0),
-      zero_add, Real.sqrt_sq_eq_abs]
-    rw [abs_of_neg (by linarith : m + -1 + -1 < 0)]
+    rw [energy_at_M m hm₂]
+    simp only [Real.cos_pi]
     ring
 
 /-- The transverse components of the normalized Pauli vector have linearization
@@ -914,11 +926,7 @@ the opposite orientation on the sphere. This is local data, not quantization. -/
 theorem hasFDerivAt_transverse_at_M (m : ℝ) (hm : m < 2) :
     HasFDerivAt (fun k : ℝ × ℝ => (√(energySq m k))⁻¹ • (sin k.1, sin k.2))
       ((-(2 - m)⁻¹) • ContinuousLinearMap.id ℝ (ℝ × ℝ)) (π, π) := by
-  have hE : √(energySq m (π, π)) = 2 - m := by
-    simp only [energySq, Real.sin_pi, Real.cos_pi, zero_pow (by decide : 2 ≠ 0), zero_add,
-      Real.sqrt_sq_eq_abs]
-    rw [abs_of_neg (by linarith : m + -1 + -1 < 0)]
-    ring
+  have hE := energy_at_M m hm
   have he : energySq m (π, π) ≠ 0 := by
     intro h
     rw [h, Real.sqrt_zero] at hE
@@ -989,13 +997,6 @@ theorem chernIntegral_eq_zero_of_two_lt_abs (hm : 2 < |m|) :
       ⟨by linarith, by linarith, by linarith⟩
     apply neg_eq_zero.mp
     exact (chernIntegral_neg_mass hgap hg).symm.trans (chernIntegral_eq_zero_of_two_lt hg hm')
-
-private def halfShift (k : ℝ × ℝ) : ℝ × ℝ := (k.1 + π, k.2 + π)
-
-private theorem energy_halfShift (m : ℝ) (k : ℝ × ℝ) :
-    energySq (-m) (halfShift k) = energySq m k := by
-  simp only [halfShift, energySq, sin_add_pi, cos_add_pi]
-  ring
 
 private theorem mass_halfShift (m : ℝ) (k : ℝ × ℝ) :
     northMass (-m) (halfShift k) = -northMass m k := by
@@ -1358,13 +1359,9 @@ private theorem transverse_zero_iff_corner {k : ℝ × ℝ}
     (hk : k ∈ Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π)) :
     (sin k.1 = 0 ∧ sin k.2 = 0) ↔
       k.1 ∈ ({0, π} : Finset ℝ) ∧ k.2 ∈ ({0, π} : Finset ℝ) := by
-  simp only [Finset.mem_insert, Finset.mem_singleton]
-  constructor
-  · exact fun h => ⟨eq_zero_or_pi_of_sin_eq_zero hk.1 h.1, eq_zero_or_pi_of_sin_eq_zero hk.2 h.2⟩
-  · rintro ⟨h₁, h₂⟩
-    constructor
-    · rcases h₁ with h | h <;> simp [h]
-    · rcases h₂ with h | h <;> simp [h]
+  have h (x : ℝ) (hx : x ∈ Set.Ico 0 (2 * π)) : sin x = 0 ↔ x = 0 ∨ x = π :=
+    ⟨eq_zero_or_pi_of_sin_eq_zero hx, by rintro (rfl | rfl) <;> simp⟩
+  simpa only [Finset.mem_insert, Finset.mem_singleton] using (h k.1 hk.1).and (h k.2 hk.2)
 
 include hgap in
 /-- Preimages of the south pole of the normalized Pauli vector are exactly
