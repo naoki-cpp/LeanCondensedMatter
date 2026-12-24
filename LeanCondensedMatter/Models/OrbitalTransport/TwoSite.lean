@@ -128,6 +128,11 @@ def chargeProjectorZero : OrbitalMatrix :=
      0, 0, 0, 0;
      0, 0, 0, 0]
 
+/-- The two site localizers act as the identity on the internal orbitals of the
+selected site and as zero on the other site. -/
+def siteProjector : Fin 2 → OrbitalMatrix :=
+  ![chargeProjectorZero, 1 - chargeProjectorZero]
+
 /-- Onsite crystal-field torque at the chosen site. -/
 noncomputable def localTorque (Δ : ℝ) (site : Fin 2) : OrbitalMatrix :=
   heisenbergDerivation 1 (crystalField Δ) (localOrbitalMoment site)
@@ -219,6 +224,24 @@ open QuantumTheory.LinearResponse QuantumTheory.Transport
 open ContinuousLinearMap
 open scoped BigOperators
 
+/-- The internal orbital moment is local: both site projections commute with it.
+This is an internal-orbital statement, not a commutation rule for continuum angular momentum. -/
+theorem siteProjector_commute_totalOrbital (site : Fin 2) :
+    Commute (siteProjector site) (localOrbitalMoment 0 + localOrbitalMoment 1) := by
+  have hP : chargeProjectorZero = Matrix.diagonal (![1, 1, 0, 0] : Fin 4 → ℂ) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [chargeProjectorZero, Matrix.diagonal]
+  have h : Commute chargeProjectorZero (localOrbitalMoment 0 + localOrbitalMoment 1) := by
+    change chargeProjectorZero * _ = _ * chargeProjectorZero
+    rw [hP]
+    ext i j
+    simp only [Matrix.diagonal_mul, Matrix.mul_diagonal, Matrix.add_apply,
+      localOrbitalMoment_entries, show (1 : Fin 2) ≠ 0 by decide, ite_false, ite_true]
+    fin_cases i <;> fin_cases j <;> simp
+  fin_cases site
+  · exact h
+  · exact (Commute.one_left _).sub_left h
+
 /-- Choose the coordinate one at site zero and zero at site one (unit
 separation). The orbital displacement is exactly the local orbital moment
 at site zero, not a product of two many-body operators. -/
@@ -228,12 +251,13 @@ theorem orbitalDisplacement_eq :
   have hP : chargeProjectorZero = Matrix.diagonal (![1, 1, 0, 0] : Fin 4 → ℂ) := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [chargeProjectorZero, Matrix.diagonal]
-  rw [LinearMap.symmetrizedProduct_eq, hP]
+  have h := siteProjector_commute_totalOrbital 0
+  change Commute chargeProjectorZero (localOrbitalMoment 0 + localOrbitalMoment 1) at h
+  rw [LinearMap.symmetrizedProduct_eq_mul_of_commutes _ _ h, hP]
   simp only [localOrbitalMoment_entries, show (1 : Fin 2) ≠ 0 by decide, ite_false]
   ext i j
-  simp only [Matrix.smul_apply, Matrix.add_apply, Matrix.diagonal_mul,
-    Matrix.mul_diagonal, smul_eq_mul]
-  fin_cases i <;> fin_cases j <;> simp <;> ring
+  simp only [Matrix.add_apply, Matrix.diagonal_mul]
+  fin_cases i <;> fin_cases j <;> simp
 
 /-- Because hopping conserves the total internal moment, the outgoing
 orbital flux is the symmetric product of the charge flux and that moment.
@@ -248,6 +272,34 @@ theorem outgoingBondFlux_zero_eq_conventionalCurrent (t : ℝ) :
     rw [heisenbergDerivation_apply, LieRing.of_associative_ring_bracket,
       hopping_commutes_totalOrbital, sub_self, smul_zero]
   rw [heisenbergDerivation_symmetrizedProduct, h, map_zero, add_zero, map_neg, LinearMap.neg_apply]
+
+private theorem bondTransport_zero_one (t : ℝ) (m : OrbitalMatrix) :
+    bondTransport (heisenbergScale 1) (hopping t) m siteProjector 0 1 =
+      conventionalCurrent (chargeBondSource t) m := by
+  have hP : ∑ y : Fin 2, siteProjector y = 1 := by
+    rw [Fin.sum_univ_two]
+    change chargeProjectorZero + (1 - chargeProjectorZero) = 1
+    abel
+  have h := sum_bondTransport_eq_neg_influx 1 (hopping t) m siteProjector hP 0
+  rw [Fin.sum_univ_two, show bondTransport (heisenbergScale 1) (hopping t) m siteProjector 0 0 = 0 by
+    simp [bondTransport], zero_add] at h
+  change _ = LinearMap.symmetrizedProduct (K := ℂ)
+    (-heisenbergDerivation 1 (hopping t) chargeProjectorZero) m
+  rw [map_neg, LinearMap.neg_apply]
+  exact h
+
+/-- The orbital observable of the finite response channel is the general
+projected outgoing bond transport between the two sites. -/
+theorem outgoingBondFlux_zero_eq_bondTransport (t : ℝ) :
+    outgoingBondFlux t 0 = bondTransport (heisenbergScale 1) (hopping t)
+      (localOrbitalMoment 0 + localOrbitalMoment 1) siteProjector 0 1 := by
+  rw [bondTransport_zero_one, outgoingBondFlux_zero_eq_conventionalCurrent]
+
+/-- With unit charge, the same projected bond formula recovers the existing
+electric source vertex, with the same outgoing sign. -/
+theorem chargeBondSource_eq_bondTransport (t : ℝ) :
+    chargeBondSource t = bondTransport (heisenbergScale 1) (hopping t) 1 siteProjector 0 1 := by
+  rw [bondTransport_zero_one, LinearMap.symmetrizedProduct_one_right]
 
 /-- The coordinate is one at site zero and zero at site one, so the
 orbital dipole derivative is the onsite torque minus the outgoing current.
