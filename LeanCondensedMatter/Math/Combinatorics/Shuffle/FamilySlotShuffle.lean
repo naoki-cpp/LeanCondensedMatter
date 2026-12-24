@@ -113,7 +113,7 @@ noncomputable instance FamilySlotShuffle.instUnique [Fintype ι] [IsEmpty ι] (s
     apply FamilySlotShuffleTo.ext
     apply Equiv.ext
     rintro ⟨i, _⟩
-    exact isEmptyElim i
+    exact (IsEmpty.false i).elim
 
 
 /-- Relabel ambient interaction slots from one shuffle of a fixed
