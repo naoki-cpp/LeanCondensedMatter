@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Product
 import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexProduct
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
@@ -50,34 +51,6 @@ def pairedObservableExternalLabels (p : (Mode × Mode) × (Mode × Mode)) : Fin 
   fun e => if e = 0 then .creation p.1.1 else if e = 1 then .annihilation p.1.2
     else if e = 2 then .creation p.2.1 else .annihilation p.2.2
 
-omit [Fintype Mode] in
-/-- At every perturbative order, the signed four-field interaction-picture
-product is the ordinary stable time-ordered product of two even bilinear
-events and the full number-conserving interaction vertices. No fermionic sign is
-attached to exchanging the composite events. At equal observable times this
-identity uses the stable fixed-block order, not symmetric observable ordering. -/
-theorem sourceVertexProduct_eq_pairedObservableProduct
-    {n : ℕ} (ε : Mode → ℝ) (τ τ' : ℝ) (i j k l : Mode)
-    (q : Fin n → Common.NumberConservingVertexLabel Mode r) (σ : Fin n → ℝ) :
-    sourceVertexProduct (E := 2) ε
-        (pairedObservableExternalLabels ((i, j), (k, l))) (Common.pairedExternalTimes τ τ') q σ =
-      ((Combinatorics.stableEventOrder (m := 2)
-          (fun e => if e = 0 then τ else τ') σ).map
-        (fun e => ((Common.pairedExternalEventBlock e).map
-          (vertexEventOperator (E := 2) ε (pairedObservableExternalLabels ((i, j), (k, l)))
-            (Common.pairedExternalTimes τ τ') q σ)).prod)).prod := by
-  unfold sourceVertexProduct
-  rw [Common.stableEventOrder_paired]
-  have hsign : sourceOrderSign (E := 2)
-      (Common.pairedExternalTimes τ τ') = 1 := by
-    unfold sourceOrderSign
-    rw [Common.legOrderPerm_sign_paired (r := 0) τ τ'
-      (Fin.elim0 : Fin 0 → ℝ)]
-    simp
-  rw [hsign, one_smul]
-  rw [List.map_flatMap]
-  simp only [List.flatMap_def, List.prod_flatten, List.map_map, Function.comp_def]
-
 /-- The two full observable insertions and unchanged interaction-picture vertices
 in the stable composite-event ordering. -/
 noncomputable def bilinearObservableTimedEventOperator {n : ℕ}
@@ -126,24 +99,36 @@ theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
     | inr v => rfl
   have hfixed (p : Fin 2 → Mode × Mode) :
       Sum.elim (fun e => field e (p e)) vertex =
-        fun e => ((Common.pairedExternalEventBlock e).map
+        fun e => ((Combinatorics.sourceEventBlock Common.pairedExternalOwner e).map
           (vertexEventOperator (E := 2) ε
             (pairedObservableExternalLabels (p 0, p 1))
             (Common.pairedExternalTimes τ τ') q σ)).prod := by
     funext t
     cases t with
     | inl e =>
+        have hblock : Combinatorics.sourceEventBlock (n := n) Common.pairedExternalOwner (.inl e) =
+            if e = 0 then [.inl 0, .inl 1] else [.inl 2, .inl 3] := by
+          fin_cases e <;> rfl
+        rw [hblock]
         fin_cases e <;>
-          simp [field, times, Common.twoPointExternalTimes, Common.pairedExternalEventBlock,
-            pairedObservableExternalLabels, Common.pairedExternalTimes, vertexEventOperator]
-    | inr v => simp [vertex, Common.pairedExternalEventBlock, vertexEventOperator]
+          simp [field, times, Common.twoPointExternalTimes, Common.pairedExternalTimes,
+            Common.pairedExternalOwner, pairedObservableExternalLabels, vertexEventOperator]
+    | inr v => simp [vertex, Combinatorics.sourceEventBlock, vertexEventOperator]
   have h := congrArg (fun f => f vertex) (P.map_sum (fun e p => weight e p • field e p))
   rw [sum_apply, ← (finTwoArrowEquiv (Mode × Mode)).symm.sum_comp] at h
   simp only [MultilinearMap.map_smul_univ, RingHom.id_apply, smul_apply, Fin.prod_univ_two] at h
   simp only [P, MultilinearMap.currySum_apply', Common.timeOrderedVertexProduct_apply,
     ← hfull, hfixed] at h
   simp only [Fintype.sum_prod_type] at h
-  simp_rw [sourceVertexProduct_eq_pairedObservableProduct]
+  have hmono : Monotone Common.pairedExternalOwner :=
+    show ∀ a b : Fin 4, a ≤ b → Common.pairedExternalOwner a ≤ Common.pairedExternalOwner b by decide
+  have heven (v : Fin 2) : 2 ∣ Fintype.card {i // Common.pairedExternalOwner i = v} := by
+    fin_cases v <;> decide
+  have hsource (i j k l : Mode) :=
+    sourceVertexProduct_eq_evenBlockProduct (E := 2) ε
+      (pairedObservableExternalLabels ((i, j), (k, l))) Common.pairedExternalOwner
+      hmono heven (Common.twoPointExternalTimes τ τ') q σ
+  simp_rw [Common.pairedExternalTimes, hsource]
   exact h
 
 /-- The stable composite-observable Dyson integrand, with physical
@@ -221,8 +206,8 @@ private theorem externalFieldFamilyChemicalPotentialFactor_pairedObservable
     externalFieldFamilyChemicalPotentialFactor μ (pairedObservableExternalLabels p)
       (Common.pairedExternalTimes τ τ') = 1 := by
   simp [externalFieldFamilyChemicalPotentialFactor, Fin.prod_univ_four,
-    pairedObservableExternalLabels, Common.pairedExternalTimes,
-    externalFieldChemicalPotentialFactor, ← Complex.exp_add]
+    pairedObservableExternalLabels, Common.pairedExternalTimes, Common.pairedExternalOwner,
+    Common.twoPointExternalTimes, externalFieldChemicalPotentialFactor, ← Complex.exp_add]
 
 /-- The elementary fields of a single number-conserving bilinear insertion. -/
 def creationAnnihilationSourceLabels (p : Mode × Mode) : Fin 2 → Common.FieldLabel Mode :=
@@ -236,46 +221,34 @@ private theorem externalFieldFamilyChemicalPotentialFactor_creationAnnihilation
   simp [creationAnnihilationSourceLabels, externalFieldFamilyChemicalPotentialFactor,
     Fin.prod_univ_two, externalFieldChemicalPotentialFactor, ← Complex.exp_add]
 
-/-- The disconnected partition of the two composite observables: each observable
-has its own external component, without any component joining the observables. -/
-def observablePairPartition : Finpartition (Finset.univ : Finset (Fin 4)) where
-  parts := {{0, 1}, {2, 3}}
-  supIndep := (Finset.supIndep_pair (by decide :
-    ({0, 1} : Finset (Fin 4)) ≠ {2, 3})).2 (by decide)
-  sup_parts := by decide
-  bot_notMem := by decide
+/-- The partition identifying the two adjacent pairs of elementary observable slots. -/
+noncomputable def observablePairPartition : Finpartition (Finset.univ : Finset (Fin 4)) :=
+  Finpartition.fibers Common.pairedExternalOwner
 
-/-- Identify the two adjacent creation-annihilation pairs for graph connectivity. -/
-def observablePairOwner (i : Fin 4) : Fin 2 :=
-  if i < 2 then 0 else 1
-
-private theorem fibers_observablePairOwner :
-    Finpartition.fibers observablePairOwner = observablePairPartition := by
-  apply Finpartition.eq_of_part_eq_on
-  intro i _
-  have h₀ : ∀ j : Fin 4, j ∈ ({0, 1} : Finset (Fin 4)) →
-      observablePairPartition.part j = {0, 1} :=
-    fun j hj => observablePairPartition.part_eq_of_mem (by decide) hj
-  have h₁ : ∀ j : Fin 4, j ∈ ({2, 3} : Finset (Fin 4)) →
-      observablePairPartition.part j = {2, 3} :=
-    fun j hj => observablePairPartition.part_eq_of_mem (by decide) hj
-  fin_cases i
-  · rw [h₀ _ (by decide)]
+private theorem fibers_pairedExternalOwner_parts :
+    (Finpartition.fibers Common.pairedExternalOwner).parts = {{0, 1}, {2, 3}} := by
+  classical
+  let π := Finpartition.fibers Common.pairedExternalOwner
+  change π.parts = _
+  have hpart (i : Fin 4) : π.part i = if i.val < 2 then {0, 1} else {2, 3} := by
     ext j
+    change j ∈ (Finpartition.fibers Common.pairedExternalOwner).part i ↔ _
     rw [Finpartition.mem_fibers_part]
-    fin_cases j <;> decide
-  · rw [h₀ _ (by decide)]
-    ext j
-    rw [Finpartition.mem_fibers_part]
-    fin_cases j <;> decide
-  · rw [h₁ _ (by decide)]
-    ext j
-    rw [Finpartition.mem_fibers_part]
-    fin_cases j <;> decide
-  · rw [h₁ _ (by decide)]
-    ext j
-    rw [Finpartition.mem_fibers_part]
-    fin_cases j <;> decide
+    fin_cases i <;> fin_cases j <;> decide
+  ext B
+  constructor
+  · intro hB
+    obtain ⟨i, _, rfl⟩ := π.part_surjOn hB
+    rw [hpart]
+    split <;> simp
+  · simp only [Finset.mem_insert, Finset.mem_singleton]
+    rintro (rfl | rfl)
+    · have h : π.part 0 = {0, 1} := (hpart 0).trans (by decide)
+      rw [← h]
+      exact π.part_mem.2 (Finset.mem_univ _)
+    · have h : π.part 2 = {2, 3} := (hpart 2).trans (by decide)
+      rw [← h]
+      exact π.part_mem.2 (Finset.mem_univ _)
 
 open Classical in
 /-- In the two-bilinear response, the coefficient of the kernel-weighted
@@ -292,30 +265,28 @@ theorem coeff_weightedGroupedSourceCumulantSeries_pair_eq_sum_preconnected
       ∑ p : (Mode × Mode) × (Mode × Mode),
         (leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2) *
           ∑ d : VacuumFreeFixedWickDiagram Mode r 2 n (pairedObservableExternalLabels p),
-            if (d.1.1.vertexGraph.map (Sum.map observablePairOwner id)).Preconnected then
+            if (d.1.1.vertexGraph.map (Sum.map Common.pairedExternalOwner id)).Preconnected then
               d.1.1.dysonAmplitude ε β g (Common.pairedExternalTimes τ τ') else 0 := by
   unfold weightedGroupedSourceCumulantSeries
   rw [map_sum]
   refine Finset.sum_congr rfl fun p _ => ?_
-  rw [PowerSeries.coeff_C_mul, ← fibers_observablePairOwner]
-  have hs : Function.Surjective observablePairOwner := by
+  rw [PowerSeries.coeff_C_mul, observablePairPartition]
+  have hs : Function.Surjective Common.pairedExternalOwner := by
     intro b
     fin_cases b
     · exact ⟨0, rfl⟩
     · exact ⟨2, rfl⟩
-  rw [coeff_groupedSourceCumulant_eq_sum_preconnected (E := 2) observablePairOwner hs ε β hβ g
+  rw [coeff_groupedSourceCumulant_eq_sum_preconnected (E := 2) Common.pairedExternalOwner hs ε β hβ g
     (pairedObservableExternalLabels p) (Common.pairedExternalTimes τ τ') (by decide) n]
-  · rw [fibers_observablePairOwner]
-    intro A
+  · intro A
     have ha : A.1 = {0, 1} ∨ A.1 = {2, 3} := by
-      simpa [observablePairPartition] using A.2
+      simpa [fibers_pairedExternalOwner_parts] using A.2
     rcases ha with ha | ha <;> rw [ha] <;> decide
-  · rw [fibers_observablePairOwner]
-    intro A B hAB
+  · intro A B hAB
     have ha : A.1 = {0, 1} ∨ A.1 = {2, 3} := by
-      simpa [observablePairPartition] using A.2
+      simpa [fibers_pairedExternalOwner_parts] using A.2
     have hb : B.1 = {0, 1} ∨ B.1 = {2, 3} := by
-      simpa [observablePairPartition] using B.2
+      simpa [fibers_pairedExternalOwner_parts] using B.2
     rcases ha with ha | ha <;> rcases hb with hb | hb
     · exact False.elim (hAB (Subtype.ext (ha.trans hb.symm)))
     · rw [ha, hb]
@@ -346,7 +317,8 @@ private theorem groupedPairedObservableMoment_eq_covariance
   let times := Common.pairedExternalTimes τ τ'
   change Finpartition.cumulantFromMoment
     (fun C => externalSubsetMomentSeries (E := 2) ε β g labels times (C.sup id))
-    ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))) = _
+    observablePairPartition.parts = _
+  rw [observablePairPartition, fibers_pairedExternalOwner_parts]
   rw [Finpartition.cumulantFromMoment_pair _
     (by decide : ({0, 1} : Finset (Fin 4)) ≠ {2, 3})]
   simp only [Finset.sup_insert, Finset.sup_singleton, id_eq]
