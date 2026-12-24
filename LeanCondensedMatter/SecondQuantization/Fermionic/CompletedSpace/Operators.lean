@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation
@@ -122,8 +123,8 @@ theorem completedAnnihilate_comp_algebraicToCompleted (i : Mode) :
 /-- Completed creation and annihilation are Hilbert adjoints for arbitrary mode types. -/
 @[simp]
 theorem star_completedCreate (i : Mode) : star (completedCreate i) = completedAnnihilate i := by
-  apply Common.continuousLinearMap_ext_completedBasis
-  intro n
+  refine Common.completedHilbertBasis.ext_continuousLinearMap fun n => ?_
+  simp only [Common.completedHilbertBasis_apply]
   ext m
   change (star (completedCreate i) (completedBasisState n)) m =
     (completedAnnihilate i (completedBasisState n)) m

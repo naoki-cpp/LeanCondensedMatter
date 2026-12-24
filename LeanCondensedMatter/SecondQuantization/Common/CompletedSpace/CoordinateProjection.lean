@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal
 import Mathlib.Analysis.Normed.Lp.lpSpace
@@ -56,8 +57,8 @@ theorem completedCoordinateProjection_basisState (P : Config → Prop)
 /-- The discarded coordinates form the projection for the complementary predicate. -/
 theorem one_sub_completedCoordinateProjection (P : Config → Prop) :
     1 - completedCoordinateProjection P = completedCoordinateProjection (fun c => ¬ P c) := by
-  apply continuousLinearMap_ext_completedBasis
-  intro c
+  refine completedHilbertBasis.ext_continuousLinearMap fun c => ?_
+  simp only [completedHilbertBasis_apply]
   by_cases h : P c <;> simp [h]
 
 open scoped Classical in
@@ -75,7 +76,7 @@ theorem norm_completedCoordinateProjection (P : Config → Prop) :
     · simpa [hc] using (completedCoordinateProjection P).le_opNorm (completedBasisState c)
   next h =>
     rw [norm_eq_zero]
-    exact continuousLinearMap_ext_completedBasis fun c => by simp [not_exists.mp h c]
+    exact completedHilbertBasis.ext_continuousLinearMap fun c => by simp [not_exists.mp h c]
 
 /-- Coordinate projections converge strongly to the identity along any filter of masks
 eventually retaining each fixed configuration. The configuration type and filter index

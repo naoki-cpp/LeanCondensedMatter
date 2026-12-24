@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Transport.Streda.TraceRepresentation
 import LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin
-import Mathlib.Analysis.InnerProductSpace.PiL2
+import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 
 set_option linter.style.header false
 
@@ -65,20 +65,11 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
         basis eigenvalue current₁ current₂ energy broadening := by
   classical
   let P (i : ι) := InnerProductSpace.rankOne ℂ (basis i) (basis i)
-  have hP : OrthogonalIdempotents P := by
-    refine OrthogonalIdempotents.iff_mul_eq.mpr fun i j => ?_
-    simp only [P, ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp_rankOne,
-      basis.inner_eq_ite, ite_smul, one_smul, zero_smul]
-    by_cases h : i = j <;> simp [h]
   have haction (i : ι) : hamiltonian * P i = (eigenvalue i : ℂ) • P i := by
-    apply ContinuousLinearMap.ext
-    intro x
-    change hamiltonian (inner ℂ (basis i) x • basis i) =
-      (eigenvalue i : ℂ) • (inner ℂ (basis i) x • basis i)
-    rw [map_smul, hdiag]
-    simp only [smul_smul, mul_comm (inner ℂ (basis i) x)]
+    simp only [P, ContinuousLinearMap.mul_def, InnerProductSpace.comp_rankOne, hdiag,
+      map_smul, ContinuousLinearMap.smul_apply]
   refine (regularizedBastinTraceIntegrand_eq_bandBlockSum hamiltonian hself P eigenvalue
-    ⟨hP, basis.sum_rankOne_eq_id⟩ haction current₁ current₂ energy broadening).trans ?_
+    basis.completeOrthogonalIdempotents_rankOne haction current₁ current₂ energy broadening).trans ?_
   rw [regularizedBastinSpectralTraceSum, Fintype.sum_prod_type, Finset.sum_comm]
   simp only [P, projectorBlockTrace_rankOne_self, scalarBastinBandPairContribution,
     scalarSpectralDifferenceCoefficient]

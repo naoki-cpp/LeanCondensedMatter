@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
-import Mathlib.Analysis.InnerProductSpace.l2Space
+import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 
 set_option linter.style.header false
 
@@ -96,30 +96,15 @@ theorem algebraicToCompleted_injective :
   intro x y hxy
   exact Finsupp.ext fun c => congrArg (fun z : CompletedFock Config => z c) hxy
 
-private theorem dense_span_completedHilbertBasis :
-    Dense (Submodule.span ℂ (Set.range (completedHilbertBasis (Config := Config))) :
-      Set (CompletedFock Config)) :=
-  Submodule.dense_iff_topologicalClosure_eq_top.mpr completedHilbertBasis.dense_span
-
 /-- Finite-support algebraic Fock vectors are dense in the completed `ℓ²` space. -/
 theorem algebraicToCompleted_denseRange :
     DenseRange
       (algebraicToCompleted : AlgebraicFock Config → CompletedFock Config) := by
   change Dense (LinearMap.range (algebraicToCompleted (Config := Config)) : Set (CompletedFock Config))
-  refine dense_span_completedHilbertBasis.mono (Submodule.span_le.mpr ?_)
+  refine (Submodule.dense_iff_topologicalClosure_eq_top.mpr
+    (completedHilbertBasis (Config := Config)).dense_span).mono (Submodule.span_le.mpr ?_)
   rintro _ ⟨c, rfl⟩
   exact ⟨basisState c, (algebraicToCompleted_basisState c).trans (completedHilbertBasis_apply c).symm⟩
-
-/-- Continuous linear maps out of completed Fock space are determined by their values on the
-canonical completed basis. -/
-theorem continuousLinearMap_ext_completedBasis
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    {A B : CompletedFock Config →L[ℂ] E}
-    (h : ∀ c : Config, A (completedBasisState c) = B (completedBasisState c)) :
-    A = B := by
-  apply ContinuousLinearMap.ext_on dense_span_completedHilbertBasis
-  rintro _ ⟨c, rfl⟩
-  exact h c
 
 /-- Continuous linear maps out of completed Fock space are determined by their values on the dense
 finite-support algebraic core. -/
@@ -128,7 +113,7 @@ theorem continuousLinearMap_ext_algebraicCore
     {A B : CompletedFock Config →L[ℂ] E}
     (h : ∀ x : AlgebraicFock Config, A (algebraicToCompleted x) = B (algebraicToCompleted x)) :
     A = B := by
-  exact continuousLinearMap_ext_completedBasis fun c => by simpa using h (basisState c)
+  exact completedHilbertBasis.ext_continuousLinearMap fun c => by simpa using h (basisState c)
 
 end
 end Common

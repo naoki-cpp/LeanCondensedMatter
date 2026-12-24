@@ -239,8 +239,7 @@ theorem normSq_pos {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) (hne : T ≠ 0)
     0 < hT.normSq := by
   refine lt_of_le_of_ne hT.normSq_nonneg fun hz => hne ?_
   obtain ⟨w, b, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  refine ContinuousLinearMap.ext_on (Submodule.dense_iff_topologicalClosure_eq_top.mpr b.dense_span) ?_
-  rintro _ ⟨i, rfl⟩
+  refine b.ext_continuousLinearMap fun i => ?_
   have hs := hT.hasSum_norm_sq_apply b
   have hi := hs.summable.le_tsum i (fun j _ => sq_nonneg ‖T (b j)‖)
   rw [hs.tsum_eq, ← hz] at hi
