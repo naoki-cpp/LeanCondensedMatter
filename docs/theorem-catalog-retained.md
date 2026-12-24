@@ -295,7 +295,7 @@ using a zero-consumer signal as grounds for changing its retention.
   is a nonzero bounded operator.
 - `QuantumTheory.Models.MassiveDirac.continuumBornPauliGreenDenominator_retarded_mul_advanced_radial_eq` —
   The radial Cartesian Born denominators multiply to the canonical real weak-Born RA product.
-- `QuantumTheory.Models.MassiveDirac.finiteBroadeningSameSide_integrable_and_integral_eq_endpoint` —
+- `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.sameSide_integrable_and_integral_eq_endpoint` —
   The finite-broadening bare-source same-side radial integrand is integrable and evaluates to the
   canonical endpoint.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialIntegrand_xy_eq_denominatorForm` —
