@@ -10,9 +10,9 @@ set_option linter.style.header false
 # Linearized Boltzmann collision on a Fermi circle
 
 Angular scattering acts on a single isotropic shell, without any radial
-density-of-states or microscopic disorder assumptions. The normalized mean uses
-`dθ/(2π)` and the relative-angle kernel multiplies the gain-minus-loss difference,
-as in [Levitov, Lectures 5–7, pp. 2–3](https://www.mit.edu/~levitov/8513/lec567.pdf#page=3).
+density-of-states or microscopic disorder assumptions.
+[Levitov, Lectures 5–7, pp. 2–3](https://www.mit.edu/~levitov/8513/lec567.pdf#page=3) uses
+`dθ/(2π)` and gain minus loss; here `θ` is outgoing minus incoming, reversing his kernel argument.
 See [Ado et al., Eqs. (20), (22)](https://arxiv.org/pdf/1710.09354#page=5)
 for the first-harmonic relaxation rate and resulting Drude benchmark.
 -/
