@@ -144,7 +144,7 @@ theorem FamilySlotShuffleTo.castTotalEquiv_orderedBlockInversionCount
 
 /-- Pointwise modular agreement of inter-block inversion counts transports to the total ordered
 inter-block inversion count for the same block order. -/
-theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_blockInversionCount_modEq
+theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq
     [Fintype ι] {size₁ size₂ : ι → ℕ} {total₁ total₂ n : ℕ}
     (σ : FamilySlotShuffleTo size₁ total₁)
     (τ : FamilySlotShuffleTo size₂ total₂)
@@ -165,32 +165,30 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_blockInversionCo
   · simp only [hlt, ite_false]
     exact Nat.ModEq.refl 0
 
-/-- If the selected slots precede the remaining vertex fibers, only the
-selected-slot inversions contribute modulo two. Each remaining vertex may
-have its own even-sized leg type, including an empty one. Comparisons between
-distinct blocks' remaining vertices depend only on vertex rank. -/
-theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers
+/-- A selected prefix determines the inversion count modulo a common divisor of the
+remaining fiber sizes, provided each remaining fiber compares uniformly with each
+slot of another block. -/
+theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card
     [Fintype ι] {size ext : ι → ℕ} {total totalExt : ℕ}
     {V : ι → Type*} {L : ∀ i, V i → Type*}
     [∀ i, Finite (V i)] [∀ i v, Fintype (L i v)]
-    {κ : Type*} [LinearOrder κ]
+    {n : ℕ}
     (σ : FamilySlotShuffleTo size total) (τ : FamilySlotShuffleTo ext totalExt)
     (order : ι ≃ Fin (Fintype.card ι))
     (e : ∀ i, (Fin (ext i) ⊕ (Σ v : V i, L i v)) ≃ Fin (size i))
-    (hcard : ∀ i v, 2 ∣ Fintype.card (L i v))
-    (rank : ∀ i, V i → κ)
+    (hcard : ∀ i v, n ∣ Fintype.card (L i v))
     (hext : ∀ i j, i ≠ j → ∀ p q,
       (σ.slotEquiv ⟨j, e j (.inl q)⟩ < σ.slotEquiv ⟨i, e i (.inl p)⟩) ↔
         τ.slotEquiv ⟨j, q⟩ < τ.slotEquiv ⟨i, p⟩)
     (hprefix : ∀ i j (p : Fin (ext i)) (v : V j) (q : L j v),
       σ.slotEquiv ⟨i, e i (.inl p)⟩ < σ.slotEquiv ⟨j, e j (.inr ⟨v, q⟩)⟩)
-    (hint : ∀ i j, i ≠ j → ∀ (v : V i) (w : V j) (p : L i v) (q : L j w),
-      (σ.slotEquiv ⟨j, e j (.inr ⟨w, q⟩)⟩ <
-        σ.slotEquiv ⟨i, e i (.inr ⟨v, p⟩)⟩) ↔ rank j w < rank i v) :
-    Nat.ModEq 2 (σ.orderedBlockInversionCount order) (τ.orderedBlockInversionCount order) := by
+    (hint : ∀ i j, i ≠ j → ∀ (v : V i) (w : V j) (p r : L i v) (q : L j w),
+      (σ.slotEquiv ⟨j, e j (.inr ⟨w, q⟩)⟩ < σ.slotEquiv ⟨i, e i (.inr ⟨v, p⟩)⟩) ↔
+      (σ.slotEquiv ⟨j, e j (.inr ⟨w, q⟩)⟩ < σ.slotEquiv ⟨i, e i (.inr ⟨v, r⟩)⟩)) :
+    Nat.ModEq n (σ.orderedBlockInversionCount order) (τ.orderedBlockInversionCount order) := by
   classical
   let : ∀ i, Fintype (V i) := fun i => Fintype.ofFinite (V i)
-  apply σ.orderedBlockInversionCount_modEq_of_blockInversionCount_modEq τ order
+  apply σ.orderedBlockInversionCount_modEq τ order
   intro i j hij
   rw [σ.blockInversionCount_of_ne hij, τ.blockInversionCount_of_ne hij]
   let f (p : Fin (ext i) ⊕ (Σ v : V i, L i v))
@@ -218,7 +216,7 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers
       exact ite_eq_right (not_lt_of_ge (le_of_lt (hprefix i j p w q)))
     rw [hz, add_zero]
     exact Finset.sum_congr rfl fun q _ => if_congr (hext i j hij p q) rfl rfl
-  have hremaining : 2 ∣ ∑ p : Σ v : V i, L i v, ∑ q, f (.inr p) q := by
+  have hremaining : n ∣ ∑ p : Σ v : V i, L i v, ∑ q, f (.inr p) q := by
     refine Fintype.dvd_sum_equiv_sigma_of_dvd_card (Equiv.refl _) _ ?_ (hcard i)
     rintro ⟨v, p⟩ ⟨w, r⟩ h
     change v = w at h
@@ -227,7 +225,7 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers
     intro q _
     rcases q with q | ⟨w, q⟩
     · simp only [f, hprefix j i q v p, hprefix j i q v r, ite_true]
-    · simp only [f, hint i j hij v w p q, hint i j hij v w r q]
+    · exact if_congr (hint i j hij v w p r q) rfl rfl
   rw [hselected]
   unfold Nat.ModEq
   rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hremaining, add_zero, Nat.mod_mod]
@@ -235,7 +233,7 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers
 /-- Transport the total ordered inter-block inversion count along a block equivalence
 preserving pairwise inversion counts and the chosen block order. The ambient slot
 counts may differ. -/
-theorem FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockInversionCount
+theorem FamilySlotShuffleTo.orderedBlockInversionCount_congr
     {κ : Type*} [Fintype ι] [Fintype κ]
     {size₁ : ι → ℕ} {size₂ : κ → ℕ} {total₁ total₂ : ℕ}
     (σ : FamilySlotShuffleTo size₁ total₁)
@@ -275,7 +273,7 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet
       orderτ (e i) < orderτ (e j)) :
     σ.orderedBlockInversionCount orderσ =
       τ.orderedBlockInversionCount orderτ :=
-  σ.orderedBlockInversionCount_eq_of_blockInversionCount τ e
+  σ.orderedBlockInversionCount_congr τ e
     (fun i j hij => σ.blockInversionCount_eq_of_blockSlotSet τ hij (e.injective.ne hij)
       (hset i) (hset j)) orderσ orderτ horder
 

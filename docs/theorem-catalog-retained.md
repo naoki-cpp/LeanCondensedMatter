@@ -129,7 +129,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.Pairing.eraseZeroPair_insertFirstPair` — canonical inverse law showing that erasing a freshly inserted first pair recovers the original pairing.
 - `Combinatorics.PairingOn.even_card_of_partner_mem` — general parity theorem stating that any finite partner-closed subset of pairing positions has even cardinality.
 - `Combinatorics.PairingOn.mem_pairs_map_iff` — canonical membership equivalence for normalized pairs under a partner-intertwining order embedding.
-- `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_blockInversionCount_modEq` — reusable transport theorem lifting pairwise modular agreement of block inversion counts to the total ordered inversion count.
+- `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq` — reusable transport theorem lifting pairwise modular agreement of block inversion counts to the total ordered inversion count.
 - `Combinatorics.FamilySlotShuffle.cons_slotEquiv_zero` — canonical `[simp]` computation rule for the head-block coordinates of the recursive family-shuffle constructor.
 - `Combinatorics.FamilySlotShuffleTo.continuous_ambientIntegrand` — general closure theorem that a finite product of continuous local integrands remains continuous after embedding into an arbitrary ambient total; this is a reusable ordered-simplex analysis API.
 - `Combinatorics.FamilySlotShuffleTo.measurableLocallyBounded_ambientIntegrand` — general closure theorem that measurable locally bounded local integrands remain so after embedding into an arbitrary ambient total; it supplies the regularity input for finite-family shuffle factorization.
@@ -893,12 +893,12 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet` — Pairwise counts depend only on occupied ambient sets, even across families with different local slot types.
 - `Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero` — An empty block contributes zero in either orientation, independently of the chosen support.
 - `Combinatorics.FamilySlotShuffleTo.castTotalEquiv_orderedBlockInversionCount` — Transports the ordered inversion count across equal ambient sizes without changing the block order.
-- `Combinatorics.FamilySlotShuffleTo.localEmbedding_eq_of_owner` — Identifies the increasing local embedding of a prescribed-size owner fiber, including across equal local index sizes.
+- `Combinatorics.FamilySlotShuffleTo.slotEquiv_eq_of_strictMono_of_owner` — Identifies the increasing local embedding of a prescribed-size owner fiber, including across equal local index sizes.
 - `Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum` — Characterizes exactly when named block sizes admit a shuffle of a prescribed total, including zero-size blocks.
 - `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet` — Reindexing blocks by occupied positions and preserving order identifies the total inversion count without dependent casts.
 - `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_sum_offDiag` — Reduces the ordered sum to a supplied support while permitting zero-sized blocks inside it.
 - `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton` — A subsingleton family has zero inter-block inversions irrespective of its slot count.
-- `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers` — Even leg fibers preserve external inversion parity under an explicit prefix and vertex comparison law.
+- `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card` — A prefix preserves inversion counts modulo a common divisor of remaining fiber sizes under uniform comparisons.
 - `Combinatorics.FamilySlotShuffleTo.sum_fixedSizeOwner_integral_eq_prod` — Expresses the ordered-simplex product as a sum over prescribed-size owner assignments, including zero-size blocks.
 - `Combinatorics.PairingOn.exists_marked_mem_componentBlock_withoutPair` — A component incident to one end of a cut contains a marked vertex whenever unmarked arities are even, without a bound on marked arity.
 - `Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair` — A component containing exactly one cut endpoint has an odd original leg count, independent of vertex arities.
@@ -910,7 +910,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.PairingOn.vertexGraph_eq_withoutPair_sup_edge` — Reconstructs the projected graph from a single partner-orbit cut by adjoining its projected edge without discarding parallel pairs.
 - `Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin` — The complement enumeration recovers right slots in increasing order, independently of the particular perturbation integrand.
 - `Combinatorics.assembleFamilyOrder_ambientRelabel` — Identifies the induced change of global order under ambient relabeling while all local orders stay fixed.
-- `Combinatorics.assembleFamilyOrder_slot` — Recovers a fiber vertex at its shuffled global slot without a finite family index or ambient finiteness assumption.
+- `Combinatorics.assembleFamilyOrder_apply_slot` — Recovers a fiber vertex at its shuffled global slot without a finite family index or ambient finiteness assumption.
 - `Combinatorics.owner_familyOrderDecompositionEquiv` — Recovers the original block label of an ambient vertex from the inverse shuffle after decomposition.
 - `Combinatorics.familyOrder_eq_of_strictMono` — Characterizes the induced local order uniquely by increasing ambient slots, independently of the implementation of sorting.
 - `Combinatorics.permutationSum_univ_eq_sum_perm` — Identifies the full-support moment with the unrestricted permutation sum at arbitrary exchange weight, independently of its orbit decomposition.

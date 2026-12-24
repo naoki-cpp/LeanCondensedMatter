@@ -11,7 +11,8 @@ fiber cardinalities, including zero for empty blocks.
 
 `inducedFamilyOrders` extracts the fiber-local orders used by the decomposition equivalence.
 `strictMono_inducedFamilyOrders` states that those orders increase in ambient slot number.
-`familyOrder_eq_of_strictMono` gives uniqueness without exposing the slot-image construction.
+`familyOrder_eq_of_strictMono` gives uniqueness. Each fiber inherits the ambient slot order
+via `LinearOrder.lift'` and is enumerated by `Fintype.orderIsoFinOfCardEq`.
 
 `Shuffle.FinpartitionOrderShuffle` is the semantic adapter for a finite partition. It keeps
 `Finset.card` in the partition-facing `PartOrders` and `PartShuffle` types, so downstream

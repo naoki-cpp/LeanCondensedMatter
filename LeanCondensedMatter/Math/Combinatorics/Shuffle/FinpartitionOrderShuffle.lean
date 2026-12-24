@@ -63,7 +63,7 @@ theorem assembleOrder_apply_slot (π : Finpartition s) (orders : π.PartOrders)
     (shuffle : π.PartShuffle) (B : π.parts) (i : Fin (B : Finset α).card) :
     π.assembleOrder orders shuffle (shuffle.slotEquiv ⟨B, i⟩) =
       π.equivSigmaParts.symm ⟨B, orders B i⟩ :=
-  Combinatorics.assembleFamilyOrder_slot
+  Combinatorics.assembleFamilyOrder_apply_slot
     (F := fun C : π.parts => ↥(C : Finset α))
     (size := fun C : π.parts => (C : Finset α).card)
     π.equivSigmaParts orders shuffle B i
@@ -179,7 +179,7 @@ theorem reindexUniv_orderedBlockInversionCount
       ∑ x ∈ B.1.map emb, ∑ y ∈ C.1.map emb, if y < x then 1 else 0
     have hlt (i j : ι) : emb i < emb j ↔ i < j := e.lt_iff_lt
     simp only [Finset.sum_map, hlt]
-  exact π.shuffleOfIncreasingOrder.orderedBlockInversionCount_eq_of_blockInversionCount
+  exact π.shuffleOfIncreasingOrder.orderedBlockInversionCount_congr
     σ.shuffleOfIncreasingOrder be hInv order orderσ
     (fun B C => by simp [orderσ, Fin.cast_lt_cast])
 

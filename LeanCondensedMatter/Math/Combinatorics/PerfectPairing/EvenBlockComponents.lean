@@ -205,13 +205,13 @@ theorem componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external
     (Equiv.sumCongr (Equiv.refl (Fin (2 * d.externalPairCount B)))
       (Equiv.sigmaEquivProd (↥(rightSubtypeSector B.1)) (Fin (2 * r)))).trans
       (FiniteIndex.singletonBlockEquiv (r := r) (d.externalPairCount B) (rightSubtypeSector B.1)).symm
-  refine FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers
+  refine FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card
     (ι := ↥d.vertexGraph.componentPartition.parts)
     (size := fun B => 2 * (r * (rightSubtypeSector B.1).card + d.externalPairCount B))
     (ext := fun B => 2 * d.externalPairCount B)
     (V := fun B => ↥(rightSubtypeSector B.1)) (L := fun _ _ => Fin (2 * r))
-    (κ := Fin N) d.componentLegShuffle d.componentExternalShuffle blockOrder e
-    (fun _ _ => by simpa using even_two_mul r) (fun _ v => v.1) ?_ ?_ ?_
+    (n := 2) d.componentLegShuffle d.componentExternalShuffle blockOrder e
+    (fun _ _ => by simpa using even_two_mul r) ?_ ?_ ?_
   · intro B C _ p q
     change d.componentLegShuffle.slotEquiv ⟨C, FiniteIndex.singletonIndex (r := r) _ _ q⟩ <
       d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.singletonIndex (r := r) _ _ p⟩ ↔ _
@@ -222,11 +222,11 @@ theorem componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external
       d.componentLegShuffle.slotEquiv ⟨C, FiniteIndex.blockIndex (r := r) v q⟩
     rw [d.componentLegShuffle_singletonIndex, d.componentLegShuffle_blockIndex]
     exact FiniteIndex.singletonIndex_lt_blockIndex _ _ _
-  · intro B C hBC v w p q
+  · intro B C hBC v w p t q
     change d.componentLegShuffle.slotEquiv ⟨C, FiniteIndex.blockIndex (r := r) w q⟩ <
-      d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.blockIndex (r := r) v p⟩ ↔ _
-    rw [d.componentLegShuffle_blockIndex, d.componentLegShuffle_blockIndex,
-      FiniteIndex.blockIndex_lt_iff]
+      d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.blockIndex (r := r) v p⟩ ↔
+      d.componentLegShuffle.slotEquiv ⟨C, FiniteIndex.blockIndex (r := r) w q⟩ <
+      d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.blockIndex (r := r) v t⟩
     -- Distinct components cannot share an ambient vertex, so the local leg tie-break drops out.
     have hne : w.1 ≠ v.1 := by
       intro h
@@ -234,8 +234,8 @@ theorem componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external
       exact hBC (Subtype.ext (d.vertexGraph.componentPartition.eq_of_mem_parts B.2 C.2
         ((mem_rightSubtypeSector_subtype B.1 x).1 v.2)
         ((mem_rightSubtypeSector_subtype C.1 x).1 (h ▸ w.2))))
-    simp only [Subtype.mk.injEq, hne, false_and, or_false]
-    rfl
+    simp only [d.componentLegShuffle_blockIndex, FiniteIndex.blockIndex_lt_iff,
+      Subtype.mk.injEq, hne, false_and, or_false]
 
 end Combinatorics.VertexDiagram.EvenBlocks
 
@@ -459,7 +459,7 @@ theorem ComponentAssembly.restrictComponent_pairing_transport_eq
   have hleg (i : Fin (2 * (r * (S ∩ σ.blockSlotSet B).card + B.1.card / 2))) :
       d.componentLegShuffle.slotEquiv ⟨C, k.symm i⟩ =
         (ComponentAssembly.legEquiv (r := r) π heven σ S).symm ⟨B, i⟩ := by
-    apply congrFun (d.componentLegShuffle.localEmbedding_eq_of_owner C
+    apply congrFun (d.componentLegShuffle.slotEquiv_eq_of_strictMono_of_owner C
       (congrArg (fun k : ℕ => 2 * k) hcards) _
       (ComponentAssembly.blockLegEmbedding_strictMono π heven σ S B) ?_) i
     intro j

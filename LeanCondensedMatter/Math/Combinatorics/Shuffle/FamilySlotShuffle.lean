@@ -104,16 +104,16 @@ abbrev FamilySlotShuffle [Fintype ι] (size : ι → ℕ) :=
   FamilySlotShuffleTo size (∑ i, size i)
 
 /-- A shuffle of an empty family is unique. -/
-noncomputable instance FamilySlotShuffle.instUniqueZero (size : Fin 0 → ℕ) :
+noncomputable instance FamilySlotShuffle.instUnique [Fintype ι] [IsEmpty ι] (size : ι → ℕ) :
     Unique (FamilySlotShuffle size) where
   default :=
     { slotEquiv := Fintype.equivOfCardEq (by simp)
-      strictMono := fun i => Fin.elim0 i }
+      strictMono := fun i => isEmptyElim i }
   uniq shuffle := by
     apply FamilySlotShuffleTo.ext
     apply Equiv.ext
     rintro ⟨i, _⟩
-    exact Fin.elim0 i
+    exact (IsEmpty.false i).elim
 
 
 /-- Relabel ambient interaction slots from one shuffle of a fixed
@@ -271,16 +271,6 @@ theorem FamilySlotShuffleTo.reindexEquiv_ambientRelabel
   ext v
   simp [FamilySlotShuffleTo.ambientRelabel,
     FamilySlotShuffleTo.reindexEquiv, Equiv.trans_apply]
-
-/-- After a block renaming the inverse shuffle returns the renamed
-owner at each fixed global slot. -/
-theorem FamilySlotShuffleTo.owner_reindexEquiv
-    {κ : Type*} (e : ι ≃ κ) (size : κ → ℕ) {total : ℕ}
-    (σ : FamilySlotShuffleTo size total) (v : Fin total) :
-    ((FamilySlotShuffleTo.reindexEquiv e size) σ).owner v =
-      e.symm (σ.owner v) := by
-  simp [FamilySlotShuffleTo.owner, FamilySlotShuffleTo.reindexEquiv, Equiv.sigmaCongrLeft,
-    Equiv.trans_apply]
 
 /-- Changing the ambient cardinality proof only casts slot numbers;
 it does not modify the family owner of an ambient slot. -/
