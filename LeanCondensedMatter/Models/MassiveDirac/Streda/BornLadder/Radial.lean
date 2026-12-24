@@ -25,72 +25,54 @@ No radial antiderivative, conductivity normalization, disorder/broadening limit,
 removal, mechanism label, or exact-disorder-average claim is introduced here.
 -/
 
-namespace QuantumTheory.Models.MassiveDirac
+namespace QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson
 
 noncomputable section
 
-open InternalSpace QuantumTheory.Transport
-
-open MeasureTheory
-open ContinuousLinearMap
+open InternalSpace QuantumTheory.Transport MeasureTheory ContinuousLinearMap
 open scoped Interval
-
-private abbrev DiracOperator := DiracHilbert →L[ℂ] DiracHilbert
 
 /-- Explicit pair-indexed radial coefficient of the finite-`η` RA-dressed Středa angular trace. The
 RA and same-side rungs act on complete dressed and bare in-plane source vectors; the requested
 measured-current direction is the final projection. -/
-def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient
+def radialCoefficient
     (measured source : Fin 2)
     (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
-  let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
+  let q : ℂ := ((-e : ℝ) : ℂ) * (v : ℂ)
   let dressed :=
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
       source v m probeEnergy broadening disorderStrength hbar pMax
   let bare := Matrix.transpose (Matrix.planarRotationBlock (![1, 0] : Fin 2 → ℂ)) source
-  let aR := finiteCutoffContinuumBornDysonScalarCoefficient
-    .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
-  let dR := finiteCutoffContinuumBornDysonPauliCoefficient .z
-    .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
-  let aA := finiteCutoffContinuumBornDysonScalarCoefficient
-    .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
-  let dA := finiteCutoffContinuumBornDysonPauliCoefficient .z
-    .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
-  let raRung := pauliRungAngularCoefficient aR aA dR dA
-  let rrRung := pauliRungAngularCoefficient aR aR dR dR
-  let aaRung := pauliRungAngularCoefficient aA aA dA dA
+  let a (s : SpectralSide) := finiteCutoffContinuumBornDysonScalarCoefficient
+    s v m p 0 probeEnergy broadening disorderStrength hbar pMax
+  let d (s : SpectralSide) := finiteCutoffContinuumBornDysonPauliCoefficient .z
+    s v m p 0 probeEnergy broadening disorderStrength hbar pMax
+  let rung (l r : SpectralSide) := Matrix.planarRotationBlock
+    (pauliRungAngularCoefficient (a l) (a r) (d l) (d r))
   2 * q ^ 2 *
-    (((Matrix.planarRotationBlock raRung).mulVec dressed) measured -
+    (((rung .retarded .advanced).mulVec dressed) measured -
       (1 / 2 : ℂ) *
-        (((Matrix.planarRotationBlock rrRung).mulVec bare) measured +
-          ((Matrix.planarRotationBlock aaRung).mulVec bare) measured))
+        (((rung .retarded .retarded).mulVec bare) measured +
+          ((rung .advanced .advanced).mulVec bare) measured))
 
 /-- Every pair-indexed finite-`η` dressed Středa angular trace equals the same canonical radial
 coefficient as an unconditional algebraic identity. -/
-theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient
+theorem angularTraceIntegral_eq_radialCoefficient
     (measured source : Fin 2)
     (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) :
-    finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral
-        measured source e v m p probeEnergy broadening disorderStrength hbar pMax =
-      finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient
-        measured source e v m p probeEnergy broadening disorderStrength hbar pMax := by
-  let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
+    angularTraceIntegral measured source e v m p probeEnergy broadening disorderStrength hbar pMax =
+      radialCoefficient measured source e v m p probeEnergy broadening disorderStrength hbar pMax := by
+  let q : ℂ := ((-e : ℝ) : ℂ) * (v : ℂ)
   let dressed :=
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
       source v m probeEnergy broadening disorderStrength hbar pMax
   let bare := Matrix.transpose (Matrix.planarRotationBlock (![1, 0] : Fin 2 → ℂ)) source
-  let aR := finiteCutoffContinuumBornDysonScalarCoefficient
-    .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
-  let bR := finiteCutoffContinuumBornDysonPauliCoefficient .x
-    .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
-  let dR := finiteCutoffContinuumBornDysonPauliCoefficient .z
-    .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
-  let aA := finiteCutoffContinuumBornDysonScalarCoefficient
-    .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
-  let bA := finiteCutoffContinuumBornDysonPauliCoefficient .x
-    .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
-  let dA := finiteCutoffContinuumBornDysonPauliCoefficient .z
-    .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
+  let a (s : SpectralSide) := finiteCutoffContinuumBornDysonScalarCoefficient
+    s v m p 0 probeEnergy broadening disorderStrength hbar pMax
+  let d (s : SpectralSide) := finiteCutoffContinuumBornDysonPauliCoefficient .z
+    s v m p 0 probeEnergy broadening disorderStrength hbar pMax
+  let b (s : SpectralSide) := finiteCutoffContinuumBornDysonPauliCoefficient .x
+    s v m p 0 probeEnergy broadening disorderStrength hbar pMax
   have hmeasured : currentOperator measured e v =
       q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (inPlanePauli measured) := by
     simp only [currentOperator_eq_charge_smul_velocityOperator, velocityOperator,
@@ -105,23 +87,23 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
     fin_cases source <;>
       simp [bare, Matrix.transpose, Matrix.planarRotationBlock,
         Matrix.cons_val_zero, Matrix.cons_val_one, inPlaneCurrentOperator]
-  let angularTrace (aL aR bL bR dL dR : ℂ)
+  let angularTrace (l r : SpectralSide)
       (coefficients : Fin 2 → ℂ) : ℝ → ℂ :=
     fun θ =>
       finiteDimensionalOperatorTrace
         ((q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (inPlanePauli measured)) *
-          polarPauliOperator aL bL dL θ *
+          polarPauliOperator (a l) (b l) (d l) θ *
           inPlanePauliOperator coefficients *
-          polarPauliOperator aR bR dR θ)
-  have hIntegrable (aL aR bL bR dL dR : ℂ) (c : Fin 2 → ℂ) :
-      IntervalIntegrable (angularTrace aL aR bL bR dL dR c) volume 0 (2 * Real.pi) := by
+          polarPauliOperator (a r) (b r) (d r) θ)
+  have hIntegrable (l r : SpectralSide) (c : Fin 2 → ℂ) :
+      IntervalIntegrable (angularTrace l r c) volume 0 (2 * Real.pi) := by
     apply Continuous.intervalIntegrable
     exact (finiteDimensionalOperatorTrace (H := DiracHilbert)).continuous.comp
-      (((continuous_const.mul (continuous_polarPauliOperator aL bL dL)).mul
-        continuous_const).mul (continuous_polarPauliOperator aR bR dR))
-  let ra := angularTrace aR aA bR bA dR dA (q • dressed)
-  let rr := angularTrace aR aR bR bR dR dR (q • bare)
-  let aa := angularTrace aA aA bA bA dA dA (q • bare)
+      (((continuous_const.mul (continuous_polarPauliOperator (a l) (b l) (d l))).mul
+        continuous_const).mul (continuous_polarPauliOperator (a r) (b r) (d r)))
+  let ra := angularTrace .retarded .advanced (q • dressed)
+  let rr := angularTrace .retarded .retarded (q • bare)
+  let aa := angularTrace .advanced .advanced (q • bare)
   have hbridge :
       (fun θ : ℝ =>
         finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge
@@ -139,45 +121,28 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
     simp only [hcurrent]
     rw [finiteCutoffContinuumBornDysonGreenOperator_polar_eq,
       finiteCutoffContinuumBornDysonGreenOperator_polar_eq]
-  unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral
-  have hrr := hIntegrable aR aR bR bR dR dR (q • bare)
-  have haa := hIntegrable aA aA bA bA dA dA (q • bare)
-  rw [hbridge, intervalIntegral.integral_sub (hIntegrable aR aA bR bA dR dA (q • dressed))
+  unfold angularTraceIntegral
+  have hrr := hIntegrable .retarded .retarded (q • bare)
+  have haa := hIntegrable .advanced .advanced (q • bare)
+  rw [hbridge, intervalIntegral.integral_sub (hIntegrable .retarded .advanced (q • dressed))
     ((hrr.add haa).const_mul (1 / 2 : ℂ)), intervalIntegral.integral_const_mul,
     intervalIntegral.integral_add hrr haa]
-  dsimp only [ra, rr, aa, angularTrace]
+  dsimp only [ra, rr, aa, angularTrace, a, b, d]
   simp only [integral_trace_inPlanePauliRung]
-  unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient
+  unfold radialCoefficient
   dsimp only
   simp only [← inPlaneLadderCLM_apply, map_smul, Pi.smul_apply, smul_eq_mul]
   ring
 
-/-- The pair-indexed finite-`η` radial integrand is the polar Jacobian `p` multiplying the canonical
-angularly reduced coefficient. -/
-theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient
-    (measured source : Fin 2)
-    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) :
-    finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand
-        measured source e v m p probeEnergy broadening disorderStrength hbar pMax =
-      (p : ℂ) *
-        finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient
-          measured source e v m p probeEnergy broadening disorderStrength hbar pMax := by
-  unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand
-  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient]
-
 /-- Rotational closure gives the two in-plane tensor symmetries of the radial coefficient. -/
-private theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry
+private theorem radialCoefficient_symmetry
     (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) :
-    (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient
-        1 0 e v m p probeEnergy broadening disorderStrength hbar pMax =
-      -finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient
-        0 1 e v m p probeEnergy broadening disorderStrength hbar pMax) ∧
-    (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient
-        1 1 e v m p probeEnergy broadening disorderStrength hbar pMax =
-      finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient
-        0 0 e v m p probeEnergy broadening disorderStrength hbar pMax) := by
+    (radialCoefficient 1 0 e v m p probeEnergy broadening disorderStrength hbar pMax =
+      -radialCoefficient 0 1 e v m p probeEnergy broadening disorderStrength hbar pMax) ∧
+    (radialCoefficient 1 1 e v m p probeEnergy broadening disorderStrength hbar pMax =
+      radialCoefficient 0 0 e v m p probeEnergy broadening disorderStrength hbar pMax) := by
   constructor <;>
-    unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient <;>
+    unfold radialCoefficient <;>
     dsimp only <;>
     simp only [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
       Matrix.transpose_apply, Matrix.planarRotationBlock_mulVec_zero,
@@ -187,35 +152,22 @@ private theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngu
     ring
 
 /-- After radial integration, the finite-`η` ordered `yx` Středa response is the negative of `xy`. -/
-theorem FiniteCutoffBornDyson.momentumIntegral_yx_eq_neg_xy
+theorem momentumIntegral_yx_eq_neg_xy
     (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
-    FiniteCutoffBornDyson.momentumIntegral
-        1 0 e v m probeEnergy broadening disorderStrength hbar pMax =
-      -FiniteCutoffBornDyson.momentumIntegral
-        0 1 e v m probeEnergy broadening disorderStrength hbar pMax := by
-  unfold FiniteCutoffBornDyson.momentumIntegral
-  rw [← intervalIntegral.integral_neg]
-  apply intervalIntegral.integral_congr
-  intro p _
-  simp only [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient,
-    (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry
-      e v m p probeEnergy broadening disorderStrength hbar pMax).1,
-    mul_neg]
+    momentumIntegral 1 0 e v m probeEnergy broadening disorderStrength hbar pMax =
+      -momentumIntegral 0 1 e v m probeEnergy broadening disorderStrength hbar pMax := by
+  have h p := (radialCoefficient_symmetry e v m p probeEnergy broadening disorderStrength hbar pMax).1
+  simp only [momentumIntegral, radialIntegrand, angularTraceIntegral_eq_radialCoefficient,
+    h, mul_neg, intervalIntegral.integral_neg]
 
 /-- After radial integration, the two finite-`η` diagonal Středa responses are equal. -/
-theorem FiniteCutoffBornDyson.momentumIntegral_yy_eq_xx
+theorem momentumIntegral_yy_eq_xx
     (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
-    FiniteCutoffBornDyson.momentumIntegral
-        1 1 e v m probeEnergy broadening disorderStrength hbar pMax =
-      FiniteCutoffBornDyson.momentumIntegral
-        0 0 e v m probeEnergy broadening disorderStrength hbar pMax := by
-  unfold FiniteCutoffBornDyson.momentumIntegral
-  apply intervalIntegral.integral_congr
-  intro p _
-  simp only [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient,
-    (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry
-      e v m p probeEnergy broadening disorderStrength hbar pMax).2]
+    momentumIntegral 1 1 e v m probeEnergy broadening disorderStrength hbar pMax =
+      momentumIntegral 0 0 e v m probeEnergy broadening disorderStrength hbar pMax := by
+  have h p := (radialCoefficient_symmetry e v m p probeEnergy broadening disorderStrength hbar pMax).2
+  simp only [momentumIntegral, radialIntegrand, angularTraceIntegral_eq_radialCoefficient, h]
 
 end
 
-end QuantumTheory.Models.MassiveDirac
+end QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson

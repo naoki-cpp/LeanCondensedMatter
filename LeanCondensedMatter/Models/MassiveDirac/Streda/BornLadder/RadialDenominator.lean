@@ -20,7 +20,7 @@ Regularity remains a separate condition for interpreting the solved vector as th
 fixed point. No disorder, external-broadening, or ultraviolet limit is taken.
 -/
 
-namespace QuantumTheory.Models.MassiveDirac
+namespace QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson
 
 noncomputable section
 
@@ -29,34 +29,28 @@ open QuantumTheory.Transport
 /-- The ordered `xx` finite-`η` dressed Středa angular coefficient in explicit denominator form. The
 first term is the dressed RA contribution; the second retains the bare RR/AA same-side remainder
 with the retarded and advanced denominators kept separate. -/
-theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm
+theorem radialCoefficient_xx_eq_denominatorForm
     (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) :
-    finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient
-        0 0 e v m p probeEnergy broadening disorderStrength hbar pMax =
-      let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ));
+    radialCoefficient 0 0 e v m p probeEnergy broadening disorderStrength hbar pMax =
+      let q : ℂ := ((-e : ℝ) : ℂ) * (v : ℂ);
       let solved :=
         finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
           0 v m probeEnergy broadening disorderStrength hbar pMax;
-      let eR := finiteCutoffContinuumBornEffectiveEnergy
-        .retarded v m probeEnergy broadening disorderStrength hbar pMax;
-      let massR := finiteCutoffContinuumBornEffectiveMass
-        .retarded v m probeEnergy broadening disorderStrength hbar pMax;
-      let dR := finiteCutoffContinuumBornDysonDenominator
-        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;
-      let eA := finiteCutoffContinuumBornEffectiveEnergy
-        .advanced v m probeEnergy broadening disorderStrength hbar pMax;
-      let massA := finiteCutoffContinuumBornEffectiveMass
-        .advanced v m probeEnergy broadening disorderStrength hbar pMax;
-      let dA := finiteCutoffContinuumBornDysonDenominator
-        .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;
-      (((4 * Real.pi : ℝ) : ℂ)) * q ^ 2 *
-        (dR⁻¹ * dA⁻¹ *
-            ((eR * eA - massR * massA) * solved 0 -
-              Complex.I * (eA * massR - eR * massA) * solved 1) -
-          (1 / 2 : ℂ) *
-            (dR⁻¹ ^ 2 * (eR ^ 2 - massR ^ 2) +
-              dA⁻¹ ^ 2 * (eA ^ 2 - massA ^ 2))) := by
-  unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient
+      let energy (s : SpectralSide) := finiteCutoffContinuumBornEffectiveEnergy
+        s v m probeEnergy broadening disorderStrength hbar pMax;
+      let mass (s : SpectralSide) := finiteCutoffContinuumBornEffectiveMass
+        s v m probeEnergy broadening disorderStrength hbar pMax;
+      let den (s : SpectralSide) := finiteCutoffContinuumBornDysonDenominator
+        s v m p 0 probeEnergy broadening disorderStrength hbar pMax;
+      let same (s : SpectralSide) := (den s)⁻¹ ^ 2 * (energy s ^ 2 - mass s ^ 2);
+      let R := SpectralSide.retarded;
+      let A := SpectralSide.advanced;
+      ((4 * Real.pi : ℝ) : ℂ) * q ^ 2 *
+        ((den R)⁻¹ * (den A)⁻¹ *
+            ((energy R * energy A - mass R * mass A) * solved 0 -
+              Complex.I * (energy A * mass R - energy R * mass A) * solved 1) -
+          (1 / 2 : ℂ) * (same R + same A)) := by
+  unfold radialCoefficient
   dsimp only
   simp only [Matrix.planarRotationBlock_mulVec_zero, Matrix.transpose_apply,
     Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero,
@@ -70,7 +64,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
 
 /-- Numerator multiplying the common finite-`η` RA Born-Dyson denominator in the ordered `xy`
 surface trace. -/
-def finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialNumerator
+def hallRadialNumerator
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
   let solved :=
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
@@ -82,22 +76,20 @@ def finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialNumera
 
 /-- The ordered `xy` radial Hall-surface integrand is the measured-`x`, source-`y` Středa radial
 response in explicit common RA Born-Dyson denominator form. -/
-theorem finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm
+theorem radialIntegrand_xy_eq_denominatorForm
     (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) :
-    finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand
-        0 1 e v m p probeEnergy broadening disorderStrength hbar pMax =
-      let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ));
+    radialIntegrand 0 1 e v m p probeEnergy broadening disorderStrength hbar pMax =
+      let q : ℂ := ((-e : ℝ) : ℂ) * (v : ℂ);
       (p : ℂ) *
         (-(((4 * Real.pi : ℝ) : ℂ)) * q ^ 2 *
           (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
             v m p probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
-          finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialNumerator
-            v m probeEnergy broadening disorderStrength hbar pMax) := by
-  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient]
+          hallRadialNumerator v m probeEnergy broadening disorderStrength hbar pMax) := by
+  rw [radialIntegrand, angularTraceIntegral_eq_radialCoefficient]
   apply congrArg (fun z : ℂ => (p : ℂ) * z)
   calc
     _ =
-      (let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ));
+      (let q : ℂ := ((-e : ℝ) : ℂ) * (v : ℂ);
        let solved :=
          finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
            0 v m probeEnergy broadening disorderStrength hbar pMax;
@@ -106,7 +98,7 @@ theorem finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIn
        let y := finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient
          1 0 v m p probeEnergy broadening disorderStrength hbar pMax;
        (2 : ℂ) * q ^ 2 * (-(x * solved 1 + y * solved 0))) := by
-      unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient
+      unfold radialCoefficient
       dsimp only
       unfold finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient
       simp only [finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
@@ -119,15 +111,11 @@ theorem finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIn
       ring
     _ = _ := by
       dsimp only
-      rw [finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm
-            0 0 v m p probeEnergy broadening disorderStrength hbar pMax,
-        finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm
-            1 0 v m p probeEnergy broadening disorderStrength hbar pMax]
-      unfold finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialNumerator
-      dsimp only
+      simp only [finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm,
+        hallRadialNumerator]
       push_cast
       ring
 
 end
 
-end QuantumTheory.Models.MassiveDirac
+end QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson
