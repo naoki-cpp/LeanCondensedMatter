@@ -142,8 +142,9 @@ theorem chernIntegral_eq_zero_of_periodicFrame
     simp [h]
   have hf0 : (∫ k in Ico a b ×ˢ Ico c d, f k) = 0 := by
     rw [setIntegral_prod_Ico_eq_boundary_fst (f := B) hab hcd hf.continuousOn
-      (fun x _ y _ => (hB.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt x
-        ((hasDerivAt_id x).prodMk (hasDerivAt_const x y)))]
+      (fun x _ y _ => by
+        exact (hB.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt x
+          ((hasDerivAt_id x).prodMk (hasDerivAt_const x y)))]
     have h (y : ℝ) : B (b, y) = B (a, y) := by
       simpa [B, show (⟨(b - a, 0), hx⟩ : Lrect) +ᵥ ((a, y) : ℝ × ℝ) = (b, y) by
         change ((b - a) + a, 0 + y) = (b, y)
