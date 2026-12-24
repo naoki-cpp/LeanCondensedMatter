@@ -174,7 +174,8 @@ private theorem sum_boltzmannWeight_le_of_lowerBound (E : ι → ℝ) (β : ℝ)
       simp only [q, e]
       rw [← tsum_subtype_eq_of_support_subset ((Function.support_mul_subset_left p E).trans hsupp),
         ← tsum_subtype_eq_of_support_subset
-          ((Function.support_comp_subset Real.negMulLog_zero p).trans hsupp)]
+          (show Function.support (fun i => Real.negMulLog (p i)) ⊆ (s : Set ι) from
+            (Function.support_comp_subset Real.negMulLog_zero p).trans hsupp)]
       simp only [pin]
     have h : c ≤ g.helmholtzFreeEnergy β := hc ⟨q, heq⟩
     rw [show g.helmholtzFreeEnergy β = -(1 / β) * Real.log
