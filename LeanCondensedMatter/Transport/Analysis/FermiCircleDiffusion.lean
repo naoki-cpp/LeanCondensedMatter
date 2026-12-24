@@ -50,36 +50,28 @@ theorem circleStreamingMoment_bounds (a b : ℝ) (ha : 0 < a) :
     1 / (2 * (a ^ 2 + b ^ 2)) ≤ circleStreamingMoment a b ∧
       circleStreamingMoment a b ≤ 1 / (2 * a ^ 2) := by
   have hc : circleMean (fun θ => Real.cos θ ^ 2) = 1 / 2 := by
-    simpa using AngularHarmonics.circleMean_quadraticCosine 0 0 1
+    simpa only [one_mul, one_pow] using circleMean_mul_cos_sq 1
   let f := fun θ : ℝ => Real.cos θ ^ 2 / (a ^ 2 + b ^ 2 * Real.cos θ ^ 2)
   have hc₂ : Continuous (fun θ : ℝ => Real.cos θ ^ 2) := Real.continuous_cos.pow 2
   have hd : Continuous (fun θ : ℝ => a ^ 2 + b ^ 2 * Real.cos θ ^ 2) :=
     continuous_const.add (continuous_const.mul hc₂)
   have hf : Continuous f := hc₂.div hd (fun θ => (shellDen_pos a b θ ha).ne')
-  have hs (θ : ℝ) : Real.cos θ ^ 2 ≤ 1 := by
-    nlinarith [Real.sin_sq_add_cos_sq θ, sq_nonneg (Real.sin θ)]
   change _ ≤ circleMean f ∧ circleMean f ≤ _
   have h₁ := circleMean_mono' (f := fun θ => (1 / (a ^ 2 + b ^ 2)) * Real.cos θ ^ 2)
     (g := f) (by fun_prop) hf (fun θ => by
       dsimp [f]
       rw [one_div, mul_comm, ← div_eq_mul_inv]
       exact div_le_div_of_nonneg_left (sq_nonneg _)
-        (shellDen_pos a b θ ha) (by nlinarith [mul_nonneg (sq_nonneg b) (sub_nonneg.mpr (hs θ))]))
+        (shellDen_pos a b θ ha)
+        (add_le_add le_rfl (mul_le_of_le_one_right (sq_nonneg b) (Real.cos_sq_le_one θ))))
   have h₂ := circleMean_mono' (f := f)
     (g := fun θ => (1 / a ^ 2) * Real.cos θ ^ 2) hf (by fun_prop) (fun θ => by
       dsimp [f]
       rw [one_div, mul_comm (a ^ 2)⁻¹, ← div_eq_mul_inv]
       exact div_le_div_of_nonneg_left (sq_nonneg _)
         (sq_pos_of_pos ha) (le_add_of_nonneg_right (mul_nonneg (sq_nonneg _) (sq_nonneg _))))
-  rw [circleMean_const_mul, hc] at h₁ h₂
-  have ha₂ := (sq_pos_of_pos ha).ne'
-  have hab₂ : a ^ 2 + b ^ 2 ≠ 0 :=
-    (add_pos_of_pos_of_nonneg (sq_pos_of_pos ha) (sq_nonneg b)).ne'
-  constructor
-  · convert h₁ using 1
-    field_simp [hab₂]
-  · convert h₂ using 1
-    field_simp [ha₂]
+  rw [circleMean_const_mul, hc, one_div_mul_one_div_rev] at h₁ h₂
+  exact ⟨h₁, h₂⟩
 
 /-- Density channel of the uniformly scattering shell driven by a constant unit source
 in the real component. The numerator, not just the denominator, is part of the response. -/
@@ -166,28 +158,22 @@ theorem tendsto_uniformCircleDensityResponse_diffusive
     (r z q v : ℝ) (hr : 0 < r) (hz : 0 < z) :
     Tendsto (fun ε : ℝ => ε ^ 2 * uniformCircleDensityResponse r (ε ^ 2 * z) (ε * (q * v)))
       (𝓝[>] 0) (𝓝 (1 / (z + (v ^ 2 / (2 * r)) * q ^ 2))) := by
-  let A := fun ε : ℝ => circleStreamingMoment (ε ^ 2 * z + r) (ε * (q * v))
   let x : ℝ → ℝ := fun ε => ε ^ 2 * z + r
   let y : ℝ → ℝ := fun ε => ε * (q * v)
-  let d₁ : ℝ → ℝ := fun ε => 2 * (x ε ^ 2 + y ε ^ 2)
-  let d₂ : ℝ → ℝ := fun ε => 2 * x ε ^ 2
+  let A := fun ε => circleStreamingMoment (x ε) (y ε)
   have hx : Continuous x := ((continuous_id.pow 2).mul continuous_const).add continuous_const
   have hy : Continuous y := continuous_id.mul continuous_const
-  have hd₁ : Continuous d₁ := continuous_const.mul ((hx.pow 2).add (hy.pow 2))
-  have hd₂ : Continuous d₂ := continuous_const.mul (hx.pow 2)
-  have hnz : 2 * r ^ 2 ≠ 0 := by positivity
-  have hd₁₀ : d₁ 0 ≠ 0 := by simpa [d₁, x, y] using hnz
-  have hd₂₀ : d₂ 0 ≠ 0 := by simpa [d₂, x] using hnz
-  have hlim₁ : Tendsto (fun ε : ℝ => 1 / d₁ ε) (𝓝[>] 0) (𝓝 (1 / d₁ 0)) :=
-    (continuousAt_const.div hd₁.continuousAt hd₁₀).continuousWithinAt
-  have hlim₂ : Tendsto (fun ε : ℝ => 1 / d₂ ε) (𝓝[>] 0) (𝓝 (1 / d₂ 0)) :=
-    (continuousAt_const.div hd₂.continuousAt hd₂₀).continuousWithinAt
-  have h₁ : Tendsto (fun ε : ℝ => 1 / (2 * ((ε ^ 2 * z + r) ^ 2 + (ε * (q * v)) ^ 2)))
-      (𝓝[>] 0) (𝓝 (1 / (2 * r ^ 2))) := by
-    simpa [d₁, x, y] using hlim₁
-  have h₂ : Tendsto (fun ε : ℝ => 1 / (2 * (ε ^ 2 * z + r) ^ 2))
-      (𝓝[>] 0) (𝓝 (1 / (2 * r ^ 2))) := by
-    simpa [d₂, x] using hlim₂
+  have hlim (g : ℝ → ℝ) (hg : Continuous g) (hg₀ : g 0 = 0) :
+      Tendsto (fun ε => 1 / (2 * (x ε ^ 2 + g ε))) (𝓝[>] 0) (𝓝 (1 / (2 * r ^ 2))) := by
+    let d : ℝ → ℝ := fun ε => 2 * (x ε ^ 2 + g ε)
+    have hd : Continuous d := continuous_const.mul ((hx.pow 2).add hg)
+    have hd₀ : d 0 = 2 * r ^ 2 := by simp [d, x, hg₀]
+    have hnz : d 0 ≠ 0 := by rw [hd₀]; positivity
+    rw [← hd₀]
+    exact (continuousAt_const.div hd.continuousAt hnz).continuousWithinAt
+  have h₁ := hlim (fun ε => y ε ^ 2) (hy.pow 2) (by simp [y])
+  have h₂ : Tendsto (fun ε => 1 / (2 * x ε ^ 2)) (𝓝[>] 0) (𝓝 (1 / (2 * r ^ 2))) := by
+    simpa only [add_zero] using hlim (fun _ => 0) continuous_const rfl
   have hA : Tendsto A (𝓝[>] 0) (𝓝 (1 / (2 * r ^ 2))) := by
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' h₁ h₂
       (Filter.Eventually.of_forall fun ε => ?_) (Filter.Eventually.of_forall fun ε => ?_)
