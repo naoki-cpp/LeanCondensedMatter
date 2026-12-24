@@ -57,19 +57,9 @@ theorem FamilySlotShuffleTo.measurableLocallyBounded_ambientIntegrand
     (localIntegrand : ∀ i, (Fin (size i) → ℝ) → ℂ)
     (hlocal : ∀ i, intervalIntegral.MeasurableLocallyBounded (localIntegrand i)) :
     intervalIntegral.MeasurableLocallyBounded (shuffle.ambientIntegrand localIntegrand) := by
-  classical
-  change intervalIntegral.MeasurableLocallyBounded
-    (fun τ : Fin total → ℝ =>
-      ∏ i, localIntegrand i (fun j => τ (shuffle.slotEquiv ⟨i, j⟩)))
-  simpa using
-    intervalIntegral.MeasurableLocallyBounded.finsetProd Finset.univ
-      (fun i τ => localIntegrand i (fun j => τ (shuffle.slotEquiv ⟨i, j⟩)))
-      (fun i _ => (hlocal i).comp_finCoordinateSelection
-        (fun j => shuffle.slotEquiv ⟨i, j⟩))
-
-end Combinatorics
-
-namespace Combinatorics
+  exact intervalIntegral.MeasurableLocallyBounded.finsetProd Finset.univ
+    (fun i τ => localIntegrand i (shuffle.timeAssignment τ i))
+    (fun i _ => (hlocal i).comp_finCoordinateSelection (fun j => shuffle.slotEquiv ⟨i, j⟩))
 
 open intervalIntegral
 
@@ -86,8 +76,7 @@ theorem FamilySlotShuffle.orderedSimplexIntegral_cons {k : ℕ}
       orderedSimplexIntegral (size 0 + FamilySlotShuffle.tailTotal size) β
         (outer.integrand (localIntegrand 0)
           (tail.ambientIntegrand (fun i => localIntegrand i.succ))) := by
-  rw [intervalIntegral.orderedSimplexIntegral_cast
-    (Fin.sum_univ_succ size)]
+  rw [orderedSimplexIntegral_cast (Fin.sum_univ_succ size)]
   apply orderedSimplexIntegral_congr
   intro τ
   unfold FamilySlotShuffleTo.ambientIntegrand SlotShuffle.integrand
@@ -96,8 +85,7 @@ theorem FamilySlotShuffle.orderedSimplexIntegral_cons {k : ℕ}
   · apply congrArg (localIntegrand 0)
     funext j
     simp [FamilySlotShuffleTo.timeAssignment]
-  · apply congrArg (fun h : Fin k → ℂ => ∏ i, h i)
-    funext i
+  · refine Finset.prod_congr rfl fun i _ => ?_
     apply congrArg (localIntegrand i.succ)
     funext j
     simp [FamilySlotShuffleTo.timeAssignment]
@@ -132,27 +120,7 @@ private theorem FamilySlotShuffle.sum_integral_eq_prod_fin :
       exact Finset.sum_congr rfl fun outer _ =>
         FamilySlotShuffle.orderedSimplexIntegral_cons size outer tail β localIntegrand
 
-
-end Combinatorics
-
-/-!
-## Arbitrary finite index types
-
-The recursive proof above is indexed by `Fin k`. The following transport makes the same shuffle
-identity available directly for any finite component type without exposing that implementation
-choice to consumers.
--/
-
-namespace Combinatorics
-
-open intervalIntegral
-
-variable {ι κ : Type*} [Fintype ι] [Fintype κ]
-
-noncomputable section
-
-/-- Finite-family ordered-simplex shuffle product identity for an arbitrary finite block-index type,
-under measurable local boundedness. -/
+/-- Transport the product identity from `Fin k` to an arbitrary finite family. -/
 private theorem FamilySlotShuffle.sum_integral_eq_prod
     (size : ι → ℕ) (β : ℝ)
     (localIntegrand : ∀ i, (Fin (size i) → ℝ) → ℂ)
@@ -168,37 +136,18 @@ private theorem FamilySlotShuffle.sum_integral_eq_prod
     (FamilySlotShuffleTo.reindexEquiv e size).trans
       (FamilySlotShuffleTo.castTotalEquiv hsum.symm)
   calc
-    (∑ shuffle : FamilySlotShuffle size,
-        orderedSimplexIntegral (∑ i, size i) β (shuffle.ambientIntegrand localIntegrand)) =
-      ∑ shuffle : FamilySlotShuffle size,
-        orderedSimplexIntegral (∑ j, sizeFin j) β
-          ((reindex shuffle).ambientIntegrand localFin) := by
-            apply Fintype.sum_congr
-            intro shuffle
-            symm
-            dsimp [sizeFin, localFin]
-            rw [intervalIntegral.orderedSimplexIntegral_cast hsum]
-            apply orderedSimplexIntegral_congr
-            intro τ
-            unfold FamilySlotShuffleTo.ambientIntegrand FamilySlotShuffleTo.timeAssignment
-            have hterm : ∀ i : Fin (Fintype.card ι),
-                localIntegrand (e i) (fun a =>
-                  (fun z => τ (Fin.cast hsum z))
-                    ((reindex shuffle).slotEquiv ⟨i, a⟩)) =
-                  localIntegrand (e i) (fun a => τ (shuffle.slotEquiv ⟨e i, a⟩)) := by
-              intro i
-              apply congrArg (localIntegrand (e i))
-              funext a
-              simp [reindex, FamilySlotShuffleTo.reindexEquiv,
-                FamilySlotShuffleTo.castTotalEquiv, Equiv.sigmaCongrLeft]
-            simp_rw [hterm]
-            exact Equiv.prod_comp e
-              (fun j => localIntegrand j (fun a => τ (shuffle.slotEquiv ⟨j, a⟩)))
     _ = ∑ shuffle : FamilySlotShuffle sizeFin,
-        orderedSimplexIntegral (∑ j, sizeFin j) β (shuffle.ambientIntegrand localFin) :=
-      Equiv.sum_comp reindex
-        (fun shuffle => orderedSimplexIntegral (∑ j, sizeFin j) β
-          (shuffle.ambientIntegrand localFin))
+        orderedSimplexIntegral (∑ j, sizeFin j) β (shuffle.ambientIntegrand localFin) := by
+      refine Fintype.sum_equiv reindex _ _ fun shuffle => ?_
+      symm
+      rw [orderedSimplexIntegral_cast hsum]
+      refine orderedSimplexIntegral_congr fun τ => ?_
+      unfold FamilySlotShuffleTo.ambientIntegrand
+      refine Fintype.prod_equiv e _ _ fun i => ?_
+      apply congrArg (localIntegrand (e i))
+      funext a
+      simp [FamilySlotShuffleTo.timeAssignment, reindex, FamilySlotShuffleTo.reindexEquiv,
+        FamilySlotShuffleTo.castTotalEquiv, Equiv.sigmaCongrLeft]
     _ = ∏ j, orderedSimplexIntegral (sizeFin j) β (localFin j) :=
       FamilySlotShuffle.sum_integral_eq_prod_fin
         (Fintype.card ι) sizeFin β localFin (fun j => hlocal (e j))
@@ -218,11 +167,9 @@ theorem FamilySlotShuffleTo.sum_integral_eq_mul_prod
     (∑ shuffle : FamilySlotShuffleTo size total,
       orderedSimplexIntegral total β (globalIntegrand shuffle)) =
       c * ∏ i, orderedSimplexIntegral (size i) β (localIntegrand i) := by
-  simp_rw [hfactor, orderedSimplexIntegral_smul]
-  rw [← Finset.mul_sum]
-  congr 1
   subst total
-  exact FamilySlotShuffle.sum_integral_eq_prod size β localIntegrand hlocal
+  simp_rw [hfactor, orderedSimplexIntegral_smul]
+  rw [← Finset.mul_sum, FamilySlotShuffle.sum_integral_eq_prod size β localIntegrand hlocal]
 
 open Classical in
 /-- The finite-family ordered-simplex integral product identity, indexed by
@@ -246,8 +193,6 @@ theorem FamilySlotShuffleTo.sum_fixedSizeOwner_integral_eq_prod
     (fun shuffle => orderedSimplexIntegral total β (shuffle.ambientIntegrand localIntegrand))).trans ?_
   subst total
   exact FamilySlotShuffle.sum_integral_eq_prod size β localIntegrand hlocal
-
-end
 
 /-- Sum integrated weights over every order of a selected finite support.
 The fibers are arbitrary finite types, including empty ones. Fixed external
