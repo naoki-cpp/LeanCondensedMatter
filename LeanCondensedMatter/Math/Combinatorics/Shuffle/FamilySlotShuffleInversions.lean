@@ -60,30 +60,6 @@ theorem FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero
   · simp [FamilySlotShuffleTo.blockInversionCount, hi]
   · simp [FamilySlotShuffleTo.blockInversionCount, hj]
 
-/-- The actual ambient positions occupied by one block of a finite-family
-shuffle. This set is independent of how the block's local slots are named. -/
-noncomputable def FamilySlotShuffleTo.blockSlotSet
-    {size : ι → ℕ} {total : ℕ}
-    (shuffle : FamilySlotShuffleTo size total) (i : ι) :
-    Finset (Fin total) :=
-  Finset.univ.image (fun p : Fin (size i) => shuffle.slotEquiv ⟨i, p⟩)
-
-/-- A slot belongs to the occupied set of its unique shuffle owner. -/
-theorem FamilySlotShuffleTo.mem_blockSlotSet
-    {size : ι → ℕ} {total : ℕ}
-    (σ : FamilySlotShuffleTo size total) (i : ι) (v : Fin total) :
-    v ∈ σ.blockSlotSet i ↔ σ.owner v = i := by
-  simp only [FamilySlotShuffleTo.blockSlotSet, Finset.mem_image, Finset.mem_univ, true_and]
-  obtain ⟨⟨j, p⟩, rfl⟩ := σ.slotEquiv.surjective v
-  rw [σ.owner_slotEquiv]
-  constructor
-  · rintro ⟨q, h⟩
-    exact congrArg Sigma.fst (σ.slotEquiv.injective h).symm
-  · intro h
-    change j = i at h
-    subst j
-    exact ⟨p, rfl⟩
-
 /-- An inter-block inversion count depends only on the two sets of ambient
 positions occupied by the blocks, not their local enumerations. -/
 theorem FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet
@@ -93,20 +69,12 @@ theorem FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet
     shuffle.blockInversionCount i j =
       ∑ x ∈ shuffle.blockSlotSet i,
         ∑ y ∈ shuffle.blockSlotSet j, if y < x then 1 else 0 := by
-  classical
-  symm
   rw [shuffle.blockInversionCount_of_ne hij]
-  unfold FamilySlotShuffleTo.blockSlotSet
-  rw [Finset.sum_image (fun p _ q _ h => (shuffle.strictMono i).injective h)]
-  apply Finset.sum_congr rfl
-  intro p _
-  rw [Finset.sum_image (fun q _ r _ h => (shuffle.strictMono j).injective h)]
+  simp [FamilySlotShuffleTo.blockSlotSet, Finset.sum_map]
 
-/-- Reindexing the block names does not change pairwise inversion counts
-when each named block occupies the same ambient positions.
-
-The two shuffle families may have *different local slot sizes*; no casts
-between their dependent slot types are needed. -/
+/-- Matching occupied sets give the same pairwise inversion counts after reindexing.
+Their cardinalities force `size₁ i = size₂ (e i)`, so no separate size hypothesis or
+transport between the two local slot types is needed. -/
 theorem FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet
     {κ : Type*} {size₁ : ι → ℕ} {size₂ : κ → ℕ} {total : ℕ}
     (σ : FamilySlotShuffleTo size₁ total)

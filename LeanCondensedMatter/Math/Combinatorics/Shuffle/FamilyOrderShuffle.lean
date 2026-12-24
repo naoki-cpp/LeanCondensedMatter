@@ -236,16 +236,6 @@ theorem FamilySlotShuffleTo.localEmbedding_eq_of_owner
   exact ⟨σ.ownerFiberEquiv i v, congrArg Subtype.val ((σ.ownerFiberEquiv i).symm_apply_apply v)⟩
 
 open Classical in
-/-- Every shuffle has exactly the prescribed number of ambient slots
-owned by each block, including empty blocks. -/
-theorem FamilySlotShuffleTo.card_ownerFiber
-    {ι : Type*} {size : ι → ℕ} {total : ℕ}
-    (σ : FamilySlotShuffleTo size total) (i : ι) :
-    Fintype.card {v : Fin total // σ.owner v = i} = size i := by
-  classical
-  simpa using Fintype.card_congr (σ.ownerFiberEquiv i)
-
-open Classical in
 /-- Construct the unique order-preserving shuffle of a fixed prescribed
 local size from an owner assignment with those fiber cardinalities. -/
 noncomputable def FamilySlotShuffleTo.ofOwner
