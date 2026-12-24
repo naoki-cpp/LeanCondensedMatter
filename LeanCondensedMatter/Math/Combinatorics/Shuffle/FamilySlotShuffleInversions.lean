@@ -70,7 +70,8 @@ theorem FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet
       ∑ x ∈ shuffle.blockSlotSet i,
         ∑ y ∈ shuffle.blockSlotSet j, if y < x then 1 else 0 := by
   rw [shuffle.blockInversionCount_of_ne hij]
-  simp [FamilySlotShuffleTo.blockSlotSet, Finset.sum_map]
+  simp only [FamilySlotShuffleTo.blockSlotSet, Finset.sum_map, Function.Embedding.trans_apply,
+    Equiv.toEmbedding_apply, Function.Embedding.sigmaMk_apply]
 
 /-- Matching occupied sets give the same pairwise inversion counts after reindexing.
 Their cardinalities force `size₁ i = size₂ (e i)`, so no separate size hypothesis or
