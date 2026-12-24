@@ -35,7 +35,7 @@ def surfaceTensor
     ConductivityTensor (Fin 2) where
   component := fun measured source =>
     ((bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ) : ℂ) *
-      finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral
+      momentumIntegral
         measured source e v m probeEnergy broadening disorderStrength hbar pMax
 
 end

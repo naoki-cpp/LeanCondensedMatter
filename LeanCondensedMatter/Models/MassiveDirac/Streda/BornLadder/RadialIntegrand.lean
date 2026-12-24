@@ -48,7 +48,7 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand
 
 /-- Finite-cutoff polar momentum integral of the finite-`η` pair-indexed Středa surface response
 before the Bastin/Středa trace prefactor and physical momentum-measure prefactor are attached. -/
-noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral
+def FiniteCutoffBornDyson.momentumIntegral
     (measured source : Fin 2)
     (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
   ∫ p in (0 : ℝ)..pMax,

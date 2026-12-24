@@ -2,11 +2,10 @@ import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide
-import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral
+import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
-import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -40,8 +39,7 @@ theorem tendsto_disorder_mul_momentum_integral
     Tendsto
       (fun disorderStrength : ℝ =>
         (disorderStrength : ℂ) *
-          finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary
-            e v m probeEnergy disorderStrength hbar pMax)
+          (momentumBoundary e v m probeEnergy disorderStrength hbar pMax).1)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
         (2 * ((((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))) ^ 2 *
@@ -66,7 +64,7 @@ theorem tendsto_disorder_mul_momentum_integral
   filter_upwards [self_mem_nhdsWithin] with disorderStrength hdisorder
   have hdisorderC : (disorderStrength : ℂ) ≠ 0 := by
     exact_mod_cast ne_of_gt hdisorder
-  unfold finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary
+  unfold momentumBoundary
   simp only [Matrix.planarRotationBlock_mulVec_zero,
     finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary,
     weightedMomentumMeasurePrefactor]
@@ -86,8 +84,7 @@ theorem tendsto_orderedXY_momentumIntegral
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
       (fun disorderStrength : ℝ =>
-        finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary
-          e v m probeEnergy disorderStrength hbar pMax)
+        (momentumBoundary e v m probeEnergy disorderStrength hbar pMax).2)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
         (((-16 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
@@ -122,7 +119,7 @@ theorem tendsto_orderedXY_momentumIntegral
   filter_upwards [self_mem_nhdsWithin] with disorderStrength hdisorder
   have hdisorderC : (disorderStrength : ℂ) ≠ 0 := by
     exact_mod_cast ne_of_gt hdisorder
-  unfold finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary
+  unfold momentumBoundary
   simp only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
     inPlaneLadderAction_solved_apply_y]
   dsimp [q, measure]

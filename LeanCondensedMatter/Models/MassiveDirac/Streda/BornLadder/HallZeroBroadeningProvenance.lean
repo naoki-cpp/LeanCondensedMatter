@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningWeakDisorder
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import Mathlib.Tactic.FieldSimp
@@ -38,7 +39,7 @@ open Filter QuantumTheory.Transport
 /-- The completed ordered `xy` zero-broadening Středa momentum endpoint is exactly the sum of the
 two concrete products already present in the `y` component of the canonical in-plane ladder action.
 This records algebraic provenance only; it is not a scattering-mechanism decomposition. -/
-theorem finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary_eq_rungSolvedProvenance
+theorem FiniteCutoffBornDyson.momentumBoundary_snd_eq_rungSolvedProvenance
     (e v m probeEnergy disorderStrength hbar pMax : ℝ) :
     let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
     let pref : ℂ :=
@@ -47,11 +48,10 @@ theorem finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMom
       v m probeEnergy disorderStrength hbar pMax
     let rung := finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
       v m probeEnergy disorderStrength hbar pMax
-    finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary
-        e v m probeEnergy disorderStrength hbar pMax =
+    (FiniteCutoffBornDyson.momentumBoundary e v m probeEnergy disorderStrength hbar pMax).2 =
       (-2 : ℂ) * q ^ 2 * pref⁻¹ * (rung 1 * solved 0) +
         (-2 : ℂ) * q ^ 2 * pref⁻¹ * (rung 0 * solved 1) := by
-  simp [finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary,
+  simp [FiniteCutoffBornDyson.momentumBoundary,
     Matrix.planarRotationBlock_mulVec_one]
   ring
 
