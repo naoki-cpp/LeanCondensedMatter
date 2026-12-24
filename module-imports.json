@@ -342,9 +342,11 @@
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/PauliHarmonics.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation"
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Pauli"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.Plancherel",
@@ -2696,8 +2698,7 @@
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.Born.WeakDisorder",
-        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
       "externalImportCount": 4
     },
@@ -3100,11 +3101,11 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/Radial.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialIntegrand",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialIntegrand"
       ],
       "externalImportCount": 2
     },
@@ -3115,8 +3116,7 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial"
       ],
       "externalImportCount": 1
     },
@@ -3229,6 +3229,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/CurrentInPlaneResolvent.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
@@ -7416,13 +7417,10 @@
       "name": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/InPlaneLadder.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
-        "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
-        "LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint",
-        "LeanCondensedMatter.Transport.Disorder.Ladder"
+        "LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.Ladder",
