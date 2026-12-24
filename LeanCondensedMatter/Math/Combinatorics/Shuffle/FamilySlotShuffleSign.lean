@@ -53,7 +53,7 @@ theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions
   · subst j
     simp [relativeBlockInversionCount_self, Nat.ModEq]
   · unfold relativeBlockInversionCount
-    simp_rw [hσ i j hij, hτ j i hij.symm]
+    simp_rw [hσ i j hij, hτ j i (Ne.symm hij)]
     by_cases hr : r i < r j <;> by_cases hs : s j < s i <;>
       simp [hr, hs, Nat.ModEq, Nat.mul_mod]
 
@@ -136,7 +136,7 @@ private theorem binaryBlockShuffle_orderedBlockInversionCount
   rw [hoff]
   change (if (0 : Fin 2) < 1 then s.blockInversionCount false true else 0) +
       (if (1 : Fin 2) < 0 then s.blockInversionCount true false else 0) = _
-  rw [if_pos (by decide), if_neg (by decide), add_zero]
+  rw [ite_eq_left (by decide), ite_eq_right (by decide), add_zero]
   exact s.blockInversionCount_of_ne (show false ≠ true by decide)
 
 /-- For two order-preserving splittings of the same ambient finite positions,
