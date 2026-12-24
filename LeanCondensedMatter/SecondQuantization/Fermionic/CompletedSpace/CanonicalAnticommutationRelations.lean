@@ -66,12 +66,14 @@ theorem completedAnticomm_annihilate_create (i j : Mode) :
   intro x
   by_cases hij : i = j <;> simp [hij]
 
-/-- Creation-first form of the mixed completed CAR. -/
-theorem completedAnticomm_create_annihilate (i j : Mode) :
-    ScalarExchange.qCommutator (-1 : ℂ) (completedCreate i) (completedAnnihilate j) =
-      if i = j then ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) else 0 := by
-  simpa only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add,
-    add_comm, eq_comm] using completedAnticomm_annihilate_create j i
+/-- The bounded fermionic ladder operators on completed Fock space satisfy the CAR. -/
+def completedExchangeAlgebra :
+    Common.ExchangeAlgebra .fermion Mode (CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) where
+  create := completedCreate
+  annihilate := completedAnnihilate
+  annihilate_create i j := by simpa using! completedAnticomm_annihilate_create i j
+  annihilate_annihilate i j := by simpa using completedAnticomm_annihilate_annihilate i j
+  create_create i j := by simpa using completedAnticomm_create_create i j
 
 /-- The bounded one-mode occupation projection is exactly the completed
 creation operator composed with annihilation. This identity is valid for
