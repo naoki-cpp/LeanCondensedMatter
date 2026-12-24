@@ -164,10 +164,12 @@ weak-disorder Hall coefficient separately, including crossed diagrams.
 ## Anomalous Hall scaling
 
 The pure Dirac cone has a [normalized Born–ladder surface response](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/AnomalousHallScaling.lean),
-not a full scaling law. At a fixed cutoff enclosing the metallic shell, take
-broadening to zero at fixed positive disorder with real renormalization less
-than one and nonzero ladder determinant. Then the weak-disorder Hall limit is
-the non-crossing value. This is neither a joint limit nor the crossed result.
+in units of \(e^2/h\). At fixed positive disorder and a cutoff enclosing the metallic
+shell, both coordinates converge as the broadening goes to zero if the real
+renormalization is below one and the ladder determinant is nonzero. On that
+boundary, \((W s_{xx}, s_{xy})\) tends to the normalized Drude coefficient and
+non-crossing Hall response as \(W \to 0^+\). Crossed terms, a joint limit and
+a full scaling law remain outside this result.
 
 [Onoda, Sugimoto and Nagaosa](https://arxiv.org/pdf/cond-mat/0605580)
 consider a slice at fixed \(p_z\). The comparison requires the following steps:
