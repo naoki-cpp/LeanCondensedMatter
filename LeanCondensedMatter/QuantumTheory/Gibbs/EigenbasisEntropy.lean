@@ -28,16 +28,8 @@ theorem vonNeumannEntropy_eigenbasisGibbsDensityOperator [Nonempty ι]
       (vonNeumannEntropy (eigenbasisGibbsDensityOperator b E β hsum)).toReal =
         β * eigenbasisGibbsEnergyExpectation E β +
           Real.log (eigenbasisPartitionFunction E β) := by
-  let ρ := eigenbasisGibbsDensityOperator b E β hsum
-  let p := eigenbasisGibbsProbability E β
-  let Z := eigenbasisPartitionFunction E β
-  have hρ : ∀ i, ρ.op (b i) = (p i : ℂ) • b i := by
-    intro i
-    simpa [ρ, p] using eigenbasisGibbsDensityOperator_apply_basis b E β hsum i
-  change vonNeumannEntropy ρ ≠ ⊤ ∧
-    (vonNeumannEntropy ρ).toReal =
-      β * eigenbasisGibbsEnergyExpectation E β + Real.log Z
-  exact ρ.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal
-    b p hρ (hasSum_negMulLog_eigenbasisGibbsProbability E β hsum hint)
+  exact (eigenbasisGibbsDensityOperator b E β hsum).vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal
+    b _ (eigenbasisGibbsDensityOperator_apply_basis b E β hsum)
+    (hasSum_negMulLog_eigenbasisGibbsProbability E β hsum hint)
 
 end QuantumTheory
