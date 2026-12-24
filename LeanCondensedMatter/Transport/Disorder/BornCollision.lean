@@ -249,16 +249,14 @@ theorem regularizedBornCollisionIntegral_decouples_iff
       (∀ A : Op, (∀ i, inner ℂ (b i) (A (b i)) = 0) → ∀ l,
         inner ℂ (b l) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l)) = 0)) ↔
       ∀ m l : ι, m ≠ l →
-        let c := fun n => ensemble.average (fun ω =>
-          inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n)) *
-            inner ℂ (b n) ((ensemble.impurityPotential ω).1 (b l)))
+        let c := fun n =>
+          inner ℂ (b m) (ensemble.secondMoment (InnerProductSpace.rankOne ℂ (b n) (b n)) (b l))
         (∀ n, n ≠ m → n ≠ l → c n = 0) ∧ c m = c l := by
   classical
   let d := fun i j => (η : ℂ) + Complex.I * (((energy i - energy j) / hbar : ℝ) : ℂ)
   have hd (i j) : 0 < (d i j).re := by simpa [d] using hη
-  let c := fun m l n => ensemble.average (fun ω =>
-    inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n)) *
-      inner ℂ (b n) ((ensemble.impurityPotential ω).1 (b l)))
+  let c := fun m l n =>
+    inner ℂ (b m) (ensemble.secondMoment (InnerProductSpace.rankOne ℂ (b n) (b n)) (b l))
   have hscale : ((1 / hbar ^ 2 : ℝ) : ℂ) ≠ 0 := by
     exact_mod_cast (by positivity : (1 / hbar ^ 2 : ℝ) ≠ 0)
   have hentry (A : Op) (f : ι → ℝ) (hA : ∀ i, A (b i) = (f i : ℂ) • b i) (m l : ι) :
@@ -293,7 +291,7 @@ theorem regularizedBornCollisionIntegral_decouples_iff
       exact map_diagonal_of_coherence_eq_zero ensemble.average
         (fun ω i j => inner ℂ (b i) ((ensemble.impurityPotential ω).1 (b j)))
         (fun i j => (d i j)⁻¹) (fun i j => inner ℂ (b i) (A (b j)))
-        (by intros; simp [d]) hA h l
+        (by intros; simp [d]) hA (by simpa only [ensemble.inner_secondMoment_rankOne] using h) l
 
 end PopulationCoherence
 
