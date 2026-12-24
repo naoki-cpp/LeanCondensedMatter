@@ -1282,10 +1282,9 @@ using a zero-consumer signal as grounds for changing its retention.
 These structural interfaces are worth retaining, but they are not independent proof declarations
 for theorem-audit suppression. Lean compiles proof-valued structure-field projections as
 `kind = theorem`; `TheoremCatalog.lean` deliberately excludes those projections from its theorem
-audit. The definition listed here also lies outside that audit.
+audit. The definitions listed here also lie outside that audit.
 
 - **`QuantumTheory.Transport.FiniteDisorderEnsemble.probability_sum`** — structure-field normalization of the finite disorder ensemble: all configuration probability weights sum to one.
-- **`Combinatorics.SlotShuffle.sdiffLeftSlotsOrderEquiv`** — public finite-set order equivalence used by two independent diagram-standardization modules.
 - **`Combinatorics.Pairing.eraseZeroPairEmbedding`** — canonical embedding of the smaller pairing's ordered pair positions into the ambient pairing; unlike a caller-specific cast it preserves the pair index abstraction.
 - **`Combinatorics.Pairing.eraseZeroOrderIso`** — canonical strictly increasing equivalence between surviving positions and the smaller finite index type after removing zero and its partner.
 - **`Combinatorics.Pairing.eraseZeroPair`** — canonical pairing obtained from restricting a fixed-point-free involution away from position zero and its partner, the recursive datum of the first-pair decomposition.

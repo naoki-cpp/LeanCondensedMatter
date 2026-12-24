@@ -269,7 +269,9 @@ noncomputable def _root_.Combinatorics.VertexDiagram.EvenBlocks.standardizedSupp
     (Equiv.subtypeEquiv (VertexDiagram.EvenBlocks.slotCongrEquiv e)
       (fun d => (d.slotCongrVertexGraphIso e).surjective_componentMk_comp_iff
         (f := Sum.inl) (g := Sum.inl) (fun _ => rfl)))
-    (Combinatorics.VertexDiagram.orderedDataEquiv shuffle.sdiffLeftSlotsOrderEquiv)
+    (Combinatorics.VertexDiagram.orderedDataEquiv
+      (((Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots).orderIsoOfFin
+        shuffle.card_sdiff_leftSlots).toEquiv)
 
 /-! ## Standardized sums over support fibers -/
 

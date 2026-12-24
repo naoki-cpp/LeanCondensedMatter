@@ -120,6 +120,22 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_eq_sum_offDiag
       · exact Or.inl (hzero _ hi)
     simp [shuffle.blockInversionCount_eq_zero_of_size_zero _ _ hz]
 
+/-- Concatenating blocks in the reference order creates no inter-block inversions. -/
+theorem FamilySlotShuffleTo.orderedBlockInversionCount_ofBlockOrder
+    [Fintype ι] {total : ℕ} (size : ι → ℕ) (order : ι ≃ Fin (Fintype.card ι))
+    (slots : Fin total ≃o Lex (Σ i, Fin (size (order.symm i)))) :
+    (FamilySlotShuffleTo.ofBlockOrder size order.symm slots).orderedBlockInversionCount order =
+      0 := by
+  unfold FamilySlotShuffleTo.orderedBlockInversionCount
+  refine Finset.sum_eq_zero fun ij hij => ?_
+  have hne := (Finset.mem_offDiag.mp hij).2.2
+  split_ifs with hlt
+  · rw [FamilySlotShuffleTo.blockInversionCount_of_ne _ hne]
+    refine Finset.sum_eq_zero fun p _ => Finset.sum_eq_zero fun q _ => ?_
+    exact ite_eq_right fun h => (asymm hlt)
+      ((FamilySlotShuffleTo.ofBlockOrder_lt_iff size order.symm slots _ _ hne.symm q p).mp h)
+  · rfl
+
 /-- A family with at most one block has no inter-block inversions. -/
 theorem FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton
     [Fintype ι] [Subsingleton ι] {size : ι → ℕ} {total : ℕ}

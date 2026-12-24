@@ -20,6 +20,8 @@ diagrammatic APIs do not acquire cardinality casts. The adapter uses the sized f
 `F B := ↥(B : Finset α)` and `Fintype.card ↥B = B.card`.
 The first projection of `π.orderDecompositionEquiv order` gives the part-local orders.
 The second gives their shuffle. The inverse reconstructs the global order.
+For increasing orders, `orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv` identifies
+each shuffled slot with the corresponding element in the increasing enumeration of its part.
 
 The generic family index may contain empty fibers; those fibers remain zero-size blocks in the
 shuffle. A `Finpartition` instead indexes nonempty parts. The adapter retains that invariant and
