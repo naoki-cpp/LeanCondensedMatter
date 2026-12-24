@@ -53,12 +53,7 @@ theorem hasFPowerSeriesAt_liouvilleInverse_affine
     (spectrum.hasFPowerSeriesOnBall_inverse_one_sub_smul ℂ (D * R))).hasFPowerSeriesAt
   refine ⟨_, hgeo.congr (.of_forall fun t => ?_), fun n => ?_⟩
   · have hshift : liouvilleShift (K + t • V) z = S - t • D := by
-      apply ContinuousLinearMap.ext
-      intro X
-      simp only [S, liouvilleShift_apply, sub_apply, smul_apply, D,
-        ContinuousLinearMap.commutator, ContinuousLinearMap.flip_apply,
-        ContinuousLinearMap.mul_apply', add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
-        smul_sub]
+      simp only [S, liouvilleShift, D, map_add, map_smul]
       abel
     have hfactor : S - t • D = (1 - t • (D * R)) * S := by
       rw [sub_mul, one_mul, smul_mul_assoc, Ring.inverse_mul_cancel_right _ _ hz]
