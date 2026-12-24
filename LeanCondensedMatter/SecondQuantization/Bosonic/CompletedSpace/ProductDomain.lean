@@ -61,10 +61,11 @@ theorem completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOper
         (completedNumberOperator i ψ))
   convert hmem using 1
   funext n
-  rw [completedAnnihilate_apply, Common.completedCoordinatePullback_apply, ← mul_assoc,
-    ← Nat.cast_add_one, sqrt_natCast_mul_self]
-  simp only [completedNumberOperator, Common.completedDiagonalOperator_apply,
-    createOccupation_apply_same]
+  rw [completedAnnihilate_apply, Common.completedCoordinatePullback_apply]
+  rw [← mul_assoc, ← Nat.cast_add_one, sqrt_natCast_mul_self]
+  change ((n i + 1 : ℕ) : ℂ) * (ψ : CompletedFockSpace Mode) (createOccupation i n) =
+    (createOccupation i n i : ℂ) * (ψ : CompletedFockSpace Mode) (createOccupation i n)
+  rw [createOccupation_apply_same]
 
 private theorem weighted_create_on_image (i : Mode) (ψ : (completedCreate i).domain)
     (n : Occupation Mode) :
