@@ -41,10 +41,11 @@ theorem gibbsOp_eq_exp (hamiltonian : Observable H) (β : ℝ) :
 their inverse-temperature parameters, including signed parameters. -/
 theorem gibbsOp_mul (hamiltonian : Observable H) (a b : ℝ) :
     gibbsOp hamiltonian a * gibbsOp hamiltonian b = gibbsOp hamiltonian (a + b) := by
-  letI : NormedAlgebra ℚ (H →L[ℂ] H) := NormedAlgebra.restrictScalars ℚ ℂ _
-  simp only [gibbsOp_eq_exp, neg_add, add_smul]
-  exact (NormedSpace.exp_add_of_commute
-    (((Commute.refl hamiltonian.1).smul_left (-a)).smul_right (-b))).symm
+  rw [gibbsOp, gibbsOp, gibbsOp, ← cfc_mul ..]
+  exact cfc_congr fun x _ => by
+    rw [← Real.exp_add]
+    congr 1
+    ring
 
 @[simp]
 theorem gibbsOp_zero (hamiltonian : Observable H) : gibbsOp hamiltonian 0 = 1 := by
@@ -154,12 +155,8 @@ theorem gibbsState_expectation_eq_trace_mul_inv [Nontrivial H] [FiniteDimensiona
   rw [DensityOperator.expectation_eq_linearMap_trace]
   change finiteDimensionalOperatorTrace ((gibbsState hamiltonian β).op * A) = _
   rw [gibbsState_op, RCLike.real_smul_eq_coe_smul (K := ℂ), smul_mul_assoc,
-    map_smul, smul_eq_mul, finiteDimensionalOperatorTrace_gibbsOp]
-  change ((gibbsPartitionFunction hamiltonian β)⁻¹ : ℝ) •
-      finiteDimensionalOperatorTrace (gibbsOp hamiltonian β * A) = _
-  rw [RCLike.real_smul_eq_coe_smul (K := ℂ), smul_eq_mul]
+    map_smul, smul_eq_mul, finiteDimensionalOperatorTrace_gibbsOp, mul_comm]
   push_cast
-  exact mul_comm ((gibbsPartitionFunction hamiltonian β : ℂ)⁻¹)
-    (finiteDimensionalOperatorTrace (gibbsOp hamiltonian β * A))
+  rfl
 
 end QuantumTheory
