@@ -25,7 +25,6 @@ namespace SpinHalf
 polarization directions, but the linear space itself is the primitive API. -/
 abbrev SpinSpace := EuclideanSpace ℝ (Fin 3)
 
-
 /-- Cartesian coordinate index corresponding to one Pauli-basis axis. This is representation
 convention data, not the definition of a spin direction. -/
 private def cartesianIndex : InternalSpace.PauliAxis → Fin 3
@@ -59,6 +58,20 @@ theorem spinMatrix_cartesianBasisVector (ℏ : ℝ) (axis : InternalSpace.PauliA
       InternalSpace.pauliCombination (fun a => (pauliComponent (cartesianBasisVector axis) a : ℂ)) = _
   cases axis <;> simp [cartesianBasisVector, cartesianIndex, pauliComponent,
     InternalSpace.pauliCombination_eq_components, InternalSpace.pauliBasis]
+
+/-- The quadratic Casimir of the spin-1/2 representation. -/
+theorem sum_spinMatrix_sq (ℏ : ℝ) :
+    ∑ a, spinMatrix ℏ (cartesianBasisVector a) ^ 2 =
+      (3 * (ℏ : ℂ) ^ 2 / 4) • (1 : InternalSpace.PauliMatrix) := by
+  have hσ (a : InternalSpace.PauliAxis) : InternalSpace.pauliBasis a ^ 2 = 1 := by
+    rw [sq, ← InternalSpace.pauliCombination_single, InternalSpace.pauliCombination_mul_self,
+      dotProduct_single_one]
+    simp
+  simp only [spinMatrix_cartesianBasisVector, smul_pow, hσ, InternalSpace.sum_pauliAxis,
+    ← add_smul]
+  congr 1
+  push_cast
+  ring
 
 /-- Spin measured along any real spin-space vector is represented by a Hermitian matrix. -/
 theorem spinMatrix_isHermitian (ℏ : ℝ) (component : SpinSpace) :

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Tactic.Ring
@@ -22,11 +23,29 @@ noncomputable section
 
 variable {Site : Type*} [Fintype Site] [DecidableEq Site]
 
-/-- The action of a two-level matrix at a single site. -/
-def atSite (A : InternalSpace.PauliMatrix) (i : Site) : EuclideanSpace ℂ (Site → Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (Site → Fin 2) where
-  toFun ψ := WithLp.toLp 2 fun c => ∑ s : Fin 2, A (c i) s * ψ (Function.update c i s)
-  map_add' ψ φ := by ext c; simp [mul_add, Finset.sum_add_distrib]
-  map_smul' a ψ := by ext c; simp; ring
+/-- A two-level matrix acts on the amplitude along one site, holding all other labels fixed. -/
+def atSite (i : Site) :
+    InternalSpace.PauliMatrix →ₐ[ℂ] Module.End ℂ (EuclideanSpace ℂ (Site → Fin 2)) :=
+  let act (A : InternalSpace.PauliMatrix) : Module.End ℂ (EuclideanSpace ℂ (Site → Fin 2)) :=
+    { toFun := fun ψ => WithLp.toLp 2 fun c => A.mulVec (fun s => ψ (Function.update c i s)) (c i)
+      map_add' ψ φ := by
+        ext c
+        exact congrFun (A.mulVec_add (fun s => ψ (Function.update c i s))
+          (fun s => φ (Function.update c i s))) (c i)
+      map_smul' a ψ := by
+        ext c
+        exact congrFun (A.mulVec_smul a (fun s => ψ (Function.update c i s))) (c i) }
+  AlgHom.ofLinearMap
+    { toFun := act
+      map_add' := by intros; ext ψ c; simp [act, Matrix.add_mulVec]
+      map_smul' := by intros; ext ψ c; simp [act, Matrix.smul_mulVec] }
+    (by ext ψ c; simp [act])
+    (by intros; ext ψ c; simp [act, Matrix.mulVec_mulVec])
+
+omit [Fintype Site] in
+theorem atSite_apply (i : Site) (A : InternalSpace.PauliMatrix)
+    (ψ : EuclideanSpace ℂ (Site → Fin 2)) (c : Site → Fin 2) :
+    atSite i A ψ c = ∑ s, A (c i) s * ψ (Function.update c i s) := rfl
 
 /-- Exchange the spin labels at two sites. -/
 def exchangeConfiguration (i j : Site) : Equiv.Perm (Site → Fin 2) :=
@@ -57,18 +76,26 @@ theorem id_sub_exchange_isPositive (i j : Site) :
   rw [inner_sub_left, map_sub, sub_nonneg, inner_self_eq_norm_sq]
   simpa only [(exchange i j).norm_map, sq] using re_inner_le_norm (𝕜 := ℂ) (exchange i j ψ) ψ
 
-/-- Dimensionful Cartesian spin product at two sites. -/
-def spinDot (hbar : ℝ) (i j : Site) : EuclideanSpace ℂ (Site → Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (Site → Fin 2) :=
-  ((hbar / 2 : ℝ) : ℂ) ^ 2 •
-    ((atSite InternalSpace.pauliX i).comp (atSite InternalSpace.pauliX j) +
-     (atSite InternalSpace.pauliY i).comp (atSite InternalSpace.pauliY j) +
-     (atSite InternalSpace.pauliZ i).comp (atSite InternalSpace.pauliZ j))
+/-- Contract the Cartesian components of the physical spin at two sites. -/
+def spinDot (ℏ : ℝ) (i j : Site) : Module.End ℂ (EuclideanSpace ℂ (Site → Fin 2)) :=
+  ∑ a,
+    let S := spinMatrix ℏ (cartesianBasisVector a)
+    atSite i S * atSite j S
 
-/-- Spin-1/2 exchange identity, with the same Pauli convention as `spinMatrix`.
+omit [Fintype Site] in
+/-- At coincident sites the product is the spin-1/2 Casimir. -/
+theorem spinDot_self (ℏ : ℝ) (i : Site) :
+    spinDot ℏ i i = (3 * (ℏ : ℂ) ^ 2 / 4) • (1 : Module.End ℂ (EuclideanSpace ℂ (Site → Fin 2))) := by
+  simpa only [spinDot, map_sum, sq, map_mul, map_smul, map_one] using
+    congrArg (atSite i) (sum_spinMatrix_sq ℏ)
+
+/-- Spin-1/2 exchange identity for distinct sites.
 Stancil-Prabhakar, Section 2.4, equations (2.63)-(2.70). -/
 theorem spinDot_eq_exchange (hbar : ℝ) (i j : Site) (hij : i ≠ j) :
     spinDot hbar i j = ((hbar : ℂ) ^ 2 / 4) •
       (2 • (exchange i j).toLinearMap - LinearMap.id) := by
+  simp only [spinDot, spinMatrix_cartesianBasisVector, map_smul, smul_mul_assoc,
+    mul_smul_comm, smul_smul, ← Finset.smul_sum]
   ext ψ c
   have hswap := Equiv.comp_swap_eq_update i j c
   have hui := Function.update_eq_self i c
@@ -77,8 +104,9 @@ theorem spinDot_eq_exchange (hbar : ℝ) (i j : Site) (hij : i ≠ j) :
   rcases spin_cases (c i) with hci | hci <;> rcases spin_cases (c j) with hcj | hcj
   all_goals
     simp only [hci, hcj] at hui huj hswap
-    simp [spinDot, atSite, exchange_apply, InternalSpace.pauliX, InternalSpace.pauliY,
-      InternalSpace.pauliZ, Fin.sum_univ_two, hij.symm, hci, hcj,
+    simp [InternalSpace.sum_pauliAxis, InternalSpace.pauliBasis, atSite_apply, exchange_apply,
+      InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ,
+      Fin.sum_univ_two, hij.symm, hci, hcj,
       hswap, Function.update_comm hij, hui, huj]
     ring_nf
     simp only [Complex.I_sq]
