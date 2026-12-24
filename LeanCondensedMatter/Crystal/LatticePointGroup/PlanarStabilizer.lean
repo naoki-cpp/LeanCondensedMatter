@@ -57,8 +57,7 @@ private theorem pull_neg (G : Gram₂) (A : GL₂) : pull G (-A) = pull G A := b
 private theorem pull_axis {G : Gram₂} (hs : G 0 1 = G 1 0) (s : ℤ)
     (h : 2 * G 0 1 = (s : ℝ) * G 0 0) : pull G (axis s) = G := by
   have hm : (Int.castRingHom ℝ).mapMatrix (axis s).val = !![1, (s : ℝ); 0, -1] := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [axis]
+    simp [← Matrix.ext_iff, Fin.forall_fin_two, axis]
   unfold pull
   rw [hm]
   exact (gram_shearReflection_iff G hs s).mpr h
@@ -66,8 +65,7 @@ private theorem pull_axis {G : Gram₂} (hs : G 0 1 = G 1 0) (s : ℤ)
 private theorem pull_swap {G : Gram₂} (hs : G 0 1 = G 1 0)
     (h : G 0 0 = G 1 1) : pull G swap = G := by
   have hm : (Int.castRingHom ℝ).mapMatrix swap.val = !![0, 1; 1, 0] := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [swap]
+    simp [← Matrix.ext_iff, Fin.forall_fin_two, swap]
   unfold pull
   rw [hm]
   exact (gram_basisSwap_iff G hs).mpr h
@@ -258,31 +256,26 @@ private theorem conjugate_reduced {k : PlanarBravaisType}
   rcases le_or_gt 0 (G 0 1) with hb | hb
   · exact conjugate_reduced_of_nonneg hs ha hac hb (by rwa [abs_of_nonneg hb] at ht) hk
   let H := pull G (axis 0)
-  have h₀ : H 0 0 = G 0 0 := by simp [H, pull, axis, Matrix.mul_apply, Fin.sum_univ_two]
-  have h₁ : H 1 1 = G 1 1 := by simp [H, pull, axis, Matrix.mul_apply, Fin.sum_univ_two]
-  have h₂ : H 0 1 = -G 0 1 := by simp [H, pull, axis, Matrix.mul_apply, Fin.sum_univ_two]
-  have h₃ : H 1 0 = -G 1 0 := by simp [H, pull, axis, Matrix.mul_apply, Fin.sum_univ_two]
+  have hH : H = !![G 0 0, -G 0 1; -G 1 0, G 1 1] := by
+    simp [← Matrix.ext_iff, Fin.forall_fin_two, H, pull, axis, Matrix.mul_apply, Fin.sum_univ_two]
   refine (conjugate_pull G (axis 0)).trans (conjugate_reduced_of_nonneg (G := H)
-    (by rw [h₂, h₃, hs]) (by rwa [h₀]) (by rwa [h₀, h₁]) (by rw [h₂]; exact neg_nonneg.mpr hb.le)
-    (by rw [h₂, h₀, ← abs_of_neg hb]; exact ht) ?_)
-  simpa only [Matches, h₀, h₁, h₂, abs_neg] using hk
+    (by simp [hH, hs]) (by simpa [hH] using ha) (by simpa [hH] using hac)
+    (by simpa [hH] using hb.le) (by simpa [hH, abs_of_neg hb] using ht) ?_)
+  simpa [Matches, hH] using hk
 
 -- The axis-aligned group acts trivially on the quotient by twice the lattice.
 -- The centered rectangle exchanges the two primitive vectors there.
 private theorem not_conjugate_rectangular :
     ¬Conjugate (fun A => A ∈ paired swap) (fun A => A ∈ paired (axis 0)) := by
   rintro ⟨P, hp⟩
-  let φ := (Int.castRingHom (ZMod 2)).mapMatrix (m := Fin 2)
-  have aux (A : GL₂) (hm : A ∈ paired (axis 0)) : φ A.val = 1 := by
+  let φ := GeneralLinearGroup.map (n := Fin 2) (Int.castRingHom (ZMod 2))
+  have aux (A : GL₂) (hm : A ∈ paired (axis 0)) : φ A = 1 := by
     simp only [paired, Finset.mem_insert, Finset.mem_singleton] at hm
     rcases hm with rfl | rfl | rfl | rfl <;> decide +revert
-  have he := aux _ ((hp swap).mp (by decide))
-  have hw : φ swap.val = 1 := by
-    have h := congrArg (fun M => φ (P⁻¹).val * M * φ P.val) he
-    simpa only [Matrix.mul_one, ← _root_.map_mul, ← Units.val_mul, ← _root_.mul_assoc,
-      inv_mul_cancel_left, inv_mul_cancel, _root_.one_mul, inv_mul_cancel_right, Units.val_one,
-      _root_.map_one] using h
-  exact (show φ swap.val ≠ 1 by dsimp only [φ]; decide) hw
+  have hc : IsConj swap (P * swap * P⁻¹) := isConj_iff.mpr ⟨P, rfl⟩
+  have hw : φ swap = 1 :=
+    isConj_one_left.mp (aux _ ((hp swap).mp (by decide)) ▸ φ.map_isConj hc)
+  exact (show φ swap ≠ 1 by decide +revert) hw
 
 private theorem normal_card (k : PlanarBravaisType) :
     (normal k).card = match k with
