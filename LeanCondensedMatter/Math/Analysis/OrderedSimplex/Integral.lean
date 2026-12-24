@@ -247,20 +247,13 @@ theorem orderedSimplexIntegral_congr_of_strictAnti :
   | succ m ih =>
       intro β hβ f g h
       rw [orderedSimplexIntegral_succ, orderedSimplexIntegral_succ]
-      have hne : ∀ᵐ τ₀ : ℝ, τ₀ ≠ β := by
-        rw [MeasureTheory.ae_iff]
-        simp
-      refine integral_congr_ae ?_
-      filter_upwards [hne] with τ₀ hτ₀ hmem
-      have hmem' : 0 < τ₀ ∧ τ₀ ≤ β := by
-        rw [Set.uIoc_of_le hβ] at hmem
-        exact ⟨hmem.1, hmem.2⟩
-      have hlt : τ₀ < β := lt_of_le_of_ne hmem'.2 hτ₀
-      refine ih τ₀ (le_of_lt hmem'.1) _ _ fun rest hanti hbound => ?_
+      apply integral_congr_Ioo_of_le hβ
+      intro τ₀ hmem
+      refine ih τ₀ hmem.1.le _ _ fun rest hanti hbound => ?_
       refine h (Fin.cons τ₀ rest) ((Fin.strictMono_cons (α := ℝᵒᵈ)).2 ⟨hbound, hanti⟩) fun i => ?_
       rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨j, rfl⟩
-      · simpa using hlt
-      · simpa using lt_trans (hbound j) hlt
+      · simpa using hmem.2
+      · simpa using lt_trans (hbound j) hmem.2
 
 end intervalIntegral
 

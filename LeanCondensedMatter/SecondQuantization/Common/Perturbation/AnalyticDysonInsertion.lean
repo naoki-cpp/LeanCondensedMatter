@@ -374,13 +374,13 @@ theorem orderedSimplexTwoCutIntegral_interactionPicture_trace
     neg_add_cancel, continuousDiagonalEvolution_zero, one_mul,
     show -β + d = -(β - d) by ring, show -d + c = -(d - c) by ring]
 
-/-- A globally measurable one-insertion integrand gives the thermal trace
-coefficient by splitting at the insertion time. -/
+/-- Agreement with the one-insertion trace on the strict time chamber suffices
+to identify the thermal trace coefficient. -/
 theorem orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff
     (energy : Config → ℝ)
     (V A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (n : ℕ) {c β : ℝ} (hc : 0 ≤ c) (hcβ : c ≤ β)
-    (f : (Fin n → ℝ) → ℂ) (hf : intervalIntegral.MeasurableLocallyBounded f)
+    (f : (Fin n → ℝ) → ℂ)
     (h : ∀ σ : Fin n → ℝ, StrictAnti σ → (∀ i, σ i < β) →
       let k := intervalIntegral.orderedSimplexAboveCutCount c σ
       let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
@@ -402,7 +402,7 @@ theorem orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff
     let l := List.finRange n
     exact (freeWeightedTrace energy β).continuous.comp
       (((hprod (l.take k)).mul continuous_const).mul (hprod (l.drop k)))
-  rw [intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq n hc hcβ f hf
+  rw [intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq n hc hcβ f
     branch (fun k _ => hbranch k) h]
   unfold dysonOneInsertionTraceCoeff
   rw [map_sum]
@@ -411,16 +411,13 @@ theorem orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff
   exact orderedSimplexCutIntegral_interactionPicture_trace energy V A n k
     (Nat.le_of_lt_succ (Finset.mem_range.mp hk)) c β
 
-/-- A measurable locally bounded integrand agreeing with the ordered
-two-insertion product on the strict time chamber has the full thermal
-trace coefficient. Its branch is selected by the two cumulative cut
-counts, so no continuity of the global integrand at the cuts is needed.
-The free weight is unnormalized. -/
+/-- Agreement with the two-insertion trace on the strict time chamber suffices
+to identify the unnormalized thermal trace coefficient. Each fixed branch is continuous. -/
 theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
     (energy : Config → ℝ)
     (V A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (n : ℕ) {c d β : ℝ} (hc : 0 ≤ c) (hcd : c ≤ d) (hdβ : d ≤ β)
-    (f : (Fin n → ℝ) → ℂ) (hf : intervalIntegral.MeasurableLocallyBounded f)
+    (f : (Fin n → ℝ) → ℂ)
     (h : ∀ σ : Fin n → ℝ, StrictAnti σ → (∀ i, σ i < β) →
       let k := intervalIntegral.orderedSimplexAboveCutCount d σ
       let m := intervalIntegral.orderedSimplexAboveCutCount c σ - k
@@ -449,7 +446,7 @@ theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
     exact (freeWeightedTrace energy β).continuous.comp
       (((hprod (l.take k)).mul continuous_const).mul
         (((hprod ((l.drop k).take m)).mul continuous_const).mul (hprod (l.drop (k + m)))))
-  rw [intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq n hc hcd hdβ f hf
+  rw [intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq n hc hcd hdβ f
     branch (fun k m _ => hbranch k m) h]
   calc
     _ = ∑ k ∈ Finset.range (n + 1), ∑ m ∈ Finset.range (n + 1 - k),

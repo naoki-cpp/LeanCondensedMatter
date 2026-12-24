@@ -57,7 +57,7 @@ Hamiltonian `diag(0, λ)` gives `Q(λ) = 1 + exp(-λ)`, which vanishes at `λ = 
   operator products inside the trace without requiring ordered cuts.
 - **Full two-insertion integral.** For `0 ≤ c ≤ d ≤ β`,
   `orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff` sums the sectors for
-  intervals `β - d, d - c, c`. A measurable, locally bounded integrand must equal
+  intervals `β - d, d - c, c`. Each fixed branch is continuous. The integrand need only equal
   the free-weighted ordered trace for **all** strictly decreasing interaction times
   below `β`, even negative times and ties with insertions.
 - **Stable order.** [`Combinatorics.stableEventOrder`](../../LeanCondensedMatter/Math/Combinatorics/Order/StableEvents.lean)
