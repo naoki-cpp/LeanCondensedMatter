@@ -922,15 +922,15 @@ theorem northChart_singular_iff (hm₀ : 0 < m) (hm₂ : m < 2) {k : ℝ × ℝ}
 
 private theorem hasFDerivAt_transverse_at_crossing (m x y : ℝ)
     (hx : sin x = 0) (hy : sin y = 0) (he : 0 < √(energySq m (x, y))) :
-    HasFDerivAt (fun k : ℝ × ℝ => (√(energySq m k))⁻¹ • Prod.map sin sin k)
+    HasFDerivAt ((fun k : ℝ × ℝ => (√(energySq m k))⁻¹) • Prod.map sin sin)
       ((√(energySq m (x, y)))⁻¹ •
         (ContinuousLinearMap.toSpanSingleton ℝ (cos x)).prodMap
           (ContinuousLinearMap.toSpanSingleton ℝ (cos y))) (x, y) := by
   have hE : DifferentiableAt ℝ (energySq m) (x, y) := by unfold energySq; fun_prop
   have hd := (hE.sqrt (sqrt_pos.mp he).ne').inv he.ne'
   have hs := (hasDerivAt_sin x).hasFDerivAt.prodMap (p := (x, y)) (hasDerivAt_sin y).hasFDerivAt
-  simpa [Prod.map, hx, hy, Prod.mk_zero_zero, ContinuousLinearMap.smulRight_zero] using
-    hd.hasFDerivAt.smul hs
+  have hzero : Prod.map sin sin (x, y) = 0 := by simp [Prod.map, hx, hy, Prod.mk_zero_zero]
+  simpa only [hzero, ContinuousLinearMap.smulRight_zero, add_zero] using hd.hasFDerivAt.smul hs
 
 /-- The transverse components of the normalized Pauli vector have linearization
 −I/(2−m) at M. Its planar determinant is positive; the south-pole chart has
@@ -939,6 +939,7 @@ theorem hasFDerivAt_transverse_at_M (m : ℝ) (hm : m < 2) :
     HasFDerivAt (fun k : ℝ × ℝ => (√(energySq m k))⁻¹ • (sin k.1, sin k.2))
       ((-(2 - m)⁻¹) • ContinuousLinearMap.id ℝ (ℝ × ℝ)) (π, π) := by
   have he : 0 < √(energySq m (π, π)) := by rw [energy_at_M m hm]; linarith
+  change HasFDerivAt ((fun k : ℝ × ℝ => (√(energySq m k))⁻¹) • Prod.map sin sin) _ (π, π)
   apply (hasFDerivAt_transverse_at_crossing m π π Real.sin_pi Real.sin_pi he).congr_fderiv
   ext <;> simp [energy_at_M m hm, ContinuousLinearMap.toSpanSingleton_apply, mul_comm]
 
@@ -1343,7 +1344,8 @@ theorem fderiv_transverse_at_crossing (x y : ℝ) (hx : sin x = 0) (hy : sin y =
     (v : ℝ × ℝ) :
     fderiv ℝ (fun k : ℝ × ℝ => (√(energySq m k))⁻¹ • (sin k.1, sin k.2)) (x, y) v =
       (√(energySq m (x, y)))⁻¹ • (cos x * v.1, cos y * v.2) := by
-  simpa [Prod.map, ContinuousLinearMap.toSpanSingleton_apply, mul_comm (cos _)] using
+  change (fderiv ℝ ((fun k : ℝ × ℝ => (√(energySq m k))⁻¹) • Prod.map sin sin) (x, y)) v = _
+  simpa [ContinuousLinearMap.toSpanSingleton_apply, mul_comm (cos _)] using
     DFunLike.congr_fun
       (hasFDerivAt_transverse_at_crossing m x y hx hy (energy_pos hgap (x, y))).fderiv v
 
