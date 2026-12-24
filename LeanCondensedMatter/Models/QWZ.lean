@@ -920,28 +920,26 @@ theorem northChart_singular_iff (hm₀ : 0 < m) (hm₂ : m < 2) {k : ℝ × ℝ}
     simp only [Real.cos_pi]
     ring
 
-private theorem hasFDerivAt_transverse_at_crossing (m x y : ℝ)
-    (hx : sin x = 0) (hy : sin y = 0) (he : 0 < √(energySq m (x, y))) :
-    HasFDerivAt ((fun k : ℝ × ℝ => (√(energySq m k))⁻¹) • Prod.map sin sin)
-      ((√(energySq m (x, y)))⁻¹ •
-        (ContinuousLinearMap.toSpanSingleton ℝ (cos x)).prodMap
-          (ContinuousLinearMap.toSpanSingleton ℝ (cos y))) (x, y) := by
-  have hE : DifferentiableAt ℝ (energySq m) (x, y) := by unfold energySq; fun_prop
-  have hd := (hE.sqrt (sqrt_pos.mp he).ne').inv he.ne'
-  have hs := (hasDerivAt_sin x).hasFDerivAt.prodMap (p := (x, y)) (hasDerivAt_sin y).hasFDerivAt
-  have hzero : Prod.map sin sin (x, y) = 0 := by simp [Prod.map, hx, hy, Prod.mk_zero_zero]
-  simpa only [hzero, ContinuousLinearMap.smulRight_zero, add_zero] using hd.hasFDerivAt.smul hs
-
 /-- The transverse components of the normalized Pauli vector have linearization
 −I/(2−m) at M. Its planar determinant is positive; the south-pole chart has
 the opposite orientation on the sphere. This is local data, not quantization. -/
 theorem hasFDerivAt_transverse_at_M (m : ℝ) (hm : m < 2) :
     HasFDerivAt (fun k : ℝ × ℝ => (√(energySq m k))⁻¹ • (sin k.1, sin k.2))
       ((-(2 - m)⁻¹) • ContinuousLinearMap.id ℝ (ℝ × ℝ)) (π, π) := by
-  have he : 0 < √(energySq m (π, π)) := by rw [energy_at_M m hm]; linarith
-  change HasFDerivAt ((fun k : ℝ × ℝ => (√(energySq m k))⁻¹) • Prod.map sin sin) _ (π, π)
-  apply (hasFDerivAt_transverse_at_crossing m π π Real.sin_pi Real.sin_pi he).congr_fderiv
-  ext <;> simp [energy_at_M m hm, ContinuousLinearMap.toSpanSingleton_apply, mul_comm]
+  have hE := energy_at_M m hm
+  have he : energySq m (π, π) ≠ 0 := by
+    intro h
+    rw [h, Real.sqrt_zero] at hE
+    linarith
+  have hd : DifferentiableAt ℝ (fun k : ℝ × ℝ => (√(energySq m k))⁻¹) (π, π) := by
+    apply DifferentiableAt.inv
+    · apply DifferentiableAt.sqrt _ he
+      unfold energySq
+      fun_prop
+    · rw [hE]; linarith
+  have hs := (Real.hasDerivAt_sin π).hasFDerivAt.prodMap (p := (π, π)) (Real.hasDerivAt_sin π).hasFDerivAt
+  apply (hd.hasFDerivAt.smul hs).congr_fderiv
+  ext <;> simp [Prod.map, hE, ContinuousLinearMap.smulRight_apply]
 
 /-- Away from M in the positive inner phase, the occupied projector curvature is
 the curl of the northern connection, with Aₓ(x,y) = −Aᵧ(y,x). No globally
@@ -1344,10 +1342,16 @@ theorem fderiv_transverse_at_crossing (x y : ℝ) (hx : sin x = 0) (hy : sin y =
     (v : ℝ × ℝ) :
     fderiv ℝ (fun k : ℝ × ℝ => (√(energySq m k))⁻¹ • (sin k.1, sin k.2)) (x, y) v =
       (√(energySq m (x, y)))⁻¹ • (cos x * v.1, cos y * v.2) := by
+  have hd : DifferentiableAt ℝ (fun k : ℝ × ℝ => (√(energySq m k))⁻¹) (x, y) := by
+    apply DifferentiableAt.inv
+    · apply DifferentiableAt.sqrt _ (sqrt_pos.mp (energy_pos hgap _)).ne'
+      unfold energySq
+      fun_prop
+    · exact (energy_pos hgap _).ne'
+  have hs := (hasDerivAt_sin x).hasFDerivAt.prodMap (p := (x, y)) (hasDerivAt_sin y).hasFDerivAt
+  have H := congrArg (fun A : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) => A v) (hd.hasFDerivAt.smul hs).fderiv
   change (fderiv ℝ ((fun k : ℝ × ℝ => (√(energySq m k))⁻¹) • Prod.map sin sin) (x, y)) v = _
-  simpa [ContinuousLinearMap.toSpanSingleton_apply, mul_comm (cos _)] using
-    DFunLike.congr_fun
-      (hasFDerivAt_transverse_at_crossing m x y hx hy (energy_pos hgap (x, y))).fderiv v
+  simpa [Prod.map, hx, hy, ContinuousLinearMap.smulRight_apply, mul_comm] using H
 
 /-- In the angle cell, the two transverse components vanish only at Γ, X,
 Y and M. At such points the third component selects the north or south pole. -/
@@ -1355,13 +1359,9 @@ private theorem transverse_zero_iff_corner {k : ℝ × ℝ}
     (hk : k ∈ Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π)) :
     (sin k.1 = 0 ∧ sin k.2 = 0) ↔
       k.1 ∈ ({0, π} : Finset ℝ) ∧ k.2 ∈ ({0, π} : Finset ℝ) := by
-  simp only [Finset.mem_insert, Finset.mem_singleton]
-  constructor
-  · exact fun h => ⟨eq_zero_or_pi_of_sin_eq_zero hk.1 h.1, eq_zero_or_pi_of_sin_eq_zero hk.2 h.2⟩
-  · rintro ⟨h₁, h₂⟩
-    constructor
-    · rcases h₁ with h | h <;> simp [h]
-    · rcases h₂ with h | h <;> simp [h]
+  have h (x : ℝ) (hx : x ∈ Set.Ico 0 (2 * π)) : sin x = 0 ↔ x = 0 ∨ x = π :=
+    ⟨eq_zero_or_pi_of_sin_eq_zero hx, by rintro (rfl | rfl) <;> simp⟩
+  simpa only [Finset.mem_insert, Finset.mem_singleton] using (h k.1 hk.1).and (h k.2 hk.2)
 
 include hgap in
 /-- Preimages of the south pole of the normalized Pauli vector are exactly
