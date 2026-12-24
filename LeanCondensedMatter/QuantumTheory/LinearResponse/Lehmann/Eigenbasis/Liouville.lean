@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
+import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
 import Mathlib.Analysis.Analytic.Constructions
 
@@ -26,7 +27,7 @@ local notation "Op" => (H →L[ℂ] H)
 
 /-- The complex-energy shift of the commutator operator. -/
 def liouvilleShift (K : Op) (z : ℂ) : Op →L[ℂ] Op :=
-  z • 1 - ((ContinuousLinearMap.mul ℂ Op) K - (ContinuousLinearMap.mul ℂ Op).flip K)
+  z • 1 - ContinuousLinearMap.commutator ℂ Op K
 
 @[simp] theorem liouvilleShift_apply (K : Op) (z : ℂ) (X : Op) :
     liouvilleShift K z X = z • X - (K * X - X * K) :=
@@ -53,20 +54,16 @@ theorem isUnit_liouvilleShift [FiniteDimensional ℂ H] (system : BoundedFreeSys
     (data : EnergyEigenbasisLehmannData system ι) {z : ℂ} (hz : z.im ≠ 0) :
     IsUnit (liouvilleShift system.hamiltonian.1 z) := by
   rw [ContinuousLinearMap.isUnit_iff_bijective]
-  have hker : ∀ X : Op, liouvilleShift system.hamiltonian.1 z X = 0 → X = 0 := by
-    intro X hX
-    apply data.basis.ext_continuousLinearMap
-    intro m
-    apply data.basis.repr.injective
-    ext n
-    have h := liouvilleShift_matrixEntry system data z X n m
-    have hh : inner ℂ (data.basis n) (X (data.basis m)) = 0 := by
+  have hinj : Function.Injective (liouvilleShift system.hamiltonian.1 z) :=
+    (injective_iff_map_eq_zero _).mpr fun X hX => by
+      apply data.basis.ext_continuousLinearMap
+      intro m
+      apply data.basis.repr.injective
+      ext n
+      have h := liouvilleShift_matrixEntry system data z X n m
       rw [hX, zero_apply, inner_zero_right] at h
-      exact (mul_eq_zero.mp h.symm).resolve_left (liouvilleDenominator_ne_zero _ hz)
-    simpa only [HilbertBasis.repr_apply_apply, zero_apply, map_zero, lp.coeFn_zero, Pi.zero_apply] using hh
-  have hinj : Function.Injective (liouvilleShift system.hamiltonian.1 z) := by
-    intro X Y hXY
-    exact sub_eq_zero.mp (hker (X - Y) (by rw [map_sub, hXY, sub_self]))
+      simpa only [HilbertBasis.repr_apply_apply, zero_apply, map_zero, lp.coeFn_zero, Pi.zero_apply]
+        using (mul_eq_zero.mp h.symm).resolve_left (liouvilleDenominator_ne_zero _ hz)
   exact ⟨hinj, (LinearMap.injective_iff_surjective
     (f := (liouvilleShift system.hamiltonian.1 z).toLinearMap)).mp hinj⟩
 
@@ -148,9 +145,8 @@ theorem ResponseChannel.analyticAt_liouvilleResponse (channel : ResponseChannel 
     (z : ℂ) (hz : IsUnit (liouvilleShift (K center) z)) :
     AnalyticAt ℂ (fun t => channel.liouvilleResponse (K t) (state t) z) center := by
   let S := fun t => liouvilleShift (K t) z
-  let L := ContinuousLinearMap.mul ℂ Op - (ContinuousLinearMap.mul ℂ Op).flip
-  have hS : AnalyticAt ℂ S center :=
-    analyticAt_const.sub ((L.analyticAt _).comp hK)
+  have hS : AnalyticAt ℂ S center := analyticAt_const.sub
+    (((ContinuousLinearMap.commutator ℂ Op).analyticAt _).comp hK)
   have hI : AnalyticAt ℂ Ring.inverse (S center) := analyticAt_inverse hz.unit
   have hInv : AnalyticAt ℂ (fun t => Ring.inverse (S t)) center := hI.comp hS
   let X := fun t => Ring.inverse (S t) channel.source
