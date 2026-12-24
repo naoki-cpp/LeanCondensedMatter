@@ -420,6 +420,9 @@ between these regularizations.
 `LinearResponse.Perturbation.TransitionProbability` gives a squared Dyson
 matrix element at fixed time. `Disorder.QuantumKinetics` controls the
 finite-time mean equation and the separately switched collision integral.
+In finite dimension at positive switching rate, the collision integral has
+zero trace for every input by cyclicity of the outer commutator. This holds
+even when the collision couples populations and coherences.
 `Transport.Analysis.BornTransitionRate` takes an on-shell limit against a
 supplied weight, not a discrete spectrum. `Transport.Core.ScatteringRate`
 translates a damped pole's half-width into a single-particle lifetime;

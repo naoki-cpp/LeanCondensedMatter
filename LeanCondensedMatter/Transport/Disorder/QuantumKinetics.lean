@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Disorder.Born
 import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Transport.Disorder.Resolvent
@@ -34,7 +35,7 @@ limit is proved at fixed positive switching rate, not as a Markov closure.
 namespace QuantumTheory.Transport.FiniteDisorderEnsemble
 
 open QuantumTheory.LinearResponse MeasureTheory
-open ContinuousLinearMap (commutator)
+open ContinuousLinearMap (commutator finiteDimensionalOperatorTrace finiteDimensionalOperatorTrace_mul_comm)
 open scoped Interval
 open scoped BigOperators
 
@@ -479,6 +480,23 @@ theorem regularizedBornCollisionIntegral_eq_laplaceTransform
   exact (ensemble.bornCollisionLinearMap ω A).integral_comp_comm
     (integrableOn_backwardHeisenbergLaplaceIntegrand system η hη _)
 
+/-- The switched Born collision integral has zero trace for every input,
+including coherences. Cyclicity kills the outer commutator in each configuration
+before averaging. This does not imply that diagonal inputs remain diagonal. -/
+theorem trace_regularizedBornCollisionIntegral_eq_zero [FiniteDimensional ℂ H]
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (hη : 0 < η) (A : Op) :
+    finiteDimensionalOperatorTrace (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A) = 0 := by
+  let T := finiteDimensionalOperatorTrace (H := H)
+  have hz (B C : Op) : T ⁅B, C⁆ = 0 := by
+    change T (B * C - C * B) = 0
+    rw [map_sub, sub_eq_zero]
+    exact finiteDimensionalOperatorTrace_mul_comm B C
+  change T _ = _
+  rw [ensemble.regularizedBornCollisionIntegral_eq_laplaceTransform hbar hbar_pos η hη, map_smul]
+  change _ • T.toLinearMap (ensemble.average _) = _
+  rw [ensemble.map_average]
+  simp only [ContinuousLinearMap.coe_coe, hz, ensemble.average_const, smul_zero]
+
 /-- Born transition rate with a disorder-averaged squared matrix element.
 Its physical interpretation assumes positive `ℏ` and switching rate. -/
 noncomputable def regularizedBornTransitionRate
@@ -801,26 +819,6 @@ theorem norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le
   simp only [← lie_sub, norm_smul, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (show 0 ≤ 1 / hbar ^ 2 by positivity)]
   exact (mul_le_mul_of_nonneg_left havg (by positivity : 0 ≤ 1 / hbar ^ 2)).trans_eq (by ring)
-
-/-- Total diagonal occupation is conserved by the finite-basis Born
-collision operator. The loss-minus-gain sign agrees with Culcer, Sekine
-and MacDonald, arXiv:1612.06865, Eq. (27), first line. Symmetry implies
-balance; neither diagonal closure nor a continuum kinetic limit follows. -/
-theorem sum_inner_regularizedBornCollisionIntegral_diag_eq_zero
-    {ι : Type*} [Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar)
-    (η : ℝ) (hη : 0 < η) (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
-    (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i)
-    (A : Op) (occupation : ι → ℝ)
-    (hdiag : ∀ i, A (b i) = (occupation i : ℂ) • b i) :
-    ∑ m : ι, inner ℂ (b m)
-      (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b m)) = 0 := by
-  simp_rw [ensemble.inner_regularizedBornCollisionIntegral_diag hbar hbar_pos η hη
-    b energy heigen A occupation hdiag]
-  rw [Finset.sum_neg_distrib, ← Complex.ofReal_sum,
-    (sum_finiteCollision_eq_zero_iff (ensemble.regularizedBornTransitionRate hbar η b energy)).mpr
-      (fun _ => Finset.sum_congr rfl fun _ _ =>
-        ensemble.regularizedBornTransitionRate_symm hbar η b energy _ _) occupation]
-  simp
 
 /-- At fixed positive switching rate, the finite observation-time
 collision integral converges in operator norm to the half-line integral.
