@@ -1325,6 +1325,7 @@ theorem chernIntegral_eq_neg_one_of_neg_of_neg_two_lt (hm₀ : m < 0) (hm₂ : -
   dsimp only at h
   rw [chernIntegral_eq_one_of_pos_of_lt_two hn (by linarith) (by linarith)] at h
   linarith
+
 /-- In either nontrivial inner phase the lower-band projector cannot be represented
 by a single normalized `C²` frame periodic under the reciprocal lattice. A globally
 defined frame on the covering plane without that periodicity is not excluded. -/

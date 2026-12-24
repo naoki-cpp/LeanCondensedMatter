@@ -25,6 +25,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 variable {K : Type*} [NormedAddCommGroup K] [NormedSpace ℝ K]
 variable {L : Submodule ℤ K} (P : PeriodicBlochProjector (H := H) L)
 
+omit [FiniteDimensional ℂ H] in
 private theorem directionalDerivative_rankOne (ψ : K → H) {k : K}
     (hψ : DifferentiableAt ℝ ψ k) (hP : ∀ q, P.projector q = rankOne ℂ (ψ q) (ψ q))
     (u : K) :
@@ -99,7 +100,8 @@ private theorem berryCurvature_eq_frameCurl (ψ : K → H) (hψ : ContDiff ℝ 2
     have hd := (Complex.imCLM.hasFDerivAt.comp k hi).neg.fderiv
     have h := DFunLike.congr_fun hd a
     change fderiv ℝ (fun t => -(⟪ψ t, fderiv ℝ ψ t b⟫_ℂ).im) k a = _ at h
-    simpa [frameConnection, ContinuousLinearMap.comp_apply, fderivInnerCLM_apply] using h
+    change fderiv ℝ (fun t => -(⟪ψ t, fderiv ℝ ψ t b⟫_ℂ).im) k a = _
+    simpa [ContinuousLinearMap.comp_apply, fderivInnerCLM_apply] using h
   have hs := hψ.contDiffAt.isSymmSndFDerivAt
     (show minSmoothness ℝ 2 ≤ (2 : ℕ∞ω) from by simp)
   rw [hcurv, hdc, hdc, hs u v, Complex.add_im, Complex.add_im,
