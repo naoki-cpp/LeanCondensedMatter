@@ -50,7 +50,8 @@ def pauliAxisComponent {α : Type*} (axis : PauliAxis) (x y z : α) : α :=
   | .y => y
   | .z => z
 
-private theorem sum_pauliAxis {M : Type*} [AddCommMonoid M] (f : PauliAxis → M) :
+/-- Expand a sum over the three Cartesian Pauli axes. -/
+theorem sum_pauliAxis {M : Type*} [AddCommMonoid M] (f : PauliAxis → M) :
     ∑ axis : PauliAxis, f axis = f .x + f .y + f .z := by
   change ∑ axis ∈ ({.x, .y, .z} : Finset PauliAxis), f axis = _
   simp [add_assoc]
