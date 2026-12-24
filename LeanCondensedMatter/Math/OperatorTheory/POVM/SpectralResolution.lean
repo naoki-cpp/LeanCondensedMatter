@@ -4,7 +4,7 @@ import LeanCondensedMatter.Math.OperatorTheory.POVM.DiscreteMeasure
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.Analysis.InnerProductSpace.l2Space
-import Mathlib.RingTheory.Idempotents
+import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 
 /-!
 # Spectral projection-valued measures
@@ -122,12 +122,7 @@ noncomputable def ofOrthonormalBasis (b : OrthonormalBasis M ℂ H) : PVM H M :=
     (fun x => by
       simpa only [InnerProductSpace.rankOne_apply, HilbertBasis.repr_apply_apply,
         OrthonormalBasis.coe_toHilbertBasis] using b.toHilbertBasis.hasSum_repr x)
-    (by
-      classical
-      refine OrthogonalIdempotents.iff_mul_eq.mpr fun m n => ?_
-      rw [ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp_rankOne,
-        b.inner_eq_ite, ite_smul, one_smul, zero_smul]
-      by_cases h : m = n <;> simp [h])
+    b.completeOrthogonalIdempotents_rankOne.toOrthogonalIdempotents
 
 /-- An eigenbasis measurement with its eigenvalues reconstructs the operator. -/
 theorem firstMoment_ofOrthonormalBasis_eq (b : OrthonormalBasis M ℂ H)

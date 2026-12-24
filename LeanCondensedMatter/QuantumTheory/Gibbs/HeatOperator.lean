@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis

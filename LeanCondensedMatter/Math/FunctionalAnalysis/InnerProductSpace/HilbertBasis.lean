@@ -4,6 +4,8 @@ public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.RingTheory.Idempotents
+public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Analysis.MeanInequalities
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
@@ -17,7 +19,8 @@ public section
 
 Absolute summability and Cauchy–Schwarz bounds for arbitrary square-summable vector families,
 Hilbert-basis extension of orthonormal families, Parseval identities and weighted coefficient
-summability, and finite-basis product coefficients. The initial series estimate does not require a Hilbert basis or completeness.
+summability, finite-basis product coefficients, identity resolutions and basis extensionality.
+The initial series estimate does not require a Hilbert basis or completeness.
 -/
 
 section Series
@@ -77,7 +80,27 @@ theorem OrthonormalBasis.inner_clm_mul_eq_sum
   have h := b.sum_inner_mul_inner (S.adjoint (b i)) (T (b j))
   simpa only [ContinuousLinearMap.adjoint_inner_left, mul_apply_eq_comp] using h.symm
 
+/-- The rank-one projections of a finite orthonormal basis form a resolution of the identity. -/
+theorem OrthonormalBasis.completeOrthogonalIdempotents_rankOne
+    {𝕜 ι H : Type*} [RCLike 𝕜] [Fintype ι] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+    (b : OrthonormalBasis ι 𝕜 H) :
+    CompleteOrthogonalIdempotents (fun i => InnerProductSpace.rankOne 𝕜 (b i) (b i)) := by
+  classical
+  refine CompleteOrthogonalIdempotents.iff_ortho_complete.mpr ⟨?_, b.sum_rankOne_eq_id⟩
+  intro i j hij
+  simp only [ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp_rankOne,
+    b.inner_eq_ite, ite_eq_right hij, zero_smul]
+
 namespace HilbertBasis
+
+/-- Bounded linear maps are determined by their values on a Hilbert basis.
+The span need only be dense; no finite basis or completeness of the target is required.
+Cf. [Teschl, Problem 1.2](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=55). -/
+theorem ext_continuousLinearMap {𝕜 E F ι : Type*} [RCLike 𝕜]
+    [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    (b : HilbertBasis ι 𝕜 E) {S T : E →L[𝕜] F} (h : ∀ i, S (b i) = T (b i)) : S = T :=
+  ContinuousLinearMap.ext_on (Submodule.dense_iff_topologicalClosure_eq_top.mpr b.dense_span)
+    (fun _ ⟨i, hi⟩ => hi ▸ h i)
 
 variable {𝕜 E ι : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
 

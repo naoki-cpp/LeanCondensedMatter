@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.InnerProductSpace.StarOrder
@@ -23,15 +24,6 @@ open Filter Topology
 open scoped ComplexOrder
 
 namespace HilbertBasis
-
-/-- Bounded linear maps are determined by their values on a Hilbert basis.
-The span need only be dense; no finite basis or completeness of the target is required.
-Cf. [Teschl, Problem 1.2](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=55). -/
-theorem ext_continuousLinearMap {𝕜 E F ι : Type*} [RCLike 𝕜]
-    [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-    (b : HilbertBasis ι 𝕜 E) {S T : E →L[𝕜] F} (h : ∀ i, S (b i) = T (b i)) : S = T :=
-  ContinuousLinearMap.ext_on (Submodule.dense_iff_topologicalClosure_eq_top.mpr b.dense_span)
-    (fun _ ⟨i, hi⟩ => hi ▸ h i)
 
 variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 

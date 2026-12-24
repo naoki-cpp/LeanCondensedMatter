@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateIsometry
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalFullFock
@@ -39,8 +40,8 @@ theorem canonicalFullGibbsDensityOperator_eq_sector_embedding
             (Subtype.val : ParticleNumberSector Mode Config N → Config)
             Subtype.val_injective)) := by
   classical
-  apply continuousLinearMap_ext_completedBasis
-  intro c
+  refine completedHilbertBasis.ext_continuousLinearMap fun c => ?_
+  simp only [completedHilbertBasis_apply]
   by_cases hc : c ∈ Set.range (Subtype.val : ParticleNumberSector Mode Config N → Config)
   · obtain ⟨n, rfl⟩ := hc
     simp only [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap,

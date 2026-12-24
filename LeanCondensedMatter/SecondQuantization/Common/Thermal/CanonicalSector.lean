@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.OccupationBasis
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
@@ -89,8 +90,8 @@ theorem canonicalGibbsDensityOperator_shift_invariant
       canonicalGibbsDensityOperator (Config := Config) ε β N hsum := by
   classical
   apply DensityOperator.ext
-  apply continuousLinearMap_ext_completedBasis
-  intro n
+  refine completedHilbertBasis.ext_continuousLinearMap fun n => ?_
+  simp only [completedHilbertBasis_apply]
   rw [canonicalGibbsDensityOperator_apply_basis,
     canonicalGibbsDensityOperator_apply_basis]
   rw [canonicalSectorEnergy_shift_eq, eigenbasisGibbsProbability_add_const]

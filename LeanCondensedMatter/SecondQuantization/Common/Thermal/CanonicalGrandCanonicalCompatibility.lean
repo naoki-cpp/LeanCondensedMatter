@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 import LeanCondensedMatter.Math.OperatorTheory.Diagonal
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
@@ -48,8 +49,8 @@ theorem grandCanonicalGibbsDensityOperator_compress_sector
         (canonicalFullGibbsDensityOperator (Config := Config) ε β N
           (canonicalGibbsSummable_of_grandCanonical ε β μ N hsum)).op := by
   classical
-  apply continuousLinearMap_ext_completedBasis
-  intro c
+  refine completedHilbertBasis.ext_continuousLinearMap fun c => ?_
+  simp only [completedHilbertBasis_apply]
   by_cases hc : particleNumber (Mode := Mode) c = N
   · let n : ParticleNumberSector Mode Config N := ⟨c, hc⟩
     simp only [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,

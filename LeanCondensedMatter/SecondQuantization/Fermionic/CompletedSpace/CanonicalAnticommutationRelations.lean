@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators
@@ -77,8 +78,8 @@ creation operator composed with annihilation. This identity is valid for
 an arbitrary ordered mode type and does not require a finite Fock space. -/
 theorem completedCreate_comp_completedAnnihilate_eq_numberOperator (i : Mode) :
     completedCreate i * completedAnnihilate i = completedNumberOperator i := by
-  apply Common.continuousLinearMap_ext_completedBasis
-  intro n
+  refine Common.completedHilbertBasis.ext_continuousLinearMap fun n => ?_
+  simp only [Common.completedHilbertBasis_apply]
   rw [← Common.algebraicToCompleted_basisState]
   calc
     _ = algebraicToCompleted ((create i * annihilate i) (basisState n)) :=

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnalytic
@@ -36,8 +37,8 @@ theorem stoneEvolution_completedDiagonalOperator_apply (w : Config → ℝ)
   have hB : B =
       LinearPMap.stoneEvolution (completedDiagonalOperator (fun c => (w c : ℂ)))
         (completedDiagonalOperator_isSelfAdjoint_of_star _ (fun c => by simp)) t := by
-    apply continuousLinearMap_ext_completedBasis
-    intro c
+    refine completedHilbertBasis.ext_continuousLinearMap fun c => ?_
+    simp only [completedHilbertBasis_apply]
     dsimp only [B]
     rw [completedBoundedDiagonalOperator_basisState]
     exact (LinearPMap.stoneEvolution_eigenvector
