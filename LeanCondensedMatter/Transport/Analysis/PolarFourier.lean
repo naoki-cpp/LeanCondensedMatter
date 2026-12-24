@@ -80,27 +80,21 @@ theorem finiteCutoffMomentumPolarInverseFourier_sub
     simp only [a, dotProduct, Fin.sum_univ_two, polarPoint2D,
       Matrix.cons_val_zero, Matrix.cons_val_one]
     fun_prop
-  let F p θ := a p θ * f p θ
-  let G p θ := a p θ * g p θ
-  have hcF : Continuous (Function.uncurry F) := ha.mul hf
-  have hcG : Continuous (Function.uncurry G) := ha.mul hg
-  have hinner (p : ℝ) :
-      (∫ θ in (0 : ℝ)..2 * Real.pi, a p θ * (f p θ - g p θ)) =
-        (∫ θ in (0 : ℝ)..2 * Real.pi, F p θ) - (∫ θ in (0 : ℝ)..2 * Real.pi, G p θ) := by
-    simp only [mul_sub]
-    exact intervalIntegral.integral_sub
-      ((hcF.comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _)
-      ((hcG.comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _)
-  have hF : Continuous fun p => ∫ θ in (0 : ℝ)..2 * Real.pi, F p θ :=
-    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hcF _ _
-  have hG : Continuous fun p => ∫ θ in (0 : ℝ)..2 * Real.pi, G p θ :=
-    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hcG _ _
-  change (momentumMeasurePrefactor hbar : ℂ) *
-      (∫ p in (0 : ℝ)..P, ∫ θ in (0 : ℝ)..2 * Real.pi, a p θ * (f p θ - g p θ)) =
-    (momentumMeasurePrefactor hbar : ℂ) * (∫ p in (0 : ℝ)..P, ∫ θ in (0 : ℝ)..2 * Real.pi, F p θ) -
-    (momentumMeasurePrefactor hbar : ℂ) * (∫ p in (0 : ℝ)..P, ∫ θ in (0 : ℝ)..2 * Real.pi, G p θ)
-  simp_rw [hinner]
-  rw [intervalIntegral.integral_sub (hF.intervalIntegrable _ _) (hG.intervalIntegrable _ _), mul_sub]
+  have hc (k : ℝ → ℝ → ℂ) (hk : Continuous (Function.uncurry k)) :
+      Continuous (Function.uncurry fun p θ => a p θ * k p θ) := ha.mul hk
+  have houter (k : ℝ → ℝ → ℂ) (hk : Continuous (Function.uncurry k)) :
+      IntervalIntegrable (fun p => ∫ θ in (0 : ℝ)..2 * Real.pi, a p θ * k p θ)
+        volume 0 P :=
+    (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' (hc k hk)
+      0 (2 * Real.pi)).intervalIntegrable _ _
+  simp only [finiteCutoffMomentumPolarInverseFourier, ← mul_sub]
+  congr 1
+  rw [← intervalIntegral.integral_sub (houter f hf) (houter g hg)]
+  apply intervalIntegral.integral_congr
+  intro p _
+  simpa only [mul_sub] using intervalIntegral.integral_sub
+    (((hc f hf).comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _)
+    (((hc g hg).comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _)
 
 /-- The Fourier phase has modulus one, so the same integrable radial envelope controls
 every displacement. The prefactor includes the full angular measure. -/
