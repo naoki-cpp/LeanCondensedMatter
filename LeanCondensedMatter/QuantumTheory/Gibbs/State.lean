@@ -157,5 +157,6 @@ theorem gibbsState_expectation_eq_trace_mul_inv [Nontrivial H] [FiniteDimensiona
   rw [gibbsState_op, RCLike.real_smul_eq_coe_smul (K := ℂ), smul_mul_assoc,
     map_smul, smul_eq_mul, finiteDimensionalOperatorTrace_gibbsOp, mul_comm]
   push_cast
+  rfl
 
 end QuantumTheory
