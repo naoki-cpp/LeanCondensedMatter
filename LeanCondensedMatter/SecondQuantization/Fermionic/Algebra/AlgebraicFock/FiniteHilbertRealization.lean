@@ -18,6 +18,8 @@ Hilbert space. The induced operator transport is an algebra equivalence. For an 
 one-particle basis it also realizes smeared creation and annihilation as Hilbert adjoints.
 One-particle isometries preserve the occupation-Hilbert inner product through the exterior lift;
 unitary one-particle maps induce unitary maps between arbitrary orthonormal coordinates.
+The degree-one restriction and the creation–annihilation adjoint relation use the conventions of
+Dereziński (arXiv:math-ph/0511030, §§5.2–5.3 and §5.7).
 No normed-space instance is imposed on the algebraic exterior algebra.
 -/
 
@@ -38,15 +40,16 @@ def finiteHilbertEquiv (b : Module.Basis Mode ℂ V) :
     AlgebraicFock V ≃ₗ[ℂ] Common.FiniteHilbertFock (Occupation Mode) :=
   (occupationEquiv b).symm.trans Common.finiteHilbertFockEquiv
 
+private theorem finiteHilbertEquiv_exteriorBasis (b : Module.Basis Mode ℂ V) (n : Occupation Mode) :
+    finiteHilbertEquiv b (b.ExteriorAlgebra n) = Common.finiteHilbertBasisState n := by
+  rw [finiteHilbertEquiv, LinearEquiv.trans_apply, occupationEquiv_symm_exteriorBasis,
+    Common.finiteHilbertFockEquiv_basisState]
+
 /-- The degree-one embedding of a basis vector is the singleton occupation state. -/
 theorem finiteHilbertEquiv_oneParticle_basis (b : Module.Basis Mode ℂ V) (i : Mode) :
     finiteHilbertEquiv b (oneParticle V (b i)) =
       Common.finiteHilbertBasisState ({i} : Occupation Mode) := by
-  rw [← exteriorBasis_singleton b i]
-  change Common.finiteHilbertFockEquiv ((occupationEquiv b).symm
-    (b.ExteriorAlgebra {i})) = _
-  rw [occupationEquiv_symm_exteriorBasis]
-  exact Common.finiteHilbertFockEquiv_basisState _
+  rw [← exteriorBasis_singleton b i, finiteHilbertEquiv_exteriorBasis]
 
 /-- Transport along a one-particle map carrying one indexed basis to another does
 not change the occupation-Hilbert coordinates of an exterior vector. This
@@ -68,8 +71,7 @@ theorem finiteHilbertEquiv_map_of_basis
       congr 1
       funext i
       exact hj _
-    rw [hn]
-    simp only [finiteHilbertEquiv, LinearEquiv.trans_apply, occupationEquiv_symm_exteriorBasis]
+    rw [hn, finiteHilbertEquiv_exteriorBasis, finiteHilbertEquiv_exteriorBasis]
   exact DFunLike.congr_fun h x
 
 /-- The operator realization in finite occupation-Hilbert coordinates determined by a
@@ -187,8 +189,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 private theorem norm_finiteHilbertEquiv_one (b : Module.Basis Mode ℂ H) :
     ‖finiteHilbertEquiv b 1‖ = 1 := by
-  rw [← exteriorBasis_empty b, finiteHilbertEquiv, LinearEquiv.trans_apply,
-    occupationEquiv_symm_exteriorBasis, Common.finiteHilbertFockEquiv_basisState]
+  rw [← exteriorBasis_empty b, finiteHilbertEquiv_exteriorBasis]
   simpa only [Common.finiteHilbertOrthonormalBasis_apply] using
     (Common.finiteHilbertOrthonormalBasis (Config := Occupation Mode)).orthonormal.1
       (∅ : Occupation Mode)
@@ -198,18 +199,10 @@ private theorem inner_finiteHilbert_create (b : OrthonormalBasis Mode ℂ H)
     inner ℂ (finiteHilbertEquiv b.toBasis (create H v x)) (finiteHilbertEquiv b.toBasis y) =
       inner ℂ (finiteHilbertEquiv b.toBasis x)
         (finiteHilbertEquiv b.toBasis (annihilate H v y)) := by
-  have h := (ContinuousLinearMap.adjoint_inner_right
-    (finiteHilbertOperatorAlgEquiv b.toBasis (create H v))
-    (finiteHilbertEquiv b.toBasis x) (finiteHilbertEquiv b.toBasis y)).symm
-  change inner ℂ
-      (finiteHilbertOperatorAlgEquiv b.toBasis (create H v) (finiteHilbertEquiv b.toBasis x))
-      (finiteHilbertEquiv b.toBasis y) =
-    inner ℂ (finiteHilbertEquiv b.toBasis x)
-      (star (finiteHilbertOperatorAlgEquiv b.toBasis (create H v))
-        (finiteHilbertEquiv b.toBasis y)) at h
-  rw [star_finiteHilbertOperator_create, finiteHilbertOperator_apply,
-    finiteHilbertOperator_apply] at h
-  exact h
+  rw [← finiteHilbertOperator_apply b.toBasis (create H v) x,
+    ← ContinuousLinearMap.adjoint_inner_right,
+    ← ContinuousLinearMap.star_eq_adjoint, star_finiteHilbertOperator_create,
+    finiteHilbertOperator_apply]
 
 /-- The degree-one exterior embedding preserves the original Hilbert inner
 product in any orthonormal coordinate basis. The proof is the vacuum
@@ -220,10 +213,7 @@ theorem inner_finiteHilbertEquiv_oneParticle (b : OrthonormalBasis Mode ℂ H)
         (finiteHilbertEquiv b.toBasis (oneParticle H w)) = inner ℂ v w := by
   have hc : create H v (1 : AlgebraicFock H) = oneParticle H v := by
     rw [create_apply, mul_one]
-  have hs : algebraMap ℂ (AlgebraicFock H) (inner ℂ v w) =
-      inner ℂ v w • (1 : AlgebraicFock H) := by
-    rw [Algebra.smul_def, mul_one]
-  rw [← hc, inner_finiteHilbert_create, annihilate_oneParticle, hs,
+  rw [← hc, inner_finiteHilbert_create, annihilate_oneParticle, Algebra.algebraMap_eq_smul_one,
     map_smul, inner_smul_right, inner_self_eq_norm_sq_to_K, norm_finiteHilbertEquiv_one]
   simp
 
@@ -328,16 +318,10 @@ theorem finiteSecondQuantization_ofAlgebraic
   apply ContinuousLinearMap.ext
   intro x
   obtain ⟨v, rfl⟩ := (finiteHilbertEquiv b₀).surjective x
-  calc
-    _ = finiteHilbertOperatorAlgEquiv b.toBasis (dGamma _ T)
-        (finiteHilbertEquiv b.toBasis (ExteriorAlgebra.map j.toLinearMap v)) := by
-          rw [finiteHilbertEquiv_map_of_basis b₀ b.toBasis j.toLinearMap hj v]
-    _ = finiteHilbertEquiv b.toBasis
-        (ExteriorAlgebra.map j.toLinearMap (dGamma _ A v)) := by
-          rw [finiteHilbertOperator_apply, map_dGamma j.toLinearMap A T hT]
-    _ = finiteHilbertEquiv b₀ (dGamma _ A v) :=
-      finiteHilbertEquiv_map_of_basis b₀ b.toBasis j.toLinearMap hj _
-    _ = _ := (finiteHilbertOperator_apply b₀ (dGamma _ A) v).symm
+  nth_rw 1 [← finiteHilbertEquiv_map_of_basis b₀ b.toBasis j.toLinearMap hj v]
+  rw [finiteHilbertOperator_apply, ← map_dGamma j.toLinearMap A T hT,
+    finiteHilbertEquiv_map_of_basis b₀ b.toBasis j.toLinearMap hj,
+    finiteHilbertOperator_apply]
 
 variable {N : Type*} [LinearOrder N] [Fintype N]
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
