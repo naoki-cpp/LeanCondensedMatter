@@ -319,7 +319,7 @@ theorem finiteSecondQuantization_ofAlgebraic
   intro x
   obtain ⟨v, rfl⟩ := (finiteHilbertEquiv b₀).surjective x
   nth_rw 1 [← finiteHilbertEquiv_map_of_basis b₀ b.toBasis j.toLinearMap hj v]
-  rw [finiteHilbertOperator_apply, map_dGamma j.toLinearMap A T hT,
+  rw [finiteHilbertOperator_apply, ← map_dGamma j.toLinearMap A T hT,
     finiteHilbertEquiv_map_of_basis b₀ b.toBasis j.toLinearMap hj,
     finiteHilbertOperator_apply]
 
