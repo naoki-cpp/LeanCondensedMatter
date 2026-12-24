@@ -100,14 +100,16 @@ def sameSideBoundary
 
 /-- Radial integrand of one bare same-side branch, including the polar Jacobian. -/
 def sameSideIntegrand (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax p : ℝ) : ℂ :=
-  (p : ℂ) * (finiteCutoffContinuumBornDysonDenominator
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℝ → ℂ :=
+  fun p => (p : ℂ) * (finiteCutoffContinuumBornDysonDenominator
     side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ ^ 2 *
     (finiteCutoffContinuumBornEffectiveEnergy
         side v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
       finiteCutoffContinuumBornEffectiveMass
         side v m probeEnergy broadening disorderStrength hbar pMax ^ 2)
 
+set_option maxHeartbeats 600000 in
+-- Normalize the denominator in both the interval-integrability and endpoint goals.
 /-- The finite-broadening bare-source same-side radial integrand is integrable and evaluates to the
 canonical endpoint. -/
 theorem sameSideIntegrand_integrable_and_integral_eq_endpoint
@@ -131,7 +133,8 @@ theorem sameSideIntegrand_integrable_and_integral_eq_endpoint
       (finiteCutoffContinuumBornDysonDenominator_ne_zero
         side v m p 0 probeEnergy broadening disorderStrength hbar pMax
         hbroadening hdisorder hpMax)
-  simpa [f, sameSideIntegrand, A, sameSideEndpoint,
+  dsimp only [f, sameSideIntegrand]
+  simpa [A, sameSideEndpoint,
     finiteCutoffContinuumBornDysonDenominator, mul_comm, mul_left_comm, mul_assoc] using
     (intervalIntegrable_and_integral_radialQuadraticInverseSquare
       v pMax A hvelocity hden)
