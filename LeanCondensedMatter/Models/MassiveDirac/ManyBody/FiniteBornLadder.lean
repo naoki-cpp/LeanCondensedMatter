@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridResponse
 import LeanCondensedMatter.Transport.Disorder.SCBA
-import LeanCondensedMatter.Transport.Disorder.TwoGreenTrace
+import LeanCondensedMatter.Transport.Disorder.Streda
 
 set_option linter.style.header false
 
@@ -91,19 +91,6 @@ def finiteGridBornLadderCorrection
         (Ring.inverse (1 - D.retardedAdvancedLadderCLM ((S E).green .retarded)
           ((S E).green .advanced)) J) ((S E).green .advanced))
 
-private theorem averagedTwoGreen_eq_sum_grid
-    (D : Ensemble) (E Γ : ℝ) (X Y : Op) :
-    D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y =
-      ∑ s, (D.probability s : ℂ) * twoGreenVertexTraceKernel X
-        (retardedResolvent (D.configurationHamiltonian s).1 E Γ) Y
-        (advancedResolvent (D.configurationHamiltonian s).1 E Γ) := by
-  simp only [FiniteDisorderEnsemble.averagedTwoGreenVertexTraceKernelOfRegulators,
-    FiniteDisorderEnsemble.averagedOperatorInsertion, FiniteDisorderEnsemble.average,
-    LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply, Finset.mul_sum,
-    mul_smul_comm, map_sum, map_smul, smul_eq_mul, twoGreenVertexTraceKernel,
-    FiniteDisorderEnsemble.configurationGreenOfRegulator, retardedResolvent, advancedResolvent,
-    spectralResolvent_retarded_ofRegulator, spectralResolvent_advanced_ofRegulator, mul_assoc]
-
 /-- At fixed positive broadening, the RA defect is bounded by the two
 mean Green mismatches and the connected insertion minus the actual ladder
 correction. The latter is not discarded or assumed to be noncrossing. -/
@@ -152,46 +139,23 @@ theorem finiteGrid_bastin_add_BornLadderCorrection
           (retardedResolvent H E Γ) (advancedResolvent H E Γ)) +
         (∫ E in a..d, f E * regularizedStredaIITraceKernel H X Y E Γ)) := by
   intro X Y model hmodel
-  let ra (s : Ω) (E : ℝ) :=
-    f' E * twoGreenVertexTraceKernel X (retardedResolvent (D.configurationHamiltonian s).1 E Γ)
-      Y (advancedResolvent (D.configurationHamiltonian s).1 E Γ)
-  have hra (s : Ω) : IntervalIntegrable (ra s) volume a d := by
-    let hG side := continuous_spectralResolvent_energy side _
-      (facts s).hamiltonian_selfAdjoint Γ (facts s).broadening_pos.ne'
-    exact (facts s).occupationDerivative_intervalIntegrable.mul_continuousOn
-      (continuous_twoGreenVertexTraceKernel X Y (hG .retarded) (hG .advanced)).continuousOn
-  let weighted (s : Ω) (E : ℝ) := (D.probability s : ℂ) * ra s E
-  have hw : ∀ s ∈ (Finset.univ : Finset Ω), IntervalIntegrable (weighted s) volume a d :=
-    fun s _ => (hra s).const_mul _
-  have hsum : (fun E => f' E * D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y) =
-      fun E => ∑ s, weighted s E := by
-    funext E
-    rw [averagedTwoGreen_eq_sum_grid, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun s _ => by simp only [weighted, ra, mul_left_comm]
+  have hnonempty : Nonempty Ω := by
+    by_contra h
+    letI : IsEmpty Ω := not_nonempty_iff.mp h
+    simpa using D.probability_sum
+  let s := Classical.choice hnonempty
+  have hΓ := (S a).broadening_pos
+  have hfi := (facts s).occupationDerivative_intervalIntegrable
+  have hra := D.integral_weightedAveragedRetardedAdvanced Γ a d hΓ.ne' f' hfi X Y
   have hc : finiteGridBornLadderCorrection D Γ a d f' e v measured source S =
-      D.average (fun s => ∫ E in a..d, ra s E) - ∫ E in a..d, f' E * model E := by
+      (∫ E in a..d, f' E * D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y) -
+        ∫ E in a..d, f' E * model E := by
     change (∫ E in a..d, f' E *
       (D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y - model E)) = _
     simp_rw [mul_sub]
-    have hsumInt : IntervalIntegrable (fun E => ∑ s, weighted s E) volume a d := by
-      have heq : (∑ s, weighted s) = fun E => ∑ s, weighted s E := by
-        funext E
-        simp only [Finset.sum_apply]
-      rw [← heq]
-      exact IntervalIntegrable.sum Finset.univ hw
-    rw [intervalIntegral.integral_sub (hsum.symm ▸ hsumInt) hmodel]
-    rw [hsum, intervalIntegral.integral_finsetSum hw]
-    simp only [weighted, intervalIntegral.integral_const_mul, FiniteDisorderEnsemble.average,
-      LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply, smul_eq_mul]
-  rw [hc, ← add_sub_assoc, ← map_add, add_comm (-(∫ E in a..d, f' E * model E)),
-    ← sub_eq_add_neg]
-  congr 1
-  apply congrArg D.average
-  funext s
-  change regularizedTracedBastinEnergyIntegral (D.configurationHamiltonian s).1 X Y Γ a d f +
-    (∫ E in a..d, ra s E) = _
-  rw [(facts s).regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders X Y]
-  dsimp only [ra]
+    exact intervalIntegral.integral_sub hra.1 hmodel
+  rw [hc, D.average_regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders
+    Γ a d hΓ f f' (facts s).occupation_continuous (facts s).occupation_hasDerivAt hfi X Y]
   ring
 
 variable [LinearOrder Mode]
