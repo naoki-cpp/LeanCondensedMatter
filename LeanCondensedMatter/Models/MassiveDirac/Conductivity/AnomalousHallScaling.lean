@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Transport.Core.ConductivityScaling
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadder
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderZeroBroadening
+import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalWeakDisorder
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderZeroBroadening
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossing
 import LeanCondensedMatter.Models.MassiveDirac.TransportDomain
@@ -17,9 +18,10 @@ The dispersion is the pure cone, not the fixed-p_z scalar-quadratic model
 of Onoda, Sugimoto and Nagaosa ([Eq. (2)](https://arxiv.org/pdf/cond-mat/0605580#page=2)).
 
 At fixed W > 0, taking η → 0⁺ requires the renormalization bound and nonzero ladder
-determinant below. The W → 0⁺ limit of the Hall boundary matches the non-crossing
-term [Ado et al., Eq. (3)](https://arxiv.org/pdf/1504.03658#page=3), not the full
-Gaussian result in Eq. (4). No joint limit is asserted.
+determinant below. As W → 0⁺ on this boundary, W sxx tends to the normalized Drude
+coefficient and sxy tends to the non-crossing term
+[Ado et al., Eq. (3)](https://arxiv.org/pdf/1504.03658#page=3).
+The crossed contribution and a joint limit in η and W are outside this result.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
@@ -38,131 +40,91 @@ structure AheScalingParameters extends FixedCutoffMetallicBornRegime where
   hbar_pos : 0 < hbar
   hbar_ne_zero := hbar_pos.ne'
 
-/-- Finite-cutoff, finite-broadening normalized conductivity pair at the disorder strength stored in
-`params`. The explicit `broadening` argument is the spectral regulator and is not identified with
-the scaling coordinate. -/
-def AheScalingParameters.finiteBroadeningPair
-    (params : AheScalingParameters) (broadening : ℝ) : DimensionlessConductivityPair :=
-  ConductivityTensor.dimensionlessPair params.e params.hbar
+namespace AheScalingParameters
+
+variable (p : AheScalingParameters)
+
+/-- Normalized response at spectral width η and the fixed disorder strength in p. -/
+def finiteBroadeningPair (η : ℝ) : DimensionlessConductivityPair :=
+  ConductivityTensor.dimensionlessPair p.e p.hbar
     (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor
-      params.e params.v params.m params.probeEnergy broadening params.disorderStrength
-      params.hbar params.pMax)
+      p.e p.v p.m p.probeEnergy η p.disorderStrength p.hbar p.pMax)
 
-/-- Zero-broadening normalized pair as a function of disorder strength. This totalized family is the
-boundary used for the subsequent one-sided weak-disorder limit. -/
-def AheScalingParameters.zeroBroadeningPairAtDisorder
-    (params : AheScalingParameters) (disorderStrength : ℝ) : DimensionlessConductivityPair :=
-  ConductivityTensor.dimensionlessPair params.e params.hbar
+/-- Normalized zero-width boundary at variable disorder strength W. -/
+def zeroBroadeningPairAtDisorder (W : ℝ) : DimensionlessConductivityPair :=
+  ConductivityTensor.dimensionlessPair p.e p.hbar
     (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary
-      params.e params.v params.m params.probeEnergy disorderStrength params.hbar params.pMax)
+      p.e p.v p.m p.probeEnergy W p.hbar p.pMax)
 
-/-- The finite-broadening longitudinal scaling coordinate is the normalized ordered `xx`
-conductivity component. -/
-@[simp]
-theorem AheScalingParameters.finiteBroadeningPair_sxx
-    (params : AheScalingParameters) (broadening : ℝ) :
-    (params.finiteBroadeningPair broadening).sxx =
-      dimensionlessSheetConductivity params.e params.hbar
-        ((finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor
-          params.e params.v params.m params.probeEnergy broadening params.disorderStrength
-          params.hbar params.pMax).component 0 0) :=
-  rfl
+/-- The longitudinal coordinate is the normalized xx entry. -/
+@[simp] theorem finiteBroadeningPair_sxx (η : ℝ) :
+    (p.finiteBroadeningPair η).sxx = dimensionlessSheetConductivity p.e p.hbar
+      ((finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor
+        p.e p.v p.m p.probeEnergy η p.disorderStrength p.hbar p.pMax).component 0 0) := rfl
 
-/-- Rotational closure identifies the finite-broadening Hall projection with ordered `xy`, so the
-scaling coordinate has an explicit component orientation. -/
-theorem AheScalingParameters.finiteBroadeningPair_sxy
-    (params : AheScalingParameters) (broadening : ℝ) :
-    (params.finiteBroadeningPair broadening).sxy =
-      dimensionlessSheetConductivity params.e params.hbar
-        ((finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor
-          params.e params.v params.m params.probeEnergy broadening params.disorderStrength
-          params.hbar params.pMax).component 0 1) := by
-  unfold AheScalingParameters.finiteBroadeningPair
-    ConductivityTensor.dimensionlessPair
+/-- Planar isotropy identifies the Hall projection with ordered xy. -/
+theorem finiteBroadeningPair_sxy (η : ℝ) :
+    (p.finiteBroadeningPair η).sxy = dimensionlessSheetConductivity p.e p.hbar
+      ((finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor
+        p.e p.v p.m p.probeEnergy η p.disorderStrength p.hbar p.pMax).component 0 1) := by
+  unfold finiteBroadeningPair ConductivityTensor.dimensionlessPair
   rw [ConductivityTensor.hallComponent_zero_one_eq_of_isPlanarIsotropic
     _ (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor_isPlanarIsotropic
-      params.e params.v params.m params.probeEnergy broadening params.disorderStrength
-      params.hbar params.pMax)]
+      p.e p.v p.m p.probeEnergy η p.disorderStrength p.hbar p.pMax)]
 
-/-- The zero-broadening longitudinal scaling coordinate at arbitrary disorder strength is the
-normalized ordered `xx` boundary component. -/
-@[simp]
-theorem AheScalingParameters.zeroBroadeningPairAtDisorder_sxx
-    (params : AheScalingParameters) (disorderStrength : ℝ) :
-    (params.zeroBroadeningPairAtDisorder disorderStrength).sxx =
-      dimensionlessSheetConductivity params.e params.hbar
-        ((finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary
-          params.e params.v params.m params.probeEnergy disorderStrength params.hbar
-          params.pMax).component 0 0) :=
-  rfl
+/-- The longitudinal boundary is the normalized xx entry at W. -/
+@[simp] theorem zeroBroadeningPairAtDisorder_sxx (W : ℝ) :
+    (p.zeroBroadeningPairAtDisorder W).sxx = dimensionlessSheetConductivity p.e p.hbar
+      ((finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary
+        p.e p.v p.m p.probeEnergy W p.hbar p.pMax).component 0 0) := rfl
 
-/-- The zero-broadening Hall scaling coordinate at arbitrary disorder strength is the normalized
-ordered `xy` boundary, using the proved Hall projection identity. -/
-theorem AheScalingParameters.zeroBroadeningPairAtDisorder_sxy
-    (params : AheScalingParameters) (disorderStrength : ℝ) :
-    (params.zeroBroadeningPairAtDisorder disorderStrength).sxy =
-      dimensionlessSheetConductivity params.e params.hbar
-        (finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary
-          params.e params.v params.m params.probeEnergy disorderStrength params.hbar
-          params.pMax) := by
-  unfold AheScalingParameters.zeroBroadeningPairAtDisorder
-    ConductivityTensor.dimensionlessPair
+/-- The Hall boundary has the same xy orientation as the finite-width response. -/
+theorem zeroBroadeningPairAtDisorder_sxy (W : ℝ) :
+    (p.zeroBroadeningPairAtDisorder W).sxy = dimensionlessSheetConductivity p.e p.hbar
+      (finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary
+        p.e p.v p.m p.probeEnergy W p.hbar p.pMax) := by
+  unfold zeroBroadeningPairAtDisorder ConductivityTensor.dimensionlessPair
   rw [ConductivityTensor.hallComponent_zero_one_eq_of_isPlanarIsotropic
     _ (by constructor <;> simp [
       finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary])]
   rfl
 
-/-- At fixed positive disorder, the normalized longitudinal coordinate converges componentwise to
-the zero-broadening boundary. -/
-theorem AheScalingParameters.tendsto_finiteBroadeningPair_sxx_broadening_zero
-    (params : AheScalingParameters)
+/-- At fixed positive disorder the two normalized coordinates converge as η → 0⁺. -/
+theorem tendsto_zeroBroadening
     (hrenorm : finiteCutoffContinuumBornBoundaryRealRenormalization
-      params.v params.m params.probeEnergy params.disorderStrength params.hbar params.pMax < 1)
+      p.v p.m p.probeEnergy p.disorderStrength p.hbar p.pMax < 1)
     (hdet : finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary
-      params.v params.m params.probeEnergy params.disorderStrength params.hbar params.pMax ≠ 0) :
-    Tendsto
-      (fun broadening : ℝ => (params.finiteBroadeningPair broadening).sxx)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds (params.zeroBroadeningPairAtDisorder params.disorderStrength).sxx) := by
-  exact ((dimensionlessSheetConductivity params.e params.hbar).continuous.tendsto _).comp
+      p.v p.m p.probeEnergy p.disorderStrength p.hbar p.pMax ≠ 0) :
+    let b := p.zeroBroadeningPairAtDisorder p.disorderStrength
+    Tendsto (fun η => ((p.finiteBroadeningPair η).sxx, (p.finiteBroadeningPair η).sxy))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (b.sxx, b.sxy)) := by
+  dsimp only
+  have entry (j : Fin 2) := ((dimensionlessSheetConductivity p.e p.hbar).continuous.tendsto _).comp
     (tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor_component_broadening_zero
-      0 0 params.e params.toFixedCutoffMetallicBornRegime hrenorm hdet)
+      0 j p.e p.toFixedCutoffMetallicBornRegime hrenorm hdet)
+  simp only [finiteBroadeningPair_sxy, zeroBroadeningPairAtDisorder_sxy]
+  exact (entry 0).prodMk_nhds (entry 1)
 
-/-- At fixed positive disorder, the normalized Hall coordinate converges to the Hall projection of
-the zero-broadening tensor boundary. -/
-theorem AheScalingParameters.tendsto_finiteBroadeningPair_sxy_broadening_zero
-    (params : AheScalingParameters)
-    (hrenorm : finiteCutoffContinuumBornBoundaryRealRenormalization
-      params.v params.m params.probeEnergy params.disorderStrength params.hbar params.pMax < 1)
-    (hdet : finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary
-      params.v params.m params.probeEnergy params.disorderStrength params.hbar params.pMax ≠ 0) :
-    Tendsto
-      (fun broadening : ℝ => (params.finiteBroadeningPair broadening).sxy)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds (params.zeroBroadeningPairAtDisorder params.disorderStrength).sxy) := by
-  simp only [AheScalingParameters.finiteBroadeningPair_sxy,
-    AheScalingParameters.zeroBroadeningPairAtDisorder_sxy]
-  exact ((dimensionlessSheetConductivity params.e params.hbar).continuous.tendsto _).comp
-    (tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor_component_broadening_zero
-      0 1 params.e params.toFixedCutoffMetallicBornRegime hrenorm hdet)
+/-- On the zero-width boundary, W scales only the longitudinal coordinate.
+The limits are the Drude coefficient and the non-crossing Hall response in sheet units. -/
+theorem tendsto_weakDisorder :
+    let b := p.zeroBroadeningPairAtDisorder
+    let unit := dimensionlessSheetConductivity p.e p.hbar
+    Tendsto (fun W : ℝ => ((W : ℂ) * (b W).sxx, (b W).sxy)) (nhdsWithin 0 (Set.Ioi 0))
+      (nhds (unit ((p.e ^ 2 * p.hbar * p.v ^ 2 * (p.probeEnergy ^ 2 - p.m ^ 2) /
+          (Real.pi * (p.probeEnergy ^ 2 + 3 * p.m ^ 2)) : ℝ) : ℂ),
+        unit (nonCrossingHallConductivity p.e p.hbar p.m p.probeEnergy : ℂ))) := by
+  intro b unit
+  have hxx := FiniteCutoffBornDyson.Longitudinal.ZeroBroadeningWeakDisorder.tendsto_disorder_mul_conductivity
+    p.e p.v p.m p.probeEnergy p.hbar p.pMax p.velocity_ne_zero p.hbar_pos p.metallic p.cutoff_shell
+  have hxy := FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder.tendsto_hallComponent_nonCrossing
+    p.e p.v p.m p.probeEnergy p.hbar p.pMax p.velocity_ne_zero p.hbar_pos p.metallic p.cutoff_shell
+  have scale (w z : ℂ) : unit (w * z) = w * unit z := map_smul unit w z
+  have scaled := (unit.continuous.tendsto _).comp hxx
+  simp only [Function.comp_def, scale] at scaled
+  exact scaled.prodMk_nhds ((unit.continuous.tendsto _).comp hxy)
 
-/-- The normalized Hall coordinate inherits the existing sequential zero-broadening then
-weak-disorder non-crossing limit. No finite-broadening skew contribution is introduced here. -/
-theorem AheScalingParameters.tendsto_zeroBroadeningPairAtDisorder_sxy_disorder_zero
-    (params : AheScalingParameters) :
-    Tendsto
-      (fun disorderStrength : ℝ =>
-        (params.zeroBroadeningPairAtDisorder disorderStrength).sxy)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds
-        (dimensionlessSheetConductivity params.e params.hbar
-          (((nonCrossingHallConductivity
-            params.e params.hbar params.m params.probeEnergy : ℝ) : ℂ)))) := by
-  exact ((dimensionlessSheetConductivity params.e params.hbar).continuous.tendsto _).comp
-    (FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder.tendsto_hallComponent_nonCrossing
-      params.e params.v params.m params.probeEnergy params.hbar params.pMax
-      params.velocity_ne_zero params.hbar_pos params.metallic params.cutoff_shell)
-
+end AheScalingParameters
 end
 
 end QuantumTheory.Models.MassiveDirac
