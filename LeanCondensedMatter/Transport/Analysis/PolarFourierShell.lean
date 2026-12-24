@@ -45,9 +45,9 @@ theorem eventually_norm_polarInverseFourier_annulus_le
     dsimp only [g, inner]
     simp only [hc, ← mul_div_assoc p R ℏ]
     exact integral_polarFourierRadialPhase_harmonicCoefficients_shifted (c p) (p * R / ℏ) p θ
-  have hi' : Continuous (fun p => ∫ t in (0 : ℝ)..(2 * Real.pi), g p t) :=
-    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hg 0 (2 * Real.pi)
-  have hi : Continuous inner := (funext he) ▸ hi'
+  have hi : Continuous inner := by
+    rw [← funext he]
+    exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hg 0 (2 * Real.pi)
   have hfP (b : ℝ) : finiteCutoffMomentumPolarInverseFourier ℏ b f (polarPoint2D R θ) =
       (momentumMeasurePrefactor ℏ : ℂ) * ∫ p in (0 : ℝ)..b, inner p := by
     rw [show f = (fun p t => (c p).eval t) from funext (fun p => funext (hc p))]
@@ -56,12 +56,12 @@ theorem eventually_norm_polarInverseFourier_annulus_le
   have h₀ := hZ (R/ℏ) ((le_div_iff₀ hh).2 hR) P θ c (fun p => 9 * (p * d p)) hP (hd.const_mul 9)
     (fun p hp => (mul_le_mul_of_nonneg_left ((c p).norm_sum_le_of_eval _ (fun t => hc p t ▸ hen p hp t))
       (ha.trans hp.1).le).trans_eq (by ring))
-  have hsplit : (∫ p in (0 : ℝ)..P, inner p) - (∫ p in (0 : ℝ)..a, inner p) = ∫ p in a..P, inner p := by
-    rw [← intervalIntegral.integral_add_adjacent_intervals (hi.intervalIntegrable 0 a) (hi.intervalIntegrable a P)]
-    abel
-  rw [hfP, hfP, ← mul_sub, hsplit, norm_mul, Complex.norm_real,
-    Real.norm_eq_abs, abs_of_nonneg (show 0 ≤ momentumMeasurePrefactor ℏ by unfold momentumMeasurePrefactor; positivity)]
-  apply mul_le_mul_of_nonneg_left _ (by unfold momentumMeasurePrefactor; positivity)
+  have hμ := (momentumMeasurePrefactor_pos ℏ hh.ne').le
+  rw [hfP, hfP, ← mul_sub,
+    intervalIntegral.integral_interval_sub_left (hi.intervalIntegrable 0 P)
+      (hi.intervalIntegrable 0 a),
+    norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hμ]
+  apply mul_le_mul_of_nonneg_left _ hμ
   apply h₀.trans_eq
   rw [intervalIntegral.integral_const_mul]
   ring
