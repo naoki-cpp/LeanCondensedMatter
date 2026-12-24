@@ -553,7 +553,8 @@ private theorem projector_neg_mass_halfShift
     (hneg : (blochHamiltonian (-m)).IsFermiGapped 0) (k : ℝ × ℝ) :
     (bandProjector hneg .lower).projector ((π, π) + k) = (bandProjector hgap .upper).projector k := by
   have he : energySq (-m) ((π, π) + k) = energySq m k := by
-    simpa [halfShift, add_comm π] using energy_halfShift m k
+    rw [add_comm (π, π) k]
+    exact energy_halfShift m k
   simp only [bandProjector, he, hamiltonian_neg_mass_halfShift,
     TwoBand.bandSign_lower, TwoBand.bandSign_upper, neg_div, Complex.ofReal_neg, neg_smul, smul_neg, neg_neg]
 
@@ -925,13 +926,11 @@ private theorem hasFDerivAt_transverse_at_crossing (m x y : ℝ)
       ((√(energySq m (x, y)))⁻¹ •
         (ContinuousLinearMap.toSpanSingleton ℝ (cos x)).prodMap
           (ContinuousLinearMap.toSpanSingleton ℝ (cos y))) (x, y) := by
-  have hd : DifferentiableAt ℝ (fun k : ℝ × ℝ => (√(energySq m k))⁻¹) (x, y) := by
-    apply DifferentiableAt.inv _ he.ne'
-    apply DifferentiableAt.sqrt _ (sqrt_pos.mp he).ne'
-    unfold energySq
-    fun_prop
+  have hE : DifferentiableAt ℝ (energySq m) (x, y) := by unfold energySq; fun_prop
+  have hd := (hE.sqrt (sqrt_pos.mp he).ne').inv he.ne'
   have hs := (hasDerivAt_sin x).hasFDerivAt.prodMap (p := (x, y)) (hasDerivAt_sin y).hasFDerivAt
-  simpa [Prod.map, hx, hy] using hd.hasFDerivAt.smul hs
+  simpa [Prod.map, hx, hy, Prod.mk_zero_zero, ContinuousLinearMap.smulRight_zero] using
+    hd.hasFDerivAt.smul hs
 
 /-- The transverse components of the normalized Pauli vector have linearization
 −I/(2−m) at M. Its planar determinant is positive; the south-pole chart has
