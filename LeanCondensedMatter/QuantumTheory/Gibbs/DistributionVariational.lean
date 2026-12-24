@@ -158,7 +158,6 @@ private theorem sum_boltzmannWeight_le_of_lowerBound (E : ι → ℝ) (β : ℝ)
     let p : ι → ℝ := fun i => if h : i ∈ s then g.probability ⟨i, h⟩ else 0
     have pin (i : s) : p i = g.probability i := dite_eq_left i.property
     have pout (i : ι) (hi : i ∉ s) : p i = 0 := dite_eq_right hi
-    have hsupp : Function.support p ⊆ (s : Set ι) := Function.support_subset_iff'.2 pout
     let q : GibbsVariationalDistribution E := {
       probability := p
       nonneg := fun i => by
@@ -166,16 +165,17 @@ private theorem sum_boltzmannWeight_le_of_lowerBound (E : ι → ℝ) (β : ℝ)
         split
         · exact g.nonneg _
         · exact le_rfl
-      hasSum_one := (hasSum_subtype_iff_of_support_subset hsupp).mp (g.hasSum_one.congr_fun pin)
+      hasSum_one := (hasSum_subtype_iff_of_support_subset (s := (s : Set ι))
+        (f := p) (fun i hi => by_contra fun h => hi (pout i h))).mp
+          (g.hasSum_one.congr_fun pin)
       energyIntegrable := summable_of_ne_finset_zero (s := s) fun i hi => by simp [pout i hi] }
     have heq : q.helmholtzFreeEnergy β = g.helmholtzFreeEnergy β := by
       unfold GibbsVariationalDistribution.helmholtzFreeEnergy
         GibbsVariationalDistribution.energy GibbsVariationalDistribution.entropy
       simp only [q, e]
-      rw [← tsum_subtype_eq_of_support_subset ((Function.support_mul_subset_left p E).trans hsupp),
-        ← tsum_subtype_eq_of_support_subset
-          (show Function.support (fun i => Real.negMulLog (p i)) ⊆ (s : Set ι) from
-            (Function.support_comp_subset Real.negMulLog_zero p).trans hsupp)]
+      rw [tsum_eq_sum (s := s) (fun i hi => by simp [pout i hi]),
+        tsum_eq_sum (s := s) (fun i hi => by simp [pout i hi]),
+        ← s.tsum_subtype (fun i => p i * E i), ← s.tsum_subtype (fun i => Real.negMulLog (p i))]
       simp only [pin]
     have h : c ≤ g.helmholtzFreeEnergy β := hc ⟨q, heq⟩
     rw [show g.helmholtzFreeEnergy β = -(1 / β) * Real.log
