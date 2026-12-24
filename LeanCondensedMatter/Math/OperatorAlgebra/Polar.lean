@@ -100,26 +100,24 @@ theorem exists_polarPartialIsometry (T : H →L[ℂ] H) :
     ⟨by dsimp [Q]; rw [← mul_assoc, hpartial], by simp [Q]⟩
   obtain ⟨hQ, hQeq⟩ := isStarProjection_iff_eq_starProjection_range.mp hproj
   letI : Q.range.HasOrthogonalProjection := hQ
-  have hclosure : C ≤ D.comap U.toLinearMap := by
-    refine R.topologicalClosure_minimal ?_ (T.range.isClosed_topologicalClosure.preimage U.continuous)
-    rintro z ⟨x, rfl⟩
-    change U (A x) ∈ D
-    rw [← mul_apply_eq_comp, hleft]
-    exact T.range.le_topologicalClosure (LinearMap.mem_range_self T.toLinearMap x)
+  have hmap : R.map U.toLinearMap = T.range := by
+    rw [← LinearMap.range_comp]
+    change (U * A).range = T.range
+    rw [hleft]
+  have hup : U * C.starProjection = U := by rw [← hUU, ← mul_assoc, hpartial]
+  have hQT : Q * T = T := by rw [← hleft, ← mul_assoc, hpartial]
   have hR : Q.range = D := by
-    apply le_antisymm
-    · rintro z ⟨x, rfl⟩
-      have hup : U * C.starProjection = U := by rw [← hUU, ← mul_assoc, hpartial]
-      change U (star U x) ∈ D
-      rw [← hup, mul_apply_eq_comp]
-      exact hclosure (C.starProjection_apply_mem _)
-    · apply T.range.topologicalClosure_minimal
-      · rintro z ⟨x, rfl⟩
-        refine ⟨T x, ?_⟩
-        change (U * star U) (T x) = T x
-        rw [← mul_apply_eq_comp, ← hleft, ← mul_assoc, hpartial]
-      · rw [← Q.range.orthogonal_orthogonal]
-        exact Submodule.isClosed_orthogonal _
+    refine le_antisymm ?_ (T.range.topologicalClosure_minimal ?_ ?_)
+    · calc
+        Q.range ≤ U.range := LinearMap.range_comp_le_range (star U).toLinearMap U.toLinearMap
+        _ = C.map U.toLinearMap := by
+          rw [← C.range_starProjection, ← LinearMap.range_comp]
+          exact congrArg (fun F : H →L[ℂ] H => F.range) hup.symm
+        _ ≤ D := by simpa only [hmap] using R.topologicalClosure_map U
+    · rw [← hQT]
+      exact LinearMap.range_comp_le_range T.toLinearMap Q.toLinearMap
+    · rw [← Q.range.orthogonal_orthogonal]
+      exact Submodule.isClosed_orthogonal _
   exact ⟨U, hpartial, hleft, hright, hcontract, hUU,
     hQeq.trans (Submodule.starProjection_inj.mpr hR)⟩
 
