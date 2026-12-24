@@ -2849,7 +2849,7 @@
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridResponse",
         "LeanCondensedMatter.Transport.Disorder.SCBA",
-        "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace"
+        "LeanCondensedMatter.Transport.Disorder.Streda"
       ],
       "externalImportCount": 0
     },
@@ -3634,6 +3634,7 @@
         "LeanCondensedMatter.QuantumTheory.TwoBand",
         "LeanCondensedMatter.Transport.Core.ConductivityTensor",
         "LeanCondensedMatter.Transport.Topology",
+        "LeanCondensedMatter.Transport.Topology.PeriodicFrame",
         "LeanCondensedMatter.Transport.Topology.TimeReversal"
       ],
       "externalImportCount": 20
@@ -3723,6 +3724,14 @@
         "LeanCondensedMatter.Transport.Core.FiniteResponseParameters"
       ],
       "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Models.RashbaExchange.EdgeSpinDensity",
+      "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/EdgeSpinDensity.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping"
+      ],
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange.FiniteMomentumSpinResponse",
@@ -3945,6 +3954,7 @@
         "LeanCondensedMatter.Models.RashbaExchange.Bastin.ResponseBridge",
         "LeanCondensedMatter.Models.RashbaExchange.BenchmarkFock",
         "LeanCondensedMatter.Models.RashbaExchange.Current",
+        "LeanCondensedMatter.Models.RashbaExchange.EdgeSpinDensity",
         "LeanCondensedMatter.Models.RashbaExchange.ForceReciprocity",
         "LeanCondensedMatter.Models.RashbaExchange.IsotropicFermiShell",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
@@ -7346,7 +7356,7 @@
       "imports": [
         "LeanCondensedMatter.Transport.Disorder.QuantumKinetics"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.Finite",
@@ -7449,6 +7459,15 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.Transport.Disorder.Streda",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/Streda.lean",
+      "imports": [
+        "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace",
+        "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Transport.Disorder.TMatrix",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/TMatrix.lean",
       "imports": [],
@@ -7480,6 +7499,7 @@
         "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.SCBA",
+        "LeanCondensedMatter.Transport.Disorder.Streda",
         "LeanCondensedMatter.Transport.Disorder.TMatrix",
         "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace"
       ],
@@ -7719,6 +7739,15 @@
         "LeanCondensedMatter.Transport.Streda.TraceSpectral"
       ],
       "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Transport.Topology.PeriodicFrame",
+      "sourceFile": "LeanCondensedMatter/Transport/Topology/PeriodicFrame.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral",
+        "LeanCondensedMatter.Transport.Topology"
+      ],
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Transport.Topology.TimeReversal",
