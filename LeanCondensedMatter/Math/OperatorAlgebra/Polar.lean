@@ -109,13 +109,13 @@ theorem exists_polarPartialIsometry (T : H →L[ℂ] H) :
   have hR : Q.range = D := by
     refine le_antisymm ?_ (T.range.topologicalClosure_minimal ?_ ?_)
     · calc
-        Q.range ≤ U.range := LinearMap.range_comp_le_range _ _
+        Q.range ≤ U.range := LinearMap.range_comp_le_range (star U).toLinearMap U.toLinearMap
         _ = C.map U.toLinearMap := by
           rw [← C.range_starProjection, ← LinearMap.range_comp]
-          exact congrArg ContinuousLinearMap.range hup.symm
-        _ ≤ D := hmap ▸ R.topologicalClosure_map U
+          exact congrArg (fun F : H →L[ℂ] H => F.range) hup.symm
+        _ ≤ D := by simpa only [hmap] using R.topologicalClosure_map U
     · rw [← hQT]
-      exact LinearMap.range_comp_le_range _ _
+      exact LinearMap.range_comp_le_range T.toLinearMap Q.toLinearMap
     · rw [← Q.range.orthogonal_orthogonal]
       exact Submodule.isClosed_orthogonal _
   exact ⟨U, hpartial, hleft, hright, hcontract, hUU,
