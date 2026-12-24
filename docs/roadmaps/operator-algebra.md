@@ -16,7 +16,7 @@ products; Hilbert-space orthogonal projections also require self-adjointness.
 
 [`ScalarExchange.qCommutator`](../../LeanCondensedMatter/Math/Algebra/QCommutator.lean)
 is `AB − ζ BA` in an associative algebra over a commutative ring. At `ζ = 1`
-it gives Mathlib's ordinary Lie bracket. The [Fock exchange algebra](../../LeanCondensedMatter/SecondQuantization/Common/Algebra/ExchangeAlgebra.lean)
+it gives Mathlib's ordinary Lie bracket. The [exchange algebra](../../LeanCondensedMatter/SecondQuantization/Common/Algebra/ExchangeAlgebra.lean)
 uses `Statistics.zetaInt` over ℂ to select the commutator or anticommutator.
 For [labelled ladder operators](../../LeanCondensedMatter/SecondQuantization/Common/Algebra/LadderExchange.lean),
 the reverse mixed bracket is −ζ times the forward one with labels swapped; no separate exchange axiom is needed.

@@ -295,7 +295,7 @@ using a zero-consumer signal as grounds for changing its retention.
   is a nonzero bounded operator.
 - `QuantumTheory.Models.MassiveDirac.continuumBornPauliGreenDenominator_retarded_mul_advanced_radial_eq` —
   The radial Cartesian Born denominators multiply to the canonical real weak-Born RA product.
-- `QuantumTheory.Models.MassiveDirac.finiteBroadeningSameSide_integrable_and_integral_eq_endpoint` —
+- `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.sameSide_integrable_and_integral_eq_endpoint` —
   The finite-broadening bare-source same-side radial integrand is integrable and evaluates to the
   canonical endpoint.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialIntegrand_xy_eq_denominatorForm` —
@@ -618,7 +618,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.norm_radialInterbandCurrentAmplitude_le` — Momentum-uniform interband amplitude bound including zero energy.
 - `QuantumTheory.Models.MassiveDirac.norm_radialSpectatorResolvent_le_inv_margin` — Uniform spectral-margin bound for the spectator resolvent on either spectral side.
 - `QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonGreenOperator` — Finite-width adjoint relation between the retarded and advanced Green operators.
-- `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenance_disorder_zero` — Joint one-sided limit of the two rung-solved components, consumed by the noncrossing conductivity classification.
+- `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_hallMomentumTerms` — Joint one-sided limit of the two rung-solved components, consumed by the noncrossing conductivity classification.
 - `QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map` — Identifies the full Born distribution after merging degenerate eigenvalue labels, not just its mean.
 - `QuantumTheory.Observable.integral_spectralMeasure` — Identifies the scalar spectral integral of a continuous test function with the density-state expectation of its continuous functional calculus.
 - `QuantumTheory.Observable.measurementExpectation_eq_discrete` — Connects the general spectral mean to the finite eigenbasis measurement via integration against the pushed-forward distribution.
@@ -858,7 +858,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum` — The finite positive-time transition sum separates the occupied initial mode from the unoccupied final mode before Fourier integration.
 - `SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt` — The strictly ordered connected free bubble fixes the overall minus sign and the opposite orientations of the two propagators.
 - `SecondQuantization.Fermionic.connectedSourceDysonCoefficient_eq_topPartitionFiber` — Selects the top partition in the vacuum-free Wick sum, including the empty external sector without asserting a one-block cumulant.
-- `SecondQuantization.Fermionic.sourceVertexProduct_eq_pairedObservableProduct` — Stable block order makes exchange of the two even events sign-free, including at coincident times.
 - `SecondQuantization.Fermionic.externalPartitionOrderSign_eq_of_blockOrder` — Even source blocks make the regrouping parity independent of block order on an arbitrary external subset.
 - `SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree` — Identifies the partition source sign with the physical graph sign for vacuum-free Wick diagrams by matching occupied external slots.
 - `SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_separated` — Order separation together with even block sizes forces positive source sign; interleaved even blocks need not have positive sign.
@@ -1277,12 +1276,8 @@ using a zero-consumer signal as grounds for changing its retention.
 
 ## Other retained API contracts (outside theorem audit)
 
-These structural interfaces are worth retaining, but they are not independent proof declarations
-for theorem-audit suppression. Lean compiles proof-valued structure-field projections as
-`kind = theorem`; `TheoremCatalog.lean` deliberately excludes those projections from its theorem
-audit. The definitions listed here also lie outside that audit.
+These definitions lie outside the theorem audit.
 
-- **`QuantumTheory.Transport.FiniteDisorderEnsemble.probability_sum`** — structure-field normalization of the finite disorder ensemble: all configuration probability weights sum to one.
 - **`Combinatorics.Pairing.eraseZeroPairEmbedding`** — canonical embedding of the smaller pairing's ordered pair positions into the ambient pairing; unlike a caller-specific cast it preserves the pair index abstraction.
 - **`Combinatorics.Pairing.eraseZeroOrderIso`** — canonical strictly increasing equivalence between surviving positions and the smaller finite index type after removing zero and its partner.
 - **`Combinatorics.Pairing.eraseZeroPair`** — canonical pairing obtained from restricting a fixed-point-free involution away from position zero and its partner, the recursive datum of the first-pair decomposition.

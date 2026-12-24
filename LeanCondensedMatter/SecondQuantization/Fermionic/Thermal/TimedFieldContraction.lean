@@ -41,7 +41,7 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
   refine (Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator (fermionEnergy ξ) β
     (C.energyShift ξ) (Statistics.fermion.zetaInt : ℂ) (FieldLabel.exchangeValue .fermion C D)
     (bareExternalFieldOperator C) (bareExternalFieldOperator D) ?_
-    (ExchangeAlgebra.qCommutator_ladderOperator .fermion (Occupation Mode) C D) ?_).trans ?_
+    (exchangeAlgebra.qCommutator_ladderOperator C D) ?_).trans ?_
   · rw [mul_comm (C.energyShift ξ)]
     exact externalFieldOperator_eq_smul_bare ξ (-β) C
   · simpa [Statistics.zetaInt_fermion] using

@@ -1,10 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
-import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity
-import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryIntegral
-import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundary
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningProvenance
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
@@ -56,22 +53,14 @@ open Filter QuantumTheory.Transport
 /-- Physical conductivity normalization of the two concrete ordered-`xy` rung/solved provenance
 terms. Component `0` remains the `r_y Γ_x` contribution and component `1` remains the
 `r_x Γ_y` contribution. -/
-theorem tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenanceConductivity_disorder_zero
+theorem FiniteCutoffBornDyson.tendsto_hallConductivityTerms
     (e v m probeEnergy hbar pMax : ℝ)
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
-      (fun disorderStrength : ℝ =>
-        let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
-        let pref : ℂ :=
-          (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ)
-        let solved := finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary
-          v m probeEnergy disorderStrength hbar pMax
-        let rung := finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
-          v m probeEnergy disorderStrength hbar pMax
-        let normalization : ℂ := ((bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ) : ℂ)
-        (![(normalization * ((-2 : ℂ) * q ^ 2 * pref⁻¹ * (rung 1 * solved 0))), (normalization * ((-2 : ℂ) * q ^ 2 * pref⁻¹ * (rung 0 * solved 1)))] : Fin 2 → ℂ))
+      (fun W => (bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℂ) •
+        FiniteCutoffBornDyson.hallMomentumTerms e v m probeEnergy W hbar pMax)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
         ((![(((-e ^ 2 * probeEnergy * m /
@@ -79,7 +68,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenanceCondu
             (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ))] : Fin 2 → ℂ))) := by
   have hhbarNe : hbar ≠ 0 := ne_of_gt hhbar
   have hraw :=
-    tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenance_disorder_zero
+    FiniteCutoffBornDyson.tendsto_hallMomentumTerms
       e v m probeEnergy hbar pMax hvelocity hhbarNe hmetal hcutoff
   let normalization : ℂ := ((bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ) : ℂ)
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
@@ -100,7 +89,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenanceCondu
         bastinStredaTraceConductivityPrefactor, momentumMeasurePrefactor] <;>
       field_simp [hhbarNe, hden, Real.pi_ne_zero] <;> ring
   rw [htarget] at hnormalized
-  simpa [Matrix.cons_val_zero, Matrix.cons_val_one, normalization] using hnormalized
+  exact hnormalized
 
 /-- The physically normalized concrete provenance vector partitions the Ado Eq. (12) mechanisms
 from I. A. Ado et al., *EPL* **111**, 37004 (2015),

@@ -429,43 +429,13 @@ vertex has the same time. The four-field order is obtained by expanding the
 two composite events, not by treating a bilinear as an odd field.
 -/
 
-/-- The four external times of two bilinears in fixed creation-annihilation order. -/
-def pairedExternalTimes (τ τ' : ℝ) : Fin 4 → ℝ :=
-  fun e => if e.val < 2 then τ else τ'
-
 /-- Assign each elementary external leg to its time-local bilinear. -/
-private def pairedExternalOwner (e : Fin 4) : Fin 2 :=
+def pairedExternalOwner (e : Fin 4) : Fin 2 :=
   if e.val < 2 then 0 else 1
 
-private theorem monotone_pairedExternalOwner : Monotone pairedExternalOwner := by
-  exact show ∀ a b : Fin 4, a ≤ b → pairedExternalOwner a ≤ pairedExternalOwner b by decide
-
-private theorem pairedExternalTimes_eq_comp (τ τ' : ℝ) :
-    pairedExternalTimes τ τ' = twoPointExternalTimes τ τ' ∘ pairedExternalOwner := by
-  funext e
-  by_cases h : e.val < 2 <;> simp [pairedExternalTimes, pairedExternalOwner, h]
-
-/-- Expand a composite external event into its two fixed elementary events;
-interaction events remain single full vertices. -/
-def pairedExternalEventBlock {n : ℕ} :
-    (Fin 2 ⊕ Fin n) → List ((Fin 4 ⊕ Fin n))
-  | .inl e => if e = 0 then [.inl 0, .inl 1] else [.inl 2, .inl 3]
-  | .inr v => [.inr v]
-
-/-- Two bilinear insertions are the two-leg specialization of stable ordering
-of contiguous time-local blocks. -/
-theorem stableEventOrder_paired {n : ℕ}
-    (τ τ' : ℝ) (σ : Fin n → ℝ) :
-    stableEventOrder (m := 4) (pairedExternalTimes τ τ') σ =
-      (stableEventOrder (m := 2)
-        (fun e => if e = 0 then τ else τ') σ).flatMap pairedExternalEventBlock := by
-  rw [pairedExternalTimes_eq_comp, stableEventOrder_expandSourceEvent
-    pairedExternalOwner monotone_pairedExternalOwner]
-  congr 1
-  funext e
-  rcases e with a | v
-  · fin_cases a <;> rfl
-  · rfl
+/-- The four external times of two bilinears in fixed creation-annihilation order. -/
+def pairedExternalTimes (τ τ' : ℝ) : Fin 4 → ℝ :=
+  twoPointExternalTimes τ τ' ∘ pairedExternalOwner
 
 /-- Time-local composite sources of even fermionic parity have no overall
 exchange sign. A monotone owner map describes consecutive external blocks;
@@ -499,16 +469,6 @@ theorem legOrderPerm_sign_of_even_blocks
   change (-1 : ℤˣ) ^ (∑ a : Fin (2 * E), ∑ b : Fin (2 * E),
     if a.val < b.val ∧ time (owner a) < time (owner b) then 1 else 0) = _
   rw [Int.units_pow_eq_pow_mod_two (-1 : ℤˣ) _, Nat.mod_eq_zero_of_dvd hdiv, pow_zero]
-
-/-- Bilinear insertions are the two-block specialization of even-source parity. -/
-theorem legOrderPerm_sign_paired
-    {n : ℕ} (τ τ' : ℝ) (σ : Fin n → ℝ) :
-    Equiv.Perm.sign (legOrderPerm (r := r)
-      (E := 2) (pairedExternalTimes τ τ') σ) = 1 := by
-  rw [pairedExternalTimes_eq_comp]
-  exact legOrderPerm_sign_of_even_blocks (r := r)
-    (E := 2) pairedExternalOwner monotone_pairedExternalOwner
-    (by intro v; fin_cases v <;> decide) (twoPointExternalTimes τ τ') σ
 
 /-- At two external insertions, the full atomic permutation reverses sign
 exactly when the two external fields are exchanged. Interaction times,

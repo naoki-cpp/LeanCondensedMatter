@@ -271,7 +271,7 @@ theorem coeff_taylorSeries_peierlsThermalResponse_eq_sum_preconnected
       (∫ t in (0 : ℝ)..β, w t *
         ∑ p : (Mode × Mode) × (Mode × Mode), (a p.1.1 p.1.2 * c p.2.1 p.2.2) *
           ∑ D : VacuumFreeFixedWickDiagram Mode r 2 n (pairedObservableExternalLabels p),
-            if (D.1.1.vertexGraph.map (Sum.map observablePairOwner id)).Preconnected then
+            if (D.1.1.vertexGraph.map (Sum.map Common.pairedExternalOwner id)).Preconnected then
               D.1.1.dysonAmplitude (fun i => ε i - μ) β g (Common.pairedExternalTimes t 0)
             else 0) +
       PowerSeries.coeff n (normalizedWeightedSourceDysonSeries (E := 1) ε β μ g

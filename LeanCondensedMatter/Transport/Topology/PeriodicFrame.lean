@@ -8,9 +8,10 @@ set_option linter.style.header false
 /-! # The Chern obstruction to a periodic Bloch frame
 
 The curvature of a line projector described by a single normalized frame is the curl of
-its Berry connection. If the frame is periodic, the connection agrees on opposite edges
-and its curvature integrates to zero. This is the necessity direction of the frame
-criterion ([Monaco et al., Theorem 2.5(i)](https://arxiv.org/pdf/1612.09552#page=9)), not general Chern integrality.
+its Berry connection. Periodicity cancels opposite edges, as in the smooth Stokes step
+in [Monaco et al., Eq. (7.5)](https://arxiv.org/pdf/1612.09552#page=37). This gives the
+smooth rank-one necessity of [Theorem 2.5(i)](https://arxiv.org/pdf/1612.09552#page=9),
+not general Chern integrality.
 -/
 
 namespace QuantumTheory.Transport.Topology.PeriodicBlochProjector
@@ -131,33 +132,30 @@ theorem chernIntegral_eq_zero_of_periodicFrame
   have hB : ContDiff ℝ 1 B := frameConnection_contDiff ψ hψ _
   have hg : Continuous g := (hA.continuous_fderiv (by norm_num)).clm_apply continuous_const
   have hf : Continuous f := (hB.continuous_fderiv (by norm_num)).clm_apply continuous_const
-  have hg0 : (∫ k in Ico a b ×ˢ Ico c d, g k) = 0 := by
-    rw [setIntegral_prod_Ico_eq_boundary_snd (f := A) hab hcd hg.continuousOn
-      (fun x _ y _ => (hA.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt y
-        ((hasDerivAt_const y x).prodMk (hasDerivAt_id y)))]
-    have h (x : ℝ) : A (x, d) = A (x, c) := by
-      simpa [A, show (⟨(0, d - c), hy⟩ : Lrect) +ᵥ ((x, c) : ℝ × ℝ) = (x, d) by
-        change (0 + x, (d - c) + c) = (x, d)
-        simp] using frameConnection_periodic ψ hper (1, 0) ⟨(0, d - c), hy⟩ (x, c)
-    simp [h]
-  have hf0 : (∫ k in Ico a b ×ˢ Ico c d, f k) = 0 := by
-    rw [setIntegral_prod_Ico_eq_boundary_fst (f := B) hab hcd hf.continuousOn
-      (fun x _ y _ => by
-        exact (hB.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt x
-          ((hasDerivAt_id x).prodMk (hasDerivAt_const x y)))]
-    have h (y : ℝ) : B (b, y) = B (a, y) := by
-      simpa [B, show (⟨(b - a, 0), hx⟩ : Lrect) +ᵥ ((a, y) : ℝ × ℝ) = (b, y) by
-        change ((b - a) + a, 0 + y) = (b, y)
-        simp] using frameConnection_periodic ψ hper (0, 1) ⟨(b - a, 0), hx⟩ (a, y)
-    simp [h]
-  have hgi {j : ℝ × ℝ → ℝ} (hj : Continuous j) : IntegrableOn j (Ico a b ×ˢ Ico c d) :=
-    (hj.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
-      (prod_mono Ico_subset_Icc_self Ico_subset_Icc_self)
+  have hAface (x : ℝ) : A (x, d) = A (x, c) := by
+    simpa [A, show (⟨(0, d - c), hy⟩ : Lrect) +ᵥ ((x, c) : ℝ × ℝ) = (x, d) by
+      change (0 + x, (d - c) + c) = (x, d)
+      simp] using frameConnection_periodic ψ hper (1, 0) ⟨(0, d - c), hy⟩ (x, c)
+  have hBface (y : ℝ) : B (b, y) = B (a, y) := by
+    simpa [B, show (⟨(b - a, 0), hx⟩ : Lrect) +ᵥ ((a, y) : ℝ × ℝ) = (b, y) by
+      change ((b - a) + a, 0 + y) = (b, y)
+      simp] using frameConnection_periodic ψ hper (0, 1) ⟨(b - a, 0), hx⟩ (a, y)
+  have hbder (x y : ℝ) : HasDerivAt (B ∘ fun t : ℝ => (t, y)) (f (x, y)) x := by
+    exact (hB.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt x
+      ((hasDerivAt_id x).prodMk (hasDerivAt_const x y))
+  have hader (x y : ℝ) : HasDerivAt (A ∘ fun t : ℝ => (x, t)) (g (x, y)) y := by
+    exact (hA.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt y
+      ((hasDerivAt_const y x).prodMk (hasDerivAt_id y))
+  have hboundary := setIntegral_prod_Ico_deriv_add_eq_boundary
+    (A := B) (B := fun k => -A k) (f := f) (g := fun k => -g k) hab hcd
+    hf.continuousOn hg.neg.continuousOn
+    (fun x _ y _ => hbder x y) (fun x _ y _ => (hader x y).neg)
   unfold chernIntegral
   simp_rw [fun k => Q.berryCurvature_eq_frameCurl ψ hψ hnorm hQ k (1, 0) (0, 1)]
   change -(∫ k in Ico a b ×ˢ Ico c d, f k - g k) / (2 * Real.pi) = 0
-  rw [integral_sub (hgi hf) (hgi hg), hf0, hg0]
-  simp
+  simp only [sub_eq_add_neg]
+  rw [hboundary]
+  simp [hAface, hBface]
 
 end
 end QuantumTheory.Transport.Topology.PeriodicBlochProjector

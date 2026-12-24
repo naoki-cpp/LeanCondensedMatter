@@ -1,9 +1,9 @@
-import LeanCondensedMatter.Math.OperatorTheory.MatrixInverse
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral
+import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningProvenance
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
@@ -17,8 +17,8 @@ set_option linter.style.header false
 
 After taking the fixed-disorder zero-broadening boundary, the scaled longitudinal response
 and the ordered transverse response have finite one-sided weak-disorder limits. The former
-uses the longitudinal ladder action and same-side endpoint limit; the latter retains the
-first nonvanishing transverse ladder coefficient. The cutoff remains fixed beyond the
+uses the longitudinal ladder action and same-side endpoint limit; the latter sums the
+two ordered ladder contributions. The cutoff remains fixed beyond the
 metallic shell, and conductivity normalization remains downstream.
 -/
 
@@ -51,15 +51,13 @@ theorem tendsto_disorder_mul_momentum_integral
   let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
   have hmeasure : (momentumMeasurePrefactor hbar : ℂ) ≠ 0 := by
     exact_mod_cast (momentumMeasurePrefactor_pos hbar hhbar).ne'
-  have hRR := tendsto_disorderStrength_mul_zeroBroadeningSameSideRadialEndpoint_disorder_zero
-    .retarded v m probeEnergy hbar pMax hmetal hcutoff
-  have hAA := tendsto_disorderStrength_mul_zeroBroadeningSameSideRadialEndpoint_disorder_zero
-    .advanced v m probeEnergy hbar pMax hmetal hcutoff
+  have same (side : SpectralSide) := tendsto_disorder_mul_sameSideBoundary
+    side v m probeEnergy hbar pMax hmetal hcutoff
   have haction :=
     tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroadeningBoundary_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
   have hTotal := (haction.const_mul (2 * q ^ 2 * measure⁻¹)).sub
-    ((hRR.add hAA).const_mul ((((2 * Real.pi : ℝ) : ℂ)) * q ^ 2))
+    (((same .retarded).add (same .advanced)).const_mul ((((2 * Real.pi : ℝ) : ℂ)) * q ^ 2))
   simp only [add_zero, mul_zero, sub_zero] at hTotal
   apply Tendsto.congr' ?_ (by simpa [q, measure] using hTotal)
   filter_upwards [self_mem_nhdsWithin] with disorderStrength hdisorder
@@ -91,46 +89,27 @@ theorem tendsto_orderedXY_momentumIntegral
         (((-16 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
           (probeEnergy ^ 2 + m ^ 2) /
           (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 : ℝ) : ℂ))) := by
-  let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
-  let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
-  have hmeasure : (momentumMeasurePrefactor hbar : ℂ) ≠ 0 := by
-    exact_mod_cast (momentumMeasurePrefactor_pos hbar hhbar).ne'
-  have haction :=
-    tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero
-      v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
-  have hscaled := haction.const_mul ((-2 : ℂ) * q ^ 2 * measure⁻¹)
+  have terms := tendsto_pi_nhds.mp
+    (tendsto_hallMomentumTerms e v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff)
+  have total := (terms 0).add (terms 1)
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at total
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by
     nlinarith [sq_pos_of_ne_zero (ne_of_gt hprobe), sq_nonneg m]
   have htarget :
-      ((-2 : ℂ) * q ^ 2 * measure⁻¹) *
-          (((4 * Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m *
-            (probeEnergy ^ 2 + m ^ 2) /
-            (v ^ 2 * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) =
+      ((-8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m /
+        (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ) +
+      ((-8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
+        (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 : ℝ) : ℂ) =
         (((-16 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
           (probeEnergy ^ 2 + m ^ 2) /
           (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 : ℝ) : ℂ)) := by
-    dsimp [q, measure]
-    unfold fullAngleMomentumMeasurePrefactor
     push_cast
-    field_simp [hvelocity, hmeasure, hden]
+    field_simp [hden]
     ring
-  rw [htarget] at hscaled
-  apply Tendsto.congr' ?_ hscaled
-  filter_upwards [self_mem_nhdsWithin] with disorderStrength hdisorder
-  have hdisorderC : (disorderStrength : ℂ) ≠ 0 := by
-    exact_mod_cast ne_of_gt hdisorder
-  unfold momentumBoundary
-  have hy (r : Fin 2 → ℂ) :
-      (Matrix.planarRotationBlock r).mulVec (inPlaneLadderSolvedVector r) 1 =
-        inPlaneLadderSolvedVector r 1 :=
-    Matrix.map_mulVec_inv_one_sub_of_map_eq_zero (Matrix.planarRotationBlock r) ![1, 0]
-      (LinearMap.proj (φ := fun _ => ℂ) 1) rfl
-  simp only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary, hy]
-  dsimp [q, measure]
-  unfold weightedMomentumMeasurePrefactor
-  push_cast
-  field_simp [hdisorderC, hmeasure]
+  rw [htarget] at total
+  simp_rw [momentumBoundary_snd_eq_rungSolvedProvenance]
+  exact total
 
 end FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder
 
