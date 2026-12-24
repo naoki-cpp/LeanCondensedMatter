@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral
-import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningWeakDisorder
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -17,68 +17,56 @@ The ordered `xy` zero-broadening endpoint is built from the transverse component
 in-plane ladder action. In the repository `Gᴿ Γ Gᴬ` orientation that component is exactly
 
 ```text
-r_y Γ_x + r_x Γ_y,
+r_y Γ_x + r_x Γ_y
 ```
 
-where `r` is the integrated current rung and `Γ` is the solved dressed-current vector. The canonical
-object remains `Matrix.planarRotationBlock` followed by `Matrix.mulVec`; this module only exposes theorem-level provenance expansions
-and their one-sided weak-disorder limits. No second public representation of the ladder action is
-introduced.
-
-The cutoff remains fixed beyond the metallic shell. Conductivity normalization, Hall projection,
-mechanism classification, crossed diagrams, ultraviolet removal, and simultaneous limits remain
-downstream.
+Here r is the integrated rung and Γ is the solved current vertex. Both terms share a prefactor. Their sum gives the ordered transverse momentum
+integral before conductivity normalization. Neither term alone identifies a
+scattering mechanism.
 -/
 
-namespace QuantumTheory.Models.MassiveDirac
+namespace QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson
 
 noncomputable section
 
 open Filter QuantumTheory.Transport
 
-/-- The completed ordered `xy` zero-broadening Středa momentum endpoint is exactly the sum of the
-two concrete products already present in the `y` component of the canonical in-plane ladder action.
-This records algebraic provenance only; it is not a scattering-mechanism decomposition. -/
-theorem FiniteCutoffBornDyson.momentumBoundary_snd_eq_rungSolvedProvenance
+/-- The two ordered xy contributions, from r_y Γ_x and r_x Γ_y respectively. -/
+def hallMomentumTerms (e v m probeEnergy disorderStrength hbar pMax : ℝ) : Fin 2 → ℂ :=
+  let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
+  let pref : ℂ :=
+    (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ)
+  let solved := finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary
+    v m probeEnergy disorderStrength hbar pMax
+  let rung := finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
+    v m probeEnergy disorderStrength hbar pMax
+  let scale := (-2 : ℂ) * q ^ 2 * pref⁻¹
+  ![scale * (rung 1 * solved 0), scale * (rung 0 * solved 1)]
+
+/-- Exact decomposition at arbitrary disorder, before taking any limit. -/
+theorem momentumBoundary_snd_eq_rungSolvedProvenance
     (e v m probeEnergy disorderStrength hbar pMax : ℝ) :
-    let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
-    let pref : ℂ :=
-      (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ)
-    let solved := finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary
-      v m probeEnergy disorderStrength hbar pMax
-    let rung := finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
-      v m probeEnergy disorderStrength hbar pMax
-    (FiniteCutoffBornDyson.momentumBoundary e v m probeEnergy disorderStrength hbar pMax).2 =
-      (-2 : ℂ) * q ^ 2 * pref⁻¹ * (rung 1 * solved 0) +
-        (-2 : ℂ) * q ^ 2 * pref⁻¹ * (rung 0 * solved 1) := by
-  simp [FiniteCutoffBornDyson.momentumBoundary,
-    Matrix.planarRotationBlock_mulVec_one]
+    (momentumBoundary e v m probeEnergy disorderStrength hbar pMax).2 =
+      hallMomentumTerms e v m probeEnergy disorderStrength hbar pMax 0 +
+      hallMomentumTerms e v m probeEnergy disorderStrength hbar pMax 1 := by
+  simp [momentumBoundary, hallMomentumTerms, Matrix.planarRotationBlock_mulVec_one]
   ring
 
-/-- The two concrete products in the ordered-`xy` ladder-action expansion have a joint finite
-one-sided weak-disorder limit. The temporary vector is only a theorem-level packaging of the two
-provenance terms: component `0` is `r_y Γ_x`, component `1` is `r_x Γ_y`. -/
-theorem tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenance_disorder_zero
+/-- Joint weak-disorder limit of the two ordered xy contributions. -/
+theorem tendsto_hallMomentumTerms
     (e v m probeEnergy hbar pMax : ℝ)
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
-      (fun disorderStrength : ℝ =>
-        let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
-        let pref : ℂ :=
-          (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ)
-        let solved := finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary
-          v m probeEnergy disorderStrength hbar pMax
-        let rung := finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
-          v m probeEnergy disorderStrength hbar pMax
-        (![((-2 : ℂ) * q ^ 2 * pref⁻¹ * (rung 1 * solved 0)), ((-2 : ℂ) * q ^ 2 * pref⁻¹ * (rung 0 * solved 1))] : Fin 2 → ℂ))
+      (fun W => hallMomentumTerms e v m probeEnergy W hbar pMax)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
         ((![(((-8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m /
             (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)), (((-8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
             (probeEnergy ^ 2 - m ^ 2) /
             (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 : ℝ) : ℂ))] : Fin 2 → ℂ))) := by
+  unfold hallMomentumTerms
   let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
   let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
   have hmeasureReal : momentumMeasurePrefactor hbar ≠ 0 :=
@@ -160,4 +148,4 @@ theorem tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenance_diso
 
 end
 
-end QuantumTheory.Models.MassiveDirac
+end QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson
