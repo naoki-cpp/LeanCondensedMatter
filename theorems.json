@@ -160251,7 +160251,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.projector_neg_mass_halfShift",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.zero_mem_spectrum_iff_energySq_eq_zero"
     ],
     "dependencies": [
@@ -160262,10 +160261,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.projector_neg_mass_halfShift",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.zero_mem_spectrum_iff_energySq_eq_zero"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160317,7 +160315,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.energy_at_M"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -160856,6 +160856,7 @@
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.energySq_nonneg",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.energy_at_M",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.eq_zero_or_pi_of_sin_eq_zero"
     ],
     "crossModuleDirectWrapper": false,
@@ -198303,7 +198304,6 @@
     "dependents": [
       "QuantumTheory.commute_gibbsState_op",
       "QuantumTheory.gibbsOp_fixed_of_hamiltonian_fixed",
-      "QuantumTheory.gibbsOp_mul",
       "QuantumTheory.gibbsOp_zero",
       "SecondQuantization.Common.analyticConnectedTwoInsertionTrace_zero_eq_finiteComplexTimeConnectedTrace",
       "SecondQuantization.Common.finiteComplexGibbsFunctional_eq_gibbs_expectation",
@@ -198317,7 +198317,6 @@
     "compiledConsumers": [
       "QuantumTheory.commute_gibbsState_op",
       "QuantumTheory.gibbsOp_fixed_of_hamiltonian_fixed",
-      "QuantumTheory.gibbsOp_mul",
       "QuantumTheory.gibbsOp_zero",
       "SecondQuantization.Common.analyticConnectedTwoInsertionTrace_zero_eq_finiteComplexTimeConnectedTrace",
       "SecondQuantization.Common.finiteComplexGibbsFunctional_eq_gibbs_expectation",
@@ -198325,7 +198324,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_exp",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -198533,9 +198532,7 @@
       "QuantumTheory.gibbsOp_ne_zero",
       "SecondQuantization.Common.analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation"
     ],
-    "dependencies": [
-      "QuantumTheory.gibbsOp_eq_exp"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -226392,12 +226389,11 @@
     "dependents": [
       "SecondQuantization.Common.completedFiniteHilbertEquiv_basisState",
       "SecondQuantization.Common.finiteHilbertOperator_basisState",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_oneParticle_basis",
       "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "SecondQuantization.Fermionic.Lattice.exists_unitary_sitePermutation",
       "SecondQuantization.Fermionic.Transport.gibbsState_eq_finiteGrandCanonicalGibbsDensityOperator",
       "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.norm_finiteHilbertEquiv_one",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_exteriorBasis",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse.0.SecondQuantization.Fermionic.Transport.peierlsEnergyCoordinates_apply_basis_of_eigenvalue"
     ],
     "dependencies": [],
@@ -226406,15 +226402,14 @@
     "compiledConsumers": [
       "SecondQuantization.Common.completedFiniteHilbertEquiv_basisState",
       "SecondQuantization.Common.finiteHilbertOperator_basisState",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_oneParticle_basis",
       "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "SecondQuantization.Fermionic.Lattice.exists_unitary_sitePermutation",
       "SecondQuantization.Fermionic.Transport.gibbsState_eq_finiteGrandCanonicalGibbsDensityOperator",
       "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.norm_finiteHilbertEquiv_one",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_exteriorBasis",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse.0.SecondQuantization.Fermionic.Transport.peierlsEnergyCoordinates_apply_basis_of_eigenvalue"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -236386,7 +236381,7 @@
       "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.AlgebraicFock.occupationEquiv_symm_exteriorBasis"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_exteriorBasis"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -236440,9 +236435,8 @@
       "SecondQuantization.Fermionic.boundedOneBodyMatrixUnit_apply_singleton"
     ],
     "dependencies": [
-      "SecondQuantization.Common.finiteHilbertFockEquiv_basisState",
       "SecondQuantization.Fermionic.AlgebraicFock.exteriorBasis_singleton",
-      "SecondQuantization.Fermionic.AlgebraicFock.occupationEquiv_symm_exteriorBasis"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_exteriorBasis"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -238213,11 +238207,14 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
+    "soleCompiledConsumerPrivate": true,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -238230,9 +238227,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_map_of_basis",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_oneParticle_basis",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.norm_finiteHilbertEquiv_one"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_exteriorBasis"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.AlgebraicFock.occupationEquiv_basisState"
@@ -238240,11 +238235,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_map_of_basis",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_oneParticle_basis",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.norm_finiteHilbertEquiv_one"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_exteriorBasis"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -297849,6 +297842,65 @@
   },
   {
     "terminal": false,
+    "statement": "∀ m < 2, √(QuantumTheory.Models.QWZ.energySq m (Real.pi, Real.pi)) = 2 - m",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.energy_at_M",
+    "module": "LeanCondensedMatter.Models.QWZ",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 1,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.QWZ.hasFDerivAt_transverse_at_M",
+      "QuantumTheory.Models.QWZ.northChart_singular_iff"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.hasFDerivAt_transverse_at_M",
+      "QuantumTheory.Models.QWZ.northChart_singular_iff"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ (m : ℝ) (k : ℝ × ℝ),\n  QuantumTheory.Models.QWZ.energySq (-m) (QuantumTheory.Models.QWZ.halfShift✝ k) = QuantumTheory.Models.QWZ.energySq m k",
     "standardAxioms": [
       "Classical.choice",
@@ -297875,6 +297927,7 @@
     "dependents": [
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_southY",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.lower_eq_southCurl",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.projector_neg_mass_halfShift",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.south_square",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.south_via_north"
     ],
@@ -297884,10 +297937,11 @@
     "compiledConsumers": [
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_southY",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.lower_eq_southCurl",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.projector_neg_mass_halfShift",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.south_square",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.south_via_north"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -299368,7 +299422,7 @@
       "QuantumTheory.Models.QWZ.chernIntegral_neg_mass"
     ],
     "dependencies": [
-      "QuantumTheory.Models.QWZ.hamiltonian_sq",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.energy_halfShift",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hamiltonian_neg_mass_halfShift"
     ],
     "crossModuleDirectWrapper": false,
@@ -308175,6 +308229,61 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Mode : Type u_1} {V : Type u_2} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (b : Module.Basis Mode ℂ V) (n : SecondQuantization.Fermionic.Occupation Mode),\n  (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv b) (b.ExteriorAlgebra n) =\n    SecondQuantization.Common.finiteHilbertBasisState n",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_exteriorBasis",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_map_of_basis",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_oneParticle_basis",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.norm_finiteHilbertEquiv_one"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.finiteHilbertFockEquiv_basisState",
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationEquiv_symm_exteriorBasis"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_map_of_basis",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_oneParticle_basis",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.norm_finiteHilbertEquiv_one"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {H : Type u_2} [inst_2 : NormedAddCommGroup H]\n  [inst_3 : InnerProductSpace ℂ H] (b : OrthonormalBasis Mode ℂ H) (v : H)\n  (x y : SecondQuantization.Fermionic.AlgebraicFock H),\n  inner ℂ\n      ((SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv b.toBasis)\n        (((SecondQuantization.Fermionic.AlgebraicFock.create H) v) x))\n      ((SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv b.toBasis) y) =\n    inner ℂ ((SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv b.toBasis) x)\n      ((SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv b.toBasis)\n        (((SecondQuantization.Fermionic.AlgebraicFock.annihilate H) v) y))",
     "standardAxioms": [
       "Classical.choice",
@@ -308256,9 +308365,8 @@
       "SecondQuantization.Fermionic.AlgebraicFock.inner_finiteHilbertEquiv_oneParticle"
     ],
     "dependencies": [
-      "SecondQuantization.Common.finiteHilbertFockEquiv_basisState",
       "SecondQuantization.Fermionic.AlgebraicFock.exteriorBasis_empty",
-      "SecondQuantization.Fermionic.AlgebraicFock.occupationEquiv_symm_exteriorBasis"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_exteriorBasis"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
