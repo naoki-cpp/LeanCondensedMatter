@@ -6,6 +6,16 @@ Annotated reference list. One entry per source: full citation, what it is used f
 
 ### Centrosymmetric orbital and spin relaxation
 
+- **Seungyun Han, Hyun-Woo Lee, and Kyoung-Whan Kim.** [Orbital Dynamics in
+  Centrosymmetric Systems](https://doi.org/10.1103/PhysRevLett.128.176601).
+  *Physical Review Letters* **128**, 176601 (2022).
+  - **Project use:** [Eqs. (1)–(2)](https://arxiv.org/pdf/2112.04659) motivate the
+    spinless Cartesian p-shell decomposition and the coherent conversion of
+    orbital angular momentum into orbital angular position.
+  - **Normalization:** The Lean quadrupole is the traceless half-anticommutator
+    in dimensionless units. An off-diagonal OAP in the paper is twice this
+    quadrupole for ℏ = 1. The finite matrix statements require no collision model.
+
 - **Jeonghun Sohn, Jongjun M. Lee, and Hyun-Woo Lee.** “Dyakonov-Perel-like Orbital and Spin
   Relaxations in Centrosymmetric Systems.” *Physical Review Letters* **132**, 246301 (2024).
   DOI: [10.1103/PhysRevLett.132.246301](https://doi.org/10.1103/PhysRevLett.132.246301).

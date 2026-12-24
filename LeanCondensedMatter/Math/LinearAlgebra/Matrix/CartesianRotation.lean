@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Ring.Commute
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import LeanCondensedMatter.Math.Analysis.ODE
@@ -5,6 +6,7 @@ import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
@@ -76,6 +78,28 @@ theorem crossProduct_matrix_cube {R : Type*} [CommRing R]
   rw [crossProduct_matrix_mul, ha, one_smul, mul_sub, mul_one,
     mul_vecMulVec, LinearMap.toMatrix'_mulVec, cross_self, zero_vecMulVec, zero_sub]
 
+/-- The quadratic Casimir for conjugation by Cartesian rotations, with
+skew generators. Over ℝ or ℂ it kills scalars and separates alternating
+from symmetric trace-free matrices without choosing bases in those spaces. -/
+theorem cartesianRotationGenerator_casimir {R : Type*} [CommRing R]
+    (A : Matrix (Fin 3) (Fin 3) R) :
+    (∑ i, ⁅cartesianRotationGenerator (R := R) i, ⁅cartesianRotationGenerator (R := R) i, A⁆⁆) =
+      (2 * A.trace) • (1 : Matrix (Fin 3) (Fin 3) R) - (4 : R) • A - (2 : R) • Aᵀ := by
+  let G := cartesianRotationGenerator (R := R)
+  have contract (X : Matrix (Fin 3) (Fin 3) R) :
+      (∑ i, G i * X * G i) = Xᵀ - X.trace • (1 : Matrix (Fin 3) (Fin 3) R) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [G, cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply,
+        Matrix.mul_apply, Matrix.trace, Fin.sum_univ_three] <;> ring
+  have squares : (∑ i, G i * G i) = (1 : Matrix (Fin 3) (Fin 3) R) - (3 : R) • 1 := by
+    simpa using contract 1
+  change (∑ i, ⁅G i, ⁅G i, A⁆⁆) = _
+  simp only [Ring.lie_def, mul_sub, sub_mul, ← mul_assoc (G _) (G _), ← mul_assoc (G _) A, mul_assoc A,
+    Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum, contract, squares]
+  simp only [Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one]
+  module
+
 /-- Rodrigues rotation, expressed directly as the polynomial of its infinitesimal
 generator. The axial projector is not an independent input. -/
 noncomputable def cartesianRotation (axis : Fin 3) (t : ℝ) :
@@ -111,8 +135,8 @@ theorem cartesianRotation_transpose (axis : Fin 3) (t : ℝ) :
     Matrix.transpose_mul, crossProduct_matrix_transpose, Real.sin_neg, Real.cos_neg, smul_neg, neg_smul]
 
 /-- Entrywise real/imaginary decomposition of a traceless skew-Hermitian
-Cartesian generator into the rotation and quadrupole sectors. This
-statement does not yet identify the two sectors as irreducible modules. -/
+Cartesian generator into the rotation and quadrupole sectors.
+The corresponding Hermitian observables are treated in `OrbitalAngularPosition`. -/
 theorem cartesianSpecialUnitaryDirection_decomposition
     (G : Matrix (Fin 3) (Fin 3) ℂ)
     (hG : G.conjTranspose = -G) (ht : Matrix.trace G = 0) :
