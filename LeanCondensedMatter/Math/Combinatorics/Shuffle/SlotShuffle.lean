@@ -24,20 +24,11 @@ namespace Combinatorics
 open scoped BigOperators
 
 /-- An order-preserving equivalence of two local slot families with the ambient slots. -/
-structure SlotShuffle (m n : ℕ) where
+@[ext] structure SlotShuffle (m n : ℕ) where
   /-- Equivalence between tagged local slots and ambient slots. -/
   slotEquiv : Fin m ⊕ Fin n ≃ Fin (m + n)
   strictMonoLeft : StrictMono (fun i => slotEquiv (Sum.inl i))
   strictMonoRight : StrictMono (fun j => slotEquiv (Sum.inr j))
-
-/-- Two ambient slot shuffles are equal when their slot equivalences are equal. -/
-@[ext]
-theorem SlotShuffle.ext {m n : ℕ} {σ τ : SlotShuffle m n}
-    (h : σ.slotEquiv = τ.slotEquiv) : σ = τ := by
-  cases σ
-  cases τ
-  cases h
-  rfl
 
 /-- Ambient slot shuffles form a finite type. -/
 noncomputable instance SlotShuffle.instFintype (m n : ℕ) : Fintype (SlotShuffle m n) :=
@@ -60,7 +51,7 @@ theorem SlotShuffle.leftSlots_orderEmbOfFin {m n : ℕ}
     σ.strictMonoLeft
   exact congrFun h.symm i
 
-/-- The complement of the left slots has the right perturbation order. -/
+/-- The complement of the left slots has one position per right slot. -/
 @[simp]
 theorem SlotShuffle.card_sdiff_leftSlots {m n : ℕ} (σ : SlotShuffle m n) :
     ((Finset.univ : Finset (Fin (m + n))) \ σ.leftSlots).card = n := by
@@ -102,10 +93,6 @@ theorem SlotShuffle.eq_of_leftSlots_eq {m n : ℕ} {σ τ : SlotShuffle m n}
   · rw [← σ.sdiffLeftSlots_orderEmbOfFin, ← τ.sdiffLeftSlots_orderEmbOfFin]
     simp only [hslots]
 
-/-- Record only the ambient set occupied by the left family. -/
-def SlotShuffle.toLeftSlotSet {m n : ℕ} (σ : SlotShuffle m n) : Set.powersetCard (Fin (m + n)) m :=
-  ⟨σ.leftSlots, by simp⟩
-
 private theorem card_leftSlotSet_complement {m n : ℕ} (s : Set.powersetCard (Fin (m + n)) m) :
     ((Finset.univ : Finset (Fin (m + n))) \ s.1).card = n := by
   simp [Finset.card_sdiff]
@@ -142,25 +129,20 @@ private theorem SlotShuffle.ofLeftSlotSet_leftSlots {m n : ℕ} (s : Set.powerse
     simp
 
 /-- Ambient slot shuffles are equivalent to their ambient left-slot sets. -/
-noncomputable def slotShuffleLeftSlotSetEquiv (m n : ℕ) :
+noncomputable def SlotShuffle.equivPowersetCard (m n : ℕ) :
     SlotShuffle m n ≃ Set.powersetCard (Fin (m + n)) m where
-  toFun := SlotShuffle.toLeftSlotSet
+  toFun σ := ⟨σ.leftSlots, by simp⟩
   invFun := SlotShuffle.ofLeftSlotSet
-  left_inv σ := SlotShuffle.eq_of_leftSlots_eq (SlotShuffle.ofLeftSlotSet_leftSlots σ.toLeftSlotSet)
+  left_inv σ := SlotShuffle.eq_of_leftSlots_eq (SlotShuffle.ofLeftSlotSet_leftSlots
+    (m := m) (n := n) ⟨σ.leftSlots, by simp⟩)
   right_inv s := Subtype.ext (SlotShuffle.ofLeftSlotSet_leftSlots s)
 
 /-- Ambient slot shuffles have the binomial cardinality of their left-slot sets. -/
 theorem SlotShuffle.card_eq_choose (m n : ℕ) :
     Fintype.card (SlotShuffle m n) = Nat.choose (m + n) m := by
-  rw [Fintype.card_congr (slotShuffleLeftSlotSetEquiv m n)]
+  rw [Fintype.card_congr (SlotShuffle.equivPowersetCard m n)]
   simpa only [Nat.card_eq_fintype_card, Fintype.card_fin] using
     (Set.powersetCard.card (α := Fin (m + n)) (n := m))
-
-/-- Reindex a finite sum over left-slot sets by ambient slot shuffles. -/
-theorem sum_leftSlotSet [AddCommMonoid M] (m n : ℕ) (F : Set.powersetCard (Fin (m + n)) m → M) :
-    ∑ s : Set.powersetCard (Fin (m + n)) m, F s =
-      ∑ σ : SlotShuffle m n, F σ.toLeftSlotSet := by
-  exact (Equiv.sum_comp (slotShuffleLeftSlotSetEquiv m n) F).symm
 
 namespace SlotShuffle
 
@@ -214,32 +196,32 @@ def consRight {m n : ℕ} (σ : SlotShuffle m n) : SlotShuffle m (n + 1) where
       simpa [Fin.tail, rightEquiv, leftStep, Equiv.sumCongr_apply] using σ.strictMonoRight hij
 
 @[simp]
-theorem leftSlot_consLeft_zero {m n : ℕ} (σ : SlotShuffle m n) :
+theorem consLeft_slotEquiv_inl_zero {m n : ℕ} (σ : SlotShuffle m n) :
     (consLeft σ).slotEquiv (.inl 0) = 0 := by
   simp [consLeft, leftEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
-theorem leftSlot_consLeft_succ {m n : ℕ} (σ : SlotShuffle m n) (i : Fin m) :
+theorem consLeft_slotEquiv_inl_succ {m n : ℕ} (σ : SlotShuffle m n) (i : Fin m) :
     (consLeft σ).slotEquiv (.inl i.succ) = Fin.cast (by lia) (σ.slotEquiv (.inl i)).succ := by
   simp [consLeft, leftEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
-theorem rightSlot_consLeft {m n : ℕ} (σ : SlotShuffle m n) (j : Fin n) :
+theorem consLeft_slotEquiv_inr {m n : ℕ} (σ : SlotShuffle m n) (j : Fin n) :
     (consLeft σ).slotEquiv (.inr j) = Fin.cast (by lia) (σ.slotEquiv (.inr j)).succ := by
   simp [consLeft, leftEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
-theorem leftSlot_consRight {m n : ℕ} (σ : SlotShuffle m n) (i : Fin m) :
+theorem consRight_slotEquiv_inl {m n : ℕ} (σ : SlotShuffle m n) (i : Fin m) :
     (consRight σ).slotEquiv (.inl i) = Fin.cast (by lia) (σ.slotEquiv (.inl i)).succ := by
   simp [consRight, rightEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
-theorem rightSlot_consRight_zero {m n : ℕ} (σ : SlotShuffle m n) :
+theorem consRight_slotEquiv_inr_zero {m n : ℕ} (σ : SlotShuffle m n) :
     (consRight σ).slotEquiv (.inr 0) = 0 := by
   simp [consRight, rightEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
-theorem rightSlot_consRight_succ {m n : ℕ} (σ : SlotShuffle m n) (j : Fin n) :
+theorem consRight_slotEquiv_inr_succ {m n : ℕ} (σ : SlotShuffle m n) (j : Fin n) :
     (consRight σ).slotEquiv (.inr j.succ) = Fin.cast (by lia) (σ.slotEquiv (.inr j)).succ := by
   simp [consRight, rightEquiv, leftStep, Equiv.sumCongr_apply]
 

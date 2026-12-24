@@ -294,7 +294,7 @@ theorem WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals
     apply congrArg (WickDiagram.dysonFixedTimeAmplitude
       (d.componentOrderedDiagram B) ε β g (d.componentExternalTime externalTime B))
     funext j
-    have h := assembleFamilyOrderOfSize_symm_apply (fun B => Fin (size B)) size slots orders
+    have h := assembleFamilyOrder_symm_apply (fun B => Fin (size B)) size slots orders
       shuffle B ((orders B).symm j)
     rw [Equiv.apply_symm_apply] at h
     exact congrArg τ h

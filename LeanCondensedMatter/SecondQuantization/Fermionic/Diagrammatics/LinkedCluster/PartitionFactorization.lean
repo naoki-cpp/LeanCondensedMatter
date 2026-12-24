@@ -195,10 +195,10 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
   have hcard : Fintype.card (Combinatorics.FamilySlotShuffleTo size n) *
       ∏ B : π.parts, (size B).factorial = n.factorial := by
     have h := Fintype.card_congr
-      (Combinatorics.familyOrderDecompositionEquivOfSize (total := n)
+      (Combinatorics.familyOrderDecompositionEquiv (total := n)
         (fun B : π.parts => Fin (size B)) size (fun _ => Fintype.card_fin _)
         σ.slotEquiv.symm)
-    simp only [Combinatorics.FamilyOrdersOf, Fintype.card_prod, Fintype.card_pi,
+    simp only [Combinatorics.FamilyOrders, Fintype.card_prod, Fintype.card_pi,
       Fintype.card_perm, Fintype.card_fin] at h
     exact (mul_comm _ _).trans h.symm
   -- The source sign is independent of the owner assignment. After removing

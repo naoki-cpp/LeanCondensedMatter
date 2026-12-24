@@ -25,7 +25,7 @@ variable {α : Type*} [DecidableEq α] {s : Finset α}
 
 /-- An ordering of the elements in every part of a finite partition. -/
 abbrev PartOrders (π : Finpartition s) :=
-  Combinatorics.FamilyOrdersOf
+  Combinatorics.FamilyOrders
     (fun B : π.parts => ↥(B : Finset α))
     (fun B : π.parts => (B : Finset α).card)
 
@@ -49,16 +49,10 @@ noncomputable def shuffleOfFibers (π : Finpartition s) {total : ℕ}
       (Equiv.sigmaFiberEquiv (fun p => (⟨π.part (f p), π.part_mem.2 (hf p)⟩ : π.parts)))
   strictMono := hmono
 
-/-- The disjoint union of part-local slots, identified with the ambient finite set using the chosen
-local order on every part. -/
-noncomputable def partEquiv (π : Finpartition s) (orders : π.PartOrders) :
-    (Σ B : π.parts, Fin (B : Finset α).card) ≃ ↥s :=
-  (Equiv.sigmaCongrRight fun B => orders B).trans π.equivSigmaParts.symm
-
 /-- Assemble a global order from part-local orders and an order-preserving shuffle. -/
 noncomputable def assembleOrder (π : Finpartition s) (orders : π.PartOrders)
     (shuffle : π.PartShuffle) : Fin s.card ≃ ↥s :=
-  Combinatorics.assembleFamilyOrderOfSize
+  Combinatorics.assembleFamilyOrder
     (F := fun B : π.parts => ↥(B : Finset α))
     (size := fun B : π.parts => (B : Finset α).card)
     π.equivSigmaParts orders shuffle
@@ -68,7 +62,7 @@ theorem assembleOrder_apply_slot (π : Finpartition s) (orders : π.PartOrders)
     (shuffle : π.PartShuffle) (B : π.parts) (i : Fin (B : Finset α).card) :
     π.assembleOrder orders shuffle (shuffle.slotEquiv ⟨B, i⟩) =
       π.equivSigmaParts.symm ⟨B, orders B i⟩ :=
-  Combinatorics.assembleFamilyOrderOfSize_slot
+  Combinatorics.assembleFamilyOrder_slot
     (F := fun C : π.parts => ↥(C : Finset α))
     (size := fun C : π.parts => (C : Finset α).card)
     π.equivSigmaParts orders shuffle B i
@@ -77,7 +71,7 @@ theorem assembleOrder_apply_slot (π : Finpartition s) (orders : π.PartOrders)
 shuffle of their slots. -/
 noncomputable def orderDecompositionEquiv (π : Finpartition s) :
     (Fin s.card ≃ ↥s) ≃ π.PartOrders × π.PartShuffle :=
-  Combinatorics.familyOrderDecompositionEquivOfSize
+  Combinatorics.familyOrderDecompositionEquiv
     (F := fun B : π.parts => ↥(B : Finset α))
     (size := fun B : π.parts => (B : Finset α).card)
     (hcard := fun B => Fintype.card_coe (B : Finset α))

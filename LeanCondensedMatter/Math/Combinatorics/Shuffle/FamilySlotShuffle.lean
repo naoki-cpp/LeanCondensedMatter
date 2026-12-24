@@ -29,7 +29,7 @@ namespace Combinatorics
 variable {ι : Type*}
 
 /-- An order-preserving interleaving of a family of local slot blocks into `Fin total`. -/
-structure FamilySlotShuffleTo (size : ι → ℕ) (total : ℕ) where
+@[ext] structure FamilySlotShuffleTo (size : ι → ℕ) (total : ℕ) where
   /-- Equivalence between tagged local slots and ambient slots. -/
   slotEquiv : (Σ i : ι, Fin (size i)) ≃ Fin total
   strictMono : ∀ i, StrictMono (fun j => slotEquiv ⟨i, j⟩)
@@ -58,15 +58,6 @@ theorem FamilySlotShuffleTo.legEquiv_strictMono {size : ι → ℕ} {total : ℕ
   rcases h with ⟨_, _, hij⟩ | ⟨_, _, hxy⟩
   · exact Sigma.Lex.left _ _ (σ.strictMono B hij)
   · exact Sigma.Lex.right _ _ (he B i hxy)
-
-@[ext]
-theorem FamilySlotShuffleTo.ext {size : ι → ℕ} {total : ℕ}
-    {σ τ : FamilySlotShuffleTo size total}
-    (h : σ.slotEquiv = τ.slotEquiv) : σ = τ := by
-  cases σ
-  cases τ
-  cases h
-  rfl
 
 /-- Ambient family shuffles form a finite type when the block index type is finite. -/
 noncomputable instance FamilySlotShuffleTo.instFintype [Fintype ι]
