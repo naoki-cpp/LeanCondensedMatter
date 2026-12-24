@@ -519,7 +519,7 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs",
@@ -2382,12 +2382,9 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/NonCrossingMechanismClassification.lean",
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity",
-        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryIntegral",
-        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundary",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningProvenance",
         "LeanCondensedMatter.QuantumTheory.PlanckConstant",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization"
       ],
       "externalImportCount": 3
@@ -3081,8 +3078,8 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/HallZeroBroadeningProvenance.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningWeakDisorder",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
@@ -3157,6 +3154,7 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningProvenance",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
@@ -3193,7 +3191,7 @@
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect",
@@ -4066,6 +4064,7 @@
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalfManyBody",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/SpinHalfManyBody.lean",
       "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf"
       ],
       "externalImportCount": 3
@@ -5600,7 +5599,6 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Algebra/ExchangeAlgebra.lean",
       "imports": [
         "LeanCondensedMatter.Math.Algebra.QCommutator",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics"
       ],
       "externalImportCount": 0
@@ -5609,10 +5607,9 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Algebra/FieldLabel.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator",
@@ -5851,7 +5848,8 @@
         "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock"
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel"
       ],
       "externalImportCount": 2
     },
@@ -6461,6 +6459,7 @@
         "LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Product",
         "LeanCondensedMatter.Math.Combinatorics.Order.StableEvents",
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexProduct",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct",
@@ -7389,13 +7388,14 @@
         "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Free"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
+        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
