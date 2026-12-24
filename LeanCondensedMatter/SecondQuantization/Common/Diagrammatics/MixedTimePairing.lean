@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
+import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
+import Mathlib.Data.Real.Basic
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 
 set_option linter.style.header false

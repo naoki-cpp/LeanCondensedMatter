@@ -9,7 +9,7 @@ import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversion
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
+import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude

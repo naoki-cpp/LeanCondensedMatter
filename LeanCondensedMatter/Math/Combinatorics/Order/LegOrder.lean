@@ -1,48 +1,27 @@
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
+import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign
-import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
 /-!
-# Stable leg order and exchange parity for even-width diagrams
+# Stable leg order and permutation parity
 
-Expand a stable event order into one half-edge per external insertion and `2 * r` half-edges
-per interaction (four only when `r = 2`). A leg is a labelled half-edge, not its mixed-time
-position or the full contraction line pairing it with another half-edge. A source half-edge
-is attached to its external vertex and is paired in the Wick diagram; it is not a fixed-point
-tail in [Kaufmann and Ward, §A.1.1](https://arxiv.org/pdf/1312.1269#page=116).
-
-The same block shuffle supplies the positions and the permutation sign. Equal-time events
-retain canonical left-first order; the labels and local slot identities are unchanged.
+Each left event contributes one leg and each right event contributes `2 * r` consecutive
+legs. Timestamps belong to any linearly ordered type. The same block shuffle determines
+positions and signs, with the original left-first order at ties.
 -/
 
-namespace SecondQuantization.Common
+namespace Combinatorics
 
-open Combinatorics
-
-/-- At order zero, two external events are sorted by time, with the first event
-retaining priority at equal times. -/
-theorem stableEventOrder_two_zero (τ τ' : ℝ) (σ : Fin 0 → ℝ) :
-    stableEventOrder (m := 2) (twoPointExternalTimes τ τ') σ =
-      if τ < τ' then [Sum.inl 1, Sum.inl 0] else [Sum.inl 0, Sum.inl 1] := by
-  classical
-  have hrel : eventPrecedes (m := 2) (twoPointExternalTimes τ τ')
-      σ (Sum.inl 0) (Sum.inl 1) ↔ ¬ τ < τ' :=
-    eventPrecedes_iff_of_rank (m := 2) _ σ _ _ (by decide)
-  rw [stableEventOrder_of_antitone _ σ (fun i => i.elim0)]
-  change List.orderedInsert (eventPrecedes (m := 2)
-    (twoPointExternalTimes τ τ') σ) (.inl 0) [.inl 1] = _
-  by_cases h : τ < τ' <;> simp [hrel, h]
-
+variable {α : Type*} [LinearOrder α]
 variable {E₁ E₂ m n r : ℕ}
 
-open Combinatorics.FiniteIndex (singletonBlockSize singletonBlockSigmaEquiv)
+open FiniteIndex (singletonBlockSize singletonBlockSigmaEquiv)
 
 private theorem eventBlockSize_sum (E n : ℕ) :
     (∑ e : Fin (2 * E) ⊕ Fin n, singletonBlockSize (2 * r) e) = 2 * (r * n + E) := by
@@ -53,25 +32,25 @@ private theorem eventBlockSize_sum (E n : ℕ) :
 /-- Only the order isomorphism interface is used; keep its finite enumeration
 opaque so downstream proofs do not unfold the sorting implementation. -/
 private noncomputable opaque eventBlockSlots {E n : ℕ}
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
     Fin (2 * (r * n + E)) ≃o Lex (Σ i : Fin (2 * E + n),
       Fin (singletonBlockSize (2 * r) (stableEventEquiv externalTime σ i))) :=
-  Combinatorics.FiniteIndex.dependentBlockOrderIso _
+  FiniteIndex.dependentBlockOrderIso _
     ((Equiv.sum_comp (stableEventEquiv externalTime σ) _).trans
       (eventBlockSize_sum (r := r) E n))
 
 private noncomputable def eventBlockShuffle {E n : ℕ}
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
-    Combinatorics.FamilySlotShuffleTo (singletonBlockSize (A := Fin (2 * E)) (B := Fin n) (2 * r))
+    (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
+    FamilySlotShuffleTo (singletonBlockSize (A := Fin (2 * E)) (B := Fin n) (2 * r))
       (2 * (r * n + E)) :=
-  Combinatorics.FamilySlotShuffleTo.ofBlockOrder (singletonBlockSize (2 * r))
+  FamilySlotShuffleTo.ofBlockOrder (singletonBlockSize (2 * r))
     (stableEventEquiv externalTime σ) (eventBlockSlots (r := r) externalTime σ)
 
 /-- Exact bijection from mixed-time atomic positions to canonical legs. The
 ordered-block shuffle determines the positions used both here and in parity
 computations; no second order is chosen from the atomic leg list. -/
 noncomputable def timeOrderedLegEquiv {E n : ℕ}
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
     Fin (2 * (r * n + E)) ≃ Fin (2 * E) ⊕ (Fin n × Fin (2 * r)) :=
   (eventBlockShuffle (r := r) externalTime σ).slotEquiv.symm.trans
     (singletonBlockSigmaEquiv (2 * r))
@@ -91,7 +70,7 @@ private theorem map_eventLegs
 /-- Enumerating the mixed-position equivalence expands each event in stable order,
 without choosing a second order on atomic legs. -/
 theorem ofFn_timeOrderedLegEquiv {E n : ℕ}
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
     List.ofFn (timeOrderedLegEquiv (r := r) externalTime σ) =
       (stableEventOrder externalTime σ).flatMap (eventLegs (r := r)) := by
   let order := stableEventEquiv externalTime σ
@@ -99,20 +78,20 @@ theorem ofFn_timeOrderedLegEquiv {E n : ℕ}
   let block := singletonBlockSigmaEquiv (A := Fin (2 * E)) (B := Fin n) (2 * r)
   change List.ofFn (fun p => block ⟨order (ofLex (iso.toEquiv p)).1,
     (ofLex (iso.toEquiv p)).2⟩) = _
-  rw [Combinatorics.FiniteIndex.ofFn_dependentBlockOrderIso iso (fun i l => block ⟨order i, l⟩),
+  rw [FiniteIndex.ofFn_dependentBlockOrderIso iso (fun i l => block ⟨order i, l⟩),
     ← ofFn_stableEventEquiv, List.flatMap_def, List.map_ofFn]
   rfl
 
 /-- The mixed position of a canonical half-edge, whether from a source or an interaction. -/
 noncomputable def timeOrderedLegPosition {E n : ℕ}
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+    (externalTime : Fin (2 * E) → α) (σ : Fin n → α)
     (leg : Fin (2 * E) ⊕ (Fin n × Fin (2 * r))) : Fin (2 * (r * n + E)) :=
   (timeOrderedLegEquiv (r := r) externalTime σ).symm leg
 
 /-- Reading off the mixed positions along the atomic list gives a strictly
 increasing sequence. This order restricts to every sublist. -/
 private theorem pairwise_legPosition
-    {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    {E n : ℕ} (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
     ((stableEventOrder externalTime σ).flatMap (eventLegs (r := r))).Pairwise (fun a b =>
       timeOrderedLegPosition (r := r) externalTime σ a <
       timeOrderedLegPosition (r := r) externalTime σ b) := by
@@ -126,9 +105,9 @@ each tie. Its atomic positions then form an increasing subsequence, even if
 the slot map itself is not increasing. -/
 private theorem timeOrderedLegPosition_reindex
     {f : Fin (2 * E₁) → Fin (2 * E₂)} {g : Fin m → Fin n}
-    {t : Fin (2 * E₁) → ℝ} {τ : Fin m → ℝ}
+    {t : Fin (2 * E₁) → α} {τ : Fin m → α}
     (hf : Function.Injective f) (hg : Function.Injective g)
-    (externalTime : Fin (2 * E₂) → ℝ) (σ : Fin n → ℝ)
+    (externalTime : Fin (2 * E₂) → α) (σ : Fin n → α)
     (ht : externalTime ∘ f = t) (hτ : σ ∘ g = τ)
     (htie : ∀ a b, Sum.elim t τ a = Sum.elim t τ b →
       eventRank a ≤ eventRank b →
@@ -165,7 +144,7 @@ theorem timeOrderedLegPosition_map_strictMono
     {fExternal : Fin (2 * E₁) → Fin (2 * E₂)}
     {fInteraction : Fin m → Fin n}
     (hExternal : StrictMono fExternal) (hInteraction : StrictMono fInteraction)
-    (externalTime : Fin (2 * E₂) → ℝ) (σ : Fin n → ℝ) :
+    (externalTime : Fin (2 * E₂) → α) (σ : Fin n → α) :
     StrictMono (fun p : Fin (2 * (r * m + E₁)) =>
       timeOrderedLegPosition (r := r) externalTime σ
         (Sum.map fExternal (Prod.map fInteraction id)
@@ -173,34 +152,34 @@ theorem timeOrderedLegPosition_map_strictMono
             (externalTime ∘ fExternal) (σ ∘ fInteraction) p))) := by
   exact timeOrderedLegPosition_reindex (r := r)
     hExternal.injective hInteraction.injective externalTime σ rfl rfl
-    (fun a b _ => (Combinatorics.finSumFinEquiv_map_val_le_iff hExternal hInteraction a b).2)
+    (fun a b _ => (finSumFinEquiv_map_val_le_iff hExternal hInteraction a b).2)
 
 /-- On an ordered vacuum-only time chamber, the canonical even-width leg order
 agrees with mixed-time atomic positions. -/
 theorem timeOrderedLegPosition_zero_strictMono_of_strictAnti
-    {n : ℕ} (σ : Fin n → ℝ) (hσ : StrictAnti σ) :
+    {n : ℕ} (σ : Fin n → α) (hσ : StrictAnti σ) :
     StrictMono (fun q : Fin (2 * (r * n)) =>
       timeOrderedLegPosition (r := r) (E := 0)
-        (Fin.elim0 : Fin 0 → ℝ) σ
+        (Fin.elim0 : Fin 0 → α) σ
         (Sum.inr
-          ((Combinatorics.FiniteIndex.evenBlockEquiv r n q).1,
-            (Combinatorics.FiniteIndex.evenBlockEquiv r n q).2))) := by
+          ((FiniteIndex.evenBlockEquiv r n q).1,
+            (FiniteIndex.evenBlockEquiv r n q).2))) := by
   have h := pairwise_legPosition (r := r)
-    (E := 0) (Fin.elim0 : Fin 0 → ℝ) σ
+    (E := 0) (Fin.elim0 : Fin 0 → α) σ
   rw [stableEventOrder_of_antitone _ σ hσ.antitone,
     List.ofFn_zero, List.foldr_nil, List.flatMap_def, List.map_ofFn] at h
   let g : Fin n → Fin (2 * r) → Fin 0 ⊕ (Fin n × Fin (2 * r)) := fun i j => Sum.inr (i, j)
   change (List.ofFn fun i => List.ofFn (g i)).flatten.Pairwise _ at h
-  rw [← Combinatorics.FiniteIndex.ofFn_blockEquiv (show 2 * (r * n) = n * (2 * r) by ac_rfl) g,
+  rw [← FiniteIndex.ofFn_blockEquiv (show 2 * (r * n) = n * (2 * r) by ac_rfl) g,
     List.pairwise_ofFn] at h
   exact h
 
 /-- Permutation from the fixed flattened diagram-leg order to mixed-time atomic positions. -/
 noncomputable def legOrderPerm {E n : ℕ}
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
     Equiv.Perm (Fin (2 * (r * n + E))) :=
   (finCongr (by simp)).trans
-    ((Combinatorics.FiniteIndex.singletonBlockUnivEquiv (r := r) E n).trans
+    ((FiniteIndex.singletonBlockUnivEquiv (r := r) E n).trans
       (timeOrderedLegEquiv (r := r) externalTime σ).symm)
 
 /-! ## Event-block permutation parity for singleton external and even interaction events -/
@@ -210,22 +189,22 @@ private noncomputable def fixedEventSlotEquiv (E n : ℕ) :
       Fin (2 * (r * n + E)) :=
   (singletonBlockSigmaEquiv (2 * r)).trans
     ((finCongr (by simp)).trans
-      (Combinatorics.FiniteIndex.singletonBlockUnivEquiv (r := r) E n)).symm
+      (FiniteIndex.singletonBlockUnivEquiv (r := r) E n)).symm
 
 private theorem fixedEventSlotEquiv_inl_val {E n : ℕ}
     (e : Fin (2 * E)) (p : Fin 1) :
     (fixedEventSlotEquiv (r := r) E n ⟨.inl e, p⟩).val = e.val := by
-  change (Combinatorics.FiniteIndex.singletonIndex (r := r) E (Finset.univ : Finset (Fin n)) e).val = _
-  exact Combinatorics.FiniteIndex.singletonIndex_val E _ e
+  change (FiniteIndex.singletonIndex (r := r) E (Finset.univ : Finset (Fin n)) e).val = _
+  exact FiniteIndex.singletonIndex_val E _ e
 
 private theorem fixedEventSlotEquiv_inr_val {E n : ℕ}
     (v : Fin n) (p : Fin (2 * r)) :
     (fixedEventSlotEquiv (r := r) E n ⟨.inr v, p⟩).val =
       2 * E + p.val + (2 * r) * v.val := by
-  change (Combinatorics.FiniteIndex.blockIndex (r := r) (E := E)
+  change (FiniteIndex.blockIndex (r := r) (E := E)
     (⟨v, Finset.mem_univ v⟩ : ↥(Finset.univ : Finset (Fin n))) p).val = _
-  rw [Combinatorics.FiniteIndex.blockIndex_val]
-  rw [Combinatorics.univ_orderIsoOfFin_symm_val]
+  rw [FiniteIndex.blockIndex_val]
+  rw [univ_orderIsoOfFin_symm_val]
 
 private theorem fixedEventSlotEquiv_lt_iff {E n : ℕ}
     (a b : Fin (2 * E) ⊕ Fin n)
@@ -250,14 +229,14 @@ private theorem fixedEventSlotEquiv_lt_iff {E n : ℕ}
     simp [eventRank, Fin.ext_iff]
 
 private noncomputable def fixedEventShuffle (E n : ℕ) :
-    Combinatorics.FamilySlotShuffleTo (singletonBlockSize (A := Fin (2 * E)) (B := Fin n) (2 * r))
+    FamilySlotShuffleTo (singletonBlockSize (A := Fin (2 * E)) (B := Fin n) (2 * r))
       (2 * (r * n + E)) where
   slotEquiv := fixedEventSlotEquiv (r := r) E n
   strictMono := fun e _ _ h =>
     (fixedEventSlotEquiv_lt_iff (r := r) e e _ _).2 (.inr ⟨rfl, h⟩)
 
 private theorem eventBlockShuffle_compare
-    {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+    {E n : ℕ} (externalTime : Fin (2 * E) → α) (σ : Fin n → α)
     (a b : Fin (2 * E) ⊕ Fin n) (hab : a ≠ b)
     (p : Fin (singletonBlockSize (2 * r) a)) (q : Fin (singletonBlockSize (2 * r) b)) :
     (eventBlockShuffle (r := r) externalTime σ).slotEquiv ⟨a, p⟩ <
@@ -271,7 +250,7 @@ private theorem eventBlockShuffle_compare
     intro i j hij
     exact lt_of_le_of_ne (hs hij) ((eventKey_injective externalTime σ).ne
       (order.injective.ne (ne_of_lt hij)))
-  refine (Combinatorics.FamilySlotShuffleTo.ofBlockOrder_lt_iff (singletonBlockSize (2 * r))
+  refine (FamilySlotShuffleTo.ofBlockOrder_lt_iff (singletonBlockSize (2 * r))
     order (eventBlockSlots (r := r) externalTime σ) a b hab p q).trans ?_
   simpa only [Function.comp_apply, Equiv.apply_symm_apply] using
     (hmono.lt_iff_lt (a := order.symm a) (b := order.symm b)).symm
@@ -279,7 +258,7 @@ private theorem eventBlockShuffle_compare
 /-- Relative mixed positions of distinct events do not depend on their
 local atomic leg indices. -/
 theorem timeOrderedLegPosition_interaction_lt_iff
-    {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+    {E n : ℕ} (externalTime : Fin (2 * E) → α) (σ : Fin n → α)
     (v : Fin n) (a : Fin (2 * E) ⊕ (Fin n × Fin (2 * r)))
     (hne : ∀ l : Fin (2 * r), a ≠ Sum.inr (v, l))
     (k l : Fin (2 * r)) :
@@ -312,7 +291,7 @@ the one-legged external events alone. Interactions contribute `2 * r` consecutiv
 legs each, so every inversion involving an interaction block is even. This
 holds for every time assignment, including ties. -/
 theorem legOrderPerm_sign
-    {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    {E n : ℕ} (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
     Equiv.Perm.sign (legOrderPerm (r := r) externalTime σ) =
       (-1 : ℤˣ) ^ (∑ a : Fin (2 * E), ∑ b : Fin (2 * E),
         if a.val < b.val ∧ externalTime a < externalTime b then 1 else 0) := by
@@ -321,7 +300,7 @@ theorem legOrderPerm_sign
   let m := eventBlockShuffle (r := r) externalTime σ
   have hrel : f.ambientRelabel m =
       legOrderPerm (r := r) externalTime σ := rfl
-  rw [← hrel, Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions
+  rw [← hrel, FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions
     f m eventRank
     (eventKey externalTime σ)
     (fun a b hab p q => by
@@ -344,18 +323,18 @@ theorem legOrderPerm_sign
 
 /-- The fixed flattened diagram position underlying a mixed-time atomic position. -/
 noncomputable def ambientLegPositionEquiv {E n : ℕ}
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
     Fin (2 * (r * n + E)) ≃
       Fin (2 * (r * (Finset.univ : Finset (Fin n)).card + E)) :=
   (timeOrderedLegEquiv (r := r) externalTime σ).trans
-    (Combinatorics.FiniteIndex.singletonBlockUnivEquiv (r := r) E n).symm
+    (FiniteIndex.singletonBlockUnivEquiv (r := r) E n).symm
 
 /-- Unflattening the fixed ambient position underlying a mixed position recovers the canonical leg
 identity stored at that mixed position. -/
 theorem singletonBlockUnivEquiv_ambientLegPositionEquiv {E n : ℕ}
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+    (externalTime : Fin (2 * E) → α) (σ : Fin n → α)
     (p : Fin (2 * (r * n + E))) :
-    Combinatorics.FiniteIndex.singletonBlockUnivEquiv (r := r) E n
+    FiniteIndex.singletonBlockUnivEquiv (r := r) E n
         (ambientLegPositionEquiv (r := r) externalTime σ p) =
       timeOrderedLegEquiv (r := r) externalTime σ p := by
   exact Equiv.apply_symm_apply _ _
@@ -363,12 +342,12 @@ theorem singletonBlockUnivEquiv_ambientLegPositionEquiv {E n : ℕ}
 /-- Converting the mixed position of a canonical leg back to fixed order recovers
 its flattened diagram position. -/
 theorem ambientLegPositionEquiv_legPosition {E n : ℕ}
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+    (externalTime : Fin (2 * E) → α) (σ : Fin n → α)
     (leg : Fin (2 * E) ⊕ (Fin n × Fin (2 * r))) :
     ambientLegPositionEquiv (r := r) externalTime σ
         (timeOrderedLegPosition (r := r) externalTime σ leg) =
-      (Combinatorics.FiniteIndex.singletonBlockUnivEquiv (r := r) E n).symm leg := by
-  apply (Combinatorics.FiniteIndex.singletonBlockUnivEquiv (r := r) E n).injective
+      (FiniteIndex.singletonBlockUnivEquiv (r := r) E n).symm leg := by
+  apply (FiniteIndex.singletonBlockUnivEquiv (r := r) E n).injective
   simp only [singletonBlockUnivEquiv_ambientLegPositionEquiv, timeOrderedLegPosition,
     Equiv.apply_symm_apply]
 
@@ -376,8 +355,8 @@ theorem ambientLegPositionEquiv_legPosition {E n : ℕ}
 between external and interaction event times is unchanged. The fixed rank also resolves
 all equal-time ties identically. -/
 theorem timeOrderedLegEquiv_eq_of_comparisons
-    {E n : ℕ} (externalTime : Fin (2 * E) → ℝ)
-    (σ υ : Fin n → ℝ)
+    {E n : ℕ} (externalTime : Fin (2 * E) → α)
+    (σ υ : Fin n → α)
     (h : ∀ a b : (Fin (2 * E) ⊕ Fin n),
       (Sum.elim externalTime σ a <
         Sum.elim externalTime σ b) ↔
@@ -401,8 +380,8 @@ theorem timeOrderedLegEquiv_eq_of_comparisons
 self-map of the finite atomic positions, hence fixes every position. External
 times may coincide with one another or with a vertex (external first). -/
 theorem timeOrderedLegEquiv_perm_slots
-    {E n : ℕ} (externalTime : Fin (2 * E) → ℝ)
-    (σ : Fin n → ℝ) (hσ : Function.Injective σ)
+    {E n : ℕ} (externalTime : Fin (2 * E) → α)
+    (σ : Fin n → α) (hσ : Function.Injective σ)
     (p : Equiv.Perm (Fin n))
     (i : Fin (2 * (r * n + E))) :
     timeOrderedLegEquiv (r := r) externalTime (σ ∘ p.symm) i =
@@ -421,31 +400,13 @@ theorem timeOrderedLegEquiv_perm_slots
     subst b
     exact le_rfl
 
-/-! ## Two even bilinear insertions
-
-The two elementary legs of each bilinear share a time. Stable ordering keeps
-them adjacent, with their internal order unchanged, even when an interaction
-vertex has the same time. The four-field order is obtained by expanding the
-two composite events, not by treating a bilinear as an odd field.
--/
-
-/-- Assign each elementary external leg to its time-local bilinear. -/
-def pairedExternalOwner (e : Fin 4) : Fin 2 :=
-  if e.val < 2 then 0 else 1
-
-/-- The four external times of two bilinears in fixed creation-annihilation order. -/
-def pairedExternalTimes (τ τ' : ℝ) : Fin 4 → ℝ :=
-  twoPointExternalTimes τ τ' ∘ pairedExternalOwner
-
-/-- Time-local composite sources of even fermionic parity have no overall
-exchange sign. A monotone owner map describes consecutive external blocks;
-the times are constant on each block. Interactions already have even arity.
-This includes empty blocks and arbitrary equal-time ties. -/
+/-- Consecutive even source blocks with constant timestamps have positive permutation sign,
+including empty blocks and arbitrary ties. -/
 theorem legOrderPerm_sign_of_even_blocks
     {ι : Type*} [LinearOrder ι] [Finite ι] {E n : ℕ}
     (owner : Fin (2 * E) → ι) (hmono : Monotone owner)
     (hcard : ∀ v, 2 ∣ Fintype.card {a // owner a = v})
-    (time : ι → ℝ) (σ : Fin n → ℝ) :
+    (time : ι → α) (σ : Fin n → α) :
     Equiv.Perm.sign (legOrderPerm (r := r)
       (E := E) (time ∘ owner) σ) = 1 := by
   classical
@@ -470,82 +431,4 @@ theorem legOrderPerm_sign_of_even_blocks
     if a.val < b.val ∧ time (owner a) < time (owner b) then 1 else 0) = _
   rw [Int.units_pow_eq_pow_mod_two (-1 : ℤˣ) _, Nat.mod_eq_zero_of_dvd hdiv, pow_zero]
 
-/-- At two external insertions, the full atomic permutation reverses sign
-exactly when the two external fields are exchanged. Interaction times,
-including all equal-time ties, impose no further sign. -/
-theorem legOrderPerm_sign_twoPoint
-    {n : ℕ} (τ τ' : ℝ) (σ : Fin n → ℝ) :
-    Equiv.Perm.sign
-        (legOrderPerm (r := r)
-          (E := 1) (twoPointExternalTimes τ τ') σ) =
-      (if τ < τ' then (-1 : ℤˣ) else 1) := by
-  classical
-  rw [legOrderPerm_sign]
-  change (-1 : ℤˣ) ^ (∑ a : Fin 2, ∑ b : Fin 2,
-    if a.val < b.val ∧ twoPointExternalTimes τ τ' a < twoPointExternalTimes τ τ' b
-    then 1 else 0) = _
-  simp only [Fin.sum_univ_two]
-  by_cases h : τ < τ' <;> simp [h]
-
-
-/-! ## Time-labelled fields on mixed atomic legs -/
-
-variable {Mode : Type*}
-
-/-- Time-labelled field carried by one canonical external-insertion leg. -/
-def timedLegField {E n k : ℕ}
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
-    (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → Common.NumberConservingVertexLabel Mode k) (σ : Fin n → ℝ) :
-    Fin (2 * E) ⊕ (Fin n × Fin (2 * k)) → TimedField Mode
-  | .inl e => ⟨externalTime e, externalLabel e⟩
-  | .inr leg => ⟨σ leg.1, Common.NumberConservingVertexLabel.localLeg (q leg.1) leg.2⟩
-
-/-- Mixed-time atomic field family obtained by reading the canonical leg represented at each mixed
-position. -/
-noncomputable def timeOrderedFields {E n k : ℕ}
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
-    (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → Common.NumberConservingVertexLabel Mode k) (σ : Fin n → ℝ) :
-    Fin (2 * (k * n + E)) → TimedField Mode :=
-  fun p => timedLegField externalLabel externalTime q σ
-    (timeOrderedLegEquiv (r := k) externalTime σ p)
-
-/-- Relabeling external and interaction slots preserves the concrete time-labelled field
-on each canonical atomic leg. The maps need not be order preserving: this identity
-concerns the identity of the field, not a permutation sign. -/
-theorem timedLegField_map
-    {E₁ E₂ m n k : ℕ}
-    (fExternal : Fin (2 * E₁) → Fin (2 * E₂))
-    (fInteraction : Fin m → Fin n)
-    (externalLabel : Fin (2 * E₂) → Common.FieldLabel Mode)
-    (externalTime : Fin (2 * E₂) → ℝ)
-    (q : Fin n → Common.NumberConservingVertexLabel Mode k) (σ : Fin n → ℝ)
-    (leg : Fin (2 * E₁) ⊕ (Fin m × Fin (2 * k))) :
-    timedLegField
-        (externalLabel ∘ fExternal) (externalTime ∘ fExternal)
-        (q ∘ fInteraction) (σ ∘ fInteraction) leg =
-      timedLegField externalLabel externalTime q σ
-        (Sum.map fExternal (Prod.map fInteraction id) leg) := by
-  rcases leg with e | ⟨v, l⟩ <;> rfl
-
-/-- Relabeling the interaction slots together with their times and labels leaves
-the mixed-time field family unchanged when the interaction times are injective.
-The external-first tie convention still allows equal external and interaction times. -/
-theorem timeOrderedFields_perm_slots
-    {E n k : ℕ} (externalLabel : Fin (2 * E) → FieldLabel Mode)
-    (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → NumberConservingVertexLabel Mode k) (σ : Fin n → ℝ)
-    (hσ : Function.Injective σ) (p : Equiv.Perm (Fin n)) :
-    timeOrderedFields externalLabel externalTime
-        (q ∘ p.symm) (σ ∘ p.symm) =
-      timeOrderedFields externalLabel externalTime q σ := by
-  funext i
-  simp only [timeOrderedFields]
-  rw [timeOrderedLegEquiv_perm_slots (r := k) externalTime σ hσ p i]
-  simpa [Function.comp_def] using
-    (timedLegField_map id p externalLabel externalTime
-      (q ∘ p.symm) (σ ∘ p.symm)
-      (timeOrderedLegEquiv (r := k) externalTime σ i)).symm
-
-end SecondQuantization.Common
+end Combinatorics

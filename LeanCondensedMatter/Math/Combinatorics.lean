@@ -3,6 +3,7 @@ import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
 import LeanCondensedMatter.Math.Combinatorics.FiniteSumModEq
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Math.Combinatorics.OrbitRepresentatives
+import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
 import LeanCondensedMatter.Math.Combinatorics.Order.ListFlatMap
 import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
 import LeanCondensedMatter.Math.Combinatorics.StirlingPolynomial

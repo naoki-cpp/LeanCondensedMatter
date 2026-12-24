@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Product
 import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexProduct
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
@@ -710,7 +709,7 @@ private theorem constantCoeff_weightedSourceDysonSeries
   unfold bilinearObservableDysonIntegrand
   rw [Fintype.sum_unique]
   simp only [pow_zero, Finset.univ_eq_empty, Finset.prod_empty, one_mul]
-  rw [Common.stableEventOrder_two_zero]
+  rw [Combinatorics.stableEventOrder_two_zero]
   by_cases h : τ < τ' <;> simp [h, bilinearObservableTimedEventOperator]
 
 private theorem constantCoeff_sourceVertexDysonSeries_observablePair
@@ -730,7 +729,7 @@ private theorem constantCoeff_sourceVertexDysonSeries_observablePair
     funext e
     simp [Common.twoPointExternalTimes]
   rw [ht, sourceVertexProduct,
-    sourceOrderSign_twoPoint, Common.stableEventOrder_two_zero]
+    sourceOrderSign_twoPoint, Combinatorics.stableEventOrder_two_zero]
   simp [twoPointExternalOrderSign, vertexEventOperator]
 
 /-- The constant coefficient of the normalized single insertion is the free Gibbs mean. -/

@@ -112,6 +112,17 @@ theorem stableEventOrder_of_antitone {m n : ℕ}
     List.insertionSort, List.foldr_append]
   rw [← List.insertionSort, hs.insertionSort_eq]
 
+/-- For two left events and no right events, only a strict time reversal swaps the slots. -/
+theorem stableEventOrder_two_zero (t : Fin 2 → α) (σ : Fin 0 → α) :
+    stableEventOrder t σ =
+      if t 0 < t 1 then [Sum.inl 1, Sum.inl 0] else [Sum.inl 0, Sum.inl 1] := by
+  classical
+  have hrel : eventPrecedes t σ (Sum.inl 0) (Sum.inl 1) ↔ ¬ t 0 < t 1 :=
+    eventPrecedes_iff_of_rank t σ _ _ (by decide)
+  rw [stableEventOrder_of_antitone _ σ (fun i => i.elim0)]
+  change List.orderedInsert (eventPrecedes t σ) (.inl 0) [.inl 1] = _
+  by_cases h : t 0 < t 1 <;> simp [hrel, h]
+
 private theorem stableEventOrder_length {m n : ℕ}
     (leftTime : Fin m → α) (σ : Fin n → α) :
     (stableEventOrder leftTime σ).length = m + n := by

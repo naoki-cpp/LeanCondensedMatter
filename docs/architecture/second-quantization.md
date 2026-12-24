@@ -235,10 +235,10 @@ semantics should be removed in favor of the canonical declaration owner.
 
 ```text
 Math.Combinatorics / Math.Analysis
-  finite partitions, pairings, stable event order, and simplex factorization
+  finite partitions, pairings, stable event and leg orders, and simplex factorization
           ↓
-SecondQuantization.Common.Diagrammatics
-  diagram coordinates, components, pairing transports, and vertex products
+SecondQuantization.Common.ImaginaryTime / Common.Diagrammatics
+  timed fields, diagram coordinates, components, pairing transports, and vertex products
           ↓
 SecondQuantization.Fermionic.Diagrammatics / Bosonic.Diagrammatics
   thermal amplitudes, Dyson coefficients, and connected theorems
@@ -262,12 +262,16 @@ slot relabeling and increasing standardization, using the finite-slot equivalenc
   sorts `Fin m ⊕ Fin n` by descending timestamp in any linearly ordered type, using
   ascending left-first rank at ties. It requires no parity, leg count, operator algebra,
   or expectation.
-- [LegOrder](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/LegOrder.lean)
-  expands that stable order into singleton source legs and arbitrary even-width interaction blocks.
+- [LegOrder](../../LeanCondensedMatter/Math/Combinatorics/Order/LegOrder.lean)
+  expands that order into singleton source legs and even-width interaction blocks for any
+  linearly ordered timestamp type.
   `FamilySlotShuffleTo.ofBlockOrder` and `FiniteIndex.singletonBlockSigmaEquiv` retain
   local leg indices, discarding only the singleton index. By `legOrderPerm_sign` only
   source inversions contribute to `Fermionic.sourceOrderSign`: interaction blocks have even
-  width. `timedLegField` attaches times and labels to the ordered positions.
+  width.
+- [OrderedFields](../../LeanCondensedMatter/SecondQuantization/Common/ImaginaryTime/OrderedFields.lean)
+  attaches real imaginary times and field labels to these positions via `timedLegField`
+  and `timeOrderedFields`.
 - [VertexProduct](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexProduct.lean)
   reads the stable event order as a multilinear product without assuming commutativity.
   On the strictly decreasing interaction-time chamber, two external times cut the product
