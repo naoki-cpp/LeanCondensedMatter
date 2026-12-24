@@ -295,7 +295,7 @@ using a zero-consumer signal as grounds for changing its retention.
   is a nonzero bounded operator.
 - `QuantumTheory.Models.MassiveDirac.continuumBornPauliGreenDenominator_retarded_mul_advanced_radial_eq` —
   The radial Cartesian Born denominators multiply to the canonical real weak-Born RA product.
-- `QuantumTheory.Models.MassiveDirac.finiteBroadeningSameSide_integrable_and_integral_eq_endpoint` —
+- `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.sameSide_integrable_and_integral_eq_endpoint` —
   The finite-broadening bare-source same-side radial integrand is integrable and evaluates to the
   canonical endpoint.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialIntegrand_xy_eq_denominatorForm` —
@@ -618,7 +618,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.norm_radialInterbandCurrentAmplitude_le` — Momentum-uniform interband amplitude bound including zero energy.
 - `QuantumTheory.Models.MassiveDirac.norm_radialSpectatorResolvent_le_inv_margin` — Uniform spectral-margin bound for the spectator resolvent on either spectral side.
 - `QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonGreenOperator` — Finite-width adjoint relation between the retarded and advanced Green operators.
-- `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenance_disorder_zero` — Joint one-sided limit of the two rung-solved components, consumed by the noncrossing conductivity classification.
+- `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_hallMomentumTerms` — Joint one-sided limit of the two rung-solved components, consumed by the noncrossing conductivity classification.
 - `QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map` — Identifies the full Born distribution after merging degenerate eigenvalue labels, not just its mean.
 - `QuantumTheory.Observable.integral_spectralMeasure` — Identifies the scalar spectral integral of a continuous test function with the density-state expectation of its continuous functional calculus.
 - `QuantumTheory.Observable.measurementExpectation_eq_discrete` — Connects the general spectral mean to the finite eigenbasis measurement via integration against the pushed-forward distribution.
