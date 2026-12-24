@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorTheory.MatrixInverse
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.WeakDisorder
@@ -100,8 +101,10 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
             v m probeEnergy disorderStrength hbar pMax)
         (nhdsWithin 0 (Set.Ioi 0))
         (nhds (inPlaneLadderSolvedVector targetRung)) := by
-    simpa [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
-      targetRung, κ] using tendsto_inPlaneLadderSolvedVector hrung hdet
+    simp only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
+      inPlaneLadderSolvedVector]
+    refine Matrix.tendsto_inv_mulVec (tendsto_const_nhds.sub ?_) tendsto_const_nhds hdet
+    exact Matrix.continuous_planarRotationBlock.continuousAt.tendsto.comp hrung
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 :=
     ne_of_gt (by positivity)
@@ -161,13 +164,13 @@ theorem tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroade
     [eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff] with disorderStrength hdet
   have hfixed := congrArg (fun coefficients : (Fin 2 → ℂ) => coefficients 0)
-    (inPlaneLadderSolvedVector_fixedPoint
+    (Matrix.inv_one_sub_mulVec_eq_add (Matrix.planarRotationBlock
       (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
-        v m probeEnergy disorderStrength hbar pMax) hdet)
+        v m probeEnergy disorderStrength hbar pMax)) ![1, 0] (isUnit_iff_ne_zero.mpr hdet))
   simp only [Pi.add_apply, Matrix.cons_val_zero] at hfixed
   apply sub_eq_iff_eq_add.mpr
   simpa only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
-    add_comm] using hfixed
+    inPlaneLadderSolvedVector, add_comm] using hfixed
 
 /-- The transverse component of the zero-broadening dressed-current vector carries the same first
 nonvanishing weak-disorder coefficient as the transverse ladder action. In the repository

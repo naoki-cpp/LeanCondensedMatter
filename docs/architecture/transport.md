@@ -402,9 +402,15 @@ between these regularizations.
   See the [centered expansion](../roadmaps/transport.md#proved-disorder-chain)
   and [dissipative branch](../roadmaps/impurity-vertex-correction.md#scba-boundary).
 - **Vertices.** `Disorder.Ladder` constructs the finite second-moment ladder map.
-  `Math.OperatorTheory.AffineFixedPoint` relates the inverse shift to the fixed point.
-  `Disorder.InPlaneLadder` takes the first column of the inverse planar shift and
-  establishes the fixed-point equation when the planar shift has nonzero determinant.
+  `Math.OperatorTheory.AffineFixedPoint` bounds the error of any trial vertex
+  by its residual for a strict contraction. A closed rotation block on two
+  vectors already gives a solution for a source in that pair when its shifted
+  determinant is nonzero. Uniqueness in the ambient space is a separate question.
+  `Math.OperatorTheory.MatrixInverse` uses Mathlib's `map_ringInverse` to identify
+  matrix and operator inverses for any finite index type, including singular
+  shifts. Their zero value there need not solve the affine equation.
+  `Disorder.InPlaneLadder` owns the isotropic first-column formulas and the
+  transverse expansion used for the two in-plane current directions.
   The Ward section of `Disorder.SCBA` couples a charge insertion to the same self-consistent
   second moment; [homogeneous consistency](../roadmaps/impurity-vertex-correction.md#conservation-bridge)
   does not establish a diffusion pole.

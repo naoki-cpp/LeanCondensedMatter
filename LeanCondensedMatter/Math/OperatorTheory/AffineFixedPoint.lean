@@ -3,13 +3,31 @@ import Mathlib.Analysis.Normed.Operator.Mul
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Logic.Function.Iterate
 import Mathlib.Topology.MetricSpace.Contracting
+import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
 /-!
-# Affine fixed-point equations for bounded linear maps
+# Affine fixed-point equations for linear maps
 -/
+
+/-- A rotation block on two vectors gives an affine fixed point in any ambient
+module. Neither independence of the vectors nor invertibility on a complement
+is needed. The denominator controls only this explicit solution. -/
+theorem LinearMap.isFixedPt_affine_of_rotation_block {K V : Type*}
+    [Field K] [AddCommGroup V] [Module K V] (L : V →ₗ[K] V) (b t : V) (x y : K)
+    (hb : L b = x • b + y • t) (ht : L t = x • t - y • b)
+    (hd : (1 - x) ^ 2 + y ^ 2 ≠ 0) :
+    Function.IsFixedPt (fun z => b + L z)
+      (((1 - x) ^ 2 + y ^ 2)⁻¹ • ((1 - x) • b + y • t)) := by
+  apply Eq.symm
+  apply sub_eq_iff_eq_add.mp
+  rw [map_smul, map_add, map_smul, map_smul, hb, ht, ← smul_sub]
+  have he : (1 - x) • b + y • t - ((1 - x) • (x • b + y • t) + y • (x • t - y • b)) =
+      ((1 - x) ^ 2 + y ^ 2) • b := by
+    module
+  rw [he, inv_smul_smul₀ hd]
 
 namespace ContinuousLinearMap
 
@@ -33,6 +51,18 @@ theorem eq_inverse_one_sub_apply_iff
   · intro hfixed
     have hshifted : (1 - ladder) dressedVertex = bareVertex := (sub_eq_iff_eq_add).2 hfixed
     rw [← hshifted, ← mul_apply_eq_comp, hinvertible.val_inv_mul, one_apply_eq_self]
+
+/-- The residual of any trial vector bounds its distance to the affine fixed
+point. The trial vector need not belong to an invariant subspace. -/
+theorem norm_inverse_one_sub_apply_sub_le [CompleteSpace V] (L : V →L[𝕜] V)
+    (hsmall : ‖L‖ < 1) (b x : V) :
+    ‖Ring.inverse (1 - L) b - x‖ ≤ ‖x - (b + L x)‖ / (1 - ‖L‖) := by
+  have hc : ContractingWith ‖L‖₊ (fun z => b + L z) :=
+    ⟨hsmall, ((isometry_add_left b).lipschitzWith.comp L.lipschitzWith).weaken (by simp)⟩
+  have hf : Function.IsFixedPt (fun z => b + L z) (Ring.inverse (1 - L) b) :=
+    ((L.eq_inverse_one_sub_apply_iff (isUnit_one_sub_of_norm_lt_one hsmall) b _).mp rfl).symm
+  rw [← dist_eq_norm, dist_comm, ← dist_eq_norm]
+  exact hc.dist_le_of_fixedPoint x hf
 
 /-- The error after n affine iterations starting from zero is bounded by
 the geometric contraction estimate. Invertibility supplies the fixed point;

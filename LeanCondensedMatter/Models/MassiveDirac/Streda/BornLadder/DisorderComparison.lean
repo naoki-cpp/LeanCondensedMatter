@@ -1,4 +1,7 @@
 import LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint
+import LeanCondensedMatter.Math.OperatorTheory.MatrixInverse
+import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
+import Mathlib.LinearAlgebra.Matrix.ToLin
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge
@@ -163,7 +166,7 @@ theorem two_two_site_pairings_eq_terms_with_residuals
     let W := fourBlockTrace P (A * X * R) R (R * Y * A) A
     let L := ensemble.retardedAdvancedLadderCLM R A
     let r := finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax
-    let K := inPlaneLadderCLM r
+    let K := (Matrix.planarRotationBlock r).mulVecLin
     let J := currentColumn source e v
     let b := (![1, 0] : Fin 2 → ℂ)
     let c := inPlaneLadderSolvedVector r
@@ -197,7 +200,8 @@ theorem two_two_site_pairings_eq_terms_with_residuals
     rw [hfirst, mul_sub, sub_mul]
     abel
   have hb : J b = Y := currentColumn_bare source e v
-  have hc : c = b + K c := inPlaneLadderSolvedVector_fixedPoint r hdet
+  have hc : c = b + K c :=
+    Matrix.inv_one_sub_mulVec_eq_add _ b (isUnit_iff_ne_zero.mpr hdet)
   have h₀ := congrArg J hc
   have h₁ := congrArg (fun z => J (K z)) hc
   have h₂ := congrArg (fun z => J (K (K z))) hc
@@ -209,48 +213,6 @@ theorem two_two_site_pairings_eq_terms_with_residuals
     abel
   rw [hB, hB, hsource]
   exact ensemble.two_two_noncrossing_site_pairings_eq_born_and_ladder P u variance hV hpair X R Y A
-
-private theorem norm_resummed_sub_column_le
-    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [CompleteSpace V]
-    (j : (Fin 2 → ℂ) →ₗ[ℂ] V) (r : Fin 2 → ℂ)
-    (hdet : (1 - Matrix.planarRotationBlock r).det ≠ 0) (L : V →L[ℂ] V) (hsmall : ‖L‖ < 1) :
-    let c := inPlaneLadderSolvedVector r
-    let d : (Fin 2 → ℂ) →ₗ[ℂ] V := j.comp (inPlaneLadderCLM r).toLinearMap -
-      L.toLinearMap.comp j
-    ‖Ring.inverse (1 - L) (j (![1, 0] : Fin 2 → ℂ)) -
-      j c‖ ≤ (‖c 0‖ * ‖d ((![1, 0] : Fin 2 → ℂ))‖ +
-        ‖c 1‖ * ‖d ((![0, 1] : Fin 2 → ℂ))‖) / (1 - ‖L‖) := by
-  intro c d
-  let b := (![1, 0] : Fin 2 → ℂ)
-  let t := (![0, 1] : Fin 2 → ℂ)
-  let K := inPlaneLadderCLM r
-  let Y := j b
-  let U := Ring.inverse (1 - L) Y
-  have hdec : c = c 0 • b + c 1 • t := by
-    funext i
-    fin_cases i <;> simp [b, t, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have hgap : ‖d c‖ ≤ ‖c 0‖ * ‖d b‖ + ‖c 1‖ * ‖d t‖ := by
-    calc
-      ‖d c‖ = ‖c 0 • d b + c 1 • d t‖ := congrArg norm
-        ((congrArg d hdec).trans (by rw [map_add, map_smul, map_smul]))
-      _ ≤ _ := by simpa only [norm_smul] using norm_add_le (c 0 • d b) (c 1 • d t)
-  have hc : j c = Y + j (K c) := by
-    have h := congrArg j (inPlaneLadderSolvedVector_fixedPoint r hdet)
-    exact h.trans (j.map_add _ _)
-  have hU : U = Y + L U :=
-    (ContinuousLinearMap.eq_inverse_one_sub_apply_iff L (isUnit_one_sub_of_norm_lt_one hsmall) Y U).mp rfl
-  have hdiff : U - j c = L (U - j c) - d c := by
-    change U - j c = L (U - j c) - (j (K c) - L (j c))
-    rw [map_sub]
-    calc
-      U - j c = (Y + L U) - (Y + j (K c)) := congrArg₂ (· - ·) hU hc
-      _ = _ := by abel
-  have hnorm : ‖U - j c‖ ≤ ‖L‖ * ‖U - j c‖ + ‖d c‖ :=
-    (congrArg norm hdiff).le.trans ((norm_sub_le _ _).trans
-      (add_le_add (L.le_opNorm _) le_rfl))
-  change ‖U - j c‖ ≤ (‖c 0‖ * ‖d b‖ + ‖c 1‖ * ‖d t‖) / (1 - ‖L‖)
-  apply (le_div_iff₀ (sub_pos.mpr hsmall)).2
-  linarith only [hnorm, hgap]
 
 /-- All-rung stability against the two *bare-column* mismatches. The finite rung uses the
 ensemble's actual second moment and its free retarded and advanced propagators; the model
@@ -266,9 +228,9 @@ theorem norm_resummedFreeLadder_sub_dressedSource_le_column_gaps
     let A := ensemble.freeGreenOfRegulator energy (-η)
     let L := ensemble.retardedAdvancedLadderCLM R A
     let r := finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax
-    let K := inPlaneLadderCLM r
+    let K := (Matrix.planarRotationBlock r).mulVecLin
     let J := currentColumn source e v
-    let gap := fun z => J (K z) - L (J z)
+    let gap := J.comp K - L.toLinearMap.comp J
     let c := inPlaneLadderSolvedVector r
     ‖L‖ < 1 →
       ‖Ring.inverse (1 - L) (currentOperator source e v) -
@@ -277,9 +239,21 @@ theorem norm_resummedFreeLadder_sub_dressedSource_le_column_gaps
         (‖c 0‖ * ‖gap ((![1, 0] : Fin 2 → ℂ))‖ +
           ‖c 1‖ * ‖gap ((![0, 1] : Fin 2 → ℂ))‖) / (1 - ‖L‖) := by
   intro R A L r K J gap c hsmall
-  have h := norm_resummed_sub_column_le (currentColumn source e v) r hdet L hsmall
-  rw [currentColumn_bare] at h
-  exact h
+  let b := (![1, 0] : Fin 2 → ℂ)
+  let t := (![0, 1] : Fin 2 → ℂ)
+  have hc : c = b + K c :=
+    Matrix.inv_one_sub_mulVec_eq_add _ b (isUnit_iff_ne_zero.mpr hdet)
+  have h := L.norm_inverse_one_sub_apply_sub_le hsmall (J b) (J c)
+  have he : J c - (J b + L (J c)) = gap c := by
+    conv_lhs => lhs; rw [hc, map_add]
+    exact add_sub_add_left_eq_sub _ _ _
+  rw [he, show J b = currentOperator source e v from currentColumn_bare source e v] at h
+  refine h.trans (div_le_div_of_nonneg_right ?_ (sub_pos.mpr hsmall).le)
+  have hdec : c = c 0 • b + c 1 • t := by
+    funext i
+    fin_cases i <;> simp [b, t, Matrix.cons_val_zero, Matrix.cons_val_one]
+  conv_lhs => rw [hdec, map_add, map_smul, map_smul]
+  simpa only [norm_smul] using norm_add_le (c 0 • gap b) (c 1 • gap t)
 
 end
 
