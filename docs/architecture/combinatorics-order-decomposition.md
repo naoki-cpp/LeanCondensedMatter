@@ -61,6 +61,9 @@ For a single shuffle, `orderedBlockInversionCount` counts precisely the inversio
 to the concatenated source order. For a pair of shuffles of the same blocks, the relative
 sign is the product of their ordinary signs, hence the sum of their inversion exponents
 modulo two. Changing the order of the reference blocks changes both exponents consistently.
+`orderedBlockInversionCount_add_modEq` computes the parity change for a fixed shuffle by
+summing the size products of pairs reversed by the new order, counting each pair once.
+Only reversals between two odd blocks contribute. An even number of such reversals cancels.
 Exchanging two contiguous blocks of sizes p and q contributes (-1)^(pq), the usual
 block-permutation sign. This agrees with the graded Koszul rule for blocks of parity p and q,
 but the implemented sign is the ordinary permutation sign on individual slots, not a general

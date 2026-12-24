@@ -43,8 +43,9 @@ theorem externalPartitionOrderSign_eq_of_blockOrder
     (order₁ order₂ : π.parts ≃ Fin (Fintype.card π.parts)) :
     externalPartitionOrderSign π order₁ = externalPartitionOrderSign π order₂ := by
   unfold externalPartitionOrderSign
-  exact π.shuffleOfIncreasingOrder.pow_orderedBlockInversionCount_eq_of_even_sizes
-    (by norm_num [Common.Statistics.zetaInt_fermion]) order₁ order₂ heven
+  exact π.shuffleOfIncreasingOrder.pow_orderedBlockInversionCount_eq_of_even_reversals
+    (by norm_num [Common.Statistics.zetaInt_fermion]) order₁ order₂
+    (fun B _ _ _ => (heven B).mul_right _)
 
 /-- Fermionic exchange sign for regrouping ambient external insertions into component blocks,
 preserving the canonical increasing external order inside each component. -/
@@ -70,9 +71,9 @@ theorem componentExternalOrderSign_eq_of_blockOrder
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
     componentExternalOrderSign d order₁ = componentExternalOrderSign d order₂ := by
   unfold componentExternalOrderSign
-  exact d.componentExternalShuffle.pow_orderedBlockInversionCount_eq_of_even_sizes
+  exact d.componentExternalShuffle.pow_orderedBlockInversionCount_eq_of_even_reversals
     (by norm_num [Common.Statistics.zetaInt_fermion])
-    order₁ order₂ (fun B => ⟨d.externalPairCount B, by omega⟩)
+    order₁ order₂ (fun B _ _ _ => Even.mul_right ⟨d.externalPairCount B, by omega⟩ _)
 
 /-- The external-order fermionic sign only involves connected components
 meeting the external sector. Pure-vacuum components may occur anywhere in

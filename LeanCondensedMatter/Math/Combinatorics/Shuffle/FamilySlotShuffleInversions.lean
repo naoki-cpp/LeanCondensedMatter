@@ -306,50 +306,43 @@ theorem FamilySlotShuffleTo.blockInversionCount_add_swap
       rcases lt_or_gt_of_ne hne with hlt | hlt <;> simp [hlt, asymm hlt]
     _ = size i * size j := by simp
 
-/-- When every block has even size, the inter-block inversion parity is
-independent of the arbitrary order used to list the blocks. -/
-theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_sizes
+/-- Changing the reference order changes inversion parity by the sum of the products
+of the sizes of the reversed pairs. The first order selects each pair exactly once. -/
+theorem FamilySlotShuffleTo.orderedBlockInversionCount_add_modEq
     [Fintype ι] {size : ι → ℕ} {total : ℕ}
-    (shuffle : FamilySlotShuffleTo size total)
-    (order₁ order₂ : ι ≃ Fin (Fintype.card ι))
-    (heven : ∀ i, Even (size i)) :
-    Nat.ModEq 2
-      (shuffle.orderedBlockInversionCount order₁)
-      (shuffle.orderedBlockInversionCount order₂) := by
-  classical
-  have hflip (i j : ι) (hij : i ≠ j) :
-      Nat.ModEq 2 (shuffle.blockInversionCount i j)
-        (shuffle.blockInversionCount j i) := by
-    have hsum := shuffle.blockInversionCount_add_swap i j hij
-    have hprod := Nat.even_iff.mp ((heven i).mul_right (size j))
-    change shuffle.blockInversionCount i j % 2 =
-      shuffle.blockInversionCount j i % 2
-    omega
+    (σ : FamilySlotShuffleTo size total) (r s : ι ≃ Fin (Fintype.card ι)) :
+    Nat.ModEq 2 (σ.orderedBlockInversionCount r + σ.orderedBlockInversionCount s)
+      (∑ p ∈ (Finset.univ : Finset ι).offDiag,
+        if r p.1 < r p.2 then (if s p.2 < s p.1 then size p.1 * size p.2 else 0) else 0) := by
   unfold FamilySlotShuffleTo.orderedBlockInversionCount
-  refine finset_sum_offDiag_modEq_of_pair_add_modEq 2 (Finset.univ : Finset ι)
-    (fun i j => if order₁ i < order₁ j then shuffle.blockInversionCount i j else 0)
-    (fun i j => if order₂ i < order₂ j then shuffle.blockInversionCount i j else 0)
-    ?_
-  intro i _ j _ hij
-  rcases lt_or_gt_of_ne (order₁.injective.ne hij) with h₁ | h₁ <;>
-    rcases lt_or_gt_of_ne (order₂.injective.ne hij) with h₂ | h₂
-  · simpa [h₁, h₂, (asymm h₁), (asymm h₂)] using
-      (Nat.ModEq.refl (n := 2) (shuffle.blockInversionCount i j))
-  · simpa [h₁, h₂, (asymm h₁), (asymm h₂)] using hflip i j hij
-  · simpa [h₁, h₂, (asymm h₁), (asymm h₂)] using (hflip i j hij).symm
-  · simpa [h₁, h₂, (asymm h₁), (asymm h₂)] using
-      (Nat.ModEq.refl (n := 2) (shuffle.blockInversionCount j i))
+  rw [← Finset.sum_add_distrib]
+  refine finset_sum_offDiag_modEq_of_pair_add_modEq_of_order 2 Finset.univ r r.injective.injOn
+    (fun i j => (if r i < r j then σ.blockInversionCount i j else 0) +
+      (if s i < s j then σ.blockInversionCount i j else 0))
+    (fun i j => if s j < s i then size i * size j else 0) ?_
+  intro i _ j _ hr
+  have hij : i ≠ j := fun h => hr.ne (congrArg r h)
+  rcases lt_or_gt_of_ne (s.injective.ne hij) with hs | hs
+  · simp [hr, asymm hr, hs, asymm hs, Nat.ModEq, ← two_mul]
+  · simp [hr, asymm hr, hs, asymm hs, σ.blockInversionCount_add_swap i j hij]
 
-/-- The regrouping weight of even-sized blocks is independent of block order
-for any involutive exchange scalar. -/
-theorem FamilySlotShuffleTo.pow_orderedBlockInversionCount_eq_of_even_sizes
+/-- An involutive exchange weight is unchanged if every reversed pair contains
+an even-sized block. Odd blocks may occur in any number if they keep their relative order. -/
+theorem FamilySlotShuffleTo.pow_orderedBlockInversionCount_eq_of_even_reversals
     {R : Type*} [Monoid R] [Fintype ι] {size : ι → ℕ} {total : ℕ}
-    (shuffle : FamilySlotShuffleTo size total) {ζ : R} (hζ : ζ * ζ = 1)
-    (order₁ order₂ : ι ≃ Fin (Fintype.card ι)) (heven : ∀ i, Even (size i)) :
-    ζ ^ shuffle.orderedBlockInversionCount order₁ =
-      ζ ^ shuffle.orderedBlockInversionCount order₂ :=
-  pow_eq_pow_of_modEq (n := 2)
-    (shuffle.orderedBlockInversionCount_modEq_of_even_sizes order₁ order₂ heven)
-    (by simpa only [pow_two] using hζ)
+    (σ : FamilySlotShuffleTo size total) {ζ : R} (hζ : ζ * ζ = 1)
+    (r s : ι ≃ Fin (Fintype.card ι))
+    (heven : ∀ i j, r i < r j → s j < s i → Even (size i * size j)) :
+    ζ ^ σ.orderedBlockInversionCount r = ζ ^ σ.orderedBlockInversionCount s := by
+  refine pow_eq_pow_of_modEq (n := 2) ?_ (by simpa only [pow_two] using hζ)
+  suffices h : Nat.ModEq 2 (σ.orderedBlockInversionCount r + σ.orderedBlockInversionCount s) 0 by
+    unfold Nat.ModEq at h ⊢
+    omega
+  refine (σ.orderedBlockInversionCount_add_modEq r s).trans (Nat.modEq_zero_iff_dvd.mpr ?_)
+  refine Finset.dvd_sum fun p _ => ?_
+  split_ifs with hr hs
+  · exact (heven _ _ hr hs).two_dvd
+  · exact dvd_zero _
+  · exact dvd_zero _
 
 end Combinatorics
