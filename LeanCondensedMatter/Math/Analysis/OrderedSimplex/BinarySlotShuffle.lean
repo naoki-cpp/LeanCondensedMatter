@@ -15,6 +15,7 @@ integrable on finite intervals. Their indefinite Bochner integrals are
 therefore absolutely continuous, and Banach-valued Lebesgue differentiation supplies the a.e.
 derivatives needed for the fundamental theorem of calculus. These facts yield the
 positive-dimensional product split without imposing a false global-continuity hypothesis.
+The binary shuffle sum follows by splitting on the block that supplies the outermost time.
 -/
 
 namespace intervalIntegral
@@ -39,56 +40,27 @@ theorem orderedSimplexIntegral_succ_mul_succ_of_measurableLocallyBounded
     orderedSimplexIntegral m t (fun rest => f (Fin.cons t rest))
   let v' : ℝ → ℂ := fun t =>
     orderedSimplexIntegral n t (fun rest => g (Fin.cons t rest))
-  have huInt : IntervalIntegrable u' volume 0 β := by
-    simpa [u'] using hf.intervalIntegrable_orderedSimplexIntegral_boundary β
-  have hvInt : IntervalIntegrable v' volume 0 β := by
-    simpa [v'] using hg.intervalIntegrable_orderedSimplexIntegral_boundary β
-  have huAC : AbsolutelyContinuousOnInterval u 0 β := by
-    simpa only [u, u', orderedSimplexIntegral_succ] using
-      huInt.absolutelyContinuousOnInterval_primitive (c := 0) (by simp)
-  have hvAC : AbsolutelyContinuousOnInterval v 0 β := by
-    simpa only [v, v', orderedSimplexIntegral_succ] using
-      hvInt.absolutelyContinuousOnInterval_primitive (c := 0) (by simp)
-  have huDeriv : ∀ᵐ t, t ∈ Set.uIcc (0 : ℝ) β → HasDerivAt u (u' t) t := by
-    filter_upwards [huInt.ae_hasDerivAt_integral] with t ht hmem
-    have h := ht hmem 0 (by simp)
-    simpa [u, u', orderedSimplexIntegral_succ] using h
-  have hvDeriv : ∀ᵐ t, t ∈ Set.uIcc (0 : ℝ) β → HasDerivAt v (v' t) t := by
-    filter_upwards [hvInt.ae_hasDerivAt_integral] with t ht hmem
-    have h := ht hmem 0 (by simp)
-    simpa [v, v', orderedSimplexIntegral_succ] using h
+  have huInt : IntervalIntegrable u' volume 0 β :=
+    hf.intervalIntegrable_orderedSimplexIntegral_boundary β
+  have hvInt : IntervalIntegrable v' volume 0 β :=
+    hg.intervalIntegrable_orderedSimplexIntegral_boundary β
+  have huAC : AbsolutelyContinuousOnInterval u 0 β :=
+    huInt.absolutelyContinuousOnInterval_primitive (c := 0) (by simp)
+  have hvAC : AbsolutelyContinuousOnInterval v 0 β :=
+    hvInt.absolutelyContinuousOnInterval_primitive (c := 0) (by simp)
   let w : ℝ → ℂ := fun t => u t * v t
   let w' : ℝ → ℂ := fun t => u' t * v t + u t * v' t
-  have hwAC : AbsolutelyContinuousOnInterval w 0 β := by
-    change AbsolutelyContinuousOnInterval (u • v) 0 β
-    exact huAC.smul hvAC
+  have hwAC : AbsolutelyContinuousOnInterval w 0 β := huAC.smul hvAC
   have hwDeriv : ∀ᵐ t, t ∈ Set.uIcc (0 : ℝ) β → HasDerivAt w (w' t) t := by
-    filter_upwards [huDeriv, hvDeriv] with t hut hvt ht
-    exact (hut ht).mul (hvt ht)
-  have hwInt : IntervalIntegrable w' volume 0 β := by
-    have hleft : IntervalIntegrable (fun t => u' t * v t) volume 0 β :=
-      huInt.mul_continuousOn hvAC.continuousOn
-    have hright : IntervalIntegrable (fun t => u t * v' t) volume 0 β :=
-      hvInt.continuousOn_mul huAC.continuousOn
-    exact hleft.add hright
-  have hFTC := hwAC.integral_eq_sub_of_ae_hasDerivAt hwInt hwDeriv
-  have hu0 : u 0 = 0 := by simp [u, orderedSimplexIntegral_succ]
-  have hv0 : v 0 = 0 := by simp [v, orderedSimplexIntegral_succ]
-  change u β * v β = ∫ t in (0 : ℝ)..β, w' t
-  rw [hFTC]
-  simp [w, hu0, hv0]
+    filter_upwards [huInt.ae_hasDerivAt_integral, hvInt.ae_hasDerivAt_integral] with t ht hs hmem
+    exact (ht hmem 0 (by simp)).mul (hs hmem 0 (by simp))
+  have hwInt : IntervalIntegrable w' volume 0 β :=
+    (huInt.mul_continuousOn hvAC.continuousOn).add (hvInt.continuousOn_mul huAC.continuousOn)
+  have hw0 : w 0 = 0 := by simp [w, u, v, orderedSimplexIntegral_succ]
+  change w β = ∫ t in (0 : ℝ)..β, w' t
+  rw [hwAC.integral_eq_sub_of_ae_hasDerivAt hwInt hwDeriv, hw0, sub_zero]
 
 end intervalIntegral
-
-/-!
-## Ambient-slot binary-shuffle ordered-simplex integrals
-
-This module defines the shuffled product integrand associated with an order-preserving ambient
-`SlotShuffle`, proves the measurable-local-boundedness needed for integration, and
-proves directly that the finite ambient shuffle sum equals the product of the two local
-ordered-simplex integrals. The proof splits the ordinary ordered-simplex integral directly by the outermost slot of
-an ambient shuffle.
--/
 
 namespace Combinatorics
 
@@ -108,14 +80,10 @@ open intervalIntegral MeasureTheory
 private theorem measurableLocallyBounded_slotShuffleIntegrand {m n : ℕ}
     (shuffle : SlotShuffle m n)
     (f : (Fin m → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ)
-    (hf : intervalIntegral.MeasurableLocallyBounded f)
-    (hg : intervalIntegral.MeasurableLocallyBounded g) :
-    intervalIntegral.MeasurableLocallyBounded (shuffle.integrand f g) := by
-  exact
-    (hf.comp_finCoordinateSelection
-      (fun i => shuffle.slotEquiv (Sum.inl i))).mul
-      (hg.comp_finCoordinateSelection
-        (fun j => shuffle.slotEquiv (Sum.inr j)))
+    (hf : MeasurableLocallyBounded f) (hg : MeasurableLocallyBounded g) :
+    MeasurableLocallyBounded (shuffle.integrand f g) :=
+  (hf.comp_finCoordinateSelection (fun i => shuffle.slotEquiv (Sum.inl i))).mul
+    (hg.comp_finCoordinateSelection (fun j => shuffle.slotEquiv (Sum.inr j)))
 
 /-- The inner integrand exposed by a left outer shuffle step is the ordered-simplex boundary of the
 fixed ambient shuffled product. -/
@@ -251,10 +219,8 @@ theorem sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded 
       simp_rw [← hleft, ← hright]
       rw [intervalIntegral.integral_add]
       · rw [intervalIntegral.integral_finsetSum, intervalIntegral.integral_finsetSum]
-        · intro σ _
-          exact hIntRight σ
-        · intro σ _
-          exact hIntLeft σ
+        · exact fun σ _ => hIntRight σ
+        · exact fun σ _ => hIntLeft σ
       · simpa only [Finset.sum_fn] using
           (IntervalIntegrable.sum Finset.univ (fun σ _ => hIntLeft σ))
       · simpa only [Finset.sum_fn] using
