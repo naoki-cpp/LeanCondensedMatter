@@ -27,7 +27,7 @@ open scoped BigOperators Topology
 noncomputable section
 
 variable {Grid Ω Mode : Type*} [Fintype Grid] [Fintype Ω]
-variable [Fintype Mode] [LinearOrder Mode]
+variable [Fintype Mode]
 
 local notation "Spinor" => EuclideanSpace ℂ (Fin 2 × Grid)
 local notation "Op" => Spinor →L[ℂ] Spinor
@@ -125,11 +125,12 @@ theorem norm_finiteGridBornLadderRADefect_le
   simpa only [abs_neg] using D.norm_averagedTwoGreenTrace_sub_dressed_le_residuals
     E Γ E (-Γ) (neg_ne_zero.mpr S.broadening_pos.ne') X Y R dressed A
 
+set_option maxHeartbeats 600000 in
+-- Elaborating the lifted ensemble average and the interval-integral rewrites needs a larger budget.
 /-- The finite-window Bastin quantity plus the RA correction consists of
 the supplied SCBA ladder trace and the exact averaged RR/AA, sea, and
 endpoint terms. Even for a fully resummed RA vertex, no same-side
 Bethe–Salpeter equation is assumed here. -/
-set_option maxHeartbeats 600000 in
 theorem finiteGrid_bastin_add_BornLadderCorrection
     (D : Ensemble) (Γ a d : ℝ) (f f' : ℝ → ℂ)
     (e v : ℝ) (measured source : Fin 2) (S : ∀ E, D.FiniteSCBASolution E Γ)
@@ -173,7 +174,11 @@ theorem finiteGrid_bastin_add_BornLadderCorrection
       (D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y - model E)) = _
     simp_rw [mul_sub]
     have hsumInt : IntervalIntegrable (fun E => ∑ s, weighted s E) volume a d := by
-      simpa only [Finset.sum_apply] using IntervalIntegrable.sum Finset.univ hw
+      have heq : (∑ s, weighted s) = fun E => ∑ s, weighted s E := by
+        funext E
+        simp only [Finset.sum_apply]
+      rw [← heq]
+      exact IntervalIntegrable.sum Finset.univ hw
     rw [intervalIntegral.integral_sub (hsum.symm ▸ hsumInt) hmodel]
     rw [hsum, intervalIntegral.integral_finsetSum hw]
     simp only [weighted, intervalIntegral.integral_const_mul, FiniteDisorderEnsemble.average,
@@ -183,17 +188,22 @@ theorem finiteGrid_bastin_add_BornLadderCorrection
   congr 1
   apply congrArg D.average
   funext s
+  change regularizedTracedBastinEnergyIntegral (D.configurationHamiltonian s).1 X Y Γ a d f +
+    (∫ E in a..d, ra s E) = _
   rw [(facts s).regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders X Y]
   dsimp only [ra]
   ring
 
+variable [LinearOrder Mode]
+
+set_option maxHeartbeats 600000 in
+-- The sample basis and the two regulator-dependent response families elaborate together.
 /-- Under the same sample spectral and explicit static/contact premises as
 the exact Fock–Bastin comparison, the difference from the model with its
 RA term replaced converges to zero *after adding back the signed model
 correction*. In this display the replacement is written as exact Bastin
 plus the correction. Finite-window endpoint, same-side and sea terms
 are not set to zero. No smallness of the correction is asserted. -/
-set_option maxHeartbeats 600000 in
 theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder_add_correction
     {α : Type*} (L : Filter α) (η Γ : α → ℝ)
     (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0)))
@@ -255,10 +265,12 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder_add_correctio
       simpa only [Complex.reCLM_apply] using map_sum Complex.reCLM g Finset.univ
     simp only [bastin, FiniteDisorderEnsemble.average, LinearMap.finiteWeightedAverage,
       LinearMap.finiteWeightedSum_apply, smul_eq_mul, reSum, Complex.mul_re,
-      Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, Finset.sum_sub_distrib,
+      Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
       Finset.mul_sum]
-    congr 1
-    exact Finset.sum_congr rfl fun s _ => mul_left_comm _ _ _
+    rw [← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl ?_
+    intro s _
+    ring
   rw [heq]
   exact h
 
