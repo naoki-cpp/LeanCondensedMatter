@@ -187,7 +187,7 @@ private theorem orderedSimplexIntegral_zero_left {n : ℕ} (σ : SlotShuffle 0 n
         exact Subsingleton.elim _ _
       · apply congrArg g
         funext j
-        rw [σ.strictMonoRight.fin_cast_apply (Nat.zero_add n) j]
+        exact congrArg τ (σ.strictMonoRight.fin_cast_apply (Nat.zero_add n) j)
     _ = _ := orderedSimplexIntegral_smul n β _ g
 
 private theorem orderedSimplexIntegral_zero_right {m : ℕ} (σ : SlotShuffle m 0)
@@ -204,7 +204,7 @@ private theorem orderedSimplexIntegral_zero_right {m : ℕ} (σ : SlotShuffle m 
       apply congrArg₂ (· * ·)
       · apply congrArg f
         funext i
-        rw [σ.strictMonoLeft.fin_cast_apply (Nat.add_zero m) i]
+        exact congrArg τ (σ.strictMonoLeft.fin_cast_apply (Nat.add_zero m) i)
       · apply congrArg g
         exact Subsingleton.elim _ _
     _ = _ := (orderedSimplexIntegral_smul m β _ f).trans (mul_comm _ _)
