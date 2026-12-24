@@ -63,7 +63,7 @@ theorem circleStreamingMoment_bounds (a b : ℝ) (ha : 0 < a) :
       rw [one_div, mul_comm, ← div_eq_mul_inv]
       exact div_le_div_of_nonneg_left (sq_nonneg _)
         (shellDen_pos a b θ ha)
-        (add_le_add_left (mul_le_of_le_one_right (sq_nonneg b) (Real.cos_sq_le_one θ)) _))
+        (add_le_add le_rfl (mul_le_of_le_one_right (sq_nonneg b) (Real.cos_sq_le_one θ))))
   have h₂ := circleMean_mono' (f := f)
     (g := fun θ => (1 / a ^ 2) * Real.cos θ ^ 2) hf (by fun_prop) (fun θ => by
       dsimp [f]
