@@ -17,6 +17,8 @@ causal kernel. At fixed frequency `ω` and switching rate `η`, it records
 ```
 
 under an explicit Bochner-integrability hypothesis on the positive-lag kernel.
+For the causal commutator and Fourier sign, compare Rostami et al.,
+arXiv:2102.04425, Eqs. (12) and (15): `i(ω+iη) = iω-η`.
 
 For bounded observables, this module also owns convergence of the finite causal observation
 window to the fixed-positive-rate susceptibility, using automatic adiabatic integrability.
@@ -81,11 +83,9 @@ theorem tendsto_adiabaticFrequencyPhase_mul_of_bounded
     Tendsto (fun T : ℝ => adiabaticFrequencyPhase ω η T * K T) atTop (𝓝 0) := by
   apply NormedSpace.tendsto_zero_of_norm_le_exp_mul _ C (-η) (neg_lt_zero.mpr hη)
   intro T _
-  have hphase : ‖adiabaticFrequencyPhase ω η T‖ = Real.exp (-η * T) := by
-    rw [adiabaticFrequencyPhase, Complex.norm_exp]
-    simp [Complex.mul_re, Complex.sub_re, Complex.sub_im]
-  rw [norm_mul, hphase, mul_comm C]
-  exact mul_le_mul_of_nonneg_left (hK T) (Real.exp_nonneg _)
+  simpa [adiabaticFrequencyPhase, Complex.norm_exp, Complex.mul_re, Complex.sub_re,
+    Complex.sub_im, mul_comm C] using
+    mul_le_mul_of_nonneg_left (hK T) (Real.exp_nonneg (-η * T))
 
 /-- Restrict an integrable causal susceptibility to the positive-lag commutator. -/
 theorem AdiabaticIntegrable.lag
@@ -165,9 +165,7 @@ theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationar
     (fun τ => commutatorSusceptibility U hbar expectation
       channel.measured channel.source τ 0) ω η hInt
   unfold HasInfiniteObservationTimeLimit at h ⊢
-  have hC : Tendsto (fun _ : ℝ => expectation channel.observableVariation)
-      atTop (𝓝 (expectation channel.observableVariation)) := tendsto_const_nhds
-  apply (h.add hC).congr'
+  apply (h.add tendsto_const_nhds).congr'
   filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with T hT
   exact (channel.finiteTimeAdiabaticResponse_eq_stationaryLag
     U hbar expectation hstationary ω η hT).symm
@@ -226,16 +224,9 @@ theorem finiteTimeAdiabaticResponse_add_shiftedTail
     (adiabaticIntegrable_of_bounded_pos system expectation channel.measured channel.source
       ω η hη).lag
   have hshift : (∫ t in Ioi T, f t) = ∫ t in Ioi (0 : ℝ), f (t + T) := by
-    have he : MeasurableEmbedding (fun t : ℝ => t + T) :=
-      (Homeomorph.addRight T).isClosedEmbedding.measurableEmbedding
-    calc
-      _ = ∫ t in Ioi T, f t ∂Measure.map (fun t => t + T) volume := by
-        rw [map_add_right_eq_self]
-      _ = _ := by
-        rw [he.setIntegral_map]
-        congr 1
-        ext t
-        simp
+    rw [← (measurePreserving_add_right (volume : Measure ℝ) T).setIntegral_preimage_emb
+      (Homeomorph.addRight T).isClosedEmbedding.measurableEmbedding f (Ioi T),
+      preimage_add_const_Ioi, sub_self]
   have htail :
       (∫ t in Ioi T, f t) =
         adiabaticFrequencyPhase ω η T *
