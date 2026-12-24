@@ -1693,7 +1693,9 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq"
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq",
+      "QuantumTheory.Transport.uniformCircleDensityResponse_realization",
+      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleCollision_uniform"
     ],
     "dependencies": [
       "AngularHarmonics.circleMean_quadraticCosine"
@@ -1702,9 +1704,128 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq"
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq",
+      "QuantumTheory.Transport.uniformCircleDensityResponse_realization",
+      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleCollision_uniform"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {f : ℝ → ℝ},\n  Function.Periodic f (2 * Real.pi) →\n    ∀ (a : ℝ), (AngularHarmonics.circleMean fun θ => f (θ + a)) = AngularHarmonics.circleMean f",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.circleMean_comp_add_right",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hf",
+        "index": 1,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The normalized full-period mean of a periodic profile is invariant under translation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "AngularHarmonics.circleMean_translate_sub_eq_zero",
+      "QuantumTheory.Transport.uniformCircleDensityResponse_realization",
+      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleCollision_uniform"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "AngularHarmonics.circleMean_translate_sub_eq_zero",
+      "QuantumTheory.Transport.uniformCircleDensityResponse_realization",
+      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleCollision_uniform"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (a : ℝ) (f : ℝ → ℝ), (AngularHarmonics.circleMean fun θ => a * f θ) = a * AngularHarmonics.circleMean f",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.circleMean_const_mul",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Scalar multiplication commutes with the normalized circle mean.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.circleMean_circleCollision_eq_zero",
+      "QuantumTheory.Transport.circleMean_mul_circleCollision_eq",
+      "QuantumTheory.Transport.circleStreamingMoment_bounds",
+      "QuantumTheory.Transport.uniformCircleDensityResponse_realization",
+      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleCollision_uniform"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.circleMean_circleCollision_eq_zero",
+      "QuantumTheory.Transport.circleMean_mul_circleCollision_eq",
+      "QuantumTheory.Transport.circleStreamingMoment_bounds",
+      "QuantumTheory.Transport.uniformCircleDensityResponse_realization",
+      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleCollision_uniform"
+    ],
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1763,7 +1884,6 @@
     "dependents": [
       "QuantumTheory.Transport.circleCollision_eq_gain_sub",
       "QuantumTheory.Transport.circleCollision_harmonic",
-      "QuantumTheory.Transport.circleMean_circleCollision_eq_zero",
       "QuantumTheory.Transport.circleMean_mul_circleCollision_eq",
       "QuantumTheory.Transport.uniformCircleDensityResponse_realization",
       "_private.LeanCondensedMatter.Transport.Analysis.FermiCircle.0.QuantumTheory.Transport.circleHarmonicRate_eq_mean_sub_cos"
@@ -1774,12 +1894,11 @@
     "compiledConsumers": [
       "QuantumTheory.Transport.circleCollision_eq_gain_sub",
       "QuantumTheory.Transport.circleCollision_harmonic",
-      "QuantumTheory.Transport.circleMean_circleCollision_eq_zero",
       "QuantumTheory.Transport.circleMean_mul_circleCollision_eq",
       "QuantumTheory.Transport.uniformCircleDensityResponse_realization",
       "_private.LeanCondensedMatter.Transport.Analysis.FermiCircle.0.QuantumTheory.Transport.circleHarmonicRate_eq_mean_sub_cos"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1944,6 +2063,75 @@
       "QuantumTheory.Transport.circleStreamingMoment_bounds"
     ],
     "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {f : ℝ → ℝ},\n  Continuous f →\n    Function.Periodic f (2 * Real.pi) → ∀ (a : ℝ), (AngularHarmonics.circleMean fun θ => f (θ + a) - f θ) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.circleMean_translate_sub_eq_zero",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hf",
+        "index": 1,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hp",
+        "index": 2,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The difference of a periodic profile and its translate has zero mean.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.circleMean_circleCollision_eq_zero",
+      "QuantumTheory.Transport.circleMean_mul_circleCollision_eq"
+    ],
+    "dependencies": [
+      "AngularHarmonics.circleMean_comp_add_right"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.circleMean_circleCollision_eq_zero",
+      "QuantumTheory.Transport.circleMean_mul_circleCollision_eq"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61338,7 +61526,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {𝕜 : Type u_1} {E : Type u_2} {F : Type u_3} [inst : RCLike 𝕜] [inst_1 : NormedAddCommGroup E]\n  [inst_2 : InnerProductSpace 𝕜 E] [inst_3 : CompleteSpace E] [inst_4 : NormedAddCommGroup F]\n  [inst_5 : InnerProductSpace 𝕜 F] [inst_6 : CompleteSpace F] (A : E →ₗ.[𝕜] F),\n  Dense ↑A.domain → A.IsClosed → A.adjoint.adjoint = A",
     "standardAxioms": [
       "Classical.choice",
@@ -61348,11 +61536,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer",
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -61398,15 +61586,19 @@
     "docString": "A densely defined closed operator equals its double adjoint.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate"
+    ],
     "dependencies": [
       "LinearPMap.adjoint_denseDomain_of_isClosed",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Adjoint.0.Submodule.adjoint_adjoint_eq_of_isClosed"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61430,11 +61622,16 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "LinearPMap.adjoint_denseDomain_of_isClosed",
+      "LinearPMap.adjoint_adjoint_eq_of_isClosed",
+      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "retainedReaudit"
+      "retainedReaudit",
+      "consumerChain"
     ],
     "retainedRationale": "The adjoint of a closed densely defined partial operator between complete real or complex Hilbert spaces is densely defined. This is the domain result used to identify the double adjoint, not merely symmetry of the original operator.",
     "retainedNeedsReview": true,
@@ -76948,7 +77145,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {a b c d : ℝ},\n  c ≤ d →\n    ∀ (f g : ℝ × ℝ → ℝ),\n      Continuous g →\n        (∀ (x y : ℝ), HasDerivAt (fun t => f (x, t)) (g (x, y)) y) →\n          (∀ (x : ℝ), f (x, d) = f (x, c)) → ∫ (p : ℝ × ℝ) in Set.Ico a b ×ˢ Set.Ico c d, g p = 0",
+    "statement": "∀ {a b c d : ℝ} {f g : ℝ × ℝ → ℝ},\n  a ≤ b →\n    c ≤ d →\n      ContinuousOn g (Set.Icc a b ×ˢ Set.Icc c d) →\n        (∀ x ∈ Set.Icc a b, ∀ y ∈ Set.Icc c d, HasDerivAt (fun t => f (t, y)) (g (x, y)) x) →\n          ∫ (p : ℝ × ℝ) in Set.Ico a b ×ˢ Set.Ico c d, g p = ∫ (y : ℝ) in c..d, f (b, y) - f (a, y)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -76960,19 +77157,201 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [],
-    "retainedRationale": "A continuous second-coordinate derivative integrates to zero over a rectangle with c ≤ d when its primitive agrees at the second-coordinate endpoints c and d for every first coordinate. The outer-phase Chern cancellation uses this without a boundary condition in the first coordinate.",
+    "retainedRationale": null,
     "retainedNeedsReview": false,
-    "retainedMention": true,
+    "retainedMention": false,
     "projectAxioms": [],
-    "name": "MeasureTheory.setIntegral_prod_Ico_eq_zero_of_hasDerivAt_snd",
+    "name": "MeasureTheory.setIntegral_prod_Ico_eq_boundary_fst",
     "module": "LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral",
     "hypotheses": [
       {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
+        "name": "hab",
+        "index": 6,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
         "name": "hcd",
-        "index": 4,
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hg",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hderiv",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The first-coordinate version of the rectangle boundary formula. Coordinate exchange has\nno orientation sign in the area integral.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_eq_zero_of_periodicFrame",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.green_cell"
+    ],
+    "dependencies": [
+      "MeasureTheory.setIntegral_prod_Ico_eq_boundary_snd"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_eq_zero_of_periodicFrame",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.green_cell"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {a b c d : ℝ} {f g : ℝ × ℝ → ℝ},\n  a ≤ b →\n    c ≤ d →\n      ContinuousOn g (Set.Icc a b ×ˢ Set.Icc c d) →\n        (∀ x ∈ Set.Icc a b, ∀ y ∈ Set.Icc c d, HasDerivAt (fun t => f (x, t)) (g (x, y)) y) →\n          ∫ (p : ℝ × ℝ) in Set.Ico a b ×ˢ Set.Ico c d, g p = ∫ (x : ℝ) in a..b, f (x, d) - f (x, c)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": "For ordered sides, the area integral of the continuous second-coordinate derivative is the integral of the upper-face primitive minus the lower-face primitive. The QWZ chart uses the signed boundary term, while the periodic-frame obstruction uses its cancellation for matching faces.",
+    "retainedNeedsReview": false,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "MeasureTheory.setIntegral_prod_Ico_eq_boundary_snd",
+    "module": "LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hab",
+        "index": 6,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hcd",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hg",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hderiv",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The integral of a second-coordinate derivative is the signed difference of the boundary\nvalues, integrated along the first coordinate. Matching faces give cancellation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "MeasureTheory.setIntegral_prod_Ico_eq_boundary_fst",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_eq_zero_of_periodicFrame",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.green_cell"
+    ],
+    "dependencies": [
+      "MeasureTheory.setIntegral_prod_Ico_eq_intervalIntegral"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "MeasureTheory.setIntegral_prod_Ico_eq_boundary_fst",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_eq_zero_of_periodicFrame",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.green_cell"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {a b c d : ℝ} {g : ℝ × ℝ → ℝ},\n  a ≤ b →\n    c ≤ d →\n      ContinuousOn g (Set.Icc a b ×ˢ Set.Icc c d) →\n        ∫ (p : ℝ × ℝ) in Set.Ico a b ×ˢ Set.Ico c d, g p = ∫ (x : ℝ) in a..b, ∫ (y : ℝ) in c..d, g (x, y)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "MeasureTheory.setIntegral_prod_Ico_eq_intervalIntegral",
+    "module": "LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hab",
+        "index": 5,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hcd",
+        "index": 6,
         "implicit": false
       },
       {
@@ -76982,38 +77361,22 @@
         "name": "hg",
         "index": 7,
         "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hderiv",
-        "index": 8,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hboundary",
-        "index": 9,
-        "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "Integrating a partial derivative in the second coordinate over a half-open\nrectangle gives zero when the corresponding primitive has matching endpoint\nvalues on the two faces. No periodicity in the first coordinate is needed.",
+    "docString": "The product integral over a half-open rectangle equals the iterated oriented interval integral\nfor ordered endpoints. Continuity on the closed rectangle suffices.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_eq_zero_of_periodicFrame",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt"
+      "MeasureTheory.setIntegral_prod_Ico_eq_boundary_snd",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.cell_eq_set"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_eq_zero_of_periodicFrame",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt"
+      "MeasureTheory.setIntegral_prod_Ico_eq_boundary_snd",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.cell_eq_set"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -180038,7 +180401,8 @@
       "QuantumTheory.Models.QWZ.not_exists_periodic_lowerFrame"
     ],
     "dependencies": [
-      "MeasureTheory.setIntegral_prod_Ico_eq_zero_of_hasDerivAt_snd",
+      "MeasureTheory.setIntegral_prod_Ico_eq_boundary_fst",
+      "MeasureTheory.setIntegral_prod_Ico_eq_boundary_snd",
       "_private.LeanCondensedMatter.Transport.Topology.PeriodicFrame.0.QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_frameCurl",
       "_private.LeanCondensedMatter.Transport.Topology.PeriodicFrame.0.QuantumTheory.Transport.Topology.PeriodicBlochProjector.frameConnection_contDiff",
       "_private.LeanCondensedMatter.Transport.Topology.PeriodicFrame.0.QuantumTheory.Transport.Topology.PeriodicBlochProjector.frameConnection_periodic"
@@ -181791,10 +182155,9 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "AngularHarmonics.circleMean_linearCombination",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircle.0.QuantumTheory.Transport.circleMean_const_mul",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircle.0.QuantumTheory.Transport.circleMean_swap",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircle.0.QuantumTheory.Transport.circleMean_translate"
+      "AngularHarmonics.circleMean_const_mul",
+      "AngularHarmonics.circleMean_translate_sub_eq_zero",
+      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircle.0.QuantumTheory.Transport.circleMean_swap"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -181870,10 +182233,10 @@
       "QuantumTheory.Transport.circleMean_mul_circleCollision_nonpos"
     ],
     "dependencies": [
+      "AngularHarmonics.circleMean_const_mul",
       "AngularHarmonics.circleMean_linearCombination",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircle.0.QuantumTheory.Transport.circleMean_const_mul",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircle.0.QuantumTheory.Transport.circleMean_swap",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircle.0.QuantumTheory.Transport.circleMean_translate"
+      "AngularHarmonics.circleMean_translate_sub_eq_zero",
+      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircle.0.QuantumTheory.Transport.circleMean_swap"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -182015,9 +182378,9 @@
       "QuantumTheory.Transport.uniformCircleDensityResponse_realization"
     ],
     "dependencies": [
+      "AngularHarmonics.circleMean_const_mul",
       "AngularHarmonics.circleMean_quadraticCosine",
       "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleMean_mono'",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleMean_mul'",
       "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.shellDen_pos"
     ],
     "crossModuleDirectWrapper": false,
@@ -193458,11 +193821,12 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "AngularHarmonics.circleMean_affineCosine",
+      "AngularHarmonics.circleMean_comp_add_right",
+      "AngularHarmonics.circleMean_const_mul",
       "AngularHarmonics.circleMean_linearCombination",
       "QuantumTheory.Transport.circleStreamingMoment_bounds",
       "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleCollision_uniform",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleMean_const'",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleMean_mul'",
       "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.shellDen_pos"
     ],
     "crossModuleDirectWrapper": false,
@@ -210384,21 +210748,16 @@
     "module": "LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "The adjoint of completed annihilation is completed creation.\nThe raised occupation vectors test the entire creation weight.",
+    "docString": "Adjoint involutivity for the closed creation operator gives the reverse adjoint identity.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "SecondQuantization.Bosonic.completedAnnihilate_basisState",
-      "SecondQuantization.Bosonic.completedAnnihilate_denseDomain",
-      "SecondQuantization.Bosonic.completedCreate_isFormalAdjoint_completedAnnihilate",
-      "SecondQuantization.Bosonic.createOccupation_apply_same",
+      "LinearPMap.adjoint_adjoint_eq_of_isClosed",
+      "SecondQuantization.Bosonic.completedCreate_adjoint_eq_completedAnnihilate",
+      "SecondQuantization.Bosonic.completedCreate_denseDomain",
       "SecondQuantization.Bosonic.createOccupation_injective",
-      "SecondQuantization.Bosonic.removeOccupation_createOccupation",
-      "SecondQuantization.Common.completedBasisState_mem_completedDiagonalDomain",
-      "SecondQuantization.Common.completedCoordinatePullback_apply",
-      "SecondQuantization.Common.inner_completedBasisState_left",
-      "SecondQuantization.Common.mem_completedDiagonalDomain_iff"
+      "SecondQuantization.Common.completedDiagonalOperator_isClosed"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -210485,10 +210844,17 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleConsumerChain": [
+      "SecondQuantization.Bosonic.completedAnnihilate_basisState",
+      "SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore",
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.quartic_mem_graph"
+    ],
+    "singleCompiledConsumer": true,
     "simpLemma": true,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -210501,7 +210867,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore"
     ],
     "dependencies": [
@@ -210514,10 +210879,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -210589,7 +210953,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Mode : Type u_1} (i : Mode), Dense ↑(SecondQuantization.Bosonic.completedAnnihilate i).domain",
     "standardAxioms": [
       "Classical.choice",
@@ -210599,11 +210963,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "terminal",
+      "priorityTerminal"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -210616,18 +210980,14 @@
     "docString": "The completed annihilation operator is densely defined.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate"
-    ],
+    "dependents": [],
     "dependencies": [
       "SecondQuantization.Common.completedDiagonalOperator_denseDomain"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -210856,7 +211216,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} (i : Mode),\n  (SecondQuantization.Bosonic.completedCreate i).adjoint = SecondQuantization.Bosonic.completedAnnihilate i",
     "standardAxioms": [
       "Classical.choice",
@@ -210866,7 +211226,7 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "retainedReaudit"
@@ -210882,7 +211242,9 @@
     "docString": "The adjoint of completed creation is exactly completed annihilation.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate"
+    ],
     "dependencies": [
       "SecondQuantization.Bosonic.completedCreate_denseDomain",
       "SecondQuantization.Bosonic.completedCreate_isFormalAdjoint_completedAnnihilate",
@@ -210890,8 +211252,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -211154,6 +211518,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Bosonic.completedCreate_adjoint_eq_completedAnnihilate",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_apply"
     ],
@@ -211163,10 +211528,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Bosonic.completedCreate_adjoint_eq_completedAnnihilate",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_apply"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -211191,9 +211557,12 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -211206,7 +211575,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Bosonic.completedCreate_adjoint_eq_completedAnnihilate"
     ],
     "dependencies": [
@@ -211219,10 +211587,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Bosonic.completedCreate_adjoint_eq_completedAnnihilate"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -212052,7 +212419,6 @@
       "Models.HolsteinPrimakoff.comm_spinZ_spinMinus",
       "Models.HolsteinPrimakoff.spinMinus_mem_physicalSubspace",
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Bosonic.completedAnnihilate_apply",
       "SecondQuantization.Bosonic.completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain",
       "SecondQuantization.Bosonic.completedCreate_apply",
@@ -212074,7 +212440,6 @@
       "Models.HolsteinPrimakoff.comm_spinZ_spinMinus",
       "Models.HolsteinPrimakoff.spinMinus_mem_physicalSubspace",
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Bosonic.completedAnnihilate_apply",
       "SecondQuantization.Bosonic.completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain",
       "SecondQuantization.Bosonic.completedCreate_apply",
@@ -212088,7 +212453,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.ProductDomain.0.SecondQuantization.Bosonic.create_annihilate_apply"
     ],
-    "compiledConsumerCount": 17,
+    "compiledConsumerCount": 16,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -216199,7 +216564,6 @@
     "dependents": [
       "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Bosonic.completedCreate_apply",
       "SecondQuantization.Bosonic.createOccupation_injective",
       "SecondQuantization.Bosonic.tsumTrace_annihilate_comp",
@@ -216214,7 +216578,6 @@
     "compiledConsumers": [
       "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Bosonic.completedCreate_apply",
       "SecondQuantization.Bosonic.createOccupation_injective",
       "SecondQuantization.Bosonic.tsumTrace_annihilate_comp",
@@ -216223,7 +216586,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.ProductDomain.0.SecondQuantization.Bosonic.create_annihilate_apply"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -220011,7 +220374,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Bosonic.completedAnnihilate_basisState",
       "SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore",
       "SecondQuantization.Bosonic.completedCreate_basisState",
@@ -220031,7 +220393,6 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Bosonic.completedAnnihilate_basisState",
       "SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore",
       "SecondQuantization.Bosonic.completedCreate_basisState",
@@ -220044,7 +220405,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder.0.SecondQuantization.Bosonic.core_basis",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_apply"
     ],
-    "compiledConsumerCount": 12,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -220678,7 +221039,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Bosonic.completedAnnihilate_apply",
       "SecondQuantization.Bosonic.completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain",
       "SecondQuantization.Bosonic.completedCreate_isFormalAdjoint_completedAnnihilate",
@@ -220691,13 +221051,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Bosonic.completedAnnihilate_apply",
       "SecondQuantization.Bosonic.completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain",
       "SecondQuantization.Bosonic.completedCreate_isFormalAdjoint_completedAnnihilate",
       "SecondQuantization.Common.completedCoordinatePullback_basisState_of_not_mem"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -221543,7 +221902,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Config : Type u_1} (w : Config → ℂ), (SecondQuantization.Common.completedDiagonalOperator w).IsClosed",
     "standardAxioms": [
       "Classical.choice",
@@ -221553,11 +221912,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer",
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -221570,15 +221929,19 @@
     "docString": "A maximal diagonal multiplication operator is closed for an arbitrary complex weight.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate"
+    ],
     "dependencies": [
       "SecondQuantization.Common.completedDiagonalOperator_adjoint_eq",
       "SecondQuantization.Common.completedDiagonalOperator_denseDomain"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -221602,12 +221965,18 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "SecondQuantization.Common.completedDiagonalOperator_isFormalAdjoint_self",
+      "SecondQuantization.Bosonic.completedCreate_isFormalAdjoint_completedAnnihilate",
+      "SecondQuantization.Bosonic.completedCreate_adjoint_eq_completedAnnihilate",
+      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer"
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -228978,7 +229347,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Common.completedCoordinatePullback_apply",
       "SecondQuantization.Common.completedDiagonalOperator_adjoint_eq",
       "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector",
@@ -228993,7 +229361,6 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Common.completedCoordinatePullback_apply",
       "SecondQuantization.Common.completedDiagonalOperator_adjoint_eq",
       "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector",
@@ -229002,7 +229369,7 @@
       "SecondQuantization.Fermionic.star_completedCreate",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_apply"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -230453,7 +230820,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Bosonic.completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain",
       "SecondQuantization.Bosonic.completedCreateDomain_eq_completedAnnihilateDomain",
       "SecondQuantization.Bosonic.completedCreate_isFormalAdjoint_completedAnnihilate",
@@ -230468,7 +230834,6 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
       "SecondQuantization.Bosonic.completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain",
       "SecondQuantization.Bosonic.completedCreateDomain_eq_completedAnnihilateDomain",
       "SecondQuantization.Bosonic.completedCreate_isFormalAdjoint_completedAnnihilate",
@@ -230479,7 +230844,7 @@
       "SecondQuantization.Common.mem_completedDiagonalDomain_of_weightedComposition",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -296970,18 +297335,18 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.QWZ.chernIntegral_eq_one_of_pos_of_lt_two",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.cell_swap",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.green_cell"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "MeasureTheory.setIntegral_prod_Ico_eq_intervalIntegral"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.QWZ.chernIntegral_eq_one_of_pos_of_lt_two",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.cell_swap",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.green_cell"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -297039,83 +297404,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.QWZ.chernIntegral_eq_one_of_pos_of_lt_two"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {f : ℝ × ℝ → ℝ} {a b c d : ℝ},\n  a ≤ b →\n    c ≤ d →\n      ContinuousOn f (Set.Icc a b ×ˢ Set.Icc c d) →\n        QuantumTheory.Models.QWZ.cell✝ (fun k => f k.swap) c d a b = QuantumTheory.Models.QWZ.cell✝ f a b c d",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.cell_swap",
-    "module": "LeanCondensedMatter.Models.QWZ",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hab",
-        "index": 5,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hcd",
-        "index": 6,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hf",
-        "index": 7,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.green_cell"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.cell_eq_set"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.green_cell"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -297260,7 +297548,7 @@
       "QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt_abs"
     ],
     "dependencies": [
-      "MeasureTheory.setIntegral_prod_Ico_eq_zero_of_hasDerivAt_snd",
+      "MeasureTheory.setIntegral_prod_Ico_eq_boundary_fst",
       "QuantumTheory.Models.QWZ.energy_pos",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.continuous_northConnectionDerivativeX",
@@ -297835,8 +298123,9 @@
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.south_square"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.cell_eq_set",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.cell_swap"
+      "MeasureTheory.setIntegral_prod_Ico_eq_boundary_fst",
+      "MeasureTheory.setIntegral_prod_Ico_eq_boundary_snd",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.cell_eq_set"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -304616,7 +304905,8 @@
     "singleConsumerChain": [
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_apply",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain",
-      "SecondQuantization.Bosonic.completedCreate_adjoint_eq_completedAnnihilate"
+      "SecondQuantization.Bosonic.completedCreate_adjoint_eq_completedAnnihilate",
+      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -313461,56 +313751,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (a : ℝ) (f : ℝ → ℝ), (AngularHarmonics.circleMean fun x => a * f x) = a * AngularHarmonics.circleMean f",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Analysis.FermiCircle.0.QuantumTheory.Transport.circleMean_const_mul",
-    "module": "LeanCondensedMatter.Transport.Analysis.FermiCircle",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.circleMean_circleCollision_eq_zero",
-      "QuantumTheory.Transport.circleMean_mul_circleCollision_eq"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.circleMean_circleCollision_eq_zero",
-      "QuantumTheory.Transport.circleMean_mul_circleCollision_eq"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ (F : ℝ → ℝ → ℝ),\n  Continuous (Function.uncurry F) →\n    (AngularHarmonics.circleMean fun x => AngularHarmonics.circleMean (F x)) =\n      AngularHarmonics.circleMean fun y => AngularHarmonics.circleMean fun x => F x y",
     "standardAxioms": [
       "Classical.choice",
@@ -313535,65 +313775,6 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hF",
-        "index": 1,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.circleMean_circleCollision_eq_zero",
-      "QuantumTheory.Transport.circleMean_mul_circleCollision_eq"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.circleMean_circleCollision_eq_zero",
-      "QuantumTheory.Transport.circleMean_mul_circleCollision_eq"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {f : ℝ → ℝ},\n  Function.Periodic f (2 * Real.pi) →\n    ∀ (a : ℝ), (AngularHarmonics.circleMean fun φ => f (φ + a)) = AngularHarmonics.circleMean f",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Analysis.FermiCircle.0.QuantumTheory.Transport.circleMean_translate",
-    "module": "LeanCondensedMatter.Transport.Analysis.FermiCircle",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hf",
         "index": 1,
         "implicit": false
       }
@@ -313675,9 +313856,10 @@
       "QuantumTheory.Transport.uniformCircleDensityResponse_realization"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.circleCollision_eq_gain_sub",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleMean_const'",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleMean_mul'"
+      "AngularHarmonics.circleMean_affineCosine",
+      "AngularHarmonics.circleMean_comp_add_right",
+      "AngularHarmonics.circleMean_const_mul",
+      "QuantumTheory.Transport.circleCollision_eq_gain_sub"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -313685,56 +313867,6 @@
       "QuantumTheory.Transport.uniformCircleDensityResponse_realization"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (c : ℝ), (AngularHarmonics.circleMean fun x => c) = c",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleMean_const'",
-    "module": "LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.uniformCircleDensityResponse_realization",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleCollision_uniform"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.uniformCircleDensityResponse_realization",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleCollision_uniform"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -313810,58 +313942,6 @@
       "QuantumTheory.Transport.circleStreamingMoment_bounds"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (c : ℝ) (f : ℝ → ℝ), (AngularHarmonics.circleMean fun θ => c * f θ) = c * AngularHarmonics.circleMean f",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleMean_mul'",
-    "module": "LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.circleStreamingMoment_bounds",
-      "QuantumTheory.Transport.uniformCircleDensityResponse_realization",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleCollision_uniform"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.circleStreamingMoment_bounds",
-      "QuantumTheory.Transport.uniformCircleDensityResponse_realization",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleCollision_uniform"
-    ],
-    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

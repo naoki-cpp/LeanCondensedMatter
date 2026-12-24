@@ -1,1 +1,0 @@
-{"MeasureTheory.setIntegral_prod_Ico_eq_zero_of_hasDerivAt_snd":"∀ {a b c d : ℝ},\n  c ≤ d →\n    ∀ (f g : ℝ × ℝ → ℝ),\n      Continuous g →\n        (∀ (x y : ℝ), HasDerivAt (fun t => f (x, t)) (g (x, y)) y) →\n          (∀ (x : ℝ), f (x, d) = f (x, c)) → ∫ (p : ℝ × ℝ) in Set.Ico a b ×ˢ Set.Ico c d, g p = 0"}

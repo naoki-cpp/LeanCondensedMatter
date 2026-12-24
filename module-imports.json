@@ -317,7 +317,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/AngularHarmonics.lean",
       "imports": [],
-      "externalImportCount": 6
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
@@ -5268,6 +5268,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/CompletedSpace/LadderAnalytic.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Adjoint",
         "LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnalytic"
@@ -7226,7 +7227,7 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
         "LeanCondensedMatter.Transport.Analysis.RelaxationTime"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion",
