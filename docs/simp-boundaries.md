@@ -248,7 +248,7 @@ or a concrete example computation.
 - `PairingOn.restrictAlongEquiv_partner_symm_val` — explicit change of coordinates from a restricted pairing to the ambient partner; retain the basic subtype coercion rule `PairingOn.restrict_partner_val` instead.
 - `PairingOn.partner_splitLeft`, `PairingOn.partner_splitRight` — conditional restriction bridges that introduce local pairing coordinates from an ambient partner; use explicitly when the splitting is part of the argument.
 
-- `finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder` — conditional clean-limit representation bridge; use explicitly rather than rewriting the regulated surface trace globally.
+- `FiniteCutoffBornDyson.surfaceTrace_zero_disorder` — use the clean surface identity explicitly at positive broadening.
 - `finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im` — reality preserved by real-space integration; apply explicitly at the physical conductivity boundary.
 - `pauliGreenDenominator_radial_re`, `pauliGreenDenominator_radial_im` — explicit polynomial coordinate expansions of the radial Green denominator.
 - `pauliGreenDenominatorOfRegulator_polar`, `pauliGreenScalarCoefficientOfRegulator_polar` — explicit polar-to-radial reduction in the MassiveDirac model.

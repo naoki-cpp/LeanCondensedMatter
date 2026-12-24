@@ -6,73 +6,52 @@ set_option linter.style.header false
 /-!
 # Finite-broadening Born-Dyson RA-dressed Středa surface bridge
 
-This module inserts the source-indexed finite-cutoff finite-external-broadening Born-Dyson dressed
-current insertion supplied by the disorder response seam into the retarded-advanced block of the
-massive-Dirac Středa surface algebra. Both the bare measured-current direction and the source
-direction are indexed by `Fin 2`.
-
-The disorder response seam supplies one source-indexed in-plane coefficient vector. Rotational
-closure supplies the source-indexed algebraic vertex
+The measured current is bare. Only the retarded–advanced block uses the solved
+vertex. The RR/AA remainder keeps its bare source current because the ladder
+equation is solved only for RA. In-plane rotation fixes the two source columns:
 
 ```text
 Γₓᴿᴬ =  α σₓ + β σᵧ,
 Γᵧᴿᴬ = -β σₓ + α σᵧ,
 ```
 
-where `α` and `β` are the `0` and `1` coordinates of that vector. These computational values are
-total; ladder regularity is needed only when the solved vector is interpreted as the physical fixed
-point. Only the `Gᴿ Γ Gᴬ` ladder has been solved. The explicit same-side RR/AA remainder consequently
-retains the bare source current rather than reusing the RA-dressed vertex without a corresponding
-RR/AA Bethe–Salpeter derivation. The resulting object is an RA-dressed/bare-same-side bridge, not a
-claim that the full finite-disorder Středa surface primitive has been dressed. No momentum integral,
-conductivity prefactor, disorder/broadening limit, or exact disorder-average claim is introduced
-here.
+The expression is total. Interpreting the solved coefficients as the physical
+fixed point requires a regular ladder. Momentum integration and conductivity
+normalization are downstream.
 -/
 
-namespace QuantumTheory.Models.MassiveDirac
+namespace QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson
 
 noncomputable section
 
 open QuantumTheory.Transport
 
-/-- Pointwise finite-cutoff finite-`η` Středa surface bridge with the requested bare measured current,
-the solved source-indexed algebraic vertex only in the RA block, and the corresponding bare source
-current in the RR/AA same-side remainder. -/
-noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge
+/-- Pointwise Středa trace with an RA-dressed source and bare same-side currents. -/
+def surfaceTrace
     (measured source : Fin 2)
     (e v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
-  twoGreenVertexTraceKernel
-      (currentOperator measured e v)
-      (finiteCutoffContinuumBornDysonGreenOperator
-        .retarded v m px py probeEnergy broadening disorderStrength hbar pMax)
-      (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
-        source e v m probeEnergy broadening disorderStrength hbar pMax)
-      (finiteCutoffContinuumBornDysonGreenOperator
-        .advanced v m px py probeEnergy broadening disorderStrength hbar pMax) -
-    sameSideVertexTraceRemainder
-      (currentOperator measured e v)
-      (currentOperator source e v)
-      (finiteCutoffContinuumBornDysonGreenOperator
-        .retarded v m px py probeEnergy broadening disorderStrength hbar pMax)
-      (finiteCutoffContinuumBornDysonGreenOperator
-        .advanced v m px py probeEnergy broadening disorderStrength hbar pMax)
+  let G (s : SpectralSide) := finiteCutoffContinuumBornDysonGreenOperator
+    s v m px py probeEnergy broadening disorderStrength hbar pMax
+  let X := currentOperator measured e v
+  let dressed := finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
+    source e v m probeEnergy broadening disorderStrength hbar pMax
+  twoGreenVertexTraceKernel X (G .retarded) dressed (G .advanced) -
+    sameSideVertexTraceRemainder X (currentOperator source e v) (G .retarded) (G .advanced)
 
-/-- At zero disorder and positive external broadening, the pair-indexed RA-dressed/bare-same-side
-bridge reduces exactly to the clean massive-Dirac Středa surface primitive for the same measured and
-source directions. -/
-theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder
+/-- At positive broadening the zero-disorder trace is the clean Středa surface primitive. -/
+theorem surfaceTrace_zero_disorder
     (measured source : Fin 2)
     (e v m px py probeEnergy broadening hbar pMax : ℝ)
     (hbroadening : 0 < broadening) :
-    finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge
+    surfaceTrace
         measured source e v m px py probeEnergy broadening 0 hbar pMax =
       regularizedStredaSurfacePrimitiveTrace
         (hamiltonianOperator v m px py)
         (currentOperator measured e v)
         (currentOperator source e v)
         probeEnergy broadening := by
-  unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge
-  simp only [
+  rw [regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen]
+  simp only [surfaceTrace, suppliedGreenStredaIPrimitiveTraceKernel,
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder,
     finiteCutoffContinuumBornDysonGreenOperator_zero_disorder]
   have hret :
@@ -89,14 +68,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_
         v m px py probeEnergy (-broadening)
         (neg_ne_zero.mpr (ne_of_gt hbroadening))
   rw [← hret, ← hadv]
-  symm
-  simpa [suppliedGreenStredaIPrimitiveTraceKernel] using
-    (regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen
-      (hamiltonianOperator v m px py)
-      (currentOperator measured e v)
-      (currentOperator source e v)
-      probeEnergy broadening)
 
 end
 
-end QuantumTheory.Models.MassiveDirac
+end QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson

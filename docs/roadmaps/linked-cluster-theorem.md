@@ -189,7 +189,7 @@ The [finite-site Hall comparison](../../LeanCondensedMatter/Models/MassiveDirac/
 Hamiltonians in the strict-step Bastin integral and its fourth-order RA expansion,
 retaining the lower cutoff primitive and sea terms separately. The
 [model noncrossing comparison](../../LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/DisorderComparison.lean)
-`two_two_site_pairings_eq_bornDyson_terms_with_residuals` matches the two
+`two_two_site_pairings_eq_terms_with_residuals` matches the two
 two-plus-two noncrossing contractions to the existing one-insertion Born and
 two-rung ladder terms, with explicit covariance and rung defects. In the
 crossing contraction, three mixed placements give X and Ψ from the differently

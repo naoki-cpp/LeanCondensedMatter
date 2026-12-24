@@ -17,17 +17,15 @@ RA trace and the ladder approximation, compare Ado et al.,
 advanced–current–retarded and Eq. (11) retains transverse mixing only once; the comparison
 below uses the untruncated in-plane solution of the model's retarded–current–advanced rung.
 
-It exposes the difference between the exact ensemble-averaged two-Green RA trace and the
-model's RA-dressed/bare-same-side surface trace. There are three independent residuals:
-left/right mean-Green mismatch, connected two-Green vertex mismatch, and the bare same-side
-RR/AA remainder. No smallness of these residuals is assumed. The finite ensemble is not
-identified with the continuum scalar impurity law or a self-consistent Born closure.
+The exact RA trace differs from the surface candidate by two mean-Green errors,
+a connected insertion error and the bare RR/AA remainder. No smallness or
+identification of the finite ensemble with a continuum impurity law is assumed.
 
 This is pointwise in momentum and regulated energy. No conductivity, Fermi-sea, contact,
 momentum integration, or weak-disorder/zero-broadening limit is identified.
 -/
 
-namespace QuantumTheory.Models.MassiveDirac
+namespace QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson
 
 noncomputable section
 
@@ -36,11 +34,8 @@ open QuantumTheory.Transport ContinuousLinearMap
 variable {Ω : Type*} [Fintype Ω]
 variable (ensemble : FiniteDisorderEnsemble (H := DiracHilbert) (Ω := Ω))
 
-/-- Exact pointwise difference from the model's RA-dressed, bare-same-side Středa surface
-candidate. The last term is the explicitly retained same-side remainder, not an additional
-vertex correction. The remaining trace isolates independent one-particle and connected
-two-particle approximation errors without assuming their smallness. -/
-theorem averagedTwoGreenTrace_sub_bornDysonSurface_eq_residuals
+/-- Exact RA trace error, retaining the bare same-side remainder. -/
+theorem averagedTwoGreenTrace_sub_surfaceTrace_eq_residuals
     (measured source : Fin 2)
     (e v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) :
     let measuredCurrent := currentOperator measured e v
@@ -54,7 +49,7 @@ theorem averagedTwoGreenTrace_sub_bornDysonSurface_eq_residuals
     ensemble.averagedTwoGreenVertexTraceKernelOfRegulators
         probeEnergy broadening probeEnergy (-broadening)
         measuredCurrent sourceCurrent -
-      finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge
+      surfaceTrace
         measured source e v m px py probeEnergy broadening disorderStrength hbar pMax =
       ContinuousLinearMap.finiteDimensionalOperatorTrace
         (measuredCurrent *
@@ -73,45 +68,8 @@ theorem averagedTwoGreenTrace_sub_bornDysonSurface_eq_residuals
   rw [sub_sub_eq_add_sub, add_sub_right_comm,
     ensemble.averagedTwoGreenVertexTraceKernelOfRegulators_sub_dressed_eq]
 
-/-- In the two-component massive-Dirac Hilbert space, the exact disorder-connected
-Hall-current trace (x-measured, y-sourced) is quadratically bounded at opposite nonzero
-signed regulators. The factor two is the physical orbital/spinor-space dimension, not a
-momentum-volume normalization. The comparator uses *exact mean* propagators, not supplied
-Born-Dyson Green operators or dressed vertices. -/
-theorem norm_averagedHallCurrentTrace_sub_meanProduct_le_uniformPotential_sq
-    (e v energy broadening potentialBound : ℝ)
-    (hbroadening : broadening ≠ 0)
-    (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ potentialBound) :
-    ‖ensemble.averagedTwoGreenVertexTraceKernelOfRegulators
-        energy broadening energy (-broadening)
-        (currentOperator 0 e v) (currentOperator 1 e v) -
-      twoGreenVertexTraceKernel (currentOperator 0 e v)
-        (ensemble.averagedGreenOfRegulator energy broadening)
-        (currentOperator 1 e v)
-        (ensemble.averagedGreenOfRegulator energy (-broadening))‖ ≤
-      (2 * ‖currentOperator 0 e v‖) *
-        (((|broadening|⁻¹) ^ 2 * potentialBound) *
-          ‖currentOperator 1 e v‖ *
-          ((|broadening|⁻¹) ^ 2 * potentialBound)) := by
-  have hrank : Module.finrank ℂ DiracHilbert = 2 := by
-    simp [DiracHilbert]
-  have hboundTrace :=
-    ensemble.norm_averagedTwoGreenTrace_sub_meanProduct_le_uniformPotential_sq
-      energy broadening energy (-broadening) hbroadening
-      (by simpa using hbroadening)
-      (currentOperator 0 e v) (currentOperator 1 e v)
-      potentialBound hpotential
-  simpa only [hrank, Nat.cast_ofNat, abs_neg] using hboundTrace
-
-
-/-- Explicit pointwise error bound for the exact finite-ensemble massive-Dirac two-Green
-trace versus the finite-cutoff Born–Dyson dressed RA, bare-same-side Středa *candidate*.
-
-The terms are respectively the mean retarded propagator mismatch, mean advanced mismatch,
-the exact connected insertion minus the supplied ladder dressing, and the RR/AA same-side
-contribution. None is silently discarded or assumed small. This is not a full Hall
-conductivity estimate. -/
-theorem norm_averagedTwoGreenTrace_sub_bornDysonSurface_le_residuals
+/-- Pointwise trace bound in the two-component Dirac space at nonzero broadening. -/
+theorem norm_averagedTwoGreenTrace_sub_surfaceTrace_le_residuals
     (measured source : Fin 2)
     (e v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ)
     (hbroadening : broadening ≠ 0) :
@@ -126,7 +84,7 @@ theorem norm_averagedTwoGreenTrace_sub_bornDysonSurface_le_residuals
     ‖ensemble.averagedTwoGreenVertexTraceKernelOfRegulators
         probeEnergy broadening probeEnergy (-broadening)
         measuredCurrent sourceCurrent -
-      finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge
+      surfaceTrace
         measured source e v m px py probeEnergy broadening disorderStrength hbar pMax‖ ≤
       (2 * ‖measuredCurrent‖) *
         (‖ensemble.averagedGreenOfRegulator probeEnergy broadening - retarded‖ *
@@ -149,21 +107,13 @@ theorem norm_averagedTwoGreenTrace_sub_bornDysonSurface_le_residuals
 
 /-- Realize a coefficient column on the two physical currents. Rotating the source also
 rotates its transverse component, so the y-source column starts with a minus sign. -/
-private def currentColumn (source : Fin 2) (e v : ℝ) :
+def currentColumn (source : Fin 2) (e v : ℝ) :
     (Fin 2 → ℂ) →ₗ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) where
   toFun z := inPlaneCurrentOperator e v ((Matrix.planarRotationBlock z).transpose source)
   map_add' x y := by
-    let jx := currentOperator 0 e v
-    let jy := currentOperator 1 e v
-    fin_cases source
-    · change (x 0 + y 0) • jx + (x 1 + y 1) • jy =
-        (x 0 • jx + x 1 • jy) + (y 0 • jx + y 1 • jy)
-      simp only [add_smul]
-      abel
-    · change (-(x 1 + y 1)) • jx + (x 0 + y 0) • jy =
-        ((-x 1) • jx + x 0 • jy) + ((-y 1) • jx + y 0 • jy)
-      simp only [neg_add_rev, add_smul]
-      abel
+    fin_cases source <;>
+      simp [inPlaneCurrentOperator, Matrix.transpose, Matrix.planarRotationBlock,
+        add_smul] <;> abel
   map_smul' k x := by
     let jx := currentOperator 0 e v
     let jy := currentOperator 1 e v
@@ -175,11 +125,9 @@ private def currentColumn (source : Fin 2) (e v : ℝ) :
 
 private theorem currentColumn_bare (source : Fin 2) (e v : ℝ) :
     currentColumn source e v (![1, 0] : Fin 2 → ℂ) = currentOperator source e v := by
-  fin_cases source
-  · change (1 : ℂ) • currentOperator 0 e v + (0 : ℂ) • currentOperator 1 e v = currentOperator 0 e v
-    rw [one_smul, zero_smul, add_zero]
-  · change (-(0 : ℂ)) • currentOperator 0 e v + (1 : ℂ) • currentOperator 1 e v = currentOperator 1 e v
-    rw [neg_zero, zero_smul, one_smul, zero_add]
+  fin_cases source <;>
+    simp [currentColumn, inPlaneCurrentOperator, Matrix.transpose, Matrix.planarRotationBlock,
+      Matrix.cons_val_zero, Matrix.cons_val_one]
 
 /-- Two impurities on each branch of the fixed-regulator trace: the adjacent and nested site
 pairings compared to the actual Born–Dyson propagators and the two-component dressed source.
@@ -191,7 +139,7 @@ and `rungGap` the difference of one rung on physical in-plane currents. Neither 
 zero. Counting iterations of the *dressed* continuum rung is not a Taylor expansion in disorder
 strength. No other placement in the fourth-order trace, or the same-side remainder of the
 surface response, is discarded by this comparison. -/
-theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
+theorem two_two_site_pairings_eq_terms_with_residuals
     {S : Type*} [Fintype S] [DecidableEq S]
     (P : S → DiracHilbert →L[ℂ] DiracHilbert) (u : Ω → S → ℝ) (variance : ℝ)
     (hV : ∀ ω, (ensemble.impurityPotential ω).1 = ∑ a, (u ω a : ℂ) • P a)
@@ -216,7 +164,7 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
     let L := ensemble.retardedAdvancedLadderCLM R A
     let r := finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax
     let K := inPlaneLadderCLM r
-    let J := fun c => inPlaneCurrentOperator e v ((Matrix.planarRotationBlock c).transpose source)
+    let J := currentColumn source e v
     let b := (![1, 0] : Fin 2 → ℂ)
     let c := inPlaneLadderSolvedVector r
     let Γ := finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
@@ -242,26 +190,18 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
     have h := congrArg ((g s) * ·) hG
     simp only [sub_mul, mul_sub, ← mul_assoc, hg, one_mul, mul_one] at h
     have hstep : G s = g s + g s * sigmaB s * G s := sub_eq_iff_eq_add.mp h
-    have hnext := congrArg ((g s * sigmaB s) * ·) hstep
     have hfirst : G s - g s - (g s * sigmaB s)^2 * G s = g s * sigmaB s * g s := by
-      apply sub_eq_iff_eq_add.mpr
-      apply sub_eq_iff_eq_add.mpr
-      calc
-        G s = g s + (g s * sigmaB s) * G s := hstep
-        _ = g s + (g s * sigmaB s) * (g s + (g s * sigmaB s) * G s) :=
-          congrArg (g s + ·) hnext
-        _ = _ := by simp only [mul_add, pow_two, mul_assoc]; abel
+      rw [sub_eq_iff_eq_add'.mpr hstep, pow_two, mul_assoc (g s * sigmaB s), ← mul_sub,
+        sub_eq_iff_eq_add.mpr hstep]
     change G s - g s - (g s * sigmaB s)^2 * G s + g s * (ensemble.secondMoment (g s) - sigmaB s) * g s = _
     rw [hfirst, mul_sub, sub_mul]
     abel
-  have hadd (x y : Fin 2 → ℂ) : J (x + y) = J x + J y :=
-    (currentColumn source e v).map_add _ _
   have hb : J b = Y := currentColumn_bare source e v
   have hc : c = b + K c := inPlaneLadderSolvedVector_fixedPoint r hdet
   have h₀ := congrArg J hc
   have h₁ := congrArg (fun z => J (K z)) hc
   have h₂ := congrArg (fun z => J (K (K z))) hc
-  simp only [map_add, hadd, hb] at h₀ h₁ h₂
+  simp only [map_add, hb] at h₀ h₁ h₂
   have hsource : Γ - Y - J (K b) - J (K (K (K c))) - L (rungGap b) - rungGap (K b) = L (L Y) := by
     change J c - Y - J (K b) - J (K (K (K c))) - L (J (K b) - L (J b)) -
       (J (K (K b)) - L (J (K b))) = L (L Y)
@@ -316,9 +256,9 @@ private theorem norm_resummed_sub_column_le
 ensemble's actual second moment and its free retarded and advanced propagators; the model
 rung uses the cutoff transverse Born–Dyson momentum integral. They need not agree, nor
 must the finite rung preserve the in-plane span. The two tests include errors *outside*
-that span. A unit continuum determinant and strict **finite** contraction suffice.
+that span. A nonzero continuum determinant and strict finite contraction suffice.
 The factor `(1 - ‖L‖)⁻¹` is not a uniform DC or weak-disorder bound. -/
-theorem norm_resummedFreeLadder_sub_bornDysonDressedSource_le_column_gaps
+theorem norm_resummedFreeLadder_sub_dressedSource_le_column_gaps
     (source : Fin 2) (e v m energy η strength hbar pMax : ℝ)
     (hdet : (1 - Matrix.planarRotationBlock
       (finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax)).det ≠ 0) :
@@ -327,7 +267,7 @@ theorem norm_resummedFreeLadder_sub_bornDysonDressedSource_le_column_gaps
     let L := ensemble.retardedAdvancedLadderCLM R A
     let r := finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax
     let K := inPlaneLadderCLM r
-    let J := fun z => inPlaneCurrentOperator e v ((Matrix.planarRotationBlock z).transpose source)
+    let J := currentColumn source e v
     let gap := fun z => J (K z) - L (J z)
     let c := inPlaneLadderSolvedVector r
     ‖L‖ < 1 →
@@ -343,4 +283,4 @@ theorem norm_resummedFreeLadder_sub_bornDysonDressedSource_le_column_gaps
 
 end
 
-end QuantumTheory.Models.MassiveDirac
+end QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson
