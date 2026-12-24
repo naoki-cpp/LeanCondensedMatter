@@ -4,26 +4,17 @@ import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import Mathlib.Analysis.Complex.Basic
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle
 
 set_option linter.style.header false
 
 /-!
-# Finite-family and partition-order simplex shuffle identities
+# Finite-family ordered-simplex shuffle identities
 
 The binary ordered-simplex shuffle identity iterates over a finite family of ordered slot blocks.
 The integrand layer below owns coordinate restriction, products of local integrands, continuity,
 and measurable local boundedness for `FamilySlotShuffleTo`. The head-versus-tail decomposition of
 `FamilySlotShuffle` then shows that the finite sum over all family shuffles equals the product
 of the local ordered-simplex integrals.
--/
-
-/-!
-# Integrands associated with finite-family slot shuffles
-
-Coordinate restriction, shuffled products, continuity, and measurable local boundedness belong to the
-ordered-simplex analysis layer. The canonical integrand API is defined on `FamilySlotShuffleTo`,
-with `FamilySlotShuffle` using it directly as the canonical-total abbreviation.
 -/
 
 namespace Combinatorics

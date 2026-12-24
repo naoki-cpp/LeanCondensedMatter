@@ -7,7 +7,8 @@ For canonical sizes pass `fun i => Fintype.card (F i)` and `fun _ => rfl`.
 
 `FamilySlotShuffleTo.owner` reads the block label at an ambient slot. The equivalence
 `FamilySlotShuffleTo.equivOwner` identifies shuffles with assignments having the prescribed
-fiber cardinalities, including zero for empty blocks.
+fiber cardinalities, including zero for empty blocks. Its inverse enumerates each owner
+fiber in the order inherited from the ambient slots using `Fintype.orderIsoFinOfCardEq`.
 
 `inducedFamilyOrders` extracts the fiber-local orders used by the decomposition equivalence.
 `strictMono_inducedFamilyOrders` states that those orders increase in ambient slot number.
@@ -45,6 +46,11 @@ including zero for an empty block. Matching occupied sets imply equal sizes afte
 explicit block order, and modular transport. `Shuffle.FamilySlotShuffleSign` derives relative permutation
 signs from those counts, including the binary splitting specialization. Pairing component crossings and external-sector parity use the counts
 directly without importing the permutation-sign theorem.
+
+`orderedBlockInversionCount_modEq_of_dvd_card` allows deletion of fibers whose
+sizes are multiples of the modulus. If every slot of another block lies entirely before
+or after a given fiber, its contribution against that fiber is divisible by the modulus.
+The retained slots need only preserve their relative order across distinct blocks.
 
 ### Literature conventions
 

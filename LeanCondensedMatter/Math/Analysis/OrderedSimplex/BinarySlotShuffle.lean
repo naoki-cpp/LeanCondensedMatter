@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
 import LeanCondensedMatter.Math.Analysis.Calculus.AbsolutelyContinuous
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
+import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import Mathlib.Analysis.Complex.Basic
 
@@ -175,10 +176,6 @@ private theorem orderedSimplexIntegral_zero_left {n : ℕ} (σ : SlotShuffle 0 n
     (β : ℝ) (f : (Fin 0 → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ) :
     orderedSimplexIntegral (0 + n) β (σ.integrand f g) =
       f Fin.elim0 * orderedSimplexIntegral n β g := by
-  have hc : (Fin.cast (Nat.zero_add n).symm : Fin n → Fin (0 + n)) =
-      fun j => σ.slotEquiv (.inr j) :=
-    (Fin.cast_strictMono (Nat.zero_add n).symm).eq_of_fin_range_subset σ.strictMonoRight
-      (fun j => ⟨Fin.cast (Nat.zero_add n) (σ.slotEquiv (.inr j)), by simp⟩)
   rw [orderedSimplexIntegral_cast (Nat.zero_add n) β (σ.integrand f g)]
   calc
     _ = orderedSimplexIntegral n β (fun τ => f Fin.elim0 * g τ) := by
@@ -187,22 +184,16 @@ private theorem orderedSimplexIntegral_zero_left {n : ℕ} (σ : SlotShuffle 0 n
       unfold SlotShuffle.integrand
       apply congrArg₂ (· * ·)
       · apply congrArg f
-        funext i
-        exact Fin.elim0 i
+        exact Subsingleton.elim _ _
       · apply congrArg g
         funext j
-        rw [← congrFun hc j]
-        simp
+        exact congrArg τ (σ.strictMonoRight.fin_cast_apply (Nat.zero_add n) j)
     _ = _ := orderedSimplexIntegral_smul n β _ g
 
 private theorem orderedSimplexIntegral_zero_right {m : ℕ} (σ : SlotShuffle m 0)
     (β : ℝ) (f : (Fin m → ℝ) → ℂ) (g : (Fin 0 → ℝ) → ℂ) :
     orderedSimplexIntegral (m + 0) β (σ.integrand f g) =
       orderedSimplexIntegral m β f * g Fin.elim0 := by
-  have hc : (Fin.cast (Nat.add_zero m).symm : Fin m → Fin (m + 0)) =
-      fun i => σ.slotEquiv (.inl i) :=
-    (Fin.cast_strictMono (Nat.add_zero m).symm).eq_of_fin_range_subset σ.strictMonoLeft
-      (fun i => ⟨Fin.cast (Nat.add_zero m) (σ.slotEquiv (.inl i)), by simp⟩)
   rw [orderedSimplexIntegral_cast (Nat.add_zero m) β (σ.integrand f g)]
   calc
     _ = orderedSimplexIntegral m β (fun τ => g Fin.elim0 * f τ) := by
@@ -213,11 +204,9 @@ private theorem orderedSimplexIntegral_zero_right {m : ℕ} (σ : SlotShuffle m 
       apply congrArg₂ (· * ·)
       · apply congrArg f
         funext i
-        rw [← congrFun hc i]
-        simp
+        exact congrArg τ (σ.strictMonoLeft.fin_cast_apply (Nat.add_zero m) i)
       · apply congrArg g
-        funext j
-        exact Fin.elim0 j
+        exact Subsingleton.elim _ _
     _ = _ := (orderedSimplexIntegral_smul m β _ f).trans (mul_comm _ _)
 
 /-- The finite sum of explicit binary-shuffle contributions equals the product of the two local
