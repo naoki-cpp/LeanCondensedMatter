@@ -172,6 +172,11 @@ At this width, `Im ⟨Ḡv, ΣḠv⟩ = −γ E[‖Gωv − Ḡv‖²]`. Surject
 `Ḡ` gives the signed dissipative inequality for every vector
 (`exactSelfEnergyOfRegulator_dissipative`), without centering or a Born closure.
 
+The configuration law is a Mathlib `Convexity.StdSimplex ℝ Ω`. Its real weights
+give the complex-linear ensemble average by a finite sum. Uniform norm bounds
+use both nonnegativity and normalization. The variance identity also holds for
+signed weights summing to one.
+
 [Born theory](../../LeanCondensedMatter/Transport/Disorder/Born.lean) uses the raw
 second moment `C₂(X) = E[V X V]`. Only for `V = u I` on the **whole** space
 does the scalar specialization `bornSelfEnergyOfRegulator_of_scalar` apply

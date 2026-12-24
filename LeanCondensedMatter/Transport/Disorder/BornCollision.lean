@@ -116,14 +116,14 @@ theorem inner_regularizedBornCollisionIntegral_scalarOrbitalBlock
   rw [hmain]
   simp_rw [houter]
   change ((1 / hbar ^ 2 : ℝ) : ℂ) *
-      (∑ ω : Ω, (ensemble.probability ω : ℂ) *
+      (∑ ω : Ω, (ensemble.law.weights ω : ℂ) *
         ∑ q : P, ((2 * D q * ‖u ω p q‖ ^ 2 : ℝ) : ℂ) * (ρ p i j - ρ q i j)) =
     -(∑ q : P, (ensemble.regularizedBornTransitionRate hbar η b (energy ∘ Prod.fst)
       (p, i) (q, i) : ℂ) * (ρ q i j - ρ p i j))
   rw [← Finset.sum_neg_distrib]
   calc
     _ = ∑ q : P, ∑ ω : Ω, ((1 / hbar ^ 2 : ℝ) : ℂ) *
-        ((ensemble.probability ω : ℂ) *
+        ((ensemble.law.weights ω : ℂ) *
           (((2 * D q * ‖u ω p q‖ ^ 2 : ℝ) : ℂ) * (ρ p i j - ρ q i j))) := by
       simp_rw [Finset.mul_sum]
       rw [Finset.sum_comm]
@@ -372,7 +372,7 @@ theorem inner_regularizedBornCollisionIntegral_eq_zero_of_phase
     {ι : Type*} [Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar)
     (η : ℝ) (hη : 0 < η) (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
     (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i)
-    (σ : Ω ≃ Ω) (hσ : ∀ ω, ensemble.probability (σ ω) = ensemble.probability ω)
+    (σ : Ω ≃ Ω) (hσ : ∀ ω, ensemble.law.weights (σ ω) = ensemble.law.weights ω)
     (phase : ι → ℂ)
     (hV : ∀ ω i j, phase j * inner ℂ (b i) ((ensemble.impurityPotential (σ ω)).1 (b j)) =
       phase i * inner ℂ (b i) ((ensemble.impurityPotential ω).1 (b j)))
@@ -381,7 +381,7 @@ theorem inner_regularizedBornCollisionIntegral_eq_zero_of_phase
     inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l)) = 0 := by
   rw [ensemble.inner_regularizedBornCollisionIntegral hbar hbar_pos η hη b energy heigen A m l]
   apply mul_eq_zero_of_right
-  exact phase_average_nested_commutator_eq_zero ensemble.probability ensemble.average
+  exact phase_average_nested_commutator_eq_zero ensemble.law.weights ensemble.average
     (fun _ => rfl) σ hσ
     (fun ω i j => inner ℂ (b i) ((ensemble.impurityPotential ω).1 (b j)))
     (fun i j => ((η : ℂ) + Complex.I * (((energy i - energy j) / hbar : ℝ) : ℂ))⁻¹)
@@ -400,7 +400,7 @@ theorem inner_regularizedBornCollisionIntegral_eq_zero_of_onsiteTranslation
     (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i)
     (momentum : ι → AddChar G ℂ) (overlap : ι → ι → ℂ) (onsite : Ω → G → ℝ)
     (translation : G → Ω ≃ Ω)
-    (hprob : ∀ g ω, ensemble.probability (translation g ω) = ensemble.probability ω)
+    (hprob : ∀ g ω, ensemble.law.weights (translation g ω) = ensemble.law.weights ω)
     (hsite : ∀ g ω x, onsite (translation g ω) (x + g) = onsite ω x)
     (hV : ∀ ω i j, inner ℂ (b i) ((ensemble.impurityPotential ω).1 (b j)) =
       (overlap i j / (Fintype.card G : ℂ)) *

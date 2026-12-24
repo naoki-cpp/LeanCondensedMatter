@@ -60,7 +60,7 @@ theorem integral_weightedAveragedRetardedAdvanced
       (D.configurationHamiltonian s).2 Γ hΓ
     exact hg.mul_continuousOn
       (continuous_twoGreenVertexTraceKernel X Y (hG .retarded) (hG .advanced)).continuousOn
-  let weighted (s : Ω) (E : ℝ) := (D.probability s : ℂ) * ra s E
+  let weighted (s : Ω) (E : ℝ) := (D.law.weights s : ℂ) * ra s E
   have hw : ∀ s ∈ (Finset.univ : Finset Ω), IntervalIntegrable (weighted s) volume a b :=
     fun s _ => (hra s).const_mul _
   have hsum : (fun E => g E * D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y) =

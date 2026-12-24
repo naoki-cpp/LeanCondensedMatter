@@ -185,8 +185,7 @@ theorem norm_configurationGreen_fluctuation_sub_firstDyson_le
       2 * (|regulator|⁻¹) ^ 3 * potentialBound ^ 2 := by
   let G := ensemble.configurationGreenOfRegulator energy regulator
   let A := ensemble.firstDysonInsertionOfRegulator energy regulator
-  have h := LinearMap.norm_sub_finiteWeightedAverage_le_of_forall ensemble.probability
-    ensemble.probability_nonneg ensemble.probability_sum (G - A)
+  have h := ensemble.law.norm_sub_finiteWeightedAverage_le_of_forall (G - A)
     (ensemble.freeGreenOfRegulator energy regulator) _ (fun ξ =>
       ensemble.norm_configurationGreen_sub_firstDyson_sub_free_le energy regulator
         hregulator ξ potentialBound (hpotential ξ)) ω
@@ -198,7 +197,7 @@ theorem norm_configurationGreen_fluctuation_sub_firstDyson_le
 
 /-- Normalized third absolute operator-norm moment of the finite impurity ensemble. -/
 noncomputable def impurityThirdNormMoment : ℝ :=
-  ∑ ω, ensemble.probability ω * ‖(ensemble.impurityPotential ω).1‖ ^ 3
+  ∑ ω, ensemble.law.weights ω * ‖(ensemble.impurityPotential ω).1‖ ^ 3
 
 /-- Fixed-regulator norm bound on the exact finite-ensemble cubic remainder appearing
 in the centered Born expansion, independent of a separate centering hypothesis. -/
@@ -235,8 +234,8 @@ theorem norm_exactBornRemainder_le_thirdNormMoment
       _ ≤ (B * ‖V ω‖) * (B * ‖V ω‖) * B * (‖V ω‖ * B) :=
         norm_mul_le_of_le (norm_mul_le_of_le (norm_mul_le_of_le hleft hleft) hconfig) hright
       _ = B ^ 4 * ‖V ω‖ ^ 3 := by ring
-  refine (LinearMap.norm_finiteWeightedAverage_le_sum_of_forall ensemble.probability
-    ensemble.probability_nonneg remainder _ hpoint).trans_eq ?_
+  refine (LinearMap.norm_finiteWeightedAverage_le_sum_of_forall ensemble.law.weights
+    ensemble.law.nonneg remainder _ hpoint).trans_eq ?_
   unfold impurityThirdNormMoment
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun ω _ => mul_left_comm _ _ _
@@ -270,9 +269,9 @@ theorem norm_freeGreenLadder_le_uniformPotential_sq
       potentialBound ^ 2 * |regulatorLeft|⁻¹ * |regulatorRight|⁻¹ := by
   have hmoment : ‖ensemble.secondMoment‖ ≤ potentialBound ^ 2 :=
     ensemble.norm_secondMoment_le.trans <| by
-      rw [← one_mul (potentialBound ^ 2), ← ensemble.probability_sum, Finset.sum_mul]
+      rw [← one_mul (potentialBound ^ 2), ← ensemble.law.total_of_fintype, Finset.sum_mul]
       exact Finset.sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left
-        (pow_le_pow_left₀ (norm_nonneg _) (hpotential ω) 2) (ensemble.probability_nonneg ω)
+        (pow_le_pow_left₀ (norm_nonneg _) (hpotential ω) 2) (ensemble.law.weights_nonneg ω)
   refine (ensemble.norm_retardedAdvancedLadderCLM_le _ _).trans ?_
   exact mul_le_mul (mul_le_mul hmoment
     (ensemble.norm_freeGreenOfRegulator_le _ _ hregLeft) (norm_nonneg _) (sq_nonneg _))
