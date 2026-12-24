@@ -265,7 +265,7 @@ private noncomputable def ComponentAssembly.interactionEquiv
     ↥S ≃ Σ B : ι, ↥(S ∩ σ.blockSlotSet B) := by
   classical
   exact Combinatorics.equivSigmaSubfinsets S
-    (fun v : ↥S => (σ.slotEquiv.symm v.1).1) (fun B => S ∩ σ.blockSlotSet B)
+    (fun v : ↥S => σ.owner v.1) (fun B => S ∩ σ.blockSlotSet B)
     (fun _ _ hv => (Finset.mem_inter.mp hv).1)
     (fun B v => by
       simp only [Finset.mem_inter, σ.mem_blockSlotSet, v.2, true_and])
@@ -300,7 +300,7 @@ private noncomputable def ComponentAssembly.vertexEquiv (S : Finset (Fin N)) :
 /-- The first coordinate is the external block owner, independently of local order. -/
 private theorem ComponentAssembly.vertexEquiv_fst (S : Finset (Fin N)) (v : (Fin (2 * E) ⊕ ↥S)) :
     (ComponentAssembly.vertexEquiv π heven σ S v).1 =
-      externalBlockOwner π (fun v : ↥S => (σ.slotEquiv.symm v.1).1) v := by
+      externalBlockOwner π (fun v : ↥S => σ.owner v.1) v := by
   cases v <;> rfl
 
 /-- Every independent local Wick block embeds its **entire** flattened
@@ -378,7 +378,7 @@ theorem ComponentAssembly.componentPartition_assembleDiagram
         (B.1.card / 2) N (S ∩ σ.blockSlotSet B))
     (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
     (ComponentAssembly.assembleDiagram π heven σ S F).vertexGraph.componentPartition =
-      Finpartition.fibers (externalBlockOwner π (fun v : ↥S => (σ.slotEquiv.symm v.1).1)) := by
+      Finpartition.fibers (externalBlockOwner π (fun v : ↥S => σ.owner v.1)) := by
   apply (SimpleGraph.componentPartition_eq_fibers_iff _ _).2
   simp only [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered] at hconnected ⊢
   rw [ComponentAssembly.assembleDiagram_pairing]
@@ -442,7 +442,7 @@ theorem ComponentAssembly.restrictComponent_pairing_transport_eq
     {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
     (hpart : d.vertexGraph.componentPartition =
-      Finpartition.fibers (externalBlockOwner π (fun v : ↥S => (σ.slotEquiv.symm v.1).1)))
+      Finpartition.fibers (externalBlockOwner π (fun v : ↥S => σ.owner v.1)))
     (C : d.vertexGraph.componentPartition.parts) (B : π.parts)
     (hB : C.1.toLeft = B.1)
     (P : Pairing (r * (S ∩ σ.blockSlotSet B).card + B.1.card / 2))
@@ -497,7 +497,7 @@ private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
           (Finset.univ : Finset (Fin N)) //
         d.vertexGraph.componentPartition =
           Finpartition.fibers (externalBlockOwner π
-            (fun v : ↥(Finset.univ : Finset (Fin N)) => (σ.slotEquiv.symm v.1).1))} := by
+            (fun v : ↥(Finset.univ : Finset (Fin N)) => σ.owner v.1))} := by
   classical
   let S : Finset (Fin N) := Finset.univ
   refine Equiv.ofBijective
@@ -583,7 +583,7 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
     ⟨_, d.1.1.vertexGraph.componentBlock_mem_componentPartition (.inr ⟨i, Finset.mem_univ i⟩)⟩
   let layout (z : Σ size : π.parts → ℕ, FamilySlotShuffleTo size N)
       (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S) :=
-    d.vertexGraph.componentPartition = Finpartition.fibers (externalBlockOwner π (fun v : ↥S => (z.2.slotEquiv.symm v.1).1))
+    d.vertexGraph.componentPartition = Finpartition.fibers (externalBlockOwner π (fun v : ↥S => z.2.owner v.1))
   have layout_iff (z) (d : P) : zOf d = z ↔ layout z d.1.1 := by
     unfold zOf layout
     rw [← e.eq_symm_apply, funext_iff, componentPartition_eq_externalBlockOwner_fibers_iff]

@@ -210,11 +210,11 @@ noncomputable def familyOrderDecompositionEquiv {total : ℕ} (size : ι → ℕ
 
 /-- The inverse shuffle of a decomposed global order recovers the
 family index of the vertex occupying each ambient slot. -/
-theorem familyOrderDecompositionEquiv_owner {total : ℕ} (size : ι → ℕ)
+theorem owner_familyOrderDecompositionEquiv {total : ℕ} (size : ι → ℕ)
     (hcard : ∀ i, Fintype.card (F i) = size i)
     (ambientEquiv : α ≃ Σ i, F i)
     (order : Fin total ≃ α) (v : Fin total) :
-    ((familyOrderDecompositionEquiv F size hcard ambientEquiv order).2.slotEquiv.symm v).1 =
+    (familyOrderDecompositionEquiv F size hcard ambientEquiv order).2.owner v =
       (ambientEquiv (order v)).1 := by
   rfl
 
@@ -226,13 +226,13 @@ theorem FamilySlotShuffleTo.localEmbedding_eq_of_owner
     {ι : Type*} {size : ι → ℕ} {total n : ℕ}
     (σ : FamilySlotShuffleTo size total) (i : ι) (hsize : size i = n)
     (f : Fin n → Fin total) (hf : StrictMono f)
-    (howner : ∀ j, (σ.slotEquiv.symm (f j)).1 = i) :
+    (howner : ∀ j, σ.owner (f j) = i) :
     (fun j => σ.slotEquiv ⟨i, (finCongr hsize).symm j⟩) = f := by
   subst n
   change (fun j => σ.slotEquiv ⟨i, j⟩) = f
   apply StrictMono.eq_of_fin_range_subset (σ.strictMono i) hf
   intro j
-  let v : {v : Fin total // (σ.slotEquiv.symm v).1 = i} := ⟨f j, howner j⟩
+  let v : {v : Fin total // σ.owner v = i} := ⟨f j, howner j⟩
   exact ⟨σ.ownerFiberEquiv i v, congrArg Subtype.val ((σ.ownerFiberEquiv i).symm_apply_apply v)⟩
 
 open Classical in
@@ -241,7 +241,7 @@ owned by each block, including empty blocks. -/
 theorem FamilySlotShuffleTo.card_ownerFiber
     {ι : Type*} {size : ι → ℕ} {total : ℕ}
     (σ : FamilySlotShuffleTo size total) (i : ι) :
-    Fintype.card {v : Fin total // (σ.slotEquiv.symm v).1 = i} = size i := by
+    Fintype.card {v : Fin total // σ.owner v = i} = size i := by
   classical
   simpa using Fintype.card_congr (σ.ownerFiberEquiv i)
 
@@ -268,19 +268,17 @@ noncomputable def FamilySlotShuffleTo.equivOwner
       {owner : Fin total → ι //
         ∀ i, Fintype.card {v : Fin total // owner v = i} = size i} where
   toFun σ :=
-    ⟨fun v => (σ.slotEquiv.symm v).1, fun i => σ.card_ownerFiber i⟩
+    ⟨σ.owner, fun i => σ.card_ownerFiber i⟩
   invFun o := FamilySlotShuffleTo.ofOwner o.1 o.2
   left_inv σ := by
-    let τ := FamilySlotShuffleTo.ofOwner (fun v => (σ.slotEquiv.symm v).1)
+    let τ := FamilySlotShuffleTo.ofOwner σ.owner
       (fun i => σ.card_ownerFiber i)
     change τ = σ
     apply FamilySlotShuffleTo.ext
     apply Equiv.ext
     rintro ⟨i, j⟩
     exact congrFun (τ.localEmbedding_eq_of_owner i rfl _ (σ.strictMono i)
-      (fun k => by
-        change (σ.slotEquiv.symm (σ.slotEquiv ⟨i, k⟩)).1 = i
-        rw [Equiv.symm_apply_apply])) j
+      (fun k => σ.owner_slotEquiv ⟨i, k⟩)) j
   right_inv _ := Subtype.ext rfl
 
 open Classical in

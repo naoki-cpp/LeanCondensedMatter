@@ -117,7 +117,7 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
       change (reindex.symm B).1.toLeft = B.1
       rw [← hblock, Equiv.apply_symm_apply]
     have hsector : rightSubtypeSector C.1 = S ∩ σ.blockSlotSet B := by
-      rw [rightSubtypeSector_eq_filter C.1 (fun v => (σ.slotEquiv.symm v).1 = B)
+      rw [rightSubtypeSector_eq_filter C.1 (fun v => σ.owner v = B)
         (fun v => mem_component_iff_externalBlockOwner π _ d.vertexGraph hfull C B hB (.inr v))]
       ext v
       simp only [S, Finset.mem_filter, Finset.mem_inter, σ.mem_blockSlotSet]

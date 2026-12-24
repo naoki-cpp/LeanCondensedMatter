@@ -556,7 +556,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.moment_eq_pairing_sum_of_first_pair_recursion` — The abstract passage from admissible first-pair recursion to a moment pairing sum, independent of thermal specialization.
 - `Finpartition.reindexUniv_orderedBlockInversionCount` — Invariance of ordered-block inversions under monotone reindexing to a subset, needed for external-subset signs.
 - `Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet` — Identifies a block's occupied positions on the full finite index, used to compare external-insertion signs.
-- `Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount` — Preserves the ordered block inversion count across the full-size cast used in external-insertion signs.
 - `Finpartition.weightedCumulantFromMoment_eq_sub_properPartitions` — Exposes the nonempty support recursion without unfolding the well-founded fixpoint or dependent block products.
 - `Finpartition.weightedCumulantFromMoment_mul_elementWeights` — Transfers elementwise rescaling through the inverse moment transform without requiring invertible weights.
 - `Finpartition.weightedPartitionSum_eq_of_proper_zero` — Recovers the top block from vanishing proper subset values independently of all proper partition weights.
@@ -693,11 +692,11 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.norm_completedCreateField` — Identifies the completed creation-field norm with the one-particle norm, attained on the vacuum independently of support size.
 - `SecondQuantization.Fermionic.tendsto_completedModeTruncation` — Establishes strong convergence along the directed net of finite mode sets without requiring a countable exhaustion.
 
-- `Combinatorics.FamilySlotShuffleTo.ambientRelabel_owner` — Identifies the owner of an ambient slot after passing between two family shuffles.
-- `Combinatorics.FamilySlotShuffleTo.ambientRelabel_strictMono_ownerFiber` — Proves that the relative permutation does not reorder slots inside a fixed owner fiber.
+- `Combinatorics.FamilySlotShuffleTo.owner_ambientRelabel` — Identifies the owner of an ambient slot after passing between two family shuffles.
+- `Combinatorics.FamilySlotShuffleTo.strictMono_ambientRelabel_ownerFiber` — Proves that the relative permutation does not reorder slots inside a fixed owner fiber.
 - `Combinatorics.FamilySlotShuffleTo.castTotalEquiv_ambientRelabel` — Describes the relative permutation under a change of ambient cardinality by conjugation.
-- `Combinatorics.FamilySlotShuffleTo.castTotalEquiv_owner` — Computes the owner of a slot after the ambient finite ordinal is recast.
-- `Combinatorics.FamilySlotShuffleTo.legEquiv_strictMono` — Lifts blockwise slot and fiber order to lexicographic order on dependent legs.
+- `Combinatorics.FamilySlotShuffleTo.owner_castTotalEquiv` — Computes the owner of a slot after the ambient finite ordinal is recast.
+- `Combinatorics.FamilySlotShuffleTo.strictMono_legEquiv` — Lifts blockwise slot and fiber order to lexicographic order on dependent legs.
 - `Combinatorics.FamilySlotShuffleTo.ofBlockOrder_lt_iff` — Distinct contiguous blocks compare by their order alone, independent of local slot indices and allowing empty blocks.
 - `Combinatorics.FamilySlotShuffleTo.reindexEquiv_ambientRelabel` — Shows that renaming blocks leaves the relative ambient permutation unchanged.
 - `Combinatorics.FiniteIndex.blockEquiv_symm_lt_symm_iff_fst_lt_of_ne` — Compares distinct blocks independently of the local coordinates when counting sign inversions.
@@ -913,7 +912,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin` — The complement enumeration recovers right slots in increasing order, independently of the particular perturbation integrand.
 - `Combinatorics.assembleFamilyOrder_ambientRelabel` — Identifies the induced change of global order under ambient relabeling while all local orders stay fixed.
 - `Combinatorics.assembleFamilyOrder_slot` — Recovers a fiber vertex at its shuffled global slot without a finite family index or ambient finiteness assumption.
-- `Combinatorics.familyOrderDecompositionEquiv_owner` — Recovers the original block label of an ambient vertex from the inverse shuffle after decomposition.
+- `Combinatorics.owner_familyOrderDecompositionEquiv` — Recovers the original block label of an ambient vertex from the inverse shuffle after decomposition.
 - `Combinatorics.familyOrder_eq_of_strictMono` — Characterizes the induced local order uniquely by increasing ambient slots, independently of the implementation of sorting.
 - `Combinatorics.permutationSum_univ_eq_sum_perm` — Identifies the full-support moment with the unrestricted permutation sum at arbitrary exchange weight, independently of its orbit decomposition.
 - `Combinatorics.sign_relative_eq_pow_orderedFamilyInversions` — Splits the sign into within-block and between-block factors assuming only ordered source blocks, with no order required on the target or local slots.

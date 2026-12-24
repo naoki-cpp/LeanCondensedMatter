@@ -34,6 +34,17 @@ variable {ι : Type*}
   slotEquiv : (Σ i : ι, Fin (size i)) ≃ Fin total
   strictMono : ∀ i, StrictMono (fun j => slotEquiv ⟨i, j⟩)
 
+/-- The block containing an ambient slot. -/
+def FamilySlotShuffleTo.owner {size : ι → ℕ} {total : ℕ}
+    (σ : FamilySlotShuffleTo size total) (v : Fin total) : ι :=
+  (σ.slotEquiv.symm v).1
+
+@[simp]
+theorem FamilySlotShuffleTo.owner_slotEquiv {size : ι → ℕ} {total : ℕ}
+    (σ : FamilySlotShuffleTo size total) (x : Σ i, Fin (size i)) :
+    σ.owner (σ.slotEquiv x) = x.1 := by
+  simp [FamilySlotShuffleTo.owner]
+
 /-- A slot shuffle reindexes arbitrary dependent local leg fibers. -/
 def FamilySlotShuffleTo.legEquiv {size : ι → ℕ} {total : ℕ}
     (σ : FamilySlotShuffleTo size total) {K : Fin total → Type*}
@@ -46,7 +57,7 @@ def FamilySlotShuffleTo.legEquiv {size : ι → ℕ} {total : ℕ}
 
 /-- The induced leg map preserves the lexicographic order inside each block
 when its local fiber equivalences preserve order. -/
-theorem FamilySlotShuffleTo.legEquiv_strictMono {size : ι → ℕ} {total : ℕ}
+theorem FamilySlotShuffleTo.strictMono_legEquiv {size : ι → ℕ} {total : ℕ}
     (σ : FamilySlotShuffleTo size total) {K : Fin total → Type*}
     {L : ∀ B, Fin (size B) → Type*}
     [∀ i, LinearOrder (K i)] [∀ B i, LinearOrder (L B i)]
@@ -110,33 +121,31 @@ def FamilySlotShuffleTo.ambientRelabel
     Fin total ≃ Fin total :=
   σ.slotEquiv.symm.trans τ.slotEquiv
 
-/-- The relabeling preserves the *physical owner* of every ambient slot.
-This lets the same standardized local Wick diagrams be carried through
-different physical interaction-owner assignments. -/
-theorem FamilySlotShuffleTo.ambientRelabel_owner
+/-- Relabeling the ambient slots preserves their block labels. -/
+@[simp]
+theorem FamilySlotShuffleTo.owner_ambientRelabel
     {size : ι → ℕ} {total : ℕ}
     (σ τ : FamilySlotShuffleTo size total)
     (v : Fin total) :
-    (τ.slotEquiv.symm (σ.ambientRelabel τ v)).1 =
-      (σ.slotEquiv.symm v).1 := by
-  simp [FamilySlotShuffleTo.ambientRelabel]
+    τ.owner (σ.ambientRelabel τ v) = σ.owner v :=
+  τ.owner_slotEquiv (σ.slotEquiv.symm v)
 
 
 /-- The ambient slots with a specified owner are equivalent to that owner's local slots. -/
 def FamilySlotShuffleTo.ownerFiberEquiv
     {size : ι → ℕ} {total : ℕ}
     (σ : FamilySlotShuffleTo size total) (i : ι) :
-    {v : Fin total // (σ.slotEquiv.symm v).1 = i} ≃ Fin (size i) :=
+    {v : Fin total // σ.owner v = i} ≃ Fin (size i) :=
   (σ.slotEquiv.symm.subtypeEquiv (fun _ => Iff.rfl)).trans (Equiv.sigmaSubtype i)
 
 /-- A fixed local owner fiber is relabeled in increasing order by the
 permutation between two order-preserving family shuffles. This is
 stronger than owner preservation: it identifies local increasing
 enumerations without an extra within-block permutation. -/
-theorem FamilySlotShuffleTo.ambientRelabel_strictMono_ownerFiber
+theorem FamilySlotShuffleTo.strictMono_ambientRelabel_ownerFiber
     {size : ι → ℕ} {total : ℕ}
     (σ τ : FamilySlotShuffleTo size total) (i : ι) :
-    StrictMono (fun v : {v : Fin total // (σ.slotEquiv.symm v).1 = i} =>
+    StrictMono (fun v : {v : Fin total // σ.owner v = i} =>
       σ.ambientRelabel τ v.1) := by
   intro a b hab
   obtain ⟨j, rfl⟩ := (σ.ownerFiberEquiv i).symm.surjective a
@@ -240,21 +249,21 @@ theorem FamilySlotShuffleTo.reindexEquiv_ambientRelabel
 
 /-- After a block renaming the inverse shuffle returns the renamed
 owner at each fixed global slot. -/
-theorem FamilySlotShuffleTo.reindexEquiv_owner
+theorem FamilySlotShuffleTo.owner_reindexEquiv
     {κ : Type*} (e : ι ≃ κ) (size : κ → ℕ) {total : ℕ}
     (σ : FamilySlotShuffleTo size total) (v : Fin total) :
-    (((FamilySlotShuffleTo.reindexEquiv e size) σ).slotEquiv.symm v).1 =
-      e.symm ((σ.slotEquiv.symm v).1) := by
-  simp [FamilySlotShuffleTo.reindexEquiv, Equiv.sigmaCongrLeft,
+    ((FamilySlotShuffleTo.reindexEquiv e size) σ).owner v =
+      e.symm (σ.owner v) := by
+  simp [FamilySlotShuffleTo.owner, FamilySlotShuffleTo.reindexEquiv, Equiv.sigmaCongrLeft,
     Equiv.trans_apply]
 
 /-- Changing the ambient cardinality proof only casts slot numbers;
 it does not modify the family owner of an ambient slot. -/
-theorem FamilySlotShuffleTo.castTotalEquiv_owner
+theorem FamilySlotShuffleTo.owner_castTotalEquiv
     {size : ι → ℕ} {m n : ℕ} (h : m = n)
     (σ : FamilySlotShuffleTo size m) (v : Fin n) :
-    (((FamilySlotShuffleTo.castTotalEquiv h) σ).slotEquiv.symm v).1 =
-      (σ.slotEquiv.symm (Fin.cast h.symm v)).1 := by
+    ((FamilySlotShuffleTo.castTotalEquiv h) σ).owner v =
+      σ.owner (Fin.cast h.symm v) := by
   cases h
   rfl
 

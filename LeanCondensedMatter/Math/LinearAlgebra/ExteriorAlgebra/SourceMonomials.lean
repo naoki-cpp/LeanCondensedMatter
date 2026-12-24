@@ -199,7 +199,7 @@ theorem exteriorBasis_orderedProd
   let grouped := FamilySlotShuffleTo.ofBlockOrder size order.symm slots
   let ord := S.orderIsoOfFin (show S.card = S.card from rfl)
   let sh := π.shuffleOfIncreasingOrder
-  let po := π.partOrdersOfOrder ord.toEquiv
+  let po := π.inducedPartOrders ord.toEquiv
   have hassm : π.assembleOrder po sh = ord.toEquiv :=
     (π.orderDecompositionEquiv).symm_apply_apply ord.toEquiv
   have hmem (B : π.parts) (j : Fin (size B)) :

@@ -5,6 +5,10 @@ fiber orders and an order-preserving family shuffle. `familyOrderDecompositionEq
 `FamilyOrders F size` with an explicit block size and a proof of each fiber cardinality.
 For canonical sizes pass `fun i => Fintype.card (F i)` and `fun _ => rfl`.
 
+`FamilySlotShuffleTo.owner` reads the block label at an ambient slot. The equivalence
+`FamilySlotShuffleTo.equivOwner` identifies shuffles with assignments having the prescribed
+fiber cardinalities, including zero for empty blocks.
+
 `inducedFamilyOrders` extracts the fiber-local orders used by the decomposition equivalence.
 `strictMono_inducedFamilyOrders` states that those orders increase in ambient slot number.
 `familyOrder_eq_of_strictMono` gives uniqueness without exposing the slot-image construction.
@@ -13,7 +17,7 @@ For canonical sizes pass `fun i => Fintype.card (F i)` and `fun _ => rfl`.
 `Finset.card` in the partition-facing `PartOrders` and `PartShuffle` types, so downstream
 diagrammatic APIs do not acquire cardinality casts. The adapter uses the sized family API with
 `F B := ↥(B : Finset α)` and `Fintype.card ↥B = B.card`.
-Its `partOrdersOfOrder` and increasing shuffle are the two projections of the same decomposition
+Its `inducedPartOrders` and increasing shuffle are the two projections of the same decomposition
 equivalence; reconstruction uses its inverse law instead of a separate compatibility API.
 
 The generic family index may contain empty fibers; those fibers remain zero-size blocks in the

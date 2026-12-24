@@ -253,7 +253,7 @@ private theorem componentOrderedLegEquiv_strictMono [∀ a, LinearOrder (Leg a)]
     StrictMono (fun p : Lex (Σ i : Fin (B : Finset α).card,
       Leg ((d.restrictComponent B.2).vertexLabel (orders B i))) =>
         d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩) := by
-  apply shuffle.legEquiv_strictMono
+  apply shuffle.strictMono_legEquiv
   have hcast : ∀ {a b : Label} (h : a = b),
       StrictMono (Equiv.cast (congrArg Leg h)) := by
     intro a b h
