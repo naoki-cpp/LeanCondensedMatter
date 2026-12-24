@@ -1,5 +1,7 @@
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.QuantumTheory.Dynamics.Free
+import LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation
+import Mathlib.Tactic.Abel
 
 set_option linter.style.header false
 
@@ -105,6 +107,73 @@ theorem secondMoment_eq_average
         (ensemble.impurityPotential ω).1 * kernel *
           (ensemble.impurityPotential ω).1) :=
   ensemble.map_average (ContinuousLinearMap.apply ℂ _ kernel).toLinearMap _
+
+/-- The averaged double commutator with a sandwiched impurity is determined by
+the second-moment map alone. The deterministic factors need not be unitary. -/
+theorem average_doubleCommutator_eq_secondMoment (P Q A : H →L[ℂ] H) :
+    let V := fun ω => (ensemble.impurityPotential ω).1
+    ensemble.average (fun ω =>
+      V ω * (P * V ω * Q * A - A * (P * V ω * Q)) -
+        (P * V ω * Q * A - A * (P * V ω * Q)) * V ω) =
+      ensemble.secondMoment P * Q * A - ensemble.secondMoment (A * P) * Q -
+        P * ensemble.secondMoment (Q * A) + A * P * ensemble.secondMoment Q := by
+  intro V
+  have hmap (B X C : H →L[ℂ] H) :
+      ensemble.average (fun ω => B * (V ω * X * V ω) * C) =
+        B * ensemble.secondMoment X * C := by
+    rw [ensemble.secondMoment_eq_average]
+    exact (ensemble.map_average (ContinuousLinearMap.mulLeftRight ℂ _ B C).toLinearMap _).symm
+  have hsplit :
+      (fun ω => V ω * (P * V ω * Q * A - A * (P * V ω * Q)) -
+        (P * V ω * Q * A - A * (P * V ω * Q)) * V ω) =
+      (fun ω => 1 * (V ω * P * V ω) * (Q * A)) -
+      (fun ω => 1 * (V ω * (A * P) * V ω) * Q) -
+      (fun ω => P * (V ω * (Q * A) * V ω) * 1) +
+      (fun ω => (A * P) * (V ω * Q * V ω) * 1) := by
+    funext ω
+    simp only [Pi.add_apply, Pi.sub_apply, one_mul, mul_one, mul_sub, sub_mul, mul_assoc]
+    abel
+  rw [hsplit, map_add, map_sub, map_sub, hmap, hmap, hmap, hmap]
+  simp only [one_mul, mul_one, mul_assoc]
+
+/-- Matrix elements of the second moment of a rank-one operator are raw impurity pair moments. -/
+theorem inner_secondMoment_rankOne (x u v y : H) :
+    inner ℂ x (ensemble.secondMoment (InnerProductSpace.rankOne ℂ u v) y) =
+      ensemble.average (fun ω =>
+        inner ℂ x ((ensemble.impurityPotential ω).1 u) *
+          inner ℂ v ((ensemble.impurityPotential ω).1 y)) := by
+  let L : (H →L[ℂ] H) →L[ℂ] ℂ :=
+    (innerSL ℂ x).comp (ContinuousLinearMap.apply ℂ H y)
+  change L (ensemble.secondMoment (InnerProductSpace.rankOne ℂ u v)) = _
+  rw [ensemble.secondMoment_eq_average]
+  refine (ensemble.map_average L.toLinearMap _).trans ?_
+  apply congrArg ensemble.average
+  funext ω
+  change inner ℂ x (((ensemble.impurityPotential ω).1 *
+    InnerProductSpace.rankOne ℂ u v * (ensemble.impurityPotential ω).1) y) = _
+  simp only [mul_apply_eq_comp, InnerProductSpace.rankOne_apply, map_smul, inner_smul_right,
+    mul_comm]
+
+/-- The diagonal quadratic form of the second moment is a spectral sum weighted by impurity intensities. -/
+theorem inner_secondMoment_of_diagonal
+    {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℂ H) (X : H →L[ℂ] H) (d : ι → ℂ)
+    (hdiag : ∀ i, X (b i) = d i • b i) (v : H) :
+    inner ℂ v (ensemble.secondMoment X v) =
+      ∑ m, d m * ((∑ ω, ensemble.probability ω *
+        ‖inner ℂ (b m) ((ensemble.impurityPotential ω).1 v)‖ ^ 2 : ℝ) : ℂ) := by
+  have h (ω : Ω) :
+      inner ℂ v (((ensemble.impurityPotential ω).1 * X * (ensemble.impurityPotential ω).1) v) =
+        ∑ m, d m * ((‖inner ℂ (b m) ((ensemble.impurityPotential ω).1 v)‖ ^ 2 : ℝ) : ℂ) := by
+    let V := (ensemble.impurityPotential ω).1
+    change inner ℂ v (V (X (V v))) = _
+    rw [← (ensemble.impurityPotential ω).2.isSymmetric.apply_clm]
+    exact b.inner_map_eq_sum_of_diagonal (X : H →ₗ[ℂ] H) d hdiag (V v)
+  rw [ensemble.secondMoment_eq_average]
+  simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
+    sum_apply, smul_apply, inner_sum, inner_smul_right, h, Complex.ofReal_sum,
+    Complex.ofReal_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _
 
 /-- The raw pair moment of two real impurity coordinates. For centered coordinates
 it is the covariance (no centering is assumed here). -/
