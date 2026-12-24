@@ -164,8 +164,6 @@ private theorem twoModeGibbsMarginal (eps : Fin 2 → ℝ) (beta mu : ℝ) (i : 
   have hi : i = 0 ∨ i = 1 := by fin_cases i <;> decide
   rcases hi with rfl | rfl
   all_goals field_simp [h0, h1]
-  all_goals simp only [sub_eq_add_neg, add_comm]
-  all_goals ring
 
 /-- The Fermi weights and two independent vertices of one nondegenerate
 clean momentum block, in the same band basis as the pointwise Fock response. -/
