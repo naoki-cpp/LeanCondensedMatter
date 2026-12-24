@@ -406,7 +406,8 @@ private theorem average_configurationBornCollisionKernel_eq
   change ensemble.average (c • (fun ω => ⁅V ω, (⁅P * V ω * Q, A⁆)⁆)) = _
   rw [map_smul]
   simp only [LieRing.of_associative_ring_bracket, V]
-  rw [ensemble.average_doubleCommutator_eq_secondMoment P Q A] <;> rfl
+  rw [ensemble.average_doubleCommutator_eq_secondMoment P Q A]
+  rfl
 
 /-- Finite upper-time-cutoff version of the Born collision integral, with switching
 rate `η` in inverse time units. Set `η = 0` for the unswitched finite-time equation.
