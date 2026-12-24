@@ -63,8 +63,8 @@ def momentumBoundary
   let xy := (-2 : ℂ) * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock rung).mulVec solved) 1
   (xx, xy)
 
--- The two radial identities use separate denominator normalizations and ring reductions.
 set_option maxHeartbeats 600000 in
+-- The two radial identities use separate denominator normalizations and ring reductions.
 private theorem momentumIntegral_eq_endpoint
     (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
     (hpMax : 0 ≤ pMax) (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)

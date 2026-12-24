@@ -50,8 +50,8 @@ theorem tendsto_surfaceTensor_component (i j : Fin 2) (e : ℝ) (r : FixedCutoff
         i j)) := by
   let c : ℂ := (bastinStredaConductivityNormalization r.hbar (momentumMeasurePrefactor r.hbar) : ℝ)
   have row := tendsto_momentumIntegral e r hrenorm hdet
-  have hxx := row.fst.const_mul c
-  have hxy := row.snd.const_mul c
+  have hxx := row.fst_nhds.const_mul c
+  have hxy := row.snd_nhds.const_mul c
   have iso (η : ℝ) := surfaceTensor_isPlanarIsotropic
     e r.v r.m r.probeEnergy η r.disorderStrength r.hbar r.pMax
   fin_cases i <;> fin_cases j
