@@ -132,33 +132,23 @@ theorem chernIntegral_eq_zero_of_periodicFrame
   have hg : Continuous g := (hA.continuous_fderiv (by norm_num)).clm_apply continuous_const
   have hf : Continuous f := (hB.continuous_fderiv (by norm_num)).clm_apply continuous_const
   have hg0 : (∫ k in Ico a b ×ˢ Ico c d, g k) = 0 := by
-    refine setIntegral_prod_Ico_eq_zero_of_hasDerivAt_snd hcd A g hg ?_ ?_
-    · intro x y
-      exact (hA.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt y
-        ((hasDerivAt_const y x).prodMk (hasDerivAt_id y))
-    · intro x
-      have h := frameConnection_periodic ψ hper (1, 0) ⟨(0, d - c), hy⟩ (x, c)
-      have hh : (⟨(0, d - c), hy⟩ : Lrect) +ᵥ ((x, c) : ℝ × ℝ) = (x, d) := by
+    rw [setIntegral_prod_Ico_eq_boundary_snd (f := A) hab hcd hg.continuousOn
+      (fun x _ y _ => (hA.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt y
+        ((hasDerivAt_const y x).prodMk (hasDerivAt_id y)))]
+    have h (x : ℝ) : A (x, d) = A (x, c) := by
+      simpa [A, show (⟨(0, d - c), hy⟩ : Lrect) +ᵥ ((x, c) : ℝ × ℝ) = (x, d) by
         change (0 + x, (d - c) + c) = (x, d)
-        simp
-      rw [hh] at h
-      exact h
+        simp] using frameConnection_periodic ψ hper (1, 0) ⟨(0, d - c), hy⟩ (x, c)
+    simp [h]
   have hf0 : (∫ k in Ico a b ×ˢ Ico c d, f k) = 0 := by
-    rw [Measure.volume_eq_prod, ← setIntegral_prod_swap (Ico a b) (Ico c d) f]
-    -- Product measures on the two copies of ℝ are the same ambient volume here.
-    rw [← Measure.volume_eq_prod]
-    apply setIntegral_prod_Ico_eq_zero_of_hasDerivAt_snd hab (fun k => B k.swap)
-      (fun k => f k.swap) (hf.comp continuous_swap)
-    · intro y x
-      exact (hB.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt x
-        ((hasDerivAt_id x).prodMk (hasDerivAt_const x y))
-    · intro y
-      have h := frameConnection_periodic ψ hper (0, 1) ⟨(b - a, 0), hx⟩ (a, y)
-      have hh : (⟨(b - a, 0), hx⟩ : Lrect) +ᵥ ((a, y) : ℝ × ℝ) = (b, y) := by
+    rw [setIntegral_prod_Ico_eq_boundary_fst (f := B) hab hcd hf.continuousOn
+      (fun x _ y _ => (hB.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt x
+        ((hasDerivAt_id x).prodMk (hasDerivAt_const x y)))]
+    have h (y : ℝ) : B (b, y) = B (a, y) := by
+      simpa [B, show (⟨(b - a, 0), hx⟩ : Lrect) +ᵥ ((a, y) : ℝ × ℝ) = (b, y) by
         change ((b - a) + a, 0 + y) = (b, y)
-        simp
-      rw [hh] at h
-      exact h
+        simp] using frameConnection_periodic ψ hper (0, 1) ⟨(b - a, 0), hx⟩ (a, y)
+    simp [h]
   have hgi {j : ℝ × ℝ → ℝ} (hj : Continuous j) : IntegrableOn j (Ico a b ×ˢ Ico c d) :=
     (hj.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
       (prod_mono Ico_subset_Icc_self Ico_subset_Icc_self)

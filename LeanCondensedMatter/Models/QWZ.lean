@@ -958,13 +958,11 @@ private theorem chernIntegral_eq_zero_of_two_lt (hm : 2 < m) :
   have hπ : -π ≤ π := by linarith [Real.pi_pos]
   have hsw : (∫ k in I ×ˢ I, g k.swap) = ∫ k in I ×ˢ I, g k := by
     rw [Measure.volume_eq_prod, setIntegral_prod_swap I I g]
-  have hi : (∫ k in I ×ˢ I, g k.swap) = 0 := by
-    apply setIntegral_prod_Ico_eq_zero_of_hasDerivAt_snd hπ (fun k => B k.swap) _ hgds
-    · exact fun x y => hasDerivAt_northConnectionY hgap y x
-        (add_pos (energy_pos hgap _) (northMass_pos hm _)).ne'
-    · intro x
-      change northConnectionY m (π, x) = northConnectionY m (-π, x)
-      simp only [northConnectionY, Real.sin_pi, Real.sin_neg, neg_zero, zero_mul, zero_div]
+  have hi : (∫ k in I ×ˢ I, g k) = 0 := by
+    rw [setIntegral_prod_Ico_eq_boundary_fst (f := B) hπ hπ hgd.continuousOn
+      (fun x _ y _ => hasDerivAt_northConnectionY hgap x y
+        (add_pos (energy_pos hgap _) (northMass_pos hm _)).ne')]
+    simp [B, northConnectionY, Real.sin_pi]
   have hgi {f : ℝ × ℝ → ℝ} (hf : Continuous f) : IntegrableOn f (I ×ˢ I) :=
     (hf.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
       (Set.prod_mono Set.Ico_subset_Icc_self Set.Ico_subset_Icc_self)
@@ -972,7 +970,7 @@ private theorem chernIntegral_eq_zero_of_two_lt (hm : 2 < m) :
     simp_rw [fun k => berryCurvature_lower_eq_northCurl hgap k
       (add_pos (energy_pos hgap _) (northMass_pos hm _)).ne']
     change (∫ k in I ×ˢ I, g k + g k.swap) = 0
-    rw [integral_add (hgi hgd) (hgi hgds), ← hsw, hi, add_zero]
+    rw [integral_add (hgi hgd) (hgi hgds), hsw, hi, add_zero]
   change -(∫ k in I ×ˢ I, (bandProjector hgap .lower).berryCurvature k (1, 0) (0, 1)) / (2 * π) = 0
   simp only [hc, neg_zero, zero_div]
 
@@ -1083,19 +1081,8 @@ private def cell (f : ℝ × ℝ → ℝ) (a b c d : ℝ) : ℝ :=
 
 private theorem cell_eq_set {f : ℝ × ℝ → ℝ} {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d)
     (hf : ContinuousOn f (Set.Icc a b ×ˢ Set.Icc c d)) :
-    cell f a b c d = ∫ k in Set.Ico a b ×ˢ Set.Ico c d, f k := by
-  have hi : IntegrableOn f (Set.Ico a b ×ˢ Set.Ico c d) :=
-    (hf.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
-      (Set.prod_mono Set.Ico_subset_Icc_self Set.Ico_subset_Icc_self)
-  rw [Measure.volume_eq_prod, setIntegral_prod f hi]
-  simp only [cell, intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le hcd,
-    integral_Ico_eq_integral_Ioc]
-
-private theorem cell_swap {f : ℝ × ℝ → ℝ} {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d)
-    (hf : ContinuousOn f (Set.Icc a b ×ˢ Set.Icc c d)) :
-    cell (fun k => f k.swap) c d a b = cell f a b c d := by
-  rw [cell_eq_set (f := fun k => f k.swap) hcd hab (hf.comp continuous_swap.continuousOn (fun _ h => ⟨h.2, h.1⟩)),
-    cell_eq_set hab hcd hf, Measure.volume_eq_prod, setIntegral_prod_swap]
+    cell f a b c d = ∫ k in Set.Ico a b ×ˢ Set.Ico c d, f k :=
+  (setIntegral_prod_Ico_eq_intervalIntegral hab hcd hf).symm
 
 private def edge (B : ℝ × ℝ → ℝ) (x c d : ℝ) := ∫ y in c..d, B (x, y)
 
@@ -1108,25 +1095,13 @@ private theorem green_cell {f B g : ℝ × ℝ → ℝ} {a b c d : ℝ} (hab : a
     (hx : ∀ x ∈ Set.Icc a b, ∀ y ∈ Set.Icc c d, HasDerivAt (fun t => B (t, y)) (g (x, y)) x)
     (hy : ∀ y ∈ Set.Icc c d, ∀ x ∈ Set.Icc a b, HasDerivAt (fun t => B (t, x)) (g (y, x)) y) :
     cell f a b c d = edge B b c d - edge B a c d + (edge B d a b - edge B c a b) := by
-  have int_x {u v w z : ℝ} (huv : u ≤ v) (hwz : w ≤ z)
-      (H : ContinuousOn g (Set.Icc u v ×ˢ Set.Icc w z))
-      (K : ContinuousOn B (Set.Icc u v ×ˢ Set.Icc w z))
-      (D : ∀ x ∈ Set.Icc u v, ∀ y ∈ Set.Icc w z,
-        HasDerivAt (fun t => B (t, y)) (g (x, y)) x) :
-      cell (fun k => g k.swap) w z u v = edge B v w z - edge B u w z := by
+  have edge_sub {u v w z : ℝ} (huv : u ≤ v) (hwz : w ≤ z)
+      (K : ContinuousOn B (Set.Icc u v ×ˢ Set.Icc w z)) :
+      (∫ y in w..z, B (v, y) - B (u, y)) = edge B v w z - edge B u w z := by
     have slice (x : ℝ) (hx : x ∈ Set.Icc u v) : IntervalIntegrable (fun y => B (x, y)) volume w z :=
       (K.comp (continuous_const.prodMk continuous_id).continuousOn
         (fun _ hy => ⟨hx, hy⟩)).intervalIntegrable_of_Icc hwz
-    unfold cell edge
-    rw [← intervalIntegral.integral_sub (slice v ⟨huv, le_rfl⟩) (slice u ⟨le_rfl, huv⟩)]
-    apply intervalIntegral.integral_congr
-    rw [Set.uIcc_of_le hwz]
-    intro y hy
-    apply intervalIntegral.integral_eq_sub_of_hasDerivAt
-    · rw [Set.uIcc_of_le huv]
-      exact fun x hx => D x hx y hy
-    · exact (H.comp (continuous_id.prodMk continuous_const).continuousOn
-        (fun _ hx => ⟨hx, hy⟩)).intervalIntegrable_of_Icc huv
+    exact intervalIntegral.integral_sub (slice v ⟨huv, le_rfl⟩) (slice u ⟨le_rfl, huv⟩)
   have hs : ContinuousOn (fun k : ℝ × ℝ => g k.swap) (Set.Icc a b ×ˢ Set.Icc c d) :=
     hc'.comp continuous_swap.continuousOn (fun _ h => ⟨h.2, h.1⟩)
   have hi {g : ℝ × ℝ → ℝ} (Hg : ContinuousOn g (Set.Icc a b ×ˢ Set.Icc c d)) :
@@ -1141,10 +1116,14 @@ private theorem green_cell {f B g : ℝ × ℝ → ℝ} {a b c d : ℝ} (hab : a
       apply intervalIntegral.integral_congr
       rw [Set.uIcc_of_le hcd]
       exact fun y hy' => h (x, y) ⟨hx', hy'⟩
-    _ = cell g a b c d + cell (fun k => g k.swap) a b c d := by
-      rw [cell_eq_set (f := fun k => g k + g k.swap) hab hcd (hc.add hs), cell_eq_set hab hcd hc, cell_eq_set (f := fun k => g k.swap) hab hcd hs,
-        integral_add (hi hc) (hi hs)]
-    _ = _ := by rw [← cell_swap hab hcd hc, int_x hab hcd hc hB hx, int_x hcd hab hc' hB' hy]
+    _ = (∫ k in Set.Ico a b ×ˢ Set.Ico c d, g k) +
+        ∫ k in Set.Ico a b ×ˢ Set.Ico c d, g k.swap := by
+      rw [cell_eq_set hab hcd (hc.add hs), integral_add (hi hc) (hi hs)]
+    _ = _ := by
+      rw [setIntegral_prod_Ico_eq_boundary_fst hab hcd hc hx,
+        setIntegral_prod_Ico_eq_boundary_snd (f := fun k => B k.swap) hab hcd hs
+          (fun x hx' y hy' => hy y hy' x hx'),
+        edge_sub hab hcd hB, edge_sub hcd hab hB']
 
 include hgap in
 private theorem continuousOn_northY {s : Set (ℝ × ℝ)}
