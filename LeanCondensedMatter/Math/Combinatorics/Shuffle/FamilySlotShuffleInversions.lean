@@ -5,7 +5,6 @@ import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.Algebra.BigOperators.ModEq
 import Lean.Elab.Tactic.Omega
-import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -170,16 +169,11 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq
     Nat.ModEq n
       (σ.orderedBlockInversionCount blockOrder)
       (τ.orderedBlockInversionCount blockOrder) := by
-  classical
   unfold FamilySlotShuffleTo.orderedBlockInversionCount
-  refine Nat.ModEq.sum (n := n) ?_
-  intro ij hij
-  simp only [Finset.mem_offDiag] at hij
-  by_cases hlt : blockOrder ij.1 < blockOrder ij.2
-  · simp only [hlt, ite_eq_left]
-    exact h ij.1 ij.2 hij.2.2
-  · simp only [hlt, ite_false]
-    exact Nat.ModEq.refl 0
+  refine Nat.ModEq.sum fun ij hij => ?_
+  split_ifs
+  · exact h _ _ (Finset.mem_offDiag.mp hij).2.2
+  · exact Nat.ModEq.refl 0
 
 /-- A selected prefix determines the inversion count modulo a common divisor of the
 remaining fiber sizes, provided each remaining fiber compares uniformly with each
@@ -304,12 +298,10 @@ theorem FamilySlotShuffleTo.blockInversionCount_add_swap
   rw [shuffle.blockInversionCount_of_ne hij,
     shuffle.blockInversionCount_of_ne hij.symm]
   conv_lhs => rhs; rw [Finset.sum_comm]
-  rw [← Finset.sum_add_distrib]
+  simp_rw [← Finset.sum_add_distrib]
   calc
     _ = ∑ _p : Fin (size i), ∑ _q : Fin (size j), (1 : ℕ) := by
-      refine Finset.sum_congr rfl fun p _ => ?_
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun q _ => ?_
+      refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
       have hne : shuffle.slotEquiv ⟨i, p⟩ ≠ shuffle.slotEquiv ⟨j, q⟩ :=
         shuffle.slotEquiv.injective.ne (fun h => hij (congrArg Sigma.fst h))
       rcases lt_or_gt_of_ne hne with hlt | hlt <;> simp [hlt, asymm hlt]
