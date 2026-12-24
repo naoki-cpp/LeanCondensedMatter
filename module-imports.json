@@ -1269,7 +1269,7 @@
         "LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
