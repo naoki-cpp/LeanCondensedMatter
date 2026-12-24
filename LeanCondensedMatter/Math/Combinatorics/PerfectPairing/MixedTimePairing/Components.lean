@@ -4,10 +4,10 @@ import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
+import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing
 import LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign
 
 set_option linter.style.header false
@@ -22,8 +22,6 @@ the difference between fixed and mixed orders without choosing statistics.
 -/
 
 namespace Combinatorics.VertexDiagram.EvenBlocks
-
-open SecondQuantization.Common
 
 open Combinatorics
 open scoped BigOperators
@@ -53,29 +51,33 @@ theorem vertexWeight_eq_prod_componentOrderedDiagram
   simpa only [vertexWeight, restrictComponent, ofData_vertexLabel, Fintype.prod_sigma] using!
     (Equiv.prod_comp e.symm (fun v => w (d.vertexLabel v))).symm
 
+variable {α : Type*}
+
 /-- External times of one component in its canonical increasing external-slot order. -/
 noncomputable def componentExternalTime {E n : ℕ}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ)
+    (externalTime : Fin (2 * E) → α)
     (B : d.vertexGraph.componentPartition.parts) :
-    Fin (2 * d.externalPairCount B) → ℝ :=
+    Fin (2 * d.externalPairCount B) → α :=
   Finset.restrictEvenOrder externalTime B.1.toLeft (d.externalSector_card_even B)
 
 /-- Interaction times of one component in canonical increasing local interaction-slot order. -/
 noncomputable def componentInteractionTime {E n : ℕ}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n
-      (Finset.univ : Finset (Fin n))) (σ : Fin n → ℝ)
+      (Finset.univ : Finset (Fin n))) (σ : Fin n → α)
     (B : d.vertexGraph.componentPartition.parts) :
-    Fin (rightSubtypeSector B.1).card → ℝ :=
+    Fin (rightSubtypeSector B.1).card → α :=
   σ ∘ fun v => ((rightSubtypeSector B.1).orderIsoOfFin rfl v).1
+
+variable [LinearOrder α]
 
 section Position
 
 variable {E n : ℕ}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+    (externalTime : Fin (2 * E) → α) (σ : Fin n → α)
 
 private noncomputable def componentMixedSlotEquiv :
     (Σ B : d.vertexGraph.componentPartition.parts,
@@ -108,7 +110,8 @@ private theorem componentMixedSlotEquiv_apply
     ← FiniteIndex.singletonBlockCongr_standardize (r := r) (E := d.externalPairCount B) T]
   change d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.singletonBlockCongr (r := r)
     (E := d.externalPairCount B) (Combinatorics.standardSlotEquiv T).symm _⟩ = _
-  generalize ambientLegPositionEquiv (r := r) _ _ p = q
+  generalize ambientLegPositionEquiv (r := r) (d.componentExternalTime externalTime B)
+    (d.componentInteractionTime σ B) p = q
   cases q using FiniteIndex.singletonBlock_cases (r := r) (E := d.externalPairCount B)
   · rw [FiniteIndex.singletonBlockCongr_singletonIndex, d.componentLegShuffle_singletonIndex]
     simp only [FiniteIndex.singletonBlockUnivEquiv, FiniteIndex.singletonIndex, Equiv.trans_apply, Equiv.apply_symm_apply]
@@ -192,7 +195,8 @@ theorem componentMixedPairEquiv_apply
   PairingOn.normalizedPairSigmaEquiv_apply _ _ _
     (d.pairingInMixedOrder_partner_componentMixedPositionShuffle externalTime σ)
     B pr ((d.componentMixedPositionShuffle externalTime σ).strictMono B
-      (((d.componentOrderedDiagram B).pairingInMixedOrder _ _).pairs_normalized pr.2))
+      (((d.componentOrderedDiagram B).pairingInMixedOrder
+        (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)).pairs_normalized pr.2))
 
 end Position
 
@@ -202,7 +206,7 @@ noncomputable def relativeComponentShuffle
     {E n : ℕ}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
     Equiv.Perm (Fin (2 * (r * n + E))) :=
   (FamilySlotShuffleTo.castTotalEquiv
       (m := 2 * (r * (Finset.univ : Finset (Fin n)).card + E))
@@ -216,7 +220,7 @@ theorem relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components
     {E n : ℕ}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
     Equiv.Perm.sign (d.relativeComponentShuffle externalTime σ) =
       Equiv.Perm.sign
           (legOrderPerm (r := r) externalTime σ) *

@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
+import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
@@ -19,6 +19,7 @@ namespace SecondQuantization
 namespace Fermionic
 
 open Common
+open Combinatorics (legOrderPerm legOrderPerm_sign legOrderPerm_sign_of_even_blocks stableEventOrder_two_zero)
 
 variable {Mode : Type*} [LinearOrder Mode]
 
@@ -123,11 +124,12 @@ theorem sourceOrderSign_twoPoint
     sourceOrderSign (E := 1) (twoPointExternalTimes τ τ') =
       twoPointExternalOrderSign τ τ' := by
   classical
-  rw [sourceOrderSign,
-    legOrderPerm_sign_twoPoint]
-  by_cases h : τ < τ'
-  · simp [h, twoPointExternalOrderSign, Common.Statistics.zetaInt]
-  · simp [h, twoPointExternalOrderSign]
+  rw [sourceOrderSign, legOrderPerm_sign]
+  change ((((-1 : ℤˣ) ^ (∑ a : Fin 2, ∑ b : Fin 2,
+    if a.val < b.val ∧ twoPointExternalTimes τ τ' a < twoPointExternalTimes τ τ' b
+    then 1 else 0)) : ℤ) : ℂ) = _
+  simp only [Fin.sum_univ_two]
+  by_cases h : τ < τ' <;> simp [h, twoPointExternalOrderSign, Common.Statistics.zetaInt]
 
 /-- The external-field factor relating physical-H evolution to evolution at the
 effective grand-canonical dispersion ε − μ. -/

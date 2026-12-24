@@ -33,6 +33,14 @@ theorem twoPointExternalTimes_zero (τ τ' : ℝ) : twoPointExternalTimes τ τ'
 theorem twoPointExternalTimes_one (τ τ' : ℝ) : twoPointExternalTimes τ τ' 1 = τ' := by
   simp [twoPointExternalTimes]
 
+/-- Assign each elementary external leg to its time-local bilinear. -/
+def pairedExternalOwner (e : Fin 4) : Fin 2 :=
+  if e.val < 2 then 0 else 1
+
+/-- The four external times of two bilinears in fixed creation-annihilation order. -/
+def pairedExternalTimes (τ τ' : ℝ) : Fin 4 → ℝ :=
+  twoPointExternalTimes τ τ' ∘ pairedExternalOwner
+
 noncomputable section
 
 variable {Mode Config Label : Type*} {width : Label → ℕ}

@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
+import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 
 set_option linter.style.header false
@@ -7,30 +7,29 @@ set_option linter.style.header false
 /-!
 # Mixed-time pairings of even-width diagrams
 
-Transport from fixed flattened-leg coordinates to mixed-time atomic order uses
-`PairingOn.transport`. Slot relabeling fixes the mixed positions when interaction times
+For timestamps in any linear order, `PairingOn.transport` moves pairings from fixed
+flattened-leg coordinates to mixed-time atomic order. Slot relabeling fixes the mixed positions when interaction times
 are distinct, even at ties between an interaction and a distinguished external vertex.
 -/
 
-namespace SecondQuantization
-namespace Common
+namespace Combinatorics
 
-open Combinatorics
 open Combinatorics.VertexDiagram.EvenBlocks (slotCongrEquiv)
 
 variable {ExternalLabel InternalLabel : Type*}
+variable {α : Type*} [LinearOrder α]
 
 /-- Slot-indexed interaction labels of an external-insertion diagram. -/
-def _root_.Combinatorics.VertexDiagram.EvenBlocks.vertexLabelSequence {r E n : ℕ}
+def VertexDiagram.EvenBlocks.vertexLabelSequence {r E n : ℕ}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n))) :
     Fin n → InternalLabel :=
   fun v => d.vertexLabel ⟨v, Finset.mem_univ v⟩
 
 /-- Transport a diagram pairing from fixed flattened-leg order to mixed-time atomic order. -/
-noncomputable def _root_.Combinatorics.VertexDiagram.EvenBlocks.pairingInMixedOrder {r E n : ℕ}
+noncomputable def VertexDiagram.EvenBlocks.pairingInMixedOrder {r E n : ℕ}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n (Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
     Pairing (r * n + E) :=
   d.pairing.transport (ambientLegPositionEquiv (r := r) externalTime σ)
 
@@ -42,7 +41,7 @@ noncomputable def mixedPositionSlotCongr
     {r E n : ℕ}
     (e : ↥(Finset.univ : Finset (Fin n)) ≃
       ↥(Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
     Fin (2 * (r * n + E)) ≃ Fin (2 * (r * n + E)) :=
   (ambientLegPositionEquiv (r := r) externalTime σ).trans
     ((FiniteIndex.singletonBlockCongr (r := r) (E := E) e).trans
@@ -51,13 +50,13 @@ noncomputable def mixedPositionSlotCongr
 
 /-- At arbitrary time assignments, relabeling interaction vertices transports
 the full mixed-time pairing along the induced position equivalence. -/
-theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_transport
+theorem VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_transport
     {r E n : ℕ}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n)))
     (e : ↥(Finset.univ : Finset (Fin n)) ≃
       ↥(Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
     (slotCongrEquiv e d).pairingInMixedOrder externalTime
         (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
       (d.pairingInMixedOrder externalTime σ).transport
@@ -86,8 +85,8 @@ theorem mixedPositionSlotCongr_eq_refl_of_injective
     {r E n : ℕ}
     (e : ↥(Finset.univ : Finset (Fin n)) ≃
       ↥(Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ)
-    (σ : Fin n → ℝ) (hσ : Function.Injective σ) :
+    (externalTime : Fin (2 * E) → α)
+    (σ : Fin n → α) (hσ : Function.Injective σ) :
     mixedPositionSlotCongr (r := r) e externalTime σ =
       Equiv.refl (Fin (2 * (r * n + E))) := by
   let p := interactionSlotPerm e
@@ -110,14 +109,14 @@ interaction slots are relabeled and their time assignment pulled
 back, on every injective interaction-time chamber. This is stronger
 than partner-intertwining: the pairing lives on exactly the same
 mixed-time atomic position type on both sides. -/
-theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective
+theorem VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective
     {r E n : ℕ}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n)))
     (e : ↥(Finset.univ : Finset (Fin n)) ≃
       ↥(Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ)
-    (σ : Fin n → ℝ) (hσ : Function.Injective σ) :
+    (externalTime : Fin (2 * E) → α)
+    (σ : Fin n → α) (hσ : Function.Injective σ) :
     (slotCongrEquiv e d).pairingInMixedOrder externalTime
         (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
       d.pairingInMixedOrder externalTime σ := by
@@ -129,14 +128,14 @@ theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOr
 /-- The canonical external-support reindexing carries exactly the standalone
 mixed-time pairing; the original gap positions of the support contribute no
 extra pairing transport. No vacuum-free condition is required. -/
-theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder
+theorem VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder
     {ExternalLabel InternalLabel : Type*} {r E N : ℕ}
     (T : Finset (Fin N))
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ) :
+    (externalTime : Fin (2 * E) → α) (σ : Fin N → α) :
     let e : ↥T ≃ ↥(Finset.univ : Finset (Fin T.card)) :=
       standardSlotEquiv T
-    let σT : Fin T.card → ℝ :=
+    let σT : Fin T.card → α :=
       σ ∘ fun i => (T.orderIsoOfFin rfl i).1
     (slotCongrEquiv e d).pairingInMixedOrder externalTime σT =
       d.pairing.transport
@@ -152,5 +151,4 @@ theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.supportSlotCongr_pairingIn
     FiniteIndex.singletonBlockCongr_standardize (r := r) (E := E) T]
   congr 1
 
-end Common
-end SecondQuantization
+end Combinatorics
