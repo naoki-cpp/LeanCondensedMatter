@@ -956,18 +956,6 @@ theorem berryCurvature_lower_eq_northCurl_of_ne_M (hm₀ : 0 < m) (hm₂ : m < 2
       (hasDerivAt_northConnectionY hgap k.2 k.1 hs).deriv]
   exact berryCurvature_lower_eq_northCurl hgap k h
 
-include hgap in
-private theorem continuousOn_northY {s : Set (ℝ × ℝ)}
-    (h : ∀ k ∈ s, √(energySq m k) + northMass m k ≠ 0) :
-    ContinuousOn (northConnectionY m) s := by
-  have hN : Continuous (fun k : ℝ × ℝ => sin k.1 * cos k.2) := by fun_prop
-  have hD : Continuous (fun k : ℝ × ℝ =>
-      2 * √(energySq m k) * (√(energySq m k) + northMass m k)) := by
-    unfold energySq northMass
-    fun_prop
-  exact hN.continuousOn.div hD.continuousOn fun k hk =>
-    mul_ne_zero (mul_ne_zero two_ne_zero (energy_pos hgap k).ne') (h k hk)
-
 private theorem chernIntegral_eq_zero_of_two_lt (hm : 2 < m) :
     (bandProjector hgap .lower).chernIntegral (Set.Ico (-π) π ×ˢ Set.Ico (-π) π) = 0 := by
   let B := northConnectionY m
@@ -976,11 +964,8 @@ private theorem chernIntegral_eq_zero_of_two_lt (hm : 2 < m) :
     (add_pos (energy_pos hgap k) (northMass_pos hm k)).ne'
   have hgd : Continuous g := continuous_northConnectionDerivativeX hgap hm
   have hπ : -π ≤ π := by linarith [Real.pi_pos]
-  have hB : ContinuousOn B (Set.Icc (-π) π ×ˢ Set.Icc (-π) π) :=
-    continuousOn_northY hgap (fun k _ => hreg k)
   have hboundary := setIntegral_prod_Ico_deriv_add_eq_boundary
-    (A := B) (B := fun k => B k.swap) hπ hπ hB
-    (hB.comp continuous_swap.continuousOn fun _ hk => ⟨hk.2, hk.1⟩)
+    (A := B) (B := fun k => B k.swap) (f := g) (g := fun k => g k.swap) hπ hπ
     hgd.continuousOn (hgd.comp continuous_swap).continuousOn
     (fun x _ y _ => hasDerivAt_northConnectionY hgap x y (hreg _))
     (fun x _ y _ => hasDerivAt_northConnectionY hgap y x (hreg _))
@@ -1104,14 +1089,38 @@ private theorem green_cell {f B g : ℝ × ℝ → ℝ} {a b c d : ℝ} (hab : a
     (hx : ∀ x ∈ Set.Icc a b, ∀ y ∈ Set.Icc c d, HasDerivAt (fun t => B (t, y)) (g (x, y)) x)
     (hy : ∀ y ∈ Set.Icc c d, ∀ x ∈ Set.Icc a b, HasDerivAt (fun t => B (t, x)) (g (y, x)) y) :
     cell f a b c d = edge B b c d - edge B a c d + (edge B d a b - edge B c a b) := by
+  have edge_sub {u v w z : ℝ} (huv : u ≤ v) (hwz : w ≤ z)
+      (K : ContinuousOn B (Set.Icc u v ×ˢ Set.Icc w z)) :
+      (∫ y in w..z, B (v, y) - B (u, y)) = edge B v w z - edge B u w z := by
+    have slice (x : ℝ) (hx : x ∈ Set.Icc u v) : IntervalIntegrable (fun y => B (x, y)) volume w z :=
+      (K.comp (continuous_const.prodMk continuous_id).continuousOn
+        (fun _ hy => ⟨hx, hy⟩)).intervalIntegrable_of_Icc hwz
+    exact intervalIntegral.integral_sub (slice v ⟨huv, le_rfl⟩) (slice u ⟨le_rfl, huv⟩)
   have hs : ContinuousOn (fun k : ℝ × ℝ => g k.swap) (Set.Icc a b ×ˢ Set.Icc c d) :=
     hc'.comp continuous_swap.continuousOn (fun _ h => ⟨h.2, h.1⟩)
-  rw [cell_eq_set hab hcd ((hc.add hs).congr h)]
-  refine (setIntegral_congr_fun (measurableSet_Ico.prod measurableSet_Ico) fun k hk =>
-    h k ⟨Set.Ico_subset_Icc_self hk.1, Set.Ico_subset_Icc_self hk.2⟩).trans ?_
-  exact setIntegral_prod_Ico_deriv_add_eq_boundary hab hcd hB
-    (hB'.comp continuous_swap.continuousOn fun _ hk => ⟨hk.2, hk.1⟩)
-    hc hs hx (fun x hx' y hy' => hy y hy' x hx')
+  rw [cell_eq_set (f := f) hab hcd ((hc.add hs).congr h)]
+  calc
+    _ = ∫ k in Set.Ico a b ×ˢ Set.Ico c d, g k + g k.swap :=
+      setIntegral_congr_fun (measurableSet_Ico.prod measurableSet_Ico) fun k hk =>
+        h k ⟨Set.Ico_subset_Icc_self hk.1, Set.Ico_subset_Icc_self hk.2⟩
+    _ = _ := by
+      rw [setIntegral_prod_Ico_deriv_add_eq_boundary (A := B) (B := fun k => B k.swap)
+        (f := g) (g := fun k => g k.swap) hab hcd hc hs hx (fun x hx' y hy' => hy y hy' x hx'),
+        edge_sub hab hcd hB]
+      change edge B b c d - edge B a c d + (∫ x in a..b, B (d, x) - B (c, x)) = _
+      rw [edge_sub hcd hab hB']
+
+include hgap in
+private theorem continuousOn_northY {s : Set (ℝ × ℝ)}
+    (h : ∀ k ∈ s, √(energySq m k) + northMass m k ≠ 0) :
+    ContinuousOn (northConnectionY m) s := by
+  have hN : Continuous (fun k : ℝ × ℝ => sin k.1 * cos k.2) := by fun_prop
+  have hD : Continuous (fun k : ℝ × ℝ =>
+      2 * √(energySq m k) * (√(energySq m k) + northMass m k)) := by
+    unfold energySq northMass
+    fun_prop
+  exact hN.continuousOn.div hD.continuousOn fun k hk =>
+    mul_ne_zero (mul_ne_zero two_ne_zero (energy_pos hgap k).ne') (h k hk)
 
 private abbrev curv (hgap : (blochHamiltonian m).IsFermiGapped 0) :=
   fun k => (bandProjector hgap .lower).berryCurvature k (1, 0) (0, 1)

@@ -148,7 +148,7 @@ theorem chernIntegral_eq_zero_of_periodicFrame
       ((hasDerivAt_const y x).prodMk (hasDerivAt_id y))
   have hboundary := setIntegral_prod_Ico_deriv_add_eq_boundary
     (A := B) (B := fun k => -A k) (f := f) (g := fun k => -g k) hab hcd
-    hB.continuous.continuousOn hA.continuous.neg.continuousOn hf.continuousOn hg.neg.continuousOn
+    hf.continuousOn hg.neg.continuousOn
     (fun x _ y _ => hbder x y) (fun x _ y _ => (hader x y).neg)
   unfold chernIntegral
   simp_rw [fun k => Q.berryCurvature_eq_frameCurl ψ hψ hnorm hQ k (1, 0) (0, 1)]
