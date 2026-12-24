@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
+import Mathlib.Logic.Equiv.Sum
 import Mathlib.GroupTheory.OrderOfElement
 import LeanCondensedMatter.Math.Combinatorics.FiniteSumModEq
 import LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign
@@ -132,28 +133,12 @@ theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_ad
   exact hsum
 
 private def binaryBlockTagEquiv (m n : ℕ) :
-    (Σ b : Bool, Fin (if b then n else m)) ≃ Fin m ⊕ Fin n where
-  toFun
-    | ⟨false, p⟩ => Sum.inl p
-    | ⟨true, p⟩ => Sum.inr p
-  invFun
-    | Sum.inl p => ⟨false, p⟩
-    | Sum.inr p => ⟨true, p⟩
-  left_inv := by
-    rintro ⟨b, p⟩
-    cases b <;> rfl
-  right_inv := by
-    rintro (p | p) <;> rfl
+    (Σ b : Bool, Fin (if b then n else m)) ≃ Fin m ⊕ Fin n := by
+  refine (Equiv.sigmaCongrRight ?_).trans (Equiv.sumEquivSigmaBool (Fin m) (Fin n)).symm
+  intro b
+  cases b <;> exact Equiv.refl _
 
-private def binaryBlockOrder : Bool ≃ Fin (Fintype.card Bool) where
-  toFun b := if b then 1 else 0
-  invFun p := p = 1
-  left_inv b := by
-    cases b <;> decide
-  right_inv p := by
-    fin_cases p <;> decide
-
-private noncomputable def binaryBlockShuffle {m n total : ℕ}
+private def binaryBlockShuffle {m n total : ℕ}
     (e : Fin m ⊕ Fin n ≃ Fin total)
     (hleft : StrictMono (fun i : Fin m => e (Sum.inl i)))
     (hright : StrictMono (fun j : Fin n => e (Sum.inr j))) :
@@ -162,22 +147,22 @@ private noncomputable def binaryBlockShuffle {m n total : ℕ}
   strictMono := by
     intro b
     cases b with
-    | false => simpa [binaryBlockTagEquiv] using hleft
-    | true => simpa [binaryBlockTagEquiv] using hright
+    | false => exact hleft
+    | true => exact hright
 
 private theorem binaryBlockShuffle_orderedBlockInversionCount
     {m n total : ℕ} (e : Fin m ⊕ Fin n ≃ Fin total)
     (hleft : StrictMono (fun i : Fin m => e (Sum.inl i)))
     (hright : StrictMono (fun j : Fin n => e (Sum.inr j))) :
     (binaryBlockShuffle e hleft hright).orderedBlockInversionCount
-        binaryBlockOrder =
+        finTwoEquiv.symm =
       ∑ i : Fin m, ∑ j : Fin n,
         if e (Sum.inr j) < e (Sum.inl i) then 1 else 0 := by
   classical
   let s := binaryBlockShuffle e hleft hright
   have hoff : (Finset.univ : Finset Bool).offDiag =
       {(false, true), (true, false)} := by decide
-  have hbool : s.orderedBlockInversionCount binaryBlockOrder =
+  have hbool : s.orderedBlockInversionCount finTwoEquiv.symm =
       s.blockInversionCount false true := by
     unfold FamilySlotShuffleTo.orderedBlockInversionCount
     rw [hoff]
@@ -185,7 +170,7 @@ private theorem binaryBlockShuffle_orderedBlockInversionCount
         (if (1 : Fin 2) < 0 then s.blockInversionCount true false else 0) =
         s.blockInversionCount false true
     simp
-  change s.orderedBlockInversionCount binaryBlockOrder = _
+  change s.orderedBlockInversionCount finTwoEquiv.symm = _
   rw [hbool, FamilySlotShuffleTo.blockInversionCount_of_ne s (by decide)]
   rfl
 
@@ -216,7 +201,7 @@ theorem sign_relative_binarySplittings_eq_inversionCounts
     simp
   have hsign :=
     FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add
-      s t binaryBlockOrder
+      s t finTwoEquiv.symm
   rw [hrelative,
     binaryBlockShuffle_orderedBlockInversionCount fixed hfixedLeft hfixedRight,
     binaryBlockShuffle_orderedBlockInversionCount mixed hmixedLeft hmixedRight] at hsign

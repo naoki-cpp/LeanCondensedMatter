@@ -72,14 +72,14 @@ noncomputable def FamilySlotShuffleTo.blockSlotSet
 theorem FamilySlotShuffleTo.mem_blockSlotSet
     {size : ι → ℕ} {total : ℕ}
     (σ : FamilySlotShuffleTo size total) (i : ι) (v : Fin total) :
-    v ∈ σ.blockSlotSet i ↔ (σ.slotEquiv.symm v).1 = i := by
+    v ∈ σ.blockSlotSet i ↔ σ.owner v = i := by
   simp only [FamilySlotShuffleTo.blockSlotSet, Finset.mem_image, Finset.mem_univ, true_and]
+  obtain ⟨⟨j, p⟩, rfl⟩ := σ.slotEquiv.surjective v
+  rw [σ.owner_slotEquiv]
   constructor
-  · rintro ⟨p, rfl⟩
-    rw [Equiv.symm_apply_apply]
+  · rintro ⟨q, h⟩
+    exact congrArg Sigma.fst (σ.slotEquiv.injective h).symm
   · intro h
-    obtain ⟨⟨j, p⟩, rfl⟩ := σ.slotEquiv.surjective v
-    rw [Equiv.symm_apply_apply] at h
     change j = i at h
     subst j
     exact ⟨p, rfl⟩

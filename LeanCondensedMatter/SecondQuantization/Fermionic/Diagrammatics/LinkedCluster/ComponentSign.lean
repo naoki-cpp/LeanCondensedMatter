@@ -239,7 +239,8 @@ theorem externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree
   change externalPartitionOrderSign π sourceOrder = componentExternalOrderSign d blockOrder
   rw [← componentExternalOrderSign_eq_of_blockOrder d compOrder blockOrder]
   unfold externalPartitionOrderSign componentExternalOrderSign
-  rw [← Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount]
+  rw [← π.shuffleOfIncreasingOrder.castTotalEquiv_orderedBlockInversionCount
+    (Finset.card_fin (2 * E)) sourceOrder]
   congr 1
   symm
   refine d.componentExternalShuffle.orderedBlockInversionCount_eq_of_blockSlotSet

@@ -78,7 +78,7 @@ noncomputable def orderDecompositionEquiv (π : Finpartition s) :
     π.equivSigmaParts
 
 /-- The canonical family of part-local orders induced by an ambient order. -/
-noncomputable def partOrdersOfOrder (π : Finpartition s) (order : Fin s.card ≃ ↥s) :
+noncomputable def inducedPartOrders (π : Finpartition s) (order : Fin s.card ≃ ↥s) :
     π.PartOrders :=
   (π.orderDecompositionEquiv order).1
 
@@ -94,13 +94,6 @@ noncomputable def shuffleOfIncreasingOrderFull {n : ℕ}
     Combinatorics.FamilySlotShuffleTo (fun B : π.parts => (B : Finset (Fin n)).card) n :=
   (Combinatorics.FamilySlotShuffleTo.castTotalEquiv (by simp)) π.shuffleOfIncreasingOrder
 
-theorem shuffleOfIncreasingOrderFull_orderedBlockInversionCount {n : ℕ}
-    (π : Finpartition (Finset.univ : Finset (Fin n)))
-    (order : π.parts ≃ Fin (Fintype.card π.parts)) :
-    π.shuffleOfIncreasingOrderFull.orderedBlockInversionCount order =
-      π.shuffleOfIncreasingOrder.orderedBlockInversionCount order :=
-  π.shuffleOfIncreasingOrder.castTotalEquiv_orderedBlockInversionCount (by simp) order
-
 /-- For a partition of the full `Fin n` family, the canonical increasing
 shuffle occupies precisely the slots belonging to each block. -/
 theorem shuffleOfIncreasingOrderFull_blockSlotSet
@@ -111,7 +104,7 @@ theorem shuffleOfIncreasingOrderFull_blockSlotSet
   classical
   let s : Finset (Fin n) := Finset.univ
   let o : Fin s.card ≃ ↥s := (s.orderIsoOfFin rfl).toEquiv
-  let orders := π.partOrdersOfOrder o
+  let orders := π.inducedPartOrders o
   let hcard : s.card = n := by simp [s]
   have ho (z : ↥s) : Fin.cast hcard (o.symm z) = z.1 := by
     apply Fin.ext
@@ -145,7 +138,7 @@ theorem shuffleOfIncreasingOrder_blockInversionCount [LinearOrder α]
   let emb : Fin S.card ↪ α :=
     ⟨fun i => (o i).1, fun i j h => o.injective (Subtype.ext h)⟩
   let idx := σ.shuffleOfIncreasingOrder.blockSlotSet
-  let orders := σ.partOrdersOfOrder o.toEquiv
+  let orders := σ.inducedPartOrders o.toEquiv
   have hmem (T : σ.parts) : (idx T).map emb = (T : Finset α) := by
     have hslot (j : Fin (T : Finset α).card) :
         emb (σ.shuffleOfIncreasingOrder.slotEquiv ⟨T, j⟩) = (orders T j).1 := by
