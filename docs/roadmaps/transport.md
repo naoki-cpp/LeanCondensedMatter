@@ -300,6 +300,12 @@ degeneracies within the occupied subspace need not close its Fermi gap. Then:
    `IsAddFundamentalDomain.setIntegral_eq`, and additive for orthogonal groups
    with separately integrable curvatures. The sign follows
    [Monaco et al., Eq. (2.2)](https://arxiv.org/pdf/1612.09552#page=7).
+   [`chernIntegral_eq_zero_of_periodicFrame`](../../LeanCondensedMatter/Transport/Topology/PeriodicFrame.lean)
+   proves the obstruction direction for a globally normalized `C²` line frame:
+   opposite edges of a rectangular reciprocal cell cancel. The nonzero occupied
+   QWZ integrals then exclude such a periodic frame in both inner phases
+   (`QWZ.not_exists_periodic_lowerFrame`). This does not prove general
+   integrality or an existence criterion for a periodic frame.
 2. The clean zero-temperature interband expression uses the actual wave-vector
    derivatives of the Hamiltonian, with measured index first.
    `GappedBlochSystem.interbandHallWeightInBasis_eq_neg_berryCurvature`

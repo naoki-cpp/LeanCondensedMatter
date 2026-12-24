@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Transport.Topology
+import LeanCondensedMatter.Transport.Topology.PeriodicFrame
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule
@@ -1324,6 +1325,33 @@ theorem chernIntegral_eq_neg_one_of_neg_of_neg_two_lt (hm₀ : m < 0) (hm₂ : -
   dsimp only at h
   rw [chernIntegral_eq_one_of_pos_of_lt_two hn (by linarith) (by linarith)] at h
   linarith
+
+/-- In either nontrivial inner phase the lower-band projector cannot be represented
+by a single normalized `C²` frame periodic under the reciprocal lattice. A globally
+defined frame on the covering plane without that periodicity is not excluded. -/
+theorem not_exists_periodic_lowerFrame (hinner : m ∈ Set.Ioo (-2) 0 ∪ Set.Ioo 0 2) :
+    ¬ ∃ ψ : ℝ × ℝ → EuclideanSpace ℂ (Fin 2),
+      ContDiff ℝ 2 ψ ∧ (∀ k, ‖ψ k‖ = 1) ∧
+      (∀ (G : reciprocalLattice) k, ψ (G +ᵥ k) = ψ k) ∧
+      ∀ k, (bandProjector hgap .lower).projector k =
+        InnerProductSpace.rankOne ℂ (ψ k) (ψ k) := by
+  rintro ⟨ψ, hψ, hnorm, hper, heq⟩
+  have hπ : -π ≤ π := by linarith [pi_pos]
+  have h₂ : π - (-π) = 2 * π := by ring
+  have hx : ((π - (-π), 0) : ℝ × ℝ) ∈ reciprocalLattice := by
+    rw [h₂]
+    exact Submodule.mem_prod.mpr ⟨Submodule.mem_span_singleton_self _, Submodule.zero_mem _⟩
+  have hy : ((0, π - (-π)) : ℝ × ℝ) ∈ reciprocalLattice := by
+    rw [h₂]
+    exact Submodule.mem_prod.mpr ⟨Submodule.zero_mem _, Submodule.mem_span_singleton_self _⟩
+  have hz := (bandProjector hgap .lower).chernIntegral_eq_zero_of_periodicFrame
+    hπ hπ hx hy ψ hψ hnorm hper heq
+  rcases hinner with h | h
+  · rw [chernIntegral_eq_neg_one_of_neg_of_neg_two_lt hgap h.2 h.1] at hz
+    norm_num at hz
+  · rw [chernIntegral_eq_one_of_pos_of_lt_two hgap h.1 h.2] at hz
+    norm_num at hz
+
 include hgap in
 /-- At a transverse crossing the normalization contributes a positive scalar
 to each tangent axis. Thus the sign of the planar Jacobian is exactly the
