@@ -1053,10 +1053,8 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
       v m p 0 E q.2 q.1 hbar P = D q p := by simp [finiteCutoffContinuumBornDysonDenominator, D, z]
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l := Filter.tendsto_fst.mono_left Filter.curry_le_prod
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    rw [eventually_curry_iff]
-    filter_upwards [self_mem_nhdsWithin] with W hW
-    filter_upwards [self_mem_nhdsWithin] with η hη
-    exact ⟨hW, hη⟩
+    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
+    exact (h.prod_mk h).filter_mono curry_le_prod
   have hne : ∀ᶠ q in l.curry l, ∀ p, D q p ≠ 0 := by
     filter_upwards [hpos] with q hq p
     rw [← heq]
@@ -1375,10 +1373,8 @@ theorem eventually_norm_disorder_mul_fourierVertex_le
     ((hn .advanced).norm.add_const c)).mul hm).isBoundedUnder_le)
   change ∀ᶠ q : ℝ × ℝ in l.curry l, B q ≤ C at hC
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    rw [eventually_curry_iff]
-    filter_upwards [self_mem_nhdsWithin] with W hW
-    filter_upwards [self_mem_nhdsWithin] with η hη
-    exact ⟨hW, hη⟩
+    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
+    exact (h.prod_mk h).filter_mono curry_le_prod
   refine ⟨max 0 C, ?_⟩
   filter_upwards [hC, hpos] with q hq hqpos
   intro s V r i j
@@ -1459,10 +1455,8 @@ theorem eventually_uniformly_bounded_fourier_current_and_orientation
   change ∀ᶠ q : ℝ × ℝ in l.curry l, max (B q) (B' q) ≤ C at hC
   refine ⟨C, ?_⟩
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    rw [eventually_curry_iff]
-    filter_upwards [self_mem_nhdsWithin] with W hW
-    filter_upwards [self_mem_nhdsWithin] with η hη
-    exact ⟨hW, hη⟩
+    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
+    exact (h.prod_mk h).filter_mono curry_le_prod
   filter_upwards [hC, hpos] with q hq hposq
   intro r i j
   constructor
@@ -1646,10 +1640,8 @@ theorem eventually_small_exterior_weightedFourier_current_ordered
   have hsmall : ∀ᶠ q : ℝ × ℝ in l.curry l, q.1 * (C * ‖V q‖) < ε/2 :=
     (hw.mul (hV.norm.const_mul C)).eventually (Iio_mem_nhds (by simpa using (half_pos hε)))
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    rw [eventually_curry_iff]
-    filter_upwards [self_mem_nhdsWithin] with W hW
-    filter_upwards [self_mem_nhdsWithin] with η hη
-    exact ⟨hW, hη⟩
+    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
+    exact (h.prod_mk h).filter_mono curry_le_prod
   refine ⟨R₀, ?_⟩
   filter_upwards [hb, hlow, hsmall, hpos] with q hB hlo hs hp
   intro R hr θ t i j
@@ -1730,10 +1722,8 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   have hμ : 0 ≤ μ := by unfold μ momentumMeasurePrefactor; positivity
   let ρ (q : ℝ × ℝ) (p : ℝ) := (q.1 * μ) * (p / Complex.normSq (D q p))
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    rw [eventually_curry_iff]
-    filter_upwards [self_mem_nhdsWithin] with W hW
-    filter_upwards [self_mem_nhdsWithin] with η hη
-    exact ⟨hW, hη⟩
+    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
+    exact (h.prod_mk h).filter_mono curry_le_prod
   have hρ : ∀ᶠ q in l.curry l, Continuous (ρ q) ∧ ∀ p ∈ Set.Icc 0 P, 0 ≤ ρ q p := by
     filter_upwards [hpos] with q hq
     have hd : Continuous (D q) := by unfold D finiteCutoffContinuumBornDysonDenominator; fun_prop

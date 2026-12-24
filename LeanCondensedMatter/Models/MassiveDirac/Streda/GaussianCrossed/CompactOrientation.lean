@@ -272,10 +272,8 @@ theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
   have hw0 : Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ)) (l.curry l) (nhds 0) :=
     Complex.continuous_ofReal.continuousAt.tendsto.comp (hw.mono_right inf_le_left)
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    rw [eventually_curry_iff]
-    filter_upwards [self_mem_nhdsWithin] with W hW
-    filter_upwards [self_mem_nhdsWithin] with η hη
-    exact ⟨hW, hη⟩
+    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
+    exact (h.prod_mk h).filter_mono curry_le_prod
   obtain ⟨hx, hy⟩ := tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered v m E ℏ P hv hh hP hmetal hcut
   let x (q : ℝ × ℝ) := (S q 0 - F q) / (q.1 : ℂ)
   let y (q : ℝ × ℝ) := S q 1 / (q.1 : ℂ)
@@ -328,10 +326,8 @@ theorem tendstoUniformly_weightedCrossedDressingError (d : GaussianCrossedDiagra
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l :=
     Filter.tendsto_fst.mono_left Filter.curry_le_prod
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    rw [eventually_curry_iff]
-    filter_upwards [self_mem_nhdsWithin] with W hW
-    filter_upwards [self_mem_nhdsWithin] with η hη
-    exact ⟨hW, hη⟩
+    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
+    exact (h.prod_mk h).filter_mono curry_le_prod
   obtain ⟨b, hb⟩ := eventually_bounded_bornDysonDressedFourierCurrent_sub side v m E ℏ P hv hh hP hmetal hcut
   have hD (i : Fin 2) : ∃ a : ℝ, ∀ᶠ q in l.curry l, ∀ r j k, ‖(q.1 : ℂ) * D q i r j k‖ ≤ a := by
     obtain ⟨a, ha⟩ := eventually_uniformly_bounded_fourier_current_and_orientation

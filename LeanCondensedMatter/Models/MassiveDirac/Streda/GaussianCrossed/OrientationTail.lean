@@ -108,10 +108,8 @@ private theorem crossed_eventually_pos :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
   intro l
-  rw [eventually_curry_iff]
-  filter_upwards [self_mem_nhdsWithin] with W hW
-  filter_upwards [self_mem_nhdsWithin] with η hη
-  exact ⟨hW, hη⟩
+  have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
+  exact (h.prod_mk h).filter_mono curry_le_prod
 
 private theorem crossed_aestronglyMeasurable_of_continuous
     {f : (Fin 2 → ℝ) → Matrix2} (hf : Continuous f) :
