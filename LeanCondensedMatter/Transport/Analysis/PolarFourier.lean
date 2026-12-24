@@ -92,7 +92,9 @@ theorem finiteCutoffMomentumPolarInverseFourier_sub
   rw [← intervalIntegral.integral_sub (houter f hf) (houter g hg)]
   apply intervalIntegral.integral_congr
   intro p _
-  simpa only [mul_sub] using intervalIntegral.integral_sub
+  simp only [mul_sub]
+  exact intervalIntegral.integral_sub (f := fun θ => a p θ * f p θ)
+    (g := fun θ => a p θ * g p θ)
     (((hc f hf).comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _)
     (((hc g hg).comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _)
 
