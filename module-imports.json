@@ -2261,7 +2261,6 @@
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadder",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalWeakDisorder",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderZeroBroadening",
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderZeroBroadening",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossing",
         "LeanCondensedMatter.Models.MassiveDirac.TransportDomain",
         "LeanCondensedMatter.Transport.Core.ConductivityScaling"
@@ -2283,7 +2282,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalWeakDisorder",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/FiniteBroadeningBornLadderLongitudinalWeakDisorder.lean",
       "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalZeroBroadening",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderZeroBroadening",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.Drude",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningWeakDisorder",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
@@ -2291,22 +2290,12 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalZeroBroadening",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/FiniteBroadeningBornLadderLongitudinalZeroBroadening.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadder",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral",
-        "LeanCondensedMatter.Models.MassiveDirac.TransportDomain"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderZeroBroadening",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/FiniteBroadeningBornLadderZeroBroadening.lean",
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadder",
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalZeroBroadening",
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderZeroBroadening",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial",
         "LeanCondensedMatter.Models.MassiveDirac.TransportDomain"
       ],
@@ -2329,21 +2318,10 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/FiniteBroadeningBornLadderProjection.lean",
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderZeroBroadening",
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderZeroBroadening",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningWeakDisorder",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
       "externalImportCount": 3
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderZeroBroadening",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/FiniteBroadeningBornLadderZeroBroadening.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadder",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral",
-        "LeanCondensedMatter.Models.MassiveDirac.TransportDomain"
-      ],
-      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossed",
@@ -2363,6 +2341,7 @@
         "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.AnalyticWronskian",
         "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.RadialMoments",
         "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.Series",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderZeroBroadening",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossing",
         "LeanCondensedMatter.QuantumTheory.PlanckConstant"
       ],
@@ -2390,6 +2369,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossing",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/NonCrossing.lean",
       "imports": [
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderZeroBroadening",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderProjection",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity",
         "LeanCondensedMatter.QuantumTheory.PlanckConstant"
@@ -2416,9 +2396,9 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall.lean",
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadder",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderZeroBroadening",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.CleanBastin",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderProjection",
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderZeroBroadening",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossed",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedBenchmark",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic",
@@ -2455,7 +2435,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Longitudinal.lean",
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalWeakDisorder",
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalZeroBroadening",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderZeroBroadening",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.Drude",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.RelaxationTime"
       ],
@@ -4806,6 +4786,7 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/Eigenbasis/Liouville.lean",
       "imports": [
         "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table"
       ],
       "externalImportCount": 1
