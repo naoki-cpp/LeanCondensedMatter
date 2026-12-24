@@ -77,18 +77,19 @@ theorem commute_of_mem_spinAlgebra (hbar : ℝ) (twiceSpin : ℕ) {i j : Mode} (
   intro a ha
   suffices h : Commute a b from h.symm
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
-  -- A generator changes only its own occupation; its coefficient depends only on that site.
-  apply Common.linearMap_ext_basisState
-  intro n
-  change a (b (basisState n)) = b (a (basisState n))
   rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl <;>
-    simp only [spinPlus_basisState, spinMinus_basisState, spinZ_basisState, map_smul,
-      removeOccupation_apply_ne hij, removeOccupation_apply_ne hij.symm,
+    apply Finsupp.commute_of_single_smul
+  all_goals
+    try with_reducible first
+    | exact spinPlus_basisState _ _ _
+    | exact spinMinus_basisState _ _ _
+    | exact spinZ_basisState _ _ _
+  all_goals
+    intro n
+    simp only [removeOccupation_apply_ne hij, removeOccupation_apply_ne hij.symm,
       createOccupation_apply_ne hij, createOccupation_apply_ne hij.symm,
       removeOccupation_comm i j, createOccupation_comm i j,
-      removeOccupation_createOccupation_of_ne hij,
-      removeOccupation_createOccupation_of_ne hij.symm] <;>
-    exact smul_comm _ _ _
+      removeOccupation_createOccupation_of_ne hij, removeOccupation_createOccupation_of_ne hij.symm]
 
 section FiniteSites
 variable [Fintype Mode]

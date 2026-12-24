@@ -532,6 +532,8 @@ algebraic-Fock endomorphisms; composition formulas belong there rather than in t
 The finite-support coordinate expansion belongs to `LinearAlgebra.Finsupp.Operator`, independent
 of grading shifts. It uses Mathlib's `Finsupp.linearCombination_apply_of_mem_supported` with
 `Finsupp.basisSingleOne`, the same basis used for extensionality.
+`Finsupp.commute_of_single_smul` uses this basis to prove commutation from commuting index maps
+and invariant weights. It applies to distinct bosonic modes and local Holstein–Primakoff spins.
 Basis-diagonal operators are represented by the algebra homomorphism
 `Finsupp.diagonalOperator : (Config → ℂ) →ₐ[ℂ] End`.
 

@@ -24,6 +24,18 @@ indices requires a finite incident set only at the selected site.
 
 namespace Finsupp
 
+/-- Weighted shifts commute when their index maps commute and each preserves the other's weight. -/
+theorem commute_of_single_smul {R ι : Type*} [CommSemiring R]
+    {A B : Module.End R (ι →₀ R)} {f g : ι → ι} {a b : ι → R}
+    (hA : ∀ i, A (single i 1) = a i • single (f i) 1)
+    (hB : ∀ i, B (single i 1) = b i • single (g i) 1)
+    (hfg : Function.Commute f g) (ha : ∀ i, a (g i) = a i) (hb : ∀ i, b (f i) = b i) :
+    Commute A B := by
+  apply Finsupp.basisSingleOne.ext
+  intro i
+  change A (B (single i 1)) = B (A (single i 1))
+  rw [hB, hA, map_smul, map_smul, hA, hB, hfg i, ha, hb, smul_comm]
+
 /-- A linear operator acts coordinatewise by its matrix coefficients on any finite set
 containing the input vector's support. -/
 theorem linearMap_apply_eq_finsetSum_of_support_subset
