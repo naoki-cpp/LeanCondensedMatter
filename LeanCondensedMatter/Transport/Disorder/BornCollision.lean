@@ -294,33 +294,26 @@ theorem regularizedBornCollisionIntegral_decouples_iff
         (fun i j => (d i j)⁻¹) (fun i j => inner ℂ (b i) (A (b j)))
         (by intros; simp [d]) hA (by simpa only [ensemble.inner_secondMoment_rankOne] using h) l
 
-
-/-- The fixed-width Born collision preserves the blocks separated by a diagonal phase
-if applying the corresponding translation to the impurity configurations preserves
-their probability. The input can have arbitrary coherences within a phase block.
-No translation invariance of an individual impurity or nondegeneracy of the clean
-energies is needed. -/
-theorem inner_regularizedBornCollisionIntegral_eq_zero_of_phase
-    {ι : Type*} [Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar)
-    (η : ℝ) (hη : 0 < η) (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
-    (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i)
-    (σ : Ω ≃ Ω) (hσ : ∀ ω, ensemble.probability (σ ω) = ensemble.probability ω)
-    (phase : ι → ℂ)
-    (hV : ∀ ω i j, phase j * inner ℂ (b i) ((ensemble.impurityPotential (σ ω)).1 (b j)) =
-      phase i * inner ℂ (b i) ((ensemble.impurityPotential ω).1 (b j)))
-    (A : Op) (hA : ∀ i j, phase i ≠ phase j → inner ℂ (b i) (A (b j)) = 0)
+-- Keep the entry algebra generic: its tactics need not unfold the operators,
+-- the spectral resolvents, or the concrete probability average.
+private theorem phase_average_nested_commutator_eq_zero {ι : Type*} [Fintype ι] (probability : Ω → ℝ)
+    (L : (Ω → ℂ) →ₗ[ℂ] ℂ)
+    (hL : ∀ y, L y = ∑ ω, (probability ω : ℂ) * y ω)
+    (σ : Ω ≃ Ω) (hσ : ∀ ω, probability (σ ω) = probability ω)
+    (v : Ω → ι → ι → ℂ) (r a : ι → ι → ℂ) (phase : ι → ℂ)
+    (hV : ∀ ω i j, phase j * v (σ ω) i j = phase i * v ω i j)
+    (hA : ∀ i j, phase i ≠ phase j → a i j = 0)
     (m l : ι) (hml : phase m ≠ phase l) :
-    inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l)) = 0 := by
-  let v := fun ω i j => inner ℂ (b i) ((ensemble.impurityPotential ω).1 (b j))
-  let a := fun i j => inner ℂ (b i) (A (b j))
-  let r := fun i j => ((η : ℂ) + Complex.I * (((energy i - energy j) / hbar : ℝ) : ℂ))⁻¹
+    let k := fun ω i j => ∑ n : ι,
+      (r i n * v ω i n * a n j - a i n * (r n j * v ω n j))
+    L (fun ω => ∑ n : ι, (v ω m n * k ω n l - k ω m n * v ω n l)) = 0 := by
   let k := fun ω i j => ∑ n : ι,
     (r i n * v ω i n * a n j - a i n * (r n j * v ω n j))
   let row := fun ω => ∑ n : ι, (v ω m n * k ω n l - k ω m n * v ω n l)
   have ha (i j : ι) : phase j * a i j = phase i * a i j := by
     by_cases h : phase i = phase j
     · rw [h]
-    · simp only [a, hA i j h, mul_zero]
+    · simp only [hA i j h, mul_zero]
   have hv (ω : Ω) (i j : ι) : phase j * v (σ ω) i j = phase i * v ω i j :=
     hV ω i j
   have hk (ω : Ω) (i j : ι) : phase j * k (σ ω) i j = phase i * k ω i j := by
@@ -352,26 +345,47 @@ theorem inner_regularizedBornCollisionIntegral_eq_zero_of_phase
         _ = k (σ ω) m n * (phase l * v (σ ω) n l) := by ring
         _ = (phase n * k (σ ω) m n) * v ω n l := by rw [hv]; ring
         _ = _ := by rw [hk]; ring
-  have hmean : ensemble.average (fun ω => row (σ ω)) = ensemble.average row := by
-    change (∑ ω : Ω, (ensemble.probability ω : ℂ) * row (σ ω)) =
-      ∑ ω : Ω, (ensemble.probability ω : ℂ) * row ω
+  have hmean : L (fun ω => row (σ ω)) = L row := by
+    rw [hL, hL]
     calc
-      _ = ∑ ω : Ω, (ensemble.probability (σ ω) : ℂ) * row (σ ω) := by simp only [hσ]
-      _ = _ := Equiv.sum_comp σ (fun ω => (ensemble.probability ω : ℂ) * row ω)
-  have heq : phase l * ensemble.average row = phase m * ensemble.average row := by
+      _ = ∑ ω : Ω, (probability (σ ω) : ℂ) * row (σ ω) := by simp only [hσ]
+      _ = _ := Equiv.sum_comp σ (fun ω => (probability ω : ℂ) * row ω)
+  have heq : phase l * L row = phase m * L row := by
     calc
-      _ = phase l * ensemble.average (fun ω => row (σ ω)) :=
+      _ = phase l * L (fun ω => row (σ ω)) :=
         congrArg (phase l * ·) hmean.symm
       _ = _ := by
-        change phase l • ensemble.average (fun ω => row (σ ω)) = phase m • ensemble.average row
+        change phase l • L (fun ω => row (σ ω)) = phase m • L row
         rw [← map_smul, ← map_smul]
-        exact congrArg ensemble.average (funext hrow)
-  have hzero : ensemble.average row = 0 := by
+        exact congrArg L (funext hrow)
+  have hzero : L row = 0 := by
     refine (mul_eq_zero_iff_left (sub_ne_zero.mpr hml.symm)).mp ?_
     rw [sub_mul, heq, sub_self]
+  exact hzero
+
+/-- The fixed-width Born collision preserves the blocks separated by a diagonal phase
+if applying the corresponding translation to the impurity configurations preserves
+their probability. The input can have arbitrary coherences within a phase block.
+No translation invariance of an individual impurity or nondegeneracy of the clean
+energies is needed. -/
+theorem inner_regularizedBornCollisionIntegral_eq_zero_of_phase
+    {ι : Type*} [Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar)
+    (η : ℝ) (hη : 0 < η) (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
+    (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i)
+    (σ : Ω ≃ Ω) (hσ : ∀ ω, ensemble.probability (σ ω) = ensemble.probability ω)
+    (phase : ι → ℂ)
+    (hV : ∀ ω i j, phase j * inner ℂ (b i) ((ensemble.impurityPotential (σ ω)).1 (b j)) =
+      phase i * inner ℂ (b i) ((ensemble.impurityPotential ω).1 (b j)))
+    (A : Op) (hA : ∀ i j, phase i ≠ phase j → inner ℂ (b i) (A (b j)) = 0)
+    (m l : ι) (hml : phase m ≠ phase l) :
+    inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l)) = 0 := by
   rw [ensemble.inner_regularizedBornCollisionIntegral hbar hbar_pos η hη b energy heigen A m l]
-  change ((1 / hbar ^ 2 : ℝ) : ℂ) * ensemble.average row = 0
-  rw [hzero, mul_zero]
+  apply mul_eq_zero_of_right
+  exact phase_average_nested_commutator_eq_zero ensemble.probability ensemble.average
+    (fun _ => rfl) σ hσ
+    (fun ω i j => inner ℂ (b i) ((ensemble.impurityPotential ω).1 (b j)))
+    (fun i j => ((η : ℂ) + Complex.I * (((energy i - energy j) / hbar : ℝ) : ℂ))⁻¹)
+    (fun i j => inner ℂ (b i) (A (b j))) phase hV hA m l hml
 
 /-- A translation-invariant law for a finite on-site potential preserves momentum
 blocks in the regulated Born collision. The matrix elements use the normalized
