@@ -95,8 +95,10 @@ theorem circleStreamingMoment_bounds (a b : ℝ) (ha : 0 < a) :
   have hab₂ : a ^ 2 + b ^ 2 ≠ 0 :=
     (add_pos_of_pos_of_nonneg (sq_pos_of_pos ha) (sq_nonneg b)).ne'
   constructor
-  · convert h₁ using 1 <;> field_simp [hab₂] <;> ring
-  · convert h₂ using 1 <;> field_simp [ha₂] <;> ring
+  · convert h₁ using 1
+    field_simp [hab₂]
+  · convert h₂ using 1
+    field_simp [ha₂]
 
 /-- Density channel of the uniformly scattering shell driven by a constant unit source
 in the real component. The numerator, not just the denominator, is part of the response. -/
@@ -226,7 +228,7 @@ theorem tendsto_uniformCircleDensityResponse_diffusive
     ((tendsto_const_nhds (x := r * (q * v) ^ 2)).mul hA)
   have hl := ht.div hb hd.ne'
   rw [zero_mul, sub_zero, show z + r * (q * v) ^ 2 * (1 / (2 * r ^ 2)) =
-    z + v ^ 2 / (2 * r) * q ^ 2 by field_simp [hr.ne'] <;> ring] at hl
+    z + v ^ 2 / (2 * r) * q ^ 2 by field_simp [hr.ne']] at hl
   refine hl.congr' ?_
   filter_upwards [self_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))] with ε hε
   have he : ε ≠ 0 := (Set.mem_Ioi.mp hε).ne'
@@ -235,12 +237,12 @@ theorem tendsto_uniformCircleDensityResponse_diffusive
     ε ^ 2 * ((1 - (ε * (q * v)) ^ 2 * A ε) /
       (ε ^ 2 * z + r * (ε * (q * v)) ^ 2 * A ε))
   rw [show ε ^ 2 * z + r * (ε * (q * v)) ^ 2 * A ε =
-    ε ^ 2 * (z + r * (q * v) ^ 2 * A ε) by ring, mul_div_assoc]
+    ε ^ 2 * (z + r * (q * v) ^ 2 * A ε) by ring]
   have hK : 0 ≤ A ε := le_trans (by positivity)
     (circleStreamingMoment_bounds _ _ (add_pos_of_nonneg_of_pos (by positivity) hr)).1
   have hdε : 0 < z + r * (q * v) ^ 2 * A ε :=
     add_pos_of_pos_of_nonneg hz (mul_nonneg (mul_nonneg hr.le (sq_nonneg _)) hK)
-  field_simp [he, hdε.ne'] <;> ring
+  field_simp [he, hdε.ne']
 
 end
 end QuantumTheory.Transport
