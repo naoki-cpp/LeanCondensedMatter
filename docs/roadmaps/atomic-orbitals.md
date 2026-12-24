@@ -4,6 +4,40 @@ Construct the five d orbitals as harmonic quadratics, then derive the angular
 momentum on the cubic triplet. The three-dimensional Cartesian rotation law
 alone does not identify this subspace.
 
+## Cartesian p-shell operators
+
+[OrbitalMultipoles](../../LeanCondensedMatter/QuantumMechanics/OrbitalMultipoles.lean)
+uses the Hermitian convention for the adjoint space of SU(3). A traceless
+skew-Hermitian generator G corresponds to the observable iG at ℏ = 1.
+The rotation algebra acts by commutators with the real Cartesian generators.
+There is no assumption that the Hamiltonian commutes with all of SU(3).
+
+- [Quadrupole](../../LeanCondensedMatter/QuantumMechanics/OrbitalMultipoles/Quadrupole.lean)
+  defines orbital angular position (OAP) directly from the symmetric trace-free
+  directions, independently of angular momentum. For a trace-one Hermitian ρ,
+  the expectation of Qᵢⱼ is δᵢⱼ/3 − Re ρᵢⱼ. A real unit orbital n thus retains
+  its axis via δᵢⱼ/3 − nᵢ nⱼ even when its dipole vanishes.
+- [Decomposition](../../LeanCondensedMatter/QuantumMechanics/OrbitalMultipoles/Decomposition.lean)
+  relates Qᵢⱼ to the traceless half-anticommutator of the Cartesian angular
+  momenta. Every traceless Hermitian observable has a unique expansion in
+  `cartesianOrbitalMultipoles`. In the ordered real basis
+  (`p_x`, `p_y`, `p_z`), the dipoles are (λ₇, −λ₅, λ₂) in the usual Gell-Mann convention.
+  The five OAP coordinates specify xx, yy, yz, zx, xy entries of its real part.
+  The zz entry is fixed by the trace.
+  `cartesianRotationGenerator_lie_orbitalMultipoles` gives the two actions.
+  `cartesianOrbitalMultipoles_casimir` gives eigenvalues 2 and 6, and
+  `cartesianOrbitalMultipoles_sectors_irreducible` proves irreducibility
+  under the infinitesimal rotations by generating each occupied sector.
+- [Dynamics](../../LeanCondensedMatter/QuantumMechanics/OrbitalMultipoles/Dynamics.lean)
+  describes how the Heisenberg derivation couples the two sectors. For a
+  diagonal crystal field, `heisenbergDerivation_diagonal_cartesianOrbital`
+  gives the coupling of `L_z/ℏ` to `Q_xy` and its cyclic partners. See
+  [Han et al.](../references.md#centrosymmetric-orbital-and-spin-relaxation)
+  for the OAP convention.
+
+These are results on **operators** in the p shell. Identifying the separate
+five-dimensional **state** space of d orbitals requires the construction below.
+
 ## First theorem and dependencies
 
 In `Math`, use complex polynomials in three real coordinates:
@@ -63,7 +97,12 @@ decomposition (R046) remain separate.
 ## Pinned Mathlib survey
 
 At [v4.36.0](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib),
-reuse `MvPolynomial.homogeneousSubmodule` and `mem_homogeneousSubmodule`
+the Cartesian calculation uses `Fintype.linearCombination`, `Matrix.lie_transpose`
+and `Matrix.trace_single_mul`. These give the linear, bracket and trace
+operations. The specific 3 + 5 splitting and the invariant-subspace proof
+use the Cartesian generators of this project.
+
+For the d shell, reuse `MvPolynomial.homogeneousSubmodule` and `mem_homogeneousSubmodule`
 from `RingTheory.MvPolynomial.Homogeneous`, and `MvPolynomial.pderiv` with
 `pderiv_monomial` from `Algebra.MvPolynomial.PDeriv`. Use the underlying linear
 maps for the kernel. Prove compatibility with `Analysis.InnerProductSpace.Laplacian`
