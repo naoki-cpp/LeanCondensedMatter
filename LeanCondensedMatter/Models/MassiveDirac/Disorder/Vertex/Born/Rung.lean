@@ -2,7 +2,6 @@ import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
-import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.Born.WeakDisorder
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -16,12 +15,13 @@ set_option linter.style.header false
 
 This module owns the Born-dressed current rung from the Cartesian propagator through angular and
 radial reduction to the normalized finite-cutoff coefficient. The full polar-angle `Gᴿ σₓ Gᴬ`
-product is reduced with the shared massive-Dirac Pauli rung algebra, reuses the propagator-owned
+product is reduced with the shared polar Pauli sandwich integral, reuses the propagator-owned
 retarded-advanced denominator pair, and evaluates the longitudinal radial integral with the shared
 quadratic-Lorentzian arctangent calculus.
 
-The operator order is intentionally `Gᴿ σₓ Gᴬ`, matching `Transport.Disorder.Ladder`; reversing the
-retarded/advanced order reverses the orientation-sensitive `σᵧ` coefficient. The source is fixed to
+The operator order is intentionally `Gᴿ σₓ Gᴬ`, matching `Transport.Disorder.Ladder`.
+[Ado et al., Eq. (9)](https://arxiv.org/pdf/1504.03658#page=4) use `Gᴬ σₓ Gᴿ`,
+which reverses the transverse `σᵧ` coefficient. The source is fixed to
 `σₓ`, while the in-plane output component is indexed by `Fin 2`. The angular coefficients already
 contain the full `2π` factor, while the external scalar-disorder line and physical momentum measure
 remain explicit through `weightedMomentumMeasurePrefactor`. The canonical weak-disorder target
@@ -93,7 +93,7 @@ private theorem continuumBornPauliGreenOperator_polar_eq
 `Gᴿ σₓ Gᴬ` rung. The transverse sign is specific to this retarded/advanced ordering. -/
 def continuumBornRetardedAdvancedPauliXAngularCoefficient
     (v m p probeEnergy disorderStrength hbar : ℝ) : Fin 2 → ℂ :=
-  pauliRungAngularCoefficient
+  integratedPauliSandwichCoefficients
     (continuumBornPauliGreenScalarCoefficient
       .retarded v m p 0 probeEnergy disorderStrength hbar)
     (continuumBornPauliGreenScalarCoefficient
@@ -127,7 +127,7 @@ theorem continuumBornAngularRetardedAdvancedPauliXIntegral_eq
     simp [Matrix.cons_val_zero, Matrix.cons_val_one]
   unfold continuumBornAngularRetardedAdvancedPauliXIntegral
   simp_rw [continuumBornPauliGreenOperator_polar_eq, hbare]
-  rw [integral_inPlanePauliRung]
+  rw [integral_polarPauliOperator_inPlane_sandwich]
   simp [continuumBornRetardedAdvancedPauliXAngularCoefficient,
     inPlanePauliOperator_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
 
@@ -156,7 +156,7 @@ private theorem continuumBornRetardedAdvancedPauliXAngularCoefficient_eq_inverse
           .advanced v m p 0 probeEnergy disorderStrength hbar)⁻¹ := by
   fin_cases output <;>
     simp [continuumBornRetardedAdvancedPauliXAngularCoefficient,
-      continuumBornRetardedAdvancedPauliXAngularNumerator, pauliRungAngularCoefficient,
+      continuumBornRetardedAdvancedPauliXAngularNumerator, integratedPauliSandwichCoefficients,
       pauliSandwichInPlaneCoefficients, continuumBornPauliGreenScalarCoefficient,
       continuumBornPauliGreenPauliCoefficient, InternalSpace.pauliAxisComponent,
       continuumBornEffectiveEnergy, continuumBornEffectiveMass] <;>

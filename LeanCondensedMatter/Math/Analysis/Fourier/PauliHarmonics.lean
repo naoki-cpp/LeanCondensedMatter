@@ -1,5 +1,8 @@
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation
+import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 set_option linter.style.header false
 
@@ -71,6 +74,71 @@ theorem polarPauliMatrix_inPlane_sandwich_eq_harmonics
   ring_nf
   simp [Complex.I_sq]
   module
+
+open MeasureTheory ContinuousLinearMap
+open scoped Interval
+
+/-- Coefficients of the in-plane Pauli sandwich integrated over a full turn. -/
+def integratedPauliSandwichCoefficients (aR aA dR dA : ℂ) : Fin 2 → ℂ :=
+  fun i => ((2 * Real.pi : ℝ) : ℂ) * pauliSandwichInPlaneCoefficients aR aA dR dA i
+
+/-- Integrating a polar Pauli sandwich acts on the in-plane coefficients by a planar block. -/
+theorem integral_polarPauliOperator_inPlane_sandwich
+    (aR aA bR bA dR dA : ℂ) (coefficients : Fin 2 → ℂ) :
+    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+      polarPauliOperator aR bR dR θ *
+        inPlanePauliOperator coefficients *
+        polarPauliOperator aA bA dA θ) =
+      inPlanePauliOperator
+        ((Matrix.planarRotationBlock (integratedPauliSandwichCoefficients aR aA dR dA)).mulVec coefficients) := by
+  let H := polarPauliInPlaneHarmonics aR bR dR aA bA dA coefficients
+  let L := (Matrix.toEuclideanCLM : PauliMatrix ≃⋆ₐ[ℂ] PauliOperator).toAlgEquiv.toLinearEquiv.toLinearMap
+  calc
+    _ = ∫ θ in (0 : ℝ)..(2 * Real.pi), (H.map L).eval θ := by
+      apply intervalIntegral.integral_congr
+      intro θ _
+      rw [H.eval_map]
+      change _ = (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (H.eval θ)
+      simp only [polarPauliOperator, inPlanePauliOperator_eq_toEuclideanCLM, ← map_mul]
+      rw [polarPauliMatrix_inPlane_sandwich_eq_harmonics]
+    _ = _ := by
+      rw [(H.map L).integral_eval, inPlanePauliOperator_eq_toEuclideanCLM]
+      change (((2 * Real.pi : ℝ) : ℂ) • L H.constant) = L _
+      rw [← map_smul]
+      apply congrArg L
+      simp [H, polarPauliInPlaneHarmonics, integratedPauliSandwichCoefficients, pauliSandwichInPlaneCoefficients,
+        Matrix.planarRotationBlock_mulVec_zero, Matrix.planarRotationBlock_mulVec_one, smul_add, smul_smul]
+      module
+
+/-- Trace projection of the full angular integral onto either in-plane Pauli axis. -/
+theorem integral_trace_polarPauliOperator_inPlane_sandwich
+    (measured : Fin 2) (q aL aR bL bR dL dR : ℂ)
+    (coefficients : Fin 2 → ℂ) :
+    (∫ θ in (0 : ℝ)..(2 * Real.pi),
+      finiteDimensionalOperatorTrace
+        ((q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (inPlanePauli measured)) *
+          polarPauliOperator aL bL dL θ *
+          inPlanePauliOperator coefficients *
+          polarPauliOperator aR bR dR θ)) =
+      2 * q *
+        ((Matrix.planarRotationBlock (integratedPauliSandwichCoefficients aL aR dL dR)).mulVec coefficients) measured := by
+  let rung : ℝ → PauliOperator := fun θ =>
+    polarPauliOperator aL bL dL θ *
+      inPlanePauliOperator coefficients *
+      polarPauliOperator aR bR dR θ
+  have hrungIntegrable : IntervalIntegrable rung volume 0 (2 * Real.pi) := by
+    apply Continuous.intervalIntegrable
+    exact ((continuous_polarPauliOperator aL bL dL).mul continuous_const).mul
+      (continuous_polarPauliOperator aR bR dR)
+  let L : PauliOperator →L[ℂ] ℂ :=
+    finiteDimensionalOperatorTrace.comp
+      (ContinuousLinearMap.mul ℂ PauliOperator (q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (inPlanePauli measured)))
+  convert L.intervalIntegral_comp_comm hrungIntegrable using 1
+  · simp only [L, rung, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply', mul_assoc]
+  · dsimp only [rung]
+    rw [integral_polarPauliOperator_inPlane_sandwich]
+    exact (trace_inPlanePauliOperator measured q
+      (((Matrix.planarRotationBlock (integratedPauliSandwichCoefficients aL aR dL dR)).mulVec coefficients))).symm
 
 end
 end InternalSpace

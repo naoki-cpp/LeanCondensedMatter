@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial
-import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent
 import Mathlib.Tactic.Ring
 
@@ -55,7 +54,7 @@ theorem radialCoefficient_xx_eq_denominatorForm
   simp only [Matrix.planarRotationBlock_mulVec_zero, Matrix.transpose_apply,
     Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  unfold pauliRungAngularCoefficient InternalSpace.pauliSandwichInPlaneCoefficients
+  unfold InternalSpace.integratedPauliSandwichCoefficients InternalSpace.pauliSandwichInPlaneCoefficients
     finiteCutoffContinuumBornDysonScalarCoefficient
     finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.pauliAxisComponent
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, mul_one, sub_zero]
@@ -107,7 +106,7 @@ theorem radialIntegrand_xy_eq_denominatorForm
         Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_zero_one,
         Matrix.planarRotationBlock_apply_one_zero, Matrix.planarRotationBlock_apply_one_one,
         Matrix.cons_val_zero, Matrix.cons_val_one,
-        mul_zero, pauliRungAngularCoefficient, InternalSpace.pauliSandwichInPlaneCoefficients, sub_self]
+        mul_zero, InternalSpace.integratedPauliSandwichCoefficients, InternalSpace.pauliSandwichInPlaneCoefficients, sub_self]
       ring
     _ = _ := by
       dsimp only
