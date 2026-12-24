@@ -7940,57 +7940,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {k : ℕ} {size : Fin (k + 1) → ℕ} (shuffle : Combinatorics.FamilySlotShuffle size),\n  shuffle.tailSlots.card = Combinatorics.FamilySlotShuffle.tailTotal size",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "reviewQueues": [
-      "terminal",
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.FamilySlotShuffle.card_tailSlots",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Combinatorics.SumEquiv.card_rightImage"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.FamilySlotShuffle.tailShuffle"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
     "statement": "∀ {k : ℕ} (size : Fin (k + 1) → ℕ)\n  (outer : Combinatorics.SlotShuffle (size 0) (Combinatorics.FamilySlotShuffle.tailTotal size))\n  (tail : Combinatorics.FamilySlotShuffle (Combinatorics.FamilySlotShuffle.tailSize size)) (i : Fin k)\n  (j : Fin (size i.succ)),\n  (Combinatorics.FamilySlotShuffle.cons size outer tail).slotEquiv ⟨i.succ, j⟩ =\n    (finCongr ⋯) (outer.slotEquiv (Sum.inr (tail.slotEquiv ⟨i, j⟩)))",
     "standardAxioms": [
       "Classical.choice",
@@ -8223,7 +8172,7 @@
     "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": null,
+    "docString": "Relative shuffle signs use the sum of the inversion counts in any common block order.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -8335,19 +8284,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet",
-      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
+      "retainedReaudit"
     ],
     "retainedRationale": "Pairwise counts depend only on occupied ambient sets, even across families with different local slot types.",
     "retainedNeedsReview": true,
@@ -8428,10 +8369,22 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleConsumerChain": [
+      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet",
+      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet",
+      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet",
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
+    ],
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -8453,8 +8406,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet",
-      "Finpartition.shuffleOfIncreasingOrder_blockInversionCount"
+      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_of_ne"
@@ -8462,10 +8414,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet",
-      "Finpartition.shuffleOfIncreasingOrder_blockInversionCount"
+      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8583,7 +8534,8 @@
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_add_swap",
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet",
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card",
-      "Finpartition.exteriorBasis_orderedProd",
+      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_ofBlockOrder",
+      "Finpartition.shuffleOfIncreasingOrder_blockInversionCount",
       "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
       "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.binaryBlockShuffle_orderedBlockInversionCount",
       "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.relativeBlockInversionCount_add_swap_mod_two"
@@ -8595,12 +8547,13 @@
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_add_swap",
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet",
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card",
-      "Finpartition.exteriorBasis_orderedProd",
+      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_ofBlockOrder",
+      "Finpartition.shuffleOfIncreasingOrder_blockInversionCount",
       "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
       "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.binaryBlockShuffle_orderedBlockInversionCount",
       "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.relativeBlockInversionCount_add_swap_mod_two"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -9131,8 +9084,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.exteriorBasis_orderedProd",
       "Finpartition.mem_shuffleOfIncreasingOrder_blockSlotSet",
+      "Finpartition.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv",
       "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
       "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
@@ -9143,8 +9096,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.exteriorBasis_orderedProd",
       "Finpartition.mem_shuffleOfIncreasingOrder_blockSlotSet",
+      "Finpartition.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv",
       "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
       "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
@@ -9253,14 +9206,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.exteriorBasis_orderedProd",
+      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_ofBlockOrder",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.eventBlockShuffle_compare"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.exteriorBasis_orderedProd",
+      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_ofBlockOrder",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.eventBlockShuffle_compare"
     ],
     "compiledConsumerCount": 2,
@@ -9751,6 +9704,65 @@
     "reviewFindings": []
   },
   {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {total : ℕ} (size : ι → ℕ) (order : ι ≃ Fin (Fintype.card ι))\n  (slots : Fin total ≃o Σₗ (i : Fin (Fintype.card ι)), Fin (size (order.symm i))),\n  (Combinatorics.FamilySlotShuffleTo.ofBlockOrder size order.symm slots).orderedBlockInversionCount order = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_ofBlockOrder",
+      "Finpartition.exteriorBasis_orderedProd",
+      "Finpartition.exteriorBasis_orderedProd_smul"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_ofBlockOrder",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Concatenating blocks in the reference order creates no inter-block inversions.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Finpartition.exteriorBasis_orderedProd"
+    ],
+    "dependencies": [
+      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_of_ne",
+      "Combinatorics.FamilySlotShuffleTo.ofBlockOrder_lt_iff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Finpartition.exteriorBasis_orderedProd"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": true,
     "statement": "∀ {ι : Type u_1} {size : ι → ℕ} {total : ℕ} (σ τ : Combinatorics.FamilySlotShuffleTo size total) (v : Fin total),\n  τ.owner ((σ.ambientRelabel τ) v) = σ.owner v",
     "standardAxioms": [
@@ -9893,7 +9905,7 @@
     "dependents": [
       "Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet",
       "Combinatorics.FamilySlotShuffleTo.owner_ambientRelabel",
-      "Finpartition.exteriorBasis_orderedProd"
+      "Finpartition.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -9901,7 +9913,7 @@
     "compiledConsumers": [
       "Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet",
       "Combinatorics.FamilySlotShuffleTo.owner_ambientRelabel",
-      "Finpartition.exteriorBasis_orderedProd"
+      "Finpartition.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -18570,8 +18582,8 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
-      "Combinatorics.SlotShuffle.sdiffLeftSlotsOrderEquiv",
       "Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin",
+      "Combinatorics.VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "compiledConsumerCount": 4,
@@ -19346,11 +19358,11 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
+    "soleCompiledConsumerPrivate": true,
     "singleConsumerChain": [
       "Combinatorics.SumEquiv.card_rightImage",
-      "Combinatorics.FamilySlotShuffle.card_tailSlots",
-      "Combinatorics.FamilySlotShuffle.tailShuffle"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition.0.Combinatorics.FamilySlotShuffle.card_tailSlots",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition.0.Combinatorics.FamilySlotShuffle.tailShuffle"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": true,
@@ -19370,7 +19382,7 @@
     "directWrapperTargetModule": "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
     "directWrapperOf": "Combinatorics.SumEquiv.card_leftImage",
     "dependents": [
-      "Combinatorics.FamilySlotShuffle.card_tailSlots"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition.0.Combinatorics.FamilySlotShuffle.card_tailSlots"
     ],
     "dependencies": [
       "Combinatorics.SumEquiv.card_leftImage"
@@ -19378,7 +19390,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.FamilySlotShuffle.card_tailSlots"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition.0.Combinatorics.FamilySlotShuffle.card_tailSlots"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -19468,8 +19480,7 @@
     "dependents": [
       "Combinatorics.SlotShuffle.leftSlots_orderEmbOfFin",
       "Combinatorics.SumEquiv.mem_rightImage_iff",
-      "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle.0.Combinatorics.SlotShuffle.ofLeftSlotSet_leftSlots"
+      "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -19477,10 +19488,9 @@
     "compiledConsumers": [
       "Combinatorics.SlotShuffle.leftSlots_orderEmbOfFin",
       "Combinatorics.SumEquiv.mem_rightImage_iff",
-      "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle.0.Combinatorics.SlotShuffle.ofLeftSlotSet_leftSlots"
+      "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -33785,7 +33795,7 @@
       "QuantumTheory.Models.MassiveDirac.FiniteBornLadderSolution.dressed_eq",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_ward_with_commutator",
       "QuantumTheory.Transport.inPlaneLadderSolvedVector_eq_resummedLadderVertex",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.norm_resummed_sub_column_le"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.norm_resummed_sub_column_le"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -33795,7 +33805,7 @@
       "QuantumTheory.Models.MassiveDirac.FiniteBornLadderSolution.dressed_eq",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_ward_with_commutator",
       "QuantumTheory.Transport.inPlaneLadderSolvedVector_eq_resummedLadderVertex",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.norm_resummed_sub_column_le"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.norm_resummed_sub_column_le"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -43404,12 +43414,9 @@
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add",
-      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_of_ne",
-      "Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet",
-      "Combinatorics.FamilySlotShuffleTo.ofBlockOrder_lt_iff",
-      "Combinatorics.FamilySlotShuffleTo.owner_slotEquiv",
+      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_ofBlockOrder",
       "Combinatorics.FiniteIndex.prod_ofFn_dependentBlockOrderIso",
-      "Finpartition.mem_shuffleOfIncreasingOrder_blockSlotSet"
+      "Finpartition.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -43629,9 +43636,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.exteriorBasis_orderedProd",
-      "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
-      "Finpartition.shuffleOfIncreasingOrder_blockInversionCount"
+      "Finpartition.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv",
+      "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet"
@@ -43639,11 +43645,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.exteriorBasis_orderedProd",
-      "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
-      "Finpartition.shuffleOfIncreasingOrder_blockInversionCount"
+      "Finpartition.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv",
+      "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -44305,6 +44310,60 @@
       "Finpartition.mu_to_top_eq_factorial"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {s : Finset α} [inst_1 : LinearOrder α] (π : Finpartition s) (B : ↥π.parts)\n  (j : Fin (↑B).card), (s.orderEmbOfFin ⋯) (π.shuffleOfIncreasingOrder.slotEquiv ⟨B, j⟩) = ((↑B).orderEmbOfFin ⋯) j",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finpartition.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Reading a shuffled slot in ambient order enumerates its part in increasing order.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Finpartition.exteriorBasis_orderedProd",
+      "Finpartition.shuffleOfIncreasingOrder_blockInversionCount"
+    ],
+    "dependencies": [
+      "Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet",
+      "Combinatorics.FamilySlotShuffleTo.owner_slotEquiv",
+      "Finpartition.mem_shuffleOfIncreasingOrder_blockSlotSet"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Finpartition.exteriorBasis_orderedProd",
+      "Finpartition.shuffleOfIncreasingOrder_blockInversionCount"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -45649,8 +45708,8 @@
       "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_le_of_separated"
     ],
     "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet",
-      "Finpartition.mem_shuffleOfIncreasingOrder_blockSlotSet"
+      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_of_ne",
+      "Finpartition.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -51677,14 +51736,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient",
       "QuantumTheory.Transport.integral_trace_inPlanePauliRung"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient",
       "QuantumTheory.Transport.integral_trace_inPlanePauliRung"
     ],
     "compiledConsumerCount": 2,
@@ -74156,6 +74215,57 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] (A : Matrix (Fin 3) (Fin 3) R),\n  ∑ i, ⁅Matrix.cartesianRotationGenerator i, ⁅Matrix.cartesianRotationGenerator i, A⁆⁆ =\n    (2 * A.trace) • 1 - 4 • A - 2 • A.transpose",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Matrix.cartesianRotationGenerator_casimir",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The quadratic Casimir for conjugation by Cartesian rotations, with\nskew generators. Over ℝ or ℂ it kills scalars and separates alternating\nfrom symmetric trace-free matrices without choosing bases in those spaces.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianOrbitalMultipoles_casimir"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianOrbitalMultipoles_casimir"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {R : Type u_1} [inst : CommRing R] (axis : Fin 3),\n  have G := Matrix.cartesianRotationGenerator;\n  G axis * G (axis + 1) - G (axis + 1) * G axis = G (axis + 2)",
     "standardAxioms": [
       "Classical.choice",
@@ -74401,7 +74511,7 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "Entrywise real/imaginary decomposition of a traceless skew-Hermitian\nCartesian generator into the rotation and quadrupole sectors. This\nstatement does not yet identify the two sectors as irreducible modules.",
+    "docString": "Entrywise real/imaginary decomposition of a traceless skew-Hermitian\nCartesian generator into the rotation and quadrupole sectors.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -76017,7 +76127,7 @@
       "QuantumTheory.Models.MassiveDirac.continuumBornAngularRetardedAdvancedPauliXIntegral_eq",
       "QuantumTheory.Transport.inPlaneLadderAction_solved_apply_y",
       "QuantumTheory.Transport.integral_inPlanePauliRung",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient_symmetry",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
     ],
     "dependencies": [],
@@ -76029,7 +76139,7 @@
       "QuantumTheory.Models.MassiveDirac.continuumBornAngularRetardedAdvancedPauliXIntegral_eq",
       "QuantumTheory.Transport.inPlaneLadderAction_solved_apply_y",
       "QuantumTheory.Transport.integral_inPlanePauliRung",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient_symmetry",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
     ],
     "compiledConsumerCount": 7,
@@ -76075,11 +76185,11 @@
       "Matrix.planarRotationBlock_mulVec_intervalIntegrable_and_integral_eq",
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.Longitudinal.ZeroBroadeningWeakDisorder.tendsto_disorder_mul_momentum_integral",
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumBoundary_snd_eq_rungSolvedProvenance",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient_xx_eq_denominatorForm",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialIntegrand_xy_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.continuumBornAngularRetardedAdvancedPauliXIntegral_eq",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
       "QuantumTheory.Transport.integral_inPlanePauliRung",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient_symmetry",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
     ],
     "dependencies": [],
@@ -76089,11 +76199,11 @@
       "Matrix.planarRotationBlock_mulVec_intervalIntegrable_and_integral_eq",
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.Longitudinal.ZeroBroadeningWeakDisorder.tendsto_disorder_mul_momentum_integral",
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumBoundary_snd_eq_rungSolvedProvenance",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient_xx_eq_denominatorForm",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialIntegrand_xy_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.continuumBornAngularRetardedAdvancedPauliXIntegral_eq",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
       "QuantumTheory.Transport.integral_inPlanePauliRung",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient_symmetry",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
     ],
     "compiledConsumerCount": 9,
@@ -97029,7 +97139,8 @@
     "dependents": [
       "QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_reverse",
       "QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_zero_eq_conventionalCurrent",
-      "QuantumTheory.Models.RashbaExchange.hasDerivAt_inPlaneSpin"
+      "QuantumTheory.Models.RashbaExchange.hasDerivAt_inPlaneSpin",
+      "QuantumTheory.heisenbergDerivation_cartesianOrbitalMultipoles"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -97037,9 +97148,10 @@
     "compiledConsumers": [
       "QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_reverse",
       "QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_zero_eq_conventionalCurrent",
-      "QuantumTheory.Models.RashbaExchange.hasDerivAt_inPlaneSpin"
+      "QuantumTheory.Models.RashbaExchange.hasDerivAt_inPlaneSpin",
+      "QuantumTheory.heisenbergDerivation_cartesianOrbitalMultipoles"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -117257,6 +117369,115 @@
     "reviewFindings": []
   },
   {
+    "terminal": false,
+    "statement": "∀ (measured source : Fin 2) (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral measured source e v m p probeEnergy\n      broadening disorderStrength hbar pMax =\n    QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient measured source e v m p probeEnergy\n      broadening disorderStrength hbar pMax",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": "Reduces the finite-broadening angular trace at arbitrary measured and source directions, retaining both bare same-side terms in addition to the dressed mixed rung.",
+    "retainedNeedsReview": false,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Every pair-indexed finite-`η` dressed Středa angular trace equals the same canonical radial\ncoefficient as an unconditional algebraic identity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_yx_eq_neg_xy",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_yy_eq_xx",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialIntegrand_xy_eq_denominatorForm",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
+    ],
+    "dependencies": [
+      "InternalSpace.continuous_polarPauliOperator",
+      "QuantumTheory.Models.MassiveDirac.currentOperator_eq_charge_smul_velocityOperator",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator_polar_eq",
+      "QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator_eq_chargeVelocity_smul_inPlanePauliOperator",
+      "QuantumTheory.Transport.integral_trace_inPlanePauliRung",
+      "QuantumTheory.Transport.twoGreenVertexTraceKernel_swap_pairs"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_yx_eq_neg_xy",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_yy_eq_xx",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialIntegrand_xy_eq_denominatorForm",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (measured source : Fin 2) (e v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  have measuredCurrent := QuantumTheory.Models.MassiveDirac.currentOperator measured e v;\n  have sourceCurrent := QuantumTheory.Models.MassiveDirac.currentOperator source e v;\n  have retarded :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator\n      QuantumTheory.Transport.SpectralSide.retarded v m px py probeEnergy broadening disorderStrength hbar pMax;\n  have advanced :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator\n      QuantumTheory.Transport.SpectralSide.advanced v m px py probeEnergy broadening disorderStrength hbar pMax;\n  have dressed :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator source\n      e v m probeEnergy broadening disorderStrength hbar pMax;\n  ensemble.averagedTwoGreenVertexTraceKernelOfRegulators probeEnergy broadening probeEnergy (-broadening)\n        measuredCurrent sourceCurrent -\n      QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace measured source e v m px py probeEnergy\n        broadening disorderStrength hbar pMax =\n    ContinuousLinearMap.finiteDimensionalOperatorTrace\n        (measuredCurrent *\n          ((ensemble.averagedGreenOfRegulator probeEnergy broadening - retarded) * sourceCurrent *\n                  ensemble.averagedGreenOfRegulator probeEnergy (-broadening) +\n                retarded * sourceCurrent * (ensemble.averagedGreenOfRegulator probeEnergy (-broadening) - advanced) +\n              ensemble.connectedTwoGreenInsertionOfRegulators probeEnergy broadening probeEnergy (-broadening)\n                sourceCurrent -\n            retarded * (dressed - sourceCurrent) * advanced)) +\n      QuantumTheory.Transport.sameSideVertexTraceRemainder measuredCurrent sourceCurrent retarded advanced",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "retainedReaudit"
+    ],
+    "retainedRationale": "Exact finite-ensemble comparison with the model's RA-dressed, bare-same-side Středa candidate: isolates both mean-propagator errors, the connected insertion minus the ladder vertex correction, and the same-side term, without asserting that any residual is small.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.averagedTwoGreenTrace_sub_surfaceTrace_eq_residuals",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Exact RA trace error, retaining the bare same-side remainder.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedTwoGreenVertexTraceKernelOfRegulators_sub_dressed_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": true,
     "statement": "∀ (e v m probeEnergy disorderStrength hbar pMax : ℝ),\n  have q := ↑(-e) * ↑v;\n  have pref := ↑(QuantumTheory.Transport.weightedMomentumMeasurePrefactor disorderStrength hbar);\n  have solved :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary v m\n      probeEnergy disorderStrength hbar pMax;\n  have rung :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary v m\n      probeEnergy disorderStrength hbar pMax;\n  (QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumBoundary e v m probeEnergy disorderStrength hbar\n        pMax).2 =\n    -2 * q ^ 2 * pref⁻¹ * (rung 1 * solved 0) + -2 * q ^ 2 * pref⁻¹ * (rung 0 * solved 1)",
     "standardAxioms": [
@@ -117336,8 +117557,8 @@
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTensor_isPlanarIsotropic"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient_symmetry"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -117389,13 +117610,250 @@
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTensor_isPlanarIsotropic"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient_symmetry"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTensor_isPlanarIsotropic"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (measured source : Fin 2) (e v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  broadening ≠ 0 →\n    have measuredCurrent := QuantumTheory.Models.MassiveDirac.currentOperator measured e v;\n    have sourceCurrent := QuantumTheory.Models.MassiveDirac.currentOperator source e v;\n    have retarded :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator\n        QuantumTheory.Transport.SpectralSide.retarded v m px py probeEnergy broadening disorderStrength hbar pMax;\n    have advanced :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator\n        QuantumTheory.Transport.SpectralSide.advanced v m px py probeEnergy broadening disorderStrength hbar pMax;\n    have dressed :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator\n        source e v m probeEnergy broadening disorderStrength hbar pMax;\n    ‖ensemble.averagedTwoGreenVertexTraceKernelOfRegulators probeEnergy broadening probeEnergy (-broadening)\n            measuredCurrent sourceCurrent -\n          QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace measured source e v m px py probeEnergy\n            broadening disorderStrength hbar pMax‖ ≤\n      2 * ‖measuredCurrent‖ *\n          (‖ensemble.averagedGreenOfRegulator probeEnergy broadening - retarded‖ * ‖sourceCurrent‖ * |broadening|⁻¹ +\n              ‖retarded‖ * ‖sourceCurrent‖ * ‖ensemble.averagedGreenOfRegulator probeEnergy (-broadening) - advanced‖ +\n            ‖ensemble.connectedTwoGreenInsertionOfRegulators probeEnergy broadening probeEnergy (-broadening)\n                  sourceCurrent -\n                retarded * (dressed - sourceCurrent) * advanced‖) +\n        ‖QuantumTheory.Transport.sameSideVertexTraceRemainder measuredCurrent sourceCurrent retarded advanced‖",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.norm_averagedTwoGreenTrace_sub_surfaceTrace_le_residuals",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hbroadening",
+        "index": 15,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Pointwise trace bound in the two-component Dirac space at nonzero broadening.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_averagedTwoGreenTrace_sub_dressed_le_residuals"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (source : Fin 2)\n  (e v m energy η strength hbar pMax : ℝ),\n  (1 -\n          Matrix.planarRotationBlock\n            (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength\n              hbar pMax)).det ≠\n      0 →\n    have R := ensemble.freeGreenOfRegulator energy η;\n    have A := ensemble.freeGreenOfRegulator energy (-η);\n    have L := ensemble.retardedAdvancedLadderCLM R A;\n    have r :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax;\n    have K := QuantumTheory.Transport.inPlaneLadderCLM r;\n    have J := QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.currentColumn source e v;\n    have gap := fun z => J (K z) - L (J z);\n    have c := QuantumTheory.Transport.inPlaneLadderSolvedVector r;\n    ‖L‖ < 1 →\n      ‖(Ring.inverse (1 - L)) (QuantumTheory.Models.MassiveDirac.currentOperator source e v) -\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator\n              source e v m energy η strength hbar pMax‖ ≤\n        (‖c 0‖ * ‖gap ![1, 0]‖ + ‖c 1‖ * ‖gap ![0, 1]‖) / (1 - ‖L‖)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.norm_resummedFreeLadder_sub_dressedSource_le_column_gaps",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hdet",
+        "index": 12,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "All-rung stability against the two *bare-column* mismatches. The finite rung uses the\nensemble's actual second moment and its free retarded and advanced propagators; the model\nrung uses the cutoff transverse Born–Dyson momentum integral. They need not agree, nor\nmust the finite rung preserve the in-plane span. The two tests include errors *outside*\nthat span. A nonzero continuum determinant and strict finite contraction suffice.\nThe factor `(1 - ‖L‖)⁻¹` is not a uniform DC or weak-disorder bound.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.currentColumn_bare",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.norm_resummed_sub_column_le"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient 0 0 e v m p probeEnergy broadening\n      disorderStrength hbar pMax =\n    have q := ↑(-e) * ↑v;\n    have solved :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector\n        0 v m probeEnergy broadening disorderStrength hbar pMax;\n    have energy := fun s =>\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveEnergy s v m probeEnergy broadening\n        disorderStrength hbar pMax;\n    have mass := fun s =>\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveMass s v m probeEnergy broadening\n        disorderStrength hbar pMax;\n    have den := fun s =>\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator s v m p 0 probeEnergy broadening\n        disorderStrength hbar pMax;\n    have same := fun s => (den s)⁻¹ ^ 2 * (energy s ^ 2 - mass s ^ 2);\n    have R := QuantumTheory.Transport.SpectralSide.retarded;\n    have A := QuantumTheory.Transport.SpectralSide.advanced;\n    ↑(4 * Real.pi) * q ^ 2 *\n      ((den R)⁻¹ * (den A)⁻¹ *\n          ((energy R * energy A - mass R * mass A) * solved 0 -\n            Complex.I * (energy A * mass R - energy R * mass A) * solved 1) -\n        1 / 2 * (same R + same A))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient_xx_eq_denominatorForm",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_momentumIntegral",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_surfaceTensor_component",
+      "QuantumTheory.Models.MassiveDirac.AheScalingParameters.tendsto_zeroBroadening"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "retainedReaudit",
+      "consumerChain"
+    ],
+    "retainedRationale": "The ordered `xx` finite-`η` dressed Středa angular coefficient in explicit denominator form.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient_xx_eq_denominatorForm",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialDenominator",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The ordered `xx` finite-`η` dressed Středa angular coefficient in explicit denominator form. The\nfirst term is the dressed RA contribution; the second retains the bare RR/AA same-side remainder\nwith the retarded and advanced denominators kept separate.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
+    ],
+    "dependencies": [
+      "Matrix.planarRotationBlock_mulVec_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialIntegrand 0 1 e v m p probeEnergy broadening\n      disorderStrength hbar pMax =\n    have q := ↑(-e) * ↑v;\n    ↑p *\n      (-↑(4 * Real.pi) * q ^ 2 *\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct v m p\n              probeEnergy broadening disorderStrength hbar pMax)⁻¹ *\n        QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.hallRadialNumerator v m probeEnergy broadening\n          disorderStrength hbar pMax)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialIntegrand_xy_eq_denominatorForm",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_momentumIntegral",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_surfaceTensor_component",
+      "QuantumTheory.Models.MassiveDirac.AheScalingParameters.tendsto_zeroBroadening"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "retainedReaudit",
+      "consumerChain"
+    ],
+    "retainedRationale": "The ordered `xy` radial Hall-surface integrand is the measured-`x`, source-`y` Středa radial response in explicit common RA Born-Dyson denominator form.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialIntegrand_xy_eq_denominatorForm",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialDenominator",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The ordered `xy` radial Hall-surface integrand is the measured-`x`, source-`y` Středa radial\nresponse in explicit common RA Born-Dyson denominator form.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
+    ],
+    "dependencies": [
+      "Matrix.planarRotationBlock_mulVec_zero",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -117451,6 +117909,71 @@
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_surfaceTensor_component"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (measured source : Fin 2) (e v m px py probeEnergy broadening hbar pMax : ℝ),\n  0 < broadening →\n    QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace measured source e v m px py probeEnergy\n        broadening 0 hbar pMax =\n      QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace\n        (QuantumTheory.Models.MassiveDirac.hamiltonianOperator v m px py)\n        (QuantumTheory.Models.MassiveDirac.currentOperator measured e v)\n        (QuantumTheory.Models.MassiveDirac.currentOperator source e v) probeEnergy broadening",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hbroadening",
+        "index": 11,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "At positive broadening the zero-disorder trace is the clean Středa surface primitive.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator_zero_disorder",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder",
+      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator",
+      "QuantumTheory.Transport.SpectralSide.regulator_advanced",
+      "QuantumTheory.Transport.SpectralSide.regulator_retarded",
+      "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen",
+      "QuantumTheory.Transport.spectralResolvent_advanced_ofRegulator",
+      "QuantumTheory.Transport.spectralResolvent_retarded_ofRegulator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -117597,6 +118120,116 @@
       "QuantumTheory.Models.MassiveDirac.AheScalingParameters.tendsto_zeroBroadening"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) {S : Type u_2}\n  [inst_1 : Fintype S] [inst_2 : DecidableEq S]\n  (P : S → QuantumTheory.Models.MassiveDirac.DiracHilbert →L[ℂ] QuantumTheory.Models.MassiveDirac.DiracHilbert)\n  (u : Ω → S → ℝ) (variance : ℝ),\n  (∀ (ω : Ω), ↑(ensemble.impurityPotential ω) = ∑ a, ↑(u ω a) • P a) →\n    (∀ (a b : S), ensemble.scalarPairMoment u a b = if b = a then ↑variance else 0) →\n      ∀ (measured source : Fin 2) (e v m px py energy η strength hbar pMax : ℝ),\n        ↑ensemble.baseHamiltonian = QuantumTheory.Models.MassiveDirac.hamiltonianOperator v m px py →\n          0 < η →\n            0 ≤ strength →\n              0 ≤ pMax →\n                (1 -\n                        Matrix.planarRotationBlock\n                          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m energy\n                            η strength hbar pMax)).det ≠\n                    0 →\n                  have g := fun side => ensemble.freeGreenOfRegulator energy (side.regulator η);\n                  have G := fun side =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator side v m px py energy\n                      η strength hbar pMax;\n                  have sigmaB := fun side =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergy side v m energy η strength\n                      hbar pMax;\n                  have sigmaGap := fun side => ensemble.secondMoment (g side) - sigmaB side;\n                  have B := fun side =>\n                    G side - g side - (g side * sigmaB side) ^ 2 * G side + g side * sigmaGap side * g side;\n                  have R := g QuantumTheory.Transport.SpectralSide.retarded;\n                  have A := g QuantumTheory.Transport.SpectralSide.advanced;\n                  have X := QuantumTheory.Models.MassiveDirac.currentOperator measured e v;\n                  have Y := QuantumTheory.Models.MassiveDirac.currentOperator source e v;\n                  have W := ContinuousLinearMap.fourBlockTrace P (A * X * R) R (R * Y * A) A;\n                  have L := ensemble.retardedAdvancedLadderCLM R A;\n                  have r :=\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m energy η\n                      strength hbar pMax;\n                  have K := QuantumTheory.Transport.inPlaneLadderCLM r;\n                  have J := QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.currentColumn source e v;\n                  have b := ![1, 0];\n                  have c := QuantumTheory.Transport.inPlaneLadderSolvedVector r;\n                  have Γ :=\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator\n                      source e v m energy η strength hbar pMax;\n                  have rungGap := fun z => J (K z) - L (J z);\n                  (∑ a, ∑ b, ↑variance ^ 2 * W a b b a, ∑ a, ∑ b, ↑variance ^ 2 * W a a b b) =\n                    (QuantumTheory.Transport.twoGreenVertexTraceKernel X\n                        (B QuantumTheory.Transport.SpectralSide.retarded) Y\n                        (B QuantumTheory.Transport.SpectralSide.advanced),\n                      QuantumTheory.Transport.twoGreenVertexTraceKernel X R\n                        (Γ - Y - J (K b) - J (K (K (K c))) - L (rungGap b) - rungGap (K b)) A)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hV",
+        "index": 9,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hpair",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hbase",
+        "index": 23,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hη",
+        "index": 24,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hstrength",
+        "index": 25,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hcut",
+        "index": 26,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hdet",
+        "index": 27,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Two impurities on each branch of the fixed-regulator trace: the adjacent and nested site\npairings compared to the actual Born–Dyson propagators and the two-component dressed source.\nSubtracting the second Dyson remainder on each branch isolates its single insertion. Subtracting\nthe bare, one-rung, and three-rung remainder from the source isolates its two-rung insertion.\n\nThe finite covariance need not be the continuum integral: `sigmaGap` is its single-branch mismatch\nand `rungGap` the difference of one rung on physical in-plane currents. Neither is assumed small or\nzero. Counting iterations of the *dressed* continuum rung is not a Taylor expansion in disorder\nstrength. No other placement in the fourth-order trace, or the same-side remainder of the\nsurface response, is discarded by this comparison.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftOperator_mul_greenOperator",
+      "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_isSelfAdjoint",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.two_two_noncrossing_site_pairings_eq_born_and_ladder",
+      "QuantumTheory.Transport.SpectralSide.regulator_ne_zero",
+      "QuantumTheory.Transport.inPlaneLadderSolvedVector_fixedPoint",
+      "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_mul_spectralShift",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.currentColumn_bare"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": true,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -118549,54 +119182,6 @@
     "dependencies": [
       "BesselRadialMoments.tendsto_integral_wronskianBesselIntegrand_one_div_pi",
       "BesselSecondKind.realWronskianCondition_concreteSeries"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (measured source : Fin 2) (e v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  have measuredCurrent := QuantumTheory.Models.MassiveDirac.currentOperator measured e v;\n  have sourceCurrent := QuantumTheory.Models.MassiveDirac.currentOperator source e v;\n  have retarded :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator\n      QuantumTheory.Transport.SpectralSide.retarded v m px py probeEnergy broadening disorderStrength hbar pMax;\n  have advanced :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator\n      QuantumTheory.Transport.SpectralSide.advanced v m px py probeEnergy broadening disorderStrength hbar pMax;\n  have dressed :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator source\n      e v m probeEnergy broadening disorderStrength hbar pMax;\n  ensemble.averagedTwoGreenVertexTraceKernelOfRegulators probeEnergy broadening probeEnergy (-broadening)\n        measuredCurrent sourceCurrent -\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge measured\n        source e v m px py probeEnergy broadening disorderStrength hbar pMax =\n    ContinuousLinearMap.finiteDimensionalOperatorTrace\n        (measuredCurrent *\n          ((ensemble.averagedGreenOfRegulator probeEnergy broadening - retarded) * sourceCurrent *\n                  ensemble.averagedGreenOfRegulator probeEnergy (-broadening) +\n                retarded * sourceCurrent * (ensemble.averagedGreenOfRegulator probeEnergy (-broadening) - advanced) +\n              ensemble.connectedTwoGreenInsertionOfRegulators probeEnergy broadening probeEnergy (-broadening)\n                sourceCurrent -\n            retarded * (dressed - sourceCurrent) * advanced)) +\n      QuantumTheory.Transport.sameSideVertexTraceRemainder measuredCurrent sourceCurrent retarded advanced",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "Exact finite-ensemble comparison with the model's RA-dressed, bare-same-side Středa candidate: isolates both mean-propagator errors, the connected insertion minus the ladder vertex correction, and the same-side term, without asserting that any residual is small.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.averagedTwoGreenTrace_sub_bornDysonSurface_eq_residuals",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Exact pointwise difference from the model's RA-dressed, bare-same-side Středa surface\ncandidate. The last term is the explicitly retained same-side remainder, not an additional\nvertex correction. The remaining trace isolates independent one-particle and connected\ntwo-particle approximation errors without assuming their smallness.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedTwoGreenVertexTraceKernelOfRegulators_sub_dressed_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -122757,23 +123342,23 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator_eq_chargeVelocity_smul_inPlanePauliOperator",
       "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellCurrent_matrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellLehmann"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellLehmann",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.currentColumn_bare"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator_eq_chargeVelocity_smul_inPlanePauliOperator",
       "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellCurrent_matrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellLehmann"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellLehmann",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.currentColumn_bare"
     ],
     "compiledConsumerCount": 6,
     "axioms": [
@@ -125732,6 +126317,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonGreenMatrix",
       "QuantumTheory.Models.MassiveDirac.finiteBroadeningBornDyson_singlePoleRadialIntegral_eq_log_of_center_re_pos",
@@ -125744,7 +126330,6 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero",
       "QuantumTheory.Models.MassiveDirac.tendstoUniformly_sqrtDisorder_fourierGreen_ordered",
       "QuantumTheory.Models.MassiveDirac.tendsto_weightedFourier_current_onShell_ordered",
-      "QuantumTheory.Models.MassiveDirac.two_two_site_pairings_eq_bornDyson_terms_with_residuals",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.continuous_greenMatrix_polar",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.eventually_weighted_annulus_fourier_current_le",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.norm_weightedFourier_le_shellMass"
@@ -125761,6 +126346,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonGreenMatrix",
       "QuantumTheory.Models.MassiveDirac.finiteBroadeningBornDyson_singlePoleRadialIntegral_eq_log_of_center_re_pos",
@@ -125773,7 +126359,6 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero",
       "QuantumTheory.Models.MassiveDirac.tendstoUniformly_sqrtDisorder_fourierGreen_ordered",
       "QuantumTheory.Models.MassiveDirac.tendsto_weightedFourier_current_onShell_ordered",
-      "QuantumTheory.Models.MassiveDirac.two_two_site_pairings_eq_bornDyson_terms_with_residuals",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.continuous_greenMatrix_polar",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.eventually_weighted_annulus_fourier_current_le",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.norm_weightedFourier_le_shellMass"
@@ -130763,9 +131348,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction_eq",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix_polar_eq",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix_polar_eq"
     ],
     "dependencies": [
       "InternalSpace.toEuclideanCLM_eq_polarPauliOperator"
@@ -130773,9 +131358,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction_eq",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix_polar_eq",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix_polar_eq"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -130819,7 +131404,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_zero_disorder",
@@ -130828,68 +131413,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand 0 1 e v\n      m p probeEnergy broadening disorderStrength hbar pMax =\n    have q := ↑(-e) * ↑v;\n    ↑p *\n      (-↑(4 * Real.pi) * q ^ 2 *\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct v m p\n              probeEnergy broadening disorderStrength hbar pMax)⁻¹ *\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialNumerator\n          v m probeEnergy broadening disorderStrength hbar pMax)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint",
-      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_momentumIntegral",
-      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_surfaceTensor_component",
-      "QuantumTheory.Models.MassiveDirac.AheScalingParameters.tendsto_zeroBroadening"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
-    ],
-    "retainedRationale": "The ordered `xy` radial Hall-surface integrand is the measured-`x`, source-`y` Středa radial response in explicit common RA Born-Dyson denominator form.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialDenominator",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The ordered `xy` radial Hall-surface integrand is the measured-`x`, source-`y` Středa radial\nresponse in explicit common RA Born-Dyson denominator form.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
-    ],
-    "dependencies": [
-      "Matrix.planarRotationBlock_mulVec_zero",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -130918,7 +131442,7 @@
     "singleConsumerChain": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderSolvedVector_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": true,
@@ -133635,9 +134159,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialIntegrand_xy_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteBroadeningBornCurrentRungRadialIntegrand",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffBornDyson_longitudinalRung_eq_numerator_mul_shellMass",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_broadening_zero_of_boundary_denominator_nonzero",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand_broadening_zero",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
@@ -133648,9 +134172,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialIntegrand_xy_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteBroadeningBornCurrentRungRadialIntegrand",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffBornDyson_longitudinalRung_eq_numerator_mul_shellMass",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_broadening_zero_of_boundary_denominator_nonzero",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand_broadening_zero",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
@@ -134165,7 +134689,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.currentOperator_eq_charge_smul_velocityOperator",
@@ -134174,247 +134698,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (measured source : Fin 2) (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral\n      measured source e v m p probeEnergy broadening disorderStrength hbar pMax =\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient\n      measured source e v m p probeEnergy broadening disorderStrength hbar pMax",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "Reduces the finite-broadening angular trace at arbitrary measured and source directions, retaining both bare same-side terms in addition to the dressed mixed rung.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Every pair-indexed finite-`η` dressed Středa angular trace equals the same canonical radial\ncoefficient as an unconditional algebraic identity.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient"
-    ],
-    "dependencies": [
-      "InternalSpace.continuous_polarPauliOperator",
-      "QuantumTheory.Models.MassiveDirac.currentOperator_eq_charge_smul_velocityOperator",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator_polar_eq",
-      "QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator_eq_chargeVelocity_smul_inPlanePauliOperator",
-      "QuantumTheory.Transport.integral_trace_inPlanePauliRung",
-      "QuantumTheory.Transport.twoGreenVertexTraceKernel_swap_pairs"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient\n      0 0 e v m p probeEnergy broadening disorderStrength hbar pMax =\n    have q := ↑(-e) * ↑v;\n    have solved :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector\n        0 v m probeEnergy broadening disorderStrength hbar pMax;\n    have eR :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveEnergy\n        QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar pMax;\n    have massR :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveMass\n        QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar pMax;\n    have dR :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n        QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n    have eA :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveEnergy\n        QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar pMax;\n    have massA :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveMass\n        QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar pMax;\n    have dA :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n        QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n    ↑(4 * Real.pi) * q ^ 2 *\n      (dR⁻¹ * dA⁻¹ * ((eR * eA - massR * massA) * solved 0 - Complex.I * (eA * massR - eR * massA) * solved 1) -\n        1 / 2 * (dR⁻¹ ^ 2 * (eR ^ 2 - massR ^ 2) + dA⁻¹ ^ 2 * (eA ^ 2 - massA ^ 2)))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint",
-      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_momentumIntegral",
-      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_surfaceTensor_component",
-      "QuantumTheory.Models.MassiveDirac.AheScalingParameters.tendsto_zeroBroadening"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
-    ],
-    "retainedRationale": "The ordered `xx` finite-`η` dressed Středa angular coefficient in explicit denominator form.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialDenominator",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The ordered `xx` finite-`η` dressed Středa angular coefficient in explicit denominator form. The\nfirst term is the dressed RA contribution; the second retains the bare RR/AA same-side remainder\nwith the retarded and advanced denominators kept separate.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
-    ],
-    "dependencies": [
-      "Matrix.planarRotationBlock_mulVec_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (measured source : Fin 2) (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand measured\n      source e v m p probeEnergy broadening disorderStrength hbar pMax =\n    ↑p *\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient\n        measured source e v m p probeEnergy broadening disorderStrength hbar pMax",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The pair-indexed finite-`η` radial integrand is the polar Jacobian `p` multiplying the canonical\nangularly reduced coefficient.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_yx_eq_neg_xy",
-      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_yy_eq_xx",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_yx_eq_neg_xy",
-      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_yy_eq_xx",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
-    ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (measured source : Fin 2) (e v m px py probeEnergy broadening hbar pMax : ℝ),\n  0 < broadening →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge measured\n        source e v m px py probeEnergy broadening 0 hbar pMax =\n      QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace\n        (QuantumTheory.Models.MassiveDirac.hamiltonianOperator v m px py)\n        (QuantumTheory.Models.MassiveDirac.currentOperator measured e v)\n        (QuantumTheory.Models.MassiveDirac.currentOperator source e v) probeEnergy broadening",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hbroadening",
-        "index": 11,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "At zero disorder and positive external broadening, the pair-indexed RA-dressed/bare-same-side\nbridge reduces exactly to the clean massive-Dirac Středa surface primitive for the same measured and\nsource directions.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.currentOperator_eq_charge_smul_velocityOperator",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator_zero_disorder",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder",
-      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator",
-      "QuantumTheory.Transport.SpectralSide.regulator_advanced",
-      "QuantumTheory.Transport.SpectralSide.regulator_retarded",
-      "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen",
-      "QuantumTheory.Transport.spectralResolvent_advanced_ofRegulator",
-      "QuantumTheory.Transport.spectralResolvent_retarded_ofRegulator"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -134695,8 +134981,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonGreenOperator",
-      "QuantumTheory.Models.MassiveDirac.two_two_site_pairings_eq_bornDyson_terms_with_residuals"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
+      "QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonGreenOperator"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix",
@@ -134705,8 +134991,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonGreenOperator",
-      "QuantumTheory.Models.MassiveDirac.two_two_site_pairings_eq_bornDyson_terms_with_residuals"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
+      "QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonGreenOperator"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -137480,13 +137766,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative",
       "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_band_sum",
       "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator",
       "QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonShiftOperator",
       "QuantumTheory.Models.MassiveDirac.star_pauliGreenOperatorOfRegulator",
-      "QuantumTheory.Models.MassiveDirac.two_two_site_pairings_eq_bornDyson_terms_with_residuals",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.hamiltonianOperator_bandEigenbasis",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.sortedEigenvalues_eq_bandEnergy"
     ],
@@ -137496,6 +137782,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative",
       "QuantumTheory.Models.MassiveDirac.pointwiseEigenbasisData",
@@ -137503,7 +137790,6 @@
       "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator",
       "QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonShiftOperator",
       "QuantumTheory.Models.MassiveDirac.star_pauliGreenOperatorOfRegulator",
-      "QuantumTheory.Models.MassiveDirac.two_two_site_pairings_eq_bornDyson_terms_with_residuals",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.hamiltonianOperator_bandEigenbasis",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.sortedEigenvalues_eq_bandEnergy"
     ],
@@ -137938,17 +138224,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator_eq_chargeVelocity_smul_inPlanePauliOperator",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -137962,7 +138243,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient"
     ],
     "dependencies": [
       "InternalSpace.inPlanePauliOperator_apply",
@@ -137971,7 +138252,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -139717,130 +139998,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
-    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (e v energy broadening potentialBound : ℝ),\n  broadening ≠ 0 →\n    (∀ (ω : Ω), ‖↑(ensemble.impurityPotential ω)‖ ≤ potentialBound) →\n      ‖ensemble.averagedTwoGreenVertexTraceKernelOfRegulators energy broadening energy (-broadening)\n              (QuantumTheory.Models.MassiveDirac.currentOperator 0 e v)\n              (QuantumTheory.Models.MassiveDirac.currentOperator 1 e v) -\n            QuantumTheory.Transport.twoGreenVertexTraceKernel (QuantumTheory.Models.MassiveDirac.currentOperator 0 e v)\n              (ensemble.averagedGreenOfRegulator energy broadening)\n              (QuantumTheory.Models.MassiveDirac.currentOperator 1 e v)\n              (ensemble.averagedGreenOfRegulator energy (-broadening))‖ ≤\n        2 * ‖QuantumTheory.Models.MassiveDirac.currentOperator 0 e v‖ *\n          (|broadening|⁻¹ ^ 2 * potentialBound * ‖QuantumTheory.Models.MassiveDirac.currentOperator 1 e v‖ *\n            (|broadening|⁻¹ ^ 2 * potentialBound))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.norm_averagedHallCurrentTrace_sub_meanProduct_le_uniformPotential_sq",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hbroadening",
-        "index": 8,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hpotential",
-        "index": 9,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "In the two-component massive-Dirac Hilbert space, the exact disorder-connected\nHall-current trace (x-measured, y-sourced) is quadratically bounded at opposite nonzero\nsigned regulators. The factor two is the physical orbital/spinor-space dimension, not a\nmomentum-volume normalization. The comparator uses *exact mean* propagators, not supplied\nBorn-Dyson Green operators or dressed vertices.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_averagedTwoGreenTrace_sub_meanProduct_le_uniformPotential_sq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (measured source : Fin 2) (e v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  broadening ≠ 0 →\n    have measuredCurrent := QuantumTheory.Models.MassiveDirac.currentOperator measured e v;\n    have sourceCurrent := QuantumTheory.Models.MassiveDirac.currentOperator source e v;\n    have retarded :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator\n        QuantumTheory.Transport.SpectralSide.retarded v m px py probeEnergy broadening disorderStrength hbar pMax;\n    have advanced :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator\n        QuantumTheory.Transport.SpectralSide.advanced v m px py probeEnergy broadening disorderStrength hbar pMax;\n    have dressed :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator\n        source e v m probeEnergy broadening disorderStrength hbar pMax;\n    ‖ensemble.averagedTwoGreenVertexTraceKernelOfRegulators probeEnergy broadening probeEnergy (-broadening)\n            measuredCurrent sourceCurrent -\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge\n            measured source e v m px py probeEnergy broadening disorderStrength hbar pMax‖ ≤\n      2 * ‖measuredCurrent‖ *\n          (‖ensemble.averagedGreenOfRegulator probeEnergy broadening - retarded‖ * ‖sourceCurrent‖ * |broadening|⁻¹ +\n              ‖retarded‖ * ‖sourceCurrent‖ * ‖ensemble.averagedGreenOfRegulator probeEnergy (-broadening) - advanced‖ +\n            ‖ensemble.connectedTwoGreenInsertionOfRegulators probeEnergy broadening probeEnergy (-broadening)\n                  sourceCurrent -\n                retarded * (dressed - sourceCurrent) * advanced‖) +\n        ‖QuantumTheory.Transport.sameSideVertexTraceRemainder measuredCurrent sourceCurrent retarded advanced‖",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.norm_averagedTwoGreenTrace_sub_bornDysonSurface_le_residuals",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hbroadening",
-        "index": 15,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Explicit pointwise error bound for the exact finite-ensemble massive-Dirac two-Green\ntrace versus the finite-cutoff Born–Dyson dressed RA, bare-same-side Středa *candidate*.\n\nThe terms are respectively the mean retarded propagator mismatch, mean advanced mismatch,\nthe exact connected insertion minus the supplied ladder dressing, and the RR/AA same-side\ncontribution. None is silently discarded or assumed small. This is not a full Hall\nconductivity estimate.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_averagedTwoGreenTrace_sub_dressed_le_residuals"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": false,
     "statement": "∀ {Grid : Type u_1} {Ω : Type u_2} [inst : Fintype Grid] [inst_1 : Fintype Ω]\n  {D : QuantumTheory.Transport.FiniteDisorderEnsemble} {Γ : ℝ}\n  (S : (E : ℝ) → QuantumTheory.Models.MassiveDirac.FiniteBornLadderSolution D E Γ)\n  (X Y : EuclideanSpace ℂ (Fin 2 × Grid) →L[ℂ] EuclideanSpace ℂ (Fin 2 × Grid)) (a d : ℝ),\n  a ≤ d →\n    ∀ (f' : ℝ → ℂ),\n      have bound := fun E => ‖f' E‖ * (S E).raErrorBound X Y;\n      IntervalIntegrable bound MeasureTheory.volume a d →\n        ‖QuantumTheory.Models.MassiveDirac.finiteGridBornLadderCorrection S X Y a d f'‖ ≤ ∫ (E : ℝ) in a..d, bound E",
     "standardAxioms": [
@@ -140020,65 +140177,6 @@
       "QuantumTheory.Models.MassiveDirac.norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (source : Fin 2)\n  (e v m energy η strength hbar pMax : ℝ),\n  (1 -\n          Matrix.planarRotationBlock\n            (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength\n              hbar pMax)).det ≠\n      0 →\n    have R := ensemble.freeGreenOfRegulator energy η;\n    have A := ensemble.freeGreenOfRegulator energy (-η);\n    have L := ensemble.retardedAdvancedLadderCLM R A;\n    have r :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax;\n    have K := QuantumTheory.Transport.inPlaneLadderCLM r;\n    have J := fun z =>\n      QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator e v ((Matrix.planarRotationBlock z).transpose source);\n    have gap := fun z => J (K z) - L (J z);\n    have c := QuantumTheory.Transport.inPlaneLadderSolvedVector r;\n    ‖L‖ < 1 →\n      ‖(Ring.inverse (1 - L)) (QuantumTheory.Models.MassiveDirac.currentOperator source e v) -\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator\n              source e v m energy η strength hbar pMax‖ ≤\n        (‖c 0‖ * ‖gap ![1, 0]‖ + ‖c 1‖ * ‖gap ![0, 1]‖) / (1 - ‖L‖)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.norm_resummedFreeLadder_sub_bornDysonDressedSource_le_column_gaps",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hdet",
-        "index": 12,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "All-rung stability against the two *bare-column* mismatches. The finite rung uses the\nensemble's actual second moment and its free retarded and advanced propagators; the model\nrung uses the cutoff transverse Born–Dyson momentum integral. They need not agree, nor\nmust the finite rung preserve the in-plane span. The two tests include errors *outside*\nthat span. A unit continuum determinant and strict **finite** contraction suffice.\nThe factor `(1 - ‖L‖)⁻¹` is not a uniform DC or weak-disorder bound.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.currentColumn_bare",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.norm_resummed_sub_column_le"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142017,7 +142115,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative",
       "QuantumTheory.Models.MassiveDirac.star_pauliGreenOperatorOfRegulator"
     ],
@@ -142030,7 +142128,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative",
       "QuantumTheory.Models.MassiveDirac.star_pauliGreenOperatorOfRegulator"
     ],
@@ -149972,116 +150070,6 @@
       "QuantumTheory.Models.MassiveDirac.radius_lt_abs_interbandEnergyGap_of_lt_two_mul_abs_mass"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) {S : Type u_2}\n  [inst_1 : Fintype S] [inst_2 : DecidableEq S]\n  (P : S → QuantumTheory.Models.MassiveDirac.DiracHilbert →L[ℂ] QuantumTheory.Models.MassiveDirac.DiracHilbert)\n  (u : Ω → S → ℝ) (variance : ℝ),\n  (∀ (ω : Ω), ↑(ensemble.impurityPotential ω) = ∑ a, ↑(u ω a) • P a) →\n    (∀ (a b : S), ensemble.scalarPairMoment u a b = if b = a then ↑variance else 0) →\n      ∀ (measured source : Fin 2) (e v m px py energy η strength hbar pMax : ℝ),\n        ↑ensemble.baseHamiltonian = QuantumTheory.Models.MassiveDirac.hamiltonianOperator v m px py →\n          0 < η →\n            0 ≤ strength →\n              0 ≤ pMax →\n                (1 -\n                        Matrix.planarRotationBlock\n                          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m energy\n                            η strength hbar pMax)).det ≠\n                    0 →\n                  have g := fun side => ensemble.freeGreenOfRegulator energy (side.regulator η);\n                  have G := fun side =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator side v m px py energy\n                      η strength hbar pMax;\n                  have sigmaB := fun side =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergy side v m energy η strength\n                      hbar pMax;\n                  have sigmaGap := fun side => ensemble.secondMoment (g side) - sigmaB side;\n                  have B := fun side =>\n                    G side - g side - (g side * sigmaB side) ^ 2 * G side + g side * sigmaGap side * g side;\n                  have R := g QuantumTheory.Transport.SpectralSide.retarded;\n                  have A := g QuantumTheory.Transport.SpectralSide.advanced;\n                  have X := QuantumTheory.Models.MassiveDirac.currentOperator measured e v;\n                  have Y := QuantumTheory.Models.MassiveDirac.currentOperator source e v;\n                  have W := ContinuousLinearMap.fourBlockTrace P (A * X * R) R (R * Y * A) A;\n                  have L := ensemble.retardedAdvancedLadderCLM R A;\n                  have r :=\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m energy η\n                      strength hbar pMax;\n                  have K := QuantumTheory.Transport.inPlaneLadderCLM r;\n                  have J := fun c =>\n                    QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator e v\n                      ((Matrix.planarRotationBlock c).transpose source);\n                  have b := ![1, 0];\n                  have c := QuantumTheory.Transport.inPlaneLadderSolvedVector r;\n                  have Γ :=\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator\n                      source e v m energy η strength hbar pMax;\n                  have rungGap := fun z => J (K z) - L (J z);\n                  (∑ a, ∑ b, ↑variance ^ 2 * W a b b a, ∑ a, ∑ b, ↑variance ^ 2 * W a a b b) =\n                    (QuantumTheory.Transport.twoGreenVertexTraceKernel X\n                        (B QuantumTheory.Transport.SpectralSide.retarded) Y\n                        (B QuantumTheory.Transport.SpectralSide.advanced),\n                      QuantumTheory.Transport.twoGreenVertexTraceKernel X R\n                        (Γ - Y - J (K b) - J (K (K (K c))) - L (rungGap b) - rungGap (K b)) A)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.two_two_site_pairings_eq_bornDyson_terms_with_residuals",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hV",
-        "index": 9,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hpair",
-        "index": 10,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hbase",
-        "index": 23,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hη",
-        "index": 24,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hstrength",
-        "index": 25,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hcut",
-        "index": 26,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hdet",
-        "index": 27,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Two impurities on each branch of the fixed-regulator trace: the adjacent and nested site\npairings compared to the actual Born–Dyson propagators and the two-component dressed source.\nSubtracting the second Dyson remainder on each branch isolates its single insertion. Subtracting\nthe bare, one-rung, and three-rung remainder from the source isolates its two-rung insertion.\n\nThe finite covariance need not be the continuum integral: `sigmaGap` is its single-branch mismatch\nand `rungGap` the difference of one rung on physical in-plane currents. Neither is assumed small or\nzero. Counting iterations of the *dressed* continuum rung is not a Taylor expansion in disorder\nstrength. No other placement in the fourth-order trace, or the same-side remainder of the\nsurface response, is discarded by this comparison.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftOperator_mul_greenOperator",
-      "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_isSelfAdjoint",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.two_two_noncrossing_site_pairings_eq_born_and_ladder",
-      "QuantumTheory.Transport.SpectralSide.regulator_ne_zero",
-      "QuantumTheory.Transport.inPlaneLadderSolvedVector_fixedPoint",
-      "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_mul_spectralShift",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.currentColumn_bare"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": true,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -171588,7 +171576,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.averagedTwoGreenTrace_sub_bornDysonSurface_eq_residuals",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.averagedTwoGreenTrace_sub_surfaceTrace_eq_residuals",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_averagedTwoGreenTrace_sub_dressed_le_residuals"
     ],
     "dependencies": [
@@ -171597,7 +171585,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.averagedTwoGreenTrace_sub_bornDysonSurface_eq_residuals",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.averagedTwoGreenTrace_sub_surfaceTrace_eq_residuals",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_averagedTwoGreenTrace_sub_dressed_le_residuals"
     ],
     "compiledConsumerCount": 2,
@@ -174239,7 +174227,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.norm_averagedTwoGreenTrace_sub_bornDysonSurface_le_residuals",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.norm_averagedTwoGreenTrace_sub_surfaceTrace_le_residuals",
       "QuantumTheory.Models.MassiveDirac.norm_finiteGridBornLadderCorrection_le"
     ],
     "dependencies": [
@@ -174251,7 +174239,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.norm_averagedTwoGreenTrace_sub_bornDysonSurface_le_residuals",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.norm_averagedTwoGreenTrace_sub_surfaceTrace_le_residuals",
       "QuantumTheory.Models.MassiveDirac.norm_finiteGridBornLadderCorrection_le"
     ],
     "compiledConsumerCount": 2,
@@ -174269,7 +174257,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : FiniteDimensional ℂ H] [inst_4 : Fintype Ω]\n  (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (energyLeft regulatorLeft energyRight regulatorRight : ℝ),\n  regulatorLeft ≠ 0 →\n    regulatorRight ≠ 0 →\n      ∀ (measuredVertex sourceVertex : H →L[ℂ] H) (potentialBound : ℝ),\n        (∀ (ω : Ω), ‖↑(ensemble.impurityPotential ω)‖ ≤ potentialBound) →\n          ‖ensemble.averagedTwoGreenVertexTraceKernelOfRegulators energyLeft regulatorLeft energyRight regulatorRight\n                  measuredVertex sourceVertex -\n                QuantumTheory.Transport.twoGreenVertexTraceKernel measuredVertex\n                  (ensemble.averagedGreenOfRegulator energyLeft regulatorLeft) sourceVertex\n                  (ensemble.averagedGreenOfRegulator energyRight regulatorRight)‖ ≤\n            ↑(Module.finrank ℂ H) * ‖measuredVertex‖ *\n              (|regulatorLeft|⁻¹ ^ 2 * potentialBound * ‖sourceVertex‖ * (|regulatorRight|⁻¹ ^ 2 * potentialBound))",
     "standardAxioms": [
       "Classical.choice",
@@ -174279,11 +174267,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "terminal",
+      "priorityTerminal"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -174337,9 +174325,7 @@
     "docString": "The exact disorder-connected contribution to an averaged finite-dimensional two-Green\ncurrent trace is second order in a uniform impurity bound at fixed nonzero regulators.\nThe Hilbert-space dimension factor is explicit; no ladder approximation is assumed.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.norm_averagedHallCurrentTrace_sub_meanProduct_le_uniformPotential_sq"
-    ],
+    "dependents": [],
     "dependencies": [
       "ContinuousLinearMap.norm_finiteDimensionalOperatorTrace_mul_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedTwoGreenVertexTraceKernelOfRegulators_eq_mean_add_connected",
@@ -174347,10 +174333,8 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.norm_averagedHallCurrentTrace_sub_meanProduct_le_uniformPotential_sq"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -174804,16 +174788,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_connectedTwoGreenInsertion_le_uniformPotential_sq",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_averagedTwoGreenTrace_sub_meanProduct_le_uniformPotential_sq",
-      "QuantumTheory.Models.MassiveDirac.norm_averagedHallCurrentTrace_sub_meanProduct_le_uniformPotential_sq"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
+      "retainedReaudit"
     ],
     "retainedRationale": "The exact quadratic covariance bound at independent nonzero signed regulators retains its unit coefficient via vectorwise variance. It is stronger than applying pointwise fluctuation bounds to both factors and needs neither a centered potential nor ladder closure.",
     "retainedNeedsReview": true,
@@ -177446,8 +177425,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed",
-      "QuantumTheory.Models.MassiveDirac.two_two_site_pairings_eq_bornDyson_terms_with_residuals"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
+      "QuantumTheory.Models.MassiveDirac.finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed"
     ],
     "dependencies": [
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm",
@@ -177456,8 +177435,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed",
-      "QuantumTheory.Models.MassiveDirac.two_two_site_pairings_eq_bornDyson_terms_with_residuals"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
+      "QuantumTheory.Models.MassiveDirac.finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -178821,7 +178800,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le",
       "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq",
       "QuantumTheory.Transport.spectralParameter_advanced_ofRegulator"
@@ -178830,7 +178809,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le",
       "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq",
       "QuantumTheory.Transport.spectralParameter_advanced_ofRegulator"
@@ -178884,6 +178863,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegral_im_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegral_re_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero",
@@ -178892,7 +178872,6 @@
       "QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornSelfEnergy",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atBot",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_normalized_re_atBot",
-      "QuantumTheory.Models.MassiveDirac.two_two_site_pairings_eq_bornDyson_terms_with_residuals",
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.norm_averagedGreen_sub_green_le_of_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.existsUnique_dissipative_scbaSolution_of_contracting",
@@ -178908,6 +178887,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegral_im_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegral_re_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero",
@@ -178916,7 +178896,6 @@
       "QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornSelfEnergy",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atBot",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_normalized_re_atBot",
-      "QuantumTheory.Models.MassiveDirac.two_two_site_pairings_eq_bornDyson_terms_with_residuals",
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.norm_averagedGreen_sub_green_le_of_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.existsUnique_dissipative_scbaSolution_of_contracting",
@@ -179022,7 +179001,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le",
       "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq",
       "QuantumTheory.Transport.spectralParameter_retarded_ofRegulator"
@@ -179031,7 +179010,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le",
       "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq",
       "QuantumTheory.Transport.spectralParameter_retarded_ofRegulator"
@@ -183567,7 +183546,8 @@
       "AngularHarmonics.AngularHarmonicCoefficients.norm_sum_le_of_eval",
       "PolarRadialKernels.eventually_norm_shell_harmonic_integral_le",
       "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted",
-      "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics"
+      "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics",
+      "QuantumTheory.Transport.momentumMeasurePrefactor_pos"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -185765,10 +185745,10 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroadeningBoundary_disorder_zero",
-      "QuantumTheory.Models.MassiveDirac.two_two_site_pairings_eq_bornDyson_terms_with_residuals",
       "QuantumTheory.Transport.inPlaneLadderSolvedVector_eq_resummedLadderVertex",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.norm_resummed_sub_column_le"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.norm_resummed_sub_column_le"
     ],
     "dependencies": [
       "Matrix.inv_one_sub_planarRotationBlock_mulVec_first"
@@ -185776,10 +185756,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroadeningBoundary_disorder_zero",
-      "QuantumTheory.Models.MassiveDirac.two_two_site_pairings_eq_bornDyson_terms_with_residuals",
       "QuantumTheory.Transport.inPlaneLadderSolvedVector_eq_resummedLadderVertex",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.norm_resummed_sub_column_le"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.norm_resummed_sub_column_le"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -186590,17 +186570,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "QuantumTheory.Transport.integral_trace_inPlanePauliRung",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -186614,7 +186589,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient"
     ],
     "dependencies": [
       "InternalSpace.continuous_polarPauliOperator",
@@ -186624,7 +186599,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -186964,6 +186939,7 @@
       "QuantumTheory.Models.MassiveDirac.disorder_mul_integral_norm_sq_realSpaceGreen_le_shellMass",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenance_disorder_zero",
       "QuantumTheory.Models.MassiveDirac.zeroTemperatureRelaxationTimeLongitudinalConductivity_pos",
+      "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le",
       "QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor_pos",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
     ],
@@ -186976,10 +186952,11 @@
       "QuantumTheory.Models.MassiveDirac.disorder_mul_integral_norm_sq_realSpaceGreen_le_shellMass",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenance_disorder_zero",
       "QuantumTheory.Models.MassiveDirac.zeroTemperatureRelaxationTimeLongitudinalConductivity_pos",
+      "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le",
       "QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor_pos",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_eq_endpoint"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -188549,7 +188526,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder",
       "QuantumTheory.Models.Parabolic2DEG.finiteBroadeningRadialKernel_eq_integral",
       "QuantumTheory.Models.Weyl.Parameters.stredaI_eq_iterated",
       "QuantumTheory.Transport.TracedStredaKernelFacts.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders",
@@ -188563,7 +188540,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder",
       "QuantumTheory.Models.Parabolic2DEG.finiteBroadeningRadialKernel_eq_integral",
       "QuantumTheory.Models.Weyl.Parameters.stredaI_eq_iterated",
       "QuantumTheory.Transport.TracedStredaKernelFacts.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders",
@@ -189358,7 +189335,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.two_two_site_pairings_eq_bornDyson_terms_with_residuals",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_isSelfEnergy",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.isSelfEnergy_iff_eq_exactSelfEnergyOfRegulator",
       "QuantumTheory.Transport.spectralResolvent_mul_spectralShift"
@@ -189369,7 +189346,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.two_two_site_pairings_eq_bornDyson_terms_with_residuals",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_isSelfEnergy",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.isSelfEnergy_iff_eq_exactSelfEnergyOfRegulator",
       "QuantumTheory.Transport.spectralResolvent_mul_spectralShift"
@@ -190568,7 +190545,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.finiteSiteBastinHall_fourthOrder_of_site_wick",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedTwoGreenVertexTraceKernel_eq_average_retarded_advanced",
       "QuantumTheory.Transport.hasDerivAt_regularizedStredaSurfacePrimitiveOperator",
@@ -190582,7 +190559,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.finiteSiteBastinHall_fourthOrder_of_site_wick",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedTwoGreenVertexTraceKernel_eq_average_retarded_advanced",
       "QuantumTheory.Transport.hasDerivAt_regularizedStredaSurfacePrimitiveOperator",
@@ -190785,7 +190762,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.finiteSiteBastinHall_fourthOrder_of_site_wick",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedTwoGreenVertexTraceKernel_eq_average_retarded_advanced",
       "QuantumTheory.Transport.eigenbasisTransitionData_frequencyTerm_eq_lehmannResolventTerm",
@@ -190800,7 +190777,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTrace_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.finiteSiteBastinHall_fourthOrder_of_site_wick",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedTwoGreenVertexTraceKernel_eq_average_retarded_advanced",
       "QuantumTheory.Transport.eigenbasisTransitionData_frequencyTerm_eq_lehmannResolventTerm",
@@ -193567,7 +193544,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen",
       "QuantumTheory.Transport.sameSideVertexTraceRemainder_swap",
       "QuantumTheory.Transport.suppliedGreenStredaIPrimitiveTraceKernel_symm"
@@ -193579,7 +193556,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen",
       "QuantumTheory.Transport.sameSideVertexTraceRemainder_swap",
       "QuantumTheory.Transport.suppliedGreenStredaIPrimitiveTraceKernel_symm"
@@ -195658,6 +195635,179 @@
   },
   {
     "terminal": true,
+    "statement": "∀ (l : Fin 3 → ℝ) (q : Fin 5 → ℝ),\n  ∑ i,\n      ⁅QuantumTheory.cartesianAngularMomentum 1 i,\n        ⁅QuantumTheory.cartesianAngularMomentum 1 i, QuantumTheory.cartesianOrbitalMultipoles (l, q)⁆⁆ =\n    2 • QuantumTheory.cartesianOrbitalMultipoles (l, 0) + 6 • QuantumTheory.cartesianOrbitalMultipoles (0, q)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianOrbitalMultipoles_casimir",
+    "module": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The adjoint rotation Casimir acts by ℓ(ℓ+1) with ℓ = 1 on the three\nOAM coordinates and ℓ = 2 on the five OAP coordinates.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Matrix.cartesianRotationGenerator_casimir",
+      "QuantumTheory.trace_cartesianOrbitalMultipoles",
+      "QuantumTheory.transpose_cartesianOrbitalMultipoles"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (l : Fin 3 → ℝ) (q : Fin 5 → ℝ),\n  QuantumTheory.cartesianOrbitalMultipoles (l, q) =\n    !![↑(q 0), ↑(q 4) - ↑(l 2) * Complex.I, ↑(q 3) + ↑(l 1) * Complex.I;\n      ↑(q 4) + ↑(l 2) * Complex.I, ↑(q 1), ↑(q 2) - ↑(l 0) * Complex.I;\n      ↑(q 3) - ↑(l 1) * Complex.I, ↑(q 2) + ↑(l 0) * Complex.I, -↑(q 0) - ↑(q 1)]",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianOrbitalMultipoles_eq_matrix",
+    "module": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianRotationGenerator_lie_orbitalMultipoles",
+      "QuantumTheory.isHermitian_trace_zero_iff_existsUnique_cartesianOrbitalMultipoles",
+      "QuantumTheory.trace_cartesianOrbitalMultipoles",
+      "QuantumTheory.transpose_cartesianOrbitalMultipoles",
+      "_private.LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition.0.QuantumTheory.orbitalCoordinates_leftInverse"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianRotationGenerator_lie_orbitalMultipoles",
+      "QuantumTheory.isHermitian_trace_zero_iff_existsUnique_cartesianOrbitalMultipoles",
+      "QuantumTheory.trace_cartesianOrbitalMultipoles",
+      "QuantumTheory.transpose_cartesianOrbitalMultipoles",
+      "_private.LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition.0.QuantumTheory.orbitalCoordinates_leftInverse"
+    ],
+    "compiledConsumerCount": 5,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (S : Submodule ℝ (Matrix (Fin 3) (Fin 3) ℂ)),\n  (∀ (i : Fin 3), ∀ A ∈ S, ⁅Matrix.cartesianRotationGenerator i, A⁆ ∈ S) →\n    ∀ {l : Fin 3 → ℝ} {q : Fin 5 → ℝ},\n      QuantumTheory.cartesianOrbitalMultipoles (l, q) ∈ S →\n        (l ≠ 0 → ∀ (v : Fin 3 → ℝ), QuantumTheory.cartesianOrbitalMultipoles (v, 0) ∈ S) ∧\n          (q ≠ 0 → ∀ (w : Fin 5 → ℝ), QuantumTheory.cartesianOrbitalMultipoles (0, w) ∈ S)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianOrbitalMultipoles_sectors_irreducible",
+    "module": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hS",
+        "index": 1,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 4,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A real subspace stable under infinitesimal rotations contains every\nsector on which it has a nonzero projection. In particular, both the\nthree- and five-dimensional summands are irreducible over ℝ.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.cartesianRotationGenerator_lie_orbitalMultipoles"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
     "statement": "∀ (i j : Fin 3),\n  QuantumTheory.cartesianOrbitalQuadrupole i j =\n    (1 / 2) •\n        (QuantumTheory.cartesianAngularMomentum 1 i * QuantumTheory.cartesianAngularMomentum 1 j +\n          QuantumTheory.cartesianAngularMomentum 1 j * QuantumTheory.cartesianAngularMomentum 1 i) -\n      (if i = j then 2 / 3 else 0) • 1",
     "standardAxioms": [
       "Classical.choice",
@@ -195677,7 +195827,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.cartesianOrbitalQuadrupole_eq_angularMomentum",
-    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+    "module": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": "The conventional traceless anticommutator is a realization of the\ninternal generator, not its defining equation. The angular momenta\nare dimensionless; the Cartesian Casimir is 2.",
@@ -195726,7 +195876,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.cartesianOrbitalQuadrupole_eq_generator",
-    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+    "module": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Quadrupole",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": "The quadrupole is the physical infinitesimal generator of the\nexponential of its internal direction.",
@@ -195775,7 +195925,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.cartesianQuadrupoleDirection_conjTranspose",
-    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+    "module": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Quadrupole",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": "The quadrupolar direction is skew-Hermitian.",
@@ -195822,7 +195972,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.cartesianQuadrupoleDirection_trace",
-    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+    "module": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Quadrupole",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": "The scalar phase direction has been removed.",
@@ -195834,6 +195984,59 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (axis : Fin 3) (l : Fin 3 → ℝ) (q : Fin 5 → ℝ),\n  ⁅Matrix.cartesianRotationGenerator axis, QuantumTheory.cartesianOrbitalMultipoles (l, q)⁆ =\n    QuantumTheory.cartesianOrbitalMultipoles\n      ((crossProduct (Pi.single axis 1)) l, QuantumTheory.cartesianOrbitalPositionRotation axis q)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianRotationGenerator_lie_orbitalMultipoles",
+    "module": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The adjoint rotation intertwines the physical dipole and tensor\nactions with conjugation in the three-orbital space.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianOrbitalMultipoles_sectors_irreducible"
+    ],
+    "dependencies": [
+      "QuantumTheory.cartesianOrbitalMultipoles_eq_matrix"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianOrbitalMultipoles_sectors_irreducible"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -200014,6 +200217,121 @@
     "reviewFindings": []
   },
   {
+    "terminal": true,
+    "statement": "∀ (ℏ : ℝ) {H A : Matrix (Fin 3) (Fin 3) ℂ},\n  H.IsHermitian →\n    A.IsHermitian →\n      ∃! x,\n        (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ H) A = QuantumTheory.cartesianOrbitalMultipoles x ∧\n          (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ H.transpose) A.transpose =\n            QuantumTheory.cartesianOrbitalMultipoles (x.1, -x.2)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.heisenbergDerivation_cartesianOrbitalMultipoles",
+    "module": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Dynamics",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hH",
+        "index": 3,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 4,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The Cartan bracket in Hermitian conventions. Transposing both inputs\nfixes the dipole output and reverses the quadrupole output. Thus inputs\nof like parity produce a dipole, and mixed parity produces a quadrupole.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_apply",
+      "QuantumTheory.isHermitian_trace_zero_iff_existsUnique_cartesianOrbitalMultipoles",
+      "QuantumTheory.transpose_cartesianOrbitalMultipoles"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (ℏ : ℝ) (E : Fin 3 → ℝ) (axis : Fin 3),\n  have D := QuantumTheory.ConservationLaw.heisenbergDerivation ℏ (Matrix.diagonal fun i => ↑(E i));\n  have ω := (E (axis + 1) - E (axis + 2)) / ℏ;\n  have L := QuantumTheory.cartesianAngularMomentum 1 axis;\n  have Q := QuantumTheory.cartesianOrbitalQuadrupole (axis + 1) (axis + 2);\n  D L = (-2 * ω) • Q ∧ D Q = (ω / 2) • L",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.heisenbergDerivation_diagonal_cartesianOrbital",
+    "module": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Dynamics",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "In a principal-axis basis, the dipole and the transverse OAP obey\nthe two coupled Heisenberg equations of Han et al. The frequency is the\nsigned energy splitting divided by ℏ (physically ℏ > 0). The factor of two\ncomes from the half-anticommutator in the definition of the quadrupole.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": false,
     "statement": "∀ {β U S Z : ℝ}, β ≠ 0 → (U - 1 / β * S = -(1 / β) * Real.log Z ↔ S = β * U + Real.log Z)",
     "standardAxioms": [
@@ -200698,6 +201016,61 @@
       "QuantumTheory.exists_isLeast_range_helmholtzFreeEnergy_iff"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (A : Matrix (Fin 3) (Fin 3) ℂ), A.IsHermitian ∧ A.trace = 0 ↔ ∃! x, QuantumTheory.cartesianOrbitalMultipoles x = A",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.isHermitian_trace_zero_iff_existsUnique_cartesianOrbitalMultipoles",
+    "module": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The Cartesian 3 + 5 decomposition of the Hermitian realization of 𝔰𝔲(3).\nBoth existence and uniqueness are over the reals.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.heisenbergDerivation_cartesianOrbitalMultipoles"
+    ],
+    "dependencies": [
+      "QuantumTheory.cartesianOrbitalMultipoles_eq_matrix",
+      "QuantumTheory.trace_cartesianOrbitalMultipoles",
+      "_private.LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition.0.QuantumTheory.orbitalCoordinates_leftInverse"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.heisenbergDerivation_cartesianOrbitalMultipoles"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -203033,6 +203406,230 @@
       "SiteGeometry.directionalPosition_eq_smul_deriv"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (x : (Fin 3 → ℝ) × (Fin 5 → ℝ)), (QuantumTheory.cartesianOrbitalMultipoles x).trace = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.trace_cartesianOrbitalMultipoles",
+    "module": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianOrbitalMultipoles_casimir",
+      "QuantumTheory.isHermitian_trace_zero_iff_existsUnique_cartesianOrbitalMultipoles"
+    ],
+    "dependencies": [
+      "QuantumTheory.cartesianOrbitalMultipoles_eq_matrix"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianOrbitalMultipoles_casimir",
+      "QuantumTheory.isHermitian_trace_zero_iff_existsUnique_cartesianOrbitalMultipoles"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {ρ : Matrix (Fin 3) (Fin 3) ℂ},\n  ρ.IsHermitian →\n    ∀ (ℏ : ℝ) (axis : Fin 3),\n      (ρ * QuantumTheory.cartesianAngularMomentum ℏ axis).trace = ↑(2 * ℏ * (ρ (axis + 2) (axis + 1)).im)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.trace_mul_cartesianAngularMomentum",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hρ",
+        "index": 1,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The dipole measures the imaginary part of the transverse coherence.\nIn particular, every real orbital density matrix has zero OAM.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {ρ : Matrix (Fin 3) (Fin 3) ℂ},\n  ρ.IsHermitian →\n    ρ.trace = 1 →\n      ∀ (i j : Fin 3),\n        (ρ * QuantumTheory.cartesianOrbitalQuadrupole i j).trace = ↑((if i = j then 1 / 3 else 0) - (ρ i j).re)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.trace_mul_cartesianOrbitalQuadrupole",
+    "module": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Quadrupole",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hρ",
+        "index": 1,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ht",
+        "index": 2,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A quadrupole measures the real part of the orbital density matrix.\nFor a normalized real orbital along n this gives δᵢⱼ/3 − nᵢ nⱼ.\nPositivity is unnecessary for the trace identity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (l : Fin 3 → ℝ) (q : Fin 5 → ℝ),\n  (QuantumTheory.cartesianOrbitalMultipoles (l, q)).transpose = QuantumTheory.cartesianOrbitalMultipoles (-l, q)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.transpose_cartesianOrbitalMultipoles",
+    "module": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "In the real orbital basis, transposition reverses the dipole and fixes\nthe quadrupole. On Hermitian operators this is spinless time reversal.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianOrbitalMultipoles_casimir",
+      "QuantumTheory.heisenbergDerivation_cartesianOrbitalMultipoles"
+    ],
+    "dependencies": [
+      "QuantumTheory.cartesianOrbitalMultipoles_eq_matrix"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianOrbitalMultipoles_casimir",
+      "QuantumTheory.heisenbergDerivation_cartesianOrbitalMultipoles"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -274878,6 +275475,57 @@
     "reviewFindings": []
   },
   {
+    "terminal": true,
+    "statement": "∀ {k : ℕ} {size : Fin (k + 1) → ℕ} (shuffle : Combinatorics.FamilySlotShuffle size),\n  (Combinatorics.FamilySlotShuffle.tailSlots✝ shuffle).card = Combinatorics.FamilySlotShuffle.tailTotal size",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition.0.Combinatorics.FamilySlotShuffle.card_tailSlots",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Combinatorics.SumEquiv.card_rightImage"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition.0.Combinatorics.FamilySlotShuffle.tailShuffle"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": false,
     "statement": "∀ {m n total : ℕ} (e : Fin m ⊕ Fin n ≃ Fin total) (hleft : StrictMono fun i => e (Sum.inl i))\n  (hright : StrictMono fun j => e (Sum.inr j)),\n  (Combinatorics.binaryBlockShuffle✝ e hleft hright).orderedBlockInversionCount finTwoEquiv.symm =\n    ∑ i, ∑ j, if e (Sum.inr j) < e (Sum.inl i) then 1 else 0",
     "standardAxioms": [
@@ -275092,9 +275740,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [
-      "Combinatorics.SumEquiv.mem_leftImage_iff"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -288825,7 +289471,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (source : Fin 2) (e v : ℝ),\n  (QuantumTheory.Models.MassiveDirac.currentColumn✝ source e v) ![1, 0] =\n    QuantumTheory.Models.MassiveDirac.currentOperator source e v",
+    "statement": "∀ (source : Fin 2) (e v : ℝ),\n  (QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.currentColumn source e v) ![1, 0] =\n    QuantumTheory.Models.MassiveDirac.currentOperator source e v",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -288841,7 +289487,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.currentColumn_bare",
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.currentColumn_bare",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison",
     "hypotheses": [],
     "externalAxioms": [],
@@ -288849,15 +289495,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.norm_resummedFreeLadder_sub_bornDysonDressedSource_le_column_gaps",
-      "QuantumTheory.Models.MassiveDirac.two_two_site_pairings_eq_bornDyson_terms_with_residuals"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.norm_resummedFreeLadder_sub_dressedSource_le_column_gaps",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.currentOperator_eq_charge_smul_velocityOperator"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.norm_resummedFreeLadder_sub_bornDysonDressedSource_le_column_gaps",
-      "QuantumTheory.Models.MassiveDirac.two_two_site_pairings_eq_bornDyson_terms_with_residuals"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.norm_resummedFreeLadder_sub_dressedSource_le_column_gaps",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -288893,7 +289541,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.norm_resummed_sub_column_le",
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.norm_resummed_sub_column_le",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison",
     "hypotheses": [
       {
@@ -288926,7 +289574,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.norm_resummedFreeLadder_sub_bornDysonDressedSource_le_column_gaps"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.norm_resummedFreeLadder_sub_dressedSource_le_column_gaps"
     ],
     "dependencies": [
       "ContinuousLinearMap.eq_inverse_one_sub_apply_iff",
@@ -288935,7 +289583,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.norm_resummedFreeLadder_sub_bornDysonDressedSource_le_column_gaps"
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.norm_resummedFreeLadder_sub_dressedSource_le_column_gaps"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -289101,7 +289749,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient\n        1 0 e v m p probeEnergy broadening disorderStrength hbar pMax =\n      -QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient\n          0 1 e v m p probeEnergy broadening disorderStrength hbar pMax ∧\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient\n        1 1 e v m p probeEnergy broadening disorderStrength hbar pMax =\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient\n        0 0 e v m p probeEnergy broadening disorderStrength hbar pMax",
+    "statement": "∀ (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient 1 0 e v m p probeEnergy broadening\n        disorderStrength hbar pMax =\n      -QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient 0 1 e v m p probeEnergy broadening\n          disorderStrength hbar pMax ∧\n    QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient 1 1 e v m p probeEnergy broadening\n        disorderStrength hbar pMax =\n      QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient 0 0 e v m p probeEnergy broadening\n        disorderStrength hbar pMax",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -289117,7 +289765,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry",
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient_symmetry",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial",
     "hypotheses": [],
     "externalAxioms": [],
@@ -289227,14 +289875,14 @@
       "Matrix.planarRotationBlock_mulVec_intervalIntegrable_and_integral_eq",
       "Matrix.planarRotationBlock_mulVec_one",
       "Matrix.planarRotationBlock_mulVec_zero",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient_xx_eq_denominatorForm",
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialIntegrand_xy_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteBroadeningBornCurrentRungRadialIntegrand",
       "QuantumTheory.Models.MassiveDirac.finiteBroadeningSameSide_integrable_and_integral_eq_endpoint",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient",
       "QuantumTheory.Transport.momentumMeasurePrefactor_pos"
     ],
     "crossModuleDirectWrapper": false,
@@ -302685,6 +303333,63 @@
       "QuantumMechanics.SingleParticle.orbitalAngularMomentum_eq_rotationDerivative"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "Function.LeftInverse QuantumTheory.orbitalCoordinates✝ ⇑QuantumTheory.cartesianOrbitalMultipoles",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition.0.QuantumTheory.orbitalCoordinates_leftInverse",
+      "QuantumTheory.isHermitian_trace_zero_iff_existsUnique_cartesianOrbitalMultipoles",
+      "QuantumTheory.heisenbergDerivation_cartesianOrbitalMultipoles"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition.0.QuantumTheory.orbitalCoordinates_leftInverse",
+    "module": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.isHermitian_trace_zero_iff_existsUnique_cartesianOrbitalMultipoles"
+    ],
+    "dependencies": [
+      "QuantumTheory.cartesianOrbitalMultipoles_eq_matrix"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.isHermitian_trace_zero_iff_existsUnique_cartesianOrbitalMultipoles"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

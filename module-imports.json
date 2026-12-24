@@ -1259,7 +1259,7 @@
         "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign",
@@ -1491,7 +1491,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.ODE"
       ],
-      "externalImportCount": 8
+      "externalImportCount": 10
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
@@ -4037,12 +4037,11 @@
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/CartesianOrbital.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.ODE",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative"
       ],
-      "externalImportCount": 7
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
@@ -4078,6 +4077,46 @@
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalfManyBody"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition",
+      "sourceFile": "LeanCondensedMatter/QuantumMechanics/OrbitalMultipoles/Decomposition.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+        "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Quadrupole"
+      ],
+      "externalImportCount": 13
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Dynamics",
+      "sourceFile": "LeanCondensedMatter/QuantumMechanics/OrbitalMultipoles/Dynamics.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+        "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition",
+        "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Quadrupole",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.HeisenbergDerivation"
+      ],
+      "externalImportCount": 8
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Quadrupole",
+      "sourceFile": "LeanCondensedMatter/QuantumMechanics/OrbitalMultipoles/Quadrupole.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative"
+      ],
+      "externalImportCount": 9
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles",
+      "sourceFile": "LeanCondensedMatter/QuantumMechanics/OrbitalMultipoles.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition",
+        "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Dynamics",
+        "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Quadrupole"
       ],
       "externalImportCount": 0
     },
@@ -4387,6 +4426,7 @@
       "sourceFile": "LeanCondensedMatter/QuantumMechanics.lean",
       "imports": [
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum",
+        "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle"
       ],
       "externalImportCount": 0
