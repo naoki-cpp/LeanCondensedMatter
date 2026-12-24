@@ -22,6 +22,7 @@ The continuous chart, six-axis benchmark and kinetic closure are separate models
 ```text
 Transport/
 ├── Core/          physical volume, normalization, conductivity tensor
+├── OrbitalCurrent.lean   localized orbital flux and its velocity commutator
 ├── Topology.lean  curvature of supplied periodic Bloch projectors
 ├── Topology/TimeReversal.lean
 │                  antiunitary partner, occupied curvature and Chern integral
@@ -280,6 +281,12 @@ The nested-flux identity fixes the representation only on exact differentials: t
 `exists_current_eq_symmetrized_add_correction_add_invisible` permits an additional linear map
 `K` with `K.comp d = 0`. Commuting localizers eliminate the nesting correction, not the torque
 source or this extension ambiguity.
+
+[`Transport.OrbitalCurrent`](../../LeanCondensedMatter/Transport/OrbitalCurrent.lean)
+applies this criterion to the [alternating orbital observable](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/Orbital.lean).
+The position and momentum commutators suffice for this calculation on a common
+invariant domain. The [planar wavefunction realization](../../LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/OrbitalRotation.lean)
+is independent of the velocity representation used for transport.
 
 The finite-dimensional Gibbs covariance theorem
 `finiteTimeGibbsConductivity_linearMixing` derives dynamical and state invariance

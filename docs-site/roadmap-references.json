@@ -710,10 +710,14 @@
   ],
   "docs/roadmaps/transport.md#orbital-currents-and-local-balance": [
     "orbitalTransport_eq_symmetrizedCurrentFlux_comp_iff",
+    "HasFDerivAt.hasLineDerivAt",
     "Models.OrbitalTransport.TwoSite",
     "SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse",
     "QuantumMechanics.AngularMomentum.Orbital",
-    "Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra"
+    "Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",
+    "Transport.OrbitalCurrent",
+    "Math.Geometry.PlanarRotation",
+    "QuantumMechanics.SingleParticle.Continuum.OrbitalRotation"
   ],
   "docs/roadmaps/model-transport.md#band-benchmarks": [
     "scalarDispersion_can_destroy_indirectGap",
