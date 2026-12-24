@@ -64,7 +64,10 @@ of replacing the history by clean backward evolution. With `M = λ M₀` and
   the repository’s bounded Dyson hypothesis.
 - **Exponential switching.** For `η, ℏ > 0`, insert `exp(−ηs)` in `Jₜ`.
   For fixed input the [switched integral](../../LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean)
-  converges in operator norm as `t → ∞` at fixed `η`. In a finite energy basis the
+  converges in operator norm as `t → ∞` at fixed `η`. The finite-time kernel is expressed
+  directly through the raw second moment `C₂(X) = E[V X V]`: for `P = U₀(s)`, `Q = U₀(−s)`,
+  it is `exp(−ηs) [C₂(P) Q A − C₂(A P) Q − P C₂(Q A) + A P C₂(Q)]`.
+  The positive-rate half-line integral uses the same kernel. In a finite energy basis the
   Lorentzian half-width is `ℏη`. A rate is positive iff the impurity matrix element is
   nonzero on some configuration of positive probability (`regularizedBornTransitionRate_pos_iff`).
   For a diagonal observable `A` the diagonal term is loss minus gain, the negative of
@@ -73,7 +76,8 @@ of replacing the history by clean backward evolution. With `M = λ M₀` and
   For `‖Vω‖ ≤ M`, replacing `X` by `A` costs at most `4 M² ‖X − A‖/(ℏ²η)` per diagonal
   entry. The bound is not uniform as `η → 0⁺`.
 - **Population–coherence decoupling.** Fix the clean energy basis. For each
-  `m ≠ l`, set `c(n) = E[Vₘₙ Vₙₗ]`. The real diagonal and zero-diagonal subspaces
+  `m ≠ l`, set `c(n) = ⟨m|C₂(|n⟩⟨n|)|l⟩ = E[Vₘₙ Vₙₗ]`.
+  The real diagonal and zero-diagonal subspaces
   are both invariant under the switched Born collision integral **iff**
   `c(n) = 0` for `n ∉ {m,l}` and `c(m) = c(l)` for every such pair
   ([`regularizedBornCollisionIntegral_decouples_iff`](../../LeanCondensedMatter/Transport/Disorder/BornCollision.lean)).
