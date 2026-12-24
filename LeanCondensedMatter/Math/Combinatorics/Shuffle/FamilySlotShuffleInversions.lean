@@ -324,7 +324,7 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_add_modEq
   have hij : i ≠ j := fun h => hr.ne (congrArg r h)
   rcases lt_or_gt_of_ne (s.injective.ne hij) with hs | hs
   · simp [hr, asymm hr, hs, asymm hs, Nat.ModEq, ← two_mul]
-  · simp [hr, asymm hr, hs, asymm hs, σ.blockInversionCount_add_swap i j hij]
+  · simp [hr, asymm hr, hs, asymm hs, Nat.ModEq, σ.blockInversionCount_add_swap i j hij]
 
 /-- An involutive exchange weight is unchanged if every reversed pair contains
 an even-sized block. Odd blocks may occur in any number if they keep their relative order. -/
