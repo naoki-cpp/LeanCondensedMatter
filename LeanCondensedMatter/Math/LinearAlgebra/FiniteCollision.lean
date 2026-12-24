@@ -53,30 +53,15 @@ theorem two_mul_sum_mul_finiteCollision_eq_neg_sum_sq (kernel : Ω → Ω → R)
     (h : ∀ p q, kernel p q = kernel q p) (f : Ω → R) :
     2 * (∑ p, f p * finiteCollision kernel f p) =
       - ∑ p, ∑ q, kernel p q * (f q - f p) ^ 2 := by
-  have hforward :
-      (∑ p, ∑ q, f p * (kernel p q * (f q - f p))) =
-        ∑ p, f p * finiteCollision kernel f p := by
-    simp [finiteCollision, Finset.mul_sum]
-  have hreverse :
-      (∑ p, ∑ q, f q * (kernel p q * (f p - f q))) =
-        ∑ p, f p * finiteCollision kernel f p := by
-    rw [← hforward, Finset.sum_comm]
-    exact Finset.sum_congr rfl fun p _ =>
-      Finset.sum_congr rfl fun q _ => by rw [h q p]
-  calc
-    _ = (∑ p, ∑ q, f p * (kernel p q * (f q - f p))) +
-        (∑ p, ∑ q, f q * (kernel p q * (f p - f q))) := by
-      rw [hforward, hreverse, two_mul]
-    _ = _ := by
-      rw [← Finset.sum_add_distrib, ← Finset.sum_neg_distrib]
-      refine Finset.sum_congr rfl fun p _ => ?_
-      rw [← Finset.sum_add_distrib, ← Finset.sum_neg_distrib]
-      refine Finset.sum_congr rfl fun q _ => ?_
-      have hsub : f p - f q = -(f q - f p) := by rw [neg_sub]
-      rw [hsub, mul_neg, mul_neg, ← sub_eq_add_neg, ← mul_assoc, ← mul_assoc, ← sub_mul,
-        ← sub_mul, hsub, neg_mul, pow_two]
-      rw [neg_mul, mul_assoc]
-      ac_rfl
+  simp only [two_mul, finiteCollision, LinearMap.coe_mk, AddHom.coe_mk]
+  simp_rw [Finset.mul_sum]
+  nth_rw 2 [Finset.sum_comm]
+  rw [← Finset.sum_add_distrib, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  rw [← Finset.sum_add_distrib, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  rw [h q p, ← neg_sub (f q) (f p), mul_neg, mul_neg, ← sub_eq_add_neg, ← sub_mul,
+    ← neg_sub (f q) (f p), neg_mul, pow_two, mul_left_comm (f q - f p)]
 
 /-- Conservation for every input is equivalent to balance of the row and
 column sums. Pointwise symmetry suffices but is not necessary. -/
