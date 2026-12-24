@@ -7,6 +7,7 @@ import LeanCondensedMatter.Math.Geometry.Berry.Pointwise
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
+import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import Mathlib.Algebra.Star.StarProjection
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Star
@@ -19,6 +20,8 @@ import Mathlib.MeasureTheory.Group.Measure
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -399,6 +402,174 @@ theorem chernIntegral_orthogonalSum (hPQ : ∀ k, P.projector k * Q.projector k 
 end ChernIntegral
 
 end PeriodicBlochProjector
+
+namespace GappedBlochSystem
+
+open ContinuousLinearMap
+
+variable [FiniteDimensional ℂ H]
+variable {Lstar : Submodule ℤ K} (S : GappedBlochSystem (H := H) Lstar)
+
+/-- Wave-vector derivative of the Bloch Hamiltonian, before current normalization. -/
+def hamiltonianDerivative (k u : K) : H →L[ℂ] H :=
+  fderiv ℝ S.blochHamiltonian.hamiltonian k u
+
+private theorem occupied_commutes (k : K) :
+    S.blochHamiltonian.hamiltonian k * S.occupiedProjector.projector k =
+      S.occupiedProjector.projector k * S.blochHamiltonian.hamiltonian k := by
+  rw [S.occupiedProjector_eq_cfc k]
+  let T := S.blochHamiltonian.hamiltonian k
+  let f := fun E : ℝ => if E < S.fermiLevel then (1 : ℝ) else 0
+  have h := (cfc_commute_cfc (id : ℝ → ℝ) f T).eq
+  rw [cfc_id ℝ T (S.blochHamiltonian.selfAdjoint k)] at h
+  exact h
+
+variable {ι : Type*} [Fintype ι]
+
+omit [FiniteDimensional ℂ H] in
+private theorem inner_apply_of_eigenvector (T : H →L[ℂ] H) (hT : IsSelfAdjoint T)
+    {x y : H} {E : ℝ} (hx : T x = (E : ℂ) • x) :
+    inner ℂ x (T y) = (E : ℂ) * inner ℂ x y := by
+  have hadj : T.adjoint = T := hT.star_eq
+  rw [← adjoint_inner_left, hadj, hx, inner_smul_left, Complex.conj_ofReal]
+
+/-- The antisymmetrized two-vertex interband dc weight in a pointwise energy basis,
+before the overall charge, reduced Planck constant and momentum measure factors.
+Energies need not be distinct within an occupied or an empty group. -/
+def interbandHallWeightInBasis (k u v : K) (b : OrthonormalBasis ι ℂ H)
+    (E : ι → ℝ) : ℂ :=
+  -Complex.I * ∑ i, if E i < S.fermiLevel then
+    ∑ j, if E j < S.fermiLevel then 0 else
+      (inner ℂ (b i) (S.hamiltonianDerivative k u (b j)) *
+        inner ℂ (b j) (S.hamiltonianDerivative k v (b i)) -
+      inner ℂ (b i) (S.hamiltonianDerivative k v (b j)) *
+        inner ℂ (b j) (S.hamiltonianDerivative k u (b i))) /
+        ((E i : ℂ) - (E j : ℂ)) ^ 2
+    else 0
+
+/-- The zero-temperature antisymmetric interband expression is the negative
+occupied projector curvature, with the ordered vertices of
+[Qi–Wu–Zhang, Eq. (A2)](https://arxiv.org/pdf/cond-mat/0505308#page=7).
+Differentiating commutation gives the gap denominator; differentiating
+idempotence discards same-occupation terms. No differentiable frame or
+nondegeneracy within a group is needed. -/
+theorem interbandHallWeightInBasis_eq_neg_berryCurvature (k u v : K)
+    (b : OrthonormalBasis ι ℂ H) (E : ι → ℝ)
+    (he : ∀ i, S.blochHamiltonian.hamiltonian k (b i) = (E i : ℂ) • b i) :
+    S.interbandHallWeightInBasis k u v b E = -(S.occupiedProjector.berryCurvature k u v : ℂ) := by
+  classical
+  let Q := S.occupiedProjector
+  let P := Q.projector k
+  let T := S.blochHamiltonian.hamiltonian k
+  let D (w : K) := Q.directionalDerivative k w
+  let V (w : K) := S.hamiltonianDerivative k w
+  let c (A : H →L[ℂ] H) (i j : ι) := inner ℂ (b i) (A (b j))
+  let p (i : ι) : ℝ := if E i < S.fermiLevel then 1 else 0
+  have hP (i : ι) : P (b i) = (p i : ℂ) • b i := by
+    have h := S.occupiedProjector_apply_eigenvector k (E i) (b i) (he i)
+    by_cases hi : E i < S.fermiLevel <;> simpa [P, Q, p, hi] using h
+  have hPstar : IsSelfAdjoint P := (Q.isStarProjection k).isSelfAdjoint
+  have hTstar : IsSelfAdjoint T := S.blochHamiltonian.selfAdjoint k
+  have clP (A : H →L[ℂ] H) (i j : ι) : c (P * A) i j = (p i : ℂ) * c A i j :=
+    inner_apply_of_eigenvector P hPstar (hP i)
+  have crP (A : H →L[ℂ] H) (i j : ι) : c (A * P) i j = (p j : ℂ) * c A i j := by
+    change inner ℂ (b i) (A (P (b j))) = _
+    rw [hP, map_smul, inner_smul_right]
+  have clT (A : H →L[ℂ] H) (i j : ι) : c (T * A) i j = (E i : ℂ) * c A i j :=
+    inner_apply_of_eigenvector T hTstar (he i)
+  have crT (A : H →L[ℂ] H) (i j : ι) : c (A * T) i j = (E j : ℂ) * c A i j := by
+    change inner ℂ (b i) (A (T (b j))) = _
+    rw [he j, map_smul, inner_smul_right]
+  have cadd (A B : H →L[ℂ] H) (i j : ι) : c (A + B) i j = c A i j + c B i j := by
+    simp only [c, add_apply, inner_add_right]
+  have csub (A B : H →L[ℂ] H) (i j : ι) : c (A - B) i j = c A i j - c B i j := by
+    simp only [c, sub_apply, inner_sub_right]
+  have cmul (A B : H →L[ℂ] H) (i : ι) : c (A * B) i i = ∑ j, c A i j * c B j i := by
+    simpa only [c, adjoint_inner_left, mul_apply_eq_comp] using
+      (b.sum_inner_mul_inner (A.adjoint (b i)) (B (b i))).symm
+  have hdP := Q.smooth.differentiable (by simp) k
+  have hdT := S.blochHamiltonian.smooth.differentiable (by simp) k
+  have hdIdem (w : K) : D w * P + P * D w = D w := by
+    have hi : ∀ q, Q.projector q * Q.projector q = Q.projector q :=
+      fun q => (Q.isStarProjection q).isIdempotentElem
+    have h := fderiv_fun_mul' hdP hdP
+    rw [funext hi] at h
+    rw [add_comm]
+    exact DFunLike.congr_fun h.symm w
+  have hdComm (w : K) : V w * P + T * D w = D w * T + P * V w := by
+    have h₁ := fderiv_fun_mul' hdT hdP
+    have h₂ := fderiv_fun_mul' hdP hdT
+    rw [funext S.occupied_commutes, h₂] at h₁
+    rw [add_comm (V w * P), add_comm (D w * T)]
+    exact DFunLike.congr_fun h₁.symm w
+  have hdSame (w : K) {i j : ι} (hi : E i < S.fermiLevel) (hj : E j < S.fermiLevel) :
+      c (D w) i j = 0 := by
+    have h := congrArg (fun X => c X i j) (hdIdem w)
+    rw [cadd, crP, clP] at h
+    simpa [p, hi, hj] using h
+  have hdDiff (w : K) {i j : ι} (hi : E i < S.fermiLevel) (hj : ¬ E j < S.fermiLevel) :
+      c (D w) i j = c (V w) i j / ((E i : ℂ) - (E j : ℂ)) ∧
+      c (D w) j i = c (V w) j i / ((E i : ℂ) - (E j : ℂ)) := by
+    have hij : ((E i : ℂ) - (E j : ℂ)) ≠ 0 :=
+      sub_ne_zero.mpr (Complex.ofReal_injective.ne (ne_of_lt (hi.trans_le (le_of_not_gt hj))))
+    have h₁ := congrArg (fun X => c X i j) (hdComm w)
+    have h₂ := congrArg (fun X => c X j i) (hdComm w)
+    rw [cadd, cadd, crP, clT, crT, clP] at h₁ h₂
+    simp [p, hi, hj] at h₁ h₂
+    constructor
+    · apply (eq_div_iff hij).2
+      linear_combination h₁
+    · apply (eq_div_iff hij).2
+      linear_combination -h₂
+  rw [PeriodicBlochProjector.coe_berryCurvature, BerryGeometry.projectorCurvatureComplex,
+    finiteDimensionalOperatorTrace_apply, LinearMap.trace_eq_sum_inner _ b]
+  change -Complex.I * _ = -(Complex.I * ∑ i, c (P * (D u * D v - D v * D u)) i i)
+  rw [← neg_mul]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [clP, csub, cmul, cmul, ← Finset.sum_sub_distrib]
+  by_cases hi : E i < S.fermiLevel
+  · simp only [ite_eq_left hi, p, Complex.ofReal_one, one_mul]
+    apply Finset.sum_congr rfl
+    intro j _
+    by_cases hj : E j < S.fermiLevel
+    · simp [hj, hdSame u hi hj, hdSame v hi hj]
+    · simp only [ite_eq_right hj, (hdDiff u hi hj).1, (hdDiff u hi hj).2,
+        (hdDiff v hi hj).1, (hdDiff v hi hj).2]
+      rw [div_mul_div_comm, div_mul_div_comm, ← sub_div, ← pow_two]
+  · simp [p, hi]
+
+/-- Real dc interband weight, evaluated in the pointwise spectral basis.
+The interband formula above shows independence from any basis choices,
+including rotations inside degenerate bands. -/
+def interbandHallWeight (k u v : K) : ℝ :=
+  let hT := (S.blochHamiltonian.selfAdjoint k).isSymmetric
+  (S.interbandHallWeightInBasis k u v (hT.eigenvectorBasis rfl) (hT.eigenvalues rfl)).re
+
+theorem interbandHallWeight_eq_neg_berryCurvature (k u v : K) :
+    S.interbandHallWeight k u v = -S.occupiedProjector.berryCurvature k u v := by
+  let hT := (S.blochHamiltonian.selfAdjoint k).isSymmetric
+  have h := S.interbandHallWeightInBasis_eq_neg_berryCurvature k u v
+    (hT.eigenvectorBasis rfl) (hT.eigenvalues rfl) (hT.apply_eigenvectorBasis rfl)
+  simpa only [interbandHallWeight, Complex.neg_re, Complex.ofReal_re] using congrArg Complex.re h
+
+/-- In a two-dimensional reciprocal cell, integrating the finite-band clean dc
+interband weight produces the normalized curvature formula. The signed axes
+are Cartesian wave-vector directions; the measure is Lebesgue divided by
+the square of two pi. This is not an integrality statement or a limit of
+an interacting response. -/
+theorem interbandHallIntegral_eq_chernIntegral
+    {L : Submodule ℤ (ℝ × ℝ)} (B : GappedBlochSystem (H := H) L)
+    (F : Set (ℝ × ℝ)) (e hbar : ℝ) (hhbar : 0 < hbar) :
+    (e ^ 2 / hbar) * (∫ k in F, B.interbandHallWeight k (1, 0) (0, 1)) /
+        (2 * Real.pi) ^ 2 =
+      (e ^ 2 / planckConstantFromReduced hbar) * B.occupiedProjector.chernIntegral F := by
+  simp only [interbandHallWeight_eq_neg_berryCurvature,
+    MeasureTheory.integral_neg, PeriodicBlochProjector.chernIntegral, planckConstantFromReduced]
+  field_simp [Real.pi_ne_zero, hhbar.ne']
+
+end GappedBlochSystem
 
 end
 

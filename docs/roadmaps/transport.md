@@ -286,9 +286,17 @@ degeneracies within the occupied subspace need not close its Fermi gap. Then:
    `IsAddFundamentalDomain.setIntegral_eq`, and additive for orthogonal groups
    with separately integrable curvatures. The sign follows
    [Monaco et al., Eq. (2.2)](https://arxiv.org/pdf/1612.09552#page=7).
-2. Derive `(σₓᵧ − σᵧₓ)/2 = (e²/h) C` from the zero-temperature Kubo response
-   with measured index first. For wave vector `k`, use `vᵢ = ∂ᵢH/ℏ`,
-   `d²k/(2π)²` and `h = 2πℏ`.
+2. The clean zero-temperature interband expression uses the actual wave-vector
+   derivatives of the Hamiltonian, with measured index first.
+   `GappedBlochSystem.interbandHallWeightInBasis_eq_neg_berryCurvature`
+   proves its relation to the occupied curvature in any pointwise orthonormal
+   energy basis. The squared denominator is only used across the Fermi gap;
+   degeneracies within an occupied or empty subspace are allowed.
+   `GappedBlochSystem.interbandHallIntegral_eq_chernIntegral` gives
+   `σ_H = (e²/h) C` for this spectral expression, using
+   `vᵢ = ∂ᵢH/ℏ`, `d²k/(2π)²` and `h = 2πℏ`.
+   This leaves the generic passage from a regularized Kubo response to the
+   interband formula, and integrality for a general projector, separate.
 
 Check that swapping the axes flips both signs on a lattice model with
 `C ≠ 0` on the Brillouin torus. An isolated continuum Dirac cone is not such a model.
