@@ -41,7 +41,7 @@ private noncomputable def splitDataEquiv (h : T ⊆ S) :
     (Equiv.prodAssoc _ _ _).symm
   let vacuum : VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T) ≃
       (↥(S \ T) → InternalLabel) × PairingOn (Σ _ : ↥(S \ T), Fin (2 * r)) :=
-    Equiv.sigmaEquivProd _ _
+    Equiv.sigmaEquivProd (↥(S \ T) → InternalLabel) (PairingOn (Σ _ : ↥(S \ T), Fin (2 * r)))
   refine (Equiv.subtypeEquiv (VertexDiagram.EvenBlocks.equivData.trans (Equiv.prodComm _ _))
     (q := fun x => x.1.IsSplit legs) (fun _ => Iff.rfl)).trans ?_
   exact Equiv.prodSubtypeFstEquivSubtypeProd.trans <|
