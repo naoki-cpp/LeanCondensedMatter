@@ -69,8 +69,8 @@ shuffle. -/
 noncomputable def SlotShuffle.integrand {m n : ℕ} (shuffle : SlotShuffle m n)
     (f : (Fin m → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ)
     (τ : Fin (m + n) → ℝ) : ℂ :=
-  f (fun i => τ (shuffle.slotEquiv (Sum.inl i))) *
-    g (fun j => τ (shuffle.slotEquiv (Sum.inr j)))
+  f (fun i => τ (shuffle.sumEquiv (Sum.inl i))) *
+    g (fun j => τ (shuffle.sumEquiv (Sum.inr j)))
 
 namespace SlotShuffle
 
@@ -82,8 +82,8 @@ private theorem measurableLocallyBounded_slotShuffleIntegrand {m n : ℕ}
     (f : (Fin m → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ)
     (hf : MeasurableLocallyBounded f) (hg : MeasurableLocallyBounded g) :
     MeasurableLocallyBounded (shuffle.integrand f g) :=
-  (hf.comp_finCoordinateSelection (fun i => shuffle.slotEquiv (Sum.inl i))).mul
-    (hg.comp_finCoordinateSelection (fun j => shuffle.slotEquiv (Sum.inr j)))
+  (hf.comp_finCoordinateSelection (fun i => shuffle.sumEquiv (Sum.inl i))).mul
+    (hg.comp_finCoordinateSelection (fun j => shuffle.sumEquiv (Sum.inr j)))
 
 /-- The inner integrand exposed by a left outer shuffle step is the ordered-simplex boundary of the
 fixed ambient shuffled product. -/

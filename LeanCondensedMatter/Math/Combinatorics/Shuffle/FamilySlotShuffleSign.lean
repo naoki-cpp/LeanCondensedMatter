@@ -101,24 +101,6 @@ theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_ad
   refine Nat.ModEq.sum fun p _ => ?_
   by_cases h : blockOrder p.1 < blockOrder p.2 <;> simp [h, Nat.ModEq]
 
-private def binaryBlockTagEquiv (m n : ℕ) :
-    (Σ b : Bool, Fin (if b then n else m)) ≃ Fin m ⊕ Fin n := by
-  refine (Equiv.sigmaCongrRight ?_).trans (Equiv.sumEquivSigmaBool (Fin m) (Fin n)).symm
-  intro b
-  cases b <;> exact Equiv.refl _
-
-private def binaryBlockShuffle {m n total : ℕ}
-    (e : Fin m ⊕ Fin n ≃ Fin total)
-    (hleft : StrictMono (fun i : Fin m => e (Sum.inl i)))
-    (hright : StrictMono (fun j : Fin n => e (Sum.inr j))) :
-    FamilySlotShuffleTo (fun b : Bool => if b then n else m) total where
-  slotEquiv := (binaryBlockTagEquiv m n).trans e
-  strictMono := by
-    intro b
-    cases b with
-    | false => exact hleft
-    | true => exact hright
-
 private theorem binaryBlockShuffle_orderedBlockInversionCount
     {m n total : ℕ} (e : Fin m ⊕ Fin n ≃ Fin total)
     (hleft : StrictMono (fun i : Fin m => e (Sum.inl i)))
