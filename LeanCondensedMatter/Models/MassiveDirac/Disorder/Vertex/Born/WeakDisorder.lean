@@ -134,9 +134,9 @@ theorem continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq
   have hmean (a b : ℝ) :
       (⨍ θ in (0 : ℝ)..(2 * Real.pi), (a + b * Real.cos θ) * Real.cos θ) = b / 2 := by
     simpa only [zero_add, one_mul, mul_zero, mul_one] using
-      AngularHarmonics.circleMean_mul_affineCosine a b 0 1
+      AngularHarmonics.intervalAverage_mul_affineCosine a b 0 1
   unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient diracFactor
-  rw [hmean, AngularHarmonics.circleMean_affineCosine]
+  rw [hmean, AngularHarmonics.intervalAverage_affineCosine]
   field_simp
 
 /-- Solving the scalar ladder equation gives the transport-over-single-particle lifetime factor. -/

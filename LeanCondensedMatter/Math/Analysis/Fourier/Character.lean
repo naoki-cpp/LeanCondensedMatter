@@ -1,5 +1,4 @@
 import Mathlib.MeasureTheory.Integral.IntervalAverage
-import LeanCondensedMatter.Math.Analysis.Fourier.CircleMean
 import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.Algebra.Group.AddChar
 
@@ -25,13 +24,13 @@ namespace AngularHarmonics
 local instance : Fact (0 < 2 * π) := ⟨Real.two_pi_pos⟩
 
 /-- The interval mean of a circle function is its normalized Haar integral. -/
-theorem circleMean_eq_integral_haarAddCircle (f : AddCircle (2 * π) → ℝ) :
+theorem intervalAverage_eq_integral_haarAddCircle (f : AddCircle (2 * π) → ℝ) :
     (⨍ θ in (0 : ℝ)..(2 * Real.pi), f θ) = ∫ θ, f θ ∂AddCircle.haarAddCircle := by
   rw [interval_average_eq_div, sub_zero, AddCircle.integral_haarAddCircle,
     ← AddCircle.intervalIntegral_preimage (2 * π) 0 f, zero_add, smul_eq_mul, div_eq_inv_mul]
 
 /-- The mean is the constant Fourier coefficient of the interval representative. -/
-theorem circleMean_eq_fourierCoeffOn_zero (f : ℝ → ℝ) :
+theorem intervalAverage_eq_fourierCoeffOn_zero (f : ℝ → ℝ) :
     ↑(⨍ θ in (0 : ℝ)..(2 * Real.pi), f θ) = fourierCoeffOn Real.two_pi_pos (fun θ => (f θ : ℂ)) 0 := by
   rw [fourierCoeffOn_eq_integral, sub_zero, neg_zero]
   simp only [fourier_zero, one_smul, intervalIntegral.integral_ofReal, interval_average_eq_div, sub_zero,
@@ -78,7 +77,7 @@ theorem integral_mul_fourier_sum_translate {a b : ℝ} (hab : a < b)
   · exact fun n _ => (hK.mul_continuousOn (by simp only [fourier_coe_apply]; fun_prop)).mul_const _
 
 /-- Real projections of a translated mode include both cosine and sine responses. -/
-theorem circleMean_mul_fourier_translate (W : ℝ → ℝ)
+theorem intervalAverage_mul_fourier_translate (W : ℝ → ℝ)
     (hW : IntervalIntegrable W volume 0 (2 * π))
     (n : ℤ) (x : ℝ) (L : ℂ →L[ℝ] ℝ) :
     (⨍ y in (0 : ℝ)..(2 * Real.pi), W y * L (fourier n ((x + y : ℝ) : AddCircle (2 * π)))) =

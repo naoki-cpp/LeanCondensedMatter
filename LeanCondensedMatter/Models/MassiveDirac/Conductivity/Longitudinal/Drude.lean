@@ -67,7 +67,7 @@ theorem stationaryBornFermiCircle_current_eq
           ((e * field * speed * τ.lifetime) * Real.cos θ)) = _
     rw [circle_electricField_current_eq]
     unfold zeroTemperatureRelaxationTimeLongitudinalConductivity
-    rw [isotropicFermiSurfaceMeanSquareVelocityX, AngularHarmonics.circleMean_mul_cos_sq]
+    rw [isotropicFermiSurfaceMeanSquareVelocityX, AngularHarmonics.intervalAverage_mul_cos_sq]
 
 /-- Totalized Drude benchmark. Only positive disorder has a transport interpretation;
 the value at zero is not the clean limit. -/
