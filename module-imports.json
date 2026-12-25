@@ -181,10 +181,8 @@
     {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/EntrywiseIntegral.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly"
-      ],
-      "externalImportCount": 5
+      "imports": [],
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
@@ -227,6 +225,14 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.Calculus.PlanarRotationIntegral",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/PlanarRotationIntegral.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus.lean",
       "imports": [
@@ -240,7 +246,8 @@
         "LeanCondensedMatter.Math.Analysis.Calculus.IntervalConcentration",
         "LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail",
         "LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule",
-        "LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral"
+        "LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral",
+        "LeanCondensedMatter.Math.Analysis.Calculus.PlanarRotationIntegral"
       ],
       "externalImportCount": 0
     },
@@ -3301,7 +3308,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/ZeroBroadeningIntegral.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral",
+        "LeanCondensedMatter.Math.Analysis.Calculus.PlanarRotationIntegral",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliHarmonics",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide",
@@ -4789,13 +4796,12 @@
       "name": "LeanCondensedMatter.QuantumTheory.Entropy",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Entropy.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization",
         "LeanCondensedMatter.Math.OperatorAlgebra.Ideals.Compact",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Basic"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
