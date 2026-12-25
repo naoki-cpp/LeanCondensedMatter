@@ -63,7 +63,7 @@ Hamiltonian `diag(0, λ)` gives `Q(λ) = 1 + exp(-λ)`, which vanishes at `λ = 
 - **Stable order.** [`Combinatorics.stableEventOrder`](../../LeanCondensedMatter/Math/Combinatorics/Order/StableEvents.lean)
   sorts events from arbitrary finite families indexed by `Fin m` and `Fin n` in decreasing time,
   using the flattened left-first slot rank at a tie.
-  For two insertions, [`Common.stableEventOrder_two_eq_cut`](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexProduct.lean)
+  For two insertions, [`intervalIntegral.stableEventOrder_two_eq_cut`](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/EventCut.lean)
   splits strictly decreasing interaction times at `d ≥ c`. Insertions precede
   tied interactions and keep their slot order at `d = c`.
 - **Number-conserving fermions.** For vertices of arbitrary even width, [`measurableLocallyBounded_sourceVertexDysonIntegrand`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/DysonDiagramExpansion/VertexCoefficients.lean)

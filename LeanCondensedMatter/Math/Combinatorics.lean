@@ -6,6 +6,7 @@ import LeanCondensedMatter.Math.Combinatorics.OrbitRepresentatives
 import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
 import LeanCondensedMatter.Math.Combinatorics.Order.ListFlatMap
 import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
+import LeanCondensedMatter.Math.Combinatorics.Order.StableEventProduct
 import LeanCondensedMatter.Math.Combinatorics.StirlingPolynomial
 import LeanCondensedMatter.Math.Combinatorics.Shuffle
 import LeanCondensedMatter.Math.Combinatorics.IncidenceAlgebra.Mobius
