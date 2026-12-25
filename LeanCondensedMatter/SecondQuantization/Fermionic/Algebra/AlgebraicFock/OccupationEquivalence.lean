@@ -193,8 +193,7 @@ theorem occupationEquiv_create
     (occupationEquiv b).toLinearMap.comp
         (SecondQuantization.Fermionic.create i) =
       (create 𝓗₁ (b i)).comp (occupationEquiv b).toLinearMap := by
-  apply Common.linearMap_ext_basisState
-  intro n
+  refine Finsupp.basisSingleOne.ext fun n => ?_
   change
     occupationEquiv b (SecondQuantization.Fermionic.create i (basisState n)) =
       create 𝓗₁ (b i) (occupationEquiv b (basisState n))
@@ -253,8 +252,8 @@ theorem occupationConjugate_annihilateDual
     (b : Module.Basis Mode ℂ 𝓗₁) (i : Mode) :
     occupationConjugate b (annihilateDual 𝓗₁ (b.coord i)) =
       SecondQuantization.Fermionic.annihilate i := by
-  apply Common.linearMap_ext_basisState
-  intro n
+  refine Finsupp.basisSingleOne.ext fun n => ?_
+  simp only [Finsupp.coe_basisSingleOne]
   apply (occupationEquiv b).injective
   rw [occupationEquiv_occupationConjugate_apply, occupationEquiv_basisState,
     annihilateDual_exteriorBasis, SecondQuantization.Fermionic.annihilate_basisState_eq,

@@ -161,7 +161,8 @@ theorem peierlsDiagonalHamiltonian_eq_bondSum [Fintype Site]
       (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
         K.peierlsBondHamiltonian ℏ q x y ((f y - f x) * A) := by
   conv_lhs => rw [Finsupp.eq_half_sum_matrixUnit_add_swap (K.peierlsDiagonalHamiltonian f ℏ q A)]
-  simp_rw [peierlsDiagonalHamiltonian_entry, peierlsBondHamiltonian, smul_smul,
+  simp only [peierlsBondHamiltonian, toFinsuppMatrix, Matrix.of_apply]
+  simp_rw [peierlsDiagonalHamiltonian_entry, smul_smul,
     peierlsPhase_swap_difference (peierlsCoupling ℏ q) (f _) (f _) A]
 
 
@@ -276,7 +277,7 @@ theorem peierlsDiagonalHamiltonian_bondCurrent
     (K.peierlsDiagonalHamiltonian f ℏ q A).oneParticleBondCurrent ℏ q x y =
       K.peierlsBondCurrentOperator ℏ q x y ((f y - f x) * A) := by
   rw [oneParticleBondCurrent_eq_smul_bondOperator]
-  unfold bondOperator peierlsBondCurrentOperator amplitude
+  simp only [bondOperator, peierlsBondCurrentOperator, toFinsuppMatrix, Matrix.of_apply]
   rw [peierlsDiagonalHamiltonian_entry, peierlsDiagonalHamiltonian_entry,
     peierlsPhase_swap_difference (peierlsCoupling ℏ q) (f x) (f y) A]
   module
@@ -331,7 +332,7 @@ theorem oneParticleMixedTestContact_eq_bondSum [Fintype Site]
   rw [Finsupp.eq_half_sum_matrixUnit_add_swap
     ⁅⁅K, Finsupp.diagonalOperator source⁆, Finsupp.diagonalOperator measured⁆]
   simp only [Finsupp.lie_diagonalOperator_single_apply,
-    oneParticleBondContact, peierlsBondHamiltonian_zero]
+    oneParticleBondContact, peierlsBondHamiltonian_zero, toFinsuppMatrix, Matrix.of_apply]
   rw [smul_comm (-(peierlsCoupling ℏ q) ^ 2) ((2 : ℂ)⁻¹)]
   congr 1
   simp only [Finset.smul_sum]

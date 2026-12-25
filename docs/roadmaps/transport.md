@@ -384,6 +384,9 @@ Check that swapping the axes flips both signs on a lattice model with
   Wick identity give the two noncrossing contractions and the opposite-site contraction.
   At two insertions per branch the noncrossing terms are respectively the product
   of two Born insertions and the second iterate of the finite RA ladder.
+  The pointwise X and Ψ identity uses only a finite internal fiber. The ambient
+  normed space and site set may be infinite. The full operator trace still requires
+  finite dimension, and the crossing sum ranges over an arbitrary finite site window.
   For self-adjoint local insertions and currents, separation-dependent internal matrix
   blocks identify the three mixed-branch crossed terms with X and Ψ; the source block
   is `R Y A`, whereas the measured block is `A X R`. On a [finite Fourier lattice](../../LeanCondensedMatter/Transport/Disorder/FiniteSiteFourier.lean)

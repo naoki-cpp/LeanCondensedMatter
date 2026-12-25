@@ -59,6 +59,26 @@ theorem average_fourth_impurityTraceWord_eq_noncrossing_add_crossed
   simpa only [← pow_two, h] using ens.average.map_fourth_moment_sum_of_wick
     (fun ω i => (u ω i : ℂ)) (ens.scalarPairMoment u) (fun _ => (variance : ℂ)) hpair hfour W
 
+/-- The X trace and the Ψ amplitude plus its complex conjugate at one pair of
+sites. Only the internal fiber is finite. No sum or ambient trace is required. -/
+theorem localFourBlockTrace_crossed
+    {H S ι T : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
+    [Fintype ι] [DecidableEq ι] [Neg T]
+    (embed : S → EuclideanSpace ℂ ι →L[ℂ] H) (proj : S → H →L[ℂ] EuclideanSpace ℂ ι)
+    (Jx R Jy A : H →L[ℂ] H)
+    (a b : S) (r : T) (gR gA : T → Matrix ι ι ℂ) (J : Fin 2 → T → Matrix ι ι ℂ)
+    (hx : matrixBlock embed proj Jx a b = J 0 r)
+    (hr' : matrixBlock embed proj R b a = gR (-r))
+    (hy : matrixBlock embed proj Jy a b = J 1 r)
+    (ha : matrixBlock embed proj A b a = gA (-r))
+    (hr : matrixBlock embed proj R a b = gR r)
+    (hy' : matrixBlock embed proj Jy b a = J 1 (-r)) :
+    let amp := localFourBlockTrace embed proj Jx R R Jy a b a b
+    localFourBlockTrace embed proj Jx R Jy A a b a b + (amp + star amp) =
+      gaussianCrossedTraceKernel .x gR gA J r + gaussianCrossedTraceKernel .psi gR gA J r := by
+  simp only [localFourBlockTrace, hx, hr', hy, ha, hr, hy', gaussianCrossedTraceKernel,
+    gaussianCrossedTraceWord, starRingEnd_apply]
+
 variable {H S : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [FiniteDimensional ℂ H]
 
 /-- All five placements of four impurities in the ordered `Tr(X R Y A)` expansion,
@@ -75,10 +95,12 @@ def quarticTwoGreenSiteWord (P : S → H →L[ℂ] H) (X R Y A : H →L[ℂ] H)
 /-- The crossing contraction of the five-word coefficient has two endpoint words plus X
 and Ψ when each actual matrix block is represented by its site separation. The mirror
 of the three-retarded-impurity term is obtained by swapping the two surviving sites.
+The two sums range over the same finite window of an arbitrary site set.
 No continuum identification or ladder approximation is used. See [Ado et al.,
 Eqs. (13)–(14)](https://arxiv.org/pdf/1504.03658) for the kernel convention. -/
 theorem quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
-    [Fintype S] [CompleteSpace H] {ι T : Type*} [Fintype ι] [DecidableEq ι] [Neg T]
+    [CompleteSpace H] {ι T : Type*} [Fintype ι] [DecidableEq ι] [Neg T]
+    (sites : Finset S)
     (embed : S → EuclideanSpace ℂ ι →L[ℂ] H) (proj : S → H →L[ℂ] EuclideanSpace ℂ ι)
     (hP : ∀ i, IsSelfAdjoint ((embed i).comp (proj i)))
     (X R Y A : H →L[ℂ] H) (hX : IsSelfAdjoint X) (hY : IsSelfAdjoint Y)
@@ -90,43 +112,36 @@ theorem quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
     (hx : ∀ a b, matrixBlock embed proj (A * X * R) a b = J 0 (sep a b))
     (hy : ∀ a b, matrixBlock embed proj (R * Y * A) a b = J 1 (sep a b)) :
     let P := fun i => (embed i).comp (proj i)
-    (∑ a, ∑ b, quarticTwoGreenSiteWord P X R Y A a b a b) =
-      (∑ a, ∑ b, (fourBlockTrace P (A * X * R * Y * A) A A A a b a b +
+    (∑ a ∈ sites, ∑ b ∈ sites, quarticTwoGreenSiteWord P X R Y A a b a b) =
+      (∑ a ∈ sites, ∑ b ∈ sites, (fourBlockTrace P (A * X * R * Y * A) A A A a b a b +
         fourBlockTrace P (R * Y * A * X * R) R R R a b a b)) +
-      ∑ a, ∑ b, (gaussianCrossedTraceKernel .x gR gA J (sep a b) +
+      ∑ a ∈ sites, ∑ b ∈ sites, (gaussianCrossedTraceKernel .x gR gA J (sep a b) +
         gaussianCrossedTraceKernel .psi gR gA J (sep a b)) := by
   let P := fun i => (embed i).comp (proj i)
   let F := fun B C D E (a b : S) => fourBlockTrace P B C D E a b a b
   let Jx := A * X * R
   let Jy := R * Y * A
-  let amp := fun a b => Matrix.trace (J 0 (sep a b) * gR (-sep a b) * gR (sep a b) * J 1 (-sep a b))
-  have h₂ (a b : S) : F Jx R Jy A a b = gaussianCrossedTraceKernel .x gR gA J (sep a b) := by
-    rw [show F Jx R Jy A a b = _ from fourBlockTrace_eq_matrix_trace embed proj Jx R Jy A a b a b]
-    simp only [Jx, Jy, hx, hy, hr, ha, hsep a b, gaussianCrossedTraceKernel, gaussianCrossedTraceWord]
-  have h₃ (a b : S) : F Jx R R Jy a b = amp a b := by
-    rw [show F Jx R R Jy a b = _ from fourBlockTrace_eq_matrix_trace embed proj Jx R R Jy a b a b]
-    simp only [Jx, Jy, hx, hy, hr, hsep a b, amp]
+  have hlocal (a b : S) := localFourBlockTrace_crossed embed proj Jx R Jy A a b (sep a b)
+    gR gA J (hx a b) (by rw [hr, hsep a b]) (hy a b) (by rw [ha, hsep a b])
+    (hr a b) (by dsimp only [Jy]; rw [hy, hsep a b])
   have ha' : star A = R := by rw [← hA, star_star]
   have hjx : star Jx = Jx := by simp only [Jx, star_mul, hA, ha', hX.star_eq, mul_assoc]
   have hjy : star Jy = Jy := by simp only [Jy, star_mul, hA, ha', hY.star_eq, mul_assoc]
-  have h₁ (a b : S) : F Jx Jy A A b a = star (amp a b) := by
-    rw [← h₃]
+  have h₁ (a b : S) : F Jx Jy A A b a = star (F Jx R R Jy a b) := by
     dsimp only [F, fourBlockTrace]
     rw [← finiteDimensionalOperatorTrace_star]
     simp only [star_mul, hjx, hjy, hA, P, (hP _).star_eq]
     simpa only [mul_assoc, P] using finiteDimensionalOperatorTrace_mul_comm
       (P b * Jx * P a) (Jy * P b * A * P a * A)
-  have hm : (∑ a, ∑ b, F Jx Jy A A a b) = ∑ a, ∑ b, star (amp a b) := by
+  have hm : (∑ a ∈ sites, ∑ b ∈ sites, F Jx Jy A A a b) =
+      ∑ a ∈ sites, ∑ b ∈ sites, star (F Jx R R Jy a b) := by
     rw [Finset.sum_comm]
     simp only [h₁]
-  have hW (a b : S) : quarticTwoGreenSiteWord P X R Y A a b a b =
-      F (Jx * Y * A) A A A a b + F Jx Jy A A a b + F Jx R Jy A a b +
-        F Jx R R Jy a b + F (Jy * X * R) R R R a b := rfl
-  change (∑ a, ∑ b, quarticTwoGreenSiteWord P X R Y A a b a b) = _
-  simp_rw [hW]
-  simp only [Finset.sum_add_distrib, hm, h₂, h₃, gaussianCrossedTraceKernel, gaussianCrossedTraceWord]
-  have reorder (e m x t f : ℂ) : e + m + x + t + f = (e + f) + (x + (t + m)) := by abel
-  exact reorder _ _ _ _ _
+  simp only [F, P, Jx, Jy] at hm
+  simp_rw [← hlocal]
+  simp only [quarticTwoGreenSiteWord, Finset.sum_add_distrib, hm]
+  simp only [Jx, Jy, fourBlockTrace_eq_localFourBlockTrace]
+  abel
 
 namespace FiniteDisorderEnsemble
 

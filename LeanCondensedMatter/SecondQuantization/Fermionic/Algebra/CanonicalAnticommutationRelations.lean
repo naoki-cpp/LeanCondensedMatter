@@ -90,8 +90,7 @@ noncomputable def exchangeAlgebra :
 projector: `cᵢ† cᵢ = Nᵢ`. -/
 theorem create_comp_annihilate_eq_numberOperator (i : Mode) :
     create i * annihilate i = numberOperator i := by
-  apply Common.linearMap_ext_basisState
-  intro n
+  refine Finsupp.basisSingleOne.ext fun n => ?_
   change create i (annihilate i (basisState n)) = numberOperator i (basisState n)
   rw [numberOperator_basisState]
   by_cases hi : i ∈ n

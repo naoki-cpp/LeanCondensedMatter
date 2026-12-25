@@ -176,8 +176,8 @@ theorem completedCreate_comp_algebraicCore (i : Mode) :
         (Common.algebraicToCompletedDiagonalDomain
           (fun n : Occupation Mode => (Real.sqrt (n i + 1 : ℝ) : ℂ))) =
       algebraicToCompleted.comp (create i) := by
-  apply Common.linearMap_ext_basisState
-  intro n
+  refine Finsupp.basisSingleOne.ext fun n => ?_
+  simp only [Finsupp.coe_basisSingleOne]
   rw [LinearMap.comp_apply algebraicToCompleted, create_basisState_eq, map_smul]
   erw [Common.algebraicToCompleted_basisState, LinearMap.comp_apply, core_basis]
   exact completedCreate_basisState i n
@@ -189,8 +189,8 @@ theorem completedAnnihilate_comp_algebraicCore (i : Mode) :
         (Common.algebraicToCompletedDiagonalDomain
           (fun n : Occupation Mode => (Real.sqrt (n i : ℝ) : ℂ))) =
       algebraicToCompleted.comp (annihilate i) := by
-  apply Common.linearMap_ext_basisState
-  intro n
+  refine Finsupp.basisSingleOne.ext fun n => ?_
+  simp only [Finsupp.coe_basisSingleOne]
   rw [LinearMap.comp_apply algebraicToCompleted, annihilate_basisState_eq, map_smul]
   erw [Common.algebraicToCompleted_basisState, LinearMap.comp_apply, core_basis]
   exact completedAnnihilate_basisState i n

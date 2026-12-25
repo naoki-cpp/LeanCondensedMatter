@@ -83,9 +83,9 @@ theorem comm_annihilate_create (i j : Mode) :
         (LinearMap.id : FockSpace Mode →ₗ[ℂ] FockSpace Mode)
       else 0 := by
   rcases eq_or_ne i j with rfl | hij
-  · apply Common.linearMap_ext_basisState
-    intro n
-    rw [ScalarExchange.qCommutator_apply, one_smul, ite_eq_left rfl, LinearMap.id_apply,
+  · refine Finsupp.basisSingleOne.ext fun n => ?_
+    rw [Finsupp.coe_basisSingleOne, ScalarExchange.qCommutator_apply, one_smul,
+      ite_eq_left rfl, LinearMap.id_apply,
       annihilate_create_basisState_same, create_annihilate_basisState_same,
       ← sub_smul, add_sub_cancel_left, one_smul]
   rw [ite_eq_right hij, ScalarExchange.qCommutator_eq, one_smul, sub_eq_zero]
@@ -109,8 +109,8 @@ theorem numberOperator_basisState (i : Mode) (n : Occupation Mode) :
 theorem numberOperator_eq_diagonalOperator (i : Mode) :
     numberOperator i =
       Finsupp.diagonalOperator (fun n : Occupation Mode => (n i : ℂ)) := by
-  apply Common.linearMap_ext_basisState
-  intro n
+  refine Finsupp.basisSingleOne.ext fun n => ?_
+  simp only [Finsupp.coe_basisSingleOne]
   rw [Finsupp.diagonalOperator_single]
   exact numberOperator_basisState i n
 

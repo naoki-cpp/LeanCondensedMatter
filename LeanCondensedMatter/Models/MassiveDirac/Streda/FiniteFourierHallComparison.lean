@@ -52,7 +52,7 @@ private theorem quarticFourierCrossingInterior_eq_crossedTrace
     (star_matrixMultiplier X).trans (congrArg matrixMultiplier (funext hX))
   have hYY : IsSelfAdjoint (matrixMultiplier Y) :=
     (star_matrixMultiplier Y).trans (congrArg matrixMultiplier (funext hY))
-  have h := quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
+  have h := quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed Finset.univ
     (characterFiberEmbedding (K := K) (ι := Fin 2)) (fun s => (characterFiberEmbedding (ι := Fin 2) s).adjoint)
     (fun _ => by rw [IsSelfAdjoint, star_eq_adjoint, adjoint_comp, adjoint_adjoint])
     (matrixMultiplier X) (matrixMultiplier R) (matrixMultiplier Y) (matrixMultiplier A)
