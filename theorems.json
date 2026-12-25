@@ -12898,7 +12898,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m : ℕ} (e : Combinatorics.SideSplitting m) {P : Combinatorics.Pairing m} (h : Combinatorics.Pairing.IsBipartite e P)\n  (i : Fin m), P.partner (e (Sum.inl i)) = e (Sum.inr ((Combinatorics.Pairing.sideMatching e h) i))",
+    "statement": "∀ {m : ℕ} (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) {P : Combinatorics.Pairing m} (h : Combinatorics.Pairing.IsBipartite e P)\n  (i : Fin m), P.partner (e (Sum.inl i)) = e (Sum.inr ((Combinatorics.Pairing.sideMatching e h) i))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25172,7 +25172,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {m : ℕ} {R : Type u_1} [inst : CommSemiring R] (ζ : R),\n  ζ * ζ = 1 →\n    ∀ (e : Combinatorics.SideSplitting m) (pv : Fin (2 * m) → Fin (2 * m) → R),\n      (∀ (i j : Fin m), e (Sum.inl i) < e (Sum.inl j) → pv (e (Sum.inl i)) (e (Sum.inl j)) = 0) →\n        Combinatorics.pairingSum ζ pv =\n          Combinatorics.sideSplittingWeight ζ e *\n            Combinatorics.permutationSum ζ (Combinatorics.exchangeMatrix ζ e pv) Finset.univ",
+    "statement": "∀ {m : ℕ} {R : Type u_1} [inst : CommSemiring R] (ζ : R),\n  ζ * ζ = 1 →\n    ∀ (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) (pv : Fin (2 * m) → Fin (2 * m) → R),\n      (∀ (i j : Fin m), e (Sum.inl i) < e (Sum.inl j) → pv (e (Sum.inl i)) (e (Sum.inl j)) = 0) →\n        Combinatorics.pairingSum ζ pv =\n          Combinatorics.sideSplittingWeight ζ e *\n            Combinatorics.permutationSum ζ (Combinatorics.exchangeMatrix ζ e pv) Finset.univ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56559,7 +56559,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : MeasurableSpace α] (μ : MeasureTheory.Measure α) (f : L2Multiplication.ComplexLInf μ)\n  (ψ : L2Multiplication.ComplexL2 μ),\n  inner ℂ ψ ((L2Multiplication.multiplicationOperator μ f) ψ) = ∫ (x : α), inner ℂ (↑↑ψ x) (↑↑f x * ↑↑ψ x) ∂μ",
+    "statement": "∀ {α : Type u_1} [inst : MeasurableSpace α] (μ : MeasureTheory.Measure α) (f : ↥(MeasureTheory.Lp ℂ ⊤ μ))\n  (ψ : ↥(MeasureTheory.Lp ℂ 2 μ)),\n  inner ℂ ψ ((L2Multiplication.multiplicationOperator μ f) ψ) = ∫ (x : α), inner ℂ (↑↑ψ x) (↑↑f x * ↑↑ψ x) ∂μ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56611,7 +56611,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : MeasurableSpace α] (μ : MeasureTheory.Measure α) (f : α → ℝ)\n  (hf : MeasureTheory.MemLp (fun x => ↑(f x)) ⊤ μ) (u w : L2Multiplication.ComplexL2 μ),\n  (inner ℂ ((L2Multiplication.multiplicationOperator μ (MeasureTheory.MemLp.toLp (fun x => ↑(f x)) hf)) u) w).im =\n    ∫ (x : α), f x * (inner ℂ (↑↑u x) (↑↑w x)).im ∂μ",
+    "statement": "∀ {α : Type u_1} [inst : MeasurableSpace α] (μ : MeasureTheory.Measure α) (f : α → ℝ)\n  (hf : MeasureTheory.MemLp (fun x => ↑(f x)) ⊤ μ) (u w : ↥(MeasureTheory.Lp ℂ 2 μ)),\n  (inner ℂ ((L2Multiplication.multiplicationOperator μ (MeasureTheory.MemLp.toLp (fun x => ↑(f x)) hf)) u) w).im =\n    ∫ (x : α), f x * (inner ℂ (↑↑u x) (↑↑w x)).im ∂μ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56672,7 +56672,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : MeasurableSpace α] (μ : MeasureTheory.Measure α) (f g : α → ℝ)\n  (hf : MeasureTheory.MemLp (fun x => ↑(f x)) ⊤ μ) (hg : MeasureTheory.MemLp (fun x => ↑(g x)) ⊤ μ)\n  (u : L2Multiplication.ComplexL2 μ),\n  (inner ℂ ((L2Multiplication.multiplicationOperator μ (MeasureTheory.MemLp.toLp (fun x => ↑(f x)) hf)) u)\n        ((L2Multiplication.multiplicationOperator μ (MeasureTheory.MemLp.toLp (fun x => ↑(g x)) hg)) u)).im =\n    0",
+    "statement": "∀ {α : Type u_1} [inst : MeasurableSpace α] (μ : MeasureTheory.Measure α) (f g : α → ℝ)\n  (hf : MeasureTheory.MemLp (fun x => ↑(f x)) ⊤ μ) (hg : MeasureTheory.MemLp (fun x => ↑(g x)) ⊤ μ)\n  (u : ↥(MeasureTheory.Lp ℂ 2 μ)),\n  (inner ℂ ((L2Multiplication.multiplicationOperator μ (MeasureTheory.MemLp.toLp (fun x => ↑(f x)) hf)) u)\n        ((L2Multiplication.multiplicationOperator μ (MeasureTheory.MemLp.toLp (fun x => ↑(g x)) hg)) u)).im =\n    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56748,7 +56748,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} [inst : MeasurableSpace α] (μ : MeasureTheory.Measure α) (f : L2Multiplication.ComplexLInf μ),\n  ‖L2Multiplication.multiplicationOperator μ f‖ ≤ ‖f‖",
+    "statement": "∀ {α : Type u_1} [inst : MeasurableSpace α] (μ : MeasureTheory.Measure α) (f : ↥(MeasureTheory.Lp ℂ ⊤ μ)),\n  ‖L2Multiplication.multiplicationOperator μ f‖ ≤ ‖f‖",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56794,7 +56794,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : MeasurableSpace α] (μ : MeasureTheory.Measure α) (f : α → ℝ)\n  (hf : MeasureTheory.MemLp (fun x => ↑(f x)) ⊤ μ) (ψ φ : L2Multiplication.ComplexL2 μ),\n  inner ℂ ((L2Multiplication.multiplicationOperator μ (MeasureTheory.MemLp.toLp (fun x => ↑(f x)) hf)) ψ) φ =\n    inner ℂ ψ ((L2Multiplication.multiplicationOperator μ (MeasureTheory.MemLp.toLp (fun x => ↑(f x)) hf)) φ)",
+    "statement": "∀ {α : Type u_1} [inst : MeasurableSpace α] (μ : MeasureTheory.Measure α) (f : α → ℝ)\n  (hf : MeasureTheory.MemLp (fun x => ↑(f x)) ⊤ μ) (ψ φ : ↥(MeasureTheory.Lp ℂ 2 μ)),\n  inner ℂ ((L2Multiplication.multiplicationOperator μ (MeasureTheory.MemLp.toLp (fun x => ↑(f x)) hf)) ψ) φ =\n    inner ℂ ψ ((L2Multiplication.multiplicationOperator μ (MeasureTheory.MemLp.toLp (fun x => ↑(f x)) hf)) φ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -81641,8 +81641,7 @@
       "Models.HolsteinPrimakoff.spinMinus_basisState",
       "Models.HolsteinPrimakoff.spinZ_basisState",
       "ScalarExchange.qCommutator_apply",
-      "SecondQuantization.Bosonic.createOccupation_apply_same",
-      "SecondQuantization.Common.linearMap_ext_basisState"
+      "SecondQuantization.Bosonic.createOccupation_apply_same"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -81694,8 +81693,7 @@
       "Models.HolsteinPrimakoff.spinPlus_basisState_of_zero",
       "Models.HolsteinPrimakoff.spinZ_basisState",
       "ScalarExchange.qCommutator_apply",
-      "SecondQuantization.Bosonic.removeOccupation_apply_same",
-      "SecondQuantization.Common.linearMap_ext_basisState"
+      "SecondQuantization.Bosonic.removeOccupation_apply_same"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -212980,7 +212978,6 @@
       "ScalarExchange.qCommutator_eq",
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
       "SecondQuantization.Bosonic.create_annihilate_basisState_same",
-      "SecondQuantization.Common.linearMap_ext_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders"
     ],
     "crossModuleDirectWrapper": false,
@@ -213436,7 +213433,6 @@
       "SecondQuantization.Bosonic.completedAnnihilate_basisState",
       "SecondQuantization.Common.algebraicToCompleted_basisState",
       "SecondQuantization.Common.completedBasisState_mem_completedDiagonalDomain",
-      "SecondQuantization.Common.linearMap_ext_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder.0.SecondQuantization.Bosonic.core_basis"
     ],
     "crossModuleDirectWrapper": false,
@@ -213976,7 +213972,6 @@
       "SecondQuantization.Bosonic.create_basisState_eq",
       "SecondQuantization.Common.algebraicToCompleted_basisState",
       "SecondQuantization.Common.completedBasisState_mem_completedDiagonalDomain",
-      "SecondQuantization.Common.linearMap_ext_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder.0.SecondQuantization.Bosonic.core_basis"
     ],
     "crossModuleDirectWrapper": false,
@@ -218167,8 +218162,7 @@
     ],
     "dependencies": [
       "Finsupp.diagonalOperator_single",
-      "SecondQuantization.Bosonic.numberOperator_basisState",
-      "SecondQuantization.Common.linearMap_ext_basisState"
+      "SecondQuantization.Bosonic.numberOperator_basisState"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -218810,7 +218804,6 @@
       "SecondQuantization.Bosonic.polynomialEquiv_basisState",
       "SecondQuantization.Bosonic.removeOccupation_apply_same",
       "SecondQuantization.Bosonic.sqrt_natCast_mul_self",
-      "SecondQuantization.Common.linearMap_ext_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial.0.SecondQuantization.Bosonic.weight_step"
     ],
     "crossModuleDirectWrapper": false,
@@ -218922,7 +218915,6 @@
     "dependencies": [
       "SecondQuantization.Bosonic.create_basisState_eq",
       "SecondQuantization.Bosonic.polynomialEquiv_basisState",
-      "SecondQuantization.Common.linearMap_ext_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial.0.SecondQuantization.Bosonic.weight_step"
     ],
     "crossModuleDirectWrapper": false,
@@ -232357,91 +232349,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
-    "statement": "∀ {Config : Type u_1} {W : Type u_2} [inst : AddCommGroup W] [inst_1 : _root_.Module ℂ W]\n  {f g : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] W},\n  (∀ (c : Config), f (SecondQuantization.Common.basisState c) = g (SecondQuantization.Common.basisState c)) → f = g",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.linearMap_ext_basisState",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 6,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Two linear maps out of `AlgebraicFock Config` into any complex module that agree on every basis\nstate are equal.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Models.HolsteinPrimakoff.comm_spinZ_spinMinus",
-      "Models.HolsteinPrimakoff.comm_spinZ_spinPlus",
-      "SecondQuantization.Bosonic.comm_annihilate_create",
-      "SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore",
-      "SecondQuantization.Bosonic.completedCreate_comp_algebraicCore",
-      "SecondQuantization.Bosonic.numberOperator_eq_diagonalOperator",
-      "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
-      "SecondQuantization.Bosonic.polynomialEquiv_create",
-      "SecondQuantization.Common.matrixCoeff_ext",
-      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_annihilateDual",
-      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator",
-      "SecondQuantization.Fermionic.AlgebraicFock.occupationEquiv_create",
-      "SecondQuantization.Fermionic.completedAnnihilate_comp_algebraicToCompleted",
-      "SecondQuantization.Fermionic.completedCreate_comp_algebraicToCompleted",
-      "SecondQuantization.Fermionic.create_comp_annihilate_eq_numberOperator"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Models.HolsteinPrimakoff.comm_spinZ_spinMinus",
-      "Models.HolsteinPrimakoff.comm_spinZ_spinPlus",
-      "SecondQuantization.Bosonic.comm_annihilate_create",
-      "SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore",
-      "SecondQuantization.Bosonic.completedCreate_comp_algebraicCore",
-      "SecondQuantization.Bosonic.numberOperator_eq_diagonalOperator",
-      "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
-      "SecondQuantization.Bosonic.polynomialEquiv_create",
-      "SecondQuantization.Common.matrixCoeff_ext",
-      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_annihilateDual",
-      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator",
-      "SecondQuantization.Fermionic.AlgebraicFock.occupationEquiv_create",
-      "SecondQuantization.Fermionic.completedAnnihilate_comp_algebraicToCompleted",
-      "SecondQuantization.Fermionic.completedCreate_comp_algebraicToCompleted",
-      "SecondQuantization.Fermionic.create_comp_annihilate_eq_numberOperator"
-    ],
-    "compiledConsumerCount": 15,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": true,
     "statement": "∀ {Config : Type u_1} (m n : Config)\n  (A : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.matrixCoeffLinear m n) A = SecondQuantization.Common.matrixCoeff A m n",
     "standardAxioms": [
@@ -232809,9 +232716,7 @@
       "SecondQuantization.Common.operatorIntervalIntegral_add",
       "SecondQuantization.Common.operatorIntervalIntegral_smul"
     ],
-    "dependencies": [
-      "SecondQuantization.Common.linearMap_ext_basisState"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -238852,7 +238757,6 @@
       "SecondQuantization.Fermionic.anticomm_annihilate_create"
     ],
     "dependencies": [
-      "SecondQuantization.Common.linearMap_ext_basisState",
       "SecondQuantization.Fermionic.AlgebraicFock.occupationEquiv_basisState",
       "SecondQuantization.Fermionic.AlgebraicFock.occupationEquiv_occupationConjugate_apply",
       "SecondQuantization.Fermionic.annihilate_basisState_eq",
@@ -239036,7 +238940,6 @@
     ],
     "dependencies": [
       "Finsupp.diagonalOperator_single",
-      "SecondQuantization.Common.linearMap_ext_basisState",
       "SecondQuantization.Fermionic.AlgebraicFock.create_exteriorBasis_of_lt",
       "SecondQuantization.Fermionic.AlgebraicFock.dGamma_oneParticle_mul",
       "SecondQuantization.Fermionic.AlgebraicFock.dGamma_vacuum",
@@ -239414,7 +239317,6 @@
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_create"
     ],
     "dependencies": [
-      "SecondQuantization.Common.linearMap_ext_basisState",
       "SecondQuantization.Fermionic.AlgebraicFock.occupationEquiv_basisState",
       "SecondQuantization.Fermionic.create_basisState_eq",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationEquivalence.0.SecondQuantization.Fermionic.AlgebraicFock.create_exteriorBasis"
@@ -251353,7 +251255,6 @@
     ],
     "dependencies": [
       "SecondQuantization.Common.algebraicToCompleted_basisState",
-      "SecondQuantization.Common.linearMap_ext_basisState",
       "SecondQuantization.Fermionic.annihilate_basisState_eq",
       "SecondQuantization.Fermionic.completedAnnihilate_basisState"
     ],
@@ -251957,7 +251858,6 @@
     ],
     "dependencies": [
       "SecondQuantization.Common.algebraicToCompleted_basisState",
-      "SecondQuantization.Common.linearMap_ext_basisState",
       "SecondQuantization.Fermionic.completedCreate_basisState",
       "SecondQuantization.Fermionic.create_basisState_eq"
     ],
@@ -254488,7 +254388,6 @@
     ],
     "dependencies": [
       "ScalarExchange.qCommutator_apply",
-      "SecondQuantization.Common.linearMap_ext_basisState",
       "SecondQuantization.Fermionic.annihilate_basisState_of_not_mem",
       "SecondQuantization.Fermionic.anticomm_annihilate_create",
       "SecondQuantization.Fermionic.create_basisState_of_mem",
@@ -276458,7 +276357,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m : ℕ} (e : Combinatorics.SideSplitting m) {P : Combinatorics.Pairing m},\n  ¬Combinatorics.Pairing.IsBipartite e P → ∃ i i', (e (Sum.inl i), e (Sum.inl i')) ∈ Combinatorics.PairingOn.pairs P",
+    "statement": "∀ {m : ℕ} (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) {P : Combinatorics.Pairing m},\n  ¬Combinatorics.Pairing.IsBipartite e P → ∃ i i', (e (Sum.inl i), e (Sum.inl i')) ∈ Combinatorics.PairingOn.pairs P",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -276520,7 +276419,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m : ℕ} (e : Combinatorics.SideSplitting m) (σ : Equiv.Perm (Fin m)),\n  (-1) ^ Combinatorics.PairingOn.crossingCount (Combinatorics.sidePairing✝ e σ) =\n    Equiv.Perm.sign (Combinatorics.sideListingPerm✝ e (Equiv.refl (Fin m))) *\n        (-1) ^ Combinatorics.sideReversedCount✝ e σ *\n      Equiv.Perm.sign σ",
+    "statement": "∀ {m : ℕ} (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) (σ : Equiv.Perm (Fin m)),\n  (-1) ^ Combinatorics.PairingOn.crossingCount (Combinatorics.sidePairing✝ e σ) =\n    Equiv.Perm.sign (Combinatorics.sideListingPerm✝ e (Equiv.refl (Fin m))) *\n        (-1) ^ Combinatorics.sideReversedCount✝ e σ *\n      Equiv.Perm.sign σ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -276573,7 +276472,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m : ℕ} {R : Type u_1} [inst : CommSemiring R] (ζ : R),\n  ζ * ζ = 1 →\n    ∀ (e : Combinatorics.SideSplitting m) (σ : Equiv.Perm (Fin m)),\n      ζ ^ Combinatorics.PairingOn.crossingCount (Combinatorics.sidePairing✝ e σ) =\n        Combinatorics.sideSplittingWeight ζ e * ζ ^ Combinatorics.sideReversedCount✝ e σ *\n          ζ ^ (Combinatorics.transpositionGenerators (Fin m)).wordLength σ",
+    "statement": "∀ {m : ℕ} {R : Type u_1} [inst : CommSemiring R] (ζ : R),\n  ζ * ζ = 1 →\n    ∀ (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) (σ : Equiv.Perm (Fin m)),\n      ζ ^ Combinatorics.PairingOn.crossingCount (Combinatorics.sidePairing✝ e σ) =\n        Combinatorics.sideSplittingWeight ζ e * ζ ^ Combinatorics.sideReversedCount✝ e σ *\n          ζ ^ (Combinatorics.transpositionGenerators (Fin m)).wordLength σ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -276635,7 +276534,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m : ℕ} {R : Type u_1} [inst : CommSemiring R] (ζ : R) (e : Combinatorics.SideSplitting m)\n  (pv : Fin (2 * m) → Fin (2 * m) → R) (σ : Equiv.Perm (Fin m)),\n  ζ ^ Combinatorics.sideReversedCount✝ e σ *\n      ∏ pr ∈ Combinatorics.PairingOn.pairs (Combinatorics.sidePairing✝ e σ), pv pr.1 pr.2 =\n    ∏ i, Combinatorics.exchangeMatrix ζ e pv i (σ i)",
+    "statement": "∀ {m : ℕ} {R : Type u_1} [inst : CommSemiring R] (ζ : R) (e : Fin m ⊕ Fin m ≃ Fin (2 * m))\n  (pv : Fin (2 * m) → Fin (2 * m) → R) (σ : Equiv.Perm (Fin m)),\n  ζ ^ Combinatorics.sideReversedCount✝ e σ *\n      ∏ pr ∈ Combinatorics.PairingOn.pairs (Combinatorics.sidePairing✝ e σ), pv pr.1 pr.2 =\n    ∏ i, Combinatorics.exchangeMatrix ζ e pv i (σ i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -276689,7 +276588,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m : ℕ} (e : Combinatorics.SideSplitting m), Function.Injective (Combinatorics.sidePairing✝ e)",
+    "statement": "∀ {m : ℕ} (e : Fin m ⊕ Fin m ≃ Fin (2 * m)), Function.Injective (Combinatorics.sidePairing✝ e)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -276741,7 +276640,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m : ℕ} (e : Combinatorics.SideSplitting m) {P : Combinatorics.Pairing m},\n  Combinatorics.Pairing.IsBipartite e P → P ∈ Set.range (Combinatorics.sidePairing✝ e)",
+    "statement": "∀ {m : ℕ} (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) {P : Combinatorics.Pairing m},\n  Combinatorics.Pairing.IsBipartite e P → P ∈ Set.range (Combinatorics.sidePairing✝ e)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -276805,7 +276704,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m : ℕ} (e : Combinatorics.SideSplitting m) (σ : Equiv.Perm (Fin m)) (i : Fin m),\n  (Combinatorics.sidePairing✝ e σ).partner (e (Sum.inl i)) = e (Sum.inr (σ i))",
+    "statement": "∀ {m : ℕ} (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) (σ : Equiv.Perm (Fin m)) (i : Fin m),\n  (Combinatorics.sidePairing✝ e σ).partner (e (Sum.inl i)) = e (Sum.inr (σ i))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -280034,7 +279933,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : MeasurableSpace α] (μ : MeasureTheory.Measure α) (f : L2Multiplication.ComplexLInf μ)\n  (ψ : L2Multiplication.ComplexL2 μ), ↑↑((L2Multiplication.multiplicationOperator μ f) ψ) =ᵐ[μ] fun x => ↑↑f x * ↑↑ψ x",
+    "statement": "∀ {α : Type u_1} [inst : MeasurableSpace α] (μ : MeasureTheory.Measure α) (f : ↥(MeasureTheory.Lp ℂ ⊤ μ))\n  (ψ : ↥(MeasureTheory.Lp ℂ 2 μ)), ↑↑((L2Multiplication.multiplicationOperator μ f) ψ) =ᵐ[μ] fun x => ↑↑f x * ↑↑ψ x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
