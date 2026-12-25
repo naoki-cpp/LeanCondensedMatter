@@ -565,7 +565,7 @@ theorem sum_eq_momentFromCumulant [Fintype Label] [∀ a, Fintype (Leg a)]
     (S : Finset α) :
     (∑ d : VertexDiagram Leg S, w d) = Finpartition.momentFromCumulant (connectedSum w) S := by
   exact @ConnectedDecomposition.sum_eq_momentFromCumulant _ _ _ _
-    (connectedDecomposition (α := α) Leg) S (inferInstanceAs (Fintype (VertexDiagram Leg S)))
+    (connectedDecomposition (α := α) Leg) S (inferInstance : Fintype (VertexDiagram Leg S))
     w (fun d => w d.1) (fun d => h d)
 
 /-- Labelled diagrams with one leg on the left and `2 * r` on the right.
