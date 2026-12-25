@@ -5,6 +5,7 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Vacuum
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing

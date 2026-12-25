@@ -311,7 +311,10 @@ The stable order used in the diagrams does not perform symmetric averaging.
 
 In [VacuumDecomposition](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VacuumDecomposition.lean),
 an interaction vertex is externally supported exactly when it is reachable from an
-external vertex in the vertex graph. The interaction support is the general
+external vertex in the vertex graph. [Mixed-order vacuum splitting](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/MixedTimePairing/Vacuum.lean)
+preserves order within both sectors for any linearly ordered timestamps. The even widths
+of the complementary vertices make the inter-sector inversion count even.
+The interaction support is the general
 marked-graph construction `G.reachableSupport Sum.inl Sum.inr`. Paired legs have
 reachable incident vertices, so a support split is partner-invariant without a valence assumption.
 `G.componentPartitionAlong Sum.inl` pulls back full-graph reachability, retaining
