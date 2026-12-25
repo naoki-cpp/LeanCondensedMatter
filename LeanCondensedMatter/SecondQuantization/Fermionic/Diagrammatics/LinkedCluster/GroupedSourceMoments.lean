@@ -198,8 +198,8 @@ theorem coeff_groupedSourceCumulant_eq_sum_preconnected
       simp only [Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
       have hc := d.1.1.vertexGraph.map_inl_preconnected_iff_connectedOver group hs d.2
       by_cases h : πd d ⊔ ρ = ⊤
-      · rw [if_pos h, if_pos (hc.mpr h)]
-      · rw [if_neg h, if_neg (mt hc.mp h)]
+      · rw [ite_eq_left h, ite_eq_left (hc.mpr h)]
+      · rw [ite_eq_right h, ite_eq_right (mt hc.mp h)]
 
 open Classical in
 /-- The ordinary cumulant of the physical, vacuum-normalized source moments
