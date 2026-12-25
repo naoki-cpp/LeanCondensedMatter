@@ -208,6 +208,57 @@
     "reviewFindings": []
   },
   {
+    "terminal": false,
+    "statement": "∀ {G : Type u_1} [inst : AddMonoid G] [inst_1 : MeasurableSpace G] {μ : MeasureTheory.Measure G} (χ : AddChar G ℂ)\n  (K : G → ℂ) (x : G), ∫ (y : G), K y * χ (x + y) ∂μ = (∫ (y : G), K y * χ y ∂μ) * χ x",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AddChar.integral_mul_translate",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.Character",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "A character diagonalizes weighted translation averages for any measure.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "AngularHarmonics.integral_mul_fourier_translate"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "AngularHarmonics.integral_mul_fourier_translate"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": true,
     "statement": "∀ {G : Type u_1} {ι : Type u_2} [inst : AddCommGroup G] [inst_1 : Fintype G] (χ : ι → AddChar G ℂ),\n  Function.Injective χ → Orthonormal ℂ fun q => WithLp.toLp 2 fun j => (↑√↑(Fintype.card G))⁻¹ * (χ q) j",
     "standardAxioms": [
@@ -1841,6 +1892,106 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (f : ℝ → ℝ), ↑(AngularHarmonics.circleMean f) = fourierCoeffOn Real.two_pi_pos (fun θ => ↑(f θ)) 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.circleMean_eq_fourierCoeffOn_zero",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.Character",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The mean is the constant Fourier coefficient of the interval representative.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.circleCollision_fourier"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.circleCollision_fourier"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (f : AddCircle (2 * Real.pi) → ℝ),\n  (AngularHarmonics.circleMean fun θ => f ↑θ) = ∫ (θ : AddCircle (2 * Real.pi)), f θ ∂AddCircle.haarAddCircle",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.circleMean_eq_integral_haarAddCircle",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.Character",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The interval mean of a circle function is its normalized Haar integral.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "AngularHarmonics.instFactLtRealOfNatHMulPi_leanCondensedMatter"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ (a b : ℝ) {f g : ℝ → ℝ},\n  IntervalIntegrable f MeasureTheory.volume 0 (2 * Real.pi) →\n    IntervalIntegrable g MeasureTheory.volume 0 (2 * Real.pi) →\n      (AngularHarmonics.circleMean fun θ => a * f θ + b * g θ) =\n        a * AngularHarmonics.circleMean f + b * AngularHarmonics.circleMean g",
     "standardAxioms": [
       "Classical.choice",
@@ -1883,22 +2034,18 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.circleCollision_eq_gain_sub",
-      "QuantumTheory.Transport.circleCollision_harmonic",
       "QuantumTheory.Transport.circleMean_mul_circleCollision_eq",
-      "QuantumTheory.Transport.uniformCircleDensityResponse_realization",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircle.0.QuantumTheory.Transport.circleHarmonicRate_eq_mean_sub_cos"
+      "QuantumTheory.Transport.uniformCircleDensityResponse_realization"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.circleCollision_eq_gain_sub",
-      "QuantumTheory.Transport.circleCollision_harmonic",
       "QuantumTheory.Transport.circleMean_mul_circleCollision_eq",
-      "QuantumTheory.Transport.uniformCircleDensityResponse_realization",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircle.0.QuantumTheory.Transport.circleHarmonicRate_eq_mean_sub_cos"
+      "QuantumTheory.Transport.uniformCircleDensityResponse_realization"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2100,6 +2247,69 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (W : ℝ → ℝ),\n  IntervalIntegrable W MeasureTheory.volume 0 (2 * Real.pi) →\n    ∀ (n : ℤ) (x : ℝ) (L : ℂ →L[ℝ] ℝ),\n      (AngularHarmonics.circleMean fun y => W y * L ((fourier n) ↑(x + y))) =\n        L (fourierCoeffOn Real.two_pi_pos (fun y => ↑(W y)) (-n) * (fourier n) ↑x)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.circleMean_mul_fourier_translate",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.Character",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hW",
+        "index": 1,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Real projections of a translated mode include both cosine and sine responses.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.circleCollision_fourier"
+    ],
+    "dependencies": [
+      "AngularHarmonics.fourier_two_pi_apply",
+      "AngularHarmonics.integral_mul_fourier_translate"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.circleCollision_fourier"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ (a b c : ℝ), (AngularHarmonics.circleMean fun θ => a + b * Real.cos θ + c * Real.cos θ ^ 2) = a + c / 2",
     "standardAxioms": [
       "Classical.choice",
@@ -2128,9 +2338,7 @@
       "AngularHarmonics.circleMean_mul_affineCosine",
       "AngularHarmonics.circleMean_mul_cos_sq"
     ],
-    "dependencies": [
-      "AngularHarmonics.integral_quadratic_cos_zero_two_pi"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -2267,6 +2475,60 @@
       "QuantumTheory.Transport.circleMean_mul_circleCollision_eq"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (n : ℤ) (x : ℝ), (fourier n) ↑x = Complex.exp (↑(↑n * x) * Complex.I)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.fourier_two_pi_apply",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.Character",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "On the full turn the Fourier character has angular frequency exactly `n`.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "AngularHarmonics.circleMean_mul_fourier_translate",
+      "QuantumTheory.Transport.circleCollision_fourier",
+      "QuantumTheory.Transport.circleCollision_harmonic",
+      "QuantumTheory.Transport.circleHarmonicRate_eq_fourierCoeffOn"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "AngularHarmonics.circleMean_mul_fourier_translate",
+      "QuantumTheory.Transport.circleCollision_fourier",
+      "QuantumTheory.Transport.circleCollision_harmonic",
+      "QuantumTheory.Transport.circleHarmonicRate_eq_fourierCoeffOn"
+    ],
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2655,6 +2917,67 @@
   },
   {
     "terminal": false,
+    "statement": "Fact (0 < 2 * Real.pi)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "replacement"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.instFactLtRealOfNatHMulPi_leanCondensedMatter",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.Character",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "AngularHarmonics.circleMean_eq_integral_haarAddCircle"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "AngularHarmonics.circleMean_eq_integral_haarAddCircle"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [
+      "Real.Angle.instCircularOrder._proof_9"
+    ],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": [
+      {
+        "name": "Real.Angle.instCircularOrder._proof_9",
+        "relation": "definitional",
+        "scope": "mathlib",
+        "evidence": "boundedSearch"
+      }
+    ]
+  },
+  {
+    "terminal": false,
     "statement": "∀ {𝕜 : Type u_1} [inst : RCLike 𝕜] (f : ℝ → 𝕜),\n  (∀ (θ : ℝ), f (2 * Real.pi - θ) = -f θ) → ∫ (θ : ℝ) in 0..2 * Real.pi, f θ = 0",
     "standardAxioms": [
       "Classical.choice",
@@ -2713,8 +3036,8 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
-    "statement": "∀ (a b c : ℝ), ∫ (θ : ℝ) in 0..2 * Real.pi, a + b * Real.cos θ + c * Real.cos θ ^ 2 = 2 * Real.pi * a + Real.pi * c",
+    "terminal": true,
+    "statement": "∀ {a b : ℝ} (hab : a < b) (K : ℝ → ℂ),\n  IntervalIntegrable K MeasureTheory.volume a b →\n    ∀ (s : Finset ℤ) (c : ℤ → ℂ) (x : ℝ),\n      (1 / (b - a)) • ∫ (y : ℝ) in a..b, K y * ∑ n ∈ s, (fourier n) ↑(x + y) * c n =\n        ∑ n ∈ s, fourierCoeffOn hab K (-n) * (fourier n) ↑x * c n",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2723,33 +3046,109 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "terminal",
+      "priorityTerminal"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "AngularHarmonics.integral_quadratic_cos_zero_two_pi",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
-    "hypotheses": [],
+    "name": "AngularHarmonics.integral_mul_fourier_sum_translate",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.Character",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hab",
+        "index": 2,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hK",
+        "index": 4,
+        "implicit": false
+      }
+    ],
     "externalAxioms": [],
-    "docString": "Full-angle integral of a real quadratic polynomial in the first cosine harmonic.",
+    "docString": "Every finite trigonometric polynomial is transformed mode by mode, with no\ndegree bound. Both signs of the frequency and the constant mode are allowed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "AngularHarmonics.integral_mul_fourier_translate"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {a b : ℝ} (hab : a < b) (K : ℝ → ℂ) (n : ℤ) (x : ℝ),\n  (1 / (b - a)) • ∫ (y : ℝ) in a..b, K y * (fourier n) ↑(x + y) = fourierCoeffOn hab K (-n) * (fourier n) ↑x",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.integral_mul_fourier_translate",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.Character",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hab",
+        "index": 2,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Positive translations act on mode `n` by the coefficient at `-n`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "AngularHarmonics.circleMean_quadraticCosine"
+      "AngularHarmonics.circleMean_mul_fourier_translate",
+      "AngularHarmonics.integral_mul_fourier_sum_translate"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "AddChar.integral_mul_translate"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "AngularHarmonics.circleMean_quadraticCosine"
+      "AngularHarmonics.circleMean_mul_fourier_translate",
+      "AngularHarmonics.integral_mul_fourier_sum_translate"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -141804,8 +142203,7 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight",
       "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_pos",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_eq"
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight"
     ],
     "dependencies": [
       "AngularHarmonics.circleMean_affineCosine"
@@ -141815,10 +142213,9 @@
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight",
       "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_pos",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_eq"
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -141990,9 +142387,7 @@
       "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight"
     ],
     "dependencies": [
-      "AngularHarmonics.circleMean_mul_affineCosine",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq",
-      "QuantumTheory.Transport.circleTransportRate_eq_mean_sub_cos"
+      "AngularHarmonics.circleMean_mul_affineCosine"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -183659,7 +184054,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (W f : ℝ → ℝ),\n  Continuous W →\n    Continuous f →\n      ∀ (φ : ℝ),\n        QuantumTheory.Transport.circleCollision W f φ =\n          QuantumTheory.Transport.circleGain W f φ - AngularHarmonics.circleMean W * f φ",
+    "statement": "∀ (W f : ℝ → ℝ),\n  IntervalIntegrable W MeasureTheory.volume 0 (2 * Real.pi) →\n    Continuous f →\n      ∀ (φ : ℝ),\n        QuantumTheory.Transport.circleCollision W f φ =\n          QuantumTheory.Transport.circleGain W f φ - AngularHarmonics.circleMean W * f φ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -183701,7 +184096,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.circleCollision_eq_neg_source_iff_gain_fixedPoint",
-      "QuantumTheory.Transport.circleCollision_harmonic",
+      "QuantumTheory.Transport.circleCollision_fourier",
       "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleCollision_uniform"
     ],
     "dependencies": [
@@ -183711,7 +184106,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.circleCollision_eq_neg_source_iff_gain_fixedPoint",
-      "QuantumTheory.Transport.circleCollision_harmonic",
+      "QuantumTheory.Transport.circleCollision_fourier",
       "_private.LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion.0.QuantumTheory.Transport.circleCollision_uniform"
     ],
     "compiledConsumerCount": 3,
@@ -183803,7 +184198,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (W : ℝ → ℝ),\n  Continuous W →\n    (∀ (θ : ℝ), W (2 * Real.pi - θ) = W θ) →\n      ∀ (a b φ : ℝ),\n        QuantumTheory.Transport.circleCollision W (fun θ => a * Real.cos θ + b * Real.sin θ) φ =\n          -QuantumTheory.Transport.circleTransportRate W * (a * Real.cos φ + b * Real.sin φ)",
+    "statement": "∀ (W : ℝ → ℝ),\n  IntervalIntegrable W MeasureTheory.volume 0 (2 * Real.pi) →\n    ∀ (n : ℤ) (L : ℂ →L[ℝ] ℝ) (φ : ℝ),\n      QuantumTheory.Transport.circleCollision W (fun θ => L ((fourier n) ↑θ)) φ =\n        L\n          ((fourierCoeffOn Real.two_pi_pos (fun θ => ↑(W θ)) (-n) -\n              fourierCoeffOn Real.two_pi_pos (fun θ => ↑(W θ)) 0) *\n            (fourier n) ↑φ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -183812,17 +184207,14 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Transport.circleCollision_firstHarmonic",
+    "name": "QuantumTheory.Transport.circleCollision_fourier",
     "module": "LeanCondensedMatter.Transport.Analysis.FermiCircle",
     "hypotheses": [
       {
@@ -183832,33 +184224,29 @@
         "name": "hW",
         "index": 1,
         "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hsym",
-        "index": 2,
-        "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "For a reflection-symmetric differential scattering kernel, every first\nangular harmonic is an eigenmode with eigenvalue minus the transport rate.",
+    "docString": "On each real projection of a character, the collision operator acts by the\ncomplex gain-minus-loss multiplier. The positive angular shift selects index `-n`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.circleCollision_stationary_electricField"
+      "QuantumTheory.Transport.circleCollision_harmonic",
+      "QuantumTheory.Transport.circleHarmonicRate_eq_fourierCoeffOn"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.circleCollision_harmonic",
-      "QuantumTheory.Transport.circleHarmonicRate_one"
+      "AngularHarmonics.circleMean_eq_fourierCoeffOn_zero",
+      "AngularHarmonics.circleMean_mul_fourier_translate",
+      "AngularHarmonics.fourier_two_pi_apply",
+      "QuantumTheory.Transport.circleCollision_eq_gain_sub"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.circleCollision_stationary_electricField"
+      "QuantumTheory.Transport.circleCollision_harmonic",
+      "QuantumTheory.Transport.circleHarmonicRate_eq_fourierCoeffOn"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -183874,7 +184262,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (W : ℝ → ℝ),\n  Continuous W →\n    (∀ (θ : ℝ), W (2 * Real.pi - θ) = W θ) →\n      ∀ (n : ℤ) (a b φ : ℝ),\n        QuantumTheory.Transport.circleCollision W (fun θ => a * Real.cos (↑n * θ) + b * Real.sin (↑n * θ)) φ =\n          -QuantumTheory.Transport.circleHarmonicRate W n * (a * Real.cos (↑n * φ) + b * Real.sin (↑n * φ))",
+    "statement": "∀ (W : ℝ → ℝ),\n  IntervalIntegrable W MeasureTheory.volume 0 (2 * Real.pi) →\n    (∀ (θ : ℝ), W (2 * Real.pi - θ) = W θ) →\n      ∀ (n : ℤ) (a b φ : ℝ),\n        QuantumTheory.Transport.circleCollision W (fun θ => a * Real.cos (↑n * θ) + b * Real.sin (↑n * θ)) φ =\n          -QuantumTheory.Transport.circleHarmonicRate W n * (a * Real.cos (↑n * φ) + b * Real.sin (↑n * φ))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -183882,18 +184270,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "QuantumTheory.Transport.circleCollision_harmonic",
-      "QuantumTheory.Transport.circleCollision_firstHarmonic",
-      "QuantumTheory.Transport.circleCollision_stationary_electricField",
-      "QuantumTheory.Models.MassiveDirac.stationaryBornFermiCircle_current_eq"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -183924,18 +184306,18 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.circleCollision_firstHarmonic"
+      "QuantumTheory.Transport.circleCollision_stationary_electricField"
     ],
     "dependencies": [
-      "AngularHarmonics.circleMean_linearCombination",
+      "AngularHarmonics.fourier_two_pi_apply",
       "AngularHarmonics.integral_fullPeriod_eq_zero_of_reflection_neg",
-      "QuantumTheory.Transport.circleCollision_eq_gain_sub",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircle.0.QuantumTheory.Transport.circleHarmonicRate_eq_mean_sub_cos"
+      "QuantumTheory.Transport.circleCollision_fourier",
+      "QuantumTheory.Transport.circleHarmonicRate_eq_fourierCoeffOn"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.circleCollision_firstHarmonic"
+      "QuantumTheory.Transport.circleCollision_stationary_electricField"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -183953,7 +184335,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (W : ℝ → ℝ),\n  Continuous W →\n    (∀ (θ : ℝ), W (2 * Real.pi - θ) = W θ) →\n      ∀ (prefactor charge field speed : ℝ) (τ : QuantumTheory.Transport.PositiveTransportLifetime),\n        prefactor * QuantumTheory.Transport.circleTransportRate W * τ.lifetime = 1 →\n          ∀ (φ : ℝ),\n            prefactor *\n                QuantumTheory.Transport.circleCollision W (fun θ => charge * field * speed * τ.lifetime * Real.cos θ)\n                  φ =\n              -(charge * field * speed * Real.cos φ)",
+    "statement": "∀ (W : ℝ → ℝ),\n  Continuous W →\n    (∀ (θ : ℝ), W (2 * Real.pi - θ) = W θ) →\n      ∀ (prefactor charge field speed : ℝ) (τ : QuantumTheory.Transport.PositiveTransportLifetime),\n        prefactor * QuantumTheory.Transport.circleHarmonicRate W 1 * τ.lifetime = 1 →\n          ∀ (φ : ℝ),\n            prefactor *\n                QuantumTheory.Transport.circleCollision W (fun θ => charge * field * speed * τ.lifetime * Real.cos θ)\n                  φ =\n              -(charge * field * speed * Real.cos φ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -184008,7 +184390,7 @@
       "QuantumTheory.Models.MassiveDirac.stationaryBornFermiCircle_current_eq"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.circleCollision_firstHarmonic"
+      "QuantumTheory.Transport.circleCollision_harmonic"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -184031,6 +184413,75 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (W : ℝ → ℝ),\n  IntervalIntegrable W MeasureTheory.volume 0 (2 * Real.pi) →\n    ∀ (n : ℤ),\n      QuantumTheory.Transport.circleHarmonicRate W n =\n        (fourierCoeffOn Real.two_pi_pos (fun θ => ↑(W θ)) 0 - fourierCoeffOn Real.two_pi_pos (fun θ => ↑(W θ)) (-n)).re",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "QuantumTheory.Transport.circleHarmonicRate_eq_fourierCoeffOn",
+      "QuantumTheory.Transport.circleCollision_harmonic",
+      "QuantumTheory.Transport.circleCollision_stationary_electricField",
+      "QuantumTheory.Models.MassiveDirac.stationaryBornFermiCircle_current_eq"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.circleHarmonicRate_eq_fourierCoeffOn",
+    "module": "LeanCondensedMatter.Transport.Analysis.FermiCircle",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hW",
+        "index": 1,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The relaxation rate is the real part of the loss-minus-gain multiplier.\nThe kernel is sampled on one turn and need not be reflection symmetric.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.circleCollision_harmonic"
+    ],
+    "dependencies": [
+      "AngularHarmonics.fourier_two_pi_apply",
+      "QuantumTheory.Transport.circleCollision_fourier"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.circleCollision_harmonic"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
     "statement": "∀ (W : ℝ → ℝ) (n : ℤ), (∀ θ ∈ Set.Icc 0 (2 * Real.pi), 0 ≤ W θ) → 0 ≤ QuantumTheory.Transport.circleHarmonicRate W n",
     "standardAxioms": [
       "Classical.choice",
@@ -184040,11 +184491,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "terminal",
+      "priorityTerminal"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -184066,68 +184517,12 @@
     "docString": "A nonnegative differential scattering kernel has nonnegative harmonic\nloss rates. This uses no reflection assumption.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.circleTransportRate_nonneg"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.circleTransportRate_nonneg"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (W : ℝ → ℝ), QuantumTheory.Transport.circleHarmonicRate W 1 = QuantumTheory.Transport.circleTransportRate W",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.circleHarmonicRate_one",
-    "module": "LeanCondensedMatter.Transport.Analysis.FermiCircle",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The general harmonic rate recovers the existing transport rate.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.circleCollision_firstHarmonic",
-      "QuantumTheory.Transport.circleTransportRate_eq_mean_sub_cos",
-      "QuantumTheory.Transport.circleTransportRate_nonneg"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.circleCollision_firstHarmonic",
-      "QuantumTheory.Transport.circleTransportRate_eq_mean_sub_cos",
-      "QuantumTheory.Transport.circleTransportRate_nonneg"
-    ],
-    "compiledConsumerCount": 3,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -184478,128 +184873,6 @@
       "QuantumTheory.Transport.uniformCircleDensityResponse_realization"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (W : ℝ → ℝ),\n  Continuous W →\n    QuantumTheory.Transport.circleTransportRate W =\n      AngularHarmonics.circleMean W - AngularHarmonics.circleMean fun θ => W θ * Real.cos θ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.circleTransportRate_eq_mean_sub_cos",
-    "module": "LeanCondensedMatter.Transport.Analysis.FermiCircle",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hW",
-        "index": 1,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The transport rate is the total angular loss rate minus the first\ncosine gain moment.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_eq"
-    ],
-    "dependencies": [
-      "QuantumTheory.Transport.circleHarmonicRate_one",
-      "_private.LeanCondensedMatter.Transport.Analysis.FermiCircle.0.QuantumTheory.Transport.circleHarmonicRate_eq_mean_sub_cos"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_eq"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (W : ℝ → ℝ), (∀ θ ∈ Set.Icc 0 (2 * Real.pi), 0 ≤ W θ) → 0 ≤ QuantumTheory.Transport.circleTransportRate W",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.circleTransportRate_nonneg",
-    "module": "LeanCondensedMatter.Transport.Analysis.FermiCircle",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hW",
-        "index": 1,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Nonnegative differential scattering weights give a nonnegative rate.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Transport.circleHarmonicRate_nonneg",
-      "QuantumTheory.Transport.circleHarmonicRate_one"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -315170,67 +315443,6 @@
       "QuantumTheory.Transport.integral_norm_sq_finiteCutoffMomentumPolarInverseFourier"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (W : ℝ → ℝ),\n  Continuous W →\n    ∀ (n : ℤ),\n      QuantumTheory.Transport.circleHarmonicRate W n =\n        AngularHarmonics.circleMean W - AngularHarmonics.circleMean fun θ => W θ * Real.cos (↑n * θ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Analysis.FermiCircle.0.QuantumTheory.Transport.circleHarmonicRate_eq_mean_sub_cos",
-    "module": "LeanCondensedMatter.Transport.Analysis.FermiCircle",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hW",
-        "index": 1,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.circleCollision_harmonic",
-      "QuantumTheory.Transport.circleTransportRate_eq_mean_sub_cos"
-    ],
-    "dependencies": [
-      "AngularHarmonics.circleMean_linearCombination"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.circleCollision_harmonic",
-      "QuantumTheory.Transport.circleTransportRate_eq_mean_sub_cos"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

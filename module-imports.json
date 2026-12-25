@@ -343,6 +343,14 @@
       "externalImportCount": 7
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.Fourier.Character",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/Character.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.CircleMean"
+      ],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.CircleMean",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/CircleMean.lean",
       "imports": [],
@@ -538,6 +546,7 @@
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+        "LeanCondensedMatter.Math.Analysis.Fourier.Character",
         "LeanCondensedMatter.Math.Analysis.Fourier.CircleMean",
         "LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid",
         "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
@@ -2849,7 +2858,7 @@
         "LeanCondensedMatter.Transport.Analysis.RelaxationTime",
         "LeanCondensedMatter.Transport.Core.ScatteringRate"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.InfiniteCutoff",
@@ -7394,6 +7403,7 @@
       "sourceFile": "LeanCondensedMatter/Transport/Analysis/FermiCircle.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+        "LeanCondensedMatter.Math.Analysis.Fourier.Character",
         "LeanCondensedMatter.Math.Analysis.Fourier.CircleMean",
         "LeanCondensedMatter.Transport.Analysis.RelaxationTime"
       ],
