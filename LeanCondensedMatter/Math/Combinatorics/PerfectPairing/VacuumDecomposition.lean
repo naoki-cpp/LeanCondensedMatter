@@ -41,7 +41,7 @@ private noncomputable def splitDataEquiv (h : T ⊆ S) :
     (Equiv.prodAssoc _ _ _).symm
   let vacuum : VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T) ≃
       (↥(S \ T) → InternalLabel) × PairingOn (Σ _ : ↥(S \ T), Fin (2 * r)) :=
-    VertexDiagram.equivSigma.trans (Equiv.sigmaEquivProd _ _)
+    Equiv.sigmaEquivProd _ _
   refine (Equiv.subtypeEquiv (VertexDiagram.EvenBlocks.equivData.trans (Equiv.prodComm _ _))
     (q := fun x => x.1.IsSplit legs) (fun _ => Iff.rfl)).trans ?_
   exact Equiv.prodSubtypeFstEquivSubtypeProd.trans <|
@@ -65,15 +65,15 @@ noncomputable def assembleExternalVacuum :
 theorem assembleExternalVacuum_pairing :
     (assembleExternalVacuum h ext vac).pairing =
       PairingOn.ofSplit (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h)
-        ext.pairing vac.pairing :=
+        ext.pairing vac.2 :=
   VertexDiagram.EvenBlocks.ofData_pairing _ _ _
 
 /-- The assembled labels are the original labels on the disjoint sum of the two sectors. -/
 theorem assembleExternalVacuum_vertexLabel
     (v : ↥T ⊕ ↥(S \ T)) :
     (assembleExternalVacuum h ext vac).vertexLabel
-      (subsetSumSdiffEquiv h v) = Sum.elim ext.vertexLabel vac.vertexLabel v :=
-  congrArg (Sum.elim ext.vertexLabel vac.vertexLabel) ((subsetSumSdiffEquiv h).symm_apply_apply v)
+      (subsetSumSdiffEquiv h v) = Sum.elim ext.vertexLabel vac.1 v :=
+  congrArg (Sum.elim ext.vertexLabel vac.1) ((subsetSumSdiffEquiv h).symm_apply_apply v)
 
 /-- Reassembling disjoint external-support and vacuum diagrams multiplies their local
 interaction-vertex weights, independently of the pairings or particle statistics. -/
@@ -84,7 +84,7 @@ theorem assembleExternalVacuum_vertexWeight
       ext.vertexWeight w * vac.vertexWeight w := by
   classical
   unfold VertexDiagram.EvenBlocks.vertexWeight VertexDiagram.vertexWeight
-  change (∏ v : ↥S, w (Sum.elim ext.vertexLabel vac.vertexLabel
+  change (∏ v : ↥S, w (Sum.elim ext.vertexLabel vac.1
       ((subsetSumSdiffEquiv h).symm v))) = _
   rw [← Equiv.prod_comp (subsetSumSdiffEquiv h)]
   simp only [Equiv.symm_apply_apply, Fintype.prod_sum_type, Sum.elim_inl, Sum.elim_inr]
@@ -152,7 +152,7 @@ private noncomputable def supportVertexGraphIso (h : T ⊆ S)
     simp only [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered, assembleExternalVacuum_pairing]
     simp only [VertexDiagram.Data.vertexGraph]
     rw [← PairingOn.vertexGraph_sumCongr]
-    exact ((ext.pairing.sumCongr vac.pairing).vertexGraphTransportIso
+    exact ((ext.pairing.sumCongr vac.2).vertexGraphTransportIso
       (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h)
       (Sum.map (FiniteIndex.singletonBlockVertex (r := r) (E := E) (S := T)) Sigma.fst)
       (FiniteIndex.singletonBlockVertex (r := r) (E := E) (S := S))
