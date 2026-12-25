@@ -92,14 +92,12 @@ private theorem measurableLocallyBounded_cut {n : ℕ} {f : (Fin n → ℝ) → 
   have hs : MeasurableSet {σ : Fin n → ℝ | orderedSimplexAboveCutCount c σ = k} :=
     (measurable_aboveCutCount (n := n) c) (measurableSet_singleton k)
   refine ⟨Measurable.ite hs hf.1 measurable_const, ?_⟩
-  intro R hR
-  obtain ⟨C, hC, hb⟩ := hf.2 R hR
-  refine ⟨C, hC, ?_⟩
-  intro σ hσ
-  change ‖if orderedSimplexAboveCutCount c σ = k then f σ else 0‖ ≤ C
-  by_cases hcount : orderedSimplexAboveCutCount c σ = k
-  · simpa [hcount] using hb σ hσ
-  · simpa [hcount] using hC
+  intro K hK
+  refine ((hf.2 K hK).union (isCompact_singleton (x := (0 : ℂ))).isBounded).subset ?_
+  rintro _ ⟨σ, hσ, rfl⟩
+  split
+  · exact Or.inl (mem_image_of_mem _ hσ)
+  · exact Or.inr rfl
 
 /-- Integrate the first `k` latest coordinates above the cut `c`, and the
 remaining coordinates below it. Impossible counts contribute zero. This

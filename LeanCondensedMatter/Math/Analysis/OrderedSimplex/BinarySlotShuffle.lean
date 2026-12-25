@@ -22,12 +22,14 @@ namespace intervalIntegral
 
 open Filter MeasureTheory
 
-/-- Split a product of two positive-dimensional ordered-simplex integrals under measurable local
-boundedness, with no global continuity assumption on either raw integrand. -/
-theorem orderedSimplexIntegral_succ_mul_succ_of_measurableLocallyBounded
+/-- The product rule only requires integrability of the two outer boundary functions. -/
+theorem orderedSimplexIntegral_succ_mul_succ_of_intervalIntegrable
     (m n : ℕ) (β : ℝ)
     (f : (Fin (m + 1) → ℝ) → ℂ) (g : (Fin (n + 1) → ℝ) → ℂ)
-    (hf : MeasurableLocallyBounded f) (hg : MeasurableLocallyBounded g) :
+    (huInt : IntervalIntegrable (fun t => orderedSimplexIntegral m t
+      (fun rest => f (Fin.cons t rest))) volume 0 β)
+    (hvInt : IntervalIntegrable (fun t => orderedSimplexIntegral n t
+      (fun rest => g (Fin.cons t rest))) volume 0 β) :
     orderedSimplexIntegral (m + 1) β f * orderedSimplexIntegral (n + 1) β g =
       ∫ t in (0 : ℝ)..β,
         orderedSimplexIntegral m t (fun rest => f (Fin.cons t rest)) *
@@ -40,10 +42,6 @@ theorem orderedSimplexIntegral_succ_mul_succ_of_measurableLocallyBounded
     orderedSimplexIntegral m t (fun rest => f (Fin.cons t rest))
   let v' : ℝ → ℂ := fun t =>
     orderedSimplexIntegral n t (fun rest => g (Fin.cons t rest))
-  have huInt : IntervalIntegrable u' volume 0 β :=
-    hf.intervalIntegrable_orderedSimplexIntegral_boundary β
-  have hvInt : IntervalIntegrable v' volume 0 β :=
-    hg.intervalIntegrable_orderedSimplexIntegral_boundary β
   have huAC : AbsolutelyContinuousOnInterval u 0 β :=
     huInt.absolutelyContinuousOnInterval_primitive (c := 0) (by simp)
   have hvAC : AbsolutelyContinuousOnInterval v 0 β :=
@@ -215,7 +213,9 @@ theorem sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded 
         simp_rw [orderedSimplexIntegral_consRight_boundary]
         exact ((measurableLocallyBounded_slotShuffleIntegrand (consRight σ) f g hf hg).comp_finCoordinateSelection
           (Fin.cast (by lia))).intervalIntegrable_orderedSimplexIntegral_boundary β
-      rw [orderedSimplexIntegral_succ_mul_succ_of_measurableLocallyBounded m n β f g hf hg]
+      rw [orderedSimplexIntegral_succ_mul_succ_of_intervalIntegrable m n β f g
+        (hf.intervalIntegrable_orderedSimplexIntegral_boundary β)
+        (hg.intervalIntegrable_orderedSimplexIntegral_boundary β)]
       simp_rw [← hleft, ← hright]
       rw [intervalIntegral.integral_add]
       · rw [intervalIntegral.integral_finsetSum, intervalIntegral.integral_finsetSum]

@@ -59,7 +59,8 @@ theorem FamilySlotShuffleTo.measurableLocallyBounded_ambientIntegrand
     intervalIntegral.MeasurableLocallyBounded (shuffle.ambientIntegrand localIntegrand) := by
   exact intervalIntegral.MeasurableLocallyBounded.finsetProd Finset.univ
     (fun i τ => localIntegrand i (shuffle.timeAssignment τ i))
-    (fun i _ => (hlocal i).comp_finCoordinateSelection (fun j => shuffle.slotEquiv ⟨i, j⟩))
+    (fun i _ => (hlocal i).comp_continuous
+      (continuous_pi fun j => continuous_apply (shuffle.slotEquiv ⟨i, j⟩)))
 
 open intervalIntegral
 

@@ -1099,7 +1099,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SphericalMoments.sphericalAverage_coordinate_four` — Identifies the normalized continuous fourth moment of any Cartesian axis as r⁴/5, independently of finite cubature.
 - `SphericalMoments.sphericalAverage_coordinate_sq_mul_coordinate_sq` — Separates the distinct-axis mixed moment r⁴/15 from the diagonal fourth moment under the normalized spherical chart.
 - `intervalIntegral.MeasurableLocallyBounded.add` — Pointwise addition preserves measurable local boundedness without any continuity assumption on either summand.
-- `intervalIntegral.MeasurableLocallyBounded.finCons` — Fixing any outer time preserves cube bounds for the remaining coordinates even when the fixed time lies outside the smaller cube.
+- `intervalIntegral.MeasurableLocallyBounded.finCons` — Fixing an outer time is a continuous change of variables and preserves boundedness on compact sets.
 - `intervalIntegral.MeasurableLocallyBounded.finsetProd` — Finite products of chamberwise integrands remain measurably locally bounded, including the empty product.
 - `intervalIntegral.MeasurableLocallyBounded.finsetSum` — Finite sums preserve measurable local boundedness before integration, including discontinuous branches.
 
