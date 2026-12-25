@@ -19,6 +19,18 @@ open scoped Interval
 def circleMean (f : ℝ → ℝ) : ℝ :=
   (∫ θ in (0 : ℝ)..(2 * Real.pi), f θ) / (2 * Real.pi)
 
+/-- The normalized mean fixes constants. -/
+@[simp] theorem circleMean_const (c : ℝ) : circleMean (fun _ => c) = c := by
+  rw [circleMean, intervalIntegral.integral_const, sub_zero, smul_eq_mul,
+    mul_comm, mul_div_cancel_right₀ _ Real.two_pi_pos.ne']
+
+/-- The mean of an integrable difference is the difference of the means. -/
+theorem circleMean_sub {f g : ℝ → ℝ}
+    (hf : IntervalIntegrable f volume 0 (2 * Real.pi))
+    (hg : IntervalIntegrable g volume 0 (2 * Real.pi)) :
+    circleMean (fun θ => f θ - g θ) = circleMean f - circleMean g := by
+  simp only [circleMean, intervalIntegral.integral_sub hf hg, sub_div]
+
 /-- Scalar multiplication commutes with the normalized circle mean. -/
 theorem circleMean_const_mul (a : ℝ) (f : ℝ → ℝ) :
     circleMean (fun θ => a * f θ) = a * circleMean f := by
@@ -36,28 +48,16 @@ theorem circleMean_comp_add_right {f : ℝ → ℝ}
 theorem circleMean_translate_sub_eq_zero {f : ℝ → ℝ}
     (hf : Continuous f) (hp : Function.Periodic f (2 * Real.pi)) (a : ℝ) :
     circleMean (fun θ => f (θ + a) - f θ) = 0 := by
-  have hshift : Continuous (fun θ => f (θ + a)) := by fun_prop
-  rw [circleMean, intervalIntegral.integral_sub (hshift.intervalIntegrable _ _)
-    (hf.intervalIntegrable _ _), sub_div, ← circleMean, ← circleMean,
-    circleMean_comp_add_right hp, sub_self]
-
-/-- The normalized circle mean commutes with real linear combinations of
-profiles integrable on the integration interval. -/
-theorem circleMean_linearCombination (a b : ℝ) {f g : ℝ → ℝ}
-    (hf : IntervalIntegrable f volume 0 (2 * Real.pi))
-    (hg : IntervalIntegrable g volume 0 (2 * Real.pi)) :
-    circleMean (fun θ => a * f θ + b * g θ) = a * circleMean f + b * circleMean g := by
-  simp only [circleMean, intervalIntegral.integral_add (hf.const_mul a) (hg.const_mul b),
-    intervalIntegral.integral_const_mul, add_div, mul_div_assoc]
+  rw [circleMean_sub (f := fun θ => f (θ + a)) (by apply Continuous.intervalIntegrable; fun_prop)
+    (hf.intervalIntegrable _ _), circleMean_comp_add_right hp, sub_self]
 
 /-- Circle averages preserve pointwise inequalities. -/
 theorem circleMean_mono {f g : ℝ → ℝ}
     (hf : IntervalIntegrable f volume 0 (2 * Real.pi))
     (hg : IntervalIntegrable g volume 0 (2 * Real.pi))
     (h : ∀ θ ∈ Set.Icc 0 (2 * Real.pi), f θ ≤ g θ) : circleMean f ≤ circleMean g := by
-  unfold circleMean
   exact div_le_div_of_nonneg_right
-    (intervalIntegral.integral_mono_on (by positivity) hf hg h) (by positivity)
+    (intervalIntegral.integral_mono_on Real.two_pi_pos.le hf hg h) Real.two_pi_pos.le
 
 /-- Iterated circle averages of a continuous function commute. -/
 theorem circleMean_swap (F : ℝ → ℝ → ℝ)
@@ -66,16 +66,12 @@ theorem circleMean_swap (F : ℝ → ℝ → ℝ)
       circleMean (fun y => circleMean (fun x => F x y)) := by
   unfold circleMean
   simp_rw [div_eq_mul_inv, intervalIntegral.integral_mul_const]
-  have h₀ : (0 : ℝ) ≤ 2 * Real.pi := by positivity
   have h := hF.continuousOn.integrableOn_compact
-    (μ := volume) (isCompact_Icc.prod isCompact_Icc :
-      IsCompact (Set.Icc 0 (2 * Real.pi) ×ˢ Set.Icc 0 (2 * Real.pi)))
-  have hs : Set.uIoc 0 (2 * Real.pi) ⊆ Set.Icc 0 (2 * Real.pi) := by
-    rw [Set.uIoc_of_le h₀]
-    exact Set.Ioc_subset_Icc_self
+    (μ := volume) (isCompact_uIcc.prod isCompact_uIcc :
+      IsCompact (Set.uIcc 0 (2 * Real.pi) ×ˢ Set.uIcc 0 (2 * Real.pi)))
   rw [MeasureTheory.intervalIntegral_intervalIntegral_swap
     (F := F) (a := 0) (b := 2 * Real.pi) (c := 0) (d := 2 * Real.pi)
-    (h.mono_set (Set.prod_mono hs hs))]
+    (h.mono_set (Set.prod_mono Set.uIoc_subset_uIcc Set.uIoc_subset_uIcc))]
 
 end
 end AngularHarmonics
