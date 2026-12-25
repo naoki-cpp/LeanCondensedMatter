@@ -138,10 +138,10 @@ def realSpaceSystem (M : Site → ℝ) : BoundedFreeSystem (Space Site) where
 are those of the repository's finite Rashba hopping, including both bond orientations. -/
 theorem realSpaceSystem_hamiltonian_eq_hopping (M : Site → ℝ) :
     (realSpaceSystem geometry bond onsite M).hamiltonian.1 =
-      op (fun i j => (realSpaceRashbaHopping geometry bond onsite M).amplitude i j) := by
+      op (realSpaceRashbaHopping geometry bond onsite M).toFinsuppMatrix := by
   apply congrArg (op (Site := Site))
   ext i j
-  exact (LinearMap.ofFiniteAmplitudes_apply _ i j).symm
+  exact (LinearMap.ofFiniteMatrix_apply _ i j).symm
 
 private theorem hamiltonian_reverse (M : Site → ℝ) :
     (spinTimeReversal (Site := Site)).conjugateOperator (realSpaceSystem geometry bond onsite M).hamiltonian.1 =

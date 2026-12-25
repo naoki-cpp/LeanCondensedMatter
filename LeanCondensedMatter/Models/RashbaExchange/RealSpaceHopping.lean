@@ -71,19 +71,20 @@ noncomputable def realSpaceRashbaHopping [Fintype Site] [DecidableEq Site]
     (onsite exchange : Site → ℝ) : (SpinfulMode Site →₀ ℂ) →ₗ[ℂ] (SpinfulMode Site →₀ ℂ) :=
   let A : Matrix (SpinfulMode Site) (SpinfulMode Site) ℂ :=
     realSpaceRashbaForwardAmplitude geometry bond onsite exchange
-  LinearMap.ofFiniteAmplitudes (A + star A)
+  LinearMap.ofFiniteMatrix (A + star A)
 
 /-- Hermitian amplitudes for arbitrary finite planar geometry. -/
-theorem realSpaceRashbaHopping_hasHermitianAmplitudes [Fintype Site] [DecidableEq Site]
+theorem realSpaceRashbaHopping_isHermitian [Fintype Site] [DecidableEq Site]
     (geometry : Site → (ℝ × ℝ))
     (bond : Site → Site → Option (ℝ × ℝ))
     (onsite exchange : Site → ℝ) :
-    (realSpaceRashbaHopping geometry bond onsite exchange).HasHermitianAmplitudes := by
-  intro x y
+    (realSpaceRashbaHopping geometry bond onsite exchange).toFinsuppMatrix.IsHermitian := by
+  apply Matrix.IsHermitian.ext
+  intro y x
   let A : Matrix (SpinfulMode Site) (SpinfulMode Site) ℂ :=
     realSpaceRashbaForwardAmplitude geometry bond onsite exchange
-  rw [realSpaceRashbaHopping, LinearMap.ofFiniteAmplitudes_apply (A + star A) x y,
-    LinearMap.ofFiniteAmplitudes_apply (A + star A) y x]
+  rw [realSpaceRashbaHopping, LinearMap.ofFiniteMatrix_apply (A + star A) x y,
+    LinearMap.ofFiniteMatrix_apply (A + star A) y x]
   exact congrArg (fun M => M y x) (IsSelfAdjoint.add_star_self A)
 
 /-- The full finite Fock Hamiltonian is self-adjoint for any such planar lattice. -/
@@ -93,7 +94,7 @@ theorem realSpaceRashbaHamiltonian_isSelfAdjoint [Fintype Site] [LinearOrder Sit
     (onsite exchange : Site → ℝ) :
     IsSelfAdjoint (boundedOneBodyOperator (realSpaceRashbaHopping geometry bond onsite exchange)) :=
   isSelfAdjoint_boundedOneBodyOperator _
-    (realSpaceRashbaHopping_hasHermitianAmplitudes geometry bond onsite exchange)
+    (realSpaceRashbaHopping_isHermitian geometry bond onsite exchange)
 
 /-! ## Open rectangular square-lattice specialization -/
 

@@ -122,11 +122,11 @@ private theorem twice_forwardAmplitude_eq (u v : Site) (a b : Fin 2) :
 /-- The certificate's reference matrix is exactly twice the realized hopping,
 including reverse conjugation and the full onsite term. -/
 theorem twice_hopping_amplitude_eq (u v : Site) (a b : Fin 2) :
-    2 * hopping.amplitude (toLex (u, a)) (toLex (v, b)) =
+    2 * hopping.toFinsuppMatrix (toLex (u, a)) (toLex (v, b)) =
       referenceForwardEntry u v a b + star (referenceForwardEntry v u b a) := by
   let A : Matrix (SpinfulMode Site) (SpinfulMode Site) ℂ :=
     realSpaceRashbaForwardAmplitude geometry (rectangularRashbaBonds params 1 1) (fun _ => 4) (fun _ => 1 / 2)
-  rw [hopping, realSpaceRashbaHopping, LinearMap.ofFiniteAmplitudes_apply (A + star A) _ _]
+  rw [hopping, realSpaceRashbaHopping, LinearMap.ofFiniteMatrix_apply (A + star A) _ _]
   simp only [Matrix.add_apply, Matrix.star_apply, mul_add]
   dsimp only [A]
   rw [← twice_forwardAmplitude_eq u v a b, ← twice_forwardAmplitude_eq v u b a]
@@ -135,20 +135,20 @@ theorem twice_hopping_amplitude_eq (u v : Site) (a b : Fin 2) :
 /-- Charge source entry of the reference matrix: the commutator multiplies
 the hopping by the oriented column-minus-row position difference. -/
 theorem chargeSourceX_amplitude_eq (u v : Site) (a b : Fin 2) :
-    chargeSourceX.amplitude (toLex (u, a)) (toLex (v, b)) =
+    chargeSourceX.toFinsuppMatrix (toLex (u, a)) (toLex (v, b)) =
       Complex.I * ((ofLex v).1.val - (ofLex u).1.val : ℂ) *
-        hopping.amplitude (toLex (u, a)) (toLex (v, b)) := by
+        hopping.toFinsuppMatrix (toLex (u, a)) (toLex (v, b)) := by
   change (ConservationLaw.heisenbergScale 1) *
     (⁅hopping, Finsupp.diagonalOperator
         (fun k : SpinfulMode Site => ((geometry (ofLex k).1).1 : ℂ))⁆
       (Finsupp.single (toLex (v, b)) 1) (toLex (u, a))) = _
   rw [Finsupp.lie_diagonalOperator_single_apply]
-  simp [ConservationLaw.heisenbergScale, geometry, LinearMap.amplitude]
+  simp [ConservationLaw.heisenbergScale, geometry, LinearMap.toFinsuppMatrix, Matrix.of_apply]
   ring
 
 /-- Entry of the centered spin displacement in the site-spin basis. -/
 theorem spinDisplacementY_amplitude_eq (u v : Site) (a b : Fin 2) :
-    spinDisplacementY.amplitude (toLex (u, a)) (toLex (v, b)) =
+    spinDisplacementY.toFinsuppMatrix (toLex (u, a)) (toLex (v, b)) =
       if u = v ∧ a = b then
         ((ofLex u).2.val - 1 : ℂ) * (if a = 0 then 1 / 2 else -(1 / 2))
       else 0 := by

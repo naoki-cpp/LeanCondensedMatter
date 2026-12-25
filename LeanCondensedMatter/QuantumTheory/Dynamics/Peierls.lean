@@ -85,16 +85,16 @@ noncomputable def peierlsBondHamiltonian (K : (Site →₀ ℂ) →ₗ[ℂ] (Sit
     (ℏ q : ℂ) (x y : Site) (A : ℂ) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
   peierlsPhase (peierlsCoupling ℏ q) A •
-      (K.amplitude x y • Finsupp.matrixUnit (R := ℂ) x y) +
+      (K.toFinsuppMatrix x y • Finsupp.matrixUnit (R := ℂ) x y) +
     peierlsPhase (-peierlsCoupling ℏ q) A •
-      (K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x)
+      (K.toFinsuppMatrix y x • Finsupp.matrixUnit (R := ℂ) y x)
 
 @[simp]
 theorem peierlsBondHamiltonian_zero (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ℏ q : ℂ) (x y : Site) :
     K.peierlsBondHamiltonian ℏ q x y 0 =
-      K.amplitude x y • Finsupp.matrixUnit (R := ℂ) x y +
-        K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x := by
+      K.toFinsuppMatrix x y • Finsupp.matrixUnit (R := ℂ) x y +
+        K.toFinsuppMatrix y x • Finsupp.matrixUnit (R := ℂ) y x := by
   simp [peierlsBondHamiltonian]
 
 /-- An exact-difference Peierls source is diagonal conjugation of the
@@ -190,7 +190,7 @@ theorem map_chargeContinuity {B : Type*} [LieRing B] [LieAlgebra ℂ B]
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (D : ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) →ₗ⁅ℂ⁆ B)
     (ℏ q : ℂ) (x : Site) (incident : Finset Site)
-    (hincident : ∀ y ∉ incident, K.amplitude x y = 0 ∧ K.amplitude y x = 0) :
+    (hincident : ∀ y ∉ incident, K.toFinsuppMatrix x y = 0 ∧ K.toFinsuppMatrix y x = 0) :
     (Complex.I / ℏ) • ⁅D K, q • D (Finsupp.matrixUnit x x)⁆ +
       ∑ y ∈ incident, D (K.oneParticleBondCurrent ℏ q x y) = 0 := by
   simp only [oneParticleBondCurrent_eq_smul_bondOperator, map_smul]
@@ -248,9 +248,9 @@ noncomputable def peierlsBondCurrentOperator (K : (Site →₀ ℂ) →ₗ[ℂ] 
     (ℏ q : ℂ) (x y : Site) (A : ℂ) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
   (peierlsCoupling ℏ q * peierlsPhase (peierlsCoupling ℏ q) A) •
-      (K.amplitude x y • Finsupp.matrixUnit (R := ℂ) x y) +
+      (K.toFinsuppMatrix x y • Finsupp.matrixUnit (R := ℂ) x y) +
     ((-peierlsCoupling ℏ q) * peierlsPhase (-peierlsCoupling ℏ q) A) •
-      (K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x)
+      (K.toFinsuppMatrix y x • Finsupp.matrixUnit (R := ℂ) y x)
 
 /-- At every link source the Peierls current is the negative algebraic
 derivative of the link Hamiltonian. -/
@@ -260,10 +260,10 @@ theorem hasAlgebraicDerivAt_peierlsBondHamiltonian
       (-K.peierlsBondCurrentOperator ℏ q x y A) A := by
   have hf := hasAlgebraicDerivAt_smul_const
     (hasDerivAt_peierlsPhase (peierlsCoupling ℏ q) A)
-    (K.amplitude x y • Finsupp.matrixUnit (R := ℂ) x y)
+    (K.toFinsuppMatrix x y • Finsupp.matrixUnit (R := ℂ) x y)
   have hr := hasAlgebraicDerivAt_smul_const
     (hasDerivAt_peierlsPhase (-peierlsCoupling ℏ q) A)
-    (K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x)
+    (K.toFinsuppMatrix y x • Finsupp.matrixUnit (R := ℂ) y x)
   unfold peierlsBondHamiltonian peierlsBondCurrentOperator
   convert hf.add hr using 1
   module
@@ -306,11 +306,11 @@ theorem hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero
   have hforward := hasAlgebraicDerivAt_smul_const
     ((hasDerivAt_peierlsPhase (peierlsCoupling ℏ q) 0).const_mul
       (peierlsCoupling ℏ q))
-    (K.amplitude x y • Finsupp.matrixUnit (R := ℂ) x y)
+    (K.toFinsuppMatrix x y • Finsupp.matrixUnit (R := ℂ) x y)
   have hreverse := hasAlgebraicDerivAt_smul_const
     ((hasDerivAt_peierlsPhase (-peierlsCoupling ℏ q) 0).const_mul
       (-peierlsCoupling ℏ q))
-    (K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x)
+    (K.toFinsuppMatrix y x • Finsupp.matrixUnit (R := ℂ) y x)
   unfold peierlsBondCurrentOperator oneParticleBondContact
   rw [peierlsBondHamiltonian_zero]
   convert hforward.add hreverse using 1
