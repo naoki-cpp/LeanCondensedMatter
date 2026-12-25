@@ -1,3 +1,4 @@
+import Mathlib.Tactic.Linarith
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.Tactic.FinCases
@@ -32,10 +33,27 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 /-- The infinitesimal rotation about `v` in the real orthogonal Lie algebra.
 Its action is the cross product with `v`, including the angular speed. -/
 noncomputable def infinitesimalRotation :
-    (Fin 3 → ℝ) →ₗ[ℝ] LieAlgebra.Orthogonal.so (Fin 3) ℝ :=
-  LinearMap.codRestrict (LieAlgebra.Orthogonal.so (Fin 3) ℝ).toSubmodule
+    (Fin 3 → ℝ) ≃ₗ[ℝ] LieAlgebra.Orthogonal.so (Fin 3) ℝ where
+  toLinearMap := LinearMap.codRestrict (LieAlgebra.Orthogonal.so (Fin 3) ℝ).toSubmodule
     (LinearMap.toMatrix'.toLinearMap.comp crossProduct)
     (fun v => (LieAlgebra.Orthogonal.mem_so _ _ _).mpr (crossProduct_matrix_transpose v))
+  invFun A := ![A.val 2 1, A.val 0 2, A.val 1 0]
+  left_inv v := by
+    change ![(LinearMap.toMatrix' (crossProduct v)) 2 1,
+      (LinearMap.toMatrix' (crossProduct v)) 0 2, (LinearMap.toMatrix' (crossProduct v)) 1 0] = v
+    funext i
+    fin_cases i <;> simp [LinearMap.toMatrix'_apply, cross_apply]
+  right_inv A := by
+    have h := (LieAlgebra.Orthogonal.mem_so _ _ _).mp A.property
+    have skew (i j : Fin 3) : A.val j i = -A.val i j :=
+      congrArg (fun M => M i j) h
+    have diag (i : Fin 3) : A.val i i = 0 := by
+      linarith [skew i i]
+    apply Subtype.ext
+    change LinearMap.toMatrix' (crossProduct ![A.val 2 1, A.val 0 2, A.val 1 0]) = A.val
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [LinearMap.toMatrix'_apply, cross_apply, diag, skew 0 1, skew 1 2, skew 2 0]
 
 /-- The oriented vector product gives the Lie bracket of infinitesimal rotations. -/
 theorem lie_infinitesimalRotation (u v : Fin 3 → ℝ) :

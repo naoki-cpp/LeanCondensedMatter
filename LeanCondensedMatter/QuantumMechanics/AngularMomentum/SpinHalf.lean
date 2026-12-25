@@ -1,11 +1,18 @@
 import LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator
-import LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpecialUnitary
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpecialUnitary
+import LeanCondensedMatter.QuantumMechanics.AngularMomentum.LieRepresentation
 import LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative
-import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.Algebra.Lie.Classical
+import Mathlib.Algebra.Lie.OfAssociative
+import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Calculus.Deriv.CompMul
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.LinearAlgebra.CrossProduct
+import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -31,7 +38,7 @@ abbrev SpinSpace := EuclideanSpace ℝ (Fin 3)
 
 /-- Cartesian coordinate index corresponding to one Pauli-basis axis. This is representation
 convention data, not the definition of a spin direction. -/
-private def cartesianIndex : InternalSpace.PauliAxis → Fin 3
+def cartesianIndex : InternalSpace.PauliAxis → Fin 3
   | .x => 0
   | .y => 1
   | .z => 2
@@ -45,20 +52,133 @@ private def pauliComponent (component : SpinSpace) (axis : InternalSpace.PauliAx
 
 open scoped Matrix.Norms.L2Operator
 
-private noncomputable def spinorGenerator (component : SpinSpace) : InternalSpace.PauliMatrix :=
-  (-Complex.I / 2 : ℂ) • InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ))
+private noncomputable def pauliSynthesis (z : ℂ) :
+    SpinSpace →ₗ[ℝ] InternalSpace.PauliMatrix :=
+  ((z • InternalSpace.pauliCombination).restrictScalars ℝ).comp
+    (LinearMap.pi fun axis =>
+      Complex.ofRealCLM.toLinearMap.comp (EuclideanSpace.projₗ (cartesianIndex axis)))
+
+private noncomputable def spinorGenerator :=
+  pauliSynthesis (-Complex.I / 2)
+
+private theorem spinorGenerator_apply (n : SpinSpace) :
+    spinorGenerator n = (-Complex.I / 2 : ℂ) •
+      InternalSpace.pauliCombination (fun axis => (pauliComponent n axis : ℂ)) := rfl
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+private theorem lie_spinorGenerator (u v : Fin 3 → ℝ) :
+    ⁅spinorGenerator (WithLp.toLp 2 u), spinorGenerator (WithLp.toLp 2 v)⁆ =
+      spinorGenerator (WithLp.toLp 2 (crossProduct u v)) := by
+  let c (w : Fin 3 → ℝ) := fun a => (pauliComponent (WithLp.toLp 2 w) a : ℂ)
+  have hc : InternalSpace.pauliCross (c u) (c v) = c (crossProduct u v) := by
+    funext a
+    cases a <;> simp [c, InternalSpace.pauliCross, InternalSpace.pauliAxisComponent,
+      pauliComponent, cartesianIndex, cross_apply]
+  simp only [spinorGenerator_apply]
+  rw [smul_lie, lie_smul, LieRing.of_associative_ring_bracket,
+    InternalSpace.pauliCombination_commutator, hc, smul_smul, smul_smul]
+  congr 1
+  linear_combination (Complex.I / 2) * Complex.I_sq
+
+private noncomputable def spinLieMap :
+    LieAlgebra.Orthogonal.so (Fin 3) ℝ →ₗ[ℝ] InternalSpace.PauliMatrix :=
+  spinorGenerator.comp ((WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toLinearMap.comp
+    Matrix.infinitesimalRotation.symm.toLinearMap)
+
+private theorem spinLieMap_rotation (v : Fin 3 → ℝ) :
+    spinLieMap (Matrix.infinitesimalRotation v) = spinorGenerator (WithLp.toLp 2 v) := by
+  change spinorGenerator (WithLp.toLp 2 (Matrix.infinitesimalRotation.symm
+    (Matrix.infinitesimalRotation v))) = _
+  rw [LinearEquiv.symm_apply_apply]
+
+/-- The spin-half Lie representation sends the infinitesimal rotation about
+`n` to `-i (n · σ) / 2`. The finite spinor action remains an SU(2) action. -/
+noncomputable def spinLieRepresentation :
+    LieAlgebra.Orthogonal.so (Fin 3) ℝ →ₗ⁅ℝ⁆ InternalSpace.PauliMatrix where
+  toLinearMap := spinLieMap
+  map_lie' := by
+    intro A B
+    obtain ⟨u, rfl⟩ := Matrix.infinitesimalRotation.surjective A
+    obtain ⟨v, rfl⟩ := Matrix.infinitesimalRotation.surjective B
+    change spinLieMap ⁅_, _⁆ = ⁅spinLieMap _, spinLieMap _⁆
+    rw [Matrix.lie_infinitesimalRotation, spinLieMap_rotation, spinLieMap_rotation, spinLieMap_rotation]
+    exact (lie_spinorGenerator u v).symm
+
+/-- The infinitesimal representation in the Pauli basis. -/
+theorem spinLieRepresentation_rotation (v : Fin 3 → ℝ) :
+    spinLieRepresentation (Matrix.infinitesimalRotation v) =
+      (-Complex.I / 2 : ℂ) • InternalSpace.pauliCombination
+        (fun a => (v (cartesianIndex a) : ℂ)) := by
+  change spinLieMap _ = _
+  rw [spinLieMap_rotation, spinorGenerator_apply]
+  rfl
+
+private theorem spinorGenerator_properties (n : SpinSpace) :
+    spinorGenerator n ∈ skewAdjoint _ ∧ (spinorGenerator n).trace = 0 := by
+  rw [spinorGenerator_apply]
+  refine ⟨?_, by simp [Matrix.trace_smul]⟩
+  have h := (InternalSpace.pauliCombination_ofReal_isHermitian (pauliComponent n)).isSelfAdjoint
+  rw [skewAdjoint.mem_iff, star_smul, h]
+  simp [div_eq_mul_inv, neg_smul]
+
+open InternalSpace in
+/-- The spin Lie representation identifies so(3) with exactly the traceless
+skew-Hermitian matrices. This is a Lie algebra statement, with no descent of
+the spinor group representation to SO(3). -/
+theorem existsUnique_spinLieRepresentation_iff (A : PauliMatrix) :
+    (∃! X, spinLieRepresentation X = A) ↔ A ∈ skewAdjoint _ ∧ A.trace = 0 := by
+  constructor
+  · rintro ⟨X, rfl, _⟩
+    obtain ⟨v, rfl⟩ := Matrix.infinitesimalRotation.surjective X
+    change spinLieMap _ ∈ skewAdjoint _ ∧ (spinLieMap _).trace = 0
+    rw [spinLieMap_rotation]
+    exact spinorGenerator_properties _
+  rintro ⟨hs, ht⟩
+  let c := pauliVectorCoefficient A
+  have him (a : PauliAxis) : (c a).re = 0 := by
+    have ha := (pauliBasis_isHermitian a).isSelfAdjoint
+    have h : star (pauliBasis a * A).trace = -(pauliBasis a * A).trace := by
+      rw [← Matrix.trace_conjTranspose, ← Matrix.star_eq_conjTranspose, star_mul,
+        skewAdjoint.mem_iff.mp hs, ha, neg_mul, Matrix.trace_neg, Matrix.trace_mul_comm]
+    have he := congrArg Complex.re h
+    simp only [Complex.star_def, Complex.conj_re, Complex.neg_re] at he
+    simp only [c, pauliVectorCoefficient_eq_half_trace, Complex.div_ofNat_re]
+    linarith
+  let v : Fin 3 → ℝ := ![-2 * (c .x).im, -2 * (c .y).im, -2 * (c .z).im]
+  refine ⟨Matrix.infinitesimalRotation v, ?_, ?_⟩
+  · change spinLieRepresentation (Matrix.infinitesimalRotation v) = A
+    rw [spinLieRepresentation_rotation, ← map_smul]
+    have hv : (-Complex.I / 2 : ℂ) • (fun a => (v (cartesianIndex a) : ℂ)) = c := by
+      funext a
+      cases a <;> apply Complex.ext <;>
+        simp [v, cartesianIndex, him, Complex.div_ofNat_re, Complex.div_ofNat_im] <;> ring
+    rw [hv]
+    simpa [pauliScalarCoefficient_eq_half_trace, ht, c] using (eq_pauliAffine_coefficients A).symm
+  · intro X hX
+    obtain ⟨w, rfl⟩ := Matrix.infinitesimalRotation.surjective X
+    change spinLieRepresentation (Matrix.infinitesimalRotation w) = A at hX
+    rw [spinLieRepresentation_rotation] at hX
+    have hw (a : PauliAxis) : -2 * (c a).im = w (cartesianIndex a) := by
+      simp only [c, ← hX, pauliVectorCoefficient_eq_half_trace, Matrix.mul_smul, Matrix.trace_smul,
+        trace_pauliBasis_mul_pauliCombination, smul_eq_mul]
+      simp [Complex.div_ofNat_re, Complex.div_ofNat_im]
+      ring
+    apply congrArg Matrix.infinitesimalRotation
+    funext i
+    fin_cases i
+    · exact (hw .x).symm
+    · exact (hw .y).symm
+    · exact (hw .z).symm
 
 /-- Spinor rotations in the fundamental representation of SU(2).
 The length of the axis vector scales the rotation angle. -/
 noncomputable def spinRotation (component : SpinSpace) :
     Multiplicative ℝ →* Matrix.specialUnitaryGroup (Fin 2) ℂ where
   toFun t := ⟨NormedSpace.exp ((t.toAdd : ℂ) • spinorGenerator component), by
-    apply Matrix.exp_mem_specialUnitaryGroup_fin_two
-    · have h := (InternalSpace.pauliCombination_ofReal_isHermitian
-        (pauliComponent component)).isSelfAdjoint
-      rw [skewAdjoint.mem_iff, spinorGenerator, star_smul, star_smul, h]
-      simp [div_eq_mul_inv, neg_smul]
-    · simp [spinorGenerator, Matrix.trace_smul]⟩
+    rw [Complex.coe_smul, ← map_smul]
+    have h := spinorGenerator_properties (t.toAdd • component)
+    exact Matrix.exp_mem_specialUnitaryGroup_fin_two h.1 h.2⟩
   map_one' := by
     apply Subtype.ext
     change NormedSpace.exp (((0 : ℝ) : ℂ) • spinorGenerator component) = 1
@@ -78,18 +198,12 @@ private theorem spinRotation_derivative (n : SpinSpace) :
   simp only [mul_one]
   exact hasDerivAt_exp_orbit_zero _
 
-private noncomputable def pauliForm (ℏ : ℝ) :
-    SpinSpace →ₗ[ℝ] InternalSpace.PauliMatrix :=
-  ((((ℏ / 2 : ℝ) : ℂ) • InternalSpace.pauliCombination).restrictScalars ℝ).comp
-    (LinearMap.pi fun axis =>
-      Complex.ofRealCLM.toLinearMap.comp (EuclideanSpace.projₗ (cartesianIndex axis)))
-
 private theorem spinGenerator_eq (ℏ : ℝ) (n : SpinSpace) :
     physicalGenerator ℏ (spinRotation n) id
       (1 : InternalSpace.PauliMatrix) (spinRotation_derivative n).differentiableAt =
-      pauliForm ℏ n := by
+      pauliSynthesis ((ℏ / 2 : ℝ) : ℂ) n := by
   unfold physicalGenerator MonoidHom.infinitesimalGenerator
-  simp only [id_eq, (spinRotation_derivative n).deriv, spinorGenerator, smul_smul]
+  simp only [id_eq, (spinRotation_derivative n).deriv, spinorGenerator_apply, smul_smul]
   change _ = (((ℏ / 2 : ℝ) : ℂ)) •
     InternalSpace.pauliCombination (fun a => (pauliComponent n a : ℂ))
   congr 1
@@ -101,8 +215,24 @@ private theorem spinGenerator_eq (ℏ : ℝ) (n : SpinSpace) :
 /-- The physical generator of the SU(2) action. Its Pauli formula supplies real linearity. -/
 noncomputable def spinMatrix (ℏ : ℝ) :
     SpinSpace →ₗ[ℝ] InternalSpace.PauliMatrix :=
-  (pauliForm ℏ).copy (fun n => physicalGenerator ℏ (spinRotation n) id (1 : InternalSpace.PauliMatrix)
+  (pauliSynthesis ((ℏ / 2 : ℝ) : ℂ)).copy (fun n => physicalGenerator ℏ (spinRotation n) id (1 : InternalSpace.PauliMatrix)
       (spinRotation_derivative n).differentiableAt) (funext (spinGenerator_eq ℏ))
+
+/-- The SU(2) derivative and the scaled Lie representation give the same observable. -/
+theorem spinMatrix_eq_lieRepresentation (ℏ : ℝ) (n : SpinSpace) :
+    spinMatrix ℏ n = (Complex.I * (ℏ : ℂ)) •
+      spinLieRepresentation (Matrix.infinitesimalRotation n.ofLp) := by
+  change (Complex.I * (ℏ : ℂ)) • deriv
+    (fun t : ℝ => spinRotation n (Multiplicative.ofAdd t) • (1 : InternalSpace.PauliMatrix)) 0 = _
+  rw [(spinRotation_derivative n).deriv]
+  exact congrArg ((Complex.I * (ℏ : ℂ)) • ·) (spinLieMap_rotation n.ofLp).symm
+
+/-- Spin components obey the same arbitrary-axis commutator as orbital components. -/
+theorem spinMatrix_commutator (ℏ : ℝ) (u v : SpinSpace) :
+    ⁅spinMatrix ℏ u, spinMatrix ℏ v⁆ = (Complex.I * (ℏ : ℂ)) •
+      spinMatrix ℏ (WithLp.toLp 2 (crossProduct u.ofLp v.ofLp)) := by
+  simp only [spinMatrix_eq_lieRepresentation]
+  exact angularMomentum_commutator spinLieRepresentation ℏ u.ofLp v.ofLp
 
 /-- At any real angular speed, the scaled derivative of the full spinor matrix
 is the corresponding multiple of the spin observable. -/
@@ -120,7 +250,7 @@ theorem spinMatrix_eq_pauliForm (ℏ : ℝ) (n : SpinSpace) :
     spinMatrix ℏ n = (((ℏ / 2 : ℝ) : ℂ)) •
       InternalSpace.pauliCombination
         (fun a => InternalSpace.pauliAxisComponent a (n 0 : ℂ) (n 1 : ℂ) (n 2 : ℂ)) := by
-  rw [show spinMatrix ℏ n = pauliForm ℏ n from spinGenerator_eq ℏ n]
+  rw [show spinMatrix ℏ n = pauliSynthesis ((ℏ / 2 : ℝ) : ℂ) n from spinGenerator_eq ℏ n]
   change (((ℏ / 2 : ℝ) : ℂ)) • InternalSpace.pauliCombination (fun a => (pauliComponent n a : ℂ)) = _
   congr 2
   funext a
@@ -151,7 +281,7 @@ theorem sum_spinMatrix_sq (ℏ : ℝ) :
 /-- Spin measured along any real spin-space vector is represented by a Hermitian matrix. -/
 theorem spinMatrix_isHermitian (ℏ : ℝ) (component : SpinSpace) :
     (spinMatrix ℏ component).IsHermitian := by
-  rw [show spinMatrix ℏ component = pauliForm ℏ component from spinGenerator_eq ℏ component]
+  rw [show spinMatrix ℏ component = pauliSynthesis ((ℏ / 2 : ℝ) : ℂ) component from spinGenerator_eq ℏ component]
   have hscale : IsSelfAdjoint ((((ℏ / 2 : ℝ) : ℂ))) := by
     simp [isSelfAdjoint_iff]
   exact

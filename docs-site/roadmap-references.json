@@ -31,6 +31,7 @@
     "Algebra.MvPolynomial.PDeriv",
     "Analysis.InnerProductSpace.Laplacian",
     "Math.LinearAlgebra.Matrix.SpatialRotation",
+    "QuantumMechanics.AngularMomentum.LieRepresentation",
     "QuantumMechanics.AngularMomentum.CartesianOrbital",
     "Math.Analysis.Calculus.InfinitesimalGenerator",
     "QuantumTheory.Dynamics.OrbitDerivative",

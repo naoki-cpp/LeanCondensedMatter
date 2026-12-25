@@ -16,6 +16,11 @@ Unless stated otherwise, numbering follows Stancil and Prabhakar,
   of a skew-adjoint matrix. The [two-dimensional determinant proof](../../LeanCondensedMatter/Math/LinearAlgebra/Matrix/SpecialUnitary.lean)
   uses preservation of the alternating form for traceless generators.
   The Pauli formula \(S_a = \hbar\sigma_a/2\) gives real linearity of `spinMatrix`.
+  The map from infinitesimal rotations to `−i (n · σ) / 2` preserves Lie
+  brackets. Pauli trace coordinates recover a unique real axis for each
+  traceless skew-Hermitian matrix. This identifies the Lie algebras of SO(3)
+  and SU(2). Finite spinor rotations still act through SU(2).
+  Spin and orbital components use the same [arbitrary-axis commutator](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/LieRepresentation.lean).
   In the [configuration representation](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/SpinHalfManyBody.lean),
   `atSite i` is a complex algebra homomorphism. Mathlib's `Matrix.mulVec_mulVec`
   gives its product law with all other site labels fixed. The contraction
