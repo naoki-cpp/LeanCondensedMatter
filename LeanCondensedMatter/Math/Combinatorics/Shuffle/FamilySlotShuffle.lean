@@ -38,6 +38,26 @@ variable {ι : Type*}
   slotEquiv : (Σ i : ι, Fin (size i)) ≃ Fin total
   strictMono : ∀ i, StrictMono (fun j => slotEquiv ⟨i, j⟩)
 
+/-- Identify Boolean-tagged blocks with a disjoint sum, left block first. -/
+def binaryBlockTagEquiv (m n : ℕ) :
+    (Σ b : Bool, Fin (if b then n else m)) ≃ Fin m ⊕ Fin n := by
+  refine (Equiv.sigmaCongrRight ?_).trans (Equiv.sumEquivSigmaBool (Fin m) (Fin n)).symm
+  intro b
+  cases b <;> exact Equiv.refl _
+
+/-- Assemble a two-block shuffle from a sum equivalence increasing on both sides. -/
+def binaryBlockShuffle {m n total : ℕ}
+    (e : Fin m ⊕ Fin n ≃ Fin total)
+    (hleft : StrictMono (fun i : Fin m => e (Sum.inl i)))
+    (hright : StrictMono (fun j : Fin n => e (Sum.inr j))) :
+    FamilySlotShuffleTo (fun b : Bool => if b then n else m) total where
+  slotEquiv := (binaryBlockTagEquiv m n).trans e
+  strictMono := by
+    intro b
+    cases b with
+    | false => exact hleft
+    | true => exact hright
+
 /-- The block containing an ambient slot. -/
 def FamilySlotShuffleTo.owner {size : ι → ℕ} {total : ℕ}
     (σ : FamilySlotShuffleTo size total) (v : Fin total) : ι :=

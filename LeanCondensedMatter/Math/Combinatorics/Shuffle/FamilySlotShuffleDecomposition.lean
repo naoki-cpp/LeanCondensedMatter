@@ -56,7 +56,7 @@ noncomputable def FamilySlotShuffle.cons (size : Fin (k + 1) → ℕ)
   slotEquiv :=
     (FamilySlotShuffle.headTailLocalSlotEquiv size).trans
       ((Equiv.sumCongr (Equiv.refl _) tail.slotEquiv).trans
-        (outer.slotEquiv.trans
+        (outer.sumEquiv.trans
           (finCongr (Fin.sum_univ_succ size).symm)))
   strictMono := by
     intro i
@@ -72,7 +72,7 @@ theorem FamilySlotShuffle.cons_slotEquiv_zero (size : Fin (k + 1) → ℕ)
     (j : Fin (size 0)) :
     (FamilySlotShuffle.cons size outer tail).slotEquiv ⟨0, j⟩ =
       finCongr (Fin.sum_univ_succ size).symm
-        (outer.slotEquiv (Sum.inl j)) :=
+        (outer.sumEquiv (Sum.inl j)) :=
   rfl
 
 @[simp]
@@ -82,7 +82,7 @@ theorem FamilySlotShuffle.cons_slotEquiv_succ (size : Fin (k + 1) → ℕ)
     (i : Fin k) (j : Fin (size i.succ)) :
     (FamilySlotShuffle.cons size outer tail).slotEquiv ⟨i.succ, j⟩ =
       finCongr (Fin.sum_univ_succ size).symm
-        (outer.slotEquiv (Sum.inr (tail.slotEquiv ⟨i, j⟩))) :=
+        (outer.sumEquiv (Sum.inr (tail.slotEquiv ⟨i, j⟩))) :=
   rfl
 
 /-- Ambient slots occupied by all tail blocks. -/
@@ -110,14 +110,11 @@ private noncomputable def FamilySlotShuffle.tailShuffle {size : Fin (k + 1) → 
 /-- Extract the binary shuffle of the head block against all tail slots. -/
 private noncomputable def FamilySlotShuffle.outerShuffle {size : Fin (k + 1) → ℕ}
     (shuffle : FamilySlotShuffle size) :
-    SlotShuffle (size 0) (FamilySlotShuffle.tailTotal size) where
-  slotEquiv :=
-    (Equiv.sumCongr (Equiv.refl _) shuffle.tailShuffle.slotEquiv.symm).trans
-      (shuffle.headTailSlotEquiv.trans (finCongr (Fin.sum_univ_succ size)))
-  strictMonoLeft :=
-    (Fin.castOrderIso (Fin.sum_univ_succ size)).strictMono.comp (shuffle.strictMono 0)
-  strictMonoRight := by
-    intro a b hab
+    SlotShuffle (size 0) (FamilySlotShuffle.tailTotal size) := by
+  refine binaryBlockShuffle ((Equiv.sumCongr (Equiv.refl _) shuffle.tailShuffle.slotEquiv.symm).trans
+      (shuffle.headTailSlotEquiv.trans (finCongr (Fin.sum_univ_succ size)))) ?_ ?_
+  · exact (Fin.castOrderIso (Fin.sum_univ_succ size)).strictMono.comp (shuffle.strictMono 0)
+  · intro a b hab
     let e := SumEquiv.rightSubtypeEquiv shuffle.headTailSlotEquiv
     let o := shuffle.tailSlots.orderIsoOfFin shuffle.card_tailSlots
     have h (r : Fin (FamilySlotShuffle.tailTotal size)) :
@@ -161,11 +158,11 @@ noncomputable def FamilySlotShuffle.consEquiv (size : Fin (k + 1) → ℕ) :
   let s := FamilySlotShuffle.cons size outer tail
   have ho : s.outerShuffle = outer := by
     apply SlotShuffle.eq_of_leftSlots_eq
-    change Finset.univ.image (fun i => s.outerShuffle.slotEquiv (Sum.inl i)) =
-      Finset.univ.image (fun i => outer.slotEquiv (Sum.inl i))
+    change Finset.univ.image (fun i => s.outerShuffle.sumEquiv (Sum.inl i)) =
+      Finset.univ.image (fun i => outer.sumEquiv (Sum.inl i))
     apply Finset.image_congr
     intro i _
-    exact (finCongr (Fin.sum_univ_succ size)).apply_symm_apply (outer.slotEquiv (Sum.inl i))
+    exact (finCongr (Fin.sum_univ_succ size)).apply_symm_apply (outer.sumEquiv (Sum.inl i))
   have ht : s.tailShuffle = tail := by
     have h := hr s
     rw [ho] at h
@@ -176,7 +173,7 @@ noncomputable def FamilySlotShuffle.consEquiv (size : Fin (k + 1) → ℕ) :
       (fun shuffle : FamilySlotShuffle size =>
         shuffle.slotEquiv
           ((FamilySlotShuffle.headTailLocalSlotEquiv size).symm (Sum.inr x))) h
-    exact Sum.inr.inj (outer.slotEquiv.injective
+    exact Sum.inr.inj (outer.sumEquiv.injective
       ((finCongr (Fin.sum_univ_succ size).symm).injective hx))
   exact Prod.ext ho ht
 
