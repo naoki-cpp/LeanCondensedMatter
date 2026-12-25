@@ -15,7 +15,8 @@ Unless stated otherwise, numbering follows Stancil and Prabhakar,
   Mathlib supplies `Matrix.specialUnitaryGroup` and unitarity of the exponential
   of a skew-adjoint matrix. The [two-dimensional determinant proof](../../LeanCondensedMatter/Math/LinearAlgebra/Matrix/SpecialUnitary.lean)
   uses preservation of the alternating form for traceless generators.
-  The Pauli formula \(S_a = \hbar\sigma_a/2\) gives real linearity of `spinMatrix`.
+  The linearity of the infinitesimal action gives real linearity of `spinMatrix`.
+  Its Pauli formula follows from the derivative of the exponential.
   The map from infinitesimal rotations to `−i (n · σ) / 2` preserves Lie
   brackets. Pauli trace coordinates recover a unique real axis for each
   traceless skew-Hermitian matrix. This identifies the Lie algebras of SO(3)
