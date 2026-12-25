@@ -24,7 +24,7 @@ open FiniteIndex
 /-- The two distinguished positions form a partner-closed left summand. -/
 private theorem Pairing.isSplit_firstPair {n : ℕ} (pairing : Pairing (n + 1)) :
     pairing.IsSplit (deletedPositionsSumEquiv (2 * n)
-      (pairing.partner 0) (pairing.partner_ne 0)) := by
+      (pairing.val 0) (pairing.property.2 0)) := by
   intro b
   cases b
   · exact ⟨true, rfl⟩
@@ -33,20 +33,20 @@ private theorem Pairing.isSplit_firstPair {n : ℕ} (pairing : Pairing (n + 1)) 
 /-- Remove position `0` and its partner, reindexing the remaining positions increasingly. -/
 noncomputable def Pairing.eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)) : Pairing n :=
   pairing.splitRight (deletedPositionsSumEquiv (2 * n)
-    (pairing.partner 0) (pairing.partner_ne 0)) pairing.isSplit_firstPair
+    (pairing.val 0) (pairing.property.2 0)) pairing.isSplit_firstPair
 
 /-- Increasing equivalence used by `eraseZeroPair`. -/
 noncomputable def Pairing.eraseZeroOrderIso {n : ℕ} (pairing : Pairing (n + 1)) :
     Fin (2 * n) ≃o
-      deletedPositions (2 * n) (pairing.partner 0) :=
-  deletedPositionsOrderIso (2 * n) (pairing.partner 0) (pairing.partner_ne 0)
+      deletedPositions (2 * n) (pairing.val 0) :=
+  deletedPositionsOrderIso (2 * n) (pairing.val 0) (pairing.property.2 0)
 
 @[simp]
 theorem Pairing.eraseZeroOrderIso_partner {n : ℕ} (pairing : Pairing (n + 1))
     (i : Fin (2 * n)) :
-    ((pairing.eraseZeroOrderIso ((pairing.eraseZeroPair).partner i) :
+    ((pairing.eraseZeroOrderIso ((pairing.eraseZeroPair).val i) :
       Fin (2 * (n + 1)))) =
-    pairing.partner (pairing.eraseZeroOrderIso i) := by
+    pairing.val (pairing.eraseZeroOrderIso i) := by
   exact (PairingOn.partner_splitRight _ pairing.isSplit_firstPair i).symm
 
 /-- Map a pair of remaining positions to its original ambient positions. -/
@@ -67,13 +67,13 @@ theorem Pairing.pairs_erase_firstPair_eq_map {n : ℕ} (pairing : Pairing (n + 1
   let e : Fin (2 * n) ↪o Fin (2 * (n + 1)) :=
     OrderEmbedding.ofStrictMono (fun i => pairing.eraseZeroOrderIso i)
       (fun _ _ h => pairing.eraseZeroOrderIso.strictMono h)
-  have he : ∀ i, pairing.partner (e i) = e (pairing.eraseZeroPair.partner i) :=
+  have he : ∀ i, pairing.val (e i) = e (pairing.eraseZeroPair.val i) :=
     fun i => (pairing.eraseZeroOrderIso_partner i).symm
   constructor
   · rintro ⟨hne, hp⟩
     have h := pairing.pairEndpoint_ne_of_normalizedPair_ne ⟨p, hp⟩
       ⟨pairing.firstPair, pairing.firstPair_mem_pairs⟩ (fun h => hne (congrArg Subtype.val h))
-    have h1 : p.1 ∈ deletedPositions (2 * n) (pairing.partner 0) :=
+    have h1 : p.1 ∈ deletedPositions (2 * n) (pairing.val 0) :=
       Finset.mem_erase.mpr ⟨h 0 1, Finset.mem_erase.mpr ⟨h 0 0, Finset.mem_univ _⟩⟩
     obtain ⟨i, hi⟩ := pairing.eraseZeroOrderIso.surjective ⟨p.1, h1⟩
     obtain ⟨q, hq⟩ := pairing.eraseZeroPair.exists_normalizedPairEmbedding_eq_of_firstEndpoint
@@ -88,7 +88,7 @@ theorem Pairing.pairs_erase_firstPair_eq_map {n : ℕ} (pairing : Pairing (n + 1
 
 /-- The pairing on a two-element type. -/
 private def boolPairing : PairingOn Bool :=
-  PairingOn.ofPartner (Equiv.swap false true) (by decide)
+  ⟨Equiv.swap false true, by decide⟩
 
 /-- Insert a new pair `(0, j)` ahead of a smaller pairing. -/
 noncomputable def Pairing.insertFirstPair {n : ℕ} (pairing : Pairing n) (j : Fin (2 * (n + 1)))
@@ -98,7 +98,7 @@ noncomputable def Pairing.insertFirstPair {n : ℕ} (pairing : Pairing n) (j : F
 @[simp]
 theorem Pairing.insertFirstPair_partner_zero {n : ℕ} (pairing : Pairing n)
     (j : Fin (2 * (n + 1))) (hj : j ≠ (0 : Fin (2 * (n + 1)))) :
-    (pairing.insertFirstPair j hj).partner 0 = j := by
+    (pairing.insertFirstPair j hj).val 0 = j := by
   exact PairingOn.ofSplit_partner_inl (deletedPositionsSumEquiv (2 * n) j hj)
     boolPairing pairing false
 
@@ -112,14 +112,14 @@ theorem Pairing.eraseZeroPair_insertFirstPair {n : ℕ} (pairing : Pairing n)
 
 /-- Erasing and reinserting the first pair recovers the original pairing. -/
 theorem Pairing.insertFirstPair_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)) :
-    pairing.eraseZeroPair.insertFirstPair (pairing.partner 0)
-      (pairing.partner_ne 0) = pairing := by
-  let e := deletedPositionsSumEquiv (2 * n) (pairing.partner 0) (pairing.partner_ne 0)
+    pairing.eraseZeroPair.insertFirstPair (pairing.val 0)
+      (pairing.property.2 0) = pairing := by
+  let e := deletedPositionsSumEquiv (2 * n) (pairing.val 0) (pairing.property.2 0)
   have h := pairing.isSplit_firstPair
   change PairingOn.ofSplit e boolPairing (pairing.splitRight e h) = pairing
   have hleft : pairing.splitLeft e h = boolPairing := by
-    refine PairingOn.ext (Equiv.ext fun b => ?_)
-    cases b <;> exact Bool.eq_not_of_ne ((pairing.splitLeft e h).partner_ne _)
+    refine Subtype.ext (Equiv.ext fun b => ?_)
+    cases b <;> exact Bool.eq_not_of_ne ((pairing.splitLeft e h).property.2 _)
   rw [← hleft]
   exact congrArg Subtype.val ((PairingOn.splitEquiv e).symm_apply_apply ⟨pairing, h⟩)
 
@@ -127,7 +127,7 @@ theorem Pairing.insertFirstPair_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 
 The tail index `j` represents the original position `j.succ`. -/
 noncomputable def Pairing.firstPairEquiv (n : ℕ) :
     Pairing (n + 1) ≃ Fin (2 * n + 1) × Pairing n where
-  toFun P := ((P.partner 0).pred (P.partner_ne 0), P.eraseZeroPair)
+  toFun P := ((P.val 0).pred (P.property.2 0), P.eraseZeroPair)
   invFun jQ := jQ.2.insertFirstPair jQ.1.succ (Fin.succ_ne_zero _)
   left_inv P := by simpa only [Fin.succ_pred] using P.insertFirstPair_eraseZeroPair
   right_inv := fun ⟨j, Q⟩ => Prod.ext

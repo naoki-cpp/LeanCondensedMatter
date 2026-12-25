@@ -136,7 +136,7 @@ symmetry of the pair kernel is needed. -/
 private def PairingOn.orderedPairEquiv
     {α β : Type*} [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β]
     (source : PairingOn α) (target : PairingOn β) (e : α ≃ β)
-    (hpartner : ∀ p, target.partner (e p) = e (source.partner p))
+    (hpartner : ∀ p, target.val (e p) = e (source.val p))
     (hmono : StrictMono e) : source.NormalizedPair ≃ target.NormalizedPair :=
   (e.prodCongr e).subtypeEquiv fun pr =>
     (source.mem_pairs_map_iff target (OrderEmbedding.ofStrictMono e hmono)
@@ -149,7 +149,7 @@ so the proof does not assume any symmetry of oriented contractions. -/
 theorem PairingOn.crossingCount_eq_of_partnerEquiv_strictMono
     {α β : Type*} [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β]
     (source : PairingOn α) (target : PairingOn β) (e : α ≃ β)
-    (hpartner : ∀ p, target.partner (e p) = e (source.partner p))
+    (hpartner : ∀ p, target.val (e p) = e (source.val p))
     (hmono : StrictMono e) :
     source.crossingCount = target.crossingCount := by
   let pairEquiv := source.orderedPairEquiv target e hpartner hmono
@@ -164,7 +164,7 @@ theorem PairingOn.evaluation_pow_crossingCount_eq_of_partnerEquiv_strictMono
     {R : Type*} [CommMonoid R] (ζ : R) {α β : Type*} [Fintype α] [LinearOrder α]
     [Fintype β] [LinearOrder β]
     (source : PairingOn α) (target : PairingOn β) (e : α ≃ β)
-    (hpartner : ∀ p, target.partner (e p) = e (source.partner p))
+    (hpartner : ∀ p, target.val (e p) = e (source.val p))
     (hmono : StrictMono e) (value : β → β → R) :
     source.evaluation (ζ ^ source.crossingCount) (fun a b => value (e a) (e b)) =
       target.evaluation (ζ ^ target.crossingCount) value := by

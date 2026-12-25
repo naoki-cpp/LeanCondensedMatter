@@ -56,8 +56,8 @@ private def sidePairing (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) (σ : Equiv.Perm (
   (PairingOn.sumSwap (Fin m)).transport (sideAssignment e σ).symm
 
 private theorem sidePairing_partner_inl (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) (σ : Equiv.Perm (Fin m))
-    (i : Fin m) : (sidePairing e σ).partner (e (Sum.inl i)) = e (Sum.inr (σ i)) := by
-  simp [sidePairing, sideAssignment, PairingOn.transport_partner, PairingOn.sumSwap, PairingOn.ofPartner]
+    (i : Fin m) : (sidePairing e σ).val (e (Sum.inl i)) = e (Sum.inr (σ i)) := by
+  simp [sidePairing, sideAssignment, PairingOn.transport_partner, PairingOn.sumSwap]
 
 private theorem sidePairing_injective (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) :
     Function.Injective (sidePairing e) := by
@@ -70,10 +70,10 @@ side determines the partners on the right by involutivity. -/
 private theorem sidePairing_mem_range_of_isBipartite (e : Fin m ⊕ Fin m ≃ Fin (2 * m))
     {P : Pairing m} (h : P.IsBipartite e) : P ∈ Set.range (sidePairing e) := by
   let σ := P.sideMatching e h
-  have hp (i : Fin m) : (sidePairing e σ).partner (e (Sum.inl i)) =
-      P.partner (e (Sum.inl i)) :=
+  have hp (i : Fin m) : (sidePairing e σ).val (e (Sum.inl i)) =
+      P.val (e (Sum.inl i)) :=
     (sidePairing_partner_inl e σ i).trans (P.partner_sideMatching e h i).symm
-  refine ⟨σ, PairingOn.ext (Equiv.ext fun x => ?_)⟩
+  refine ⟨σ, Subtype.ext (Equiv.ext fun x => ?_)⟩
   obtain ⟨i | j, rfl⟩ := e.surjective x
   · exact hp i
   · obtain ⟨i, rfl⟩ := σ.surjective j
@@ -145,13 +145,13 @@ private theorem exists_mem_pairs_inl_inl_of_not_isBipartite
   classical
   simp only [Pairing.IsBipartite, not_forall, not_exists] at h
   obtain ⟨i, hi⟩ := h
-  obtain ⟨y, hy⟩ := e.surjective (P.partner (e (Sum.inl i)))
+  obtain ⟨y, hy⟩ := e.surjective (P.val (e (Sum.inl i)))
   cases y with
   | inr j => exact absurd hy.symm (hi j)
   | inl i' =>
-      have hpartner : P.partner (e (Sum.inl i)) = e (Sum.inl i') := hy.symm
+      have hpartner : P.val (e (Sum.inl i)) = e (Sum.inl i') := hy.symm
       rcases lt_or_gt_of_ne (show e (Sum.inl i) ≠ e (Sum.inl i') from
-        fun h => P.partner_ne _ (hpartner.trans h.symm)) with hlt | hgt
+        fun h => P.property.2 _ (hpartner.trans h.symm)) with hlt | hgt
       · exact ⟨i, i', (P.mem_pairs_iff _ _).2 ⟨hlt, hpartner⟩⟩
       · exact ⟨i', i, (P.mem_pairs_iff _ _).2 ⟨hgt, by rw [← hpartner, P.partner_partner]⟩⟩
 
@@ -174,7 +174,7 @@ private theorem pow_sideReversedCount_mul_prod_pairs {R : Type*} [CommSemiring R
         ∏ pr ∈ (sidePairing e σ).pairs, pv pr.1 pr.2 =
       ∏ i : Fin m, exchangeMatrix ζ e pv i (σ i) := by
   let E := (blockSideEquiv m).trans (sideAssignment e σ)
-  have hpartner (i : Fin m) : (sidePairing e σ).partner (E (i, 0)) = E (i, 1) := by
+  have hpartner (i : Fin m) : (sidePairing e σ).val (E (i, 0)) = E (i, 1) := by
     simp [E, sideAssignment, blockSideEquiv, finTwoEquiv, sidePairing_partner_inl]
   let pairs := (sidePairing e σ).normalizedPairEquivOfEndpointEquiv E hpartner
   rw [(sidePairing e σ).prod_pairs_eq_prod_of_equiv pairs pv

@@ -53,7 +53,7 @@ variable {ExternalLabel InternalLabel : Type*} {r E N : ℕ} {S : Finset (Fin N)
 private theorem mem_component_iff_partner
     (p : Fin (2 * (r * S.card + E))) :
     (FiniteIndex.singletonBlockVertex (r := r)) p ∈ B.1 ↔
-      (FiniteIndex.singletonBlockVertex (r := r)) (d.pairing.partner p) ∈ B.1 := by
+      (FiniteIndex.singletonBlockVertex (r := r)) (d.pairing.val p) ∈ B.1 := by
   have h := d.pairing.vertexGraph_componentBlock_partner
     (FiniteIndex.singletonBlockVertex (r := r)) p
   rw [← d.vertexGraph_eq_ordered] at h
@@ -153,9 +153,9 @@ coordinates, agrees with the ambient pairing partner. -/
 theorem componentLegShuffle_restrictComponent_partner
     (p : Fin (2 * (r * (rightSubtypeSector
       (B : Finset ((Fin (2 * E) ⊕ ↥S)))).card + d.externalPairCount B))) :
-    d.componentLegShuffle.slotEquiv ⟨B, (d.restrictComponent B).pairing.partner p⟩ =
-      d.pairing.partner (d.componentLegShuffle.slotEquiv ⟨B, p⟩) := by
-  change (d.componentBlockLegEquiv B _).1 = d.pairing.partner (d.componentBlockLegEquiv B p).1
+    d.componentLegShuffle.slotEquiv ⟨B, (d.restrictComponent B).pairing.val p⟩ =
+      d.pairing.val (d.componentLegShuffle.slotEquiv ⟨B, p⟩) := by
+  change (d.componentBlockLegEquiv B _).1 = d.pairing.val (d.componentBlockLegEquiv B p).1
   simpa only [VertexDiagram.EvenBlocks.restrictComponent, ofData_pairing, Equiv.symm_symm] using
     d.pairing.restrictAlongEquiv_partner_symm_val _ (d.mem_component_iff_partner B)
       (d.componentBlockLegEquiv B).symm p
@@ -450,8 +450,8 @@ theorem ComponentAssembly.restrictComponent_pairing_transport_eq
     (P : Pairing (r * (S ∩ σ.blockSlotSet B).card + B.1.card / 2))
     (hcards : r * (rightSubtypeSector C.1).card + d.externalPairCount C =
       r * (S ∩ σ.blockSlotSet B).card + B.1.card / 2)
-    (hpartner : ∀ i, d.pairing.partner ((ComponentAssembly.legEquiv (r := r) π heven σ S).symm ⟨B, i⟩) =
-      (ComponentAssembly.legEquiv (r := r) π heven σ S).symm ⟨B, P.partner i⟩) :
+    (hpartner : ∀ i, d.pairing.val ((ComponentAssembly.legEquiv (r := r) π heven σ S).symm ⟨B, i⟩) =
+      (ComponentAssembly.legEquiv (r := r) π heven σ S).symm ⟨B, P.val i⟩) :
     (d.restrictComponent C).pairing.transport
       (finCongr (congrArg (fun k : ℕ => 2 * k) hcards)).symm = P := by
   classical
@@ -471,7 +471,7 @@ theorem ComponentAssembly.restrictComponent_pairing_transport_eq
         ← ComponentAssembly.vertexEquiv_fst π heven σ, ComponentAssembly.vertexEquiv_vertexOfLeg]
       simp only [l, Equiv.apply_symm_apply]
     exact Subtype.ext ((d.vertexGraph.componentBlock_eq_iff_mem C.2 _).2 hl)
-  refine PairingOn.ext (Equiv.ext fun i => ?_)
+  refine Subtype.ext (Equiv.ext fun i => ?_)
   apply hm.injective
   dsimp only
   rw [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply,
@@ -519,13 +519,13 @@ private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
           (ComponentAssembly.vertexEquiv π heven σ S b).1 := by
       simpa only [ComponentAssembly.vertexEquiv_fst] using
         (d.vertexGraph.componentPartition_eq_fibers_iff _).1 hlayout
-    have hP (p : _) : (P.partner p).1 = p.1 := by
+    have hP (p : _) : (P.val p).1 = p.1 := by
       have hp : d.vertexGraph.Reachable
-          (FiniteIndex.singletonBlockVertex (r := r) (d.pairing.partner (e.symm p)))
+          (FiniteIndex.singletonBlockVertex (r := r) (d.pairing.val (e.symm p)))
           (FiniteIndex.singletonBlockVertex (r := r) (e.symm p)) := by
         rw [d.vertexGraph_eq_ordered]
         exact d.pairing.vertexGraph_reachable_partner _ _
-      change (e (d.pairing.partner (e.symm p))).1 = p.1
+      change (e (d.pairing.val (e.symm p))).1 = p.1
       simpa only [ComponentAssembly.vertexEquiv_vertexOfLeg, e, Equiv.apply_symm_apply] using
         (hreach _ _).1 hp
     let F (B : π.parts) :

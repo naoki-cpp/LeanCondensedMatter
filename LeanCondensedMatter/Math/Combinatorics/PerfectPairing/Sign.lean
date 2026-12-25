@@ -33,7 +33,7 @@ matching sign times one minus sign per reversed block. The permutation already e
 endpoints, so no separate enumeration of the normalized pairs is required. -/
 theorem Pairing.sign_eq_of_partner_blockPair (pairing : Pairing n)
     (τ : Equiv.Perm (Fin (2 * n)))
-    (h : ∀ k : Fin n, pairing.partner (blockPair τ k).1 = (blockPair τ k).2) :
+    (h : ∀ k : Fin n, pairing.val (blockPair τ k).1 = (blockPair τ k).2) :
     Equiv.Perm.sign τ =
       (-1) ^ (∑ k : Fin n, if (blockPair τ k).2 < (blockPair τ k).1 then 1 else 0) *
         (-1) ^ pairing.crossingCount := by

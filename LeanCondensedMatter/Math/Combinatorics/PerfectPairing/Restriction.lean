@@ -28,31 +28,31 @@ namespace Combinatorics
 
 /-- For an involutive partner map, forward closure of a predicate is already invariance. -/
 theorem PairingOn.partner_invariant_of_closed {α : Type*} (P : PairingOn α)
-    (p : α → Prop) (h : ∀ x, p x → p (P.partner x)) (x : α) :
-    p x ↔ p (P.partner x) :=
-  ⟨h x, fun hx => by simpa only [P.partner_partner] using h (P.partner x) hx⟩
+    (p : α → Prop) (h : ∀ x, p x → p (P.val x)) (x : α) :
+    p x ↔ p (P.val x) :=
+  ⟨h x, fun hx => by simpa only [P.partner_partner] using h (P.val x) hx⟩
 
 /-- Restrict a pairing to a partner-invariant subtype. -/
 noncomputable def PairingOn.restrict {α : Type*} (pairing : PairingOn α)
-    (p : α → Prop) (hpartner : ∀ i, p i ↔ p (pairing.partner i)) :
-    PairingOn {i : α // p i} where
-  partner := pairing.partner.subtypePerm fun i => (hpartner i).symm
-  partner_involutive := fun i => Subtype.ext (pairing.partner_involutive i)
-  partner_ne := fun i hi => pairing.partner_ne i (congrArg Subtype.val hi)
+    (p : α → Prop) (hpartner : ∀ i, p i ↔ p (pairing.val i)) :
+    PairingOn {i : α // p i} :=
+  ⟨pairing.val.subtypePerm (fun i => (hpartner i).symm),
+    fun i => Subtype.ext (pairing.property.1 i),
+    fun i hi => pairing.property.2 i (congrArg Subtype.val hi)⟩
 
 /-- The restricted pairing has the ambient partner as its underlying value. -/
 @[simp]
 theorem PairingOn.restrict_partner_val {α : Type*} (pairing : PairingOn α)
-    (p : α → Prop) (hpartner : ∀ i, p i ↔ p (pairing.partner i))
+    (p : α → Prop) (hpartner : ∀ i, p i ↔ p (pairing.val i))
     (i : {i : α // p i}) :
-    (((pairing.restrict p hpartner).partner i : {i : α // p i}) : α) =
-      pairing.partner i :=
+    (((pairing.restrict p hpartner).val i : {i : α // p i}) : α) =
+      pairing.val i :=
   rfl
 
 /-- Restrict a pairing to a partner-invariant subtype and transport the result along an arbitrary
 equivalence to the target type. -/
 noncomputable def PairingOn.restrictAlongEquiv {α β : Type*} (pairing : PairingOn α)
-    (p : α → Prop) (hpartner : ∀ i, p i ↔ p (pairing.partner i))
+    (p : α → Prop) (hpartner : ∀ i, p i ↔ p (pairing.val i))
     (e : {i : α // p i} ≃ β) : PairingOn β :=
   (pairing.restrict p hpartner).transport e.symm
 
@@ -60,17 +60,17 @@ noncomputable def PairingOn.restrictAlongEquiv {α β : Type*} (pairing : Pairin
 /-- Transporting a restricted partner back to the ambient subtype recovers the ambient partner
 as its underlying value. -/
 theorem PairingOn.restrictAlongEquiv_partner_symm_val {α β : Type*} (pairing : PairingOn α)
-    (p : α → Prop) (hpartner : ∀ i, p i ↔ p (pairing.partner i))
+    (p : α → Prop) (hpartner : ∀ i, p i ↔ p (pairing.val i))
     (e : {i : α // p i} ≃ β) (i : β) :
-    ((e.symm ((pairing.restrictAlongEquiv p hpartner e).partner i) :
+    ((e.symm ((pairing.restrictAlongEquiv p hpartner e).val i) :
         {i : α // p i}) : α) =
-      pairing.partner (e.symm i) := by
+      pairing.val (e.symm i) := by
   simp only [PairingOn.restrictAlongEquiv, PairingOn.transport_partner,
     Equiv.symm_symm, Equiv.symm_apply_apply, PairingOn.restrict_partner_val]
 
 private theorem range_partner_invariant {α γ : Type*} (P : PairingOn γ) (f : α → γ)
-    (h : ∀ i, ∃ j, P.partner (f i) = f j) (i : γ) :
-    i ∈ Set.range f ↔ P.partner i ∈ Set.range f := by
+    (h : ∀ i, ∃ j, P.val (f i) = f j) (i : γ) :
+    i ∈ Set.range f ↔ P.val i ∈ Set.range f := by
   refine P.partner_invariant_of_closed (· ∈ Set.range f) ?_ i
   rintro _ ⟨k, rfl⟩
   obtain ⟨l, hl⟩ := h k
@@ -80,14 +80,14 @@ private theorem range_partner_invariant {α γ : Type*} (P : PairingOn γ) (f : 
 the map's domain. -/
 noncomputable def PairingOn.restrictAlongInjection {α β : Type*} (P : PairingOn β)
     (f : α → β) (hf : Function.Injective f)
-    (h : ∀ i, ∃ j, P.partner (f i) = f j) : PairingOn α :=
+    (h : ∀ i, ∃ j, P.val (f i) = f j) : PairingOn α :=
   P.restrictAlongEquiv _ (range_partner_invariant P f h) (Equiv.ofInjective f hf).symm
 
 /-- The induced pairing intertwines the ambient partner map through the injection. -/
 theorem PairingOn.restrictAlongInjection_partner {α β : Type*} (P : PairingOn β)
     (f : α → β) (hf : Function.Injective f)
-    (h : ∀ i, ∃ j, P.partner (f i) = f j) (i : α) :
-    P.partner (f i) = f ((P.restrictAlongInjection f hf h).partner i) :=
+    (h : ∀ i, ∃ j, P.val (f i) = f j) (i : α) :
+    P.val (f i) = f ((P.restrictAlongInjection f hf h).val i) :=
   (P.restrictAlongEquiv_partner_symm_val _ (range_partner_invariant P f h)
     (Equiv.ofInjective f hf).symm i).symm
 
@@ -95,10 +95,10 @@ theorem PairingOn.restrictAlongInjection_partner {α β : Type*} (P : PairingOn 
 injection intertwining the two partner involutions. -/
 theorem PairingOn.restrictAlongInjection_eq_iff {α β : Type*} (P : PairingOn β)
     (f : α → β) (hf : Function.Injective f)
-    (h : ∀ i, ∃ j, P.partner (f i) = f j) (Q : PairingOn α) :
-    P.restrictAlongInjection f hf h = Q ↔ ∀ i, P.partner (f i) = f (Q.partner i) := by
+    (h : ∀ i, ∃ j, P.val (f i) = f j) (Q : PairingOn α) :
+    P.restrictAlongInjection f hf h = Q ↔ ∀ i, P.val (f i) = f (Q.val i) := by
   refine ⟨by rintro rfl; exact P.restrictAlongInjection_partner f hf h, fun hQ => ?_⟩
-  exact PairingOn.ext (Equiv.ext fun i =>
+  exact Subtype.ext (Equiv.ext fun i =>
     hf ((P.restrictAlongInjection_partner f hf h i).symm.trans (hQ i)))
 
 /-- Restricting a perfect pairing to an invariant subtype is
@@ -107,7 +107,7 @@ restricted pairings are related by transport along the induced change
 of local coordinates. -/
 theorem PairingOn.restrictAlongEquiv_change_coordinates
     {α β γ : Type*} (P : PairingOn α)
-    (p : α → Prop) (hp : ∀ i, p i ↔ p (P.partner i))
+    (p : α → Prop) (hp : ∀ i, p i ↔ p (P.val i))
     (e : {i : α // p i} ≃ β)
     (f : {i : α // p i} ≃ γ) :
     (P.restrictAlongEquiv p hp e).transport (e.symm.trans f).symm =
@@ -121,7 +121,7 @@ fiber when partners preserve the fiber index. -/
 noncomputable def PairingOn.sigmaFiberPairing
     {ι : Type*} {β : ι → Type*}
     (P : PairingOn (Σ i, β i))
-    (h : ∀ x, (P.partner x).1 = x.1) (i : ι) :
+    (h : ∀ x, (P.val x).1 = x.1) (i : ι) :
     PairingOn (β i) :=
   P.restrictAlongEquiv
     (fun x => x.1 = i)
@@ -133,8 +133,8 @@ the original global partner. -/
 theorem PairingOn.sigmaFiberPairing_partner
     {ι : Type*} {β : ι → Type*}
     (P : PairingOn (Σ i, β i))
-    (h : ∀ x, (P.partner x).1 = x.1) (i : ι) (x : β i) :
-    P.partner ⟨i, x⟩ = ⟨i, (P.sigmaFiberPairing h i).partner x⟩ := by
+    (h : ∀ x, (P.val x).1 = x.1) (i : ι) (x : β i) :
+    P.val ⟨i, x⟩ = ⟨i, (P.sigmaFiberPairing h i).val x⟩ := by
   exact (P.restrictAlongEquiv_partner_symm_val
     (fun z : Σ j, β j => z.1 = i)
     (fun z => by rw [h z])
@@ -145,9 +145,9 @@ the disjoint union of its restrictions to the individual fibers. -/
 theorem PairingOn.sigmaCongrRight_sigmaFiberPairing
     {ι : Type*} {β : ι → Type*}
     (P : PairingOn (Σ i, β i))
-    (h : ∀ x, (P.partner x).1 = x.1) :
+    (h : ∀ x, (P.val x).1 = x.1) :
     PairingOn.sigmaCongrRight (P.sigmaFiberPairing h) = P := by
-  apply PairingOn.ext
+  apply Subtype.ext
   apply Equiv.ext
   rintro ⟨i, x⟩
   simpa only [PairingOn.sigmaCongrRight_partner] using
@@ -158,22 +158,22 @@ For a pair crossing its boundary the chosen endpoint is unique. -/
 noncomputable def PairingOn.facingLeg {α : Type*} (P : PairingOn α)
     (p : α → Prop) (cut : α) : α := by
   classical
-  exact if p cut then cut else P.partner cut
+  exact if p cut then cut else P.val cut
 
 /-- The chosen endpoint belongs to the predicate and its partner does not,
 provided exactly one endpoint of the pair belongs to it. -/
 theorem PairingOn.facingLeg_mem_and_partner_not_mem {α : Type*} (P : PairingOn α)
     (p : α → Prop) (cut : α)
-    (h : (p cut ∧ ¬ p (P.partner cut)) ∨ (p (P.partner cut) ∧ ¬ p cut)) :
-    p (P.facingLeg p cut) ∧ ¬ p (P.partner (P.facingLeg p cut)) := by
+    (h : (p cut ∧ ¬ p (P.val cut)) ∨ (p (P.val cut) ∧ ¬ p cut)) :
+    p (P.facingLeg p cut) ∧ ¬ p (P.val (P.facingLeg p cut)) := by
   classical
   by_cases hc : p cut <;> simpa [PairingOn.facingLeg, hc] using h
 
 /-- A member of a pair crossing a predicate boundary is its facing endpoint. -/
 theorem PairingOn.eq_facingLeg_of_mem {α : Type*} (P : PairingOn α)
     (p : α → Prop) (cut leg : α)
-    (h : (p cut ∧ ¬ p (P.partner cut)) ∨ (p (P.partner cut) ∧ ¬ p cut))
-    (hpair : leg = cut ∨ leg = P.partner cut) (hmem : p leg) :
+    (h : (p cut ∧ ¬ p (P.val cut)) ∨ (p (P.val cut) ∧ ¬ p cut))
+    (hpair : leg = cut ∨ leg = P.val cut) (hmem : p leg) :
     leg = P.facingLeg p cut := by
   classical
   rcases hpair with rfl | rfl
@@ -184,9 +184,9 @@ theorem PairingOn.eq_facingLeg_of_mem {α : Type*} (P : PairingOn α)
 /-- A pair contained in a selected domain is distinct from a pair crossing its boundary. -/
 theorem PairingOn.ne_pair_of_mem_of_boundary {α : Type*} (P : PairingOn α)
     (p : α → Prop) (cut leg : α)
-    (hcut : (p cut ∧ ¬ p (P.partner cut)) ∨ (p (P.partner cut) ∧ ¬ p cut))
-    (hleg : p leg) (hpartner : p (P.partner leg)) :
-    leg ≠ cut ∧ P.partner leg ≠ cut := by
+    (hcut : (p cut ∧ ¬ p (P.val cut)) ∨ (p (P.val cut) ∧ ¬ p cut))
+    (hleg : p leg) (hpartner : p (P.val leg)) :
+    leg ≠ cut ∧ P.val leg ≠ cut := by
   constructor <;> rintro rfl <;>
     simp [hleg, hpartner] at hcut
 
@@ -196,12 +196,12 @@ variable {α β γ : Type*}
 
 /-- A pairing is split by a sum equivalence when the left part is closed under the partner map. -/
 def PairingOn.IsSplit (e : α ⊕ β ≃ γ) (P : PairingOn γ) : Prop :=
-  ∀ i : α, ∃ j : α, P.partner (e (Sum.inl i)) = e (Sum.inl j)
+  ∀ i : α, ∃ j : α, P.val (e (Sum.inl i)) = e (Sum.inl j)
 
 /-- The right part is closed automatically by involutivity and disjointness of the summands. -/
 theorem PairingOn.isSplit_inr (e : α ⊕ β ≃ γ) {P : PairingOn γ} (h : P.IsSplit e)
-    (i : β) : ∃ j : β, P.partner (e (Sum.inr i)) = e (Sum.inr j) := by
-  obtain ⟨z, hz⟩ := e.surjective (P.partner (e (Sum.inr i)))
+    (i : β) : ∃ j : β, P.val (e (Sum.inr i)) = e (Sum.inr j) := by
+  obtain ⟨z, hz⟩ := e.surjective (P.val (e (Sum.inr i)))
   rcases z with k | j
   · obtain ⟨l, hl⟩ := h k
     have he : e (Sum.inr i) = e (Sum.inl l) := by
@@ -221,7 +221,7 @@ noncomputable def PairingOn.splitLeft : PairingOn α :=
 
 /-- The induced left pairing is read off the ambient partner map. -/
 theorem PairingOn.partner_splitLeft (i : α) :
-    P.partner (e (Sum.inl i)) = e (Sum.inl ((P.splitLeft e h).partner i)) :=
+    P.val (e (Sum.inl i)) = e (Sum.inl ((P.splitLeft e h).val i)) :=
   P.restrictAlongInjection_partner _ _ h i
 
 end Left
@@ -237,7 +237,7 @@ noncomputable def PairingOn.splitRight : PairingOn β :=
 
 /-- The induced right pairing is read off the ambient partner map. -/
 theorem PairingOn.partner_splitRight (i : β) :
-    P.partner (e (Sum.inr i)) = e (Sum.inr ((P.splitRight e h).partner i)) :=
+    P.val (e (Sum.inr i)) = e (Sum.inr ((P.splitRight e h).val i)) :=
   P.restrictAlongInjection_partner _ _ (PairingOn.isSplit_inr e h) i
 
 end Right
@@ -253,13 +253,13 @@ def PairingOn.ofSplit (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn �
 @[simp]
 theorem PairingOn.ofSplit_partner_inl (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn β)
     (i : α) :
-    (PairingOn.ofSplit e P Q).partner (e (Sum.inl i)) = e (Sum.inl (P.partner i)) := by
+    (PairingOn.ofSplit e P Q).val (e (Sum.inl i)) = e (Sum.inl (P.val i)) := by
   simp [PairingOn.ofSplit]
 
 @[simp]
 theorem PairingOn.ofSplit_partner_inr (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn β)
     (i : β) :
-    (PairingOn.ofSplit e P Q).partner (e (Sum.inr i)) = e (Sum.inr (Q.partner i)) := by
+    (PairingOn.ofSplit e P Q).val (e (Sum.inr i)) = e (Sum.inr (Q.val i)) := by
   simp [PairingOn.ofSplit]
 
 /-- Reindexing the two local pairings and the corresponding sides of the position
@@ -271,7 +271,7 @@ theorem PairingOn.ofSplit_reindex
     PairingOn.ofSplit ((Equiv.sumCongr left right).trans e)
         (P.transport left) (Q.transport right) =
       PairingOn.ofSplit e P Q := by
-  refine PairingOn.ext (Equiv.ext fun z => ?_)
+  refine Subtype.ext (Equiv.ext fun z => ?_)
   obtain ⟨x, rfl⟩ := e.surjective z
   cases x <;> simp [PairingOn.ofSplit]
 
@@ -287,12 +287,12 @@ over diagrams as a sum over pairs of pieces goes through this equivalence. -/
 noncomputable def PairingOn.splitEquiv (e : α ⊕ β ≃ γ) :
     {P : PairingOn γ // P.IsSplit e} ≃ PairingOn α × PairingOn β :=
   let split (P : PairingOn α) (Q : PairingOn β) : (PairingOn.ofSplit e P Q).IsSplit e :=
-    fun i => ⟨P.partner i, PairingOn.ofSplit_partner_inl e P Q i⟩
+    fun i => ⟨P.val i, PairingOn.ofSplit_partner_inl e P Q i⟩
   { toFun P := (P.1.splitLeft e P.2, P.1.splitRight e P.2)
     invFun PQ := ⟨PairingOn.ofSplit e PQ.1 PQ.2, split PQ.1 PQ.2⟩
     left_inv P := by
       apply Subtype.ext
-      refine PairingOn.ext (Equiv.ext fun i => ?_)
+      refine Subtype.ext (Equiv.ext fun i => ?_)
       obtain ⟨x, rfl⟩ := e.surjective i
       cases x with
       | inl j => rw [PairingOn.ofSplit_partner_inl, PairingOn.partner_splitLeft e P.2]
@@ -359,7 +359,7 @@ variable {m : ℕ}
 /-- A pairing is *bipartite* for a side splitting when every left position is matched to a right
 position. -/
 def Pairing.IsBipartite (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) (P : Pairing m) : Prop :=
-  ∀ i : Fin m, ∃ j : Fin m, P.partner (e (Sum.inl i)) = e (Sum.inr j)
+  ∀ i : Fin m, ∃ j : Fin m, P.val (e (Sum.inl i)) = e (Sum.inr j)
 
 /-- The permutation matching the two sides of a bipartite pairing. -/
 noncomputable def Pairing.sideMatching (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) {P : Pairing m}
@@ -367,9 +367,9 @@ noncomputable def Pairing.sideMatching (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) {P 
   let f : Fin m → Fin m := fun i => Classical.choose (h i)
   have hf : Function.Injective f := by
     intro i j hij
-    have hs (k : Fin m) : P.partner (e (Sum.inl k)) = e (Sum.inr (f k)) :=
+    have hs (k : Fin m) : P.val (e (Sum.inl k)) = e (Sum.inr (f k)) :=
       Classical.choose_spec (h k)
-    exact Sum.inl.inj (e.injective (P.partner.injective (by rw [hs i, hs j, hij])))
+    exact Sum.inl.inj (e.injective (P.val.injective (by rw [hs i, hs j, hij])))
   exact Equiv.ofBijective f hf.bijective_of_finite
 
 /-- Applying the extracted side matching gives exactly the right-side position paired to a left-side
@@ -377,7 +377,7 @@ position. -/
 @[simp]
 theorem Pairing.partner_sideMatching (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) {P : Pairing m}
     (h : P.IsBipartite e) (i : Fin m) :
-    P.partner (e (Sum.inl i)) = e (Sum.inr (P.sideMatching e h i)) :=
+    P.val (e (Sum.inl i)) = e (Sum.inr (P.sideMatching e h i)) :=
   Classical.choose_spec (h i)
 
 end Bipartite
@@ -391,13 +391,13 @@ has no fixed points and all its cycles have length two. -/
 theorem PairingOn.even_card {α : Type*} [Fintype α] (P : PairingOn α) :
     Even (Fintype.card α) := by
   classical
-  have hsq : P.partner ^ 2 = 1 := by
+  have hsq : P.val ^ 2 = 1 := by
     ext x
     simpa only [pow_two, Equiv.Perm.mul_apply, Equiv.Perm.one_apply] using
-      P.partner_involutive x
-  have hsupp : P.partner.support = Finset.univ := by
+      P.property.1 x
+  have hsupp : P.val.support = Finset.univ := by
     ext x
-    simp [P.partner_ne x]
+    simp [P.property.2 x]
   have hdvd := Equiv.Perm.two_dvd_card_support hsq
   rwa [hsupp, Finset.card_univ, ← even_iff_two_dvd] at hdvd
 
@@ -408,29 +408,29 @@ endpoint; the remaining selected half-edges form complete pairs. -/
 theorem PairingOn.card_mod_two_eq_card_boundary {α : Type*} [Fintype α]
     (P : PairingOn α) (p : α → Prop) :
     Fintype.card {i // p i} % 2 =
-      Fintype.card {i // p i ∧ ¬ p (P.partner i)} % 2 := by
+      Fintype.card {i // p i ∧ ¬ p (P.val i)} % 2 := by
   classical
-  have hcard := Fintype.card_congr (Equiv.sumCompl (fun i : {i // p i} => p (P.partner i.1)))
+  have hcard := Fintype.card_congr (Equiv.sumCompl (fun i : {i // p i} => p (P.val i.1)))
   rw [Fintype.card_sum,
-    Fintype.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter p (fun i => p (P.partner i))),
-    Fintype.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter p (fun i => ¬ p (P.partner i)))]
+    Fintype.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter p (fun i => p (P.val i))),
+    Fintype.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter p (fun i => ¬ p (P.val i)))]
     at hcard
-  have hinv (i : α) : (p i ∧ p (P.partner i)) ↔
-      (p (P.partner i) ∧ p (P.partner (P.partner i))) := by
+  have hinv (i : α) : (p i ∧ p (P.val i)) ↔
+      (p (P.val i) ∧ p (P.val (P.val i))) := by
     rw [P.partner_partner, and_comm]
-  obtain ⟨k, hk⟩ := (P.restrict (fun i => p i ∧ p (P.partner i)) hinv).even_card
+  obtain ⟨k, hk⟩ := (P.restrict (fun i => p i ∧ p (P.val i)) hinv).even_card
   omega
 
 /-- A fixed-point-free involution forces even cardinality. -/
 theorem even_card_of_fixedPointFreeInvolution {α : Type*} [Fintype α]
     (p : Equiv.Perm α) (hp : Function.Involutive p) (hne : ∀ x, p x ≠ x) :
     Even (Fintype.card α) :=
-  (PairingOn.ofPartner p ⟨hp, hne⟩).even_card
+  PairingOn.even_card ⟨p, hp, hne⟩
 
 /-- **A set of positions closed under `partner` has even size.** Its elements come in pairs, so it
 carries half as many pairs — the hypothesis a two-part splitting of the positions needs. -/
 theorem PairingOn.even_card_of_partner_mem {α : Type*} (P : PairingOn α) {A : Finset α}
-    (hA : ∀ x ∈ A, P.partner x ∈ A) : Even A.card := by
+    (hA : ∀ x ∈ A, P.val x ∈ A) : Even A.card := by
   classical
   have hcard := (P.restrict (· ∈ A) (P.partner_invariant_of_closed (· ∈ A) hA)).even_card
   rwa [Fintype.card_coe] at hcard

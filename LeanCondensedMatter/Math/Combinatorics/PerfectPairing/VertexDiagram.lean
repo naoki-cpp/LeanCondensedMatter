@@ -186,7 +186,7 @@ def includeLegEquiv (d : VertexDiagram Leg S) {B : Finset α} (h : B ⊆ S) :
 private theorem componentLeg_mem_iff (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)
     (p : Σ v : ↥S, Leg (d.vertexLabel v)) :
-    p.1.1 ∈ B ↔ (d.pairing.partner p).1.1 ∈ B := by
+    p.1.1 ∈ B ↔ (d.pairing.val p).1.1 ∈ B := by
   rw [← d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB,
     ← d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB]
   exact congrArg (· = B) (d.pairing.vertexGraph_componentBlockOn_partner Sigma.fst p) |>.to_iff
@@ -222,9 +222,9 @@ theorem pow_card_mul_vertexWeight_eq_prod_components {M : Type*} [CommMonoid M]
 theorem restrictComponent_partner (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)
     (p : Σ v : ↥B, Leg ((d.restrictComponent hB).vertexLabel v)) :
-    d.pairing.partner (d.includeLeg (d.vertexGraph.componentPartitionOn.le hB) p) =
+    d.pairing.val (d.includeLeg (d.vertexGraph.componentPartitionOn.le hB) p) =
       d.includeLeg (d.vertexGraph.componentPartitionOn.le hB)
-        ((d.restrictComponent hB).pairing.partner p) :=
+        ((d.restrictComponent hB).pairing.val p) :=
   (d.pairing.restrictAlongEquiv_partner_symm_val _ (d.componentLeg_mem_iff hB)
     (d.includeLegEquiv (d.vertexGraph.componentPartitionOn.le hB)).symm p).symm
 
@@ -276,10 +276,10 @@ private theorem orderedDataEquiv_partner_componentOrderedLegEquiv (d : VertexDia
     (B : d.vertexGraph.componentPartitionOn.parts)
     (p : Lex (Σ i : Fin (B : Finset α).card,
       Leg ((d.restrictComponent B.2).vertexLabel (orders B i)))) :
-    ((orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2.partner
+    ((orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2.val
         (d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩) =
       d.componentOrderedLegEquiv orders shuffle
-        ⟨B, ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.partner p⟩ := by
+        ⟨B, ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.val p⟩ := by
   let eG := orderedLegEquiv (Leg := Leg) d.vertexLabel
     (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)
   let eB := orderedLegEquiv (Leg := Leg) (d.restrictComponent B.2).vertexLabel (orders B)
@@ -289,8 +289,8 @@ private theorem orderedDataEquiv_partner_componentOrderedLegEquiv (d : VertexDia
         d.includeLeg (d.vertexGraph.componentPartitionOn.le B.2) (eB q) := by
     obtain ⟨i, l⟩ := q
     exact Sigma.ext (Finpartition.assembleOrder_apply_slot _ orders shuffle B i) (cast_heq _ _)
-  change (d.pairing.transport eG).partner (d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩) =
-    d.componentOrderedLegEquiv orders shuffle ⟨B, ((d.restrictComponent B.2).pairing.transport eB).partner p⟩
+  change (d.pairing.transport eG).val (d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩) =
+    d.componentOrderedLegEquiv orders shuffle ⟨B, ((d.restrictComponent B.2).pairing.transport eB).val p⟩
   apply eG.injective
   simpa only [PairingOn.transport_partner, Equiv.apply_symm_apply, hleg] using
     d.restrictComponent_partner B.2 (eB p)
@@ -428,14 +428,14 @@ private def labelLegEquiv {d e : VertexDiagram Leg S}
 omit [DecidableEq α] in
 private theorem eq_of_label_partner {d e : VertexDiagram Leg S}
     (h : d.vertexLabel = e.vertexLabel)
-    (hp : ∀ p, labelLegEquiv h (d.pairing.partner p) =
-      e.pairing.partner (labelLegEquiv h p)) : d = e := by
+    (hp : ∀ p, labelLegEquiv h (d.pairing.val p) =
+      e.pairing.val (labelLegEquiv h p)) : d = e := by
   rcases d with ⟨q, P⟩
   rcases e with ⟨r, Q⟩
   change q = r at h
   subst r
   apply congrArg (VertexDiagram.Data.mk (Leg := fun (q : ↥S → Label) v => Leg (q v)) q)
-  apply PairingOn.ext
+  apply Subtype.ext
   apply Equiv.ext
   intro p
   simpa [labelLegEquiv, Equiv.cast] using hp p
@@ -451,10 +451,10 @@ private theorem assemblyLegEquiv_symm_snd (π : Finpartition S)
 private theorem reassemble_partner (π : Finpartition S)
     (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
     (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :
-    (reassemble π F).pairing.partner ((assemblyLegEquiv π F).symm ⟨B, p⟩) =
-      (assemblyLegEquiv π F).symm ⟨B, (F B).pairing.partner p⟩ := by
+    (reassemble π F).pairing.val ((assemblyLegEquiv π F).symm ⟨B, p⟩) =
+      (assemblyLegEquiv π F).symm ⟨B, (F B).pairing.val p⟩ := by
   change ((PairingOn.sigmaCongrRight fun C => (F C).pairing).transport
-    (assemblyLegEquiv π F)).partner ((assemblyLegEquiv π F).symm ⟨B, p⟩) = _
+    (assemblyLegEquiv π F)).val ((assemblyLegEquiv π F).symm ⟨B, p⟩) = _
   rw [PairingOn.transport_partner, Equiv.apply_symm_apply, PairingOn.sigmaCongrRight_partner]
 
 /-- Reassembly of a diagram's own component restrictions recovers the diagram. -/
@@ -469,7 +469,7 @@ theorem reassemble_componentPartition (d : VertexDiagram Leg S) :
       e.symm ⟨B, p⟩ = d.includeLeg (π.le B.2) p :=
     Sigma.ext rfl (assemblyLegEquiv_symm_snd π F B p)
   have hp : (reassemble π F).pairing = d.pairing := by
-    apply PairingOn.ext
+    apply Subtype.ext
     apply Equiv.ext
     intro p
     obtain ⟨⟨B, q⟩, rfl⟩ := e.symm.surjective p
@@ -502,8 +502,8 @@ theorem restrictComponent_reassemble (π : Finpartition S)
   apply eq_of_label_partner hlabel
   intro p
   have hp := d.restrictComponent_partner hB p
-  change d.pairing.partner (d.includeLeg h p) =
-    d.includeLeg h (R.pairing.partner p) at hp
+  change d.pairing.val (d.includeLeg h p) =
+    d.includeLeg h (R.pairing.val p) at hp
   rw [hleg, hleg, reassemble_partner] at hp
   have hh := e.symm.injective hp
   exact (by

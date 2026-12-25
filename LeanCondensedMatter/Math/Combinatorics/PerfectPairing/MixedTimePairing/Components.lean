@@ -156,11 +156,11 @@ preserves each partner. -/
 theorem pairingInMixedOrder_partner_componentMixedPositionShuffle
     (B : d.vertexGraph.componentPartition.parts)
     (p : Fin (2 * (r * (rightSubtypeSector B.1).card + d.externalPairCount B))) :
-    (d.pairingInMixedOrder externalTime σ).partner
+    (d.pairingInMixedOrder externalTime σ).val
         ((d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, p⟩) =
       (d.componentMixedPositionShuffle externalTime σ).slotEquiv
         ⟨B, ((d.componentOrderedDiagram B).pairingInMixedOrder
-          (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)).partner p⟩ := by
+          (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)).val p⟩ := by
   rw [componentOrderedDiagram, componentInteractionTime, supportSlotCongr_pairingInMixedOrder _ (d.restrictComponent B)
     (d.componentExternalTime externalTime B) σ]
   simp only [VertexDiagram.EvenBlocks.componentMixedPositionShuffle, componentMixedSlotEquiv,
