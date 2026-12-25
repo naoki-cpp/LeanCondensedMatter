@@ -58,11 +58,9 @@ theorem eval_two [AddCommMonoid E] [Module ℂ E] (p : TrigPolynomial 2 E) (θ :
     p.eval θ = p.constant + (Real.cos θ : ℂ) • p.cosine 0 + (Real.sin θ : ℂ) • p.sine 0 +
       ((Real.cos θ : ℂ) ^ 2 - (Real.sin θ : ℂ) ^ 2) • p.cosine 1 +
       ((Real.cos θ : ℂ) * (Real.sin θ : ℂ)) • ((2 : ℂ) • p.sine 1) := by
-  have h : (Real.sin (2 * θ) : ℂ) = (Real.cos θ : ℂ) * (Real.sin θ : ℂ) * 2 := by
-    rw [Real.sin_two_mul]
-    push_cast
-    ring
-  norm_num [eval, Fin.sum_univ_two, Real.cos_two_mul', h, add_assoc, smul_smul]
+  norm_num [eval, Fin.sum_univ_two, add_assoc, smul_smul]
+  rw [Complex.cos_two_mul', Complex.sin_two_mul,
+    show 2 * Complex.sin θ * Complex.cos θ = Complex.cos θ * Complex.sin θ * 2 by ring]
 
 /-- Bilinear angular projection for the Cartesian `xy` response under a planar
 rotation. The constant angular coefficient is the antisymmetric part of the
@@ -94,27 +92,40 @@ theorem eval_rotatedTensorXY
 
 end TrigPolynomial
 
-/-- Ordinary full-angle integration of the canonical constant/first/second harmonic decomposition.
-All nonconstant channels vanish. -/
-theorem TrigPolynomial.integral_eval
+/-- Integration over a full turn extracts the constant mode in every degree. -/
+theorem TrigPolynomial.integral_eval {n : ℕ}
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
-    (coefficients : TrigPolynomial 2 E) :
+    (coefficients : TrigPolynomial n E) :
     (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), coefficients.eval θ) =
       (2 * Real.pi : ℝ) • coefficients.constant := by
-  simp_rw [TrigPolynomial.eval_two]
-  repeat' rw [intervalIntegral.integral_add
-    (by apply Continuous.intervalIntegrable; fun_prop)
-    (by apply Continuous.intervalIntegrable; fun_prop)]
-  simp only [intervalIntegral.integral_smul_const, ← Complex.ofReal_pow, ← Complex.ofReal_sub,
-    ← Complex.ofReal_mul, intervalIntegral.integral_ofReal]
-  simp [integral_cos_sq_sub_sin_sq, mul_comm (Real.cos _) (Real.sin _)]
+  unfold TrigPolynomial.eval
+  rw [intervalIntegral.integral_add (continuous_const.intervalIntegrable _ _)
+    (by apply Continuous.intervalIntegrable; fun_prop),
+    intervalIntegral.integral_const, sub_zero, add_eq_left,
+    intervalIntegral.integral_finsetSum]
+  · apply Finset.sum_eq_zero
+    intro k _
+    have hk : ((k.val + 1 : ℕ) : ℝ) ≠ 0 := by positivity
+    have hs (m : ℕ) : Real.sin (m * (2 * Real.pi)) = 0 := by
+      simpa only [sub_zero, Real.sin_zero, neg_zero] using Real.sin_nat_mul_two_pi_sub 0 m
+    rw [intervalIntegral.integral_add
+      (by apply Continuous.intervalIntegrable; fun_prop)
+      (by apply Continuous.intervalIntegrable; fun_prop)]
+    simp only [intervalIntegral.integral_smul_const, intervalIntegral.integral_ofReal,
+      intervalIntegral.integral_comp_mul_left Real.cos hk,
+      intervalIntegral.integral_comp_mul_left Real.sin hk, integral_cos, integral_sin,
+      mul_zero, hs, Real.cos_nat_mul_two_pi, Real.sin_zero, Real.cos_zero, sub_self,
+      smul_zero, Complex.ofReal_zero, zero_smul, add_zero]
+  · intro k _
+    apply Continuous.intervalIntegrable
+    fun_prop
 
 /-- Full angular projection inside an arbitrary weighted radial interval integral.
 Only the constant harmonic survives, with no assumptions on the radial weight or
 coefficients beyond those used by ordinary interval integration. -/
-theorem TrigPolynomial.intervalIntegral_weighted_integral_eval
+theorem TrigPolynomial.intervalIntegral_weighted_integral_eval {n : ℕ}
     (a b : ℝ) (weight : ℝ → ℂ)
-    (coefficients : ℝ → TrigPolynomial 2 ℂ) :
+    (coefficients : ℝ → TrigPolynomial n ℂ) :
     (∫ radius in a..b,
         ∫ angle in (0 : ℝ)..(2 * Real.pi),
           weight radius * (coefficients radius).eval angle) =
