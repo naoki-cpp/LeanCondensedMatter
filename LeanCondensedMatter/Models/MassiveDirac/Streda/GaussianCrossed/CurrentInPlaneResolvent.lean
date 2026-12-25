@@ -1557,7 +1557,8 @@ private theorem eventually_weighted_annulus_fourier_current_le
     fin_cases s <;> simp [w, V, InternalSpace.inPlanePauli, InternalSpace.inPlanePauliAxis, InternalSpace.pauliBasis]
   let L p := InternalSpace.polarPauliInPlaneHarmonics
     (A t p).scalar (A t p).x (A t p).z (A t.opposite p).scalar (A t.opposite p).x (A t.opposite p).z w
-  have he (p φ : ℝ) : f p φ = ((L p).mapRange (Matrix.entryLinearMap ℂ ℂ i j) (map_zero (Matrix.entryLinearMap ℂ ℂ i j))).fourier₂ φ := by
+  have he (p φ : ℝ) : f p φ =
+      ((L p).mapRange (Matrix.entryLinearMap ℂ ℂ i j) (map_zero (Matrix.entryLinearMap ℂ ℂ i j))).fourier₂ φ := by
     dsimp only [f, G]
     rw [finiteCutoffContinuumBornDysonGreenMatrix_polar_eq,
       finiteCutoffContinuumBornDysonGreenMatrix_polar_eq, ← hV, InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics]

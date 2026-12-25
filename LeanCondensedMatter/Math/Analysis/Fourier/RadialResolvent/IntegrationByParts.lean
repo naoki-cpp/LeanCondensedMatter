@@ -39,7 +39,9 @@ private theorem continuousOn_derivative (v : ℝ) (center : ℂ) (s : Set ℝ)
     ContinuousOn (fun p : ℝ =>
       (2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
         ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2) s := by
-  fun_prop (disch := assumption)
+  have h : Continuous (fun p : ℝ => center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) := by fun_prop
+  exact (continuous_const.mul Complex.continuous_ofReal).continuousOn.mul
+    ((h.continuousOn.inv₀ hden).pow 2)
 
 /-- Integration by parts moves the radial derivative onto the resolvent. -/
 theorem integral_fourierKernel_by_parts

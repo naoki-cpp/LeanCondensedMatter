@@ -25,7 +25,7 @@ coordinate and applies that common scalar to the requested Cartesian Pauli direc
 `F² B` part of the full local retarded-advanced dressed current, and the corresponding higher-order
 feedback into the exact two-component fixed point, are deliberately not inserted into `J_r`.
 On the positive real-space radial axis the quadratic angular product is represented by the shared
-finite Fourier adapter and reduced exactly to the zeroth, first-cosine, and
+finite Fourier expansion and reduced exactly to the zeroth, first-cosine, and
 second-cosine full-angle radial Fourier kernels. The finite momentum cutoff and external broadening
 remain explicit; no cutoff removal, zero-broadening limit, weak-disorder reduction, real-space `r`
 integration, or crossed conductivity value is claimed here.
