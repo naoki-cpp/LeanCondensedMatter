@@ -240,7 +240,7 @@ theorem finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed
     have hD : IsSelfAdjoint D := by cases s <;> assumption
     have hcross :
         (∑ a, ∑ b, W B D a b a b) = ends B D + cross s :=
-      quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
+      quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed Finset.univ
         embed proj hP B R D A hB hD hA sep hsep gR gA (J s) hr ha (hm s) (hs s)
     have htwo := ens.two_two_noncrossing_site_pairings_eq_born_and_ladder P u variance hV hpair B R D A
     have hsplit :
@@ -290,7 +290,7 @@ theorem finiteSiteCrossing_eq_endpoints_add_massiveDiracCrossed
         (finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel d v m μ η g hbar pMax (sep a b) +
           finiteSiteGaussianCrossedBlockDefect d v m μ η g hbar pMax gR gA J (sep a b)) := by
   dsimp only
-  rw [quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
+  rw [quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed Finset.univ
     embed proj hP X R Y A hX hY hA sep hsep gR gA J hr ha hx hy]
   simp only [sum_gaussianCrossedDiagram,
     finiteSiteGaussianCrossedTraceKernel_eq_model_add_blockDefect _ v m μ η g hbar pMax]
