@@ -109,7 +109,6 @@ end Finsupp
 
 namespace Finsupp
 
-local instance : Fact (0 < 2 * Real.pi) := ⟨Real.two_pi_pos⟩
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
@@ -121,6 +120,7 @@ theorem integral_fourierSum (c : ℤ →₀ E) (s : Finset ℤ) (hs : 0 ∈ s) :
   · rw [Finset.sum_eq_single_of_mem 0 hs]
     · simp
     · intro k _ hk
+      letI : Fact (0 < 2 * Real.pi) := ⟨Real.two_pi_pos⟩
       have h := fourierCoeff_eq_intervalIntegral (T := 2 * Real.pi) (fourier k) 0 0
       rw [fourierCoeff_fourier, Pi.single_eq_of_ne (Ne.symm hk)] at h
       simp only [zero_add, neg_zero, fourier_zero, one_smul, one_div] at h
