@@ -49,16 +49,46 @@ variable {H Ω : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable [Fintype Ω]
 
-namespace FiniteDisorderEnsemble
+section
 
-variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
+variable (H₀ : Observable H) (C₂ : (H →L[ℂ] H) →L[ℂ] (H →L[ℂ] H))
 
 /-- First-Born self-energy `E[V G₀ V]` (Piraud, Pezzé and Sanchez-Palencia,
 arXiv:1211.5872, Eq. (38)), with the clean resolvent at signed regulator `γ`.
 Centering makes this the leading self-energy term, not a self-consistent closure. -/
 noncomputable def bornSelfEnergyOfRegulator
     (energy regulator : ℝ) : H →L[ℂ] H :=
-  ensemble.secondMoment (ensemble.freeGreenOfRegulator energy regulator)
+  C₂ (resolvent H₀.1 (spectralParameterOfRegulator energy regulator))
+
+/-- The first-Born self-energy has the dissipative sign of the clean resolvent. -/
+theorem bornSelfEnergyOfRegulator_dissipative
+    (energy regulator : ℝ) (hregulator : regulator ≠ 0)
+    (hdiss : ∀ K : H →L[ℂ] H, (∀ v, regulator * (inner ℂ v (K v)).im ≤ 0) →
+      ∀ v, regulator * (inner ℂ v (C₂ K v)).im ≤ 0) (ψ : H) :
+    regulator * (inner ℂ ψ (bornSelfEnergyOfRegulator H₀ C₂ energy regulator ψ)).im ≤ 0 := by
+  unfold bornSelfEnergyOfRegulator
+  apply hdiss
+  intro v
+  rw [QuantumTheory.im_inner_self_resolvent_apply _ H₀.2 _
+    (by simpa only [spectralParameterOfRegulator_im] using hregulator),
+    spectralParameterOfRegulator_im, ← mul_assoc, mul_neg, neg_mul]
+  exact neg_nonpos.mpr (mul_nonneg (mul_self_nonneg _) (sq_nonneg _))
+
+/-- Adjointing the first-Born self-energy reverses the signed regulator. -/
+theorem star_bornSelfEnergyOfRegulator
+    (hstar : ∀ K, C₂ (star K) = star (C₂ K))
+    (energy regulator : ℝ) :
+    star (bornSelfEnergyOfRegulator H₀ C₂ energy regulator) =
+      bornSelfEnergyOfRegulator H₀ C₂ energy (-regulator) := by
+  unfold bornSelfEnergyOfRegulator
+  rw [← hstar,
+    star_resolvent_spectralParameterOfRegulator _ H₀.2]
+
+end
+
+namespace FiniteDisorderEnsemble
+
+variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 
 /-- For a scalar impurity on the whole state space, the Born term is
 `E[u²] G₀`. This uses the raw second moment, not a variance unless centered.
@@ -69,33 +99,11 @@ theorem bornSelfEnergyOfRegulator_of_scalar
     (hscalar : ∀ ω, (ensemble.impurityPotential ω).1 =
       (amplitude ω : ℂ) • (1 : H →L[ℂ] H))
     (energy regulator : ℝ) :
-    ensemble.bornSelfEnergyOfRegulator energy regulator =
+    bornSelfEnergyOfRegulator ensemble.baseHamiltonian ensemble.secondMoment energy regulator =
       ensemble.scalarSecondMomentStrength amplitude • ensemble.freeGreenOfRegulator energy regulator := by
-  rw [bornSelfEnergyOfRegulator,
+  rw [bornSelfEnergyOfRegulator, freeGreenOfRegulator,
     ensemble.secondMoment_eq_scalarSecondMomentStrength_smul_id amplitude hscalar,
     smul_apply, ContinuousLinearMap.id_apply]
-
-/-- The first-Born self-energy has the dissipative sign of the clean resolvent. -/
-theorem bornSelfEnergyOfRegulator_dissipative
-    (energy regulator : ℝ) (hregulator : regulator ≠ 0) (ψ : H) :
-    regulator * (inner ℂ ψ (ensemble.bornSelfEnergyOfRegulator energy regulator ψ)).im ≤ 0 := by
-  unfold bornSelfEnergyOfRegulator
-  apply ensemble.secondMoment_dissipative
-  intro v
-  unfold freeGreenOfRegulator
-  rw [QuantumTheory.im_inner_self_resolvent_apply _ ensemble.baseHamiltonian.2 _
-    (by simpa only [spectralParameterOfRegulator_im] using hregulator),
-    spectralParameterOfRegulator_im, ← mul_assoc, mul_neg, neg_mul]
-  exact neg_nonpos.mpr (mul_nonneg (mul_self_nonneg _) (sq_nonneg _))
-
-/-- Adjointing the first-Born self-energy reverses the signed regulator. -/
-theorem star_bornSelfEnergyOfRegulator
-    (energy regulator : ℝ) :
-    star (ensemble.bornSelfEnergyOfRegulator energy regulator) =
-      ensemble.bornSelfEnergyOfRegulator energy (-regulator) := by
-  unfold bornSelfEnergyOfRegulator freeGreenOfRegulator
-  rw [← ensemble.secondMoment_star,
-    star_resolvent_spectralParameterOfRegulator _ ensemble.baseHamiltonian.2]
 
 /-- Exact finite-ensemble third-order remainder of the centered Born expansion.
 
@@ -111,7 +119,7 @@ theorem averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered
     ensemble.averagedGreenOfRegulator energy regulator =
       ensemble.freeGreenOfRegulator energy regulator +
         ensemble.freeGreenOfRegulator energy regulator *
-          ensemble.bornSelfEnergyOfRegulator energy regulator *
+          bornSelfEnergyOfRegulator ensemble.baseHamiltonian ensemble.secondMoment energy regulator *
             ensemble.freeGreenOfRegulator energy regulator +
         ensemble.average (fun ω =>
           ensemble.freeGreenOfRegulator energy regulator *
@@ -248,7 +256,7 @@ theorem norm_averagedGreen_sub_bornSecondOrder_le
     ‖ensemble.averagedGreenOfRegulator energy regulator -
       (ensemble.freeGreenOfRegulator energy regulator +
         ensemble.freeGreenOfRegulator energy regulator *
-          ensemble.bornSelfEnergyOfRegulator energy regulator *
+          bornSelfEnergyOfRegulator ensemble.baseHamiltonian ensemble.secondMoment energy regulator *
             ensemble.freeGreenOfRegulator energy regulator)‖ ≤
       |regulator|⁻¹ ^ 4 * ensemble.impurityThirdNormMoment := by
   rw [ensemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered
@@ -263,7 +271,7 @@ theorem norm_freeGreenLadder_le_uniformPotential_sq
     (hregLeft : regulatorLeft ≠ 0) (hregRight : regulatorRight ≠ 0)
     (potentialBound : ℝ)
     (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ potentialBound) :
-    ‖ensemble.retardedAdvancedLadderCLM
+    ‖retardedAdvancedLadderCLM ensemble.secondMoment
       (ensemble.freeGreenOfRegulator energyLeft regulatorLeft)
       (ensemble.freeGreenOfRegulator energyRight regulatorRight)‖ ≤
       potentialBound ^ 2 * |regulatorLeft|⁻¹ * |regulatorRight|⁻¹ := by
@@ -272,7 +280,7 @@ theorem norm_freeGreenLadder_le_uniformPotential_sq
       rw [← one_mul (potentialBound ^ 2), ← ensemble.law.total_of_fintype, Finset.sum_mul]
       exact Finset.sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left
         (pow_le_pow_left₀ (norm_nonneg _) (hpotential ω) 2) (ensemble.law.weights_nonneg ω)
-  refine (ensemble.norm_retardedAdvancedLadderCLM_le _ _).trans ?_
+  refine (norm_retardedAdvancedLadderCLM_le ensemble.secondMoment _ _).trans ?_
   exact mul_le_mul (mul_le_mul hmoment
     (ensemble.norm_freeGreenOfRegulator_le _ _ hregLeft) (norm_nonneg _) (sq_nonneg _))
     (ensemble.norm_freeGreenOfRegulator_le _ _ hregRight) (norm_nonneg _) (by positivity)
@@ -286,7 +294,7 @@ theorem firstBornTwoGreenRungOfRegulators_eq_average_firstDyson
     (vertex : H →L[ℂ] H) :
     let L := ensemble.freeGreenOfRegulator energyLeft regulatorLeft
     let R := ensemble.freeGreenOfRegulator energyRight regulatorRight
-    L * ensemble.retardedAdvancedLadderCLM L R vertex * R =
+    L * retardedAdvancedLadderCLM ensemble.secondMoment L R vertex * R =
       ensemble.average (fun ω =>
         ensemble.firstDysonInsertionOfRegulator energyLeft regulatorLeft ω * vertex *
           ensemble.firstDysonInsertionOfRegulator energyRight regulatorRight ω) := by
@@ -316,7 +324,7 @@ theorem norm_connectedTwoGreen_sub_firstBornRung_le_cubic
     let R₀ := ensemble.freeGreenOfRegulator energyRight regulatorRight
     ‖ensemble.connectedTwoGreenInsertionOfRegulators
         energyLeft regulatorLeft energyRight regulatorRight vertex -
-      L₀ * ensemble.retardedAdvancedLadderCLM L₀ R₀ vertex * R₀‖ ≤
+      L₀ * retardedAdvancedLadderCLM ensemble.secondMoment L₀ R₀ vertex * R₀‖ ≤
       ((|regulatorLeft|⁻¹) ^ 3 * potentialBound ^ 2) *
           ‖vertex‖ * ((|regulatorRight|⁻¹) ^ 2 * potentialBound) +
       ((|regulatorLeft|⁻¹) ^ 2 * potentialBound) * ‖vertex‖ *
@@ -372,7 +380,7 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
     ‖ensemble.connectedTwoGreenInsertionOfRegulators
         energyLeft regulatorLeft energyRight regulatorRight vertex -
       ensemble.freeGreenOfRegulator energyLeft regulatorLeft *
-        (Ring.inverse (1 - ensemble.retardedAdvancedLadderCLM
+        (Ring.inverse (1 - retardedAdvancedLadderCLM ensemble.secondMoment
             (ensemble.freeGreenOfRegulator energyLeft regulatorLeft)
             (ensemble.freeGreenOfRegulator energyRight regulatorRight)) vertex - vertex) *
         ensemble.freeGreenOfRegulator energyRight regulatorRight‖ ≤
@@ -386,7 +394,7 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
           ‖vertex‖) := by
   let freeLeft := ensemble.freeGreenOfRegulator energyLeft regulatorLeft
   let freeRight := ensemble.freeGreenOfRegulator energyRight regulatorRight
-  let ladder := ensemble.retardedAdvancedLadderCLM freeLeft freeRight
+  let ladder := retardedAdvancedLadderCLM ensemble.secondMoment freeLeft freeRight
   let connected := ensemble.connectedTwoGreenInsertionOfRegulators
     energyLeft regulatorLeft energyRight regulatorRight vertex
   let firstRung := freeLeft * ladder vertex * freeRight

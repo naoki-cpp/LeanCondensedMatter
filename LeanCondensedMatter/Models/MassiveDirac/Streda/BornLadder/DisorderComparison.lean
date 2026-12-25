@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint
 import LeanCondensedMatter.Math.OperatorTheory.MatrixInverse
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
@@ -164,7 +165,7 @@ theorem two_two_site_pairings_eq_terms_with_residuals
     let X := currentOperator measured e v
     let Y := currentOperator source e v
     let W := fourBlockTrace P (A * X * R) R (R * Y * A) A
-    let L := ensemble.retardedAdvancedLadderCLM R A
+    let L := retardedAdvancedLadderCLM ensemble.secondMoment R A
     let r := finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax
     let K := (Matrix.planarRotationBlock r).mulVecLin
     let J := currentColumn source e v
@@ -226,7 +227,7 @@ theorem norm_resummedFreeLadder_sub_dressedSource_le_column_gaps
       (finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax)).det ≠ 0) :
     let R := ensemble.freeGreenOfRegulator energy η
     let A := ensemble.freeGreenOfRegulator energy (-η)
-    let L := ensemble.retardedAdvancedLadderCLM R A
+    let L := retardedAdvancedLadderCLM ensemble.secondMoment R A
     let r := finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax
     let K := (Matrix.planarRotationBlock r).mulVecLin
     let J := currentColumn source e v

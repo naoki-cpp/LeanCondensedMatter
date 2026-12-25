@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Models.RashbaExchange.SpinTorque
 import LeanCondensedMatter.Transport.Disorder.SCBA
 
@@ -66,12 +67,12 @@ theorem finiteRashba_spin_ladder_ward
       F (Finsupp.blockDiagonalLinear ((Equiv.prodComm (Fin 2) Grid).trans toLex) (fun _ => V)))
     {eR ηR eA ηA : ℝ}
     (sR : FiniteSCBASolution ensemble eR ηR) (sA : FiniteSCBASolution ensemble eA ηA)
-    (hinv : IsUnit (1 - ensemble.retardedAdvancedLadderCLM (sR.green .retarded) (sA.green .advanced))) :
+    (hinv : IsUnit (1 - retardedAdvancedLadderCLM ensemble.secondMoment (sR.green .retarded) (sA.green .advanced))) :
     let spin := F (spinOneBodyLinear spinScale (cartesianBasisVector (inPlanePauliAxis direction)))
     let current := F (conventionalCurrent (finiteRashbaMomentumVelocity params momentum direction)
       (spinOneBodyLinear spinScale (cartesianBasisVector .z)))
     sR.green .retarded *
-      Ring.inverse (1 - ensemble.retardedAdvancedLadderCLM (sR.green .retarded) (sA.green .advanced))
+      Ring.inverse (1 - retardedAdvancedLadderCLM ensemble.secondMoment (sR.green .retarded) (sA.green .advanced))
         ((spectralParameter .advanced eA ηA - spectralParameter .retarded eR ηR) • spin +
           (2 * Complex.I * params.effectiveMass * params.rashbaVelocity : ℂ) • current) *
       sA.green .advanced = sR.green .retarded * spin - spin * sA.green .advanced := by
@@ -84,7 +85,9 @@ theorem finiteRashba_spin_ladder_ward
       (2 * Complex.I * params.effectiveMass * params.rashbaVelocity : ℂ) • current := by
     rw [hbase]
     exact hilbert_spin_torque params hm hΔ momentum direction spinScale
-  have h := sR.resummedLadderVertex_ward_with_commutator sA spin
+  have h := resummedLadderVertex_ward_with_commutator (eR := eR) (ηR := ηR) (eA := eA) (ηA := ηA)
+    ensemble.baseHamiltonian ensemble.secondMoment (sR.green .retarded) (sA.green .advanced)
+    (sR.shift_inverse_pair .retarded).2 (sA.shift_inverse_pair .advanced).1 spin
     (fun X => by simpa only [one_mul] using
       ensemble.mul_secondMoment_mul_of_commutes 1 X spin (fun _ => Commute.one_right _) hcomm)
     (fun X => by simpa only [mul_one] using

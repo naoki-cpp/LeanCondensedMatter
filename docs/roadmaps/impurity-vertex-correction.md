@@ -50,7 +50,7 @@ Use the same finite-ensemble moment
 ladder `L(X) = C₂(Gᴿ X Gᴬ)`.
 
 [`ChargeSymmetry`](../../LeanCondensedMatter/Transport/Disorder/Finite.lean)
-requires `H₀ Q = Q H₀`, `C₂(X) Q = C₂(X Q)` and `Q C₂(X) = C₂(Q X)`. Pointwise
+takes `H₀`, `C₂` and `Q` directly and requires `H₀ Q = Q H₀`, `C₂(X) Q = C₂(X Q)` and `Q C₂(X) = C₂(Q X)`. Pointwise
 commutation of every `Vω` with `Q` suffices for the last two conditions, by
 specializing one two-sided second-moment identity with the identity on either side.
 

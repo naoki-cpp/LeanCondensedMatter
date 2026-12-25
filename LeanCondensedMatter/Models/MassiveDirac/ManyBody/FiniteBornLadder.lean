@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridResponse
 import LeanCondensedMatter.Transport.Disorder.SCBA
 import LeanCondensedMatter.Transport.Disorder.Streda
@@ -61,7 +62,7 @@ structure FiniteBornLadderSolution (D : Ensemble) (E Γ : ℝ) where
   /-- The one-particle solution supplying both regulated Green operators. -/
   scba : D.FiniteSCBASolution E Γ
   /-- Invertibility of the RA equation for the dressed source. -/
-  ladder_isUnit : IsUnit (1 - D.retardedAdvancedLadderCLM
+  ladder_isUnit : IsUnit (1 - retardedAdvancedLadderCLM D.secondMoment
     (scba.green .retarded) (scba.green .advanced))
 
 namespace FiniteBornLadderSolution
@@ -69,14 +70,14 @@ namespace FiniteBornLadderSolution
 /-- RA ladder dressing for a source operator at the SCBA energy and width. -/
 def dressed {D : Ensemble} {E Γ : ℝ} (S : FiniteBornLadderSolution D E Γ)
     (J : Op) : Op :=
-  Ring.inverse (1 - D.retardedAdvancedLadderCLM (S.scba.green .retarded) (S.scba.green .advanced)) J
+  Ring.inverse (1 - retardedAdvancedLadderCLM D.secondMoment (S.scba.green .retarded) (S.scba.green .advanced)) J
 
 /-- The source and the one-particle solution use the same disorder second moment. -/
 theorem dressed_eq {D : Ensemble} {E Γ : ℝ} (S : FiniteBornLadderSolution D E Γ)
     (J : Op) :
     S.dressed J = J +
       D.secondMoment (S.scba.green .retarded * S.dressed J * S.scba.green .advanced) := by
-  rw [← D.retardedAdvancedLadderCLM_apply (S.scba.green .retarded) (S.scba.green .advanced)
+  rw [← retardedAdvancedLadderCLM_apply D.secondMoment (S.scba.green .retarded) (S.scba.green .advanced)
     (S.dressed J)]
   exact (eq_inverse_one_sub_apply_iff _ S.ladder_isUnit J (S.dressed J)).mp rfl
 
