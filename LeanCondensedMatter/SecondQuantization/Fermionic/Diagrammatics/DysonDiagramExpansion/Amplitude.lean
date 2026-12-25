@@ -239,7 +239,8 @@ theorem WickDiagram.orderedDysonAmplitude_slotCongr
       WickDiagram.orderedDysonAmplitude (slotCongrEquiv e d) ε β g externalTime
         (order.trans (interactionSlotPerm e)) := by
   unfold WickDiagram.orderedDysonAmplitude
-  refine intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti _ β hβ _ _ ?_
+  refine intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti (s := ∅) (by simp)
+    _ β hβ _ _ ?_
   intro τ hτ _
   exact (d.slotCongr_fixedTimeAmplitude_eq_of_injective e ε β (fun q => (-1 : ℂ) * g q)
     externalTime (τ ∘ order.symm) (hτ.injective.comp order.symm.injective)).symm

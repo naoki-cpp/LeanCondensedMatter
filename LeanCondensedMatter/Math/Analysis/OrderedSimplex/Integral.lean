@@ -212,33 +212,14 @@ theorem measurable_orderedSimplexIntegral_of_measurable {X : Type*} [MeasurableS
         (fun x t => orderedSimplexIntegral n t (fun rest => f x (Fin.cons t rest)))
         hbound hinner
 
-end intervalIntegral
-
-/-!
-# Ordered-simplex integrals only see strictly decreasing time assignments
-
-`orderedSimplexIntegral` is an iterated interval integral, each level ranging over `(0, τ i)`. Its
-integrand is therefore only ever evaluated at strictly decreasing assignments, apart from one
-endpoint per level, which a one-dimensional interval integral does not see.
-
-So two integrands agreeing on strictly decreasing assignments have equal ordered-simplex integrals.
-No measure theory on `Fin n → ℝ` is involved: the coincidence locus is not a positive-codimension
-subset to be shown null, it is a single point of each nested interval.
-
-This is what lets the two-point linked-cluster development use relabel covariance, which holds only
-at injective interaction-time assignments — and a strictly decreasing assignment is injective.
--/
-
-namespace intervalIntegral
-
-open MeasureTheory
-
-/-- **Only strictly decreasing assignments matter.** Two integrands that agree on every strictly
-decreasing assignment bounded by `β` have the same ordered-simplex integral. -/
-theorem orderedSimplexIntegral_congr_of_strictAnti :
+/-- For nonnegative `β`, agreement on strictly decreasing times in `(0, β)` outside
+a fixed null set suffices. Each recursive interval integral can ignore that set and
+its endpoints, even when the integrands have no global regularity. -/
+theorem orderedSimplexIntegral_congr_of_strictAnti {s : Set ℝ} (hs : volume s = 0) :
     ∀ (n : ℕ) (β : ℝ), 0 ≤ β → ∀ f g : (Fin n → ℝ) → ℂ,
-      (∀ τ : Fin n → ℝ, StrictAnti τ → (∀ i, τ i < β) → f τ = g τ) →
+      (∀ τ : Fin n → ℝ, StrictAnti τ → (∀ i, τ i ∈ Set.Ioo 0 β \ s) → f τ = g τ) →
         orderedSimplexIntegral n β f = orderedSimplexIntegral n β g := by
+  have avoid : ∀ᵐ t : ℝ, t ∉ s := by simp [MeasureTheory.ae_iff, hs]
   intro n
   induction n with
   | zero =>
@@ -247,13 +228,17 @@ theorem orderedSimplexIntegral_congr_of_strictAnti :
   | succ m ih =>
       intro β hβ f g h
       rw [orderedSimplexIntegral_succ, orderedSimplexIntegral_succ]
-      apply integral_congr_Ioo_of_le hβ
-      intro τ₀ hmem
-      refine ih τ₀ hmem.1.le _ _ fun rest hanti hbound => ?_
-      refine h (Fin.cons τ₀ rest) ((Fin.strictMono_cons (α := ℝᵒᵈ)).2 ⟨hbound, hanti⟩) fun i => ?_
-      rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨j, rfl⟩
-      · simpa using hmem.2
-      · simpa using lt_trans (hbound j) hmem.2
+      have hne : ∀ᵐ t : ℝ, t ≠ β := by simp [MeasureTheory.ae_iff]
+      refine integral_congr_ae ?_
+      filter_upwards [avoid, hne] with t ht hne hmem
+      rw [Set.uIoc_of_le hβ] at hmem
+      have hlt := lt_of_le_of_ne hmem.2 hne
+      refine ih t hmem.1.le _ _ fun rest hanti hb => ?_
+      refine h (Fin.cons t rest) ((Fin.strictMono_cons (α := ℝᵒᵈ)).2
+        ⟨fun j => (hb j).1.2, hanti⟩) fun i => ?_
+      cases i using Fin.cases with
+      | zero => exact ⟨⟨hmem.1, hlt⟩, ht⟩
+      | succ j => exact ⟨⟨(hb j).1.1, (hb j).1.2.trans hlt⟩, (hb j).2⟩
 
 end intervalIntegral
 

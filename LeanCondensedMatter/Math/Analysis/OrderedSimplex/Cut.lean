@@ -13,8 +13,8 @@ block recovers the full ordered-simplex integral.
 
 For piecewise integrands, measurable local boundedness of each feasible
 branch suffices. The original function only needs to agree with those
-branches on the strict chamber. The boundary where a coordinate equals the cut contributes no
-extra term. Two cuts subdivide the simplex into three intervals using
+branches at strictly decreasing times in `(0, β)` away from the cuts.
+Two cuts subdivide the simplex into three intervals using
 cumulative coordinate counts. Neither construction assumes a product integrand.
 -/
 
@@ -117,11 +117,11 @@ private theorem orderedSimplexIntegral_cut_below (n k : ℕ) {c β : ℝ}
     (hβ : 0 ≤ β) (hbc : β ≤ c) (f : (Fin n → ℝ) → ℂ) :
     orderedSimplexIntegral n β (fun σ => if orderedSimplexAboveCutCount c σ = k then f σ else 0) =
       if k = 0 then orderedSimplexIntegral n β f else 0 := by
-  have h := orderedSimplexIntegral_congr_of_strictAnti n β hβ
+  have h := orderedSimplexIntegral_congr_of_strictAnti (s := ∅) (by simp) n β hβ
     (fun σ => if orderedSimplexAboveCutCount c σ = k then f σ else 0)
     (fun σ => if k = 0 then f σ else 0) (by
       intro σ _ hσ
-      rw [aboveCutCount_eq_zero (fun i => (hσ i).le.trans hbc)]
+      rw [aboveCutCount_eq_zero (fun i => (hσ i).1.2.le.trans hbc)]
       simp [eq_comm])
   by_cases hk : k = 0 <;> simpa [hk] using h
 
@@ -167,27 +167,14 @@ theorem orderedSimplexIntegral_cut_eq (n k : ℕ) {c β : ℝ}
               _ = ∫ t in c..β, (0 : ℂ) := by
                 apply integral_congr_Ioo_of_le hcb
                 intro t ht
-                dsimp only [G, F]
-                have hzero : (fun rest : Fin n → ℝ =>
-                    if orderedSimplexAboveCutCount c (Fin.cons t rest) = 0 then
-                      f (Fin.cons t rest) else 0) = fun _ => (0 : ℂ) := by
-                  funext rest
-                  simp [aboveCutCount_cons, ht.1]
-                rw [hzero, orderedSimplexIntegral_zero_fun]
+                simp [G, F, aboveCutCount_cons, ht.1]
               _ = 0 := by simp
           rw [hhigh, add_zero]
       | succ k =>
           simp only [Nat.succ_ne_zero, ite_false, zero_add, orderedSimplexCutIntegral]
           apply integral_congr_Ioo_of_le hcb
           intro t ht
-          dsimp only [G, F]
-          calc
-            _ = orderedSimplexIntegral n t
-                (fun rest => if orderedSimplexAboveCutCount c rest = k then f (Fin.cons t rest) else 0) := by
-              apply orderedSimplexIntegral_congr
-              intro rest
-              simp [aboveCutCount_cons, ht.1]
-            _ = _ := ih k ht.1.le _ (hf.finCons t)
+          simpa [G, F, aboveCutCount_cons, ht.1] using ih k ht.1.le _ (hf.finCons t)
 
 /-- A piecewise integrand may be replaced in each cut sector by its
 corresponding branch. Agreement is only required on the strict ordered
@@ -197,7 +184,7 @@ theorem orderedSimplexIntegral_eq_sum_cut_of_eq (n : ℕ) {c β : ℝ}
     (hc : 0 ≤ c) (hcb : c ≤ β) (f : (Fin n → ℝ) → ℂ)
     (branch : ℕ → (Fin n → ℝ) → ℂ)
     (hbranch : ∀ k ≤ n, MeasurableLocallyBounded (branch k))
-    (h : ∀ σ : Fin n → ℝ, StrictAnti σ → (∀ i, σ i < β) →
+    (h : ∀ σ : Fin n → ℝ, StrictAnti σ → (∀ i, σ i ∈ Ioo 0 β \ {c}) →
       f σ = branch (orderedSimplexAboveCutCount c σ) σ) :
     orderedSimplexIntegral n β f =
       ∑ k ∈ Finset.range (n + 1), orderedSimplexCutIntegral n k c β (branch k) := by
@@ -207,7 +194,7 @@ theorem orderedSimplexIntegral_eq_sum_cut_of_eq (n : ℕ) {c β : ℝ}
     measurableLocallyBounded_cut (hbranch k (Nat.le_of_lt_succ (Finset.mem_range.mp hk))) c k
   calc
     _ = orderedSimplexIntegral n β (fun σ => ∑ k ∈ Finset.range (n + 1), sector k σ) := by
-      apply orderedSimplexIntegral_congr_of_strictAnti n β (hc.trans hcb)
+      apply orderedSimplexIntegral_congr_of_strictAnti (s := {c}) (by simp) n β (hc.trans hcb)
       intro σ hanti hbound
       have hk := Finset.mem_range.mpr (Nat.lt_succ_of_le (aboveCutCount_le c σ))
       simpa [sector, hk] using h σ hanti hbound
@@ -312,7 +299,7 @@ theorem orderedSimplexIntegral_eq_sum_twoCut_of_eq (n : ℕ) {c d β : ℝ}
     (f : (Fin n → ℝ) → ℂ)
     (branch : ℕ → ℕ → (Fin n → ℝ) → ℂ)
     (hbranch : ∀ k m, k + m ≤ n → MeasurableLocallyBounded (branch k m))
-    (h : ∀ σ : Fin n → ℝ, StrictAnti σ → (∀ i, σ i < β) →
+    (h : ∀ σ : Fin n → ℝ, StrictAnti σ → (∀ i, σ i ∈ Ioo 0 β \ {c, d}) →
       f σ = branch (orderedSimplexAboveCutCount d σ)
         (orderedSimplexAboveCutCount c σ - orderedSimplexAboveCutCount d σ) σ) :
     orderedSimplexIntegral n β f =
@@ -333,7 +320,9 @@ theorem orderedSimplexIntegral_eq_sum_twoCut_of_eq (n : ℕ) {c d β : ℝ}
   let upper (k : ℕ) (σ : Fin n → ℝ) := ∑ m ∈ Finset.range (n - k + 1), sector k m σ
   calc
     _ = orderedSimplexIntegral n β (fun σ => ∑ k ∈ Finset.range (n + 1), upper k σ) := by
-      apply orderedSimplexIntegral_congr_of_strictAnti n β (hc.trans (hcd.trans hdβ))
+      apply orderedSimplexIntegral_congr_of_strictAnti (s := {c, d})
+        (by rw [Set.insert_eq]; exact measure_union_null (by simp) (by simp))
+        n β (hc.trans (hcd.trans hdβ))
       intro σ hanti hbound
       rw [h σ hanti hbound, Finset.sum_eq_single_of_mem (orderedSimplexAboveCutCount d σ)
         (Finset.mem_range.mpr (Nat.lt_succ_of_le (aboveCutCount_le d σ)))]

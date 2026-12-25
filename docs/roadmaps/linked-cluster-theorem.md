@@ -58,8 +58,8 @@ Hamiltonian `diag(0, λ)` gives `Q(λ) = 1 + exp(-λ)`, which vanishes at `λ = 
 - **Full two-insertion integral.** For `0 ≤ c ≤ d ≤ β`,
   `orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff` sums the sectors for
   intervals `β - d, d - c, c`. Each fixed branch is continuous. The integrand need only equal
-  the free-weighted ordered trace for **all** strictly decreasing interaction times
-  below `β`, even negative times and ties with insertions.
+  the free-weighted ordered trace at strictly decreasing interaction times in
+  `(0, β)` outside `{c, d}`. The two insertions may coincide.
 - **Stable order.** [`Combinatorics.stableEventOrder`](../../LeanCondensedMatter/Math/Combinatorics/Order/StableEvents.lean)
   sorts events from arbitrary finite families indexed by `Fin m` and `Fin n` in decreasing time,
   using the flattened left-first slot rank at a tie.
