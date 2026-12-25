@@ -66,18 +66,17 @@ theorem localFourBlockTrace_crossed
     [Fintype ι] [DecidableEq ι] [Neg T]
     (embed : S → EuclideanSpace ℂ ι →L[ℂ] H) (proj : S → H →L[ℂ] EuclideanSpace ℂ ι)
     (Jx R Jy A : H →L[ℂ] H)
-    (sep : S → S → T) (hsep : ∀ a b, sep b a = -sep a b)
-    (gR gA : T → Matrix ι ι ℂ) (J : Fin 2 → T → Matrix ι ι ℂ)
-    (hr : ∀ a b, matrixBlock embed proj R a b = gR (sep a b))
-    (ha : ∀ a b, matrixBlock embed proj A a b = gA (sep a b))
-    (hx : ∀ a b, matrixBlock embed proj Jx a b = J 0 (sep a b))
-    (hy : ∀ a b, matrixBlock embed proj Jy a b = J 1 (sep a b))
-    (a b : S) :
+    (a b : S) (r : T) (gR gA : T → Matrix ι ι ℂ) (J : Fin 2 → T → Matrix ι ι ℂ)
+    (hx : matrixBlock embed proj Jx a b = J 0 r)
+    (hr' : matrixBlock embed proj R b a = gR (-r))
+    (hy : matrixBlock embed proj Jy a b = J 1 r)
+    (ha : matrixBlock embed proj A b a = gA (-r))
+    (hr : matrixBlock embed proj R a b = gR r)
+    (hy' : matrixBlock embed proj Jy b a = J 1 (-r)) :
     let amp := localFourBlockTrace embed proj Jx R R Jy a b a b
     localFourBlockTrace embed proj Jx R Jy A a b a b + (amp + star amp) =
-      gaussianCrossedTraceKernel .x gR gA J (sep a b) +
-        gaussianCrossedTraceKernel .psi gR gA J (sep a b) := by
-  simp only [localFourBlockTrace, hx, hy, hr, ha, hsep a b, gaussianCrossedTraceKernel,
+      gaussianCrossedTraceKernel .x gR gA J r + gaussianCrossedTraceKernel .psi gR gA J r := by
+  simp only [localFourBlockTrace, hx, hr', hy, ha, hr, hy', gaussianCrossedTraceKernel,
     gaussianCrossedTraceWord, starRingEnd_apply]
 
 variable {H S : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [FiniteDimensional ℂ H]
@@ -122,13 +121,9 @@ theorem quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
   let F := fun B C D E (a b : S) => fourBlockTrace P B C D E a b a b
   let Jx := A * X * R
   let Jy := R * Y * A
-  have hlocal (a b : S) :
-      F Jx R Jy A a b + (F Jx R R Jy a b + star (F Jx R R Jy a b)) =
-        gaussianCrossedTraceKernel .x gR gA J (sep a b) +
-          gaussianCrossedTraceKernel .psi gR gA J (sep a b) := by
-    rw [show F Jx R Jy A a b = _ from fourBlockTrace_eq_matrix_trace embed proj Jx R Jy A a b a b,
-      show F Jx R R Jy a b = _ from fourBlockTrace_eq_matrix_trace embed proj Jx R R Jy a b a b]
-    exact localFourBlockTrace_crossed embed proj Jx R Jy A sep hsep gR gA J hr ha hx hy a b
+  have hlocal (a b : S) := localFourBlockTrace_crossed embed proj Jx R Jy A a b (sep a b)
+    gR gA J (hx a b) (by rw [hr, hsep a b]) (hy a b) (by rw [ha, hsep a b])
+    (hr a b) (by dsimp only [Jy]; rw [hy, hsep a b])
   have ha' : star A = R := by rw [← hA, star_star]
   have hjx : star Jx = Jx := by simp only [Jx, star_mul, hA, ha', hX.star_eq, mul_assoc]
   have hjy : star Jy = Jy := by simp only [Jy, star_mul, hA, ha', hY.star_eq, mul_assoc]
@@ -148,8 +143,8 @@ theorem quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
   change (∑ a ∈ sites, ∑ b ∈ sites, quarticTwoGreenSiteWord P X R Y A a b a b) = _
   simp_rw [hW, ← hlocal]
   simp only [Finset.sum_add_distrib, hm]
-  have reorder (e m x t f : ℂ) : e + m + x + t + f = (e + f) + (x + (t + m)) := by abel
-  exact reorder _ _ _ _ _
+  simp only [F, P, Jx, Jy, fourBlockTrace_eq_matrix_trace, localFourBlockTrace]
+  abel
 
 namespace FiniteDisorderEnsemble
 
