@@ -26,7 +26,7 @@ open AngularHarmonics
 private theorem circleCollision_uniform (r : ℝ) (f : ℝ → ℝ) (hf : Continuous f)
     (hp : Function.Periodic f (2 * Real.pi)) (φ : ℝ) :
     circleCollision (fun _ => r) f φ = r * (circleMean f - f φ) := by
-  rw [circleCollision_eq_gain_sub _ _ continuous_const hf, circleGain, circleMean_const_mul,
+  rw [circleCollision_eq_gain_sub _ _ (continuous_const.intervalIntegrable _ _) hf, circleGain, circleMean_const_mul,
     show circleMean (fun _ => r) = r by simpa using circleMean_affineCosine r 0]
   simp only [add_comm φ, circleMean_comp_add_right hp, mul_sub]
 

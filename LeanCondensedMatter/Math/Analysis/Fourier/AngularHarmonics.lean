@@ -133,17 +133,6 @@ theorem AngularHarmonicCoefficients.intervalIntegral_weighted_integral_eval
       simp; ring
     _ = _ := by rw [intervalIntegral.integral_const_mul]
 
-/-- Full-angle integral of a real quadratic polynomial in the first cosine harmonic. -/
-theorem integral_quadratic_cos_zero_two_pi (a b c : ℝ) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-      a + b * Real.cos θ + c * Real.cos θ ^ 2) =
-      2 * Real.pi * a + Real.pi * c := by
-  repeat' rw [intervalIntegral.integral_add
-    (by apply Continuous.intervalIntegrable; fun_prop)
-    (by apply Continuous.intervalIntegrable; fun_prop)]
-  simp [intervalIntegral.integral_const_mul]
-  ring
-
 /-- An integrand antisymmetric under reflection about the midpoint of a
 full circle has vanishing integral. This is independent of Fourier phases. -/
 theorem integral_fullPeriod_eq_zero_of_reflection_neg
@@ -156,17 +145,17 @@ theorem integral_fullPeriod_eq_zero_of_reflection_neg
     simpa using
       (intervalIntegral.integral_comp_sub_left
         (f := f) (a := (0 : ℝ)) (b := 2 * Real.pi) (2 * Real.pi))
-  have hflip :
-      (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f (2 * Real.pi - θ)) =
-        -(∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f θ) := by
-    simp_rw [hneg, intervalIntegral.integral_neg]
-  exact CharZero.neg_eq_self_iff.mp (hflip.symm.trans hsub)
+  simp_rw [hneg, intervalIntegral.integral_neg] at hsub
+  exact CharZero.neg_eq_self_iff.mp hsub
 
 /-- The normalized quadratic cosine moment. -/
 theorem circleMean_quadraticCosine (a b c : ℝ) :
     circleMean (fun θ => a + b * Real.cos θ + c * Real.cos θ ^ 2) = a + c / 2 := by
   unfold circleMean
-  rw [integral_quadratic_cos_zero_two_pi]
+  repeat' rw [intervalIntegral.integral_add
+    (by apply Continuous.intervalIntegrable; fun_prop)
+    (by apply Continuous.intervalIntegrable; fun_prop)]
+  simp [intervalIntegral.integral_const_mul]
   field_simp [ne_of_gt Real.pi_pos]
 
 /-- Mean square of a Cartesian projection on the circle. -/

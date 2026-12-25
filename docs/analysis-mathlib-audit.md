@@ -323,6 +323,16 @@ tags boxes at an upper vertex. Neither evaluates the function at the cell midpoi
 onto the closed interval preserve the nodes and the integral. The rectangle identity in
 `PeriodicIntegral` converts the product integral to iterated interval integrals.
 
+## Circle Fourier analysis
+
+Mathlib's `AddCircle.haarAddCircle` has unit mass. The interval convention in
+`fourierCoeffOn` uses the periodic representative on one interval and a negative
+exponent. `Math/Analysis/Fourier/Character.lean` relates both to the full-turn
+average. For a positive shift `x + y`, the multiplier on frequency `n` is the
+coefficient at `-n`. The character identity works for any measure on an additive
+monoid. The finite Fourier sum theorem uses interval integrability to exchange
+integration with a finite sum over arbitrary integer modes.
+
 ## Finite Fourier character orthogonality
 
 Mathlib's `AddChar.wInner_cWeight_eq_boole` already proves orthogonality of complex characters of arbitrary finite abelian groups for the average inner product. `AddChar.orthonormal_normalized_family` converts this to the counting-measure `EuclideanSpace` normalization for any injective indexing family; the cyclic Fourier modes specialize it via `stdAddChar.mulShift`. Downstream use `AddChar.map_neg_eq_conj` and the orthonormality of the Fourier basis directly. The positive-exponent convention is unchanged.
