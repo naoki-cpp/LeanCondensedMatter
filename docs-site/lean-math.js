@@ -284,7 +284,7 @@ export function renderTexMath(container, tex, source, { includeSource = true } =
       try {
         // Recheck after MathJax settles in case an opening or resize happened
         // during the asynchronous typeset. A hidden element has no usable width.
-        while (formula.isConnected) {
+        while (formula.isConnected && !formula.closest("details:not([open])")) {
           const width = formula.clientWidth;
           if (!width || width === lastWidth) break;
           if (lastWidth !== undefined) renderer.typesetClear?.([formula]);
@@ -295,8 +295,10 @@ export function renderTexMath(container, tex, source, { includeSource = true } =
             renderer.typesetClear?.([formula]);
             return;
           }
-          // MathJax can resolve successfully while producing an error element.
-          if (formula.querySelector("mjx-merror, [data-mjx-error], merror")) {
+          // MathJax can resolve successfully without finding a valid TeX
+          // delimiter pair, or while producing an error element.
+          if (!formula.querySelector("mjx-container") ||
+              formula.querySelector("mjx-merror, [data-mjx-error], merror")) {
             throw new Error("MathJax could not typeset the formula");
           }
           updateScrollAccess(formula);

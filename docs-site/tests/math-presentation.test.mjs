@@ -11,7 +11,8 @@ class Element {
   children = [];
   isConnected = true;
   overflow = 0;
-  get clientWidth() { return this.details.open ? this.details.width : 0; }
+  // A closed disclosure can still report the child's pre-layout width.
+  get clientWidth() { return this.details.width; }
   get clientHeight() { return 24; }
   get scrollWidth() { return this.clientWidth + this.overflow; }
   get scrollHeight() { return this.clientHeight; }
@@ -25,7 +26,14 @@ class Element {
     this.attrs.delete(name);
     if (name === "tabindex") delete this.tabIndex;
   }
-  querySelector() { return this.failed ? {} : null; }
+  querySelector(selector) {
+    if (selector === "mjx-container") return this.missingOutput ? null : {};
+    return this.failed ? {} : null;
+  }
+  closest(selector) {
+    assert.equal(selector, "details:not([open])");
+    return this.details.open ? null : this.details;
+  }
 }
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
@@ -114,5 +122,14 @@ test("a stale typeset failure does not replace the currently mounted statement",
   rejectTypeset(new Error("Interrupted math"));
   await flush();
   assert.deepEqual(container.children, [replacement]);
+});
+
+test("a typeset that leaves only unprocessed TeX uses the same Lean fallback", async (t) => {
+  const { renderTexMath, details, container } = await setup(t, (formula) => { formula.missingOutput = true; });
+  details.open = true;
+  renderTexMath(container, "x+1", "exact Lean");
+  await flush();
+  assert.equal(container.children[0].className, "math-fallback-note");
+  assert.equal(container.children[1].textContent, "exact Lean");
 });
 
