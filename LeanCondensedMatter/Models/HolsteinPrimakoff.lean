@@ -194,8 +194,7 @@ theorem comm_spinPlus_spinMinus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode)
 theorem comm_spinZ_spinPlus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) :
     ScalarExchange.qCommutator (1 : ℂ) (spinZ hbar twiceSpin i)
       (spinPlus hbar twiceSpin i) = (hbar : ℂ) • spinPlus hbar twiceSpin i := by
-  apply Common.linearMap_ext_basisState
-  intro n
+  refine Finsupp.basisSingleOne.ext fun n => ?_
   change ScalarExchange.qCommutator (1 : ℂ) (spinZ hbar twiceSpin i)
     (spinPlus hbar twiceSpin i) (basisState n) =
       (hbar : ℂ) • spinPlus hbar twiceSpin i (basisState n)
@@ -216,8 +215,7 @@ theorem comm_spinZ_spinPlus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) :
 theorem comm_spinZ_spinMinus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) :
     ScalarExchange.qCommutator (1 : ℂ) (spinZ hbar twiceSpin i)
       (spinMinus hbar twiceSpin i) = (-(hbar : ℂ)) • spinMinus hbar twiceSpin i := by
-  apply Common.linearMap_ext_basisState
-  intro n
+  refine Finsupp.basisSingleOne.ext fun n => ?_
   change ScalarExchange.qCommutator (1 : ℂ) (spinZ hbar twiceSpin i)
     (spinMinus hbar twiceSpin i) (basisState n) =
       (-(hbar : ℂ)) • spinMinus hbar twiceSpin i (basisState n)

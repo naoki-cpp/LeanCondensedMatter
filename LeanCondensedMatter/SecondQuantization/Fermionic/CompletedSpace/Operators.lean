@@ -104,20 +104,18 @@ theorem completedAnnihilate_basisState (i : Mode) (n : Occupation Mode) :
 theorem completedCreate_comp_algebraicToCompleted (i : Mode) :
     (completedCreate i).toLinearMap.comp algebraicToCompleted =
       algebraicToCompleted.comp (create i) := by
-  apply Common.linearMap_ext_basisState
-  intro n
-  simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, create_basisState_eq,
-    map_smul, Common.algebraicToCompleted_basisState]
+  refine Finsupp.basisSingleOne.ext fun n => ?_
+  simp only [Finsupp.coe_basisSingleOne, LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
+    create_basisState_eq, map_smul, Common.algebraicToCompleted_basisState]
   by_cases hi : i ∈ n <;> simp [hi]
 
 /-- Completed annihilation agrees with algebraic annihilation on every finite-support vector. -/
 theorem completedAnnihilate_comp_algebraicToCompleted (i : Mode) :
     (completedAnnihilate i).toLinearMap.comp algebraicToCompleted =
       algebraicToCompleted.comp (annihilate i) := by
-  apply Common.linearMap_ext_basisState
-  intro n
-  simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, annihilate_basisState_eq,
-    map_smul, Common.algebraicToCompleted_basisState]
+  refine Finsupp.basisSingleOne.ext fun n => ?_
+  simp only [Finsupp.coe_basisSingleOne, LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
+    annihilate_basisState_eq, map_smul, Common.algebraicToCompleted_basisState]
   by_cases hi : i ∈ n <;> simp [hi]
 
 /-- Completed creation and annihilation are Hilbert adjoints for arbitrary mode types. -/

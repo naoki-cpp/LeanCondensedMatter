@@ -75,9 +75,9 @@ private theorem weight_step (i : Mode) (n : Occupation Mode) :
 /-- Creation is multiplication by the variable of the chosen mode. -/
 theorem polynomialEquiv_create (i : Mode) (ψ : FockSpace Mode) :
     polynomialEquiv (create i ψ) = X i * polynomialEquiv ψ := by
-  refine LinearMap.congr_fun (Common.linearMap_ext_basisState
-    (f := polynomialEquiv.toLinearMap.comp (create i))
-    (g := (LinearMap.mul ℂ (MvPolynomial Mode ℂ) (X i)).comp polynomialEquiv.toLinearMap) ?_) ψ
+  refine LinearMap.congr_fun (Finsupp.basisSingleOne.ext
+    (f₁ := polynomialEquiv.toLinearMap.comp (create i))
+    (f₂ := (LinearMap.mul ℂ (MvPolynomial Mode ℂ) (X i)).comp polynomialEquiv.toLinearMap) ?_) ψ
   intro n
   change polynomialEquiv (create i (basisState n)) = X i * polynomialEquiv (basisState n)
   rw [create_basisState_eq, map_smul, polynomialEquiv_basisState, polynomialEquiv_basisState,
@@ -88,9 +88,9 @@ theorem polynomialEquiv_create (i : Mode) (ψ : FockSpace Mode) :
 /-- Annihilation is the partial derivative in the chosen mode. -/
 theorem polynomialEquiv_annihilate (i : Mode) (ψ : FockSpace Mode) :
     polynomialEquiv (annihilate i ψ) = pderiv i (polynomialEquiv ψ) := by
-  refine LinearMap.congr_fun (Common.linearMap_ext_basisState
-    (f := polynomialEquiv.toLinearMap.comp (annihilate i))
-    (g := (pderiv i).toLinearMap.comp polynomialEquiv.toLinearMap) ?_) ψ
+  refine LinearMap.congr_fun (Finsupp.basisSingleOne.ext
+    (f₁ := polynomialEquiv.toLinearMap.comp (annihilate i))
+    (f₂ := (pderiv i).toLinearMap.comp polynomialEquiv.toLinearMap) ?_) ψ
   intro n
   change polynomialEquiv (annihilate i (basisState n)) = pderiv i (polynomialEquiv (basisState n))
   rw [annihilate_basisState_eq, map_smul, polynomialEquiv_basisState,
