@@ -1,7 +1,9 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.Tactic.FinCases
+import Mathlib.Algebra.Lie.Classical
 import Mathlib.Algebra.Lie.OfAssociative
+import Mathlib.LinearAlgebra.CrossProduct
 
 /-! # Coordinate rotation subgroups of SO(3)
 
@@ -27,13 +29,19 @@ theorem complexify_cartesianRotationGenerator (axis : Fin 3) :
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-/-- Restrict a Lie algebra morphism on real matrices to the three infinitesimal rotations. -/
-theorem map_rotation_bracket {L : Type*} [LieRing L] [LieAlgebra ℝ L]
-    (d : Matrix (Fin 3) (Fin 3) ℝ →ₗ⁅ℝ⁆ L) (axis : Fin 3) :
-    let J := cartesianRotationGenerator (R := ℝ)
-    ⁅d (J axis), d (J (axis + 1))⁆ = d (J (axis + 2)) := by
-  dsimp only
-  rw [← d.map_lie, LieRing.of_associative_ring_bracket, cartesianRotationGenerator_commutator]
+/-- The infinitesimal rotation about `v` in the real orthogonal Lie algebra.
+Its action is the cross product with `v`, including the angular speed. -/
+noncomputable def infinitesimalRotation :
+    (Fin 3 → ℝ) →ₗ[ℝ] LieAlgebra.Orthogonal.so (Fin 3) ℝ :=
+  LinearMap.codRestrict (LieAlgebra.Orthogonal.so (Fin 3) ℝ).toSubmodule
+    (LinearMap.toMatrix'.toLinearMap.comp crossProduct)
+    (fun v => (LieAlgebra.Orthogonal.mem_so _ _ _).mpr (crossProduct_matrix_transpose v))
+
+/-- The oriented vector product gives the Lie bracket of infinitesimal rotations. -/
+theorem lie_infinitesimalRotation (u v : Fin 3 → ℝ) :
+    ⁅infinitesimalRotation u, infinitesimalRotation v⁆ =
+      infinitesimalRotation (crossProduct u v) :=
+  Subtype.ext (crossProduct_matrix_commutator u v)
 
 private theorem complexify_realRotation (axis : Fin 3) (t : ℝ) :
     Complex.ofRealHom.mapMatrix (realRotation axis t) = cartesianRotation axis t := by
