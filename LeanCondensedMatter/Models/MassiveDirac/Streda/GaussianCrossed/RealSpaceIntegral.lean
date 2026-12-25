@@ -386,8 +386,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
         diagram v m probeEnergy broadening disorderStrength hbar pMax radius)
   unfold finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
   simp_rw [hrotation, ← eval_rotatedTensorXY]
-  simpa only [coefficients, rotatedTensorXY, Finsupp.ofQuadratic_zero] using
-    (intervalIntegral_weighted_fourier₂
+  simpa only [Finsupp.fourier₂, coefficients, rotatedTensorXY, Finsupp.ofQuadratic_zero] using
+    (intervalIntegral_weighted_fourierSum {0, 1, -1, 2, -2} (by simp)
       0 rMax (fun radius => (radius : ℂ)) coefficients)
 
 /-- The regulated Gaussian X/Psi real-space integral reduces unconditionally to

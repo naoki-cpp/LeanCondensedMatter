@@ -88,13 +88,13 @@ variable (u : E) (a b : Fin 2 → E)
     (ofQuadratic u a b).sinMode 1 = b 0 := by
   norm_num [sinMode, ofQuadratic, single_apply]
   match_scalars <;> ring_nf
-  all_goals simp [Complex.I_sq]
+  simp [Complex.I_sq]
 
 @[simp] theorem sinMode_ofQuadratic_2 :
     (ofQuadratic u a b).sinMode 2 = b 1 := by
   norm_num [sinMode, ofQuadratic, single_apply]
   match_scalars <;> ring_nf
-  all_goals simp [Complex.I_sq]
+  simp [Complex.I_sq]
 
 /-- Recover the Cartesian formula used in tensor and Pauli calculations. -/
 theorem fourier₂_eq (c : ℤ →₀ E) (θ : ℝ) :
@@ -172,12 +172,12 @@ theorem eval_rotatedTensorXY
 /-- Full angular projection inside an arbitrary weighted radial interval integral.
 Only the constant harmonic survives, with no assumptions on the radial weight or
 coefficients beyond those used by ordinary interval integration. -/
-theorem intervalIntegral_weighted_fourier₂
+theorem intervalIntegral_weighted_fourierSum (s : Finset ℤ) (hs : 0 ∈ s)
     (a b : ℝ) (weight : ℝ → ℂ)
     (coefficients : ℝ → (ℤ →₀ ℂ)) :
     (∫ radius in a..b,
         ∫ angle in (0 : ℝ)..(2 * Real.pi),
-          weight radius * (coefficients radius).fourier₂ angle) =
+          weight radius * (coefficients radius).fourierSum s angle) =
       (((2 * Real.pi : ℝ) : ℂ)) *
         ∫ radius in a..b, weight radius * (coefficients radius) 0 := by
   calc
@@ -187,7 +187,7 @@ theorem intervalIntegral_weighted_fourier₂
       apply intervalIntegral.integral_congr
       intro radius _
       dsimp only
-      rw [intervalIntegral.integral_const_mul, (coefficients radius).integral_fourier₂]
+      rw [intervalIntegral.integral_const_mul, (coefficients radius).integral_fourierSum s hs]
       simp; ring
     _ = _ := by rw [intervalIntegral.integral_const_mul]
 
@@ -268,7 +268,7 @@ theorem norm_sum_le_of_fourier₂ (c : (ℤ →₀ ℂ))
     linarith
   have hx := h2 a b (c.cosMode 1) (h _) (h _) (by rw [hax,hbx]; ring)
   have hy := h2 d e (c.sinMode 1) (h _) (h _) (by rw [hdy,hey]; ring)
-  have hc := h4 c 0 (Or.inl (by rw [hax,hbx,hdy,hey]; ring))
+  have hc := h4 (c 0) (Or.inl (by rw [hax,hbx,hdy,hey]; ring))
   have hz := h4 (c.cosMode 2) (Or.inr (by rw [hax,hbx,hdy,hey]; ring))
   let t := Real.pi/4
   have hsum : (2 * c.sinMode 2) = c.fourier₂ t + c.fourier₂ (t+Real.pi) - 2*c 0 := by
