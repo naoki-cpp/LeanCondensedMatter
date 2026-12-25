@@ -147,7 +147,7 @@ theorem vertexDysonAmplitude_eq_prod_components [DecidableEq α]
   let π := d.vertexGraph.componentPartitionOn
   have hsum :=
     sum_order_orderedSimplexIntegral_eq_mul_prod_sum_familyOrders
-      (fun B : π.parts => ↥B.1) (fun B => B.1.card)
+      (total := S.card) (fun B : π.parts => ↥B.1) (fun B => B.1.card)
       (fun B => Fintype.card_coe B.1) (by rw [Finset.sum_coe_sort]; exact π.sum_card_parts)
       π.equivSigmaParts t
       (fun order τ => orderedDataPairingEvaluation s field kernel (orderedDataEquiv order d) τ *
