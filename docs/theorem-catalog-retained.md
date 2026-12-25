@@ -95,7 +95,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.selfEnergy_sub_eq_secondMoment_green_sub` — Physical retarded-minus-advanced SCBA self-energy difference equals the same canonical finite-disorder second-moment map acting on the Green-operator difference; this is conditional on supplied SCBA fixed-point data, not an exact-disorder-average identity.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.isSelfEnergy` — Both spectral sides of a supplied finite SCBA solution satisfy the abstract Dyson self-energy identities, using the same consistent retarded/advanced construction; the theorem does not prove nonlinear SCBA solution existence.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.green_isUnit` — Retarded and advanced SCBA Green operators of the supplied solution are two-sided invertible with their corresponding dressed shifts; an operator-theoretic property of this conditional SCBA construction, not a zero-regulator limit.
-- `QuantumTheory.Transport.FiniteDisorderEnsemble.ChargeSymmetry.of_impurityPotential_commute` — Pointwise commutation of each impurity potential and the clean Hamiltonian with a charge observable suffices for the finite second-moment charge-equivariance interface used by the conditional ladder Ward theorem.
+- `QuantumTheory.Transport.ChargeSymmetry.of_impurityPotential_commute` — Pointwise commutation of each impurity potential and the clean Hamiltonian with a charge observable suffices for the finite second-moment charge-equivariance interface used by the conditional ladder Ward theorem.
 - `QuantumTheory.Transport.ConductivityTensor.properOrthogonalInvariant_iff_isPlanarIsotropic` — If a real planar orthogonal matrix has determinant +1 and square different from the identity, invariance on both polar slots is equivalent to planar isotropy of the complex conductivity tensor. The antisymmetric Hall part need not vanish.
 - `QuantumTheory.Transport.ConductivityTensor.planarRotationInvariant_iff_isPlanarIsotropic` — For a proper planar rotation with nonzero sine, the conductivity covariance law is equivalent to equal diagonal and opposite off-diagonal entries; neither a microscopic symmetry nor a vanishing Hall part is assumed.
 - `SecondQuantization.Fermionic.Transport.finiteTimeCrystalConductivity_isPlanarIsotropic_of_rotation` — Given a hopping-preserving lift, a matching Hamiltonian, positive normalization volume, and T ≥ 0, a crystal rotation of determinant +1 whose square is not the identity makes the Gibbs–Peierls tensor planar-isotropic in any orthonormal frame. The Hall part may survive.
@@ -185,7 +185,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.Validation.twoLevel_zeroCurrent_streda_sum_zero` — concrete
   two-level zero-current validation endpoint for the pointwise Bastin/Středa decomposition; it is
   intentionally retained as a symbolic sanity check rather than proof infrastructure.
-- `QuantumTheory.Transport.FiniteDisorderEnsemble.retardedAdvancedLadderCLM_apply` — canonical
+- `QuantumTheory.Transport.retardedAdvancedLadderCLM_apply` — canonical
   evaluation rule identifying the bundled retarded-advanced ladder action with the physical
   covariance insertion `C₂(Gᴿ Γ Gᴬ)`; it is the stable simplification boundary for the ladder API.
 - `ConservationLaw.exists_current_eq_symmetrized_add_correction_add_invisible` —
@@ -623,7 +623,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Observable.integral_spectralMeasure` — Identifies the scalar spectral integral of a continuous test function with the density-state expectation of its continuous functional calculus.
 - `QuantumTheory.Observable.measurementExpectation_eq_discrete` — Connects the general spectral mean to the finite eigenbasis measurement via integration against the pushed-forward distribution.
 - `QuantumTheory.Observable.measurementExpectation_spectralOperatorIntegral` — A measurable real function on the observable's spectrum with a uniform pointwise bound has a Born mean equal to the density state's real expectation of its spectral operator integral. Continuity and finite dimension are not required.
-- `QuantumTheory.Transport.FiniteDisorderEnsemble.norm_retardedAdvancedLadderCLM_le` — Bounds the supplied-Green ladder by the actual second-moment norm and the two propagator norms.
+- `QuantumTheory.Transport.norm_retardedAdvancedLadderCLM_le` — Bounds the supplied-Green ladder by the actual second-moment norm and the two propagator norms.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.norm_secondMoment_le` — Bounds the raw second-moment map by the probability-weighted mean squared potential norm.
 - `QuantumTheory.Transport.inPlaneLadderSolvedVector_zero_transverse` — Reduces the unmixed rung to a scalar longitudinal factor and zero transverse response at the weak-disorder boundary.
 - `QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_eq_spectral` — Identifies the occupation-weighted traced Bastin energy integral with its finite eigenbasis integral at any fixed signed width; evaluation at zero is not a DC limit.

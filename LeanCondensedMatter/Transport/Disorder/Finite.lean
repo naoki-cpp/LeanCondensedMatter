@@ -294,23 +294,21 @@ not stored as additional data. -/
 def IsCentered : Prop :=
   ensemble.average (fun ω => (ensemble.impurityPotential ω).1) = 0
 
+end FiniteDisorderEnsemble
 
-/-- Minimal bounded charge-symmetry interface used by the finite Ward bridge. Besides commuting
+/-- Minimal bounded charge-symmetry interface used by the Ward bridge. Besides commuting
 with the clean Hamiltonian, the charge must act equivariantly on both sides of the canonical exact
 second moment. Pointwise commutation with each impurity potential is a sufficient, but not required,
 condition. -/
-structure ChargeSymmetry
-    (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
-    (charge : H →L[ℂ] H) : Prop where
-  baseHamiltonian_commute : Commute ensemble.baseHamiltonian.1 charge
+structure ChargeSymmetry {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
+    (H₀ : A) (C₂ : A →L[ℂ] A) (charge : A) : Prop where
+  baseHamiltonian_commute : Commute H₀ charge
   secondMoment_mul_charge :
-    ∀ kernel,
-      ensemble.secondMoment kernel * charge =
-        ensemble.secondMoment (kernel * charge)
+    ∀ X, C₂ X * charge = C₂ (X * charge)
   charge_mul_secondMoment :
-    ∀ kernel,
-      charge * ensemble.secondMoment kernel =
-        ensemble.secondMoment (charge * kernel)
+    ∀ X, charge * C₂ X = C₂ (charge * X)
+
+variable [Fintype Ω]
 
 /-- Pointwise commutation of every impurity potential with the charge is sufficient for the
 second-moment equivariance required by `ChargeSymmetry`. -/
@@ -319,7 +317,7 @@ theorem ChargeSymmetry.of_impurityPotential_commute
     {charge : H →L[ℂ] H}
     (hbase : Commute ensemble.baseHamiltonian.1 charge)
     (himpurity : ∀ ω, Commute (ensemble.impurityPotential ω).1 charge) :
-    ChargeSymmetry ensemble charge where
+    ChargeSymmetry ensemble.baseHamiltonian.1 ensemble.secondMoment charge where
   baseHamiltonian_commute := hbase
   secondMoment_mul_charge := fun kernel =>
     by simpa only [one_mul] using
@@ -328,13 +326,11 @@ theorem ChargeSymmetry.of_impurityPotential_commute
     by simpa only [mul_one] using
       ensemble.mul_secondMoment_mul_of_commutes charge kernel 1 himpurity (fun _ => Commute.one_right _)
 
-/-- The identity charge commutes with every clean Hamiltonian and impurity. -/
-theorem ChargeSymmetry.one
-    (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω)) :
-    ChargeSymmetry ensemble (1 : H →L[ℂ] H) :=
-  .of_impurityPotential_commute (Commute.one_right _) fun _ => Commute.one_right _
-
-end FiniteDisorderEnsemble
+/-- The identity is a charge symmetry for every Hamiltonian and kernel. -/
+theorem ChargeSymmetry.one {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
+    (H₀ : A) (C₂ : A →L[ℂ] A) :
+    ChargeSymmetry H₀ C₂ 1 :=
+  ⟨Commute.one_right _, fun _ => by simp, fun _ => by simp⟩
 
 end
 

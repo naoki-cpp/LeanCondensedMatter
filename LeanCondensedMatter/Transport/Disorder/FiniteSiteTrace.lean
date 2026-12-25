@@ -159,7 +159,7 @@ theorem two_two_noncrossing_site_pairings_eq_born_and_ladder
     (hpair : ∀ a b, ens.scalarPairMoment u a b = if b = a then (variance : ℂ) else 0)
     (X R Y A : H →L[ℂ] H) :
     let W := fourBlockTrace P (A * X * R) R (R * Y * A) A
-    let L := ens.retardedAdvancedLadderCLM R A
+    let L := retardedAdvancedLadderCLM ens.secondMoment R A
     ((∑ a, ∑ b, (variance : ℂ)^2 * W a b b a), (∑ a, ∑ b, (variance : ℂ)^2 * W a a b b)) =
       (twoGreenVertexTraceKernel X (R * ens.secondMoment R * R) Y (A * ens.secondMoment A * A),
         twoGreenVertexTraceKernel X R (L (L Y)) A) := by

@@ -101,10 +101,10 @@ theorem sum_regularizedBornTransitionRate_eq_neg_im_bornSelfEnergyOfRegulator
     (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i) (n : ι) :
     ∑ m, ensemble.regularizedBornTransitionRate hbar η b energy m n =
       -(2 / hbar) * (inner ℂ (b n)
-        (ensemble.bornSelfEnergyOfRegulator (energy n) (hbar * η) (b n))).im := by
+        (bornSelfEnergyOfRegulator ensemble.baseHamiltonian ensemble.secondMoment (energy n) (hbar * η) (b n))).im := by
   have hG (m : ι) := resolvent_spectralParameterOfRegulator_apply_eigenvector
     _ ensemble.baseHamiltonian.2 (heigen m) (energy n) (hbar * η) (mul_pos hhbar hη).ne'
-  rw [bornSelfEnergyOfRegulator, freeGreenOfRegulator,
+  rw [bornSelfEnergyOfRegulator,
     ensemble.inner_secondMoment_of_diagonal b _ _ hG, Complex.im_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [regularizedBornTransitionRate, regularizedBornRate_eq_inv_normSq _ _ _ _ _ hhbar hη,
@@ -124,7 +124,7 @@ theorem sum_regularizedBornTransitionRate_mul_eq_retardedAdvancedLadderCLM
     (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i)
     (A : Op) (f : ι → ℂ) (hdiag : ∀ i, A (b i) = f i • b i) (n : ι) :
     ∑ m, (ensemble.regularizedBornTransitionRate hbar η b energy m n : ℂ) * f m =
-      2 * (η : ℂ) * inner ℂ (b n) (ensemble.retardedAdvancedLadderCLM
+      2 * (η : ℂ) * inner ℂ (b n) (retardedAdvancedLadderCLM ensemble.secondMoment
         (ensemble.freeGreenOfRegulator (energy n) (hbar * η))
         (ensemble.freeGreenOfRegulator (energy n) (-(hbar * η))) A (b n)) := by
   let z := spectralParameterOfRegulator (energy n) (hbar * η)

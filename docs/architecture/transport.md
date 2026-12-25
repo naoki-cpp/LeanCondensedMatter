@@ -411,11 +411,16 @@ between these regularizations.
   and the fixed-window crossed-trace comparison.
 - **Approximations.** `Disorder.Finite` supplies the raw second moment
   `C₂(X) = E[Vω X Vω]`, a covariance for centered disorder. `Disorder.Born`
-  applies it to the clean Green operator; `Disorder.SCBA` instead solves a
-  fixed-point problem. Neither is the exact self-energy by definition.
+  accepts a clean Hamiltonian and a bounded linear map directly. The sign
+  and adjoint results require the respective preservation laws. In
+  `Disorder.SCBA`, the update estimate also accepts a supplied map.
+  The finite ensemble supplies its dissipativity and adjoint laws for the
+  fixed-point construction and the data for comparison with the exact average.
   See the [centered expansion](../roadmaps/transport.md#proved-disorder-chain)
   and [dissipative branch](../roadmaps/impurity-vertex-correction.md#scba-boundary).
-- **Vertices.** `Disorder.Ladder` constructs the finite second-moment ladder map.
+- **Vertices.** `Disorder.Ladder` takes a bounded linear map on a complex
+  normed algebra and forms `L(X) = C₂(Gᴿ X Gᴬ)`. Finite ensembles supply
+  `ensemble.secondMoment` as this map.
   `Math.OperatorTheory.AffineFixedPoint` bounds the error of any trial vertex
   by its residual for a strict contraction. A closed rotation block on two
   vectors already gives a solution for a source in that pair when its shifted
@@ -425,8 +430,10 @@ between these regularizations.
   shifts. Their zero value there need not solve the affine equation.
   `Disorder.InPlaneLadder` owns the isotropic first-column formulas and the
   transverse expansion used for the two in-plane current directions.
-  The Ward section of `Disorder.SCBA` couples a charge insertion to the same self-consistent
-  second moment; [homogeneous consistency](../roadmaps/impurity-vertex-correction.md#conservation-bridge)
+  The commutator Ward identity in `Disorder.SCBA` needs the two oriented
+  inverse identities, charge equivariance of the same map on both sides
+  and invertibility of the shifted ladder. Finite SCBA solutions supply
+  the inverse identities. The resulting [homogeneous consistency](../roadmaps/impurity-vertex-correction.md#conservation-bridge)
   does not establish a diffusion pole.
 
 ## Model-independent scattering foundations

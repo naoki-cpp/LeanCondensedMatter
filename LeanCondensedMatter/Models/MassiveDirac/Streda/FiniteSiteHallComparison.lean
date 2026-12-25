@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace
 import LeanCondensedMatter.Transport.Streda.TraceRepresentation
@@ -87,7 +88,7 @@ def finiteSiteOrderedRAFourthTopology
     (C : S → S → ℂ) (variance μ η : ℝ) (B D : H →L[ℂ] H) (cross : ℂ) : ℂ :=
   let R := ens.freeGreenOfRegulator μ η
   let A := ens.freeGreenOfRegulator μ (-η)
-  let L := ens.retardedAdvancedLadderCLM R A
+  let L := retardedAdvancedLadderCLM ens.secondMoment R A
   let rest := ∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) *
     (quarticTwoGreenSiteWord P B R D A a b c d -
       fourBlockTrace P (A * B * R) R (R * D * A) A a b c d)
@@ -214,7 +215,7 @@ theorem finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed
   let R := ens.freeGreenOfRegulator μ η
   let A := ens.freeGreenOfRegulator μ (-η)
   let N := fun a b c d => C a b * C c d + C a d * C b c
-  let L := ens.retardedAdvancedLadderCLM R A
+  let L := retardedAdvancedLadderCLM ens.secondMoment R A
   let W := fun B D => quarticTwoGreenSiteWord P B R D A
   let W₂ := fun B D => fourBlockTrace P (A * B * R) R (R * D * A) A
   let rest := fun B D => ∑ a, ∑ b, ∑ c, ∑ d, N a b c d * (W B D a b c d - W₂ B D a b c d)
