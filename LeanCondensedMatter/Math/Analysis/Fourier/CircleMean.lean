@@ -51,12 +51,13 @@ theorem circleMean_linearCombination (a b : ℝ) {f g : ℝ → ℝ}
     intervalIntegral.integral_const_mul, add_div, mul_div_assoc]
 
 /-- Circle averages preserve pointwise inequalities. -/
-theorem circleMean_mono {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
-    (h : ∀ θ, f θ ≤ g θ) : circleMean f ≤ circleMean g := by
+theorem circleMean_mono {f g : ℝ → ℝ}
+    (hf : IntervalIntegrable f volume 0 (2 * Real.pi))
+    (hg : IntervalIntegrable g volume 0 (2 * Real.pi))
+    (h : ∀ θ ∈ Set.Icc 0 (2 * Real.pi), f θ ≤ g θ) : circleMean f ≤ circleMean g := by
   unfold circleMean
   exact div_le_div_of_nonneg_right
-    (intervalIntegral.integral_mono (by positivity)
-      (hf.intervalIntegrable _ _) (hg.intervalIntegrable _ _) h) (by positivity)
+    (intervalIntegral.integral_mono_on (by positivity) hf hg h) (by positivity)
 
 /-- Iterated circle averages of a continuous function commute. -/
 theorem circleMean_swap (F : ℝ → ℝ → ℝ)

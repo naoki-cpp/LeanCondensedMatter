@@ -106,7 +106,7 @@ theorem dysonEvolution_eq_ordered_exp (energy : Config → ℝ)
   have hEq := Dyson.eqOn_evolution_of_volterra_of_bound
     (V := continuousInteractionPicture energy V)
     (U := fun t : ℝ => dysonExponentialCandidate energy V t lam)
-    hτ hBound lam
+    hBound lam
     (continuous_iff_continuousAt.2 fun t => (hderiv t).continuousAt).continuousOn
     (fun t _ => Dyson.eq_one_sub_integral_of_hasDerivAt hcont lam
       (by simp [dysonExponentialCandidate]) hderiv t)

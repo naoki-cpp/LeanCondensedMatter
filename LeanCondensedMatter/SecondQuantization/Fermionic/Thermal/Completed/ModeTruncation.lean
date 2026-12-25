@@ -106,7 +106,6 @@ noncomputable def completedFreeModeTruncatedGibbsDensityOperator
     DensityOperator (CompletedFockSpace Mode) :=
   diagonalDensityOperator Common.completedHilbertBasis
     (completedFreeModeTruncatedWeight ε β μ S)
-    (completedFreeModeTruncatedWeight_norm_summable ε β μ S)
     (completedFreeModeTruncatedWeight_nonneg ε β μ S)
     (completedFreeModeTruncatedPartitionFunction_pos ε β μ S)
 
@@ -118,7 +117,6 @@ theorem completedFreeModeTruncatedGibbsDensityOperator_apply_basis
   rw [← Common.completedHilbertBasis_apply]
   exact diagonalDensityOperator_apply_basis Common.completedHilbertBasis
     (completedFreeModeTruncatedWeight ε β μ S)
-    (completedFreeModeTruncatedWeight_norm_summable ε β μ S)
     (completedFreeModeTruncatedWeight_nonneg ε β μ S)
     (completedFreeModeTruncatedPartitionFunction_pos ε β μ S) n
 

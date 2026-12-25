@@ -307,8 +307,6 @@ private def diagonalOwnerRequirements : Array OwnerRequirement :=
       moduleName := `LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral },
     { declaration := `QuantumTheory.DensityOperator.hasSum_expectation_diagonal, moduleName := formulaModule },
     { declaration := `QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal, moduleName := formulaModule },
-    { declaration := `Real.weight_le_of_hasSum,
-      moduleName := `LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization },
     { declaration := `Real.normalizedWeight, moduleName := `LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization },
     { declaration := `Real.summable_norm_normalizedWeight, moduleName := `LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization },
     { declaration := `QuantumTheory.diagonalDensityOperator_apply_basis, moduleName := formulaModule },

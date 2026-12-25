@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral
+import LeanCondensedMatter.Math.Analysis.Calculus.PlanarRotationIntegral
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliHarmonics
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure

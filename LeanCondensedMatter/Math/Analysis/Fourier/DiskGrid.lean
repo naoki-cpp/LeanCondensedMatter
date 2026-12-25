@@ -121,10 +121,13 @@ private theorem volume_frontier_momentumDisk (R : ℝ) : volume (frontier (momen
     (Complex.volume_preserving_equiv_pi.symm _).measure_preimage_equiv]
   exact measure_mono_null Metric.frontier_closedBall_subset_sphere (Measure.addHaar_sphere _ _ _)
 
-/-- The lattice sum over a positive mesh index is genuinely finite. -/
-theorem finite_cutoffMomentumGrid (R : ℝ) {n : ℕ} (hn : n ≠ 0) :
+/-- The cutoff grid is finite, including the degenerate mesh at index zero. -/
+theorem finite_cutoffMomentumGrid (R : ℝ) (n : ℕ) :
     (cutoffMomentumGrid R n).Finite := by
   unfold cutoffMomentumGrid
+  by_cases hn : n = 0
+  · rw [hn, Nat.cast_zero, inv_zero]
+    exact (Set.subsingleton_zero_smul_set _).finite.subset Set.inter_subset_right
   rw [← Submodule.coe_pointwise_smul, ZSpan.smul _ (inv_ne_zero (Nat.cast_ne_zero.mpr hn))]
   exact ZSpan.setFinite_inter _ (isCompact_momentumDisk R).isBounded
 
@@ -141,9 +144,8 @@ theorem tendsto_cutoffMomentumGrid_integral (R : ℝ) (f : (Fin 2 → ℝ) → �
   have h := (Complex.continuous_ofReal.continuousAt.tendsto.comp hr).add
     ((Complex.continuous_ofReal.continuousAt.tendsto.comp hi).mul_const Complex.I)
   rw [← setIntegral_re_add_im (hf.continuousOn.integrableOn_compact hs)]
-  apply h.congr'
-  filter_upwards [eventually_ne_atTop 0] with n hn
-  letI := (finite_cutoffMomentumGrid R hn).fintype
+  refine h.congr' (.of_forall fun n => ?_)
+  letI := (finite_cutoffMomentumGrid R n).fintype
   have hsum := (hasSum_fintype (fun k : cutoffMomentumGrid R n => f k)).summable
   change ((↑((∑' k : cutoffMomentumGrid R n, (f k).re) / (n : ℝ) ^ Fintype.card (Fin 2)) : ℂ) +
     ↑((∑' k : cutoffMomentumGrid R n, (f k).im) / (n : ℝ) ^ Fintype.card (Fin 2)) * Complex.I) = _
@@ -254,8 +256,8 @@ theorem tendsto_cutoffMomentumGrid_integral_of_tendsto {X : Type*} [TopologicalS
     apply tendsto_zero_iff_norm_tendsto_zero.mpr
     refine squeeze_zero' (.of_forall fun _ => norm_nonneg _) ?_
       (show Tendsto (fun n => ‖mass n‖ * d n) atTop (𝓝 0) from by simpa only [mass, mul_zero] using hm.mul hd)
-    filter_upwards [eventually_ne_atTop 0] with n hn
-    letI := (finite_cutoffMomentumGrid R hn).fintype
+    refine Filter.Eventually.of_forall fun n => ?_
+    letI := (finite_cutoffMomentumGrid R n).fintype
     have hle : ‖∑ k : cutoffMomentumGrid R n, (F (x n, k) - F (x₀, k))‖ ≤
         (Fintype.card (cutoffMomentumGrid R n) : ℝ) * d n := by
       refine (norm_sum_le _ _).trans ?_

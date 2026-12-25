@@ -21,7 +21,7 @@ state is built directly from the spectral Boltzmann weights. -/
 noncomputable def eigenbasisGibbsDensityOperator [Nonempty ι]
     (b : HilbertBasis ι ℂ H) (E : ι → ℝ) (β : ℝ)
     (hsum : EigenbasisGibbsSummable E β) : DensityOperator H :=
-  diagonalDensityOperator b (eigenbasisBoltzmannWeight E β) hsum
+  diagonalDensityOperator b (eigenbasisBoltzmannWeight E β)
     (eigenbasisBoltzmannWeight_nonneg E β)
     (by simpa [eigenbasisPartitionFunction] using eigenbasisPartitionFunction_pos E β hsum)
 
@@ -33,7 +33,7 @@ theorem eigenbasisGibbsDensityOperator_apply_basis [Nonempty ι]
     (hsum : EigenbasisGibbsSummable E β) (i : ι) :
     (eigenbasisGibbsDensityOperator b E β hsum).op (b i) =
       (eigenbasisGibbsProbability E β i : ℂ) • b i :=
-  diagonalDensityOperator_apply_basis b (eigenbasisBoltzmannWeight E β) hsum
+  diagonalDensityOperator_apply_basis b (eigenbasisBoltzmannWeight E β)
     (eigenbasisBoltzmannWeight_nonneg E β) (eigenbasisPartitionFunction_pos E β hsum) i
 
 /-- In any energy eigenbasis the Boltzmann-weighted diagonal series converges

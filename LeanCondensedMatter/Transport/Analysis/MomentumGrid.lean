@@ -172,15 +172,6 @@ private theorem centeredPhase (N n : ℕ) [NeZero N] (hn : 0 < n)
   congr 1
   ring
 
-private theorem sum_indicator_of_equiv {α β : Type*} [Fintype α]
-    (s : Set α) (e : s ≃ β) (g : α → ℂ) (f : β → ℂ) (h : ∀ k : s, g k = f (e k)) :
-    (∑ k, s.indicator g k) = ∑' p, f p := by
-  calc
-    _ = ∑' k, s.indicator g k := (tsum_fintype _).symm
-    _ = ∑' k : s, g k := (tsum_subtype s g).symm
-    _ = ∑' k : s, f (e k) := tsum_congr h
-    _ = _ := e.tsum_eq f
-
 /-- Entrywise identification of the actual zero-padded torus Fourier coefficient
 with the same Cartesian sum used in the regulated polar limit. The factor
 `a²` is the position-cell area, not part of the physical momentum measure.
@@ -205,8 +196,12 @@ theorem kernel_cutoffSample {ι : Type*}
   let good : Set (ZMod N × ZMod N) := {k | centeredMomentum n k ∈ momentumDisk R}
   have sums : (∑ k : ZMod N × ZMod N, good.indicator (fun k => f (centeredMomentum n k)) k) =
       ∑' p : cutoffMomentumGrid R n, f p := by
-    exact sum_indicator_of_equiv good e (fun k => f (centeredMomentum n k))
-      (fun p => f p) (fun _ => rfl)
+    let g := fun k : ZMod N × ZMod N => f (centeredMomentum n k)
+    calc
+      _ = ∑' k, good.indicator g k := (tsum_fintype _).symm
+      _ = ∑' k : good, g k := (tsum_subtype good g).symm
+      _ = ∑' k : good, f (e k) := tsum_congr (fun _ => rfl)
+      _ = _ := e.tsum_eq (fun p => f p)
   have weight := square_torus_fourier_weight N a ℏ ha hℏ
   rw [← hmesh] at weight
   have wc := congrArg (fun v : ℝ => (v : ℂ)) weight

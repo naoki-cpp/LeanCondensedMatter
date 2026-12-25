@@ -229,7 +229,7 @@ private theorem inner_finiteSiteMixedCrossedDisplacementSum
   let T := mixedBornDysonTrace d Vx Vy v m μ η g ℏ P
   let w := ((g ^ 2 : ℝ) : ℂ) * (a : ℂ)^2
   let D := cutoffMomentumGrid (rMax/c) (M+1)
-  letI := (finite_cutoffMomentumGrid (rMax/c) (Nat.succ_ne_zero M)).fintype
+  letI := (finite_cutoffMomentumGrid (rMax/c) (M + 1)).fintype
   have hG (s) : Continuous (G s) := continuous_finiteCutoffContinuumBornDysonGreenMatrix s _ _ _ _ _ _ _ hη hg hP
   have point (q : D) :
       Tendsto (fun n => w * B n (displacementIndex (M+1) q)) atTop (𝓝 (w * T (c • q.val))) := by

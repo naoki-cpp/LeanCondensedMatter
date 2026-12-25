@@ -161,7 +161,6 @@ theorem hasSum_eigenbasisGibbsProbability [Nonempty ι] (E : ι → ℝ) (β : �
     HasSum (eigenbasisGibbsProbability E β) 1 := by
   exact
     Real.hasSum_normalizedWeight (eigenbasisBoltzmannWeight E β)
-      (eigenbasisBoltzmannWeight_summable E β hsum)
       (eigenbasisPartitionFunction_pos E β hsum).ne'
 
 /-- Absolute integrability of energy with respect to the Gibbs probabilities. Existence of the

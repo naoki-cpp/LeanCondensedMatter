@@ -53,7 +53,7 @@ theorem evolution_const_eq_exp_of_nonneg (K : A) (lam : ℂ) {τ : ℝ}
   have hderiv := hasDerivAt_constantExponential K lam
   have hEq := eqOn_evolution_of_volterra_of_bound
     (V := fun _ : ℝ => K) (U := constantExponential K lam)
-    hτ hBound lam
+    hBound lam
     (fun t _ => (hderiv t).continuousAt.continuousWithinAt)
     (fun t _ => eq_one_sub_integral_of_hasDerivAt
       (V := fun _ : ℝ => K) (U := constantExponential K lam)
@@ -97,7 +97,7 @@ theorem evolution_mem_unitary_of_isSelfAdjoint
     continuousOn_evolution_of_bound h lam
   have hUd (s : ℝ) (hs : s ∈ Ico (0 : ℝ) β) :
       HasDerivWithinAt U (-(lam • (V s * U s))) (Ici s) s :=
-    hasDerivWithinAt_evolution_of_bound (ht.1.trans ht.2) h hs lam
+    hasDerivWithinAt_evolution_of_bound h hs lam
   have hUstar (s : ℝ) (hs : s ∈ Ico (0 : ℝ) β) :
       HasDerivWithinAt (fun x => star (U x)) (lam • (star (U s) * V s)) (Ici s) s := by
     simpa [hlam, (hV s (Ico_subset_Icc_self hs)).star_eq, star_smul, star_mul]

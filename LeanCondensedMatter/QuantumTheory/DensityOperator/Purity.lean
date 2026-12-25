@@ -46,7 +46,7 @@ theorem purity_pos (ρ : DensityOperator H) : 0 < purity ρ := by
 theorem purity_le_one (ρ : DensityOperator H) : purity ρ ≤ 1 := by
   refine hasSum_le (fun a => ?_) ρ.hasSum_eigenvalue_sq ρ.hasSum_eigenvalues_eq_one
   simpa only [sq] using mul_le_of_le_one_right (eigenvalue_nonneg_of_isPositive ρ.pos a)
-    (Real.weight_le_of_hasSum ρ.hasSum_eigenvalues_eq_one (eigenvalue_nonneg_of_isPositive ρ.pos) a)
+    (le_hasSum ρ.hasSum_eigenvalues_eq_one a (fun j _ => eigenvalue_nonneg_of_isPositive ρ.pos j))
 
 /-- A rank-one density operator has purity one. -/
 theorem purity_pure (ψ : ↥(Metric.sphere (0 : H) 1)) : purity (pure ψ) = 1 := by

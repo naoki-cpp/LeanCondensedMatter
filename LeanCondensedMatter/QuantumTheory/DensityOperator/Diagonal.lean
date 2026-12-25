@@ -19,17 +19,17 @@ variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Comple
 
 /-- Normalize summable nonnegative diagonal weights to obtain a density operator. -/
 def diagonalDensityOperator (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
-    (ha : Summable fun i => ‖a i‖) (ha_nonneg : ∀ i, 0 ≤ a i)
+    (ha_nonneg : ∀ i, 0 ≤ a i)
     (hZ : 0 < ∑' i, a i) : DensityOperator H := by
   let p := Real.normalizedWeight a
-  have hp := Real.summable_norm_normalizedWeight a ha
+  have hp := Real.summable_norm_normalizedWeight a
   have hpc : Summable fun i => ‖(p i : ℂ)‖ := by simpa only [Complex.norm_real] using hp
   have hdiag := b.diagonalOp_apply_basis (fun i => (p i : ℂ)) hpc
   have ht := (isTraceClass_iff_summable_diagonal_weights b _ hdiag).2 hpc
   refine ⟨_, b.diagonalOp_isPositive p hp (Real.normalizedWeight_nonneg a ha_nonneg), ht, ?_⟩
   apply (ht.hasSum_complex_diagonal_weights b _ hdiag).unique
   simpa only [Complex.ofReal_one] using
-    Complex.hasSum_ofReal.mpr (Real.hasSum_normalizedWeight a (Summable.of_norm ha) hZ.ne')
+    Complex.hasSum_ofReal.mpr (Real.hasSum_normalizedWeight a hZ.ne')
 
 /-- The diagonal expectation series is absolutely summable and has sum equal to the canonical
 complex density-state expectation. -/
@@ -68,11 +68,11 @@ theorem DensityOperator.hasSum_real_expectation_common_eigenbasis (ρ : DensityO
 
 /-- The normalized diagonal density operator acts by its normalized weight. -/
 theorem diagonalDensityOperator_apply_basis (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
-    (ha : Summable fun i => ‖a i‖) (ha_nonneg : ∀ i, 0 ≤ a i)
+    (ha_nonneg : ∀ i, 0 ≤ a i)
     (hZ : 0 < ∑' i, a i) (i : ι) :
-    (diagonalDensityOperator b a ha ha_nonneg hZ).op (b i) =
+    (diagonalDensityOperator b a ha_nonneg hZ).op (b i) =
       (Real.normalizedWeight a i : ℂ) • b i :=
   b.diagonalOp_apply_basis (fun j => (Real.normalizedWeight a j : ℂ))
-    (by simpa only [Complex.norm_real] using Real.summable_norm_normalizedWeight a ha) i
+    (by simpa only [Complex.norm_real] using Real.summable_norm_normalizedWeight a) i
 
 end QuantumTheory
