@@ -24,6 +24,20 @@ function innerNotation(left, right, x, y, field, roles, renderOperand, complex) 
     (field ? "_{" + field + "}" : "");
 }
 
+const SCALAR_DIVISION_TYPES = new Set(["Real", "Complex", "Rat"]);
+
+const BOUNDED_INTERVALS = new Map([
+  ["Set.Icc", ["[", "]"]], ["Set.Ico", ["[", ")"]],
+  ["Set.Ioc", ["(", "]"]], ["Set.Ioo", ["(", ")"]],
+]);
+
+function membershipOperand(node, tex) {
+  const name = constantHead(node);
+  return node.kind === "arrow" || node.kind === "lambda" ||
+    ["Eq", "Iff", "And", "Or", "Not", "LE.le", "LT.lt", "Membership.mem"].includes(name)
+    ? parenthesized(tex) : tex;
+}
+
 const REAL_FUNCTIONS = new Map([
   ["Real.log", "\\log"], ["Real.sin", "\\sin"], ["Real.cos", "\\cos"],
   ["Real.tan", "\\tan"], ["Real.sinh", "\\sinh"], ["Real.cosh", "\\cosh"],
@@ -187,6 +201,22 @@ function operatorNotation(node, args, roles, renderOperand) {
   }
   if (args.length === 2) {
     const [x, y] = args;
+    // Render only the field-like scalar cases identified by the catalog.
+    // Integer/natural division and entries without type metadata keep Lean's slash.
+    if (name === "HDiv.hDiv" && SCALAR_DIVISION_TYPES.has(node.resultType) &&
+        node.argumentType === node.resultType) {
+      return "\\frac{" + x + "}{" + y + "}";
+    }
+    // Lean's explicit arguments are (container, element), not source notation order.
+    if (name === "Membership.mem") {
+      return membershipOperand(node.args[1], y) + "\\in " + membershipOperand(node.args[0], x);
+    }
+    const interval = BOUNDED_INTERVALS.get(name);
+    if (interval) return "\\left" + interval[0] + x + ", " + y + "\\right" + interval[1];
+    if (name === "SProd.sprod" && node.argumentType === "Set" && node.resultType === "Set") {
+      const factor = (node, tex) => constantHead(node) === name ? parenthesized(tex) : tex;
+      return factor(node.args[0], x) + "\\times " + factor(node.args[1], y);
+    }
     if (name === "ContinuousLinearMap.id" && rawRole(roleOf(node, roles), "operator")) return "\\hat{I}";
     if (name === "HMul.hMul" && roleOf(node, roles)?.kind === "operator") {
       return operatorFactor(node.args[0], x) + "\\," + operatorFactor(node.args[1], y);
