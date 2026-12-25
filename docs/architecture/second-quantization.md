@@ -251,7 +251,7 @@ Math.Combinatorics / Math.Analysis
   finite partitions, pairings, stable event and leg orders, and simplex factorization
           ↓
 SecondQuantization.Common.ImaginaryTime / Common.Diagrammatics
-  timed fields, diagram coordinates, components, pairing transports, and vertex products
+  timed fields and vacuum Dyson amplitudes
           ↓
 SecondQuantization.Fermionic.Diagrammatics / Bosonic.Diagrammatics
   thermal amplitudes, Dyson coefficients, and connected theorems
@@ -285,9 +285,9 @@ slot relabeling and increasing standardization, using the finite-slot equivalenc
 - [OrderedFields](../../LeanCondensedMatter/SecondQuantization/Common/ImaginaryTime/OrderedFields.lean)
   attaches real imaginary times and field labels to these positions via `timedLegField`
   and `timeOrderedFields`.
-- [VertexProduct](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexProduct.lean)
+- [StableEventProduct](../../LeanCondensedMatter/Math/Combinatorics/Order/StableEventProduct.lean)
   reads the stable event order as a multilinear product without assuming commutativity.
-  On the strictly decreasing interaction-time chamber, two external times cut the product
+  [EventCut](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/EventCut.lean) splits the product on a strictly decreasing chamber
   into three interaction segments; an interaction tied with a cut goes after the corresponding
   external event.
 

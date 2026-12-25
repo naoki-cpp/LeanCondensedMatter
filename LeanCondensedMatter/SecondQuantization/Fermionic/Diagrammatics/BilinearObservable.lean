@@ -1,7 +1,8 @@
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Product
+import LeanCondensedMatter.Math.Analysis.OrderedSimplex.EventCut
 import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexProduct
+import LeanCondensedMatter.Math.Combinatorics.Order.StableEventProduct
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series
@@ -80,7 +81,7 @@ theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
   let times := Common.twoPointExternalTimes τ τ'
   let A := Module.End ℂ (OccupationFock Mode)
   let P : (Fin 2 → A) →ₘₗ[ℂ] (Fin n → A) →ₘₗ[ℂ] A :=
-    (Common.timeOrderedVertexProduct ℂ A (m := 2) times σ).currySum
+    (Combinatorics.timeOrderedVertexProduct ℂ A (m := 2) times σ).currySum
   let vertex (v : Fin n) := Common.interactionPicture (fermionEnergy ε)
     (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v)) (σ v)
   let weight (e : Fin 2) (p : Mode × Mode) :=
@@ -116,7 +117,7 @@ theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
   have h := congrArg (fun f => f vertex) (P.map_sum (fun e p => weight e p • field e p))
   rw [sum_apply, ← (finTwoArrowEquiv (Mode × Mode)).symm.sum_comp] at h
   simp only [MultilinearMap.map_smul_univ, RingHom.id_apply, smul_apply, Fin.prod_univ_two] at h
-  simp only [P, MultilinearMap.currySum_apply', Common.timeOrderedVertexProduct_apply,
+  simp only [P, MultilinearMap.currySum_apply', Combinatorics.timeOrderedVertexProduct_apply,
     ← hfull, hfixed] at h
   simp only [Fintype.sum_prod_type] at h
   have hmono : Monotone Common.pairedExternalOwner :=
@@ -434,7 +435,8 @@ theorem weightedPairedSourceDysonCoefficient_mul_partition_eq_trace
         smul_eq_mul, energy, X, ext, vertex, V] using h
     change Z * bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel σ = _
     rw [hG, Common.eigenbasisPartitionFunction_mul_finiteGibbsExpectation]
-    have hcut := Common.stableEventOrder_prod_two_eq_cut τ' τ horder σ hσ ext vertex
+    have hcut := intervalIntegral.stableEventOrder_prod_two_eq_cut
+      (Common.twoPointExternalTimes τ τ') horder σ hσ ext vertex
     change X = _ at hcut
     rw [hcut]
     simp only [map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
@@ -508,7 +510,8 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
         smul_eq_mul, X, L, vertex, energy, V] using h
     change Z * f σ = _
     rw [hG, Common.eigenbasisPartitionFunction_mul_finiteGibbsExpectation]
-    have hcut := Common.stableEventOrder_prod_two_eq_cut τ τ le_rfl σ hσ ext vertex
+    have hcut := intervalIntegral.stableEventOrder_prod_two_eq_cut
+      (Common.twoPointExternalTimes τ τ) le_rfl σ hσ ext vertex
     change X = _ at hcut
     rw [hcut]
     have hA : ext 0 * ext 1 = Common.interactionPicture energy A τ := by

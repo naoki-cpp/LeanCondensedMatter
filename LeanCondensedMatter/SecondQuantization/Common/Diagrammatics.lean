@@ -1,5 +1,4 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexProduct
 
 set_option linter.style.header false
 

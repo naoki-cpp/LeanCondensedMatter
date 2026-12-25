@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
 import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedFields
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexProduct
+import LeanCondensedMatter.Math.Combinatorics.Order.StableEventProduct
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
@@ -74,7 +74,7 @@ theorem stableEventOrder_prod_sum_eq_interaction {m n r : ℕ} [Fintype Mode]
       _ = _ := by simp only [Finset.prod_mul_distrib, Finset.prod_const,
         Finset.card_univ, Fintype.card_fin]
   simp only [hfull]
-  have hexp := Common.stableEventOrder_prod_sum
+  have hexp := Combinatorics.stableEventOrder_prod_sum
     (R := ℂ) (A := Module.End ℂ (OccupationFock Mode)) (m := m) (n := n)
     times σ ext vertex (fun q => -g q)
   simpa only [hweight, Finset.smul_sum, smul_smul, vertex] using hexp.symm
