@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Refinement
+import Mathlib.Data.Finset.Lattice.Fold
 
 set_option linter.style.header false
 
@@ -181,5 +182,20 @@ theorem prod_parts_coarseningsOrderIsoBlockPartitions_symm
   intro U hU V hV h
   simpa only [blockFiber_sup_eq π (Q.le hU), blockFiber_sup_eq π (Q.le hV)] using
     congrArg (blockFiber π) h
+
+noncomputable section
+
+/-- In refinement order the join is the finest common coarsening.
+It exists because the partition poset is finite and has meets and a top element. -/
+scoped instance instSemilatticeSupFinset : SemilatticeSup (Finpartition a) := by
+  classical
+  exact
+    { sup := fun π ρ => (Finset.univ.filter fun σ => π ≤ σ ∧ ρ ≤ σ).inf id
+      le_sup_left := fun _ _ => Finset.le_inf fun _ h => (Finset.mem_filter.mp h).2.1
+      le_sup_right := fun _ _ => Finset.le_inf fun _ h => (Finset.mem_filter.mp h).2.2
+      sup_le := fun _ _ σ hp hr =>
+        Finset.inf_le (f := id) (Finset.mem_filter.mpr ⟨Finset.mem_univ σ, hp, hr⟩) }
+
+end
 
 end Finpartition

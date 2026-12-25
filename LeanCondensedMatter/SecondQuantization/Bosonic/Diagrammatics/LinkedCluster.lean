@@ -34,7 +34,7 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
         PowerSeries.coeff n
           (PowerSeries.logOf (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g))) =
       ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
-        (Finset.univ : Finset (Fin n)) // d.IsConnected},
+        (Finset.univ : Finset (Fin n)) // d.vertexGraph.Connected},
         dysonThermalAmplitude legs ε β μ g d.1 β := by
   let W := Common.dysonAmplitudeMultiplicativeWeight
     (α := Fin n) (Leg := fun q => Fin (width q)) g

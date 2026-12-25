@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening
-import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Data.Finset.Grade
 
 set_option linter.style.header false
@@ -9,9 +8,7 @@ set_option linter.style.header false
 # Product cumulants and joint connectedness
 
 In the Leonov–Shiryaev product-cumulant formula an elementary partition is
-retained only when its join with the grouping partition is top. Here the
-criterion is stated as the absence of a proper common coarsening. This does
-not require a second finite partition type. The same Möbius cancellation
+retained only when its join with the grouping partition is top. The same Möbius cancellation
 works with signed weights once their refinement sums have been proved to
 factor into the grouped moments.
 -/
@@ -21,36 +18,6 @@ namespace Finpartition
 open IncidenceAlgebra
 
 variable {α R : Type*} [DecidableEq α] [CommRing R] {S : Finset α}
-
-/-- The elementary partition is connected after grouping by `ρ`: its only
-common coarsening with `ρ` is the one-block partition (the join is top). -/
-def IsConnectedOver (π ρ : Finpartition S) : Prop :=
-  ∀ σ : Finpartition S, π ≤ σ → ρ ≤ σ → σ = ⊤
-
-private noncomputable def commonCoarsening (π ρ : Finpartition S) : Finpartition S := by
-  classical
-  exact (Finset.univ.filter fun σ => π ≤ σ ∧ ρ ≤ σ).inf id
-
-private theorem le_commonCoarsening (π ρ : Finpartition S) :
-    π ≤ commonCoarsening π ρ ∧ ρ ≤ commonCoarsening π ρ := by
-  classical
-  unfold commonCoarsening
-  exact ⟨Finset.le_inf fun σ h => (Finset.mem_filter.mp h).2.1,
-    Finset.le_inf fun σ h => (Finset.mem_filter.mp h).2.2⟩
-
-private theorem commonCoarsening_le {π ρ σ : Finpartition S} (hp : π ≤ σ) (hr : ρ ≤ σ) :
-    commonCoarsening π ρ ≤ σ := by
-  classical
-  unfold commonCoarsening
-  exact Finset.inf_le (f := id) (Finset.mem_filter.mpr ⟨Finset.mem_univ σ, hp, hr⟩)
-
-private theorem commonCoarsening_eq_top_iff (π ρ : Finpartition S) :
-    commonCoarsening π ρ = ⊤ ↔ π.IsConnectedOver ρ := by
-  constructor
-  · intro hj σ hp hr
-    exact top_le_iff.mp (hj ▸ commonCoarsening_le hp hr)
-  · intro h
-    exact h _ (le_commonCoarsening π ρ).1 (le_commonCoarsening π ρ).2
 
 open Classical in
 /-- Given the grouped refinement-factorization identity, ordinary Möbius inversion on the
@@ -64,16 +31,16 @@ theorem cumulantFromMoment_eq_sum_connectedOver
       (∑ π ∈ Finset.Iic (ρ.coarseningsOrderIsoBlockPartitions.symm q).val, w π) =
         partitionProduct m q) :
     cumulantFromMoment m ρ.parts =
-      ∑ π : Finpartition S, if π.IsConnectedOver ρ then w π else 0 := by
+      ∑ π : Finpartition S, if π ⊔ ρ = ⊤ then w π else 0 := by
   classical
   let iso := ρ.coarseningsOrderIsoBlockPartitions
-  let push (π : Finpartition S) := iso ⟨commonCoarsening π ρ, (le_commonCoarsening π ρ).2⟩
+  let push (π : Finpartition S) := iso ⟨π ⊔ ρ, le_sup_right⟩
   let f (q : Finpartition ρ.parts) := ∑ π ∈ Finset.univ.filter (fun π => push π = q), w π
   have hpush (π : Finpartition S) (q : Finpartition ρ.parts) :
       push π ≤ q ↔ π ≤ (iso.symm q).val := by
     rw [← iso.le_symm_apply]
-    change commonCoarsening π ρ ≤ (iso.symm q).val ↔ _
-    exact ⟨(le_commonCoarsening π ρ).1.trans, fun h => commonCoarsening_le h (iso.symm q).property⟩
+    change π ⊔ ρ ≤ (iso.symm q).val ↔ _
+    exact ⟨le_sup_left.trans, fun h => sup_le h (iso.symm q).property⟩
   have hg (q : Finpartition ρ.parts) :
       partitionProduct m q = ∑ r ∈ Finset.Iic q, f r := by
     rw [← hfactor q]
@@ -82,14 +49,14 @@ theorem cumulantFromMoment_eq_sum_connectedOver
     congr 1
     ext π
     simp [hpush, iso]
-  have htop (π : Finpartition S) : push π = ⊤ ↔ π.IsConnectedOver ρ := by
+  have htop (π : Finpartition S) : push π = ⊤ ↔ π ⊔ ρ = ⊤ := by
     have ht : iso ⟨⊤, le_top⟩ = ⊤ := by
       apply top_le_iff.mp
       obtain ⟨q, hq⟩ := iso.surjective (⊤ : Finpartition ρ.parts)
       rw [← hq]
       exact iso.monotone (show q.val ≤ (⊤ : Finpartition S) from le_top)
-    rw [← ht, show push π = iso ⟨commonCoarsening π ρ, (le_commonCoarsening π ρ).2⟩ from rfl,
-      iso.injective.eq_iff, Subtype.ext_iff, commonCoarsening_eq_top_iff]
+    rw [← ht, show push π = iso ⟨π ⊔ ρ, le_sup_right⟩ from rfl,
+      iso.injective.eq_iff, Subtype.ext_iff]
   have hρ : ρ.parts ≠ ∅ := fun h => hS (ρ.parts_eq_empty_iff.mp h)
   have hinv := moebius_inversion_bot f (partitionProduct m) hg (⊤ : Finpartition ρ.parts)
   rw [Finset.Iic_top] at hinv
@@ -122,7 +89,7 @@ variables is the sum of elementary cumulant products connected after grouping. -
 theorem cumulantFromMoment_product_eq_sum_connectedOver
     (ρ : Finpartition S) (hS : S ≠ ∅) (κ : Finset α → R) :
     cumulantFromMoment (fun B => momentFromCumulant κ (B.sup id)) ρ.parts =
-      ∑ π : Finpartition S, if π.IsConnectedOver ρ then partitionProduct κ π else 0 := by
+      ∑ π : Finpartition S, if π ⊔ ρ = ⊤ then partitionProduct κ π else 0 := by
   classical
   apply cumulantFromMoment_eq_sum_connectedOver ρ hS
   intro q

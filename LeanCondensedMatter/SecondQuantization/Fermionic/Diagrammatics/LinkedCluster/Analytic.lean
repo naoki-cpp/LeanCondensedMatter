@@ -32,7 +32,7 @@ theorem iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedWic
         (Common.analyticNormalizedLogPartitionFunction
           (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)) 0 =
       ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
-        (Finset.univ : Finset (Fin n)) // d.IsConnected},
+        (Finset.univ : Finset (Fin n)) // d.vertexGraph.Connected},
         wickDiagramAmplitude legs ε β g d.1 := by
   rw [Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff
     (fermionEnergy ε) hβ (Common.fieldInteractionOn Finset.univ create annihilate legs g) n]

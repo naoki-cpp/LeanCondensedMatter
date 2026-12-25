@@ -17,6 +17,7 @@ connectedness. This does not replace the signed cumulant of individual fields.
 namespace SecondQuantization.Fermionic
 
 open Common
+open scoped Finpartition
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {r E : ℕ}
 
@@ -92,7 +93,7 @@ theorem groupedSourceCumulant_eq_sum_connectedOver
     (hβ : 4 ≤ S.card → 0 ≤ β) :
     Finpartition.cumulantFromMoment
       (fun C => externalSubsetMomentSeries ε β g labels times (C.sup id)) ρ.parts =
-      ∑ π : Finpartition S, if π.IsConnectedOver ρ then
+      ∑ π : Finpartition S, if π ⊔ ρ = ⊤ then
         PowerSeries.C (externalPartitionSourceSign π) *
           Finpartition.partitionProduct (externalSubsetConnectedDiagramSeries ε β g labels times) π
         else 0 := by
@@ -129,7 +130,7 @@ theorem weightedGroupedSourceCumulantSeries_eq_sum_connectedOver {ι : Type*} [F
       (∀ x ∈ A.1, ∀ y ∈ B.1, x < y) ∨ (∀ x ∈ A.1, ∀ y ∈ B.1, y < x))
     (hβ : 4 ≤ S.card → 0 ≤ β) :
     weightedGroupedSourceCumulantSeries ε β g labels times ρ w =
-      ∑ p, PowerSeries.C (w p) * (∑ π : Finpartition S, if π.IsConnectedOver ρ then
+      ∑ p, PowerSeries.C (w p) * (∑ π : Finpartition S, if π ⊔ ρ = ⊤ then
         PowerSeries.C (externalPartitionSourceSign π) *
           Finpartition.partitionProduct (externalSubsetConnectedDiagramSeries ε β g (labels p) times) π
         else 0) := by
@@ -184,7 +185,7 @@ theorem coeff_groupedSourceCumulant_eq_sum_preconnected
     Finset.univ_nonempty.ne_empty heven hsep (fun _ => hβ), map_sum]
   calc
     _ = ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * E))),
-        ∑ d : X, if πd d = π then (if π.IsConnectedOver ρ then w d else 0) else 0 := by
+        ∑ d : X, if πd d = π then (if π ⊔ ρ = ⊤ then w d else 0) else 0 := by
       apply Finset.sum_congr rfl
       intro π _
       split_ifs with h
@@ -195,7 +196,10 @@ theorem coeff_groupedSourceCumulant_eq_sum_preconnected
       apply Finset.sum_congr rfl
       intro d _
       simp only [Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-      rw [← d.1.1.vertexGraph.map_inl_preconnected_iff_connectedOver group hs d.2]
+      have hc := d.1.1.vertexGraph.map_inl_preconnected_iff_connectedOver group hs d.2
+      by_cases h : πd d ⊔ ρ = ⊤
+      · rw [ite_eq_left h, ite_eq_left (hc.mpr h)]
+      · rw [ite_eq_right h, ite_eq_right (mt hc.mp h)]
 
 open Classical in
 /-- The ordinary cumulant of the physical, vacuum-normalized source moments
