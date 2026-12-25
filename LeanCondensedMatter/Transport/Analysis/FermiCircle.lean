@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.Character
 import LeanCondensedMatter.Math.Analysis.Fourier.CircleMean
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
@@ -39,13 +40,12 @@ def circleGain (W f : ℝ → ℝ) (φ : ℝ) : ℝ :=
 
 /-- The gain and loss terms have the same angular measure and kernel. -/
 theorem circleCollision_eq_gain_sub
-    (W f : ℝ → ℝ) (hW : Continuous W) (hf : Continuous f) (φ : ℝ) :
+    (W f : ℝ → ℝ) (hW : IntervalIntegrable W volume 0 (2 * Real.pi)) (hf : Continuous f) (φ : ℝ) :
     circleCollision W f φ =
       circleGain W f φ - AngularHarmonics.circleMean W * f φ := by
   simpa only [circleCollision, circleGain, sub_eq_add_neg, mul_add, mul_neg, one_mul, neg_mul,
     mul_comm (f φ)] using AngularHarmonics.circleMean_linearCombination 1 (-f φ)
-      (f := fun θ => W θ * f (φ + θ)) (Continuous.intervalIntegrable (by fun_prop) _ _)
-      (hW.intervalIntegrable _ _)
+      (f := fun θ => W θ * f (φ + θ)) (hW.mul_continuousOn (by fun_prop)) hW
 
 /-- At nonzero total scattering rate, the stationary shell collision equation
 is equivalent to a fixed-point equation for the normalized angular gain.
@@ -57,7 +57,7 @@ theorem circleCollision_eq_neg_source_iff_gain_fixedPoint
     (htotal : AngularHarmonics.circleMean W ≠ 0) (φ : ℝ) :
     circleCollision W f φ = -source φ ↔
       f φ = (source φ + circleGain W f φ) / AngularHarmonics.circleMean W := by
-  rw [circleCollision_eq_gain_sub W f hW hf φ, eq_div_iff htotal]
+  rw [circleCollision_eq_gain_sub W f (hW.intervalIntegrable _ _) hf φ, eq_div_iff htotal]
   rw [mul_comm (f φ) (AngularHarmonics.circleMean W)]
   constructor <;> intro h <;> linarith
 
@@ -153,13 +153,13 @@ def circleTransportRate (W : ℝ → ℝ) : ℝ :=
   simp only [circleHarmonicRate, circleTransportRate, Int.cast_one, one_mul]
 
 private theorem circleHarmonicRate_eq_mean_sub_cos
-    (W : ℝ → ℝ) (hW : Continuous W) (n : ℤ) :
+    (W : ℝ → ℝ) (hW : IntervalIntegrable W volume 0 (2 * Real.pi)) (n : ℤ) :
     circleHarmonicRate W n = AngularHarmonics.circleMean W -
       AngularHarmonics.circleMean (fun θ => W θ * Real.cos ((n : ℝ) * θ)) := by
   simpa only [circleHarmonicRate, sub_eq_add_neg, mul_add, mul_one, mul_neg, one_mul, neg_one_mul] using
     AngularHarmonics.circleMean_linearCombination 1 (-1)
       (g := fun θ => W θ * Real.cos ((n : ℝ) * θ))
-      (hW.intervalIntegrable _ _) ((by fun_prop : Continuous _).intervalIntegrable _ _)
+      hW (hW.mul_continuousOn (by fun_prop))
 
 /-- The transport rate is the total angular loss rate minus the first
 cosine gain moment. -/
@@ -167,7 +167,7 @@ theorem circleTransportRate_eq_mean_sub_cos (W : ℝ → ℝ) (hW : Continuous W
     circleTransportRate W = AngularHarmonics.circleMean W -
       AngularHarmonics.circleMean (fun θ => W θ * Real.cos θ) := by
   simpa only [circleHarmonicRate_one, Int.cast_one, one_mul] using
-    circleHarmonicRate_eq_mean_sub_cos W hW 1
+    circleHarmonicRate_eq_mean_sub_cos W (hW.intervalIntegrable _ _) 1
 
 /-- A nonnegative differential scattering kernel has nonnegative harmonic
 loss rates. This uses no reflection assumption. -/
@@ -186,33 +186,58 @@ theorem circleTransportRate_nonneg (W : ℝ → ℝ)
     0 ≤ circleTransportRate W :=
   by simpa only [circleHarmonicRate_one] using circleHarmonicRate_nonneg W 1 hW
 
+/-- The relaxation rate is the real part of the loss-minus-gain multiplier.
+The kernel is sampled on one turn and need not be reflection symmetric. -/
+theorem circleHarmonicRate_eq_fourierCoeffOn (W : ℝ → ℝ) (hW : IntervalIntegrable W volume 0 (2 * Real.pi)) (n : ℤ) :
+    circleHarmonicRate W n =
+      (fourierCoeffOn Real.two_pi_pos (fun θ => (W θ : ℂ)) 0 -
+        fourierCoeffOn Real.two_pi_pos (fun θ => (W θ : ℂ)) (-n)).re := by
+  rw [circleHarmonicRate_eq_mean_sub_cos W hW, Complex.sub_re,
+    ← AngularHarmonics.circleMean_eq_fourierCoeffOn_zero, Complex.ofReal_re,
+    (AngularHarmonics.fourierCoeffOn_neg_parts W hW n).1]
+
+/-- On each real projection of a character, the collision operator acts by the
+complex gain-minus-loss multiplier. The positive angular shift selects index `-n`. -/
+theorem circleCollision_fourier (W : ℝ → ℝ) (hW : IntervalIntegrable W volume 0 (2 * Real.pi))
+    (n : ℤ) (L : ℂ →L[ℝ] ℝ) (φ : ℝ) :
+    circleCollision W (fun θ => L (fourier n (θ : AddCircle (2 * Real.pi)))) φ =
+      L ((fourierCoeffOn Real.two_pi_pos (fun θ => (W θ : ℂ)) (-n) -
+        fourierCoeffOn Real.two_pi_pos (fun θ => (W θ : ℂ)) 0) *
+          fourier n (φ : AddCircle (2 * Real.pi))) := by
+  have hc : Continuous (fun θ : ℝ => L (fourier n (θ : AddCircle (2 * Real.pi)))) := by
+    simp only [AngularHarmonics.fourier_two_pi_apply]
+    fun_prop
+  rw [circleCollision_eq_gain_sub W _ hW hc, circleGain,
+    AngularHarmonics.circleMean_mul_fourier_translate W hW, sub_mul, map_sub,
+    ← AngularHarmonics.circleMean_eq_fourierCoeffOn_zero, ← Complex.real_smul,
+    map_smul, smul_eq_mul]
+
 /-- A reflection-symmetric collision kernel diagonalizes in integer angular
 harmonics. Both real sine and cosine components have eigenvalue minus the
 same loss rate. Without reflection symmetry the sine gain moment need not vanish. -/
-theorem circleCollision_harmonic (W : ℝ → ℝ) (hW : Continuous W)
+theorem circleCollision_harmonic (W : ℝ → ℝ) (hW : IntervalIntegrable W volume 0 (2 * Real.pi))
     (hsym : ∀ θ, W (2 * Real.pi - θ) = W θ) (n : ℤ) (a b φ : ℝ) :
     circleCollision W (fun θ => a * Real.cos ((n : ℝ) * θ) + b * Real.sin ((n : ℝ) * θ)) φ =
       -circleHarmonicRate W n * (a * Real.cos ((n : ℝ) * φ) + b * Real.sin ((n : ℝ) * φ)) := by
-  have hsin : AngularHarmonics.circleMean (fun θ => W θ * Real.sin ((n : ℝ) * θ)) = 0 := by
+  let K := fun θ => (W θ : ℂ)
+  have him : (fourierCoeffOn Real.two_pi_pos K (-n)).im = 0 := by
+    rw [(AngularHarmonics.fourierCoeffOn_neg_parts W hW n).2]
     unfold AngularHarmonics.circleMean
     rw [AngularHarmonics.integral_fullPeriod_eq_zero_of_reflection_neg, zero_div]
     intro θ
     simp only [hsym θ, mul_sub, Real.sin_int_mul_two_pi_sub, mul_neg]
-  let F := a * Real.cos ((n : ℝ) * φ) + b * Real.sin ((n : ℝ) * φ)
-  let G := b * Real.cos ((n : ℝ) * φ) - a * Real.sin ((n : ℝ) * φ)
-  have hpoint (θ : ℝ) :
-      W θ * (a * Real.cos ((n : ℝ) * (φ + θ)) + b * Real.sin ((n : ℝ) * (φ + θ))) =
-        F * (W θ * Real.cos ((n : ℝ) * θ)) + G * (W θ * Real.sin ((n : ℝ) * θ)) := by
-    simp only [F, G, mul_add, Real.cos_add, Real.sin_add]
-    ring
-  rw [circleCollision_eq_gain_sub W _ hW (by fun_prop), circleHarmonicRate_eq_mean_sub_cos W hW]
-  simp only [circleGain, hpoint]
-  rw [AngularHarmonics.circleMean_linearCombination F G
-    (f := fun θ => W θ * Real.cos ((n : ℝ) * θ)) (g := fun θ => W θ * Real.sin ((n : ℝ) * θ))
-    ((by fun_prop : Continuous _).intervalIntegrable _ _)
-    ((by fun_prop : Continuous _).intervalIntegrable _ _), hsin]
-  unfold F
-  ring
+  have hmul : fourierCoeffOn Real.two_pi_pos K (-n) - fourierCoeffOn Real.two_pi_pos K 0 =
+      ↑(-circleHarmonicRate W n) := by
+    apply Complex.ext
+    · rw [Complex.ofReal_re, circleHarmonicRate_eq_fourierCoeffOn W hW, ← Complex.neg_re,
+        neg_sub]
+    · rw [Complex.sub_im, him, ← AngularHarmonics.circleMean_eq_fourierCoeffOn_zero,
+        Complex.ofReal_im, Complex.ofReal_im, sub_zero]
+  have h := circleCollision_fourier W hW n (a • Complex.reCLM + b • Complex.imCLM) φ
+  rw [hmul, ← Complex.real_smul, map_smul, smul_eq_mul] at h
+  simpa only [add_apply, smul_apply, smul_eq_mul,
+    AngularHarmonics.fourier_two_pi_apply, Complex.reCLM_apply, Complex.imCLM_apply,
+    Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im] using h
 
 /-- For a reflection-symmetric differential scattering kernel, every first
 angular harmonic is an eigenmode with eigenvalue minus the transport rate. -/
@@ -221,7 +246,7 @@ theorem circleCollision_firstHarmonic (W : ℝ → ℝ) (hW : Continuous W)
     circleCollision W (fun θ => a * Real.cos θ + b * Real.sin θ) φ =
       -circleTransportRate W * (a * Real.cos φ + b * Real.sin φ) := by
   simpa only [circleHarmonicRate_one, Int.cast_one, one_mul] using
-    circleCollision_harmonic W hW hsym 1 a b φ
+    circleCollision_harmonic W (hW.intervalIntegrable _ _) hsym 1 a b φ
 
 /-- The driven stationary linearized Boltzmann equation on the first
 angular harmonic of an isotropic Fermi circle. The physical collision

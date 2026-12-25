@@ -128,6 +128,13 @@ law. These are independent of response theory. `Analysis.Lorentzian.Threshold` o
 broadening limits, and isolated-pole weights. The general strict-threshold limit applies directly
 to the zero-temperature Fermi step.
 
+`Transport.Analysis.FermiCircle` uses the positive shift from incoming to outgoing
+angle. For an interval-integrable kernel `W`, the collision multiplier is
+`fourierCoeffOn W (-n) - fourierCoeffOn W 0` with the interval fixed to one turn
+and real values embedded in the complex numbers. Its negative real part is the
+harmonic relaxation rate. Reflection symmetry makes the multiplier real, so
+cosine and sine separately have the same eigenvalue.
+
 `Analysis.ContinuumMeasure` owns the opt-in two-dimensional physical-momentum convention
 `d²p/(2πℏ)²` and its exact full-angle radial prefactor `2π/(2πℏ)²`; these are continuum conventions,
 not dimension-independent transport invariants. `LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics`

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.Character
 import LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid
 import LeanCondensedMatter.Math.Analysis.Fourier.CircleMean
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
