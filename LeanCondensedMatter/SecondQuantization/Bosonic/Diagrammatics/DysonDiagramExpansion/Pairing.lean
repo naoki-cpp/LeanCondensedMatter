@@ -105,6 +105,7 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dyso
   refine Fintype.sum_equiv e _ _ fun q => ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun p _ => ?_
+  unfold Common.orderedDataPairingEvaluation
   rw [Common.dysonSequenceCoeff, intervalIntegral.orderedSimplexIntegral_smul]
   exact (mul_right_comm _ _ _).trans (mul_assoc _ _ _)
 

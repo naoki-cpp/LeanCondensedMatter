@@ -43,20 +43,17 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
     .boson (by intro h; cases h) (fun q l (_ : ℝ) => legs q l)
     (Common.freeThermalPairValue .boson (fun i => ε i - μ) β)
     (fun {_} d order => by
-      unfold Common.orderedVertexPairingEvaluation Common.orderedDataPairingEvaluation
+      unfold Common.orderedDataPairingEvaluation
       exact intervalIntegral.Continuous.measurableLocallyBounded continuous_const) β
   have hMoment :
       ∀ S : Finset (Fin n), PowerSeries.egfCoeff
           (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g))
           S.card = W.objectMoment S := by
     intro S
-    calc
-      _ = ∑ d : Combinatorics.VertexDiagram (fun q => Fin (width q)) S,
-          dysonThermalAmplitude legs ε β μ g d β := by
-        simpa only [PowerSeries.egfCoeff, coeff_grandCanonicalGibbsDysonSeries] using
-          factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dysonThermalAmplitude
-            heven legs ε β μ hs g S β
-      _ = _ := (Combinatorics.VertexDiagram.objectMoment_eq_sum W S).symm
+    rw [Combinatorics.VertexDiagram.objectMoment_eq_sum]
+    simpa only [PowerSeries.egfCoeff, coeff_grandCanonicalGibbsDysonSeries] using!
+      factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dysonThermalAmplitude
+        heven legs ε β μ hs g S β
   change _ = W.connectedContribution (Finset.univ : Finset (Fin n))
   simpa using
     (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution

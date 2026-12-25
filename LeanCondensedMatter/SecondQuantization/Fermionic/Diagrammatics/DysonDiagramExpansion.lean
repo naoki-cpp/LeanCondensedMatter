@@ -90,8 +90,7 @@ noncomputable def wickDiagramMultiplicativeWeight
     .fermion (fun _ q => by simpa only [Fintype.card_fin] using heven q)
     (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
     (grandCanonicalTimedFieldPairContraction ε β 0)
-    (fun {_} d order => by
-      exact intervalIntegral.Continuous.measurableLocallyBounded
+    (fun {_} d order => intervalIntegral.Continuous.measurableLocallyBounded
         (continuous_orderedVacuumPairingEvaluation legs ε β (VertexDiagram.orderedDataEquiv order d))) β
 
 /-- The normalized fermionic Dyson partition-series moments are precisely the
@@ -109,15 +108,12 @@ theorem dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment
       (wickDiagramMultiplicativeWeight (N := N) heven legs ε β g).objectMoment S := by
   rw [PowerSeries.egfCoeff,
     ← sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff heven legs ε β g]
-  symm
-  calc
-    _ = ∑ d : VertexDiagram (fun q => Fin (width q)) S, wickDiagramAmplitude legs ε β g d :=
-      VertexDiagram.objectMoment_eq_sum (wickDiagramMultiplicativeWeight heven legs ε β g) S
-    _ = _ := by
-      unfold wickDiagramAmplitude
-      rw [Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData]
-      simp only [Common.sequenceTimeFactor, Finset.prod_const_one, mul_one]
-      rfl
+  rw [VertexDiagram.objectMoment_eq_sum]
+  change _ = ∑ d : VertexDiagram (fun q => Fin (width q)) S, wickDiagramAmplitude legs ε β g d
+  unfold wickDiagramAmplitude
+  rw [Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData]
+  simp only [Common.sequenceTimeFactor, Finset.prod_const_one, mul_one]
+  rfl
 
 end Fermionic
 end SecondQuantization
