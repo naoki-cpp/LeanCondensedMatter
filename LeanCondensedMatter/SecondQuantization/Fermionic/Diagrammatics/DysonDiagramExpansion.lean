@@ -29,9 +29,9 @@ noncomputable def orderedVacuumPairingEvaluation
     (legs : ∀ q, Leg q → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) {k : ℕ}
     (x : VertexDiagram.OrderedData Leg k) (σ : Fin k → ℝ) : ℂ :=
-  x.2.evaluation (x.2.weight .fermion)
-    (fun a b => grandCanonicalTimedFieldPairContraction ε β 0
-      ⟨σ a.1, legs (x.1 a.1) a.2⟩ ⟨σ b.1, legs (x.1 b.1) b.2⟩)
+  Common.orderedDataPairingEvaluation .fermion
+    (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
+    (grandCanonicalTimedFieldPairContraction ε β 0) x σ
 
 /-- The ordered vacuum sum is the normalized partition coefficient for even local widths. -/
 theorem sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
@@ -69,7 +69,7 @@ theorem continuous_orderedVacuumPairingEvaluation
     (legs : ∀ q, Leg q → Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ)
     {k : ℕ} (x : VertexDiagram.OrderedData Leg k) :
     Continuous (orderedVacuumPairingEvaluation legs ε β x) := by
-  unfold orderedVacuumPairingEvaluation
+  unfold orderedVacuumPairingEvaluation Common.orderedDataPairingEvaluation
   exact continuous_grandCanonicalTimedFieldPairingEvaluation
     (X := Fin k → ℝ) (α := Lex (Σ i : Fin k, Leg (x.1 i)))
     ε β 0 x.2 (x.2.weight .fermion) (fun a => legs (x.1 a.1) a.2)
@@ -110,10 +110,9 @@ theorem dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment
   rw [PowerSeries.egfCoeff,
     ← sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff heven legs ε β g]
   symm
-  unfold MultiplicativeWeight.objectMoment
   calc
     _ = ∑ d : VertexDiagram (fun q => Fin (width q)) S, wickDiagramAmplitude legs ε β g d :=
-      Finset.sum_congr (congrArg (@Finset.univ _) (Subsingleton.elim _ _)) fun _ _ => rfl
+      VertexDiagram.objectMoment_eq_sum (wickDiagramMultiplicativeWeight heven legs ε β g) S
     _ = _ := by
       unfold wickDiagramAmplitude
       rw [Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData]

@@ -43,7 +43,7 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
     .boson (by intro h; cases h) (fun q l (_ : ℝ) => legs q l)
     (Common.freeThermalPairValue .boson (fun i => ε i - μ) β)
     (fun {_} d order => by
-      unfold Common.orderedVertexPairingEvaluation
+      unfold Common.orderedVertexPairingEvaluation Common.orderedDataPairingEvaluation
       exact intervalIntegral.Continuous.measurableLocallyBounded continuous_const) β
   have hMoment :
       ∀ S : Finset (Fin n), PowerSeries.egfCoeff
@@ -56,9 +56,7 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
         simpa only [PowerSeries.egfCoeff, coeff_grandCanonicalGibbsDysonSeries] using
           factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dysonThermalAmplitude
             heven legs ε β μ hs g S β
-      _ = _ := by
-        unfold Combinatorics.MultiplicativeWeight.objectMoment
-        exact Finset.sum_congr (congrArg (@Finset.univ _) (Subsingleton.elim _ _)) fun _ _ => rfl
+      _ = _ := (Combinatorics.VertexDiagram.objectMoment_eq_sum W S).symm
   change _ = W.connectedContribution (Finset.univ : Finset (Fin n))
   simpa using
     (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution
