@@ -95,23 +95,15 @@ theorem circleMean_mul_circleCollision_eq
   have hθ (θ : ℝ) :
       AngularHarmonics.circleMean (fun φ => f φ * (W θ * (f (φ + θ) - f φ))) =
       -(1 / 2 : ℝ) * (W θ * AngularHarmonics.circleMean (fun φ => (f (φ + θ) - f φ) ^ 2)) := by
-    let f₂ := fun φ => f φ ^ 2
-    let g := fun φ => f₂ (φ + θ) - f₂ φ
-    let s := fun φ => (f (φ + θ) - f φ) ^ 2
-    have hf₂ : Continuous f₂ := by dsimp [f₂]; fun_prop
-    have hg : Continuous g := by dsimp [g]; fun_prop
-    have hs : Continuous s := by dsimp [s]; fun_prop
-    have hperiod₂ : Function.Periodic f₂ (2 * Real.pi) := fun φ =>
-      congrArg (fun x : ℝ => x ^ 2) (hperiod φ)
-    have hgmean : AngularHarmonics.circleMean g = 0 :=
-      AngularHarmonics.circleMean_translate_sub_eq_zero hf₂ hperiod₂ θ
-    have hpoint (φ : ℝ) :
-        f φ * (W θ * (f (φ + θ) - f φ)) = (W θ / 2) * g φ + (-(W θ / 2)) * s φ := by
-      dsimp [f₂, g, s]
+    have hpoint (x y : ℝ) :
+        x * (W θ * (y - x)) = (W θ / 2) * (y ^ 2 - x ^ 2) + (-(W θ / 2)) * (y - x) ^ 2 := by
       ring
     simp_rw [hpoint]
     rw [AngularHarmonics.circleMean_linearCombination _ _
-      (hg.intervalIntegrable _ _) (hs.intervalIntegrable _ _), hgmean]
+      (by apply Continuous.intervalIntegrable; fun_prop)
+      (by apply Continuous.intervalIntegrable; fun_prop),
+      AngularHarmonics.circleMean_translate_sub_eq_zero (f := fun x => f x ^ 2)
+        (by fun_prop) (fun x => congrArg (fun y : ℝ => y ^ 2) (hperiod x)) θ]
     ring
   simp_rw [hθ]
   exact AngularHarmonics.circleMean_const_mul _ _
@@ -151,21 +143,6 @@ theorem circleHarmonicRate_nonneg (W : ℝ → ℝ) (n : ℤ)
       mul_nonneg (hW θ hθ) (sub_nonneg.mpr (Real.cos_le_one _))))
     (by positivity)
 
-/-- The relaxation rate is the real part of the loss-minus-gain multiplier.
-The kernel is sampled on one turn and need not be reflection symmetric. -/
-theorem circleHarmonicRate_eq_fourierCoeffOn (W : ℝ → ℝ) (hW : IntervalIntegrable W volume 0 (2 * Real.pi)) (n : ℤ) :
-    circleHarmonicRate W n =
-      (fourierCoeffOn Real.two_pi_pos (fun θ => (W θ : ℂ)) 0 -
-        fourierCoeffOn Real.two_pi_pos (fun θ => (W θ : ℂ)) (-n)).re := by
-  have h := AngularHarmonics.circleMean_mul_fourier_translate W hW n 0 Complex.reCLM
-  simp only [zero_add, AddCircle.coe_zero, fourier_eval_zero, mul_one,
-    AngularHarmonics.fourier_two_pi_apply, Complex.reCLM_apply, Complex.exp_ofReal_mul_I_re] at h
-  rw [Complex.sub_re, ← AngularHarmonics.circleMean_eq_fourierCoeffOn_zero, Complex.ofReal_re, ← h]
-  simpa only [circleHarmonicRate, sub_eq_add_neg, mul_add, mul_one, mul_neg, one_mul, neg_one_mul] using
-    AngularHarmonics.circleMean_linearCombination 1 (-1)
-      (g := fun θ => W θ * Real.cos ((n : ℝ) * θ))
-      hW (hW.mul_continuousOn (by fun_prop))
-
 /-- On each real projection of a character, the collision operator acts by the
 complex gain-minus-loss multiplier. The positive angular shift selects index `-n`. -/
 theorem circleCollision_fourier (W : ℝ → ℝ) (hW : IntervalIntegrable W volume 0 (2 * Real.pi))
@@ -180,6 +157,21 @@ theorem circleCollision_fourier (W : ℝ → ℝ) (hW : IntervalIntegrable W vol
     ← AngularHarmonics.circleMean_eq_fourierCoeffOn_zero, ← Complex.real_smul,
     map_smul, smul_eq_mul]
 
+/-- The relaxation rate is the real part of the loss-minus-gain multiplier.
+The kernel is sampled on one turn and need not be reflection symmetric. -/
+theorem circleHarmonicRate_eq_fourierCoeffOn (W : ℝ → ℝ) (hW : IntervalIntegrable W volume 0 (2 * Real.pi)) (n : ℤ) :
+    circleHarmonicRate W n =
+      (fourierCoeffOn Real.two_pi_pos (fun θ => (W θ : ℂ)) 0 -
+        fourierCoeffOn Real.two_pi_pos (fun θ => (W θ : ℂ)) (-n)).re := by
+  rw [← neg_sub, Complex.neg_re]
+  have h := circleCollision_fourier W hW n Complex.reCLM 0
+  simp only [circleCollision, zero_add, AddCircle.coe_zero, fourier_eval_zero, mul_one,
+    AngularHarmonics.fourier_two_pi_apply, Complex.reCLM_apply, Complex.one_re] at h
+  rw [← h]
+  simp only [circleHarmonicRate, AngularHarmonics.circleMean, Complex.exp_ofReal_mul_I_re,
+    show ∀ x : ℝ, 1 - x = -(x - 1) from fun x => (neg_sub x 1).symm,
+    mul_neg, intervalIntegral.integral_neg, neg_div]
+
 /-- A reflection-symmetric collision kernel diagonalizes in integer angular
 harmonics. Both real sine and cosine components have eigenvalue minus the
 same loss rate. Without reflection symmetry the sine gain moment need not vanish. -/
@@ -188,20 +180,19 @@ theorem circleCollision_harmonic (W : ℝ → ℝ) (hW : IntervalIntegrable W vo
     circleCollision W (fun θ => a * Real.cos ((n : ℝ) * θ) + b * Real.sin ((n : ℝ) * θ)) φ =
       -circleHarmonicRate W n * (a * Real.cos ((n : ℝ) * φ) + b * Real.sin ((n : ℝ) * φ)) := by
   let K := fun θ => (W θ : ℂ)
-  have him : (fourierCoeffOn Real.two_pi_pos K (-n)).im = 0 := by
-    have h := AngularHarmonics.circleMean_mul_fourier_translate W hW n 0 Complex.imCLM
-    simp only [zero_add, AddCircle.coe_zero, fourier_eval_zero, mul_one,
-      AngularHarmonics.fourier_two_pi_apply, Complex.imCLM_apply, Complex.exp_ofReal_mul_I_im] at h
+  have him : (fourierCoeffOn Real.two_pi_pos K (-n) - fourierCoeffOn Real.two_pi_pos K 0).im = 0 := by
+    have h := circleCollision_fourier W hW n Complex.imCLM 0
+    simp only [circleCollision, zero_add, AddCircle.coe_zero, fourier_eval_zero, mul_one,
+      AngularHarmonics.fourier_two_pi_apply, Complex.imCLM_apply, Complex.one_im, sub_zero,
+      Complex.exp_ofReal_mul_I_im] at h
     rw [← h, AngularHarmonics.circleMean, AngularHarmonics.integral_fullPeriod_eq_zero_of_reflection_neg, zero_div]
     intro θ
     simp only [hsym θ, mul_sub, Real.sin_int_mul_two_pi_sub, mul_neg]
   have hmul : fourierCoeffOn Real.two_pi_pos K (-n) - fourierCoeffOn Real.two_pi_pos K 0 =
       ↑(-circleHarmonicRate W n) := by
     apply Complex.ext
-    · rw [Complex.ofReal_re, circleHarmonicRate_eq_fourierCoeffOn W hW, ← Complex.neg_re,
-        neg_sub]
-    · rw [Complex.sub_im, him, ← AngularHarmonics.circleMean_eq_fourierCoeffOn_zero,
-        Complex.ofReal_im, Complex.ofReal_im, sub_zero]
+    · rw [Complex.ofReal_re, circleHarmonicRate_eq_fourierCoeffOn W hW, ← Complex.neg_re, neg_sub]
+    · exact him
   have h := circleCollision_fourier W hW n (a • Complex.reCLM + b • Complex.imCLM) φ
   rw [hmul, ← Complex.real_smul, map_smul, smul_eq_mul] at h
   simpa only [add_apply, smul_apply, smul_eq_mul,
