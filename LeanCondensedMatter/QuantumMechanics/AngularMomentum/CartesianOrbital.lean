@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumMechanics.AngularMomentum.RotationGenerator
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative
@@ -25,19 +26,44 @@ section Cartesian
 open scoped Matrix
 open Matrix
 
-/-- Dimensionful angular momentum on the Cartesian vector representation. -/
-def cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
-    Matrix (Fin 3) (Fin 3) ℂ :=
-  (Complex.I * (ℏ : ℂ)) • cartesianRotationGenerator axis
+/-- The fixed-axis rotation subgroup acting on Cartesian coefficients. -/
+@[instance_reducible] noncomputable def cartesianRotationAction (axis : Fin 3) : AddAction ℝ (Fin 3 → ℂ) where
+  vadd t := (cartesianRotation axis t).mulVec
+  zero_vadd c := by change (cartesianRotation axis 0).mulVec c = c; simp [cartesianRotation]
+  add_vadd t u c := by
+    change (cartesianRotation axis (t + u)).mulVec c = (cartesianRotation axis t).mulVec ((cartesianRotation axis u).mulVec c)
+    rw [cartesianRotation_add, Matrix.mulVec_mulVec]
 
 open scoped Matrix.Norms.L2Operator in
-/-- The physical generator of the Cartesian exponential action. -/
+private theorem hasDerivAt_cartesianRotation_entry (axis i j : Fin 3) :
+    HasDerivAt (fun t => cartesianRotation axis t i j)
+      (cartesianRotationGenerator (R := ℂ) axis i j) 0 := by
+  simp only [cartesianRotation_eq_exponential]
+  exact ((Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt
+    0 (hasDerivAt_exp_orbit_zero (cartesianRotationGenerator (R := ℂ) axis))
+
+/-- Matrix of the rotation generator evaluated on the Cartesian basis. -/
+noncomputable def cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
+    Matrix (Fin 3) (Fin 3) ℂ :=
+  fun i j => orbitalAngularMomentum ℏ (cartesianRotationAction axis) (fun c => c i)
+    (Pi.single j 1) (by
+      change DifferentiableAt ℝ (fun t => (cartesianRotation axis t).mulVec (Pi.single j 1) i) 0
+      simpa only [Matrix.mulVec_single_one, Matrix.col, Matrix.transpose_apply] using (hasDerivAt_cartesianRotation_entry axis i j).differentiableAt)
+
 theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fin 3) :
     cartesianAngularMomentum ℏ axis i j =
       (Complex.I * (ℏ : ℂ)) • deriv (fun t => cartesianRotation axis t i j) 0 := by
-  simp only [cartesianRotation_eq_exponential]
-  exact (smul_deriv_exp ℏ (cartesianRotationGenerator (R := ℂ) axis)
-    (Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap).symm
+  change (Complex.I * (ℏ : ℂ)) •
+    deriv (fun t => (cartesianRotation axis t).mulVec (Pi.single j 1) i) 0 = _
+  simp only [Matrix.mulVec_single_one, Matrix.col, Matrix.transpose_apply]
+
+/-- Closed form of the physical generator in the vector representation. -/
+theorem cartesianAngularMomentum_eq (ℏ : ℝ) (axis : Fin 3) :
+    cartesianAngularMomentum ℏ axis =
+      (Complex.I * (ℏ : ℂ)) • cartesianRotationGenerator axis := by
+  ext i j
+  rw [cartesianAngularMomentum_eq_rotationGenerator, (hasDerivAt_cartesianRotation_entry axis i j).deriv]
+  rfl
 
 /-- A radial envelope times a linear coordinate function, in any finite dimension. -/
 def cartesianOrbitalFunction {n : Type*} [Fintype n]
@@ -80,7 +106,7 @@ theorem cartesianOrbitalFunction_angularMomentum (radial : (Fin 3 → ℂ) → �
     rw [cartesianOrbitalFunction_rotation radial axis t c x (hinv t), cartesianRotation_eq_exponential]
     rfl
   simp only [hrot]
-  rw [smul_deriv_exp, ← map_smul]
+  rw [smul_deriv_exp, ← map_smul, cartesianAngularMomentum_eq]
   rfl
 
 /-- The physical Cartesian components inherit the cyclic rotation bracket. -/
@@ -88,7 +114,7 @@ theorem cartesianAngularMomentum_commutator (ℏ : ℝ) (axis : Fin 3) :
     cartesianAngularMomentum ℏ axis * cartesianAngularMomentum ℏ (axis + 1) -
       cartesianAngularMomentum ℏ (axis + 1) * cartesianAngularMomentum ℏ axis =
         (Complex.I * (ℏ : ℂ)) • cartesianAngularMomentum ℏ (axis + 2) := by
-  unfold cartesianAngularMomentum
+  simp only [cartesianAngularMomentum_eq]
   rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul,
     ← smul_sub, ← smul_sub, cartesianRotationGenerator_commutator]
 
@@ -101,14 +127,14 @@ private theorem generator_entries (axis : Fin 3) :
 
 theorem cartesianAngularMomentum_isHermitian (ℏ : ℝ) (axis : Fin 3) :
     (cartesianAngularMomentum ℏ axis).IsHermitian := by
-  rw [Matrix.IsHermitian, cartesianAngularMomentum, generator_entries]
+  rw [Matrix.IsHermitian, cartesianAngularMomentum_eq, generator_entries]
   simp [neg_smul, ← smul_neg]
 
 /-- The quadratic Casimir on p-orbital coefficients has eigenvalue 2ℏ². -/
 theorem sum_cartesianAngularMomentum_sq (ℏ : ℝ) :
     ∑ axis, cartesianAngularMomentum ℏ axis ^ 2 =
       (2 * (ℏ : ℂ) ^ 2) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
-  simp only [cartesianAngularMomentum, smul_pow, mul_pow, Complex.I_sq]
+  simp only [cartesianAngularMomentum_eq, smul_pow, mul_pow, Complex.I_sq]
   simp only [sq, cartesianRotationGenerator, crossProduct_matrix_mul,
     dotProduct_single_one, Pi.single_eq_same, one_smul]
   ext i j
@@ -125,7 +151,7 @@ theorem trace_mul_cartesianAngularMomentum {ρ : Matrix (Fin 3) (Fin 3) ℂ}
   rw [Complex.star_def] at hc
   have hs := Complex.sub_conj (ρ (axis + 2) (axis + 1))
   rw [hc] at hs
-  rw [trace_mul_comm, cartesianAngularMomentum, generator_entries, Matrix.smul_mul, sub_mul, trace_smul,
+  rw [trace_mul_comm, cartesianAngularMomentum_eq, generator_entries, Matrix.smul_mul, sub_mul, trace_smul,
     trace_sub, trace_single_mul, trace_single_mul, one_smul, one_smul, ← neg_sub, hs]
   apply Complex.ext <;> simp
   ring
@@ -137,7 +163,7 @@ theorem cartesianRotation_z_mulVec_two (t : ℝ) (c : Fin 3 → ℂ) :
     cross_apply, Matrix.mulVec, dotProduct, Matrix.mul_apply, Fin.sum_univ_three]
 
 /-- Dimensionless orbital momentum restricted to the p_x,p_y plane. -/
-def planarOrbitalMatrix : InternalSpace.PauliMatrix :=
+noncomputable def planarOrbitalMatrix : InternalSpace.PauliMatrix :=
   (cartesianAngularMomentum 1 2).submatrix Fin.castSucc Fin.castSucc
 
 /-- The full-angle restriction has the familiar Pauli-y matrix entries. -/
@@ -145,7 +171,7 @@ theorem planarOrbitalMatrix_eq_pauliY :
     planarOrbitalMatrix = InternalSpace.pauliY := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [planarOrbitalMatrix, cartesianAngularMomentum, InternalSpace.pauliY, cartesianRotationGenerator,
+    simp [planarOrbitalMatrix, cartesianAngularMomentum_eq, InternalSpace.pauliY, cartesianRotationGenerator,
       LinearMap.toMatrix'_apply, cross_apply]
 
 end Cartesian

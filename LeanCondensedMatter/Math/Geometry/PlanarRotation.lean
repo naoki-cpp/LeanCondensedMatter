@@ -29,6 +29,12 @@ theorem inverse_add (t s : ℝ) (x : ℝ × ℝ) :
   apply Prod.ext <;>
     simp [inverse, Real.sin_add, Real.cos_add, smul_eq_mul] <;> ring
 
+/-- The action on arguments of functions pulled back by spatial rotations. -/
+@[instance_reducible] noncomputable def inverseAction : AddAction ℝ (ℝ × ℝ) where
+  vadd := inverse
+  zero_vadd x := by change inverse 0 x = x; simp [inverse]
+  add_vadd := inverse_add
+
 /-- Differentiate inverse rotations along an affine spatial line with a varying angle. -/
 private theorem affine_componentDerivatives
     (x v : ℝ × ℝ) {a : ℝ → ℝ} {da : ℝ} (ha : HasDerivAt a da 0) :

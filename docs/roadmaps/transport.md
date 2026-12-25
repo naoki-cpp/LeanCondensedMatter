@@ -141,7 +141,8 @@ internal moment but not with continuum angular momentum.
   coefficients vanish with their actual induced contacts at positive switching
   rate. The negative Onsager transpose alone does not imply either zero;
   orbital-mixing hopping need not respect this selection rule.
-- **Continuum angular momentum.** For [`L_z = X P_y − Y P_x`](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/Orbital.lean)
+- **Continuum angular momentum.** The [rotation generator](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/RotationGenerator.lean)
+  has [Cartesian form `L_z = X P_y − Y P_x`](../../LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/OrbitalRotation.lean). For this expression
   and a multiplication localizer `M = N(df)` commuting with both positions on a common
   invariant domain, `[M,L_z] = X[M,P_y] − Y[M,P_x]`. Given a velocity
   representation of localizer evolution, nonzero ℏ and `P_j = −iℏ ∂_j`, the

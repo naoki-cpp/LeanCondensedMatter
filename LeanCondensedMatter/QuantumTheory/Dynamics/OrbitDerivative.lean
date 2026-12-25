@@ -50,7 +50,7 @@ theorem smul_deriv_affinePullback {E W : Type*}
       0 hψ hpath (by simp)
   rw [hd.deriv]
 
-private theorem hasDerivAt_exp_orbit_zero {A : Type*} [NormedRing A]
+theorem hasDerivAt_exp_orbit_zero {A : Type*} [NormedRing A]
     [NormedAlgebra ℂ A] [CompleteSpace A] (G : A) :
     HasDerivAt (fun t : ℝ => NormedSpace.exp ((t : ℂ) • G)) G 0 := by
   simpa only [Complex.coe_smul, zero_smul, NormedSpace.exp_zero, mul_one] using

@@ -47,7 +47,7 @@ theorem cartesianOrbitalQuadrupole_eq_angularMomentum (i j : Fin 3) :
         (if p = q ∧ r = s then 1 else 0) := by
     split_ifs <;> simp_all
   ext a b
-  simp only [cartesianOrbitalQuadrupole, cartesianQuadrupoleDirection, cartesianAngularMomentum,
+  simp only [cartesianOrbitalQuadrupole, cartesianQuadrupoleDirection, cartesianAngularMomentum_eq,
     Complex.ofReal_one, mul_one, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Complex.I_mul_I,
     neg_smul, one_smul, Matrix.neg_apply, cartesianRotationGenerator, crossProduct_matrix_mul,
     Matrix.smul_apply, smul_eq_mul, Matrix.sub_apply, Matrix.add_apply, Matrix.one_apply,
@@ -72,7 +72,7 @@ theorem cartesianOrbitalMultipoles_eq_matrix (l : Fin 3 → ℝ) (q : Fin 5 → 
   fin_cases i <;> fin_cases j <;>
     simp [cartesianOrbitalMultipoles, Fintype.linearCombination_apply, Fin.sum_univ_succ,
       cartesianOrbitalPositionBasis, cartesianOrbitalQuadrupole, cartesianQuadrupoleDirection,
-      cartesianAngularMomentum, cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply,
+      cartesianAngularMomentum_eq, cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply,
       Complex.real_smul, ← mul_assoc] <;> ring
 
 /-- In the real orbital basis, transposition reverses the dipole and fixes
@@ -133,7 +133,7 @@ theorem cartesianOrbitalMultipoles_casimir (l : Fin 3 → ℝ) (q : Fin 5 → �
       ⁅cartesianAngularMomentum 1 i, cartesianOrbitalMultipoles (l, q)⁆⁆) =
       (2 : ℂ) • cartesianOrbitalMultipoles (l, 0) +
       (6 : ℂ) • cartesianOrbitalMultipoles (0, q) := by
-  simp only [cartesianAngularMomentum, Complex.ofReal_one, mul_one, smul_lie, lie_smul,
+  simp only [cartesianAngularMomentum_eq, Complex.ofReal_one, mul_one, smul_lie, lie_smul,
     smul_smul, Complex.I_mul_I, neg_smul, one_smul, Finset.sum_neg_distrib,
     cartesianRotationGenerator_casimir, trace_cartesianOrbitalMultipoles,
     transpose_cartesianOrbitalMultipoles, mul_zero, zero_smul]
