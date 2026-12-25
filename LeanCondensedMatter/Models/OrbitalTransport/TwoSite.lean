@@ -118,7 +118,8 @@ theorem localOrbitalRotation_generator (site : Fin 2) :
   rw [localOrbitalMoment_apply]
   by_cases h : (siteOrbitalBasis.symm i).1 = site ∧ (siteOrbitalBasis.symm j).1 = site
   · simp only [localOrbitalRotation, ite_eq_left h]
-    exact (QuantumTheory.planarOrbitalMatrix_eq_rotationGenerator _ _).symm
+    rw [← QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator]
+    rfl
   · simp [localOrbitalRotation, h]
 
 /-- Charge within the left two-orbital site, with q=1. -/
