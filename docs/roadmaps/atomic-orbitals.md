@@ -6,6 +6,15 @@ alone does not identify this subspace.
 
 ## Cartesian p-shell operators
 
+The three p-shell axes are restrictions of one unitary Cartesian
+`Representation` of Mathlib’s `Matrix.specialOrthogonalGroup (Fin 3) ℝ`.
+The [coordinate subgroups](../../LeanCondensedMatter/Math/LinearAlgebra/Matrix/SpatialRotation.lean)
+use real Rodrigues matrices. Orthogonality and the half-angle law imply
+determinant one. Complexification preserves their infinitesimal bracket
+via `AlgHom.toLieHom`. The [p-shell matrices](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/CartesianOrbital.lean)
+are obtained by differentiating the restricted representation. This does
+not require differentiating arbitrary abstract group representations.
+
 The [orbital generator](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/RotationGenerator.lean)
 is iℏ times the derivative at zero along a fixed-axis rotation. Mathlib’s
 `AddAction ℝ` supplies the group laws. We require differentiability of the

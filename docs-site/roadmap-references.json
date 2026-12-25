@@ -1,5 +1,6 @@
 {
   "docs/roadmaps/atomic-orbitals.md": [
+    "AlgHom.toLieHom",
     "cartesianOrbitalMultipoles",
     "p_x",
     "p_y",
@@ -26,12 +27,13 @@
     "pderiv_monomial",
     "Algebra.MvPolynomial.PDeriv",
     "Analysis.InnerProductSpace.Laplacian",
+    "Math.LinearAlgebra.Matrix.SpatialRotation",
+    "QuantumMechanics.AngularMomentum.CartesianOrbital",
     "QuantumMechanics.AngularMomentum.RotationGenerator",
     "QuantumMechanics.OrbitalMultipoles",
     "QuantumMechanics.OrbitalMultipoles.Quadrupole",
     "QuantumMechanics.OrbitalMultipoles.Decomposition",
     "QuantumMechanics.OrbitalMultipoles.Dynamics",
-    "QuantumMechanics.AngularMomentum.CartesianOrbital",
     "Models.OrbitalRelaxation.Finite"
   ],
   "docs/roadmaps/quantum-theory-foundations.md#minimal-bounded-theory": [
