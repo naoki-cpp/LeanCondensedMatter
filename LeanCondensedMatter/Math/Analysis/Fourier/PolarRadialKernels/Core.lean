@@ -374,7 +374,7 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients
           IntervalIntegrable (fun θ => f θ * c) volume 0 (2 * Real.pi) :=
         (hf.mul continuous_const).intervalIntegrable _ _
       simp_rw [mul_assoc _ (2 : ℂ) (coefficients.sinMode 2)]
-      have i0 := hint hphase coefficients 0
+      have i0 := hint hphase (coefficients 0)
       have i1 := hint (hphase.mul hc) (coefficients.cosMode 1)
       have i2 := hint (hphase.mul hs) (coefficients.sinMode 1)
       have i3 := hint (hphase.mul ((hc.pow 2).sub (hs.pow 2))) (coefficients.cosMode 2)
@@ -433,6 +433,7 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients_shifted
       simp only [f, Finsupp.fourier₂, Finsupp.fourierSum_add]
     _ = _ := by
       rw [integral_polarFourierRadialPhase_harmonicCoefficients]
+      congr 1
       simp only [polarFourierHarmonicKernel, Finsupp.cosMode, Finsupp.sinMode,
         Finsupp.phaseShift, Finsupp.onFinset_apply, fourier_two_pi_apply, Complex.exp_ofReal_mul_I]
       norm_num [Complex.cos_two_mul', Complex.sin_two_mul]
