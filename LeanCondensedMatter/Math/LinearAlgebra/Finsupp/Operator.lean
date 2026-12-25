@@ -354,7 +354,6 @@ noncomputable def ofFiniteMatrix [Fintype Site] (A : Matrix Site Site R) :
   (Finsupp.lift (Site →₀ R) R Site)
     (fun y => Finsupp.equivFunOnFinite.symm (fun x => A x y))
 
-@[simp]
 theorem ofFiniteMatrix_apply [Fintype Site] (A : Matrix Site Site R) (x y : Site) :
     (ofFiniteMatrix A).toFinsuppMatrix x y = A x y := by
   classical
