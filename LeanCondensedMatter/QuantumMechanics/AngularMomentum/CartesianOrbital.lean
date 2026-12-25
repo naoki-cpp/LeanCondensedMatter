@@ -1,5 +1,6 @@
 import LeanCondensedMatter.QuantumMechanics.AngularMomentum.RotationGenerator
-import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation
+import Mathlib.RepresentationTheory.Basic
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative
 import Mathlib.Analysis.CStarAlgebra.Matrix
@@ -26,13 +27,34 @@ section Cartesian
 open scoped Matrix
 open Matrix
 
-/-- The fixed-axis rotation subgroup acting on Cartesian coefficients. -/
-@[instance_reducible] noncomputable def cartesianRotationAction (axis : Fin 3) : AddAction ℝ (Fin 3 → ℂ) where
-  vadd t := (cartesianRotation axis t).mulVec
-  zero_vadd c := by change (cartesianRotation axis 0).mulVec c = c; simp [cartesianRotation]
-  add_vadd t u c := by
-    change (cartesianRotation axis (t + u)).mulVec c = (cartesianRotation axis t).mulVec ((cartesianRotation axis u).mulVec c)
-    rw [cartesianRotation_add, Matrix.mulVec_mulVec]
+/-- Spatial rotations act unitarily on the three complex p-orbital coefficients. -/
+noncomputable def cartesianOrbitalRepresentation :
+    Representation ℂ (specialOrthogonalGroup (Fin 3) ℝ) (Fin 3 → ℂ) where
+  toFun R := Matrix.toLin' (Complex.ofRealHom.mapMatrix R.val)
+  map_one' := by
+    change Matrix.toLin' (Complex.ofRealHom.mapMatrix (1 : Matrix (Fin 3) (Fin 3) ℝ)) = _
+    rw [map_one, Matrix.toLin'_one]
+    rfl
+  map_mul' R S := by
+    change Matrix.toLin' (Complex.ofRealHom.mapMatrix (R.val * S.val)) = _
+    rw [map_mul, Matrix.toLin'_mul]
+    rfl
+
+/-- Orthogonality of real rotations gives unitarity in the complex Cartesian basis. -/
+theorem cartesianOrbitalRepresentation_unitary (R : specialOrthogonalGroup (Fin 3) ℝ) :
+    LinearMap.toMatrix' (cartesianOrbitalRepresentation R) ∈ unitaryGroup (Fin 3) ℂ := by
+  change LinearMap.toMatrix' (Matrix.toLin' (Complex.ofRealHom.mapMatrix R.val)) ∈ _
+  rw [LinearMap.toMatrix'_toLin', mem_unitaryGroup_iff]
+  have hs : star (Complex.ofRealHom.mapMatrix R.val) = Complex.ofRealHom.mapMatrix R.valᵀ := by
+    ext i j
+    simp
+  rw [hs, ← map_mul, (mem_orthogonalGroup_iff (Fin 3) ℝ).mp R.property.1, map_one]
+
+private theorem rotationAxisAction_apply (axis : Fin 3) (t : ℝ) (c : Fin 3 → ℂ) :
+    (cartesianOrbitalRepresentation.rotationAxisAction axis).toVAdd.vadd t c =
+      (cartesianRotation axis t).mulVec c := by
+  rw [← complexify_spatialRotation]
+  rfl
 
 open scoped Matrix.Norms.L2Operator in
 private theorem hasDerivAt_cartesianRotation_entry (axis i j : Fin 3) :
@@ -45,17 +67,16 @@ private theorem hasDerivAt_cartesianRotation_entry (axis i j : Fin 3) :
 /-- Matrix of the rotation generator evaluated on the Cartesian basis. -/
 noncomputable def cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
     Matrix (Fin 3) (Fin 3) ℂ :=
-  fun i j => orbitalAngularMomentum ℏ (cartesianRotationAction axis) (fun c => c i)
+  fun i j => orbitalAngularMomentum ℏ (cartesianOrbitalRepresentation.rotationAxisAction axis) (fun c => c i)
     (Pi.single j 1) (by
-      change DifferentiableAt ℝ (fun t => (cartesianRotation axis t).mulVec (Pi.single j 1) i) 0
-      simpa only [Matrix.mulVec_single_one, Matrix.col, Matrix.transpose_apply] using (hasDerivAt_cartesianRotation_entry axis i j).differentiableAt)
+      simpa only [rotationAxisAction_apply, Matrix.mulVec_single_one, Matrix.col_apply] using
+        (hasDerivAt_cartesianRotation_entry axis i j).differentiableAt)
 
 theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fin 3) :
     cartesianAngularMomentum ℏ axis i j =
       (Complex.I * (ℏ : ℂ)) • deriv (fun t => cartesianRotation axis t i j) 0 := by
-  change (Complex.I * (ℏ : ℂ)) •
-    deriv (fun t => (cartesianRotation axis t).mulVec (Pi.single j 1) i) 0 = _
-  simp only [Matrix.mulVec_single_one, Matrix.col, Matrix.transpose_apply]
+  simp only [cartesianAngularMomentum, orbitalAngularMomentum, rotationAxisAction_apply,
+    Matrix.mulVec_single_one, Matrix.col_apply]
 
 /-- Closed form of the physical generator in the vector representation. -/
 theorem cartesianAngularMomentum_eq (ℏ : ℝ) (axis : Fin 3) :
@@ -109,6 +130,8 @@ theorem cartesianOrbitalFunction_angularMomentum (radial : (Fin 3 → ℂ) → �
   rw [smul_deriv_exp, ← map_smul, cartesianAngularMomentum_eq]
   rfl
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 /-- The physical Cartesian components inherit the cyclic rotation bracket. -/
 theorem cartesianAngularMomentum_commutator (ℏ : ℝ) (axis : Fin 3) :
     cartesianAngularMomentum ℏ axis * cartesianAngularMomentum ℏ (axis + 1) -
@@ -116,7 +139,11 @@ theorem cartesianAngularMomentum_commutator (ℏ : ℝ) (axis : Fin 3) :
         (Complex.I * (ℏ : ℂ)) • cartesianAngularMomentum ℏ (axis + 2) := by
   simp only [cartesianAngularMomentum_eq]
   rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul,
-    ← smul_sub, ← smul_sub, cartesianRotationGenerator_commutator]
+    ← smul_sub, ← smul_sub, ← complexify_cartesianRotationGenerator,
+    ← complexify_cartesianRotationGenerator, ← complexify_cartesianRotationGenerator]
+  exact congrArg (fun M : Matrix (Fin 3) (Fin 3) ℂ =>
+    (Complex.I * (ℏ : ℂ)) • (Complex.I * (ℏ : ℂ)) • M)
+    (map_rotation_bracket ((Algebra.ofId ℝ ℂ).mapMatrix (m := Fin 3)).toLieHom axis)
 
 private theorem generator_entries (axis : Fin 3) :
     cartesianRotationGenerator (R := ℂ) axis =
