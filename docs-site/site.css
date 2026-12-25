@@ -556,6 +556,7 @@ select:disabled {
   border-radius: 5px;
 }
 .math-presentation, .definition-body-content, .declaration-statement { min-width: 0; max-width: 100%; }
+.statement-presentation { container: statement / inline-size; }
 .statement-row { display: flex; align-items: baseline; gap: 10px; margin: 8px 0; min-width: 0; }
 .statement-variable { flex: 0 0 auto; color: var(--cyan); overflow-wrap: anywhere; max-width: 35%; }
 .statement-expression { flex: 1; min-width: 0; }
@@ -586,8 +587,8 @@ select:disabled {
   padding: 6px 12px;
   font-family: var(--ui-font);
 }
-@media (max-width: 480px) {
-  .statement-row:has(.statement-variable) { display: grid; gap: 0; }
+@container statement (max-width: 420px) {
+  .statement-row:has(.statement-variable) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
   .statement-row .statement-variable { max-width: 100%; }
 }
 .math-formula {
@@ -599,6 +600,7 @@ select:disabled {
   border: 1px solid var(--line);
   border-radius: 5px;
 }
+.math-formula:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
 .math-formula mjx-container[display="true"] { margin: 0 !important; }
 .math-fallback-note { margin: 0 0 8px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .lean-source, .definition-body {

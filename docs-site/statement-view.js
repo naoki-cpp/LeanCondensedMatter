@@ -22,6 +22,7 @@ export function renderStatement(container, entry) {
     renderLeanMath(container, entry.statement);
     return;
   }
+  container.classList.add("statement-presentation");
   function section(title) {
     container.append(element("h4", title, "statement-section-title"));
   }
