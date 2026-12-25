@@ -156,7 +156,7 @@ theorem circleMean_quadraticCosine (a b c : ℝ) :
     (by apply Continuous.intervalIntegrable; fun_prop)
     (by apply Continuous.intervalIntegrable; fun_prop)]
   simp [intervalIntegral.integral_const_mul]
-  field_simp [ne_of_gt Real.pi_pos] <;> ring
+  field_simp [ne_of_gt Real.pi_pos]
 
 /-- Mean square of a Cartesian projection on the circle. -/
 theorem circleMean_mul_cos_sq (a : ℝ) :
