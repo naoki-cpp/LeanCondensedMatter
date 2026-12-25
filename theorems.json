@@ -7913,7 +7913,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N)) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition =\n      Finpartition.fibers (Combinatorics.externalBlockOwner π fun v => σ.owner ↑v) →\n    ∀ (C : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts) (B : ↥π.parts),\n      (↑C).toLeft = ↑B →\n        ∀ (P : Combinatorics.Pairing (r * (S ∩ σ.blockSlotSet B).card + (↑B).card / 2))\n          (hcards :\n            r * (Combinatorics.rightSubtypeSector ↑C).card + d.externalPairCount C =\n              r * (S ∩ σ.blockSlotSet B).card + (↑B).card / 2),\n          (∀ (i : Fin (2 * (r * (S ∩ σ.blockSlotSet B).card + (↑B).card / 2))),\n              d.pairing.partner ((Combinatorics.ComponentAssembly.legEquiv π heven σ S).symm ⟨B, i⟩) =\n                (Combinatorics.ComponentAssembly.legEquiv π heven σ S).symm ⟨B, P.partner i⟩) →\n            Combinatorics.PairingOn.transport (d.restrictComponent C).pairing (finCongr ⋯).symm = P",
+    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N)) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition =\n      Finpartition.fibers (Combinatorics.externalBlockOwner π fun v => σ.owner ↑v) →\n    ∀ (C : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts) (B : ↥π.parts),\n      (↑C).toLeft = ↑B →\n        ∀ (P : Combinatorics.Pairing (r * (S ∩ σ.blockSlotSet B).card + (↑B).card / 2))\n          (hcards :\n            r * (Combinatorics.rightSubtypeSector ↑C).card + d.externalPairCount C =\n              r * (S ∩ σ.blockSlotSet B).card + (↑B).card / 2),\n          (∀ (i : Fin (2 * (r * (S ∩ σ.blockSlotSet B).card + (↑B).card / 2))),\n              ↑d.pairing ((Combinatorics.ComponentAssembly.legEquiv π heven σ S).symm ⟨B, i⟩) =\n                (Combinatorics.ComponentAssembly.legEquiv π heven σ S).symm ⟨B, ↑P i⟩) →\n            Combinatorics.PairingOn.transport (d.restrictComponent C).pairing (finCongr ⋯).symm = P",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7986,7 +7986,6 @@
     "dependencies": [
       "Combinatorics.ComponentAssembly.blockLegEmbedding_strictMono",
       "Combinatorics.FamilySlotShuffleTo.slotEquiv_eq_of_strictMono_of_owner",
-      "Combinatorics.PairingOn.ext",
       "Combinatorics.PairingOn.transport_partner",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_restrictComponent_partner",
       "Combinatorics.mem_component_iff_externalBlockOwner",
@@ -12556,7 +12555,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing (n + 1)) (i : Fin (2 * n)),\n  ↑(pairing.eraseZeroOrderIso (pairing.eraseZeroPair.partner i)) = pairing.partner ↑(pairing.eraseZeroOrderIso i)",
+    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing (n + 1)) (i : Fin (2 * n)),\n  ↑(pairing.eraseZeroOrderIso (↑pairing.eraseZeroPair i)) = ↑pairing ↑(pairing.eraseZeroOrderIso i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -12730,7 +12729,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing (n + 1)),\n  pairing.eraseZeroPair.insertFirstPair (pairing.partner 0) ⋯ = pairing",
+    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing (n + 1)), pairing.eraseZeroPair.insertFirstPair (↑pairing 0) ⋯ = pairing",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -12757,7 +12756,6 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Combinatorics.PairingOn.ext",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.isSplit_firstPair"
     ],
     "crossModuleDirectWrapper": false,
@@ -12779,7 +12777,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing n) (j : Fin (2 * (n + 1))) (hj : j ≠ 0),\n  (pairing.insertFirstPair j hj).partner 0 = j",
+    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing n) (j : Fin (2 * (n + 1))) (hj : j ≠ 0),\n  ↑(pairing.insertFirstPair j hj) 0 = j",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -12898,7 +12896,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m : ℕ} (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) {P : Combinatorics.Pairing m} (h : Combinatorics.Pairing.IsBipartite e P)\n  (i : Fin m), P.partner (e (Sum.inl i)) = e (Sum.inr ((Combinatorics.Pairing.sideMatching e h) i))",
+    "statement": "∀ {m : ℕ} (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) {P : Combinatorics.Pairing m} (h : Combinatorics.Pairing.IsBipartite e P)\n  (i : Fin m), ↑P (e (Sum.inl i)) = e (Sum.inr ((Combinatorics.Pairing.sideMatching e h) i))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13082,7 +13080,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing n) (τ : Equiv.Perm (Fin (2 * n))),\n  (∀ (k : Fin n), pairing.partner (Combinatorics.blockPair τ k).1 = (Combinatorics.blockPair τ k).2) →\n    Equiv.Perm.sign τ =\n      ((-1) ^ ∑ k, if (Combinatorics.blockPair τ k).2 < (Combinatorics.blockPair τ k).1 then 1 else 0) *\n        (-1) ^ Combinatorics.PairingOn.crossingCount pairing",
+    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing n) (τ : Equiv.Perm (Fin (2 * n))),\n  (∀ (k : Fin n), ↑pairing (Combinatorics.blockPair τ k).1 = (Combinatorics.blockPair τ k).2) →\n    Equiv.Perm.sign τ =\n      ((-1) ^ ∑ k, if (Combinatorics.blockPair τ k).2 < (Combinatorics.blockPair τ k).1 then 1 else 0) *\n        (-1) ^ Combinatorics.PairingOn.crossingCount pairing",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13265,7 +13263,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : Fintype α] (P : Combinatorics.PairingOn α) (p : α → Prop),\n  Fintype.card { i // p i } % 2 = Fintype.card { i // p i ∧ ¬p (P.partner i) } % 2",
+    "statement": "∀ {α : Type u_1} [inst : Fintype α] (P : Combinatorics.PairingOn α) (p : α → Prop),\n  Fintype.card { i // p i } % 2 = Fintype.card { i // p i ∧ ¬p (↑P i) } % 2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13318,7 +13316,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype β]\n  [inst_3 : LinearOrder β] (source : Combinatorics.PairingOn α) (target : Combinatorics.PairingOn β) (e : α ≃ β),\n  (∀ (p : α), target.partner (e p) = e (source.partner p)) → StrictMono ⇑e → source.crossingCount = target.crossingCount",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype β]\n  [inst_3 : LinearOrder β] (source : Combinatorics.PairingOn α) (target : Combinatorics.PairingOn β) (e : α ≃ β),\n  (∀ (p : α), ↑target (e p) = e (↑source p)) → StrictMono ⇑e → source.crossingCount = target.crossingCount",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13822,7 +13820,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} (P : Combinatorics.PairingOn α) (p : α → Prop) (cut leg : α),\n  p cut ∧ ¬p (P.partner cut) ∨ p (P.partner cut) ∧ ¬p cut →\n    leg = cut ∨ leg = P.partner cut → p leg → leg = P.facingLeg p cut",
+    "statement": "∀ {α : Type u_1} (P : Combinatorics.PairingOn α) (p : α → Prop) (cut leg : α),\n  p cut ∧ ¬p (↑P cut) ∨ p (↑P cut) ∧ ¬p cut → leg = cut ∨ leg = ↑P cut → p leg → leg = P.facingLeg p cut",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14069,7 +14067,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommMonoid R] (ζ : R) {α : Type u_2} {β : Type u_3} [inst_1 : Fintype α]\n  [inst_2 : LinearOrder α] [inst_3 : Fintype β] [inst_4 : LinearOrder β] (source : Combinatorics.PairingOn α)\n  (target : Combinatorics.PairingOn β) (e : α ≃ β),\n  (∀ (p : α), target.partner (e p) = e (source.partner p)) →\n    StrictMono ⇑e →\n      ∀ (value : β → β → R),\n        (source.evaluation (ζ ^ source.crossingCount) fun a b => value (e a) (e b)) =\n          target.evaluation (ζ ^ target.crossingCount) value",
+    "statement": "∀ {R : Type u_1} [inst : CommMonoid R] (ζ : R) {α : Type u_2} {β : Type u_3} [inst_1 : Fintype α]\n  [inst_2 : LinearOrder α] [inst_3 : Fintype β] [inst_4 : LinearOrder β] (source : Combinatorics.PairingOn α)\n  (target : Combinatorics.PairingOn β) (e : α ≃ β),\n  (∀ (p : α), ↑target (e p) = e (↑source p)) →\n    StrictMono ⇑e →\n      ∀ (value : β → β → R),\n        (source.evaluation (ζ ^ source.crossingCount) fun a b => value (e a) (e b)) =\n          target.evaluation (ζ ^ target.crossingCount) value",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14317,7 +14315,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} (P : Combinatorics.PairingOn α) {A : Finset α}, (∀ x ∈ A, P.partner x ∈ A) → Even A.card",
+    "statement": "∀ {α : Type u_1} (P : Combinatorics.PairingOn α) {A : Finset α}, (∀ x ∈ A, ↑P x ∈ A) → Even A.card",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14375,7 +14373,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} [inst : Fintype Leg] [inst_1 : Fintype Vertex] (P : Combinatorics.PairingOn Leg)\n  (vertex : Leg → Vertex) (marked : Vertex → Prop),\n  (∀ (v : Vertex), ¬marked v → Even (Fintype.card { leg // vertex leg = v })) →\n    ∀ (cut : Leg) (root : Vertex),\n      (have B := (P.vertexGraphWithoutPair vertex cut).componentBlock root;\n        vertex cut ∈ B ∧ vertex (P.partner cut) ∉ B ∨ vertex (P.partner cut) ∈ B ∧ vertex cut ∉ B) →\n        ∃ v ∈ (P.vertexGraphWithoutPair vertex cut).componentBlock root, marked v",
+    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} [inst : Fintype Leg] [inst_1 : Fintype Vertex] (P : Combinatorics.PairingOn Leg)\n  (vertex : Leg → Vertex) (marked : Vertex → Prop),\n  (∀ (v : Vertex), ¬marked v → Even (Fintype.card { leg // vertex leg = v })) →\n    ∀ (cut : Leg) (root : Vertex),\n      (have B := (P.vertexGraphWithoutPair vertex cut).componentBlock root;\n        vertex cut ∈ B ∧ vertex (↑P cut) ∉ B ∨ vertex (↑P cut) ∈ B ∧ vertex cut ∉ B) →\n        ∃ v ∈ (P.vertexGraphWithoutPair vertex cut).componentBlock root, marked v",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14444,7 +14442,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype β]\n  [inst_3 : LinearOrder β] (small : Combinatorics.PairingOn α) (big : Combinatorics.PairingOn β) (e : α ↪o β)\n  (hpartner : ∀ (i : α), big.partner (e i) = e (small.partner i)) (pr : big.NormalizedPair),\n  (∃ i, e i = (↑pr).1) → ∃ q, (small.normalizedPairEmbedding big e hpartner) q = pr",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype β]\n  [inst_3 : LinearOrder β] (small : Combinatorics.PairingOn α) (big : Combinatorics.PairingOn β) (e : α ↪o β)\n  (hpartner : ∀ (i : α), ↑big (e i) = e (↑small i)) (pr : big.NormalizedPair),\n  (∃ i, e i = (↑pr).1) → ∃ q, (small.normalizedPairEmbedding big e hpartner) q = pr",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14514,128 +14512,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {left right : Combinatorics.PairingOn α}, left.partner = right.partner → left = right",
-    "standardAxioms": [
-      "Quot.sound"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.ext",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 3,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
-      "Combinatorics.Pairing.insertFirstPair_eraseZeroPair",
-      "Combinatorics.PairingOn.ext_iff",
-      "Combinatorics.PairingOn.ofSplit_reindex",
-      "Combinatorics.PairingOn.restrictAlongInjection_eq_iff",
-      "Combinatorics.PairingOn.sigmaCongrRight_injective",
-      "Combinatorics.PairingOn.sigmaCongrRight_sigmaFiberPairing",
-      "Combinatorics.PairingOn.transport_symm_transport",
-      "Combinatorics.PairingOn.transport_trans",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
-      "Combinatorics.VertexDiagram.reassemble_componentPartition",
-      "Combinatorics.moment_eq_pairing_sum_of_first_pair_recursion",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.eq_of_label_partner",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_mem_range_of_isBipartite"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
-      "Combinatorics.Pairing.insertFirstPair_eraseZeroPair",
-      "Combinatorics.PairingOn.ext_iff",
-      "Combinatorics.PairingOn.ofSplit_reindex",
-      "Combinatorics.PairingOn.restrictAlongInjection_eq_iff",
-      "Combinatorics.PairingOn.sigmaCongrRight_injective",
-      "Combinatorics.PairingOn.sigmaCongrRight_sigmaFiberPairing",
-      "Combinatorics.PairingOn.transport_symm_transport",
-      "Combinatorics.PairingOn.transport_trans",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
-      "Combinatorics.VertexDiagram.reassemble_componentPartition",
-      "Combinatorics.moment_eq_pairing_sum_of_first_pair_recursion",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.eq_of_label_partner",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_mem_range_of_isBipartite"
-    ],
-    "compiledConsumerCount": 14,
-    "axioms": [
-      "Quot.sound"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} {left right : Combinatorics.PairingOn α}, left = right ↔ left.partner = right.partner",
-    "standardAxioms": [
-      "Quot.sound"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.ext_iff",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Combinatorics.PairingOn.ext"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Quot.sound"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} (P : Combinatorics.PairingOn α) (p : α → Prop) (cut : α),\n  p cut ∧ ¬p (P.partner cut) ∨ p (P.partner cut) ∧ ¬p cut → p (P.facingLeg p cut) ∧ ¬p (P.partner (P.facingLeg p cut))",
+    "statement": "∀ {α : Type u_1} (P : Combinatorics.PairingOn α) (p : α → Prop) (cut : α),\n  p cut ∧ ¬p (↑P cut) ∨ p (↑P cut) ∧ ¬p cut → p (P.facingLeg p cut) ∧ ¬p (↑P (P.facingLeg p cut))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14778,7 +14655,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (e : α ⊕ β ≃ γ) {P : Combinatorics.PairingOn γ},\n  Combinatorics.PairingOn.IsSplit e P → ∀ (i : β), ∃ j, P.partner (e (Sum.inr i)) = e (Sum.inr j)",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (e : α ⊕ β ≃ γ) {P : Combinatorics.PairingOn γ},\n  Combinatorics.PairingOn.IsSplit e P → ∀ (i : β), ∃ j, ↑P (e (Sum.inr i)) = e (Sum.inr j)",
     "standardAxioms": [
       "Quot.sound"
     ],
@@ -14903,7 +14780,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : Fintype α] [inst_1 : LinearOrder α] (pairing : Combinatorics.PairingOn α) (i j : α),\n  (i, j) ∈ pairing.pairs ↔ i < j ∧ pairing.partner i = j",
+    "statement": "∀ {α : Type u_1} [inst : Fintype α] [inst_1 : LinearOrder α] (pairing : Combinatorics.PairingOn α) (i j : α),\n  (i, j) ∈ pairing.pairs ↔ i < j ∧ ↑pairing i = j",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14963,7 +14840,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype β]\n  [inst_3 : LinearOrder β] (small : Combinatorics.PairingOn α) (big : Combinatorics.PairingOn β) (e : α ↪o β),\n  (∀ (i : α), big.partner (e i) = e (small.partner i)) → ∀ (a b : α), (e a, e b) ∈ big.pairs ↔ (a, b) ∈ small.pairs",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype β]\n  [inst_3 : LinearOrder β] (small : Combinatorics.PairingOn α) (big : Combinatorics.PairingOn β) (e : α ↪o β),\n  (∀ (i : α), ↑big (e i) = e (↑small i)) → ∀ (a b : α), (e a, e b) ∈ big.pairs ↔ (a, b) ∈ small.pairs",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15024,7 +14901,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} (P : Combinatorics.PairingOn α) (p : α → Prop) (cut leg : α),\n  p cut ∧ ¬p (P.partner cut) ∨ p (P.partner cut) ∧ ¬p cut → p leg → p (P.partner leg) → leg ≠ cut ∧ P.partner leg ≠ cut",
+    "statement": "∀ {α : Type u_1} (P : Combinatorics.PairingOn α) (p : α → Prop) (cut leg : α),\n  p cut ∧ ¬p (↑P cut) ∨ p (↑P cut) ∧ ¬p cut → p leg → p (↑P leg) → leg ≠ cut ∧ ↑P leg ≠ cut",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -15099,7 +14976,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {A : Type u_1} {α : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] (pairing : Combinatorics.PairingOn α)\n  (E : A × Fin 2 ≃ α) (hpartner : ∀ (a : A), pairing.partner (E (a, 0)) = E (a, 1)) (a : A),\n  ↑((pairing.normalizedPairEquivOfEndpointEquiv E hpartner) a) =\n    if E (a, 0) < E (a, 1) then (E (a, 0), E (a, 1)) else (E (a, 1), E (a, 0))",
+    "statement": "∀ {A : Type u_1} {α : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] (pairing : Combinatorics.PairingOn α)\n  (E : A × Fin 2 ≃ α) (hpartner : ∀ (a : A), ↑pairing (E (a, 0)) = E (a, 1)) (a : A),\n  ↑((pairing.normalizedPairEquivOfEndpointEquiv E hpartner) a) =\n    if E (a, 0) < E (a, 1) then (E (a, 0), E (a, 1)) else (E (a, 1), E (a, 0))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15164,7 +15041,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {α : Type u_2} {β : ι → Type u_3} [inst : Fintype α] [inst_1 : LinearOrder α]\n  [inst_2 : (B : ι) → Fintype (β B)] [inst_3 : (B : ι) → LinearOrder (β B)] (global : Combinatorics.PairingOn α)\n  (componentPairing : (B : ι) → Combinatorics.PairingOn (β B)) (positionEquiv : (B : ι) × β B ≃ α)\n  (hpartner :\n    ∀ (B : ι) (p : β B), global.partner (positionEquiv ⟨B, p⟩) = positionEquiv ⟨B, (componentPairing B).partner p⟩)\n  (B : ι) (pr : (componentPairing B).NormalizedPair),\n  positionEquiv ⟨B, (↑pr).1⟩ < positionEquiv ⟨B, (↑pr).2⟩ →\n    ↑((global.normalizedPairSigmaEquiv componentPairing positionEquiv hpartner) ⟨B, pr⟩) =\n      (positionEquiv ⟨B, (↑pr).1⟩, positionEquiv ⟨B, (↑pr).2⟩)",
+    "statement": "∀ {ι : Type u_1} {α : Type u_2} {β : ι → Type u_3} [inst : Fintype α] [inst_1 : LinearOrder α]\n  [inst_2 : (B : ι) → Fintype (β B)] [inst_3 : (B : ι) → LinearOrder (β B)] (global : Combinatorics.PairingOn α)\n  (componentPairing : (B : ι) → Combinatorics.PairingOn (β B)) (positionEquiv : (B : ι) × β B ≃ α)\n  (hpartner : ∀ (B : ι) (p : β B), ↑global (positionEquiv ⟨B, p⟩) = positionEquiv ⟨B, ↑(componentPairing B) p⟩) (B : ι)\n  (pr : (componentPairing B).NormalizedPair),\n  positionEquiv ⟨B, (↑pr).1⟩ < positionEquiv ⟨B, (↑pr).2⟩ →\n    ↑((global.normalizedPairSigmaEquiv componentPairing positionEquiv hpartner) ⟨B, pr⟩) =\n      (positionEquiv ⟨B, (↑pr).1⟩, positionEquiv ⟨B, (↑pr).2⟩)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15233,7 +15110,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} [inst : Fintype Leg] [inst_1 : Fintype Vertex] (P : Combinatorics.PairingOn Leg)\n  (vertex : Leg → Vertex) (cut : Leg) (root : Vertex),\n  (have B := (P.vertexGraphWithoutPair vertex cut).componentBlock root;\n    vertex cut ∈ B ∧ vertex (P.partner cut) ∉ B ∨ vertex (P.partner cut) ∈ B ∧ vertex cut ∉ B) →\n    Odd (Fintype.card { leg // vertex leg ∈ (P.vertexGraphWithoutPair vertex cut).componentBlock root })",
+    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} [inst : Fintype Leg] [inst_1 : Fintype Vertex] (P : Combinatorics.PairingOn Leg)\n  (vertex : Leg → Vertex) (cut : Leg) (root : Vertex),\n  (have B := (P.vertexGraphWithoutPair vertex cut).componentBlock root;\n    vertex cut ∈ B ∧ vertex (↑P cut) ∉ B ∨ vertex (↑P cut) ∈ B ∧ vertex cut ∉ B) →\n    Odd (Fintype.card { leg // vertex leg ∈ (P.vertexGraphWithoutPair vertex cut).componentBlock root })",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15369,7 +15246,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (e : α ⊕ β ≃ γ) (P : Combinatorics.PairingOn α)\n  (Q : Combinatorics.PairingOn β) (i : α),\n  (Combinatorics.PairingOn.ofSplit e P Q).partner (e (Sum.inl i)) = e (Sum.inl (P.partner i))",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (e : α ⊕ β ≃ γ) (P : Combinatorics.PairingOn α)\n  (Q : Combinatorics.PairingOn β) (i : α), ↑(Combinatorics.PairingOn.ofSplit e P Q) (e (Sum.inl i)) = e (Sum.inl (↑P i))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15422,7 +15299,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (e : α ⊕ β ≃ γ) (P : Combinatorics.PairingOn α)\n  (Q : Combinatorics.PairingOn β) (i : β),\n  (Combinatorics.PairingOn.ofSplit e P Q).partner (e (Sum.inr i)) = e (Sum.inr (Q.partner i))",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (e : α ⊕ β ≃ γ) (P : Combinatorics.PairingOn α)\n  (Q : Combinatorics.PairingOn β) (i : β), ↑(Combinatorics.PairingOn.ofSplit e P Q) (e (Sum.inr i)) = e (Sum.inr (↑Q i))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15510,7 +15387,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_pairingInMixedOrder_eq_ofSplit_mixedExternal"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.ext",
       "Combinatorics.PairingOn.sumCongr_partner_inl",
       "Combinatorics.PairingOn.sumCongr_partner_inr",
       "Combinatorics.PairingOn.transport_partner"
@@ -15771,7 +15647,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} (P : Combinatorics.PairingOn α) (p : α → Prop),\n  (∀ (x : α), p x → p (P.partner x)) → ∀ (x : α), p x ↔ p (P.partner x)",
+    "statement": "∀ {α : Type u_1} (P : Combinatorics.PairingOn α) (p : α → Prop), (∀ (x : α), p x → p (↑P x)) → ∀ (x : α), p x ↔ p (↑P x)",
     "standardAxioms": [
       "Quot.sound"
     ],
@@ -15828,7 +15704,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] (source : Combinatorics.PairingOn α)\n  (target : Combinatorics.PairingOn β) (f : α → β),\n  (∀ (i : α), target.partner (f i) = f (source.partner i)) →\n    ∀ (pr : source.NormalizedPair), target.partner (f (↑pr).1) = f (↑pr).2",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] (source : Combinatorics.PairingOn α)\n  (target : Combinatorics.PairingOn β) (f : α → β),\n  (∀ (i : α), ↑target (f i) = f (↑source i)) → ∀ (pr : source.NormalizedPair), ↑target (f (↑pr).1) = f (↑pr).2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15886,7 +15762,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} (pairing : Combinatorics.PairingOn α) (i : α), pairing.partner (pairing.partner i) = i",
+    "statement": "∀ {α : Type u_1} (pairing : Combinatorics.PairingOn α) (i : α), ↑pairing (↑pairing i) = i",
     "standardAxioms": [
       "Quot.sound"
     ],
@@ -15950,7 +15826,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (e : α ⊕ β ≃ γ) {P : Combinatorics.PairingOn γ}\n  (h : Combinatorics.PairingOn.IsSplit e P) (i : α),\n  P.partner (e (Sum.inl i)) = e (Sum.inl ((Combinatorics.PairingOn.splitLeft e h).partner i))",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (e : α ⊕ β ≃ γ) {P : Combinatorics.PairingOn γ}\n  (h : Combinatorics.PairingOn.IsSplit e P) (i : α),\n  ↑P (e (Sum.inl i)) = e (Sum.inl (↑(Combinatorics.PairingOn.splitLeft e h) i))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16007,7 +15883,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (e : α ⊕ β ≃ γ) {P : Combinatorics.PairingOn γ}\n  (h : Combinatorics.PairingOn.IsSplit e P) (i : β),\n  P.partner (e (Sum.inr i)) = e (Sum.inr ((Combinatorics.PairingOn.splitRight e h).partner i))",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (e : α ⊕ β ≃ γ) {P : Combinatorics.PairingOn γ}\n  (h : Combinatorics.PairingOn.IsSplit e P) (i : β),\n  ↑P (e (Sum.inr i)) = e (Sum.inr (↑(Combinatorics.PairingOn.splitRight e h) i))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16227,7 +16103,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (P : Combinatorics.PairingOn Leg) (vertex : Leg → Vertex),\n  (P.vertexGraph vertex).Preconnected →\n    ∀ (cut : Leg),\n      (P.vertexGraphWithoutPair vertex cut).Preconnected ↔\n        (P.vertexGraphWithoutPair vertex cut).Reachable (vertex cut) (vertex (P.partner cut))",
+    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (P : Combinatorics.PairingOn Leg) (vertex : Leg → Vertex),\n  (P.vertexGraph vertex).Preconnected →\n    ∀ (cut : Leg),\n      (P.vertexGraphWithoutPair vertex cut).Preconnected ↔\n        (P.vertexGraphWithoutPair vertex cut).Reachable (vertex cut) (vertex (↑P cut))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16468,7 +16344,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex)\n  (cut leg : Leg),\n  leg ≠ cut →\n    pairing.partner leg ≠ cut →\n      (pairing.vertexGraphWithoutPair vertexOfLeg cut).Reachable (vertexOfLeg leg) (vertexOfLeg (pairing.partner leg))",
+    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex)\n  (cut leg : Leg),\n  leg ≠ cut →\n    ↑pairing leg ≠ cut →\n      (pairing.vertexGraphWithoutPair vertexOfLeg cut).Reachable (vertexOfLeg leg) (vertexOfLeg (↑pairing leg))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16541,7 +16417,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (P : Combinatorics.PairingOn α) (p : α → Prop)\n  (hp : ∀ (i : α), p i ↔ p (P.partner i)) (e : { i // p i } ≃ β) (f : { i // p i } ≃ γ),\n  (P.restrictAlongEquiv p hp e).transport (e.symm.trans f).symm = P.restrictAlongEquiv p hp f",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (P : Combinatorics.PairingOn α) (p : α → Prop)\n  (hp : ∀ (i : α), p i ↔ p (↑P i)) (e : { i // p i } ≃ β) (f : { i // p i } ≃ γ),\n  (P.restrictAlongEquiv p hp e).transport (e.symm.trans f).symm = P.restrictAlongEquiv p hp f",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16599,7 +16475,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} (pairing : Combinatorics.PairingOn α) (p : α → Prop)\n  (hpartner : ∀ (i : α), p i ↔ p (pairing.partner i)) (e : { i // p i } ≃ β) (i : β),\n  ↑(e.symm ((pairing.restrictAlongEquiv p hpartner e).partner i)) = pairing.partner ↑(e.symm i)",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} (pairing : Combinatorics.PairingOn α) (p : α → Prop)\n  (hpartner : ∀ (i : α), p i ↔ p (↑pairing i)) (e : { i // p i } ≃ β) (i : β),\n  ↑(e.symm (↑(pairing.restrictAlongEquiv p hpartner e) i)) = ↑pairing ↑(e.symm i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16664,7 +16540,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} (P : Combinatorics.PairingOn β) (f : α → β) (hf : Function.Injective f)\n  (h : ∀ (i : α), ∃ j, P.partner (f i) = f j) (Q : Combinatorics.PairingOn α),\n  P.restrictAlongInjection f hf h = Q ↔ ∀ (i : α), P.partner (f i) = f (Q.partner i)",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} (P : Combinatorics.PairingOn β) (f : α → β) (hf : Function.Injective f)\n  (h : ∀ (i : α), ∃ j, ↑P (f i) = f j) (Q : Combinatorics.PairingOn α),\n  P.restrictAlongInjection f hf h = Q ↔ ∀ (i : α), ↑P (f i) = f (↑Q i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16709,7 +16585,6 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Combinatorics.PairingOn.ext",
       "Combinatorics.PairingOn.restrictAlongInjection_partner"
     ],
     "crossModuleDirectWrapper": false,
@@ -16731,7 +16606,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} (P : Combinatorics.PairingOn β) (f : α → β) (hf : Function.Injective f)\n  (h : ∀ (i : α), ∃ j, P.partner (f i) = f j) (i : α), P.partner (f i) = f ((P.restrictAlongInjection f hf h).partner i)",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} (P : Combinatorics.PairingOn β) (f : α → β) (hf : Function.Injective f)\n  (h : ∀ (i : α), ∃ j, ↑P (f i) = f j) (i : α), ↑P (f i) = f (↑(P.restrictAlongInjection f hf h) i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16803,7 +16678,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} (pairing : Combinatorics.PairingOn α) (p : α → Prop)\n  (hpartner : ∀ (i : α), p i ↔ p (pairing.partner i)) (i : { i // p i }),\n  ↑((pairing.restrict p hpartner).partner i) = pairing.partner ↑i",
+    "statement": "∀ {α : Type u_1} (pairing : Combinatorics.PairingOn α) (p : α → Prop) (hpartner : ∀ (i : α), p i ↔ p (↑pairing i))\n  (i : { i // p i }), ↑(↑(pairing.restrict p hpartner) i) = ↑pairing ↑i",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -16887,7 +16762,6 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.assembleDiagram_injective"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.ext",
       "Combinatorics.PairingOn.sigmaCongrRight_partner"
     ],
     "crossModuleDirectWrapper": false,
@@ -16911,7 +16785,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {β : ι → Type u_2} (F : (i : ι) → Combinatorics.PairingOn (β i)) (i : ι) (x : β i),\n  (Combinatorics.PairingOn.sigmaCongrRight F).partner ⟨i, x⟩ = ⟨i, (F i).partner x⟩",
+    "statement": "∀ {ι : Type u_1} {β : ι → Type u_2} (F : (i : ι) → Combinatorics.PairingOn (β i)) (i : ι) (x : β i),\n  ↑(Combinatorics.PairingOn.sigmaCongrRight F) ⟨i, x⟩ = ⟨i, ↑(F i) x⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16965,7 +16839,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ι : Type u_1} {β : ι → Type u_2} (P : Combinatorics.PairingOn ((i : ι) × β i))\n  (h : ∀ (x : (i : ι) × β i), (P.partner x).fst = x.fst),\n  Combinatorics.PairingOn.sigmaCongrRight (P.sigmaFiberPairing h) = P",
+    "statement": "∀ {ι : Type u_1} {β : ι → Type u_2} (P : Combinatorics.PairingOn ((i : ι) × β i))\n  (h : ∀ (x : (i : ι) × β i), (↑P x).fst = x.fst), Combinatorics.PairingOn.sigmaCongrRight (P.sigmaFiberPairing h) = P",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -17002,7 +16876,6 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Combinatorics.PairingOn.ext",
       "Combinatorics.PairingOn.sigmaCongrRight_partner",
       "Combinatorics.PairingOn.sigmaFiberPairing_partner"
     ],
@@ -17071,7 +16944,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {ι : Type u_2} {β : ι → Type u_3} (P : (i : ι) → Combinatorics.PairingOn (β i)) (e : α ≃ (i : ι) × β i)\n  (i : ι) (p : β i),\n  ((Combinatorics.PairingOn.sigmaCongrRight P).transport e).partner (e.symm ⟨i, p⟩) = e.symm ⟨i, (P i).partner p⟩",
+    "statement": "∀ {α : Type u_1} {ι : Type u_2} {β : ι → Type u_3} (P : (i : ι) → Combinatorics.PairingOn (β i)) (e : α ≃ (i : ι) × β i)\n  (i : ι) (p : β i), ↑((Combinatorics.PairingOn.sigmaCongrRight P).transport e) (e.symm ⟨i, p⟩) = e.symm ⟨i, ↑(P i) p⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -17131,7 +17004,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {ι : Type u_2} {β : ι → Type u_3} (P : (i : ι) → Combinatorics.PairingOn (β i)) (e : α ≃ (i : ι) × β i)\n  (x : α), (e (((Combinatorics.PairingOn.sigmaCongrRight P).transport e).partner x)).fst = (e x).fst",
+    "statement": "∀ {α : Type u_1} {ι : Type u_2} {β : ι → Type u_3} (P : (i : ι) → Combinatorics.PairingOn (β i)) (e : α ≃ (i : ι) × β i)\n  (x : α), (e (↑((Combinatorics.PairingOn.sigmaCongrRight P).transport e) x)).fst = (e x).fst",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -17183,7 +17056,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {β : ι → Type u_2} (P : Combinatorics.PairingOn ((i : ι) × β i))\n  (h : ∀ (x : (i : ι) × β i), (P.partner x).fst = x.fst) (i : ι) (x : β i),\n  P.partner ⟨i, x⟩ = ⟨i, (P.sigmaFiberPairing h i).partner x⟩",
+    "statement": "∀ {ι : Type u_1} {β : ι → Type u_2} (P : Combinatorics.PairingOn ((i : ι) × β i))\n  (h : ∀ (x : (i : ι) × β i), (↑P x).fst = x.fst) (i : ι) (x : β i), ↑P ⟨i, x⟩ = ⟨i, ↑(P.sigmaFiberPairing h i) x⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -17245,7 +17118,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} (left : Combinatorics.PairingOn α) (right : Combinatorics.PairingOn β) (x : α),\n  (left.sumCongr right).partner (Sum.inl x) = Sum.inl (left.partner x)",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} (left : Combinatorics.PairingOn α) (right : Combinatorics.PairingOn β) (x : α),\n  ↑(left.sumCongr right) (Sum.inl x) = Sum.inl (↑left x)",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -17295,7 +17168,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} (left : Combinatorics.PairingOn α) (right : Combinatorics.PairingOn β) (x : β),\n  (left.sumCongr right).partner (Sum.inr x) = Sum.inr (right.partner x)",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} (left : Combinatorics.PairingOn α) (right : Combinatorics.PairingOn β) (x : β),\n  ↑(left.sumCongr right) (Sum.inr x) = Sum.inr (↑right x)",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -17746,7 +17619,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} (P : Combinatorics.PairingOn β) (e : α ≃ β) (i : α),\n  (P.transport e).partner i = e.symm (P.partner (e i))",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} (P : Combinatorics.PairingOn β) (e : α ≃ β) (i : α),\n  ↑(P.transport e) i = e.symm (↑P (e i))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -17849,7 +17722,6 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Combinatorics.PairingOn.ext",
       "Combinatorics.PairingOn.transport_partner"
     ],
     "crossModuleDirectWrapper": false,
@@ -17904,7 +17776,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedVacuum_pairingInMixedOrder"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.ext",
       "Combinatorics.PairingOn.transport_partner"
     ],
     "crossModuleDirectWrapper": false,
@@ -17932,7 +17803,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (P : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex)\n  (p : Vertex → Prop) (cut : Leg),\n  p (vertexOfLeg cut) ∧ ¬p (vertexOfLeg (P.partner cut)) ∨ p (vertexOfLeg (P.partner cut)) ∧ ¬p (vertexOfLeg cut) →\n    ∀ {u v : Vertex},\n      p u → p v → ((P.vertexGraphWithoutPair vertexOfLeg cut).Adj u v ↔ (P.vertexGraph vertexOfLeg).Adj u v)",
+    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (P : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex)\n  (p : Vertex → Prop) (cut : Leg),\n  p (vertexOfLeg cut) ∧ ¬p (vertexOfLeg (↑P cut)) ∨ p (vertexOfLeg (↑P cut)) ∧ ¬p (vertexOfLeg cut) →\n    ∀ {u v : Vertex},\n      p u → p v → ((P.vertexGraphWithoutPair vertexOfLeg cut).Adj u v ↔ (P.vertexGraph vertexOfLeg).Adj u v)",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -18051,7 +17922,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex) (cut : Leg),\n  pairing.vertexGraphWithoutPair vertexOfLeg (pairing.partner cut) = pairing.vertexGraphWithoutPair vertexOfLeg cut",
+    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex) (cut : Leg),\n  pairing.vertexGraphWithoutPair vertexOfLeg (↑pairing cut) = pairing.vertexGraphWithoutPair vertexOfLeg cut",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -18098,7 +17969,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {L : Type u_1} {K : Type u_2} {V : Type u_3} {W : Type u_4} (P : Combinatorics.PairingOn L)\n  (Q : Combinatorics.PairingOn K) (vertex : L → V) (localVertex : K → W) (f : W → V),\n  Function.Injective f →\n    ∀ (j : K → L),\n      (∀ (i : K), vertex (j i) = f (localVertex i)) →\n        (∀ (i : K), P.partner (j i) = j (Q.partner i)) →\n          (∀ (p : L) (u : W), vertex p = f u → ∃ i, j i = p) →\n            ∀ (u v : W), (Q.vertexGraph localVertex).Adj u v ↔ (P.vertexGraph vertex).Adj (f u) (f v)",
+    "statement": "∀ {L : Type u_1} {K : Type u_2} {V : Type u_3} {W : Type u_4} (P : Combinatorics.PairingOn L)\n  (Q : Combinatorics.PairingOn K) (vertex : L → V) (localVertex : K → W) (f : W → V),\n  Function.Injective f →\n    ∀ (j : K → L),\n      (∀ (i : K), vertex (j i) = f (localVertex i)) →\n        (∀ (i : K), ↑P (j i) = j (↑Q i)) →\n          (∀ (p : L) (u : W), vertex p = f u → ∃ i, j i = p) →\n            ∀ (u v : W), (Q.vertexGraph localVertex).Adj u v ↔ (P.vertexGraph vertex).Adj (f u) (f v)",
     "standardAxioms": [
       "Quot.sound"
     ],
@@ -18173,7 +18044,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Leg : Type u_1} {α : Type u_2} [inst : DecidableEq α] {s : Finset α} (pairing : Combinatorics.PairingOn Leg)\n  (vertexOfLeg : Leg → ↥s) (leg : Leg),\n  (pairing.vertexGraph vertexOfLeg).componentBlockOn (vertexOfLeg leg) =\n    (pairing.vertexGraph vertexOfLeg).componentBlockOn (vertexOfLeg (pairing.partner leg))",
+    "statement": "∀ {Leg : Type u_1} {α : Type u_2} [inst : DecidableEq α] {s : Finset α} (pairing : Combinatorics.PairingOn Leg)\n  (vertexOfLeg : Leg → ↥s) (leg : Leg),\n  (pairing.vertexGraph vertexOfLeg).componentBlockOn (vertexOfLeg leg) =\n    (pairing.vertexGraph vertexOfLeg).componentBlockOn (vertexOfLeg (↑pairing leg))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18226,7 +18097,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} [inst : DecidableEq Vertex] [inst_1 : Fintype Vertex]\n  (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex) (leg : Leg),\n  (pairing.vertexGraph vertexOfLeg).componentBlock (vertexOfLeg leg) =\n    (pairing.vertexGraph vertexOfLeg).componentBlock (vertexOfLeg (pairing.partner leg))",
+    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} [inst : DecidableEq Vertex] [inst_1 : Fintype Vertex]\n  (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex) (leg : Leg),\n  (pairing.vertexGraph vertexOfLeg).componentBlock (vertexOfLeg leg) =\n    (pairing.vertexGraph vertexOfLeg).componentBlock (vertexOfLeg (↑pairing leg))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18279,7 +18150,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex) (cut : Leg),\n  pairing.vertexGraph vertexOfLeg =\n    pairing.vertexGraphWithoutPair vertexOfLeg cut ⊔\n      SimpleGraph.edge (vertexOfLeg cut) (vertexOfLeg (pairing.partner cut))",
+    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex) (cut : Leg),\n  pairing.vertexGraph vertexOfLeg =\n    pairing.vertexGraphWithoutPair vertexOfLeg cut ⊔ SimpleGraph.edge (vertexOfLeg cut) (vertexOfLeg (↑pairing cut))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18332,7 +18203,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex) (leg : Leg),\n  (pairing.vertexGraph vertexOfLeg).Reachable (vertexOfLeg (pairing.partner leg)) (vertexOfLeg leg)",
+    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex) (leg : Leg),\n  (pairing.vertexGraph vertexOfLeg).Reachable (vertexOfLeg (↑pairing leg)) (vertexOfLeg leg)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20164,7 +20035,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)\n  (p : Fin (2 * (r * (Combinatorics.rightSubtypeSector ↑B).card + d.externalPairCount B))),\n  d.componentLegShuffle.slotEquiv ⟨B, (d.restrictComponent B).pairing.partner p⟩ =\n    d.pairing.partner (d.componentLegShuffle.slotEquiv ⟨B, p⟩)",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)\n  (p : Fin (2 * (r * (Combinatorics.rightSubtypeSector ↑B).card + d.externalPairCount B))),\n  d.componentLegShuffle.slotEquiv ⟨B, ↑(d.restrictComponent B).pairing p⟩ =\n    ↑d.pairing (d.componentLegShuffle.slotEquiv ⟨B, p⟩)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20731,7 +20602,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r : ℕ} {α : Type u_3} [inst : LinearOrder α] {E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n Finset.univ)\n  (externalTime : Fin (2 * E) → α) (σ : Fin n → α)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)\n  (p : Fin (2 * (r * (Combinatorics.rightSubtypeSector ↑B).card + d.externalPairCount B))),\n  (d.pairingInMixedOrder externalTime σ).partner ((d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, p⟩) =\n    (d.componentMixedPositionShuffle externalTime σ).slotEquiv\n      ⟨B,\n        ((d.componentOrderedDiagram B).pairingInMixedOrder (d.componentExternalTime externalTime B)\n              (d.componentInteractionTime σ B)).partner\n          p⟩",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r : ℕ} {α : Type u_3} [inst : LinearOrder α] {E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n Finset.univ)\n  (externalTime : Fin (2 * E) → α) (σ : Fin n → α)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)\n  (p : Fin (2 * (r * (Combinatorics.rightSubtypeSector ↑B).card + d.externalPairCount B))),\n  ↑(d.pairingInMixedOrder externalTime σ) ((d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, p⟩) =\n    (d.componentMixedPositionShuffle externalTime σ).slotEquiv\n      ⟨B,\n        ↑((d.componentOrderedDiagram B).pairingInMixedOrder (d.componentExternalTime externalTime B)\n              (d.componentInteractionTime σ B))\n          p⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -21086,7 +20957,6 @@
       "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.ext",
       "Combinatorics.PairingOn.transport_partner",
       "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_transport",
       "Combinatorics.mixedPositionSlotCongr_eq_refl_of_injective"
@@ -21853,7 +21723,6 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Combinatorics.PairingOn.ext",
       "Combinatorics.VertexDiagram.restrictComponent_partner",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.assemblyLegEquiv_symm_snd",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner"
@@ -21991,7 +21860,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α}\n  (hB : B ∈ (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts)\n  (p : (v : ↥B) × Leg ((d.restrictComponent hB).vertexLabel v)),\n  d.pairing.partner (d.includeLeg ⋯ p) = d.includeLeg ⋯ ((d.restrictComponent hB).pairing.partner p)",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α}\n  (hB : B ∈ (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts)\n  (p : (v : ↥B) × Leg ((d.restrictComponent hB).vertexLabel v)),\n  ↑d.pairing (d.includeLeg ⋯ p) = d.includeLeg ⋯ (↑(d.restrictComponent hB).pairing p)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -24583,8 +24452,7 @@
       "Combinatorics.Pairing.insertFirstPair_partner_zero",
       "Combinatorics.Pairing.pow_crossingCount_eraseZeroPair",
       "Combinatorics.Pairing.prod_pairs_eq_firstPair_mul",
-      "Combinatorics.Pairing.sum_eq_sum_sum_insertFirstPair",
-      "Combinatorics.PairingOn.ext"
+      "Combinatorics.Pairing.sum_eq_sum_sum_insertFirstPair"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -35261,7 +35129,7 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace.1364337126._hygCtx._hyg.12",
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace.1364337126._hygCtx._hyg.13",
         "index": 3,
         "implicit": true
       }
@@ -35340,7 +35208,7 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace.2676588019._hygCtx._hyg.12",
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace.2676588019._hygCtx._hyg.13",
         "index": 3,
         "implicit": true
       }
@@ -35472,7 +35340,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_2} [inst : Fintype ι] [inst_1 : DecidableEq ι] (M : Matrix ι ι ℂ),\n  ContinuousLinearMap.finiteDimensionalOperatorTrace (Matrix.toEuclideanCLM M) = M.trace",
+    "statement": "∀ {ι : Type u_3} [inst : Fintype ι] [inst_1 : DecidableEq ι] (M : Matrix ι ι ℂ),\n  ContinuousLinearMap.finiteDimensionalOperatorTrace (Matrix.toEuclideanCLM M) = M.trace",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -35496,7 +35364,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ContinuousLinearMap.fourBlockTrace_eq_matrix_trace",
+      "ContinuousLinearMap.fourBlockTrace_eq_localFourBlockTrace",
       "InternalSpace.trace_inPlanePauliOperator",
       "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
       "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_ne_zero",
@@ -35513,7 +35381,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ContinuousLinearMap.fourBlockTrace_eq_matrix_trace",
+      "ContinuousLinearMap.fourBlockTrace_eq_localFourBlockTrace",
       "InternalSpace.trace_inPlanePauliOperator",
       "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
       "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_ne_zero",
@@ -35540,7 +35408,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : NormedSpace ℂ H] [inst_2 : FiniteDimensional ℂ H]\n  {S : Type u_2} {ι : Type u_3} [inst_3 : Fintype ι] [inst_4 : DecidableEq ι] (embed : S → EuclideanSpace ℂ ι →L[ℂ] H)\n  (proj : S → H →L[ℂ] EuclideanSpace ℂ ι) (B C D E : H →L[ℂ] H) (a b c d : S),\n  have block := ContinuousLinearMap.matrixBlock embed proj;\n  ContinuousLinearMap.fourBlockTrace (fun i => embed i ∘SL proj i) B C D E a b c d =\n    (block B a b * block C b c * block D c d * block E d a).trace",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : NormedSpace ℂ H] {S : Type u_2}\n  [inst_2 : FiniteDimensional ℂ H] {ι : Type u_3} [inst_3 : Fintype ι] [inst_4 : DecidableEq ι]\n  (embed : S → EuclideanSpace ℂ ι →L[ℂ] H) (proj : S → H →L[ℂ] EuclideanSpace ℂ ι) (B C D E : H →L[ℂ] H) (a b c d : S),\n  ContinuousLinearMap.fourBlockTrace (fun i => embed i ∘SL proj i) B C D E a b c d =\n    ContinuousLinearMap.localFourBlockTrace embed proj B C D E a b c d",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -35556,15 +35424,15 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "ContinuousLinearMap.fourBlockTrace_eq_matrix_trace",
+    "name": "ContinuousLinearMap.fourBlockTrace_eq_localFourBlockTrace",
     "module": "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace.3881291906._hygCtx._hyg.12",
-        "index": 3,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace.163853513._hygCtx._hyg.13",
+        "index": 4,
         "implicit": true
       }
     ],
@@ -35573,7 +35441,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.FiniteSiteFourier.fourSiteTrace_multipliers",
+      "QuantumTheory.Transport.FiniteSiteFourier.opposite_site_sum",
       "QuantumTheory.Transport.quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed"
     ],
     "dependencies": [
@@ -35582,7 +35450,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteSiteFourier.fourSiteTrace_multipliers",
+      "QuantumTheory.Transport.FiniteSiteFourier.opposite_site_sum",
       "QuantumTheory.Transport.quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed"
     ],
     "compiledConsumerCount": 2,
@@ -38910,7 +38778,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : NormedSpace ℂ H] [inst_2 : FiniteDimensional ℂ H]\n  {S : Type u_2} [inst_3 : Fintype S] (u : S → ℂ) (P : S → H →L[ℂ] H) (B C D E : H →L[ℂ] H),\n  have V := ∑ a, u a • P a;\n  ContinuousLinearMap.finiteDimensionalOperatorTrace (V * B * V * C * V * D * V * E) =\n    ∑ a, ∑ b, ∑ c, ∑ d, u a * u b * u c * u d * ContinuousLinearMap.fourBlockTrace P B C D E a b c d",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : NormedSpace ℂ H] {S : Type u_2}\n  [inst_2 : FiniteDimensional ℂ H] [inst_3 : Fintype S] (u : S → ℂ) (P : S → H →L[ℂ] H) (B C D E : H →L[ℂ] H),\n  have V := ∑ a, u a • P a;\n  ContinuousLinearMap.finiteDimensionalOperatorTrace (V * B * V * C * V * D * V * E) =\n    ∑ a, ∑ b, ∑ c, ∑ d, u a * u b * u c * u d * ContinuousLinearMap.fourBlockTrace P B C D E a b c d",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38943,8 +38811,8 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace.3207372641._hygCtx._hyg.12",
-        "index": 3,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace.3207372641._hygCtx._hyg.13",
+        "index": 4,
         "implicit": true
       }
     ],
@@ -43709,7 +43577,7 @@
     "directWrapperOf": null,
     "dependents": [
       "FiniteFourier.adjoint_characterFiberEmbedding_comp_characterFiberEmbedding",
-      "QuantumTheory.Transport.FiniteSiteFourier.fourSiteTrace_multipliers",
+      "QuantumTheory.Transport.FiniteSiteFourier.opposite_site_sum",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteFourierHallComparison.0.QuantumTheory.Models.MassiveDirac.quarticFourierCrossingInterior_eq_crossedTrace"
     ],
     "dependencies": [
@@ -43719,7 +43587,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "FiniteFourier.adjoint_characterFiberEmbedding_comp_characterFiberEmbedding",
-      "QuantumTheory.Transport.FiniteSiteFourier.fourSiteTrace_multipliers",
+      "QuantumTheory.Transport.FiniteSiteFourier.opposite_site_sum",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteFourierHallComparison.0.QuantumTheory.Models.MassiveDirac.quarticFourierCrossingInterior_eq_crossedTrace"
     ],
     "compiledConsumerCount": 3,
@@ -180045,65 +179913,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} {ι : Type u_2} [inst : Fintype K] [inst_1 : DecidableEq K] [inst_2 : Fintype ι]\n  [inst_3 : DecidableEq ι] [inst_4 : AddCommGroup K] (B C D E : K → Matrix ι ι ℂ) (a b c d : AddChar K ℂ),\n  ContinuousLinearMap.fourBlockTrace\n      (fun s =>\n        FiniteFourier.characterFiberEmbedding s ∘SL\n          ContinuousLinearMap.adjoint (FiniteFourier.characterFiberEmbedding s))\n      (FiniteFourier.matrixMultiplier B) (FiniteFourier.matrixMultiplier C) (FiniteFourier.matrixMultiplier D)\n      (FiniteFourier.matrixMultiplier E) a b c d =\n    (FiniteFourier.inverseFourierCoeff B (a - b) * FiniteFourier.inverseFourierCoeff C (b - c) *\n          FiniteFourier.inverseFourierCoeff D (c - d) *\n        FiniteFourier.inverseFourierCoeff E (d - a)).trace",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "QuantumTheory.Transport.FiniteSiteFourier.fourSiteTrace_multipliers",
-      "QuantumTheory.Transport.FiniteSiteFourier.opposite_site_sum",
-      "QuantumTheory.Transport.FiniteSiteFourier.quartic_site_sum"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.FiniteSiteFourier.fourSiteTrace_multipliers",
-    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Trace of the actual four local projectors and four Fourier multipliers. The\nmatrix product follows the oriented site loop, including its return to the first site.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteSiteFourier.opposite_site_sum"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.fourBlockTrace_eq_matrix_trace",
-      "FiniteFourier.characterFiberBlock_matrixMultiplier"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteSiteFourier.opposite_site_sum"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {ι : Type u_1} (N n : ℕ) [inst : NeZero N],\n  0 < n →\n    ∀ (R a ℏ : ℝ),\n      a ≠ 0 →\n        ℏ ≠ 0 →\n          (↑n)⁻¹ = 2 * Real.pi * ℏ / (↑N * a) →\n            2 * R * ↑n < ↑N →\n              ∀ (B : (Fin 2 → ℝ) → Matrix ι ι ℂ) (x y : ℤ) (i j : ι),\n                FiniteFourier.inverseFourierCoeff (QuantumTheory.Transport.FiniteSiteFourier.cutoffSample R n B)\n                    ((ZMod.rectangularFourierEquiv N N) (↑x, ↑y)) i j =\n                  ↑a ^ 2 * ↑(QuantumTheory.Transport.momentumMeasurePrefactor ℏ) *\n                    ((∑' (p : ↑(DiskGrid.cutoffMomentumGrid R n)),\n                        Complex.exp (Complex.I * ↑(↑p ⬝ᵥ ![a * ↑x, a * ↑y] / ℏ)) * B (↑p) i j) /\n                      ↑n ^ 2)",
     "standardAxioms": [
       "Classical.choice",
@@ -180312,7 +180121,8 @@
       "QuantumTheory.Transport.FiniteSiteFourier.quartic_site_sum"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.FiniteSiteFourier.fourSiteTrace_multipliers",
+      "ContinuousLinearMap.fourBlockTrace_eq_localFourBlockTrace",
+      "FiniteFourier.characterFiberBlock_matrixMultiplier",
       "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier.0.QuantumTheory.Transport.FiniteSiteFourier.sum_bijective_rows"
     ],
     "crossModuleDirectWrapper": false,
@@ -188765,6 +188575,106 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} {S : Type u_2} {ι : Type u_3} {T : Type u_4} [inst : NormedAddCommGroup H] [inst_1 : NormedSpace ℂ H]\n  [inst_2 : Fintype ι] [inst_3 : DecidableEq ι] [inst_4 : Neg T] (embed : S → EuclideanSpace ℂ ι →L[ℂ] H)\n  (proj : S → H →L[ℂ] EuclideanSpace ℂ ι) (Jx R Jy A : H →L[ℂ] H) (a b : S) (r : T) (gR gA : T → Matrix ι ι ℂ)\n  (J : Fin 2 → T → Matrix ι ι ℂ),\n  ContinuousLinearMap.matrixBlock embed proj Jx a b = J 0 r →\n    ContinuousLinearMap.matrixBlock embed proj R b a = gR (-r) →\n      ContinuousLinearMap.matrixBlock embed proj Jy a b = J 1 r →\n        ContinuousLinearMap.matrixBlock embed proj A b a = gA (-r) →\n          ContinuousLinearMap.matrixBlock embed proj R a b = gR r →\n            ContinuousLinearMap.matrixBlock embed proj Jy b a = J 1 (-r) →\n              have amp := ContinuousLinearMap.localFourBlockTrace embed proj Jx R R Jy a b a b;\n              ContinuousLinearMap.localFourBlockTrace embed proj Jx R Jy A a b a b + (amp + star amp) =\n                QuantumTheory.Transport.gaussianCrossedTraceKernel QuantumTheory.Transport.GaussianCrossedDiagram.x gR\n                    gA J r +\n                  QuantumTheory.Transport.gaussianCrossedTraceKernel QuantumTheory.Transport.GaussianCrossedDiagram.psi\n                    gR gA J r",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.localFourBlockTrace_crossed",
+    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hx",
+        "index": 21,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hr'",
+        "index": 22,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hy",
+        "index": 23,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ha",
+        "index": 24,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hr",
+        "index": 25,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hy'",
+        "index": 26,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The X trace and the Ψ amplitude plus its complex conjugate at one pair of\nsites. Only the internal fiber is finite. No sum or ambient trace is required.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] {OneForm : Type u_4} [inst_4 : AddCommGroup OneForm] [inst_5 : _root_.Module ℂ OneForm]\n  (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E) (ℏ : ℝ) (velocity : V →ₗ[ℂ] V) (N : OneForm →ₗ[ℂ] V →ₗ[ℂ] V) (α : OneForm)\n  (Du Dv : V →ₗ[ℂ] V),\n  ⁅N α, X u⁆ = 0 →\n    ⁅N α, X v⁆ = 0 →\n      ⁅N α, P u⁆ = (Complex.I * ↑ℏ) • Du →\n        ⁅N α, P v⁆ = (Complex.I * ↑ℏ) • Dv →\n          (ConservationLaw.localizationCorrectionCurrentFlux velocity\n                ((QuantumMechanics.SingleParticle.orbitalAngularMomentum X P) ![u, v]) N)\n              α =\n            (1 / 4 * (Complex.I * ↑ℏ)) • ⁅velocity, X u ∘ₗ Dv - X v ∘ₗ Du⁆",
     "standardAxioms": [
       "Classical.choice",
@@ -189617,7 +189527,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {S : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : FiniteDimensional ℂ H] [inst_3 : Fintype S] [inst_4 : CompleteSpace H] {ι : Type u_3} {T : Type u_4}\n  [inst_5 : Fintype ι] [inst_6 : DecidableEq ι] [inst_7 : Neg T] (embed : S → EuclideanSpace ℂ ι →L[ℂ] H)\n  (proj : S → H →L[ℂ] EuclideanSpace ℂ ι),\n  (∀ (i : S), IsSelfAdjoint (embed i ∘SL proj i)) →\n    ∀ (X R Y A : H →L[ℂ] H),\n      IsSelfAdjoint X →\n        IsSelfAdjoint Y →\n          star R = A →\n            ∀ (sep : S → S → T),\n              (∀ (a b : S), sep b a = -sep a b) →\n                ∀ (gR gA : T → Matrix ι ι ℂ) (J : Fin 2 → T → Matrix ι ι ℂ),\n                  (∀ (a b : S), ContinuousLinearMap.matrixBlock embed proj R a b = gR (sep a b)) →\n                    (∀ (a b : S), ContinuousLinearMap.matrixBlock embed proj A a b = gA (sep a b)) →\n                      (∀ (a b : S), ContinuousLinearMap.matrixBlock embed proj (A * X * R) a b = J 0 (sep a b)) →\n                        (∀ (a b : S), ContinuousLinearMap.matrixBlock embed proj (R * Y * A) a b = J 1 (sep a b)) →\n                          have P := fun i => embed i ∘SL proj i;\n                          ∑ a, ∑ b, QuantumTheory.Transport.quarticTwoGreenSiteWord P X R Y A a b a b =\n                            ∑ a,\n                                ∑ b,\n                                  (ContinuousLinearMap.fourBlockTrace P (A * X * R * Y * A) A A A a b a b +\n                                    ContinuousLinearMap.fourBlockTrace P (R * Y * A * X * R) R R R a b a b) +\n                              ∑ a,\n                                ∑ b,\n                                  (QuantumTheory.Transport.gaussianCrossedTraceKernel\n                                      QuantumTheory.Transport.GaussianCrossedDiagram.x gR gA J (sep a b) +\n                                    QuantumTheory.Transport.gaussianCrossedTraceKernel\n                                      QuantumTheory.Transport.GaussianCrossedDiagram.psi gR gA J (sep a b))",
+    "statement": "∀ {H : Type u_1} {S : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : FiniteDimensional ℂ H] [inst_3 : CompleteSpace H] {ι : Type u_3} {T : Type u_4} [inst_4 : Fintype ι]\n  [inst_5 : DecidableEq ι] [inst_6 : Neg T] (sites : Finset S) (embed : S → EuclideanSpace ℂ ι →L[ℂ] H)\n  (proj : S → H →L[ℂ] EuclideanSpace ℂ ι),\n  (∀ (i : S), IsSelfAdjoint (embed i ∘SL proj i)) →\n    ∀ (X R Y A : H →L[ℂ] H),\n      IsSelfAdjoint X →\n        IsSelfAdjoint Y →\n          star R = A →\n            ∀ (sep : S → S → T),\n              (∀ (a b : S), sep b a = -sep a b) →\n                ∀ (gR gA : T → Matrix ι ι ℂ) (J : Fin 2 → T → Matrix ι ι ℂ),\n                  (∀ (a b : S), ContinuousLinearMap.matrixBlock embed proj R a b = gR (sep a b)) →\n                    (∀ (a b : S), ContinuousLinearMap.matrixBlock embed proj A a b = gA (sep a b)) →\n                      (∀ (a b : S), ContinuousLinearMap.matrixBlock embed proj (A * X * R) a b = J 0 (sep a b)) →\n                        (∀ (a b : S), ContinuousLinearMap.matrixBlock embed proj (R * Y * A) a b = J 1 (sep a b)) →\n                          have P := fun i => embed i ∘SL proj i;\n                          ∑ a ∈ sites, ∑ b ∈ sites, QuantumTheory.Transport.quarticTwoGreenSiteWord P X R Y A a b a b =\n                            ∑ a ∈ sites,\n                                ∑ b ∈ sites,\n                                  (ContinuousLinearMap.fourBlockTrace P (A * X * R * Y * A) A A A a b a b +\n                                    ContinuousLinearMap.fourBlockTrace P (R * Y * A * X * R) R R R a b a b) +\n                              ∑ a ∈ sites,\n                                ∑ b ∈ sites,\n                                  (QuantumTheory.Transport.gaussianCrossedTraceKernel\n                                      QuantumTheory.Transport.GaussianCrossedDiagram.x gR gA J (sep a b) +\n                                    QuantumTheory.Transport.gaussianCrossedTraceKernel\n                                      QuantumTheory.Transport.GaussianCrossedDiagram.psi gR gA J (sep a b))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -189648,8 +189558,8 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace.2694361173._hygCtx._hyg.22",
-        "index": 6,
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace.2694361173._hygCtx._hyg.19",
+        "index": 5,
         "implicit": true
       },
       {
@@ -189726,7 +189636,7 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "The crossing contraction of the five-word coefficient has two endpoint words plus X\nand Ψ when each actual matrix block is represented by its site separation. The mirror\nof the three-retarded-impurity term is obtained by swapping the two surviving sites.\nNo continuum identification or ladder approximation is used. See [Ado et al.,\nEqs. (13)–(14)](https://arxiv.org/pdf/1504.03658) for the kernel convention.",
+    "docString": "The crossing contraction of the five-word coefficient has two endpoint words plus X\nand Ψ when each actual matrix block is represented by its site separation. The mirror\nof the three-retarded-impurity term is obtained by swapping the two surviving sites.\nThe two sums range over the same finite window of an arbitrary site set.\nNo continuum identification or ladder approximation is used. See [Ado et al.,\nEqs. (13)–(14)](https://arxiv.org/pdf/1504.03658) for the kernel convention.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -189737,8 +189647,9 @@
     "dependencies": [
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm",
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_star",
-      "ContinuousLinearMap.fourBlockTrace_eq_matrix_trace",
-      "ContinuousLinearMap.instCompleteSpace_leanCondensedMatter"
+      "ContinuousLinearMap.fourBlockTrace_eq_localFourBlockTrace",
+      "ContinuousLinearMap.instCompleteSpace_leanCondensedMatter",
+      "QuantumTheory.Transport.localFourBlockTrace_crossed"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -273768,7 +273679,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : Fintype α] [inst_1 : LinearOrder α] (pairing : Combinatorics.PairingOn α) (x : α),\n  ↑(pairing.pairEndpointEquiv.symm x).1 =\n    if x < pairing.partner x then (x, pairing.partner x) else (pairing.partner x, x)",
+    "statement": "∀ {α : Type u_1} [inst : Fintype α] [inst_1 : LinearOrder α] (pairing : Combinatorics.PairingOn α) (x : α),\n  ↑(pairing.pairEndpointEquiv.symm x).1 = if x < ↑pairing x then (x, ↑pairing x) else (↑pairing x, x)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -274105,7 +274016,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts) (p : Fin (2 * (r * S.card + E))),\n  Combinatorics.FiniteIndex.singletonBlockVertex p ∈ ↑B ↔\n    Combinatorics.FiniteIndex.singletonBlockVertex (d.pairing.partner p) ∈ ↑B",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts) (p : Fin (2 * (r * S.card + E))),\n  Combinatorics.FiniteIndex.singletonBlockVertex p ∈ ↑B ↔\n    Combinatorics.FiniteIndex.singletonBlockVertex (↑d.pairing p) ∈ ↑B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -274162,7 +274073,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing (n + 1)),\n  Combinatorics.PairingOn.IsSplit (Combinatorics.FiniteIndex.deletedPositionsSumEquiv (2 * n) (pairing.partner 0) ⋯)\n    pairing",
+    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing (n + 1)),\n  Combinatorics.PairingOn.IsSplit (Combinatorics.FiniteIndex.deletedPositionsSumEquiv (2 * n) (↑pairing 0) ⋯) pairing",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -274285,7 +274196,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {γ : Type u_2} (P : Combinatorics.PairingOn γ) (f : α → γ),\n  (∀ (i : α), ∃ j, P.partner (f i) = f j) → ∀ (i : γ), i ∈ Set.range f ↔ P.partner i ∈ Set.range f",
+    "statement": "∀ {α : Type u_1} {γ : Type u_2} (P : Combinatorics.PairingOn γ) (f : α → γ),\n  (∀ (i : α), ∃ j, ↑P (f i) = f j) → ∀ (i : γ), i ∈ Set.range f ↔ ↑P i ∈ Set.range f",
     "standardAxioms": [
       "Quot.sound"
     ],
@@ -274568,7 +274479,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α},\n  B ∈ (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts →\n    ∀ (p : (v : ↥S) × Leg (d.vertexLabel v)), ↑p.fst ∈ B ↔ ↑(d.pairing.partner p).fst ∈ B",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α},\n  B ∈ (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts →\n    ∀ (p : (v : ↥S) × Leg (d.vertexLabel v)), ↑p.fst ∈ B ↔ ↑(↑d.pairing p).fst ∈ B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -274682,7 +274593,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {d e : Combinatorics.VertexDiagram Leg S}\n  (h : d.vertexLabel = e.vertexLabel),\n  (∀ (p : (v : ↥S) × Leg (d.vertexLabel v)),\n      (Combinatorics.VertexDiagram.labelLegEquiv✝ h) (d.pairing.partner p) =\n        e.pairing.partner ((Combinatorics.VertexDiagram.labelLegEquiv✝ h) p)) →\n    d = e",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {d e : Combinatorics.VertexDiagram Leg S}\n  (h : d.vertexLabel = e.vertexLabel),\n  (∀ (p : (v : ↥S) × Leg (d.vertexLabel v)),\n      (Combinatorics.VertexDiagram.labelLegEquiv✝ h) (↑d.pairing p) =\n        ↑e.pairing ((Combinatorics.VertexDiagram.labelLegEquiv✝ h) p)) →\n    d = e",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -274727,9 +274638,7 @@
     "dependents": [
       "Combinatorics.VertexDiagram.restrictComponent_reassemble"
     ],
-    "dependencies": [
-      "Combinatorics.PairingOn.ext"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -274751,7 +274660,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S)\n  (orders : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartShuffle)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts)\n  (p : Σₗ (i : Fin (↑B).card), Leg ((d.restrictComponent ⋯).vertexLabel ((orders B) i))),\n  ((Combinatorics.VertexDiagram.orderedDataEquiv\n              ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle))\n            d).snd.partner\n      ((d.componentOrderedLegEquiv orders shuffle) ⟨B, p⟩) =\n    (d.componentOrderedLegEquiv orders shuffle)\n      ⟨B, ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd.partner p⟩",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S)\n  (orders : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartShuffle)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts)\n  (p : Σₗ (i : Fin (↑B).card), Leg ((d.restrictComponent ⋯).vertexLabel ((orders B) i))),\n  ↑((Combinatorics.VertexDiagram.orderedDataEquiv\n              ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle))\n            d).snd\n      ((d.componentOrderedLegEquiv orders shuffle) ⟨B, p⟩) =\n    (d.componentOrderedLegEquiv orders shuffle)\n      ⟨B, ↑((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd p⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -274804,7 +274713,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B) (B : ↥π.parts) (p : (v : ↥↑B) × Leg ((F B).vertexLabel v)),\n  (Combinatorics.VertexDiagram.reassemble π F).pairing.partner\n      ((Combinatorics.VertexDiagram.assemblyLegEquiv✝ π F).symm ⟨B, p⟩) =\n    (Combinatorics.VertexDiagram.assemblyLegEquiv✝ π F).symm ⟨B, (F B).pairing.partner p⟩",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B) (B : ↥π.parts) (p : (v : ↥↑B) × Leg ((F B).vertexLabel v)),\n  ↑(Combinatorics.VertexDiagram.reassemble π F).pairing\n      ((Combinatorics.VertexDiagram.assemblyLegEquiv✝ π F).symm ⟨B, p⟩) =\n    (Combinatorics.VertexDiagram.assemblyLegEquiv✝ π F).symm ⟨B, ↑(F B).pairing p⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -276679,7 +276588,6 @@
     ],
     "dependencies": [
       "Combinatorics.Pairing.partner_sideMatching",
-      "Combinatorics.PairingOn.ext",
       "Combinatorics.PairingOn.partner_partner",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inl"
     ],
@@ -276704,7 +276612,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m : ℕ} (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) (σ : Equiv.Perm (Fin m)) (i : Fin m),\n  (Combinatorics.sidePairing✝ e σ).partner (e (Sum.inl i)) = e (Sum.inr (σ i))",
+    "statement": "∀ {m : ℕ} (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) (σ : Equiv.Perm (Fin m)) (i : Fin m),\n  ↑(Combinatorics.sidePairing✝ e σ) (e (Sum.inl i)) = e (Sum.inr (σ i))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
