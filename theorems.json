@@ -11695,7 +11695,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.supportVertex_of_leg",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.splitEquiv_right_orderedMixedPosition"
     ],
     "dependencies": [
@@ -11704,7 +11704,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.supportVertex_of_leg",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.splitEquiv_right_orderedMixedPosition"
     ],
     "compiledConsumerCount": 2,
@@ -11749,7 +11749,7 @@
     "dependents": [
       "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.supportVertex_of_leg"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -11757,7 +11757,7 @@
     "compiledConsumers": [
       "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.supportVertex_of_leg"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -11872,7 +11872,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "Combinatorics.VertexDiagram.EvenBlocks.vertexGraph_eq_ordered",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.supportVertex_of_leg"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -11884,7 +11884,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "Combinatorics.VertexDiagram.EvenBlocks.vertexGraph_eq_ordered",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.supportVertex_of_leg"
     ],
     "compiledConsumerCount": 7,
     "axioms": [
@@ -14742,7 +14742,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.vertexGraph_reachable_partner"
@@ -14750,7 +14750,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -19738,7 +19738,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_pairing",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition",
     "hypotheses": [
       {
         "usedByType": true,
@@ -19809,7 +19809,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexLabel",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition",
     "hypotheses": [
       {
         "usedByType": true,
@@ -19876,7 +19876,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexWeight",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition",
     "hypotheses": [
       {
         "usedByType": true,
@@ -21062,7 +21062,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Combinatorics.VertexDiagram.EvenBlocks.sum_eq_sum_externalSupportFiber",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": "Reindex a finite sum over arbitrary external-insertion diagrams by their externally\nsupported interaction slots and the corresponding vacuum-free and complementary vacuum diagrams.\n\nThe supported slot subsets are indexed by a subtype rather than a dependent `Sigma`\nequivalence, so each fiber can be reindexed independently.",
@@ -21120,7 +21120,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Combinatorics.VertexDiagram.EvenBlocks.sum_leftSlotSet_standardizedSupportFiber",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": "Reindex a fixed-cardinality external-support sum by shuffles and standardized,\nshuffle-independent diagram data.",
@@ -21233,7 +21233,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "SecondQuantization.Fermionic.coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
     ],
     "dependencies": [
       "Combinatorics.FiniteIndex.singletonBlock_cases",
@@ -21246,7 +21246,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "SecondQuantization.Fermionic.coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -26823,14 +26823,14 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.FiniteIndex.singletonBlockSplitEquiv_inl",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.supportVertex_of_leg"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.FiniteIndex.singletonBlockSplitEquiv_inl",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.supportVertex_of_leg"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -233281,7 +233281,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V A : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) (n : ℕ)\n  {c β : ℝ},\n  0 ≤ c →\n    c ≤ β →\n      ∀ (f : (Fin n → ℝ) → ℂ),\n        intervalIntegral.MeasurableLocallyBounded f →\n          (∀ (σ : Fin n → ℝ),\n              StrictAnti σ →\n                (∀ (i : Fin n), σ i < β) →\n                  have k := intervalIntegral.orderedSimplexAboveCutCount c σ;\n                  have xs := List.ofFn fun i => -SecondQuantization.Common.continuousInteractionPicture energy V (σ i);\n                  f σ =\n                    ContinuousLinearMap.finiteDimensionalOperatorTrace\n                      (SecondQuantization.Common.continuousDiagonalEvolution energy (-β) *\n                        ((List.take k xs).prod * SecondQuantization.Common.continuousInteractionPicture energy A c *\n                          (List.drop k xs).prod))) →\n            intervalIntegral.orderedSimplexIntegral n β f =\n              SecondQuantization.Common.dysonOneInsertionTraceCoeff energy V\n                (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv A) (β - c) c n",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V A : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) (n : ℕ)\n  {c β : ℝ},\n  0 ≤ c →\n    c ≤ β →\n      ∀ (f : (Fin n → ℝ) → ℂ),\n        (∀ (σ : Fin n → ℝ),\n            StrictAnti σ →\n              (∀ (i : Fin n), σ i < β) →\n                have k := intervalIntegral.orderedSimplexAboveCutCount c σ;\n                have xs := List.ofFn fun i => -SecondQuantization.Common.continuousInteractionPicture energy V (σ i);\n                f σ =\n                  ContinuousLinearMap.finiteDimensionalOperatorTrace\n                    (SecondQuantization.Common.continuousDiagonalEvolution energy (-β) *\n                      ((List.take k xs).prod * SecondQuantization.Common.continuousInteractionPicture energy A c *\n                        (List.drop k xs).prod))) →\n          intervalIntegral.orderedSimplexIntegral n β f =\n            SecondQuantization.Common.dysonOneInsertionTraceCoeff energy V\n              (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv A) (β - c) c n",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -233323,21 +233323,13 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hf",
-        "index": 11,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "h",
-        "index": 12,
+        "index": 11,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "A globally measurable one-insertion integrand gives the thermal trace\ncoefficient by splitting at the insertion time.",
+    "docString": "Agreement with the one-insertion trace on the strict time chamber suffices\nto identify the thermal trace coefficient.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -233370,7 +233362,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V A B : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) (n : ℕ)\n  {c d β : ℝ},\n  0 ≤ c →\n    c ≤ d →\n      d ≤ β →\n        ∀ (f : (Fin n → ℝ) → ℂ),\n          intervalIntegral.MeasurableLocallyBounded f →\n            (∀ (σ : Fin n → ℝ),\n                StrictAnti σ →\n                  (∀ (i : Fin n), σ i < β) →\n                    have k := intervalIntegral.orderedSimplexAboveCutCount d σ;\n                    have m := intervalIntegral.orderedSimplexAboveCutCount c σ - k;\n                    have xs :=\n                      List.ofFn fun i => -SecondQuantization.Common.continuousInteractionPicture energy V (σ i);\n                    f σ =\n                      ContinuousLinearMap.finiteDimensionalOperatorTrace\n                        (SecondQuantization.Common.continuousDiagonalEvolution energy (-β) *\n                          ((List.take k xs).prod * SecondQuantization.Common.continuousInteractionPicture energy A d *\n                            ((List.take m (List.drop k xs)).prod *\n                                SecondQuantization.Common.continuousInteractionPicture energy B c *\n                              (List.drop (k + m) xs).prod)))) →\n              intervalIntegral.orderedSimplexIntegral n β f =\n                SecondQuantization.Common.dysonTwoInsertionTraceCoeff energy V\n                  (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv A)\n                  (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv B) (β - d) (d - c) c n",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V A B : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) (n : ℕ)\n  {c d β : ℝ},\n  0 ≤ c →\n    c ≤ d →\n      d ≤ β →\n        ∀ (f : (Fin n → ℝ) → ℂ),\n          (∀ (σ : Fin n → ℝ),\n              StrictAnti σ →\n                (∀ (i : Fin n), σ i < β) →\n                  have k := intervalIntegral.orderedSimplexAboveCutCount d σ;\n                  have m := intervalIntegral.orderedSimplexAboveCutCount c σ - k;\n                  have xs := List.ofFn fun i => -SecondQuantization.Common.continuousInteractionPicture energy V (σ i);\n                  f σ =\n                    ContinuousLinearMap.finiteDimensionalOperatorTrace\n                      (SecondQuantization.Common.continuousDiagonalEvolution energy (-β) *\n                        ((List.take k xs).prod * SecondQuantization.Common.continuousInteractionPicture energy A d *\n                          ((List.take m (List.drop k xs)).prod *\n                              SecondQuantization.Common.continuousInteractionPicture energy B c *\n                            (List.drop (k + m) xs).prod)))) →\n            intervalIntegral.orderedSimplexIntegral n β f =\n              SecondQuantization.Common.dysonTwoInsertionTraceCoeff energy V\n                (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv A)\n                (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv B) (β - d) (d - c) c n",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -233420,21 +233412,13 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hf",
-        "index": 14,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "h",
-        "index": 15,
+        "index": 14,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "A measurable locally bounded integrand agreeing with the ordered\ntwo-insertion product on the strict time chamber has the full thermal\ntrace coefficient. Its branch is selected by the two cumulative cut\ncounts, so no continuity of the global integrand at the cuts is needed.\nThe free weight is unnormalized.",
+    "docString": "Agreement with the two-insertion trace on the strict time chamber suffices\nto identify the unnormalized thermal trace coefficient. Each fixed branch is continuous.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -249715,7 +249699,7 @@
     "singleConsumerChain": [
       "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_eq_four_fields",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -259145,11 +259129,14 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
+    "soleCompiledConsumerPrivate": true,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -259162,8 +259149,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
@@ -259175,10 +259161,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -260636,13 +260621,10 @@
       "SecondQuantization.Common.eigenbasisPartitionFunction_mul_finiteGibbsExpectation",
       "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
       "SecondQuantization.Common.stableEventOrder_prod_two_eq_cut",
-      "SecondQuantization.Fermionic.measurableLocallyBounded_sourceVertexDysonIntegrand",
       "SecondQuantization.Fermionic.sourceOrderSign_twoPoint",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.stableEventOrder_prod_sum_eq_interaction",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor_creationAnnihilation",
-      "intervalIntegral.MeasurableLocallyBounded.mul",
-      "intervalIntegral.measurableLocallyBounded_const",
       "intervalIntegral.orderedSimplexIntegral_smul"
     ],
     "crossModuleDirectWrapper": false,
@@ -263068,10 +263050,8 @@
       "SecondQuantization.Common.stableEventOrder_prod_two_eq_cut",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.stableEventOrder_prod_sum_eq_interaction",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor_pairedObservable",
-      "intervalIntegral.MeasurableLocallyBounded.mul",
-      "intervalIntegral.measurableLocallyBounded_const",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand",
       "intervalIntegral.orderedSimplexIntegral_smul"
     ],
     "crossModuleDirectWrapper": false,
@@ -264224,15 +264204,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -264612,16 +264592,16 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.VertexDiagram.EvenBlocks.sum_eq_sum_externalSupportFiber",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.VertexDiagram.EvenBlocks.sum_eq_sum_externalSupportFiber",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -264882,7 +264862,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
     ],
     "dependencies": [
       "SimpleGraph.reachable_sum_inr_iff"
@@ -264890,7 +264870,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -264917,7 +264897,7 @@
     "singleConsumerChain": [
       "SimpleGraph.reachable_sum_inr_iff",
       "SimpleGraph.reachable_sum_inl_iff",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -270743,16 +270723,16 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq",
       "intervalIntegral.orderedSimplexTwoCutIntegral_eq_zero_of_lt"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq",
       "intervalIntegral.orderedSimplexTwoCutIntegral_eq_zero_of_lt"
     ],
     "compiledConsumerCount": 3,
@@ -270805,8 +270785,8 @@
     "directWrapperOf": null,
     "dependents": [
       "intervalIntegral.orderedSimplexIntegral_cut_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq",
       "intervalIntegral.orderedSimplexIntegral_twoCut_eq"
     ],
     "dependencies": [
@@ -270816,8 +270796,8 @@
     "completedMention": false,
     "compiledConsumers": [
       "intervalIntegral.orderedSimplexIntegral_cut_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq",
       "intervalIntegral.orderedSimplexIntegral_twoCut_eq"
     ],
     "compiledConsumerCount": 4,
@@ -273461,6 +273441,183 @@
     "compiledConsumerCount": 2,
     "axioms": [
       "Quot.sound"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  Combinatorics.PairingOn.IsSplit (Combinatorics.FiniteIndex.singletonBlockSplitEquiv ⋯) d.pairing",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The canonical external-support partition is respected by the ambient pairing.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Combinatorics.PairingOn.isSplit_of_vertex_reachable_closed",
+      "Combinatorics.VertexDiagram.EvenBlocks.vertexGraph_eq_ordered",
+      "SimpleGraph.mem_reachableSupport",
+      "SimpleGraph.reachableSupport_subset",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.supportVertex_of_leg"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin (2 * r)) (S \\ T)),\n  (Combinatorics.VertexDiagram.Data.vertexGraph\n          (Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac)).reachableSupport\n      Sum.inl Sum.inr =\n    (Combinatorics.VertexDiagram.Data.vertexGraph ext).reachableSupport Sum.inl Sum.inr",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 7,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Assembly preserves exactly the interaction slots of the external piece that\nare connected to external vertices, independently of its vacuum-freeness.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SimpleGraph.mem_reachableSupport",
+      "SimpleGraph.reachableSupport_subset",
+      "SimpleGraph.reachable_sum_inl_iff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {r E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (i : Fin (2 * (r * T.card + E)) ⊕ (_ : ↥(S \\ T)) × Fin (2 * r)),\n  Combinatorics.FiniteIndex.singletonBlockVertex ((Combinatorics.FiniteIndex.singletonBlockSplitEquiv h) i) =\n    (Combinatorics.VertexDiagram.EvenBlocks.supportVertexEquiv✝ h)\n      (Sum.map Combinatorics.FiniteIndex.singletonBlockVertex Sigma.fst i)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.supportVertex_of_leg",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 5,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Splitting the leg coordinates commutes with the incidence map on both summands.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
+    ],
+    "dependencies": [
+      "Combinatorics.FiniteIndex.singletonBlockSplitEquiv_inr",
+      "Combinatorics.FiniteIndex.singletonBlockVertex_blockIndex",
+      "Combinatorics.FiniteIndex.singletonBlock_cases",
+      "Combinatorics.subsetSumSdiffEquiv_inl_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
     ],
     "definitionallyEquivalentTo": [],
     "replacementCandidates": [],
@@ -306877,183 +307034,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  Combinatorics.PairingOn.IsSplit (Combinatorics.FiniteIndex.singletonBlockSplitEquiv ⋯) d.pairing",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The canonical external-support partition is respected by the ambient pairing.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Combinatorics.PairingOn.isSplit_of_vertex_reachable_closed",
-      "Combinatorics.VertexDiagram.EvenBlocks.vertexGraph_eq_ordered",
-      "SimpleGraph.mem_reachableSupport",
-      "SimpleGraph.reachableSupport_subset",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin (2 * r)) (S \\ T)),\n  (Combinatorics.VertexDiagram.Data.vertexGraph\n          (Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac)).reachableSupport\n      Sum.inl Sum.inr =\n    (Combinatorics.VertexDiagram.Data.vertexGraph ext).reachableSupport Sum.inl Sum.inr",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 7,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Assembly preserves exactly the interaction slots of the external piece that\nare connected to external vertices, independently of its vacuum-freeness.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SimpleGraph.mem_reachableSupport",
-      "SimpleGraph.reachableSupport_subset",
-      "SimpleGraph.reachable_sum_inl_iff"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {r E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (i : Fin (2 * (r * T.card + E)) ⊕ (_ : ↥(S \\ T)) × Fin (2 * r)),\n  Combinatorics.FiniteIndex.singletonBlockVertex ((Combinatorics.FiniteIndex.singletonBlockSplitEquiv h) i) =\n    (SecondQuantization.Common.supportVertexEquiv✝ h)\n      (Sum.map Combinatorics.FiniteIndex.singletonBlockVertex Sigma.fst i)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Splitting the leg coordinates commutes with the incidence map on both summands.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
-    ],
-    "dependencies": [
-      "Combinatorics.FiniteIndex.singletonBlockSplitEquiv_inr",
-      "Combinatorics.FiniteIndex.singletonBlockVertex_blockIndex",
-      "Combinatorics.FiniteIndex.singletonBlock_cases",
-      "Combinatorics.subsetSumSdiffEquiv_inl_apply"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {I : Type u_2} [inst_3 : TopologicalSpace I] [inst_4 : CompactSpace I] (X : C(I, H →L[ℂ] H)) (s : I),\n  (NormedSpace.exp X) s = NormedSpace.exp (X s)",
     "standardAxioms": [
@@ -309764,7 +309744,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields"
@@ -309772,68 +309752,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)\n  (n : ℕ),\n  intervalIntegral.MeasurableLocallyBounded\n      (SecondQuantization.Fermionic.bilinearObservableDysonIntegrand✝ ε β μ τ τ' g leftKernel rightKernel) ∧\n    intervalIntegral.orderedSimplexIntegral n β\n        (SecondQuantization.Fermionic.bilinearObservableDysonIntegrand✝ ε β μ τ τ' g leftKernel rightKernel) =\n      ∑ i,\n        ∑ j,\n          ∑ k,\n            ∑ l,\n              leftKernel i j * rightKernel k l *\n                SecondQuantization.Fermionic.sourceVertexDysonCoefficient ε β μ g\n                  (SecondQuantization.Fermionic.pairedObservableExternalLabels ((i, j), k, l))\n                  (SecondQuantization.Common.pairedExternalTimes τ τ') n",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The finite weighted four-field expansion supplies both the integrability\nof the composite integrand and its integrated coefficient.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.weightedPairedSourceDysonCoefficient_mul_partition_eq_trace",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.constantCoeff_weightedSourceDysonSeries"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.measurableLocallyBounded_sourceVertexDysonIntegrand",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_eq_four_fields",
-      "intervalIntegral.MeasurableLocallyBounded.finsetSum",
-      "intervalIntegral.MeasurableLocallyBounded.mul",
-      "intervalIntegral.measurableLocallyBounded_const",
-      "intervalIntegral.orderedSimplexIntegral_congr",
-      "intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded",
-      "intervalIntegral.orderedSimplexIntegral_smul"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.weightedPairedSourceDysonCoefficient_mul_partition_eq_trace",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.constantCoeff_weightedSourceDysonSeries"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -309937,7 +309858,7 @@
       "Combinatorics.stableEventOrder_two_zero",
       "SecondQuantization.Common.twoPointExternalTimes_one",
       "SecondQuantization.Common.twoPointExternalTimes_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand",
       "intervalIntegral.orderedSimplexIntegral_zero"
     ],
     "crossModuleDirectWrapper": false,
@@ -310205,6 +310126,64 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.weightedGroupedSourceCumulantSeries_pair_eq_covariance"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)\n  (n : ℕ),\n  intervalIntegral.orderedSimplexIntegral n β\n      (SecondQuantization.Fermionic.bilinearObservableDysonIntegrand✝ ε β μ τ τ' g leftKernel rightKernel) =\n    ∑ i,\n      ∑ j,\n        ∑ k,\n          ∑ l,\n            leftKernel i j * rightKernel k l *\n              SecondQuantization.Fermionic.sourceVertexDysonCoefficient ε β μ g\n                (SecondQuantization.Fermionic.pairedObservableExternalLabels ((i, j), k, l))\n                (SecondQuantization.Common.pairedExternalTimes τ τ') n",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Integrating the weighted four-field expansion gives the composite coefficient.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.weightedPairedSourceDysonCoefficient_mul_partition_eq_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.constantCoeff_weightedSourceDysonSeries"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.measurableLocallyBounded_sourceVertexDysonIntegrand",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_eq_four_fields",
+      "intervalIntegral.MeasurableLocallyBounded.mul",
+      "intervalIntegral.measurableLocallyBounded_const",
+      "intervalIntegral.orderedSimplexIntegral_congr",
+      "intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded",
+      "intervalIntegral.orderedSimplexIntegral_smul"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.weightedPairedSourceDysonCoefficient_mul_partition_eq_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.constantCoeff_weightedSourceDysonSeries"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -318732,7 +318711,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.measurableLocallyBounded_sourceVertexDysonIntegrand",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties"
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq"
     ],
     "dependencies": [
       "intervalIntegral.MeasurableLocallyBounded.add",
@@ -318742,7 +318721,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.measurableLocallyBounded_sourceVertexDysonIntegrand",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties"
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -318867,10 +318846,8 @@
     "dependents": [
       "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
       "SecondQuantization.Fermionic.measurableLocallyBounded_sourceVertexDysonIntegrand",
-      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
-      "SecondQuantization.Fermionic.weightedPairedSourceDysonCoefficient_mul_partition_eq_trace",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.measurableLocallyBounded_slotShuffleIntegrand",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand",
       "intervalIntegral.MeasurableLocallyBounded.finsetProd"
     ],
     "dependencies": [],
@@ -318879,13 +318856,11 @@
     "compiledConsumers": [
       "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
       "SecondQuantization.Fermionic.measurableLocallyBounded_sourceVertexDysonIntegrand",
-      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
-      "SecondQuantization.Fermionic.weightedPairedSourceDysonCoefficient_mul_partition_eq_trace",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.measurableLocallyBounded_slotShuffleIntegrand",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand",
       "intervalIntegral.MeasurableLocallyBounded.finsetProd"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -319193,9 +319168,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.measurableLocallyBounded_sourceVertexDysonIntegrand",
-      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
-      "SecondQuantization.Fermionic.weightedPairedSourceDysonCoefficient_mul_partition_eq_trace",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand",
       "intervalIntegral.MeasurableLocallyBounded.finsetProd",
       "intervalIntegral.MeasurableLocallyBounded.finsetSum"
     ],
@@ -319204,13 +319177,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.measurableLocallyBounded_sourceVertexDysonIntegrand",
-      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
-      "SecondQuantization.Fermionic.weightedPairedSourceDysonCoefficient_mul_partition_eq_trace",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand",
       "intervalIntegral.MeasurableLocallyBounded.finsetProd",
       "intervalIntegral.MeasurableLocallyBounded.finsetSum"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -319572,14 +319543,14 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.stableEventOrder_two_eq_cut",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut"
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.stableEventOrder_two_eq_cut",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut"
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -319706,11 +319677,9 @@
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_left",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_right",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle.0.Combinatorics.FamilySlotShuffle.sum_integral_eq_prod",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
       "intervalIntegral.orderedSimplexIntegral_cut_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut",
       "intervalIntegral.orderedSimplexTwoCutIntegral_eq_zero_of_lt"
     ],
     "dependencies": [],
@@ -319728,14 +319697,12 @@
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_left",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_right",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle.0.Combinatorics.FamilySlotShuffle.sum_integral_eq_prod",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
       "intervalIntegral.orderedSimplexIntegral_cut_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut",
       "intervalIntegral.orderedSimplexTwoCutIntegral_eq_zero_of_lt"
     ],
-    "compiledConsumerCount": 17,
+    "compiledConsumerCount": 15,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -319924,9 +319891,7 @@
     "directWrapperOf": null,
     "dependents": [
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexCutIntegral_lowerMask_eq_twoCut",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut",
       "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut",
       "intervalIntegral.orderedSimplexIntegral_twoCut_eq"
     ],
     "dependencies": [
@@ -319943,12 +319908,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexCutIntegral_lowerMask_eq_twoCut",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut",
       "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut",
       "intervalIntegral.orderedSimplexIntegral_twoCut_eq"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -319963,7 +319926,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ (n : ℕ) {c β : ℝ},\n  0 ≤ c →\n    c ≤ β →\n      ∀ (f : (Fin n → ℝ) → ℂ),\n        intervalIntegral.MeasurableLocallyBounded f →\n          intervalIntegral.orderedSimplexIntegral n β f =\n            ∑ k ∈ Finset.range (n + 1), intervalIntegral.orderedSimplexCutIntegral n k c β f",
     "standardAxioms": [
       "Classical.choice",
@@ -319975,7 +319938,10 @@
     "singleConsumerChain": [],
     "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -320012,24 +319978,14 @@
     "docString": "A single fixed-time cut decomposes an ordered-simplex integral into\nthe sum of its upper-block cardinality sectors. The full integrand may\ncouple the coordinates of both blocks.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut"
-    ],
+    "dependents": [],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.aboveCutCount_le",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.measurableLocallyBounded_cut",
-      "intervalIntegral.orderedSimplexIntegral_congr",
-      "intervalIntegral.orderedSimplexIntegral_cut_eq",
-      "intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded"
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut"
-    ],
-    "compiledConsumerCount": 2,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320045,7 +320001,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (n : ℕ) {c β : ℝ},\n  0 ≤ c →\n    c ≤ β →\n      ∀ (f : (Fin n → ℝ) → ℂ),\n        intervalIntegral.MeasurableLocallyBounded f →\n          ∀ (branch : ℕ → (Fin n → ℝ) → ℂ),\n            (∀ k ≤ n, intervalIntegral.MeasurableLocallyBounded (branch k)) →\n              (∀ (σ : Fin n → ℝ),\n                  StrictAnti σ →\n                    (∀ (i : Fin n), σ i < β) → f σ = branch (intervalIntegral.orderedSimplexAboveCutCount c σ) σ) →\n                intervalIntegral.orderedSimplexIntegral n β f =\n                  ∑ k ∈ Finset.range (n + 1), intervalIntegral.orderedSimplexCutIntegral n k c β (branch k)",
+    "statement": "∀ (n : ℕ) {c β : ℝ},\n  0 ≤ c →\n    c ≤ β →\n      ∀ (f : (Fin n → ℝ) → ℂ) (branch : ℕ → (Fin n → ℝ) → ℂ),\n        (∀ k ≤ n, intervalIntegral.MeasurableLocallyBounded (branch k)) →\n          (∀ (σ : Fin n → ℝ),\n              StrictAnti σ →\n                (∀ (i : Fin n), σ i < β) → f σ = branch (intervalIntegral.orderedSimplexAboveCutCount c σ) σ) →\n            intervalIntegral.orderedSimplexIntegral n β f =\n              ∑ k ∈ Finset.range (n + 1), intervalIntegral.orderedSimplexCutIntegral n k c β (branch k)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320053,19 +320009,10 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
-      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
-      "SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_single_eq_traceSeries_mul_inv"
-    ],
-    "singleCompiledConsumer": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -320093,16 +320040,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hf",
-        "index": 6,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hbranch",
-        "index": 8,
+        "index": 7,
         "implicit": false
       },
       {
@@ -320110,7 +320049,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "h",
-        "index": 9,
+        "index": 8,
         "implicit": false
       }
     ],
@@ -320119,19 +320058,23 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff"
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut"
     ],
     "dependencies": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.aboveCutCount_le",
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.measurableLocallyBounded_cut",
       "intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti",
       "intervalIntegral.orderedSimplexIntegral_cut_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut"
+      "intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff"
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320146,7 +320089,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ (n : ℕ) {c d β : ℝ},\n  0 ≤ c →\n    c ≤ d →\n      d ≤ β →\n        ∀ (f : (Fin n → ℝ) → ℂ),\n          intervalIntegral.MeasurableLocallyBounded f →\n            intervalIntegral.orderedSimplexIntegral n β f =\n              ∑ k ∈ Finset.range (n + 1),\n                ∑ m ∈ Finset.range (n - k + 1), intervalIntegral.orderedSimplexTwoCutIntegral n k m c d β f",
     "standardAxioms": [
       "Classical.choice",
@@ -320155,23 +320098,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq",
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
-      "SecondQuantization.Fermionic.weightedPairedSourceDysonCoefficient_mul_partition_eq_trace",
-      "SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_pair_eq_traceSeries_mul_inv",
-      "SecondQuantization.Fermionic.weightedGroupedSourceCumulantSeries_pair_eq_traceSeries",
-      "SecondQuantization.Fermionic.hasFPowerSeriesAt_weightedGroupedSourceCumulantSeries_pair",
-      "SecondQuantization.Fermionic.coeff_taylorSeries_integral_eq_weightedGroupedSourceCumulantSeries_pair",
-      "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse"
-    ],
-    "singleCompiledConsumer": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "terminal",
+      "priorityTerminal"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -320217,25 +320149,14 @@
     "docString": "The two fixed cuts decompose the full ordered simplex into its\nthree-interval sectors. The middle cardinality ranges from zero to the\nremaining order after choosing the upper cardinality.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq"
-    ],
+    "dependents": [],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.aboveCutCount_le",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.measurableLocallyBounded_cut",
-      "intervalIntegral.orderedSimplexAboveCutCount_antitone",
-      "intervalIntegral.orderedSimplexIntegral_congr",
-      "intervalIntegral.orderedSimplexIntegral_cut_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut",
-      "intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded",
-      "intervalIntegral.orderedSimplexIntegral_twoCut_eq"
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320251,7 +320172,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (n : ℕ) {c d β : ℝ},\n  0 ≤ c →\n    c ≤ d →\n      d ≤ β →\n        ∀ (f : (Fin n → ℝ) → ℂ),\n          intervalIntegral.MeasurableLocallyBounded f →\n            ∀ (branch : ℕ → ℕ → (Fin n → ℝ) → ℂ),\n              (∀ (k m : ℕ), k + m ≤ n → intervalIntegral.MeasurableLocallyBounded (branch k m)) →\n                (∀ (σ : Fin n → ℝ),\n                    StrictAnti σ →\n                      (∀ (i : Fin n), σ i < β) →\n                        f σ =\n                          branch (intervalIntegral.orderedSimplexAboveCutCount d σ)\n                            (intervalIntegral.orderedSimplexAboveCutCount c σ -\n                              intervalIntegral.orderedSimplexAboveCutCount d σ)\n                            σ) →\n                  intervalIntegral.orderedSimplexIntegral n β f =\n                    ∑ k ∈ Finset.range (n + 1),\n                      ∑ m ∈ Finset.range (n - k + 1),\n                        intervalIntegral.orderedSimplexTwoCutIntegral n k m c d β (branch k m)",
+    "statement": "∀ (n : ℕ) {c d β : ℝ},\n  0 ≤ c →\n    c ≤ d →\n      d ≤ β →\n        ∀ (f : (Fin n → ℝ) → ℂ) (branch : ℕ → ℕ → (Fin n → ℝ) → ℂ),\n          (∀ (k m : ℕ), k + m ≤ n → intervalIntegral.MeasurableLocallyBounded (branch k m)) →\n            (∀ (σ : Fin n → ℝ),\n                StrictAnti σ →\n                  (∀ (i : Fin n), σ i < β) →\n                    f σ =\n                      branch (intervalIntegral.orderedSimplexAboveCutCount d σ)\n                        (intervalIntegral.orderedSimplexAboveCutCount c σ -\n                          intervalIntegral.orderedSimplexAboveCutCount d σ)\n                        σ) →\n              intervalIntegral.orderedSimplexIntegral n β f =\n                ∑ k ∈ Finset.range (n + 1),\n                  ∑ m ∈ Finset.range (n - k + 1), intervalIntegral.orderedSimplexTwoCutIntegral n k m c d β (branch k m)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320260,12 +320181,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -320301,16 +320219,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hf",
-        "index": 8,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hbranch",
-        "index": 10,
+        "index": 9,
         "implicit": false
       },
       {
@@ -320318,7 +320228,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "h",
-        "index": 11,
+        "index": 10,
         "implicit": false
       }
     ],
@@ -320327,19 +320237,25 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff"
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut"
     ],
     "dependencies": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.aboveCutCount_le",
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.measurableLocallyBounded_cut",
+      "intervalIntegral.MeasurableLocallyBounded.finsetSum",
+      "intervalIntegral.orderedSimplexAboveCutCount_antitone",
       "intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut",
+      "intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded",
       "intervalIntegral.orderedSimplexIntegral_twoCut_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff"
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320457,9 +320373,9 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_sourceDysonCoefficient",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq",
       "intervalIntegral.orderedSimplexIntegral_finsetSum"
     ],
     "dependencies": [
@@ -320471,9 +320387,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_sourceDysonCoefficient",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq",
       "intervalIntegral.orderedSimplexIntegral_finsetSum"
     ],
     "compiledConsumerCount": 5,
@@ -320525,7 +320441,7 @@
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_left",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_right",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.dysonSequenceCoeff_cons",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedVacuum_dysonAmplitude_eq_orderedContribution"
     ],
     "dependencies": [
@@ -320543,7 +320459,7 @@
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_left",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_right",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.dysonSequenceCoeff_cons",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_properties",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedVacuum_dysonAmplitude_eq_orderedContribution"
     ],
     "compiledConsumerCount": 11,
@@ -320747,7 +320663,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut",
       "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq",
       "intervalIntegral.orderedSimplexTwoCutIntegral_eq_zero_of_lt"
     ],
@@ -320759,11 +320674,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut",
       "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq",
       "intervalIntegral.orderedSimplexTwoCutIntegral_eq_zero_of_lt"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

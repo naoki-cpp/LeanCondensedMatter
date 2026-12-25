@@ -1084,6 +1084,19 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VacuumDecomposition.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+        "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexDiagram.lean",
       "imports": [
@@ -1121,6 +1134,7 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph"
       ],
@@ -2798,10 +2812,10 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Vertex/BornDyson/RegulatorBoundary.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RegulatorBoundary",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.CurrentVertex",
-        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
       "externalImportCount": 2
     },
@@ -2811,8 +2825,7 @@
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundary",
         "LeanCondensedMatter.Models.MassiveDirac.TransportDomain",
-        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
       "externalImportCount": 5
     },
@@ -2822,8 +2835,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
-        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder"
       ],
       "externalImportCount": 4
     },
@@ -2837,8 +2849,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Damping",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.Rung",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryIntegral",
-        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
       "externalImportCount": 6
     },
@@ -3141,8 +3152,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral",
-        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
       "externalImportCount": 4
     },
@@ -3204,8 +3214,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialDenominator",
-        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
       "externalImportCount": 3
     },
@@ -3218,8 +3227,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningProvenance",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningIntegral",
-        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
       "externalImportCount": 4
     },
@@ -3392,8 +3400,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Green",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent",
-        "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+        "LeanCondensedMatter.Transport.Disorder.GaussianCrossed"
       ],
       "externalImportCount": 0
     },
@@ -5824,19 +5831,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VacuumDecomposition.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
-        "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
-        "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexDysonAmplitude.lean",
       "imports": [
@@ -5862,7 +5856,6 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexProduct"
       ],
@@ -6724,10 +6717,10 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedFields",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion",
