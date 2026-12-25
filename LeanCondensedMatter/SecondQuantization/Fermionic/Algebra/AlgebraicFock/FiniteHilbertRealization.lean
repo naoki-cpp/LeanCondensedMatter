@@ -190,8 +190,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 private theorem norm_finiteHilbertEquiv_one (b : Module.Basis Mode ℂ H) :
     ‖finiteHilbertEquiv b 1‖ = 1 := by
   rw [← exteriorBasis_empty b, finiteHilbertEquiv_exteriorBasis]
-  simpa only [Common.finiteHilbertOrthonormalBasis_apply] using
-    (Common.finiteHilbertOrthonormalBasis (Config := Occupation Mode)).orthonormal.1
+  exact (EuclideanSpace.basisFun (Occupation Mode) ℂ).orthonormal.1
       (∅ : Occupation Mode)
 
 private theorem inner_finiteHilbert_create (b : OrthonormalBasis Mode ℂ H)
@@ -297,7 +296,7 @@ abbrev finiteSecondQuantization :
     (EuclideanSpace ℂ Mode →L[ℂ] EuclideanSpace ℂ Mode) →L[ℂ]
       (Common.FiniteHilbertFock (Occupation Mode) →L[ℂ]
         Common.FiniteHilbertFock (Occupation Mode)) :=
-  finiteHilbertSecondQuantization (Common.finiteHilbertOrthonormalBasis (Config := Mode))
+  finiteHilbertSecondQuantization (EuclideanSpace.basisFun Mode ℂ)
 
 /-- Algebraic coordinate transport commutes with the canonical bounded second quantization. -/
 theorem finiteSecondQuantization_ofAlgebraic
@@ -305,7 +304,7 @@ theorem finiteSecondQuantization_ofAlgebraic
     finiteSecondQuantization (Common.finiteHilbertOperatorAlgEquiv A) =
       finiteHilbertOperatorAlgEquiv Finsupp.basisSingleOne (dGamma (Mode →₀ ℂ) A) := by
   let b₀ : Module.Basis Mode ℂ (Mode →₀ ℂ) := Finsupp.basisSingleOne
-  let b := Common.finiteHilbertOrthonormalBasis (Config := Mode)
+  let b := EuclideanSpace.basisFun Mode ℂ
   let j : (Mode →₀ ℂ) ≃ₗ[ℂ] EuclideanSpace ℂ Mode := Common.finiteHilbertFockEquiv
   let T := (Common.finiteHilbertOperatorAlgEquiv A).toLinearMap
   have hj (i : Mode) : j (b₀ i) = b.toBasis i :=

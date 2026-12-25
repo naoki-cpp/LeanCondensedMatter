@@ -479,13 +479,10 @@ private theorem peierlsConjugate_basisState (b : Module.Basis Mode ℂ (Site →
 omit [LinearOrder Mode] in
 private theorem inner_peierlsEnergyCoordinates (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (i j : Mode) :
-    inner ℂ (Common.finiteHilbertOrthonormalBasis i)
-        (peierlsEnergyCoordinates b X (Common.finiteHilbertOrthonormalBasis j)) =
+    inner ℂ (Common.finiteHilbertBasisState i)
+        (peierlsEnergyCoordinates b X (Common.finiteHilbertBasisState j)) =
       b.repr (X (b j)) i := by
-  change inner ℂ (Common.finiteHilbertBasisState i)
-    ((Common.finiteHilbertOperatorAlgEquiv (b.repr.conjAlgEquiv ℂ X))
-      (Common.finiteHilbertBasisState j)) = _
-  rw [Common.inner_finiteHilbertOperator_basisState]
+  rw [peierlsEnergyCoordinates, Common.inner_finiteHilbertOperator_basisState]
   exact congrArg (fun v : Mode →₀ ℂ => v i) (peierlsConjugate_basisState b X j)
 
 private theorem finiteSecondQuantization_peierlsEnergyCoordinates
@@ -503,10 +500,9 @@ private theorem peierlsEnergyCoordinates_apply_basis_of_eigenvalue
     (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ε : Mode → ℝ)
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i) (i : Mode) :
-    peierlsEnergyCoordinates b K (Common.finiteHilbertOrthonormalBasis i) =
-      (ε i : ℂ) • Common.finiteHilbertOrthonormalBasis i := by
-  rw [peierlsEnergyCoordinates, show Common.finiteHilbertOrthonormalBasis i =
-    Common.finiteHilbertBasisState i from rfl, Common.finiteHilbertOperator_basisState]
+    peierlsEnergyCoordinates b K (Common.finiteHilbertBasisState i) =
+      (ε i : ℂ) • Common.finiteHilbertBasisState i := by
+  rw [peierlsEnergyCoordinates, Common.finiteHilbertOperator_basisState]
   change Common.finiteHilbertFockEquiv (b.repr.conjAlgEquiv ℂ K (Common.basisState i)) = _
   rw [peierlsConjugate_basisState, hK, map_smul, b.repr_self, map_smul]
   exact congrArg ((ε i : ℂ) • ·) (Common.finiteHilbertFockEquiv_basisState i)
@@ -535,8 +531,8 @@ private theorem freePeierlsConductivityTable_eq_quadraticCoordinates
     let U := peierlsEnergyCoordinates b
     let f := Common.thermalOccupation .fermion (fun i => ε i - μ) β
     (⟨oneBodyLehmannTable ε f (U (J measured)) (U (J source)),
-      ∑ i, inner ℂ (Common.finiteHilbertOrthonormalBasis i)
-        (U C (Common.finiteHilbertOrthonormalBasis i)) * (f i : ℂ)⟩ :
+      ∑ i, inner ℂ (Common.finiteHilbertBasisState i)
+        (U C (Common.finiteHilbertBasisState i)) * (f i : ℂ)⟩ :
         QuantumTheory.Transport.FiniteConductivityTable Mode) =
       freePeierlsConductivityTable b geometry measured source K ε β μ q hbar := by
   intro J C U f
@@ -575,8 +571,8 @@ theorem finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable
   let C := oneParticleMixedDirectionalContact geometry one.hbar q K measured source
   have hH : many.hamiltonian.1 = AlgebraicFock.finiteSecondQuantization one.hamiltonian.1 :=
     hMany.trans (by rw [hOne]; exact (finiteSecondQuantization_peierlsEnergyCoordinates b K).symm)
-  have hdiag (i : Mode) : one.hamiltonian.1 (Common.finiteHilbertOrthonormalBasis i) =
-      (ε i : ℂ) • Common.finiteHilbertOrthonormalBasis i := by
+  have hdiag (i : Mode) : one.hamiltonian.1 (Common.finiteHilbertBasisState i) =
+      (ε i : ℂ) • Common.finiteHilbertBasisState i := by
     rw [hOne]
     exact peierlsEnergyCoordinates_apply_basis_of_eigenvalue b K ε hK i
   have h := finiteVolumeConductivity_finiteGrandCanonicalGibbs_eq_finiteTable vol one many
@@ -633,13 +629,13 @@ theorem tendsto_finiteWeightedSum_freePeierlsConductivity_sub_bastin
     (hMany s).trans (by rw [hOne]; exact
       (finiteSecondQuantization_peierlsEnergyCoordinates (b s) (K s)).symm)
   have he (s : Ω) (i : Mode) :
-      (one s).hamiltonian.1 (Common.finiteHilbertOrthonormalBasis i) =
-        (ε s i : ℂ) • Common.finiteHilbertOrthonormalBasis i := by
+      (one s).hamiltonian.1 (Common.finiteHilbertBasisState i) =
+        (ε s i : ℂ) • Common.finiteHilbertBasisState i := by
     rw [hOne]
     exact peierlsEnergyCoordinates_apply_basis_of_eigenvalue (b s) (K s) (ε s) (hK s) i
   have hblock (s : Ω) (i j₀ : Mode) (hg : ε s i = ε s j₀) :
-      inner ℂ (Common.finiteHilbertOrthonormalBasis i)
-        (j s measured (Common.finiteHilbertOrthonormalBasis j₀)) = 0 := by
+      inner ℂ (Common.finiteHilbertBasisState i)
+        (j s measured (Common.finiteHilbertBasisState j₀)) = 0 := by
     rw [show j s measured = peierlsEnergyCoordinates (b s)
       (LinearMap.oneParticleDirectionalCurrent geometry ((one s).hbar : ℂ) (q : ℂ)
         (K s) measured) from rfl, inner_peierlsEnergyCoordinates,
@@ -649,8 +645,8 @@ theorem tendsto_finiteWeightedSum_freePeierlsConductivity_sub_bastin
       let f := Common.thermalOccupation .fermion (fun i => ε s i - μ) β
       finiteLehmannTableResponse (one s).hbar 0 0
           (oneBodyLehmannTable (ε s) f (j s measured) (j s source)) +
-        ∑ i, inner ℂ (Common.finiteHilbertOrthonormalBasis i)
-          (c s (Common.finiteHilbertOrthonormalBasis i)) * (f i : ℂ) = 0 := by
+        ∑ i, inner ℂ (Common.finiteHilbertBasisState i)
+          (c s (Common.finiteHilbertBasisState i)) * (f i : ℂ) = 0 := by
     have h := freePeierlsConductivityTable_static_add_contact (b s) geometry measured source
       (K s) (ε s) β μ q (one s).hbar (one s).hbar_pos.ne' (hK s)
     dsimp only at h ⊢

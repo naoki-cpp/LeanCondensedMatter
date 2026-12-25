@@ -140,7 +140,6 @@
   ],
   "docs/examples/free-fermion-entropy.md": [
     "QuantumTheory.eigenbasisGibbsDensityOperator",
-    "Common.finiteHilbertBasis",
     "SecondQuantization.Fermionic.vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac",
     "QuantumTheory.Gibbs.EigenbasisEntropy",
     "SecondQuantization.Fermionic.Thermal.GrandCanonicalEntropy"

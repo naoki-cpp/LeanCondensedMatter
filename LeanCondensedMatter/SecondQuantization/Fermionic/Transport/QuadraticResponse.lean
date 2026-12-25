@@ -43,7 +43,7 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 local notation "OneBody" => EuclideanSpace ℂ Mode
 local notation "Fock" => Common.FiniteHilbertFock (Occupation Mode)
-local notation "basis" => (Common.finiteHilbertOrthonormalBasis (Config := Mode))
+local notation "basis" => (EuclideanSpace.basisFun Mode ℂ)
 
 /-- Spectral weights are mean occupations, not normalized one-particle probabilities. -/
 def oneBodyLehmannTable (ε n : Mode → ℝ) (A B : OneBody →L[ℂ] OneBody) :
@@ -63,7 +63,7 @@ theorem isStationary_finiteGrandCanonicalGibbsDensityOperator
     IsStationary (freePropagatorGroup many) (finiteGrandCanonicalGibbsDensityOperator ε β μ).toNormalizedFunctional := by
   apply isStationary_toNormalizedFunctional_of_commute_hamiltonian
   let E := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
-  let bF : HilbertBasis (Occupation Mode) ℂ Fock := Common.finiteHilbertBasis
+  let bF := (EuclideanSpace.basisFun (Occupation Mode) ℂ).toHilbertBasis
   obtain ⟨K, hK⟩ := Common.finiteHilbertOperatorAlgEquiv.surjective one.hamiltonian.1
   have hdiag : many.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv (freeHamiltonian ε) := by
     rw [hH, ← hK, finiteSecondQuantization_ofAlgebraic]
@@ -81,7 +81,8 @@ theorem isStationary_finiteGrandCanonicalGibbsDensityOperator
       exact heigen i
   have hamiltonian (n : Occupation Mode) :
       many.hamiltonian.1 (bF n) = (fermionEnergy ε n : ℂ) • bF n := by
-    simp only [hdiag, bF, Common.finiteHilbertBasis_apply, Common.finiteHilbertOperator_basisState,
+    simp only [hdiag, bF, OrthonormalBasis.coe_toHilbertBasis,
+      ← Common.finiteHilbertBasisState.eq_def, Common.finiteHilbertOperator_basisState,
       freeHamiltonian_basisState, map_smul, Common.finiteHilbertFockEquiv_basisState]
   change many.hamiltonian.1 * (finiteGrandCanonicalGibbsDensityOperator ε β μ).op =
     (finiteGrandCanonicalGibbsDensityOperator ε β μ).op * many.hamiltonian.1

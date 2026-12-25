@@ -56,7 +56,7 @@ noncomputable def finiteHoppingOneParticleFreeSystem
     apply ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr
     intro x y
     let j := AlgebraicFock.finiteHilbertOneParticleEmbedding
-      (Common.finiteHilbertOrthonormalBasis (Config := Site))
+      (EuclideanSpace.basisFun Site ℂ)
     have h := (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hA) (j x) (j y)
     change inner ℂ (finiteSecondQuantization A (j x)) (j y) =
       inner ℂ (j x) (finiteSecondQuantization A (j y)) at h
@@ -70,7 +70,7 @@ noncomputable def finiteHoppingOneParticleFreeSystem
 def oneParticleFockState (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1)) :
     ↥(Metric.sphere (0 : Common.FiniteHilbertFock (Occupation Site)) 1) :=
   ⟨AlgebraicFock.finiteHilbertOneParticleEmbedding
-      (Common.finiteHilbertOrthonormalBasis (Config := Site)) ψ.1,
+      (EuclideanSpace.basisFun Site ℂ) ψ.1,
     by simpa only [Metric.mem_sphere, dist_zero_right, LinearIsometry.norm_map] using
        norm_eq_of_mem_sphere ψ⟩
 
@@ -86,7 +86,7 @@ theorem isStationary_oneParticleFockState
         (oneParticleFockState (Site := Site) ψ)).toNormalizedFunctional := by
   apply isStationary_pure_of_eigenvector many _ energy
   let j := AlgebraicFock.finiteHilbertOneParticleEmbedding
-    (Common.finiteHilbertOrthonormalBasis (Config := Site))
+    (EuclideanSpace.basisFun Site ℂ)
   change many.hamiltonian.1 (j ψ.1) = (energy : ℂ) • j ψ.1
   rw [hH, finiteSecondQuantization_apply_oneParticle, hψ, map_smul]
 
@@ -111,7 +111,7 @@ theorem finiteSecondQuantization_heisenbergEvolution
     constructor <;> exact (RCLike.real_smul_eq_coe_smul (K := ℂ) s _).symm
   rw [(htime (-t)).1, (htime t).1, (htime (-t)).2, (htime t).2]
   simpa only [neg_smul, neg_neg] using
-    finiteSecondQuantization_exp_conjugate (b := Common.finiteHilbertOrthonormalBasis (Config := Site))
+    finiteSecondQuantization_exp_conjugate (b := EuclideanSpace.basisFun Site ℂ)
       (schrodingerGenerator one) A (-t)
 
 /-- The two-time commutator kernel restricts to the one-electron sector.
@@ -129,7 +129,7 @@ theorem commutatorSusceptibility_oneParticleFock
   rw [commutatorSusceptibility, commutatorSusceptibility, hhbar,
     ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar A t,
     ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar B s,
-    ← finiteSecondQuantization_lie (b := Common.finiteHilbertOrthonormalBasis (Config := Site))]
+    ← finiteSecondQuantization_lie (b := EuclideanSpace.basisFun Site ℂ)]
   simp only [DensityOperator.toNormalizedFunctional_apply, DensityOperator.expectation_pure]
   exact congrArg ((Complex.I / (one.hbar : ℂ)) * ·)
     (inner_finiteSecondQuantization_oneParticle _ ψ.1 ψ.1)

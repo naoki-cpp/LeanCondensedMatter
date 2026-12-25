@@ -97,7 +97,7 @@ theorem exists_unitary_sitePermutation
       ∀ x y : Site, W.conjStarAlgEquiv (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
         boundedOneBodyOperator (Finsupp.matrixUnit (p x) (p y)) := by
   let b₀ : Module.Basis Site ℂ (Site →₀ ℂ) := Finsupp.basisSingleOne
-  let b := Common.finiteHilbertOrthonormalBasis (Config := Site)
+  let b := EuclideanSpace.basisFun Site ℂ
   let j : (Site →₀ ℂ) ≃ₗ[ℂ] Common.FiniteHilbertFock Site :=
     Common.finiteHilbertFockEquiv
   let e := b.equiv b p

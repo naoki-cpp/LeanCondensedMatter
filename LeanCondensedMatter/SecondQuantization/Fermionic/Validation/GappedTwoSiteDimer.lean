@@ -98,10 +98,9 @@ private theorem inner_twoSiteDimerSiteState (i j : TwoSite) :
     inner ℂ (twoSiteDimerSiteState i) (twoSiteDimerSiteState j) =
       if i = j then 1 else 0 := by
   unfold twoSiteDimerSiteState
-  simpa using
+  simpa [Common.finiteHilbertBasisState] using
     (orthonormal_iff_ite.mp
-      (Common.finiteHilbertOrthonormalBasis
-        (Config := Occupation TwoSite)).orthonormal
+      (EuclideanSpace.basisFun (Occupation TwoSite) ℂ).orthonormal
       ({i} : Occupation TwoSite) ({j} : Occupation TwoSite))
 
 /-- Exact scalar Lehmann data for the gapped benchmark in its two-state energy basis. -/
