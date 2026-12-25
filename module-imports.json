@@ -350,8 +350,10 @@
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/AngularHarmonics.lean",
-      "imports": [],
-      "externalImportCount": 8
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.Character"
+      ],
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.Character",
@@ -771,7 +773,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/OrderedSimplex/Integral.lean",
       "imports": [],
-      "externalImportCount": 10
+      "externalImportCount": 11
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.OrderedSimplex",
@@ -1713,6 +1715,12 @@
       "externalImportCount": 3
     },
     {
+      "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpecialUnitary",
+      "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Matrix/SpecialUnitary.lean",
+      "imports": [],
+      "externalImportCount": 5
+    },
+    {
       "name": "LeanCondensedMatter.Math.LinearAlgebra",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra.lean",
       "imports": [
@@ -2148,6 +2156,7 @@
       "name": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Unbounded/UnitaryGenerator.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator",
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Adjoint"
       ],
       "externalImportCount": 12
@@ -2211,7 +2220,6 @@
       "name": "LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant",
       "sourceFile": "LeanCondensedMatter/Math/RingTheory/PowerSeries/Cumulant.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction",
@@ -2241,7 +2249,6 @@
       "name": "LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica",
       "sourceFile": "LeanCondensedMatter/Math/RingTheory/PowerSeries/Replica.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Replica",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction"
@@ -4258,7 +4265,6 @@
         "LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation",
-        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.RotationGenerator",
         "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative"
       ],
       "externalImportCount": 9
@@ -4270,21 +4276,15 @@
       "externalImportCount": 7
     },
     {
-      "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.RotationGenerator",
-      "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/RotationGenerator.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator"
-      ],
-      "externalImportCount": 2
-    },
-    {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/SpinHalf.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpecialUnitary",
         "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalfManyBody",
@@ -4301,7 +4301,6 @@
       "imports": [
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
-        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.RotationGenerator",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalfManyBody"
       ],
@@ -4479,8 +4478,10 @@
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Interface1D",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Evolution/Interface1D.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D",
-        "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative"
+        "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.UnitaryGenerator"
       ],
       "externalImportCount": 1
     },
@@ -4503,7 +4504,7 @@
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Interface1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.SelfAdjoint1D"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution",
@@ -4591,7 +4592,7 @@
         "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
         "LeanCondensedMatter.Math.Geometry.PlanarRotation",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
-        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.RotationGenerator"
+        "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative"
       ],
       "externalImportCount": 4
     },
@@ -4789,8 +4790,10 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/Free.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
         "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Unitary",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.UnitaryGenerator",
         "LeanCondensedMatter.QuantumTheory.Postulates"
       ],
       "externalImportCount": 4
@@ -4837,6 +4840,15 @@
       "externalImportCount": 5
     },
     {
+      "name": "LeanCondensedMatter.QuantumTheory.Dynamics.UnitaryGenerator",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/UnitaryGenerator.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.QuantumTheory.Dynamics",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics.lean",
       "imports": [
@@ -4849,7 +4861,8 @@
         "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Peierls",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Stationarity",
-        "LeanCondensedMatter.QuantumTheory.Dynamics.Unitary"
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Unitary",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.UnitaryGenerator"
       ],
       "externalImportCount": 0
     },

@@ -61,13 +61,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "intervalIntegral.orderedSimplexIntegral_succ_mul_succ_of_measurableLocallyBounded"
+      "intervalIntegral.orderedSimplexIntegral_succ_mul_succ_of_intervalIntegrable"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "intervalIntegral.orderedSimplexIntegral_succ_mul_succ_of_measurableLocallyBounded"
+      "intervalIntegral.orderedSimplexIntegral_succ_mul_succ_of_intervalIntegrable"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -1428,62 +1428,8 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
-    "statement": "∀ {E : Type u_1} {F : Type u_2} [inst : AddCommMonoid E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommMonoid F]\n  [inst_3 : _root_.Module ℂ F] (coefficients : AngularHarmonics.AngularHarmonicCoefficients E) (f : E →ₗ[ℂ] F) (θ : ℝ),\n  (coefficients.map f).eval θ = f (coefficients.eval θ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "AngularHarmonics.AngularHarmonicCoefficients.eval_map",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Linear maps commute with evaluation of the angular decomposition.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "InternalSpace.integral_polarPauliOperator_inPlane_sandwich",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polarPoint2D_eq_angularKernel_integral",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.eventually_weighted_annulus_fourier_current_le"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "InternalSpace.integral_polarPauliOperator_inPlane_sandwich",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polarPoint2D_eq_angularKernel_integral",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.eventually_weighted_annulus_fourier_current_le"
-    ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": true,
-    "statement": "∀ (tensor : Fin 2 → Fin 2 → ℂ) (angle : ℝ),\n  (AngularHarmonics.AngularHarmonicCoefficients.rotatedTensorXY tensor).eval angle =\n    ↑(Real.cos angle) ^ 2 * tensor 0 1 - ↑(Real.sin angle) ^ 2 * tensor 1 0 +\n      ↑(Real.cos angle) * ↑(Real.sin angle) * (tensor 0 0 - tensor 1 1)",
+    "statement": "∀ (tensor : Fin 2 → Fin 2 → ℂ) (angle : ℝ),\n  (AngularHarmonics.rotatedTensorXY tensor).fourier₂ angle =\n    ↑(Real.cos angle) ^ 2 * tensor 0 1 - ↑(Real.sin angle) ^ 2 * tensor 1 0 +\n      ↑(Real.cos angle) * ↑(Real.sin angle) * (tensor 0 0 - tensor 1 1)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1502,7 +1448,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "AngularHarmonics.AngularHarmonicCoefficients.eval_rotatedTensorXY",
+    "name": "AngularHarmonics.eval_rotatedTensorXY",
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
     "hypotheses": [],
     "externalAxioms": [],
@@ -1510,200 +1456,18 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [],
+    "dependencies": [
+      "Finsupp.cosMode_ofQuadratic_1",
+      "Finsupp.cosMode_ofQuadratic_2",
+      "Finsupp.fourier₂_eq",
+      "Finsupp.ofQuadratic_zero",
+      "Finsupp.sinMode_ofQuadratic_1",
+      "Finsupp.sinMode_ofQuadratic_2"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℂ E] [CompleteSpace E]\n  (coefficients : AngularHarmonics.AngularHarmonicCoefficients E),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, coefficients.eval θ = (2 * Real.pi) • coefficients.constant",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "AngularHarmonics.AngularHarmonicCoefficients.integral_eval",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics.3698191749._hygCtx._hyg.12",
-        "index": 3,
-        "implicit": true
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Ordinary full-angle integration of the canonical constant/first/second harmonic decomposition.\nAll nonconstant channels vanish.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "AngularHarmonics.AngularHarmonicCoefficients.intervalIntegral_weighted_integral_eval",
-      "InternalSpace.integral_polarPauliOperator_inPlane_sandwich",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
-      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "AngularHarmonics.AngularHarmonicCoefficients.intervalIntegral_weighted_integral_eval",
-      "InternalSpace.integral_polarPauliOperator_inPlane_sandwich",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
-      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
-    ],
-    "compiledConsumerCount": 5,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (a b : ℝ) (weight : ℝ → ℂ) (coefficients : ℝ → AngularHarmonics.AngularHarmonicCoefficients ℂ),\n  ∫ (radius : ℝ) in a..b, ∫ (angle : ℝ) in 0..2 * Real.pi, weight radius * (coefficients radius).eval angle =\n    ↑(2 * Real.pi) * ∫ (radius : ℝ) in a..b, weight radius * (coefficients radius).constant",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "AngularHarmonics.AngularHarmonicCoefficients.intervalIntegral_weighted_integral_eval",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace_of_regulated",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
-    ],
-    "retainedRationale": "Projects a radially weighted angular-harmonic expansion onto its constant mode inside the exact finite radial integral. This keeps the full-angle normalization and is not specific to a particular crossed-diagram kernel.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "AngularHarmonics.AngularHarmonicCoefficients.intervalIntegral_weighted_integral_eval",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Full angular projection inside an arbitrary weighted radial interval integral.\nOnly the constant harmonic survives, with no assumptions on the radial weight or\ncoefficients beyond those used by ordinary interval integration.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace"
-    ],
-    "dependencies": [
-      "AngularHarmonics.AngularHarmonicCoefficients.integral_eval"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (c : AngularHarmonics.AngularHarmonicCoefficients ℂ) (M : ℝ),\n  (∀ (θ : ℝ), ‖c.eval θ‖ ≤ M) →\n    ‖c.constant‖ + ‖c.firstCosine‖ + ‖c.firstSine‖ + 2 * ‖c.secondCosine‖ + ‖c.secondMixed‖ ≤ 9 * M",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "AngularHarmonics.AngularHarmonicCoefficients.norm_sum_le_of_eval",
-      "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.eventually_weighted_annulus_fourier_current_le",
-      "QuantumTheory.Models.MassiveDirac.eventually_small_exterior_weightedFourier_current_ordered"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "AngularHarmonics.AngularHarmonicCoefficients.norm_sum_le_of_eval",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 2,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "A uniform bound on the angular field controls all five coefficients. The\nmixed second harmonic uses the `sin θ cos θ` (not `sin 2θ`) convention.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1743,7 +1507,10 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "AngularHarmonics.integral_fourierSum",
       "AngularHarmonics.intervalAverage_mul_fourier_translate",
+      "Finsupp.fourier₂_eq",
+      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted",
       "QuantumTheory.Transport.circleCollision_fourier",
       "QuantumTheory.Transport.circleCollision_harmonic",
       "QuantumTheory.Transport.circleHarmonicRate_eq_fourierCoeffOn"
@@ -1752,12 +1519,15 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "AngularHarmonics.integral_fourierSum",
       "AngularHarmonics.intervalAverage_mul_fourier_translate",
+      "Finsupp.fourier₂_eq",
+      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted",
       "QuantumTheory.Transport.circleCollision_fourier",
       "QuantumTheory.Transport.circleCollision_harmonic",
       "QuantumTheory.Transport.circleHarmonicRate_eq_fourierCoeffOn"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2204,6 +1974,75 @@
         "evidence": "boundedSearch"
       }
     ]
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℂ E] [CompleteSpace E] (c : ℤ → E) (s : Finset ℤ),\n  0 ∈ s → ∫ (θ : ℝ) in 0..2 * Real.pi, ∑ k ∈ s, (fourier k) ↑θ • c k = (2 * Real.pi) • c 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.integral_fourierSum",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics.169048593._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hs",
+        "index": 6,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Orthogonality extracts the constant mode from any finite set containing zero.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "AngularHarmonics.intervalIntegral_weighted_fourierSum",
+      "Finsupp.integral_fourier₂"
+    ],
+    "dependencies": [
+      "AngularHarmonics.fourier_two_pi_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "AngularHarmonics.intervalIntegral_weighted_fourierSum",
+      "Finsupp.integral_fourier₂"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
   },
   {
     "terminal": false,
@@ -2755,6 +2594,141 @@
       "AngularHarmonics.intervalAverage_mul_cos_sq"
     ],
     "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (s : Finset ℤ),\n  0 ∈ s →\n    ∀ (a b : ℝ) (weight : ℝ → ℂ) (coefficients : ℝ → ℤ → ℂ),\n      ∫ (radius : ℝ) in a..b,\n          ∫ (angle : ℝ) in 0..2 * Real.pi, weight radius * ∑ k ∈ s, (fourier k) ↑angle • coefficients radius k =\n        ↑(2 * Real.pi) * ∫ (radius : ℝ) in a..b, weight radius * coefficients radius 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "AngularHarmonics.intervalIntegral_weighted_fourierSum",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace_of_regulated",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "retainedReaudit",
+      "consumerChain"
+    ],
+    "retainedRationale": "Projects a radially weighted angular-harmonic expansion onto its constant mode inside the exact finite radial integral. This keeps the full-angle normalization and is not specific to a particular crossed-diagram kernel.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.intervalIntegral_weighted_fourierSum",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hs",
+        "index": 1,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Full angular projection inside an arbitrary weighted radial interval integral.\nOnly the constant harmonic survives, with no assumptions on the radial weight or\ncoefficients beyond those used by ordinary interval integration.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace"
+    ],
+    "dependencies": [
+      "AngularHarmonics.integral_fourierSum"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (c : ℤ →₀ ℂ) (M : ℝ),\n  (∀ (θ : ℝ), ‖c.fourier₂ θ‖ ≤ M) →\n    ‖c 0‖ + ‖c.cosMode 1‖ + ‖c.sinMode 1‖ + 2 * ‖c.cosMode 2‖ + ‖2 * c.sinMode 2‖ ≤ 9 * M",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "AngularHarmonics.norm_sum_le_of_fourier₂",
+      "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.eventually_weighted_annulus_fourier_current_le",
+      "QuantumTheory.Models.MassiveDirac.eventually_small_exterior_weightedFourier_current_ordered"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.norm_sum_le_of_fourier₂",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 2,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A uniform bound controls the coefficients in the Cartesian expansion.\nThe factor two converts the second sine mode to its Cartesian coefficient.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le"
+    ],
+    "dependencies": [
+      "Finsupp.fourier₂_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8018,6 +7992,127 @@
     "reviewFindings": []
   },
   {
+    "terminal": true,
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  (D : Combinatorics.ConnectedDecomposition α) (w : {T : Finset α} → D.Object T → R)\n  (c : {T : Finset α} → D.ConnectedObject T → R),\n  (∀ {T : Finset α} (d : D.Object T), w d = ∏ B, c (((D.decompose T) d).snd B)) →\n    (Finpartition.cumulantFromMoment fun T => ∑ d, w d) = fun T => ∑ d, c d",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "retainedReaudit"
+    ],
+    "retainedRationale": "Möbius inversion extracts the connected sum from componentwise factorization over a commutative ring.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Combinatorics.ConnectedDecomposition.cumulantFromMoment_sum_eq_sum_connected",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 7,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Möbius inversion extracts the connected sums of a componentwise product.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Combinatorics.ConnectedDecomposition.sum_eq_momentFromCumulant",
+      "Finpartition.cumulantFromMoment_eq_of_moment_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {R : Type u_2} [inst_1 : CommSemiring R]\n  (D : Combinatorics.ConnectedDecomposition α) (S : Finset α) [inst_2 : Fintype (D.Object S)] (w : D.Object S → R)\n  (c : {T : Finset α} → D.ConnectedObject T → R),\n  (∀ (d : D.Object S), w d = ∏ B, c (((D.decompose S) d).snd B)) →\n    ∑ d, w d = Finpartition.momentFromCumulant (fun T => ∑ d, c d) S",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.ConnectedDecomposition.sum_eq_momentFromCumulant",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The sum of componentwise products is the moment of the connected sums.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.ConnectedDecomposition.cumulantFromMoment_sum_eq_sum_connected",
+      "Combinatorics.VertexDiagram.sum_eq_momentFromCumulant",
+      "Combinatorics.permutationSum_eq_momentFromCumulant"
+    ],
+    "dependencies": [
+      "Combinatorics.ConnectedDecomposition.sum_objectWeight_eq_weightedPartitionSum"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.ConnectedDecomposition.cumulantFromMoment_sum_eq_sum_connected",
+      "Combinatorics.VertexDiagram.sum_eq_momentFromCumulant",
+      "Combinatorics.permutationSum_eq_momentFromCumulant"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {R : Type u_2} [inst_1 : CommSemiring R]\n  (D : Combinatorics.ConnectedDecomposition α) (S : Finset α) [inst_2 : Fintype (D.Object S)]\n  (partitionWeight : (T : Finset α) → Finpartition T → R) (objectWeight : D.Object S → R)\n  (connectedWeight : {T : Finset α} → D.ConnectedObject T → R),\n  (∀ (d : D.Object S),\n      objectWeight d = partitionWeight S ((D.decompose S) d).fst * ∏ B, connectedWeight (((D.decompose S) d).snd B)) →\n    ∑ d, objectWeight d = Finpartition.weightedPartitionSum partitionWeight (fun T => ∑ d, connectedWeight d) S",
     "standardAxioms": [
@@ -8055,13 +8150,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant"
+      "Combinatorics.ConnectedDecomposition.sum_eq_momentFromCumulant"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant"
+      "Combinatorics.ConnectedDecomposition.sum_eq_momentFromCumulant"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -9179,7 +9274,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "intervalIntegral.MeasurableLocallyBounded.comp_finCoordinateSelection",
+      "intervalIntegral.MeasurableLocallyBounded.comp_continuous",
       "intervalIntegral.MeasurableLocallyBounded.finsetProd"
     ],
     "crossModuleDirectWrapper": false,
@@ -12137,171 +12232,6 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.Order.LegOrder.0.Combinatorics.fixedEventSlotEquiv_inl_val"
     ],
     "compiledConsumerCount": 5,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R]\n  {D : Combinatorics.ConnectedDecomposition α} (W : Combinatorics.MultiplicativeWeight D R),\n  W.connectedContribution ∅ = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.MultiplicativeWeight.connectedContribution_empty",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The connected contribution has zero constant term, as required by the SET construction.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.MultiplicativeWeight.cumulantFromMoment_objectMoment_eq_connectedContribution",
-      "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.MultiplicativeWeight.cumulantFromMoment_objectMoment_eq_connectedContribution",
-      "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  {D : Combinatorics.ConnectedDecomposition α} (W : Combinatorics.MultiplicativeWeight D R) {S : Finset α},\n  Finpartition.cumulantFromMoment W.objectMoment S = W.connectedContribution S",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Combinatorics.MultiplicativeWeight.cumulantFromMoment_objectMoment_eq_connectedContribution",
-      "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution",
-      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
-    ],
-    "retainedRationale": "generic connected-object Möbius-inversion identity under commutative-ring coefficients. The power-series cumulant bridge specializes this endpoint; inlining it into that analytic consumer would lose the statistics-independent combinatorial statement.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.MultiplicativeWeight.cumulantFromMoment_objectMoment_eq_connectedContribution",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The cumulant of the object moment is the connected-object contribution,\nincluding zero on the empty set.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution"
-    ],
-    "dependencies": [
-      "Combinatorics.MultiplicativeWeight.connectedContribution_empty",
-      "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant",
-      "Finpartition.cumulantFromMoment_eq_of_moment_eq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R]\n  {D : Combinatorics.ConnectedDecomposition α} (W : Combinatorics.MultiplicativeWeight D R) (S : Finset α),\n  W.objectMoment S = Finpartition.momentFromCumulant W.connectedContribution S",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Object weights form the moment transform of connected-object weights.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.MultiplicativeWeight.cumulantFromMoment_objectMoment_eq_connectedContribution",
-      "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution",
-      "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica",
-      "Combinatorics.permutationSum_eq_momentFromCumulant"
-    ],
-    "dependencies": [
-      "Combinatorics.ConnectedDecomposition.sum_objectWeight_eq_weightedPartitionSum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.MultiplicativeWeight.cumulantFromMoment_objectMoment_eq_connectedContribution",
-      "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution",
-      "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica",
-      "Combinatorics.permutationSum_eq_momentFromCumulant"
-    ],
-    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -21534,6 +21464,56 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} [inst : Fintype Label]\n  [inst_1 : (a : Label) → Fintype (Leg a)] {R : Type u_4} [inst_2 : AddCommMonoid R]\n  (w : {T : Finset α} → Combinatorics.VertexDiagram Leg T → R),\n  Combinatorics.VertexDiagram.connectedSum (fun {T} => w) ∅ = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.VertexDiagram.connectedSum_empty",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
+      "SecondQuantization.Fermionic.factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
+      "SecondQuantization.Fermionic.factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {V : Type u_4} {Labels : Type u_5} {K : Type u_6} {L : V → Type u_7} (e : K ≃ (v : V) × L v)\n  (d : Combinatorics.VertexDiagram.Data Labels fun x => L),\n  ((Combinatorics.VertexDiagram.fixedLegDataEquiv e) d).2.vertexGraph (Sigma.fst ∘ ⇑e) = d.vertexGraph",
     "standardAxioms": [
       "Classical.choice",
@@ -21617,56 +21597,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} [inst : DecidableEq α] [inst_1 : Fintype Label]\n  [inst_2 : (a : Label) → Fintype (Leg a)] {R : Type u_4} [inst_3 : CommSemiring R]\n  (W : Combinatorics.MultiplicativeWeight (Combinatorics.VertexDiagram.connectedDecomposition Leg) R) (S : Finset α),\n  W.objectMoment S = ∑ d, W.objectWeight d",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.VertexDiagram.objectMoment_eq_sum",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Compute the object moment using the native enumeration of labelled vertex diagrams.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
-      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
-      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -22122,6 +22052,67 @@
     "compiledConsumers": [
       "SecondQuantization.Common.orderedVertexIntegrand_eq_mul_prod_components",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentOrderedLegEquiv_strictMono"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} [inst : DecidableEq α] [inst_1 : Fintype Label]\n  [inst_2 : (a : Label) → Fintype (Leg a)] {R : Type u_4} [inst_3 : CommSemiring R]\n  (w : {T : Finset α} → Combinatorics.VertexDiagram Leg T → R),\n  (∀ {T : Finset α} (d : Combinatorics.VertexDiagram Leg T), w d = ∏ B, w (d.restrictComponent ⋯)) →\n    ∀ (S : Finset α),\n      ∑ d, w d = Finpartition.momentFromCumulant (Combinatorics.VertexDiagram.connectedSum fun {T} => w) S",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.VertexDiagram.sum_eq_momentFromCumulant",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Componentwise factorization identifies the diagram sum with the moment transform.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
+      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_momentFromCumulant"
+    ],
+    "dependencies": [
+      "Combinatorics.ConnectedDecomposition.sum_eq_momentFromCumulant"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
+      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_momentFromCumulant"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -23354,7 +23345,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommRing R] [inst_1 : Algebra ℚ R] {Z : PowerSeries R} {α : Type u_2} [inst_2 : DecidableEq α]\n  {D : Combinatorics.ConnectedDecomposition α} (W : Combinatorics.MultiplicativeWeight D R),\n  (∀ (T : Finset α), Z.egfCoeff T.card = W.objectMoment T) →\n    ∀ {s : Finset α}, ↑s.card.factorial * (PowerSeries.coeff s.card) Z.logOf = W.connectedContribution s",
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] [inst_1 : Algebra ℚ R] {Z : PowerSeries R} {α : Type u_2} [inst_2 : DecidableEq α]\n  (κ : Finset α → R),\n  κ ∅ = 0 →\n    (∀ (T : Finset α), Z.egfCoeff T.card = Finpartition.momentFromCumulant κ T) →\n      ∀ {s : Finset α}, ↑s.card.factorial * (PowerSeries.coeff s.card) Z.logOf = κ s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -23380,22 +23371,29 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
+        "name": "hκ",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
         "name": "hMoment",
         "index": 8,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "If the EGF coefficients are the object moments, the labelled connected contribution is\nthe EGF coefficient of the formal logarithm.",
+    "docString": "If the EGF coefficients are the moments of `κ`, the labelled connected contribution is\nthe EGF coefficient of the formal logarithm.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude"
     ],
     "dependencies": [
-      "Combinatorics.MultiplicativeWeight.cumulantFromMoment_objectMoment_eq_connectedContribution",
-      "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant",
       "Combinatorics.egfCoeff_logOf_eq_cumulantFromMoment",
+      "Finpartition.cumulantFromMoment_eq_of_moment_eq",
       "Finpartition.momentFromCumulant_empty"
     ],
     "crossModuleDirectWrapper": false,
@@ -23419,7 +23417,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : Field R] [inst_2 : CharZero R] {Z : PowerSeries R}\n  {D : Combinatorics.ConnectedDecomposition α} (W : Combinatorics.MultiplicativeWeight D R),\n  (∀ (T : Finset α), Z.egfCoeff T.card = W.objectMoment T) →\n    ∀ {s : Finset α}, ↑s.card.factorial * (PowerSeries.coeff s.card) Z.logOf = W.connectedContribution s",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : Field R] [inst_2 : CharZero R] {Z : PowerSeries R}\n  (κ : Finset α → R),\n  κ ∅ = 0 →\n    (∀ (T : Finset α), Z.egfCoeff T.card = Finpartition.momentFromCumulant κ T) →\n      ∀ {s : Finset α}, ↑s.card.factorial * (PowerSeries.coeff s.card) Z.logOf = κ s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -23453,6 +23451,14 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
+        "name": "hκ",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
         "name": "hMoment",
         "index": 8,
         "implicit": false
@@ -23466,8 +23472,6 @@
       "SecondQuantization.Fermionic.factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude"
     ],
     "dependencies": [
-      "Combinatorics.MultiplicativeWeight.connectedContribution_empty",
-      "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant",
       "Combinatorics.replicaCoeffPolynomial_eq_replicaPolynomial",
       "Finpartition.momentFromCumulant_empty",
       "Finpartition.replicaPolynomial_coeff_one",
@@ -25568,13 +25572,15 @@
     "hypotheses": [],
     "externalAxioms": [],
     "docString": "The arbitrary-`ζ` permutation sum is the moment transform of the single-cycle contribution.",
-    "directWrapperTargetModule": "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
-    "directWrapperOf": "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant"
+      "Combinatorics.ConnectedDecomposition.sum_eq_momentFromCumulant",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.kernelProduct_eq_prod_orbitBlocks",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.supported_wordLength_eq_sum_orbitFinpartitionOn"
     ],
-    "crossModuleDirectWrapper": true,
+    "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
@@ -28169,11 +28175,16 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "Combinatorics.transposition_wordLength_eq_sum_orbitFinpartition",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.supported_wordLength_eq_sum_orbitFinpartitionOn",
+      "Combinatorics.permutationSum_eq_momentFromCumulant"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "retainedReaudit"
+      "retainedReaudit",
+      "consumerChain"
     ],
     "retainedRationale": "Reflection length is the sum of `|B| - 1` over the canonical orbit blocks.",
     "retainedNeedsReview": true,
@@ -44505,17 +44516,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.MultiplicativeWeight.cumulantFromMoment_objectMoment_eq_connectedContribution",
-      "Combinatorics.egfCoeff_logOf_eq_cumulantFromMoment"
+      "Combinatorics.ConnectedDecomposition.cumulantFromMoment_sum_eq_sum_connected",
+      "Combinatorics.egfCoeff_logOf_eq_cumulantFromMoment",
+      "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.MultiplicativeWeight.cumulantFromMoment_objectMoment_eq_connectedContribution",
-      "Combinatorics.egfCoeff_logOf_eq_cumulantFromMoment"
+      "Combinatorics.ConnectedDecomposition.cumulantFromMoment_sum_eq_sum_connected",
+      "Combinatorics.egfCoeff_logOf_eq_cumulantFromMoment",
+      "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -50005,6 +50018,194 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {E : Type u_1} {F : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup F]\n  [inst_3 : _root_.Module ℂ F] (c : ℤ →₀ E) (f : E →ₗ[ℂ] F) (k : ℤ),\n  (Finsupp.mapRange ⇑f ⋯ c).cosMode k = f (c.cosMode k)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finsupp.cosMode_mapRange",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] (u : E) (a b : Fin 2 → E),\n  (Finsupp.ofQuadratic u a b).cosMode 1 = a 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finsupp.cosMode_ofQuadratic_1",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "AngularHarmonics.eval_rotatedTensorXY",
+      "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
+      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliScalarCoefficient",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliVectorCoefficient",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.continuous_weighted_polarPauliInPlaneHarmonics_entry",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "AngularHarmonics.eval_rotatedTensorXY",
+      "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
+      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliScalarCoefficient",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliVectorCoefficient",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.continuous_weighted_polarPauliInPlaneHarmonics_entry",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "compiledConsumerCount": 11,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] (u : E) (a b : Fin 2 → E),\n  (Finsupp.ofQuadratic u a b).cosMode 2 = a 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finsupp.cosMode_ofQuadratic_2",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "AngularHarmonics.eval_rotatedTensorXY",
+      "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
+      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliScalarCoefficient",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliVectorCoefficient",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.continuous_weighted_polarPauliInPlaneHarmonics_entry",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "AngularHarmonics.eval_rotatedTensorXY",
+      "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
+      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliScalarCoefficient",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliVectorCoefficient",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.continuous_weighted_polarPauliInPlaneHarmonics_entry",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "compiledConsumerCount": 11,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {R : Type u_1} {Config : Type u_2} [inst : CommSemiring R] (a : Config → R) (x : Config →₀ R) (c : Config),\n  ((Finsupp.diagonalOperator a) x) c = a c * x c",
     "standardAxioms": [
       "Classical.choice",
@@ -50516,6 +50717,126 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {E : Type u_1} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] (c : ℤ →₀ E) (θ : ℝ),\n  c.fourier₂ θ =\n    c 0 + ↑(Real.cos θ) • c.cosMode 1 + ↑(Real.sin θ) • c.sinMode 1 +\n        (↑(Real.cos θ) ^ 2 - ↑(Real.sin θ) ^ 2) • c.cosMode 2 +\n      (↑(Real.cos θ) * ↑(Real.sin θ)) • 2 • c.sinMode 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finsupp.fourier₂_eq",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Recover the Cartesian formula used in tensor and Pauli calculations.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "AngularHarmonics.eval_rotatedTensorXY",
+      "AngularHarmonics.norm_sum_le_of_fourier₂",
+      "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
+      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
+      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
+      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "dependencies": [
+      "AngularHarmonics.fourier_two_pi_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "AngularHarmonics.eval_rotatedTensorXY",
+      "AngularHarmonics.norm_sum_le_of_fourier₂",
+      "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
+      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
+      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
+      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "compiledConsumerCount": 9,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} {F : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup F]\n  [inst_3 : _root_.Module ℂ F] (c : ℤ →₀ E) (f : E →ₗ[ℂ] F) (θ : ℝ),\n  (Finsupp.mapRange ⇑f ⋯ c).fourier₂ θ = f (c.fourier₂ θ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finsupp.fourier₂_mapRange",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "InternalSpace.integral_polarPauliOperator_inPlane_sandwich",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polarPoint2D_eq_angularKernel_integral",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.eventually_weighted_annulus_fourier_current_le"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "InternalSpace.integral_polarPauliOperator_inPlane_sandwich",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polarPoint2D_eq_angularKernel_integral",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.eventually_weighted_annulus_fourier_current_le"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] {ι : Type u_4} [Finite ι] {F : 𝕜 → (ι →₀ 𝕜) →ₗ[𝕜] ι →₀ 𝕜}\n  {F' : (ι →₀ 𝕜) →ₗ[𝕜] ι →₀ 𝕜} {a : 𝕜},\n  (∀ (i j : ι), HasDerivAt (fun z => ((F z) (Finsupp.single j 1)) i) ((F' (Finsupp.single j 1)) i) a) →\n    HasAlgebraicDerivAt F F' a",
     "standardAxioms": [
       "Classical.choice",
@@ -50735,6 +51056,71 @@
       "SecondQuantization.Bosonic.summable_shiftedOccupationPowerProduct_boltzmannWeight"
     ],
     "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℂ E] [CompleteSpace E] (c : ℤ →₀ E),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, c.fourier₂ θ = (2 * Real.pi) • c 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finsupp.integral_fourier₂",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics.570408863._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "InternalSpace.integral_polarPauliOperator_inPlane_sandwich",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
+      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "dependencies": [
+      "AngularHarmonics.integral_fourierSum"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "InternalSpace.integral_polarPauliOperator_inPlane_sandwich",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
+      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -50978,6 +51364,250 @@
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord"
     ],
     "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] (u : E) (a b : Fin 2 → E),\n  (Finsupp.ofQuadratic u a b) 0 = u",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finsupp.ofQuadratic_zero",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "AngularHarmonics.eval_rotatedTensorXY",
+      "InternalSpace.integral_polarPauliOperator_inPlane_sandwich",
+      "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
+      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliScalarCoefficient",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliVectorCoefficient",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.continuous_weighted_polarPauliInPlaneHarmonics_entry",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "AngularHarmonics.eval_rotatedTensorXY",
+      "InternalSpace.integral_polarPauliOperator_inPlane_sandwich",
+      "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
+      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliScalarCoefficient",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliVectorCoefficient",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.continuous_weighted_polarPauliInPlaneHarmonics_entry",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "compiledConsumerCount": 13,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} {F : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup F]\n  [inst_3 : _root_.Module ℂ F] (c : ℤ →₀ E) (f : E →ₗ[ℂ] F) (k : ℤ),\n  (Finsupp.mapRange ⇑f ⋯ c).sinMode k = f (c.sinMode k)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finsupp.sinMode_mapRange",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] (u : E) (a b : Fin 2 → E),\n  (Finsupp.ofQuadratic u a b).sinMode 1 = b 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finsupp.sinMode_ofQuadratic_1",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "AngularHarmonics.eval_rotatedTensorXY",
+      "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
+      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "AngularHarmonics.eval_rotatedTensorXY",
+      "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
+      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "compiledConsumerCount": 7,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] (u : E) (a b : Fin 2 → E),\n  (Finsupp.ofQuadratic u a b).sinMode 2 = b 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finsupp.sinMode_ofQuadratic_2",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "AngularHarmonics.eval_rotatedTensorXY",
+      "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
+      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "AngularHarmonics.eval_rotatedTensorXY",
+      "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
+      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54522,8 +55152,9 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction_eq"
     ],
     "dependencies": [
-      "AngularHarmonics.AngularHarmonicCoefficients.eval_map",
-      "AngularHarmonics.AngularHarmonicCoefficients.integral_eval",
+      "Finsupp.fourier₂_mapRange",
+      "Finsupp.integral_fourier₂",
+      "Finsupp.ofQuadratic_zero",
       "InternalSpace.inPlanePauliOperator_eq_toEuclideanCLM",
       "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
       "Matrix.planarRotationBlock_mulVec_one",
@@ -54952,7 +55583,6 @@
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
       "QuantumTheory.Models.RashbaExchange.CollinearGrid.table_eigenframe",
-      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_eq",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
       "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector",
@@ -54979,7 +55609,6 @@
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
       "QuantumTheory.Models.RashbaExchange.CollinearGrid.table_eigenframe",
-      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_eq",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
       "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector",
@@ -54991,7 +55620,7 @@
       "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin",
       "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
     ],
-    "compiledConsumerCount": 20,
+    "compiledConsumerCount": 19,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -55820,7 +56449,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (aL bL dL aR bR dR : ℂ) (coefficients : Fin 2 → ℂ) (θ : ℝ),\n  InternalSpace.polarPauliMatrix aL bL dL θ *\n        (coefficients 0 • InternalSpace.pauliX + coefficients 1 • InternalSpace.pauliY) *\n      InternalSpace.polarPauliMatrix aR bR dR θ =\n    (InternalSpace.polarPauliInPlaneHarmonics aL bL dL aR bR dR coefficients).eval θ",
+    "statement": "∀ (aL bL dL aR bR dR : ℂ) (coefficients : Fin 2 → ℂ) (θ : ℝ),\n  InternalSpace.polarPauliMatrix aL bL dL θ *\n        (coefficients 0 • InternalSpace.pauliX + coefficients 1 • InternalSpace.pauliY) *\n      InternalSpace.polarPauliMatrix aR bR dR θ =\n    (InternalSpace.polarPauliInPlaneHarmonics aL bL dL aR bR dR coefficients).fourier₂ θ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -55849,6 +56478,12 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.eventually_weighted_annulus_fourier_current_le"
     ],
     "dependencies": [
+      "Finsupp.cosMode_ofQuadratic_1",
+      "Finsupp.cosMode_ofQuadratic_2",
+      "Finsupp.fourier₂_eq",
+      "Finsupp.ofQuadratic_zero",
+      "Finsupp.sinMode_ofQuadratic_1",
+      "Finsupp.sinMode_ofQuadratic_2",
       "InternalSpace.dotProduct_pauliAxis",
       "InternalSpace.pauliAffine_mul_pauliAffine",
       "InternalSpace.pauliCombination_eq_components"
@@ -56782,13 +57417,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "intervalIntegral.orderedSimplexIntegral_succ_mul_succ_of_measurableLocallyBounded"
+      "intervalIntegral.orderedSimplexIntegral_succ_mul_succ_of_intervalIntegrable"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "intervalIntegral.orderedSimplexIntegral_succ_mul_succ_of_measurableLocallyBounded"
+      "intervalIntegral.orderedSimplexIntegral_succ_mul_succ_of_intervalIntegrable"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -64299,7 +64934,7 @@
     "dependents": [
       "LinearPMap.norm_boundedEvolution_apply_sub_le",
       "LinearPMap.resolventApproximationEvolution_apply_hasDerivAt",
-      "QuantumTheory.LinearResponse.hamiltonian_eq_smul_deriv"
+      "QuantumTheory.LinearResponse.hamiltonian_eq_timeGenerator"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -64307,7 +64942,7 @@
     "compiledConsumers": [
       "LinearPMap.norm_boundedEvolution_apply_sub_le",
       "LinearPMap.resolventApproximationEvolution_apply_hasDerivAt",
-      "QuantumTheory.LinearResponse.hamiltonian_eq_smul_deriv"
+      "QuantumTheory.LinearResponse.hamiltonian_eq_timeGenerator"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -64705,7 +65340,7 @@
       "LinearPMap.resolventApproximationEvolution_zero",
       "LinearPMap.stoneEvolution_zero",
       "QuantumTheory.LinearResponse.freePropagator_zero",
-      "QuantumTheory.LinearResponse.hamiltonian_eq_smul_deriv"
+      "QuantumTheory.LinearResponse.hamiltonian_eq_timeGenerator"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -64716,7 +65351,7 @@
       "LinearPMap.resolventApproximationEvolution_zero",
       "LinearPMap.stoneEvolution_zero",
       "QuantumTheory.LinearResponse.freePropagator_zero",
-      "QuantumTheory.LinearResponse.hamiltonian_eq_smul_deriv"
+      "QuantumTheory.LinearResponse.hamiltonian_eq_timeGenerator"
     ],
     "compiledConsumerCount": 6,
     "axioms": [
@@ -77423,6 +78058,70 @@
     "reviewFindings": []
   },
   {
+    "terminal": true,
+    "statement": "∀ {A : Matrix (Fin 2) (Fin 2) ℂ},\n  A ∈ skewAdjoint (Matrix (Fin 2) (Fin 2) ℂ) → A.trace = 0 → NormedSpace.exp A ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Matrix.exp_mem_specialUnitaryGroup_fin_two",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpecialUnitary",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 1,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ht",
+        "index": 2,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A traceless two-dimensional generator preserves the alternating area form.\nSkew-adjointness additionally gives unitarity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": false,
     "statement": "∀ (G : Matrix (Fin 2) (Fin 2) ℝ),\n  G 0 1 = G 1 0 →\n    ((have A := !![0, 1; 1, 0];\n      A.transpose * G * A = G) ↔\n      G 0 0 = G 1 1)",
     "standardAxioms": [
@@ -87505,7 +88204,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {a ε : ℝ},\n  0 < a →\n    0 < ε →\n      ∀ᶠ (r : ℝ) in Filter.atTop,\n        ∀ (b θ : ℝ) (c : ℝ → AngularHarmonics.AngularHarmonicCoefficients ℂ) (density : ℝ → ℝ),\n          a ≤ b →\n            IntervalIntegrable density MeasureTheory.volume a b →\n              (∀ p ∈ Set.Ioc a b,\n                  p *\n                      (‖(c p).constant‖ + ‖(c p).firstCosine‖ + ‖(c p).firstSine‖ + 2 * ‖(c p).secondCosine‖ +\n                        ‖(c p).secondMixed‖) ≤\n                    density p) →\n                ‖∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierHarmonicKernel (c p) (p * r) θ‖ ≤\n                  ε * ∫ (p : ℝ) in a..b, density p",
+    "statement": "∀ {a ε : ℝ},\n  0 < a →\n    0 < ε →\n      ∀ᶠ (r : ℝ) in Filter.atTop,\n        ∀ (b θ : ℝ) (c : ℝ → ℤ →₀ ℂ) (density : ℝ → ℝ),\n          a ≤ b →\n            IntervalIntegrable density MeasureTheory.volume a b →\n              (∀ p ∈ Set.Ioc a b,\n                  p *\n                      (‖(c p) 0‖ + ‖(c p).cosMode 1‖ + ‖(c p).sinMode 1‖ + 2 * ‖(c p).cosMode 2‖ +\n                        ‖2 * (c p).sinMode 2‖) ≤\n                    density p) →\n                ‖∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierHarmonicKernel (c p) (p * r) θ‖ ≤\n                  ε * ∫ (p : ℝ) in a..b, density p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -87887,7 +88586,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (coefficients : AngularHarmonics.AngularHarmonicCoefficients ℂ) (z p : ℝ),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, ↑p * PolarRadialKernels.polarFourierRadialPhase z θ * coefficients.eval θ =\n    ↑p *\n      (PolarRadialKernels.polarFourierZerothAngularKernel z * coefficients.constant +\n          PolarRadialKernels.polarFourierFirstCosineAngularKernel z * coefficients.firstCosine +\n        PolarRadialKernels.polarFourierSecondCosineAngularKernel z * coefficients.secondCosine)",
+    "statement": "∀ (coefficients : ℤ →₀ ℂ) (z p : ℝ),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, ↑p * PolarRadialKernels.polarFourierRadialPhase z θ * coefficients.fourier₂ θ =\n    ↑p *\n      (PolarRadialKernels.polarFourierZerothAngularKernel z * coefficients 0 +\n          PolarRadialKernels.polarFourierFirstCosineAngularKernel z * coefficients.cosMode 1 +\n        PolarRadialKernels.polarFourierSecondCosineAngularKernel z * coefficients.cosMode 2)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -87916,6 +88615,7 @@
       "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted"
     ],
     "dependencies": [
+      "Finsupp.fourier₂_eq",
       "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core.0.PolarRadialKernels.integral_polarFourierRadialPhase_cosWeight_mul_sin_zero"
     ],
     "crossModuleDirectWrapper": false,
@@ -87939,7 +88639,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (coefficients : AngularHarmonics.AngularHarmonicCoefficients ℂ) (z p angle : ℝ),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, ↑p * PolarRadialKernels.polarFourierRadialPhase z (θ - angle) * coefficients.eval θ =\n    ↑p * PolarRadialKernels.polarFourierHarmonicKernel coefficients z angle",
+    "statement": "∀ (coefficients : ℤ →₀ ℂ) (z p angle : ℝ),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, ↑p * PolarRadialKernels.polarFourierRadialPhase z (θ - angle) * coefficients.fourier₂ θ =\n    ↑p * PolarRadialKernels.polarFourierHarmonicKernel coefficients z angle",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -87967,6 +88667,8 @@
       "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics"
     ],
     "dependencies": [
+      "AngularHarmonics.fourier_two_pi_apply",
+      "Finsupp.fourier₂_eq",
       "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients"
     ],
     "crossModuleDirectWrapper": false,
@@ -89044,7 +89746,13 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq"
     ],
     "dependencies": [
-      "AngularHarmonics.AngularHarmonicCoefficients.integral_eval"
+      "Finsupp.cosMode_ofQuadratic_1",
+      "Finsupp.cosMode_ofQuadratic_2",
+      "Finsupp.fourier₂_eq",
+      "Finsupp.integral_fourier₂",
+      "Finsupp.ofQuadratic_zero",
+      "Finsupp.sinMode_ofQuadratic_1",
+      "Finsupp.sinMode_ofQuadratic_2"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -91763,7 +92471,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {κ : ℝ} {potential : ℝ → ℝ} {hpotential : MeasureTheory.MemLp (fun x => ↑(potential x)) ⊤ MeasureTheory.volume}\n  (evolution : QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D κ potential hpotential)\n  (ψ : ↥QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D),\n  ↑(QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential) ψ =\n    (Complex.I * ↑evolution.hbar) • deriv (fun t => (evolution.propagator t) ↑ψ) 0",
+    "statement": "∀ {κ : ℝ} {potential : ℝ → ℝ} {hpotential : MeasureTheory.MemLp (fun x => ↑(potential x)) ⊤ MeasureTheory.volume}\n  (evolution : QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D κ potential hpotential)\n  (ψ : ↥QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D),\n  ↑(QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential) ψ =\n    evolution.hbar • ↑(LinearPMap.unitaryGroupGenerator evolution.propagatorGroup) ⟨↑ψ, ⋯⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -91782,7 +92490,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_smul_deriv",
+    "name": "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_timeGenerator",
     "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Interface1D",
     "hypotheses": [
       {
@@ -91801,6 +92509,7 @@
     "dependents": [],
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hbar_ne_zero",
+      "QuantumTheory.physicalGenerator_eq_hbar_smul_unitaryGroupGenerator",
       "QuantumTheory.smul_deriv_eq_of_schrodingerDerivative"
     ],
     "crossModuleDirectWrapper": false,
@@ -92021,13 +92730,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_smul_deriv"
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_timeGenerator"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_smul_deriv"
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_timeGenerator"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -98121,7 +98830,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E) (evaluate : V →ₗ[ℂ] ℝ × ℝ → ℂ) (ψ : V) (x : ℝ × ℝ)\n  (D : ℝ × ℝ →L[ℝ] ℂ) (ℏ : ℝ) (hψ : HasFDerivAt (evaluate ψ) D x),\n  (∀ (χ : V), evaluate ((X u) χ) x = ↑x.1 * evaluate χ x) →\n    (∀ (χ : V), evaluate ((X v) χ) x = ↑x.2 * evaluate χ x) →\n      evaluate ((P u) ψ) x = -Complex.I * ↑ℏ * D (1, 0) →\n        evaluate ((P v) ψ) x = -Complex.I * ↑ℏ * D (0, 1) →\n          QuantumTheory.orbitalAngularMomentum ℏ PlanarRotation.inverseAction (evaluate ψ) x ⋯ =\n            evaluate (((QuantumMechanics.SingleParticle.positionMomentumWedge X P) ![u, v]) ψ) x",
+    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E) (evaluate : V →ₗ[ℂ] ℝ × ℝ → ℂ) (ψ : V) (x : ℝ × ℝ)\n  (D : ℝ × ℝ →L[ℝ] ℂ) (ℏ : ℝ) (hψ : HasFDerivAt (evaluate ψ) D x),\n  (∀ (χ : V), evaluate ((X u) χ) x = ↑x.1 * evaluate χ x) →\n    (∀ (χ : V), evaluate ((X v) χ) x = ↑x.2 * evaluate χ x) →\n      evaluate ((P u) ψ) x = -Complex.I * ↑ℏ * D (1, 0) →\n        evaluate ((P v) ψ) x = -Complex.I * ↑ℏ * D (0, 1) →\n          QuantumTheory.physicalGenerator ℏ PlanarRotation.inverseAction (evaluate ψ) x ⋯ =\n            evaluate (((QuantumMechanics.SingleParticle.positionMomentumWedge X P) ![u, v]) ψ) x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -110972,7 +111681,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (x : H),\n  ↑system.hamiltonian x =\n    (Complex.I * ↑system.hbar) • deriv (fun t => (QuantumTheory.LinearResponse.freePropagator system t) x) 0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (x : H),\n  ↑system.hamiltonian x =\n    system.hbar • ↑(LinearPMap.unitaryGroupGenerator (QuantumTheory.LinearResponse.freePropagatorGroup system)) ⟨x, ⋯⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -110991,26 +111700,27 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.hamiltonian_eq_smul_deriv",
+    "name": "QuantumTheory.LinearResponse.hamiltonian_eq_timeGenerator",
     "module": "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.QuantumTheory.Dynamics.Free.3628751673._hygCtx._hyg.12",
+        "name": "inst._@.LeanCondensedMatter.QuantumTheory.Dynamics.Free.3210924728._hygCtx._hyg.12",
         "index": 3,
         "implicit": true
       }
     ],
     "externalAxioms": [],
-    "docString": "The Hamiltonian is the physical infinitesimal generator of time translations\non every vector, with the same definition as other continuous transformations.",
+    "docString": "The bounded Hamiltonian is the physical generator of the unitary time action.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
       "LinearPMap.boundedEvolution_apply_hasDerivAt",
       "LinearPMap.boundedEvolution_zero",
+      "QuantumTheory.physicalGenerator_eq_hbar_smul_unitaryGroupGenerator",
       "QuantumTheory.smul_deriv_eq_of_schrodingerDerivative"
     ],
     "crossModuleDirectWrapper": false,
@@ -125230,7 +125940,13 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornPolarGreenIntegralOfRegulator_eq"
     ],
     "dependencies": [
-      "AngularHarmonics.AngularHarmonicCoefficients.integral_eval",
+      "Finsupp.cosMode_ofQuadratic_1",
+      "Finsupp.cosMode_ofQuadratic_2",
+      "Finsupp.fourier₂_eq",
+      "Finsupp.integral_fourier₂",
+      "Finsupp.ofQuadratic_zero",
+      "Finsupp.sinMode_ofQuadratic_1",
+      "Finsupp.sinMode_ofQuadratic_2",
       "QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_polar_eq"
     ],
     "crossModuleDirectWrapper": false,
@@ -131509,6 +132225,9 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient_eq_radialKernel_integral"
     ],
     "dependencies": [
+      "Finsupp.cosMode_ofQuadratic_1",
+      "Finsupp.cosMode_ofQuadratic_2",
+      "Finsupp.ofQuadratic_zero",
       "InternalSpace.pauliScalarCoefficient_eq_entries"
     ],
     "crossModuleDirectWrapper": false,
@@ -131560,6 +132279,9 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral"
     ],
     "dependencies": [
+      "Finsupp.cosMode_ofQuadratic_1",
+      "Finsupp.cosMode_ofQuadratic_2",
+      "Finsupp.ofQuadratic_zero",
       "InternalSpace.pauliVectorCoefficient_one",
       "InternalSpace.pauliVectorCoefficient_pauliBasis"
     ],
@@ -133141,6 +133863,9 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_transverse_minors"
     ],
     "dependencies": [
+      "Finsupp.cosMode_ofQuadratic_1",
+      "Finsupp.cosMode_ofQuadratic_2",
+      "Finsupp.ofQuadratic_zero",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_neg",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_neg",
       "PolarRadialKernels.polarFourierZerothAngularKernel_neg",
@@ -133746,7 +134471,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq"
     ],
     "dependencies": [
-      "AngularHarmonics.AngularHarmonicCoefficients.eval_map",
+      "Finsupp.fourier₂_mapRange",
       "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix_polar_eq",
       "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics",
@@ -133884,6 +134609,8 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_radialAxis_eq"
     ],
     "dependencies": [
+      "Finsupp.cosMode_mapRange",
+      "Finsupp.sinMode_mapRange",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polarPoint2D_eq_angularKernel_integral"
     ],
     "crossModuleDirectWrapper": false,
@@ -133945,7 +134672,8 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace_of_regulated"
     ],
     "dependencies": [
-      "AngularHarmonics.AngularHarmonicCoefficients.intervalIntegral_weighted_integral_eval"
+      "AngularHarmonics.intervalIntegral_weighted_fourierSum",
+      "Finsupp.ofQuadratic_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -137305,7 +138033,15 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_radialAxis_eq"
     ],
     "dependencies": [
-      "AngularHarmonics.AngularHarmonicCoefficients.eval_map",
+      "Finsupp.cosMode_mapRange",
+      "Finsupp.cosMode_ofQuadratic_1",
+      "Finsupp.cosMode_ofQuadratic_2",
+      "Finsupp.fourier₂_eq",
+      "Finsupp.fourier₂_mapRange",
+      "Finsupp.ofQuadratic_zero",
+      "Finsupp.sinMode_mapRange",
+      "Finsupp.sinMode_ofQuadratic_1",
+      "Finsupp.sinMode_ofQuadratic_2",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix_polar_eq",
       "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics"
     ],
@@ -166993,10 +167729,10 @@
     ],
     "dependencies": [
       "InternalSpace.pauliBasis_anticommutator_pauliCombination",
-      "InternalSpace.pauliCombination_eq_components",
       "LinearMap.symmetrizedProduct_comm",
       "LinearMap.symmetrizedProduct_eq",
-      "LinearMap.symmetrizedProduct_one_right"
+      "LinearMap.symmetrizedProduct_one_right",
+      "QuantumTheory.SpinHalf.spinMatrix_eq_pauliForm"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -172001,7 +172737,8 @@
       "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin"
     ],
     "dependencies": [
-      "InternalSpace.pauliCombination_eq_components"
+      "InternalSpace.pauliCombination_eq_components",
+      "QuantumTheory.SpinHalf.spinMatrix_eq_pauliForm"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -172028,8 +172765,60 @@
     "reviewFindings": []
   },
   {
+    "terminal": false,
+    "statement": "∀ (ℏ : ℝ) (n : QuantumTheory.SpinHalf.SpinSpace),\n  (QuantumTheory.SpinHalf.spinMatrix ℏ) n =\n    ↑(ℏ / 2) •\n      InternalSpace.pauliCombination fun a => InternalSpace.pauliAxisComponent a ↑(n.ofLp 0) ↑(n.ofLp 1) ↑(n.ofLp 2)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.SpinHalf.spinMatrix_eq_pauliForm",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Pauli coordinates of the spin generator for any real component vector.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_eq",
+      "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinGenerator_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_eq",
+      "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": true,
-    "statement": "∀ (ℏ : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace) (speed : ℝ) (i j : Fin 2),\n  (↑speed • (QuantumTheory.SpinHalf.spinMatrix ℏ) component) i j =\n    (Complex.I * ↑ℏ) • deriv (fun t => QuantumTheory.SpinHalf.spinRotation component (t * speed) i j) 0",
+    "statement": "∀ (ℏ : ℝ) (n : QuantumTheory.SpinHalf.SpinSpace) (speed : ℝ),\n  ↑speed • (QuantumTheory.SpinHalf.spinMatrix ℏ) n =\n    (Complex.I * ↑ℏ) • deriv (fun t => ↑((QuantumTheory.SpinHalf.spinRotation n) (Multiplicative.ofAdd (speed * t)))) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -172052,13 +172841,11 @@
     "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "The spin observable is the physical generator of the spinor action,\nincluding arbitrary real angular speed.",
+    "docString": "At any real angular speed, the scaled derivative of the full spinor matrix\nis the corresponding multiple of the spin observable.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [
-      "QuantumTheory.smul_deriv_exp"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -172106,55 +172893,9 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "InternalSpace.pauliCombination_ofReal_isHermitian"
+      "InternalSpace.pauliCombination_ofReal_isHermitian",
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinGenerator_eq"
     ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (component : QuantumTheory.SpinHalf.SpinSpace) (t s : ℝ),\n  QuantumTheory.SpinHalf.spinRotation component (t + s) =\n    QuantumTheory.SpinHalf.spinRotation component t * QuantumTheory.SpinHalf.spinRotation component s",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.SpinHalf.spinRotation_add",
-    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The spinor action is a one-parameter group for every spin-space vector.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -185801,7 +186542,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (a ℏ ε : ℝ),\n  0 < a →\n    0 < ℏ →\n      0 < ε →\n        ∀ᶠ (R : ℝ) in Filter.atTop,\n          ∀ (P θ : ℝ) (f : ℝ → ℝ → ℂ) (d : ℝ → ℝ),\n            a ≤ P →\n              Continuous (Function.uncurry f) →\n                (∃ c, ∀ (p t : ℝ), f p t = (c p).eval t) →\n                  IntervalIntegrable (fun p => p * d p) MeasureTheory.volume a P →\n                    (∀ p ∈ Set.Ioc a P, ∀ (t : ℝ), ‖f p t‖ ≤ d p) →\n                      ‖QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ P f\n                              (PolarRadialKernels.polarPoint2D R θ) -\n                            QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ a f\n                              (PolarRadialKernels.polarPoint2D R θ)‖ ≤\n                        QuantumTheory.Transport.momentumMeasurePrefactor ℏ * (ε * ∫ (p : ℝ) in a..P, p * d p)",
+    "statement": "∀ (a ℏ ε : ℝ),\n  0 < a →\n    0 < ℏ →\n      0 < ε →\n        ∀ᶠ (R : ℝ) in Filter.atTop,\n          ∀ (P θ : ℝ) (f : ℝ → ℝ → ℂ) (d : ℝ → ℝ),\n            a ≤ P →\n              Continuous (Function.uncurry f) →\n                (∃ c, ∀ (p t : ℝ), f p t = (c p).fourier₂ t) →\n                  IntervalIntegrable (fun p => p * d p) MeasureTheory.volume a P →\n                    (∀ p ∈ Set.Ioc a P, ∀ (t : ℝ), ‖f p t‖ ≤ d p) →\n                      ‖QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ P f\n                              (PolarRadialKernels.polarPoint2D R θ) -\n                            QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ a f\n                              (PolarRadialKernels.polarPoint2D R θ)‖ ≤\n                        QuantumTheory.Transport.momentumMeasurePrefactor ℏ * (ε * ∫ (p : ℝ) in a..P, p * d p)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -185856,7 +186597,7 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.eventually_weighted_annulus_fourier_current_le"
     ],
     "dependencies": [
-      "AngularHarmonics.AngularHarmonicCoefficients.norm_sum_le_of_eval",
+      "AngularHarmonics.norm_sum_le_of_fourier₂",
       "PolarRadialKernels.eventually_norm_shell_harmonic_integral_le",
       "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted",
       "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics",
@@ -186030,7 +186771,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (hbar pMax radius angle : ℝ) (coefficients : ℝ → AngularHarmonics.AngularHarmonicCoefficients ℂ),\n  QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar pMax (fun p θ => (coefficients p).eval θ)\n      (PolarRadialKernels.polarPoint2D radius angle) =\n    ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n      ∫ (p : ℝ) in 0..pMax,\n        ↑p * PolarRadialKernels.polarFourierHarmonicKernel (coefficients p) (p * radius / hbar) angle",
+    "statement": "∀ (hbar pMax radius angle : ℝ) (coefficients : ℝ → ℤ →₀ ℂ),\n  QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar pMax (fun p θ => (coefficients p).fourier₂ θ)\n      (PolarRadialKernels.polarPoint2D radius angle) =\n    ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n      ∫ (p : ℝ) in 0..pMax,\n        ↑p * PolarRadialKernels.polarFourierHarmonicKernel (coefficients p) (p * radius / hbar) angle",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -202456,7 +203197,8 @@
     "dependents": [
       "QuantumTheory.smul_deriv_exp",
       "QuantumTheory.smul_deriv_phase",
-      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.hasDerivAt_cartesianRotation_entry"
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.hasDerivAt_cartesianRotation_entry",
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinRotation_derivative"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -202464,9 +203206,10 @@
     "compiledConsumers": [
       "QuantumTheory.smul_deriv_exp",
       "QuantumTheory.smul_deriv_phase",
-      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.hasDerivAt_cartesianRotation_entry"
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.hasDerivAt_cartesianRotation_entry",
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinRotation_derivative"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -204913,6 +205656,65 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H] (ℏ : ℝ)\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (x : ↥(LinearPMap.unitaryGroupGenerator U).domain),\n  QuantumTheory.physicalGenerator ℏ U id ↑x ⋯ = ℏ • ↑(LinearPMap.unitaryGroupGenerator U) x",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.physicalGenerator_eq_hbar_smul_unitaryGroupGenerator",
+    "module": "LeanCondensedMatter.QuantumTheory.Dynamics.UnitaryGenerator",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.QuantumTheory.Dynamics.UnitaryGenerator.3988797917._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "For a unitary action the pointwise generator on a differentiable vector is\nℏ times the Stone generator. The domain is independent of the value of ℏ.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_timeGenerator",
+      "QuantumTheory.LinearResponse.hamiltonian_eq_timeGenerator"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_timeGenerator",
+      "QuantumTheory.LinearResponse.hamiltonian_eq_timeGenerator"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "QuantumTheory.planarOrbitalMatrix = InternalSpace.pauliY",
     "standardAxioms": [
       "Classical.choice",
@@ -205890,8 +206692,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_smul_deriv",
-      "QuantumTheory.LinearResponse.hamiltonian_eq_smul_deriv",
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_timeGenerator",
+      "QuantumTheory.LinearResponse.hamiltonian_eq_timeGenerator",
       "QuantumTheory.lie_position_momentum_of_translationCovariance",
       "QuantumTheory.smul_deriv_phase"
     ],
@@ -205899,8 +206701,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_smul_deriv",
-      "QuantumTheory.LinearResponse.hamiltonian_eq_smul_deriv",
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_timeGenerator",
+      "QuantumTheory.LinearResponse.hamiltonian_eq_timeGenerator",
       "QuantumTheory.lie_position_momentum_of_translationCovariance",
       "QuantumTheory.smul_deriv_phase"
     ],
@@ -205953,7 +206755,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative",
       "QuantumTheory.cartesianOrbitalFunction_angularMomentum",
       "QuantumTheory.cartesianOrbitalQuadrupole_eq_generator"
     ],
@@ -205963,11 +206764,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative",
       "QuantumTheory.cartesianOrbitalFunction_angularMomentum",
       "QuantumTheory.cartesianOrbitalQuadrupole_eq_generator"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -206271,7 +207071,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {E : Type u_1} {W : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] [inst_2 : NormedAddCommGroup W]\n  [inst_3 : NormedSpace ℝ W] [inst_4 : NormedSpace ℂ W] (ℏ : ℝ) (ψ : E → W) (x v : E) (q : W)\n  (hψ : HasLineDerivAt ℝ ψ q x v),\n  (Complex.I * ↑ℏ) • (translationAlong (-v)).infinitesimalGenerator ψ x ⋯ = -(Complex.I * ↑ℏ) • q",
+    "statement": "∀ {E : Type u_1} {W : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] [inst_2 : NormedAddCommGroup W]\n  [inst_3 : NormedSpace ℝ W] [inst_4 : NormedSpace ℂ W] (ℏ : ℝ) (ψ : E → W) (x v : E) (q : W)\n  (hψ : HasLineDerivAt ℝ ψ q x v),\n  QuantumTheory.physicalGenerator ℏ (translationAlong (-v)) ψ x ⋯ = -(Complex.I * ↑ℏ) • q",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -216840,11 +217640,13 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Combinatorics.VertexDiagram.objectMoment_eq_sum",
+      "Combinatorics.VertexDiagram.connectedSum_empty",
+      "Combinatorics.VertexDiagram.sum_eq_momentFromCumulant",
       "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution",
       "SecondQuantization.Bosonic.coeff_grandCanonicalGibbsDysonSeries",
       "SecondQuantization.Bosonic.factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dysonThermalAmplitude",
       "SecondQuantization.Common.continuous_vertexTimeFactor",
+      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
       "intervalIntegral.Continuous.measurableLocallyBounded"
     ],
     "crossModuleDirectWrapper": false,
@@ -235473,7 +236275,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Bosonic.factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dysonThermalAmplitude",
-      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment"
+      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_momentFromCumulant"
     ],
     "dependencies": [
       "Combinatorics.VertexDiagram.vertexWeight_eq_prod_vertexLabel_order"
@@ -235482,7 +236284,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Bosonic.factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dysonThermalAmplitude",
-      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment"
+      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_momentFromCumulant"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -236583,7 +237385,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {α : Type u_1} {Label : Type u_2} {Field : Type u_3} {Leg : Label → Type u_4} [inst : (a : Label) → Fintype (Leg a)]\n  [inst_1 : (a : Label) → LinearOrder (Leg a)] [inst_2 : DecidableEq α] (g : Label → ℂ) (f : Label → ℝ → ℂ),\n  (∀ (q : Label), Continuous (f q)) →\n    ∀ (s : SecondQuantization.Common.Statistics),\n      (s = SecondQuantization.Common.Statistics.fermion → ∀ (a : Label), 2 ∣ Fintype.card (Leg a)) →\n        ∀ (field : (q : Label) → Leg q → ℝ → Field) (kernel : Field → Field → ℂ),\n          (∀ {T : Finset α} (e : Combinatorics.VertexDiagram Leg T) (order : Fin T.card ≃ ↥T),\n              intervalIntegral.MeasurableLocallyBounded\n                (SecondQuantization.Common.orderedDataPairingEvaluation s field kernel\n                  ((Combinatorics.VertexDiagram.orderedDataEquiv order) e))) →\n            ∀ {S : Finset α} (d : Combinatorics.VertexDiagram Leg S) (t : ℝ),\n              SecondQuantization.Common.vertexDysonAmplitude g f s field kernel d t =\n                ∏ B, SecondQuantization.Common.vertexDysonAmplitude g f s field kernel (d.restrictComponent ⋯) t",
     "standardAxioms": [
       "Classical.choice",
@@ -236632,7 +237434,10 @@
     "docString": "Integrated Dyson amplitudes factor for arbitrary bosonic valences, or for even fermionic\nvalences, under the stated regularity of the vertex and pairing factors.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
+      "SecondQuantization.Fermionic.wickDiagramAmplitude_eq_prod_components"
+    ],
     "dependencies": [
       "Combinatorics.VertexDiagram.pow_card_mul_vertexWeight_eq_prod_components",
       "Combinatorics.sum_order_orderedSimplexIntegral_eq_mul_prod_sum_familyOrders",
@@ -236643,9 +237448,12 @@
       "intervalIntegral.MeasurableLocallyBounded.mul"
     ],
     "crossModuleDirectWrapper": false,
-    "completedMention": true,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
+      "SecondQuantization.Fermionic.wickDiagramAmplitude_eq_prod_components"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -250287,7 +251095,7 @@
       "Combinatorics.sum_order_orderedSimplexIntegral_eq_mul_prod_sum_familyOrders",
       "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components",
       "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
-      "intervalIntegral.MeasurableLocallyBounded.comp_finCoordinateSelection"
+      "intervalIntegral.MeasurableLocallyBounded.comp_continuous"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -254789,7 +255597,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {Label : Type u_2} {Leg : Label → Type u_3}\n  [inst_2 : (q : Label) → Fintype (Leg q)] [inst_3 : (q : Label) → LinearOrder (Leg q)]\n  (legs : (q : Label) → Leg q → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ) {k : ℕ}\n  (x : Combinatorics.VertexDiagram.OrderedData Leg k),\n  Continuous (SecondQuantization.Fermionic.orderedVacuumPairingEvaluation legs ε β x)",
     "standardAxioms": [
       "Classical.choice",
@@ -254798,12 +255606,19 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleConsumerChain": [
+      "SecondQuantization.Fermionic.continuous_orderedVacuumPairingEvaluation",
+      "SecondQuantization.Fermionic.wickDiagramAmplitude_eq_prod_components",
+      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_momentFromCumulant",
+      "SecondQuantization.Fermionic.factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude",
+      "SecondQuantization.Fermionic.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude"
+    ],
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -254816,14 +255631,18 @@
     "docString": "Continuity of a fixed ordered vacuum datum in the vertex times.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Fermionic.wickDiagramAmplitude_eq_prod_components"
+    ],
     "dependencies": [
       "SecondQuantization.Fermionic.continuous_grandCanonicalTimedFieldPairingEvaluation"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.wickDiagramAmplitude_eq_prod_components"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -255275,7 +256094,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {Label : Type u_2} [inst_2 : Fintype Label]\n  {width : Label → ℕ} (heven : ∀ (a : Label), 2 ∣ width a)\n  (legs : (q : Label) → Fin (width q) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ)\n  (g : Label → ℂ) {N : ℕ} (S : Finset (Fin N)),\n  (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n            (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n              SecondQuantization.Fermionic.annihilate legs g)).normalizeByConstantCoeff.egfCoeff\n      S.card =\n    (SecondQuantization.Fermionic.wickDiagramMultiplicativeWeight heven legs ε β g).objectMoment S",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {Label : Type u_2} [inst_2 : Fintype Label]\n  {width : Label → ℕ},\n  (∀ (a : Label), 2 ∣ width a) →\n    ∀ (legs : (q : Label) → Fin (width q) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ)\n      (g : Label → ℂ) {N : ℕ} (S : Finset (Fin N)),\n      (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n                (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                  SecondQuantization.Fermionic.annihilate legs g)).normalizeByConstantCoeff.egfCoeff\n          S.card =\n        Finpartition.momentFromCumulant\n          (Combinatorics.VertexDiagram.connectedSum fun {T} d =>\n            SecondQuantization.Fermionic.wickDiagramAmplitude legs ε β g d)\n          S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -255283,27 +256102,22 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment",
-      "SecondQuantization.Fermionic.factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude",
-      "SecondQuantization.Fermionic.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment",
+    "name": "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_momentFromCumulant",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion",
     "hypotheses": [
       {
-        "usedByType": true,
+        "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "heven",
@@ -255312,16 +256126,17 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "The normalized fermionic Dyson partition-series moments are precisely the\nobject moments of the field-vertex Wick-diagram connected decomposition.",
+    "docString": "The normalized Dyson coefficients are the moments of the connected Wick sums.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude"
     ],
     "dependencies": [
-      "Combinatorics.VertexDiagram.objectMoment_eq_sum",
+      "Combinatorics.VertexDiagram.sum_eq_momentFromCumulant",
       "SecondQuantization.Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData",
-      "SecondQuantization.Fermionic.sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff"
+      "SecondQuantization.Fermionic.sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff",
+      "SecondQuantization.Fermionic.wickDiagramAmplitude_eq_prod_components"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -257040,8 +257855,9 @@
       "SecondQuantization.Fermionic.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude"
     ],
     "dependencies": [
+      "Combinatorics.VertexDiagram.connectedSum_empty",
       "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica",
-      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment"
+      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_momentFromCumulant"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -262751,7 +263567,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment",
+      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_momentFromCumulant",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.fixedSupportFiberSum_eq_cauchyFactor"
     ],
     "dependencies": [
@@ -262761,7 +263577,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment",
+      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_momentFromCumulant",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.fixedSupportFiberSum_eq_cauchyFactor"
     ],
     "compiledConsumerCount": 2,
@@ -264311,6 +265127,70 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_pair_eq_traceSeries_mul_inv"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {N : ℕ} {Label : Type u_2} {width : Label → ℕ},\n  (∀ (a : Label), 2 ∣ width a) →\n    ∀ (legs : (q : Label) → Fin (width q) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ)\n      (g : Label → ℂ) {S : Finset (Fin N)} (d : Combinatorics.VertexDiagram (fun q => Fin (width q)) S),\n      SecondQuantization.Fermionic.wickDiagramAmplitude legs ε β g d =\n        ∏ B, SecondQuantization.Fermionic.wickDiagramAmplitude legs ε β g (d.restrictComponent ⋯)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.wickDiagramAmplitude_eq_prod_components",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "heven",
+        "index": 6,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The Wick amplitude factors over connected components for even vertex arities.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_momentFromCumulant"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
+      "SecondQuantization.Fermionic.continuous_orderedVacuumPairingEvaluation",
+      "intervalIntegral.Continuous.measurableLocallyBounded"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_momentFromCumulant"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -272750,6 +273630,78 @@
     "reviewFindings": []
   },
   {
+    "terminal": false,
+    "statement": "∀ {n : ℕ} {R t : ℝ} {rest : Fin n → ℝ},\n  |t| ≤ R → (rest ∈ Set.Icc (fun x => -R) fun x => R) → Fin.cons t rest ∈ Set.Icc (fun x => -R) fun x => R",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral.0.intervalIntegral.finCons_mem_Icc",
+      "intervalIntegral.exists_norm_bound_orderedSimplexIntegral_boundary",
+      "intervalIntegral.MeasurableLocallyBounded.intervalIntegrable_orderedSimplexIntegral_boundary"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral.0.intervalIntegral.finCons_mem_Icc",
+    "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ht",
+        "index": 4,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 5,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "intervalIntegral.exists_norm_bound_orderedSimplexIntegral_boundary"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "intervalIntegral.exists_norm_bound_orderedSimplexIntegral_boundary"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": true,
     "statement": "∀ {X : Type u_1} [inst : MeasurableSpace X] (bound : X → ℝ) (F : X → ℝ → ℂ),\n  Measurable bound → Measurable (Function.uncurry F) → Measurable fun x => ∫ (t : ℝ) in 0..bound x, F x t",
     "standardAxioms": [
@@ -272815,7 +273767,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R C : ℝ},\n  0 ≤ C →\n    ∀ (n : ℕ) (β : ℝ) (f : (Fin n → ℝ) → ℂ),\n      |β| ≤ R →\n        (∀ x ∈ intervalIntegral.orderedSimplexTimeCube n R, ‖f x‖ ≤ C) →\n          ‖intervalIntegral.orderedSimplexIntegral n β f‖ ≤ C * R ^ n",
+    "statement": "∀ {R C : ℝ},\n  0 ≤ C →\n    ∀ (n : ℕ) (β : ℝ) (f : (Fin n → ℝ) → ℂ),\n      |β| ≤ R →\n        (∀ x ∈ Set.Icc (fun x => -R) fun x => R, ‖f x‖ ≤ C) →\n          ‖intervalIntegral.orderedSimplexIntegral n β f‖ ≤ C * R ^ n",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -272825,7 +273777,7 @@
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral.0.intervalIntegral.norm_orderedSimplexIntegral_le_of_cube_bound",
-      "intervalIntegral.MeasurableLocallyBounded.exists_norm_bound_orderedSimplexIntegral_boundary",
+      "intervalIntegral.exists_norm_bound_orderedSimplexIntegral_boundary",
       "intervalIntegral.MeasurableLocallyBounded.intervalIntegrable_orderedSimplexIntegral_boundary"
     ],
     "singleCompiledConsumer": true,
@@ -272871,13 +273823,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "intervalIntegral.MeasurableLocallyBounded.exists_norm_bound_orderedSimplexIntegral_boundary"
+      "intervalIntegral.exists_norm_bound_orderedSimplexIntegral_boundary"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "intervalIntegral.MeasurableLocallyBounded.exists_norm_bound_orderedSimplexIntegral_boundary"
+      "intervalIntegral.exists_norm_bound_orderedSimplexIntegral_boundary"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -276073,7 +277025,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {R : Type u_2} [inst_2 : CommMonoid R] (K : α → α → R)\n  {S : Finset α} (σ : Combinatorics.SupportedPerm✝ S),\n  ∏ i, K (↑i) (↑σ ↑i) = ∏ B, ∏ i, K (↑i) (↑(Combinatorics.restrictOrbitBlockConnected✝ σ B) ↑i)",
     "standardAxioms": [
       "Classical.choice",
@@ -276083,11 +277035,10 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -276100,14 +277051,18 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "Combinatorics.permutationSum_eq_momentFromCumulant"
+    ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockConnected_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "Combinatorics.permutationSum_eq_momentFromCumulant"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -276183,11 +277138,16 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitBlock_inter_card_sub_one_eq",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.supported_wordLength_eq_sum_orbitFinpartitionOn",
+      "Combinatorics.permutationSum_eq_momentFromCumulant"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer"
+      "singleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -276517,7 +277477,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {S : Finset α} (σ : Combinatorics.SupportedPerm✝ S),\n  (Combinatorics.transpositionGenerators α).wordLength ↑σ =\n    ∑ B ∈ (Combinatorics.orbitFinpartitionOn✝ S ↑σ).parts, (B.card - 1)",
     "standardAxioms": [
       "Classical.choice",
@@ -276527,11 +277487,10 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -276544,15 +277503,19 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "Combinatorics.permutationSum_eq_momentFromCumulant"
+    ],
     "dependencies": [
       "Combinatorics.transposition_wordLength_eq_sum_orbitFinpartition",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitBlock_inter_card_sub_one_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "Combinatorics.permutationSum_eq_momentFromCumulant"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -293715,7 +294678,7 @@
       "QuantumTheory.Models.MassiveDirac.eventually_small_exterior_weightedFourier_current_ordered"
     ],
     "dependencies": [
-      "AngularHarmonics.AngularHarmonicCoefficients.eval_map",
+      "Finsupp.fourier₂_mapRange",
       "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix_polar_eq",
@@ -296586,7 +297549,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {aL bL dL aR bR dR k0 k1 k2 : ℝ → ℂ} (coefficients : Fin 2 → ℂ) (i j : Fin 2),\n  Continuous aL →\n    Continuous bL →\n      Continuous dL →\n        Continuous aR →\n          Continuous bR →\n            Continuous dR →\n              Continuous k0 →\n                Continuous k1 →\n                  Continuous k2 →\n                    Continuous fun p =>\n                      have h :=\n                        InternalSpace.polarPauliInPlaneHarmonics (aL p) (bL p) (dL p) (aR p) (bR p) (dR p) coefficients;\n                      (↑p • (k0 p • h.constant + k1 p • h.firstCosine + k2 p • h.secondCosine)) i j",
+    "statement": "∀ {aL bL dL aR bR dR k0 k1 k2 : ℝ → ℂ} (coefficients : Fin 2 → ℂ) (i j : Fin 2),\n  Continuous aL →\n    Continuous bL →\n      Continuous dL →\n        Continuous aR →\n          Continuous bR →\n            Continuous dR →\n              Continuous k0 →\n                Continuous k1 →\n                  Continuous k2 →\n                    Continuous fun p =>\n                      have h :=\n                        InternalSpace.polarPauliInPlaneHarmonics (aL p) (bL p) (dL p) (aR p) (bR p) (dR p) coefficients;\n                      (↑p • (k0 p • h 0 + k1 p • h.cosMode 1 + k2 p • h.cosMode 2)) i j",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -296687,7 +297650,11 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "Finsupp.cosMode_ofQuadratic_1",
+      "Finsupp.cosMode_ofQuadratic_2",
+      "Finsupp.ofQuadratic_zero"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -296861,6 +297828,13 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polarPoint2D_sourceRotation"
     ],
     "dependencies": [
+      "Finsupp.cosMode_mapRange",
+      "Finsupp.cosMode_ofQuadratic_1",
+      "Finsupp.cosMode_ofQuadratic_2",
+      "Finsupp.ofQuadratic_zero",
+      "Finsupp.sinMode_mapRange",
+      "Finsupp.sinMode_ofQuadratic_1",
+      "Finsupp.sinMode_ofQuadratic_2",
       "InternalSpace.inPlaneSpinRotation_mul_inverse",
       "InternalSpace.inPlaneSpinRotation_pauliBasis"
     ],
@@ -305752,7 +306726,13 @@
       "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff"
     ],
     "dependencies": [
-      "AngularHarmonics.AngularHarmonicCoefficients.integral_eval",
+      "Finsupp.cosMode_ofQuadratic_1",
+      "Finsupp.cosMode_ofQuadratic_2",
+      "Finsupp.fourier₂_eq",
+      "Finsupp.integral_fourier₂",
+      "Finsupp.ofQuadratic_zero",
+      "Finsupp.sinMode_ofQuadratic_1",
+      "Finsupp.sinMode_ofQuadratic_2",
       "InternalSpace.pauliCombination_eq_components",
       "InternalSpace.pauliShiftMatrix_mul_closedInverse"
     ],
@@ -305965,6 +306945,110 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.cartesianAngularMomentum_eq"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (ℏ : ℝ) (n : QuantumTheory.SpinHalf.SpinSpace),\n  QuantumTheory.physicalGenerator ℏ (QuantumTheory.SpinHalf.spinRotation n) id 1 ⋯ =\n    (QuantumTheory.SpinHalf.pauliForm✝ ℏ) n",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinGenerator_eq",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.SpinHalf.spinMatrix_eq_pauliForm",
+      "QuantumTheory.SpinHalf.spinMatrix_isHermitian"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinRotation_derivative"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.SpinHalf.spinMatrix_eq_pauliForm",
+      "QuantumTheory.SpinHalf.spinMatrix_isHermitian"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (n : QuantumTheory.SpinHalf.SpinSpace),\n  HasDerivAt (fun t => (QuantumTheory.SpinHalf.spinRotation n) (Multiplicative.ofAdd t) • 1)\n    (QuantumTheory.SpinHalf.spinorGenerator✝ n) 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinRotation_derivative",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinGenerator_eq"
+    ],
+    "dependencies": [
+      "QuantumTheory.hasDerivAt_exp_orbit_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinGenerator_eq"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -319548,7 +320632,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} {f : (Fin n → ℝ) → ℂ}, Continuous f → intervalIntegral.MeasurableLocallyBounded f",
+    "statement": "∀ {X : Type u_1} [inst : TopologicalSpace X] [inst_1 : MeasurableSpace X] [OpensMeasurableSpace X] {f : X → ℂ},\n  Continuous f → intervalIntegral.MeasurableLocallyBounded f",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -319571,13 +320655,21 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral.2447088672._hygCtx._hyg.9",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
         "name": "hf",
-        "index": 2,
+        "index": 5,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "Every continuous finite-dimensional ordered-simplex integrand is measurably locally bounded.",
+    "docString": "Continuous functions are measurable and bounded on compact sets.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -319585,11 +320677,10 @@
       "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
       "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
       "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
+      "SecondQuantization.Fermionic.wickDiagramAmplitude_eq_prod_components",
       "intervalIntegral.orderedSimplexIntegral_finsetSum"
     ],
-    "dependencies": [
-      "intervalIntegral.measurableLocallyBounded_of_finite_continuous_selection"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -319597,9 +320688,10 @@
       "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
       "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
       "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
+      "SecondQuantization.Fermionic.wickDiagramAmplitude_eq_prod_components",
       "intervalIntegral.orderedSimplexIntegral_finsetSum"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -319615,7 +320707,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} {f g : (Fin n → ℝ) → ℂ},\n  intervalIntegral.MeasurableLocallyBounded f →\n    intervalIntegral.MeasurableLocallyBounded g → intervalIntegral.MeasurableLocallyBounded fun x => f x + g x",
+    "statement": "∀ {X : Type u_1} [inst : TopologicalSpace X] [inst_1 : MeasurableSpace X] {f g : X → ℂ},\n  intervalIntegral.MeasurableLocallyBounded f →\n    intervalIntegral.MeasurableLocallyBounded g → intervalIntegral.MeasurableLocallyBounded fun x => f x + g x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -319641,7 +320733,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hf",
-        "index": 3,
+        "index": 5,
         "implicit": false
       },
       {
@@ -319649,12 +320741,12 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hg",
-        "index": 4,
+        "index": 6,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "Measurable local boundedness is preserved by addition.",
+    "docString": "Sums preserve measurable local boundedness.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -319682,7 +320774,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m n : ℕ} {f : (Fin m → ℝ) → ℂ},\n  intervalIntegral.MeasurableLocallyBounded f →\n    ∀ (σ : Fin m → Fin n), intervalIntegral.MeasurableLocallyBounded fun τ => f fun i => τ (σ i)",
+    "statement": "∀ {X : Type u_1} [inst : TopologicalSpace X] [inst_1 : MeasurableSpace X] {f : X → ℂ} {Y : Type u_2}\n  [inst_2 : TopologicalSpace Y] [inst_3 : MeasurableSpace Y] [OpensMeasurableSpace Y] [BorelSpace X] {φ : Y → X},\n  intervalIntegral.MeasurableLocallyBounded f →\n    Continuous φ → intervalIntegral.MeasurableLocallyBounded fun y => f (φ y)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -319694,6 +320786,96 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "intervalIntegral.MeasurableLocallyBounded.comp_continuous",
+    "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral.3996177677._hygCtx._hyg.26",
+        "index": 7,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral.3996177677._hygCtx._hyg.29",
+        "index": 8,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hf",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hφ",
+        "index": 11,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Continuous changes of variables preserve bounds on compact sets.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.FamilySlotShuffleTo.measurableLocallyBounded_ambientIntegrand",
+      "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
+      "intervalIntegral.MeasurableLocallyBounded.comp_finCoordinateSelection",
+      "intervalIntegral.MeasurableLocallyBounded.finCons"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.FamilySlotShuffleTo.measurableLocallyBounded_ambientIntegrand",
+      "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
+      "intervalIntegral.MeasurableLocallyBounded.comp_finCoordinateSelection",
+      "intervalIntegral.MeasurableLocallyBounded.finCons"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {m n : ℕ} {f : (Fin m → ℝ) → ℂ},\n  intervalIntegral.MeasurableLocallyBounded f →\n    ∀ (σ : Fin m → Fin n), intervalIntegral.MeasurableLocallyBounded fun τ => f fun i => τ (σ i)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -319715,80 +320897,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.FamilySlotShuffleTo.measurableLocallyBounded_ambientIntegrand",
-      "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.measurableLocallyBounded_slotShuffleIntegrand"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.FamilySlotShuffleTo.measurableLocallyBounded_ambientIntegrand",
-      "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.measurableLocallyBounded_slotShuffleIntegrand"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {n : ℕ} {f : (Fin (n + 1) → ℝ) → ℂ},\n  intervalIntegral.MeasurableLocallyBounded f →\n    ∀ (β : ℝ),\n      ∃ D, 0 ≤ D ∧ ∀ t ∈ Set.uIcc 0 β, ‖intervalIntegral.orderedSimplexIntegral n t fun rest => f (Fin.cons t rest)‖ ≤ D",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "intervalIntegral.MeasurableLocallyBounded.exists_norm_bound_orderedSimplexIntegral_boundary",
-    "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hf",
-        "index": 2,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "A measurable locally bounded integrand gives a uniform bound for its recursively exposed\nordered-simplex boundary on every finite oriented interval.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "intervalIntegral.MeasurableLocallyBounded.intervalIntegrable_orderedSimplexIntegral_boundary"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral.0.intervalIntegral.norm_orderedSimplexIntegral_le_of_cube_bound",
-      "intervalIntegral.finCons_mem_orderedSimplexTimeCube"
+      "intervalIntegral.MeasurableLocallyBounded.comp_continuous"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "intervalIntegral.MeasurableLocallyBounded.intervalIntegrable_orderedSimplexIntegral_boundary"
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.measurableLocallyBounded_slotShuffleIntegrand"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -319818,7 +320935,7 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [],
-    "retainedRationale": "Fixing any outer time preserves cube bounds for the remaining coordinates even when the fixed time lies outside the smaller cube.",
+    "retainedRationale": "Fixing an outer time is a continuous change of variables and preserves boundedness on compact sets.",
     "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
@@ -319835,7 +320952,7 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "Fixing the outermost finite coordinate preserves measurable local boundedness.",
+    "docString": "Fixing one coordinate is a continuous change of variables.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -319844,7 +320961,7 @@
       "intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded"
     ],
     "dependencies": [
-      "intervalIntegral.finCons_mem_orderedSimplexTimeCube"
+      "intervalIntegral.MeasurableLocallyBounded.comp_continuous"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -319869,7 +320986,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {n : ℕ} (s : Finset ι) (f : ι → (Fin n → ℝ) → ℂ),\n  (∀ i ∈ s, intervalIntegral.MeasurableLocallyBounded (f i)) →\n    intervalIntegral.MeasurableLocallyBounded fun x => ∏ i ∈ s, f i x",
+    "statement": "∀ {X : Type u_1} [inst : TopologicalSpace X] [inst_1 : MeasurableSpace X] {ι : Type u_2} (s : Finset ι) (f : ι → X → ℂ),\n  (∀ i ∈ s, intervalIntegral.MeasurableLocallyBounded (f i)) →\n    intervalIntegral.MeasurableLocallyBounded fun x => ∏ i ∈ s, f i x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -319895,7 +321012,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hf",
-        "index": 4,
+        "index": 6,
         "implicit": false
       }
     ],
@@ -319931,7 +321048,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {n : ℕ} (s : Finset ι) (f : ι → (Fin n → ℝ) → ℂ),\n  (∀ i ∈ s, intervalIntegral.MeasurableLocallyBounded (f i)) →\n    intervalIntegral.MeasurableLocallyBounded fun x => ∑ i ∈ s, f i x",
+    "statement": "∀ {X : Type u_1} [inst : TopologicalSpace X] [inst_1 : MeasurableSpace X] {ι : Type u_2} (s : Finset ι) (f : ι → X → ℂ),\n  (∀ i ∈ s, intervalIntegral.MeasurableLocallyBounded (f i)) →\n    intervalIntegral.MeasurableLocallyBounded fun x => ∑ i ∈ s, f i x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -319955,7 +321072,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hf",
-        "index": 4,
+        "index": 6,
         "implicit": false
       }
     ],
@@ -320027,21 +321144,19 @@
     "directWrapperOf": null,
     "dependents": [
       "intervalIntegral.orderedSimplexIntegral_cut_eq",
-      "intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded",
-      "intervalIntegral.orderedSimplexIntegral_succ_mul_succ_of_measurableLocallyBounded"
+      "intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded"
     ],
     "dependencies": [
-      "intervalIntegral.MeasurableLocallyBounded.exists_norm_bound_orderedSimplexIntegral_boundary",
+      "intervalIntegral.exists_norm_bound_orderedSimplexIntegral_boundary",
       "intervalIntegral.measurable_orderedSimplexIntegral_of_measurable"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "intervalIntegral.orderedSimplexIntegral_cut_eq",
-      "intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded",
-      "intervalIntegral.orderedSimplexIntegral_succ_mul_succ_of_measurableLocallyBounded"
+      "intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320057,7 +321172,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} {f g : (Fin n → ℝ) → ℂ},\n  intervalIntegral.MeasurableLocallyBounded f →\n    intervalIntegral.MeasurableLocallyBounded g → intervalIntegral.MeasurableLocallyBounded fun x => f x * g x",
+    "statement": "∀ {X : Type u_1} [inst : TopologicalSpace X] [inst_1 : MeasurableSpace X] {f g : X → ℂ},\n  intervalIntegral.MeasurableLocallyBounded f →\n    intervalIntegral.MeasurableLocallyBounded g → intervalIntegral.MeasurableLocallyBounded fun x => f x * g x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320081,7 +321196,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hf",
-        "index": 3,
+        "index": 5,
         "implicit": false
       },
       {
@@ -320089,12 +321204,12 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hg",
-        "index": 4,
+        "index": 6,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "Measurable local boundedness is preserved by pointwise multiplication: the product of two\nuniform cube bounds bounds the product.",
+    "docString": "Products preserve measurable local boundedness.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -320197,7 +321312,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} {R S t : ℝ} {rest : Fin n → ℝ},\n  R ≤ S →\n    |t| ≤ S →\n      rest ∈ intervalIntegral.orderedSimplexTimeCube n R →\n        Fin.cons t rest ∈ intervalIntegral.orderedSimplexTimeCube (n + 1) S",
+    "statement": "∀ {n : ℕ} {f : (Fin (n + 1) → ℝ) → ℂ} (β : ℝ),\n  Bornology.IsBounded (f '' Set.Icc (fun x => -|β|) fun x => |β|) →\n    ∃ D, 0 ≤ D ∧ ∀ t ∈ Set.uIcc 0 β, ‖intervalIntegral.orderedSimplexIntegral n t fun rest => f (Fin.cons t rest)‖ ≤ D",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320206,57 +321321,45 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "intervalIntegral.finCons_mem_orderedSimplexTimeCube",
+    "name": "intervalIntegral.exists_norm_bound_orderedSimplexIntegral_boundary",
     "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
     "hypotheses": [
       {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hRS",
-        "index": 5,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "ht",
-        "index": 6,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hrest",
-        "index": 7,
+        "name": "hb",
+        "index": 3,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "Prepending one coordinate sends a smaller centered cube into a larger one whenever the\nnew coordinate also lies within the larger radius.",
+    "docString": "Only a bound on the compact box for this endpoint is needed here.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "intervalIntegral.MeasurableLocallyBounded.exists_norm_bound_orderedSimplexIntegral_boundary",
-      "intervalIntegral.MeasurableLocallyBounded.finCons"
+      "intervalIntegral.MeasurableLocallyBounded.intervalIntegrable_orderedSimplexIntegral_boundary"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral.0.intervalIntegral.finCons_mem_Icc",
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral.0.intervalIntegral.norm_orderedSimplexIntegral_le_of_cube_bound"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "intervalIntegral.MeasurableLocallyBounded.exists_norm_bound_orderedSimplexIntegral_boundary",
-      "intervalIntegral.MeasurableLocallyBounded.finCons"
+      "intervalIntegral.MeasurableLocallyBounded.intervalIntegrable_orderedSimplexIntegral_boundary"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320397,7 +321500,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} (c : ℂ), intervalIntegral.MeasurableLocallyBounded fun x => c",
+    "statement": "∀ {X : Type u_1} [inst : TopologicalSpace X] [inst_1 : MeasurableSpace X] (c : ℂ),\n  intervalIntegral.MeasurableLocallyBounded fun x => c",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320417,7 +321520,7 @@
     "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "Constants are measurably locally bounded.",
+    "docString": "Constants are measurable and bounded on compact sets.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -320451,7 +321554,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [Finite ι] {n : ℕ} (f : (Fin n → ℝ) → ℂ) (g : ι → (Fin n → ℝ) → ℂ),\n  Measurable f →\n    (∀ (i : ι), Continuous (g i)) → (∀ (x : Fin n → ℝ), ∃ i, f x = g i x) → intervalIntegral.MeasurableLocallyBounded f",
+    "statement": "∀ {X : Type u_1} [inst : TopologicalSpace X] [inst_1 : MeasurableSpace X] {ι : Type u_2} [Finite ι] (f : X → ℂ)\n  (g : ι → X → ℂ),\n  Measurable f →\n    (∀ (i : ι), Continuous (g i)) → (∀ (x : X), ∃ i, f x = g i x) → intervalIntegral.MeasurableLocallyBounded f",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320459,10 +321562,18 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleConsumerChain": [
+      "intervalIntegral.measurableLocallyBounded_of_finite_continuous_selection",
+      "intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature",
+      "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
+    ],
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -320474,8 +321585,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral.1835961039._hygCtx._hyg.3",
-        "index": 1,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral.1835961039._hygCtx._hyg.10",
+        "index": 4,
         "implicit": true
       },
       {
@@ -320483,7 +321594,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hf",
-        "index": 5,
+        "index": 7,
         "implicit": false
       },
       {
@@ -320491,7 +321602,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hg",
-        "index": 6,
+        "index": 8,
         "implicit": false
       },
       {
@@ -320499,26 +321610,24 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hselect",
-        "index": 7,
+        "index": 9,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "A globally measurable finite selection from continuous branches is measurably locally bounded.",
+    "docString": "A measurable selection from finitely many continuous branches is bounded on compacts.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "intervalIntegral.Continuous.measurableLocallyBounded",
       "intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "intervalIntegral.Continuous.measurableLocallyBounded",
       "intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -321797,7 +322906,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (m n : ℕ) (β : ℝ) (f : (Fin (m + 1) → ℝ) → ℂ) (g : (Fin (n + 1) → ℝ) → ℂ),\n  intervalIntegral.MeasurableLocallyBounded f →\n    intervalIntegral.MeasurableLocallyBounded g →\n      intervalIntegral.orderedSimplexIntegral (m + 1) β f * intervalIntegral.orderedSimplexIntegral (n + 1) β g =\n        ∫ (t : ℝ) in 0..β,\n          (intervalIntegral.orderedSimplexIntegral m t fun rest => f (Fin.cons t rest)) *\n              intervalIntegral.orderedSimplexIntegral (n + 1) t g +\n            intervalIntegral.orderedSimplexIntegral (m + 1) t f *\n              intervalIntegral.orderedSimplexIntegral n t fun rest => g (Fin.cons t rest)",
+    "statement": "∀ (m n : ℕ) (β : ℝ) (f : (Fin (m + 1) → ℝ) → ℂ) (g : (Fin (n + 1) → ℝ) → ℂ),\n  IntervalIntegrable (fun t => intervalIntegral.orderedSimplexIntegral m t fun rest => f (Fin.cons t rest))\n      MeasureTheory.volume 0 β →\n    IntervalIntegrable (fun t => intervalIntegral.orderedSimplexIntegral n t fun rest => g (Fin.cons t rest))\n        MeasureTheory.volume 0 β →\n      intervalIntegral.orderedSimplexIntegral (m + 1) β f * intervalIntegral.orderedSimplexIntegral (n + 1) β g =\n        ∫ (t : ℝ) in 0..β,\n          (intervalIntegral.orderedSimplexIntegral m t fun rest => f (Fin.cons t rest)) *\n              intervalIntegral.orderedSimplexIntegral (n + 1) t g +\n            intervalIntegral.orderedSimplexIntegral (m + 1) t f *\n              intervalIntegral.orderedSimplexIntegral n t fun rest => g (Fin.cons t rest)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -321816,14 +322925,14 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "intervalIntegral.orderedSimplexIntegral_succ_mul_succ_of_measurableLocallyBounded",
+    "name": "intervalIntegral.orderedSimplexIntegral_succ_mul_succ_of_intervalIntegrable",
     "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle",
     "hypotheses": [
       {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hf",
+        "name": "huInt",
         "index": 5,
         "implicit": false
       },
@@ -321831,20 +322940,19 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hg",
+        "name": "hvInt",
         "index": 6,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "Split a product of two positive-dimensional ordered-simplex integrals under measurable local\nboundedness, with no global continuity assumption on either raw integrand.",
+    "docString": "The product rule only requires integrability of the two outer boundary functions.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
       "AbsolutelyContinuousOnInterval.integral_eq_sub_of_ae_hasDerivAt",
-      "IntervalIntegrable.absolutelyContinuousOnInterval_primitive",
-      "intervalIntegral.MeasurableLocallyBounded.intervalIntegrable_orderedSimplexIntegral_boundary"
+      "IntervalIntegrable.absolutelyContinuousOnInterval_primitive"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
