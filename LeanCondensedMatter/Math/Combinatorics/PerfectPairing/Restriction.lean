@@ -425,7 +425,7 @@ theorem PairingOn.card_mod_two_eq_card_boundary {α : Type*} [Fintype α]
 theorem even_card_of_fixedPointFreeInvolution {α : Type*} [Fintype α]
     (p : Equiv.Perm α) (hp : Function.Involutive p) (hne : ∀ x, p x ≠ x) :
     Even (Fintype.card α) :=
-  (⟨p, hp, hne⟩ : PairingOn α).even_card
+  PairingOn.even_card ⟨p, hp, hne⟩
 
 /-- **A set of positions closed under `partner` has even size.** Its elements come in pairs, so it
 carries half as many pairs — the hypothesis a two-part splitting of the positions needs. -/
