@@ -48,7 +48,7 @@ theorem gibbsState_eq_finiteGrandCanonicalGibbsDensityOperator
     gibbsState H β = finiteGrandCanonicalGibbsDensityOperator ε β μ := by
   let ξ : Mode → ℝ := fun i => ε i - μ
   let L : One := K - (μ : ℂ) • LinearMap.id
-  let B : HilbertBasis (Occupation Mode) ℂ Fock := Common.finiteHilbertBasis
+  let B := (EuclideanSpace.basisFun (Occupation Mode) ℂ).toHilbertBasis
   have hξ (i : Mode) : L (b i) = (ξ i : ℂ) • b i := by
     change K (b i) - (μ : ℂ) • b i = _
     rw [hK, show (ξ i : ℂ) = (ε i : ℂ) - (μ : ℂ) from Complex.ofReal_sub _ _, sub_smul]
@@ -61,7 +61,8 @@ theorem gibbsState_eq_finiteGrandCanonicalGibbsDensityOperator
   let en := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
   have henergy (n : Occupation Mode) : (H.1 : Fock →ₗ[ℂ] Fock) (B n) = (en n : ℂ) • B n := by
     change H.1 (B n) = _
-    simp only [hdiag, B, Common.finiteHilbertBasis_apply, Common.finiteHilbertOperator_basisState,
+    simp only [hdiag, B, OrthonormalBasis.coe_toHilbertBasis,
+      ← Common.finiteHilbertBasisState.eq_def, Common.finiteHilbertOperator_basisState,
       freeHamiltonian_basisState, map_smul, Common.finiteHilbertFockEquiv_basisState, en,
       Common.grandCanonicalEnergy_eq_shifted]
     rfl

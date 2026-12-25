@@ -35,10 +35,12 @@ theorem finiteGibbsExpectation_eq_completed_of_algebraicCore
         (eigenbasisGibbsSummable_of_finite energy β)).expectation T := by
   rw [← completedOperator_eq_transport_of_algebraicCore A T hcore]
   refine eigenbasisGibbsDensityOperator_expectation_transport
-    completedHilbertBasis finiteHilbertBasis energy β (eigenbasisGibbsSummable_of_finite energy β)
+    completedHilbertBasis (EuclideanSpace.basisFun Config ℂ).toHilbertBasis energy β
+    (eigenbasisGibbsSummable_of_finite energy β)
     completedFiniteHilbertEquiv ?_ (finiteHilbertOperatorAlgEquiv A)
   intro n
-  rw [completedHilbertBasis_apply, finiteHilbertBasis_apply, completedFiniteHilbertEquiv_basisState]
+  simp only [completedHilbertBasis_apply, OrthonormalBasis.coe_toHilbertBasis,
+    completedFiniteHilbertEquiv_basisState, finiteHilbertBasisState]
 
 end
 end Common

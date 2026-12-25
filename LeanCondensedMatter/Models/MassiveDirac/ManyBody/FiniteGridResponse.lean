@@ -72,7 +72,7 @@ local notation "One" => EuclideanSpace ℂ Mode
 local notation "Fock" =>
   SecondQuantization.Common.FiniteHilbertFock (SecondQuantization.Fermionic.Occupation Mode)
 local notation "coordBasis" =>
-  (SecondQuantization.Common.finiteHilbertOrthonormalBasis (Config := Mode))
+  (EuclideanSpace.basisFun Mode ℂ)
 
 /-- Finite spectral data always exist for the very same disordered
 Hamiltonian, including repeated eigenvalues; there is no band gauge
@@ -114,8 +114,7 @@ private def quadraticSystem (one : BoundedFreeSystem One) : BoundedFreeSystem Fo
 
 private theorem repr_apply_basis (b : OrthonormalBasis Mode ℂ Spinor) (i : Mode) :
     b.repr (b i) = coordBasis i := by
-  rw [b.repr_self, SecondQuantization.Common.finiteHilbertOrthonormalBasis,
-    EuclideanSpace.basisFun_apply]
+  rw [b.repr_self, EuclideanSpace.basisFun_apply]
 
 private theorem energySystem_apply (b : OrthonormalBasis Mode ℂ Spinor) (H : Operator)
     (hH : IsSelfAdjoint H) (hbar : ℝ) (hhbar : 0 < hbar)

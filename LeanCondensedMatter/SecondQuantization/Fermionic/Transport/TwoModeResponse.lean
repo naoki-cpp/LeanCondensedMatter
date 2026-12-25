@@ -60,14 +60,15 @@ private def twoModeFockEigenbasisData (energy : Fin 2 → ℝ)
     (probability : Occupation (Fin 2) → ℝ) (hbar : ℝ) (hhbar : 0 < hbar)
     (hpos : ∀ n, 0 ≤ probability n) (hsum : HasSum probability 1) :
     EnergyEigenbasisLehmannData (twoModeFockSystem energy hbar hhbar) (Occupation (Fin 2)) where
-  basis := Common.finiteHilbertBasis
+  basis := (EuclideanSpace.basisFun (Occupation (Fin 2)) ℂ).toHilbertBasis
   energy := fermionEnergy energy
   probability := probability
   probability_nonneg := hpos
   probability_hasSum := hsum
   hamiltonian_apply_basis := by
     intro n
-    simp only [twoModeFockSystem, Common.finiteHilbertBasis_apply,
+    simp only [twoModeFockSystem, OrthonormalBasis.coe_toHilbertBasis,
+      ← Common.finiteHilbertBasisState.eq_def,
       Common.finiteHilbertOperator_basisState, freeHamiltonian_basisState, map_smul,
       Common.finiteHilbertFockEquiv_basisState]
 
@@ -86,7 +87,8 @@ private theorem twoModeFockLehmannTableResponse_eq_kubo
         (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex B)) omega eta := by
   simpa only [finiteLehmannTableResponse, finiteLehmannTableTransitionData,
     twoModeFockLehmannTable, eigenbasisTransitionData, twoModeFockEigenbasisData,
-    Common.finiteHilbertBasis_apply, Common.inner_finiteHilbertOperator_basisState,
+    OrthonormalBasis.coe_toHilbertBasis,
+    ← Common.finiteHilbertBasisState.eq_def, Common.inner_finiteHilbertOperator_basisState,
     twoModeFockSystem] using (adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum
       (twoModeFockSystem energy hbar hhbar)
       (twoModeFockEigenbasisData energy probability hbar hhbar hpos hsum)

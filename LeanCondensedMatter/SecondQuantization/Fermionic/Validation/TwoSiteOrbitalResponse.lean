@@ -48,7 +48,7 @@ noncomputable def orbitalFreeSystem (Δ hoppingStrength : ℝ) :
       OrbitalMatrix ≃⋆ₐ[ℂ] (OneParticleSpace →L[ℂ] OneParticleSpace))
     exact (hamiltonian_isHermitian Δ hoppingStrength).isSelfAdjoint
   have hstar : star (finiteSecondQuantization A) = finiteSecondQuantization (star A) :=
-    star_finiteHilbertOperator_dGamma (Common.finiteHilbertOrthonormalBasis (Config := Fin 4)) A
+    star_finiteHilbertOperator_dGamma (EuclideanSpace.basisFun (Fin 4) ℂ) A
   exact ⟨⟨finiteSecondQuantization A, by rw [isSelfAdjoint_iff, hstar, hA.star_eq]⟩, 1, by norm_num⟩
 
 /-- A concrete mixed orbital-flux / charge-source causal response channel.
@@ -74,7 +74,7 @@ theorem orbitalChargeResponseChannel_eq_bondTransport (t : ℝ) :
   unfold orbitalChargeResponseChannel
   rw [outgoingBondFlux_zero_eq_bondTransport, chargeBondSource_eq_bondTransport]
 
-private abbrev orbitalBasis := Common.finiteHilbertOrthonormalBasis (Config := Fin 4)
+private abbrev orbitalBasis := EuclideanSpace.basisFun (Fin 4) ℂ
 
 /-- On exterior degrees the one-particle sign acts on each occupied orbital.
 The definition is the existing unitary exterior lift, including vacuum. -/

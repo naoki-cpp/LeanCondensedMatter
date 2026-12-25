@@ -14,7 +14,7 @@ This is not the sharp-particle-number canonical ensemble. The physical Hamiltoni
 remains `H`; `K = H - μN` determines the equilibrium weights, not the real-time generator.
 
 Apply the [Gibbs entropy identity](../../LeanCondensedMatter/QuantumTheory/Gibbs/EigenbasisEntropy.lean)
-to `QuantumTheory.eigenbasisGibbsDensityOperator` with `Common.finiteHilbertBasis`
+to `QuantumTheory.eigenbasisGibbsDensityOperator` with `(EuclideanSpace.basisFun (Occupation Mode) ℂ).toHilbertBasis`
 and `Common.grandCanonicalEnergy ε μ`:
 
 ```text

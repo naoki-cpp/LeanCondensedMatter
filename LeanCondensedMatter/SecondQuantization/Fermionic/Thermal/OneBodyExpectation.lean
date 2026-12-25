@@ -34,7 +34,8 @@ variable {Mode : Type*} [Fintype Mode]
 energy `E − μN` (Dereziński, arXiv:math-ph/0511030, Eq. (96)). -/
 def finiteGrandCanonicalGibbsDensityOperator (ε : Mode → ℝ) (β μ : ℝ) :
     QuantumTheory.DensityOperator (Common.FiniteHilbertFock (Occupation Mode)) :=
-  QuantumTheory.eigenbasisGibbsDensityOperator Common.finiteHilbertBasis
+  QuantumTheory.eigenbasisGibbsDensityOperator
+    (EuclideanSpace.basisFun (Occupation Mode) ℂ).toHilbertBasis
     (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
     (QuantumTheory.eigenbasisGibbsSummable_of_finite _ _)
 
@@ -74,15 +75,15 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
     [LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)
     (A : EuclideanSpace ℂ Mode →L[ℂ] EuclideanSpace ℂ Mode) :
     (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation (finiteSecondQuantization A) =
-      ∑ i, inner ℂ (Common.finiteHilbertOrthonormalBasis i)
-        (A (Common.finiteHilbertOrthonormalBasis i)) *
+      ∑ i, inner ℂ (Common.finiteHilbertBasisState i)
+        (A (Common.finiteHilbertBasisState i)) *
         (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) := by
   obtain ⟨B, rfl⟩ := Common.finiteHilbertOperatorAlgEquiv.surjective A
   rw [finiteSecondQuantization_ofAlgebraic]
   change (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation
     (AlgebraicFock.finiteHilbertDgamma Finsupp.basisSingleOne B) = _
   rw [finiteHilbertDgamma_eq_occupationDgamma _ _]
-  simp only [Common.finiteHilbertOrthonormalBasis_apply, Common.inner_finiteHilbertOperator_basisState]
+  simp only [Common.inner_finiteHilbertOperator_basisState]
   change Common.finiteGibbsExpectation
     (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β _ = _
   rw [funext (Common.grandCanonicalEnergy_eq_shifted (Config := Occupation Mode) ε μ)]

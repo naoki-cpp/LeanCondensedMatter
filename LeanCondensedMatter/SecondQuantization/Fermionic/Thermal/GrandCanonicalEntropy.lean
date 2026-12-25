@@ -82,7 +82,7 @@ theorem vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac
     (ε : Mode → ℝ) (β μ : ℝ) :
     (vonNeumannEntropy
       (eigenbasisGibbsDensityOperator
-        (Common.finiteHilbertBasis (Config := Occupation Mode))
+        (EuclideanSpace.basisFun (Occupation Mode) ℂ).toHilbertBasis
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
         (eigenbasisGibbsSummable_of_finite
           (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β))).toReal =
@@ -92,7 +92,7 @@ theorem vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac
   have hΞ : eigenbasisPartitionFunction K β = ∏ i, (1 + Real.exp (-β * (ε i - μ))) :=
     grandCanonicalPartitionFunction_eq_prod ε β μ
   rw [(vonNeumannEntropy_eigenbasisGibbsDensityOperator
-    (Common.finiteHilbertBasis (Config := Occupation Mode)) K β
+    (EuclideanSpace.basisFun (Occupation Mode) ℂ).toHilbertBasis K β
     (eigenbasisGibbsSummable_of_finite K β) Summable.of_finite).2,
     hΞ, Real.log_prod (s := Finset.univ) (f := fun i => 1 + Real.exp (-β * (ε i - μ)))
       (fun _ _ => ne_of_gt (by positivity))]
