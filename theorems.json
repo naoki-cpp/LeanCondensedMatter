@@ -76813,7 +76813,7 @@
     "soleCompiledConsumerPrivate": true,
     "singleConsumerChain": [
       "Matrix.complexify_spatialRotation",
-      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.rotationAxisAction_apply",
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.cartesianOrbitalRepresentation_spatialRotation",
       "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator"
     ],
     "singleCompiledConsumer": true,
@@ -76835,7 +76835,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.rotationAxisAction_apply"
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.cartesianOrbitalRepresentation_spatialRotation"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation.0.Matrix.complexify_realRotation"
@@ -76843,7 +76843,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.rotationAxisAction_apply"
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.cartesianOrbitalRepresentation_spatialRotation"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -87118,7 +87118,7 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
       "retainedReaudit"
@@ -87138,10 +87138,8 @@
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "PlanarRotation.inverseAction"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -197957,7 +197955,7 @@
       "QuantumTheory.cartesianAngularMomentum_eq"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.rotationAxisAction_apply"
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.cartesianOrbitalRepresentation_spatialRotation"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -205850,62 +205848,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
-    "statement": "∀ {E : Type u_1} {W : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] [inst_2 : NormedAddCommGroup W]\n  [inst_3 : NormedSpace ℝ W] [inst_4 : NormedSpace ℂ W] (ℏ : ℝ) (ψ : E → W) (x v : E) (D : E →L[ℝ] W),\n  HasFDerivAt ψ D x → (Complex.I * ↑ℏ) • deriv (fun t => ψ (x + t • v)) 0 = (Complex.I * ↑ℏ) • D v",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.smul_deriv_affinePullback",
-    "module": "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hψ",
-        "index": 12,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The scaled derivative of an affine pullback, including spatial translations\nwith direction `-v`. No operator-domain or self-adjointness claim is implicit.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": false,
     "statement": "∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : NormedSpace ℝ W] [inst_2 : NormedSpace ℂ W] (ℏ : ℝ),\n  ℏ ≠ 0 → ∀ {orbit : ℝ → W} {q : W}, HasDerivAt orbit (-(Complex.I / ↑ℏ) • q) 0 → (Complex.I * ↑ℏ) • deriv orbit 0 = q",
     "standardAxioms": [
@@ -206306,6 +206248,62 @@
     ],
     "externalAxioms": [],
     "docString": "A quadrupole measures the real part of the orbital density matrix.\nFor a normalized real orbital along n this gives δᵢⱼ/3 − nᵢ nⱼ.\nPositivity is unnecessary for the trace identity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {E : Type u_1} {W : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] [inst_2 : NormedAddCommGroup W]\n  [inst_3 : NormedSpace ℝ W] [inst_4 : NormedSpace ℂ W] (ℏ : ℝ) (ψ : E → W) (x v : E) (q : W)\n  (hψ : HasLineDerivAt ℝ ψ q x v),\n  (Complex.I * ↑ℏ) • (translationAlong (-v)).infinitesimalGenerator ψ x ⋯ = -(Complex.I * ↑ℏ) • q",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.translationGenerator_eq_momentum",
+    "module": "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hψ",
+        "index": 12,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The pullback by a translation through `t v` evaluates the wavefunction at\n`x - t v`. Its physical generator is momentum in direction `v`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -305829,6 +305827,58 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (axis : Fin 3) (t : ℝ) (c : Fin 3 → ℂ),\n  (MonoidHom.comp QuantumTheory.cartesianOrbitalRepresentation (Matrix.spatialRotation axis)) (Multiplicative.ofAdd t) •\n      c =\n    (Matrix.cartesianRotation axis t).mulVec c",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.cartesianOrbitalRepresentation_spatialRotation",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator"
+    ],
+    "dependencies": [
+      "Matrix.complexify_spatialRotation"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ (axis : Fin 3),\n  Matrix.cartesianRotationGenerator axis = Matrix.single (axis + 2) (axis + 1) 1 - Matrix.single (axis + 1) (axis + 2) 1",
     "standardAxioms": [
       "Classical.choice",
@@ -305915,58 +305965,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.cartesianAngularMomentum_eq"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (axis : Fin 3) (t : ℝ) (c : Fin 3 → ℂ), VAdd.vadd t c = (Matrix.cartesianRotation axis t).mulVec c",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.rotationAxisAction_apply",
-    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator"
-    ],
-    "dependencies": [
-      "Matrix.complexify_spatialRotation"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator"
     ],
     "compiledConsumerCount": 1,
     "axioms": [

@@ -199,6 +199,12 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/InfinitesimalGenerator.lean",
+      "imports": [],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.IntervalAverage",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/IntervalAverage.lean",
       "imports": [],
@@ -1546,7 +1552,7 @@
       "name": "LeanCondensedMatter.Math.Geometry.PlanarRotation",
       "sourceFile": "LeanCondensedMatter/Math/Geometry/PlanarRotation.lean",
       "imports": [],
-      "externalImportCount": 7
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
@@ -1704,7 +1710,7 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra",
@@ -4249,6 +4255,7 @@
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/CartesianOrbital.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.RotationGenerator",
@@ -4265,8 +4272,10 @@
     {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.RotationGenerator",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/RotationGenerator.lean",
-      "imports": [],
-      "externalImportCount": 3
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator"
+      ],
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
@@ -4795,8 +4804,10 @@
     {
       "name": "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/OrbitDerivative.lean",
-      "imports": [],
-      "externalImportCount": 5
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator"
+      ],
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.Dynamics.Peierls",
