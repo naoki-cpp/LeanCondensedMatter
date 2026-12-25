@@ -40,7 +40,7 @@ theorem twoSiteDimerHopping_isHermitian (t : ℂ) :
   apply Matrix.IsHermitian.ext
   intro y x
   fin_cases x <;> fin_cases y <;>
-    simp [LinearMap.ofFiniteMatrix_apply, twoSiteDimerHopping]
+    simp [twoSiteDimerHopping]
 
 /-- Bounded second-quantized two-site hopping Hamiltonian
 ` t |1⟩⟨0| + star t |0⟩⟨1| ` on the finite Fock space. -/
@@ -54,7 +54,7 @@ theorem twoSiteDimerHamiltonian_eq_hoppingAmplitudes (t : ℂ) :
     twoSiteDimerHamiltonian t =
       (twoSiteDimerHopping t).toFinsuppMatrix 1 0 • boundedOneBodyOperator (Finsupp.matrixUnit 1 0) +
         (twoSiteDimerHopping t).toFinsuppMatrix 0 1 • boundedOneBodyOperator (Finsupp.matrixUnit 0 1) := by
-  simp [twoSiteDimerHamiltonian, LinearMap.ofFiniteMatrix_apply, twoSiteDimerHopping]
+  simp [twoSiteDimerHamiltonian, twoSiteDimerHopping]
 
 /-- Conjugate hopping amplitudes make the bounded dimer Hamiltonian self-adjoint. -/
 theorem twoSiteDimerHamiltonian_selfAdjoint (t : ℂ) :
@@ -105,8 +105,7 @@ theorem twoSiteDimerHamiltonian_zero :
 @[simp]
 theorem twoSiteDimerCurrent_zero_hopping :
     twoSiteDimerCurrent 0 = 0 := by
-  simp [twoSiteDimerCurrent, boundedBondCurrent_eq_matrixUnit, twoSiteDimerHopping,
-    LinearMap.ofFiniteMatrix_apply]
+  simp [twoSiteDimerCurrent, boundedBondCurrent_eq_matrixUnit, twoSiteDimerHopping]
 
 /-- Turning off the hopping also removes the Peierls contact operator. -/
 @[simp]
@@ -114,7 +113,7 @@ theorem twoSiteDimerContact_zero_hopping :
     twoSiteDimerContact 0 = 0 := by
   unfold twoSiteDimerContact boundedBondContact
   simp [LinearMap.oneParticleBondContact, LinearMap.peierlsBondHamiltonian_zero, twoSiteDimerHopping,
-    LinearMap.ofFiniteMatrix_apply, peierlsCoupling]
+    peierlsCoupling]
 
 /-- At zero charge, the dimer bond carries no Peierls current. -/
 @[simp]
