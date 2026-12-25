@@ -321,7 +321,8 @@ theorem orderedSimplexIntegral_eq_sum_twoCut_of_eq (n : ℕ) {c d β : ℝ}
   calc
     _ = orderedSimplexIntegral n β (fun σ => ∑ k ∈ Finset.range (n + 1), upper k σ) := by
       apply orderedSimplexIntegral_congr_of_strictAnti (s := {c, d})
-        (by simp) n β (hc.trans (hcd.trans hdβ))
+        (by rw [Set.insert_eq]; exact measure_union_null (by simp) (by simp))
+        n β (hc.trans (hcd.trans hdβ))
       intro σ hanti hbound
       rw [h σ hanti hbound, Finset.sum_eq_single_of_mem (orderedSimplexAboveCutCount d σ)
         (Finset.mem_range.mpr (Nat.lt_succ_of_le (aboveCutCount_le d σ)))]
