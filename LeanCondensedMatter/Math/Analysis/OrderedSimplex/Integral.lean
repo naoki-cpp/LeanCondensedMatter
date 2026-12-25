@@ -1,3 +1,4 @@
+import Mathlib.Topology.Bornology.BoundedOperation
 import Mathlib.Order.Fin.Tuple
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -27,7 +28,7 @@ provides joint continuity and joint measurability when the bound and integrand v
 parameter, endpoint differentiation for continuous integrands, and finite-sum linearity under an
 explicit continuity hypothesis on each summand.
 
-For finite chamber selections, global measurability and boundedness on centered cubes
+For finite chamber selections, global measurability and boundedness on compact sets
 suffice instead of continuity. This regularity is stable under coordinate selections and
 finite products, and ensures interval integrability of recursively exposed boundaries.
 -/
@@ -248,135 +249,94 @@ namespace intervalIntegral
 
 open MeasureTheory Set
 
-/-- The centered coordinate cube of radius `R`.  It is used instead of `[0, β]^n` so that fixing a
-coordinate preserves local boundedness even when later bounds have the opposite sign. -/
-def orderedSimplexTimeCube (n : ℕ) (R : ℝ) : Set (Fin n → ℝ) :=
-  Set.Icc (fun _ => -R) (fun _ => R)
+section Regularity
 
-/-- Prepending one coordinate sends a smaller centered cube into a larger one whenever the
-new coordinate also lies within the larger radius. -/
-theorem finCons_mem_orderedSimplexTimeCube {n : ℕ} {R S t : ℝ}
-    {rest : Fin n → ℝ} (hRS : R ≤ S) (ht : |t| ≤ S)
-    (hrest : rest ∈ orderedSimplexTimeCube n R) :
-    Fin.cons t rest ∈ orderedSimplexTimeCube (n + 1) S := by
-  rw [orderedSimplexTimeCube, Set.mem_Icc] at hrest ⊢
-  constructor
-  · intro i
-    refine Fin.cases ((neg_le_neg ht).trans (neg_abs_le t)) (fun j => ?_) i
-    exact (neg_le_neg hRS).trans (hrest.1 j)
-  · intro i
-    refine Fin.cases ((le_abs_self t).trans ht) (fun j => ?_) i
-    exact (hrest.2 j).trans hRS
+variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
 
-/-- A measurable function that is uniformly bounded on every centered coordinate cube. -/
-def MeasurableLocallyBounded {n : ℕ} (f : (Fin n → ℝ) → ℂ) : Prop :=
-  Measurable f ∧
-    ∀ R : ℝ, 0 ≤ R → ∃ C : ℝ, 0 ≤ C ∧
-      ∀ x ∈ orderedSimplexTimeCube n R, ‖f x‖ ≤ C
+/-- A measurable function bounded on compact sets. On locally compact Euclidean
+domains this is equivalent to measurable local boundedness. -/
+abbrev MeasurableLocallyBounded (f : X → ℂ) : Prop :=
+  Measurable f ∧ ∀ K : Set X, IsCompact K → Bornology.IsBounded (f '' K)
 
-/-- A globally measurable finite selection from continuous branches is measurably locally bounded. -/
+/-- A measurable selection from finitely many continuous branches is bounded on compacts. -/
 theorem measurableLocallyBounded_of_finite_continuous_selection
-    {ι : Type*} [Finite ι] {n : ℕ}
-    (f : (Fin n → ℝ) → ℂ) (g : ι → (Fin n → ℝ) → ℂ)
+    {ι : Type*} [Finite ι] (f : X → ℂ) (g : ι → X → ℂ)
     (hf : Measurable f) (hg : ∀ i, Continuous (g i))
     (hselect : ∀ x, ∃ i, f x = g i x) :
     MeasurableLocallyBounded f := by
-  refine ⟨hf, ?_⟩
-  intro R _hR
-  classical
-  letI := Fintype.ofFinite ι
-  have hK : IsCompact (orderedSimplexTimeCube n R) := isCompact_Icc
-  have hsum : Continuous (fun x => ∑ i : ι, ‖g i x‖) :=
-    continuous_finsetSum _ fun i _ => (hg i).norm
-  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn hsum.continuousOn
-  refine ⟨max C 0, le_max_right _ _, fun x hx => ?_⟩
+  refine ⟨hf, fun K hK => ?_⟩
+  have hb : Bornology.IsBounded (⋃ i, g i '' K) :=
+    Bornology.isBounded_iUnion.mpr fun i => (hK.image (hg i)).isBounded
+  refine hb.subset ?_
+  rintro _ ⟨x, hx, rfl⟩
   obtain ⟨i, hi⟩ := hselect x
-  rw [hi]
-  exact (Finset.single_le_sum (fun j _ => norm_nonneg (g j x)) (Finset.mem_univ i)).trans
-    ((le_abs_self _).trans ((hC x hx).trans (le_max_left _ _)))
+  exact mem_iUnion.mpr ⟨i, x, hx, hi.symm⟩
 
-/-- Every continuous finite-dimensional ordered-simplex integrand is measurably locally bounded. -/
-theorem Continuous.measurableLocallyBounded {n : ℕ} {f : (Fin n → ℝ) → ℂ}
+/-- Continuous functions are measurable and bounded on compact sets. -/
+theorem Continuous.measurableLocallyBounded [OpensMeasurableSpace X] {f : X → ℂ}
     (hf : Continuous f) : MeasurableLocallyBounded f :=
-  measurableLocallyBounded_of_finite_continuous_selection
-    f (fun _ : Unit => f) hf.measurable (fun _ => hf) (fun _ => ⟨(), rfl⟩)
+  ⟨hf.measurable, fun _ hK => (hK.image hf).isBounded⟩
 
-/-- Constants are measurably locally bounded. -/
-theorem measurableLocallyBounded_const {n : ℕ} (c : ℂ) :
-    MeasurableLocallyBounded (fun _ : Fin n → ℝ => c) :=
-  ⟨measurable_const, fun _ _ => ⟨‖c‖, norm_nonneg c, fun _ _ => le_rfl⟩⟩
+/-- Constants are measurable and bounded on compact sets. -/
+theorem measurableLocallyBounded_const (c : ℂ) :
+    MeasurableLocallyBounded (fun _ : X => c) :=
+  ⟨measurable_const, fun _ _ => (isCompact_singleton (x := c)).isBounded.subset
+    (by rintro _ ⟨x, _, rfl⟩; exact rfl)⟩
 
-/-- Measurable local boundedness is preserved by pointwise multiplication: the product of two
-uniform cube bounds bounds the product. -/
-theorem MeasurableLocallyBounded.mul {n : ℕ} {f g : (Fin n → ℝ) → ℂ}
-    (hf : MeasurableLocallyBounded f) (hg : MeasurableLocallyBounded g) :
-    MeasurableLocallyBounded (fun x => f x * g x) := by
-  refine ⟨hf.1.mul hg.1, ?_⟩
-  intro R hR
-  obtain ⟨C, hC0, hC⟩ := hf.2 R hR
-  obtain ⟨D, hD0, hD⟩ := hg.2 R hR
-  refine ⟨C * D, mul_nonneg hC0 hD0, ?_⟩
-  intro x hx
-  calc
-    ‖f x * g x‖ = ‖f x‖ * ‖g x‖ := norm_mul _ _
-    _ ≤ C * D := mul_le_mul (hC x hx) (hD x hx) (norm_nonneg _) hC0
+variable {f g : X → ℂ}
 
-/-- Measurable local boundedness is preserved by addition. -/
-theorem MeasurableLocallyBounded.add {n : ℕ} {f g : (Fin n → ℝ) → ℂ}
-    (hf : MeasurableLocallyBounded f) (hg : MeasurableLocallyBounded g) :
-    MeasurableLocallyBounded (fun x => f x + g x) := by
-  refine ⟨hf.1.add hg.1, ?_⟩
-  intro R hR
-  obtain ⟨C, hC0, hC⟩ := hf.2 R hR
-  obtain ⟨D, hD0, hD⟩ := hg.2 R hR
-  exact ⟨C + D, add_nonneg hC0 hD0, fun x hx =>
-    (norm_add_le _ _).trans (add_le_add (hC x hx) (hD x hx))⟩
+/-- Products preserve measurable local boundedness. -/
+theorem MeasurableLocallyBounded.mul (hf : MeasurableLocallyBounded f)
+    (hg : MeasurableLocallyBounded g) : MeasurableLocallyBounded (fun x => f x * g x) := by
+  refine ⟨hf.1.mul hg.1, fun K hK => (isBounded_mul (hf.2 K hK) (hg.2 K hK)).subset ?_⟩
+  rintro _ ⟨x, hx, rfl⟩
+  exact ⟨f x, mem_image_of_mem _ hx, g x, mem_image_of_mem _ hx, rfl⟩
+
+/-- Sums preserve measurable local boundedness. -/
+theorem MeasurableLocallyBounded.add (hf : MeasurableLocallyBounded f)
+    (hg : MeasurableLocallyBounded g) : MeasurableLocallyBounded (fun x => f x + g x) := by
+  refine ⟨hf.1.add hg.1, fun K hK => (isBounded_add (hf.2 K hK) (hg.2 K hK)).subset ?_⟩
+  rintro _ ⟨x, hx, rfl⟩
+  exact ⟨f x, mem_image_of_mem _ hx, g x, mem_image_of_mem _ hx, rfl⟩
 
 /-- Finite sums preserve measurable local boundedness. -/
-theorem MeasurableLocallyBounded.finsetSum {ι : Type*} {n : ℕ} (s : Finset ι)
-    (f : ι → (Fin n → ℝ) → ℂ) (hf : ∀ i ∈ s, MeasurableLocallyBounded (f i)) :
+theorem MeasurableLocallyBounded.finsetSum {ι : Type*} (s : Finset ι)
+    (f : ι → X → ℂ) (hf : ∀ i ∈ s, MeasurableLocallyBounded (f i)) :
     MeasurableLocallyBounded (fun x => ∑ i ∈ s, f i x) := by
   simp_rw [← Finset.sum_apply]
   exact Finset.sum_induction f MeasurableLocallyBounded
-    (fun _ _ ha hb => ha.add hb) (measurableLocallyBounded_const (n := n) 0) hf
+    (fun _ _ ha hb => ha.add hb) (measurableLocallyBounded_const (X := X) 0) hf
 
 /-- A finite product of measurably locally bounded integrands is measurably locally bounded. -/
-theorem MeasurableLocallyBounded.finsetProd {ι : Type*} {n : ℕ} (s : Finset ι)
-    (f : ι → (Fin n → ℝ) → ℂ) (hf : ∀ i ∈ s, MeasurableLocallyBounded (f i)) :
+theorem MeasurableLocallyBounded.finsetProd {ι : Type*} (s : Finset ι)
+    (f : ι → X → ℂ) (hf : ∀ i ∈ s, MeasurableLocallyBounded (f i)) :
     MeasurableLocallyBounded (fun x => ∏ i ∈ s, f i x) := by
   simp_rw [← Finset.prod_apply]
   exact Finset.prod_induction f MeasurableLocallyBounded
-    (fun _ _ ha hb => ha.mul hb) (measurableLocallyBounded_const (n := n) 1) hf
+    (fun _ _ ha hb => ha.mul hb) (measurableLocallyBounded_const (X := X) 1) hf
+
+/-- Continuous changes of variables preserve bounds on compact sets. -/
+theorem MeasurableLocallyBounded.comp_continuous
+    {Y : Type*} [TopologicalSpace Y] [MeasurableSpace Y] [OpensMeasurableSpace Y]
+    [BorelSpace X] {φ : Y → X} (hf : MeasurableLocallyBounded f) (hφ : Continuous φ) :
+    MeasurableLocallyBounded (fun y => f (φ y)) := by
+  refine ⟨hf.1.comp hφ.measurable, fun K hK => ?_⟩
+  simpa only [Set.image_image] using hf.2 _ (hK.image hφ)
+
+end Regularity
 
 /-- Pulling back along a selection of finite coordinates preserves measurable local boundedness.
 The coordinate selection need not be injective. -/
 theorem MeasurableLocallyBounded.comp_finCoordinateSelection {m n : ℕ}
     {f : (Fin m → ℝ) → ℂ} (hf : MeasurableLocallyBounded f) (σ : Fin m → Fin n) :
-    MeasurableLocallyBounded (fun τ : Fin n → ℝ => f (fun i => τ (σ i))) := by
-  have hσ : Continuous (fun τ : Fin n → ℝ => fun i : Fin m => τ (σ i)) :=
-    continuous_pi fun i => continuous_apply (σ i)
-  refine ⟨hf.1.comp hσ.measurable, ?_⟩
-  intro R hR
-  obtain ⟨C, hC0, hC⟩ := hf.2 R hR
-  refine ⟨C, hC0, ?_⟩
-  intro τ hτ
-  apply hC
-  rw [orderedSimplexTimeCube, Set.mem_Icc] at hτ ⊢
-  exact ⟨fun i => hτ.1 (σ i), fun i => hτ.2 (σ i)⟩
+    MeasurableLocallyBounded (fun τ : Fin n → ℝ => f (fun i => τ (σ i))) :=
+  hf.comp_continuous (continuous_pi fun i => continuous_apply (σ i))
 
-/-- Fixing the outermost finite coordinate preserves measurable local boundedness. -/
+/-- Fixing one coordinate is a continuous change of variables. -/
 theorem MeasurableLocallyBounded.finCons {n : ℕ}
     {f : (Fin (n + 1) → ℝ) → ℂ} (hf : MeasurableLocallyBounded f) (t : ℝ) :
-    MeasurableLocallyBounded (fun rest : Fin n → ℝ => f (Fin.cons t rest)) := by
-  refine ⟨hf.1.comp (Continuous.finCons continuous_const continuous_id).measurable, ?_⟩
-  intro R hR
-  let R' := max R |t|
-  have hR' : 0 ≤ R' := le_trans hR (le_max_left _ _)
-  obtain ⟨C, hC0, hC⟩ := hf.2 R' hR'
-  refine ⟨C, hC0, ?_⟩
-  intro rest hrest
-  exact hC _ (finCons_mem_orderedSimplexTimeCube
-    (le_max_left R |t|) (le_max_right R |t|) hrest)
+    MeasurableLocallyBounded (fun rest : Fin n → ℝ => f (Fin.cons t rest)) :=
+  hf.comp_continuous (Continuous.finCons continuous_const continuous_id)
 
 /-- A selection determined by the strict comparisons of finitely many measurable real
 coordinates has measurable preimages of arbitrary sets of selections. Both strict comparisons
@@ -434,10 +394,16 @@ theorem measurableLocallyBounded_of_finite_continuous_signature
   rw [this]
   exact MeasurableSet.iUnion fun i => (hFiber i).inter ((hContinuous i).measurable hs)
 
+private theorem finCons_mem_Icc {n : ℕ} {R t : ℝ} {rest : Fin n → ℝ}
+    (ht : |t| ≤ R) (h : rest ∈ Icc (fun _ => -R) (fun _ => R)) :
+    Fin.cons t rest ∈ Icc (fun _ => -R) (fun _ => R) :=
+  ⟨fun i => Fin.cases (abs_le.mp ht).1 (fun j => h.1 j) i,
+    fun i => Fin.cases (abs_le.mp ht).2 (fun j => h.2 j) i⟩
+
 /-- A uniform cube bound controls all recursively oriented integrals with endpoint in the cube. -/
 private theorem norm_orderedSimplexIntegral_le_of_cube_bound {R C : ℝ} (hC : 0 ≤ C) :
     ∀ (n : ℕ) (β : ℝ) (f : (Fin n → ℝ) → ℂ), |β| ≤ R →
-      (∀ x ∈ orderedSimplexTimeCube n R, ‖f x‖ ≤ C) →
+      (∀ x ∈ Icc (fun _ => -R) (fun _ => R), ‖f x‖ ≤ C) →
       ‖orderedSimplexIntegral n β f‖ ≤ C * R ^ n
   | 0, _, f, _, hbound => by
       simpa using hbound Fin.elim0 ⟨fun i => Fin.elim0 i, fun i => Fin.elim0 i⟩
@@ -449,24 +415,23 @@ private theorem norm_orderedSimplexIntegral_le_of_cube_bound {R C : ℝ} (hC : 0
           (by simpa using abs_sub_left_of_mem_uIcc (uIoc_subset_uIcc ht) : |t| ≤ |β|) hβ
         exact norm_orderedSimplexIntegral_le_of_cube_bound hC n t
           (fun rest => f (Fin.cons t rest)) htR fun rest hrest =>
-            hbound _ (finCons_mem_orderedSimplexTimeCube le_rfl htR hrest)
+            hbound _ (finCons_mem_Icc htR hrest)
       · rw [sub_zero]
         exact mul_le_mul_of_nonneg_left hβ (mul_nonneg hC
           (pow_nonneg ((abs_nonneg β).trans hβ) _))
 
-/-- A measurable locally bounded integrand gives a uniform bound for its recursively exposed
-ordered-simplex boundary on every finite oriented interval. -/
-theorem MeasurableLocallyBounded.exists_norm_bound_orderedSimplexIntegral_boundary
-    {n : ℕ} {f : (Fin (n + 1) → ℝ) → ℂ} (hf : MeasurableLocallyBounded f)
-    (β : ℝ) :
+/-- Only a bound on the compact box for this endpoint is needed here. -/
+theorem exists_norm_bound_orderedSimplexIntegral_boundary
+    {n : ℕ} {f : (Fin (n + 1) → ℝ) → ℂ} (β : ℝ)
+    (hb : Bornology.IsBounded (f '' Icc (fun _ => -|β|) (fun _ => |β|))) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ t ∈ Set.uIcc (0 : ℝ) β,
       ‖orderedSimplexIntegral n t (fun rest => f (Fin.cons t rest))‖ ≤ D := by
-  obtain ⟨C, hC0, hC⟩ := hf.2 |β| (abs_nonneg β)
-  refine ⟨C * |β| ^ n, mul_nonneg hC0 (pow_nonneg (abs_nonneg β) n), fun t ht => ?_⟩
+  obtain ⟨C, hC, hbound⟩ := hb.exists_pos_norm_le
+  refine ⟨C * |β| ^ n, mul_nonneg hC.le (pow_nonneg (abs_nonneg β) n), fun t ht => ?_⟩
   have htAbs : |t| ≤ |β| := by simpa using abs_sub_left_of_mem_uIcc ht
-  exact norm_orderedSimplexIntegral_le_of_cube_bound hC0 n t
+  exact norm_orderedSimplexIntegral_le_of_cube_bound hC.le n t
     (fun rest => f (Fin.cons t rest)) htAbs fun rest hrest =>
-      hC _ (finCons_mem_orderedSimplexTimeCube le_rfl htAbs hrest)
+      hbound _ (mem_image_of_mem _ (finCons_mem_Icc htAbs hrest))
 
 /-- The recursively exposed outer boundary of a measurable locally bounded ordered-simplex
 integrand is interval integrable on every finite oriented interval. -/
@@ -483,7 +448,8 @@ theorem MeasurableLocallyBounded.intervalIntegrable_orderedSimplexIntegral_bound
       measurable_orderedSimplexIntegral_of_measurable n id
         (fun t rest => f (Fin.cons t rest)) measurable_id
         (hf.1.comp (Continuous.finCons continuous_fst continuous_snd).measurable)
-  obtain ⟨D, _hD, hNorm⟩ := hf.exists_norm_bound_orderedSimplexIntegral_boundary β
+  obtain ⟨D, _hD, hNorm⟩ := exists_norm_bound_orderedSimplexIntegral_boundary
+    (f := f) β (hf.2 _ isCompact_Icc)
   have hIntOn : IntegrableOn H (Set.uIcc (0 : ℝ) β) := by
     exact MeasureTheory.IntegrableOn.of_bound
       isCompact_uIcc.measure_lt_top hMeas.aestronglyMeasurable D

@@ -301,7 +301,7 @@ theorem WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals
   · intro B order
     exact (WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude
       (d.componentOrderedDiagram B) ε β g (d.componentExternalTime externalTime B)
-      ).comp_finCoordinateSelection order.symm
+      ).comp_continuous (continuous_pi fun i => continuous_apply (order.symm i))
 
 end Integrated
 
