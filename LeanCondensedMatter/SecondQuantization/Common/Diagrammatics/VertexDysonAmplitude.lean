@@ -49,11 +49,11 @@ theorem orderedVertexIntegrand_eq_mul_prod_components [DecidableEq α]
     orderedDataPairingEvaluation s field kernel
         (orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) d) τ *
       sequenceTimeFactor f
-        (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ =
+        (fun i => d.1 (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ =
       c * ∏ B : d.vertexGraph.componentPartitionOn.parts,
         orderedDataPairingEvaluation s field kernel (orderedDataEquiv (orders B) (d.restrictComponent B.2))
            (shuffle.timeAssignment τ B) *
-        sequenceTimeFactor f (fun i => (d.restrictComponent B.2).vertexLabel (orders B i))
+        sequenceTimeFactor f (fun i => (d.restrictComponent B.2).1 (orders B i))
           (shuffle.timeAssignment τ B) := by
   classical
   have hpair :
@@ -69,11 +69,11 @@ theorem orderedVertexIntegrand_eq_mul_prod_components [DecidableEq α]
       rfl
     have hfield (B : d.vertexGraph.componentPartitionOn.parts)
         (p : Lex (Σ i : Fin (B : Finset α).card,
-          Leg ((d.restrictComponent B.2).vertexLabel (orders B i)))) :
+          Leg ((d.restrictComponent B.2).1 (orders B i)))) :
         let z := d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩
-        field (d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle z.1))
+        field (d.1 (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle z.1))
             z.2 (τ z.1) =
-          field ((d.restrictComponent B.2).vertexLabel (orders B p.1)) p.2
+          field ((d.restrictComponent B.2).1 (orders B p.1)) p.2
             (τ (shuffle.slotEquiv ⟨B, p.1⟩)) := by
       obtain ⟨i, l⟩ := p
       exact hcast (d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i) l _
@@ -92,9 +92,9 @@ theorem orderedVertexIntegrand_eq_mul_prod_components [DecidableEq α]
           exact congrArg₂ kernel (hfield B pr.1.1) (hfield B pr.1.2))
   have htime :
       sequenceTimeFactor f
-        (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ =
+        (fun i => d.1 (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ =
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
-        sequenceTimeFactor f (fun i => (d.restrictComponent B.2).vertexLabel (orders B i))
+        sequenceTimeFactor f (fun i => (d.restrictComponent B.2).1 (orders B i))
           (shuffle.timeAssignment τ B) := by
     unfold sequenceTimeFactor
     rw [← Equiv.prod_comp shuffle.slotEquiv, Finset.prod_sigma']
@@ -129,7 +129,7 @@ noncomputable def vertexDysonAmplitude [DecidableEq α]
   (-1 : ℂ) ^ S.card * d.vertexWeight g *
     ∑ order : Fin S.card ≃ ↥S, intervalIntegral.orderedSimplexIntegral S.card t
       (fun τ => orderedDataPairingEvaluation s field kernel (orderedDataEquiv order d) τ *
-        sequenceTimeFactor f (fun i => d.vertexLabel (order i)) τ)
+        sequenceTimeFactor f (fun i => d.1 (order i)) τ)
 
 /-- Integrated Dyson amplitudes factor for arbitrary bosonic valences, or for even fermionic
 valences, under the stated regularity of the vertex and pairing factors. -/
@@ -151,10 +151,10 @@ theorem vertexDysonAmplitude_eq_prod_components [DecidableEq α]
       (fun B => Fintype.card_coe B.1) (by rw [Finset.sum_coe_sort]; exact π.sum_card_parts)
       π.equivSigmaParts t
       (fun order τ => orderedDataPairingEvaluation s field kernel (orderedDataEquiv order d) τ *
-        sequenceTimeFactor f (fun i => d.vertexLabel (order i)) τ)
+        sequenceTimeFactor f (fun i => d.1 (order i)) τ)
       (fun B order τ => orderedDataPairingEvaluation s field kernel
         (orderedDataEquiv order (d.restrictComponent B.2)) τ *
-        sequenceTimeFactor f (fun i => (d.restrictComponent B.2).vertexLabel (order i)) τ)
+        sequenceTimeFactor f (fun i => (d.restrictComponent B.2).1 (order i)) τ)
       1 (fun orders shuffle => funext fun τ => by
         simpa only [one_mul, FamilySlotShuffleTo.ambientIntegrand, Finpartition.assembleOrder, π] using
           orderedVertexIntegrand_eq_mul_prod_components f s field kernel d orders shuffle 1
@@ -162,7 +162,7 @@ theorem vertexDysonAmplitude_eq_prod_components [DecidableEq α]
       (fun B order => (hc _ order).mul
         (intervalIntegral.Continuous.measurableLocallyBounded
           (continuous_sequenceTimeFactor f hf
-            (fun i => (d.restrictComponent B.2).vertexLabel (order i)))))
+            (fun i => (d.restrictComponent B.2).1 (order i)))))
   simp only [one_mul] at hsum
   unfold vertexDysonAmplitude
   rw [d.pow_card_mul_vertexWeight_eq_prod_components (-1 : ℂ) g, hsum, ← Finset.prod_mul_distrib]

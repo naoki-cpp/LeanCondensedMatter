@@ -221,13 +221,13 @@ theorem assembleExternalVacuum_pairingInMixedOrder
   intro S order localFixed e mixedSplit
   let fixed := ambientLegPositionEquiv (r := r) externalTime σ
   let ordered := VertexDiagram.orderedLegEquiv
-    (Leg := fun _ : InternalLabel => Fin (2 * r)) vac.vertexLabel order
+    (Leg := fun _ : InternalLabel => Fin (2 * r)) vac.1 order
   let ambient := (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) (Finset.subset_univ T)).trans fixed.symm
   simp only [VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.assembleExternalVacuum_pairing]
   change (PairingOn.ofSplit (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E)
-    (Finset.subset_univ T)) ext.pairing vac.pairing).transport fixed =
+    (Finset.subset_univ T)) ext.pairing vac.2).transport fixed =
       PairingOn.ofSplit ((Equiv.sumCongr localFixed (e.symm.trans ordered)).trans ambient)
-        (ext.pairing.transport localFixed) ((vac.pairing.transport ordered).transport e.symm)
+        (ext.pairing.transport localFixed) ((vac.2.transport ordered).transport e.symm)
   rw [PairingOn.transport_trans, PairingOn.ofSplit_reindex,
     PairingOn.ofSplit, PairingOn.transport_trans]
   rfl
