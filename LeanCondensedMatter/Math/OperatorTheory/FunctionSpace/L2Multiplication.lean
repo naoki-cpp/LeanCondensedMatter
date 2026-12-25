@@ -27,20 +27,14 @@ open scoped ENNReal MeasureTheory InnerProductSpace
 
 variable {α : Type*} [MeasurableSpace α]
 
-/-- Complex square-integrable functions for a measure `μ`. -/
-abbrev ComplexL2 (μ : Measure α) := ↥(Lp ℂ 2 μ)
-
-/-- Essentially bounded complex multipliers for a measure `μ`. -/
-abbrev ComplexLInf (μ : Measure α) := ↥(Lp ℂ ∞ μ)
-
 /-- Multiplication by an `L∞` function as a bounded operator on `L²`.
 
 Pointwise this is `ψ ↦ f ψ`. The construction uses Mathlib's heterogeneous `Lp` multiplication
 with exponents `∞`, `2`, and `2`. -/
 noncomputable def multiplicationOperator
-    (μ : Measure α) (f : ComplexLInf μ) : ComplexL2 μ →L[ℂ] ComplexL2 μ :=
+    (μ : Measure α) (f : Lp ℂ ∞ μ) : Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ :=
   LinearMap.mkContinuous
-    { toFun := fun ψ => (f • ψ : ComplexL2 μ)
+    { toFun := fun ψ => (f • ψ : Lp ℂ 2 μ)
       map_add' := by
         intro ψ φ
         exact Lp.add_smul f ψ φ
@@ -52,7 +46,7 @@ noncomputable def multiplicationOperator
 
 /-- The multiplication operator has operator norm at most the `L∞` norm of its multiplier. -/
 theorem multiplicationOperator_norm_le
-    (μ : Measure α) (f : ComplexLInf μ) :
+    (μ : Measure α) (f : Lp ℂ ∞ μ) :
     ‖multiplicationOperator μ f‖ ≤ ‖f‖ := by
   apply ContinuousLinearMap.opNorm_le_bound
   · exact norm_nonneg f
@@ -62,7 +56,7 @@ theorem multiplicationOperator_norm_le
 /-- The bounded multiplication operator agrees almost everywhere with pointwise multiplication of
 representatives. -/
 private theorem multiplicationOperator_coeFn
-    (μ : Measure α) (f : ComplexLInf μ) (ψ : ComplexL2 μ) :
+    (μ : Measure α) (f : Lp ℂ ∞ μ) (ψ : Lp ℂ 2 μ) :
     (multiplicationOperator μ f ψ : α → ℂ) =ᵐ[μ]
       fun x => f x * ψ x := by
   exact Lp.coeFn_lpSMul (r := (2 : ℝ≥0∞)) f ψ
@@ -70,7 +64,7 @@ private theorem multiplicationOperator_coeFn
 /-- The `L²` expectation of a bounded multiplication operator is the integral of the pointwise
 inner-product density. -/
 theorem inner_multiplicationOperator_eq_integral
-    (μ : Measure α) (f : ComplexLInf μ) (ψ : ComplexL2 μ) :
+    (μ : Measure α) (f : Lp ℂ ∞ μ) (ψ : Lp ℂ 2 μ) :
     inner ℂ ψ (multiplicationOperator μ f ψ) =
       ∫ x, inner ℂ (ψ x) (f x * ψ x) ∂μ := by
   rw [MeasureTheory.L2.inner_def]
@@ -82,7 +76,7 @@ theorem inner_multiplicationOperator_eq_integral
 theorem realMultiplicationOperator_symmetric
     (μ : Measure α) (f : α → ℝ)
     (hf : MemLp (fun x => (f x : ℂ)) ∞ μ)
-    (ψ φ : ComplexL2 μ) :
+    (ψ φ : Lp ℂ 2 μ) :
     inner ℂ (multiplicationOperator μ (hf.toLp (fun x => (f x : ℂ))) ψ) φ =
       inner ℂ ψ (multiplicationOperator μ (hf.toLp (fun x => (f x : ℂ))) φ) := by
   rw [MeasureTheory.L2.inner_def, MeasureTheory.L2.inner_def]
@@ -99,7 +93,7 @@ imaginary part of the pointwise inner product. -/
 theorem inner_realMultiplicationOperator_im
     (μ : Measure α) (f : α → ℝ)
     (hf : MemLp (fun x => (f x : ℂ)) ∞ μ)
-    (u w : ComplexL2 μ) :
+    (u w : Lp ℂ 2 μ) :
     (inner ℂ (multiplicationOperator μ (hf.toLp (fun x => (f x : ℂ))) u) w).im =
       ∫ x, f x * (inner ℂ (u x) (w x)).im ∂μ := by
   let v := multiplicationOperator μ (hf.toLp (fun x => (f x : ℂ))) u
@@ -119,7 +113,7 @@ theorem inner_realMultiplicationOperator_im
 theorem inner_realMultiplicationOperators_im_eq_zero
     (μ : Measure α) (f g : α → ℝ)
     (hf : MemLp (fun x => (f x : ℂ)) ∞ μ) (hg : MemLp (fun x => (g x : ℂ)) ∞ μ)
-    (u : ComplexL2 μ) :
+    (u : Lp ℂ 2 μ) :
     (inner ℂ (multiplicationOperator μ (hf.toLp (fun x => (f x : ℂ))) u)
       (multiplicationOperator μ (hg.toLp (fun x => (g x : ℂ))) u)).im = 0 := by
   rw [inner_realMultiplicationOperator_im, ← integral_zero α]
@@ -135,7 +129,7 @@ theorem inner_realMultiplicationOperators_im_eq_zero
 /-- Multiplication on complex `L²` depends complex-linearly on the `L∞` multiplier, after
 forgetting continuity of each individual operator. -/
 noncomputable def multiplicationLinear (μ : Measure α) :
-    ComplexLInf μ →ₗ[ℂ] (ComplexL2 μ →ₗ[ℂ] ComplexL2 μ) where
+    Lp ℂ ∞ μ →ₗ[ℂ] (Lp ℂ 2 μ →ₗ[ℂ] Lp ℂ 2 μ) where
   toFun := fun f => (multiplicationOperator μ f).toLinearMap
   map_add' := by
     intro f g

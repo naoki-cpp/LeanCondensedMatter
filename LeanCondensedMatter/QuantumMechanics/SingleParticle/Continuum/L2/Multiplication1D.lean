@@ -21,10 +21,10 @@ open MeasureTheory
 open scoped ENNReal MeasureTheory InnerProductSpace
 
 /-- Complex one-dimensional square-integrable wavefunctions. -/
-abbrev ContinuumL2Wavefunction1D := L2Multiplication.ComplexL2 (volume : Measure ℝ)
+abbrev ContinuumL2Wavefunction1D := ↥(Lp ℂ 2 (volume : Measure ℝ))
 
 /-- Essentially bounded complex multipliers on one-dimensional space. -/
-abbrev ContinuumLInfMultiplier1D := L2Multiplication.ComplexLInf (volume : Measure ℝ)
+abbrev ContinuumLInfMultiplier1D := ↥(Lp ℂ ∞ (volume : Measure ℝ))
 
 /-- Multiplication by an `L∞` function as a bounded operator on continuum `L²`. -/
 noncomputable abbrev l2MultiplicationOperator1D
