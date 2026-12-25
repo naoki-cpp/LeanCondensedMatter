@@ -419,6 +419,9 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients_shifted
     have hangle : α + 2 * Real.pi + angle = (α + angle) + 2 * Real.pi := by
       ring
     rw [hangle, Real.cos_add_two_pi, Real.sin_add_two_pi]
+  let shifted : ℤ →₀ ℂ := Finsupp.onFinset coefficients.support
+    (fun k => fourier k (angle : AddCircle (2 * Real.pi)) • coefficients k)
+    (fun k hk => Finsupp.mem_support_iff.mpr fun h => hk (by simp [h]))
   calc
     _ = ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f (θ - angle) := by
       apply intervalIntegral.integral_congr
@@ -429,13 +432,14 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients_shifted
       simpa [sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using
         hf.intervalIntegral_add_eq (-angle) 0
     _ = ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-          ((p : ℂ) * polarFourierRadialPhase z θ) * (coefficients.phaseShift angle).fourier₂ θ := by
-      simp only [f, Finsupp.fourier₂, Finsupp.fourierSum_add]
+          ((p : ℂ) * polarFourierRadialPhase z θ) * shifted.fourier₂ θ := by
+      simp only [f, Finsupp.fourier₂, shifted, Finsupp.onFinset_apply,
+        AddCircle.coe_add, fourier_apply, smul_add, AddCircle.toCircle_add, Circle.coe_mul, smul_smul]
     _ = _ := by
       rw [integral_polarFourierRadialPhase_harmonicCoefficients]
       congr 1
       simp only [polarFourierHarmonicKernel, Finsupp.cosMode, Finsupp.sinMode,
-        Finsupp.phaseShift, Finsupp.onFinset_apply, fourier_two_pi_apply, Complex.exp_ofReal_mul_I]
+        shifted, Finsupp.onFinset_apply, fourier_two_pi_apply, Complex.exp_ofReal_mul_I]
       norm_num [Complex.cos_two_mul', Complex.sin_two_mul]
       ring
 

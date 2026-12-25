@@ -22,30 +22,13 @@ namespace Finsupp
 
 variable {E F : Type*} [AddCommGroup E] [Module ℂ E] [AddCommGroup F] [Module ℂ F]
 
-/-- Synthesis on a frequency set. Taking s = c.support gives the full polynomial. -/
-def fourierSum (c : ℤ →₀ E) (s : Finset ℤ) (θ : ℝ) : E :=
-  ∑ k ∈ s, fourier k (θ : AddCircle (2 * Real.pi)) • c k
-
-/-- Projection onto frequencies of absolute value at most two. -/
-def fourier₂ (c : ℤ →₀ E) : ℝ → E := c.fourierSum {0, 1, -1, 2, -2}
-
-/-- Translation multiplies the kth coefficient by its character. -/
-def phaseShift (c : ℤ →₀ E) (a : ℝ) : ℤ →₀ E :=
-  onFinset c.support (fun k => fourier k (a : AddCircle (2 * Real.pi)) • c k)
-    (fun k hk => mem_support_iff.mpr fun h => hk (by simp [h]))
-
-theorem fourierSum_add (c : ℤ →₀ E) (s : Finset ℤ) (θ a : ℝ) :
-    c.fourierSum s (θ + a) = (c.phaseShift a).fourierSum s θ := by
-  simp only [fourierSum, phaseShift, onFinset_apply, fourier_two_pi_apply,
-    mul_add, Complex.ofReal_add, add_mul, Complex.exp_add, smul_smul]
-
-theorem fourierSum_mapRange (c : ℤ →₀ E) (f : E →ₗ[ℂ] F) (s : Finset ℤ) (θ : ℝ) :
-    (c.mapRange f (map_zero f)).fourierSum s θ = f (c.fourierSum s θ) := by
-  simp only [fourierSum, mapRange_apply, map_sum, map_smul]
+/-- Fourier projection onto frequencies of absolute value at most two. -/
+def fourier₂ (c : ℤ →₀ E) (θ : ℝ) : E :=
+  ∑ k ∈ ({0, 1, -1, 2, -2} : Finset ℤ), fourier k (θ : AddCircle (2 * Real.pi)) • c k
 
 theorem fourier₂_mapRange (c : ℤ →₀ E) (f : E →ₗ[ℂ] F) (θ : ℝ) :
-    (c.mapRange f (map_zero f)).fourier₂ θ = f (c.fourier₂ θ) :=
-  c.fourierSum_mapRange f _ θ
+    (c.mapRange f (map_zero f)).fourier₂ θ = f (c.fourier₂ θ) := by
+  simp only [fourier₂, mapRange_apply, map_sum, map_smul]
 
 /-- Cartesian cosine coefficient at positive frequency k. -/
 def cosMode (c : ℤ →₀ E) (k : ℤ) : E := c k + c (-k)
@@ -101,21 +84,20 @@ theorem fourier₂_eq (c : ℤ →₀ E) (θ : ℝ) :
     c.fourier₂ θ = c 0 + (Real.cos θ : ℂ) • c.cosMode 1 + (Real.sin θ : ℂ) • c.sinMode 1 +
       ((Real.cos θ : ℂ) ^ 2 - (Real.sin θ : ℂ) ^ 2) • c.cosMode 2 +
       ((Real.cos θ : ℂ) * (Real.sin θ : ℂ)) • ((2 : ℂ) • c.sinMode 2) := by
-  simp only [fourier₂, fourierSum, fourier_two_pi_apply, Complex.exp_ofReal_mul_I]
+  simp only [fourier₂, fourier_two_pi_apply, Complex.exp_ofReal_mul_I]
   norm_num [Finset.sum_insert, cosMode, sinMode, Complex.cos_two_mul', Complex.sin_two_mul]
   module
 
 end Finsupp
 
-namespace Finsupp
-
+namespace AngularHarmonics
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
 /-- Orthogonality extracts the constant mode from any finite set containing zero. -/
-theorem integral_fourierSum (c : ℤ →₀ E) (s : Finset ℤ) (hs : 0 ∈ s) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), c.fourierSum s θ) = (2 * Real.pi : ℝ) • c 0 := by
-  unfold fourierSum
+theorem integral_fourierSum (c : ℤ → E) (s : Finset ℤ) (hs : 0 ∈ s) :
+    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+      ∑ k ∈ s, fourier k (θ : AddCircle (2 * Real.pi)) • c k) = (2 * Real.pi : ℝ) • c 0 := by
   rw [intervalIntegral.integral_finsetSum]
   · rw [Finset.sum_eq_single_of_mem 0 hs]
     · simp
@@ -131,11 +113,12 @@ theorem integral_fourierSum (c : ℤ →₀ E) (s : Finset ℤ) (hs : 0 ∈ s) :
     simp only [fourier_two_pi_apply]
     fun_prop
 
-theorem integral_fourier₂ (c : ℤ →₀ E) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), c.fourier₂ θ) = (2 * Real.pi : ℝ) • c 0 :=
-  c.integral_fourierSum {0, 1, -1, 2, -2} (by simp)
+end AngularHarmonics
 
-end Finsupp
+theorem Finsupp.integral_fourier₂ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [CompleteSpace E] (c : ℤ →₀ E) :
+    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), c.fourier₂ θ) = (2 * Real.pi : ℝ) • c 0 :=
+  integral_fourierSum c {0, 1, -1, 2, -2} (by simp)
 
 namespace AngularHarmonics
 
@@ -174,10 +157,10 @@ Only the constant harmonic survives, with no assumptions on the radial weight or
 coefficients beyond those used by ordinary interval integration. -/
 theorem intervalIntegral_weighted_fourierSum (s : Finset ℤ) (hs : 0 ∈ s)
     (a b : ℝ) (weight : ℝ → ℂ)
-    (coefficients : ℝ → (ℤ →₀ ℂ)) :
+    (coefficients : ℝ → ℤ → ℂ) :
     (∫ radius in a..b,
         ∫ angle in (0 : ℝ)..(2 * Real.pi),
-          weight radius * (coefficients radius).fourierSum s angle) =
+          weight radius * ∑ k ∈ s, fourier k (angle : AddCircle (2 * Real.pi)) • coefficients radius k) =
       (((2 * Real.pi : ℝ) : ℂ)) *
         ∫ radius in a..b, weight radius * (coefficients radius) 0 := by
   calc
@@ -187,7 +170,7 @@ theorem intervalIntegral_weighted_fourierSum (s : Finset ℤ) (hs : 0 ∈ s)
       apply intervalIntegral.integral_congr
       intro radius _
       dsimp only
-      rw [intervalIntegral.integral_const_mul, (coefficients radius).integral_fourierSum s hs]
+      rw [intervalIntegral.integral_const_mul, integral_fourierSum (coefficients radius) s hs]
       simp; ring
     _ = _ := by rw [intervalIntegral.integral_const_mul]
 

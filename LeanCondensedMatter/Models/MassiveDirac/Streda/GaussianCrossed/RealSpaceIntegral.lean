@@ -388,7 +388,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
   simp_rw [hrotation, ← eval_rotatedTensorXY]
   simpa only [Finsupp.fourier₂, coefficients, rotatedTensorXY, Finsupp.ofQuadratic_zero] using
     (intervalIntegral_weighted_fourierSum {0, 1, -1, 2, -2} (by simp)
-      0 rMax (fun radius => (radius : ℂ)) coefficients)
+      0 rMax (fun radius => (radius : ℂ)) (fun r k => coefficients r k))
 
 /-- The regulated Gaussian X/Psi real-space integral reduces unconditionally to
 the antisymmetric radial source-pair tensor once the finite-broadening
