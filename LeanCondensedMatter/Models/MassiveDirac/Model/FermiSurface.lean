@@ -107,7 +107,7 @@ theorem isotropicFermiSurfaceMeanSquareVelocityX_eq
     isotropicFermiSurfaceMeanSquareVelocityX v m fermiEnergy =
       v ^ 2 * (1 - m ^ 2 / fermiEnergy ^ 2) / 2 := by
   unfold isotropicFermiSurfaceMeanSquareVelocityX
-  rw [AngularHarmonics.circleMean_mul_cos_sq,
+  rw [AngularHarmonics.intervalAverage_mul_cos_sq,
     radialEnergyDerivative_sq_metallicFermiRadius v m fermiEnergy hv hmF hfermi]
 
 /-- In the strictly metallic regime `|m| < ε_F`, the isotropic Fermi-surface `v_x²` factor is
@@ -117,7 +117,7 @@ theorem isotropicFermiSurfaceMeanSquareVelocityX_pos
     (hmF : |m| < fermiEnergy) :
     0 < isotropicFermiSurfaceMeanSquareVelocityX v m fermiEnergy := by
   unfold isotropicFermiSurfaceMeanSquareVelocityX
-  rw [AngularHarmonics.circleMean_mul_cos_sq]
+  rw [AngularHarmonics.intervalAverage_mul_cos_sq]
   exact div_pos (sq_pos_of_pos (radialEnergyDerivative_pos m hv
     (metallicFermiRadius_pos v m fermiEnergy hv hmF))) (by norm_num)
 

@@ -52,7 +52,7 @@ theorem isotropicUpperBandSingleParticleAngularWeight_eq
     isotropicUpperBandSingleParticleAngularWeight m fermiEnergy =
       (1 + m ^ 2 / fermiEnergy ^ 2) / 2 := by
   unfold isotropicUpperBandSingleParticleAngularWeight
-  exact AngularHarmonics.circleMean_affineCosine _ _
+  exact AngularHarmonics.intervalAverage_affineCosine _ _
 
 /-- The dimensionless loss weight stays positive even when the common rate vanishes. -/
 theorem isotropicUpperBandSingleParticleAngularWeight_pos (m fermiEnergy : ℝ) :
@@ -72,7 +72,7 @@ theorem isotropicUpperBandTransportAngularWeight_eq
       (1 + 3 * (m ^ 2 / fermiEnergy ^ 2)) / 4 := by
   simp only [isotropicUpperBandTransportAngularWeight, circleHarmonicRate, Int.cast_one,
     one_mul, diracFactor]
-  have hc := AngularHarmonics.circleMean_mul_affineCosine
+  have hc := AngularHarmonics.intervalAverage_mul_affineCosine
     ((1 + m ^ 2 / fermiEnergy ^ 2) / 2) ((1 - m ^ 2 / fermiEnergy ^ 2) / 2) 1 (-1)
   simp only [neg_one_mul, ← sub_eq_add_neg] at hc
   rw [hc]

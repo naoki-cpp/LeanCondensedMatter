@@ -1,6 +1,6 @@
 import Mathlib.MeasureTheory.Integral.IntervalAverage
 import LeanCondensedMatter.Math.Analysis.Fourier.Character
-import LeanCondensedMatter.Math.Analysis.Fourier.CircleMean
+import LeanCondensedMatter.Math.Analysis.Calculus.IntervalAverage
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import Mathlib.MeasureTheory.Integral.Prod
@@ -45,8 +45,8 @@ theorem circleCollision_eq_gain_sub
     circleCollision W f φ =
       circleGain W f φ - (⨍ θ in (0 : ℝ)..(2 * Real.pi), W θ) * f φ := by
   simp only [circleCollision, circleGain, mul_sub, mul_comm _ (f φ)]
-  rw [AngularHarmonics.circleMean_sub (f := fun θ => W θ * f (φ + θ))
-    (hW.mul_continuousOn (by fun_prop)) (hW.const_mul (f φ)), average_const_mul]
+  rw [setAverage_fun_sub (f := fun θ => W θ * f (φ + θ))
+    (hW.mul_continuousOn (by fun_prop)).def' (hW.const_mul (f φ)).def', average_const_mul]
 
 /-- At nonzero total scattering rate, the stationary shell collision equation
 is equivalent to a fixed-point equation for the normalized angular gain.
@@ -69,29 +69,29 @@ theorem circleCollision_const (W : ℝ → ℝ) (c φ : ℝ) :
 
 /-- The mean of the angular collision output vanishes. This uses translation
 invariance of the full-circle measure, not evenness of the kernel. -/
-theorem circleMean_circleCollision_eq_zero
+theorem intervalAverage_circleCollision_eq_zero
     (W f : ℝ → ℝ) (hW : Continuous W) (hf : Continuous f)
     (hperiod : Function.Periodic f (2 * Real.pi)) :
     (⨍ φ in (0 : ℝ)..(2 * Real.pi), circleCollision W f φ) = 0 := by
   change (⨍ φ in (0 : ℝ)..(2 * Real.pi),
     (⨍ θ in (0 : ℝ)..(2 * Real.pi), W θ * (f (φ + θ) - f φ))) = 0
-  rw [AngularHarmonics.circleMean_swap _ (by unfold Function.uncurry; fun_prop)]
+  rw [intervalAverage_swap _ (by unfold Function.uncurry; fun_prop)]
   have hθ (θ : ℝ) : (⨍ φ in (0 : ℝ)..(2 * Real.pi), W θ * (f (φ + θ) - f φ)) = 0 := by
     rw [average_const_mul,
-      AngularHarmonics.circleMean_translate_sub_eq_zero hf hperiod θ, mul_zero]
-  simp_rw [hθ, AngularHarmonics.circleMean_const]
+      hperiod.intervalAverage_translate_sub_eq_zero hf θ, mul_zero]
+  simp_rw [hθ, average_zero]
 
 /-- The collision has a negative quadratic form. Periodicity of the profile
 makes the two translated square terms cancel after averaging, so this identity
 does not need reflection symmetry of the angular kernel. -/
-theorem circleMean_mul_circleCollision_eq
+theorem intervalAverage_mul_circleCollision_eq
     (W f : ℝ → ℝ) (hW : Continuous W) (hf : Continuous f)
     (hperiod : Function.Periodic f (2 * Real.pi)) :
     (⨍ φ in (0 : ℝ)..(2 * Real.pi), f φ * circleCollision W f φ) =
       -(1 / 2 : ℝ) * (⨍ θ in (0 : ℝ)..(2 * Real.pi), W θ *
         (⨍ φ in (0 : ℝ)..(2 * Real.pi), (f (φ + θ) - f φ) ^ 2)) := by
   conv_lhs => simp only [circleCollision, ← average_const_mul]
-  rw [AngularHarmonics.circleMean_swap _ (by unfold Function.uncurry; fun_prop)]
+  rw [intervalAverage_swap _ (by unfold Function.uncurry; fun_prop)]
   have hθ (θ : ℝ) :
       (⨍ φ in (0 : ℝ)..(2 * Real.pi), f φ * (W θ * (f (φ + θ) - f φ))) =
       -(1 / 2 : ℝ) * (W θ * (⨍ φ in (0 : ℝ)..(2 * Real.pi), (f (φ + θ) - f φ) ^ 2)) := by
@@ -99,24 +99,24 @@ theorem circleMean_mul_circleCollision_eq
         x * (W θ * (y - x)) = (W θ / 2) * ((y ^ 2 - x ^ 2) - (y - x) ^ 2) := by
       ring
     simp_rw [hpoint]
-    rw [average_const_mul, AngularHarmonics.circleMean_sub
+    rw [average_const_mul, setAverage_fun_sub
       (f := fun φ => f (φ + θ) ^ 2 - f φ ^ 2) (g := fun φ => (f (φ + θ) - f φ) ^ 2)
-      (by apply Continuous.intervalIntegrable; fun_prop)
-      (by apply Continuous.intervalIntegrable; fun_prop),
-      AngularHarmonics.circleMean_translate_sub_eq_zero (f := fun x => f x ^ 2)
-        (by fun_prop) (fun x => congrArg (fun y : ℝ => y ^ 2) (hperiod x)) θ]
+      (by apply Continuous.integrableOn_uIoc; fun_prop)
+      (by apply Continuous.integrableOn_uIoc; fun_prop),
+      Function.Periodic.intervalAverage_translate_sub_eq_zero (f := fun x => f x ^ 2)
+        (fun x => congrArg (fun y : ℝ => y ^ 2) (hperiod x)) (by fun_prop) θ]
     ring
   simp_rw [hθ]
   exact average_const_mul _ _ _
 
 /-- For a nonnegative kernel, the collision cannot increase the quadratic
 angular occupation functional. -/
-theorem circleMean_mul_circleCollision_nonpos
+theorem intervalAverage_mul_circleCollision_nonpos
     (W f : ℝ → ℝ) (hW : Continuous W) (hf : Continuous f)
     (hperiod : Function.Periodic f (2 * Real.pi))
     (hW₀ : ∀ θ ∈ Set.Icc 0 (2 * Real.pi), 0 ≤ W θ) :
     (⨍ φ in (0 : ℝ)..(2 * Real.pi), f φ * circleCollision W f φ) ≤ 0 := by
-  rw [circleMean_mul_circleCollision_eq W f hW hf hperiod]
+  rw [intervalAverage_mul_circleCollision_eq W f hW hf hperiod]
   have hmean {g : ℝ → ℝ} (hg : ∀ θ ∈ Set.Icc 0 (2 * Real.pi), 0 ≤ g θ) :
       0 ≤ (⨍ θ in (0 : ℝ)..(2 * Real.pi), g θ) := by
     rw [interval_average_eq_div, sub_zero]
@@ -155,8 +155,8 @@ theorem circleCollision_fourier (W : ℝ → ℝ) (hW : IntervalIntegrable W vol
           fourier n (φ : AddCircle (2 * Real.pi))) := by
   rw [circleCollision_eq_gain_sub W _ hW (by simp only [AngularHarmonics.fourier_two_pi_apply]; fun_prop),
     circleGain,
-    AngularHarmonics.circleMean_mul_fourier_translate W hW, sub_mul, map_sub,
-    ← AngularHarmonics.circleMean_eq_fourierCoeffOn_zero, ← Complex.real_smul,
+    AngularHarmonics.intervalAverage_mul_fourier_translate W hW, sub_mul, map_sub,
+    ← AngularHarmonics.intervalAverage_eq_fourierCoeffOn_zero, ← Complex.real_smul,
     map_smul, smul_eq_mul]
 
 /-- The relaxation rate is the real part of the loss-minus-gain multiplier.
@@ -232,7 +232,7 @@ theorem circle_electricField_current_eq
         ((charge * field * speed * τ.lifetime) * Real.cos θ)) =
       field * fermiSurfaceRelaxationTimeConductivity charge densityOfStates
         (speed ^ 2 / 2) τ := by
-  have h := AngularHarmonics.circleMean_mul_affineCosine
+  have h := AngularHarmonics.intervalAverage_mul_affineCosine
     0 speed 0 (charge * field * speed * τ.lifetime)
   simp only [zero_add, zero_mul] at h
   rw [h]
