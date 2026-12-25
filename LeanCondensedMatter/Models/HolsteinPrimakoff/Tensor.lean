@@ -47,15 +47,6 @@ theorem spinTensorEquiv_tprod (d : ℕ) (c : Mode → Fin (d + 1)) :
 
 variable [DecidableEq Mode]
 
-private theorem occupation_update {d : ℕ} (c : Mode → Fin (d + 1)) (i : Mode)
-    (k : Fin (d + 1)) {n : Occupation Mode} (hi : n i = k.val)
-    (hne : ∀ j, j ≠ i → n j = (c j).val) :
-    n = (configurationEquivOccupation d (Function.update c i k)).val := by
-  ext j
-  by_cases e : j = i
-  · subst j; simpa [configurationEquivOccupation] using hi
-  · simpa [configurationEquivOccupation, e] using hne j e
-
 private theorem tensor_shift (d : ℕ) (i : Mode)
     (A : Module.End ℂ (FockSpace Mode)) (w : Fin (d + 1) → ℂ) (f : Fin (d + 1) → Fin (d + 1))
     (h : ∀ c : Mode → Fin (d + 1),
@@ -78,9 +69,7 @@ private theorem tensor_shift (d : ℕ) (i : Mode)
       Function.update (fun j => ket (Function.update c i (f (c i)) j)) i
         (w (c i) • ket (Function.update c i (f (c i)) i)) := by
     funext j
-    by_cases e : j = i
-    · subst j; simp [hL]
-    · simp [Function.update_of_ne e]
+    by_cases e : j = i <;> simp [e, hL]
   simp only [productBasis, Basis.piTensorProduct_apply, OrthonormalBasis.coe_toBasis,
     EuclideanSpace.basisFun_apply, LinearMap.comp_apply, map_tprod, hu,
     MultilinearMap.map_update_smul, Function.update_eq_self, map_smul]
@@ -101,28 +90,21 @@ theorem exists_spinTensor_factor (hbar : ℝ) (d : ℕ) (i : Mode)
         Real.sqrt ((d : ℝ) - (k.val - 1 : ℕ))) (fun k => ⟨k.val - 1, by omega⟩) ?_
       intro c
       rw [spinPlus_basisState]
-      rw [occupation_update c i ⟨(c i).val - 1, by omega⟩
-        (n := removeOccupation i (configurationEquivOccupation d c).val)
-        (by simp [configurationEquivOccupation])
-        (fun j hj => by rw [removeOccupation_apply_ne hj]; simp [configurationEquivOccupation])]
-      simp [configurationEquivOccupation]
+      congr 2
+      ext j
+      by_cases e : j = i <;> simp [e, configurationEquivOccupation, removeOccupation, singleOccupation]
     · refine tensor_shift d i _ (fun k => (hbar : ℂ) * Real.sqrt ((k.val : ℝ) + 1) *
         Real.sqrt ((d : ℝ) - k.val)) (fun k => if h : k.val < d then ⟨k.val + 1, by omega⟩ else k) ?_
       intro c
       by_cases h : (c i).val < d
       · rw [spinMinus_basisState, dite_eq_left h]
-        rw [occupation_update c i ⟨(c i).val + 1, by omega⟩
-          (n := createOccupation i (configurationEquivOccupation d c).val)
-          (by simp [configurationEquivOccupation])
-          (fun j hj => by rw [createOccupation_apply_ne hj]; simp [configurationEquivOccupation])]
-        simp [configurationEquivOccupation]
+        congr 2
+        ext j
+        by_cases e : j = i <;> simp [e, configurationEquivOccupation, createOccupation, singleOccupation]
       · have ht : (c i).val = d := by omega
-        rw [spinMinus_basisState_of_top _ _ _ _ (by simpa [configurationEquivOccupation] using ht)]
-        simp [ht]
+        simp [spinMinus_basisState, configurationEquivOccupation, ht]
     · refine tensor_shift d i _ (fun k => (hbar : ℂ) * ((d : ℂ) / 2 - k.val)) id ?_
-      intro c
-      rw [spinZ_basisState]
-      simp [configurationEquivOccupation]
+      intro c; simp [spinZ_basisState, configurationEquivOccupation]
   | algebraMap r =>
     refine ⟨r • 1, fun ψ => ?_⟩
     rw [PiTensorProduct.map_update_smul, Function.update_one]
