@@ -544,7 +544,8 @@ private theorem orderedVacuum_dysonAmplitude_eq_orderedContribution
         intervalIntegral.orderedSimplexIntegral k β
           (orderedVacuumPairingEvaluation Common.NumberConservingVertexLabel.localLeg ε β x) := by
   rw [WickDiagram.dysonAmplitude, ← intervalIntegral.orderedSimplexIntegral_smul]
-  exact intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti k β hβ _ _
+  exact intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti (s := ∅) (by simp)
+    k β hβ _ _
     (fun σ hσ _ => WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude x ε β g σ hσ)
 
 open Classical in

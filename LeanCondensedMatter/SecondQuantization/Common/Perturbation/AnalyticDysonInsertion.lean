@@ -374,14 +374,14 @@ theorem orderedSimplexTwoCutIntegral_interactionPicture_trace
     neg_add_cancel, continuousDiagonalEvolution_zero, one_mul,
     show -β + d = -(β - d) by ring, show -d + c = -(d - c) by ring]
 
-/-- Agreement with the one-insertion trace on the strict time chamber suffices
+/-- Agreement with the one-insertion trace away from the cut in the open chamber suffices
 to identify the thermal trace coefficient. -/
 theorem orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff
     (energy : Config → ℝ)
     (V A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (n : ℕ) {c β : ℝ} (hc : 0 ≤ c) (hcβ : c ≤ β)
     (f : (Fin n → ℝ) → ℂ)
-    (h : ∀ σ : Fin n → ℝ, StrictAnti σ → (∀ i, σ i < β) →
+    (h : ∀ σ : Fin n → ℝ, StrictAnti σ → (∀ i, σ i ∈ Set.Ioo 0 β \ {c}) →
       let k := intervalIntegral.orderedSimplexAboveCutCount c σ
       let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
       f σ = ContinuousLinearMap.finiteDimensionalOperatorTrace
@@ -411,14 +411,14 @@ theorem orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff
   exact orderedSimplexCutIntegral_interactionPicture_trace energy V A n k
     (Nat.le_of_lt_succ (Finset.mem_range.mp hk)) c β
 
-/-- Agreement with the two-insertion trace on the strict time chamber suffices
+/-- Agreement with the two-insertion trace away from the cuts in the open chamber suffices
 to identify the unnormalized thermal trace coefficient. Each fixed branch is continuous. -/
 theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
     (energy : Config → ℝ)
     (V A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (n : ℕ) {c d β : ℝ} (hc : 0 ≤ c) (hcd : c ≤ d) (hdβ : d ≤ β)
     (f : (Fin n → ℝ) → ℂ)
-    (h : ∀ σ : Fin n → ℝ, StrictAnti σ → (∀ i, σ i < β) →
+    (h : ∀ σ : Fin n → ℝ, StrictAnti σ → (∀ i, σ i ∈ Set.Ioo 0 β \ {c, d}) →
       let k := intervalIntegral.orderedSimplexAboveCutCount d σ
       let m := intervalIntegral.orderedSimplexAboveCutCount c σ - k
       let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
