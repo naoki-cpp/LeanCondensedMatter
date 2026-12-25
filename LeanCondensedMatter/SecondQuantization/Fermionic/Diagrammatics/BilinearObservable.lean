@@ -167,13 +167,10 @@ private theorem bilinearObservableDysonIntegrand_eq_four_fields
   intro q _
   ring
 
-/-- The finite weighted four-field expansion supplies both the integrability
-of the composite integrand and its integrated coefficient. -/
-private theorem bilinearObservableDysonIntegrand_properties
+/-- Integrating the weighted four-field expansion gives the composite coefficient. -/
+private theorem integral_bilinearObservableDysonIntegrand
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) :
-    intervalIntegral.MeasurableLocallyBounded
-        (bilinearObservableDysonIntegrand (n := n) ε β μ τ τ' g leftKernel rightKernel) ∧
       intervalIntegral.orderedSimplexIntegral n β
         (bilinearObservableDysonIntegrand ε β μ τ τ' g leftKernel rightKernel) =
         ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
@@ -188,14 +185,11 @@ private theorem bilinearObservableDysonIntegrand_properties
       (measurableLocallyBounded_sourceVertexDysonIntegrand (E := 2) (n := n) ε β μ g
         (pairedObservableExternalLabels p)
         (Common.pairedExternalTimes τ τ'))
-  constructor
-  · rw [funext h]
-    exact intervalIntegral.MeasurableLocallyBounded.finsetSum Finset.univ _ (fun p _ => hterm p)
-  · rw [intervalIntegral.orderedSimplexIntegral_congr h,
-      intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded
-        Finset.univ n β _ (fun p _ => hterm p)]
-    simp_rw [intervalIntegral.orderedSimplexIntegral_smul]
-    simp only [Fintype.sum_prod_type, sourceVertexDysonCoefficient]
+  rw [intervalIntegral.orderedSimplexIntegral_congr h,
+    intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded
+      Finset.univ n β _ (fun p _ => hterm p)]
+  simp_rw [intervalIntegral.orderedSimplexIntegral_smul]
+  simp only [Fintype.sum_prod_type, sourceVertexDysonCoefficient]
 
 omit [LinearOrder Mode] [Fintype Mode] in
 /-- The two number-conserving observable blocks carry no net chemical-potential
@@ -414,8 +408,8 @@ theorem weightedPairedSourceDysonCoefficient_mul_partition_eq_trace
   let Z : ℂ := QuantumTheory.eigenbasisPartitionFunction energy β
   simp_rw [sourceVertexDysonCoefficient_eq_shiftedDispersion (E := 2) ε β μ,
     externalFieldFamilyChemicalPotentialFactor_pairedObservable (Mode := Mode) μ τ τ', one_mul]
-  have hsource := bilinearObservableDysonIntegrand_properties δ β 0 τ τ' g leftKernel rightKernel n
-  rw [← hsource.2]
+  have hsource := integral_bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel n
+  rw [← hsource]
   change Z * intervalIntegral.orderedSimplexIntegral n β
     (bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel) =
       Common.dysonTwoInsertionTraceCoeff energy V
@@ -423,8 +417,6 @@ theorem weightedPairedSourceDysonCoefficient_mul_partition_eq_trace
         (β - τ) (τ - τ') τ' n
   rw [← intervalIntegral.orderedSimplexIntegral_smul]
   apply Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff energy V A B n h0 horder hβ
-  · exact (intervalIntegral.measurableLocallyBounded_const Z).mul
-      hsource.1
   · intro σ hσ _
     let ext : Fin 2 → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode := fun e =>
       if e = 0 then imaginaryTimeEvolve δ τ (occupationDgamma leftKernel)
@@ -478,14 +470,11 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
   rw [sourceVertexDysonCoefficient_eq_shiftedDispersion (E := 1) ε β μ,
     hphase, one_mul]
   let f := sourceVertexDysonIntegrand (E := 1) (n := n) δ β 0 g labels (fun _ => τ)
-  have hf : intervalIntegral.MeasurableLocallyBounded f :=
-    measurableLocallyBounded_sourceVertexDysonIntegrand (E := 1) δ β 0 g labels (fun _ => τ)
   change Z * intervalIntegral.orderedSimplexIntegral n β f =
     Common.dysonOneInsertionTraceCoeff energy V (Common.finiteContinuousOperatorAlgEquiv A)
       (β - τ) τ n
   rw [← intervalIntegral.orderedSimplexIntegral_smul]
   apply Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff energy V A n h0 hβ
-  · exact (intervalIntegral.measurableLocallyBounded_const Z).mul hf
   · intro σ hσ _
     let ext : Fin 2 → Module.End ℂ (OccupationFock Mode) := fun e =>
       externalFieldOperator δ τ (labels e)
@@ -704,7 +693,7 @@ private theorem constantCoeff_weightedSourceDysonSeries
   letI : Unique (Fin 0 → Common.NumberConservingVertexLabel Mode r) := Pi.uniqueOfIsEmpty _
   rw [← PowerSeries.coeff_zero_eq_constantCoeff]
   simp only [map_sum, PowerSeries.coeff_C_mul, sourceVertexDysonSeries, PowerSeries.coeff_mk]
-  rw [← (bilinearObservableDysonIntegrand_properties ε β μ τ τ' g leftKernel rightKernel 0).2,
+  rw [← integral_bilinearObservableDysonIntegrand ε β μ τ τ' g leftKernel rightKernel 0,
     intervalIntegral.orderedSimplexIntegral_zero]
   unfold bilinearObservableDysonIntegrand
   rw [Fintype.sum_unique]
