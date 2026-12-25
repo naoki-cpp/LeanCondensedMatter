@@ -139,13 +139,12 @@ def fourBlockTrace (P : S → H →L[ℂ] H) (B C D E : H →L[ℂ] H) (a b c d 
 
 /-- Resolving each insertion as an embedding followed by its projection gives the ordinary
 trace of four matrix blocks in the same cyclic order. The maps need not be orthogonal. -/
-theorem fourBlockTrace_eq_matrix_trace {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem fourBlockTrace_eq_localFourBlockTrace {ι : Type*} [Fintype ι] [DecidableEq ι]
     (embed : S → EuclideanSpace ℂ ι →L[ℂ] H) (proj : S → H →L[ℂ] EuclideanSpace ℂ ι)
     (B C D E : H →L[ℂ] H) (a b c d : S) :
-    let block := matrixBlock embed proj
     fourBlockTrace (fun i => (embed i).comp (proj i)) B C D E a b c d =
-      Matrix.trace (block B a b * block C b c * block D c d * block E d a) := by
-  dsimp only
+      localFourBlockTrace embed proj B C D E a b c d := by
+  dsimp only [localFourBlockTrace]
   rw [← finiteDimensionalOperatorTrace_toEuclideanCLM]
   simp only [matrixBlock, map_mul, StarAlgEquiv.apply_symm_apply]
   let P := fun i => (embed i).comp (proj i)

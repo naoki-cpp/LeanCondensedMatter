@@ -32,9 +32,10 @@ theorem fourSiteTrace_multipliers (B C D E : K → Matrix ι ι ℂ) (a b c d : 
     fourBlockTrace (fun s : AddChar K ℂ => (characterFiberEmbedding (ι := ι) s).comp (characterFiberEmbedding s).adjoint)
       (matrixMultiplier B) (matrixMultiplier C) (matrixMultiplier D) (matrixMultiplier E) a b c d =
       Matrix.trace (inverseFourierCoeff B (a - b) * inverseFourierCoeff C (b - c) * inverseFourierCoeff D (c - d) * inverseFourierCoeff E (d - a)) := by
-  simpa only [matrixBlock, characterFiberBlock_matrixMultiplier] using fourBlockTrace_eq_matrix_trace
-    (characterFiberEmbedding (K := K) (ι := ι)) (fun s => (characterFiberEmbedding s).adjoint)
-    (matrixMultiplier B) (matrixMultiplier C) (matrixMultiplier D) (matrixMultiplier E) a b c d
+  simpa only [localFourBlockTrace, matrixBlock, characterFiberBlock_matrixMultiplier] using
+    fourBlockTrace_eq_localFourBlockTrace
+      (characterFiberEmbedding (K := K) (ι := ι)) (fun s => (characterFiberEmbedding s).adjoint)
+      (matrixMultiplier B) (matrixMultiplier C) (matrixMultiplier D) (matrixMultiplier E) a b c d
 
 private theorem sum_bijective_rows {S : Type*} [Fintype S] (sep : S → S → S)
     (hsep : ∀ x, Function.Bijective (sep x)) (f : S → ℂ) :

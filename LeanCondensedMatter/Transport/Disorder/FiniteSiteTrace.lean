@@ -143,7 +143,7 @@ theorem quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
   change (∑ a ∈ sites, ∑ b ∈ sites, quarticTwoGreenSiteWord P X R Y A a b a b) = _
   simp_rw [hW, ← hlocal]
   simp only [Finset.sum_add_distrib, hm]
-  simp only [F, P, Jx, Jy, fourBlockTrace_eq_matrix_trace, localFourBlockTrace]
+  simp only [F, P, Jx, Jy, fourBlockTrace_eq_localFourBlockTrace]
   abel
 
 namespace FiniteDisorderEnsemble
