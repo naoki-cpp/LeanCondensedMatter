@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.ODE
+import LeanCondensedMatter.Math.Analysis.ODE.Linear
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus

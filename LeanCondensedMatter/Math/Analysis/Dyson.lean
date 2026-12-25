@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.Analysis.Dyson.Series
+import LeanCondensedMatter.Math.Analysis.Dyson.FirstVariation
 import LeanCondensedMatter.Math.Analysis.Dyson.OrderedSimplex
 import LeanCondensedMatter.Math.Analysis.Dyson.Volterra
 import LeanCondensedMatter.Math.Analysis.Dyson.EvolutionProperties

@@ -2,6 +2,7 @@ import Mathlib.Analysis.CStarAlgebra.Basic
 import Mathlib.Algebra.Star.SelfAdjoint
 import Mathlib.Algebra.Lie.OfAssociative
 import LeanCondensedMatter.Math.Analysis.Dyson.Series
+import LeanCondensedMatter.Math.Analysis.Dyson.FirstVariation
 import LeanCondensedMatter.Math.Analysis.Dyson.Volterra
 import LeanCondensedMatter.QuantumTheory.Dynamics.Unitary
 import Mathlib.Analysis.Calculus.Deriv.Basic

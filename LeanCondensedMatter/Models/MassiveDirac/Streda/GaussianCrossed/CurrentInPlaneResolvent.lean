@@ -1,3 +1,5 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliHarmonics
 import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Transport.Analysis.PolarFourierShell
 import Mathlib.Analysis.Matrix.Normed
@@ -48,6 +50,7 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
+open DiskGrid
 open QuantumTheory.Transport
 open PolarRadialKernels
 open MeasureTheory Filter

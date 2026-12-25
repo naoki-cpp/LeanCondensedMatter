@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.Plancherel
 import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Tactic.Linarith
@@ -13,7 +14,7 @@ set_option linter.style.header false
 
 The integral of exp(iωs) on [0,t], including resonance and its squared norm.
 The exact finite-time integral is independent of any physical model. Its normalized
-squared-norm profile and conditional long-time approximate identity are developed below.
+squared-norm profile and long-time approximate identity are developed below.
 -/
 namespace OscillatoryIntegral
 noncomputable section
@@ -53,12 +54,12 @@ theorem norm_timeIntegral_sq (frequency time : ℝ) :
 end
 end OscillatoryIntegral
 
-/-! # A conditional approximate-identity bridge for the finite-time oscillatory kernel
+/-! # An approximate-identity bridge for the finite-time oscillatory kernel
 
 The unit-time energy profile is the squared norm of the actual phase integral,
 with the standard 2π normalization. Its decay at infinity is derived from
 the nonresonant sine formula; Mathlib's general peak-function theorem then
-supplies its scaled limit provided the sinc-square unit-mass integral is established.
+supplies its scaled limit using Plancherel normalization.
 -/
 
 namespace OscillatoryIntegral
@@ -97,12 +98,42 @@ theorem spectralProfile_decay :
     (fun x => mul_nonneg (norm_nonneg x) (spectralProfile_nonneg x))
     hbound (by simpa using hinv.const_mul (2 / Real.pi))
 
-/-- A normalized, sufficiently decaying finite-time spectral profile converges
-against an integrable test density continuous at the resonant energy.
-The remaining sinc-square unit-mass identity is an explicit hypothesis;
-the pointwise decay needed for concentration is proved above. -/
-theorem tendsto_scaled_spectralProfile_of_mass
-    (hMass : ∫ frequency : ℝ, spectralProfile frequency = 1)
+open FourierTransform in
+/-- Plancherel for the unit time window gives unit mass in angular frequency. -/
+theorem integral_spectralProfile : (∫ ω : ℝ, spectralProfile ω) = 1 := by
+  let S := Set.Ioc (0 : ℝ) 1
+  let f := S.indicator (fun _ => (1 : ℂ))
+  have hS : MeasurableSet S := measurableSet_Ioc
+  have hfin : volume S ≠ ⊤ := by simp [S, Real.volume_Ioc]
+  have h₁ : Integrable f := (integrable_indicator_iff hS).2 (integrableOn_const hfin)
+  have h₂ : MemLp f 2 := memLp_indicator_const 2 hS.nullMeasurableSet 1 (.inr hfin)
+  have hF (w : ℝ) : 𝓕 f w = timeIntegral (-2 * Real.pi * w) 1 := by
+    rw [Real.fourier_real_eq_integral_exp_smul, timeIntegral,
+      intervalIntegral.integral_of_le zero_le_one, ← integral_indicator hS]
+    apply integral_congr_ae
+    filter_upwards with x
+    by_cases hx : x ∈ S
+    · simp only [f, Set.indicator_of_mem hx, smul_eq_mul, mul_one]
+      congr 1
+      push_cast
+      ring
+    · simp [f, Set.indicator_of_notMem hx]
+  have hnorm : (∫ x, ‖f x‖ ^ 2) = 1 := by
+    have he : (fun x => ‖f x‖ ^ 2) = S.indicator (fun _ => (1 : ℝ)) := by
+      funext x
+      by_cases hx : x ∈ S <;> simp [f, hx]
+    rw [he, integral_indicator hS, setIntegral_const]
+    simp [S, Real.volume_real_Ioc]
+  have h := FourierPlancherel.integral_norm_fourier_sq f h₁ h₂
+  simp_rw [hF, hnorm] at h
+  rw [Measure.integral_comp_mul_left (fun ω => ‖timeIntegral ω 1‖ ^ 2),
+    abs_inv, neg_mul, abs_neg, abs_of_pos (by positivity : 0 < 2 * Real.pi), smul_eq_mul] at h
+  unfold spectralProfile
+  rw [integral_div, div_eq_inv_mul]
+  exact h
+
+/-- The scaled unit-time profile recovers an integrable density at resonance. -/
+theorem tendsto_scaled_spectralProfile
     (density : ℝ → ℝ) (hDensity : Integrable density)
     (hContinuous : ContinuousAt density 0) :
     Tendsto
@@ -110,7 +141,7 @@ theorem tendsto_scaled_spectralProfile_of_mass
         (time * spectralProfile (time * energy)) * density energy)
       atTop (𝓝 (density 0)) := by
   have h := tendsto_integral_comp_smul_smul_of_integrable
-    (φ := spectralProfile) spectralProfile_nonneg hMass
+    (φ := spectralProfile) spectralProfile_nonneg integral_spectralProfile
     (by simpa using spectralProfile_decay) hDensity hContinuous
   simpa only [Module.finrank_self, pow_one, smul_eq_mul] using h
 

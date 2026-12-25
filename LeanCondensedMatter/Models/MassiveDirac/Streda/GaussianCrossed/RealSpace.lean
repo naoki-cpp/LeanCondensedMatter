@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliHarmonics
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli

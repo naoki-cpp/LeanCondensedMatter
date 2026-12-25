@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
-import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp

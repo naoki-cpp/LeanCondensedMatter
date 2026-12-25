@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
-import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliHarmonics
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialDenominator

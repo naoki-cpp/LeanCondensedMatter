@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid
@@ -17,6 +18,7 @@ scaled current and globally bounded Green L² masses. The same masses control th
 full-vs-diagonal dressing tail, which contains one defect current on either leg.
 -/
 
+open DiskGrid
 open Filter MeasureTheory QuantumTheory.Transport PolarRadialKernels
 open scoped Matrix.Norms.Operator NNReal
 

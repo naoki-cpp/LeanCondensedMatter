@@ -41,16 +41,16 @@ of replacing the history by clean backward evolution. With `M = λ M₀` and
 ## Regulated and on-shell rates
 
 - **Finite time and continuum sampling.** For `φ(x) = sinc²(x/2)/(2π)`,
-  [`tendsto_scaled_spectralProfile_of_mass`](../../LeanCondensedMatter/Math/Analysis/Fourier/OscillatoryIntegral.lean)
-  gives `∫ a φ(a x) w(x) dx → w(0)` as `a → ∞` for integrable `w` continuous at zero,
-  **assuming** `∫ φ = 1`. In the single-channel continuum comparison the weight is
+  [`tendsto_scaled_spectralProfile`](../../LeanCondensedMatter/Math/Analysis/Fourier/OscillatoryIntegral.lean)
+  gives `∫ a φ(a x) w(x) dx → w(0)` as `a → ∞` for integrable `w` continuous at zero.
+  `integral_spectralProfile` proves `∫ φ = 1` by Plancherel for the unit interval. In the single-channel continuum comparison the weight is
   `w(x) = ρ_DOS(Eᵢ+x)|g(Eᵢ+x)|²`, not the bare density of states. The kernel acting on
   this weight is `(2π/ℏ) a φ(a x)`, with `a = t/ℏ > 0`; the resulting limit concerns the
   coefficient of `λ²` in the probability divided by time, not a fixed-coupling limit.
   [Zhang–Liu, Eqs. (8)–(13)](https://arxiv.org/pdf/1604.06916v2#page=4) separate
   replacing the discrete sum by this integral from concentrating the continuum kernel.
   Their Eq. (22) at Fourier frequency zero gives `∫ sinc²(u) du = π`, hence `∫ φ = 1`
-  after `x = 2u`; the normalization is still a hypothesis in Lean.
+  after `x = 2u`.
 - **Two checks on the order of limits.** For one nonresonant discrete level of gap
   `ΔE ≠ 0`, the proved static kernel gives `|a₁|²/t ≤ 4 |V_fi|²/(t ΔE²)`.
   For a resonant two-level system with `H₀ = 0` and `V = g σₓ` (`g ≠ 0` real),

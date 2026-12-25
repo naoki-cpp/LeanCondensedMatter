@@ -1129,11 +1129,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Bounded Dyson transition coefficient for orthogonal vectors at fixed time, static sinc² kernel and pole-width convention; Lorentzian Born limit for continuous weights on a fixed symmetric window"
+          "scope": "Bounded Dyson transition coefficient for orthogonal vectors at fixed time, static sinc² kernel, unit mass, concentration and pole-width convention; Lorentzian Born limit for continuous weights on a fixed symmetric window"
         },
         {
           "status": "idea",
-          "scope": "Prove unit mass of the sinc² profile, derive the continuum long-time rate and relate it to the on-shell self-energy"
+          "scope": "Derive the continuum long-time rate and relate it to the on-shell self-energy"
         }
       ],
       "details": {

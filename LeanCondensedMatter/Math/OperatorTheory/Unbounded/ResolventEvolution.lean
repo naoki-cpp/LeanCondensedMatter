@@ -1,4 +1,5 @@
-import LeanCondensedMatter.Math.Analysis.ODE
+import LeanCondensedMatter.Math.Analysis.ODE.Linear
+import LeanCondensedMatter.Math.Analysis.ODE.Laplace
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation

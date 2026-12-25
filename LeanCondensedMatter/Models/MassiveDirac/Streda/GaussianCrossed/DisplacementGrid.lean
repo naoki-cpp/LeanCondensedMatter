@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
@@ -17,6 +18,7 @@ The outer grid contributes only its cell area, not a second momentum measure.
 
 namespace QuantumTheory.Models.MassiveDirac
 
+open DiskGrid
 open InternalSpace QuantumTheory.Transport PolarRadialKernels Filter MeasureTheory
 open scoped Topology Pointwise
 

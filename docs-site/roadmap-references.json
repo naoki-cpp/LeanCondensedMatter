@@ -616,7 +616,8 @@
   "docs/roadmaps/scattering-theory.md": [
     "norm_staticTransitionFirstVariation_sq",
     "norm_deriv_average_add_collisionIntegral_le",
-    "tendsto_scaled_spectralProfile_of_mass",
+    "tendsto_scaled_spectralProfile",
+    "integral_spectralProfile",
     "regularizedBornTransitionRate_pos_iff",
     "finiteCollision",
     "regularizedBornCollisionIntegral_decouples_iff",

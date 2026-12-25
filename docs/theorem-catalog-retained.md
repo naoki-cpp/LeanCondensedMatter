@@ -574,7 +574,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Lorentzian.strictThresholdPoleWeight_of_below` — Canonical simplification to full weight π strictly below the cutoff.
 - `Lorentzian.tendsto_strictThreshold_spectralKernel_finite_window` — One-sided zero-width limit of the finite-window Lorentzian integral for every positive window radius and all three cutoff regimes.
 - `OscillatoryIntegral.spectralProfile_decay` — The unit-time profile multiplied by absolute frequency tends to zero at infinity. This is the decay required by the approximate-identity proof, independently of unit mass.
-- `OscillatoryIntegral.tendsto_scaled_spectralProfile_of_mass` — As time tends to positive infinity, the scaled profile recovers the value at zero of an integrable test density continuous there. Unit mass of the sinc-squared profile is an explicit hypothesis, not a result of this theorem.
+- `OscillatoryIntegral.tendsto_scaled_spectralProfile` — As time tends to positive infinity, the scaled profile recovers the value at zero of an integrable test density continuous there. Plancherel supplies the unit mass of the sinc-squared profile.
 - `OscillatoryIntegral.timeIntegral_of_ne_zero` — Nonresonant complex time-integral formula retaining the phase, not only its norm.
 - `OscillatoryIntegral.timeIntegral_zero` — The resonant case excluded by the nonzero-frequency formula, used by the static-transition theory.
 - `QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retarded` — The derivative of the source-dependent measured expectation including its contact variation.

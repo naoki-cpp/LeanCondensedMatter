@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.CircleMean
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.Tactic.FieldSimp
@@ -160,41 +161,6 @@ theorem integral_fullPeriod_eq_zero_of_reflection_neg
         -(∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f θ) := by
     simp_rw [hneg, intervalIntegral.integral_neg]
   exact CharZero.neg_eq_self_iff.mp (hflip.symm.trans hsub)
-
-/-- Normalized mean over one full circle. -/
-def circleMean (f : ℝ → ℝ) : ℝ :=
-  (∫ θ in (0 : ℝ)..(2 * Real.pi), f θ) / (2 * Real.pi)
-
-/-- Scalar multiplication commutes with the normalized circle mean. -/
-theorem circleMean_const_mul (a : ℝ) (f : ℝ → ℝ) :
-    circleMean (fun θ => a * f θ) = a * circleMean f := by
-  rw [circleMean, intervalIntegral.integral_const_mul, mul_div_assoc, ← circleMean]
-
-/-- The normalized full-period mean of a periodic profile is invariant under translation. -/
-theorem circleMean_comp_add_right {f : ℝ → ℝ}
-    (hf : Function.Periodic f (2 * Real.pi)) (a : ℝ) :
-    circleMean (fun θ => f (θ + a)) = circleMean f := by
-  unfold circleMean
-  rw [intervalIntegral.integral_comp_add_right, zero_add, add_comm (2 * Real.pi) a]
-  simpa only [zero_add, hf.intervalIntegral_add_eq a 0]
-
-/-- The difference of a periodic profile and its translate has zero mean. -/
-theorem circleMean_translate_sub_eq_zero {f : ℝ → ℝ}
-    (hf : Continuous f) (hp : Function.Periodic f (2 * Real.pi)) (a : ℝ) :
-    circleMean (fun θ => f (θ + a) - f θ) = 0 := by
-  have hshift : Continuous (fun θ => f (θ + a)) := by fun_prop
-  rw [circleMean, intervalIntegral.integral_sub (hshift.intervalIntegrable _ _)
-    (hf.intervalIntegrable _ _), sub_div, ← circleMean, ← circleMean,
-    circleMean_comp_add_right hp, sub_self]
-
-/-- The normalized circle mean commutes with real linear combinations of
-profiles integrable on the integration interval. -/
-theorem circleMean_linearCombination (a b : ℝ) {f g : ℝ → ℝ}
-    (hf : IntervalIntegrable f volume 0 (2 * Real.pi))
-    (hg : IntervalIntegrable g volume 0 (2 * Real.pi)) :
-    circleMean (fun θ => a * f θ + b * g θ) = a * circleMean f + b * circleMean g := by
-  simp only [circleMean, intervalIntegral.integral_add (hf.const_mul a) (hg.const_mul b),
-    intervalIntegral.integral_const_mul, add_div, mul_div_assoc]
 
 /-- The normalized quadratic cosine moment. -/
 theorem circleMean_quadraticCosine (a b c : ℝ) :
