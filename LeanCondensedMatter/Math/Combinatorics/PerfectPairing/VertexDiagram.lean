@@ -552,7 +552,7 @@ theorem connectedSum_empty [Fintype Label] [∀ a, Fintype (Leg a)]
     {R : Type*} [AddCommMonoid R] (w : ∀ {T : Finset α}, VertexDiagram Leg T → R) :
     connectedSum w ∅ = 0 := by
   letI : IsEmpty {d : VertexDiagram Leg (∅ : Finset α) // d.vertexGraph.Connected} :=
-    (connectedDecomposition (α := α) Leg).connectedObject_empty
+    ⟨fun d => by simpa using d.2.nonempty⟩
   simp [connectedSum]
 
 /-- Componentwise factorization identifies the diagram sum with the moment transform. -/
@@ -563,9 +563,10 @@ theorem sum_eq_momentFromCumulant [Fintype Label] [∀ a, Fintype (Leg a)]
       w d = ∏ B : d.vertexGraph.componentPartitionOn.parts, w (d.restrictComponent B.2))
     (S : Finset α) :
     (∑ d : VertexDiagram Leg S, w d) = Finpartition.momentFromCumulant (connectedSum w) S := by
-  let D := connectedDecomposition (α := α) Leg
-  letI : Fintype (D.Object S) := inferInstanceAs (Fintype (VertexDiagram Leg S))
-  exact D.sum_eq_momentFromCumulant S w (fun d => w d.1) (fun d => h d)
+  letI : Fintype ((connectedDecomposition (α := α) Leg).Object S) :=
+    inferInstanceAs (Fintype (VertexDiagram Leg S))
+  exact (connectedDecomposition (α := α) Leg).sum_eq_momentFromCumulant S w
+    (fun d => w d.1) (fun d => h d)
 
 /-- Labelled diagrams with one leg on the left and `2 * r` on the right.
 The two sectors need not share a label type. -/
