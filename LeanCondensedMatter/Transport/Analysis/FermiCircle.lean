@@ -144,13 +144,7 @@ def circleHarmonicRate (W : ℝ → ℝ) (n : ℤ) : ℝ :=
 with respect to the normalized full-circle measure. For the massive Dirac
 example, `W = α Δ` and the rate carries a further factor `2π ε`
 (Ado et al., arXiv:1710.09354, Eq. (20)). -/
-def circleTransportRate (W : ℝ → ℝ) : ℝ :=
-  AngularHarmonics.circleMean (fun θ => W θ * (1 - Real.cos θ))
-
-/-- The general harmonic rate recovers the existing transport rate. -/
-@[simp] theorem circleHarmonicRate_one (W : ℝ → ℝ) :
-    circleHarmonicRate W 1 = circleTransportRate W := by
-  simp only [circleHarmonicRate, circleTransportRate, Int.cast_one, one_mul]
+def circleTransportRate (W : ℝ → ℝ) : ℝ := circleHarmonicRate W 1
 
 private theorem circleHarmonicRate_eq_mean_sub_cos
     (W : ℝ → ℝ) (hW : IntervalIntegrable W volume 0 (2 * Real.pi)) (n : ℤ) :
@@ -166,7 +160,7 @@ cosine gain moment. -/
 theorem circleTransportRate_eq_mean_sub_cos (W : ℝ → ℝ) (hW : Continuous W) :
     circleTransportRate W = AngularHarmonics.circleMean W -
       AngularHarmonics.circleMean (fun θ => W θ * Real.cos θ) := by
-  simpa only [circleHarmonicRate_one, Int.cast_one, one_mul] using
+  simpa only [circleTransportRate, Int.cast_one, one_mul] using
     circleHarmonicRate_eq_mean_sub_cos W (hW.intervalIntegrable _ _) 1
 
 /-- A nonnegative differential scattering kernel has nonnegative harmonic
@@ -184,7 +178,7 @@ theorem circleHarmonicRate_nonneg (W : ℝ → ℝ) (n : ℤ)
 theorem circleTransportRate_nonneg (W : ℝ → ℝ)
     (hW : ∀ θ ∈ Set.Icc 0 (2 * Real.pi), 0 ≤ W θ) :
     0 ≤ circleTransportRate W :=
-  by simpa only [circleHarmonicRate_one] using circleHarmonicRate_nonneg W 1 hW
+  circleHarmonicRate_nonneg W 1 hW
 
 /-- The relaxation rate is the real part of the loss-minus-gain multiplier.
 The kernel is sampled on one turn and need not be reflection symmetric. -/
@@ -193,8 +187,11 @@ theorem circleHarmonicRate_eq_fourierCoeffOn (W : ℝ → ℝ) (hW : IntervalInt
       (fourierCoeffOn Real.two_pi_pos (fun θ => (W θ : ℂ)) 0 -
         fourierCoeffOn Real.two_pi_pos (fun θ => (W θ : ℂ)) (-n)).re := by
   rw [circleHarmonicRate_eq_mean_sub_cos W hW, Complex.sub_re,
-    ← AngularHarmonics.circleMean_eq_fourierCoeffOn_zero, Complex.ofReal_re,
-    (AngularHarmonics.fourierCoeffOn_neg_parts W hW n).1]
+    ← AngularHarmonics.circleMean_eq_fourierCoeffOn_zero, Complex.ofReal_re]
+  congr 1
+  simpa only [zero_add, AddCircle.coe_zero, fourier_eval_zero, mul_one,
+    AngularHarmonics.fourier_two_pi_apply, Complex.reCLM_apply, Complex.exp_ofReal_mul_I_re]
+    using AngularHarmonics.circleMean_mul_fourier_translate W hW n 0 Complex.reCLM
 
 /-- On each real projection of a character, the collision operator acts by the
 complex gain-minus-loss multiplier. The positive angular shift selects index `-n`. -/
@@ -204,10 +201,8 @@ theorem circleCollision_fourier (W : ℝ → ℝ) (hW : IntervalIntegrable W vol
       L ((fourierCoeffOn Real.two_pi_pos (fun θ => (W θ : ℂ)) (-n) -
         fourierCoeffOn Real.two_pi_pos (fun θ => (W θ : ℂ)) 0) *
           fourier n (φ : AddCircle (2 * Real.pi))) := by
-  have hc : Continuous (fun θ : ℝ => L (fourier n (θ : AddCircle (2 * Real.pi)))) := by
-    simp only [AngularHarmonics.fourier_two_pi_apply]
-    fun_prop
-  rw [circleCollision_eq_gain_sub W _ hW hc, circleGain,
+  rw [circleCollision_eq_gain_sub W _ hW (by simp only [AngularHarmonics.fourier_two_pi_apply]; fun_prop),
+    circleGain,
     AngularHarmonics.circleMean_mul_fourier_translate W hW, sub_mul, map_sub,
     ← AngularHarmonics.circleMean_eq_fourierCoeffOn_zero, ← Complex.real_smul,
     map_smul, smul_eq_mul]
@@ -221,9 +216,10 @@ theorem circleCollision_harmonic (W : ℝ → ℝ) (hW : IntervalIntegrable W vo
       -circleHarmonicRate W n * (a * Real.cos ((n : ℝ) * φ) + b * Real.sin ((n : ℝ) * φ)) := by
   let K := fun θ => (W θ : ℂ)
   have him : (fourierCoeffOn Real.two_pi_pos K (-n)).im = 0 := by
-    rw [(AngularHarmonics.fourierCoeffOn_neg_parts W hW n).2]
-    unfold AngularHarmonics.circleMean
-    rw [AngularHarmonics.integral_fullPeriod_eq_zero_of_reflection_neg, zero_div]
+    have h := AngularHarmonics.circleMean_mul_fourier_translate W hW n 0 Complex.imCLM
+    simp only [zero_add, AddCircle.coe_zero, fourier_eval_zero, mul_one,
+      AngularHarmonics.fourier_two_pi_apply, Complex.imCLM_apply, Complex.exp_ofReal_mul_I_im] at h
+    rw [← h, AngularHarmonics.circleMean, AngularHarmonics.integral_fullPeriod_eq_zero_of_reflection_neg, zero_div]
     intro θ
     simp only [hsym θ, mul_sub, Real.sin_int_mul_two_pi_sub, mul_neg]
   have hmul : fourierCoeffOn Real.two_pi_pos K (-n) - fourierCoeffOn Real.two_pi_pos K 0 =
@@ -245,7 +241,7 @@ theorem circleCollision_firstHarmonic (W : ℝ → ℝ) (hW : Continuous W)
     (hsym : ∀ θ, W (2 * Real.pi - θ) = W θ) (a b φ : ℝ) :
     circleCollision W (fun θ => a * Real.cos θ + b * Real.sin θ) φ =
       -circleTransportRate W * (a * Real.cos φ + b * Real.sin φ) := by
-  simpa only [circleHarmonicRate_one, Int.cast_one, one_mul] using
+  simpa only [circleTransportRate, Int.cast_one, one_mul] using
     circleCollision_harmonic W (hW.intervalIntegrable _ _) hsym 1 a b φ
 
 /-- The driven stationary linearized Boltzmann equation on the first

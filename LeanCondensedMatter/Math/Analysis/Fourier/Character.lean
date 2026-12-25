@@ -6,9 +6,7 @@ set_option linter.style.header false
 
 /-! # Translation averages of characters
 
-A positive shift samples the negative Fourier index. Interval coefficients use
-the periodic representative on the integration interval, so the kernel itself
-need not be periodic on the real line.
+A positive shift samples the negative Fourier index of the interval representative.
 -/
 
 open MeasureTheory
@@ -76,12 +74,7 @@ theorem integral_mul_fourier_sum_translate {a b : ℝ} (hab : a < b)
   · refine Finset.sum_congr rfl fun n _ => ?_
     rw [intervalIntegral.integral_mul_const, ← smul_mul_assoc,
       integral_mul_fourier_translate hab]
-  · intro n _
-    apply IntervalIntegrable.mul_const
-    apply hK.mul_continuousOn
-    apply Continuous.continuousOn
-    simp only [fourier_coe_apply]
-    fun_prop
+  · exact fun n _ => (hK.mul_continuousOn (by simp only [fourier_coe_apply]; fun_prop)).mul_const _
 
 /-- Real projections of a translated mode include both cosine and sine responses. -/
 theorem circleMean_mul_fourier_translate (W : ℝ → ℝ)
@@ -90,29 +83,13 @@ theorem circleMean_mul_fourier_translate (W : ℝ → ℝ)
     circleMean (fun y => W y * L (fourier n ((x + y : ℝ) : AddCircle (2 * π)))) =
       L (fourierCoeffOn Real.two_pi_pos (fun y => (W y : ℂ)) (-n) *
         fourier n (x : AddCircle (2 * π))) := by
-  have hc : IntervalIntegrable (fun y : ℝ => (W y : ℂ) *
-      fourier n ((x + y : ℝ) : AddCircle (2 * π))) volume 0 (2 * π) := by
-    simp_rw [← Complex.real_smul]
-    apply hW.smul_continuousOn
-    apply Continuous.continuousOn
-    simp only [fourier_two_pi_apply]
-    fun_prop
+  have hc := hW.smul_continuousOn (g := fun y => fourier n ((x + y : ℝ) : AddCircle (2 * π)))
+    (by simp only [fourier_two_pi_apply]; fun_prop)
+  simp only [Complex.real_smul] at hc
   have h := integral_mul_fourier_translate Real.two_pi_pos (fun y => (W y : ℂ)) n x
   simp only [fourier_coe_apply, sub_zero] at h hc ⊢
   rw [← h, map_smul, ← L.intervalIntegral_comp_comm hc,
     circleMean, smul_eq_mul, one_div, inv_mul_eq_div]
   simp_rw [← Complex.real_smul, map_smul, smul_eq_mul]
-
-/-- The real and imaginary parts of the multiplier are the cosine and sine moments. -/
-theorem fourierCoeffOn_neg_parts (W : ℝ → ℝ)
-    (hW : IntervalIntegrable W volume 0 (2 * π)) (n : ℤ) :
-    let c := fourierCoeffOn Real.two_pi_pos (fun y => (W y : ℂ)) (-n)
-    c.re = circleMean (fun y => W y * Real.cos (n * y)) ∧
-    c.im = circleMean (fun y => W y * Real.sin (n * y)) := by
-  have h := circleMean_mul_fourier_translate W hW n 0
-  simpa only [zero_add, fourier_two_pi_apply, Complex.reCLM_apply, Complex.imCLM_apply,
-    Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im, mul_zero, Complex.ofReal_zero,
-    zero_mul, Complex.exp_zero, mul_one] using
-    And.intro (h Complex.reCLM).symm (h Complex.imCLM).symm
 
 end AngularHarmonics
