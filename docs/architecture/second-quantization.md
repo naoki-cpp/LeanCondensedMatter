@@ -525,6 +525,20 @@ one-body observable boundary.
 
 ## Algebraic Fock operator coordinates
 
+The algebraic Fock spaces over a complex vector space are the symmetric algebra
+for bosons and the exterior algebra for fermions. In each statistics namespace
+`AlgebraicFock.occupationEquiv` takes occupation vectors to the algebra induced by
+a chosen basis. The fermionic implementation orders the modes for exterior signs.
+
+[The bosonic polynomial model](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/Polynomial.lean)
+uses Mathlib's `SymmetricAlgebra.equivMvPolynomial` and `Module.Basis.unitsSMul`.
+The occupation vector with counts `n` maps to the monomial with exponents `n`
+divided by the product of the square roots of the factorials of its counts.
+This sends the vacuum to one and realizes creation and annihilation as variable
+multiplication and partial differentiation. Finite support suffices for arbitrary
+mode sets. The basis supplies dual coordinates for differentiation. The algebraic
+equivalence makes no assertion about Hilbert norms or unbounded operator domains.
+
 `SecondQuantization.Common.Algebra.AlgebraicFock` owns the reusable occupation-basis coordinate API.
 The scalar-generic support selection rule `Finsupp.CarriesShift` is owned by
 `LinearAlgebra.Finsupp.SupportShift`; particle-number and energy shifts specialize it.
