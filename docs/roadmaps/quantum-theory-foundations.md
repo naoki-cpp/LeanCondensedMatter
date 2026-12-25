@@ -21,6 +21,13 @@ gives equivalent Schrödinger and Heisenberg expectations and the
 [Schrödinger, Heisenberg and von Neumann equations](../../LeanCondensedMatter/QuantumTheory/Dynamics/EquationsOfMotion.lean)
 in any dimension. Observables and densities commuting with `H₀` are stationary.
 
+The [pointwise generator](../../LeanCondensedMatter/Math/Analysis/Calculus/InfinitesimalGenerator.lean)
+uses the Mathlib action of unitary operators on vectors. Multiplying the time
+derivative by iℏ recovers the bounded Hamiltonian on every vector. For the
+[one-dimensional continuum system](../../LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Evolution/Interface1D.lean),
+the corresponding identity uses the assumed Schrödinger equation on H².
+It does not extend the domain to all of L².
+
 For any one-parameter unitary group, `heisenbergEvolution U t` sends `X` to
 `Xₜ = U(t)† X U(t)`. Composition, norm preservation and relative-time identities
 need no continuity. With strong continuity the [Stone correspondence](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/ResolventEvolution.lean)
