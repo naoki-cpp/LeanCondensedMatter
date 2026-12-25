@@ -1,4 +1,3 @@
-import LeanCondensedMatter.QuantumMechanics.AngularMomentum.RotationGenerator
 import LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital
 import LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital
 import LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf

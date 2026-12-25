@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator
-import LeanCondensedMatter.QuantumMechanics.AngularMomentum.RotationGenerator
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation
 import Mathlib.RepresentationTheory.Basic
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
@@ -68,7 +67,7 @@ private theorem hasDerivAt_cartesianRotation_entry (axis i j : Fin 3) :
 /-- Matrix of the rotation generator evaluated on the Cartesian basis. -/
 noncomputable def cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
     Matrix (Fin 3) (Fin 3) ℂ :=
-  fun i j => orbitalAngularMomentum ℏ (cartesianOrbitalRepresentation.comp (spatialRotation axis))
+  fun i j => physicalGenerator ℏ (cartesianOrbitalRepresentation.comp (spatialRotation axis))
     (fun c : Fin 3 → ℂ => c i)
     (Pi.single j 1) (by
       simpa only [cartesianOrbitalRepresentation_spatialRotation, Matrix.mulVec_single_one, Matrix.col_apply] using
@@ -77,7 +76,7 @@ noncomputable def cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
 theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fin 3) :
     cartesianAngularMomentum ℏ axis i j =
       (Complex.I * (ℏ : ℂ)) • deriv (fun t => cartesianRotation axis t i j) 0 := by
-  simp only [cartesianAngularMomentum, orbitalAngularMomentum, MonoidHom.infinitesimalGenerator,
+  simp only [cartesianAngularMomentum, physicalGenerator, MonoidHom.infinitesimalGenerator,
     cartesianOrbitalRepresentation_spatialRotation,
     Matrix.mulVec_single_one, Matrix.col_apply]
 

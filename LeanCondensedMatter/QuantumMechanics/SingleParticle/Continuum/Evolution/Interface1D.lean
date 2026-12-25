@@ -1,4 +1,5 @@
-import LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator
+import LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator
+import LeanCondensedMatter.QuantumTheory.Dynamics.UnitaryGenerator
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D
 import LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative
 import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -40,21 +41,19 @@ structure ContinuumSchrodingerEvolution1D
   /-- Reduced Planck constant. -/
   hbar : ℝ
   hbar_pos : 0 < hbar
-  /-- Bounded time-evolution operator on physical `L²`. -/
-  propagator : ℝ → ContinuumL2Wavefunction1D →L[ℂ] ContinuumL2Wavefunction1D
-  propagator_zero : propagator 0 = 1
-  propagator_add : ∀ t s, propagator (t + s) = propagator t * propagator s
-  propagator_star : ∀ t, star (propagator t) = propagator (-t)
+  /-- Unitary group of physical time translations on L². -/
+  propagatorGroup : Multiplicative ℝ →* unitary
+    (ContinuumL2Wavefunction1D →L[ℂ] ContinuumL2Wavefunction1D)
   /-- The generated evolution leaves the unbounded Hamiltonian domain invariant. -/
-  preserves_domain : ∀ t (ψ : continuumH2Domain1D),
-    propagator t (ψ : ContinuumL2Wavefunction1D) ∈ continuumH2Domain1D
+  preserves_domain : ∀ (t : ℝ) (ψ : continuumH2Domain1D),
+    propagatorGroup (Multiplicative.ofAdd t) • (ψ : ContinuumL2Wavefunction1D) ∈ continuumH2Domain1D
   /-- On `H²`, the strong derivative is the Schrödinger generator `-(i/ℏ) H`. -/
   hasDerivAt_propagator_apply : ∀ t (ψ : continuumH2Domain1D),
     HasDerivAt
-      (fun τ : ℝ => propagator τ (ψ : ContinuumL2Wavefunction1D))
+      (fun τ : ℝ => propagatorGroup (Multiplicative.ofAdd τ) • (ψ : ContinuumL2Wavefunction1D))
       (-(Complex.I / (hbar : ℂ)) •
         continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential
-          ⟨propagator t (ψ : ContinuumL2Wavefunction1D), preserves_domain t ψ⟩)
+          ⟨propagatorGroup (Multiplicative.ofAdd t) • (ψ : ContinuumL2Wavefunction1D), preserves_domain t ψ⟩)
       t
 
 variable {κ : ℝ} {potential : ℝ → ℝ}
@@ -65,25 +64,21 @@ variable (evolution : ContinuumSchrodingerEvolution1D κ potential hpotential)
 theorem ContinuumSchrodingerEvolution1D.hbar_ne_zero : evolution.hbar ≠ 0 :=
   ne_of_gt evolution.hbar_pos
 
-/-- Bundle the existing propagation laws into a unitary time action on L². -/
-noncomputable def ContinuumSchrodingerEvolution1D.propagatorGroup :
-    Multiplicative ℝ →* unitary (ContinuumL2Wavefunction1D →L[ℂ] ContinuumL2Wavefunction1D) where
-  toFun t := ⟨evolution.propagator t.toAdd, by
-    rw [Unitary.mem_iff, evolution.propagator_star, ← evolution.propagator_add,
-      ← evolution.propagator_add]
-    simp [evolution.propagator_zero]⟩
-  map_one' := Subtype.ext evolution.propagator_zero
-  map_mul' t s := Subtype.ext (evolution.propagator_add t.toAdd s.toAdd)
+/-- The bounded operator at physical time `t`. -/
+abbrev ContinuumSchrodingerEvolution1D.propagator (t : ℝ) :
+    ContinuumL2Wavefunction1D →L[ℂ] ContinuumL2Wavefunction1D :=
+  evolution.propagatorGroup (Multiplicative.ofAdd t)
 
 /-- On the Hamiltonian domain, the unbounded Hamiltonian is the same physical
 infinitesimal generator of time translations as in bounded quantum theory. -/
 theorem ContinuumSchrodingerEvolution1D.hamiltonian_eq_timeGenerator
     (ψ : continuumH2Domain1D) :
     continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential ψ =
-      (Complex.I * (evolution.hbar : ℂ)) •
-        evolution.propagatorGroup.infinitesimalGenerator id (ψ : ContinuumL2Wavefunction1D)
-          (evolution.hasDerivAt_propagator_apply 0 ψ).differentiableAt := by
-  unfold MonoidHom.infinitesimalGenerator
+      evolution.hbar • LinearPMap.unitaryGroupGenerator evolution.propagatorGroup
+        ⟨(ψ : ContinuumL2Wavefunction1D),
+          (evolution.hasDerivAt_propagator_apply 0 ψ).differentiableAt⟩ := by
+  refine Eq.trans ?_ (QuantumTheory.physicalGenerator_eq_hbar_smul_unitaryGroupGenerator
+    evolution.hbar evolution.propagatorGroup _)
   symm
   apply QuantumTheory.smul_deriv_eq_of_schrodingerDerivative
     evolution.hbar evolution.hbar_ne_zero
@@ -92,7 +87,9 @@ theorem ContinuumSchrodingerEvolution1D.hamiltonian_eq_timeGenerator
       evolution.preserves_domain 0 ψ⟩ : H.domain) = (show H.domain from ψ) := by
     apply Subtype.ext
     change evolution.propagator 0 (ψ : ContinuumL2Wavefunction1D) = ψ.val
-    rw [evolution.propagator_zero, one_apply_eq_self]
+    change evolution.propagatorGroup 1 • ψ.val = ψ.val
+    rw [map_one]
+    rfl
   have h := evolution.hasDerivAt_propagator_apply 0 ψ
   have he := congrArg (fun z : H.domain => (-(Complex.I / (evolution.hbar : ℂ))) • H z) hψ
   exact HasDerivAt.congr_deriv h he

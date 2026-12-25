@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.Adjoint
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -77,7 +78,7 @@ properties, not part of this definition. -/
 def unitaryGroupGenerator : H →ₗ.[ℂ] H where
   domain := unitaryGroupGeneratorDomain U
   toFun :=
-    { toFun := fun x => I • deriv (fun t : ℝ => unitaryGroupMap U t (x : H)) 0
+    { toFun := fun x => I • U.infinitesimalGenerator id (x : H) x.property
       map_add' := by
         intro x y
         have hx : DifferentiableAt ℝ (fun t : ℝ => unitaryGroupMap U t (x : H)) 0 :=

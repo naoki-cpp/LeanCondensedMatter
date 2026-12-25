@@ -85,10 +85,10 @@ private noncomputable def pauliForm (ℏ : ℝ) :
       Complex.ofRealCLM.toLinearMap.comp (EuclideanSpace.projₗ (cartesianIndex axis)))
 
 private theorem spinGenerator_eq (ℏ : ℝ) (n : SpinSpace) :
-    (Complex.I * (ℏ : ℂ)) • (spinRotation n).infinitesimalGenerator id
+    physicalGenerator ℏ (spinRotation n) id
       (1 : InternalSpace.PauliMatrix) (spinRotation_derivative n).differentiableAt =
       pauliForm ℏ n := by
-  unfold MonoidHom.infinitesimalGenerator
+  unfold physicalGenerator MonoidHom.infinitesimalGenerator
   simp only [id_eq, (spinRotation_derivative n).deriv, spinorGenerator, smul_smul]
   change _ = (((ℏ / 2 : ℝ) : ℂ)) •
     InternalSpace.pauliCombination (fun a => (pauliComponent n a : ℂ))
@@ -101,8 +101,7 @@ private theorem spinGenerator_eq (ℏ : ℝ) (n : SpinSpace) :
 /-- The physical generator of the SU(2) action. Its Pauli formula supplies real linearity. -/
 noncomputable def spinMatrix (ℏ : ℝ) :
     SpinSpace →ₗ[ℝ] InternalSpace.PauliMatrix :=
-  (pauliForm ℏ).copy (fun n => (Complex.I * (ℏ : ℂ)) •
-    (spinRotation n).infinitesimalGenerator id (1 : InternalSpace.PauliMatrix)
+  (pauliForm ℏ).copy (fun n => physicalGenerator ℏ (spinRotation n) id (1 : InternalSpace.PauliMatrix)
       (spinRotation_derivative n).differentiableAt) (funext (spinGenerator_eq ℏ))
 
 /-- At any real angular speed, the scaled derivative of the full spinor matrix

@@ -20,10 +20,10 @@ For a representation `ρ` and a one-parameter subgroup `γ`, Mathlib's
 [infinitesimal generator](../../LeanCondensedMatter/Math/Analysis/Calculus/InfinitesimalGenerator.lean)
 uses the target monoid's `MulAction` and differentiates the observed orbit
 at zero. Neither continuity nor differentiability follows from the group laws.
-The [orbital generator](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/RotationGenerator.lean)
+The [physical generator](../../LeanCondensedMatter/QuantumTheory/Dynamics/OrbitDerivative.lean)
 multiplies this derivative by iℏ. Cartesian coefficients rotate forward,
 while scalar wavefunctions are evaluated at the inversely rotated point.
-The same construction for [translation pullbacks](../../LeanCondensedMatter/QuantumTheory/Dynamics/OrbitDerivative.lean)
+The same construction for translation pullbacks
 gives −iℏ times the directional derivative.
 
 [OrbitalMultipoles](../../LeanCondensedMatter/QuantumMechanics/OrbitalMultipoles.lean)

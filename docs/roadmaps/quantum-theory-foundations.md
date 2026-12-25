@@ -22,11 +22,15 @@ gives equivalent Schrödinger and Heisenberg expectations and the
 in any dimension. Observables and densities commuting with `H₀` are stationary.
 
 The [pointwise generator](../../LeanCondensedMatter/Math/Analysis/Calculus/InfinitesimalGenerator.lean)
-uses the Mathlib action of unitary operators on vectors. Multiplying the time
-derivative by iℏ recovers the bounded Hamiltonian on every vector. For the
-[one-dimensional continuum system](../../LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Evolution/Interface1D.lean),
-the corresponding identity uses the assumed Schrödinger equation on H².
-It does not extend the domain to all of L².
+differentiates an observed orbit at zero. For a unitary action, the
+[physical generator](../../LeanCondensedMatter/QuantumTheory/Dynamics/UnitaryGenerator.lean)
+on a differentiable vector is ℏ times the partial operator
+`LinearPMap.unitaryGroupGenerator`, which already includes the factor i.
+The bounded Hamiltonian agrees with this scaled operator on every vector.
+The [one-dimensional continuum interface](../../LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Evolution/Interface1D.lean)
+stores the unitary homomorphism directly. Its Schrödinger equation gives
+the identity on H². The Stone construction composes the unitary group
+with the additive map `t ↦ t / ℏ`.
 
 For any one-parameter unitary group, `heisenbergEvolution U t` sends `X` to
 `Xₜ = U(t)† X U(t)`. Composition, norm preservation and relative-time identities

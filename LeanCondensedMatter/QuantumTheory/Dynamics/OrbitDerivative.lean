@@ -19,6 +19,14 @@ operator domain nor imply that the curve comes from a unitary group.
 
 namespace QuantumTheory
 
+/-- The physical generator iℏ times the derivative of the observed orbit at zero.
+The action determines the sign, including inverse actions on wavefunction arguments. -/
+noncomputable def physicalGenerator {M X W : Type*} [Monoid M] [MulAction M X]
+    [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
+    (ℏ : ℝ) (γ : Multiplicative ℝ →* M) (f : X → W) (x : X)
+    (hd : DifferentiableAt ℝ (fun t : ℝ => f (γ (Multiplicative.ofAdd t) • x)) 0) : W :=
+  (Complex.I * (ℏ : ℂ)) • γ.infinitesimalGenerator f x hd
+
 /-- Recover a physical observable from a derivative normalized by Planck's
 constant. The derivative hypothesis can concern only a vector in an operator
 domain; boundedness of the generator is not required. -/
@@ -41,7 +49,7 @@ theorem translationGenerator_eq_momentum {E W : Type*}
     [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
     (ℏ : ℝ) (ψ : E → W) (x v : E) (q : W)
     (hψ : HasLineDerivAt ℝ ψ q x v) :
-    (Complex.I * (ℏ : ℂ)) • (translationAlong (-v)).infinitesimalGenerator ψ x
+    physicalGenerator ℏ (translationAlong (-v)) ψ x
       (show LineDifferentiableAt ℝ ψ x (-v) by
         simpa using hψ.lineDifferentiableAt.smul (-1 : ℝ)) =
       -(Complex.I * (ℏ : ℂ)) • q := by
