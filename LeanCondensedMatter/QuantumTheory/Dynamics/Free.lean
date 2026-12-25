@@ -1,4 +1,5 @@
-import LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator
+import LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator
+import LeanCondensedMatter.QuantumTheory.Dynamics.UnitaryGenerator
 import LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded
 import LeanCondensedMatter.QuantumTheory.Dynamics.Unitary
 import LeanCondensedMatter.QuantumTheory.Postulates
@@ -103,17 +104,15 @@ theorem freePropagatorGroup_apply (t : ℝ) :
 /-- The bounded Hamiltonian is the physical generator of the unitary time action. -/
 theorem hamiltonian_eq_timeGenerator (x : H) :
     system.hamiltonian.1 x =
-      (Complex.I * (system.hbar : ℂ)) •
-        (freePropagatorGroup system).infinitesimalGenerator id x
-          (LinearPMap.boundedEvolution_apply_hasDerivAt
-            (((system.hbar : ℂ)⁻¹) • system.hamiltonian.1) 0 x).differentiableAt := by
-  change system.hamiltonian.1 x =
-    (Complex.I * (system.hbar : ℂ)) • deriv (fun t : ℝ => freePropagator system t x) 0
+      system.hbar • LinearPMap.unitaryGroupGenerator (freePropagatorGroup system)
+        ⟨x, (LinearPMap.boundedEvolution_apply_hasDerivAt
+          (((system.hbar : ℂ)⁻¹) • system.hamiltonian.1) 0 x).differentiableAt⟩ := by
+  rw [← physicalGenerator_eq_hbar_smul_unitaryGroupGenerator]
   symm
   apply smul_deriv_eq_of_schrodingerDerivative system.hbar system.hbar_pos.ne'
   have hd := LinearPMap.boundedEvolution_apply_hasDerivAt
     (((system.hbar : ℂ)⁻¹) • system.hamiltonian.1) 0 x
-  simpa [freePropagator, smul_smul, div_eq_mul_inv, neg_mul] using hd
+  simpa [freePropagator, smul_smul, div_eq_mul_inv, neg_mul] using! hd
 
 /-- A bounded free propagator preserves vector norms. -/
 @[simp]

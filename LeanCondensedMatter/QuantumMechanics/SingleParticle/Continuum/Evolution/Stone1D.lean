@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Group.TypeTags.Hom
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Interface1D
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.SelfAdjoint1D
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution
@@ -42,28 +43,22 @@ noncomputable def continuumSchrodingerEvolution1D
   have hH : IsSelfAdjoint H := by
     simpa [H] using
       continuumRealPotentialSchrodingerHamiltonian1D_isSelfAdjoint κ potential hpotential hκ
+  let rescale : ℝ →+ ℝ :=
+    { toFun := fun t => t / hbar
+      map_zero' := zero_div _
+      map_add' := fun t s => add_div t s hbar }
   refine
     { hbar := hbar
       hbar_pos := hbar_pos
-      propagator := fun t =>
-        LinearPMap.stoneEvolution H hH (t / hbar)
-      propagator_zero := ?_
-      propagator_add := ?_
-      propagator_star := ?_
+      propagatorGroup := (LinearPMap.stoneEvolutionUnitaryGroup H hH).comp
+        (AddMonoidHom.toMultiplicative rescale)
       preserves_domain := ?_
       hasDerivAt_propagator_apply := ?_ }
-  · simpa using LinearPMap.stoneEvolution_zero H hH
-  · intro t s
-    rw [add_div]
-    exact LinearPMap.stoneEvolution_add H hH (t / hbar) (s / hbar)
-  · intro t
-    simpa only [neg_div] using
-      LinearPMap.stoneEvolution_star H hH (t / hbar)
   · intro t ψ
     have hmem :=
       LinearPMap.stoneEvolution_mem_domain H hH (t / hbar)
         (show H.domain from ψ)
-    simpa [H] using hmem
+    exact hmem
   · intro t ψ
     exact LinearPMap.stoneEvolution_apply_hasDerivAt_div H hH
       (show H.domain from ψ) hbar t

@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
 import LeanCondensedMatter.Math.Geometry.PlanarRotation
 import LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital
-import LeanCondensedMatter.QuantumMechanics.AngularMomentum.RotationGenerator
+import LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.Fin.VecNotation
@@ -45,7 +45,7 @@ theorem orbitalAngularMomentum_eq_positionMomentumWedge
     (hXv : ∀ χ : V, evaluate (X v χ) x = (x.2 : ℂ) * evaluate χ x)
     (hPu : evaluate (P u ψ) x = -Complex.I * (ℏ : ℂ) * D (1, 0))
     (hPv : evaluate (P v ψ) x = -Complex.I * (ℏ : ℂ) * D (0, 1)) :
-    orbitalAngularMomentum ℏ PlanarRotation.inverseAction (evaluate ψ) x
+    physicalGenerator ℏ PlanarRotation.inverseAction (evaluate ψ) x
         (differentiableAt_inverseRotation hψ) =
       evaluate (positionMomentumWedge X P ![u, v] ψ) x := by
   change (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => evaluate ψ (PlanarRotation.inverse t x)) 0 = _
@@ -94,7 +94,7 @@ theorem symmetrizedPositionMomentumWedge_eq_rotationDerivative
     X P u v evaluate ψ x Dψ ℏ hψ hXu hXv hp.1 hp.2
   have hLM := orbitalAngularMomentum_eq_positionMomentumWedge
     X P u v evaluate (M ψ) x _ ℏ hMψ hXu hXv hmp.1 hmp.2
-  unfold orbitalAngularMomentum at hL hLM
+  unfold physicalGenerator at hL hLM
   change (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => evaluate ψ (PlanarRotation.inverse t x)) 0 = _ at hL
   change (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => evaluate (M ψ) (PlanarRotation.inverse t x)) 0 = _ at hLM
   simp only [smul_eq_mul] at hL hLM
