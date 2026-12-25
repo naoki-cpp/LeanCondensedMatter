@@ -76183,7 +76183,8 @@
     "directWrapperOf": null,
     "dependents": [
       "Matrix.cartesianRotation_add",
-      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator"
+      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator",
+      "QuantumTheory.cartesianOrbitalFunction_angularMomentum"
     ],
     "dependencies": [
       "Matrix.crossProduct_matrix_cube",
@@ -76193,9 +76194,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Matrix.cartesianRotation_add",
-      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator"
+      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator",
+      "QuantumTheory.cartesianOrbitalFunction_angularMomentum"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -76532,16 +76534,18 @@
     "directWrapperOf": null,
     "dependents": [
       "Matrix.crossProduct_matrix_cube",
-      "QuantumTheory.cartesianOrbitalQuadrupole_eq_angularMomentum"
+      "QuantumTheory.cartesianOrbitalQuadrupole_eq_angularMomentum",
+      "QuantumTheory.sum_cartesianAngularMomentum_sq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Matrix.crossProduct_matrix_cube",
-      "QuantumTheory.cartesianOrbitalQuadrupole_eq_angularMomentum"
+      "QuantumTheory.cartesianOrbitalQuadrupole_eq_angularMomentum",
+      "QuantumTheory.sum_cartesianAngularMomentum_sq"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -76568,7 +76572,8 @@
     "singleConsumerChain": [
       "Matrix.crossProduct_matrix_transpose",
       "Matrix.cartesianRotation_transpose",
-      "QuantumTheory.cartesianOrbitalFunction_rotation"
+      "QuantumTheory.cartesianOrbitalFunction_rotation",
+      "QuantumTheory.cartesianOrbitalFunction_angularMomentum"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -81900,6 +81905,67 @@
     "reviewFindings": []
   },
   {
+    "terminal": true,
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] [inst_1 : DecidableEq Mode] (hbar : ℝ) (d : ℕ) (i : Mode)\n  {A : Module.End ℂ (SecondQuantization.Bosonic.FockSpace Mode)},\n  A ∈ Models.HolsteinPrimakoff.spinAlgebra hbar d i →\n    ∃ L,\n      ∀ (ψ : PiTensorProduct ℂ fun i => EuclideanSpace ℂ (Fin (d + 1))),\n        ↑((Models.HolsteinPrimakoff.spinTensorEquiv d) ((PiTensorProduct.map (Function.update 1 i L)) ψ)) =\n          A ↑((Models.HolsteinPrimakoff.spinTensorEquiv d) ψ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Models.HolsteinPrimakoff.exists_spinTensor_factor",
+    "module": "LeanCondensedMatter.Models.HolsteinPrimakoff.Tensor",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 7,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Every polynomial in the spin generators at site `i` acts on that tensor factor alone.\nThe other factors carry the identity, including at the ladder endpoints.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Models.HolsteinPrimakoff.spinMinus_basisState",
+      "Models.HolsteinPrimakoff.spinPlus_basisState",
+      "Models.HolsteinPrimakoff.spinZ_basisState",
+      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.Tensor.0.Models.HolsteinPrimakoff.tensor_shift"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": false,
     "statement": "∀ {Mode : Type u_1} (hbar : ℝ) (twiceSpin : ℕ) (i : Mode),\n  ∀ A ∈ Models.HolsteinPrimakoff.spinAlgebra hbar twiceSpin i,\n    ∀ ψ ∈ Models.HolsteinPrimakoff.simultaneousSubspace twiceSpin,\n      A ψ ∈ Models.HolsteinPrimakoff.simultaneousSubspace twiceSpin",
     "standardAxioms": [
@@ -82115,6 +82181,7 @@
     "dependents": [
       "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinMinus",
+      "Models.HolsteinPrimakoff.exists_spinTensor_factor",
       "Models.HolsteinPrimakoff.spinAlgebra_le_localShiftAlgebra",
       "Models.HolsteinPrimakoff.spinMinus_basisState_of_top",
       "Models.HolsteinPrimakoff.spinMinus_mem_physicalSubspace"
@@ -82128,11 +82195,12 @@
     "compiledConsumers": [
       "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinMinus",
+      "Models.HolsteinPrimakoff.exists_spinTensor_factor",
       "Models.HolsteinPrimakoff.spinAlgebra_le_localShiftAlgebra",
       "Models.HolsteinPrimakoff.spinMinus_basisState_of_top",
       "Models.HolsteinPrimakoff.spinMinus_mem_physicalSubspace"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -82307,6 +82375,7 @@
     "dependents": [
       "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinPlus",
+      "Models.HolsteinPrimakoff.exists_spinTensor_factor",
       "Models.HolsteinPrimakoff.spinAlgebra_le_localShiftAlgebra",
       "Models.HolsteinPrimakoff.spinPlus_basisState_of_zero",
       "Models.HolsteinPrimakoff.spinPlus_mem_physicalSubspace"
@@ -82321,11 +82390,12 @@
     "compiledConsumers": [
       "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinPlus",
+      "Models.HolsteinPrimakoff.exists_spinTensor_factor",
       "Models.HolsteinPrimakoff.spinAlgebra_le_localShiftAlgebra",
       "Models.HolsteinPrimakoff.spinPlus_basisState_of_zero",
       "Models.HolsteinPrimakoff.spinPlus_mem_physicalSubspace"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -82515,7 +82585,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (twiceSpin : ℕ) (c : Mode → Fin (twiceSpin + 1)),\n  ↑((Models.HolsteinPrimakoff.spinStateEquiv twiceSpin) (EuclideanSpace.single c 1)) =\n    SecondQuantization.Common.basisState ↑((Models.HolsteinPrimakoff.configurationEquivOccupation twiceSpin) c)",
     "standardAxioms": [
       "Classical.choice",
@@ -82524,11 +82594,17 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleConsumerChain": [
+      "Models.HolsteinPrimakoff.spinStateEquiv_single",
+      "Models.HolsteinPrimakoff.spinTensorEquiv_tprod",
+      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.Tensor.0.Models.HolsteinPrimakoff.tensor_shift",
+      "Models.HolsteinPrimakoff.exists_spinTensor_factor"
+    ],
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "retainedReaudit"
+      "retainedReaudit",
+      "consumerChain"
     ],
     "retainedRationale": "Identifies each normalized product-spin basis vector under the finite-site equivalence with its occupation-capped bosonic basis state, fixing the physical embedding in coordinates.",
     "retainedNeedsReview": true,
@@ -82541,12 +82617,69 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "Models.HolsteinPrimakoff.spinTensorEquiv_tprod"
+    ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "Models.HolsteinPrimakoff.spinTensorEquiv_tprod"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (d : ℕ) (c : Mode → Fin (d + 1)),\n  ↑((Models.HolsteinPrimakoff.spinTensorEquiv d) ((PiTensorProduct.tprod ℂ) fun i => EuclideanSpace.single (c i) 1)) =\n    SecondQuantization.Common.basisState ↑((Models.HolsteinPrimakoff.configurationEquivOccupation d) c)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Models.HolsteinPrimakoff.spinTensorEquiv_tprod",
+    "module": "LeanCondensedMatter.Models.HolsteinPrimakoff.Tensor",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "A pure tensor of coordinate vectors gives the corresponding occupation basis state.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.Tensor.0.Models.HolsteinPrimakoff.tensor_shift"
+    ],
+    "dependencies": [
+      "Models.HolsteinPrimakoff.spinStateEquiv_single"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.Tensor.0.Models.HolsteinPrimakoff.tensor_shift"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -82589,6 +82722,7 @@
       "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinPlus",
+      "Models.HolsteinPrimakoff.exists_spinTensor_factor",
       "Models.HolsteinPrimakoff.spinAlgebra_le_localShiftAlgebra",
       "Models.HolsteinPrimakoff.spinZ_mem_physicalSubspace"
     ],
@@ -82601,10 +82735,11 @@
       "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinPlus",
+      "Models.HolsteinPrimakoff.exists_spinTensor_factor",
       "Models.HolsteinPrimakoff.spinAlgebra_le_localShiftAlgebra",
       "Models.HolsteinPrimakoff.spinZ_mem_physicalSubspace"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159056,7 +159191,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.planarOrbitalMatrix_eq_rotationGenerator",
+      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator",
       "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_apply"
     ],
     "crossModuleDirectWrapper": false,
@@ -197167,16 +197302,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator",
-      "QuantumTheory.planarOrbitalMatrix_eq_rotationGenerator",
-      "QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation_generator"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
+      "retainedReaudit"
     ],
     "retainedRationale": "The physical Cartesian angular momentum equals iℏ times the entrywise rotation derivative at angle zero. The bare derivative is the skew generator, not the Hermitian observable.",
     "retainedNeedsReview": true,
@@ -197190,7 +197320,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.planarOrbitalMatrix_eq_rotationGenerator"
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation_generator"
     ],
     "dependencies": [
       "Matrix.cartesianRotation_eq_exponential",
@@ -197199,9 +197329,118 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.planarOrbitalMatrix_eq_rotationGenerator"
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation_generator"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (ℏ : ℝ) (axis : Fin 3), (QuantumTheory.cartesianAngularMomentum ℏ axis).IsHermitian",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianAngularMomentum_isHermitian",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.generator_entries"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (radial : (Fin 3 → ℂ) → ℂ) (ℏ : ℝ) (axis : Fin 3) (c x : Fin 3 → ℂ),\n  (∀ (t : ℝ), radial ((Matrix.cartesianRotation axis (-t)).mulVec x) = radial x) →\n    QuantumTheory.cartesianOrbitalFunction radial ((QuantumTheory.cartesianAngularMomentum ℏ axis).mulVec c) x =\n      (Complex.I * ↑ℏ) •\n        deriv (fun t => QuantumTheory.cartesianOrbitalFunction radial c ((Matrix.cartesianRotation axis (-t)).mulVec x))\n          0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianOrbitalFunction_angularMomentum",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hinv",
+        "index": 5,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Applying the angular momentum matrix to the coefficients gives the\npointwise generator of the inverse-rotation pullback on a p orbital.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Matrix.cartesianRotation_eq_exponential",
+      "QuantumTheory.cartesianOrbitalFunction_rotation",
+      "QuantumTheory.smul_deriv_exp"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -197225,11 +197464,16 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "QuantumTheory.cartesianOrbitalFunction_pullback",
+      "QuantumTheory.cartesianOrbitalFunction_rotation",
+      "QuantumTheory.cartesianOrbitalFunction_angularMomentum"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "retainedReaudit"
+      "retainedReaudit",
+      "consumerChain"
     ],
     "retainedRationale": "Transports a linear orbital coefficient by the transpose of an arbitrary finite-dimensional matrix under radial invariance.",
     "retainedNeedsReview": true,
@@ -197275,7 +197519,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ (radial : (Fin 3 → ℂ) → ℂ) (axis : Fin 3) (t : ℝ) (c x : Fin 3 → ℂ),\n  radial ((Matrix.cartesianRotation axis (-t)).mulVec x) = radial x →\n    QuantumTheory.cartesianOrbitalFunction radial c ((Matrix.cartesianRotation axis (-t)).mulVec x) =\n      QuantumTheory.cartesianOrbitalFunction radial ((Matrix.cartesianRotation axis t).mulVec c) x",
     "standardAxioms": [
       "Classical.choice",
@@ -197285,11 +197529,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer",
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -197311,15 +197555,19 @@
     "docString": "The vector rotation acts on the coefficients of the p-orbital subspace.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.cartesianOrbitalFunction_angularMomentum"
+    ],
     "dependencies": [
       "Matrix.cartesianRotation_transpose",
       "QuantumTheory.cartesianOrbitalFunction_pullback"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianOrbitalFunction_angularMomentum"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -197737,6 +197985,53 @@
       "QuantumTheory.cartesianOrbitalMultipoles_sectors_irreducible"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (t : ℝ) (c : Fin 3 → ℂ), (Matrix.cartesianRotation 2 t).mulVec c 2 = c 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianRotation_z_mulVec_two",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Rotations about z preserve the p_x,p_y plane.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -203919,58 +204214,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
-    "statement": "∀ (i j : Fin 2),\n  QuantumTheory.planarOrbitalMatrix i j =\n    (Complex.I * ↑1) • deriv (fun t => Matrix.cartesianRotation 2 t i.castSucc j.castSucc) 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "Identifies the planar orbital block as a full-angle Cartesian generator rather than a half-angle spinor action.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "QuantumTheory.planarOrbitalMatrix_eq_rotationGenerator",
-    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation_generator"
-    ],
-    "dependencies": [
-      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation_generator"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {Ω : Type u_2} [inst_3 : MeasurableSpace Ω] {P Q : POVM H Ω},\n  (∀ (ψ : ↑(Metric.sphere 0 1)),\n      QuantumTheory.bornMeasure P (QuantumTheory.pure ψ) = QuantumTheory.bornMeasure Q (QuantumTheory.pure ψ)) →\n    P = Q",
     "standardAxioms": [
@@ -205018,6 +205261,7 @@
     "dependents": [
       "QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative",
       "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator",
+      "QuantumTheory.cartesianOrbitalFunction_angularMomentum",
       "QuantumTheory.cartesianOrbitalQuadrupole_eq_generator"
     ],
     "dependencies": [
@@ -205028,9 +205272,10 @@
     "compiledConsumers": [
       "QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative",
       "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator",
+      "QuantumTheory.cartesianOrbitalFunction_angularMomentum",
       "QuantumTheory.cartesianOrbitalQuadrupole_eq_generator"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -205094,6 +205339,55 @@
       "SiteGeometry.directionalPosition_eq_smul_deriv"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (ℏ : ℝ), ∑ axis, QuantumTheory.cartesianAngularMomentum ℏ axis ^ 2 = (2 * ↑ℏ ^ 2) • 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.sum_cartesianAngularMomentum_sq",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The quadratic Casimir on p-orbital coefficients has eigenvalue 2ℏ².",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Matrix.crossProduct_matrix_mul"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -205197,7 +205491,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.generator_entries"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -211146,6 +211442,202 @@
     "reviewFindings": []
   },
   {
+    "terminal": true,
+    "statement": "∀ {Mode : Type u_1} {V : Type u_2} [inst : AddCommGroup V] [inst_1 : _root_.Module ℂ V] (b : Module.Basis Mode ℂ V)\n  (i : Mode) (ψ : SecondQuantization.Bosonic.FockSpace Mode),\n  (SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv b) ((SecondQuantization.Bosonic.annihilate i) ψ) =\n    (SymmetricAlgebra.equivMvPolynomial b).symm\n      ((MvPolynomial.pderiv i)\n        ((SymmetricAlgebra.equivMvPolynomial b) ((SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv b) ψ)))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv_annihilate",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "In the coordinates given by `b`, annihilation differentiates in the dual coordinate.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SecondQuantization.Bosonic.polynomialEquiv_annihilate"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Mode : Type u_1} {V : Type u_2} [inst : AddCommGroup V] [inst_1 : _root_.Module ℂ V] (b : Module.Basis Mode ℂ V)\n  (n : SecondQuantization.Bosonic.Occupation Mode),\n  (SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv b) (SecondQuantization.Common.basisState n) =\n    (SecondQuantization.Bosonic.occupationWeight n)⁻¹ • b.symmetricAlgebra n",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv_basisState",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "A normalized occupation vector is a rescaled symmetric monomial.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SecondQuantization.Bosonic.polynomialEquiv_basisState"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Mode : Type u_1} {V : Type u_2} [inst : AddCommGroup V] [inst_1 : _root_.Module ℂ V] (b : Module.Basis Mode ℂ V)\n  (i : Mode) (ψ : SecondQuantization.Bosonic.FockSpace Mode),\n  (SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv b) ((SecondQuantization.Bosonic.create i) ψ) =\n    (SymmetricAlgebra.ι ℂ V) (b i) * (SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv b) ψ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv_create",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Creation multiplies by the corresponding degree-one generator.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SecondQuantization.Bosonic.polynomialEquiv_create"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Mode : Type u_1} {V : Type u_2} [inst : AddCommGroup V] [inst_1 : _root_.Module ℂ V] (b : Module.Basis Mode ℂ V),\n  (SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv b)\n      (SecondQuantization.Common.basisState SecondQuantization.Bosonic.vacuum) =\n    1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv_vacuum",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SecondQuantization.Bosonic.polynomialEquiv_basisState"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : DecidableEq Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (C : SecondQuantization.Bosonic.FreeThermalField Mode) (l : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n  SecondQuantization.Common.FieldLabel.kmsFactor (fun i => ε i - μ) β C ≠ 1 →\n    SecondQuantization.Bosonic.FreeThermalField.orderedProduct (l ++ [C]) ∈\n        SecondQuantization.Bosonic.grandCanonicalGibbsDomain ε β μ →\n      (∀ (j : Fin l.length),\n          SecondQuantization.Bosonic.FreeThermalField.orderedProduct (l.eraseIdx ↑j) ∈\n            SecondQuantization.Bosonic.grandCanonicalGibbsDomain ε β μ) →\n        SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n            (SecondQuantization.Bosonic.FreeThermalField.orderedProduct (C :: l)) =\n          SecondQuantization.Common.FieldLabel.kmsFactor (fun i => ε i - μ) β C /\n              (SecondQuantization.Common.FieldLabel.kmsFactor (fun i => ε i - μ) β C - 1) *\n            ∑ j,\n              SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.boson C l[↑j] *\n                SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n                  (SecondQuantization.Bosonic.FreeThermalField.orderedProduct (l.eraseIdx ↑j))",
     "standardAxioms": [
@@ -211702,6 +212194,7 @@
       "SecondQuantization.Bosonic.create_annihilate_basisState_same",
       "SecondQuantization.Bosonic.matrixCoeff_annihilate",
       "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le",
+      "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
       "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "SecondQuantization.Bosonic.tsumTrace_annihilate_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders",
@@ -211720,12 +212213,13 @@
       "SecondQuantization.Bosonic.create_annihilate_basisState_same",
       "SecondQuantization.Bosonic.matrixCoeff_annihilate",
       "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le",
+      "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
       "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "SecondQuantization.Bosonic.tsumTrace_annihilate_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable.0.SecondQuantization.Bosonic.FreeThermalField.orderedProduct_basisState_bound_aux"
     ],
-    "compiledConsumerCount": 13,
+    "compiledConsumerCount": 14,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -214373,7 +214867,8 @@
     "dependents": [
       "Models.HolsteinPrimakoff.spinAlgebra_le_localShiftAlgebra",
       "Models.HolsteinPrimakoff.spinMinus_mem_physicalSubspace",
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders"
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders",
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial.0.SecondQuantization.Bosonic.weight_create"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -214381,9 +214876,10 @@
     "compiledConsumers": [
       "Models.HolsteinPrimakoff.spinAlgebra_le_localShiftAlgebra",
       "Models.HolsteinPrimakoff.spinMinus_mem_physicalSubspace",
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders"
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders",
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial.0.SecondQuantization.Bosonic.weight_create"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -214439,6 +214935,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.annihilate_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial.0.SecondQuantization.Bosonic.weight_create",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.ProductDomain.0.SecondQuantization.Bosonic.create_annihilate_apply"
     ],
@@ -214462,10 +214959,11 @@
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.annihilate_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial.0.SecondQuantization.Bosonic.weight_create",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.ProductDomain.0.SecondQuantization.Bosonic.create_annihilate_apply"
     ],
-    "compiledConsumerCount": 18,
+    "compiledConsumerCount": 19,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -214593,6 +215091,7 @@
       "SecondQuantization.Bosonic.create_annihilate_basisState_same",
       "SecondQuantization.Bosonic.freeEigenvalue_removeOccupation_of_pos",
       "SecondQuantization.Bosonic.particleNumber_removeOccupation_of_pos",
+      "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
       "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.annihilate_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
@@ -214611,6 +215110,7 @@
       "SecondQuantization.Bosonic.create_annihilate_basisState_same",
       "SecondQuantization.Bosonic.freeEigenvalue_removeOccupation_of_pos",
       "SecondQuantization.Bosonic.particleNumber_removeOccupation_of_pos",
+      "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
       "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.annihilate_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
@@ -214618,7 +215118,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.ProductDomain.0.SecondQuantization.Bosonic.create_annihilate_apply"
     ],
-    "compiledConsumerCount": 13,
+    "compiledConsumerCount": 14,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -214778,6 +215278,7 @@
       "SecondQuantization.Bosonic.create_fockVacuum",
       "SecondQuantization.Bosonic.matrixCoeff_create",
       "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le",
+      "SecondQuantization.Bosonic.polynomialEquiv_create",
       "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "SecondQuantization.Bosonic.tsumTrace_create_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders",
@@ -214796,12 +215297,13 @@
       "SecondQuantization.Bosonic.create_fockVacuum",
       "SecondQuantization.Bosonic.matrixCoeff_create",
       "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le",
+      "SecondQuantization.Bosonic.polynomialEquiv_create",
       "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "SecondQuantization.Bosonic.tsumTrace_create_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable.0.SecondQuantization.Bosonic.FreeThermalField.orderedProduct_basisState_bound_aux"
     ],
-    "compiledConsumerCount": 13,
+    "compiledConsumerCount": 14,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -218272,6 +218774,177 @@
     "reviewFindings": []
   },
   {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} (i : Mode) (ψ : SecondQuantization.Bosonic.FockSpace Mode),\n  SecondQuantization.Bosonic.polynomialEquiv ((SecondQuantization.Bosonic.annihilate i) ψ) =\n    (MvPolynomial.pderiv i) (SecondQuantization.Bosonic.polynomialEquiv ψ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Annihilation is the partial derivative in the chosen mode.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv_annihilate"
+    ],
+    "dependencies": [
+      "SecondQuantization.Bosonic.annihilate_basisState_eq",
+      "SecondQuantization.Bosonic.createOccupation_removeOccupation_of_pos",
+      "SecondQuantization.Bosonic.polynomialEquiv_basisState",
+      "SecondQuantization.Bosonic.removeOccupation_apply_same",
+      "SecondQuantization.Bosonic.sqrt_natCast_mul_self",
+      "SecondQuantization.Common.linearMap_ext_basisState",
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial.0.SecondQuantization.Bosonic.weight_step"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv_annihilate"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} (n : SecondQuantization.Bosonic.Occupation Mode),\n  SecondQuantization.Bosonic.polynomialEquiv (SecondQuantization.Common.basisState n) =\n    (SecondQuantization.Bosonic.occupationWeight n)⁻¹ • (MvPolynomial.monomial n) 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Bosonic.polynomialEquiv_basisState",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv_basisState",
+      "SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv_vacuum",
+      "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
+      "SecondQuantization.Bosonic.polynomialEquiv_create"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial.0.SecondQuantization.Bosonic.weight_ne_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv_basisState",
+      "SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv_vacuum",
+      "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
+      "SecondQuantization.Bosonic.polynomialEquiv_create"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} (i : Mode) (ψ : SecondQuantization.Bosonic.FockSpace Mode),\n  SecondQuantization.Bosonic.polynomialEquiv ((SecondQuantization.Bosonic.create i) ψ) =\n    MvPolynomial.X i * SecondQuantization.Bosonic.polynomialEquiv ψ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Bosonic.polynomialEquiv_create",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Creation is multiplication by the variable of the chosen mode.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv_create"
+    ],
+    "dependencies": [
+      "SecondQuantization.Bosonic.create_basisState_eq",
+      "SecondQuantization.Bosonic.polynomialEquiv_basisState",
+      "SecondQuantization.Common.linearMap_ext_basisState",
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial.0.SecondQuantization.Bosonic.weight_step"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Bosonic.AlgebraicFock.occupationEquiv_create"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": true,
     "statement": "∀ {Mode : Type u_1} (i : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  (SecondQuantization.Common.fieldVertexOperator SecondQuantization.Bosonic.create SecondQuantization.Bosonic.annihilate\n        SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n        { creationModes := fun x => i, annihilationModes := fun x => i })\n      (SecondQuantization.Common.basisState n) =\n    (↑(n i) * ↑(n i - 1)) • SecondQuantization.Common.basisState n",
     "standardAxioms": [
@@ -218416,6 +219089,7 @@
       "Models.HolsteinPrimakoff.spinAlgebra_le_localShiftAlgebra",
       "Models.HolsteinPrimakoff.spinPlus_basisState",
       "Models.HolsteinPrimakoff.spinPlus_mem_physicalSubspace",
+      "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
       "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders"
     ],
@@ -218428,10 +219102,11 @@
       "Models.HolsteinPrimakoff.spinAlgebra_le_localShiftAlgebra",
       "Models.HolsteinPrimakoff.spinPlus_basisState",
       "Models.HolsteinPrimakoff.spinPlus_mem_physicalSubspace",
+      "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
       "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -218539,6 +219214,7 @@
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
       "SecondQuantization.Bosonic.completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain",
       "SecondQuantization.Bosonic.create_annihilate_basisState_same",
+      "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.ProductDomain.0.SecondQuantization.Bosonic.create_annihilate_apply",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.ProductDomain.0.SecondQuantization.Bosonic.weighted_create_on_image"
     ],
@@ -218550,10 +219226,11 @@
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
       "SecondQuantization.Bosonic.completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain",
       "SecondQuantization.Bosonic.create_annihilate_basisState_same",
+      "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.ProductDomain.0.SecondQuantization.Bosonic.create_annihilate_apply",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.ProductDomain.0.SecondQuantization.Bosonic.weighted_create_on_image"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -231720,6 +232397,8 @@
       "SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore",
       "SecondQuantization.Bosonic.completedCreate_comp_algebraicCore",
       "SecondQuantization.Bosonic.numberOperator_eq_diagonalOperator",
+      "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
+      "SecondQuantization.Bosonic.polynomialEquiv_create",
       "SecondQuantization.Common.matrixCoeff_ext",
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_annihilateDual",
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator",
@@ -231738,6 +232417,8 @@
       "SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore",
       "SecondQuantization.Bosonic.completedCreate_comp_algebraicCore",
       "SecondQuantization.Bosonic.numberOperator_eq_diagonalOperator",
+      "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
+      "SecondQuantization.Bosonic.polynomialEquiv_create",
       "SecondQuantization.Common.matrixCoeff_ext",
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_annihilateDual",
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator",
@@ -231746,7 +232427,7 @@
       "SecondQuantization.Fermionic.completedCreate_comp_algebraicToCompleted",
       "SecondQuantization.Fermionic.create_comp_annihilate_eq_numberOperator"
     ],
-    "compiledConsumerCount": 13,
+    "compiledConsumerCount": 15,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -284735,6 +285416,67 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] [inst_1 : DecidableEq Mode] (d : ℕ) (i : Mode)\n  (A : Module.End ℂ (SecondQuantization.Bosonic.FockSpace Mode)) (w : Fin (d + 1) → ℂ) (f : Fin (d + 1) → Fin (d + 1)),\n  (∀ (c : Mode → Fin (d + 1)),\n      A (SecondQuantization.Common.basisState ↑((Models.HolsteinPrimakoff.configurationEquivOccupation d) c)) =\n        w (c i) •\n          SecondQuantization.Common.basisState\n            ↑((Models.HolsteinPrimakoff.configurationEquivOccupation d) (Function.update c i (f (c i))))) →\n    ∃ L,\n      ∀ (ψ : PiTensorProduct ℂ fun i => EuclideanSpace ℂ (Fin (d + 1))),\n        ↑((Models.HolsteinPrimakoff.spinTensorEquiv d) ((PiTensorProduct.map (Function.update 1 i L)) ψ)) =\n          A ↑((Models.HolsteinPrimakoff.spinTensorEquiv d) ψ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.Tensor.0.Models.HolsteinPrimakoff.tensor_shift",
+    "module": "LeanCondensedMatter.Models.HolsteinPrimakoff.Tensor",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 8,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Models.HolsteinPrimakoff.exists_spinTensor_factor"
+    ],
+    "dependencies": [
+      "Models.HolsteinPrimakoff.spinTensorEquiv_tprod"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Models.HolsteinPrimakoff.exists_spinTensor_factor"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {X : Type u_1} (A : QuantumTheory.Models.Hopping.ActivationLaw X) {l : Filter X},\n  Filter.Tendsto A.barrier l Filter.atTop →\n    (∀ᶠ (x : X) in l, 0 < A.prefactor x) →\n      Filter.Tendsto (fun x => Real.log (A.prefactor x) / A.barrier x) l (nhds 0) →\n        Filter.Tendsto (fun x => Real.log (A.longitudinal x) / A.barrier x) l (nhds (-1))",
     "standardAxioms": [
       "Classical.choice",
@@ -304433,6 +305175,56 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (axis : Fin 3),\n  Matrix.cartesianRotationGenerator axis = Matrix.single (axis + 2) (axis + 1) 1 - Matrix.single (axis + 1) (axis + 2) 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.generator_entries",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianAngularMomentum_isHermitian",
+      "QuantumTheory.trace_mul_cartesianAngularMomentum"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianAngularMomentum_isHermitian",
+      "QuantumTheory.trace_mul_cartesianAngularMomentum"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "Function.LeftInverse QuantumTheory.orbitalCoordinates✝ ⇑QuantumTheory.cartesianOrbitalMultipoles",
     "standardAxioms": [
       "Classical.choice",
@@ -306481,6 +307273,160 @@
     "compiledConsumers": [
       "SecondQuantization.Bosonic.tsumTrace_annihilate_comp",
       "SecondQuantization.Bosonic.tsumTrace_create_comp"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} (i : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  SecondQuantization.Bosonic.occupationWeight (SecondQuantization.Bosonic.createOccupation i n) =\n    SecondQuantization.Bosonic.occupationWeight n * ↑√(↑(n i) + 1)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial.0.SecondQuantization.Bosonic.weight_create",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial.0.SecondQuantization.Bosonic.weight_step"
+    ],
+    "dependencies": [
+      "SecondQuantization.Bosonic.createOccupation_apply_ne",
+      "SecondQuantization.Bosonic.createOccupation_apply_same"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial.0.SecondQuantization.Bosonic.weight_step"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} (n : SecondQuantization.Bosonic.Occupation Mode), SecondQuantization.Bosonic.occupationWeight n ≠ 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial.0.SecondQuantization.Bosonic.weight_ne_zero",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Bosonic.polynomialEquiv_basisState"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Bosonic.polynomialEquiv",
+      "SecondQuantization.Bosonic.polynomialEquiv_basisState"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} (i : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  ↑√(↑(n i) + 1) * (SecondQuantization.Bosonic.occupationWeight (SecondQuantization.Bosonic.createOccupation i n))⁻¹ =\n    (SecondQuantization.Bosonic.occupationWeight n)⁻¹",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial.0.SecondQuantization.Bosonic.weight_step",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
+      "SecondQuantization.Bosonic.polynomialEquiv_create"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial.0.SecondQuantization.Bosonic.weight_create"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
+      "SecondQuantization.Bosonic.polynomialEquiv_create"
     ],
     "compiledConsumerCount": 2,
     "axioms": [

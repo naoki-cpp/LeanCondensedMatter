@@ -2314,6 +2314,14 @@
       "externalImportCount": 3
     },
     {
+      "name": "LeanCondensedMatter.Models.HolsteinPrimakoff.Tensor",
+      "sourceFile": "LeanCondensedMatter/Models/HolsteinPrimakoff/Tensor.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.HolsteinPrimakoff.MultiSite"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Models.HolsteinPrimakoff",
       "sourceFile": "LeanCondensedMatter/Models/HolsteinPrimakoff.lean",
       "imports": [
@@ -4178,6 +4186,7 @@
         "LeanCondensedMatter.Models.Heisenberg.QuadraticMagnonFourier",
         "LeanCondensedMatter.Models.Heisenberg.SpinWaveSpectrum",
         "LeanCondensedMatter.Models.HolsteinPrimakoff.MultiSite",
+        "LeanCondensedMatter.Models.HolsteinPrimakoff.Tensor",
         "LeanCondensedMatter.Models.Hopping.Scaling",
         "LeanCondensedMatter.Models.KronigPenney",
         "LeanCondensedMatter.Models.MagneticTriangle",
@@ -5419,6 +5428,16 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/Polynomial.lean",
+      "imports": [
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR",
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock"
+      ],
+      "externalImportCount": 4
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Algebra.lean",
       "imports": [
@@ -5428,6 +5447,7 @@
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.OneParticle",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.ParticleNumberCharge",
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Polynomial",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel"
       ],
       "externalImportCount": 0
