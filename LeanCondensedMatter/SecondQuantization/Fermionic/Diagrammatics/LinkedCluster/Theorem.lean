@@ -30,7 +30,7 @@ theorem factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWick
         PowerSeries.coeff n
           (PowerSeries.logOf (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)))) =
       ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
-        (Finset.univ : Finset (Fin n)) // d.IsConnected},
+        (Finset.univ : Finset (Fin n)) // d.vertexGraph.Connected},
         wickDiagramAmplitude legs ε β g d.1 := by
   let W := wickDiagramMultiplicativeWeight (N := n) heven legs ε β g
   change _ = W.connectedContribution (Finset.univ : Finset (Fin n))

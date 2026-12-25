@@ -29,6 +29,8 @@ end Finpartition
 
 namespace SimpleGraph
 
+open scoped Finpartition
+
 private theorem reachable_map_of_reachable {V W : Type*} {G : SimpleGraph V}
     (f : V → W) {a b : V} (hab : G.Reachable a b) :
     (G.map f).Reachable (f a) (f b) := by
@@ -57,7 +59,7 @@ theorem map_inl_preconnected_iff_connectedOver {E I B : Type*} [Fintype E] [Deci
     (G : SimpleGraph (E ⊕ I)) (group : E → B) (hs : Function.Surjective group)
     (hv : Combinatorics.HasNoVacuumComponent G) :
     (G.map (Sum.map group id)).Preconnected ↔
-      (G.componentPartitionAlong Sum.inl).IsConnectedOver (Finpartition.fibers group) := by
+      G.componentPartitionAlong Sum.inl ⊔ Finpartition.fibers group = ⊤ := by
   classical
   let f : E ⊕ I → B ⊕ I := Sum.map group id
   let H := G.map f
@@ -72,7 +74,11 @@ theorem map_inl_preconnected_iff_connectedOver {E I B : Type*} [Fintype E] [Deci
       obtain ⟨a, h⟩ := cover (.inr i)
       exact ⟨a, reachable_map_of_reachable f h⟩
   constructor
-  · intro h σ hπ hρ
+  · intro h
+    let σ := G.componentPartitionAlong Sum.inl ⊔ Finpartition.fibers group
+    have hπ : G.componentPartitionAlong Sum.inl ≤ σ := le_sup_left
+    have hρ : Finpartition.fibers group ≤ σ := le_sup_right
+    change σ = ⊤
     choose anchor ha using cover
     have same {a b : E} (p : G.Reachable (.inl a) (.inl b)) : σ.part a = σ.part b :=
       ((σ.mem_part_iff_part_eq_part (Finset.mem_univ _) (Finset.mem_univ _)).mp
@@ -103,7 +109,9 @@ theorem map_inl_preconnected_iff_connectedOver {E I B : Type*} [Fintype E] [Deci
   · intro h
     let τ := H.componentPartitionAlong mark
     have hτ : τ = ⊤ := by
-      apply h
+      apply top_unique
+      rw [← h]
+      apply sup_le
       · apply (Finpartition.le_iff_mem_part_imp _ _).mpr
         intro a b p
         exact (H.mem_componentPartitionAlong_part mark a b).mpr

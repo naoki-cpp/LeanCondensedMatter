@@ -131,13 +131,9 @@ theorem grouped_vertexGraph {β : Type*} {T : Finset β} (d : VertexDiagram Leg 
   exact (d.2.vertexGraphTransportIso (d.groupedLegEquiv f).symm
     (f ∘ Sigma.fst) Sigma.fst (Equiv.refl _) (fun _ => rfl)).map_rel_iff'
 
-/-- A connected diagram has a nonempty, preconnected vertex graph. -/
-def IsConnected (d : VertexDiagram Leg S) : Prop :=
-  d.vertexGraph.Preconnected ∧ S.Nonempty
-
 /-- Connected labelled diagrams form a finite type for any finite local leg family. -/
 noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :
-    Fintype {d : VertexDiagram Leg S // d.IsConnected} :=
+    Fintype {d : VertexDiagram Leg S // d.vertexGraph.Connected} :=
   Fintype.ofFinite _
 
 /-- Vertex-local commutative weight, independent of the leg types. -/
@@ -370,13 +366,12 @@ theorem restrictComponent_adj_iff (d : VertexDiagram Leg S) {B : Finset α}
 also to an isolated zero-leg vertex. -/
 theorem restrictComponent_isConnected (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) :
-    (d.restrictComponent hB).IsConnected := by
+    (d.restrictComponent hB).vertexGraph.Connected := by
   obtain ⟨v, hv, hpart⟩ := d.vertexGraph.componentPartitionOn.part_surjOn hB
   have hc := d.vertexGraph.connected_induce_componentBlockOn ⟨v, hv⟩
   change (d.vertexGraph.induce {u : ↥S | u.1 ∈ d.vertexGraph.componentPartitionOn.part v}).Connected at hc
   rw [hpart] at hc
-  exact ⟨(d.restrictComponentVertexGraphIso hB).preconnected_iff.mpr hc.preconnected,
-    d.vertexGraph.componentPartitionOn.nonempty_of_mem_parts hB⟩
+  exact (d.restrictComponentVertexGraphIso hB).connected_iff.mpr hc
 
 /-- The legs of the reassembled label function are the dependent disjoint union
 of the component legs. No uniform local arity is needed. -/
@@ -398,12 +393,12 @@ noncomputable def reassemble (π : Finpartition S)
 original vertex partition. -/
 theorem componentPartition_reassemble (π : Finpartition S)
     (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
-    (hF : ∀ B, (F B).IsConnected) :
+    (hF : ∀ B, (F B).vertexGraph.Connected) :
     (reassemble π F).vertexGraph.componentPartitionOn = π := by
   apply SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part
   exact PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff
     (fun B => (F B).2) (assemblyLegEquiv π F) π.equivSigmaParts
-    Sigma.fst (fun _ => Sigma.fst) (fun _ => rfl) (fun B => (hF B).1)
+    Sigma.fst (fun _ => Sigma.fst) (fun _ => rfl) (fun B => (hF B).preconnected)
 
 /-- Equality of label functions induces the canonical identification of legs. -/
 private def labelLegEquiv {d e : VertexDiagram Leg S}
@@ -498,7 +493,7 @@ theorem restrictComponent_reassemble (π : Finpartition S)
 noncomputable def componentDecompositionEquiv :
     VertexDiagram Leg S ≃
       (Σ π : Finpartition S, ∀ B : π.parts,
-        {d : VertexDiagram Leg (B : Finset α) // d.IsConnected}) where
+        {d : VertexDiagram Leg (B : Finset α) // d.vertexGraph.Connected}) where
   toFun d := ⟨d.vertexGraph.componentPartitionOn, fun B =>
     ⟨d.restrictComponent B.2, d.restrictComponent_isConnected B.2⟩⟩
   invFun x := reassemble x.1 (fun B => (x.2 B).1)
@@ -509,7 +504,7 @@ noncomputable def componentDecompositionEquiv :
     have hπ : d.vertexGraph.componentPartitionOn = π :=
       componentPartition_reassemble π _ (fun B => (F B).2)
     apply Finpartition.partFamily_sigma_eq_of_eq
-      (T := fun B => {e : VertexDiagram Leg B // e.IsConnected}) _ _ hπ
+      (T := fun B => {e : VertexDiagram Leg B // e.vertexGraph.Connected}) _ _ hπ
     intro B hBd hBπ
     apply Subtype.ext
     exact restrictComponent_reassemble π _ ⟨B, hBπ⟩ hBd
@@ -521,7 +516,7 @@ noncomputable def componentDecompositionEquivWithLabels
     (P : (↥S → Label) → Prop) :
     {d : VertexDiagram Leg S // P d.1} ≃
       {x : Σ π : Finpartition S, ∀ B : π.parts,
-        {d : VertexDiagram Leg (B : Finset α) // d.IsConnected} //
+        {d : VertexDiagram Leg (B : Finset α) // d.vertexGraph.Connected} //
         P (fun v => (x.2 (x.1.equivSigmaParts v).1).1.1
           (x.1.equivSigmaParts v).2)} := by
   let e := componentDecompositionEquiv (Leg := Leg) (S := S)
@@ -541,9 +536,9 @@ labelled leg types. -/
 noncomputable def connectedDecomposition (Leg : Label → Type*)
     [Fintype Label] [∀ a, Fintype (Leg a)] : ConnectedDecomposition α where
   Object S := VertexDiagram Leg S
-  ConnectedObject S := {d : VertexDiagram Leg S // d.IsConnected}
+  ConnectedObject S := {d : VertexDiagram Leg S // d.vertexGraph.Connected}
   fintypeConnectedObject _ := Fintype.ofFinite _
-  connectedObject_empty := ⟨fun d => by simpa using d.2.2⟩
+  connectedObject_empty := ⟨fun d => by simpa using d.2.nonempty⟩
   decompose _ := componentDecompositionEquiv
 
 /-- A vertex-diagram weight that factors over connected components is multiplicative. -/
