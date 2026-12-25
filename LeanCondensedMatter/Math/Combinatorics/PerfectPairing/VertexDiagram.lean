@@ -541,25 +541,31 @@ noncomputable def connectedDecomposition (Leg : Label → Type*)
   connectedObject_empty := ⟨fun d => by simpa using d.2.nonempty⟩
   decompose _ := componentDecompositionEquiv
 
-/-- A vertex-diagram weight that factors over connected components is multiplicative. -/
-noncomputable def multiplicativeWeight [Fintype Label] [∀ a, Fintype (Leg a)]
-    {R : Type*} [CommSemiring R]
-    (weight : ∀ {S : Finset α}, VertexDiagram Leg S → R)
-    (hfactor : ∀ {S : Finset α} (d : VertexDiagram Leg S),
-      weight d = ∏ B : d.vertexGraph.componentPartitionOn.parts,
-        weight (d.restrictComponent B.2)) :
-    MultiplicativeWeight (connectedDecomposition (α := α) Leg) R where
-  objectWeight d := weight d
-  connectedWeight d := weight d.1
-  weight_decompose d := hfactor d
+/-- Sum a diagram weight over the connected diagrams on a given support. -/
+noncomputable def connectedSum [Fintype Label] [∀ a, Fintype (Leg a)]
+    {R : Type*} [AddCommMonoid R]
+    (w : ∀ {T : Finset α}, VertexDiagram Leg T → R) (S : Finset α) : R :=
+  ∑ d : {d : VertexDiagram Leg S // d.vertexGraph.Connected}, w d.1
 
-/-- Compute the object moment using the native enumeration of labelled vertex diagrams. -/
-theorem objectMoment_eq_sum [Fintype Label] [∀ a, Fintype (Leg a)]
+@[simp]
+theorem connectedSum_empty [Fintype Label] [∀ a, Fintype (Leg a)]
+    {R : Type*} [AddCommMonoid R] (w : ∀ {T : Finset α}, VertexDiagram Leg T → R) :
+    connectedSum w ∅ = 0 := by
+  letI : IsEmpty {d : VertexDiagram Leg (∅ : Finset α) // d.vertexGraph.Connected} :=
+    (connectedDecomposition (α := α) Leg).connectedObject_empty
+  simp [connectedSum]
+
+/-- Componentwise factorization identifies the diagram sum with the moment transform. -/
+theorem sum_eq_momentFromCumulant [Fintype Label] [∀ a, Fintype (Leg a)]
     {R : Type*} [CommSemiring R]
-    (W : MultiplicativeWeight (connectedDecomposition (α := α) Leg) R) (S : Finset α) :
-    W.objectMoment S = ∑ d : VertexDiagram Leg S, W.objectWeight d := by
-  unfold MultiplicativeWeight.objectMoment
-  exact Finset.sum_congr (congrArg (@Finset.univ _) (Subsingleton.elim _ _)) fun _ _ => rfl
+    (w : ∀ {T : Finset α}, VertexDiagram Leg T → R)
+    (h : ∀ {T : Finset α} (d : VertexDiagram Leg T),
+      w d = ∏ B : d.vertexGraph.componentPartitionOn.parts, w (d.restrictComponent B.2))
+    (S : Finset α) :
+    (∑ d : VertexDiagram Leg S, w d) = Finpartition.momentFromCumulant (connectedSum w) S := by
+  let D := connectedDecomposition (α := α) Leg
+  letI : Fintype (D.Object S) := inferInstanceAs (Fintype (VertexDiagram Leg S))
+  exact D.sum_eq_momentFromCumulant S w (fun d => w d.1) (fun d => h d)
 
 /-- Labelled diagrams with one leg on the left and `2 * r` on the right.
 The two sectors need not share a label type. -/

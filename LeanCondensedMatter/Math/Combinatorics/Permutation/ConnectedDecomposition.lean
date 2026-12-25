@@ -12,7 +12,7 @@ set_option linter.style.header false
 A permutation supported on a finite set decomposes uniquely into its orbit partition and one
 single-orbit permutation on every block. The cycle through any member of a block gives the same
 ambient permutation, including the identity on a singleton. The decomposition is independent of exchange
-weights. The final section instantiates the generic `MultiplicativeWeight` with the arbitrary-`ζ`
+weights. The final section applies the moment formula to the arbitrary-`ζ`
 cycle weight and a two-index kernel.
 
 Both full and connected objects are kept as permutations of the ambient index type. A connected
@@ -288,33 +288,21 @@ private theorem kernelProduct_eq_prod_orbitBlocks {R : Type*} [CommMonoid R]
     (Equiv.prod_comp (orbitFinpartitionOn S σ.1).equivSigmaParts.symm
       (fun i : S => K i (σ.1 i))).symm
 
-private noncomputable def permutationMultiplicativeWeight {R : Type*} [CommSemiring R]
-    (ζ : R) (K : α → α → R) :
-    MultiplicativeWeight (permutationConnectedDecomposition α) R where
-  objectWeight {S} σ := ζ ^ (transpositionGenerators α).wordLength σ.1 * ∏ i : S, K i (σ.1 i)
-  connectedWeight {S} σ := ζ ^ (S.card - 1) * ∏ i : S, K i (σ.1 i)
-  weight_decompose {S} σ := by
-    change ζ ^ (transpositionGenerators α).wordLength σ.1 * (∏ i : S, K i (σ.1 i)) =
-      ∏ B : (orbitFinpartitionOn S σ.1).parts,
-        (ζ ^ ((B : Finset α).card - 1) *
-          ∏ i : (B : Finset α), K i ((restrictOrbitBlockConnected σ B).1 i))
-    rw [Finset.prod_mul_distrib, ← kernelProduct_eq_prod_orbitBlocks K σ,
-      supported_wordLength_eq_sum_orbitFinpartitionOn σ, ← Finset.prod_pow_eq_pow_sum,
-      Finset.prod_coe_sort (orbitFinpartitionOn S σ.1).parts
-        (fun B : Finset α => ζ ^ (B.card - 1))]
+attribute [local instance] ConnectedDecomposition.fintypeObject
+  ConnectedDecomposition.fintypeConnectedObject
 
-/-- The arbitrary-`ζ` permutation sum on a finite support set. This is the sole project-local
-permutation-sum backend; the weight is instantiated through the generic connected-decomposition
-machinery rather than maintained as a separate direct sum. -/
+/-- The arbitrary-`ζ` permutation sum on a finite support set. -/
 noncomputable def permutationSum {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) (S : Finset α) : R :=
-  (permutationMultiplicativeWeight (α := α) ζ K).objectMoment S
+  ∑ σ : (permutationConnectedDecomposition α).Object S,
+    ζ ^ (transpositionGenerators α).wordLength σ.1 * ∏ i : S, K i (σ.1 i)
 
 /-- Total weight of the single-orbit permutations on a finite support set.
 There is no cycle on empty support. -/
 noncomputable def singleCycleContribution {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) (S : Finset α) : R :=
-  (permutationMultiplicativeWeight (α := α) ζ K).connectedContribution S
+  ∑ σ : (permutationConnectedDecomposition α).ConnectedObject S,
+    ζ ^ (S.card - 1) * ∏ i : S, K i (σ.1 i)
 
 /-- The exchange weight of a connected permutation factors universally from the
 kernel-dependent contribution. -/
@@ -324,7 +312,6 @@ theorem singleCycleContribution_factor_exchangeWeight
       ζ ^ (S.card - 1) * singleCycleContribution (1 : R) K S := by
   classical
   rw [singleCycleContribution, singleCycleContribution,
-    MultiplicativeWeight.connectedContribution, MultiplicativeWeight.connectedContribution,
     Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro d _
@@ -346,7 +333,7 @@ theorem singleCycleContribution_univ_eq_sum_isCycleOn [Nonempty α]
         ζ ^ ((univ : Finset α).card - 1) * ∏ i : α, K i (σ.1 i) := by
   classical
   let : Fintype (SingleOrbitPerm (univ : Finset α)) := Fintype.ofFinite _
-  rw [singleCycleContribution, MultiplicativeWeight.connectedContribution]
+  rw [singleCycleContribution]
   change
     (∑ d : SingleOrbitPerm (univ : Finset α),
       ζ ^ ((univ : Finset α).card - 1) *
@@ -362,8 +349,19 @@ theorem singleCycleContribution_univ_eq_sum_isCycleOn [Nonempty α]
 theorem permutationSum_eq_momentFromCumulant {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) (S : Finset α) :
     permutationSum ζ K S =
-      Finpartition.momentFromCumulant (singleCycleContribution ζ K) S :=
-  (permutationMultiplicativeWeight (α := α) ζ K).objectMoment_eq_momentFromCumulant S
+      Finpartition.momentFromCumulant (singleCycleContribution ζ K) S := by
+  refine (permutationConnectedDecomposition α).sum_eq_momentFromCumulant S
+    (fun σ => ζ ^ (transpositionGenerators α).wordLength σ.1 * ∏ i : S, K i (σ.1 i))
+    (fun {T} σ => ζ ^ (T.card - 1) * ∏ i : T, K i (σ.1 i)) ?_
+  intro σ
+  change ζ ^ (transpositionGenerators α).wordLength σ.1 * (∏ i : S, K i (σ.1 i)) =
+    ∏ B : (orbitFinpartitionOn S σ.1).parts,
+      (ζ ^ ((B : Finset α).card - 1) *
+        ∏ i : (B : Finset α), K i ((restrictOrbitBlockConnected σ B).1 i))
+  rw [Finset.prod_mul_distrib, ← kernelProduct_eq_prod_orbitBlocks K σ,
+    supported_wordLength_eq_sum_orbitFinpartitionOn σ, ← Finset.prod_pow_eq_pow_sum,
+    Finset.prod_coe_sort (orbitFinpartitionOn S σ.1).parts
+      (fun B : Finset α => ζ ^ (B.card - 1))]
 
 /-- On the full finite index type, the connected-decomposition backend is the usual direct sum over
 all permutations with weight `ζ ^ wordLength`. This is the bridge consumed by the perfect-pairing
@@ -375,7 +373,7 @@ theorem permutationSum_univ_eq_sum_perm {R : Type*} [CommSemiring R]
   classical
   let : Fintype ((permutationConnectedDecomposition α).Object (univ : Finset α)) :=
     (permutationConnectedDecomposition α).fintypeObject univ
-  rw [permutationSum, MultiplicativeWeight.objectMoment]
+  rw [permutationSum]
   let e : Equiv.Perm α ≃ (permutationConnectedDecomposition α).Object (univ : Finset α) :=
     (Equiv.subtypeUnivEquiv fun _ => by simp).symm
   symm

@@ -417,7 +417,7 @@
   "docs/roadmaps/linked-cluster-theorem.md#formal-log-partition-theorem": [
     "Common.dysonTraceSeries",
     "factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude",
-    "dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment",
+    "dysonPartitionSeriesMoment_eq_momentFromCumulant",
     "iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude",
     "SecondQuantization.Common.Perturbation.DysonTraceSeries",
     "SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Theorem",

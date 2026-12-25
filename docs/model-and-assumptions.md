@@ -133,7 +133,7 @@ vertices and `β ≥ 0`. Factoring out the normalized zero-field series
 identifies the connected two-field series; this does not put the thermal state in the vacuum.
 
 The statistics-independent moment boundary compares `PowerSeries.egfCoeff Z S.card` directly
-with `W.objectMoment S` for a `Combinatorics.MultiplicativeWeight` and a formal series `Z`.
+with `Finpartition.momentFromCumulant κ S` for a function `κ` vanishing on the empty support.
 The empty set already forces `Z(0) = 1`. Finite-mode fermionic external-subset moments and connected source cumulants
 are formal Dyson series, with Koszul-signed partition weights. The arbitrary-external
 physical-H connected identity assumes `0 ≤ β` and allows arbitrary real `μ`; see the

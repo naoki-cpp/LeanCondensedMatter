@@ -2,7 +2,6 @@ import Mathlib.RingTheory.PowerSeries.Log
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion
-import LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment
 
 set_option linter.style.header false
@@ -47,20 +46,19 @@ theorem egfCoeff_logOf_eq_cumulantFromMoment
     (egfCoeff Z) (by simp [egfCoeff, coeff_zero_eq_constantCoeff, hZ])
     (powerSeriesMomentCoeff_succ_recurrence hZ) T).symm
 
-/-- If the EGF coefficients are the object moments, the labelled connected contribution is
+/-- If the EGF coefficients are the moments of `κ`, the labelled connected contribution is
 the EGF coefficient of the formal logarithm. -/
 theorem factorial_mul_coeff_logOf_eq_connectedContribution
     {Z : PowerSeries R}
     {α : Type*} [DecidableEq α]
-    {D : ConnectedDecomposition α} (W : MultiplicativeWeight D R)
-    (hMoment : ∀ T : Finset α, egfCoeff Z T.card = W.objectMoment T)
+    (κ : Finset α → R) (hκ : κ ∅ = 0)
+    (hMoment : ∀ T : Finset α, egfCoeff Z T.card = Finpartition.momentFromCumulant κ T)
     {s : Finset α} :
     (s.card.factorial : R) * PowerSeries.coeff s.card (PowerSeries.logOf Z) =
-      W.connectedContribution s := by
+      κ s := by
   have hZ : constantCoeff Z = 1 := by
-    simpa [egfCoeff, coeff_zero_eq_constantCoeff, W.objectMoment_eq_momentFromCumulant] using hMoment ∅
+    simpa [egfCoeff, coeff_zero_eq_constantCoeff] using hMoment ∅
   refine (egfCoeff_logOf_eq_cumulantFromMoment hZ s).trans ?_
-  rw [funext hMoment]
-  exact W.cumulantFromMoment_objectMoment_eq_connectedContribution
+  exact congrFun (Finpartition.cumulantFromMoment_eq_of_moment_eq hκ hMoment) s
 
 end Combinatorics

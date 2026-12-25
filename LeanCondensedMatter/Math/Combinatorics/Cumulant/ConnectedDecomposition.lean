@@ -43,17 +43,6 @@ structure ConnectedDecomposition (α : Type u) [DecidableEq α] where
   decompose : ∀ S : Finset α,
     Object S ≃ Σ π : Finpartition S, ∀ B : π.parts, ConnectedObject (B : Finset α)
 
-/-- A multiplicative weight on a connected decomposition. -/
-structure MultiplicativeWeight {α : Type*} [DecidableEq α]
-    (D : ConnectedDecomposition α) (R : Type*) [CommSemiring R] where
-  /-- Weight assigned to a full object. -/
-  objectWeight : ∀ {S : Finset α}, D.Object S → R
-  /-- Weight assigned to a connected object. -/
-  connectedWeight : ∀ {S : Finset α}, D.ConnectedObject S → R
-  weight_decompose : ∀ {S : Finset α} (d : D.Object S),
-    objectWeight d =
-      ∏ B : (D.decompose S d).1.parts, connectedWeight ((D.decompose S d).2 B)
-
 namespace ConnectedDecomposition
 
 attribute [local instance] ConnectedDecomposition.fintypeConnectedObject
@@ -98,36 +87,15 @@ theorem sum_objectWeight_eq_weightedPartitionSum
           (fun T => ∑ d : D.ConnectedObject T, connectedWeight d),
         Fintype.prod_sum]
 
+/-- The sum of componentwise products is the moment of the connected sums. -/
+theorem sum_eq_momentFromCumulant
+    (D : ConnectedDecomposition α) (S : Finset α) [Fintype (D.Object S)]
+    (w : D.Object S → R) (c : ∀ {T : Finset α}, D.ConnectedObject T → R)
+    (h : ∀ d, w d = ∏ B : (D.decompose S d).1.parts, c ((D.decompose S d).2 B)) :
+    (∑ d : D.Object S, w d) =
+      Finpartition.momentFromCumulant (fun T => ∑ d : D.ConnectedObject T, c d) S :=
+  D.sum_objectWeight_eq_weightedPartitionSum S (fun _ _ => (1 : R)) w c
+    (fun d => by simpa only [one_mul] using h d)
+
 end ConnectedDecomposition
-
-namespace MultiplicativeWeight
-
-attribute [local instance] ConnectedDecomposition.fintypeObject
-  ConnectedDecomposition.fintypeConnectedObject
-
-variable {α R : Type*} [DecidableEq α] [CommSemiring R]
-variable {D : ConnectedDecomposition α} (W : MultiplicativeWeight D R)
-
-/-- Total weight of all objects on a finite vertex set. -/
-noncomputable def objectMoment (S : Finset α) : R :=
-  ∑ d : D.Object S, W.objectWeight d
-
-/-- Total weight of all connected objects on a finite vertex set. -/
-noncomputable def connectedContribution (S : Finset α) : R :=
-  ∑ d : D.ConnectedObject S, W.connectedWeight d
-
-/-- The connected contribution has zero constant term, as required by the SET construction. -/
-@[simp]
-theorem connectedContribution_empty : W.connectedContribution ∅ = 0 := by
-  letI := D.connectedObject_empty
-  simp [connectedContribution]
-
-/-- Object weights form the moment transform of connected-object weights. -/
-theorem objectMoment_eq_momentFromCumulant (S : Finset α) :
-    W.objectMoment S = Finpartition.momentFromCumulant W.connectedContribution S := by
-  exact D.sum_objectWeight_eq_weightedPartitionSum S (fun _ _ => (1 : R))
-    W.objectWeight W.connectedWeight
-    (fun d => by simpa only [one_mul] using W.weight_decompose d)
-
-end MultiplicativeWeight
 end Combinatorics

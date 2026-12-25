@@ -36,28 +36,32 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
       ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
         (Finset.univ : Finset (Fin n)) // d.vertexGraph.Connected},
         dysonThermalAmplitude legs ε β μ g d.1 β := by
-  let W := Common.dysonAmplitudeMultiplicativeWeight
-    (α := Fin n) (Leg := fun q => Fin (width q)) g
-    (Common.vertexTimeFactor ε legs)
-    (Common.continuous_vertexTimeFactor ε legs)
-    .boson (by intro h; cases h) (fun q l (_ : ℝ) => legs q l)
-    (Common.freeThermalPairValue .boson (fun i => ε i - μ) β)
-    (fun {_} d order => by
-      unfold Common.orderedDataPairingEvaluation
-      exact intervalIntegral.Continuous.measurableLocallyBounded continuous_const) β
+  let w : ∀ {S : Finset (Fin n)}, Combinatorics.VertexDiagram (fun q => Fin (width q)) S → ℂ :=
+    fun d => dysonThermalAmplitude legs ε β μ g d β
+  have hfactor : ∀ {S : Finset (Fin n)} (d : Combinatorics.VertexDiagram (fun q => Fin (width q)) S),
+      w d = ∏ B : d.vertexGraph.componentPartitionOn.parts, w (d.restrictComponent B.2) := by
+    intro S d
+    exact Common.vertexDysonAmplitude_eq_prod_components (Leg := fun q => Fin (width q)) g
+      (Common.vertexTimeFactor ε legs)
+      (Common.continuous_vertexTimeFactor ε legs)
+      .boson (by intro h; cases h) (fun q l (_ : ℝ) => legs q l)
+      (Common.freeThermalPairValue .boson (fun i => ε i - μ) β)
+      (fun {_} d order => by
+        unfold Common.orderedDataPairingEvaluation
+        exact intervalIntegral.Continuous.measurableLocallyBounded continuous_const) d β
   have hMoment :
       ∀ S : Finset (Fin n), PowerSeries.egfCoeff
           (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g))
-          S.card = W.objectMoment S := by
+          S.card = Finpartition.momentFromCumulant (Combinatorics.VertexDiagram.connectedSum w) S := by
     intro S
-    rw [Combinatorics.VertexDiagram.objectMoment_eq_sum]
+    rw [← Combinatorics.VertexDiagram.sum_eq_momentFromCumulant w hfactor]
     simpa only [PowerSeries.egfCoeff, coeff_grandCanonicalGibbsDysonSeries] using!
       factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dysonThermalAmplitude
         heven legs ε β μ hs g S β
-  change _ = W.connectedContribution (Finset.univ : Finset (Fin n))
   simpa using
     (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution
-      W hMoment (s := (Finset.univ : Finset (Fin n))))
+      (Combinatorics.VertexDiagram.connectedSum w)
+      (Combinatorics.VertexDiagram.connectedSum_empty w) hMoment (s := (Finset.univ : Finset (Fin n))))
 
 end
 end Bosonic

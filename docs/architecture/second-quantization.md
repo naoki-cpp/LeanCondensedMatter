@@ -409,8 +409,8 @@ interactions of arbitrary even width and keeps the chemical-potential factor of 
 
 The formal and analytic finite-mode fermionic partition-function endpoints belong to
 `Fermionic.Diagrammatics.LinkedCluster`. The statistics-independent algebraic bridge
-compares `PowerSeries.egfCoeff Z S.card` with `W.objectMoment S`, where `Z` has constant
-coefficient one and `MultiplicativeWeight` expresses component factorization.
+compares `PowerSeries.egfCoeff Z S.card` with `Finpartition.momentFromCumulant κ S`.
+Component factorization supplies this identity for the connected diagram sums `κ`.
 The formal subset cumulants do not assert analytic source convergence or define an
 analytic Grassmann-source functional. See the [linked-cluster roadmap](../roadmaps/linked-cluster-theorem.md)
 and [completed theorem index](../completed.md) for the precise endpoints and hypotheses.

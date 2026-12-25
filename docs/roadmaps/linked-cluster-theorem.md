@@ -14,7 +14,7 @@ identifies `n! [λⁿ] log Z` with the sum over connected labelled `n`-vertex Wi
 The finite interaction family allows label-dependent even widths. Evenness implies
 neither particle-number conservation nor self-adjointness.
 
-[`dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/DysonDiagramExpansion.lean)
+[`dysonPartitionSeriesMoment_eq_momentFromCumulant`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/DysonDiagramExpansion.lean)
 supplies the common moment identity. The public theorem uses replica counting;
 the [independent inversion proof](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Inversion.lean)
 is a checked example. At order zero both give zero: the normalized series starts at one
@@ -208,8 +208,8 @@ metallic all-space X and Ψ integrals is tracked by
 
 ## Statistics-independent moment boundary
 
-For a unit-constant series `Z` and multiplicative weight `W`, assume
-`PowerSeries.egfCoeff Z S.card = W.objectMoment S` for **every** finite support `S`.
+For a formal series `Z` and connected contributions `κ` with `κ ∅ = 0`, assume
+`PowerSeries.egfCoeff Z S.card = Finpartition.momentFromCumulant κ S` for **every** finite support `S`.
 Writing `n = |S|`, the moment is `n! [Xⁿ] Z` and the connected contribution is
 `n! [Xⁿ] log Z`. The [inversion route](../../LeanCondensedMatter/Math/RingTheory/PowerSeries/Cumulant.lean)
 `Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution` works over
