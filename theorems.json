@@ -77112,7 +77112,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {R : Type u_1} [inst : CommRing R] (axis : Fin 3),\n  have G := Matrix.cartesianRotationGenerator;\n  G axis * G (axis + 1) - G (axis + 1) * G axis = G (axis + 2)",
     "standardAxioms": [
       "Classical.choice",
@@ -77122,7 +77122,7 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
       "retainedReaudit"
@@ -77138,18 +77138,15 @@
     "docString": "The cyclic basis bracket follows from the arbitrary-axis cross-product action.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "Matrix.map_rotation_bracket"
-    ],
+    "dependents": [],
     "dependencies": [
-      "Matrix.crossProduct_matrix_commutator"
+      "Matrix.crossProduct_matrix_commutator",
+      "Matrix.crossProduct_single_cyclic"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "Matrix.map_rotation_bracket"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -77412,14 +77409,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.cartesianAngularMomentum_commutator",
+      "QuantumTheory.cartesianAngularMomentum_eq_lieRepresentation",
       "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation.0.Matrix.complexify_realRotation"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.cartesianAngularMomentum_commutator",
+      "QuantumTheory.cartesianAngularMomentum_eq_lieRepresentation",
       "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation.0.Matrix.complexify_realRotation"
     ],
     "compiledConsumerCount": 2,
@@ -77569,20 +77566,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Matrix.crossProduct_matrix_commutator",
-      "Matrix.cartesianRotationGenerator_commutator",
-      "Matrix.map_rotation_bracket",
-      "QuantumTheory.cartesianAngularMomentum_commutator"
-    ],
-    "singleCompiledConsumer": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": "Expresses the Lie action of two arbitrary axes by their cross product over a commutative ring.",
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Matrix.crossProduct_matrix_commutator",
@@ -77593,15 +77582,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Matrix.cartesianRotationGenerator_commutator"
+      "Matrix.cartesianRotationGenerator_commutator",
+      "Matrix.lie_infinitesimalRotation"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Matrix.cartesianRotationGenerator_commutator"
+      "Matrix.cartesianRotationGenerator_commutator",
+      "Matrix.lie_infinitesimalRotation"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -77765,6 +77756,56 @@
       "Matrix.cartesianRotation_transpose"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] (axis : Fin 3),\n  (crossProduct (Pi.single axis 1)) (Pi.single (axis + 1) 1) = Pi.single (axis + 2) 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Matrix.crossProduct_single_cyclic",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Consecutive Cartesian basis vectors have the positively oriented cross product.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Matrix.cartesianRotationGenerator_commutator",
+      "QuantumTheory.cartesianAngularMomentum_commutator"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Matrix.cartesianRotationGenerator_commutator",
+      "QuantumTheory.cartesianAngularMomentum_commutator"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -78943,6 +78984,64 @@
     "reviewFindings": []
   },
   {
+    "terminal": false,
+    "statement": "∀ (u v : Fin 3 → ℝ),\n  ⁅Matrix.infinitesimalRotation u, Matrix.infinitesimalRotation v⁆ = Matrix.infinitesimalRotation ((crossProduct u) v)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "Matrix.lie_infinitesimalRotation",
+      "QuantumTheory.angularMomentum_commutator",
+      "QuantumTheory.cartesianAngularMomentum_commutator"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Matrix.lie_infinitesimalRotation",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The oriented vector product gives the Lie bracket of infinitesimal rotations.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.angularMomentum_commutator"
+    ],
+    "dependencies": [
+      "Matrix.crossProduct_matrix_commutator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.angularMomentum_commutator"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": true,
     "statement": "∀ {n : Type u_1} [inst : Fintype n] [inst_1 : DecidableEq n] {R : Type u_2} {V : Type u_3} [inst_2 : CommRing R]\n  [inst_3 : AddCommGroup V] [inst_4 : _root_.Module R V] (M : Matrix n n R) (b : n → R) (p : (n → R) →ₗ[R] V),\n  p b = 0 → p (M.mulVec ((1 - M)⁻¹.mulVec b)) = p ((1 - M)⁻¹.mulVec b)",
     "standardAxioms": [
@@ -78987,59 +79086,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {L : Type u_1} [inst : LieRing L] [inst_1 : LieAlgebra ℝ L] (d : Matrix (Fin 3) (Fin 3) ℝ →ₗ⁅ℝ⁆ L) (axis : Fin 3),\n  have J := Matrix.cartesianRotationGenerator;\n  ⁅d (J axis), d (J (axis + 1))⁆ = d (J (axis + 2))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Matrix.map_rotation_bracket",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Restrict a Lie algebra morphism on real matrices to the three infinitesimal rotations.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.cartesianAngularMomentum_commutator"
-    ],
-    "dependencies": [
-      "Matrix.cartesianRotationGenerator_commutator"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.cartesianAngularMomentum_commutator"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -197715,6 +197761,59 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {L : Type u_1} [inst : LieRing L] [inst_1 : LieAlgebra ℝ L] [inst_2 : LieAlgebra ℂ L]\n  (ρ : ↥(LieAlgebra.Orthogonal.so (Fin 3) ℝ) →ₗ⁅ℝ⁆ L) (ℏ : ℝ) (u v : Fin 3 → ℝ),\n  have J := fun w => (Complex.I * ↑ℏ) • ρ (Matrix.infinitesimalRotation w);\n  ⁅J u, J v⁆ = (Complex.I * ↑ℏ) • J ((crossProduct u) v)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.angularMomentum_commutator",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "In any complex Lie algebra receiving a real representation of so(3),\nthe physical components have the cross-product commutator.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianAngularMomentum_commutator"
+    ],
+    "dependencies": [
+      "Matrix.lie_infinitesimalRotation"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianAngularMomentum_commutator"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] (A : H →L[ℂ] H) (c : ℝ) (hc : 0 < c),\n  (∀ (ψ : H), c * ‖ψ‖ ^ 2 ≤ |(inner ℂ ψ (A ψ)).im|) → AntilipschitzWith ⟨c⁻¹, ⋯⟩ ⇑A",
     "standardAxioms": [
       "Classical.choice",
@@ -198568,9 +198667,9 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Matrix.complexify_cartesianRotationGenerator",
-      "Matrix.map_rotation_bracket",
-      "QuantumTheory.cartesianAngularMomentum_eq"
+      "Matrix.crossProduct_single_cyclic",
+      "QuantumTheory.angularMomentum_commutator",
+      "QuantumTheory.cartesianAngularMomentum_eq_lieRepresentation"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -198617,7 +198716,7 @@
     "dependents": [
       "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe",
       "QuantumTheory.Models.OrbitalRelaxation.octahedral_sum_shellFeedbackProbe_eq_zero_iff",
-      "QuantumTheory.cartesianAngularMomentum_commutator",
+      "QuantumTheory.cartesianAngularMomentum_eq_lieRepresentation",
       "QuantumTheory.cartesianAngularMomentum_isHermitian",
       "QuantumTheory.cartesianOrbitalFunction_angularMomentum",
       "QuantumTheory.cartesianOrbitalMultipoles_casimir",
@@ -198639,7 +198738,7 @@
     "compiledConsumers": [
       "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe",
       "QuantumTheory.Models.OrbitalRelaxation.octahedral_sum_shellFeedbackProbe_eq_zero_iff",
-      "QuantumTheory.cartesianAngularMomentum_commutator",
+      "QuantumTheory.cartesianAngularMomentum_eq_lieRepresentation",
       "QuantumTheory.cartesianAngularMomentum_isHermitian",
       "QuantumTheory.cartesianOrbitalFunction_angularMomentum",
       "QuantumTheory.cartesianOrbitalMultipoles_casimir",
@@ -198653,6 +198752,60 @@
       "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.octahedralFeedback_apply"
     ],
     "compiledConsumerCount": 14,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (ℏ : ℝ) (axis : Fin 3),\n  QuantumTheory.cartesianAngularMomentum ℏ axis =\n    (Complex.I * ↑ℏ) • QuantumTheory.cartesianOrbitalLieRepresentation (Matrix.infinitesimalRotation (Pi.single axis 1))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianAngularMomentum_eq_lieRepresentation",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The derivative of the p-shell action agrees with the restricted Lie representation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianAngularMomentum_commutator"
+    ],
+    "dependencies": [
+      "Matrix.complexify_cartesianRotationGenerator",
+      "QuantumTheory.cartesianAngularMomentum_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianAngularMomentum_commutator"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

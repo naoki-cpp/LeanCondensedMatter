@@ -1712,7 +1712,7 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpecialUnitary",
@@ -4263,11 +4263,12 @@
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/CartesianOrbital.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation",
         "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative"
       ],
-      "externalImportCount": 9
+      "externalImportCount": 11
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
