@@ -140,29 +140,6 @@ def circleHarmonicRate (W : ℝ → ℝ) (n : ℤ) : ℝ :=
     circleHarmonicRate W 0 = 0 := by
   simp [circleHarmonicRate, AngularHarmonics.circleMean]
 
-/-- First-harmonic transport loss rate of a differential scattering kernel
-with respect to the normalized full-circle measure. For the massive Dirac
-example, `W = α Δ` and the rate carries a further factor `2π ε`
-(Ado et al., arXiv:1710.09354, Eq. (20)). -/
-def circleTransportRate (W : ℝ → ℝ) : ℝ := circleHarmonicRate W 1
-
-private theorem circleHarmonicRate_eq_mean_sub_cos
-    (W : ℝ → ℝ) (hW : IntervalIntegrable W volume 0 (2 * Real.pi)) (n : ℤ) :
-    circleHarmonicRate W n = AngularHarmonics.circleMean W -
-      AngularHarmonics.circleMean (fun θ => W θ * Real.cos ((n : ℝ) * θ)) := by
-  simpa only [circleHarmonicRate, sub_eq_add_neg, mul_add, mul_one, mul_neg, one_mul, neg_one_mul] using
-    AngularHarmonics.circleMean_linearCombination 1 (-1)
-      (g := fun θ => W θ * Real.cos ((n : ℝ) * θ))
-      hW (hW.mul_continuousOn (by fun_prop))
-
-/-- The transport rate is the total angular loss rate minus the first
-cosine gain moment. -/
-theorem circleTransportRate_eq_mean_sub_cos (W : ℝ → ℝ) (hW : Continuous W) :
-    circleTransportRate W = AngularHarmonics.circleMean W -
-      AngularHarmonics.circleMean (fun θ => W θ * Real.cos θ) := by
-  simpa only [circleTransportRate, Int.cast_one, one_mul] using
-    circleHarmonicRate_eq_mean_sub_cos W (hW.intervalIntegrable _ _) 1
-
 /-- A nonnegative differential scattering kernel has nonnegative harmonic
 loss rates. This uses no reflection assumption. -/
 theorem circleHarmonicRate_nonneg (W : ℝ → ℝ) (n : ℤ)
@@ -174,24 +151,20 @@ theorem circleHarmonicRate_nonneg (W : ℝ → ℝ) (n : ℤ)
       mul_nonneg (hW θ hθ) (sub_nonneg.mpr (Real.cos_le_one _))))
     (by positivity)
 
-/-- Nonnegative differential scattering weights give a nonnegative rate. -/
-theorem circleTransportRate_nonneg (W : ℝ → ℝ)
-    (hW : ∀ θ ∈ Set.Icc 0 (2 * Real.pi), 0 ≤ W θ) :
-    0 ≤ circleTransportRate W :=
-  circleHarmonicRate_nonneg W 1 hW
-
 /-- The relaxation rate is the real part of the loss-minus-gain multiplier.
 The kernel is sampled on one turn and need not be reflection symmetric. -/
 theorem circleHarmonicRate_eq_fourierCoeffOn (W : ℝ → ℝ) (hW : IntervalIntegrable W volume 0 (2 * Real.pi)) (n : ℤ) :
     circleHarmonicRate W n =
       (fourierCoeffOn Real.two_pi_pos (fun θ => (W θ : ℂ)) 0 -
         fourierCoeffOn Real.two_pi_pos (fun θ => (W θ : ℂ)) (-n)).re := by
-  rw [circleHarmonicRate_eq_mean_sub_cos W hW, Complex.sub_re,
-    ← AngularHarmonics.circleMean_eq_fourierCoeffOn_zero, Complex.ofReal_re]
-  congr 1
-  simpa only [zero_add, AddCircle.coe_zero, fourier_eval_zero, mul_one,
-    AngularHarmonics.fourier_two_pi_apply, Complex.reCLM_apply, Complex.exp_ofReal_mul_I_re]
-    using AngularHarmonics.circleMean_mul_fourier_translate W hW n 0 Complex.reCLM
+  have h := AngularHarmonics.circleMean_mul_fourier_translate W hW n 0 Complex.reCLM
+  simp only [zero_add, AddCircle.coe_zero, fourier_eval_zero, mul_one,
+    AngularHarmonics.fourier_two_pi_apply, Complex.reCLM_apply, Complex.exp_ofReal_mul_I_re] at h
+  rw [Complex.sub_re, ← AngularHarmonics.circleMean_eq_fourierCoeffOn_zero, Complex.ofReal_re, ← h]
+  simpa only [circleHarmonicRate, sub_eq_add_neg, mul_add, mul_one, mul_neg, one_mul, neg_one_mul] using
+    AngularHarmonics.circleMean_linearCombination 1 (-1)
+      (g := fun θ => W θ * Real.cos ((n : ℝ) * θ))
+      hW (hW.mul_continuousOn (by fun_prop))
 
 /-- On each real projection of a character, the collision operator acts by the
 complex gain-minus-loss multiplier. The positive angular shift selects index `-n`. -/
@@ -235,15 +208,6 @@ theorem circleCollision_harmonic (W : ℝ → ℝ) (hW : IntervalIntegrable W vo
     AngularHarmonics.fourier_two_pi_apply, Complex.reCLM_apply, Complex.imCLM_apply,
     Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im] using h
 
-/-- For a reflection-symmetric differential scattering kernel, every first
-angular harmonic is an eigenmode with eigenvalue minus the transport rate. -/
-theorem circleCollision_firstHarmonic (W : ℝ → ℝ) (hW : Continuous W)
-    (hsym : ∀ θ, W (2 * Real.pi - θ) = W θ) (a b φ : ℝ) :
-    circleCollision W (fun θ => a * Real.cos θ + b * Real.sin θ) φ =
-      -circleTransportRate W * (a * Real.cos φ + b * Real.sin φ) := by
-  simpa only [circleTransportRate, Int.cast_one, one_mul] using
-    circleCollision_harmonic W (hW.intervalIntegrable _ _) hsym 1 a b φ
-
 /-- The driven stationary linearized Boltzmann equation on the first
 angular harmonic of an isotropic Fermi circle. The physical collision
 normalization is `prefactor`; the positive lifetime is identified by the
@@ -255,13 +219,13 @@ theorem circleCollision_stationary_electricField
     (W : ℝ → ℝ) (hW : Continuous W)
     (hsym : ∀ θ, W (2 * Real.pi - θ) = W θ)
     (prefactor charge field speed : ℝ) (τ : PositiveTransportLifetime)
-    (hτ : prefactor * circleTransportRate W * τ.lifetime = 1) (φ : ℝ) :
+    (hτ : prefactor * circleHarmonicRate W 1 * τ.lifetime = 1) (φ : ℝ) :
     prefactor * circleCollision W
         (fun θ => (charge * field * speed * τ.lifetime) * Real.cos θ) φ =
       -(charge * field * speed * Real.cos φ) := by
-  have h := circleCollision_firstHarmonic W hW hsym
+  have h := circleCollision_harmonic W (hW.intervalIntegrable _ _) hsym 1
     (charge * field * speed * τ.lifetime) 0 φ
-  simp only [zero_mul, add_zero] at h
+  simp only [Int.cast_one, one_mul, zero_mul, add_zero] at h
   rw [h]
   linear_combination -(charge * field * speed * Real.cos φ) * hτ
 

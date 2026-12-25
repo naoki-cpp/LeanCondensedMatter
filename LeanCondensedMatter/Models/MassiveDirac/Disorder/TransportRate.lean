@@ -5,7 +5,6 @@ import LeanCondensedMatter.Transport.Analysis.FermiCircle
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -63,20 +62,18 @@ theorem isotropicUpperBandSingleParticleAngularWeight_pos (m fermiEnergy : ℝ) 
 /-- Upper-band transport mean, weighted by `1 - cos θ`. -/
 def isotropicUpperBandTransportAngularWeight
     (m fermiEnergy : ℝ) : ℝ :=
-  circleTransportRate (diracFactor m fermiEnergy)
+  circleHarmonicRate (diracFactor m fermiEnergy) 1
 
 /-- The scalar-disorder transport angular weight is `(1 + 3 m²/ε_F²)/4`. -/
 theorem isotropicUpperBandTransportAngularWeight_eq
     (m fermiEnergy : ℝ) :
     isotropicUpperBandTransportAngularWeight m fermiEnergy =
       (1 + 3 * (m ^ 2 / fermiEnergy ^ 2)) / 4 := by
-  rw [isotropicUpperBandTransportAngularWeight,
-    circleTransportRate_eq_mean_sub_cos (diracFactor m fermiEnergy) (by unfold diracFactor; fun_prop),
-    ← isotropicUpperBandSingleParticleAngularWeight, isotropicUpperBandSingleParticleAngularWeight_eq]
-  unfold diracFactor
+  simp only [isotropicUpperBandTransportAngularWeight, circleHarmonicRate, Int.cast_one,
+    one_mul, diracFactor]
   have hc := AngularHarmonics.circleMean_mul_affineCosine
-    ((1 + m ^ 2 / fermiEnergy ^ 2) / 2) ((1 - m ^ 2 / fermiEnergy ^ 2) / 2) 0 1
-  simp only [zero_add, one_mul] at hc
+    ((1 + m ^ 2 / fermiEnergy ^ 2) / 2) ((1 - m ^ 2 / fermiEnergy ^ 2) / 2) 1 (-1)
+  simp only [neg_one_mul, ← sub_eq_add_neg] at hc
   rw [hc]
   ring
 
