@@ -1562,7 +1562,7 @@ private theorem eventually_weighted_annulus_fourier_current_le
     rw [finiteCutoffContinuumBornDysonGreenMatrix_polar_eq,
       finiteCutoffContinuumBornDysonGreenMatrix_polar_eq, ← hV, InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics]
     simp [L, A, finiteCutoffContinuumBornDysonRadialPauliData,
-      AngularHarmonics.AngularHarmonicCoefficients.eval_map, Matrix.entryLinearMap_apply]
+      AngularHarmonics.TrigPolynomial.eval_map, Matrix.entryLinearMap_apply]
   have hF := hR P θ f d haP hf ⟨_, he⟩ (hkd.symm ▸ (hk.const_mul C).intervalIntegrable _ _) (by
     intro p hp φ
     have hp' : p ∈ Set.Icc 0 P := ⟨ha.le.trans hp.1.le, hp.2⟩

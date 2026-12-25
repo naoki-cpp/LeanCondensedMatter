@@ -118,13 +118,11 @@ theorem polarFourierRadialPhase_conj (z θ : ℝ) :
 /-- The second-cosine angular Fourier kernel vanishes at zero radial argument. -/
 @[simp] theorem polarFourierSecondCosineAngularKernel_zero :
     polarFourierSecondCosineAngularKernel 0 = 0 := by
-  let coefficients : AngularHarmonicCoefficients ℂ :=
+  let coefficients : TrigPolynomial 2 ℂ :=
     { constant := 0
-      firstCosine := 0
-      firstSine := 0
-      secondCosine := 1
-      secondMixed := 0 }
-  simpa [coefficients, AngularHarmonicCoefficients.eval,
+      cosine := ![0, 1]
+      sine := ![0, 0] }
+  simpa [coefficients, TrigPolynomial.eval_two,
     polarFourierSecondCosineAngularKernel, polarFourierRadialPhase,
     smul_eq_mul] using coefficients.integral_eval
 
@@ -345,13 +343,13 @@ private theorem integral_polarFourierRadialPhase_cosWeight_mul_sin_zero
 /-- Phase-weighted full-angle integration of the canonical constant/first/second harmonic
 decomposition. The first-sine and mixed-second channels vanish on the radial axis. -/
 theorem integral_polarFourierRadialPhase_harmonicCoefficients
-    (coefficients : AngularHarmonicCoefficients ℂ) (z p : ℝ) :
+    (coefficients : TrigPolynomial 2 ℂ) (z p : ℝ) :
     (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
       ((p : ℂ) * polarFourierRadialPhase z θ) * coefficients.eval θ) =
       (p : ℂ) *
         (polarFourierZerothAngularKernel z * coefficients.constant +
-          polarFourierFirstCosineAngularKernel z * coefficients.firstCosine +
-          polarFourierSecondCosineAngularKernel z * coefficients.secondCosine) := by
+          polarFourierFirstCosineAngularKernel z * coefficients.cosine 0 +
+          polarFourierSecondCosineAngularKernel z * coefficients.cosine 1) := by
   calc
     (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
         ((p : ℂ) * polarFourierRadialPhase z θ) * coefficients.eval θ) =
@@ -363,7 +361,7 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients
       ring
     _ = _ := by
       congr 1
-      simp only [AngularHarmonicCoefficients.eval, smul_eq_mul]
+      simp only [TrigPolynomial.eval_two, smul_eq_mul]
       simp_rw [mul_add, ← mul_assoc]
       have hphase : Continuous (polarFourierRadialPhase z) := by
         unfold polarFourierRadialPhase
@@ -375,11 +373,12 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients
       have hint {f : ℝ → ℂ} (hf : Continuous f) (c : ℂ) :
           IntervalIntegrable (fun θ => f θ * c) volume 0 (2 * Real.pi) :=
         (hf.mul continuous_const).intervalIntegrable _ _
+      simp_rw [mul_assoc _ (2 : ℂ) (coefficients.sine 1)]
       have i0 := hint hphase coefficients.constant
-      have i1 := hint (hphase.mul hc) coefficients.firstCosine
-      have i2 := hint (hphase.mul hs) coefficients.firstSine
-      have i3 := hint (hphase.mul ((hc.pow 2).sub (hs.pow 2))) coefficients.secondCosine
-      have i4 := hint ((hphase.mul hc).mul hs) coefficients.secondMixed
+      have i1 := hint (hphase.mul hc) (coefficients.cosine 0)
+      have i2 := hint (hphase.mul hs) (coefficients.sine 0)
+      have i3 := hint (hphase.mul ((hc.pow 2).sub (hs.pow 2))) (coefficients.cosine 1)
+      have i4 := hint ((hphase.mul hc).mul hs) (2 * coefficients.sine 1)
       simp only [Pi.mul_apply, Pi.sub_apply, Pi.pow_apply] at i1 i2 i3 i4
       rw [intervalIntegral.integral_add (((i0.add i1).add i2).add i3) i4,
         intervalIntegral.integral_add ((i0.add i1).add i2) i3,
@@ -396,18 +395,18 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients
 /-- Dimensionless angular contribution of harmonics through order two at a
 relative polar angle. The radial Jacobian and momentum measure are separate. -/
 noncomputable def polarFourierHarmonicKernel
-    (coefficients : AngularHarmonicCoefficients ℂ) (z angle : ℝ) : ℂ :=
+    (coefficients : TrigPolynomial 2 ℂ) (z angle : ℝ) : ℂ :=
   let c : ℂ := Real.cos angle
   let s : ℂ := Real.sin angle
   polarFourierZerothAngularKernel z * coefficients.constant +
-    polarFourierFirstCosineAngularKernel z * (c * coefficients.firstCosine + s * coefficients.firstSine) +
+    polarFourierFirstCosineAngularKernel z * (c * coefficients.cosine 0 + s * coefficients.sine 0) +
     polarFourierSecondCosineAngularKernel z *
-      ((c ^ 2 - s ^ 2) * coefficients.secondCosine + (c * s) * coefficients.secondMixed)
+      ((c ^ 2 - s ^ 2) * coefficients.cosine 1 + (c * s) * (2 * coefficients.sine 1))
 
 /-- Phase-weighted full-angle reduction of canonical harmonic coefficients at an arbitrary
 real-space polar angle. -/
 theorem integral_polarFourierRadialPhase_harmonicCoefficients_shifted
-    (coefficients : AngularHarmonicCoefficients ℂ) (z p angle : ℝ) :
+    (coefficients : TrigPolynomial 2 ℂ) (z p angle : ℝ) :
     (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
       ((p : ℂ) * polarFourierRadialPhase z (θ - angle)) * coefficients.eval θ) =
       (p : ℂ) * polarFourierHarmonicKernel coefficients z angle := by
@@ -415,28 +414,24 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients_shifted
     ((p : ℂ) * polarFourierRadialPhase z α) * coefficients.eval (α + angle)
   have hf : Function.Periodic f (2 * Real.pi) := by
     intro α
-    simp only [f, polarFourierRadialPhase, AngularHarmonicCoefficients.eval]
+    simp only [f, polarFourierRadialPhase, TrigPolynomial.eval_two]
     rw [Real.cos_add_two_pi]
     have hangle : α + 2 * Real.pi + angle = (α + angle) + 2 * Real.pi := by
       ring
     rw [hangle, Real.cos_add_two_pi, Real.sin_add_two_pi]
-  let shifted : AngularHarmonicCoefficients ℂ :=
+  let shifted : TrigPolynomial 2 ℂ :=
     { constant := coefficients.constant
-      firstCosine :=
-        ((Real.cos angle : ℝ) : ℂ) * coefficients.firstCosine +
-          ((Real.sin angle : ℝ) : ℂ) * coefficients.firstSine
-      firstSine :=
-        -((Real.sin angle : ℝ) : ℂ) * coefficients.firstCosine +
-          ((Real.cos angle : ℝ) : ℂ) * coefficients.firstSine
-      secondCosine :=
+      cosine := ![((Real.cos angle : ℝ) : ℂ) * coefficients.cosine 0 +
+          ((Real.sin angle : ℝ) : ℂ) * coefficients.sine 0,
         (((Real.cos angle : ℝ) : ℂ) ^ 2 - ((Real.sin angle : ℝ) : ℂ) ^ 2) *
-          coefficients.secondCosine +
-          ((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ) * coefficients.secondMixed
-      secondMixed :=
-        -4 * (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) *
-          coefficients.secondCosine +
+          coefficients.cosine 1 +
+          ((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ) * (2 * coefficients.sine 1)]
+      sine := ![-((Real.sin angle : ℝ) : ℂ) * coefficients.cosine 0 +
+          ((Real.cos angle : ℝ) : ℂ) * coefficients.sine 0,
+        -2 * (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) *
+          coefficients.cosine 1 +
           (((Real.cos angle : ℝ) : ℂ) ^ 2 - ((Real.sin angle : ℝ) : ℂ) ^ 2) *
-            coefficients.secondMixed }
+            coefficients.sine 1] }
   calc
     _ = ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f (θ - angle) := by
       apply intervalIntegral.integral_congr
@@ -450,12 +445,12 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients_shifted
           ((p : ℂ) * polarFourierRadialPhase z θ) * shifted.eval θ := by
       apply intervalIntegral.integral_congr
       intro θ _
-      simp only [f, shifted, AngularHarmonicCoefficients.eval, smul_eq_mul]
+      simp only [f, shifted, Matrix.cons_val_zero, Matrix.cons_val_one, TrigPolynomial.eval_two, smul_eq_mul]
       rw [Real.cos_add, Real.sin_add]
       push_cast
       ring
     _ = _ := by
-      simpa only [shifted, polarFourierHarmonicKernel] using
+      simpa only [shifted, Matrix.cons_val_zero, Matrix.cons_val_one, polarFourierHarmonicKernel] using
         integral_polarFourierRadialPhase_harmonicCoefficients shifted z p
 
 /-- Angular integration by parts: the first Fourier harmonic is constrained by the

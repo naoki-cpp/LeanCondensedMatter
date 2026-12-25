@@ -18,7 +18,7 @@ arbitrary polar real-space point. The radial-axis identity identifies this two-d
 representation with the one-dimensional Green matrix defined upstream in
 `Disorder.Propagator.BornDyson.RealSpace.RadialGreen`. The massive-Dirac Green matrix has vanishing
 second-harmonic coefficients, and its first-sine channel vanishes on the radial axis.
-The entrywise Fourier reduction reuses one `AngularHarmonicCoefficients` decomposition.
+The entrywise Fourier reduction reuses one `TrigPolynomial` decomposition.
 
 No crossed-diagram topology, current vertex, real-space integration, cutoff removal, or
 conductivity normalization is introduced here.
@@ -144,12 +144,10 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angul
   let data := fun p : ℝ =>
     finiteCutoffContinuumBornDysonRadialPauliData
       side v m p probeEnergy broadening disorderStrength hbar pMax
-  let harmonics : ℝ → AngularHarmonicCoefficients Matrix2 := fun p =>
+  let harmonics : ℝ → TrigPolynomial 2 Matrix2 := fun p =>
     { constant := (data p).scalar • (1 : Matrix2) + (data p).z • sigmaZ
-      firstCosine := (data p).x • sigmaX
-      firstSine := (data p).x • sigmaY
-      secondCosine := 0
-      secondMixed := 0 }
+      cosine := ![(data p).x • sigmaX, 0]
+      sine := ![(data p).x • sigmaY, 0] }
   let entryHarmonics (i j : Fin 2) (p : ℝ) :=
     (harmonics p).map (Matrix.entryLinearMap ℂ ℂ i j)
   have hfield (p θ : ℝ) :
@@ -159,14 +157,14 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angul
         (harmonics p).eval θ := by
     rw [finiteCutoffContinuumBornDysonGreenMatrix_polar_eq]
     simp [harmonics, data, finiteCutoffContinuumBornDysonRadialPauliData,
-      AngularHarmonicCoefficients.eval, polarPauliMatrix]
+      TrigPolynomial.eval_two, polarPauliMatrix]
     module
   have hentry (i j : Fin 2) (p θ : ℝ) :
       finiteCutoffContinuumBornDysonGreenMatrix
           side v m (p * Real.cos θ) (p * Real.sin θ)
           probeEnergy broadening disorderStrength hbar pMax i j =
         (entryHarmonics i j p).eval θ := by
-    simpa only [entryHarmonics, AngularHarmonicCoefficients.eval_map,
+    simpa only [entryHarmonics, TrigPolynomial.eval_map,
       Matrix.entryLinearMap_apply] using congrArg (fun M : Matrix2 => M i j) (hfield p θ)
   change
     finiteCutoffMomentumPolarInverseFourier hbar pMax
@@ -177,7 +175,7 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angul
         (polarPoint2D radius angle) = _
   simp_rw [hentry i j]
   simpa [finiteCutoffContinuumBornDysonAngularGreenEntryKernel, polarFourierHarmonicKernel,
-    entryHarmonics, AngularHarmonicCoefficients.map, harmonics, data,
+    entryHarmonics, TrigPolynomial.map, harmonics, data,
     finiteCutoffContinuumBornDysonRadialPauliData, Matrix.zero_apply,
     smul_eq_mul] using
     (finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics

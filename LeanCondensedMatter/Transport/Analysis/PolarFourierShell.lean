@@ -23,7 +23,7 @@ theorem eventually_norm_polarInverseFourier_annulus_le
     (a ℏ ε : ℝ) (ha : 0 < a) (hh : 0 < ℏ) (hε : 0 < ε) :
     ∀ᶠ R : ℝ in Filter.atTop, ∀ (P θ : ℝ) (f : ℝ → ℝ → ℂ) (d : ℝ → ℝ),
       a ≤ P → Continuous (Function.uncurry f) →
-      (∃ c : ℝ → AngularHarmonicCoefficients ℂ, ∀ p t, f p t = (c p).eval t) →
+      (∃ c : ℝ → TrigPolynomial 2 ℂ, ∀ p t, f p t = (c p).eval t) →
       IntervalIntegrable (fun p => p * d p) volume a P →
       (∀ p ∈ Set.Ioc a P, ∀ t, ‖f p t‖ ≤ d p) →
       ‖finiteCutoffMomentumPolarInverseFourier ℏ P f (polarPoint2D R θ) -

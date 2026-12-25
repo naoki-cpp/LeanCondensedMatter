@@ -22,7 +22,7 @@ def pauliSandwichInPlaneCoefficients (aR aA dR dA : ℂ) : Fin 2 → ℂ :=
 `polarPauliMatrix aL bL dL θ * Γ * polarPauliMatrix aR bR dR θ` for an arbitrary in-plane `Γ`. -/
 def polarPauliInPlaneHarmonics
     (aL bL dL aR bR dR : ℂ) (coefficients : Fin 2 → ℂ) :
-    AngularHarmonicCoefficients PauliMatrix :=
+    TrigPolynomial 2 PauliMatrix :=
   let c := pauliSandwichInPlaneCoefficients aL aR dL dR
   let scalar := aR * bL + aL * bR
   let scalarMix := bR * dL - bL * dR
@@ -32,19 +32,14 @@ def polarPauliInPlaneHarmonics
     constant :=
       (c 0 * coefficients 0 - c 1 * coefficients 1) • pauliX +
         (c 1 * coefficients 0 + c 0 * coefficients 1) • pauliY
-    firstCosine :=
-      (scalar * coefficients 0 - Complex.I * scalarMix * coefficients 1) • (1 : PauliMatrix) +
-        (mass * coefficients 0 - Complex.I * massMix * coefficients 1) • pauliZ
-    firstSine :=
-      (Complex.I * scalarMix * coefficients 0 + scalar * coefficients 1) • (1 : PauliMatrix) +
-        (Complex.I * massMix * coefficients 0 + mass * coefficients 1) • pauliZ
-    secondCosine :=
+    cosine := ![(scalar * coefficients 0 - Complex.I * scalarMix * coefficients 1) • (1 : PauliMatrix) +
+        (mass * coefficients 0 - Complex.I * massMix * coefficients 1) • pauliZ,
       (bL * bR * coefficients 0) • pauliX -
-        (bL * bR * coefficients 1) • pauliY
-    secondMixed :=
-      (2 * bL * bR * coefficients 1) • pauliX +
-        (2 * bL * bR * coefficients 0) • pauliY
-  }
+        (bL * bR * coefficients 1) • pauliY]
+    sine := ![(Complex.I * scalarMix * coefficients 0 + scalar * coefficients 1) • (1 : PauliMatrix) +
+        (Complex.I * massMix * coefficients 0 + mass * coefficients 1) • pauliZ,
+      (bL * bR * coefficients 1) • pauliX +
+        (bL * bR * coefficients 0) • pauliY] }
 
 /-- Pointwise decomposition of a polar-Pauli sandwich into the canonical constant, first, and second
 angular-harmonic evaluation used by ordinary and Fourier-weighted reduction. -/
@@ -67,7 +62,7 @@ theorem polarPauliMatrix_inPlane_sandwich_eq_harmonics
   simp [u, vertex, pauliCross, cross_apply,
     pauliAxisComponent, dotProduct_pauliAxis,
     pauliCombination_eq_components, polarPauliInPlaneHarmonics,
-    pauliSandwichInPlaneCoefficients, AngularHarmonicCoefficients.eval]
+    pauliSandwichInPlaneCoefficients, TrigPolynomial.eval_two]
   ring_nf
   simp [Complex.I_sq]
   module

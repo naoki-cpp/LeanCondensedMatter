@@ -25,7 +25,7 @@ coordinate and applies that common scalar to the requested Cartesian Pauli direc
 `F² B` part of the full local retarded-advanced dressed current, and the corresponding higher-order
 feedback into the exact two-component fixed point, are deliberately not inserted into `J_r`.
 On the positive real-space radial axis the quadratic angular product is represented by the shared
-`AngularHarmonicCoefficients` adapter and reduced exactly to the zeroth, first-cosine, and
+`TrigPolynomial` adapter and reduced exactly to the zeroth, first-cosine, and
 second-cosine full-angle radial Fourier kernels. The finite momentum cutoff and external broadening
 remain explicit; no cutoff removal, zero-broadening limit, weak-disorder reduction, real-space `r`
 integration, or crossed conductivity value is claimed here.
@@ -86,8 +86,8 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntr
     polarPauliInPlaneHarmonics advanced.scalar advanced.x advanced.z retarded.scalar retarded.x retarded.z coefficients
   (p : ℂ) •
     (polarFourierZerothAngularKernel (p * radius / hbar) • harmonics.constant +
-      polarFourierFirstCosineAngularKernel (p * radius / hbar) • harmonics.firstCosine +
-      polarFourierSecondCosineAngularKernel (p * radius / hbar) • harmonics.secondCosine)
+      polarFourierFirstCosineAngularKernel (p * radius / hbar) • harmonics.cosine 0 +
+      polarFourierSecondCosineAngularKernel (p * radius / hbar) • harmonics.cosine 1)
 
 private theorem continuous_weighted_polarPauliInPlaneHarmonics_entry
     {aL bL dL aR bR dR k0 k1 k2 : ℝ → ℂ}
@@ -98,8 +98,8 @@ private theorem continuous_weighted_polarPauliInPlaneHarmonics_entry
     Continuous fun p : ℝ =>
       let h := polarPauliInPlaneHarmonics (aL p) (bL p) (dL p)
         (aR p) (bR p) (dR p) coefficients
-      ((p : ℂ) • (k0 p • h.constant + k1 p • h.firstCosine +
-        k2 p • h.secondCosine)) i j := by
+      ((p : ℂ) • (k0 p • h.constant + k1 p • h.cosine 0 +
+        k2 p • h.cosine 1)) i j := by
   let h (p : ℝ) := polarPauliInPlaneHarmonics (aL p) (bL p) (dL p)
     (aR p) (bR p) (dR p) coefficients
   have hα : Continuous (fun _ : ℝ => coefficients 0) := continuous_const
@@ -120,16 +120,16 @@ private theorem continuous_weighted_polarPauliInPlaneHarmonics_entry
     dsimp only [h, polarPauliInPlaneHarmonics]
     exact (((hc0.mul hα).sub (hcxy.mul hβ)).smul hX).add
       (((hcxy.mul hα).add (hc0.mul hβ)).smul hY)
-  have h1 : Continuous (fun p => (h p).firstCosine) := by
+  have h1 : Continuous (fun p => (h p).cosine 0) := by
     dsimp only [h, polarPauliInPlaneHarmonics]
     exact (((hscalar.mul hα).sub ((hI.mul hscalarMix).mul hβ)).smul hId).add
       (((hmass.mul hα).sub ((hI.mul hmassMix).mul hβ)).smul hZ)
-  have h2 : Continuous (fun p => (h p).secondCosine) := by
+  have h2 : Continuous (fun p => (h p).cosine 1) := by
     dsimp only [h, polarPauliInPlaneHarmonics]
     exact ((hbb.mul hα).smul hX).sub ((hbb.mul hβ).smul hY)
   have hw : Continuous (fun p : ℝ =>
-      (p : ℂ) • (k0 p • (h p).constant + k1 p • (h p).firstCosine +
-        k2 p • (h p).secondCosine)) :=
+      (p : ℂ) • (k0 p • (h p).constant + k1 p • (h p).cosine 0 +
+        k2 p • (h p).cosine 1)) :=
     Complex.continuous_ofReal.smul (((hk0.smul h0).add (hk1.smul h1)).add (hk2.smul h2))
   have heval : Continuous (fun M : Matrix2 => M i j) :=
     (continuous_apply j).comp (continuous_apply i)
@@ -550,7 +550,7 @@ private theorem gaussianCrossedAngularCurrentEntryKernel_sourceRotation
     exact_mod_cast Real.cos_sq' angle
   simp only [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
-    polarFourierHarmonicKernel, AngularHarmonicCoefficients.map, Matrix.entryLinearMap_apply]
+    polarFourierHarmonicKernel, TrigPolynomial.map, Function.comp_apply, Matrix.entryLinearMap_apply]
   generalize finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
     v m probeEnergy broadening disorderStrength hbar pMax = factor
   generalize finiteCutoffContinuumBornDysonRadialPauliData
@@ -565,10 +565,10 @@ private theorem gaussianCrossedAngularCurrentEntryKernel_sourceRotation
   let c : ℂ := Real.cos angle
   let s : ℂ := Real.sin angle
   let radial (a : Fin 2) : Matrix2 :=
-    (p : ℂ) • (k0 • (H a).constant + k1 • (H a).firstCosine + k2 • (H a).secondCosine)
+    (p : ℂ) • (k0 • (H a).constant + k1 • (H a).cosine 0 + k2 • (H a).cosine 1)
   change (p : ℂ) •
-      (k0 • (H source).constant + k1 • (c • (H source).firstCosine + s • (H source).firstSine) +
-        k2 • ((c ^ 2 - s ^ 2) • (H source).secondCosine + (c * s) • (H source).secondMixed)) =
+      (k0 • (H source).constant + k1 • (c • (H source).cosine 0 + s • (H source).sine 0) +
+        k2 • ((c ^ 2 - s ^ 2) • (H source).cosine 1 + (c * s) • ((2 : ℂ) • (H source).sine 1))) =
     inPlaneSpinRotation angle *
       (if source = 0 then c • radial 0 - s • radial 1 else s • radial 0 + c • radial 1) *
       inPlaneSpinRotation (-angle)
@@ -581,7 +581,7 @@ private theorem gaussianCrossedAngularCurrentEntryKernel_sourceRotation
   have hz : inPlaneSpinRotation angle * sigmaZ * inPlaneSpinRotation (-angle) = sigmaZ :=
     inPlaneSpinRotation_pauliBasis .z angle
   fin_cases source <;>
-    simp only [radial, H, gaussianCrossedCurrentCoefficientVector, polarPauliInPlaneHarmonics,
+    simp only [radial, H, Matrix.cons_val_zero, Matrix.cons_val_one, gaussianCrossedCurrentCoefficientVector, polarPauliInPlaneHarmonics,
       Fin.zero_eta, Fin.mk_one, Fin.isValue, zero_ne_one, one_ne_zero, ↓reduceIte,
       mul_add, add_mul, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc,
       mul_one, hx, hy, hz, inPlaneSpinRotation_mul_inverse]
@@ -616,7 +616,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
   let retarded := fun p : ℝ =>
     finiteCutoffContinuumBornDysonRadialPauliData
       .retarded v m p probeEnergy broadening disorderStrength hbar pMax
-  let harmonics : ℝ → AngularHarmonicCoefficients Matrix2 := fun p =>
+  let harmonics : ℝ → TrigPolynomial 2 Matrix2 := fun p =>
     polarPauliInPlaneHarmonics
       (advanced p).scalar (advanced p).x (advanced p).z
       (retarded p).scalar (retarded p).x (retarded p).z coefficients
@@ -654,11 +654,11 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
       ← hvertex, polarPauliMatrix_inPlane_sandwich_eq_harmonics]
     simp [entryHarmonics, harmonics, advanced, retarded,
       finiteCutoffContinuumBornDysonRadialPauliData,
-      AngularHarmonicCoefficients.eval_map, Matrix.entryLinearMap_apply]
+      TrigPolynomial.eval_map, Matrix.entryLinearMap_apply]
   rw [hfield]
   simpa [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,
     finiteCutoffContinuumBornDysonRadialPauliData,
-    factor, coefficients, harmonics, entryHarmonics, AngularHarmonicCoefficients.map,
+    factor, coefficients, harmonics, entryHarmonics, TrigPolynomial.map,
     advanced, retarded] using
     (finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics
       hbar pMax radius angle (entryHarmonics i j))
@@ -692,7 +692,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radia
   intro p _
   simp [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
-    polarFourierHarmonicKernel, AngularHarmonicCoefficients.map, Matrix.entryLinearMap_apply,
+    polarFourierHarmonicKernel, TrigPolynomial.map, Function.comp_apply, Matrix.entryLinearMap_apply,
     Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, mul_add]
 
 /-- The exact finite-cutoff Gaussian-crossed real-space current is covariant

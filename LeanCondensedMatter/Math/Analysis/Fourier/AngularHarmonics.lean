@@ -1,3 +1,4 @@
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.MeasureTheory.Integral.IntervalAverage
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
@@ -25,55 +26,52 @@ noncomputable section
 open MeasureTheory
 open scoped Interval
 
-/-- Coefficients of the constant, first, and second polar-angle harmonics used by harmonic decompositions. The value type is generic so the same decomposition can describe scalars, matrices, or
-bounded operators. -/
-structure AngularHarmonicCoefficients (E : Type*) where
-  /-- Constant angular harmonic. -/
+/-- Trigonometric polynomial of degree at most n, with mode k+1 at index k.
+The constant is the mean, and both trigonometric coefficients use unit amplitude. -/
+structure TrigPolynomial (n : ℕ) (E : Type*) where
   constant : E
-  /-- First cosine angular harmonic. -/
-  firstCosine : E
-  /-- First sine angular harmonic. -/
-  firstSine : E
-  /-- Second cosine harmonic `cos² θ - sin² θ`. -/
-  secondCosine : E
-  /-- Mixed second harmonic `cos θ sin θ`. -/
-  secondMixed : E
+  cosine : Fin n → E
+  sine : Fin n → E
 
-namespace AngularHarmonicCoefficients
+namespace TrigPolynomial
 
-/-- Evaluate constant, first, and second angular-harmonic coefficients at angle `θ`. -/
-def eval {E : Type*} [AddCommMonoid E] [Module ℂ E]
-    (coefficients : AngularHarmonicCoefficients E) (θ : ℝ) : E :=
-  coefficients.constant +
-    ((Real.cos θ : ℝ) : ℂ) • coefficients.firstCosine +
-    ((Real.sin θ : ℝ) : ℂ) • coefficients.firstSine +
-    ((((Real.cos θ : ℝ) : ℂ) ^ 2) - (((Real.sin θ : ℝ) : ℂ) ^ 2)) •
-      coefficients.secondCosine +
-    (((Real.cos θ : ℝ) : ℂ) * ((Real.sin θ : ℝ) : ℂ)) • coefficients.secondMixed
+variable {n : ℕ} {E F : Type*}
 
-/-- Apply a linear map to all angular harmonic coefficients. -/
-def map {E F : Type*} [AddCommMonoid E] [Module ℂ E] [AddCommMonoid F] [Module ℂ F]
-    (coefficients : AngularHarmonicCoefficients E) (f : E →ₗ[ℂ] F) :
-    AngularHarmonicCoefficients F :=
-  ⟨f coefficients.constant, f coefficients.firstCosine, f coefficients.firstSine,
-    f coefficients.secondCosine, f coefficients.secondMixed⟩
+/-- Evaluate the finite real Fourier expansion with complex-module coefficients. -/
+def eval [AddCommMonoid E] [Module ℂ E] (p : TrigPolynomial n E) (θ : ℝ) : E :=
+  p.constant + ∑ k : Fin n,
+    ((Real.cos ((k.val + 1 : ℕ) * θ) : ℂ) • p.cosine k +
+      (Real.sin ((k.val + 1 : ℕ) * θ) : ℂ) • p.sine k)
 
-/-- Linear maps commute with evaluation of the angular decomposition. -/
-theorem eval_map {E F : Type*} [AddCommMonoid E] [Module ℂ E] [AddCommMonoid F] [Module ℂ F]
-    (coefficients : AngularHarmonicCoefficients E) (f : E →ₗ[ℂ] F) (θ : ℝ) :
-    (coefficients.map f).eval θ = f (coefficients.eval θ) := by
+/-- Apply a linear map coefficientwise. -/
+def map [AddCommMonoid E] [Module ℂ E] [AddCommMonoid F] [Module ℂ F]
+    (p : TrigPolynomial n E) (f : E →ₗ[ℂ] F) : TrigPolynomial n F :=
+  ⟨f p.constant, f ∘ p.cosine, f ∘ p.sine⟩
+
+theorem eval_map [AddCommMonoid E] [Module ℂ E] [AddCommMonoid F] [Module ℂ F]
+    (p : TrigPolynomial n E) (f : E →ₗ[ℂ] F) (θ : ℝ) :
+    (p.map f).eval θ = f (p.eval θ) := by
   simp [map, eval]
+
+/-- Cartesian expansion for quadratic angular responses. -/
+theorem eval_two [AddCommMonoid E] [Module ℂ E] (p : TrigPolynomial 2 E) (θ : ℝ) :
+    p.eval θ = p.constant + (Real.cos θ : ℂ) • p.cosine 0 + (Real.sin θ : ℂ) • p.sine 0 +
+      ((Real.cos θ : ℂ) ^ 2 - (Real.sin θ : ℂ) ^ 2) • p.cosine 1 +
+      ((Real.cos θ : ℂ) * (Real.sin θ : ℂ)) • ((2 : ℂ) • p.sine 1) := by
+  have h : (Real.sin (2 * θ) : ℂ) = (Real.cos θ : ℂ) * (Real.sin θ : ℂ) * 2 := by
+    rw [Real.sin_two_mul]
+    push_cast
+    ring
+  norm_num [eval, Fin.sum_univ_two, Real.cos_two_mul', h, add_assoc, smul_smul]
 
 /-- Bilinear angular projection for the Cartesian `xy` response under a planar
 rotation. The constant angular coefficient is the antisymmetric part of the
 radial rank-two trace tensor, not its `xy` entry alone. -/
 def rotatedTensorXY
-    (tensor : Fin 2 → Fin 2 → ℂ) : AngularHarmonicCoefficients ℂ :=
+    (tensor : Fin 2 → Fin 2 → ℂ) : TrigPolynomial 2 ℂ :=
   { constant := (tensor 0 1 - tensor 1 0) / 2
-    firstCosine := 0
-    firstSine := 0
-    secondCosine := (tensor 0 1 + tensor 1 0) / 2
-    secondMixed := tensor 0 0 - tensor 1 1 }
+    cosine := ![0, (tensor 0 1 + tensor 1 0) / 2]
+    sine := ![0, (tensor 0 0 - tensor 1 1) / 2] }
 
 /-- A rotated `xy` rank-two tensor contains only the constant and second
 angular harmonics. Its angular average projects onto the antisymmetric
@@ -89,21 +87,21 @@ theorem eval_rotatedTensorXY
       (((Real.sin angle : ℝ) : ℂ) ^ 2) +
         (((Real.cos angle : ℝ) : ℂ) ^ 2) = 1 := by
     exact_mod_cast Real.sin_sq_add_cos_sq angle
-  simp only [rotatedTensorXY,
-    AngularHarmonicCoefficients.eval, smul_eq_mul, mul_zero,
+  simp only [rotatedTensorXY, Matrix.cons_val_zero, Matrix.cons_val_one,
+    TrigPolynomial.eval_two, smul_eq_mul, mul_zero,
     add_zero]
   linear_combination -((tensor 0 1 - tensor 1 0) / 2) * htrig
 
-end AngularHarmonicCoefficients
+end TrigPolynomial
 
 /-- Ordinary full-angle integration of the canonical constant/first/second harmonic decomposition.
 All nonconstant channels vanish. -/
-theorem AngularHarmonicCoefficients.integral_eval
+theorem TrigPolynomial.integral_eval
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
-    (coefficients : AngularHarmonicCoefficients E) :
+    (coefficients : TrigPolynomial 2 E) :
     (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), coefficients.eval θ) =
       (2 * Real.pi : ℝ) • coefficients.constant := by
-  unfold AngularHarmonicCoefficients.eval
+  simp_rw [TrigPolynomial.eval_two]
   repeat' rw [intervalIntegral.integral_add
     (by apply Continuous.intervalIntegrable; fun_prop)
     (by apply Continuous.intervalIntegrable; fun_prop)]
@@ -114,9 +112,9 @@ theorem AngularHarmonicCoefficients.integral_eval
 /-- Full angular projection inside an arbitrary weighted radial interval integral.
 Only the constant harmonic survives, with no assumptions on the radial weight or
 coefficients beyond those used by ordinary interval integration. -/
-theorem AngularHarmonicCoefficients.intervalIntegral_weighted_integral_eval
+theorem TrigPolynomial.intervalIntegral_weighted_integral_eval
     (a b : ℝ) (weight : ℝ → ℂ)
-    (coefficients : ℝ → AngularHarmonicCoefficients ℂ) :
+    (coefficients : ℝ → TrigPolynomial 2 ℂ) :
     (∫ radius in a..b,
         ∫ angle in (0 : ℝ)..(2 * Real.pi),
           weight radius * (coefficients radius).eval angle) =
@@ -179,20 +177,20 @@ theorem intervalAverage_mul_affineCosine (a b c d : ℝ) :
   rw [h, intervalAverage_quadraticCosine]
 
 
-/-- A uniform bound on the angular field controls all five coefficients. The
-mixed second harmonic uses the `sin θ cos θ` (not `sin 2θ`) convention. -/
-theorem AngularHarmonicCoefficients.norm_sum_le_of_eval (c : AngularHarmonicCoefficients ℂ)
+/-- A uniform bound controls the coefficients in the Cartesian expansion.
+The factor two converts the second sine mode to its Cartesian coefficient. -/
+theorem TrigPolynomial.norm_sum_le_of_eval (c : TrigPolynomial 2 ℂ)
     (M : ℝ) (h : ∀ θ, ‖c.eval θ‖ ≤ M) :
-    ‖c.constant‖ + ‖c.firstCosine‖ + ‖c.firstSine‖ +
-      2 * ‖c.secondCosine‖ + ‖c.secondMixed‖ ≤ 9 * M := by
+    ‖c.constant‖ + ‖c.cosine 0‖ + ‖c.sine 0‖ +
+      2 * ‖c.cosine 1‖ + ‖(2 * c.sine 1)‖ ≤ 9 * M := by
   let a := c.eval 0
   let b := c.eval Real.pi
   let d := c.eval (Real.pi/2)
   let e := c.eval (-(Real.pi/2))
-  have hax : a = c.constant + c.firstCosine + c.secondCosine := by simp [a, AngularHarmonicCoefficients.eval]
-  have hbx : b = c.constant - c.firstCosine + c.secondCosine := by simp [b, AngularHarmonicCoefficients.eval, sub_eq_add_neg]
-  have hdy : d = c.constant + c.firstSine - c.secondCosine := by simp [d, AngularHarmonicCoefficients.eval, sub_eq_add_neg]
-  have hey : e = c.constant - c.firstSine - c.secondCosine := by simp [e, AngularHarmonicCoefficients.eval, sub_eq_add_neg]
+  have hax : a = c.constant + c.cosine 0 + c.cosine 1 := by simp [a, TrigPolynomial.eval_two]
+  have hbx : b = c.constant - c.cosine 0 + c.cosine 1 := by simp [b, TrigPolynomial.eval_two, sub_eq_add_neg]
+  have hdy : d = c.constant + c.sine 0 - c.cosine 1 := by simp [d, TrigPolynomial.eval_two, sub_eq_add_neg]
+  have hey : e = c.constant - c.sine 0 - c.cosine 1 := by simp [e, TrigPolynomial.eval_two, sub_eq_add_neg]
   have h2 (u v w : ℂ) (hu : ‖u‖ ≤ M) (hv : ‖v‖ ≤ M) (hw : 2 * w = u - v) : ‖w‖ ≤ M := by
     have hn := (congrArg norm hw).le.trans ((norm_sub_le u v).trans (add_le_add hu hv))
     rw [norm_mul, Complex.norm_ofNat] at hn
@@ -208,12 +206,12 @@ theorem AngularHarmonicCoefficients.norm_sum_le_of_eval (c : AngularHarmonicCoef
         exact (norm_sub_le _ _).trans (add_le_add hab hde)
     rw [norm_mul, Complex.norm_ofNat] at hn
     linarith
-  have hx := h2 a b c.firstCosine (h _) (h _) (by rw [hax,hbx]; ring)
-  have hy := h2 d e c.firstSine (h _) (h _) (by rw [hdy,hey]; ring)
+  have hx := h2 a b (c.cosine 0) (h _) (h _) (by rw [hax,hbx]; ring)
+  have hy := h2 d e (c.sine 0) (h _) (h _) (by rw [hdy,hey]; ring)
   have hc := h4 c.constant (Or.inl (by rw [hax,hbx,hdy,hey]; ring))
-  have hz := h4 c.secondCosine (Or.inr (by rw [hax,hbx,hdy,hey]; ring))
+  have hz := h4 (c.cosine 1) (Or.inr (by rw [hax,hbx,hdy,hey]; ring))
   let t := Real.pi/4
-  have hsum : c.secondMixed = c.eval t + c.eval (t+Real.pi) - 2*c.constant := by
+  have hsum : (2 * c.sine 1) = c.eval t + c.eval (t+Real.pi) - 2*c.constant := by
     have hs : (((Real.sin t : ℝ) : ℂ) ^ 2) = (1/2 : ℂ) := by
       have hv : Real.sin t ^ 2 = 1/2 := by
         rw [show Real.sin t = Real.sqrt 2 / 2 from Real.sin_pi_div_four]
@@ -221,9 +219,9 @@ theorem AngularHarmonicCoefficients.norm_sum_le_of_eval (c : AngularHarmonicCoef
       rw [← Complex.ofReal_pow, hv]
       norm_num
     have hcs : Real.cos t = Real.sin t := by simp [t, Real.sin_pi_div_four, Real.cos_pi_div_four]
-    simp only [AngularHarmonicCoefficients.eval, Real.sin_add_pi, Real.cos_add_pi, hcs, Complex.ofReal_neg, smul_eq_mul]
-    linear_combination -(2 * c.secondMixed) * hs
-  have hm : ‖c.secondMixed‖ ≤ 4*M := by
+    simp only [TrigPolynomial.eval_two, Real.sin_add_pi, Real.cos_add_pi, hcs, Complex.ofReal_neg, smul_eq_mul]
+    linear_combination -(2 * (2 * c.sine 1)) * hs
+  have hm : ‖(2 * c.sine 1)‖ ≤ 4*M := by
     rw [hsum]
     have hn := (norm_sub_le (c.eval t + c.eval (t+Real.pi)) (2*c.constant)).trans
       (add_le_add (norm_add_le _ _) (le_refl _))
