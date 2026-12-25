@@ -31,14 +31,6 @@ abbrev SlotShuffle (m n : ℕ) :=
 def SlotShuffle.sumEquiv {m n : ℕ} (σ : SlotShuffle m n) : Fin m ⊕ Fin n ≃ Fin (m + n) :=
   (binaryBlockTagEquiv m n).symm.trans σ.slotEquiv
 
-theorem SlotShuffle.sumEquiv_binaryBlockShuffle {m n : ℕ}
-    (e : Fin m ⊕ Fin n ≃ Fin (m + n))
-    (hl : StrictMono (fun i => e (Sum.inl i))) (hr : StrictMono (fun j => e (Sum.inr j))) :
-    SlotShuffle.sumEquiv (m := m) (n := n) (binaryBlockShuffle e hl hr) = e := by
-  apply Equiv.ext
-  intro x
-  exact congrArg e ((binaryBlockTagEquiv m n).apply_symm_apply x)
-
 theorem SlotShuffle.ext {m n : ℕ} {σ τ : SlotShuffle m n}
     (h : σ.sumEquiv = τ.sumEquiv) : σ = τ := by
   apply FamilySlotShuffleTo.ext
@@ -193,37 +185,37 @@ def consRight {m n : ℕ} (σ : SlotShuffle m n) : SlotShuffle m (n + 1) := by
 @[simp]
 theorem consLeft_slotEquiv_inl_zero {m n : ℕ} (σ : SlotShuffle m n) :
     (consLeft σ).sumEquiv (.inl 0) = 0 := by
-  rw [consLeft, sumEquiv_binaryBlockShuffle]
+  change leftEquiv σ (.inl 0) = _
   simp [leftEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 theorem consLeft_slotEquiv_inl_succ {m n : ℕ} (σ : SlotShuffle m n) (i : Fin m) :
     (consLeft σ).sumEquiv (.inl i.succ) = Fin.cast (by lia) (σ.sumEquiv (.inl i)).succ := by
-  rw [consLeft, sumEquiv_binaryBlockShuffle]
+  change leftEquiv σ (.inl i.succ) = _
   simp [leftEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 theorem consLeft_slotEquiv_inr {m n : ℕ} (σ : SlotShuffle m n) (j : Fin n) :
     (consLeft σ).sumEquiv (.inr j) = Fin.cast (by lia) (σ.sumEquiv (.inr j)).succ := by
-  rw [consLeft, sumEquiv_binaryBlockShuffle]
+  change leftEquiv σ (.inr j) = _
   simp [leftEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 theorem consRight_slotEquiv_inl {m n : ℕ} (σ : SlotShuffle m n) (i : Fin m) :
     (consRight σ).sumEquiv (.inl i) = Fin.cast (by lia) (σ.sumEquiv (.inl i)).succ := by
-  rw [consRight, sumEquiv_binaryBlockShuffle]
+  change rightEquiv σ (.inl i) = _
   simp [rightEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 theorem consRight_slotEquiv_inr_zero {m n : ℕ} (σ : SlotShuffle m n) :
     (consRight σ).sumEquiv (.inr 0) = 0 := by
-  rw [consRight, sumEquiv_binaryBlockShuffle]
+  change rightEquiv σ (.inr 0) = _
   simp [rightEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 theorem consRight_slotEquiv_inr_succ {m n : ℕ} (σ : SlotShuffle m n) (j : Fin n) :
     (consRight σ).sumEquiv (.inr j.succ) = Fin.cast (by lia) (σ.sumEquiv (.inr j)).succ := by
-  rw [consRight, sumEquiv_binaryBlockShuffle]
+  change rightEquiv σ (.inr j.succ) = _
   simp [rightEquiv, leftStep, Equiv.sumCongr_apply]
 
 /-- A shuffle with both families nonempty is determined by its outermost slot and tail. -/
