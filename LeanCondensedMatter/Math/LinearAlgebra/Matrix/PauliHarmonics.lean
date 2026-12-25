@@ -22,24 +22,22 @@ def pauliSandwichInPlaneCoefficients (aR aA dR dA : ℂ) : Fin 2 → ℂ :=
 `polarPauliMatrix aL bL dL θ * Γ * polarPauliMatrix aR bR dR θ` for an arbitrary in-plane `Γ`. -/
 def polarPauliInPlaneHarmonics
     (aL bL dL aR bR dR : ℂ) (coefficients : Fin 2 → ℂ) :
-    TrigPolynomial 2 PauliMatrix :=
+    (ℤ →₀ PauliMatrix) :=
   let c := pauliSandwichInPlaneCoefficients aL aR dL dR
   let scalar := aR * bL + aL * bR
   let scalarMix := bR * dL - bL * dR
   let mass := bR * dL + bL * dR
   let massMix := aL * bR - aR * bL
-  {
-    constant :=
-      (c 0 * coefficients 0 - c 1 * coefficients 1) • pauliX +
-        (c 1 * coefficients 0 + c 0 * coefficients 1) • pauliY
-    cosine := ![(scalar * coefficients 0 - Complex.I * scalarMix * coefficients 1) • (1 : PauliMatrix) +
+  Finsupp.ofQuadratic ((c 0 * coefficients 0 - c 1 * coefficients 1) • pauliX +
+        (c 1 * coefficients 0 + c 0 * coefficients 1) • pauliY)
+      ![(scalar * coefficients 0 - Complex.I * scalarMix * coefficients 1) • (1 : PauliMatrix) +
         (mass * coefficients 0 - Complex.I * massMix * coefficients 1) • pauliZ,
       (bL * bR * coefficients 0) • pauliX -
         (bL * bR * coefficients 1) • pauliY]
-    sine := ![(Complex.I * scalarMix * coefficients 0 + scalar * coefficients 1) • (1 : PauliMatrix) +
+      ![(Complex.I * scalarMix * coefficients 0 + scalar * coefficients 1) • (1 : PauliMatrix) +
         (Complex.I * massMix * coefficients 0 + mass * coefficients 1) • pauliZ,
       (bL * bR * coefficients 1) • pauliX +
-        (bL * bR * coefficients 0) • pauliY] }
+        (bL * bR * coefficients 0) • pauliY]
 
 /-- Pointwise decomposition of a polar-Pauli sandwich into the canonical constant, first, and second
 angular-harmonic evaluation used by ordinary and Fourier-weighted reduction. -/
@@ -48,7 +46,7 @@ theorem polarPauliMatrix_inPlane_sandwich_eq_harmonics
     polarPauliMatrix aL bL dL θ *
         (coefficients 0 • pauliX + coefficients 1 • pauliY) *
         polarPauliMatrix aR bR dR θ =
-      (polarPauliInPlaneHarmonics aL bL dL aR bR dR coefficients).eval θ := by
+      (polarPauliInPlaneHarmonics aL bL dL aR bR dR coefficients).fourier₂ θ := by
   let u := fun (b d : ℂ) i => pauliAxisComponent i (Real.cos θ * b) (Real.sin θ * b) d
   let vertex := fun i => pauliAxisComponent i (coefficients 0) (coefficients 1) 0
   have hp (a b d : ℂ) :
@@ -62,7 +60,7 @@ theorem polarPauliMatrix_inPlane_sandwich_eq_harmonics
   simp [u, vertex, pauliCross, cross_apply,
     pauliAxisComponent, dotProduct_pauliAxis,
     pauliCombination_eq_components, polarPauliInPlaneHarmonics,
-    pauliSandwichInPlaneCoefficients, TrigPolynomial.eval_two]
+    pauliSandwichInPlaneCoefficients, Finsupp.fourier₂_eq]
   ring_nf
   simp [Complex.I_sq]
   module

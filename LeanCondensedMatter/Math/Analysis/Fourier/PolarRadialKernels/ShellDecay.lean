@@ -88,11 +88,11 @@ does not depend on the family or its pointwise height. Here the radius is conjug
 (the physical radius divided by positive ℏ). -/
 theorem eventually_norm_shell_harmonic_integral_le
     {a ε : ℝ} (ha : 0 < a) (hε : 0 < ε) :
-    ∀ᶠ r : ℝ in atTop, ∀ (b θ : ℝ) (c : ℝ → TrigPolynomial 2 ℂ)
+    ∀ᶠ r : ℝ in atTop, ∀ (b θ : ℝ) (c : ℝ → (ℤ →₀ ℂ))
         (density : ℝ → ℝ), a ≤ b → IntervalIntegrable density volume a b →
         (∀ p ∈ Set.Ioc a b,
-          p * (‖(c p).constant‖ + ‖(c p).cosine 0‖ + ‖(c p).sine 0‖ +
-            2 * ‖(c p).cosine 1‖ + ‖2 * (c p).sine 1‖) ≤ density p) →
+          p * (‖(c p) 0‖ + ‖(c p).cosMode 1‖ + ‖(c p).sinMode 1‖ +
+            2 * ‖(c p).cosMode 2‖ + ‖2 * (c p).sinMode 2‖) ≤ density p) →
         ‖∫ p in a..b, (p : ℂ) * polarFourierHarmonicKernel (c p) (p * r) θ‖ ≤
           ε * ∫ p in a..b, density p := by
   obtain ⟨Z, hZ⟩ := eventually_atTop.1 (eventually_small_polarFourierAngularKernels ε hε)
@@ -115,17 +115,17 @@ theorem eventually_norm_shell_harmonic_integral_le
     rw [norm_pow, norm_pow]
     linarith [pow_le_one₀ (n := 2) (norm_nonneg _) hco, pow_le_one₀ (n := 2) (norm_nonneg _) hsi]
   have ht : ‖polarFourierHarmonicKernel (c p) (p * r) θ‖ ≤
-      ε * (‖(c p).constant‖ + ‖(c p).cosine 0‖ + ‖(c p).sine 0‖ +
-        2 * ‖(c p).cosine 1‖ + ‖2 * (c p).sine 1‖) := by
+      ε * (‖(c p) 0‖ + ‖(c p).cosMode 1‖ + ‖(c p).sinMode 1‖ +
+        2 * ‖(c p).cosMode 2‖ + ‖2 * (c p).sinMode 2‖) := by
     unfold polarFourierHarmonicKernel
     calc
-      _ ≤ (‖polarFourierZerothAngularKernel (p * r)‖ * ‖(c p).constant‖ +
+      _ ≤ (‖polarFourierZerothAngularKernel (p * r)‖ * ‖(c p) 0‖ +
         ‖polarFourierFirstCosineAngularKernel (p * r)‖ *
-          (‖((Real.cos θ : ℝ) : ℂ)‖ * ‖(c p).cosine 0‖ +
-           ‖((Real.sin θ : ℝ) : ℂ)‖ * ‖(c p).sine 0‖)) +
+          (‖((Real.cos θ : ℝ) : ℂ)‖ * ‖(c p).cosMode 1‖ +
+           ‖((Real.sin θ : ℝ) : ℂ)‖ * ‖(c p).sinMode 1‖)) +
         ‖polarFourierSecondCosineAngularKernel (p * r)‖ *
-          (‖((Real.cos θ : ℝ) : ℂ) ^ 2 - ((Real.sin θ : ℝ) : ℂ) ^ 2‖ * ‖(c p).cosine 1‖ +
-            (‖((Real.cos θ : ℝ) : ℂ)‖ * ‖((Real.sin θ : ℝ) : ℂ)‖) * ‖2 * (c p).sine 1‖) := by
+          (‖((Real.cos θ : ℝ) : ℂ) ^ 2 - ((Real.sin θ : ℝ) : ℂ) ^ 2‖ * ‖(c p).cosMode 2‖ +
+            (‖((Real.cos θ : ℝ) : ℂ)‖ * ‖((Real.sin θ : ℝ) : ℂ)‖) * ‖2 * (c p).sinMode 2‖) := by
           apply (norm_add_le _ _).trans
           apply add_le_add
           · apply (norm_add_le _ _).trans
@@ -135,8 +135,8 @@ theorem eventually_norm_shell_harmonic_integral_le
           · simp only [norm_mul]
             gcongr
             exact (norm_add_le _ _).trans_eq (by simp only [norm_mul])
-      _ ≤ (ε * ‖(c p).constant‖ + ε * (1 * ‖(c p).cosine 0‖ + 1 * ‖(c p).sine 0‖)) +
-          ε * (2 * ‖(c p).cosine 1‖ + (1 * 1) * ‖2 * (c p).sine 1‖) := by gcongr
+      _ ≤ (ε * ‖(c p) 0‖ + ε * (1 * ‖(c p).cosMode 1‖ + 1 * ‖(c p).sinMode 1‖)) +
+          ε * (2 * ‖(c p).cosMode 2‖ + (1 * 1) * ‖2 * (c p).sinMode 2‖) := by gcongr
       _ = _ := by ring
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (ha.trans hp.1).le]
   exact (mul_le_mul_of_nonneg_left ht (ha.trans hp.1).le).trans

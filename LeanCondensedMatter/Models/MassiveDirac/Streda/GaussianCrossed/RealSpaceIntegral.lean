@@ -380,14 +380,14 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
                 diagram v m probeEnergy broadening disorderStrength hbar pMax radius 0 1 -
               finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
                 diagram v m probeEnergy broadening disorderStrength hbar pMax radius 1 0) / 2) := by
-  let coefficients : ℝ → TrigPolynomial 2 ℂ := fun radius =>
-    TrigPolynomial.rotatedTensorXY
+  let coefficients : ℝ → (ℤ →₀ ℂ) := fun radius =>
+    rotatedTensorXY
       (finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
         diagram v m probeEnergy broadening disorderStrength hbar pMax radius)
   unfold finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
-  simp_rw [hrotation, ← TrigPolynomial.eval_rotatedTensorXY]
-  simpa only [coefficients, TrigPolynomial.rotatedTensorXY] using
-    (TrigPolynomial.intervalIntegral_weighted_integral_eval
+  simp_rw [hrotation, ← eval_rotatedTensorXY]
+  simpa only [coefficients, rotatedTensorXY, Finsupp.ofQuadratic_zero] using
+    (intervalIntegral_weighted_fourier₂
       0 rMax (fun radius => (radius : ℂ)) coefficients)
 
 /-- The regulated Gaussian X/Psi real-space integral reduces unconditionally to

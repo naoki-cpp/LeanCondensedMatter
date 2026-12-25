@@ -115,13 +115,13 @@ theorem continuumAngularGreenIntegralOfRegulator_eq
   let yPart : DiracHilbert →L[ℂ] DiracHilbert :=
     pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator •
       (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaY
-  let harmonics : TrigPolynomial 2 (DiracHilbert →L[ℂ] DiracHilbert) :=
-    { constant := even
-      cosine := ![xPart, 0]
-      sine := ![yPart, 0] }
+  let harmonics : (ℤ →₀ (DiracHilbert →L[ℂ] DiracHilbert)) :=
+    Finsupp.ofQuadratic (even)
+      ![xPart, 0]
+      ![yPart, 0]
   unfold continuumAngularGreenIntegralOfRegulator
   simp_rw [pauliGreenOperatorOfRegulator_polar_eq v m p _ probeEnergy regulator]
-  simpa [harmonics, TrigPolynomial.eval_two, even] using harmonics.integral_eval
+  simpa [harmonics, Finsupp.fourier₂_eq, even] using harmonics.integral_fourier₂
 
 end
 

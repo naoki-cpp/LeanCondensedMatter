@@ -34,16 +34,16 @@ theorem integral_polarPauliOperator_inPlane_sandwich
   let H := polarPauliInPlaneHarmonics aR bR dR aA bA dA coefficients
   let L := (Matrix.toEuclideanCLM : PauliMatrix ≃⋆ₐ[ℂ] PauliOperator).toAlgEquiv.toLinearEquiv.toLinearMap
   calc
-    _ = ∫ θ in (0 : ℝ)..(2 * Real.pi), (H.map L).eval θ := by
+    _ = ∫ θ in (0 : ℝ)..(2 * Real.pi), (H.mapRange L (map_zero L)).fourier₂ θ := by
       apply intervalIntegral.integral_congr
       intro θ _
-      rw [H.eval_map]
-      change _ = (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (H.eval θ)
+      rw [Finsupp.fourier₂_mapRange]
+      change _ = (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (H.fourier₂ θ)
       simp only [polarPauliOperator, inPlanePauliOperator_eq_toEuclideanCLM, ← map_mul]
       rw [polarPauliMatrix_inPlane_sandwich_eq_harmonics]
     _ = _ := by
-      rw [(H.map L).integral_eval, inPlanePauliOperator_eq_toEuclideanCLM]
-      change (((2 * Real.pi : ℝ) : ℂ) • L H.constant) = L _
+      rw [(H.mapRange L (map_zero L)).integral_fourier₂, inPlanePauliOperator_eq_toEuclideanCLM]
+      change (((2 * Real.pi : ℝ) : ℂ) • L (H 0)) = L _
       rw [← map_smul]
       apply congrArg L
       simp [H, polarPauliInPlaneHarmonics, integratedPauliSandwichCoefficients, pauliSandwichInPlaneCoefficients,

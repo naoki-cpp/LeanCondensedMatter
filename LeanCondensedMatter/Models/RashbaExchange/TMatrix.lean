@@ -53,11 +53,11 @@ private theorem angular_dyson (H : HamiltonianParameters)
         ((2 * Real.pi : ℝ) : ℂ) *
           (d⁻¹ * a * (1 : PauliMatrix) i j + d⁻¹ * b * pauliZ i j) := by
   intro a b c d hd
-  let harmonics : TrigPolynomial 2 ℂ :=
-    ⟨d⁻¹ * a * (1 : PauliMatrix) i j + d⁻¹ * b * pauliZ i j,
-      ![-(d⁻¹ * c * pauliY i j), 0], ![d⁻¹ * c * pauliX i j, 0]⟩
-  refine Eq.trans ?_ (show (∫ θ in (0 : ℝ)..(2 * Real.pi), harmonics.eval θ) = _
-    from by simpa only [Complex.real_smul, harmonics] using harmonics.integral_eval)
+  let harmonics : (ℤ →₀ ℂ) :=
+    Finsupp.ofQuadratic (d⁻¹ * a * (1 : PauliMatrix) i j + d⁻¹ * b * pauliZ i j)
+      ![-(d⁻¹ * c * pauliY i j), 0] ![d⁻¹ * c * pauliX i j, 0]
+  refine Eq.trans ?_ (show (∫ θ in (0 : ℝ)..(2 * Real.pi), harmonics.fourier₂ θ) = _
+    from by simpa only [Complex.real_smul, harmonics, Finsupp.ofQuadratic_zero] using harmonics.integral_fourier₂)
   apply intervalIntegral.integral_congr
   intro θ _
   dsimp only
@@ -80,7 +80,7 @@ private theorem angular_dyson (H : HamiltonianParameters)
   have hinv := pauliShiftMatrix_mul_closedInverse a x y b (by rw [hden]; exact hd)
   rw [hden] at hinv
   rw [hshift, Matrix.inv_eq_right_inv hinv]
-  simp [harmonics, TrigPolynomial.eval_two, x, y]
+  simp [harmonics, Finsupp.fourier₂_eq, x, y]
   ring
 
 /-- For the axial trial Σ = s₀ I + sz σ_z, the full matrix fixed-point problem
