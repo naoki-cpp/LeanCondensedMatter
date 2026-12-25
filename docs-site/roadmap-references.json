@@ -1,5 +1,6 @@
 {
   "docs/roadmaps/atomic-orbitals.md": [
+    "LieHom.map_lie",
     "AlgHom.toLieHom",
     "MonoidHom.comp",
     "MulAction",

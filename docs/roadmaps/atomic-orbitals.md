@@ -10,10 +10,16 @@ The three p-shell axes are restrictions of one unitary Cartesian
 `Representation` of Mathlib’s `Matrix.specialOrthogonalGroup (Fin 3) ℝ`.
 The [coordinate subgroups](../../LeanCondensedMatter/Math/LinearAlgebra/Matrix/SpatialRotation.lean)
 use real Rodrigues matrices. Orthogonality and the half-angle law imply
-determinant one. Complexification preserves their infinitesimal bracket
-via `AlgHom.toLieHom`. The [p-shell matrices](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/CartesianOrbital.lean)
-are obtained by differentiating the restricted representation. This does
-not require differentiating arbitrary abstract group representations.
+determinant one. The cross product with a real vector defines a skew matrix
+in Mathlib’s `LieAlgebra.Orthogonal.so (Fin 3) ℝ`. Its Lie bracket is the
+cross product of the two axes. For a real Lie morphism from this algebra
+into a complex Lie algebra, `LieHom.map_lie` gives the physical commutator
+`[J(u), J(v)] = iℏ J(u × v)`. No extension to all real matrices is required.
+
+The [p-shell matrices](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/CartesianOrbital.lean)
+are obtained by differentiating the restricted group representation.
+On the coordinate axes these generators agree with iℏ times the restriction
+of complexification (`AlgHom.toLieHom`) to the orthogonal Lie algebra.
 
 For a representation `ρ` and a one-parameter subgroup `γ`, Mathlib's
 `MonoidHom.comp` gives the restriction `ρ.comp γ`. The

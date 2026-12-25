@@ -1,3 +1,6 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation
+import Mathlib.Algebra.Lie.Classical
+import Mathlib.Algebra.Lie.OfAssociative
 import LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation
 import Mathlib.RepresentationTheory.Basic
@@ -134,18 +137,38 @@ theorem cartesianOrbitalFunction_angularMomentum (radial : (Fin 3 → ℂ) → �
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
+/-- In any complex Lie algebra receiving a real representation of so(3),
+the physical components have the cross-product commutator. -/
+theorem angularMomentum_commutator {L : Type*} [LieRing L] [LieAlgebra ℝ L] [LieAlgebra ℂ L]
+    (ρ : LieAlgebra.Orthogonal.so (Fin 3) ℝ →ₗ⁅ℝ⁆ L) (ℏ : ℝ) (u v : Fin 3 → ℝ) :
+    let J := fun w => (Complex.I * (ℏ : ℂ)) • ρ (infinitesimalRotation w)
+    ⁅J u, J v⁆ = (Complex.I * (ℏ : ℂ)) • J (crossProduct u v) := by
+  dsimp only
+  rw [smul_lie, lie_smul, ← ρ.map_lie, lie_infinitesimalRotation]
+
+/-- The vector representation restricted to the real orthogonal Lie algebra. -/
+noncomputable def cartesianOrbitalLieRepresentation :
+    LieAlgebra.Orthogonal.so (Fin 3) ℝ →ₗ⁅ℝ⁆ Matrix (Fin 3) (Fin 3) ℂ :=
+  ((Algebra.ofId ℝ ℂ).mapMatrix (m := Fin 3)).toLieHom.comp
+    (LieAlgebra.Orthogonal.so (Fin 3) ℝ).incl
+
+/-- The derivative of the p-shell action agrees with the restricted Lie representation. -/
+theorem cartesianAngularMomentum_eq_lieRepresentation (ℏ : ℝ) (axis : Fin 3) :
+    cartesianAngularMomentum ℏ axis = (Complex.I * (ℏ : ℂ)) •
+      cartesianOrbitalLieRepresentation (infinitesimalRotation (Pi.single axis 1)) := by
+  rw [cartesianAngularMomentum_eq, ← complexify_cartesianRotationGenerator]
+  rfl
+
 /-- The physical Cartesian components inherit the cyclic rotation bracket. -/
 theorem cartesianAngularMomentum_commutator (ℏ : ℝ) (axis : Fin 3) :
     cartesianAngularMomentum ℏ axis * cartesianAngularMomentum ℏ (axis + 1) -
       cartesianAngularMomentum ℏ (axis + 1) * cartesianAngularMomentum ℏ axis =
         (Complex.I * (ℏ : ℂ)) • cartesianAngularMomentum ℏ (axis + 2) := by
-  simp only [cartesianAngularMomentum_eq]
-  rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul,
-    ← smul_sub, ← smul_sub, ← complexify_cartesianRotationGenerator,
-    ← complexify_cartesianRotationGenerator, ← complexify_cartesianRotationGenerator]
-  exact congrArg (fun M : Matrix (Fin 3) (Fin 3) ℂ =>
-    (Complex.I * (ℏ : ℂ)) • (Complex.I * (ℏ : ℂ)) • M)
-    (map_rotation_bracket ((Algebra.ofId ℝ ℂ).mapMatrix (m := Fin 3)).toLieHom axis)
+  have h := angularMomentum_commutator cartesianOrbitalLieRepresentation ℏ
+    (Pi.single axis 1) (Pi.single (axis + 1) 1)
+  simp only [cartesianAngularMomentum_eq_lieRepresentation]
+  rw [crossProduct_single_cyclic] at h
+  exact h
 
 private theorem generator_entries (axis : Fin 3) :
     cartesianRotationGenerator (R := ℂ) axis =

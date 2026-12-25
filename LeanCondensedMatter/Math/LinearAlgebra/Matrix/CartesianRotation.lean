@@ -46,16 +46,18 @@ theorem crossProduct_matrix_transpose {R : Type*} [CommRing R] (a : Fin 3 → R)
   fin_cases i <;> fin_cases j <;>
     simp [LinearMap.toMatrix'_apply, cross_apply, Matrix.transpose_apply]
 
+/-- Consecutive Cartesian basis vectors have the positively oriented cross product. -/
+theorem crossProduct_single_cyclic {R : Type*} [CommRing R] (axis : Fin 3) :
+    crossProduct (Pi.single axis (1 : R)) (Pi.single (axis + 1) 1) =
+      Pi.single (axis + 2) 1 := by
+  fin_cases axis <;> funext i <;> fin_cases i <;> simp [cross_apply]
+
 /-- The cyclic basis bracket follows from the arbitrary-axis cross-product action. -/
 theorem cartesianRotationGenerator_commutator {R : Type*} [CommRing R] (axis : Fin 3) :
     let G := cartesianRotationGenerator (R := R)
     G axis * G (axis + 1) - G (axis + 1) * G axis = G (axis + 2) := by
   dsimp only [cartesianRotationGenerator]
-  rw [crossProduct_matrix_commutator]
-  have h : crossProduct (Pi.single axis (1 : R)) (Pi.single (axis + 1) 1) =
-      Pi.single (axis + 2) 1 := by
-    fin_cases axis <;> funext i <;> fin_cases i <;> simp [cross_apply]
-  rw [h]
+  rw [crossProduct_matrix_commutator, crossProduct_single_cyclic]
 
 /-- The product of two cross-product matrices is a rank-one term minus a scalar matrix.
 This is the vector triple-product identity with the outer factors in the order `b aᵀ`. -/
