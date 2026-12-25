@@ -289,7 +289,7 @@ theorem WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
     rfl
   have heval : d.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) σ =
       orderedVacuumPairingEvaluation Common.NumberConservingVertexLabel.localLeg ε β x σ := by
-    unfold orderedVacuumPairingEvaluation
+    unfold orderedVacuumPairingEvaluation Common.orderedDataPairingEvaluation
     change P.evaluation (P.weight .fermion) K = _
     have hmono : StrictMono e := by
       let flat := FiniteIndex.evenBlockLexEquiv r k

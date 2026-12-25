@@ -364,7 +364,9 @@ matching `QuantumTheory.Transport.IsSelfEnergy`.
 ### Amplitudes and linked-cluster endpoints
 
 `Common.Diagrammatics.VertexDysonAmplitude` owns scalar integration and component
-factorization for label-dependent even leg counts. Its analytic hypotheses include
+factorization. `orderedDataPairingEvaluation` contracts ordered legs for both statistics.
+`orderedData_weight_eq_prod_components` allows arbitrary bosonic valences and requires
+even fermionic valences. The integrated factorization additionally assumes
 continuous vertex factors and measurable locally bounded ordered pairing evaluations.
 Finite-family ordered-simplex factorization belongs to
 `Math.Analysis.OrderedSimplex.FamilyShuffle` and additionally requires that the assembled

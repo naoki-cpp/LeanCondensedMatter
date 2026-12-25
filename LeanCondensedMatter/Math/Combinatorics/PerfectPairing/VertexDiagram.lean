@@ -573,6 +573,14 @@ noncomputable def multiplicativeWeight [Fintype Label] [∀ a, Fintype (Leg a)]
   connectedWeight d := weight d.1
   weight_decompose d := hfactor d
 
+/-- Compute the object moment using the native enumeration of labelled vertex diagrams. -/
+theorem objectMoment_eq_sum [Fintype Label] [∀ a, Fintype (Leg a)]
+    {R : Type*} [CommSemiring R]
+    (W : MultiplicativeWeight (connectedDecomposition (α := α) Leg) R) (S : Finset α) :
+    W.objectMoment S = ∑ d : VertexDiagram Leg S, W.objectWeight d := by
+  unfold MultiplicativeWeight.objectMoment
+  exact Finset.sum_congr (congrArg (@Finset.univ _) (Subsingleton.elim _ _)) fun _ _ => rfl
+
 /-- Labelled diagrams with one leg on the left and `2 * r` on the right.
 The two sectors need not share a label type. -/
 abbrev EvenBlocks (r : ℕ) (ExternalLabel InternalLabel : Type*) (E N : ℕ)
