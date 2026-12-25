@@ -471,7 +471,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pa
   have hy : pauliY = InternalSpace.pauliBasis .y := rfl
   have hz : pauliZ = InternalSpace.pauliBasis .z := rfl
   simp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
-    polarPauliInPlaneHarmonics, map_add, map_sub, map_smul,
+    polarPauliInPlaneHarmonics, Matrix.cons_val_zero, Matrix.cons_val_one, map_add, map_sub, map_smul,
     Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hx, hy, hz,
     InternalSpace.pauliVectorCoefficient_one, InternalSpace.pauliVectorCoefficient_pauliBasis]
   fin_cases source <;> cases axis <;>
