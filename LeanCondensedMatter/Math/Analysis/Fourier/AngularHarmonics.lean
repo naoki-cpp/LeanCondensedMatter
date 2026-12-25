@@ -1,86 +1,142 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.Character
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.MeasureTheory.Integral.IntervalAverage
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
+import Mathlib.Tactic
 
 set_option linter.style.header false
 
-/-!
-# Full-angle harmonic integrals
+/-! # Finite Fourier sums and full-angle integrals
 
-Model-independent real- and complex-valued trigonometric integrals. Constant, first, and
-second harmonics share one coefficient representation suitable for scalars, matrices, or bounded
-operators. Normalized circle means and the ordinary full-angle integration laws are independent of physical momentum
-measures and Fourier phases.
+Frequencies are signed integers. The quadratic projection uses the five modes
+from -2 through 2. Its Cartesian coefficients are recovered from opposite modes.
 -/
-
-namespace AngularHarmonics
 
 noncomputable section
 
-open MeasureTheory
+open MeasureTheory AngularHarmonics
 open scoped Interval
 
-/-- Coefficients of the constant, first, and second polar-angle harmonics used by harmonic decompositions. The value type is generic so the same decomposition can describe scalars, matrices, or
-bounded operators. -/
-structure AngularHarmonicCoefficients (E : Type*) where
-  /-- Constant angular harmonic. -/
-  constant : E
-  /-- First cosine angular harmonic. -/
-  firstCosine : E
-  /-- First sine angular harmonic. -/
-  firstSine : E
-  /-- Second cosine harmonic `cos² θ - sin² θ`. -/
-  secondCosine : E
-  /-- Mixed second harmonic `cos θ sin θ`. -/
-  secondMixed : E
+namespace Finsupp
 
-namespace AngularHarmonicCoefficients
+variable {E F : Type*} [AddCommGroup E] [Module ℂ E] [AddCommGroup F] [Module ℂ F]
 
-/-- Evaluate constant, first, and second angular-harmonic coefficients at angle `θ`. -/
-def eval {E : Type*} [AddCommMonoid E] [Module ℂ E]
-    (coefficients : AngularHarmonicCoefficients E) (θ : ℝ) : E :=
-  coefficients.constant +
-    ((Real.cos θ : ℝ) : ℂ) • coefficients.firstCosine +
-    ((Real.sin θ : ℝ) : ℂ) • coefficients.firstSine +
-    ((((Real.cos θ : ℝ) : ℂ) ^ 2) - (((Real.sin θ : ℝ) : ℂ) ^ 2)) •
-      coefficients.secondCosine +
-    (((Real.cos θ : ℝ) : ℂ) * ((Real.sin θ : ℝ) : ℂ)) • coefficients.secondMixed
+/-- Fourier projection onto frequencies of absolute value at most two. -/
+def fourier₂ (c : ℤ →₀ E) (θ : ℝ) : E :=
+  ∑ k ∈ ({0, 1, -1, 2, -2} : Finset ℤ), fourier k (θ : AddCircle (2 * Real.pi)) • c k
 
-/-- Apply a linear map to all angular harmonic coefficients. -/
-def map {E F : Type*} [AddCommMonoid E] [Module ℂ E] [AddCommMonoid F] [Module ℂ F]
-    (coefficients : AngularHarmonicCoefficients E) (f : E →ₗ[ℂ] F) :
-    AngularHarmonicCoefficients F :=
-  ⟨f coefficients.constant, f coefficients.firstCosine, f coefficients.firstSine,
-    f coefficients.secondCosine, f coefficients.secondMixed⟩
+theorem fourier₂_mapRange (c : ℤ →₀ E) (f : E →ₗ[ℂ] F) (θ : ℝ) :
+    (c.mapRange f (map_zero f)).fourier₂ θ = f (c.fourier₂ θ) := by
+  simp only [fourier₂, mapRange_apply, map_sum, map_smul]
 
-/-- Linear maps commute with evaluation of the angular decomposition. -/
-theorem eval_map {E F : Type*} [AddCommMonoid E] [Module ℂ E] [AddCommMonoid F] [Module ℂ F]
-    (coefficients : AngularHarmonicCoefficients E) (f : E →ₗ[ℂ] F) (θ : ℝ) :
-    (coefficients.map f).eval θ = f (coefficients.eval θ) := by
-  simp [map, eval]
+/-- Cartesian cosine coefficient at positive frequency k. -/
+def cosMode (c : ℤ →₀ E) (k : ℤ) : E := c k + c (-k)
+
+/-- Cartesian sine coefficient at positive frequency k. -/
+def sinMode (c : ℤ →₀ E) (k : ℤ) : E := Complex.I • (c k - c (-k))
+
+theorem cosMode_mapRange (c : ℤ →₀ E) (f : E →ₗ[ℂ] F) (k : ℤ) :
+    (c.mapRange f (map_zero f)).cosMode k = f (c.cosMode k) := by
+  simp [cosMode]
+
+theorem sinMode_mapRange (c : ℤ →₀ E) (f : E →ₗ[ℂ] F) (k : ℤ) :
+    (c.mapRange f (map_zero f)).sinMode k = f (c.sinMode k) := by
+  simp [sinMode]
+
+/-- Convert Cartesian tensor coefficients to the five signed Fourier modes. -/
+def ofQuadratic (u : E) (a b : Fin 2 → E) : ℤ →₀ E :=
+  single 0 u +
+  single 1 ((2 : ℂ)⁻¹ • (a 0 - Complex.I • b 0)) +
+  single (-1) ((2 : ℂ)⁻¹ • (a 0 + Complex.I • b 0)) +
+  single 2 ((2 : ℂ)⁻¹ • (a 1 - Complex.I • b 1)) +
+  single (-2) ((2 : ℂ)⁻¹ • (a 1 + Complex.I • b 1))
+
+variable (u : E) (a b : Fin 2 → E)
+
+@[simp] theorem ofQuadratic_zero : ofQuadratic u a b 0 = u := by
+  norm_num [ofQuadratic, single_apply]
+
+@[simp] theorem cosMode_ofQuadratic_1 :
+    (ofQuadratic u a b).cosMode 1 = a 0 := by
+  norm_num [cosMode, ofQuadratic, single_apply]
+  module
+
+@[simp] theorem cosMode_ofQuadratic_2 :
+    (ofQuadratic u a b).cosMode 2 = a 1 := by
+  norm_num [cosMode, ofQuadratic, single_apply]
+  module
+
+@[simp] theorem sinMode_ofQuadratic_1 :
+    (ofQuadratic u a b).sinMode 1 = b 0 := by
+  norm_num [sinMode, ofQuadratic, single_apply]
+  match_scalars <;> ring_nf
+  simp [Complex.I_sq]
+
+@[simp] theorem sinMode_ofQuadratic_2 :
+    (ofQuadratic u a b).sinMode 2 = b 1 := by
+  norm_num [sinMode, ofQuadratic, single_apply]
+  match_scalars <;> ring_nf
+  simp [Complex.I_sq]
+
+/-- Recover the Cartesian formula used in tensor and Pauli calculations. -/
+theorem fourier₂_eq (c : ℤ →₀ E) (θ : ℝ) :
+    c.fourier₂ θ = c 0 + (Real.cos θ : ℂ) • c.cosMode 1 + (Real.sin θ : ℂ) • c.sinMode 1 +
+      ((Real.cos θ : ℂ) ^ 2 - (Real.sin θ : ℂ) ^ 2) • c.cosMode 2 +
+      ((Real.cos θ : ℂ) * (Real.sin θ : ℂ)) • ((2 : ℂ) • c.sinMode 2) := by
+  simp only [fourier₂, fourier_two_pi_apply, Complex.exp_ofReal_mul_I]
+  norm_num [Finset.sum_insert, cosMode, sinMode, Complex.cos_two_mul', Complex.sin_two_mul]
+  module
+
+end Finsupp
+
+namespace AngularHarmonics
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+
+/-- Orthogonality extracts the constant mode from any finite set containing zero. -/
+theorem integral_fourierSum (c : ℤ → E) (s : Finset ℤ) (hs : 0 ∈ s) :
+    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+      ∑ k ∈ s, fourier k (θ : AddCircle (2 * Real.pi)) • c k) = (2 * Real.pi : ℝ) • c 0 := by
+  rw [intervalIntegral.integral_finsetSum]
+  · rw [Finset.sum_eq_single_of_mem 0 hs]
+    · simp
+    · intro k _ hk
+      letI : Fact (0 < 2 * Real.pi) := ⟨Real.two_pi_pos⟩
+      have h := fourierCoeff_eq_intervalIntegral (T := 2 * Real.pi) (fourier k) 0 0
+      rw [fourierCoeff_fourier, Pi.single_eq_of_ne (Ne.symm hk)] at h
+      simp only [zero_add, neg_zero, fourier_zero, one_smul, one_div] at h
+      have hz := (smul_eq_zero.mp h.symm).resolve_left (inv_ne_zero Real.two_pi_pos.ne')
+      rw [intervalIntegral.integral_smul_const, hz, zero_smul]
+  · intro k _
+    apply Continuous.intervalIntegrable
+    simp only [fourier_two_pi_apply]
+    fun_prop
+
+end AngularHarmonics
+
+theorem Finsupp.integral_fourier₂ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [CompleteSpace E] (c : ℤ →₀ E) :
+    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), c.fourier₂ θ) = (2 * Real.pi : ℝ) • c 0 :=
+  integral_fourierSum c {0, 1, -1, 2, -2} (by simp)
+
+namespace AngularHarmonics
 
 /-- Bilinear angular projection for the Cartesian `xy` response under a planar
 rotation. The constant angular coefficient is the antisymmetric part of the
 radial rank-two trace tensor, not its `xy` entry alone. -/
 def rotatedTensorXY
-    (tensor : Fin 2 → Fin 2 → ℂ) : AngularHarmonicCoefficients ℂ :=
-  { constant := (tensor 0 1 - tensor 1 0) / 2
-    firstCosine := 0
-    firstSine := 0
-    secondCosine := (tensor 0 1 + tensor 1 0) / 2
-    secondMixed := tensor 0 0 - tensor 1 1 }
+    (tensor : Fin 2 → Fin 2 → ℂ) : (ℤ →₀ ℂ) :=
+  Finsupp.ofQuadratic ((tensor 0 1 - tensor 1 0) / 2)
+      ![0, (tensor 0 1 + tensor 1 0) / 2]
+      ![0, (tensor 0 0 - tensor 1 1) / 2]
 
 /-- A rotated `xy` rank-two tensor contains only the constant and second
 angular harmonics. Its angular average projects onto the antisymmetric
 `xy-yx` sector. -/
 theorem eval_rotatedTensorXY
     (tensor : Fin 2 → Fin 2 → ℂ) (angle : ℝ) :
-    (rotatedTensorXY tensor).eval angle =
+    (rotatedTensorXY tensor).fourier₂ angle =
       (((Real.cos angle : ℝ) : ℂ) ^ 2) * tensor 0 1 -
         (((Real.sin angle : ℝ) : ℂ) ^ 2) * tensor 1 0 +
         (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) *
@@ -89,47 +145,32 @@ theorem eval_rotatedTensorXY
       (((Real.sin angle : ℝ) : ℂ) ^ 2) +
         (((Real.cos angle : ℝ) : ℂ) ^ 2) = 1 := by
     exact_mod_cast Real.sin_sq_add_cos_sq angle
-  simp only [rotatedTensorXY,
-    AngularHarmonicCoefficients.eval, smul_eq_mul, mul_zero,
+  simp only [rotatedTensorXY, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Finsupp.fourier₂_eq, Finsupp.ofQuadratic_zero, Finsupp.cosMode_ofQuadratic_1,
+    Finsupp.sinMode_ofQuadratic_1, Finsupp.cosMode_ofQuadratic_2, Finsupp.sinMode_ofQuadratic_2,
+    smul_eq_mul, mul_zero,
     add_zero]
   linear_combination -((tensor 0 1 - tensor 1 0) / 2) * htrig
-
-end AngularHarmonicCoefficients
-
-/-- Ordinary full-angle integration of the canonical constant/first/second harmonic decomposition.
-All nonconstant channels vanish. -/
-theorem AngularHarmonicCoefficients.integral_eval
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
-    (coefficients : AngularHarmonicCoefficients E) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), coefficients.eval θ) =
-      (2 * Real.pi : ℝ) • coefficients.constant := by
-  unfold AngularHarmonicCoefficients.eval
-  repeat' rw [intervalIntegral.integral_add
-    (by apply Continuous.intervalIntegrable; fun_prop)
-    (by apply Continuous.intervalIntegrable; fun_prop)]
-  simp only [intervalIntegral.integral_smul_const, ← Complex.ofReal_pow, ← Complex.ofReal_sub,
-    ← Complex.ofReal_mul, intervalIntegral.integral_ofReal]
-  simp [integral_cos_sq_sub_sin_sq, mul_comm (Real.cos _) (Real.sin _)]
 
 /-- Full angular projection inside an arbitrary weighted radial interval integral.
 Only the constant harmonic survives, with no assumptions on the radial weight or
 coefficients beyond those used by ordinary interval integration. -/
-theorem AngularHarmonicCoefficients.intervalIntegral_weighted_integral_eval
+theorem intervalIntegral_weighted_fourierSum (s : Finset ℤ) (hs : 0 ∈ s)
     (a b : ℝ) (weight : ℝ → ℂ)
-    (coefficients : ℝ → AngularHarmonicCoefficients ℂ) :
+    (coefficients : ℝ → ℤ → ℂ) :
     (∫ radius in a..b,
         ∫ angle in (0 : ℝ)..(2 * Real.pi),
-          weight radius * (coefficients radius).eval angle) =
+          weight radius * ∑ k ∈ s, fourier k (angle : AddCircle (2 * Real.pi)) • coefficients radius k) =
       (((2 * Real.pi : ℝ) : ℂ)) *
-        ∫ radius in a..b, weight radius * (coefficients radius).constant := by
+        ∫ radius in a..b, weight radius * (coefficients radius) 0 := by
   calc
     _ = ∫ radius in a..b,
           (((2 * Real.pi : ℝ) : ℂ)) *
-            (weight radius * (coefficients radius).constant) := by
+            (weight radius * (coefficients radius) 0) := by
       apply intervalIntegral.integral_congr
       intro radius _
       dsimp only
-      rw [intervalIntegral.integral_const_mul, (coefficients radius).integral_eval]
+      rw [intervalIntegral.integral_const_mul, integral_fourierSum (coefficients radius) s hs]
       simp; ring
     _ = _ := by rw [intervalIntegral.integral_const_mul]
 
@@ -179,20 +220,20 @@ theorem intervalAverage_mul_affineCosine (a b c d : ℝ) :
   rw [h, intervalAverage_quadraticCosine]
 
 
-/-- A uniform bound on the angular field controls all five coefficients. The
-mixed second harmonic uses the `sin θ cos θ` (not `sin 2θ`) convention. -/
-theorem AngularHarmonicCoefficients.norm_sum_le_of_eval (c : AngularHarmonicCoefficients ℂ)
-    (M : ℝ) (h : ∀ θ, ‖c.eval θ‖ ≤ M) :
-    ‖c.constant‖ + ‖c.firstCosine‖ + ‖c.firstSine‖ +
-      2 * ‖c.secondCosine‖ + ‖c.secondMixed‖ ≤ 9 * M := by
-  let a := c.eval 0
-  let b := c.eval Real.pi
-  let d := c.eval (Real.pi/2)
-  let e := c.eval (-(Real.pi/2))
-  have hax : a = c.constant + c.firstCosine + c.secondCosine := by simp [a, AngularHarmonicCoefficients.eval]
-  have hbx : b = c.constant - c.firstCosine + c.secondCosine := by simp [b, AngularHarmonicCoefficients.eval, sub_eq_add_neg]
-  have hdy : d = c.constant + c.firstSine - c.secondCosine := by simp [d, AngularHarmonicCoefficients.eval, sub_eq_add_neg]
-  have hey : e = c.constant - c.firstSine - c.secondCosine := by simp [e, AngularHarmonicCoefficients.eval, sub_eq_add_neg]
+/-- A uniform bound controls the coefficients in the Cartesian expansion.
+The factor two converts the second sine mode to its Cartesian coefficient. -/
+theorem norm_sum_le_of_fourier₂ (c : (ℤ →₀ ℂ))
+    (M : ℝ) (h : ∀ θ, ‖c.fourier₂ θ‖ ≤ M) :
+    ‖c 0‖ + ‖c.cosMode 1‖ + ‖c.sinMode 1‖ +
+      2 * ‖c.cosMode 2‖ + ‖(2 * c.sinMode 2)‖ ≤ 9 * M := by
+  let a := c.fourier₂ 0
+  let b := c.fourier₂ Real.pi
+  let d := c.fourier₂ (Real.pi/2)
+  let e := c.fourier₂ (-(Real.pi/2))
+  have hax : a = c 0 + c.cosMode 1 + c.cosMode 2 := by simp [a, Finsupp.fourier₂_eq]
+  have hbx : b = c 0 - c.cosMode 1 + c.cosMode 2 := by simp [b, Finsupp.fourier₂_eq, sub_eq_add_neg]
+  have hdy : d = c 0 + c.sinMode 1 - c.cosMode 2 := by simp [d, Finsupp.fourier₂_eq, sub_eq_add_neg]
+  have hey : e = c 0 - c.sinMode 1 - c.cosMode 2 := by simp [e, Finsupp.fourier₂_eq, sub_eq_add_neg]
   have h2 (u v w : ℂ) (hu : ‖u‖ ≤ M) (hv : ‖v‖ ≤ M) (hw : 2 * w = u - v) : ‖w‖ ≤ M := by
     have hn := (congrArg norm hw).le.trans ((norm_sub_le u v).trans (add_le_add hu hv))
     rw [norm_mul, Complex.norm_ofNat] at hn
@@ -208,12 +249,12 @@ theorem AngularHarmonicCoefficients.norm_sum_le_of_eval (c : AngularHarmonicCoef
         exact (norm_sub_le _ _).trans (add_le_add hab hde)
     rw [norm_mul, Complex.norm_ofNat] at hn
     linarith
-  have hx := h2 a b c.firstCosine (h _) (h _) (by rw [hax,hbx]; ring)
-  have hy := h2 d e c.firstSine (h _) (h _) (by rw [hdy,hey]; ring)
-  have hc := h4 c.constant (Or.inl (by rw [hax,hbx,hdy,hey]; ring))
-  have hz := h4 c.secondCosine (Or.inr (by rw [hax,hbx,hdy,hey]; ring))
+  have hx := h2 a b (c.cosMode 1) (h _) (h _) (by rw [hax,hbx]; ring)
+  have hy := h2 d e (c.sinMode 1) (h _) (h _) (by rw [hdy,hey]; ring)
+  have hc := h4 (c 0) (Or.inl (by rw [hax,hbx,hdy,hey]; ring))
+  have hz := h4 (c.cosMode 2) (Or.inr (by rw [hax,hbx,hdy,hey]; ring))
   let t := Real.pi/4
-  have hsum : c.secondMixed = c.eval t + c.eval (t+Real.pi) - 2*c.constant := by
+  have hsum : (2 * c.sinMode 2) = c.fourier₂ t + c.fourier₂ (t+Real.pi) - 2*c 0 := by
     have hs : (((Real.sin t : ℝ) : ℂ) ^ 2) = (1/2 : ℂ) := by
       have hv : Real.sin t ^ 2 = 1/2 := by
         rw [show Real.sin t = Real.sqrt 2 / 2 from Real.sin_pi_div_four]
@@ -221,17 +262,17 @@ theorem AngularHarmonicCoefficients.norm_sum_le_of_eval (c : AngularHarmonicCoef
       rw [← Complex.ofReal_pow, hv]
       norm_num
     have hcs : Real.cos t = Real.sin t := by simp [t, Real.sin_pi_div_four, Real.cos_pi_div_four]
-    simp only [AngularHarmonicCoefficients.eval, Real.sin_add_pi, Real.cos_add_pi, hcs, Complex.ofReal_neg, smul_eq_mul]
-    linear_combination -(2 * c.secondMixed) * hs
-  have hm : ‖c.secondMixed‖ ≤ 4*M := by
+    simp only [Finsupp.fourier₂_eq, Real.sin_add_pi, Real.cos_add_pi, hcs, Complex.ofReal_neg, smul_eq_mul]
+    linear_combination -(2 * (2 * c.sinMode 2)) * hs
+  have hm : ‖(2 * c.sinMode 2)‖ ≤ 4*M := by
     rw [hsum]
-    have hn := (norm_sub_le (c.eval t + c.eval (t+Real.pi)) (2*c.constant)).trans
+    have hn := (norm_sub_le (c.fourier₂ t + c.fourier₂ (t+Real.pi)) (2*c 0)).trans
       (add_le_add (norm_add_le _ _) (le_refl _))
     rw [norm_mul, Complex.norm_ofNat] at hn
     linarith [h t,h (t + Real.pi)]
   linarith
 
 
-end
-
 end AngularHarmonics
+
+end

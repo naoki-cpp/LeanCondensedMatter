@@ -41,9 +41,9 @@ noncomputable def finiteCutoffMomentumPolarInverseFourier
 /-- Inverse Fourier integral of angular harmonic coefficients at an arbitrary polar
 position, reduced to the zeroth, first and second angular kernels. -/
 theorem finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics
-    (hbar pMax radius angle : ℝ) (coefficients : ℝ → AngularHarmonicCoefficients ℂ) :
+    (hbar pMax radius angle : ℝ) (coefficients : ℝ → (ℤ →₀ ℂ)) :
     finiteCutoffMomentumPolarInverseFourier hbar pMax
-        (fun p θ => (coefficients p).eval θ) (polarPoint2D radius angle) =
+        (fun p θ => (coefficients p).fourier₂ θ) (polarPoint2D radius angle) =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
           (p : ℂ) * polarFourierHarmonicKernel (coefficients p) (p * radius / hbar) angle := by

@@ -18,7 +18,7 @@ arbitrary polar real-space point. The radial-axis identity identifies this two-d
 representation with the one-dimensional Green matrix defined upstream in
 `Disorder.Propagator.BornDyson.RealSpace.RadialGreen`. The massive-Dirac Green matrix has vanishing
 second-harmonic coefficients, and its first-sine channel vanishes on the radial axis.
-The entrywise Fourier reduction reuses one `AngularHarmonicCoefficients` decomposition.
+The entrywise Fourier reduction reuses one finite Fourier decomposition.
 
 No crossed-diagram topology, current vertex, real-space integration, cutoff removal, or
 conductivity normalization is introduced here.
@@ -144,29 +144,27 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angul
   let data := fun p : ℝ =>
     finiteCutoffContinuumBornDysonRadialPauliData
       side v m p probeEnergy broadening disorderStrength hbar pMax
-  let harmonics : ℝ → AngularHarmonicCoefficients Matrix2 := fun p =>
-    { constant := (data p).scalar • (1 : Matrix2) + (data p).z • sigmaZ
-      firstCosine := (data p).x • sigmaX
-      firstSine := (data p).x • sigmaY
-      secondCosine := 0
-      secondMixed := 0 }
+  let harmonics : ℝ → (ℤ →₀ Matrix2) := fun p =>
+    Finsupp.ofQuadratic ((data p).scalar • (1 : Matrix2) + (data p).z • sigmaZ)
+      ![(data p).x • sigmaX, 0]
+      ![(data p).x • sigmaY, 0]
   let entryHarmonics (i j : Fin 2) (p : ℝ) :=
-    (harmonics p).map (Matrix.entryLinearMap ℂ ℂ i j)
+    (harmonics p).mapRange (Matrix.entryLinearMap ℂ ℂ i j) (map_zero (Matrix.entryLinearMap ℂ ℂ i j))
   have hfield (p θ : ℝ) :
       finiteCutoffContinuumBornDysonGreenMatrix
           side v m (p * Real.cos θ) (p * Real.sin θ)
           probeEnergy broadening disorderStrength hbar pMax =
-        (harmonics p).eval θ := by
+        (harmonics p).fourier₂ θ := by
     rw [finiteCutoffContinuumBornDysonGreenMatrix_polar_eq]
     simp [harmonics, data, finiteCutoffContinuumBornDysonRadialPauliData,
-      AngularHarmonicCoefficients.eval, polarPauliMatrix]
+      Finsupp.fourier₂_eq, polarPauliMatrix]
     module
   have hentry (i j : Fin 2) (p θ : ℝ) :
       finiteCutoffContinuumBornDysonGreenMatrix
           side v m (p * Real.cos θ) (p * Real.sin θ)
           probeEnergy broadening disorderStrength hbar pMax i j =
-        (entryHarmonics i j p).eval θ := by
-    simpa only [entryHarmonics, AngularHarmonicCoefficients.eval_map,
+        (entryHarmonics i j p).fourier₂ θ := by
+    simpa only [entryHarmonics, Finsupp.fourier₂_mapRange,
       Matrix.entryLinearMap_apply] using congrArg (fun M : Matrix2 => M i j) (hfield p θ)
   change
     finiteCutoffMomentumPolarInverseFourier hbar pMax
@@ -177,7 +175,7 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angul
         (polarPoint2D radius angle) = _
   simp_rw [hentry i j]
   simpa [finiteCutoffContinuumBornDysonAngularGreenEntryKernel, polarFourierHarmonicKernel,
-    entryHarmonics, AngularHarmonicCoefficients.map, harmonics, data,
+    entryHarmonics, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange, Finsupp.mapRange_apply, harmonics, data,
     finiteCutoffContinuumBornDysonRadialPauliData, Matrix.zero_apply,
     smul_eq_mul] using
     (finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics

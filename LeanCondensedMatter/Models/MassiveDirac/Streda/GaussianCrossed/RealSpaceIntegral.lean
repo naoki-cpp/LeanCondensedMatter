@@ -380,15 +380,15 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
                 diagram v m probeEnergy broadening disorderStrength hbar pMax radius 0 1 -
               finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
                 diagram v m probeEnergy broadening disorderStrength hbar pMax radius 1 0) / 2) := by
-  let coefficients : ℝ → AngularHarmonicCoefficients ℂ := fun radius =>
-    AngularHarmonicCoefficients.rotatedTensorXY
+  let coefficients : ℝ → (ℤ →₀ ℂ) := fun radius =>
+    rotatedTensorXY
       (finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
         diagram v m probeEnergy broadening disorderStrength hbar pMax radius)
   unfold finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
-  simp_rw [hrotation, ← AngularHarmonicCoefficients.eval_rotatedTensorXY]
-  simpa only [coefficients, AngularHarmonicCoefficients.rotatedTensorXY] using
-    (AngularHarmonicCoefficients.intervalIntegral_weighted_integral_eval
-      0 rMax (fun radius => (radius : ℂ)) coefficients)
+  simp_rw [hrotation, ← eval_rotatedTensorXY]
+  simpa only [Finsupp.fourier₂, coefficients, rotatedTensorXY, Finsupp.ofQuadratic_zero] using
+    (intervalIntegral_weighted_fourierSum {0, 1, -1, 2, -2} (by simp)
+      0 rMax (fun radius => (radius : ℂ)) (fun r k => coefficients r k))
 
 /-- The regulated Gaussian X/Psi real-space integral reduces unconditionally to
 the antisymmetric radial source-pair tensor once the finite-broadening

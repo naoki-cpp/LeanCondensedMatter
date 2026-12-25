@@ -53,7 +53,7 @@ theorem integral_mul_fourier_translate {a b : ℝ} (hab : a < b)
     { toFun := fun t => fourier n (t : AddCircle (b - a))
       map_zero_eq_one' := by simp
       map_add_eq_mul' := fun u v => by
-        simp only [fourier_coe_apply, Complex.ofReal_add, mul_add, add_div, Complex.exp_add] }
+        simp only [AddCircle.coe_add, fourier_apply, smul_add, AddCircle.toCircle_add, Circle.coe_mul] }
   rw [fourierCoeffOn_eq_integral, neg_neg]
   simp only [smul_eq_mul, mul_comm (fourier n (_ : AddCircle (b - a))) (K _)]
   rw [intervalIntegral.integral_of_le hab.le,
