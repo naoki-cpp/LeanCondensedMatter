@@ -80,11 +80,7 @@ variable {H : Type*} [NormedAddCommGroup H]
 
 section Normed
 
-variable [NormedSpace ℂ H]
-
-section LocalBlocks
-
-variable {S : Type*}
+variable [NormedSpace ℂ H] {S : Type*}
 
 /-- Matrix of a compressed operator between two supplied fibers. -/
 def matrixBlock {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -99,8 +95,6 @@ def localFourBlockTrace {ι : Type*} [Fintype ι] [DecidableEq ι]
     (B C D E : H →L[ℂ] H) (a b c d : S) : ℂ :=
   let block := matrixBlock embed proj
   Matrix.trace (block B a b * block C b c * block D c d * block E d a)
-
-end LocalBlocks
 
 variable [FiniteDimensional ℂ H]
 
@@ -128,10 +122,6 @@ theorem finiteDimensionalOperatorTrace_toEuclideanCLM
   rw [Matrix.coe_toEuclideanCLM_eq_toEuclideanLin,
     Matrix.toEuclideanLin_eq_toLin_orthonormal]
   exact Matrix.trace_toLin_eq M (EuclideanSpace.basisFun ι ℂ).toBasis
-
-section Blocks
-
-variable {S : Type*}
 
 /-- Ordinary trace of an alternating cycle through four supplied insertions and intervening operators. -/
 def fourBlockTrace (P : S → H →L[ℂ] H) (B C D E : H →L[ℂ] H) (a b c d : S) : ℂ :=
@@ -162,8 +152,6 @@ theorem trace_four_weighted_insertions [Fintype S] (u : S → ℂ) (P : S → H 
   simp only [fourBlockTrace, mul_assoc]
   simp only [↓Finset.sum_mul, ↓Finset.mul_sum, smul_mul_assoc, mul_smul_comm,
     map_sum, map_smul, smul_eq_mul]
-
-end Blocks
 
 /-- Cyclicity of the bundled ordinary trace for two bounded endomorphisms. -/
 theorem finiteDimensionalOperatorTrace_mul_comm

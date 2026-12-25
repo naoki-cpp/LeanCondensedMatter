@@ -137,13 +137,10 @@ theorem quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
       ∑ a ∈ sites, ∑ b ∈ sites, star (F Jx R R Jy a b) := by
     rw [Finset.sum_comm]
     simp only [h₁]
-  have hW (a b : S) : quarticTwoGreenSiteWord P X R Y A a b a b =
-      F (Jx * Y * A) A A A a b + F Jx Jy A A a b + F Jx R Jy A a b +
-        F Jx R R Jy a b + F (Jy * X * R) R R R a b := rfl
-  change (∑ a ∈ sites, ∑ b ∈ sites, quarticTwoGreenSiteWord P X R Y A a b a b) = _
-  simp_rw [hW, ← hlocal]
-  simp only [Finset.sum_add_distrib, hm]
-  simp only [F, P, Jx, Jy, fourBlockTrace_eq_localFourBlockTrace]
+  simp only [F, P, Jx, Jy] at hm
+  simp_rw [← hlocal]
+  simp only [quarticTwoGreenSiteWord, Finset.sum_add_distrib, hm]
+  simp only [Jx, Jy, fourBlockTrace_eq_localFourBlockTrace]
   abel
 
 namespace FiniteDisorderEnsemble
