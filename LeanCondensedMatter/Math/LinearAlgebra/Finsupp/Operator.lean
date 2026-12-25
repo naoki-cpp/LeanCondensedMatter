@@ -360,6 +360,11 @@ theorem ofFiniteMatrix_apply [Fintype Site] (A : Matrix Site Site R) (x y : Site
   classical
   simp [toFinsuppMatrix, Matrix.of_apply, ofFiniteMatrix, Finsupp.lift_apply]
 
+@[simp]
+theorem ofFiniteMatrix_single_one [Fintype Site] (A : Matrix Site Site R) (x y : Site) :
+    ofFiniteMatrix A (Finsupp.single y 1) x = A x y :=
+  ofFiniteMatrix_apply A x y
+
 end Semiring
 
 section Ring
