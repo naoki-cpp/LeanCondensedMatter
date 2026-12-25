@@ -77,7 +77,7 @@ theorem continuous_orderedVacuumPairingEvaluation
 
 /-- The Wick amplitude factors over connected components for even vertex arities. -/
 theorem wickDiagramAmplitude_eq_prod_components
-    {Label : Type*} [Fintype Label] {width : Label → ℕ}
+    {Label : Type*} {width : Label → ℕ}
     (heven : ∀ a, 2 ∣ width a)
     (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) (g : Label → ℂ) :

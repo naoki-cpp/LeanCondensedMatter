@@ -33,7 +33,7 @@ example
       ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
         (Finset.univ : Finset (Fin n)) // d.vertexGraph.Connected},
         wickDiagramAmplitude legs ε β g d.1 := by
-  simpa only [Finset.card_univ, Fintype.card_fin] using
+  simpa only [Finset.card_univ, Fintype.card_fin, Combinatorics.VertexDiagram.connectedSum] using!
     (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution
       (Combinatorics.VertexDiagram.connectedSum (α := Fin n) (Leg := fun q => Fin (width q))
         (fun d => wickDiagramAmplitude legs ε β g d))
