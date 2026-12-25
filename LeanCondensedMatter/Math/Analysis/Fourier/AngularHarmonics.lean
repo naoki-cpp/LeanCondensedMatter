@@ -29,8 +29,11 @@ open scoped Interval
 /-- Trigonometric polynomial of degree at most n, with mode k+1 at index k.
 The constant is the mean, and both trigonometric coefficients use unit amplitude. -/
 structure TrigPolynomial (n : ℕ) (E : Type*) where
+  /-- Mean value over a full period. -/
   constant : E
+  /-- Coefficients of cos((k + 1)θ). -/
   cosine : Fin n → E
+  /-- Coefficients of sin((k + 1)θ). -/
   sine : Fin n → E
 
 namespace TrigPolynomial
@@ -48,6 +51,7 @@ def map [AddCommMonoid E] [Module ℂ E] [AddCommMonoid F] [Module ℂ F]
     (p : TrigPolynomial n E) (f : E →ₗ[ℂ] F) : TrigPolynomial n F :=
   ⟨f p.constant, f ∘ p.cosine, f ∘ p.sine⟩
 
+/-- A linear map commutes with evaluation in every degree. -/
 theorem eval_map [AddCommMonoid E] [Module ℂ E] [AddCommMonoid F] [Module ℂ F]
     (p : TrigPolynomial n E) (f : E →ₗ[ℂ] F) (θ : ℝ) :
     (p.map f).eval θ = f (p.eval θ) := by
