@@ -70,13 +70,13 @@ theorem boundedOneBodyOperator_siteCovariance
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (p : Equiv.Perm Site)
     (Φ : (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) →ₗ[ℂ]
       (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)))
-    (hK : ∀ x y, K.amplitude (p x) (p y) = K.amplitude x y)
+    (hK : ∀ x y, K.toFinsuppMatrix (p x) (p y) = K.toFinsuppMatrix x y)
     (hUnit : ∀ x y, Φ (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
       boundedOneBodyOperator (Finsupp.matrixUnit (p x) (p y))) :
     Φ (boundedOneBodyOperator K) = boundedOneBodyOperator K := by
   have expand : boundedOneBodyOperator K =
-      ∑ x : Site, ∑ y : Site, K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) := by
-    simpa only [LinearMap.amplitude, map_sum, map_smul] using
+      ∑ x : Site, ∑ y : Site, K.toFinsuppMatrix x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) := by
+    simpa only [LinearMap.toFinsuppMatrix, Matrix.of_apply, map_sum, map_smul] using
       congrArg (fun A => boundedOneBodyOperator (Site := Site) A) (Finsupp.eq_sum_matrixUnit K)
   rw [expand]
   simp only [map_sum, map_smul, hUnit]

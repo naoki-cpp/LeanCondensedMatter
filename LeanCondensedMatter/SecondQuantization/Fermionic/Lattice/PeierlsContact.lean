@@ -88,7 +88,7 @@ theorem boundedBondCurrent_siteCovariance
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ℏ q : ℂ) (e : Equiv.Perm Site)
     (Φ : (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) →ₗ[ℂ]
       (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)))
-    (hK : ∀ x y, K.amplitude (e x) (e y) = K.amplitude x y)
+    (hK : ∀ x y, K.toFinsuppMatrix (e x) (e y) = K.toFinsuppMatrix x y)
     (hUnit : ∀ x y, Φ (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y)))
     (x y : Site) :
@@ -102,7 +102,7 @@ theorem boundedBondContact_siteCovariance
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ℏ q : ℂ) (e : Equiv.Perm Site)
     (Φ : (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) →ₗ[ℂ]
       (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)))
-    (hK : ∀ x y, K.amplitude (e x) (e y) = K.amplitude x y)
+    (hK : ∀ x y, K.toFinsuppMatrix (e x) (e y) = K.toFinsuppMatrix x y)
     (hUnit : ∀ x y, Φ (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y)))
     (x y : Site) :
@@ -115,18 +115,18 @@ theorem boundedBondCurrent_eq_matrixUnit
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ℏ q : ℂ) (x y : Site) :
     boundedBondCurrent ℏ q K x y =
       peierlsCoupling ℏ q •
-        (K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) -
-          K.amplitude y x • boundedOneBodyOperator (Finsupp.matrixUnit y x)) := by
+        (K.toFinsuppMatrix x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) -
+          K.toFinsuppMatrix y x • boundedOneBodyOperator (Finsupp.matrixUnit y x)) := by
   simp only [boundedBondCurrent, LinearMap.oneParticleBondCurrent_eq_smul_bondOperator, LinearMap.bondOperator,
     map_smul, map_sub]
 
 /-- Physical real parameters automatically give a self-adjoint bounded bond current. -/
 theorem isSelfAdjoint_boundedBondCurrent_ofReal
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hK : K.HasHermitianAmplitudes)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hK : K.toFinsuppMatrix.IsHermitian)
     (ℏ q : ℝ) (x y : Site) :
     IsSelfAdjoint (boundedBondCurrent (ℏ : ℂ) (q : ℂ) K x y) := by
   rw [isSelfAdjoint_iff, boundedBondCurrent_eq_matrixUnit]
-  simp only [star_smul, star_sub, star_boundedOneBodyMatrixUnit, hK x y, hK y x]
+  simp only [star_smul, star_sub, star_boundedOneBodyMatrixUnit, hK.apply y x, hK.apply x y]
   have hc : star (peierlsCoupling (ℏ : ℂ) (q : ℂ)) =
       -peierlsCoupling (ℏ : ℂ) (q : ℂ) := by
     simp [peierlsCoupling]

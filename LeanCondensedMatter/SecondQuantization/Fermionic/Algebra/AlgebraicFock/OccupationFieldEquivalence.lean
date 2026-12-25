@@ -88,7 +88,7 @@ theorem occupationConjugate_dGamma_eq_sum [Fintype Mode]
 noncomputable def occupationDgamma [Fintype Mode] (kernel : Mode → Mode → ℂ) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
   occupationConjugate Finsupp.basisSingleOne
-    (dGamma (Mode →₀ ℂ) (LinearMap.ofFiniteAmplitudes kernel))
+    (dGamma (Mode →₀ ℂ) (LinearMap.ofFiniteMatrix (Matrix.of kernel)))
 
 theorem occupationDgamma_eq_sum [Fintype Mode] (kernel : Mode → Mode → ℂ) :
     occupationDgamma kernel =
@@ -97,9 +97,9 @@ theorem occupationDgamma_eq_sum [Fintype Mode] (kernel : Mode → Mode → ℂ) 
   rw [occupationDgamma, occupationConjugate_dGamma_eq_sum]
   have h (i j : Mode) :
       (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ)).repr
-        (LinearMap.ofFiniteAmplitudes kernel (Finsupp.basisSingleOne j)) i = kernel i j := by
-    change (LinearMap.ofFiniteAmplitudes kernel).amplitude i j = kernel i j
-    exact LinearMap.ofFiniteAmplitudes_apply kernel i j
+        (LinearMap.ofFiniteMatrix (Matrix.of kernel) (Finsupp.basisSingleOne j)) i = kernel i j := by
+    change (LinearMap.ofFiniteMatrix (Matrix.of kernel)).toFinsuppMatrix i j = kernel i j
+    exact LinearMap.ofFiniteMatrix_apply (Matrix.of kernel) i j
   simp only [h]
 
 theorem occupationConjugate_dGamma_eq_occupationDgamma [Fintype Mode]

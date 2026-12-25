@@ -126,7 +126,7 @@ theorem boundedDirectionalCurrent_siteCovariance
     (hposition : ∀ x, geometry (e x) = L (geometry x) + a)
     (Φ : (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) →ₗ[ℂ]
       (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)))
-    (hK : ∀ x y, K.amplitude (e x) (e y) = K.amplitude x y)
+    (hK : ∀ x y, K.toFinsuppMatrix (e x) (e y) = K.toFinsuppMatrix x y)
     (hUnit : ∀ x y, Φ (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) :
     Φ (boundedDirectionalCurrent geometry ℏ q K (direction.comp L)) =
@@ -150,7 +150,7 @@ theorem boundedMixedDirectionalContact_siteCovariance
     (hposition : ∀ x, geometry (e x) = L (geometry x) + a)
     (Φ : (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) →ₗ[ℂ]
       (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)))
-    (hK : ∀ x y, K.amplitude (e x) (e y) = K.amplitude x y)
+    (hK : ∀ x y, K.toFinsuppMatrix (e x) (e y) = K.toFinsuppMatrix x y)
     (hUnit : ∀ x y, Φ (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) :
     Φ (boundedMixedDirectionalContact geometry ℏ q K (measured.comp L) (source.comp L)) =
@@ -170,7 +170,7 @@ theorem boundedMixedDirectionalContact_siteCovariance
 self-adjoint. -/
 theorem isSelfAdjoint_boundedDirectionalCurrent
     (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ)
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hK : K.HasHermitianAmplitudes)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hK : K.toFinsuppMatrix.IsHermitian)
     (ℏ q : ℝ) :
     IsSelfAdjoint
       (boundedDirectionalCurrent geometry (ℏ : ℂ) (q : ℂ) K direction) := by

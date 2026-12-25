@@ -93,7 +93,7 @@ theorem twoSiteDimerCurrent_one_eq_matrixUnits :
           boundedOneBodyOperator (Finsupp.matrixUnit (1 : TwoSite) 0)) := by
   unfold twoSiteDimerCurrent
   rw [boundedBondCurrent_eq_matrixUnit]
-  norm_num [peierlsCoupling, LinearMap.ofFiniteAmplitudes_apply, twoSiteDimerHopping]
+  norm_num [peierlsCoupling, LinearMap.ofFiniteMatrix_apply, twoSiteDimerHopping]
 
 /-- The oriented unit current sends `|0⟩` to `-i |1⟩`. -/
 @[simp]
@@ -120,7 +120,7 @@ theorem twoSiteDimerContact_one_eq_hamiltonian :
   norm_num [peierlsCoupling]
   unfold Lattice.boundedPeierlsBondHamiltonian
   rw [LinearMap.peierlsBondHamiltonian_zero]
-  simp only [map_add, map_smul, LinearMap.ofFiniteAmplitudes_apply, twoSiteDimerHopping,
+  simp only [map_add, map_smul, LinearMap.ofFiniteMatrix_apply, twoSiteDimerHopping,
     twoSiteDimerHamiltonian]
   norm_num [add_comm]
 

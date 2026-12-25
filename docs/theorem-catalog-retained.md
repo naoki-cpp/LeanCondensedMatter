@@ -836,7 +836,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_zero_hopping` — The dimer current normalizes to zero when hopping is switched off.
 - `SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_eq_hoppingAmplitudes` — The two matrix units of the bounded Hamiltonian recover the corresponding hopping amplitudes.
 - `SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_antibonding` — Determines the positive-energy eigenvalue of the symmetric one-particle dimer state independently of the scalar spectral table.
-- `SecondQuantization.Fermionic.Validation.twoSiteDimerHopping_hasHermitianAmplitudes` — Hermitian one-particle amplitudes certify the conjugate hopping convention for arbitrary complex hopping.
+- `SecondQuantization.Fermionic.Validation.twoSiteDimerHopping_isHermitian` — Hermitian one-particle amplitudes certify the conjugate hopping convention for arbitrary complex hopping.
 - `SecondQuantization.Fermionic.Validation.twoSiteDimerTable_contact_from_operator` — Identifies the occupied conductivity-table contact with the action of the full-Fock Peierls contact on the bonding state.
 - `SecondQuantization.Fermionic.Validation.twoSiteDimerTable_current_one_zero_from_operator` — Fixes the reverse current transition coefficient from the occupied bonding state to the antibonding state in the Lehmann table.
 - `SecondQuantization.Fermionic.Validation.twoSiteDimerTable_current_zero_one_from_operator` — Fixes the forward current transition coefficient from the antibonding state to the bonding state in the Lehmann table.

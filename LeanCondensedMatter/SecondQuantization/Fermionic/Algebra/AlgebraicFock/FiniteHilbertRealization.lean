@@ -428,10 +428,11 @@ abbrev boundedOneBodyOperator :
 
 /-- A Hermitian one-particle matrix lifts to a self-adjoint finite-Fock operator. -/
 theorem isSelfAdjoint_boundedOneBodyOperator
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hK : K.HasHermitianAmplitudes) :
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hK : K.toFinsuppMatrix.IsHermitian) :
     IsSelfAdjoint (boundedOneBodyOperator K) := by
   rw [isSelfAdjoint_iff]
-  exact AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix _ _ _ hK
+  exact AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix _ _ _
+    (fun i j => hK.apply j i)
 
 /-! ## Matrix units and adjoints -/
 

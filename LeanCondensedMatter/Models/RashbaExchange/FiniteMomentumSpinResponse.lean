@@ -66,10 +66,11 @@ theorem finiteRashbaMomentumFockHamiltonian_selfAdjoint
     (params : HamiltonianParameters) (momentum : Grid → ℝ × ℝ) :
     IsSelfAdjoint (finiteRashbaMomentumFockHamiltonian params momentum) := by
   apply isSelfAdjoint_boundedOneBodyOperator
-  intro i j
+  apply Matrix.IsHermitian.ext
+  intro j i
   obtain ⟨⟨x, a⟩, rfl⟩ := (toLex : Grid × Fin 2 ≃ SpinfulMode Grid).surjective i
   obtain ⟨⟨y, b⟩, rfl⟩ := (toLex : Grid × Fin 2 ≃ SpinfulMode Grid).surjective j
-  simp only [LinearMap.amplitude, finiteRashbaMomentumHamiltonian, Finsupp.blockDiagonalLinear_entry]
+  simp only [LinearMap.toFinsuppMatrix, Matrix.of_apply, finiteRashbaMomentumHamiltonian, Finsupp.blockDiagonalLinear_entry]
   by_cases h : x = y
   · subst y
     simpa using (hamiltonian_isHermitian params (momentum x).1 (momentum x).2).apply b a

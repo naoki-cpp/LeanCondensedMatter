@@ -27,7 +27,7 @@ abbrev TwoSite := Fin 2
 /-- Hermitian two-site dimer hopping with oriented amplitudes `t` and `star t` and no on-site
 terms. -/
 noncomputable def twoSiteDimerHopping (t : ℂ) : (TwoSite →₀ ℂ) →ₗ[ℂ] (TwoSite →₀ ℂ) :=
-  LinearMap.ofFiniteAmplitudes fun x y =>
+  LinearMap.ofFiniteMatrix <| Matrix.of fun x y =>
     if y = 0 then (if x = 1 then t else 0) else (if x = 0 then star t else 0)
 
 
@@ -35,11 +35,12 @@ noncomputable def twoSiteDimerHopping (t : ℂ) : (TwoSite →₀ ℂ) →ₗ[�
 abbrev TwoSiteHilbertFock := Common.FiniteHilbertFock (Occupation TwoSite)
 
 /-- The dimer hopping amplitudes form a Hermitian one-particle matrix. -/
-theorem twoSiteDimerHopping_hasHermitianAmplitudes (t : ℂ) :
-    (twoSiteDimerHopping t).HasHermitianAmplitudes := by
-  intro x y
+theorem twoSiteDimerHopping_isHermitian (t : ℂ) :
+    (twoSiteDimerHopping t).toFinsuppMatrix.IsHermitian := by
+  apply Matrix.IsHermitian.ext
+  intro y x
   fin_cases x <;> fin_cases y <;>
-    simp [LinearMap.ofFiniteAmplitudes_apply, twoSiteDimerHopping]
+    simp [twoSiteDimerHopping]
 
 /-- Bounded second-quantized two-site hopping Hamiltonian
 ` t |1⟩⟨0| + star t |0⟩⟨1| ` on the finite Fock space. -/
@@ -51,9 +52,9 @@ noncomputable def twoSiteDimerHamiltonian (t : ℂ) :
 /-- The bounded dimer Hamiltonian uses exactly the matrix entries of the hopping operator. -/
 theorem twoSiteDimerHamiltonian_eq_hoppingAmplitudes (t : ℂ) :
     twoSiteDimerHamiltonian t =
-      (twoSiteDimerHopping t).amplitude 1 0 • boundedOneBodyOperator (Finsupp.matrixUnit 1 0) +
-        (twoSiteDimerHopping t).amplitude 0 1 • boundedOneBodyOperator (Finsupp.matrixUnit 0 1) := by
-  simp [twoSiteDimerHamiltonian, LinearMap.ofFiniteAmplitudes_apply, twoSiteDimerHopping]
+      (twoSiteDimerHopping t).toFinsuppMatrix 1 0 • boundedOneBodyOperator (Finsupp.matrixUnit 1 0) +
+        (twoSiteDimerHopping t).toFinsuppMatrix 0 1 • boundedOneBodyOperator (Finsupp.matrixUnit 0 1) := by
+  simp [twoSiteDimerHamiltonian, twoSiteDimerHopping]
 
 /-- Conjugate hopping amplitudes make the bounded dimer Hamiltonian self-adjoint. -/
 theorem twoSiteDimerHamiltonian_selfAdjoint (t : ℂ) :
@@ -82,7 +83,7 @@ noncomputable def twoSiteDimerContact (t : ℂ) :
 theorem twoSiteDimerCurrent_selfAdjoint (t : ℂ) :
     IsSelfAdjoint (twoSiteDimerCurrent t) := by
   simpa only [twoSiteDimerCurrent, Complex.ofReal_one] using isSelfAdjoint_boundedBondCurrent_ofReal
-    (twoSiteDimerHopping t) (twoSiteDimerHopping_hasHermitianAmplitudes t) 1 1 0 1
+    (twoSiteDimerHopping t) (twoSiteDimerHopping_isHermitian t) 1 1 0 1
 
 /-! ## Zero-hopping and zero-charge checks
 
@@ -104,8 +105,7 @@ theorem twoSiteDimerHamiltonian_zero :
 @[simp]
 theorem twoSiteDimerCurrent_zero_hopping :
     twoSiteDimerCurrent 0 = 0 := by
-  simp [twoSiteDimerCurrent, boundedBondCurrent_eq_matrixUnit, twoSiteDimerHopping,
-    LinearMap.ofFiniteAmplitudes_apply]
+  simp [twoSiteDimerCurrent, boundedBondCurrent_eq_matrixUnit, twoSiteDimerHopping]
 
 /-- Turning off the hopping also removes the Peierls contact operator. -/
 @[simp]
@@ -113,7 +113,7 @@ theorem twoSiteDimerContact_zero_hopping :
     twoSiteDimerContact 0 = 0 := by
   unfold twoSiteDimerContact boundedBondContact
   simp [LinearMap.oneParticleBondContact, LinearMap.peierlsBondHamiltonian_zero, twoSiteDimerHopping,
-    LinearMap.ofFiniteAmplitudes_apply, peierlsCoupling]
+    peierlsCoupling]
 
 /-- At zero charge, the dimer bond carries no Peierls current. -/
 @[simp]

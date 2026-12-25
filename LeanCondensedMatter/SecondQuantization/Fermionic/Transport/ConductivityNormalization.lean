@@ -110,7 +110,7 @@ theorem finiteTimeGeometricConductivity_linearMixing
     (hHamiltonian : system.hamiltonian.1 = boundedOneBodyOperator K)
     (p : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E)
     (hposition : ∀ x, geometry (p x) = L (geometry x) + a)
-    (hK : ∀ x y, K.amplitude (p x) (p y) = K.amplitude x y)
+    (hK : ∀ x y, K.toFinsuppMatrix (p x) (p y) = K.toFinsuppMatrix x y)
     (R : I → I → ℝ)
     (hDirection : ∀ i, (direction i).comp L = ∑ k, R i k • direction k) :
     let σ := finiteTimeGeometricConductivity volume system geometry direction K q β ω η T
@@ -181,7 +181,7 @@ theorem finiteTimeCrystalConductivity_pointGroup
     (hHamiltonian : system.hamiltonian.1 = boundedOneBodyOperator K)
     (hLift : ∃ s : X.symmetryGroup,
       X.symmetryLinearPartHom (V := V) s = (g : V ≃ₗᵢ[ℝ] V) ∧
-      ∀ x y : X.Site, K.amplitude (s • x) (s • y) = K.amplitude x y) :
+      ∀ x y : X.Site, K.toFinsuppMatrix (s • x) (s • y) = K.toFinsuppMatrix x y) :
     let geometry : X.Site → V := Subtype.val
     let direction := b.toBasis.coord
     let R : Matrix I I ℝ := fun i k => direction i ((g : V ≃ₗᵢ[ℝ] V) (b k))
@@ -236,7 +236,7 @@ theorem finiteTimeCrystalConductivity_isPlanarIsotropic_of_rotation
     (hOrder : ((g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap) ^ 2 ≠ 1)
     (hLift : ∃ s : X.symmetryGroup,
       X.symmetryLinearPartHom (V := V) s = (g : V ≃ₗᵢ[ℝ] V) ∧
-      ∀ x y : X.Site, K.amplitude (s • x) (s • y) = K.amplitude x y) :
+      ∀ x y : X.Site, K.toFinsuppMatrix (s • x) (s • y) = K.toFinsuppMatrix x y) :
     (finiteTimeGeometricConductivity volume system Subtype.val b.toBasis.coord
       K q β ω η T).IsPlanarIsotropic := by
   let L := (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap
@@ -288,7 +288,7 @@ theorem finiteTimeCrystalConductivity_hallComponent_eq_zero_of_reflection
     (hReflection : LinearMap.det (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap = -1)
     (hLift : ∃ s : X.symmetryGroup,
       X.symmetryLinearPartHom (V := V) s = (g : V ≃ₗᵢ[ℝ] V) ∧
-      ∀ x y : X.Site, K.amplitude (s • x) (s • y) = K.amplitude x y) :
+      ∀ x y : X.Site, K.toFinsuppMatrix (s • x) (s • y) = K.toFinsuppMatrix x y) :
     let geometry : X.Site → V := Subtype.val
     let direction := b.toBasis.coord
     let σ := finiteTimeGeometricConductivity volume system geometry direction K q β ω η T

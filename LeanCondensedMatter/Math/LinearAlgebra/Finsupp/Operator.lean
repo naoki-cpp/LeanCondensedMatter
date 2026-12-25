@@ -7,6 +7,7 @@ import Mathlib.Algebra.Algebra.Pi
 import Mathlib.Algebra.Algebra.Tower
 import Mathlib.Data.Finsupp.Pointwise
 import Mathlib.Data.Matrix.Basic
+import Mathlib.LinearAlgebra.Matrix.Hermitian
 import Mathlib.Algebra.Star.Basic
 import Mathlib.LinearAlgebra.Finsupp.LSum
 import Mathlib.Tactic.Module
@@ -341,25 +342,27 @@ section Semiring
 
 variable {R Site : Type*} [CommSemiring R]
 
-/-- Matrix entry in the canonical coordinate basis (target x, source y). -/
-noncomputable abbrev amplitude (K : (Site →₀ R) →ₗ[R] (Site →₀ R)) (x y : Site) : R :=
-  K (Finsupp.single y 1) x
+/-- Matrix in the singleton basis, with target rows and source columns.
+Each column is finitely supported even for infinite index types. -/
+noncomputable abbrev toFinsuppMatrix (K : (Site →₀ R) →ₗ[R] (Site →₀ R)) :
+    Matrix Site Site R :=
+  Matrix.of fun x y => K (Finsupp.single y 1) x
 
 /-- The ordinary linear endomorphism determined by a finite matrix. -/
-noncomputable def ofFiniteAmplitudes [Fintype Site] (A : Site → Site → R) :
+noncomputable def ofFiniteMatrix [Fintype Site] (A : Matrix Site Site R) :
     (Site →₀ R) →ₗ[R] (Site →₀ R) :=
   (Finsupp.lift (Site →₀ R) R Site)
     (fun y => Finsupp.equivFunOnFinite.symm (fun x => A x y))
 
-@[simp]
-theorem ofFiniteAmplitudes_apply [Fintype Site] (A : Site → Site → R) (x y : Site) :
-    (ofFiniteAmplitudes A).amplitude x y = A x y := by
+theorem ofFiniteMatrix_apply [Fintype Site] (A : Matrix Site Site R) (x y : Site) :
+    (ofFiniteMatrix A).toFinsuppMatrix x y = A x y := by
   classical
-  simp [amplitude, ofFiniteAmplitudes, Finsupp.lift_apply]
+  simp [toFinsuppMatrix, Matrix.of_apply, ofFiniteMatrix, Finsupp.lift_apply]
 
-/-- Hermiticity of the coefficient matrix. -/
-def HasHermitianAmplitudes [Star R] (K : (Site →₀ R) →ₗ[R] (Site →₀ R)) : Prop :=
-  ∀ x y : Site, star (K.amplitude x y) = K.amplitude y x
+@[simp]
+theorem ofFiniteMatrix_single_one [Fintype Site] (A : Matrix Site Site R) (x y : Site) :
+    ofFiniteMatrix A (Finsupp.single y 1) x = A x y :=
+  ofFiniteMatrix_apply A x y
 
 end Semiring
 
@@ -373,7 +376,7 @@ variable {R Site : Type*} [CommRing R]
 -/
 noncomputable def bondOperator (K : (Site →₀ R) →ₗ[R] (Site →₀ R)) (x y : Site) :
     (Site →₀ R) →ₗ[R] (Site →₀ R) :=
-  K.amplitude x y • Finsupp.matrixUnit x y - K.amplitude y x • Finsupp.matrixUnit y x
+  K.toFinsuppMatrix x y • Finsupp.matrixUnit x y - K.toFinsuppMatrix y x • Finsupp.matrixUnit y x
 
 /-- The coordinate bond operator is the antisymmetric pair of site-projected
 Hamiltonian terms. No finite-site or locality assumption is needed. -/
@@ -384,11 +387,11 @@ theorem bondOperator_eq_projected (K : (Site →₀ R) →ₗ[R] (Site →₀ R)
   classical
   have h (a b : Site) :
       (Finsupp.matrixUnit a a : (Site →₀ R) →ₗ[R] (Site →₀ R)) * K *
-        Finsupp.matrixUnit b b = K.amplitude a b • Finsupp.matrixUnit a b := by
+        Finsupp.matrixUnit b b = K.toFinsuppMatrix a b • Finsupp.matrixUnit a b := by
     apply LinearMap.ext
     intro v
     change Finsupp.single a (K (Finsupp.single b (v b)) a) =
-      K.amplitude a b • Finsupp.single a (v b)
+      K.toFinsuppMatrix a b • Finsupp.single a (v b)
     rw [← Finsupp.smul_single_one b (v b), map_smul]
     simp [Finsupp.smul_single, mul_comm (v b)]
   simp only [bondOperator, h]
@@ -401,7 +404,7 @@ theorem bondOperator_swap (K : (Site →₀ R) →ₗ[R] (Site →₀ R)) (x y :
 /-- The commutator with a diagonal matrix unit is the negative finite sum of antisymmetric pairs. -/
 theorem lie_matrixUnit_self (K : (Site →₀ R) →ₗ[R] (Site →₀ R))
     (x : Site) (incident : Finset Site)
-    (hincident : ∀ y ∉ incident, K.amplitude x y = 0 ∧ K.amplitude y x = 0) :
+    (hincident : ∀ y ∉ incident, K.toFinsuppMatrix x y = 0 ∧ K.toFinsuppMatrix y x = 0) :
     ⁅K, (Finsupp.matrixUnit (R := R) x x)⁆ =
       -∑ y ∈ incident, K.bondOperator x y := by
   classical
@@ -410,7 +413,7 @@ theorem lie_matrixUnit_self (K : (Site →₀ R) →ₗ[R] (Site →₀ R))
       K (Finsupp.single y c) = c • column y := by
     rw [← Finsupp.smul_single_one y c, map_smul]
   simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp,
-    bondOperator, amplitude, Finset.sum_sub_distrib, neg_sub]
+    bondOperator, toFinsuppMatrix, Matrix.of_apply, Finset.sum_sub_distrib, neg_sub]
   apply Finsupp.basisSingleOne.ext
   intro z
   simp only [Finsupp.coe_basisSingleOne]
