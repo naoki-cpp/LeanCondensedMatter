@@ -51,7 +51,13 @@ B = (yz, zx, xy, x² − y², 2z² − x² − y²)
 Prove that B is a basis of H₂ by comparing six coefficients: the diagonal
 coefficients obey a+b+c=0, excluding x²+y²+z². Check H₀ and identify H₁ with
 the linear factor in [`cartesianOrbitalFunction`](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/CartesianOrbital.lean).
-Its rotation law assumes invariance of the supplied envelope.
+For a supplied envelope invariant along the rotation orbit of the evaluation point,
+`cartesianOrbitalFunction_angularMomentum` identifies the pointwise pullback generator
+with the action of the Cartesian matrix on the coefficients. Mathlib's
+`Matrix.mulVecBilin` and `dotProductBilin` make evaluation linear in the rotation matrix.
+The coefficient matrices are Hermitian and their squared sum is 2ℏ² times the identity
+(`sum_cartesianAngularMomentum_sq`). Identifying this realization with H₁ still
+requires the polynomial construction.
 For general l ≥ 2, prove surjectivity of Δalg onto degree l−2 before deriving
 dimension 2l+1. Prove orthogonal pullback `P(x) ↦ P(g⁻¹x)` preserves Hₗ and
 restriction to the unit sphere is injective. Compute the Gram matrix before
