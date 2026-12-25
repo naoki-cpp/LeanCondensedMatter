@@ -1,0 +1,1 @@
+{"NormedSpace.exp_complex_smul_of_mul_cube_eq_neg":"∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A] (G : A),\n  G * (G * G) = -G → ∀ (t : ℝ), NormedSpace.exp (↑t • G) = 1 + ↑(Real.sin t) • G + (1 - ↑(Real.cos t)) • (G * G)"}

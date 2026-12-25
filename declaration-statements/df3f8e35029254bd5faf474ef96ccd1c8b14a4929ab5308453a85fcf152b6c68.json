@@ -1,0 +1,1 @@
+{"RadialODE.energy_tendsto_zero_of_firstOrderSystem":"∀ (x y : ℝ → ℝ),\n  (∀ (r : ℝ), 2 ≤ r → HasDerivAt x (-y r) r) →\n    (∀ (r : ℝ), 2 ≤ r → HasDerivAt y (x r - y r / r) r) →\n      Filter.Tendsto (fun r => x r ^ 2 + y r ^ 2) Filter.atTop (nhds 0)"}
