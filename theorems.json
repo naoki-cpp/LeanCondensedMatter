@@ -179273,7 +179273,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.FiniteSiteFourier.fourSiteTrace_multipliers",
-    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
+    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": "Trace of the actual four local projectors and four Fourier multipliers. The\nmatrix product follows the oriented site loop, including its return to the first site.",
@@ -179506,7 +179506,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.FiniteSiteFourier.opposite_site_sum",
-    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
+    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": "The unweighted crossed-site sum of any four momentum symbols. Each displacement\noccurs once for each possible origin; the remaining sum is over actual lattice\ndisplacements, not a continuum measure.",
@@ -179517,7 +179517,7 @@
     ],
     "dependencies": [
       "QuantumTheory.Transport.FiniteSiteFourier.fourSiteTrace_multipliers",
-      "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace.0.QuantumTheory.Transport.FiniteSiteFourier.sum_bijective_rows"
+      "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier.0.QuantumTheory.Transport.FiniteSiteFourier.sum_bijective_rows"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -179560,7 +179560,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.FiniteSiteFourier.quartic_site_sum",
-    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
+    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": "All five placements of a local scalar impurity in the ordered two-Green trace,\nnow with explicit inverse Fourier matrices at every displacement. The measured and\nsource current symbols are `A X R` and `R Y A`. The all-on-one-branch terms remain\nat both ends; no continuum or ladder approximation is used.\n[Ado et al., Eqs. (13)–(14)](https://arxiv.org/pdf/1504.03658#page=4)\nmotivate the mixed-branch loop topology.",
@@ -179684,13 +179684,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.FiniteSiteFourier.tendsto_crossed_finite_displacement_sum",
-    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
+    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace.1151535006._hygCtx._hyg.10",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier.1151535006._hygCtx._hyg.10",
         "index": 4,
         "implicit": true
       },
@@ -179760,7 +179760,7 @@
     ],
     "dependencies": [
       "QuantumTheory.Transport.FiniteSiteFourier.tendsto_physicalCutoffKernel",
-      "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace.0.QuantumTheory.Transport.FiniteSiteFourier.tendsto_trace"
+      "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier.0.QuantumTheory.Transport.FiniteSiteFourier.tendsto_trace"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -179898,13 +179898,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.FiniteSiteFourier.whiteNoise_crossed_tracePerArea",
-    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
+    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
     "hypotheses": [
       {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace.3831354210._hygCtx._hyg.23",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier.3831354210._hygCtx._hyg.23",
         "index": 2,
         "implicit": true
       },
@@ -179933,7 +179933,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace.0.QuantumTheory.Transport.FiniteSiteFourier.sum_bijective_rows"
+      "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier.0.QuantumTheory.Transport.FiniteSiteFourier.sum_bijective_rows"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -315588,8 +315588,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace.0.QuantumTheory.Transport.FiniteSiteFourier.sum_bijective_rows",
-    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier.0.QuantumTheory.Transport.FiniteSiteFourier.sum_bijective_rows",
+    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
     "hypotheses": [
       {
         "usedByType": false,
@@ -315640,7 +315640,7 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace.0.QuantumTheory.Transport.FiniteSiteFourier.tendsto_trace",
+      "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier.0.QuantumTheory.Transport.FiniteSiteFourier.tendsto_trace",
       "QuantumTheory.Transport.FiniteSiteFourier.tendsto_crossed_finite_displacement_sum",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid.0.QuantumTheory.Models.MassiveDirac.inner_finiteSiteMixedCrossedDisplacementSum",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteSiteMixedCrossedDisplacementSum_iterated"
@@ -315655,8 +315655,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace.0.QuantumTheory.Transport.FiniteSiteFourier.tendsto_trace",
-    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier.0.QuantumTheory.Transport.FiniteSiteFourier.tendsto_trace",
+    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
     "hypotheses": [
       {
         "usedByType": false,

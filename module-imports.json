@@ -3238,6 +3238,7 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect",
+        "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed"
       ],
@@ -3319,7 +3320,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral",
         "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
-        "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
+        "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed"
       ],
       "externalImportCount": 1
@@ -7454,19 +7455,29 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/FiniteSiteFourier.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
+        "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
+        "LeanCondensedMatter.Transport.Disorder.GaussianCrossed"
+      ],
+      "externalImportCount": 1
+    },
+    {
       "name": "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-        "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
         "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
@@ -7565,6 +7576,7 @@
         "LeanCondensedMatter.Transport.Disorder.Born",
         "LeanCondensedMatter.Transport.Disorder.BornCollision",
         "LeanCondensedMatter.Transport.Disorder.Finite",
+        "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
