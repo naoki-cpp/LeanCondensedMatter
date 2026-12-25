@@ -43,9 +43,9 @@ theorem circleCollision_eq_gain_sub
     (W f : ℝ → ℝ) (hW : IntervalIntegrable W volume 0 (2 * Real.pi)) (hf : Continuous f) (φ : ℝ) :
     circleCollision W f φ =
       circleGain W f φ - AngularHarmonics.circleMean W * f φ := by
-  simpa only [circleCollision, circleGain, sub_eq_add_neg, mul_add, mul_neg, one_mul, neg_mul,
-    mul_comm (f φ)] using AngularHarmonics.circleMean_linearCombination 1 (-f φ)
-      (f := fun θ => W θ * f (φ + θ)) (hW.mul_continuousOn (by fun_prop)) hW
+  simp only [circleCollision, circleGain, mul_sub, mul_comm _ (f φ)]
+  rw [AngularHarmonics.circleMean_sub (f := fun θ => W θ * f (φ + θ))
+    (hW.mul_continuousOn (by fun_prop)) (hW.const_mul (f φ)), AngularHarmonics.circleMean_const_mul]
 
 /-- At nonzero total scattering rate, the stationary shell collision equation
 is equivalent to a fixed-point equation for the normalized angular gain.
@@ -78,8 +78,7 @@ theorem circleMean_circleCollision_eq_zero
   have hθ (θ : ℝ) : AngularHarmonics.circleMean (fun φ => W θ * (f (φ + θ) - f φ)) = 0 := by
     rw [AngularHarmonics.circleMean_const_mul,
       AngularHarmonics.circleMean_translate_sub_eq_zero hf hperiod θ, mul_zero]
-  simp_rw [hθ]
-  simp only [AngularHarmonics.circleMean, intervalIntegral.integral_zero, zero_div]
+  simp_rw [hθ, AngularHarmonics.circleMean_const]
 
 /-- The collision has a negative quadratic form. Periodicity of the profile
 makes the two translated square terms cancel after averaging, so this identity
@@ -96,10 +95,11 @@ theorem circleMean_mul_circleCollision_eq
       AngularHarmonics.circleMean (fun φ => f φ * (W θ * (f (φ + θ) - f φ))) =
       -(1 / 2 : ℝ) * (W θ * AngularHarmonics.circleMean (fun φ => (f (φ + θ) - f φ) ^ 2)) := by
     have hpoint (x y : ℝ) :
-        x * (W θ * (y - x)) = (W θ / 2) * (y ^ 2 - x ^ 2) + (-(W θ / 2)) * (y - x) ^ 2 := by
+        x * (W θ * (y - x)) = (W θ / 2) * ((y ^ 2 - x ^ 2) - (y - x) ^ 2) := by
       ring
     simp_rw [hpoint]
-    rw [AngularHarmonics.circleMean_linearCombination _ _
+    rw [AngularHarmonics.circleMean_const_mul, AngularHarmonics.circleMean_sub
+      (f := fun φ => f (φ + θ) ^ 2 - f φ ^ 2) (g := fun φ => (f (φ + θ) - f φ) ^ 2)
       (by apply Continuous.intervalIntegrable; fun_prop)
       (by apply Continuous.intervalIntegrable; fun_prop),
       AngularHarmonics.circleMean_translate_sub_eq_zero (f := fun x => f x ^ 2)

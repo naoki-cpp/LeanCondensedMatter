@@ -26,8 +26,8 @@ open AngularHarmonics
 private theorem circleCollision_uniform (r : ℝ) (f : ℝ → ℝ) (hf : Continuous f)
     (hp : Function.Periodic f (2 * Real.pi)) (φ : ℝ) :
     circleCollision (fun _ => r) f φ = r * (circleMean f - f φ) := by
-  rw [circleCollision_eq_gain_sub _ _ (continuous_const.intervalIntegrable _ _) hf, circleGain, circleMean_const_mul,
-    show circleMean (fun _ => r) = r by simpa using circleMean_affineCosine r 0]
+  rw [circleCollision_eq_gain_sub _ _ (continuous_const.intervalIntegrable _ _) hf, circleGain,
+    circleMean_const_mul, circleMean_const]
   simp only [add_comm φ, circleMean_comp_add_right hp, mul_sub]
 
 private theorem shellDen_pos (a b θ : ℝ) (ha : 0 < a) :
@@ -107,17 +107,16 @@ theorem uniformCircleDensityResponse_realization (r s b : ℝ) (hr : 0 < r) (hs 
     simp [g, d, Real.cos_add_two_pi]
   have mf : circleMean f = M := by
     rw [show f = (fun θ => ((1 + r * M) / a) *
-        (1 * (1 : ℝ) + (-b ^ 2) * (Real.cos θ ^ 2 / d θ))) by
+        (1 - b ^ 2 * (Real.cos θ ^ 2 / d θ))) by
       funext θ
       dsimp [f, d]
       field_simp [hd θ, ha.ne']
       ring]
-    rw [circleMean_const_mul, AngularHarmonics.circleMean_linearCombination 1 (-b ^ 2)
-      (f := fun _ => (1 : ℝ)) (g := fun θ => Real.cos θ ^ 2 / d θ)
-      (continuous_const.intervalIntegrable _ _)
-      ((Continuous.div (by fun_prop) df hd).intervalIntegrable _ _)]
-    change (1 + r * M) / a * (1 * circleMean (fun _ => (1 : ℝ)) + (-b ^ 2) * K) = M
-    rw [show circleMean (fun _ => (1 : ℝ)) = 1 by simpa using circleMean_affineCosine 1 0]
+    rw [circleMean_const_mul, circleMean_sub (f := fun _ => (1 : ℝ))
+      (g := fun θ => b ^ 2 * (Real.cos θ ^ 2 / d θ)) (continuous_const.intervalIntegrable _ _)
+      ((Continuous.div (by fun_prop) df hd).intervalIntegrable _ _ |>.const_mul (b ^ 2)),
+      circleMean_const, circleMean_const_mul]
+    change (1 + r * M) / a * (1 - b ^ 2 * K) = M
     field_simp [ha.ne']
     dsimp [a]
     linear_combination -hM
