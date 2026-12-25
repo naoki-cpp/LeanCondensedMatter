@@ -95,6 +95,7 @@ private theorem measurableLocallyBounded_cut {n : ℕ} {f : (Fin n → ℝ) → 
   intro K hK
   refine ((hf.2 K hK).union (isCompact_singleton (x := (0 : ℂ))).isBounded).subset ?_
   rintro _ ⟨σ, hσ, rfl⟩
+  dsimp only
   split
   · exact Or.inl (mem_image_of_mem _ hσ)
   · exact Or.inr rfl
