@@ -54734,16 +54734,18 @@
     "directWrapperOf": null,
     "dependents": [
       "InternalSpace.trace_four_antisymmetric_eq_pauliCoefficients",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
+      "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "InternalSpace.trace_four_antisymmetric_eq_pauliCoefficients",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
+      "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -55371,16 +55373,18 @@
     "directWrapperOf": null,
     "dependents": [
       "InternalSpace.pauliCombination_ofReal_isHermitian",
-      "QuantumTheory.Models.MassiveDirac.velocity_isHermitian"
+      "QuantumTheory.Models.MassiveDirac.velocity_isHermitian",
+      "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "InternalSpace.pauliCombination_ofReal_isHermitian",
-      "QuantumTheory.Models.MassiveDirac.velocity_isHermitian"
+      "QuantumTheory.Models.MassiveDirac.velocity_isHermitian",
+      "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -55395,7 +55399,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "LinearIndependent ℂ InternalSpace.pauliBasis",
     "standardAxioms": [
       "Classical.choice",
@@ -55405,7 +55409,7 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "retainedReaudit"
@@ -55421,14 +55425,18 @@
     "docString": "The three Pauli matrices form a linearly independent family over `ℂ`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
+    ],
     "dependencies": [
       "InternalSpace.trace_pauliBasis_mul_pauliCombination"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -55522,7 +55530,8 @@
     "directWrapperOf": null,
     "dependents": [
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.trace_pauli_xy_commutator",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin"
+      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin",
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.lie_spinorGenerator"
     ],
     "dependencies": [
       "InternalSpace.pauliCombination_mul_pauliCombination",
@@ -55532,9 +55541,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.trace_pauli_xy_commutator",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin"
+      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin",
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.lie_spinorGenerator"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -55776,7 +55786,7 @@
       "QuantumTheory.Models.MassiveDirac.hamiltonian_isHermitian",
       "QuantumTheory.Models.RashbaExchange.hamiltonian_isHermitian",
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
-      "QuantumTheory.SpinHalf.spinMatrix_isHermitian"
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinorGenerator_properties"
     ],
     "dependencies": [
       "InternalSpace.pauliBasis_isHermitian"
@@ -55787,7 +55797,7 @@
       "QuantumTheory.Models.MassiveDirac.hamiltonian_isHermitian",
       "QuantumTheory.Models.RashbaExchange.hamiltonian_isHermitian",
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
-      "QuantumTheory.SpinHalf.spinMatrix_isHermitian"
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinorGenerator_properties"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -55940,16 +55950,18 @@
     "directWrapperOf": null,
     "dependents": [
       "InternalSpace.pauliScalarCoefficient_eq_entries",
-      "InternalSpace.pauliVectorCoefficient_eq_half_trace"
+      "InternalSpace.pauliVectorCoefficient_eq_half_trace",
+      "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "InternalSpace.pauliScalarCoefficient_eq_entries",
-      "InternalSpace.pauliVectorCoefficient_eq_half_trace"
+      "InternalSpace.pauliVectorCoefficient_eq_half_trace",
+      "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56214,7 +56226,8 @@
     "dependents": [
       "InternalSpace.pauliVectorCoefficient_eq_entries",
       "InternalSpace.pauliVectorCoefficient_one",
-      "InternalSpace.pauliVectorCoefficient_pauliBasis"
+      "InternalSpace.pauliVectorCoefficient_pauliBasis",
+      "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
     "dependencies": [
       "InternalSpace.pauliScalarCoefficient_eq_half_trace"
@@ -56224,9 +56237,10 @@
     "compiledConsumers": [
       "InternalSpace.pauliVectorCoefficient_eq_entries",
       "InternalSpace.pauliVectorCoefficient_one",
-      "InternalSpace.pauliVectorCoefficient_pauliBasis"
+      "InternalSpace.pauliVectorCoefficient_pauliBasis",
+      "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57294,7 +57308,8 @@
     "directWrapperOf": null,
     "dependents": [
       "InternalSpace.trace_half_one_add_pauliCombination",
-      "InternalSpace.trace_pauliAffine_mul_pauliAffine"
+      "InternalSpace.trace_pauliAffine_mul_pauliAffine",
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinorGenerator_properties"
     ],
     "dependencies": [
       "InternalSpace.trace_pauliBasis"
@@ -57303,9 +57318,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "InternalSpace.trace_half_one_add_pauliCombination",
-      "InternalSpace.trace_pauliAffine_mul_pauliAffine"
+      "InternalSpace.trace_pauliAffine_mul_pauliAffine",
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinorGenerator_properties"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -78993,17 +79009,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Matrix.lie_infinitesimalRotation",
-      "QuantumTheory.angularMomentum_commutator",
-      "QuantumTheory.cartesianAngularMomentum_commutator"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -172338,6 +172349,61 @@
     "reviewFindings": []
   },
   {
+    "terminal": true,
+    "statement": "∀ (A : InternalSpace.PauliMatrix),\n  (∃! X, QuantumTheory.SpinHalf.spinLieRepresentation X = A) ↔\n    A ∈ skewAdjoint InternalSpace.PauliMatrix ∧ Matrix.trace A = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The spin Lie representation identifies so(3) with exactly the traceless\nskew-Hermitian matrices. This is a Lie algebra statement, with no descent of\nthe spinor group representation to SO(3).",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "InternalSpace.eq_pauliAffine_coefficients",
+      "InternalSpace.pauliBasis_isHermitian",
+      "InternalSpace.pauliBasis_linearIndependent",
+      "InternalSpace.pauliScalarCoefficient_eq_half_trace",
+      "InternalSpace.pauliVectorCoefficient_eq_half_trace",
+      "QuantumTheory.SpinHalf.spinLieRepresentation_rotation",
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinorGenerator_properties"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": false,
     "statement": "∀ {Site : Type u_1} [inst : Fintype Site],\n  Module.finrank ℂ ↥(QuantumTheory.SpinHalf.symmetricSubspace Site) = Fintype.card Site + 1",
     "standardAxioms": [
@@ -172751,6 +172817,58 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (v : Fin 3 → ℝ),\n  QuantumTheory.SpinHalf.spinLieRepresentation (Matrix.infinitesimalRotation v) =\n    (-Complex.I / 2) • InternalSpace.pauliCombination fun a => ↑(v (QuantumTheory.SpinHalf.cartesianIndex a))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.SpinHalf.spinLieRepresentation_rotation",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The infinitesimal representation in the Pauli basis.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff",
+      "QuantumTheory.SpinHalf.spinMatrix_eq_lieRepresentation",
+      "QuantumTheory.SpinHalf.spinMatrix_eq_pauliForm"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff",
+      "QuantumTheory.SpinHalf.spinMatrix_eq_lieRepresentation",
+      "QuantumTheory.SpinHalf.spinMatrix_eq_pauliForm"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ (ℏ : ℝ) (axis : InternalSpace.PauliAxis),\n  (QuantumTheory.SpinHalf.spinMatrix ℏ) (QuantumTheory.SpinHalf.cartesianBasisVector axis) =\n    ↑(ℏ / 2) • InternalSpace.pauliBasis axis",
     "standardAxioms": [
       "Classical.choice",
@@ -172811,6 +172929,108 @@
     "reviewFindings": []
   },
   {
+    "terminal": true,
+    "statement": "∀ (ℏ : ℝ) (u v : QuantumTheory.SpinHalf.SpinSpace),\n  ⁅(QuantumTheory.SpinHalf.spinMatrix ℏ) u, (QuantumTheory.SpinHalf.spinMatrix ℏ) v⁆ =\n    (Complex.I * ↑ℏ) • (QuantumTheory.SpinHalf.spinMatrix ℏ) (WithLp.toLp 2 ((crossProduct u.ofLp) v.ofLp))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.SpinHalf.spinMatrix_commutator",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Spin components obey the same arbitrary-axis commutator as orbital components.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.SpinHalf.spinMatrix_eq_lieRepresentation",
+      "QuantumTheory.angularMomentum_commutator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (ℏ : ℝ) (n : QuantumTheory.SpinHalf.SpinSpace),\n  (QuantumTheory.SpinHalf.spinMatrix ℏ) n =\n    (Complex.I * ↑ℏ) • QuantumTheory.SpinHalf.spinLieRepresentation (Matrix.infinitesimalRotation n.ofLp)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.SpinHalf.spinMatrix_eq_lieRepresentation",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The SU(2) derivative agrees with the scaled Lie representation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.SpinHalf.spinMatrix_commutator",
+      "QuantumTheory.SpinHalf.spinMatrix_eq_pauliForm"
+    ],
+    "dependencies": [
+      "QuantumTheory.SpinHalf.spinLieRepresentation_rotation"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.SpinHalf.spinMatrix_commutator",
+      "QuantumTheory.SpinHalf.spinMatrix_eq_pauliForm"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": false,
     "statement": "∀ (ℏ : ℝ) (n : QuantumTheory.SpinHalf.SpinSpace),\n  (QuantumTheory.SpinHalf.spinMatrix ℏ) n =\n    ↑(ℏ / 2) •\n      InternalSpace.pauliCombination fun a => InternalSpace.pauliAxisComponent a ↑(n.ofLp 0) ↑(n.ofLp 1) ↑(n.ofLp 2)",
     "standardAxioms": [
@@ -172840,7 +173060,8 @@
       "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinGenerator_eq"
+      "QuantumTheory.SpinHalf.spinLieRepresentation_rotation",
+      "QuantumTheory.SpinHalf.spinMatrix_eq_lieRepresentation"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -172939,8 +173160,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "InternalSpace.pauliCombination_ofReal_isHermitian",
-      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinGenerator_eq"
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinorGenerator_properties"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -197770,24 +197990,22 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.angularMomentum_commutator",
-    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.LieRepresentation",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": "In any complex Lie algebra receiving a real representation of so(3),\nthe physical components have the cross-product commutator.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.SpinHalf.spinMatrix_commutator",
       "QuantumTheory.cartesianAngularMomentum_commutator"
     ],
     "dependencies": [
@@ -197796,9 +198014,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.SpinHalf.spinMatrix_commutator",
       "QuantumTheory.cartesianAngularMomentum_commutator"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -307114,8 +307333,8 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
-    "statement": "∀ (ℏ : ℝ) (n : QuantumTheory.SpinHalf.SpinSpace),\n  QuantumTheory.physicalGenerator ℏ (QuantumTheory.SpinHalf.spinRotation n) id 1 ⋯ =\n    (QuantumTheory.SpinHalf.pauliForm✝ ℏ) n",
+    "terminal": true,
+    "statement": "∀ (u v : Fin 3 → ℝ),\n  ⁅QuantumTheory.SpinHalf.spinorGenerator✝ (WithLp.toLp 2 u),\n      QuantumTheory.SpinHalf.spinorGenerator✝ (WithLp.toLp 2 v)⁆ =\n    QuantumTheory.SpinHalf.spinorGenerator✝ (WithLp.toLp 2 ((crossProduct u) v))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -307126,32 +307345,78 @@
     "singleConsumerChain": [],
     "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinGenerator_eq",
+    "name": "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.lie_spinorGenerator",
     "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.SpinHalf.spinMatrix_eq_pauliForm",
-      "QuantumTheory.SpinHalf.spinMatrix_isHermitian"
-    ],
+    "dependents": [],
     "dependencies": [
-      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinRotation_derivative"
+      "InternalSpace.pauliCombination_commutator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.SpinHalf.spinMatrix_eq_pauliForm",
-      "QuantumTheory.SpinHalf.spinMatrix_isHermitian"
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
     ],
-    "compiledConsumerCount": 2,
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (n : QuantumTheory.SpinHalf.SpinSpace),\n  HasDerivAt (fun t => (QuantumTheory.SpinHalf.spinRotation n) (Multiplicative.ofAdd t) • 1)\n    (QuantumTheory.SpinHalf.spinorGenerator✝ n) 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinRotation_derivative",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.hasDerivAt_exp_orbit_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -307167,7 +307432,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (n : QuantumTheory.SpinHalf.SpinSpace),\n  HasDerivAt (fun t => (QuantumTheory.SpinHalf.spinRotation n) (Multiplicative.ofAdd t) • 1)\n    (QuantumTheory.SpinHalf.spinorGenerator✝ n) 0",
+    "statement": "∀ (n : QuantumTheory.SpinHalf.SpinSpace),\n  QuantumTheory.SpinHalf.spinorGenerator✝ n =\n    (-Complex.I / 2) • InternalSpace.pauliCombination fun a => ↑(n.ofLp (QuantumTheory.SpinHalf.cartesianIndex a))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -307185,7 +307450,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinRotation_derivative",
+    "name": "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinorGenerator_apply",
     "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
     "hypotheses": [],
     "externalAxioms": [],
@@ -307193,17 +307458,69 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinGenerator_eq"
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinorGenerator_properties"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinorGenerator_properties"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (n : QuantumTheory.SpinHalf.SpinSpace),\n  QuantumTheory.SpinHalf.spinorGenerator✝ n ∈ skewAdjoint InternalSpace.PauliMatrix ∧\n    Matrix.trace (QuantumTheory.SpinHalf.spinorGenerator✝ n) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinorGenerator_properties",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff",
+      "QuantumTheory.SpinHalf.spinMatrix_isHermitian"
     ],
     "dependencies": [
-      "QuantumTheory.hasDerivAt_exp_orbit_zero"
+      "InternalSpace.pauliCombination_ofReal_isHermitian",
+      "InternalSpace.trace_pauliCombination",
+      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinorGenerator_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinGenerator_eq"
+      "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff",
+      "QuantumTheory.SpinHalf.spinMatrix_isHermitian"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

@@ -1712,7 +1712,7 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpecialUnitary",
@@ -4266,9 +4266,18 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.LieRepresentation",
         "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative"
       ],
       "externalImportCount": 11
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.LieRepresentation",
+      "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/LieRepresentation.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation"
+      ],
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
@@ -4280,12 +4289,13 @@
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/SpinHalf.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpecialUnitary",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.LieRepresentation",
         "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 9
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalfManyBody",
@@ -4301,6 +4311,7 @@
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum.lean",
       "imports": [
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.LieRepresentation",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalfManyBody"

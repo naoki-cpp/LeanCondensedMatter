@@ -1,0 +1,1 @@
+{"QuantumTheory.angularMomentum_commutator":"∀ {L : Type u_1} [inst : LieRing L] [inst_1 : LieAlgebra ℝ L] [inst_2 : LieAlgebra ℂ L]\n  (ρ : ↥(LieAlgebra.Orthogonal.so (Fin 3) ℝ) →ₗ⁅ℝ⁆ L) (ℏ : ℝ) (u v : Fin 3 → ℝ),\n  have J := fun w => (Complex.I * ↑ℏ) • ρ (Matrix.infinitesimalRotation w);\n  ⁅J u, J v⁆ = (Complex.I * ↑ℏ) • J ((crossProduct u) v)"}
