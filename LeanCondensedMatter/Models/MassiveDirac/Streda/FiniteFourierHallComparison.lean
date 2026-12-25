@@ -2,6 +2,7 @@ import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace
+import LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier
 import LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic
 
 set_option linter.style.header false
