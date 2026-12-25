@@ -1,3 +1,5 @@
+import LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator
+import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -32,23 +34,19 @@ theorem smul_deriv_eq_of_schrodingerDerivative {W : Type*} [NormedAddCommGroup W
     simp [Complex.I_sq]
   rw [hc, one_smul]
 
-/-- The scaled derivative of an affine pullback, including spatial translations
-with direction `-v`. No operator-domain or self-adjointness claim is implicit. -/
-theorem smul_deriv_affinePullback {E W : Type*}
+/-- The pullback by a translation through `t v` evaluates the wavefunction at
+`x - t v`. Its physical generator is momentum in direction `v`. -/
+theorem translationGenerator_eq_momentum {E W : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
-    (ℏ : ℝ) (ψ : E → W) (x v : E) (D : E →L[ℝ] W)
-    (hψ : HasFDerivAt ψ D x) :
-    (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => ψ (x + t • v)) 0 =
-      (Complex.I * (ℏ : ℂ)) • D v := by
-  have hp : HasDerivAt (fun t : ℝ => t • v) v 0 := by
-    simpa only [id_eq, one_smul] using (hasDerivAt_id (0 : ℝ)).smul_const v
-  have hpath : HasDerivAt (fun t : ℝ => x + t • v) v 0 := hp.const_add x
-  have hd : HasDerivAt (fun t : ℝ => ψ (x + t • v)) (D v) 0 :=
-    HasFDerivAt.comp_hasDerivAt_of_eq (𝕜 := ℝ) (F := E) (E := W)
-      (l := ψ) (l' := D) (f := fun t : ℝ => x + t • v) (f' := v)
-      0 hψ hpath (by simp)
-  rw [hd.deriv]
+    (ℏ : ℝ) (ψ : E → W) (x v : E) (q : W)
+    (hψ : HasLineDerivAt ℝ ψ q x v) :
+    (Complex.I * (ℏ : ℂ)) • (translationAlong (-v)).infinitesimalGenerator ψ x
+      (show LineDifferentiableAt ℝ ψ x (-v) by
+        simpa using hψ.lineDifferentiableAt.smul (-1 : ℝ)) =
+      -(Complex.I * (ℏ : ℂ)) • q := by
+  change (Complex.I * (ℏ : ℂ)) • lineDeriv ℝ ψ x (-v) = _
+  rw [lineDeriv_neg, hψ.lineDeriv, smul_neg, neg_smul]
 
 theorem hasDerivAt_exp_orbit_zero {A : Type*} [NormedRing A]
     [NormedAlgebra ℂ A] [CompleteSpace A] (G : A) :

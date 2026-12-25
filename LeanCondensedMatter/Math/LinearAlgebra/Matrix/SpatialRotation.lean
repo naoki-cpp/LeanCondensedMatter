@@ -2,7 +2,6 @@ import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.Tactic.FinCases
 import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.RepresentationTheory.Basic
 
 /-! # Coordinate rotation subgroups of SO(3)
 
@@ -90,18 +89,3 @@ theorem complexify_spatialRotation (axis : Fin 3) (t : ℝ) :
   complexify_realRotation axis t
 
 end Matrix
-
-open Matrix in
-/-- Restrict an SO(3) representation to a coordinate rotation subgroup. -/
-@[instance_reducible] noncomputable def Representation.rotationAxisAction {V : Type*}
-    [AddCommGroup V] [Module ℂ V] (ρ : Representation ℂ (specialOrthogonalGroup (Fin 3) ℝ) V)
-    (axis : Fin 3) : AddAction ℝ V where
-  vadd t := ρ (spatialRotation axis (Multiplicative.ofAdd t))
-  zero_vadd c := by
-    change ρ (spatialRotation axis 1) c = c
-    rw [map_one, map_one]
-    rfl
-  add_vadd t u c := by
-    change ρ (spatialRotation axis (Multiplicative.ofAdd t * Multiplicative.ofAdd u)) c = _
-    rw [map_mul, map_mul]
-    rfl

@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Group.Action.End
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
@@ -30,10 +31,13 @@ theorem inverse_add (t s : ℝ) (x : ℝ × ℝ) :
     simp [inverse, Real.sin_add, Real.cos_add, smul_eq_mul] <;> ring
 
 /-- The action on arguments of functions pulled back by spatial rotations. -/
-@[instance_reducible] noncomputable def inverseAction : AddAction ℝ (ℝ × ℝ) where
-  vadd := inverse
-  zero_vadd x := by change inverse 0 x = x; simp [inverse]
-  add_vadd := inverse_add
+noncomputable def inverseAction : Multiplicative ℝ →* Function.End (ℝ × ℝ) where
+  toFun t := inverse t.toAdd
+  map_one' := by
+    funext x
+    change inverse 0 x = x
+    simp [inverse]
+  map_mul' s t := funext (inverse_add s.toAdd t.toAdd)
 
 /-- Differentiate inverse rotations along an affine spatial line with a varying angle. -/
 private theorem affine_componentDerivatives

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator
 import LeanCondensedMatter.QuantumMechanics.AngularMomentum.RotationGenerator
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation
 import Mathlib.RepresentationTheory.Basic
@@ -50,8 +51,8 @@ theorem cartesianOrbitalRepresentation_unitary (R : specialOrthogonalGroup (Fin 
     simp
   rw [hs, ← map_mul, (mem_orthogonalGroup_iff (Fin 3) ℝ).mp R.property.1, map_one]
 
-private theorem rotationAxisAction_apply (axis : Fin 3) (t : ℝ) (c : Fin 3 → ℂ) :
-    (cartesianOrbitalRepresentation.rotationAxisAction axis).toVAdd.vadd t c =
+private theorem cartesianOrbitalRepresentation_spatialRotation (axis : Fin 3) (t : ℝ) (c : Fin 3 → ℂ) :
+    (cartesianOrbitalRepresentation.comp (spatialRotation axis)) (Multiplicative.ofAdd t) • c =
       (cartesianRotation axis t).mulVec c := by
   rw [← complexify_spatialRotation]
   rfl
@@ -67,15 +68,17 @@ private theorem hasDerivAt_cartesianRotation_entry (axis i j : Fin 3) :
 /-- Matrix of the rotation generator evaluated on the Cartesian basis. -/
 noncomputable def cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
     Matrix (Fin 3) (Fin 3) ℂ :=
-  fun i j => orbitalAngularMomentum ℏ (cartesianOrbitalRepresentation.rotationAxisAction axis) (fun c => c i)
+  fun i j => orbitalAngularMomentum ℏ (cartesianOrbitalRepresentation.comp (spatialRotation axis))
+    (fun c : Fin 3 → ℂ => c i)
     (Pi.single j 1) (by
-      simpa only [rotationAxisAction_apply, Matrix.mulVec_single_one, Matrix.col_apply] using
+      simpa only [cartesianOrbitalRepresentation_spatialRotation, Matrix.mulVec_single_one, Matrix.col_apply] using
         (hasDerivAt_cartesianRotation_entry axis i j).differentiableAt)
 
 theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fin 3) :
     cartesianAngularMomentum ℏ axis i j =
       (Complex.I * (ℏ : ℂ)) • deriv (fun t => cartesianRotation axis t i j) 0 := by
-  simp only [cartesianAngularMomentum, orbitalAngularMomentum, rotationAxisAction_apply,
+  simp only [cartesianAngularMomentum, orbitalAngularMomentum, MonoidHom.infinitesimalGenerator,
+    cartesianOrbitalRepresentation_spatialRotation,
     Matrix.mulVec_single_one, Matrix.col_apply]
 
 /-- Closed form of the physical generator in the vector representation. -/
