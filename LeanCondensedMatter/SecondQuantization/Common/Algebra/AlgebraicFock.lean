@@ -14,7 +14,7 @@ set_option linter.style.header false
 by finitely supported complex linear combinations of basis states. The construction is independent
 of the particular fermionic or bosonic occupation type used as `Config`.
 
-This module provides canonical basis states, basis extensionality for linear maps, and
+This module provides canonical basis states and
 `matrixCoeff` as coordinate evaluation. These coefficients are not inner
 products: the algebraic Fock space in this module has no Hilbert-space completion or inner-product
 structure.
@@ -31,13 +31,6 @@ abbrev AlgebraicFock (Config : Type*) := Config →₀ ℂ
 /-- **The basis vector** corresponding to occupation state `c`. -/
 noncomputable abbrev basisState {Config : Type*} (c : Config) : AlgebraicFock Config :=
   Finsupp.single c 1
-
-/-- Two linear maps out of `AlgebraicFock Config` into any complex module that agree on every basis
-state are equal. -/
-theorem linearMap_ext_basisState {Config W : Type*} [AddCommGroup W] [Module ℂ W]
-    {f g : AlgebraicFock Config →ₗ[ℂ] W}
-    (h : ∀ c, f (basisState c) = g (basisState c)) : f = g :=
-  Finsupp.basisSingleOne.ext h
 
 /-- **The `m`-coefficient of `A (basisState n)`** — a coordinate evaluation, not an inner product.
 -/
@@ -70,7 +63,7 @@ theorem matrixCoeff_eq_ite_of_basisState_smul {Config : Type*}
 theorem matrixCoeff_ext {Config : Type*}
     {A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config}
     (h : ∀ m n, matrixCoeff A m n = matrixCoeff B m n) : A = B :=
-  linearMap_ext_basisState fun n => Finsupp.ext fun m => h m n
+  Finsupp.basisSingleOne.ext fun n => Finsupp.ext fun m => h m n
 
 /-- **`matrixCoeff` under composition is ordinary matrix multiplication** on a finite
 configuration type: `(AB)_{mn} = Σₖ A_{mk} B_{kn}`. -/

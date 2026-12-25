@@ -115,8 +115,8 @@ theorem occupationConjugate_dGamma_eq_diagonalOperator
     (a : Mode → ℂ) (ha : ∀ i, A (b i) = a i • b i) :
     occupationConjugate b (dGamma 𝓗₁ A) =
       Finsupp.diagonalOperator (fun n : Occupation Mode => ∑ i ∈ n, a i) := by
-  apply Common.linearMap_ext_basisState
-  intro n
+  refine Finsupp.basisSingleOne.ext fun n => ?_
+  simp only [Finsupp.coe_basisSingleOne]
   apply (occupationEquiv b).injective
   rw [occupationEquiv_occupationConjugate_apply, Finsupp.diagonalOperator_single, map_smul,
     occupationEquiv_basisState]
