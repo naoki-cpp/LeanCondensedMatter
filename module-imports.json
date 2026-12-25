@@ -929,7 +929,7 @@
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Replica",
@@ -1303,7 +1303,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Refinement"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.SetPartition.DistinguishedBlock",
