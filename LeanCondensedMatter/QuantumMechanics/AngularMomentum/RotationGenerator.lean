@@ -1,4 +1,4 @@
-import Mathlib.Algebra.Group.Action.Defs
+import LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Complex.Basic
 
@@ -14,10 +14,10 @@ namespace QuantumTheory
 
 /-- The generator iℏ d/dt at zero of a one-parameter rotation, evaluated through
 `f`. This pointwise definition makes no boundedness assumption on the generator. -/
-noncomputable def orbitalAngularMomentum {X W : Type*}
+noncomputable def orbitalAngularMomentum {M X W : Type*} [Monoid M] [MulAction M X]
     [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
-    (ℏ : ℝ) (rotation : AddAction ℝ X) (f : X → W) (x : X)
-    (_hd : DifferentiableAt ℝ (fun t : ℝ => f (rotation.toVAdd.vadd t x)) 0) : W :=
-  (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => f (rotation.toVAdd.vadd t x)) 0
+    (ℏ : ℝ) (rotation : Multiplicative ℝ →* M) (f : X → W) (x : X)
+    (hd : DifferentiableAt ℝ (fun t : ℝ => f (rotation (Multiplicative.ofAdd t) • x)) 0) : W :=
+  (Complex.I * (ℏ : ℂ)) • rotation.infinitesimalGenerator f x hd
 
 end QuantumTheory

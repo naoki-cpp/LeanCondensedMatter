@@ -1,6 +1,8 @@
 {
   "docs/roadmaps/atomic-orbitals.md": [
     "AlgHom.toLieHom",
+    "MonoidHom.comp",
+    "MulAction",
     "cartesianOrbitalMultipoles",
     "p_x",
     "p_y",
@@ -29,7 +31,9 @@
     "Analysis.InnerProductSpace.Laplacian",
     "Math.LinearAlgebra.Matrix.SpatialRotation",
     "QuantumMechanics.AngularMomentum.CartesianOrbital",
+    "Math.Analysis.Calculus.InfinitesimalGenerator",
     "QuantumMechanics.AngularMomentum.RotationGenerator",
+    "QuantumTheory.Dynamics.OrbitDerivative",
     "QuantumMechanics.OrbitalMultipoles",
     "QuantumMechanics.OrbitalMultipoles.Quadrupole",
     "QuantumMechanics.OrbitalMultipoles.Decomposition",

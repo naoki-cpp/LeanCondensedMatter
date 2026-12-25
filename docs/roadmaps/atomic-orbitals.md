@@ -15,11 +15,16 @@ via `AlgHom.toLieHom`. The [p-shell matrices](../../LeanCondensedMatter/QuantumM
 are obtained by differentiating the restricted representation. This does
 not require differentiating arbitrary abstract group representations.
 
+For a representation `ρ` and a one-parameter subgroup `γ`, Mathlib's
+`MonoidHom.comp` gives the restriction `ρ.comp γ`. The
+[infinitesimal generator](../../LeanCondensedMatter/Math/Analysis/Calculus/InfinitesimalGenerator.lean)
+uses the target monoid's `MulAction` and differentiates the observed orbit
+at zero. Neither continuity nor differentiability follows from the group laws.
 The [orbital generator](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/RotationGenerator.lean)
-is iℏ times the derivative at zero along a fixed-axis rotation. Mathlib’s
-`AddAction ℝ` supplies the group laws. We require differentiability of the
-observed orbit at zero. Cartesian coefficients rotate forward, while scalar
-wavefunctions are evaluated at the inversely rotated point.
+multiplies this derivative by iℏ. Cartesian coefficients rotate forward,
+while scalar wavefunctions are evaluated at the inversely rotated point.
+The same construction for [translation pullbacks](../../LeanCondensedMatter/QuantumTheory/Dynamics/OrbitDerivative.lean)
+gives −iℏ times the directional derivative.
 
 [OrbitalMultipoles](../../LeanCondensedMatter/QuantumMechanics/OrbitalMultipoles.lean)
 uses the Hermitian convention for the adjoint space of SU(3). A traceless
