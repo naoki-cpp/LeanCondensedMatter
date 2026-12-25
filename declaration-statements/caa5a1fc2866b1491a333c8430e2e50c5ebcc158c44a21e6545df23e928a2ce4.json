@@ -1,0 +1,1 @@
+{"QuantumTheory.orbitalAngularMomentum":"{X : Type u_1} →\n  {W : Type u_2} →\n    [inst : NormedAddCommGroup W] →\n      [inst_1 : NormedSpace ℝ W] →\n        [NormedSpace ℂ W] →\n          ℝ → (rotation : AddAction ℝ X) → (f : X → W) → (x : X) → DifferentiableAt ℝ (fun t => f (VAdd.vadd t x)) 0 → W"}

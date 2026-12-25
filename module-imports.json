@@ -199,6 +199,12 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.Calculus.IntervalAverage",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/IntervalAverage.lean",
+      "imports": [],
+      "externalImportCount": 5
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.IntervalConcentration",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/IntervalConcentration.lean",
       "imports": [],
@@ -243,6 +249,7 @@
         "LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral",
         "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
         "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral",
+        "LeanCondensedMatter.Math.Analysis.Calculus.IntervalAverage",
         "LeanCondensedMatter.Math.Analysis.Calculus.IntervalConcentration",
         "LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail",
         "LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule",
@@ -337,24 +344,14 @@
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/AngularHarmonics.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.CircleMean"
-      ],
-      "externalImportCount": 7
+      "imports": [],
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.Character",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/Character.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.CircleMean"
-      ],
-      "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.Math.Analysis.Fourier.CircleMean",
-      "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/CircleMean.lean",
       "imports": [],
-      "externalImportCount": 5
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid",
@@ -547,7 +544,6 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
         "LeanCondensedMatter.Math.Analysis.Fourier.Character",
-        "LeanCondensedMatter.Math.Analysis.Fourier.CircleMean",
         "LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid",
         "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
         "LeanCondensedMatter.Math.Analysis.Fourier.OscillatoryIntegral",
@@ -1149,6 +1145,19 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Vacuum",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/MixedTimePairing/Vacuum.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+        "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
+        "LeanCondensedMatter.Math.Combinatorics.Order.LegOrder",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/MixedTimePairing.lean",
       "imports": [
@@ -1225,6 +1234,7 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPairRecursion",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Vacuum",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition",
@@ -1438,7 +1448,8 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/SlotShuffle.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition"
+        "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle"
       ],
       "externalImportCount": 8
     },
@@ -1622,7 +1633,7 @@
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Finsupp/Operator.lean",
       "imports": [],
-      "externalImportCount": 12
+      "externalImportCount": 13
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
@@ -1686,6 +1697,14 @@
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Matrix/PlanarGram.lean",
       "imports": [],
       "externalImportCount": 7
+    },
+    {
+      "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation",
+      "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Matrix/SpatialRotation.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation"
+      ],
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra",
@@ -2598,7 +2617,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface",
         "LeanCondensedMatter.Transport.Analysis.FermiCircle"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.RelaxationTime",
@@ -2858,7 +2877,7 @@
         "LeanCondensedMatter.Transport.Analysis.RelaxationTime",
         "LeanCondensedMatter.Transport.Core.ScatteringRate"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.InfiniteCutoff",
@@ -2894,7 +2913,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface",
         "LeanCondensedMatter.Transport.Core.ScatteringRate"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.CurrentVertex",
@@ -3024,6 +3043,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/ManyBody/FiniteBornLadder.lean",
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridResponse",
+        "LeanCondensedMatter.Transport.Disorder.Ladder",
         "LeanCondensedMatter.Transport.Disorder.SCBA",
         "LeanCondensedMatter.Transport.Disorder.Streda"
       ],
@@ -3115,7 +3135,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Model.Spectral",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Model.Kinematics",
@@ -3256,7 +3276,8 @@
         "LeanCondensedMatter.Math.OperatorTheory.MatrixInverse",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
+        "LeanCondensedMatter.Transport.Disorder.Ladder"
       ],
       "externalImportCount": 1
     },
@@ -3367,6 +3388,7 @@
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
+        "LeanCondensedMatter.Transport.Disorder.Ladder",
         "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
       ],
       "externalImportCount": 2
@@ -4062,6 +4084,7 @@
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/SpinLadder.lean",
       "imports": [
         "LeanCondensedMatter.Models.RashbaExchange.SpinTorque",
+        "LeanCondensedMatter.Transport.Disorder.Ladder",
         "LeanCondensedMatter.Transport.Disorder.SCBA"
       ],
       "externalImportCount": 0
@@ -4226,17 +4249,24 @@
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/CartesianOrbital.lean",
       "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.RotationGenerator",
         "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative"
       ],
-      "externalImportCount": 8
+      "externalImportCount": 9
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/Orbital.lean",
       "imports": [],
       "externalImportCount": 7
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.RotationGenerator",
+      "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/RotationGenerator.lean",
+      "imports": [],
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
@@ -4262,6 +4292,7 @@
       "imports": [
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.RotationGenerator",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalfManyBody"
       ],
@@ -4550,7 +4581,8 @@
       "imports": [
         "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
         "LeanCondensedMatter.Math.Geometry.PlanarRotation",
-        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital"
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.RotationGenerator"
       ],
       "externalImportCount": 4
     },
@@ -6834,11 +6866,11 @@
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle",
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
         "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
-        "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
         "LeanCondensedMatter.Math.Combinatorics.Order.LegOrder",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Vacuum",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
@@ -7402,21 +7434,21 @@
       "name": "LeanCondensedMatter.Transport.Analysis.FermiCircle",
       "sourceFile": "LeanCondensedMatter/Transport/Analysis/FermiCircle.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.IntervalAverage",
         "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
         "LeanCondensedMatter.Math.Analysis.Fourier.Character",
-        "LeanCondensedMatter.Math.Analysis.Fourier.CircleMean",
         "LeanCondensedMatter.Transport.Analysis.RelaxationTime"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion",
       "sourceFile": "LeanCondensedMatter/Transport/Analysis/FermiCircleDiffusion.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.CircleMean",
+        "LeanCondensedMatter.Math.Analysis.Calculus.IntervalAverage",
         "LeanCondensedMatter.Transport.Analysis.FermiCircle"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
@@ -7626,10 +7658,8 @@
     {
       "name": "LeanCondensedMatter.Transport.Disorder.Ladder",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/Ladder.lean",
-      "imports": [
-        "LeanCondensedMatter.Transport.Disorder.Finite"
-      ],
-      "externalImportCount": 1
+      "imports": [],
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
