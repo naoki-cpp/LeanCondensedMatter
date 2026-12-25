@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Integral.IntervalAverage
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.RelaxationTime
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate
 import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface
@@ -49,7 +50,7 @@ theorem stationaryBornFermiCircle_current_eq
         circleCollision (diracFactor m fermiEnergy)
           response φ = -(e * field * speed * Real.cos φ)) ∧
       e * upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy *
-        AngularHarmonics.circleMean (fun θ => (speed * Real.cos θ) * response θ) =
+        (⨍ θ in (0 : ℝ)..(2 * Real.pi), (speed * Real.cos θ) * response θ) =
       field * zeroTemperatureRelaxationTimeLongitudinalConductivity
         e hbar v m fermiEnergy τ := by
   intro τ speed response
@@ -62,7 +63,7 @@ theorem stationaryBornFermiCircle_current_eq
     exact mul_inv_cancel₀ (continuumBornUpperBandTransportScatteringRate_pos
       v m fermiEnergy disorderStrength hbar hvelocity hhbar hdisorder hmF).ne'
   · change e * upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy *
-        AngularHarmonics.circleMean (fun θ => (speed * Real.cos θ) *
+        (⨍ θ in (0 : ℝ)..(2 * Real.pi), (speed * Real.cos θ) *
           ((e * field * speed * τ.lifetime) * Real.cos θ)) = _
     rw [circle_electricField_current_eq]
     unfold zeroTemperatureRelaxationTimeLongitudinalConductivity

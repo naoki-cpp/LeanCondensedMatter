@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Integral.IntervalAverage
 import LeanCondensedMatter.Transport.Core.ScatteringRate
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.SingleParticleRate
@@ -43,7 +44,7 @@ open QuantumTheory.Transport
 /-- Upper-band overlap factor in the single-particle Born rate. -/
 def isotropicUpperBandSingleParticleAngularWeight
     (m fermiEnergy : ℝ) : ℝ :=
-  AngularHarmonics.circleMean (diracFactor m fermiEnergy)
+  (⨍ θ in (0 : ℝ)..(2 * Real.pi), diracFactor m fermiEnergy θ)
 
 /-- The unweighted scalar-disorder overlap average is `(1 + m²/ε_F²)/2`. -/
 theorem isotropicUpperBandSingleParticleAngularWeight_eq

@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Integral.IntervalAverage
 import LeanCondensedMatter.Math.Analysis.Fourier.CircleMean
 import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.Algebra.Group.AddChar
@@ -25,15 +26,15 @@ local instance : Fact (0 < 2 * π) := ⟨Real.two_pi_pos⟩
 
 /-- The interval mean of a circle function is its normalized Haar integral. -/
 theorem circleMean_eq_integral_haarAddCircle (f : AddCircle (2 * π) → ℝ) :
-    circleMean (fun θ => f θ) = ∫ θ, f θ ∂AddCircle.haarAddCircle := by
-  rw [circleMean, AddCircle.integral_haarAddCircle,
+    (⨍ θ in (0 : ℝ)..(2 * Real.pi), f θ) = ∫ θ, f θ ∂AddCircle.haarAddCircle := by
+  rw [interval_average_eq_div, sub_zero, AddCircle.integral_haarAddCircle,
     ← AddCircle.intervalIntegral_preimage (2 * π) 0 f, zero_add, smul_eq_mul, div_eq_inv_mul]
 
 /-- The mean is the constant Fourier coefficient of the interval representative. -/
 theorem circleMean_eq_fourierCoeffOn_zero (f : ℝ → ℝ) :
-    (circleMean f : ℂ) = fourierCoeffOn Real.two_pi_pos (fun θ => (f θ : ℂ)) 0 := by
+    ↑(⨍ θ in (0 : ℝ)..(2 * Real.pi), f θ) = fourierCoeffOn Real.two_pi_pos (fun θ => (f θ : ℂ)) 0 := by
   rw [fourierCoeffOn_eq_integral, sub_zero, neg_zero]
-  simp only [fourier_zero, one_smul, intervalIntegral.integral_ofReal, circleMean,
+  simp only [fourier_zero, one_smul, intervalIntegral.integral_ofReal, interval_average_eq_div, sub_zero,
     Complex.real_smul, Complex.ofReal_mul, div_eq_inv_mul, mul_one]
 
 /-- On the full turn the Fourier character has angular frequency exactly `n`. -/
@@ -80,7 +81,7 @@ theorem integral_mul_fourier_sum_translate {a b : ℝ} (hab : a < b)
 theorem circleMean_mul_fourier_translate (W : ℝ → ℝ)
     (hW : IntervalIntegrable W volume 0 (2 * π))
     (n : ℤ) (x : ℝ) (L : ℂ →L[ℝ] ℝ) :
-    circleMean (fun y => W y * L (fourier n ((x + y : ℝ) : AddCircle (2 * π)))) =
+    (⨍ y in (0 : ℝ)..(2 * Real.pi), W y * L (fourier n ((x + y : ℝ) : AddCircle (2 * π)))) =
       L (fourierCoeffOn Real.two_pi_pos (fun y => (W y : ℂ)) (-n) *
         fourier n (x : AddCircle (2 * π))) := by
   have hc := hW.smul_continuousOn (g := fun y => fourier n ((x + y : ℝ) : AddCircle (2 * π)))
@@ -89,7 +90,7 @@ theorem circleMean_mul_fourier_translate (W : ℝ → ℝ)
   have h := integral_mul_fourier_translate Real.two_pi_pos (fun y => (W y : ℂ)) n x
   simp only [fourier_coe_apply, sub_zero] at h hc ⊢
   rw [← h, map_smul, ← L.intervalIntegral_comp_comm hc,
-    circleMean, smul_eq_mul, one_div, inv_mul_eq_div]
+    interval_average_eq_div, sub_zero, smul_eq_mul, one_div, inv_mul_eq_div]
   simp_rw [← Complex.real_smul, map_smul, smul_eq_mul]
 
 end AngularHarmonics
