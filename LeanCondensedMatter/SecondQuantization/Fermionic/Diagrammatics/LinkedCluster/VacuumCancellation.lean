@@ -10,6 +10,7 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumPairing
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedFields
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
@@ -174,7 +175,6 @@ private theorem assembleExternalVacuum_mixedPairingEvaluation_eq_mul
     dVac.externalLabel (Fin.elim0 : Fin 0 → ℝ) dVac.vertexLabelSequence (σ ∘ f)
   have hleftPosition := mixedSupportLegEquiv_left (r := r) T externalTime σ
   have hrightPosition := mixedSupportLegEquiv_right (r := r) T externalTime σ
-  obtain ⟨hleftMono, hrightMono⟩ := mixedSupportLegEquiv_strictMono (r := r) T externalTime σ
   have htime : externalTime ∘ (Fin.elim0 : Fin 0 → Fin (2 * E)) =
       (Fin.elim0 : Fin 0 → ℝ) := Subsingleton.elim _ _
   have hleft : ∀ pr : leftPairing.NormalizedPair,
@@ -214,15 +214,10 @@ private theorem assembleExternalVacuum_mixedPairingEvaluation_eq_mul
       orderedVacuum_pairingInMixedOrder]
     exact assembleExternalVacuum_pairingInMixedOrder
       T ext vac externalTime σ
-  have heven := mixedSupportLegEquiv_inversions_mod_two (r := r) T externalTime σ
-  have h := PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul
-    (Common.Statistics.fermion.zetaInt : ℂ) (by norm_num) mixedSplit leftPairing rightPairing
-    kernel leftKernel rightKernel hleftMono hrightMono hleft hright
-  rw [Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq Common.Statistics.fermion
-    (b := 0) heven, pow_zero, one_mul] at h
   simp only [WickDiagram.mixedPairingValue]
   rw [hpairing]
-  exact h
+  exact evaluation_mixedSupportLegEquiv_eq_mul (r := r) .fermion T externalTime σ
+    leftPairing rightPairing kernel leftKernel rightKernel hleft hright
 
 /-- The physical Dyson amplitude factors into two standalone diagrams at arbitrary
 times. The vacuum sector is an ordinary external-insertion amplitude with E = 0. -/
