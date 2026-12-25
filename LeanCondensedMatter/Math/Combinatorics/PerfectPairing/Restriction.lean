@@ -192,10 +192,6 @@ theorem PairingOn.ne_pair_of_mem_of_boundary {α : Type*} (P : PairingOn α)
 
 section BinaryDecomposition
 
-/-- A presentation of the ambient positions of a pairing of `Fin (2 * n)` as two parts carrying `a`
-and `b` pairs. -/
-abbrev PositionSplitting (a b n : ℕ) := Fin (2 * a) ⊕ Fin (2 * b) ≃ Fin (2 * n)
-
 variable {α β γ : Type*}
 
 /-- A pairing is split by a sum equivalence when the left part is closed under the partner map. -/
@@ -360,17 +356,13 @@ section Bipartite
 
 variable {m : ℕ}
 
-/-- A *side splitting* of the ambient positions is an identification of `Fin (2 * m)` with two
-labelled sides of size `m`. -/
-abbrev SideSplitting (m : ℕ) := Fin m ⊕ Fin m ≃ Fin (2 * m)
-
 /-- A pairing is *bipartite* for a side splitting when every left position is matched to a right
 position. -/
-def Pairing.IsBipartite (e : SideSplitting m) (P : Pairing m) : Prop :=
+def Pairing.IsBipartite (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) (P : Pairing m) : Prop :=
   ∀ i : Fin m, ∃ j : Fin m, P.partner (e (Sum.inl i)) = e (Sum.inr j)
 
 /-- The permutation matching the two sides of a bipartite pairing. -/
-noncomputable def Pairing.sideMatching (e : SideSplitting m) {P : Pairing m}
+noncomputable def Pairing.sideMatching (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) {P : Pairing m}
     (h : P.IsBipartite e) : Equiv.Perm (Fin m) := by
   let f : Fin m → Fin m := fun i => Classical.choose (h i)
   have hf : Function.Injective f := by
@@ -383,7 +375,7 @@ noncomputable def Pairing.sideMatching (e : SideSplitting m) {P : Pairing m}
 /-- Applying the extracted side matching gives exactly the right-side position paired to a left-side
 position. -/
 @[simp]
-theorem Pairing.partner_sideMatching (e : SideSplitting m) {P : Pairing m}
+theorem Pairing.partner_sideMatching (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) {P : Pairing m}
     (h : P.IsBipartite e) (i : Fin m) :
     P.partner (e (Sum.inl i)) = e (Sum.inr (P.sideMatching e h i)) :=
   Classical.choose_spec (h i)
