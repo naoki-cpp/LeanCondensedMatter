@@ -87,7 +87,7 @@ classical cumulant of order `n` is `n! [Xⁿ] log Z` for moments `mₙ = n! [X�
 uses [all set partitions](https://arxiv.org/pdf/1408.2977#page=6), not just noncrossing ones. The constant cumulant is zero.
 To read the same coefficient as a connected contribution,
 `Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution` assumes
-multiplicative component weights with object moment `mₙ` for **every** finite
+a function `κ` vanishing at `∅` with moment transform `mₙ` for **every** finite
 label set of size `n`, at every size. Matching only the target order misses
 lower moments: `κ₂ = m₂ − m₁²`. [Diagram applications](linked-cluster-theorem.md#statistics-independent-moment-boundary)
 supply the weight factorization separately.

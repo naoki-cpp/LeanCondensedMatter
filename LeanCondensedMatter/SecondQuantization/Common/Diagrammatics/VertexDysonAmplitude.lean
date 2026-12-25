@@ -167,18 +167,6 @@ theorem vertexDysonAmplitude_eq_prod_components [DecidableEq α]
   unfold vertexDysonAmplitude
   rw [d.pow_card_mul_vertexWeight_eq_prod_components (-1 : ℂ) g, hsum, ← Finset.prod_mul_distrib]
 
-/-- Multiplicative weight of integrated vacuum diagrams; the even-valence hypothesis is used only for fermions. -/
-noncomputable def dysonAmplitudeMultiplicativeWeight [DecidableEq α] [Fintype Label]
-    (g : Label → ℂ) (f : Label → ℝ → ℂ) (hf : ∀ q, Continuous (f q))
-    (s : Statistics) (hparity : s = .fermion → ∀ a, 2 ∣ Fintype.card (Leg a))
-    (field : ∀ q, Leg q → ℝ → Field) (kernel : Field → Field → ℂ)
-    (hc : ∀ {T : Finset α} (e : VertexDiagram Leg T) (order : Fin T.card ≃ ↥T),
-      intervalIntegral.MeasurableLocallyBounded (orderedDataPairingEvaluation s field kernel (orderedDataEquiv order e)))
-    (t : ℝ) : MultiplicativeWeight (VertexDiagram.connectedDecomposition (α := α) Leg) ℂ :=
-  VertexDiagram.multiplicativeWeight
-    (fun d => vertexDysonAmplitude g f s field kernel d t)
-    (fun d => vertexDysonAmplitude_eq_prod_components g f hf s hparity field kernel hc d t)
-
 /-- Sum integrated diagrams in dependent ordered coordinates. Each vertex order contributes
 the same sum for any finite vertex set, even with label-dependent local leg types. -/
 theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData

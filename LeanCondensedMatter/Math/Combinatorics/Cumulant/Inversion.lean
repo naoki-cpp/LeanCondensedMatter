@@ -119,19 +119,21 @@ theorem cumulantFromMoment_eq_of_moment_eq {m κ : Finset α → R} (hκ : κ �
 
 end Finpartition
 
-namespace Combinatorics
+namespace Combinatorics.ConnectedDecomposition
 
-namespace MultiplicativeWeight
+attribute [local instance] fintypeObject fintypeConnectedObject
 
-variable {D : ConnectedDecomposition α} (W : MultiplicativeWeight D R)
+/-- Möbius inversion extracts the connected sums of a componentwise product. -/
+theorem cumulantFromMoment_sum_eq_sum_connected (D : ConnectedDecomposition α)
+    (w : ∀ {T : Finset α}, D.Object T → R)
+    (c : ∀ {T : Finset α}, D.ConnectedObject T → R)
+    (h : ∀ {T : Finset α} (d : D.Object T),
+      w d = ∏ B : (D.decompose T d).1.parts, c ((D.decompose T d).2 B)) :
+    Finpartition.cumulantFromMoment (fun T => ∑ d : D.Object T, w d) =
+      fun T => ∑ d : D.ConnectedObject T, c d := by
+  apply Finpartition.cumulantFromMoment_eq_of_moment_eq
+  · letI := D.connectedObject_empty
+    simp
+  · exact fun T => D.sum_eq_momentFromCumulant T w c h
 
-/-- The cumulant of the object moment is the connected-object contribution,
-including zero on the empty set. -/
-theorem cumulantFromMoment_objectMoment_eq_connectedContribution
-    {S : Finset α} :
-    Finpartition.cumulantFromMoment W.objectMoment S = W.connectedContribution S :=
-  congrFun (Finpartition.cumulantFromMoment_eq_of_moment_eq W.connectedContribution_empty
-    W.objectMoment_eq_momentFromCumulant) S
-
-end MultiplicativeWeight
-end Combinatorics
+end Combinatorics.ConnectedDecomposition

@@ -5,7 +5,6 @@ import Mathlib.RingTheory.PowerSeries.Order
 import Mathlib.Tactic.FieldSimp
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Replica
-import LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment
 import Mathlib.RingTheory.PowerSeries.Derivative
 
@@ -220,18 +219,17 @@ theorem replicaCoeffPolynomial_eq_replicaPolynomial
 connected contribution, by replica counting without cumulant inversion. -/
 theorem factorial_mul_coeff_logOf_eq_connectedContribution_replica
     {Z : PowerSeries R}
-    {D : ConnectedDecomposition α} (W : MultiplicativeWeight D R)
-    (hMoment : ∀ T : Finset α, egfCoeff Z T.card = W.objectMoment T)
+    (κ : Finset α → R) (hκ : κ ∅ = 0)
+    (hMoment : ∀ T : Finset α, egfCoeff Z T.card = Finpartition.momentFromCumulant κ T)
     {s : Finset α} :
     (s.card.factorial : R) * coeff s.card (logOf Z) =
-      W.connectedContribution s := by
+      κ s := by
   have hZ : constantCoeff Z = 1 := by
-    simpa [egfCoeff, coeff_zero_eq_constantCoeff, W.objectMoment_eq_momentFromCumulant] using hMoment ∅
+    simpa [egfCoeff, coeff_zero_eq_constantCoeff] using hMoment ∅
   obtain rfl | hs := eq_or_ne s ∅
-  · simp [coeff_zero_eq_constantCoeff, constantCoeff_logOf hZ]
+  · simp [coeff_zero_eq_constantCoeff, constantCoeff_logOf hZ, hκ]
   refine (PowerSeries.replicaCoeffPolynomial_coeff_one hZ s.card).symm.trans ?_
-  rw [replicaCoeffPolynomial_eq_replicaPolynomial W.connectedContribution s
-      (fun T => (hMoment T).trans (W.objectMoment_eq_momentFromCumulant T))]
-  exact Finpartition.replicaPolynomial_coeff_one W.connectedContribution hs
+  rw [replicaCoeffPolynomial_eq_replicaPolynomial κ s hMoment]
+  exact Finpartition.replicaPolynomial_coeff_one κ hs
 
 end Combinatorics

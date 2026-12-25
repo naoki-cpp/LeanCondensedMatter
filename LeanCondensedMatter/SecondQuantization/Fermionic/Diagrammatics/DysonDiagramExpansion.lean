@@ -75,27 +75,27 @@ theorem continuous_orderedVacuumPairingEvaluation
     ε β 0 x.2 (x.2.weight .fermion) (fun a => legs (x.1 a.1) a.2)
     (fun a τ => τ a.1) (fun a => continuous_apply a.1)
 
-/-- The fermionic field-vertex Wick amplitude as a multiplicative weight on the shared connected
-vertex-diagram decomposition. -/
-noncomputable def wickDiagramMultiplicativeWeight
-    {Label : Type*} [Fintype Label] {width : Label → ℕ}
+/-- The Wick amplitude factors over connected components for even vertex arities. -/
+theorem wickDiagramAmplitude_eq_prod_components
+    {Label : Type*} {width : Label → ℕ}
     (heven : ∀ a, 2 ∣ width a)
     (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) (g : Label → ℂ) :
-    Combinatorics.MultiplicativeWeight
-      (VertexDiagram.connectedDecomposition (α := Fin N)
-        (fun q => Fin (width q))) ℂ :=
-  Common.dysonAmplitudeMultiplicativeWeight
+    ∀ {S : Finset (Fin N)} (d : VertexDiagram (fun q => Fin (width q)) S),
+      wickDiagramAmplitude legs ε β g d =
+        ∏ B : d.vertexGraph.componentPartitionOn.parts,
+          wickDiagramAmplitude legs ε β g (d.restrictComponent B.2) := by
+  intro S d
+  exact Common.vertexDysonAmplitude_eq_prod_components
     (Leg := fun q => Fin (width q)) g (fun _ _ => 1) (fun _ => continuous_const)
     .fermion (fun _ q => by simpa only [Fintype.card_fin] using heven q)
     (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
     (grandCanonicalTimedFieldPairContraction ε β 0)
     (fun {_} d order => intervalIntegral.Continuous.measurableLocallyBounded
-        (continuous_orderedVacuumPairingEvaluation legs ε β (VertexDiagram.orderedDataEquiv order d))) β
+        (continuous_orderedVacuumPairingEvaluation legs ε β (VertexDiagram.orderedDataEquiv order d))) d β
 
-/-- The normalized fermionic Dyson partition-series moments are precisely the
-object moments of the field-vertex Wick-diagram connected decomposition. -/
-theorem dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment
+/-- The normalized Dyson coefficients are the moments of the connected Wick sums. -/
+theorem dysonPartitionSeriesMoment_eq_momentFromCumulant
     {Label : Type*} [Fintype Label] {width : Label → ℕ}
     (heven : ∀ a, 2 ∣ width a)
     (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
@@ -105,10 +105,14 @@ theorem dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment
       (PowerSeries.normalizeByConstantCoeff
         (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)))
       S.card =
-      (wickDiagramMultiplicativeWeight (N := N) heven legs ε β g).objectMoment S := by
+      Finpartition.momentFromCumulant
+        (VertexDiagram.connectedSum (α := Fin N) (Leg := fun q => Fin (width q))
+          (fun d => wickDiagramAmplitude legs ε β g d)) S := by
   rw [PowerSeries.egfCoeff,
     ← sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff heven legs ε β g]
-  rw [VertexDiagram.objectMoment_eq_sum]
+  rw [← VertexDiagram.sum_eq_momentFromCumulant (α := Fin N) (Leg := fun q => Fin (width q))
+    (fun d => wickDiagramAmplitude legs ε β g d)
+    (fun d => wickDiagramAmplitude_eq_prod_components heven legs ε β g d)]
   change _ = ∑ d : VertexDiagram (fun q => Fin (width q)) S, wickDiagramAmplitude legs ε β g d
   unfold wickDiagramAmplitude
   rw [Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData]
