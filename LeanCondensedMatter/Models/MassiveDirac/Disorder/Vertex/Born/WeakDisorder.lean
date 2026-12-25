@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Integral.IntervalAverage
 import LeanCondensedMatter.Transport.Core.ScatteringRate
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.Rung
@@ -128,10 +129,10 @@ Compute the gain directly rather than inferring it from the lifetime ratio. -/
 theorem continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean
     (m probeEnergy : ℝ) (hprobe : probeEnergy ≠ 0) :
     continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m probeEnergy =
-      AngularHarmonics.circleMean (fun θ => diracFactor m probeEnergy θ * Real.cos θ) /
-        AngularHarmonics.circleMean (diracFactor m probeEnergy) := by
+      (⨍ θ in (0 : ℝ)..(2 * Real.pi), diracFactor m probeEnergy θ * Real.cos θ) /
+        (⨍ θ in (0 : ℝ)..(2 * Real.pi), diracFactor m probeEnergy θ) := by
   have hmean (a b : ℝ) :
-      AngularHarmonics.circleMean (fun θ => (a + b * Real.cos θ) * Real.cos θ) = b / 2 := by
+      (⨍ θ in (0 : ℝ)..(2 * Real.pi), (a + b * Real.cos θ) * Real.cos θ) = b / 2 := by
     simpa only [zero_add, one_mul, mul_zero, mul_one] using
       AngularHarmonics.circleMean_mul_affineCosine a b 0 1
   unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient diracFactor

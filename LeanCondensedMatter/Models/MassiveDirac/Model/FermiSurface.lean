@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Integral.IntervalAverage
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Model.Kinematics
 import LeanCondensedMatter.Models.MassiveDirac.Model.Spectral
@@ -93,7 +94,7 @@ theorem radialEnergyDerivative_sq_metallicFermiRadius
 /-- Isotropic full-angle mean square of the `x` group-velocity component evaluated at the explicit
 upper-band Fermi radius. -/
 def isotropicFermiSurfaceMeanSquareVelocityX (v m fermiEnergy : ℝ) : ℝ :=
-  AngularHarmonics.circleMean (fun θ =>
+  (⨍ θ in (0 : ℝ)..(2 * Real.pi),
     (radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy) * Real.cos θ) ^ 2)
 
 /-- In the metallic-or-band-edge regime, the isotropic Fermi-surface factor is

@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Integral.IntervalAverage
 import LeanCondensedMatter.Math.Analysis.Fourier.CircleMean
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
@@ -150,8 +151,8 @@ theorem integral_fullPeriod_eq_zero_of_reflection_neg
 
 /-- The normalized quadratic cosine moment. -/
 theorem circleMean_quadraticCosine (a b c : ℝ) :
-    circleMean (fun θ => a + b * Real.cos θ + c * Real.cos θ ^ 2) = a + c / 2 := by
-  unfold circleMean
+    (⨍ θ in (0 : ℝ)..(2 * Real.pi), a + b * Real.cos θ + c * Real.cos θ ^ 2) = a + c / 2 := by
+  rw [interval_average_eq_div, sub_zero]
   repeat' rw [intervalIntegral.integral_add
     (by apply Continuous.intervalIntegrable; fun_prop)
     (by apply Continuous.intervalIntegrable; fun_prop)]
@@ -160,17 +161,17 @@ theorem circleMean_quadraticCosine (a b c : ℝ) :
 
 /-- Mean square of a Cartesian projection on the circle. -/
 theorem circleMean_mul_cos_sq (a : ℝ) :
-    circleMean (fun θ => (a * Real.cos θ) ^ 2) = a ^ 2 / 2 := by
+    (⨍ θ in (0 : ℝ)..(2 * Real.pi), (a * Real.cos θ) ^ 2) = a ^ 2 / 2 := by
   simpa only [mul_pow, zero_mul, zero_add] using circleMean_quadraticCosine 0 0 (a ^ 2)
 
 /-- The first cosine harmonic has zero mean. -/
 theorem circleMean_affineCosine (a b : ℝ) :
-    circleMean (fun θ => a + b * Real.cos θ) = a := by
+    (⨍ θ in (0 : ℝ)..(2 * Real.pi), a + b * Real.cos θ) = a := by
   simpa only [zero_mul, add_zero, zero_div] using circleMean_quadraticCosine a b 0
 
 /-- The normalized mean of a product of two affine cosine harmonics. -/
 theorem circleMean_mul_affineCosine (a b c d : ℝ) :
-    circleMean (fun θ => (a + b * Real.cos θ) * (c + d * Real.cos θ)) =
+    (⨍ θ in (0 : ℝ)..(2 * Real.pi), (a + b * Real.cos θ) * (c + d * Real.cos θ)) =
       a * c + b * d / 2 := by
   have h : (fun θ => (a + b * Real.cos θ) * (c + d * Real.cos θ)) =
       fun θ => a * c + (a * d + b * c) * Real.cos θ + b * d * Real.cos θ ^ 2 := by

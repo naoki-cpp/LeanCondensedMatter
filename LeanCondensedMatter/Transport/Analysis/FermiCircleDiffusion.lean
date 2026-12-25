@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Integral.IntervalAverage
 import LeanCondensedMatter.Math.Analysis.Fourier.CircleMean
 import LeanCondensedMatter.Transport.Analysis.FermiCircle
 
@@ -25,9 +26,9 @@ open AngularHarmonics
 
 private theorem circleCollision_uniform (r : ℝ) (f : ℝ → ℝ) (hf : Continuous f)
     (hp : Function.Periodic f (2 * Real.pi)) (φ : ℝ) :
-    circleCollision (fun _ => r) f φ = r * (circleMean f - f φ) := by
+    circleCollision (fun _ => r) f φ = r * ((⨍ θ in (0 : ℝ)..(2 * Real.pi), f θ) - f φ) := by
   rw [circleCollision_eq_gain_sub _ _ (continuous_const.intervalIntegrable _ _) hf, circleGain,
-    circleMean_const_mul, circleMean_const]
+    average_const_mul, circleMean_const]
   simp only [add_comm φ, circleMean_comp_add_right hp, mul_sub]
 
 private theorem shellDen_pos (a b θ : ℝ) (ha : 0 < a) :
@@ -37,20 +38,20 @@ private theorem shellDen_pos (a b θ : ℝ) (ha : 0 < a) :
 /-- Moment after pointwise inversion of the streaming and loss terms; `a = s + r`,
 `b = q * v`. The collision gain is treated self-consistently below. -/
 def circleStreamingMoment (a b : ℝ) : ℝ :=
-  circleMean (fun θ => Real.cos θ ^ 2 / (a ^ 2 + b ^ 2 * Real.cos θ ^ 2))
+  (⨍ θ in (0 : ℝ)..(2 * Real.pi), Real.cos θ ^ 2 / (a ^ 2 + b ^ 2 * Real.cos θ ^ 2))
 
 /-- Direct two-sided control, without removing any angular harmonics. -/
 theorem circleStreamingMoment_bounds (a b : ℝ) (ha : 0 < a) :
     1 / (2 * (a ^ 2 + b ^ 2)) ≤ circleStreamingMoment a b ∧
       circleStreamingMoment a b ≤ 1 / (2 * a ^ 2) := by
-  have hc : circleMean (fun θ => Real.cos θ ^ 2) = 1 / 2 := by
+  have hc : (⨍ θ in (0 : ℝ)..(2 * Real.pi), Real.cos θ ^ 2) = 1 / 2 := by
     simpa only [one_mul, one_pow] using circleMean_mul_cos_sq 1
   let f := fun θ : ℝ => Real.cos θ ^ 2 / (a ^ 2 + b ^ 2 * Real.cos θ ^ 2)
   have hc₂ : Continuous (fun θ : ℝ => Real.cos θ ^ 2) := Real.continuous_cos.pow 2
   have hd : Continuous (fun θ : ℝ => a ^ 2 + b ^ 2 * Real.cos θ ^ 2) :=
     continuous_const.add (continuous_const.mul hc₂)
   have hf : Continuous f := hc₂.div hd (fun θ => (shellDen_pos a b θ ha).ne')
-  change _ ≤ circleMean f ∧ circleMean f ≤ _
+  change _ ≤ (⨍ θ in (0 : ℝ)..(2 * Real.pi), f θ) ∧ (⨍ θ in (0 : ℝ)..(2 * Real.pi), f θ) ≤ _
   have h₁ := circleMean_mono (f := fun θ => (1 / (a ^ 2 + b ^ 2)) * Real.cos θ ^ 2)
     (g := f) ((continuous_const.mul hc₂).intervalIntegrable _ _)
     (hf.intervalIntegrable _ _) (fun θ _ => by
@@ -66,7 +67,7 @@ theorem circleStreamingMoment_bounds (a b : ℝ) (ha : 0 < a) :
       rw [one_div, mul_comm (a ^ 2)⁻¹, ← div_eq_mul_inv]
       exact div_le_div_of_nonneg_left (sq_nonneg _)
         (sq_pos_of_pos ha) (le_add_of_nonneg_right (mul_nonneg (sq_nonneg _) (sq_nonneg _))))
-  rw [circleMean_const_mul, hc, one_div_mul_one_div_rev] at h₁ h₂
+  rw [average_const_mul, hc, one_div_mul_one_div_rev] at h₁ h₂
   exact ⟨h₁, h₂⟩
 
 /-- Density channel of the uniformly scattering shell driven by a constant unit source
@@ -81,7 +82,8 @@ closure is imposed. The signs correspond to streaming `+i b cos θ`. -/
 theorem uniformCircleDensityResponse_realization (r s b : ℝ) (hr : 0 < r) (hs : 0 < s) :
     ∃ f g : ℝ → ℝ, Continuous f ∧ Continuous g ∧
       Function.Periodic f (2 * Real.pi) ∧ Function.Periodic g (2 * Real.pi) ∧
-      circleMean f = uniformCircleDensityResponse r s b ∧ circleMean g = 0 ∧
+      (⨍ θ in (0 : ℝ)..(2 * Real.pi), f θ) = uniformCircleDensityResponse r s b ∧
+      (⨍ θ in (0 : ℝ)..(2 * Real.pi), g θ) = 0 ∧
       (∀ θ, s * f θ - b * Real.cos θ * g θ - circleCollision (fun _ => r) f θ = 1) ∧
       (∀ θ, s * g θ + b * Real.cos θ * f θ - circleCollision (fun _ => r) g θ = 0) := by
   let a := s + r
@@ -105,28 +107,28 @@ theorem uniformCircleDensityResponse_realization (r s b : ℝ) (hr : 0 < r) (hs 
     simp [f, d, Real.cos_add_two_pi]
   have pg : Function.Periodic g (2 * Real.pi) := fun θ => by
     simp [g, d, Real.cos_add_two_pi]
-  have mf : circleMean f = M := by
+  have mf : (⨍ θ in (0 : ℝ)..(2 * Real.pi), f θ) = M := by
     rw [show f = (fun θ => ((1 + r * M) / a) *
         (1 - b ^ 2 * (Real.cos θ ^ 2 / d θ))) by
       funext θ
       dsimp [f, d]
       field_simp [hd θ, ha.ne']
       ring]
-    rw [circleMean_const_mul, circleMean_sub (f := fun _ => (1 : ℝ))
+    rw [average_const_mul, circleMean_sub (f := fun _ => (1 : ℝ))
       (g := fun θ => b ^ 2 * (Real.cos θ ^ 2 / d θ)) (continuous_const.intervalIntegrable _ _)
       ((Continuous.div (by fun_prop) df hd).intervalIntegrable _ _ |>.const_mul (b ^ 2)),
-      circleMean_const, circleMean_const_mul]
+      circleMean_const, average_const_mul]
     change (1 + r * M) / a * (1 - b ^ 2 * K) = M
     field_simp [ha.ne']
     dsimp [a]
     linear_combination -hM
-  have mg : circleMean g = 0 := by
+  have mg : (⨍ θ in (0 : ℝ)..(2 * Real.pi), g θ) = 0 := by
     have htrans := circleMean_comp_add_right pg Real.pi
     have hneg (θ : ℝ) : g (θ + Real.pi) = (-1) * g θ := by
       simp only [g, d, Real.cos_add_pi, neg_sq]
       ring
     simp_rw [hneg] at htrans
-    rw [circleMean_const_mul] at htrans
+    rw [average_const_mul] at htrans
     linarith
   refine ⟨f, g, hf, hg, pf, pg, mf, mg, ?_, ?_⟩
   · intro θ
