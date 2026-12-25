@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Integral.IntervalAverage
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Model.Kinematics
 import LeanCondensedMatter.Models.MassiveDirac.Model.Spectral
@@ -93,7 +94,7 @@ theorem radialEnergyDerivative_sq_metallicFermiRadius
 /-- Isotropic full-angle mean square of the `x` group-velocity component evaluated at the explicit
 upper-band Fermi radius. -/
 def isotropicFermiSurfaceMeanSquareVelocityX (v m fermiEnergy : ℝ) : ℝ :=
-  AngularHarmonics.circleMean (fun θ =>
+  (⨍ θ in (0 : ℝ)..(2 * Real.pi),
     (radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy) * Real.cos θ) ^ 2)
 
 /-- In the metallic-or-band-edge regime, the isotropic Fermi-surface factor is
@@ -106,7 +107,7 @@ theorem isotropicFermiSurfaceMeanSquareVelocityX_eq
     isotropicFermiSurfaceMeanSquareVelocityX v m fermiEnergy =
       v ^ 2 * (1 - m ^ 2 / fermiEnergy ^ 2) / 2 := by
   unfold isotropicFermiSurfaceMeanSquareVelocityX
-  rw [AngularHarmonics.circleMean_mul_cos_sq,
+  rw [AngularHarmonics.intervalAverage_mul_cos_sq,
     radialEnergyDerivative_sq_metallicFermiRadius v m fermiEnergy hv hmF hfermi]
 
 /-- In the strictly metallic regime `|m| < ε_F`, the isotropic Fermi-surface `v_x²` factor is
@@ -116,7 +117,7 @@ theorem isotropicFermiSurfaceMeanSquareVelocityX_pos
     (hmF : |m| < fermiEnergy) :
     0 < isotropicFermiSurfaceMeanSquareVelocityX v m fermiEnergy := by
   unfold isotropicFermiSurfaceMeanSquareVelocityX
-  rw [AngularHarmonics.circleMean_mul_cos_sq]
+  rw [AngularHarmonics.intervalAverage_mul_cos_sq]
   exact div_pos (sq_pos_of_pos (radialEnergyDerivative_pos m hv
     (metallicFermiRadius_pos v m fermiEnergy hv hmF))) (by norm_num)
 

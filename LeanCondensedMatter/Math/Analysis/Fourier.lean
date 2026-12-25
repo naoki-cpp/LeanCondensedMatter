@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Math.Analysis.Fourier.Character
 import LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid
-import LeanCondensedMatter.Math.Analysis.Fourier.CircleMean
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic
 import LeanCondensedMatter.Math.Analysis.Fourier.OscillatoryIntegral

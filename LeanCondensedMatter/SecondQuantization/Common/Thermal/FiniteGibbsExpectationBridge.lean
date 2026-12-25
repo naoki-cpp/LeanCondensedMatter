@@ -26,7 +26,7 @@ endomorphisms.  The state itself is the generic finite pure-point Gibbs density 
 noncomputable def finiteGibbsExpectation (energy : Config → ℝ) (β : ℝ) :
     (AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) →ₗ[ℂ] ℂ :=
   (eigenbasisGibbsDensityOperator
-      (finiteHilbertBasis (Config := Config)) energy β
+      (EuclideanSpace.basisFun Config ℂ).toHilbertBasis energy β
         (eigenbasisGibbsSummable_of_finite energy β)).expectation.toLinearMap.comp
     (finiteHilbertOperatorAlgEquiv (Config := Config)).toLinearMap
 
@@ -34,7 +34,7 @@ noncomputable def finiteGibbsExpectation (energy : Config → ℝ) (β : ℝ) :
 theorem finiteGibbsExpectation_id (energy : Config → ℝ) (β : ℝ) :
     finiteGibbsExpectation energy β
       (LinearMap.id : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) = 1 := by
-  let ρ := eigenbasisGibbsDensityOperator (finiteHilbertBasis (Config := Config))
+  let ρ := eigenbasisGibbsDensityOperator (EuclideanSpace.basisFun Config ℂ).toHilbertBasis
     energy β (eigenbasisGibbsSummable_of_finite energy β)
   change ρ.expectation (finiteHilbertOperatorAlgEquiv LinearMap.id) = 1
   rw [← Module.End.one_eq_id, map_one]
@@ -46,9 +46,11 @@ theorem finiteGibbsExpectation_eq_sum (energy : Config → ℝ) (β : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     finiteGibbsExpectation energy β A =
       ∑ n : Config, (eigenbasisGibbsProbability energy β n : ℂ) * matrixCoeff A n n := by
-  have h := hasSum_eigenbasisGibbsDensityOperator_expectation finiteHilbertBasis energy β
+  have h := hasSum_eigenbasisGibbsDensityOperator_expectation
+    (EuclideanSpace.basisFun Config ℂ).toHilbertBasis energy β
     (eigenbasisGibbsSummable_of_finite energy β) (finiteHilbertOperatorAlgEquiv A)
-  simpa only [finiteHilbertBasis_apply, inner_finiteHilbertOperator_basisState, tsum_fintype] using!
+  simpa only [OrthonormalBasis.coe_toHilbertBasis, ← finiteHilbertBasisState.eq_def,
+    inner_finiteHilbertOperator_basisState, tsum_fintype] using!
     h.tsum_eq.symm
 
 end

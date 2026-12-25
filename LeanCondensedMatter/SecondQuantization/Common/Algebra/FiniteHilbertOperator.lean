@@ -13,7 +13,7 @@ set_option linter.style.header false
 
 This module owns the representation-theoretic bridge from a finite algebraic Fock basis to its
 canonical Euclidean Hilbert realization. The construction is independent of any thermal state:
-it provides the finite Hilbert basis, the algebraic-to-Hilbert equivalence, and the canonical
+it uses the Euclidean coordinate basis for the algebraic-to-Hilbert equivalence and the canonical
 algebra equivalence transporting algebraic endomorphisms to bounded operators.
 Hilbert adjoints of transported operators are characterized by conjugate transposition of the
 same configuration matrices.
@@ -32,26 +32,6 @@ abbrev FiniteHilbertFock (Config : Type*) := EuclideanSpace ℂ Config
 /-- The standard occupation/configuration basis vector in the finite Hilbert Fock space. -/
 noncomputable def finiteHilbertBasisState (n : Config) : FiniteHilbertFock Config :=
   EuclideanSpace.basisFun Config ℂ n
-
-/-- The canonical coordinate orthonormal basis of the finite Hilbert Fock space. -/
-noncomputable def finiteHilbertOrthonormalBasis :
-    OrthonormalBasis Config ℂ (FiniteHilbertFock Config) :=
-  EuclideanSpace.basisFun Config ℂ
-
-/-- The canonical coordinate Hilbert basis of the finite Hilbert Fock space. -/
-noncomputable def finiteHilbertBasis :
-    HilbertBasis Config ℂ (FiniteHilbertFock Config) :=
-  (finiteHilbertOrthonormalBasis (Config := Config)).toHilbertBasis
-
-@[simp]
-theorem finiteHilbertOrthonormalBasis_apply (n : Config) :
-    finiteHilbertOrthonormalBasis (Config := Config) n = finiteHilbertBasisState n :=
-  rfl
-
-@[simp]
-theorem finiteHilbertBasis_apply (n : Config) :
-    finiteHilbertBasis (Config := Config) n = finiteHilbertBasisState n :=
-  congrFun (OrthonormalBasis.coe_toHilbertBasis (finiteHilbertOrthonormalBasis (Config := Config))) n
 
 /-- The canonical linear equivalence from algebraic Fock vectors to the finite Hilbert realization. -/
 noncomputable def finiteHilbertFockEquiv :
@@ -110,7 +90,7 @@ theorem star_finiteHilbertOperator_eq_iff_matrixCoeff
     star (finiteHilbertOperatorAlgEquiv A) = finiteHilbertOperatorAlgEquiv B ↔
       ∀ m n : Config, star (matrixCoeff A n m) = matrixCoeff B m n := by
   classical
-  let b := (finiteHilbertOrthonormalBasis (Config := Config)).toBasis
+  let b := (EuclideanSpace.basisFun Config ℂ).toBasis
   rw [ContinuousLinearMap.star_eq_adjoint, ← ContinuousLinearMap.coe_inj,
     ← (LinearMap.toMatrix b b).injective.eq_iff,
     ← ContinuousLinearMap.adjoint_toLinearMap, LinearMap.toMatrix_adjoint, ← Matrix.ext_iff]

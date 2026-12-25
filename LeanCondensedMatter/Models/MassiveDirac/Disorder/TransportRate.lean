@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Integral.IntervalAverage
 import LeanCondensedMatter.Transport.Core.ScatteringRate
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.SingleParticleRate
@@ -43,7 +44,7 @@ open QuantumTheory.Transport
 /-- Upper-band overlap factor in the single-particle Born rate. -/
 def isotropicUpperBandSingleParticleAngularWeight
     (m fermiEnergy : ℝ) : ℝ :=
-  AngularHarmonics.circleMean (diracFactor m fermiEnergy)
+  (⨍ θ in (0 : ℝ)..(2 * Real.pi), diracFactor m fermiEnergy θ)
 
 /-- The unweighted scalar-disorder overlap average is `(1 + m²/ε_F²)/2`. -/
 theorem isotropicUpperBandSingleParticleAngularWeight_eq
@@ -51,7 +52,7 @@ theorem isotropicUpperBandSingleParticleAngularWeight_eq
     isotropicUpperBandSingleParticleAngularWeight m fermiEnergy =
       (1 + m ^ 2 / fermiEnergy ^ 2) / 2 := by
   unfold isotropicUpperBandSingleParticleAngularWeight
-  exact AngularHarmonics.circleMean_affineCosine _ _
+  exact AngularHarmonics.intervalAverage_affineCosine _ _
 
 /-- The dimensionless loss weight stays positive even when the common rate vanishes. -/
 theorem isotropicUpperBandSingleParticleAngularWeight_pos (m fermiEnergy : ℝ) :
@@ -71,7 +72,7 @@ theorem isotropicUpperBandTransportAngularWeight_eq
       (1 + 3 * (m ^ 2 / fermiEnergy ^ 2)) / 4 := by
   simp only [isotropicUpperBandTransportAngularWeight, circleHarmonicRate, Int.cast_one,
     one_mul, diracFactor]
-  have hc := AngularHarmonics.circleMean_mul_affineCosine
+  have hc := AngularHarmonics.intervalAverage_mul_affineCosine
     ((1 + m ^ 2 / fermiEnergy ^ 2) / 2) ((1 - m ^ 2 / fermiEnergy ^ 2) / 2) 1 (-1)
   simp only [neg_one_mul, ← sub_eq_add_neg] at hc
   rw [hc]

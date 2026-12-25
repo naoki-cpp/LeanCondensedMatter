@@ -1,5 +1,6 @@
+import Mathlib.MeasureTheory.Integral.IntervalAverage
 import LeanCondensedMatter.Math.Analysis.Fourier.Character
-import LeanCondensedMatter.Math.Analysis.Fourier.CircleMean
+import LeanCondensedMatter.Math.Analysis.Calculus.IntervalAverage
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import Mathlib.MeasureTheory.Integral.Prod
@@ -30,22 +31,22 @@ open scoped Interval
 written using the relative outgoing angle. Physical observables and kernels
 are periodic; the formula itself is defined on real-angle representatives. -/
 def circleCollision (W f : ℝ → ℝ) (φ : ℝ) : ℝ :=
-  AngularHarmonics.circleMean (fun θ => W θ * (f (φ + θ) - f φ))
+  (⨍ θ in (0 : ℝ)..(2 * Real.pi), W θ * (f (φ + θ) - f φ))
 
 /-- Unnormalized angular gain action of the same differential scattering
 kernel as `circleCollision`. The total loss rate is the circle mean of
 the kernel. -/
 def circleGain (W f : ℝ → ℝ) (φ : ℝ) : ℝ :=
-  AngularHarmonics.circleMean (fun θ => W θ * f (φ + θ))
+  (⨍ θ in (0 : ℝ)..(2 * Real.pi), W θ * f (φ + θ))
 
 /-- The gain and loss terms have the same angular measure and kernel. -/
 theorem circleCollision_eq_gain_sub
     (W f : ℝ → ℝ) (hW : IntervalIntegrable W volume 0 (2 * Real.pi)) (hf : Continuous f) (φ : ℝ) :
     circleCollision W f φ =
-      circleGain W f φ - AngularHarmonics.circleMean W * f φ := by
+      circleGain W f φ - (⨍ θ in (0 : ℝ)..(2 * Real.pi), W θ) * f φ := by
   simp only [circleCollision, circleGain, mul_sub, mul_comm _ (f φ)]
-  rw [AngularHarmonics.circleMean_sub (f := fun θ => W θ * f (φ + θ))
-    (hW.mul_continuousOn (by fun_prop)) (hW.const_mul (f φ)), AngularHarmonics.circleMean_const_mul]
+  rw [setAverage_fun_sub (f := fun θ => W θ * f (φ + θ))
+    (hW.mul_continuousOn (by fun_prop)).def' (hW.const_mul (f φ)).def', average_const_mul]
 
 /-- At nonzero total scattering rate, the stationary shell collision equation
 is equivalent to a fixed-point equation for the normalized angular gain.
@@ -54,90 +55,91 @@ retarded-advanced rung requires a separate shell-limit theorem. The source
 and response are arbitrary continuous angular profiles, not just first harmonics. -/
 theorem circleCollision_eq_neg_source_iff_gain_fixedPoint
     (W f source : ℝ → ℝ) (hW : Continuous W) (hf : Continuous f)
-    (htotal : AngularHarmonics.circleMean W ≠ 0) (φ : ℝ) :
+    (htotal : (⨍ θ in (0 : ℝ)..(2 * Real.pi), W θ) ≠ 0) (φ : ℝ) :
     circleCollision W f φ = -source φ ↔
-      f φ = (source φ + circleGain W f φ) / AngularHarmonics.circleMean W := by
+      f φ = (source φ + circleGain W f φ) / (⨍ θ in (0 : ℝ)..(2 * Real.pi), W θ) := by
   rw [circleCollision_eq_gain_sub W f (hW.intervalIntegrable _ _) hf φ, eq_div_iff htotal]
-  rw [mul_comm (f φ) (AngularHarmonics.circleMean W)]
+  rw [mul_comm (f φ) ((⨍ θ in (0 : ℝ)..(2 * Real.pi), W θ))]
   constructor <;> intro h <;> linarith
 
 /-- Constants are in the kernel, including at nonzero total scattering rate. -/
 theorem circleCollision_const (W : ℝ → ℝ) (c φ : ℝ) :
     circleCollision W (fun _ => c) φ = 0 := by
-  simp [circleCollision, AngularHarmonics.circleMean]
+  simp [circleCollision]
 
 /-- The mean of the angular collision output vanishes. This uses translation
 invariance of the full-circle measure, not evenness of the kernel. -/
-theorem circleMean_circleCollision_eq_zero
+theorem intervalAverage_circleCollision_eq_zero
     (W f : ℝ → ℝ) (hW : Continuous W) (hf : Continuous f)
     (hperiod : Function.Periodic f (2 * Real.pi)) :
-    AngularHarmonics.circleMean (circleCollision W f) = 0 := by
-  change AngularHarmonics.circleMean (fun φ =>
-    AngularHarmonics.circleMean (fun θ => W θ * (f (φ + θ) - f φ))) = 0
-  rw [AngularHarmonics.circleMean_swap _ (by unfold Function.uncurry; fun_prop)]
-  have hθ (θ : ℝ) : AngularHarmonics.circleMean (fun φ => W θ * (f (φ + θ) - f φ)) = 0 := by
-    rw [AngularHarmonics.circleMean_const_mul,
-      AngularHarmonics.circleMean_translate_sub_eq_zero hf hperiod θ, mul_zero]
-  simp_rw [hθ, AngularHarmonics.circleMean_const]
+    (⨍ φ in (0 : ℝ)..(2 * Real.pi), circleCollision W f φ) = 0 := by
+  change (⨍ φ in (0 : ℝ)..(2 * Real.pi),
+    (⨍ θ in (0 : ℝ)..(2 * Real.pi), W θ * (f (φ + θ) - f φ))) = 0
+  rw [intervalAverage_swap _ (by unfold Function.uncurry; fun_prop)]
+  have hθ (θ : ℝ) : (⨍ φ in (0 : ℝ)..(2 * Real.pi), W θ * (f (φ + θ) - f φ)) = 0 := by
+    rw [average_const_mul,
+      hperiod.intervalAverage_translate_sub_eq_zero hf θ, mul_zero]
+  simp_rw [hθ, average_zero]
 
 /-- The collision has a negative quadratic form. Periodicity of the profile
 makes the two translated square terms cancel after averaging, so this identity
 does not need reflection symmetry of the angular kernel. -/
-theorem circleMean_mul_circleCollision_eq
+theorem intervalAverage_mul_circleCollision_eq
     (W f : ℝ → ℝ) (hW : Continuous W) (hf : Continuous f)
     (hperiod : Function.Periodic f (2 * Real.pi)) :
-    AngularHarmonics.circleMean (fun φ => f φ * circleCollision W f φ) =
-      -(1 / 2 : ℝ) * AngularHarmonics.circleMean (fun θ => W θ *
-        AngularHarmonics.circleMean (fun φ => (f (φ + θ) - f φ) ^ 2)) := by
-  conv_lhs => simp only [circleCollision, ← AngularHarmonics.circleMean_const_mul]
-  rw [AngularHarmonics.circleMean_swap _ (by unfold Function.uncurry; fun_prop)]
+    (⨍ φ in (0 : ℝ)..(2 * Real.pi), f φ * circleCollision W f φ) =
+      -(1 / 2 : ℝ) * (⨍ θ in (0 : ℝ)..(2 * Real.pi), W θ *
+        (⨍ φ in (0 : ℝ)..(2 * Real.pi), (f (φ + θ) - f φ) ^ 2)) := by
+  conv_lhs => simp only [circleCollision, ← average_const_mul]
+  rw [intervalAverage_swap _ (by unfold Function.uncurry; fun_prop)]
   have hθ (θ : ℝ) :
-      AngularHarmonics.circleMean (fun φ => f φ * (W θ * (f (φ + θ) - f φ))) =
-      -(1 / 2 : ℝ) * (W θ * AngularHarmonics.circleMean (fun φ => (f (φ + θ) - f φ) ^ 2)) := by
+      (⨍ φ in (0 : ℝ)..(2 * Real.pi), f φ * (W θ * (f (φ + θ) - f φ))) =
+      -(1 / 2 : ℝ) * (W θ * (⨍ φ in (0 : ℝ)..(2 * Real.pi), (f (φ + θ) - f φ) ^ 2)) := by
     have hpoint (x y : ℝ) :
         x * (W θ * (y - x)) = (W θ / 2) * ((y ^ 2 - x ^ 2) - (y - x) ^ 2) := by
       ring
     simp_rw [hpoint]
-    rw [AngularHarmonics.circleMean_const_mul, AngularHarmonics.circleMean_sub
+    rw [average_const_mul, setAverage_fun_sub
       (f := fun φ => f (φ + θ) ^ 2 - f φ ^ 2) (g := fun φ => (f (φ + θ) - f φ) ^ 2)
-      (by apply Continuous.intervalIntegrable; fun_prop)
-      (by apply Continuous.intervalIntegrable; fun_prop),
-      AngularHarmonics.circleMean_translate_sub_eq_zero (f := fun x => f x ^ 2)
-        (by fun_prop) (fun x => congrArg (fun y : ℝ => y ^ 2) (hperiod x)) θ]
+      (by apply Continuous.integrableOn_uIoc; fun_prop)
+      (by apply Continuous.integrableOn_uIoc; fun_prop),
+      Function.Periodic.intervalAverage_translate_sub_eq_zero (f := fun x => f x ^ 2)
+        (fun x => congrArg (fun y : ℝ => y ^ 2) (hperiod x)) (by fun_prop) θ]
     ring
   simp_rw [hθ]
-  exact AngularHarmonics.circleMean_const_mul _ _
+  exact average_const_mul _ _ _
 
 /-- For a nonnegative kernel, the collision cannot increase the quadratic
 angular occupation functional. -/
-theorem circleMean_mul_circleCollision_nonpos
+theorem intervalAverage_mul_circleCollision_nonpos
     (W f : ℝ → ℝ) (hW : Continuous W) (hf : Continuous f)
     (hperiod : Function.Periodic f (2 * Real.pi))
     (hW₀ : ∀ θ ∈ Set.Icc 0 (2 * Real.pi), 0 ≤ W θ) :
-    AngularHarmonics.circleMean (fun φ => f φ * circleCollision W f φ) ≤ 0 := by
-  rw [circleMean_mul_circleCollision_eq W f hW hf hperiod]
+    (⨍ φ in (0 : ℝ)..(2 * Real.pi), f φ * circleCollision W f φ) ≤ 0 := by
+  rw [intervalAverage_mul_circleCollision_eq W f hW hf hperiod]
   have hmean {g : ℝ → ℝ} (hg : ∀ θ ∈ Set.Icc 0 (2 * Real.pi), 0 ≤ g θ) :
-      0 ≤ AngularHarmonics.circleMean g :=
-    div_nonneg (intervalIntegral.integral_nonneg (by positivity) hg) (by positivity)
+      0 ≤ (⨍ θ in (0 : ℝ)..(2 * Real.pi), g θ) := by
+    rw [interval_average_eq_div, sub_zero]
+    exact div_nonneg (intervalIntegral.integral_nonneg (by positivity) hg) (by positivity)
   exact mul_nonpos_of_nonpos_of_nonneg (by norm_num)
     (hmean fun θ hθ => mul_nonneg (hW₀ θ hθ) (hmean fun _ _ => sq_nonneg _))
 
 /-- The loss rate of an integer angular harmonic. The zero harmonic has zero
 rate; the first harmonic is the transport rate. -/
 def circleHarmonicRate (W : ℝ → ℝ) (n : ℤ) : ℝ :=
-  AngularHarmonics.circleMean (fun θ => W θ * (1 - Real.cos ((n : ℝ) * θ)))
+  (⨍ θ in (0 : ℝ)..(2 * Real.pi), W θ * (1 - Real.cos ((n : ℝ) * θ)))
 
 /-- The density mode is conserved, independent of the total angular loss rate. -/
 @[simp] theorem circleHarmonicRate_zero (W : ℝ → ℝ) :
     circleHarmonicRate W 0 = 0 := by
-  simp [circleHarmonicRate, AngularHarmonics.circleMean]
+  simp [circleHarmonicRate]
 
 /-- A nonnegative differential scattering kernel has nonnegative harmonic
 loss rates. This uses no reflection assumption. -/
 theorem circleHarmonicRate_nonneg (W : ℝ → ℝ) (n : ℤ)
     (hW : ∀ θ ∈ Set.Icc 0 (2 * Real.pi), 0 ≤ W θ) :
     0 ≤ circleHarmonicRate W n := by
-  unfold circleHarmonicRate AngularHarmonics.circleMean
+  rw [circleHarmonicRate, interval_average_eq_div, sub_zero]
   exact div_nonneg
     (intervalIntegral.integral_nonneg (by positivity) (fun θ hθ =>
       mul_nonneg (hW θ hθ) (sub_nonneg.mpr (Real.cos_le_one _))))
@@ -153,8 +155,8 @@ theorem circleCollision_fourier (W : ℝ → ℝ) (hW : IntervalIntegrable W vol
           fourier n (φ : AddCircle (2 * Real.pi))) := by
   rw [circleCollision_eq_gain_sub W _ hW (by simp only [AngularHarmonics.fourier_two_pi_apply]; fun_prop),
     circleGain,
-    AngularHarmonics.circleMean_mul_fourier_translate W hW, sub_mul, map_sub,
-    ← AngularHarmonics.circleMean_eq_fourierCoeffOn_zero, ← Complex.real_smul,
+    AngularHarmonics.intervalAverage_mul_fourier_translate W hW, sub_mul, map_sub,
+    ← AngularHarmonics.intervalAverage_eq_fourierCoeffOn_zero, ← Complex.real_smul,
     map_smul, smul_eq_mul]
 
 /-- The relaxation rate is the real part of the loss-minus-gain multiplier.
@@ -168,7 +170,7 @@ theorem circleHarmonicRate_eq_fourierCoeffOn (W : ℝ → ℝ) (hW : IntervalInt
   simp only [circleCollision, zero_add, AddCircle.coe_zero, fourier_eval_zero, mul_one,
     AngularHarmonics.fourier_two_pi_apply, Complex.reCLM_apply, Complex.one_re] at h
   rw [← h]
-  simp only [circleHarmonicRate, AngularHarmonics.circleMean, Complex.exp_ofReal_mul_I_re,
+  simp only [circleHarmonicRate, interval_average_eq_div, sub_zero, Complex.exp_ofReal_mul_I_re,
     show ∀ x : ℝ, 1 - x = -(x - 1) from fun x => (neg_sub x 1).symm,
     mul_neg, intervalIntegral.integral_neg, neg_div]
 
@@ -185,7 +187,7 @@ theorem circleCollision_harmonic (W : ℝ → ℝ) (hW : IntervalIntegrable W vo
     simp only [circleCollision, zero_add, AddCircle.coe_zero, fourier_eval_zero, mul_one,
       AngularHarmonics.fourier_two_pi_apply, Complex.imCLM_apply, Complex.one_im, sub_zero,
       Complex.exp_ofReal_mul_I_im] at h
-    rw [← h, AngularHarmonics.circleMean, AngularHarmonics.integral_fullPeriod_eq_zero_of_reflection_neg, zero_div]
+    rw [← h, interval_average_eq_div, sub_zero, AngularHarmonics.integral_fullPeriod_eq_zero_of_reflection_neg, zero_div]
     intro θ
     simp only [hsym θ, mul_sub, Real.sin_int_mul_two_pi_sub, mul_neg]
   have hmul : fourierCoeffOn Real.two_pi_pos K (-n) - fourierCoeffOn Real.two_pi_pos K 0 =
@@ -226,12 +228,11 @@ The normalized angular mean supplies the factor `speed² / 2`. This is
 a shell kinetic calculation, not a microscopic Kubo limit. -/
 theorem circle_electricField_current_eq
     (charge field densityOfStates speed : ℝ) (τ : PositiveTransportLifetime) :
-    charge * densityOfStates * AngularHarmonics.circleMean
-      (fun θ => (speed * Real.cos θ) *
+    charge * densityOfStates * (⨍ θ in (0 : ℝ)..(2 * Real.pi), (speed * Real.cos θ) *
         ((charge * field * speed * τ.lifetime) * Real.cos θ)) =
       field * fermiSurfaceRelaxationTimeConductivity charge densityOfStates
         (speed ^ 2 / 2) τ := by
-  have h := AngularHarmonics.circleMean_mul_affineCosine
+  have h := AngularHarmonics.intervalAverage_mul_affineCosine
     0 speed 0 (charge * field * speed * τ.lifetime)
   simp only [zero_add, zero_mul] at h
   rw [h]
