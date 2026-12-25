@@ -386,7 +386,7 @@ Check that swapping the axes flips both signs on a lattice model with
   of two Born insertions and the second iterate of the finite RA ladder.
   For self-adjoint local insertions and currents, separation-dependent internal matrix
   blocks identify the three mixed-branch crossed terms with X and Ψ; the source block
-  is `R Y A`, whereas the measured block is `A X R`. On a [finite Fourier lattice](../../LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean)
+  is `R Y A`, whereas the measured block is `A X R`. On a [finite Fourier lattice](../../LeanCondensedMatter/Transport/Disorder/FiniteSiteFourier.lean)
   these blocks are normalized inverse Fourier sums of the two distinct momentum products;
   the unrestricted pair sum carries one factor of the site count per displacement. Below Nyquist,
   the [zero-padded square torus](../../LeanCondensedMatter/Transport/Analysis/MomentumGrid.lean)

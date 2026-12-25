@@ -573,6 +573,7 @@
     "Transport.Streda.TraceRepresentation",
     "Transport.Disorder.Finite",
     "Transport.Disorder.FiniteSiteTrace",
+    "Transport.Disorder.FiniteSiteFourier",
     "Models.MassiveDirac.Streda.FiniteSiteHallComparison",
     "Models.MassiveDirac.Streda.BornLadder.DisorderComparison",
     "Models.MassiveDirac.Streda.FiniteFourierHallComparison"
