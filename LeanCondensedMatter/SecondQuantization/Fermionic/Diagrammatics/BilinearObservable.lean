@@ -438,7 +438,7 @@ theorem weightedPairedSourceDysonCoefficient_mul_partition_eq_trace
     have hcut := intervalIntegral.stableEventOrder_prod_two_eq_cut
       (Common.twoPointExternalTimes τ τ') horder σ hσ ext vertex
     change X = _ at hcut
-    rw [hcut]
+    rw [hcut, Common.twoPointExternalTimes_zero, Common.twoPointExternalTimes_one]
     simp only [map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
       Function.comp_def, vertex, map_neg, Common.continuousInteractionPicture, ext,
       ite_eq_left (show (0 : Fin 2) = 0 from rfl), ite_eq_right (show (1 : Fin 2) ≠ 0 by decide),
@@ -513,7 +513,7 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
     have hcut := intervalIntegral.stableEventOrder_prod_two_eq_cut
       (Common.twoPointExternalTimes τ τ) le_rfl σ hσ ext vertex
     change X = _ at hcut
-    rw [hcut]
+    rw [hcut, Common.twoPointExternalTimes_zero, Common.twoPointExternalTimes_one]
     have hA : ext 0 * ext 1 = Common.interactionPicture energy A τ := by
       change externalFieldOperator δ τ (labels 0) * externalFieldOperator δ τ (labels 1) =
         Common.heisenbergEvolve energy τ A
