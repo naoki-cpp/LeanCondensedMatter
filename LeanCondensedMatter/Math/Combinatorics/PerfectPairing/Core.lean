@@ -16,9 +16,8 @@ subsequences and their variants*, https://math.mit.edu/~rstan/papers/ids.pdf).
 crossings and recursive finite combinatorics. Normalized pairs are available on any finite
 linear order.
 
-Mathlib supplies finite permutations but no naturally suitable bundled fixed-point-free involution
-for this use. The finite specialization enumerates permutations of `Fin (2 * n)` and filters the
-valid ones, while the generic bundle remains independent of finiteness and ordering.
+The subtype inherits decidable equality and finite enumeration from permutations when the
+ambient type is finite with decidable equality. The definition needs neither finiteness nor order.
 
 Pairings can be transported along arbitrary equivalences and assembled over disjoint sums.
 Order-dependent quantities must be recomputed after arbitrary transport.
@@ -41,117 +40,77 @@ instance decidableIsPairing {α : Type*} [Fintype α] [DecidableEq α]
     (∀ i, partner (partner i) = i) ∧ ∀ i, partner i ≠ i))
 
 /-- A perfect pairing on an arbitrary type: a fixed-point-free involutive permutation. -/
-structure PairingOn (α : Type*) where
-  /-- The fixed-point-free involution sending each element to its paired partner. -/
-  partner : Equiv.Perm α
-  partner_involutive : Function.Involutive partner
-  partner_ne : ∀ i, partner i ≠ i
+abbrev PairingOn (α : Type*) := {σ : Equiv.Perm α // IsPairing σ}
 
 /-- A perfect pairing of the ordered positions `Fin (2 * n)`. The finite specialization supports first-pair recursion and position-indexed permutation signs. -/
 abbrev Pairing (n : ℕ) := PairingOn (Fin (2 * n))
 
-/-- The internal equivalence used to enumerate finite `PairingOn` values through permutations. -/
-private def pairingOnEquivSubtype (α : Type*) :
-    PairingOn α ≃ {partner : Equiv.Perm α // IsPairing partner} where
-  toFun pairing :=
-    ⟨pairing.partner, pairing.partner_involutive, pairing.partner_ne⟩
-  invFun pairing :=
-    { partner := pairing.1
-      partner_involutive := pairing.2.1
-      partner_ne := pairing.2.2 }
-  left_inv pairing := by
-    cases pairing
-    rfl
-  right_inv pairing := Subtype.ext rfl
-
-instance {α : Type*} [Fintype α] [DecidableEq α] : Fintype (PairingOn α) :=
-  Fintype.ofEquiv {partner : Equiv.Perm α // IsPairing partner}
-    (pairingOnEquivSubtype α).symm
-
-instance {α : Type*} [Fintype α] [DecidableEq α] : DecidableEq (PairingOn α) :=
-  Equiv.decidableEq (pairingOnEquivSubtype α)
-
-@[ext]
-theorem PairingOn.ext {α : Type*} {left right : PairingOn α}
-    (h : left.partner = right.partner) : left = right := by
-  cases left
-  cases right
-  cases h
-  rfl
-
 @[simp]
 theorem PairingOn.partner_partner {α : Type*} (pairing : PairingOn α) (i : α) :
-    pairing.partner (pairing.partner i) = i :=
-  pairing.partner_involutive i
-
-/-- Construct a pairing bundle from an internally checked fixed-point-free involution. -/
-def PairingOn.ofPartner {α : Type*} (partner : Equiv.Perm α) (hpartner : IsPairing partner) :
-    PairingOn α where
-  partner := partner
-  partner_involutive := hpartner.1
-  partner_ne := hpartner.2
+    pairing.val (pairing.val i) = i :=
+  pairing.property.1 i
 
 /-- Pair corresponding elements of two copies of an arbitrary type. -/
 def PairingOn.sumSwap (α : Type*) : PairingOn (α ⊕ α) :=
-  PairingOn.ofPartner (Equiv.sumComm α α) (by
+  ⟨Equiv.sumComm α α, by
     constructor
     · rintro (i | i) <;> rfl
-    · rintro (i | i) <;> simp)
+    · rintro (i | i) <;> simp⟩
 
 /-- The disjoint sum of two pairings. -/
 def PairingOn.sumCongr {α β : Type*} (left : PairingOn α) (right : PairingOn β) :
     PairingOn (α ⊕ β) :=
-  PairingOn.ofPartner (Equiv.sumCongr left.partner right.partner) (by
+  ⟨Equiv.sumCongr left.val right.val, by
     constructor
     · rintro (x | x) <;> simp [left.partner_partner, right.partner_partner]
-    · rintro (x | x) <;> simp [left.partner_ne, right.partner_ne])
+    · rintro (x | x) <;> simp [left.property.2, right.property.2]⟩
 
 @[simp]
 theorem PairingOn.sumCongr_partner_inl {α β : Type*}
     (left : PairingOn α) (right : PairingOn β) (x : α) :
-    (left.sumCongr right).partner (Sum.inl x) = Sum.inl (left.partner x) := by
+    (left.sumCongr right).val (Sum.inl x) = Sum.inl (left.val x) := by
   rfl
 
 @[simp]
 theorem PairingOn.sumCongr_partner_inr {α β : Type*}
     (left : PairingOn α) (right : PairingOn β) (x : β) :
-    (left.sumCongr right).partner (Sum.inr x) = Sum.inr (right.partner x) := by
+    (left.sumCongr right).val (Sum.inr x) = Sum.inr (right.val x) := by
   rfl
 
 /-- The dependent sum of a family of pairings. -/
 def PairingOn.sigmaCongrRight {ι : Type*} {β : ι → Type*}
     (F : ∀ i, PairingOn (β i)) : PairingOn (Σ i, β i) :=
-  PairingOn.ofPartner (Equiv.sigmaCongrRight fun i => (F i).partner) (by
+  ⟨Equiv.sigmaCongrRight fun i => (F i).val, by
     constructor
     · rintro ⟨i, x⟩
-      simp [(F i).partner_involutive x]
+      simp [(F i).property.1 x]
     · rintro ⟨i, x⟩
       simp only [Equiv.sigmaCongrRight_apply, ne_eq, Sigma.mk.injEq, heq_eq_eq, true_and]
-      exact (F i).partner_ne x)
+      exact (F i).property.2 x⟩
 
 @[simp]
 theorem PairingOn.sigmaCongrRight_partner {ι : Type*} {β : ι → Type*}
     (F : ∀ i, PairingOn (β i)) (i : ι) (x : β i) :
-    (PairingOn.sigmaCongrRight F).partner ⟨i, x⟩ = ⟨i, (F i).partner x⟩ := by
+    (PairingOn.sigmaCongrRight F).val ⟨i, x⟩ = ⟨i, (F i).val x⟩ := by
   rfl
 
 /-- Transport a pairing along an ambient equivalence `e`, where `e` maps new positions to old
 positions. -/
 def PairingOn.transport {α β : Type*} (P : PairingOn β) (e : α ≃ β) : PairingOn α :=
-  PairingOn.ofPartner (e.symm.permCongr P.partner) (by
+  ⟨e.symm.permCongr P.val, by
     constructor
     · intro x
-      simp [Equiv.permCongr_apply, P.partner_involutive (e x)]
+      simp [Equiv.permCongr_apply, P.property.1 (e x)]
     · intro x hx
       rw [Equiv.permCongr_apply] at hx
-      apply P.partner_ne (e x)
+      apply P.property.2 (e x)
       apply e.symm.injective
-      simpa using hx)
+      simpa using hx⟩
 
 @[simp]
 theorem PairingOn.transport_partner {α β : Type*} (P : PairingOn β)
     (e : α ≃ β) (i : α) :
-    (P.transport e).partner i = e.symm (P.partner (e i)) := by
+    (P.transport e).val i = e.symm (P.val (e i)) := by
   rfl
 
 /-- Casting a pair count is transport along the induced equality of flattened positions. -/
@@ -198,10 +157,10 @@ theorem PairingOn.sigmaCongrRight_injective {ι : Type*} {β : ι → Type*} :
     Function.Injective (PairingOn.sigmaCongrRight (β := β)) := by
   intro P Q h
   funext i
-  apply PairingOn.ext
+  apply Subtype.ext
   apply Equiv.ext
   intro p
-  have hp := congrArg (fun R : PairingOn (Σ j, β j) => R.partner ⟨i, p⟩) h
+  have hp := congrArg (fun R : PairingOn (Σ j, β j) => R.val ⟨i, p⟩) h
   simpa only [PairingOn.sigmaCongrRight_partner, Sigma.mk.injEq, heq_eq_eq, true_and] using hp
 
 /-- After reindexing an independent pairing, the partner of a local
@@ -209,8 +168,8 @@ endpoint is the corresponding reindexed local partner. -/
 theorem PairingOn.sigmaCongrRight_transport_partner
     {α ι : Type*} {β : ι → Type*}
     (P : ∀ i, PairingOn (β i)) (e : α ≃ (Σ i, β i)) (i : ι) (p : β i) :
-    ((PairingOn.sigmaCongrRight P).transport e).partner (e.symm ⟨i, p⟩) =
-      e.symm ⟨i, (P i).partner p⟩ := by
+    ((PairingOn.sigmaCongrRight P).transport e).val (e.symm ⟨i, p⟩) =
+      e.symm ⟨i, (P i).val p⟩ := by
   rw [PairingOn.transport_partner, Equiv.apply_symm_apply, PairingOn.sigmaCongrRight_partner]
 
 /-- Transporting independent fiber pairings to an ambient type preserves the fiber index
@@ -218,20 +177,20 @@ of each partner. -/
 theorem PairingOn.sigmaCongrRight_transport_partner_fst
     {α ι : Type*} {β : ι → Type*}
     (P : ∀ i, PairingOn (β i)) (e : α ≃ (Σ i, β i)) (x : α) :
-    (e (((PairingOn.sigmaCongrRight P).transport e).partner x)).1 = (e x).1 := by
+    (e (((PairingOn.sigmaCongrRight P).transport e).val x)).1 = (e x).1 := by
   rw [PairingOn.transport_partner, Equiv.apply_symm_apply]
   rfl
 
 /-- The normalized ordered pairs `(i, partner i)` with `i < partner i`, one per partner orbit. -/
 def PairingOn.pairs {α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α) :
     Finset (α × α) :=
-  ((Finset.univ : Finset α).filter fun i => i < pairing.partner i).image fun i =>
-    (i, pairing.partner i)
+  ((Finset.univ : Finset α).filter fun i => i < pairing.val i).image fun i =>
+    (i, pairing.val i)
 
 /-- Membership in `pairs` is characterized entirely through the stable `partner` interface. -/
 theorem PairingOn.mem_pairs_iff {α : Type*} [Fintype α] [LinearOrder α]
     (pairing : PairingOn α) (i j : α) :
-    (i, j) ∈ pairing.pairs ↔ i < j ∧ pairing.partner i = j := by
+    (i, j) ∈ pairing.pairs ↔ i < j ∧ pairing.val i = j := by
   simp only [PairingOn.pairs, Finset.mem_image, Finset.mem_filter, Finset.mem_univ,
     true_and, Prod.mk.injEq]
   constructor
@@ -246,7 +205,7 @@ theorem PairingOn.mem_pairs_map_iff {α β : Type*}
     [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β]
     (small : PairingOn α) (big : PairingOn β)
     (e : α ↪o β)
-    (hpartner : ∀ i, big.partner (e i) = e (small.partner i))
+    (hpartner : ∀ i, big.val (e i) = e (small.val i))
     (a b : α) :
     (e a, e b) ∈ big.pairs ↔ (a, b) ∈ small.pairs := by
   rw [PairingOn.mem_pairs_iff, PairingOn.mem_pairs_iff, e.lt_iff_lt, hpartner,
@@ -269,12 +228,12 @@ def PairingOn.evaluation {R α : Type*} [CommMonoid R] [Fintype α] [LinearOrder
 /-- The pair containing position `0`, i.e. `(0, partner 0)`. -/
 def Pairing.firstPair {n : ℕ} (pairing : Pairing (n + 1)) :
     Fin (2 * (n + 1)) × Fin (2 * (n + 1)) :=
-  (0, pairing.partner 0)
+  (0, pairing.val 0)
 
 theorem Pairing.firstPair_mem_pairs {n : ℕ} (pairing : Pairing (n + 1)) :
     pairing.firstPair ∈ pairing.pairs := by
-  apply (pairing.mem_pairs_iff 0 (pairing.partner 0)).2
-  exact ⟨lt_of_le_of_ne (Fin.zero_le _) (Ne.symm (pairing.partner_ne 0)), rfl⟩
+  apply (pairing.mem_pairs_iff 0 (pairing.val 0)).2
+  exact ⟨lt_of_le_of_ne (Fin.zero_le _) (Ne.symm (pairing.property.2 0)), rfl⟩
 
 section PairEndpoints
 
@@ -322,12 +281,12 @@ noncomputable def PairingOn.pairEndpointEquiv {α : Type*} [Fintype α] [LinearO
     (pairing : PairingOn α) : pairing.NormalizedPair × Fin 2 ≃ α := by
   classical
   let inverse : α → pairing.NormalizedPair × Fin 2 := fun i => by
-    by_cases h : i < pairing.partner i
-    · exact (⟨(i, pairing.partner i),
-        (pairing.mem_pairs_iff i (pairing.partner i)).2 ⟨h, rfl⟩⟩, 0)
-    · exact (⟨(pairing.partner i, i),
-        (pairing.mem_pairs_iff (pairing.partner i) i).2
-          ⟨lt_of_le_of_ne (le_of_not_gt h) (pairing.partner_ne i),
+    by_cases h : i < pairing.val i
+    · exact (⟨(i, pairing.val i),
+        (pairing.mem_pairs_iff i (pairing.val i)).2 ⟨h, rfl⟩⟩, 0)
+    · exact (⟨(pairing.val i, i),
+        (pairing.mem_pairs_iff (pairing.val i) i).2
+          ⟨lt_of_le_of_ne (le_of_not_gt h) (pairing.property.2 i),
             pairing.partner_partner i⟩⟩, 1)
   refine
     { toFun := fun x => pairEndpointAt x.1.1 x.2
@@ -338,7 +297,7 @@ noncomputable def PairingOn.pairEndpointEquiv {α : Type*} [Fintype α] [LinearO
     obtain ⟨hlt, rfl⟩ := (pairing.mem_pairs_iff a b).1 hab
     fin_cases k <;> simp [inverse, pairEndpointAt, hlt, hlt.not_gt]
   · intro i
-    by_cases h : i < pairing.partner i <;> simp [inverse, pairEndpointAt, h]
+    by_cases h : i < pairing.val i <;> simp [inverse, pairEndpointAt, h]
 
 @[simp]
 theorem PairingOn.pairEndpointEquiv_apply {α : Type*} [Fintype α] [LinearOrder α]
@@ -350,8 +309,8 @@ theorem PairingOn.pairEndpointEquiv_apply {α : Type*} [Fintype α] [LinearOrder
 private theorem PairingOn.pairEndpointEquiv_symm_pair
     {α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α) (x : α) :
     (pairing.pairEndpointEquiv.symm x).1.1 =
-      if x < pairing.partner x then (x, pairing.partner x) else (pairing.partner x, x) := by
-  by_cases h : x < pairing.partner x <;> simp [PairingOn.pairEndpointEquiv, h]
+      if x < pairing.val x then (x, pairing.val x) else (pairing.val x, x) := by
+  by_cases h : x < pairing.val x <;> simp [PairingOn.pairEndpointEquiv, h]
 
 /-- Transport an abstract family of paired endpoint fibers to the normalized pairs of `pairing`.
 
@@ -362,7 +321,7 @@ noncomputable def PairingOn.normalizedPairEquivOfEndpointEquiv
     {A α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α)
     (E : A × Fin 2 ≃ α)
     (hpartner : ∀ a : A,
-      pairing.partner (E (a, 0)) = E (a, 1)) :
+      pairing.val (E (a, 0)) = E (a, 1)) :
     A ≃ pairing.NormalizedPair := by
   refine {
     toFun := fun a => (pairing.pairEndpointEquiv.symm (E (a, 0))).1
@@ -385,7 +344,7 @@ noncomputable def PairingOn.normalizedPairEquivOfEndpointEquiv
       have hfirst : E (a, 0) = pr.1.2 := by
         simpa only [pairing.partner_partner, hk,
           ((pairing.mem_pairs_iff pr.1.1 pr.1.2).1 pr.2).2] using
-          congrArg pairing.partner (hpartner a)
+          congrArg pairing.val (hpartner a)
       rw [hfirst]
       exact congrArg Prod.fst (pairing.pairEndpointEquiv.left_inv (pr, 1))
 
@@ -394,7 +353,7 @@ each pair: the presentation need not preserve order or use a symmetric kernel. -
 theorem PairingOn.normalizedPairEquivOfEndpointEquiv_apply
     {A α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α)
     (E : A × Fin 2 ≃ α)
-    (hpartner : ∀ a : A, pairing.partner (E (a, 0)) = E (a, 1)) (a : A) :
+    (hpartner : ∀ a : A, pairing.val (E (a, 0)) = E (a, 1)) (a : A) :
     (pairing.normalizedPairEquivOfEndpointEquiv E hpartner a).1 =
       if E (a, 0) < E (a, 1) then (E (a, 0), E (a, 1)) else (E (a, 1), E (a, 0)) := by
   have h := pairing.pairEndpointEquiv_symm_pair (E (a, 0))
@@ -404,8 +363,8 @@ theorem PairingOn.normalizedPairEquivOfEndpointEquiv_apply
 /-- A partner-intertwining map sends the endpoints of a normalized pair to partnered positions. -/
 theorem PairingOn.partner_map_normalizedPair {α β : Type*} [Fintype α] [LinearOrder α]
     (source : PairingOn α) (target : PairingOn β) (f : α → β)
-    (hpartner : ∀ i, target.partner (f i) = f (source.partner i))
-    (pr : source.NormalizedPair) : target.partner (f pr.1.1) = f pr.1.2 := by
+    (hpartner : ∀ i, target.val (f i) = f (source.val i))
+    (pr : source.NormalizedPair) : target.val (f pr.1.1) = f pr.1.2 := by
   rw [hpartner, ((source.mem_pairs_iff pr.1.1 pr.1.2).1 pr.2).2]
 
 /-- Endpoints selected from distinct normalized pairs are distinct. -/
@@ -420,7 +379,7 @@ theorem PairingOn.pairEndpoint_ne_of_normalizedPair_ne {α : Type*} [Fintype α]
 noncomputable def PairingOn.normalizedPairEmbedding {α β : Type*}
     [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β]
     (small : PairingOn α) (big : PairingOn β) (e : α ↪o β)
-    (hpartner : ∀ i, big.partner (e i) = e (small.partner i)) :
+    (hpartner : ∀ i, big.val (e i) = e (small.val i)) :
     small.NormalizedPair ↪ big.NormalizedPair :=
   (e.toEmbedding.prodMap e.toEmbedding).subtypeMap
     (fun {pr} hpr => (small.mem_pairs_map_iff big e hpartner pr.1 pr.2).2 hpr)
@@ -432,19 +391,19 @@ theorem PairingOn.exists_normalizedPairEmbedding_eq_of_firstEndpoint
     {α β : Type*}
     [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β]
     (small : PairingOn α) (big : PairingOn β) (e : α ↪o β)
-    (hpartner : ∀ i, big.partner (e i) = e (small.partner i))
+    (hpartner : ∀ i, big.val (e i) = e (small.val i))
     (pr : big.NormalizedPair)
     (hfirst : ∃ i, e i = pr.1.1) :
     ∃ q : small.NormalizedPair,
       small.normalizedPairEmbedding big e hpartner q = pr := by
   obtain ⟨a, ha⟩ := hfirst
   have hpr := (big.mem_pairs_iff pr.1.1 pr.1.2).mp pr.2
-  have hb : e (small.partner a) = pr.1.2 := by
+  have hb : e (small.val a) = pr.1.2 := by
     rw [← hpartner, ha, hpr.2]
-  have hmem : (a, small.partner a) ∈ small.pairs := by
+  have hmem : (a, small.val a) ∈ small.pairs := by
     rw [← small.mem_pairs_map_iff big e hpartner, ha, hb]
     exact pr.2
-  refine ⟨⟨(a, small.partner a), hmem⟩, ?_⟩
+  refine ⟨⟨(a, small.val a), hmem⟩, ?_⟩
   apply Subtype.ext
   exact Prod.ext ha hb
 
@@ -498,8 +457,8 @@ theorem PairingOn.evaluation_eq_mul_prod_components [Fintype ι]
 variable
     (global : PairingOn α) (componentPairing : ∀ B, PairingOn (β B))
     (positionEquiv : (Σ B, β B) ≃ α)
-    (hpartner : ∀ B p, global.partner (positionEquiv ⟨B, p⟩) =
-      positionEquiv ⟨B, (componentPairing B).partner p⟩)
+    (hpartner : ∀ B p, global.val (positionEquiv ⟨B, p⟩) =
+      positionEquiv ⟨B, (componentPairing B).val p⟩)
 
 /-- Component edges are unordered: a partner-preserving relabeling identifies them even when it
 reverses endpoints. Only their normalized representatives use the ambient order (cf. Eisenkölbl,

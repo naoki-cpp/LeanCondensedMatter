@@ -27,11 +27,11 @@ incident vertex. -/
 noncomputable def PairingOn.vertexGraph {Leg Vertex : Type*} (pairing : PairingOn Leg)
     (vertexOfLeg : Leg → Vertex) : SimpleGraph Vertex where
   Adj v w := v ≠ w ∧ ∃ leg : Leg,
-    vertexOfLeg leg = v ∧ vertexOfLeg (pairing.partner leg) = w
+    vertexOfLeg leg = v ∧ vertexOfLeg (pairing.val leg) = w
   symm := ⟨by
     rintro v w ⟨hvw, leg, hv, hw⟩
-    refine ⟨hvw.symm, pairing.partner leg, hw, ?_⟩
-    rw [pairing.partner_involutive leg, hv]⟩
+    refine ⟨hvw.symm, pairing.val leg, hw, ?_⟩
+    rw [pairing.property.1 leg, hv]⟩
   loopless := ⟨by
     rintro v ⟨hvv, -⟩
     exact hvv rfl⟩
@@ -44,7 +44,7 @@ theorem PairingOn.vertexGraph_adj_iff_of_leg_inclusion
     (vertex : L → V) (localVertex : K → W)
     (f : W → V) (hf : Function.Injective f) (j : K → L)
     (hvertex : ∀ i, vertex (j i) = f (localVertex i))
-    (hpartner : ∀ i, P.partner (j i) = j (Q.partner i))
+    (hpartner : ∀ i, P.val (j i) = j (Q.val i))
     (hcover : ∀ p u, vertex p = f u → ∃ i, j i = p)
     (u v : W) :
     (Q.vertexGraph localVertex).Adj u v ↔ (P.vertexGraph vertex).Adj (f u) (f v) := by
@@ -65,7 +65,7 @@ the induced graph under any compatible reindexing. Vertices with no incident
 legs remain vertices of the induced graph. -/
 noncomputable def PairingOn.vertexGraphRestrictAlongEquivIso
     {L K V W : Type*} (P : PairingOn L) (vertex : L → V) (localVertex : K → W)
-    {s : Set V} (hs : ∀ p, vertex p ∈ s ↔ vertex (P.partner p) ∈ s)
+    {s : Set V} (hs : ∀ p, vertex p ∈ s ↔ vertex (P.val p) ∈ s)
     (e : {p // vertex p ∈ s} ≃ K) (f : W ≃ s)
     (hv : ∀ p, vertex (e.symm p).1 = (f (localVertex p)).1) :
     ((P.restrictAlongEquiv _ hs e).vertexGraph localVertex) ≃g (P.vertexGraph vertex).induce s where
@@ -116,7 +116,7 @@ theorem PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
     (f u).1 = (f v).1 := by
   obtain ⟨_, p, hp, hq⟩ := h
   have hsrc := congrArg Sigma.fst (hvertex p)
-  have htar := congrArg Sigma.fst (hvertex (((PairingOn.sigmaCongrRight P).transport e).partner p))
+  have htar := congrArg Sigma.fst (hvertex (((PairingOn.sigmaCongrRight P).transport e).val p))
   rw [hp] at hsrc
   rw [hq] at htar
   exact hsrc.trans ((PairingOn.sigmaCongrRight_transport_partner_fst P e p).symm.trans htar.symm)
@@ -198,11 +198,11 @@ vertex graph. -/
 theorem PairingOn.vertexGraph_reachable_partner {Leg Vertex : Type*}
     (pairing : PairingOn Leg) (vertexOfLeg : Leg → Vertex) (leg : Leg) :
     (PairingOn.vertexGraph pairing vertexOfLeg).Reachable
-      (vertexOfLeg (pairing.partner leg)) (vertexOfLeg leg) := by
-  by_cases h : vertexOfLeg (pairing.partner leg) = vertexOfLeg leg
+      (vertexOfLeg (pairing.val leg)) (vertexOfLeg leg) := by
+  by_cases h : vertexOfLeg (pairing.val leg) = vertexOfLeg leg
   · rw [h]
   · exact SimpleGraph.Adj.reachable
-      ⟨h, pairing.partner leg, rfl, by rw [pairing.partner_involutive]⟩
+      ⟨h, pairing.val leg, rfl, by rw [pairing.property.1]⟩
 
 
 /-- A split that separates a union of vertex components from its complement
@@ -224,7 +224,7 @@ theorem PairingOn.vertexGraph_componentBlock_partner {Leg Vertex : Type*}
     (pairing : PairingOn Leg) (vertexOfLeg : Leg → Vertex) (leg : Leg) :
     (PairingOn.vertexGraph pairing vertexOfLeg).componentBlock (vertexOfLeg leg) =
       (PairingOn.vertexGraph pairing vertexOfLeg).componentBlock
-        (vertexOfLeg (pairing.partner leg)) :=
+        (vertexOfLeg (pairing.val leg)) :=
   (PairingOn.vertexGraph pairing vertexOfLeg).componentBlock_eq_of_reachable
     (PairingOn.vertexGraph_reachable_partner pairing vertexOfLeg leg).symm
 
@@ -235,7 +235,7 @@ theorem PairingOn.vertexGraph_componentBlockOn_partner
     (pairing : PairingOn Leg) (vertexOfLeg : Leg → ↥s) (leg : Leg) :
     (PairingOn.vertexGraph pairing vertexOfLeg).componentBlockOn (vertexOfLeg leg) =
       (PairingOn.vertexGraph pairing vertexOfLeg).componentBlockOn
-        (vertexOfLeg (pairing.partner leg)) :=
+        (vertexOfLeg (pairing.val leg)) :=
   (PairingOn.vertexGraph pairing vertexOfLeg).componentBlockOn_eq_of_reachable
     (PairingOn.vertexGraph_reachable_partner pairing vertexOfLeg leg).symm
 
@@ -248,12 +248,12 @@ noncomputable def PairingOn.vertexGraphWithoutPair
     (cut : Leg) : SimpleGraph Vertex where
   Adj v w := v ≠ w ∧
     ∃ leg : Leg,
-      leg ≠ cut ∧ pairing.partner leg ≠ cut ∧
+      leg ≠ cut ∧ pairing.val leg ≠ cut ∧
         vertexOfLeg leg = v ∧
-        vertexOfLeg (pairing.partner leg) = w
+        vertexOfLeg (pairing.val leg) = w
   symm := ⟨by
     rintro v w ⟨hne, leg, hleg, hpartner, hv, hw⟩
-    refine ⟨hne.symm, pairing.partner leg, hpartner, ?_, hw, ?_⟩
+    refine ⟨hne.symm, pairing.val leg, hpartner, ?_, hw, ?_⟩
     · rw [pairing.partner_partner]
       exact hleg
     · rw [pairing.partner_partner]
@@ -276,10 +276,10 @@ The statement is graph equality, so all subsequent connectivity tests inherit th
 theorem PairingOn.vertexGraphWithoutPair_partner
     {Leg Vertex : Type*} (pairing : PairingOn Leg) (vertexOfLeg : Leg → Vertex)
     (cut : Leg) :
-    pairing.vertexGraphWithoutPair vertexOfLeg (pairing.partner cut) =
+    pairing.vertexGraphWithoutPair vertexOfLeg (pairing.val cut) =
       pairing.vertexGraphWithoutPair vertexOfLeg cut := by
-  have h (leg : Leg) : leg ≠ pairing.partner cut ↔ pairing.partner leg ≠ cut :=
-    not_congr pairing.partner_involutive.eq_iff.symm
+  have h (leg : Leg) : leg ≠ pairing.val cut ↔ pairing.val leg ≠ cut :=
+    not_congr pairing.property.1.eq_iff.symm
   ext v w
   simp only [PairingOn.vertexGraphWithoutPair, h, pairing.partner_partner, and_left_comm]
 
@@ -293,7 +293,7 @@ theorem PairingOn.vertexGraph_eq_withoutPair_sup_edge
     pairing.vertexGraph vertexOfLeg =
       pairing.vertexGraphWithoutPair vertexOfLeg cut ⊔
         SimpleGraph.edge (vertexOfLeg cut)
-          (vertexOfLeg (pairing.partner cut)) := by
+          (vertexOfLeg (pairing.val cut)) := by
   refine le_antisymm ?_ (sup_le (pairing.vertexGraphWithoutPair_le_vertexGraph vertexOfLeg cut)
     ((SimpleGraph.edge_le_iff _).mpr ?_))
   · rintro v w ⟨hne, leg, rfl, rfl⟩
@@ -301,11 +301,11 @@ theorem PairingOn.vertexGraph_eq_withoutPair_sup_edge
     by_cases hleg : leg = cut
     · subst leg
       exact Or.inr ⟨Or.inl ⟨rfl, rfl⟩, hne⟩
-    by_cases hp : pairing.partner leg = cut
+    by_cases hp : pairing.val leg = cut
     · subst cut
       exact Or.inr ⟨Or.inr ⟨by rw [pairing.partner_partner], rfl⟩, hne⟩
     exact Or.inl ⟨hne, leg, hleg, hp, rfl, rfl⟩
-  · by_cases h : vertexOfLeg cut = vertexOfLeg (pairing.partner cut)
+  · by_cases h : vertexOfLeg cut = vertexOfLeg (pairing.val cut)
     · exact Or.inl h
     · exact Or.inr ⟨h, cut, rfl, rfl⟩
 
@@ -318,24 +318,24 @@ theorem PairingOn.preconnected_withoutPair_iff_reachable_endpoints
     (hconnected : (P.vertexGraph vertex).Preconnected) (cut : Leg) :
     (P.vertexGraphWithoutPair vertex cut).Preconnected ↔
       (P.vertexGraphWithoutPair vertex cut).Reachable
-        (vertex cut) (vertex (P.partner cut)) := by
+        (vertex cut) (vertex (P.val cut)) := by
   constructor
   · exact fun h => h _ _
   · intro hab u v
     rw [P.vertexGraph_eq_withoutPair_sup_edge vertex cut] at hconnected
     exact SimpleGraph.reachable_sup_edge_of_reachable
-      (P.vertexGraphWithoutPair vertex cut) (vertex cut) (vertex (P.partner cut)) hab
+      (P.vertexGraphWithoutPair vertex cut) (vertex cut) (vertex (P.val cut)) hab
       (hconnected u v)
 
 /-- The endpoints of any surviving pair remain connected after cutting another line. -/
 theorem PairingOn.reachable_partner_withoutPair
     {Leg Vertex : Type*} (pairing : PairingOn Leg) (vertexOfLeg : Leg → Vertex)
     (cut leg : Leg)
-    (hleg : leg ≠ cut) (hpartner : pairing.partner leg ≠ cut) :
+    (hleg : leg ≠ cut) (hpartner : pairing.val leg ≠ cut) :
     (pairing.vertexGraphWithoutPair vertexOfLeg cut).Reachable
-      (vertexOfLeg leg) (vertexOfLeg (pairing.partner leg)) := by
+      (vertexOfLeg leg) (vertexOfLeg (pairing.val leg)) := by
   by_cases h : vertexOfLeg leg =
-      vertexOfLeg (pairing.partner leg)
+      vertexOfLeg (pairing.val leg)
   · rw [h]
   · exact SimpleGraph.Adj.reachable
       ⟨h, leg, hleg, hpartner, rfl, rfl⟩
@@ -345,8 +345,8 @@ on that domain. Parallel pairs and loops are allowed in the incidence data. -/
 theorem PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary
     {Leg Vertex : Type*} (P : PairingOn Leg) (vertexOfLeg : Leg → Vertex)
     (p : Vertex → Prop) (cut : Leg)
-    (hcut : (p (vertexOfLeg cut) ∧ ¬ p (vertexOfLeg (P.partner cut))) ∨
-      (p (vertexOfLeg (P.partner cut)) ∧ ¬ p (vertexOfLeg cut)))
+    (hcut : (p (vertexOfLeg cut) ∧ ¬ p (vertexOfLeg (P.val cut))) ∨
+      (p (vertexOfLeg (P.val cut)) ∧ ¬ p (vertexOfLeg cut)))
     {u v : Vertex} (hu : p u) (hv : p v) :
     (P.vertexGraphWithoutPair vertexOfLeg cut).Adj u v ↔
       (P.vertexGraph vertexOfLeg).Adj u v := by
@@ -368,7 +368,7 @@ connected bridge-free (2-edge-connected) multigraphs, without nonemptiness. -/
 def PairingOn.IsBridgeFreeOn {Leg Vertex : Type*} (P : PairingOn Leg)
     (vertex : Leg → Vertex) (internal : Vertex → Prop) : Prop :=
   (P.vertexGraph vertex).Preconnected ∧
-    ∀ cut : Leg, (internal (vertex cut) ∧ internal (vertex (P.partner cut))) →
+    ∀ cut : Leg, (internal (vertex cut) ∧ internal (vertex (P.val cut))) →
       (P.vertexGraphWithoutPair vertex cut).Preconnected
 
 open Classical in
@@ -379,15 +379,15 @@ theorem PairingOn.odd_card_legs_componentBlock_withoutPair
     (P : PairingOn Leg) (vertex : Leg → Vertex) (cut : Leg) (root : Vertex)
     (hends :
       let B := (P.vertexGraphWithoutPair vertex cut).componentBlock root
-      (vertex cut ∈ B ∧ vertex (P.partner cut) ∉ B) ∨
-        (vertex (P.partner cut) ∈ B ∧ vertex cut ∉ B)) :
+      (vertex cut ∈ B ∧ vertex (P.val cut) ∉ B) ∨
+        (vertex (P.val cut) ∈ B ∧ vertex cut ∉ B)) :
     Odd (Fintype.card {leg : Leg //
       vertex leg ∈ (P.vertexGraphWithoutPair vertex cut).componentBlock root}) := by
   classical
   let G := P.vertexGraphWithoutPair vertex cut
   let B := G.componentBlock root
   let p : Leg → Prop := fun leg => vertex leg ∈ B
-  letI : Unique {leg // p leg ∧ ¬ p (P.partner leg)} := {
+  letI : Unique {leg // p leg ∧ ¬ p (P.val leg)} := {
     default := ⟨P.facingLeg p cut, P.facingLeg_mem_and_partner_not_mem p cut hends⟩
     uniq := by
       intro i
@@ -395,7 +395,7 @@ theorem PairingOn.odd_card_legs_componentBlock_withoutPair
       by_contra! h
       exact i.2.2 ((G.mem_componentBlock_iff_of_reachable root
         (P.reachable_partner_withoutPair vertex cut i.1 h.1
-          (mt P.partner_involutive.eq_iff.mp h.2))).mp i.2.1) }
+          (mt P.property.1.eq_iff.mp h.2))).mp i.2.1) }
   have hcard := P.card_mod_two_eq_card_boundary p
   simp only [← Nat.card_eq_fintype_card] at hcard ⊢
   exact Nat.odd_iff.mpr (hcard.trans (by rw [Nat.card_unique]))
@@ -410,8 +410,8 @@ theorem PairingOn.exists_marked_mem_componentBlock_withoutPair
     (cut : Leg) (root : Vertex)
     (hends :
       let B := (P.vertexGraphWithoutPair vertex cut).componentBlock root
-      (vertex cut ∈ B ∧ vertex (P.partner cut) ∉ B) ∨
-        (vertex (P.partner cut) ∈ B ∧ vertex cut ∉ B)) :
+      (vertex cut ∈ B ∧ vertex (P.val cut) ∉ B) ∨
+        (vertex (P.val cut) ∈ B ∧ vertex cut ∉ B)) :
     ∃ v ∈ (P.vertexGraphWithoutPair vertex cut).componentBlock root, marked v := by
   classical
   let B := (P.vertexGraphWithoutPair vertex cut).componentBlock root
@@ -456,7 +456,7 @@ theorem PairingOn.preconnected_withoutPair_iff_marked_connected
     by_contra hsep
     let G := P.vertexGraphWithoutPair vertex cut
     let a := vertex cut
-    let b := vertex (P.partner cut)
+    let b := vertex (P.val cut)
     obtain ⟨u, hu, hmu⟩ := P.exists_marked_mem_componentBlock_withoutPair vertex marked heven cut a
       (Or.inl ⟨G.self_mem_componentBlock a,
         fun hm => hsep ((G.mem_componentBlock a b).1 hm).symm⟩)

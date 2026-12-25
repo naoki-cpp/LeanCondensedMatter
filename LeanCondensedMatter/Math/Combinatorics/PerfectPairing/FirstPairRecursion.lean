@@ -50,7 +50,7 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
 
 /-- The number of positions strictly between `0` and its partner. -/
 def Pairing.interveningPositionCount {n : ℕ} (pairing : Pairing (n + 1)) : ℕ :=
-  (pairing.partner 0).val - 1
+  (pairing.val 0).val - 1
 
 /-- Cut parity for the open interval between zero and its partner: every boundary pair
 crosses the first pair, and every internal pair contributes two endpoints. This is the
@@ -58,7 +58,7 @@ usual first-pair sign in the Pfaffian expansion, independent of the other matchi
 theorem Pairing.crossingsWithFirstPair_mod_two {n : ℕ} (pairing : Pairing (n + 1)) :
     pairing.crossingsWithFirstPair % 2 = pairing.interveningPositionCount % 2 := by
   classical
-  let I := Finset.Ioo 0 (pairing.partner 0)
+  let I := Finset.Ioo 0 (pairing.val 0)
   have hI : I.card = pairing.interveningPositionCount := by
     simp [I, Fin.card_Ioo, Pairing.interveningPositionCount]
   have hcut := pairing.card_mod_two_eq_card_boundary (· ∈ I)
@@ -67,17 +67,17 @@ theorem Pairing.crossingsWithFirstPair_mod_two {n : ℕ} (pairing : Pairing (n +
   apply congrArg (· % 2)
   symm
   -- The unique inside endpoint of each boundary pair is its left endpoint.
-  refine Finset.card_bij (fun k _ => (k, pairing.partner k)) ?_
+  refine Finset.card_bij (fun k _ => (k, pairing.val k)) ?_
     (fun _ _ _ _ e => congrArg Prod.fst e) ?_
   · intro k hk
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, I, Finset.mem_Ioo] at hk
     obtain ⟨⟨hk0, hkj⟩, hout⟩ := hk
-    have hpos : 0 < pairing.partner k := by
+    have hpos : 0 < pairing.val k := by
       refine lt_of_le_of_ne (Fin.zero_le _) fun e => hkj.ne ?_
-      simpa only [pairing.partner_partner] using congrArg pairing.partner e.symm
-    have hgt : pairing.partner 0 < pairing.partner k :=
+      simpa only [pairing.partner_partner] using congrArg pairing.val e.symm
+    have hgt : pairing.val 0 < pairing.val k :=
       lt_of_le_of_ne (le_of_not_gt (fun h => hout ⟨hpos, h⟩))
-        (fun e => hk0.ne (pairing.partner.injective e))
+        (fun e => hk0.ne (pairing.val.injective e))
     exact Finset.mem_filter.mpr
       ⟨(pairing.mem_pairs_iff _ _).mpr ⟨hkj.trans hgt, rfl⟩, hk0, hkj, hgt⟩
   · rintro ⟨k, l⟩ h
@@ -116,8 +116,8 @@ theorem moment_eq_pairing_sum_of_first_pair_recursion {α R : Type*} [CommSemiri
   | zero =>
     intro C _
     letI : Unique (Pairing 0) := {
-      default := PairingOn.ofPartner (Equiv.refl (Fin 0)) ⟨fun i => i.elim0, fun i => i.elim0⟩
-      uniq := fun _ => PairingOn.ext (Equiv.ext fun i => i.elim0) }
+      default := ⟨Equiv.refl (Fin 0), fun i => i.elim0, fun i => i.elim0⟩
+      uniq := fun _ => Subtype.ext (Equiv.ext fun i => i.elim0) }
     rw [moment_zero, pairingSum, Fintype.sum_unique, PairingOn.evaluation]
     simp [PairingOn.crossingCount, PairingOn.pairs]
   | succ m ih =>
@@ -132,7 +132,7 @@ theorem moment_eq_pairing_sum_of_first_pair_recursion {α R : Type*} [CommSemiri
     change _ = ζ ^ P.crossingCount * _
     have hPe : P.eraseZeroPair = Q :=
       Q.eraseZeroPair_insertFirstPair j.succ (Fin.succ_ne_zero j)
-    have hP0 : P.partner 0 = j.succ :=
+    have hP0 : P.val 0 = j.succ :=
       Q.insertFirstPair_partner_zero j.succ (Fin.succ_ne_zero j)
     have hweight : ζ ^ P.crossingCount = ζ ^ (j : ℕ) * ζ ^ Q.crossingCount := by
       rw [P.pow_crossingCount_eraseZeroPair ζ hζ, hPe,
