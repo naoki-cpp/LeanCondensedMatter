@@ -52,11 +52,8 @@ theorem conventionalSpinCurrentMatrix_eq
     InternalSpace.pauliAxisComponent a (n 0 : ℂ) (n 1 : ℂ) (n 2 : ℂ)
   let c : ℂ := ((spinScale / 2 : ℝ) : ℂ)
   let S := SpinHalf.spinMatrix spinScale n
-  have hs : S = c • InternalSpace.pauliCombination u := by
-    simp only [S, c, SpinHalf.spinMatrix, LinearMap.comp_apply,
-      LinearMap.restrictScalars_apply, LinearMap.smul_apply,
-      InternalSpace.pauliCombination_eq_components]
-    rfl
+  have hs : S = c • InternalSpace.pauliCombination u :=
+    SpinHalf.spinMatrix_eq_pauliForm spinScale n
   have hPauli (a : InternalSpace.PauliAxis) :
       LinearMap.symmetrizedProduct (K := ℂ) (InternalSpace.pauliBasis a) S =
         (c * u a) • (1 : InternalSpace.PauliMatrix) := by

@@ -11,7 +11,11 @@ Unless stated otherwise, numbering follows Stancil and Prabhakar,
 ## Existing infrastructure
 
 - [Single-spin observables](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/SpinHalf.lean)
-  use `spinMatrix` for the normalization \(S_a = \hbar\sigma_a/2\).
+  are obtained by differentiating the fundamental SU(2) action at zero.
+  Mathlib supplies `Matrix.specialUnitaryGroup` and unitarity of the exponential
+  of a skew-adjoint matrix. The [two-dimensional determinant proof](../../LeanCondensedMatter/Math/LinearAlgebra/Matrix/SpecialUnitary.lean)
+  uses preservation of the alternating form for traceless generators.
+  The Pauli formula \(S_a = \hbar\sigma_a/2\) gives real linearity of `spinMatrix`.
   In the [configuration representation](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/SpinHalfManyBody.lean),
   `atSite i` is a complex algebra homomorphism. Mathlib's `Matrix.mulVec_mulVec`
   gives its product law with all other site labels fixed. The contraction
