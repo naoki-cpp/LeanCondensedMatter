@@ -215,18 +215,36 @@ export function renderLeanMath(container, source) {
   renderTexMath(container, tex, source);
 }
 
-// MathJax computes display line breaks at typeset time. Only revisit mounted
-// formulas whose available width changed after rotation or a window resize.
+// MathJax computes display line breaks at typeset time. Skip hidden rows
+// until a disclosure opens, then use the actual available width.
 const formulaLayouts = new WeakMap();
+function layoutFormulas(root) {
+  for (const formula of root.querySelectorAll(".math-formula")) {
+    formulaLayouts.get(formula)?.();
+  }
+}
 let resizeTimer;
 globalThis.window?.addEventListener?.("resize", () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => {
-    for (const formula of document.querySelectorAll(".math-formula")) {
-      formulaLayouts.get(formula)?.();
-    }
-  }, 150);
+  resizeTimer = setTimeout(() => layoutFormulas(document), 150);
 });
+globalThis.document?.addEventListener?.("toggle", ({ target }) => {
+  if (target.tagName === "DETAILS" && target.open) layoutFormulas(target);
+}, true);
+
+function updateScrollAccess(formula) {
+  const scrollable = formula.scrollWidth > formula.clientWidth + 1 ||
+    formula.scrollHeight > formula.clientHeight + 1;
+  if (scrollable) {
+    formula.tabIndex = 0;
+    formula.setAttribute("role", "region");
+    formula.setAttribute("aria-label", "Scrollable mathematical formula");
+  } else {
+    formula.removeAttribute("tabindex");
+    formula.removeAttribute("role");
+    formula.removeAttribute("aria-label");
+  }
+}
 
 export function renderTexMath(container, tex, source, { includeSource = true } = {}) {
   if (tex === null) {
@@ -237,7 +255,6 @@ export function renderTexMath(container, tex, source, { includeSource = true } =
   container.classList.add("math-presentation");
   const formula = document.createElement("div");
   formula.className = "math-formula";
-  formula.setAttribute("aria-label", "Mathematical rendering");
   formula.textContent = "Rendering formula…";
   container.append(formula);
 
@@ -253,28 +270,42 @@ export function renderTexMath(container, tex, source, { includeSource = true } =
   }
 
   mathJaxReady.then(async (available) => {
-    if (!container.isConnected) return;
+    if (!formula.isConnected) return;
     if (!available) {
       renderLeanSourceFallback(container, source, "Formula rendering is unavailable; showing Lean notation.");
       return;
     }
-    let width;
+    const renderer = window.MathJax;
+    let lastWidth;
     let pending = false;
     async function typeset() {
-      if (!formula.isConnected || (width !== undefined && (!formula.clientWidth || formula.clientWidth === width))) return;
-      if (pending) {
-        return pending.then(typeset, () => {});
-      }
+      if (pending || !formula.isConnected) return;
+      pending = true;
       try {
-        if (width !== undefined) window.MathJax.typesetClear?.([formula]);
-        width = formula.clientWidth;
-        formula.textContent = "\\[" + tex + "\\]";
-        pending = window.MathJax.typesetPromise([formula]);
-        await pending;
+        // Recheck after MathJax settles in case an opening or resize happened
+        // during the asynchronous typeset. A hidden element has no usable width.
+        while (formula.isConnected) {
+          const width = formula.clientWidth;
+          if (!width || width === lastWidth) break;
+          if (lastWidth !== undefined) renderer.typesetClear?.([formula]);
+          lastWidth = width;
+          formula.textContent = "\\[" + tex + "\\]";
+          await renderer.typesetPromise([formula]);
+          if (!formula.isConnected) {
+            renderer.typesetClear?.([formula]);
+            return;
+          }
+          // MathJax can resolve successfully while producing an error element.
+          if (formula.querySelector("mjx-merror, [data-mjx-error], merror")) {
+            throw new Error("MathJax could not typeset the formula");
+          }
+          updateScrollAccess(formula);
+        }
       } catch {
-        window.MathJax.typesetClear?.([formula]);
-        renderLeanSourceFallback(container, source, "Formula rendering failed; showing Lean notation.");
-        return;
+        renderer.typesetClear?.([formula]);
+        if (formula.isConnected) {
+          renderLeanSourceFallback(container, source, "Formula rendering failed; showing Lean notation.");
+        }
       } finally {
         pending = false;
       }
