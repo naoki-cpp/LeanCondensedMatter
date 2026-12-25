@@ -86,7 +86,6 @@ noncomputable def canonicalFullGibbsDensityOperator
     DensityOperator (CompletedFock Config) :=
   let hw := canonicalFullGibbsWeight_hasSum ε β N hsum
   diagonalDensityOperator completedHilbertBasis (canonicalFullGibbsWeight ε β N)
-    hw.summable.norm
     (Function.extend_nonneg (fun n => eigenbasisBoltzmannWeight_nonneg _ _ n) le_rfl)
     (by rw [hw.tsum_eq]; exact canonicalPartitionFunction_pos ε β N hsum)
 
@@ -103,7 +102,7 @@ theorem canonicalFullGibbsDensityOperator_apply_basis
       (Real.normalizedWeight (canonicalFullGibbsWeight ε β N) c : ℂ) •
         completedBasisState c := by
   simp only [canonicalFullGibbsDensityOperator]
-  exact diagonalDensityOperator_apply_basis _ _ _ _ _ c
+  exact diagonalDensityOperator_apply_basis _ _ _ _ c
 
 /-- The full-Fock canonical state has the same diagonal occupation probabilities
 as the fixed-number sector state on every admitted configuration. -/

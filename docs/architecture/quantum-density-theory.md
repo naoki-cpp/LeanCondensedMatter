@@ -52,10 +52,11 @@ measures, discrete distributions and bounded spectral resolutions.
 leaves when implementing a theorem.
 
 `Math/Analysis/InfiniteSum/Normalization.lean` owns `Real.normalizedWeight` and its scalar
-summability, normalization, nonnegativity, and pointwise upper-bound laws. These laws require
-no Hilbert basis. Diagonal density construction and pure-point Gibbs probabilities consume
-them directly; operator positivity, trace-class membership, and basis action remain with
-the density-state modules.
+summability, normalization and nonnegativity laws. Mathlib's `le_hasSum` bounds individual
+nonnegative weights. A positive total implies summability because Lean assigns zero to the
+`tsum` of a nonsummable family. Diagonal density construction therefore requires only
+nonnegative weights and a positive total. Gibbs states use convergence of the Boltzmann
+series to establish positivity of the partition function.
 
 ## Pure-state representatives and dynamics
 

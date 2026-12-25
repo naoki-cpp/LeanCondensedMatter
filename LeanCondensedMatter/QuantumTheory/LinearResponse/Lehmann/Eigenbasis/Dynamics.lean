@@ -59,7 +59,7 @@ theorem EnergyEigenbasisLehmannData.hamiltonianCommutator_matrixEntry
 noncomputable def eigenbasisDensityOperator
     (data : EnergyEigenbasisLehmannData system ι) : DensityOperator H :=
   diagonalDensityOperator data.basis data.probability
-    data.probability_hasSum.summable.norm data.probability_nonneg
+    data.probability_nonneg
     (by simp [data.probability_hasSum.tsum_eq])
 
 /-- The eigenbasis density operator acts diagonally with the original normalized probabilities. -/
@@ -71,7 +71,7 @@ theorem eigenbasisDensityOperator_apply_basis
   simpa [eigenbasisDensityOperator, Real.normalizedWeight,
     data.probability_hasSum.tsum_eq] using
     diagonalDensityOperator_apply_basis data.basis data.probability
-      data.probability_hasSum.summable.norm data.probability_nonneg
+      data.probability_nonneg
       (by simp [data.probability_hasSum.tsum_eq]) i
 
 /-- The eigenbasis density operator commutes with the Hamiltonian because both are diagonal in the

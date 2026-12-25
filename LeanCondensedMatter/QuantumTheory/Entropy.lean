@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization
+import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Analysis.Normed.Operator.Compact.FiniteDimension
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Basic
@@ -71,7 +71,7 @@ private theorem vonNeumannEntropy_eq_ofReal_tsum (ρ : DensityOperator H)
       ENNReal.ofReal (∑' a : EigenvectorIndex ρ.op, Real.negMulLog a.1.1) :=
   (ENNReal.ofReal_tsum_of_nonneg
     (fun a => Real.negMulLog_nonneg (eigenvalue_nonneg_of_isPositive ρ.pos a)
-      (Real.weight_le_of_hasSum ρ.hasSum_eigenvalues_eq_one (eigenvalue_nonneg_of_isPositive ρ.pos) a))
+      (le_hasSum ρ.hasSum_eigenvalues_eq_one a (fun j _ => eigenvalue_nonneg_of_isPositive ρ.pos j)))
     hsum).symm
 
 /-- Entropy is finite with real value the entropy `tsum` whenever that sum converges. -/
@@ -82,7 +82,7 @@ theorem vonNeumannEntropy_ne_top_and_toReal_eq_tsum (ρ : DensityOperator H)
   rw [vonNeumannEntropy_eq_ofReal_tsum ρ hsum]
   exact ⟨ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal (tsum_nonneg fun a =>
     Real.negMulLog_nonneg (eigenvalue_nonneg_of_isPositive ρ.pos a)
-      (Real.weight_le_of_hasSum ρ.hasSum_eigenvalues_eq_one (eigenvalue_nonneg_of_isPositive ρ.pos) a))⟩
+      (le_hasSum ρ.hasSum_eigenvalues_eq_one a (fun j _ => eigenvalue_nonneg_of_isPositive ρ.pos j)))⟩
 
 /-- When the entropy operator is trace-class, entropy is the embedding of its lossless real trace. -/
 theorem vonNeumannEntropy_eq_ofReal_entropyOp_realTrace (ρ : DensityOperator H)

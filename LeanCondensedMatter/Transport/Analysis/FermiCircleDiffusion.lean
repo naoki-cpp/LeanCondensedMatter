@@ -52,14 +52,16 @@ theorem circleStreamingMoment_bounds (a b : ℝ) (ha : 0 < a) :
   have hf : Continuous f := hc₂.div hd (fun θ => (shellDen_pos a b θ ha).ne')
   change _ ≤ circleMean f ∧ circleMean f ≤ _
   have h₁ := circleMean_mono (f := fun θ => (1 / (a ^ 2 + b ^ 2)) * Real.cos θ ^ 2)
-    (g := f) (by fun_prop) hf (fun θ => by
+    (g := f) ((continuous_const.mul hc₂).intervalIntegrable _ _)
+    (hf.intervalIntegrable _ _) (fun θ _ => by
       dsimp [f]
       rw [one_div, mul_comm, ← div_eq_mul_inv]
       exact div_le_div_of_nonneg_left (sq_nonneg _)
         (shellDen_pos a b θ ha)
         (add_le_add le_rfl (mul_le_of_le_one_right (sq_nonneg b) (Real.cos_sq_le_one θ))))
   have h₂ := circleMean_mono (f := f)
-    (g := fun θ => (1 / a ^ 2) * Real.cos θ ^ 2) hf (by fun_prop) (fun θ => by
+    (g := fun θ => (1 / a ^ 2) * Real.cos θ ^ 2) (hf.intervalIntegrable _ _)
+    ((continuous_const.mul hc₂).intervalIntegrable _ _) (fun θ _ => by
       dsimp [f]
       rw [one_div, mul_comm (a ^ 2)⁻¹, ← div_eq_mul_inv]
       exact div_le_div_of_nonneg_left (sq_nonneg _)

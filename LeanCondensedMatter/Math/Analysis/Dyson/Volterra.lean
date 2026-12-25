@@ -154,19 +154,19 @@ variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
 initial-value problem on the half-open interval. The fundamental theorem only needs the integrand
 on the closed interval; no continuation past the upper endpoint is used. The generator is on the
 left, as in [Nachtergaele–Sims–Young, Eq. (2.13)](https://arxiv.org/pdf/1810.02428#page=7). -/
-theorem hasDerivWithinAt_of_volterra {V U : ℝ → A} (hV : Continuous V)
-    {β τ : ℝ} (hβ : 0 ≤ β) (hτ : τ ∈ Ico (0 : ℝ) β) (lam : ℂ)
+theorem hasDerivWithinAt_of_volterra {V U : ℝ → A} {β τ : ℝ}
+    (hV : ContinuousOn V (Icc 0 β)) (hτ : τ ∈ Ico (0 : ℝ) β) (lam : ℂ)
     (hU : ContinuousOn U (Icc (0 : ℝ) β))
     (hEq : ∀ u ∈ Icc (0 : ℝ) β,
       U u = 1 - lam • ∫ σ in (0 : ℝ)..u, V σ * U σ) :
     HasDerivWithinAt U (-(lam • (V τ * U τ))) (Ici τ) τ := by
   let g : ℝ → A := fun σ => V σ * U σ
-  have hg : ContinuousOn g (Icc 0 β) := hV.continuousOn.mul hU
+  have hg : ContinuousOn g (Icc 0 β) := hV.mul hU
   have ht : τ ∈ Icc 0 β := ⟨hτ.1, hτ.2.le⟩
   have : Fact (τ ∈ Icc 0 β) := ⟨ht⟩
   have hd : HasDerivWithinAt (fun u => ∫ σ in (0 : ℝ)..u, g σ) (g τ) (Icc 0 β) τ :=
     intervalIntegral.integral_hasDerivWithinAt_right
-      ((hg.mono (uIcc_subset_Icc ⟨le_rfl, hβ⟩ ht)).intervalIntegrable)
+      ((hg.mono (uIcc_subset_Icc ⟨le_rfl, ht.1.trans ht.2⟩ ht)).intervalIntegrable)
       (hg.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc τ) (hg τ ht)
   have hrhs : HasDerivWithinAt (fun u => 1 - lam • ∫ σ in (0 : ℝ)..u, g σ)
       (-(lam • g τ)) (Icc 0 β) τ := (hd.const_smul lam).const_sub 1
@@ -179,16 +179,16 @@ theorem hasDerivWithinAt_of_volterra {V U : ℝ → A} (hV : Continuous V)
 /-- The bounded Dyson series satisfies its interaction-picture differential equation
 on the right of each time strictly below the interval endpoint. -/
 theorem hasDerivWithinAt_evolution_of_bound {V : ℝ → A} {β M t : ℝ}
-    (hβ : 0 ≤ β) (h : ContinuousBoundedInteraction V β M)
+    (h : ContinuousBoundedInteraction V β M)
     (ht : t ∈ Ico (0 : ℝ) β) (lam : ℂ) :
     HasDerivWithinAt (evolution V lam) (-(lam • (V t * evolution V lam t))) (Ici t) t :=
-  hasDerivWithinAt_of_volterra h.interaction_continuous hβ ht lam
+  hasDerivWithinAt_of_volterra h.interaction_continuous.continuousOn ht lam
     (continuousOn_evolution_of_bound h lam)
     (fun _ hs => evolution_eq_one_sub_integral_of_bound h hs lam)
 
 /-- Two continuous solutions of the same bounded Dyson–Volterra equation agree on `[0, β]`. -/
-theorem eqOn_of_volterra_of_bound {V U W : ℝ → A} (hVcont : Continuous V)
-    {β M : ℝ} (hβ : 0 ≤ β)
+theorem eqOn_of_volterra_of_bound {V U W : ℝ → A} {β M : ℝ}
+    (hVcont : ContinuousOn V (Icc 0 β))
     (hV : ∀ t ∈ Icc (0 : ℝ) β, ‖V t‖ ≤ M) (lam : ℂ)
     (hU : ContinuousOn U (Icc (0 : ℝ) β))
     (hW : ContinuousOn W (Icc (0 : ℝ) β))
@@ -197,8 +197,9 @@ theorem eqOn_of_volterra_of_bound {V U W : ℝ → A} (hVcont : Continuous V)
     (hWEq : ∀ t ∈ Icc (0 : ℝ) β,
       W t = 1 - lam • ∫ σ in (0 : ℝ)..t, V σ * W σ) :
     EqOn U W (Icc (0 : ℝ) β) := by
+  intro t ht
   let v (t : ℝ) (x : A) := -(lam • (V t * x))
-  have h0 : (0 : ℝ) ∈ Icc (0 : ℝ) β := ⟨le_rfl, hβ⟩
+  have h0 : (0 : ℝ) ∈ Icc (0 : ℝ) β := ⟨le_rfl, ht.1.trans ht.2⟩
   have hM : 0 ≤ M := (norm_nonneg _).trans (hV 0 h0)
   have hLip (t : ℝ) (ht : t ∈ Ico (0 : ℝ) β) :
       LipschitzOnWith (‖lam‖₊ * ⟨M, hM⟩) (v t) univ := by
@@ -210,22 +211,21 @@ theorem eqOn_of_volterra_of_bound {V U W : ℝ → A} (hVcont : Continuous V)
     exact mul_le_mul_of_nonneg_left ((norm_mul_le _ _).trans
       (mul_le_mul_of_nonneg_right (hV t (Ico_subset_Icc_self ht)) (norm_nonneg _))) (norm_nonneg _)
   have hinit : dist (U 0) (W 0) ≤ 0 := by rw [hUEq 0 h0, hWEq 0 h0]; simp
-  intro t ht
   have hdist := dist_le_of_trajectories_ODE_of_mem hLip hU
-    (fun s hs => hasDerivWithinAt_of_volterra hVcont hβ hs lam hU hUEq) (fun _ _ => mem_univ _)
-    hW (fun s hs => hasDerivWithinAt_of_volterra hVcont hβ hs lam hW hWEq)
+    (fun s hs => hasDerivWithinAt_of_volterra hVcont hs lam hU hUEq) (fun _ _ => mem_univ _)
+    hW (fun s hs => hasDerivWithinAt_of_volterra hVcont hs lam hW hWEq)
     (fun _ _ => mem_univ _) hinit t ht
   simpa only [zero_mul, dist_le_zero] using hdist
 
 /-- The generic Dyson evolution is the unique continuous solution of its bounded Volterra equation
 on `[0, β]`. -/
 theorem eqOn_evolution_of_volterra_of_bound {V U : ℝ → A}
-    {β M : ℝ} (hβ : 0 ≤ β) (h : ContinuousBoundedInteraction V β M) (lam : ℂ)
+    {β M : ℝ} (h : ContinuousBoundedInteraction V β M) (lam : ℂ)
     (hU : ContinuousOn U (Icc (0 : ℝ) β))
     (hUEq : ∀ t ∈ Icc (0 : ℝ) β,
       U t = 1 - lam • ∫ σ in (0 : ℝ)..t, V σ * U σ) :
     EqOn U (fun t => evolution V lam t) (Icc (0 : ℝ) β) := by
-  apply eqOn_of_volterra_of_bound h.interaction_continuous hβ
+  apply eqOn_of_volterra_of_bound h.interaction_continuous.continuousOn
     h.toBoundedInteraction.interaction_norm_le lam hU
     (continuousOn_evolution_of_bound h lam) hUEq
   intro t ht
