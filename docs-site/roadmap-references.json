@@ -26,6 +26,7 @@
     "pderiv_monomial",
     "Algebra.MvPolynomial.PDeriv",
     "Analysis.InnerProductSpace.Laplacian",
+    "QuantumMechanics.AngularMomentum.RotationGenerator",
     "QuantumMechanics.OrbitalMultipoles",
     "QuantumMechanics.OrbitalMultipoles.Quadrupole",
     "QuantumMechanics.OrbitalMultipoles.Decomposition",
@@ -735,11 +736,11 @@
     "HasFDerivAt.hasLineDerivAt",
     "Models.OrbitalTransport.TwoSite",
     "SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse",
-    "QuantumMechanics.AngularMomentum.Orbital",
+    "QuantumMechanics.AngularMomentum.RotationGenerator",
+    "QuantumMechanics.SingleParticle.Continuum.OrbitalRotation",
     "Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",
     "Transport.OrbitalCurrent",
-    "Math.Geometry.PlanarRotation",
-    "QuantumMechanics.SingleParticle.Continuum.OrbitalRotation"
+    "Math.Geometry.PlanarRotation"
   ],
   "docs/roadmaps/model-transport.md#band-benchmarks": [
     "scalarDispersion_can_destroy_indirectGap",

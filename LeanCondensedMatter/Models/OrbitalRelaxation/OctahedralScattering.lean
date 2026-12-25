@@ -146,7 +146,7 @@ private theorem octahedralFeedback_apply (W : ℝ → ℝ)
     neg_precession_twice_diag, Complex.ofReal_sub, sub_mul]
   congr 1
   fin_cases axis <;> fin_cases a <;> fin_cases i <;> fin_cases j <;>
-    norm_num [cartesianAngularMomentum, Matrix.cartesianRotationGenerator,
+    norm_num [cartesianAngularMomentum_eq, Matrix.cartesianRotationGenerator,
       LinearMap.toMatrix'_apply, cross_apply] <;> ring
 
 /-- The six axial nodes resolve diagonal quadrupoles but miss the mixed fourth
@@ -173,14 +173,14 @@ theorem octahedral_sum_shellFeedbackProbe_eq_zero_iff (W : ℝ → ℝ)
   have hL : cartesianAngularMomentum 1 axis ≠ 0 := by
     intro h
     have he := congrArg (fun M : ComplexOrbitalMatrix => M (axis + 1) (axis + 2)) h
-    fin_cases axis <;> norm_num [cartesianAngularMomentum, Matrix.cartesianRotationGenerator,
+    fin_cases axis <;> norm_num [cartesianAngularMomentum_eq, Matrix.cartesianRotationGenerator,
       LinearMap.toMatrix'_apply, cross_apply] at he
   rw [octahedral_sum_shellFeedbackProbe, smul_eq_zero, or_iff_left hL, mul_eq_zero,
     or_iff_right (by positivity : 12 * r ^ 4 / (5 * ℏ ^ 2) ≠ 0), sub_eq_zero]
 
 private theorem dipole_sq_norm (axis : Fin 3) (s : ℝ) :
     ∑ i, ∑ j, Complex.normSq ((s • cartesianAngularMomentum 1 axis) i j) = 2 * s ^ 2 := by
-  fin_cases axis <;> norm_num [Fin.sum_univ_three, cartesianAngularMomentum,
+  fin_cases axis <;> norm_num [Fin.sum_univ_three, cartesianAngularMomentum_eq,
     Matrix.cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply,
     Complex.real_smul, Complex.normSq_mul, Complex.normSq_ofReal, pow_two] <;> ring
 

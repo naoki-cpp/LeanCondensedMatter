@@ -63,7 +63,7 @@ theorem heisenbergDerivation_diagonal_cartesianOrbital (ℏ : ℝ) (E : Fin 3 �
   dsimp only
   constructor <;> ext i j <;> fin_cases axis <;> fin_cases i <;> fin_cases j <;>
     simp [heisenbergScale, Ring.lie_def, diagonal_mul, mul_diagonal,
-      cartesianOrbitalQuadrupole, cartesianQuadrupoleDirection, cartesianAngularMomentum,
+      cartesianOrbitalQuadrupole, cartesianQuadrupoleDirection, cartesianAngularMomentum_eq,
       cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply, Complex.real_smul,
       div_eq_mul_inv, ← mul_assoc] <;> ring
 

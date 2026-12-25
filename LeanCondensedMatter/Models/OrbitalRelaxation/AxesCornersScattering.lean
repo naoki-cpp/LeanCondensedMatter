@@ -139,7 +139,7 @@ theorem axesCorners_sum_shellFeedbackProbe (data : AngularKernelMoments AxesCorn
   simp only [Fintype.sum_prod_type, mixH, hd, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul]
   fin_cases axis <;> fin_cases i <;> fin_cases j <;>
-    norm_num [Fin.sum_univ_three, Fin.sum_univ_two, cartesianAngularMomentum,
+    norm_num [Fin.sum_univ_three, Fin.sum_univ_two, cartesianAngularMomentum_eq,
       Matrix.cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply,
       orbitalRate_eq, cornerSigns, cornerSign, AxesCornersLabel, div_eq_mul_inv] <;>
     simp only [← inv_pow] <;> ring

@@ -83,7 +83,7 @@ theorem hamiltonian_isHermitian (Δ hoppingStrength : ℝ) :
 
 /-- Site-local angular momentum is the site projector tensor the shared
 full-angle planar orbital observable, in the existing four-state basis. -/
-def localOrbitalMoment (site : Fin 2) : OrbitalMatrix :=
+noncomputable def localOrbitalMoment (site : Fin 2) : OrbitalMatrix :=
   Matrix.reindex siteOrbitalBasis siteOrbitalBasis
     (Matrix.kronecker
       (fun i j : Fin 2 => if i = site ∧ j = site then (1 : ℂ) else 0)
@@ -332,7 +332,7 @@ private theorem hamiltonian_reverse (Δ t : ℝ) :
   intro i j
   fin_cases i <;> fin_cases j <;> simp [hamiltonian, crystalField, hopping]
 
-private def displacementMatrix (i : Fin 2) : OrbitalMatrix :=
+private noncomputable def displacementMatrix (i : Fin 2) : OrbitalMatrix :=
   if i = 0 then chargeProjectorZero else localOrbitalMoment 0
 
 private noncomputable def displacement (i : Fin 2) : Observable OneParticleSpace :=

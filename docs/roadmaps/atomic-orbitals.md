@@ -6,6 +6,12 @@ alone does not identify this subspace.
 
 ## Cartesian p-shell operators
 
+The [orbital generator](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/RotationGenerator.lean)
+is iℏ times the derivative at zero along a fixed-axis rotation. Mathlib’s
+`AddAction ℝ` supplies the group laws. We require differentiability of the
+observed orbit at zero. Cartesian coefficients rotate forward, while scalar
+wavefunctions are evaluated at the inversely rotated point.
+
 [OrbitalMultipoles](../../LeanCondensedMatter/QuantumMechanics/OrbitalMultipoles.lean)
 uses the Hermitian convention for the adjoint space of SU(3). A traceless
 skew-Hermitian generator G corresponds to the observable iG at ℏ = 1.

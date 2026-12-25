@@ -37,7 +37,7 @@ using a zero-consumer signal as grounds for changing its retention.
 ## Retained declarations
 
 - `LinearMap.symmetrizedProduct_eq_mul_sub_half_lie` — Over a field of characteristic different from two, the symmetrized product of two associative-algebra elements is their ordinary product minus half their unscaled commutator. For commuting factors it reduces to ordinary multiplication.
-- `QuantumMechanics.SingleParticle.lie_position_orbitalAngularMomentum_of_canonical` — the infinitesimal orbital action on position for canonical position-momentum commutators.
+- `QuantumMechanics.SingleParticle.lie_positionMomentumWedge_of_canonical` — the infinitesimal orbital action on position for canonical position-momentum commutators.
 
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_add_correction` — For a flux represented by nested symmetrization on exact differentials, its retarded response splits into the symmetrized-flux response and a localization correction. This correction is not the torque dipole in the derivative of an orbital or spin displacement.
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_of_commutes` — If the transported observable commutes with every localizer of an exact differential, the localization correction drops out on those differentials. This is an exact identity, not a limit or a commutation requirement on all one-forms.
@@ -967,15 +967,15 @@ using a zero-consumer signal as grounds for changing its retention.
 - `PowerSeries.egfCoeff_C_mul` — Extracts a left scalar from a factorial-scaled coefficient over any semiring using centrality of natural casts, without requiring the scalar to commute with the series.
 - `PowerSeries.hasSum_coefficientSum_X_mul` — The successor shift supplies a new convergence witness for multiplication by X rather than just equality of total sums.
 - `PowerSeries.hasSum_coefficientSum_mul` — Transfers formal multiplication to the Cauchy product under explicit norm summability and sum witnesses, without completeness of the coefficient field.
-- `QuantumMechanics.SingleParticle.Continuum.orbitalAngularMomentum_symmetrizedLocalization_eq_rotationDerivative` — Under the Cartesian position and momentum realization hypotheses, the symmetrized local orbital operator is the pointwise derivative of the half-density-weighted inverse rotation, with factor iℏ. This is not a global unitary flow.
+- `QuantumMechanics.SingleParticle.Continuum.symmetrizedPositionMomentumWedge_eq_rotationDerivative` — Under the Cartesian position and momentum realization hypotheses, the symmetrized local orbital operator is the pointwise derivative of the half-density-weighted inverse rotation, with factor iℏ. This is not a global unitary flow.
 - `PlanarRotation.hasDerivAt_halfDensityPullback_zero` — The half-density pullback has the symmetrized derivative at zero for functions valued in a real normed space.
 - `PlanarRotation.inverse_add` — The inverse-rotation addition law fixes pullback composition independently of the differential representation.
-- `QuantumMechanics.SingleParticle.lie_orbitalAngularMomentum` — Expands the orbital commutator on a common algebraic domain without imposing commutation with position.
-- `QuantumMechanics.SingleParticle.lie_orbitalAngularMomentum_of_commutes_position` — Isolates the two momentum commutators under position commutation, without requiring canonical momentum relations.
+- `QuantumMechanics.SingleParticle.lie_positionMomentumWedge` — Expands the orbital commutator on a common algebraic domain without imposing commutation with position.
+- `QuantumMechanics.SingleParticle.lie_positionMomentumWedge_of_commutes_position` — Isolates the two momentum commutators under position commutation, without requiring canonical momentum relations.
 - `PlanarRotation.localJacobian_eq` — Computes the exact signed Jacobian for a planar rotation with a spatially varying angle.
-- `QuantumMechanics.SingleParticle.orbitalAngularMomentum_apply` — Evaluates the alternating orbital observable on two arbitrary directions without choosing a metric or axial-vector identification.
+- `QuantumMechanics.SingleParticle.positionMomentumWedge_apply` — Evaluates the alternating orbital observable on two arbitrary directions without choosing a metric or axial-vector identification.
 - `QuantumTheory.Transport.orbitalTransport_eq_symmetrizedCurrentFlux_comp_iff` — For nonzero ℏ and the specified derivative-localizer and velocity representation, conventional symmetrized orbital flux agrees with weak transport on exact differentials exactly when the outer velocity commutator vanishes there. It does not select a current on arbitrary one-forms.
-- `QuantumMechanics.SingleParticle.Continuum.orbitalAngularMomentum_eq_rotationDerivative` — Relates the oriented orbital generator to the pointwise inverse-rotation derivative under explicit Cartesian representation hypotheses.
+- `QuantumMechanics.SingleParticle.Continuum.orbitalAngularMomentum_eq_positionMomentumWedge` — Relates the oriented orbital generator to the pointwise inverse-rotation derivative under explicit Cartesian representation hypotheses.
 - `QuantumTheory.Models.MassiveDirac.quadraticCleanLoopSelfEnergy_eq_finiteCutoffContinuumBornSelfEnergyOfRegulator` — Identifies the quadratic clean-loop coefficient with the Born self-energy under the density-times-strength-squared convention, excluding the linear mean potential.
 - `QuantumTheory.Models.MassiveDirac.adoCrossedXConcreteBesselReference_tendsto_benchmark` — Evaluates the infinite-radius X reference with the concrete second-kind series and no assumption on a physical current block.
 - `QuantumTheory.Models.MassiveDirac.whiteNoiseSkewBenchmark_neg_mass` — Checks mass reversal for the reconstructed skew numerator, distinguishing it from a printed expression missing the mass factor.
