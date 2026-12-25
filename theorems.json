@@ -19768,7 +19768,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin (2 * r)) (S \\ T)),\n  (Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac).pairing =\n    Combinatorics.PairingOn.ofSplit (Combinatorics.FiniteIndex.singletonBlockSplitEquiv h) ext.pairing vac.pairing",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin (2 * r)) (S \\ T)),\n  (Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac).pairing =\n    Combinatorics.PairingOn.ofSplit (Combinatorics.FiniteIndex.singletonBlockSplitEquiv h) ext.pairing vac.snd",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19839,7 +19839,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin (2 * r)) (S \\ T)) (v : ↥T ⊕ ↥(S \\ T)),\n  (Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac).vertexLabel\n      ((Combinatorics.subsetSumSdiffEquiv h) v) =\n    Sum.elim ext.vertexLabel vac.vertexLabel v",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin (2 * r)) (S \\ T)) (v : ↥T ⊕ ↥(S \\ T)),\n  (Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac).vertexLabel\n      ((Combinatorics.subsetSumSdiffEquiv h) v) =\n    Sum.elim ext.vertexLabel vac.fst v",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -21375,7 +21375,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {β : Type u_4} [inst : DecidableEq β]\n  {T : Finset β} [inst_1 : (a : Label) → Fintype (Leg a)] (d : Combinatorics.VertexDiagram Leg S) (f : ↥S → ↥T)\n  (b : ↥T), Fintype.card (d.groupedLeg f b) = ∑ v, Fintype.card (Leg (d.vertexLabel ↑v))",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {β : Type u_4} [inst : DecidableEq β]\n  {T : Finset β} [inst_1 : (a : Label) → Fintype (Leg a)] (d : Combinatorics.VertexDiagram Leg S) (f : ↥S → ↥T)\n  (b : ↥T), Fintype.card (d.groupedLeg f b) = ∑ v, Fintype.card (Leg (d.fst ↑v))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -21585,7 +21585,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {β : Type u_4} {T : Finset β}\n  (d : Combinatorics.VertexDiagram Leg S) (f : ↥S → ↥T),\n  Combinatorics.VertexDiagram.Data.vertexGraph (d.grouped f) = d.pairing.vertexGraph (f ∘ Sigma.fst)",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {β : Type u_4} {T : Finset β}\n  (d : Combinatorics.VertexDiagram Leg S) (f : ↥S → ↥T),\n  Combinatorics.VertexDiagram.Data.vertexGraph (d.grouped f) = d.snd.vertexGraph (f ∘ Sigma.fst)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -21963,7 +21963,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α}\n  (hB : B ∈ (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts)\n  (p : (v : ↥B) × Leg ((d.restrictComponent hB).vertexLabel v)),\n  ↑d.pairing (d.includeLeg ⋯ p) = d.includeLeg ⋯ (↑(d.restrictComponent hB).pairing p)",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α}\n  (hB : B ∈ (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts)\n  (p : (v : ↥B) × Leg ((d.restrictComponent hB).fst v)),\n  ↑d.snd (d.includeLeg ⋯ p) = d.includeLeg ⋯ (↑(d.restrictComponent hB).snd p)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -22087,7 +22087,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S)\n  (orders : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartShuffle)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts) (i : Fin (↑B).card),\n  (d.restrictComponent ⋯).vertexLabel ((orders B) i) =\n    d.vertexLabel\n      (((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle)\n        (shuffle.slotEquiv ⟨B, i⟩))",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S)\n  (orders : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartShuffle)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts) (i : Fin (↑B).card),\n  (d.restrictComponent ⋯).fst ((orders B) i) =\n    d.fst\n      (((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle)\n        (shuffle.slotEquiv ⟨B, i⟩))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -22139,7 +22139,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {M : Type u_4} [inst : CommMonoid M] {k : ℕ}\n  (d : Combinatorics.VertexDiagram Leg S) (w : Label → M) (order : Fin k ≃ ↥S),\n  d.vertexWeight w = ∏ i, w (d.vertexLabel (order i))",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {M : Type u_4} [inst : CommMonoid M] {k : ℕ}\n  (d : Combinatorics.VertexDiagram Leg S) (w : Label → M) (order : Fin k ≃ ↥S),\n  d.vertexWeight w = ∏ i, w (d.fst (order i))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -235023,7 +235023,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Field : Type u_3} {Leg : Label → Type u_4} [inst : (a : Label) → Fintype (Leg a)]\n  [inst_1 : (a : Label) → LinearOrder (Leg a)] [inst_2 : DecidableEq α] (f : Label → ℝ → ℂ)\n  (s : SecondQuantization.Common.Statistics) (field : (q : Label) → Leg q → ℝ → Field) (kernel : Field → Field → ℂ)\n  {S : Finset α} (d : Combinatorics.VertexDiagram Leg S)\n  (orders : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartShuffle) (c : ℂ),\n  Combinatorics.PairingOn.weight s\n        ((Combinatorics.VertexDiagram.orderedDataEquiv\n              ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle))\n            d).snd =\n      c *\n        ∏ B,\n          Combinatorics.PairingOn.weight s\n            ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd →\n    ∀ (τ : Fin S.card → ℝ),\n      SecondQuantization.Common.orderedDataPairingEvaluation s field kernel\n            ((Combinatorics.VertexDiagram.orderedDataEquiv\n                ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle))\n              d)\n            τ *\n          SecondQuantization.Common.sequenceTimeFactor f\n            (fun i =>\n              d.vertexLabel\n                (((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle)\n                  i))\n            τ =\n        c *\n          ∏ B,\n            SecondQuantization.Common.orderedDataPairingEvaluation s field kernel\n                ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯))\n                (Combinatorics.FamilySlotShuffleTo.timeAssignment shuffle τ B) *\n              SecondQuantization.Common.sequenceTimeFactor f\n                (fun i => (d.restrictComponent ⋯).vertexLabel ((orders B) i))\n                (Combinatorics.FamilySlotShuffleTo.timeAssignment shuffle τ B)",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Field : Type u_3} {Leg : Label → Type u_4} [inst : (a : Label) → Fintype (Leg a)]\n  [inst_1 : (a : Label) → LinearOrder (Leg a)] [inst_2 : DecidableEq α] (f : Label → ℝ → ℂ)\n  (s : SecondQuantization.Common.Statistics) (field : (q : Label) → Leg q → ℝ → Field) (kernel : Field → Field → ℂ)\n  {S : Finset α} (d : Combinatorics.VertexDiagram Leg S)\n  (orders : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartShuffle) (c : ℂ),\n  Combinatorics.PairingOn.weight s\n        ((Combinatorics.VertexDiagram.orderedDataEquiv\n              ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle))\n            d).snd =\n      c *\n        ∏ B,\n          Combinatorics.PairingOn.weight s\n            ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd →\n    ∀ (τ : Fin S.card → ℝ),\n      SecondQuantization.Common.orderedDataPairingEvaluation s field kernel\n            ((Combinatorics.VertexDiagram.orderedDataEquiv\n                ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle))\n              d)\n            τ *\n          SecondQuantization.Common.sequenceTimeFactor f\n            (fun i =>\n              d.fst\n                (((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle)\n                  i))\n            τ =\n        c *\n          ∏ B,\n            SecondQuantization.Common.orderedDataPairingEvaluation s field kernel\n                ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯))\n                (Combinatorics.FamilySlotShuffleTo.timeAssignment shuffle τ B) *\n              SecondQuantization.Common.sequenceTimeFactor f (fun i => (d.restrictComponent ⋯).fst ((orders B) i))\n                (Combinatorics.FamilySlotShuffleTo.timeAssignment shuffle τ B)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -275293,7 +275293,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B) (B : ↥π.parts) (p : (v : ↥↑B) × Leg ((F B).vertexLabel v)),\n  ((Combinatorics.VertexDiagram.assemblyLegEquiv✝ π F).symm ⟨B, p⟩).snd ≍ p.snd",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B) (B : ↥π.parts) (p : (v : ↥↑B) × Leg ((F B).fst v)),\n  ((Combinatorics.VertexDiagram.assemblyLegEquiv✝ π F).symm ⟨B, p⟩).snd ≍ p.snd",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -275343,7 +275343,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α},\n  B ∈ (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts →\n    ∀ (p : (v : ↥S) × Leg (d.vertexLabel v)), ↑p.fst ∈ B ↔ ↑(↑d.pairing p).fst ∈ B",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α},\n  B ∈ (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts →\n    ∀ (p : (v : ↥S) × Leg (d.fst v)), ↑p.fst ∈ B ↔ ↑(↑d.snd p).fst ∈ B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -275457,7 +275457,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {d e : Combinatorics.VertexDiagram Leg S}\n  (h : d.vertexLabel = e.vertexLabel),\n  (∀ (p : (v : ↥S) × Leg (d.vertexLabel v)),\n      (Combinatorics.VertexDiagram.labelLegEquiv✝ h) (↑d.pairing p) =\n        ↑e.pairing ((Combinatorics.VertexDiagram.labelLegEquiv✝ h) p)) →\n    d = e",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {d e : Combinatorics.VertexDiagram Leg S}\n  (h : d.fst = e.fst),\n  (∀ (p : (v : ↥S) × (fun q v => Leg (q v)) d.fst v),\n      (Combinatorics.VertexDiagram.labelLegEquiv✝ h) (↑d.snd p) =\n        ↑e.snd ((Combinatorics.VertexDiagram.labelLegEquiv✝ h) p)) →\n    d = e",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -275524,7 +275524,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S)\n  (orders : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartShuffle)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts)\n  (p : Σₗ (i : Fin (↑B).card), Leg ((d.restrictComponent ⋯).vertexLabel ((orders B) i))),\n  ↑((Combinatorics.VertexDiagram.orderedDataEquiv\n              ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle))\n            d).snd\n      ((d.componentOrderedLegEquiv orders shuffle) ⟨B, p⟩) =\n    (d.componentOrderedLegEquiv orders shuffle)\n      ⟨B, ↑((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd p⟩",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S)\n  (orders : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartShuffle)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts)\n  (p : Σₗ (i : Fin (↑B).card), Leg ((d.restrictComponent ⋯).fst ((orders B) i))),\n  ↑((Combinatorics.VertexDiagram.orderedDataEquiv\n              ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle))\n            d).snd\n      ((d.componentOrderedLegEquiv orders shuffle) ⟨B, p⟩) =\n    (d.componentOrderedLegEquiv orders shuffle)\n      ⟨B, ↑((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd p⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -275577,7 +275577,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B) (B : ↥π.parts) (p : (v : ↥↑B) × Leg ((F B).vertexLabel v)),\n  ↑(Combinatorics.VertexDiagram.reassemble π F).pairing\n      ((Combinatorics.VertexDiagram.assemblyLegEquiv✝ π F).symm ⟨B, p⟩) =\n    (Combinatorics.VertexDiagram.assemblyLegEquiv✝ π F).symm ⟨B, ↑(F B).pairing p⟩",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B) (B : ↥π.parts) (p : (v : ↥↑B) × Leg ((F B).fst v)),\n  ↑(Combinatorics.VertexDiagram.reassemble π F).snd ((Combinatorics.VertexDiagram.assemblyLegEquiv✝ π F).symm ⟨B, p⟩) =\n    (Combinatorics.VertexDiagram.assemblyLegEquiv✝ π F).symm ⟨B, ↑(F B).snd p⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
