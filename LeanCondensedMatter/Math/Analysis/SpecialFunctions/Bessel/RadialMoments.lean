@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.ODE
+import LeanCondensedMatter.Math.Analysis.ODE.Radial
 import LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.Series
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus

@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.ODE
+import LeanCondensedMatter.Math.Analysis.ODE.Linear
 import LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering
 import LeanCondensedMatter.Models.OrbitalRelaxation.Finite
 import Mathlib.Analysis.Real.Sqrt

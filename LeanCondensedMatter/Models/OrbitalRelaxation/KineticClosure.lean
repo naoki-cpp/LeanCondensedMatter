@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.ODE
+import LeanCondensedMatter.Math.Analysis.ODE.Linear
 import LeanCondensedMatter.Models.OrbitalRelaxation.Finite
 import LeanCondensedMatter.Math.Geometry.AngularKernel
 import Mathlib.Analysis.SpecialFunctions.Exponential

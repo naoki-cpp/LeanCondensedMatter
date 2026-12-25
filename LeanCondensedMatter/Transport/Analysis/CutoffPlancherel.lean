@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid
 import LeanCondensedMatter.Math.Analysis.Fourier.Plancherel
 import LeanCondensedMatter.Transport.Analysis.MomentumGrid
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
@@ -15,6 +16,7 @@ noncomputable section
 
 namespace QuantumTheory.Transport
 
+open DiskGrid
 open MeasureTheory FourierTransform PolarRadialKernels
 
 private theorem cutoff_fourier_repr (h R : ℝ) (hh : h ≠ 0) (hR : 0 ≤ R)

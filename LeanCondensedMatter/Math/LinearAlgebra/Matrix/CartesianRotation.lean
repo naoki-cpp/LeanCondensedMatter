@@ -1,7 +1,7 @@
 import Mathlib.Algebra.Ring.Commute
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.SpecialFunctions.Exponential
-import LeanCondensedMatter.Math.Analysis.ODE
+import LeanCondensedMatter.Math.Analysis.ODE.CubicGenerator
 import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.Matrix.Trace

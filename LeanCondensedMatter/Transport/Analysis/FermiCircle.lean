@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.CircleMean
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import Mathlib.MeasureTheory.Integral.Prod
@@ -60,23 +61,6 @@ theorem circleCollision_eq_neg_source_iff_gain_fixedPoint
   rw [mul_comm (f φ) (AngularHarmonics.circleMean W)]
   constructor <;> intro h <;> linarith
 
-private theorem circleMean_swap (F : ℝ → ℝ → ℝ)
-    (hF : Continuous (Function.uncurry F)) :
-    AngularHarmonics.circleMean (fun x => AngularHarmonics.circleMean (F x)) =
-      AngularHarmonics.circleMean (fun y => AngularHarmonics.circleMean (fun x => F x y)) := by
-  unfold AngularHarmonics.circleMean
-  simp_rw [div_eq_mul_inv, intervalIntegral.integral_mul_const]
-  have h₀ : (0 : ℝ) ≤ 2 * Real.pi := by positivity
-  have h := hF.continuousOn.integrableOn_compact
-    (μ := volume) (isCompact_Icc.prod isCompact_Icc :
-      IsCompact (Set.Icc 0 (2 * Real.pi) ×ˢ Set.Icc 0 (2 * Real.pi)))
-  have hs : Set.uIoc 0 (2 * Real.pi) ⊆ Set.Icc 0 (2 * Real.pi) := by
-    rw [Set.uIoc_of_le h₀]
-    exact Set.Ioc_subset_Icc_self
-  rw [MeasureTheory.intervalIntegral_intervalIntegral_swap
-    (F := F) (a := 0) (b := 2 * Real.pi) (c := 0) (d := 2 * Real.pi)
-    (h.mono_set (Set.prod_mono hs hs))]
-
 /-- Constants are in the kernel, including at nonzero total scattering rate. -/
 theorem circleCollision_const (W : ℝ → ℝ) (c φ : ℝ) :
     circleCollision W (fun _ => c) φ = 0 := by
@@ -90,7 +74,7 @@ theorem circleMean_circleCollision_eq_zero
     AngularHarmonics.circleMean (circleCollision W f) = 0 := by
   change AngularHarmonics.circleMean (fun φ =>
     AngularHarmonics.circleMean (fun θ => W θ * (f (φ + θ) - f φ))) = 0
-  rw [circleMean_swap _ (by unfold Function.uncurry; fun_prop)]
+  rw [AngularHarmonics.circleMean_swap _ (by unfold Function.uncurry; fun_prop)]
   have hθ (θ : ℝ) : AngularHarmonics.circleMean (fun φ => W θ * (f (φ + θ) - f φ)) = 0 := by
     rw [AngularHarmonics.circleMean_const_mul,
       AngularHarmonics.circleMean_translate_sub_eq_zero hf hperiod θ, mul_zero]
@@ -107,7 +91,7 @@ theorem circleMean_mul_circleCollision_eq
       -(1 / 2 : ℝ) * AngularHarmonics.circleMean (fun θ => W θ *
         AngularHarmonics.circleMean (fun φ => (f (φ + θ) - f φ) ^ 2)) := by
   conv_lhs => simp only [circleCollision, ← AngularHarmonics.circleMean_const_mul]
-  rw [circleMean_swap _ (by unfold Function.uncurry; fun_prop)]
+  rw [AngularHarmonics.circleMean_swap _ (by unfold Function.uncurry; fun_prop)]
   have hθ (θ : ℝ) :
       AngularHarmonics.circleMean (fun φ => f φ * (W θ * (f (φ + θ) - f φ))) =
       -(1 / 2 : ℝ) * (W θ * AngularHarmonics.circleMean (fun φ => (f (φ + θ) - f φ) ^ 2)) := by

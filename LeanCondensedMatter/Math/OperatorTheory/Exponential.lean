@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.ODE
+import LeanCondensedMatter.Math.Analysis.ODE.Laplace
 import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.Normed.Operator.Basic
 import Mathlib.Analysis.Normed.Algebra.Spectrum

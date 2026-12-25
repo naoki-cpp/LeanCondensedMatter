@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion
 import LeanCondensedMatter.Transport.Analysis.BornTransitionRate
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Transport.Analysis.CutoffPlancherel

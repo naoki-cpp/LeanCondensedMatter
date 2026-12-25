@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.ODE
+import LeanCondensedMatter.Math.Analysis.ODE.Laplace
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.FiniteTime
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Integrability
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper

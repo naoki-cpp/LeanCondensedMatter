@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral
 import LeanCondensedMatter.Math.Analysis.Calculus.AbsolutelyContinuous
 import LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative
 import LeanCondensedMatter.Math.Analysis.Calculus.CompactSupportInterval
