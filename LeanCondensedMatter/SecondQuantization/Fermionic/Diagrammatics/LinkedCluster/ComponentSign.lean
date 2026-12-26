@@ -1,9 +1,5 @@
-import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.Fintype.EquivFin
 

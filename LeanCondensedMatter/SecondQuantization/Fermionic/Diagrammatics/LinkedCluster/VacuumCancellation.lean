@@ -1,17 +1,7 @@
-import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
-import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Vacuum
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition
-import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedFields
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude

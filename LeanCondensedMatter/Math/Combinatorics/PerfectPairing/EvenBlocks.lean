@@ -54,31 +54,30 @@ noncomputable def pairing
     Pairing (r * S.card + E) :=
   (equivData d).2
 
+section
+
+variable (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
+    (P : Pairing (r * S.card + E))
+
 /-- Construct the intrinsic diagram from its canonical ordered coordinates. -/
-noncomputable def ofData
-    (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
-    (P : Pairing (r * S.card + E)) :
+noncomputable def ofData :
     EvenBlocks r ExternalLabel InternalLabel E N S :=
   equivData.symm ((a, q), P)
 
 @[simp]
-theorem ofData_externalLabel
-    (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
-    (P : Pairing (r * S.card + E)) :
+theorem ofData_externalLabel :
     (ofData a q P).externalLabel = a := rfl
 
 @[simp]
-theorem ofData_vertexLabel
-    (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
-    (P : Pairing (r * S.card + E)) :
+theorem ofData_vertexLabel :
     (ofData a q P).vertexLabel = q := rfl
 
 @[simp]
-theorem ofData_pairing
-    (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
-    (P : Pairing (r * S.card + E)) :
+theorem ofData_pairing :
     (ofData a q P).pairing = P :=
   congrArg Prod.snd (equivData.apply_symm_apply ((a, q), P))
+
+end
 
 @[ext]
 theorem ext

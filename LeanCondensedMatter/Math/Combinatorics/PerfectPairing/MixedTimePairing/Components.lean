@@ -1,14 +1,5 @@
-import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
-import LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct
-import LeanCondensedMatter.Math.Combinatorics.Order.Finite
-import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
-import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing
-import LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign
 
 set_option linter.style.header false
 
