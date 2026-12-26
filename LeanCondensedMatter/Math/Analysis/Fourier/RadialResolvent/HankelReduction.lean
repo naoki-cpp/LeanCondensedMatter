@@ -22,7 +22,7 @@ theorem fourierTransform_eq_iff_upper (v : ℝ) (hv : v ≠ 0) (F : ℝ → ℂ 
     (∀ (r : ℝ) (s : ℂ), 0 < r → 0 < s.im → fourierTransform v r s = F r s) := by
   constructor
   · intro hfull r s hr hs
-    simpa only [if_pos hs, abs_of_pos hr] using hfull r s hr.ne' hs.ne'
+    simpa [hs, abs_of_pos hr] using hfull r s hr.ne' hs.ne'
   intro h c s hc hs
   have upper (z : ℂ) (hz : 0 < z.im) : fourierTransform v c z = F |c| z := by
     rw [← h |c| z (abs_pos.mpr hc) hz]
