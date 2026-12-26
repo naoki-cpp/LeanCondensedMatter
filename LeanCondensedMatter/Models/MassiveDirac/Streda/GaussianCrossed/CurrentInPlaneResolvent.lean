@@ -1530,7 +1530,8 @@ private theorem eventually_weighted_annulus_fourier_current_le
         ε * ((‖N η W .retarded‖ + c) * ‖V‖ * (‖N η W .advanced‖ + c)) *
         finiteCutoffBornDysonWeightedShellMass v m E η W ℏ P := by
   intro G N c
-  filter_upwards [eventually_norm_polarInverseFourier_annulus_le a ℏ (2 * Real.pi * ε) ha hh
+  filter_upwards [eventually_norm_polarInverseFourier_annulus_le
+    AngularHarmonics.quadraticModes a ℏ (2 * Real.pi * ε) ha hh
     (by positivity)] with R hR
   intro η W θ t s i j α hη hW V f
   have hP := ha.le.trans haP

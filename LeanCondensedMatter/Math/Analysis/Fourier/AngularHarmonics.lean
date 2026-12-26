@@ -21,6 +21,8 @@ open scoped Interval
 /-- Frequencies of a quadratic polynomial restricted to the unit circle. -/
 def AngularHarmonics.quadraticModes : Finset ℤ := {0, 1, -1, 2, -2}
 
+@[simp] theorem AngularHarmonics.card_quadraticModes : quadraticModes.card = 5 := by decide
+
 namespace Finsupp
 
 variable {E F : Type*} [AddCommGroup E] [Module ℂ E] [AddCommGroup F] [Module ℂ F]
@@ -223,58 +225,52 @@ theorem intervalAverage_mul_affineCosine (a b c d : ℝ) :
   rw [h, intervalAverage_quadraticCosine]
 
 
-/-- A uniform bound controls the coefficients in the Cartesian expansion.
-The factor two converts the second sine mode to its Cartesian coefficient. -/
-theorem norm_sum_le_of_fourierSum_quadratic (c : (ℤ →₀ ℂ))
-    (M : ℝ) (h : ∀ θ, ‖c.fourierSum AngularHarmonics.quadraticModes θ‖ ≤ M) :
-    ‖c 0‖ + ‖c.cosMode 1‖ + ‖c.sinMode 1‖ +
-      2 * ‖c.cosMode 2‖ + ‖(2 * c.sinMode 2)‖ ≤ 9 * M := by
-  let a := c.fourierSum AngularHarmonics.quadraticModes 0
-  let b := c.fourierSum AngularHarmonics.quadraticModes Real.pi
-  let d := c.fourierSum AngularHarmonics.quadraticModes (Real.pi/2)
-  let e := c.fourierSum AngularHarmonics.quadraticModes (-(Real.pi/2))
-  have hax : a = c 0 + c.cosMode 1 + c.cosMode 2 := by simp [a, Finsupp.fourierSum_quadratic]
-  have hbx : b = c 0 - c.cosMode 1 + c.cosMode 2 := by simp [b, Finsupp.fourierSum_quadratic, sub_eq_add_neg]
-  have hdy : d = c 0 + c.sinMode 1 - c.cosMode 2 := by simp [d, Finsupp.fourierSum_quadratic, sub_eq_add_neg]
-  have hey : e = c 0 - c.sinMode 1 - c.cosMode 2 := by simp [e, Finsupp.fourierSum_quadratic, sub_eq_add_neg]
-  have h2 (u v w : ℂ) (hu : ‖u‖ ≤ M) (hv : ‖v‖ ≤ M) (hw : 2 * w = u - v) : ‖w‖ ≤ M := by
-    have hn := (congrArg norm hw).le.trans ((norm_sub_le u v).trans (add_le_add hu hv))
-    rw [norm_mul, Complex.norm_ofNat] at hn
-    linarith
-  have h4 (w : ℂ) (hw : 4 * w = a+b+d+e ∨ 4 * w = (a+b)-(d+e)) : ‖w‖ ≤ M := by
-    have hab := (norm_add_le a b).trans (add_le_add (h 0) (h Real.pi))
-    have hde := (norm_add_le d e).trans (add_le_add (h _) (h _))
-    have hn : ‖4*w‖ ≤ (M+M)+(M+M) := by
-      rcases hw with hp | hm
-      · rw [hp, add_assoc (a+b)]
-        exact (norm_add_le _ _).trans (add_le_add hab hde)
-      · rw [hm]
-        exact (norm_sub_le _ _).trans (add_le_add hab hde)
-    rw [norm_mul, Complex.norm_ofNat] at hn
-    linarith
-  have hx := h2 a b (c.cosMode 1) (h _) (h _) (by rw [hax,hbx]; ring)
-  have hy := h2 d e (c.sinMode 1) (h _) (h _) (by rw [hdy,hey]; ring)
-  have hc := h4 (c 0) (Or.inl (by rw [hax,hbx,hdy,hey]; ring))
-  have hz := h4 (c.cosMode 2) (Or.inr (by rw [hax,hbx,hdy,hey]; ring))
-  let t := Real.pi/4
-  have hsum : (2 * c.sinMode 2) = c.fourierSum AngularHarmonics.quadraticModes t + c.fourierSum AngularHarmonics.quadraticModes (t+Real.pi) - 2*c 0 := by
-    have hs : (((Real.sin t : ℝ) : ℂ) ^ 2) = (1/2 : ℂ) := by
-      have hv : Real.sin t ^ 2 = 1/2 := by
-        rw [show Real.sin t = Real.sqrt 2 / 2 from Real.sin_pi_div_four]
-        nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
-      rw [← Complex.ofReal_pow, hv]
-      norm_num
-    have hcs : Real.cos t = Real.sin t := by simp [t, Real.sin_pi_div_four, Real.cos_pi_div_four]
-    simp only [Finsupp.fourierSum_quadratic, Real.sin_add_pi, Real.cos_add_pi, hcs, Complex.ofReal_neg, smul_eq_mul]
-    linear_combination -(2 * (2 * c.sinMode 2)) * hs
-  have hm : ‖(2 * c.sinMode 2)‖ ≤ 4*M := by
-    rw [hsum]
-    have hn := (norm_sub_le (c.fourierSum AngularHarmonics.quadraticModes t + c.fourierSum AngularHarmonics.quadraticModes (t+Real.pi)) (2*c 0)).trans
-      (add_le_add (norm_add_le _ _) (le_refl _))
-    rw [norm_mul, Complex.norm_ofNat] at hn
-    linarith [h t,h (t + Real.pi)]
-  linarith
+/-- Modulation shifts the selected frequency to zero, so orthogonality
+recovers its coefficient with the full angular measure. -/
+theorem integral_fourierSum_mode {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [CompleteSpace E] (c : ℤ →₀ E) (s : Finset ℤ) {k : ℤ} (hk : k ∈ s) :
+    (∫ θ in (0 : ℝ)..(2 * Real.pi),
+      fourier (-k) (θ : AddCircle (2 * Real.pi)) • c.fourierSum s θ) =
+      (2 * Real.pi : ℝ) • c k := by
+  have h := integral_fourierSum (fun j => c (j + k)) (s.image (fun j => j - k))
+    (Finset.mem_image.mpr ⟨k, hk, sub_self k⟩)
+  rw [zero_add] at h
+  rw [← h]
+  apply intervalIntegral.integral_congr
+  intro θ _
+  rw [Finsupp.fourierSum, Finset.smul_sum, Finset.sum_image (by
+    intro i _ j _ hij
+    change i - k = j - k at hij
+    omega)]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [sub_add_cancel, smul_smul, fourier_two_pi_apply, fourier_two_pi_apply,
+    fourier_two_pi_apply, ← Complex.exp_add]
+  apply congrArg (fun w : ℂ => Complex.exp w • c j)
+  push_cast
+  ring
 
+/-- Each selected Fourier coefficient is bounded by the uniform norm. -/
+theorem norm_le_of_fourierSum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [CompleteSpace E] (c : ℤ →₀ E) (s : Finset ℤ) {M : ℝ}
+    (h : ∀ θ, ‖c.fourierSum s θ‖ ≤ M) {k : ℤ} (hk : k ∈ s) : ‖c k‖ ≤ M := by
+  have hb := intervalIntegral.norm_integral_le_of_norm_le_const
+    (a := (0 : ℝ)) (b := 2 * Real.pi) (C := M)
+    (f := fun θ => fourier (-k) (θ : AddCircle (2 * Real.pi)) • c.fourierSum s θ)
+    (fun θ _ => by
+      rw [norm_smul, fourier_two_pi_apply, Complex.norm_exp_ofReal_mul_I, one_mul]
+      exact h θ)
+  rw [integral_fourierSum_mode c s hk, norm_smul, Real.norm_eq_abs, sub_zero,
+    abs_of_pos Real.two_pi_pos] at hb
+  apply (mul_le_mul_iff_right₀ Real.two_pi_pos).mp
+  simpa only [mul_comm M] using hb
+
+/-- The coefficient mass costs at most one uniform bound per frequency. -/
+theorem norm_sum_le_of_fourierSum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [CompleteSpace E] (c : ℤ →₀ E) (s : Finset ℤ) {M : ℝ}
+    (h : ∀ θ, ‖c.fourierSum s θ‖ ≤ M) : ∑ k ∈ s, ‖c k‖ ≤ s.card * M := by
+  simpa only [Finset.sum_const, nsmul_eq_mul] using
+    (Finset.sum_le_sum (s := s) fun k hk => norm_le_of_fourierSum c s h hk)
 
 end AngularHarmonics
 
