@@ -144,7 +144,7 @@ theorem hasSum_dysonPropagatorCoeff (energy : Config → ℝ)
     (continuous_continuousInteractionPicture energy V).continuousOn lam
     ⟨ht, le_rfl⟩).mul_left (continuousDiagonalEvolution energy (-t))
   rw [continuousDiagonalEvolution_neg_mul_dysonEvolution_eq_exp energy V ht lam] at hs
-  simpa only [Dyson.term, dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff,
+  simpa only [dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff,
     mul_smul_comm] using hs
 
 end

@@ -74,31 +74,9 @@ private theorem coeff_neg (V : ℝ → A) (n : ℕ) (τ : ℝ) :
       rw [ih σ]
       simp [pow_succ']
 
-/-- The `n`th perturbatively weighted Dyson coefficient. -/
-noncomputable def term (V : ℝ → A) (lam : ℂ) (τ : ℝ) (n : ℕ) : A :=
-  lam ^ n • coeff V n τ
-
-@[simp]
-theorem term_zero (V : ℝ → A) (lam : ℂ) (τ : ℝ) : term V lam τ 0 = 1 := by
-  simp [term]
-
-/-- The first weighted Dyson term. -/
-theorem term_one (V : ℝ → A) (lam : ℂ) (τ : ℝ) :
-    term V lam τ 1 = (-lam) • ∫ σ in (0 : ℝ)..τ, V σ := by
-  simp [term, coeff_one]
-
-/-- At the initial time, all positive-order weighted coefficients vanish. -/
-@[simp]
-theorem term_at_zero (V : ℝ → A) (lam : ℂ) (n : ℕ) :
-    term V lam 0 n = if n = 0 then 1 else 0 := by
-  by_cases hn : n = 0
-  · subst n
-    simp [term]
-  · simp [term, coeff_at_zero, hn]
-
 /-- The formal norm-topological Dyson evolution, defined as the `tsum` of weighted coefficients. -/
 noncomputable def evolution (V : ℝ → A) (lam : ℂ) (τ : ℝ) : A :=
-  ∑' n : ℕ, term V lam τ n
+  ∑' n : ℕ, lam ^ n • coeff V n τ
 
 /-- Evolution on a nonnegative time interval depends only on the interaction there. -/
 theorem evolution_congr {V W : ℝ → A} {t : ℝ}
@@ -122,17 +100,17 @@ theorem evolution_congr {V W : ℝ → A} {t : ℝ}
 @[simp]
 theorem evolution_zero (V : ℝ → A) (lam : ℂ) : evolution V lam 0 = 1 := by
   rw [evolution, tsum_eq_single 0]
-  · simp [term]
+  · simp
   · intro n hn
-    simp [term, coeff_at_zero, hn]
+    simp [coeff_at_zero, hn]
 
 /-- The generic Dyson evolution is the algebra unit at zero scalar coupling. -/
 @[simp]
 theorem evolution_zero_coupling (V : ℝ → A) (τ : ℝ) : evolution V 0 τ = 1 := by
   rw [evolution, tsum_eq_single 0]
-  · simp [term]
+  · simp
   · intro n hn
-    simp [term, hn]
+    simp [hn]
 
 /-- Simultaneously reversing the interaction and scalar coupling leaves the Dyson evolution
 unchanged. -/
@@ -141,7 +119,7 @@ theorem evolution_neg_neg (V : ℝ → A) (lam : ℂ) (τ : ℝ) :
   rw [evolution, evolution]
   apply tsum_congr
   intro n
-  rw [term, term, coeff_neg, smul_smul]
+  rw [coeff_neg, smul_smul]
   congr 1
   rw [← mul_pow]
   simp
@@ -206,10 +184,10 @@ theorem norm_term_le_of_bound {V : ℝ → A} {β M : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
     (lam : ℂ) (n : ℕ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
-    ‖term V lam τ n‖ ≤ (‖lam‖ * M * τ) ^ n / n.factorial := by
+    ‖lam ^ n • coeff V n τ‖ ≤ (‖lam‖ * M * τ) ^ n / n.factorial := by
   calc
-    ‖term V lam τ n‖ = ‖lam‖ ^ n * ‖coeff V n τ‖ := by
-      rw [term, norm_smul, norm_pow]
+    ‖lam ^ n • coeff V n τ‖ = ‖lam‖ ^ n * ‖coeff V n τ‖ := by
+      rw [norm_smul, norm_pow]
     _ ≤ ‖lam‖ ^ n * ((M * τ) ^ n / n.factorial) :=
       mul_le_mul_of_nonneg_left (norm_coeff_le_of_bound hOne h n hτ)
         (pow_nonneg (norm_nonneg lam) n)
@@ -221,7 +199,7 @@ theorem norm_term_le_uniform_of_bound {V : ℝ → A} {β M : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
     (lam : ℂ) (n : ℕ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
-    ‖term V lam τ n‖ ≤ (‖lam‖ * M * β) ^ n / n.factorial := by
+    ‖lam ^ n • coeff V n τ‖ ≤ (‖lam‖ * M * β) ^ n / n.factorial := by
   have hM := (norm_nonneg _).trans (h τ hτ)
   have ht := hτ.1
   refine (norm_term_le_of_bound hOne h lam n hτ).trans ?_
@@ -244,7 +222,7 @@ theorem continuous_coeff {V : ℝ → A} (hV : Continuous V) (n : ℕ) :
 /-- Continuity on the time interval suffices for each weighted coefficient. -/
 theorem continuousOn_term {V : ℝ → A} {β : ℝ} (hV : ContinuousOn V (Icc 0 β))
     (lam : ℂ) (n : ℕ) :
-    ContinuousOn (fun τ => term V lam τ n) (Icc 0 β) := by
+    ContinuousOn (fun τ => lam ^ n • coeff V n τ) (Icc 0 β) := by
   have hc : ContinuousOn (coeff V n) (Icc 0 β) := by
     induction n with
     | zero => exact continuousOn_const
@@ -301,12 +279,12 @@ theorem hasSumUniformlyOn_evolution_of_bound {V : ℝ → A} {β M : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M) (lam : ℂ) :
     HasSumUniformlyOn
-      (fun n τ => term V lam τ n)
+      (fun n τ => lam ^ n • coeff V n τ)
       (fun τ => evolution V lam τ)
       (Icc (0 : ℝ) β) := by
   simpa only [evolution] using
     (HasSumUniformlyOn.of_norm_le_summable
-      (f := fun n τ => term V lam τ n)
+      (f := fun n τ => lam ^ n • coeff V n τ)
       (Real.summable_pow_div_factorial (‖lam‖ * M * β))
       (fun n τ hτ => norm_term_le_uniform_of_bound hOne h lam n hτ))
 
@@ -315,14 +293,14 @@ theorem hasSum_evolution_of_bound {V : ℝ → A} {β M : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
     (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
-    HasSum (term V lam τ) (evolution V lam τ) := by
+    HasSum (fun n : ℕ => lam ^ n • coeff V n τ) (evolution V lam τ) := by
   exact (hasSumUniformlyOn_evolution_of_bound hOne h lam).hasSum hτ
 
 /-- A continuous interaction is bounded on the compact time interval. -/
 theorem hasSum_evolution_of_continuousOn {V : ℝ → A} {β : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1) (hV : ContinuousOn V (Icc 0 β))
     (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
-    HasSum (term V lam τ) (evolution V lam τ) := by
+    HasSum (fun n : ℕ => lam ^ n • coeff V n τ) (evolution V lam τ) := by
   obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hV
   exact hasSum_evolution_of_bound hOne hM lam hτ
 
