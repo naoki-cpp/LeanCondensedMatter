@@ -100,13 +100,10 @@ theorem dysonEvolution_eq_ordered_exp (energy : Config → ℝ)
         NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam)) := by
   have hderiv := fun t => hasDerivAt_dysonExponentialCandidate_interactionPicture energy V t lam
   have hcont := continuous_continuousInteractionPicture energy V
-  obtain ⟨M, hBound⟩ := Dyson.exists_continuousBoundedInteraction
-    (continuousInteractionPicture energy V) hτ
-    hcont ContinuousLinearMap.norm_id_le
-  have hEq := Dyson.eqOn_evolution_of_volterra_of_bound
+  have hEq := Dyson.eqOn_evolution_of_volterra_of_continuousOn (β := τ)
     (V := continuousInteractionPicture energy V)
     (U := fun t : ℝ => dysonExponentialCandidate energy V t lam)
-    hBound lam
+    ContinuousLinearMap.norm_id_le hcont.continuousOn lam
     (continuous_iff_continuousAt.2 fun t => (hderiv t).continuousAt).continuousOn
     (fun t _ => Dyson.eq_one_sub_integral_of_hasDerivAt hcont lam
       (by simp [dysonExponentialCandidate]) hderiv t)
@@ -142,11 +139,9 @@ theorem hasSum_dysonPropagatorCoeff (energy : Config → ℝ)
     {t : ℝ} (ht : 0 ≤ t) (lam : ℂ) :
     HasSum (fun n => lam ^ n • dysonPropagatorCoeff energy V t n)
       (NormedSpace.exp ((-t) • continuousInteractingHamiltonian energy V lam)) := by
-  obtain ⟨M, hBound⟩ := Dyson.exists_continuousBoundedInteraction
-    (continuousInteractionPicture energy V) ht
-    (continuous_continuousInteractionPicture energy V)
-    ContinuousLinearMap.norm_id_le
-  have hs := (Dyson.hasSum_evolution_of_bound hBound.toBoundedInteraction lam
+  have hs := (Dyson.hasSum_evolution_of_continuousOn (β := t)
+    (V := continuousInteractionPicture energy V) ContinuousLinearMap.norm_id_le
+    (continuous_continuousInteractionPicture energy V).continuousOn lam
     ⟨ht, le_rfl⟩).mul_left (continuousDiagonalEvolution energy (-t))
   rw [continuousDiagonalEvolution_neg_mul_dysonEvolution_eq_exp energy V ht lam] at hs
   simpa only [Dyson.term, dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff,

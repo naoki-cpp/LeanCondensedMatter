@@ -100,7 +100,7 @@ theorem ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retard
     (f : ℝ → ℝ) (hB : IsSelfAdjoint channel.source)
     {A : ℝ → H →L[ℂ] H} (hA₀ : A 0 = channel.measured)
     (hA : HasDerivAt A channel.observableVariation 0)
-    {β M t : ℝ} (hM : 0 ≤ M)
+    {β M t : ℝ}
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U
         (sourceCoupledPerturbation f channel.source) s‖ ≤ M)
@@ -116,7 +116,7 @@ theorem ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retard
     U hbar expectation (V := sourceCoupledPerturbation f channel.source)
     (Filter.Eventually.of_forall fun s _ => by
       simp [isSelfAdjoint_iff, sourceCoupledPerturbation, hB.star_eq])
-    hA hM hV ht hInt
+    hA hV ht hInt
   rw [hA₀, sourceCoupled_responseIntegral_eq_retardedSusceptibility
     U hbar expectation f channel.source channel.measured ht.1] at h
   simpa only [ResponseChannel.causalResponse, ResponseChannel.retardedKernel,

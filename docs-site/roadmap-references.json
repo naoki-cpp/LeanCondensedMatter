@@ -293,10 +293,6 @@
   ],
   "docs/roadmaps/fredholm-determinant.md#requirements-for-a-general-fredholm-determinant": [],
   "docs/roadmaps/operator-algebra.md#bounded-dyson-series": [
-    "Dyson.BoundedInteraction",
-    "Dyson.ContinuousBoundedInteraction",
-    "IccExtend",
-    "Dyson.evolution_congr",
     "Math.Analysis.Dyson.Series",
     "Math.Analysis.Dyson.Volterra",
     "Math.Analysis.Dyson.EvolutionProperties",

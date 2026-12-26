@@ -26,7 +26,7 @@
   "R025": "Fredholm.diagonalDet is ∏' i, (1 + coeff i), defined even without convergence. Reindexing by an equivalence needs no summability. Finite support gives a finite product; on a finite Hilbert basis…",
   "R026": "A bounded operator T is trace class exactly when the square root of |T| = (T†T)^(1/2) is Hilbert–Schmidt. The trace norm is the squared Hilbert–Schmidt norm of that square root.",
   "R027": "For trace-class A, construct D(z) = det(I + zA) by an eigenvalue product with algebraic multiplicities, an exterior-power series or a trace-norm limit of finite-rank determinants. For the last…",
-  "R028": "In a complex Banach algebra, Dyson.BoundedInteraction assumes ‖1‖ ≤ 1, M ≥ 0 and ‖V(t)‖ ≤ M on [0,β]. For fixed λ ∈ ℂ and 0 ≤ t ≤ β, the term bound (‖λ‖Mt)ⁿ/n! gives uniform convergence.",
+  "R028": "In a complex Banach algebra, assume ‖1‖ ≤ 1 and ‖V(t)‖ ≤ M on [0,β]. For fixed λ ∈ ℂ and 0 ≤ t ≤ β, the term bound (‖λ‖Mt)ⁿ/n! gives uniform convergence.",
   "R029": "Causal response. The bounded Kubo formula is a first variation at zero coupling under the stated differentiability, integrability and a.e. self-adjointness assumptions. The observable derivative…",
   "R030": "For a finite ensemble of bounded self-adjoint Hamiltonians, the averaged resolvent is invertible off the real axis, even in infinite dimension.",
   "R031": "A pointwise two-Green trace is one term of a conductivity calculation. Its error depends separately on both propagators and the dressed source.",

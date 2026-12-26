@@ -32,7 +32,7 @@ variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 /-- The matrix element of the first Dyson variation is the derivative of the exact
 interaction-picture transition amplitude at zero physical coupling. -/
 theorem hasDerivAt_timeDependentTransitionAmplitude_zero_of_bound
-    (initial final : H) {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ} (hM : 0 ≤ M)
+    (initial final : H) {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β) :
@@ -42,14 +42,14 @@ theorem hasDerivAt_timeDependentTransitionAmplitude_zero_of_bound
   let matrixElement : (H →L[ℂ] H) →L[ℂ] ℂ :=
     (innerSL ℂ final).comp (ContinuousLinearMap.apply ℂ H initial)
   exact (matrixElement.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0
-    (hasDerivAt_timeDependentInteractionPropagator_zero_of_bound U hbar hM hV ht)
+    (hasDerivAt_timeDependentInteractionPropagator_zero_of_bound U hbar hV ht)
 
 /-- Orthogonality removes the zeroth-order amplitude. The leading transition weight is
 quadratic in the physical coupling at each fixed time; it is a probability for normalized
 vectors when the exact propagator is unitary. -/
 theorem tendsto_timeDependentTransitionWeight_div_sq_zero_of_bound
     (initial final : H) (horthogonal : inner ℂ final initial = 0)
-    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ} (hM : 0 ≤ M)
+    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β) :
@@ -60,7 +60,7 @@ theorem tendsto_timeDependentTransitionWeight_div_sq_zero_of_bound
       (𝓝[≠] 0)
       (𝓝 (‖inner ℂ final (timeDependentPropagatorFirstVariation U hbar V t initial)‖ ^ 2)) := by
   have hderiv := hasDerivAt_timeDependentTransitionAmplitude_zero_of_bound
-    U hbar initial final hM hV ht
+    U hbar initial final hV ht
   have hzero :
       inner ℂ final (timeDependentInteractionPropagator U hbar V 0 t initial) = 0 := by
     simpa only [timeDependentInteractionPropagator_zero_coupling, one_apply_eq_self] using

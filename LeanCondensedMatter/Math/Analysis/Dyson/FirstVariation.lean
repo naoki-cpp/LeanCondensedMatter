@@ -26,14 +26,15 @@ variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
 /-- The remainder after retaining all Dyson terms of degree less than `p` is bounded by the
 corresponding tail of the factorial majorant. -/
 theorem norm_evolution_sub_partialSum_le_of_bound
-    {V : ℝ → A} {β M : ℝ} (h : BoundedInteraction V β M)
+    {V : ℝ → A} {β M : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
+    (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
     (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) (p : ℕ) :
     ‖evolution V lam τ - ∑ n ∈ Finset.range p, term V lam τ n‖ ≤
       ∑' n : ℕ, majorant (‖lam‖ * M) τ (n + p) := by
-  have htail := (hasSum_nat_add_iff' p).2 (hasSum_evolution_of_bound h lam hτ)
+  have htail := (hasSum_nat_add_iff' p).2 (hasSum_evolution_of_bound hOne h lam hτ)
   have hmajorant := (summable_nat_add_iff p).2 (summable_majorant (‖lam‖ * M) τ)
   exact htail.norm_le_of_bounded hmajorant.hasSum fun n =>
-    norm_term_le_of_bound h lam (n + p) hτ
+    norm_term_le_of_bound hOne h lam (n + p) hτ
 
 /-- On the unit coupling ball, a majorant term of degree `n + p` admits a factor of
 the coupling norm to power `p`. -/
@@ -56,24 +57,26 @@ theorem majorant_norm_mul_le_pow_mul_majorant
 /-- On the unit coupling ball, the remainder after degrees less than `p` is bounded
 by the coupling norm to power `p` times a coupling-independent factorial tail. -/
 theorem norm_evolution_sub_partialSum_le_pow_mul_of_bound
-    {V : ℝ → A} {β M : ℝ} (h : BoundedInteraction V β M)
+    {V : ℝ → A} {β M : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
+    (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
     (lam : ℂ) (hlam : ‖lam‖ ≤ 1) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) (p : ℕ) :
     ‖evolution V lam τ - ∑ n ∈ Finset.range p, term V lam τ n‖ ≤
       ‖lam‖ ^ p * ∑' n : ℕ, majorant M τ (n + p) := by
-  refine (norm_evolution_sub_partialSum_le_of_bound h lam hτ p).trans ?_
+  refine (norm_evolution_sub_partialSum_le_of_bound hOne h lam hτ p).trans ?_
   have hleft := (summable_nat_add_iff p).2 (summable_majorant (‖lam‖ * M) τ)
   have hbase := (summable_nat_add_iff p).2 (summable_majorant M τ)
   rw [← tsum_mul_left]
   exact hleft.tsum_le_tsum
     (fun n => majorant_norm_mul_le_pow_mul_majorant
-      (norm_nonneg lam) hlam h.bound_nonneg hτ.1 n p)
+      (norm_nonneg lam) hlam ((norm_nonneg _).trans (h τ hτ)) hτ.1 n p)
     (hbase.mul_left _)
 
 /-- A Dyson evolution whose complex scalar coupling depends linearly on a real parameter is
 differentiable at zero. The derivative is the exact first Dyson coefficient multiplied by the
 linear coupling constant. -/
 theorem hasDerivAt_evolution_linear_coupling_zero_of_bound
-    {V : ℝ → A} {β M τ : ℝ} (h : BoundedInteraction V β M)
+    {V : ℝ → A} {β M τ : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
+    (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
     (hτ : τ ∈ Icc (0 : ℝ) β) (κ : ℂ) :
     HasDerivAt
       (fun lam : ℝ => evolution V ((lam : ℂ) * κ) τ)
@@ -95,7 +98,7 @@ theorem hasDerivAt_evolution_linear_coupling_zero_of_bound
     have hlam' : ‖((lam : ℂ) * κ)‖ ≤ 1 := by
       simpa using hlam
     have hrem := norm_evolution_sub_partialSum_le_pow_mul_of_bound
-      h ((lam : ℂ) * κ) hlam' hτ 2
+      hOne h ((lam : ℂ) * κ) hlam' hτ 2
     have hscalar : lam • (-κ) = -((lam : ℂ) * κ) := by
       simpa [Algebra.smul_def] using (mul_neg (lam : ℂ) κ)
     have hlin :

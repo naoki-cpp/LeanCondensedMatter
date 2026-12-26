@@ -43,17 +43,10 @@ theorem evolution_const_eq_exp_of_nonneg (K : A) (lam : ℂ) {τ : ℝ}
     (hτ : 0 ≤ τ) (hOne : ‖(1 : A)‖ ≤ 1) :
     evolution (fun _ : ℝ => K) lam τ =
       NormedSpace.exp (-(((τ : ℝ) • lam) • K)) := by
-  have hBound : ContinuousBoundedInteraction (fun _ : ℝ => K) τ ‖K‖ := by
-    exact
-      { toBoundedInteraction :=
-          { norm_one_le := hOne
-            bound_nonneg := norm_nonneg K
-            interaction_norm_le := fun _ _ => le_rfl }
-        interaction_continuous := continuous_const }
   have hderiv := hasDerivAt_constantExponential K lam
-  have hEq := eqOn_evolution_of_volterra_of_bound
+  have hEq := eqOn_evolution_of_volterra_of_continuousOn
     (V := fun _ : ℝ => K) (U := constantExponential K lam)
-    hBound lam
+    (β := τ) hOne continuousOn_const lam
     (fun t _ => (hderiv t).continuousAt.continuousWithinAt)
     (fun t _ => eq_one_sub_integral_of_hasDerivAt
       (V := fun _ : ℝ => K) (U := constantExponential K lam)
@@ -86,18 +79,18 @@ variable {A : Type*} [CStarAlgebra A]
 time interval and the scalar coupling is skew-adjoint. The left-unitary identity
 alone does not imply the right one in a general C⋆-algebra. -/
 theorem evolution_mem_unitary_of_isSelfAdjoint
-    {V : ℝ → A} {β M t : ℝ}
+    {V : ℝ → A} {β t : ℝ}
     (hV : ∀ s ∈ Icc (0 : ℝ) β, IsSelfAdjoint (V s))
     (lam : ℂ) (hlam : star lam = -lam)
-    (h : ContinuousBoundedInteraction V β M)
+    (hOne : ‖(1 : A)‖ ≤ 1) (hVcont : ContinuousOn V (Icc 0 β))
     (ht : t ∈ Icc (0 : ℝ) β) :
     evolution V lam t ∈ unitary A := by
   let U := evolution V lam
   have hUcont : ContinuousOn U (Icc (0 : ℝ) β) :=
-    continuousOn_evolution_of_bound h lam
+    continuousOn_evolution hOne hVcont lam
   have hUd (s : ℝ) (hs : s ∈ Ico (0 : ℝ) β) :
       HasDerivWithinAt U (-(lam • (V s * U s))) (Ici s) s :=
-    hasDerivWithinAt_evolution_of_bound h hs lam
+    hasDerivWithinAt_evolution_of_continuousOn hOne hVcont hs lam
   have hUstar (s : ℝ) (hs : s ∈ Ico (0 : ℝ) β) :
       HasDerivWithinAt (fun x => star (U x)) (lam • (star (U s) * V s)) (Ici s) s := by
     simpa [hlam, (hV s (Ico_subset_Icc_self hs)).star_eq, star_smul, star_mul]

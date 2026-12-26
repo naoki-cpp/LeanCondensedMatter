@@ -8,8 +8,7 @@ set_option linter.style.header false
 # Unitarity of Hermitian time-dependent Dyson evolution
 
 For real coupling and Hermitian perturbations on `[0,t]`, norm continuity of the interaction
-picture on that interval suffices. Dyson evolution is unchanged by extending the interaction
-outside the interval. The generic Volterra proof controls both products, since an isometry
+picture on that interval suffices. The generic Volterra proof controls both products, since an isometry
 need not be onto. Unitality then allows pullback of a normalized expectation.
 -/
 
@@ -32,13 +31,10 @@ theorem timeDependentInteractionPropagator_mem_unitary_of_isSelfAdjoint
     (hVcont : ContinuousOn (timeDependentInteractionPerturbation U V) (Icc 0 t))
     (ht : 0 ≤ t) :
     timeDependentInteractionPropagator U hbar V lam t ∈ unitary (H →L[ℂ] H) := by
-  obtain ⟨W, M, hW, hM⟩ := Dyson.exists_continuousBoundedInteraction_extension ht hVcont
-    ContinuousLinearMap.norm_id_le
   unfold timeDependentInteractionPropagator
-  rw [Dyson.evolution_congr hW _ (right_mem_Icc.mpr ht)]
-  refine Dyson.evolution_mem_unitary_of_isSelfAdjoint ?_ _ ?_ hM (right_mem_Icc.mpr ht)
+  refine Dyson.evolution_mem_unitary_of_isSelfAdjoint ?_ _ ?_
+    ContinuousLinearMap.norm_id_le hVcont (right_mem_Icc.mpr ht)
   · intro s hs
-    rw [← hW hs]
     exact (hVself s hs).map (heisenbergEvolution U s)
   · unfold timeDependentPhysicalDysonCoupling
     rw [Complex.star_def]
