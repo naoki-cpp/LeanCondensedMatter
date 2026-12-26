@@ -22,8 +22,6 @@ homomorphic normalization rules:
 
 - `Dyson.coeff_zero`
 - `Dyson.coeff_at_zero`
-- `Dyson.term_zero`
-- `Dyson.term_at_zero`
 - `Dyson.evolution_zero`
 - `Dyson.evolution_zero_coupling`
 - `InternalSpace.trace_pauliBasis`

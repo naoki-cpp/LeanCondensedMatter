@@ -100,8 +100,8 @@ theorem norm_timeDependentInteractionPropagator_sub_partialSum_le_of_bound
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β) (lam : ℝ) (p : ℕ) :
     ‖timeDependentInteractionPropagator U hbar V lam t -
-        ∑ n ∈ Finset.range p, Dyson.term (timeDependentInteractionPerturbation U V)
-          (timeDependentPhysicalDysonCoupling hbar lam) t n‖ ≤
+        ∑ n ∈ Finset.range p, timeDependentPhysicalDysonCoupling hbar lam ^ n •
+          Dyson.coeff (timeDependentInteractionPerturbation U V) n t‖ ≤
       ∑' n : ℕ, (|lam| / |hbar| * M * t) ^ (n + p) / (n + p).factorial := by
   simpa only [timeDependentInteractionPropagator, norm_timeDependentPhysicalDysonCoupling] using
     Dyson.norm_evolution_sub_partialSum_le_of_bound
@@ -117,8 +117,8 @@ theorem norm_timeDependentInteractionPropagator_sub_partialSum_le_pow_mul_of_bou
     (ht : t ∈ Icc (0 : ℝ) β) (lam : ℝ)
     (hlam : |lam| / |hbar| ≤ 1) (p : ℕ) :
     ‖timeDependentInteractionPropagator U hbar V lam t -
-        ∑ n ∈ Finset.range p, Dyson.term (timeDependentInteractionPerturbation U V)
-          (timeDependentPhysicalDysonCoupling hbar lam) t n‖ ≤
+        ∑ n ∈ Finset.range p, timeDependentPhysicalDysonCoupling hbar lam ^ n •
+          Dyson.coeff (timeDependentInteractionPerturbation U V) n t‖ ≤
       (|lam| / |hbar|) ^ p * ∑' n : ℕ, (M * t) ^ (n + p) / (n + p).factorial := by
   simpa only [timeDependentInteractionPropagator, norm_timeDependentPhysicalDysonCoupling] using
     Dyson.norm_evolution_sub_partialSum_le_pow_mul_of_bound

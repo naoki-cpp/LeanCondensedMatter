@@ -37,7 +37,7 @@ theorem norm_evolution_sub_partialSum_le_of_bound
     {V : ℝ → A} {β M : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
     (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) (p : ℕ) :
-    ‖evolution V lam τ - ∑ n ∈ Finset.range p, term V lam τ n‖ ≤
+    ‖evolution V lam τ - ∑ n ∈ Finset.range p, lam ^ n • coeff V n τ‖ ≤
       ∑' n : ℕ, (‖lam‖ * M * τ) ^ (n + p) / (n + p).factorial := by
   have htail := (hasSum_nat_add_iff' p).2 (hasSum_evolution_of_bound hOne h lam hτ)
   have hmajorant := (summable_nat_add_iff p).2 (Real.summable_pow_div_factorial (‖lam‖ * M * τ))
@@ -50,7 +50,7 @@ theorem norm_evolution_sub_partialSum_le_pow_mul_of_bound
     {V : ℝ → A} {β M : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
     (lam : ℂ) (hlam : ‖lam‖ ≤ 1) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) (p : ℕ) :
-    ‖evolution V lam τ - ∑ n ∈ Finset.range p, term V lam τ n‖ ≤
+    ‖evolution V lam τ - ∑ n ∈ Finset.range p, lam ^ n • coeff V n τ‖ ≤
       ‖lam‖ ^ p * ∑' n : ℕ, (M * τ) ^ (n + p) / (n + p).factorial := by
   refine (norm_evolution_sub_partialSum_le_of_bound hOne h lam hτ p).trans ?_
   have hleft := (summable_nat_add_iff p).2 (Real.summable_pow_div_factorial (‖lam‖ * M * τ))
@@ -95,8 +95,8 @@ theorem hasDerivAt_evolution_linear_coupling_zero_of_bound
       simpa [Algebra.smul_def] using (mul_neg (lam : ℂ) κ)
     have hlin :
         lam • ((-κ) • ∫ σ in (0 : ℝ)..τ, V σ) =
-          term V ((lam : ℂ) * κ) τ 1 := by
-      rw [term_one, ← IsScalarTower.smul_assoc, hscalar]
+          ((lam : ℂ) * κ) • coeff V 1 τ := by
+      rw [← IsScalarTower.smul_assoc, hscalar, coeff_one, smul_neg, neg_smul]
     have hrem' :
         ‖evolution V ((lam : ℂ) * κ) τ -
             evolution V (((0 : ℝ) : ℂ) * κ) τ -

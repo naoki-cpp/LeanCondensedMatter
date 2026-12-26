@@ -50,7 +50,8 @@ theorem norm_integrand_le_of_bound {V : ℝ → A} {β M σ : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
     (hσ : σ ∈ Icc (0 : ℝ) β) (lam : ℂ) (n : ℕ) :
-    ‖lam • (V σ * term V lam σ n)‖ ≤ (‖lam‖ * M) * ((‖lam‖ * M * β) ^ n / n.factorial) := by
+    ‖lam • (V σ * (lam ^ n • coeff V n σ))‖ ≤
+      (‖lam‖ * M) * ((‖lam‖ * M * β) ^ n / n.factorial) := by
   have hterm := norm_term_le_uniform_of_bound hOne h lam n hσ
   rw [norm_smul, mul_assoc]
   exact mul_le_mul_of_nonneg_left
@@ -63,7 +64,7 @@ theorem hasSum_intervalIntegral_integrand_of_continuousOn {V : ℝ → A} {β τ
     (hOne : ‖(1 : A)‖ ≤ 1) (hV : ContinuousOn V (Icc 0 β))
     (hτ : τ ∈ Icc (0 : ℝ) β) (lam : ℂ) :
     HasSum
-      (fun n => ∫ σ in (0 : ℝ)..τ, lam • (V σ * term V lam σ n))
+      (fun n => ∫ σ in (0 : ℝ)..τ, lam • (V σ * (lam ^ n • coeff V n σ)))
       (∫ σ in (0 : ℝ)..τ, lam • (V σ * evolution V lam σ)) := by
   obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hV
   have hsub : uIoc (0 : ℝ) τ ⊆ Icc 0 β := by
@@ -74,7 +75,7 @@ theorem hasSum_intervalIntegral_integrand_of_continuousOn {V : ℝ → A} {β τ
   apply intervalIntegral.hasSum_integral_of_dominated_convergence
     (bound := fun n _ => (‖lam‖ * M) * ((‖lam‖ * M * β) ^ n / n.factorial))
   · intro n
-    have hc : ContinuousOn (fun σ => lam • (V σ * term V lam σ n)) (Icc 0 β) :=
+    have hc : ContinuousOn (fun σ => lam • (V σ * (lam ^ n • coeff V n σ))) (Icc 0 β) :=
       continuousOn_const.smul (hV.mul (continuousOn_term hV lam n))
     exact (hc.mono hsub).aestronglyMeasurable measurableSet_uIoc
   · intro n
@@ -90,18 +91,19 @@ theorem hasSum_intervalIntegral_integrand_of_continuousOn {V : ℝ → A} {β τ
 omit [CompleteSpace A] in
 /-- Integrating the `n`th generic Volterra term gives the negative `(n+1)`st Dyson term. -/
 theorem intervalIntegral_integrand (V : ℝ → A) (τ : ℝ) (lam : ℂ) (n : ℕ) :
-    (∫ σ in (0 : ℝ)..τ, lam • (V σ * term V lam σ n)) = - term V lam τ (n + 1) := by
-  conv_rhs => rw [term, coeff_succ, smul_neg, neg_neg]
+    (∫ σ in (0 : ℝ)..τ, lam • (V σ * (lam ^ n • coeff V n σ))) =
+      -(lam ^ (n + 1) • coeff V (n + 1) τ) := by
+  conv_rhs => rw [coeff_succ, smul_neg, neg_neg]
   rw [← intervalIntegral.integral_smul]
   apply intervalIntegral.integral_congr
   intro σ _
-  simp [term, pow_succ', smul_smul]
+  simp [pow_succ', smul_smul]
 
 /-- The positive-order generic Dyson tail sums to the negative Volterra integral. -/
 theorem hasSum_tail_of_continuousOn {V : ℝ → A} {β τ : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1) (hV : ContinuousOn V (Icc 0 β))
     (hτ : τ ∈ Icc (0 : ℝ) β) (lam : ℂ) :
-    HasSum (fun n => term V lam τ (n + 1))
+    HasSum (fun n => (lam ^ (n + 1) • coeff V (n + 1) τ))
       (- ∫ σ in (0 : ℝ)..τ, lam • (V σ * evolution V lam σ)) := by
   simpa only [neg_neg] using
     (HasSum.congr_fun
@@ -114,12 +116,12 @@ theorem evolution_eq_one_sub_integral_of_continuousOn {V : ℝ → A} {β τ : �
     (hτ : τ ∈ Icc (0 : ℝ) β) (lam : ℂ) :
     evolution V lam τ = 1 - lam • ∫ σ in (0 : ℝ)..τ, V σ * evolution V lam σ := by
   have hfull := hasSum_evolution_of_continuousOn hOne hV lam hτ
-  have hdecomp : HasSum (term V lam τ)
-      (term V lam τ 0 +
+  have hdecomp : HasSum (fun n : ℕ => lam ^ n • coeff V n τ)
+      (lam ^ (0 : ℕ) • coeff V 0 τ +
         (- ∫ σ in (0 : ℝ)..τ, lam • (V σ * evolution V lam σ))) :=
     (hasSum_tail_of_continuousOn hOne hV hτ lam).zero_add
   have heq := hfull.unique hdecomp
-  simpa [term, sub_eq_add_neg, intervalIntegral.integral_smul] using heq
+  simpa [sub_eq_add_neg, intervalIntegral.integral_smul] using heq
 
 end
 end Dyson
