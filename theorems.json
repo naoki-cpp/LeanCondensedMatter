@@ -5725,7 +5725,7 @@
     "directWrapperOf": null,
     "dependents": [
       "BesselRadialMoments.besselJ_zero_sq_add_one_sq_tendsto_zero",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_low"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_nat"
     ],
     "dependencies": [
       "BesselHypergeometric.besselJ_nat_eq_tsum",
@@ -5735,7 +5735,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "BesselRadialMoments.besselJ_zero_sq_add_one_sq_tendsto_zero",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_low"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_nat"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -5779,9 +5779,9 @@
     "dependents": [
       "BesselHypergeometric.besselJ_one_sq_div_eq_half_product",
       "BesselRadialMoments.besselJ_zero_sq_add_one_sq_tendsto_zero",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
       "QuantumTheory.Models.MassiveDirac.integral_adoPsiBesselIntegrand",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_low"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_nat"
     ],
     "dependencies": [
       "BesselHypergeometric.besselJ_nat_eq",
@@ -5792,9 +5792,9 @@
     "compiledConsumers": [
       "BesselHypergeometric.besselJ_one_sq_div_eq_half_product",
       "BesselRadialMoments.besselJ_zero_sq_add_one_sq_tendsto_zero",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
       "QuantumTheory.Models.MassiveDirac.integral_adoPsiBesselIntegrand",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_low"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_nat"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -6327,7 +6327,7 @@
     "directWrapperOf": null,
     "dependents": [
       "BesselRadialMoments.tendsto_integral_besselJ_one_sq_div",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_low"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_nat"
     ],
     "dependencies": [
       "BesselHypergeometric.besselJ_nat_ofReal_re",
@@ -6340,7 +6340,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "BesselRadialMoments.tendsto_integral_besselJ_one_sq_div",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_low"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_nat"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -87835,7 +87835,7 @@
   },
   {
     "terminal": false,
-    "statement": "Continuous PolarRadialKernels.polarFourierFirstCosineAngularKernel",
+    "statement": "PolarRadialKernels.polarFourierAngularKernel 1 = fun z =>\n  ∫ (θ : ℝ) in 0..2 * Real.pi, PolarRadialKernels.polarFourierRadialPhase z θ * ↑(Real.cos θ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -87851,7 +87851,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "PolarRadialKernels.continuous_polarFourierFirstCosineAngularKernel",
+    "name": "PolarRadialKernels.angularKernel_mode_one",
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
     "hypotheses": [],
     "externalAxioms": [],
@@ -87859,27 +87859,23 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
-      "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
-      "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel",
-      "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonRadialGreenEntryKernel",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient",
-      "RadialResolvent.integrableOn_fourierRemainder",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.continuous_radial_test_data"
+      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
+      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_conj",
+      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
+      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_zero",
+      "PolarRadialKernels.polarFourierZerothAngularKernel_hasDerivAt"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
-      "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
-      "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel",
-      "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonRadialGreenEntryKernel",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient",
-      "RadialResolvent.integrableOn_fourierRemainder",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.continuous_radial_test_data"
+      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
+      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_conj",
+      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
+      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_zero",
+      "PolarRadialKernels.polarFourierZerothAngularKernel_hasDerivAt"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -87895,7 +87891,7 @@
   },
   {
     "terminal": false,
-    "statement": "Continuous PolarRadialKernels.polarFourierSecondCosineAngularKernel",
+    "statement": "PolarRadialKernels.polarFourierAngularKernel 2 = fun z =>\n  ∫ (θ : ℝ) in 0..2 * Real.pi, PolarRadialKernels.polarFourierRadialPhase z θ * (↑(Real.cos θ) ^ 2 - ↑(Real.sin θ) ^ 2)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -87911,7 +87907,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "PolarRadialKernels.continuous_polarFourierSecondCosineAngularKernel",
+    "name": "PolarRadialKernels.angularKernel_mode_two",
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
     "hypotheses": [],
     "externalAxioms": [],
@@ -87919,29 +87915,21 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.hasDerivAt_integral_polarFourierFirstCosineAngularKernel",
-      "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
-      "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_width_eq_energyShell",
-      "QuantumTheory.Models.MassiveDirac.tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movingCenterFactor",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWindow",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.continuous_radial_test_data"
+      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
+      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_conj",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.hasDerivAt_integral_polarFourierFirstCosineAngularKernel",
-      "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
-      "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_width_eq_energyShell",
-      "QuantumTheory.Models.MassiveDirac.tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movingCenterFactor",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWindow",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.continuous_radial_test_data"
+      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
+      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_conj",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -87957,7 +87945,7 @@
   },
   {
     "terminal": false,
-    "statement": "Continuous PolarRadialKernels.polarFourierZerothAngularKernel",
+    "statement": "PolarRadialKernels.polarFourierAngularKernel 0 = fun z =>\n  ∫ (θ : ℝ) in 0..2 * Real.pi, PolarRadialKernels.polarFourierRadialPhase z θ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -87973,7 +87961,65 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "PolarRadialKernels.continuous_polarFourierZerothAngularKernel",
+    "name": "PolarRadialKernels.angularKernel_mode_zero",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
+      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
+      "PolarRadialKernels.polarFourierZerothAngularKernel_conj",
+      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_exp_integrals",
+      "PolarRadialKernels.polarFourierZerothAngularKernel_hasDerivAt",
+      "PolarRadialKernels.polarFourierZerothAngularKernel_zero"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
+      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
+      "PolarRadialKernels.polarFourierZerothAngularKernel_conj",
+      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_exp_integrals",
+      "PolarRadialKernels.polarFourierZerothAngularKernel_hasDerivAt",
+      "PolarRadialKernels.polarFourierZerothAngularKernel_zero"
+    ],
+    "compiledConsumerCount": 6,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (n : ℕ), Continuous (PolarRadialKernels.polarFourierAngularKernel n)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "PolarRadialKernels.continuous_polarFourierAngularKernel",
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
     "hypotheses": [],
     "externalAxioms": [],
@@ -87982,11 +88028,18 @@
     "directWrapperOf": null,
     "dependents": [
       "PolarRadialKernels.hasDerivAt_integral_polarFourierFirstCosineAngularKernel",
+      "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
       "PolarRadialKernels.integral_polarFourierZerothAngularKernel_mul_weight_by_parts",
       "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonRadialGreenEntryKernel",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_width_eq_energyShell",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient",
+      "QuantumTheory.Models.MassiveDirac.tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movingCenterFactor",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWindow",
+      "RadialResolvent.integrableOn_fourierRemainder",
       "RadialResolvent.tendsto_fourierIntegral_splitIntegral",
       "_private.LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Difference.0.RadialResolvent.continuous_radialWeight",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.continuous_radial_test_data",
@@ -87997,17 +88050,24 @@
     "completedMention": false,
     "compiledConsumers": [
       "PolarRadialKernels.hasDerivAt_integral_polarFourierFirstCosineAngularKernel",
+      "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
       "PolarRadialKernels.integral_polarFourierZerothAngularKernel_mul_weight_by_parts",
       "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonRadialGreenEntryKernel",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_width_eq_energyShell",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient",
+      "QuantumTheory.Models.MassiveDirac.tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movingCenterFactor",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWindow",
+      "RadialResolvent.integrableOn_fourierRemainder",
       "RadialResolvent.tendsto_fourierIntegral_splitIntegral",
       "_private.LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Difference.0.RadialResolvent.continuous_radialWeight",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.continuous_radial_test_data",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_GreenGenerator_sub_eq_K0_integral"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 17,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88073,7 +88133,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {a ε : ℝ},\n  0 < a →\n    0 < ε →\n      ∀ᶠ (r : ℝ) in Filter.atTop,\n        ∀ (b θ : ℝ) (c : ℝ → ℤ →₀ ℂ) (density : ℝ → ℝ),\n          a ≤ b →\n            IntervalIntegrable density MeasureTheory.volume a b →\n              (∀ p ∈ Set.Ioc a b,\n                  p *\n                      (‖(c p) 0‖ + ‖(c p).cosMode 1‖ + ‖(c p).sinMode 1‖ + 2 * ‖(c p).cosMode 2‖ +\n                        ‖2 * (c p).sinMode 2‖) ≤\n                    density p) →\n                ‖∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierHarmonicKernel (c p) (p * r) θ‖ ≤\n                  ε * ∫ (p : ℝ) in a..b, density p",
+    "statement": "∀ {a ε : ℝ},\n  0 < a →\n    0 < ε →\n      ∀ᶠ (r : ℝ) in Filter.atTop,\n        ∀ (b θ : ℝ) (c : ℝ → ℤ →₀ ℂ) (density : ℝ → ℝ),\n          a ≤ b →\n            IntervalIntegrable density MeasureTheory.volume a b →\n              (∀ p ∈ Set.Ioc a b,\n                  p *\n                      (‖(c p) 0‖ + ‖(c p).cosMode 1‖ + ‖(c p).sinMode 1‖ + 2 * ‖(c p).cosMode 2‖ +\n                        ‖2 * (c p).sinMode 2‖) ≤\n                    density p) →\n                ‖∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierQuadraticKernel (c p) (p * r) θ‖ ≤\n                  ε * ∫ (p : ℝ) in a..b, density p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88143,7 +88203,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (ε : ℝ),\n  0 < ε →\n    ∀ᶠ (z : ℝ) in Filter.atTop,\n      ‖PolarRadialKernels.polarFourierZerothAngularKernel z‖ < ε ∧\n        ‖PolarRadialKernels.polarFourierFirstCosineAngularKernel z‖ < ε ∧\n          ‖PolarRadialKernels.polarFourierSecondCosineAngularKernel z‖ < ε",
+    "statement": "∀ (ε : ℝ),\n  0 < ε →\n    ∀ᶠ (z : ℝ) in Filter.atTop,\n      ‖PolarRadialKernels.polarFourierAngularKernel 0 z‖ < ε ∧\n        ‖PolarRadialKernels.polarFourierAngularKernel 1 z‖ < ε ∧ ‖PolarRadialKernels.polarFourierAngularKernel 2 z‖ < ε",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88182,10 +88242,7 @@
       "PolarRadialKernels.eventually_norm_shell_harmonic_integral_le"
     ],
     "dependencies": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_low"
+      "PolarRadialKernels.tendsto_polarFourierAngularKernel"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -88208,7 +88265,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (weight : ℝ → ℂ),\n  Continuous weight →\n    ∀ (prefactor : ℂ) (pMax scale radius : ℝ),\n      HasDerivAt\n        (deriv fun r =>\n          prefactor *\n            ∫ (p : ℝ) in 0..pMax, weight p * PolarRadialKernels.polarFourierZerothAngularKernel (p * r / scale))\n        (prefactor *\n          ∫ (p : ℝ) in 0..pMax,\n            weight p * (Complex.I * ↑(p / scale)) *\n              (↑(p / scale) *\n                (Complex.I / 2 *\n                  (PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / scale) +\n                    PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / scale)))))\n        radius",
+    "statement": "∀ (weight : ℝ → ℂ),\n  Continuous weight →\n    ∀ (prefactor : ℂ) (pMax scale radius : ℝ),\n      HasDerivAt\n        (deriv fun r =>\n          prefactor * ∫ (p : ℝ) in 0..pMax, weight p * PolarRadialKernels.polarFourierAngularKernel 0 (p * r / scale))\n        (prefactor *\n          ∫ (p : ℝ) in 0..pMax,\n            weight p * (Complex.I * ↑(p / scale)) *\n              (↑(p / scale) *\n                (Complex.I / 2 *\n                  (PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / scale) +\n                    PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / scale)))))\n        radius",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88270,7 +88327,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (weight : ℝ → ℂ),\n  Continuous weight →\n    ∀ (pMax scale radius : ℝ),\n      HasDerivAt\n        (fun r =>\n          ∫ (p : ℝ) in 0..pMax, weight p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * r / scale))\n        (∫ (p : ℝ) in 0..pMax,\n          weight p *\n            (↑(p / scale) *\n              (Complex.I / 2 *\n                (PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / scale) +\n                  PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / scale)))))\n        radius",
+    "statement": "∀ (weight : ℝ → ℂ),\n  Continuous weight →\n    ∀ (pMax scale radius : ℝ),\n      HasDerivAt\n        (fun r => ∫ (p : ℝ) in 0..pMax, weight p * PolarRadialKernels.polarFourierAngularKernel 1 (p * r / scale))\n        (∫ (p : ℝ) in 0..pMax,\n          weight p *\n            (↑(p / scale) *\n              (Complex.I / 2 *\n                (PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / scale) +\n                  PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / scale)))))\n        radius",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88309,11 +88366,9 @@
       "PolarRadialKernels.hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel"
     ],
     "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierSecondCosineAngularKernel",
-      "PolarRadialKernels.continuous_polarFourierZerothAngularKernel",
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
+      "PolarRadialKernels.polarFourierAngularKernel_norm_le",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_norm_le",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_norm_le",
       "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative.0.PolarRadialKernels.hasDerivAt_integral_scaled_kernel"
     ],
     "crossModuleDirectWrapper": false,
@@ -88337,7 +88392,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (weight : ℝ → ℂ),\n  Continuous weight →\n    ∀ (pMax scale radius : ℝ),\n      HasDerivAt\n        (fun r => ∫ (p : ℝ) in 0..pMax, weight p * PolarRadialKernels.polarFourierZerothAngularKernel (p * r / scale))\n        (∫ (p : ℝ) in 0..pMax,\n          weight p *\n            (Complex.I * ↑(p / scale) * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / scale)))\n        radius",
+    "statement": "∀ (weight : ℝ → ℂ),\n  Continuous weight →\n    ∀ (pMax scale radius : ℝ),\n      HasDerivAt\n        (fun r => ∫ (p : ℝ) in 0..pMax, weight p * PolarRadialKernels.polarFourierAngularKernel 0 (p * r / scale))\n        (∫ (p : ℝ) in 0..pMax,\n          weight p * (Complex.I * ↑(p / scale) * PolarRadialKernels.polarFourierAngularKernel 1 (p * radius / scale)))\n        radius",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88375,8 +88430,8 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt"
     ],
     "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierFirstCosineAngularKernel",
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_norm_le",
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
+      "PolarRadialKernels.polarFourierAngularKernel_norm_le",
       "PolarRadialKernels.polarFourierZerothAngularKernel_hasDerivAt",
       "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative.0.PolarRadialKernels.hasDerivAt_integral_scaled_kernel"
     ],
@@ -88403,7 +88458,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (hbar pMax radius : ℝ) (f : ℝ → ℂ),\n  2 * ∫ (p : ℝ) in 0..pMax, ↑p * (PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar) * f p) =\n    Complex.I * ↑(radius / hbar) *\n      ∫ (p : ℝ) in 0..pMax,\n        ↑p ^ 2 *\n          ((PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / hbar) -\n              PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / hbar)) *\n            f p)",
+    "statement": "∀ (hbar pMax radius : ℝ) (f : ℝ → ℂ),\n  2 * ∫ (p : ℝ) in 0..pMax, ↑p * (PolarRadialKernels.polarFourierAngularKernel 1 (p * radius / hbar) * f p) =\n    Complex.I * ↑(radius / hbar) *\n      ∫ (p : ℝ) in 0..pMax,\n        ↑p ^ 2 *\n          ((PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / hbar) -\n              PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / hbar)) *\n            f p)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88455,7 +88510,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (coefficients : ℤ →₀ ℂ) (z p : ℝ),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, ↑p * PolarRadialKernels.polarFourierRadialPhase z θ * coefficients.fourier₂ θ =\n    ↑p *\n      (PolarRadialKernels.polarFourierZerothAngularKernel z * coefficients 0 +\n          PolarRadialKernels.polarFourierFirstCosineAngularKernel z * coefficients.cosMode 1 +\n        PolarRadialKernels.polarFourierSecondCosineAngularKernel z * coefficients.cosMode 2)",
+    "statement": "∀ (coefficients : ℤ →₀ ℂ) (z p : ℝ),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, ↑p * PolarRadialKernels.polarFourierRadialPhase z θ * coefficients.fourier₂ θ =\n    ↑p *\n      (PolarRadialKernels.polarFourierAngularKernel 0 z * coefficients 0 +\n          PolarRadialKernels.polarFourierAngularKernel 1 z * coefficients.cosMode 1 +\n        PolarRadialKernels.polarFourierAngularKernel 2 z * coefficients.cosMode 2)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88485,6 +88540,9 @@
     ],
     "dependencies": [
       "Finsupp.fourier₂_eq",
+      "PolarRadialKernels.angularKernel_mode_one",
+      "PolarRadialKernels.angularKernel_mode_two",
+      "PolarRadialKernels.angularKernel_mode_zero",
       "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core.0.PolarRadialKernels.integral_polarFourierRadialPhase_cosWeight_mul_sin_zero"
     ],
     "crossModuleDirectWrapper": false,
@@ -88508,7 +88566,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (coefficients : ℤ →₀ ℂ) (z p angle : ℝ),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, ↑p * PolarRadialKernels.polarFourierRadialPhase z (θ - angle) * coefficients.fourier₂ θ =\n    ↑p * PolarRadialKernels.polarFourierHarmonicKernel coefficients z angle",
+    "statement": "∀ (coefficients : ℤ →₀ ℂ) (z p angle : ℝ),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, ↑p * PolarRadialKernels.polarFourierRadialPhase z (θ - angle) * coefficients.fourier₂ θ =\n    ↑p * PolarRadialKernels.polarFourierQuadraticKernel coefficients z angle",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88562,7 +88620,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (c a b : ℝ) (weight weight' : ℝ → ℂ),\n  (∀ p ∈ Set.uIcc a b, HasDerivWithinAt weight (weight' p) (Set.uIcc a b) p) →\n    IntervalIntegrable weight' MeasureTheory.volume a b →\n      Complex.I * ↑c * ∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * weight p =\n        ↑b * PolarRadialKernels.polarFourierFirstCosineAngularKernel (b * c) * weight b -\n            ↑a * PolarRadialKernels.polarFourierFirstCosineAngularKernel (a * c) * weight a -\n          ∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) * weight' p",
+    "statement": "∀ (c a b : ℝ) (weight weight' : ℝ → ℂ),\n  (∀ p ∈ Set.uIcc a b, HasDerivWithinAt weight (weight' p) (Set.uIcc a b) p) →\n    IntervalIntegrable weight' MeasureTheory.volume a b →\n      Complex.I * ↑c * ∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierAngularKernel 0 (p * c) * weight p =\n        ↑b * PolarRadialKernels.polarFourierAngularKernel 1 (b * c) * weight b -\n            ↑a * PolarRadialKernels.polarFourierAngularKernel 1 (a * c) * weight a -\n          ∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierAngularKernel 1 (p * c) * weight' p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88607,7 +88665,7 @@
       "RadialResolvent.integral_fourierKernel_by_parts"
     ],
     "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierZerothAngularKernel",
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_radialPrimitive_hasDerivAt"
     ],
     "crossModuleDirectWrapper": false,
@@ -88706,21 +88764,185 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_norm_le",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_norm_le",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_norm_le",
+      "PolarRadialKernels.polarFourierAngularKernel_norm_le",
       "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core.0.PolarRadialKernels.polarFourierWeightedAngularKernel_hasDerivAt"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_norm_le",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_norm_le",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_norm_le",
+      "PolarRadialKernels.polarFourierAngularKernel_norm_le",
       "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core.0.PolarRadialKernels.polarFourierWeightedAngularKernel_hasDerivAt"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (n : ℕ) (z : ℝ),\n  PolarRadialKernels.polarFourierAngularKernel n z = ↑(2 * Real.pi) * Complex.I ^ n * Complex.besselJ ↑n ↑z",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Fourier–Bessel identity for every natural cosine mode, including the origin.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
+      "PolarRadialKernels.tendsto_polarFourierAngularKernel"
+    ],
+    "dependencies": [
+      "BesselHypergeometric.besselJ_nat_recurrence",
+      "PolarRadialKernels.polarFourierAngularKernel_recurrence",
+      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
+      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
+      "PolarRadialKernels.tendsto_polarFourierAngularKernel"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (n : ℕ) (z : ℝ), ‖PolarRadialKernels.polarFourierAngularKernel n z‖ ≤ 2 * Real.pi",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "PolarRadialKernels.polarFourierAngularKernel_norm_le",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The full-angle bound is uniform in both order and argument.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "PolarRadialKernels.hasDerivAt_integral_polarFourierFirstCosineAngularKernel",
+      "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero",
+      "RadialResolvent.norm_fourierRemainder_le",
+      "RadialResolvent.norm_resolventProductKernel_le",
+      "RadialResolvent.tendsto_firstHarmonicBoundary_zero"
+    ],
+    "dependencies": [
+      "PolarRadialKernels.norm_polarFourierRadialPhase",
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative.0.PolarRadialKernels.norm_fullAngleIntegral_le"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "PolarRadialKernels.hasDerivAt_integral_polarFourierFirstCosineAngularKernel",
+      "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero",
+      "RadialResolvent.norm_fourierRemainder_le",
+      "RadialResolvent.norm_resolventProductKernel_le",
+      "RadialResolvent.tendsto_firstHarmonicBoundary_zero"
+    ],
+    "compiledConsumerCount": 6,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (n : ℕ) (z : ℝ),\n  2 * ↑(n + 1) * PolarRadialKernels.polarFourierAngularKernel (n + 1) z =\n    Complex.I * ↑z *\n      (PolarRadialKernels.polarFourierAngularKernel n z - PolarRadialKernels.polarFourierAngularKernel (n + 2) z)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "PolarRadialKernels.polarFourierAngularKernel_recurrence",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Integrating the derivative of sin((n+1)θ) times the phase gives the\nthree-term recurrence without dividing by the radial argument.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
+      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second"
+    ],
+    "dependencies": [
+      "PolarRadialKernels.polarFourierRadialPhase_hasDerivAt"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
+      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88736,7 +88958,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (z : ℝ),\n  (starRingEnd ℂ) (PolarRadialKernels.polarFourierFirstCosineAngularKernel z) =\n    -PolarRadialKernels.polarFourierFirstCosineAngularKernel z",
+    "statement": "∀ (z : ℝ),\n  (starRingEnd ℂ) (PolarRadialKernels.polarFourierAngularKernel 1 z) = -PolarRadialKernels.polarFourierAngularKernel 1 z",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88764,6 +88986,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "PolarRadialKernels.angularKernel_mode_one",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_neg",
       "PolarRadialKernels.polarFourierRadialPhase_conj"
     ],
@@ -88786,7 +89009,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierFirstCosineAngularKernel z = ↑(2 * Real.pi) * Complex.I * Complex.besselJ 1 ↑z",
+    "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierAngularKernel 1 z = ↑(2 * Real.pi) * Complex.I * Complex.besselJ 1 ↑z",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88810,9 +89033,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.eventually_small_polarFourierAngularKernels",
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_neg",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
       "RadialResolvent.splitIntegral_eq_besselJ"
     ],
     "dependencies": [
@@ -88823,12 +89045,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.eventually_small_polarFourierAngularKernels",
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_neg",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
       "RadialResolvent.splitIntegral_eq_besselJ"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88844,7 +89065,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ),\n  HasDerivAt PolarRadialKernels.polarFourierFirstCosineAngularKernel\n    (Complex.I / 2 *\n      (PolarRadialKernels.polarFourierZerothAngularKernel z +\n        PolarRadialKernels.polarFourierSecondCosineAngularKernel z))\n    z",
+    "statement": "∀ (z : ℝ),\n  HasDerivAt (PolarRadialKernels.polarFourierAngularKernel 1)\n    (Complex.I / 2 *\n      (PolarRadialKernels.polarFourierAngularKernel 0 z + PolarRadialKernels.polarFourierAngularKernel 2 z))\n    z",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88875,6 +89096,9 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.continuous_radial_test_data"
     ],
     "dependencies": [
+      "PolarRadialKernels.angularKernel_mode_one",
+      "PolarRadialKernels.angularKernel_mode_two",
+      "PolarRadialKernels.angularKernel_mode_zero",
       "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core.0.PolarRadialKernels.polarFourierWeightedAngularKernel_hasDerivAt"
     ],
     "crossModuleDirectWrapper": false,
@@ -88902,7 +89126,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ),\n  PolarRadialKernels.polarFourierFirstCosineAngularKernel (-z) =\n    -PolarRadialKernels.polarFourierFirstCosineAngularKernel z",
+    "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierAngularKernel 1 (-z) = -PolarRadialKernels.polarFourierAngularKernel 1 z",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88956,62 +89180,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ), ‖PolarRadialKernels.polarFourierFirstCosineAngularKernel z‖ ≤ 2 * Real.pi",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "PolarRadialKernels.polarFourierFirstCosineAngularKernel_norm_le",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The first angular Fourier harmonic is uniformly bounded by the\nlength of the full angular interval, independently of its argument.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
-      "RadialResolvent.norm_fourierRemainder_le",
-      "RadialResolvent.tendsto_firstHarmonicBoundary_zero"
-    ],
-    "dependencies": [
-      "PolarRadialKernels.norm_polarFourierRadialPhase",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative.0.PolarRadialKernels.norm_fullAngleIntegral_le"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
-      "RadialResolvent.norm_fourierRemainder_le",
-      "RadialResolvent.tendsto_firstHarmonicBoundary_zero"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (c p : ℝ),\n  HasDerivAt (fun x => ↑x * PolarRadialKernels.polarFourierFirstCosineAngularKernel (x * c))\n    (Complex.I * ↑c * ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c)) p",
+    "statement": "∀ (c p : ℝ),\n  HasDerivAt (fun x => ↑x * PolarRadialKernels.polarFourierAngularKernel 1 (x * c))\n    (Complex.I * ↑c * ↑p * PolarRadialKernels.polarFourierAngularKernel 0 (p * c)) p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89065,7 +89234,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ),\n  2 * PolarRadialKernels.polarFourierFirstCosineAngularKernel z =\n    Complex.I * ↑z *\n      (PolarRadialKernels.polarFourierZerothAngularKernel z -\n        PolarRadialKernels.polarFourierSecondCosineAngularKernel z)",
+    "statement": "∀ (z : ℝ),\n  2 * PolarRadialKernels.polarFourierAngularKernel 1 z =\n    Complex.I * ↑z *\n      (PolarRadialKernels.polarFourierAngularKernel 0 z - PolarRadialKernels.polarFourierAngularKernel 2 z)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89085,27 +89254,25 @@
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "Angular integration by parts: the first Fourier harmonic is constrained by the\nzeroth and second harmonics without assuming nonzero radial argument.\n\nWith the unnormalized kernels used by the physical Fourier measure, this is\n`2 K1(z) = i z (K0(z) - K2(z))`. In Bessel notation this is the\n`J0 + J2 = 2 J1/z` recurrence, stated without division by `z`.",
+    "docString": "The first harmonic recurrence in the normalization used by radial integration.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "PolarRadialKernels.integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_radialPrimitive_hasDerivAt",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
       "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian"
     ],
     "dependencies": [
-      "PolarRadialKernels.polarFourierRadialPhase_hasDerivAt"
+      "PolarRadialKernels.polarFourierAngularKernel_recurrence"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "PolarRadialKernels.integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_radialPrimitive_hasDerivAt",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
       "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89121,7 +89288,7 @@
   },
   {
     "terminal": false,
-    "statement": "PolarRadialKernels.polarFourierFirstCosineAngularKernel 0 = 0",
+    "statement": "PolarRadialKernels.polarFourierAngularKernel 1 0 = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89148,7 +89315,9 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_origin_scalar_and_z_eq_zero",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.TMatrix.BornDysonLoop.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disorder_zero_radius"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "PolarRadialKernels.angularKernel_mode_one"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -89171,7 +89340,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (z : ℝ),\n  HasDerivAt\n    (fun t =>\n      PolarRadialKernels.polarFourierZerothAngularKernel t ^ 2 -\n        PolarRadialKernels.polarFourierFirstCosineAngularKernel t ^ 2)\n    (Complex.I * PolarRadialKernels.polarFourierFirstCosineAngularKernel z *\n      (PolarRadialKernels.polarFourierZerothAngularKernel z -\n        PolarRadialKernels.polarFourierSecondCosineAngularKernel z))\n    z",
+    "statement": "∀ (z : ℝ),\n  HasDerivAt\n    (fun t =>\n      PolarRadialKernels.polarFourierAngularKernel 0 t ^ 2 - PolarRadialKernels.polarFourierAngularKernel 1 t ^ 2)\n    (Complex.I * PolarRadialKernels.polarFourierAngularKernel 1 z *\n      (PolarRadialKernels.polarFourierAngularKernel 0 z - PolarRadialKernels.polarFourierAngularKernel 2 z))\n    z",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89298,13 +89467,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second"
+      "PolarRadialKernels.polarFourierAngularKernel_recurrence"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second"
+      "PolarRadialKernels.polarFourierAngularKernel_recurrence"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -89372,7 +89541,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (z : ℝ),\n  (starRingEnd ℂ) (PolarRadialKernels.polarFourierSecondCosineAngularKernel z) =\n    PolarRadialKernels.polarFourierSecondCosineAngularKernel z",
+    "statement": "∀ (z : ℝ),\n  (starRingEnd ℂ) (PolarRadialKernels.polarFourierAngularKernel 2 z) = PolarRadialKernels.polarFourierAngularKernel 2 z",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89400,6 +89569,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "PolarRadialKernels.angularKernel_mode_two",
       "PolarRadialKernels.polarFourierRadialPhase_conj",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_neg"
     ],
@@ -89422,7 +89592,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierSecondCosineAngularKernel z = -(↑(2 * Real.pi) * Complex.besselJ 2 ↑z)",
+    "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierAngularKernel 2 z = -(↑(2 * Real.pi) * Complex.besselJ 2 ↑z)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89442,31 +89612,25 @@
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "The second cosine angular Fourier kernel is the normalized Bessel function\n`-2π J₂`, for every real radial argument.",
+    "docString": "The second harmonic carries the factor i² = −1.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.eventually_small_polarFourierAngularKernels",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_neg",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference"
     ],
     "dependencies": [
-      "BesselHypergeometric.besselJ_nat_recurrence",
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.eventually_small_polarFourierAngularKernels",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_neg",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89482,7 +89646,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ),\n  PolarRadialKernels.polarFourierSecondCosineAngularKernel (-z) =\n    PolarRadialKernels.polarFourierSecondCosineAngularKernel z",
+    "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierAngularKernel 2 (-z) = PolarRadialKernels.polarFourierAngularKernel 2 z",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89534,7 +89698,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ), ‖PolarRadialKernels.polarFourierSecondCosineAngularKernel z‖ ≤ 2 * Real.pi",
+    "statement": "PolarRadialKernels.polarFourierAngularKernel 2 0 = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89542,63 +89706,18 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "PolarRadialKernels.polarFourierSecondCosineAngularKernel_norm_le",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The second cosine harmonic is uniformly bounded on the real Fourier\naxis. This also controls a second derivative of a finite radial Fourier\ntransform, without a Bessel asymptotic expansion.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "PolarRadialKernels.hasDerivAt_integral_polarFourierFirstCosineAngularKernel",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero"
+    "singleConsumerChain": [
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_mul_center_gap_eq_log",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq_log"
     ],
-    "dependencies": [
-      "PolarRadialKernels.norm_polarFourierRadialPhase",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative.0.PolarRadialKernels.norm_fullAngleIntegral_le"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "PolarRadialKernels.hasDerivAt_integral_polarFourierFirstCosineAngularKernel",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "PolarRadialKernels.polarFourierSecondCosineAngularKernel 0 = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -89611,7 +89730,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq"
     ],
     "dependencies": [
@@ -89621,15 +89739,15 @@
       "Finsupp.integral_fourier₂",
       "Finsupp.ofQuadratic_zero",
       "Finsupp.sinMode_ofQuadratic_1",
-      "Finsupp.sinMode_ofQuadratic_2"
+      "Finsupp.sinMode_ofQuadratic_2",
+      "PolarRadialKernels.angularKernel_mode_two"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89645,7 +89763,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ),\n  (starRingEnd ℂ) (PolarRadialKernels.polarFourierZerothAngularKernel z) =\n    PolarRadialKernels.polarFourierZerothAngularKernel z",
+    "statement": "∀ (z : ℝ),\n  (starRingEnd ℂ) (PolarRadialKernels.polarFourierAngularKernel 0 z) = PolarRadialKernels.polarFourierAngularKernel 0 z",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89673,6 +89791,7 @@
       "_private.LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.CutoffLimit.0.RadialResolvent.fourierIntegral_conj"
     ],
     "dependencies": [
+      "PolarRadialKernels.angularKernel_mode_zero",
       "PolarRadialKernels.polarFourierRadialPhase_conj",
       "PolarRadialKernels.polarFourierZerothAngularKernel_neg"
     ],
@@ -89698,7 +89817,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierZerothAngularKernel z = ↑(2 * Real.pi) * Complex.besselJ 0 ↑z",
+    "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierAngularKernel 0 z = ↑(2 * Real.pi) * Complex.besselJ 0 ↑z",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89722,9 +89841,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.eventually_small_polarFourierAngularKernels",
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
       "PolarRadialKernels.polarFourierZerothAngularKernel_neg",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue",
@@ -89741,16 +89859,15 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.eventually_small_polarFourierAngularKernels",
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
       "PolarRadialKernels.polarFourierZerothAngularKernel_neg",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue",
       "RadialResolvent.splitIntegral_eq_besselJ",
       "RadialResolvent.tendsto_fourierBesselIntegral"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89766,7 +89883,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ),\n  PolarRadialKernels.polarFourierZerothAngularKernel z =\n    ∑' (n : ℕ), ∫ (θ : ℝ) in 0..2 * Real.pi, (Complex.I * ↑(z * Real.cos θ)) ^ n / ↑n.factorial",
+    "statement": "∀ (z : ℝ),\n  PolarRadialKernels.polarFourierAngularKernel 0 z =\n    ∑' (n : ℕ), ∫ (θ : ℝ) in 0..2 * Real.pi, (Complex.I * ↑(z * Real.cos θ)) ^ n / ↑n.factorial",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89800,7 +89917,9 @@
     "dependents": [
       "PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_moments"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "PolarRadialKernels.angularKernel_mode_zero"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -89822,7 +89941,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ),\n  PolarRadialKernels.polarFourierZerothAngularKernel z =\n    ∑' (n : ℕ), (Complex.I * ↑z) ^ n / ↑n.factorial * ↑(AngularHarmonics.fullAngleCosineMoment n)",
+    "statement": "∀ (z : ℝ),\n  PolarRadialKernels.polarFourierAngularKernel 0 z =\n    ∑' (n : ℕ), (Complex.I * ↑z) ^ n / ↑n.factorial * ↑(AngularHarmonics.fullAngleCosineMoment n)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89874,7 +89993,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ),\n  HasDerivAt PolarRadialKernels.polarFourierZerothAngularKernel\n    (Complex.I * PolarRadialKernels.polarFourierFirstCosineAngularKernel z) z",
+    "statement": "∀ (z : ℝ),\n  HasDerivAt (PolarRadialKernels.polarFourierAngularKernel 0)\n    (Complex.I * PolarRadialKernels.polarFourierAngularKernel 1 z) z",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89905,6 +90024,8 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.continuous_radial_test_data"
     ],
     "dependencies": [
+      "PolarRadialKernels.angularKernel_mode_one",
+      "PolarRadialKernels.angularKernel_mode_zero",
       "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core.0.PolarRadialKernels.polarFourierWeightedAngularKernel_hasDerivAt"
     ],
     "crossModuleDirectWrapper": false,
@@ -89932,7 +90053,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ),\n  PolarRadialKernels.polarFourierZerothAngularKernel (-z) = PolarRadialKernels.polarFourierZerothAngularKernel z",
+    "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierAngularKernel 0 (-z) = PolarRadialKernels.polarFourierAngularKernel 0 z",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89988,60 +90109,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ), ‖PolarRadialKernels.polarFourierZerothAngularKernel z‖ ≤ 2 * Real.pi",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "PolarRadialKernels.polarFourierZerothAngularKernel_norm_le",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The zeroth full-angle Fourier harmonic has norm at most the\nlength `2π` of the angular interval, uniformly in the real argument.\nThis bound is used to control absolutely convergent spectral resolvent\n*differences*, without any real-argument Bessel asymptotics.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "PolarRadialKernels.hasDerivAt_integral_polarFourierFirstCosineAngularKernel",
-      "RadialResolvent.norm_resolventProductKernel_le"
-    ],
-    "dependencies": [
-      "PolarRadialKernels.norm_polarFourierRadialPhase",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative.0.PolarRadialKernels.norm_fullAngleIntegral_le"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "PolarRadialKernels.hasDerivAt_integral_polarFourierFirstCosineAngularKernel",
-      "RadialResolvent.norm_resolventProductKernel_le"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "PolarRadialKernels.polarFourierZerothAngularKernel 0 = ↑(2 * Real.pi)",
+    "statement": "PolarRadialKernels.polarFourierAngularKernel 0 0 = ↑(2 * Real.pi)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90069,7 +90137,9 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_mul_center_gap_eq_log",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.TMatrix.BornDysonLoop.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disorder_zero_radius"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "PolarRadialKernels.angularKernel_mode_zero"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -90199,7 +90269,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (weight : ℝ → ℂ),\n  Continuous weight →\n    ∀ (prefactor : ℂ) (pMax scale radius : ℝ),\n      scale ≠ 0 →\n        ↑scale ^ 2 *\n            (↑radius *\n                deriv\n                  (deriv fun r =>\n                    prefactor *\n                      ∫ (p : ℝ) in 0..pMax,\n                        weight p * PolarRadialKernels.polarFourierZerothAngularKernel (p * r / scale))\n                  radius -\n              deriv\n                (fun r =>\n                  prefactor *\n                    ∫ (p : ℝ) in 0..pMax, weight p * PolarRadialKernels.polarFourierZerothAngularKernel (p * r / scale))\n                radius) =\n          -↑radius * prefactor *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p ^ 2 * PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / scale) * weight p",
+    "statement": "∀ (weight : ℝ → ℂ),\n  Continuous weight →\n    ∀ (prefactor : ℂ) (pMax scale radius : ℝ),\n      scale ≠ 0 →\n        ↑scale ^ 2 *\n            (↑radius *\n                deriv\n                  (deriv fun r =>\n                    prefactor *\n                      ∫ (p : ℝ) in 0..pMax, weight p * PolarRadialKernels.polarFourierAngularKernel 0 (p * r / scale))\n                  radius -\n              deriv\n                (fun r =>\n                  prefactor *\n                    ∫ (p : ℝ) in 0..pMax, weight p * PolarRadialKernels.polarFourierAngularKernel 0 (p * r / scale))\n                radius) =\n          -↑radius * prefactor *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p ^ 2 * PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / scale) * weight p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90246,9 +90316,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian"
     ],
     "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierFirstCosineAngularKernel",
-      "PolarRadialKernels.continuous_polarFourierSecondCosineAngularKernel",
-      "PolarRadialKernels.continuous_polarFourierZerothAngularKernel",
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
       "PolarRadialKernels.hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel",
       "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second",
@@ -90275,7 +90343,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (c a : ℝ),\n  c ≠ 0 →\n    ∀ (weight weight' : ℝ → ℂ),\n      (∀ p ∈ Set.Ici a, HasDerivWithinAt weight (weight' p) (Set.Ici a) p) →\n        ContinuousOn weight' (Set.Ici a) →\n          MeasureTheory.IntegrableOn\n              (fun p => ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) * weight' p) (Set.Ioi a)\n              MeasureTheory.volume →\n            Filter.Tendsto (fun b => ↑b * PolarRadialKernels.polarFourierFirstCosineAngularKernel (b * c) * weight b)\n                Filter.atTop (nhds 0) →\n              Filter.Tendsto\n                (fun b => ∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * weight p)\n                Filter.atTop\n                (nhds\n                  ((-(↑a * PolarRadialKernels.polarFourierFirstCosineAngularKernel (a * c) * weight a) -\n                      ∫ (p : ℝ) in Set.Ioi a,\n                        ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) * weight' p) /\n                    (Complex.I * ↑c)))",
+    "statement": "∀ (c a : ℝ),\n  c ≠ 0 →\n    ∀ (weight weight' : ℝ → ℂ),\n      (∀ p ∈ Set.Ici a, HasDerivWithinAt weight (weight' p) (Set.Ici a) p) →\n        ContinuousOn weight' (Set.Ici a) →\n          MeasureTheory.IntegrableOn (fun p => ↑p * PolarRadialKernels.polarFourierAngularKernel 1 (p * c) * weight' p)\n              (Set.Ioi a) MeasureTheory.volume →\n            Filter.Tendsto (fun b => ↑b * PolarRadialKernels.polarFourierAngularKernel 1 (b * c) * weight b)\n                Filter.atTop (nhds 0) →\n              Filter.Tendsto\n                (fun b => ∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierAngularKernel 0 (p * c) * weight p)\n                Filter.atTop\n                (nhds\n                  ((-(↑a * PolarRadialKernels.polarFourierAngularKernel 1 (a * c) * weight a) -\n                      ∫ (p : ℝ) in Set.Ioi a, ↑p * PolarRadialKernels.polarFourierAngularKernel 1 (p * c) * weight' p) /\n                    (Complex.I * ↑c)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90357,6 +90425,60 @@
     "completedMention": false,
     "compiledConsumers": [
       "RadialResolvent.tendsto_fourierTail_of_integrableOn"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (n : ℕ), Filter.Tendsto (PolarRadialKernels.polarFourierAngularKernel n) Filter.atTop (nhds 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "PolarRadialKernels.tendsto_polarFourierAngularKernel",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Each fixed cosine mode decays at infinity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "PolarRadialKernels.eventually_small_polarFourierAngularKernels"
+    ],
+    "dependencies": [
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_nat"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "PolarRadialKernels.eventually_small_polarFourierAngularKernels"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -125028,9 +125150,7 @@
       "QuantumTheory.Models.MassiveDirac.intervalIntegrable_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel"
     ],
     "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierFirstCosineAngularKernel",
-      "PolarRadialKernels.continuous_polarFourierSecondCosineAngularKernel",
-      "PolarRadialKernels.continuous_polarFourierZerothAngularKernel",
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.continuous_weighted_polarPauliInPlaneHarmonics_entry"
@@ -125353,8 +125473,7 @@
       "QuantumTheory.Models.MassiveDirac.intervalIntegrable_finiteCutoffContinuumBornDysonRadialGreenEntryKernel"
     ],
     "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierFirstCosineAngularKernel",
-      "PolarRadialKernels.continuous_polarFourierZerothAngularKernel",
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial"
     ],
@@ -129748,7 +129867,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar pMax radius angle p : ℝ),\n  have a :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonScalarCoefficient side v m p 0 probeEnergy\n      broadening disorderStrength hbar pMax;\n  have b :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.x side v m\n      p 0 probeEnergy broadening disorderStrength hbar pMax;\n  have d :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.z side v m\n      p 0 probeEnergy broadening disorderStrength hbar pMax;\n  have k0 := PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / hbar);\n  have k1 := PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar);\n  (fun i j =>\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonAngularGreenEntryKernel side v m probeEnergy\n        broadening disorderStrength hbar pMax radius angle p i j) =\n    InternalSpace.inPlaneSpinRotation angle * ↑p • InternalSpace.polarPauliMatrix (k0 * a) (k1 * b) (k0 * d) 0 *\n      InternalSpace.inPlaneSpinRotation (-angle)",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar pMax radius angle p : ℝ),\n  have a :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonScalarCoefficient side v m p 0 probeEnergy\n      broadening disorderStrength hbar pMax;\n  have b :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.x side v m\n      p 0 probeEnergy broadening disorderStrength hbar pMax;\n  have d :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.z side v m\n      p 0 probeEnergy broadening disorderStrength hbar pMax;\n  have k0 := PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / hbar);\n  have k1 := PolarRadialKernels.polarFourierAngularKernel 1 (p * radius / hbar);\n  (fun i j =>\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonAngularGreenEntryKernel side v m probeEnergy\n        broadening disorderStrength hbar pMax radius angle p i j) =\n    InternalSpace.inPlaneSpinRotation angle * ↑p • InternalSpace.polarPauliMatrix (k0 * a) (k1 * b) (k0 * d) 0 *\n      InternalSpace.inPlaneSpinRotation (-angle)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -130523,7 +130642,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (component : QuantumTheory.Models.MassiveDirac.CrossedFirstHarmonicComponent) (source : Fin 2)\n  (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have dR :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n            QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have dA :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n            QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRACenterDifference v m probeEnergy broadening\n              disorderStrength hbar pMax *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel component\n              source v m probeEnergy broadening disorderStrength hbar pMax radius p =\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight component\n              source v m probeEnergy broadening disorderStrength hbar pMax *\n            (↑p ^ 2 * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar) * (dR⁻¹ - dA⁻¹))",
+    "statement": "∀ (component : QuantumTheory.Models.MassiveDirac.CrossedFirstHarmonicComponent) (source : Fin 2)\n  (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have dR :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n            QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have dA :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n            QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRACenterDifference v m probeEnergy broadening\n              disorderStrength hbar pMax *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel component\n              source v m probeEnergy broadening disorderStrength hbar pMax radius p =\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight component\n              source v m probeEnergy broadening disorderStrength hbar pMax *\n            (↑p ^ 2 * PolarRadialKernels.polarFourierAngularKernel 1 (p * radius / hbar) * (dR⁻¹ - dA⁻¹))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -130606,7 +130725,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have D0 :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n            QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy broadening disorderStrength hbar pMax;\n        have factor :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m probeEnergy\n            broadening disorderStrength hbar pMax;\n        have measure := ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar);\n        have jxx :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.x 0 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        have jyy :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.y 1 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        jxx - jyy =\n          2 * measure * ↑v ^ 2 * factor *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p ^ 3 * PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / hbar) *\n                (↑((D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2))⁻¹",
+    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have D0 :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n            QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy broadening disorderStrength hbar pMax;\n        have factor :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m probeEnergy\n            broadening disorderStrength hbar pMax;\n        have measure := ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar);\n        have jxx :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.x 0 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        have jyy :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.y 1 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        jxx - jyy =\n          2 * measure * ↑v ^ 2 * factor *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p ^ 3 * PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / hbar) *\n                (↑((D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2))⁻¹",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -130745,7 +130864,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierSecondCosineAngularKernel",
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
@@ -130770,7 +130889,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  v ≠ 0 →\n    broadening ≠ 0 →\n      0 ≤ disorderStrength →\n        0 ≤ pMax →\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                  QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy broadening disorderStrength hbar\n                  pMax).im ≠\n              0 →\n            have D0 :=\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy broadening disorderStrength hbar pMax;\n            have factor :=\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m\n                probeEnergy broadening disorderStrength hbar pMax;\n            have measure := ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar);\n            have jxx :=\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n                InternalSpace.PauliAxis.x 0 v m probeEnergy broadening disorderStrength hbar pMax radius;\n            have jyy :=\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n                InternalSpace.PauliAxis.y 1 v m probeEnergy broadening disorderStrength hbar pMax radius;\n            ↑(2 * v ^ 4) * ↑D0.im * (jxx - jyy) =\n              2 * measure * ↑v ^ 2 * factor *\n                ∫ (offset : ℝ) in -D0.re..v ^ 2 * pMax ^ 2 - D0.re,\n                  ↑(Lorentzian.spectralKernel offset D0.im) * ↑(D0.re + offset) *\n                    PolarRadialKernels.polarFourierSecondCosineAngularKernel\n                      (√((D0.re + offset) / v ^ 2) * radius / hbar)",
+    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  v ≠ 0 →\n    broadening ≠ 0 →\n      0 ≤ disorderStrength →\n        0 ≤ pMax →\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                  QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy broadening disorderStrength hbar\n                  pMax).im ≠\n              0 →\n            have D0 :=\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy broadening disorderStrength hbar pMax;\n            have factor :=\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m\n                probeEnergy broadening disorderStrength hbar pMax;\n            have measure := ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar);\n            have jxx :=\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n                InternalSpace.PauliAxis.x 0 v m probeEnergy broadening disorderStrength hbar pMax radius;\n            have jyy :=\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n                InternalSpace.PauliAxis.y 1 v m probeEnergy broadening disorderStrength hbar pMax radius;\n            ↑(2 * v ^ 4) * ↑D0.im * (jxx - jyy) =\n              2 * measure * ↑v ^ 2 * factor *\n                ∫ (offset : ℝ) in -D0.re..v ^ 2 * pMax ^ 2 - D0.re,\n                  ↑(Lorentzian.spectralKernel offset D0.im) * ↑(D0.re + offset) *\n                    PolarRadialKernels.polarFourierAngularKernel 2 (√((D0.re + offset) / v ^ 2) * radius / hbar)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -130840,7 +130959,7 @@
     "dependents": [],
     "dependencies": [
       "Lorentzian.integral_radialCubic_mul_spectralKernel",
-      "PolarRadialKernels.continuous_polarFourierSecondCosineAngularKernel",
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian"
     ],
     "crossModuleDirectWrapper": false,
@@ -132027,7 +132146,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have factor :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m probeEnergy\n            broadening disorderStrength hbar pMax;\n        have advanced := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialPauliData\n            QuantumTheory.Transport.SpectralSide.advanced v m p probeEnergy broadening disorderStrength hbar pMax;\n        have retarded := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialPauliData\n            QuantumTheory.Transport.SpectralSide.retarded v m p probeEnergy broadening disorderStrength hbar pMax;\n        have jxx :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.x 0 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        have jyy :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.y 1 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        jxx + jyy =\n            ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n              ∫ (p : ℝ) in 0..pMax,\n                2 * ↑p *\n                  (PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / hbar) *\n                    (((advanced p).scalar * (retarded p).scalar - (advanced p).z * (retarded p).z) * factor)) ∧\n          jxx - jyy =\n            ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n              ∫ (p : ℝ) in 0..pMax,\n                2 * ↑p *\n                  (PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / hbar) *\n                    ((advanced p).x * (retarded p).x * factor))",
+    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have factor :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m probeEnergy\n            broadening disorderStrength hbar pMax;\n        have advanced := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialPauliData\n            QuantumTheory.Transport.SpectralSide.advanced v m p probeEnergy broadening disorderStrength hbar pMax;\n        have retarded := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialPauliData\n            QuantumTheory.Transport.SpectralSide.retarded v m p probeEnergy broadening disorderStrength hbar pMax;\n        have jxx :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.x 0 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        have jyy :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.y 1 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        jxx + jyy =\n            ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n              ∫ (p : ℝ) in 0..pMax,\n                2 * ↑p *\n                  (PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / hbar) *\n                    (((advanced p).scalar * (retarded p).scalar - (advanced p).z * (retarded p).z) * factor)) ∧\n          jxx - jyy =\n            ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n              ∫ (p : ℝ) in 0..pMax,\n                2 * ↑p *\n                  (PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / hbar) *\n                    ((advanced p).x * (retarded p).x * factor))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -132111,7 +132230,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have factor :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m probeEnergy\n            broadening disorderStrength hbar pMax;\n        have energyA :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveEnergy\n            QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar pMax;\n        have energyR :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveEnergy\n            QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar pMax;\n        have massA :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveMass\n            QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar pMax;\n        have massR :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveMass\n            QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar pMax;\n        have denominator := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct v m p\n            probeEnergy broadening disorderStrength hbar pMax;\n        have jxx :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.x 0 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        have jyy :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.y 1 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        jxx + jyy =\n            ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n              ∫ (p : ℝ) in 0..pMax,\n                2 * ↑p *\n                  (PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / hbar) *\n                    ((denominator p)⁻¹ * (energyA * energyR - massA * massR) * factor)) ∧\n          jxx - jyy =\n            ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n              ∫ (p : ℝ) in 0..pMax,\n                2 * ↑p *\n                  (PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / hbar) *\n                    ((denominator p)⁻¹ * ↑(v * p) ^ 2 * factor))",
+    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have factor :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m probeEnergy\n            broadening disorderStrength hbar pMax;\n        have energyA :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveEnergy\n            QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar pMax;\n        have energyR :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveEnergy\n            QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar pMax;\n        have massA :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveMass\n            QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar pMax;\n        have massR :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveMass\n            QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar pMax;\n        have denominator := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct v m p\n            probeEnergy broadening disorderStrength hbar pMax;\n        have jxx :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.x 0 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        have jyy :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.y 1 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        jxx + jyy =\n            ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n              ∫ (p : ℝ) in 0..pMax,\n                2 * ↑p *\n                  (PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / hbar) *\n                    ((denominator p)⁻¹ * (energyA * energyR - massA * massR) * factor)) ∧\n          jxx - jyy =\n            ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n              ∫ (p : ℝ) in 0..pMax,\n                2 * ↑p *\n                  (PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / hbar) *\n                    ((denominator p)⁻¹ * ↑(v * p) ^ 2 * factor))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -132455,17 +132574,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_mul_center_gap_eq_log",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq_log"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -132813,7 +132927,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ),\n  have factor :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m probeEnergy\n      broadening disorderStrength hbar pMax;\n  have advanced :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialPauliData\n      QuantumTheory.Transport.SpectralSide.advanced v m p probeEnergy broadening disorderStrength hbar pMax;\n  have retarded :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialPauliData\n      QuantumTheory.Transport.SpectralSide.retarded v m p probeEnergy broadening disorderStrength hbar pMax;\n  have k0 := PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / hbar);\n  have k2 := PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / hbar);\n  have jxx :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel\n      InternalSpace.PauliAxis.x 0 v m probeEnergy broadening disorderStrength hbar pMax radius p;\n  have jyy :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel\n      InternalSpace.PauliAxis.y 1 v m probeEnergy broadening disorderStrength hbar pMax radius p;\n  jxx + jyy = 2 * ↑p * (k0 * ((advanced.scalar * retarded.scalar - advanced.z * retarded.z) * factor)) ∧\n    jxx - jyy = 2 * ↑p * (k2 * (advanced.x * retarded.x * factor))",
+    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ),\n  have factor :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m probeEnergy\n      broadening disorderStrength hbar pMax;\n  have advanced :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialPauliData\n      QuantumTheory.Transport.SpectralSide.advanced v m p probeEnergy broadening disorderStrength hbar pMax;\n  have retarded :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialPauliData\n      QuantumTheory.Transport.SpectralSide.retarded v m p probeEnergy broadening disorderStrength hbar pMax;\n  have k0 := PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / hbar);\n  have k2 := PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / hbar);\n  have jxx :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel\n      InternalSpace.PauliAxis.x 0 v m probeEnergy broadening disorderStrength hbar pMax radius p;\n  have jyy :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel\n      InternalSpace.PauliAxis.y 1 v m probeEnergy broadening disorderStrength hbar pMax radius p;\n  jxx + jyy = 2 * ↑p * (k0 * ((advanced.scalar * retarded.scalar - advanced.z * retarded.z) * factor)) ∧\n    jxx - jyy = 2 * ↑p * (k2 * (advanced.x * retarded.x * factor))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -133110,7 +133224,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have factor :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m probeEnergy\n            broadening disorderStrength hbar pMax;\n        have advanced := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialPauliData\n            QuantumTheory.Transport.SpectralSide.advanced v m p probeEnergy broadening disorderStrength hbar pMax;\n        have retarded := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialPauliData\n            QuantumTheory.Transport.SpectralSide.retarded v m p probeEnergy broadening disorderStrength hbar pMax;\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient 0\n              v m probeEnergy broadening disorderStrength hbar pMax radius =\n            ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n              ∫ (p : ℝ) in 0..pMax,\n                ↑p *\n                  (PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar) *\n                    (((retarded p).scalar * (advanced p).x + (advanced p).scalar * (retarded p).x) * factor)) ∧\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient\n                1 v m probeEnergy broadening disorderStrength hbar pMax radius =\n              ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n                ∫ (p : ℝ) in 0..pMax,\n                  ↑p *\n                    (PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar) *\n                      (-Complex.I * ((retarded p).x * (advanced p).z - (advanced p).x * (retarded p).z) * factor)) ∧\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n                  InternalSpace.PauliAxis.z 0 v m probeEnergy broadening disorderStrength hbar pMax radius =\n                ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n                  ∫ (p : ℝ) in 0..pMax,\n                    ↑p *\n                      (PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar) *\n                        (((retarded p).x * (advanced p).z + (advanced p).x * (retarded p).z) * factor)) ∧\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n                  InternalSpace.PauliAxis.z 1 v m probeEnergy broadening disorderStrength hbar pMax radius =\n                ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n                  ∫ (p : ℝ) in 0..pMax,\n                    ↑p *\n                      (PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar) *\n                        (-Complex.I * ((advanced p).scalar * (retarded p).x - (retarded p).scalar * (advanced p).x) *\n                          factor))",
+    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have factor :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m probeEnergy\n            broadening disorderStrength hbar pMax;\n        have advanced := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialPauliData\n            QuantumTheory.Transport.SpectralSide.advanced v m p probeEnergy broadening disorderStrength hbar pMax;\n        have retarded := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialPauliData\n            QuantumTheory.Transport.SpectralSide.retarded v m p probeEnergy broadening disorderStrength hbar pMax;\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient 0\n              v m probeEnergy broadening disorderStrength hbar pMax radius =\n            ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n              ∫ (p : ℝ) in 0..pMax,\n                ↑p *\n                  (PolarRadialKernels.polarFourierAngularKernel 1 (p * radius / hbar) *\n                    (((retarded p).scalar * (advanced p).x + (advanced p).scalar * (retarded p).x) * factor)) ∧\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient\n                1 v m probeEnergy broadening disorderStrength hbar pMax radius =\n              ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n                ∫ (p : ℝ) in 0..pMax,\n                  ↑p *\n                    (PolarRadialKernels.polarFourierAngularKernel 1 (p * radius / hbar) *\n                      (-Complex.I * ((retarded p).x * (advanced p).z - (advanced p).x * (retarded p).z) * factor)) ∧\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n                  InternalSpace.PauliAxis.z 0 v m probeEnergy broadening disorderStrength hbar pMax radius =\n                ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n                  ∫ (p : ℝ) in 0..pMax,\n                    ↑p *\n                      (PolarRadialKernels.polarFourierAngularKernel 1 (p * radius / hbar) *\n                        (((retarded p).x * (advanced p).z + (advanced p).x * (retarded p).z) * factor)) ∧\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n                  InternalSpace.PauliAxis.z 1 v m probeEnergy broadening disorderStrength hbar pMax radius =\n                ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n                  ∫ (p : ℝ) in 0..pMax,\n                    ↑p *\n                      (PolarRadialKernels.polarFourierAngularKernel 1 (p * radius / hbar) *\n                        (-Complex.I * ((advanced p).scalar * (retarded p).x - (retarded p).scalar * (advanced p).x) *\n                          factor))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -133421,7 +133535,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have factor :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m probeEnergy\n            broadening disorderStrength hbar pMax;\n        have aA := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonScalarCoefficient\n            QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have aR := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonScalarCoefficient\n            QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have bA := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.x\n            QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have bR := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.x\n            QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have dA := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.z\n            QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have dR := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.z\n            QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have moment := fun f =>\n          ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p ^ 2 *\n                ((PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / hbar) -\n                    PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / hbar)) *\n                  f p);\n        have zX := moment fun p => (bR p * dA p + bA p * dR p) * factor;\n        have zY := moment fun p => -Complex.I * (aA p * bR p - aR p * bA p) * factor;\n        have first := Complex.I * ↑(radius / hbar) / 2;\n        have uY :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.y 0 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        have wY :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.y 1 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        wY *\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n                InternalSpace.PauliAxis.z 0 v m probeEnergy broadening disorderStrength hbar pMax radius -\n            uY *\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n                InternalSpace.PauliAxis.z 1 v m probeEnergy broadening disorderStrength hbar pMax radius =\n          first * (wY * zX - uY * zY)",
+    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have factor :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m probeEnergy\n            broadening disorderStrength hbar pMax;\n        have aA := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonScalarCoefficient\n            QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have aR := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonScalarCoefficient\n            QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have bA := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.x\n            QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have bR := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.x\n            QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have dA := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.z\n            QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have dR := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.z\n            QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have moment := fun f =>\n          ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p ^ 2 *\n                ((PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / hbar) -\n                    PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / hbar)) *\n                  f p);\n        have zX := moment fun p => (bR p * dA p + bA p * dR p) * factor;\n        have zY := moment fun p => -Complex.I * (aA p * bR p - aR p * bA p) * factor;\n        have first := Complex.I * ↑(radius / hbar) / 2;\n        have uY :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.y 0 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        have wY :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.y 1 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        wY *\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n                InternalSpace.PauliAxis.z 0 v m probeEnergy broadening disorderStrength hbar pMax radius -\n            uY *\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n                InternalSpace.PauliAxis.z 1 v m probeEnergy broadening disorderStrength hbar pMax radius =\n          first * (wY * zX - uY * zY)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -135537,7 +135651,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_gradient"
     ],
     "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierFirstCosineAngularKernel",
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv"
     ],
@@ -135660,7 +135774,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      radius ≠ 0 →\n        broadening ≠ 0 →\n          0 ≤ disorderStrength →\n            0 ≤ pRef →\n              Filter.Tendsto\n                (fun outer =>\n                  ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n                    ∫ (p : ℝ) in 0..outer,\n                      ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / hbar) *\n                        (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0\n                            probeEnergy broadening disorderStrength hbar pRef)⁻¹)\n                Filter.atTop\n                (nhds\n                  (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenUVValue side v m\n                    probeEnergy broadening disorderStrength hbar pRef radius))",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      radius ≠ 0 →\n        broadening ≠ 0 →\n          0 ≤ disorderStrength →\n            0 ≤ pRef →\n              Filter.Tendsto\n                (fun outer =>\n                  ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n                    ∫ (p : ℝ) in 0..outer,\n                      ↑p * PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / hbar) *\n                        (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0\n                            probeEnergy broadening disorderStrength hbar pRef)⁻¹)\n                Filter.atTop\n                (nhds\n                  (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenUVValue side v m\n                    probeEnergy broadening disorderStrength hbar pRef radius))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -136042,7 +136156,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have first := Complex.I * ↑(-radius / hbar) / 2;\n        have moment :=\n          ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p ^ 2 *\n                ((PolarRadialKernels.polarFourierZerothAngularKernel (p * -radius / hbar) -\n                    PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * -radius / hbar)) *\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient\n                    InternalSpace.PauliAxis.x side v m p 0 probeEnergy broadening disorderStrength hbar pMax);\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient\n            InternalSpace.PauliAxis.x side v m probeEnergy broadening disorderStrength hbar pMax (-radius) =\n          first * moment",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have first := Complex.I * ↑(-radius / hbar) / 2;\n        have moment :=\n          ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p ^ 2 *\n                ((PolarRadialKernels.polarFourierAngularKernel 0 (p * -radius / hbar) -\n                    PolarRadialKernels.polarFourierAngularKernel 2 (p * -radius / hbar)) *\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient\n                    InternalSpace.PauliAxis.x side v m p 0 probeEnergy broadening disorderStrength hbar pMax);\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient\n            InternalSpace.PauliAxis.x side v m probeEnergy broadening disorderStrength hbar pMax (-radius) =\n          first * moment",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -136581,7 +136695,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have moment := fun side =>\n          ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p ^ 2 *\n                ((PolarRadialKernels.polarFourierZerothAngularKernel (p * -radius / hbar) -\n                    PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * -radius / hbar)) *\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient\n                    InternalSpace.PauliAxis.x side v m p 0 probeEnergy broadening disorderStrength hbar pMax);\n        have first := Complex.I * ↑(-radius / hbar) / 2;\n        have rx :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient\n            InternalSpace.PauliAxis.x QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening\n            disorderStrength hbar pMax (-radius);\n        have ax :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient\n            InternalSpace.PauliAxis.x QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening\n            disorderStrength hbar pMax (-radius);\n        have r0 :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient\n            QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar pMax\n            (-radius);\n        have a0 :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient\n            QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar pMax\n            (-radius);\n        a0 * rx - r0 * ax =\n          first *\n            (a0 * moment QuantumTheory.Transport.SpectralSide.retarded -\n              r0 * moment QuantumTheory.Transport.SpectralSide.advanced)",
+    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have moment := fun side =>\n          ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p ^ 2 *\n                ((PolarRadialKernels.polarFourierAngularKernel 0 (p * -radius / hbar) -\n                    PolarRadialKernels.polarFourierAngularKernel 2 (p * -radius / hbar)) *\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient\n                    InternalSpace.PauliAxis.x side v m p 0 probeEnergy broadening disorderStrength hbar pMax);\n        have first := Complex.I * ↑(-radius / hbar) / 2;\n        have rx :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient\n            InternalSpace.PauliAxis.x QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening\n            disorderStrength hbar pMax (-radius);\n        have ax :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient\n            InternalSpace.PauliAxis.x QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening\n            disorderStrength hbar pMax (-radius);\n        have r0 :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient\n            QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar pMax\n            (-radius);\n        have a0 :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient\n            QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar pMax\n            (-radius);\n        a0 * rx - r0 * ax =\n          first *\n            (a0 * moment QuantumTheory.Transport.SpectralSide.retarded -\n              r0 * moment QuantumTheory.Transport.SpectralSide.advanced)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -136663,7 +136777,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have prefactor := ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar);\n        have bR := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.x\n            QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have bA := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.x\n            QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have dR := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.z\n            QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have dA := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.z\n            QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have first := Complex.I * ↑(radius / hbar) / 2;\n        have secondMoment := fun f =>\n          prefactor *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p ^ 2 *\n                ((PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / hbar) -\n                    PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / hbar)) *\n                  f p);\n        have zerothMoment := fun f =>\n          prefactor *\n            ∫ (p : ℝ) in 0..pMax, ↑p * (PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / hbar) * f p);\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient\n                InternalSpace.PauliAxis.x QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening\n                disorderStrength hbar pMax radius *\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient\n                InternalSpace.PauliAxis.z QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening\n                disorderStrength hbar pMax radius -\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient\n                InternalSpace.PauliAxis.z QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening\n                disorderStrength hbar pMax radius *\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient\n                InternalSpace.PauliAxis.x QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening\n                disorderStrength hbar pMax radius =\n          first * (secondMoment bR * zerothMoment dA - zerothMoment dR * secondMoment bA)",
+    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have prefactor := ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar);\n        have bR := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.x\n            QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have bA := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.x\n            QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have dR := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.z\n            QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have dA := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.PauliAxis.z\n            QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have first := Complex.I * ↑(radius / hbar) / 2;\n        have secondMoment := fun f =>\n          prefactor *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p ^ 2 *\n                ((PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / hbar) -\n                    PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / hbar)) *\n                  f p);\n        have zerothMoment := fun f =>\n          prefactor *\n            ∫ (p : ℝ) in 0..pMax, ↑p * (PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / hbar) * f p);\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient\n                InternalSpace.PauliAxis.x QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening\n                disorderStrength hbar pMax radius *\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient\n                InternalSpace.PauliAxis.z QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening\n                disorderStrength hbar pMax radius -\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient\n                InternalSpace.PauliAxis.z QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening\n                disorderStrength hbar pMax radius *\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient\n                InternalSpace.PauliAxis.x QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening\n                disorderStrength hbar pMax radius =\n          first * (secondMoment bR * zerothMoment dA - zerothMoment dR * secondMoment bA)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -137075,7 +137189,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        HasDerivAt\n          (fun r =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m\n              probeEnergy broadening disorderStrength hbar pMax r)\n          (↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p *\n                  (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0 probeEnergy\n                      broadening disorderStrength hbar pMax)⁻¹ *\n                (Complex.I * ↑(p / hbar) * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar)))\n          radius",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        HasDerivAt\n          (fun r =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m\n              probeEnergy broadening disorderStrength hbar pMax r)\n          (↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p *\n                  (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0 probeEnergy\n                      broadening disorderStrength hbar pMax)⁻¹ *\n                (Complex.I * ↑(p / hbar) * PolarRadialKernels.polarFourierAngularKernel 1 (p * radius / hbar)))\n          radius",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -137157,7 +137271,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        HasDerivAt\n          (deriv fun r =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m\n              probeEnergy broadening disorderStrength hbar pMax r)\n          (↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p *\n                    (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0\n                        probeEnergy broadening disorderStrength hbar pMax)⁻¹ *\n                  (Complex.I * ↑(p / hbar)) *\n                (↑(p / hbar) *\n                  (Complex.I / 2 *\n                    (PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / hbar) +\n                      PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / hbar)))))\n          radius",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        HasDerivAt\n          (deriv fun r =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m\n              probeEnergy broadening disorderStrength hbar pMax r)\n          (↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p *\n                    (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0\n                        probeEnergy broadening disorderStrength hbar pMax)⁻¹ *\n                  (Complex.I * ↑(p / hbar)) *\n                (↑(p / hbar) *\n                  (Complex.I / 2 *\n                    (PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / hbar) +\n                      PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / hbar)))))\n          radius",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -137232,7 +137346,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  hbar ≠ 0 →\n    broadening ≠ 0 →\n      0 ≤ disorderStrength →\n        0 ≤ pMax →\n          ↑hbar ^ 2 *\n              (↑radius *\n                  deriv\n                    (deriv fun r =>\n                      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v\n                        m probeEnergy broadening disorderStrength hbar pMax r)\n                    radius -\n                deriv\n                  (fun r =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m\n                      probeEnergy broadening disorderStrength hbar pMax r)\n                  radius) =\n            -↑radius * ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n              ∫ (p : ℝ) in 0..pMax,\n                ↑p ^ 3 * PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / hbar) *\n                  (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0 probeEnergy\n                      broadening disorderStrength hbar pMax)⁻¹",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  hbar ≠ 0 →\n    broadening ≠ 0 →\n      0 ≤ disorderStrength →\n        0 ≤ pMax →\n          ↑hbar ^ 2 *\n              (↑radius *\n                  deriv\n                    (deriv fun r =>\n                      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v\n                        m probeEnergy broadening disorderStrength hbar pMax r)\n                    radius -\n                deriv\n                  (fun r =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m\n                      probeEnergy broadening disorderStrength hbar pMax r)\n                  radius) =\n            -↑radius * ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n              ∫ (p : ℝ) in 0..pMax,\n                ↑p ^ 3 * PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / hbar) *\n                  (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0 probeEnergy\n                      broadening disorderStrength hbar pMax)⁻¹",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -137405,7 +137519,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax c a b : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have D := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0 probeEnergy\n            broadening disorderStrength hbar pMax;\n        Complex.I * ↑c * ∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * (D p)⁻¹ =\n          ↑b * PolarRadialKernels.polarFourierFirstCosineAngularKernel (b * c) * (D b)⁻¹ -\n              ↑a * PolarRadialKernels.polarFourierFirstCosineAngularKernel (a * c) * (D a)⁻¹ -\n            ∫ (p : ℝ) in a..b,\n              ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) * (2 * ↑v ^ 2 * ↑p * (D p)⁻¹ ^ 2)",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax c a b : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have D := fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0 probeEnergy\n            broadening disorderStrength hbar pMax;\n        Complex.I * ↑c * ∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierAngularKernel 0 (p * c) * (D p)⁻¹ =\n          ↑b * PolarRadialKernels.polarFourierAngularKernel 1 (b * c) * (D b)⁻¹ -\n              ↑a * PolarRadialKernels.polarFourierAngularKernel 1 (a * c) * (D a)⁻¹ -\n            ∫ (p : ℝ) in a..b,\n              ↑p * PolarRadialKernels.polarFourierAngularKernel 1 (p * c) * (2 * ↑v ^ 2 * ↑p * (D p)⁻¹ ^ 2)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -146715,7 +146829,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (v m probeEnergy hbar pMax radius windowRadius : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      |m| < probeEnergy →\n        probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2 →\n          have E0 := probeEnergy ^ 2 - m ^ 2;\n          have center := fun W =>\n            (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary\n                QuantumTheory.Transport.SpectralSide.retarded v m 0 probeEnergy W hbar pMax).re;\n          TendstoUniformlyOn\n            (fun W offset =>\n              ↑(center W + offset) *\n                PolarRadialKernels.polarFourierSecondCosineAngularKernel\n                  (√((center W + offset) / v ^ 2) * radius / hbar))\n            (fun offset =>\n              ↑(E0 + offset) *\n                PolarRadialKernels.polarFourierSecondCosineAngularKernel (√((E0 + offset) / v ^ 2) * radius / hbar))\n            (nhdsWithin 0 (Set.Ioi 0)) (Set.Icc (-windowRadius) windowRadius)",
+    "statement": "∀ (v m probeEnergy hbar pMax radius windowRadius : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      |m| < probeEnergy →\n        probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2 →\n          have E0 := probeEnergy ^ 2 - m ^ 2;\n          have center := fun W =>\n            (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary\n                QuantumTheory.Transport.SpectralSide.retarded v m 0 probeEnergy W hbar pMax).re;\n          TendstoUniformlyOn\n            (fun W offset =>\n              ↑(center W + offset) *\n                PolarRadialKernels.polarFourierAngularKernel 2 (√((center W + offset) / v ^ 2) * radius / hbar))\n            (fun offset =>\n              ↑(E0 + offset) *\n                PolarRadialKernels.polarFourierAngularKernel 2 (√((E0 + offset) / v ^ 2) * radius / hbar))\n            (nhdsWithin 0 (Set.Ioi 0)) (Set.Icc (-windowRadius) windowRadius)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -146776,7 +146890,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierSecondCosineAngularKernel",
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zero"
     ],
     "crossModuleDirectWrapper": false,
@@ -147779,7 +147893,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P r : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      0 ≤ P →\n        |m| < E →\n          E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            have F := fun x =>\n              Complex.I * ↑(√x / |v| / hbar) *\n                PolarRadialKernels.polarFourierFirstCosineAngularKernel (√x / |v| * r / hbar);\n            Filter.Tendsto\n              (fun q =>\n                deriv\n                  (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                    QuantumTheory.Transport.SpectralSide.retarded v m E q.2 q.1 hbar P)\n                  r)\n              (l.curry l)\n              (nhds\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) F))",
+    "statement": "∀ (v m E hbar P r : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      0 ≤ P →\n        |m| < E →\n          E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            have F := fun x =>\n              Complex.I * ↑(√x / |v| / hbar) * PolarRadialKernels.polarFourierAngularKernel 1 (√x / |v| * r / hbar);\n            Filter.Tendsto\n              (fun q =>\n                deriv\n                  (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                    QuantumTheory.Transport.SpectralSide.retarded v m E q.2 q.1 hbar P)\n                  r)\n              (l.curry l)\n              (nhds\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) F))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148101,7 +148215,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P r : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      0 ≤ P →\n        |m| < E →\n          E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            Filter.Tendsto\n              (fun q =>\n                QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                  QuantumTheory.Transport.SpectralSide.retarded v m E q.2 q.1 hbar P r)\n              (l.curry l)\n              (nhds\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2)\n                  fun x => PolarRadialKernels.polarFourierZerothAngularKernel (√x / |v| * r / hbar)))",
+    "statement": "∀ (v m E hbar P r : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      0 ≤ P →\n        |m| < E →\n          E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            Filter.Tendsto\n              (fun q =>\n                QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                  QuantumTheory.Transport.SpectralSide.retarded v m E q.2 q.1 hbar P r)\n              (l.curry l)\n              (nhds\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2)\n                  fun x => PolarRadialKernels.polarFourierAngularKernel 0 (√x / |v| * r / hbar)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148172,7 +148286,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered"
     ],
     "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierZerothAngularKernel",
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
       "PolarRadialKernels.polarFourierZerothAngularKernel_hasDerivAt",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.sqrt_squared_momentum",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.tendsto_retarded_radial_moment"
@@ -149007,7 +149121,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (v m probeEnergy hbar pMax radius windowRadius : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      |m| < probeEnergy →\n        probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2 →\n          0 < windowRadius →\n            have E0 := probeEnergy ^ 2 - m ^ 2;\n            have width := fun W =>\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary\n                  QuantumTheory.Transport.SpectralSide.retarded v m 0 probeEnergy W hbar pMax).im;\n            Filter.Tendsto\n              (fun W =>\n                ∫ (offset : ℝ) in -windowRadius..windowRadius,\n                  ↑(Lorentzian.spectralKernel offset (width W)) * ↑(E0 + offset) *\n                    PolarRadialKernels.polarFourierSecondCosineAngularKernel (√((E0 + offset) / v ^ 2) * radius / hbar))\n              (nhdsWithin 0 (Set.Ioi 0))\n              (nhds\n                (Real.pi •\n                  (↑E0 * PolarRadialKernels.polarFourierSecondCosineAngularKernel (√(E0 / v ^ 2) * radius / hbar))))",
+    "statement": "∀ (v m probeEnergy hbar pMax radius windowRadius : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      |m| < probeEnergy →\n        probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2 →\n          0 < windowRadius →\n            have E0 := probeEnergy ^ 2 - m ^ 2;\n            have width := fun W =>\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary\n                  QuantumTheory.Transport.SpectralSide.retarded v m 0 probeEnergy W hbar pMax).im;\n            Filter.Tendsto\n              (fun W =>\n                ∫ (offset : ℝ) in -windowRadius..windowRadius,\n                  ↑(Lorentzian.spectralKernel offset (width W)) * ↑(E0 + offset) *\n                    PolarRadialKernels.polarFourierAngularKernel 2 (√((E0 + offset) / v ^ 2) * radius / hbar))\n              (nhdsWithin 0 (Set.Ioi 0))\n              (nhds (Real.pi • (↑E0 * PolarRadialKernels.polarFourierAngularKernel 2 (√(E0 / v ^ 2) * radius / hbar))))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -149077,7 +149191,7 @@
     "dependents": [],
     "dependencies": [
       "Lorentzian.tendsto_integral_spectralKernel_mul",
-      "PolarRadialKernels.continuous_polarFourierSecondCosineAngularKernel",
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zero"
     ],
     "crossModuleDirectWrapper": false,
@@ -149099,7 +149213,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ι : Type u_1} {l : Filter ι} (v m probeEnergy hbar pMax radius a b δ : ℝ) (broadening disorderStrength : ι → ℝ)\n  (factorLimit : ℂ),\n  0 ≤ a →\n    a ≤ b →\n      b ≤ pMax →\n        0 < δ →\n          Filter.Tendsto\n              (fun t =>\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                    QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy (broadening t)\n                    (disorderStrength t) hbar pMax).im)\n              l (nhds 0) →\n            (∀ᶠ (t : ι) in l,\n                ∀ p ∈ Set.Icc a b,\n                  δ ≤\n                    |(QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                            QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy (broadening t)\n                            (disorderStrength t) hbar pMax).re -\n                        v ^ 2 * p ^ 2|) →\n              Filter.Tendsto\n                  (fun t =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m\n                      probeEnergy (broadening t) (disorderStrength t) hbar pMax)\n                  l (nhds factorLimit) →\n                Filter.Tendsto\n                  (fun t =>\n                    have factor :=\n                      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m\n                        probeEnergy (broadening t) (disorderStrength t) hbar pMax;\n                    have D0 :=\n                      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                        QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy (broadening t)\n                        (disorderStrength t) hbar pMax;\n                    ↑D0.im * (2 * ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) * ↑v ^ 2 * factor) *\n                      ∫ (p : ℝ) in a..b,\n                        ↑p ^ 3 * PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / hbar) *\n                          (↑((D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2))⁻¹)\n                  l (nhds 0)",
+    "statement": "∀ {ι : Type u_1} {l : Filter ι} (v m probeEnergy hbar pMax radius a b δ : ℝ) (broadening disorderStrength : ι → ℝ)\n  (factorLimit : ℂ),\n  0 ≤ a →\n    a ≤ b →\n      b ≤ pMax →\n        0 < δ →\n          Filter.Tendsto\n              (fun t =>\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                    QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy (broadening t)\n                    (disorderStrength t) hbar pMax).im)\n              l (nhds 0) →\n            (∀ᶠ (t : ι) in l,\n                ∀ p ∈ Set.Icc a b,\n                  δ ≤\n                    |(QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                            QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy (broadening t)\n                            (disorderStrength t) hbar pMax).re -\n                        v ^ 2 * p ^ 2|) →\n              Filter.Tendsto\n                  (fun t =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m\n                      probeEnergy (broadening t) (disorderStrength t) hbar pMax)\n                  l (nhds factorLimit) →\n                Filter.Tendsto\n                  (fun t =>\n                    have factor :=\n                      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m\n                        probeEnergy (broadening t) (disorderStrength t) hbar pMax;\n                    have D0 :=\n                      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                        QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy (broadening t)\n                        (disorderStrength t) hbar pMax;\n                    ↑D0.im * (2 * ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) * ↑v ^ 2 * factor) *\n                      ∫ (p : ℝ) in a..b,\n                        ↑p ^ 3 * PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / hbar) *\n                          (↑((D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2))⁻¹)\n                  l (nhds 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -149205,7 +149319,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {l : Filter ι} (v m probeEnergy hbar pMax radius a b δ : ℝ) (broadening disorderStrength : ι → ℝ),\n  0 ≤ a →\n    a ≤ b →\n      b ≤ pMax →\n        0 < δ →\n          Filter.Tendsto\n              (fun t =>\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                    QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy (broadening t)\n                    (disorderStrength t) hbar pMax).im)\n              l (nhds 0) →\n            (∀ᶠ (t : ι) in l,\n                ∀ p ∈ Set.Icc a b,\n                  δ ≤\n                    |(QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                            QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy (broadening t)\n                            (disorderStrength t) hbar pMax).re -\n                        v ^ 2 * p ^ 2|) →\n              Filter.Tendsto\n                (fun t =>\n                  have D0 :=\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                      QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy (broadening t)\n                      (disorderStrength t) hbar pMax;\n                  ↑D0.im *\n                    ∫ (p : ℝ) in a..b,\n                      ↑p ^ 3 * PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / hbar) *\n                        (↑((D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2))⁻¹)\n                l (nhds 0)",
+    "statement": "∀ {ι : Type u_1} {l : Filter ι} (v m probeEnergy hbar pMax radius a b δ : ℝ) (broadening disorderStrength : ι → ℝ),\n  0 ≤ a →\n    a ≤ b →\n      b ≤ pMax →\n        0 < δ →\n          Filter.Tendsto\n              (fun t =>\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                    QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy (broadening t)\n                    (disorderStrength t) hbar pMax).im)\n              l (nhds 0) →\n            (∀ᶠ (t : ι) in l,\n                ∀ p ∈ Set.Icc a b,\n                  δ ≤\n                    |(QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                            QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy (broadening t)\n                            (disorderStrength t) hbar pMax).re -\n                        v ^ 2 * p ^ 2|) →\n              Filter.Tendsto\n                (fun t =>\n                  have D0 :=\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                      QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy (broadening t)\n                      (disorderStrength t) hbar pMax;\n                  ↑D0.im *\n                    ∫ (p : ℝ) in a..b,\n                      ↑p ^ 3 * PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / hbar) *\n                        (↑((D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2))⁻¹)\n                l (nhds 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -149284,7 +149398,7 @@
     ],
     "dependencies": [
       "Lorentzian.tendsto_width_mul_integral_offShell_zero",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_norm_le"
+      "PolarRadialKernels.polarFourierAngularKernel_norm_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -186745,7 +186859,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (hbar pMax radius angle : ℝ) (coefficients : ℝ → ℤ →₀ ℂ),\n  QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar pMax (fun p θ => (coefficients p).fourier₂ θ)\n      (PolarRadialKernels.polarPoint2D radius angle) =\n    ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n      ∫ (p : ℝ) in 0..pMax,\n        ↑p * PolarRadialKernels.polarFourierHarmonicKernel (coefficients p) (p * radius / hbar) angle",
+    "statement": "∀ (hbar pMax radius angle : ℝ) (coefficients : ℝ → ℤ →₀ ℂ),\n  QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar pMax (fun p θ => (coefficients p).fourier₂ θ)\n      (PolarRadialKernels.polarPoint2D radius angle) =\n    ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n      ∫ (p : ℝ) in 0..pMax,\n        ↑p * PolarRadialKernels.polarFourierQuadraticKernel (coefficients p) (p * radius / hbar) angle",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -208196,7 +208310,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (c b : ℝ) (s t : ℂ),\n  s.im ≠ 0 →\n    t.im ≠ 0 →\n      (∫ (p : ℝ) in 0..b, ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * (s - ↑(p ^ 2))⁻¹) -\n          ∫ (p : ℝ) in 0..b, ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * (t - ↑(p ^ 2))⁻¹ =\n        (t - s) * ∫ (p : ℝ) in 0..b, RadialResolvent.resolventProductKernel c s t p",
+    "statement": "∀ (c b : ℝ) (s t : ℂ),\n  s.im ≠ 0 →\n    t.im ≠ 0 →\n      (∫ (p : ℝ) in 0..b, ↑p * PolarRadialKernels.polarFourierAngularKernel 0 (p * c) * (s - ↑(p ^ 2))⁻¹) -\n          ∫ (p : ℝ) in 0..b, ↑p * PolarRadialKernels.polarFourierAngularKernel 0 (p * c) * (t - ↑(p ^ 2))⁻¹ =\n        (t - s) * ∫ (p : ℝ) in 0..b, RadialResolvent.resolventProductKernel c s t p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -208975,7 +209089,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v c a : ℝ) (center : ℂ),\n  v ≠ 0 →\n    max 1 (2 * ‖center‖ / v ^ 2) ≤ a →\n      MeasureTheory.IntegrableOn\n        (fun p =>\n          ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) *\n            (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2))\n        (Set.Ioi a) MeasureTheory.volume",
+    "statement": "∀ (v c a : ℝ) (center : ℂ),\n  v ≠ 0 →\n    max 1 (2 * ‖center‖ / v ^ 2) ≤ a →\n      MeasureTheory.IntegrableOn\n        (fun p =>\n          ↑p * PolarRadialKernels.polarFourierAngularKernel 1 (p * c) *\n            (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2))\n        (Set.Ioi a) MeasureTheory.volume",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -209022,7 +209136,7 @@
       "RadialResolvent.tendsto_fourierIntegral_splitIntegral"
     ],
     "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierFirstCosineAngularKernel",
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
       "RadialResolvent.norm_fourierRemainder_le"
     ],
     "crossModuleDirectWrapper": false,
@@ -209192,7 +209306,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v c a b : ℝ) (center : ℂ),\n  (∀ p ∈ Set.uIcc a b, center - ↑(v ^ 2 * p ^ 2) ≠ 0) →\n    Complex.I * ↑c *\n        ∫ (p : ℝ) in a..b,\n          ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * (center - ↑(v ^ 2 * p ^ 2))⁻¹ =\n      ↑b * PolarRadialKernels.polarFourierFirstCosineAngularKernel (b * c) * (center - ↑(v ^ 2 * b ^ 2))⁻¹ -\n          ↑a * PolarRadialKernels.polarFourierFirstCosineAngularKernel (a * c) * (center - ↑(v ^ 2 * a ^ 2))⁻¹ -\n        ∫ (p : ℝ) in a..b,\n          ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) *\n            (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2)",
+    "statement": "∀ (v c a b : ℝ) (center : ℂ),\n  (∀ p ∈ Set.uIcc a b, center - ↑(v ^ 2 * p ^ 2) ≠ 0) →\n    Complex.I * ↑c *\n        ∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierAngularKernel 0 (p * c) * (center - ↑(v ^ 2 * p ^ 2))⁻¹ =\n      ↑b * PolarRadialKernels.polarFourierAngularKernel 1 (b * c) * (center - ↑(v ^ 2 * b ^ 2))⁻¹ -\n          ↑a * PolarRadialKernels.polarFourierAngularKernel 1 (a * c) * (center - ↑(v ^ 2 * a ^ 2))⁻¹ -\n        ∫ (p : ℝ) in a..b,\n          ↑p * PolarRadialKernels.polarFourierAngularKernel 1 (p * c) *\n            (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -209321,7 +209435,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v c p : ℝ) (center : ℂ),\n  v ≠ 0 →\n    max 1 (2 * ‖center‖ / v ^ 2) ≤ p →\n      ‖↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) *\n            (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2)‖ ≤\n        16 * Real.pi / v ^ 2 * p ^ (-2)",
+    "statement": "∀ (v c p : ℝ) (center : ℂ),\n  v ≠ 0 →\n    max 1 (2 * ‖center‖ / v ^ 2) ≤ p →\n      ‖↑p * PolarRadialKernels.polarFourierAngularKernel 1 (p * c) *\n            (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2)‖ ≤\n        16 * Real.pi / v ^ 2 * p ^ (-2)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -209373,7 +209487,7 @@
       "RadialResolvent.integrableOn_fourierRemainder"
     ],
     "dependencies": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_norm_le",
+      "PolarRadialKernels.polarFourierAngularKernel_norm_le",
       "RadialResolvent.norm_inv_le_inv_half_sq"
     ],
     "crossModuleDirectWrapper": false,
@@ -209510,7 +209624,7 @@
       "RadialResolvent.integrableOn_resolventProductKernel"
     ],
     "dependencies": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_norm_le",
+      "PolarRadialKernels.polarFourierAngularKernel_norm_le",
       "RadialResolvent.norm_inv_le_inv_half_sq"
     ],
     "crossModuleDirectWrapper": false,
@@ -209891,7 +210005,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v c : ℝ) (center : ℂ),\n  v ≠ 0 →\n    Filter.Tendsto\n      (fun p => ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) * (center - ↑(v ^ 2 * p ^ 2))⁻¹)\n      Filter.atTop (nhds 0)",
+    "statement": "∀ (v c : ℝ) (center : ℂ),\n  v ≠ 0 →\n    Filter.Tendsto\n      (fun p => ↑p * PolarRadialKernels.polarFourierAngularKernel 1 (p * c) * (center - ↑(v ^ 2 * p ^ 2))⁻¹)\n      Filter.atTop (nhds 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -209930,7 +210044,7 @@
       "RadialResolvent.tendsto_fourierIntegral_splitIntegral"
     ],
     "dependencies": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_norm_le",
+      "PolarRadialKernels.polarFourierAngularKernel_norm_le",
       "RadialResolvent.norm_inv_le_inv_half_sq"
     ],
     "crossModuleDirectWrapper": false,
@@ -210028,7 +210142,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v c : ℝ) (center : ℂ),\n  v ≠ 0 →\n    c ≠ 0 →\n      center.im ≠ 0 →\n        Filter.Tendsto\n          (fun b =>\n            ∫ (p : ℝ) in 0..b,\n              ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * (center - ↑(v ^ 2 * p ^ 2))⁻¹)\n          Filter.atTop (nhds (RadialResolvent.fourierTransform v c center))",
+    "statement": "∀ (v c : ℝ) (center : ℂ),\n  v ≠ 0 →\n    c ≠ 0 →\n      center.im ≠ 0 →\n        Filter.Tendsto\n          (fun b =>\n            ∫ (p : ℝ) in 0..b,\n              ↑p * PolarRadialKernels.polarFourierAngularKernel 0 (p * c) * (center - ↑(v ^ 2 * p ^ 2))⁻¹)\n          Filter.atTop (nhds (RadialResolvent.fourierTransform v c center))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -210112,7 +210226,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v c a : ℝ) (center : ℂ),\n  v ≠ 0 →\n    c ≠ 0 →\n      (∀ (p : ℝ), center - ↑(v ^ 2 * p ^ 2) ≠ 0) →\n        max 1 (2 * ‖center‖ / v ^ 2) ≤ a →\n          Filter.Tendsto\n            (fun b =>\n              ∫ (p : ℝ) in 0..b,\n                ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * (center - ↑(v ^ 2 * p ^ 2))⁻¹)\n            Filter.atTop (nhds (RadialResolvent.splitIntegral v c a center))",
+    "statement": "∀ (v c a : ℝ) (center : ℂ),\n  v ≠ 0 →\n    c ≠ 0 →\n      (∀ (p : ℝ), center - ↑(v ^ 2 * p ^ 2) ≠ 0) →\n        max 1 (2 * ‖center‖ / v ^ 2) ≤ a →\n          Filter.Tendsto\n            (fun b =>\n              ∫ (p : ℝ) in 0..b,\n                ↑p * PolarRadialKernels.polarFourierAngularKernel 0 (p * c) * (center - ↑(v ^ 2 * p ^ 2))⁻¹)\n            Filter.atTop (nhds (RadialResolvent.splitIntegral v c a center))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -210174,7 +210288,7 @@
       "RadialResolvent.tendsto_fourierIntegral"
     ],
     "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierZerothAngularKernel",
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
       "RadialResolvent.integrableOn_fourierRemainder",
       "RadialResolvent.tendsto_firstHarmonicBoundary_zero",
       "RadialResolvent.tendsto_fourierTail_of_integrableOn"
@@ -210202,7 +210316,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v c a : ℝ) (center : ℂ),\n  c ≠ 0 →\n    (∀ p ∈ Set.Ici a, center - ↑(v ^ 2 * p ^ 2) ≠ 0) →\n      MeasureTheory.IntegrableOn\n          (fun p =>\n            ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) *\n              (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2))\n          (Set.Ioi a) MeasureTheory.volume →\n        Filter.Tendsto\n            (fun b =>\n              ↑b * PolarRadialKernels.polarFourierFirstCosineAngularKernel (b * c) * (center - ↑(v ^ 2 * b ^ 2))⁻¹)\n            Filter.atTop (nhds 0) →\n          Filter.Tendsto\n            (fun b =>\n              ∫ (p : ℝ) in a..b,\n                ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * (center - ↑(v ^ 2 * p ^ 2))⁻¹)\n            Filter.atTop\n            (nhds\n              ((-(↑a * PolarRadialKernels.polarFourierFirstCosineAngularKernel (a * c) *\n                      (center - ↑(v ^ 2 * a ^ 2))⁻¹) -\n                  ∫ (p : ℝ) in Set.Ioi a,\n                    ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) *\n                      (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2)) /\n                (Complex.I * ↑c)))",
+    "statement": "∀ (v c a : ℝ) (center : ℂ),\n  c ≠ 0 →\n    (∀ p ∈ Set.Ici a, center - ↑(v ^ 2 * p ^ 2) ≠ 0) →\n      MeasureTheory.IntegrableOn\n          (fun p =>\n            ↑p * PolarRadialKernels.polarFourierAngularKernel 1 (p * c) *\n              (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2))\n          (Set.Ioi a) MeasureTheory.volume →\n        Filter.Tendsto\n            (fun b => ↑b * PolarRadialKernels.polarFourierAngularKernel 1 (b * c) * (center - ↑(v ^ 2 * b ^ 2))⁻¹)\n            Filter.atTop (nhds 0) →\n          Filter.Tendsto\n            (fun b =>\n              ∫ (p : ℝ) in a..b,\n                ↑p * PolarRadialKernels.polarFourierAngularKernel 0 (p * c) * (center - ↑(v ^ 2 * p ^ 2))⁻¹)\n            Filter.atTop\n            (nhds\n              ((-(↑a * PolarRadialKernels.polarFourierAngularKernel 1 (a * c) * (center - ↑(v ^ 2 * a ^ 2))⁻¹) -\n                  ∫ (p : ℝ) in Set.Ioi a,\n                    ↑p * PolarRadialKernels.polarFourierAngularKernel 1 (p * c) *\n                      (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2)) /\n                (Complex.I * ↑c)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -270808,9 +270922,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -270832,19 +270948,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_norm_le",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_norm_le",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_norm_le"
+      "PolarRadialKernels.polarFourierAngularKernel_norm_le"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_norm_le",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_norm_le",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_norm_le"
+      "PolarRadialKernels.polarFourierAngularKernel_norm_le"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -270933,7 +271045,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (n : Fin 3), Filter.Tendsto (fun z => Complex.besselJ ↑↑n ↑z) Filter.atTop (nhds 0)",
+    "statement": "∀ (n : ℕ), Filter.Tendsto (fun z => Complex.besselJ ↑n ↑z) Filter.atTop (nhds 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -270942,7 +271054,8 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_low",
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_nat",
+      "PolarRadialKernels.tendsto_polarFourierAngularKernel",
       "PolarRadialKernels.eventually_small_polarFourierAngularKernels",
       "PolarRadialKernels.eventually_norm_shell_harmonic_integral_le",
       "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le",
@@ -270959,7 +271072,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_low",
+    "name": "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay.0.PolarRadialKernels.tendsto_besselJ_nat",
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay",
     "hypotheses": [],
     "externalAxioms": [],
@@ -270967,7 +271080,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.eventually_small_polarFourierAngularKernels"
+      "PolarRadialKernels.tendsto_polarFourierAngularKernel"
     ],
     "dependencies": [
       "BesselHypergeometric.besselJ_nat_ofReal_re",
@@ -270977,7 +271090,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.eventually_small_polarFourierAngularKernels"
+      "PolarRadialKernels.tendsto_polarFourierAngularKernel"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -270995,7 +271108,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v c b : ℝ) (center : ℂ),\n  (starRingEnd ℂ)\n      (∫ (p : ℝ) in 0..b,\n        ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * (center - ↑(v ^ 2 * p ^ 2))⁻¹) =\n    ∫ (p : ℝ) in 0..b,\n      ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * ((starRingEnd ℂ) center - ↑(v ^ 2 * p ^ 2))⁻¹",
+    "statement": "∀ (v c b : ℝ) (center : ℂ),\n  (starRingEnd ℂ)\n      (∫ (p : ℝ) in 0..b, ↑p * PolarRadialKernels.polarFourierAngularKernel 0 (p * c) * (center - ↑(v ^ 2 * p ^ 2))⁻¹) =\n    ∫ (p : ℝ) in 0..b,\n      ↑p * PolarRadialKernels.polarFourierAngularKernel 0 (p * c) * ((starRingEnd ℂ) center - ↑(v ^ 2 * p ^ 2))⁻¹",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -271053,7 +271166,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (c : ℝ), Continuous fun p => ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c)",
+    "statement": "∀ (c : ℝ), Continuous fun p => ↑p * PolarRadialKernels.polarFourierAngularKernel 0 (p * c)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -271081,7 +271194,7 @@
       "RadialResolvent.integrableOn_resolventProductKernel"
     ],
     "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierZerothAngularKernel"
+      "PolarRadialKernels.continuous_polarFourierAngularKernel"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -288700,7 +288813,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)\n  (coeff : ℂ) (kernel : ℝ → ℂ),\n  (∀ (p : ℝ),\n      kernel p =\n        coeff *\n          (↑p *\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0 probeEnergy\n                  broadening disorderStrength hbar pMax)⁻¹ *\n            PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / hbar))) →\n    ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) * ∫ (p : ℝ) in 0..pMax, kernel p =\n      coeff *\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m probeEnergy\n          broadening disorderStrength hbar pMax radius",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)\n  (coeff : ℂ) (kernel : ℝ → ℂ),\n  (∀ (p : ℝ),\n      kernel p =\n        coeff *\n          (↑p *\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0 probeEnergy\n                  broadening disorderStrength hbar pMax)⁻¹ *\n            PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / hbar))) →\n    ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) * ∫ (p : ℝ) in 0..pMax, kernel p =\n      coeff *\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m probeEnergy\n          broadening disorderStrength hbar pMax radius",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -289015,9 +289128,7 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.exists_uniform_retarded_generator_and_deriv"
     ],
     "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierFirstCosineAngularKernel",
-      "PolarRadialKernels.continuous_polarFourierSecondCosineAngularKernel",
-      "PolarRadialKernels.continuous_polarFourierZerothAngularKernel",
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
       "PolarRadialKernels.polarFourierZerothAngularKernel_hasDerivAt"
     ],
@@ -294147,7 +294258,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  hbar ≠ 0 →\n    broadening ≠ 0 →\n      0 ≤ disorderStrength →\n        0 ≤ pMax →\n          ↑hbar *\n              deriv\n                (fun r =>\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m\n                    probeEnergy broadening disorderStrength hbar pMax r)\n                radius =\n            Complex.I * ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n              ∫ (p : ℝ) in 0..pMax,\n                ↑p ^ 2 * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar) *\n                  (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0 probeEnergy\n                      broadening disorderStrength hbar pMax)⁻¹",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  hbar ≠ 0 →\n    broadening ≠ 0 →\n      0 ≤ disorderStrength →\n        0 ≤ pMax →\n          ↑hbar *\n              deriv\n                (fun r =>\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m\n                    probeEnergy broadening disorderStrength hbar pMax r)\n                radius =\n            Complex.I * ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n              ∫ (p : ℝ) in 0..pMax,\n                ↑p ^ 2 * PolarRadialKernels.polarFourierAngularKernel 1 (p * radius / hbar) *\n                  (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0 probeEnergy\n                      broadening disorderStrength hbar pMax)⁻¹",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -294410,7 +294521,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n              QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar pMax\n              radius -\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n              QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar pMax\n              radius =\n          ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / hbar) *\n                ((QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                      QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar\n                      pMax)⁻¹ -\n                  (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                      QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar\n                      pMax)⁻¹)",
+    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n              QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar pMax\n              radius -\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n              QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar pMax\n              radius =\n          ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p * PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / hbar) *\n                ((QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                      QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar\n                      pMax)⁻¹ -\n                  (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                      QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar\n                      pMax)⁻¹)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -294464,7 +294575,7 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_K0_current_gap_eq_Green_difference"
     ],
     "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierZerothAngularKernel",
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub"
     ],
     "crossModuleDirectWrapper": false,
@@ -294488,7 +294599,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        ∀ (coeff : ℂ) (kernel : ℝ → ℂ),\n          (∀ (p : ℝ),\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRACenterDifference v m probeEnergy\n                    broadening disorderStrength hbar pMax *\n                  kernel p =\n                coeff *\n                  (↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / hbar) *\n                    ((QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                          QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength\n                          hbar pMax)⁻¹ -\n                      (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                          QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength\n                          hbar pMax)⁻¹))) →\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRACenterDifference v m probeEnergy\n                  broadening disorderStrength hbar pMax *\n                (↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) * ∫ (p : ℝ) in 0..pMax, kernel p) =\n              coeff *\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                    QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar pMax\n                    radius -\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                    QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar pMax\n                    radius)",
+    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        ∀ (coeff : ℂ) (kernel : ℝ → ℂ),\n          (∀ (p : ℝ),\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRACenterDifference v m probeEnergy\n                    broadening disorderStrength hbar pMax *\n                  kernel p =\n                coeff *\n                  (↑p * PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / hbar) *\n                    ((QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                          QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength\n                          hbar pMax)⁻¹ -\n                      (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                          QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength\n                          hbar pMax)⁻¹))) →\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRACenterDifference v m probeEnergy\n                  broadening disorderStrength hbar pMax *\n                (↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) * ∫ (p : ℝ) in 0..pMax, kernel p) =\n              coeff *\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                    QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar pMax\n                    radius -\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                    QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar pMax\n                    radius)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -297198,7 +297309,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (hbar pMax radius : ℝ) (f : ℝ → ℂ),\n  ∫ (p : ℝ) in 0..pMax, ↑p * (PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar) * f p) =\n    Complex.I * ↑(radius / hbar) / 2 *\n      ∫ (p : ℝ) in 0..pMax,\n        ↑p ^ 2 *\n          ((PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / hbar) -\n              PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / hbar)) *\n            f p)",
+    "statement": "∀ (hbar pMax radius : ℝ) (f : ℝ → ℂ),\n  ∫ (p : ℝ) in 0..pMax, ↑p * (PolarRadialKernels.polarFourierAngularKernel 1 (p * radius / hbar) * f p) =\n    Complex.I * ↑(radius / hbar) / 2 *\n      ∫ (p : ℝ) in 0..pMax,\n        ↑p ^ 2 *\n          ((PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / hbar) -\n              PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / hbar)) *\n            f p)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
