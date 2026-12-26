@@ -77,7 +77,7 @@ twice their value to the corresponding mixed monomial in xᵀQx.
 
 The [d-shell representation](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/DOrbital.lean)
 acts by Q ↦ RQRᵀ, implementing inverse substitution in xᵀQx.
-Mathlib’s LinearMap.mulLeftRight and LieAlgebra.ad restrict to this submodule.
+The degree-two action is transported through the quadratic coefficient equivalence.
 Differentiating the three spatial rotation subgroups proves that the restricted
 adjoint action Lᵢ Q = [Jᵢ, Q] of the p-shell generators Jᵢ is the physical
 generator on the d shell. The Lie bracket identity and
@@ -101,14 +101,16 @@ B = (yz, zx, xy, x² − y², 2z² − x² − y²)
 The [coefficient equivalences](../../LeanCondensedMatter/Math/RingTheory/HarmonicQuadratic.lean)
 recover the linear coefficients by the gradient and the quadratic matrix by
 half the Hessian. Euler's identity reconstructs each polynomial. The Laplacian
-of xᵀQx is twice the trace for symmetric Q. The [p and d identifications](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/HarmonicOrbital.lean)
-intertwine the Cartesian actions with the degree-one and degree-two rotation
-representations. The radial factor stays outside the polynomial space.
+of xᵀQx is twice the trace for symmetric Q. The [common rotation generator](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/HarmonicOrbital.lean)
+differentiates the observed orbit P(Rᵀx) along each one-parameter subgroup.
+For any degree this gives iℏ xᵀGᵢ∇P(x), where Gᵢ is the real rotation generator.
+The p and d representations use Mathlib’s LinearEquiv.conjAlgEquiv to transport
+the degree-one and degree-two actions to Cartesian coefficients.
 
 For a supplied envelope invariant along the rotation orbit of the evaluation point,
 `cartesianOrbitalFunction_angularMomentum` identifies the pointwise pullback generator
-with the action of the Cartesian matrix on the coefficients. Mathlib's
-`Matrix.mulVecBilin` and `dotProductBilin` make evaluation linear in the rotation matrix.
+with the action of the Cartesian matrix on the coefficients. The invariant radial
+factor can be pulled through the derivative without differentiating the envelope.
 The coefficient matrices are Hermitian and their squared sum is 2ℏ² times the identity
 (`sum_cartesianAngularMomentum_sq`).
 

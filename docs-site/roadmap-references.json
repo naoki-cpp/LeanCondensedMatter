@@ -17,8 +17,6 @@
     "Matrix.cartesianRotationGenerator_casimir",
     "MvPolynomial.harmonicHomogeneous",
     "cartesianOrbitalFunction_angularMomentum",
-    "Matrix.mulVecBilin",
-    "dotProductBilin",
     "sum_cartesianAngularMomentum_sq",
     "cartesianAngularMomentum",
     "t2gHamiltonian",
