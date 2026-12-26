@@ -345,7 +345,8 @@ theorem polarFourierAngularKernel_eq_besselJ (n : ℕ) (z : ℝ) :
     · subst z
       have hk := polarFourierAngularKernel_recurrence (n + 1) 0
       have hj := besselJ_nat_recurrence (n + 1) 0
-      have hne : 2 * ((n + 1 + 1 : ℕ) : ℂ) ≠ 0 := by positivity
+      have hne : 2 * ((n + 1 + 1 : ℕ) : ℂ) ≠ 0 :=
+        mul_ne_zero (by norm_num) (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero _))
       rw [Complex.ofReal_zero, mul_zero, zero_mul] at hk
       rw [zero_mul] at hj
       have hk' : polarFourierAngularKernel (n + 2) 0 = 0 := (mul_eq_zero.mp hk).resolve_left hne
