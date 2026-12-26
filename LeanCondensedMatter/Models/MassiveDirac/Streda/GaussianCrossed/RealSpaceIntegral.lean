@@ -392,8 +392,12 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
   congr 1
   have h := integral_rotation_conjugation A 0 1
   simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply] at h
-  simp [-Complex.ofReal_mul, -Complex.ofReal_cos, -Complex.ofReal_sin] at h
-  refine Eq.trans ?_ h
+  have hxy : (∫ t in (0 : ℝ)..(2 * Real.pi),
+      ((Real.cos t : ℂ) * A 0 0 - (Real.sin t : ℂ) * A 1 0) * (Real.sin t : ℂ) +
+      ((Real.cos t : ℂ) * A 0 1 - (Real.sin t : ℂ) * A 1 1) * (Real.cos t : ℂ)) =
+      ((2 * Real.pi : ℝ) : ℂ) * ((A 0 1 - A 1 0) / 2) := by
+    simpa [sub_eq_add_neg] using h
+  refine Eq.trans ?_ hxy
   apply intervalIntegral.integral_congr
   intro angle _
   dsimp [A]
