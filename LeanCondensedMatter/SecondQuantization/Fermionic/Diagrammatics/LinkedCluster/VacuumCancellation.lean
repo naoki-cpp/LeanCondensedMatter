@@ -169,7 +169,7 @@ theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExt
   cases hm
   cases hk
   intro S order f fT e d dVac
-  let dExt := slotCongrEquiv (standardSlotEquiv T) ext
+  let dExt : WickDiagram Mode r E T.card := slotCongrEquiv (standardSlotEquiv T) ext
   have hpair : d.mixedPairingValue ε β externalTime σ =
       dExt.mixedPairingValue ε β externalTime (σ ∘ fT) *
         dVac.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) := by
@@ -184,7 +184,12 @@ theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExt
     simp only [WickDiagram.mixedPairingValue]
     rw [hpairing]
     refine evaluation_mixedSupportLegEquiv_eq_mul (r := r) .fermion T externalTime σ
-      _ _ _ _ _ ?_ ?_
+      (dExt.pairingInMixedOrder externalTime (σ ∘ fT))
+      (dVac.pairingInMixedOrder (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f))
+      (timeOrderedPairValue ε β d.externalLabel externalTime d.vertexLabelSequence σ)
+      (timeOrderedPairValue ε β dExt.externalLabel externalTime dExt.vertexLabelSequence (σ ∘ fT))
+      (timeOrderedPairValue ε β dVac.externalLabel (Fin.elim0 : Fin 0 → ℝ)
+        dVac.vertexLabelSequence (σ ∘ f)) ?_ ?_
     · intro pr
       have pos := mixedSupportLegEquiv_left (r := r) T externalTime σ
       rw [pos pr.1.1, pos pr.1.2]
@@ -212,7 +217,8 @@ theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExt
   have hvac : dVac.vertexWeight w = vac.vertexWeight w := by
     rw [vac.vertexWeight_eq_prod_vertexLabel_order w order]
     exact orderedVacuum_vertexWeight (VertexDiagram.orderedDataEquiv order vac) w
-  have hweight := VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexWeight (Finset.subset_univ T) ext vac w
+  have hweight : d.vertexWeight w = ext.vertexWeight w * vac.vertexWeight w :=
+    VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexWeight (Finset.subset_univ T) ext vac w
   change d.fixedTimeAmplitude ε β w externalTime σ =
     dExt.fixedTimeAmplitude ε β w externalTime (σ ∘ fT) *
       dVac.fixedTimeAmplitude ε β w (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f)
