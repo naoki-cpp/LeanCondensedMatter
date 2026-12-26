@@ -83,7 +83,7 @@ theorem isStationary_oneParticleFockState
     (hψ : one.hamiltonian.1 ψ.1 = (energy : ℂ) • ψ.1) :
     IsStationary (freePropagatorGroup many)
       (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site))
-        (oneParticleFockState (Site := Site) ψ)).toNormalizedFunctional := by
+        (oneParticleFockState (Site := Site) ψ)).expectation := by
   apply isStationary_pure_of_eigenvector many _ energy
   let j := AlgebraicFock.finiteHilbertOneParticleEmbedding
     (EuclideanSpace.basisFun Site ℂ)
@@ -123,14 +123,14 @@ theorem commutatorSusceptibility_oneParticleFock
     (hhbar : many.hbar = one.hbar) (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1))
     (A B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (t s : ℝ) :
     commutatorSusceptibility (freePropagatorGroup many) many.hbar
-      (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedFunctional
+      (QuantumTheory.pure (oneParticleFockState ψ)).expectation
       (finiteSecondQuantization A) (finiteSecondQuantization B) t s =
-    commutatorSusceptibility (freePropagatorGroup one) one.hbar (QuantumTheory.pure ψ).toNormalizedFunctional A B t s := by
+    commutatorSusceptibility (freePropagatorGroup one) one.hbar (QuantumTheory.pure ψ).expectation A B t s := by
   rw [commutatorSusceptibility, commutatorSusceptibility, hhbar,
     ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar A t,
     ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar B s,
     ← finiteSecondQuantization_lie (b := EuclideanSpace.basisFun Site ℂ)]
-  simp only [DensityOperator.toNormalizedFunctional_apply, DensityOperator.expectation_pure]
+  simp only [DensityOperator.expectation_pure]
   exact congrArg ((Complex.I / (one.hbar : ℂ)) * ·)
     (inner_finiteSecondQuantization_oneParticle _ ψ.1 ψ.1)
 
@@ -148,10 +148,10 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock
     (ω η : ℝ) :
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
       (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site))
-        (oneParticleFockState (Site := Site) ψ)).toNormalizedFunctional
+        (oneParticleFockState (Site := Site) ψ)).expectation
       (finiteSecondQuantization A) (finiteSecondQuantization B) ω η =
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup one) one.hbar
-        (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).toNormalizedFunctional A B ω η := by
+        (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).expectation A B ω η := by
   simp only [adiabaticFrequencyDomainSusceptibility, adiabaticFrequencySusceptibilityIntegrand,
     retardedSusceptibility, commutatorSusceptibility_oneParticleFock one many hH hhbar ψ A B]
 
@@ -175,7 +175,7 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannT
         data.basis.orthonormal.1 occupied⟩
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
       (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site))
-        (oneParticleFockState (Site := Site) ψ)).toNormalizedFunctional
+        (oneParticleFockState (Site := Site) ψ)).expectation
       (finiteSecondQuantization A) (finiteSecondQuantization B) ω η =
       finiteLehmannTableResponse one.hbar ω η (finiteLehmannTableOfEigenbasis one data A B) := by
   intro ψ
@@ -212,7 +212,7 @@ theorem displacementConductivity_oneParticleFock_eq_finiteLehmannTable
           (finiteSecondQuantization D) (finiteSecondQuantization B) 1)
         (freePropagatorGroup many) many.hbar
         (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site))
-          (oneParticleFockState (Site := Site) ψ)).toNormalizedFunctional ω η) =
+          (oneParticleFockState (Site := Site) ψ)).expectation ω η) =
       -finiteLehmannTableResponse one.hbar ω η (finiteLehmannTableOfEigenbasis one data D B) /
         (volume.volume : ℂ) := by
   intro ψ

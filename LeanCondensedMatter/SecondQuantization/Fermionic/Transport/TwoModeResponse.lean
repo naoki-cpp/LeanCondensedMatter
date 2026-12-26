@@ -82,7 +82,7 @@ private theorem twoModeFockLehmannTableResponse_eq_kubo
     let D := twoModeFockEigenbasisData energy probability hbar hhbar hpos hsum
     finiteLehmannTableResponse hbar omega eta (twoModeFockLehmannTable energy probability A B) =
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup S) hbar
-        (eigenbasisNormalizedFunctional S D)
+        ((eigenbasisDensityOperator S D).expectation)
         (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex A))
         (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex B)) omega eta := by
   simpa only [finiteLehmannTableResponse, finiteLehmannTableTransitionData,
@@ -176,7 +176,7 @@ def twoModeFockHallKuboResponse (energy : Fin 2 → ℝ)
     (hpos : ∀ n, 0 ≤ probability n) (hsum : HasSum probability 1) (eta : ℝ) : ℂ :=
   let S := twoModeFockSystem energy hbar hhbar
   let D := twoModeFockEigenbasisData energy probability hbar hhbar hpos hsum
-  let omega := eigenbasisNormalizedFunctional S D
+  let omega := (eigenbasisDensityOperator S D).expectation
   let VA := Common.finiteHilbertOperatorAlgEquiv (twoModeVertex A)
   let VB := Common.finiteHilbertOperatorAlgEquiv (twoModeVertex B)
   (adiabaticFrequencyDomainSusceptibility (freePropagatorGroup S) hbar omega VA VB 0 eta -

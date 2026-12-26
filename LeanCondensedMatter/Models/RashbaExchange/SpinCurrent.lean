@@ -108,7 +108,7 @@ along the measured flow is zero, even for a nonzero scalar spin current. -/
 theorem rashbaSpinChargePointChannel_retardedKernel_eq
     (params : Parameters) (hhbar : 0 < params.hbar)
     (spinScale : ℝ) (n : SpinHalf.SpinSpace) (measured source : Fin 2) (px py : ℝ)
-    (expectation : NormalizedFunctional (EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)))
+    (expectation : (EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)) →L[ℂ] ℂ)
     (t s : ℝ) :
     (rashbaSpinChargePointChannel params spinScale n measured source px py).retardedKernel
       (freePropagatorGroup (rashbaPointFreeSystem params px py hhbar))

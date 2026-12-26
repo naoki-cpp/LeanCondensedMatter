@@ -97,9 +97,9 @@ variable (params : HamiltonianParameters) (hm : params.effectiveMass ≠ 0)
     (hΔ : params.exchangeSplitting = 0) (momentum : Grid → ℝ × ℝ)
     (direction : Fin 2)
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation (SpinfulMode Grid))))
-    (expectation : NormalizedFunctional
+    (expectation :
       (Common.FiniteHilbertFock (Occupation (SpinfulMode Grid)) →L[ℂ]
-        Common.FiniteHilbertFock (Occupation (SpinfulMode Grid))))
+        Common.FiniteHilbertFock (Occupation (SpinfulMode Grid))) →L[ℂ] ℂ)
 
 include hm hΔ in
 /-- A perturbation conserving the chosen spin component contributes no direct torque.
@@ -131,7 +131,7 @@ theorem hasDerivAt_inPlaneSpin
     lie_finiteRashbaMomentumHamiltonian_inPlaneSpin params hm hΔ, map_smul boundedOneBodyOperator,
     smul_smul, hc, map_smul] at h
   rw [← smul_eq_mul, ← map_smul]
-  exact (expectation.toContinuousLinearMap.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt t h
+  exact (expectation.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt t h
 
 include hm hΔ in
 /-- For spin-independent scattering `V ⊗ I`, stationarity of the corresponding

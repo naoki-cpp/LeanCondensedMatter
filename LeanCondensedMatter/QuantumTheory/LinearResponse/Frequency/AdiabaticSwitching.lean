@@ -64,7 +64,7 @@ theorem adiabaticSineSource_at_observation (ω η T : ℝ) :
     adiabaticSineSource ω η T T = 0 := by
   simp [adiabaticSineSource]
 
-variable (expectation : NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H)
+variable (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (A B : H →L[ℂ] H)
 
 /-- The switched oscillatory integrand `exp ((i ω - η) τ) χᴿ_AB(τ)`. -/
 noncomputable def adiabaticFrequencySusceptibilityIntegrand (ω η τ : ℝ) : ℂ :=
@@ -90,7 +90,7 @@ def AdiabaticIntegrable (ω η : ℝ) : Prop :=
 
 /-- Integrability of the switched kernel carried by `AdiabaticIntegrable`. -/
 theorem AdiabaticIntegrable.integrable
-    {expectation : NormalizedFunctional (H →L[ℂ] H)}
+    {expectation : (H →L[ℂ] H) →L[ℂ] ℂ}
     {A B : H →L[ℂ] H} {ω η : ℝ}
     (hInt : AdiabaticIntegrable U hbar expectation A B ω η) :
     MeasureTheory.Integrable

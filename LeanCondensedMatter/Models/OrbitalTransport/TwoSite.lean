@@ -392,7 +392,7 @@ theorem orbitalChargeForceResponse_eq_neg_reverse
     let R := fun i j =>
       (ResponseChannel.ofDisplacement sys.hbar sys.hamiltonian.1
         (data.observable () i).1 (data.observable () j).1 1).infiniteTimeAdiabaticResponse
-        (freePropagatorGroup sys) sys.hbar (data.density ()).toNormalizedFunctional ω η /
+        (freePropagatorGroup sys) sys.hbar (data.density ()).expectation ω η /
           (volume.volume : ℂ)
     R 1 0 = -R 0 1 := by
   intro data sys R
@@ -494,7 +494,7 @@ theorem orbitalChargeForceResponse_eq_zero
     let R := fun i j =>
       (ResponseChannel.ofDisplacement sys.hbar sys.hamiltonian.1
         (data.observable () i).1 (data.observable () j).1 1).infiniteTimeAdiabaticResponse
-        (freePropagatorGroup sys) sys.hbar (data.density ()).toNormalizedFunctional ω η /
+        (freePropagatorGroup sys) sys.hbar (data.density ()).expectation ω η /
           (volume.volume : ℂ)
     R 1 0 = 0 ∧ R 0 1 = 0 := by
   intro data sys R
@@ -512,25 +512,25 @@ theorem orbitalChargeForceResponse_eq_zero
   have hA : Φ A = -A := orbitalParity_orbital
   have hB : Φ B = B := orbitalParity_charge
   have hK (τ s : ℝ) :
-      commutatorSusceptibility U (system Δ t).hbar ρ.toNormalizedFunctional A B τ s = 0 := by
+      commutatorSusceptibility U (system Δ t).hbar ρ.expectation A B τ s = 0 := by
     have h := commutatorSusceptibility_symmetry U Φ hU (system Δ t).hbar
-      ρ.toNormalizedFunctional (ρ.expectation_conjStarAlgEquiv_of_fixed orbitalParity hρ) A B τ s
+      ρ.expectation (ρ.expectation_conjStarAlgEquiv_of_fixed orbitalParity hρ) A B τ s
     rw [hA, hB] at h
     apply CharZero.neg_eq_self_iff.mp
     simpa only [commutatorSusceptibility, map_neg, neg_lie, mul_neg] using h
   have hχ : adiabaticFrequencyDomainSusceptibility U (system Δ t).hbar
-      ρ.toNormalizedFunctional A B ω η = 0 := by
+      ρ.expectation A B ω η = 0 := by
     simp only [adiabaticFrequencyDomainSusceptibility,
       adiabaticFrequencySusceptibilityIntegrand, retardedSusceptibility, hK, ite_self,
       mul_zero, MeasureTheory.integral_zero]
   have hR : R 1 0 = 0 := by
     dsimp only [R]
     rw [ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement _ _
-      (isStationary_toNormalizedFunctional_of_commute_hamiltonian sys (data.density ())
+      (isStationary_expectation_of_commute_hamiltonian sys (data.density ())
         (data.density_stationary ())) _ _ _ _ hη]
     change (-(Complex.I * (ω : ℂ) - (η : ℂ)) *
       adiabaticFrequencyDomainSusceptibility U (system Δ t).hbar
-        ρ.toNormalizedFunctional A B ω η) / (volume.volume : ℂ) = 0
+        ρ.expectation A B ω η) / (volume.volume : ℂ) = 0
     rw [hχ, mul_zero, zero_div]
   have hreverse : R 1 0 = -R 0 1 :=
     orbitalChargeForceResponse_eq_neg_reverse Δ t β volume ω η hη

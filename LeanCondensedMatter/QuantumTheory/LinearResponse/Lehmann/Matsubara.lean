@@ -164,24 +164,24 @@ The diagonal one-point expectation is unchanged by imaginary-time evolution. -/
 theorem connectedCorrelation_imaginaryTime_eq_finiteLehmannTable
     (system : BoundedFreeSystem H) (data : EnergyEigenbasisLehmannData system ι)
     (A B : H →L[ℂ] H) (τ : ℝ) :
-    connectedCorrelation (fun X => eigenbasisNormalizedFunctional system data X)
+    connectedCorrelation (fun X => (eigenbasisDensityOperator system data).expectation X)
       (imaginaryTimeEvolution system.hamiltonian τ A) B =
       finiteLehmannTableConnectedEuclidean (finiteLehmannTableOfEigenbasis system data A B) τ := by
   have hmean :
-      eigenbasisNormalizedFunctional system data (imaginaryTimeEvolution system.hamiltonian τ A) =
-        eigenbasisNormalizedFunctional system data A := by
-    simp only [eigenbasisNormalizedFunctional_apply]
+      (eigenbasisDensityOperator system data).expectation (imaginaryTimeEvolution system.hamiltonian τ A) =
+        (eigenbasisDensityOperator system data).expectation A := by
+    simp only [eigenbasisDensityOperator_expectation_apply]
     apply tsum_congr
     intro i
     rw [inner_imaginaryTimeEvolution_of_eigenvectors _ _ _ _ _
       (data.hamiltonian_apply_basis i) (data.hamiltonian_apply_basis i)]
     simp
-  change eigenbasisNormalizedFunctional system data
+  change (eigenbasisDensityOperator system data).expectation
       (imaginaryTimeEvolution system.hamiltonian τ A * B) -
-    eigenbasisNormalizedFunctional system data (imaginaryTimeEvolution system.hamiltonian τ A) *
-      eigenbasisNormalizedFunctional system data B = _
+    (eigenbasisDensityOperator system data).expectation (imaginaryTimeEvolution system.hamiltonian τ A) *
+      (eigenbasisDensityOperator system data).expectation B = _
   rw [eigenbasisExpectation_mul_eq_tsum, hmean]
-  simp only [eigenbasisNormalizedFunctional_apply, tsum_fintype,
+  simp only [eigenbasisDensityOperator_expectation_apply, tsum_fintype,
     finiteLehmannTableConnectedEuclidean, finiteLehmannTableOfEigenbasis]
   congr 1
   apply Finset.sum_congr rfl
@@ -226,7 +226,7 @@ theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMo
   dsimp only
   rw [← eigenbasisDensityOperator_eq_eigenbasisGibbsDensityOperator system data β hp]
   change (∫ τ in (0 : ℝ)..β, _ * connectedCorrelation
-    (fun X => eigenbasisNormalizedFunctional system data X)
+    (fun X => (eigenbasisDensityOperator system data).expectation X)
     (imaginaryTimeEvolution system.hamiltonian τ A) B) = _
   simp_rw [connectedCorrelation_imaginaryTime_eq_finiteLehmannTable system data A B]
   let ν := 2 * Real.pi * (n : ℝ) / β
@@ -256,7 +256,7 @@ theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility
           (eigenbasisGibbsSummable_of_finite data.energy β)).expectation X)
         (imaginaryTimeEvolution system.hamiltonian τ A) B) =
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
-        (eigenbasisNormalizedFunctional system data) A B 0 (ν / system.hbar) := by
+        ((eigenbasisDensityOperator system data).expectation) A B 0 (ν / system.hbar) := by
   let _ := Fintype.ofFinite ι
   dsimp only
   let ν := 2 * Real.pi * (n : ℝ) / β

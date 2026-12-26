@@ -113,7 +113,7 @@ theorem finiteLehmannResolventResponse_eq_integral_add_contact (channel : Respon
     finiteLehmannResolventResponse system data channel omega eta =
       (∫ E : ℝ, finiteLehmannOccupationKernel system data interpolation
         channel.measured channel.source omega eta E) +
-      eigenbasisNormalizedFunctional system data channel.observableVariation := by
+      (eigenbasisDensityOperator system data).expectation channel.observableVariation := by
   rw [integral_finiteLehmannOccupationKernel, finiteLehmannResolventResponse]
 
 end

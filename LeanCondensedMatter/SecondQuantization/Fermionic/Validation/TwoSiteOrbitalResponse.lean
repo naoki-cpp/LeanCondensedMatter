@@ -101,7 +101,7 @@ private theorem orbitalFockParity_hamiltonian (Δ t : ℝ) :
 /-- The actual mixed fixed-observable retarded kernel is zero at every pair
 of times in any state invariant under the Fock orbital-sign symmetry. -/
 theorem orbitalChargeResponseChannel_retardedKernel_eq_zero
-    (Δ t : ℝ) (expectation : NormalizedFunctional (OrbitalFock →L[ℂ] OrbitalFock))
+    (Δ t : ℝ) (expectation : (OrbitalFock →L[ℂ] OrbitalFock) →L[ℂ] ℂ)
     (hω : ∀ A : OrbitalFock →L[ℂ] OrbitalFock, expectation (orbitalFockParity.conjStarAlgEquiv A) = expectation A)
     (τ s : ℝ) :
     (orbitalChargeResponseChannel t).retardedKernel (freePropagatorGroup (orbitalFreeSystem Δ t))
@@ -135,7 +135,7 @@ theorem orbitalChargeResponseChannel_causalResponse_gibbs_eq_zero
     (Δ t β : ℝ) (f : ℝ → ℝ) (τ : ℝ) :
     let sys := orbitalFreeSystem Δ t
     (orbitalChargeResponseChannel t).causalResponse (freePropagatorGroup sys) sys.hbar
-      (QuantumTheory.gibbsState sys.hamiltonian β).toNormalizedFunctional f τ = 0 := by
+      (QuantumTheory.gibbsState sys.hamiltonian β).expectation f τ = 0 := by
   intro sys
   let ρ := QuantumTheory.gibbsState sys.hamiltonian β
   have hρ : orbitalFockParity.conjStarAlgEquiv ρ.op = ρ.op :=
@@ -145,11 +145,11 @@ theorem orbitalChargeResponseChannel_causalResponse_gibbs_eq_zero
       (orbitalFockParity_hamiltonian Δ t)
   have hK (s : ℝ) :
       (orbitalChargeResponseChannel t).retardedKernel (freePropagatorGroup sys) sys.hbar
-        ρ.toNormalizedFunctional τ s = 0 :=
-    orbitalChargeResponseChannel_retardedKernel_eq_zero Δ t ρ.toNormalizedFunctional
+        ρ.expectation τ s = 0 :=
+    orbitalChargeResponseChannel_retardedKernel_eq_zero Δ t ρ.expectation
       (ρ.expectation_conjStarAlgEquiv_of_fixed orbitalFockParity hρ) τ s
   change (orbitalChargeResponseChannel t).causalResponse (freePropagatorGroup sys) sys.hbar
-    ρ.toNormalizedFunctional f τ = 0
+    ρ.expectation f τ = 0
   rw [ResponseChannel.causalResponse]
   simp only [hK, mul_zero, intervalIntegral.integral_zero, zero_add]
   exact ResponseChannel.fixed_contactExpectation _ _ _ _ _

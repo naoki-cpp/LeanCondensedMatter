@@ -70,7 +70,7 @@ theorem sourceCoupledInteractionPropagator_eq_positiveSourceDyson
 /-- The source substitution gives the causal susceptibility integral with the positive
 `i/ℏ` convention, for a nonnegative observation time. -/
 theorem sourceCoupled_responseIntegral_eq_retardedSusceptibility
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (f : ℝ → ℝ) (B A : H →L[ℂ] H) {t : ℝ} (ht : 0 ≤ t) :
     ((-(Complex.I / (hbar : ℂ))) •
       ∫ s in (0 : ℝ)..t,
@@ -96,7 +96,7 @@ for a probe `λ f(t)`, the explicit term already includes `f(t)`; compare
 Shimizu–Yuge, arXiv:1101.1585, Eqs. (16)–(18). -/
 theorem ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retarded
     (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (f : ℝ → ℝ) (hB : IsSelfAdjoint channel.source)
     {A : ℝ → H →L[ℂ] H} (hA₀ : A 0 = channel.measured)
     (hA : HasDerivAt A channel.observableVariation 0)

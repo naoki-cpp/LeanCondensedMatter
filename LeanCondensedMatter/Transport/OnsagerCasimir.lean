@@ -55,19 +55,19 @@ theorem displacementForceResponse_reverse
       (ResponseChannel.ofDisplacement (data.system n).hbar (data.system n).hamiltonian.1
         (data.observable n a).1 (data.observable n b).1 1).infiniteTimeAdiabaticResponse
           (freePropagatorGroup (data.system n)) (data.system n).hbar
-          (data.density n).toNormalizedFunctional ω η / (volume.volume : ℂ)
+          (data.density n).expectation ω η / (volume.volume : ℂ)
     R m i j = ((data.parity i * data.parity j : ℝ) : ℂ) * R (data.reverse m) j i := by
   intro R
   have hresponse (n : M) (a b : d) :
       R n a b = (-(Complex.I * (ω : ℂ) - (η : ℂ)) *
         adiabaticFrequencyDomainSusceptibility
           (freePropagatorGroup (data.system n)) (data.system n).hbar
-          (data.density n).toNormalizedFunctional
+          (data.density n).expectation
           (data.observable n a).1 (data.observable n b).1 ω η) /
         (volume.volume : ℂ) := by
     dsimp only [R]
     rw [ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement
-      _ _ (isStationary_toNormalizedFunctional_of_commute_hamiltonian
+      _ _ (isStationary_expectation_of_commute_hamiltonian
         (data.system n) (data.density n) (data.density_stationary n)) _ _ ω η hη]
   rw [hresponse m i j, hresponse (data.reverse m) j i,
     data.adiabaticFrequencyDomainSusceptibility_reverse m i j ω η, mul_left_comm, mul_div_assoc]
@@ -101,7 +101,7 @@ noncomputable def conductivityFamily
           (finiteTimeAdiabaticTransform
             (fun t => commutatorSusceptibility
               (freePropagatorGroup (data.system m)) (data.system m).hbar
-              (data.density m).toNormalizedFunctional
+              (data.density m).expectation
               (data.observable m i).1 (data.observable m j).1 t 0)
             omega eta duration + (data.density m).expectation (contact m i j).1) }
 
@@ -116,13 +116,13 @@ theorem conductivityFamily_component_eq_finiteTimeAdiabaticResponse
         ((⟨(data.observable m i).1, (data.observable m j).1, (contact m i j).1⟩ :
           ResponseChannel H).finiteTimeAdiabaticResponse
           (freePropagatorGroup (data.system m)) (data.system m).hbar
-          (data.density m).toNormalizedFunctional ω η T) := by
+          (data.density m).expectation ω η T) := by
   let channel : ResponseChannel H :=
     ⟨(data.observable m i).1, (data.observable m j).1, (contact m i j).1⟩
   have h := channel.finiteTimeAdiabaticResponse_eq_stationaryLag
     (freePropagatorGroup (data.system m)) (data.system m).hbar
-    (data.density m).toNormalizedFunctional
-    (isStationary_toNormalizedFunctional_of_commute_hamiltonian
+    (data.density m).expectation
+    (isStationary_expectation_of_commute_hamiltonian
       (data.system m) (data.density m) (data.density_stationary m)) ω η hT
   exact congrArg (finiteVolumeConductivityFromVectorPotential volume ω η) h.symm
 
@@ -200,7 +200,7 @@ theorem eventually_hallComponent_ne_zero
     ∀ᶠ T in 𝓝[>] (0 : ℝ), (data.conductivityFamily contact volume ω η T m).hallComponent i j ≠ 0 := by
   let K := fun a b t => commutatorSusceptibility
     (freePropagatorGroup (data.system m)) (data.system m).hbar
-    (data.density m).toNormalizedFunctional (data.observable m a).1 (data.observable m b).1 t 0
+    (data.density m).expectation (data.observable m a).1 (data.observable m b).1 t 0
   let N := finiteVolumeConductivityNormalization volume ω η
   have hd (a b : d) : HasDerivAt
       (fun T => (data.conductivityFamily contact volume ω η T m).component a b)
@@ -215,8 +215,7 @@ theorem eventually_hallComponent_ne_zero
     simp only [Pi.mul_apply, adiabaticFrequencyPhase_zero_time, one_mul] at h
     exact (h.add_const ((data.density m).expectation (contact m a b).1)).mul_const N
   have hK : K i j 0 ≠ 0 := by
-    simp only [K, commutatorSusceptibility, heisenbergEvolution_zero,
-      DensityOperator.toNormalizedFunctional_apply]
+    simp only [K, commutatorSusceptibility, heisenbergEvolution_zero]
     exact mul_ne_zero (div_ne_zero Complex.I_ne_zero
       (Complex.ofReal_ne_zero.mpr (data.system m).hbar_pos.ne')) hcomm
   have h := ((hd i j).sub (hd j i)).div_const 2

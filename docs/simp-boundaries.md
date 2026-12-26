@@ -116,7 +116,6 @@ The following declaration families are deliberate API normalization boundaries:
 - all current simp rules in `LinearResponse/Frequency/AdiabaticSwitching`
 - all current simp rules in `LinearResponse/FrequencyDomain`
 - all current simp rules in `POVM/Discrete`
-- `NormalizedFunctional.pullback_apply`
 - all current simp rules in `LinearResponse/Lehmann/FiniteTable`
 - all current simp rules in `LinearResponse/PictureEquivalence`
 - all current simp rules in `LinearResponse/RetardedSusceptibility`
@@ -150,8 +149,6 @@ The following declaration families are deliberate API normalization boundaries:
 - `eigenbasisTransitionData_energyGap`
 - `eigenbasisTransitionData_weight_diag`
 - `norm_freePropagator_apply`
-- `DensityOperator.toNormalizedFunctional_apply`
-- `timeDependentPerturbedNormalizedFunctional_apply`
 
 ## Green: SecondQuantization
 

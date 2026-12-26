@@ -240,7 +240,7 @@ theorem retardedKernel_eq_finiteComplexTimeConnectedTrace_sub {H : Type*}
     (β t : ℝ) (ht : 0 ≤ t) :
     let z := Complex.I * (t : ℂ) / (system.hbar : ℂ)
     channel.retardedKernel (freePropagatorGroup system) system.hbar
-      (gibbsState system.hamiltonian β).toNormalizedFunctional t 0 =
+      (gibbsState system.hamiltonian β).expectation t 0 =
       (Complex.I / (system.hbar : ℂ)) *
         (finiteComplexTimeConnectedTrace system.hamiltonian.1 channel.measured channel.source β z 0 -
           finiteComplexTimeConnectedTrace system.hamiltonian.1 channel.source channel.measured β 0 z) := by
@@ -248,7 +248,7 @@ theorem retardedKernel_eq_finiteComplexTimeConnectedTrace_sub {H : Type*}
   rw [retardedSusceptibility_eq_commutatorSusceptibility_of_le _ _ _ _ _ ht]
   simp only [commutatorSusceptibility, heisenbergEvolution_zero, finiteComplexTimeConnectedTrace,
     complexTimeOrbit_zero, complexTimeOrbit_real_eq_heisenberg, connectedCorrelation,
-    finiteComplexGibbsFunctional_eq_gibbs_expectation, DensityOperator.toNormalizedFunctional_apply]
+    finiteComplexGibbsFunctional_eq_gibbs_expectation]
   congr 1
   change (gibbsState system.hamiltonian β).expectation (_ - _) = _
   rw [map_sub]
@@ -303,7 +303,7 @@ theorem integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexE
         (if n = 0 then (β : ℂ) else 0) *
           (finiteLehmannTableOfEigenbasis system data channel.measured channel.source).zeroModeCovariance := by
   have hc : analyticNormalizedOneInsertionTrace energy V (finiteContinuousOperatorAlgEquiv C) β lam =
-      eigenbasisNormalizedFunctional system data channel.observableVariation := by
+      (eigenbasisDensityOperator system data).expectation channel.observableVariation := by
     change _ = (eigenbasisDensityOperator system data).expectation channel.observableVariation
     rw [← finiteComplexGibbsFunctional_eq_analyticNormalizedOneInsertionTrace, ← hH, ← hC,
       finiteComplexGibbsFunctional_eq_gibbs_expectation, gibbsState_eq_eigenbasisGibbsDensityOperator

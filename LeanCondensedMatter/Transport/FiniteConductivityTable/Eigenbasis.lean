@@ -34,7 +34,7 @@ noncomputable def finiteConductivityTableOfEigenbasis
     (data : EnergyEigenbasisLehmannData system ι)
     (channel : ResponseChannel H) : FiniteConductivityTable ι where
   lehmann := finiteLehmannTableOfEigenbasis system data channel.measured channel.source
-  contact := eigenbasisNormalizedFunctional system data channel.observableVariation
+  contact := (eigenbasisDensityOperator system data).expectation channel.observableVariation
 
 /-- At positive switching rate the normalized infinite-observation-time response
 of any channel in a finite eigenbasis state is the Lehmann response plus the
@@ -48,7 +48,7 @@ theorem infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable
     (channel : ResponseChannel H) (ω η : ℝ) (hη : 0 < η) :
     finiteVolumeConductivityFromVectorPotential volume ω η
       (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
-        system.hbar (eigenbasisNormalizedFunctional system data) ω η) =
+        system.hbar ((eigenbasisDensityOperator system data).expectation) ω η) =
       finiteConductivityTableValue volume system.hbar ω η
         (finiteConductivityTableOfEigenbasis system data channel) := by
   rw [ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse
@@ -62,7 +62,7 @@ is minus its displacement/source susceptibility per physical volume. The
 unit-source contact cancels the lower integration boundary. -/
 theorem displacementConductivity_eq
     (volume : PositiveVolume) (system : BoundedFreeSystem H)
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
     (D B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
     finiteVolumeConductivityFromVectorPotential volume ω η
@@ -90,7 +90,7 @@ No local torque cancellation, thermodynamic or DC limit is asserted. -/
 theorem properCurrentConductivity_eq_transport_add_sourceMoment
     {A : Type*} [Ring A] [Algebra ℂ A]
     (volume : PositiveVolume) (system : BoundedFreeSystem H)
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (F : A →ₗ⁅ℂ⁆ (H →L[ℂ] H)) (h X m B : A)
     (hH : system.hamiltonian.1 = F h) (ω η : ℝ) (hη : 0 < η) :
     let j := fun k : A => F (ConservationLaw.conventionalCurrent
@@ -129,11 +129,11 @@ theorem displacementConductivity_eq_finiteLehmannTable
       (ResponseChannel.infiniteTimeAdiabaticResponse
           (ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1)
           (freePropagatorGroup system)
-          system.hbar (eigenbasisNormalizedFunctional system data) ω η) =
+          system.hbar ((eigenbasisDensityOperator system data).expectation) ω η) =
       -finiteLehmannTableResponse system.hbar ω η
         (finiteLehmannTableOfEigenbasis system data D B) / (volume.volume : ℂ) := by
   rw [displacementConductivity_eq volume system _
-    (isStationary_eigenbasisNormalizedFunctional system data) D B ω η hη,
+    (isStationary_eigenbasisDensityOperator system data) D B ω η hη,
     finiteLehmannTableResponse_ofEigenbasis,
     adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries _ _ _ _ _ _ hη]
 
@@ -148,12 +148,12 @@ theorem hasSum_displacement_staticLehmann
     HasSum (fun mn => (eigenbasisTransitionData system data channel.measured B mn).frequencyTerm 0 0)
       ((∑' mn : {mn : ι × ι | data.energy mn.1 = data.energy mn.2},
         (eigenbasisTransitionData system data D B mn.1).weight) -
-        eigenbasisNormalizedFunctional system data channel.observableVariation) := by
+        (eigenbasisDensityOperator system data).expectation channel.observableVariation) := by
   intro channel
   have hs := Summable.of_norm (summable_norm_eigenbasisTransitionWeight system data D B)
-  have hc : eigenbasisNormalizedFunctional system data channel.observableVariation =
+  have hc : (eigenbasisDensityOperator system data).expectation channel.observableVariation =
       ∑' mn, (eigenbasisTransitionData system data D B mn).weight := by
-    simpa [-eigenbasisNormalizedFunctional_apply, channel, ResponseChannel.ofDisplacement,
+    simpa [-eigenbasisDensityOperator_expectation_apply, channel, ResponseChannel.ofDisplacement,
       ConservationLaw.heisenbergScale, neg_lie, lie_skew D B, smul_eq_mul,
       commutatorSusceptibility, heisenbergEvolution_zero,
       eigenbasisTimeDomainSeries, eigenbasisTimeDomainTerm, LehmannTransitionData.timeTerm] using
@@ -186,7 +186,7 @@ theorem displacement_staticLehmann_add_contact_eq_zero
       data.probability m = data.probability n) :
     let channel := ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1
     eigenbasisLehmannSeries system data channel.measured B 0 0 +
-      eigenbasisNormalizedFunctional system data channel.observableVariation = 0 := by
+      (eigenbasisDensityOperator system data).expectation channel.observableVariation = 0 := by
   have hw (mn : {mn : ι × ι | data.energy mn.1 = data.energy mn.2}) :
       (eigenbasisTransitionData system data D B mn.1).weight = 0 := by
     simp [eigenbasisTransitionData, hdeg _ _ mn.2]

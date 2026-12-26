@@ -58,28 +58,15 @@ theorem timeDependentPerturbedObservableMap_one_of_isSelfAdjoint
   exact Unitary.star_mul_self_of_mem (timeDependentInteractionPropagator_mem_unitary_of_isSelfAdjoint
     U hbar hVself lam hVcont ht)
 
-/-- The finite-coupling perturbed expectation is the pullback of the ordinary expectation along the
-unital perturbed-observable map. -/
-noncomputable def timeDependentPerturbedNormalizedFunctional
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+/-- Pullback by the perturbed observable map preserves normalization. -/
+theorem timeDependentPerturbedExpectationFunctional_one
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (hω : expectation 1 = 1)
     (hVself : ∀ s ∈ Icc (0 : ℝ) t, IsSelfAdjoint (V s)) (lam : ℝ)
     (hVcont : ContinuousOn (timeDependentInteractionPerturbation U V) (Icc 0 t))
-    (ht : 0 ≤ t) : NormalizedFunctional (H →L[ℂ] H) :=
-  expectation.pullback (timeDependentPerturbedObservableMap U hbar V lam t)
-    (timeDependentPerturbedObservableMap_one_of_isSelfAdjoint
-      U hbar hVself lam hVcont ht)
-
-@[simp]
-theorem timeDependentPerturbedNormalizedFunctional_apply
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (hVself : ∀ s ∈ Icc (0 : ℝ) t, IsSelfAdjoint (V s)) (lam : ℝ)
-    (hVcont : ContinuousOn (timeDependentInteractionPerturbation U V) (Icc 0 t))
-    (ht : 0 ≤ t) (A : H →L[ℂ] H) :
-    timeDependentPerturbedNormalizedFunctional U hbar expectation hVself lam
-        hVcont ht A =
-      expectation (timeDependentPerturbedObservable U hbar V A lam t) := by
-  simp [timeDependentPerturbedNormalizedFunctional,
-    timeDependentPerturbedObservableMap_apply]
+    (ht : 0 ≤ t) :
+    timeDependentPerturbedExpectationFunctional U hbar expectation V lam t 1 = 1 := by
+  change expectation (timeDependentPerturbedObservableMap U hbar V lam t 1) = 1
+  rw [timeDependentPerturbedObservableMap_one_of_isSelfAdjoint U hbar hVself lam hVcont ht, hω]
 
 end
 end LinearResponse

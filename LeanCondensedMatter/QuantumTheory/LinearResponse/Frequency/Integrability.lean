@@ -35,7 +35,7 @@ theorem integrableOn_adiabaticFrequencyPhase_Ioi
 
 /-- At positive lags the causal factor is one; no stationarity is needed. -/
 theorem adiabaticFrequencySusceptibilityIntegrand_eqOn_Ioi
-    (expectation : NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H) (ω η : ℝ) :
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (A B : H →L[ℂ] H) (ω η : ℝ) :
     EqOn (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η)
       (fun τ => adiabaticFrequencyPhase ω η τ * commutatorSusceptibility U hbar expectation A B τ 0)
       (Ioi (0 : ℝ)) := by
@@ -49,7 +49,7 @@ strong measurability on positive lags. The exponential never vanishes, so its re
 recovers measurability, not an undamped integrability estimate. See Rostami et al.,
 arXiv:2102.04425, Eqs. (12) and (15) for the causal support and Fourier phase. -/
 theorem adiabaticIntegrable_iff
-    (expectation : NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H) (ω η : ℝ) :
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (A B : H →L[ℂ] H) (ω η : ℝ) :
     AdiabaticIntegrable U hbar expectation A B ω η ↔ 0 < η ∧
       AEStronglyMeasurable (fun τ => commutatorSusceptibility U hbar expectation A B τ 0)
         (volume.restrict (Ioi (0 : ℝ))) := by
@@ -71,7 +71,7 @@ theorem adiabaticIntegrable_iff
 
 /-- Causality reduces the fixed-rate frequency integrand to the open positive half-line. -/
 theorem integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (A B : H →L[ℂ] H) (omega eta : ℝ) :
     (∫ τ : ℝ,
         adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta τ) =

@@ -30,7 +30,7 @@ theorem continuous_commutatorSusceptibility_of_diagonal_density
     (hU : ∀ x : H, Continuous (fun t : ℝ => (U (Multiplicative.ofAdd t) : H →L[ℂ] H) x))
     (A B : H →L[ℂ] H) :
     Continuous (fun t : ℝ =>
-      commutatorSusceptibility U hbar ρ.toNormalizedFunctional A B t 0) := by
+      commutatorSusceptibility U hbar ρ.expectation A B t 0) := by
   have hcoeff (i : ι) : Continuous (fun t : ℝ =>
       inner ℂ (b i) (⁅heisenbergEvolution U t A, B⁆ (b i))) := by
     have hleft := (hU (b i)).inner (𝕜 := ℂ) (A.continuous.comp (hU (B (b i))))
@@ -52,8 +52,7 @@ theorem continuous_commutatorSusceptibility_of_diagonal_density
   convert (continuous_const : Continuous (fun _ : ℝ => Complex.I / (hbar : ℂ))).mul
     hexpect using 1
   funext t
-  simp only [Pi.mul_apply, commutatorSusceptibility, heisenbergEvolution_zero,
-    DensityOperator.toNormalizedFunctional_apply]
+  simp only [Pi.mul_apply, commutatorSusceptibility, heisenbergEvolution_zero]
 
 end
 

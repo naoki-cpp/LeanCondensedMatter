@@ -60,8 +60,8 @@ theorem isStationary_finiteGrandCanonicalGibbsDensityOperator
     (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
     (ε : Mode → ℝ) (heigen : ∀ i, one.hamiltonian.1 (basis i) = (ε i : ℂ) • basis i)
     (β μ : ℝ) :
-    IsStationary (freePropagatorGroup many) (finiteGrandCanonicalGibbsDensityOperator ε β μ).toNormalizedFunctional := by
-  apply isStationary_toNormalizedFunctional_of_commute_hamiltonian
+    IsStationary (freePropagatorGroup many) (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation := by
+  apply isStationary_expectation_of_commute_hamiltonian
   let E := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
   let bF := (EuclideanSpace.basisFun (Occupation Mode) ℂ).toHilbertBasis
   obtain ⟨K, hK⟩ := Common.finiteHilbertOperatorAlgEquiv.surjective one.hamiltonian.1
@@ -106,7 +106,7 @@ theorem commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody
       ∑ i, inner ℂ (basis i) (X (basis i)) * (n i : ℂ))
     (A B : OneBody →L[ℂ] OneBody) (t s : ℝ) :
     commutatorSusceptibility (freePropagatorGroup many) many.hbar
-      ρ.toNormalizedFunctional (finiteSecondQuantization A) (finiteSecondQuantization B) t s =
+      ρ.expectation (finiteSecondQuantization A) (finiteSecondQuantization B) t s =
       ∑ p : Mode × Mode, (finiteLehmannTableTransitionData one.hbar
         (oneBodyLehmannTable ε n A B) p).timeTerm (t - s) := by
   let C := heisenbergEvolution (freePropagatorGroup one) t A
@@ -117,7 +117,7 @@ theorem commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody
     ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar A t,
     ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar B s,
     ← finiteSecondQuantization_lie (b := basis),
-    DensityOperator.toNormalizedFunctional_apply, hmean, LieRing.of_associative_ring_bracket]
+    hmean, LieRing.of_associative_ring_bracket]
   change (Complex.I / (one.hbar : ℂ)) * (∑ i, c (C * D - D * C) i i * f i) = _
   simp only [c, sub_apply, inner_sub_right, OrthonormalBasis.inner_clm_mul_eq_sum,
     sub_mul, Finset.sum_sub_distrib, Finset.sum_mul]
@@ -159,12 +159,12 @@ theorem infiniteTimeAdiabaticResponse_eq_finiteLehmannTable_of_diagonal_oneBody
     (A B V : OneBody →L[ℂ] OneBody) (ω η : ℝ) (hη : 0 < η) :
     (⟨finiteSecondQuantization A, finiteSecondQuantization B, finiteSecondQuantization V⟩
         : ResponseChannel Fock).infiniteTimeAdiabaticResponse (freePropagatorGroup many)
-      many.hbar ρ.toNormalizedFunctional ω η =
+      many.hbar ρ.expectation ω η =
     finiteLehmannTableResponse one.hbar ω η (oneBodyLehmannTable ε n A B) +
       ∑ i, inner ℂ (basis i) (V (basis i)) * (n i : ℂ) := by
   unfold ResponseChannel.infiniteTimeAdiabaticResponse
   dsimp only
-  rw [DensityOperator.toNormalizedFunctional_apply, hmean]
+  rw [hmean]
   refine congrArg (· + _) ?_
   let T := finiteLehmannTableTransitionData one.hbar (oneBodyLehmannTable ε n A B)
   simp only [infiniteTimeAdiabaticTransform,
@@ -189,7 +189,7 @@ theorem finiteVolumeConductivity_finiteGrandCanonicalGibbs_eq_finiteTable
     QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η
       ((⟨finiteSecondQuantization A, finiteSecondQuantization B, finiteSecondQuantization V⟩
           : ResponseChannel Fock).infiniteTimeAdiabaticResponse (freePropagatorGroup many)
-        many.hbar (finiteGrandCanonicalGibbsDensityOperator ε β μ).toNormalizedFunctional ω η) =
+        many.hbar (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation ω η) =
     QuantumTheory.Transport.finiteConductivityTableValue volume one.hbar ω η
       ⟨oneBodyLehmannTable ε (Common.thermalOccupation .fermion (fun j => ε j - μ) β) A B,
         ∑ i, inner ℂ (basis i) (V (basis i)) *
@@ -237,7 +237,7 @@ theorem tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin
         ((⟨finiteSecondQuantization (A s), finiteSecondQuantization (B s),
             finiteSecondQuantization (V s)⟩ : ResponseChannel Fock).infiniteTimeAdiabaticResponse
           (freePropagatorGroup (many s)) (many s).hbar
-          (finiteGrandCanonicalGibbsDensityOperator (ε s) β μ).toNormalizedFunctional 0 (η x))).re -
+          (finiteGrandCanonicalGibbsDensityOperator (ε s) β μ).expectation 0 (η x))).re -
         bastinStredaTraceConductivityPrefactor (one s).hbar / vol.volume *
           (regularizedTracedBastinEnergyIntegral (one s).hamiltonian.1 (A s) (B s) (Γ x)
             lower upper (fun E => (Common.thermalOccupation .fermion (fun u : ℝ => u - μ) β E : ℂ))).re))
@@ -287,7 +287,7 @@ theorem tendsto_quadraticConductivity_sub_swap_sub_bastin
       ((⟨finiteSecondQuantization X, finiteSecondQuantization Y,
         finiteSecondQuantization V⟩ : ResponseChannel Fock).infiniteTimeAdiabaticResponse
           (freePropagatorGroup many) many.hbar
-          (finiteGrandCanonicalGibbsDensityOperator ε β μ).toNormalizedFunctional 0 r)).re
+          (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation 0 r)).re
     let btrace (X Y : OneBody →L[ℂ] OneBody) (g : ℝ) :=
       (regularizedTracedBastinEnergyIntegral one.hamiltonian.1 X Y g lower upper (fun e => (f e : ℂ))).re
     Tendsto (fun x => (σ A B (η x) - σ B A (η x)) -

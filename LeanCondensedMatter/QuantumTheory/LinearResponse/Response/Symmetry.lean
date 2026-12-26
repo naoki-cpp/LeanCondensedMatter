@@ -51,7 +51,7 @@ susceptibility when *both* measured and source operators are transformed. -/
 theorem commutatorSusceptibility_symmetry
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (hbar : ℝ) (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (A B : H →L[ℂ] H) (t s : ℝ) :
     commutatorSusceptibility U hbar expectation (Φ A) (Φ B) t s =
@@ -64,7 +64,7 @@ The causal support condition is untouched by a unitary spatial symmetry. -/
 theorem retardedSusceptibility_symmetry
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (hbar : ℝ) (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (A B : H →L[ℂ] H) (t s : ℝ) :
     retardedSusceptibility U hbar expectation (Φ A) (Φ B) t s =
@@ -77,7 +77,7 @@ microscopic symmetry as the retarded kernel. -/
 theorem expectation_heisenbergEvolution_symmetry
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (C : H →L[ℂ] H) (t : ℝ) :
     expectation (heisenbergEvolution U t (Φ C)) =
@@ -93,7 +93,7 @@ theorem ResponseChannel.causalResponse_symmetry
     (channel : ResponseChannel H)
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (hbar : ℝ) (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (f : ℝ → ℝ) (t : ℝ) :
     ({ measured := Φ channel.measured,
@@ -119,7 +119,7 @@ theorem retardedSusceptibility_linearMixing
     (R : I → I → ℂ) (S : J → J → ℂ)
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (hbar : ℝ) (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (hMeasured : ∀ i, Φ (measured i) = ∑ k, R i k • measured k)
     (hSource : ∀ j, Φ (source j) = ∑ l, S j l • source l)
@@ -146,7 +146,7 @@ theorem expectation_heisenbergEvolution_linearMixing
     (R : I → I → ℂ) (S : J → J → ℂ)
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (hVariation : ∀ i j,
       Φ (variation i j) =

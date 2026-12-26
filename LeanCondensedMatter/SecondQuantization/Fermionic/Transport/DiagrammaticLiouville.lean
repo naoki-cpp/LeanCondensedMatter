@@ -67,16 +67,16 @@ private def finiteGibbsData {H : Type*}
     probability_hasSum := hasSum_eigenbasisGibbsProbability E β (eigenbasisGibbsSummable_of_finite E β)
   }
 
-private theorem finiteGibbsData_normalizedFunctional {H : Type*}
+private theorem finiteGibbsData_density_expectation {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     [FiniteDimensional ℂ H] [Nontrivial H]
     (system : BoundedFreeSystem H) (β : ℝ) :
-    (gibbsState system.hamiltonian β).toNormalizedFunctional =
-      eigenbasisNormalizedFunctional system (finiteGibbsData system β) := by
+    (gibbsState system.hamiltonian β).expectation =
+      (eigenbasisDensityOperator system (finiteGibbsData system β)).expectation := by
   letI : Nonempty (Fin (Module.finrank ℂ H)) := ⟨⟨0, Module.finrank_pos⟩⟩
   let d := finiteGibbsData system β
-  change (gibbsState system.hamiltonian β).toNormalizedFunctional =
-    (eigenbasisDensityOperator system d).toNormalizedFunctional
+  change (gibbsState system.hamiltonian β).expectation =
+    (eigenbasisDensityOperator system d).expectation
   rw [gibbsState_eq_eigenbasisGibbsDensityOperator system.hamiltonian β d.basis d.energy
     (eigenbasisGibbsSummable_of_finite d.energy β) d.hamiltonian_apply_basis,
     eigenbasisDensityOperator_eq_eigenbasisGibbsDensityOperator system d β (fun _ => rfl)]
@@ -86,11 +86,11 @@ private theorem finiteGibbsData_expectation {H : Type*}
     [FiniteDimensional ℂ H] [Nontrivial H]
     (system : BoundedFreeSystem H) (β : ℝ) :
     Common.finiteComplexGibbsFunctional system.hamiltonian.1 β =
-      (eigenbasisNormalizedFunctional system (finiteGibbsData system β)).toContinuousLinearMap := by
+      ((eigenbasisDensityOperator system (finiteGibbsData system β)).expectation) := by
   ext A
   change Common.finiteComplexGibbsFunctional system.hamiltonian.1 β A =
-    eigenbasisNormalizedFunctional system (finiteGibbsData system β) A
-  rw [← finiteGibbsData_normalizedFunctional]
+    (eigenbasisDensityOperator system (finiteGibbsData system β)).expectation A
+  rw [← finiteGibbsData_density_expectation]
   exact Common.finiteComplexGibbsFunctional_eq_gibbs_expectation system.hamiltonian β A
 
 variable {Site Mode E : Type*} [LinearOrder Mode] [Fintype Mode] [AddCommGroup E] [Module ℝ E]
@@ -140,14 +140,14 @@ theorem peierlsLiouvilleResponse_ofReal_eq_causal
     peierlsLiouvilleResponse b geometry measured source K β μ q hbar g
         (Complex.ofReal (hbar * ω) + Complex.I * Complex.ofReal (hbar * η)) (t : ℂ) =
       channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) hbar
-        (gibbsState system.hamiltonian β).toNormalizedFunctional ω η := by
+        (gibbsState system.hamiltonian β).expectation ω η := by
   let system := realPeierlsSystem b K μ hbar hhbar g t ht
   let channel := peierlsResponseChannel b geometry measured source K hbar q
   change channel.liouvilleResponse system.hamiltonian.1
       (Common.finiteComplexGibbsFunctional system.hamiltonian.1 β) _ =
     channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) hbar
-      (gibbsState system.hamiltonian β).toNormalizedFunctional ω η
-  rw [finiteGibbsData_expectation, finiteGibbsData_normalizedFunctional,
+      (gibbsState system.hamiltonian β).expectation ω η
+  rw [finiteGibbsData_expectation, finiteGibbsData_density_expectation,
     Complex.ofReal_mul, Complex.ofReal_mul]
   exact (channel.infiniteTimeAdiabaticResponse_eq_liouvilleResponse system
     (finiteGibbsData system β) ω η hη).symm
@@ -252,7 +252,7 @@ theorem finiteWeightedSum_peierlsLiouvilleConductivity_ofReal_eq_causal
       σ (peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q hbar (g s) z (t : ℂ))) =
     LinearMap.finiteWeightedSum weight (fun s =>
       σ ((channel s).infiniteTimeAdiabaticResponse (freePropagatorGroup (system s)) hbar
-        (gibbsState (system s).hamiltonian β).toNormalizedFunctional ω η)) := by
+        (gibbsState (system s).hamiltonian β).expectation ω η)) := by
   intro system channel z σ
   apply congrArg (LinearMap.finiteWeightedSum weight (E := ℂ))
   funext s
