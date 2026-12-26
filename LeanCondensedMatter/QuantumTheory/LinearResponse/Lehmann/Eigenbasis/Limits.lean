@@ -26,14 +26,14 @@ theorem finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_l
         (fun T omega eta =>
           finiteTimeAdiabaticTransform
             (fun τ => retardedSusceptibility (freePropagatorGroup system) system.hbar
-              (eigenbasisNormalizedFunctional system data) A B τ 0) omega eta T)
+              ((eigenbasisDensityOperator system data).expectation) A B τ 0) omega eta T)
         (Finset.univ.sum fun mn : ι × ι =>
           (eigenbasisTransitionData system data A B mn).frequencyTerm 0 0) ∧
       HasLongTimeThenLocalAdiabaticThenStaticLimit
         (fun T omega eta =>
           finiteTimeAdiabaticTransform
             (fun τ => retardedSusceptibility (freePropagatorGroup system) system.hbar
-              (eigenbasisNormalizedFunctional system data) A B τ 0) omega eta T)
+              ((eigenbasisDensityOperator system data).expectation) A B τ 0) omega eta T)
         (Finset.univ.sum fun mn : ι × ι =>
           (eigenbasisTransitionData system data A B mn).frequencyTerm 0 0) ↔
       ∑ mn : ι × ι with (eigenbasisTransitionData system data A B mn).energyGap = 0,
@@ -46,7 +46,7 @@ theorem finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_l
         (fun T =>
           finiteTimeAdiabaticTransform
             (fun τ => retardedSusceptibility (freePropagatorGroup system) system.hbar
-              (eigenbasisNormalizedFunctional system data) A B τ 0) omega eta T)
+              ((eigenbasisDensityOperator system data).expectation) A B τ 0) omega eta T)
         atTop
         (𝓝 (F omega eta)) := by
     intro omega eta hη
@@ -55,7 +55,7 @@ theorem finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_l
       system data A B omega eta hη, adiabaticFrequencyDomainSusceptibility,
       integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero]
     exact hasInfiniteObservationTimeLimit_finiteTimeAdiabaticTransform _ _ _
-      (adiabaticIntegrable_of_bounded_pos system (eigenbasisNormalizedFunctional system data)
+      (adiabaticIntegrable_of_bounded_pos system ((eigenbasisDensityOperator system data).expectation)
         A B omega eta hη).integrable.integrableOn
   rw [← finset_frequencyTerm_has_both_local_iterated_limits_iff Finset.univ system.hbar
     (eigenbasisTransitionData system data A B) system.hbar_pos.ne']

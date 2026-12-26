@@ -172,12 +172,12 @@ theorem spinDisplacementY_amplitude_eq (u v : Site) (a b : Fin 2) :
     fin_cases a <;> fin_cases b <;> norm_num [dy, geometry, InternalSpace.pauliZ] <;> ring
   · simp [he]
 
-private def occupiedExpectation : NormalizedFunctional (Fock →L[ℂ] Fock) :=
+private def occupiedExpectation : (Fock →L[ℂ] Fock) →L[ℂ] ℂ :=
   let data := EnergyEigenbasisLehmannData.ofSingleOccupied system occupied
   let ψ : ↥(Metric.sphere (0 : OneParticleSpace) 1) :=
     ⟨data.basis occupied, by simpa only [Metric.mem_sphere, dist_zero_right] using
       data.basis.orthonormal.1 occupied⟩
-  (QuantumTheory.pure (H := Fock) (oneParticleFockState (Site := SpinfulMode Site) ψ)).toNormalizedFunctional
+  (QuantumTheory.pure (H := Fock) (oneParticleFockState (Site := SpinfulMode Site) ψ)).expectation
 
 /-- Evaluate a contact-inclusive channel in the selected one-electron state
 at the benchmark volume, frequency and positive switching rate. -/

@@ -61,7 +61,7 @@ def ResponseChannel.finiteComplexEnergyResponse
     (data : EnergyEigenbasisLehmannData system ι) (z : ℂ) : ℂ :=
   finiteLehmannTableComplexEnergyResponse
     (finiteLehmannTableOfEigenbasis system data channel.measured channel.source) z +
-      eigenbasisNormalizedFunctional system data channel.observableVariation
+      (eigenbasisDensityOperator system data).expectation channel.observableVariation
 
 /-- With the source perturbation `−F B`, the signed leading spectral weight is
 the expectation of `BA − AB`. No Gibbs hypothesis or simple spectrum is required. -/
@@ -70,7 +70,7 @@ theorem sum_transitionNumerator_eq_eigenbasisExpectation_reverse_commutator
     (data : EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) :
     (∑ mn : ι × ι,
       (finiteLehmannTableOfEigenbasis system data A B).transitionNumerator mn.1 mn.2) =
-      eigenbasisNormalizedFunctional system data (B * A - A * B) := by
+      (eigenbasisDensityOperator system data).expectation (B * A - A * B) := by
   rw [map_sub, eigenbasisExpectation_mul_eq_tsum, eigenbasisExpectation_mul_eq_tsum,
     tsum_fintype, tsum_fintype]
   have hswap :=
@@ -100,7 +100,7 @@ theorem ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResp
     (system : BoundedFreeSystem H)
     (data : EnergyEigenbasisLehmannData system ι) (ω η : ℝ) (hη : 0 < η) :
     channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
-        (eigenbasisNormalizedFunctional system data) ω η =
+        ((eigenbasisDensityOperator system data).expectation) ω η =
       channel.finiteComplexEnergyResponse system data
         ((system.hbar : ℂ) * (ω : ℂ) + Complex.I * ((system.hbar : ℂ) * (η : ℂ))) := by
   rw [ResponseChannel.infiniteTimeAdiabaticResponse,

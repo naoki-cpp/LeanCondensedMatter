@@ -179,8 +179,8 @@ variable [Nontrivial H]
 
 private theorem isStationary_finiteGibbs (system : BoundedFreeSystem H) (β : ℝ) :
     IsStationary (freePropagatorGroup system)
-      (gibbsState system.hamiltonian β).toNormalizedFunctional :=
-  isStationary_toNormalizedFunctional_of_commute_hamiltonian system _
+      (gibbsState system.hamiltonian β).expectation :=
+  isStationary_expectation_of_commute_hamiltonian system _
     (commute_gibbsState_op _ β (Commute.refl _))
 
 /-- At any compatible self-adjoint Hamiltonian the compact-window germ
@@ -191,9 +191,9 @@ theorem finiteComplexGibbsAdiabaticResponse_eq_finiteTimeAdiabaticResponse
     (ω η : ℝ) {T : ℝ} (hT : 0 ≤ T) :
     finiteComplexGibbsAdiabaticResponse system.hamiltonian.1 β system.hbar channel ω η T =
       channel.finiteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
-        (gibbsState system.hamiltonian β).toNormalizedFunctional ω η T := by
+        (gibbsState system.hamiltonian β).expectation ω η T := by
   let U := freePropagatorGroup system
-  let ρ := (gibbsState system.hamiltonian β).toNormalizedFunctional
+  let ρ := (gibbsState system.hamiltonian β).expectation
   have hC : finiteComplexGibbsFunctional system.hamiltonian.1 β channel.observableVariation =
       ρ channel.observableVariation :=
     finiteComplexGibbsFunctional_eq_gibbs_expectation system.hamiltonian β channel.observableVariation
@@ -222,7 +222,7 @@ theorem finiteComplexGibbsAdiabaticResponse_add_shiftedTail
     (system : BoundedFreeSystem H) (β : ℝ) (channel : ResponseChannel H)
     (ω η : ℝ) (hη : 0 < η) {T : ℝ} (hT : 0 ≤ T) :
     let U := freePropagatorGroup system
-    let ρ := (gibbsState system.hamiltonian β).toNormalizedFunctional
+    let ρ := (gibbsState system.hamiltonian β).expectation
     finiteComplexGibbsAdiabaticResponse system.hamiltonian.1 β system.hbar channel ω η T +
       adiabaticFrequencyPhase ω η T *
         ResponseChannel.infiniteTimeAdiabaticResponse

@@ -42,8 +42,7 @@ charge require representation data.
 **Scalar response.** The commutator kernel at `(t,0)` is continuous for bounded `A,B` if
 
 - [A's orbit is norm-continuous](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/RetardedSusceptibility.lean)
-  and the [continuous linear functional](../../LeanCondensedMatter/Math/FunctionalAnalysis/NormalizedFunctional.lean)
-  satisfies `φ(I) = 1` (positivity is not assumed), or
+  and the expectation is a continuous complex-linear functional, or
 - [the density is diagonal in a supplied Hilbert basis](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/DensitySusceptibility.lean)
   and `U` is strongly continuous.
 

@@ -43,8 +43,8 @@ import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann
 observable slots belongs to `TimeReversal`; the [transport laws](../roadmaps/transport.md#tensor-symmetry-and-magnetic-reciprocity)
 add source conventions, contacts and normalization.
 
-`Math.FunctionalAnalysis.NormalizedFunctional` is independent of quantum theory. `QuantumTheory.DensityOperator.Expectation` realizes that interface
-from a physical density operator. `QuantumTheory.Dynamics` owns the free system and its action on states and
+Linear response uses continuous complex-linear functionals. `QuantumTheory.DensityOperator.Expectation`
+constructs a normalized expectation from a density operator. `QuantumTheory.Dynamics` owns the free system and its action on states and
 observables, as well as the algebraic `heisenbergDerivation` used by conservation laws. `Perturbation` supplies time-dependent evolution; `Response` relates its first variation
 to measured/source observables, including the derivative of a differentiable measured-observable path.
 

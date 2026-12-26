@@ -52,7 +52,7 @@ noncomputable def finiteTimeVectorPotentialConductivityTensor
     (measured source : I → (H →L[ℂ] H))
     (variation : I → I → (H →L[ℂ] H))
     (volume : PositiveVolume)
-    (hbar ω η T : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H)) :
+    (hbar ω η T : ℝ) (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) :
     ConductivityTensor I where
   component i j := finiteVolumeConductivityFromVectorPotential volume ω η
     (({ measured := measured i, source := source j,
@@ -72,7 +72,7 @@ theorem finiteTimeVectorPotentialConductivityTensor_linearMixing
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
     (volume : PositiveVolume)
-    (hbar ω η T : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (hbar ω η T : ℝ) (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (hMeasured : ∀ i, Φ (measured i) = ∑ k, R i k • measured k)
     (hSource : ∀ j, Φ (source j) = ∑ l, S j l • source l)
@@ -113,7 +113,7 @@ theorem finiteTimeVectorPotentialConductivityTensor_exists_intertwiningMap
     (hU : ∀ g t, symmetry g (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
     (volume : PositiveVolume)
-    (hbar ω η T : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (hbar ω η T : ℝ) (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hω : ∀ g A, expectation (symmetry g A) = expectation A)
     (hMeasured : ∀ g i, symmetry g (measured i) =
       ∑ k, LinearMap.toMatrix' (ρout g) i k • measured k)
@@ -168,7 +168,7 @@ theorem finiteTimeGibbsConductivity_linearMixing
     (i j : I) :
     let σ := finiteTimeVectorPotentialConductivityTensor (freePropagatorGroup system)
       measured source variation volume system.hbar ω η T
-      (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedFunctional
+      (QuantumTheory.gibbsState system.hamiltonian β).expectation
     (∑ k, ∑ l, (R i k * S j l) * σ.component k l) = σ.component i j := by
   let ρ := QuantumTheory.gibbsState system.hamiltonian β
   have hρ : W.conjStarAlgEquiv ρ.op = ρ.op :=
@@ -177,10 +177,10 @@ theorem finiteTimeGibbsConductivity_linearMixing
   exact finiteTimeVectorPotentialConductivityTensor_linearMixing
     (freePropagatorGroup system) W.conjStarAlgEquiv measured source variation R S
     (freePropagatorGroup_fixed_of_hamiltonian_fixed system W.conjStarAlgEquiv hH)
-    volume system.hbar ω η T ρ.toNormalizedFunctional
+    volume system.hbar ω η T ρ.expectation
     (ρ.expectation_conjStarAlgEquiv_of_fixed W hρ) hMeasured hSource hVariation
     (fun k l => intervalIntegrable_finiteTimeRetardedIntegrand
-      system ρ.toNormalizedFunctional (measured k) (source l) ω η T hT) i j
+      system ρ.expectation (measured k) (source l) ω η T hT) i j
 
 end
 end QuantumTheory.Transport

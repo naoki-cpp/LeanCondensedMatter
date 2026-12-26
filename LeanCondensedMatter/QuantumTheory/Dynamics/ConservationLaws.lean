@@ -83,16 +83,16 @@ theorem evolveDensityOperator_eq_self_of_commute_hamiltonian
     (adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian system ρ.op hρ t)
 
 /-- A density commuting with the Hamiltonian gives a stationary normalized expectation. -/
-theorem isStationary_toNormalizedFunctional_of_commute_hamiltonian
+theorem isStationary_expectation_of_commute_hamiltonian
     (hρ : Commute system.hamiltonian.1 ρ.op) :
-    IsStationary (freePropagatorGroup system) ρ.toNormalizedFunctional := by
+    IsStationary (freePropagatorGroup system) ρ.expectation := by
   intro t A
-  rw [ρ.toNormalizedFunctional_apply, ← expectation_evolveDensityOperator,
-    evolveDensityOperator_eq_self_of_commute_hamiltonian system ρ hρ, ρ.toNormalizedFunctional_apply]
+  rw [← expectation_evolveDensityOperator,
+    evolveDensityOperator_eq_self_of_commute_hamiltonian system ρ hρ]
 
 /-- Stationary expectations on all bounded operators fix the density operator itself. -/
 theorem evolveDensityOperator_eq_self_of_isStationary (ρ : DensityOperator H)
-    (h : IsStationary (freePropagatorGroup system) ρ.toNormalizedFunctional) (t : ℝ) :
+    (h : IsStationary (freePropagatorGroup system) ρ.expectation) (t : ℝ) :
     evolveDensityOperator system ρ t = ρ := by
   apply DensityOperator.ext
   apply (evolveDensityOperator system ρ t).isTraceClass.eq_of_tracePairing_eq ρ.isTraceClass
@@ -104,9 +104,9 @@ rank-one density expectation, including on non-self-adjoint operators. -/
 theorem isStationary_pure_of_eigenvector
     (ψ : ↥(Metric.sphere (0 : H) 1)) (energy : ℝ)
     (hψ : system.hamiltonian.1 ψ.1 = (energy : ℂ) • ψ.1) :
-    IsStationary (freePropagatorGroup system) (pure ψ).toNormalizedFunctional := by
+    IsStationary (freePropagatorGroup system) (pure ψ).expectation := by
   intro t A
-  simp only [DensityOperator.toNormalizedFunctional_apply, DensityOperator.expectation_pure]
+  simp only [DensityOperator.expectation_pure]
   rw [inner_heisenbergEvolution_of_eigenvectors system ψ.1 ψ.1 energy energy hψ hψ A t]
   simp
 

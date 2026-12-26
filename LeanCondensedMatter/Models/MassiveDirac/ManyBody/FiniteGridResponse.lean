@@ -149,7 +149,7 @@ def finiteGridFockConductivity (vol : PositiveVolume) (b : OrthonormalBasis Mode
     ⟨Q (finiteGridCurrent measured e v), Q (finiteGridCurrent source e v), Q C⟩
   finiteVolumeConductivityFromVectorPotential vol ω η
     (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) hbar
-      (finiteGrandCanonicalGibbsDensityOperator ε β μ).toNormalizedFunctional ω η)
+      (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation ω η)
 
 /-- The finite massive-Dirac quadratic-Fock current response reduces sample
 by sample to the existing physical conductivity table. This keeps the

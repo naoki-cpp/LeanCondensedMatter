@@ -15,7 +15,7 @@ Lehmann series with the retarded susceptibility.
 
 An `EnergyEigenbasisLehmannData` probability distribution is first realized as the canonical diagonal
 `DensityOperator`. Its normalized expectation is then obtained through
-`DensityOperator.toNormalizedFunctional`; no parallel linear-functional construction is retained.
+`DensityOperator.expectation`; no parallel linear-functional construction is retained.
 The module proves that this density state commutes with the Hamiltonian and derives stationarity
 from the general conservation law. Compare Rostami et al., arXiv:2102.04425, Eq. (40)
 and Appendix B after Eq. (B.1): diagonality suffices for stationarity, without Gibbs
@@ -84,20 +84,13 @@ theorem commute_hamiltonian_eigenbasisDensityOperator
   refine data.basis.ext_continuousLinearMap fun i => ?_
   simp [mul_apply_eq_comp, data.hamiltonian_apply_basis, smul_smul, mul_comm]
 
-/-- The normalized response expectation is the canonical expectation of the eigenbasis density
-operator. -/
-noncomputable def eigenbasisNormalizedFunctional
-    (data : EnergyEigenbasisLehmannData system ι) : NormalizedFunctional (H →L[ℂ] H) :=
-  (eigenbasisDensityOperator system data).toNormalizedFunctional
-
 @[simp]
-theorem eigenbasisNormalizedFunctional_apply
+theorem eigenbasisDensityOperator_expectation_apply
     (data : EnergyEigenbasisLehmannData system ι)
     (A : H →L[ℂ] H) :
-    eigenbasisNormalizedFunctional system data A =
+    (eigenbasisDensityOperator system data).expectation A =
       ∑' i, (data.probability i : ℂ) *
         inner ℂ (data.basis i) (A (data.basis i)) := by
-  rw [eigenbasisNormalizedFunctional, DensityOperator.toNormalizedFunctional_apply]
   exact (eigenbasisDensityOperator system data).expectation_eq_tsum_diagonal
     A data.basis data.probability (eigenbasisDensityOperator_apply_basis system data)
 
@@ -106,9 +99,9 @@ energy basis. No time evolution or self-adjointness of the factors is required. 
 theorem eigenbasisExpectation_mul_eq_tsum
     (data : EnergyEigenbasisLehmannData system ι)
     (A B : H →L[ℂ] H) :
-    eigenbasisNormalizedFunctional system data (A * B) =
+    (eigenbasisDensityOperator system data).expectation (A * B) =
       ∑' mn : ι × ι, eigenbasisForwardWeight system data A B mn := by
-  rw [eigenbasisNormalizedFunctional_apply]
+  rw [eigenbasisDensityOperator_expectation_apply]
   have hs := Summable.of_norm (summable_norm_eigenbasisForwardWeight system data A B)
   rw [hs.tsum_prod]
   apply tsum_congr
@@ -120,11 +113,10 @@ theorem eigenbasisExpectation_mul_eq_tsum
     using (hinner.mul_left (data.probability m : ℂ)).tsum_eq.symm
 
 /-- The canonical eigenbasis density expectation is stationary under the free dynamics. -/
-theorem isStationary_eigenbasisNormalizedFunctional
+theorem isStationary_eigenbasisDensityOperator
     (data : EnergyEigenbasisLehmannData system ι) :
-    IsStationary (freePropagatorGroup system) (eigenbasisNormalizedFunctional system data) := by
-  simpa [eigenbasisNormalizedFunctional] using
-    isStationary_toNormalizedFunctional_of_commute_hamiltonian system
+    IsStationary (freePropagatorGroup system) ((eigenbasisDensityOperator system data).expectation) := by
+  exact isStationary_expectation_of_commute_hamiltonian system
       (eigenbasisDensityOperator system data)
       (commute_hamiltonian_eigenbasisDensityOperator system data)
 

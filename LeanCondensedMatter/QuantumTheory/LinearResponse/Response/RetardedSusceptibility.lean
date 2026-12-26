@@ -12,7 +12,7 @@ set_option linter.style.header false
 This module names the two-time commutator kernel underlying the source-coupled Kubo formula and
 extends it by zero outside the causal region `s ≤ t`.
 
-For an ordinary normalized expectation `ω`,
+For a continuous complex-linear functional `ω`,
 
 `χ_AB(t,s) = (i / ℏ) ω(A_I(t) B_I(s) - B_I(s) A_I(t))`
 
@@ -51,7 +51,7 @@ variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 
 /-- The two-time commutator susceptibility before imposing causal support. -/
 noncomputable def commutatorSusceptibility
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (A B : H →L[ℂ] H) (t s : ℝ) : ℂ :=
   (Complex.I / (hbar : ℂ)) *
     expectation
@@ -60,7 +60,7 @@ noncomputable def commutatorSusceptibility
 
 /-- Exchanging both observable and time slots reverses the ungated commutator.
 This is not a symmetry of the retarded kernel's one-sided support. -/
-theorem commutatorSusceptibility_swap (expectation : NormalizedFunctional (H →L[ℂ] H))
+theorem commutatorSusceptibility_swap (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (A B : H →L[ℂ] H) (t s : ℝ) :
     commutatorSusceptibility U hbar expectation A B t s =
       -commutatorSusceptibility U hbar expectation B A s t := by
@@ -69,35 +69,35 @@ theorem commutatorSusceptibility_swap (expectation : NormalizedFunctional (H →
 /-- Joint continuity along norm-continuous observable orbits in the two time slots.
 Neither stationarity nor continuity of the propagator in operator norm is required. -/
 theorem continuous_commutatorSusceptibility {X : Type*} [TopologicalSpace X] {t s : X → ℝ}
-    (expectation : NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H)
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (A B : H →L[ℂ] H)
     (hA : Continuous (fun x => heisenbergEvolution U (t x) A))
     (hB : Continuous (fun x => heisenbergEvolution U (s x) B)) :
     Continuous (fun x => commutatorSusceptibility U hbar expectation A B (t x) (s x)) := by
   unfold commutatorSusceptibility
-  exact (expectation.toContinuousLinearMap.continuous.comp
+  exact (expectation.continuous.comp
     ((hA.mul hB).sub (hB.mul hA))).const_mul _
 
 /-- A unitary group gives uniform scalar commutator bounds without any continuity assumption. -/
 theorem norm_commutatorSusceptibility_le
-    (expectation : NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H) (t s : ℝ) :
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (A B : H →L[ℂ] H) (t s : ℝ) :
     ‖commutatorSusceptibility U hbar expectation A B t s‖ ≤
-      ‖Complex.I / (hbar : ℂ)‖ * ‖expectation.toContinuousLinearMap‖ *
+      ‖Complex.I / (hbar : ℂ)‖ * ‖expectation‖ *
         (2 * ‖A‖ * ‖B‖) := by
   rw [commutatorSusceptibility, norm_mul, mul_assoc]
   exact mul_le_mul_of_nonneg_left
-    (expectation.toContinuousLinearMap.le_opNorm_of_le (norm_lie_heisenbergEvolution_le U A B t s))
+    (expectation.le_opNorm_of_le (norm_lie_heisenbergEvolution_le U A B t s))
     (norm_nonneg _)
 
 /-- The retarded susceptibility is the commutator susceptibility in the causal region and zero
 when the source time lies after the observation time. -/
 noncomputable def retardedSusceptibility
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (A B : H →L[ℂ] H) (t s : ℝ) : ℂ :=
   if s ≤ t then commutatorSusceptibility U hbar expectation A B t s else 0
 
 @[simp]
 theorem retardedSusceptibility_eq_commutatorSusceptibility_of_le
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (A B : H →L[ℂ] H) {t s : ℝ} (h : s ≤ t) :
     retardedSusceptibility U hbar expectation A B t s =
       commutatorSusceptibility U hbar expectation A B t s := by
@@ -107,7 +107,7 @@ theorem retardedSusceptibility_eq_commutatorSusceptibility_of_le
 commutator variation of a fixed observable, with an arbitrary source factor.
 The sign corresponds to a Hamiltonian perturbation `-f B`. -/
 theorem retardedSusceptibility_sameTime_eq_commutatorVariation
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (D B : H →L[ℂ] H) (factor : ℂ) (t : ℝ) :
     expectation (heisenbergEvolution U t
       (factor • ((Complex.I / (hbar : ℂ)) • ⁅-B, D⁆))) =
@@ -116,16 +116,16 @@ theorem retardedSusceptibility_sameTime_eq_commutatorVariation
     U hbar expectation D B (le_refl t), commutatorSusceptibility,
     lie_heisenbergEvolution_eq_relativeTime, sub_self, heisenbergEvolution_zero]
   let L := (heisenbergEvolution U t).toAlgEquiv.toLinearEquiv
-  change expectation.toContinuousLinearMap
+  change expectation
     (L (factor • ((Complex.I / (hbar : ℂ)) • ⁅D, B⁆))) =
       factor * ((Complex.I / (hbar : ℂ)) *
-        expectation.toContinuousLinearMap (L ⁅D, B⁆))
+        expectation (L ⁅D, B⁆))
   simp only [map_smul, smul_eq_mul]
 
 /-- The retarded susceptibility has causal support: it vanishes when `t < s`. -/
 @[simp]
 theorem retardedSusceptibility_eq_zero_of_lt
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (A B : H →L[ℂ] H) {t s : ℝ} (h : t < s) :
     retardedSusceptibility U hbar expectation A B t s = 0 := by
   simp [retardedSusceptibility, not_le.mpr h]
@@ -133,7 +133,7 @@ theorem retardedSusceptibility_eq_zero_of_lt
 /-- A stationary expectation reduces the two-time commutator susceptibility to a function of the
 time difference. -/
 theorem commutatorSusceptibility_eq_timeDifference_of_stationary
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hstationary : IsStationary U expectation)
     (A B : H →L[ℂ] H) (t s : ℝ) :
     commutatorSusceptibility U hbar expectation A B t s =
@@ -144,7 +144,7 @@ theorem commutatorSusceptibility_eq_timeDifference_of_stationary
 /-- Under stationarity, the retarded kernel is the causal extension of a one-time-difference
 susceptibility. -/
 theorem retardedSusceptibility_eq_timeDifference_of_stationary
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hstationary : IsStationary U expectation)
     (A B : H →L[ℂ] H) (t s : ℝ) :
     retardedSusceptibility U hbar expectation A B t s =
@@ -154,7 +154,7 @@ theorem retardedSusceptibility_eq_timeDifference_of_stationary
 
 /-- The retarded response kernel is complex-bilinear in the measured and source operators. -/
 noncomputable def retardedSusceptibilityBilinearMap
-    (expectation : NormalizedFunctional (H →L[ℂ] H)) (t s : ℝ) :
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (t s : ℝ) :
     (H →L[ℂ] H) →ₗ[ℂ] (H →L[ℂ] H) →ₗ[ℂ] ℂ := by
   refine LinearMap.mk₂ ℂ (fun A B => retardedSusceptibility U hbar expectation A B t s)
     ?_ ?_ ?_ ?_

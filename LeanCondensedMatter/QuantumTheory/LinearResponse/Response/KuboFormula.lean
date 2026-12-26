@@ -18,7 +18,7 @@ For the bounded time-dependent perturbation convention
 
 `H_λ(t) = H₀ + λ V(t)`,
 
-this module derives the perturbed expectation from an ordinary normalized expectation `ω`. The
+this module derives the perturbed expectation from a continuous complex-linear functional `ω`. The
 interaction-picture observable evolution defines the pullback functional
 
 `ω_{λ,t}(A) = ω(U_{I,λ}(t)† A_I(t) U_{I,λ}(t))`.
@@ -49,9 +49,7 @@ finite-time hypotheses are this library's explicit specialization. The unperturb
 an arbitrary supplied unitary group; the generator need not be bounded. The derivative is with
 respect to coupling at fixed observation time, not an operator-norm time derivative of that group.
 
-The finite-coupling pullback is kept as a continuous linear functional rather than bundled as a
-`NormalizedFunctional`: normalization would require full unitarity of the Dyson propagator, which
-is a separate theorem.
+The unitary evolution theorem proves that this pullback preserves normalization.
 
 For Stone dynamics, these theorems evaluate the defined interaction-picture Dyson perturbation
 under their explicit norm-bound and integrability hypotheses. They do not identify its full
@@ -100,15 +98,15 @@ theorem timeDependentPerturbedObservableMap_apply
 /-- The perturbed expectation functional derived from the ordinary expectation by pullback along
 `A ↦ U_I† A_I U_I`. -/
 noncomputable def timeDependentPerturbedExpectationFunctional
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (V : ℝ → (H →L[ℂ] H)) (lam t : ℝ) :
     (H →L[ℂ] H) →L[ℂ] ℂ :=
-  expectation.toContinuousLinearMap.comp
+  expectation.comp
     (timeDependentPerturbedObservableMap U hbar V lam t)
 
 @[simp]
 theorem timeDependentPerturbedExpectationFunctional_apply
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (V : ℝ → (H →L[ℂ] H)) (A : H →L[ℂ] H)
     (lam t : ℝ) :
     timeDependentPerturbedExpectationFunctional U hbar expectation V lam t A =
@@ -125,7 +123,7 @@ theorem timeDependentPerturbedObservable_zero_coupling
 /-- For a stationary ordinary expectation, the zero-coupling pullback is exactly the original
 expectation. -/
 theorem timeDependentPerturbedExpectationFunctional_zero_coupling_apply_of_stationary
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hstationary : IsStationary U expectation)
     (V : ℝ → (H →L[ℂ] H)) (A : H →L[ℂ] H) (t : ℝ) :
     timeDependentPerturbedExpectationFunctional U hbar expectation V 0 t A =
@@ -171,7 +169,7 @@ private theorem firstVariation_eq_commutator_add
 /-- Hermiticity of the perturbation gives the commutator response plus the explicit derivative
 of the measured observable. -/
 theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
     (hVself : ∀ᵐ s ∂MeasureTheory.volume, s ∈ Ioc 0 t → IsSelfAdjoint (V s))
     {A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H} (hA : HasDerivAt A A' 0) (hM : 0 ≤ M)
@@ -186,7 +184,7 @@ theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bou
           timeDependentPropagatorFirstVariation U hbar V t⁆ +
         expectation (heisenbergEvolution U t A'))
       0 := by
-  have h := (expectation.toContinuousLinearMap.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0
+  have h := (expectation.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0
     (hasDerivAt_timeDependentPerturbedObservable_zero_of_bound U hbar hA hM hV ht)
   -- The restricted scalar action and the ambient real module instance need not
   -- be definitionally equal in HasDerivAt; compare their difference quotients.
@@ -200,7 +198,7 @@ theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bou
 /-- The commutator with the first propagator variation is the interval integral of the
 instantaneous commutator response. -/
 theorem expectation_commutator_firstVariation_eq_integral
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (V : ℝ → (H →L[ℂ] H)) (A : H →L[ℂ] H) (t : ℝ)
     (hInt : IntervalIntegrable
       (timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t) :
@@ -213,7 +211,7 @@ theorem expectation_commutator_firstVariation_eq_integral
             ⁅heisenbergEvolution U t A,
               timeDependentInteractionPerturbation U V s⁆ := by
   let L : (H →L[ℂ] H) →L[ℂ] ℂ :=
-    expectation.toContinuousLinearMap.comp
+    expectation.comp
       (ContinuousLinearMap.commutator ℂ (H →L[ℂ] H) (heisenbergEvolution U t A))
   change L (timeDependentPropagatorFirstVariation U hbar V t) =
     (-(Complex.I / (hbar : ℂ))) • ∫ s in (0 : ℝ)..t, L (timeDependentInteractionPerturbation U V s)
@@ -223,7 +221,7 @@ theorem expectation_commutator_firstVariation_eq_integral
 arbitrary differentiable measured observable. The contact is its explicit first derivative,
 not an independent response assumption. -/
 theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_kubo
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
     (hVself : ∀ᵐ s ∂MeasureTheory.volume, s ∈ Ioc 0 t → IsSelfAdjoint (V s))
     {A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H} (hA : HasDerivAt A A' 0) (hM : 0 ≤ M)

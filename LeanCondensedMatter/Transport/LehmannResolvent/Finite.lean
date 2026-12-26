@@ -95,7 +95,7 @@ theorem adiabaticFrequencyDomainSusceptibility_eq_finiteLehmannResolventSum
     (measured source : H →L[ℂ] H)
     (omega eta : ℝ) (heta : 0 < eta) :
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
-        (eigenbasisNormalizedFunctional system data)
+        ((eigenbasisDensityOperator system data).expectation)
         measured source omega eta =
       finiteLehmannResolventSum system data measured source omega eta := by
   rw [adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum
@@ -112,14 +112,14 @@ noncomputable def finiteLehmannResolventResponse
     (omega eta : ℝ) : ℂ :=
   finiteLehmannResolventSum
       system data channel.measured channel.source omega eta +
-    eigenbasisNormalizedFunctional system data channel.observableVariation
+    (eigenbasisDensityOperator system data).expectation channel.observableVariation
 
 /-- The infinite-time channel response is the retarded sum plus contact at fixed `η > 0`. -/
 theorem infiniteTimeAdiabaticResponse_eq_lehmannResolvent
     (channel : ResponseChannel H)
     (omega eta : ℝ) (heta : 0 < eta) :
     channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
-        (eigenbasisNormalizedFunctional system data) omega eta =
+        ((eigenbasisDensityOperator system data).expectation) omega eta =
       finiteLehmannResolventResponse system data channel omega eta := by
   rw [ResponseChannel.infiniteTimeAdiabaticResponse, finiteLehmannResolventResponse,
     infiniteTimeAdiabaticTransform_commutator_eq_susceptibility,

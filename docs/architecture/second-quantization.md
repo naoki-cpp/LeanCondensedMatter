@@ -22,7 +22,7 @@ Mathlib's `TensorAlgebra ℂ V` before imposing exchange relations. Applying
 ### Current linear-response interface
 
 The shared theory in `QuantumTheory.LinearResponse` takes a one-parameter unitary group,
-a normalized continuous functional, and bounded measured/source operators. It imposes
+a continuous linear functional, and bounded measured/source operators. It imposes
 neither H = dΓ(h) nor an equilibrium state. An interacting reference system can use this
 interface when it supplies the required dynamics, state realization, and analytic hypotheses;
 this is not a construction of arbitrary interacting Fock dynamics.
@@ -33,9 +33,7 @@ self-adjoint generator. It still acts on bounded observables: allowing an unboun
 generator does not make the measured observable, current, or perturbation unbounded.
 The Stone generator must incorporate the chosen physical time scaling explicitly.
 
-`Math.FunctionalAnalysis.NormalizedFunctional` defines `NormalizedFunctional` as a continuous complex-linear functional
-on a normed space with a distinguished unit with value one on the identity; positivity is not a field of this minimal
-interface. `DensityOperator` realizations provide physical expectations separately.
+Response formulas accept continuous complex-linear functionals. Density operators provide normalized expectations.
 `Response.Channel` stores bounded measured, source, and explicit observable-variation operators,
 so contact contributions are part of the response data rather than silently omitted.
 `Perturbation.TimeDependent` derives the interaction-picture response from bounded perturbations;
@@ -59,7 +57,6 @@ for the current group-based response scope and its remaining conditions.
 Implementation anchors:
 
 - [reference group and bounded Hamiltonian realization](../../LeanCondensedMatter/QuantumTheory/Dynamics/Free.lean);
-- [normalized functional](../../LeanCondensedMatter/Math/FunctionalAnalysis/NormalizedFunctional.lean);
 - [bounded response channel](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/Channel.lean);
 - [bounded time-dependent perturbation](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/TimeDependent.lean);
 - [finite-Fock one-electron reduction](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/OneParticleResponse.lean).

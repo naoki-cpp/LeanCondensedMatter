@@ -133,7 +133,7 @@ theorem integral_peierlsThermalTrace_eq_channelResponse
     let ν := 2 * Real.pi * (n : ℝ) / β
     peierlsThermalResponse b geometry measured source K ε β μ q system.hbar n g lam =
       channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
-        (eigenbasisNormalizedFunctional system data) 0 (ν / system.hbar) := by
+        ((eigenbasisDensityOperator system data).expectation) 0 (ν / system.hbar) := by
   let _ := Fintype.ofFinite ι
   dsimp only
   rw [peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode
@@ -171,7 +171,7 @@ theorem finiteTime_peierlsResponse_add_shiftedTail_eq_peierlsThermalResponse
     let channel := peierlsResponseChannel b geometry measured source K system.hbar q
     let U := freePropagatorGroup system
     let η := (2 * Real.pi * (n : ℝ) / β) / system.hbar
-    let state := eigenbasisNormalizedFunctional system data
+    let state := (eigenbasisDensityOperator system data).expectation
     channel.finiteTimeAdiabaticResponse U system.hbar state 0 η T +
       adiabaticFrequencyPhase 0 η T *
         ResponseChannel.infiniteTimeAdiabaticResponse
@@ -183,7 +183,7 @@ theorem finiteTime_peierlsResponse_add_shiftedTail_eq_peierlsThermalResponse
     dsimp only [η]
     exact div_pos (by positivity) system.hbar_pos
   exact (channel.finiteTimeAdiabaticResponse_add_shiftedTail system state
-    (isStationary_eigenbasisNormalizedFunctional system data) 0 η hη hT).trans
+    (isStationary_eigenbasisDensityOperator system data) 0 η hη hT).trans
     (integral_peierlsThermalTrace_eq_channelResponse b geometry measured source K ε β μ q hβ n hn
       g lam system hK hH data hp).symm
 
@@ -563,7 +563,7 @@ theorem finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable
     (hh : many.hbar = one.hbar) :
     QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential vol ω η
       ((peierlsResponseChannel b geometry measured source K one.hbar q).infiniteTimeAdiabaticResponse
-        (freePropagatorGroup many) many.hbar (finiteGrandCanonicalGibbsDensityOperator ε β μ).toNormalizedFunctional ω η) =
+        (freePropagatorGroup many) many.hbar (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation ω η) =
     QuantumTheory.Transport.finiteConductivityTableValue vol one.hbar ω η
       (freePeierlsConductivityTable b geometry measured source K ε β μ q one.hbar) := by
   let U := peierlsEnergyCoordinates b
@@ -615,7 +615,7 @@ theorem tendsto_finiteWeightedSum_freePeierlsConductivity_sub_bastin
         (ResponseChannel.infiniteTimeAdiabaticResponse
           (peierlsResponseChannel (b s) geometry measured source (K s) (one s).hbar q)
           (freePropagatorGroup (many s)) (many s).hbar
-          (finiteGrandCanonicalGibbsDensityOperator (ε s) β μ).toNormalizedFunctional 0 (η x))).re -
+          (finiteGrandCanonicalGibbsDensityOperator (ε s) β μ).expectation 0 (η x))).re -
         bastinStredaTraceConductivityPrefactor (one s).hbar / vol.volume *
           (regularizedTracedBastinEnergyIntegral (one s).hamiltonian.1
             (j s measured) (j s source) (Γ x) lower upper
@@ -680,7 +680,7 @@ theorem tendsto_freePeierlsConductivity_re_zero
       (QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential vol 0 η
         ((peierlsResponseChannel b geometry measured source K one.hbar q).infiniteTimeAdiabaticResponse
           (freePropagatorGroup many) many.hbar
-          (finiteGrandCanonicalGibbsDensityOperator ε β μ).toNormalizedFunctional 0 η)).re)
+          (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation 0 η)).re)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
   classical
   let T := freePeierlsConductivityTable b geometry measured source K ε β μ q one.hbar
@@ -826,7 +826,7 @@ theorem finiteWeightedSum_peierlsThermalResponse_eq_channelResponse
       peierlsThermalResponse (b ω) geometry measured source (K ω) (ε ω) β μ q hbar n (g ω) lam) =
       LinearMap.finiteWeightedSum weight (fun ω =>
         (channel ω).infiniteTimeAdiabaticResponse (freePropagatorGroup (system ω)) hbar
-          (eigenbasisNormalizedFunctional (system ω) (data ω)) 0 (ν / hbar)) := by
+          ((eigenbasisDensityOperator (system ω) (data ω)).expectation) 0 (ν / hbar)) := by
   dsimp only
   apply congrArg (LinearMap.finiteWeightedSum weight (E := ℂ))
   funext ω

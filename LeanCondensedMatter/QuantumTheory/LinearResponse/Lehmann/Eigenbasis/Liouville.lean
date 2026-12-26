@@ -97,10 +97,10 @@ theorem ResponseChannel.liouvilleResponse_eq_finiteComplexEnergyResponse
     (system : BoundedFreeSystem H) (data : EnergyEigenbasisLehmannData system ι)
     {z : ℂ} (hz : z.im ≠ 0) :
     channel.liouvilleResponse system.hamiltonian.1
-        (eigenbasisNormalizedFunctional system data).toContinuousLinearMap z =
+        ((eigenbasisDensityOperator system data).expectation) z =
       channel.finiteComplexEnergyResponse system data z := by
   let X := Ring.inverse (liouvilleShift system.hamiltonian.1 z) channel.source
-  let ω := eigenbasisNormalizedFunctional system data
+  let ω := (eigenbasisDensityOperator system data).expectation
   let A := channel.measured
   change ω (X * A - A * X) + ω channel.observableVariation = _
   simp only [ResponseChannel.finiteComplexEnergyResponse, map_sub]
@@ -126,9 +126,9 @@ theorem ResponseChannel.infiniteTimeAdiabaticResponse_eq_liouvilleResponse
     (system : BoundedFreeSystem H) (data : EnergyEigenbasisLehmannData system ι)
     (ω η : ℝ) (hη : 0 < η) :
     channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
-        (eigenbasisNormalizedFunctional system data) ω η =
+        ((eigenbasisDensityOperator system data).expectation) ω η =
       channel.liouvilleResponse system.hamiltonian.1
-        (eigenbasisNormalizedFunctional system data).toContinuousLinearMap
+        ((eigenbasisDensityOperator system data).expectation)
         ((system.hbar : ℂ) * (ω : ℂ) + Complex.I * ((system.hbar : ℂ) * (η : ℂ))) := by
   letI := Fintype.ofFinite ι
   rw [channel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse system data ω η hη,

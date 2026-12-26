@@ -37,7 +37,7 @@ dipole, with velocity given by the Heisenberg derivative of position. See Shi et
 (https://arxiv.org/abs/2407.00517), Eqs. (3)–(5). No local source-free representation
 is assumed or derived. The identity does not include contact variation. -/
 theorem retardedSusceptibility_dipoleDerivative_eq_transport_add_sourceMoment
-    (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H)
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (source : H →L[ℂ] H)
     (h X m : A) (t s : ℝ) :
     retardedSusceptibility U hbar expectation
       (realize (QuantumTheory.ConservationLaw.dipoleDerivative hbar h X m)) source t s =
@@ -53,7 +53,7 @@ theorem retardedSusceptibility_dipoleDerivative_eq_transport_add_sourceMoment
 
 /-- Retarded response of a realized flux, linear in the test object. -/
 def fluxRetardedResponse
-    (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H)
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (source : H →L[ℂ] H)
     (Φ : Test →ₗ[ℂ] A) (t s : ℝ) : Test →ₗ[ℂ] ℂ :=
   ((retardedSusceptibilityBilinearMap U hbar expectation t s).flip source).comp
     (realize.comp Φ)
@@ -61,7 +61,7 @@ def fluxRetardedResponse
 /-- On exact differentials the retarded flux response splits into symmetric and correction
 contributions for any linear realization of the current. -/
 theorem fluxRetardedResponse_eq_symmetrized_add_correction
-    (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H)
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (source : H →L[ℂ] H)
     (d : Test →ₗ[ℂ] OneForm) (Φ : Test →ₗ[ℂ] A)
     (velocity m : A) (N : OneForm →ₗ[ℂ] A)
     (hΦ : Φ = (_root_.ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N).comp d)
@@ -78,7 +78,7 @@ theorem fluxRetardedResponse_eq_symmetrized_add_correction
 /-- Commutation on exact differentials removes the nesting correction, not the torque
 dipole (Go et al., https://arxiv.org/abs/2407.00517, Eq. (5) and text after Eq. (12)). -/
 theorem fluxRetardedResponse_eq_symmetrized_of_commutes
-    (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H)
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (source : H →L[ℂ] H)
     (d : Test →ₗ[ℂ] OneForm) (Φ : Test →ₗ[ℂ] A)
     (velocity m : A) (N : OneForm →ₗ[ℂ] A)
     (hΦ : Φ = (_root_.ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N).comp d)
@@ -93,7 +93,7 @@ theorem fluxRetardedResponse_eq_symmetrized_of_commutes
 
 /-- Scalar transported quantities have no localization-correction response. -/
 theorem fluxRetardedResponse_eq_symmetrized_smul_one
-    (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H)
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (source : H →L[ℂ] H)
     (d : Test →ₗ[ℂ] OneForm) (Φ : Test →ₗ[ℂ] A)
     (velocity : A) (N : OneForm →ₗ[ℂ] A) (q : ℂ)
     (hΦ : Φ = (_root_.ConservationLaw.nestedSymmetrizedCurrentFlux velocity (q • 1) N).comp d)

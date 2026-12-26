@@ -156,7 +156,7 @@ theorem exists_stationary_fock_response :
     let channel := finiteRashbaMomentumSpinChargeChannel h p 1
       (SpinHalf.cartesianBasisVector .z) 1 0 1 0
     ∃ ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ (SpinfulMode (Fin 2))) 1),
-      let ρ := (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedFunctional
+      let ρ := (QuantumTheory.pure (oneParticleFockState ψ)).expectation
       ψ.1 = ((1 + Complex.I)/2) • Common.finiteHilbertBasisState (toLex ((1,0) : Fin 2 × Fin 2)) +
         (-((1 + Complex.I)/2)) • Common.finiteHilbertBasisState (toLex ((1,1) : Fin 2 × Fin 2)) ∧
       IsStationary (freePropagatorGroup many) ρ ∧
@@ -170,7 +170,7 @@ theorem exists_stationary_fock_response :
   intro p h many channel
   let ψ : ↥(Metric.sphere (0 : H) 1) := ⟨data.basis (1,0), by
     simpa only [Metric.mem_sphere, dist_zero_right] using data.basis.orthonormal.1 (1,0)⟩
-  let ρ := (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedFunctional
+  let ρ := (QuantumTheory.pure (oneParticleFockState ψ)).expectation
   have resp (ω η : ℝ) (hη : 0 < η) := finiteRashbaMomentum_response_of_occupied_eigenbasis
     params sample 1 (by norm_num) data (1,0) (by
       change (if ((1,0):Ix) = (1,0) then (1:ℝ) else 0) = 1

@@ -47,10 +47,10 @@ and mention an identifier only when the implementation matters.
 
 ## Naming rules
 
-- `NormalizedFunctional` requires only continuity, complex linearity and `f(1) = 1`; it need not be positive. See Bratteli and Robinson, *Operator Algebras and Quantum Statistical Mechanics 1*, §2.3, for the additional positivity condition on states.
+- Normalization means `f(1) = 1`. See Bratteli and Robinson, *Operator Algebras and Quantum Statistical Mechanics 1*, §2.3, for the additional positivity condition on states.
 - Reserve “state” and physical expectation values for positive normalized functionals or density
   operators with the required proofs. A response formula may use a variable called `expectation`
-  of type `NormalizedFunctional` when only linearity, continuity and unit normalization are needed;
+  of type `(H →L[ℂ] H) →L[ℂ] ℂ` when only continuity and linearity are needed;
   this does not assert positivity or norm-one normalization. Mathlib's
   `ContinuousLinearMap.monotone_iff_opNorm_eq_map_one` supplies the C*-algebra positivity
   characterization under its stronger hypotheses (see

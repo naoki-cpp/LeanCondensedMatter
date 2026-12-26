@@ -130,7 +130,7 @@ theorem correlation_reverse (m : M) (t : ℝ)
     star_mul, hB.star_eq, ← map_star, hA.star_eq, mul_comm _ c]
   congr 1
   exact IsStationary.expectation_mul_heisenbergEvolution_neg U
-    (isStationary_toNormalizedFunctional_of_commute_hamiltonian
+    (isStationary_expectation_of_commute_hamiltonian
       (data.system (data.reverse m)) (data.density (data.reverse m))
       (data.density_stationary (data.reverse m))) B' A' t
 
@@ -165,17 +165,17 @@ theorem observable_commutator_reverse (m : M) (i j : d) (t : ℝ) :
 theorem commutatorSusceptibility_reverse (m : M) (i j : d) (t : ℝ) :
     commutatorSusceptibility
       (freePropagatorGroup (data.system m)) (data.system m).hbar
-      (data.density m).toNormalizedFunctional
+      (data.density m).expectation
       (data.observable m i).1 (data.observable m j).1 t 0 =
     ((data.parity i * data.parity j : ℝ) : ℂ) *
       commutatorSusceptibility
         (freePropagatorGroup (data.system (data.reverse m)))
         (data.system (data.reverse m)).hbar
-        (data.density (data.reverse m)).toNormalizedFunctional
+        (data.density (data.reverse m)).expectation
         (data.observable (data.reverse m) j).1
         (data.observable (data.reverse m) i).1 t 0 := by
   simp only [commutatorSusceptibility, heisenbergEvolution_zero,
-    LieRing.of_associative_ring_bracket, DensityOperator.toNormalizedFunctional_apply]
+    LieRing.of_associative_ring_bracket]
   rw [data.system_hbar m, data.system_hbar (data.reverse m),
     data.observable_commutator_reverse m i j t, mul_left_comm]
 
@@ -185,13 +185,13 @@ theorem adiabaticFrequencyDomainSusceptibility_reverse
     (m : M) (i j : d) (ω η : ℝ) :
     adiabaticFrequencyDomainSusceptibility
       (freePropagatorGroup (data.system m)) (data.system m).hbar
-      (data.density m).toNormalizedFunctional
+      (data.density m).expectation
       (data.observable m i).1 (data.observable m j).1 ω η =
     ((data.parity i * data.parity j : ℝ) : ℂ) *
       adiabaticFrequencyDomainSusceptibility
         (freePropagatorGroup (data.system (data.reverse m)))
         (data.system (data.reverse m)).hbar
-        (data.density (data.reverse m)).toNormalizedFunctional
+        (data.density (data.reverse m)).expectation
         (data.observable (data.reverse m) j).1 (data.observable (data.reverse m) i).1 ω η := by
   unfold adiabaticFrequencyDomainSusceptibility
   rw [← integral_const_mul]

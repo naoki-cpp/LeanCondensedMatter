@@ -43,7 +43,7 @@ theorem finiteRashbaMomentum_response_of_occupied_eigenbasis {ι : Type*} [Finty
     let ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Mode) 1) :=
       ⟨data.basis occupied, by simpa only [Metric.mem_sphere, dist_zero_right] using
         data.basis.orthonormal.1 occupied⟩
-    let ρ := (QuantumTheory.pure (H := Fock) (oneParticleFockState ψ)).toNormalizedFunctional
+    let ρ := (QuantumTheory.pure (H := Fock) (oneParticleFockState ψ)).expectation
     let J := ConservationLaw.conventionalCurrent (finiteRashbaMomentumVelocity params momentum measured)
       (spinOneBodyLinear spinScale component)
     let B := (q : ℂ) • finiteRashbaMomentumVelocity params momentum source
@@ -85,7 +85,7 @@ theorem finiteRashbaMomentum_singleOccupied_response
     let ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Mode) 1) :=
       ⟨data.basis occupied, by simpa only [Metric.mem_sphere, dist_zero_right] using
         data.basis.orthonormal.1 occupied⟩
-    let ρ := (QuantumTheory.pure (H := Fock) (oneParticleFockState ψ)).toNormalizedFunctional
+    let ρ := (QuantumTheory.pure (H := Fock) (oneParticleFockState ψ)).expectation
     let J := ConservationLaw.conventionalCurrent (finiteRashbaMomentumVelocity params momentum measured)
       (spinOneBodyLinear spinScale component)
     let B := (q : ℂ) • finiteRashbaMomentumVelocity params momentum source

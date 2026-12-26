@@ -86,15 +86,6 @@ private def boundaryRules : Array BoundaryRule := #[
     forbiddenModulePrefixes := #[]
   },
   {
-    id := "normalized functional layering"
-    modulePrefixes := #[`LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional]
-    forbiddenConstants := #[]
-    forbiddenModulePrefixes := #[
-      `LeanCondensedMatter.Math.Analysis.Dyson,
-      `LeanCondensedMatter.QuantumTheory,
-    ]
-  },
-  {
     id := "density diagonal formula layering"
     modulePrefixes := #[`LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal]
     forbiddenConstants := #[]

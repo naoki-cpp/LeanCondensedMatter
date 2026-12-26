@@ -56,7 +56,7 @@ theorem peierlsThermalResponse_positiveMatsubara_highFrequency
     let table := finiteLehmannTableOfEigenbasis system data channel.measured channel.source
     let ν := 2 * Real.pi * (n : ℝ) / β
     let z := Complex.I * (ν : ℂ)
-    let ϕ := eigenbasisNormalizedFunctional system data
+    let ϕ := (eigenbasisDensityOperator system data).expectation
     let Δ := peierlsThermalResponse b geometry measured source K ε β μ q system.hbar n g lam -
       ϕ channel.observableVariation
     ‖Δ‖ ≤ (∑ mn : ι × ι, ‖table.transitionNumerator mn.1 mn.2‖) / ν ∧
@@ -78,7 +78,7 @@ theorem peierlsThermalResponse_positiveMatsubara_highFrequency
   rw [hΔ, ← hz]
   refine ⟨norm_finiteLehmannTableComplexEnergyResponse_le table hzpos, ?_⟩
   change ‖z * finiteLehmannTableComplexEnergyResponse table z -
-    eigenbasisNormalizedFunctional system data
+    (eigenbasisDensityOperator system data).expectation
       (channel.source * channel.measured - channel.measured * channel.source)‖ ≤ _
   rw [← sum_transitionNumerator_eq_eigenbasisExpectation_reverse_commutator]
   exact norm_mul_finiteLehmannTableComplexEnergyResponse_sub_sum_le table hzpos

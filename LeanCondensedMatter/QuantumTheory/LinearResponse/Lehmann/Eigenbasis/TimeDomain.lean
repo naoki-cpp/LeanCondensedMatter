@@ -57,7 +57,7 @@ theorem commutatorSusceptibility_eigenbasis_eq_timeDomainSeries
     (data : EnergyEigenbasisLehmannData system ι)
     (A B : H →L[ℂ] H) (τ : ℝ) :
     commutatorSusceptibility (freePropagatorGroup system) system.hbar
-        (eigenbasisNormalizedFunctional system data) A B τ 0 =
+        ((eigenbasisDensityOperator system data).expectation) A B τ 0 =
       eigenbasisTimeDomainSeries system data A B τ := by
   rw [commutatorSusceptibility]
   simp only [heisenbergEvolution_zero, LieRing.of_associative_ring_bracket]
@@ -96,10 +96,10 @@ theorem retardedSusceptibility_eigenbasis_eq_timeDomainSeries_of_le
     (data : EnergyEigenbasisLehmannData system ι)
     (A B : H →L[ℂ] H) {t s : ℝ} (hst : s ≤ t) :
     retardedSusceptibility (freePropagatorGroup system) system.hbar
-        (eigenbasisNormalizedFunctional system data) A B t s =
+        ((eigenbasisDensityOperator system data).expectation) A B t s =
       eigenbasisTimeDomainSeries system data A B (t - s) := by
   rw [retardedSusceptibility_eq_timeDifference_of_stationary _ _ _
-      (isStationary_eigenbasisNormalizedFunctional system data),
+      (isStationary_eigenbasisDensityOperator system data),
     retardedSusceptibility_eq_commutatorSusceptibility_of_le _ _ _ _ _ (sub_nonneg.mpr hst)]
   exact commutatorSusceptibility_eigenbasis_eq_timeDomainSeries system data A B (t - s)
 

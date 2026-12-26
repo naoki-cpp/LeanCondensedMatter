@@ -41,7 +41,7 @@ theorem isStationary_grandCanonicalGibbsDensityOperator
       (LinearPMap.stoneEvolutionUnitaryGroup
         (completedDiagonalOperator (fun n => (D n : ℂ)))
         (completedDiagonalOperator_isSelfAdjoint_of_star _ (fun n => by simp)))
-      (grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum).toNormalizedFunctional := by
+      (grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum).expectation := by
   intro t B
   letI : Nonempty Config := ⟨OccupationBasis.vacuum Mode⟩
   let E := grandCanonicalEnergy (Config := Config) ε μ
@@ -67,7 +67,7 @@ theorem adiabaticIntegrable_grandCanonicalGibbsDensityOperator
       (LinearPMap.stoneEvolutionUnitaryGroup
         (completedDiagonalOperator (fun n => (D n : ℂ)))
         (completedDiagonalOperator_isSelfAdjoint_of_star _ (fun n => by simp)))
-      hbar (grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum).toNormalizedFunctional
+      hbar (grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum).expectation
       A B ω η := by
   refine (adiabaticIntegrable_iff _ _ _ A B ω η).mpr ⟨hη, ?_⟩
   apply Continuous.aestronglyMeasurable
