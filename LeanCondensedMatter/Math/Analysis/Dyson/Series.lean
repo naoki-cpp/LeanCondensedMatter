@@ -146,48 +146,22 @@ theorem evolution_neg_neg (V : ℝ → A) (lam : ℂ) (τ : ℝ) :
   rw [← mul_pow]
   simp
 
-/-- The scalar exponential-series majorant `(M τ)ⁿ / n!`. -/
-noncomputable def majorant (M τ : ℝ) (n : ℕ) : ℝ :=
-  (n.factorial : ℝ)⁻¹ * (M * τ) ^ n
-
-@[simp]
-theorem majorant_zero (M τ : ℝ) : majorant M τ 0 = 1 := by
-  simp [majorant]
-
-/-- The Dyson majorant is nonnegative for nonnegative `M` and `τ`. -/
-theorem majorant_nonneg {M τ : ℝ} (hM : 0 ≤ M) (hτ : 0 ≤ τ) (n : ℕ) :
-    0 ≤ majorant M τ n := by
-  exact mul_nonneg (inv_nonneg.2 (Nat.cast_nonneg _))
-    (pow_nonneg (mul_nonneg hM hτ) n)
-
-/-- Integrating one more bounded interaction factor advances the factorial majorant by one order. -/
-theorem integral_mul_majorant (M τ : ℝ) (n : ℕ) :
-    ∫ σ in (0 : ℝ)..τ, M * majorant M σ n = majorant M τ (n + 1) := by
-  have hfun : (fun σ : ℝ => M * majorant M σ n) =
-      fun σ : ℝ => ((n.factorial : ℝ)⁻¹ * M ^ (n + 1)) * σ ^ n := by
-    funext σ
-    simp only [majorant, mul_pow]
-    ring
-  rw [hfun, intervalIntegral.integral_const_mul, integral_pow]
-  simp only [zero_pow (Nat.succ_ne_zero n), sub_zero, majorant,
-    Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one, mul_pow]
-  field_simp [Nat.factorial_ne_zero]
-
-/-- The scalar factorial majorant is summable for every real `M` and `τ`. -/
-theorem summable_majorant (M τ : ℝ) : Summable (majorant M τ) := by
-  refine (Real.summable_pow_div_factorial (M * τ)).congr ?_
-  intro n
-  simp [majorant, div_eq_mul_inv, mul_comm]
-
-/-- The factorial majorant is monotone in nonnegative time. -/
-theorem majorant_mono_time {M τ β : ℝ} (hM : 0 ≤ M)
-    (hτ : 0 ≤ τ) (hτβ : τ ≤ β) (n : ℕ) :
-    majorant M τ n ≤ majorant M β n := by
-  unfold majorant
-  gcongr
-
 end
 end Dyson
+
+/-- Integrating a scaled exponential-series term advances its degree by one. -/
+theorem intervalIntegral.integral_mul_pow_div_factorial (M τ : ℝ) (n : ℕ) :
+    ∫ σ in (0 : ℝ)..τ, M * ((M * σ) ^ n / n.factorial) =
+      (M * τ) ^ (n + 1) / (n + 1).factorial := by
+  have hfun : (fun σ : ℝ => M * ((M * σ) ^ n / n.factorial)) =
+      fun σ : ℝ => ((n.factorial : ℝ)⁻¹ * M ^ (n + 1)) * σ ^ n := by
+    funext σ
+    simp only [div_eq_mul_inv, mul_pow]
+    ring
+  rw [hfun, intervalIntegral.integral_const_mul, integral_pow]
+  simp only [zero_pow (Nat.succ_ne_zero n), sub_zero, div_eq_mul_inv,
+    Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one, mul_pow]
+  field_simp [Nat.factorial_ne_zero]
 
 /-! ## Bounds, convergence -/
 
@@ -204,27 +178,27 @@ generic Dyson coefficients on `[0, β]`. -/
 theorem norm_coeff_le_of_bound {V : ℝ → A} {β M : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M) (n : ℕ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
-    ‖coeff V n τ‖ ≤ majorant M τ n := by
+    ‖coeff V n τ‖ ≤ ((M * τ) ^ n / n.factorial) := by
   induction n generalizing τ with
   | zero => simpa using hOne
   | succ n ih =>
       rw [coeff_succ, norm_neg]
       calc
         ‖∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ‖ ≤
-            ∫ σ in (0 : ℝ)..τ, M * majorant M σ n := by
+            ∫ σ in (0 : ℝ)..τ, M * ((M * σ) ^ n / n.factorial) := by
           apply intervalIntegral.norm_integral_le_of_norm_le hτ.1
           · refine Filter.Eventually.of_forall fun σ hσ => ?_
             have hσβ : σ ∈ Icc (0 : ℝ) β := ⟨hσ.1.le, hσ.2.trans hτ.2⟩
             calc
               ‖V σ * coeff V n σ‖ ≤ ‖V σ‖ * ‖coeff V n σ‖ := norm_mul_le _ _
-              _ ≤ M * majorant M σ n :=
+              _ ≤ M * ((M * σ) ^ n / n.factorial) :=
                 mul_le_mul (h σ hσβ) (ih hσβ)
                   (norm_nonneg _) ((norm_nonneg _).trans (h σ hσβ))
-          · have hcont : Continuous (fun σ : ℝ => M * majorant M σ n) := by
-              unfold majorant
+          · have hcont : Continuous (fun σ : ℝ => M * ((M * σ) ^ n / n.factorial)) := by
               fun_prop
             exact hcont.intervalIntegrable 0 τ
-        _ = majorant M τ (n + 1) := integral_mul_majorant M τ n
+        _ = (M * τ) ^ (n + 1) / (n + 1).factorial :=
+          intervalIntegral.integral_mul_pow_div_factorial M τ n
 
 /-- The weighted `n`th coefficient is controlled by the factorial majorant with interaction bound
 `‖λ‖ M`. -/
@@ -232,16 +206,28 @@ theorem norm_term_le_of_bound {V : ℝ → A} {β M : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
     (lam : ℂ) (n : ℕ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
-    ‖term V lam τ n‖ ≤ majorant (‖lam‖ * M) τ n := by
+    ‖term V lam τ n‖ ≤ (‖lam‖ * M * τ) ^ n / n.factorial := by
   calc
     ‖term V lam τ n‖ = ‖lam‖ ^ n * ‖coeff V n τ‖ := by
       rw [term, norm_smul, norm_pow]
-    _ ≤ ‖lam‖ ^ n * majorant M τ n :=
+    _ ≤ ‖lam‖ ^ n * ((M * τ) ^ n / n.factorial) :=
       mul_le_mul_of_nonneg_left (norm_coeff_le_of_bound hOne h n hτ)
         (pow_nonneg (norm_nonneg lam) n)
-    _ = majorant (‖lam‖ * M) τ n := by
-      simp only [majorant]
-      ring_nf
+    _ = (‖lam‖ * M * τ) ^ n / n.factorial := by
+      ring
+
+/-- A uniform estimate for every time in the interval. -/
+theorem norm_term_le_uniform_of_bound {V : ℝ → A} {β M : ℝ}
+    (hOne : ‖(1 : A)‖ ≤ 1)
+    (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
+    (lam : ℂ) (n : ℕ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
+    ‖term V lam τ n‖ ≤ (‖lam‖ * M * β) ^ n / n.factorial := by
+  have hM := (norm_nonneg _).trans (h τ hτ)
+  have ht := hτ.1
+  refine (norm_term_le_of_bound hOne h lam n hτ).trans ?_
+  exact div_le_div_of_nonneg_right
+    (pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_left hτ.2 (by positivity)) n)
+    (Nat.cast_nonneg _)
 
 /-- Continuous interaction families have continuous generic Dyson coefficients. -/
 theorem continuous_coeff {V : ℝ → A} (hV : Continuous V) (n : ℕ) :
@@ -321,12 +307,8 @@ theorem hasSumUniformlyOn_evolution_of_bound {V : ℝ → A} {β M : ℝ}
   simpa only [evolution] using
     (HasSumUniformlyOn.of_norm_le_summable
       (f := fun n τ => term V lam τ n)
-      (u := majorant (‖lam‖ * M) β)
-      (summable_majorant (‖lam‖ * M) β)
-      (fun n τ hτ =>
-        (norm_term_le_of_bound hOne h lam n hτ).trans
-          (majorant_mono_time
-            (mul_nonneg (norm_nonneg lam) ((norm_nonneg _).trans (h τ hτ))) hτ.1 hτ.2 n)))
+      (Real.summable_pow_div_factorial (‖lam‖ * M * β))
+      (fun n τ hτ => norm_term_le_uniform_of_bound hOne h lam n hτ))
 
 /-- The defining series has sum `evolution` whenever the interaction is uniformly bounded. -/
 theorem hasSum_evolution_of_bound {V : ℝ → A} {β M : ℝ}

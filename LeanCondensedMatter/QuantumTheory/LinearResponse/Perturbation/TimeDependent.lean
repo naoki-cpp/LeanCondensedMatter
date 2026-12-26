@@ -102,7 +102,7 @@ theorem norm_timeDependentInteractionPropagator_sub_partialSum_le_of_bound
     ‖timeDependentInteractionPropagator U hbar V lam t -
         ∑ n ∈ Finset.range p, Dyson.term (timeDependentInteractionPerturbation U V)
           (timeDependentPhysicalDysonCoupling hbar lam) t n‖ ≤
-      ∑' n : ℕ, Dyson.majorant ((|lam| / |hbar|) * M) t (n + p) := by
+      ∑' n : ℕ, (|lam| / |hbar| * M * t) ^ (n + p) / (n + p).factorial := by
   simpa only [timeDependentInteractionPropagator, norm_timeDependentPhysicalDysonCoupling] using
     Dyson.norm_evolution_sub_partialSum_le_of_bound
       ContinuousLinearMap.norm_id_le hV
@@ -119,7 +119,7 @@ theorem norm_timeDependentInteractionPropagator_sub_partialSum_le_pow_mul_of_bou
     ‖timeDependentInteractionPropagator U hbar V lam t -
         ∑ n ∈ Finset.range p, Dyson.term (timeDependentInteractionPerturbation U V)
           (timeDependentPhysicalDysonCoupling hbar lam) t n‖ ≤
-      (|lam| / |hbar|) ^ p * ∑' n : ℕ, Dyson.majorant M t (n + p) := by
+      (|lam| / |hbar|) ^ p * ∑' n : ℕ, (M * t) ^ (n + p) / (n + p).factorial := by
   simpa only [timeDependentInteractionPropagator, norm_timeDependentPhysicalDysonCoupling] using
     Dyson.norm_evolution_sub_partialSum_le_pow_mul_of_bound
       ContinuousLinearMap.norm_id_le hV
