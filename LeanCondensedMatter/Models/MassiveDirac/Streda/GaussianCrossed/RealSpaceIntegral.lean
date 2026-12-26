@@ -380,15 +380,25 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
                 diagram v m probeEnergy broadening disorderStrength hbar pMax radius 0 1 -
               finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
                 diagram v m probeEnergy broadening disorderStrength hbar pMax radius 1 0) / 2) := by
-  let coefficients : ℝ → (ℤ →₀ ℂ) := fun radius =>
-    rotatedTensorXY
-      (finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
-        diagram v m probeEnergy broadening disorderStrength hbar pMax radius)
   unfold finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
-  simp_rw [hrotation, ← eval_rotatedTensorXY]
-  simpa only [Finsupp.fourierSum, AngularHarmonics.quadraticModes, coefficients, rotatedTensorXY, Finsupp.ofQuadratic_zero] using
-    (intervalIntegral_weighted_fourierSum {0, 1, -1, 2, -2} (by simp)
-      0 rMax (fun radius => (radius : ℂ)) (fun r k => coefficients r k))
+  rw [← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro radius _
+  let A : Matrix (Fin 2) (Fin 2) ℂ :=
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
+      diagram v m probeEnergy broadening disorderStrength hbar pMax radius
+  simp_rw [hrotation, intervalIntegral.integral_const_mul]
+  rw [mul_left_comm ((2 * Real.pi : ℝ) : ℂ)]
+  congr 1
+  have h := integral_rotation_conjugation A 0 1
+  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply] at h
+  convert h using 1
+  · apply intervalIntegral.integral_congr
+    intro angle _
+    simp [A]
+    ring
+  · simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.transpose_apply]
+    simp [A]
 
 /-- The regulated Gaussian X/Psi real-space integral reduces unconditionally to
 the antisymmetric radial source-pair tensor once the finite-broadening
