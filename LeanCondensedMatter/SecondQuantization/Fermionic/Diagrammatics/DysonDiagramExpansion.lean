@@ -29,7 +29,7 @@ noncomputable def orderedVacuumPairingEvaluation
     (legs : ∀ q, Leg q → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) {k : ℕ}
     (x : VertexDiagram.OrderedData Leg k) (σ : Fin k → ℝ) : ℂ :=
-  Common.orderedDataPairingEvaluation .fermion
+  Combinatorics.VertexDiagram.orderedDataPairingEvaluation (Statistics.fermion.zetaInt : ℂ)
     (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
     (grandCanonicalTimedFieldPairContraction ε β 0) x σ
 
@@ -69,7 +69,7 @@ theorem continuous_orderedVacuumPairingEvaluation
     (legs : ∀ q, Leg q → Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ)
     {k : ℕ} (x : VertexDiagram.OrderedData Leg k) :
     Continuous (orderedVacuumPairingEvaluation legs ε β x) := by
-  unfold orderedVacuumPairingEvaluation Common.orderedDataPairingEvaluation
+  unfold orderedVacuumPairingEvaluation Combinatorics.VertexDiagram.orderedDataPairingEvaluation
   exact continuous_grandCanonicalTimedFieldPairingEvaluation
     (X := Fin k → ℝ) (α := Lex (Σ i : Fin k, Leg (x.1 i)))
     ε β 0 x.2 (x.2.weight .fermion) (fun a => legs (x.1 a.1) a.2)
