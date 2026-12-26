@@ -60,7 +60,7 @@ theorem exteriorPartitionCoeff_eq_externalSubsetMomentSeries
           b.ExteriorAlgebra ((Fintype.equivFin π.parts).symm i).val).prod) S = _
   rw [hwedge, map_smul, Module.Basis.repr_self]
   rw [externalSubsetMomentSeries_eq_signedConnected ε β g labels times S hβ]
-  simp
+  simp [κ]
 
 /-- Rational coefficients for the finite exponential and logarithm act through
 the Dyson-series coefficient ring. -/
