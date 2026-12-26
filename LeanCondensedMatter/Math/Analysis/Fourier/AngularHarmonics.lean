@@ -165,16 +165,17 @@ theorem integral_rotation_conjugation (A : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fi
     have e : f t + f (t + Real.pi / 2) =
         ((Real.sin t : ℂ) ^ 2 + (Real.cos t : ℂ) ^ 2) * B i j := by
       fin_cases i <;> fin_cases j <;>
-        simp [f, R, B, Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two,
-          Real.cos_add, Real.sin_add] <;> ring
+        simp only [f, R, Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply,
+          Real.cos_add, Real.sin_add, Real.cos_pi_div_two, Real.sin_pi_div_two] <;>
+        simp [B, Matrix.trace_fin_two] <;> ring
     rw [e, h, one_mul]
   have shift : (∫ t in (0 : ℝ)..(2 * Real.pi), f (t + Real.pi / 2)) =
       ∫ t in (0 : ℝ)..(2 * Real.pi), f t := by
     rw [intervalIntegral.integral_comp_add_right, zero_add, add_comm (2 * Real.pi)]
     simpa only [zero_add] using hp.intervalIntegral_add_eq (Real.pi / 2) 0
+  have hc' : Continuous (fun t => f (t + Real.pi / 2)) := hc.comp (continuous_id.add continuous_const)
   have he := intervalIntegral.integral_add (hc.intervalIntegrable 0 (2 * Real.pi))
-    ((hc.comp (continuous_id.add continuous_const) :
-      Continuous (fun t => f (t + Real.pi / 2))).intervalIntegrable 0 (2 * Real.pi))
+    (hc'.intervalIntegrable 0 (2 * Real.pi))
   simp_rw [hpair, shift] at he
   rw [intervalIntegral.integral_const, sub_zero, Complex.real_smul] at he
   change (∫ t in (0 : ℝ)..(2 * Real.pi), f t) = ((2 * Real.pi : ℝ) : ℂ) * (B i j / 2)
