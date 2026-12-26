@@ -39,14 +39,15 @@ noncomputable def finiteCutoffMomentumPolarInverseFourier
           (Complex.I * (((dotProduct (polarPoint2D p θ) r / hbar : ℝ) : ℂ)))) * field p θ
 
 /-- Inverse Fourier integral of angular harmonic coefficients at an arbitrary polar
-position, reduced to the zeroth, first and second angular kernels. -/
+position, reduced mode by mode on any finite frequency set. -/
 theorem finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics
+    (s : Finset ℤ)
     (hbar pMax radius angle : ℝ) (coefficients : ℝ → (ℤ →₀ ℂ)) :
     finiteCutoffMomentumPolarInverseFourier hbar pMax
-        (fun p θ => (coefficients p).fourier₂ θ) (polarPoint2D radius angle) =
+        (fun p θ => (coefficients p).fourierSum s θ) (polarPoint2D radius angle) =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
-          (p : ℂ) * polarFourierQuadraticKernel (coefficients p) (p * radius / hbar) angle := by
+          (p : ℂ) * polarFourierSum s (coefficients p) (p * radius / hbar) angle := by
   unfold finiteCutoffMomentumPolarInverseFourier
   apply congrArg (((momentumMeasurePrefactor hbar : ℝ) : ℂ) * ·)
   apply intervalIntegral.integral_congr
@@ -61,8 +62,8 @@ theorem finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics
     push_cast
     ring_nf
   simp_rw [hphase]
-  exact integral_polarFourierRadialPhase_harmonicCoefficients_shifted (coefficients p)
-    (p * radius / hbar) p angle
+  simp only [mul_assoc, intervalIntegral.integral_const_mul,
+    integral_polarFourierRadialPhase_fourierSum]
 
 
 /-- Subtraction commutes with the finite polar Fourier integral for continuous symbols.

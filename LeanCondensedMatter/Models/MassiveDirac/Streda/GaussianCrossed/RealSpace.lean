@@ -511,7 +511,7 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEnt
   let retarded := finiteCutoffContinuumBornDysonRadialPauliData
     .retarded v m p probeEnergy broadening disorderStrength hbar pMax
   let harmonics := polarPauliInPlaneHarmonics advanced.scalar advanced.x advanced.z retarded.scalar retarded.x retarded.z coefficients
-  (p : ℂ) * polarFourierQuadraticKernel
+  (p : ℂ) * polarFourierSum AngularHarmonics.quadraticModes
     (harmonics.mapRange (Matrix.entryLinearMap ℂ ℂ i j) (map_zero (Matrix.entryLinearMap ℂ ℂ i j))) (p * radius / hbar) angle
 
 /-- The full-angle `K0/K1/K2` crossed-current Fourier integrand is
@@ -551,7 +551,7 @@ private theorem gaussianCrossedAngularCurrentEntryKernel_sourceRotation
     exact_mod_cast Real.cos_sq' angle
   simp only [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
-    polarFourierQuadraticKernel, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange,
+    polarFourierSum_quadratic, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange,
     Finsupp.mapRange_apply, Matrix.entryLinearMap_apply]
   generalize finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
     v m probeEnergy broadening disorderStrength hbar pMax = factor
@@ -651,20 +651,20 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
           finiteCutoffContinuumBornDysonGreenMatrix
             .retarded v m (p * Real.cos θ) (p * Real.sin θ)
             probeEnergy broadening disorderStrength hbar pMax) i j) =
-        fun p θ => (entryHarmonics i j p).fourier₂ θ := by
+        fun p θ => (entryHarmonics i j p).fourierSum AngularHarmonics.quadraticModes θ := by
     funext p θ
     rw [finiteCutoffContinuumBornDysonGreenMatrix_polar_eq,
       finiteCutoffContinuumBornDysonGreenMatrix_polar_eq,
       ← hvertex, polarPauliMatrix_inPlane_sandwich_eq_harmonics]
     simp [entryHarmonics, harmonics, advanced, retarded,
       finiteCutoffContinuumBornDysonRadialPauliData,
-      Finsupp.fourier₂_mapRange, Matrix.entryLinearMap_apply]
+      Finsupp.fourierSum_mapRange, Matrix.entryLinearMap_apply]
   rw [hfield]
   simpa [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,
     finiteCutoffContinuumBornDysonRadialPauliData,
     factor, coefficients, harmonics, entryHarmonics, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange, Finsupp.mapRange_apply,
     advanced, retarded] using
-    (finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics
+    (finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics AngularHarmonics.quadraticModes
       hbar pMax radius angle (entryHarmonics i j))
 
 
@@ -696,7 +696,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radia
   intro p _
   simp [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
-    polarFourierQuadraticKernel, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange,
+    polarFourierSum_quadratic, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange,
     Finsupp.mapRange_apply, Matrix.entryLinearMap_apply,
     Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, mul_add]
 

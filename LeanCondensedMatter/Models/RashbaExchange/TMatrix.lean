@@ -56,8 +56,8 @@ private theorem angular_dyson (H : HamiltonianParameters)
   let harmonics : (ℤ →₀ ℂ) :=
     Finsupp.ofQuadratic (d⁻¹ * a * (1 : PauliMatrix) i j + d⁻¹ * b * pauliZ i j)
       ![-(d⁻¹ * c * pauliY i j), 0] ![d⁻¹ * c * pauliX i j, 0]
-  refine Eq.trans ?_ (show (∫ θ in (0 : ℝ)..(2 * Real.pi), harmonics.fourier₂ θ) = _
-    from by simpa only [Complex.real_smul, harmonics, Finsupp.ofQuadratic_zero] using harmonics.integral_fourier₂)
+  refine Eq.trans ?_ (show (∫ θ in (0 : ℝ)..(2 * Real.pi), harmonics.fourierSum AngularHarmonics.quadraticModes θ) = _
+    from by simpa only [Complex.real_smul, harmonics, Finsupp.ofQuadratic_zero] using harmonics.integral_fourierSum_quadratic)
   apply intervalIntegral.integral_congr
   intro θ _
   dsimp only
@@ -80,7 +80,7 @@ private theorem angular_dyson (H : HamiltonianParameters)
   have hinv := pauliShiftMatrix_mul_closedInverse a x y b (by rw [hden]; exact hd)
   rw [hden] at hinv
   rw [hshift, Matrix.inv_eq_right_inv hinv]
-  simp [harmonics, Finsupp.fourier₂_eq, x, y]
+  simp [harmonics, Finsupp.fourierSum_quadratic, x, y]
   ring
 
 /-- For the axial trial Σ = s₀ I + sz σ_z, the full matrix fixed-point problem

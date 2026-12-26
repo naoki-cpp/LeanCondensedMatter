@@ -761,8 +761,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `LinearPMap.smul_sub_apply_nonrealResolvent` — The ambient-space right-inverse law carries domain membership for the unbounded operator and is used directly in resolvent evolution.
 - `LinearPMap.stoneEvolution_apply_domain` — The generator intertwines with the unitary evolution on its domain, beyond mere invariance of the domain.
 - `PolarRadialKernels.dotProduct_polarPoint2D` — Relates the Cartesian inner product of two arbitrary polar points to the relative angle used in Fourier inversion.
-- `PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients` — The axis-aligned reduction isolates the surviving cosine channels and the vanishing sine channels without a rotation argument.
-- `PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted` — The rotated reduction computes the full first and second angular coefficients at an arbitrary observation angle for the inverse Fourier transform.
+- `PolarRadialKernels.integral_polarFourierRadialPhase_fourierSum` — Each signed Fourier mode acquires its radial multiplier and the phase of the observation angle.
+- `PolarRadialKernels.integral_fourierSum_eq_sum_besselJ` — The finite Fourier–Bessel formula for arbitrary signed frequencies, including the full support of a trigonometric polynomial.
 - `PolarRadialKernels.polarFourierHarmonicEnergy_hasDerivAt` — The finite-radius derivative of the quadratic harmonic combination isolates the zeroth-minus-second channel, including at the origin.
 - `PolarRadialKernels.polarFourierRadialPhase_hasDerivAt` — The angular derivative of the phase fixes the integration-by-parts sign for the division-free harmonic recurrence.
 - `PolarRadialKernels.polarFourierRadialPhase_hasDerivAt_radius` — Provides the radial phase derivative at all real radii, including zero, independently of any angular weight or integrability condition.

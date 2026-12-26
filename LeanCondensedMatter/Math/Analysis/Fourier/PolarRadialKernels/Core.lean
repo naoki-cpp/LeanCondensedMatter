@@ -128,9 +128,9 @@ theorem polarFourierRadialPhase_conj (z θ : ℝ) :
     Finsupp.ofQuadratic (0)
       ![0, 1]
       ![0, 0]
-  simpa [coefficients, Finsupp.fourier₂_eq,
+  simpa [coefficients, Finsupp.fourierSum_quadratic,
     angularKernel_mode_two, polarFourierRadialPhase,
-    smul_eq_mul] using coefficients.integral_fourier₂
+    smul_eq_mul] using coefficients.integral_fourierSum_quadratic
 
 @[fun_prop]
 theorem continuous_polarFourierAngularKernel (n : ℕ) :
@@ -307,7 +307,7 @@ end PolarRadialKernels
 /-!
 ## Polar Fourier angular harmonic reductions
 
-Reduction of constant, first and second angular harmonics against the
+Reduction of arbitrary finite sums of signed angular harmonics against the
 radial Fourier phase, together with reflection cancellations and arbitrary
 polar-angle shifts. This layer depends only on the core kernels and
 model-independent harmonic coefficients.
@@ -321,117 +321,77 @@ noncomputable section
 open MeasureTheory
 open scoped Interval ComplexConjugate
 
-/-- The first-sine and mixed channels both have a reflection-even cosine weight. -/
-private theorem integral_polarFourierRadialPhase_cosWeight_mul_sin_zero
-    (z : ℝ) (w : ℝ → ℂ) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-      polarFourierRadialPhase z θ * (w (Real.cos θ) * (Real.sin θ : ℂ))) = 0 := by
-  apply integral_fullPeriod_eq_zero_of_reflection_neg
-  intro θ
-  simp [polarFourierRadialPhase, Real.cos_two_pi_sub, Real.sin_two_pi_sub]
+/-- Reflection cancels the sine part of a signed Fourier character. -/
+theorem integral_polarFourierRadialPhase_fourier (k : ℤ) (z : ℝ) :
+    (∫ θ in (0 : ℝ)..(2 * Real.pi),
+      polarFourierRadialPhase z θ * fourier k (θ : AddCircle (2 * Real.pi))) =
+      polarFourierAngularKernel k.natAbs z := by
+  have hs : (∫ θ in (0 : ℝ)..(2 * Real.pi),
+      polarFourierRadialPhase z θ * ((Real.sin (k * θ) : ℂ) * Complex.I)) = 0 := by
+    apply integral_fullPeriod_eq_zero_of_reflection_neg
+    intro θ
+    rw [show (k : ℝ) * (2 * Real.pi - θ) = -(k * θ) + k * (2 * Real.pi) by ring,
+      Real.sin_add_int_mul_two_pi, Real.sin_neg]
+    simp [polarFourierRadialPhase, Real.cos_two_pi_sub]
+  have hc (θ : ℝ) : Real.cos (k * θ) = Real.cos (k.natAbs * θ) := by
+    rw [Int.cast_natAbs]
+    rcases le_total (0 : ℝ) k with h | h
+    · rw [abs_of_nonneg h]
+    · rw [abs_of_nonpos h, neg_mul, Real.cos_neg]
+  simp only [fourier_two_pi_apply, Complex.exp_ofReal_mul_I, mul_add, hc]
+  rw [intervalIntegral.integral_add, hs, add_zero]
+  · rfl
+  all_goals apply Continuous.intervalIntegrable; unfold polarFourierRadialPhase; fun_prop
 
-/-- Phase-weighted full-angle integration of the canonical constant/first/second harmonic
-decomposition. The first-sine and mixed-second channels vanish on the radial axis. -/
-theorem integral_polarFourierRadialPhase_harmonicCoefficients
-    (coefficients : (ℤ →₀ ℂ)) (z p : ℝ) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-      ((p : ℂ) * polarFourierRadialPhase z θ) * coefficients.fourier₂ θ) =
-      (p : ℂ) *
-        (polarFourierAngularKernel 0 z * coefficients 0 +
-          polarFourierAngularKernel 1 z * coefficients.cosMode 1 +
-          polarFourierAngularKernel 2 z * coefficients.cosMode 2) := by
-  calc
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-        ((p : ℂ) * polarFourierRadialPhase z θ) * coefficients.fourier₂ θ) =
-        (p : ℂ) * ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-          polarFourierRadialPhase z θ * coefficients.fourier₂ θ := by
-      rw [← intervalIntegral.integral_const_mul]
-      apply intervalIntegral.integral_congr
-      intro θ _
-      ring
-    _ = _ := by
-      congr 1
-      simp only [Finsupp.fourier₂_eq, smul_eq_mul]
-      simp_rw [mul_add, ← mul_assoc]
-      have hphase : Continuous (polarFourierRadialPhase z) := by
-        unfold polarFourierRadialPhase
-        fun_prop
-      have hc : Continuous (fun θ : ℝ => (Real.cos θ : ℂ)) :=
-        Complex.continuous_ofReal.comp Real.continuous_cos
-      have hs : Continuous (fun θ : ℝ => (Real.sin θ : ℂ)) :=
-        Complex.continuous_ofReal.comp Real.continuous_sin
-      have hint {f : ℝ → ℂ} (hf : Continuous f) (c : ℂ) :
-          IntervalIntegrable (fun θ => f θ * c) volume 0 (2 * Real.pi) :=
-        (hf.mul continuous_const).intervalIntegrable _ _
-      simp_rw [mul_assoc _ (2 : ℂ) (coefficients.sinMode 2)]
-      have i0 := hint hphase (coefficients 0)
-      have i1 := hint (hphase.mul hc) (coefficients.cosMode 1)
-      have i2 := hint (hphase.mul hs) (coefficients.sinMode 1)
-      have i3 := hint (hphase.mul ((hc.pow 2).sub (hs.pow 2))) (coefficients.cosMode 2)
-      have i4 := hint ((hphase.mul hc).mul hs) (2 * coefficients.sinMode 2)
-      simp only [Pi.mul_apply, Pi.sub_apply, Pi.pow_apply] at i1 i2 i3 i4
-      rw [intervalIntegral.integral_add (((i0.add i1).add i2).add i3) i4,
-        intervalIntegral.integral_add ((i0.add i1).add i2) i3,
-        intervalIntegral.integral_add (i0.add i1) i2,
-        intervalIntegral.integral_add i0 i1]
-      simp only [intervalIntegral.integral_mul_const]
-      simp_rw [mul_assoc]
-      have hsin := integral_polarFourierRadialPhase_cosWeight_mul_sin_zero z (fun _ => 1)
-      simp only [one_mul] at hsin
-      rw [hsin, integral_polarFourierRadialPhase_cosWeight_mul_sin_zero z Complex.ofReal]
-      simp [angularKernel_mode_zero, angularKernel_mode_one,
-        angularKernel_mode_two]
+/-- The radial Fourier multiplier on an arbitrary finite frequency set. -/
+noncomputable def polarFourierSum (s : Finset ℤ) (c : ℤ →₀ ℂ) (z angle : ℝ) : ℂ :=
+  ∑ k ∈ s, polarFourierAngularKernel k.natAbs z *
+    (fourier k (angle : AddCircle (2 * Real.pi)) * c k)
 
-/-- Dimensionless angular contribution of harmonics through order two at a
-relative polar angle. The radial Jacobian and momentum measure are separate. -/
-noncomputable def polarFourierQuadraticKernel
-    (coefficients : (ℤ →₀ ℂ)) (z angle : ℝ) : ℂ :=
-  let c : ℂ := Real.cos angle
-  let s : ℂ := Real.sin angle
-  polarFourierAngularKernel 0 z * coefficients 0 +
-    polarFourierAngularKernel 1 z * (c * coefficients.cosMode 1 + s * coefficients.sinMode 1) +
-    polarFourierAngularKernel 2 z *
-      ((c ^ 2 - s ^ 2) * coefficients.cosMode 2 + (c * s) * (2 * coefficients.sinMode 2))
-
-/-- Phase-weighted full-angle reduction of canonical harmonic coefficients at an arbitrary
-real-space polar angle. -/
-theorem integral_polarFourierRadialPhase_harmonicCoefficients_shifted
-    (coefficients : (ℤ →₀ ℂ)) (z p angle : ℝ) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-      ((p : ℂ) * polarFourierRadialPhase z (θ - angle)) * coefficients.fourier₂ θ) =
-      (p : ℂ) * polarFourierQuadraticKernel coefficients z angle := by
-  let f : ℝ → ℂ := fun α =>
-    ((p : ℂ) * polarFourierRadialPhase z α) * coefficients.fourier₂ (α + angle)
+/-- Translation by the observation angle multiplies each character by its phase. -/
+theorem integral_polarFourierRadialPhase_fourierSum
+    (s : Finset ℤ) (c : ℤ →₀ ℂ) (z angle : ℝ) :
+    (∫ θ in (0 : ℝ)..(2 * Real.pi),
+      polarFourierRadialPhase z (θ - angle) * c.fourierSum s θ) =
+      polarFourierSum s c z angle := by
+  let f (θ : ℝ) := polarFourierRadialPhase z θ * c.fourierSum s (θ + angle)
   have hf : Function.Periodic f (2 * Real.pi) := by
-    intro α
-    simp only [f, polarFourierRadialPhase, Finsupp.fourier₂_eq]
-    rw [Real.cos_add_two_pi]
-    have hangle : α + 2 * Real.pi + angle = (α + angle) + 2 * Real.pi := by
-      ring
-    rw [hangle, Real.cos_add_two_pi, Real.sin_add_two_pi]
-  let shifted : ℤ →₀ ℂ := Finsupp.onFinset coefficients.support
-    (fun k => fourier k (angle : AddCircle (2 * Real.pi)) • coefficients k)
-    (fun k hk => Finsupp.mem_support_iff.mpr fun h => hk (by simp [h]))
+    intro θ
+    simp [f, polarFourierRadialPhase, Real.cos_add_two_pi, Finsupp.fourierSum,
+      AddCircle.coe_add]
   calc
-    _ = ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f (θ - angle) := by
-      apply intervalIntegral.integral_congr
-      intro θ _
-      simp [f]
-    _ = ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f θ := by
+    _ = ∫ θ in (0 : ℝ)..(2 * Real.pi), f (θ - angle) := by simp [f]
+    _ = ∫ θ in (0 : ℝ)..(2 * Real.pi), f θ := by
       rw [intervalIntegral.integral_comp_sub_right]
       simpa [sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using
         hf.intervalIntegral_add_eq (-angle) 0
-    _ = ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-          ((p : ℂ) * polarFourierRadialPhase z θ) * shifted.fourier₂ θ := by
-      simp only [f, Finsupp.fourier₂, shifted, Finsupp.onFinset_apply,
-        AddCircle.coe_add, fourier_apply, smul_add, AddCircle.toCircle_add, Circle.coe_mul, smul_smul]
     _ = _ := by
-      rw [integral_polarFourierRadialPhase_harmonicCoefficients]
-      congr 1
-      simp only [polarFourierQuadraticKernel, Finsupp.cosMode, Finsupp.sinMode,
-        shifted, Finsupp.onFinset_apply, fourier_two_pi_apply, Complex.exp_ofReal_mul_I]
-      norm_num [Complex.cos_two_mul', Complex.sin_two_mul]
-      ring
+      simp only [f, Finsupp.fourierSum, smul_eq_mul, Finset.mul_sum, polarFourierSum]
+      rw [intervalIntegral.integral_finsetSum]
+      · apply Finset.sum_congr rfl
+        intro k _
+        simp only [AddCircle.coe_add, fourier_apply, smul_add, AddCircle.toCircle_add,
+          Circle.coe_mul, mul_assoc]
+        rw [← integral_polarFourierRadialPhase_fourier, ← intervalIntegral.integral_mul_const]
+        simp only [fourier_apply, mul_assoc]
+      · intro k _
+        apply Continuous.intervalIntegrable
+        simp only [polarFourierRadialPhase, fourier_two_pi_apply]
+        fun_prop
+
+/-- Cartesian form of the multiplier for quadratic data. -/
+theorem polarFourierSum_quadratic (coefficients : ℤ →₀ ℂ) (z angle : ℝ) :
+    polarFourierSum quadraticModes coefficients z angle =
+      polarFourierAngularKernel 0 z * coefficients 0 +
+        polarFourierAngularKernel 1 z * ((Real.cos angle : ℂ) * coefficients.cosMode 1 +
+          (Real.sin angle : ℂ) * coefficients.sinMode 1) +
+        polarFourierAngularKernel 2 z *
+          (((Real.cos angle : ℂ) ^ 2 - (Real.sin angle : ℂ) ^ 2) * coefficients.cosMode 2 +
+            ((Real.cos angle : ℂ) * (Real.sin angle : ℂ)) * (2 * coefficients.sinMode 2)) := by
+  simp only [polarFourierSum, quadraticModes, Finsupp.cosMode, Finsupp.sinMode,
+    fourier_two_pi_apply, Complex.exp_ofReal_mul_I]
+  norm_num [Finset.sum_insert, Complex.cos_two_mul', Complex.sin_two_mul]
+  ring
 
 /-- Integrating the derivative of sin((n+1)θ) times the phase gives the
 three-term recurrence without dividing by the radial argument. -/

@@ -154,17 +154,17 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angul
       finiteCutoffContinuumBornDysonGreenMatrix
           side v m (p * Real.cos θ) (p * Real.sin θ)
           probeEnergy broadening disorderStrength hbar pMax =
-        (harmonics p).fourier₂ θ := by
+        (harmonics p).fourierSum AngularHarmonics.quadraticModes θ := by
     rw [finiteCutoffContinuumBornDysonGreenMatrix_polar_eq]
     simp [harmonics, data, finiteCutoffContinuumBornDysonRadialPauliData,
-      Finsupp.fourier₂_eq, polarPauliMatrix]
+      Finsupp.fourierSum_quadratic, polarPauliMatrix]
     module
   have hentry (i j : Fin 2) (p θ : ℝ) :
       finiteCutoffContinuumBornDysonGreenMatrix
           side v m (p * Real.cos θ) (p * Real.sin θ)
           probeEnergy broadening disorderStrength hbar pMax i j =
-        (entryHarmonics i j p).fourier₂ θ := by
-    simpa only [entryHarmonics, Finsupp.fourier₂_mapRange,
+        (entryHarmonics i j p).fourierSum AngularHarmonics.quadraticModes θ := by
+    simpa only [entryHarmonics, Finsupp.fourierSum_mapRange,
       Matrix.entryLinearMap_apply] using congrArg (fun M : Matrix2 => M i j) (hfield p θ)
   change
     finiteCutoffMomentumPolarInverseFourier hbar pMax
@@ -174,11 +174,11 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angul
             probeEnergy broadening disorderStrength hbar pMax i j)
         (polarPoint2D radius angle) = _
   simp_rw [hentry i j]
-  simpa [finiteCutoffContinuumBornDysonAngularGreenEntryKernel, polarFourierQuadraticKernel,
+  simpa [finiteCutoffContinuumBornDysonAngularGreenEntryKernel, polarFourierSum_quadratic,
     entryHarmonics, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange, Finsupp.mapRange_apply, harmonics, data,
     finiteCutoffContinuumBornDysonRadialPauliData, Matrix.zero_apply,
     smul_eq_mul] using
-    (finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics
+    (finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics AngularHarmonics.quadraticModes
       hbar pMax radius angle (entryHarmonics i j))
 
 /-- The radial-axis Green matrix follows by setting the polar angle to zero in the
