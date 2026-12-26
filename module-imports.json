@@ -836,7 +836,6 @@
       "sourceFile": "LeanCondensedMatter/Math/Analysis/SpecialFunctions/Bessel/RadialMoments.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.ODE.Radial",
-        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.AnalyticWronskian",
         "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.Series"
       ],
       "externalImportCount": 8
