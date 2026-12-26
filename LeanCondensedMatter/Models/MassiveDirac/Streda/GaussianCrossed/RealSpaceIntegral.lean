@@ -68,18 +68,16 @@ The two Green functions and both real-space current blocks are the canonical
 finite-cutoff Born-Dyson objects, with no new normalization. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
     (diagram : GaussianCrossedDiagram)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
-    (measured source : Fin 2) : ℂ :=
-  gaussianCrossedTraceKernel diagram
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
+  gaussianCrossedTraceTensor diagram
     (fun ρ =>
       finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
         .retarded v m probeEnergy broadening disorderStrength hbar pMax ρ)
     (fun ρ =>
       finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
         .advanced v m probeEnergy broadening disorderStrength hbar pMax ρ)
-    (fun axis ρ =>
-      finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
-        (if axis = 0 then measured else source)
+    (fun source ρ =>
+      finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock source
         v m probeEnergy broadening disorderStrength hbar pMax ρ)
     radius
 
@@ -114,17 +112,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymme
             (current 0 radius * greenR (-radius) * greenR radius * current 1 (-radius) -
               current 1 radius * greenR (-radius) * greenR radius * current 0 (-radius))
           amplitude + (starRingEnd ℂ) amplitude := by
-  dsimp only
-  let greenR : ℝ → Matrix2 := fun ρ =>
-    finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
-      .retarded v m probeEnergy broadening disorderStrength hbar pMax ρ
-  let greenA : ℝ → Matrix2 := fun ρ =>
-    finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
-      .advanced v m probeEnergy broadening disorderStrength hbar pMax ρ
-  let current : Fin 2 → ℝ → Matrix2 := fun source ρ =>
-    finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
-      source v m probeEnergy broadening disorderStrength hbar pMax ρ
-  exact gaussianCrossedTraceKernel_sub_swapped diagram greenR greenA current radius
+  intro greenR greenA current
+  exact gaussianCrossedTraceTensor_sub_transpose diagram greenR greenA current radius 0 1
 
 /-- Using the integrated transverse current relation, the antisymmetric
 X radial trace factors into three independent products of Pauli minors.
@@ -318,7 +307,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq
           (fun source ρ => U * rotated source ρ * Ui) radius := by
     cases diagram <;>
       simp only [finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel,
-        gaussianCrossedTraceKernel, gaussianCrossedTraceWord] <;>
+        gaussianCrossedTraceKernel, gaussianCrossedTraceTensor, gaussianCrossedTraceWord] <;>
       rw [hposition] <;>
       simp only [hJ, hR, hA]
   calc
@@ -330,10 +319,9 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq
         apply gaussianCrossedTraceKernel_conjugate
         simpa only [neg_neg] using inPlaneSpinRotation_mul_inverse (-angle)
     _ = _ := by
-      have h := congrArg (fun T : Matrix (Fin 2) (Fin 2) ℂ => T 0 1)
+      exact congrArg (fun T : Matrix (Fin 2) (Fin 2) ℂ => T 0 1)
         (gaussianCrossedTraceKernel_rotated_sources
           diagram greenR greenA current radius (Real.cos angle) (Real.sin angle))
-      cases diagram <;> exact h
 
 /-- At finite cutoffs, SO(2) covariance and the planar rotation average
 select the antisymmetric part of the radial trace tensor for both X and Psi. -/

@@ -44,7 +44,7 @@ theorem average_fourth_impurityTraceWord_eq_noncrossing_add_crossed
     (hsep : ∀ a b, separation b a = -separation a b)
     (greenR greenA : R → Matrix ι ι ℂ) (current : Fin 2 → R → Matrix ι ι ℂ) :
     let W := fun a b c d => gaussianCrossedTraceWord diagram greenR greenA current
-      (separation a b) (separation b c) (separation c d) (separation d a)
+      (separation a b) (separation b c) (separation c d) (separation d a) 0 1
     let C := ens.scalarPairMoment u
     ens.average (fun ω => ∑ a, ∑ b, ∑ c, ∑ d,
         ((u ω a : ℂ) * u ω b * u ω c * u ω d) * W a b c d) =
@@ -52,10 +52,10 @@ theorem average_fourth_impurityTraceWord_eq_noncrossing_add_crossed
         ∑ a, ∑ b, (variance : ℂ) ^ 2 *
           gaussianCrossedTraceKernel diagram greenR greenA current (separation a b) := by
   let W := fun a b c d => gaussianCrossedTraceWord diagram greenR greenA current
-      (separation a b) (separation b c) (separation c d) (separation d a)
+      (separation a b) (separation b c) (separation c d) (separation d a) 0 1
   have h (a b : S) :
       W a b a b = gaussianCrossedTraceKernel diagram greenR greenA current (separation a b) := by
-    simp only [W, gaussianCrossedTraceKernel, hsep a b]
+    simp only [W, gaussianCrossedTraceKernel, gaussianCrossedTraceTensor, hsep a b]
   simpa only [← pow_two, h] using ens.average.map_fourth_moment_sum_of_wick
     (fun ω i => (u ω i : ℂ)) (ens.scalarPairMoment u) (fun _ => (variance : ℂ)) hpair hfour W
 
@@ -77,7 +77,7 @@ theorem localFourBlockTrace_crossed
     localFourBlockTrace embed proj Jx R Jy A a b a b + (amp + star amp) =
       gaussianCrossedTraceKernel .x gR gA J r + gaussianCrossedTraceKernel .psi gR gA J r := by
   simp only [localFourBlockTrace, hx, hr', hy, ha, hr, hy', gaussianCrossedTraceKernel,
-    gaussianCrossedTraceWord, starRingEnd_apply]
+    gaussianCrossedTraceTensor, gaussianCrossedTraceWord, starRingEnd_apply]
 
 variable {H S : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [FiniteDimensional ℂ H]
 
