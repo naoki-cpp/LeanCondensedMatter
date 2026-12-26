@@ -50,11 +50,8 @@ theorem norm_integrand_le_of_bound {V : ℝ → A} {β M σ : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
     (hσ : σ ∈ Icc (0 : ℝ) β) (lam : ℂ) (n : ℕ) :
-    ‖lam • (V σ * term V lam σ n)‖ ≤ (‖lam‖ * M) * majorant (‖lam‖ * M) β n := by
-  have hweighted : 0 ≤ ‖lam‖ * M := mul_nonneg (norm_nonneg lam) ((norm_nonneg _).trans (h σ hσ))
-  have hterm : ‖term V lam σ n‖ ≤ majorant (‖lam‖ * M) β n :=
-    (norm_term_le_of_bound hOne h lam n hσ).trans
-      (majorant_mono_time hweighted hσ.1 hσ.2 n)
+    ‖lam • (V σ * term V lam σ n)‖ ≤ (‖lam‖ * M) * ((‖lam‖ * M * β) ^ n / n.factorial) := by
+  have hterm := norm_term_le_uniform_of_bound hOne h lam n hσ
   rw [norm_smul, mul_assoc]
   exact mul_le_mul_of_nonneg_left
     ((norm_mul_le _ _).trans
@@ -75,7 +72,7 @@ theorem hasSum_intervalIntegral_integrand_of_continuousOn {V : ℝ → A} {β τ
       simpa [uIcc_of_le hτ.1] using (uIoc_subset_uIcc hs)
     exact ⟨hs'.1, hs'.2.trans hτ.2⟩
   apply intervalIntegral.hasSum_integral_of_dominated_convergence
-    (bound := fun n _ => (‖lam‖ * M) * majorant (‖lam‖ * M) β n)
+    (bound := fun n _ => (‖lam‖ * M) * ((‖lam‖ * M * β) ^ n / n.factorial))
   · intro n
     have hc : ContinuousOn (fun σ => lam • (V σ * term V lam σ n)) (Icc 0 β) :=
       continuousOn_const.smul (hV.mul (continuousOn_term hV lam n))
@@ -84,7 +81,7 @@ theorem hasSum_intervalIntegral_integrand_of_continuousOn {V : ℝ → A} {β τ
     exact Filter.Eventually.of_forall fun σ hσ =>
       norm_integrand_le_of_bound hOne hM (hsub hσ) lam n
   · exact Filter.Eventually.of_forall fun _ _ =>
-      (summable_majorant (‖lam‖ * M) β).mul_left (‖lam‖ * M)
+      (Real.summable_pow_div_factorial (‖lam‖ * M * β)).mul_left (‖lam‖ * M)
   · exact intervalIntegrable_const
   · exact Filter.Eventually.of_forall fun σ hσ => by
       have hsum := hasSum_evolution_of_bound hOne hM lam (hsub hσ)

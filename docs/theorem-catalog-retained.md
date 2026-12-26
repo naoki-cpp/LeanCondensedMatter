@@ -65,7 +65,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.grandCanonicalPartitionFunction_pos` — grand-canonical partition-function positivity for an occupation basis with a vacuum; this is the normalization boundary for full-Fock Gibbs states and sector probabilities.
 
 - `Dyson.hasSum_intervalIntegral_integrand_of_continuousOn` — generic dominated-convergence result exchanging an interacting Dyson/Volterra series with the Bochner interval integral under explicit continuous bounded-interaction hypotheses; this is an independent analytic endpoint, not a disposable one-consumer proof wrapper.
-- `Dyson.majorant_norm_mul_le_pow_mul_majorant` — independent unit-coupling-ball termwise factorial-majorant inequality factoring out an arbitrary power of coupling; retain the reusable estimate rather than inlining its nontrivial proof into the only current evolution-remainder consumer.
+- `Real.mul_pow_div_factorial_le_pow_mul` — Controls each exponential-series tail term under scaling by a factor in [0,1].
 - `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed` — Pointwise sign reversal at opposite momenta for an antiunitary partner, without a symmetry assumption on the original system.
 - `QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_timeReversed` — Opposite projector Chern integrals on any reciprocal fundamental domain; momentum inversion may change the domain, and no integrality is claimed.
 - `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne` — Local rank-one projector/eigenvector Berry-curvature identification under explicit projector and derivative equalities, without assuming a global eigenvector gauge.
@@ -917,9 +917,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Dyson.evolution_mem_unitary_of_isSelfAdjoint` — For a continuous bounded interaction self-adjoint on the forward time interval and a skew-adjoint scalar coupling, Dyson evolution is two-sided unitary in a C⋆-algebra. A one-sided isometry alone would not give the propagator law.
 - `Dyson.evolution_neg_neg` — Simultaneous reversal of the interaction and coupling preserves the series without a separate summability hypothesis.
 - `Dyson.hasDerivAt_evolution_linear_coupling_zero_of_bound` — Identifies the first variation at zero for real perturbation parameters and complex coupling slopes using the bounded interaction estimate.
-- `Dyson.integral_mul_majorant` — Integrating the scalar bound advances the factorial majorant exactly one order, including oriented time intervals.
-- `Dyson.majorant_nonneg` — Certifies nonnegativity of every factorial bound at nonnegative times and interaction scales.
-- `Dyson.majorant_zero` — Canonical zeroth-order normalization of the scalar factorial majorant independently of the bound and time.
+- `intervalIntegral.integral_mul_pow_div_factorial` — Integrates scaled exponential-series terms over oriented intervals.
 - `Finpartition.partFamily_sigma_eq_of_eq` — Identifies partition-indexed dependent pairs by equality of their partitions and block values in permutation and vertex-diagram reconstruction.
 - `LeanCondensedMatter.Crystal.AtomicConfiguration.exists_int_trace_pointGroup` — For a periodic configuration in any finite dimension, the ambient trace is integral: in a basis of its full translation lattice it is the trace of an integer matrix.
 - `LeanCondensedMatter.Crystal.AtomicConfiguration.exists_int_trace_pointGroup_bounded` — Every point-group element of a periodic planar configuration has trace in {−2, −1, 0, 1, 2}. Integrality comes from the lattice action, not from the planar isometry bound; no determinant-one assumption is needed.
