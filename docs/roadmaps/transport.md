@@ -273,7 +273,7 @@ For real arguments the [full-angle Fourier kernels](../../LeanCondensedMatter/Ma
 are `K₀ = 2π J₀`, `K₁ = 2π i J₁`, `K₂ = −2π J₂` using Mathlib's `Complex.besselJ`.
 For nonreal spectral center and nonzero velocity and radial argument,
 [`RadialResolvent.tendsto_fourierIntegral`](../../LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/CutoffLimit.lean)
-removes the radial cutoff. [`HasOutgoingHankelTransform.of_one`](../../LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/HankelScaling.lean)
+removes the radial cutoff. [`RadialResolvent.fourierTransform_eq_hankel_of_one`](../../LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/HankelScaling.lean)
 **assumes** the outgoing identity at unit velocity; convergence does not evaluate the transform.
 
 The [2D measure](../../LeanCondensedMatter/Transport/Analysis/ContinuumMeasure.lean)

@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelReduction
+import LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.Series
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.RCLike.Sqrt
 
@@ -80,52 +81,49 @@ theorem fourierTransform_rescale
 
 open scoped ComplexOrder
 
-/-- The outgoing candidate scales with velocity exactly as the
-original Fourier resolvent does, including the principal square root
-and logarithmic Y₀ branch (DLMF 4.2.28, 10.4.3). At zero velocity
-or zero argument this is only an identity of totalized expressions,
-not a value for the singular Fourier integral. -/
-theorem outgoingHankelCandidate_rescale
-    (v c : ℝ) (center : ℂ) :
-    outgoingHankelCandidate v c center =
-      ((v : ℂ) ^ 2)⁻¹ *
-        outgoingHankelCandidate
-          1 c (center / (v : ℂ) ^ 2) := by
-  have hsqrt : Complex.sqrt (center / (v : ℂ) ^ 2) = Complex.sqrt center / (|v| : ℝ) := by
-    have hn : 0 ≤ (v ^ 2)⁻¹ := inv_nonneg.mpr (sq_nonneg _)
-    have harg : center.arg + (((v ^ 2)⁻¹ : ℝ) : ℂ).arg ∈ Set.Ioc (-Real.pi) Real.pi := by
-      rw [Complex.arg_ofReal_of_nonneg hn, add_zero]
-      exact ⟨Complex.neg_pi_lt_arg center, Complex.arg_le_pi center⟩
-    rw [← Complex.ofReal_pow, div_eq_mul_inv, ← Complex.ofReal_inv, Complex.sqrt,
-      Complex.mul_cpow harg]
-    change Complex.sqrt center * Complex.sqrt (((v ^ 2)⁻¹ : ℝ) : ℂ) = _
-    rw [Complex.sqrt_of_nonneg (Complex.zero_le_real.mpr hn), Complex.ofReal_re,
-      Real.sqrt_inv, Real.sqrt_sq_eq_abs, Complex.ofReal_inv, div_eq_mul_inv]
-  have harg : hankelArgument 1 c (center / (v : ℂ) ^ 2) =
-      hankelArgument v c center := by
-    simp only [hankelArgument, hsqrt, abs_one, div_one, Complex.ofReal_div]
-    ring
-  unfold outgoingHankelCandidate
-  rw [harg]
-  simp only [div_eq_mul_inv, Complex.ofReal_one, inv_one, one_pow, mul_one]
-  ring
+/-- Principal square root under rescaling by a real square. -/
+private theorem sqrt_div_ofReal_sq (v : ℝ) (center : ℂ) :
+    Complex.sqrt (center / (v : ℂ) ^ 2) = Complex.sqrt center / (|v| : ℝ) := by
+  have hn : 0 ≤ (v ^ 2)⁻¹ := inv_nonneg.mpr (sq_nonneg _)
+  have harg : center.arg + (((v ^ 2)⁻¹ : ℝ) : ℂ).arg ∈ Set.Ioc (-Real.pi) Real.pi := by
+    rw [Complex.arg_ofReal_of_nonneg hn, add_zero]
+    exact ⟨Complex.neg_pi_lt_arg center, Complex.arg_le_pi center⟩
+  rw [← Complex.ofReal_pow, div_eq_mul_inv, ← Complex.ofReal_inv, Complex.sqrt,
+    Complex.mul_cpow harg]
+  change Complex.sqrt center * Complex.sqrt (((v ^ 2)⁻¹ : ℝ) : ℂ) = _
+  rw [Complex.sqrt_of_nonneg (Complex.zero_le_real.mpr hn), Complex.ofReal_re,
+    Real.sqrt_inv, Real.sqrt_sq_eq_abs, Complex.ofReal_inv, div_eq_mul_inv]
 
-/-- The whole upper-half-plane Fourier–Hankel identification is a
-unit-velocity problem: one proof at velocity 1 implies it at all
-nonzero real velocities, by exact Fourier scaling and principal-branch
-compatibility. This does **not** prove the unit-velocity hypothesis. -/
-theorem HasOutgoingHankelTransform.of_one
-    (v : ℝ) (hv : v ≠ 0)
-    (hunit : HasOutgoingHankelTransform 1) :
-    HasOutgoingHankelTransform v := by
-  refine ⟨hv, ?_⟩
-  intro radius center hr him
-  have hnormalized : 0 < (center / (v : ℂ) ^ 2).im := by
+open scoped ComplexConjugate
+
+/-- The unit-velocity outgoing identity at positive radii implies the full
+two-dimensional resolvent formula. The hypothesis remains unproved.
+With full angular measure and the denominator s − v²p² the coefficient
+is −iπ²/v², see [Alexander, Cor. 2.2.13](https://angusalexander.me/pdf/thesis.pdf#page=29). -/
+theorem fourierTransform_eq_hankel_of_one
+    (hunit : ∀ (r : ℝ) (z : ℂ), 0 < r → 0 < z.im →
+      fourierTransform 1 r z =
+        -(Complex.I * (Real.pi : ℂ) ^ 2) * Complex.hankelH1Zero (Complex.sqrt z * r))
+    (v : ℝ) (hv : v ≠ 0) :
+    ∀ (c : ℝ) (s : ℂ), c ≠ 0 → s.im ≠ 0 →
+      fourierTransform v c s =
+        if 0 < s.im then
+          -(Complex.I * ((Real.pi : ℂ) ^ 2 / (v : ℂ) ^ 2)) *
+            Complex.hankelH1Zero (Complex.sqrt s * ((|c| / |v| : ℝ) : ℂ))
+        else conj (-(Complex.I * ((Real.pi : ℂ) ^ 2 / (v : ℂ) ^ 2)) *
+          Complex.hankelH1Zero (Complex.sqrt (conj s) * ((|c| / |v| : ℝ) : ℂ))) := by
+  refine (fourierTransform_eq_iff_upper v hv (fun r z =>
+    -(Complex.I * ((Real.pi : ℂ) ^ 2 / (v : ℂ) ^ 2)) *
+      Complex.hankelH1Zero (Complex.sqrt z * ((r / |v| : ℝ) : ℂ)))).mpr ?_
+  intro r s hr hs
+  have him : 0 < (s / (v : ℂ) ^ 2).im := by
     rw [im_div_ofReal_sq]
-    exact div_pos him (sq_pos_of_ne_zero hv)
-  rw [fourierTransform_rescale v radius center hv hr.ne' him.ne',
-    outgoingHankelCandidate_rescale v radius center,
-    hunit.2 radius (center / (v : ℂ) ^ 2) hr hnormalized]
+    exact div_pos hs (sq_pos_of_ne_zero hv)
+  rw [fourierTransform_rescale v r s hv hr.ne' hs.ne', hunit r _ hr him,
+    sqrt_div_ofReal_sq, Complex.ofReal_div,
+    show Complex.sqrt s / (|v| : ℝ) * (r : ℂ) =
+      Complex.sqrt s * ((r : ℂ) / (|v| : ℝ)) by ring]
+  ring
 
 end
 
