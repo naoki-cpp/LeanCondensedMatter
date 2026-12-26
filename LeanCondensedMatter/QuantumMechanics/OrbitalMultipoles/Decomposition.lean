@@ -100,13 +100,13 @@ theorem trace_cartesianOrbitalMultipoles (x : (Fin 3 → ℝ) × (Fin 5 → ℝ)
 private def orbitalCoordinates (A : Matrix (Fin 3) (Fin 3) ℂ) :
     (Fin 3 → ℝ) × (Fin 5 → ℝ) :=
   (![(A 2 1).im, (A 0 2).im, (A 1 0).im],
-   ![(A 0 0).re, (A 1 1).re, (A 2 1).re, (A 0 2).re, (A 1 0).re])
+   fun i => (cartesianTensorEntries A i).re)
 
 private theorem orbitalCoordinates_leftInverse :
     Function.LeftInverse orbitalCoordinates cartesianOrbitalMultipoles := by
   rintro ⟨l, q⟩
   rw [cartesianOrbitalMultipoles_eq_matrix]
-  apply Prod.ext <;> funext i <;> fin_cases i <;> simp [orbitalCoordinates]
+  apply Prod.ext <;> funext i <;> fin_cases i <;> simp [orbitalCoordinates, cartesianTensorEntries]
 
 /-- The Cartesian 3 + 5 decomposition of the Hermitian realization of 𝔰𝔲(3).
 Both existence and uniqueness are over the reals. -/
@@ -123,7 +123,7 @@ theorem isHermitian_trace_zero_iff_existsUnique_cartesianOrbitalMultipoles
       rw [← hA.apply i j]
       apply Complex.ext <;> simp
     simp only [Matrix.trace, Fin.sum_univ_three, Matrix.diag_apply] at ht
-    unfold orbitalCoordinates
+    unfold orbitalCoordinates cartesianTensorEntries
     rw [cartesianOrbitalMultipoles_eq_matrix]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Complex.re_add_im, hconj, hdiag]

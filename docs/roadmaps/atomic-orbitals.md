@@ -68,7 +68,8 @@ five-dimensional **state** space of d orbitals requires the construction below.
 ## Cartesian d-shell coefficients
 
 The [symmetric trace-free submodule](../../LeanCondensedMatter/Math/LinearAlgebra/Matrix/SymmetricTraceFree.lean)
-uses Mathlib's matrix transpose and trace. A linear equivalence with five
+intersects the equalizer of transpose and identity with the kernel of trace.
+A linear equivalence with five
 coordinates (xx, yy, yz, zx, xy) works over a commutative ring. The real
 p-shell quadrupole embeds in its complex form by entrywise scalar extension
 (`cartesianOrbitalMultipoles_quadrupole`). Off-diagonal entries contribute
@@ -76,8 +77,10 @@ twice their value to the corresponding mixed monomial in xᵀQx.
 
 The [d-shell representation](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/DOrbital.lean)
 acts by Q ↦ RQRᵀ, implementing inverse substitution in xᵀQx.
-Differentiating along the three spatial rotation subgroups gives
-Lᵢ Q = [Jᵢ, Q] for the p-shell matrices Jᵢ. The Lie bracket identity and
+Mathlib’s LinearMap.mulLeftRight and LieAlgebra.ad restrict to this submodule.
+Differentiating the three spatial rotation subgroups proves that the restricted
+adjoint action Lᵢ Q = [Jᵢ, Q] of the p-shell generators Jᵢ is the physical
+generator on the d shell. The Lie bracket identity and
 `Matrix.cartesianRotationGenerator_casimir` give the cyclic commutator
 and L² = 6ℏ² on the full five-dimensional complex space.
 
