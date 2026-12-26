@@ -94,7 +94,7 @@ omit [CompleteSpace A] in
 /-- Integrating the `n`th generic Volterra term gives the negative `(n+1)`st Dyson term. -/
 theorem intervalIntegral_integrand (V : ℝ → A) (τ : ℝ) (lam : ℂ) (n : ℕ) :
     (∫ σ in (0 : ℝ)..τ, lam • (V σ * term V lam σ n)) = - term V lam τ (n + 1) := by
-  rw [term V lam τ (n + 1), coeff_succ, smul_neg, neg_neg]
+  conv_rhs => rw [term, coeff_succ, smul_neg, neg_neg]
   rw [← intervalIntegral.integral_smul]
   apply intervalIntegral.integral_congr
   intro σ _
