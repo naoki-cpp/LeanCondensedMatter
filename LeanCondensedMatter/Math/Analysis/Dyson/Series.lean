@@ -244,9 +244,15 @@ theorem coeff_conj (V : ℝ → A) (x y : A)
     { toFun := fun z => x * z * y
       invFun := fun z => y * z * x
       map_add' := by intros; simp only [mul_add, add_mul]
-      map_smul' := by intros; simp [mul_smul_comm, smul_mul_assoc]
-      left_inv := by intro z; rw [← mul_assoc, ← mul_assoc, hyx, one_mul, mul_assoc, hyx, mul_one]
-      right_inv := by intro z; rw [← mul_assoc, ← mul_assoc, hxy, one_mul, mul_assoc, hxy, mul_one]
+      map_smul' := by intros; simp
+      left_inv := by
+        intro z
+        dsimp only
+        rw [← mul_assoc, ← mul_assoc, hyx, one_mul, mul_assoc, hyx, mul_one]
+      right_inv := by
+        intro z
+        dsimp only
+        rw [← mul_assoc, ← mul_assoc, hxy, one_mul, mul_assoc, hxy, mul_one]
       continuous_toFun := by fun_prop
       continuous_invFun := by fun_prop }
   have hQ (z : A) : Q z = x * z * y := rfl
