@@ -17,8 +17,8 @@ open AngularHarmonics BesselHypergeometric Filter MeasureTheory
 open scoped Topology
 noncomputable section
 
-private theorem tendsto_besselJ_low :
-    ∀ n : Fin 3, Tendsto (fun z : ℝ => Complex.besselJ (n : ℕ) z) atTop (𝓝 0) := by
+private theorem tendsto_besselJ_nat (n : ℕ) :
+    Tendsto (fun z : ℝ => Complex.besselJ n z) atTop (𝓝 0) := by
   let J (n : ℕ) (z : ℝ) := (Complex.besselJ n z).re
   have hc (n : ℕ) (z : ℝ) : (J n z : ℂ) = Complex.besselJ n z := besselJ_nat_ofReal_re n z
   have hreal0 (z : ℝ) : (J 0 z : ℂ) = Complex.besselJ 0 z := by simpa using hc 0 z
@@ -43,40 +43,37 @@ private theorem tendsto_besselJ_low :
   have hc1 : Tendsto (fun z : ℝ => Complex.besselJ 1 z) atTop (𝓝 0) := by
     simpa only [Function.comp_def, hreal1, Complex.ofReal_zero] using
       (Complex.continuous_ofReal.tendsto 0).comp h1
-  intro n
-  fin_cases n
-  · exact hc0
-  · exact hc1
-  · have hi : Tendsto (fun z : ℝ => ((z⁻¹ : ℝ) : ℂ)) atTop (𝓝 0) := by
-      simpa only [Function.comp_def, Complex.ofReal_zero] using (Complex.continuous_ofReal.tendsto 0).comp tendsto_inv_atTop_zero
-    have ht := ((hc1.const_mul 2).mul hi).sub hc0
-    apply (show Tendsto (fun z : ℝ => 2 * Complex.besselJ 1 z * ((z⁻¹ : ℝ) : ℂ) -
-      Complex.besselJ 0 z) atTop (𝓝 0) by simpa using ht).congr'
+  induction n using Nat.twoStepInduction with
+  | zero => simpa using hc0
+  | one => simpa using hc1
+  | more n hn hn₁ =>
+    have hi : Tendsto (fun z : ℝ => ((z⁻¹ : ℝ) : ℂ)) atTop (𝓝 0) := by
+      simpa only [Function.comp_def, Complex.ofReal_zero] using
+        (Complex.continuous_ofReal.tendsto 0).comp tendsto_inv_atTop_zero
+    have ht := ((hn₁.const_mul (2 * ((n + 1 : ℕ) : ℂ))).mul hi).sub hn
+    simp only [mul_zero, sub_zero] at ht
+    apply ht.congr'
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with z hz
-    have h := besselJ_nat_recurrence 0 (z : ℂ)
-    simp only [Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_add] at h
-    have hn : (z : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hz.ne'
-    push_cast
-    field_simp
-    linear_combination h
+    have h := besselJ_nat_recurrence n (z : ℂ)
+    have hne : (z : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hz.ne'
+    rw [Complex.ofReal_inv, h, mul_comm (z : ℂ), mul_assoc, mul_inv_cancel₀ hne, mul_one]
+    ring
+
+/-- Each fixed cosine mode decays at infinity. -/
+theorem tendsto_polarFourierAngularKernel (n : ℕ) :
+    Tendsto (polarFourierAngularKernel n) atTop (𝓝 0) := by
+  rw [funext (polarFourierAngularKernel_eq_besselJ n)]
+  simpa only [mul_zero] using
+    (tendsto_besselJ_nat n).const_mul (((2 * Real.pi : ℝ) : ℂ) * Complex.I ^ n)
 
 /-- All three Fourier kernels of a polar in-plane Pauli sandwich become small at once,
 with no positive disorder width or ultraviolet assumption. -/
 theorem eventually_small_polarFourierAngularKernels (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ z in atTop, ‖polarFourierAngularKernel 0 z‖ < ε ∧
       ‖polarFourierAngularKernel 1 z‖ < ε ∧ ‖polarFourierAngularKernel 2 z‖ < ε := by
-  have h0 := (tendsto_besselJ_low 0).const_mul ((2 * Real.pi : ℝ) : ℂ)
-  have h1 := (tendsto_besselJ_low 1).const_mul (((2 * Real.pi : ℝ) : ℂ) * Complex.I)
-  have h2 := ((tendsto_besselJ_low 2).const_mul ((2 * Real.pi : ℝ) : ℂ)).neg
-  have hK0 : Tendsto polarFourierAngularKernel 0 atTop (𝓝 0) := by
-    rw [funext polarFourierZerothAngularKernel_eq_besselJ]
-    simpa using h0
-  have hK1 : Tendsto polarFourierAngularKernel 1 atTop (𝓝 0) := by
-    rw [funext polarFourierFirstCosineAngularKernel_eq_besselJ]
-    simpa using h1
-  have hK2 : Tendsto polarFourierAngularKernel 2 atTop (𝓝 0) := by
-    rw [funext polarFourierSecondCosineAngularKernel_eq_besselJ]
-    simpa using h2
+  have hK0 := tendsto_polarFourierAngularKernel 0
+  have hK1 := tendsto_polarFourierAngularKernel 1
+  have hK2 := tendsto_polarFourierAngularKernel 2
   filter_upwards [(tendsto_zero_iff_norm_tendsto_zero.mp hK0).eventually_lt_const hε,
     (tendsto_zero_iff_norm_tendsto_zero.mp hK1).eventually_lt_const hε,
     (tendsto_zero_iff_norm_tendsto_zero.mp hK2).eventually_lt_const hε] with z h0 h1 h2
