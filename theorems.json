@@ -41130,8 +41130,7 @@
     "dependents": [],
     "dependencies": [
       "Dyson.eqOn_evolution_of_volterra_of_continuousOn",
-      "Dyson.eq_one_sub_integral_of_hasDerivAt",
-      "Dyson.hasDerivAt_constantExponential"
+      "Dyson.eq_one_sub_integral_of_hasDerivAt"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -41489,66 +41488,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A] (K : A) (lam : ℂ) (τ : ℝ),\n  HasDerivAt (Dyson.constantExponential K lam) (-(lam • (K * Dyson.constantExponential K lam τ))) τ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Dyson.hasDerivAt_constantExponential",
-    "module": "LeanCondensedMatter.Math.Analysis.Dyson.EvolutionProperties",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Math.Analysis.Dyson.EvolutionProperties.498313273._hygCtx._hyg.12",
-        "index": 3,
-        "implicit": true
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The constant exponential candidate solves the expected interaction-picture differential\nequation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Dyson.evolution_const_eq_exp_of_nonneg"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Dyson.evolution_const_eq_exp_of_nonneg"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A] {V : ℝ → A} {β M τ : ℝ},\n  ‖1‖ ≤ 1 →\n    (∀ s ∈ Set.Icc 0 β, ‖V s‖ ≤ M) →\n      τ ∈ Set.Icc 0 β →\n        ∀ (κ : ℂ), HasDerivAt (fun lam => Dyson.evolution V (↑lam * κ) τ) (-κ • ∫ (σ : ℝ) in 0..τ, V σ) 0",
     "standardAxioms": [
       "Classical.choice",
@@ -41876,9 +41815,7 @@
       "Dyson.hasSum_evolution_of_bound"
     ],
     "dependencies": [
-      "Dyson.majorant_mono_time",
-      "Dyson.norm_term_le_of_bound",
-      "Dyson.summable_majorant"
+      "Dyson.norm_term_le_uniform_of_bound"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -42138,8 +42075,7 @@
     "dependencies": [
       "Dyson.continuousOn_term",
       "Dyson.hasSum_evolution_of_bound",
-      "Dyson.norm_integrand_le_of_bound",
-      "Dyson.summable_majorant"
+      "Dyson.norm_integrand_le_of_bound"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -42249,61 +42185,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (M τ : ℝ) (n : ℕ), ∫ (σ : ℝ) in 0..τ, M * Dyson.majorant M σ n = Dyson.majorant M τ (n + 1)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Dyson.integral_mul_majorant",
-      "Dyson.norm_coeff_le_of_bound",
-      "Dyson.norm_term_le_of_bound"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
-    ],
-    "retainedRationale": "Integrating the scalar bound advances the factorial majorant exactly one order, including oriented time intervals.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Dyson.integral_mul_majorant",
-    "module": "LeanCondensedMatter.Math.Analysis.Dyson.Series",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Integrating one more bounded interaction factor advances the factorial majorant by one order.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Dyson.norm_coeff_le_of_bound"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Dyson.norm_coeff_le_of_bound"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] (V : ℝ → A) (τ : ℝ) (lam : ℂ) (n : ℕ),\n  ∫ (σ : ℝ) in 0..τ, lam • (V σ * Dyson.term V lam σ n) = -Dyson.term V lam τ (n + 1)",
     "standardAxioms": [
       "Classical.choice",
@@ -42362,294 +42243,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {M τ β : ℝ}, 0 ≤ M → 0 ≤ τ → τ ≤ β → ∀ (n : ℕ), Dyson.majorant M τ n ≤ Dyson.majorant M β n",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Dyson.majorant_mono_time",
-    "module": "LeanCondensedMatter.Math.Analysis.Dyson.Series",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hM",
-        "index": 3,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hτ",
-        "index": 4,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hτβ",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The factorial majorant is monotone in nonnegative time.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Dyson.hasSumUniformlyOn_evolution_of_bound",
-      "Dyson.norm_integrand_le_of_bound"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Dyson.hasSumUniformlyOn_evolution_of_bound",
-      "Dyson.norm_integrand_le_of_bound"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {M τ : ℝ}, 0 ≤ M → 0 ≤ τ → ∀ (n : ℕ), 0 ≤ Dyson.majorant M τ n",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Dyson.majorant_nonneg",
-      "Dyson.majorant_norm_mul_le_pow_mul_majorant",
-      "Dyson.norm_evolution_sub_partialSum_le_pow_mul_of_bound"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
-    ],
-    "retainedRationale": "Certifies nonnegativity of every factorial bound at nonnegative times and interaction scales.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Dyson.majorant_nonneg",
-    "module": "LeanCondensedMatter.Math.Analysis.Dyson.Series",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hM",
-        "index": 2,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hτ",
-        "index": 3,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The Dyson majorant is nonnegative for nonnegative `M` and `τ`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Dyson.majorant_norm_mul_le_pow_mul_majorant"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Dyson.majorant_norm_mul_le_pow_mul_majorant"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {r M τ : ℝ},\n  0 ≤ r → r ≤ 1 → 0 ≤ M → 0 ≤ τ → ∀ (n p : ℕ), Dyson.majorant (r * M) τ (n + p) ≤ r ^ p * Dyson.majorant M τ (n + p)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "independent unit-coupling-ball termwise factorial-majorant inequality factoring out an arbitrary power of coupling; retain the reusable estimate rather than inlining its nontrivial proof into the only current evolution-remainder consumer.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Dyson.majorant_norm_mul_le_pow_mul_majorant",
-    "module": "LeanCondensedMatter.Math.Analysis.Dyson.FirstVariation",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hr0",
-        "index": 3,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hr1",
-        "index": 4,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hM",
-        "index": 5,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hτ",
-        "index": 6,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "On the unit coupling ball, a majorant term of degree `n + p` admits a factor of\nthe coupling norm to power `p`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Dyson.norm_evolution_sub_partialSum_le_pow_mul_of_bound"
-    ],
-    "dependencies": [
-      "Dyson.majorant_nonneg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Dyson.norm_evolution_sub_partialSum_le_pow_mul_of_bound"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (M τ : ℝ), Dyson.majorant M τ 0 = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Dyson.majorant_zero",
-      "Dyson.norm_coeff_le_of_bound",
-      "Dyson.norm_term_le_of_bound"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
-    ],
-    "retainedRationale": "Canonical zeroth-order normalization of the scalar factorial majorant independently of the bound and time.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Dyson.majorant_zero",
-    "module": "LeanCondensedMatter.Math.Analysis.Dyson.Series",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Dyson.norm_coeff_le_of_bound"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Dyson.norm_coeff_le_of_bound"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] {V : ℝ → A} {β M : ℝ},\n  ‖1‖ ≤ 1 →\n    (∀ s ∈ Set.Icc 0 β, ‖V s‖ ≤ M) → ∀ (n : ℕ) {τ : ℝ}, τ ∈ Set.Icc 0 β → ‖Dyson.coeff V n τ‖ ≤ Dyson.majorant M τ n",
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] {V : ℝ → A} {β M : ℝ},\n  ‖1‖ ≤ 1 →\n    (∀ s ∈ Set.Icc 0 β, ‖V s‖ ≤ M) →\n      ∀ (n : ℕ) {τ : ℝ}, τ ∈ Set.Icc 0 β → ‖Dyson.coeff V n τ‖ ≤ (M * τ) ^ n / ↑n.factorial",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42705,8 +42299,7 @@
     ],
     "dependencies": [
       "Dyson.coeff_succ",
-      "Dyson.integral_mul_majorant",
-      "Dyson.majorant_zero"
+      "intervalIntegral.integral_mul_pow_div_factorial"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -42729,7 +42322,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A] {V : ℝ → A} {β M : ℝ},\n  ‖1‖ ≤ 1 →\n    (∀ s ∈ Set.Icc 0 β, ‖V s‖ ≤ M) →\n      ∀ (lam : ℂ) {τ : ℝ},\n        τ ∈ Set.Icc 0 β →\n          ∀ (p : ℕ),\n            ‖Dyson.evolution V lam τ - ∑ n ∈ Finset.range p, Dyson.term V lam τ n‖ ≤\n              ∑' (n : ℕ), Dyson.majorant (‖lam‖ * M) τ (n + p)",
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A] {V : ℝ → A} {β M : ℝ},\n  ‖1‖ ≤ 1 →\n    (∀ s ∈ Set.Icc 0 β, ‖V s‖ ≤ M) →\n      ∀ (lam : ℂ) {τ : ℝ},\n        τ ∈ Set.Icc 0 β →\n          ∀ (p : ℕ),\n            ‖Dyson.evolution V lam τ - ∑ n ∈ Finset.range p, Dyson.term V lam τ n‖ ≤\n              ∑' (n : ℕ), (‖lam‖ * M * τ) ^ (n + p) / ↑(n + p).factorial",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42791,8 +42384,7 @@
     ],
     "dependencies": [
       "Dyson.hasSum_evolution_of_bound",
-      "Dyson.norm_term_le_of_bound",
-      "Dyson.summable_majorant"
+      "Dyson.norm_term_le_of_bound"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -42816,7 +42408,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A] {V : ℝ → A} {β M : ℝ},\n  ‖1‖ ≤ 1 →\n    (∀ s ∈ Set.Icc 0 β, ‖V s‖ ≤ M) →\n      ∀ (lam : ℂ),\n        ‖lam‖ ≤ 1 →\n          ∀ {τ : ℝ},\n            τ ∈ Set.Icc 0 β →\n              ∀ (p : ℕ),\n                ‖Dyson.evolution V lam τ - ∑ n ∈ Finset.range p, Dyson.term V lam τ n‖ ≤\n                  ‖lam‖ ^ p * ∑' (n : ℕ), Dyson.majorant M τ (n + p)",
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A] {V : ℝ → A} {β M : ℝ},\n  ‖1‖ ≤ 1 →\n    (∀ s ∈ Set.Icc 0 β, ‖V s‖ ≤ M) →\n      ∀ (lam : ℂ),\n        ‖lam‖ ≤ 1 →\n          ∀ {τ : ℝ},\n            τ ∈ Set.Icc 0 β →\n              ∀ (p : ℕ),\n                ‖Dyson.evolution V lam τ - ∑ n ∈ Finset.range p, Dyson.term V lam τ n‖ ≤\n                  ‖lam‖ ^ p * ∑' (n : ℕ), (M * τ) ^ (n + p) / ↑(n + p).factorial",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42885,9 +42477,8 @@
       "QuantumTheory.LinearResponse.norm_timeDependentInteractionPropagator_sub_partialSum_le_pow_mul_of_bound"
     ],
     "dependencies": [
-      "Dyson.majorant_norm_mul_le_pow_mul_majorant",
       "Dyson.norm_evolution_sub_partialSum_le_of_bound",
-      "Dyson.summable_majorant"
+      "Real.mul_pow_div_factorial_le_pow_mul"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -42911,7 +42502,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] {V : ℝ → A} {β M σ : ℝ},\n  ‖1‖ ≤ 1 →\n    (∀ s ∈ Set.Icc 0 β, ‖V s‖ ≤ M) →\n      σ ∈ Set.Icc 0 β →\n        ∀ (lam : ℂ) (n : ℕ), ‖lam • (V σ * Dyson.term V lam σ n)‖ ≤ ‖lam‖ * M * Dyson.majorant (‖lam‖ * M) β n",
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] {V : ℝ → A} {β M σ : ℝ},\n  ‖1‖ ≤ 1 →\n    (∀ s ∈ Set.Icc 0 β, ‖V s‖ ≤ M) →\n      σ ∈ Set.Icc 0 β →\n        ∀ (lam : ℂ) (n : ℕ), ‖lam • (V σ * Dyson.term V lam σ n)‖ ≤ ‖lam‖ * M * ((‖lam‖ * M * β) ^ n / ↑n.factorial)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42972,8 +42563,7 @@
       "Dyson.hasSum_intervalIntegral_integrand_of_continuousOn"
     ],
     "dependencies": [
-      "Dyson.majorant_mono_time",
-      "Dyson.norm_term_le_of_bound"
+      "Dyson.norm_term_le_uniform_of_bound"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -42996,7 +42586,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] {V : ℝ → A} {β M : ℝ},\n  ‖1‖ ≤ 1 →\n    (∀ s ∈ Set.Icc 0 β, ‖V s‖ ≤ M) →\n      ∀ (lam : ℂ) (n : ℕ) {τ : ℝ}, τ ∈ Set.Icc 0 β → ‖Dyson.term V lam τ n‖ ≤ Dyson.majorant (‖lam‖ * M) τ n",
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] {V : ℝ → A} {β M : ℝ},\n  ‖1‖ ≤ 1 →\n    (∀ s ∈ Set.Icc 0 β, ‖V s‖ ≤ M) →\n      ∀ (lam : ℂ) (n : ℕ) {τ : ℝ}, τ ∈ Set.Icc 0 β → ‖Dyson.term V lam τ n‖ ≤ (‖lam‖ * M * τ) ^ n / ↑n.factorial",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43045,9 +42635,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Dyson.hasSumUniformlyOn_evolution_of_bound",
       "Dyson.norm_evolution_sub_partialSum_le_of_bound",
-      "Dyson.norm_integrand_le_of_bound"
+      "Dyson.norm_term_le_uniform_of_bound"
     ],
     "dependencies": [
       "Dyson.norm_coeff_le_of_bound"
@@ -43055,11 +42644,87 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Dyson.hasSumUniformlyOn_evolution_of_bound",
       "Dyson.norm_evolution_sub_partialSum_le_of_bound",
+      "Dyson.norm_term_le_uniform_of_bound"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] {V : ℝ → A} {β M : ℝ},\n  ‖1‖ ≤ 1 →\n    (∀ s ∈ Set.Icc 0 β, ‖V s‖ ≤ M) →\n      ∀ (lam : ℂ) (n : ℕ) {τ : ℝ}, τ ∈ Set.Icc 0 β → ‖Dyson.term V lam τ n‖ ≤ (‖lam‖ * M * β) ^ n / ↑n.factorial",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Dyson.norm_term_le_uniform_of_bound",
+    "module": "LeanCondensedMatter.Math.Analysis.Dyson.Series",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hOne",
+        "index": 6,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hτ",
+        "index": 11,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A uniform estimate for every time in the interval.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Dyson.hasSumUniformlyOn_evolution_of_bound",
       "Dyson.norm_integrand_le_of_bound"
     ],
-    "compiledConsumerCount": 3,
+    "dependencies": [
+      "Dyson.norm_term_le_of_bound"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Dyson.hasSumUniformlyOn_evolution_of_bound",
+      "Dyson.norm_integrand_le_of_bound"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43300,60 +42965,6 @@
       "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (M τ : ℝ), Summable (Dyson.majorant M τ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Dyson.summable_majorant",
-    "module": "LeanCondensedMatter.Math.Analysis.Dyson.Series",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The scalar factorial majorant is summable for every real `M` and `τ`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Dyson.hasSumUniformlyOn_evolution_of_bound",
-      "Dyson.hasSum_intervalIntegral_integrand_of_continuousOn",
-      "Dyson.norm_evolution_sub_partialSum_le_of_bound",
-      "Dyson.norm_evolution_sub_partialSum_le_pow_mul_of_bound"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Dyson.hasSumUniformlyOn_evolution_of_bound",
-      "Dyson.hasSum_intervalIntegral_integrand_of_continuousOn",
-      "Dyson.norm_evolution_sub_partialSum_le_of_bound",
-      "Dyson.norm_evolution_sub_partialSum_le_pow_mul_of_bound"
-    ],
-    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -45910,7 +45521,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
-      "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
       "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments.0.SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_no_slots"
@@ -45922,12 +45532,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
-      "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
       "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments.0.SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_no_slots"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -48693,18 +48302,16 @@
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
-      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
-      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_empty"
+      "Finpartition.weightedCumulantFromMoment_mul_elementWeights"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
-      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
-      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_empty"
+      "Finpartition.weightedCumulantFromMoment_mul_elementWeights"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -49078,7 +48685,7 @@
     "dependents": [
       "Finpartition.momentFromCumulant_empty",
       "Finpartition.weightedPartitionSum_weightedCumulantFromMoment",
-      "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty"
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -49086,7 +48693,7 @@
     "compiledConsumers": [
       "Finpartition.momentFromCumulant_empty",
       "Finpartition.weightedPartitionSum_weightedCumulantFromMoment",
-      "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty"
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -116423,7 +116030,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) {V : ℝ → H →L[ℂ] H} {β M t : ℝ},\n  (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n    t ∈ Set.Icc 0 β →\n      ∀ (lam : ℝ) (p : ℕ),\n        ‖QuantumTheory.LinearResponse.timeDependentInteractionPropagator U hbar V lam t -\n              ∑ n ∈ Finset.range p,\n                Dyson.term (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V)\n                  (QuantumTheory.LinearResponse.timeDependentPhysicalDysonCoupling hbar lam) t n‖ ≤\n          ∑' (n : ℕ), Dyson.majorant (|lam| / |hbar| * M) t (n + p)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) {V : ℝ → H →L[ℂ] H} {β M t : ℝ},\n  (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n    t ∈ Set.Icc 0 β →\n      ∀ (lam : ℝ) (p : ℕ),\n        ‖QuantumTheory.LinearResponse.timeDependentInteractionPropagator U hbar V lam t -\n              ∑ n ∈ Finset.range p,\n                Dyson.term (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V)\n                  (QuantumTheory.LinearResponse.timeDependentPhysicalDysonCoupling hbar lam) t n‖ ≤\n          ∑' (n : ℕ), (|lam| / |hbar| * M * t) ^ (n + p) / ↑(n + p).factorial",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -116498,7 +116105,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) {V : ℝ → H →L[ℂ] H} {β M t : ℝ},\n  (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n    t ∈ Set.Icc 0 β →\n      ∀ (lam : ℝ),\n        |lam| / |hbar| ≤ 1 →\n          ∀ (p : ℕ),\n            ‖QuantumTheory.LinearResponse.timeDependentInteractionPropagator U hbar V lam t -\n                  ∑ n ∈ Finset.range p,\n                    Dyson.term (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V)\n                      (QuantumTheory.LinearResponse.timeDependentPhysicalDysonCoupling hbar lam) t n‖ ≤\n              (|lam| / |hbar|) ^ p * ∑' (n : ℕ), Dyson.majorant M t (n + p)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) {V : ℝ → H →L[ℂ] H} {β M t : ℝ},\n  (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n    t ∈ Set.Icc 0 β →\n      ∀ (lam : ℝ),\n        |lam| / |hbar| ≤ 1 →\n          ∀ (p : ℕ),\n            ‖QuantumTheory.LinearResponse.timeDependentInteractionPropagator U hbar V lam t -\n                  ∑ n ∈ Finset.range p,\n                    Dyson.term (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V)\n                      (QuantumTheory.LinearResponse.timeDependentPhysicalDysonCoupling hbar lam) t n‖ ≤\n              (|lam| / |hbar|) ^ p * ∑' (n : ℕ), (M * t) ^ (n + p) / ↑(n + p).factorial",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -212389,6 +211996,81 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {r x : ℝ},\n  0 ≤ r →\n    r ≤ 1 → 0 ≤ x → ∀ (n p : ℕ), (r * x) ^ (n + p) / ↑(n + p).factorial ≤ r ^ p * (x ^ (n + p) / ↑(n + p).factorial)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "retainedReaudit"
+    ],
+    "retainedRationale": "Controls each exponential-series tail term under scaling by a factor in [0,1].",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Real.mul_pow_div_factorial_le_pow_mul",
+    "module": "LeanCondensedMatter.Math.Analysis.Dyson.FirstVariation",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hr",
+        "index": 2,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hr1",
+        "index": 3,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hx",
+        "index": 4,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Scaling by a number in [0,1] gains at least its p-th power from degree p onward.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Dyson.norm_evolution_sub_partialSum_le_pow_mul_of_bound"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Dyson.norm_evolution_sub_partialSum_le_pow_mul_of_bound"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {p q Z u : ℝ},\n  0 ≤ p →\n    0 < q → 0 < Z → -Real.log q ≤ u → (p.negMulLog = p * u + p * Real.log Z - p + q / Z ↔ p = q / Z ∧ -Real.log q = u)",
     "standardAxioms": [
       "Classical.choice",
@@ -256178,7 +255860,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (i j : Mode) (τ τ' : ℝ),\n  SecondQuantization.Fermionic.connectedTwoPointDysonSeries ε β μ g i j τ τ' =\n    SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries\n      (SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g\n        (SecondQuantization.Common.twoPointExternalLabels i j) (SecondQuantization.Common.twoPointExternalTimes τ τ'))\n      Finset.univ",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (i j : Mode) (τ τ' : ℝ),\n  SecondQuantization.Fermionic.connectedTwoPointDysonSeries ε β μ g i j τ τ' =\n    Finpartition.weightedCumulantFromMoment (fun x π => PowerSeries.C (Finpartition.koszulSign ℂ π))\n      (SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g\n        (SecondQuantization.Common.twoPointExternalLabels i j) (SecondQuantization.Common.twoPointExternalTimes τ τ'))\n      Finset.univ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -257584,7 +257266,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} {V : Type u_2} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module (PowerSeries ℂ) V] {r E : ℕ} (b : Module.Basis (Fin (2 * E)) (PowerSeries ℂ) V) (ε : Mode → ℝ)\n  (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ),\n  (4 ≤ 2 * E → 0 ≤ β) →\n    ∑ S, SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S • b.ExteriorAlgebra S =\n      IsNilpotent.exp\n        (∑ T,\n          SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries\n              (SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times) T •\n            b.ExteriorAlgebra T)",
+    "statement": "∀ {Mode : Type u_1} {V : Type u_2} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module (PowerSeries ℂ) V] {r E : ℕ} (b : Module.Basis (Fin (2 * E)) (PowerSeries ℂ) V) (ε : Mode → ℝ)\n  (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ),\n  (4 ≤ 2 * E → 0 ≤ β) →\n    ∑ S, SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S • b.ExteriorAlgebra S =\n      IsNilpotent.exp\n        (∑ T,\n          Finpartition.weightedCumulantFromMoment (fun x π => PowerSeries.C (Finpartition.koszulSign ℂ π))\n              (SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times) T •\n            b.ExteriorAlgebra T)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -257696,7 +257378,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  (4 ≤ S.card ∧ Even S.card → 0 ≤ β) →\n    SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S =\n      SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries ε β g labels times S",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  (4 ≤ S.card ∧ Even S.card → 0 ≤ β) →\n    SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S =\n      Finpartition.weightedPartitionSum (fun x π => PowerSeries.C (Finpartition.koszulSign ℂ π))\n        (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times) S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -257736,12 +257418,12 @@
     ],
     "dependencies": [
       "Finpartition.koszulSign_top",
+      "Finpartition.weightedPartitionSum_empty",
       "Finpartition.weightedPartitionSum_eq_of_proper_zero",
       "SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries_empty",
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_empty",
       "SecondQuantization.Fermionic.externalSubsetSeries_eq_of_enumeration",
       "SecondQuantization.Fermionic.externalSubsetSeries_eq_zero_of_odd",
-      "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty",
       "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_eq_zero_of_odd",
       "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_connected_two",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_nonempty_even"
@@ -257998,60 +257680,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ),\n  SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries ε β g labels times ∅ = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The signed connected-diagram partition formula has the same\nvacuum normalization as the physical subset Dyson moment: it is one at\nthe empty source set, without assigning an empty connected diagram.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected"
-    ],
-    "dependencies": [
-      "Finpartition.koszulSign_top",
-      "Finpartition.weightedPartitionSum_empty"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  ¬Even S.card → SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries ε β g labels times S = 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  ¬Even S.card →\n    Finpartition.weightedPartitionSum (fun x π => PowerSeries.C (Finpartition.koszulSign ℂ π))\n        (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times) S =\n      0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -258114,7 +257743,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} {V : Type u_2} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module (PowerSeries ℂ) V] {r E : ℕ} (b : Module.Basis (Fin (2 * E)) (PowerSeries ℂ) V) (ε : Mode → ℝ)\n  (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ),\n  (4 ≤ 2 * E → 0 ≤ β) →\n    ∑ T,\n        SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries\n            (SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times) T •\n          b.ExteriorAlgebra T =\n      IsNilpotent.finiteLog\n        (∑ S, SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S • b.ExteriorAlgebra S)",
+    "statement": "∀ {Mode : Type u_1} {V : Type u_2} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module (PowerSeries ℂ) V] {r E : ℕ} (b : Module.Basis (Fin (2 * E)) (PowerSeries ℂ) V) (ε : Mode → ℝ)\n  (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ),\n  (4 ≤ 2 * E → 0 ≤ β) →\n    ∑ T,\n        Finpartition.weightedCumulantFromMoment (fun x π => PowerSeries.C (Finpartition.koszulSign ℂ π))\n            (SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times) T •\n          b.ExteriorAlgebra T =\n      IsNilpotent.finiteLog\n        (∑ S, SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S • b.ExteriorAlgebra S)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -258175,57 +257804,8 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
-    "statement": "∀ {E : ℕ} (M : Finset (Fin (2 * E)) → PowerSeries ℂ),\n  SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries M ∅ = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_empty",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Finpartition.weightedCumulantFromMoment_empty"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  (4 ≤ S.card ∧ Even S.card → 0 ≤ β) →\n    SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries\n        (SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times) S =\n      SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times S",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  (4 ≤ S.card ∧ Even S.card → 0 ≤ β) →\n    Finpartition.weightedCumulantFromMoment (fun x π => PowerSeries.C (Finpartition.koszulSign ℂ π))\n        (SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times) S =\n      SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -259592,7 +259172,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  (4 ≤ S.card ∧ Even S.card → 0 ≤ β) →\n    SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries\n        (SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g labels times) S =\n      SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times S",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  (4 ≤ S.card ∧ Even S.card → 0 ≤ β) →\n    Finpartition.weightedCumulantFromMoment (fun x π => PowerSeries.C (Finpartition.koszulSign ℂ π))\n        (SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g labels times) S =\n      SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -314902,7 +314482,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n      (S : Finset (Fin (2 * E))),\n      S ≠ ∅ →\n        Even S.card →\n          SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S =\n            SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries ε β g labels times S",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n      (S : Finset (Fin (2 * E))),\n      S ≠ ∅ →\n        Even S.card →\n          SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S =\n            Finpartition.weightedPartitionSum (fun x π => PowerSeries.C (Finpartition.koszulSign ℂ π))\n              (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times) S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -321856,6 +321436,61 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (M τ : ℝ) (n : ℕ), ∫ (σ : ℝ) in 0..τ, M * ((M * σ) ^ n / ↑n.factorial) = (M * τ) ^ (n + 1) / ↑(n + 1).factorial",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "intervalIntegral.integral_mul_pow_div_factorial",
+      "Dyson.norm_coeff_le_of_bound",
+      "Dyson.norm_term_le_of_bound"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "retainedReaudit",
+      "consumerChain"
+    ],
+    "retainedRationale": "Integrates scaled exponential-series terms over oriented intervals.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "intervalIntegral.integral_mul_pow_div_factorial",
+    "module": "LeanCondensedMatter.Math.Analysis.Dyson.Series",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Integrating a scaled exponential-series term advances its degree by one.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Dyson.norm_coeff_le_of_bound"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Dyson.norm_coeff_le_of_bound"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
