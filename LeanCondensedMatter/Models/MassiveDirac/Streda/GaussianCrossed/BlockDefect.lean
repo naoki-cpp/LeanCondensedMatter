@@ -53,7 +53,7 @@ theorem gaussianCrossedTraceKernel_eq_reference_add_defect (diagram : GaussianCr
       gaussianCrossedTraceKernel diagram R A j r + gaussianCrossedBlockDefect diagram gR gA R A J j r := by
   apply sub_eq_iff_eq_add'.mp
   cases diagram <;>
-    simp only [gaussianCrossedBlockDefect, gaussianCrossedTraceKernel, gaussianCrossedTraceWord,
+    simp only [gaussianCrossedBlockDefect, gaussianCrossedTraceKernel, gaussianCrossedTraceTensor, gaussianCrossedTraceWord,
       ← trace_four_blocks_sub, map_sub]
   abel
 
