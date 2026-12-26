@@ -1,10 +1,5 @@
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
-import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
-import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
-import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 
 set_option linter.style.header false
 
