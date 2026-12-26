@@ -57,31 +57,31 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFour
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
           2 * (p : ℂ) *
-            (polarFourierZerothAngularKernel (p * radius / hbar) *
+            (polarFourierAngularKernel 0 (p * radius / hbar) *
               (((advanced p).scalar * (retarded p).scalar -
                 (advanced p).z * (retarded p).z) * factor))
     anisotropic :=
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
           2 * (p : ℂ) *
-            (polarFourierSecondCosineAngularKernel (p * radius / hbar) *
+            (polarFourierAngularKernel 2 (p * radius / hbar) *
               ((advanced p).x * (retarded p).x * factor))
     firstX :=
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
-          (p : ℂ) * (polarFourierFirstCosineAngularKernel (p * radius / hbar) *
+          (p : ℂ) * (polarFourierAngularKernel 1 (p * radius / hbar) *
             (((retarded p).scalar * (advanced p).x +
               (advanced p).scalar * (retarded p).x) * factor))
     firstY :=
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
-          (p : ℂ) * (polarFourierFirstCosineAngularKernel (p * radius / hbar) *
+          (p : ℂ) * (polarFourierAngularKernel 1 (p * radius / hbar) *
             ((-Complex.I * ((retarded p).x * (advanced p).z -
               (advanced p).x * (retarded p).z)) * factor))
     transverse :=
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
-          (p : ℂ) * (polarFourierZerothAngularKernel (p * radius / hbar) *
+          (p : ℂ) * (polarFourierAngularKernel 0 (p * radius / hbar) *
             (Complex.I * ((retarded p).scalar * (advanced p).z -
               (advanced p).scalar * (retarded p).z) * factor)) }
 
@@ -108,25 +108,25 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_first_harmoni
         0 v m probeEnergy broadening disorderStrength hbar pMax radius =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
-          (p : ℂ) * (polarFourierFirstCosineAngularKernel (p * radius / hbar) *
+          (p : ℂ) * (polarFourierAngularKernel 1 (p * radius / hbar) *
             (((retarded p).scalar * (advanced p).x + (advanced p).scalar * (retarded p).x) * factor))) ∧
     (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient
         1 v m probeEnergy broadening disorderStrength hbar pMax radius =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
-          (p : ℂ) * (polarFourierFirstCosineAngularKernel (p * radius / hbar) *
+          (p : ℂ) * (polarFourierAngularKernel 1 (p * radius / hbar) *
             ((-Complex.I * ((retarded p).x * (advanced p).z - (advanced p).x * (retarded p).z)) * factor))) ∧
     (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
         .z 0 v m probeEnergy broadening disorderStrength hbar pMax radius =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
-          (p : ℂ) * (polarFourierFirstCosineAngularKernel (p * radius / hbar) *
+          (p : ℂ) * (polarFourierAngularKernel 1 (p * radius / hbar) *
             (((retarded p).x * (advanced p).z + (advanced p).x * (retarded p).z) * factor))) ∧
     (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
         .z 1 v m probeEnergy broadening disorderStrength hbar pMax radius =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
-          (p : ℂ) * (polarFourierFirstCosineAngularKernel (p * radius / hbar) *
+          (p : ℂ) * (polarFourierAngularKernel 1 (p * radius / hbar) *
             ((-Complex.I * ((advanced p).scalar * (retarded p).x - (retarded p).scalar * (advanced p).x)) * factor))) := by
   dsimp only
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -217,13 +217,13 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
           2 * (p : ℂ) *
-            (polarFourierZerothAngularKernel (p * radius / hbar) *
+            (polarFourierAngularKernel 0 (p * radius / hbar) *
               (((advanced p).scalar * (retarded p).scalar - (advanced p).z * (retarded p).z) * factor))) ∧
     (jxx - jyy =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
           2 * (p : ℂ) *
-            (polarFourierSecondCosineAngularKernel (p * radius / hbar) *
+            (polarFourierAngularKernel 2 (p * radius / hbar) *
               ((advanced p).x * (retarded p).x * factor))) := by
   have hkernel (axis : PauliAxis) (source : Fin 2) :
       IntervalIntegrable
@@ -308,13 +308,13 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
           2 * (p : ℂ) *
-            (polarFourierZerothAngularKernel (p * radius / hbar) *
+            (polarFourierAngularKernel 0 (p * radius / hbar) *
               ((denominator p)⁻¹ * (energyA * energyR - massA * massR) * factor))) ∧
     (jxx - jyy =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
           2 * (p : ℂ) *
-            (polarFourierSecondCosineAngularKernel (p * radius / hbar) *
+            (polarFourierAngularKernel 2 (p * radius / hbar) *
               ((denominator p)⁻¹ * (((v * p : ℝ) : ℂ) ^ 2) * factor))) := by
   have h :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_harmonics
@@ -514,14 +514,14 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
   dsimp only at hdiag hlog hsymm ⊢
   change jxx + jyy = measure *
       (∫ p in (0 : ℝ)..pMax, 2 * (p : ℂ) *
-        (polarFourierZerothAngularKernel (p * 0 / hbar) *
+        (polarFourierAngularKernel 0 (p * 0 / hbar) *
           ((denominator p)⁻¹ * (energyA * energyR - massA * massR) * factor))) at hdiag
   change jxx = jyy at hsymm
   change gap * (∫ p in (0 : ℝ)..pMax, (p : ℂ) * (denominator p)⁻¹) =
     -(((2 : ℂ) * (v : ℂ) ^ 2)⁻¹) * logDiff at hlog
   have hrad :
       (∫ p in (0 : ℝ)..pMax, 2 * (p : ℂ) *
-        (polarFourierZerothAngularKernel (p * 0 / hbar) *
+        (polarFourierAngularKernel 0 (p * 0 / hbar) *
           ((denominator p)⁻¹ * (energyA * energyR - massA * massR) * factor))) =
       (2 * (((2 * Real.pi : ℝ) : ℂ)) *
         ((energyA * energyR - massA * massR) * factor)) *

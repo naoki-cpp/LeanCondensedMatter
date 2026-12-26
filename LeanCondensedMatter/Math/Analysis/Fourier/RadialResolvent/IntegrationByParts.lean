@@ -49,14 +49,14 @@ theorem integral_fourierKernel_by_parts
     (hden : ∀ p ∈ Set.uIcc a b, (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) ≠ 0) :
     (Complex.I * (c : ℂ)) *
         (∫ p in a..b, (p : ℂ) *
-          polarFourierZerothAngularKernel (p * c) *
+          polarFourierAngularKernel 0 (p * c) *
             ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹) =
-      ((b : ℂ) * polarFourierFirstCosineAngularKernel (b * c) *
+      ((b : ℂ) * polarFourierAngularKernel 1 (b * c) *
         ((center - ((v ^ 2 * b ^ 2 : ℝ) : ℂ)))⁻¹) -
-      ((a : ℂ) * polarFourierFirstCosineAngularKernel (a * c) *
+      ((a : ℂ) * polarFourierAngularKernel 1 (a * c) *
         ((center - ((v ^ 2 * a ^ 2 : ℝ) : ℂ)))⁻¹) -
       (∫ p in a..b,
-        (p : ℂ) * polarFourierFirstCosineAngularKernel (p * c) *
+        (p : ℂ) * polarFourierAngularKernel 1 (p * c) *
           ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
             ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2)) := by
   exact integral_polarFourierZerothAngularKernel_mul_weight_by_parts
@@ -76,24 +76,24 @@ theorem tendsto_fourierTail_of_integrableOn
     (v c a : ℝ) (center : ℂ) (hc : c ≠ 0)
     (hden : ∀ p ∈ Set.Ici a, (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) ≠ 0)
     (hint : IntegrableOn (fun p : ℝ =>
-      (p : ℂ) * polarFourierFirstCosineAngularKernel (p * c) *
+      (p : ℂ) * polarFourierAngularKernel 1 (p * c) *
         ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
           ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2))
       (Set.Ioi a))
     (hboundary : Filter.Tendsto (fun b : ℝ =>
-      (b : ℂ) * polarFourierFirstCosineAngularKernel (b * c) *
+      (b : ℂ) * polarFourierAngularKernel 1 (b * c) *
         ((center - ((v ^ 2 * b ^ 2 : ℝ) : ℂ)))⁻¹)
       Filter.atTop (nhds 0)) :
     Filter.Tendsto
       (fun b : ℝ => ∫ p in a..b,
-        (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
+        (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
           ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹)
       Filter.atTop
       (nhds ((-((a : ℂ) *
-          polarFourierFirstCosineAngularKernel (a * c) *
+          polarFourierAngularKernel 1 (a * c) *
           ((center - ((v ^ 2 * a ^ 2 : ℝ) : ℂ)))⁻¹) -
         ∫ p in Set.Ioi a, (p : ℂ) *
-          polarFourierFirstCosineAngularKernel (p * c) *
+          polarFourierAngularKernel 1 (p * c) *
           ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
             ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2)) /
         (Complex.I * (c : ℂ)))) := by

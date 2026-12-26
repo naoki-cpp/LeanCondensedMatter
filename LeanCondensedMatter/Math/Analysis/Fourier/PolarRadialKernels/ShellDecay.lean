@@ -63,18 +63,18 @@ private theorem tendsto_besselJ_low :
 /-- All three Fourier kernels of a polar in-plane Pauli sandwich become small at once,
 with no positive disorder width or ultraviolet assumption. -/
 theorem eventually_small_polarFourierAngularKernels (ε : ℝ) (hε : 0 < ε) :
-    ∀ᶠ z in atTop, ‖polarFourierZerothAngularKernel z‖ < ε ∧
-      ‖polarFourierFirstCosineAngularKernel z‖ < ε ∧ ‖polarFourierSecondCosineAngularKernel z‖ < ε := by
+    ∀ᶠ z in atTop, ‖polarFourierAngularKernel 0 z‖ < ε ∧
+      ‖polarFourierAngularKernel 1 z‖ < ε ∧ ‖polarFourierAngularKernel 2 z‖ < ε := by
   have h0 := (tendsto_besselJ_low 0).const_mul ((2 * Real.pi : ℝ) : ℂ)
   have h1 := (tendsto_besselJ_low 1).const_mul (((2 * Real.pi : ℝ) : ℂ) * Complex.I)
   have h2 := ((tendsto_besselJ_low 2).const_mul ((2 * Real.pi : ℝ) : ℂ)).neg
-  have hK0 : Tendsto polarFourierZerothAngularKernel atTop (𝓝 0) := by
+  have hK0 : Tendsto polarFourierAngularKernel 0 atTop (𝓝 0) := by
     rw [funext polarFourierZerothAngularKernel_eq_besselJ]
     simpa using h0
-  have hK1 : Tendsto polarFourierFirstCosineAngularKernel atTop (𝓝 0) := by
+  have hK1 : Tendsto polarFourierAngularKernel 1 atTop (𝓝 0) := by
     rw [funext polarFourierFirstCosineAngularKernel_eq_besselJ]
     simpa using h1
-  have hK2 : Tendsto polarFourierSecondCosineAngularKernel atTop (𝓝 0) := by
+  have hK2 : Tendsto polarFourierAngularKernel 2 atTop (𝓝 0) := by
     rw [funext polarFourierSecondCosineAngularKernel_eq_besselJ]
     simpa using h2
   filter_upwards [(tendsto_zero_iff_norm_tendsto_zero.mp hK0).eventually_lt_const hε,
@@ -93,7 +93,7 @@ theorem eventually_norm_shell_harmonic_integral_le
         (∀ p ∈ Set.Ioc a b,
           p * (‖(c p) 0‖ + ‖(c p).cosMode 1‖ + ‖(c p).sinMode 1‖ +
             2 * ‖(c p).cosMode 2‖ + ‖2 * (c p).sinMode 2‖) ≤ density p) →
-        ‖∫ p in a..b, (p : ℂ) * polarFourierHarmonicKernel (c p) (p * r) θ‖ ≤
+        ‖∫ p in a..b, (p : ℂ) * polarFourierQuadraticKernel (c p) (p * r) θ‖ ≤
           ε * ∫ p in a..b, density p := by
   obtain ⟨Z, hZ⟩ := eventually_atTop.1 (eventually_small_polarFourierAngularKernels ε hε)
   filter_upwards [eventually_ge_atTop (max 0 (Z / a))] with r hr
@@ -114,16 +114,16 @@ theorem eventually_norm_shell_harmonic_integral_le
     refine (norm_sub_le _ _).trans ?_
     rw [norm_pow, norm_pow]
     linarith [pow_le_one₀ (n := 2) (norm_nonneg _) hco, pow_le_one₀ (n := 2) (norm_nonneg _) hsi]
-  have ht : ‖polarFourierHarmonicKernel (c p) (p * r) θ‖ ≤
+  have ht : ‖polarFourierQuadraticKernel (c p) (p * r) θ‖ ≤
       ε * (‖(c p) 0‖ + ‖(c p).cosMode 1‖ + ‖(c p).sinMode 1‖ +
         2 * ‖(c p).cosMode 2‖ + ‖2 * (c p).sinMode 2‖) := by
-    unfold polarFourierHarmonicKernel
+    unfold polarFourierQuadraticKernel
     calc
-      _ ≤ (‖polarFourierZerothAngularKernel (p * r)‖ * ‖(c p) 0‖ +
-        ‖polarFourierFirstCosineAngularKernel (p * r)‖ *
+      _ ≤ (‖polarFourierAngularKernel 0 (p * r)‖ * ‖(c p) 0‖ +
+        ‖polarFourierAngularKernel 1 (p * r)‖ *
           (‖((Real.cos θ : ℝ) : ℂ)‖ * ‖(c p).cosMode 1‖ +
            ‖((Real.sin θ : ℝ) : ℂ)‖ * ‖(c p).sinMode 1‖)) +
-        ‖polarFourierSecondCosineAngularKernel (p * r)‖ *
+        ‖polarFourierAngularKernel 2 (p * r)‖ *
           (‖((Real.cos θ : ℝ) : ℂ) ^ 2 - ((Real.sin θ : ℝ) : ℂ) ^ 2‖ * ‖(c p).cosMode 2‖ +
             (‖((Real.cos θ : ℝ) : ℂ)‖ * ‖((Real.sin θ : ℝ) : ℂ)‖) * ‖2 * (c p).sinMode 2‖) := by
           apply (norm_add_le _ _).trans

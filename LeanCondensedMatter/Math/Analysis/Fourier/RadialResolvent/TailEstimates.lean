@@ -70,25 +70,25 @@ theorem tendsto_firstHarmonicBoundary_zero
     (v c : ℝ) (center : ℂ) (hv : v ≠ 0) :
     Filter.Tendsto
       (fun p : ℝ => (p : ℂ) *
-        polarFourierFirstCosineAngularKernel (p * c) *
+        polarFourierAngularKernel 1 (p * c) *
           ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹)
       Filter.atTop (nhds 0) := by
   let cutoff : ℝ := max 1 (2 * ‖center‖ / v ^ 2)
   let coeff : ℝ := 4 * Real.pi / v ^ 2
   have hv2 : 0 < v ^ 2 := sq_pos_of_ne_zero hv
   have hpoint (p : ℝ) (hp : cutoff ≤ p) :
-      ‖(p : ℂ) * polarFourierFirstCosineAngularKernel (p * c) *
+      ‖(p : ℂ) * polarFourierAngularKernel 1 (p * c) *
           ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹‖ ≤
         coeff / p := by
     have hp1 : 1 ≤ p := (le_max_left _ _).trans hp
     have hp0 : 0 < p := by linarith
-    have hK := polarFourierFirstCosineAngularKernel_norm_le (p * c)
+    have hK := (polarFourierAngularKernel_norm_le 1) (p * c)
     have hD := norm_inv_le_inv_half_sq
       v p (center) hv hp
     calc
-      ‖(p : ℂ) * polarFourierFirstCosineAngularKernel (p * c) *
+      ‖(p : ℂ) * polarFourierAngularKernel 1 (p * c) *
           ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹‖ =
-          p * ‖polarFourierFirstCosineAngularKernel (p * c)‖ *
+          p * ‖polarFourierAngularKernel 1 (p * c)‖ *
             ‖((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹‖ := by
         simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hp0]
       _ ≤ p * (2 * Real.pi) *
@@ -109,7 +109,7 @@ theorem tendsto_firstHarmonicBoundary_zero
         Filter.atTop Filter.atTop).const_div_atTop coeff
   have hnorm : Filter.Tendsto
       (fun p : ℝ => ‖(p : ℂ) *
-        polarFourierFirstCosineAngularKernel (p * c) *
+        polarFourierAngularKernel 1 (p * c) *
           ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹‖)
       Filter.atTop (nhds 0) := by
     apply squeeze_zero'
@@ -127,21 +127,21 @@ theorem norm_fourierRemainder_le
     (v c p : ℝ) (center : ℂ) (hv : v ≠ 0)
     (hp : max (1 : ℝ)
         (2 * ‖center‖ / v ^ 2) ≤ p) :
-    ‖(p : ℂ) * polarFourierFirstCosineAngularKernel (p * c) *
+    ‖(p : ℂ) * polarFourierAngularKernel 1 (p * c) *
         ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
           ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2)‖ ≤
       (16 * Real.pi / v ^ 2) * p ^ (-2 : ℝ) := by
   have hp1 : 1 ≤ p := (le_max_left _ _).trans hp
   have hp0 : 0 < p := by linarith
   have hv2 : 0 < v ^ 2 := sq_pos_of_ne_zero hv
-  have hK := polarFourierFirstCosineAngularKernel_norm_le (p * c)
+  have hK := (polarFourierAngularKernel_norm_le 1) (p * c)
   have hD := norm_inv_le_inv_half_sq
     v p (center) hv hp
   have hnorm :
-      ‖(p : ℂ) * polarFourierFirstCosineAngularKernel (p * c) *
+      ‖(p : ℂ) * polarFourierAngularKernel 1 (p * c) *
           ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
             ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2)‖ =
-      (p * ‖polarFourierFirstCosineAngularKernel (p * c)‖) *
+      (p * ‖polarFourierAngularKernel 1 (p * c)‖) *
         (2 * v ^ 2 * p) *
         ‖((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹‖ ^ 2 := by
     simp only [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs,
@@ -150,7 +150,7 @@ theorem norm_fourierRemainder_le
     ring
   rw [hnorm]
   calc
-    (p * ‖polarFourierFirstCosineAngularKernel (p * c)‖) *
+    (p * ‖polarFourierAngularKernel 1 (p * c)‖) *
         (2 * v ^ 2 * p) *
         ‖((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹‖ ^ 2 ≤
       (p * (2 * Real.pi)) * (2 * v ^ 2 * p) *
@@ -170,7 +170,7 @@ theorem integrableOn_fourierRemainder
         (2 * ‖center‖ / v ^ 2) ≤ a) :
     IntegrableOn
       (fun p : ℝ =>
-        (p : ℂ) * polarFourierFirstCosineAngularKernel (p * c) *
+        (p : ℂ) * polarFourierAngularKernel 1 (p * c) *
           ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
             ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2))
       (Set.Ioi a) := by
@@ -182,8 +182,8 @@ theorem integrableOn_fourierRemainder
       IntegrableOn (fun p : ℝ =>
         (16 * Real.pi / v ^ 2) * p ^ (-2 : ℝ)) (Set.Ioi a) :=
     hpow.const_mul _
-  have hK : Measurable (fun p : ℝ => polarFourierFirstCosineAngularKernel (p * c)) :=
-    (continuous_polarFourierFirstCosineAngularKernel.comp (continuous_id.mul continuous_const)).measurable
+  have hK : Measurable (fun p : ℝ => polarFourierAngularKernel 1 (p * c)) :=
+    ((continuous_polarFourierAngularKernel 1).comp (continuous_id.mul continuous_const)).measurable
   apply hmajor.mono' (Measurable.aestronglyMeasurable (by fun_prop))
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with p hp
   exact norm_fourierRemainder_le v c p center hv

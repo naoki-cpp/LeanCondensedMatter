@@ -77,7 +77,7 @@ theorem fourierTransform_rescale
   intro b
   simpa only [one_pow, one_mul] using
     (integral_weighted_resolvent_rescale
-      (fun p => (p : ℂ) * polarFourierZerothAngularKernel (p * c)) 0 b v center hv).symm
+      (fun p => (p : ℂ) * polarFourierAngularKernel 0 (p * c)) 0 b v center hv).symm
 
 open scoped ComplexOrder
 

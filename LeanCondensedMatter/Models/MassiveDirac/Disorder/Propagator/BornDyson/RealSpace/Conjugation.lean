@@ -53,19 +53,19 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj
         (p : ℂ) *
           (finiteCutoffContinuumBornDysonDenominator
             .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
-          polarFourierZerothAngularKernel (p * radius / hbar)) =
+          polarFourierAngularKernel 0 (p * radius / hbar)) =
         ∫ p in (0 : ℝ)..pMax,
           conj ((p : ℂ) *
             (finiteCutoffContinuumBornDysonDenominator
               .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
-            polarFourierZerothAngularKernel (p * radius / hbar)) := by
+            polarFourierAngularKernel 0 (p * radius / hbar)) := by
     simpa using
       ((Complex.conjLIE.toLinearIsometry).intervalIntegral_comp_comm
         (f := fun p : ℝ =>
           (p : ℂ) *
             (finiteCutoffContinuumBornDysonDenominator
               .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
-            polarFourierZerothAngularKernel (p * radius / hbar))
+            polarFourierAngularKernel 0 (p * radius / hbar))
         (a := (0 : ℝ)) (b := pMax)).symm
   rw [hmove]
   apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)

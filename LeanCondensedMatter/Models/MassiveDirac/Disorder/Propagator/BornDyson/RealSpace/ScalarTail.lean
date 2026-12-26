@@ -33,11 +33,11 @@ theorem finiteCutoffContinuumBornDysonRadialScalarKernel_by_parts
       side v m p 0 probeEnergy broadening disorderStrength hbar pMax
     (Complex.I * (c : ℂ)) *
         (∫ p in a..b, (p : ℂ) *
-          polarFourierZerothAngularKernel (p * c) * (D p)⁻¹) =
-      ((b : ℂ) * polarFourierFirstCosineAngularKernel (b * c) * (D b)⁻¹) -
-      ((a : ℂ) * polarFourierFirstCosineAngularKernel (a * c) * (D a)⁻¹) -
+          polarFourierAngularKernel 0 (p * c) * (D p)⁻¹) =
+      ((b : ℂ) * polarFourierAngularKernel 1 (b * c) * (D b)⁻¹) -
+      ((a : ℂ) * polarFourierAngularKernel 1 (a * c) * (D a)⁻¹) -
       (∫ p in a..b,
-        (p : ℂ) * polarFourierFirstCosineAngularKernel (p * c) *
+        (p : ℂ) * polarFourierAngularKernel 1 (p * c) *
           ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) * (D p)⁻¹ ^ 2)) := by
   have hden (p : ℝ) :
       massiveDiracRadialDenominator v p

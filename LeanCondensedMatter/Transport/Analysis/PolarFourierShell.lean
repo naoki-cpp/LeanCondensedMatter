@@ -40,7 +40,7 @@ theorem eventually_norm_polarInverseFourier_annulus_le
     apply Continuous.mul _ hf
     unfold polarFourierRadialPhase
     fun_prop
-  let inner (p : ℝ) := (p : ℂ) * polarFourierHarmonicKernel (c p) (p * (R/ℏ)) θ
+  let inner (p : ℝ) := (p : ℂ) * polarFourierQuadraticKernel (c p) (p * (R/ℏ)) θ
   have he (p : ℝ) : (∫ t in (0 : ℝ)..(2 * Real.pi), g p t) = inner p := by
     dsimp only [g, inner]
     simp only [hc, ← mul_div_assoc p R ℏ]

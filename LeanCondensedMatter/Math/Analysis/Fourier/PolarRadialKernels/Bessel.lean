@@ -136,7 +136,7 @@ open scoped Interval
 uniformly dominated series with integration over the finite angular interval.
 This is the analytic step in the Fourier--Bessel integral representation. -/
 theorem polarFourierZerothAngularKernel_eq_tsum_exp_integrals (z : ℝ) :
-    polarFourierZerothAngularKernel z =
+    polarFourierAngularKernel 0 z =
       ∑' n : ℕ, ∫ θ in (0 : ℝ)..(2 * Real.pi),
         (Complex.I * (((z * Real.cos θ : ℝ) : ℂ))) ^ n /
           (Nat.factorial n : ℂ) := by
@@ -186,12 +186,12 @@ theorem polarFourierZerothAngularKernel_eq_tsum_exp_integrals (z : ℝ) :
         (Complex.exp (Complex.I * (((z * Real.cos θ : ℝ) : ℂ))))
       rw [Complex.exp_eq_exp_ℂ]
       exact NormedSpace.expSeries_div_hasSum_exp _
-  simpa only [polarFourierZerothAngularKernel, term] using hseries.tsum_eq.symm
+  simpa only [angularKernel_mode_zero, term] using hseries.tsum_eq.symm
 
 /-- Integral exponential coefficients are the corresponding real cosine moments,
 multiplied by the scalar Fourier coefficient. -/
 theorem polarFourierZerothAngularKernel_eq_tsum_moments (z : ℝ) :
-    polarFourierZerothAngularKernel z =
+    polarFourierAngularKernel 0 z =
       ∑' n : ℕ, (Complex.I * (z : ℂ)) ^ n / (Nat.factorial n : ℂ) *
         (fullAngleCosineMoment n : ℂ) := by
   rw [polarFourierZerothAngularKernel_eq_tsum_exp_integrals]
@@ -249,7 +249,7 @@ theorem polarFourierZerothMoment_even_eq_bessel (z : ℝ) (n : ℕ) :
 /-- The full-angle zeroth Fourier kernel is exactly \(2π J₀\), with Mathlib's Bessel
 function and no restriction on the real radial argument. -/
 theorem polarFourierZerothAngularKernel_eq_besselJ (z : ℝ) :
-    polarFourierZerothAngularKernel z =
+    polarFourierAngularKernel 0 z =
       ((2 * Real.pi : ℝ) : ℂ) * Complex.besselJ 0 (z : ℂ) := by
   let f : ℕ → ℂ := fun n =>
     (Complex.I * (z : ℂ)) ^ n / (Nat.factorial n : ℂ) *
@@ -263,7 +263,7 @@ theorem polarFourierZerothAngularKernel_eq_besselJ (z : ℝ) :
       change 2 * a + 1 = 2 * b + 1 at hab
       omega)
   calc
-    polarFourierZerothAngularKernel z = ∑' n : ℕ, f n := by
+    polarFourierAngularKernel 0 z = ∑' n : ℕ, f n := by
       exact polarFourierZerothAngularKernel_eq_tsum_moments z
     _ = (∑' n : ℕ, f (2 * n)) + ∑' n : ℕ, f (2 * n + 1) :=
       (tsum_even_add_odd he ho).symm
@@ -307,11 +307,11 @@ open scoped Interval ComplexConjugate
 /-- The first angular Fourier harmonic is the correctly normalized Bessel function
 `J₁`, for every real radial Fourier argument. -/
 theorem polarFourierFirstCosineAngularKernel_eq_besselJ (z : ℝ) :
-    polarFourierFirstCosineAngularKernel z =
+    polarFourierAngularKernel 1 z =
       ((2 * Real.pi : ℝ) : ℂ) * Complex.I * Complex.besselJ 1 (z : ℂ) := by
   have hfun :
       (fun t : ℝ => ((2 * Real.pi : ℝ) : ℂ) *
-        Complex.besselJ 0 (t : ℂ)) = polarFourierZerothAngularKernel := by
+        Complex.besselJ 0 (t : ℂ)) = (polarFourierAngularKernel 0) := by
     funext t
     exact (polarFourierZerothAngularKernel_eq_besselJ t).symm
   have hJ := (besselJ_zero_hasDerivAt (z : ℂ)).comp_ofReal.const_mul
@@ -326,30 +326,43 @@ theorem polarFourierFirstCosineAngularKernel_eq_besselJ (z : ℝ) :
       _ = -(Complex.I ^ 2) := by ring
       _ = 1 := by rw [Complex.I_sq]; ring
   calc
-    polarFourierFirstCosineAngularKernel z =
-        (-Complex.I) * (Complex.I * polarFourierFirstCosineAngularKernel z) := by
+    polarFourierAngularKernel 1 z =
+        (-Complex.I) * (Complex.I * polarFourierAngularKernel 1 z) := by
       rw [← mul_assoc, hI, one_mul]
     _ = ((2 * Real.pi : ℝ) : ℂ) * Complex.I * Complex.besselJ 1 (z : ℂ) := by
       rw [hderiv]
       ring
 
-/-- The second cosine angular Fourier kernel is the normalized Bessel function
-`-2π J₂`, for every real radial argument. -/
+/-- Fourier–Bessel identity for every natural cosine mode, including the origin. -/
+theorem polarFourierAngularKernel_eq_besselJ (n : ℕ) (z : ℝ) :
+    polarFourierAngularKernel n z =
+      ((2 * Real.pi : ℝ) : ℂ) * Complex.I ^ n * Complex.besselJ (n : ℂ) (z : ℂ) := by
+  induction n using Nat.twoStepInduction with
+  | zero => simpa using polarFourierZerothAngularKernel_eq_besselJ z
+  | one => simpa using polarFourierFirstCosineAngularKernel_eq_besselJ z
+  | more n hn hn₁ =>
+    by_cases hz : z = 0
+    · subst z
+      have hk := polarFourierAngularKernel_recurrence (n + 1) 0
+      have hj := besselJ_nat_recurrence (n + 1) 0
+      have hne : 2 * ((n + 1 + 1 : ℕ) : ℂ) ≠ 0 := by positivity
+      rw [Complex.ofReal_zero, mul_zero, zero_mul] at hk
+      rw [zero_mul] at hj
+      have hk' : polarFourierAngularKernel (n + 2) 0 = 0 := (mul_eq_zero.mp hk).resolve_left hne
+      have hj' : Complex.besselJ ((n + 2 : ℕ) : ℂ) 0 = 0 := (mul_eq_zero.mp hj).resolve_left hne
+      rw [Complex.ofReal_zero, hk', hj', mul_zero]
+    have hk := polarFourierAngularKernel_recurrence n z
+    rw [hn, hn₁, pow_succ] at hk
+    have hj := besselJ_nat_recurrence n (z : ℂ)
+    apply mul_left_cancel₀ (mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr hz))
+    rw [pow_add, Complex.I_sq]
+    linear_combination hk - (((2 * Real.pi : ℝ) : ℂ) * Complex.I ^ n * Complex.I) * hj
+
+/-- The second harmonic carries the factor i² = −1. -/
 theorem polarFourierSecondCosineAngularKernel_eq_besselJ (z : ℝ) :
-    polarFourierSecondCosineAngularKernel z =
+    polarFourierAngularKernel 2 z =
       -(((2 * Real.pi : ℝ) : ℂ) * Complex.besselJ 2 (z : ℂ)) := by
-  by_cases hz : z = 0
-  · subst z
-    simp [Complex.besselJ_zero]
-  · have hzc : (z : ℂ) ≠ 0 := by exact_mod_cast hz
-    have hK := polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second z
-    rw [polarFourierFirstCosineAngularKernel_eq_besselJ,
-      polarFourierZerothAngularKernel_eq_besselJ] at hK
-    have hJ : 2 * Complex.besselJ 1 (z : ℂ) =
-        (z : ℂ) * (Complex.besselJ 0 (z : ℂ) + Complex.besselJ 2 (z : ℂ)) := by
-      simpa using besselJ_nat_recurrence 0 (z : ℂ)
-    apply mul_left_cancel₀ (mul_ne_zero Complex.I_ne_zero hzc)
-    linear_combination hK - (((2 * Real.pi : ℝ) : ℂ) * Complex.I) * hJ
+  simpa [Complex.I_sq] using polarFourierAngularKernel_eq_besselJ 2 z
 
 /-- The unnormalized first-harmonic recurrence also holds after finite radial
 momentum integration. This reduces any weighted K1 moment to K0/K2 moments
@@ -359,12 +372,12 @@ theorem integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_seco
     (hbar pMax radius : ℝ) (f : ℝ → ℂ) :
     2 * (∫ p in (0 : ℝ)..pMax,
       (p : ℂ) *
-        (polarFourierFirstCosineAngularKernel (p * radius / hbar) * f p)) =
+        (polarFourierAngularKernel 1 (p * radius / hbar) * f p)) =
       Complex.I * (((radius / hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
           (p : ℂ) ^ 2 *
-            ((polarFourierZerothAngularKernel (p * radius / hbar) -
-                polarFourierSecondCosineAngularKernel (p * radius / hbar)) * f p) := by
+            ((polarFourierAngularKernel 0 (p * radius / hbar) -
+                polarFourierAngularKernel 2 (p * radius / hbar)) * f p) := by
   rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro p _
@@ -376,8 +389,8 @@ theorem integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_seco
 
 /-- The zeroth full-angle radial Fourier kernel is even in its radial argument. -/
 @[simp] theorem polarFourierZerothAngularKernel_neg (z : ℝ) :
-    polarFourierZerothAngularKernel (-z) =
-      polarFourierZerothAngularKernel z := by
+    polarFourierAngularKernel 0 (-z) =
+      polarFourierAngularKernel 0 z := by
   simp only [polarFourierZerothAngularKernel_eq_besselJ, Complex.ofReal_neg]
   apply congrArg (fun w : ℂ => ((2 * Real.pi : ℝ) : ℂ) * w)
   simpa only [Int.cast_zero] using
@@ -385,8 +398,8 @@ theorem integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_seco
 
 /-- The first-cosine full-angle radial Fourier kernel is odd in its radial argument. -/
 @[simp] theorem polarFourierFirstCosineAngularKernel_neg (z : ℝ) :
-    polarFourierFirstCosineAngularKernel (-z) =
-      -polarFourierFirstCosineAngularKernel z := by
+    polarFourierAngularKernel 1 (-z) =
+      -polarFourierAngularKernel 1 z := by
   have hodd : Complex.besselJ 1 (-(z : ℂ)) =
       -Complex.besselJ 1 (z : ℂ) := by
     simpa only [Int.cast_one] using
@@ -397,8 +410,8 @@ theorem integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_seco
 
 /-- The second-cosine full-angle radial Fourier kernel is even in its radial argument. -/
 @[simp] theorem polarFourierSecondCosineAngularKernel_neg (z : ℝ) :
-    polarFourierSecondCosineAngularKernel (-z) =
-      polarFourierSecondCosineAngularKernel z := by
+    polarFourierAngularKernel 2 (-z) =
+      polarFourierAngularKernel 2 z := by
   have heven : Complex.besselJ 2 (-(z : ℂ)) =
       Complex.besselJ 2 (z : ℂ) := by
     simpa using (Complex.even_besselJ (a := (2 : ℤ)) (by norm_num)) (z : ℂ)
@@ -407,26 +420,26 @@ theorem integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_seco
 
 /-- The zeroth angular Fourier kernel is real for real radial arguments. -/
 @[simp] theorem polarFourierZerothAngularKernel_conj (z : ℝ) :
-    conj (polarFourierZerothAngularKernel z) =
-      polarFourierZerothAngularKernel z := by
+    conj (polarFourierAngularKernel 0 z) =
+      polarFourierAngularKernel 0 z := by
   refine Eq.trans ?_ (polarFourierZerothAngularKernel_neg z)
-  simp only [polarFourierZerothAngularKernel, ← intervalIntegral.intervalIntegral_conj,
+  simp only [angularKernel_mode_zero, ← intervalIntegral.intervalIntegral_conj,
     polarFourierRadialPhase_conj]
 
 /-- The first cosine angular Fourier kernel is purely imaginary for real radial arguments. -/
 @[simp] theorem polarFourierFirstCosineAngularKernel_conj (z : ℝ) :
-    conj (polarFourierFirstCosineAngularKernel z) =
-      -polarFourierFirstCosineAngularKernel z := by
+    conj (polarFourierAngularKernel 1 z) =
+      -polarFourierAngularKernel 1 z := by
   refine Eq.trans ?_ (polarFourierFirstCosineAngularKernel_neg z)
-  simp only [polarFourierFirstCosineAngularKernel, ← intervalIntegral.intervalIntegral_conj,
+  simp only [angularKernel_mode_one, ← intervalIntegral.intervalIntegral_conj,
     map_mul, Complex.conj_ofReal, polarFourierRadialPhase_conj]
 
 /-- The second cosine angular Fourier kernel is real for real radial arguments. -/
 @[simp] theorem polarFourierSecondCosineAngularKernel_conj (z : ℝ) :
-    conj (polarFourierSecondCosineAngularKernel z) =
-      polarFourierSecondCosineAngularKernel z := by
+    conj (polarFourierAngularKernel 2 z) =
+      polarFourierAngularKernel 2 z := by
   refine Eq.trans ?_ (polarFourierSecondCosineAngularKernel_neg z)
-  simp only [polarFourierSecondCosineAngularKernel, ← intervalIntegral.intervalIntegral_conj,
+  simp only [angularKernel_mode_two, ← intervalIntegral.intervalIntegral_conj,
     map_mul, map_sub, map_pow, Complex.conj_ofReal, polarFourierRadialPhase_conj]
 
 end

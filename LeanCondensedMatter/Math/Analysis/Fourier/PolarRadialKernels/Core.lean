@@ -10,7 +10,7 @@ set_option linter.style.header false
 /-!
 # Dimensionless polar Fourier kernels: definitions, derivatives and angular reduction
 
-The phase `exp(i z cos θ)` and the zeroth, first-cosine, and second-cosine
+The phase `exp(i z cos θ)` and its natural-order cosine
 full-angle kernels. This independent base layer provides elementary values at
 the origin and continuity, without a Bessel-function representation, Fourier
 momentum measure, or transport assumption.
@@ -48,24 +48,30 @@ the polar axis. -/
 def polarFourierRadialPhase (z θ : ℝ) : ℂ :=
   Complex.exp (Complex.I * (((z * Real.cos θ : ℝ) : ℂ)))
 
-/-- Zeroth full-angle radial Fourier kernel, identified with `2π J₀(z)` by
-`polarFourierZerothAngularKernel_eq_besselJ`. -/
-noncomputable def polarFourierZerothAngularKernel (z : ℝ) : ℂ :=
-  ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), polarFourierRadialPhase z θ
-
-/-- First cosine full-angle radial Fourier kernel, identified with `2π i J₁(z)`
-by `polarFourierFirstCosineAngularKernel_eq_besselJ`. -/
-noncomputable def polarFourierFirstCosineAngularKernel (z : ℝ) : ℂ :=
+/-- Full-period cosine coefficient of the plane wave, without angular normalization. -/
+noncomputable def polarFourierAngularKernel (n : ℕ) (z : ℝ) : ℂ :=
   ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-    polarFourierRadialPhase z θ * ((Real.cos θ : ℝ) : ℂ)
+    polarFourierRadialPhase z θ * (Real.cos (n * θ) : ℂ)
 
-/-- Second cosine full-angle radial Fourier kernel, written as the `cos(2θ)`
-polynomial for quadratic angular products and identified with `-2π J₂(z)`
-by `polarFourierSecondCosineAngularKernel_eq_besselJ`. -/
-noncomputable def polarFourierSecondCosineAngularKernel (z : ℝ) : ℂ :=
-  ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-    polarFourierRadialPhase z θ *
-      ((((Real.cos θ : ℝ) : ℂ) ^ 2) - (((Real.sin θ : ℝ) : ℂ) ^ 2))
+theorem angularKernel_mode_zero :
+    polarFourierAngularKernel 0 = fun z =>
+      ∫ θ in (0 : ℝ)..(2 * Real.pi), polarFourierRadialPhase z θ := by
+  funext z
+  simp [polarFourierAngularKernel]
+
+theorem angularKernel_mode_one :
+    polarFourierAngularKernel 1 = fun z =>
+      ∫ θ in (0 : ℝ)..(2 * Real.pi), polarFourierRadialPhase z θ * (Real.cos θ : ℂ) := by
+  funext z
+  simp [polarFourierAngularKernel]
+
+theorem angularKernel_mode_two :
+    polarFourierAngularKernel 2 = fun z =>
+      ∫ θ in (0 : ℝ)..(2 * Real.pi),
+        polarFourierRadialPhase z θ * ((Real.cos θ : ℂ) ^ 2 - (Real.sin θ : ℂ) ^ 2) := by
+  funext z
+  simp only [polarFourierAngularKernel, Nat.cast_ofNat, two_mul, Real.cos_add,
+    Complex.ofReal_sub, Complex.ofReal_mul, pow_two]
 
 /-- The Fourier phase has unit norm for every real argument. -/
 theorem norm_polarFourierRadialPhase (z θ : ℝ) :
@@ -106,50 +112,33 @@ theorem polarFourierRadialPhase_conj (z θ : ℝ) :
 
 /-- The zeroth radial Fourier kernel is normalized by the full polar angle at the origin. -/
 @[simp] theorem polarFourierZerothAngularKernel_zero :
-    polarFourierZerothAngularKernel 0 = ((2 * Real.pi : ℝ) : ℂ) := by
-  simp [polarFourierZerothAngularKernel, polarFourierRadialPhase]
+    polarFourierAngularKernel 0 0 = ((2 * Real.pi : ℝ) : ℂ) := by
+  simp [angularKernel_mode_zero, polarFourierRadialPhase]
 
 /-- The zeroth full-angle Fourier phase has vanishing first cosine harmonic. -/
 @[simp] theorem polarFourierFirstCosineAngularKernel_zero :
-    polarFourierFirstCosineAngularKernel 0 = 0 := by
-  simpa [polarFourierFirstCosineAngularKernel, polarFourierRadialPhase] using
+    polarFourierAngularKernel 1 0 = 0 := by
+  simpa [angularKernel_mode_one, polarFourierRadialPhase] using
     (integral_cos_mul_complex (z := (1 : ℂ)) one_ne_zero (0 : ℝ) (2 * Real.pi))
 
 /-- The second-cosine angular Fourier kernel vanishes at zero radial argument. -/
 @[simp] theorem polarFourierSecondCosineAngularKernel_zero :
-    polarFourierSecondCosineAngularKernel 0 = 0 := by
+    polarFourierAngularKernel 2 0 = 0 := by
   let coefficients : (ℤ →₀ ℂ) :=
     Finsupp.ofQuadratic (0)
       ![0, 1]
       ![0, 0]
   simpa [coefficients, Finsupp.fourier₂_eq,
-    polarFourierSecondCosineAngularKernel, polarFourierRadialPhase,
+    angularKernel_mode_two, polarFourierRadialPhase,
     smul_eq_mul] using coefficients.integral_fourier₂
 
 @[fun_prop]
-theorem continuous_polarFourierZerothAngularKernel :
-    Continuous polarFourierZerothAngularKernel := by
-  unfold polarFourierZerothAngularKernel
+theorem continuous_polarFourierAngularKernel (n : ℕ) :
+    Continuous (polarFourierAngularKernel n) := by
+  unfold polarFourierAngularKernel
   apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
   unfold Function.uncurry polarFourierRadialPhase
   fun_prop
-
-@[fun_prop]
-theorem continuous_polarFourierFirstCosineAngularKernel :
-    Continuous polarFourierFirstCosineAngularKernel := by
-  unfold polarFourierFirstCosineAngularKernel
-  apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-  unfold Function.uncurry polarFourierRadialPhase
-  fun_prop
-
-@[fun_prop]
-theorem continuous_polarFourierSecondCosineAngularKernel :
-    Continuous polarFourierSecondCosineAngularKernel := by
-  unfold polarFourierSecondCosineAngularKernel
-  apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-  unfold Function.uncurry polarFourierRadialPhase
-  fun_prop
-
 
 end
 end PolarRadialKernels
@@ -230,32 +219,32 @@ Unlike an origin-only normalization, this holds for every real Fourier
 argument. Together with the J₀ Bessel bridge and the hypergeometric-series
 derivative, it yields the first-harmonic Bessel identity. -/
 theorem polarFourierZerothAngularKernel_hasDerivAt (z : ℝ) :
-    HasDerivAt polarFourierZerothAngularKernel
-      (Complex.I * polarFourierFirstCosineAngularKernel z) z := by
+    HasDerivAt (polarFourierAngularKernel 0)
+      (Complex.I * polarFourierAngularKernel 1 z) z := by
   have h := polarFourierWeightedAngularKernel_hasDerivAt
     (fun _ : ℝ => (1 : ℂ)) continuous_const (by intro θ; simp) z
   have hrew :
       (∫ θ in (0 : ℝ)..(2 * Real.pi),
         (Complex.I * ((Real.cos θ : ℝ) : ℂ) *
           polarFourierRadialPhase z θ) * (1 : ℂ)) =
-        Complex.I * polarFourierFirstCosineAngularKernel z := by
-    unfold polarFourierFirstCosineAngularKernel
+        Complex.I * polarFourierAngularKernel 1 z := by
+    rw [angularKernel_mode_one]
     rw [← intervalIntegral.integral_const_mul]
     apply intervalIntegral.integral_congr
     intro θ _
     ring
   rw [hrew] at h
-  unfold polarFourierZerothAngularKernel
+  rw [angularKernel_mode_zero]
   simpa only [mul_one] using h
 
 /-- Differentiating the first polar Fourier harmonic produces precisely the
 isotropic plus second-harmonic channels. This is an all-real-argument
 differential identity, not an origin-only or asymptotic statement. -/
 theorem polarFourierFirstCosineAngularKernel_hasDerivAt (z : ℝ) :
-    HasDerivAt polarFourierFirstCosineAngularKernel
+    HasDerivAt (polarFourierAngularKernel 1)
       ((Complex.I / 2) *
-        (polarFourierZerothAngularKernel z +
-          polarFourierSecondCosineAngularKernel z)) z := by
+        (polarFourierAngularKernel 0 z +
+          polarFourierAngularKernel 2 z)) z := by
   have h := polarFourierWeightedAngularKernel_hasDerivAt
     (fun θ : ℝ => ((Real.cos θ : ℝ) : ℂ))
     (by fun_prop)
@@ -268,8 +257,8 @@ theorem polarFourierFirstCosineAngularKernel_hasDerivAt (z : ℝ) :
         (Complex.I * ((Real.cos θ : ℝ) : ℂ) *
           polarFourierRadialPhase z θ) * ((Real.cos θ : ℝ) : ℂ)) =
         (Complex.I / 2) *
-          (polarFourierZerothAngularKernel z +
-            polarFourierSecondCosineAngularKernel z) := by
+          (polarFourierAngularKernel 0 z +
+            polarFourierAngularKernel 2 z) := by
     calc
       _ = (Complex.I / 2) * (∫ θ in (0 : ℝ)..(2 * Real.pi),
           polarFourierRadialPhase z θ +
@@ -285,7 +274,7 @@ theorem polarFourierFirstCosineAngularKernel_hasDerivAt (z : ℝ) :
         linear_combination (Complex.I / 2 * polarFourierRadialPhase z θ) * hs
       _ = _ := by
         rw [intervalIntegral.integral_add]
-        · rfl
+        · rw [angularKernel_mode_zero, angularKernel_mode_two]
         · apply Continuous.intervalIntegrable
           unfold polarFourierRadialPhase
           fun_prop
@@ -293,6 +282,7 @@ theorem polarFourierFirstCosineAngularKernel_hasDerivAt (z : ℝ) :
           unfold polarFourierRadialPhase
           fun_prop
   rw [hrew] at h
+  rw [angularKernel_mode_one]
   exact h
 
 /-- A finite-radius conservation-law primitive for the first two radial Fourier
@@ -301,11 +291,11 @@ the Gaussian-crossed current moments; the identity is valid including z = 0. -/
 theorem polarFourierHarmonicEnergy_hasDerivAt (z : ℝ) :
     HasDerivAt
       (fun t : ℝ =>
-        polarFourierZerothAngularKernel t ^ 2 -
-          polarFourierFirstCosineAngularKernel t ^ 2)
-      (Complex.I * polarFourierFirstCosineAngularKernel z *
-        (polarFourierZerothAngularKernel z -
-          polarFourierSecondCosineAngularKernel z)) z := by
+        polarFourierAngularKernel 0 t ^ 2 -
+          polarFourierAngularKernel 1 t ^ 2)
+      (Complex.I * polarFourierAngularKernel 1 z *
+        (polarFourierAngularKernel 0 z -
+          polarFourierAngularKernel 2 z)) z := by
   have h0 := (polarFourierZerothAngularKernel_hasDerivAt z).pow 2
   have h1 := (polarFourierFirstCosineAngularKernel_hasDerivAt z).pow 2
   convert h0.sub h1 using 1
@@ -347,9 +337,9 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients
     (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
       ((p : ℂ) * polarFourierRadialPhase z θ) * coefficients.fourier₂ θ) =
       (p : ℂ) *
-        (polarFourierZerothAngularKernel z * coefficients 0 +
-          polarFourierFirstCosineAngularKernel z * coefficients.cosMode 1 +
-          polarFourierSecondCosineAngularKernel z * coefficients.cosMode 2) := by
+        (polarFourierAngularKernel 0 z * coefficients 0 +
+          polarFourierAngularKernel 1 z * coefficients.cosMode 1 +
+          polarFourierAngularKernel 2 z * coefficients.cosMode 2) := by
   calc
     (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
         ((p : ℂ) * polarFourierRadialPhase z θ) * coefficients.fourier₂ θ) =
@@ -389,18 +379,18 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients
       have hsin := integral_polarFourierRadialPhase_cosWeight_mul_sin_zero z (fun _ => 1)
       simp only [one_mul] at hsin
       rw [hsin, integral_polarFourierRadialPhase_cosWeight_mul_sin_zero z Complex.ofReal]
-      simp [polarFourierZerothAngularKernel, polarFourierFirstCosineAngularKernel,
-        polarFourierSecondCosineAngularKernel]
+      simp [angularKernel_mode_zero, angularKernel_mode_one,
+        angularKernel_mode_two]
 
 /-- Dimensionless angular contribution of harmonics through order two at a
 relative polar angle. The radial Jacobian and momentum measure are separate. -/
-noncomputable def polarFourierHarmonicKernel
+noncomputable def polarFourierQuadraticKernel
     (coefficients : (ℤ →₀ ℂ)) (z angle : ℝ) : ℂ :=
   let c : ℂ := Real.cos angle
   let s : ℂ := Real.sin angle
-  polarFourierZerothAngularKernel z * coefficients 0 +
-    polarFourierFirstCosineAngularKernel z * (c * coefficients.cosMode 1 + s * coefficients.sinMode 1) +
-    polarFourierSecondCosineAngularKernel z *
+  polarFourierAngularKernel 0 z * coefficients 0 +
+    polarFourierAngularKernel 1 z * (c * coefficients.cosMode 1 + s * coefficients.sinMode 1) +
+    polarFourierAngularKernel 2 z *
       ((c ^ 2 - s ^ 2) * coefficients.cosMode 2 + (c * s) * (2 * coefficients.sinMode 2))
 
 /-- Phase-weighted full-angle reduction of canonical harmonic coefficients at an arbitrary
@@ -409,7 +399,7 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients_shifted
     (coefficients : (ℤ →₀ ℂ)) (z p angle : ℝ) :
     (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
       ((p : ℂ) * polarFourierRadialPhase z (θ - angle)) * coefficients.fourier₂ θ) =
-      (p : ℂ) * polarFourierHarmonicKernel coefficients z angle := by
+      (p : ℂ) * polarFourierQuadraticKernel coefficients z angle := by
   let f : ℝ → ℂ := fun α =>
     ((p : ℂ) * polarFourierRadialPhase z α) * coefficients.fourier₂ (α + angle)
   have hf : Function.Periodic f (2 * Real.pi) := by
@@ -438,105 +428,63 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients_shifted
     _ = _ := by
       rw [integral_polarFourierRadialPhase_harmonicCoefficients]
       congr 1
-      simp only [polarFourierHarmonicKernel, Finsupp.cosMode, Finsupp.sinMode,
+      simp only [polarFourierQuadraticKernel, Finsupp.cosMode, Finsupp.sinMode,
         shifted, Finsupp.onFinset_apply, fourier_two_pi_apply, Complex.exp_ofReal_mul_I]
       norm_num [Complex.cos_two_mul', Complex.sin_two_mul]
       ring
 
-/-- Angular integration by parts: the first Fourier harmonic is constrained by the
-zeroth and second harmonics without assuming nonzero radial argument.
+/-- Integrating the derivative of sin((n+1)θ) times the phase gives the
+three-term recurrence without dividing by the radial argument. -/
+theorem polarFourierAngularKernel_recurrence (n : ℕ) (z : ℝ) :
+    2 * ((n + 1 : ℕ) : ℂ) * polarFourierAngularKernel (n + 1) z =
+      Complex.I * (z : ℂ) * (polarFourierAngularKernel n z -
+        polarFourierAngularKernel (n + 2) z) := by
+  let m : ℝ := ↑(n + 1 : ℕ)
+  let f (θ : ℝ) : ℂ := Real.sin (m * θ)
+  let g (θ : ℝ) : ℂ := (Real.cos (m * θ) : ℂ) * (m : ℂ)
+  let P := polarFourierRadialPhase z
+  let Q (θ : ℝ) := (-Complex.I * (z : ℂ) * (Real.sin θ : ℂ)) * P θ
+  have hf (θ : ℝ) : HasDerivAt f (g θ) θ := by
+    simpa [f, g] using (((hasDerivAt_id' θ).const_mul m).sin).ofReal_comp
+  have h := intervalIntegral.integral_deriv_mul_eq_sub
+    (a := (0 : ℝ)) (b := 2 * Real.pi) (u := f) (v := P) (u' := g) (v' := Q)
+    (fun θ _ => hf θ) (fun θ _ => polarFourierRadialPhase_hasDerivAt z θ)
+    (by apply Continuous.intervalIntegrable; unfold g; fun_prop)
+    (by apply Continuous.intervalIntegrable; unfold Q P polarFourierRadialPhase; fun_prop)
+  have he : f (2 * Real.pi) = 0 := by
+    have heq : m * (2 * Real.pi) = ((2 * (n + 1) : ℕ) : ℝ) * Real.pi := by
+      unfold m
+      push_cast
+      ring
+    simp only [f, heq, Real.sin_nat_mul_pi, Complex.ofReal_zero]
+  rw [he, show f 0 = 0 by simp [f], zero_mul, zero_mul, sub_zero] at h
+  have hi (k : ℕ) : IntervalIntegrable
+      (fun θ : ℝ => P θ * (Real.cos (k * θ) : ℂ)) volume 0 (2 * Real.pi) := by
+    apply Continuous.intervalIntegrable
+    unfold P polarFourierRadialPhase
+    fun_prop
+  apply sub_eq_zero.mp
+  conv_rhs => rw [← mul_zero (2 : ℂ), ← h]
+  unfold polarFourierAngularKernel
+  rw [← intervalIntegral.integral_sub (hi n) (hi (n + 2)),
+    ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
+    ← intervalIntegral.integral_sub ((hi (n + 1)).const_mul _)
+      (((hi n).sub (hi (n + 2))).const_mul _), ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro θ _
+  have h₀ : (n : ℝ) * θ = m * θ - θ := by unfold m; push_cast; ring
+  have h₂ : ((n + 2 : ℕ) : ℝ) * θ = m * θ + θ := by unfold m; push_cast; ring
+  dsimp only [g, f, Q, P]
+  rw [h₀, h₂, Real.cos_sub, Real.cos_add]
+  unfold m
+  push_cast
+  ring
 
-With the unnormalized kernels used by the physical Fourier measure, this is
-`2 K1(z) = i z (K0(z) - K2(z))`. In Bessel notation this is the
-`J0 + J2 = 2 J1/z` recurrence, stated without division by `z`. -/
+/-- The first harmonic recurrence in the normalization used by radial integration. -/
 theorem polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second (z : ℝ) :
-    2 * polarFourierFirstCosineAngularKernel z =
-      Complex.I * (z : ℂ) *
-        (polarFourierZerothAngularKernel z - polarFourierSecondCosineAngularKernel z) := by
-  let phase : ℝ → ℂ := polarFourierRadialPhase z
-  let sine : ℝ → ℂ := fun θ => ((Real.sin θ : ℝ) : ℂ)
-  let cosine : ℝ → ℂ := fun θ => ((Real.cos θ : ℝ) : ℂ)
-  have hcphase : Continuous phase := by
-    change Continuous (fun θ : ℝ =>
-      Complex.exp (Complex.I * (((z * Real.cos θ : ℝ) : ℂ))))
-    fun_prop
-  have hcsin : Continuous sine := by
-    dsimp [sine]
-    fun_prop
-  have hccos : Continuous cosine := by
-    dsimp [cosine]
-    fun_prop
-  have hzero :
-      (∫ θ in (0 : ℝ)..(2 * Real.pi),
-        cosine θ * phase θ +
-          sine θ * ((-Complex.I * (z : ℂ) * sine θ) * phase θ)) = 0 := by
-    have h := intervalIntegral.integral_deriv_mul_eq_sub
-      (a := (0 : ℝ)) (b := 2 * Real.pi)
-      (u := sine) (v := phase) (u' := cosine)
-      (v' := fun θ => (-Complex.I * (z : ℂ) * sine θ) * phase θ)
-      (fun θ _ => by
-        simpa [sine, cosine] using (Real.hasDerivAt_sin θ).ofReal_comp)
-      (fun θ _ => polarFourierRadialPhase_hasDerivAt z θ)
-      (hccos.intervalIntegrable _ _)
-      (((continuous_const.mul hcsin).mul hcphase).intervalIntegrable _ _)
-    simpa [sine, cosine] using h
-  have hcosInt : IntervalIntegrable (fun θ : ℝ => cosine θ * phase θ)
-      volume 0 (2 * Real.pi) :=
-    (hccos.mul hcphase).intervalIntegrable _ _
-  have hsinSqInt : IntervalIntegrable
-      (fun θ : ℝ => phase θ * sine θ ^ 2) volume 0 (2 * Real.pi) :=
-    (hcphase.mul (hcsin.pow 2)).intervalIntegrable _ _
-  have hfirst :
-      (∫ θ in (0 : ℝ)..(2 * Real.pi), cosine θ * phase θ) =
-        (Complex.I * (z : ℂ)) *
-          (∫ θ in (0 : ℝ)..(2 * Real.pi), phase θ * sine θ ^ 2) := by
-    have h' : (∫ θ in (0 : ℝ)..(2 * Real.pi),
-        cosine θ * phase θ -
-          (Complex.I * (z : ℂ)) * (phase θ * sine θ ^ 2)) = 0 := by
-      convert hzero using 1
-      apply intervalIntegral.integral_congr
-      intro θ _
-      ring
-    rw [intervalIntegral.integral_sub hcosInt (hsinSqInt.const_mul _),
-      intervalIntegral.integral_const_mul, sub_eq_zero] at h'
-    exact h'
-  have htrig (θ : ℝ) :
-      2 * (phase θ * sine θ ^ 2) =
-        phase θ -
-          phase θ * (cosine θ ^ 2 - sine θ ^ 2) := by
-    have h : sine θ ^ 2 + cosine θ ^ 2 = 1 := by
-      change (((Real.sin θ : ℝ) : ℂ) ^ 2) + (((Real.cos θ : ℝ) : ℂ) ^ 2) = 1
-      exact_mod_cast Real.sin_sq_add_cos_sq θ
-    linear_combination (phase θ) * h
-  have hsecond :
-      2 * (∫ θ in (0 : ℝ)..(2 * Real.pi), phase θ * sine θ ^ 2) =
-        polarFourierZerothAngularKernel z -
-          polarFourierSecondCosineAngularKernel z := by
-    change 2 * (∫ θ in (0 : ℝ)..(2 * Real.pi), phase θ * sine θ ^ 2) =
-      (∫ θ in (0 : ℝ)..(2 * Real.pi), phase θ) -
-        (∫ θ in (0 : ℝ)..(2 * Real.pi),
-          phase θ * (cosine θ ^ 2 - sine θ ^ 2))
-    rw [← intervalIntegral.integral_const_mul]
-    calc
-      _ = ∫ θ in (0 : ℝ)..(2 * Real.pi),
-          phase θ - phase θ * (cosine θ ^ 2 - sine θ ^ 2) :=
-        intervalIntegral.integral_congr (fun θ _ => htrig θ)
-      _ = _ :=
-        intervalIntegral.integral_sub
-          (hcphase.intervalIntegrable _ _)
-          ((hcphase.mul ((hccos.pow 2).sub (hcsin.pow 2))).intervalIntegrable _ _)
-  have hfirstKernel :
-      polarFourierFirstCosineAngularKernel z =
-        (Complex.I * (z : ℂ)) *
-          (∫ θ in (0 : ℝ)..(2 * Real.pi), phase θ * sine θ ^ 2) := by
-    simpa [polarFourierFirstCosineAngularKernel, cosine, phase, mul_comm] using hfirst
-  calc
-    2 * polarFourierFirstCosineAngularKernel z =
-        (Complex.I * (z : ℂ)) *
-          (2 * (∫ θ in (0 : ℝ)..(2 * Real.pi), phase θ * sine θ ^ 2)) := by
-      rw [hfirstKernel]
-      ring
-    _ = _ := by rw [hsecond]
+    2 * polarFourierAngularKernel 1 z =
+      Complex.I * (z : ℂ) * (polarFourierAngularKernel 0 z - polarFourierAngularKernel 2 z) := by
+  simpa using polarFourierAngularKernel_recurrence 0 z
 
 end
 end PolarRadialKernels
