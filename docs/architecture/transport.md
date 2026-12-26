@@ -594,6 +594,15 @@ K0/K1/K2 momentum moments. Intermediate harmonic reductions stay private in that
 the explicit moments to attach physical current and trace prefactors. Ordered radial
 kernels remain distinct from the antisymmetric trace used for Hall conductivity.
 
+`Streda.GaussianCrossed.OnShell` evaluates the angular Pauli sandwich.
+`Disorder.Propagator.BornDyson.RealSpace.ShellMinor` evaluates the clean
+retarded/advanced radial minor using the subtracted Green moments.
+Mathlib supplies interval integration, Fubini and dominated convergence.
+The coincident-frequency Bessel identity and the finite-cutoff projection
+in `Math.Analysis.SpecialFunctions.Bessel.FiniteHankel` use the project's
+Bessel derivative and decay results. `Conductivity.Hall.GaussianCrossedLimit`
+combines them in the normalized physical conductivity.
+
 `LinearAlgebra.Matrix.Pauli` owns the model-independent two-level matrix algebra.
 `LinearAlgebra.Matrix.PauliRotation` supplies planar spinor rotations, while
 `Analysis.Calculus.EntrywiseIntegral` supplies the general finite-entry linear functional

@@ -419,13 +419,18 @@ Check that swapping the axes flips both signs on a lattice model with
   then taking weak disorder. The diagonal-current exterior bound and
   disorder-weighted Green L² bounds control the tails of those differences.
 
-  The [X moment and Ψ annulus primitive](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossedBenchmark.lean)
-  verify the separate Ado reference benchmark with independent Ψ endpoint data.
-  Removing the momentum cutoff and evaluating the **surviving** physical X and Ψ
-  integrals, including justifying their reduction to the reference Bessel
-  expressions, remain [#1269](https://github.com/naoki-cpp/LeanCondensedMatter/issues/1269).
-  Neither the fixed-regulator torus limit nor the above error limits identify
-  that continuum result with a fixed finite-system DC value.
+  [The ordered X conductivity](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossedLimit.lean)
+  is `(4e²/h) E m (E²−m²)/(E²+3m²)²` for `|m| < E`, nonzero velocity and positive ℏ.
+  The limits remove external broadening, disorder, momentum cutoff and
+  displacement radius in that order. At fixed momentum cutoff the logarithmic
+  subtraction cancels in the retarded/advanced minor. A finite Hankel
+  projection gives its cutoff dependence before integration over radius.
+  No fixed-disorder ultraviolet limit or exchange of the two cutoffs is used.
+
+  The [Ψ annulus primitive](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossedBenchmark.lean)
+  uses independent Neumann endpoint data. Evaluating the surviving physical Ψ
+  integral and completing the white-noise sum remain [#1269](https://github.com/naoki-cpp/LeanCondensedMatter/issues/1269).
+  The ordered continuum result makes no identification with a fixed finite-system DC value.
 
 ## Collision and relaxation-time boundary
 
@@ -505,6 +510,6 @@ alone does not give this for the exact disordered system.
 - **R052 — kinetic bridge:** In an isotropic metal test `σ = e² ν_F D`
   with the [shell density of states](#collision-and-relaxation-time-boundary)
   and the diffusion coefficient from the same charge mode.
-- Match the regulated crossed diagrams to the reference integrals and separate
+- Evaluate the regulated Ψ diagram and separate
   skew scattering from side jump. For weak localization, construct the
   time-reversed scattering channel (Cooperon) separately.
