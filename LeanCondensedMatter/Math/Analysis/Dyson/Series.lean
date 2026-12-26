@@ -207,39 +207,33 @@ theorem norm_term_le_uniform_of_bound {V : ℝ → A} {β M : ℝ}
     (pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_left hτ.2 (by positivity)) n)
     (Nat.cast_nonneg _)
 
-/-- Continuous interaction families have continuous generic Dyson coefficients. -/
+/-- Each coefficient is continuous on any closed interval containing the initial time
+on which the interaction is continuous. -/
+theorem continuousOn_coeff {V : ℝ → A} {a b : ℝ} (hV : ContinuousOn V (Icc a b))
+    (h0 : (0 : ℝ) ∈ Icc a b) (n : ℕ) : ContinuousOn (coeff V n) (Icc a b) := by
+  induction n with
+  | zero => exact continuousOn_const
+  | succ n ih =>
+    rw [show coeff V (n + 1) =
+      (fun τ => - ∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ) from funext (coeff_succ V n)]
+    have hab := h0.1.trans h0.2
+    have hI : IntervalIntegrable (fun t => V t * coeff V n t) MeasureTheory.volume a b :=
+      (hV.mul ih).intervalIntegrable_of_Icc hab
+    have hp := intervalIntegral.continuousOn_primitive_interval' hI
+      (show (0 : ℝ) ∈ uIcc a b by rwa [uIcc_of_le hab])
+    rw [uIcc_of_le hab] at hp
+    exact hp.neg
+
+/-- Continuous interactions have continuous Dyson coefficients. -/
 theorem continuous_coeff {V : ℝ → A} (hV : Continuous V) (n : ℕ) :
     Continuous (coeff V n) := by
-  induction n with
-  | zero => exact continuous_const
-  | succ n ih =>
-      rw [show coeff V (n + 1) =
-        (fun τ => - ∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ) from
-          funext (coeff_succ V n)]
-      exact (intervalIntegral.continuous_primitive
-        (μ := MeasureTheory.volume) (hV.mul ih).intervalIntegrable 0).neg
-
-/-- Continuity on the time interval suffices for each weighted coefficient. -/
-theorem continuousOn_term {V : ℝ → A} {β : ℝ} (hV : ContinuousOn V (Icc 0 β))
-    (lam : ℂ) (n : ℕ) :
-    ContinuousOn (fun τ => lam ^ n • coeff V n τ) (Icc 0 β) := by
-  have hc : ContinuousOn (coeff V n) (Icc 0 β) := by
-    induction n with
-    | zero => exact continuousOn_const
-    | succ n ih =>
-      by_cases hβ : 0 ≤ β
-      · rw [show coeff V (n + 1) =
-          (fun τ => - ∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ) from funext (coeff_succ V n)]
-        have hI : IntervalIntegrable (fun t => V t * coeff V n t) MeasureTheory.volume 0 β :=
-          (hV.mul ih).intervalIntegrable_of_Icc hβ
-        have h0 : (0 : ℝ) ∈ uIcc 0 β := by
-          rw [uIcc_of_le hβ]
-          exact left_mem_Icc.mpr hβ
-        have hp := intervalIntegral.continuousOn_primitive_interval' hI h0
-        rw [uIcc_of_le hβ] at hp
-        exact hp.neg
-      · exact fun _ hx => (hβ (hx.1.trans hx.2)).elim
-  exact continuousOn_const.smul hc
+  refine continuous_iff_continuousAt.2 fun t => ?_
+  have h0 : (0 : ℝ) ∈ Icc (min 0 t - 1) (max 0 t + 1) :=
+    ⟨(sub_le_self _ zero_le_one).trans (min_le_left _ _),
+      (le_max_left _ _).trans (le_add_of_nonneg_right zero_le_one)⟩
+  exact (continuousOn_coeff hV.continuousOn h0 n).continuousAt (Icc_mem_nhds
+    ((sub_lt_self _ zero_lt_one).trans_le (min_le_right _ _))
+    ((le_max_right _ _).trans_lt (lt_add_one _)))
 
 variable [CompleteSpace A]
 
@@ -309,9 +303,12 @@ theorem continuousOn_evolution {V : ℝ → A} {β : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1) (hV : ContinuousOn V (Icc 0 β)) (lam : ℂ) :
     ContinuousOn (fun τ => evolution V lam τ) (Icc (0 : ℝ) β) := by
   obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hV
-  apply (hasSumUniformlyOn_evolution_of_bound hOne hM lam).tendstoUniformlyOn.continuousOn
-  exact (Filter.Eventually.of_forall fun s =>
-    continuousOn_finsetSum s fun n _ => continuousOn_term hV lam n).frequently
+  by_cases hβ : 0 ≤ β
+  · apply (hasSumUniformlyOn_evolution_of_bound hOne hM lam).tendstoUniformlyOn.continuousOn
+    exact (Filter.Eventually.of_forall fun s =>
+      continuousOn_finsetSum s fun n _ =>
+        continuousOn_const.smul (continuousOn_coeff hV (left_mem_Icc.mpr hβ) n)).frequently
+  · exact fun _ hx => (hβ (hx.1.trans hx.2)).elim
 
 end
 end Dyson
