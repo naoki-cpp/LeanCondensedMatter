@@ -154,12 +154,13 @@ weak-disorder Hall coefficient separately, including crossed diagrams.
   strength and nonnegative momentum cutoff, the [X and Ψ diagrams](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossed.lean)
   reduce to radial integrals for positive ℏ. The [on-shell currents](../../LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/OnShell.lean)
   retain the second harmonic in both sources. For `ε_F > |m|`, the
-  [physical X correction](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossedLimit.lean)
-  follows with broadening removed first, followed by disorder, momentum cutoff,
-  and displacement radius. Establish the [Ψ cancellation](https://arxiv.org/pdf/1504.03658#page=5)
-  in the same order.
-  Adding the non-crossing term should give
-  `σₓᵧ = −(8e²/h) ε_F m³/(ε_F² + 3m²)²` at leading order.
+  [physical crossed limits](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossedLimit.lean)
+  give `σₓᵧ^X = (4e²/h) ε_F m (ε_F²−m²)/(ε_F²+3m²)²` and `σₓᵧ^Ψ = 0`.
+  The limits first remove the external width and then send disorder to zero
+  at fixed cutoffs. The momentum cutoff goes to infinity before the radius.
+  [Adding the non-crossing Hall projection](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianWhiteNoise.lean)
+  yields `σₓᵧ = −(8e²/h) ε_F m³/(ε_F²+3m²)²`, including for the full local
+  ladder in mixed source order. The result assumes nonzero velocity and positive ℏ.
 
 ## Anomalous Hall scaling
 
