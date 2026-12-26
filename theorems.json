@@ -14231,6 +14231,7 @@
       "Combinatorics.PairingOn.card_mod_two_eq_card_boundary",
       "Combinatorics.PairingOn.even_card_left",
       "Combinatorics.PairingOn.even_card_of_partner_mem",
+      "Combinatorics.PairingOn.even_card_toLeft_iff",
       "Combinatorics.even_card_of_fixedPointFreeInvolution",
       "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_eq_sum_pairing_concrete"
     ],
@@ -14241,10 +14242,11 @@
       "Combinatorics.PairingOn.card_mod_two_eq_card_boundary",
       "Combinatorics.PairingOn.even_card_left",
       "Combinatorics.PairingOn.even_card_of_partner_mem",
+      "Combinatorics.PairingOn.even_card_toLeft_iff",
       "Combinatorics.even_card_of_fixedPointFreeInvolution",
       "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_eq_sum_pairing_concrete"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14259,7 +14261,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β] (P : Combinatorics.PairingOn (α ⊕ β)),\n  Even (Fintype.card β) → Even (Fintype.card α)",
     "standardAxioms": [
       "Classical.choice",
@@ -14269,7 +14271,7 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
       "retainedReaudit"
@@ -14294,18 +14296,14 @@
     "docString": "For a pairing on a disjoint union, an even right-hand cardinality forces an even\nleft-hand cardinality. No closure of either summand under the partner map is required.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even"
-    ],
+    "dependents": [],
     "dependencies": [
       "Combinatorics.PairingOn.even_card"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14364,6 +14362,68 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {External Vertex Local I : Type} {S : Finset Vertex} [inst : Fintype Local] (P : Combinatorics.PairingOn I)\n  (legs : I ≃ External ⊕ ↥S × Local) (B : Finset (External ⊕ ↥S)),\n  (∀ (i : I), Sum.map id Prod.fst (legs i) ∈ B ↔ Sum.map id Prod.fst (legs (↑P i)) ∈ B) →\n    (Even B.toLeft.card ↔ Even ((Combinatorics.rightSubtypeSector B).card * Fintype.card Local))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.even_card_toLeft_iff",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "In any partner-closed sector, the singleton count has the parity of the\ntotal number of block legs. Neither the local width nor the number of blocks\nneeds to be even, and the sector may contain several components.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.even_card"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20317,7 +20377,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_4} {InternalLabel : Type u_5} {r E N : ℕ} {S : Finset (Fin N)}\n  {d₁ d₂ : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S},\n  d₁.externalLabel = d₂.externalLabel → d₁.vertexLabel = d₂.vertexLabel → d₁.pairing = d₂.pairing → d₁ = d₂",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  {d₁ d₂ : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S},\n  d₁.externalLabel = d₂.externalLabel → d₁.vertexLabel = d₂.vertexLabel → d₁.pairing = d₂.pairing → d₁ = d₂",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20334,7 +20394,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.VertexDiagram.EvenBlocks.ext",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks",
     "hypotheses": [
       {
         "usedByType": false,
@@ -20394,7 +20454,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_4} {InternalLabel : Type u_5} {r E N : ℕ} {S : Finset (Fin N)}\n  {d₁ d₂ : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S},\n  d₁ = d₂ ↔ d₁.externalLabel = d₂.externalLabel ∧ d₁.vertexLabel = d₂.vertexLabel ∧ d₁.pairing = d₂.pairing",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  {d₁ d₂ : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S},\n  d₁ = d₂ ↔ d₁.externalLabel = d₂.externalLabel ∧ d₁.vertexLabel = d₂.vertexLabel ∧ d₁.pairing = d₂.pairing",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20411,7 +20471,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.VertexDiagram.EvenBlocks.ext_iff",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": null,
@@ -20476,7 +20536,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.even_card_left",
+      "Combinatorics.PairingOn.even_card_toLeft_iff",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner"
     ],
     "crossModuleDirectWrapper": false,
@@ -20512,7 +20572,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_4} {InternalLabel : Type u_5} {r E N : ℕ} {S : Finset (Fin N)}\n  (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel) (P : Combinatorics.Pairing (r * S.card + E)),\n  (Combinatorics.VertexDiagram.EvenBlocks.ofData a q P).externalLabel = a",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel) (P : Combinatorics.Pairing (r * S.card + E)),\n  (Combinatorics.VertexDiagram.EvenBlocks.ofData a q P).externalLabel = a",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20532,7 +20592,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.VertexDiagram.EvenBlocks.ofData_externalLabel",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": null,
@@ -20559,7 +20619,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_4} {InternalLabel : Type u_5} {r E N : ℕ} {S : Finset (Fin N)}\n  (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel) (P : Combinatorics.Pairing (r * S.card + E)),\n  (Combinatorics.VertexDiagram.EvenBlocks.ofData a q P).pairing = P",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel) (P : Combinatorics.Pairing (r * S.card + E)),\n  (Combinatorics.VertexDiagram.EvenBlocks.ofData a q P).pairing = P",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20576,7 +20636,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.VertexDiagram.EvenBlocks.ofData_pairing",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": null,
@@ -20615,7 +20675,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_4} {InternalLabel : Type u_5} {r E N : ℕ} {S : Finset (Fin N)}\n  (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel) (P : Combinatorics.Pairing (r * S.card + E)),\n  (Combinatorics.VertexDiagram.EvenBlocks.ofData a q P).vertexLabel = q",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel) (P : Combinatorics.Pairing (r * S.card + E)),\n  (Combinatorics.VertexDiagram.EvenBlocks.ofData a q P).vertexLabel = q",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20635,7 +20695,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.VertexDiagram.EvenBlocks.ofData_vertexLabel",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": null,
@@ -20826,7 +20886,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_4} {InternalLabel : Type u_5} {r E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)}\n  (e : ↥T ≃ ↥U) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T),\n  ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d).externalLabel = d.externalLabel",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)}\n  (e : ↥T ≃ ↥U) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T),\n  ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d).externalLabel = d.externalLabel",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20845,7 +20905,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv_externalLabel",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": null,
@@ -20876,7 +20936,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_4} {InternalLabel : Type u_5} {r E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)}\n  (e : ↥T ≃ ↥U) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T),\n  ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d).pairing =\n    Combinatorics.PairingOn.transport d.pairing (Combinatorics.FiniteIndex.singletonBlockCongr e).symm",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)}\n  (e : ↥T ≃ ↥U) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T),\n  ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d).pairing =\n    Combinatorics.PairingOn.transport d.pairing (Combinatorics.FiniteIndex.singletonBlockCongr e).symm",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20893,7 +20953,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv_pairing",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": "Relabelling slots transports the flattened pairing by the induced permutation.",
@@ -20926,7 +20986,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_4} {InternalLabel : Type u_5} {r E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)}\n  {M_1 : Type u_6} [inst : CommMonoid M_1] (e : ↥T ≃ ↥U)\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T) (w : InternalLabel → M_1),\n  ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d).vertexWeight w = d.vertexWeight w",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)}\n  {M_1 : Type u_3} [inst : CommMonoid M_1] (e : ↥T ≃ ↥U)\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T) (w : InternalLabel → M_1),\n  ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d).vertexWeight w = d.vertexWeight w",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20943,7 +21003,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv_vertexWeight",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": "Relabeling interaction slots preserves every commutative product of vertex weights.\nThe result does not depend on any fermionic or time-ordering conventions.",
@@ -21270,7 +21330,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_4} {InternalLabel : Type u_5} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  Combinatorics.VertexDiagram.Data.vertexGraph d =\n    Combinatorics.PairingOn.vertexGraph d.pairing Combinatorics.FiniteIndex.singletonBlockVertex",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  Combinatorics.VertexDiagram.Data.vertexGraph d =\n    Combinatorics.PairingOn.vertexGraph d.pairing Combinatorics.FiniteIndex.singletonBlockVertex",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -21287,7 +21347,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.VertexDiagram.EvenBlocks.vertexGraph_eq_ordered",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": "The ordered pairing view induces exactly the intrinsic vertex graph,\nincluding isolated vertices.",
@@ -26231,7 +26291,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentInteractionEquiv",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.componentInteractionEquiv",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
     ],
     "compiledConsumerCount": 5,
