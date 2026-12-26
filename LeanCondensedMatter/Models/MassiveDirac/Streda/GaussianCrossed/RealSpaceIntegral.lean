@@ -392,7 +392,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
   congr 1
   have h := integral_rotation_conjugation A 0 1
   simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply] at h
-  simp at h
+  simp [-Complex.ofReal_mul, -Complex.ofReal_cos, -Complex.ofReal_sin] at h
   refine Eq.trans ?_ h
   apply intervalIntegral.integral_congr
   intro angle _
