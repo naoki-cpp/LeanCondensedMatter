@@ -50,8 +50,8 @@ theorem exteriorPartitionCoeff_eq_externalSubsetMomentSeries
       (Finset.prod_subtype (F := inferInstanceAs (Fintype π.parts)) π.parts
         (fun _ => Iff.rfl) κ).symm
     rw [hp]
-    unfold externalPartitionSourceSign externalPartitionOrderSign
-    simp [Statistics.zetaInt_fermion, κ]
+    unfold Finpartition.koszulSign
+    simp [κ]
   change b.ExteriorAlgebra.repr
       (∑ π : Finpartition S, (List.ofFn fun i =>
         κ ((Fintype.equivFin π.parts).symm i).val •

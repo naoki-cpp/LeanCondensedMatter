@@ -25,14 +25,13 @@ private theorem exteriorOrderWeight_eq_sourceSign {S : Finset (Fin (2 * E))}
     (π : Finpartition S) :
     (-1 : PowerSeries ℂ) ^
         π.shuffleOfIncreasingOrder.orderedBlockInversionCount (Fintype.equivFin π.parts) =
-      PowerSeries.C (externalPartitionSourceSign π) := by
-  unfold externalPartitionSourceSign externalPartitionOrderSign
-  simp [Statistics.zetaInt_fermion]
+      PowerSeries.C (Finpartition.koszulSign ℂ π) := by
+  simp [Finpartition.koszulSign]
 
 private theorem exteriorWeight_eq_sourceWeight {S : Finset (Fin (2 * E))}
     (π : Finpartition S) (κ : Finset (Fin (2 * E)) → PowerSeries ℂ) :
     π.exteriorWeight κ =
-      PowerSeries.C (externalPartitionSourceSign π) * Finpartition.partitionProduct κ π := by
+      PowerSeries.C (Finpartition.koszulSign ℂ π) * Finpartition.partitionProduct κ π := by
   rw [Finpartition.exteriorWeight, exteriorOrderWeight_eq_sourceSign]
 
 /-- The actual signed, vacuum-free elementary weights below a coarse partition
@@ -42,9 +41,9 @@ theorem sum_signedConnectedRefinements_eq_partitionProduct_moments
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
     {S : Finset (Fin (2 * E))} (σ : Finpartition S)
-    (hsign : externalPartitionSourceSign σ = 1)
+    (hsign : Finpartition.koszulSign ℂ σ = 1)
     (hβ : ∀ B ∈ σ.parts, 4 ≤ B.card ∧ Even B.card → 0 ≤ β) :
-    (∑ π ∈ Finset.Iic σ, PowerSeries.C (externalPartitionSourceSign π) *
+    (∑ π ∈ Finset.Iic σ, PowerSeries.C (Finpartition.koszulSign ℂ π) *
       Finpartition.partitionProduct (externalSubsetConnectedDiagramSeries ε β g labels times) π) =
       Finpartition.partitionProduct (externalSubsetMomentSeries ε β g labels times) σ := by
   classical
@@ -61,10 +60,10 @@ theorem sum_signedConnectedRefinements_eq_partitionProduct_moments
       (fun _ π => π.exteriorWeight κ)
     intro Q
     rw [Finpartition.exteriorWeight_bind b σ (fun B h => Q ⟨B, h⟩) κ hodd, houter, one_mul, ← Finset.univ_eq_attach]
-  have hwrap : (∑ π ∈ Finset.Iic σ, PowerSeries.C (externalPartitionSourceSign π) *
+  have hwrap : (∑ π ∈ Finset.Iic σ, PowerSeries.C (Finpartition.koszulSign ℂ π) *
       Finpartition.partitionProduct κ π) = ∑ π ∈ Finset.Iic σ, π.exteriorWeight κ :=
     Finset.sum_congr rfl fun π _ => (exteriorWeight_eq_sourceWeight π κ).symm
-  change (∑ π ∈ Finset.Iic σ, PowerSeries.C (externalPartitionSourceSign π) *
+  change (∑ π ∈ Finset.Iic σ, PowerSeries.C (Finpartition.koszulSign ℂ π) *
       Finpartition.partitionProduct κ π) = _
   rw [hwrap, hprod]
   calc
@@ -94,14 +93,14 @@ theorem groupedSourceCumulant_eq_sum_connectedOver
     Finpartition.cumulantFromMoment
       (fun C => externalSubsetMomentSeries ε β g labels times (C.sup id)) ρ.parts =
       ∑ π : Finpartition S, if π ⊔ ρ = ⊤ then
-        PowerSeries.C (externalPartitionSourceSign π) *
+        PowerSeries.C (Finpartition.koszulSign ℂ π) *
           Finpartition.partitionProduct (externalSubsetConnectedDiagramSeries ε β g labels times) π
         else 0 := by
   apply Finpartition.cumulantFromMoment_eq_sum_connectedOver ρ hS
   intro q
   let σ := (ρ.coarseningsOrderIsoBlockPartitions.symm q).val
-  have hs : externalPartitionSourceSign σ = 1 :=
-    externalPartitionSourceSign_eq_one_of_le_of_separated ρ σ
+  have hs : Finpartition.koszulSign ℂ σ = 1 :=
+    Finpartition.koszulSign_eq_one_of_le_of_separated ℂ ρ σ
       (ρ.coarseningsOrderIsoBlockPartitions.symm q).property heven hsep
   have hloc (B : Finset (Fin (2 * E))) (hB : B ∈ σ.parts)
       (hb : 4 ≤ B.card ∧ Even B.card) : 0 ≤ β :=
@@ -131,7 +130,7 @@ theorem weightedGroupedSourceCumulantSeries_eq_sum_connectedOver {ι : Type*} [F
     (hβ : 4 ≤ S.card → 0 ≤ β) :
     weightedGroupedSourceCumulantSeries ε β g labels times ρ w =
       ∑ p, PowerSeries.C (w p) * (∑ π : Finpartition S, if π ⊔ ρ = ⊤ then
-        PowerSeries.C (externalPartitionSourceSign π) *
+        PowerSeries.C (Finpartition.koszulSign ℂ π) *
           Finpartition.partitionProduct (externalSubsetConnectedDiagramSeries ε β g (labels p) times) π
         else 0) := by
   unfold weightedGroupedSourceCumulantSeries
@@ -167,7 +166,7 @@ theorem coeff_groupedSourceCumulant_eq_sum_preconnected
   let πd (d : X) := d.1.1.vertexGraph.componentPartitionAlong Sum.inl
   let w (d : X) := d.1.1.dysonAmplitude ε β g times
   have hf (π : Finpartition (Finset.univ : Finset (Fin (2 * E)))) :
-      PowerSeries.coeff n (PowerSeries.C (externalPartitionSourceSign π) *
+      PowerSeries.coeff n (PowerSeries.C (Finpartition.koszulSign ℂ π) *
           Finpartition.partitionProduct κ π) =
         ∑ d : X, if πd d = π then w d else 0 := by
     rw [PowerSeries.coeff_C_mul, Finpartition.partitionProduct, ← Finset.prod_coe_sort π.parts]
@@ -243,7 +242,7 @@ private theorem vacuumFreeSourceDysonSeries_no_slots {m : ℕ} (hm : m = 0)
   have hparts : (default : Finpartition S).parts = ∅ := Finpartition.parts_eq_empty_iff.mpr hs
   let : IsEmpty ↥(default : Finpartition S).parts := ⟨fun b => by simpa [hparts] using b.2⟩
   simp [show (default : Finpartition S) = ⊤ from Subsingleton.elim _ _,
-    externalPartitionSourceSign_top (E := 0) S]
+    Finpartition.koszulSign_top ℂ S]
 
 /-- Enumerating selected slots and then extracting one word gives exactly its
 original ordered list of slots, or the empty word at an unselected source. -/

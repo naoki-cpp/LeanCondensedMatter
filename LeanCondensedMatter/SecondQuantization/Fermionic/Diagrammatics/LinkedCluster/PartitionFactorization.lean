@@ -84,7 +84,7 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
     let d : WickDiagram Mode r E n :=
       (ComponentAssembly.assembleDiagram π heven σ) (Finset.univ : Finset (Fin n)) F
     (∑ order, d.orderedDysonAmplitude ε β g externalTime order) =
-      externalPartitionSourceSign π *
+      Finpartition.koszulSign ℂ π *
         ∏ B : π.parts,
           ∑ order, WickDiagram.orderedDysonAmplitude
             (slotCongrEquiv (Combinatorics.standardSlotEquiv
@@ -145,9 +145,9 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
   change (∑ order, d.orderedDysonAmplitude ε β g externalTime order) = _
   rw [d.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals
     ε β g externalTime blockOrder,
-    ← externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree d hVac blockOrder,
+    ← koszulSign_eq_componentExternalOrderSign_of_vacuumFree d hVac blockOrder,
     hpart]
-  apply congrArg (fun z : ℂ => externalPartitionSourceSign π * z)
+  apply congrArg (fun z : ℂ => Finpartition.koszulSign ℂ π * z)
   exact (Equiv.prod_comp reindex.symm
     (fun C : d.vertexGraph.componentPartition.parts =>
       ∑ order, WickDiagram.orderedDysonAmplitude
@@ -169,7 +169,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
     (g : NumberConservingVertexLabel Mode r → ℂ)
     (times : Fin (2 * E) → ℝ) :
     (∑ τ : Combinatorics.FamilySlotShuffleTo size n,
-      externalPartitionSourceSign π *
+      Finpartition.koszulSign ℂ π *
         ∑ F : ComponentAssembly.ConnectedBlockFamily (r := r) (ExternalLabel := Common.FieldLabel Mode)
           (InternalLabel := NumberConservingVertexLabel Mode r) π τ,
         ∏ B : π.parts,
@@ -179,7 +179,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
                 ((Finset.univ : Finset (Fin n)) ∩ τ.blockSlotSet B)) (F B).1) ε β g
               (Finset.restrictEvenOrder times B.1 (heven B)) order
           else 0) =
-      (n.factorial : ℂ) * (externalPartitionSourceSign π *
+      (n.factorial : ℂ) * (Finpartition.koszulSign ℂ π *
         ∏ B : π.parts,
           ∑ d : {d : WickDiagram Mode r
               ((B : Finset (Fin (2 * E))).card / 2) (size B) //
@@ -205,7 +205,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
   -- it, each shuffle contributes the same product of local labelled sums.
   rw [← Finset.mul_sum, mul_left_comm, ← hcard, Nat.cast_mul, Nat.cast_prod, mul_assoc,
     ← Finset.prod_mul_distrib, ← nsmul_eq_mul, ← Finset.card_univ, ← Finset.sum_const]
-  apply congrArg (externalPartitionSourceSign π * ·)
+  apply congrArg (Finpartition.koszulSign ℂ π * ·)
   refine Fintype.sum_congr _ _ fun τ => ?_
   let weight (B : π.parts)
       (d : {d : VertexDiagram.EvenBlocks r
@@ -361,7 +361,7 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
       if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
         d.1.1.dysonAmplitude ε β g times else 0) =
       ∑ size ∈ (Finset.univ : Finset π.parts).piAntidiag n,
-        externalPartitionSourceSign π *
+        Finpartition.koszulSign ℂ π *
           ∏ B : π.parts,
             ∑ d : {d : WickDiagram Mode r
                 ((B : Finset (Fin (2 * K))).card / 2) (size B) //
@@ -401,7 +401,7 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
   let weight (d : P) : ℂ := if d.1.1.externalLabel = labels then amplitude d.1.1 else 0
   let localWeight {s : π.parts → ℕ} (τ : Combinatorics.FamilySlotShuffleTo s n)
       (F : family τ) : ℂ :=
-    externalPartitionSourceSign π *
+    Finpartition.koszulSign ℂ π *
       ∏ B : π.parts,
         if (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
           ∑ order, WickDiagram.orderedDysonAmplitude
@@ -539,7 +539,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
     (∑ d : VacuumFreeFixedWickDiagram Mode r K n labels,
       if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
         d.1.1.dysonAmplitude ε β g times else 0) =
-      externalPartitionSourceSign π *
+      Finpartition.koszulSign ℂ π *
         PowerSeries.coeff n
           (∏ B : π.parts,
             connectedSourceDysonSeries ε β g
@@ -554,7 +554,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
     omega
   rw [sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct
     π heven ε β hβ g labels times, ← Finset.mul_sum, PowerSeries.coeff_prod]
-  apply congrArg (fun z : ℂ => externalPartitionSourceSign π * z)
+  apply congrArg (fun z : ℂ => Finpartition.koszulSign ℂ π * z)
   have hs : (Finset.univ : Finset π.parts).piAntidiag n =
       ((Finset.univ : Finset π.parts).finsuppAntidiag n).map
         (Finsupp.equivFunOnFinite : (π.parts →₀ ℕ) ≃ (π.parts → ℕ)).toEmbedding := by
@@ -596,7 +596,7 @@ theorem vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries
     vacuumFreeSourceDysonSeries ε β g labels times =
       ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * K))),
         if heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * K))).card then
-          PowerSeries.C (externalPartitionSourceSign π) *
+          PowerSeries.C (Finpartition.koszulSign ℂ π) *
             ∏ B : π.parts,
               connectedSourceDysonSeries ε β g
                 (Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B))
