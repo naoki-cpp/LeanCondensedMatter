@@ -271,8 +271,9 @@ theorem continuousOn_term {V : ℝ → A} {β : ℝ} (hV : ContinuousOn V (Icc 0
         have h0 : (0 : ℝ) ∈ uIcc 0 β := by
           rw [uIcc_of_le hβ]
           exact left_mem_Icc.mpr hβ
-        simpa only [uIcc_of_le hβ] using
-          (intervalIntegral.continuousOn_primitive_interval' hI h0).neg
+        have hp := intervalIntegral.continuousOn_primitive_interval' hI h0
+        rw [uIcc_of_le hβ] at hp
+        exact hp.neg
       · exact fun _ hx => (hβ (hx.1.trans hx.2)).elim
   exact continuousOn_const.smul hc
 
