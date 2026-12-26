@@ -1,6 +1,6 @@
 # Atomic orbitals
 
-Construct the five d orbitals as harmonic quadratics, then derive the angular
+Use the harmonic quadratic realization of the d shell to derive the angular
 momentum on the cubic triplet. The three-dimensional Cartesian rotation law
 alone does not identify this subspace.
 
@@ -84,9 +84,13 @@ generator on the d shell. The Lie bracket identity and
 `Matrix.cartesianRotationGenerator_casimir` give the cyclic commutator
 and L² = 6ℏ² on the full five-dimensional complex space.
 
-## Remaining polynomial identification
+## Solid harmonics and rotations
 
-In `Math`, use complex polynomials in three real coordinates:
+The [algebraic Laplacian](../../LeanCondensedMatter/Math/RingTheory/HarmonicPolynomial.lean)
+commutes with orthogonal substitution in any finite number of variables.
+Thus [inverse pullback](../../LeanCondensedMatter/Math/RingTheory/HarmonicRotation.lean)
+defines a representation on `MvPolynomial.harmonicHomogeneous` in every degree.
+In three coordinates we use
 
 ```text
 Δalg P = ∑ i, ∂ᵢ(∂ᵢ P)
@@ -94,19 +98,23 @@ Hₗ = homogeneous polynomials of degree l ∩ ker Δalg
 B = (yz, zx, xy, x² − y², 2z² − x² − y²)
 ```
 
-Prove that B is a basis of H₂ by comparing six coefficients: the diagonal
-coefficients obey a+b+c=0, excluding x²+y²+z². Check H₀ and identify H₁ with
-the linear factor in [`cartesianOrbitalFunction`](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/CartesianOrbital.lean).
+The [coefficient equivalences](../../LeanCondensedMatter/Math/RingTheory/HarmonicQuadratic.lean)
+recover the linear coefficients by the gradient and the quadratic matrix by
+half the Hessian. Euler's identity reconstructs each polynomial. The Laplacian
+of xᵀQx is twice the trace for symmetric Q. The [p and d identifications](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/HarmonicOrbital.lean)
+intertwine the Cartesian actions with the degree-one and degree-two rotation
+representations. The radial factor stays outside the polynomial space.
+
 For a supplied envelope invariant along the rotation orbit of the evaluation point,
 `cartesianOrbitalFunction_angularMomentum` identifies the pointwise pullback generator
 with the action of the Cartesian matrix on the coefficients. Mathlib's
 `Matrix.mulVecBilin` and `dotProductBilin` make evaluation linear in the rotation matrix.
 The coefficient matrices are Hermitian and their squared sum is 2ℏ² times the identity
-(`sum_cartesianAngularMomentum_sq`). Identifying this realization with H₁ still
-requires the polynomial construction.
+(`sum_cartesianAngularMomentum_sq`).
+
+Remaining steps include checking H₀ and proving B is a basis of H₂.
 For general l ≥ 2, prove surjectivity of Δalg onto degree l−2 before deriving
-dimension 2l+1. Prove orthogonal pullback `P(x) ↦ P(g⁻¹x)` preserves Hₗ and
-restriction to the unit sphere is injective. Compute the Gram matrix before
+dimension 2l+1. Prove restriction to the unit sphere is injective. Compute the Gram matrix before
 normalizing B; a complex spherical-harmonic basis needs explicit phases
 and a change of basis.
 
@@ -154,8 +162,9 @@ and `Matrix.trace_single_mul`. These give the linear, bracket and trace
 operations. The specific 3 + 5 splitting and the invariant-subspace proof
 use the Cartesian generators of this project.
 
-For the d shell, reuse `MvPolynomial.homogeneousSubmodule` and `mem_homogeneousSubmodule`
-from `RingTheory.MvPolynomial.Homogeneous`, and `MvPolynomial.pderiv` with
-`pderiv_monomial` from `Algebra.MvPolynomial.PDeriv`. Use the underlying linear
-maps for the kernel. Prove compatibility with `Analysis.InnerProductSpace.Laplacian`
+The construction uses `MvPolynomial.homogeneousSubmodule` and `MvPolynomial.pderiv`.
+Mathlib's `MvPolynomial.IsHomogeneous.pderiv` and
+`MvPolynomial.IsHomogeneous.sum_X_mul_pderiv` in
+`RingTheory.MvPolynomial.EulerIdentity` supply the degree and reconstruction steps.
+Prove compatibility with `Analysis.InnerProductSpace.Laplacian`
 after evaluation on real coordinates. No ready-made cubic basis theorem was found.
