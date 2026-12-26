@@ -113,7 +113,7 @@ theorem integral_fourierSum_mode (c : ℤ → E) (s : Finset ℤ) {k : ℤ} (hk 
   · have h (j : ℤ) :
         (∫ θ in (0 : ℝ)..(2 * Real.pi),
           fourier (-k) (θ : AddCircle (2 * Real.pi)) * fourier j (θ : AddCircle (2 * Real.pi))) =
-          (2 * Real.pi : ℝ) • (Pi.single j (1 : ℂ) k) := by
+          (2 * Real.pi : ℝ) • ((Pi.single j 1 : ℤ → ℂ) k) := by
       have hc := fourierCoeff_eq_intervalIntegral (T := 2 * Real.pi) (fourier j) k 0
       rw [fourierCoeff_fourier] at hc
       simp only [zero_add, one_div, smul_eq_mul] at hc
