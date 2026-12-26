@@ -1516,18 +1516,11 @@
       "externalImportCount": 11
     },
     {
-      "name": "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
-      "sourceFile": "LeanCondensedMatter/Math/FunctionalAnalysis/NormalizedFunctional.lean",
-      "imports": [],
-      "externalImportCount": 2
-    },
-    {
       "name": "LeanCondensedMatter.Math.FunctionalAnalysis",
       "sourceFile": "LeanCondensedMatter/Math/FunctionalAnalysis.lean",
       "imports": [
         "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.Antiunitary",
-        "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
-        "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional"
+        "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis"
       ],
       "externalImportCount": 0
     },
@@ -4708,7 +4701,6 @@
       "name": "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/DensityOperator/Expectation.lean",
       "imports": [
-        "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Pure"
@@ -4840,7 +4832,6 @@
       "name": "LeanCondensedMatter.QuantumTheory.Dynamics.Stationarity",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/Stationarity.lean",
       "imports": [
-        "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Unitary"
       ],
       "externalImportCount": 0
