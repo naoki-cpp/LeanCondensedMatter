@@ -130,7 +130,7 @@ theorem polarFourierRadialPhase_conj (z θ : ℝ) :
       ![0, 0]
   simpa [coefficients, Finsupp.fourierSum_quadratic,
     angularKernel_mode_two, polarFourierRadialPhase,
-    smul_eq_mul] using coefficients.integral_fourierSum_quadratic
+    smul_eq_mul] using coefficients.integral_fourierSum AngularHarmonics.zero_mem_quadraticModes
 
 @[fun_prop]
 theorem continuous_polarFourierAngularKernel (n : ℕ) :

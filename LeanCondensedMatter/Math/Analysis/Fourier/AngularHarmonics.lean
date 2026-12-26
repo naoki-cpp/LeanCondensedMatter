@@ -23,6 +23,8 @@ def AngularHarmonics.quadraticModes : Finset ℤ := {0, 1, -1, 2, -2}
 
 @[simp] theorem AngularHarmonics.card_quadraticModes : quadraticModes.card = 5 := by decide
 
+@[simp] theorem AngularHarmonics.zero_mem_quadraticModes : 0 ∈ quadraticModes := by decide
+
 namespace Finsupp
 
 variable {E F : Type*} [AddCommGroup E] [Module ℂ E] [AddCommGroup F] [Module ℂ F]
@@ -99,31 +101,41 @@ namespace AngularHarmonics
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
-/-- Orthogonality extracts the constant mode from any finite set containing zero. -/
-theorem integral_fourierSum (c : ℤ → E) (s : Finset ℤ) (hs : 0 ∈ s) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-      ∑ k ∈ s, fourier k (θ : AddCircle (2 * Real.pi)) • c k) = (2 * Real.pi : ℝ) • c 0 := by
+/-- Orthogonality extracts any selected mode of a finite Fourier sum. -/
+theorem integral_fourierSum_mode (c : ℤ → E) (s : Finset ℤ) {k : ℤ} (hk : k ∈ s) :
+    (∫ θ in (0 : ℝ)..(2 * Real.pi),
+      fourier (-k) (θ : AddCircle (2 * Real.pi)) •
+        ∑ j ∈ s, fourier j (θ : AddCircle (2 * Real.pi)) • c j) =
+      (2 * Real.pi : ℝ) • c k := by
+  letI : Fact (0 < 2 * Real.pi) := ⟨Real.two_pi_pos⟩
+  simp only [Finset.smul_sum, smul_smul]
   rw [intervalIntegral.integral_finsetSum]
-  · rw [Finset.sum_eq_single_of_mem 0 hs]
-    · simp
-    · intro k _ hk
-      letI : Fact (0 < 2 * Real.pi) := ⟨Real.two_pi_pos⟩
-      have h := fourierCoeff_eq_intervalIntegral (T := 2 * Real.pi) (fourier k) 0 0
-      rw [fourierCoeff_fourier, Pi.single_eq_of_ne (Ne.symm hk)] at h
-      simp only [zero_add, neg_zero, fourier_zero, one_smul, one_div] at h
-      have hz := (smul_eq_zero.mp h.symm).resolve_left (inv_ne_zero Real.two_pi_pos.ne')
-      rw [intervalIntegral.integral_smul_const, hz, zero_smul]
-  · intro k _
+  · have h (j : ℤ) :
+        (∫ θ in (0 : ℝ)..(2 * Real.pi),
+          fourier (-k) (θ : AddCircle (2 * Real.pi)) * fourier j (θ : AddCircle (2 * Real.pi))) =
+          (2 * Real.pi : ℝ) • ((Pi.single j 1 : ℤ → ℂ) k) := by
+      have hc := fourierCoeff_eq_intervalIntegral (T := 2 * Real.pi) (fourier j) k 0
+      rw [fourierCoeff_fourier] at hc
+      simp only [zero_add, one_div, smul_eq_mul] at hc
+      exact (inv_smul_eq_iff₀ Real.two_pi_pos.ne').mp hc.symm
+    rw [Finset.sum_eq_single_of_mem k hk]
+    · rw [intervalIntegral.integral_smul_const, h, Pi.single_eq_same, smul_assoc, one_smul]
+    · intro j _ hj
+      rw [intervalIntegral.integral_smul_const, h, Pi.single_eq_of_ne (Ne.symm hj),
+        smul_zero, zero_smul]
+  · intro j _
     apply Continuous.intervalIntegrable
     simp only [fourier_two_pi_apply]
     fun_prop
 
 end AngularHarmonics
 
-theorem Finsupp.integral_fourierSum_quadratic {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    [CompleteSpace E] (c : ℤ →₀ E) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), c.fourierSum AngularHarmonics.quadraticModes θ) = (2 * Real.pi : ℝ) • c 0 :=
-  AngularHarmonics.integral_fourierSum c quadraticModes (by simp [quadraticModes])
+/-- The angular integral is the zero-frequency coefficient times the period. -/
+theorem Finsupp.integral_fourierSum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [CompleteSpace E] (c : ℤ →₀ E) {s : Finset ℤ} (hs : 0 ∈ s) :
+    (∫ θ in (0 : ℝ)..(2 * Real.pi), c.fourierSum s θ) = (2 * Real.pi : ℝ) • c 0 := by
+  simpa only [Finsupp.fourierSum, neg_zero, fourier_zero, one_smul] using
+    AngularHarmonics.integral_fourierSum_mode c s hs
 
 namespace AngularHarmonics
 
@@ -175,7 +187,9 @@ theorem intervalIntegral_weighted_fourierSum (s : Finset ℤ) (hs : 0 ∈ s)
       apply intervalIntegral.integral_congr
       intro radius _
       dsimp only
-      rw [intervalIntegral.integral_const_mul, integral_fourierSum (coefficients radius) s hs]
+      have h := integral_fourierSum_mode (coefficients radius) s hs
+      simp only [neg_zero, fourier_zero, one_smul] at h
+      rw [intervalIntegral.integral_const_mul, h]
       simp; ring
     _ = _ := by rw [intervalIntegral.integral_const_mul]
 
@@ -225,32 +239,6 @@ theorem intervalAverage_mul_affineCosine (a b c d : ℝ) :
   rw [h, intervalAverage_quadraticCosine]
 
 
-/-- Modulation shifts the selected frequency to zero, so orthogonality
-recovers its coefficient with the full angular measure. -/
-theorem integral_fourierSum_mode {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    [CompleteSpace E] (c : ℤ →₀ E) (s : Finset ℤ) {k : ℤ} (hk : k ∈ s) :
-    (∫ θ in (0 : ℝ)..(2 * Real.pi),
-      fourier (-k) (θ : AddCircle (2 * Real.pi)) • c.fourierSum s θ) =
-      (2 * Real.pi : ℝ) • c k := by
-  have h := integral_fourierSum (fun j => c (j + k)) (s.image (fun j => j - k))
-    (Finset.mem_image.mpr ⟨k, hk, sub_self k⟩)
-  rw [zero_add] at h
-  rw [← h]
-  apply intervalIntegral.integral_congr
-  intro θ _
-  simp only [Finsupp.fourierSum, Finset.smul_sum]
-  rw [Finset.sum_image (by
-    intro i _ j _ hij
-    change i - k = j - k at hij
-    omega)]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [sub_add_cancel, smul_smul, fourier_two_pi_apply, fourier_two_pi_apply,
-    fourier_two_pi_apply, ← Complex.exp_add]
-  apply congrArg (fun w : ℂ => Complex.exp w • c j)
-  push_cast
-  ring
-
 /-- Each selected Fourier coefficient is bounded by the uniform norm. -/
 theorem norm_le_of_fourierSum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [CompleteSpace E] (c : ℤ →₀ E) (s : Finset ℤ) {M : ℝ}
@@ -261,6 +249,7 @@ theorem norm_le_of_fourierSum {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     (fun θ _ => by
       rw [norm_smul, fourier_two_pi_apply, Complex.norm_exp_ofReal_mul_I, one_mul]
       exact h θ)
+  unfold Finsupp.fourierSum at hb
   rw [integral_fourierSum_mode c s hk, norm_smul, Real.norm_eq_abs, sub_zero,
     abs_of_pos Real.two_pi_pos] at hb
   apply (mul_le_mul_iff_right₀ Real.two_pi_pos).mp

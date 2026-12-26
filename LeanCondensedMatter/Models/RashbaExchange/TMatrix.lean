@@ -57,7 +57,7 @@ private theorem angular_dyson (H : HamiltonianParameters)
     Finsupp.ofQuadratic (d⁻¹ * a * (1 : PauliMatrix) i j + d⁻¹ * b * pauliZ i j)
       ![-(d⁻¹ * c * pauliY i j), 0] ![d⁻¹ * c * pauliX i j, 0]
   refine Eq.trans ?_ (show (∫ θ in (0 : ℝ)..(2 * Real.pi), harmonics.fourierSum AngularHarmonics.quadraticModes θ) = _
-    from by simpa only [Complex.real_smul, harmonics, Finsupp.ofQuadratic_zero] using harmonics.integral_fourierSum_quadratic)
+    from by simpa only [Complex.real_smul, harmonics, Finsupp.ofQuadratic_zero] using harmonics.integral_fourierSum AngularHarmonics.zero_mem_quadraticModes)
   apply intervalIntegral.integral_congr
   intro θ _
   dsimp only
