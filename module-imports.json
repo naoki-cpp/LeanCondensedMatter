@@ -494,17 +494,17 @@
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelReduction",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/HankelReduction.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.CutoffLimit",
-        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.Series"
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.CutoffLimit"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelScaling",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/HankelScaling.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
-        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelReduction"
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelReduction",
+        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.Series"
       ],
       "externalImportCount": 2
     },

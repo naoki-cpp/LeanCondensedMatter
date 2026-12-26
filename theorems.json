@@ -208059,74 +208059,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
-    "statement": "∀ (v : ℝ), v ≠ 0 → RadialResolvent.HasOutgoingHankelTransform 1 → RadialResolvent.HasOutgoingHankelTransform v",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "RadialResolvent.HasOutgoingHankelTransform.of_one",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelScaling",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hv",
-        "index": 1,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hunit",
-        "index": 2,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The whole upper-half-plane Fourier–Hankel identification is a\nunit-velocity problem: one proof at velocity 1 implies it at all\nnonzero real velocities, by exact Fourier scaling and principal-branch\ncompatibility. This does **not** prove the unit-velocity hypothesis.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "RadialResolvent.fourierTransform_rescale",
-      "RadialResolvent.im_div_ofReal_sq",
-      "RadialResolvent.outgoingHankelCandidate_rescale"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": false,
     "statement": "∀ (s t : ℂ) (a b : ℝ) (d f : ℝ → ℂ),\n  (∀ (p : ℝ), s - d p ≠ 0) →\n    (∀ (p : ℝ), t - d p ≠ 0) →\n      (t - s) * ∫ (p : ℝ) in a..b, f p * ((s - d p)⁻¹ * (t - d p)⁻¹) =\n        ∫ (p : ℝ) in a..b, f p * ((s - d p)⁻¹ - (t - d p)⁻¹)",
     "standardAxioms": [
@@ -208394,7 +208326,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "RadialResolvent.fourierTransform_eq_reflected_of_upper"
+      "RadialResolvent.fourierTransform_eq_iff_upper"
     ],
     "dependencies": [
       "RadialResolvent.tendsto_fourierIntegral",
@@ -208403,7 +208335,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "RadialResolvent.fourierTransform_eq_reflected_of_upper"
+      "RadialResolvent.fourierTransform_eq_iff_upper"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -208421,7 +208353,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (v : ℝ),\n  v ≠ 0 →\n    ((∀ (c : ℝ) (center : ℂ),\n        c ≠ 0 →\n          center.im ≠ 0 →\n            RadialResolvent.fourierTransform v c center =\n              if 0 < center.im then RadialResolvent.outgoingHankelCandidate v c center\n              else RadialResolvent.reflectedHankelCandidate v c center) ↔\n      RadialResolvent.HasOutgoingHankelTransform v)",
+    "statement": "(∀ (r : ℝ) (z : ℂ),\n    0 < r →\n      0 < z.im → RadialResolvent.fourierTransform 1 r z = -(Complex.I * ↑Real.pi ^ 2) * (z.sqrt * ↑r).hankelH1Zero) →\n  ∀ (v : ℝ),\n    v ≠ 0 →\n      ∀ (c : ℝ) (s : ℂ),\n        c ≠ 0 →\n          s.im ≠ 0 →\n            RadialResolvent.fourierTransform v c s =\n              if 0 < s.im then -(Complex.I * (↑Real.pi ^ 2 / ↑v ^ 2)) * (s.sqrt * ↑(|c| / |v|)).hankelH1Zero\n              else\n                (starRingEnd ℂ)\n                  (-(Complex.I * (↑Real.pi ^ 2 / ↑v ^ 2)) * (((starRingEnd ℂ) s).sqrt * ↑(|c| / |v|)).hankelH1Zero)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -208440,25 +208372,52 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "RadialResolvent.fourierTransform_eq_hankel_iff_upper",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelReduction",
+    "name": "RadialResolvent.fourierTransform_eq_hankel_of_one",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelScaling",
     "hypotheses": [
       {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
+        "name": "hunit",
+        "index": 0,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
         "name": "hv",
-        "index": 1,
+        "index": 2,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": null,
+        "physicalAnnotation": null,
+        "name": "a._@._internal._hyg.0",
+        "index": 5,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": null,
+        "physicalAnnotation": null,
+        "name": "a._@._internal._hyg.0",
+        "index": 6,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "**Exact logical reduction:** the Fourier UV limit equals the half-plane\nHankel expression for all nonreal centers and nonzero radii if and only\nif the positive-radius upper-half-plane transform holds.\nThe forward implication specializes; the reverse uses parity and\nSchwarz reflection. No Fourier–Hankel integral is assumed proved.",
+    "docString": "The unit-velocity outgoing identity at positive radii implies the full\ntwo-dimensional resolvent formula. The hypothesis remains unproved.\nWith full angular measure and the denominator s − v²p² the coefficient\nis −iπ²/v², see [Alexander, Cor. 2.2.13](https://angusalexander.me/pdf/thesis.pdf#page=29).",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "RadialResolvent.fourierTransform_eq_hankel_of_upper"
+      "RadialResolvent.fourierTransform_eq_iff_upper",
+      "RadialResolvent.fourierTransform_rescale",
+      "RadialResolvent.im_div_ofReal_sq",
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelScaling.0.RadialResolvent.sqrt_div_ofReal_sq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -208479,7 +208438,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v c : ℝ) (center : ℂ),\n  c ≠ 0 →\n    center.im ≠ 0 →\n      RadialResolvent.HasOutgoingHankelTransform v →\n        RadialResolvent.fourierTransform v c center =\n          if 0 < center.im then RadialResolvent.outgoingHankelCandidate v c center\n          else RadialResolvent.reflectedHankelCandidate v c center",
+    "statement": "∀ (v : ℝ),\n  v ≠ 0 →\n    ∀ (F : ℝ → ℂ → ℂ),\n      (∀ (c : ℝ) (s : ℂ),\n          c ≠ 0 →\n            s.im ≠ 0 →\n              RadialResolvent.fourierTransform v c s =\n                if 0 < s.im then F |c| s else (starRingEnd ℂ) (F |c| ((starRingEnd ℂ) s))) ↔\n        ∀ (r : ℝ) (s : ℂ), 0 < r → 0 < s.im → RadialResolvent.fourierTransform v r s = F r s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -208498,206 +208457,33 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "RadialResolvent.fourierTransform_eq_hankel_of_upper",
+    "name": "RadialResolvent.fourierTransform_eq_iff_upper",
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelReduction",
     "hypotheses": [
       {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hc",
-        "index": 3,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hcenter",
-        "index": 4,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hupper",
-        "index": 5,
+        "name": "hv",
+        "index": 1,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "Fixed-center half-plane Fourier–Hankel formula for nonreal quadratic\nspectral center, *conditional only on the single upper branch identity*.\nBoth the lower branch and negative radius are reduced to already\nproved symmetries.",
+    "docString": "A formula on the upper half-plane determines both branches at every nonzero radius.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "RadialResolvent.fourierTransform_eq_hankel_iff_upper"
-    ],
-    "dependencies": [
-      "RadialResolvent.fourierTransform_eq_outgoing_of_upper",
-      "RadialResolvent.fourierTransform_eq_reflected_of_upper"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "RadialResolvent.fourierTransform_eq_hankel_iff_upper"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (v c : ℝ) (center : ℂ),\n  c ≠ 0 →\n    0 < center.im →\n      RadialResolvent.HasOutgoingHankelTransform v →\n        RadialResolvent.fourierTransform v c center = RadialResolvent.outgoingHankelCandidate v c center",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "RadialResolvent.fourierTransform_eq_outgoing_of_upper",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelReduction",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hc",
-        "index": 3,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hupperCenter",
-        "index": 4,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hupper",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "If the upper-half-plane Fourier–Hankel identity is established at\npositive radius, the result extends to *both signs* of every nonzero\nreal radius by the already-proved Fourier parity.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "RadialResolvent.fourierTransform_eq_hankel_of_upper",
-      "RadialResolvent.fourierTransform_eq_reflected_of_upper"
-    ],
-    "dependencies": [
-      "RadialResolvent.fourierTransform_neg",
-      "RadialResolvent.outgoingHankelCandidate_neg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "RadialResolvent.fourierTransform_eq_hankel_of_upper",
-      "RadialResolvent.fourierTransform_eq_reflected_of_upper"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (v c : ℝ) (center : ℂ),\n  c ≠ 0 →\n    center.im < 0 →\n      RadialResolvent.HasOutgoingHankelTransform v →\n        RadialResolvent.fourierTransform v c center = RadialResolvent.reflectedHankelCandidate v c center",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "RadialResolvent.fourierTransform_eq_reflected_of_upper",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelReduction",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hc",
-        "index": 3,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hlowerCenter",
-        "index": 4,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hupper",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The lower-half-plane fixed-center transform follows\n*without another contour integral*: Schwarz reflection of the exact\nFourier UV boundary turns the upper-plane expression into its\nlower-plane Schwarz reflection.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "RadialResolvent.fourierTransform_eq_hankel_of_upper"
+      "RadialResolvent.fourierTransform_eq_hankel_of_one"
     ],
     "dependencies": [
       "RadialResolvent.fourierTransform_conj",
-      "RadialResolvent.fourierTransform_eq_outgoing_of_upper"
+      "RadialResolvent.fourierTransform_neg"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "RadialResolvent.fourierTransform_eq_hankel_of_upper"
+      "RadialResolvent.fourierTransform_eq_hankel_of_one"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -208723,12 +208509,17 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "RadialResolvent.fourierTransform_neg",
+      "RadialResolvent.fourierTransform_eq_iff_upper",
+      "RadialResolvent.fourierTransform_eq_hankel_of_one"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer"
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -208767,7 +208558,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "RadialResolvent.fourierTransform_eq_outgoing_of_upper"
+      "RadialResolvent.fourierTransform_eq_iff_upper"
     ],
     "dependencies": [
       "PolarRadialKernels.polarFourierZerothAngularKernel_neg",
@@ -208776,7 +208567,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "RadialResolvent.fourierTransform_eq_outgoing_of_upper"
+      "RadialResolvent.fourierTransform_eq_iff_upper"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -208846,7 +208637,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "RadialResolvent.HasOutgoingHankelTransform.of_one"
+      "RadialResolvent.fourierTransform_eq_hankel_of_one"
     ],
     "dependencies": [
       "RadialResolvent.im_div_ofReal_sq",
@@ -208856,7 +208647,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "RadialResolvent.HasOutgoingHankelTransform.of_one"
+      "RadialResolvent.fourierTransform_eq_hankel_of_one"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -209083,14 +208874,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "RadialResolvent.HasOutgoingHankelTransform.of_one",
+      "RadialResolvent.fourierTransform_eq_hankel_of_one",
       "RadialResolvent.fourierTransform_rescale"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "RadialResolvent.HasOutgoingHankelTransform.of_one",
+      "RadialResolvent.fourierTransform_eq_hankel_of_one",
       "RadialResolvent.fourierTransform_rescale"
     ],
     "compiledConsumerCount": 2,
@@ -209476,7 +209267,7 @@
     "singleConsumerChain": [
       "RadialResolvent.integral_weighted_resolvent_rescale",
       "RadialResolvent.fourierTransform_rescale",
-      "RadialResolvent.HasOutgoingHankelTransform.of_one"
+      "RadialResolvent.fourierTransform_eq_hankel_of_one"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -209728,156 +209519,6 @@
       "RadialResolvent.integrableOn_resolventProductKernel"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (v c : ℝ) (center : ℂ),\n  RadialResolvent.outgoingHankelCandidate v (-c) center = RadialResolvent.outgoingHankelCandidate v c center",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "RadialResolvent.outgoingHankelCandidate_neg",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelReduction",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Outgoing Bessel/Hankel reference depends on radius only through\n`|c|`, just like the exact finite-cutoff Fourier transform.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "RadialResolvent.fourierTransform_eq_outgoing_of_upper",
-      "RadialResolvent.reflectedHankelCandidate_neg"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "RadialResolvent.fourierTransform_eq_outgoing_of_upper",
-      "RadialResolvent.reflectedHankelCandidate_neg"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (v c : ℝ) (center : ℂ),\n  RadialResolvent.outgoingHankelCandidate v c center =\n    (↑v ^ 2)⁻¹ * RadialResolvent.outgoingHankelCandidate 1 c (center / ↑v ^ 2)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "RadialResolvent.outgoingHankelCandidate_rescale",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelScaling",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The outgoing candidate scales with velocity exactly as the\noriginal Fourier resolvent does, including the principal square root\nand logarithmic Y₀ branch (DLMF 4.2.28, 10.4.3). At zero velocity\nor zero argument this is only an identity of totalized expressions,\nnot a value for the singular Fourier integral.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "RadialResolvent.HasOutgoingHankelTransform.of_one"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "RadialResolvent.HasOutgoingHankelTransform.of_one"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (v c : ℝ) (center : ℂ),\n  RadialResolvent.reflectedHankelCandidate v (-c) center = RadialResolvent.reflectedHankelCandidate v c center",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "RadialResolvent.reflectedHankelCandidate_neg",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelReduction",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The lower-half-plane candidate inherits the same radial parity.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "RadialResolvent.outgoingHankelCandidate_neg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -271365,9 +271006,8 @@
     "singleConsumerChain": [
       "_private.LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.CutoffLimit.0.RadialResolvent.fourierIntegral_conj",
       "RadialResolvent.fourierTransform_conj",
-      "RadialResolvent.fourierTransform_eq_reflected_of_upper",
-      "RadialResolvent.fourierTransform_eq_hankel_of_upper",
-      "RadialResolvent.fourierTransform_eq_hankel_iff_upper"
+      "RadialResolvent.fourierTransform_eq_iff_upper",
+      "RadialResolvent.fourierTransform_eq_hankel_of_one"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -271511,6 +271151,56 @@
       "RadialResolvent.integrableOn_resolventProductKernel"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (v : ℝ) (center : ℂ), (center / ↑v ^ 2).sqrt = center.sqrt / ↑|v|",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelScaling.0.RadialResolvent.sqrt_div_ofReal_sq",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelScaling",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Principal square root under rescaling by a real square.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "RadialResolvent.fourierTransform_eq_hankel_of_one"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "RadialResolvent.fourierTransform_eq_hankel_of_one"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
