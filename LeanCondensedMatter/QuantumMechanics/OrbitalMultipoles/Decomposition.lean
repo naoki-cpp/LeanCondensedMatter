@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.SymmetricTraceFree
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation
 import LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital
 import LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Quadrupole
@@ -74,6 +75,14 @@ theorem cartesianOrbitalMultipoles_eq_matrix (l : Fin 3 → ℝ) (q : Fin 5 → 
       cartesianOrbitalPositionBasis, cartesianOrbitalQuadrupole, cartesianQuadrupoleDirection,
       cartesianAngularMomentum_eq, cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply,
       Complex.real_smul, ← mul_assoc] <;> ring
+
+/-- The pure quadrupole is the real form of the symmetric trace-free tensor. -/
+theorem cartesianOrbitalMultipoles_quadrupole (q : Fin 5 → ℝ) :
+    cartesianOrbitalMultipoles (0, q) =
+      ((symmetricTraceFreeCoords ℂ).symm (fun i => (q i : ℂ))).val := by
+  rw [cartesianOrbitalMultipoles_eq_matrix]
+  simp
+  rfl
 
 /-- In the real orbital basis, transposition reverses the dipole and fixes
 the quadrupole. On Hermitian operators this is spinless time reversal. -/

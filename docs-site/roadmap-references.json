@@ -13,6 +13,8 @@
     "cartesianOrbitalMultipoles_sectors_irreducible",
     "heisenbergDerivation_diagonal_cartesianOrbital",
     "Q_xy",
+    "cartesianOrbitalMultipoles_quadrupole",
+    "Matrix.cartesianRotationGenerator_casimir",
     "cartesianOrbitalFunction",
     "cartesianOrbitalFunction_angularMomentum",
     "Matrix.mulVecBilin",
@@ -39,6 +41,8 @@
     "QuantumMechanics.OrbitalMultipoles.Quadrupole",
     "QuantumMechanics.OrbitalMultipoles.Decomposition",
     "QuantumMechanics.OrbitalMultipoles.Dynamics",
+    "Math.LinearAlgebra.Matrix.SymmetricTraceFree",
+    "QuantumMechanics.AngularMomentum.DOrbital",
     "Models.OrbitalRelaxation.Finite"
   ],
   "docs/roadmaps/quantum-theory-foundations.md#minimal-bounded-theory": [
