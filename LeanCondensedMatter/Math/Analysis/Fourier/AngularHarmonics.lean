@@ -151,44 +151,24 @@ theorem integral_rotation_conjugation (A : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fi
       ((2 * Real.pi : ℝ) : ℂ) *
         (((A.trace • (1 : Matrix (Fin 2) (Fin 2) ℂ) + A - Aᵀ) i j) / 2) := by
   intro R
-  let f (t : ℝ) := (R t * A * (R t)ᵀ) i j
-  let B := A.trace • (1 : Matrix (Fin 2) (Fin 2) ℂ) + A - Aᵀ
-  have hp : Function.Periodic f (2 * Real.pi) := by
-    intro t
-    simp only [f, R, Real.cos_add_two_pi, Real.sin_add_two_pi]
-  have hr (u v : Fin 2) : Continuous (fun t => R t u v) := by
-    fin_cases u <;> fin_cases v
-    · exact Complex.continuous_ofReal.comp Real.continuous_cos
-    · exact (Complex.continuous_ofReal.comp Real.continuous_sin).neg
-    · exact Complex.continuous_ofReal.comp Real.continuous_sin
-    · exact Complex.continuous_ofReal.comp Real.continuous_cos
-  have hc : Continuous f := by
-    simp only [f, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]
-    fun_prop
-  have hpair (t : ℝ) : f t + f (t + Real.pi / 2) = B i j := by
-    have h : (Real.sin t : ℂ) ^ 2 + (Real.cos t : ℂ) ^ 2 = 1 := by
-      exact_mod_cast Real.sin_sq_add_cos_sq t
-    have e : f t + f (t + Real.pi / 2) =
-        ((Real.sin t : ℂ) ^ 2 + (Real.cos t : ℂ) ^ 2) * B i j := by
-      fin_cases i <;> fin_cases j <;>
-        simp only [f, R, Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply,
-          Real.cos_add, Real.sin_add, Real.cos_pi_div_two, Real.sin_pi_div_two] <;>
-        simp [B, Matrix.trace_fin_two, -Complex.sin_sq_add_cos_sq] <;> ring
-    rw [e, h, one_mul]
-  have shift : (∫ t in (0 : ℝ)..(2 * Real.pi), f (t + Real.pi / 2)) =
-      ∫ t in (0 : ℝ)..(2 * Real.pi), f t := by
-    rw [intervalIntegral.integral_comp_add_right, zero_add, add_comm (2 * Real.pi)]
-    simpa only [zero_add] using hp.intervalIntegral_add_eq (Real.pi / 2) 0
-  have hc' : Continuous (fun t => f (t + Real.pi / 2)) := hc.comp (continuous_id.add continuous_const)
-  have he : (∫ t in (0 : ℝ)..(2 * Real.pi), f t + f (t + Real.pi / 2)) =
-      (∫ t in (0 : ℝ)..(2 * Real.pi), f t) +
-      (∫ t in (0 : ℝ)..(2 * Real.pi), f (t + Real.pi / 2)) :=
-    intervalIntegral.integral_add (hc.intervalIntegrable 0 (2 * Real.pi))
-    (hc'.intervalIntegrable 0 (2 * Real.pi))
-  simp_rw [hpair, shift] at he
-  rw [intervalIntegral.integral_const, sub_zero, Complex.real_smul] at he
-  change (∫ t in (0 : ℝ)..(2 * Real.pi), f t) = ((2 * Real.pi : ℝ) : ℂ) * (B i j / 2)
-  linear_combination -he / 2
+  let J : Matrix (Fin 2) (Fin 2) ℂ := !![0, -1; 1, 0]
+  let u := ((A.trace • (1 : Matrix (Fin 2) (Fin 2) ℂ) + A - Aᵀ) i j) / 2
+  -- R = cos(t) I + sin(t) J, so the mixed term is the commutator.
+  let c := Finsupp.ofQuadratic u ![0, A i j - u] ![0, (J * A - A * J) i j / 2]
+  refine Eq.trans ?_ (show (∫ t in (0 : ℝ)..(2 * Real.pi), c.fourierSum quadraticModes t) =
+      ((2 * Real.pi : ℝ) : ℂ) * u by
+    simpa only [c, Finsupp.ofQuadratic_zero, Complex.real_smul] using
+      c.integral_fourierSum zero_mem_quadraticModes)
+  apply intervalIntegral.integral_congr
+  intro t _
+  have h := congrArg (fun x : ℂ => u * x) (Complex.sin_sq_add_cos_sq (t : ℂ))
+  simp only [c, Finsupp.fourierSum_quadratic, Finsupp.ofQuadratic_zero,
+    Finsupp.cosMode_ofQuadratic_1, Finsupp.cosMode_ofQuadratic_2,
+    Finsupp.sinMode_ofQuadratic_1, Finsupp.sinMode_ofQuadratic_2, smul_eq_mul,
+    R, J, Matrix.sub_apply, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;>
+    simp [u, Matrix.trace_fin_two, -Complex.sin_sq_add_cos_sq] at h ⊢ <;>
+    linear_combination h
 
 /-- An integrand antisymmetric under reflection about the midpoint of a
 full circle has vanishing integral. This is independent of Fourier phases. -/
