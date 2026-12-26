@@ -270,7 +270,8 @@ does not determine the momentum dependence of a diffusion pole.
 ## Harmonic and measure boundaries
 
 For real arguments the [full-angle Fourier kernels](../../LeanCondensedMatter/Math/Analysis/Fourier/PolarRadialKernels/Bessel.lean)
-are `K₀ = 2π J₀`, `K₁ = 2π i J₁`, `K₂ = −2π J₂` using Mathlib's `Complex.besselJ`.
+satisfy `Kₙ(z) = 2π iⁿ Jₙ(z)` for every natural order using Mathlib's `Complex.besselJ`.
+The quadratic angular projection uses only orders zero through two.
 For nonreal spectral center and nonzero velocity and radial argument,
 [`RadialResolvent.tendsto_fourierIntegral`](../../LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/CutoffLimit.lean)
 removes the radial cutoff. [`RadialResolvent.fourierTransform_eq_hankel_of_one`](../../LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/HankelScaling.lean)

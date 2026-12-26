@@ -23,54 +23,54 @@ sign, and the formula remains valid for `c = 0`. -/
 theorem polarFourierFirstCosineAngularKernel_radialPrimitive_hasDerivAt
     (c p : ℝ) :
     HasDerivAt (fun x : ℝ =>
-      (x : ℂ) * polarFourierFirstCosineAngularKernel (x * c))
+      (x : ℂ) * polarFourierAngularKernel 1 (x * c))
       (Complex.I * (c : ℂ) * (p : ℂ) *
-        polarFourierZerothAngularKernel (p * c)) p := by
+        polarFourierAngularKernel 0 (p * c)) p := by
   have harg : HasDerivAt (fun x : ℝ => x * c) c p := by
     simpa using (hasDerivAt_id p).mul_const c
   have hk' := (polarFourierFirstCosineAngularKernel_hasDerivAt
     (p * c)).scomp p harg
   have hk : HasDerivAt
-      (fun x : ℝ => polarFourierFirstCosineAngularKernel (x * c))
+      (fun x : ℝ => polarFourierAngularKernel 1 (x * c))
       ((c : ℂ) * ((Complex.I / 2) *
-        (polarFourierZerothAngularKernel (p * c) +
-          polarFourierSecondCosineAngularKernel (p * c)))) p := by
+        (polarFourierAngularKernel 0 (p * c) +
+          polarFourierAngularKernel 2 (p * c)))) p := by
     convert hk' using 1
     · rfl
   have h := ((hasDerivAt_id p).ofReal_comp).mul hk
   have hrec :=
     polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second (p * c)
   have hcoef :
-      polarFourierFirstCosineAngularKernel (p * c) +
+      polarFourierAngularKernel 1 (p * c) +
         (p : ℂ) *
           (((Complex.I / 2) *
-            (polarFourierZerothAngularKernel (p * c) +
-              polarFourierSecondCosineAngularKernel (p * c))) * (c : ℂ)) =
+            (polarFourierAngularKernel 0 (p * c) +
+              polarFourierAngularKernel 2 (p * c))) * (c : ℂ)) =
         Complex.I * (c : ℂ) * (p : ℂ) *
-          polarFourierZerothAngularKernel (p * c) := by
+          polarFourierAngularKernel 0 (p * c) := by
     have hrec' :
-        2 * polarFourierFirstCosineAngularKernel (p * c) =
+        2 * polarFourierAngularKernel 1 (p * c) =
           Complex.I * ((p : ℂ) * (c : ℂ)) *
-            (polarFourierZerothAngularKernel (p * c) -
-              polarFourierSecondCosineAngularKernel (p * c)) := by
+            (polarFourierAngularKernel 0 (p * c) -
+              polarFourierAngularKernel 2 (p * c)) := by
       simpa only [Complex.ofReal_mul] using hrec
     calc
       _ = Complex.I * (c : ℂ) * (p : ℂ) *
-            polarFourierZerothAngularKernel (p * c) +
+            polarFourierAngularKernel 0 (p * c) +
           (1 / 2 : ℂ) *
-            (2 * polarFourierFirstCosineAngularKernel (p * c) -
+            (2 * polarFourierAngularKernel 1 (p * c) -
               Complex.I * ((p : ℂ) * (c : ℂ)) *
-                (polarFourierZerothAngularKernel (p * c) -
-                  polarFourierSecondCosineAngularKernel (p * c))) := by ring
+                (polarFourierAngularKernel 0 (p * c) -
+                  polarFourierAngularKernel 2 (p * c))) := by ring
       _ = _ := by rw [hrec']; ring
   convert h using 1
   · rfl
   · calc
-      _ = polarFourierFirstCosineAngularKernel (p * c) +
+      _ = polarFourierAngularKernel 1 (p * c) +
           (p : ℂ) *
             (((Complex.I / 2) *
-              (polarFourierZerothAngularKernel (p * c) +
-                polarFourierSecondCosineAngularKernel (p * c))) * (c : ℂ)) :=
+              (polarFourierAngularKernel 0 (p * c) +
+                polarFourierAngularKernel 2 (p * c))) * (c : ℂ)) :=
         hcoef.symm
       _ = _ := by
         simp only [Complex.ofReal_one, one_mul, id_eq]
@@ -88,18 +88,18 @@ theorem integral_polarFourierZerothAngularKernel_mul_weight_by_parts
     (hweight' : IntervalIntegrable weight' MeasureTheory.volume a b) :
     (Complex.I * (c : ℂ)) *
         (∫ p in a..b, (p : ℂ) *
-          polarFourierZerothAngularKernel (p * c) * weight p) =
-      ((b : ℂ) * polarFourierFirstCosineAngularKernel (b * c) * weight b) -
-      ((a : ℂ) * polarFourierFirstCosineAngularKernel (a * c) * weight a) -
+          polarFourierAngularKernel 0 (p * c) * weight p) =
+      ((b : ℂ) * polarFourierAngularKernel 1 (b * c) * weight b) -
+      ((a : ℂ) * polarFourierAngularKernel 1 (a * c) * weight a) -
       (∫ p in a..b,
-        (p : ℂ) * polarFourierFirstCosineAngularKernel (p * c) * weight' p) := by
+        (p : ℂ) * polarFourierAngularKernel 1 (p * c) * weight' p) := by
   let u : ℝ → ℂ := fun p =>
-    (p : ℂ) * polarFourierFirstCosineAngularKernel (p * c)
+    (p : ℂ) * polarFourierAngularKernel 1 (p * c)
   let u' : ℝ → ℂ := fun p =>
     Complex.I * (c : ℂ) * (p : ℂ) *
-      polarFourierZerothAngularKernel (p * c)
+      polarFourierAngularKernel 0 (p * c)
   have hu' : Continuous u' := (continuous_const.mul Complex.continuous_ofReal).mul
-    (continuous_polarFourierZerothAngularKernel.comp (continuous_id.mul continuous_const))
+    ((continuous_polarFourierAngularKernel 0).comp (continuous_id.mul continuous_const))
   have h := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivWithinAt
     (u := weight) (v := u) (u' := weight') (v' := u') hweight
     (fun p _ => (polarFourierFirstCosineAngularKernel_radialPrimitive_hasDerivAt c p).hasDerivWithinAt)
@@ -133,25 +133,25 @@ theorem tendsto_integral_polarFourierZerothAngularKernel_of_by_parts
     (hweight' : ContinuousOn weight' (Set.Ici a))
     (hint : IntegrableOn
       (fun p : ℝ => (p : ℂ) *
-        polarFourierFirstCosineAngularKernel (p * c) * weight' p)
+        polarFourierAngularKernel 1 (p * c) * weight' p)
       (Set.Ioi a))
     (hboundary : Tendsto
       (fun b : ℝ => (b : ℂ) *
-        polarFourierFirstCosineAngularKernel (b * c) * weight b)
+        polarFourierAngularKernel 1 (b * c) * weight b)
       atTop (nhds 0)) :
     Tendsto
       (fun b : ℝ => ∫ p in a..b,
-        (p : ℂ) * polarFourierZerothAngularKernel (p * c) * weight p)
+        (p : ℂ) * polarFourierAngularKernel 0 (p * c) * weight p)
       atTop
       (nhds ((-((a : ℂ) *
-          polarFourierFirstCosineAngularKernel (a * c) * weight a) -
+          polarFourierAngularKernel 1 (a * c) * weight a) -
         ∫ p in Set.Ioi a, (p : ℂ) *
-          polarFourierFirstCosineAngularKernel (p * c) * weight' p) /
+          polarFourierAngularKernel 1 (p * c) * weight' p) /
           (Complex.I * (c : ℂ)))) := by
   let boundary : ℝ → ℂ := fun t =>
-    (t : ℂ) * polarFourierFirstCosineAngularKernel (t * c) * weight t
+    (t : ℂ) * polarFourierAngularKernel 1 (t * c) * weight t
   let remainder : ℝ → ℂ := fun t =>
-    (t : ℂ) * polarFourierFirstCosineAngularKernel (t * c) * weight' t
+    (t : ℂ) * polarFourierAngularKernel 1 (t * c) * weight' t
   have hrem : Tendsto
       (fun b : ℝ => ∫ p in a..b, remainder p)
       atTop (nhds (∫ p in Set.Ioi a, remainder p)) :=
@@ -167,7 +167,7 @@ theorem tendsto_integral_polarFourierZerothAngularKernel_of_by_parts
   have hlim := hnum.div_const (Complex.I * (c : ℂ))
   have hrewrite (b : ℝ) (hb : a ≤ b) :
       (∫ p in a..b,
-        (p : ℂ) * polarFourierZerothAngularKernel (p * c) * weight p) =
+        (p : ℂ) * polarFourierAngularKernel 0 (p * c) * weight p) =
       (boundary b - boundary a - ∫ p in a..b, remainder p) /
         (Complex.I * (c : ℂ)) := by
     apply (eq_div_iff hfactor).2
@@ -180,7 +180,7 @@ theorem tendsto_integral_polarFourierZerothAngularKernel_of_by_parts
     simpa only [boundary, remainder, mul_comm] using h
   change Tendsto
     (fun b : ℝ => ∫ p in a..b,
-      (p : ℂ) * polarFourierZerothAngularKernel (p * c) * weight p)
+      (p : ℂ) * polarFourierAngularKernel 0 (p * c) * weight p)
     atTop
     (nhds ((-(boundary a) - ∫ p in Set.Ioi a, remainder p) /
       (Complex.I * (c : ℂ))))

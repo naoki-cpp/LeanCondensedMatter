@@ -41,14 +41,14 @@ open scoped Interval
 the spectral difference of two unit-velocity radial Green functions. -/
 def resolventProductKernel
     (c : ℝ) (s t : ℂ) (p : ℝ) : ℂ :=
-  (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
+  (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
     ((s - ((p ^ 2 : ℝ) : ℂ))⁻¹ *
       (t - ((p ^ 2 : ℝ) : ℂ))⁻¹)
 
 private theorem continuous_radialWeight (c : ℝ) :
-    Continuous (fun p : ℝ => (p : ℂ) * polarFourierZerothAngularKernel (p * c)) :=
+    Continuous (fun p : ℝ => (p : ℂ) * polarFourierAngularKernel 0 (p * c)) :=
   (Complex.continuous_ofReal.comp continuous_id).mul
-    (continuous_polarFourierZerothAngularKernel.comp (continuous_id.mul continuous_const))
+    ((continuous_polarFourierAngularKernel 0).comp (continuous_id.mul continuous_const))
 
 private theorem continuous_unitResolvent (s : ℂ) (hs : s.im ≠ 0) :
     Continuous (fun p : ℝ => (s - ((p ^ 2 : ℝ) : ℂ))⁻¹) := by
@@ -60,22 +60,22 @@ a two-denominator integral, with no limit or distributional prescription. -/
 theorem fourierIntegral_sub
     (c b : ℝ) (s t : ℂ) (hs : s.im ≠ 0) (ht : t.im ≠ 0) :
     (∫ p in (0 : ℝ)..b,
-      (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
+      (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
         (s - ((p ^ 2 : ℝ) : ℂ))⁻¹) -
     (∫ p in (0 : ℝ)..b,
-      (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
+      (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
         (t - ((p ^ 2 : ℝ) : ℂ))⁻¹) =
       (t - s) *
         (∫ p in (0 : ℝ)..b,
           resolventProductKernel c s t p) := by
   have hi (u : ℂ) (hu : u.im ≠ 0) : IntervalIntegrable
-      (fun p => (p : ℂ) * polarFourierZerothAngularKernel (p * c) * (u - ((p ^ 2 : ℝ) : ℂ))⁻¹)
+      (fun p => (p : ℂ) * polarFourierAngularKernel 0 (p * c) * (u - ((p ^ 2 : ℝ) : ℂ))⁻¹)
       volume 0 b :=
     ((continuous_radialWeight c).mul (continuous_unitResolvent u hu)).intervalIntegrable 0 b
   rw [← intervalIntegral.integral_sub (hi s hs) (hi t ht)]
   simp_rw [← mul_sub]
   exact (center_sub_mul_integral_inv_mul s t 0 b (fun p => ((p ^ 2 : ℝ) : ℂ))
-    (fun p => (p : ℂ) * polarFourierZerothAngularKernel (p * c))
+    (fun p => (p : ℂ) * polarFourierAngularKernel 0 (p * c))
     (fun p => sub_ofReal_ne_zero s hs (p ^ 2)) (fun p => sub_ofReal_ne_zero t ht (p ^ 2))).symm
 
 /-- The already-proved Fourier UV limits show that the
@@ -98,7 +98,7 @@ theorem tendsto_integral_resolventProductKernel_mul_sub
   have hUVs :
       Filter.Tendsto
         (fun b : ℝ => ∫ p in (0 : ℝ)..b,
-          (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
+          (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
             (s - ((p ^ 2 : ℝ) : ℂ))⁻¹)
         Filter.atTop (nhds (fourierTransform 1 c s)) := by
     simpa only [one_pow, one_mul] using
@@ -107,7 +107,7 @@ theorem tendsto_integral_resolventProductKernel_mul_sub
   have hUVt :
       Filter.Tendsto
         (fun b : ℝ => ∫ p in (0 : ℝ)..b,
-          (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
+          (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
             (t - ((p ^ 2 : ℝ) : ℂ))⁻¹)
         Filter.atTop (nhds (fourierTransform 1 c t)) := by
     simpa only [one_pow, one_mul] using
@@ -146,10 +146,10 @@ theorem norm_resolventProductKernel_le
           simpa only [one_pow, div_one] using
             ((le_max_right (max 1 (2 * ‖s‖))
               (max 1 (2 * ‖t‖))).trans hp)))
-  have hK := polarFourierZerothAngularKernel_norm_le (p * c)
+  have hK := (polarFourierAngularKernel_norm_le 0) (p * c)
   have hnorm :
       ‖resolventProductKernel c s t p‖ =
-        p * ‖polarFourierZerothAngularKernel (p * c)‖ *
+        p * ‖polarFourierAngularKernel 0 (p * c)‖ *
           ‖(s - ((p ^ 2 : ℝ) : ℂ))⁻¹‖ *
           ‖(t - ((p ^ 2 : ℝ) : ℂ))⁻¹‖ := by
     simp only [resolventProductKernel,
@@ -157,7 +157,7 @@ theorem norm_resolventProductKernel_le
     ring
   rw [hnorm]
   calc
-    p * ‖polarFourierZerothAngularKernel (p * c)‖ *
+    p * ‖polarFourierAngularKernel 0 (p * c)‖ *
         ‖(s - ((p ^ 2 : ℝ) : ℂ))⁻¹‖ *
         ‖(t - ((p ^ 2 : ℝ) : ℂ))⁻¹‖ ≤
       p * (2 * Real.pi) * (p ^ 2 / 2)⁻¹ * (p ^ 2 / 2)⁻¹ := by

@@ -30,7 +30,7 @@ private noncomputable def gaussianCrossedZerothRadialMoment
     (hbar pMax radius : ℝ) (f : ℝ → ℂ) : ℂ :=
   (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
     ∫ p in (0 : ℝ)..pMax,
-      (p : ℂ) * (polarFourierZerothAngularKernel (p * radius / hbar) * f p)
+      (p : ℂ) * (polarFourierAngularKernel 0 (p * radius / hbar) * f p)
 
 /-- Regulated second radial moment of the K0-K2 Fourier channel. -/
 private noncomputable def gaussianCrossedZerothSubSecondRadialMoment
@@ -38,8 +38,8 @@ private noncomputable def gaussianCrossedZerothSubSecondRadialMoment
   (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
     ∫ p in (0 : ℝ)..pMax,
       (p : ℂ) ^ 2 *
-        ((polarFourierZerothAngularKernel (p * radius / hbar) -
-          polarFourierSecondCosineAngularKernel (p * radius / hbar)) * f p)
+        ((polarFourierAngularKernel 0 (p * radius / hbar) -
+          polarFourierAngularKernel 2 (p * radius / hbar)) * f p)
 
 /-- Explicit finite-regulator X Fourier-moment radial amplitude. Each
 moment retains its own physical momentum-measure factor; no cutoff or

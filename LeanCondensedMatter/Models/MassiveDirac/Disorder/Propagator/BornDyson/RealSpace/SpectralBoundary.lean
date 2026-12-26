@@ -157,10 +157,10 @@ theorem tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
     Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
       .retarded v m E q.2 q.1 hbar P r) (l.curry l)
       (nhds (finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2)
-        (fun x => polarFourierZerothAngularKernel (√x / |v| * r / hbar)))) := by
+        (fun x => polarFourierAngularKernel 0 (√x / |v| * r / hbar)))) := by
   intro l
   have ha : 0 < E ^ 2 - m ^ 2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]
-  have hF := continuous_polarFourierZerothAngularKernel.comp
+  have hF := (continuous_polarFourierAngularKernel 0).comp
     (((Real.continuous_sqrt.div_const |v|).mul_const r).div_const hbar)
   have hdF :=
     (polarFourierZerothAngularKernel_hasDerivAt _).differentiableAt.comp (E ^ 2 - m ^ 2)
@@ -182,13 +182,13 @@ theorem tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let F := fun x : ℝ =>
       Complex.I * ((√x / |v| / hbar : ℝ) : ℂ) *
-        polarFourierFirstCosineAngularKernel (√x / |v| * r / hbar)
+        polarFourierAngularKernel 1 (√x / |v| * r / hbar)
     Tendsto (fun q : ℝ × ℝ => deriv
       (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator .retarded v m E q.2 q.1 hbar P) r)
         (l.curry l) (nhds (finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) F)) := by
   intro l F
   have ha : 0 < E ^ 2 - m ^ 2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]
-  have hcos : Differentiable ℝ polarFourierFirstCosineAngularKernel := fun x =>
+  have hcos : Differentiable ℝ (polarFourierAngularKernel 1) := fun x =>
     (polarFourierFirstCosineAngularKernel_hasDerivAt x).differentiableAt
   have hu : Continuous (fun x : ℝ => √x / |v|) := Real.continuous_sqrt.div_const _
   have hdu : DifferentiableAt ℝ (fun x : ℝ => √x / |v|) (E ^ 2 - m ^ 2) :=
@@ -217,10 +217,10 @@ def finiteCutoffBornDysonRadialGreenCleanBoundary
   let select (z : ℂ) := match side with
     | .retarded => z
     | .advanced => conj z
-  let M₀ := select (moment (fun x => polarFourierZerothAngularKernel (√x / |v| * r / hbar)))
+  let M₀ := select (moment (fun x => polarFourierAngularKernel 0 (√x / |v| * r / hbar)))
   let M₁ := select (moment (fun x =>
     Complex.I * ((√x / |v| / hbar : ℝ) : ℂ) *
-      polarFourierFirstCosineAngularKernel (√x / |v| * r / hbar)))
+      polarFourierAngularKernel 1 (√x / |v| * r / hbar)))
   ((E : ℂ) * M₀) • (1 : Matrix2) +
     ((-Complex.I * (((hbar * v : ℝ) : ℂ))) * M₁) • InternalSpace.pauliX +
     ((m : ℂ) * M₀) • InternalSpace.pauliZ
@@ -237,10 +237,10 @@ theorem tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
       (nhds (finiteCutoffBornDysonRadialGreenCleanBoundary side v m E hbar P r)) := by
   intro l
   let moment := finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2)
-  let M₀ := moment (fun x => polarFourierZerothAngularKernel (√x / |v| * r / hbar))
+  let M₀ := moment (fun x => polarFourierAngularKernel 0 (√x / |v| * r / hbar))
   let M₁ := moment (fun x =>
     Complex.I * ((√x / |v| / hbar : ℝ) : ℂ) *
-      polarFourierFirstCosineAngularKernel (√x / |v| * r / hbar))
+      polarFourierAngularKernel 1 (√x / |v| * r / hbar))
   let select (z : ℂ) := match side with
     | .retarded => z
     | .advanced => conj z
@@ -501,10 +501,10 @@ private theorem exists_uniform_retarded_radial_moment
   rw [heq]
 
 private def zerothRadialTest (hbar : ℝ) (x : ℝ × ℝ) : ℂ :=
-  polarFourierZerothAngularKernel (x.2 * x.1 / hbar)
+  polarFourierAngularKernel 0 (x.2 * x.1 / hbar)
 
 private def firstRadialTest (hbar : ℝ) (x : ℝ × ℝ) : ℂ :=
-  Complex.I * ((x.2 / hbar : ℝ) : ℂ) * polarFourierFirstCosineAngularKernel (x.2 * x.1 / hbar)
+  Complex.I * ((x.2 / hbar : ℝ) : ℂ) * polarFourierAngularKernel 1 (x.2 * x.1 / hbar)
 
 private theorem continuous_radial_test_data (hbar : ℝ) :
     ∃ d₀ d₁ : ℝ × ℝ → ℂ, Continuous (zerothRadialTest hbar) ∧
@@ -512,17 +512,17 @@ private theorem continuous_radial_test_data (hbar : ℝ) :
       (∀ r p, HasDerivAt (fun t => zerothRadialTest hbar (r, t)) (d₀ (r, p)) p) ∧
       (∀ r p, HasDerivAt (fun t => firstRadialTest hbar (r, t)) (d₁ (r, p)) p) := by
   let z (x : ℝ × ℝ) := x.2 * x.1 / hbar
-  let d₀ (x : ℝ × ℝ) := ((x.1 / hbar : ℝ) : ℂ) * (Complex.I * polarFourierFirstCosineAngularKernel (z x))
+  let d₀ (x : ℝ × ℝ) := ((x.1 / hbar : ℝ) : ℂ) * (Complex.I * polarFourierAngularKernel 1 (z x))
   let d₁ (x : ℝ × ℝ) :=
     ((x.1 / hbar : ℝ) : ℂ) * ((Complex.I / 2) *
-      (polarFourierZerothAngularKernel (z x) + polarFourierSecondCosineAngularKernel (z x))) *
+      (polarFourierAngularKernel 0 (z x) + polarFourierAngularKernel 2 (z x))) *
         (Complex.I * ((x.2 / hbar : ℝ) : ℂ)) +
-      (Complex.I * (((hbar⁻¹ : ℝ) : ℂ))) * polarFourierFirstCosineAngularKernel (z x)
-  have h0 : Continuous polarFourierZerothAngularKernel := continuous_polarFourierZerothAngularKernel
-  have h1 : Continuous polarFourierFirstCosineAngularKernel := continuous_iff_continuousAt.mpr
+      (Complex.I * (((hbar⁻¹ : ℝ) : ℂ))) * polarFourierAngularKernel 1 (z x)
+  have h0 : Continuous (polarFourierAngularKernel 0) := (continuous_polarFourierAngularKernel 0)
+  have h1 : Continuous (polarFourierAngularKernel 1) := continuous_iff_continuousAt.mpr
     (fun x => (polarFourierFirstCosineAngularKernel_hasDerivAt x).continuousAt)
-  have h2 : Continuous polarFourierSecondCosineAngularKernel :=
-    continuous_polarFourierSecondCosineAngularKernel
+  have h2 : Continuous (polarFourierAngularKernel 2) :=
+    (continuous_polarFourierAngularKernel 2)
   refine ⟨d₀, d₁, h0.comp (by fun_prop), ?_, ?_, ?_, ?_, ?_⟩
   · unfold firstRadialTest; fun_prop
   · unfold d₀ z; fun_prop
@@ -536,10 +536,10 @@ private theorem continuous_radial_test_data (hbar : ℝ) :
       ((polarFourierFirstCosineAngularKernel_hasDerivAt (p * r / hbar )).scomp p
         (((hasDerivAt_id' p).mul_const r).div_const hbar))
     have e : d₁ (r, p) =
-      Complex.I * ((1 / hbar : ℝ) : ℂ) * polarFourierFirstCosineAngularKernel (p * r / hbar) +
+      Complex.I * ((1 / hbar : ℝ) : ℂ) * polarFourierAngularKernel 1 (p * r / hbar) +
         Complex.I * ((p / hbar : ℝ) : ℂ) * ((1 * r / hbar) •
-          ((Complex.I / 2) * (polarFourierZerothAngularKernel (p * r / hbar) +
-            polarFourierSecondCosineAngularKernel (p * r / hbar)))) := by
+          ((Complex.I / 2) * (polarFourierAngularKernel 0 (p * r / hbar) +
+            polarFourierAngularKernel 2 (p * r / hbar)))) := by
       simp only [d₁, z, Complex.real_smul, one_mul, one_div]
       ring
     rw [e]

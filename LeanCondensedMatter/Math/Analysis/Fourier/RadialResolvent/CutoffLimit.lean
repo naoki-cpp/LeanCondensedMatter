@@ -31,12 +31,12 @@ of the corresponding convergence theorem. -/
 def splitIntegral
     (v c a : ℝ) (center : ℂ) : ℂ :=
   (∫ p in (0 : ℝ)..a,
-      (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
+      (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
         (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) +
-    ((-((a : ℂ) * polarFourierFirstCosineAngularKernel (a * c) *
+    ((-((a : ℂ) * polarFourierAngularKernel 1 (a * c) *
         (center - ((v ^ 2 * a ^ 2 : ℝ) : ℂ))⁻¹) -
       ∫ p in Set.Ioi a,
-        (p : ℂ) * polarFourierFirstCosineAngularKernel (p * c) *
+        (p : ℂ) * polarFourierAngularKernel 1 (p * c) *
           ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
             (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ ^ 2)) /
       (Complex.I * (c : ℂ)))
@@ -52,12 +52,12 @@ theorem tendsto_fourierIntegral_splitIntegral
     (ha : max (1 : ℝ) (2 * ‖center‖ / v ^ 2) ≤ a) :
     Filter.Tendsto
       (fun b : ℝ => ∫ p in (0 : ℝ)..b,
-        (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
+        (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
           ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹)
       Filter.atTop (nhds
         (splitIntegral v c a center)) := by
   let f : ℝ → ℂ := fun p =>
-    (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
+    (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
       ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹
   have htail :=
     tendsto_fourierTail_of_integrableOn
@@ -73,8 +73,8 @@ theorem tendsto_fourierIntegral_splitIntegral
       Continuous (fun p : ℝ => ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹) :=
     hDcont.inv₀ hden
   have hKcont :
-      Continuous (fun p : ℝ => polarFourierZerothAngularKernel (p * c)) :=
-    continuous_polarFourierZerothAngularKernel.comp
+      Continuous (fun p : ℝ => polarFourierAngularKernel 0 (p * c)) :=
+    (continuous_polarFourierAngularKernel 0).comp
       (continuous_id.mul continuous_const)
   have hf : Continuous f :=
     ((Complex.continuous_ofReal.comp continuous_id).mul hKcont).mul hInvCont
@@ -114,7 +114,7 @@ theorem tendsto_fourierIntegral
     (hv : v ≠ 0) (hc : c ≠ 0) (hcenter : center.im ≠ 0) :
     Filter.Tendsto
       (fun b : ℝ => ∫ p in (0 : ℝ)..b,
-        (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
+        (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
           (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹)
       Filter.atTop (nhds (fourierTransform v c center)) := by
   have hden (p : ℝ) := sub_ofReal_ne_zero center hcenter (v ^ 2 * p ^ 2)
@@ -144,10 +144,10 @@ of its quadratic spectral center. -/
 private theorem fourierIntegral_conj
     (v c b : ℝ) (center : ℂ) :
     conj (∫ p in (0 : ℝ)..b,
-      (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
+      (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
         (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) =
       ∫ p in (0 : ℝ)..b,
-        (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
+        (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
           (conj center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ := by
   simp only [← intervalIntegral.intervalIntegral_conj, map_mul, Complex.conj_inv,
     Complex.conj_ofReal, polarFourierZerothAngularKernel_conj, map_sub]

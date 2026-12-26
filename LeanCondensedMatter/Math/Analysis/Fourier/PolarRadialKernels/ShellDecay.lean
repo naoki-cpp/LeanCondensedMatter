@@ -17,8 +17,8 @@ open AngularHarmonics BesselHypergeometric Filter MeasureTheory
 open scoped Topology
 noncomputable section
 
-private theorem tendsto_besselJ_low :
-    ∀ n : Fin 3, Tendsto (fun z : ℝ => Complex.besselJ (n : ℕ) z) atTop (𝓝 0) := by
+private theorem tendsto_besselJ_nat (n : ℕ) :
+    Tendsto (fun z : ℝ => Complex.besselJ n z) atTop (𝓝 0) := by
   let J (n : ℕ) (z : ℝ) := (Complex.besselJ n z).re
   have hc (n : ℕ) (z : ℝ) : (J n z : ℂ) = Complex.besselJ n z := besselJ_nat_ofReal_re n z
   have hreal0 (z : ℝ) : (J 0 z : ℂ) = Complex.besselJ 0 z := by simpa using hc 0 z
@@ -43,40 +43,37 @@ private theorem tendsto_besselJ_low :
   have hc1 : Tendsto (fun z : ℝ => Complex.besselJ 1 z) atTop (𝓝 0) := by
     simpa only [Function.comp_def, hreal1, Complex.ofReal_zero] using
       (Complex.continuous_ofReal.tendsto 0).comp h1
-  intro n
-  fin_cases n
-  · exact hc0
-  · exact hc1
-  · have hi : Tendsto (fun z : ℝ => ((z⁻¹ : ℝ) : ℂ)) atTop (𝓝 0) := by
-      simpa only [Function.comp_def, Complex.ofReal_zero] using (Complex.continuous_ofReal.tendsto 0).comp tendsto_inv_atTop_zero
-    have ht := ((hc1.const_mul 2).mul hi).sub hc0
-    apply (show Tendsto (fun z : ℝ => 2 * Complex.besselJ 1 z * ((z⁻¹ : ℝ) : ℂ) -
-      Complex.besselJ 0 z) atTop (𝓝 0) by simpa using ht).congr'
+  induction n using Nat.twoStepInduction with
+  | zero => simpa using hc0
+  | one => simpa using hc1
+  | more n hn hn₁ =>
+    have hi : Tendsto (fun z : ℝ => ((z⁻¹ : ℝ) : ℂ)) atTop (𝓝 0) := by
+      simpa only [Function.comp_def, Complex.ofReal_zero] using
+        (Complex.continuous_ofReal.tendsto 0).comp tendsto_inv_atTop_zero
+    have ht := ((hn₁.const_mul (2 * ((n + 1 : ℕ) : ℂ))).mul hi).sub hn
+    simp only [mul_zero, sub_zero] at ht
+    apply ht.congr'
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with z hz
-    have h := besselJ_nat_recurrence 0 (z : ℂ)
-    simp only [Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_add] at h
-    have hn : (z : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hz.ne'
-    push_cast
-    field_simp
-    linear_combination h
+    have h := besselJ_nat_recurrence n (z : ℂ)
+    have hne : (z : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hz.ne'
+    rw [Complex.ofReal_inv, h, mul_comm (z : ℂ), mul_assoc, mul_inv_cancel₀ hne, mul_one]
+    ring
+
+/-- Each fixed cosine mode decays at infinity. -/
+theorem tendsto_polarFourierAngularKernel (n : ℕ) :
+    Tendsto (polarFourierAngularKernel n) atTop (𝓝 0) := by
+  rw [funext (polarFourierAngularKernel_eq_besselJ n)]
+  simpa only [mul_zero] using
+    (tendsto_besselJ_nat n).const_mul (((2 * Real.pi : ℝ) : ℂ) * Complex.I ^ n)
 
 /-- All three Fourier kernels of a polar in-plane Pauli sandwich become small at once,
 with no positive disorder width or ultraviolet assumption. -/
 theorem eventually_small_polarFourierAngularKernels (ε : ℝ) (hε : 0 < ε) :
-    ∀ᶠ z in atTop, ‖polarFourierZerothAngularKernel z‖ < ε ∧
-      ‖polarFourierFirstCosineAngularKernel z‖ < ε ∧ ‖polarFourierSecondCosineAngularKernel z‖ < ε := by
-  have h0 := (tendsto_besselJ_low 0).const_mul ((2 * Real.pi : ℝ) : ℂ)
-  have h1 := (tendsto_besselJ_low 1).const_mul (((2 * Real.pi : ℝ) : ℂ) * Complex.I)
-  have h2 := ((tendsto_besselJ_low 2).const_mul ((2 * Real.pi : ℝ) : ℂ)).neg
-  have hK0 : Tendsto polarFourierZerothAngularKernel atTop (𝓝 0) := by
-    rw [funext polarFourierZerothAngularKernel_eq_besselJ]
-    simpa using h0
-  have hK1 : Tendsto polarFourierFirstCosineAngularKernel atTop (𝓝 0) := by
-    rw [funext polarFourierFirstCosineAngularKernel_eq_besselJ]
-    simpa using h1
-  have hK2 : Tendsto polarFourierSecondCosineAngularKernel atTop (𝓝 0) := by
-    rw [funext polarFourierSecondCosineAngularKernel_eq_besselJ]
-    simpa using h2
+    ∀ᶠ z in atTop, ‖polarFourierAngularKernel 0 z‖ < ε ∧
+      ‖polarFourierAngularKernel 1 z‖ < ε ∧ ‖polarFourierAngularKernel 2 z‖ < ε := by
+  have hK0 := tendsto_polarFourierAngularKernel 0
+  have hK1 := tendsto_polarFourierAngularKernel 1
+  have hK2 := tendsto_polarFourierAngularKernel 2
   filter_upwards [(tendsto_zero_iff_norm_tendsto_zero.mp hK0).eventually_lt_const hε,
     (tendsto_zero_iff_norm_tendsto_zero.mp hK1).eventually_lt_const hε,
     (tendsto_zero_iff_norm_tendsto_zero.mp hK2).eventually_lt_const hε] with z h0 h1 h2
@@ -93,7 +90,7 @@ theorem eventually_norm_shell_harmonic_integral_le
         (∀ p ∈ Set.Ioc a b,
           p * (‖(c p) 0‖ + ‖(c p).cosMode 1‖ + ‖(c p).sinMode 1‖ +
             2 * ‖(c p).cosMode 2‖ + ‖2 * (c p).sinMode 2‖) ≤ density p) →
-        ‖∫ p in a..b, (p : ℂ) * polarFourierHarmonicKernel (c p) (p * r) θ‖ ≤
+        ‖∫ p in a..b, (p : ℂ) * polarFourierQuadraticKernel (c p) (p * r) θ‖ ≤
           ε * ∫ p in a..b, density p := by
   obtain ⟨Z, hZ⟩ := eventually_atTop.1 (eventually_small_polarFourierAngularKernels ε hε)
   filter_upwards [eventually_ge_atTop (max 0 (Z / a))] with r hr
@@ -114,16 +111,16 @@ theorem eventually_norm_shell_harmonic_integral_le
     refine (norm_sub_le _ _).trans ?_
     rw [norm_pow, norm_pow]
     linarith [pow_le_one₀ (n := 2) (norm_nonneg _) hco, pow_le_one₀ (n := 2) (norm_nonneg _) hsi]
-  have ht : ‖polarFourierHarmonicKernel (c p) (p * r) θ‖ ≤
+  have ht : ‖polarFourierQuadraticKernel (c p) (p * r) θ‖ ≤
       ε * (‖(c p) 0‖ + ‖(c p).cosMode 1‖ + ‖(c p).sinMode 1‖ +
         2 * ‖(c p).cosMode 2‖ + ‖2 * (c p).sinMode 2‖) := by
-    unfold polarFourierHarmonicKernel
+    unfold polarFourierQuadraticKernel
     calc
-      _ ≤ (‖polarFourierZerothAngularKernel (p * r)‖ * ‖(c p) 0‖ +
-        ‖polarFourierFirstCosineAngularKernel (p * r)‖ *
+      _ ≤ (‖polarFourierAngularKernel 0 (p * r)‖ * ‖(c p) 0‖ +
+        ‖polarFourierAngularKernel 1 (p * r)‖ *
           (‖((Real.cos θ : ℝ) : ℂ)‖ * ‖(c p).cosMode 1‖ +
            ‖((Real.sin θ : ℝ) : ℂ)‖ * ‖(c p).sinMode 1‖)) +
-        ‖polarFourierSecondCosineAngularKernel (p * r)‖ *
+        ‖polarFourierAngularKernel 2 (p * r)‖ *
           (‖((Real.cos θ : ℝ) : ℂ) ^ 2 - ((Real.sin θ : ℝ) : ℂ) ^ 2‖ * ‖(c p).cosMode 2‖ +
             (‖((Real.cos θ : ℝ) : ℂ)‖ * ‖((Real.sin θ : ℝ) : ℂ)‖) * ‖2 * (c p).sinMode 2‖) := by
           apply (norm_add_le _ _).trans

@@ -70,7 +70,7 @@ private theorem gaussianCrossed_GreenGenerator_sub_eq_K0_integral
         .advanced v m probeEnergy broadening disorderStrength hbar pMax radius =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
-          (p : ℂ) * polarFourierZerothAngularKernel (p * radius / hbar) *
+          (p : ℂ) * polarFourierAngularKernel 0 (p * radius / hbar) *
             ((finiteCutoffContinuumBornDysonDenominator
               .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ -
              (finiteCutoffContinuumBornDysonDenominator
@@ -80,9 +80,9 @@ private theorem gaussianCrossed_GreenGenerator_sub_eq_K0_integral
   apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
   rw [finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub
     v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
-    (fun p : ℝ => (p : ℂ) * polarFourierZerothAngularKernel (p * radius / hbar))
+    (fun p : ℝ => (p : ℂ) * polarFourierAngularKernel 0 (p * radius / hbar))
     (Complex.continuous_ofReal.mul
-      (continuous_polarFourierZerothAngularKernel.comp (by fun_prop)))]
+      ((continuous_polarFourierAngularKernel 0).comp (by fun_prop)))]
   apply congrArg₂ (fun a b : ℂ => a - b)
   all_goals
     apply intervalIntegral.integral_congr
@@ -102,7 +102,7 @@ private theorem gaussianCrossed_K0_current_gap_eq_Green_difference
       finiteCutoffContinuumBornDysonRACenterDifference
           v m probeEnergy broadening disorderStrength hbar pMax * kernel p =
         coeff * ((p : ℂ) *
-          polarFourierZerothAngularKernel (p * radius / hbar) *
+          polarFourierAngularKernel 0 (p * radius / hbar) *
           ((finiteCutoffContinuumBornDysonDenominator
             .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ -
            (finiteCutoffContinuumBornDysonDenominator
@@ -385,7 +385,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
       .y 1 v m probeEnergy broadening disorderStrength hbar pMax radius
   let k2 : ℝ → ℂ := fun p =>
-    polarFourierSecondCosineAngularKernel (p * radius / hbar)
+    polarFourierAngularKernel 2 (p * radius / hbar)
   let invR : ℝ → ℂ := fun p =>
     (finiteCutoffContinuumBornDysonDenominator
       .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹
@@ -417,7 +417,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
       v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
       (fun p : ℝ => (p : ℂ) ^ 3 * k2 p)
       ((Complex.continuous_ofReal.pow 3).mul
-        (continuous_polarFourierSecondCosineAngularKernel.comp harg))
+        ((continuous_polarFourierAngularKernel 2).comp harg))
   have hk : gap * j = 2 * (v : ℂ) ^ 2 * factor * measure * (momentR - momentA) := by
     rw [hraw, ← hsplit, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
     apply intervalIntegral.integral_congr
@@ -498,7 +498,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian
       (2 * measure * (v : ℂ) ^ 2 * factor) *
         ∫ p in (0 : ℝ)..pMax,
           (p : ℂ) ^ 3 *
-            polarFourierSecondCosineAngularKernel (p * radius / hbar) *
+            polarFourierAngularKernel 2 (p * radius / hbar) *
             (((D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2 : ℝ) : ℂ)⁻¹ := by
   dsimp only
   let D0 := finiteCutoffContinuumBornDysonDenominator
@@ -551,7 +551,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_i
         (D0.im : ℂ) *
           ∫ p in a..b,
             (p : ℂ) ^ 3 *
-              polarFourierSecondCosineAngularKernel (p * radius / hbar) *
+              polarFourierAngularKernel 2 (p * radius / hbar) *
               (((D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2 : ℝ) : ℂ)⁻¹)
       l (nhds 0) := by
   let D0 : ι → ℂ := fun t =>
@@ -559,7 +559,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_i
       .retarded v m 0 0 probeEnergy (broadening t) (disorderStrength t)
       hbar pMax
   exact Lorentzian.tendsto_width_mul_integral_offShell_zero
-    (fun _ p => (p : ℂ) ^ 3 * polarFourierSecondCosineAngularKernel (p * radius / hbar))
+    (fun _ p => (p : ℂ) ^ 3 * polarFourierAngularKernel 2 (p * radius / hbar))
     (fun t p => (D0 t).re - v ^ 2 * p ^ 2) (fun t => (D0 t).im)
     a b δ (pMax ^ 3 * (2 * Real.pi)) hab hδ hwidth
     (Filter.Eventually.of_forall fun _ p hp => by
@@ -567,7 +567,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_i
       have hpUpper : p ≤ pMax := hp.2.trans hb
       rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hp0]
       exact mul_le_mul (pow_le_pow_left₀ hp0 hpUpper 3)
-        (polarFourierSecondCosineAngularKernel_norm_le _) (norm_nonneg _)
+        ((polarFourierAngularKernel_norm_le 2) _) (norm_nonneg _)
         (pow_nonneg (hp0.trans hpUpper) 3)) hsep
 
 
@@ -607,7 +607,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_dressed
             (2 * (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) * (v : ℂ) ^ 2 * factor)) *
           ∫ p in a..b,
             (p : ℂ) ^ 3 *
-              polarFourierSecondCosineAngularKernel (p * radius / hbar) *
+              polarFourierAngularKernel 2 (p * radius / hbar) *
               (((D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2 : ℝ) : ℂ)⁻¹)
       l (nhds 0) := by
   let D0 : ι → ℂ := fun t =>
@@ -618,7 +618,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_dressed
     ((D0 t).im : ℂ) *
       ∫ p in a..b,
         (p : ℂ) ^ 3 *
-          polarFourierSecondCosineAngularKernel (p * radius / hbar) *
+          polarFourierAngularKernel 2 (p * radius / hbar) *
           ((((D0 t).re - v ^ 2 * p ^ 2) ^ 2 + (D0 t).im ^ 2 : ℝ) : ℂ)⁻¹
   let dressed : ι → ℂ := fun t =>
     (2 * (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) * (v : ℂ) ^ 2) *
@@ -666,7 +666,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_width_eq_energySh
         ∫ offset in -D0.re..(v ^ 2 * pMax ^ 2 - D0.re),
           (Lorentzian.spectralKernel offset D0.im : ℂ) *
             ((D0.re + offset : ℝ) : ℂ) *
-            polarFourierSecondCosineAngularKernel
+            (polarFourierAngularKernel 2)
               (Real.sqrt ((D0.re + offset) / v ^ 2) * radius / hbar) := by
   dsimp only
   let D0 := finiteCutoffContinuumBornDysonDenominator
@@ -675,8 +675,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_width_eq_energySh
     v m probeEnergy broadening disorderStrength hbar pMax radius
     hbroadening hdisorder hpMax
   have hsub := Lorentzian.integral_radialCubic_mul_spectralKernel v D0.re D0.im pMax
-    (fun p => polarFourierSecondCosineAngularKernel (p * radius / hbar))
-    (continuous_polarFourierSecondCosineAngularKernel.comp (by fun_prop)) hv hpMax hwidth
+    (fun p => polarFourierAngularKernel 2 (p * radius / hbar))
+    ((continuous_polarFourierAngularKernel 2).comp (by fun_prop)) hv hpMax hwidth
   dsimp only at hj hsub
   rw [hj, ← hsub]
   ring
@@ -740,12 +740,12 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWin
         ∫ offset in -windowRadius..windowRadius,
           (Lorentzian.spectralKernel offset (width W) : ℂ) *
             ((E0 + offset : ℝ) : ℂ) *
-            polarFourierSecondCosineAngularKernel
+            (polarFourierAngularKernel 2)
               (Real.sqrt ((E0 + offset) / v ^ 2) * radius / hbar))
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (Real.pi •
         ((E0 : ℂ) *
-          polarFourierSecondCosineAngularKernel
+          (polarFourierAngularKernel 2)
             (Real.sqrt (E0 / v ^ 2) * radius / hbar)))) := by
   dsimp only
   let E0 : ℝ := probeEnergy ^ 2 - m ^ 2
@@ -754,11 +754,11 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWin
       .retarded v m 0 probeEnergy W hbar pMax).im
   let factor : ℝ × ℝ → ℂ := fun q =>
     ((E0 + q.1 : ℝ) : ℂ) *
-      polarFourierSecondCosineAngularKernel
+      (polarFourierAngularKernel 2)
         (Real.sqrt ((E0 + q.1) / v ^ 2) * radius / hbar)
   have hfactor : Continuous factor :=
     (Complex.continuous_ofReal.comp (continuous_const.add continuous_fst)).mul
-      (continuous_polarFourierSecondCosineAngularKernel.comp (by fun_prop))
+      ((continuous_polarFourierAngularKernel 2).comp (by fun_prop))
   have hrectangle : ∃ etaMax : ℝ, 0 < etaMax ∧ ContinuousOn factor
       (Set.Icc (-windowRadius) windowRadius ×ˢ Set.Icc (0 : ℝ) etaMax) :=
     ⟨1, by norm_num, hfactor.continuousOn⟩
@@ -793,11 +793,11 @@ theorem tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movin
     TendstoUniformlyOn
       (fun W offset =>
         ((center W + offset : ℝ) : ℂ) *
-          polarFourierSecondCosineAngularKernel
+          (polarFourierAngularKernel 2)
             (Real.sqrt ((center W + offset) / v ^ 2) * radius / hbar))
       (fun offset =>
         ((E0 + offset : ℝ) : ℂ) *
-          polarFourierSecondCosineAngularKernel
+          (polarFourierAngularKernel 2)
             (Real.sqrt ((E0 + offset) / v ^ 2) * radius / hbar))
       (nhdsWithin 0 (Set.Ioi 0))
       (Set.Icc (-windowRadius) windowRadius) := by
@@ -809,13 +809,13 @@ theorem tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movin
       .retarded v m 0 probeEnergy W hbar pMax).re
   let F : ℝ → ℝ → ℂ := fun a offset =>
     ((a + offset : ℝ) : ℂ) *
-      polarFourierSecondCosineAngularKernel
+      (polarFourierAngularKernel 2)
         (Real.sqrt ((a + offset) / v ^ 2) * radius / hbar)
   let U : Set ℝ := Set.Icc (E0 - 1) (E0 + 1)
   let V : Set ℝ := Set.Icc (-windowRadius) windowRadius
   have hcont : Continuous (fun q : ℝ × ℝ => F q.1 q.2) :=
     (Complex.continuous_ofReal.comp (continuous_fst.add continuous_snd)).mul
-      (continuous_polarFourierSecondCosineAngularKernel.comp (by fun_prop))
+      ((continuous_polarFourierAngularKernel 2).comp (by fun_prop))
   have hU : IsCompact U := isCompact_Icc
   have hV : IsCompact V := isCompact_Icc
   have huniformContinuous : UniformContinuousOn (Function.uncurry F) (U ×ˢ V) :=

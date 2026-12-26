@@ -71,8 +71,8 @@ noncomputable def finiteCutoffContinuumBornDysonRadialGreenEntryKernel
     (i j : Fin 2) : ℂ :=
   let data := finiteCutoffContinuumBornDysonRadialPauliData
     side v m p probeEnergy broadening disorderStrength hbar pMax
-  let k0 := polarFourierZerothAngularKernel (p * radius / hbar)
-  let k1 := polarFourierFirstCosineAngularKernel (p * radius / hbar)
+  let k0 := polarFourierAngularKernel 0 (p * radius / hbar)
+  let k1 := polarFourierAngularKernel 1 (p * radius / hbar)
   (p : ℂ) *
     (!![k0 * (data.scalar + data.z), k1 * data.x;
         k1 * data.x, k0 * (data.scalar - data.z)] : Matrix2) i j
@@ -101,8 +101,8 @@ theorem continuous_finiteCutoffContinuumBornDysonRadialGreenEntryKernel
       hbroadening hdisorder hpMax
   have harg : Continuous (fun p : ℝ => p * radius / hbar) :=
     (continuous_id.mul continuous_const).div_const _
-  have hk0 := continuous_polarFourierZerothAngularKernel.comp harg
-  have hk1 := continuous_polarFourierFirstCosineAngularKernel.comp harg
+  have hk0 := (continuous_polarFourierAngularKernel 0).comp harg
+  have hk1 := (continuous_polarFourierAngularKernel 1).comp harg
   fin_cases i <;> fin_cases j <;>
     unfold finiteCutoffContinuumBornDysonRadialGreenEntryKernel <;>
     dsimp <;>
@@ -173,7 +173,7 @@ noncomputable def finiteCutoffContinuumBornDysonRadialGreenScalarKernel
     (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ) : ℂ :=
   let data := finiteCutoffContinuumBornDysonRadialPauliData
     side v m p probeEnergy broadening disorderStrength hbar pMax
-  let k0 := polarFourierZerothAngularKernel (p * radius / hbar)
+  let k0 := polarFourierAngularKernel 0 (p * radius / hbar)
   (p : ℂ) * (k0 * data.scalar)
 
 /-- Pointwise Pauli-vector kernel of the positive-axis radial Born-Dyson Green integrand. -/
@@ -182,8 +182,8 @@ noncomputable def finiteCutoffContinuumBornDysonRadialGreenPauliKernel
     (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ) : ℂ :=
   let data := finiteCutoffContinuumBornDysonRadialPauliData
     side v m p probeEnergy broadening disorderStrength hbar pMax
-  let k0 := polarFourierZerothAngularKernel (p * radius / hbar)
-  let k1 := polarFourierFirstCosineAngularKernel (p * radius / hbar)
+  let k0 := polarFourierAngularKernel 0 (p * radius / hbar)
+  let k1 := polarFourierAngularKernel 1 (p * radius / hbar)
   match axis with
   | .x => (p : ℂ) * (k1 * data.x)
   | .y => 0

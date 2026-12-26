@@ -90,9 +90,9 @@ noncomputable def finiteCutoffContinuumBornDysonAngularGreenEntryKernel
   let data := finiteCutoffContinuumBornDysonRadialPauliData
     side v m p probeEnergy broadening disorderStrength hbar pMax
   (p : ℂ) *
-    (polarFourierZerothAngularKernel (p * radius / hbar) *
+    (polarFourierAngularKernel 0 (p * radius / hbar) *
         (data.scalar • (1 : Matrix2) + data.z • sigmaZ) i j +
-      polarFourierFirstCosineAngularKernel (p * radius / hbar) *
+      polarFourierAngularKernel 1 (p * radius / hbar) *
         (((Real.cos angle : ℝ) : ℂ) * (data.x • sigmaX) i j +
           (((Real.sin angle : ℝ) : ℂ)) * (data.x • sigmaY) i j))
 
@@ -109,8 +109,8 @@ theorem finiteCutoffContinuumBornDysonAngularGreenEntryKernel_eq_spinRotation
       side v m p 0 probeEnergy broadening disorderStrength hbar pMax
     let d := finiteCutoffContinuumBornDysonPauliCoefficient .z
       side v m p 0 probeEnergy broadening disorderStrength hbar pMax
-    let k0 := polarFourierZerothAngularKernel (p * radius / hbar)
-    let k1 := polarFourierFirstCosineAngularKernel (p * radius / hbar)
+    let k0 := polarFourierAngularKernel 0 (p * radius / hbar)
+    let k1 := polarFourierAngularKernel 1 (p * radius / hbar)
     (fun i j : Fin 2 =>
       finiteCutoffContinuumBornDysonAngularGreenEntryKernel
         side v m probeEnergy broadening disorderStrength hbar pMax
@@ -174,7 +174,7 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angul
             probeEnergy broadening disorderStrength hbar pMax i j)
         (polarPoint2D radius angle) = _
   simp_rw [hentry i j]
-  simpa [finiteCutoffContinuumBornDysonAngularGreenEntryKernel, polarFourierHarmonicKernel,
+  simpa [finiteCutoffContinuumBornDysonAngularGreenEntryKernel, polarFourierQuadraticKernel,
     entryHarmonics, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange, Finsupp.mapRange_apply, harmonics, data,
     finiteCutoffContinuumBornDysonRadialPauliData, Matrix.zero_apply,
     smul_eq_mul] using
@@ -222,8 +222,8 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radia
   let base : ℝ → Matrix2 := fun p =>
     let data := finiteCutoffContinuumBornDysonRadialPauliData
       side v m p probeEnergy broadening disorderStrength hbar pMax
-    let k0 := polarFourierZerothAngularKernel (p * radius / hbar)
-    let k1 := polarFourierFirstCosineAngularKernel (p * radius / hbar)
+    let k0 := polarFourierAngularKernel 0 (p * radius / hbar)
+    let k1 := polarFourierAngularKernel 1 (p * radius / hbar)
     (p : ℂ) • polarPauliMatrix (k0 * data.scalar) (k1 * data.x) (k0 * data.z) 0
   let angular : ℝ → ℝ → Matrix2 := fun θ p =>
     fun i j =>

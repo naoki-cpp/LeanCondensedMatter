@@ -85,9 +85,9 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntr
   let harmonics :=
     polarPauliInPlaneHarmonics advanced.scalar advanced.x advanced.z retarded.scalar retarded.x retarded.z coefficients
   (p : ℂ) •
-    (polarFourierZerothAngularKernel (p * radius / hbar) • harmonics 0 +
-      polarFourierFirstCosineAngularKernel (p * radius / hbar) • harmonics.cosMode 1 +
-      polarFourierSecondCosineAngularKernel (p * radius / hbar) • harmonics.cosMode 2)
+    (polarFourierAngularKernel 0 (p * radius / hbar) • harmonics 0 +
+      polarFourierAngularKernel 1 (p * radius / hbar) • harmonics.cosMode 1 +
+      polarFourierAngularKernel 2 (p * radius / hbar) • harmonics.cosMode 2)
 
 private theorem continuous_weighted_polarPauliInPlaneHarmonics_entry
     {aL bL dL aR bR dR k0 k1 k2 : ℝ → ℂ}
@@ -160,9 +160,9 @@ theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEnt
         v m probeEnergy broadening disorderStrength hbar pMax)) i j
     (ha .advanced) (hb .x .advanced) (hb .z .advanced)
     (ha .retarded) (hb .x .retarded) (hb .z .retarded)
-    (continuous_polarFourierZerothAngularKernel.comp harg)
-    (continuous_polarFourierFirstCosineAngularKernel.comp harg)
-    (continuous_polarFourierSecondCosineAngularKernel.comp harg)
+    ((continuous_polarFourierAngularKernel 0).comp harg)
+    ((continuous_polarFourierAngularKernel 1).comp harg)
+    ((continuous_polarFourierAngularKernel 2).comp harg)
 
 /-- In the finite-broadening finite-cutoff regime, every Gaussian-crossed radial current entry
 kernel is interval integrable on the regulated radial momentum interval. -/
@@ -349,7 +349,7 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScal
     .retarded v m p probeEnergy broadening disorderStrength hbar pMax
   let scalar := retarded.scalar * advanced.x + advanced.scalar * retarded.x
   let scalarMix := retarded.x * advanced.z - advanced.x * retarded.z
-  let k1 := polarFourierFirstCosineAngularKernel (p * radius / hbar)
+  let k1 := polarFourierAngularKernel 1 (p * radius / hbar)
   if source = 0 then
     (p : ℂ) * (k1 * (scalar * factor))
   else
@@ -371,9 +371,9 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPaul
   let cxy := Complex.I * (retarded.scalar * advanced.z - advanced.scalar * retarded.z)
   let mass := retarded.x * advanced.z + advanced.x * retarded.z
   let massMix := advanced.scalar * retarded.x - retarded.scalar * advanced.x
-  let k0 := polarFourierZerothAngularKernel (p * radius / hbar)
-  let k1 := polarFourierFirstCosineAngularKernel (p * radius / hbar)
-  let k2 := polarFourierSecondCosineAngularKernel (p * radius / hbar)
+  let k0 := polarFourierAngularKernel 0 (p * radius / hbar)
+  let k1 := polarFourierAngularKernel 1 (p * radius / hbar)
+  let k2 := polarFourierAngularKernel 2 (p * radius / hbar)
   match axis with
   | .x =>
       if source = 0 then
@@ -416,8 +416,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_di
       .advanced v m p probeEnergy broadening disorderStrength hbar pMax
     let retarded := finiteCutoffContinuumBornDysonRadialPauliData
       .retarded v m p probeEnergy broadening disorderStrength hbar pMax
-    let k0 := polarFourierZerothAngularKernel (p * radius / hbar)
-    let k2 := polarFourierSecondCosineAngularKernel (p * radius / hbar)
+    let k0 := polarFourierAngularKernel 0 (p * radius / hbar)
+    let k2 := polarFourierAngularKernel 2 (p * radius / hbar)
     let jxx := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
       .x 0 v m probeEnergy broadening disorderStrength hbar pMax radius p
     let jyy := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
@@ -511,7 +511,7 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEnt
   let retarded := finiteCutoffContinuumBornDysonRadialPauliData
     .retarded v m p probeEnergy broadening disorderStrength hbar pMax
   let harmonics := polarPauliInPlaneHarmonics advanced.scalar advanced.x advanced.z retarded.scalar retarded.x retarded.z coefficients
-  (p : ℂ) * polarFourierHarmonicKernel
+  (p : ℂ) * polarFourierQuadraticKernel
     (harmonics.mapRange (Matrix.entryLinearMap ℂ ℂ i j) (map_zero (Matrix.entryLinearMap ℂ ℂ i j))) (p * radius / hbar) angle
 
 /-- The full-angle `K0/K1/K2` crossed-current Fourier integrand is
@@ -551,7 +551,7 @@ private theorem gaussianCrossedAngularCurrentEntryKernel_sourceRotation
     exact_mod_cast Real.cos_sq' angle
   simp only [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
-    polarFourierHarmonicKernel, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange,
+    polarFourierQuadraticKernel, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange,
     Finsupp.mapRange_apply, Matrix.entryLinearMap_apply]
   generalize finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
     v m probeEnergy broadening disorderStrength hbar pMax = factor
@@ -561,9 +561,9 @@ private theorem gaussianCrossedAngularCurrentEntryKernel_sourceRotation
     .retarded v m p probeEnergy broadening disorderStrength hbar pMax = retarded
   let H (s : Fin 2) := polarPauliInPlaneHarmonics advanced.scalar advanced.x advanced.z
     retarded.scalar retarded.x retarded.z (gaussianCrossedCurrentCoefficientVector s factor)
-  let k0 := polarFourierZerothAngularKernel (p * radius / hbar)
-  let k1 := polarFourierFirstCosineAngularKernel (p * radius / hbar)
-  let k2 := polarFourierSecondCosineAngularKernel (p * radius / hbar)
+  let k0 := polarFourierAngularKernel 0 (p * radius / hbar)
+  let k1 := polarFourierAngularKernel 1 (p * radius / hbar)
+  let k2 := polarFourierAngularKernel 2 (p * radius / hbar)
   let c : ℂ := Real.cos angle
   let s : ℂ := Real.sin angle
   let radial (a : Fin 2) : Matrix2 :=
@@ -696,7 +696,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radia
   intro p _
   simp [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
-    polarFourierHarmonicKernel, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange,
+    polarFourierQuadraticKernel, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange,
     Finsupp.mapRange_apply, Matrix.entryLinearMap_apply,
     Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, mul_add]
 

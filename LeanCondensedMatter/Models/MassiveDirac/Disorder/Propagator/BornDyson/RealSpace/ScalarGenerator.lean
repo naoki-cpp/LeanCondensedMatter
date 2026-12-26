@@ -40,7 +40,7 @@ noncomputable def finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
       (p : ℂ) *
         (finiteCutoffContinuumBornDysonDenominator
           side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
-        polarFourierZerothAngularKernel (p * radius / hbar)
+        polarFourierAngularKernel 0 (p * radius / hbar)
 
 /-- A continuous radial weight can be integrated against the R/A resolvent difference
 by subtracting its two causal moments. This covers all finite-cutoff angular harmonics. -/
@@ -84,7 +84,7 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
             (finiteCutoffContinuumBornDysonDenominator
               side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹) *
             (Complex.I * ((p / hbar : ℝ) : ℂ) *
-              polarFourierFirstCosineAngularKernel (p * radius / hbar)))
+              polarFourierAngularKernel 1 (p * radius / hbar)))
       radius := by
   have h := hasDerivAt_integral_polarFourierZerothAngularKernel
     (fun p : ℝ => (p : ℂ) *
@@ -117,8 +117,8 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt_deri
             (Complex.I * ((p / hbar : ℝ) : ℂ))) *
             (((p / hbar : ℝ) : ℂ) *
               ((Complex.I / 2) *
-                (polarFourierZerothAngularKernel (p * radius / hbar) +
-                  polarFourierSecondCosineAngularKernel (p * radius / hbar)))))
+                (polarFourierAngularKernel 0 (p * radius / hbar) +
+                  polarFourierAngularKernel 2 (p * radius / hbar)))))
       radius := by
   unfold finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
   exact hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel
@@ -148,7 +148,7 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessia
           side v m probeEnergy broadening disorderStrength hbar pMax r) radius) =
       -(radius : ℂ) * (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
-          (p : ℂ) ^ 3 * polarFourierSecondCosineAngularKernel (p * radius / hbar) *
+          (p : ℂ) ^ 3 * polarFourierAngularKernel 2 (p * radius / hbar) *
             (finiteCutoffContinuumBornDysonDenominator
               side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ := by
   unfold finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
@@ -181,7 +181,7 @@ private theorem finiteCutoffContinuumBornDyson_radialKernel_eq_scaledGenerator
         ((p : ℂ) *
           (finiteCutoffContinuumBornDysonDenominator
             side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
-          polarFourierZerothAngularKernel (p * radius / hbar))) :
+          polarFourierAngularKernel 0 (p * radius / hbar))) :
     (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
       (∫ p in (0 : ℝ)..pMax, kernel p) =
       coeff * finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
@@ -259,7 +259,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_eq_deriv_gen
       (finiteCutoffContinuumBornDysonDenominator
         side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹) *
     (Complex.I * ((p / hbar : ℝ) : ℂ) *
-      polarFourierFirstCosineAngularKernel (p * radius / hbar))
+      polarFourierAngularKernel 1 (p * radius / hbar))
   let alpha : ℂ := -Complex.I * (((hbar * v : ℝ) : ℂ))
   have hratio (p : ℝ) :
       (((hbar * v : ℝ) : ℂ)) * ((p / hbar : ℝ) : ℂ) =

@@ -54,12 +54,12 @@ private theorem gaussianCrossedRadialFirstHarmonicIntegral_eq_difference
     (hbar pMax radius : ℝ) (f : ℝ → ℂ) :
     (∫ p in (0 : ℝ)..pMax,
       (p : ℂ) *
-        (polarFourierFirstCosineAngularKernel (p * radius / hbar) * f p)) =
+        (polarFourierAngularKernel 1 (p * radius / hbar) * f p)) =
       ((Complex.I * (((radius / hbar : ℝ) : ℂ)) / 2) *
         ∫ p in (0 : ℝ)..pMax,
           (p : ℂ) ^ 2 *
-            ((polarFourierZerothAngularKernel (p * radius / hbar) -
-                polarFourierSecondCosineAngularKernel (p * radius / hbar)) * f p)) := by
+            ((polarFourierAngularKernel 0 (p * radius / hbar) -
+                polarFourierAngularKernel 2 (p * radius / hbar)) * f p)) := by
   have h := integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second
     hbar pMax radius f
   linear_combination (1 / 2 : ℂ) * h
@@ -77,8 +77,8 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_negRadius_eq
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
           (p : ℂ) ^ 2 *
-            ((polarFourierZerothAngularKernel (p * (-radius) / hbar) -
-              polarFourierSecondCosineAngularKernel (p * (-radius) / hbar)) *
+            ((polarFourierAngularKernel 0 (p * (-radius) / hbar) -
+              polarFourierAngularKernel 2 (p * (-radius) / hbar)) *
               finiteCutoffContinuumBornDysonPauliCoefficient .x
                 side v m p 0 probeEnergy broadening disorderStrength hbar pMax)
     finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient
@@ -105,8 +105,8 @@ theorem finiteCutoffContinuumBornDysonRadialGreen_ra_scalar_x_minor_eq_k0_sub_k2
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
           (p : ℂ) ^ 2 *
-            ((polarFourierZerothAngularKernel (p * (-radius) / hbar) -
-              polarFourierSecondCosineAngularKernel (p * (-radius) / hbar)) *
+            ((polarFourierAngularKernel 0 (p * (-radius) / hbar) -
+              polarFourierAngularKernel 2 (p * (-radius) / hbar)) *
               finiteCutoffContinuumBornDysonPauliCoefficient .x
                 side v m p 0 probeEnergy broadening disorderStrength hbar pMax)
     let first := Complex.I * ((((-radius) / hbar : ℝ) : ℂ)) / 2
@@ -163,8 +163,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_z_minor_eq_k0
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
           (p : ℂ) ^ 2 *
-            ((polarFourierZerothAngularKernel (p * radius / hbar) -
-              polarFourierSecondCosineAngularKernel (p * radius / hbar)) * f p)
+            ((polarFourierAngularKernel 0 (p * radius / hbar) -
+              polarFourierAngularKernel 2 (p * radius / hbar)) * f p)
     let zX := moment (fun p => (bR p * dA p + bA p * dR p) * factor)
     let zY := moment (fun p => (-Complex.I * (aA p * bR p - aR p * bA p)) * factor)
     let first := Complex.I * (((radius / hbar : ℝ) : ℂ)) / 2
@@ -217,11 +217,11 @@ theorem finiteCutoffContinuumBornDysonRadialGreen_ra_xz_minor_eq_harmonic_moment
     let secondMoment := fun f : ℝ → ℂ =>
       prefactor * ∫ p in (0 : ℝ)..pMax,
         (p : ℂ) ^ 2 *
-          ((polarFourierZerothAngularKernel (p * radius / hbar) -
-            polarFourierSecondCosineAngularKernel (p * radius / hbar)) * f p)
+          ((polarFourierAngularKernel 0 (p * radius / hbar) -
+            polarFourierAngularKernel 2 (p * radius / hbar)) * f p)
     let zerothMoment := fun f : ℝ → ℂ =>
       prefactor * ∫ p in (0 : ℝ)..pMax,
-        (p : ℂ) * (polarFourierZerothAngularKernel (p * radius / hbar) * f p)
+        (p : ℂ) * (polarFourierAngularKernel 0 (p * radius / hbar) * f p)
     finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient
         .x .retarded v m probeEnergy broadening disorderStrength hbar pMax radius *
       finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient

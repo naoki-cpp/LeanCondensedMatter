@@ -62,7 +62,7 @@ theorem finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
     Filter.Tendsto
       (fun outer : ℝ => (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..outer,
-          (p : ℂ) * polarFourierZerothAngularKernel (p * radius / hbar) *
+          (p : ℂ) * polarFourierAngularKernel 0 (p * radius / hbar) *
             (finiteCutoffContinuumBornDysonDenominator
               side v m p 0 probeEnergy broadening disorderStrength hbar pRef)⁻¹)
       Filter.atTop (nhds
