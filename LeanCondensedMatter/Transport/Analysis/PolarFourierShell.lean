@@ -43,8 +43,8 @@ theorem eventually_norm_polarInverseFourier_annulus_le
   let inner (p : ℝ) := (p : ℂ) * polarFourierSum AngularHarmonics.quadraticModes (c p) (p * (R/ℏ)) θ
   have he (p : ℝ) : (∫ t in (0 : ℝ)..(2 * Real.pi), g p t) = inner p := by
     dsimp only [g, inner]
-    simp only [hc, ← mul_div_assoc p R ℏ]
-    exact integral_polarFourierRadialPhase_harmonicCoefficients_shifted (c p) (p * R / ℏ) p θ
+    simp only [hc, ← mul_div_assoc p R ℏ, mul_assoc, intervalIntegral.integral_const_mul,
+      integral_polarFourierRadialPhase_fourierSum]
   have hi : Continuous inner := by
     rw [← funext he]
     exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hg 0 (2 * Real.pi)
