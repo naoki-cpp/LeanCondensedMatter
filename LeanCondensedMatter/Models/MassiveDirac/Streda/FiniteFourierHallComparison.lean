@@ -103,7 +103,7 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
     dsimp only [out]
     rw [← finiteSiteGaussianCrossedTraceKernel_eq_model_add_blockDefect,
       ← gaussianCrossedTraceKernel_smul_real]
-    cases d <;> simp only [gaussianCrossedTraceKernel, gaussianCrossedTraceWord, ← hneg, hphys]
+    cases d <;> simp only [gaussianCrossedTraceKernel, gaussianCrossedTraceTensor, gaussianCrossedTraceWord, ← hneg, hphys]
   change _ * (∑ s, ∑ t,
     (gaussianCrossedTraceKernel .x (inverseFourierCoeff R) (inverseFourierCoeff A) J (s - t) +
       gaussianCrossedTraceKernel .psi (inverseFourierCoeff R) (inverseFourierCoeff A) J (s - t))) = _
