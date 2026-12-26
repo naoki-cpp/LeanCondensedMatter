@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
@@ -18,9 +18,7 @@ operations enumerate one-legged external vertices and uniform even-width interna
 vertices, restrict each component, and reconstruct diagrams from connected blocks.
 -/
 
-namespace Combinatorics.VertexDiagram.EvenBlocks
-
-open Combinatorics
+namespace Combinatorics
 
 section
 
@@ -44,7 +42,25 @@ private def componentLegDataEquiv {I : Type} {S : Finset Vertex}
         (Equiv.prodSubtypeFstEquivSubtypeProd.trans
           ((componentInteractionEquiv B).prodCongr (Equiv.refl Local)))
 
+/-- In any partner-closed sector, the singleton count has the parity of the
+total number of block legs. Neither the local width nor the number of blocks
+needs to be even, and the sector may contain several components. -/
+theorem PairingOn.even_card_toLeft_iff {I : Type} {S : Finset Vertex}
+    [Fintype Local] (P : PairingOn I) (legs : I ≃ External ⊕ (↥S × Local))
+    (B : Finset (External ⊕ ↥S))
+    (h : ∀ i, Sum.map id Prod.fst (legs i) ∈ B ↔ Sum.map id Prod.fst (legs (P.val i)) ∈ B) :
+    Even B.toLeft.card ↔ Even ((rightSubtypeSector B).card * Fintype.card Local) := by
+  classical
+  have hc := (P.restrictAlongEquiv _ h (componentLegDataEquiv legs B)).even_card
+  rwa [Fintype.card_sum, Fintype.card_prod, Fintype.card_coe, Fintype.card_coe, Nat.even_add] at hc
+
 end
+
+end Combinatorics
+
+namespace Combinatorics.VertexDiagram.EvenBlocks
+
+open Combinatorics
 
 variable {ExternalLabel InternalLabel : Type*} {r E N : ℕ} {S : Finset (Fin N)}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
@@ -62,12 +78,10 @@ private theorem mem_component_iff_partner
 /-- Every connected component contains an even number of external insertions. -/
 theorem externalSector_card_even :
     Even B.1.toLeft.card := by
-  classical
-  let P := d.pairing.restrictAlongEquiv _ (d.mem_component_iff_partner B)
-    (componentLegDataEquiv (FiniteIndex.singletonBlockEquiv (r := r) E S) B.1)
-  simpa only [Fintype.card_coe] using P.even_card_left (by
-    rw [Fintype.card_prod, Fintype.card_fin]
-    exact Nat.even_mul.mpr (Or.inr (even_two_mul r)))
+  apply (d.pairing.even_card_toLeft_iff (FiniteIndex.singletonBlockEquiv (r := r) E S)
+    B.1 (d.mem_component_iff_partner B)).mpr
+  rw [Fintype.card_fin]
+  exact Nat.even_mul.mpr (Or.inr (even_two_mul r))
 
 /-- The local external-sector parameter: half the number of one-legged external insertions
 carried by one connected component. -/

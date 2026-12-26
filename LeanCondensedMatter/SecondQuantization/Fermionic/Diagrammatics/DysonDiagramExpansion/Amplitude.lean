@@ -3,7 +3,7 @@ import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedFields
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering

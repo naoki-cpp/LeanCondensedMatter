@@ -11,7 +11,7 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Co
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering

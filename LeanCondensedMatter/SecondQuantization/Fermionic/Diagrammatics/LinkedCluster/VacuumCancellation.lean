@@ -6,7 +6,7 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Va
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
