@@ -1,3 +1,4 @@
+import Mathlib.LinearAlgebra.Matrix.Trace
 import LeanCondensedMatter.Math.Analysis.Fourier.Character
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.MeasureTheory.Integral.IntervalAverage
@@ -139,59 +140,45 @@ theorem Finsupp.integral_fourierSum {E : Type*} [NormedAddCommGroup E] [NormedSp
 
 namespace AngularHarmonics
 
-/-- Bilinear angular projection for the Cartesian `xy` response under a planar
-rotation. The constant angular coefficient is the antisymmetric part of the
-radial rank-two trace tensor, not its `xy` entry alone. -/
-def rotatedTensorXY
-    (tensor : Fin 2 → Fin 2 → ℂ) : (ℤ →₀ ℂ) :=
-  Finsupp.ofQuadratic ((tensor 0 1 - tensor 1 0) / 2)
-      ![0, (tensor 0 1 + tensor 1 0) / 2]
-      ![0, (tensor 0 0 - tensor 1 1) / 2]
+open scoped Matrix
 
-/-- A rotated `xy` rank-two tensor contains only the constant and second
-angular harmonics. Its angular average projects onto the antisymmetric
-`xy-yx` sector. -/
-theorem eval_rotatedTensorXY
-    (tensor : Fin 2 → Fin 2 → ℂ) (angle : ℝ) :
-    (rotatedTensorXY tensor).fourierSum AngularHarmonics.quadraticModes angle =
-      (((Real.cos angle : ℝ) : ℂ) ^ 2) * tensor 0 1 -
-        (((Real.sin angle : ℝ) : ℂ) ^ 2) * tensor 1 0 +
-        (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) *
-          (tensor 0 0 - tensor 1 1) := by
-  have htrig :
-      (((Real.sin angle : ℝ) : ℂ) ^ 2) +
-        (((Real.cos angle : ℝ) : ℂ) ^ 2) = 1 := by
-    exact_mod_cast Real.sin_sq_add_cos_sq angle
-  simp only [rotatedTensorXY, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Finsupp.fourierSum_quadratic, Finsupp.ofQuadratic_zero, Finsupp.cosMode_ofQuadratic_1,
-    Finsupp.sinMode_ofQuadratic_1, Finsupp.cosMode_ofQuadratic_2, Finsupp.sinMode_ofQuadratic_2,
-    smul_eq_mul, mul_zero,
-    add_zero]
-  linear_combination -((tensor 0 1 - tensor 1 0) / 2) * htrig
-
-/-- Full angular projection inside an arbitrary weighted radial interval integral.
-Only the constant harmonic survives, with no assumptions on the radial weight or
-coefficients beyond those used by ordinary interval integration. -/
-theorem intervalIntegral_weighted_fourierSum (s : Finset ℤ) (hs : 0 ∈ s)
-    (a b : ℝ) (weight : ℝ → ℂ)
-    (coefficients : ℝ → ℤ → ℂ) :
-    (∫ radius in a..b,
-        ∫ angle in (0 : ℝ)..(2 * Real.pi),
-          weight radius * ∑ k ∈ s, fourier k (angle : AddCircle (2 * Real.pi)) • coefficients radius k) =
-      (((2 * Real.pi : ℝ) : ℂ)) *
-        ∫ radius in a..b, weight radius * (coefficients radius) 0 := by
-  calc
-    _ = ∫ radius in a..b,
-          (((2 * Real.pi : ℝ) : ℂ)) *
-            (weight radius * (coefficients radius) 0) := by
-      apply intervalIntegral.integral_congr
-      intro radius _
-      dsimp only
-      have h := integral_fourierSum_mode (coefficients radius) s hs
-      simp only [neg_zero, fourier_zero, one_smul] at h
-      rw [intervalIntegral.integral_const_mul, h]
-      simp; ring
-    _ = _ := by rw [intervalIntegral.integral_const_mul]
+/-- The full-turn average of R A Rᵀ retains the scalar and antisymmetric parts.
+The integral is stated entrywise with the full angular measure. -/
+theorem integral_rotation_conjugation (A : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fin 2) :
+    let R (t : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
+      !![Real.cos t, -Real.sin t; Real.sin t, Real.cos t]
+    (∫ t in (0 : ℝ)..(2 * Real.pi), (R t * A * (R t)ᵀ) i j) =
+      ((2 * Real.pi : ℝ) : ℂ) *
+        (((A.trace • (1 : Matrix (Fin 2) (Fin 2) ℂ) + A - Aᵀ) i j) / 2) := by
+  intro R
+  let f (t : ℝ) := (R t * A * (R t)ᵀ) i j
+  let B := A.trace • (1 : Matrix (Fin 2) (Fin 2) ℂ) + A - Aᵀ
+  have hp : Function.Periodic f (2 * Real.pi) := by
+    intro t
+    simp only [f, R, Real.cos_add_two_pi, Real.sin_add_two_pi]
+  have hc : Continuous f := by
+    fin_cases i <;> fin_cases j <;>
+      simp [f, R, Matrix.mul_apply, Fin.sum_univ_two] <;> fun_prop
+  have hpair (t : ℝ) : f t + f (t + Real.pi / 2) = B i j := by
+    have h : (Real.sin t : ℂ) ^ 2 + (Real.cos t : ℂ) ^ 2 = 1 := by
+      exact_mod_cast Real.sin_sq_add_cos_sq t
+    have e : f t + f (t + Real.pi / 2) =
+        ((Real.sin t : ℂ) ^ 2 + (Real.cos t : ℂ) ^ 2) * B i j := by
+      fin_cases i <;> fin_cases j <;>
+        simp [f, R, B, Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two,
+          Real.cos_add, Real.sin_add] <;> ring
+    rw [e, h, one_mul]
+  have shift : (∫ t in (0 : ℝ)..(2 * Real.pi), f (t + Real.pi / 2)) =
+      ∫ t in (0 : ℝ)..(2 * Real.pi), f t := by
+    rw [intervalIntegral.integral_comp_add_right, zero_add, add_comm (2 * Real.pi)]
+    simpa only [zero_add] using hp.intervalIntegral_add_eq (Real.pi / 2) 0
+  have he := intervalIntegral.integral_add (hc.intervalIntegrable 0 (2 * Real.pi))
+    ((hc.comp (continuous_id.add continuous_const) :
+      Continuous (fun t => f (t + Real.pi / 2))).intervalIntegrable 0 (2 * Real.pi))
+  simp_rw [hpair, shift] at he
+  rw [intervalIntegral.integral_const, sub_zero, Complex.real_smul] at he
+  change (∫ t in (0 : ℝ)..(2 * Real.pi), f t) = ((2 * Real.pi : ℝ) : ℂ) * (B i j / 2)
+  linear_combination -he / 2
 
 /-- An integrand antisymmetric under reflection about the midpoint of a
 full circle has vanishing integral. This is independent of Fourier phases. -/
