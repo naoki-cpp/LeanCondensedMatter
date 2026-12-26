@@ -143,10 +143,10 @@ external and interaction sectors. -/
 noncomputable def restrictComponent :
     VertexDiagram.EvenBlocks r ExternalLabel InternalLabel (d.externalPairCount B) N
       (rightSubtypeSector B.1) :=
-  VertexDiagram.EvenBlocks.ofData
-    (fun e => d.externalLabel ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1)
-    (fun v => d.vertexLabel ⟨v.1, rightSubtypeSector_subset B.1 v.2⟩)
-    (d.pairing.restrictAlongEquiv _ (d.mem_component_iff_partner B) (d.componentBlockLegEquiv B).symm)
+  VertexDiagram.EvenBlocks.equivData.symm
+    (((fun e => d.externalLabel ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1),
+    (fun v => d.vertexLabel ⟨v.1, rightSubtypeSector_subset B.1 v.2⟩)),
+    (d.pairing.restrictAlongEquiv _ (d.mem_component_iff_partner B) (d.componentBlockLegEquiv B).symm))
 
 /-- The restricted component pairing partner, transported back to ambient flattened-leg
 coordinates, agrees with the ambient pairing partner. -/
@@ -156,7 +156,7 @@ theorem componentLegShuffle_restrictComponent_partner
     d.componentLegShuffle.slotEquiv ⟨B, (d.restrictComponent B).pairing.val p⟩ =
       d.pairing.val (d.componentLegShuffle.slotEquiv ⟨B, p⟩) := by
   change (d.componentBlockLegEquiv B _).1 = d.pairing.val (d.componentBlockLegEquiv B p).1
-  simpa only [VertexDiagram.EvenBlocks.restrictComponent, ofData_pairing, Equiv.symm_symm] using
+  simpa only [VertexDiagram.EvenBlocks.restrictComponent, pairing_equivData_symm, Equiv.symm_symm] using
     d.pairing.restrictAlongEquiv_partner_symm_val _ (d.mem_component_iff_partner B)
       (d.componentBlockLegEquiv B).symm p
 
@@ -182,7 +182,7 @@ theorem restrictComponent_preconnected :
   have iso : (d.restrictComponent B).vertexGraph ≃g
       d.vertexGraph.induce (↑B.1 : Set ((Fin (2 * E) ⊕ ↥S))) := by
     simp only [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered,
-      VertexDiagram.EvenBlocks.restrictComponent, ofData_pairing]
+      VertexDiagram.EvenBlocks.restrictComponent, pairing_equivData_symm]
     exact d.pairing.vertexGraphRestrictAlongEquivIso
       (s := (↑B.1 : Set ((Fin (2 * E) ⊕ ↥S)))) (FiniteIndex.singletonBlockVertex (r := r))
       (FiniteIndex.singletonBlockVertex (r := r)) (d.mem_component_iff_partner B)
@@ -352,13 +352,13 @@ noncomputable def ComponentAssembly.assembleDiagram
       VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
         (B.1.card / 2) N (S ∩ σ.blockSlotSet B)) :
     VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S :=
-  VertexDiagram.EvenBlocks.ofData
-    (fun i => (F (ComponentAssembly.sourceEquiv π heven i).1).externalLabel
-      (ComponentAssembly.sourceEquiv π heven i).2)
+  VertexDiagram.EvenBlocks.equivData.symm
+    (((fun i => (F (ComponentAssembly.sourceEquiv π heven i).1).externalLabel
+      (ComponentAssembly.sourceEquiv π heven i).2),
     (fun v => (F (ComponentAssembly.interactionEquiv σ S v).1).vertexLabel
-      (ComponentAssembly.interactionEquiv σ S v).2)
+      (ComponentAssembly.interactionEquiv σ S v).2)),
     ((PairingOn.sigmaCongrRight fun B => (F B).pairing).transport
-      (ComponentAssembly.legEquiv (r := r) π heven σ S))
+      (ComponentAssembly.legEquiv (r := r) π heven σ S)))
 
 @[simp]
 theorem ComponentAssembly.assembleDiagram_pairing
@@ -369,7 +369,7 @@ theorem ComponentAssembly.assembleDiagram_pairing
     (ComponentAssembly.assembleDiagram π heven σ S F).pairing =
       (PairingOn.sigmaCongrRight fun B => (F B).pairing).transport
         (ComponentAssembly.legEquiv (r := r) π heven σ S) :=
-  VertexDiagram.EvenBlocks.ofData_pairing _ _ _
+  VertexDiagram.EvenBlocks.pairing_equivData_symm _
 
 /-- Connected local pairings recover the prescribed full vertex partition.
 The graph argument uses the general pairing-fiber embedding directly. -/
@@ -531,17 +531,17 @@ private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
     let F (B : π.parts) :
         VertexDiagram.EvenBlocks r ExternalLabel InternalLabel (B.1.card / 2) N
           (S ∩ σ.blockSlotSet B) :=
-      VertexDiagram.EvenBlocks.ofData
-        (fun i => d.externalLabel ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩))
-        (fun v => d.vertexLabel ((ComponentAssembly.interactionEquiv σ S).symm ⟨B, v⟩))
-        (P.sigmaFiberPairing hP B)
+      VertexDiagram.EvenBlocks.equivData.symm
+        (((fun i => d.externalLabel ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩)),
+        (fun v => d.vertexLabel ((ComponentAssembly.interactionEquiv σ S).symm ⟨B, v⟩))),
+        (P.sigmaFiberPairing hP B))
     have hRound : (ComponentAssembly.assembleDiagram π heven σ) S F = d := by
       apply VertexDiagram.EvenBlocks.ext
       · funext i
         exact congrArg d.externalLabel ((ComponentAssembly.sourceEquiv π heven).symm_apply_apply i)
       · funext v
         exact congrArg d.vertexLabel (((ComponentAssembly.interactionEquiv σ) S).symm_apply_apply v)
-      · simp only [ComponentAssembly.assembleDiagram_pairing, F, VertexDiagram.EvenBlocks.ofData_pairing]
+      · simp only [ComponentAssembly.assembleDiagram_pairing, F, VertexDiagram.EvenBlocks.pairing_equivData_symm]
         rw [PairingOn.sigmaCongrRight_sigmaFiberPairing]
         exact d.pairing.transport_symm_transport e.symm
     refine ⟨fun B => ⟨F B, ?_⟩, Subtype.ext hRound⟩

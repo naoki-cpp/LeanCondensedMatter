@@ -42,11 +42,10 @@ private noncomputable def splitDataEquiv (h : T ⊆ S) :
   let vacuum : VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T) ≃
       (↥(S \ T) → InternalLabel) × PairingOn (Σ _ : ↥(S \ T), Fin (2 * r)) :=
     Equiv.sigmaEquivProd (↥(S \ T) → InternalLabel) (PairingOn (Σ _ : ↥(S \ T), Fin (2 * r)))
-  refine (Equiv.subtypeEquiv (VertexDiagram.EvenBlocks.equivData.trans (Equiv.prodComm _ _))
-    (q := fun x => x.1.IsSplit legs) (fun _ => Iff.rfl)).trans ?_
-  exact Equiv.prodSubtypeFstEquivSubtypeProd.trans <|
-    (Equiv.prodComm _ _).trans <|
-    (Equiv.prodCongr labels (PairingOn.splitEquiv legs)).trans <|
+  refine (equivData.subtypeEquivOfSubtype (p := fun x => PairingOn.IsSplit legs x.2)).trans ?_
+  exact (Equiv.subtypeProdEquivSigmaSubtype (fun _ => PairingOn.IsSplit legs)).trans <|
+    (Equiv.sigmaEquivProdOfEquiv (fun _ => PairingOn.splitEquiv legs)).trans <|
+    (Equiv.prodCongr labels (Equiv.refl _)).trans <|
     (Equiv.prodProdProdComm _ _ _ _).trans
       (Equiv.prodCongr VertexDiagram.EvenBlocks.equivData.symm vacuum.symm)
 
@@ -66,7 +65,7 @@ theorem assembleExternalVacuum_pairing :
     (assembleExternalVacuum h ext vac).pairing =
       PairingOn.ofSplit (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h)
         ext.pairing vac.2 :=
-  VertexDiagram.EvenBlocks.ofData_pairing _ _ _
+  VertexDiagram.EvenBlocks.pairing_equivData_symm _
 
 /-- The assembled labels are the original labels on the disjoint sum of the two sectors. -/
 theorem assembleExternalVacuum_vertexLabel

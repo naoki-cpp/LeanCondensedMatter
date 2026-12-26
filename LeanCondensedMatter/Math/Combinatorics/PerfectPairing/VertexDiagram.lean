@@ -43,13 +43,6 @@ namespace VertexDiagram
 
 variable {α Label : Type*} {Leg : Label → Type*} {S : Finset α}
 
-/-- For a label-independent leg family, coordinates separate the label
-data from the pairing. -/
-def fixedLegDataEquiv {V Labels K : Type*} {L : V → Type*}
-    (e : K ≃ Σ v, L v) :
-    VertexDiagram.Data Labels (fun _ => L) ≃ Labels × PairingOn K :=
-  Equiv.sigmaEquivProdOfEquiv fun _ => PairingOn.transportEquiv e
-
 /-- Ordered vertex labels with a pairing on their dependent lexicographic legs. -/
 abbrev OrderedData (Leg : Label → Type*) (k : ℕ) :=
   Σ q : Fin k → Label, PairingOn (Lex (Σ i : Fin k, Leg (q i)))
@@ -87,15 +80,6 @@ theorem sum_orderedDataEquiv [DecidableEq α] [Fintype Label] [∀ a, Fintype (L
 noncomputable def Data.vertexGraph {V Labels : Type*} {L : Labels → V → Type*}
     (d : VertexDiagram.Data Labels L) : SimpleGraph V :=
   PairingOn.vertexGraph d.2 Sigma.fst
-
-/-- Reading a label-independent diagram in fixed coordinates preserves its
-intrinsic incidence graph. -/
-theorem fixedLegDataEquiv_vertexGraph {V Labels K : Type*} {L : V → Type*}
-    (e : K ≃ Σ v, L v) (d : VertexDiagram.Data Labels (fun _ => L)) :
-    (fixedLegDataEquiv e d).2.vertexGraph (Sigma.fst ∘ e) = d.vertexGraph := by
-  ext u v
-  exact (d.2.vertexGraphTransportIso e.symm Sigma.fst (Sigma.fst ∘ e)
-    (Equiv.refl V) (fun p => by simp)).map_rel_iff'
 
 /-- The legs incident to a grouped vertex are the dependent disjoint union
 of the original vertex legs over its fiber, with lexicographic order when
@@ -650,7 +634,8 @@ noncomputable def equivData :
     EvenBlocks r ExternalLabel InternalLabel E N S ≃
       ((Fin (2 * E) → ExternalLabel) × (↥S → InternalLabel)) ×
         Pairing (r * S.card + E) :=
-  VertexDiagram.fixedLegDataEquiv (blockLegEquiv (r := r) E S)
+  Equiv.sigmaEquivProdOfEquiv fun _ =>
+    PairingOn.transportEquiv (blockLegEquiv (r := r) E S)
 
 /-- Labels of the distinguished external vertices. -/
 def externalLabel
@@ -668,31 +653,11 @@ noncomputable def pairing
     Pairing (r * S.card + E) :=
   (equivData d).2
 
-/-- Construct the intrinsic diagram from its canonical ordered coordinates. -/
-noncomputable def ofData
-    (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
-    (P : Pairing (r * S.card + E)) :
-    EvenBlocks r ExternalLabel InternalLabel E N S :=
-  equivData.symm ((a, q), P)
-
 @[simp]
-theorem ofData_externalLabel
-    (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
-    (P : Pairing (r * S.card + E)) :
-    (ofData a q P).externalLabel = a := rfl
-
-@[simp]
-theorem ofData_vertexLabel
-    (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
-    (P : Pairing (r * S.card + E)) :
-    (ofData a q P).vertexLabel = q := rfl
-
-@[simp]
-theorem ofData_pairing
-    (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
-    (P : Pairing (r * S.card + E)) :
-    (ofData a q P).pairing = P :=
-  congrArg Prod.snd (equivData.apply_symm_apply ((a, q), P))
+theorem pairing_equivData_symm
+    (x : ((Fin (2 * E) → ExternalLabel) × (↥S → InternalLabel)) × Pairing (r * S.card + E)) :
+    ((equivData (S := S) (r := r)).symm x).pairing = x.2 :=
+  congrArg Prod.snd ((equivData (S := S) (r := r)).apply_symm_apply x)
 
 @[ext]
 theorem ext
@@ -731,7 +696,9 @@ theorem vertexGraph_eq_ordered
       simp [blockLegEquiv, FiniteIndex.singletonIndex, FiniteIndex.blockIndex,
         FiniteIndex.singletonBlockVertex, FiniteIndex.singletonBlockSigmaEquiv]
   rw [h]
-  exact (VertexDiagram.fixedLegDataEquiv_vertexGraph (blockLegEquiv (r := r) E S) d).symm
+  ext u v
+  exact (d.2.vertexGraphTransportIso (blockLegEquiv (r := r) E S).symm
+    Sigma.fst (Sigma.fst ∘ blockLegEquiv (r := r) E S) (Equiv.refl _) (fun p => by simp)).map_rel_iff'.symm
 
 section SlotCongr
 

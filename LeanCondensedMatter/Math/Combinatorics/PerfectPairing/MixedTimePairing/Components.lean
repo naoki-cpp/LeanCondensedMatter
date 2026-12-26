@@ -48,7 +48,7 @@ theorem vertexWeight_eq_prod_componentOrderedDiagram
       (d.componentOrderedDiagram B).vertexWeight w := by
   simp_rw [componentOrderedDiagram, slotCongrEquiv_vertexWeight]
   let e := d.vertexGraph.componentPartition.rightSubtypeSectorEquiv
-  simpa only [vertexWeight, restrictComponent, ofData_vertexLabel, Fintype.prod_sigma] using!
+  simpa only [vertexWeight, restrictComponent, Fintype.prod_sigma] using!
     (Equiv.prod_comp e.symm (fun v => w (d.vertexLabel v))).symm
 
 variable {α : Type*}
