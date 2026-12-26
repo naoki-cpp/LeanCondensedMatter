@@ -18,12 +18,11 @@ namespace RadialODE
 `H = r (x² + y²) - xy + x² / (2r)` has derivative `-x² / (2r²)`.
 On `r ≥ 2` it bounds `r (x² + y²) / 2` from above, giving decay
 without special-function asymptotics. -/
-theorem energy_tendsto_zero_of_firstOrderSystem
+theorem exists_energy_bound_of_firstOrderSystem
     (x y : ℝ → ℝ)
     (hx : ∀ r : ℝ, 2 ≤ r → HasDerivAt x (-y r) r)
     (hy : ∀ r : ℝ, 2 ≤ r → HasDerivAt y (x r - y r / r) r) :
-    Filter.Tendsto (fun r : ℝ => x r ^ 2 + y r ^ 2)
-      Filter.atTop (nhds 0) := by
+    ∃ K : ℝ, ∀ r : ℝ, 2 ≤ r → x r ^ 2 + y r ^ 2 ≤ K / r := by
   let E : ℝ → ℝ := fun r => x r ^ 2 + y r ^ 2
   let H : ℝ → ℝ := fun r => r * E r - x r * y r + x r ^ 2 / (2 * r)
   have hE_nonneg (r : ℝ) : 0 ≤ E r := by
@@ -67,13 +66,23 @@ theorem energy_tendsto_zero_of_firstOrderSystem
     rw [mul_comm]
     exact hlower.trans (mul_le_mul_of_nonneg_left
       (hanti Set.self_mem_Ici hr hr) (by norm_num))
-  have hlim : Filter.Tendsto (fun r : ℝ => 2 * H 2 / r)
+  exact ⟨2 * H 2, hbound⟩
+
+/-- Decay of the squared norm of the radial first-order system. -/
+theorem energy_tendsto_zero_of_firstOrderSystem
+    (x y : ℝ → ℝ)
+    (hx : ∀ r : ℝ, 2 ≤ r → HasDerivAt x (-y r) r)
+    (hy : ∀ r : ℝ, 2 ≤ r → HasDerivAt y (x r - y r / r) r) :
+    Filter.Tendsto (fun r : ℝ => x r ^ 2 + y r ^ 2)
+      Filter.atTop (nhds 0) := by
+  obtain ⟨K, hbound⟩ := exists_energy_bound_of_firstOrderSystem x y hx hy
+  have hlim : Filter.Tendsto (fun r : ℝ => K / r)
       Filter.atTop (nhds 0) := by
     simpa only [id_eq] using
       (Filter.tendsto_id : Filter.Tendsto (fun r : ℝ => r)
-        Filter.atTop Filter.atTop).const_div_atTop (2 * H 2)
+        Filter.atTop Filter.atTop).const_div_atTop K
   refine squeeze_zero' ?_ ?_ hlim
-  · exact Filter.Eventually.of_forall hE_nonneg
+  · exact Filter.Eventually.of_forall fun r => add_nonneg (sq_nonneg _) (sq_nonneg _)
   · filter_upwards [Filter.eventually_ge_atTop (2 : ℝ)] with r hr
     exact hbound r hr
 

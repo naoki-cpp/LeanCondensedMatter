@@ -24,19 +24,19 @@ open scoped Topology
 local notation "J₀" => (fun x : ℝ => Complex.besselJ 0 x)
 local notation "J₁" => (fun x : ℝ => Complex.besselJ 1 x)
 
-private theorem continuous_J₀ : Continuous J₀ :=
+theorem continuous_besselJ_zero_real : Continuous J₀ :=
   continuous_iff_continuousAt.mpr fun x => (besselJ_zero_hasDerivAt x).comp_ofReal.continuousAt
 
-private theorem continuous_J₁ : Continuous J₁ :=
+theorem continuous_besselJ_one_real : Continuous J₁ :=
   continuous_iff_continuousAt.mpr fun x => (besselJ_one_hasDerivAt x).comp_ofReal.continuousAt
 
-private theorem scaled_zero_deriv (p t : ℝ) :
+theorem hasDerivAt_scaled_besselJ_zero (p t : ℝ) :
     HasDerivAt (fun x : ℝ => J₀ (p * x)) (-(p : ℂ) * J₁ (p * t)) t := by
   have h := (besselJ_zero_hasDerivAt (↑(p * t) : ℂ)).comp_ofReal.scomp t
     ((hasDerivAt_id' t).const_mul p)
   simpa [Function.comp_def, Complex.real_smul] using h
 
-private theorem scaled_first_deriv (p t : ℝ) :
+theorem hasDerivAt_mul_scaled_besselJ_one (p t : ℝ) :
     HasDerivAt (fun x : ℝ => (x : ℂ) * J₁ (p * x))
       ((p : ℂ) * t * J₀ (p * t)) t := by
   have h := (besselJ_one_hasDerivAt (↑(p * t) : ℂ)).comp_ofReal.scomp t
@@ -60,14 +60,14 @@ private theorem lommel_integral (p s : ℝ) :
   let F (t : ℝ) := (t : ℂ) * J₁ t * J₀ (p * t) - (p : ℂ) * J₀ t * (t * J₁ (p * t))
   have hd (t : ℝ) : HasDerivAt F ((1 - (p : ℂ) ^ 2) * (t * J₀ t * J₀ (p * t))) t := by
     have h₁ : HasDerivAt (fun x : ℝ => (x : ℂ) * J₁ x) (t * J₀ t) t := by
-      simpa using scaled_first_deriv 1 t
-    apply ((h₁.mul (scaled_zero_deriv p t)).sub
+      simpa using hasDerivAt_mul_scaled_besselJ_one 1 t
+    apply ((h₁.mul (hasDerivAt_scaled_besselJ_zero p t)).sub
       (((besselJ_zero_hasDerivAt t).comp_ofReal.const_mul (p : ℂ)).mul
-        (scaled_first_deriv p t))).congr_deriv
+        (hasDerivAt_mul_scaled_besselJ_one p t))).congr_deriv
     ring
   rw [← intervalIntegral.integral_const_mul, intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun t _ => hd t) ((continuous_const.mul ((Complex.continuous_ofReal.mul continuous_J₀).mul
-      (continuous_J₀.comp (continuous_const.mul continuous_id)))).intervalIntegrable _ _)]
+    (fun t _ => hd t) ((continuous_const.mul ((Complex.continuous_ofReal.mul continuous_besselJ_zero_real).mul
+      (continuous_besselJ_zero_real.comp (continuous_const.mul continuous_id)))).intervalIntegrable _ _)]
   simp only [F, Complex.ofReal_zero, zero_mul, mul_zero]
   ring
 
@@ -80,8 +80,8 @@ theorem integral_bessel_minor (L s : ℝ) (hL : 0 ≤ L) (hs : 0 ≤ s) :
   let f (p t : ℝ) := (p : ℂ) * ((t : ℂ) * J₀ t * J₀ (p * t))
   have hc : Continuous (Function.uncurry f) :=
     (Complex.continuous_ofReal.comp continuous_fst).mul
-      (((Complex.continuous_ofReal.comp continuous_snd).mul (continuous_J₀.comp continuous_snd)).mul
-        (continuous_J₀.comp (continuous_fst.mul continuous_snd)))
+      (((Complex.continuous_ofReal.comp continuous_snd).mul (continuous_besselJ_zero_real.comp continuous_snd)).mul
+        (continuous_besselJ_zero_real.comp (continuous_fst.mul continuous_snd)))
   have hint : Integrable (Function.uncurry f)
       ((volume.restrict (Set.Ioc 0 L)).prod (volume.restrict (Set.Ioc 0 s))) := by
     rw [Measure.prod_restrict]
@@ -109,7 +109,7 @@ theorem integral_bessel_minor (L s : ℝ) (hL : 0 ≤ L) (hs : 0 ≤ s) :
       apply intervalIntegral.integral_congr
       intro t _
       have hd (p : ℝ) : HasDerivAt (fun x : ℝ => J₀ t * (x * J₁ (t * x))) (f p t) p := by
-        apply ((scaled_first_deriv t p).const_mul (J₀ t)).congr_deriv
+        apply ((hasDerivAt_mul_scaled_besselJ_one t p).const_mul (J₀ t)).congr_deriv
         dsimp only [f]
         rw [mul_comm t p]
         ring
@@ -125,21 +125,21 @@ private theorem projection_by_parts (L s : ℝ) :
     (a := 0) (b := s) (u := J₀) (v := fun t => -J₀ (L * t))
     (u' := fun t => -J₁ t) (v' := fun t => (L : ℂ) * J₁ (L * t))
     (fun t _ => (besselJ_zero_hasDerivAt t).comp_ofReal)
-    (fun t _ => (scaled_zero_deriv L t).neg.congr_deriv (by ring))
-    (continuous_J₁.neg.intervalIntegrable _ _)
-    ((continuous_const.mul (continuous_J₁.comp (continuous_const.mul continuous_id))).intervalIntegrable _ _)
+    (fun t _ => (hasDerivAt_scaled_besselJ_zero L t).neg.congr_deriv (by ring))
+    (continuous_besselJ_one_real.neg.intervalIntegrable _ _)
+    ((continuous_const.mul (continuous_besselJ_one_real.comp (continuous_const.mul continuous_id))).intervalIntegrable _ _)
   unfold hankelShellProjection
   rw [h]
   simp [Complex.besselJ_zero]
   ring
 
-private theorem norm_J₀_le (x : ℝ) : ‖J₀ x‖ ≤ 1 := by
+theorem norm_besselJ_zero_le_one (x : ℝ) : ‖J₀ x‖ ≤ 1 := by
   have h := polarFourierAngularKernel_norm_le 0 x
   rw [polarFourierZerothAngularKernel_eq_besselJ, norm_mul, Complex.norm_real, Real.norm_eq_abs,
     abs_of_pos (by positivity)] at h
   exact (mul_le_mul_iff_right₀ (by positivity : 0 < 2 * Real.pi)).mp (by simpa using h)
 
-private theorem scaled_J₀_tendsto {x : ℝ} (hx : 0 < x) :
+theorem tendsto_scaled_besselJ_zero {x : ℝ} (hx : 0 < x) :
     Tendsto (fun L : ℝ => J₀ (L * x)) atTop (𝓝 0) := by
   have h := (tendsto_polarFourierAngularKernel 0).comp (tendsto_id.atTop_mul_const hx)
   have hn : ((2 * Real.pi : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
@@ -153,12 +153,12 @@ theorem tendsto_integral_mul_hankelShellProjection (R : ℝ) (hR : 0 ≤ R) (g :
     Tendsto (fun L => ∫ s in (0 : ℝ)..R, g s * hankelShellProjection L s) atTop
       (𝓝 (∫ s in (0 : ℝ)..R, g s)) := by
   obtain ⟨B, hB⟩ := (isCompact_Icc (a := 0) (b := R)).exists_bound_of_continuousOn
-    continuous_J₁.continuousOn
+    continuous_besselJ_one_real.continuousOn
   have hF (L : ℝ) : Continuous (fun t => J₁ t * J₀ (L * t)) :=
-    continuous_J₁.mul (continuous_J₀.comp (continuous_const.mul continuous_id))
+    continuous_besselJ_one_real.mul (continuous_besselJ_zero_real.comp (continuous_const.mul continuous_id))
   have hb (L t : ℝ) (ht : t ∈ Set.Icc 0 R) : ‖J₁ t * J₀ (L * t)‖ ≤ B := by
     rw [norm_mul]
-    exact (mul_le_of_le_one_right (norm_nonneg _) (norm_J₀_le _)).trans (hB t ht)
+    exact (mul_le_of_le_one_right (norm_nonneg _) (norm_besselJ_zero_le_one _)).trans (hB t ht)
   apply intervalIntegral.tendsto_integral_filter_of_dominated_convergence
     (fun t => ‖g t‖ * (2 + B * R))
   · refine Eventually.of_forall fun L => ?_
@@ -166,8 +166,8 @@ theorem tendsto_integral_mul_hankelShellProjection (R : ℝ) (hR : 0 ≤ R) (g :
     simp_rw [projection_by_parts]
     refine hg.aestronglyMeasurable.mul (g := fun s => 1 - J₀ s * J₀ (L * s) -
       ∫ t in (0 : ℝ)..s, J₁ t * J₀ (L * t)) ?_
-    exact (continuous_const.sub (continuous_J₀.mul
-      (continuous_J₀.comp (continuous_const.mul continuous_id))) |>.sub
+    exact (continuous_const.sub (continuous_besselJ_zero_real.mul
+      (continuous_besselJ_zero_real.comp (continuous_const.mul continuous_id))) |>.sub
       (intervalIntegral.continuous_primitive (hF L).intervalIntegrable 0)).aestronglyMeasurable
   · refine Eventually.of_forall fun L => Eventually.of_forall fun s hs => ?_
     rw [Set.uIoc_of_le hR] at hs
@@ -176,7 +176,7 @@ theorem tendsto_integral_mul_hankelShellProjection (R : ℝ) (hR : 0 ≤ R) (g :
     apply (norm_sub_le _ _).trans
     refine add_le_add ((norm_sub_le _ _).trans ?_) ?_
     · rw [norm_one, norm_mul]
-      exact (add_le_add le_rfl ((mul_le_of_le_one_right (norm_nonneg _) (norm_J₀_le _)).trans (norm_J₀_le _))).trans
+      exact (add_le_add le_rfl ((mul_le_of_le_one_right (norm_nonneg _) (norm_besselJ_zero_le_one _)).trans (norm_besselJ_zero_le_one _))).trans
         (by norm_num)
     · refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := B) ?_).trans ?_
       · rw [Set.uIoc_of_le hs.1.le]
@@ -196,10 +196,10 @@ theorem tendsto_integral_mul_hankelShellProjection (R : ℝ) (hR : 0 ≤ R) (g :
       · exact intervalIntegrable_const
       · refine Eventually.of_forall fun t ht => ?_
         rw [Set.uIoc_of_le hs.1.le] at ht
-        simpa using (scaled_J₀_tendsto ht.1).const_mul (J₁ t)
+        simpa using (tendsto_scaled_besselJ_zero ht.1).const_mul (J₁ t)
     simp_rw [projection_by_parts]
     simpa using (((tendsto_const_nhds (x := (1 : ℂ))).sub
-      ((scaled_J₀_tendsto hs.1).const_mul (J₀ s))).sub hz).const_mul (g s)
+      ((tendsto_scaled_besselJ_zero hs.1).const_mul (J₀ s))).sub hz).const_mul (g s)
 
 end
 end BesselRadialMoments
