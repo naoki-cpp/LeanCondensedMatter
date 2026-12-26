@@ -69,7 +69,7 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
   have zero (k : ℕ) (l : List (FreeThermalField Mode)) (hk : l.length = k)
       (hl : ¬ 2 ∣ k) : E l = 0 := by
     induction k using Nat.strong_induction_on generalizing l with
-    | h k ih =>
+    | ind k ih =>
       cases l with
       | nil => simp at hk; omega
       | cons A l =>
