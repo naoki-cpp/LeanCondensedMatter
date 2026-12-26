@@ -349,28 +349,13 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq
         diagram greenR greenA current radius (Real.cos angle) (Real.sin angle)]
       simp only [ht, ite_self, h01]
 
-/-- If the full angular crossed trace transforms as the `xy` component of
-its canonical radial source-pair trace tensor under SO(2), the *complete*
-finite-radius real-space integral is the radial integral of the antisymmetric
-`xy-yx` sector.
-
-The rotation-covariance hypothesis is explicit: it is not implied by the
-radial-axis Fourier identities alone and must be established from
-the model's Green/current rotation laws. This theorem performs the angular
-projection, not the remaining radial or regulator limits. -/
-theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace
+/-- At finite cutoffs, SO(2) covariance and the planar rotation average
+select the antisymmetric part of the radial trace tensor for both X and Psi. -/
+theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace_of_regulated
     (diagram : GaussianCrossedDiagram)
     (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ)
-    (hrotation : ∀ radius angle : ℝ,
-      let tensor := finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
-        diagram v m probeEnergy broadening disorderStrength hbar pMax radius
-      finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
-          diagram v m probeEnergy broadening disorderStrength hbar pMax
-          (polarPoint2D radius angle) =
-        (((Real.cos angle : ℝ) : ℂ) ^ 2) * tensor 0 1 -
-          (((Real.sin angle : ℝ) : ℂ) ^ 2) * tensor 1 0 +
-          (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) *
-            (tensor 0 0 - tensor 1 1)) :
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
+    (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
         diagram v m probeEnergy broadening disorderStrength hbar pMax rMax =
       (((2 * Real.pi : ℝ) : ℂ)) *
@@ -387,7 +372,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
   let A : Matrix (Fin 2) (Fin 2) ℂ :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
       diagram v m probeEnergy broadening disorderStrength hbar pMax radius
-  simp_rw [hrotation, intervalIntegral.integral_const_mul]
+  simp_rw [fun angle =>
+    finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor
+      diagram v m probeEnergy broadening disorderStrength hbar pMax radius angle
+      hbroadening hdisorder hpMax, intervalIntegral.integral_const_mul]
   rw [mul_left_comm ((2 * Real.pi : ℝ) : ℂ)]
   congr 1
   have h := integral_rotation_conjugation A 0 1
@@ -399,32 +387,6 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
     ring
   · simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.transpose_apply]
     simp [A]
-
-/-- The regulated Gaussian X/Psi real-space integral reduces unconditionally to
-the antisymmetric radial source-pair tensor once the finite-broadening
-integrability assumptions are supplied. This discharges the
-model-specific angular-rotation hypothesis using the proved Green/current
-SO(2) covariance, without taking any regulator limit. -/
-theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace_of_regulated
-    (diagram : GaussianCrossedDiagram)
-    (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ)
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
-    (hpMax : 0 ≤ pMax) :
-    finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
-        diagram v m probeEnergy broadening disorderStrength hbar pMax rMax =
-      (((2 * Real.pi : ℝ) : ℂ)) *
-        ∫ radius in (0 : ℝ)..rMax,
-          (radius : ℂ) *
-            ((finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
-                diagram v m probeEnergy broadening disorderStrength hbar pMax radius 0 1 -
-              finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
-                diagram v m probeEnergy broadening disorderStrength hbar pMax radius 1 0) / 2) := by
-  apply finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace
-    diagram v m probeEnergy broadening disorderStrength hbar pMax rMax
-  intro radius angle
-  exact finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor
-    diagram v m probeEnergy broadening disorderStrength hbar pMax radius angle
-    hbroadening hdisorder hpMax
 
 /-- The finite-radius `Psi` integral remains real because its pointwise trace kernel is real. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im
