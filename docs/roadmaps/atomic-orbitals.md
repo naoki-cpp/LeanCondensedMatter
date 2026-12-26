@@ -65,7 +65,26 @@ There is no assumption that the Hamiltonian commutes with all of SU(3).
 These are results on **operators** in the p shell. Identifying the separate
 five-dimensional **state** space of d orbitals requires the construction below.
 
-## First theorem and dependencies
+## Cartesian d-shell coefficients
+
+The [symmetric trace-free submodule](../../LeanCondensedMatter/Math/LinearAlgebra/Matrix/SymmetricTraceFree.lean)
+intersects the equalizer of transpose and identity with the kernel of trace.
+A linear equivalence with five
+coordinates (xx, yy, yz, zx, xy) works over a commutative ring. The real
+p-shell quadrupole embeds in its complex form by entrywise scalar extension
+(`cartesianOrbitalMultipoles_quadrupole`). Off-diagonal entries contribute
+twice their value to the corresponding mixed monomial in xᵀQx.
+
+The [d-shell representation](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/DOrbital.lean)
+acts by Q ↦ RQRᵀ, implementing inverse substitution in xᵀQx.
+Mathlib’s LinearMap.mulLeftRight and LieAlgebra.ad restrict to this submodule.
+Differentiating the three spatial rotation subgroups proves that the restricted
+adjoint action Lᵢ Q = [Jᵢ, Q] of the p-shell generators Jᵢ is the physical
+generator on the d shell. The Lie bracket identity and
+`Matrix.cartesianRotationGenerator_casimir` give the cyclic commutator
+and L² = 6ℏ² on the full five-dimensional complex space.
+
+## Remaining polynomial identification
 
 In `Math`, use complex polynomials in three real coordinates:
 
