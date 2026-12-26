@@ -70,6 +70,19 @@ noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :
   classical
   exact inferInstanceAs (Fintype (Σ q : ↥S → Label, PairingOn (Σ v, Leg (q v))))
 
+/-- Each order identifies the same diagram sum in ordered coordinates. -/
+theorem sum_orderedDataEquiv [DecidableEq α] [Fintype Label] [∀ a, Fintype (Leg a)]
+    {M : Type*} [AddCommMonoid M] (S : Finset α) [Fintype (OrderedData Leg S.card)]
+    (w : OrderedData Leg S.card → M) :
+    (∑ d : VertexDiagram Leg S, ∑ order : Fin S.card ≃ ↥S, w (orderedDataEquiv order d)) =
+      S.card.factorial • ∑ x, w x := by
+  classical
+  have hcount : Fintype.card (Fin S.card ≃ ↥S) = S.card.factorial := by
+    rw [Fintype.card_equiv (Fintype.equivOfCardEq (by simp)), Fintype.card_fin]
+  rw [Finset.sum_comm]
+  simp_rw [Equiv.sum_comp (orderedDataEquiv _) w]
+  rw [Finset.sum_const, Finset.card_univ, hcount]
+
 /-- The incidence graph retains all vertices, independently of their arity. -/
 noncomputable def Data.vertexGraph {V Labels : Type*} {L : Labels → V → Type*}
     (d : VertexDiagram.Data Labels L) : SimpleGraph V :=
@@ -358,6 +371,73 @@ theorem orderedData_pow_crossingCount_eq_prod_components
   rw [Finset.prod_pow_eq_pow_sum]
   exact pow_eq_pow_of_modEq (n := 2)
     (d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle (hparity h)) hζ
+
+section
+
+variable {T Field R : Type*} [CommMonoid R]
+  [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
+
+/-- Evaluate an ordered pairing with a crossing weight and a parameter at each vertex. -/
+noncomputable def orderedDataPairingEvaluation
+    (ζ : R) (field : ∀ q, Leg q → T → Field) (kernel : Field → Field → R)
+    {k : ℕ} (x : OrderedData Leg k) (τ : Fin k → T) : R :=
+  x.2.evaluation (ζ ^ x.2.crossingCount)
+    (fun a b => kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1)))
+
+/-- The vertex and pair weights multiply over components for each shuffle of local orders. -/
+theorem orderedVertexEvaluation_eq_prod_components
+    (f : Label → T → R) (ζ : R) (hζ : ζ ^ 2 = 1)
+    (hparity : ζ ≠ 1 → ∀ a, 2 ∣ Fintype.card (Leg a))
+    (field : ∀ q, Leg q → T → Field) (kernel : Field → Field → R)
+    {S : Finset α} (d : VertexDiagram Leg S)
+    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
+    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
+    (τ : Fin S.card → T) :
+    orderedDataPairingEvaluation ζ field kernel
+        (orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) d) τ *
+      (∏ i, f (d.1 (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) (τ i)) =
+      ∏ B : d.vertexGraph.componentPartitionOn.parts,
+        orderedDataPairingEvaluation ζ field kernel (orderedDataEquiv (orders B) (d.restrictComponent B.2))
+          (fun i => τ (shuffle.slotEquiv ⟨B, i⟩)) *
+        ∏ i, f ((d.restrictComponent B.2).1 (orders B i)) (τ (shuffle.slotEquiv ⟨B, i⟩)) := by
+  classical
+  rw [Finset.prod_mul_distrib]
+  refine congrArg₂ (· * ·) ?_ ?_
+  · unfold orderedDataPairingEvaluation
+    have hcast {a b : Label} (h : a = b) (l : Leg a) (t : T) :
+        field b (Equiv.cast (congrArg Leg h) l) t = field a l t := by
+      subst b
+      rfl
+    have hfield (B : d.vertexGraph.componentPartitionOn.parts)
+        (p : Lex (Σ i : Fin (B : Finset α).card,
+          Leg ((d.restrictComponent B.2).1 (orders B i)))) :
+        let z := d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩
+        field (d.1 (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle z.1))
+            z.2 (τ z.1) =
+          field ((d.restrictComponent B.2).1 (orders B p.1)) p.2
+            (τ (shuffle.slotEquiv ⟨B, p.1⟩)) := by
+      obtain ⟨i, l⟩ := p
+      exact hcast (d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i) l _
+    have hw := orderedData_pow_crossingCount_eq_prod_components ζ hζ hparity d orders shuffle
+    simpa only [one_mul] using!
+      PairingOn.evaluation_eq_mul_prod_components
+        (((orderedDataEquiv
+          (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2)
+        (fun B => ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2)
+        (d.componentOrderedPairEquiv orders shuffle) _ 1 _
+        (fun a b => kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1)))
+        (fun B a b => kernel (field _ a.2 (τ (shuffle.slotEquiv ⟨B, a.1⟩)))
+          (field _ b.2 (τ (shuffle.slotEquiv ⟨B, b.1⟩))))
+        (hw.trans (one_mul _).symm)
+        (fun B pr => by
+          rw [d.componentOrderedPairEquiv_apply orders shuffle B pr]
+          exact congrArg₂ kernel (hfield B pr.1.1) (hfield B pr.1.2))
+  · rw [← Equiv.prod_comp shuffle.slotEquiv, Finset.prod_sigma']
+    apply Fintype.prod_congr
+    intro ⟨B, i⟩
+    simp only [← d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i]
+
+end
 
 private noncomputable def restrictComponentVertexGraphIso (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) :

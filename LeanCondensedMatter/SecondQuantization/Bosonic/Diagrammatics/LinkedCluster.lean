@@ -46,7 +46,7 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
       .boson (by intro h; cases h) (fun q l (_ : ℝ) => legs q l)
       (Common.freeThermalPairValue .boson (fun i => ε i - μ) β)
       (fun {_} d order => by
-        unfold Common.orderedDataPairingEvaluation
+        unfold Combinatorics.VertexDiagram.orderedDataPairingEvaluation
         exact intervalIntegral.Continuous.measurableLocallyBounded continuous_const) d β
   have hMoment :
       ∀ S : Finset (Fin n), PowerSeries.egfCoeff
