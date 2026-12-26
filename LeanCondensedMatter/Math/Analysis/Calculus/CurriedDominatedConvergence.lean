@@ -120,3 +120,17 @@ theorem tendsto_integral_curry_of_norm_le_const
         ENNReal.ofReal ‖∫ x, F q x - f x ∂μ‖ ≤ ∫⁻ x, A q x ∂μ).trans_lt he)
 
 end MeasureTheory
+
+/-- Compose an outer limit with inner limits that hold eventually. The curried
+filter permits the inner neighborhood to depend on the outer parameter. -/
+theorem Filter.Tendsto.curry_nhds {α β X : Type*} [TopologicalSpace X]
+    {l : Filter α} {k : Filter β} {f : α × β → X} {g : α → X} {x : X}
+    (hg : Filter.Tendsto g l (nhds x))
+    (hf : ∀ᶠ a in l, Filter.Tendsto (fun b => f (a, b)) k (nhds (g a))) :
+    Filter.Tendsto f (l.curry k) (nhds x) := by
+  rw [Filter.tendsto_def]
+  intro s hs
+  obtain ⟨t, hts, ht, hx⟩ := mem_nhds_iff.mp hs
+  rw [Filter.mem_curry_iff]
+  filter_upwards [hg.eventually (ht.mem_nhds hx), hf] with a ha h
+  exact h.eventually (Filter.mem_of_superset (ht.mem_nhds ha) hts)

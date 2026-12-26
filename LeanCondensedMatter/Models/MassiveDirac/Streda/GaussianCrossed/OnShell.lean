@@ -1,0 +1,131 @@
+import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliHarmonics
+import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel
+
+set_option linter.style.header false
+
+/-!
+# The leading crossed current on a radial axis
+
+The shell mass and the ladder factor combine to give a single denominator.
+The longitudinal and transverse Pauli coefficients see opposite second harmonics.
+-/
+
+namespace QuantumTheory.Models.MassiveDirac
+noncomputable section
+open Filter MeasureTheory InternalSpace PolarRadialKernels
+open scoped Matrix.Norms.Operator Topology
+
+/-- The disorder-weighted radial Fourier current on the clean shell, with
+momentum energy `b = v p_F` and dimensionless separation `s = p_F r / ℏ`. -/
+def onShellRadialCurrent (m E b s : ℝ) (i : Fin 2) : Matrix2 :=
+  let J (n : ℕ) := Complex.besselJ n (s : ℂ)
+  let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
+  if i = 0 then
+    (2 * Complex.I * b * E * J 1 / D) • (1 : Matrix2) +
+    ((b : ℂ) ^ 2 * (J 0 - J 2) / D) • sigmaX +
+    (2 * Complex.I * b * m * J 1 / D) • sigmaZ
+  else
+    ((b : ℂ) ^ 2 * (J 0 + J 2) / D) • sigmaY
+
+private theorem shell_sandwich (m E b s : ℝ) (i j k : Fin 2) (hb : b ^ 2 = E ^ 2 - m ^ 2) :
+    let N := polarPauliMatrix E b m
+    (∫ θ in (0 : ℝ)..(2 * Real.pi), polarFourierRadialPhase s θ *
+      (N θ * inPlanePauli i * N θ) j k) =
+      ((2 * Real.pi : ℝ) : ℂ) *
+      (if i = 0 then
+        ((2 * Complex.I * b * E * Complex.besselJ 1 s) • (1 : Matrix2) +
+        ((b : ℂ) ^ 2 * (Complex.besselJ 0 s - Complex.besselJ 2 s)) • sigmaX +
+        (2 * Complex.I * b * m * Complex.besselJ 1 s) • sigmaZ)
+      else ((b : ℂ) ^ 2 * (Complex.besselJ 0 s + Complex.besselJ 2 s)) • sigmaY) j k := by
+  intro N
+  let c : Fin 2 → ℂ := fun l => if l = i then 1 else 0
+  let H := polarPauliInPlaneHarmonics E b m E b m c
+  let e := Matrix.entryLinearMap ℂ ℂ j k
+  let a := H.mapRange e (map_zero e)
+  have h (θ : ℝ) : (N θ * inPlanePauli i * N θ) j k =
+      a.fourierSum AngularHarmonics.quadraticModes θ := by
+    have hc : inPlanePauli i = c 0 • pauliX + c 1 • pauliY := by
+      fin_cases i <;> simp [c, inPlanePauli, inPlanePauliAxis, pauliBasis]
+    rw [hc, polarPauliMatrix_inPlane_sandwich_eq_harmonics]
+    simp [a, e, H, Finsupp.fourierSum_mapRange, Matrix.entryLinearMap_apply]
+  have hm : (E : ℂ) ^ 2 - (m : ℂ) ^ 2 = (b : ℂ) ^ 2 := by exact_mod_cast hb.symm
+  simp_rw [h]
+  have hf := integral_polarFourierRadialPhase_fourierSum AngularHarmonics.quadraticModes a s 0
+  simp only [sub_zero] at hf
+  rw [hf, polarFourierSum_quadratic, polarFourierZerothAngularKernel_eq_besselJ,
+    polarFourierFirstCosineAngularKernel_eq_besselJ, polarFourierSecondCosineAngularKernel_eq_besselJ]
+  fin_cases i <;>
+    simp [a, H, c, e, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange, Finsupp.mapRange_apply,
+      Matrix.entryLinearMap_apply, polarPauliInPlaneHarmonics, pauliSandwichInPlaneCoefficients,
+      ← pow_two, hm, Matrix.add_apply, Matrix.smul_apply, sigmaX, sigmaY, sigmaZ] <;> ring
+
+/-- Both Cartesian source currents at fixed signed radius, including their first and
+second angular harmonics. The two limits are ordered at fixed metallic cutoff. -/
+theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
+    (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hmetal : |m| < E)
+    (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let p := √((E ^ 2 - m ^ 2) / v ^ 2)
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) •
+      finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
+        i v m E q.2 q.1 ℏ P r) (l.curry l)
+      (𝓝 (onShellRadialCurrent m E (v * p) (p * r / ℏ) i)) := by
+  intro p l
+  let b := v * p
+  let s := p * r / ℏ
+  let N := polarPauliMatrix E b m
+  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
+  have ha : 0 < E ^ 2 - m ^ 2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]
+  have hb : b ^ 2 = E ^ 2 - m ^ 2 := by
+    rw [show b = v * p from rfl, mul_pow, Real.sq_sqrt (div_nonneg ha.le (sq_nonneg v)),
+      mul_div_cancel₀ _ (pow_ne_zero 2 hv)]
+  have hc : ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
+      (1 - κ)⁻¹) * ((2 * Real.pi : ℝ) : ℂ) = ((E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2)⁻¹ := by
+    have hE := (abs_nonneg m).trans_lt hmetal
+    have hd : 1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E =
+        (E ^ 2 + 3 * m ^ 2) / (2 * (E ^ 2 + m ^ 2)) := by
+      unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+      field_simp
+      ring
+    unfold κ
+    rw [← Complex.ofReal_one, ← Complex.ofReal_sub, hd]
+    norm_cast
+    field_simp
+  apply tendsto_pi_nhds.mpr
+  intro j
+  apply tendsto_pi_nhds.mpr
+  intro k
+  have ht := tendsto_weightedFourier_current_onShell_ordered v m E ℏ P i j k .advanced
+    (polarPoint2D r 0) hv hh hP hmetal hcut
+  dsimp only at ht
+  have hn (θ : ℝ) : (E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ +
+      (((v * p * Real.cos θ : ℝ) : ℂ) • sigmaX + ((v * p * Real.sin θ : ℝ) : ℂ) • sigmaY) =
+      N θ := by
+    simp only [N, polarPauliMatrix, b, sigmaX, sigmaY, sigmaZ, Complex.ofReal_mul]
+    module
+  have hph (θ : ℝ) : Complex.exp (Complex.I *
+      ((dotProduct (polarPoint2D p θ) (polarPoint2D r 0) / ℏ : ℝ) : ℂ)) =
+      polarFourierRadialPhase s θ := by
+    rw [dotProduct_polarPoint2D, sub_zero, polarFourierRadialPhase, mul_div_right_comm]
+  change Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) *
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock i v m E q.2 q.1 ℏ P r j k)
+    _ (𝓝 (onShellRadialCurrent m E b s i j k))
+  simp_rw [← finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq]
+  have heq (θ : ℝ) : polarFourierRadialPhase s θ *
+      (N θ * ((1 - κ)⁻¹ • inPlanePauli i) * N θ) j k =
+      (1 - κ)⁻¹ * (polarFourierRadialPhase s θ * (N θ * inPlanePauli i * N θ) j k) := by
+    rw [mul_smul_comm, smul_mul_assoc, Matrix.smul_apply, smul_eq_mul, mul_left_comm]
+  simp only [show √((E ^ 2 - m ^ 2) / v ^ 2) = p from rfl,
+    show (↑(continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E) : ℂ) =
+      κ from rfl] at ht
+  simp_rw [hph, hn, heq] at ht
+  rw [intervalIntegral.integral_const_mul, shell_sandwich m E b s i j k hb,
+    ← mul_assoc, ← mul_assoc, hc] at ht
+  convert ht using 2
+  · congr 1
+  unfold onShellRadialCurrent
+  split <;> simp [Matrix.smul_apply, Matrix.add_apply] <;> ring
+
+end
+end QuantumTheory.Models.MassiveDirac

@@ -3,6 +3,8 @@ import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBorn
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderProjection
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossed
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedBenchmark
+import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit
+import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianWhiteNoise
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossing
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossingMechanismClassification
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.CleanBastin
@@ -15,8 +17,9 @@ set_option linter.style.header false
 
 Physical Hall tensor projection, intrinsic and clean Bastin responses, and fixed-cutoff
 Born-Dyson non-crossing Hall limits with intrinsic, side-jump and non-crossing skew classification.
-The regulated Gaussian crossed `X/Ψ` conductivity is a distinct contribution; its normalization
-uses the momentum measures already included in the Fourier blocks. No crossed limit or complete
-Gaussian-disorder skew value follows from the non-crossing result. `GaussianCrossedBenchmark`
-checks the white-noise target separately from the regulated conductivity.
+The regulated Gaussian crossed conductivity carries the momentum measures
+inside its Fourier blocks. `GaussianCrossedLimit` evaluates X and Ψ with
+external width, disorder, momentum cutoff and radius removed in that order.
+`GaussianWhiteNoise` combines them with the non-crossing tensor and proves
+the same response with both full ladder vertices in mixed A–R and R–A order.
 -/

@@ -66,13 +66,10 @@ theorem integral_besselJ_one_sq_div (a b : ℝ) :
   rw [intervalIntegral.integral_const_mul] at hftc
   linear_combination -hftc / 2
 
-/-- The squared sum of the first two Bessel functions decays at infinity
-by the radial first-order system and its Lyapunov bound. -/
-theorem besselJ_zero_sq_add_one_sq_tendsto_zero :
-    Filter.Tendsto (fun r : ℝ =>
-      Complex.besselJ 0 (r : ℂ) ^ 2 +
-        Complex.besselJ 1 (r : ℂ) ^ 2)
-      Filter.atTop (nhds (0 : ℂ)) := by
+/-- Uniform inverse-radius bound for the two real Bessel harmonics. -/
+theorem exists_besselJ_energy_bound :
+    ∃ K : ℝ, ∀ r : ℝ, 2 ≤ r → ‖Complex.besselJ 0 (r : ℂ)‖ ^ 2 +
+      ‖Complex.besselJ 1 (r : ℂ)‖ ^ 2 ≤ K / r := by
   let X : ℝ → ℝ := fun r => (Complex.besselJ 0 (r : ℂ)).re
   let Y : ℝ → ℝ := fun r => (Complex.besselJ 1 (r : ℂ)).re
   have hXc (r : ℝ) : (X r : ℂ) = Complex.besselJ 0 (r : ℂ) := by
@@ -103,21 +100,29 @@ theorem besselJ_zero_sq_add_one_sq_tendsto_zero :
       simp
     simpa [Complex.reCLM, ContinuousLinearMap.toSpanSingleton,
       ContinuousLinearMap.compSL] using hre
-  have henergy : Filter.Tendsto (fun r : ℝ => X r ^ 2 + Y r ^ 2)
-      Filter.atTop (nhds 0) := by
-    apply RadialODE.energy_tendsto_zero_of_firstOrderSystem X Y
-    · intro r _
-      exact hX r
-    · intro r hr
-      exact hY r (by linarith)
-  have hcast : Filter.Tendsto (fun r : ℝ =>
-      ((X r ^ 2 + Y r ^ 2 : ℝ) : ℂ)) Filter.atTop (nhds (0 : ℂ)) := by
-    simpa only [Function.comp_def, Complex.ofReal_zero] using
-      (Complex.continuous_ofReal.tendsto 0).comp henergy
-  apply hcast.congr'
-  exact Filter.Eventually.of_forall fun r => by
-    push_cast
-    rw [hXc r, hYc r]
+  obtain ⟨K, hK⟩ := RadialODE.exists_energy_bound_of_firstOrderSystem X Y
+    (fun r _ => hX r) (fun r hr => hY r (by linarith))
+  refine ⟨K, fun r hr => ?_⟩
+  rw [← hXc r, ← hYc r, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
+    sq_abs, sq_abs]
+  exact hK r hr
+
+/-- The squared sum of the first two Bessel functions decays at infinity
+by the radial first-order system and its Lyapunov bound. -/
+theorem besselJ_zero_sq_add_one_sq_tendsto_zero :
+    Filter.Tendsto (fun r : ℝ =>
+      Complex.besselJ 0 (r : ℂ) ^ 2 +
+        Complex.besselJ 1 (r : ℂ) ^ 2)
+      Filter.atTop (nhds (0 : ℂ)) := by
+  obtain ⟨K, hK⟩ := exists_besselJ_energy_bound
+  apply tendsto_zero_iff_norm_tendsto_zero.mpr
+  refine squeeze_zero' (Filter.Eventually.of_forall fun _ => norm_nonneg _) ?_
+    ((Filter.tendsto_id : Filter.Tendsto (fun r : ℝ => r)
+      Filter.atTop Filter.atTop).const_div_atTop K)
+  filter_upwards [Filter.eventually_ge_atTop (2 : ℝ)] with r hr
+  apply (norm_add_le _ _).trans
+  rw [norm_pow, norm_pow]
+  exact hK r hr
 
 /-- The large-cutoff limit of the finite-interval first-order Bessel radial
 moment is exactly one half. The result is stated as a limit of finite

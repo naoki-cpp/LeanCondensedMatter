@@ -17,7 +17,7 @@ open AngularHarmonics BesselHypergeometric Filter MeasureTheory
 open scoped Topology
 noncomputable section
 
-private theorem tendsto_besselJ_nat (n : ℕ) :
+theorem tendsto_besselJ_nat (n : ℕ) :
     Tendsto (fun z : ℝ => Complex.besselJ n z) atTop (𝓝 0) := by
   let J (n : ℕ) (z : ℝ) := (Complex.besselJ n z).re
   have hc (n : ℕ) (z : ℝ) : (J n z : ℂ) = Complex.besselJ n z := besselJ_nat_ofReal_re n z

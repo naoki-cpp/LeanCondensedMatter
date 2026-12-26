@@ -152,14 +152,15 @@ weak-disorder Hall coefficient separately, including crossed diagrams.
   ladder vertices are approximations, not consequences of the average.
 - **Gaussian white noise.** At nonzero broadening, nonnegative disorder
   strength and nonnegative momentum cutoff, the [X and Ψ diagrams](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossed.lean)
-  reduce to radial integrals for positive ℏ. For `ε_F > |m| > 0`, combine the
-  moving-shell and tail estimates for the traceless second harmonic of the
-  dressed current. Justify the Fourier–Bessel reduction of all channels, including
-  ultraviolet subtraction and the order of broadening, weak-disorder,
-  radial and cutoff limits. From these diagrams, not the reference integral
-  alone, derive [the X correction and Ψ cancellation](https://arxiv.org/pdf/1504.03658#page=5).
-  Adding the non-crossing term should give
-  `σₓᵧ = −(8e²/h) ε_F m³/(ε_F² + 3m²)²` at leading order.
+  reduce to radial integrals for positive ℏ. The [on-shell currents](../../LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/OnShell.lean)
+  retain the second harmonic in both sources. For `ε_F > |m|`, the
+  [physical crossed limits](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossedLimit.lean)
+  give `σₓᵧ^X = (4e²/h) ε_F m (ε_F²−m²)/(ε_F²+3m²)²` and `σₓᵧ^Ψ = 0`.
+  The limits first remove the external width and then send disorder to zero
+  at fixed cutoffs. The momentum cutoff goes to infinity before the radius.
+  [Adding the non-crossing Hall projection](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianWhiteNoise.lean)
+  yields `σₓᵧ = −(8e²/h) ε_F m³/(ε_F²+3m²)²`, including for the full local
+  ladder in mixed source order. The result assumes nonzero velocity and positive ℏ.
 
 ## Anomalous Hall scaling
 

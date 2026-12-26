@@ -408,7 +408,13 @@ Check that swapping the axes flips both signs on a lattice model with
   identifies the disorder-weighted diagonal current at fixed displacement with
   the phase-weighted clean on-shell Pauli sandwich. The shell mass
   `1/[2(E²+m²)]` and the limiting diagonal vertex factor are included. The same
-  limit holds in both sandwich orders.
+  limit holds in both sandwich orders. On the radial axis, set
+  `p_F = √((E²−m²)/v²)`, `s = p_F r/ℏ`, and `D = E²+3m²`.
+  The [two on-shell currents](../../LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/OnShell.lean)
+  have longitudinal and transverse Pauli coefficients
+  `(v p_F)² (J₀(s)−J₂(s))/D` and `(v p_F)² (J₀(s)+J₂(s))/D`.
+  The traceless second harmonic therefore contributes at leading order.
+  Each disorder correlator supplies the weight for one current.
 
   [`tendsto_integral_univ_weightedCrossedOrientationError` and
   `tendsto_integral_univ_weightedCrossedDressingError`](../../LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/OrientationTail.lean)
@@ -419,13 +425,32 @@ Check that swapping the axes flips both signs on a lattice model with
   then taking weak disorder. The diagonal-current exterior bound and
   disorder-weighted Green L² bounds control the tails of those differences.
 
-  The [X moment and Ψ annulus primitive](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossedBenchmark.lean)
-  verify the separate Ado reference benchmark with independent Ψ endpoint data.
-  Removing the momentum cutoff and evaluating the **surviving** physical X and Ψ
-  integrals, including justifying their reduction to the reference Bessel
-  expressions, remain [#1269](https://github.com/naoki-cpp/LeanCondensedMatter/issues/1269).
-  Neither the fixed-regulator torus limit nor the above error limits identify
-  that continuum result with a fixed finite-system DC value.
+  [The ordered X conductivity](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossedLimit.lean)
+  is `(4e²/h) E m (E²−m²)/(E²+3m²)²` for `|m| < E`, nonzero velocity and positive ℏ.
+  The limits remove external broadening, disorder, momentum cutoff and
+  displacement radius in that order. At fixed momentum cutoff the logarithmic
+  subtraction cancels in the retarded/advanced minor. A finite Hankel
+  projection gives its cutoff dependence before integration over radius.
+  For each fixed momentum cutoff above the shell, the real Born
+  renormalization is proportional to the disorder strength with a finite
+  logarithmic coefficient. It tends to zero before removing the cutoff,
+  so the shell parameters in the answer are the clean ones. No fixed-disorder
+  ultraviolet limit or exchange of the two cutoffs is used.
+
+  For Ψ the real part of the retarded moment survives. The
+  [subtracted radial moment](../../LeanCondensedMatter/Models/MassiveDirac/Disorder/Propagator/BornDyson/RealSpace/ShellFinitePart.lean)
+  fixes both the principal value and the imaginary jump. The
+  [mixed Bessel moment](../../LeanCondensedMatter/Math/Analysis/SpecialFunctions/Bessel/MixedMoment.lean)
+  splits into a boundary term and a cutoff error. Integration by parts removes
+  the error at fixed radius. A centered difference near the pole and a uniform
+  estimate away from it give the [zero boundary limit](../../LeanCondensedMatter/Math/Analysis/SpecialFunctions/Bessel/MixedEndpoint.lean).
+  This proves `σₓᵧ^Ψ = 0` without prescribing Neumann endpoint data.
+
+  [The Gaussian white-noise Hall response](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianWhiteNoise.lean)
+  combines the regulated Born–ladder tensor with both crossed traces to obtain
+  `−(8e²/h) E m³/(E²+3m²)²`. The fixed-disk error theorems give the same result
+  with the full ladder in A–R order for x and R–A for y.
+  The ordered continuum result makes no identification with a fixed finite-system DC value.
 
 ## Collision and relaxation-time boundary
 
@@ -505,6 +530,6 @@ alone does not give this for the exact disordered system.
 - **R052 — kinetic bridge:** In an isotropic metal test `σ = e² ν_F D`
   with the [shell density of states](#collision-and-relaxation-time-boundary)
   and the diffusion coefficient from the same charge mode.
-- Match the regulated crossed diagrams to the reference integrals and separate
+- Evaluate the regulated Ψ diagram and separate
   skew scattering from side jump. For weak localization, construct the
   time-reversed scattering channel (Cooperon) separately.

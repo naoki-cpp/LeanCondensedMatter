@@ -202,9 +202,10 @@ area `a` yields the single per-separation weight `g² a`.
 This is a topology comparison, not identification of either perturbation
 parameter or of the strict step with the finite-temperature occupation. See the
 [transport roadmap](transport.md#proved-model-specific-checkpoints) for
-the subsequent regulator and spatial limits. Evaluating the physical leading
-metallic all-space X and Ψ integrals is tracked by
-[#1269](https://github.com/naoki-cpp/LeanCondensedMatter/issues/1269).
+the subsequent regulator and spatial limits. The
+[white-noise conductivity](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianWhiteNoise.lean)
+uses the mixed source order with both local vertices dressed and takes the
+displacement radius to infinity after the momentum cutoff.
 
 ## Statistics-independent moment boundary
 
