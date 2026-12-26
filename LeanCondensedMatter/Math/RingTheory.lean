@@ -1,3 +1,6 @@
+import LeanCondensedMatter.Math.RingTheory.HarmonicPolynomial
+import LeanCondensedMatter.Math.RingTheory.HarmonicQuadratic
+import LeanCondensedMatter.Math.RingTheory.HarmonicRotation
 import LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian
 import LeanCondensedMatter.Math.RingTheory.Idempotents.Involution
 import LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum

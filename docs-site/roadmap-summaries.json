@@ -1,5 +1,5 @@
 {
-  "R001": "Construct the five d orbitals as harmonic quadratics, then derive the angular momentum on the cubic triplet. The three-dimensional Cartesian rotation law alone does not identify this subspace.",
+  "R001": "Use the harmonic quadratic realization of the d shell to derive the angular momentum on the cubic triplet. The three-dimensional Cartesian rotation law alone does not identify this subspace.",
   "R002": "States are positive trace-class operators of trace one on a complex Hilbert space. Observables are bounded self-adjoint operators. The postulates assign probability Tr(ρ P(B)) to a measurable…",
   "R003": "Section 2.5, pp. 46–50, (2.71)–(2.92). The zero-field ring counts each nearest-neighbor bond once. For \\(N\\ge3\\), real \\(J\\) and \\(\\hbar\\ne0\\), hamiltonian_eq_spinSum relates the spin product to…",
   "R004": "Equilibrium. Derive the thermal magnetization change for gapped magnons. Check the zero-mode divergence separately from the many-magnon approximation.",
