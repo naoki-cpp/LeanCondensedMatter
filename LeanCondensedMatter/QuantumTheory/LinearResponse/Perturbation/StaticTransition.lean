@@ -90,7 +90,7 @@ theorem tendsto_staticTransitionWeight_div_sq_zero_of_eigenvectors
     system initial final energyInitial energyFinal hinitial hfinal V time]
   exact tendsto_timeDependentTransitionWeight_div_sq_zero_of_bound
     (freePropagatorGroup system) system.hbar initial final horthogonal
-    (norm_nonneg V) hbound ⟨htime, le_rfl⟩
+    hbound ⟨htime, le_rfl⟩
 
 end
 end QuantumTheory.LinearResponse

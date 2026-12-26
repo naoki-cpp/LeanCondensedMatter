@@ -71,7 +71,7 @@ theorem perturbedDensityOperator_zero_coupling
 variation `K_V ρ₀ + ρ₀ K_V†`. -/
 theorem hasDerivAt_perturbedDensityOperator_zero_of_bound
     (ρ : DensityOperator H)
-    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ} (hM : 0 ≤ M)
+    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
     (hV : ∀ s ∈ Set.Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Set.Icc (0 : ℝ) β) :
@@ -79,7 +79,7 @@ theorem hasDerivAt_perturbedDensityOperator_zero_of_bound
       (fun lam : ℝ => perturbedDensityOperator U hbar ρ V lam t)
       (densityOperatorFirstVariation U hbar ρ V t)
       0 := by
-  have hU := hasDerivAt_timeDependentInteractionPropagator_zero_of_bound U hbar hM hV ht
+  have hU := hasDerivAt_timeDependentInteractionPropagator_zero_of_bound U hbar hV ht
   simpa [perturbedDensityOperator, densityOperatorFirstVariation,
     ContinuousLinearMap.adjointConjugate] using
       ContinuousLinearMap.hasDerivAt_adjointConjugate hU (hasDerivAt_const (x := (0 : ℝ)) ρ.op)

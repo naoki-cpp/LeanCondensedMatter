@@ -135,7 +135,7 @@ propagator, before imposing Hermiticity of the perturbation. -/
 theorem hasDerivAt_timeDependentPerturbedObservable_zero_of_bound
     {V : ℝ → (H →L[ℂ] H)} {A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H}
     (hA : HasDerivAt A A' 0)
-    {β M t : ℝ} (hM : 0 ≤ M)
+    {β M t : ℝ}
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β) :
@@ -150,7 +150,7 @@ theorem hasDerivAt_timeDependentPerturbedObservable_zero_of_bound
       (fun lam : ℝ => timeDependentInteractionPropagator U hbar V lam t)
       (timeDependentPropagatorFirstVariation U hbar V t)
       0 :=
-    hasDerivAt_timeDependentInteractionPropagator_zero_of_bound U hbar hM hV ht
+    hasDerivAt_timeDependentInteractionPropagator_zero_of_bound U hbar hV ht
   have hAi : HasDerivAt (fun lam => heisenbergEvolution U t (A lam))
       (heisenbergEvolution U t A') 0 := by
     simpa only [Unitary.conjStarAlgAut_star_apply] using
@@ -172,7 +172,7 @@ theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bou
     (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
     (hVself : ∀ᵐ s ∂MeasureTheory.volume, s ∈ Ioc 0 t → IsSelfAdjoint (V s))
-    {A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H} (hA : HasDerivAt A A' 0) (hM : 0 ≤ M)
+    {A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H} (hA : HasDerivAt A A' 0)
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β) :
@@ -185,7 +185,7 @@ theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bou
         expectation (heisenbergEvolution U t A'))
       0 := by
   have h := (expectation.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0
-    (hasDerivAt_timeDependentPerturbedObservable_zero_of_bound U hbar hA hM hV ht)
+    (hasDerivAt_timeDependentPerturbedObservable_zero_of_bound U hbar hA hV ht)
   -- The restricted scalar action and the ambient real module instance need not
   -- be definitionally equal in HasDerivAt; compare their difference quotients.
   rw [hasDerivAt_iff_tendsto]
@@ -224,7 +224,7 @@ theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bou
     (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
     (hVself : ∀ᵐ s ∂MeasureTheory.volume, s ∈ Ioc 0 t → IsSelfAdjoint (V s))
-    {A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H} (hA : HasDerivAt A A' 0) (hM : 0 ≤ M)
+    {A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H} (hA : HasDerivAt A A' 0)
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β)
@@ -242,7 +242,7 @@ theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bou
       0 := by
   have h :=
     hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint
-      U hbar expectation hVself hA hM hV ht
+      U hbar expectation hVself hA hV ht
   rw [expectation_commutator_firstVariation_eq_integral
     U hbar expectation V (A 0) t hInt] at h
   exact h

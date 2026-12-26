@@ -8,7 +8,6 @@ import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 import Mathlib.Logic.Function.Iterate
-import Mathlib.Topology.Order.ProjIcc
 
 set_option linter.style.header false
 
@@ -196,53 +195,6 @@ namespace Dyson
 
 open Set
 
-variable {A : Type*} [NormedRing A]
-
-/-- Quantitative hypotheses for a bounded Dyson interaction on `[0, β]`.
-
-The weak identity estimate `‖1‖ ≤ 1` is stored explicitly rather than requiring `NormOneClass`. -/
-structure BoundedInteraction (V : ℝ → A) (β M : ℝ) : Prop where
-  norm_one_le : ‖(1 : A)‖ ≤ 1
-  bound_nonneg : 0 ≤ M
-  interaction_norm_le : ∀ t ∈ Icc (0 : ℝ) β, ‖V t‖ ≤ M
-
-/-- A bounded Dyson interaction together with the global continuity used by the Volterra theory. -/
-structure ContinuousBoundedInteraction (V : ℝ → A) (β M : ℝ) : Prop
-    extends BoundedInteraction V β M where
-  interaction_continuous : Continuous V
-
-/-- A continuous interaction on a nonnegative compact interval admits a uniform nonnegative bound.
-
-The weak identity estimate is supplied explicitly so this does not require a stronger norm
-typeclass. -/
-theorem exists_continuousBoundedInteraction (V : ℝ → A) {β : ℝ}
-    (hβ : 0 ≤ β) (hV : Continuous V) (hOne : ‖(1 : A)‖ ≤ 1) :
-    ∃ M : ℝ, ContinuousBoundedInteraction V β M := by
-  have hcont : Continuous (fun t : ℝ => ‖V t‖) := continuous_norm.comp hV
-  obtain ⟨tmax, htmax, hmax⟩ :=
-    isCompact_Icc.exists_isMaxOn (nonempty_Icc.2 hβ) hcont.continuousOn
-  exact ⟨‖V tmax‖,
-    { toBoundedInteraction :=
-        { norm_one_le := hOne
-          bound_nonneg := norm_nonneg _
-          interaction_norm_le := fun t ht => hmax ht }
-      interaction_continuous := hV }⟩
-
-/-- Extend a norm-continuous interaction by its endpoint values for use in the global Volterra
-theory. No values of the original interaction outside the interval are constrained. -/
-theorem exists_continuousBoundedInteraction_extension {V : ℝ → A} {t : ℝ}
-    (ht : 0 ≤ t) (hV : ContinuousOn V (Icc 0 t)) (hOne : ‖(1 : A)‖ ≤ 1) :
-    ∃ W M, EqOn V W (Icc 0 t) ∧ ContinuousBoundedInteraction W t M := by
-  obtain ⟨M, hM⟩ := exists_continuousBoundedInteraction _ ht
-    (Continuous.Icc_extend' (h := ht) (continuousOn_iff_continuous_domRestrict.mp hV)) hOne
-  exact ⟨_, M, fun _ hs => (IccExtend_of_mem ht ((Icc 0 t).domRestrict V) hs).symm, hM⟩
-
-end Dyson
-
-namespace Dyson
-
-open Set
-
 noncomputable section
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
@@ -250,10 +202,11 @@ variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
 /-- The canonical bounded-interaction hypotheses imply the standard factorial estimate for all
 generic Dyson coefficients on `[0, β]`. -/
 theorem norm_coeff_le_of_bound {V : ℝ → A} {β M : ℝ}
-    (h : BoundedInteraction V β M) (n : ℕ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
+    (hOne : ‖(1 : A)‖ ≤ 1)
+    (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M) (n : ℕ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
     ‖coeff V n τ‖ ≤ majorant M τ n := by
   induction n generalizing τ with
-  | zero => simpa using h.norm_one_le
+  | zero => simpa using hOne
   | succ n ih =>
       rw [coeff_succ, norm_neg]
       calc
@@ -265,8 +218,8 @@ theorem norm_coeff_le_of_bound {V : ℝ → A} {β M : ℝ}
             calc
               ‖V σ * coeff V n σ‖ ≤ ‖V σ‖ * ‖coeff V n σ‖ := norm_mul_le _ _
               _ ≤ M * majorant M σ n :=
-                mul_le_mul (h.interaction_norm_le σ hσβ) (ih hσβ)
-                  (norm_nonneg _) h.bound_nonneg
+                mul_le_mul (h σ hσβ) (ih hσβ)
+                  (norm_nonneg _) ((norm_nonneg _).trans (h σ hσβ))
           · have hcont : Continuous (fun σ : ℝ => M * majorant M σ n) := by
               unfold majorant
               fun_prop
@@ -276,14 +229,15 @@ theorem norm_coeff_le_of_bound {V : ℝ → A} {β M : ℝ}
 /-- The weighted `n`th coefficient is controlled by the factorial majorant with interaction bound
 `‖λ‖ M`. -/
 theorem norm_term_le_of_bound {V : ℝ → A} {β M : ℝ}
-    (h : BoundedInteraction V β M)
+    (hOne : ‖(1 : A)‖ ≤ 1)
+    (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
     (lam : ℂ) (n : ℕ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
     ‖term V lam τ n‖ ≤ majorant (‖lam‖ * M) τ n := by
   calc
     ‖term V lam τ n‖ = ‖lam‖ ^ n * ‖coeff V n τ‖ := by
       rw [term, norm_smul, norm_pow]
     _ ≤ ‖lam‖ ^ n * majorant M τ n :=
-      mul_le_mul_of_nonneg_left (norm_coeff_le_of_bound h n hτ)
+      mul_le_mul_of_nonneg_left (norm_coeff_le_of_bound hOne h n hτ)
         (pow_nonneg (norm_nonneg lam) n)
     _ = majorant (‖lam‖ * M) τ n := by
       simp only [majorant]
@@ -301,10 +255,26 @@ theorem continuous_coeff {V : ℝ → A} (hV : Continuous V) (n : ℕ) :
       exact (intervalIntegral.continuous_primitive
         (μ := MeasureTheory.volume) (hV.mul ih).intervalIntegrable 0).neg
 
-/-- Perturbatively weighted Dyson coefficients are continuous in time. -/
-theorem continuous_term {V : ℝ → A} (hV : Continuous V) (lam : ℂ) (n : ℕ) :
-    Continuous (fun τ => term V lam τ n) := by
-  exact continuous_const.smul (continuous_coeff hV n)
+/-- Continuity on the time interval suffices for each weighted coefficient. -/
+theorem continuousOn_term {V : ℝ → A} {β : ℝ} (hV : ContinuousOn V (Icc 0 β))
+    (lam : ℂ) (n : ℕ) :
+    ContinuousOn (fun τ => term V lam τ n) (Icc 0 β) := by
+  have hc : ContinuousOn (coeff V n) (Icc 0 β) := by
+    induction n with
+    | zero => exact continuousOn_const
+    | succ n ih =>
+      by_cases hβ : 0 ≤ β
+      · rw [show coeff V (n + 1) =
+          (fun τ => - ∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ) from funext (coeff_succ V n)]
+        have hI : IntervalIntegrable (fun t => V t * coeff V n t) MeasureTheory.volume 0 β :=
+          (hV.mul ih).intervalIntegrable_of_Icc hβ
+        have h0 : (0 : ℝ) ∈ uIcc 0 β := by
+          rw [uIcc_of_le hβ]
+          exact left_mem_Icc.mpr hβ
+        simpa only [uIcc_of_le hβ] using
+          (intervalIntegral.continuousOn_primitive_interval' hI h0).neg
+      · exact fun _ hx => (hβ (hx.1.trans hx.2)).elim
+  exact continuousOn_const.smul hc
 
 variable [CompleteSpace A]
 
@@ -341,37 +311,46 @@ theorem coeff_conj (V : ℝ → A) (hV : Continuous V) (x y : A)
 
 /-- On a bounded nonnegative interval, the generic Dyson series converges uniformly in norm. -/
 theorem hasSumUniformlyOn_evolution_of_bound {V : ℝ → A} {β M : ℝ}
-    (h : BoundedInteraction V β M) (lam : ℂ) :
+    (hOne : ‖(1 : A)‖ ≤ 1)
+    (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M) (lam : ℂ) :
     HasSumUniformlyOn
       (fun n τ => term V lam τ n)
       (fun τ => evolution V lam τ)
       (Icc (0 : ℝ) β) := by
-  have hWeighted : 0 ≤ ‖lam‖ * M := mul_nonneg (norm_nonneg lam) h.bound_nonneg
   simpa only [evolution] using
     (HasSumUniformlyOn.of_norm_le_summable
       (f := fun n τ => term V lam τ n)
       (u := majorant (‖lam‖ * M) β)
       (summable_majorant (‖lam‖ * M) β)
       (fun n τ hτ =>
-        (norm_term_le_of_bound h lam n hτ).trans
-          (majorant_mono_time hWeighted hτ.1 hτ.2 n)))
+        (norm_term_le_of_bound hOne h lam n hτ).trans
+          (majorant_mono_time
+            (mul_nonneg (norm_nonneg lam) ((norm_nonneg _).trans (h τ hτ))) hτ.1 hτ.2 n)))
 
 /-- The defining series has sum `evolution` whenever the interaction is uniformly bounded. -/
 theorem hasSum_evolution_of_bound {V : ℝ → A} {β M : ℝ}
-    (h : BoundedInteraction V β M)
+    (hOne : ‖(1 : A)‖ ≤ 1)
+    (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
     (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
     HasSum (term V lam τ) (evolution V lam τ) := by
-  exact (hasSumUniformlyOn_evolution_of_bound h lam).hasSum hτ
+  exact (hasSumUniformlyOn_evolution_of_bound hOne h lam).hasSum hτ
 
-/-- A continuous bounded interaction family has a continuous Dyson evolution on the compact
-nonnegative interval where the uniform bound is available. -/
-theorem continuousOn_evolution_of_bound {V : ℝ → A} {β M : ℝ}
-    (h : ContinuousBoundedInteraction V β M) (lam : ℂ) :
+/-- A continuous interaction is bounded on the compact time interval. -/
+theorem hasSum_evolution_of_continuousOn {V : ℝ → A} {β : ℝ}
+    (hOne : ‖(1 : A)‖ ≤ 1) (hV : ContinuousOn V (Icc 0 β))
+    (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
+    HasSum (term V lam τ) (evolution V lam τ) := by
+  obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hV
+  exact hasSum_evolution_of_bound hOne hM lam hτ
+
+/-- The Dyson evolution is continuous on the same interval as the interaction. -/
+theorem continuousOn_evolution {V : ℝ → A} {β : ℝ}
+    (hOne : ‖(1 : A)‖ ≤ 1) (hV : ContinuousOn V (Icc 0 β)) (lam : ℂ) :
     ContinuousOn (fun τ => evolution V lam τ) (Icc (0 : ℝ) β) := by
-  apply (hasSumUniformlyOn_evolution_of_bound h.toBoundedInteraction lam).tendstoUniformlyOn.continuousOn
+  obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hV
+  apply (hasSumUniformlyOn_evolution_of_bound hOne hM lam).tendstoUniformlyOn.continuousOn
   exact (Filter.Eventually.of_forall fun s =>
-    (continuous_finsetSum s fun n _ =>
-      continuous_term h.interaction_continuous lam n).continuousOn).frequently
+    continuousOn_finsetSum s fun n _ => continuousOn_term hV lam n).frequently
 
 end
 end Dyson

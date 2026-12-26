@@ -66,13 +66,6 @@ noncomputable def timeDependentPropagatorFirstVariation
   (-(Complex.I / (hbar : ℂ))) •
     ∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s
 
-private theorem timeDependentDysonBoundedInteraction
-    {V : ℝ → (H →L[ℂ] H)} {β M : ℝ} (hM : 0 ≤ M)
-    (hV : ∀ s ∈ Icc (0 : ℝ) β,
-      ‖timeDependentInteractionPerturbation U V s‖ ≤ M) :
-    Dyson.BoundedInteraction (timeDependentInteractionPerturbation U V) β M :=
-  ⟨ContinuousLinearMap.norm_id_le, hM, hV⟩
-
 @[simp]
 theorem timeDependentInteractionPropagator_zero_coupling
     (V : ℝ → (H →L[ℂ] H)) (t : ℝ) :
@@ -96,22 +89,13 @@ theorem timeDependentInteractionPropagator_eq_one_sub_integral_of_continuousOn
         ∫ s in (0 : ℝ)..t,
           timeDependentInteractionPerturbation U V s *
             timeDependentInteractionPropagator U hbar V lam s := by
-  obtain ⟨W, M, hW, hM⟩ := Dyson.exists_continuousBoundedInteraction_extension ht hVcont
-    ContinuousLinearMap.norm_id_le
-  have hU := Dyson.evolution_congr hW (timeDependentPhysicalDysonCoupling hbar lam)
-  unfold timeDependentInteractionPropagator
-  rw [hU (right_mem_Icc.mpr ht), Dyson.evolution_eq_one_sub_integral_of_bound hM
-    (right_mem_Icc.mpr ht)]
-  refine congrArg (fun x : H →L[ℂ] H => 1 - timeDependentPhysicalDysonCoupling hbar lam • x) ?_
-  apply intervalIntegral.integral_congr
-  rw [uIcc_of_le ht]
-  intro s hs
-  exact (congrArg₂ (· * ·) (hW hs) (hU hs)).symm
+  exact Dyson.evolution_eq_one_sub_integral_of_continuousOn ContinuousLinearMap.norm_id_le
+    hVcont (right_mem_Icc.mpr ht) (timeDependentPhysicalDysonCoupling hbar lam)
 
 /-- The physical interaction-picture propagator has the generic Dyson remainder bound
 after retaining degrees less than `p`. -/
 theorem norm_timeDependentInteractionPropagator_sub_partialSum_le_of_bound
-    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ} (hM : 0 ≤ M)
+    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β) (lam : ℝ) (p : ℕ) :
@@ -121,13 +105,13 @@ theorem norm_timeDependentInteractionPropagator_sub_partialSum_le_of_bound
       ∑' n : ℕ, Dyson.majorant ((|lam| / |hbar|) * M) t (n + p) := by
   simpa only [timeDependentInteractionPropagator, norm_timeDependentPhysicalDysonCoupling] using
     Dyson.norm_evolution_sub_partialSum_le_of_bound
-      (timeDependentDysonBoundedInteraction U hM hV)
+      ContinuousLinearMap.norm_id_le hV
       (timeDependentPhysicalDysonCoupling hbar lam) ht p
 
 /-- On `|λ| / |ℏ| ≤ 1`, the physical remainder beyond degrees less than `p` is of order
 `(|λ| / |ℏ|)^p`, with an explicit coupling-independent tail. -/
 theorem norm_timeDependentInteractionPropagator_sub_partialSum_le_pow_mul_of_bound
-    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ} (hM : 0 ≤ M)
+    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β) (lam : ℝ)
@@ -138,13 +122,13 @@ theorem norm_timeDependentInteractionPropagator_sub_partialSum_le_pow_mul_of_bou
       (|lam| / |hbar|) ^ p * ∑' n : ℕ, Dyson.majorant M t (n + p) := by
   simpa only [timeDependentInteractionPropagator, norm_timeDependentPhysicalDysonCoupling] using
     Dyson.norm_evolution_sub_partialSum_le_pow_mul_of_bound
-      (timeDependentDysonBoundedInteraction U hM hV)
+      ContinuousLinearMap.norm_id_le hV
       (timeDependentPhysicalDysonCoupling hbar lam)
       (by simpa only [norm_timeDependentPhysicalDysonCoupling] using hlam) ht p
 
 /-- The general interaction-picture propagator is differentiable at zero physical coupling. -/
 theorem hasDerivAt_timeDependentInteractionPropagator_zero_of_bound
-    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ} (hM : 0 ≤ M)
+    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β) :
@@ -155,7 +139,7 @@ theorem hasDerivAt_timeDependentInteractionPropagator_zero_of_bound
   simpa [timeDependentInteractionPropagator, timeDependentPhysicalDysonCoupling,
     timeDependentPropagatorFirstVariation] using
     Dyson.hasDerivAt_evolution_linear_coupling_zero_of_bound
-      (timeDependentDysonBoundedInteraction U hM hV) ht
+      ContinuousLinearMap.norm_id_le hV ht
       (Complex.I / (hbar : ℂ))
 
 
