@@ -1,12 +1,4 @@
-import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
-import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
-import LeanCondensedMatter.Math.Combinatorics.Order.Finite
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
-import LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct
-import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks
 
 set_option linter.style.header false
 
@@ -18,9 +10,7 @@ operations enumerate one-legged external vertices and uniform even-width interna
 vertices, restrict each component, and reconstruct diagrams from connected blocks.
 -/
 
-namespace Combinatorics.VertexDiagram.EvenBlocks
-
-open Combinatorics
+namespace Combinatorics
 
 section
 
@@ -44,7 +34,25 @@ private def componentLegDataEquiv {I : Type} {S : Finset Vertex}
         (Equiv.prodSubtypeFstEquivSubtypeProd.trans
           ((componentInteractionEquiv B).prodCongr (Equiv.refl Local)))
 
+/-- In any partner-closed sector, the singleton count has the parity of the
+total number of block legs. Neither the local width nor the number of blocks
+needs to be even, and the sector may contain several components. -/
+theorem PairingOn.even_card_toLeft_iff {I : Type} {S : Finset Vertex}
+    [Fintype Local] (P : PairingOn I) (legs : I ≃ External ⊕ (↥S × Local))
+    (B : Finset (External ⊕ ↥S))
+    (h : ∀ i, Sum.map id Prod.fst (legs i) ∈ B ↔ Sum.map id Prod.fst (legs (P.val i)) ∈ B) :
+    Even B.toLeft.card ↔ Even ((rightSubtypeSector B).card * Fintype.card Local) := by
+  classical
+  have hc := (P.restrictAlongEquiv _ h (componentLegDataEquiv legs B)).even_card
+  rwa [Fintype.card_sum, Fintype.card_prod, Fintype.card_coe, Fintype.card_coe, Nat.even_add] at hc
+
 end
+
+end Combinatorics
+
+namespace Combinatorics.VertexDiagram.EvenBlocks
+
+open Combinatorics
 
 variable {ExternalLabel InternalLabel : Type*} {r E N : ℕ} {S : Finset (Fin N)}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
@@ -62,12 +70,10 @@ private theorem mem_component_iff_partner
 /-- Every connected component contains an even number of external insertions. -/
 theorem externalSector_card_even :
     Even B.1.toLeft.card := by
-  classical
-  let P := d.pairing.restrictAlongEquiv _ (d.mem_component_iff_partner B)
-    (componentLegDataEquiv (FiniteIndex.singletonBlockEquiv (r := r) E S) B.1)
-  simpa only [Fintype.card_coe] using P.even_card_left (by
-    rw [Fintype.card_prod, Fintype.card_fin]
-    exact Nat.even_mul.mpr (Or.inr (even_two_mul r)))
+  apply (d.pairing.even_card_toLeft_iff (FiniteIndex.singletonBlockEquiv (r := r) E S)
+    B.1 (d.mem_component_iff_partner B)).mpr
+  rw [Fintype.card_fin]
+  exact Nat.even_mul.mpr (Or.inr (even_two_mul r))
 
 /-- The local external-sector parameter: half the number of one-legged external insertions
 carried by one connected component. -/
@@ -344,13 +350,16 @@ private theorem ComponentAssembly.vertexEquiv_vertexOfLeg (S : Finset (Fin N))
   FiniteIndex.singletonBlockFamilyVertexEquiv_vertex
     (ComponentAssembly.sourceEquiv π heven) (ComponentAssembly.interactionEquiv σ S) leg
 
-/-- Assemble the labelled diagrams using the disjoint union of their pairings
-in the canonical leg coordinates. -/
-noncomputable def ComponentAssembly.assembleDiagram
-    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
+section
+
+variable {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
     (F : ∀ B : π.parts,
       VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
-        (B.1.card / 2) N (S ∩ σ.blockSlotSet B)) :
+        (B.1.card / 2) N (S ∩ σ.blockSlotSet B))
+
+/-- Assemble the labelled diagrams using the disjoint union of their pairings
+in the canonical leg coordinates. -/
+noncomputable def ComponentAssembly.assembleDiagram :
     VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S :=
   VertexDiagram.EvenBlocks.ofData
     (fun i => (F (ComponentAssembly.sourceEquiv π heven i).1).externalLabel
@@ -361,11 +370,7 @@ noncomputable def ComponentAssembly.assembleDiagram
       (ComponentAssembly.legEquiv (r := r) π heven σ S))
 
 @[simp]
-theorem ComponentAssembly.assembleDiagram_pairing
-    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
-    (F : ∀ B : π.parts,
-      VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
-        (B.1.card / 2) N (S ∩ σ.blockSlotSet B)) :
+theorem ComponentAssembly.assembleDiagram_pairing :
     (ComponentAssembly.assembleDiagram π heven σ S F).pairing =
       (PairingOn.sigmaCongrRight fun B => (F B).pairing).transport
         (ComponentAssembly.legEquiv (r := r) π heven σ S) :=
@@ -374,10 +379,6 @@ theorem ComponentAssembly.assembleDiagram_pairing
 /-- Connected local pairings recover the prescribed full vertex partition.
 The graph argument uses the general pairing-fiber embedding directly. -/
 theorem ComponentAssembly.componentPartition_assembleDiagram
-    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
-    (F : ∀ B : π.parts,
-      VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
-        (B.1.card / 2) N (S ∩ σ.blockSlotSet B))
     (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
     (ComponentAssembly.assembleDiagram π heven σ S F).vertexGraph.componentPartition =
       Finpartition.fibers (externalBlockOwner π (fun v : ↥S => σ.owner v.1)) := by
@@ -395,10 +396,6 @@ theorem ComponentAssembly.componentPartition_assembleDiagram
 specified block labels in their canonical increasing source order. -/
 @[simp]
 theorem ComponentAssembly.assembleDiagram_externalLabel
-    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
-    (F : ∀ B : π.parts,
-      VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (S ∩ σ.blockSlotSet B))
     (B : π.parts)
     (i : Fin (2 * ((B : Finset (Fin (2 * E))).card / 2))) :
     ((ComponentAssembly.assembleDiagram π heven σ) S F).externalLabel
@@ -410,15 +407,13 @@ theorem ComponentAssembly.assembleDiagram_externalLabel
 specified block labels, at their original ambient interaction vertices. -/
 @[simp]
 theorem ComponentAssembly.assembleDiagram_vertexLabel
-    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
-    (F : ∀ B : π.parts,
-      VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (S ∩ σ.blockSlotSet B))
     (B : π.parts) (v : ↥(S ∩ σ.blockSlotSet B)) :
     ((ComponentAssembly.assembleDiagram π heven σ) S F).vertexLabel
         (((ComponentAssembly.interactionEquiv σ) S).symm ⟨B, v⟩) = (F B).vertexLabel v :=
   congrArg (fun p : Σ B : π.parts, ↥(S ∩ σ.blockSlotSet B) => (F p.1).vertexLabel p.2)
     ((ComponentAssembly.interactionEquiv σ S).apply_symm_apply ⟨B, v⟩)
+
+end
 
 /-- Independent block assembly retains labels and pairing partners. -/
 private theorem ComponentAssembly.assembleDiagram_injective

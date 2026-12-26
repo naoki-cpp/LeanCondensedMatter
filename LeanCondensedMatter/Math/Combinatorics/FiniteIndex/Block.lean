@@ -216,11 +216,6 @@ theorem evenBlockLexEquiv_strictMono (r n : ℕ) :
     rw [h]
     exact Sigma.Lex.right _ _ hl
 
-/-- Flatten a family with even local width in row-major order. -/
-def evenBlockFamily {α : Type*} (r : ℕ) {n : ℕ}
-    (f : Fin n → Fin (2 * r) → α) : Fin (2 * (r * n)) → α :=
-  fun p => f (evenBlockEquiv r n p).1 (evenBlockEquiv r n p).2
-
 /-- Flatten fixed-width blocks over a finite ordered set in increasing vertex order. -/
 noncomputable def evenBlockFinsetEquiv {α : Type*} [LinearOrder α] (r : ℕ) (S : Finset α) :
     Fin (2 * (r * S.card)) ≃ ↥S × Fin (2 * r) :=
