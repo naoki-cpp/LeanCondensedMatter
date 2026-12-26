@@ -724,7 +724,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.VertexDiagram.componentPartition_reassemble` — Reassembling connected diagrams recovers their prescribed vertex partition, not just the underlying family of pairings.
 - `Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components` — For even vertex arities, the parity of the ordered crossing count factors through the connected components independently of their shuffle.
 - `Combinatorics.VertexDiagram.pow_card_mul_vertexWeight_eq_prod_components` — This multiplicative decomposition splits both the per-vertex scalar power and the label weights over connected components.
-- `Combinatorics.VertexDiagram.restrictComponent_adj_iff` — Restriction to a component reflects as well as preserves adjacency, identifying exactly the induced incidence graph.
 - `Combinatorics.VertexDiagram.restrictComponent_isConnected` — This establishes connectivity of each restricted diagram, including a component consisting of one isolated zero-leg vertex.
 - `Combinatorics.finSumFinEquiv_map_val_le_iff` — Componentwise strictly monotone reindexings preserve and reflect finite-sum rank order even when the offsets change.
 - `Combinatorics.pairEndpointInversionCount_mod_two_eq_crossesIndicator` — Identifies geometric crossing with the parity of four comparisons for arbitrary disjoint ordered pairs, without choosing an ambient matching.
