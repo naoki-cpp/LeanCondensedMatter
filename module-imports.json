@@ -6032,6 +6032,16 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumPairing",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VacuumPairing.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Vacuum",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexDysonAmplitude.lean",
       "imports": [
@@ -6047,6 +6057,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics.lean",
       "imports": [
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumPairing",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude"
       ],
       "externalImportCount": 0
@@ -6912,6 +6923,7 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumPairing",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedFields",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion",

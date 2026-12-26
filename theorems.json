@@ -13562,6 +13562,7 @@
     "singleConsumerChain": [
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul",
+      "SecondQuantization.Common.evaluation_mixedSupportLegEquiv_eq_mul",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul",
       "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
@@ -13904,7 +13905,7 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -13964,7 +13965,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul"
+      "SecondQuantization.Common.evaluation_mixedSupportLegEquiv_eq_mul"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
@@ -13976,7 +13977,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul"
+      "SecondQuantization.Common.evaluation_mixedSupportLegEquiv_eq_mul"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -15113,6 +15114,7 @@
     "singleConsumerChain": [
       "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt",
       "Combinatorics.PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul",
+      "SecondQuantization.Common.evaluation_mixedSupportLegEquiv_eq_mul",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul",
       "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
@@ -23577,6 +23579,7 @@
       "Combinatorics.finSumFinEquiv_map_val_le_iff",
       "Combinatorics.timeOrderedLegPosition_map_strictMono",
       "Combinatorics.mixedSupportLegEquiv_strictMono",
+      "SecondQuantization.Common.evaluation_mixedSupportLegEquiv_eq_mul",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul",
       "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
@@ -24547,7 +24550,7 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -24567,7 +24570,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul"
+      "SecondQuantization.Common.evaluation_mixedSupportLegEquiv_eq_mul"
     ],
     "dependencies": [
       "Combinatorics.timeOrderedLegPosition_interaction_lt_iff",
@@ -24577,7 +24580,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul"
+      "SecondQuantization.Common.evaluation_mixedSupportLegEquiv_eq_mul"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -24708,7 +24711,7 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -24728,7 +24731,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul"
+      "SecondQuantization.Common.evaluation_mixedSupportLegEquiv_eq_mul"
     ],
     "dependencies": [
       "Combinatorics.mixedSupportLegEquiv_left",
@@ -24738,7 +24741,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul"
+      "SecondQuantization.Common.evaluation_mixedSupportLegEquiv_eq_mul"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -27815,6 +27818,7 @@
     "singleConsumerChain": [
       "Combinatorics.timeOrderedLegPosition_interaction_lt_iff",
       "Combinatorics.mixedSupportLegEquiv_inversions_mod_two",
+      "SecondQuantization.Common.evaluation_mixedSupportLegEquiv_eq_mul",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul",
       "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
@@ -222304,8 +222308,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.orderedData_weight_eq_prod_components",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul"
+      "SecondQuantization.Common.evaluation_mixedSupportLegEquiv_eq_mul",
+      "SecondQuantization.Common.orderedData_weight_eq_prod_components"
     ],
     "dependencies": [
       "SecondQuantization.Common.Statistics.zeta_sq"
@@ -222313,8 +222317,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.orderedData_weight_eq_prod_components",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul"
+      "SecondQuantization.Common.evaluation_mixedSupportLegEquiv_eq_mul",
+      "SecondQuantization.Common.orderedData_weight_eq_prod_components"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -222606,6 +222610,7 @@
       "SecondQuantization.Common.BlochDeDominicis.ExpectationPairingRecursion.bloch_de_dominicis",
       "SecondQuantization.Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq",
       "SecondQuantization.Common.ExchangeAlgebra.qCommutator_ladderOperator",
+      "SecondQuantization.Common.evaluation_mixedSupportLegEquiv_eq_mul",
       "SecondQuantization.Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue"
     ],
     "dependencies": [],
@@ -222615,9 +222620,10 @@
       "SecondQuantization.Common.BlochDeDominicis.ExpectationPairingRecursion.bloch_de_dominicis",
       "SecondQuantization.Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq",
       "SecondQuantization.Common.ExchangeAlgebra.qCommutator_ladderOperator",
+      "SecondQuantization.Common.evaluation_mixedSupportLegEquiv_eq_mul",
       "SecondQuantization.Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [],
     "definitionallyEquivalentTo": [],
     "replacementCandidates": [],
@@ -229149,6 +229155,63 @@
       "SecondQuantization.Fermionic.weightedPairedSourceDysonCoefficient_mul_partition_eq_trace"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} [inst : LinearOrder α] {r E n : ℕ} (s : SecondQuantization.Common.Statistics) (T : Finset (Fin n))\n  (externalTime : Fin (2 * E) → α) (σ : Fin n → α),\n  let L := Fin (2 * (r * T.card + E));\n  let R := Fin (2 * (r * (Finset.univ \\ T).card));\n  let A := Fin (2 * (r * n + E));\n  ∀ (left : Combinatorics.PairingOn L) (right : Combinatorics.PairingOn R) (kernel : A → A → ℂ) (leftKernel : L → L → ℂ)\n    (rightKernel : R → R → ℂ),\n    have e := Combinatorics.mixedSupportLegEquiv T externalTime σ;\n    have p := Combinatorics.PairingOn.ofSplit e left right;\n    (∀ (pr : left.NormalizedPair), kernel (e (Sum.inl (↑pr).1)) (e (Sum.inl (↑pr).2)) = leftKernel (↑pr).1 (↑pr).2) →\n      (∀ (pr : right.NormalizedPair),\n          kernel (e (Sum.inr (↑pr).1)) (e (Sum.inr (↑pr).2)) = rightKernel (↑pr).1 (↑pr).2) →\n        p.evaluation (Combinatorics.PairingOn.weight s p) kernel =\n          left.evaluation (Combinatorics.PairingOn.weight s left) leftKernel *\n            right.evaluation (Combinatorics.PairingOn.weight s right) rightKernel",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.evaluation_mixedSupportLegEquiv_eq_mul",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumPairing",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "A mixed-order vacuum split factors the weighted evaluation. The kernels only\nneed to agree on the embedded endpoints of normalized pairs.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul",
+      "Combinatorics.mixedSupportLegEquiv_inversions_mod_two",
+      "Combinatorics.mixedSupportLegEquiv_strictMono",
+      "SecondQuantization.Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq",
+      "SecondQuantization.Common.Statistics.zeta_sq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -314981,15 +315044,12 @@
       "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul",
       "Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexLabel",
       "Combinatorics.VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder",
       "Combinatorics.assembleExternalVacuum_pairingInMixedOrder",
-      "Combinatorics.mixedSupportLegEquiv_inversions_mod_two",
       "Combinatorics.mixedSupportLegEquiv_left",
       "Combinatorics.mixedSupportLegEquiv_right",
-      "Combinatorics.mixedSupportLegEquiv_strictMono",
-      "SecondQuantization.Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq",
+      "SecondQuantization.Common.evaluation_mixedSupportLegEquiv_eq_mul",
       "SecondQuantization.Fermionic.timeOrderedPairValue_map",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedVacuum_pairingInMixedOrder"
     ],
