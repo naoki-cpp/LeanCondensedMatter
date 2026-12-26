@@ -8761,7 +8761,7 @@
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet",
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet",
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
       "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
@@ -9175,7 +9175,7 @@
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
       "Combinatorics.FamilySlotShuffleTo.castTotalEquiv_orderedBlockInversionCount",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
       "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
@@ -9207,13 +9207,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -9477,7 +9477,7 @@
       "Finpartition.mem_shuffleOfIncreasingOrder_blockSlotSet",
       "Finpartition.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv",
       "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [
@@ -9489,7 +9489,7 @@
       "Finpartition.mem_shuffleOfIncreasingOrder_blockSlotSet",
       "Finpartition.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv",
       "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "compiledConsumerCount": 5,
@@ -9786,7 +9786,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet",
@@ -9795,7 +9795,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -9909,13 +9909,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_top"
+      "Finpartition.koszulSign_top"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_top"
+      "Finpartition.koszulSign_top"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -10205,7 +10205,7 @@
     "singleConsumerChain": [
       "Combinatorics.FamilySlotShuffleTo.owner_castTotalEquiv",
       "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
       "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
@@ -10354,8 +10354,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_of_blockOrder",
-      "SecondQuantization.Fermionic.externalPartitionOrderSign_eq_of_blockOrder"
+      "Finpartition.koszulSign_eq_of_even",
+      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_of_blockOrder"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_add_modEq"
@@ -10363,8 +10363,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_of_blockOrder",
-      "SecondQuantization.Fermionic.externalPartitionOrderSign_eq_of_blockOrder"
+      "Finpartition.koszulSign_eq_of_even",
+      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_of_blockOrder"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -28528,14 +28528,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "compiledConsumerCount": 2,
@@ -45695,6 +45695,274 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (R : Type u_2) [inst : Ring R] {ι : Type u_3} [inst_1 : LinearOrder ι] {S : Finset ι} (π : Finpartition S),\n  (∀ (B : ↥π.parts), Even (↑B).card) →\n    ∀ (order : ↥π.parts ≃ Fin (Fintype.card ↥π.parts)),\n      Finpartition.koszulSign R π =\n        (-1) ^ Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount π.shuffleOfIncreasingOrder order",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "Finpartition.koszulSign_eq_of_even",
+      "Finpartition.koszulSign_reindexUniv",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_nonempty_even",
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finpartition.koszulSign_eq_of_even",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "heven",
+        "index": 6,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Any enumeration computes the same sign for even blocks.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Finpartition.koszulSign_reindexUniv"
+    ],
+    "dependencies": [
+      "Combinatorics.FamilySlotShuffleTo.pow_orderedBlockInversionCount_eq_of_even_reversals"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Finpartition.koszulSign_reindexUniv"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (R : Type u_2) [inst : Ring R] {ι : Type u_3} [inst_1 : LinearOrder ι] {S : Finset ι} (ρ σ : Finpartition S),\n  ρ ≤ σ →\n    (∀ (A : ↥ρ.parts), Even (↑A).card) →\n      (∀ (A B : ↥ρ.parts), A ≠ B → (∀ x ∈ ↑A, ∀ y ∈ ↑B, x < y) ∨ ∀ x ∈ ↑A, ∀ y ∈ ↑B, y < x) →\n        Finpartition.koszulSign R σ = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finpartition.koszulSign_eq_one_of_le_of_separated",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hle",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "heven",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hsep",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Coarsenings of separated even source blocks have trivial outer Koszul\nsign, even when the coarse blocks themselves interleave. Inversions between\ntwo original blocks come in whole even-size batches.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.groupedSourceCumulant_eq_sum_connectedOver"
+    ],
+    "dependencies": [
+      "Finpartition.shuffleOfIncreasingOrder_blockInversionCount"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.groupedSourceCumulant_eq_sum_connectedOver"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (R : Type u_2) [inst : Ring R] {ι : Type u_3} [inst_1 : LinearOrder ι] {κ : Type u_4} [inst_2 : LinearOrder κ]\n  [inst_3 : Fintype κ] (S : Finset ι) (e : κ ≃o ↥S) (π : Finpartition Finset.univ),\n  (∀ (B : ↥π.parts), Even (↑B).card) →\n    Finpartition.koszulSign R π = Finpartition.koszulSign R ((Finpartition.reindexUnivEquiv S e.toEquiv) π)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finpartition.koszulSign_reindexUniv",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "heven",
+        "index": 10,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Increasing reindexing preserves the sign of an even partition.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_nonempty_even"
+    ],
+    "dependencies": [
+      "Finpartition.koszulSign_eq_of_even",
+      "Finpartition.reindexUniv_forall_part_card",
+      "Finpartition.reindexUniv_orderedBlockInversionCount"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_nonempty_even"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (R : Type u_2) [inst : Ring R] {ι : Type u_3} [inst_1 : LinearOrder ι] (S : Finset ι), Finpartition.koszulSign R ⊤ = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finpartition.koszulSign_top",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The indiscrete partition introduces no inversions.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
+      "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty",
+      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
+      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments.0.SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_no_slots"
+    ],
+    "dependencies": [
+      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
+      "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty",
+      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
+      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments.0.SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_no_slots"
+    ],
+    "compiledConsumerCount": 5,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {ι : Type u_1} {α : Type u_2} [inst : Fintype ι] [inst_1 : DecidableEq ι] (f : ι → α) (a b : ι),\n  b ∈ (Finpartition.fibers f).part a ↔ f a = f b",
     "standardAxioms": [
       "Classical.choice",
@@ -47356,10 +47624,10 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
       "Finpartition.reindexUniv_forall_part_card",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalPartitionSourceSign_reindex",
+      "Finpartition.koszulSign_reindexUniv",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_nonempty_even",
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected"
     ],
@@ -47382,7 +47650,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalPartitionSourceSign_reindex"
+      "Finpartition.koszulSign_reindexUniv"
     ],
     "dependencies": [
       "Finpartition.reindexUnivPartsEquiv_card"
@@ -47390,7 +47658,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalPartitionSourceSign_reindex"
+      "Finpartition.koszulSign_reindexUniv"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -47415,10 +47683,10 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
       "Finpartition.reindexUniv_orderedBlockInversionCount",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalPartitionSourceSign_reindex",
+      "Finpartition.koszulSign_reindexUniv",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_nonempty_even",
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected"
     ],
@@ -47440,7 +47708,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalPartitionSourceSign_reindex"
+      "Finpartition.koszulSign_reindexUniv"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_congr",
@@ -47449,7 +47717,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalPartitionSourceSign_reindex"
+      "Finpartition.koszulSign_reindexUniv"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -47781,7 +48049,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet",
@@ -47792,7 +48060,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -47843,8 +48111,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.reindexUniv_orderedBlockInversionCount",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_le_of_separated"
+      "Finpartition.koszulSign_eq_one_of_le_of_separated",
+      "Finpartition.reindexUniv_orderedBlockInversionCount"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_of_ne",
@@ -47853,8 +48121,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.reindexUniv_orderedBlockInversionCount",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_le_of_separated"
+      "Finpartition.koszulSign_eq_one_of_le_of_separated",
+      "Finpartition.reindexUniv_orderedBlockInversionCount"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -222657,11 +222925,18 @@
     "standardAxioms": [],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "SecondQuantization.Common.Statistics.zetaInt_fermion",
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": true,
     "reviewQueues": [
-      "singleConsumer"
+      "singleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -222675,13 +222950,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_le_of_separated"
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_le_of_separated"
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "compiledConsumerCount": 1,
     "axioms": [],
@@ -255532,7 +255807,7 @@
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
       "SecondQuantization.Fermionic.componentExternalOrderSign_eq_of_blockOrder",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
       "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
@@ -255555,7 +255830,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.pow_orderedBlockInversionCount_eq_of_even_reversals"
@@ -255563,7 +255838,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -257264,341 +257539,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E : ℕ} {S : Finset (Fin (2 * E))} (π : Finpartition S),\n  (∀ (B : ↥π.parts), Even (↑B).card) →\n    ∀ (order₁ order₂ : ↥π.parts ≃ Fin (Fintype.card ↥π.parts)),\n      SecondQuantization.Fermionic.externalPartitionOrderSign π order₁ =\n        SecondQuantization.Fermionic.externalPartitionOrderSign π order₂",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "SecondQuantization.Fermionic.externalPartitionOrderSign_eq_of_blockOrder",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalPartitionSourceSign_reindex",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_nonempty_even",
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
-    ],
-    "retainedRationale": "Even source blocks make the regrouping parity independent of block order on an arbitrary external subset.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.externalPartitionOrderSign_eq_of_blockOrder",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "heven",
-        "index": 3,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "For even-sized external blocks, the source regrouping sign does not\ndepend on their arbitrary order. This applies to partitions of every\nsubset, not only the full family of external insertions.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalPartitionSourceSign_reindex"
-    ],
-    "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.pow_orderedBlockInversionCount_eq_of_even_reversals"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalPartitionSourceSign_reindex"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  Combinatorics.HasNoVacuumComponent (Combinatorics.VertexDiagram.Data.vertexGraph d) →\n    ∀\n      (blockOrder :\n        ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n          Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n      SecondQuantization.Fermionic.externalPartitionSourceSign\n          ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionAlong Sum.inl) =\n        SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "Identifies the partition source sign with the physical graph sign for vacuum-free Wick diagrams by matching occupied external slots.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hVac",
-        "index": 7,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "For every vacuum-free physical Wick diagram, its source external-partition\nshuffle sign equals the sign obtained from the actual full-graph connected\ncomponents, with any chosen component order.\n\nThe proof uses the *sets of occupied ambient external slots*, rather than\ncasting between separately indexed local `Fin` types. The occupied sets agree\nby the exact connected-component/external-block equivalence, and the order\nindependence uses even external component sizes.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
-    ],
-    "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.castTotalEquiv_orderedBlockInversionCount",
-      "Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet",
-      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet",
-      "Combinatorics.vacuumFreeComponentsEquivExternalBlocks_apply",
-      "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
-      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_of_blockOrder",
-      "SimpleGraph.componentBlock_eq_iff_mem"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E : ℕ} {S : Finset (Fin (2 * E))} (ρ σ : Finpartition S),\n  ρ ≤ σ →\n    (∀ (A : ↥ρ.parts), Even (↑A).card) →\n      (∀ (A B : ↥ρ.parts), A ≠ B → (∀ x ∈ ↑A, ∀ y ∈ ↑B, x < y) ∨ ∀ x ∈ ↑A, ∀ y ∈ ↑B, y < x) →\n        SecondQuantization.Fermionic.externalPartitionSourceSign σ = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_le_of_separated",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hle",
-        "index": 4,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "heven",
-        "index": 5,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hsep",
-        "index": 6,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Coarsenings of separated even source blocks have trivial outer Koszul\nsign, even when the coarse blocks themselves interleave. Inversions between\ntwo original blocks come in whole even-size batches.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_separated",
-      "SecondQuantization.Fermionic.groupedSourceCumulant_eq_sum_connectedOver"
-    ],
-    "dependencies": [
-      "Finpartition.shuffleOfIncreasingOrder_blockInversionCount",
-      "SecondQuantization.Common.Statistics.zetaInt_fermion"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_separated",
-      "SecondQuantization.Fermionic.groupedSourceCumulant_eq_sum_connectedOver"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {E : ℕ} {S : Finset (Fin (2 * E))} (π : Finpartition S),\n  (∀ (B : ↥π.parts), Even (↑B).card) →\n    (∀ (B C : ↥π.parts), B ≠ C → (∀ x ∈ ↑B, ∀ y ∈ ↑C, x < y) ∨ ∀ x ∈ ↑B, ∀ y ∈ ↑C, y < x) →\n      SecondQuantization.Fermionic.externalPartitionSourceSign π = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "Order separation together with even block sizes forces positive source sign; interleaved even blocks need not have positive sign.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_separated",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "heven",
-        "index": 3,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hsep",
-        "index": 4,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Regrouping pairwise order-separated even blocks has trivial fermionic sign.\nEven cardinalities alone would not suffice for interleaved blocks.",
-    "directWrapperTargetModule": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign",
-    "directWrapperOf": "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_le_of_separated",
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_le_of_separated"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E : ℕ} (S : Finset (Fin (2 * E))), SecondQuantization.Fermionic.externalPartitionSourceSign ⊤ = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.externalPartitionSourceSign_top",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Grouping an external set into a single source block has trivial\nfermionic shuffle sign. This is the diagonal normalization needed for the\ntriangular source moment-to-cumulant transform.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
-      "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty",
-      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments.0.SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_no_slots"
-    ],
-    "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
-      "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty",
-      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments.0.SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_no_slots"
-    ],
-    "compiledConsumerCount": 5,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ),\n  SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times ∅ = 0",
     "standardAxioms": [
       "Classical.choice",
@@ -257804,8 +257744,8 @@
       "SecondQuantization.Fermionic.sum_signedConnectedRefinements_eq_partitionProduct_moments"
     ],
     "dependencies": [
+      "Finpartition.koszulSign_top",
       "Finpartition.weightedPartitionSum_eq_of_proper_zero",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_top",
       "SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries_empty",
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_empty",
       "SecondQuantization.Fermionic.externalSubsetSeries_eq_of_enumeration",
@@ -258096,8 +258036,8 @@
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected"
     ],
     "dependencies": [
-      "Finpartition.weightedPartitionSum_empty",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_top"
+      "Finpartition.koszulSign_top",
+      "Finpartition.weightedPartitionSum_empty"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -258332,9 +258272,9 @@
       "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries"
     ],
     "dependencies": [
+      "Finpartition.koszulSign_top",
       "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
       "Finpartition.weightedCumulantFromMoment_eq_zero_of_odd",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_top",
       "SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries_empty",
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
       "SecondQuantization.Fermionic.externalSubsetSeries_eq_zero_of_odd"
@@ -259461,7 +259401,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  (4 ≤ S.card ∧ Even S.card → 0 ≤ β) →\n    SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S =\n      Finpartition.weightedPartitionSum\n        (fun x π => PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π))\n        (SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times) S",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  (4 ≤ S.card ∧ Even S.card → 0 ≤ β) →\n    SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S =\n      Finpartition.weightedPartitionSum (fun x π => PowerSeries.C (Finpartition.koszulSign ℂ π))\n        (SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times) S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -259700,8 +259640,8 @@
       "SecondQuantization.Fermionic.connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant"
     ],
     "dependencies": [
+      "Finpartition.koszulSign_top",
       "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_top",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries"
     ],
     "crossModuleDirectWrapper": false,
@@ -260541,7 +260481,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  {S : Finset (Fin (2 * E))} (ρ : Finpartition S),\n  S ≠ ∅ →\n    (∀ (A : ↥ρ.parts), Even (↑A).card) →\n      (∀ (A B : ↥ρ.parts), A ≠ B → (∀ x ∈ ↑A, ∀ y ∈ ↑B, x < y) ∨ ∀ x ∈ ↑A, ∀ y ∈ ↑B, y < x) →\n        (4 ≤ S.card → 0 ≤ β) →\n          Finpartition.cumulantFromMoment\n              (fun C => SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times (C.sup id)) ρ.parts =\n            ∑ π,\n              if π ⊔ ρ = ⊤ then\n                PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π) *\n                  Finpartition.partitionProduct\n                    (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times) π\n              else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  {S : Finset (Fin (2 * E))} (ρ : Finpartition S),\n  S ≠ ∅ →\n    (∀ (A : ↥ρ.parts), Even (↑A).card) →\n      (∀ (A B : ↥ρ.parts), A ≠ B → (∀ x ∈ ↑A, ∀ y ∈ ↑B, x < y) ∨ ∀ x ∈ ↑A, ∀ y ∈ ↑B, y < x) →\n        (4 ≤ S.card → 0 ≤ β) →\n          Finpartition.cumulantFromMoment\n              (fun C => SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times (C.sup id)) ρ.parts =\n            ∑ π,\n              if π ⊔ ρ = ⊤ then\n                PowerSeries.C (Finpartition.koszulSign ℂ π) *\n                  Finpartition.partitionProduct\n                    (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times) π\n              else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -260603,8 +260543,8 @@
     ],
     "dependencies": [
       "Finpartition.cumulantFromMoment_eq_sum_connectedOver",
+      "Finpartition.koszulSign_eq_one_of_le_of_separated",
       "Finpartition.prod_parts_coarseningsOrderIsoBlockPartitions_symm",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_le_of_separated",
       "SecondQuantization.Fermionic.sum_signedConnectedRefinements_eq_partitionProduct_moments"
     ],
     "crossModuleDirectWrapper": false,
@@ -261512,6 +261452,74 @@
     "completedMention": true,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  Combinatorics.HasNoVacuumComponent (Combinatorics.VertexDiagram.Data.vertexGraph d) →\n    ∀\n      (blockOrder :\n        ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n          Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n      Finpartition.koszulSign ℂ ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionAlong Sum.inl) =\n        SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "retainedReaudit"
+    ],
+    "retainedRationale": "Identifies the partition source sign with the physical graph sign for vacuum-free Wick diagrams by matching occupied external slots.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hVac",
+        "index": 7,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "For every vacuum-free physical Wick diagram, its source external-partition\nshuffle sign equals the sign obtained from the actual full-graph connected\ncomponents, with any chosen component order.\n\nThe proof uses the *sets of occupied ambient external slots*, rather than\ncasting between separately indexed local `Fin` types. The occupied sets agree\nby the exact connected-component/external-block equivalence, and the order\nindependence uses even external component sizes.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+    ],
+    "dependencies": [
+      "Combinatorics.FamilySlotShuffleTo.castTotalEquiv_orderedBlockInversionCount",
+      "Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet",
+      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet",
+      "Combinatorics.vacuumFreeComponentsEquivExternalBlocks_apply",
+      "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
+      "SecondQuantization.Common.Statistics.zetaInt_fermion",
+      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_of_blockOrder",
+      "SimpleGraph.componentBlock_eq_iff_mem"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -263888,7 +263896,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        SecondQuantization.Fermionic.externalPartitionSourceSign π *\n          (PowerSeries.coeff n)\n            (∏ B,\n              SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g (Finset.restrictEvenOrder labels ↑B ⋯)\n                (Finset.restrictEvenOrder times ↑B ⋯))",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        Finpartition.koszulSign ℂ π *\n          (PowerSeries.coeff n)\n            (∏ B,\n              SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g (Finset.restrictEvenOrder labels ↑B ⋯)\n                (Finset.restrictEvenOrder times ↑B ⋯))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -264142,7 +264150,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  {S : Finset (Fin (2 * E))} (σ : Finpartition S),\n  SecondQuantization.Fermionic.externalPartitionSourceSign σ = 1 →\n    (∀ B ∈ σ.parts, 4 ≤ B.card ∧ Even B.card → 0 ≤ β) →\n      ∑ π ≤ σ,\n          PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π) *\n            Finpartition.partitionProduct\n              (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times) π =\n        Finpartition.partitionProduct (SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times) σ",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  {S : Finset (Fin (2 * E))} (σ : Finpartition S),\n  Finpartition.koszulSign ℂ σ = 1 →\n    (∀ B ∈ σ.parts, 4 ≤ B.card ∧ Even B.card → 0 ≤ β) →\n      ∑ π ≤ σ,\n          PowerSeries.C (Finpartition.koszulSign ℂ π) *\n            Finpartition.partitionProduct\n              (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times) π =\n        Finpartition.partitionProduct (SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times) σ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -265327,7 +265335,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries ε β g labels times =\n        ∑ π,\n          if heven : ∀ (B : ↥π.parts), Even (↑B).card then\n            PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π) *\n              ∏ B,\n                SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g (Finset.restrictEvenOrder labels ↑B ⋯)\n                  (Finset.restrictEvenOrder times ↑B ⋯)\n          else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries ε β g labels times =\n        ∑ π,\n          if heven : ∀ (B : ↥π.parts), Even (↑B).card then\n            PowerSeries.C (Finpartition.koszulSign ℂ π) *\n              ∏ B,\n                SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g (Finset.restrictEvenOrder labels ↑B ⋯)\n                  (Finset.restrictEvenOrder times ↑B ⋯)\n          else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -265442,7 +265450,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} {ι : Type u_2} [inst_2 : Fintype ι]\n  (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : ι → Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  {S : Finset (Fin (2 * E))} (ρ : Finpartition S) (w : ι → ℂ),\n  S ≠ ∅ →\n    (∀ (A : ↥ρ.parts), Even (↑A).card) →\n      (∀ (A B : ↥ρ.parts), A ≠ B → (∀ x ∈ ↑A, ∀ y ∈ ↑B, x < y) ∨ ∀ x ∈ ↑A, ∀ y ∈ ↑B, y < x) →\n        (4 ≤ S.card → 0 ≤ β) →\n          SecondQuantization.Fermionic.weightedGroupedSourceCumulantSeries ε β g labels times ρ w =\n            ∑ p,\n              PowerSeries.C (w p) *\n                ∑ π,\n                  if π ⊔ ρ = ⊤ then\n                    PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π) *\n                      Finpartition.partitionProduct\n                        (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g (labels p) times) π\n                  else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} {ι : Type u_2} [inst_2 : Fintype ι]\n  (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : ι → Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  {S : Finset (Fin (2 * E))} (ρ : Finpartition S) (w : ι → ℂ),\n  S ≠ ∅ →\n    (∀ (A : ↥ρ.parts), Even (↑A).card) →\n      (∀ (A B : ↥ρ.parts), A ≠ B → (∀ x ∈ ↑A, ∀ y ∈ ↑B, x < y) ∨ ∀ x ∈ ↑A, ∀ y ∈ ↑B, y < x) →\n        (4 ≤ S.card → 0 ≤ β) →\n          SecondQuantization.Fermionic.weightedGroupedSourceCumulantSeries ε β g labels times ρ w =\n            ∑ p,\n              PowerSeries.C (w p) *\n                ∑ π,\n                  if π ⊔ ρ = ⊤ then\n                    PowerSeries.C (Finpartition.koszulSign ℂ π) *\n                      Finpartition.partitionProduct\n                        (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g (labels p) times) π\n                  else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -266049,7 +266057,7 @@
     "dependents": [
       "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
       "Combinatorics.componentPartition_eq_externalBlockOwner_fibers_iff",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
       "SimpleGraph.mem_markedComponentParts",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner"
     ],
@@ -266059,7 +266067,7 @@
     "compiledConsumers": [
       "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
       "Combinatorics.componentPartition_eq_externalBlockOwner_fibers_iff",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
       "SimpleGraph.mem_markedComponentParts",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner"
     ],
@@ -314031,7 +314039,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E : ℕ} {S : Finset (Fin (2 * E))} (π : Finpartition S),\n  (-1) ^\n      Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount π.shuffleOfIncreasingOrder\n        (Fintype.equivFin ↥π.parts) =\n    PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π)",
+    "statement": "∀ {E : ℕ} {S : Finset (Fin (2 * E))} (π : Finpartition S),\n  (-1) ^\n      Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount π.shuffleOfIncreasingOrder\n        (Fintype.equivFin ↥π.parts) =\n    PowerSeries.C (Finpartition.koszulSign ℂ π)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -314081,7 +314089,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E : ℕ} {S : Finset (Fin (2 * E))} (π : Finpartition S) (κ : Finset (Fin (2 * E)) → PowerSeries ℂ),\n  π.exteriorWeight κ =\n    PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π) * Finpartition.partitionProduct κ π",
+    "statement": "∀ {E : ℕ} {S : Finset (Fin (2 * E))} (π : Finpartition S) (κ : Finset (Fin (2 * E)) → PowerSeries ℂ),\n  π.exteriorWeight κ = PowerSeries.C (Finpartition.koszulSign ℂ π) * Finpartition.partitionProduct κ π",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -314369,7 +314377,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments.0.SecondQuantization.Fermionic.selectedMoment_mul_partition"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_top",
+      "Finpartition.koszulSign_top",
       "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
     ],
     "crossModuleDirectWrapper": false,
@@ -314393,7 +314401,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n        (SecondQuantization.Common.NumberConservingVertexLabel Mode r) ((↑B).card / 2) n\n        (Finset.univ ∩ σ.blockSlotSet B)),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Preconnected) →\n    ∀ (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (externalTime : Fin (2 * E) → ℝ),\n      have d := Combinatorics.ComponentAssembly.assembleDiagram π heven σ Finset.univ F;\n      ∑ order, d.orderedDysonAmplitude ε β g externalTime order =\n        SecondQuantization.Fermionic.externalPartitionSourceSign π *\n          ∏ B,\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv\n                    (Combinatorics.standardSlotEquiv (Finset.univ ∩ σ.blockSlotSet B)))\n                  (F B))\n                ε β g (Finset.restrictEvenOrder externalTime ↑B ⋯) order",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n        (SecondQuantization.Common.NumberConservingVertexLabel Mode r) ((↑B).card / 2) n\n        (Finset.univ ∩ σ.blockSlotSet B)),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Preconnected) →\n    ∀ (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (externalTime : Fin (2 * E) → ℝ),\n      have d := Combinatorics.ComponentAssembly.assembleDiagram π heven σ Finset.univ F;\n      ∑ order, d.orderedDysonAmplitude ε β g externalTime order =\n        Finpartition.koszulSign ℂ π *\n          ∏ B,\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv\n                    (Combinatorics.standardSlotEquiv (Finset.univ ∩ σ.blockSlotSet B)))\n                  (F B))\n                ε β g (Finset.restrictEvenOrder externalTime ↑B ⋯) order",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -314454,7 +314462,7 @@
       "Combinatorics.vacuumFreeComponentsEquivExternalBlocks_apply",
       "Finset.restrictEvenOrder_eq_of_eq",
       "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq"
     ],
     "crossModuleDirectWrapper": false,
@@ -314478,7 +314486,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (times : Fin (2 * E) → ℝ),\n      (∑ τ,\n          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∑ F,\n              ∏ B,\n                if (↑(F B)).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  ∑ order,\n                    SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                      ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv\n                          (Combinatorics.standardSlotEquiv (Finset.univ ∩ τ.blockSlotSet B)))\n                        ↑(F B))\n                      ε β g (Finset.restrictEvenOrder times ↑B ⋯) order\n                else 0) =\n        ↑n.factorial *\n          (SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (times : Fin (2 * E) → ℝ),\n      (∑ τ,\n          Finpartition.koszulSign ℂ π *\n            ∑ F,\n              ∏ B,\n                if (↑(F B)).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  ∑ order,\n                    SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                      ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv\n                          (Combinatorics.standardSlotEquiv (Finset.univ ∩ τ.blockSlotSet B)))\n                        ↑(F B))\n                      ε β g (Finset.restrictEvenOrder times ↑B ⋯) order\n                else 0) =\n        ↑n.factorial *\n          (Finpartition.koszulSign ℂ π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -314548,7 +314556,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        ∑ size ∈ Finset.univ.piAntidiag n,\n          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        ∑ size ∈ Finset.univ.piAntidiag n,\n          Finpartition.koszulSign ℂ π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -314902,69 +314910,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E K : ℕ} (S : Finset (Fin (2 * E))) (e : Fin (2 * K) ≃o ↥S) (π : Finpartition Finset.univ),\n  (∀ (B : ↥π.parts), Even (↑B).card) →\n    SecondQuantization.Fermionic.externalPartitionSourceSign π =\n      SecondQuantization.Fermionic.externalPartitionSourceSign ((Finpartition.reindexUnivEquiv S e.toEquiv) π)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalPartitionSourceSign_reindex",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hEven",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Increasing relabelling preserves the Koszul sign. Even block sizes\nmake the choice of block order immaterial after transport.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_nonempty_even"
-    ],
-    "dependencies": [
-      "Finpartition.reindexUniv_forall_part_card",
-      "Finpartition.reindexUniv_orderedBlockInversionCount",
-      "SecondQuantization.Fermionic.externalPartitionOrderSign_eq_of_blockOrder"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_nonempty_even"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n      (S : Finset (Fin (2 * E))),\n      S ≠ ∅ →\n        Even S.card →\n          SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S =\n            SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries ε β g labels times S",
     "standardAxioms": [
       "Classical.choice",
@@ -315019,11 +314964,11 @@
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected"
     ],
     "dependencies": [
+      "Finpartition.koszulSign_reindexUniv",
       "Finpartition.reindexUnivPartsEquiv_card",
       "SecondQuantization.Fermionic.externalSubsetSeries_eq_of_enumeration",
       "SecondQuantization.Fermionic.externalSubsetSeries_eq_zero_of_odd",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalPartitionSourceSign_reindex"
+      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
