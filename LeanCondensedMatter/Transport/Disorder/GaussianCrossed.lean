@@ -126,7 +126,7 @@ theorem gaussianCrossedTraceKernel_rotated_sources
   ext i j : 1
   simp only [U, T, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two, Matrix.of_apply]
   fin_cases i <;> fin_cases j <;> cases diagram <;>
-    simp [gaussianCrossedTraceKernel, gaussianCrossedTraceWord, Matrix.sub_mul,
+    simp [gaussianCrossedTraceKernel, gaussianCrossedTraceWord, Matrix.sub_mul, Matrix.mul_sub,
       Matrix.mul_add, Matrix.add_mul, smul_mul_assoc, mul_smul_comm, Matrix.trace_add,
       Matrix.trace_sub, Matrix.trace_smul] <;> ring
 
