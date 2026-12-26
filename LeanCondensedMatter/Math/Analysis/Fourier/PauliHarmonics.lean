@@ -42,7 +42,7 @@ theorem integral_polarPauliOperator_inPlane_sandwich
       simp only [polarPauliOperator, inPlanePauliOperator_eq_toEuclideanCLM, ← map_mul]
       rw [polarPauliMatrix_inPlane_sandwich_eq_harmonics]
     _ = _ := by
-      rw [(H.mapRange L (map_zero L)).integral_fourierSum_quadratic, inPlanePauliOperator_eq_toEuclideanCLM]
+      rw [(H.mapRange L (map_zero L)).integral_fourierSum AngularHarmonics.zero_mem_quadraticModes, inPlanePauliOperator_eq_toEuclideanCLM]
       change (((2 * Real.pi : ℝ) : ℂ) • L (H 0)) = L _
       rw [← map_smul]
       apply congrArg L

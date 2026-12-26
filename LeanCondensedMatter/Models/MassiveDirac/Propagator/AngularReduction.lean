@@ -121,7 +121,7 @@ theorem continuumAngularGreenIntegralOfRegulator_eq
       ![yPart, 0]
   unfold continuumAngularGreenIntegralOfRegulator
   simp_rw [pauliGreenOperatorOfRegulator_polar_eq v m p _ probeEnergy regulator]
-  simpa [harmonics, Finsupp.fourierSum_quadratic, even] using harmonics.integral_fourierSum_quadratic
+  simpa [harmonics, Finsupp.fourierSum_quadratic, even] using harmonics.integral_fourierSum AngularHarmonics.zero_mem_quadraticModes
 
 end
 
