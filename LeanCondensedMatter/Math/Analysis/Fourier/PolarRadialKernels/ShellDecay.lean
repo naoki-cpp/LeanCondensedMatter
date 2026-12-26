@@ -90,7 +90,7 @@ theorem eventually_norm_shell_harmonic_integral_le
         (∀ p ∈ Set.Ioc a b,
           p * (‖(c p) 0‖ + ‖(c p).cosMode 1‖ + ‖(c p).sinMode 1‖ +
             2 * ‖(c p).cosMode 2‖ + ‖2 * (c p).sinMode 2‖) ≤ density p) →
-        ‖∫ p in a..b, (p : ℂ) * polarFourierQuadraticKernel (c p) (p * r) θ‖ ≤
+        ‖∫ p in a..b, (p : ℂ) * polarFourierSum AngularHarmonics.quadraticModes (c p) (p * r) θ‖ ≤
           ε * ∫ p in a..b, density p := by
   obtain ⟨Z, hZ⟩ := eventually_atTop.1 (eventually_small_polarFourierAngularKernels ε hε)
   filter_upwards [eventually_ge_atTop (max 0 (Z / a))] with r hr
@@ -111,10 +111,10 @@ theorem eventually_norm_shell_harmonic_integral_le
     refine (norm_sub_le _ _).trans ?_
     rw [norm_pow, norm_pow]
     linarith [pow_le_one₀ (n := 2) (norm_nonneg _) hco, pow_le_one₀ (n := 2) (norm_nonneg _) hsi]
-  have ht : ‖polarFourierQuadraticKernel (c p) (p * r) θ‖ ≤
+  have ht : ‖polarFourierSum AngularHarmonics.quadraticModes (c p) (p * r) θ‖ ≤
       ε * (‖(c p) 0‖ + ‖(c p).cosMode 1‖ + ‖(c p).sinMode 1‖ +
         2 * ‖(c p).cosMode 2‖ + ‖2 * (c p).sinMode 2‖) := by
-    unfold polarFourierQuadraticKernel
+    rw [polarFourierSum_quadratic]
     calc
       _ ≤ (‖polarFourierAngularKernel 0 (p * r)‖ * ‖(c p) 0‖ +
         ‖polarFourierAngularKernel 1 (p * r)‖ *

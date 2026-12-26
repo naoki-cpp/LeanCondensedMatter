@@ -23,7 +23,7 @@ theorem eventually_norm_polarInverseFourier_annulus_le
     (a ℏ ε : ℝ) (ha : 0 < a) (hh : 0 < ℏ) (hε : 0 < ε) :
     ∀ᶠ R : ℝ in Filter.atTop, ∀ (P θ : ℝ) (f : ℝ → ℝ → ℂ) (d : ℝ → ℝ),
       a ≤ P → Continuous (Function.uncurry f) →
-      (∃ c : ℝ → (ℤ →₀ ℂ), ∀ p t, f p t = (c p).fourier₂ t) →
+      (∃ c : ℝ → (ℤ →₀ ℂ), ∀ p t, f p t = (c p).fourierSum AngularHarmonics.quadraticModes t) →
       IntervalIntegrable (fun p => p * d p) volume a P →
       (∀ p ∈ Set.Ioc a P, ∀ t, ‖f p t‖ ≤ d p) →
       ‖finiteCutoffMomentumPolarInverseFourier ℏ P f (polarPoint2D R θ) -
@@ -40,21 +40,21 @@ theorem eventually_norm_polarInverseFourier_annulus_le
     apply Continuous.mul _ hf
     unfold polarFourierRadialPhase
     fun_prop
-  let inner (p : ℝ) := (p : ℂ) * polarFourierQuadraticKernel (c p) (p * (R/ℏ)) θ
+  let inner (p : ℝ) := (p : ℂ) * polarFourierSum AngularHarmonics.quadraticModes (c p) (p * (R/ℏ)) θ
   have he (p : ℝ) : (∫ t in (0 : ℝ)..(2 * Real.pi), g p t) = inner p := by
     dsimp only [g, inner]
-    simp only [hc, ← mul_div_assoc p R ℏ]
-    exact integral_polarFourierRadialPhase_harmonicCoefficients_shifted (c p) (p * R / ℏ) p θ
+    simp only [hc, ← mul_div_assoc p R ℏ, mul_assoc, intervalIntegral.integral_const_mul,
+      integral_polarFourierRadialPhase_fourierSum]
   have hi : Continuous inner := by
     rw [← funext he]
     exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hg 0 (2 * Real.pi)
   have hfP (b : ℝ) : finiteCutoffMomentumPolarInverseFourier ℏ b f (polarPoint2D R θ) =
       (momentumMeasurePrefactor ℏ : ℂ) * ∫ p in (0 : ℝ)..b, inner p := by
-    rw [show f = (fun p t => (c p).fourier₂ t) from funext (fun p => funext (hc p))]
+    rw [show f = (fun p t => (c p).fourierSum AngularHarmonics.quadraticModes t) from funext (fun p => funext (hc p))]
     simpa only [inner, mul_div_assoc] using
-      finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics ℏ b R θ c
+      finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics AngularHarmonics.quadraticModes ℏ b R θ c
   have h₀ := hZ (R/ℏ) ((le_div_iff₀ hh).2 hR) P θ c (fun p => 9 * (p * d p)) hP (hd.const_mul 9)
-    (fun p hp => (mul_le_mul_of_nonneg_left (AngularHarmonics.norm_sum_le_of_fourier₂ (c p) _ (fun t => hc p t ▸ hen p hp t))
+    (fun p hp => (mul_le_mul_of_nonneg_left (AngularHarmonics.norm_sum_le_of_fourierSum_quadratic (c p) _ (fun t => hc p t ▸ hen p hp t))
       (ha.trans hp.1).le).trans_eq (by ring))
   have hμ := (momentumMeasurePrefactor_pos ℏ hh.ne').le
   rw [hfP, hfP, ← mul_sub,

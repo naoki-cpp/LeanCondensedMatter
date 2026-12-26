@@ -46,7 +46,7 @@ theorem polarPauliMatrix_inPlane_sandwich_eq_harmonics
     polarPauliMatrix aL bL dL θ *
         (coefficients 0 • pauliX + coefficients 1 • pauliY) *
         polarPauliMatrix aR bR dR θ =
-      (polarPauliInPlaneHarmonics aL bL dL aR bR dR coefficients).fourier₂ θ := by
+      (polarPauliInPlaneHarmonics aL bL dL aR bR dR coefficients).fourierSum AngularHarmonics.quadraticModes θ := by
   let u := fun (b d : ℂ) i => pauliAxisComponent i (Real.cos θ * b) (Real.sin θ * b) d
   let vertex := fun i => pauliAxisComponent i (coefficients 0) (coefficients 1) 0
   have hp (a b d : ℂ) :
@@ -60,7 +60,7 @@ theorem polarPauliMatrix_inPlane_sandwich_eq_harmonics
   simp [u, vertex, pauliCross, cross_apply,
     pauliAxisComponent, dotProduct_pauliAxis,
     pauliCombination_eq_components, polarPauliInPlaneHarmonics,
-    pauliSandwichInPlaneCoefficients, Finsupp.fourier₂_eq]
+    pauliSandwichInPlaneCoefficients, Finsupp.fourierSum_quadratic]
   ring_nf
   simp [Complex.I_sq]
   module

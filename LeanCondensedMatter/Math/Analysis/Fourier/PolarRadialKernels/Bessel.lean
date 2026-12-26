@@ -359,6 +359,17 @@ theorem polarFourierAngularKernel_eq_besselJ (n : ℕ) (z : ℝ) :
     rw [pow_add, Complex.I_sq]
     linear_combination hk - (((2 * Real.pi : ℝ) : ℂ) * Complex.I ^ n * Complex.I) * hj
 
+/-- Fourier–Bessel formula for a trigonometric polynomial with signed frequencies.
+Taking s = c.support includes every nonzero coefficient. -/
+theorem integral_fourierSum_eq_sum_besselJ (s : Finset ℤ) (c : ℤ →₀ ℂ) (z angle : ℝ) :
+    (∫ θ in (0 : ℝ)..(2 * Real.pi),
+      polarFourierRadialPhase z (θ - angle) * c.fourierSum s θ) =
+      ∑ k ∈ s, ((2 * Real.pi : ℝ) : ℂ) * Complex.I ^ k.natAbs *
+        Complex.besselJ (k.natAbs : ℂ) (z : ℂ) *
+        (fourier k (angle : AddCircle (2 * Real.pi)) * c k) := by
+  rw [integral_polarFourierRadialPhase_fourierSum]
+  simp only [polarFourierSum, polarFourierAngularKernel_eq_besselJ]
+
 /-- The second harmonic carries the factor i² = −1. -/
 theorem polarFourierSecondCosineAngularKernel_eq_besselJ (z : ℝ) :
     polarFourierAngularKernel 2 z =

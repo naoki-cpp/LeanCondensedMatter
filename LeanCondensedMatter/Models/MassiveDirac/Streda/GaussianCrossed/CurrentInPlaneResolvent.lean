@@ -1558,12 +1558,12 @@ private theorem eventually_weighted_annulus_fourier_current_le
   let L p := InternalSpace.polarPauliInPlaneHarmonics
     (A t p).scalar (A t p).x (A t p).z (A t.opposite p).scalar (A t.opposite p).x (A t.opposite p).z w
   have he (p φ : ℝ) : f p φ =
-      ((L p).mapRange (Matrix.entryLinearMap ℂ ℂ i j) (map_zero (Matrix.entryLinearMap ℂ ℂ i j))).fourier₂ φ := by
+      ((L p).mapRange (Matrix.entryLinearMap ℂ ℂ i j) (map_zero (Matrix.entryLinearMap ℂ ℂ i j))).fourierSum AngularHarmonics.quadraticModes φ := by
     dsimp only [f, G]
     rw [finiteCutoffContinuumBornDysonGreenMatrix_polar_eq,
       finiteCutoffContinuumBornDysonGreenMatrix_polar_eq, ← hV, InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics]
     simp [L, A, finiteCutoffContinuumBornDysonRadialPauliData,
-      Finsupp.fourier₂_mapRange, Matrix.entryLinearMap_apply]
+      Finsupp.fourierSum_mapRange, Matrix.entryLinearMap_apply]
   have hF := hR P θ f d haP hf ⟨_, he⟩ (hkd.symm ▸ (hk.const_mul C).intervalIntegrable _ _) (by
     intro p hp φ
     have hp' : p ∈ Set.Icc 0 P := ⟨ha.le.trans hp.1.le, hp.2⟩
