@@ -238,7 +238,8 @@ theorem integral_fourierSum_mode {E : Type*} [NormedAddCommGroup E] [NormedSpace
   rw [← h]
   apply intervalIntegral.integral_congr
   intro θ _
-  rw [Finsupp.fourierSum, Finset.smul_sum, Finset.sum_image (by
+  simp only [Finsupp.fourierSum, Finset.smul_sum]
+  rw [Finset.sum_image (by
     intro i _ j _ hij
     change i - k = j - k at hij
     omega)]
