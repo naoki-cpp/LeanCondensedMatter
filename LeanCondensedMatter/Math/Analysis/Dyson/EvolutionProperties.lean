@@ -22,35 +22,23 @@ noncomputable section
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
 
-/-- The Banach-algebra exponential candidate for a constant interaction. -/
-noncomputable def constantExponential (K : A) (lam : ℂ) (τ : ℝ) : A :=
-  NormedSpace.exp (-(((τ : ℝ) • lam) • K))
-
-/-- The constant exponential candidate solves the expected interaction-picture differential
-equation. -/
-theorem hasDerivAt_constantExponential (K : A) (lam : ℂ) (τ : ℝ) :
-    HasDerivAt (constantExponential K lam)
-      (-(lam • (K * constantExponential K lam τ))) τ := by
-  change HasDerivAt
-    (fun u : ℝ => NormedSpace.exp (-(((u : ℝ) • lam) • K)))
-    (-(lam • (K * NormedSpace.exp (-(((τ : ℝ) • lam) • K))))) τ
-  simpa only [smul_neg, smul_assoc, neg_mul, smul_mul_assoc] using
-    (hasDerivAt_exp_smul_const' (-(lam • K)) τ)
-
 /-- On nonnegative time, the Dyson evolution for a constant interaction is the corresponding
 Banach-algebra exponential. -/
 theorem evolution_const_eq_exp_of_nonneg (K : A) (lam : ℂ) {τ : ℝ}
     (hτ : 0 ≤ τ) (hOne : ‖(1 : A)‖ ≤ 1) :
     evolution (fun _ : ℝ => K) lam τ =
       NormedSpace.exp (-(((τ : ℝ) • lam) • K)) := by
-  have hderiv := hasDerivAt_constantExponential K lam
+  let U := fun t : ℝ => NormedSpace.exp (-((t • lam) • K))
+  have hderiv (t : ℝ) : HasDerivAt U (-(lam • (K * U t))) t := by
+    simpa only [U, smul_neg, smul_assoc, neg_mul, smul_mul_assoc] using
+      (hasDerivAt_exp_smul_const' (-(lam • K)) t)
   have hEq := eqOn_evolution_of_volterra_of_continuousOn
-    (V := fun _ : ℝ => K) (U := constantExponential K lam)
+    (V := fun _ : ℝ => K) (U := U)
     (β := τ) hOne continuousOn_const lam
     (fun t _ => (hderiv t).continuousAt.continuousWithinAt)
     (fun t _ => eq_one_sub_integral_of_hasDerivAt
-      (V := fun _ : ℝ => K) (U := constantExponential K lam)
-      continuous_const lam (by simp [constantExponential]) hderiv t)
+      (V := fun _ : ℝ => K) (U := U)
+      continuous_const lam (by simp [U]) hderiv t)
   exact (hEq ⟨hτ, le_rfl⟩).symm
 
 end
