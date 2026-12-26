@@ -104,17 +104,17 @@ For fixed `λ ∈ ℂ` and `0 ≤ t ≤ β`, the term bound `(‖λ‖Mt)ⁿ/n!`
 
 Boundedness alone does not ensure measurability. Lean assigns zero to
 nonintegrable interval integrals.
-If `V` is continuous on `[0,β]`, compactness supplies the bound. The
 
+If `V` is continuous on `[0,β]`, compactness supplies the bound. The
 [series](../../LeanCondensedMatter/Math/Analysis/Dyson/Series.lean)
 then solves [`U(t) = I − λ ∫₀ᵗ V(s)U(s) ds`](../../LeanCondensedMatter/Math/Analysis/Dyson/Volterra.lean)
-then solves [`U(t) = I − λ ∫₀ᵗ V(s)U(s) ds`](../../LeanCondensedMatter/Math/Analysis/Dyson/Volterra.lean)
+and equals [`exp(−tλK)`](../../LeanCondensedMatter/Math/Analysis/Dyson/EvolutionProperties.lean)
 for constant `V = K`. For `β ≥ 0`, any two continuous solutions on `[0,β]`
-continuity of `V` without the estimate on `‖1‖`.
 agree. Uniqueness uses continuity of `V` alone.
 
 For the [interaction picture](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/TimeDependent.lean),
 operator-norm continuity on `[0,t]` suffices for the integral equation.
+
 ## Domain-aware and completed-space analysis
 
 **Products.** [`LinearPMap.compOnNaturalDomain`](../../LeanCondensedMatter/Math/LinearAlgebra/LinearPMap/Composition.lean)
