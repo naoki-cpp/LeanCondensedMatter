@@ -1429,6 +1429,51 @@
   },
   {
     "terminal": true,
+    "statement": "AngularHarmonics.quadraticModes.card = 5",
+    "standardAxioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.card_quadraticModes",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
     "statement": "∀ (tensor : Fin 2 → Fin 2 → ℂ) (angle : ℝ),\n  (AngularHarmonics.rotatedTensorXY tensor).fourierSum AngularHarmonics.quadraticModes angle =\n    ↑(Real.cos angle) ^ 2 * tensor 0 1 - ↑(Real.sin angle) ^ 2 * tensor 1 0 +\n      ↑(Real.cos angle) * ↑(Real.sin angle) * (tensor 0 0 - tensor 1 1)",
     "standardAxioms": [
       "Classical.choice",
@@ -1508,8 +1553,11 @@
     "directWrapperOf": null,
     "dependents": [
       "AngularHarmonics.integral_fourierSum",
+      "AngularHarmonics.integral_fourierSum_mode",
       "AngularHarmonics.intervalAverage_mul_fourier_translate",
+      "AngularHarmonics.norm_le_of_fourierSum",
       "Finsupp.fourierSum_quadratic",
+      "PolarRadialKernels.eventually_norm_shell_harmonic_integral_le",
       "PolarRadialKernels.integral_polarFourierRadialPhase_fourier",
       "PolarRadialKernels.integral_polarFourierRadialPhase_fourierSum",
       "PolarRadialKernels.polarFourierSum_quadratic",
@@ -1522,8 +1570,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "AngularHarmonics.integral_fourierSum",
+      "AngularHarmonics.integral_fourierSum_mode",
       "AngularHarmonics.intervalAverage_mul_fourier_translate",
+      "AngularHarmonics.norm_le_of_fourierSum",
       "Finsupp.fourierSum_quadratic",
+      "PolarRadialKernels.eventually_norm_shell_harmonic_integral_le",
       "PolarRadialKernels.integral_polarFourierRadialPhase_fourier",
       "PolarRadialKernels.integral_polarFourierRadialPhase_fourierSum",
       "PolarRadialKernels.polarFourierSum_quadratic",
@@ -1531,7 +1582,7 @@
       "QuantumTheory.Transport.circleCollision_harmonic",
       "QuantumTheory.Transport.circleHarmonicRate_eq_fourierCoeffOn"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 12,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2022,6 +2073,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "AngularHarmonics.integral_fourierSum_mode",
       "AngularHarmonics.intervalIntegral_weighted_fourierSum",
       "Finsupp.integral_fourierSum_quadratic"
     ],
@@ -2031,10 +2083,90 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "AngularHarmonics.integral_fourierSum_mode",
       "AngularHarmonics.intervalIntegral_weighted_fourierSum",
       "Finsupp.integral_fourierSum_quadratic"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℂ E] [CompleteSpace E] (c : ℤ →₀ E) (s : Finset ℤ)\n  {k : ℤ}, k ∈ s → ∫ (θ : ℝ) in 0..2 * Real.pi, (fourier (-k)) ↑θ • c.fourierSum s θ = (2 * Real.pi) • c k",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "AngularHarmonics.integral_fourierSum_mode",
+      "AngularHarmonics.norm_le_of_fourierSum",
+      "AngularHarmonics.norm_sum_le_of_fourierSum",
+      "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.eventually_weighted_annulus_fourier_current_le",
+      "QuantumTheory.Models.MassiveDirac.eventually_small_exterior_weightedFourier_current_ordered"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.integral_fourierSum_mode",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics.4189254715._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hk",
+        "index": 7,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Modulation shifts the selected frequency to zero, so orthogonality\nrecovers its coefficient with the full angular measure.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "AngularHarmonics.norm_le_of_fourierSum"
+    ],
+    "dependencies": [
+      "AngularHarmonics.fourier_two_pi_apply",
+      "AngularHarmonics.integral_fourierSum"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "AngularHarmonics.norm_le_of_fourierSum"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2680,7 +2812,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (c : ℤ →₀ ℂ) (M : ℝ),\n  (∀ (θ : ℝ), ‖c.fourierSum AngularHarmonics.quadraticModes θ‖ ≤ M) →\n    ‖c 0‖ + ‖c.cosMode 1‖ + ‖c.sinMode 1‖ + 2 * ‖c.cosMode 2‖ + ‖2 * c.sinMode 2‖ ≤ 9 * M",
+    "statement": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℂ E] [CompleteSpace E] (c : ℤ →₀ E) (s : Finset ℤ)\n  {M : ℝ}, (∀ (θ : ℝ), ‖c.fourierSum s θ‖ ≤ M) → ∀ {k : ℤ}, k ∈ s → ‖c k‖ ≤ M",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2688,44 +2820,125 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "AngularHarmonics.norm_sum_le_of_fourierSum_quadratic",
-      "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.eventually_weighted_annulus_fourier_current_le",
-      "QuantumTheory.Models.MassiveDirac.eventually_small_exterior_weightedFourier_current_ordered"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "AngularHarmonics.norm_sum_le_of_fourierSum_quadratic",
+    "name": "AngularHarmonics.norm_le_of_fourierSum",
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
     "hypotheses": [
       {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics.3036811386._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
         "name": "h",
-        "index": 2,
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hk",
+        "index": 9,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "A uniform bound controls the coefficients in the Cartesian expansion.\nThe factor two converts the second sine mode to its Cartesian coefficient.",
+    "docString": "Each selected Fourier coefficient is bounded by the uniform norm.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "AngularHarmonics.norm_sum_le_of_fourierSum"
+    ],
+    "dependencies": [
+      "AngularHarmonics.fourier_two_pi_apply",
+      "AngularHarmonics.integral_fourierSum_mode"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "AngularHarmonics.norm_sum_le_of_fourierSum"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℂ E] [CompleteSpace E] (c : ℤ →₀ E) (s : Finset ℤ)\n  {M : ℝ}, (∀ (θ : ℝ), ‖c.fourierSum s θ‖ ≤ M) → ∑ k ∈ s, ‖c k‖ ≤ ↑s.card * M",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.norm_sum_le_of_fourierSum",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics.1310693632._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 7,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The coefficient mass costs at most one uniform bound per frequency.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le"
     ],
     "dependencies": [
-      "Finsupp.fourierSum_quadratic"
+      "AngularHarmonics.norm_le_of_fourierSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -50772,7 +50985,6 @@
     "directWrapperOf": null,
     "dependents": [
       "AngularHarmonics.eval_rotatedTensorXY",
-      "AngularHarmonics.norm_sum_le_of_fourierSum_quadratic",
       "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
       "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
@@ -50786,14 +50998,13 @@
     "completedMention": false,
     "compiledConsumers": [
       "AngularHarmonics.eval_rotatedTensorXY",
-      "AngularHarmonics.norm_sum_le_of_fourierSum_quadratic",
       "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
       "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
       "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88231,7 +88442,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {a ε : ℝ},\n  0 < a →\n    0 < ε →\n      ∀ᶠ (r : ℝ) in Filter.atTop,\n        ∀ (b θ : ℝ) (c : ℝ → ℤ →₀ ℂ) (density : ℝ → ℝ),\n          a ≤ b →\n            IntervalIntegrable density MeasureTheory.volume a b →\n              (∀ p ∈ Set.Ioc a b,\n                  p *\n                      (‖(c p) 0‖ + ‖(c p).cosMode 1‖ + ‖(c p).sinMode 1‖ + 2 * ‖(c p).cosMode 2‖ +\n                        ‖2 * (c p).sinMode 2‖) ≤\n                    density p) →\n                ‖∫ (p : ℝ) in a..b,\n                      ↑p * PolarRadialKernels.polarFourierSum AngularHarmonics.quadraticModes (c p) (p * r) θ‖ ≤\n                  ε * ∫ (p : ℝ) in a..b, density p",
+    "statement": "∀ (s : Finset ℤ) {a ε : ℝ},\n  0 < a →\n    0 < ε →\n      ∀ᶠ (r : ℝ) in Filter.atTop,\n        ∀ (b θ : ℝ) (c : ℝ → ℤ →₀ ℂ) (density : ℝ → ℝ),\n          a ≤ b →\n            IntervalIntegrable density MeasureTheory.volume a b →\n              (∀ p ∈ Set.Ioc a b, p * ∑ k ∈ s, ‖(c p) k‖ ≤ density p) →\n                ‖∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierSum s (c p) (p * r) θ‖ ≤\n                  ε * ∫ (p : ℝ) in a..b, density p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88258,7 +88469,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "ha",
-        "index": 2,
+        "index": 3,
         "implicit": false
       },
       {
@@ -88266,7 +88477,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hε",
-        "index": 3,
+        "index": 4,
         "implicit": false
       }
     ],
@@ -88278,8 +88489,8 @@
       "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le"
     ],
     "dependencies": [
-      "PolarRadialKernels.eventually_small_polarFourierAngularKernels",
-      "PolarRadialKernels.polarFourierSum_quadratic"
+      "AngularHarmonics.fourier_two_pi_apply",
+      "PolarRadialKernels.eventually_small_polarFourierAngularKernels"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -88302,7 +88513,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (ε : ℝ),\n  0 < ε →\n    ∀ᶠ (z : ℝ) in Filter.atTop,\n      ‖PolarRadialKernels.polarFourierAngularKernel 0 z‖ < ε ∧\n        ‖PolarRadialKernels.polarFourierAngularKernel 1 z‖ < ε ∧ ‖PolarRadialKernels.polarFourierAngularKernel 2 z‖ < ε",
+    "statement": "∀ (s : Finset ℤ) (ε : ℝ),\n  0 < ε → ∀ᶠ (z : ℝ) in Filter.atTop, ∀ k ∈ s, ‖PolarRadialKernels.polarFourierAngularKernel k.natAbs z‖ < ε",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88329,12 +88540,12 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hε",
-        "index": 1,
+        "index": 2,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "All three Fourier kernels of a polar in-plane Pauli sandwich become small at once,\nwith no positive disorder width or ultraviolet assumption.",
+    "docString": "A fixed finite set of signed frequencies decays simultaneously.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -89936,7 +90147,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.eventually_norm_shell_harmonic_integral_le",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation"
@@ -89947,12 +90157,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.eventually_norm_shell_harmonic_integral_le",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -186837,7 +187046,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (a ℏ ε : ℝ),\n  0 < a →\n    0 < ℏ →\n      0 < ε →\n        ∀ᶠ (R : ℝ) in Filter.atTop,\n          ∀ (P θ : ℝ) (f : ℝ → ℝ → ℂ) (d : ℝ → ℝ),\n            a ≤ P →\n              Continuous (Function.uncurry f) →\n                (∃ c, ∀ (p t : ℝ), f p t = (c p).fourierSum AngularHarmonics.quadraticModes t) →\n                  IntervalIntegrable (fun p => p * d p) MeasureTheory.volume a P →\n                    (∀ p ∈ Set.Ioc a P, ∀ (t : ℝ), ‖f p t‖ ≤ d p) →\n                      ‖QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ P f\n                              (PolarRadialKernels.polarPoint2D R θ) -\n                            QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ a f\n                              (PolarRadialKernels.polarPoint2D R θ)‖ ≤\n                        QuantumTheory.Transport.momentumMeasurePrefactor ℏ * (ε * ∫ (p : ℝ) in a..P, p * d p)",
+    "statement": "∀ (s : Finset ℤ) (a ℏ ε : ℝ),\n  0 < a →\n    0 < ℏ →\n      0 < ε →\n        ∀ᶠ (R : ℝ) in Filter.atTop,\n          ∀ (P θ : ℝ) (f : ℝ → ℝ → ℂ) (d : ℝ → ℝ),\n            a ≤ P →\n              Continuous (Function.uncurry f) →\n                (∃ c, ∀ (p t : ℝ), f p t = (c p).fourierSum s t) →\n                  IntervalIntegrable (fun p => p * d p) MeasureTheory.volume a P →\n                    (∀ p ∈ Set.Ioc a P, ∀ (t : ℝ), ‖f p t‖ ≤ d p) →\n                      ‖QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ P f\n                              (PolarRadialKernels.polarPoint2D R θ) -\n                            QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ a f\n                              (PolarRadialKernels.polarPoint2D R θ)‖ ≤\n                        QuantumTheory.Transport.momentumMeasurePrefactor ℏ * (ε * ∫ (p : ℝ) in a..P, p * d p)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -186864,14 +187073,6 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "ha",
-        "index": 3,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hh",
         "index": 4,
         "implicit": false
       },
@@ -186879,8 +187080,16 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hε",
+        "name": "hh",
         "index": 5,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hε",
+        "index": 6,
         "implicit": false
       }
     ],
@@ -186892,7 +187101,7 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.eventually_weighted_annulus_fourier_current_le"
     ],
     "dependencies": [
-      "AngularHarmonics.norm_sum_le_of_fourierSum_quadratic",
+      "AngularHarmonics.norm_sum_le_of_fourierSum",
       "PolarRadialKernels.eventually_norm_shell_harmonic_integral_le",
       "PolarRadialKernels.integral_polarFourierRadialPhase_fourierSum",
       "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics",
