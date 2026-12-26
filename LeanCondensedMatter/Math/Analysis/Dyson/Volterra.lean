@@ -44,45 +44,29 @@ theorem eq_one_sub_integral_of_hasDerivAt {V U : ℝ → A}
     _ = 1 + (-(lam • ∫ σ in (0 : ℝ)..τ, V σ * U σ)) := by rw [← hFTC]
     _ = _ := by abel
 
-/-- The `n`th term in the Volterra integrand, including the external coupling. -/
-noncomputable def integrand (V : ℝ → A) (lam : ℂ) (n : ℕ) (σ : ℝ) : A :=
-  lam • (V σ * term V lam σ n)
-
-/-- A constant-in-time summable majorant for the Volterra integrand on `[0, β]`. -/
-noncomputable def integrandMajorant (M β : ℝ) (lam : ℂ) (n : ℕ) : ℝ :=
-  (‖lam‖ * M) * majorant (‖lam‖ * M) β n
-
 omit [CompleteSpace A] in
 /-- Uniform pointwise norm control of every generic Volterra-integrand term on `[0, β]`. -/
 theorem norm_integrand_le_of_bound {V : ℝ → A} {β M σ : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
     (hσ : σ ∈ Icc (0 : ℝ) β) (lam : ℂ) (n : ℕ) :
-    ‖integrand V lam n σ‖ ≤ integrandMajorant M β lam n := by
+    ‖lam • (V σ * term V lam σ n)‖ ≤ (‖lam‖ * M) * majorant (‖lam‖ * M) β n := by
   have hweighted : 0 ≤ ‖lam‖ * M := mul_nonneg (norm_nonneg lam) ((norm_nonneg _).trans (h σ hσ))
   have hterm : ‖term V lam σ n‖ ≤ majorant (‖lam‖ * M) β n :=
     (norm_term_le_of_bound hOne h lam n hσ).trans
       (majorant_mono_time hweighted hσ.1 hσ.2 n)
-  calc
-    ‖integrand V lam n σ‖ = ‖lam‖ * ‖V σ * term V lam σ n‖ := by
-      rw [integrand, norm_smul]
-    _ ≤ ‖lam‖ * (‖V σ‖ * ‖term V lam σ n‖) :=
-      mul_le_mul_of_nonneg_left (norm_mul_le _ _) (norm_nonneg lam)
-    _ ≤ ‖lam‖ * (M * majorant (‖lam‖ * M) β n) :=
-      mul_le_mul_of_nonneg_left
-        (mul_le_mul (h σ hσ) hterm
-          (norm_nonneg _) ((norm_nonneg _).trans (h σ hσ)))
-        (norm_nonneg lam)
-    _ = integrandMajorant M β lam n := by
-      rw [integrandMajorant]
-      ring
+  rw [norm_smul, mul_assoc]
+  exact mul_le_mul_of_nonneg_left
+    ((norm_mul_le _ _).trans
+      (mul_le_mul (h σ hσ) hterm (norm_nonneg _) ((norm_nonneg _).trans (h σ hσ))))
+    (norm_nonneg lam)
 
 /-- The generic Volterra integrand series may be exchanged with the Bochner interval integral. -/
 theorem hasSum_intervalIntegral_integrand_of_continuousOn {V : ℝ → A} {β τ : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1) (hV : ContinuousOn V (Icc 0 β))
     (hτ : τ ∈ Icc (0 : ℝ) β) (lam : ℂ) :
     HasSum
-      (fun n => ∫ σ in (0 : ℝ)..τ, integrand V lam n σ)
+      (fun n => ∫ σ in (0 : ℝ)..τ, lam • (V σ * term V lam σ n))
       (∫ σ in (0 : ℝ)..τ, lam • (V σ * evolution V lam σ)) := by
   obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hV
   have hsub : uIoc (0 : ℝ) τ ⊆ Icc 0 β := by
@@ -91,14 +75,14 @@ theorem hasSum_intervalIntegral_integrand_of_continuousOn {V : ℝ → A} {β τ
       simpa [uIcc_of_le hτ.1] using (uIoc_subset_uIcc hs)
     exact ⟨hs'.1, hs'.2.trans hτ.2⟩
   apply intervalIntegral.hasSum_integral_of_dominated_convergence
-    (bound := fun n _ => integrandMajorant M β lam n)
+    (bound := fun n _ => (‖lam‖ * M) * majorant (‖lam‖ * M) β n)
   · intro n
-    have hc : ContinuousOn (integrand V lam n) (Icc 0 β) :=
+    have hc : ContinuousOn (fun σ => lam • (V σ * term V lam σ n)) (Icc 0 β) :=
       continuousOn_const.smul (hV.mul (continuousOn_term hV lam n))
     exact (hc.mono hsub).aestronglyMeasurable measurableSet_uIoc
   · intro n
-    exact Filter.Eventually.of_forall fun σ hσ => by
-      exact norm_integrand_le_of_bound hOne hM (hsub hσ) lam n
+    exact Filter.Eventually.of_forall fun σ hσ =>
+      norm_integrand_le_of_bound hOne hM (hsub hσ) lam n
   · exact Filter.Eventually.of_forall fun _ _ =>
       (summable_majorant (‖lam‖ * M) β).mul_left (‖lam‖ * M)
   · exact intervalIntegrable_const
@@ -109,12 +93,12 @@ theorem hasSum_intervalIntegral_integrand_of_continuousOn {V : ℝ → A} {β τ
 omit [CompleteSpace A] in
 /-- Integrating the `n`th generic Volterra term gives the negative `(n+1)`st Dyson term. -/
 theorem intervalIntegral_integrand (V : ℝ → A) (τ : ℝ) (lam : ℂ) (n : ℕ) :
-    (∫ σ in (0 : ℝ)..τ, integrand V lam n σ) = - term V lam τ (n + 1) := by
-  rw [term, coeff_succ, smul_neg, neg_neg]
+    (∫ σ in (0 : ℝ)..τ, lam • (V σ * term V lam σ n)) = - term V lam τ (n + 1) := by
+  rw [term V lam τ (n + 1), coeff_succ, smul_neg, neg_neg]
   rw [← intervalIntegral.integral_smul]
   apply intervalIntegral.integral_congr
   intro σ _
-  simp [integrand, term, pow_succ', smul_smul]
+  simp [term, pow_succ', smul_smul]
 
 /-- The positive-order generic Dyson tail sums to the negative Volterra integral. -/
 theorem hasSum_tail_of_continuousOn {V : ℝ → A} {β τ : ℝ}
