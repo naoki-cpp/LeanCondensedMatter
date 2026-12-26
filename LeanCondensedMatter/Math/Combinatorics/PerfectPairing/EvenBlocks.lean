@@ -36,7 +36,8 @@ noncomputable def equivData :
     EvenBlocks r ExternalLabel InternalLabel E N S ≃
       ((Fin (2 * E) → ExternalLabel) × (↥S → InternalLabel)) ×
         Pairing (r * S.card + E) :=
-  VertexDiagram.fixedLegDataEquiv (blockLegEquiv (r := r) E S)
+  Equiv.sigmaEquivProdOfEquiv fun _ =>
+    PairingOn.transportEquiv (blockLegEquiv (r := r) E S)
 
 /-- Labels of the distinguished external vertices. -/
 def externalLabel
@@ -54,30 +55,11 @@ noncomputable def pairing
     Pairing (r * S.card + E) :=
   (equivData d).2
 
-section
-
-variable (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
-    (P : Pairing (r * S.card + E))
-
-/-- Construct the intrinsic diagram from its canonical ordered coordinates. -/
-noncomputable def ofData :
-    EvenBlocks r ExternalLabel InternalLabel E N S :=
-  equivData.symm ((a, q), P)
-
 @[simp]
-theorem ofData_externalLabel :
-    (ofData a q P).externalLabel = a := rfl
-
-@[simp]
-theorem ofData_vertexLabel :
-    (ofData a q P).vertexLabel = q := rfl
-
-@[simp]
-theorem ofData_pairing :
-    (ofData a q P).pairing = P :=
-  congrArg Prod.snd (equivData.apply_symm_apply ((a, q), P))
-
-end
+theorem pairing_equivData_symm
+    (x : ((Fin (2 * E) → ExternalLabel) × (↥S → InternalLabel)) × Pairing (r * S.card + E)) :
+    ((equivData (S := S) (r := r)).symm x).pairing = x.2 :=
+  congrArg Prod.snd ((equivData (S := S) (r := r)).apply_symm_apply x)
 
 @[ext]
 theorem ext
@@ -116,7 +98,9 @@ theorem vertexGraph_eq_ordered
       simp [blockLegEquiv, FiniteIndex.singletonIndex, FiniteIndex.blockIndex,
         FiniteIndex.singletonBlockVertex, FiniteIndex.singletonBlockSigmaEquiv]
   rw [h]
-  exact (VertexDiagram.fixedLegDataEquiv_vertexGraph (blockLegEquiv (r := r) E S) d).symm
+  ext u v
+  exact (d.2.vertexGraphTransportIso (blockLegEquiv (r := r) E S).symm
+    Sigma.fst (Sigma.fst ∘ blockLegEquiv (r := r) E S) (Equiv.refl _) (fun p => by simp)).map_rel_iff'.symm
 
 section SlotCongr
 

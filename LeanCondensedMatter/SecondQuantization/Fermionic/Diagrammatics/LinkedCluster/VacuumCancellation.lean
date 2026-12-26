@@ -42,10 +42,10 @@ pairing is transported through the canonical incident-vertex leg equivalence. -/
 noncomputable def WickDiagram.ofOrderedVacuum {k : ℕ}
     (x : VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode r => Fin (2 * r)) k) :
     WickDiagram Mode r 0 k :=
-  VertexDiagram.EvenBlocks.ofData (Fin.elim0 : Fin 0 → Common.FieldLabel Mode)
-    (fun v => x.1 v.1)
+  VertexDiagram.EvenBlocks.equivData.symm
+    (((Fin.elim0 : Fin 0 → Common.FieldLabel Mode), fun v => x.1 v.1),
     (x.2.transport ((FiniteIndex.singletonBlockUnivEquiv (r := r) 0 k).trans
-      (orderedVacuumLegEquiv r k).symm))
+      (orderedVacuumLegEquiv r k).symm)))
 
 private theorem orderedVacuum_pairingInMixedOrder {k : ℕ}
     (x : VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode r => Fin (2 * r)) k)
@@ -54,7 +54,7 @@ private theorem orderedVacuum_pairingInMixedOrder {k : ℕ}
         (Fin.elim0 : Fin 0 → ℝ) σ =
       x.2.transport (orderedVacuumMixedPositionEquiv (r := r) σ).symm := by
   simp only [WickDiagram.ofOrderedVacuum,
-    VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.ofData_pairing,
+    VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.pairing_equivData_symm,
     PairingOn.transport_trans]
   congr 1
   refine Equiv.ext fun p => ?_

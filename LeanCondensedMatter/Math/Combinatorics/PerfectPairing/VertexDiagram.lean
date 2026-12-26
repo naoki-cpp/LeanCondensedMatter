@@ -38,13 +38,6 @@ namespace VertexDiagram
 
 variable {α Label : Type*} {Leg : Label → Type*} {S : Finset α}
 
-/-- For a label-independent leg family, coordinates separate the label
-data from the pairing. -/
-def fixedLegDataEquiv {V Labels K : Type*} {L : V → Type*}
-    (e : K ≃ Σ v, L v) :
-    VertexDiagram.Data Labels (fun _ => L) ≃ Labels × PairingOn K :=
-  Equiv.sigmaEquivProdOfEquiv fun _ => PairingOn.transportEquiv e
-
 /-- Ordered vertex labels with a pairing on their dependent lexicographic legs. -/
 abbrev OrderedData (Leg : Label → Type*) (k : ℕ) :=
   Σ q : Fin k → Label, PairingOn (Lex (Σ i : Fin k, Leg (q i)))
@@ -82,15 +75,6 @@ theorem sum_orderedDataEquiv [DecidableEq α] [Fintype Label] [∀ a, Fintype (L
 noncomputable def Data.vertexGraph {V Labels : Type*} {L : Labels → V → Type*}
     (d : VertexDiagram.Data Labels L) : SimpleGraph V :=
   PairingOn.vertexGraph d.2 Sigma.fst
-
-/-- Reading a label-independent diagram in fixed coordinates preserves its
-intrinsic incidence graph. -/
-theorem fixedLegDataEquiv_vertexGraph {V Labels K : Type*} {L : V → Type*}
-    (e : K ≃ Σ v, L v) (d : VertexDiagram.Data Labels (fun _ => L)) :
-    (fixedLegDataEquiv e d).2.vertexGraph (Sigma.fst ∘ e) = d.vertexGraph := by
-  ext u v
-  exact (d.2.vertexGraphTransportIso e.symm Sigma.fst (Sigma.fst ∘ e)
-    (Equiv.refl V) (fun p => by simp)).map_rel_iff'
 
 /-- The legs incident to a grouped vertex are the dependent disjoint union
 of the original vertex legs over its fiber, with lexicographic order when
