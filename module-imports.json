@@ -353,7 +353,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.Character"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.Character",
@@ -1158,6 +1158,7 @@
         "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
         "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
         "LeanCondensedMatter.Math.Combinatorics.Order.LegOrder",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition"
@@ -2197,6 +2198,29 @@
       "externalImportCount": 4
     },
     {
+      "name": "LeanCondensedMatter.Math.RingTheory.HarmonicPolynomial",
+      "sourceFile": "LeanCondensedMatter/Math/RingTheory/HarmonicPolynomial.lean",
+      "imports": [],
+      "externalImportCount": 3
+    },
+    {
+      "name": "LeanCondensedMatter.Math.RingTheory.HarmonicQuadratic",
+      "sourceFile": "LeanCondensedMatter/Math/RingTheory/HarmonicQuadratic.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SymmetricTraceFree",
+        "LeanCondensedMatter.Math.RingTheory.HarmonicPolynomial"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Math.RingTheory.HarmonicRotation",
+      "sourceFile": "LeanCondensedMatter/Math/RingTheory/HarmonicRotation.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.RingTheory.HarmonicPolynomial"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Math.RingTheory.Idempotents.Commutator",
       "sourceFile": "LeanCondensedMatter/Math/RingTheory/Idempotents/Commutator.lean",
       "imports": [],
@@ -2271,6 +2295,9 @@
       "sourceFile": "LeanCondensedMatter/Math/RingTheory.lean",
       "imports": [
         "LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian",
+        "LeanCondensedMatter.Math.RingTheory.HarmonicPolynomial",
+        "LeanCondensedMatter.Math.RingTheory.HarmonicQuadratic",
+        "LeanCondensedMatter.Math.RingTheory.HarmonicRotation",
         "LeanCondensedMatter.Math.RingTheory.Idempotents.Commutator",
         "LeanCondensedMatter.Math.RingTheory.Idempotents.Involution",
         "LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum",
@@ -4260,25 +4287,40 @@
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/CartesianOrbital.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Calculus.InfinitesimalGenerator",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation",
-        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.LieRepresentation",
-        "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative"
+        "LeanCondensedMatter.Math.RingTheory.HarmonicQuadratic",
+        "LeanCondensedMatter.Math.RingTheory.HarmonicRotation",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.HarmonicOrbital",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.LieRepresentation"
       ],
-      "externalImportCount": 11
+      "externalImportCount": 10
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.DOrbital",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/DOrbital.lean",
       "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SymmetricTraceFree",
+        "LeanCondensedMatter.Math.RingTheory.HarmonicQuadratic",
+        "LeanCondensedMatter.Math.RingTheory.HarmonicRotation",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.HarmonicOrbital"
+      ],
+      "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.HarmonicOrbital",
+      "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/HarmonicOrbital.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation",
+        "LeanCondensedMatter.Math.RingTheory.HarmonicPolynomial",
+        "LeanCondensedMatter.Math.RingTheory.HarmonicRotation",
         "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.LieRepresentation",
@@ -4321,6 +4363,7 @@
       "imports": [
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.DOrbital",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.HarmonicOrbital",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.LieRepresentation",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
@@ -5639,9 +5682,9 @@
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion",
+        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.VertexDysonAmplitude",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation"
       ],
@@ -5719,6 +5762,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcreteExpectationRecursion",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BlochDeDominicis/ConcreteExpectationRecursion.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeFirstPair",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable",
@@ -6041,37 +6085,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumPairing",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VacuumPairing.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Vacuum",
-        "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexDysonAmplitude.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
-        "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumPairing",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/ImaginaryTime/DiagonalEvolution.lean",
       "imports": [
@@ -6226,6 +6239,18 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.VertexDysonAmplitude",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation/VertexDysonAmplitude.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
+        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation.lean",
       "imports": [
@@ -6237,7 +6262,8 @@
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponential",
-        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries"
+        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries",
+        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.VertexDysonAmplitude"
       ],
       "externalImportCount": 0
     },
@@ -6457,7 +6483,6 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Common.Algebra",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal"
@@ -6787,8 +6812,8 @@
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries",
+        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.VertexDysonAmplitude",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing"
       ],
       "externalImportCount": 0
@@ -6932,7 +6957,6 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumPairing",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedFields",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion",
@@ -7702,7 +7726,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
