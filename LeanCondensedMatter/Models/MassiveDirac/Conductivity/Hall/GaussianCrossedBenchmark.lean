@@ -154,7 +154,10 @@ theorem adoCrossedXConcreteBesselReference_tendsto_benchmark
       Complex.ofReal_one, one_mul]
   simpa only [hfactor] using
     (tendsto_integral_wronskianBesselIntegrand_one_div_pi
-      _ _ realWronskianCondition_concreteSeries).const_mul ((Real.pi : ℂ) * factor)
+      (fun r => Complex.besselJ 1 (r : ℂ) * besselY0Series (r : ℂ) -
+        Complex.besselJ 0 (r : ℂ) * besselY1Series (r : ℂ))
+      (fun r hr => besselY0Y1Series_wronskian (r : ℂ) (by exact_mod_cast hr.ne'))).const_mul
+        ((Real.pi : ℂ) * factor)
 
 open Filter BesselHypergeometric
 open scoped Topology
@@ -226,7 +229,9 @@ physical momentum cutoff or a proof of replacing the regulated crossed trace. -/
 theorem tendsto_bornLadder_add_adoBesselReferences
     (e v m μ hbar pMax : ℝ) (hv : v ≠ 0) (hh : 0 < hbar) (hm : |m| < μ)
     (hp : μ ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
-    (Y₀ Y₁ : ℝ → ℂ) (hW : RealWronskianCondition Y₀ Y₁)
+    (Y₀ Y₁ : ℝ → ℂ)
+    (hW : ∀ r : ℝ, 0 < r → Complex.besselJ 1 (r : ℂ) * Y₀ r -
+      Complex.besselJ 0 (r : ℂ) * Y₁ r = ((2 / Real.pi : ℝ) : ℂ) * (r : ℂ)⁻¹)
     (h₀ : ∀ s > 0, HasDerivAt Y₀ (-Y₁ s) s)
     (h₁ : ∀ s > 0, HasDerivAt Y₁ (Y₀ s - Y₁ s / (s : ℂ)) s)
     (w lo hi : ℕ → ℝ) (hw : Tendsto w atTop (nhdsWithin 0 (Set.Ioi 0)))
@@ -264,7 +269,8 @@ theorem tendsto_bornLadder_add_adoBesselReferences
       lt_of_lt_of_le (lt_min hn htop) hs.1
     exact (integral_adoPsiBesselIntegrand Y₀ Y₁ (lo n) (hi n) hn htop
       (fun s hs => h₀ s (hpos s hs)) (fun s hs => h₁ s (hpos s hs))).symm
-  have hx := ((tendsto_integral_wronskianBesselIntegrand_one_div_pi Y₀ Y₁ hW).comp hu).const_mul
+  have hx := ((tendsto_integral_wronskianBesselIntegrand_one_div_pi
+    (fun r => Complex.besselJ 1 (r : ℂ) * Y₀ r - Complex.besselJ 0 (r : ℂ) * Y₁ r) hW).comp hu).const_mul
     ((Real.pi : ℂ) * X)
   have hs : (Real.pi : ℂ) * X * ((1 / Real.pi : ℝ) : ℂ) = X := by
     rw [mul_right_comm, ← Complex.ofReal_mul, mul_one_div_cancel Real.pi_ne_zero,

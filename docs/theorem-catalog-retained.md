@@ -517,7 +517,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.SumEquiv.card_rightImage` — Canonical `@[simp]` cardinality rule for the right image of a sum equivalence; users need not exchange the two summands to normalize this expression.
 - `Combinatorics.SumEquiv.mem_rightImage_iff` — Canonical `@[simp]` membership characterization of the right image, paired with the left-image rule.
 - `BesselSecondKind.besselY0Y1Series_wronskian` — The concrete second-kind series satisfy J₁(z)Y₀(z) − J₀(z)Y₁(z) = 2/(πz) for every nonzero complex z. This fixes the sign and normalization before restriction to real arguments.
-- `BesselSecondKind.realWronskianCondition_concreteSeries` — Instantiates the real-argument Wronskian condition with the concrete second-kind series; this bundles the analytic normalization used by the crossed-X benchmark endpoints.
 - `QuantumTheory.DensityOperator.expectation_nonneg_of_isPositive` — Canonical positivity law of the density-state expectation on positive bounded observables; its complex-valued statement uses the ordered complex scalar structure and does not merely assert positivity of a real-part projection.
 - `PVM.ofEffects_E` — Canonical `@[simp]` singleton-effect computation rule for a discrete PVM constructed from effects, even though its proof uses the underlying POVM rule.
 - `QuantumTheory.bornPMF_apply` — Canonical `@[simp]` bridge from evaluation of the discrete Born PMF to the measurable-event probability at a singleton.
@@ -548,8 +547,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Algebra.sum_smul_sq_of_orthogonalIdempotents` — Reduces the square of a weighted orthogonal family to coefficient squares for band trace calculations.
 - `BesselRadialMoments.besselJ_zero_sq_add_one_sq_tendsto_zero` — Decay of the radial Bessel energy, independent of any integrated moment.
 - `BesselRadialMoments.tendsto_integral_besselJ_one_sq_div` — The order-one radial moment limit 1/2 without a Wronskian-pair hypothesis.
-- `BesselRadialMoments.integral_wronskianBesselIntegrand_eq_endpoints` — Finite-radius endpoint identity for any normalized Wronskian pair, including the concrete second-kind series.
-- `BesselRadialMoments.tendsto_integral_wronskianBesselIntegrand_one_div_pi` — The universal limit 1/π for a normalized Wronskian pair, independent of any Massive Dirac application.
+- `BesselRadialMoments.integral_wronskianBesselIntegrand_eq_endpoints` — Finite-radius endpoint identity for a weight normalized on the punctured integration interval.
+- `BesselRadialMoments.tendsto_integral_wronskianBesselIntegrand_one_div_pi` — The universal limit 1/π for a weight normalized on the positive axis.
 - `Combinatorics.Pairing.crossingCount_eraseZeroPair` — Exact crossing-number decomposition under first-pair deletion, retaining information beyond parity.
 - `Combinatorics.Pairing.crossingsWithFirstPair_mod_two` — Boundary crossing parity for the first pair, independent of the pairing weights.
 - `Combinatorics.Pairing.pow_crossingCount_eraseZeroPair` — Multiplicative first-pair deletion formula over arbitrary monoids, not just commutative scalar weights.
@@ -605,7 +604,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedXGreenMinors_eq_generators` — Expresses all three independent X Green minors in scalar generators and radial derivatives before contraction with the current block.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumBoundary_snd_eq_rungSolvedProvenance` — Algebraic identification of the surface boundary momentum integral with the two rung-solved contributions, independent of a weak-disorder limit.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue` — UV limit of the frozen-self-energy kernel, including nonzero disorder.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenUVValue_eq_besselJCenter` — Bessel-J representation including the normalization of the physical momentum measure.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue` — The order-zero Fourier–Bessel integral converges to the frozen Born UV value with the physical momentum measure.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliScalarCoefficient` — Pointwise scalar projection onto the zeroth angular harmonic before any regularity hypotheses for integration.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliVectorCoefficient` — Pointwise decomposition into the first cosine x channel, vanishing y channel, and zeroth z channel before integration.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenScalarZ_zero_disorder_tendsto_atTop` — Joint convergence of the physical scalar and Pauli-z channels from the common generating function.

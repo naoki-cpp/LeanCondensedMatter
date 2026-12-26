@@ -8,7 +8,6 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.AnalyticWronskian
 
 set_option linter.style.header false
 
@@ -138,70 +137,51 @@ theorem tendsto_integral_besselJ_one_sq_div :
     simp [Complex.besselJ_zero]
   · norm_num
 
-end
-
-end BesselRadialMoments
-
 /-! ## Wronskian-weighted radial moments -/
 
-namespace BesselRadialMoments
-
-open BesselSecondKind
-
-noncomputable section
-
-open MeasureTheory
-open scoped Interval
-
-/-- Pull the normalized Wronskian out of the oriented radial integral.
-The origin is harmless because `J₁(0) = 0`, independently of the values of `Y`. -/
+/-- Only the weight on the punctured integration interval matters since J₁ vanishes at zero. -/
 private theorem integral_wronskianBesselIntegrand_eq_const_mul
-    (Y0 Y1 : ℝ → ℂ) (hW : RealWronskianCondition Y0 Y1) (R : ℝ) :
-    (∫ r in (0 : ℝ)..R, Complex.besselJ 1 (r : ℂ) ^ 2 *
-        (Complex.besselJ 1 (r : ℂ) * Y0 r - Complex.besselJ 0 (r : ℂ) * Y1 r)) =
+    (W : ℝ → ℂ) (R : ℝ)
+    (hW : ∀ r ∈ Set.uIcc (0 : ℝ) R, r ≠ 0 → W r = ((2 / Real.pi : ℝ) : ℂ) * (r : ℂ)⁻¹) :
+    (∫ r in (0 : ℝ)..R, Complex.besselJ 1 (r : ℂ) ^ 2 * W r) =
       (((2 / Real.pi : ℝ) : ℂ)) * ∫ r in (0 : ℝ)..R, Complex.besselJ 1 (r : ℂ) ^ 2 / (r : ℂ) := by
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
-  intro r _
+  intro r hrange
   by_cases hr : r = 0
   · subst r
     simp [Complex.besselJ_zero]
-  · simp only [hW r hr]
+  · simp only [hW r hrange hr]
     ring
 
-/-- The finite-radius Gaussian Wronskian-weighted Bessel integral is an explicit
-endpoint expression, under only the standard Wronskian condition.
-The Y functions never need values or continuity at r=0. -/
+/-- Endpoint formula for the normalized Wronskian weight on an oriented interval. -/
 theorem integral_wronskianBesselIntegrand_eq_endpoints
-    (Y0 Y1 : ℝ → ℂ) (hW : RealWronskianCondition Y0 Y1)
-    (R : ℝ) :
-    (∫ r in (0 : ℝ)..R,
-        Complex.besselJ 1 (r : ℂ) ^ 2 *
-          (Complex.besselJ 1 (r : ℂ) * Y0 r -
-            Complex.besselJ 0 (r : ℂ) * Y1 r)) =
+    (W : ℝ → ℂ) (R : ℝ)
+    (hW : ∀ r ∈ Set.uIcc (0 : ℝ) R, r ≠ 0 → W r = ((2 / Real.pi : ℝ) : ℂ) * (r : ℂ)⁻¹) :
+    (∫ r in (0 : ℝ)..R, Complex.besselJ 1 (r : ℂ) ^ 2 * W r) =
       (((2 / Real.pi : ℝ) : ℂ)) *
         ((1 - (Complex.besselJ 0 (R : ℂ) ^ 2 +
             Complex.besselJ 1 (R : ℂ) ^ 2)) / 2) := by
-  rw [integral_wronskianBesselIntegrand_eq_const_mul Y0 Y1 hW, integral_besselJ_one_sq_div]
+  rw [integral_wronskianBesselIntegrand_eq_const_mul W R hW, integral_besselJ_one_sq_div]
   simp [Complex.besselJ_zero]
 
-/-- The Wronskian-weighted Bessel radial integral has universal cutoff
-limit `1/π` for any pair of functions satisfying the normalized real-axis
-Wronskian. This proves a special-function identity, not a physical
-disorder or crossed-diagram limit. -/
+/-- The cutoff limit requires the normalized Wronskian only at positive radii. -/
 theorem tendsto_integral_wronskianBesselIntegrand_one_div_pi
-    (Y0 Y1 : ℝ → ℂ) (hW : RealWronskianCondition Y0 Y1) :
+    (W : ℝ → ℂ) (hW : ∀ r : ℝ, 0 < r → W r = ((2 / Real.pi : ℝ) : ℂ) * (r : ℂ)⁻¹) :
     Filter.Tendsto
-      (fun R : ℝ => ∫ r in (0 : ℝ)..R,
-        Complex.besselJ 1 (r : ℂ) ^ 2 *
-          (Complex.besselJ 1 (r : ℂ) * Y0 r -
-            Complex.besselJ 0 (r : ℂ) * Y1 r))
+      (fun R : ℝ => ∫ r in (0 : ℝ)..R, Complex.besselJ 1 (r : ℂ) ^ 2 * W r)
       Filter.atTop (nhds (((1 / Real.pi : ℝ) : ℂ))) := by
-  simp_rw [integral_wronskianBesselIntegrand_eq_const_mul Y0 Y1 hW]
-  convert tendsto_integral_besselJ_one_sq_div.const_mul (((2 / Real.pi : ℝ) : ℂ)) using 1
-  push_cast
-  ring
-
+  have h := tendsto_integral_besselJ_one_sq_div.const_mul ((2 / Real.pi : ℝ) : ℂ)
+  rw [show ((2 / Real.pi : ℝ) : ℂ) * (1 / 2 : ℂ) = ((1 / Real.pi : ℝ) : ℂ) by
+    push_cast
+    ring] at h
+  apply h.congr'
+  filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with R hR
+  symm
+  apply integral_wronskianBesselIntegrand_eq_const_mul
+  intro r hr hne
+  rw [Set.uIcc_of_le hR] at hr
+  exact hW r (lt_of_le_of_ne hr.1 (Ne.symm hne))
 
 end
 
