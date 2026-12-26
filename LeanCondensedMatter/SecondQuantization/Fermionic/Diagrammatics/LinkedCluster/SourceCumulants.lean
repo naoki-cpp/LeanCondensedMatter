@@ -408,7 +408,6 @@ theorem grandCanonicalExternalSubsetMomentSeries_eq_signedConnected
   unfold grandCanonicalExternalSubsetMomentSeries grandCanonicalExternalSubsetConnectedDiagramSeries
   rw [Finpartition.weightedPartitionSum_mul_elementWeights,
     externalSubsetMomentSeries_eq_signedConnected (fun k => ε k - μ) β g labels times S hβ]
-  rfl
 
 /-- The physical-H source cumulant at explicit `μ` is the connected
 grand-canonical diagram series on the selected support. -/
