@@ -72,14 +72,16 @@ noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :
 
 /-- Each order identifies the same diagram sum in ordered coordinates. -/
 theorem sum_orderedDataEquiv [DecidableEq α] [Fintype Label] [∀ a, Fintype (Leg a)]
-    {M : Type*} [AddCommMonoid M] (S : Finset α) (w : OrderedData Leg S.card → M) :
+    {M : Type*} [AddCommMonoid M] (S : Finset α) [Fintype (OrderedData Leg S.card)]
+    (w : OrderedData Leg S.card → M) :
     (∑ d : VertexDiagram Leg S, ∑ order : Fin S.card ≃ ↥S, w (orderedDataEquiv order d)) =
       S.card.factorial • ∑ x, w x := by
   classical
   have hcount : Fintype.card (Fin S.card ≃ ↥S) = S.card.factorial := by
     rw [Fintype.card_equiv (Fintype.equivOfCardEq (by simp)), Fintype.card_fin]
-  rw [Finset.sum_comm, ← hcount, ← Finset.card_univ, ← Finset.sum_const]
-  exact Finset.sum_congr rfl fun order _ => Equiv.sum_comp (orderedDataEquiv order) w
+  rw [Finset.sum_comm]
+  simp_rw [Equiv.sum_comp (orderedDataEquiv _) w]
+  rw [Finset.sum_const, Finset.card_univ, hcount]
 
 /-- The incidence graph retains all vertices, independently of their arity. -/
 noncomputable def Data.vertexGraph {V Labels : Type*} {L : Labels → V → Type*}
