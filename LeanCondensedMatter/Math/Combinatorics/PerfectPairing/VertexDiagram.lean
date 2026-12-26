@@ -110,22 +110,14 @@ theorem card_groupedLeg {β : Type*} [DecidableEq β] {T : Finset β}
     (f : ↥S → ↥T) (b : ↥T) :
     Fintype.card (d.groupedLeg f b) =
       ∑ v : {v : ↥S // f v = b}, Fintype.card (Leg (d.1 v.1)) := by
-  change Fintype.card (Lex (Σ v : {v : ↥S // f v = b}, Leg (d.1 v.1))) = _
-  rw [Fintype.card_lex, Fintype.card_sigma]
+  simp only [groupedLeg, Fintype.card_lex, Fintype.card_sigma]
 
 /-- Grouping vertices changes leg coordinates, not their pairing. -/
 def groupedLegEquiv {β : Type*} {T : Finset β} (d : VertexDiagram Leg S)
     (f : ↥S → ↥T) :
-    (Σ b : ↥T, d.groupedLeg f b) ≃ (Σ v : ↥S, Leg (d.1 v)) where
-  toFun p := ⟨p.2.1.1, p.2.2⟩
-  invFun p := ⟨f p.1, ⟨⟨p.1, rfl⟩, p.2⟩⟩
-  left_inv := by
-    rintro ⟨b, ⟨⟨v, hv⟩, p⟩⟩
-    subst b
-    rfl
-  right_inv := by
-    rintro ⟨v, p⟩
-    rfl
+    (Σ b : ↥T, d.groupedLeg f b) ≃ (Σ v : ↥S, Leg (d.1 v)) :=
+  (Equiv.sigmaAssoc (fun (b : ↥T) (v : {v : ↥S // f v = b}) => Leg (d.1 v.1))).symm.trans
+    ((Equiv.sigmaFiberEquiv f).sigmaCongrLeft (β := fun v => Leg (d.1 v)))
 
 /-- Regard a family of vertices as composite vertices. All original field
 labels and pair partners are retained. The target support may include
@@ -439,7 +431,9 @@ theorem orderedVertexEvaluation_eq_prod_components
 
 end
 
-private noncomputable def restrictComponentVertexGraphIso (d : VertexDiagram Leg S) {B : Finset α}
+/-- The component graph is isomorphic to the induced subgraph on its vertices.
+The vertex map is the canonical inclusion with its membership proof. -/
+noncomputable def restrictComponentVertexGraphIso (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) :
     (d.restrictComponent hB).vertexGraph ≃g (d.vertexGraph.induce {u : ↥S | u.1 ∈ B}) := by
   let h : B ⊆ S := d.vertexGraph.componentPartitionOn.le hB
@@ -448,16 +442,6 @@ private noncomputable def restrictComponentVertexGraphIso (d : VertexDiagram Leg
   exact d.2.vertexGraphRestrictAlongEquivIso
     (s := {u : ↥S | u.1 ∈ B}) Sigma.fst Sigma.fst
     (d.componentLeg_mem_iff hB) (d.includeLegEquiv h).symm f (fun _ => rfl)
-
-/-- Restriction to a component preserves and reflects adjacency under
-the inclusion of its vertices. -/
-theorem restrictComponent_adj_iff (d : VertexDiagram Leg S) {B : Finset α}
-    (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) (u v : ↥B) :
-    (d.restrictComponent hB).vertexGraph.Adj u v ↔
-      d.vertexGraph.Adj
-        ⟨u.1, d.vertexGraph.componentPartitionOn.le hB u.2⟩
-        ⟨v.1, d.vertexGraph.componentPartitionOn.le hB v.2⟩ :=
-  (d.restrictComponentVertexGraphIso hB).map_rel_iff.symm
 
 /-- Restriction to a connected-component block is connected. This applies
 also to an isolated zero-leg vertex. -/
@@ -605,28 +589,6 @@ noncomputable def componentDecompositionEquiv :
     intro B hBd hBπ
     apply Subtype.ext
     exact restrictComponent_reassemble π _ ⟨B, hBπ⟩ hBd
-
-/-- Component decomposition restricts to any constraint on the vertex
-label family. This handles fixed composite labels and sector-labelled diagrams
-through the same equivalence. -/
-noncomputable def componentDecompositionEquivWithLabels
-    (P : (↥S → Label) → Prop) :
-    {d : VertexDiagram Leg S // P d.1} ≃
-      {x : Σ π : Finpartition S, ∀ B : π.parts,
-        {d : VertexDiagram Leg (B : Finset α) // d.vertexGraph.Connected} //
-        P (fun v => (x.2 (x.1.equivSigmaParts v).1).1.1
-          (x.1.equivSigmaParts v).2)} := by
-  let e := componentDecompositionEquiv (Leg := Leg) (S := S)
-  refine Equiv.subtypeEquiv e (fun d => ?_)
-  change P d.1 ↔ P (e.symm (e d)).1
-  rw [e.symm_apply_apply]
-
-/-- The same connected decomposition applies after grouping vertices,
-with the original composite labels retained by the label constraint. -/
-noncomputable def groupedComponentDecomposition {β : Type*} [DecidableEq β]
-    {T : Finset β} (d : VertexDiagram Leg S) (f : ↥S → ↥T) :=
-  componentDecompositionEquivWithLabels (Leg := d.groupedLeg f) (S := T)
-    (fun q => q = id) ⟨d.grouped f, rfl⟩
 
 /-- The existing connected-decomposition interface for arbitrary finite
 labelled leg types. -/
@@ -802,9 +764,6 @@ theorem slotCongrEquiv_vertexWeight
     (d : EvenBlocks r ExternalLabel InternalLabel E N T)
     (w : InternalLabel → M) :
     (slotCongrEquiv e d).vertexWeight w = d.vertexWeight w := by
-  classical
-  change (∏ v : ↥U, w (d.vertexLabel (e.symm v))) =
-    ∏ v : ↥T, w (d.vertexLabel v)
   exact Equiv.prod_comp e.symm (fun v : ↥T => w (d.vertexLabel v))
 
 /-- Interaction-slot relabeling induces an isomorphism of vertex graphs. -/
