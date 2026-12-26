@@ -382,6 +382,9 @@ for arbitrary event widths of even total size. Its integrated source series uses
 interactions of arbitrary even width and keeps the chemical-potential factor of the physical fields explicit.
 `DysonDiagramExpansion.Series` defines the formal source series and its vacuum-normalized form.
 
+- `Finpartition.koszulSign` in `Math.Combinatorics.Shuffle.FinpartitionOrderShuffle` gives
+  the regrouping sign over any ring. Even blocks make it independent of the block order.
+  For separated even blocks the sign is one on every coarsening.
 - `LinkedCluster.ComponentSign` and `LinkedCluster.ComponentFactorization` combine the
   external regrouping sign with the mixed-time crossing weights. The factorization uses
   order-preserving local embeddings but does not discard inter-component crossing parity.

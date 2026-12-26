@@ -179,4 +179,100 @@ theorem reindexUniv_orderedBlockInversionCount
     σ.shuffleOfIncreasingOrder be hInv order orderσ
     (fun B C => by simp [orderσ, Fin.cast_lt_cast])
 
+section Koszul
+
+variable (R : Type*) [Ring R] {ι : Type*} [LinearOrder ι]
+
+/-- Sign of regrouping increasing slots into increasing blocks. The chosen enumeration
+of the blocks matters in general, but not when every block has even size. -/
+noncomputable def koszulSign {S : Finset ι} (π : Finpartition S) : R :=
+  (-1 : R) ^ π.shuffleOfIncreasingOrder.orderedBlockInversionCount (Fintype.equivFin π.parts)
+
+/-- Any enumeration computes the same sign for even blocks. -/
+theorem koszulSign_eq_of_even {S : Finset ι} (π : Finpartition S)
+    (heven : ∀ B : π.parts, Even B.1.card) (order : π.parts ≃ Fin (Fintype.card π.parts)) :
+    koszulSign R π = (-1 : R) ^ π.shuffleOfIncreasingOrder.orderedBlockInversionCount order :=
+  π.shuffleOfIncreasingOrder.pow_orderedBlockInversionCount_eq_of_even_reversals
+    (ζ := (-1 : R)) (by simp) (Fintype.equivFin π.parts) order (fun B _ _ _ => (heven B).mul_right _)
+
+/-- Increasing reindexing preserves the sign of an even partition. -/
+theorem koszulSign_reindexUniv {κ : Type*} [LinearOrder κ] [Fintype κ]
+    (S : Finset ι) (e : κ ≃o ↥S) (π : Finpartition (Finset.univ : Finset κ))
+    (heven : ∀ B : π.parts, Even B.1.card) :
+    koszulSign R π = koszulSign R (reindexUnivEquiv S e.toEquiv π) := by
+  let be := reindexUnivPartsEquiv S e.toEquiv π
+  let order := Fintype.equivFin π.parts
+  rw [koszulSign_eq_of_even R _ ((reindexUniv_forall_part_card S e.toEquiv π Even).mp heven)
+    ((be.symm.trans order).trans (finCongr (Fintype.card_congr be)))]
+  exact congrArg (fun k : ℕ => (-1 : R) ^ k) (reindexUniv_orderedBlockInversionCount S e π order)
+
+/-- Coarsenings of separated even source blocks have trivial outer Koszul
+sign, even when the coarse blocks themselves interleave. Inversions between
+two original blocks come in whole even-size batches. -/
+theorem koszulSign_eq_one_of_le_of_separated
+    {S : Finset ι} (ρ σ : Finpartition S) (hle : ρ ≤ σ)
+    (heven : ∀ A : ρ.parts, Even A.1.card)
+    (hsep : ∀ A B : ρ.parts, A ≠ B →
+      (∀ x ∈ A.1, ∀ y ∈ B.1, x < y) ∨
+      (∀ x ∈ A.1, ∀ y ∈ B.1, y < x)) :
+    koszulSign R σ = 1 := by
+  classical
+  let fiber (C : σ.parts) := ρ.parts.filter fun A => A ⊆ C.val
+  have hfiber (C : σ.parts) {A : Finset ι} (hA : A ∈ fiber C) :
+      A ∈ ρ.parts ∧ A ⊆ C.val :=
+    Finset.mem_filter.mp hA
+  have hcover (C : σ.parts) : (fiber C).biUnion id = C.val := by
+    ext x
+    constructor
+    · intro h
+      obtain ⟨A, hA, hx⟩ := Finset.mem_biUnion.mp h
+      exact (hfiber C hA).2 hx
+    · intro hx
+      obtain ⟨A, hA, hxA⟩ := ρ.exists_mem (σ.le C.property hx)
+      obtain ⟨D, hD, hAD⟩ := hle hA
+      have hDC : D = C.val := σ.eq_of_mem_parts hD C.property (hAD hxA) hx
+      exact Finset.mem_biUnion.mpr ⟨A, Finset.mem_filter.mpr ⟨hA, hDC ▸ hAD⟩, hxA⟩
+  have hdis (C : σ.parts) : (fiber C : Set (Finset ι)).PairwiseDisjoint id :=
+    ρ.disjoint.subset (Finset.coe_subset.mpr (Finset.filter_subset _ _))
+  unfold koszulSign
+  apply Even.neg_one_pow
+  unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount
+  apply Finset.even_sum
+  rintro ⟨C, D⟩ hCD
+  have hne : C ≠ D := (Finset.mem_offDiag.mp hCD).2.2
+  split
+  · rw [shuffleOfIncreasingOrder_blockInversionCount S σ C D hne]
+    apply Finset.even_sum
+    intro x hx
+    obtain ⟨A, hA, hxA⟩ := ρ.exists_mem (σ.le C.property hx)
+    rw [← hcover D, Finset.sum_biUnion (hdis D)]
+    apply Finset.even_sum
+    intro B hB
+    have hAB : A ≠ B := by
+      intro h
+      subst B
+      exact hne (Subtype.ext (σ.eq_of_mem_parts C.property D.property hx ((hfiber D hB).2 hxA)))
+    change Even (∑ y ∈ B, if y < x then (1 : ℕ) else 0)
+    rcases hsep ⟨A, hA⟩ ⟨B, (hfiber D hB).1⟩
+      (fun h => hAB (congrArg Subtype.val h)) with hab | hba
+    · have hz : (∑ y ∈ B, if y < x then (1 : ℕ) else 0) = 0 :=
+        Finset.sum_eq_zero fun y hy => ite_eq_right (not_lt_of_ge (hab x hxA y hy).le)
+      rw [hz]
+      decide
+    · have hc : (∑ y ∈ B, if y < x then (1 : ℕ) else 0) = ∑ _ ∈ B, 1 :=
+        Finset.sum_congr rfl fun y hy => ite_eq_left (hba x hxA y hy)
+      rw [hc]
+      simpa using heven ⟨B, (hfiber D hB).1⟩
+  · decide
+
+/-- The indiscrete partition introduces no inversions. -/
+theorem koszulSign_top (S : Finset ι) : koszulSign R (⊤ : Finpartition S) = 1 := by
+  classical
+  haveI : Subsingleton (↥(⊤ : Finpartition S).parts) :=
+    ⟨fun B C => Subtype.ext (parts_top_subsingleton S B.2 C.2)⟩
+  unfold koszulSign
+  rw [Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton, pow_zero]
+
+end Koszul
+
 end Finpartition

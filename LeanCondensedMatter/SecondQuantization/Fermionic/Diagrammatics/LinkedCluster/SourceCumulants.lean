@@ -33,14 +33,14 @@ noncomputable def externalSubsetSourceCumulantSeries
     (M : Finset (Fin (2 * E)) → PowerSeries ℂ) :
     Finset (Fin (2 * E)) → PowerSeries ℂ :=
   Finpartition.weightedCumulantFromMoment
-    (fun _ π => PowerSeries.C (externalPartitionSourceSign π)) M
+    (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π)) M
 
 @[simp]
 theorem externalSubsetSourceCumulantSeries_empty
     (M : Finset (Fin (2 * E)) → PowerSeries ℂ) :
     externalSubsetSourceCumulantSeries M ∅ = 0 := by
   exact Finpartition.weightedCumulantFromMoment_empty
-    (fun _ π => PowerSeries.C (externalPartitionSourceSign π)) M
+    (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π)) M
 
 end
 
@@ -61,25 +61,6 @@ noncomputable def externalSubsetMomentSeries
       (Finset.restrictEvenOrder labels S heven)
       (Finset.restrictEvenOrder times S heven)
   else exact 0
-
-/-- Increasing relabelling preserves the Koszul sign. Even block sizes
-make the choice of block order immaterial after transport. -/
-private theorem externalPartitionSourceSign_reindex {K : ℕ}
-    (S : Finset (Fin (2 * E))) (e : Fin (2 * K) ≃o ↥S)
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
-    (hEven : ∀ B : π.parts, Even B.1.card) :
-    externalPartitionSourceSign π =
-      externalPartitionSourceSign (Finpartition.reindexUnivEquiv S e.toEquiv π) := by
-  let σ := Finpartition.reindexUnivEquiv S e.toEquiv π
-  let be := Finpartition.reindexUnivPartsEquiv S e.toEquiv π
-  let order := Fintype.equivFin π.parts
-  let transported := (be.symm.trans order).trans (finCongr (Fintype.card_congr be))
-  unfold externalPartitionSourceSign
-  rw [← externalPartitionOrderSign_eq_of_blockOrder σ
-    ((Finpartition.reindexUniv_forall_part_card S e.toEquiv π Even).mp hEven)
-    transported (Fintype.equivFin _)]
-  exact congrArg (fun k : ℕ => (Common.Statistics.fermion.zetaInt : ℂ) ^ k)
-    (Finpartition.reindexUniv_orderedBlockInversionCount S e π order)
 
 /-- A connected-diagram contribution for each external subset. Odd and empty
 subsets contribute zero. This is defined from the actual integrated diagrams,
@@ -162,7 +143,7 @@ noncomputable def externalSubsetSignedConnectedMomentSeries
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) : PowerSeries ℂ :=
   Finpartition.weightedPartitionSum
-    (fun _ π => PowerSeries.C (externalPartitionSourceSign π))
+    (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π))
     (externalSubsetConnectedDiagramSeries ε β g labels times) S
 
 open Classical in
@@ -190,7 +171,7 @@ private theorem externalSubsetMomentSeries_eq_signedConnected_nonempty_even
   let be := Finpartition.reindexUnivPartsEquiv S e.toEquiv π
   rw [Finpartition.partitionProduct, ← Finset.prod_coe_sort σ.parts]
   split_ifs with hEven
-  · rw [externalPartitionSourceSign_reindex S e π hEven]
+  · rw [Finpartition.koszulSign_reindexUniv ℂ S e π hEven]
     apply congrArg (_ * ·)
     refine Fintype.prod_equiv be _ _ fun B => ?_
     -- The two increasing enumerations compose on fields and times alike.
@@ -237,7 +218,7 @@ theorem externalSubsetSignedConnectedMomentSeries_empty
     externalSubsetSignedConnectedMomentSeries ε β g labels times ∅ = 1 := by
   unfold externalSubsetSignedConnectedMomentSeries
   rw [Finpartition.weightedPartitionSum_empty]
-  simp [externalPartitionSourceSign_top]
+  simp [Finpartition.koszulSign_top]
 
 /-- The signed connected-partition expression respects fermion parity:
 an odd number of source insertions gives zero term by term. No hypothesis
@@ -280,7 +261,7 @@ theorem externalSubsetMomentSeries_eq_signedConnected
       (S.orderEmbOfFin hcard).strictMono (S.orderEmbOfFin_mem hcard)
     unfold externalSubsetSignedConnectedMomentSeries
     rw [Finpartition.weightedPartitionSum_eq_of_proper_zero _ _ S hS
-      (by simp [externalPartitionSourceSign_top]) ?_, hm, hc,
+      (by simp [Finpartition.koszulSign_top]) ?_, hm, hc,
       vacuumFreeSourceDysonSeries_eq_connected_two]
     intro B hB
     rcases eq_or_ne B ∅ with rfl | hne
@@ -306,8 +287,8 @@ theorem externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries
   unfold externalSubsetSourceCumulantSeries
   by_cases he : Even S.card
   · exact Finpartition.weightedCumulantFromMoment_eq_of_moment_eq
-      (fun _ π => PowerSeries.C (externalPartitionSourceSign π)) _ _ S
-      (fun T _ _ => by simp [externalPartitionSourceSign_top]) (by simp)
+      (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π)) _ _ S
+      (fun T _ _ => by simp [Finpartition.koszulSign_top]) (by simp)
       (fun T hT _ => externalSubsetMomentSeries_eq_signedConnected ε β g labels times T
         (fun h => hβ ⟨h.1.trans (Finset.card_le_card hT), he⟩))
   · exact (Finpartition.weightedCumulantFromMoment_eq_zero_of_odd _ _
@@ -462,7 +443,7 @@ theorem grandCanonicalExternalSubsetMomentSeries_eq_signedConnected
     (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card ∧ Even S.card → 0 ≤ β) :
     grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S =
       Finpartition.weightedPartitionSum
-        (fun _ π => PowerSeries.C (externalPartitionSourceSign π))
+        (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π))
         (grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times) S := by
   unfold grandCanonicalExternalSubsetMomentSeries grandCanonicalExternalSubsetConnectedDiagramSeries
   rw [Finpartition.weightedPartitionSum_mul_elementWeights,
@@ -482,7 +463,7 @@ theorem grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeri
   unfold grandCanonicalExternalSubsetMomentSeries grandCanonicalExternalSubsetConnectedDiagramSeries
   unfold externalSubsetSourceCumulantSeries
   rw [Finpartition.weightedCumulantFromMoment_mul_elementWeights _ _ _
-    (fun T _ => by simp [externalPartitionSourceSign_top])]
+    (fun T _ => by simp [Finpartition.koszulSign_top])]
   exact congrArg (_ * ·)
     (externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries
       (fun k => ε k - μ) β g labels times S hβ)
