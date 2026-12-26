@@ -390,6 +390,9 @@ interactions of arbitrary even width and keeps the chemical-potential factor of 
   order-preserving local embeddings but does not discard inter-component crossing parity.
   The fixed-time identity holds also at ties, and the integral sum uses the shared
   family shuffle with empty fibers allowed.
+- [VacuumPairing](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VacuumPairing.lean) factors the pairing evaluation for either
+  statistics on a mixed-order support split. Even vacuum widths remove the relative
+  sign. Only the normalized pairs need matching kernel values.
 - `LinkedCluster.VacuumCancellation` factors supported and vacuum amplitudes for
   number-conserving vertices of width `2 * r` at all times. Only the vacuum factor uses zero-external pairing transport. On the strict
   interaction chamber it agrees with the ordered vacuum integrand. With `0 ≤ β`,
