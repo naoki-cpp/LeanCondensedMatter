@@ -832,6 +832,49 @@
       "externalImportCount": 7
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.FiniteHankel",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/SpecialFunctions/Bessel/FiniteHankel.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative",
+        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay",
+        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.RadialMoments"
+      ],
+      "externalImportCount": 3
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.MixedEndpoint",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/SpecialFunctions/Bessel/MixedEndpoint.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.PairEstimate",
+        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.ResolventTail"
+      ],
+      "externalImportCount": 1
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.MixedMoment",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/SpecialFunctions/Bessel/MixedMoment.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.PrincipalValue"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.PairEstimate",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/SpecialFunctions/Bessel/PairEstimate.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.MixedMoment"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.PrincipalValue",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/SpecialFunctions/Bessel/PrincipalValue.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.FiniteHankel"
+      ],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.RadialMoments",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/SpecialFunctions/Bessel/RadialMoments.lean",
       "imports": [
@@ -839,6 +882,14 @@
         "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.Series"
       ],
       "externalImportCount": 8
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.ResolventTail",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/SpecialFunctions/Bessel/ResolventTail.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.MixedMoment"
+      ],
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.Series",
@@ -2571,6 +2622,38 @@
       "externalImportCount": 4
     },
     {
+      "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossedLimit.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.CurriedDominatedConvergence",
+        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.FiniteHankel",
+        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.MixedEndpoint",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossed",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ShellFinitePart",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ShellMinor",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OnShell",
+        "LeanCondensedMatter.QuantumTheory.PlanckConstant"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianWhiteNoise",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianWhiteNoise.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.CurriedDominatedConvergence",
+        "LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedBenchmark",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossing",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/Intrinsic/Conductivity.lean",
       "imports": [
@@ -2621,6 +2704,8 @@
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderProjection",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossed",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedBenchmark",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianWhiteNoise",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossing",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossingMechanismClassification"
@@ -2845,6 +2930,24 @@
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator"
       ],
       "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ShellFinitePart",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Propagator/BornDyson/RealSpace/ShellFinitePart.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.PrincipalValue",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ShellMinor",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Propagator/BornDyson/RealSpace/ShellMinor.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.FiniteHankel",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary"
+      ],
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary",
@@ -3510,6 +3613,16 @@
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Green.Basic",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.GreenGeneratorMinors",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OnShell",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/OnShell.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliHarmonics",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent"
       ],
       "externalImportCount": 0
     },
