@@ -22,28 +22,6 @@ namespace Fermionic
 open Common
 open scoped BigOperators
 
-section
-
-variable {E : ℕ}
-
-/-- Fermionic source cumulants, recursively reconstructed from the complete
-subset moment function using the canonical fermionic partition signs.
-The empty connected contribution is zero. -/
-noncomputable def externalSubsetSourceCumulantSeries
-    (M : Finset (Fin (2 * E)) → PowerSeries ℂ) :
-    Finset (Fin (2 * E)) → PowerSeries ℂ :=
-  Finpartition.weightedCumulantFromMoment
-    (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π)) M
-
-@[simp]
-theorem externalSubsetSourceCumulantSeries_empty
-    (M : Finset (Fin (2 * E)) → PowerSeries ℂ) :
-    externalSubsetSourceCumulantSeries M ∅ = 0 := by
-  exact Finpartition.weightedCumulantFromMoment_empty
-    (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π)) M
-
-end
-
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {r E : ℕ}
 
 /-- Physical, vacuum-normalized moment assigned to an external subset.
@@ -135,17 +113,6 @@ theorem externalSubsetSeries_eq_zero_of_odd
   have hne : S ≠ ∅ := fun h => hodd (by simpa [h])
   simp [externalSubsetMomentSeries, externalSubsetConnectedDiagramSeries, hne, hodd]
 
-/-- The Koszul-signed external-partition moment transform of fully
-connected physical Dyson diagram contributions. -/
-noncomputable def externalSubsetSignedConnectedMomentSeries
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * E) → Common.FieldLabel Mode)
-    (times : Fin (2 * E) → ℝ)
-    (S : Finset (Fin (2 * E))) : PowerSeries ℂ :=
-  Finpartition.weightedPartitionSum
-    (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π))
-    (externalSubsetConnectedDiagramSeries ε β g labels times) S
-
 open Classical in
 /-- For every nonempty even external source subset, the physical
 vacuum-free Dyson moment equals the Koszul-signed partition transform
@@ -157,13 +124,15 @@ private theorem externalSubsetMomentSeries_eq_signedConnected_nonempty_even
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) (hS : S ≠ ∅) (heven : Even S.card) :
     externalSubsetMomentSeries ε β g labels times S =
-      externalSubsetSignedConnectedMomentSeries ε β g labels times S := by
+      Finpartition.weightedPartitionSum
+        (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π))
+        (externalSubsetConnectedDiagramSeries ε β g labels times) S := by
   classical
   simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left heven]
   rw [vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries
     ε β hβ g (Finset.restrictEvenOrder labels S heven)
       (Finset.restrictEvenOrder times S heven)]
-  unfold externalSubsetSignedConnectedMomentSeries Finpartition.weightedPartitionSum
+  unfold Finpartition.weightedPartitionSum
   let e := Finset.evenOrderIso S heven
   rw [← Equiv.sum_comp (Finpartition.reindexUnivEquiv S e.toEquiv)]
   refine Finset.sum_congr rfl fun π _ => ?_
@@ -207,19 +176,6 @@ theorem externalSubsetConnectedDiagramSeries_empty
     externalSubsetConnectedDiagramSeries ε β g labels times ∅ = 0 := by
   simp [externalSubsetConnectedDiagramSeries]
 
-/-- The signed connected-diagram partition formula has the same
-vacuum normalization as the physical subset Dyson moment: it is one at
-the empty source set, without assigning an empty connected diagram. -/
-@[simp]
-theorem externalSubsetSignedConnectedMomentSeries_empty
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * E) → Common.FieldLabel Mode)
-    (times : Fin (2 * E) → ℝ) :
-    externalSubsetSignedConnectedMomentSeries ε β g labels times ∅ = 1 := by
-  unfold externalSubsetSignedConnectedMomentSeries
-  rw [Finpartition.weightedPartitionSum_empty]
-  simp [Finpartition.koszulSign_top]
-
 /-- The signed connected-partition expression respects fermion parity:
 an odd number of source insertions gives zero term by term. No hypothesis
 identifying the diagrammatic moments with the partition expression is used. -/
@@ -228,9 +184,11 @@ theorem externalSubsetSignedConnectedMomentSeries_eq_zero_of_odd
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) (hodd : ¬ Even S.card) :
-    externalSubsetSignedConnectedMomentSeries ε β g labels times S = 0 := by
+    Finpartition.weightedPartitionSum
+      (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π))
+      (externalSubsetConnectedDiagramSeries ε β g labels times) S = 0 := by
   classical
-  unfold externalSubsetSignedConnectedMomentSeries Finpartition.weightedPartitionSum
+  unfold Finpartition.weightedPartitionSum
   apply Finset.sum_eq_zero
   intro π _
   exact mul_eq_zero_of_right _ (Finpartition.partitionProduct_eq_zero_of_odd π _ hodd
@@ -245,9 +203,12 @@ theorem externalSubsetMomentSeries_eq_signedConnected
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card ∧ Even S.card → 0 ≤ β) :
     externalSubsetMomentSeries ε β g labels times S =
-      externalSubsetSignedConnectedMomentSeries ε β g labels times S := by
+      Finpartition.weightedPartitionSum
+        (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π))
+        (externalSubsetConnectedDiagramSeries ε β g labels times) S := by
   rcases eq_or_ne S ∅ with rfl | hS
-  · simp
+  · rw [externalSubsetMomentSeries_empty, Finpartition.weightedPartitionSum_empty]
+    simp [Finpartition.koszulSign_top]
   by_cases heven : Even S.card
   · by_cases hlarge : 4 ≤ S.card
     · exact externalSubsetMomentSeries_eq_signedConnected_nonempty_even
@@ -259,7 +220,6 @@ theorem externalSubsetMomentSeries_eq_signedConnected
     obtain ⟨hm, hc⟩ := externalSubsetSeries_eq_of_enumeration ε β g labels times
       (K := 1) hcard (by decide) (S.orderEmbOfFin hcard)
       (S.orderEmbOfFin hcard).strictMono (S.orderEmbOfFin_mem hcard)
-    unfold externalSubsetSignedConnectedMomentSeries
     rw [Finpartition.weightedPartitionSum_eq_of_proper_zero _ _ S hS
       (by simp [Finpartition.koszulSign_top]) ?_, hm, hc,
       vacuumFreeSourceDysonSeries_eq_connected_two]
@@ -281,10 +241,10 @@ theorem externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card ∧ Even S.card → 0 ≤ β) :
-    externalSubsetSourceCumulantSeries
+    Finpartition.weightedCumulantFromMoment
+      (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π))
         (externalSubsetMomentSeries ε β g labels times) S =
       externalSubsetConnectedDiagramSeries ε β g labels times S := by
-  unfold externalSubsetSourceCumulantSeries
   by_cases he : Even S.card
   · exact Finpartition.weightedCumulantFromMoment_eq_of_moment_eq
       (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π)) _ _ S
@@ -448,7 +408,6 @@ theorem grandCanonicalExternalSubsetMomentSeries_eq_signedConnected
   unfold grandCanonicalExternalSubsetMomentSeries grandCanonicalExternalSubsetConnectedDiagramSeries
   rw [Finpartition.weightedPartitionSum_mul_elementWeights,
     externalSubsetMomentSeries_eq_signedConnected (fun k => ε k - μ) β g labels times S hβ]
-  rfl
 
 /-- The physical-H source cumulant at explicit `μ` is the connected
 grand-canonical diagram series on the selected support. -/
@@ -457,11 +416,11 @@ theorem grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeri
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card ∧ Even S.card → 0 ≤ β) :
-    externalSubsetSourceCumulantSeries
+    Finpartition.weightedCumulantFromMoment
+      (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π))
         (grandCanonicalExternalSubsetMomentSeries ε β μ g labels times) S =
       grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times S := by
   unfold grandCanonicalExternalSubsetMomentSeries grandCanonicalExternalSubsetConnectedDiagramSeries
-  unfold externalSubsetSourceCumulantSeries
   rw [Finpartition.weightedCumulantFromMoment_mul_elementWeights _ _ _
     (fun T _ => by simp [Finpartition.koszulSign_top])]
   exact congrArg (_ * ·)
