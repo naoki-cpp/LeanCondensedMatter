@@ -171,22 +171,27 @@ theorem finiteCutoffContinuumBornDysonRadialGreenScalarZ_zero_disorder_tendsto_a
     simp [finiteCutoffContinuumBornEffectiveMass]
 
 
-/-- The finite-Born reference-cutoff radial Green UV value has the same
-Bessel-J spectral center and one physical momentum-measure prefactor. -/
-theorem finiteCutoffContinuumBornDysonRadialFrozenUVValue_eq_besselJCenter
+/-- The same frozen-cutoff limit in the order-zero Fourier–Bessel basis. -/
+theorem finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ) :
-    finiteCutoffContinuumBornDysonRadialFrozenUVValue
-      side v m probeEnergy broadening disorderStrength hbar pRef radius =
-      (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        RadialResolvent.fourierBesselTransform v (radius / hbar)
-          ((finiteCutoffContinuumBornEffectiveEnergy
-              side v m probeEnergy broadening disorderStrength hbar pRef) ^ 2 -
-           (finiteCutoffContinuumBornEffectiveMass
-              side v m probeEnergy broadening disorderStrength hbar pRef) ^ 2) := by
-  unfold finiteCutoffContinuumBornDysonRadialFrozenUVValue
-  dsimp only
-  rw [RadialResolvent.fourierTransform_eq_besselJ]
+    (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ)
+    (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hradius : radius ≠ 0)
+    (hbroadening : broadening ≠ 0)
+    (hdisorder : 0 ≤ disorderStrength) (hpRef : 0 ≤ pRef) :
+    Filter.Tendsto
+      (fun outer : ℝ => (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
+        ∫ p in (0 : ℝ)..outer,
+          (p : ℂ) * (((2 * Real.pi : ℝ) : ℂ) *
+            Complex.besselJ 0 ((p * radius / hbar : ℝ) : ℂ)) *
+            (finiteCutoffContinuumBornDysonDenominator
+              side v m p 0 probeEnergy broadening disorderStrength hbar pRef)⁻¹)
+      Filter.atTop (nhds
+        (finiteCutoffContinuumBornDysonRadialFrozenUVValue
+          side v m probeEnergy broadening disorderStrength hbar pRef radius)) := by
+  simpa only [polarFourierZerothAngularKernel_eq_besselJ] using
+    finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
+      side v m probeEnergy broadening disorderStrength hbar pRef radius
+      hv hhbar hradius hbroadening hdisorder hpRef
 
 end
 
