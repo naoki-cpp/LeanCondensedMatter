@@ -93,7 +93,8 @@ theorem connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant
     (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (i j : Mode) (τ τ' : ℝ) :
     connectedTwoPointDysonSeries ε β μ g i j τ τ' =
-      externalSubsetSourceCumulantSeries (E := 1)
+      Finpartition.weightedCumulantFromMoment
+        (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π))
         (grandCanonicalExternalSubsetMomentSeries (E := 1) ε β μ g
           (twoPointExternalLabels i j) (twoPointExternalTimes τ τ')) Finset.univ := by
   rw [grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries

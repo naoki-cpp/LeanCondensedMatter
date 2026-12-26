@@ -555,12 +555,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
   rw [sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct
     π heven ε β hβ g labels times, ← Finset.mul_sum, PowerSeries.coeff_prod]
   apply congrArg (fun z : ℂ => Finpartition.koszulSign ℂ π * z)
-  have hs : (Finset.univ : Finset π.parts).piAntidiag n =
-      ((Finset.univ : Finset π.parts).finsuppAntidiag n).map
-        (Finsupp.equivFunOnFinite : (π.parts →₀ ℕ) ≃ (π.parts → ℕ)).toEmbedding := by
-    ext size
-    simp [Finset.mem_piAntidiag, Finset.mem_map_equiv, Finset.mem_finsuppAntidiag]
-  rw [hs, Finset.sum_map]
+  rw [Finset.finsuppAntidiag, Finset.sum_map, ← Finset.sum_attach]
   refine Finset.sum_congr rfl fun size _ => Finset.prod_congr rfl fun B _ => ?_
   rw [connectedSourceDysonSeries, PowerSeries.coeff_mk]
   exact sum_preconnectedDyson_eq_connectedCoefficient (hpositive B) ε β g _ _

@@ -42,8 +42,10 @@ theorem exteriorPartitionCoeff_eq_externalSubsetMomentSeries
       (∑ π : Finpartition S, (List.ofFn fun i =>
         κ ((Fintype.equivFin π.parts).symm i).val •
           b.ExteriorAlgebra ((Fintype.equivFin π.parts).symm i).val).prod) =
-        externalSubsetSignedConnectedMomentSeries ε β g labels times S • b.ExteriorAlgebra S := by
-    rw [externalSubsetSignedConnectedMomentSeries, Finpartition.weightedPartitionSum, Finset.sum_smul]
+        Finpartition.weightedPartitionSum
+          (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π))
+          κ S • b.ExteriorAlgebra S := by
+    rw [Finpartition.weightedPartitionSum, Finset.sum_smul]
     refine Finset.sum_congr rfl fun π _ => ?_
     rw [π.exteriorBasis_orderedProd_smul b (Fintype.equivFin π.parts) κ]
     have hp : (∏ B : π.parts, κ B.val) = Finpartition.partitionProduct κ π :=
@@ -93,7 +95,9 @@ theorem externalSubsetMomentPolynomial_eq_exp_sourceCumulants
     (hβ : 4 ≤ 2 * E → 0 ≤ β) :
     (∑ S, externalSubsetMomentSeries ε β g labels times S • b.ExteriorAlgebra S) =
       IsNilpotent.exp (∑ T,
-        externalSubsetSourceCumulantSeries (externalSubsetMomentSeries ε β g labels times) T •
+        Finpartition.weightedCumulantFromMoment
+          (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π))
+          (externalSubsetMomentSeries ε β g labels times) T •
           b.ExteriorAlgebra T) := by
   classical
   have hlocal (T : Finset (Fin (2 * E))) (h : 4 ≤ T.card ∧ Even T.card) : 0 ≤ β :=
@@ -112,7 +116,8 @@ theorem externalSubsetSourceCumulantPolynomial_eq_finiteLog_moments
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
     (hβ : 4 ≤ 2 * E → 0 ≤ β) :
-    (∑ T, externalSubsetSourceCumulantSeries
+    (∑ T, Finpartition.weightedCumulantFromMoment
+      (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π))
       (externalSubsetMomentSeries ε β g labels times) T • b.ExteriorAlgebra T) =
       IsNilpotent.finiteLog (∑ S, externalSubsetMomentSeries ε β g labels times S •
         b.ExteriorAlgebra S) := by

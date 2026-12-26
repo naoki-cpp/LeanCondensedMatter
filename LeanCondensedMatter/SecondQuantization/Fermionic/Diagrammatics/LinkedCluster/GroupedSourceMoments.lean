@@ -71,7 +71,7 @@ theorem sum_signedConnectedRefinements_eq_partitionProduct_moments
       apply Fintype.prod_congr
       intro B
       rw [externalSubsetMomentSeries_eq_signedConnected (E := E) ε β g labels times B.val
-        (hβ B.val B.property), externalSubsetSignedConnectedMomentSeries, Finpartition.weightedPartitionSum]
+        (hβ B.val B.property), Finpartition.weightedPartitionSum]
       exact Finset.sum_congr rfl fun π _ => exteriorWeight_eq_sourceWeight π κ
     _ = _ := Finset.prod_coe_sort σ.parts (externalSubsetMomentSeries ε β g labels times)
 
