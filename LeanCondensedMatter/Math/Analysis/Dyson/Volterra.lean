@@ -76,7 +76,8 @@ theorem hasSum_intervalIntegral_integrand_of_continuousOn {V : ℝ → A} {β τ
     (bound := fun n _ => (‖lam‖ * M) * ((‖lam‖ * M * β) ^ n / n.factorial))
   · intro n
     have hc : ContinuousOn (fun σ => lam • (V σ * (lam ^ n • coeff V n σ))) (Icc 0 β) :=
-      continuousOn_const.smul (hV.mul (continuousOn_term hV lam n))
+      continuousOn_const.smul (hV.mul (continuousOn_const.smul
+        (continuousOn_coeff hV (left_mem_Icc.mpr (hτ.1.trans hτ.2)) n)))
     exact (hc.mono hsub).aestronglyMeasurable measurableSet_uIoc
   · intro n
     exact Filter.Eventually.of_forall fun σ hσ =>
