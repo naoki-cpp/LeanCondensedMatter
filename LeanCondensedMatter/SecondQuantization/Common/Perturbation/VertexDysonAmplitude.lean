@@ -104,23 +104,6 @@ theorem orderedVertexIntegrand_eq_mul_prod_components [DecidableEq α]
       ← d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i]
   rw [hpair, htime, Finset.prod_mul_distrib, mul_assoc]
 
-/-- Pairing weights factor across shuffled components. Only fermions require even valences. -/
-theorem orderedData_weight_eq_prod_components [DecidableEq α]
-    (s : Statistics) (hparity : s = .fermion → ∀ a, 2 ∣ Fintype.card (Leg a))
-    {S : Finset α} (d : VertexDiagram Leg S)
-    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
-    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle) :
-    ((orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2.weight s =
-      ∏ B : d.vertexGraph.componentPartitionOn.parts,
-        ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.weight s := by
-  classical
-  cases s with
-  | boson => simp
-  | fermion =>
-    simp only [PairingOn.weight, Finset.prod_pow_eq_pow_sum]
-    exact BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq _ <|
-      d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle (hparity rfl)
-
 /-- Dyson amplitude with local fields and scalar vertex evolution on arbitrary labelled vertices. -/
 noncomputable def vertexDysonAmplitude [DecidableEq α]
     (g : Label → ℂ) (f : Label → ℝ → ℂ) (s : Statistics)
@@ -158,7 +141,16 @@ theorem vertexDysonAmplitude_eq_prod_components [DecidableEq α]
       1 (fun orders shuffle => funext fun τ => by
         simpa only [one_mul, FamilySlotShuffleTo.ambientIntegrand, Finpartition.assembleOrder, π] using
           orderedVertexIntegrand_eq_mul_prod_components f s field kernel d orders shuffle 1
-            (by simpa only [one_mul] using orderedData_weight_eq_prod_components s hparity d orders shuffle) τ)
+            (by
+              rw [one_mul]
+              exact VertexDiagram.orderedData_pow_crossingCount_eq_prod_components
+                (s.zetaInt : ℂ) (by rw [pow_two]; exact_mod_cast s.zeta_sq)
+                (by
+                  intro h
+                  apply hparity
+                  cases s with
+                  | boson => exact (h (by simp)).elim
+                  | fermion => rfl) d orders shuffle) τ)
       (fun B order => (hc _ order).mul
         (intervalIntegral.Continuous.measurableLocallyBounded
           (continuous_sequenceTimeFactor f hf

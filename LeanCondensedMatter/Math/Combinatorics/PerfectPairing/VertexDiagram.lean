@@ -342,6 +342,23 @@ theorem orderedData_crossingCount_mod_two_eq_sum_components
     exact or_iff_left fun ⟨h, _⟩ => hBC (congrArg Sigma.fst (shuffle.slotEquiv.injective h.symm))
   rw [hlt q, hlt r, hqr]
 
+/-- Crossing weights multiply over components for trivial exchange or even vertex valences. -/
+theorem orderedData_pow_crossingCount_eq_prod_components
+    [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
+    {R : Type*} [CommMonoid R] (ζ : R) (hζ : ζ ^ 2 = 1)
+    (hparity : ζ ≠ 1 → ∀ a, 2 ∣ Fintype.card (Leg a))
+    {S : Finset α} (d : VertexDiagram Leg S)
+    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
+    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle) :
+    ζ ^ ((orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2.crossingCount =
+      ∏ B : d.vertexGraph.componentPartitionOn.parts,
+        ζ ^ ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.crossingCount := by
+  by_cases h : ζ = 1
+  · simp [h]
+  rw [Finset.prod_pow_eq_pow_sum]
+  exact pow_eq_pow_of_modEq (n := 2)
+    (d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle (hparity h)) hζ
+
 private noncomputable def restrictComponentVertexGraphIso (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) :
     (d.restrictComponent hB).vertexGraph ≃g (d.vertexGraph.induce {u : ↥S | u.1 ∈ B}) := by

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
@@ -231,5 +232,35 @@ theorem assembleExternalVacuum_pairingInMixedOrder
   rw [PairingOn.transport_trans, PairingOn.ofSplit_reindex,
     PairingOn.ofSplit, PairingOn.transport_trans]
   rfl
+
+/-- A mixed-order vacuum split factors the weighted evaluation. The kernels only
+need to agree on the embedded endpoints of normalized pairs. -/
+theorem evaluation_mixedSupportLegEquiv_eq_mul
+    {α : Type*} [LinearOrder α] {r E n : ℕ}
+    {M : Type*} [CommMonoid M] (ζ : M) (hζ : ζ ^ 2 = 1)
+    (T : Finset (Fin n)) (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
+    let L := Fin (2 * (r * T.card + E))
+    let R := Fin (2 * (r * ((Finset.univ : Finset (Fin n)) \ T).card))
+    let A := Fin (2 * (r * n + E))
+    ∀ (left : PairingOn L) (right : PairingOn R) (kernel : A → A → M)
+      (leftKernel : L → L → M) (rightKernel : R → R → M),
+    let e := mixedSupportLegEquiv (r := r) T externalTime σ
+    let p := PairingOn.ofSplit e left right
+    (∀ pr : left.NormalizedPair, kernel (e (.inl pr.1.1)) (e (.inl pr.1.2)) =
+      leftKernel pr.1.1 pr.1.2) →
+    (∀ pr : right.NormalizedPair, kernel (e (.inr pr.1.1)) (e (.inr pr.1.2)) =
+      rightKernel pr.1.1 pr.1.2) →
+    p.evaluation (ζ ^ p.crossingCount) kernel =
+      left.evaluation (ζ ^ left.crossingCount) leftKernel * right.evaluation (ζ ^ right.crossingCount) rightKernel := by
+  intro L R A left right kernel leftKernel rightKernel e p hleft hright
+  obtain ⟨hl, hr⟩ := mixedSupportLegEquiv_strictMono (r := r) T externalTime σ
+  have h := PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul
+    ζ hζ e left right
+    kernel leftKernel rightKernel hl hr hleft hright
+  dsimp only [e] at h
+  have trivialWeight {a : ℕ} (ha : a % 2 = 0) : ζ ^ a = 1 :=
+    (pow_eq_pow_of_modEq (n := 2) (show a ≡ 0 [MOD 2] from ha) hζ).trans (pow_zero ζ)
+  rw [trivialWeight (mixedSupportLegEquiv_inversions_mod_two (r := r) T externalTime σ), one_mul] at h
+  exact h
 
 end Combinatorics

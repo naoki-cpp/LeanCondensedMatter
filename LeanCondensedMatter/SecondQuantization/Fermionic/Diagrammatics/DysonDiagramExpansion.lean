@@ -2,7 +2,7 @@ import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunc
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude
+import LeanCondensedMatter.SecondQuantization.Common.Perturbation.VertexDysonAmplitude
 
 set_option linter.style.header false
 

@@ -25,7 +25,6 @@ variable {Mode : Type*} [DecidableEq Mode]
 coefficients. -/
 theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude
     {Label : Type*} [Fintype Label] {width : Label → ℕ}
-    (heven : ∀ a, 2 ∣ width a)
     (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (β μ : ℝ)
     (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
@@ -57,7 +56,7 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
     rw [← Combinatorics.VertexDiagram.sum_eq_momentFromCumulant w hfactor]
     simpa only [PowerSeries.egfCoeff, coeff_grandCanonicalGibbsDysonSeries] using!
       factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dysonThermalAmplitude
-        heven legs ε β μ hs g S β
+        legs ε β μ hs g S β
   simpa only [Finset.card_univ, Fintype.card_fin, Combinatorics.VertexDiagram.connectedSum] using!
     (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution
       (Combinatorics.VertexDiagram.connectedSum w)
