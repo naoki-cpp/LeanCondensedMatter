@@ -41,6 +41,7 @@ namespace QuantumTheory.Models.MassiveDirac
 open InternalSpace
 
 open AngularHarmonics
+open scoped Matrix
 
 noncomputable section
 
@@ -259,15 +260,14 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq
     (v m probeEnergy broadening disorderStrength hbar pMax radius angle : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
-    let tensor := finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
-      diagram v m probeEnergy broadening disorderStrength hbar pMax radius
+    let tensor : Matrix (Fin 2) (Fin 2) ℂ :=
+      finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
+        diagram v m probeEnergy broadening disorderStrength hbar pMax radius
+    let R : Matrix (Fin 2) (Fin 2) ℂ :=
+      !![Real.cos angle, -Real.sin angle; Real.sin angle, Real.cos angle]
     finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
         diagram v m probeEnergy broadening disorderStrength hbar pMax
-        (polarPoint2D radius angle) =
-      (((Real.cos angle : ℝ) : ℂ) ^ 2) * tensor 0 1 -
-        (((Real.sin angle : ℝ) : ℂ) ^ 2) * tensor 1 0 +
-        (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) *
-          (tensor 0 0 - tensor 1 1) := by
+        (polarPoint2D radius angle) = (R * tensor * Rᵀ) 0 1 := by
   let U := inPlaneSpinRotation angle
   let Ui := inPlaneSpinRotation (-angle)
   let greenR : ℝ → Matrix2 := fun ρ =>
@@ -330,24 +330,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq
         apply gaussianCrossedTraceKernel_conjugate
         simpa only [neg_neg] using inPlaneSpinRotation_mul_inverse (-angle)
     _ = _ := by
-      have ht (a b : Fin 2) :
-          finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
-              diagram v m probeEnergy broadening disorderStrength hbar pMax radius a b =
-            gaussianCrossedTraceKernel diagram greenR greenA
-              (fun axis ρ => if axis = 0 then current a ρ else current b ρ) radius := by
-        change gaussianCrossedTraceKernel diagram greenR greenA
-          (fun axis ρ => current (if axis = 0 then a else b) ρ) radius = _
-        apply congrArg (fun J : Fin 2 → ℝ → Matrix2 =>
-          gaussianCrossedTraceKernel diagram greenR greenA J radius)
-        funext axis ρ
-        split_ifs <;> rfl
-      have h01 : (fun (axis : Fin 2) (ρ : ℝ) =>
-          if axis = 0 then current 0 ρ else current 1 ρ) = current := by
-        funext axis ρ
-        fin_cases axis <;> rfl
-      rw [gaussianCrossedTraceKernel_rotated_sources
-        diagram greenR greenA current radius (Real.cos angle) (Real.sin angle)]
-      simp only [ht, ite_self, h01]
+      have h := congrArg (fun T : Matrix (Fin 2) (Fin 2) ℂ => T 0 1)
+        (gaussianCrossedTraceKernel_rotated_sources
+          diagram greenR greenA current radius (Real.cos angle) (Real.sin angle))
+      cases diagram <;> exact h
 
 /-- At finite cutoffs, SO(2) covariance and the planar rotation average
 select the antisymmetric part of the radial trace tensor for both X and Psi. -/
@@ -379,14 +365,9 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
   rw [mul_left_comm ((2 * Real.pi : ℝ) : ℂ)]
   congr 1
   have h := integral_rotation_conjugation A 0 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply] at h
-  convert h using 1
-  · apply intervalIntegral.integral_congr
-    intro angle _
-    simp [A]
-    ring
-  · simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.transpose_apply]
-    simp [A]
+  simpa only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply,
+    Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide), smul_zero, zero_add,
+    Matrix.transpose_apply] using h
 
 /-- The finite-radius `Psi` integral remains real because its pointwise trace kernel is real. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im

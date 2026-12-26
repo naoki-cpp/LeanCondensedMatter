@@ -1,3 +1,4 @@
+import Mathlib.Tactic.FinCases
 import LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Matrix.Normed
@@ -105,35 +106,29 @@ theorem gaussianCrossedTraceKernel_weighted_sub {R : Type*} [Neg R] (d : Gaussia
     Matrix.mul_sub, Matrix.sub_mul, Matrix.trace_sub, smul_mul_assoc, mul_smul_comm, Matrix.trace_smul,
     smul_smul, smul_eq_mul, map_mul, map_sub, map_pow, Complex.conj_ofReal] <;> ring
 
-/-- The four-current tensor values that enter a rotated crossed source pair.
-In the `Psi` branch the Hermitian-conjugate trace is included exactly as in
-the canonical crossed topology, so the rotation coefficients must be real. -/
+open scoped Matrix
+
+/-- The two source indices transform by congruence. Real coefficients commute
+with the conjugation in the Ψ contribution. No unit-circle assumption is needed. -/
 theorem gaussianCrossedTraceKernel_rotated_sources
     {R : Type*} [Neg R] (diagram : GaussianCrossedDiagram)
     (greenRetarded greenAdvanced : R → Matrix ι ι ℂ)
     (current : Fin 2 → R → Matrix ι ι ℂ) (r : R) (c s : ℝ) :
-    gaussianCrossedTraceKernel diagram greenRetarded greenAdvanced
-        (fun axis ρ =>
-          if axis = 0 then
-            (c : ℂ) • current 0 ρ - (s : ℂ) • current 1 ρ
-          else
-            (s : ℂ) • current 0 ρ + (c : ℂ) • current 1 ρ) r =
-      (c : ℂ) ^ 2 *
-        gaussianCrossedTraceKernel diagram greenRetarded greenAdvanced current r -
-      (s : ℂ) ^ 2 *
-        gaussianCrossedTraceKernel diagram greenRetarded greenAdvanced
-          (fun axis ρ => if axis = 0 then current 1 ρ else current 0 ρ) r +
-      (c : ℂ) * (s : ℂ) *
-        (gaussianCrossedTraceKernel diagram greenRetarded greenAdvanced
-            (fun _ ρ => current 0 ρ) r -
-          gaussianCrossedTraceKernel diagram greenRetarded greenAdvanced
-            (fun _ ρ => current 1 ρ) r) := by
-  have h10 : (1 : Fin 2) ≠ 0 := by decide
-  cases diagram <;>
-    simp only [gaussianCrossedTraceKernel, gaussianCrossedTraceWord, ↓reduceIte, ite_eq_right h10, Matrix.sub_mul,
+    let U : Matrix (Fin 2) (Fin 2) ℂ := !![c, -s; s, c]
+    let T (J : Fin 2 → R → Matrix ι ι ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
+      Matrix.of fun i j => gaussianCrossedTraceKernel diagram greenRetarded greenAdvanced
+        (fun axis ρ => J (if axis = 0 then i else j) ρ) r
+    T (fun axis ρ => if axis = 0 then
+        (c : ℂ) • current 0 ρ - (s : ℂ) • current 1 ρ
+      else (s : ℂ) • current 0 ρ + (c : ℂ) • current 1 ρ) =
+      U * T current * Uᵀ := by
+  intro U T
+  ext i j : 1
+  simp only [U, T, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two, Matrix.of_apply]
+  fin_cases i <;> fin_cases j <;> cases diagram <;>
+    simp [gaussianCrossedTraceKernel, gaussianCrossedTraceWord, Matrix.sub_mul, Matrix.mul_sub,
       Matrix.mul_add, Matrix.add_mul, smul_mul_assoc, mul_smul_comm, Matrix.trace_add,
-      Matrix.trace_sub, Matrix.trace_smul, smul_eq_mul, map_add, map_sub, map_mul,
-      Complex.conj_ofReal] <;> ring
+      Matrix.trace_sub, Matrix.trace_smul] <;> ring
 
 /-- Antisymmetrizing the current insertions before integration gives one trace
 for X and a trace paired with its complex conjugate for Psi. -/
