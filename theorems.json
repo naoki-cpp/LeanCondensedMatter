@@ -1429,7 +1429,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (tensor : Fin 2 → Fin 2 → ℂ) (angle : ℝ),\n  (AngularHarmonics.rotatedTensorXY tensor).fourier₂ angle =\n    ↑(Real.cos angle) ^ 2 * tensor 0 1 - ↑(Real.sin angle) ^ 2 * tensor 1 0 +\n      ↑(Real.cos angle) * ↑(Real.sin angle) * (tensor 0 0 - tensor 1 1)",
+    "statement": "∀ (tensor : Fin 2 → Fin 2 → ℂ) (angle : ℝ),\n  (AngularHarmonics.rotatedTensorXY tensor).fourierSum AngularHarmonics.quadraticModes angle =\n    ↑(Real.cos angle) ^ 2 * tensor 0 1 - ↑(Real.sin angle) ^ 2 * tensor 1 0 +\n      ↑(Real.cos angle) * ↑(Real.sin angle) * (tensor 0 0 - tensor 1 1)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1459,7 +1459,7 @@
     "dependencies": [
       "Finsupp.cosMode_ofQuadratic_1",
       "Finsupp.cosMode_ofQuadratic_2",
-      "Finsupp.fourier₂_eq",
+      "Finsupp.fourierSum_quadratic",
       "Finsupp.ofQuadratic_zero",
       "Finsupp.sinMode_ofQuadratic_1",
       "Finsupp.sinMode_ofQuadratic_2"
@@ -1509,8 +1509,10 @@
     "dependents": [
       "AngularHarmonics.integral_fourierSum",
       "AngularHarmonics.intervalAverage_mul_fourier_translate",
-      "Finsupp.fourier₂_eq",
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted",
+      "Finsupp.fourierSum_quadratic",
+      "PolarRadialKernels.integral_polarFourierRadialPhase_fourier",
+      "PolarRadialKernels.integral_polarFourierRadialPhase_fourierSum",
+      "PolarRadialKernels.polarFourierSum_quadratic",
       "QuantumTheory.Transport.circleCollision_fourier",
       "QuantumTheory.Transport.circleCollision_harmonic",
       "QuantumTheory.Transport.circleHarmonicRate_eq_fourierCoeffOn"
@@ -1521,13 +1523,15 @@
     "compiledConsumers": [
       "AngularHarmonics.integral_fourierSum",
       "AngularHarmonics.intervalAverage_mul_fourier_translate",
-      "Finsupp.fourier₂_eq",
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted",
+      "Finsupp.fourierSum_quadratic",
+      "PolarRadialKernels.integral_polarFourierRadialPhase_fourier",
+      "PolarRadialKernels.integral_polarFourierRadialPhase_fourierSum",
+      "PolarRadialKernels.polarFourierSum_quadratic",
       "QuantumTheory.Transport.circleCollision_fourier",
       "QuantumTheory.Transport.circleCollision_harmonic",
       "QuantumTheory.Transport.circleHarmonicRate_eq_fourierCoeffOn"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2019,7 +2023,7 @@
     "directWrapperOf": null,
     "dependents": [
       "AngularHarmonics.intervalIntegral_weighted_fourierSum",
-      "Finsupp.integral_fourier₂"
+      "Finsupp.integral_fourierSum_quadratic"
     ],
     "dependencies": [
       "AngularHarmonics.fourier_two_pi_apply"
@@ -2028,7 +2032,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "AngularHarmonics.intervalIntegral_weighted_fourierSum",
-      "Finsupp.integral_fourier₂"
+      "Finsupp.integral_fourierSum_quadratic"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -2079,15 +2083,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.circleCollision_harmonic",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core.0.PolarRadialKernels.integral_polarFourierRadialPhase_cosWeight_mul_sin_zero"
+      "PolarRadialKernels.integral_polarFourierRadialPhase_fourier",
+      "QuantumTheory.Transport.circleCollision_harmonic"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.circleCollision_harmonic",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core.0.PolarRadialKernels.integral_polarFourierRadialPhase_cosWeight_mul_sin_zero"
+      "PolarRadialKernels.integral_polarFourierRadialPhase_fourier",
+      "QuantumTheory.Transport.circleCollision_harmonic"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -2676,7 +2680,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (c : ℤ →₀ ℂ) (M : ℝ),\n  (∀ (θ : ℝ), ‖c.fourier₂ θ‖ ≤ M) →\n    ‖c 0‖ + ‖c.cosMode 1‖ + ‖c.sinMode 1‖ + 2 * ‖c.cosMode 2‖ + ‖2 * c.sinMode 2‖ ≤ 9 * M",
+    "statement": "∀ (c : ℤ →₀ ℂ) (M : ℝ),\n  (∀ (θ : ℝ), ‖c.fourierSum AngularHarmonics.quadraticModes θ‖ ≤ M) →\n    ‖c 0‖ + ‖c.cosMode 1‖ + ‖c.sinMode 1‖ + 2 * ‖c.cosMode 2‖ + ‖2 * c.sinMode 2‖ ≤ 9 * M",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2685,7 +2689,7 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
-      "AngularHarmonics.norm_sum_le_of_fourier₂",
+      "AngularHarmonics.norm_sum_le_of_fourierSum_quadratic",
       "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.eventually_weighted_annulus_fourier_current_le",
       "QuantumTheory.Models.MassiveDirac.eventually_small_exterior_weightedFourier_current_ordered"
@@ -2701,7 +2705,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "AngularHarmonics.norm_sum_le_of_fourier₂",
+    "name": "AngularHarmonics.norm_sum_le_of_fourierSum_quadratic",
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
     "hypotheses": [
       {
@@ -2721,7 +2725,7 @@
       "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le"
     ],
     "dependencies": [
-      "Finsupp.fourier₂_eq"
+      "Finsupp.fourierSum_quadratic"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -41877,7 +41881,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A] {V : ℝ → A} {β τ : ℝ},\n  ‖1‖ ≤ 1 →\n    ContinuousOn V (Set.Icc 0 β) →\n      τ ∈ Set.Icc 0 β →\n        ∀ (lam : ℂ),\n          HasSum (fun n => ∫ (σ : ℝ) in 0..τ, Dyson.integrand V lam n σ)\n            (∫ (σ : ℝ) in 0..τ, lam • (V σ * Dyson.evolution V lam σ))",
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A] {V : ℝ → A} {β τ : ℝ},\n  ‖1‖ ≤ 1 →\n    ContinuousOn V (Set.Icc 0 β) →\n      τ ∈ Set.Icc 0 β →\n        ∀ (lam : ℂ),\n          HasSum (fun n => ∫ (σ : ℝ) in 0..τ, lam • (V σ * Dyson.term V lam σ n))\n            (∫ (σ : ℝ) in 0..τ, lam • (V σ * Dyson.evolution V lam σ))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42107,7 +42111,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] (V : ℝ → A) (τ : ℝ) (lam : ℂ) (n : ℕ),\n  ∫ (σ : ℝ) in 0..τ, Dyson.integrand V lam n σ = -Dyson.term V lam τ (n + 1)",
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] (V : ℝ → A) (τ : ℝ) (lam : ℂ) (n : ℕ),\n  ∫ (σ : ℝ) in 0..τ, lam • (V σ * Dyson.term V lam σ n) = -Dyson.term V lam τ (n + 1)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42714,7 +42718,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] {V : ℝ → A} {β M σ : ℝ},\n  ‖1‖ ≤ 1 →\n    (∀ s ∈ Set.Icc 0 β, ‖V s‖ ≤ M) →\n      σ ∈ Set.Icc 0 β → ∀ (lam : ℂ) (n : ℕ), ‖Dyson.integrand V lam n σ‖ ≤ Dyson.integrandMajorant M β lam n",
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] {V : ℝ → A} {β M σ : ℝ},\n  ‖1‖ ≤ 1 →\n    (∀ s ∈ Set.Icc 0 β, ‖V s‖ ≤ M) →\n      σ ∈ Set.Icc 0 β →\n        ∀ (lam : ℂ) (n : ℕ), ‖lam • (V σ * Dyson.term V lam σ n)‖ ≤ ‖lam‖ * M * Dyson.majorant (‖lam‖ * M) β n",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -50689,7 +50693,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E : Type u_1} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] (c : ℤ →₀ E) (θ : ℝ),\n  c.fourier₂ θ =\n    c 0 + ↑(Real.cos θ) • c.cosMode 1 + ↑(Real.sin θ) • c.sinMode 1 +\n        (↑(Real.cos θ) ^ 2 - ↑(Real.sin θ) ^ 2) • c.cosMode 2 +\n      (↑(Real.cos θ) * ↑(Real.sin θ)) • 2 • c.sinMode 2",
+    "statement": "∀ {E : Type u_1} {F : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup F]\n  [inst_3 : _root_.Module ℂ F] (s : Finset ℤ) (c : ℤ →₀ E) (f : E →ₗ[ℂ] F) (θ : ℝ),\n  (Finsupp.mapRange ⇑f ⋯ c).fourierSum s θ = f (c.fourierSum s θ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -50705,73 +50709,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Finsupp.fourier₂_eq",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Recover the Cartesian formula used in tensor and Pauli calculations.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "AngularHarmonics.eval_rotatedTensorXY",
-      "AngularHarmonics.norm_sum_le_of_fourier₂",
-      "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
-      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
-    ],
-    "dependencies": [
-      "AngularHarmonics.fourier_two_pi_apply"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "AngularHarmonics.eval_rotatedTensorXY",
-      "AngularHarmonics.norm_sum_le_of_fourier₂",
-      "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
-      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
-    ],
-    "compiledConsumerCount": 9,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E : Type u_1} {F : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup F]\n  [inst_3 : _root_.Module ℂ F] (c : ℤ →₀ E) (f : E →ₗ[ℂ] F) (θ : ℝ),\n  (Finsupp.mapRange ⇑f ⋯ c).fourier₂ θ = f (c.fourier₂ θ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Finsupp.fourier₂_mapRange",
+    "name": "Finsupp.fourierSum_mapRange",
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
     "hypotheses": [],
     "externalAxioms": [],
@@ -50794,6 +50732,68 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.eventually_weighted_annulus_fourier_current_le"
     ],
     "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] (c : ℤ →₀ E) (θ : ℝ),\n  c.fourierSum AngularHarmonics.quadraticModes θ =\n    c 0 + ↑(Real.cos θ) • c.cosMode 1 + ↑(Real.sin θ) • c.sinMode 1 +\n        (↑(Real.cos θ) ^ 2 - ↑(Real.sin θ) ^ 2) • c.cosMode 2 +\n      (↑(Real.cos θ) * ↑(Real.sin θ)) • 2 • c.sinMode 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finsupp.fourierSum_quadratic",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Recover the Cartesian formula used in tensor and Pauli calculations.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "AngularHarmonics.eval_rotatedTensorXY",
+      "AngularHarmonics.norm_sum_le_of_fourierSum_quadratic",
+      "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
+      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "dependencies": [
+      "AngularHarmonics.fourier_two_pi_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "AngularHarmonics.eval_rotatedTensorXY",
+      "AngularHarmonics.norm_sum_le_of_fourierSum_quadratic",
+      "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
+      "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -51043,7 +51043,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℂ E] [CompleteSpace E] (c : ℤ →₀ E),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, c.fourier₂ θ = (2 * Real.pi) • c 0",
+    "statement": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℂ E] [CompleteSpace E] (c : ℤ →₀ E),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, c.fourierSum AngularHarmonics.quadraticModes θ = (2 * Real.pi) • c 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -51059,14 +51059,14 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Finsupp.integral_fourier₂",
+    "name": "Finsupp.integral_fourierSum_quadratic",
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
     "hypotheses": [
       {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics.570408863._hygCtx._hyg.12",
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics.3649933013._hygCtx._hyg.12",
         "index": 3,
         "implicit": true
       }
@@ -55125,8 +55125,8 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction_eq"
     ],
     "dependencies": [
-      "Finsupp.fourier₂_mapRange",
-      "Finsupp.integral_fourier₂",
+      "Finsupp.fourierSum_mapRange",
+      "Finsupp.integral_fourierSum_quadratic",
       "Finsupp.ofQuadratic_zero",
       "InternalSpace.inPlanePauliOperator_eq_toEuclideanCLM",
       "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
@@ -56434,7 +56434,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (aL bL dL aR bR dR : ℂ) (coefficients : Fin 2 → ℂ) (θ : ℝ),\n  InternalSpace.polarPauliMatrix aL bL dL θ *\n        (coefficients 0 • InternalSpace.pauliX + coefficients 1 • InternalSpace.pauliY) *\n      InternalSpace.polarPauliMatrix aR bR dR θ =\n    (InternalSpace.polarPauliInPlaneHarmonics aL bL dL aR bR dR coefficients).fourier₂ θ",
+    "statement": "∀ (aL bL dL aR bR dR : ℂ) (coefficients : Fin 2 → ℂ) (θ : ℝ),\n  InternalSpace.polarPauliMatrix aL bL dL θ *\n        (coefficients 0 • InternalSpace.pauliX + coefficients 1 • InternalSpace.pauliY) *\n      InternalSpace.polarPauliMatrix aR bR dR θ =\n    (InternalSpace.polarPauliInPlaneHarmonics aL bL dL aR bR dR coefficients).fourierSum AngularHarmonics.quadraticModes\n      θ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56465,7 +56465,7 @@
     "dependencies": [
       "Finsupp.cosMode_ofQuadratic_1",
       "Finsupp.cosMode_ofQuadratic_2",
-      "Finsupp.fourier₂_eq",
+      "Finsupp.fourierSum_quadratic",
       "Finsupp.ofQuadratic_zero",
       "Finsupp.sinMode_ofQuadratic_1",
       "Finsupp.sinMode_ofQuadratic_2",
@@ -77058,12 +77058,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -77076,15 +77073,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.cartesianOrbitalMultipoles_casimir"
+      "QuantumTheory.cartesianOrbitalMultipoles_casimir",
+      "QuantumTheory.dOrbitalAngularMomentum_casimir"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.cartesianOrbitalMultipoles_casimir"
+      "QuantumTheory.cartesianOrbitalMultipoles_casimir",
+      "QuantumTheory.dOrbitalAngularMomentum_casimir"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -77228,6 +77227,7 @@
     "dependents": [
       "Matrix.cartesianRotation_add",
       "QuantumTheory.cartesianOrbitalFunction_angularMomentum",
+      "QuantumTheory.hasDerivAt_dOrbitalRotation",
       "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.hasDerivAt_cartesianRotation_entry"
     ],
     "dependencies": [
@@ -77239,9 +77239,10 @@
     "compiledConsumers": [
       "Matrix.cartesianRotation_add",
       "QuantumTheory.cartesianOrbitalFunction_angularMomentum",
+      "QuantumTheory.hasDerivAt_dOrbitalRotation",
       "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.hasDerivAt_cartesianRotation_entry"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -77282,6 +77283,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.cartesianOrbitalFunction_rotation",
+      "QuantumTheory.hasDerivAt_dOrbitalRotation",
       "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation.0.Matrix.realRotation_orthogonal"
     ],
     "dependencies": [
@@ -77291,9 +77293,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.cartesianOrbitalFunction_rotation",
+      "QuantumTheory.hasDerivAt_dOrbitalRotation",
       "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation.0.Matrix.realRotation_orthogonal"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -77429,19 +77432,11 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "Matrix.complexify_spatialRotation",
-      "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.cartesianOrbitalRepresentation_spatialRotation",
-      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator"
-    ],
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -77454,6 +77449,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.hasDerivAt_dOrbitalRotation",
       "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.cartesianOrbitalRepresentation_spatialRotation"
     ],
     "dependencies": [
@@ -77462,9 +77458,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.hasDerivAt_dOrbitalRotation",
       "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.cartesianOrbitalRepresentation_spatialRotation"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -78128,6 +78125,62 @@
     ],
     "externalAxioms": [],
     "docString": "A traceless two-dimensional generator preserves the alternating area form.\nSkew-adjointness additionally gives unitarity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (K : Type u_1) [inst : CommRing K] [StrongRankCondition K], Module.finrank K ↥(Matrix.symmetricTraceFree K) = 5",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Matrix.finrank_symmetricTraceFree",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SymmetricTraceFree",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.LinearAlgebra.Matrix.SymmetricTraceFree.4104386237._hygCtx._hyg.6",
+        "index": 2,
+        "implicit": true
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -79068,6 +79121,57 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (K : Type u_1) [inst : CommRing K] {A : Matrix (Fin 3) (Fin 3) K},\n  A ∈ Matrix.symmetricTraceFree K ↔ A.transpose = A ∧ A.trace = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Matrix.mem_symmetricTraceFree",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SymmetricTraceFree",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.dOrbitalAngularMomentum_casimir"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.dOrbitalAngularMomentum_casimir"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -87859,7 +87963,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_conj",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_zero",
@@ -87869,13 +87972,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_conj",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_zero",
       "PolarRadialKernels.polarFourierZerothAngularKernel_hasDerivAt"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -87915,7 +88017,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_conj",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero"
@@ -87924,12 +88025,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_conj",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -87969,7 +88069,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
       "PolarRadialKernels.polarFourierZerothAngularKernel_conj",
       "PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_exp_integrals",
@@ -87980,14 +88079,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
       "PolarRadialKernels.polarFourierZerothAngularKernel_conj",
       "PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_exp_integrals",
       "PolarRadialKernels.polarFourierZerothAngularKernel_hasDerivAt",
       "PolarRadialKernels.polarFourierZerothAngularKernel_zero"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88133,7 +88231,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {a ε : ℝ},\n  0 < a →\n    0 < ε →\n      ∀ᶠ (r : ℝ) in Filter.atTop,\n        ∀ (b θ : ℝ) (c : ℝ → ℤ →₀ ℂ) (density : ℝ → ℝ),\n          a ≤ b →\n            IntervalIntegrable density MeasureTheory.volume a b →\n              (∀ p ∈ Set.Ioc a b,\n                  p *\n                      (‖(c p) 0‖ + ‖(c p).cosMode 1‖ + ‖(c p).sinMode 1‖ + 2 * ‖(c p).cosMode 2‖ +\n                        ‖2 * (c p).sinMode 2‖) ≤\n                    density p) →\n                ‖∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierQuadraticKernel (c p) (p * r) θ‖ ≤\n                  ε * ∫ (p : ℝ) in a..b, density p",
+    "statement": "∀ {a ε : ℝ},\n  0 < a →\n    0 < ε →\n      ∀ᶠ (r : ℝ) in Filter.atTop,\n        ∀ (b θ : ℝ) (c : ℝ → ℤ →₀ ℂ) (density : ℝ → ℝ),\n          a ≤ b →\n            IntervalIntegrable density MeasureTheory.volume a b →\n              (∀ p ∈ Set.Ioc a b,\n                  p *\n                      (‖(c p) 0‖ + ‖(c p).cosMode 1‖ + ‖(c p).sinMode 1‖ + 2 * ‖(c p).cosMode 2‖ +\n                        ‖2 * (c p).sinMode 2‖) ≤\n                    density p) →\n                ‖∫ (p : ℝ) in a..b,\n                      ↑p * PolarRadialKernels.polarFourierSum AngularHarmonics.quadraticModes (c p) (p * r) θ‖ ≤\n                  ε * ∫ (p : ℝ) in a..b, density p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88180,7 +88278,8 @@
       "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le"
     ],
     "dependencies": [
-      "PolarRadialKernels.eventually_small_polarFourierAngularKernels"
+      "PolarRadialKernels.eventually_small_polarFourierAngularKernels",
+      "PolarRadialKernels.polarFourierSum_quadratic"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -88457,6 +88556,55 @@
     "reviewFindings": []
   },
   {
+    "terminal": true,
+    "statement": "∀ (s : Finset ℤ) (c : ℤ →₀ ℂ) (z angle : ℝ),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, PolarRadialKernels.polarFourierRadialPhase z (θ - angle) * c.fourierSum s θ =\n    ∑ k ∈ s, ↑(2 * Real.pi) * Complex.I ^ k.natAbs * Complex.besselJ ↑k.natAbs ↑z * ((fourier k) ↑angle * c k)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "retainedReaudit"
+    ],
+    "retainedRationale": "The finite Fourier–Bessel formula for arbitrary signed frequencies, including the full support of a trigonometric polynomial.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "PolarRadialKernels.integral_fourierSum_eq_sum_besselJ",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Fourier–Bessel formula for a trigonometric polynomial with signed frequencies.\nTaking s = c.support includes every nonzero coefficient.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "PolarRadialKernels.integral_polarFourierRadialPhase_fourierSum",
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": false,
     "statement": "∀ (hbar pMax radius : ℝ) (f : ℝ → ℂ),\n  2 * ∫ (p : ℝ) in 0..pMax, ↑p * (PolarRadialKernels.polarFourierAngularKernel 1 (p * radius / hbar) * f p) =\n    Complex.I * ↑(radius / hbar) *\n      ∫ (p : ℝ) in 0..pMax,\n        ↑p ^ 2 *\n          ((PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / hbar) -\n              PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / hbar)) *\n            f p)",
     "standardAxioms": [
@@ -88510,7 +88658,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (coefficients : ℤ →₀ ℂ) (z p : ℝ),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, ↑p * PolarRadialKernels.polarFourierRadialPhase z θ * coefficients.fourier₂ θ =\n    ↑p *\n      (PolarRadialKernels.polarFourierAngularKernel 0 z * coefficients 0 +\n          PolarRadialKernels.polarFourierAngularKernel 1 z * coefficients.cosMode 1 +\n        PolarRadialKernels.polarFourierAngularKernel 2 z * coefficients.cosMode 2)",
+    "statement": "∀ (k : ℤ) (z : ℝ),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, PolarRadialKernels.polarFourierRadialPhase z θ * (fourier k) ↑θ =\n    PolarRadialKernels.polarFourierAngularKernel k.natAbs z",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88522,33 +88670,31 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "retainedReaudit"
+      "singleConsumer",
+      "publicSingleConsumer"
     ],
-    "retainedRationale": "The axis-aligned reduction isolates the surviving cosine channels and the vanishing sine channels without a rotation argument.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
     "projectAxioms": [],
-    "name": "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
+    "name": "PolarRadialKernels.integral_polarFourierRadialPhase_fourier",
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "Phase-weighted full-angle integration of the canonical constant/first/second harmonic\ndecomposition. The first-sine and mixed-second channels vanish on the radial axis.",
+    "docString": "Reflection cancels the sine part of a signed Fourier character.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted"
+      "PolarRadialKernels.integral_polarFourierRadialPhase_fourierSum"
     ],
     "dependencies": [
-      "Finsupp.fourier₂_eq",
-      "PolarRadialKernels.angularKernel_mode_one",
-      "PolarRadialKernels.angularKernel_mode_two",
-      "PolarRadialKernels.angularKernel_mode_zero",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core.0.PolarRadialKernels.integral_polarFourierRadialPhase_cosWeight_mul_sin_zero"
+      "AngularHarmonics.fourier_two_pi_apply",
+      "AngularHarmonics.integral_fullPeriod_eq_zero_of_reflection_neg"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted"
+      "PolarRadialKernels.integral_polarFourierRadialPhase_fourierSum"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -88566,7 +88712,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (coefficients : ℤ →₀ ℂ) (z p angle : ℝ),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, ↑p * PolarRadialKernels.polarFourierRadialPhase z (θ - angle) * coefficients.fourier₂ θ =\n    ↑p * PolarRadialKernels.polarFourierQuadraticKernel coefficients z angle",
+    "statement": "∀ (s : Finset ℤ) (c : ℤ →₀ ℂ) (z angle : ℝ),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, PolarRadialKernels.polarFourierRadialPhase z (θ - angle) * c.fourierSum s θ =\n    PolarRadialKernels.polarFourierSum s c z angle",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88578,33 +88724,34 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [],
-    "retainedRationale": "The rotated reduction computes the full first and second angular coefficients at an arbitrary observation angle for the inverse Fourier transform.",
+    "retainedRationale": "Each signed Fourier mode acquires its radial multiplier and the phase of the observation angle.",
     "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted",
+    "name": "PolarRadialKernels.integral_polarFourierRadialPhase_fourierSum",
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "Phase-weighted full-angle reduction of canonical harmonic coefficients at an arbitrary\nreal-space polar angle.",
+    "docString": "Translation by the observation angle multiplies each character by its phase.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "PolarRadialKernels.integral_fourierSum_eq_sum_besselJ",
       "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le",
       "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics"
     ],
     "dependencies": [
       "AngularHarmonics.fourier_two_pi_apply",
-      "Finsupp.fourier₂_eq",
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients"
+      "PolarRadialKernels.integral_polarFourierRadialPhase_fourier"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "PolarRadialKernels.integral_fourierSum_eq_sum_besselJ",
       "QuantumTheory.Transport.eventually_norm_polarInverseFourier_annulus_le",
       "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88814,6 +88961,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "PolarRadialKernels.integral_fourierSum_eq_sum_besselJ",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
       "PolarRadialKernels.tendsto_polarFourierAngularKernel"
     ],
@@ -88826,10 +88974,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "PolarRadialKernels.integral_fourierSum_eq_sum_besselJ",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
       "PolarRadialKernels.tendsto_polarFourierAngularKernel"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89735,8 +89884,8 @@
     "dependencies": [
       "Finsupp.cosMode_ofQuadratic_1",
       "Finsupp.cosMode_ofQuadratic_2",
-      "Finsupp.fourier₂_eq",
-      "Finsupp.integral_fourier₂",
+      "Finsupp.fourierSum_quadratic",
+      "Finsupp.integral_fourierSum_quadratic",
       "Finsupp.ofQuadratic_zero",
       "Finsupp.sinMode_ofQuadratic_1",
       "Finsupp.sinMode_ofQuadratic_2",
@@ -89748,6 +89897,62 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (coefficients : ℤ →₀ ℂ) (z angle : ℝ),\n  PolarRadialKernels.polarFourierSum AngularHarmonics.quadraticModes coefficients z angle =\n    PolarRadialKernels.polarFourierAngularKernel 0 z * coefficients 0 +\n        PolarRadialKernels.polarFourierAngularKernel 1 z *\n          (↑(Real.cos angle) * coefficients.cosMode 1 + ↑(Real.sin angle) * coefficients.sinMode 1) +\n      PolarRadialKernels.polarFourierAngularKernel 2 z *\n        ((↑(Real.cos angle) ^ 2 - ↑(Real.sin angle) ^ 2) * coefficients.cosMode 2 +\n          ↑(Real.cos angle) * ↑(Real.sin angle) * (2 * coefficients.sinMode 2))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "PolarRadialKernels.polarFourierSum_quadratic",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Cartesian form of the multiplier for quadratic data.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "PolarRadialKernels.eventually_norm_shell_harmonic_integral_le",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation"
+    ],
+    "dependencies": [
+      "AngularHarmonics.fourier_two_pi_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "PolarRadialKernels.eventually_norm_shell_harmonic_integral_le",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedAngularCurrentEntryKernel_sourceRotation"
+    ],
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -125781,8 +125986,8 @@
     "dependencies": [
       "Finsupp.cosMode_ofQuadratic_1",
       "Finsupp.cosMode_ofQuadratic_2",
-      "Finsupp.fourier₂_eq",
-      "Finsupp.integral_fourier₂",
+      "Finsupp.fourierSum_quadratic",
+      "Finsupp.integral_fourierSum_quadratic",
       "Finsupp.ofQuadratic_zero",
       "Finsupp.sinMode_ofQuadratic_1",
       "Finsupp.sinMode_ofQuadratic_2",
@@ -134305,7 +134510,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq"
     ],
     "dependencies": [
-      "Finsupp.fourier₂_mapRange",
+      "Finsupp.fourierSum_mapRange",
       "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix_polar_eq",
       "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics",
@@ -134445,6 +134650,7 @@
     "dependencies": [
       "Finsupp.cosMode_mapRange",
       "Finsupp.sinMode_mapRange",
+      "PolarRadialKernels.polarFourierSum_quadratic",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polarPoint2D_eq_angularKernel_integral"
     ],
     "crossModuleDirectWrapper": false,
@@ -137915,12 +138121,13 @@
       "Finsupp.cosMode_mapRange",
       "Finsupp.cosMode_ofQuadratic_1",
       "Finsupp.cosMode_ofQuadratic_2",
-      "Finsupp.fourier₂_eq",
-      "Finsupp.fourier₂_mapRange",
+      "Finsupp.fourierSum_mapRange",
+      "Finsupp.fourierSum_quadratic",
       "Finsupp.ofQuadratic_zero",
       "Finsupp.sinMode_mapRange",
       "Finsupp.sinMode_ofQuadratic_1",
       "Finsupp.sinMode_ofQuadratic_2",
+      "PolarRadialKernels.polarFourierSum_quadratic",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix_polar_eq",
       "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics"
     ],
@@ -186630,7 +186837,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (a ℏ ε : ℝ),\n  0 < a →\n    0 < ℏ →\n      0 < ε →\n        ∀ᶠ (R : ℝ) in Filter.atTop,\n          ∀ (P θ : ℝ) (f : ℝ → ℝ → ℂ) (d : ℝ → ℝ),\n            a ≤ P →\n              Continuous (Function.uncurry f) →\n                (∃ c, ∀ (p t : ℝ), f p t = (c p).fourier₂ t) →\n                  IntervalIntegrable (fun p => p * d p) MeasureTheory.volume a P →\n                    (∀ p ∈ Set.Ioc a P, ∀ (t : ℝ), ‖f p t‖ ≤ d p) →\n                      ‖QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ P f\n                              (PolarRadialKernels.polarPoint2D R θ) -\n                            QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ a f\n                              (PolarRadialKernels.polarPoint2D R θ)‖ ≤\n                        QuantumTheory.Transport.momentumMeasurePrefactor ℏ * (ε * ∫ (p : ℝ) in a..P, p * d p)",
+    "statement": "∀ (a ℏ ε : ℝ),\n  0 < a →\n    0 < ℏ →\n      0 < ε →\n        ∀ᶠ (R : ℝ) in Filter.atTop,\n          ∀ (P θ : ℝ) (f : ℝ → ℝ → ℂ) (d : ℝ → ℝ),\n            a ≤ P →\n              Continuous (Function.uncurry f) →\n                (∃ c, ∀ (p t : ℝ), f p t = (c p).fourierSum AngularHarmonics.quadraticModes t) →\n                  IntervalIntegrable (fun p => p * d p) MeasureTheory.volume a P →\n                    (∀ p ∈ Set.Ioc a P, ∀ (t : ℝ), ‖f p t‖ ≤ d p) →\n                      ‖QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ P f\n                              (PolarRadialKernels.polarPoint2D R θ) -\n                            QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ a f\n                              (PolarRadialKernels.polarPoint2D R θ)‖ ≤\n                        QuantumTheory.Transport.momentumMeasurePrefactor ℏ * (ε * ∫ (p : ℝ) in a..P, p * d p)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -186685,9 +186892,9 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.eventually_weighted_annulus_fourier_current_le"
     ],
     "dependencies": [
-      "AngularHarmonics.norm_sum_le_of_fourier₂",
+      "AngularHarmonics.norm_sum_le_of_fourierSum_quadratic",
       "PolarRadialKernels.eventually_norm_shell_harmonic_integral_le",
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted",
+      "PolarRadialKernels.integral_polarFourierRadialPhase_fourierSum",
       "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics",
       "QuantumTheory.Transport.momentumMeasurePrefactor_pos"
     ],
@@ -186859,7 +187066,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (hbar pMax radius angle : ℝ) (coefficients : ℝ → ℤ →₀ ℂ),\n  QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar pMax (fun p θ => (coefficients p).fourier₂ θ)\n      (PolarRadialKernels.polarPoint2D radius angle) =\n    ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n      ∫ (p : ℝ) in 0..pMax,\n        ↑p * PolarRadialKernels.polarFourierQuadraticKernel (coefficients p) (p * radius / hbar) angle",
+    "statement": "∀ (s : Finset ℤ) (hbar pMax radius angle : ℝ) (coefficients : ℝ → ℤ →₀ ℂ),\n  QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar pMax (fun p θ => (coefficients p).fourierSum s θ)\n      (PolarRadialKernels.polarPoint2D radius angle) =\n    ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n      ∫ (p : ℝ) in 0..pMax, ↑p * PolarRadialKernels.polarFourierSum s (coefficients p) (p * radius / hbar) angle",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -186879,7 +187086,7 @@
     "module": "LeanCondensedMatter.Transport.Analysis.PolarFourier",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "Inverse Fourier integral of angular harmonic coefficients at an arbitrary polar\nposition, reduced to the zeroth, first and second angular kernels.",
+    "docString": "Inverse Fourier integral of angular harmonic coefficients at an arbitrary polar\nposition, reduced mode by mode on any finite frequency set.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -186889,7 +187096,7 @@
     ],
     "dependencies": [
       "PolarRadialKernels.dotProduct_polarPoint2D",
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted"
+      "PolarRadialKernels.integral_polarFourierRadialPhase_fourierSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -198680,7 +198887,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ (ℏ : ℝ) (axis : Fin 3),\n  QuantumTheory.cartesianAngularMomentum ℏ axis * QuantumTheory.cartesianAngularMomentum ℏ (axis + 1) -\n      QuantumTheory.cartesianAngularMomentum ℏ (axis + 1) * QuantumTheory.cartesianAngularMomentum ℏ axis =\n    (Complex.I * ↑ℏ) • QuantumTheory.cartesianAngularMomentum ℏ (axis + 2)",
     "standardAxioms": [
       "Classical.choice",
@@ -198690,7 +198897,7 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "retainedReaudit"
@@ -198706,7 +198913,9 @@
     "docString": "The physical Cartesian components inherit the cyclic rotation bracket.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.dOrbitalAngularMomentum_commutator"
+    ],
     "dependencies": [
       "Matrix.crossProduct_single_cyclic",
       "QuantumTheory.angularMomentum_commutator",
@@ -198714,8 +198923,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.dOrbitalAngularMomentum_commutator"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -198763,6 +198974,8 @@
       "QuantumTheory.cartesianOrbitalMultipoles_casimir",
       "QuantumTheory.cartesianOrbitalMultipoles_eq_matrix",
       "QuantumTheory.cartesianOrbitalQuadrupole_eq_angularMomentum",
+      "QuantumTheory.dOrbitalAngularMomentum_casimir",
+      "QuantumTheory.dOrbitalAngularMomentum_eq_physicalGenerator",
       "QuantumTheory.heisenbergDerivation_diagonal_cartesianOrbital",
       "QuantumTheory.planarOrbitalMatrix_eq_pauliY",
       "QuantumTheory.sum_cartesianAngularMomentum_sq",
@@ -198785,6 +198998,8 @@
       "QuantumTheory.cartesianOrbitalMultipoles_casimir",
       "QuantumTheory.cartesianOrbitalMultipoles_eq_matrix",
       "QuantumTheory.cartesianOrbitalQuadrupole_eq_angularMomentum",
+      "QuantumTheory.dOrbitalAngularMomentum_casimir",
+      "QuantumTheory.dOrbitalAngularMomentum_eq_physicalGenerator",
       "QuantumTheory.heisenbergDerivation_diagonal_cartesianOrbital",
       "QuantumTheory.planarOrbitalMatrix_eq_pauliY",
       "QuantumTheory.sum_cartesianAngularMomentum_sq",
@@ -198792,7 +199007,7 @@
       "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.dipole_sq_norm",
       "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.octahedralFeedback_apply"
     ],
-    "compiledConsumerCount": 14,
+    "compiledConsumerCount": 16,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -198816,12 +199031,17 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "QuantumTheory.cartesianAngularMomentum_eq_lieRepresentation",
+      "QuantumTheory.cartesianAngularMomentum_commutator",
+      "QuantumTheory.dOrbitalAngularMomentum_commutator"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer"
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -199228,6 +199448,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.cartesianOrbitalMultipoles_quadrupole",
       "QuantumTheory.cartesianRotationGenerator_lie_orbitalMultipoles",
       "QuantumTheory.isHermitian_trace_zero_iff_existsUnique_cartesianOrbitalMultipoles",
       "QuantumTheory.trace_cartesianOrbitalMultipoles",
@@ -199240,13 +199461,63 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.cartesianOrbitalMultipoles_quadrupole",
       "QuantumTheory.cartesianRotationGenerator_lie_orbitalMultipoles",
       "QuantumTheory.isHermitian_trace_zero_iff_existsUnique_cartesianOrbitalMultipoles",
       "QuantumTheory.trace_cartesianOrbitalMultipoles",
       "QuantumTheory.transpose_cartesianOrbitalMultipoles",
       "_private.LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition.0.QuantumTheory.orbitalCoordinates_leftInverse"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (q : Fin 5 → ℝ),\n  QuantumTheory.cartesianOrbitalMultipoles (0, q) = ↑((Matrix.symmetricTraceFreeCoords ℂ).symm fun i => ↑(q i))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianOrbitalMultipoles_quadrupole",
+    "module": "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Decomposition",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The pure quadrupole is the real form of the symmetric trace-free tensor.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.cartesianOrbitalMultipoles_eq_matrix"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -199809,6 +200080,255 @@
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonFiniteTime.0.SecondQuantization.Common.isStationary_finiteGibbs"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (ℏ : ℝ) (axis : Fin 3) (Q : ↥(Matrix.symmetricTraceFree ℂ)),\n  ↑((QuantumTheory.dOrbitalAngularMomentum ℏ axis) Q) = ⁅QuantumTheory.cartesianAngularMomentum ℏ axis, ↑Q⁆",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.dOrbitalAngularMomentum_apply",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.DOrbital",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.dOrbitalAngularMomentum_eq_physicalGenerator"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.dOrbitalAngularMomentum_eq_physicalGenerator"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (ℏ : ℝ) (Q : ↥(Matrix.symmetricTraceFree ℂ)),\n  ∑ i, (QuantumTheory.dOrbitalAngularMomentum ℏ i) ((QuantumTheory.dOrbitalAngularMomentum ℏ i) Q) = (6 * ↑ℏ ^ 2) • Q",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.dOrbitalAngularMomentum_casimir",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.DOrbital",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Matrix.cartesianRotationGenerator_casimir",
+      "Matrix.mem_symmetricTraceFree",
+      "QuantumTheory.cartesianAngularMomentum_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (ℏ : ℝ) (i : Fin 3),\n  ⁅QuantumTheory.dOrbitalAngularMomentum ℏ i, QuantumTheory.dOrbitalAngularMomentum ℏ (i + 1)⁆ =\n    (Complex.I * ↑ℏ) • QuantumTheory.dOrbitalAngularMomentum ℏ (i + 2)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.dOrbitalAngularMomentum_commutator",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.DOrbital",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.cartesianAngularMomentum_commutator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (ℏ : ℝ) (axis : Fin 3) (Q : ↥(Matrix.symmetricTraceFree ℂ)),\n  ↑((QuantumTheory.dOrbitalAngularMomentum ℏ axis) Q) =\n    QuantumTheory.physicalGenerator ℏ\n      (MonoidHom.comp QuantumTheory.dOrbitalRepresentation (Matrix.spatialRotation axis)) (fun A => ↑A) Q ⋯",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.dOrbitalAngularMomentum_eq_physicalGenerator",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.DOrbital",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The restriction is the physical generator of the actual rotation orbit.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.cartesianAngularMomentum_eq",
+      "QuantumTheory.dOrbitalAngularMomentum_apply",
+      "QuantumTheory.hasDerivAt_dOrbitalRotation"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (g : ↥(Matrix.specialOrthogonalGroup (Fin 3) ℝ)) (Q : ↥(Matrix.symmetricTraceFree ℂ)) (x : Fin 3 → ℂ),\n  have R := Complex.ofRealHom.mapMatrix ↑g;\n  x ⬝ᵥ (↑((QuantumTheory.dOrbitalRepresentation g) Q)).mulVec x =\n    R.transpose.mulVec x ⬝ᵥ (↑Q).mulVec (R.transpose.mulVec x)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.dOrbitalRepresentation_pullback",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.DOrbital",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Rotating coefficients implements inverse substitution in the quadratic.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -203356,6 +203876,62 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (axis : Fin 3) (Q : ↥(Matrix.symmetricTraceFree ℂ)),\n  HasDerivAt\n    (fun t =>\n      ↑((MonoidHom.comp QuantumTheory.dOrbitalRepresentation (Matrix.spatialRotation axis)) (Multiplicative.ofAdd t) •\n          Q))\n    ⁅Matrix.cartesianRotationGenerator axis, ↑Q⁆ 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.hasDerivAt_dOrbitalRotation",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.DOrbital",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.dOrbitalAngularMomentum_eq_physicalGenerator"
+    ],
+    "dependencies": [
+      "Matrix.cartesianRotation_eq_exponential",
+      "Matrix.cartesianRotation_transpose",
+      "Matrix.complexify_spatialRotation",
+      "QuantumTheory.hasDerivAt_exp_orbit_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.dOrbitalAngularMomentum_eq_physicalGenerator"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A] (G : A),\n  HasDerivAt (fun t => NormedSpace.exp (↑t • G)) G 0",
     "standardAxioms": [
       "Classical.choice",
@@ -203389,6 +203965,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.hasDerivAt_dOrbitalRotation",
       "QuantumTheory.smul_deriv_exp",
       "QuantumTheory.smul_deriv_phase",
       "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.hasDerivAt_cartesianRotation_entry",
@@ -203398,12 +203975,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.hasDerivAt_dOrbitalRotation",
       "QuantumTheory.smul_deriv_exp",
       "QuantumTheory.smul_deriv_phase",
       "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital.0.QuantumTheory.hasDerivAt_cartesianRotation_entry",
       "_private.LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf.0.QuantumTheory.SpinHalf.spinRotation_derivative"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -270703,63 +271281,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ) (w : ℝ → ℂ),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, PolarRadialKernels.polarFourierRadialPhase z θ * (w (Real.cos θ) * ↑(Real.sin θ)) = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core.0.PolarRadialKernels.integral_polarFourierRadialPhase_cosWeight_mul_sin_zero",
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients",
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core.0.PolarRadialKernels.integral_polarFourierRadialPhase_cosWeight_mul_sin_zero",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The first-sine and mixed channels both have a reflection-even cosine weight.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients"
-    ],
-    "dependencies": [
-      "AngularHarmonics.integral_fullPeriod_eq_zero_of_reflection_neg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ (weight : ℝ → ℂ),\n  Continuous weight →\n    (∀ (θ : ℝ), ‖weight θ‖ ≤ 1) →\n      ∀ (z : ℝ),\n        HasDerivAt (fun x => ∫ (θ : ℝ) in 0..2 * Real.pi, PolarRadialKernels.polarFourierRadialPhase x θ * weight θ)\n          (∫ (θ : ℝ) in 0..2 * Real.pi,\n            Complex.I * ↑(Real.cos θ) * PolarRadialKernels.polarFourierRadialPhase z θ * weight θ)\n          z",
     "standardAxioms": [
       "Classical.choice",
@@ -294490,7 +295011,7 @@
       "QuantumTheory.Models.MassiveDirac.eventually_small_exterior_weightedFourier_current_ordered"
     ],
     "dependencies": [
-      "Finsupp.fourier₂_mapRange",
+      "Finsupp.fourierSum_mapRange",
       "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix_polar_eq",
@@ -297648,7 +298169,8 @@
       "Finsupp.sinMode_ofQuadratic_1",
       "Finsupp.sinMode_ofQuadratic_2",
       "InternalSpace.inPlaneSpinRotation_mul_inverse",
-      "InternalSpace.inPlaneSpinRotation_pauliBasis"
+      "InternalSpace.inPlaneSpinRotation_pauliBasis",
+      "PolarRadialKernels.polarFourierSum_quadratic"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -306540,8 +307062,8 @@
     "dependencies": [
       "Finsupp.cosMode_ofQuadratic_1",
       "Finsupp.cosMode_ofQuadratic_2",
-      "Finsupp.fourier₂_eq",
-      "Finsupp.integral_fourier₂",
+      "Finsupp.fourierSum_quadratic",
+      "Finsupp.integral_fourierSum_quadratic",
       "Finsupp.ofQuadratic_zero",
       "Finsupp.sinMode_ofQuadratic_1",
       "Finsupp.sinMode_ofQuadratic_2",

@@ -1713,6 +1713,12 @@
       "externalImportCount": 5
     },
     {
+      "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SymmetricTraceFree",
+      "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Matrix/SymmetricTraceFree.lean",
+      "imports": [],
+      "externalImportCount": 6
+    },
+    {
       "name": "LeanCondensedMatter.Math.LinearAlgebra",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra.lean",
       "imports": [
@@ -4264,6 +4270,17 @@
       "externalImportCount": 11
     },
     {
+      "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.DOrbital",
+      "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/DOrbital.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SymmetricTraceFree",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.LieRepresentation",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/LieRepresentation.lean",
       "imports": [
@@ -4303,6 +4320,7 @@
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum.lean",
       "imports": [
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.DOrbital",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.LieRepresentation",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
@@ -4315,6 +4333,7 @@
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/OrbitalMultipoles/Decomposition.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SymmetricTraceFree",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
         "LeanCondensedMatter.QuantumMechanics.OrbitalMultipoles.Quadrupole"
       ],
