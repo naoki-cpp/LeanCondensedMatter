@@ -66,33 +66,26 @@ theorem tendsto_polarFourierAngularKernel (n : ℕ) :
   simpa only [mul_zero] using
     (tendsto_besselJ_nat n).const_mul (((2 * Real.pi : ℝ) : ℂ) * Complex.I ^ n)
 
-/-- All three Fourier kernels of a polar in-plane Pauli sandwich become small at once,
-with no positive disorder width or ultraviolet assumption. -/
-theorem eventually_small_polarFourierAngularKernels (ε : ℝ) (hε : 0 < ε) :
-    ∀ᶠ z in atTop, ‖polarFourierAngularKernel 0 z‖ < ε ∧
-      ‖polarFourierAngularKernel 1 z‖ < ε ∧ ‖polarFourierAngularKernel 2 z‖ < ε := by
-  have hK0 := tendsto_polarFourierAngularKernel 0
-  have hK1 := tendsto_polarFourierAngularKernel 1
-  have hK2 := tendsto_polarFourierAngularKernel 2
-  filter_upwards [(tendsto_zero_iff_norm_tendsto_zero.mp hK0).eventually_lt_const hε,
-    (tendsto_zero_iff_norm_tendsto_zero.mp hK1).eventually_lt_const hε,
-    (tendsto_zero_iff_norm_tendsto_zero.mp hK2).eventually_lt_const hε] with z h0 h1 h2
-  exact ⟨h0, h1, h2⟩
+/-- A fixed finite set of signed frequencies decays simultaneously. -/
+theorem eventually_small_polarFourierAngularKernels (s : Finset ℤ) (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ z in atTop, ∀ k ∈ s, ‖polarFourierAngularKernel k.natAbs z‖ < ε := by
+  refine (Filter.eventually_all_finset s).2 fun k _ => ?_
+  exact (tendsto_zero_iff_norm_tendsto_zero.mp
+    (tendsto_polarFourierAngularKernel k.natAbs)).eventually_lt_const hε
 
 /-- Uniform annular cancellation: for every allowed family of radial harmonic coefficients and
 every observation angle, only the radial absolute mass appears in the bound. The radius threshold
 does not depend on the family or its pointwise height. Here the radius is conjugate to momentum
 (the physical radius divided by positive ℏ). -/
 theorem eventually_norm_shell_harmonic_integral_le
-    {a ε : ℝ} (ha : 0 < a) (hε : 0 < ε) :
+    (s : Finset ℤ) {a ε : ℝ} (ha : 0 < a) (hε : 0 < ε) :
     ∀ᶠ r : ℝ in atTop, ∀ (b θ : ℝ) (c : ℝ → (ℤ →₀ ℂ))
         (density : ℝ → ℝ), a ≤ b → IntervalIntegrable density volume a b →
         (∀ p ∈ Set.Ioc a b,
-          p * (‖(c p) 0‖ + ‖(c p).cosMode 1‖ + ‖(c p).sinMode 1‖ +
-            2 * ‖(c p).cosMode 2‖ + ‖2 * (c p).sinMode 2‖) ≤ density p) →
-        ‖∫ p in a..b, (p : ℂ) * polarFourierSum AngularHarmonics.quadraticModes (c p) (p * r) θ‖ ≤
+          p * (∑ k ∈ s, ‖c p k‖) ≤ density p) →
+        ‖∫ p in a..b, (p : ℂ) * polarFourierSum s (c p) (p * r) θ‖ ≤
           ε * ∫ p in a..b, density p := by
-  obtain ⟨Z, hZ⟩ := eventually_atTop.1 (eventually_small_polarFourierAngularKernels ε hε)
+  obtain ⟨Z, hZ⟩ := eventually_atTop.1 (eventually_small_polarFourierAngularKernels s ε hε)
   filter_upwards [eventually_ge_atTop (max 0 (Z / a))] with r hr
   intro b θ c density hab hd hc
   rw [← intervalIntegral.integral_const_mul]
@@ -104,37 +97,14 @@ theorem eventually_norm_shell_harmonic_integral_le
       have h := (div_le_iff₀ ha).1 ((le_max_right 0 (Z / a)).trans hr)
       linarith
     _ ≤ p * r := mul_le_mul_of_nonneg_right hp.1.le ((le_max_left _ _).trans hr)
-  obtain ⟨K0, K1, K2⟩ := hZ (p * r) hz
-  have hco : ‖((Real.cos θ : ℝ) : ℂ)‖ ≤ 1 := by simpa only [Complex.norm_real, Real.norm_eq_abs] using Real.abs_cos_le_one θ
-  have hsi : ‖((Real.sin θ : ℝ) : ℂ)‖ ≤ 1 := by simpa only [Complex.norm_real, Real.norm_eq_abs] using Real.abs_sin_le_one θ
-  have cs : ‖((Real.cos θ : ℝ) : ℂ) ^ 2 - ((Real.sin θ : ℝ) : ℂ) ^ 2‖ ≤ 2 := by
-    refine (norm_sub_le _ _).trans ?_
-    rw [norm_pow, norm_pow]
-    linarith [pow_le_one₀ (n := 2) (norm_nonneg _) hco, pow_le_one₀ (n := 2) (norm_nonneg _) hsi]
-  have ht : ‖polarFourierSum AngularHarmonics.quadraticModes (c p) (p * r) θ‖ ≤
-      ε * (‖(c p) 0‖ + ‖(c p).cosMode 1‖ + ‖(c p).sinMode 1‖ +
-        2 * ‖(c p).cosMode 2‖ + ‖2 * (c p).sinMode 2‖) := by
-    rw [polarFourierSum_quadratic]
-    calc
-      _ ≤ (‖polarFourierAngularKernel 0 (p * r)‖ * ‖(c p) 0‖ +
-        ‖polarFourierAngularKernel 1 (p * r)‖ *
-          (‖((Real.cos θ : ℝ) : ℂ)‖ * ‖(c p).cosMode 1‖ +
-           ‖((Real.sin θ : ℝ) : ℂ)‖ * ‖(c p).sinMode 1‖)) +
-        ‖polarFourierAngularKernel 2 (p * r)‖ *
-          (‖((Real.cos θ : ℝ) : ℂ) ^ 2 - ((Real.sin θ : ℝ) : ℂ) ^ 2‖ * ‖(c p).cosMode 2‖ +
-            (‖((Real.cos θ : ℝ) : ℂ)‖ * ‖((Real.sin θ : ℝ) : ℂ)‖) * ‖2 * (c p).sinMode 2‖) := by
-          apply (norm_add_le _ _).trans
-          apply add_le_add
-          · apply (norm_add_le _ _).trans
-            simp only [norm_mul]
-            gcongr
-            exact (norm_add_le _ _).trans_eq (by simp only [norm_mul])
-          · simp only [norm_mul]
-            gcongr
-            exact (norm_add_le _ _).trans_eq (by simp only [norm_mul])
-      _ ≤ (ε * ‖(c p) 0‖ + ε * (1 * ‖(c p).cosMode 1‖ + 1 * ‖(c p).sinMode 1‖)) +
-          ε * (2 * ‖(c p).cosMode 2‖ + (1 * 1) * ‖2 * (c p).sinMode 2‖) := by gcongr
-      _ = _ := by ring
+  have ht : ‖polarFourierSum s (c p) (p * r) θ‖ ≤ ε * (∑ k ∈ s, ‖c p k‖) := by
+    unfold polarFourierSum
+    rw [Finset.mul_sum]
+    apply (norm_sum_le _ _).trans
+    apply Finset.sum_le_sum
+    intro k hk
+    rw [norm_mul, norm_mul, fourier_two_pi_apply, Complex.norm_exp_ofReal_mul_I, one_mul]
+    exact mul_le_mul_of_nonneg_right (hZ (p * r) hz k hk).le (norm_nonneg _)
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (ha.trans hp.1).le]
   exact (mul_le_mul_of_nonneg_left ht (ha.trans hp.1).le).trans
     (by simpa [mul_left_comm] using (mul_le_mul_of_nonneg_left (hc p hp) hε.le))
