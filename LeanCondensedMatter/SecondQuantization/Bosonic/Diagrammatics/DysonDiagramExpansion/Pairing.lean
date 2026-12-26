@@ -1,6 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude
+import LeanCondensedMatter.SecondQuantization.Common.Perturbation.VertexDysonAmplitude
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
@@ -49,7 +49,7 @@ sum over support-valued vertex sequences and bosonic pairings. The scalar
 `dysonSequenceCoeff` carries the full ordered-simplex imaginary-time integration, while the
 pairing evaluation is the existing static free-boson thermal Wick factor. -/
 theorem grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluation
-    {Label : Type*} {width : Label → ℕ} (heven : ∀ a, 2 ∣ width a)
+    {Label : Type*} {width : Label → ℕ}
     (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
     (support : Finset Label)
     (ε : Mode → ℝ) (β μ : ℝ)
@@ -68,9 +68,7 @@ theorem grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluatio
   rw [grandCanonicalGibbsDysonCoeff, dysonCoeff_fieldInteractionOn_eq_sum legs support ε g n t]
   rw [grandCanonicalGibbsExpectation_sum_smul_of_summable ε β μ]
   · refine Finset.sum_congr rfl fun q _ => ?_
-    obtain ⟨m, hm⟩ : 2 ∣ ∑ i : Fin n, width (q i : Label) :=
-      Finset.dvd_sum fun i _ => heven (q i)
-    let e := FiniteIndex.dependentBlockOrderIso (fun i => width (q i : Label)) hm
+    let e := FiniteIndex.dependentBlockOrderIso (fun i => width (q i : Label)) rfl
     rw [← FiniteIndex.ofFn_dependentBlockOrderIso e (fun i => legs (q i : Label))]
     apply congrArg (fun z => Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g
       (fun i => (q i : Label)) t * z)
@@ -85,7 +83,6 @@ vertex orders; summing over them retains the ordered-simplex regions needed for 
 connected-component factorization. -/
 theorem factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dysonThermalAmplitude
     {Label : Type*} [Fintype Label] {width : Label → ℕ}
-    (heven : ∀ a, 2 ∣ width a)
     (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (β μ : ℝ)
     (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
@@ -100,7 +97,7 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dyso
   unfold dysonThermalAmplitude
   rw [Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData,
     grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluation
-      heven legs Finset.univ ε β μ hs g S.card t, Fintype.sum_sigma]
+      legs Finset.univ ε β μ hs g S.card t, Fintype.sum_sigma]
   apply congrArg (fun z : ℂ => (S.card.factorial : ℂ) * z)
   refine Fintype.sum_equiv e _ _ fun q => ?_
   rw [Finset.mul_sum]

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeFirstPair
@@ -32,7 +33,7 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
     (ε : Mode → ℝ) (β μ : ℝ)
     (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
     {α : Type*} [Fintype α] [LinearOrder α] {n : ℕ}
-    (e : Fin (2 * n) ≃o α) (C : α → FreeThermalField Mode) :
+    (e : Fin n ≃o α) (C : α → FreeThermalField Mode) :
     grandCanonicalGibbsExpectation ε β μ
         (FreeThermalField.orderedProduct (List.ofFn fun i => C (e.toEquiv i))) =
       ∑ pairing : PairingOn α,
@@ -55,14 +56,35 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
           E (l.eraseIdx j) := by
     exact grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_sum
       ε β μ C l (by simpa using hne C) (hsum _) (fun _ => hsum _)
-  let R := Common.BlochDeDominicis.ExpectationPairingRecursion.ofIndexedPeel .boson
-    E (FieldLabel.exchangeValue .boson) (fun C => C.kmsFactor ξ β / (C.kmsFactor ξ β - 1))
-    hnil (fun C l _ => by simpa using peel C l)
-  have pair (C D) : R.pairValue C D = freeThermalPairValue .boson ξ β C D := by
-    change E [C, D] = _
-    rw [peel]
-    simpa [hnil] using kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .boson ξ β C D (hne C)
-  simpa only [pair] using! R.bloch_de_dominicis_orderIso e C trivial
+  by_cases h : 2 ∣ n
+  · obtain ⟨k, rfl⟩ := h
+    let R := Common.BlochDeDominicis.ExpectationPairingRecursion.ofIndexedPeel .boson
+      E (FieldLabel.exchangeValue .boson) (fun C => C.kmsFactor ξ β / (C.kmsFactor ξ β - 1))
+      hnil (fun C l _ => by simpa using peel C l)
+    have pair (C D) : R.pairValue C D = freeThermalPairValue .boson ξ β C D := by
+      change E [C, D] = _
+      rw [peel]
+      simpa [hnil] using kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .boson ξ β C D (hne C)
+    simpa only [pair] using! R.bloch_de_dominicis_orderIso e C trivial
+  have zero (k : ℕ) (l : List (FreeThermalField Mode)) (hk : l.length = k)
+      (hl : ¬ 2 ∣ k) : E l = 0 := by
+    induction k using Nat.strong_induction_on generalizing l with
+    | h k ih =>
+      cases l with
+      | nil => simp at hk; omega
+      | cons A l =>
+        rw [peel]
+        refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun j _ => ?_)
+        have hj := j.isLt
+        have he : (l.eraseIdx j).length = l.length - 1 := by
+          simp [List.length_eraseIdx, hj]
+        simp only [List.length_cons] at hk
+        exact mul_eq_zero_of_right _ (ih _ (by omega : l.length - 1 < k) _ he (by omega))
+  haveI : IsEmpty (PairingOn α) := ⟨fun P => h (by
+    rw [← Fintype.card_fin n, Fintype.card_congr e.toEquiv]
+    exact even_iff_two_dvd.mp P.even_card)⟩
+  rw [Finset.sum_of_isEmpty]
+  exact zero n (List.ofFn fun i => C (e.toEquiv i)) (List.length_ofFn) h
 
 end
 end Bosonic

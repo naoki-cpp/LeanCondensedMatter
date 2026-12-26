@@ -7,6 +7,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonI
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonFiniteTime
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticLinkedCluster
+import LeanCondensedMatter.SecondQuantization.Common.Perturbation.VertexDysonAmplitude
 
 set_option linter.style.header false
 

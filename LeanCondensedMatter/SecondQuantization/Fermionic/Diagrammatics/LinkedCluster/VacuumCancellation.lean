@@ -10,7 +10,6 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumPairing
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedFields
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
@@ -183,7 +182,8 @@ theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExt
       exact assembleExternalVacuum_pairingInMixedOrder T ext vac externalTime σ
     simp only [WickDiagram.mixedPairingValue]
     rw [hpairing]
-    refine evaluation_mixedSupportLegEquiv_eq_mul (r := r) .fermion T externalTime σ
+    refine evaluation_mixedSupportLegEquiv_eq_mul (r := r)
+      (Statistics.fermion.zetaInt : ℂ) (by rw [pow_two]; exact_mod_cast Statistics.fermion.zeta_sq) T externalTime σ
       (dExt.pairingInMixedOrder externalTime (σ ∘ fT))
       (dVac.pairingInMixedOrder (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f))
       (timeOrderedPairValue ε β d.externalLabel externalTime d.vertexLabelSequence σ)

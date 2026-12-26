@@ -154,7 +154,6 @@ SecondQuantization
 ├── Common
 │   ├── Algebra
 │   ├── CompletedSpace
-│   ├── Diagrammatics
 │   ├── ImaginaryTime
 │   ├── Perturbation
 │   └── Thermal
@@ -191,7 +190,7 @@ A development may stop at any reusable subtree boundary, for example
 ```lean
 import LeanCondensedMatter.SecondQuantization.Common
 import LeanCondensedMatter.SecondQuantization.Fermionic
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics
+import LeanCondensedMatter.SecondQuantization.Common.Perturbation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport
 ```
 
@@ -247,7 +246,7 @@ semantics should be removed in favor of the canonical declaration owner.
 Math.Combinatorics / Math.Analysis
   finite partitions, pairings, stable event and leg orders, and simplex factorization
           ↓
-SecondQuantization.Common.ImaginaryTime / Common.Diagrammatics
+SecondQuantization.Common.ImaginaryTime / Common.Perturbation
   timed fields and vacuum Dyson amplitudes
           ↓
 SecondQuantization.Fermionic.Diagrammatics / Bosonic.Diagrammatics
@@ -363,9 +362,9 @@ matching `QuantumTheory.Transport.IsSelfEnergy`.
 
 ### Amplitudes and linked-cluster endpoints
 
-`Common.Diagrammatics.VertexDysonAmplitude` owns scalar integration and component
+`Common.Perturbation.VertexDysonAmplitude` owns scalar integration and component
 factorization. `orderedDataPairingEvaluation` contracts ordered legs for both statistics.
-`orderedData_weight_eq_prod_components` allows arbitrary bosonic valences and requires
+`VertexDiagram.orderedData_pow_crossingCount_eq_prod_components` allows arbitrary bosonic valences and requires
 even fermionic valences. The integrated factorization additionally assumes
 continuous vertex factors and measurable locally bounded ordered pairing evaluations.
 Finite-family ordered-simplex factorization belongs to
@@ -390,8 +389,8 @@ interactions of arbitrary even width and keeps the chemical-potential factor of 
   order-preserving local embeddings but does not discard inter-component crossing parity.
   The fixed-time identity holds also at ties, and the integral sum uses the shared
   family shuffle with empty fibers allowed.
-- [VacuumPairing](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VacuumPairing.lean) factors the pairing evaluation for either
-  statistics on a mixed-order support split. Even vacuum widths remove the relative
+- [MixedTimePairing.Vacuum](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/MixedTimePairing/Vacuum.lean) factors the pairing evaluation for any
+  involutive exchange weight on a mixed-order support split. Even vacuum widths remove the relative
   sign. Only the normalized pairs need matching kernel values.
 - `LinkedCluster.VacuumCancellation` factors supported and vacuum amplitudes for
   number-conserving vertices of width `2 * r` at all times. Only the vacuum factor uses zero-external pairing transport. On the strict

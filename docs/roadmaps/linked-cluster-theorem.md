@@ -217,15 +217,16 @@ commutative ℚ-algebras, including empty support, via classical cumulants over 
 set partitions ([Arizmendi et al., (2.3), (2.10) and item (1) after (2.12)](https://arxiv.org/pdf/1408.2977#page=6)).
 A state must separately supply any [independence hypothesis](combinatorics.md#cumulants-and-independence).
 
-[Vacuum component factorization](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexDysonAmplitude.lean)
-uses even widths, continuous vertex time factors and measurable locally bounded
+[Vacuum component factorization](../../LeanCondensedMatter/SecondQuantization/Common/Perturbation/VertexDysonAmplitude.lean)
+uses even widths for fermions, continuous vertex time factors and measurable locally bounded
 pairing evaluations. For bosons assume [free partition summability](thermal-expectation-architecture.md#bosonic-boundary), not finitely many modes:
 
 - [`dysonCoeff_fieldInteractionOn_mem_grandCanonicalGibbsDomain`](../../LeanCondensedMatter/SecondQuantization/Bosonic/Perturbation/FieldDysonExpansion.lean)
   allows any finite label support and arbitrary widths at each fixed order and time.
 - [`factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude`](../../LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/LinkedCluster.lean)
   identifies the connected sum with the factorial-weighted log coefficient at
-  every order, including zero, for a finite label type, even widths and time `β`.
+  every order, including zero, for a finite label type, arbitrary widths and time `β`.
+  Odd total field counts give zero by Gibbs recursion and admit no perfect pairing.
   The [series](../../LeanCondensedMatter/SecondQuantization/Bosonic/Perturbation/DysonGibbsSeries.lean)
   evolves with the physical free Hamiltonian and weights occupations with `H₀ − μN`.
   Even one unrestricted mode has infinitely many occupations.
