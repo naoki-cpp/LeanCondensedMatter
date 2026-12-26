@@ -22001,61 +22001,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α}\n  (hB : B ∈ (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts) (u v : ↥B),\n  (Combinatorics.VertexDiagram.Data.vertexGraph (d.restrictComponent hB)).Adj u v ↔\n    (Combinatorics.VertexDiagram.Data.vertexGraph d).Adj ⟨↑u, ⋯⟩ ⟨↑v, ⋯⟩",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "Restriction to a component reflects as well as preserves adjacency, identifying exactly the induced incidence graph.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.VertexDiagram.restrictComponent_adj_iff",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hB",
-        "index": 7,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Restriction to a component preserves and reflects adjacency under\nthe inclusion of its vertices.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
     "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α}\n  (hB : B ∈ (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts),\n  (Combinatorics.VertexDiagram.Data.vertexGraph (d.restrictComponent hB)).Connected",
     "standardAxioms": [
       "Classical.choice",
@@ -134837,7 +134782,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_transverse_minors"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.gaussianCrossedTraceKernel_sub_swapped"
+      "QuantumTheory.Transport.gaussianCrossedTraceTensor_sub_transpose"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -185655,7 +185600,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {H : Type u_2} {Ω : Type u_3} {S : Type u_4} {R : Type u_5}\n  [inst_1 : NormedAddCommGroup H] [inst_2 : InnerProductSpace ℂ H] [inst_3 : CompleteSpace H] [inst_4 : Fintype Ω]\n  [inst_5 : Fintype S] [inst_6 : DecidableEq S] [inst_7 : Neg R] (ens : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (u : Ω → S → ℝ) (variance : ℝ),\n  (∀ (a b : S), ens.scalarPairMoment u a b = if b = a then ↑variance else 0) →\n    (∀ (a b c d : S),\n        (ens.average fun ω => ↑(u ω a) * ↑(u ω b) * ↑(u ω c) * ↑(u ω d)) =\n          ens.scalarPairMoment u a b * ens.scalarPairMoment u c d +\n              ens.scalarPairMoment u a c * ens.scalarPairMoment u b d +\n            ens.scalarPairMoment u a d * ens.scalarPairMoment u b c) →\n      ∀ (diagram : QuantumTheory.Transport.GaussianCrossedDiagram) (separation : S → S → R),\n        (∀ (a b : S), separation b a = -separation a b) →\n          ∀ (greenR greenA : R → Matrix ι ι ℂ) (current : Fin 2 → R → Matrix ι ι ℂ),\n            have W := fun a b c d =>\n              QuantumTheory.Transport.gaussianCrossedTraceWord diagram greenR greenA current (separation a b)\n                (separation b c) (separation c d) (separation d a);\n            have C := ens.scalarPairMoment u;\n            (ens.average fun ω => ∑ a, ∑ b, ∑ c, ∑ d, ↑(u ω a) * ↑(u ω b) * ↑(u ω c) * ↑(u ω d) * W a b c d) =\n              ∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) * W a b c d +\n                ∑ a,\n                  ∑ b,\n                    ↑variance ^ 2 *\n                      QuantumTheory.Transport.gaussianCrossedTraceKernel diagram greenR greenA current (separation a b)",
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {H : Type u_2} {Ω : Type u_3} {S : Type u_4} {R : Type u_5}\n  [inst_1 : NormedAddCommGroup H] [inst_2 : InnerProductSpace ℂ H] [inst_3 : CompleteSpace H] [inst_4 : Fintype Ω]\n  [inst_5 : Fintype S] [inst_6 : DecidableEq S] [inst_7 : Neg R] (ens : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (u : Ω → S → ℝ) (variance : ℝ),\n  (∀ (a b : S), ens.scalarPairMoment u a b = if b = a then ↑variance else 0) →\n    (∀ (a b c d : S),\n        (ens.average fun ω => ↑(u ω a) * ↑(u ω b) * ↑(u ω c) * ↑(u ω d)) =\n          ens.scalarPairMoment u a b * ens.scalarPairMoment u c d +\n              ens.scalarPairMoment u a c * ens.scalarPairMoment u b d +\n            ens.scalarPairMoment u a d * ens.scalarPairMoment u b c) →\n      ∀ (diagram : QuantumTheory.Transport.GaussianCrossedDiagram) (separation : S → S → R),\n        (∀ (a b : S), separation b a = -separation a b) →\n          ∀ (greenR greenA : R → Matrix ι ι ℂ) (current : Fin 2 → R → Matrix ι ι ℂ),\n            have W := fun a b c d =>\n              QuantumTheory.Transport.gaussianCrossedTraceWord diagram greenR greenA current (separation a b)\n                (separation b c) (separation c d) (separation d a) 0 1;\n            have C := ens.scalarPairMoment u;\n            (ens.average fun ω => ∑ a, ∑ b, ∑ c, ∑ d, ↑(u ω a) * ↑(u ω b) * ↑(u ω c) * ↑(u ω d) * W a b c d) =\n              ∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) * W a b c d +\n                ∑ a,\n                  ∑ b,\n                    ↑variance ^ 2 *\n                      QuantumTheory.Transport.gaussianCrossedTraceKernel diagram greenR greenA current (separation a b)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -188840,7 +188785,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {R : Type u_2} [inst_1 : Neg R]\n  (diagram : QuantumTheory.Transport.GaussianCrossedDiagram) (greenRetarded greenAdvanced : R → Matrix ι ι ℂ)\n  (current : Fin 2 → R → Matrix ι ι ℂ) (r : R) (c s : ℝ),\n  have U := !![↑c, -↑s; ↑s, ↑c];\n  have T := fun J =>\n    Matrix.of fun i j =>\n      QuantumTheory.Transport.gaussianCrossedTraceKernel diagram greenRetarded greenAdvanced\n        (fun axis ρ => J (if axis = 0 then i else j) ρ) r;\n  (T fun axis ρ => if axis = 0 then ↑c • current 0 ρ - ↑s • current 1 ρ else ↑s • current 0 ρ + ↑c • current 1 ρ) =\n    U * T current * U.transpose",
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {R : Type u_2} [inst_1 : Neg R]\n  (diagram : QuantumTheory.Transport.GaussianCrossedDiagram) (greenRetarded greenAdvanced : R → Matrix ι ι ℂ)\n  (current : Fin 2 → R → Matrix ι ι ℂ) (r : R) (c s : ℝ),\n  have U := !![↑c, -↑s; ↑s, ↑c];\n  QuantumTheory.Transport.gaussianCrossedTraceTensor diagram greenRetarded greenAdvanced\n      (fun axis ρ => if axis = 0 then ↑c • current 0 ρ - ↑s • current 1 ρ else ↑s • current 0 ρ + ↑c • current 1 ρ) r =\n    U * QuantumTheory.Transport.gaussianCrossedTraceTensor diagram greenRetarded greenAdvanced current r * U.transpose",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -188948,57 +188893,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {R : Type u_2} [inst_1 : Neg R]\n  (diagram : QuantumTheory.Transport.GaussianCrossedDiagram) (greenR greenA : R → Matrix ι ι ℂ)\n  (current : Fin 2 → R → Matrix ι ι ℂ) (r : R),\n  QuantumTheory.Transport.gaussianCrossedTraceKernel diagram greenR greenA\n        (fun axis ρ => current (if axis = 0 then 0 else 1) ρ) r -\n      QuantumTheory.Transport.gaussianCrossedTraceKernel diagram greenR greenA\n        (fun axis ρ => current (if axis = 0 then 1 else 0) ρ) r =\n    match diagram with\n    | QuantumTheory.Transport.GaussianCrossedDiagram.x =>\n      ((current 0 r * greenR (-r) * current 1 r - current 1 r * greenR (-r) * current 0 r) * greenA (-r)).trace\n    | QuantumTheory.Transport.GaussianCrossedDiagram.psi =>\n      have amplitude :=\n        (current 0 r * greenR (-r) * greenR r * current 1 (-r) -\n            current 1 r * greenR (-r) * greenR r * current 0 (-r)).trace;\n      amplitude + (starRingEnd ℂ) amplitude",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.gaussianCrossedTraceKernel_sub_swapped",
-    "module": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Antisymmetrizing the current insertions before integration gives one trace\nfor X and a trace paired with its complex conjugate for Psi.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {R : Type u_2} [inst_1 : Neg R] (d : QuantumTheory.Transport.GaussianCrossedDiagram)\n  (G A X Y U V : R → Matrix ι ι ℂ) (r : R) (W : ℝ),\n  0 ≤ W →\n    ↑W ^ 2 *\n        (QuantumTheory.Transport.gaussianCrossedTraceKernel d G A ![X, Y] r -\n          QuantumTheory.Transport.gaussianCrossedTraceKernel d G A ![U, V] r) =\n      have R' := fun x => ↑√W • G x;\n      have A' := fun x => ↑√W • A x;\n      QuantumTheory.Transport.gaussianCrossedTraceKernel d R' A' ![fun x => ↑W • X x, fun x => Y x - V x] r +\n        QuantumTheory.Transport.gaussianCrossedTraceKernel d R' A' ![fun x => X x - U x, fun x => ↑W • V x] r",
     "standardAxioms": [
       "Classical.choice",
@@ -189047,6 +188941,57 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation.0.QuantumTheory.Models.MassiveDirac.norm_weighted_crossed_sub_le"
     ],
     "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {R : Type u_2} {σ : Type u_3} [inst_1 : Neg R]\n  (diagram : QuantumTheory.Transport.GaussianCrossedDiagram) (greenR greenA : R → Matrix ι ι ℂ)\n  (current : σ → R → Matrix ι ι ℂ) (r : R) (i j : σ),\n  have T := QuantumTheory.Transport.gaussianCrossedTraceTensor diagram greenR greenA current r;\n  (T - T.transpose) i j =\n    match diagram with\n    | QuantumTheory.Transport.GaussianCrossedDiagram.x =>\n      ((current i r * greenR (-r) * current j r - current j r * greenR (-r) * current i r) * greenA (-r)).trace\n    | QuantumTheory.Transport.GaussianCrossedDiagram.psi =>\n      have amplitude :=\n        (current i r * greenR (-r) * greenR r * current j (-r) -\n            current j r * greenR (-r) * greenR r * current i (-r)).trace;\n      amplitude + (starRingEnd ℂ) amplitude",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.gaussianCrossedTraceTensor_sub_transpose",
+    "module": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Antisymmetrizing the current insertions before integration gives one trace\nfor X and a trace paired with its complex conjugate for Psi.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -277022,8 +276967,8 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.VertexDiagram.restrictComponent",
-      "Combinatorics.VertexDiagram.restrictComponent_partner",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.restrictComponentVertexGraphIso"
+      "Combinatorics.VertexDiagram.restrictComponentVertexGraphIso",
+      "Combinatorics.VertexDiagram.restrictComponent_partner"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
