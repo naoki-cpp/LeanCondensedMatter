@@ -225,9 +225,6 @@ theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMo
           (finiteLehmannTableOfEigenbasis system data A B).zeroModeCovariance := by
   dsimp only
   rw [← eigenbasisDensityOperator_eq_eigenbasisGibbsDensityOperator system data β hp]
-  change (∫ τ in (0 : ℝ)..β, _ * connectedCorrelation
-    (fun X => (eigenbasisDensityOperator system data).expectation X)
-    (imaginaryTimeEvolution system.hamiltonian τ A) B) = _
   simp_rw [connectedCorrelation_imaginaryTime_eq_finiteLehmannTable system data A B]
   let ν := 2 * Real.pi * (n : ℝ) / β
   rw [integral_finiteLehmannTableConnectedEuclidean_eq_response_add_zeroMode

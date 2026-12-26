@@ -304,7 +304,6 @@ theorem integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexE
           (finiteLehmannTableOfEigenbasis system data channel.measured channel.source).zeroModeCovariance := by
   have hc : analyticNormalizedOneInsertionTrace energy V (finiteContinuousOperatorAlgEquiv C) β lam =
       (eigenbasisDensityOperator system data).expectation channel.observableVariation := by
-    change _ = (eigenbasisDensityOperator system data).expectation channel.observableVariation
     rw [← finiteComplexGibbsFunctional_eq_analyticNormalizedOneInsertionTrace, ← hH, ← hC,
       finiteComplexGibbsFunctional_eq_gibbs_expectation, gibbsState_eq_eigenbasisGibbsDensityOperator
         system.hamiltonian β data.basis data.energy (eigenbasisGibbsSummable_of_finite data.energy β)
