@@ -382,6 +382,11 @@ end
 
 end BesselSecondKind
 
+/-- Order-zero Hankel function of the first kind, with the principal logarithm
+in the series for Y₀. The series expression is totalized at zero. -/
+noncomputable def Complex.hankelH1Zero (z : ℂ) : ℂ :=
+  Complex.besselJ 0 z + Complex.I * BesselSecondKind.besselY0Series z
+
 /-!
 ## Order-one second-kind Bessel Y₁: explicit harmonic-number series
 
