@@ -334,7 +334,7 @@ theorem integral_polarFourierRadialPhase_fourier (k : ℤ) (z : ℝ) :
       Real.sin_add_int_mul_two_pi, Real.sin_neg]
     simp [polarFourierRadialPhase, Real.cos_two_pi_sub]
   have hc (θ : ℝ) : Real.cos (k * θ) = Real.cos (k.natAbs * θ) := by
-    rw [Int.cast_natAbs]
+    rw [← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs]
     rcases le_total (0 : ℝ) k with h | h
     · rw [abs_of_nonneg h]
     · rw [abs_of_nonpos h, neg_mul, Real.cos_neg]
@@ -357,8 +357,8 @@ theorem integral_polarFourierRadialPhase_fourierSum
   let f (θ : ℝ) := polarFourierRadialPhase z θ * c.fourierSum s (θ + angle)
   have hf : Function.Periodic f (2 * Real.pi) := by
     intro θ
-    simp [f, polarFourierRadialPhase, Real.cos_add_two_pi, Finsupp.fourierSum,
-      AddCircle.coe_add]
+    simp only [f, polarFourierRadialPhase, Real.cos_add_two_pi]
+    simp [Finsupp.fourierSum]
   calc
     _ = ∫ θ in (0 : ℝ)..(2 * Real.pi), f (θ - angle) := by simp [f]
     _ = ∫ θ in (0 : ℝ)..(2 * Real.pi), f θ := by
