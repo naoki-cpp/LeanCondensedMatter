@@ -325,7 +325,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.Dyson.Series",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Dyson/Series.lean",
       "imports": [],
-      "externalImportCount": 11
+      "externalImportCount": 10
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Dyson.Volterra",
