@@ -1,3 +1,5 @@
+import LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.MixedEndpoint
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ShellFinitePart
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ShellMinor
 import LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.FiniteHankel
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossed
@@ -361,6 +363,248 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
     exact clean_radialTrace_x e v m E ℏ P p r hv hh hE hP'.le hp hr.1 hpsq
   rw [← heq]
   exact h
+
+private theorem radialTrace_psi (r : ℝ) (A : Matrix2) (E m g z a u w : ℂ) :
+    let t := 8 * Complex.I * E * m * g * w * (a * z - g * u)
+    radialTrace .psi r
+      ((E * g) • (1 : Matrix2) + z • sigmaX + (m * g) • sigmaZ) A
+      ((a * E) • (1 : Matrix2) + u • sigmaX + (a * m) • sigmaZ) (w • sigmaY) =
+    (r : ℂ) * ((t + conj t) / 2) := by
+  intro t
+  let G := (E * g) • (1 : Matrix2) + z • sigmaX + (m * g) • sigmaZ
+  let X := (a * E) • (1 : Matrix2) + u • sigmaX + (a * m) • sigmaZ
+  let Y := w • sigmaY
+  have he : Matrix.trace (X * (sigmaZ * G * sigmaZ) * G * (-(sigmaZ * Y * sigmaZ)) -
+      Y * (sigmaZ * G * sigmaZ) * G * (-(sigmaZ * X * sigmaZ))) = t := by
+    simp only [G, X, Y, t, Matrix.trace, Fin.sum_univ_two, Matrix.diag_apply, Matrix.mul_apply,
+      Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.neg_apply, smul_eq_mul]
+    simp [sigmaX, sigmaY, sigmaZ, InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
+    ring
+  rw [← he]
+  rfl
+
+private theorem psi_real_part (E m b c D u w t g h : ℂ)
+    (hE : conj E = E) (hm : conj m = m) (hb : conj b = b) (hc : conj c = c)
+    (hD : conj D = D) (hu : conj u = u) (hw : conj w = w) (ht : conj t = t)
+    (hg : conj g = g) (hh : conj h = h) :
+    let G := c * (g - Complex.I * Real.pi / 2 * u)
+    let Z := Complex.I * b * c * (h - Complex.I * Real.pi / 2 * w)
+    let T := 8 * Complex.I * E * m * G * (b ^ 2 * (u + t) / D) *
+      (2 * Complex.I * b * w / D * Z - G * (b ^ 2 * (u - t) / D))
+    (T + conj T) / 2 =
+      -8 * Real.pi * E * m * c ^ 2 * b ^ 4 / D ^ 2 * (u + t) *
+        ((w ^ 2 + u * (u - t)) * g + u * w * h) := by
+  intro G Z T
+  let K := 8 * E * m * c ^ 2 * b ^ 4 / D ^ 2 * (u + t)
+  let P := (g - Complex.I * Real.pi / 2 * u) *
+    (2 * w * (h - Complex.I * Real.pi / 2 * w) + (g - Complex.I * Real.pi / 2 * u) * (u - t))
+  have he : T = -Complex.I * K * P := by
+    have hi : 2 * Complex.I * b * w / D * Z =
+        -2 * b ^ 2 * c / D * w * (h - Complex.I * Real.pi / 2 * w) := by
+      unfold Z
+      rw [show 2 * Complex.I * b * w / D * (Complex.I * b * c *
+        (h - Complex.I * Real.pi / 2 * w)) = Complex.I ^ 2 *
+          (2 * b ^ 2 * c / D * w * (h - Complex.I * Real.pi / 2 * w)) by ring,
+        Complex.I_sq]
+      ring
+    unfold T
+    rw [hi]
+    unfold G K P
+    ring
+  have hK : conj K = K := by
+    simp only [K, map_mul, map_pow, map_add, map_div₀, map_ofNat, hE, hm, hc, hb, hD, hu, ht]
+  have hp : P - conj P = -2 * Complex.I * Real.pi *
+      ((w ^ 2 + u * (u - t)) * g + u * w * h) := by
+    simp only [P, map_mul, map_add, map_sub, map_div₀, map_ofNat, Complex.conj_I,
+      Complex.conj_ofReal, hu, hw, ht, hg, hh]
+    ring
+  rw [he, map_mul, map_mul, map_neg, Complex.conj_I, neg_neg, hK,
+    show -Complex.I * K * P + Complex.I * K * conj P =
+      -Complex.I * K * (P - conj P) by ring, hp]
+  unfold K
+  linear_combination (Real.pi * E * m * c ^ 2 * b ^ 4 * (u + t) * (8 : ℂ) / D ^ 2 *
+    ((w ^ 2 + u * (u - t)) * g + u * w * h)) * Complex.I_sq
+
+private theorem normalize_psi (e v m E ℏ p r : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ)
+    (hE : 0 < E) (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2)
+    (w T F : ℂ) (hw : 2 * w = ((p * r / ℏ : ℝ) : ℂ) * T) :
+    let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
+    let b := ((v * p : ℝ) : ℂ)
+    let c := ((2 * Real.pi : ℝ) : ℂ) * momentumMeasurePrefactor ℏ / (v : ℂ) ^ 2
+    ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * (r * (-8 * Real.pi * E * m * c ^ 2 * b ^ 4 / D ^ 2 * T * F)) =
+      (-2 * (((4 * e ^ 2 / planckConstantFromReduced ℏ) *
+        (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) *
+          (((p / ℏ : ℝ) : ℂ) * (w * F)) := by
+  intro D b c
+  have hD : (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2 ≠ 0 := by
+    exact_mod_cast (show E ^ 2 + 3 * m ^ 2 ≠ 0 by positivity)
+  have hπ := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+  have hv' := Complex.ofReal_ne_zero.mpr hv
+  have hh' := Complex.ofReal_ne_zero.mpr hh.ne'
+  rw [← ha, show w = ((p * r / ℏ : ℝ) : ℂ) * T / 2 by linear_combination hw / 2]
+  unfold c b D momentumMeasurePrefactor planckConstantFromReduced
+  push_cast
+  field_simp
+  ring
+
+private theorem mixed_moment (s L : ℝ) (hL : 0 ≤ L) :
+    let u := Complex.besselJ 0 s
+    let w := Complex.besselJ 1 s
+    let t := Complex.besselJ 2 s
+    let g := radialPV L (fun x => Complex.besselJ 0 (↑(x*s) : ℂ))
+    let h := radialPV L (fun x => (x : ℂ) * Complex.besselJ 1 (↑(x*s) : ℂ))
+    radialPV L (mixedBesselKernel s) = w * ((w ^ 2 + u * (u - t)) * g + u * w * h) := by
+  intro u w t g h
+  let f (x : ℝ) := Complex.besselJ 0 (↑(x*s) : ℂ)
+  let j (x : ℝ) := (x : ℂ) * Complex.besselJ 1 (↑(x*s) : ℂ)
+  have hf : Differentiable ℝ f := by
+    intro x
+    simpa only [mul_comm s, f] using (hasDerivAt_scaled_besselJ_zero s x).differentiableAt
+  have hj : Differentiable ℝ j := by
+    intro x
+    simpa only [mul_comm s, j] using (hasDerivAt_mul_scaled_besselJ_one s x).differentiableAt
+  have he := radialPV_linear L hL hf.continuous (hf 1) hj.continuous (hj 1)
+    (w * (w ^ 2 + u * (u - t))) (u * w ^ 2)
+  refine he.trans ?_
+  change w * (w ^ 2 + u * (u - t)) * g + u * w ^ 2 * h = _
+  ring
+
+private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
+    (hv : v ≠ 0) (hh : 0 < ℏ) (hE : 0 < E) (hP : p < P) (hp : 0 < p)
+    (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2) :
+    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P r
+    let s := p * r / ℏ
+    let J := onShellRadialCurrent m E (v * p) s
+    ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * radialTrace .psi r (G .retarded) (G .advanced) (J 0) (J 1) =
+      (-2 * (((4 * e ^ 2 / planckConstantFromReduced ℏ) *
+        (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) *
+        (((p / ℏ : ℝ) : ℂ) * radialPV (P / p) (mixedBesselKernel s)) := by
+  intro G s J
+  let b := ((v * p : ℝ) : ℂ)
+  let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
+  let u := Complex.besselJ 0 s
+  let w := Complex.besselJ 1 s
+  let t := Complex.besselJ 2 s
+  let a := 2 * Complex.I * b * w / D
+  let U := b ^ 2 * (u - t) / D
+  let Y := b ^ 2 * (u + t) / D
+  have hX : J 0 = (a * E) • (1 : Matrix2) + U • sigmaX + (a * m) • sigmaZ := by
+    simp only [J, onShellRadialCurrent, ite_true, Nat.cast_one, Nat.cast_zero, Nat.cast_ofNat]
+    dsimp only [a, b, U, D, u, w, t]
+    congr 3 <;> ring
+  have hY : J 1 = Y • sigmaY := by
+    simp only [J, onShellRadialCurrent, one_ne_zero, ite_false, Nat.cast_zero, Nat.cast_ofNat]
+    rfl
+  let L := P / p
+  have hL : 0 ≤ L := div_nonneg (hp.trans hP).le hp.le
+  let g := radialPV L (fun x => Complex.besselJ 0 (↑(x*s) : ℂ))
+  let h := radialPV L (fun x => (x : ℂ) * Complex.besselJ 1 (↑(x*s) : ℂ))
+  let c := ((2 * Real.pi : ℝ) : ℂ) * momentumMeasurePrefactor ℏ / (v : ℂ) ^ 2
+  let M := finiteCutoffRetardedRadialShellMoment v ℏ P (E ^ 2 - m ^ 2)
+  let M₀ := M (fun x => polarFourierAngularKernel 0 (√x / |v| * r / ℏ))
+  let M₁ := M (fun x => Complex.I * ((√x / |v| / ℏ : ℝ) : ℂ) *
+    polarFourierAngularKernel 1 (√x / |v| * r / ℏ))
+  have hM := finiteCutoffRetardedRadialShellMoment_pv v ℏ P p r hv hp hP
+  rw [ha] at hM
+  have h₀ : M₀ = c * (g - Complex.I * Real.pi / 2 * u) := hM.1
+  have h₁ : -Complex.I * ((ℏ * v : ℝ) : ℂ) * M₁ =
+      Complex.I * b * c * (h - Complex.I * Real.pi / 2 * w) := by
+    rw [show M₁ = -((p / ℏ : ℝ) : ℂ) * c * (h - Complex.I * Real.pi / 2 * w) from hM.2]
+    unfold b
+    push_cast
+    have hh' := Complex.ofReal_ne_zero.mpr hh.ne'
+    field_simp
+  have j (n : ℕ) (x : ℝ) : conj (Complex.besselJ n x) = Complex.besselJ n x :=
+    Complex.conj_eq_iff_re.mpr (besselJ_nat_ofReal_re n x)
+  have hu : conj u = u := by simpa [u] using j 0 s
+  have hw : conj w = w := by simpa [w] using j 1 s
+  have ht : conj t = t := by simpa [t] using j 2 s
+  have hg : conj g = g := conj_radialPV hL (fun x => by simpa using j 0 (x*s))
+  have hh' : conj h = h := conj_radialPV hL (fun x => by
+    rw [map_mul, Complex.conj_ofReal]
+    exact congrArg ((x : ℂ) * ·) (by simpa using j 1 (x*s)))
+  have hreal := psi_real_part E m b c D u w t g h (Complex.conj_ofReal _)
+    (Complex.conj_ofReal _) (Complex.conj_ofReal _) (by simp [c, map_ofNat]) (by simp [D, map_ofNat]) hu hw ht hg hh'
+  have hr : 2 * w = (s : ℂ) * (u + t) := by
+    simpa [w, u, t] using besselJ_nat_recurrence 0 (s : ℂ)
+  have htr := radialTrace_psi r (G .advanced) E m M₀
+    (-Complex.I * ((ℏ * v : ℝ) : ℂ) * M₁) a U Y
+  rw [hX, hY, show radialTrace .psi r (G .retarded) (G .advanced) _ _ = _ from htr]
+  dsimp only at hreal ⊢
+  rw [h₀, h₁, hreal, mixed_moment s L hL]
+  exact normalize_psi e v m E ℏ p r hv hh hE ha w (u + t)
+    ((w ^ 2 + u * (u - t)) * g + u * w * h) hr
+
+/-- The Ψ conductivity of the Gaussian white-noise model vanishes in the same
+order as X, as in [Ado et al., Eq. (17)](https://arxiv.org/pdf/1504.03658#page=5).
+The real part of the retarded moment is retained throughout the finite-radius
+calculation. No asymptotic boundary condition on a second-kind solution is needed. -/
+theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
+    (hh : 0 < ℏ) (hmetal : |m| < E) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    Tendsto (fun q : ℝ × ℝ × ℝ × ℝ =>
+      finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
+        .psi e v m E q.2.2.2 q.2.2.1 ℏ q.2.1 q.1)
+      (atTop.curry (atTop.curry (l.curry l))) (𝓝 0) := by
+  intro l
+  let p := √((E ^ 2 - m ^ 2) / v ^ 2)
+  let k := p / ℏ
+  let C : ℂ := -2 * (((4 * e ^ 2 / planckConstantFromReduced ℏ) *
+    (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)
+  let f (P s : ℝ) := radialPV (P / p) (mixedBesselKernel s)
+  let F (R P : ℝ) := C * ∫ s in (0 : ℝ)..k * R, f P s
+  have hE := (abs_nonneg m).trans_lt hmetal
+  have ha : 0 < E ^ 2 - m ^ 2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]
+  have hp : 0 < p := Real.sqrt_pos.mpr (div_pos ha (sq_pos_of_ne_zero hv))
+  have hk : 0 < k := div_pos hp hh
+  have hpsq : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2 := by
+    rw [Real.sq_sqrt (div_nonneg ha.le (sq_nonneg v)), mul_div_cancel₀ _ (pow_ne_zero 2 hv)]
+  have hR' : Tendsto (fun R : ℝ => k * R) atTop atTop := tendsto_id.const_mul_atTop hk
+  have hP' : Tendsto (fun P => P / p) atTop atTop := by
+    simpa only [id_eq, div_eq_mul_inv] using tendsto_id.atTop_mul_const (inv_pos.mpr hp)
+  have hrescale : Tendsto (fun q : ℝ × ℝ => (k * q.1, q.2 / p))
+      (atTop.curry atTop) (atTop.curry atTop) := by
+    rw [tendsto_def]
+    intro S hS
+    rw [mem_curry_iff] at hS ⊢
+    exact (hR'.eventually hS).mono fun _ h => hP'.eventually h
+  have hlarge : Tendsto (fun q : ℝ × ℝ => F q.1 q.2) (atTop.curry atTop) (𝓝 0) := by
+    have h := (tendsto_integral_mixedBesselKernel_pv.comp hrescale).const_mul C
+    rwa [mul_zero] at h
+  have hinner (R P : ℝ) (hR : 0 ≤ R) (hP : p < P) :
+      Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
+        .psi e v m E q.2 q.1 ℏ P R) (l.curry l) (𝓝 (F R P)) := by
+    have hinside : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 := by
+      rw [← hpsq]
+      exact mul_lt_mul_of_pos_left (by nlinarith) (sq_pos_of_ne_zero hv)
+    have h := tendsto_crossed_radial .psi e v m E ℏ P R hv hh.ne' (hp.trans hP).le hR hmetal hinside
+    have hs := intervalIntegral.smul_integral_comp_mul_left (a := 0) (b := R) (f P) k
+    rw [mul_zero, Complex.real_smul] at hs
+    unfold F
+    rw [← hs, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P
+    let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ)
+    have heq : ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * (∫ r in (0 : ℝ)..R,
+          radialTrace .psi r (G .retarded r) (G .advanced r) (J r 0) (J r 1)) =
+        (∫ r in (0 : ℝ)..R, C * ((k : ℂ) * f P (k * r))) := by
+      rw [← intervalIntegral.integral_const_mul]
+      apply intervalIntegral.integral_congr
+      intro r _
+      dsimp only
+      rw [show k * r = p * r / ℏ from div_mul_eq_mul_div p ℏ r]
+      exact clean_radialTrace_psi e v m E ℏ P p r hv hh hE hP hp hpsq
+    rw [← heq]
+    exact h
+  rw [tendsto_def]
+  intro S hS
+  obtain ⟨U, hUS, hu, h0⟩ := mem_nhds_iff.mp hS
+  have h := hlarge.eventually (hu.mem_nhds h0)
+  rw [eventually_curry_iff] at h
+  rw [mem_curry_iff]
+  filter_upwards [h, eventually_ge_atTop (0 : ℝ)] with R hr hR
+  rw [eventually_curry_iff]
+  filter_upwards [hr, eventually_gt_atTop p] with P hf hP
+  exact (hinner R P hR hP).eventually (mem_of_superset (hu.mem_nhds hf) hUS)
 
 end
 end QuantumTheory.Models.MassiveDirac
