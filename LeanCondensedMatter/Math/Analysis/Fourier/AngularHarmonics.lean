@@ -156,10 +156,15 @@ theorem integral_rotation_conjugation (A : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fi
   have hp : Function.Periodic f (2 * Real.pi) := by
     intro t
     simp only [f, R, Real.cos_add_two_pi, Real.sin_add_two_pi]
+  have hr (u v : Fin 2) : Continuous (fun t => R t u v) := by
+    fin_cases u <;> fin_cases v
+    · exact Complex.continuous_ofReal.comp Real.continuous_cos
+    · exact (Complex.continuous_ofReal.comp Real.continuous_sin).neg
+    · exact Complex.continuous_ofReal.comp Real.continuous_sin
+    · exact Complex.continuous_ofReal.comp Real.continuous_cos
   have hc : Continuous f := by
-    fin_cases i <;> fin_cases j <;>
-      simp only [f, R, Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Fin.zero_eta, Fin.mk_one] <;> fun_prop
+    simp only [f, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]
+    fun_prop
   have hpair (t : ℝ) : f t + f (t + Real.pi / 2) = B i j := by
     have h : (Real.sin t : ℂ) ^ 2 + (Real.cos t : ℂ) ^ 2 = 1 := by
       exact_mod_cast Real.sin_sq_add_cos_sq t
