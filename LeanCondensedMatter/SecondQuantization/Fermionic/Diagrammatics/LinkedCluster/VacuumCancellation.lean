@@ -141,84 +141,6 @@ theorem WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
     sourceOrderSign_zero, one_mul]
   ring
 
-/-- Both sectors use the same mixed atomic-position evaluation. In particular the
-vacuum factor is a zero-external diagram, so no vacuum time chamber is needed. -/
-private theorem assembleExternalVacuum_mixedPairingEvaluation_eq_mul
-    (ε : Mode → ℝ) (β : ℝ) {E n : ℕ} (T : Finset (Fin n))
-    (ext : VertexDiagram.EvenBlocks r (Common.FieldLabel Mode)
-      (NumberConservingVertexLabel Mode r) E n T)
-    (vac : VertexDiagram (fun _ : NumberConservingVertexLabel Mode r => Fin (2 * r))
-      ((Finset.univ : Finset (Fin n)) \ T))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
-    let S := (Finset.univ : Finset (Fin n)) \ T
-    let order : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
-    let f : Fin S.card → Fin n := fun i => (S.orderIsoOfFin rfl i).1
-    let fT : Fin T.card → Fin n := fun i => (T.orderIsoOfFin rfl i).1
-    let d : WickDiagram Mode r E n :=
-      VertexDiagram.EvenBlocks.assembleExternalVacuum (Finset.subset_univ T) ext vac
-    let dVac : WickDiagram Mode r 0 S.card :=
-      WickDiagram.ofOrderedVacuum (VertexDiagram.orderedDataEquiv order vac)
-    d.mixedPairingValue ε β externalTime σ =
-      WickDiagram.mixedPairingValue (slotCongrEquiv (standardSlotEquiv T) ext)
-        ε β externalTime (σ ∘ fT) *
-      dVac.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) := by
-  intro S order f fT d dVac
-  let dExt := slotCongrEquiv (standardSlotEquiv T) ext
-  let leftPairing := dExt.pairingInMixedOrder externalTime (σ ∘ fT)
-  let kernel := timeOrderedPairValue ε β
-    d.externalLabel externalTime d.vertexLabelSequence σ
-  let leftKernel := timeOrderedPairValue ε β
-    dExt.externalLabel externalTime dExt.vertexLabelSequence (σ ∘ fT)
-  let mixedSplit := mixedSupportLegEquiv (r := r) T externalTime σ
-  let rightPairing := dVac.pairingInMixedOrder (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f)
-  let rightKernel := timeOrderedPairValue ε β
-    dVac.externalLabel (Fin.elim0 : Fin 0 → ℝ) dVac.vertexLabelSequence (σ ∘ f)
-  have hleftPosition := mixedSupportLegEquiv_left (r := r) T externalTime σ
-  have hrightPosition := mixedSupportLegEquiv_right (r := r) T externalTime σ
-  have htime : externalTime ∘ (Fin.elim0 : Fin 0 → Fin (2 * E)) =
-      (Fin.elim0 : Fin 0 → ℝ) := Subsingleton.elim _ _
-  have hleft : ∀ pr : leftPairing.NormalizedPair,
-      kernel (mixedSplit (Sum.inl pr.1.1))
-        (mixedSplit (Sum.inl pr.1.2)) = leftKernel pr.1.1 pr.1.2 := by
-    intro pr
-    rw [hleftPosition pr.1.1, hleftPosition pr.1.2]
-    have hvertices : d.vertexLabelSequence ∘ fT = dExt.vertexLabelSequence := by
-      funext v
-      exact VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexLabel
-        (Finset.subset_univ T) ext vac (Sum.inl (T.orderIsoOfFin rfl v))
-    have hmap := timeOrderedPairValue_map (E₁ := E) ε β
-      id fT d.externalLabel externalTime d.vertexLabelSequence σ pr.1.1 pr.1.2
-    rw [hvertices] at hmap
-    exact hmap
-  have hright : ∀ pr : rightPairing.NormalizedPair,
-      kernel (mixedSplit (Sum.inr pr.1.1))
-        (mixedSplit (Sum.inr pr.1.2)) = rightKernel pr.1.1 pr.1.2 := by
-    intro pr
-    rw [hrightPosition pr.1.1, hrightPosition pr.1.2]
-    have hvertices : d.vertexLabelSequence ∘ f = dVac.vertexLabelSequence := by
-      funext v
-      let w := S.orderIsoOfFin rfl v
-      exact VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexLabel
-        (Finset.subset_univ T) ext vac (Sum.inr w)
-    have hlabel : d.externalLabel ∘ (Fin.elim0 : Fin 0 → Fin (2 * E)) =
-        dVac.externalLabel := Subsingleton.elim _ _
-    have hm := timeOrderedPairValue_map (E₁ := 0) ε β
-      (Fin.elim0 : Fin 0 → Fin (2 * E)) f
-      d.externalLabel externalTime d.vertexLabelSequence σ pr.1.1 pr.1.2
-    rw [hlabel, htime, hvertices] at hm
-    exact hm
-  have hpairing : d.pairingInMixedOrder externalTime σ =
-      PairingOn.ofSplit mixedSplit leftPairing rightPairing := by
-    dsimp only [leftPairing, rightPairing, dExt, dVac]
-    rw [ext.supportSlotCongr_pairingInMixedOrder T externalTime σ,
-      orderedVacuum_pairingInMixedOrder]
-    exact assembleExternalVacuum_pairingInMixedOrder
-      T ext vac externalTime σ
-  simp only [WickDiagram.mixedPairingValue]
-  rw [hpairing]
-  exact evaluation_mixedSupportLegEquiv_eq_mul (r := r) .fermion T externalTime σ
-    leftPairing rightPairing kernel leftKernel rightKernel hleft hright
-
 /-- The physical Dyson amplitude factors into two standalone diagrams at arbitrary
 times. The vacuum sector is an ordinary external-insertion amplitude with E = 0. -/
 theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal
@@ -247,23 +169,62 @@ theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExt
   cases hm
   cases hk
   intro S order f fT e d dVac
-  let dExt : WickDiagram Mode r E T.card := slotCongrEquiv e ext
+  let dExt : WickDiagram Mode r E T.card := slotCongrEquiv (standardSlotEquiv T) ext
   have hpair : d.mixedPairingValue ε β externalTime σ =
       dExt.mixedPairingValue ε β externalTime (σ ∘ fT) *
-        dVac.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) :=
-    assembleExternalVacuum_mixedPairingEvaluation_eq_mul ε β T ext vac externalTime σ
+        dVac.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) := by
+    have hpairing : d.pairingInMixedOrder externalTime σ =
+        PairingOn.ofSplit (mixedSupportLegEquiv (r := r) T externalTime σ)
+          (dExt.pairingInMixedOrder externalTime (σ ∘ fT))
+          (dVac.pairingInMixedOrder (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f)) := by
+      dsimp only [dExt, dVac]
+      rw [ext.supportSlotCongr_pairingInMixedOrder T externalTime σ,
+        orderedVacuum_pairingInMixedOrder]
+      exact assembleExternalVacuum_pairingInMixedOrder T ext vac externalTime σ
+    simp only [WickDiagram.mixedPairingValue]
+    rw [hpairing]
+    refine evaluation_mixedSupportLegEquiv_eq_mul (r := r) .fermion T externalTime σ
+      (dExt.pairingInMixedOrder externalTime (σ ∘ fT))
+      (dVac.pairingInMixedOrder (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f))
+      (timeOrderedPairValue ε β d.externalLabel externalTime d.vertexLabelSequence σ)
+      (timeOrderedPairValue ε β dExt.externalLabel externalTime dExt.vertexLabelSequence (σ ∘ fT))
+      (timeOrderedPairValue ε β dVac.externalLabel (Fin.elim0 : Fin 0 → ℝ)
+        dVac.vertexLabelSequence (σ ∘ f)) ?_ ?_
+    · intro pr
+      have pos := mixedSupportLegEquiv_left (r := r) T externalTime σ
+      rw [pos pr.1.1, pos pr.1.2]
+      have hvertices : d.vertexLabelSequence ∘ fT = dExt.vertexLabelSequence := by
+        funext v
+        exact VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexLabel
+          (Finset.subset_univ T) ext vac (Sum.inl (T.orderIsoOfFin rfl v))
+      simpa only [hvertices] using! timeOrderedPairValue_map (E₁ := E) ε β
+        id fT d.externalLabel externalTime d.vertexLabelSequence σ pr.1.1 pr.1.2
+    · intro pr
+      have pos := mixedSupportLegEquiv_right (r := r) T externalTime σ
+      rw [pos pr.1.1, pos pr.1.2]
+      have hvertices : d.vertexLabelSequence ∘ f = dVac.vertexLabelSequence := by
+        funext v
+        exact VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexLabel
+          (Finset.subset_univ T) ext vac (Sum.inr (S.orderIsoOfFin rfl v))
+      have hlabel : d.externalLabel ∘ (Fin.elim0 : Fin 0 → Fin (2 * E)) =
+          dVac.externalLabel := Subsingleton.elim _ _
+      have htime : externalTime ∘ (Fin.elim0 : Fin 0 → Fin (2 * E)) =
+          (Fin.elim0 : Fin 0 → ℝ) := Subsingleton.elim _ _
+      simpa only [hlabel, htime, hvertices] using! timeOrderedPairValue_map (E₁ := 0) ε β
+        (Fin.elim0 : Fin 0 → Fin (2 * E)) f d.externalLabel externalTime d.vertexLabelSequence σ
+        pr.1.1 pr.1.2
   let w := fun q => (-1 : ℂ) * g q
   have hvac : dVac.vertexWeight w = vac.vertexWeight w := by
     rw [vac.vertexWeight_eq_prod_vertexLabel_order w order]
     exact orderedVacuum_vertexWeight (VertexDiagram.orderedDataEquiv order vac) w
-  have hweight : d.vertexWeight w = dExt.vertexWeight w * dVac.vertexWeight w := by
-    rw [hvac, show dExt.vertexWeight w = ext.vertexWeight w from ext.slotCongrEquiv_vertexWeight e w]
-    exact VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexWeight (Finset.subset_univ T) ext vac w
+  have hweight : d.vertexWeight w = ext.vertexWeight w * vac.vertexWeight w :=
+    VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexWeight (Finset.subset_univ T) ext vac w
   change d.fixedTimeAmplitude ε β w externalTime σ =
     dExt.fixedTimeAmplitude ε β w externalTime (σ ∘ fT) *
       dVac.fixedTimeAmplitude ε β w (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f)
   unfold WickDiagram.fixedTimeAmplitude
-  rw [hpair, sourceOrderSign_zero, hweight, one_mul]
+  rw [hpair, sourceOrderSign_zero, one_mul, hvac,
+    show dExt.vertexWeight w = ext.vertexWeight w from ext.slotCongrEquiv_vertexWeight e w, hweight]
   ac_rfl
 
 /-! ## From support fibers to vacuum cancellation -/
