@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Algebra.ConnectedCorrelation
 import LeanCondensedMatter.Math.Algebra.FiniteGeometric
+import LeanCondensedMatter.Math.Algebra.OrderedProduct
 import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.Math.Algebra.SubalgebraRestriction
 import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct

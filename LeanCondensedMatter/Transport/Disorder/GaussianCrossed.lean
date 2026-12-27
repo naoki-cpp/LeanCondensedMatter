@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Algebra.OrderedProduct
 import Mathlib.Tactic.FinCases
 import LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail
 import Mathlib.Analysis.Complex.Basic
@@ -81,10 +82,16 @@ theorem gaussianCrossedTraceTensor_smul_real {D σ : Type*} [Neg D]
     gaussianCrossedTraceTensor d (fun r => (a : ℂ) • R r) (fun r => (a : ℂ) • A r)
         (fun i r => (a : ℂ) • J i r) r =
       (a : ℂ)^4 • gaussianCrossedTraceTensor d R A J r := by
+  classical
+  have h (B C D E : Matrix ι ι ℂ) :
+      Matrix.trace (((a : ℂ) • B) * ((a : ℂ) • C) * ((a : ℂ) • D) * ((a : ℂ) • E)) =
+      (a : ℂ)^4 * Matrix.trace (B * C * D * E) := by
+    simpa [List.ofFn_succ, Matrix.mul_assoc, smul_eq_mul] using
+      (Matrix.traceLinearMap ι ℂ ℂ).map_smul_orderedProduct
+        (fun _ : Fin 4 => (a : ℂ)) ![B, C, D, E]
   ext i j : 1
-  cases d <;> simp only [Matrix.smul_apply, gaussianCrossedTraceTensor, gaussianCrossedTraceWord, smul_mul_assoc, mul_smul_comm,
-    smul_smul, Matrix.trace_smul, smul_eq_mul, map_mul, Complex.conj_ofReal, mul_add]
-  all_goals ring
+  cases d <;> simp only [Matrix.smul_apply, gaussianCrossedTraceTensor, gaussianCrossedTraceWord,
+    h, smul_eq_mul, map_mul, map_pow, Complex.conj_ofReal, mul_add]
 
 /-- Normalize a two-vertex subtraction by telescoping the left and right
 current differences. The same square-root-disorder factor goes on each single
@@ -168,11 +175,9 @@ theorem gaussianCrossedTraceTensor_conjugate [DecidableEq ι] {R σ : Type*} [Ne
   have h (A B C D : Matrix ι ι ℂ) :
       Matrix.trace ((U * A * V) * (U * B * V) * (U * C * V) * (U * D * V)) =
         Matrix.trace (A * B * C * D) := by
-    calc
-      _ = Matrix.trace (U * (A * B * C * D) * V) := by
-        simp only [Matrix.mul_assoc]
-        repeat rw [← Matrix.mul_assoc V U, hVU, Matrix.one_mul]
-      _ = _ := by rw [Matrix.trace_mul_cycle, hVU, Matrix.one_mul]
+    simpa only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+      Matrix.mul_one, Matrix.mul_assoc] using
+      List.map_prod_conjugate_of_cyclic Matrix.trace Matrix.trace_mul_comm U V hVU [A, B, C, D]
   ext i j : 1
   cases diagram <;> simp only [gaussianCrossedTraceTensor, gaussianCrossedTraceWord, h]
 
@@ -182,18 +187,13 @@ open Filter MeasureTheory
 private theorem norm_trace_four_le (A B C D : Matrix ι ι ℂ) :
     ‖Matrix.trace (A * B * C * D)‖ ≤ (Fintype.card ι : ℝ) * (‖A‖ * ‖B‖ * ‖C‖ * ‖D‖) := by
   classical
-  let M := A * B * C * D
-  calc
-    ‖Matrix.trace M‖ ≤ ∑ i, ‖M i i‖ := norm_sum_le _ _
-    _ ≤ ∑ _ : ι, ‖M‖ := Finset.sum_le_sum fun i _ => Matrix.norm_apply_le_linfty_opNorm M i i
-    _ = (Fintype.card ι : ℝ) * ‖M‖ := by simp
-    _ ≤ _ := by
-      dsimp only [M]
-      gcongr
-      calc
-        ‖A * B * C * D‖ ≤ ‖A * B * C‖ * ‖D‖ := norm_mul_le _ _
-        _ ≤ (‖A * B‖ * ‖C‖) * ‖D‖ := by gcongr; apply norm_mul_le
-        _ ≤ _ := by gcongr; apply norm_mul_le
+  have h (M : Matrix ι ι ℂ) : ‖Matrix.trace M‖ ≤ (Fintype.card ι : ℝ) * ‖M‖ := by
+    calc
+      _ ≤ ∑ i, ‖M i i‖ := norm_sum_le _ _
+      _ ≤ ∑ _ : ι, ‖M‖ := Finset.sum_le_sum fun i _ => Matrix.norm_apply_le_linfty_opNorm M i i
+      _ = _ := by simp
+  simpa [Matrix.mul_assoc, mul_assoc] using
+    List.norm_map_prod_le_of_bound Matrix.trace (by positivity : (0 : ℝ) ≤ Fintype.card ι) h A [B, C, D]
 
 /-- Pointwise bound for both crossed words, including the conjugate in Ψ.
 The current product uses the actual evaluation points, including the reflected Ψ source. -/
