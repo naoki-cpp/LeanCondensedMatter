@@ -352,8 +352,8 @@ noncomputable def ComponentAssembly.assembleDiagram :
       (ComponentAssembly.sourceEquiv π heven i).2),
     (fun v => (F (ComponentAssembly.interactionEquiv σ S v).1).vertexLabel
       (ComponentAssembly.interactionEquiv σ S v).2)),
-    ((PairingOn.sigmaCongrRight fun B => (F B).pairing).transport
-      (ComponentAssembly.legEquiv (r := r) π heven σ S)))
+    (PairingOn.sigmaFiberEquiv (ComponentAssembly.legEquiv (r := r) π heven σ S)
+      (fun B => (F B).pairing)).1)
 
 @[simp]
 theorem ComponentAssembly.assembleDiagram_pairing :
@@ -418,8 +418,8 @@ private theorem ComponentAssembly.assembleDiagram_injective
       congrArg (fun d => d.vertexLabel (((ComponentAssembly.interactionEquiv σ) S).symm ⟨B, v⟩)) h
   · have hp := congrArg VertexDiagram.EvenBlocks.pairing h
     simp only [ComponentAssembly.assembleDiagram_pairing] at hp
-    exact congrFun (PairingOn.sigmaCongrRight_injective
-      ((PairingOn.transportEquiv (ComponentAssembly.legEquiv (r := r) π heven σ S)).injective hp)) B
+    exact congrFun ((PairingOn.sigmaFiberEquiv (ComponentAssembly.legEquiv (r := r) π heven σ S)).injective
+      (a₁ := fun C => (F C).pairing) (a₂ := fun C => (G C).pairing) (Subtype.ext hp)) B
 
 /-- The component pairing agrees with the local pairing in canonical block coordinates. -/
 theorem ComponentAssembly.restrictComponent_pairing_transport_eq
@@ -496,29 +496,24 @@ private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
       (a₁ := fun B => (F B).1) (a₂ := fun B => (G B).1) (congrArg Subtype.val h)) B
   · rintro ⟨d, hlayout⟩
     let e := ComponentAssembly.legEquiv (r := r) π heven σ S
-    let P := d.pairing.transport e.symm
     have hreach : ∀ a b, d.vertexGraph.Reachable a b ↔
         (ComponentAssembly.vertexEquiv π heven σ S a).1 =
           (ComponentAssembly.vertexEquiv π heven σ S b).1 := by
       simpa only [ComponentAssembly.vertexEquiv_fst] using
         (d.vertexGraph.componentPartition_eq_fibers_iff _).1 hlayout
-    have hP (p : _) : (P.val p).1 = p.1 := by
-      have hp : d.vertexGraph.Reachable
-          (FiniteIndex.singletonBlockVertex (r := r) (d.pairing.val (e.symm p)))
-          (FiniteIndex.singletonBlockVertex (r := r) (e.symm p)) := by
-        rw [d.vertexGraph_eq_ordered]
-        exact d.pairing.vertexGraph_reachable_partner _ _
-      change (e (d.pairing.val (e.symm p))).1 = p.1
+    have hP (p) : (e (d.pairing.val p)).1 = (e p).1 := by
+      have hp := d.pairing.vertexGraph_reachable_partner (FiniteIndex.singletonBlockVertex (r := r)) p
+      rw [← d.vertexGraph_eq_ordered] at hp
       simpa only [ComponentAssembly.vertexEquiv, e, ComponentAssembly.legEquiv,
-        FiniteIndex.singletonBlockFamilyVertexEquiv_vertex, Equiv.apply_symm_apply] using
-        (hreach _ _).1 hp
+        FiniteIndex.singletonBlockFamilyVertexEquiv_vertex] using (hreach _ _).1 hp
+    let P := (PairingOn.sigmaFiberEquiv e).symm ⟨d.pairing, hP⟩
     let F (B : π.parts) :
         VertexDiagram.EvenBlocks r ExternalLabel InternalLabel (B.1.card / 2) N
           (S ∩ σ.blockSlotSet B) :=
       VertexDiagram.EvenBlocks.equivData.symm
         (((fun i => d.externalLabel ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩)),
         (fun v => d.vertexLabel ((ComponentAssembly.interactionEquiv σ S).symm ⟨B, v⟩))),
-        (P.sigmaFiberPairing hP B))
+        P B)
     have hRound : (ComponentAssembly.assembleDiagram π heven σ) S F = d := by
       apply VertexDiagram.EvenBlocks.ext
       · funext i
@@ -526,8 +521,7 @@ private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
       · funext v
         exact congrArg d.vertexLabel (((ComponentAssembly.interactionEquiv σ) S).symm_apply_apply v)
       · simp only [ComponentAssembly.assembleDiagram_pairing, F, VertexDiagram.EvenBlocks.pairing_equivData_symm]
-        rw [PairingOn.sigmaCongrRight_sigmaFiberPairing]
-        exact d.pairing.transport_symm_transport e.symm
+        exact congrArg Subtype.val ((PairingOn.sigmaFiberEquiv e).apply_symm_apply ⟨d.pairing, hP⟩)
     refine ⟨fun B => ⟨F B, ?_⟩, Subtype.ext hRound⟩
     obtain ⟨v, hv⟩ := π.nonempty_of_mem_parts B.2
     letI : Nonempty (Fin (2 * (B.1.card / 2))) :=

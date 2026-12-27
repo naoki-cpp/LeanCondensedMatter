@@ -116,42 +116,30 @@ theorem PairingOn.restrictAlongEquiv_change_coordinates
   rw [PairingOn.transport_trans, Equiv.symm_trans, Equiv.symm_symm,
     Equiv.trans_assoc, Equiv.self_trans_symm, Equiv.trans_refl]
 
-/-- Restrict a perfect pairing on a dependent disjoint union to one
-fiber when partners preserve the fiber index. -/
-noncomputable def PairingOn.sigmaFiberPairing
-    {ι : Type*} {β : ι → Type*}
-    (P : PairingOn (Σ i, β i))
-    (h : ∀ x, (P.val x).1 = x.1) (i : ι) :
-    PairingOn (β i) :=
-  P.restrictAlongEquiv
-    (fun x => x.1 = i)
-    (fun x => by rw [h x])
-    (Equiv.sigmaSubtype i)
-
-/-- The local partner, inserted back into its sigma fiber, equals
-the original global partner. -/
-theorem PairingOn.sigmaFiberPairing_partner
-    {ι : Type*} {β : ι → Type*}
-    (P : PairingOn (Σ i, β i))
-    (h : ∀ x, (P.val x).1 = x.1) (i : ι) (x : β i) :
-    P.val ⟨i, x⟩ = ⟨i, (P.sigmaFiberPairing h i).val x⟩ := by
-  exact (P.restrictAlongEquiv_partner_symm_val
-    (fun z : Σ j, β j => z.1 = i)
-    (fun z => by rw [h z])
-    (Equiv.sigmaSubtype i) x).symm
-
-/-- A pairing which preserves the indices of a dependent sum is precisely
-the disjoint union of its restrictions to the individual fibers. -/
-theorem PairingOn.sigmaCongrRight_sigmaFiberPairing
-    {ι : Type*} {β : ι → Type*}
-    (P : PairingOn (Σ i, β i))
-    (h : ∀ x, (P.val x).1 = x.1) :
-    PairingOn.sigmaCongrRight (P.sigmaFiberPairing h) = P := by
-  apply Subtype.ext
-  apply Equiv.ext
-  rintro ⟨i, x⟩
-  simpa only [PairingOn.sigmaCongrRight_partner] using
-    (P.sigmaFiberPairing_partner h i x).symm
+/-- Independent local pairings correspond to ambient pairings whose partners
+have the same fiber index. The inverse restricts along the given leg coordinates. -/
+noncomputable def PairingOn.sigmaFiberEquiv {α ι : Type*} {β : ι → Type*}
+    (e : α ≃ Σ i, β i) :
+    (∀ i, PairingOn (β i)) ≃ {P : PairingOn α // ∀ x, (e (P.val x)).1 = (e x).1} := by
+  let assemble (F : ∀ i, PairingOn (β i)) :
+      {P : PairingOn α // ∀ x, (e (P.val x)).1 = (e x).1} :=
+    ⟨(PairingOn.sigmaCongrRight F).transport e, PairingOn.sigmaCongrRight_transport_partner_fst F e⟩
+  let fiber (i : ι) : {x : α // (e x).1 = i} ≃ β i :=
+    (e.subtypeEquiv (fun _ => Iff.rfl)).trans (Equiv.sigmaSubtype i)
+  let split (P : {P : PairingOn α // ∀ x, (e (P.val x)).1 = (e x).1}) (i : ι) :=
+    P.1.restrictAlongEquiv (fun x => (e x).1 = i) (fun x => by rw [P.2 x]) (fiber i)
+  have right : Function.RightInverse split assemble := by
+    intro P
+    apply Subtype.ext
+    apply Subtype.ext
+    apply Equiv.ext
+    intro a
+    obtain ⟨⟨i, x⟩, rfl⟩ := e.symm.surjective a
+    exact (PairingOn.sigmaCongrRight_transport_partner (split P) e i x).trans
+      (P.1.restrictAlongEquiv_partner_symm_val _ (fun y => by rw [P.2 y]) (fiber i) x)
+  refine ⟨assemble, split, fun F => ?_, right⟩
+  exact PairingOn.sigmaCongrRight_injective ((PairingOn.transportEquiv e).injective
+    (congrArg Subtype.val (right (assemble F))))
 
 /-- Choose the endpoint of a pair facing a predicate, when one exists.
 For a pair crossing its boundary the chosen endpoint is unique. -/
