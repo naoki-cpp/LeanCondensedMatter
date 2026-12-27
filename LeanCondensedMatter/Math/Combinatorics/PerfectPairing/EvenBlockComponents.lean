@@ -65,12 +65,14 @@ private theorem mem_component_iff_partner
 theorem externalSector_card_even :
     Even B.1.toLeft.card := by
   classical
+  letI : Fintype (↥(↑B.1 : Set (Fin (2 * E) ⊕ ↥S))) := inferInstanceAs (Fintype ↥B.1)
   have h := d.even_sum_card (↑B.1) (fun p => by
     change p.1 ∈ B.1 ↔ (d.2.val p).1 ∈ B.1
     rw [← d.vertexGraph.componentBlock_eq_iff_mem B.2, ← d.vertexGraph.componentBlock_eq_iff_mem B.2]
     exact (congrArg (· = B.1) (d.2.vertexGraph_componentBlock_partner Sigma.fst p)).to_iff)
-  rw [← Equiv.sum_comp (componentVertexEquiv B.1).symm, Fintype.sum_sum_type] at h
   simp only [Fintype.card_fin] at h
+  change Even (∑ v : ↥B.1, FiniteIndex.singletonBlockSize (2 * r) v.1) at h
+  rw [← Equiv.sum_comp (componentVertexEquiv B.1).symm, Fintype.sum_sum_type] at h
   change Even ((∑ _ : ↥B.1.toLeft, 1) + ∑ _ : ↥(rightSubtypeSector B.1), 2 * r) at h
   simpa [Nat.even_add, Nat.even_mul] using h
 
