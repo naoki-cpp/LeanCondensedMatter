@@ -13525,7 +13525,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {r E N : ℕ} (T : Finset (Fin N)),\n  Combinatorics.FiniteIndex.singletonBlockCongr (Combinatorics.standardSlotEquiv T) = finCongr ⋯",
+    "statement": "∀ {r E N : ℕ} (T : Finset (Fin N)),\n  Combinatorics.FiniteIndex.singletonBlockCongr (Combinatorics.standardSlotEquiv T ⋯) = finCongr ⋯",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -22947,7 +22947,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_3} [inst : LinearOrder α] {ExternalLabel : Type u_4} {InternalLabel : Type u_5} {r E N : ℕ}\n  (T : Finset (Fin N)) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)\n  (externalTime : Fin (2 * E) → α) (σ : Fin N → α),\n  have e := Combinatorics.standardSlotEquiv T;\n  have σT := σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i);\n  ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d).pairingInMixedOrder externalTime σT =\n    Combinatorics.PairingOn.transport d.pairing (Equiv.symm (Combinatorics.legOrderPerm externalTime σT))",
+    "statement": "∀ {α : Type u_3} [inst : LinearOrder α] {ExternalLabel : Type u_4} {InternalLabel : Type u_5} {r E N : ℕ}\n  (T : Finset (Fin N)) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)\n  (externalTime : Fin (2 * E) → α) (σ : Fin N → α),\n  have e := Combinatorics.standardSlotEquiv T ⋯;\n  have σT := σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i);\n  ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d).pairingInMixedOrder externalTime σT =\n    Combinatorics.PairingOn.transport d.pairing (Equiv.symm (Combinatorics.legOrderPerm externalTime σT))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28958,7 +28958,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {N M k : ℕ} (T : Finset (Fin N)) (U : Finset (Fin M)) (hT : T.card = k) (hU : U.card = k) (e : ↥T ≃ ↥U),\n  (StrictMono fun v => ↑(e v)) →\n    e.trans (Combinatorics.standardSlotEquivOfCardEq U hU) = Combinatorics.standardSlotEquivOfCardEq T hT",
+    "statement": "∀ {N M k : ℕ} (T : Finset (Fin N)) (U : Finset (Fin M)) (hT : T.card = k) (hU : U.card = k) (e : ↥T ≃ ↥U),\n  (StrictMono fun v => ↑(e v)) → e.trans (Combinatorics.standardSlotEquiv U hU) = Combinatorics.standardSlotEquiv T hT",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28976,7 +28976,7 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "Combinatorics.standardSlotEquivOfCardEq_comp_of_strictMono",
+    "name": "Combinatorics.standardSlotEquiv_comp_of_strictMono",
     "module": "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
     "hypotheses": [
       {
@@ -29029,7 +29029,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {N : ℕ} (T : Finset (Fin N)) {m : ℕ} (h : T.card = m) (v : ↥Finset.univ),\n  ↑((Combinatorics.standardSlotEquivOfCardEq T h).symm v) = (T.orderEmbOfFin h) ↑v",
+    "statement": "∀ {N : ℕ} (T : Finset (Fin N)) {m : ℕ} (h : T.card = m) (v : ↥Finset.univ),\n  ↑((Combinatorics.standardSlotEquiv T h).symm v) = (T.orderEmbOfFin h) ↑v",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29047,7 +29047,7 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "Combinatorics.standardSlotEquivOfCardEq_symm_coe",
+    "name": "Combinatorics.standardSlotEquiv_symm_coe",
     "module": "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
     "hypotheses": [
       {
@@ -255505,7 +255505,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {r : ℕ} {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) {E n m k : ℕ} (T : Finset (Fin n))\n  (hm : T.card = m) (hk : (Finset.univ \\ T).card = k)\n  (ext :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin (2 * r)) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin hk).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin hk) i);\n  have fT := fun i => ↑((T.orderIsoOfFin hm) i);\n  have e := Combinatorics.standardSlotEquivOfCardEq T hm;\n  have d := Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum ⋯ ext vac;\n  have dVac :=\n    SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum ((Combinatorics.VertexDiagram.orderedDataEquiv order) vac);\n  d.dysonFixedTimeAmplitude ε β g externalTime σ =\n    SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude\n        ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) ext) ε β g externalTime (σ ∘ fT) *\n      dVac.dysonFixedTimeAmplitude ε β g Fin.elim0 (σ ∘ f)",
+    "statement": "∀ {r : ℕ} {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) {E n m k : ℕ} (T : Finset (Fin n))\n  (hm : T.card = m) (hk : (Finset.univ \\ T).card = k)\n  (ext :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin (2 * r)) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin hk).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin hk) i);\n  have fT := fun i => ↑((T.orderIsoOfFin hm) i);\n  have e := Combinatorics.standardSlotEquiv T hm;\n  have d := Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum ⋯ ext vac;\n  have dVac :=\n    SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum ((Combinatorics.VertexDiagram.orderedDataEquiv order) vac);\n  d.dysonFixedTimeAmplitude ε β g externalTime σ =\n    SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude\n        ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) ext) ε β g externalTime (σ ∘ fT) *\n      dVac.dysonFixedTimeAmplitude ε β g Fin.elim0 (σ ∘ f)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320476,7 +320476,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n        (SecondQuantization.Common.NumberConservingVertexLabel Mode r) ((↑B).card / 2) n\n        (Finset.univ ∩ σ.blockSlotSet B)),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Preconnected) →\n    ∀ (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (externalTime : Fin (2 * E) → ℝ),\n      have d := Combinatorics.ComponentAssembly.assembleDiagram π heven σ Finset.univ F;\n      ∑ order, d.orderedDysonAmplitude ε β g externalTime order =\n        Finpartition.koszulSign ℂ π *\n          ∏ B,\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv\n                    (Combinatorics.standardSlotEquiv (Finset.univ ∩ σ.blockSlotSet B)))\n                  (F B))\n                ε β g (Finset.restrictEvenOrder externalTime ↑B ⋯) order",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n        (SecondQuantization.Common.NumberConservingVertexLabel Mode r) ((↑B).card / 2) n\n        (Finset.univ ∩ σ.blockSlotSet B)),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Preconnected) →\n    ∀ (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (externalTime : Fin (2 * E) → ℝ),\n      have d := Combinatorics.ComponentAssembly.assembleDiagram π heven σ Finset.univ F;\n      ∑ order, d.orderedDysonAmplitude ε β g externalTime order =\n        Finpartition.koszulSign ℂ π *\n          ∏ B,\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv\n                    (Combinatorics.standardSlotEquiv (Finset.univ ∩ σ.blockSlotSet B) ⋯))\n                  (F B))\n                ε β g (Finset.restrictEvenOrder externalTime ↑B ⋯) order",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320561,7 +320561,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (times : Fin (2 * E) → ℝ),\n      (∑ τ,\n          Finpartition.koszulSign ℂ π *\n            ∑ F,\n              ∏ B,\n                if (↑(F B)).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  ∑ order,\n                    SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                      ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv\n                          (Combinatorics.standardSlotEquiv (Finset.univ ∩ τ.blockSlotSet B)))\n                        ↑(F B))\n                      ε β g (Finset.restrictEvenOrder times ↑B ⋯) order\n                else 0) =\n        ↑n.factorial *\n          (Finpartition.koszulSign ℂ π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (times : Fin (2 * E) → ℝ),\n      (∑ τ,\n          Finpartition.koszulSign ℂ π *\n            ∑ F,\n              ∏ B,\n                if (↑(F B)).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  ∑ order,\n                    SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                      ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv\n                          (Combinatorics.standardSlotEquiv (Finset.univ ∩ τ.blockSlotSet B) ⋯))\n                        ↑(F B))\n                      ε β g (Finset.restrictEvenOrder times ↑B ⋯) order\n                else 0) =\n        ↑n.factorial *\n          (Finpartition.koszulSign ℂ π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320832,7 +320832,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r p q n : ℕ} {S T : Finset (Fin n)}\n  (d₁ :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) p n S)\n  (d₂ :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) q n T)\n  (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (hp : p = q) (hST : S = T),\n  (∀ (i : Fin (2 * q)), d₁.externalLabel ((finCongr ⋯).symm i) = d₂.externalLabel i) →\n    (∀ (v : ↥T), d₁.vertexLabel ⟨↑v, ⋯⟩ = d₂.vertexLabel v) →\n      Combinatorics.PairingOn.transport d₁.pairing (finCongr ⋯).symm = d₂.pairing →\n        (∀ (i : Fin (2 * q)), t₁ ((finCongr ⋯).symm i) = t₂ i) →\n          ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv (Combinatorics.standardSlotEquiv S)) d₁) ε β g\n                t₁ order =\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv (Combinatorics.standardSlotEquiv T)) d₂) ε β g\n                t₂ order",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r p q n : ℕ} {S T : Finset (Fin n)}\n  (d₁ :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) p n S)\n  (d₂ :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) q n T)\n  (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (hp : p = q) (hST : S = T),\n  (∀ (i : Fin (2 * q)), d₁.externalLabel ((finCongr ⋯).symm i) = d₂.externalLabel i) →\n    (∀ (v : ↥T), d₁.vertexLabel ⟨↑v, ⋯⟩ = d₂.vertexLabel v) →\n      Combinatorics.PairingOn.transport d₁.pairing (finCongr ⋯).symm = d₂.pairing →\n        (∀ (i : Fin (2 * q)), t₁ ((finCongr ⋯).symm i) = t₂ i) →\n          ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv (Combinatorics.standardSlotEquiv S ⋯)) d₁) ε β g\n                t₁ order =\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv (Combinatorics.standardSlotEquiv T ⋯)) d₂) ε β g\n                t₂ order",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
