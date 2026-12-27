@@ -29,22 +29,21 @@ private theorem eventBlockSize_sum (E n : ℕ) :
   simp [singletonBlockSize]
   ring
 
-/-- Only the order isomorphism interface is used; keep its finite enumeration
-opaque so downstream proofs do not unfold the sorting implementation. -/
+/-- Enumerate the dependent sum in the supplied event order. Keep the sorting
+implementation opaque to downstream proofs. -/
 private noncomputable opaque eventBlockSlots {E n : ℕ}
-    (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
+    (order : Fin (2 * E + n) ≃ Fin (2 * E) ⊕ Fin n) :
     Fin (2 * (r * n + E)) ≃o Lex (Σ i : Fin (2 * E + n),
-      Fin (singletonBlockSize (2 * r) (stableEventEquiv externalTime σ i))) :=
+      Fin (singletonBlockSize (2 * r) (order i))) :=
   FiniteIndex.dependentBlockOrderIso _
-    ((Equiv.sum_comp (stableEventEquiv externalTime σ) _).trans
-      (eventBlockSize_sum (r := r) E n))
+    ((Equiv.sum_comp order _).trans (eventBlockSize_sum (r := r) E n))
 
 private noncomputable def eventBlockShuffle {E n : ℕ}
-    (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
+    (order : Fin (2 * E + n) ≃ Fin (2 * E) ⊕ Fin n) :
     FamilySlotShuffleTo (singletonBlockSize (A := Fin (2 * E)) (B := Fin n) (2 * r))
       (2 * (r * n + E)) :=
   FamilySlotShuffleTo.ofBlockOrder (singletonBlockSize (2 * r))
-    (stableEventEquiv externalTime σ) (eventBlockSlots (r := r) externalTime σ)
+    order (eventBlockSlots (r := r) order)
 
 /-- Exact bijection from mixed-time atomic positions to canonical legs. The
 ordered-block shuffle determines the positions used both here and in parity
@@ -52,7 +51,7 @@ computations; no second order is chosen from the atomic leg list. -/
 noncomputable def timeOrderedLegEquiv {E n : ℕ}
     (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
     Fin (2 * (r * n + E)) ≃ Fin (2 * E) ⊕ (Fin n × Fin (2 * r)) :=
-  (eventBlockShuffle (r := r) externalTime σ).slotEquiv.symm.trans
+  (eventBlockShuffle (r := r) (stableEventEquiv externalTime σ)).slotEquiv.symm.trans
     (singletonBlockSigmaEquiv (2 * r))
 
 /-- Atomic legs in the same local coordinates as the event shuffle. -/
@@ -74,7 +73,7 @@ theorem ofFn_timeOrderedLegEquiv {E n : ℕ}
     List.ofFn (timeOrderedLegEquiv (r := r) externalTime σ) =
       (stableEventOrder externalTime σ).flatMap (eventLegs (r := r)) := by
   let order := stableEventEquiv externalTime σ
-  let iso := eventBlockSlots (r := r) externalTime σ
+  let iso := eventBlockSlots (r := r) order
   let block := singletonBlockSigmaEquiv (A := Fin (2 * E)) (B := Fin n) (2 * r)
   change List.ofFn (fun p => block ⟨order (ofLex (iso.toEquiv p)).1,
     (ofLex (iso.toEquiv p)).2⟩) = _
@@ -191,56 +190,54 @@ private noncomputable def fixedEventSlotEquiv (E n : ℕ) :
     ((finCongr (by simp)).trans
       (FiniteIndex.singletonBlockUnivEquiv (r := r) E n)).symm
 
-private theorem fixedEventSlotEquiv_inl_val {E n : ℕ}
-    (e : Fin (2 * E)) (p : Fin 1) :
-    (fixedEventSlotEquiv (r := r) E n ⟨.inl e, p⟩).val = e.val := by
-  change (FiniteIndex.singletonIndex (r := r) E (Finset.univ : Finset (Fin n)) e).val = _
-  exact FiniteIndex.singletonIndex_val E _ e
-
-private theorem fixedEventSlotEquiv_inr_val {E n : ℕ}
-    (v : Fin n) (p : Fin (2 * r)) :
-    (fixedEventSlotEquiv (r := r) E n ⟨.inr v, p⟩).val =
-      2 * E + p.val + (2 * r) * v.val := by
-  change (FiniteIndex.blockIndex (r := r) (E := E)
-    (⟨v, Finset.mem_univ v⟩ : ↥(Finset.univ : Finset (Fin n))) p).val = _
-  rw [FiniteIndex.blockIndex_val]
-  rw [univ_orderIsoOfFin_symm_val]
-
-private theorem fixedEventSlotEquiv_lt_iff {E n : ℕ}
-    (a b : Fin (2 * E) ⊕ Fin n)
-    (p : Fin (singletonBlockSize (2 * r) a)) (q : Fin (singletonBlockSize (2 * r) b)) :
-    fixedEventSlotEquiv (r := r) E n ⟨a, p⟩ <
-      fixedEventSlotEquiv (r := r) E n ⟨b, q⟩ ↔
-      eventRank a < eventRank b ∨
-        (a = b ∧ p.val < q.val) := by
-  change (fixedEventSlotEquiv (r := r) E n ⟨a, p⟩).val <
-    (fixedEventSlotEquiv (r := r) E n ⟨b, q⟩).val ↔ _
-  rcases a with a | a <;> rcases b with b | b
-  · simp [fixedEventSlotEquiv_inl_val, eventRank, Fin.ext_iff]
-  · simp [fixedEventSlotEquiv_inl_val, fixedEventSlotEquiv_inr_val,
-      eventRank]
-    omega
-  · simp [fixedEventSlotEquiv_inl_val, fixedEventSlotEquiv_inr_val,
-      eventRank]
-    omega
-  · rw [fixedEventSlotEquiv_inr_val, fixedEventSlotEquiv_inr_val,
-      Nat.add_assoc, Nat.add_assoc, Nat.add_lt_add_iff_left,
-      FiniteIndex.local_add_block_mul_lt_iff a b p q]
-    simp [eventRank, Fin.ext_iff]
-
-private noncomputable def fixedEventShuffle (E n : ℕ) :
-    FamilySlotShuffleTo (singletonBlockSize (A := Fin (2 * E)) (B := Fin n) (2 * r))
-      (2 * (r * n + E)) where
-  slotEquiv := fixedEventSlotEquiv (r := r) E n
-  strictMono := fun e _ _ h =>
-    (fixedEventSlotEquiv_lt_iff (r := r) e e _ _).2 (.inr ⟨rfl, h⟩)
+/-- The canonical left-first block order agrees with the diagram coordinates.
+It suffices to check that the change of finite ordinal coordinates is increasing. -/
+private theorem fixedEventSlotEquiv_eq (E n : ℕ) :
+    (eventBlockShuffle (r := r) (E := E) (n := n) finSumFinEquiv.symm).slotEquiv =
+      fixedEventSlotEquiv (r := r) E n := by
+  let f := eventBlockShuffle (r := r) (E := E) (n := n) finSumFinEquiv.symm
+  let g := fixedEventSlotEquiv (r := r) E n
+  let S := (Finset.univ : Finset (Fin n))
+  have hm : StrictMono (fun i => g (f.slotEquiv.symm i)) := by
+    intro i j hij
+    obtain ⟨⟨a, p⟩, rfl⟩ := f.slotEquiv.surjective i
+    obtain ⟨⟨b, q⟩, rfl⟩ := f.slotEquiv.surjective j
+    simp only [Equiv.symm_apply_apply]
+    by_cases hab : a = b
+    · subst b
+      have hpq := (f.strictMono a).lt_iff_lt.mp hij
+      cases a with
+      | inl _ => exact (not_lt_of_ge (le_of_eq (Subsingleton.elim (α := Fin 1) q p)) hpq).elim
+      | inr v =>
+        let w : ↥S := ⟨v, Finset.mem_univ _⟩
+        exact (FiniteIndex.blockIndex_lt_iff (r := r) (E := E) w w p q).mpr (.inr ⟨rfl, hpq⟩)
+    have h : eventRank a < eventRank b :=
+      (FamilySlotShuffleTo.ofBlockOrder_lt_iff (singletonBlockSize (2 * r))
+        finSumFinEquiv.symm (eventBlockSlots (r := r) (E := E) (n := n) finSumFinEquiv.symm)
+        a b hab p q).mp hij
+    rcases a with a | a <;> rcases b with b | b
+    · change (FiniteIndex.singletonIndex (r := r) E S a).val <
+        (FiniteIndex.singletonIndex (r := r) E S b).val
+      rw [FiniteIndex.singletonIndex_val, FiniteIndex.singletonIndex_val]
+      exact h
+    · exact FiniteIndex.singletonIndex_lt_blockIndex (r := r) a (⟨b, Finset.mem_univ _⟩ : ↥S) q
+    · exact (not_lt_of_ge (b.isLt.le.trans (Nat.le_add_right _ a.val)) h).elim
+    · change 2 * E + a.val < 2 * E + b.val at h
+      rw [Nat.add_lt_add_iff_left] at h
+      exact (FiniteIndex.blockIndex_lt_iff (r := r) (E := E)
+        (⟨a, Finset.mem_univ _⟩ : ↥S) ⟨b, Finset.mem_univ _⟩ p q).mpr
+          (.inl h)
+  apply Equiv.ext
+  intro x
+  have h : g (f.slotEquiv.symm (f.slotEquiv x)) = f.slotEquiv x := hm.apply_eq
+  simpa only [Equiv.symm_apply_apply] using h.symm
 
 private theorem eventBlockShuffle_compare
     {E n : ℕ} (externalTime : Fin (2 * E) → α) (σ : Fin n → α)
     (a b : Fin (2 * E) ⊕ Fin n) (hab : a ≠ b)
     (p : Fin (singletonBlockSize (2 * r) a)) (q : Fin (singletonBlockSize (2 * r) b)) :
-    (eventBlockShuffle (r := r) externalTime σ).slotEquiv ⟨a, p⟩ <
-      (eventBlockShuffle (r := r) externalTime σ).slotEquiv ⟨b, q⟩ ↔
+    (eventBlockShuffle (r := r) (stableEventEquiv externalTime σ)).slotEquiv ⟨a, p⟩ <
+      (eventBlockShuffle (r := r) (stableEventEquiv externalTime σ)).slotEquiv ⟨b, q⟩ ↔
       eventKey externalTime σ a <
         eventKey externalTime σ b := by
   let order := stableEventEquiv externalTime σ
@@ -251,7 +248,7 @@ private theorem eventBlockShuffle_compare
     exact lt_of_le_of_ne (hs hij) ((eventKey_injective externalTime σ).ne
       (order.injective.ne (ne_of_lt hij)))
   refine (FamilySlotShuffleTo.ofBlockOrder_lt_iff (singletonBlockSize (2 * r))
-    order (eventBlockSlots (r := r) externalTime σ) a b hab p q).trans ?_
+    order (eventBlockSlots (r := r) order) a b hab p q).trans ?_
   simpa only [Function.comp_apply, Equiv.apply_symm_apply] using
     (hmono.lt_iff_lt (a := order.symm a) (b := order.symm b)).symm
 
@@ -296,16 +293,18 @@ theorem legOrderPerm_sign
       (-1 : ℤˣ) ^ (∑ a : Fin (2 * E), ∑ b : Fin (2 * E),
         if a.val < b.val ∧ externalTime a < externalTime b then 1 else 0) := by
   classical
-  let f := fixedEventShuffle (r := r) E n
-  let m := eventBlockShuffle (r := r) externalTime σ
+  let f := eventBlockShuffle (r := r) (E := E) (n := n) finSumFinEquiv.symm
+  let m := eventBlockShuffle (r := r) (stableEventEquiv externalTime σ)
   have hrel : f.ambientRelabel m =
-      legOrderPerm (r := r) externalTime σ := rfl
+      legOrderPerm (r := r) externalTime σ := by
+    unfold FamilySlotShuffleTo.ambientRelabel f
+    rw [fixedEventSlotEquiv_eq]
+    rfl
   rw [← hrel, FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions
     f m eventRank
     (eventKey externalTime σ)
-    (fun a b hab p q => by
-      simpa only [f, fixedEventShuffle, hab, false_and, or_false] using
-        fixedEventSlotEquiv_lt_iff (r := r) a b p q)
+    (FamilySlotShuffleTo.ofBlockOrder_lt_iff (singletonBlockSize (2 * r))
+      finSumFinEquiv.symm (eventBlockSlots (r := r) (E := E) (n := n) finSumFinEquiv.symm))
     (eventBlockShuffle_compare (r := r) externalTime σ)]
   congr 1
   simp_rw [Fintype.sum_sum_type]
