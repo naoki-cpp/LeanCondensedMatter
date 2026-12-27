@@ -28,7 +28,7 @@ theorem DensityOperator.expectation_op (ρ : DensityOperator H) :
 
 /-- The squared spectral eigenvalues sum to the trace purity. -/
 theorem DensityOperator.hasSum_eigenvalue_sq (ρ : DensityOperator H) :
-    HasSum (fun a : EigenvectorIndex ρ.op => a.1.1 ^ 2) (purity ρ) := by
+    HasSum (fun a : EigenvectorIndex ρ.isTraceClass.isCompact => a.1.1 ^ 2) (purity ρ) := by
   refine HasSum.congr_fun (ρ.hasSum_real_expectation ⟨ρ.op, ρ.isSelfAdjoint⟩) fun a => ?_
   rw [diagonalExpectationValue_of_apply_eq_smul ρ.isSelfAdjoint
     (apply_eigenvectorFamily ρ.isTraceClass.isCompact a)
@@ -36,7 +36,7 @@ theorem DensityOperator.hasSum_eigenvalue_sq (ρ : DensityOperator H) :
 
 /-- A normalized density operator has strictly positive purity, even in infinite dimension. -/
 theorem purity_pos (ρ : DensityOperator H) : 0 < purity ρ := by
-  obtain ⟨a⟩ : Nonempty (EigenvectorIndex ρ.op) := not_isEmpty_iff.mp fun _ => by
+  obtain ⟨a⟩ : Nonempty (EigenvectorIndex ρ.isTraceClass.isCompact) := not_isEmpty_iff.mp fun _ => by
     simpa using ρ.hasSum_eigenvalues_eq_one.tsum_eq
   rw [← ρ.hasSum_eigenvalue_sq.tsum_eq]
   exact ρ.hasSum_eigenvalue_sq.summable.tsum_pos (fun b => sq_nonneg b.1.1) a
@@ -45,8 +45,8 @@ theorem purity_pos (ρ : DensityOperator H) : 0 < purity ρ := by
 /-- Purity is at most one. -/
 theorem purity_le_one (ρ : DensityOperator H) : purity ρ ≤ 1 := by
   refine hasSum_le (fun a => ?_) ρ.hasSum_eigenvalue_sq ρ.hasSum_eigenvalues_eq_one
-  simpa only [sq] using mul_le_of_le_one_right (eigenvalue_nonneg_of_isPositive ρ.pos a)
-    (le_hasSum ρ.hasSum_eigenvalues_eq_one a (fun j _ => eigenvalue_nonneg_of_isPositive ρ.pos j))
+  simpa only [sq] using mul_le_of_le_one_right (eigenvalue_nonneg_of_isPositive ρ.isTraceClass.isCompact ρ.pos a)
+    (le_hasSum ρ.hasSum_eigenvalues_eq_one a (fun j _ => eigenvalue_nonneg_of_isPositive ρ.isTraceClass.isCompact ρ.pos j))
 
 /-- A rank-one density operator has purity one. -/
 theorem purity_pure (ψ : ↥(Metric.sphere (0 : H) 1)) : purity (pure ψ) = 1 := by
@@ -65,8 +65,8 @@ theorem isPureDensity_iff_purity_eq_one (ρ : DensityOperator H) :
   · intro hpurity
     classical
     obtain ⟨a, ha, _⟩ := Real.exists_unique_index_of_hasSum_sq_eq_one
-      (fun a : EigenvectorIndex ρ.op => a.1.1)
-      (fun a => lt_of_le_of_ne (eigenvalue_nonneg_of_isPositive ρ.pos a) (Ne.symm a.1.2))
+      (fun a : EigenvectorIndex ρ.isTraceClass.isCompact => a.1.1)
+      (fun a => lt_of_le_of_ne (eigenvalue_nonneg_of_isPositive ρ.isTraceClass.isCompact ρ.pos a) (Ne.symm a.1.2))
       ρ.hasSum_eigenvalues_eq_one (hpurity ▸ ρ.hasSum_eigenvalue_sq)
     let ψ : ↥(Metric.sphere (0 : H) 1) := ⟨eigenvectorFamily ρ.isTraceClass.isCompact a,
       by simpa only [Metric.mem_sphere, dist_zero_right] using

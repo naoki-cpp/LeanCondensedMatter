@@ -55,7 +55,15 @@ Use existing types, hypotheses, or local proofs to discharge these obligations. 
 
 **Review test.** If Lean assigned a different value outside the intended domain, would the argument still establish the claimed result? If a step depends on that value, require a domain proof, a separate boundary argument, or an explicit mathematical extension before merging.
 
-Run `lake env lean scripts/CheckMathematicalDomains.lean` after building the library. CI rejects direct literal natural underflow, predecessor of zero, division by zero, inverse of zero and `Real.log 0` in imported project declaration types and definition bodies. State intentional extensions by explicit cases. The audit reports natural subtraction in types and definitions, literal findings in theorem proofs, and selected direct fallback dependencies for review. It inspects elaborated expressions without unfolding aliases, solving bounds, or checking arbitrary analytic hypotheses. A clean run does not establish domain validity.
+### Domain audit
+
+Require finite multiplicities before indexing a spectral sum by `Fin (Module.finrank …)`. Check finiteness before interpreting `Nat.card` as a count. Establish invertibility when a matrix inverse solves an equation, and convergence when using `limUnder`. For a meaningful limiting process, check that the source filter is nontrivial. When using `Function.invFun`, justify the inverse law on the points in question.
+
+Run `lake env lean scripts/CheckMathematicalDomains.lean` after building the library.
+
+- CI rejects direct literal natural underflow, predecessor of zero, zero divisors in division or remainder, inverse of zero, `Real.log 0`, negative literals passed to `Real.sqrt` or `Int.toNat`, `ENNReal.toReal ⊤`, and out-of-range `Fin` numerals in imported project declaration types and definition bodies.
+- Review candidates include natural subtraction and division, matrix inverses, `0 ^ 0`, negative log arguments, limits from the bottom filter, selected direct dependencies and literal findings in theorem proofs. Review the surrounding hypotheses and intended interpretation.
+- The audit checks direct elaborated expressions. It does not unfold aliases, solve bounds, or establish arbitrary analytic hypotheses. A clean run does not establish domain validity.
 
 ## Proof style
 

@@ -25,32 +25,18 @@ namespace ContinuousLinearMap
 
 variable {T : H →L[ℂ] H}
 
-/-- The absolute values of the indexed nonzero real eigenvalues of `T`, with multiplicity, are
-summable.
-
-For the compact self-adjoint operators used by this project, this is the spectral summability
-condition underlying spectral-trace arguments. The predicate itself deliberately does **not** assert
-compactness or symmetry; those hypotheses are supplied separately wherever the spectral theorem is
-used.
-
-No separate "independent of the choice of eigenbasis" lemma is needed here: `EigenvectorIndex T`
-and the eigenvalue recorded at each index (`a.1.1`) depend only on the eigenspaces of `T` and their
-dimensions, not on which orthonormal basis `stdOrthonormalBasis` happens to pick within each
-(possibly multi-dimensional) eigenspace. -/
-def HasSummableRealEigenvalues (T : H →L[ℂ] H) : Prop :=
-  Summable (fun a : EigenvectorIndex T => |a.1.1|)
-
 omit [CompleteSpace H] in
-/-- Splits the spectral-trace `tsum` over `EigenvectorIndex S` into an outer sum over the
+/-- Splits the spectral-trace `tsum` over `EigenvectorIndex hcompact` into an outer sum over the
 base nonzero eigenvalues and an inner finite sum over each eigenspace's basis vectors. -/
 theorem tsum_eigenvectorIndex_eq_tsum_mul_finrank {S : H →L[ℂ] H}
-    (hS : Summable (fun a : EigenvectorIndex S => a.1.1)) :
-    ∑' a : EigenvectorIndex S, a.1.1 =
+    (hcompact : IsCompactOperator S)
+    (hS : Summable (fun a : EigenvectorIndex hcompact => a.1.1)) :
+    ∑' a : EigenvectorIndex hcompact, a.1.1 =
       ∑' μ : { ν : ℝ // ν ≠ 0 },
         (Module.finrank ℂ (Module.End.eigenspace (S : H →ₗ[ℂ] H) (μ.1 : ℂ)) : ℝ) * μ.1 := by
-  have hsplit : ∑' a : EigenvectorIndex S, a.1.1 =
+  have hsplit : ∑' a : EigenvectorIndex hcompact, a.1.1 =
       ∑' (μ : { ν : ℝ // ν ≠ 0 }) (i : Fin (Module.finrank ℂ
-        (Module.End.eigenspace (S : H →ₗ[ℂ] H) (μ.1 : ℂ)))), (⟨μ, i⟩ : EigenvectorIndex S).1.1 :=
+        (Module.End.eigenspace (S : H →ₗ[ℂ] H) (μ.1 : ℂ)))), (⟨μ, i⟩ : EigenvectorIndex hcompact).1.1 :=
     hS.tsum_sigma
   rw [hsplit]
   refine tsum_congr fun μ => ?_
@@ -68,14 +54,14 @@ variable {T : H →L[ℂ] H}
 lossless real diagonal expectation. -/
 theorem hasSum_eigen_expansion_diagonalExpectationValue
     (hT : IsCompactOperator T) (hTself : IsSelfAdjoint T) (x : H) :
-    HasSum (fun a : EigenvectorIndex T =>
+    HasSum (fun a : EigenvectorIndex hT =>
       a.1.1 * ‖(inner ℂ (eigenvectorFamily hT a) x : ℂ)‖ ^ 2)
       (diagonalExpectationValue T hTself x) := by
   set e := eigenvectorFamily hT with he_def
   have hs := (hasSum_eigenvectorFamily hT hTself.isSymmetric x).mapL (innerSL ℂ x)
   rw [← he_def] at hs
   have hs' :
-      HasSum (fun a : EigenvectorIndex T =>
+      HasSum (fun a : EigenvectorIndex hT =>
         ((a.1.1 * ‖(inner ℂ (e a) x : ℂ)‖ ^ 2 : ℝ) : ℂ))
         (inner ℂ x (T x)) := by
     simpa using HasSum.congr_fun hs fun a => by
@@ -119,12 +105,12 @@ theorem exists_diagonal_hilbertBasis_hasSum_iff
       (T : H →ₗ[ℂ] H) v = (c : ℂ) • v → S v = (f c : ℂ) • v) :
     ∃ (u : Set H) (b : HilbertBasis u ℂ H), ∀ c : ℝ,
       HasSum (fun i => diagonalExpectationValue S hS (b i)) c ↔
-      HasSum (fun a : EigenvectorIndex T => f a.1.1) c := by
+      HasSum (fun a : EigenvectorIndex hcompact => f a.1.1) c := by
   classical
   obtain ⟨u, b, j, hj, hb_j, hker⟩ :=
     exists_hilbertBasis_extension_eigenvectorFamily hcompact hself.isSymmetric
   let g : u → ℝ := fun i => diagonalExpectationValue S hS (b i)
-  have hpoint : g ∘ j = fun a : EigenvectorIndex T => f a.1.1 := by
+  have hpoint : g ∘ j = fun a : EigenvectorIndex hcompact => f a.1.1 := by
     funext a
     have h := happly _ _ (apply_eigenvectorFamily hcompact a)
     change diagonalExpectationValue S hS (b (j a)) = _
@@ -142,7 +128,7 @@ theorem exists_diagonal_hilbertBasis_hasSum_iff
 summability of the nonzero real eigenvalues with multiplicity. -/
 theorem isTraceClass_iff_hasSummableRealEigenvalues
     (hcompact : IsCompactOperator T) (hself : IsSelfAdjoint T) :
-    IsTraceClass T ↔ HasSummableRealEigenvalues T := by
+    IsTraceClass T ↔ Summable (fun a : EigenvectorIndex hcompact => |a.1.1|) := by
   obtain ⟨u, b, hb⟩ := exists_diagonal_hilbertBasis_hasSum_iff hcompact hself
     (CFC.abs_nonneg T).isSelfAdjoint abs abs_zero
     (fun _ _ hv => cfcAbs_apply_eigenvector hself hv)
@@ -150,14 +136,13 @@ theorem isTraceClass_iff_hasSummableRealEigenvalues
   · intro htrace
     exact ((hb _).mp (htrace.hasSum_abs_diagonalExpectationValue b)).summable
   · intro hspec
-    have hweights : Summable (fun a : EigenvectorIndex T => |a.1.1|) := hspec
-    exact (isTraceClass_iff_isTraceClassWrt b T).mpr ((hb _).mpr hweights.hasSum).summable
+    exact (isTraceClass_iff_isTraceClassWrt b T).mpr ((hb _).mpr hspec.hasSum).summable
 
 /-- The nonzero real eigenvalues of a self-adjoint trace-class operator, counted with
 multiplicity, sum to its canonical real trace. -/
 theorem IsTraceClass.hasSum_eigenvalues_realTrace
     (hT : IsTraceClass T) (hself : IsSelfAdjoint T) :
-    HasSum (fun a : EigenvectorIndex T => a.1.1) (hT.realTrace hself) := by
+    HasSum (fun a : EigenvectorIndex hT.isCompact => a.1.1) (hT.realTrace hself) := by
   obtain ⟨u, b, hb⟩ := exists_diagonal_hilbertBasis_hasSum_iff hT.isCompact hself
     hself (fun c => c) rfl (fun _ _ hv => hv)
   exact (hb _).mp (hT.hasSum_realTrace hself b)
@@ -166,7 +151,7 @@ theorem IsTraceClass.hasSum_eigenvalues_realTrace
 with multiplicity. -/
 theorem IsTraceClass.hasSum_abs_eigenvalues
     (hT : IsTraceClass T) (hself : IsSelfAdjoint T) :
-    HasSum (fun a : EigenvectorIndex T => |a.1.1|) hT.traceNorm := by
+    HasSum (fun a : EigenvectorIndex hT.isCompact => |a.1.1|) hT.traceNorm := by
   obtain ⟨u, b, hb⟩ := exists_diagonal_hilbertBasis_hasSum_iff hT.isCompact hself
     (CFC.abs_nonneg T).isSelfAdjoint abs abs_zero
     (fun _ _ hv => cfcAbs_apply_eigenvector hself hv)
@@ -236,7 +221,7 @@ diagonal series of a self-adjoint trace-class operator. Neither positivity nor n
 of the trace-class factor is required. -/
 theorem IsTraceClass.hasSum_trace_comp_right_eigenvector
     (hT : IsTraceClass T) (hself : IsSelfAdjoint T) (A : H →L[ℂ] H) :
-    HasSum (fun a : EigenvectorIndex T => (a.1.1 : ℂ) *
+    HasSum (fun a : EigenvectorIndex hT.isCompact => (a.1.1 : ℂ) *
       (inner ℂ (eigenvectorFamily hT.isCompact a)
         (A (eigenvectorFamily hT.isCompact a)) : ℂ)) (hT.comp_right A).trace := by
   classical

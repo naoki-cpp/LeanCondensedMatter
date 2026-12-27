@@ -25,16 +25,16 @@ namespace ContinuousLinearMap
 
 variable {T : H →L[ℂ] H}
 
-/-- The index type gluing together an orthonormal basis of each nonzero eigenspace of `T`: a
+/-- The index type gluing together an orthonormal basis of each nonzero real eigenspace of a compact operator `T`: a
 nonzero real eigenvalue `μ`, together with an index into a chosen orthonormal basis of the
 (finite-dimensional, for `μ ≠ 0`) eigenspace `eigenspace T μ`. -/
-@[expose] def EigenvectorIndex (T : H →L[ℂ] H) : Type :=
+@[expose] def EigenvectorIndex (_hT : IsCompactOperator T) : Type :=
   Σ μ : { μ : ℝ // μ ≠ 0 }, Fin (Module.finrank ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)))
 
 omit [CompleteSpace H] in
 /-- Every eigenvalue of a positive operator is nonnegative. -/
-theorem eigenvalue_nonneg_of_isPositive {T : H →L[ℂ] H} (hpos : T.IsPositive)
-    (a : EigenvectorIndex T) : 0 ≤ a.1.1 := by
+theorem eigenvalue_nonneg_of_isPositive (hT : IsCompactOperator T) (hpos : T.IsPositive)
+    (a : EigenvectorIndex hT) : 0 ≤ a.1.1 := by
   have hpos_finrank : 0 < Module.finrank ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (a.1.1 : ℂ)) :=
     Nat.lt_of_le_of_lt (Nat.zero_le _) a.2.isLt
   have hne : Module.End.eigenspace (T : H →ₗ[ℂ] H) (a.1.1 : ℂ) ≠ ⊥ := by
@@ -54,7 +54,7 @@ private noncomputable def realEigenspaceBasis (hT : IsCompactOperator T)
 /-- The orthonormal family obtained by choosing an orthonormal basis in each nonzero real
 eigenspace. -/
 noncomputable def eigenvectorFamily (hT : IsCompactOperator T) :
-    EigenvectorIndex T → H :=
+    EigenvectorIndex hT → H :=
   fun a => (realEigenspaceBasis hT a.1 a.2 : H)
 
 theorem orthonormal_eigenvectorFamily (hT : IsCompactOperator T) (hT' : T.IsSymmetric) :
@@ -67,7 +67,7 @@ theorem orthonormal_eigenvectorFamily (hT : IsCompactOperator T) (hT' : T.IsSymm
 
 /-- Each vector of `eigenvectorFamily` is an eigenvector with the eigenvalue stored in its
 index. -/
-theorem apply_eigenvectorFamily (hT : IsCompactOperator T) (a : EigenvectorIndex T) :
+theorem apply_eigenvectorFamily (hT : IsCompactOperator T) (a : EigenvectorIndex hT) :
     (T : H →ₗ[ℂ] H) (eigenvectorFamily hT a) = (a.1.1 : ℂ) • eigenvectorFamily hT a := by
   apply Module.End.mem_eigenspace_iff.mp
   exact Submodule.coe_mem _
@@ -152,7 +152,7 @@ theorem orthogonal_closure_span_eigenvectorFamily (hT : IsCompactOperator T)
 kernel of a compact symmetric operator. -/
 theorem hilbertBasis_apply_eq_zero_of_not_mem_eigenvector_range
     (hT : IsCompactOperator T) (hT' : T.IsSymmetric)
-    {ι : Type*} (b : HilbertBasis ι ℂ H) (j : EigenvectorIndex T → ι)
+    {ι : Type*} (b : HilbertBasis ι ℂ H) (j : EigenvectorIndex hT → ι)
     (hbj : ∀ a, b (j a) = eigenvectorFamily hT a)
     (x : ι) (hx : x ∉ Set.range j) :
     T (b x) = 0 := by
@@ -171,7 +171,7 @@ theorem hilbertBasis_apply_eq_zero_of_not_mem_eigenvector_range
 basis vector in the kernel of the compact symmetric operator. -/
 theorem exists_hilbertBasis_extension_eigenvectorFamily
     (hT : IsCompactOperator T) (hT' : T.IsSymmetric) :
-    ∃ (u : Set H) (b : HilbertBasis u ℂ H) (j : EigenvectorIndex T → u),
+    ∃ (u : Set H) (b : HilbertBasis u ℂ H) (j : EigenvectorIndex hT → u),
       Function.Injective j ∧ (∀ a, b (j a) = eigenvectorFamily hT a) ∧
         ∀ x, x ∉ Set.range j → T (b x) = 0 := by
   obtain ⟨u, b, j, hj, hb⟩ :=
@@ -180,12 +180,12 @@ theorem exists_hilbertBasis_extension_eigenvectorFamily
     hilbertBasis_apply_eq_zero_of_not_mem_eigenvector_range hT hT' b j hb⟩
 
 /-- **The `tsum` reconstruction of a compact self-adjoint operator from its eigenvectors.** For
-any `x : H`, `T x` is the sum, over `EigenvectorIndex T`, of `T`'s eigenvector expansion of `x`:
+any `x : H`, `T x` is the sum, over `EigenvectorIndex hT`, of `T`'s eigenvector expansion of `x`:
 `T x = ∑' a, (eigenvalue a : ℂ) • ⟪eigenvectorFamily a, x⟫ • eigenvectorFamily a`. This is the
 infinite-dimensional analogue of the finite-dimensional eigenbasis expansions used throughout
 `QuantumTheory/Entropy.lean`. -/
 theorem hasSum_eigenvectorFamily (hT : IsCompactOperator T) (hT' : T.IsSymmetric) (x : H) :
-    HasSum (fun a : EigenvectorIndex T =>
+    HasSum (fun a : EigenvectorIndex hT =>
       (a.1.1 : ℂ) • (inner ℂ (eigenvectorFamily hT a) x : ℂ) • eigenvectorFamily hT a) (T x) := by
   obtain ⟨u, b, j, hj, hb, hzero⟩ := exists_hilbertBasis_extension_eigenvectorFamily hT hT'
   let g : u → H := fun i => (inner ℂ (b i) x : ℂ) • T (b i)

@@ -25,7 +25,7 @@ namespace QuantumTheory
 
 /-- Construct the Born measure as the spectral mixture of the vector measures. -/
 def bornMeasure (P : POVM H Ω) (ρ : DensityOperator H) : Measure Ω :=
-  Measure.sum fun a : EigenvectorIndex ρ.op =>
+  Measure.sum fun a : EigenvectorIndex ρ.isTraceClass.isCompact =>
     ENNReal.ofReal a.1.1 • P.vectorMeasure (eigenvectorFamily ρ.isTraceClass.isCompact a)
 
 /-- The Born measure is normalized. -/
@@ -35,7 +35,7 @@ instance bornMeasure_isProbabilityMeasure (P : POVM H Ω) (ρ : DensityOperator 
     rw [bornMeasure, Measure.sum_apply _ MeasurableSet.univ]
     simp only [smul_apply, smul_eq_mul, P.vectorMeasure_univ,
       (orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric).1, one_pow, ENNReal.ofReal_one, mul_one]
-    rw [← ENNReal.ofReal_tsum_of_nonneg (eigenvalue_nonneg_of_isPositive ρ.pos)
+    rw [← ENNReal.ofReal_tsum_of_nonneg (eigenvalue_nonneg_of_isPositive ρ.isTraceClass.isCompact ρ.pos)
       ρ.hasSum_eigenvalues_eq_one.summable, ρ.hasSum_eigenvalues_eq_one.tsum_eq]
     simp
 
@@ -57,7 +57,7 @@ theorem measurementExpectation_eq_real_expectation
   rw [integral_sum_measure hf, ← hsum.tsum_eq]
   apply tsum_congr
   intro a
-  rw [integral_smul_measure, ENNReal.toReal_ofReal (eigenvalue_nonneg_of_isPositive ρ.pos a), smul_eq_mul, (hA _).2]
+  rw [integral_smul_measure, ENNReal.toReal_ofReal (eigenvalue_nonneg_of_isPositive ρ.isTraceClass.isCompact ρ.pos a), smul_eq_mul, (hA _).2]
 
 /-- The complex embedding of Born's probability is its defining trace. -/
 theorem coe_bornProbability (P : POVM H Ω) (ρ : DensityOperator H)

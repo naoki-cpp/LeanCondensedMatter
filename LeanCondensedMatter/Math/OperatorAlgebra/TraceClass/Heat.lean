@@ -28,7 +28,7 @@ variable (hA : IsSelfAdjoint A) (ha : a < m) (hm : HasFormLowerBound A m)
 
 private theorem exists_diagonal_heatOperator_of_compact
     (hR : IsCompactOperator (lowerResolvent A hA ha hm)) :
-    ∃ b : HilbertBasis (EigenvectorIndex (lowerResolvent A hA ha hm)) ℂ H,
+    ∃ b : HilbertBasis (EigenvectorIndex hR) ℂ H,
       ∀ i, heatOperator A hA hm hβ (b i) =
         (Real.exp (-β * (a + i.1.1⁻¹)) : ℂ) • b i := by
   obtain ⟨b, hb⟩ := exists_eigenbasis_of_isCompactOperator_lowerResolvent hA ha hm hR
@@ -94,7 +94,7 @@ theorem norm_heatObservable_div_sub_occupied_le
 theorem isTraceClass_heatOperator_iff_of_compact_lowerResolvent
     (hR : IsCompactOperator (lowerResolvent A hA ha hm)) :
     IsTraceClass (heatOperator A hA hm hβ) ↔
-      Summable (fun i : EigenvectorIndex (lowerResolvent A hA ha hm) =>
+      Summable (fun i : EigenvectorIndex hR =>
         Real.exp (-β * (a + i.1.1⁻¹))) := by
   obtain ⟨b, hb⟩ := exists_diagonal_heatOperator_of_compact hA ha hm hβ hR
   simpa only [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)] using
@@ -107,11 +107,11 @@ counting bound above that threshold. At zero this is subexponential growth. -/
 theorem forall_isTraceClass_heatOperator_iff_card_le
     (hR : IsCompactOperator (lowerResolvent A hA ha hm)) {b : ℝ} (hb : 0 ≤ b) :
     (∀ (β : ℝ) (h : b < β), IsTraceClass (heatOperator A hA hm (hb.trans_lt h))) ↔
-      ∀ α : ℝ, b < α → ∃ C : ℝ, ∀ R : ℝ, ∀ s : Finset (EigenvectorIndex (lowerResolvent A hA ha hm)),
+      ∀ α : ℝ, b < α → ∃ C : ℝ, ∀ R : ℝ, ∀ s : Finset (EigenvectorIndex hR),
         (∀ i ∈ s, a + i.1.1⁻¹ ≤ R) → (s.card : ℝ) ≤ C * Real.exp (α * R) := by
-  have hE (i : EigenvectorIndex (lowerResolvent A hA ha hm)) : a ≤ a + i.1.1⁻¹ :=
+  have hE (i : EigenvectorIndex hR) : a ≤ a + i.1.1⁻¹ :=
     le_add_of_nonneg_right (inv_nonneg.mpr
-      (eigenvalue_nonneg_of_isPositive (lowerResolvent_isPositive hA ha hm) i))
+      (eigenvalue_nonneg_of_isPositive hR (lowerResolvent_isPositive hA ha hm) i))
   refine Iff.trans ?_ (Real.forall_summable_exp_neg_mul_iff_card_le hE hb)
   exact forall_congr' fun _ => forall_congr' fun h =>
     isTraceClass_heatOperator_iff_of_compact_lowerResolvent hA ha hm (hb.trans_lt h) hR
@@ -120,7 +120,7 @@ theorem forall_isTraceClass_heatOperator_iff_card_le
 theorem hasSum_heatOperator_trace_of_compact_lowerResolvent
     (hR : IsCompactOperator (lowerResolvent A hA ha hm))
     (hK : IsTraceClass (heatOperator A hA hm hβ)) :
-    HasSum (fun i : EigenvectorIndex (lowerResolvent A hA ha hm) =>
+    HasSum (fun i : EigenvectorIndex hR =>
       Real.exp (-β * (a + i.1.1⁻¹)))
       (hK.realTrace (heatOperator_isPositive hA hm hβ).isSelfAdjoint) := by
   obtain ⟨b, hb⟩ := exists_diagonal_heatOperator_of_compact hA ha hm hβ hR
@@ -137,7 +137,7 @@ theorem isTraceClass_heatOperator_of_isHilbertSchmidt_lowerResolvent
     ((hR.hasSum_norm_sq_apply b).summable.mul_left (Real.exp (-β * a) * (2 / β ^ 2)))
   intro i
   have hr := lt_of_le_of_ne
-    (eigenvalue_nonneg_of_isPositive (lowerResolvent_isPositive hA ha hm) i) i.1.2.symm
+    (eigenvalue_nonneg_of_isPositive hR.isCompact (lowerResolvent_isPositive hA ha hm) i) i.1.2.symm
   rw [(hb i).1, norm_smul, b.orthonormal.1 i, mul_one, Complex.norm_real,
     Real.norm_eq_abs, abs_of_pos hr, mul_add, Real.exp_add, mul_assoc]
   apply mul_le_mul_of_nonneg_left _ (Real.exp_nonneg _)

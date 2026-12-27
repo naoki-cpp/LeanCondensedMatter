@@ -54,7 +54,7 @@ theorem DensityOperator.expectation_comp_rotate_of_intertwine
 
 /-- The spectral series of a bounded operator sums to its density-state expectation. -/
 theorem DensityOperator.hasSum_expectation_term (ρ : DensityOperator H) (A : H →L[ℂ] H) :
-    HasSum (fun a : EigenvectorIndex ρ.op => (a.1.1 : ℂ) *
+    HasSum (fun a : EigenvectorIndex ρ.isTraceClass.isCompact => (a.1.1 : ℂ) *
       (inner ℂ (eigenvectorFamily ρ.isTraceClass.isCompact a)
         (A (eigenvectorFamily ρ.isTraceClass.isCompact a)) : ℂ)) (ρ.expectation A) := by
   rw [ρ.expectation_apply]
@@ -119,7 +119,7 @@ theorem DensityOperator.expectation_nonneg_of_isPositive
 
 /-- The spectral diagonal series has the real value of the proved-real trace expectation. -/
 theorem DensityOperator.hasSum_real_expectation (ρ : DensityOperator H) (A : Observable H) :
-    HasSum (fun a : EigenvectorIndex ρ.op =>
+    HasSum (fun a : EigenvectorIndex ρ.isTraceClass.isCompact =>
       a.1.1 * diagonalExpectationValue A.1 A.2
         (eigenvectorFamily ρ.isTraceClass.isCompact a))
       (ρ.realExpectation A) := by

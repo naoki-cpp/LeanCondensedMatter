@@ -43,7 +43,7 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
         (∑' a, q a) = Z ∧
           (∀ a, a.1.1 = q a / Z) ∧ (∀ a, Real.exp (-β * h a) = q a)) := by
   intro d h q Z
-  let p : EigenvectorIndex ρ.op → ℝ := fun a => a.1.1
+  let p : EigenvectorIndex ρ.isTraceClass.isCompact → ℝ := fun a => a.1.1
   have hZpos : 0 < Z := gibbsPartitionFunction_pos hamiltonian β
   have hd : Orthonormal ℂ d :=
     orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric
@@ -52,7 +52,7 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
   have hqpos (a) : 0 < q a := (Real.exp_pos _).trans_le (hjensen a)
   have hlog (a) : -Real.log (q a) ≤ β * h a :=
     Real.neg_log_le_of_exp_le (by rw [← neg_mul]; exact hjensen a)
-  have hp (a) : 0 ≤ p a := eigenvalue_nonneg_of_isPositive ρ.pos a
+  have hp (a) : 0 ≤ p a := eigenvalue_nonneg_of_isPositive ρ.isTraceClass.isCompact ρ.pos a
   have hp_hasSum : HasSum p 1 := ρ.hasSum_eigenvalues_eq_one
   have hph_hasSum := ρ.hasSum_real_expectation hamiltonian
   rw [← hamiltonian.measurementExpectation_eq_real_expectation ρ] at hph_hasSum
