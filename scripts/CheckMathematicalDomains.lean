@@ -2,7 +2,7 @@ import Lean
 import Lean.Util.FoldConsts
 import LeanCondensedMatter
 
-open Lean Elab Command
+open Lean Elab Command Meta
 
 namespace LeanCondensedMatter.DomainAudit
 
@@ -45,9 +45,6 @@ private def literalViolation (e : Expr) : Bool :=
       numeral? e.appArg! == some 0
 
 private def reviewOperation (e : Expr) : Bool :=
-  natSub e ||
-  (e.isAppOfArity `HDiv.hDiv 6 && e.getAppArgs[0]!.isConstOf `Nat) ||
-  (e.isAppOfArity `Inv.inv 3 && e.getAppArgs[0]!.isAppOf `Matrix) ||
   (e.isAppOfArity `HPow.hPow 6 && numeral? e.appFn!.appArg! == some 0 &&
     numeral? e.appArg! == some 0) ||
   (e.isAppOfArity `Real.log 1 && e.appArg!.isAppOf `Neg.neg) ||
@@ -57,8 +54,8 @@ private def reviewOperation (e : Expr) : Bool :=
 private def review (e : Expr) : Array Name :=
   e.foldConsts #[] fun n acc =>
     if #[`Nat.sub_eq_zero_of_le, `Nat.zero_sub, `Nat.zero_sub_one, `Nat.pred_zero, `div_zero, `inv_zero,
-         `Module.finrank, `Nat.card, `Int.toNat, `Nat.div, `Function.invFun, `Filter.limUnder,
-         `Filter.tendsto_bot, `Real.log_neg_eq_log, `Real.log_abs, `ENNReal.toReal,
+         `Function.invFun, `Filter.limUnder,
+         `Filter.tendsto_bot, `Real.log_neg_eq_log, `Real.log_abs,
          `Real.log_zero, `Real.sqrt_eq_zero_of_nonpos, `ENNReal.toReal_top,
          `tsum_eq_zero_of_not_summable, `MeasureTheory.integral_undef,
          `deriv_zero_of_not_differentiableAt, `getElem!, `List.get!, `Array.get!].contains n
@@ -80,11 +77,81 @@ private def edited (patch : String) (first last : Nat) : IO Bool := do
     if overlaps first last start count then return true
   return false
 
-private def justified (doc : String) : Bool :=
-  (doc.splitOn "\n").any fun line =>
-    let line := line.trimAscii.toString
-    let marker := "Domain justification:"
-    line.startsWith marker && !(line.drop marker.length).trimAscii.isEmpty
+-- Only specialize lemmas already used by the declaration. No search by name,
+-- and no appeal to the declaration currently being checked.
+private def boundLemmas (env : Environment) (e : Expr) : Array Name :=
+  e.foldConsts #[] fun n acc =>
+    match env.find? n with
+    | some (.thmInfo t) =>
+      let result := t.type.getForallBody
+      if result.isAppOf `LE.le || result.isAppOf `Nat.le then acc.push n else acc
+    | _ => acc
+
+private def proved (target : Expr) (lemmas : Array Name) : MetaM Bool := do
+  for rule in #[`assumption, `instanceProof, `decide, `Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_eq] ++ lemmas do
+    let ok ← withoutModifyingState do
+      try
+        let goal ← mkFreshExprSyntheticOpaqueMVar target
+        if rule == `assumption then goal.mvarId!.assumption
+        else if rule == `instanceProof then
+          if !(← isClass? target).isSome then return false
+          goal.mvarId!.assign (← synthInstance target)
+        else if rule == `decide then
+          if target.hasFVar then return false
+          goal.mvarId!.assign (← mkDecideProof target)
+        else
+          let pending ← goal.mvarId!.applyConst rule
+          for subgoal in pending do subgoal.assumption
+        let proof ← instantiateMVars goal
+        if proof.hasMVar || proof.hasSorry then return false
+        checkWithKernel (mkExpectedPropHint proof target)
+        return true
+      catch _ => return false
+    if ok then return true
+  return false
+
+private def needsBound (e : Expr) : Bool :=
+  natSub e || e.isAppOfArity `Nat.pred 1 || e.isAppOfArity `Int.toNat 1 ||
+    e.isAppOfArity `Nat.card 1 || e.isAppOfArity `Module.finrank 5 ||
+    e.isAppOfArity `ENNReal.toReal 1 ||
+    (e.isAppOfArity `Inv.inv 3 && e.getAppArgs[0]!.isAppOf `Matrix) ||
+    e.isAppOfArity `Nat.div 2 ||
+    (e.isAppOfArity `HDiv.hDiv 6 && e.getAppArgs[0]!.isConstOf `Nat) ||
+    (e.isAppOfArity `Div.div 4 && e.getAppArgs[0]!.isConstOf `Nat)
+
+-- Open binders one at a time. A later hypothesis, a sibling branch or a
+-- bound on different operands cannot certify an earlier occurrence.
+private partial def missingBound (lemmas : Array Name) (e : Expr) : MetaM (Option String) := do
+  if (e.find? needsBound).isNone then return none
+  match e with
+  | .forallE n ty body bi | .lam n ty body bi =>
+    if let some msg ← missingBound lemmas ty then return some msg
+    withLocalDecl n bi ty fun x => missingBound lemmas (body.instantiate1 x)
+  | .letE n ty val body _ =>
+    if let some msg ← missingBound lemmas ty then return some msg
+    if let some msg ← missingBound lemmas val then return some msg
+    withLetDecl n ty val fun x => missingBound lemmas (body.instantiate1 x)
+  | .mdata _ body | .proj _ _ body => missingBound lemmas body
+  | .app f x =>
+    if needsBound e then
+      let goals ←
+        if natSub e then pure #[← mkLE x f.appArg!]
+        else if e.isAppOf `Nat.pred then pure #[← mkLE (mkNatLit 1) x]
+        else if e.isAppOf `Int.toNat then pure #[← mkLE (mkConst `Int.ofNat |>.app (mkNatLit 0)) x]
+        else if e.isAppOf `Nat.card then pure #[← mkAppM `Finite #[x]]
+        else if e.isAppOf `Module.finrank then
+          pure #[mkAppN (mkConst `Module.Finite e.getAppFn.constLevels!) e.getAppArgs]
+        else if e.isAppOf `ENNReal.toReal then
+          let top ← mkAppOptM `Top.top #[some (← inferType x), none]
+          pure #[← mkAppM ``Ne #[x, top]]
+        else if e.isAppOf `Inv.inv then pure #[← mkAppM `IsUnit #[x]]
+        else pure #[← mkAppM ``Ne #[x, mkNatLit 0], ← mkAppM ``Dvd.dvd #[x, f.appArg!]]
+      for goal in goals do
+        unless ← proved goal lemmas do
+          return some s!"missing proof of {← ppExpr goal}"
+    if let some msg ← missingBound lemmas f then return some msg
+    missingBound lemmas x
+  | _ => return none
 
 section Tests
 
@@ -100,15 +167,22 @@ private def nonnegative := Int.toNat 2
 private def zeroMod (n : Nat) := n % 0
 private def quotient (n : Nat) := n / 2
 private def zeroPower := (0 : Nat) ^ 0
+private def guarded (a b : Nat) (_h : b ≤ a) := a - b
+private def unrelated (a b c : Nat) (_h : c ≤ a) := a - b
+private def mixed (a b c : Nat) (_h : b ≤ a) := (a - b, a - c)
+private def exactQuotient (a b : Nat) (_h : b ≠ 0) (_hd : b ∣ a) := a / b
+private def nestedScope (a b : Nat) := fun (_h : b < a) => a - b
+private theorem doubleBound (a : Nat) : a ≤ a + a := Nat.le_add_right _ _
+private def doubleDiff (a : Nat) := a + a - a
+private def reversed (a b : Nat) (_h : a ≤ b) := a - b
+private def partialQuotient (a b : Nat) (_h : b ≠ 0) := a / b
 private theorem boundary (n : Nat) : 0 - n = 0 := Nat.zero_sub n
 
 run_cmd do
   unless (← edited "@@ -1 +5 @@\n@@ -7,2 +9,0 @@" 5 6) &&
       (← edited "@@ -7,2 +9,0 @@" 8 10) &&
       !(← edited "@@ -7,2 +9,0 @@" 8 9) &&
-      !(← edited "@@ -4 +1,4 @@" 5 8) &&
-      justified "Domain justification: h proves the bound." &&
-      !justified "Domain justification:   " do
+      !(← edited "@@ -4 +1,4 @@" 5 8) do
     throwError "domain review scope regression"
   for (name, expected) in #[
       (``underflow, true), (``signed, false), (``ordinary, false),
@@ -118,10 +192,20 @@ run_cmd do
     let .defnInfo d ← getConstInfo name | throwError "missing fixture {name}"
     unless (d.value.find? literalViolation).isSome == expected do
       throwError "unexpected domain classification for {name}"
-  for name in #[``quotient, ``zeroPower, ``symbolic] do
+  for (name, expected) in #[
+      (``reversed, false), (``partialQuotient, false), (``guarded, true), (``nestedScope, true), (``unrelated, false), (``mixed, false),
+      (``symbolic, false), (``ordinary, true), (``underflow, false), (``quotient, false),
+      (``exactQuotient, true), (``clipped, false), (``nonnegative, true)] do
     let .defnInfo d ← getConstInfo name | throwError "missing fixture {name}"
-    unless (d.value.find? reviewOperation).isSome do
-      throwError "missing domain review for {name}"
+    let missing ← liftTermElabM <| missingBound #[] d.value
+    unless missing.isNone == expected do
+      throwError "domain proof regression for {name}: {missing}"
+  let .defnInfo diff ← getConstInfo ``doubleDiff | throwError "missing difference fixture"
+  let lemmas := boundLemmas (← getEnv) (mkConst ``doubleBound)
+  unless (← liftTermElabM <| missingBound lemmas diff.value).isNone do
+    throwError "failed to specialize bound lemma"
+  let .defnInfo power ← getConstInfo ``zeroPower | throwError "missing power fixture"
+  unless (power.value.find? reviewOperation).isSome do throwError "missed zero power"
   let .thmInfo t ← getConstInfo ``boundary | throwError "missing theorem fixture"
   unless (review t.value).contains `Nat.zero_sub && (t.type.find? natSub).isSome do
     throwError "missed natural subtraction or its proof dependency"
@@ -159,8 +243,8 @@ run_cmd do
       let deps := review term
       unless deps.isEmpty do
         findings := findings.push s!"{part} dependencies {deps}"
-    if findings.isEmpty then continue
-    let msg := s!"{site}: {String.intercalate "; " findings.toList}"
+    let checkBounds := terms.any fun (_, e) => (e.find? needsBound).isSome
+    if findings.isEmpty && !checkBounds then continue
     if let some base := base then
       let path := (env.header.moduleNames[idx.toNat]!.toString.replace "." "/") ++ ".lean"
       unless patches.contains path do
@@ -168,12 +252,15 @@ run_cmd do
           "--no-ext-diff", "--no-textconv", "-U0", base, "--", path]}
         patches := patches.insert path patch
       unless ← edited patches[path]! loc.range.pos.line loc.range.endPos.line do
-        logInfo m!"Unchanged domain candidate: {msg}"
+        logInfo m!"Unchanged domain candidate: {site} {findings}"
         continue
-    if justified ((← findDocString? env name).getD "") then
-      logInfo m!"Documented domain candidate: {msg}"
-    else
-      logError m!"{msg}. Prove the domain condition and explain it in the declaration docstring with 'Domain justification: …'."
+    if checkBounds then
+      let lemmas := terms.foldl (fun acc (_, t) => acc ++ boundLemmas env t) #[]
+      for (part, term) in terms do
+        if let some msg ← liftTermElabM <| withCurrHeartbeats <| missingBound lemmas term then
+          findings := findings.push s!"{part}: {msg}"
+    unless findings.isEmpty do
+      logError m!"{site}: {String.intercalate "; " findings.toList}"
   if count == 0 then throwError "no project declarations scanned"
   logInfo m!"Mathematical domains: scanned {count} declarations."
 

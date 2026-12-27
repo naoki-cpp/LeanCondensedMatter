@@ -177,7 +177,6 @@ private theorem wordLength_cycle_le (σ : Perm α) (hσ : σ.IsCycle) :
   simpa only [Equiv.Perm.formPerm_toList, Equiv.Perm.length_toList,
     hσ.cycleOf_eq (Equiv.Perm.mem_support.mp hx)] using hlist (σ.toList x) (σ.nodup_toList x) hlen
 
-/-- Domain justification: `cycleType_card_le_sum` bounds the number of cycles by their total length. -/
 private theorem wordLength_le_cycleType_sub (σ : Perm α) :
     (transpositionGenerators α).wordLength σ ≤ σ.cycleType.sum - σ.cycleType.card := by
   refine Equiv.Perm.cycle_induction_on

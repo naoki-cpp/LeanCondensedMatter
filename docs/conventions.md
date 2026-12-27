@@ -62,9 +62,11 @@ Require finite multiplicities before indexing a spectral sum by `Fin (Module.fin
 After building the library, run `DOMAIN_BASE=origin/main lake env lean scripts/CheckMathematicalDomains.lean` on a topic branch with a current base. Stage new files before running the check so Git can see them. Omit `DOMAIN_BASE` for a strict audit of all imported declarations.
 
 - CI rejects direct literal natural underflow, predecessor of zero, zero divisors in division or remainder, inverse of zero, `Real.log 0`, negative literals passed to `Real.sqrt` or `Int.toNat`, `ENNReal.toReal ⊤`, and out-of-range `Fin` numerals in imported project declaration types and definition bodies.
-- CI also rejects unresolved findings in new or edited declarations, including natural subtraction and division, matrix inverses, `0 ^ 0`, negative log arguments, limits from the bottom filter, selected dependencies and literal findings in proofs. It compares the checkout with its first parent (the target branch for a PR merge). Unchanged candidates remain visible in the log.
-- Eliminate reliance on defaults. For a legitimate use, include a line beginning with `Domain justification:` in the declaration docstring and explain the relevant bounds, evidence or intentional extension for all findings. CI checks for a nonempty explanation. Reviewers verify it against the proof. This cannot waive a literal violation in a type or definition.
-- The audit checks direct elaborated expressions. It does not unfold aliases, solve bounds, or establish arbitrary analytic hypotheses. A clean run does not establish domain validity.
+- For new or edited declarations, the audit checks each supported operation in the type, body and proof. Natural subtraction `a - b` requires `b ≤ a`, predecessor requires `1 ≤ a`, and natural division requires a nonzero divisor and exact divisibility. Use an additive statement or an explicitly defined extension when the ordinary domain does not apply.
+- `Int.toNat` requires nonnegativity, `Nat.card` requires `Finite`, `Module.finrank` requires `Module.Finite`, `ENNReal.toReal` requires a value distinct from infinity, and matrix inversion requires `IsUnit`.
+- The kernel checks proof terms against the actual operands. The audit tries local hypotheses, instances, decidable closed conditions, elementary natural inequalities and direct specialization of referenced bound lemmas. Make the required fact available at the operation. Comments and docstrings have no effect.
+- Other flagged uses, including direct dependencies on fallback lemmas, have no exemption. Reformulate the operation or extend the audit with a checked obligation. The check is conservative and does not unfold arbitrary aliases or establish all analytic hypotheses.
+- CI compares declaration ranges with the first parent of the checkout (the target branch for a PR merge). Unchanged candidates remain visible in the log.
 
 ## Proof style
 
