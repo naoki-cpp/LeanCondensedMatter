@@ -41181,7 +41181,7 @@
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "The cutoff grid is finite, including the degenerate mesh at index zero.",
+    "docString": "The cutoff grid is finite, since every scalar dilation of the lattice has finite intersection with the disk.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -84554,13 +84554,13 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "Models.HolsteinPrimakoff.deviationFactor_basisState",
       "Models.HolsteinPrimakoff.spinMinus_basisState",
-      "Models.HolsteinPrimakoff.spinPlus_basisState",
       "Models.HolsteinPrimakoff.spinZ_basisState",
       "ScalarExchange.qCommutator_apply",
+      "SecondQuantization.Bosonic.annihilate_basisState_eq",
       "SecondQuantization.Bosonic.createOccupation_apply_same",
       "SecondQuantization.Bosonic.createOccupation_removeOccupation_of_pos",
-      "SecondQuantization.Bosonic.removeOccupation_apply_same",
       "SecondQuantization.Bosonic.removeOccupation_createOccupation",
       "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.ladder_weight_sq"
     ],
@@ -84847,6 +84847,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Models.Heisenberg.QuadraticMagnon.exchangeBond_oneParticleEmbedding",
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.spinMinus_basisState",
       "Models.HolsteinPrimakoff.spinPlus_basisState"
     ],
@@ -84857,10 +84858,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "Models.Heisenberg.QuadraticMagnon.exchangeBond_oneParticleEmbedding",
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.spinMinus_basisState",
       "Models.HolsteinPrimakoff.spinPlus_basisState"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -85343,11 +85345,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinPlus",
       "Models.HolsteinPrimakoff.exists_spinTensor_factor",
       "Models.HolsteinPrimakoff.spinAlgebra_le_localShiftAlgebra",
-      "Models.HolsteinPrimakoff.spinPlus_basisState_of_zero",
       "Models.HolsteinPrimakoff.spinPlus_mem_physicalSubspace"
     ],
     "dependencies": [
@@ -85358,14 +85358,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinPlus",
       "Models.HolsteinPrimakoff.exists_spinTensor_factor",
       "Models.HolsteinPrimakoff.spinAlgebra_le_localShiftAlgebra",
-      "Models.HolsteinPrimakoff.spinPlus_basisState_of_zero",
       "Models.HolsteinPrimakoff.spinPlus_mem_physicalSubspace"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -85420,7 +85418,7 @@
       "Models.HolsteinPrimakoff.comm_spinZ_spinPlus"
     ],
     "dependencies": [
-      "Models.HolsteinPrimakoff.spinPlus_basisState"
+      "SecondQuantization.Bosonic.annihilate_basisState_of_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -148808,7 +148806,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (band : QuantumTheory.TwoBand) (e v m p : ℝ),\n  ‖QuantumTheory.Models.MassiveDirac.radialInterbandCurrentAmplitude band e v m p‖ ≤ e ^ 2 * v ^ 2",
+    "statement": "∀ (band : QuantumTheory.TwoBand) (e v m p : ℝ),\n  QuantumTheory.Models.MassiveDirac.energy v m p 0 ≠ 0 →\n    ‖QuantumTheory.Models.MassiveDirac.radialInterbandCurrentAmplitude band e v m p‖ ≤ e ^ 2 * v ^ 2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148835,7 +148833,16 @@
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.norm_radialInterbandCurrentAmplitude_le",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hE",
+        "index": 5,
+        "implicit": false
+      }
+    ],
     "externalAxioms": [],
     "docString": "The norm of the common radial interband current amplitude is uniformly bounded in momentum by\n`e² v²`.",
     "directWrapperTargetModule": null,
@@ -170574,7 +170581,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {κ : Type u_1} [inst : DecidableEq κ] [inst_1 : Fintype κ] (V : QuantumTheory.Transport.PositiveVolume)\n  (m α q h hbar : ℝ) (p : κ → ℝ) (f : κ × Fin 2 → ℝ),\n  0 < hbar →\n    Filter.Tendsto\n      (fun η =>\n        QuantumTheory.Transport.finiteConductivityTableValue V hbar 0 η\n          { lehmann := QuantumTheory.Models.RashbaExchange.CollinearGrid.table m α q h p f, contact := 0 })\n      (nhdsWithin 0 (Set.Ioi 0))\n      (nhds (∑ k, ↑(-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) / (V.volume * (2 * α * p k) ^ 2))))",
+    "statement": "∀ {κ : Type u_1} [inst : DecidableEq κ] [inst_1 : Fintype κ] (V : QuantumTheory.Transport.PositiveVolume)\n  (m α q h hbar : ℝ) (p : κ → ℝ) (f : κ × Fin 2 → ℝ),\n  0 < hbar →\n    Filter.Tendsto\n      (fun η =>\n        QuantumTheory.Transport.finiteConductivityTableValue V hbar 0 η\n          { lehmann := QuantumTheory.Models.RashbaExchange.CollinearGrid.table m α q h p f, contact := 0 })\n      (nhdsWithin 0 (Set.Ioi 0))\n      (nhds\n        (∑ k,\n          if 2 * α * p k = 0 then 0\n          else ↑(-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) / (V.volume * (2 * α * p k) ^ 2))))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -205996,7 +206003,7 @@
       },
       {
         "usedByType": true,
-        "usedByProof": false,
+        "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hZ",
         "index": 8,
@@ -218150,7 +218157,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} (a : ι → ℝ), Summable fun i => ‖Real.normalizedWeight a i‖",
+    "statement": "∀ {ι : Type u_1} (a : ι → ℝ), ∑' (i : ι), a i ≠ 0 → Summable fun i => ‖Real.normalizedWeight a i‖",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -218159,18 +218166,30 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Real.summable_norm_normalizedWeight",
     "module": "LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hZ",
+        "index": 2,
+        "implicit": false
+      }
+    ],
     "externalAxioms": [],
-    "docString": "At zero total the normalized family vanishes, including for nonsummable inputs.",
+    "docString": "Weights normalized by a nonzero total are absolutely summable.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -218182,10 +218201,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.diagonalDensityOperator",
       "QuantumTheory.diagonalDensityOperator_apply_basis"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -218805,6 +218823,7 @@
       "SecondQuantization.Bosonic.annihilate_oneParticleEmbedding",
       "SecondQuantization.Bosonic.comm_annihilate_create",
       "SecondQuantization.Bosonic.dGamma_comp_oneParticleEmbedding",
+      "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "SecondQuantization.Fermionic.create_comp_annihilate_eq_numberOperator"
     ],
     "dependencies": [],
@@ -218818,9 +218837,10 @@
       "SecondQuantization.Bosonic.annihilate_oneParticleEmbedding",
       "SecondQuantization.Bosonic.comm_annihilate_create",
       "SecondQuantization.Bosonic.dGamma_comp_oneParticleEmbedding",
+      "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "SecondQuantization.Fermionic.create_comp_annihilate_eq_numberOperator"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -219759,6 +219779,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.spinPlus_basisState",
       "SecondQuantization.Bosonic.annihilate_basisState_of_zero",
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
@@ -219768,7 +219789,6 @@
       "SecondQuantization.Bosonic.matrixCoeff_annihilate",
       "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le",
       "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
-      "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "SecondQuantization.Bosonic.tsumTrace_annihilate_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable.0.SecondQuantization.Bosonic.FreeThermalField.orderedProduct_basisState_bound_aux"
@@ -219777,6 +219797,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.spinPlus_basisState",
       "SecondQuantization.Bosonic.annihilate_basisState_of_zero",
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
@@ -219786,7 +219807,6 @@
       "SecondQuantization.Bosonic.matrixCoeff_annihilate",
       "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le",
       "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
-      "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "SecondQuantization.Bosonic.tsumTrace_annihilate_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable.0.SecondQuantization.Bosonic.FreeThermalField.orderedProduct_basisState_bound_aux"
@@ -219841,10 +219861,10 @@
     "directWrapperOf": null,
     "dependents": [
       "Models.Heisenberg.QuadraticMagnon.hamiltonian_vacuum",
+      "Models.HolsteinPrimakoff.spinPlus_basisState_of_zero",
       "SecondQuantization.Bosonic.annihilate_fockVacuum",
       "SecondQuantization.Bosonic.create_annihilate_basisState_same",
       "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le",
-      "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "SecondQuantization.Bosonic.tsumTrace_annihilate_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable.0.SecondQuantization.Bosonic.FreeThermalField.orderedProduct_basisState_bound_aux"
     ],
@@ -219855,10 +219875,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Models.Heisenberg.QuadraticMagnon.hamiltonian_vacuum",
+      "Models.HolsteinPrimakoff.spinPlus_basisState_of_zero",
       "SecondQuantization.Bosonic.annihilate_fockVacuum",
       "SecondQuantization.Bosonic.create_annihilate_basisState_same",
       "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le",
-      "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "SecondQuantization.Bosonic.tsumTrace_annihilate_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable.0.SecondQuantization.Bosonic.FreeThermalField.orderedProduct_basisState_bound_aux"
     ],
@@ -220524,12 +220544,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -220542,7 +220559,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.comm_annihilateVector_createVector"
+      "SecondQuantization.Bosonic.comm_annihilateVector_createVector",
+      "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState"
     ],
     "dependencies": [
       "Finsupp.commute_of_mem_localShiftAlgebra",
@@ -220555,9 +220573,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.comm_annihilateVector_createVector"
+      "SecondQuantization.Bosonic.comm_annihilateVector_createVector",
+      "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -222659,7 +222678,6 @@
       "SecondQuantization.Bosonic.freeEigenvalue_removeOccupation_of_pos",
       "SecondQuantization.Bosonic.particleNumber_removeOccupation_of_pos",
       "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
-      "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.annihilate_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.tsum_createOccupation",
@@ -222678,14 +222696,13 @@
       "SecondQuantization.Bosonic.freeEigenvalue_removeOccupation_of_pos",
       "SecondQuantization.Bosonic.particleNumber_removeOccupation_of_pos",
       "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
-      "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.annihilate_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.tsum_createOccupation",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.ProductDomain.0.SecondQuantization.Bosonic.create_annihilate_apply"
     ],
-    "compiledConsumerCount": 14,
+    "compiledConsumerCount": 13,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -222779,7 +222796,8 @@
     "dependents": [
       "SecondQuantization.Bosonic.comm_annihilate_create",
       "SecondQuantization.Bosonic.dGamma_one_basisState",
-      "SecondQuantization.Bosonic.numberOperator_basisState"
+      "SecondQuantization.Bosonic.numberOperator_basisState",
+      "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState"
     ],
     "dependencies": [
       "SecondQuantization.Bosonic.annihilate_basisState_eq",
@@ -222794,9 +222812,10 @@
     "compiledConsumers": [
       "SecondQuantization.Bosonic.comm_annihilate_create",
       "SecondQuantization.Bosonic.dGamma_one_basisState",
-      "SecondQuantization.Bosonic.numberOperator_basisState"
+      "SecondQuantization.Bosonic.numberOperator_basisState",
+      "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -222845,7 +222864,6 @@
       "SecondQuantization.Bosonic.matrixCoeff_create",
       "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le",
       "SecondQuantization.Bosonic.polynomialEquiv_create",
-      "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "SecondQuantization.Bosonic.tsumTrace_create_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable.0.SecondQuantization.Bosonic.FreeThermalField.orderedProduct_basisState_bound_aux"
@@ -222863,12 +222881,11 @@
       "SecondQuantization.Bosonic.matrixCoeff_create",
       "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le",
       "SecondQuantization.Bosonic.polynomialEquiv_create",
-      "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "SecondQuantization.Bosonic.tsumTrace_create_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable.0.SecondQuantization.Bosonic.FreeThermalField.orderedProduct_basisState_bound_aux"
     ],
-    "compiledConsumerCount": 13,
+    "compiledConsumerCount": 12,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -226488,7 +226505,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} (i : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  (SecondQuantization.Common.fieldVertexOperator SecondQuantization.Bosonic.create SecondQuantization.Bosonic.annihilate\n        SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n        { creationModes := fun x => i, annihilationModes := fun x => i })\n      (SecondQuantization.Common.basisState n) =\n    (↑(n i) * ↑(n i - 1)) • SecondQuantization.Common.basisState n",
+    "statement": "∀ {Mode : Type u_1} (i : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  (SecondQuantization.Common.fieldVertexOperator SecondQuantization.Bosonic.create SecondQuantization.Bosonic.annihilate\n        SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n        { creationModes := fun x => i, annihilationModes := fun x => i })\n      (SecondQuantization.Common.basisState n) =\n    (↑(n i) * (↑(n i) - 1)) • SecondQuantization.Common.basisState n",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -226516,11 +226533,9 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "SecondQuantization.Bosonic.annihilate_basisState_eq",
-      "SecondQuantization.Bosonic.annihilate_basisState_of_zero",
-      "SecondQuantization.Bosonic.createOccupation_removeOccupation_of_pos",
-      "SecondQuantization.Bosonic.create_basisState_eq",
-      "SecondQuantization.Bosonic.removeOccupation_apply_same"
+      "ScalarExchange.qCommutator_apply",
+      "SecondQuantization.Bosonic.comm_annihilate_create",
+      "SecondQuantization.Bosonic.create_annihilate_basisState_same"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -226626,29 +226641,25 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinPlus",
       "Models.HolsteinPrimakoff.spinAlgebra_le_localShiftAlgebra",
       "Models.HolsteinPrimakoff.spinPlus_basisState",
       "Models.HolsteinPrimakoff.spinPlus_mem_physicalSubspace",
       "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
-      "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinPlus",
       "Models.HolsteinPrimakoff.spinAlgebra_le_localShiftAlgebra",
       "Models.HolsteinPrimakoff.spinPlus_basisState",
       "Models.HolsteinPrimakoff.spinPlus_mem_physicalSubspace",
       "SecondQuantization.Bosonic.polynomialEquiv_annihilate",
-      "SecondQuantization.Bosonic.quarticVertex_sameMode_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.localLadders"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

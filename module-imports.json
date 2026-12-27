@@ -5743,7 +5743,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/ParticleNumberCharge.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation",
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel"
       ],
       "externalImportCount": 1
