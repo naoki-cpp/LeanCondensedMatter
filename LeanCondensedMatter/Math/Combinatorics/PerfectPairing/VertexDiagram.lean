@@ -76,6 +76,34 @@ noncomputable def Data.vertexGraph {V Labels : Type*} {L : Labels → V → Type
     (d : VertexDiagram.Data Labels L) : SimpleGraph V :=
   PairingOn.vertexGraph d.2 Sigma.fst
 
+section
+
+variable {V Labels : Type*} {L : Labels → V → Type*} (d : VertexDiagram.Data Labels L)
+    (s : Set V)
+
+/-- The legs over a vertex subset are exactly the ambient legs incident to it. -/
+def Data.restrictLegEquiv :
+    (Σ v : s, L d.1 v.1) ≃ {p : Σ v, L d.1 v // p.1 ∈ s} where
+  toFun p := ⟨⟨p.1.1, p.2⟩, p.1.2⟩
+  invFun p := ⟨⟨p.1.1, p.2⟩, p.1.2⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+/-- Restrict the pairing to a partner-closed vertex sector, keeping its local leg types. -/
+noncomputable def Data.restrictPairing
+    (h : ∀ p : Σ v, L d.1 v, p.1 ∈ s ↔ (d.2.val p).1 ∈ s) :
+    PairingOn (Σ v : s, L d.1 v.1) :=
+  d.2.restrictAlongEquiv _ h (d.restrictLegEquiv s).symm
+
+/-- In a finite closed sector the sum of the vertex arities is even.
+The ambient vertices and the legs outside the sector need not be finite. -/
+theorem Data.even_sum_card [Fintype s] [∀ v : s, Fintype (L d.1 v.1)]
+    (h : ∀ p : Σ v, L d.1 v, p.1 ∈ s ↔ (d.2.val p).1 ∈ s) :
+    Even (∑ v : s, Fintype.card (L d.1 v.1)) := by
+  simpa only [Fintype.card_sigma] using (d.restrictPairing s h).even_card
+
+end
+
 /-- The legs incident to a grouped vertex are the dependent disjoint union
 of the original vertex legs over its fiber, with lexicographic order when
 the original vertices and local leg types are ordered. -/
@@ -143,11 +171,11 @@ omit [DecidableEq α] in
 /-- Legs on a vertex subset are exactly the ambient legs incident to that subset. -/
 def includeLegEquiv (d : VertexDiagram Leg S) {B : Finset α} (h : B ⊆ S) :
     (Σ v : ↥B, Leg (d.1 ⟨v.1, h v.2⟩)) ≃
-      {p : Σ v : ↥S, Leg (d.1 v) // p.1.1 ∈ B} where
-  toFun p := ⟨d.includeLeg h p, p.1.2⟩
-  invFun p := ⟨⟨p.1.1.1, p.2⟩, p.1.2⟩
-  left_inv := by rintro ⟨v, p⟩; rfl
-  right_inv := by rintro ⟨⟨v, p⟩, hv⟩; rfl
+      {p : Σ v : ↥S, Leg (d.1 v) // p.1.1 ∈ B} :=
+  let f : ↥B ≃ {v : ↥S // v.1 ∈ B} :=
+    (Equiv.subtypeSubtypeEquivSubtype (fun hv => h hv)).symm
+  (f.sigmaCongrLeft (β := fun v => Leg (d.1 v.1))).trans
+    (d.restrictLegEquiv {v : ↥S | v.1 ∈ B})
 
 private theorem componentLeg_mem_iff (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)

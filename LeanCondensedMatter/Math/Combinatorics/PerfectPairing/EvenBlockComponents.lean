@@ -34,17 +34,11 @@ private def componentLegDataEquiv {I : Type} {S : Finset Vertex}
         (Equiv.prodSubtypeFstEquivSubtypeProd.trans
           ((componentInteractionEquiv B).prodCongr (Equiv.refl Local)))
 
-/-- In any partner-closed sector, the singleton count has the parity of the
-total number of block legs. Neither the local width nor the number of blocks
-needs to be even, and the sector may contain several components. -/
-theorem PairingOn.even_card_toLeft_iff {I : Type} {S : Finset Vertex}
-    [Fintype Local] (P : PairingOn I) (legs : I ≃ External ⊕ (↥S × Local))
-    (B : Finset (External ⊕ ↥S))
-    (h : ∀ i, Sum.map id Prod.fst (legs i) ∈ B ↔ Sum.map id Prod.fst (legs (P.val i)) ∈ B) :
-    Even B.toLeft.card ↔ Even ((rightSubtypeSector B).card * Fintype.card Local) := by
-  classical
-  simpa only [Fintype.card_prod, Fintype.card_coe] using
-    (P.restrictAlongEquiv _ h (componentLegDataEquiv legs B)).even_card_left_iff
+private def componentVertexEquiv {S : Finset Vertex} (B : Finset (External ⊕ ↥S)) :
+    ↥B ≃ ↥B.toLeft ⊕ ↥(rightSubtypeSector B) :=
+    (Equiv.subtypeSum (p := fun v : External ⊕ ↥S => v ∈ B)).trans
+      (Equiv.sumCongr ((Equiv.refl _).subtypeEquiv fun _ => Finset.mem_toLeft.symm)
+        (componentInteractionEquiv B))
 
 end
 
@@ -70,10 +64,15 @@ private theorem mem_component_iff_partner
 /-- Every connected component contains an even number of external insertions. -/
 theorem externalSector_card_even :
     Even B.1.toLeft.card := by
-  apply (d.pairing.even_card_toLeft_iff (FiniteIndex.singletonBlockEquiv (r := r) E S)
-    B.1 (d.mem_component_iff_partner B)).mpr
-  rw [Fintype.card_fin]
-  exact Nat.even_mul.mpr (Or.inr (even_two_mul r))
+  classical
+  have h := d.even_sum_card (↑B.1) (fun p => by
+    change p.1 ∈ B.1 ↔ (d.2.val p).1 ∈ B.1
+    rw [← d.vertexGraph.componentBlock_eq_iff_mem B.2, ← d.vertexGraph.componentBlock_eq_iff_mem B.2]
+    exact (congrArg (· = B.1) (d.2.vertexGraph_componentBlock_partner Sigma.fst p)).to_iff)
+  rw [← Equiv.sum_comp (componentVertexEquiv B.1).symm, Fintype.sum_sum_type] at h
+  simp only [Fintype.card_fin] at h
+  change Even ((∑ _ : ↥B.1.toLeft, 1) + ∑ _ : ↥(rightSubtypeSector B.1), 2 * r) at h
+  simpa [Nat.even_add, Nat.even_mul] using h
 
 /-- The local external-sector parameter: half the number of one-legged external insertions
 carried by one connected component. -/
@@ -172,14 +171,9 @@ noncomputable def restrictComponentVertexGraphIso :
       d.vertexGraph.induce (↑B.1 : Set ((Fin (2 * E) ⊕ ↥S))) := by
   classical
   let T := rightSubtypeSector B.1
-  let vLeft : Fin (2 * d.externalPairCount B) ≃
-      {v : Fin (2 * E) // (Sum.inl v : (Fin (2 * E) ⊕ ↥S)) ∈ B.1} :=
-    (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).toEquiv.trans
-      ((Equiv.refl _).subtypeEquiv fun _ => Finset.mem_toLeft)
-  let vRight := (componentInteractionEquiv B.1).symm
   let vEquiv : (Fin (2 * d.externalPairCount B) ⊕ ↥T) ≃ ↥B.1 :=
-    (Equiv.sumCongr vLeft vRight).trans
-      (Equiv.subtypeSum (p := fun v : (Fin (2 * E) ⊕ ↥S) => v ∈ B.1)).symm
+    (Equiv.sumCongr (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).toEquiv
+      (Equiv.refl _)).trans (componentVertexEquiv B.1).symm
   have hv (p : Fin (2 * (r * T.card + d.externalPairCount B))) :
       (vEquiv ((FiniteIndex.singletonBlockVertex (r := r)) p)).1 =
         (FiniteIndex.singletonBlockVertex (r := r)) (d.componentLegShuffle.slotEquiv ⟨B, p⟩) := by
