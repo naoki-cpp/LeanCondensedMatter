@@ -29,16 +29,14 @@ noncomputable def imaginaryTimeEvolve (ε : Mode → ℝ) (τ : ℝ)
 /-- Annihilation at mode `i` carries energy shift `-ε i`. -/
 theorem carriesEnergyShift_annihilate (ε : Mode → ℝ) (i : Mode) :
     Finsupp.CarriesShift (freeEigenvalue ε) (annihilate i) (-ε i) := by
-  refine Finsupp.CarriesShift.of_single_smul (annihilate_basisState_eq i) ?_
-  intro n hn
-  have hi : n i ≠ 0 := fun h => hn (by simp [h])
-  rw [freeEigenvalue_removeOccupation_of_pos hi, sub_eq_add_neg]
+  classical
+  exact (exchangeAlgebra (Mode := Mode)).carriesShift_annihilate numberOperator_eq_diagonalOperator ε i
 
 /-- Creation at mode `i` carries energy shift `+ε i`. -/
 theorem carriesEnergyShift_create (ε : Mode → ℝ) (i : Mode) :
     Finsupp.CarriesShift (freeEigenvalue ε) (create i) (ε i) := by
-  exact Finsupp.CarriesShift.of_single_smul (create_basisState_eq i) fun n _ =>
-    freeEigenvalue_createOccupation ε i n
+  classical
+  exact (exchangeAlgebra (Mode := Mode)).carriesShift_create numberOperator_eq_diagonalOperator ε i
 
 /-- The annihilation operator evolves with energy shift `-ε i`. -/
 theorem imaginaryTimeEvolve_annihilate (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :

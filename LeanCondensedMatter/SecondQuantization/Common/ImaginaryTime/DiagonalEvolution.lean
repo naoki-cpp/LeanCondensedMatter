@@ -1,3 +1,5 @@
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.OccupationBasis
 import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
@@ -237,6 +239,68 @@ theorem continuous_matrixCoeff_interactionPicture (energy : Config → ℝ)
 
 
 /-! ## Energy-shift eigenoperators -/
+
+/-- Sum the mode commutators on the finite union of the two occupation supports
+and the distinguished mode. This also covers infinitely many available modes. -/
+theorem carriesShift_occupationEnergy {Mode : Type*} [DecidableEq Mode]
+    [OccupationBasis Mode Config] (ε : Mode → ℝ) (j : Mode) (q : ℝ)
+    (A : Module.End ℂ (AlgebraicFock Config))
+    (h : ∀ i, ⁅Finsupp.diagonalOperator
+        (fun n : Config => (OccupationBasis.occupation n i : ℂ)), A⁆ =
+      ((if i = j then q else 0 : ℝ) : ℂ) • A) :
+    Finsupp.CarriesShift (occupationEnergy ε) A (q * ε j) := by
+  intro m n hmn
+  let S := insert j (OccupationBasis.support (Mode := Mode) m ∪
+    OccupationBasis.support (Mode := Mode) n)
+  have hsum (x : Config) (hx : OccupationBasis.support (Mode := Mode) x ⊆ S) :
+      occupationEnergy ε x = ∑ i ∈ S, (OccupationBasis.occupation x i : ℝ) * ε i := by
+    apply Finset.sum_subset hx
+    intro i _ hi
+    have hz : OccupationBasis.occupation x i = 0 :=
+      not_ne_iff.mp (mt (OccupationBasis.mem_support_iff x i).mpr hi)
+    rw [hz, Nat.cast_zero, zero_mul]
+  rw [hsum m (by intro i hi; simp [S, hi]), hsum n (by intro i hi; simp [S, hi])]
+  have he (i : Mode) : (OccupationBasis.occupation m i : ℝ) =
+      (OccupationBasis.occupation n i : ℝ) + (if i = j then q else 0) := by
+    have hs := (Finsupp.carriesShift_iff_lie_diagonalOperator
+      (fun x : Config => (OccupationBasis.occupation x i : ℂ)) A _).mpr (h i)
+    apply Complex.ofReal_injective
+    rw [Complex.ofReal_add, Complex.ofReal_natCast, Complex.ofReal_natCast]
+    exact hs m n hmn
+  simp only [he, add_mul, Finset.sum_add_distrib]
+  have hj : j ∈ S := by simp [S]
+  simp [ite_mul, hj]
+
+section
+
+variable {Mode : Type*} [DecidableEq Mode] [OccupationBasis Mode Config] {s : Statistics}
+    (a : ExchangeAlgebra s Mode (Module.End ℂ (AlgebraicFock Config)))
+    (hN : ∀ i, a.create i * a.annihilate i = Finsupp.diagonalOperator
+      (fun n : Config => (OccupationBasis.occupation n i : ℂ)))
+
+include hN in
+/-- Energy raised by creation, derived from the exchange relations. -/
+theorem ExchangeAlgebra.carriesShift_create (ε : Mode → ℝ) (j : Mode) :
+    Finsupp.CarriesShift (occupationEnergy ε) (a.create j) (ε j) := by
+  simpa only [one_mul] using carriesShift_occupationEnergy ε j 1 (a.create j) (by
+    intro i
+    rw [← hN i]
+    rw [Ring.lie_def]
+    rw [a.number_create]
+    split <;> simp)
+
+include hN in
+/-- Energy lowered by annihilation, derived from the exchange relations. -/
+theorem ExchangeAlgebra.carriesShift_annihilate (ε : Mode → ℝ) (j : Mode) :
+    Finsupp.CarriesShift (occupationEnergy ε) (a.annihilate j) (-ε j) := by
+  simpa only [neg_one_mul] using carriesShift_occupationEnergy ε j (-1) (a.annihilate j) (by
+    intro i
+    rw [← hN i]
+    rw [Ring.lie_def]
+    rw [a.number_annihilate]
+    split <;> simp)
+
+end
 
 /-- A real energy shift gives the free Hamiltonian commutator on the algebraic domain. -/
 theorem lie_diagonalOperator_of_carriesShift {energy : Config → ℝ} {q : ℝ}

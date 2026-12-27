@@ -42,23 +42,24 @@ theorem imaginaryTimeEvolve_zero (ε : Mode → ℝ)
 
 /-! ## Energy shifts of creation and annihilation -/
 
+private theorem number_eq (k : Mode) :
+    create k * annihilate k = Finsupp.diagonalOperator
+      (fun n : Occupation Mode => (Common.OccupationBasis.occupation n k : ℂ)) := by
+  rw [create_comp_annihilate_eq_numberOperator, numberOperator]
+  congr 1
+  funext n
+  change _ = ((if k ∈ n then 1 else 0 : ℕ) : ℂ)
+  split <;> simp
+
 /-- Annihilation at mode `i` carries energy shift `-ε i`. -/
 theorem carriesEnergyShift_annihilate (ε : Mode → ℝ) (i : Mode) :
     Finsupp.CarriesShift (fermionEnergy ε) (annihilate i) (-ε i) := by
-  refine Finsupp.CarriesShift.of_single_smul (annihilate_basisState_eq i) ?_
-  intro n hn
-  by_cases hi : i ∈ n
-  · rw [fermionEnergy_removeOccupation_of_mem hi, sub_eq_add_neg]
-  · simp [hi] at hn
+  exact (exchangeAlgebra (Mode := Mode)).carriesShift_annihilate number_eq ε i
 
 /-- Creation at mode `i` carries energy shift `+ε i`. -/
 theorem carriesEnergyShift_create (ε : Mode → ℝ) (i : Mode) :
     Finsupp.CarriesShift (fermionEnergy ε) (create i) (ε i) := by
-  refine Finsupp.CarriesShift.of_single_smul (create_basisState_eq i) ?_
-  intro n hn
-  by_cases hi : i ∈ n
-  · simp [hi] at hn
-  · exact fermionEnergy_insertOccupation_of_not_mem hi
+  exact (exchangeAlgebra (Mode := Mode)).carriesShift_create number_eq ε i
 
 /-! ## Evolved creation and annihilation operators -/
 
