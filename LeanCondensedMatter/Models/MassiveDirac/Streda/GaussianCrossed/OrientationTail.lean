@@ -417,8 +417,8 @@ theorem tendsto_integral_univ_weightedCrossedDressingError
       exact (add_le_add (small 0 x hx) hterm).trans_eq (by ring)
     rw [eqK q hq.1.le]
     refine (norm_add_le _ _).trans ((add_le_add
-      (norm_gaussianCrossedTraceKernel_le d (G q .retarded) (G q .advanced) ![DF q 0, Δ q 1] x)
-      (norm_gaussianCrossedTraceKernel_le d (G q .retarded) (G q .advanced) ![Δ q 0, DD q 1] x)).trans ?_)
+      (norm_gaussianCrossedTraceTensor_le d (G q .retarded) (G q .advanced) ![DF q 0, Δ q 1] x 0 1)
+      (norm_gaussianCrossedTraceTensor_le d (G q .retarded) (G q .advanced) ![Δ q 0, DD q 1] x 0 1)).trans ?_)
     change k * (Fintype.card (Fin 2) : ℝ) * (‖DF q 0 x‖ * ‖Δ q 1 (τ x)‖) * (‖R q x‖ * ‖S q x‖) +
       k * (Fintype.card (Fin 2) : ℝ) * (‖Δ q 0 x‖ * ‖DD q 1 (τ x)‖) * (‖R q x‖ * ‖S q x‖) ≤ _
     calc
@@ -656,7 +656,7 @@ private theorem norm_crossed_kernel_disk_le (d : GaussianCrossedDiagram)
     (hG : ‖G x‖ ≤ B) (hGn : ‖G (-x)‖ ≤ B) (hAn : ‖A (-x)‖ ≤ B)
     (hJ : ‖J 0 x‖ ≤ L) (hJy : ‖J 1 x‖ ≤ L) (hJyn : ‖J 1 (-x)‖ ≤ L) :
     ‖gaussianCrossedTraceKernel d G A J x‖ ≤ 4 * (L * L) * (B * B) := by
-  have h := norm_gaussianCrossedTraceKernel_le d G A J x
+  have h := norm_gaussianCrossedTraceTensor_le d G A J x 0 1
   have hb (R S : Matrix2) (hR : ‖R‖ ≤ B) (hS : ‖S‖ ≤ B) : ‖R‖ * ‖S‖ ≤ B * B :=
     mul_le_mul hR hS (norm_nonneg _) hB
   have hj (Y : Matrix2) (hY : ‖Y‖ ≤ L) : ‖J 0 x‖ * ‖Y‖ ≤ L * L :=
