@@ -274,20 +274,6 @@ noncomputable def componentOrderedPairEquiv [∀ a, Fintype (Leg a)]
     (d.componentOrderedLegEquiv orders shuffle)
     (d.orderedDataEquiv_partner_componentOrderedLegEquiv orders shuffle)
 
-/-- The component-pair equivalence preserves ordered endpoints. -/
-theorem componentOrderedPairEquiv_apply [∀ a, Fintype (Leg a)]
-    [∀ a, LinearOrder (Leg a)] (d : VertexDiagram Leg S)
-    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
-    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
-    (B : d.vertexGraph.componentPartitionOn.parts)
-    (pr : ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.NormalizedPair) :
-    (d.componentOrderedPairEquiv orders shuffle ⟨B, pr⟩).1 =
-      (d.componentOrderedLegEquiv orders shuffle ⟨B, pr.1.1⟩,
-        d.componentOrderedLegEquiv orders shuffle ⟨B, pr.1.2⟩) := by
-  apply PairingOn.normalizedPairSigmaEquiv_apply
-  exact d.componentOrderedLegEquiv_strictMono orders shuffle B
-    (((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.pairs_normalized pr.2)
-
 /-- Every even local leg fiber contributes zero inter-component crossing parity.
 The global ordered pairing therefore has the parity of its component pairings. -/
 theorem orderedData_crossingCount_mod_two_eq_sum_components
@@ -313,7 +299,10 @@ theorem orderedData_crossingCount_mod_two_eq_sum_components
     (d.componentOrderedPairEquiv orders shuffle)
     (fun B p => d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩)
     (d.componentOrderedLegEquiv_strictMono orders shuffle)
-    (d.componentOrderedPairEquiv_apply orders shuffle)
+    (by
+      intro B pr
+      apply PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
+      exact d.componentOrderedLegEquiv_strictMono orders shuffle)
     (fun B => ofLex) ?_
     (fun B i => heven ((d.restrictComponent B.2).1 (orders B i)))
   intro B C hBC p q r hqr
@@ -401,7 +390,8 @@ theorem orderedVertexEvaluation_eq_prod_components
           (field _ b.2 (τ (shuffle.slotEquiv ⟨B, b.1⟩))))
         (hw.trans (one_mul _).symm)
         (fun B pr => by
-          rw [d.componentOrderedPairEquiv_apply orders shuffle B pr]
+          rw [componentOrderedPairEquiv, PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
+            _ _ _ _ (d.componentOrderedLegEquiv_strictMono orders shuffle) B pr]
           exact congrArg₂ kernel (hfield B pr.1.1) (hfield B pr.1.2))
   · rw [← Equiv.prod_comp shuffle.slotEquiv, Finset.prod_sigma']
     apply Fintype.prod_congr
@@ -489,15 +479,6 @@ private theorem assemblyLegEquiv_symm_snd (π : Finpartition S)
     Leg ((F x.1).1 x.2))
     (π.equivSigmaParts.apply_symm_apply ⟨B, p.1⟩).symm p.2
 
-private theorem reassemble_partner (π : Finpartition S)
-    (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
-    (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).1 v)) :
-    (reassemble π F).2.val ((assemblyLegEquiv π F).symm ⟨B, p⟩) =
-      (assemblyLegEquiv π F).symm ⟨B, (F B).2.val p⟩ := by
-  change ((PairingOn.sigmaCongrRight fun C => (F C).2).transport
-    (assemblyLegEquiv π F)).val ((assemblyLegEquiv π F).symm ⟨B, p⟩) = _
-  rw [PairingOn.transport_partner, Equiv.apply_symm_apply, PairingOn.sigmaCongrRight_partner]
-
 /-- Reassembly of a diagram's own component restrictions recovers the diagram. -/
 theorem reassemble_componentPartition (d : VertexDiagram Leg S) :
     reassemble d.vertexGraph.componentPartitionOn
@@ -514,7 +495,8 @@ theorem reassemble_componentPartition (d : VertexDiagram Leg S) :
     apply Equiv.ext
     intro p
     obtain ⟨⟨B, q⟩, rfl⟩ := e.symm.surjective p
-    rw [reassemble_partner, hleg, hleg]
+    erw [PairingOn.sigmaCongrRight_transport_partner (fun C => (F C).2) e B q]
+    rw [hleg, hleg]
     exact (d.restrictComponent_partner B.2 q).symm
   exact congrArg (Sigma.mk d.1) hp
 
@@ -544,7 +526,8 @@ theorem restrictComponent_reassemble (π : Finpartition S)
   have hp := d.restrictComponent_partner hB p
   change d.2.val (d.includeLeg h p) =
     d.includeLeg h (R.2.val p) at hp
-  rw [hleg, hleg, reassemble_partner] at hp
+  rw [hleg, hleg] at hp
+  erw [PairingOn.sigmaCongrRight_transport_partner (fun C => (F C).2) e B] at hp
   have hh := e.symm.injective hp
   exact (by
     simpa only [Sigma.mk.injEq, heq_eq_eq, true_and] using hh.symm)

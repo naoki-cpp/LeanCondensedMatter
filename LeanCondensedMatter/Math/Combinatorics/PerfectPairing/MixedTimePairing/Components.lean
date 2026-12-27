@@ -70,7 +70,8 @@ variable {E n : ℕ}
       (Finset.univ : Finset (Fin n)))
     (externalTime : Fin (2 * E) → α) (σ : Fin n → α)
 
-private noncomputable def componentMixedSlotEquiv :
+/-- Reindex component-local positions by the ambient mixed-time order. -/
+noncomputable def componentMixedSlotEquiv :
     (Σ B : d.vertexGraph.componentPartition.parts,
       Fin (2 * (r * (rightSubtypeSector B.1).card + d.externalPairCount B))) ≃
       Fin (2 * (r * n + E)) :=
@@ -82,7 +83,7 @@ private noncomputable def componentMixedSlotEquiv :
 
 /-- In mixed-time coordinates, a component leg denotes its original ambient
 source or interaction vertex and the same local interaction index. -/
-private theorem componentMixedSlotEquiv_apply
+theorem componentMixedSlotEquiv_apply
     (B : d.vertexGraph.componentPartition.parts)
     (p : Fin (2 * (r * (rightSubtypeSector B.1).card + d.externalPairCount B))) :
     componentMixedSlotEquiv d externalTime σ ⟨B, p⟩ =
@@ -129,19 +130,6 @@ noncomputable def componentMixedPositionShuffle :
       (fun _ _ h => ((rightSubtypeSector B.1).orderIsoOfFin rfl).strictMono h)
       externalTime σ hab
 
-/-- The mixed shuffle sends each component-local atomic leg to its ambient
-position without changing its represented source or interaction leg. -/
-theorem componentMixedPositionShuffle_apply
-    (B : d.vertexGraph.componentPartition.parts)
-    (p : Fin (2 * (r * (rightSubtypeSector B.1).card + d.externalPairCount B))) :
-    (d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, p⟩ =
-      timeOrderedLegPosition (r := r) externalTime σ
-        (Sum.map (fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1)
-          (Prod.map (fun v => ((rightSubtypeSector B.1).orderIsoOfFin rfl v).1) id)
-          (timeOrderedLegEquiv (r := r)
-            (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) p)) :=
-  componentMixedSlotEquiv_apply d externalTime σ B p
-
 /-- Transporting the mixed-time pairing through the component shuffle
 preserves each partner. -/
 theorem pairingInMixedOrder_partner_componentMixedPositionShuffle
@@ -183,11 +171,9 @@ theorem componentMixedPairEquiv_apply
     (d.componentMixedPairEquiv externalTime σ ⟨B, pr⟩).1 =
       ((d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, pr.1.1⟩,
         (d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, pr.1.2⟩) :=
-  PairingOn.normalizedPairSigmaEquiv_apply _ _ _
+  PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono _ _ _
     (d.pairingInMixedOrder_partner_componentMixedPositionShuffle externalTime σ)
-    B pr ((d.componentMixedPositionShuffle externalTime σ).strictMono B
-      (((d.componentOrderedDiagram B).pairingInMixedOrder
-        (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)).pairs_normalized pr.2))
+    (d.componentMixedPositionShuffle externalTime σ).strictMono B pr
 
 end Position
 

@@ -130,7 +130,8 @@ theorem WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_compon
     hparity
     (fun B pr => by
       rw [d.componentMixedPairEquiv_apply externalTime σ B pr]
-      simp only [VertexDiagram.EvenBlocks.componentMixedPositionShuffle_apply]
+      simp only [VertexDiagram.EvenBlocks.componentMixedPositionShuffle,
+        VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply]
       let fExternal : Fin (2 * d.externalPairCount B) → Fin (2 * E) :=
         fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1
       let fInteraction := fun v =>
