@@ -141,7 +141,7 @@ theorem hasDerivAt_expConj_commutator (K A : B) (t : ℝ) :
   unfold expConj
   apply (((hasDerivAt_exp_smul_const' K t).mul_const A).mul
     (hasDerivAt_exp_smul_const (-K) t)).congr_deriv
-  simp only [mul_assoc, neg_mul, mul_neg, sub_eq_add_neg]
+  simp only [mul_assoc, mul_neg, sub_eq_add_neg]
 
 /-- An eigenoperator of the commutator evolves by a scalar exponential. -/
 theorem expConj_eq_smul_of_commutator (K A : B) (q t : ℝ)
