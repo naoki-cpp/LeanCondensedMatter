@@ -119,15 +119,30 @@ theorem reachable_sum_inl_iff
       (u := Sum.inl x) (v := Sum.inl y)).symm.trans
         (SimpleGraph.reachable_sum_inr_iff H G x y))
 
+section Pullback
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+open Classical in
+/-- The pullback of the ambient reachability relation along the marking. -/
+noncomputable def componentPartitionAlong (G : SimpleGraph V) (f : ι → V) : Finpartition (Finset.univ : Finset ι) :=
+  Finpartition.ofSetoid (G.reachableSetoid.comap f)
+
+theorem mem_componentPartitionAlong_part (G : SimpleGraph V) (f : ι → V) (a b : ι) :
+    b ∈ (G.componentPartitionAlong f).part a ↔ G.Reachable (f a) (f b) := by
+  classical
+  exact Finpartition.mem_part_ofSetoid_iff_rel
+
+end Pullback
+
 section FiniteComponents
 
 variable [DecidableEq V]
 
-open Classical in
 /-- The partition of a finite graph's vertex type into connected components. -/
 noncomputable def componentPartition [Fintype V] (G : SimpleGraph V) :
     Finpartition (Finset.univ : Finset V) :=
-  Finpartition.ofSetoid G.reachableSetoid
+  G.componentPartitionAlong id
 
 open Classical in
 /-- The connected-component block containing `v`. -/
@@ -136,11 +151,8 @@ noncomputable def componentBlock [Fintype V] (G : SimpleGraph V) (v : V) : Finse
 
 /-- Membership in a connected-component block is graph reachability. -/
 theorem mem_componentBlock [Fintype V] (G : SimpleGraph V) (v w : V) :
-    w ∈ G.componentBlock v ↔ G.Reachable w v := by
-  classical
-  change w ∈ (Finpartition.ofSetoid G.reachableSetoid).part v ↔ _
-  rw [Finpartition.mem_part_ofSetoid_iff_rel]
-  exact G.reachable_comm
+    w ∈ G.componentBlock v ↔ G.Reachable w v :=
+  (G.mem_componentPartitionAlong_part id v w).trans G.reachable_comm
 
 @[simp]
 theorem self_mem_componentBlock [Fintype V] (G : SimpleGraph V) (v : V) :
@@ -346,16 +358,6 @@ section Partition
 
 variable [Fintype ι] [DecidableEq ι]
 
-open Classical in
-/-- The pullback of the ambient reachability relation along the marking. -/
-noncomputable def componentPartitionAlong : Finpartition (Finset.univ : Finset ι) :=
-  Finpartition.ofSetoid (G.reachableSetoid.comap f)
-
-theorem mem_componentPartitionAlong_part (a b : ι) :
-    b ∈ (G.componentPartitionAlong f).part a ↔ G.Reachable (f a) (f b) := by
-  classical
-  exact Finpartition.mem_part_ofSetoid_iff_rel
-
 /-- Transport the partition through a graph isomorphism commuting with the marking. -/
 theorem Iso.componentPartitionAlong_eq {W : Type*} {H : SimpleGraph W}
     {G : SimpleGraph V} {f : ι → V} {g : ι → W} (φ : G ≃g H)
@@ -434,6 +436,43 @@ theorem pairwiseReachable_iff_markedComponentParts_eq_singleton (a : ι) :
     exact (G.componentBlock_eq_iff_reachable _ _).1
       (congrArg Subtype.val (h.2 _ (Finset.mem_image_of_mem _ (Finset.mem_univ e)))).symm
 
+/-- If the marked family meets every component, taking preimages gives a
+bijection of component blocks. Repeated marks and empty graphs are allowed. -/
+noncomputable def componentPartsEquivAlong [DecidableEq ι]
+    (h : Function.Surjective (G.connectedComponentMk ∘ f)) :
+    G.componentPartition.parts ≃ (G.componentPartitionAlong f).parts := by
+  classical
+  let pre (B : Finset V) := Finset.univ.filter fun i => f i ∈ B
+  have hit (B : G.componentPartition.parts) : ∃ i, f i ∈ B.val := by
+    obtain ⟨v, -, hv⟩ := G.componentPartition.part_surjOn B.2
+    obtain ⟨i, hi⟩ := (G.surjective_componentMk_comp_iff f).mp h v
+    exact ⟨i, hv ▸ (G.mem_componentBlock v (f i)).2 hi⟩
+  have part (i : ι) : pre (G.componentBlock (f i)) = (G.componentPartitionAlong f).part i := by
+    ext j
+    simp only [pre, Finset.mem_filter, Finset.mem_univ, true_and, G.mem_componentBlock,
+      G.mem_componentPartitionAlong_part]
+    exact G.reachable_comm
+  refine Equiv.ofBijective (fun B => ⟨pre B.1, ?_⟩) ⟨?_, ?_⟩
+  · obtain ⟨i, hi⟩ := hit B
+    rw [← (G.componentBlock_eq_iff_mem B.2 _).2 hi, part]
+    exact Finpartition.part_mem _ |>.2 (Finset.mem_univ i)
+  · intro B C he
+    obtain ⟨i, hi⟩ := hit B
+    have hpre : pre B.1 = pre C.1 := congrArg Subtype.val he
+    have hm : i ∈ pre C.1 := hpre ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩
+    exact Subtype.ext (G.componentPartition.eq_of_mem_parts B.2 C.2 hi (Finset.mem_filter.mp hm).2)
+  · intro P
+    obtain ⟨i, -, hi⟩ := (G.componentPartitionAlong f).part_surjOn P.2
+    exact ⟨G.componentPart (f i), Subtype.ext ((part i).trans hi)⟩
+
+@[simp]
+theorem mem_componentPartsEquivAlong [DecidableEq ι]
+    (h : Function.Surjective (G.connectedComponentMk ∘ f))
+    (B : G.componentPartition.parts) (i : ι) :
+    i ∈ (G.componentPartsEquivAlong f h B).val ↔ f i ∈ B.val := by
+  change i ∈ (Finset.univ.filter fun j => f j ∈ B.val) ↔ _
+  simp
+
 end SupportedParts
 
 end MarkedVertices
@@ -446,27 +485,17 @@ section ExternalComponents
 
 variable {External Internal : Type*}
 
-/-- Every component of the full diagram contains an external vertex. -/
-def HasNoVacuumComponent (G : SimpleGraph (External ⊕ Internal)) : Prop :=
-  Function.Surjective (G.connectedComponentMk ∘ Sum.inl)
-
 /-- It suffices to test the internal vertices: each external vertex reaches itself. -/
-theorem hasNoVacuumComponent_iff_reachable_internal (G : SimpleGraph (External ⊕ Internal)) :
-    HasNoVacuumComponent G ↔ ∀ i : Internal, ∃ e : External, G.Reachable (.inl e) (.inr i) := by
-  rw [HasNoVacuumComponent, G.surjective_componentMk_comp_iff]
+theorem surjective_componentMk_inl_iff (G : SimpleGraph (External ⊕ Internal)) :
+    Function.Surjective (G.connectedComponentMk ∘ Sum.inl) ↔
+      ∀ i : Internal, ∃ e : External, G.Reachable (.inl e) (.inr i) := by
+  rw [G.surjective_componentMk_comp_iff]
   exact ⟨fun h i => h (.inr i), fun h => Sum.rec (fun e => ⟨e, .refl _⟩) h⟩
 
 section Finite
 
 variable [Fintype External] [Fintype Internal]
   [DecidableEq External] [DecidableEq Internal]
-
-private theorem HasNoVacuumComponent.exists_mem_part
-    {G : SimpleGraph (External ⊕ Internal)} (h : HasNoVacuumComponent G)
-    (B : G.componentPartition.parts) : ∃ e : External, Sum.inl e ∈ B.val := by
-  obtain ⟨v, -, hv⟩ := G.componentPartition.part_surjOn B.2
-  obtain ⟨e, he⟩ := (G.surjective_componentMk_comp_iff Sum.inl).1 h v
-  exact ⟨e, hv ▸ (G.mem_componentBlock v (Sum.inl e)).2 he⟩
 
 /-- The external block of a vertex is the left sector of its full graph component. -/
 theorem componentPartitionAlong_inl_part
@@ -478,40 +507,14 @@ theorem componentPartitionAlong_inl_part
   rw [SimpleGraph.mem_componentPartitionAlong_part, Finset.mem_toLeft, G.mem_componentBlock]
   exact G.reachable_comm
 
-/-- In a vacuum-free graph, projecting components onto external vertices is bijective. -/
-noncomputable def vacuumFreeComponentsEquivExternalBlocks
-    (G : SimpleGraph (External ⊕ Internal))
-    (hVac : HasNoVacuumComponent G) :
-    G.componentPartition.parts ≃
-      (G.componentPartitionAlong Sum.inl).parts := by
-  classical
-  refine Equiv.ofBijective (fun B => ⟨B.1.toLeft, ?_⟩) ⟨?_, ?_⟩
-  · obtain ⟨e, he⟩ := hVac.exists_mem_part B
-    rw [← (G.componentBlock_eq_iff_mem B.2 _).2 he,
-      ← componentPartitionAlong_inl_part]
-    exact Finpartition.part_mem _ |>.2 (Finset.mem_univ e)
-  · intro B C h
-    have hLeft : B.1.toLeft = C.1.toLeft := congrArg Subtype.val h
-    obtain ⟨e, he⟩ := hVac.exists_mem_part B
-    exact Subtype.ext (G.componentPartition.eq_of_mem_parts B.2 C.2 he
-      (Finset.mem_toLeft.mp (hLeft ▸ Finset.mem_toLeft.mpr he)))
-  · intro P
-    obtain ⟨e, -, he⟩ := (G.componentPartitionAlong Sum.inl).part_surjOn P.2
-    exact ⟨G.componentPart (Sum.inl e),
-      Subtype.ext ((componentPartitionAlong_inl_part G e).symm.trans he)⟩
-
-/-- The external block of a vacuum-free graph component consists of precisely
-the external vertices of that full component. -/
+/-- Pullback along the left injection selects the left summand of each block. -/
 @[simp]
-theorem vacuumFreeComponentsEquivExternalBlocks_apply
-    (G : SimpleGraph (External ⊕ Internal))
-    (hVac : HasNoVacuumComponent G)
+theorem componentPartsEquivAlong_inl (G : SimpleGraph (External ⊕ Internal))
+    (h : Function.Surjective (G.connectedComponentMk ∘ Sum.inl))
     (B : G.componentPartition.parts) :
-    (((vacuumFreeComponentsEquivExternalBlocks G hVac B :
-      (G.componentPartitionAlong Sum.inl).parts) :
-        Finset External)) =
-      (B.1 : Finset (External ⊕ Internal)).toLeft := by
-  rfl
+    (G.componentPartsEquivAlong Sum.inl h B).val = B.val.toLeft := by
+  ext i
+  rw [G.mem_componentPartsEquivAlong, Finset.mem_toLeft]
 
 end Finite
 
@@ -581,10 +584,10 @@ theorem componentPartition_eq_externalBlockOwner_fibers_iff (G : SimpleGraph (Ex
       (Finset.mem_toLeft.mp (h ▸ he))
 
 /-- A component assignment cannot leave any internal vertex in a vacuum component. -/
-theorem hasNoVacuumComponent_of_externalBlockOwner_fibers
+theorem surjective_componentMk_inl_of_externalBlockOwner_fibers
     (G : SimpleGraph (External ⊕ Internal)) (h : G.componentPartition = Finpartition.fibers (externalBlockOwner π owner)) :
-    HasNoVacuumComponent G := by
-  apply (hasNoVacuumComponent_iff_reachable_internal G).2
+    Function.Surjective (G.connectedComponentMk ∘ Sum.inl) := by
+  apply (surjective_componentMk_inl_iff G).2
   intro v
   obtain ⟨e, he⟩ := Finset.nonempty_iff_ne_empty.mpr (π.ne_bot (owner v).2)
   refine ⟨e, (G.mem_componentBlock _ _).1 (Finset.mem_toLeft.mp ?_)⟩

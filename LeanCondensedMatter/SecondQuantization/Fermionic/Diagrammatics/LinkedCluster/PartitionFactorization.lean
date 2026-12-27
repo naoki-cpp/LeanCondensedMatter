@@ -86,15 +86,15 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
   let S : Finset (Fin n) := Finset.univ
   let d : WickDiagram Mode r E n := (ComponentAssembly.assembleDiagram π heven σ) S F
   have hfull := ComponentAssembly.componentPartition_assembleDiagram π heven σ S F hconnected
-  have hVac := hasNoVacuumComponent_of_externalBlockOwner_fibers π _ d.vertexGraph hfull
+  have hVac := surjective_componentMk_inl_of_externalBlockOwner_fibers π _ d.vertexGraph hfull
   have hpart := ((componentPartition_eq_externalBlockOwner_fibers_iff π _ d.vertexGraph).mp hfull).1
   let reindex : d.vertexGraph.componentPartition.parts ≃ π.parts :=
-    (vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac).trans
+    (d.vertexGraph.componentPartsEquivAlong Sum.inl hVac).trans
       (Equiv.subtypeEquivRight (fun _ => by rw [hpart]))
   have hblock (C : d.vertexGraph.componentPartition.parts) :
       (reindex C : Finset (Fin (2 * E))) =
         (C.1 : Finset ((Fin (2 * E) ⊕ ↥S))).toLeft :=
-    vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac C
+    componentPartsEquivAlong_inl d.vertexGraph hVac C
   have hlocal (B : π.parts) :
       (∑ order, WickDiagram.orderedDysonAmplitude
           (d.componentOrderedDiagram (reindex.symm B)) ε β g
@@ -257,9 +257,10 @@ theorem fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock
   · have hB : B.1 ∈ (d.1.1.vertexGraph.componentPartitionAlong Sum.inl).parts := by
       rw [hp]
       exact B.2
-    obtain ⟨C, hC⟩ := (vacuumFreeComponentsEquivExternalBlocks d.1.1.vertexGraph d.2).surjective
+    obtain ⟨C, hC⟩ := (d.1.1.vertexGraph.componentPartsEquivAlong Sum.inl d.2).surjective
       ⟨B.1, hB⟩
-    have hleft : C.1.toLeft = B.1 := congrArg Subtype.val hC
+    have hleft : C.1.toLeft = B.1 :=
+      (componentPartsEquivAlong_inl _ d.2 C).symm.trans (congrArg Subtype.val hC)
     rw [← hleft] at hodd
     exact (hodd (d.1.1.externalSector_card_even C)).elim
   · simp only [hp, ↓reduceIte]
@@ -276,7 +277,7 @@ private theorem sum_vacuumFreeFixedWickDiagram_partition
       if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
         weight d.1.1 else 0) =
       ∑ d : {d : {d : WickDiagram Mode r K n //
-          HasNoVacuumComponent d.vertexGraph} //
+          Function.Surjective (d.vertexGraph.connectedComponentMk ∘ Sum.inl)} //
           d.1.vertexGraph.componentPartitionAlong Sum.inl = π},
         if d.1.1.externalLabel = labels then weight d.1.1 else 0 := by
   classical
@@ -286,7 +287,7 @@ private theorem sum_vacuumFreeFixedWickDiagram_partition
         if d.vertexGraph.componentPartitionAlong Sum.inl = π then weight d else 0)]
   calc
     _ = ∑ d : {d : WickDiagram Mode r K n //
-          HasNoVacuumComponent d.vertexGraph},
+          Function.Surjective (d.vertexGraph.connectedComponentMk ∘ Sum.inl)},
         if d.1.vertexGraph.componentPartitionAlong Sum.inl = π then
           if d.1.externalLabel = labels then weight d.1 else 0
         else 0 := Finset.sum_congr rfl (by intros; split_ifs <;> simp_all)
@@ -315,7 +316,7 @@ private theorem sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mu
             d.1.1.dysonAmplitude ε β g times else 0 := by
   classical
   let P := {d : {d : WickDiagram Mode r K n //
-    HasNoVacuumComponent d.vertexGraph} //
+    Function.Surjective (d.vertexGraph.connectedComponentMk ∘ Sum.inl)} //
     d.1.vertexGraph.componentPartitionAlong Sum.inl = π}
   rw [sum_vacuumFreeFixedWickDiagram_partition π labels
     (fun d : WickDiagram Mode r K n =>
@@ -367,7 +368,7 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
   rw [← sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
     π ε β hβ g labels times, Finset.mul_sum]
   let X := WickDiagram Mode r K n
-  let V := {d : X // HasNoVacuumComponent d.vertexGraph}
+  let V := {d : X // Function.Surjective (d.vertexGraph.connectedComponentMk ∘ Sum.inl)}
   let Q : V → Prop := fun d => d.1.vertexGraph.componentPartitionAlong Sum.inl = π
   let P := {d : V // Q d}
   let e := ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv (r := r)
@@ -483,7 +484,7 @@ private theorem sum_connectedDyson_eq_connectedCoefficient
   rw [connectedSourceDysonCoefficient_eq_topPartitionFiber,
     sum_vacuumFreeFixedWickDiagram_partition ⊤ labels
       (fun d : WickDiagram Mode r K n => d.dysonAmplitude ε β g times)]
-  let V (d : WickDiagram Mode r K n) := HasNoVacuumComponent d.vertexGraph
+  let V (d : WickDiagram Mode r K n) := Function.Surjective (d.vertexGraph.connectedComponentMk ∘ Sum.inl)
   let C (d : WickDiagram Mode r K n) := d.vertexGraph.componentPartitionAlong Sum.inl = ⊤
   have h (d : WickDiagram Mode r K n) : V d ∧ C d ↔ d.vertexGraph.Connected := by
     simp only [C, ← SimpleGraph.pairwiseReachable_iff_componentPartitionAlong_eq_top]

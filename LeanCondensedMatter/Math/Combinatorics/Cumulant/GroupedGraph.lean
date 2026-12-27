@@ -57,7 +57,7 @@ preconnected precisely when the original marked-component partition and the
 grouping have no proper common coarsening. -/
 theorem map_inl_preconnected_iff_connectedOver {E I B : Type*} [Fintype E] [DecidableEq E]
     (G : SimpleGraph (E ⊕ I)) (group : E → B) (hs : Function.Surjective group)
-    (hv : Combinatorics.HasNoVacuumComponent G) :
+    (hv : Function.Surjective (G.connectedComponentMk ∘ Sum.inl)) :
     (G.map (Sum.map group id)).Preconnected ↔
       G.componentPartitionAlong Sum.inl ⊔ Finpartition.fibers group = ⊤ := by
   classical

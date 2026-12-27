@@ -100,14 +100,14 @@ by the exact connected-component/external-block equivalence, and the order
 independence uses even external component sizes. -/
 theorem koszulSign_eq_componentExternalOrderSign_of_vacuumFree
     {S : Finset (Fin N)} (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
-    (hVac : HasNoVacuumComponent d.vertexGraph)
+    (hVac : Function.Surjective (d.vertexGraph.connectedComponentMk ∘ Sum.inl))
     (blockOrder : d.vertexGraph.componentPartition.parts ≃
       Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
     Finpartition.koszulSign ℂ (d.vertexGraph.componentPartitionAlong Sum.inl) =
       componentExternalOrderSign d blockOrder := by
   classical
   let π := d.vertexGraph.componentPartitionAlong Sum.inl
-  let e := vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac
+  let e := d.vertexGraph.componentPartsEquivAlong Sum.inl hVac
   let sourceOrder : π.parts ≃ Fin (Fintype.card π.parts) := Fintype.equivFin π.parts
   let hcard : Fintype.card d.vertexGraph.componentPartition.parts =
       Fintype.card π.parts := Fintype.card_congr e
@@ -128,7 +128,7 @@ theorem koszulSign_eq_componentExternalOrderSign_of_vacuumFree
     (fun _ _ => (Fin.castOrderIso hcard.symm).lt_iff_lt)
   intro B
   rw [π.shuffleOfIncreasingOrderFull_blockSlotSet,
-    show (e B).1 = B.1.toLeft from vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac B]
+    show (e B).1 = B.1.toLeft from componentPartsEquivAlong_inl d.vertexGraph hVac B]
   ext x
   rw [d.componentExternalShuffle.mem_blockSlotSet, Finset.mem_toLeft, Subtype.ext_iff]
   exact d.vertexGraph.componentBlock_eq_iff_mem B.2 _

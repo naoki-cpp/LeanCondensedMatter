@@ -556,7 +556,7 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card) :
     {d : {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N
           (Finset.univ : Finset (Fin N)) //
-          HasNoVacuumComponent d.vertexGraph} //
+          Function.Surjective (d.vertexGraph.connectedComponentMk ∘ Sum.inl)} //
       d.1.vertexGraph.componentPartitionAlong Sum.inl = π} ≃
       Σ data : (Σ size : π.parts → ℕ, FamilySlotShuffleTo size N),
         ComponentAssembly.ConnectedBlockFamily (r := r) (ExternalLabel := ExternalLabel)
@@ -564,11 +564,11 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
   classical
   let S : Finset (Fin N) := Finset.univ
   let V := {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S //
-    HasNoVacuumComponent d.vertexGraph}
+    Function.Surjective (d.vertexGraph.connectedComponentMk ∘ Sum.inl)}
   let P := {d : V // d.1.vertexGraph.componentPartitionAlong Sum.inl = π}
   let e := ownerSizeShuffleEquiv (ι := π.parts) (total := N)
   let reindex (d : P) : d.1.1.vertexGraph.componentPartition.parts ≃ π.parts :=
-    (vacuumFreeComponentsEquivExternalBlocks d.1.1.vertexGraph d.1.2).trans
+    (d.1.1.vertexGraph.componentPartsEquivAlong Sum.inl d.1.2).trans
       (Equiv.subtypeEquivRight (fun _ => by rw [d.2]))
   let zOf (d : P) := e fun i => reindex d
     ⟨_, d.1.1.vertexGraph.componentBlock_mem_componentPartition (.inr ⟨i, Finset.mem_univ i⟩)⟩
@@ -578,14 +578,18 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
   have layout_iff (z) (d : P) : zOf d = z ↔ layout z d.1.1 := by
     unfold zOf layout
     rw [← e.eq_symm_apply, funext_iff, componentPartition_eq_externalBlockOwner_fibers_iff]
-    exact ⟨fun h => ⟨d.2, fun v => congrArg Subtype.val (h v.1)⟩,
-      fun h i => Subtype.ext (h.2 ⟨i, Finset.mem_univ i⟩)⟩
+    have project (v : ↥S) :
+        (reindex d (d.1.1.vertexGraph.componentPart (.inr v))).val =
+          (d.1.1.vertexGraph.componentBlock (.inr v)).toLeft :=
+      componentPartsEquivAlong_inl d.1.1.vertexGraph d.1.2 (d.1.1.vertexGraph.componentPart (.inr v))
+    exact ⟨fun h => ⟨d.2, fun v => (project v).symm.trans (congrArg Subtype.val (h v.1))⟩,
+      fun h i => Subtype.ext ((project ⟨i, Finset.mem_univ i⟩).trans (h.2 _))⟩
   let fiberEquiv (z) : {d : P // zOf d = z} ≃ Subtype (layout z) :=
     (Equiv.subtypeEquivRight (layout_iff z)).trans <|
       (Equiv.subtypeSubtypeEquivSubtype (q := fun d : V => layout z d.1)
         (fun {_} h => ((componentPartition_eq_externalBlockOwner_fibers_iff π _ _).mp h).1)).trans <|
       Equiv.subtypeSubtypeEquivSubtype
-        (fun {_} => hasNoVacuumComponent_of_externalBlockOwner_fibers π _ _)
+        (fun {_} => surjective_componentMk_inl_of_externalBlockOwner_fibers π _ _)
   exact (Equiv.sigmaFiberEquiv zOf).symm.trans
     (Equiv.sigmaCongrRight fun z => (fiberEquiv z).trans
       (ComponentAssembly.connectedBlockFamilyEquivFiber
