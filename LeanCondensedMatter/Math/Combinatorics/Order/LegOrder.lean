@@ -202,7 +202,7 @@ private theorem fixedEventSlotEquiv_eq (E n : ℕ) :
     intro i j hij
     obtain ⟨⟨a, p⟩, rfl⟩ := f.slotEquiv.surjective i
     obtain ⟨⟨b, q⟩, rfl⟩ := f.slotEquiv.surjective j
-    rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply]
+    simp only [Equiv.symm_apply_apply]
     by_cases hab : a = b
     · subst b
       have hpq := (f.strictMono a).lt_iff_lt.mp hij
@@ -222,12 +222,15 @@ private theorem fixedEventSlotEquiv_eq (E n : ℕ) :
       exact h
     · exact FiniteIndex.singletonIndex_lt_blockIndex (r := r) a (⟨b, Finset.mem_univ _⟩ : ↥S) q
     · exact (not_lt_of_ge (b.isLt.le.trans (Nat.le_add_right _ a.val)) h).elim
-    · exact (FiniteIndex.blockIndex_lt_iff (r := r) (E := E)
+    · change 2 * E + a.val < 2 * E + b.val at h
+      rw [Nat.add_lt_add_iff_left] at h
+      exact (FiniteIndex.blockIndex_lt_iff (r := r) (E := E)
         (⟨a, Finset.mem_univ _⟩ : ↥S) ⟨b, Finset.mem_univ _⟩ p q).mpr
-          (.inl (Nat.add_lt_add_iff_left (2 * E) |>.mp h))
+          (.inl h)
   apply Equiv.ext
   intro x
-  simpa only [Equiv.symm_apply_apply] using (hm.apply_eq (f.slotEquiv x)).symm
+  have h : g (f.slotEquiv.symm (f.slotEquiv x)) = f.slotEquiv x := hm.apply_eq
+  simpa only [Equiv.symm_apply_apply] using h.symm
 
 private theorem eventBlockShuffle_compare
     {E n : ℕ} (externalTime : Fin (2 * E) → α) (σ : Fin n → α)
