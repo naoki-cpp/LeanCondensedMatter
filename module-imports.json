@@ -123,6 +123,12 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.Math.Algebra.OrderedProduct",
+      "sourceFile": "LeanCondensedMatter/Math/Algebra/OrderedProduct.lean",
+      "imports": [],
+      "externalImportCount": 1
+    },
+    {
       "name": "LeanCondensedMatter.Math.Algebra.QCommutator",
       "sourceFile": "LeanCondensedMatter/Math/Algebra/QCommutator.lean",
       "imports": [],
@@ -146,6 +152,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Algebra.ConnectedCorrelation",
         "LeanCondensedMatter.Math.Algebra.FiniteGeometric",
+        "LeanCondensedMatter.Math.Algebra.OrderedProduct",
         "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.Math.Algebra.SubalgebraRestriction",
         "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct"
@@ -7777,6 +7784,7 @@
       "name": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/GaussianCrossed.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Algebra.OrderedProduct",
         "LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail"
       ],
       "externalImportCount": 7
