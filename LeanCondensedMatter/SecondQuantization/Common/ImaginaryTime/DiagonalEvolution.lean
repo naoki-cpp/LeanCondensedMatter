@@ -238,19 +238,21 @@ theorem continuous_matrixCoeff_interactionPicture (energy : Config → ℝ)
 
 /-! ## Energy-shift eigenoperators -/
 
-/-- A fixed real support shift makes an operator an eigenoperator of diagonal Heisenberg evolution. -/
-theorem heisenbergEvolve_eq_smul_of_carriesShift
+/-- The commutator criterion on the algebraic domain, including unbounded free generators. -/
+theorem heisenbergEvolve_eq_smul_of_lie
     (energy : Config → ℝ) (q τ : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (hA : Finsupp.CarriesShift energy A q) :
+    (hA : ⁅Finsupp.diagonalOperator (fun n => (energy n : ℂ)), A⁆ = (q : ℂ) • A) :
     heisenbergEvolve energy τ A = Complex.exp ((τ : ℂ) * (q : ℂ)) • A := by
+  have hs := (Finsupp.carriesShift_iff_lie_diagonalOperator
+    (fun n => (energy n : ℂ)) A (q : ℂ)).mpr hA
   apply matrixCoeff_ext
   intro m n
   rw [matrixCoeff_heisenbergEvolve]
   change _ = Complex.exp ((τ : ℂ) * (q : ℂ)) * matrixCoeff A m n
   by_cases hmn : matrixCoeff A m n = 0
   · simp [hmn]
-  · rw [hA m n hmn, add_sub_cancel_left, Complex.ofReal_mul]
+  · rw [Complex.ofReal_mul, Complex.ofReal_sub, hs m n hmn, add_sub_cancel_left]
 
 /-- A fixed real support shift intertwines the operator with diagonal evolution, with the
 corresponding scalar exponential. -/
@@ -261,7 +263,9 @@ theorem diagonalEvolution_comp_of_carriesShift
     diagonalEvolution energy τ * A =
       Complex.exp ((τ : ℂ) * (q : ℂ)) • (A * diagonalEvolution energy τ) :=
   diagonalEvolution_mul_of_heisenbergEvolve_eq_smul
-    (heisenbergEvolve_eq_smul_of_carriesShift energy q τ A hA)
+    (heisenbergEvolve_eq_smul_of_lie energy q τ A
+      ((Finsupp.carriesShift_iff_lie_diagonalOperator _ _ _).mp
+        (hA.map Complex.ofRealHom.toAddMonoidHom)))
 
 end Common
 end SecondQuantization

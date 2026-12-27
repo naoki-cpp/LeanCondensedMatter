@@ -40,20 +40,34 @@ theorem carriesEnergyShift_create (ε : Mode → ℝ) (i : Mode) :
   exact Finsupp.CarriesShift.of_single_smul (create_basisState_eq i) fun n _ =>
     freeEigenvalue_createOccupation ε i n
 
+/-- The free Hamiltonian commutator with the creation operator. -/
+theorem lie_freeHamiltonian_create (ε : Mode → ℝ) (i : Mode) :
+    ⁅freeHamiltonian ε, create i⁆ = ((ε i : ℝ) : ℂ) • create i :=
+  (Finsupp.carriesShift_iff_lie_diagonalOperator
+    (fun n => (freeEigenvalue ε n : ℂ)) (create i) _).mp
+    ((carriesEnergyShift_create ε i).map Complex.ofRealHom.toAddMonoidHom)
+
+/-- The free Hamiltonian commutator with the annihilation operator. -/
+theorem lie_freeHamiltonian_annihilate (ε : Mode → ℝ) (i : Mode) :
+    ⁅freeHamiltonian ε, annihilate i⁆ = ((-ε i : ℝ) : ℂ) • annihilate i :=
+  (Finsupp.carriesShift_iff_lie_diagonalOperator
+    (fun n => (freeEigenvalue ε n : ℂ)) (annihilate i) _).mp
+    ((carriesEnergyShift_annihilate ε i).map Complex.ofRealHom.toAddMonoidHom)
+
 /-- The annihilation operator evolves with energy shift `-ε i`. -/
 theorem imaginaryTimeEvolve_annihilate (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
     imaginaryTimeEvolve ε τ (annihilate i) =
       Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i := by
   simpa [imaginaryTimeEvolve, mul_neg, neg_mul] using
-    Common.heisenbergEvolve_eq_smul_of_carriesShift
-      (freeEigenvalue ε) (-ε i) τ (annihilate i) (carriesEnergyShift_annihilate ε i)
+    Common.heisenbergEvolve_eq_smul_of_lie
+      (freeEigenvalue ε) (-ε i) τ (annihilate i) (lie_freeHamiltonian_annihilate ε i)
 
 /-- The creation operator evolves with energy shift `ε i`. -/
 theorem imaginaryTimeEvolve_create (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
     imaginaryTimeEvolve ε τ (create i) =
       Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i :=
-  Common.heisenbergEvolve_eq_smul_of_carriesShift
-    (freeEigenvalue ε) (ε i) τ (create i) (carriesEnergyShift_create ε i)
+  Common.heisenbergEvolve_eq_smul_of_lie
+    (freeEigenvalue ε) (ε i) τ (create i) (lie_freeHamiltonian_create ε i)
 
 open scoped Classical in
 /-- The occupation-diagonal coefficient of an evolved annihilator followed by a creator.

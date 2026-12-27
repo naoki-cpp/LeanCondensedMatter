@@ -62,21 +62,35 @@ theorem carriesEnergyShift_create (ε : Mode → ℝ) (i : Mode) :
 
 /-! ## Evolved creation and annihilation operators -/
 
+/-- The free Hamiltonian commutator with the creation operator. -/
+theorem lie_freeHamiltonian_create (ε : Mode → ℝ) (i : Mode) :
+    ⁅freeHamiltonian ε, create i⁆ = ((ε i : ℝ) : ℂ) • create i :=
+  (Finsupp.carriesShift_iff_lie_diagonalOperator
+    (fun n => (fermionEnergy ε n : ℂ)) (create i) _).mp
+    ((carriesEnergyShift_create ε i).map Complex.ofRealHom.toAddMonoidHom)
+
+/-- The free Hamiltonian commutator with the annihilation operator. -/
+theorem lie_freeHamiltonian_annihilate (ε : Mode → ℝ) (i : Mode) :
+    ⁅freeHamiltonian ε, annihilate i⁆ = ((-ε i : ℝ) : ℂ) • annihilate i :=
+  (Finsupp.carriesShift_iff_lie_diagonalOperator
+    (fun n => (fermionEnergy ε n : ℂ)) (annihilate i) _).mp
+    ((carriesEnergyShift_annihilate ε i).map Complex.ofRealHom.toAddMonoidHom)
+
 /-- **The imaginary-time-evolved annihilation operator**: `c_i(τ) = e^{-τε_i} c_i`. -/
 theorem imaginaryTimeEvolve_annihilate (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
     imaginaryTimeEvolve ε τ (annihilate i) = Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i := by
   change Common.heisenbergEvolve (fermionEnergy ε) τ (annihilate i) = _
   simpa [mul_neg, neg_mul] using
-    Common.heisenbergEvolve_eq_smul_of_carriesShift
-      (fermionEnergy ε) (-ε i) τ (annihilate i) (carriesEnergyShift_annihilate ε i)
+    Common.heisenbergEvolve_eq_smul_of_lie
+      (fermionEnergy ε) (-ε i) τ (annihilate i) (lie_freeHamiltonian_annihilate ε i)
 
 /-- **The imaginary-time-evolved creation operator**: `c_i†(τ) = e^{τε_i} c_i†`. -/
 theorem imaginaryTimeEvolve_create (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
     imaginaryTimeEvolve ε τ (create i) = Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i := by
   change Common.heisenbergEvolve (fermionEnergy ε) τ (create i) = _
   simpa using
-    Common.heisenbergEvolve_eq_smul_of_carriesShift
-      (fermionEnergy ε) (ε i) τ (create i) (carriesEnergyShift_create ε i)
+    Common.heisenbergEvolve_eq_smul_of_lie
+      (fermionEnergy ε) (ε i) τ (create i) (lie_freeHamiltonian_create ε i)
 
 end Fermionic
 end SecondQuantization

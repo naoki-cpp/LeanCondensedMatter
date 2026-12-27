@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.ODE.Linear
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.Analysis.Dyson.Volterra
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson
@@ -40,6 +41,15 @@ theorem continuousDiagonalEvolution_eq_exp (energy : Config → ℝ) (τ : ℝ) 
     finiteContinuousOperator_equiv_apply, Finsupp.diagonalOperator_single, map_smul,
     smul_smul, Complex.ofReal_mul]
 
+/-- The finite Fock realization agrees with basis-independent exponential conjugation. -/
+theorem continuousInteractionPicture_eq_expConj (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (τ : ℝ) :
+    continuousInteractionPicture energy V τ =
+      NormedSpace.expConj (continuousDiagonalHamiltonian energy)
+        (finiteContinuousOperatorAlgEquiv V) τ := by
+  rw [continuousInteractionPicture_eq_conj, continuousDiagonalEvolution_eq_exp,
+    continuousDiagonalEvolution_eq_exp, NormedSpace.expConj, neg_smul, smul_neg, mul_assoc]
+
 /-- The exact operator-exponential candidate for the interaction-picture Dyson evolution. -/
 private noncomputable def dysonExponentialCandidate (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
@@ -58,9 +68,11 @@ private theorem continuousInteractionPicture_mul_dysonExponentialCandidate
       continuousDiagonalEvolution energy τ *
         (finiteContinuousOperatorAlgEquiv V *
           NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam))) := by
-  rw [continuousInteractionPicture_eq_conj, dysonExponentialCandidate,
-    ← continuousDiagonalEvolution_eq_exp energy τ]
-  rw [mul_assoc, mul_assoc, ← mul_assoc (continuousDiagonalEvolution energy (-τ)),
+  rw [continuousInteractionPicture_eq_expConj, NormedSpace.expConj, dysonExponentialCandidate,
+    smul_neg, ← neg_smul, ← continuousDiagonalEvolution_eq_exp energy τ,
+    ← continuousDiagonalEvolution_eq_exp energy (-τ)]
+  simp only [mul_assoc]
+  rw [← mul_assoc (continuousDiagonalEvolution energy (-τ)),
     continuousDiagonalEvolution_neg_comp, one_mul]
 
 /-- The exact candidate solves the same interaction-picture differential equation as the Dyson
