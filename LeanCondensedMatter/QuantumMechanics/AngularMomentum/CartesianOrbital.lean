@@ -66,7 +66,7 @@ theorem cartesianOrbitalRepresentation_unitary (R : specialOrthogonalGroup (Fin 
 /-- Evaluate the degree-one generator on the Cartesian basis. -/
 noncomputable def cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
     Matrix (Fin 3) (Fin 3) ℂ :=
-  fun i j => harmonicAngularMomentum ℏ axis (linearHarmonicEquiv (Pi.single j 1)) (Pi.single i 1)
+  fun i j => eval (Pi.single i 1) (harmonicAngularMomentum 1 ℏ axis (linearHarmonicEquiv (Pi.single j 1))).val
 
 theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fin 3) :
     cartesianAngularMomentum ℏ axis i j =
