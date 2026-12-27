@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Algebra.OrderedProduct
+import Mathlib.LinearAlgebra.Multilinear.Basic
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import Mathlib.Tactic.Abel
@@ -33,11 +33,11 @@ private theorem trace_four_blocks_sub (B C D E b c d e : Matrix (Fin 2) (Fin 2) 
       F x = Matrix.trace (x 0 * x 1 * x 2 * x 3) := by
     change Matrix.trace (List.ofFn x).prod = _
     simp [List.ofFn_succ, Matrix.mul_assoc]
-  have h := F.sub_eq_sum_replace ![b, c, d, e] ![B, C, D, E]
-  norm_num [Finset.sum_range_succ, eval] at h
+  have h := F.map_sub_map_piecewise ![b, c, d, e] ![B, C, D, E] Finset.univ
+  norm_num [Fin.sum_univ_four, Finset.piecewise, eval] at h
   rw [← neg_sub, h]
   simp only [fourMatrixBlockDefect, ← neg_sub B b, ← neg_sub C c, ← neg_sub D d, ← neg_sub E e,
-    Matrix.neg_mul, Matrix.mul_neg, Matrix.trace_neg, neg_add, neg_neg]
+    Matrix.neg_mul, Matrix.mul_neg, Matrix.trace_neg, neg_add, neg_neg, add_assoc]
 
 /-- Difference between two ordered crossed kernels, expanded so that each
 trace contains one explicit block difference. The arguments are finite retarded,

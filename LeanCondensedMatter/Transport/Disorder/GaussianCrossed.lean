@@ -82,16 +82,10 @@ theorem gaussianCrossedTraceTensor_smul_real {D σ : Type*} [Neg D]
     gaussianCrossedTraceTensor d (fun r => (a : ℂ) • R r) (fun r => (a : ℂ) • A r)
         (fun i r => (a : ℂ) • J i r) r =
       (a : ℂ)^4 • gaussianCrossedTraceTensor d R A J r := by
-  classical
-  have h (B C D E : Matrix ι ι ℂ) :
-      Matrix.trace (((a : ℂ) • B) * ((a : ℂ) • C) * ((a : ℂ) • D) * ((a : ℂ) • E)) =
-      (a : ℂ)^4 * Matrix.trace (B * C * D * E) := by
-    simpa [List.ofFn_succ, Matrix.mul_assoc, smul_eq_mul] using
-      (Matrix.traceLinearMap ι ℂ ℂ).map_smul_orderedProduct
-        (fun _ : Fin 4 => (a : ℂ)) ![B, C, D, E]
   ext i j : 1
-  cases d <;> simp only [Matrix.smul_apply, gaussianCrossedTraceTensor, gaussianCrossedTraceWord,
-    h, smul_eq_mul, map_mul, map_pow, Complex.conj_ofReal, mul_add]
+  cases d <;> simp only [Matrix.smul_apply, gaussianCrossedTraceTensor, gaussianCrossedTraceWord, smul_mul_assoc, mul_smul_comm,
+    smul_smul, Matrix.trace_smul, smul_eq_mul, map_mul, Complex.conj_ofReal, mul_add]
+  all_goals ring
 
 /-- Normalize a two-vertex subtraction by telescoping the left and right
 current differences. The same square-root-disorder factor goes on each single
