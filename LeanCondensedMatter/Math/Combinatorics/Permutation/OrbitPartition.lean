@@ -179,17 +179,15 @@ private theorem wordLength_cycle_le (σ : Perm α) (hσ : σ.IsCycle) :
 
 private theorem wordLength_le_cycleType_sub (σ : Perm α) :
     (transpositionGenerators α).wordLength σ ≤ σ.cycleType.sum - σ.cycleType.card := by
+  apply (Nat.le_sub_iff_add_le (cycleType_card_le_sum σ)).mpr
   refine Equiv.Perm.cycle_induction_on
-    (fun τ => (transpositionGenerators α).wordLength τ ≤ τ.cycleType.sum - τ.cycleType.card) σ ?_ ?_ ?_
+    (fun τ => (transpositionGenerators α).wordLength τ + τ.cycleType.card ≤ τ.cycleType.sum)
+    σ ?_ ?_ ?_
   · simp
   · intro τ hτ
-    have h := wordLength_cycle_le τ hτ
-    simp [hτ.cycleType]
-    omega
+    simpa [hτ.cycleType] using wordLength_cycle_le τ hτ
   · intro τ υ hdis _ hτ hυ
     have hsum := (transpositionGenerators α).wordLength_mul_le τ υ
-    have h₁ := cycleType_card_le_sum τ
-    have h₂ := cycleType_card_le_sum υ
     simp only [hdis.cycleType_mul, Multiset.sum_add, Multiset.card_add]
     omega
 
