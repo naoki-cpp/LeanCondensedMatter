@@ -274,6 +274,18 @@ noncomputable def componentOrderedPairEquiv [∀ a, Fintype (Leg a)]
     (d.componentOrderedLegEquiv orders shuffle)
     (d.orderedDataEquiv_partner_componentOrderedLegEquiv orders shuffle)
 
+private theorem componentOrderedPairEquiv_apply [∀ a, Fintype (Leg a)]
+    [∀ a, LinearOrder (Leg a)] (d : VertexDiagram Leg S)
+    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
+    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
+    (B : d.vertexGraph.componentPartitionOn.parts)
+    (pr : ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.NormalizedPair) :
+    (d.componentOrderedPairEquiv orders shuffle ⟨B, pr⟩).1 =
+      (d.componentOrderedLegEquiv orders shuffle ⟨B, pr.1.1⟩,
+        d.componentOrderedLegEquiv orders shuffle ⟨B, pr.1.2⟩) := by
+  apply PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
+  exact d.componentOrderedLegEquiv_strictMono orders shuffle
+
 /-- Every even local leg fiber contributes zero inter-component crossing parity.
 The global ordered pairing therefore has the parity of its component pairings. -/
 theorem orderedData_crossingCount_mod_two_eq_sum_components
@@ -299,10 +311,7 @@ theorem orderedData_crossingCount_mod_two_eq_sum_components
     (d.componentOrderedPairEquiv orders shuffle)
     (fun B p => d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩)
     (d.componentOrderedLegEquiv_strictMono orders shuffle)
-    (by
-      intro B pr
-      apply PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
-      exact d.componentOrderedLegEquiv_strictMono orders shuffle)
+    (d.componentOrderedPairEquiv_apply orders shuffle)
     (fun B => ofLex) ?_
     (fun B i => heven ((d.restrictComponent B.2).1 (orders B i)))
   intro B C hBC p q r hqr
@@ -390,8 +399,7 @@ theorem orderedVertexEvaluation_eq_prod_components
           (field _ b.2 (τ (shuffle.slotEquiv ⟨B, b.1⟩))))
         (hw.trans (one_mul _).symm)
         (fun B pr => by
-          rw [componentOrderedPairEquiv, PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
-            _ _ _ _ (d.componentOrderedLegEquiv_strictMono orders shuffle) B pr]
+          rw [d.componentOrderedPairEquiv_apply orders shuffle B pr]
           exact congrArg₂ kernel (hfield B pr.1.1) (hfield B pr.1.2))
   · rw [← Equiv.prod_comp shuffle.slotEquiv, Finset.prod_sigma']
     apply Fintype.prod_congr
