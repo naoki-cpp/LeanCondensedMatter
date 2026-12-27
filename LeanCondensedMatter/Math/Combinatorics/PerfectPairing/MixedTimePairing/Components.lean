@@ -210,9 +210,10 @@ theorem relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components
     (legOrderPerm (r := r)
       (d.componentExternalTime externalTime B)
       (d.componentInteractionTime σ B)).symm
-  change Equiv.Perm.sign (((fixedShuffle.slotEquiv.symm.trans
-    (Equiv.sigmaCongrRight localPerm)).trans fixedShuffle.slotEquiv).trans globalPerm) = _
-  rw [Equiv.Perm.sign_trans, Equiv.Perm.sign_symm_trans_trans, Equiv.Perm.sign_sigmaCongrRight]
+  change Equiv.Perm.sign (fixedShuffle.slotEquiv.symm.trans
+    ((Equiv.sigmaCongrRight localPerm).trans (fixedShuffle.slotEquiv.trans globalPerm))) = _
+  rw [← Equiv.trans_assoc, ← Equiv.trans_assoc, Equiv.Perm.sign_trans,
+    Equiv.Perm.sign_symm_trans_trans, Equiv.Perm.sign_sigmaCongrRight]
   simp only [localPerm, globalPerm, Equiv.Perm.sign_symm]
 
 end Combinatorics.VertexDiagram.EvenBlocks
