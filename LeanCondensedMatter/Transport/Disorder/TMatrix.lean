@@ -57,6 +57,20 @@ theorem scalarImpurityTMatrix_sub
     Ring.inverse_sub_inverse (iff_of_true h₁ h₂), sub_sub_sub_cancel_left, ← smul_sub]
   simp only [smul_mul_assoc, mul_smul_comm]
 
+/-- Taking the adjoint of a real scalar impurity amplitude also supplies the
+inverse witness for the adjoint loop. -/
+theorem star_scalarImpurityTMatrix [StarRing R] [StarModule ℂ R]
+    (u : ℝ) (G : R) (h : IsUnit (1 - (u : ℂ) • G)) :
+    ∃ hA : IsUnit (1 - (u : ℂ) • star G),
+      star (scalarImpurityTMatrix (u : ℂ) G h) =
+        scalarImpurityTMatrix (u : ℂ) (star G) hA := by
+  have hA : IsUnit (1 - (u : ℂ) • star G) := by
+    simpa only [star_sub, star_one, star_smul, Complex.star_def, Complex.conj_ofReal] using h.star
+  refine ⟨hA, ?_⟩
+  unfold scalarImpurityTMatrix
+  rw [← Ring.inverse_of_isUnit h, ← Ring.inverse_of_isUnit hA, star_smul, ← Ring.inverse_star,
+    star_sub, star_one, star_smul, Complex.star_def, Complex.conj_ofReal]
+
 /-- Optical theorem for real impurity strength, before division by `2i`.
 Compare Špička, Lipavský and Morawetz, arXiv:cond-mat/9803076, after (59).
 Here the advanced loop is the adjoint, not entrywise conjugation; neither
@@ -65,13 +79,7 @@ theorem scalarImpurityTMatrix_sub_star [StarRing R] [StarModule ℂ R]
     (u : ℝ) (G : R) (h : IsUnit (1 - (u : ℂ) • G)) :
     let T := scalarImpurityTMatrix (u : ℂ) G h
     T - star T = T * (G - star G) * star T := by
-  have hA : IsUnit (1 - (u : ℂ) • star G) := by
-    simpa only [star_sub, star_one, star_smul, Complex.star_def, Complex.conj_ofReal] using h.star
-  have hT : star (scalarImpurityTMatrix (u : ℂ) G h) =
-      scalarImpurityTMatrix (u : ℂ) (star G) hA := by
-    unfold scalarImpurityTMatrix
-    rw [← Ring.inverse_of_isUnit h, ← Ring.inverse_of_isUnit hA, star_smul, ← Ring.inverse_star,
-      star_sub, star_one, star_smul, Complex.star_def, Complex.conj_ofReal]
+  obtain ⟨hA, hT⟩ := star_scalarImpurityTMatrix u G h
   dsimp only
   rw [hT, scalarImpurityTMatrix_sub]
 

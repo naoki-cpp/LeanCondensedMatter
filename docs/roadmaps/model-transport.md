@@ -201,8 +201,14 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    \(Σ=n u (I-uG_\mathrm{loc})^{-1}\) at density n and strength u is equivalent to
    \(D=(1-u g_0)^2-(u g_z)^2\ne0\),
    \(s_0=n u (1-u g_0)/D\) and \(s_z=n u^2 g_z/D\).
-   Existence, uniqueness and convergence of this self-consistent approximation
-   remain open. At a **fixed** loop, `scalarImpurityTMatrix_sub_series_isBigO`
+   For a supplied retarded `IsAxialTMatrixSolution` at \(z=E+iη\) with \(η>0\),
+   `sol.opposite` gives the conjugate coefficients at \(E-iη\).
+   On each side `selfConsistentTMatrix_iff` gives an invertible Dyson shift at
+   every momentum in the disk, an invertible impurity shift and \(Σ=nT\).
+   The dressed propagator, local loop and T-matrix on the advanced side are
+   the adjoints of their retarded counterparts. Both sides retain the mean
+   potential \(nuI\) at the same energy reference. Existence, uniqueness and
+   convergence of the iteration remain open. At a **fixed** loop, `scalarImpurityTMatrix_sub_series_isBigO`
    applies Mathlib's `NormedRing.inverse_add_norm_diff_nth_order` to give
    \(Σ=n u I+n u^2 G_\mathrm{loc}+O(u^3)\) at fixed density. This separates the
    mean potential but does not control feedback.
