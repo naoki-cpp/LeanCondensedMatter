@@ -73,14 +73,13 @@ theorem trace_seaGreen_clean (H X J : Op) (E η : ℝ) :
 one physical momentum measure. -/
 def diskConductivity (hbar P : ℝ) (f : ℝ → ℝ → ℂ) : ℂ :=
   (bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℂ) *
-    ∫ p in (0 : ℝ)..P, (p : ℂ) •
-      ∫ θ in (0 : ℝ)..(2 * Real.pi), f (p * Real.cos θ) (p * Real.sin θ)
+    diskIntegral P f
 
 private theorem diskConductivity_add {P : ℝ} {f g : ℝ → ℝ → ℂ}
     (hbar : ℝ) (hf : DiskIntegrable P f) (hg : DiskIntegrable P g) :
     diskConductivity hbar P f + diskConductivity hbar P g =
       diskConductivity hbar P (fun x y => f x y + g x y) := by
-  unfold diskConductivity
+  unfold diskConductivity diskIntegral
   rw [← mul_add, ← intervalIntegral.integral_add hf.2 hg.2]
   congr 1
   apply intervalIntegral.integral_congr

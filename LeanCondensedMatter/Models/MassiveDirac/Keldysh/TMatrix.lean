@@ -116,9 +116,7 @@ theorem density_smul_amplitude {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide)
 /-- Ordered field insertion n T₁ (∫ δG) T₂ with one physical disk measure. -/
 def insertion {E : ℝ} (sol : D.SolvesAt E) (s t : SpectralSide) (g : ℝ → ℝ → Op) : Op :=
   (D.density : ℂ) • (D.amplitude sol s *
-    ((momentumMeasurePrefactor D.hbar : ℂ) •
-      ∫ p in (0 : ℝ)..D.cutoff, (p : ℂ) •
-        ∫ θ in (0 : ℝ)..(2 * Real.pi), g (p * Real.cos θ) (p * Real.sin θ)) *
+    ((momentumMeasurePrefactor D.hbar : ℂ) • diskIntegral D.cutoff g) *
     D.amplitude sol t)
 
 /-- Supplied vertex equations (14)–(15). No equality of conductivities or

@@ -44,8 +44,9 @@ theorem weight_sub_star (E : ℝ) :
     D.weight E - star (D.weight E) =
       2 * (D.axial E * star (D.scalar E) - D.scalar E * star (D.axial E)) /
         (D.density : ℂ) ^ 2 := by
-  simp only [weight, star_mul, star_star, star_div₀, star_add, star_sub, Complex.star_def,
-    Complex.conj_ofReal, div_eq_mul_inv, inv_pow]
+  rw [weight, star_mul, star_star]
+  simp only [star_div₀, star_add, star_sub, show star (D.density : ℂ) = D.density by simp]
+  simp only [div_eq_mul_inv]
   ring
 
 private theorem amplitude_eq (sol : D.SolvesAt E) (hn : 0 < D.density) (s : SpectralSide) :
@@ -71,8 +72,9 @@ theorem scatter (sol : D.SolvesAt E) (hn : 0 < D.density) (a b : ℂ) :
     D.amplitude sol .retarded * (a • raising + b • lowering) * D.amplitude sol .advanced =
       (D.weight E * a) • raising + (star (D.weight E) * b) • lowering := by
   rw [D.amplitude_eq sol hn, D.amplitude_eq sol hn]
-  simpa only [weight, star_mul, star_star, star_div₀, star_add, star_sub, Complex.star_def,
-    Complex.conj_ofReal] using
+  rw [weight, star_mul, star_star]
+  simpa only [selfEnergy, star_div₀, star_add, star_sub,
+    show star (D.density : ℂ) = D.density by simp] using
     scatter_axial D.density (D.scalar E) (D.axial E) (star (D.scalar E)) (star (D.axial E)) a b
 
 /-- Under exchange of retarded and advanced amplitudes the same two weights
@@ -84,8 +86,9 @@ theorem scatter_reverse (sol : D.SolvesAt E) (hn : 0 < D.density) (a b : ℂ) :
   have h := scatter_axial D.density (star (D.scalar E)) (star (D.axial E))
     (D.scalar E) (D.axial E) a b
   rw [mul_comm (_ / _) (_ / _), mul_comm ((star _ - star _) / _) (_ / _)] at h
-  simpa only [weight, star_mul, star_star, star_div₀, star_add, star_sub, Complex.star_def,
-    Complex.conj_ofReal] using h
+  rw [weight, star_mul, star_star]
+  simpa only [selfEnergy, star_div₀, star_add, star_sub,
+    show star (D.density : ℂ) = D.density by simp] using h
 
 /-- Solution coefficient for a circular channel with scattering weight w,
 density-scaled source b and density-scaled propagation integral k. -/
