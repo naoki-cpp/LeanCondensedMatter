@@ -106,6 +106,13 @@ def amplitude {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) : Op :=
         obtain ⟨h, _⟩ := (D.equilibrium sol s).2
         exact h))
 
+/-- The same density relates the amplitude and self-energy on both sides. -/
+theorem density_smul_amplitude {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
+    (D.density : ℂ) • D.amplitude sol s = toOp (D.selfEnergy s E) := by
+  obtain ⟨h, he⟩ := (D.equilibrium sol s).2
+  rw [he, scalarImpuritySelfEnergy, map_smul]
+  rfl
+
 /-- Ordered field insertion n T₁ (∫ δG) T₂ with one physical disk measure. -/
 def insertion {E : ℝ} (sol : D.SolvesAt E) (s t : SpectralSide) (g : ℝ → ℝ → Op) : Op :=
   (D.density : ℂ) • (D.amplitude sol s *
