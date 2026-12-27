@@ -55,9 +55,9 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
           (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g))
           S.card = Finpartition.momentFromCumulant (D.connectedSum c) S := by
     intro S
-    letI : Fintype (D.Object S) := inferInstanceAs (Fintype (Combinatorics.VertexDiagram
-      (fun q => Fin (width q)) S))
-    rw [← D.sum_eq_momentFromCumulant S w c (fun d => hfactor d)]
+    rw [← @Combinatorics.ConnectedDecomposition.sum_eq_momentFromCumulant _ _ _ _ D S
+      (inferInstance : Fintype (Combinatorics.VertexDiagram (fun q => Fin (width q)) S))
+      w c (fun d => hfactor d)]
     simpa only [PowerSeries.egfCoeff, coeff_grandCanonicalGibbsDysonSeries] using!
       factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dysonThermalAmplitude
         legs ε β μ hs g S β

@@ -111,8 +111,9 @@ theorem dysonPartitionSeriesMoment_eq_momentFromCumulant
   rw [PowerSeries.egfCoeff,
     ← sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff heven legs ε β g]
   let D := VertexDiagram.connectedDecomposition (α := Fin N) (fun q => Fin (width q))
-  letI : Fintype (D.Object S) := inferInstanceAs (Fintype (VertexDiagram (fun q => Fin (width q)) S))
-  rw [← D.sum_eq_momentFromCumulant S (fun d => wickDiagramAmplitude legs ε β g d)
+  rw [← @ConnectedDecomposition.sum_eq_momentFromCumulant _ _ _ _ D S
+    (inferInstance : Fintype (VertexDiagram (fun q => Fin (width q)) S))
+    (fun d => wickDiagramAmplitude legs ε β g d)
     (fun d => wickDiagramAmplitude legs ε β g d.1)
     (fun d => wickDiagramAmplitude_eq_prod_components heven legs ε β g d)]
   change _ = ∑ d : VertexDiagram (fun q => Fin (width q)) S, wickDiagramAmplitude legs ε β g d
