@@ -19489,7 +19489,6 @@
       "Combinatorics.PairingOn.transport_symm_transport",
       "Combinatorics.PairingOn.transport_trans",
       "Combinatorics.VertexDiagram.EvenBlocks.pairingInMixedOrder_partner_componentMixedPositionShuffle",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.orderedDataEquiv_partner_componentOrderedLegEquiv",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inl"
     ],
@@ -19508,11 +19507,10 @@
       "Combinatorics.PairingOn.transport_symm_transport",
       "Combinatorics.PairingOn.transport_trans",
       "Combinatorics.VertexDiagram.EvenBlocks.pairingInMixedOrder_partner_componentMixedPositionShuffle",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.orderedDataEquiv_partner_componentOrderedLegEquiv",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inl"
     ],
-    "compiledConsumerCount": 14,
+    "compiledConsumerCount": 13,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19603,7 +19601,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.restrictAlongEquiv_change_coordinates",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_transport",
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
       "Combinatorics.VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder",
       "Combinatorics.assembleExternalVacuum_pairingInMixedOrder",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedVacuum_pairingInMixedOrder"
@@ -19615,7 +19613,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.restrictAlongEquiv_change_coordinates",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_transport",
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
       "Combinatorics.VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder",
       "Combinatorics.assembleExternalVacuum_pairingInMixedOrder",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedVacuum_pairingInMixedOrder"
@@ -22687,14 +22685,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_transport",
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
       "Combinatorics.VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_transport",
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
       "Combinatorics.VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder"
     ],
     "compiledConsumerCount": 2,
@@ -22773,12 +22771,18 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
+      "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
+      "SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude_slotCongr",
+      "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer"
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -22804,75 +22808,15 @@
       "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.transport_partner",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_transport",
-      "Combinatorics.mixedPositionSlotCongr_eq_refl_of_injective"
+      "Combinatorics.PairingOn.transport_trans",
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv_pairing",
+      "Combinatorics.singletonBlockCongr_ambientLegPositionEquiv",
+      "Combinatorics.timeOrderedLegEquiv_perm_slots"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {α : Type u_3} [inst : LinearOrder α] {r E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n Finset.univ)\n  (e : ↥Finset.univ ≃ ↥Finset.univ) (externalTime : Fin (2 * E) → α) (σ : Fin n → α),\n  ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d).pairingInMixedOrder externalTime\n      (σ ∘ fun v => ↑(e.symm ⟨v, ⋯⟩)) =\n    Combinatorics.PairingOn.transport (d.pairingInMixedOrder externalTime σ)\n      (Combinatorics.mixedPositionSlotCongr e externalTime σ).symm",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_transport",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
-      "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
-      "SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude_slotCongr",
-      "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_transport",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "At arbitrary time assignments, relabeling interaction vertices transports\nthe full mixed-time pairing along the induced position equivalence.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.transport_trans",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv_pairing"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -26450,76 +26394,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_3} [inst : LinearOrder α] {r E n : ℕ} (e : ↥Finset.univ ≃ ↥Finset.univ) (externalTime : Fin (2 * E) → α)\n  (σ : Fin n → α),\n  Function.Injective σ → Combinatorics.mixedPositionSlotCongr e externalTime σ = Equiv.refl (Fin (2 * (r * n + E)))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Combinatorics.mixedPositionSlotCongr_eq_refl_of_injective",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
-      "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
-      "SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude_slotCongr",
-      "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.mixedPositionSlotCongr_eq_refl_of_injective",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hσ",
-        "index": 8,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "On injective interaction-time assignments, the physical\nmixed-time position permutation from arbitrary vertex relabeling is\nthe **identity**. Equal-time coincidences with external insertions\ndo not change this result, because the tie breaker is external-first.\nThis bridges sorted-event covariance to actual Wick partner transport.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective"
-    ],
-    "dependencies": [
-      "Combinatorics.singletonBlockCongr_ambientLegPositionEquiv",
-      "Combinatorics.timeOrderedLegEquiv_perm_slots"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : LinearOrder α] {r E n : ℕ} (T : Finset (Fin n)) (externalTime : Fin (2 * E) → α)\n  (σ : Fin n → α),\n  let S := Finset.univ \\ T;\n  have split := Combinatorics.mixedSupportLegEquiv T externalTime σ;\n  (∑ i, ∑ j, if split (Sum.inr j) < split (Sum.inl i) then 1 else 0) % 2 = 0",
     "standardAxioms": [
       "Classical.choice",
@@ -28419,15 +28293,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.legOrderPerm_symm_apply",
-      "Combinatorics.mixedPositionSlotCongr_eq_refl_of_injective"
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
+      "Combinatorics.legOrderPerm_symm_apply"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.legOrderPerm_symm_apply",
-      "Combinatorics.mixedPositionSlotCongr_eq_refl_of_injective"
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
+      "Combinatorics.legOrderPerm_symm_apply"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -29942,7 +29816,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.mixedPositionSlotCongr_eq_refl_of_injective",
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
       "SecondQuantization.Common.timeOrderedFields_perm_slots"
     ],
     "dependencies": [
@@ -29951,7 +29825,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.mixedPositionSlotCongr_eq_refl_of_injective",
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
       "SecondQuantization.Common.timeOrderedFields_perm_slots"
     ],
     "compiledConsumerCount": 2,
@@ -254824,7 +254698,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ}\n  (d : SecondQuantization.Fermionic.WickDiagram Mode r E n) (e : ↥Finset.univ ≃ ↥Finset.univ) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (externalTime : Fin (2 * E) → ℝ)\n      (order : Equiv.Perm (Fin n)),\n      d.orderedDysonAmplitude ε β g externalTime order =\n        SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n          ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d) ε β g externalTime\n          (Equiv.trans order (Combinatorics.interactionSlotPerm e))",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ}\n  (d : SecondQuantization.Fermionic.WickDiagram Mode r E n) (e : ↥Finset.univ ≃ ↥Finset.univ) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (externalTime : Fin (2 * E) → ℝ)\n      (order : Equiv.Perm (Fin n)),\n      d.orderedDysonAmplitude ε β g externalTime order =\n        SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n          ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d) ε β g externalTime\n          (Equiv.trans order ((Equiv.subtypeUnivEquiv ⋯).permCongr e))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
