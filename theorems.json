@@ -10004,8 +10004,60 @@
     "reviewFindings": []
   },
   {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {R : Type u_2} [inst_1 : AddCommMonoid R]\n  (D : Combinatorics.ConnectedDecomposition α) (c : {T : Finset α} → D.ConnectedObject T → R),\n  D.connectedSum (fun {T} => c) ∅ = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.ConnectedDecomposition.connectedSum_empty",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.ConnectedDecomposition.cumulantFromMoment_sum_eq_sum_connected",
+      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
+      "SecondQuantization.Fermionic.factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.ConnectedDecomposition.cumulantFromMoment_sum_eq_sum_connected",
+      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
+      "SecondQuantization.Fermionic.factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  (D : Combinatorics.ConnectedDecomposition α) (w : {T : Finset α} → D.Object T → R)\n  (c : {T : Finset α} → D.ConnectedObject T → R),\n  (∀ {T : Finset α} (d : D.Object T), w d = ∏ B, c (((D.decompose T) d).snd B)) →\n    (Finpartition.cumulantFromMoment fun T => ∑ d, w d) = fun T => ∑ d, c d",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  (D : Combinatorics.ConnectedDecomposition α) (w : {T : Finset α} → D.Object T → R)\n  (c : {T : Finset α} → D.ConnectedObject T → R),\n  (∀ {T : Finset α} (d : D.Object T), w d = ∏ B, c (((D.decompose T) d).snd B)) →\n    (Finpartition.cumulantFromMoment fun T => ∑ d, w d) = D.connectedSum fun {T} => c",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10041,6 +10093,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "Combinatorics.ConnectedDecomposition.connectedSum_empty",
       "Combinatorics.ConnectedDecomposition.sum_eq_momentFromCumulant",
       "Finpartition.cumulantFromMoment_eq_of_moment_eq"
     ],
@@ -10063,7 +10116,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {R : Type u_2} [inst_1 : CommSemiring R]\n  (D : Combinatorics.ConnectedDecomposition α) (S : Finset α) [inst_2 : Fintype (D.Object S)] (w : D.Object S → R)\n  (c : {T : Finset α} → D.ConnectedObject T → R),\n  (∀ (d : D.Object S), w d = ∏ B, c (((D.decompose S) d).snd B)) →\n    ∑ d, w d = Finpartition.momentFromCumulant (fun T => ∑ d, c d) S",
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {R : Type u_2} [inst_1 : CommSemiring R]\n  (D : Combinatorics.ConnectedDecomposition α) (S : Finset α) [inst_2 : Fintype (D.Object S)] (w : D.Object S → R)\n  (c : {T : Finset α} → D.ConnectedObject T → R),\n  (∀ (d : D.Object S), w d = ∏ B, c (((D.decompose S) d).snd B)) →\n    ∑ d, w d = Finpartition.momentFromCumulant (D.connectedSum fun {T} => c) S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10097,8 +10150,9 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.ConnectedDecomposition.cumulantFromMoment_sum_eq_sum_connected",
-      "Combinatorics.VertexDiagram.sum_eq_momentFromCumulant",
-      "Combinatorics.permutationSum_eq_momentFromCumulant"
+      "Combinatorics.permutationSum_eq_momentFromCumulant",
+      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
+      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_momentFromCumulant"
     ],
     "dependencies": [
       "Combinatorics.ConnectedDecomposition.sum_objectWeight_eq_weightedPartitionSum"
@@ -10107,10 +10161,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.ConnectedDecomposition.cumulantFromMoment_sum_eq_sum_connected",
-      "Combinatorics.VertexDiagram.sum_eq_momentFromCumulant",
-      "Combinatorics.permutationSum_eq_momentFromCumulant"
+      "Combinatorics.permutationSum_eq_momentFromCumulant",
+      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
+      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_momentFromCumulant"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10126,7 +10181,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {R : Type u_2} [inst_1 : CommSemiring R]\n  (D : Combinatorics.ConnectedDecomposition α) (S : Finset α) [inst_2 : Fintype (D.Object S)]\n  (partitionWeight : (T : Finset α) → Finpartition T → R) (objectWeight : D.Object S → R)\n  (connectedWeight : {T : Finset α} → D.ConnectedObject T → R),\n  (∀ (d : D.Object S),\n      objectWeight d = partitionWeight S ((D.decompose S) d).fst * ∏ B, connectedWeight (((D.decompose S) d).snd B)) →\n    ∑ d, objectWeight d = Finpartition.weightedPartitionSum partitionWeight (fun T => ∑ d, connectedWeight d) S",
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {R : Type u_2} [inst_1 : CommSemiring R]\n  (D : Combinatorics.ConnectedDecomposition α) (S : Finset α) [inst_2 : Fintype (D.Object S)]\n  (partitionWeight : (T : Finset α) → Finpartition T → R) (objectWeight : D.Object S → R)\n  (connectedWeight : {T : Finset α} → D.ConnectedObject T → R),\n  (∀ (d : D.Object S),\n      objectWeight d = partitionWeight S ((D.decompose S) d).fst * ∏ B, connectedWeight (((D.decompose S) d).snd B)) →\n    ∑ d, objectWeight d =\n      Finpartition.weightedPartitionSum partitionWeight (D.connectedSum fun {T} => connectedWeight) S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -23043,56 +23098,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} [inst : Fintype Label]\n  [inst_1 : (a : Label) → Fintype (Leg a)] {R : Type u_4} [inst_2 : AddCommMonoid R]\n  (w : {T : Finset α} → Combinatorics.VertexDiagram Leg T → R),\n  Combinatorics.VertexDiagram.connectedSum (fun {T} => w) ∅ = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.VertexDiagram.connectedSum_empty",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
-      "SecondQuantization.Fermionic.factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
-      "SecondQuantization.Fermionic.factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S)\n  (orders : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartShuffle)\n  [inst_1 : (a : Label) → Fintype (Leg a)] [inst_2 : (a : Label) → LinearOrder (Leg a)],\n  (∀ (a : Label), 2 ∣ Fintype.card (Leg a)) →\n    ((Combinatorics.VertexDiagram.orderedDataEquiv\n                ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle))\n              d).snd.crossingCount %\n        2 =\n      (∑ B, ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd.crossingCount) % 2",
     "standardAxioms": [
       "Classical.choice",
@@ -23621,67 +23626,6 @@
     "compiledConsumers": [
       "Combinatorics.VertexDiagram.orderedVertexEvaluation_eq_prod_components",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentOrderedLegEquiv_strictMono"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} [inst : DecidableEq α] [inst_1 : Fintype Label]\n  [inst_2 : (a : Label) → Fintype (Leg a)] {R : Type u_4} [inst_3 : CommSemiring R]\n  (w : {T : Finset α} → Combinatorics.VertexDiagram Leg T → R),\n  (∀ {T : Finset α} (d : Combinatorics.VertexDiagram Leg T), w d = ∏ B, w (d.restrictComponent ⋯)) →\n    ∀ (S : Finset α),\n      ∑ d, w d = Finpartition.momentFromCumulant (Combinatorics.VertexDiagram.connectedSum fun {T} => w) S",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.VertexDiagram.sum_eq_momentFromCumulant",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 9,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Componentwise factorization identifies the diagram sum with the moment transform.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
-      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_momentFromCumulant"
-    ],
-    "dependencies": [
-      "Combinatorics.ConnectedDecomposition.sum_eq_momentFromCumulant"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
-      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_momentFromCumulant"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -221875,8 +221819,8 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Combinatorics.VertexDiagram.connectedSum_empty",
-      "Combinatorics.VertexDiagram.sum_eq_momentFromCumulant",
+      "Combinatorics.ConnectedDecomposition.connectedSum_empty",
+      "Combinatorics.ConnectedDecomposition.sum_eq_momentFromCumulant",
       "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution",
       "SecondQuantization.Bosonic.coeff_grandCanonicalGibbsDysonSeries",
       "SecondQuantization.Bosonic.factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dysonThermalAmplitude",
@@ -260191,7 +260135,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {Label : Type u_2} [inst_2 : Fintype Label]\n  {width : Label → ℕ},\n  (∀ (a : Label), 2 ∣ width a) →\n    ∀ (legs : (q : Label) → Fin (width q) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ)\n      (g : Label → ℂ) {N : ℕ} (S : Finset (Fin N)),\n      (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n                (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                  SecondQuantization.Fermionic.annihilate legs g)).normalizeByConstantCoeff.egfCoeff\n          S.card =\n        Finpartition.momentFromCumulant\n          (Combinatorics.VertexDiagram.connectedSum fun {T} d =>\n            SecondQuantization.Fermionic.wickDiagramAmplitude legs ε β g d)\n          S",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {Label : Type u_2} [inst_2 : Fintype Label]\n  {width : Label → ℕ},\n  (∀ (a : Label), 2 ∣ width a) →\n    ∀ (legs : (q : Label) → Fin (width q) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ)\n      (g : Label → ℂ) {N : ℕ} (S : Finset (Fin N)),\n      (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n                (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                  SecondQuantization.Fermionic.annihilate legs g)).normalizeByConstantCoeff.egfCoeff\n          S.card =\n        Finpartition.momentFromCumulant\n          ((Combinatorics.VertexDiagram.connectedDecomposition fun q => Fin (width q)).connectedSum fun {T} d =>\n            SecondQuantization.Fermionic.wickDiagramAmplitude legs ε β g ↑d)\n          S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -260230,7 +260174,7 @@
       "SecondQuantization.Fermionic.factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude"
     ],
     "dependencies": [
-      "Combinatorics.VertexDiagram.sum_eq_momentFromCumulant",
+      "Combinatorics.ConnectedDecomposition.sum_eq_momentFromCumulant",
       "SecondQuantization.Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData",
       "SecondQuantization.Fermionic.sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff",
       "SecondQuantization.Fermionic.wickDiagramAmplitude_eq_prod_components"
@@ -261515,7 +261459,7 @@
       "SecondQuantization.Fermionic.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude"
     ],
     "dependencies": [
-      "Combinatorics.VertexDiagram.connectedSum_empty",
+      "Combinatorics.ConnectedDecomposition.connectedSum_empty",
       "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica",
       "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_momentFromCumulant"
     ],
