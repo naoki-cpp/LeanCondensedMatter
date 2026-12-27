@@ -1,4 +1,3 @@
-import Mathlib.LinearAlgebra.Multilinear.Basic
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import Mathlib.Tactic.Abel
@@ -24,21 +23,6 @@ private def fourMatrixBlockDefect (B C D E b c d e : Matrix (Fin 2) (Fin 2) ℂ)
   Matrix.trace ((B - b) * C * D * E) + Matrix.trace (b * (C - c) * D * E) +
     Matrix.trace (b * c * (D - d) * E) + Matrix.trace (b * c * d * (E - e))
 
-private theorem trace_four_blocks_sub (B C D E b c d e : Matrix (Fin 2) (Fin 2) ℂ) :
-    Matrix.trace (B * C * D * E) - Matrix.trace (b * c * d * e) =
-      fourMatrixBlockDefect B C D E b c d e := by
-  let F := (Matrix.traceLinearMap (Fin 2) ℂ ℂ).compMultilinearMap
-    (MultilinearMap.mkPiAlgebraFin ℂ 4 (Matrix (Fin 2) (Fin 2) ℂ))
-  have eval (x : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ) :
-      F x = Matrix.trace (x 0 * x 1 * x 2 * x 3) := by
-    change Matrix.trace (List.ofFn x).prod = _
-    simp [List.ofFn_succ, Matrix.mul_assoc]
-  have h := F.map_sub_map_piecewise ![b, c, d, e] ![B, C, D, E] Finset.univ
-  norm_num [Fin.sum_univ_four, Finset.piecewise, eval] at h
-  rw [← neg_sub, h]
-  simp only [fourMatrixBlockDefect, ← neg_sub B b, ← neg_sub C c, ← neg_sub D d, ← neg_sub E e,
-    Matrix.neg_mul, Matrix.mul_neg, Matrix.trace_neg, neg_add, neg_neg, add_assoc]
-
 /-- Difference between two ordered crossed kernels, expanded so that each
 trace contains one explicit block difference. The arguments are finite retarded,
 advanced and ordered current blocks, followed by their reference blocks. -/
@@ -61,11 +45,10 @@ theorem gaussianCrossedTraceKernel_eq_reference_add_defect (diagram : GaussianCr
     (J j : Fin 2 → (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ) (r : Fin 2 → ℝ) :
     gaussianCrossedTraceKernel diagram gR gA J r =
       gaussianCrossedTraceKernel diagram R A j r + gaussianCrossedBlockDefect diagram gR gA R A J j r := by
-  apply sub_eq_iff_eq_add'.mp
   cases diagram <;>
-    simp only [gaussianCrossedBlockDefect, gaussianCrossedTraceKernel, gaussianCrossedTraceTensor, gaussianCrossedTraceWord,
-      ← trace_four_blocks_sub, map_sub]
-  abel
+    simp only [gaussianCrossedBlockDefect, gaussianCrossedTraceKernel, gaussianCrossedTraceTensor,
+      gaussianCrossedTraceWord, fourMatrixBlockDefect, sub_mul, mul_sub, Matrix.trace_sub,
+      map_add, map_sub] <;> abel
 
 /-- The error in using the physical model's Born-Dyson Fourier blocks in place of
 the actual finite-site Green and ordered current blocks. Each traced error term

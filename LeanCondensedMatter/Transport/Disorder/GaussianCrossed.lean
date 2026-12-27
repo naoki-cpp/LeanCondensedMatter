@@ -169,8 +169,7 @@ theorem gaussianCrossedTraceTensor_conjugate [DecidableEq ι] {R σ : Type*} [Ne
   have h (A B C D : Matrix ι ι ℂ) :
       Matrix.trace ((U * A * V) * (U * B * V) * (U * C * V) * (U * D * V)) =
         Matrix.trace (A * B * C * D) := by
-    simpa only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
-      Matrix.mul_one, Matrix.mul_assoc] using
+    simpa [Matrix.mul_assoc] using
       List.map_prod_conjugate_of_cyclic Matrix.trace Matrix.trace_mul_comm U V hVU [A, B, C, D]
   ext i j : 1
   cases diagram <;> simp only [gaussianCrossedTraceTensor, gaussianCrossedTraceWord, h]
