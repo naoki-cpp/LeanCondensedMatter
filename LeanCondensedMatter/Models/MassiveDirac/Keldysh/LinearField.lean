@@ -104,17 +104,19 @@ theorem diskIntegral_affine {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ 
     (hg : DiskIntegrable P g) (hh : DiskIntegrable P h) (a b : ℂ) :
     diskIntegral P (fun x y => f x y + a • g x y + b • h x y) =
       diskIntegral P f + a • diskIntegral P g + b • diskIntegral P h := by
+  have scale {u v : ℝ} {q : ℝ → V} (z : ℂ) (hq : IntervalIntegrable q volume u v) :
+      IntervalIntegrable (fun x => z • q x) volume u v := hq.smul z
   unfold diskIntegral
   rw [← intervalIntegral.integral_smul a, ← intervalIntegral.integral_smul b,
-    ← intervalIntegral.integral_add hf.2 (hg.2.smul a),
-    ← intervalIntegral.integral_add (hf.2.add (hg.2.smul a)) (hh.2.smul b)]
+    ← intervalIntegral.integral_add hf.2 (scale a hg.2),
+    ← intervalIntegral.integral_add (hf.2.add (scale a hg.2)) (scale b hh.2)]
   apply intervalIntegral.integral_congr
   intro p hp
   dsimp only
-  rw [intervalIntegral.integral_add ((hf.1 p hp).add ((hg.1 p hp).smul a))
-      ((hh.1 p hp).smul b),
-    intervalIntegral.integral_add (hf.1 p hp) ((hg.1 p hp).smul a)]
-  simp only [Pi.smul_apply, intervalIntegral.integral_smul, smul_add,
+  rw [intervalIntegral.integral_add ((hf.1 p hp).add (scale a (hg.1 p hp)))
+      (scale b (hh.1 p hp)),
+    intervalIntegral.integral_add (hf.1 p hp) (scale a (hg.1 p hp))]
+  simp only [intervalIntegral.integral_smul, smul_add,
     smul_comm (p : ℂ) a, smul_comm (p : ℂ) b]
 
 /-- Supplied zero-field propagators G(side, px, py, E), physical currents
