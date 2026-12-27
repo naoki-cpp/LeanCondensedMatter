@@ -34,7 +34,9 @@ private theorem UV : U * V = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [U, V, Matrix.mul_apply, Fin.sum_univ_two]
 
-private theorem VU : V * U = 1 := Matrix.mul_eq_one_comm.mp UV
+private theorem VU : V * U = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [U, V, Matrix.mul_apply, Fin.sum_univ_two]
 
 private def turn : Op →L[ℂ] Op :=
   LinearMap.toContinuousLinearMap
@@ -46,7 +48,7 @@ private theorem turn_mul (A B : Op) : turn (A * B) = turn A * turn B := by
   change toOp U * (A * B) * toOp V = toOp U * A * toOp V * (toOp U * B * toOp V)
   have h : toOp V * toOp U = 1 := by rw [← map_mul, VU, map_one]
   simp only [← mul_assoc]
-  rw [mul_assoc (toOp U * A), h, mul_one]
+  rw [mul_assoc (toOp U * A) (toOp V) (toOp U), h, mul_one]
 
 private theorem turn_op (M : Matrix2) : turn (toOp M) = toOp (U * M * V) := by
   rw [map_mul, map_mul]
@@ -57,9 +59,8 @@ private theorem turn_entries (M : Matrix2) :
   rw [turn_op]
   apply congrArg (fun N : Matrix2 => toOp N)
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [U, V, Matrix.mul_apply, Fin.sum_univ_two, mul_comm (M 0 1) I,
-      mul_comm (M 1 1) I, mul_assoc, ← mul_assoc I I]
+  simp only [U, V, Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp <;> ring_nf <;> simp
 
 private theorem turn_spin :
     turn (toOp 1) = toOp 1 ∧ turn (toOp pauliX) = toOp pauliY ∧
@@ -67,7 +68,7 @@ private theorem turn_spin :
       turn raising = (-I) • raising ∧ turn lowering = I • lowering := by
   rw [turn_op, mul_one, UV]
   simp only [raising, lowering, turn_entries, ← map_neg, ← map_smul]
-  refine ⟨rfl, ?_, ?_, ?_, ?_, ?_⟩ <;> apply congrArg (fun N : Matrix2 => toOp N) <;>
+  refine ⟨trivial, ?_, ?_, ?_, ?_, ?_⟩ <;> apply congrArg (fun N : Matrix2 => toOp N) <;>
     ext i j <;> fin_cases i <;> fin_cases j <;> simp [pauliX, pauliY, pauliZ]
 
 variable (D : OnodaField) (E : ℝ)
@@ -76,7 +77,7 @@ private theorem green_turn (s : SpectralSide) (x y : ℝ) :
     D.response.green s (-y) x E = turn (D.response.green s x y E) := by
   obtain ⟨h1, hx, hy, hz, _⟩ := turn_spin
   have he : D.shift s (-y) x E = U * D.shift s x y E * V := by
-    apply toOp.injective
+    apply (toOp).injective
     rw [← turn_op]
     have hS : turn (toOp (D.selfEnergy s E)) = toOp (D.selfEnergy s E) := by
       have hZ : turn (toOp sigmaZ) = toOp sigmaZ := hz
@@ -97,7 +98,7 @@ private theorem current_half (j : Fin 2) (x y : ℝ) :
   obtain ⟨h1, hx, hy, _⟩ := turn_spin
   by_cases hj : j = 0 <;>
     simp only [response, RashbaExchange.velocityBoundedOperator, RashbaExchange.velocityOperator,
-      hj, if_true, if_false, map_smul, map_add, map_sub, map_neg, h1, hx, hy,
+      hj, ite_true, ite_false, map_smul, map_add, map_sub, map_neg, h1, hx, hy,
       neg_div, Complex.ofReal_neg] <;> module
 
 private theorem disk_quarter (P : ℝ) (f : ℝ → ℝ → Op) :
@@ -124,14 +125,15 @@ private theorem moment_map (L : Op →L[ℂ] Op) {f : ℝ → ℝ → Op}
   congr 2
   apply intervalIntegral.integral_congr
   intro p hp
+  dsimp only
   rw [map_smul, L.intervalIntegral_comp_comm (hf.1 p hp)]
 
 private theorem offdiag (X : Op) (h : turn (turn X) = -X) :
     ∃ b c : ℂ, X = b • raising + c • lowering := by
-  obtain ⟨M, rfl⟩ := toOp.surjective X
+  obtain ⟨M, rfl⟩ := (toOp).surjective X
   rw [turn_entries, turn_entries, ← map_neg] at h
-  have h0 := congrArg (fun A : Matrix2 => A 0 0) (toOp.injective h)
-  have h1 := congrArg (fun A : Matrix2 => A 1 1) (toOp.injective h)
+  have h0 := congrArg (fun A : Matrix2 => A 0 0) ((toOp).injective h)
+  have h1 := congrArg (fun A : Matrix2 => A 1 1) ((toOp).injective h)
   simp at h0 h1
   refine ⟨M 0 1, M 1 0, ?_⟩
   rw [raising, lowering, ← map_smul, ← map_smul, ← map_add]
@@ -153,8 +155,8 @@ private theorem source_form (j : Fin 2) (hf : DiskIntegrable D.cutoff (D.surface
         turn (turn (D.response.green s x y E)) := by
       rw [D.green_turn, D.green_turn]
     simp only [ContinuousLinearMap.comp_apply, surface, surfaceGreen, hg, D.current_half,
-      turn_mul, map_add, map_sub, map_zero, map_smul, smul_neg, neg_mul, mul_neg]
-    abel
+      turn_mul, map_add, map_neg, map_zero, map_smul, smul_neg, neg_mul, mul_neg,
+      zero_sub, neg_neg, ← neg_add]
   rw [he]
   unfold moment
   conv_rhs =>
@@ -183,19 +185,19 @@ private theorem pair_form {X : Op} {z : ℂ} (hz : z ^ 2 = -1) (ht : turn X = z 
   obtain ⟨_, _, _, _, hr, hl⟩ := turn_spin
   rw [h, map_add, map_smul, map_smul, hr, hl, smul_add] at he
   simp only [raising, lowering, ← map_smul, ← map_add] at he
-  have h0 := congrArg (fun A : Matrix2 => A 0 1) (toOp.injective he)
-  have h1 := congrArg (fun A : Matrix2 => A 1 0) (toOp.injective he)
+  have h0 := congrArg (fun A : Matrix2 => A 0 1) ((toOp).injective he)
+  have h1 := congrArg (fun A : Matrix2 => A 1 0) ((toOp).injective he)
   simpa [mul_comm] using And.intro h0 h1
 
 /-- The required circular reduction follows from disk symmetry alone.
 No assumption on the shape of the integrated source or kernel is needed. -/
-theorem exists_circularMoments (j : Fin 2)
-    (hf : DiskIntegrable D.cutoff (D.surface j E 0))
+theorem exists_circularMoments
+    (hf : ∀ j, DiskIntegrable D.cutoff (D.surface j E 0))
     (hg : DiskIntegrable D.cutoff (D.pair E raising))
     (hh : DiskIntegrable D.cutoff (D.pair E lowering)) :
-    ∃ b c k l : ℂ, D.CircularMoments j E b c k l := by
+    ∃ (b c : Fin 2 → ℂ) (k l : ℂ), ∀ j, D.CircularMoments j E (b j) (c j) k l := by
   obtain ⟨_, _, _, _, hr, hl⟩ := turn_spin
-  obtain ⟨b, c, h⟩ := D.source_form E j hf
+  choose b c h using fun j => D.source_form E j (hf j)
   obtain ⟨k, a, hk, _, ha⟩ := D.pair_form E (by rw [neg_sq, Complex.I_sq]) hr hg
   obtain ⟨d, l, hl', hd, _⟩ := D.pair_form E Complex.I_sq hl hh
   have ha' : a = 0 := by
@@ -206,7 +208,8 @@ theorem exists_circularMoments (j : Fin 2)
     rw [neg_mul] at hd
     apply (mul_eq_zero.mp (show I * d = 0 by linear_combination -hd / 2)).resolve_left
     exact Complex.I_ne_zero
-  exact ⟨b, c, k, l, hf, hg, hh, h, by simpa [ha'] using hk, by simpa [hd'] using hl'⟩
+  exact ⟨b, c, k, l, fun j => ⟨hf j, hg, hh, h j, by simpa [ha'] using hk,
+    by simpa [hd'] using hl'⟩⟩
 
 end
 end QuantumTheory.Models.MassiveDirac.Keldysh.OnodaField
