@@ -37,7 +37,7 @@ private theorem trace_four_blocks_sub (B C D E b c d e : Matrix (Fin 2) (Fin 2) 
   norm_num [Finset.sum_range_succ, eval] at h
   rw [← neg_sub, h]
   simp only [fourMatrixBlockDefect, ← neg_sub B b, ← neg_sub C c, ← neg_sub D d, ← neg_sub E e,
-    Matrix.neg_mul, Matrix.mul_neg, Matrix.trace_neg, neg_add]
+    Matrix.neg_mul, Matrix.mul_neg, Matrix.trace_neg, neg_add, neg_neg]
 
 /-- Difference between two ordered crossed kernels, expanded so that each
 trace contains one explicit block difference. The arguments are finite retarded,
