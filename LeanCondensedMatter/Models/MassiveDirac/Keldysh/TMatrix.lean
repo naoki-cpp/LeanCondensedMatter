@@ -34,16 +34,27 @@ local notation "toOp" => (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
 /-- Real band and disorder parameters with one retarded axial trial and the
 charge-weighted surface and spectral field self-energies. -/
 structure OnodaField where
+  /-- Fixed longitudinal momentum and parameters of the avoided crossing. -/
   slice : Onoda.Slice
+  /-- Signed carrier charge q in the current J = q v. -/
   charge : ℝ
+  /-- Impurity number per unit area. -/
   density : ℝ
+  /-- Real strength of the scalar impurity potential. -/
   strength : ℝ
+  /-- Reduced Planck constant in the physical momentum measure. -/
   hbar : ℝ
+  /-- Radius of the disk used by both the equilibrium and field equations. -/
   cutoff : ℝ
+  /-- Common spectral half-width η in E ± iη. -/
   broadening : ℝ
+  /-- Retarded identity coefficient s₀(E), including the mean scalar potential. -/
   scalar : ℝ → ℂ
+  /-- Retarded coefficient of σ_z at each energy. -/
   axial : ℝ → ℂ
+  /-- Charge-weighted local lesser coefficient U(j, E) for the RA insertion. -/
   surfaceSelfEnergy : Fin 2 → ℝ → Op
+  /-- Charge-weighted field coefficient F(side, j, E) for the same-side insertion. -/
   fieldSelfEnergy : SpectralSide → Fin 2 → ℝ → Op
 
 namespace OnodaField

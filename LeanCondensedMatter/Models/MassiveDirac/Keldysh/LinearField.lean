@@ -95,9 +95,13 @@ def DiskIntegrable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [SMul 
 J(direction, px, py) and the two local first-order self-energies U and F.
 Self-consistency and differentiability are separate conditions on these data. -/
 structure LinearField where
+  /-- Zero-field propagator indexed by spectral side, x and y momenta, then energy. -/
   green : SpectralSide → ℝ → ℝ → ℝ → Op
+  /-- Charge current in the given in-plane direction at momentum (px, py). -/
   current : Fin 2 → ℝ → ℝ → Op
+  /-- Local coefficient of the occupation derivative for source j at energy E. -/
   surfaceSelfEnergy : Fin 2 → ℝ → Op
+  /-- Retarded or advanced first-order self-energy for source j at energy E. -/
   fieldSelfEnergy : SpectralSide → Fin 2 → ℝ → Op
 
 namespace LinearField
