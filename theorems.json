@@ -53970,7 +53970,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : β → Type u_3} [inst : Fintype α] [Finite β] [inst_2 : (v : β) → Fintype (γ v)]\n  (e : α ≃ (v : β) × γ v) (f : α → ℕ),\n  (∀ (x y : α), (e x).fst = (e y).fst → f x = f y) → ∀ {d : ℕ}, (∀ (v : β), d ∣ Fintype.card (γ v)) → d ∣ ∑ x, f x",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : β → Type u_3} [inst : Fintype α] [Finite β] [inst_2 : (v : β) → Fintype (γ v)]\n  (e : (v : β) × γ v ≃ α) (f : α → ℕ),\n  (∀ (v : β) (x y : γ v), f (e ⟨v, x⟩) = f (e ⟨v, y⟩)) → ∀ {d : ℕ}, (∀ (v : β), d ∣ Fintype.card (γ v)) → d ∣ ∑ x, f x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
