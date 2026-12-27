@@ -9,20 +9,9 @@ set_option linter.style.header false
 /-!
 # Connected decomposition of finite permutations
 
-A permutation supported on a finite set decomposes uniquely into its orbit partition and one
-single-orbit permutation on every block. The cycle through any member of a block gives the same
-ambient permutation, including the identity on a singleton. The decomposition is independent of exchange
-weights. The final section applies the moment formula to the arbitrary-`ζ`
-cycle weight and a two-index kernel.
-
-Both full and connected objects are kept as permutations of the ambient index type. A connected
-object on a block is supported in that block and is a single cycle on that block. This avoids
-transporting the permutation type itself when partitions are compared, and matches the ambient
-kernel indices used by the multiplicative-weight layer.
-
-Support wrappers, block restrictions, assembly, the structural decomposition object, and round-trip
-lemmas remain implementation details. Public declarations are reserved for the semantic permutation
-sum, connected-cycle contribution, and their moment characterization.
+All permutations act directly on their finite support set. The ambient label
+type may be infinite. The orbit partition includes singleton fixed points.
+Only the full-domain corollaries require a finite ambient type.
 -/
 
 namespace Combinatorics
@@ -62,240 +51,159 @@ private theorem sameCycle_sigmaCongrRight_iff_fst_eq {ι : Type*} {β : ι → T
     rw [hpow]
     exact congrArg (Sigma.mk i) hz
 
-variable [DecidableEq α] [Fintype α]
+private theorem cycleOn_congr {β : Type*} (e : α ≃ β) (σ : Perm α) :
+    σ.IsCycleOn Set.univ ↔ (e.permCongr σ).IsCycleOn Set.univ := by
+  constructor
+  · intro h
+    refine ⟨(e.permCongr σ).bijOn (by simp), ?_⟩
+    intro x _ y _
+    obtain ⟨a, rfl⟩ := e.surjective x
+    obtain ⟨b, rfl⟩ := e.surjective y
+    exact (sameCycle_permCongr_iff e σ a b).mpr (h.2 (Set.mem_univ _) (Set.mem_univ _))
+  · intro h
+    exact ⟨σ.bijOn (by simp), fun x _ y _ =>
+      (sameCycle_permCongr_iff e σ x y).mp (h.2 (Set.mem_univ _) (Set.mem_univ _))⟩
 
-private abbrev SupportedPerm (S : Finset α) :=
-  {σ : Equiv.Perm α // σ.support ⊆ S}
+variable [DecidableEq α] {S : Finset α}
 
-private abbrev SingleOrbitPerm (S : Finset α) :=
-  {σ : Equiv.Perm α // σ.support ⊆ S ∧ σ.IsCycleOn (S : Set α) ∧ S.Nonempty}
+private abbrev SingleOrbitPerm (B : Finset α) :=
+  {σ : Perm ↥B // σ.IsCycleOn Set.univ ∧ B.Nonempty}
 
-/-- The canonical orbit partition, restricted from the owner `orbitFinpartition`. -/
-private noncomputable def orbitFinpartitionOn (S : Finset α) (σ : Equiv.Perm α) : Finpartition S := by
+private noncomputable def orbitOn (σ : Perm ↥S) : Finpartition S := by
   classical
-  exact (orbitFinpartition σ).restrict (by simp)
+  exact Finpartition.reindexUnivEquiv S (Equiv.refl ↥S) (orbitFinpartition σ)
 
-private theorem mem_part_orbitFinpartitionOn_iff (S : Finset α) (σ : Equiv.Perm α)
-    (a b : α) :
-    b ∈ (orbitFinpartitionOn S σ).part a ↔
-      a ∈ S ∧ b ∈ S ∧ σ.SameCycle a b := by
+private theorem part_eq_iff_cycle (σ : Perm ↥S) (x y : ↥S) :
+    (orbitOn σ).part x.val = (orbitOn σ).part y.val ↔ σ.SameCycle x y := by
   classical
   let P := orbitFinpartition σ
-  let Q := P.restrict (by simp : S ⊆ (univ : Finset α))
-  change b ∈ Q.part a ↔ a ∈ S ∧ b ∈ S ∧ σ.SameCycle a b
-  rw [Finpartition.mem_part_iff_exists]
-  constructor
-  · rintro ⟨B, hB, hb, ha⟩
-    change B ∈ (P.parts.image (· ∩ S)).erase ∅ at hB
-    obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp (Finset.mem_erase.mp hB).2
-    exact ⟨(Finset.mem_inter.mp ha).2, (Finset.mem_inter.mp hb).2,
-      (mem_part_orbitFinpartition_iff σ a b).1
-        (P.mem_part_iff_exists.2 ⟨C, hC, (Finset.mem_inter.mp hb).1,
-          (Finset.mem_inter.mp ha).1⟩)⟩
-  · rintro ⟨ha, hb, hs⟩
-    have haa : a ∈ P.part a ∩ S := Finset.mem_inter.mpr ⟨P.mem_part (by simp), ha⟩
-    refine ⟨P.part a ∩ S, ?_, Finset.mem_inter.mpr
-      ⟨(mem_part_orbitFinpartition_iff σ a b).2 hs, hb⟩, haa⟩
-    change P.part a ∩ S ∈ (P.parts.image (· ∩ S)).erase ∅
-    exact Finset.mem_erase.mpr ⟨Finset.nonempty_iff_ne_empty.mp ⟨a, haa⟩,
-      Finset.mem_image.mpr ⟨P.part a, P.part_mem.2 (by simp), rfl⟩⟩
+  let emb : ↥S ↪ α := ⟨Subtype.val, Subtype.val_injective⟩
+  have h (a : ↥S) : (orbitOn σ).part a.val = (P.part a).map emb :=
+    (orbitOn σ).part_eq_of_mem
+      (Finset.mem_map.mpr ⟨P.part a, P.part_mem.mpr (mem_univ a), rfl⟩)
+      (Finset.mem_map.mpr ⟨a, P.mem_part (mem_univ a), rfl⟩)
+  rw [h, h, (Finset.map_injective emb).eq_iff,
+    ← P.mem_part_iff_part_eq_part (mem_univ x) (mem_univ y)]
+  exact (mem_part_orbitFinpartition_iff σ y x).trans ⟨SameCycle.symm, SameCycle.symm⟩
 
-/-- Orbit blocks include singleton fixed points, even though their cycle has empty support. -/
-private theorem sameCycle_of_orbitBlock {S : Finset α} (σ : SupportedPerm S)
-    (B : (orbitFinpartitionOn S σ.1).parts) {x y : α} (hx : x ∈ B.1) (hy : y ∈ B.1) :
-    σ.1.SameCycle x y := by
-  have hpart := (orbitFinpartitionOn S σ.1).part_eq_of_mem B.2 hx
-  exact ((mem_part_orbitFinpartitionOn_iff S σ.1 x y).1 (hpart.symm ▸ hy)).2.2
+private theorem length_orbitOn (σ : Perm ↥S) :
+    (transpositionGenerators ↥S).wordLength σ = S.card - (orbitOn σ).parts.card := by
+  classical
+  rw [transposition_wordLength_eq_card_sub_card_orbitFinpartition, Fintype.card_coe]
+  have h := Fintype.card_congr
+    (Finpartition.reindexUnivPartsEquiv S (Equiv.refl ↥S) (orbitFinpartition σ))
+  simp only [Fintype.card_coe] at h
+  exact congrArg (S.card - ·) h
 
-private noncomputable def restrictOrbitBlockConnected {S : Finset α} (σ : SupportedPerm S)
-    (B : (orbitFinpartitionOn S σ.1).parts) : SingleOrbitPerm B.1 := by
-  let π := orbitFinpartitionOn S σ.1
-  have hB := π.nonempty_of_mem_parts B.2
-  let x := Classical.choose hB
-  have hx : x ∈ B.1 := Classical.choose_spec hB
-  have hs : (σ.1.cycleOf x).support ⊆ B.1 := by
-    intro y hy
-    rw [← π.part_eq_of_mem B.2 hx]
-    exact (mem_part_orbitFinpartitionOn_iff S σ.1 x y).2
-      ⟨π.subset B.2 hx, σ.2 (support_cycleOf_le σ.1 x hy), (mem_support_cycleOf_iff.mp hy).1⟩
-  refine ⟨σ.1.cycleOf x, hs, ⟨(σ.1.cycleOf x).bijOn (isInvariant_of_support_le hs), ?_⟩, hB⟩
-  intro y hy z hz
-  rw [(sameCycle_of_orbitBlock σ B hx hy).cycleOf_eq]
-  obtain ⟨n, hn⟩ := sameCycle_of_orbitBlock σ B hy hz
-  exact ⟨n, (cycleOf_zpow_apply_self σ.1 y n).trans hn⟩
+private noncomputable def assemble (π : Finpartition S)
+    (c : ∀ B : π.parts, SingleOrbitPerm B.1) : Perm ↥S :=
+  π.equivSigmaParts.symm.permCongr (Perm.sigmaCongrRight fun B => (c B).1)
 
-private theorem restrictOrbitBlockConnected_apply {S : Finset α} (σ : SupportedPerm S)
-    (B : (orbitFinpartitionOn S σ.1).parts) (x : B.1) :
-    (restrictOrbitBlockConnected σ B).1 x = σ.1 x :=
-  (sameCycle_of_orbitBlock σ B
-    (Classical.choose_spec ((orbitFinpartitionOn S σ.1).nonempty_of_mem_parts B.2)) x.2).cycleOf_apply
-
-private noncomputable def decomposePermutation (S : Finset α) (σ : SupportedPerm S) :
-    Σ π : Finpartition S, ∀ B : π.parts, SingleOrbitPerm B.1 :=
-  ⟨orbitFinpartitionOn S σ.1, fun B => restrictOrbitBlockConnected σ B⟩
-
-private noncomputable def connectedSubtypePerm {B : Finset α} (τ : SingleOrbitPerm B) :
-    {σ : Equiv.Perm B // σ.IsCycleOn Set.univ} :=
-  ⟨τ.1.subtypePerm_of_support_le τ.2.1, τ.2.2.1.subtypePerm⟩
-
-private noncomputable def assembleSubtypePermutation {S : Finset α} (π : Finpartition S)
-    (c : ∀ B : π.parts, SingleOrbitPerm B.1) : Equiv.Perm S :=
-  π.equivSigmaParts.symm.permCongr
-    (Equiv.Perm.sigmaCongrRight fun B => (connectedSubtypePerm (c B)).1)
-
-private noncomputable def assemblePermutation {S : Finset α} (π : Finpartition S)
-    (c : ∀ B : π.parts, SingleOrbitPerm B.1) : SupportedPerm S := by
-  let τS := assembleSubtypePermutation π c
-  refine ⟨τS.extendDomain (Equiv.refl S), ?_⟩
-  intro x hx
-  by_contra hxS
-  have hfix : τS.extendDomain (Equiv.refl S) x = x :=
-    Equiv.Perm.extendDomain_apply_not_subtype _ _ hxS
-  exact (Equiv.Perm.mem_support.mp hx) hfix
-
-private theorem assembleSubtype_sameCycle_iff {S : Finset α} (π : Finpartition S)
-    (c : ∀ B : π.parts, SingleOrbitPerm B.1) (x y : S) :
-    (assembleSubtypePermutation π c).SameCycle x y ↔
-      π.part x.1 = π.part y.1 := by
-  let d := fun B : π.parts => connectedSubtypePerm (c B)
+private theorem orbitOn_assemble (π : Finpartition S)
+    (c : ∀ B : π.parts, SingleOrbitPerm B.1) : orbitOn (assemble π c) = π := by
+  let d := fun B : π.parts => (⟨(c B).1, (c B).2.1⟩ :
+    {σ : Perm ↥B.val // σ.IsCycleOn Set.univ})
   let e := π.equivSigmaParts
-  have hcongr := sameCycle_permCongr_iff e.symm
-    (Equiv.Perm.sigmaCongrRight fun B => (d B).1) (e x) (e y)
-  have hsigma := sameCycle_sigmaCongrRight_iff_fst_eq d (e x) (e y)
-  simpa [assembleSubtypePermutation, d, e, Finpartition.equivSigmaParts] using hcongr.trans hsigma
-
-private theorem assemble_sameCycle_iff {S : Finset α} (π : Finpartition S)
-    (c : ∀ B : π.parts, SingleOrbitPerm B.1) {x y : α}
-    (hx : x ∈ S) (hy : y ∈ S) :
-    (assemblePermutation π c).1.SameCycle x y ↔ π.part x = π.part y := by
-  let xs : S := ⟨x, hx⟩
-  let ys : S := ⟨y, hy⟩
-  have hext := Equiv.Perm.sameCycle_extendDomain
-    (g := assembleSubtypePermutation π c) (f := Equiv.refl S) (x := xs) (y := ys)
-  simpa [assemblePermutation, xs, ys] using
-    hext.trans (assembleSubtype_sameCycle_iff π c xs ys)
-
-private theorem orbitFinpartitionOn_assemble {S : Finset α} (π : Finpartition S)
-    (c : ∀ B : π.parts, SingleOrbitPerm B.1) :
-    orbitFinpartitionOn S (assemblePermutation π c).1 = π := by
   refine Finpartition.eq_of_part_eq_on _ _ fun x hx => ?_
   ext y
-  rw [mem_part_orbitFinpartitionOn_iff]
   by_cases hy : y ∈ S
-  · rw [assemble_sameCycle_iff π c hx hy, π.mem_part_iff_part_eq_part hy hx]
-    simp [hx, hy, eq_comm]
-  · simp [hy, show y ∉ π.part x from fun h => hy (π.part_subset x h)]
+  · let a : ↥S := ⟨y, hy⟩
+    let b : ↥S := ⟨x, hx⟩
+    rw [(orbitOn (assemble π c)).mem_part_iff_part_eq_part hy hx, π.mem_part_iff_part_eq_part hy hx]
+    change (orbitOn (assemble π c)).part a.val = (orbitOn (assemble π c)).part b.val ↔ _
+    rw [part_eq_iff_cycle]
+    have h := sameCycle_permCongr_iff e.symm
+      (Perm.sigmaCongrRight fun B => (d B).1) (e a) (e b)
+    simpa [assemble, d, e, a, b, Finpartition.equivSigmaParts] using
+      h.trans (sameCycle_sigmaCongrRight_iff_fst_eq d (e a) (e b))
+  · exact iff_of_false (fun h => hy ((orbitOn (assemble π c)).part_subset x h))
+      (fun h => hy (π.part_subset x h))
 
-private theorem assemblePermutation_apply_mem {S : Finset α} (π : Finpartition S)
-    (c : ∀ B : π.parts, SingleOrbitPerm B.1) {x : α} (hx : x ∈ S) :
-    (assemblePermutation π c).1 x =
-      (c ⟨π.part x, π.part_mem.2 hx⟩).1 x := by
-  change (assembleSubtypePermutation π c).extendDomain (Equiv.refl S) x = _
-  rw [Equiv.Perm.extendDomain_apply_subtype _ _ hx]
-  rfl
+private theorem assemble_apply (π : Finpartition S)
+    (c : ∀ B : π.parts, SingleOrbitPerm B.1) (B : π.parts) (x : ↥B.val) :
+    assemble π c (π.equivSigmaParts.symm ⟨B, x⟩) =
+      π.equivSigmaParts.symm ⟨B, (c B).1 x⟩ := by
+  simp only [assemble, Equiv.permCongr_apply, Equiv.symm_symm, Equiv.apply_symm_apply,
+    Equiv.sigmaCongrRight_apply]
 
-private theorem assemble_decompose {S : Finset α} (σ : SupportedPerm S) :
-    assemblePermutation (decomposePermutation S σ).1 (decomposePermutation S σ).2 = σ := by
-  apply Subtype.ext
-  apply Equiv.ext
-  intro x
-  by_cases hx : x ∈ S
-  · rw [assemblePermutation_apply_mem _ _ hx]
-    exact restrictOrbitBlockConnected_apply σ _ ⟨x, (decomposePermutation S σ).1.mem_part hx⟩
-  · rw [Equiv.Perm.notMem_support.mp (notMem_mono σ.2 hx)]
-    simp [assemblePermutation, Equiv.Perm.extendDomain_apply_not_subtype, hx]
+/-- A permutation preserving each fiber acts by a permutation on every fiber. -/
+private theorem split_perm {ι : Type*} {β : ι → Type*} [∀ i, Fintype (β i)]
+    (τ : Perm (Σ i, β i)) (h : ∀ x y, τ.SameCycle x y ↔ x.1 = y.1) :
+    ∃ c : ∀ i, {σ : Perm (β i) // σ.IsCycleOn Set.univ},
+      Perm.sigmaCongrRight (fun i => (c i).1) = τ := by
+  classical
+  have hex (i : ι) (x : β i) : ∃ y : β i, τ ⟨i, x⟩ = ⟨i, y⟩ := by
+    have he : (τ ⟨i, x⟩).1 = i :=
+      ((h ⟨i, x⟩ (τ ⟨i, x⟩)).mp ⟨1, by simp⟩).symm
+    generalize τ ⟨i, x⟩ = t at he ⊢
+    obtain ⟨j, y⟩ := t
+    change j = i at he
+    subst j
+    exact ⟨y, rfl⟩
+  choose f hf using hex
+  have hinj (i : ι) : Function.Injective (f i) := by
+    intro x y hxy
+    have hh := τ.injective ((hf i x).trans ((congrArg (Sigma.mk i) hxy).trans (hf i y).symm))
+    exact eq_of_heq (Sigma.mk.inj_iff.mp hh).2
+  let g := fun i => Equiv.ofBijective (f i)
+    ((Fintype.bijective_iff_injective_and_card _).2 ⟨hinj i, rfl⟩)
+  have hg : Perm.sigmaCongrRight g = τ := by
+    apply Equiv.ext
+    rintro ⟨i, x⟩
+    exact (hf i x).symm
+  refine ⟨fun i => ⟨g i, (g i).bijOn (by simp), ?_⟩, hg⟩
+  intro x _ y _
+  obtain ⟨z, hz⟩ := (h ⟨i, x⟩ ⟨i, y⟩).mpr rfl
+  rw [← hg, ← show Perm.sigmaCongrRight (g ^ z) = (Perm.sigmaCongrRight g) ^ z from
+    by simpa using map_zpow (Perm.sigmaCongrRightHom β) g z] at hz
+  change (⟨i, (g i ^ z) x⟩ : Σ i, β i) = ⟨i, y⟩ at hz
+  exact ⟨z, eq_of_heq (Sigma.mk.inj_iff.mp hz).2⟩
 
-private theorem decompose_assemble {S : Finset α} (π : Finpartition S)
-    (c : ∀ B : π.parts, SingleOrbitPerm B.1) :
-    decomposePermutation S (assemblePermutation π c) = ⟨π, c⟩ := by
-  let P := orbitFinpartitionOn S (assemblePermutation π c).1
-  have hπ : P = π := orbitFinpartitionOn_assemble π c
-  unfold decomposePermutation
-  apply Finpartition.partFamily_sigma_eq_of_eq P π hπ
-  intro B hB hB'
-  apply Subtype.ext
-  apply Equiv.ext
-  intro x
-  by_cases hx : x ∈ B
-  · refine (restrictOrbitBlockConnected_apply (assemblePermutation π c) ⟨B, hB⟩ ⟨x, hx⟩).trans ?_
-    change (assemblePermutation π c).1 x = (c ⟨B, hB'⟩).1 x
-    have hxS : x ∈ S := π.subset hB' hx
-    rw [assemblePermutation_apply_mem π c hxS]
-    have hpart : ⟨π.part x, π.part_mem.2 hxS⟩ = (⟨B, hB'⟩ : π.parts) :=
-      Subtype.ext (π.part_eq_of_mem hB' hx)
-    cases hpart
-    rfl
-  · exact (notMem_support.mp (notMem_mono
-      (restrictOrbitBlockConnected (assemblePermutation π c) ⟨B, hB⟩).2.1 hx)).trans
-      (notMem_support.mp (notMem_mono (c ⟨B, hB'⟩).2.1 hx)).symm
+private noncomputable def assemblyEquiv (S : Finset α) :
+    (Σ π : Finpartition S, ∀ B : π.parts, SingleOrbitPerm B.1) ≃ Perm ↥S := by
+  refine Equiv.ofBijective (fun t => assemble t.1 t.2) ⟨?_, ?_⟩
+  · rintro ⟨π, c⟩ ⟨ρ, d⟩ (h : assemble π c = assemble ρ d)
+    have hp : π = ρ := by rw [← orbitOn_assemble π c, h, orbitOn_assemble]
+    subst ρ
+    apply congrArg (Sigma.mk π)
+    funext B
+    apply Subtype.ext
+    apply Equiv.ext
+    intro x
+    have ha := congrArg (fun σ : Perm ↥S => σ (π.equivSigmaParts.symm ⟨B, x⟩)) h
+    rw [assemble_apply, assemble_apply] at ha
+    exact eq_of_heq (Sigma.mk.inj_iff.mp (π.equivSigmaParts.symm.injective ha)).2
+  · intro σ
+    let π := orbitOn σ
+    let e := π.equivSigmaParts
+    have h (x y : Σ B : π.parts, ↥B.val) :
+        (e.permCongr σ).SameCycle x y ↔ x.1 = y.1 := by
+      obtain ⟨a, rfl⟩ := e.surjective x
+      obtain ⟨b, rfl⟩ := e.surjective y
+      rw [sameCycle_permCongr_iff, ← part_eq_iff_cycle]
+      exact ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩
+    obtain ⟨c, hc⟩ := split_perm _ h
+    refine ⟨⟨π, fun B => ⟨(c B).1, (c B).2, π.nonempty_of_mem_parts B.2⟩⟩, ?_⟩
+    change e.symm.permCongr (Perm.sigmaCongrRight fun B => (c B).1) = σ
+    rw [hc]
+    apply Equiv.ext
+    intro x
+    simp [Equiv.permCongr_apply]
 
 private noncomputable def permutationConnectedDecomposition
-    (α : Type*) [DecidableEq α] [Fintype α] : ConnectedDecomposition α where
-  Object := SupportedPerm
+    (α : Type*) [DecidableEq α] : ConnectedDecomposition α where
+  Object S := Perm ↥S
   ConnectedObject := SingleOrbitPerm
   fintypeConnectedObject := fun _ => Fintype.ofFinite _
-  connectedObject_empty := ⟨fun σ => by simpa using σ.2.2.2⟩
-  decompose := fun S =>
-    { toFun := decomposePermutation S
-      invFun := fun x => assemblePermutation x.1 x.2
-      left_inv := assemble_decompose
-      right_inv := fun x => decompose_assemble x.1 x.2 }
+  connectedObject_empty := ⟨fun σ => by simpa using σ.2.2⟩
+  decompose S := (assemblyEquiv S).symm
 
-/-! ## Arbitrary-ζ multiplicative permutation weight -/
+attribute [local instance] ConnectedDecomposition.fintypeConnectedObject
 
-private theorem orbitBlock_inter_card_sub_one_eq {S : Finset α} (σ : SupportedPerm S)
-    (B : (orbitFinpartition σ.1).parts) :
-    (B.1 ∩ S).card - 1 = B.1.card - 1 := by
-  by_cases hsub : B.1 ⊆ S
-  · rw [Finset.inter_eq_left.mpr hsub]
-  obtain ⟨x, hxB, hxS⟩ := Finset.not_subset.mp hsub
-  have hpart := (orbitFinpartition σ.1).part_eq_of_mem B.2 hxB
-  have hsingle : B.1 = {x} := by
-    ext y
-    rw [Finset.mem_singleton]
-    refine ⟨fun hy => ?_, fun h => h.symm ▸ hxB⟩
-    have hsame := (mem_part_orbitFinpartition_iff σ.1 x y).mp (hpart.symm ▸ hy)
-    exact (hsame.eq_of_left (notMem_support.mp (notMem_mono σ.2 hxS))).symm
-  simp [hsingle, hxS]
-
-private theorem supported_wordLength_eq_sum_orbitFinpartitionOn {S : Finset α}
-    (σ : SupportedPerm S) :
-    (transpositionGenerators α).wordLength σ.1 =
-      ∑ B ∈ (orbitFinpartitionOn S σ.1).parts, (B.card - 1) := by
-  classical
-  let P := orbitFinpartition σ.1
-  have hsub : S ⊆ (univ : Finset α) := by simp
-  calc
-    (transpositionGenerators α).wordLength σ.1 = ∑ B ∈ P.parts, (B.card - 1) := by
-      simpa [P] using transposition_wordLength_eq_sum_orbitFinpartition σ.1
-    _ = ∑ B ∈ P.parts, ((B ∩ S).card - 1) := by
-      apply Finset.sum_congr rfl
-      intro B hB
-      exact (orbitBlock_inter_card_sub_one_eq σ ⟨B, hB⟩).symm
-    _ = ∑ B ∈ (P.restrict hsub).parts, (B.card - 1) := by
-      symm
-      exact P.sum_restrict hsub (fun B => B.card - 1) (by simp)
-    _ = ∑ B ∈ (orbitFinpartitionOn S σ.1).parts, (B.card - 1) := by
-      rfl
-
-private theorem kernelProduct_eq_prod_orbitBlocks {R : Type*} [CommMonoid R]
-    (K : α → α → R) {S : Finset α} (σ : SupportedPerm S) :
-    (∏ i : S, K i (σ.1 i)) =
-      ∏ B : (orbitFinpartitionOn S σ.1).parts,
-        ∏ i : (B : Finset α), K i ((restrictOrbitBlockConnected σ B).1 i) := by
-  classical
-  simpa [Fintype.prod_sigma, Finpartition.equivSigmaParts, restrictOrbitBlockConnected_apply] using
-    (Equiv.prod_comp (orbitFinpartitionOn S σ.1).equivSigmaParts.symm
-      (fun i : S => K i (σ.1 i))).symm
-
-attribute [local instance] ConnectedDecomposition.fintypeObject
-  ConnectedDecomposition.fintypeConnectedObject
-
-/-- The arbitrary-`ζ` permutation sum on a finite support set. -/
+/-- Exchange-weighted sum over permutations of a finite set of labels. -/
 noncomputable def permutationSum {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) (S : Finset α) : R :=
-  ∑ σ : (permutationConnectedDecomposition α).Object S,
-    ζ ^ (transpositionGenerators α).wordLength σ.1 * ∏ i : S, K i (σ.1 i)
+  ∑ σ : Perm ↥S, ζ ^ (transpositionGenerators ↥S).wordLength σ * ∏ i : S, K i (σ i)
 
 /-- Total weight of the single-orbit permutations on a finite support set.
 There is no cycle on empty support. -/
@@ -319,6 +227,45 @@ theorem singleCycleContribution_factor_exchangeWeight
     ζ ^ (S.card - 1) * (1 ^ (S.card - 1) * _)
   simp
 
+/-- The arbitrary-ζ permutation sum is the moment of the single-cycle weights. -/
+theorem permutationSum_eq_momentFromCumulant {R : Type*} [CommSemiring R]
+    (ζ : R) (K : α → α → R) (S : Finset α) :
+    permutationSum ζ K S =
+      Finpartition.momentFromCumulant (singleCycleContribution ζ K) S := by
+  classical
+  refine @ConnectedDecomposition.sum_eq_momentFromCumulant _ _ _ _
+    (permutationConnectedDecomposition α) S (inferInstance : Fintype (Perm ↥S))
+    (fun σ => ζ ^ (transpositionGenerators ↥S).wordLength σ * ∏ i : S, K i (σ i))
+    (fun {T} σ => ζ ^ (T.card - 1) * ∏ i : T, K i (σ.1 i)) ?_
+  intro σ
+  change ζ ^ (transpositionGenerators ↥S).wordLength σ * (∏ i : S, K i (σ i)) =
+    ∏ B : ((assemblyEquiv S).symm σ).1.parts,
+      (ζ ^ (B.val.card - 1) * ∏ i : ↥B.val, K i ((((assemblyEquiv S).symm σ).2 B).1 i))
+  obtain ⟨⟨π, c⟩, rfl⟩ := (assemblyEquiv S).surjective σ
+  rw [Equiv.symm_apply_apply, Finset.prod_mul_distrib]
+  change ζ ^ (transpositionGenerators ↥S).wordLength (assemble π c) *
+    (∏ i : S, K i (assemble π c i)) = _
+  apply congrArg₂ (· * ·)
+  · rw [length_orbitOn, orbitOn_assemble, Finset.prod_coe_sort π.parts
+      (fun B : Finset α => ζ ^ (B.card - 1)), ← Finset.prod_pow_eq_pow_sum,
+      Finset.sum_tsub_distrib π.parts (f := fun B => B.card) (g := fun _ => 1)
+        (fun B hB => Finset.one_le_card.mpr (π.nonempty_of_mem_parts hB)), π.sum_card_parts]
+    simp
+  · rw [← Equiv.prod_comp π.equivSigmaParts.symm (fun i : ↥S => K i (assemble π c i)),
+      Fintype.prod_sigma]
+    apply Finset.prod_congr rfl
+    intro B _
+    apply Finset.prod_congr rfl
+    intro i _
+    rw [assemble_apply]
+    rfl
+
+variable [Fintype α]
+
+private noncomputable def univLabels (α : Type*) [Fintype α] :
+    α ≃ ↥(univ : Finset α) :=
+  (Equiv.subtypeUnivEquiv (fun x : α => mem_univ x)).symm
+
 /-- Finiteness of full-cycle permutations used by the semantic connected endpoint. -/
 noncomputable local instance fullCycleFintype :
     Fintype {σ : Equiv.Perm α // σ.IsCycleOn (Set.univ : Set α)} :=
@@ -332,55 +279,50 @@ theorem singleCycleContribution_univ_eq_sum_isCycleOn [Nonempty α]
       ∑ σ : {σ : Equiv.Perm α // σ.IsCycleOn (Set.univ : Set α)},
         ζ ^ ((univ : Finset α).card - 1) * ∏ i : α, K i (σ.1 i) := by
   classical
-  let : Fintype (SingleOrbitPerm (univ : Finset α)) := Fintype.ofFinite _
-  rw [singleCycleContribution]
-  change
-    (∑ d : SingleOrbitPerm (univ : Finset α),
-      ζ ^ ((univ : Finset α).card - 1) *
-        ∏ i : (univ : Finset α), K i (d.1 i)) = _
-  let e : {σ : Equiv.Perm α // σ.IsCycleOn (Set.univ : Set α)} ≃
-      SingleOrbitPerm (univ : Finset α) := Equiv.subtypeEquivRight fun _ => by simp
+  let e := univLabels α
+  let f : {σ : Perm α // σ.IsCycleOn Set.univ} ≃ SingleOrbitPerm (univ : Finset α) :=
+    Equiv.subtypeEquiv e.permCongr fun σ => by
+      rw [and_iff_left (Finset.univ_nonempty : (univ : Finset α).Nonempty)]
+      exact cycleOn_congr e σ
   symm
-  refine Fintype.sum_equiv e _ _ ?_
+  unfold singleCycleContribution
+  refine Fintype.sum_equiv f _ _ ?_
   intro σ
-  simp [e]
+  apply congrArg (ζ ^ ((univ : Finset α).card - 1) * ·)
+  refine Fintype.prod_equiv e _ _ ?_
+  intro i
+  change K i (σ.1 i) = K i ((e.permCongr σ.1) (e i))
+  rw [Equiv.permCongr_apply, Equiv.symm_apply_apply]
+  rfl
 
-/-- The arbitrary-`ζ` permutation sum is the moment transform of the single-cycle contribution. -/
-theorem permutationSum_eq_momentFromCumulant {R : Type*} [CommSemiring R]
-    (ζ : R) (K : α → α → R) (S : Finset α) :
-    permutationSum ζ K S =
-      Finpartition.momentFromCumulant (singleCycleContribution ζ K) S := by
-  refine (permutationConnectedDecomposition α).sum_eq_momentFromCumulant S
-    (fun σ => ζ ^ (transpositionGenerators α).wordLength σ.1 * ∏ i : S, K i (σ.1 i))
-    (fun {T} σ => ζ ^ (T.card - 1) * ∏ i : T, K i (σ.1 i)) ?_
-  intro σ
-  change ζ ^ (transpositionGenerators α).wordLength σ.1 * (∏ i : S, K i (σ.1 i)) =
-    ∏ B : (orbitFinpartitionOn S σ.1).parts,
-      (ζ ^ ((B : Finset α).card - 1) *
-        ∏ i : (B : Finset α), K i ((restrictOrbitBlockConnected σ B).1 i))
-  rw [Finset.prod_mul_distrib, ← kernelProduct_eq_prod_orbitBlocks K σ,
-    supported_wordLength_eq_sum_orbitFinpartitionOn σ, ← Finset.prod_pow_eq_pow_sum,
-    Finset.prod_coe_sort (orbitFinpartitionOn S σ.1).parts
-      (fun B : Finset α => ζ ^ (B.card - 1))]
-
-/-- On the full finite index type, the connected-decomposition backend is the usual direct sum over
-all permutations with weight `ζ ^ wordLength`. This is the bridge consumed by the perfect-pairing
-reduction; it is not a second backend. -/
+/-- On a finite domain the support-indexed sum recovers the ordinary permutation sum. -/
 theorem permutationSum_univ_eq_sum_perm {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) :
     permutationSum ζ K univ =
       ∑ σ : Equiv.Perm α, ζ ^ (transpositionGenerators α).wordLength σ * ∏ i : α, K i (σ i) := by
   classical
-  let : Fintype ((permutationConnectedDecomposition α).Object (univ : Finset α)) :=
-    (permutationConnectedDecomposition α).fintypeObject univ
-  rw [permutationSum]
-  let e : Equiv.Perm α ≃ (permutationConnectedDecomposition α).Object (univ : Finset α) :=
-    (Equiv.subtypeUnivEquiv fun _ => by simp).symm
+  let e := univLabels α
   symm
-  refine Fintype.sum_equiv e _ _ ?_
+  unfold permutationSum
+  refine Fintype.sum_equiv e.permCongr _ _ ?_
   intro σ
-  change ζ ^ (transpositionGenerators α).wordLength σ * (∏ i : α, K i (σ i)) =
-    ζ ^ (transpositionGenerators α).wordLength σ * ∏ i : (univ : Finset α), K i (σ i)
-  rw [Finset.prod_coe_sort (univ : Finset α) (fun i : α => K i (σ i))]
+  have hp : orbitOn (e.permCongr σ) = orbitFinpartition σ := by
+    refine Finpartition.eq_of_part_eq_on _ _ fun x _ => ?_
+    ext y
+    rw [Finpartition.mem_part_iff_part_eq_part _ (mem_univ y) (mem_univ x),
+      Finpartition.mem_part_iff_part_eq_part _ (mem_univ y) (mem_univ x)]
+    change (orbitOn (e.permCongr σ)).part (e y).val =
+      (orbitOn (e.permCongr σ)).part (e x).val ↔ _
+    rw [part_eq_iff_cycle, sameCycle_permCongr_iff,
+      ← (orbitFinpartition σ).mem_part_iff_part_eq_part (mem_univ y) (mem_univ x),
+      mem_part_orbitFinpartition_iff]
+    exact ⟨SameCycle.symm, SameCycle.symm⟩
+  rw [length_orbitOn, hp, Finset.card_univ, transposition_wordLength_eq_card_sub_card_orbitFinpartition]
+  apply congrArg (_ * ·)
+  refine Fintype.prod_equiv e _ _ ?_
+  intro i
+  change K i (σ i) = K i ((e.permCongr σ) (e i))
+  rw [Equiv.permCongr_apply, Equiv.symm_apply_apply]
+  rfl
 
 end Combinatorics
