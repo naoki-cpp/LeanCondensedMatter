@@ -87,16 +87,9 @@ theorem mixedSupportLegEquiv_inversions_mod_two
   let e := orderedVacuumMixedPositionEquiv (r := r)
     (σ ∘ fun i : Fin S.card => ((S.orderIsoOfFin rfl) i).1)
   refine Fintype.dvd_sum_equiv_sigma_of_dvd_card
-    (e.symm.trans (ofLex : Lex (Σ _ : Fin S.card, Fin (2 * r)) ≃ (Σ _ : Fin S.card, Fin (2 * r))))
+    ((toLex : (Σ _ : Fin S.card, Fin (2 * r)) ≃ Lex (Σ _ : Fin S.card, Fin (2 * r))).trans e)
     _ ?_ (fun _ => by simpa only [Fintype.card_fin] using dvd_mul_right 2 r)
-  intro x y h
-  obtain ⟨⟨w, k⟩, rfl⟩ := e.surjective x
-  obtain ⟨⟨w', l⟩, rfl⟩ := e.surjective y
-  change (ofLex (e.symm (e (toLex ⟨w, k⟩)))).1 =
-    (ofLex (e.symm (e (toLex ⟨w', l⟩)))).1 at h
-  rw [e.symm_apply_apply, e.symm_apply_apply] at h
-  change w = w' at h
-  subst w'
+  intro w k l
   let v := ((S.orderIsoOfFin rfl).toEquiv w).1
   let atomic := timeOrderedLegEquiv (r := r) externalTime σ
   let a := atomic (split (Sum.inl i))

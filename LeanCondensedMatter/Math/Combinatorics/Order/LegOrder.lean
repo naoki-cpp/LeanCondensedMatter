@@ -420,12 +420,11 @@ theorem legOrderPerm_sign_of_even_blocks
       if a.val < b.val ∧ time (owner a) < time (owner b) then 1 else 0 := by
     simp_rw [hcmp]
     refine Finset.dvd_sum fun a _ => ?_
-    refine Fintype.dvd_sum_equiv_sigma_of_dvd_card (Equiv.sigmaFiberEquiv owner).symm
+    refine Fintype.dvd_sum_equiv_sigma_of_dvd_card (Equiv.sigmaFiberEquiv owner)
       (fun b => if owner a < owner b ∧ time (owner a) < time (owner b) then 1 else 0)
       ?_ hcard
-    intro b c h
-    change owner b = owner c at h
-    rw [h]
+    exact fun _ b c => congrArg (fun v => if owner a < v ∧ time (owner a) < time v then 1 else 0)
+      (b.property.trans c.property.symm)
   rw [legOrderPerm_sign]
   change (-1 : ℤˣ) ^ (∑ a : Fin (2 * E), ∑ b : Fin (2 * E),
     if a.val < b.val ∧ time (owner a) < time (owner b) then 1 else 0) = _

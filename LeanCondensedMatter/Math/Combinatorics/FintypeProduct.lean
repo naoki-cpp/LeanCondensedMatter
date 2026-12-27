@@ -21,19 +21,19 @@ namespace Fintype
 fiber cardinalities. Empty fibers are allowed. -/
 theorem dvd_sum_equiv_sigma_of_dvd_card {α β : Type*} {γ : β → Type*}
     [Fintype α] [Finite β] [∀ v, Fintype (γ v)]
-    (e : α ≃ Σ v : β, γ v) (f : α → ℕ)
-    (hconst : ∀ x y, (e x).1 = (e y).1 → f x = f y)
+    (e : (Σ v : β, γ v) ≃ α) (f : α → ℕ)
+    (hconst : ∀ v (x y : γ v), f (e ⟨v, x⟩) = f (e ⟨v, y⟩))
     {d : ℕ} (hcard : ∀ v, d ∣ card (γ v)) :
     d ∣ ∑ x : α, f x := by
   classical
   letI : Fintype β := Fintype.ofFinite β
-  rw [← Equiv.sum_comp e.symm, Fintype.sum_sigma]
+  rw [← Equiv.sum_comp e, Fintype.sum_sigma]
   refine Finset.dvd_sum fun v _ => ?_
   by_cases h : Nonempty (γ v)
   · let q := Classical.choice h
-    have hsum : (∑ j : γ v, f (e.symm ⟨v, j⟩)) =
-        ∑ _ : γ v, f (e.symm ⟨v, q⟩) :=
-      Finset.sum_congr rfl fun j _ => hconst _ _ (by simp)
+    have hsum : (∑ j : γ v, f (e ⟨v, j⟩)) =
+        ∑ _ : γ v, f (e ⟨v, q⟩) :=
+      Finset.sum_congr rfl fun j _ => hconst v j q
     rw [hsum]
     simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     exact dvd_mul_of_dvd_left (hcard v) _

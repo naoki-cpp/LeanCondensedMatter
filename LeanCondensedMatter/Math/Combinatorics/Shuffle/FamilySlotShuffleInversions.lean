@@ -201,11 +201,7 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card
       Nat.ModEq n (∑ p, f p) (∑ p, f (e i (.inl p))) := by
     rw [← Equiv.sum_comp (e i) f, Fintype.sum_sum_type]
     have hd : n ∣ ∑ x : Σ v : V i, L i v, f (e i (.inr x)) := by
-      refine Fintype.dvd_sum_equiv_sigma_of_dvd_card (Equiv.refl _) _ ?_ (hcard i)
-      rintro ⟨v, p⟩ ⟨w, r⟩ h
-      change v = w at h
-      subst w
-      exact hf v p r
+      exact Fintype.dvd_sum_equiv_sigma_of_dvd_card (Equiv.refl _) _ hf (hcard i)
     unfold Nat.ModEq
     rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hd, add_zero, Nat.mod_mod]
   apply σ.orderedBlockInversionCount_modEq τ order

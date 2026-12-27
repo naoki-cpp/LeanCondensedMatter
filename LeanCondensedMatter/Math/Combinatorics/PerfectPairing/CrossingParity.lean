@@ -242,9 +242,10 @@ theorem PairingOn.symmetrizedComponentCrossingCount_mod_two_eq_zero_of_even_fibe
     e endpointEquiv position hposition B C hBC]
   apply Nat.mod_eq_zero_of_dvd
   refine Finset.dvd_sum fun p _ => ?_
-  exact Fintype.dvd_sum_equiv_sigma_of_dvd_card fiber
+  exact Fintype.dvd_sum_equiv_sigma_of_dvd_card fiber.symm
     (fun q => if position C q < position B p then 1 else 0)
-    (fun q r h => if_congr (huniform p q r h) rfl rfl) hcard
+    (fun v q r => if_congr
+      (huniform p (fiber.symm ⟨v, q⟩) (fiber.symm ⟨v, r⟩) (by simp)) rfl rfl) hcard
 
 /-- The crossing count is the double sum of the oriented component crossing counts. -/
 theorem PairingOn.crossingCount_eq_sum_orientedComponentCrossingCount [Fintype ι] (pairing : PairingOn α)

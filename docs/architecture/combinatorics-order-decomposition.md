@@ -220,6 +220,8 @@ summability, KMS rotation, and trace hypotheses remain with their respective the
 `Combinatorics.FintypeProduct` owns finite-product reindexing and counting.
 `Fintype.dvd_sum_equiv_sigma_of_dvd_card` derives divisibility of a fiber-constant sum from
 a common divisor of the dependent fiber cardinalities, including empty fibers.
+The equivalence enumerates the summation domain from the dependent sum. Constancy compares
+two local indices at a single base point, so callers can use their block coordinates directly.
 `PerfectPairing.CrossingParity` combines this counting law with the generic endpoint-inversion
 formula: constant comparison order over an even-sized fiber makes cross-component geometric
 crossing parity vanish. Quartic and TwoPoint supply their own fiber coordinates and uniform-order
