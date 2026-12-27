@@ -260,7 +260,8 @@ theorem heisenbergEvolve_eq_smul_of_lie
   change _ = Complex.exp ((τ : ℂ) * (q : ℂ)) * matrixCoeff A m n
   by_cases hmn : matrixCoeff A m n = 0
   · simp [hmn]
-  · rw [Complex.ofReal_mul, Complex.ofReal_sub, hs m n hmn, add_sub_cancel_left]
+  · have he : (energy m : ℂ) = (energy n : ℂ) + q := hs m n hmn
+    rw [Complex.ofReal_mul, Complex.ofReal_sub, he, add_sub_cancel_left]
 
 /-- A fixed real support shift intertwines the operator with diagonal evolution, with the
 corresponding scalar exponential. -/

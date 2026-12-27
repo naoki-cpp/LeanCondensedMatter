@@ -133,7 +133,7 @@ theorem hasDerivAt_expConj (K A : B) (t : ℝ) :
   unfold expConj
   apply (((hasDerivAt_exp_smul_const K t).mul_const A).mul
     (hasDerivAt_exp_smul_const' (-K) t)).congr_deriv
-  simp only [mul_assoc, neg_mul, mul_neg, mul_sub, sub_mul, sub_eq_add_neg]
+  simp only [mul_assoc, neg_mul, mul_neg, mul_add, add_mul, sub_eq_add_neg]
 
 /-- The Heisenberg equation for a bounded generator. -/
 theorem hasDerivAt_expConj_commutator (K A : B) (t : ℝ) :
