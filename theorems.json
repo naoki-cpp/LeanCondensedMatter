@@ -33326,8 +33326,12 @@
       "ContinuousLinearMap.IsTraceClass.hasSum_eigenvalues_realTrace",
       "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_eigenvector",
       "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
+      "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
       "QuantumTheory.DensityOperator.hasSum_real_expectation",
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top",
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal",
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_toReal_eq_tsum",
       "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.entropyOp_isCompact",
       "QuantumTheory.hasSum_negMulLog_eigenvalues",
@@ -33335,7 +33339,12 @@
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top",
       "QuantumTheory.isPureDensity_iff_purity_eq_one",
       "QuantumTheory.measurementExpectation_eq_real_expectation",
-      "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
+      "QuantumTheory.purity_le_one",
+      "QuantumTheory.purity_pos",
+      "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace",
+      "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
+      "QuantumTheory.vonNeumannEntropy_ne_top_and_toReal_eq_tsum",
+      "_private.LeanCondensedMatter.QuantumTheory.Entropy.0.QuantumTheory.vonNeumannEntropy_eq_ofReal_tsum"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsHilbertSchmidt.isCompact",
@@ -33348,8 +33357,12 @@
       "ContinuousLinearMap.IsTraceClass.hasSum_eigenvalues_realTrace",
       "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_eigenvector",
       "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
+      "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
       "QuantumTheory.DensityOperator.hasSum_real_expectation",
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top",
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal",
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_toReal_eq_tsum",
       "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.entropyOp_isCompact",
       "QuantumTheory.hasSum_negMulLog_eigenvalues",
@@ -33357,9 +33370,14 @@
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top",
       "QuantumTheory.isPureDensity_iff_purity_eq_one",
       "QuantumTheory.measurementExpectation_eq_real_expectation",
-      "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
+      "QuantumTheory.purity_le_one",
+      "QuantumTheory.purity_pos",
+      "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace",
+      "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
+      "QuantumTheory.vonNeumannEntropy_ne_top_and_toReal_eq_tsum",
+      "_private.LeanCondensedMatter.QuantumTheory.Entropy.0.QuantumTheory.vonNeumannEntropy_eq_ofReal_tsum"
     ],
-    "compiledConsumerCount": 14,
+    "compiledConsumerCount": 23,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -35324,7 +35342,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : IsCompactOperator ⇑T) (a : T.EigenvectorIndex),\n  ↑T (ContinuousLinearMap.eigenvectorFamily hT a) = ↑↑a.fst • ContinuousLinearMap.eigenvectorFamily hT a",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : IsCompactOperator ⇑T) (a : ContinuousLinearMap.EigenvectorIndex hT),\n  ↑T (ContinuousLinearMap.eigenvectorFamily hT a) = ↑↑a.fst • ContinuousLinearMap.eigenvectorFamily hT a",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -36390,7 +36408,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] {T : H →L[ℂ] H},\n  T.IsPositive → ∀ (a : T.EigenvectorIndex), 0 ≤ ↑a.fst",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] {T : H →L[ℂ] H}\n  (hT : IsCompactOperator ⇑T), T.IsPositive → ∀ (a : ContinuousLinearMap.EigenvectorIndex hT), 0 ≤ ↑a.fst",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -36410,11 +36428,19 @@
     "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.EigenvectorFamily",
     "hypotheses": [
       {
+        "usedByType": true,
+        "usedByProof": false,
+        "physicalAnnotation": null,
+        "name": "hT",
+        "index": 4,
+        "implicit": false
+      },
+      {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hpos",
-        "index": 4,
+        "index": 5,
         "implicit": false
       }
     ],
@@ -36688,7 +36714,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H},\n  IsCompactOperator ⇑T →\n    IsSelfAdjoint T →\n      ∀ {S : H →L[ℂ] H} (hS : IsSelfAdjoint S) (f : ℝ → ℝ),\n        f 0 = 0 →\n          (∀ (v : H) (c : ℝ), ↑T v = ↑c • v → S v = ↑(f c) • v) →\n            ∃ u b, ∀ (c : ℝ), HasSum (fun i => S.diagonalExpectationValue hS (b i)) c ↔ HasSum (fun a => f ↑a.fst) c",
+    "statement": "∀ {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hcompact : IsCompactOperator ⇑T),\n  IsSelfAdjoint T →\n    ∀ {S : H →L[ℂ] H} (hS : IsSelfAdjoint S) (f : ℝ → ℝ),\n      f 0 = 0 →\n        (∀ (v : H) (c : ℝ), ↑T v = ↑c • v → S v = ↑(f c) • v) →\n          ∃ u b, ∀ (c : ℝ), HasSum (fun i => S.diagonalExpectationValue hS (b i)) c ↔ HasSum (fun a => f ↑a.fst) c",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -36716,7 +36742,7 @@
         "implicit": true
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcompact",
@@ -36795,7 +36821,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : IsCompactOperator ⇑T),\n  (↑T).IsSymmetric →\n    ∃ u b j,\n      Function.Injective j ∧\n        (∀ (a : T.EigenvectorIndex), b (j a) = ContinuousLinearMap.eigenvectorFamily hT a) ∧\n          ∀ x ∉ Set.range j, T (b x) = 0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : IsCompactOperator ⇑T),\n  (↑T).IsSymmetric →\n    ∃ u b j,\n      Function.Injective j ∧\n        (∀ (a : ContinuousLinearMap.EigenvectorIndex hT), b (j a) = ContinuousLinearMap.eigenvectorFamily hT a) ∧\n          ∀ x ∉ Set.range j, T (b x) = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -37504,7 +37530,7 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "**The `tsum` reconstruction of a compact self-adjoint operator from its eigenvectors.** For\nany `x : H`, `T x` is the sum, over `EigenvectorIndex T`, of `T`'s eigenvector expansion of `x`:\n`T x = ∑' a, (eigenvalue a : ℂ) • ⟪eigenvectorFamily a, x⟫ • eigenvectorFamily a`. This is the\ninfinite-dimensional analogue of the finite-dimensional eigenbasis expansions used throughout\n`QuantumTheory/Entropy.lean`.",
+    "docString": "**The `tsum` reconstruction of a compact self-adjoint operator from its eigenvectors.** For\nany `x : H`, `T x` is the sum, over `EigenvectorIndex hT`, of `T`'s eigenvector expansion of `x`:\n`T x = ∑' a, (eigenvalue a : ℂ) • ⟪eigenvectorFamily a, x⟫ • eigenvectorFamily a`. This is the\ninfinite-dimensional analogue of the finite-dimensional eigenbasis expansions used throughout\n`QuantumTheory/Entropy.lean`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -37606,7 +37632,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : IsCompactOperator ⇑T),\n  (↑T).IsSymmetric →\n    ∀ {ι : Type u_2} (b : HilbertBasis ι ℂ H) (j : T.EigenvectorIndex → ι),\n      (∀ (a : T.EigenvectorIndex), b (j a) = ContinuousLinearMap.eigenvectorFamily hT a) →\n        ∀ x ∉ Set.range j, T (b x) = 0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : IsCompactOperator ⇑T),\n  (↑T).IsSymmetric →\n    ∀ {ι : Type u_2} (b : HilbertBasis ι ℂ H) (j : ContinuousLinearMap.EigenvectorIndex hT → ι),\n      (∀ (a : ContinuousLinearMap.EigenvectorIndex hT), b (j a) = ContinuousLinearMap.eigenvectorFamily hT a) →\n        ∀ x ∉ Set.range j, T (b x) = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38471,7 +38497,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H}, IsCompactOperator ⇑T → IsSelfAdjoint T → (T.IsTraceClass ↔ T.HasSummableRealEigenvalues)",
+    "statement": "∀ {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hcompact : IsCompactOperator ⇑T), IsSelfAdjoint T → (T.IsTraceClass ↔ Summable fun a => |↑a.fst|)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38501,7 +38527,7 @@
         "implicit": true
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcompact",
@@ -40682,7 +40708,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] {S : H →L[ℂ] H},\n  (Summable fun a => ↑a.fst) →\n    ∑' (a : S.EigenvectorIndex), ↑a.fst =\n      ∑' (μ : { ν // ν ≠ 0 }), ↑(Module.finrank ℂ ↥(Module.End.eigenspace ↑S ↑↑μ)) * ↑μ",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] {S : H →L[ℂ] H}\n  (hcompact : IsCompactOperator ⇑S),\n  (Summable fun a => ↑a.fst) →\n    ∑' (a : ContinuousLinearMap.EigenvectorIndex hcompact), ↑a.fst =\n      ∑' (μ : { ν // ν ≠ 0 }), ↑(Module.finrank ℂ ↥(Module.End.eigenspace ↑S ↑↑μ)) * ↑μ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -40705,16 +40731,24 @@
     "module": "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral",
     "hypotheses": [
       {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hcompact",
+        "index": 4,
+        "implicit": false
+      },
+      {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hS",
-        "index": 4,
+        "index": 5,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "Splits the spectral-trace `tsum` over `EigenvectorIndex S` into an outer sum over the\nbase nonzero eigenvalues and an inner finite sum over each eigenspace's basis vectors.",
+    "docString": "Splits the spectral-trace `tsum` over `EigenvectorIndex hcompact` into an outer sum over the\nbase nonzero eigenvalues and an inner finite sum over each eigenspace's basis vectors.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -67817,7 +67851,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m),\n  IsCompactOperator ⇑(A.lowerResolvent hA ha hm) →\n    ∃ b,\n      ∀ (i : (A.lowerResolvent hA ha hm).EigenvectorIndex),\n        (A.lowerResolvent hA ha hm) (b i) = ↑↑i.fst • b i ∧ ∃ x, ↑x = b i ∧ ↑A x = ↑(a + (↑i.fst)⁻¹) • b i",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m)\n  (hR : IsCompactOperator ⇑(A.lowerResolvent hA ha hm)),\n  ∃ b,\n    ∀ (i : ContinuousLinearMap.EigenvectorIndex hR),\n      (A.lowerResolvent hA ha hm) (b i) = ↑↑i.fst • b i ∧ ∃ x, ↑x = b i ∧ ↑A x = ↑(a + (↑i.fst)⁻¹) • b i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -67869,7 +67903,7 @@
         "implicit": false
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hR",
@@ -67916,7 +67950,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m),\n  IsCompactOperator ⇑(A.lowerResolvent hA ha hm) →\n    ∀ {b : ℝ} (hb : 0 ≤ b),\n      (∀ (β : ℝ) (h : b < β), (A.heatOperator hA hm ⋯).IsTraceClass) ↔\n        ∀ (α : ℝ),\n          b < α →\n            ∃ C,\n              ∀ (R : ℝ) (s : Finset (A.lowerResolvent hA ha hm).EigenvectorIndex),\n                (∀ i ∈ s, a + (↑i.fst)⁻¹ ≤ R) → ↑s.card ≤ C * Real.exp (α * R)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m)\n  (hR : IsCompactOperator ⇑(A.lowerResolvent hA ha hm)) {b : ℝ} (hb : 0 ≤ b),\n  (∀ (β : ℝ) (h : b < β), (A.heatOperator hA hm ⋯).IsTraceClass) ↔\n    ∀ (α : ℝ),\n      b < α →\n        ∃ C,\n          ∀ (R : ℝ) (s : Finset (ContinuousLinearMap.EigenvectorIndex hR)),\n            (∀ i ∈ s, a + (↑i.fst)⁻¹ ≤ R) → ↑s.card ≤ C * Real.exp (α * R)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -67970,7 +68004,7 @@
         "implicit": false
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hR",
@@ -68561,7 +68595,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m β : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m) (hβ : 0 < β),\n  IsCompactOperator ⇑(A.lowerResolvent hA ha hm) →\n    ∀ (hK : (A.heatOperator hA hm hβ).IsTraceClass), HasSum (fun i => Real.exp (-β * (a + (↑i.fst)⁻¹))) (hK.realTrace ⋯)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m β : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m) (hβ : 0 < β)\n  (hR : IsCompactOperator ⇑(A.lowerResolvent hA ha hm)) (hK : (A.heatOperator hA hm hβ).IsTraceClass),\n  HasSum (fun i => Real.exp (-β * (a + (↑i.fst)⁻¹))) (hK.realTrace ⋯)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -68624,7 +68658,7 @@
         "implicit": false
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hR",
@@ -70230,7 +70264,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m β : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m) (hβ : 0 < β),\n  IsCompactOperator ⇑(A.lowerResolvent hA ha hm) →\n    ((A.heatOperator hA hm hβ).IsTraceClass ↔ Summable fun i => Real.exp (-β * (a + (↑i.fst)⁻¹)))",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m β : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m) (hβ : 0 < β)\n  (hR : IsCompactOperator ⇑(A.lowerResolvent hA ha hm)),\n  (A.heatOperator hA hm hβ).IsTraceClass ↔ Summable fun i => Real.exp (-β * (a + (↑i.fst)⁻¹))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -70290,7 +70324,7 @@
         "implicit": false
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hR",
@@ -105011,6 +105045,7 @@
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.hasSum_eigenvalues_realTrace",
+      "ContinuousLinearMap.IsTraceClass.isCompact",
       "QuantumTheory.DensityOperator.isSelfAdjoint",
       "QuantumTheory.DensityOperator.realTrace_op_eq_one"
     ],
@@ -105942,6 +105977,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.isCompact",
       "ContinuousLinearMap.isTraceClass_of_finiteDimensional",
       "QuantumTheory.entropyOp_isSelfAdjoint",
       "QuantumTheory.hasSum_negMulLog_eigenvalues",
@@ -106021,6 +106057,7 @@
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.hasSum_diagonal_weights",
+      "ContinuousLinearMap.IsTraceClass.isCompact",
       "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
       "QuantumTheory.entropyOp_apply_eigenvector",
       "QuantumTheory.entropyOp_isSelfAdjoint",
@@ -106048,7 +106085,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [FiniteDimensional ℂ H] (ρ : QuantumTheory.DensityOperator H),\n  (QuantumTheory.vonNeumannEntropy ρ).toReal = ∑' (a : ρ.op.EigenvectorIndex), (↑a.fst).negMulLog",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [FiniteDimensional ℂ H] (ρ : QuantumTheory.DensityOperator H),\n  (QuantumTheory.vonNeumannEntropy ρ).toReal = ∑' (a : ContinuousLinearMap.EigenvectorIndex ⋯), (↑a.fst).negMulLog",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -106093,6 +106130,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.isCompact",
       "ContinuousLinearMap.isTraceClass_of_finiteDimensional",
       "QuantumTheory.entropyOp_isSelfAdjoint",
       "QuantumTheory.hasSum_negMulLog_eigenvalues",
@@ -210813,6 +210851,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.isCompact",
       "ContinuousLinearMap.eigenvalue_nonneg_of_isPositive",
       "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
       "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one"
@@ -210870,6 +210909,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.isCompact",
       "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
       "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one"
     ],
@@ -212192,6 +212232,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.isCompact",
       "QuantumTheory.entropyOp_isSelfAdjoint",
       "QuantumTheory.hasSum_negMulLog_eigenvalues",
       "_private.LeanCondensedMatter.QuantumTheory.Entropy.0.QuantumTheory.vonNeumannEntropy_eq_ofReal_tsum"
@@ -212298,7 +212339,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [Nontrivial H] [inst_4 : FiniteDimensional ℂ H] (ρ : QuantumTheory.DensityOperator H)\n  (hamiltonian : QuantumTheory.Observable H) (β : ℝ),\n  have d := ContinuousLinearMap.eigenvectorFamily ⋯;\n  have h := fun a => (↑hamiltonian).diagonalExpectationValue ⋯ (d a);\n  have q := fun a => (QuantumTheory.gibbsOp hamiltonian β).diagonalExpectationValue ⋯ (d a);\n  have Z := QuantumTheory.gibbsPartitionFunction hamiltonian β;\n  QuantumTheory.vonNeumannEntropy ρ ≠ ⊤ ∧\n    (QuantumTheory.vonNeumannEntropy ρ).toReal ≤ β * hamiltonian.measurementExpectation ρ + Real.log Z ∧\n      ((QuantumTheory.vonNeumannEntropy ρ).toReal = β * hamiltonian.measurementExpectation ρ + Real.log Z →\n        ∑' (a : ρ.op.EigenvectorIndex), q a = Z ∧\n          (∀ (a : ρ.op.EigenvectorIndex), ↑a.fst = q a / Z) ∧ ∀ (a : ρ.op.EigenvectorIndex), Real.exp (-β * h a) = q a)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [Nontrivial H] [inst_4 : FiniteDimensional ℂ H] (ρ : QuantumTheory.DensityOperator H)\n  (hamiltonian : QuantumTheory.Observable H) (β : ℝ),\n  have d := ContinuousLinearMap.eigenvectorFamily ⋯;\n  have h := fun a => (↑hamiltonian).diagonalExpectationValue ⋯ (d a);\n  have q := fun a => (QuantumTheory.gibbsOp hamiltonian β).diagonalExpectationValue ⋯ (d a);\n  have Z := QuantumTheory.gibbsPartitionFunction hamiltonian β;\n  QuantumTheory.vonNeumannEntropy ρ ≠ ⊤ ∧\n    (QuantumTheory.vonNeumannEntropy ρ).toReal ≤ β * hamiltonian.measurementExpectation ρ + Real.log Z ∧\n      ((QuantumTheory.vonNeumannEntropy ρ).toReal = β * hamiltonian.measurementExpectation ρ + Real.log Z →\n        ∑' (a : ContinuousLinearMap.EigenvectorIndex ⋯), q a = Z ∧\n          (∀ (a : ContinuousLinearMap.EigenvectorIndex ⋯), ↑a.fst = q a / Z) ∧\n            ∀ (a : ContinuousLinearMap.EigenvectorIndex ⋯), Real.exp (-β * h a) = q a)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -212391,7 +212432,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H),\n  (Summable fun a => (↑a.fst).negMulLog) →\n    QuantumTheory.vonNeumannEntropy ρ ≠ ⊤ ∧\n      (QuantumTheory.vonNeumannEntropy ρ).toReal = ∑' (a : ρ.op.EigenvectorIndex), (↑a.fst).negMulLog",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H),\n  (Summable fun a => (↑a.fst).negMulLog) →\n    QuantumTheory.vonNeumannEntropy ρ ≠ ⊤ ∧\n      (QuantumTheory.vonNeumannEntropy ρ).toReal = ∑' (a : ContinuousLinearMap.EigenvectorIndex ⋯), (↑a.fst).negMulLog",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -212438,6 +212479,7 @@
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
     "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.isCompact",
       "ContinuousLinearMap.eigenvalue_nonneg_of_isPositive",
       "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
       "_private.LeanCondensedMatter.QuantumTheory.Entropy.0.QuantumTheory.vonNeumannEntropy_eq_ofReal_tsum"
@@ -287273,7 +287315,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m β : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m) (hβ : 0 < β),\n  IsCompactOperator ⇑(A.lowerResolvent hA ha hm) →\n    ∃ b,\n      ∀ (i : (A.lowerResolvent hA ha hm).EigenvectorIndex),\n        (A.heatOperator hA hm hβ) (b i) = ↑(Real.exp (-β * (a + (↑i.fst)⁻¹))) • b i",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m β : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m) (hβ : 0 < β)\n  (hR : IsCompactOperator ⇑(A.lowerResolvent hA ha hm)),\n  ∃ b,\n    ∀ (i : ContinuousLinearMap.EigenvectorIndex hR),\n      (A.heatOperator hA hm hβ) (b i) = ↑(Real.exp (-β * (a + (↑i.fst)⁻¹))) • b i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -287333,7 +287375,7 @@
         "implicit": false
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hR",
@@ -315923,7 +315965,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H),\n  (Summable fun a => (↑a.fst).negMulLog) →\n    QuantumTheory.vonNeumannEntropy ρ = ENNReal.ofReal (∑' (a : ρ.op.EigenvectorIndex), (↑a.fst).negMulLog)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H),\n  (Summable fun a => (↑a.fst).negMulLog) →\n    QuantumTheory.vonNeumannEntropy ρ =\n      ENNReal.ofReal (∑' (a : ContinuousLinearMap.EigenvectorIndex ⋯), (↑a.fst).negMulLog)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -315968,6 +316010,7 @@
       "QuantumTheory.vonNeumannEntropy_ne_top_and_toReal_eq_tsum"
     ],
     "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.isCompact",
       "ContinuousLinearMap.eigenvalue_nonneg_of_isPositive",
       "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one"
     ],
