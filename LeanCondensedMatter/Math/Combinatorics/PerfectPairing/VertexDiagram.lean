@@ -104,45 +104,6 @@ theorem Data.even_sum_card [Fintype s] [∀ v : s, Fintype (L d.1 v.1)]
 
 end
 
-/-- The legs incident to a grouped vertex are the dependent disjoint union
-of the original vertex legs over its fiber, with lexicographic order when
-the original vertices and local leg types are ordered. -/
-abbrev groupedLeg {β : Type*} {T : Finset β} (d : VertexDiagram Leg S)
-    (f : ↥S → ↥T) (b : ↥T) : Type _ :=
-  Lex (Σ v : {v : ↥S // f v = b}, Leg (d.1 v.1))
-
-/-- The number of legs of a composite vertex is the sum of its constituent arities. -/
-theorem card_groupedLeg {β : Type*} [DecidableEq β] {T : Finset β}
-    [∀ a, Fintype (Leg a)] (d : VertexDiagram Leg S)
-    (f : ↥S → ↥T) (b : ↥T) :
-    Fintype.card (d.groupedLeg f b) =
-      ∑ v : {v : ↥S // f v = b}, Fintype.card (Leg (d.1 v.1)) := by
-  simp only [groupedLeg, Fintype.card_lex, Fintype.card_sigma]
-
-/-- Grouping vertices changes leg coordinates, not their pairing. -/
-def groupedLegEquiv {β : Type*} {T : Finset β} (d : VertexDiagram Leg S)
-    (f : ↥S → ↥T) :
-    (Σ b : ↥T, d.groupedLeg f b) ≃ (Σ v : ↥S, Leg (d.1 v)) :=
-  (Equiv.sigmaAssoc (fun (b : ↥T) (v : {v : ↥S // f v = b}) => Leg (d.1 v.1))).symm.trans
-    ((Equiv.sigmaFiberEquiv f).sigmaCongrLeft (β := fun v => Leg (d.1 v)))
-
-/-- Regard a family of vertices as composite vertices. All original field
-labels and pair partners are retained. The target support may include
-zero-leg vertices. -/
-def grouped {β : Type*} {T : Finset β} (d : VertexDiagram Leg S)
-    (f : ↥S → ↥T) : VertexDiagram (d.groupedLeg f) T :=
-  ⟨id, d.2.transport (d.groupedLegEquiv f)⟩
-
-/-- The grouped graph is induced by the same pairing with the composed
-incidence map; in particular no contraction is deleted when its endpoints
-belong to the same composite vertex. -/
-theorem grouped_vertexGraph {β : Type*} {T : Finset β} (d : VertexDiagram Leg S)
-    (f : ↥S → ↥T) :
-    (d.grouped f).vertexGraph = d.2.vertexGraph (f ∘ Sigma.fst) := by
-  ext u v
-  exact (d.2.vertexGraphTransportIso (d.groupedLegEquiv f).symm
-    (f ∘ Sigma.fst) Sigma.fst (Equiv.refl _) (fun _ => rfl)).map_rel_iff'
-
 /-- Connected labelled diagrams form a finite type for any finite local leg family. -/
 noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :
     Fintype {d : VertexDiagram Leg S // d.vertexGraph.Connected} :=

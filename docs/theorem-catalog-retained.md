@@ -720,7 +720,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.PairingOn.sigmaCongrRight_transport_partner_fst` — After transport of independent fiber pairings to the ambient type, a leg and its partner have the same specified fiber index. This does not assert that each fiber is connected.
 - `Combinatorics.PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount` — Relates the triangular sum over a linearly ordered family of endpoint pairs to crossing parity, independently of endpoint orientation.
 - `Combinatorics.SlotShuffle.sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded` — The binary shuffle product formula for measurable locally bounded integrands factors ordered-simplex integrals without requiring continuous time dependence.
-- `Combinatorics.VertexDiagram.card_groupedLeg` — The arity of a grouped vertex is the sum over its fiber, allowing unequal arities and empty fibers.
 - `Combinatorics.VertexDiagram.componentPartition_reassemble` — Reassembling connected diagrams recovers their prescribed vertex partition, not just the underlying family of pairings.
 - `Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components` — For even vertex arities, the parity of the ordered crossing count factors through the connected components independently of their shuffle.
 - `Combinatorics.VertexDiagram.pow_card_mul_vertexWeight_eq_prod_components` — This multiplicative decomposition splits both the per-vertex scalar power and the label weights over connected components.
