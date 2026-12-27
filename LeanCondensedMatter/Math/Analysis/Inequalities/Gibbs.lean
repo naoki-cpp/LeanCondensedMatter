@@ -23,7 +23,7 @@ theorem neg_log_le_of_exp_le {u q : ℝ} (hq : Real.exp (-u) ≤ q) : -Real.log 
 private theorem gibbs_scalar_lt_of_ne {x y : ℝ} (hx : 0 ≤ x) (hy : 0 < y) (hne : x ≠ y) :
     Real.negMulLog x + x - y < -x * Real.log y := by
   rcases hx.eq_or_lt with rfl | hx
-  · simpa [Real.negMulLog] using hy
+  · simpa using hy
   have hlog := Real.log_lt_sub_one_of_pos (div_pos hy hx)
     (mt (div_eq_one_iff_eq hx.ne').mp (Ne.symm hne))
   rw [Real.log_div hy.ne' hx.ne'] at hlog

@@ -121,14 +121,15 @@ private theorem volume_frontier_momentumDisk (R : ℝ) : volume (frontier (momen
     (Complex.volume_preserving_equiv_pi.symm _).measure_preimage_equiv]
   exact measure_mono_null Metric.frontier_closedBall_subset_sphere (Measure.addHaar_sphere _ _ _)
 
-/-- The cutoff grid is finite, including the degenerate mesh at index zero. -/
+/-- The cutoff grid is finite, since every scalar dilation of the lattice has finite intersection with the disk. -/
 theorem finite_cutoffMomentumGrid (R : ℝ) (n : ℕ) :
     (cutoffMomentumGrid R n).Finite := by
   unfold cutoffMomentumGrid
-  by_cases hn : n = 0
-  · rw [hn, Nat.cast_zero, inv_zero]
+  generalize (n : ℝ)⁻¹ = c
+  by_cases hc : c = 0
+  · rw [hc]
     exact (Set.subsingleton_zero_smul_set _).finite.subset Set.inter_subset_right
-  rw [← Submodule.coe_pointwise_smul, ZSpan.smul _ (inv_ne_zero (Nat.cast_ne_zero.mpr hn))]
+  rw [← Submodule.coe_pointwise_smul, ZSpan.smul _ hc]
   exact ZSpan.setFinite_inter _ (isCompact_momentumDisk R).isBounded
 
 /-- With cell area `1/n²`, an unweighted complex-valued disk mesh converges to

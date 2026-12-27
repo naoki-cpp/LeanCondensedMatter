@@ -121,10 +121,13 @@ theorem sum_singleCycleContribution_assignments_eq_factorial_mul_trace
       singleCycleContribution ζ (fun a b : Fin m => K (x a) (x b)) Finset.univ) =
       ζ ^ (m - 1) * ((Nat.factorial (m - 1) : R) * Matrix.trace (K ^ m)) := by
   classical
-  obtain _ | m := m
-  · omega
-  simp_rw [singleCycleContribution_univ_eq_sum_isCycleOn, Finset.card_univ,
-    Fintype.card_fin, ← Finset.mul_sum]
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
+  have hcard : 1 ≤ (Finset.univ : Finset (Fin (m + 1))).card := by simp
+  have hexcess : (Finset.univ : Finset (Fin (m + 1))).card - 1 = m := by
+    suffices h : (Finset.univ : Finset (Fin (m + 1))).card - 1 + 1 = m + 1 from
+      Nat.add_right_cancel h
+    rw [Nat.sub_add_cancel hcard, Finset.card_univ, Fintype.card_fin]
+  simp_rw [singleCycleContribution_univ_eq_sum_isCycleOn, hexcess, ← Finset.mul_sum]
   rw [Finset.sum_comm]
   change _ * (∑ σ : {σ : Equiv.Perm (Fin (m + 1)) //
     σ.IsCycleOn (Set.univ : Set (Fin (m + 1)))}, cycleAssignmentKernelSum K σ.1) = _

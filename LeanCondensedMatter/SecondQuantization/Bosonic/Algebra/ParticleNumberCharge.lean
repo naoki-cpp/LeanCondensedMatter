@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 import Mathlib.Analysis.Complex.Norm
@@ -50,34 +50,16 @@ König–Hucht, arXiv:2008.11139, §2.3, (2.8)–(2.9); there is no unordered-pa
 theorem quarticVertex_sameMode_basisState (i : Mode) (n : Occupation Mode) :
     fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg
         (⟨fun _ => i, fun _ => i⟩ : NumberConservingVertexLabel Mode 2) (basisState n) =
-      ((n i : ℂ) * ((n i - 1 : ℕ) : ℂ)) • basisState n := by
+      ((n i : ℂ) * ((n i : ℂ) - 1)) • basisState n := by
   change create i (create i (annihilate i (annihilate i (basisState n)))) = _
-  by_cases hn : n i = 0
-  · simp [annihilate_basisState_of_zero hn, hn]
-  by_cases hm : removeOccupation i n i = 0
-  · rw [removeOccupation_apply_same] at hm
-    simp only [annihilate_basisState_eq i n, map_smul,
-      annihilate_basisState_of_zero (show removeOccupation i n i = 0 by simpa using hm),
-      map_zero, smul_zero, hm, Nat.cast_zero, mul_zero, zero_smul]
-  have restore (x : Occupation Mode) (hx : x i ≠ 0) :
-      create i (basisState (removeOccupation i x)) =
-        (Real.sqrt (x i : ℝ) : ℂ) • basisState x := by
-    have h : ((x i - 1 : ℕ) : ℝ) + 1 = (x i : ℝ) := by
-      exact_mod_cast Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hx)
-    rw [create_basisState_eq, createOccupation_removeOccupation_of_pos hx,
-      removeOccupation_apply_same, h]
-  have square (k : ℕ) :
-      (Real.sqrt (k : ℝ) : ℂ) * (Real.sqrt (k : ℝ) : ℂ) = (k : ℂ) := by
-    exact_mod_cast Real.mul_self_sqrt (Nat.cast_nonneg (α := ℝ) k)
-  simp only [annihilate_basisState_eq, map_smul, restore _ hm, restore _ hn,
-    smul_smul, removeOccupation_apply_same]
-  calc
-    _ = (((Real.sqrt (n i : ℝ) : ℂ) * (Real.sqrt (n i : ℝ) : ℂ)) *
-        ((Real.sqrt ((n i - 1 : ℕ) : ℝ) : ℂ) *
-          (Real.sqrt ((n i - 1 : ℕ) : ℝ) : ℂ))) • basisState n := by
-      congr 1
-      ring
-    _ = _ := by rw [square, square]
+  have h := DFunLike.congr_fun (comm_annihilate_create i i) (annihilate i (basisState n))
+  rw [ScalarExchange.qCommutator_apply, one_smul, ite_eq_left rfl, LinearMap.id_apply,
+    create_annihilate_basisState_same, map_smul] at h
+  rw [sub_eq_iff_eq_add, add_comm] at h
+  rw [eq_sub_iff_add_eq.mpr h.symm]
+  rw [map_sub, map_smul, create_annihilate_basisState_same, smul_smul, ← sub_smul]
+  congr 1
+  ring
 
 /-- A normal-ordered two-body vertex has every matrix coefficient bounded by
 `N (N - 1)` on inputs of total occupation `N`. This is sharp when the four modes

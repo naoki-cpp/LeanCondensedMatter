@@ -106,8 +106,8 @@ theorem hasDerivAt_evolution_linear_coupling_zero_of_bound
       simpa [C, Finset.sum_range_succ, sub_eq_add_neg, add_comm, add_left_comm, add_assoc]
         using hrem
     by_cases hlam0 : lam = 0
-    · subst lam
-      simp
+    · generalize ‖lam - 0‖⁻¹ = r
+      simp [hlam0]
     · have habs0 : |lam| ≠ 0 := abs_ne_zero.mpr hlam0
       calc
         ‖lam - 0‖⁻¹ *

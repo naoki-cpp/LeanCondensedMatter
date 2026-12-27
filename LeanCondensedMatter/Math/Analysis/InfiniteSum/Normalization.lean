@@ -30,11 +30,9 @@ theorem hasSum_normalizedWeight (a : ι → ℝ) (hZ : (∑' i, a i) ≠ 0) :
   rw [inv_mul_cancel₀ hZ] at hscaled
   exact hscaled
 
-/-- At zero total the normalized family vanishes, including for nonsummable inputs. -/
-theorem summable_norm_normalizedWeight (a : ι → ℝ) :
+/-- Weights normalized by a nonzero total are absolutely summable. -/
+theorem summable_norm_normalizedWeight (a : ι → ℝ) (hZ : (∑' i, a i) ≠ 0) :
     Summable fun i => ‖normalizedWeight a i‖ := by
-  by_cases hZ : (∑' i, a i) = 0
-  · simp [normalizedWeight, hZ]
   simpa only [Real.norm_eq_abs] using (hasSum_normalizedWeight a hZ).summable.abs
 
 /-- Normalization of a nonnegative family remains nonnegative. -/
