@@ -16,8 +16,8 @@ theorem MultilinearMap.sub_eq_sum_replace {𝕜 A E : Type*} [CommRing 𝕜]
     F x - F y = ∑ k ∈ Finset.range n, F (fun i =>
       if i.val < k then x i else if i.val = k then x i - y i else y i) := by
   let z (k : ℕ) (i : Fin n) := if i.val < k then x i else y i
-  have hn : z n = x := funext fun i => if_pos i.isLt
-  have hz : z 0 = y := funext fun i => if_neg (Nat.not_lt_zero _)
+  have hn : z n = x := funext fun i => ite_eq_left i.isLt
+  have hz : z 0 = y := funext fun i => ite_eq_right (Nat.not_lt_zero _)
   have h := Finset.sum_range_sub (fun k => F (z k)) n
   rw [hn, hz] at h
   refine h.symm.trans (Finset.sum_congr rfl ?_)
