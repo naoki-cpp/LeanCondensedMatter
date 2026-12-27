@@ -90,13 +90,14 @@ theorem sum_objectWeight_eq_weightedPartitionSum
         partitionWeight S x.1 * ∏ B : x.1.parts, connectedWeight (x.2 B) :=
       Fintype.sum_equiv (D.decompose S) _ _ hweight
     _ = _ := by
+      unfold connectedSum
       rw [Fintype.sum_sigma, Finpartition.weightedPartitionSum]
       refine Finset.sum_congr rfl fun π _ => ?_
       dsimp only
       rw [← Finset.mul_sum, Finpartition.partitionProduct,
         ← Finset.prod_coe_sort π.parts
-          (D.connectedSum connectedWeight),
-        connectedSum, Fintype.prod_sum]
+          (fun T => ∑ d : D.ConnectedObject T, connectedWeight d),
+        Fintype.prod_sum]
 
 /-- The sum of componentwise products is the moment of the connected sums. -/
 theorem sum_eq_momentFromCumulant
