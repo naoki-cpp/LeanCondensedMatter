@@ -98,10 +98,11 @@ theorem finiteCutoffRetardedRadialShellMoment_minor
   let D (x : ℝ) := Complex.I * ((√x / |v| / ℏ : ℝ) : ℂ) *
     polarFourierAngularKernel 1 (√x / |v| * r / ℏ)
   have hF (x : ℝ) : F x = τ * J₀ (√x / |v| * r / ℏ) :=
-    polarFourierZerothAngularKernel_eq_besselJ _
+    by simpa only [pow_zero, mul_one, Nat.cast_zero] using
+      polarFourierAngularKernel_eq_besselJ 0 (√x / |v| * r / ℏ)
   have hD (x : ℝ) : D x = -((√x / |v| / ℏ : ℝ) : ℂ) * τ * J₁ (√x / |v| * r / ℏ) := by
     unfold D
-    rw [polarFourierFirstCosineAngularKernel_eq_besselJ]
+    rw [polarFourierAngularKernel_eq_besselJ, pow_one, Nat.cast_one]
     dsimp only [τ]
     linear_combination ((↑(√x / |v| / ℏ : ℝ) : ℂ) * ((2 * Real.pi : ℝ) : ℂ) *
       J₁ (√x / |v| * r / ℏ)) * Complex.I_sq

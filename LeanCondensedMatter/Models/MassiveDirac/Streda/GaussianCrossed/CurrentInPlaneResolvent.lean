@@ -408,7 +408,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
         Complex.besselJ 2 ((p * radius / hbar : ℝ) : ℂ))) *
         ((((v * p : ℝ) : ℂ) ^ 2) * factor)) * (invR p - invA p) =
       (2 * (p : ℂ) * k2 p * ((((v * p : ℝ) : ℂ) ^ 2) * factor)) * (invR p - invA p)
-    rw [show k2 p = _ from polarFourierSecondCosineAngularKernel_eq_besselJ _]
+    simp only [k2, polarFourierAngularKernel_eq_besselJ, Nat.cast_ofNat, Complex.I_sq, mul_neg_one, neg_mul]
   have harg : Continuous (fun p : ℝ => p * radius / hbar) := by fun_prop
   have hsplit :
       (∫ p in (0 : ℝ)..pMax, (p : ℂ) ^ 3 * k2 p * (invR p - invA p)) =

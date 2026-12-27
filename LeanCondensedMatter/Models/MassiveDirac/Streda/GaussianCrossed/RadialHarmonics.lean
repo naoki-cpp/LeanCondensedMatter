@@ -395,8 +395,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
       v m probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdisorder hpMax k2Weight
   dsimp only at hdiag hk0 hk2 ⊢
-  simp only [polarFourierZerothAngularKernel_eq_besselJ,
-    polarFourierSecondCosineAngularKernel_eq_besselJ] at hdiag
+  simp only [polarFourierAngularKernel_eq_besselJ, Nat.cast_zero, Nat.cast_ofNat, pow_zero,
+    Complex.I_sq, mul_one, mul_neg_one, neg_mul ((2 * Real.pi : ℝ) : ℂ)] at hdiag
   have hweight (kernel numerator : ℝ → ℂ) :
       (∫ p in (0 : ℝ)..pMax,
         2 * (p : ℂ) *

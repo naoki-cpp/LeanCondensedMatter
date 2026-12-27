@@ -37,8 +37,8 @@ theorem splitIntegral_eq_besselJ
                 (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ ^ 2)) /
           (Complex.I * (c : ℂ))) := by
   unfold splitIntegral
-  simp_rw [polarFourierZerothAngularKernel_eq_besselJ,
-    polarFourierFirstCosineAngularKernel_eq_besselJ]
+  simp only [polarFourierAngularKernel_eq_besselJ, Nat.cast_zero, Nat.cast_one,
+    pow_zero, pow_one, mul_one]
 
 /-- Exact order-zero Bessel-J resolvent UV limit, with an explicitly
 identified split integral and a standard complex spectral branch condition.
@@ -54,7 +54,7 @@ theorem tendsto_fourierBesselIntegral
           (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹)
       Filter.atTop
       (nhds (fourierTransform v c center)) := by
-  simpa only [polarFourierZerothAngularKernel_eq_besselJ] using
+  simpa only [polarFourierAngularKernel_eq_besselJ, pow_zero, mul_one, Nat.cast_zero] using
     tendsto_fourierIntegral v c center hv hc hcenter
 
 end

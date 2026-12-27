@@ -53,10 +53,10 @@ private theorem shell_sandwich (m E b s : ℝ) (i j k : Fin 2) (hb : b ^ 2 = E ^
   simp_rw [h]
   have hf := integral_polarFourierRadialPhase_fourierSum AngularHarmonics.quadraticModes a s 0
   simp only [sub_zero] at hf
-  rw [hf, polarFourierSum_quadratic, polarFourierZerothAngularKernel_eq_besselJ,
-    polarFourierFirstCosineAngularKernel_eq_besselJ, polarFourierSecondCosineAngularKernel_eq_besselJ]
+  rw [hf, polarFourierSum_quadratic]
   fin_cases i <;>
-    simp [a, H, c, e, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange, Finsupp.mapRange_apply,
+    simp [polarFourierAngularKernel_eq_besselJ, Complex.I_sq,
+      a, H, c, e, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange, Finsupp.mapRange_apply,
       Matrix.entryLinearMap_apply, polarPauliInPlaneHarmonics, pauliSandwichInPlaneCoefficients,
       ← pow_two, hm, Matrix.add_apply, Matrix.smul_apply, sigmaX, sigmaY, sigmaZ] <;> ring
 

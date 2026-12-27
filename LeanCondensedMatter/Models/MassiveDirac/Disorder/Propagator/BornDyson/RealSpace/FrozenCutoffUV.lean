@@ -188,7 +188,7 @@ theorem finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue
       Filter.atTop (nhds
         (finiteCutoffContinuumBornDysonRadialFrozenUVValue
           side v m probeEnergy broadening disorderStrength hbar pRef radius)) := by
-  simpa only [polarFourierZerothAngularKernel_eq_besselJ] using
+  simpa only [polarFourierAngularKernel_eq_besselJ, pow_zero, mul_one, Nat.cast_zero] using
     finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
       side v m probeEnergy broadening disorderStrength hbar pRef radius
       hv hhbar hradius hbroadening hdisorder hpRef

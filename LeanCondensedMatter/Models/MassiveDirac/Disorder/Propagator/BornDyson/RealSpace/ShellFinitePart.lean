@@ -101,13 +101,13 @@ theorem finiteCutoffRetardedRadialShellMoment_pv (v ℏ P p r : ℝ)
     · simp only [one_mul, c, τ]
       ring
     · intro x hx
-      rw [hroot x hx, he, polarFourierZerothAngularKernel_eq_besselJ]
+      rw [hroot x hx, he, polarFourierAngularKernel_eq_besselJ, pow_zero, mul_one, Nat.cast_zero]
   · unfold moment
     rw [scale_moment v ℏ P p hv hp hP _ (fun x => (x : ℂ) * J₁ (x*s)) (-((p / ℏ : ℝ) : ℂ) * τ)]
     · simp only [one_mul, Complex.ofReal_one, c, τ]
       ring
     · intro x hx
-      rw [hroot x hx, he, polarFourierFirstCosineAngularKernel_eq_besselJ]
+      rw [hroot x hx, he, polarFourierAngularKernel_eq_besselJ, pow_one, Nat.cast_one]
       unfold τ
       rw [Complex.ofReal_div, Complex.ofReal_div, Complex.ofReal_div]
       have hp' := Complex.ofReal_ne_zero.mpr hp.ne'

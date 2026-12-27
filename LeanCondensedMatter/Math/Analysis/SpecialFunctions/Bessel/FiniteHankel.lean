@@ -135,7 +135,8 @@ private theorem projection_by_parts (L s : ℝ) :
 
 theorem norm_besselJ_zero_le_one (x : ℝ) : ‖J₀ x‖ ≤ 1 := by
   have h := polarFourierAngularKernel_norm_le 0 x
-  rw [polarFourierZerothAngularKernel_eq_besselJ, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+  rw [polarFourierAngularKernel_eq_besselJ, pow_zero, mul_one, Nat.cast_zero,
+    norm_mul, Complex.norm_real, Real.norm_eq_abs,
     abs_of_pos (by positivity)] at h
   exact (mul_le_mul_iff_right₀ (by positivity : 0 < 2 * Real.pi)).mp (by simpa using h)
 
@@ -143,7 +144,7 @@ theorem tendsto_scaled_besselJ_zero {x : ℝ} (hx : 0 < x) :
     Tendsto (fun L : ℝ => J₀ (L * x)) atTop (𝓝 0) := by
   have h := (tendsto_polarFourierAngularKernel 0).comp (tendsto_id.atTop_mul_const hx)
   have hn : ((2 * Real.pi : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
-  simpa only [Function.comp_def, id_eq, polarFourierZerothAngularKernel_eq_besselJ,
+  simpa only [Function.comp_def, id_eq, polarFourierAngularKernel_eq_besselJ, pow_zero, mul_one, Nat.cast_zero,
     mul_div_cancel_left₀ _ hn, zero_div] using h.div_const ((2 * Real.pi : ℝ) : ℂ)
 
 /-- On bounded positive intervals the projection converges under any

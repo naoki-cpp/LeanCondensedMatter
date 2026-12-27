@@ -20,8 +20,8 @@ local notation "J₁" => (fun x : ℝ => Complex.besselJ 1 x)
 
 private theorem norm_besselJ_one_le_one (x : ℝ) : ‖J₁ x‖ ≤ 1 := by
   have h := polarFourierAngularKernel_norm_le 1 x
-  rw [polarFourierFirstCosineAngularKernel_eq_besselJ, norm_mul, norm_mul, Complex.norm_I,
-    mul_one, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity)] at h
+  rw [polarFourierAngularKernel_eq_besselJ, pow_one, Nat.cast_one, norm_mul, norm_mul,
+    Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity)] at h
   exact (mul_le_mul_iff_right₀ (by positivity : 0 < 2 * Real.pi)).mp (by simpa using h)
 
 /-- The radial Jacobian times the unit-shell resolvent, used off the pole. -/
