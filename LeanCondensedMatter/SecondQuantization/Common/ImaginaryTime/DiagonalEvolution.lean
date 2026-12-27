@@ -238,6 +238,14 @@ theorem continuous_matrixCoeff_interactionPicture (energy : Config → ℝ)
 
 /-! ## Energy-shift eigenoperators -/
 
+/-- A real energy shift gives the free Hamiltonian commutator on the algebraic domain. -/
+theorem lie_diagonalOperator_of_carriesShift {energy : Config → ℝ} {q : ℝ}
+    {A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config}
+    (h : Finsupp.CarriesShift energy A q) :
+    ⁅Finsupp.diagonalOperator (fun n => (energy n : ℂ)), A⁆ = (q : ℂ) • A :=
+  (Finsupp.carriesShift_iff_lie_diagonalOperator (fun n => (energy n : ℂ)) A _).mp
+    (h.map Complex.ofRealHom.toAddMonoidHom)
+
 /-- The commutator criterion on the algebraic domain, including unbounded free generators. -/
 theorem heisenbergEvolve_eq_smul_of_lie
     (energy : Config → ℝ) (q τ : ℝ)
@@ -264,8 +272,7 @@ theorem diagonalEvolution_comp_of_carriesShift
       Complex.exp ((τ : ℂ) * (q : ℂ)) • (A * diagonalEvolution energy τ) :=
   diagonalEvolution_mul_of_heisenbergEvolve_eq_smul
     (heisenbergEvolve_eq_smul_of_lie energy q τ A
-      ((Finsupp.carriesShift_iff_lie_diagonalOperator _ _ _).mp
-        (hA.map Complex.ofRealHom.toAddMonoidHom)))
+      (lie_diagonalOperator_of_carriesShift hA))
 
 end Common
 end SecondQuantization

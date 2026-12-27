@@ -68,11 +68,9 @@ private theorem continuousInteractionPicture_mul_dysonExponentialCandidate
       continuousDiagonalEvolution energy τ *
         (finiteContinuousOperatorAlgEquiv V *
           NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam))) := by
-  rw [continuousInteractionPicture_eq_expConj, NormedSpace.expConj, dysonExponentialCandidate,
-    smul_neg, ← neg_smul, ← continuousDiagonalEvolution_eq_exp energy τ,
-    ← continuousDiagonalEvolution_eq_exp energy (-τ)]
-  simp only [mul_assoc]
-  rw [← mul_assoc (continuousDiagonalEvolution energy (-τ)),
+  rw [continuousInteractionPicture_eq_conj, dysonExponentialCandidate,
+    ← continuousDiagonalEvolution_eq_exp energy τ]
+  rw [mul_assoc, mul_assoc, ← mul_assoc (continuousDiagonalEvolution energy (-τ)),
     continuousDiagonalEvolution_neg_comp, one_mul]
 
 /-- The exact candidate solves the same interaction-picture differential equation as the Dyson
