@@ -3162,6 +3162,17 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Circular",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/Circular.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex",
+        "LeanCondensedMatter.Models.RashbaExchange.Model",
+        "LeanCondensedMatter.Models.RashbaExchange.Operator"
+      ],
+      "externalImportCount": 4
+    },
+    {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/Conductivity.lean",
       "imports": [
@@ -3181,6 +3192,17 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Dilution",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/Dilution.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex",
+        "LeanCondensedMatter.Transport.Core.ConductivityScaling",
+        "LeanCondensedMatter.Transport.Core.ConductivityTensor",
+        "LeanCondensedMatter.Transport.Disorder.TMatrix"
+      ],
+      "externalImportCount": 4
+    },
+    {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.LinearField",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/LinearField.lean",
       "imports": [
@@ -3190,6 +3212,16 @@
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced"
       ],
       "externalImportCount": 3
+    },
+    {
+      "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/Skew.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.TMatrix",
+        "LeanCondensedMatter.Transport.Disorder.TMatrix"
+      ],
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.TMatrix",
@@ -3206,6 +3238,17 @@
         "LeanCondensedMatter.Transport.Resolvent.Basic"
       ],
       "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/Vertex.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity",
+        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew",
+        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
+      ],
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteBornLadder",
@@ -3783,8 +3826,12 @@
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder",
+        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Circular",
         "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity",
+        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Dilution",
+        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew",
         "LeanCondensedMatter.Models.MassiveDirac.Keldysh.TMatrix",
+        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex",
         "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteBornLadder",
         "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall",
         "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridResponse",
