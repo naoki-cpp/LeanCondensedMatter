@@ -482,8 +482,8 @@ private theorem eq_of_label_partner {d e : VertexDiagram Leg S}
   rcases e with ⟨r, Q⟩
   change q = r at h
   subst r
-  apply Sigma.ext rfl
-  exact heq_of_eq (Subtype.ext (Equiv.ext fun p => by simpa [Equiv.cast] using hp p))
+  have hPQ : P = Q := Subtype.ext (Equiv.ext fun p => by simpa [Equiv.cast] using hp p)
+  exact Sigma.ext rfl (heq_of_eq hPQ)
 
 private theorem assemblyLegEquiv_symm_snd
     (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).1 v)) :
