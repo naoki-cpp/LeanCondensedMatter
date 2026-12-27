@@ -53,7 +53,7 @@ theorem entropyOp_isSelfAdjoint (ρ : DensityOperator H) :
 /-- The transformed eigenvalues sum to the lossless real trace of the entropy operator. -/
 theorem hasSum_negMulLog_eigenvalues (ρ : DensityOperator H)
     (htrace : IsTraceClass (entropyOp ρ)) :
-    HasSum (fun a : EigenvectorIndex ρ.op => Real.negMulLog a.1.1)
+    HasSum (fun a : EigenvectorIndex ρ.isTraceClass.isCompact => Real.negMulLog a.1.1)
       (htrace.realTrace (entropyOp_isSelfAdjoint ρ)) := by
   obtain ⟨u, b, hb⟩ := exists_diagonal_hilbertBasis_hasSum_iff
     ρ.isTraceClass.isCompact ρ.isSelfAdjoint (entropyOp_isSelfAdjoint ρ)
@@ -62,27 +62,27 @@ theorem hasSum_negMulLog_eigenvalues (ρ : DensityOperator H)
 
 /-- The von Neumann entropy of a density operator, allowing the value `∞`. -/
 noncomputable def vonNeumannEntropy (ρ : DensityOperator H) : ENNReal :=
-  ∑' a : EigenvectorIndex ρ.op, ENNReal.ofReal (Real.negMulLog a.1.1)
+  ∑' a : EigenvectorIndex ρ.isTraceClass.isCompact, ENNReal.ofReal (Real.negMulLog a.1.1)
 
 /-- The extended entropy is the embedded real sum whenever the entropy series converges. -/
 private theorem vonNeumannEntropy_eq_ofReal_tsum (ρ : DensityOperator H)
-    (hsum : Summable (fun a : EigenvectorIndex ρ.op => Real.negMulLog a.1.1)) :
+    (hsum : Summable (fun a : EigenvectorIndex ρ.isTraceClass.isCompact => Real.negMulLog a.1.1)) :
     vonNeumannEntropy ρ =
-      ENNReal.ofReal (∑' a : EigenvectorIndex ρ.op, Real.negMulLog a.1.1) :=
+      ENNReal.ofReal (∑' a : EigenvectorIndex ρ.isTraceClass.isCompact, Real.negMulLog a.1.1) :=
   (ENNReal.ofReal_tsum_of_nonneg
-    (fun a => Real.negMulLog_nonneg (eigenvalue_nonneg_of_isPositive ρ.pos a)
-      (le_hasSum ρ.hasSum_eigenvalues_eq_one a (fun j _ => eigenvalue_nonneg_of_isPositive ρ.pos j)))
+    (fun a => Real.negMulLog_nonneg (eigenvalue_nonneg_of_isPositive ρ.isTraceClass.isCompact ρ.pos a)
+      (le_hasSum ρ.hasSum_eigenvalues_eq_one a (fun j _ => eigenvalue_nonneg_of_isPositive ρ.isTraceClass.isCompact ρ.pos j)))
     hsum).symm
 
 /-- Entropy is finite with real value the entropy `tsum` whenever that sum converges. -/
 theorem vonNeumannEntropy_ne_top_and_toReal_eq_tsum (ρ : DensityOperator H)
-    (hsum : Summable (fun a : EigenvectorIndex ρ.op => Real.negMulLog a.1.1)) :
+    (hsum : Summable (fun a : EigenvectorIndex ρ.isTraceClass.isCompact => Real.negMulLog a.1.1)) :
     vonNeumannEntropy ρ ≠ ⊤ ∧
-      (vonNeumannEntropy ρ).toReal = ∑' a : EigenvectorIndex ρ.op, Real.negMulLog a.1.1 := by
+      (vonNeumannEntropy ρ).toReal = ∑' a : EigenvectorIndex ρ.isTraceClass.isCompact, Real.negMulLog a.1.1 := by
   rw [vonNeumannEntropy_eq_ofReal_tsum ρ hsum]
   exact ⟨ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal (tsum_nonneg fun a =>
-    Real.negMulLog_nonneg (eigenvalue_nonneg_of_isPositive ρ.pos a)
-      (le_hasSum ρ.hasSum_eigenvalues_eq_one a (fun j _ => eigenvalue_nonneg_of_isPositive ρ.pos j)))⟩
+    Real.negMulLog_nonneg (eigenvalue_nonneg_of_isPositive ρ.isTraceClass.isCompact ρ.pos a)
+      (le_hasSum ρ.hasSum_eigenvalues_eq_one a (fun j _ => eigenvalue_nonneg_of_isPositive ρ.isTraceClass.isCompact ρ.pos j)))⟩
 
 /-- When the entropy operator is trace-class, entropy is the embedding of its lossless real trace. -/
 theorem vonNeumannEntropy_eq_ofReal_entropyOp_realTrace (ρ : DensityOperator H)
@@ -126,7 +126,7 @@ theorem DensityOperator.vonNeumannEntropy_ne_top (ρ : DensityOperator H) :
 /-- In finite dimensions, the real value of the canonical entropy is the eigenvalue sum. -/
 theorem DensityOperator.vonNeumannEntropy_toReal_eq_tsum (ρ : DensityOperator H) :
     (vonNeumannEntropy ρ).toReal =
-      ∑' a : EigenvectorIndex ρ.op, Real.negMulLog a.1.1 := by
+      ∑' a : EigenvectorIndex ρ.isTraceClass.isCompact, Real.negMulLog a.1.1 := by
   exact (vonNeumannEntropy_ne_top_and_toReal_eq_tsum ρ
     (hasSum_negMulLog_eigenvalues ρ (isTraceClass_of_finiteDimensional (entropyOp ρ))).summable).2
 

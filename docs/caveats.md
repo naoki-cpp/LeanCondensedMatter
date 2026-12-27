@@ -65,7 +65,7 @@ applies.
   appropriate Mathlib imports.
 
 - **Avoid reindexing dependent spectral index Sigma types when a sum can be split.**
-  `EigenvectorIndex T` has finite-dimensional fibers depending on the eigenvalue. When the summand
+  `EigenvectorIndex hT` requires compactness of `T` so each nonzero eigenspace is finite-dimensional. When the summand
   is independent of the fiber coordinate, use `Summable.tsum_sigma` and evaluate the finite inner
   sum rather than constructing casts and `HEq` proofs between dependent index types.
 

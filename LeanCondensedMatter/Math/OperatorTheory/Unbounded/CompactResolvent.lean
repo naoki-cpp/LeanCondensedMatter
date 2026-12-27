@@ -22,7 +22,7 @@ Each resolvent eigenvalue `r` contributes energy `a + 1/r` with its multiplicity
 theorem exists_eigenbasis_of_isCompactOperator_lowerResolvent
     (hA : IsSelfAdjoint A) (ha : a < m) (hm : HasFormLowerBound A m)
     (hR : IsCompactOperator (lowerResolvent A hA ha hm)) :
-    ∃ b : HilbertBasis (EigenvectorIndex (lowerResolvent A hA ha hm)) ℂ H,
+    ∃ b : HilbertBasis (EigenvectorIndex hR) ℂ H,
       ∀ i, lowerResolvent A hA ha hm (b i) = (i.1.1 : ℂ) • b i ∧
         ∃ x : A.domain, (x : H) = b i ∧ A x = ((a + i.1.1⁻¹ : ℝ) : ℂ) • b i := by
   have hs := (lowerResolvent_isPositive hA ha hm).isSelfAdjoint.isSymmetric
