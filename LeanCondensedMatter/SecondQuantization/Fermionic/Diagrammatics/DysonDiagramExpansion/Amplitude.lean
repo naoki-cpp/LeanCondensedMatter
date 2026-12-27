@@ -141,7 +141,7 @@ theorem WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective
       fun a b => grandCanonicalTimedFieldPairContraction ε β 0 (fields a) (fields b))
     (timeOrderedFields_perm_slots
       d.externalLabel externalTime d.vertexLabelSequence σ hσ
-      (interactionSlotPerm e))
+      ((Equiv.subtypeUnivEquiv (fun v : Fin n => Finset.mem_univ v)).permCongr e))
 
 /-- The arbitrary-external fermionic Dyson fixed-time integrand is measurable
 and uniformly bounded on each finite interaction-time cube. -/
@@ -234,7 +234,8 @@ theorem WickDiagram.orderedDysonAmplitude_slotCongr
     (order : Equiv.Perm (Fin n)) :
     d.orderedDysonAmplitude ε β g externalTime order =
       WickDiagram.orderedDysonAmplitude (slotCongrEquiv e d) ε β g externalTime
-        (order.trans (interactionSlotPerm e)) := by
+        (order.trans
+          ((Equiv.subtypeUnivEquiv (fun v : Fin n => Finset.mem_univ v)).permCongr e)) := by
   unfold WickDiagram.orderedDysonAmplitude
   refine intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti (s := ∅) (by simp)
     _ β hβ _ _ ?_
@@ -271,15 +272,11 @@ theorem sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
       (∑ d : D, if (diagram d).externalLabel = labels then
           (diagram d).orderedDysonAmplitude ε β g times order else 0) = ∑ d, C d := by
     let e := u.symm.permCongr order
-    have he : (Equiv.refl _).trans (interactionSlotPerm e) = order := by
-      ext i; rfl
     symm
     refine Fintype.sum_equiv (relabel e) C _ fun d => ?_
     rw [hrelabel, VertexDiagram.EvenBlocks.slotCongrEquiv_externalLabel]
     apply if_congr Iff.rfl _ rfl
-    have h := (diagram d).orderedDysonAmplitude_slotCongr e ε β hβ g times (Equiv.refl _)
-    rw [he] at h
-    exact h
+    exact (diagram d).orderedDysonAmplitude_slotCongr e ε β hβ g times (Equiv.refl _)
   simp_rw [Finset.ite_sum_zero]
   rw [Finset.sum_comm]
   simp_rw [horder]
