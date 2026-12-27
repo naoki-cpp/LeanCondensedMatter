@@ -63,8 +63,9 @@ theorem four_position_pairings_and_weights (s : Statistics) :
   constructor
   · decide
   · simp only [PairingOn.weight]
-    rw [crossingCount_pairingAdjacent, crossingCount_pairingCrossing,
-      crossingCount_pairingNested]
+    rw [show pairingAdjacent.crossingCount = 0 by decide,
+      show pairingCrossing.crossingCount = 1 by decide,
+      show pairingNested.crossingCount = 0 by decide]
     simp
 
 end BlochDeDominicis

@@ -259,8 +259,9 @@ private theorem componentOrderedPairEquiv_apply
     (d.componentOrderedPairEquiv orders shuffle ⟨B, pr⟩).1 =
       (d.componentOrderedLegEquiv orders shuffle ⟨B, pr.1.1⟩,
         d.componentOrderedLegEquiv orders shuffle ⟨B, pr.1.2⟩) := by
-  apply PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
-  exact d.componentOrderedLegEquiv_strictMono orders shuffle
+  apply PairingOn.normalizedPairSigmaEquiv_apply
+  exact d.componentOrderedLegEquiv_strictMono orders shuffle B
+    (((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.pairs_normalized pr.2)
 
 /-- Every even local leg fiber contributes zero inter-component crossing parity.
 The global ordered pairing therefore has the parity of its component pairings. -/

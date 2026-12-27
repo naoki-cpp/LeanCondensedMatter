@@ -66,16 +66,6 @@ end Equiv.Perm
 
 namespace Combinatorics
 
-/-- Changing the source and target coordinates of an equivalence multiplies the signs of
-the two coordinate permutations in the relative permutation. -/
-theorem sign_relative_equiv_trans {α β : Type*}
-    [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-    (fixed : α ≃ β) (localPerm : Equiv.Perm α) (globalPerm : Equiv.Perm β) :
-    Equiv.Perm.sign (fixed.symm.trans (localPerm.trans (fixed.trans globalPerm))) =
-      Equiv.Perm.sign globalPerm * Equiv.Perm.sign localPerm := by
-  change Equiv.Perm.sign (((fixed.symm.trans localPerm).trans fixed).trans globalPerm) = _
-  rw [Equiv.Perm.sign_trans, Equiv.Perm.sign_symm_trans_trans]
-
 /-- The inversions of `e.symm.trans f`, grouped by the source blocks of the first and
 second element of each inversion. The first element precedes the second in `e` but
 follows it in `f`. Diagonal terms count within-block inversions. -/
