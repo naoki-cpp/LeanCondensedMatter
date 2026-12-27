@@ -66,15 +66,6 @@ theorem VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_transport
   simp only [mixedPositionSlotCongr, Equiv.trans_apply, Equiv.symm_trans_apply,
     Equiv.symm_symm, Equiv.apply_symm_apply]
 
-/-- The vertex permutation on the concrete `Fin n` index induced by an
-equivalence of the full interaction slot set. -/
-def interactionSlotPerm
-    {n : ℕ}
-    (e : ↥(Finset.univ : Finset (Fin n)) ≃
-      ↥(Finset.univ : Finset (Fin n))) : Equiv.Perm (Fin n) :=
-  let u := Equiv.subtypeUnivEquiv (fun v : Fin n => Finset.mem_univ v)
-  u.symm.trans (e.trans u)
-
 /-- On injective interaction-time assignments, the physical
 mixed-time position permutation from arbitrary vertex relabeling is
 the **identity**. Equal-time coincidences with external insertions
@@ -89,7 +80,8 @@ theorem mixedPositionSlotCongr_eq_refl_of_injective
     mixedPositionSlotCongr (r := r) e externalTime σ =
       Equiv.refl (Fin (2 * (r * n + E))) := by
   refine Equiv.ext fun i => ?_
-  change (ambientLegPositionEquiv (r := r) externalTime (σ ∘ (interactionSlotPerm e).symm)).symm
+  let u := Equiv.subtypeUnivEquiv (fun v : Fin n => Finset.mem_univ v)
+  change (ambientLegPositionEquiv (r := r) externalTime (σ ∘ (u.permCongr e).symm)).symm
     (FiniteIndex.singletonBlockCongr (r := r) (E := E) e
       (ambientLegPositionEquiv (r := r) externalTime σ i)) = i
   rw [Equiv.symm_apply_eq, singletonBlockCongr_ambientLegPositionEquiv,
