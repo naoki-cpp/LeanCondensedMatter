@@ -55,6 +55,8 @@ Use existing types, hypotheses, or local proofs to discharge these obligations. 
 
 **Review test.** If Lean assigned a different value outside the intended domain, would the argument still establish the claimed result? If a step depends on that value, require a domain proof, a separate boundary argument, or an explicit mathematical extension before merging.
 
+Run `lake env lean scripts/CheckMathematicalDomains.lean` after building the library. CI rejects direct literal natural underflow, predecessor of zero, division by zero, inverse of zero and `Real.log 0` in imported project declaration types and definition bodies. State intentional extensions by explicit cases. The audit reports natural subtraction in types and definitions, literal findings in theorem proofs, and selected direct fallback dependencies for review. It inspects elaborated expressions without unfolding aliases, solving bounds, or checking arbitrary analytic hypotheses. A clean run does not establish domain validity.
+
 ## Proof style
 
 General cautions distilled from past sessions; detailed incident records live in `caveats.md`.
