@@ -516,7 +516,7 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
     rw [hcut, Common.twoPointExternalTimes_zero, Common.twoPointExternalTimes_one]
     have hA : ext 0 * ext 1 = Common.interactionPicture energy A τ := by
       change externalFieldOperator δ τ (labels 0) * externalFieldOperator δ τ (labels 1) =
-        Common.heisenbergEvolve energy τ A
+        Common.heisenbergEvolve (Common.diagonalEvolutionEquiv energy) τ A
       simp only [labels, ite_eq_left (show (0 : Fin 2) = 0 from rfl),
         ite_eq_right (show (1 : Fin 2) ≠ 0 by decide), externalFieldOperator_creation,
         externalFieldOperator_annihilation, imaginaryTimeEvolve, energy, A, map_mul]

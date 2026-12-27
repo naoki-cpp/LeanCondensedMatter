@@ -22,7 +22,7 @@ variable {Mode : Type*}
 noncomputable def imaginaryTimeEvolve (ε : Mode → ℝ) (τ : ℝ)
     (A : FockSpace Mode →ₗ[ℂ] FockSpace Mode) :
     FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
-  Common.heisenbergEvolve (freeEigenvalue ε) τ A
+  Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (freeEigenvalue ε)) τ A
 
 /-! ## Energy shifts of creation and annihilation -/
 

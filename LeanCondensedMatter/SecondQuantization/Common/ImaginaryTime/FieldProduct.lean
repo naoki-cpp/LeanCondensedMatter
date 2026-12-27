@@ -43,7 +43,7 @@ def pairedExternalTimes (τ τ' : ℝ) : Fin 4 → ℝ :=
 
 noncomputable section
 
-variable {Mode Config Label : Type*} {width : Label → ℕ}
+variable {Mode Label : Type*} {width : Label → ℕ}
 
 /-- Scalar imaginary-time factor of an ordered family of ladder fields. -/
 noncomputable def vertexTimeFactor (ε : Mode → ℝ)
@@ -60,14 +60,14 @@ theorem continuous_vertexTimeFactor (ε : Mode → ℝ)
 /-- A labelled ladder field inherits the free-evolution law of its creation or
 annihilation operator, independently of statistics. -/
 theorem heisenbergEvolve_ladderOperator
-    (energy : Config → ℝ) (ε : Mode → ℝ)
-    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    {B : Type*} [Ring B] [Algebra ℂ B] (α : B ≃ₐ[ℂ] B) (ε : Mode → ℝ)
+    (create annihilate : Mode → B)
     (τ : ℝ) (field : FieldLabel Mode)
-    (hcreate : ∀ i, heisenbergEvolve energy τ (create i) =
+    (hcreate : ∀ i, α (create i) =
       Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i)
-    (hannihilate : ∀ i, heisenbergEvolve energy τ (annihilate i) =
+    (hannihilate : ∀ i, α (annihilate i) =
       Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i) :
-    heisenbergEvolve energy τ (field.ladderOperator create annihilate) =
+    α (field.ladderOperator create annihilate) =
       Complex.exp ((τ : ℂ) * (field.energyShift ε : ℂ)) •
         field.ladderOperator create annihilate := by
   cases field with
@@ -79,44 +79,40 @@ theorem heisenbergEvolve_ladderOperator
 /-- A vertex assembled from ladder eigenoperators evolves with the total energy shift
 of its ordered fields. The number of fields is arbitrary. -/
 theorem heisenbergEvolve_fieldProduct
-    (energy : Config → ℝ) (ε : Mode → ℝ)
-    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    {B : Type*} [Ring B] [Algebra ℂ B] (α : B ≃ₐ[ℂ] B) (ε : Mode → ℝ)
+    (create annihilate : Mode → B)
     (legs : ∀ q : Label, Fin (width q) → FieldLabel Mode) (q : Label) (τ : ℝ)
-    (hcreate : ∀ i, heisenbergEvolve energy τ (create i) =
+    (hcreate : ∀ i, α (create i) =
       Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i)
-    (hannihilate : ∀ i, heisenbergEvolve energy τ (annihilate i) =
+    (hannihilate : ∀ i, α (annihilate i) =
       Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i) :
-    heisenbergEvolve energy τ
-        (fieldVertexOperator create annihilate legs q) =
+    α (fieldVertexOperator create annihilate legs q) =
       vertexTimeFactor ε legs q τ •
         fieldVertexOperator create annihilate legs q := by
-  exact heisenbergEvolve_prod_ofFn_eq_smul energy τ
+  exact heisenbergEvolve_prod_ofFn_eq_smul α τ
     (fun l => (legs q l).ladderOperator create annihilate)
     (fun l => (legs q l).energyShift ε) (fun l =>
-      heisenbergEvolve_ladderOperator energy ε create annihilate τ (legs q l)
+      heisenbergEvolve_ladderOperator α ε create annihilate τ (legs q l)
         hcreate hannihilate)
 
 /-- The interaction-picture evolution of a number-conserving vertex is unchanged
 by a uniform chemical-potential shift, for any ladder representation with the
 energy-shift laws for the free Hamiltonian. -/
 theorem interactionPicture_numberConservingVertex_sub_chemicalPotential
-    (energy : (Mode → ℝ) → Config → ℝ)
-    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    {B : Type*} [Ring B] [Algebra ℂ B] (α : (Mode → ℝ) → B ≃ₐ[ℂ] B)
+    (create annihilate : Mode → B)
     (ε : Mode → ℝ) (μ τ : ℝ) {k : ℕ} (q : NumberConservingVertexLabel Mode k)
-    (hcreate : ∀ η i, heisenbergEvolve (energy η) τ (create i) =
+    (hcreate : ∀ η i, α η (create i) =
       Complex.exp ((τ : ℂ) * (η i : ℂ)) • create i)
-    (hannihilate : ∀ η i, heisenbergEvolve (energy η) τ (annihilate i) =
+    (hannihilate : ∀ η i, α η (annihilate i) =
       Complex.exp (-(τ : ℂ) * (η i : ℂ)) • annihilate i) :
-    interactionPicture (energy ε)
-        (fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg q) τ =
-      interactionPicture (energy (fun i => ε i - μ))
-        (fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg q) τ := by
+    α ε (fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg q) =
+      α (fun i => ε i - μ) (fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg q) := by
   have hevolve (η : Mode → ℝ) :
-      interactionPicture (energy η)
-          (fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg q) τ =
+      α η (fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg q) =
         vertexTimeFactor η NumberConservingVertexLabel.localLeg q τ •
           fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg q :=
-    heisenbergEvolve_fieldProduct (energy η) η create annihilate
+    heisenbergEvolve_fieldProduct (α η) η create annihilate
       NumberConservingVertexLabel.localLeg q τ (hcreate η) (hannihilate η)
   rw [hevolve ε, hevolve (fun i => ε i - μ)]
   simp only [vertexTimeFactor, q.totalEnergyShift_sub_chemicalPotential ε μ]

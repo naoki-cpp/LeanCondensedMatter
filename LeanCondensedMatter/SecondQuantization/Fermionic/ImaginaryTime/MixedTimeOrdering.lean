@@ -90,7 +90,8 @@ theorem sourceVertexProduct_eq_shiftedDispersion {E n k : ℕ}
             (fermionEnergy (fun k => ε k - μ)) (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v)) (σ v)
         rw [one_smul]
         exact Common.interactionPicture_numberConservingVertex_sub_chemicalPotential
-          fermionEnergy create annihilate ε μ (σ v) (q v)
+          (fun η => Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy η)) (σ v))
+          create annihilate ε μ (σ v) (q v)
           (fun η => imaginaryTimeEvolve_create η (σ v))
           (fun η => imaginaryTimeEvolve_annihilate η (σ v))
   have hscalar :

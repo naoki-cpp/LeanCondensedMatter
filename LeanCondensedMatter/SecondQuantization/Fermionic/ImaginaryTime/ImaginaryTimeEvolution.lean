@@ -31,7 +31,7 @@ operators or a completed Hilbert-space conjugation. -/
 noncomputable def imaginaryTimeEvolve (ε : Mode → ℝ) (τ : ℝ)
     (A : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  Common.heisenbergEvolve (fermionEnergy ε) τ A
+  Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ε)) τ A
 
 omit [LinearOrder Mode] in
 @[simp]
@@ -48,8 +48,7 @@ private theorem number_eq (k : Mode) :
   rw [create_comp_annihilate_eq_numberOperator, numberOperator]
   congr 1
   funext n
-  change _ = ((if k ∈ n then 1 else 0 : ℕ) : ℂ)
-  split <;> simp
+  by_cases h : k ∈ n <;> simp [occupationBasis, h]
 
 /-- Annihilation at mode `i` carries energy shift `-ε i`. -/
 theorem carriesEnergyShift_annihilate (ε : Mode → ℝ) (i : Mode) :

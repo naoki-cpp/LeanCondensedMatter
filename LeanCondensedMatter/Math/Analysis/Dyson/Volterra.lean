@@ -228,6 +228,7 @@ theorem evolution_expConj (hOne : ‖(1 : A)‖ ≤ 1) (K V : A)
   let U (t : ℝ) := exp (t • K) * exp (t • (-(K + lam • V)))
   have hd (t : ℝ) : HasDerivAt U (-(lam • (expConj K V t * U t))) t := by
     have hcancel : exp (t • (-K)) * exp (t • K) = 1 := by
+      let +nondep : NormedAlgebra ℚ A := .restrictScalars ℚ ℂ A
       rw [smul_neg, ← neg_smul, ← exp_add_of_commute
         (((Commute.refl K).smul_left (-t)).smul_right t), ← add_smul,
         neg_add_cancel, zero_smul, exp_zero]
