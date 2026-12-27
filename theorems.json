@@ -23048,7 +23048,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} [inst : Fintype ExternalLabel]\n  [inst_1 : Fintype InternalLabel] (S : Finset (Fin N)) {M : Type u_3} [inst_2 : AddCommMonoid M]\n  (F : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S → M),\n  ∑ d, F d = ∑ T, ∑ p, F ↑((Combinatorics.VertexDiagram.EvenBlocks.externalSupportFiberEquiv ⋯).symm p)",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} [inst : Fintype ExternalLabel]\n  [inst_1 : Fintype InternalLabel] (S : Finset (Fin N)) {M : Type u_3} [inst_2 : AddCommMonoid M]\n  (F : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S → M), ∑ d, F d = ∑ T, ∑ d, F ↑d",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -23067,7 +23067,7 @@
       "retainedReaudit",
       "consumerChain"
     ],
-    "retainedRationale": "The finite diagram sum decomposes by the actual external-support slot fibers, with vacuum-free external pieces and complementary vacuum pieces of the same even internal valence.",
+    "retainedRationale": "Group the finite diagram sum by the exact support reachable from external vertices. Split each fiber only when standardizing its two pieces.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -23075,7 +23075,7 @@
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "Reindex a finite sum over arbitrary external-insertion diagrams by their externally\nsupported interaction slots and the corresponding vacuum-free and complementary vacuum diagrams.\n\nThe supported slot subsets are indexed by a subtype rather than a dependent `Sigma`\nequivalence, so each fiber can be reindexed independently.",
+    "docString": "Group diagrams by their externally supported slots before splitting the fibers.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -23105,7 +23105,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r : ℕ} [inst : Fintype ExternalLabel]\n  [inst_1 : Fintype InternalLabel] {E m k : ℕ} {R : Type u_3} [inst_2 : AddCommMonoid R]\n  (F : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E (m + k) Finset.univ → R),\n  ∑ T, ∑ p, F ↑((Combinatorics.VertexDiagram.EvenBlocks.externalSupportFiberEquiv ⋯).symm p) =\n    ∑ shuffle,\n      ∑ q,\n        F\n          ↑((Combinatorics.VertexDiagram.EvenBlocks.externalSupportFiberEquiv ⋯).symm\n              ((Combinatorics.VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv shuffle).symm q))",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r : ℕ} [inst : Fintype ExternalLabel]\n  [inst_1 : Fintype InternalLabel] {E m k : ℕ} {R : Type u_3} [inst_2 : AddCommMonoid R]\n  [inst_3 :\n    Fintype\n      { ext //\n        Function.Surjective ((Combinatorics.VertexDiagram.Data.vertexGraph ext).connectedComponentMk ∘ Sum.inl) }]\n  (F : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E (m + k) Finset.univ → R),\n  ∑ T, ∑ d, F ↑d =\n    ∑ shuffle,\n      ∑ q,\n        F\n          ↑((Combinatorics.VertexDiagram.EvenBlocks.externalSupportFiberEquiv ⋯).symm\n              ((Combinatorics.VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv shuffle).symm q))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -23133,7 +23133,7 @@
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "Reindex a fixed-cardinality external-support sum by shuffles and standardized,\nshuffle-independent diagram data.",
+    "docString": "Reindex a fixed-cardinality external-support sum by shuffles and standardized,\nshuffle-independent diagram data. The caller supplies the enumeration of the\nsupported diagrams so later product sums use the same finite instance.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -24748,7 +24748,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.hasNoVacuumComponent_of_externalBlockOwner_fibers",
+      "Combinatorics.surjective_componentMk_inl_of_externalBlockOwner_fibers",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [
@@ -24761,10 +24761,73 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.hasNoVacuumComponent_of_externalBlockOwner_fibers",
+      "Combinatorics.surjective_componentMk_inl_of_externalBlockOwner_fibers",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {External : Type u_1} {Internal : Type u_2} [inst : Fintype External] [inst_1 : Fintype Internal]\n  [inst_2 : DecidableEq External] [inst_3 : DecidableEq Internal] (G : SimpleGraph (External ⊕ Internal))\n  (h : Function.Surjective (G.connectedComponentMk ∘ Sum.inl)) (B : ↥G.componentPartition.parts),\n  ↑((G.componentPartsEquivAlong Sum.inl h) B) = (↑B).toLeft",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.componentPartsEquivAlong_inl",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 7,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Pullback along the left injection selects the left summand of each block.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock",
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+    ],
+    "dependencies": [
+      "SimpleGraph.mem_componentPartsEquivAlong"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock",
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25950,128 +26013,6 @@
       "Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {External : Type u_1} {Internal : Type u_2} (G : SimpleGraph (External ⊕ Internal)),\n  Combinatorics.HasNoVacuumComponent G ↔ ∀ (i : Internal), ∃ e, G.Reachable (Sum.inl e) (Sum.inr i)",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Combinatorics.hasNoVacuumComponent_iff_reachable_internal",
-      "Combinatorics.hasNoVacuumComponent_of_externalBlockOwner_fibers",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.hasNoVacuumComponent_iff_reachable_internal",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "It suffices to test the internal vertices: each external vertex reaches itself.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.hasNoVacuumComponent_of_externalBlockOwner_fibers"
-    ],
-    "dependencies": [
-      "SimpleGraph.surjective_componentMk_comp_iff"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.hasNoVacuumComponent_of_externalBlockOwner_fibers"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {External : Type u_1} {Internal : Type u_2} [inst : Fintype External] [inst_1 : Fintype Internal]\n  [inst_2 : DecidableEq External] [inst_3 : DecidableEq Internal] (π : Finpartition Finset.univ)\n  (owner : Internal → ↥π.parts) (G : SimpleGraph (External ⊕ Internal)),\n  G.componentPartition = Finpartition.fibers (Combinatorics.externalBlockOwner π owner) →\n    Combinatorics.HasNoVacuumComponent G",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.hasNoVacuumComponent_of_externalBlockOwner_fibers",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 9,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "A component assignment cannot leave any internal vertex in a vacuum component.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
-    ],
-    "dependencies": [
-      "Combinatorics.componentPartition_eq_externalBlockOwner_fibers_iff",
-      "Combinatorics.hasNoVacuumComponent_iff_reachable_internal",
-      "SimpleGraph.mem_componentBlock"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29841,6 +29782,128 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {External : Type u_1} {Internal : Type u_2} (G : SimpleGraph (External ⊕ Internal)),\n  Function.Surjective (G.connectedComponentMk ∘ Sum.inl) ↔ ∀ (i : Internal), ∃ e, G.Reachable (Sum.inl e) (Sum.inr i)",
+    "standardAxioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "Combinatorics.surjective_componentMk_inl_iff",
+      "Combinatorics.surjective_componentMk_inl_of_externalBlockOwner_fibers",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.surjective_componentMk_inl_iff",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "It suffices to test the internal vertices: each external vertex reaches itself.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.surjective_componentMk_inl_of_externalBlockOwner_fibers"
+    ],
+    "dependencies": [
+      "SimpleGraph.surjective_componentMk_comp_iff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.surjective_componentMk_inl_of_externalBlockOwner_fibers"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {External : Type u_1} {Internal : Type u_2} [inst : Fintype External] [inst_1 : Fintype Internal]\n  [inst_2 : DecidableEq External] [inst_3 : DecidableEq Internal] (π : Finpartition Finset.univ)\n  (owner : Internal → ↥π.parts) (G : SimpleGraph (External ⊕ Internal)),\n  G.componentPartition = Finpartition.fibers (Combinatorics.externalBlockOwner π owner) →\n    Function.Surjective (G.connectedComponentMk ∘ Sum.inl)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.surjective_componentMk_inl_of_externalBlockOwner_fibers",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A component assignment cannot leave any internal vertex in a vacuum component.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+    ],
+    "dependencies": [
+      "Combinatorics.componentPartition_eq_externalBlockOwner_fibers_iff",
+      "Combinatorics.surjective_componentMk_inl_iff",
+      "SimpleGraph.mem_componentBlock"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : LinearOrder α] {r E n : ℕ} (externalTime : Fin (2 * E) → α) (σ υ : Fin n → α),\n  (∀ (a b : Fin (2 * E) ⊕ Fin n),\n      Sum.elim externalTime σ a < Sum.elim externalTime σ b ↔ Sum.elim externalTime υ a < Sum.elim externalTime υ b) →\n    Combinatorics.timeOrderedLegEquiv externalTime σ = Combinatorics.timeOrderedLegEquiv externalTime υ",
     "standardAxioms": [
       "Classical.choice",
@@ -30484,65 +30547,6 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.Order.LegOrder.0.Combinatorics.fixedEventSlotEquiv_inr_val"
     ],
     "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {External : Type u_1} {Internal : Type u_2} [inst : Fintype External] [inst_1 : Fintype Internal]\n  [inst_2 : DecidableEq External] [inst_3 : DecidableEq Internal] (G : SimpleGraph (External ⊕ Internal))\n  (hVac : Combinatorics.HasNoVacuumComponent G) (B : ↥G.componentPartition.parts),\n  ↑((Combinatorics.vacuumFreeComponentsEquivExternalBlocks G hVac) B) = (↑B).toLeft",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.vacuumFreeComponentsEquivExternalBlocks_apply",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hVac",
-        "index": 7,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The external block of a vacuum-free graph component consists of precisely\nthe external vertices of that full component.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -262470,7 +262474,8 @@
       "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
     ],
     "dependencies": [
-      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even"
+      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
+      "Combinatorics.componentPartsEquivAlong_inl"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -264612,7 +264617,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  Combinatorics.HasNoVacuumComponent (Combinatorics.VertexDiagram.Data.vertexGraph d) →\n    ∀\n      (blockOrder :\n        ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n          Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n      Finpartition.koszulSign ℂ ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionAlong Sum.inl) =\n        SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  Function.Surjective ((Combinatorics.VertexDiagram.Data.vertexGraph d).connectedComponentMk ∘ Sum.inl) →\n    ∀\n      (blockOrder :\n        ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n          Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n      Finpartition.koszulSign ℂ ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionAlong Sum.inl) =\n        SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -264653,7 +264658,7 @@
       "Combinatorics.FamilySlotShuffleTo.castTotalEquiv_orderedBlockInversionCount",
       "Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet",
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet",
-      "Combinatorics.vacuumFreeComponentsEquivExternalBlocks_apply",
+      "Combinatorics.componentPartsEquivAlong_inl",
       "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
       "SecondQuantization.Common.Statistics.zetaInt_fermion",
       "SecondQuantization.Fermionic.componentExternalOrderSign_eq_of_blockOrder",
@@ -269630,7 +269635,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E : Type u_1} {I : Type u_2} {B : Type u_3} [inst : Fintype E] [inst_1 : DecidableEq E] (G : SimpleGraph (E ⊕ I))\n  (group : E → B),\n  Function.Surjective group →\n    Combinatorics.HasNoVacuumComponent G →\n      ((SimpleGraph.map (Sum.map group id) G).Preconnected ↔\n        G.componentPartitionAlong Sum.inl ⊔ Finpartition.fibers group = ⊤)",
+    "statement": "∀ {E : Type u_1} {I : Type u_2} {B : Type u_3} [inst : Fintype E] [inst_1 : DecidableEq E] (G : SimpleGraph (E ⊕ I))\n  (group : E → B),\n  Function.Surjective group →\n    Function.Surjective (G.connectedComponentMk ∘ Sum.inl) →\n      ((SimpleGraph.map (Sum.map group id) G).Preconnected ↔\n        G.componentPartitionAlong Sum.inl ⊔ Finpartition.fibers group = ⊤)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -269732,7 +269737,7 @@
     "dependents": [
       "Combinatorics.PairingOn.preconnected_withoutPair_iff_marked_connected",
       "Combinatorics.componentPartitionAlong_inl_part",
-      "Combinatorics.hasNoVacuumComponent_of_externalBlockOwner_fibers",
+      "Combinatorics.surjective_componentMk_inl_of_externalBlockOwner_fibers",
       "SimpleGraph.componentBlock_eq_iff_reachable",
       "SimpleGraph.componentPartition_eq_fibers_iff",
       "SimpleGraph.connected_induce_componentBlock",
@@ -269740,16 +269745,17 @@
       "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.mem_componentBlock_iff_of_reachable",
       "SimpleGraph.pairwiseReachable_finTwo_of_even_left_components",
-      "SimpleGraph.self_mem_componentBlock",
-      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.Combinatorics.HasNoVacuumComponent.exists_mem_part"
+      "SimpleGraph.self_mem_componentBlock"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "SimpleGraph.mem_componentPartitionAlong_part"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.preconnected_withoutPair_iff_marked_connected",
       "Combinatorics.componentPartitionAlong_inl_part",
-      "Combinatorics.hasNoVacuumComponent_of_externalBlockOwner_fibers",
+      "Combinatorics.surjective_componentMk_inl_of_externalBlockOwner_fibers",
       "SimpleGraph.componentBlock_eq_iff_reachable",
       "SimpleGraph.componentPartition_eq_fibers_iff",
       "SimpleGraph.connected_induce_componentBlock",
@@ -269757,10 +269763,9 @@
       "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.mem_componentBlock_iff_of_reachable",
       "SimpleGraph.pairwiseReachable_finTwo_of_even_left_components",
-      "SimpleGraph.self_mem_componentBlock",
-      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.Combinatorics.HasNoVacuumComponent.exists_mem_part"
+      "SimpleGraph.self_mem_componentBlock"
     ],
-    "compiledConsumerCount": 12,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -269899,7 +269904,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {V : Type u_2} {ι : Type u_3} (G : SimpleGraph V) (f : ι → V) [inst : Fintype ι] [inst_1 : DecidableEq ι] (a b : ι),\n  b ∈ (G.componentPartitionAlong f).part a ↔ G.Reachable (f a) (f b)",
+    "statement": "∀ {V : Type u_1} {ι : Type u_2} [inst : Fintype ι] [inst_1 : DecidableEq ι] (G : SimpleGraph V) (f : ι → V) (a b : ι),\n  b ∈ (G.componentPartitionAlong f).part a ↔ G.Reachable (f a) (f b)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -269926,6 +269931,7 @@
       "Combinatorics.componentPartitionAlong_inl_part",
       "SimpleGraph.Iso.componentPartitionAlong_eq",
       "SimpleGraph.map_inl_preconnected_iff_connectedOver",
+      "SimpleGraph.mem_componentBlock",
       "SimpleGraph.pairwiseReachable_iff_componentPartitionAlong_eq_top"
     ],
     "dependencies": [],
@@ -269935,9 +269941,69 @@
       "Combinatorics.componentPartitionAlong_inl_part",
       "SimpleGraph.Iso.componentPartitionAlong_eq",
       "SimpleGraph.map_inl_preconnected_iff_connectedOver",
+      "SimpleGraph.mem_componentBlock",
       "SimpleGraph.pairwiseReachable_iff_componentPartitionAlong_eq_top"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {V : Type u_2} {ι : Type u_3} (G : SimpleGraph V) (f : ι → V) [inst : Fintype V] [inst_1 : DecidableEq V]\n  [inst_2 : Fintype ι] [inst_3 : DecidableEq ι] (h : Function.Surjective (G.connectedComponentMk ∘ f))\n  (B : ↥G.componentPartition.parts) (i : ι), i ∈ ↑((G.componentPartsEquivAlong f h) B) ↔ f i ∈ ↑B",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": true,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SimpleGraph.mem_componentPartsEquivAlong",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 8,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.componentPartsEquivAlong_inl"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.componentPartsEquivAlong_inl"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -270916,21 +270982,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.hasNoVacuumComponent_iff_reachable_internal",
+      "Combinatorics.surjective_componentMk_inl_iff",
       "SimpleGraph.map_inl_preconnected_iff_connectedOver",
-      "SimpleGraph.preconnected_iff_surjective_and_pairwiseReachable",
-      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.Combinatorics.HasNoVacuumComponent.exists_mem_part"
+      "SimpleGraph.preconnected_iff_surjective_and_pairwiseReachable"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.hasNoVacuumComponent_iff_reachable_internal",
+      "Combinatorics.surjective_componentMk_inl_iff",
       "SimpleGraph.map_inl_preconnected_iff_connectedOver",
-      "SimpleGraph.preconnected_iff_surjective_and_pairwiseReachable",
-      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.Combinatorics.HasNoVacuumComponent.exists_mem_part"
+      "SimpleGraph.preconnected_iff_surjective_and_pairwiseReachable"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -283950,65 +284014,6 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {External : Type u_1} {Internal : Type u_2} [inst : Fintype External] [inst_1 : Fintype Internal]\n  [inst_2 : DecidableEq External] [inst_3 : DecidableEq Internal] {G : SimpleGraph (External ⊕ Internal)},\n  Combinatorics.HasNoVacuumComponent G → ∀ (B : ↥G.componentPartition.parts), ∃ e, Sum.inl e ∈ ↑B",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.Combinatorics.HasNoVacuumComponent.exists_mem_part",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 7,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SimpleGraph.mem_componentBlock",
-      "SimpleGraph.surjective_componentMk_comp_iff"
-    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -320851,10 +320856,10 @@
       "Combinatorics.PairingOn.sigmaCongrRight_transport_partner",
       "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
       "Combinatorics.componentPartition_eq_externalBlockOwner_fibers_iff",
-      "Combinatorics.hasNoVacuumComponent_of_externalBlockOwner_fibers",
+      "Combinatorics.componentPartsEquivAlong_inl",
       "Combinatorics.mem_component_iff_externalBlockOwner",
       "Combinatorics.rightSubtypeSector_eq_filter",
-      "Combinatorics.vacuumFreeComponentsEquivExternalBlocks_apply",
+      "Combinatorics.surjective_componentMk_inl_of_externalBlockOwner_fibers",
       "Finset.restrictEvenOrder_eq_of_eq",
       "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
       "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
@@ -321389,7 +321394,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {r : ℕ} {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n      (m k : ℕ),\n      (∑ T ∈ Finset.powersetCard m Finset.univ,\n          ∑ p,\n            if (↑p.1).externalLabel = externalLabel then\n              SecondQuantization.Fermionic.WickDiagram.dysonAmplitude\n                (↑((Combinatorics.VertexDiagram.EvenBlocks.externalSupportFiberEquiv ⋯).symm p)) ε β g externalTime\n            else 0) =\n        SecondQuantization.Fermionic.vacuumFreeSourceDysonCoefficient ε β g externalLabel externalTime m *\n          (PowerSeries.coeff k)\n            (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n                (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                  SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                  g)).normalizeByConstantCoeff",
+    "statement": "∀ {r : ℕ} {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n      (m k : ℕ),\n      (∑ T ∈ Finset.powersetCard m Finset.univ,\n          ∑ d,\n            if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = externalLabel then\n              (↑d).dysonAmplitude ε β g externalTime\n            else 0) =\n        SecondQuantization.Fermionic.vacuumFreeSourceDysonCoefficient ε β g externalLabel externalTime m *\n          (PowerSeries.coeff k)\n            (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n                (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                  SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                  g)).normalizeByConstantCoeff",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -321675,7 +321680,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {r : ℕ} {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) {E m k : ℕ}\n  (shuffle : Combinatorics.SlotShuffle m k)\n  (q :\n    { ext // Combinatorics.HasNoVacuumComponent (Combinatorics.VertexDiagram.Data.vertexGraph ext) } ×\n      Combinatorics.VertexDiagram.OrderedData (fun x => Fin (2 * r)) k)\n  (externalTime : Fin (2 * E) → ℝ),\n  have p := (Combinatorics.VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv shuffle).symm q;\n  have d := (Combinatorics.VertexDiagram.EvenBlocks.externalSupportFiberEquiv ⋯).symm p;\n  SecondQuantization.Fermionic.WickDiagram.dysonAmplitude (↑d) ε β g externalTime =\n    intervalIntegral.orderedSimplexIntegral (m + k) β\n      (shuffle.integrand\n        (fun σ => SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude (↑q.1) ε β g externalTime σ) fun σ =>\n        (SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum q.2).dysonFixedTimeAmplitude ε β g Fin.elim0 σ)",
+    "statement": "∀ {r : ℕ} {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) {E m k : ℕ}\n  (shuffle : Combinatorics.SlotShuffle m k)\n  (q :\n    { ext // Function.Surjective ((Combinatorics.VertexDiagram.Data.vertexGraph ext).connectedComponentMk ∘ Sum.inl) } ×\n      Combinatorics.VertexDiagram.OrderedData (fun x => Fin (2 * r)) k)\n  (externalTime : Fin (2 * E) → ℝ),\n  have p := (Combinatorics.VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv shuffle).symm q;\n  have d := (Combinatorics.VertexDiagram.EvenBlocks.externalSupportFiberEquiv ⋯).symm p;\n  SecondQuantization.Fermionic.WickDiagram.dysonAmplitude (↑d) ε β g externalTime =\n    intervalIntegral.orderedSimplexIntegral (m + k) β\n      (shuffle.integrand\n        (fun σ => SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude (↑q.1) ε β g externalTime σ) fun σ =>\n        (SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum q.2).dysonFixedTimeAmplitude ε β g Fin.elim0 σ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
