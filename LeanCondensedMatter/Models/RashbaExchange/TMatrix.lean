@@ -252,7 +252,7 @@ theorem IsAxialTMatrixSolution.opposite {H : HamiltonianParameters}
   have hS : star S = star s₀ • (1 : PauliMatrix) + star sz • pauliZ := by
     unfold S
     rw [star_add, star_smul, star_smul, star_one, hZ]
-  obtain ⟨hreg, h, hΣ⟩ := (selfConsistentTMatrix_iff H n u hbar cutoff z s₀ sz).mpr sol
+  obtain ⟨hreg, h, hself⟩ := (selfConsistentTMatrix_iff H n u hbar cutoff z s₀ sz).mpr sol
   rw [← star_spectralParameter]
   refine (selfConsistentTMatrix_iff H n u hbar cutoff (star z) (star s₀) (star sz)).mp ?_
   rw [← hS, ← star_localGreenMatrix]
@@ -262,8 +262,8 @@ theorem IsAxialTMatrixSolution.opposite {H : HamiltonianParameters}
       using (hreg p hp θ).star
   · obtain ⟨hA, hT⟩ := star_scalarImpurityTMatrix u G h
     refine ⟨hA, ?_⟩
-    change S = scalarImpuritySelfEnergy n u G h at hΣ
-    have heq := congrArg star hΣ
+    change S = scalarImpuritySelfEnergy n u G h at hself
+    have heq := congrArg star hself
     rw [scalarImpuritySelfEnergy, star_smul, Complex.star_def, Complex.conj_ofReal, hT] at heq
     exact heq
 
