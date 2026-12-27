@@ -257,7 +257,8 @@ theorem coeff_conj (V : ℝ → A) (u : Aˣ) (n : ℕ) (τ : ℝ) :
           apply congrArg Neg.neg
           apply intervalIntegral.integral_congr
           intro t _
-          simp [ih, hQ, mul_assoc]
+          simp only [ih, hQ]
+          simp [mul_assoc]
         _ = Q (coeff V (n + 1) τ) := by
           rw [coeff_succ, map_neg]
           simp only [intervalIntegral, Q.integral_comp_comm, map_sub]
