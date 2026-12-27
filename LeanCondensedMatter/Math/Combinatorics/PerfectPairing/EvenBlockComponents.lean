@@ -166,9 +166,10 @@ theorem componentLegShuffle_restrictComponent_partner
     d.pairing.restrictAlongEquiv_partner_symm_val _ (d.mem_component_iff_partner B)
       (d.componentBlockLegEquiv B).symm p
 
-/-- The restricted diagram has the induced graph of its ambient component and is connected. -/
-theorem restrictComponent_preconnected :
-    (d.restrictComponent B).vertexGraph.Preconnected := by
+/-- The restricted diagram realizes the induced subgraph on the component vertices. -/
+noncomputable def restrictComponentVertexGraphIso :
+    (d.restrictComponent B).vertexGraph ≃g
+      d.vertexGraph.induce (↑B.1 : Set ((Fin (2 * E) ⊕ ↥S))) := by
   classical
   let T := rightSubtypeSector B.1
   let vLeft : Fin (2 * d.externalPairCount B) ≃
@@ -185,16 +186,19 @@ theorem restrictComponent_preconnected :
     cases p using FiniteIndex.singletonBlock_cases (r := r) (S := T) (E := d.externalPairCount B) <;>
       dsimp only [T] <;> simp only [componentLegShuffle_singletonIndex, componentLegShuffle_blockIndex,
         FiniteIndex.singletonBlockVertex_singletonIndex, FiniteIndex.singletonBlockVertex_blockIndex] <;> rfl
-  have iso : (d.restrictComponent B).vertexGraph ≃g
-      d.vertexGraph.induce (↑B.1 : Set ((Fin (2 * E) ⊕ ↥S))) := by
-    simp only [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered,
-      VertexDiagram.EvenBlocks.restrictComponent, pairing_equivData_symm]
-    exact d.pairing.vertexGraphRestrictAlongEquivIso
-      (s := (↑B.1 : Set ((Fin (2 * E) ⊕ ↥S)))) (FiniteIndex.singletonBlockVertex (r := r))
-      (FiniteIndex.singletonBlockVertex (r := r)) (d.mem_component_iff_partner B)
-      (d.componentBlockLegEquiv B).symm vEquiv (fun p => (hv p).symm)
+  simp only [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered,
+    VertexDiagram.EvenBlocks.restrictComponent, pairing_equivData_symm]
+  exact d.pairing.vertexGraphRestrictAlongEquivIso
+    (s := (↑B.1 : Set ((Fin (2 * E) ⊕ ↥S)))) (FiniteIndex.singletonBlockVertex (r := r))
+    (FiniteIndex.singletonBlockVertex (r := r)) (d.mem_component_iff_partner B)
+    (d.componentBlockLegEquiv B).symm vEquiv (fun p => (hv p).symm)
+
+/-- A component remains connected in local coordinates, even for a pure vacuum block. -/
+theorem restrictComponent_isConnected :
+    (d.restrictComponent B).vertexGraph.Connected := by
   obtain ⟨v, -, hvB⟩ := d.vertexGraph.componentPartition.part_surjOn B.2
-  exact iso.preconnected_iff.mpr (hvB ▸ (d.vertexGraph.connected_induce_componentBlock v).preconnected)
+  exact (d.restrictComponentVertexGraphIso B).connected_iff.mpr
+    (hvB ▸ d.vertexGraph.connected_induce_componentBlock v)
 
 /-- The total ordered inter-component inversion parity of the full component-leg shuffle is exactly
 the parity of the external-only component shuffle. -/
@@ -474,7 +478,7 @@ theorem ComponentAssembly.restrictComponent_pairing_transport_eq
   exact hpartner i
 
 /-- Connected independent labelled blocks over all ambient interaction
-slots. Every block is required to be preconnected, so the assembled
+slots. Every block contains an external vertex, so the assembled
 diagram has no disconnected vacuum component. -/
 abbrev ComponentAssembly.ConnectedBlockFamily
     {ExternalLabel InternalLabel : Type*} :=
@@ -482,7 +486,7 @@ abbrev ComponentAssembly.ConnectedBlockFamily
     {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
         ((B : Finset (Fin (2 * E))).card / 2) N
         ((Finset.univ : Finset (Fin N)) ∩ σ.blockSlotSet B) //
-      d.vertexGraph.Preconnected}
+      d.vertexGraph.Connected}
 
 /-- The independent families of a fixed layout enumerate precisely the
 physical vacuum-free diagrams with that full vertex partition. -/
@@ -499,7 +503,7 @@ private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
   let S : Finset (Fin N) := Finset.univ
   refine Equiv.ofBijective
     (fun F => ⟨ComponentAssembly.assembleDiagram π heven σ S (fun B => (F B).1),
-      ComponentAssembly.componentPartition_assembleDiagram π heven σ S (fun B => (F B).1) (fun B => (F B).2)⟩) ?_
+      ComponentAssembly.componentPartition_assembleDiagram π heven σ S (fun B => (F B).1) (fun B => (F B).2.preconnected)⟩) ?_
   constructor
   · intro F G h
     funext B
@@ -540,6 +544,8 @@ private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
         rw [PairingOn.sigmaCongrRight_sigmaFiberPairing]
         exact d.pairing.transport_symm_transport e.symm
     refine ⟨fun B => ⟨F B, ?_⟩, Subtype.ext hRound⟩
+    obtain ⟨v, hv⟩ := π.nonempty_of_mem_parts B.2
+    refine ⟨?_, ⟨Sum.inl ((B.1.evenOrderIso (heven B)).symm ⟨v, hv⟩)⟩⟩
     rw [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered]
     apply PairingOn.vertexGraph_sigmaCongrRight_transport_preconnected
       (fun C => (F C).pairing) e (ComponentAssembly.vertexEquiv π heven σ S)
@@ -554,7 +560,7 @@ end
 /-- Every actual vacuum-free physical Wick diagram with the specified
 external-component partition is uniquely represented by (i) the local
 interaction cardinality of each external block, (ii) an order-preserving
-shuffle of those local slots, and (iii) one preconnected local labelled
+shuffle of those local slots, and (iii) one connected local labelled
 diagram for each block. This includes empty interaction fibers. -/
 noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
     {ExternalLabel InternalLabel : Type*}

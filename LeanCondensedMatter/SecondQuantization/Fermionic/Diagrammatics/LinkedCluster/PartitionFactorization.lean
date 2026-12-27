@@ -174,7 +174,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
         ∏ B : π.parts,
           ∑ d : {d : WickDiagram Mode r
               ((B : Finset (Fin (2 * E))).card / 2) (size B) //
-              d.vertexGraph.Preconnected},
+              d.vertexGraph.Connected},
             if d.1.externalLabel =
                 Finset.restrictEvenOrder labels (B : Finset (Fin (2 * E))) (heven B)
             then d.1.dysonAmplitude ε β g
@@ -202,7 +202,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
       (d : {d : VertexDiagram.EvenBlocks r
         (Common.FieldLabel Mode) (NumberConservingVertexLabel Mode r)
         (B.1.card / 2) n (S ∩ τ.blockSlotSet B) //
-        d.vertexGraph.Preconnected}) : ℂ :=
+        d.vertexGraph.Connected}) : ℂ :=
     if d.1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
       ∑ order, WickDiagram.orderedDysonAmplitude
         (slotCongrEquiv (Combinatorics.standardSlotEquiv (S ∩ τ.blockSlotSet B)) d.1)
@@ -215,9 +215,9 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
   conv_rhs => rw [← hsize]
   refine Eq.trans ?_ (sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
     (fun d : {d : WickDiagram Mode r (B.1.card / 2)
-        (S ∩ τ.blockSlotSet B).card // d.vertexGraph.Preconnected} => d.1)
+        (S ∩ τ.blockSlotSet B).card // d.vertexGraph.Connected} => d.1)
     (fun e => Equiv.subtypeEquiv (slotCongrEquiv e)
-      (fun d => (d.slotCongrVertexGraphIso e).preconnected_iff))
+      (fun d => (d.slotCongrVertexGraphIso e).connected_iff))
     (fun _ _ => rfl) ε β hβ g
     (Finset.restrictEvenOrder labels B.1 (heven B))
     (Finset.restrictEvenOrder times B.1 (heven B)))
@@ -225,7 +225,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
   exact Fintype.sum_equiv (Equiv.subtypeEquiv
     (slotCongrEquiv (E := B.1.card / 2) (ExternalLabel := Common.FieldLabel Mode)
       (InternalLabel := NumberConservingVertexLabel Mode r) e)
-    (fun d => (d.slotCongrVertexGraphIso e).preconnected_iff)) _ _ (fun _ => rfl)
+    (fun d => (d.slotCongrVertexGraphIso e).connected_iff)) _ _ (fun _ => rfl)
 
 omit [LinearOrder Mode] in
 /-- Explicit finite enumeration of vacuum-free fixed-label diagrams, available
@@ -356,7 +356,7 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
           ∏ B : π.parts,
             ∑ d : {d : WickDiagram Mode r
                 ((B : Finset (Fin (2 * K))).card / 2) (size B) //
-                d.vertexGraph.Preconnected},
+                d.vertexGraph.Connected},
               if d.1.externalLabel =
                   Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B)
               then d.1.dysonAmplitude ε β g
@@ -415,7 +415,7 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
       unfold localWeight amplitude
       rw [Fintype.prod_ite_zero, mul_ite, mul_zero,
         ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes
-          π heven τ D (fun B => (F B).2) ε β g times]
+          π heven τ D (fun B => (F B).2.preconnected) ε β g times]
       refine if_congr ?_ rfl rfl
       symm
       change d.externalLabel = labels ↔ ∀ B : π.parts, (D B).externalLabel =
@@ -452,30 +452,32 @@ noncomputable def connectedSourceDysonCoefficient {K : ℕ}
       d.1.1.dysonAmplitude ε β g times else 0
 
 open Classical in
-/-- For a nonempty external sector, summing all preconnected physical Wick
+/-- For a nonempty external sector, summing all connected physical Wick
 diagrams with a fixed label indicator is the established fully externally
 connected Dyson coefficient. This uses graph connectivity and finite
 subtype reindexing, not an additional diagram model. -/
-private theorem sum_preconnectedDyson_eq_connectedCoefficient
+private theorem sum_connectedDyson_eq_connectedCoefficient
     {K n : ℕ} (hK : 0 < K)
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     (∑ d : {d : WickDiagram Mode r K n //
-        d.vertexGraph.Preconnected},
+        d.vertexGraph.Connected},
       if d.1.externalLabel = labels then
         d.1.dysonAmplitude ε β g times else 0) =
       connectedSourceDysonCoefficient ε β g labels times n := by
   classical
   letI : Nonempty (Fin (2 * K)) := ⟨⟨0, by omega⟩⟩
   let X := WickDiagram Mode r K n
-  let P : X → Prop := fun d => d.vertexGraph.Preconnected
+  let P : X → Prop := fun d => d.vertexGraph.Connected
   let V : X → Prop := fun d => HasNoVacuumComponent d.vertexGraph
   let C : X → Prop := fun d => d.vertexGraph.PairwiseReachable Sum.inl
   let L : X → Prop := fun d => d.externalLabel = labels
   let w : X → ℂ := fun d => d.dysonAmplitude ε β g times
   have hpre (d : X) : P d ↔ V d ∧ C d :=
-    d.vertexGraph.preconnected_iff_surjective_and_pairwiseReachable Sum.inl
+    (show d.vertexGraph.Connected ↔ d.vertexGraph.Preconnected from
+      ⟨fun h => h.preconnected, fun h => ⟨h, inferInstance⟩⟩).trans
+        (d.vertexGraph.preconnected_iff_surjective_and_pairwiseReachable Sum.inl)
   unfold connectedSourceDysonCoefficient
   calc
     _ = ∑ d : X, if P d then (if L d then w d else 0) else 0 := by
@@ -549,7 +551,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
   rw [Finset.finsuppAntidiag, Finset.sum_map, ← Finset.sum_attach]
   refine Finset.sum_congr rfl fun size _ => Finset.prod_congr rfl fun B _ => ?_
   rw [connectedSourceDysonSeries, PowerSeries.coeff_mk]
-  exact sum_preconnectedDyson_eq_connectedCoefficient (hpositive B) ε β g _ _
+  exact sum_connectedDyson_eq_connectedCoefficient (hpositive B) ε β g _ _
 
 /-- A vacuum-free diagram with two external legs connects the pair, at any real `β`. -/
 theorem vacuumFreeSourceDysonSeries_eq_connected_two
