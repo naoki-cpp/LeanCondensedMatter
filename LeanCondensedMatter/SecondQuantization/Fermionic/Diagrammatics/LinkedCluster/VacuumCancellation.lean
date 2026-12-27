@@ -229,7 +229,7 @@ private theorem standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
     (q : {ext : VertexDiagram.EvenBlocks r
           (Common.FieldLabel Mode) (NumberConservingVertexLabel Mode r) E m
           (Finset.univ : Finset (Fin m)) //
-          HasNoVacuumComponent ext.vertexGraph} ×
+          Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
         Combinatorics.VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode r => Fin (2 * r)) k)
     (externalTime : Fin (2 * E) → ℝ) :
     let p := (VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv
@@ -269,11 +269,11 @@ theorem sum_vacuumFreeFixedWickDiagram_eq_sum_if
     (∑ d : VacuumFreeFixedWickDiagram Mode r E m externalLabel,
       weight d.1.1) =
       ∑ ext : {d : WickDiagram Mode r E m //
-        HasNoVacuumComponent d.vertexGraph},
+        Function.Surjective (d.vertexGraph.connectedComponentMk ∘ Sum.inl)},
         if ext.1.externalLabel = externalLabel then weight ext.1 else 0 := by
   classical
   let L (d : WickDiagram Mode r E m) := d.externalLabel = externalLabel
-  let V (d : WickDiagram Mode r E m) := HasNoVacuumComponent d.vertexGraph
+  let V (d : WickDiagram Mode r E m) := Function.Surjective (d.vertexGraph.connectedComponentMk ∘ Sum.inl)
   rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
   exact Fintype.sum_equiv
     ((Equiv.subtypeSubtypeEquivSubtypeInter L V).trans
@@ -305,7 +305,7 @@ private theorem fixedSupportFiberSum_eq_cauchyFactor
     (∑ T ∈ Finset.powersetCard m (Finset.univ : Finset (Fin (m + k))),
       ∑ p : {ext : VertexDiagram.EvenBlocks r
         (Common.FieldLabel Mode) (NumberConservingVertexLabel Mode r) E (m + k) T //
-        HasNoVacuumComponent ext.vertexGraph} ×
+        Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
         Combinatorics.VertexDiagram (fun _ : NumberConservingVertexLabel Mode r => Fin (2 * r))
           ((Finset.univ : Finset (Fin (m + k))) \ T),
         if p.1.1.externalLabel = externalLabel then
@@ -392,7 +392,8 @@ theorem sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoe
       Finset.sum_powerset, Finset.card_univ, Fintype.card_fin]
   refine (regroup (fun T =>
     ∑ p : {ext : VertexDiagram.EvenBlocks r (Common.FieldLabel Mode)
-        (NumberConservingVertexLabel Mode r) E n T // HasNoVacuumComponent ext.vertexGraph} ×
+        (NumberConservingVertexLabel Mode r) E n T //
+          Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
         VertexDiagram (fun _ : NumberConservingVertexLabel Mode r => Fin (2 * r)) (Finset.univ \ T),
       if p.1.1.externalLabel = externalLabel then
         WickDiagram.dysonAmplitude

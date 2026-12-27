@@ -197,7 +197,7 @@ noncomputable def externalSupportFiberEquiv
     {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S //
       (d.vertexGraph.reachableSupport Sum.inl Sum.inr) = T} ≃
       {ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T //
-        HasNoVacuumComponent ext.vertexGraph} ×
+        Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
         Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T) := by
   refine (Equiv.subtypeSubtypeEquivSubtype
     (p := fun d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S =>
@@ -209,11 +209,11 @@ noncomputable def externalSupportFiberEquiv
   symm
   apply Equiv.subtypeEquiv (splitDataEquiv h).symm
   intro p
-  change HasNoVacuumComponent p.1.vertexGraph ↔
+  change Function.Surjective (p.1.vertexGraph.connectedComponentMk ∘ Sum.inl) ↔
     (assembleExternalVacuum h p.1 p.2).vertexGraph.reachableSupport
       Sum.inl Sum.inr = T
   rw [reachableSupport_assembleExternalVacuum,
-    hasNoVacuumComponent_iff_reachable_internal]
+    surjective_componentMk_inl_iff]
   constructor
   · exact fun h => (p.1.vertexGraph.reachableSupport_subset Sum.inl Sum.inr).antisymm fun v hv =>
       (p.1.vertexGraph.mem_reachableSupport Sum.inl Sum.inr ⟨v, hv⟩).2 (h ⟨v, hv⟩)
@@ -234,7 +234,7 @@ theorem sum_eq_sum_externalSupportFiber
     (∑ d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S, F d) =
       ∑ T : {T : Finset (Fin N) // T ⊆ S},
         ∑ p : {ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T.1 //
-            HasNoVacuumComponent ext.vertexGraph} ×
+            Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
               Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T.1),
           F ((externalSupportFiberEquiv T.2).symm p).1 := by
   classical
@@ -253,12 +253,12 @@ ordered even-valence vacuum data. -/
 noncomputable def standardizedSupportFiberDataEquiv
     {m k : ℕ} (shuffle : SlotShuffle m k) :
     ({ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E (m + k)
-          shuffle.leftSlots // HasNoVacuumComponent ext.vertexGraph} ×
+          shuffle.leftSlots // Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
       Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin (2 * r))
         ((Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots)) ≃
     ({ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E m
           (Finset.univ : Finset (Fin m)) //
-          HasNoVacuumComponent ext.vertexGraph} ×
+          Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
       Combinatorics.VertexDiagram.OrderedData (fun _ : InternalLabel => Fin (2 * r)) k) := by
   let e := standardSlotEquivOfCardEq shuffle.leftSlots (show shuffle.leftSlots.card = m by simp)
   exact Equiv.prodCongr
@@ -281,7 +281,7 @@ theorem sum_leftSlotSet_standardizedSupportFiber
       (Finset.univ : Finset (Fin (m + k))) → R) :
     (∑ T : Set.powersetCard (Fin (m + k)) m,
       ∑ p : {ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E (m + k)
-          T.1 // HasNoVacuumComponent ext.vertexGraph} ×
+          T.1 // Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
         Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin (2 * r))
           ((Finset.univ : Finset (Fin (m + k))) \ T.1),
         F ((externalSupportFiberEquiv
@@ -289,7 +289,7 @@ theorem sum_leftSlotSet_standardizedSupportFiber
       ∑ shuffle : SlotShuffle m k,
         ∑ q : {ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E m
               (Finset.univ : Finset (Fin m)) //
-              HasNoVacuumComponent ext.vertexGraph} ×
+              Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
             Combinatorics.VertexDiagram.OrderedData (fun _ : InternalLabel => Fin (2 * r)) k,
           F ((externalSupportFiberEquiv
               (Finset.subset_univ shuffle.leftSlots)).symm

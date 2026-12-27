@@ -150,7 +150,7 @@ theorem coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries
       connectedTwoPointDysonCoefficient ε β 0 g i j τ τ' 1 := by
   classical
   let D := FixedWickDiagram Mode r 1 1 (twoPointExternalLabels i j)
-  let V (d : D) := HasNoVacuumComponent d.1.vertexGraph
+  let V (d : D) := Function.Surjective (d.1.vertexGraph.connectedComponentMk ∘ Sum.inl)
   let C (d : D) := d.1.vertexGraph.PairwiseReachable Sum.inl
   let w (d : D) := d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ')
   haveI : Nonempty ↥(Finset.univ : Finset (Fin 1)) := ⟨⟨0, Finset.mem_univ _⟩⟩

@@ -44,7 +44,7 @@ abbrev VacuumFreeFixedWickDiagram
     (Mode : Type*) (r E n : ℕ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode) : Type _ :=
   {d : FixedWickDiagram Mode r E n externalLabel //
-    HasNoVacuumComponent d.1.vertexGraph}
+    Function.Surjective (d.1.vertexGraph.connectedComponentMk ∘ Sum.inl)}
 
 /-- Order-`n` integrated diagram coefficient for a fixed even family of external fields. -/
 noncomputable def sourceDysonCoefficient {r E : ℕ}

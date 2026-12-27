@@ -317,9 +317,10 @@ reachable incident vertices, so a support split is partner-invariant without a v
 paths through internal vertices. Its blocks correspond to the marked components of
 the ambient graph; the complementary components are vacuum components. Mutual
 external connectivity means the external partition is top, which has one block for
-a nonempty external sector and no blocks for an empty sector. `Combinatorics.HasNoVacuumComponent` is independent: a vacuum-free
-diagram can have several externally supported components. It is vacuum-free exactly
-when marking the external vertices covers every connected component. For two external
+a nonempty external sector and no blocks for an empty sector. A vacuum-free diagram
+can have several externally supported components. For any marking `f` that makes
+`G.connectedComponentMk ∘ f` surjective, `G.componentPartsEquivAlong` identifies
+the full components with their preimages. External vertices use `f = Sum.inl`. For two external
 legs, parity forces both into the same component.
 
 The assigned layout groups vertices by external block using `Finpartition.fibers`.
