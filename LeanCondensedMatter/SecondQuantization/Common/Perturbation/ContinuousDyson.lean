@@ -239,8 +239,8 @@ theorem dysonCoeff_continuousInteractionPicture_add (energy : Config → ℝ)
         continuousDiagonalEvolution energy (-s) := by
   simp only [continuousInteractionPicture_add]
   exact Dyson.coeff_conj _
-    _ _ (continuousDiagonalEvolution_comp_neg energy s)
-    (continuousDiagonalEvolution_neg_comp energy s) n t
+    ⟨continuousDiagonalEvolution energy s, continuousDiagonalEvolution energy (-s),
+      continuousDiagonalEvolution_comp_neg energy s, continuousDiagonalEvolution_neg_comp energy s⟩ n t
 
 /-! ## Finite-configuration Dyson coefficient bridge -/
 

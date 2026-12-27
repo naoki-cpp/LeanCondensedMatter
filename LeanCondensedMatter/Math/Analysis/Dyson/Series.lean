@@ -237,29 +237,19 @@ theorem continuous_coeff {V : ℝ → A} (hV : Continuous V) (n : ℕ) :
 
 /-- A fixed similarity commutes with every Dyson coefficient. The inverse similarity
 preserves integrability in both directions, so no regularity of the interaction is needed. -/
-theorem coeff_conj (V : ℝ → A) (x y : A)
-    (hxy : x * y = 1) (hyx : y * x = 1) (n : ℕ) (τ : ℝ) :
-    coeff (fun t => x * V t * y) n τ = x * coeff V n τ * y := by
+theorem coeff_conj (V : ℝ → A) (u : Aˣ) (n : ℕ) (τ : ℝ) :
+    coeff (fun t => ↑u * V t * ↑(u⁻¹)) n τ = ↑u * coeff V n τ * ↑(u⁻¹) := by
   let Q : A ≃L[ℝ] A :=
-    { toFun := fun z => x * z * y
-      invFun := fun z => y * z * x
-      map_add' := by intros; simp only [mul_add, add_mul]
-      map_smul' := by intros; simp
-      left_inv := by
-        intro z
-        dsimp only
-        rw [← mul_assoc, ← mul_assoc, hyx, one_mul, mul_assoc, hyx, mul_one]
-      right_inv := by
-        intro z
-        dsimp only
-        rw [← mul_assoc, ← mul_assoc, hxy, one_mul, mul_assoc, hxy, mul_one]
-      continuous_toFun := by fun_prop
-      continuous_invFun := by fun_prop }
-  have hQ (z : A) : Q z = x * z * y := rfl
-  have hcancel (z : A) : y * (x * z) = z := by
-    rw [← mul_assoc, hyx, one_mul]
+    { (Units.mulLeftLinearEquiv ℝ A u).trans (Units.mulRightLinearEquiv ℝ u⁻¹) with
+      continuous_toFun := by
+        change Continuous (fun z : A => ↑u * z * ↑(u⁻¹))
+        fun_prop
+      continuous_invFun := by
+        change Continuous (fun z : A => ↑(u⁻¹) * (z * ↑u))
+        fun_prop }
+  have hQ (z : A) : Q z = ↑u * z * ↑(u⁻¹) := rfl
   induction n generalizing τ with
-  | zero => simp [hxy]
+  | zero => simp
   | succ n ih =>
       calc
         _ = -∫ t in (0 : ℝ)..τ, Q (V t * coeff V n t) := by
@@ -267,10 +257,8 @@ theorem coeff_conj (V : ℝ → A) (x y : A)
           apply congrArg Neg.neg
           apply intervalIntegral.integral_congr
           intro t _
-          change (x * V t * y) * coeff (fun s => x * V s * y) n t =
-            Q (V t * coeff V n t)
           rw [ih t, hQ]
-          simp only [mul_assoc, hcancel]
+          simp [mul_assoc]
         _ = Q (coeff V (n + 1) τ) := by
           rw [coeff_succ, map_neg]
           simp only [intervalIntegral, Q.integral_comp_comm, map_sub]
