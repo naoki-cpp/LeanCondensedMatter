@@ -27,7 +27,7 @@ noncomputable def componentOrderedDiagram {E n : ℕ}
     (B : d.vertexGraph.componentPartition.parts) :
     VertexDiagram.EvenBlocks r ExternalLabel InternalLabel (d.externalPairCount B)
       (rightSubtypeSector B.1).card Finset.univ :=
-  slotCongrEquiv (Combinatorics.standardSlotEquiv (rightSubtypeSector B.1))
+  slotCongrEquiv (Combinatorics.standardSlotEquiv (rightSubtypeSector B.1) rfl)
     (d.restrictComponent B)
 
 /-- Vertex weights factor over the standardized connected components in any commutative monoid. -/

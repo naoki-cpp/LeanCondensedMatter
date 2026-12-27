@@ -495,7 +495,7 @@ permuted within their sectors. -/
 theorem singletonBlockCongr_standardize
     (T : Finset (Fin N)) :
     singletonBlockCongr (r := r) (E := E)
-      (standardSlotEquiv T) =
+      (standardSlotEquiv T rfl) =
       finCongr (by simp) := by
   refine Equiv.ext fun p => Fin.ext ?_
   cases p using singletonBlock_cases (r := r) (S := T) (E := E)

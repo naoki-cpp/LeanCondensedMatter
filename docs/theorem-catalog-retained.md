@@ -727,8 +727,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.VertexDiagram.restrictComponent_isConnected` — This establishes connectivity of each restricted diagram, including a component consisting of one isolated zero-leg vertex.
 - `Combinatorics.finSumFinEquiv_map_val_le_iff` — Componentwise strictly monotone reindexings preserve and reflect finite-sum rank order even when the offsets change.
 - `Combinatorics.pairEndpointInversionCount_mod_two_eq_crossesIndicator` — Identifies geometric crossing with the parity of four comparisons for arbitrary disjoint ordered pairs, without choosing an ambient matching.
-- `Combinatorics.standardSlotEquivOfCardEq_comp_of_strictMono` — Slot standardization is natural under increasing equivalences of subsets, not arbitrary relabelings.
-- `Combinatorics.standardSlotEquivOfCardEq_symm_coe` — Canonical simp rule computing the ambient index of an inverse standardized slot by increasing enumeration.
+- `Combinatorics.standardSlotEquiv_comp_of_strictMono` — Slot standardization is natural under increasing equivalences of subsets, not arbitrary relabelings.
+- `Combinatorics.standardSlotEquiv_symm_coe` — Canonical simp rule computing the ambient index of an inverse standardized slot by increasing enumeration.
 - `Combinatorics.transposition_wordLength_eq_card_sub_card_orbitFinpartition` — Identifies reflection length with the ambient cardinality minus the number of permutation orbits, explicitly counting fixed points.
 - `ContinuousLinearMap.exists_diagonal_hilbertBasis` — Provides a full Hilbert basis diagonalizing a compact self-adjoint operator with real weights, including the zero eigenspace.
 - `ContinuousLinearMap.hilbertBasis_apply_eq_zero_of_not_mem_eigenvector_range` — Any Hilbert basis extending the nonzero eigenvector family has all remaining vectors in the kernel, independently of how the extension was chosen.

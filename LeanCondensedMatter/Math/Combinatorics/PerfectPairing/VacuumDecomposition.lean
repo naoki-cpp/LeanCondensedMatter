@@ -257,7 +257,7 @@ noncomputable def standardizedSupportFiberDataEquiv
           (Finset.univ : Finset (Fin m)) //
           Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
       Combinatorics.VertexDiagram.OrderedData (fun _ : InternalLabel => Fin (2 * r)) k) := by
-  let e := standardSlotEquivOfCardEq shuffle.leftSlots (show shuffle.leftSlots.card = m by simp)
+  let e := standardSlotEquiv shuffle.leftSlots (show shuffle.leftSlots.card = m by simp)
   exact Equiv.prodCongr
     (Equiv.subtypeEquiv (VertexDiagram.EvenBlocks.slotCongrEquiv e)
       (fun d => (d.slotCongrVertexGraphIso e).surjective_componentMk_comp_iff

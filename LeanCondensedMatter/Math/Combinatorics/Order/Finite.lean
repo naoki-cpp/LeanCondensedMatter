@@ -79,34 +79,28 @@ theorem univ_orderIsoOfFin_symm_val {n m : ℕ}
 
 /-- The increasing enumeration of a finite slot set, viewed as a relabeling onto a standard
 full slot set whose size is identified by the supplied cardinality equality. -/
-noncomputable def standardSlotEquivOfCardEq {N : ℕ} (T : Finset (Fin N)) {m : ℕ}
+noncomputable def standardSlotEquiv {N : ℕ} (T : Finset (Fin N)) {m : ℕ}
     (h : T.card = m) :
     ↥T ≃ ↥(Finset.univ : Finset (Fin m)) :=
   (T.orderIsoOfFin h).toEquiv.symm.trans
     (Equiv.subtypeUnivEquiv (fun x : Fin m => Finset.mem_univ x)).symm
 
 @[simp]
-theorem standardSlotEquivOfCardEq_symm_coe {N : ℕ} (T : Finset (Fin N)) {m : ℕ}
+theorem standardSlotEquiv_symm_coe {N : ℕ} (T : Finset (Fin N)) {m : ℕ}
     (h : T.card = m) (v : ↥(Finset.univ : Finset (Fin m))) :
-    (((standardSlotEquivOfCardEq T h).symm v : ↥T) : Fin N) =
+    (((standardSlotEquiv T h).symm v : ↥T) : Fin N) =
       T.orderEmbOfFin h (v : Fin m) := by
-  simp [standardSlotEquivOfCardEq, Finset.coe_orderIsoOfFin_apply]
-
-/-- The increasing enumeration of a finite slot set, viewed as a relabeling onto the standard full
-slot set of the same cardinality. -/
-noncomputable def standardSlotEquiv {N : ℕ} (T : Finset (Fin N)) :
-    ↥T ≃ ↥(Finset.univ : Finset (Fin T.card)) :=
-  standardSlotEquivOfCardEq T rfl
+  simp [standardSlotEquiv, Finset.coe_orderIsoOfFin_apply]
 
 /-- Increasing finite-slot standardization is natural under a strictly monotone equivalence
 of the two finite subsets. Arbitrary permutations need not preserve this standardization. -/
-theorem standardSlotEquivOfCardEq_comp_of_strictMono
+theorem standardSlotEquiv_comp_of_strictMono
     {N M k : ℕ} (T : Finset (Fin N)) (U : Finset (Fin M))
     (hT : T.card = k) (hU : U.card = k)
     (e : ↥T ≃ ↥U)
     (hmono : StrictMono (fun v : ↥T => (e v).1)) :
-    e.trans (standardSlotEquivOfCardEq U hU) =
-      standardSlotEquivOfCardEq T hT := by
+    e.trans (standardSlotEquiv U hU) =
+      standardSlotEquiv T hT := by
   let E : ↥T ≃o ↥U := ⟨e, fun {_ _} => hmono.le_iff_le⟩
   have h : E.trans (U.orderIsoOfFin hU).symm = (T.orderIsoOfFin hT).symm :=
     Subsingleton.elim _ _

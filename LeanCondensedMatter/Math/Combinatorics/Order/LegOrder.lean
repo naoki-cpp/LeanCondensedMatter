@@ -371,8 +371,8 @@ theorem legOrderPerm_symm_apply {E N : ℕ} (T : Finset (Fin N))
     (legOrderPerm (r := r) t σ).symm p =
       (FiniteIndex.singletonBlockEquiv (r := r) E T).symm
         (Sum.map id (Prod.map (T.orderIsoOfFin rfl) id) (timeOrderedLegEquiv (r := r) t σ p)) := by
-  have h := singletonBlockCongr_ambientLegPositionEquiv (r := r) (standardSlotEquiv T).symm t σ p
-  change (FiniteIndex.singletonBlockCongr (r := r) (E := E) (standardSlotEquiv T)).symm
+  have h := singletonBlockCongr_ambientLegPositionEquiv (r := r) (standardSlotEquiv T rfl).symm t σ p
+  change (FiniteIndex.singletonBlockCongr (r := r) (E := E) (standardSlotEquiv T rfl)).symm
     (ambientLegPositionEquiv (r := r) t σ p) = _ at h
   rw [FiniteIndex.singletonBlockCongr_standardize] at h
   exact h
