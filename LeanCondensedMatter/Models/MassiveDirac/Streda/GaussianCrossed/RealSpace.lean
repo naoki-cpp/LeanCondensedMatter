@@ -801,8 +801,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
   have harg (p : ℝ) : p * (-radius) / hbar = -(p * radius / hbar) := by ring
   have hkernel (p : ℝ) : kernel (-radius) p = -(sigmaZ * kernel radius p * sigmaZ) := by
     simp only [kernel, finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
-      harg, polarFourierZerothAngularKernel_neg, polarFourierFirstCosineAngularKernel_neg,
-      polarFourierSecondCosineAngularKernel_neg]
+      harg, polarFourierAngularKernel_neg, pow_zero, pow_one,
+      show (-1 : ℂ) ^ 2 = 1 by norm_num, one_mul, neg_one_mul]
     generalize finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
       v m probeEnergy broadening disorderStrength hbar pMax = factor
     generalize finiteCutoffContinuumBornDysonRadialPauliData
