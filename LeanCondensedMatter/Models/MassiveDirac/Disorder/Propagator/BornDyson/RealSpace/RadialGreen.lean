@@ -307,7 +307,7 @@ theorem finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius
       Fin.sum_univ_two,
       finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_apply_eq_entryKernel_integral,
       finiteCutoffContinuumBornDysonRadialGreenEntryKernel, harg,
-      polarFourierZerothAngularKernel_neg, polarFourierFirstCosineAngularKernel_neg] <;>
+      polarFourierAngularKernel_neg, pow_zero, pow_one, one_mul, neg_one_mul] <;>
     simp
 
 end

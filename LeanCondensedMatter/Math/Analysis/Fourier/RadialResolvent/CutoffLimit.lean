@@ -135,7 +135,7 @@ theorem fourierTransform_neg
     v c center hv hc hcenter
   refine tendsto_nhds_unique (hneg.congr' ?_) hpos
   exact Filter.Eventually.of_forall fun b => by
-    simp only [mul_neg, polarFourierZerothAngularKernel_neg]
+    simp only [mul_neg, polarFourierAngularKernel_neg, pow_zero, one_mul]
 
 open scoped ComplexConjugate
 
@@ -150,7 +150,7 @@ private theorem fourierIntegral_conj
         (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
           (conj center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ := by
   simp only [← intervalIntegral.intervalIntegral_conj, map_mul, Complex.conj_inv,
-    Complex.conj_ofReal, polarFourierZerothAngularKernel_conj, map_sub]
+    Complex.conj_ofReal, polarFourierAngularKernel_conj, pow_zero, one_mul, map_sub]
 
 /-- The center-only UV value conjugates under Z ↦ conj Z, using
 the symmetry of its finite-cutoff Fourier integrals. -/

@@ -72,7 +72,7 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj
   apply intervalIntegral.integral_congr
   intro p _
   simp only [map_mul, Complex.conj_inv, Complex.conj_ofReal,
-    polarFourierZerothAngularKernel_conj]
+    polarFourierAngularKernel_conj, pow_zero, one_mul]
   have hden := star_finiteCutoffContinuumBornDysonDenominator
     .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax hbroadening
   change conj (finiteCutoffContinuumBornDysonDenominator

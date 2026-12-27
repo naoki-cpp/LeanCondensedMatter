@@ -399,60 +399,30 @@ theorem integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_seco
     rw [mul_div_assoc, Complex.ofReal_mul] ] at hrec
   linear_combination (p : ℂ) * f p * hrec
 
-/-- The zeroth full-angle radial Fourier kernel is even in its radial argument. -/
-@[simp] theorem polarFourierZerothAngularKernel_neg (z : ℝ) :
-    polarFourierAngularKernel 0 (-z) =
-      polarFourierAngularKernel 0 z := by
-  simp only [polarFourierZerothAngularKernel_eq_besselJ, Complex.ofReal_neg]
-  apply congrArg (fun w : ℂ => ((2 * Real.pi : ℝ) : ℂ) * w)
-  simpa only [Int.cast_zero] using
-    (Complex.even_besselJ (a := (0 : ℤ)) (by norm_num)) (z : ℂ)
+/-- Reversing the radial argument acts by the parity of the cosine mode. -/
+@[simp] theorem polarFourierAngularKernel_neg (n : ℕ) (z : ℝ) :
+    polarFourierAngularKernel n (-z) = (-1 : ℂ) ^ n * polarFourierAngularKernel n z := by
+  rw [polarFourierAngularKernel_eq_besselJ, polarFourierAngularKernel_eq_besselJ,
+    Complex.ofReal_neg]
+  have hJ : Complex.besselJ (n : ℂ) (-(z : ℂ)) =
+      (-1 : ℂ) ^ n * Complex.besselJ (n : ℂ) (z : ℂ) := by
+    rcases Nat.even_or_odd n with h | h
+    · rw [h.neg_one_pow, one_mul]
+      obtain ⟨k, hk⟩ := h
+      have he : Even (n : ℤ) := ⟨k, by exact_mod_cast hk⟩
+      simpa using Complex.even_besselJ he (z : ℂ)
+    · rw [h.neg_one_pow, neg_one_mul]
+      obtain ⟨k, hk⟩ := h
+      have ho : Odd (n : ℤ) := ⟨k, by exact_mod_cast hk⟩
+      simpa using Complex.odd_besselJ ho (z : ℂ)
+  rw [hJ, mul_left_comm]
 
-/-- The first-cosine full-angle radial Fourier kernel is odd in its radial argument. -/
-@[simp] theorem polarFourierFirstCosineAngularKernel_neg (z : ℝ) :
-    polarFourierAngularKernel 1 (-z) =
-      -polarFourierAngularKernel 1 z := by
-  have hodd : Complex.besselJ 1 (-(z : ℂ)) =
-      -Complex.besselJ 1 (z : ℂ) := by
-    simpa only [Int.cast_one] using
-      (Complex.odd_besselJ (a := (1 : ℤ)) (by norm_num)) (z : ℂ)
-  simp only [polarFourierFirstCosineAngularKernel_eq_besselJ, Complex.ofReal_neg,
-    hodd]
-  ring
-
-/-- The second-cosine full-angle radial Fourier kernel is even in its radial argument. -/
-@[simp] theorem polarFourierSecondCosineAngularKernel_neg (z : ℝ) :
-    polarFourierAngularKernel 2 (-z) =
-      polarFourierAngularKernel 2 z := by
-  have heven : Complex.besselJ 2 (-(z : ℂ)) =
-      Complex.besselJ 2 (z : ℂ) := by
-    simpa using (Complex.even_besselJ (a := (2 : ℤ)) (by norm_num)) (z : ℂ)
-  simp only [polarFourierSecondCosineAngularKernel_eq_besselJ, Complex.ofReal_neg,
-    heven]
-
-/-- The zeroth angular Fourier kernel is real for real radial arguments. -/
-@[simp] theorem polarFourierZerothAngularKernel_conj (z : ℝ) :
-    conj (polarFourierAngularKernel 0 z) =
-      polarFourierAngularKernel 0 z := by
-  refine Eq.trans ?_ (polarFourierZerothAngularKernel_neg z)
-  simp only [angularKernel_mode_zero, ← intervalIntegral.intervalIntegral_conj,
-    polarFourierRadialPhase_conj]
-
-/-- The first cosine angular Fourier kernel is purely imaginary for real radial arguments. -/
-@[simp] theorem polarFourierFirstCosineAngularKernel_conj (z : ℝ) :
-    conj (polarFourierAngularKernel 1 z) =
-      -polarFourierAngularKernel 1 z := by
-  refine Eq.trans ?_ (polarFourierFirstCosineAngularKernel_neg z)
-  simp only [angularKernel_mode_one, ← intervalIntegral.intervalIntegral_conj,
+/-- Even modes are real and odd modes are purely imaginary. -/
+@[simp] theorem polarFourierAngularKernel_conj (n : ℕ) (z : ℝ) :
+    conj (polarFourierAngularKernel n z) = (-1 : ℂ) ^ n * polarFourierAngularKernel n z := by
+  refine Eq.trans ?_ (polarFourierAngularKernel_neg n z)
+  simp only [polarFourierAngularKernel, ← intervalIntegral.intervalIntegral_conj,
     map_mul, Complex.conj_ofReal, polarFourierRadialPhase_conj]
-
-/-- The second cosine angular Fourier kernel is real for real radial arguments. -/
-@[simp] theorem polarFourierSecondCosineAngularKernel_conj (z : ℝ) :
-    conj (polarFourierAngularKernel 2 z) =
-      polarFourierAngularKernel 2 z := by
-  refine Eq.trans ?_ (polarFourierSecondCosineAngularKernel_neg z)
-  simp only [angularKernel_mode_two, ← intervalIntegral.intervalIntegral_conj,
-    map_mul, map_sub, map_pow, Complex.conj_ofReal, polarFourierRadialPhase_conj]
 
 end
 end PolarRadialKernels
