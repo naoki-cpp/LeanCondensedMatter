@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.ODE.Linear
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.Heisenberg
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.OccupationBasis
 import LeanCondensedMatter.Math.Algebra.QCommutator
@@ -98,12 +98,6 @@ noncomputable def diagonalEvolutionEquiv (energy : Config → ℝ) (τ : ℝ) :
 
 /-! ## Algebraic Heisenberg-type evolution of a general operator -/
 
-/-- Heisenberg and interaction pictures on any invariant complex vector space.
-Take the propagator of the full or free generator respectively. -/
-noncomputable def heisenbergEvolve {E : Type*} [AddCommGroup E] [Module ℂ E]
-    (U : ℝ → E ≃ₗ[ℂ] E) (τ : ℝ) : Module.End ℂ E ≃ₐ[ℂ] Module.End ℂ E :=
-  (U τ).conjAlgEquiv ℂ
-
 /-- Unbundled composition formula for diagonal Heisenberg conjugation. -/
 theorem heisenbergEvolve_eq_comp (energy : Config → ℝ) (τ : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
@@ -121,21 +115,6 @@ theorem heisenbergEvolve_add (energy : Config → ℝ) (s t : ℝ)
     heisenbergEvolve (diagonalEvolutionEquiv energy) s (heisenbergEvolve (diagonalEvolutionEquiv energy) t A) =
       heisenbergEvolve (diagonalEvolutionEquiv energy) (s + t) A := by
   simp only [heisenbergEvolve_eq_comp, neg_add_rev, ← diagonalEvolution_add, mul_assoc]
-
-/-- A finite ordered product of eigenoperators evolves with the sum of their energy shifts.
-The operators need not commute, and the number of factors is arbitrary. -/
-theorem heisenbergEvolve_prod_ofFn_eq_smul
-    {B : Type*} [Ring B] [Algebra ℂ B] (α : B ≃ₐ[ℂ] B) (τ : ℝ) {n : ℕ}
-    (A : Fin n → B)
-    (δ : Fin n → ℝ)
-    (h : ∀ i, α (A i) =
-      Complex.exp ((τ : ℂ) * (δ i : ℂ)) • A i) :
-    α (List.ofFn A).prod =
-      Complex.exp ((τ : ℂ) * ((∑ i, δ i : ℝ) : ℂ)) • (List.ofFn A).prod := by
-  simp only [map_list_prod, List.map_ofFn, Function.comp_def, h]
-  rw [ScalarExchange.prod_ofFn_smul, ← Complex.exp_sum, ← Finset.mul_sum]
-  push_cast
-  rfl
 
 /-! ## Matrix coefficients -/
 
@@ -308,18 +287,6 @@ theorem lie_diagonalOperator_of_carriesShift {energy : Config → ℝ} {q : ℝ}
   (Finsupp.carriesShift_iff_lie_diagonalOperator (fun n => (energy n : ℂ)) A _).mp
     (h.map Complex.ofRealHom.toAddMonoidHom)
 
-/-- On an invariant algebraic domain it suffices to differentiate scalar matrix
-elements. Neither the generator nor the observable needs an operator norm. -/
-theorem eval_evolve_of_lie {B : Type*} [Ring B] [Algebra ℂ B]
-    (α : ℝ → B ≃ₐ[ℂ] B) (K A : B) (φ : B →ₗ[ℂ] ℂ) (q : ℂ)
-    (h0 : α 0 A = A) (hA : ⁅K, A⁆ = q • A)
-    (hd : ∀ t, HasDerivAt (fun s => φ (α s A)) (φ (α t ⁅K, A⁆)) t) (τ : ℝ) :
-    φ (α τ A) = Complex.exp ((τ : ℂ) * q) * φ A := by
-  have h (t : ℝ) : HasDerivAt (fun s => φ (α s A)) (q • φ (α t A)) t := by
-    simpa only [hA, map_smul] using hd t
-  simpa only [h0, Complex.real_smul, Complex.exp_eq_exp_ℂ, smul_eq_mul] using
-    NormedSpace.eq_exp_smul_initial_of_hasDerivAt q (fun s => φ (α s A)) h τ
-
 /-- The weak Heisenberg equation on the finite-support domain, with arbitrary
 configuration set and no bound on the energy function. -/
 theorem hasDerivAt_matrixCoeff_heisenbergEvolve (energy : Config → ℝ)
@@ -329,9 +296,12 @@ theorem hasDerivAt_matrixCoeff_heisenbergEvolve (energy : Config → ℝ)
         ⁅Finsupp.diagonalOperator (fun i => (energy i : ℂ)), A⁆) m n) t := by
   have he : matrixCoeff ⁅Finsupp.diagonalOperator (fun i => (energy i : ℂ)), A⁆ m n =
       ((energy m : ℂ) - energy n) * matrixCoeff A m n := by
-    unfold matrixCoeff basisState
-    rw [← lie_skew, LinearMap.neg_apply, Finsupp.neg_apply,
-      Finsupp.lie_diagonalOperator_single_apply, ← neg_mul, neg_sub]
+    let d := fun i => (energy i : ℂ)
+    change (Finsupp.diagonalOperator d (A (Finsupp.single n 1)) -
+      A (Finsupp.diagonalOperator d (Finsupp.single n 1))) m =
+        (d m - d n) * A (Finsupp.single n 1) m
+    rw [Finsupp.sub_apply, Finsupp.diagonalOperator_single, map_smul, Finsupp.smul_apply,
+      Finsupp.diagonalOperator_apply, smul_eq_mul, sub_mul]
   simp only [matrixCoeff_heisenbergEvolve, he, Complex.ofReal_mul, Complex.ofReal_sub,
     Complex.exp_eq_exp_ℂ]
   simpa only [Complex.real_smul, mul_assoc] using
