@@ -273,7 +273,8 @@ slot relabeling and increasing standardization, using the finite-slot equivalenc
   or expectation.
 - [LegOrder](../../LeanCondensedMatter/Math/Combinatorics/Order/LegOrder.lean)
   expands that order into singleton source legs and even-width interaction blocks for any
-  linearly ordered timestamp type.
+  linearly ordered timestamp type. Fixed and time-sorted positions use the same
+  lexicographic block enumeration with different event orders.
   `FamilySlotShuffleTo.ofBlockOrder` and `FiniteIndex.singletonBlockSigmaEquiv` retain
   local leg indices, discarding only the singleton index. By `legOrderPerm_sign` only
   source inversions contribute to `Fermionic.sourceOrderSign`: interaction blocks have even
