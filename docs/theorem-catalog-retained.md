@@ -910,7 +910,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.sign_relative_eq_pow_orderedFamilyInversions` — Splits the sign into within-block and between-block factors assuming only ordered source blocks, with no order required on the target or local slots.
 - `Combinatorics.FamilySlotShuffleTo.sum_integral_eq_mul_prod` — Interleaving fixed local orders gives the product of their simplex integrals, with a common scalar and possibly empty blocks. No sum over local orders or factorial normalization is needed.
 - `Dyson.coeff_one` — Fixes the negative interaction integral as the first coefficient before inserting a scalar coupling.
-- `Dyson.coeff_conj` — Every coefficient of a continuous Dyson interaction transforms under a fixed two-sided similarity. The factors need not be unitary; the result applies to the time-translation similarity in the interaction picture.
+- `Dyson.coeff_conj` — Every Dyson coefficient transforms under a fixed two-sided similarity, including time translation in the interaction picture. This requires neither continuity of the interaction nor unitarity of the factors.
 - `Dyson.coeff_zero` — The zeroth coefficient is the algebra unit at every time for any supplied interaction. This coefficient-level simplification is distinct from evaluating the full evolution at zero coupling.
 - `Dyson.continuous_coeff` — Continuity holds at every finite order without a completeness assumption or a global interaction bound.
 - `Dyson.evolution_mem_unitary_of_isSelfAdjoint` — For a continuous bounded interaction self-adjoint on the forward time interval and a skew-adjoint scalar coupling, Dyson evolution is two-sided unitary in a C⋆-algebra. A one-sided isometry alone would not give the propagator law.
