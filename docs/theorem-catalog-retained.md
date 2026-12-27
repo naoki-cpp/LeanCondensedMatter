@@ -448,7 +448,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector` — the band projector is an eigenspace projector for the model Hamiltonian away from degeneracy; keep this matrix-level spectral relation.
 - `QuantumTheory.Models.RashbaExchange.bandProjector_completeOrthogonalIdempotents` — completeness and orthogonal idempotency of the two band projectors under nonzero splitting; retain the model's algebraic spectral decomposition.
 
-- `Combinatorics.even_card_of_fixedPointFreeInvolution` — reusable finite-type cardinality parity theorem for a fixed-point-free involution; the normalized-endpoint proof uses an auxiliary finite linear order, while the public statement is independent of ordering and graph theory.
+- `Combinatorics.even_card_of_fixedPointFreeInvolution` — A fixed-point-free involution has full support, whose cardinality is even by the permutation support theorem.
 - `Combinatorics.PairingOn.even_card` — canonical cardinality property of the public perfect-pairing abstraction. Inline expansion at its current consumer would expose the underlying involutive permutation and fixed-point-freeness assumptions instead of stating the result at the pairing boundary.
 - `Combinatorics.SumEquiv.rightImage_eq_sdiff_leftImage` — For a sum equivalence with finite target, the right image is the full target minus the left image. This finite-set complement identity is independent of slot shuffles.
 - `Combinatorics.finset_sum_offDiag_modEq_of_pair_add_modEq_of_order` — generic oriented-pair modular-congruence theorem over arbitrary finite sets and injective order keys; its geometric-crossing consumer is a specialization, not a reason to inline the order-selection argument into pairing geometry.
@@ -709,7 +709,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.PairingOn.eq_facingLeg_of_mem` — Uniqueness of the selected endpoint of a crossing pair, independent of any graph or choice of component.
 - `Combinatorics.PairingOn.evaluation_eq_mul_prod_components` — Factors both the global weight and the local pair kernels over components, keeping a residual scalar for crossing signs.
 - `Combinatorics.PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul` — Factorizes a split pairing evaluation with the exact shuffle weight without imposing symmetry on the two local kernels.
-- `Combinatorics.PairingOn.even_card_left` — Parity of a summand follows from even cardinality of the other summand without requiring either side to be partner-invariant.
+- `Combinatorics.PairingOn.even_card_left_iff` — A perfect pairing on a disjoint union forces both summands to have the same parity, including when pairs cross between them.
 - `Combinatorics.PairingOn.facingLeg_mem_and_partner_not_mem` — Characterizes the facing endpoint as inside the selected domain with its partner outside, independently of any graph.
 - `Combinatorics.PairingOn.ne_pair_of_mem_of_boundary` — Separates the endpoints of a pair internal to a domain from a crossing cut even without a vertex incidence map.
 - `Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt` — An increasing image of a local pair preserves its endpoint order under normalization, allowing nonsymmetric contraction kernels.

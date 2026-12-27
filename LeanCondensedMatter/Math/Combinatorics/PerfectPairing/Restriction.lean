@@ -435,13 +435,11 @@ theorem PairingOn.even_card_of_partner_mem {α : Type*} (P : PairingOn α) {A : 
   have hcard := (P.restrict (· ∈ A) (P.partner_invariant_of_closed (· ∈ A) hA)).even_card
   rwa [Fintype.card_coe] at hcard
 
-/-- For a pairing on a disjoint union, an even right-hand cardinality forces an even
-left-hand cardinality. No closure of either summand under the partner map is required. -/
-theorem PairingOn.even_card_left {α β : Type*} [Fintype α] [Fintype β]
-    (P : PairingOn (α ⊕ β)) (hβ : Even (Fintype.card β)) : Even (Fintype.card α) := by
-  have h := P.even_card
-  rw [Fintype.card_sum, Nat.even_add] at h
-  exact h.mpr hβ
+/-- The summands of a perfectly paired disjoint union have the same parity,
+even when pairs cross between them. -/
+theorem PairingOn.even_card_left_iff {α β : Type*} [Fintype α] [Fintype β]
+    (P : PairingOn (α ⊕ β)) : Even (Fintype.card α) ↔ Even (Fintype.card β) := by
+  simpa only [Fintype.card_sum, Nat.even_add] using P.even_card
 
 end Cardinality
 
