@@ -204,7 +204,7 @@ The following current simp boundaries are Green:
 - `bandSign_sq`
 - `InternalSpace.inPlanePauliOperator_apply`
 - `interbandEnergyGap_oppositeBand`
-- `QuantumTheory.Transport.gaussianCrossedTraceKernel_psi_im`
+- `QuantumTheory.Transport.gaussianCrossedTraceTensor_psi_im`
 - `finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder`
 - `finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_zero_disorder`
 - `finiteCutoffContinuumBornDysonLadderSolvedVector_zero_disorder`

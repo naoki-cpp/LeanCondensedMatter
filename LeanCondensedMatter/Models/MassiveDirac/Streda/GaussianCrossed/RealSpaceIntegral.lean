@@ -316,7 +316,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq
         (polarPoint2D radius angle) =
       gaussianCrossedTraceKernel diagram greenR greenA rotated radius := by
         rw [hbridge]
-        apply gaussianCrossedTraceKernel_conjugate
+        refine congrArg (fun T : Matrix (Fin 2) (Fin 2) ℂ => T 0 1)
+          (gaussianCrossedTraceTensor_conjugate diagram greenR greenA rotated radius U Ui ?_)
         simpa only [neg_neg] using inPlaneSpinRotation_mul_inverse (-angle)
     _ = _ := by
       exact congrArg (fun T : Matrix (Fin 2) (Fin 2) ℂ => T 0 1)
@@ -372,7 +373,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im
   intro angle _
   dsimp only
   rw [Complex.conj_eq_iff_im]
-  simp [Complex.mul_im, finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel]
+  simp [Complex.mul_im, finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel, gaussianCrossedTraceKernel]
 
 /-- Crossed real-space trace integral with the two Gaussian disorder correlators attached.
 
