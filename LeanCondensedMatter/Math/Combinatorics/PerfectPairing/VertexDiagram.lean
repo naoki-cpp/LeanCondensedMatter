@@ -200,18 +200,12 @@ theorem pow_card_mul_vertexWeight_eq_prod_components {M : Type*} [CommMonoid M]
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
         (c ^ (B : Finset α).card * (d.restrictComponent B.2).vertexWeight w) := by
   classical
-  have hweight : d.vertexWeight w =
-      ∏ B : d.vertexGraph.componentPartitionOn.parts,
-        (d.restrictComponent B.2).vertexWeight w := by
-    have hlabel (B : d.vertexGraph.componentPartitionOn.parts) (v : ↥(B : Finset α)) :
-        (d.restrictComponent B.2).1 v =
-          d.1 (d.vertexGraph.componentPartitionOn.equivSigmaParts.symm ⟨B, v⟩) :=
-      rfl
-    simpa only [vertexWeight, hlabel, Fintype.prod_sigma] using
-      (Equiv.prod_comp d.vertexGraph.componentPartitionOn.equivSigmaParts.symm
-        (fun v => w (d.1 v))).symm
   rw [Finpartition.pow_card_eq_prod_parts d.vertexGraph.componentPartitionOn c,
-    hweight, Finset.prod_mul_distrib]
+    Finset.prod_mul_distrib]
+  apply congrArg (_ * ·)
+  simpa only [vertexWeight, Fintype.prod_sigma] using!
+    (Equiv.prod_comp d.vertexGraph.componentPartitionOn.equivSigmaParts.symm
+      (fun v => w (d.1 v))).symm
 
 theorem restrictComponent_partner (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)
@@ -222,10 +216,14 @@ theorem restrictComponent_partner (d : VertexDiagram Leg S) {B : Finset α}
   (d.2.restrictAlongEquiv_partner_symm_val _ (d.componentLeg_mem_iff hB)
     (d.includeLegEquiv (d.vertexGraph.componentPartitionOn.le hB)).symm p).symm
 
-/-- Restriction and slot assembly identify the same vertex label. -/
-theorem restrictComponent_vertexLabel_assembleOrder (d : VertexDiagram Leg S)
+section OrderedComponents
+
+variable (d : VertexDiagram Leg S)
     (orders : d.vertexGraph.componentPartitionOn.PartOrders)
     (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
+
+/-- Restriction and slot assembly identify the same vertex label. -/
+theorem restrictComponent_vertexLabel_assembleOrder
     (B : d.vertexGraph.componentPartitionOn.parts) (i : Fin (B : Finset α).card) :
     (d.restrictComponent B.2).1 (orders B i) =
       d.1 (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle
@@ -235,9 +233,7 @@ theorem restrictComponent_vertexLabel_assembleOrder (d : VertexDiagram Leg S)
 
 /-- Reindex the ordered legs of all connected components into the assembled
 global order, retaining the dependent local leg type at every vertex. -/
-noncomputable def componentOrderedLegEquiv (d : VertexDiagram Leg S)
-    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
-    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle) :
+noncomputable def componentOrderedLegEquiv :
     (Σ B : d.vertexGraph.componentPartitionOn.parts,
       Lex (Σ i : Fin (B : Finset α).card,
         Leg ((d.restrictComponent B.2).1 (orders B i)))) ≃
@@ -247,9 +243,6 @@ noncomputable def componentOrderedLegEquiv (d : VertexDiagram Leg S)
     (congrArg Leg (d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i)))
 
 private theorem componentOrderedLegEquiv_strictMono [∀ a, LinearOrder (Leg a)]
-    (d : VertexDiagram Leg S)
-    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
-    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
     (B : d.vertexGraph.componentPartitionOn.parts) :
     StrictMono (fun p : Lex (Σ i : Fin (B : Finset α).card,
       Leg ((d.restrictComponent B.2).1 (orders B i))) =>
@@ -264,9 +257,7 @@ private theorem componentOrderedLegEquiv_strictMono [∀ a, LinearOrder (Leg a)]
 
 /-- Local and global ordered pairing partners intertwine under the dependent
 leg equivalence. -/
-private theorem orderedDataEquiv_partner_componentOrderedLegEquiv (d : VertexDiagram Leg S)
-    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
-    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
+private theorem orderedDataEquiv_partner_componentOrderedLegEquiv
     (B : d.vertexGraph.componentPartitionOn.parts)
     (p : Lex (Σ i : Fin (B : Finset α).card,
       Leg ((d.restrictComponent B.2).1 (orders B i)))) :
@@ -289,11 +280,10 @@ private theorem orderedDataEquiv_partner_componentOrderedLegEquiv (d : VertexDia
   simpa only [PairingOn.transport_partner, Equiv.apply_symm_apply, hleg] using
     d.restrictComponent_partner B.2 (eB p)
 
+variable [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
+
 /-- Decompose normalized ordered pairs into the corresponding component-local pairs. -/
-noncomputable def componentOrderedPairEquiv [∀ a, Fintype (Leg a)]
-    [∀ a, LinearOrder (Leg a)] (d : VertexDiagram Leg S)
-    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
-    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle) :
+noncomputable def componentOrderedPairEquiv :
     (Σ B : d.vertexGraph.componentPartitionOn.parts,
       ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.NormalizedPair) ≃
       ((orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2.NormalizedPair :=
@@ -302,10 +292,7 @@ noncomputable def componentOrderedPairEquiv [∀ a, Fintype (Leg a)]
     (d.componentOrderedLegEquiv orders shuffle)
     (d.orderedDataEquiv_partner_componentOrderedLegEquiv orders shuffle)
 
-private theorem componentOrderedPairEquiv_apply [∀ a, Fintype (Leg a)]
-    [∀ a, LinearOrder (Leg a)] (d : VertexDiagram Leg S)
-    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
-    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
+private theorem componentOrderedPairEquiv_apply
     (B : d.vertexGraph.componentPartitionOn.parts)
     (pr : ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.NormalizedPair) :
     (d.componentOrderedPairEquiv orders shuffle ⟨B, pr⟩).1 =
@@ -317,10 +304,6 @@ private theorem componentOrderedPairEquiv_apply [∀ a, Fintype (Leg a)]
 /-- Every even local leg fiber contributes zero inter-component crossing parity.
 The global ordered pairing therefore has the parity of its component pairings. -/
 theorem orderedData_crossingCount_mod_two_eq_sum_components
-    [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
-    (d : VertexDiagram Leg S)
-    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
-    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
     (heven : ∀ a, 2 ∣ Fintype.card (Leg a)) :
     ((orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2.crossingCount % 2 =
       (∑ B : d.vertexGraph.componentPartitionOn.parts,
@@ -351,6 +334,8 @@ theorem orderedData_crossingCount_mod_two_eq_sum_components
     rw [Sigma.Lex.lt_def]
     exact or_iff_left fun ⟨h, _⟩ => hBC (congrArg Sigma.fst (shuffle.slotEquiv.injective h.symm))
   rw [hlt q, hlt r, hqr]
+
+end OrderedComponents
 
 /-- Crossing weights multiply over components for trivial exchange or even vertex valences. -/
 theorem orderedData_pow_crossingCount_eq_prod_components
@@ -454,10 +439,9 @@ theorem restrictComponent_isConnected (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) :
     (d.restrictComponent hB).vertexGraph.Connected := by
   obtain ⟨v, hv, hpart⟩ := d.vertexGraph.componentPartitionOn.part_surjOn hB
-  have hc := d.vertexGraph.connected_induce_componentBlockOn ⟨v, hv⟩
-  change (d.vertexGraph.induce {u : ↥S | u.1 ∈ d.vertexGraph.componentPartitionOn.part v}).Connected at hc
-  rw [hpart] at hc
-  exact (d.restrictComponentVertexGraphIso hB).connected_iff.mpr hc
+  apply (d.restrictComponentVertexGraphIso hB).connected_iff.mpr
+  rw [← hpart]
+  exact d.vertexGraph.connected_induce_componentBlockOn ⟨v, hv⟩
 
 /-- The legs of the reassembled label function are the dependent disjoint union
 of the component legs. No uniform local arity is needed. -/

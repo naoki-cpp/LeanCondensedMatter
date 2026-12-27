@@ -328,27 +328,13 @@ theorem ComponentAssembly.blockLegEmbedding_strictMono (S : Finset (Fin N))
     (fun e => (ComponentAssembly.sourceEquiv π heven).symm ⟨B, e⟩) ?_ ?_ ?_
   · exact fun _ _ h => (B.1.evenOrderIso (heven B)).strictMono h
   · intro e
-    apply (ComponentAssembly.legEquiv (r := r) π heven σ S).injective
-    rw [Equiv.apply_symm_apply, ComponentAssembly.legEquiv,
+    rw [Equiv.symm_apply_eq, ComponentAssembly.legEquiv,
       FiniteIndex.singletonBlockFamilyEquiv_singletonIndex, Equiv.apply_symm_apply]
   · intro v l
     have hv : ((ComponentAssembly.interactionEquiv σ) S).symm ⟨B, v⟩ = ⟨v.1, hTS v.2⟩ :=
       Subtype.ext rfl
-    rw [← hv]
-    apply (ComponentAssembly.legEquiv (r := r) π heven σ S).injective
-    rw [Equiv.apply_symm_apply, ComponentAssembly.legEquiv,
+    rw [← hv, Equiv.symm_apply_eq, ComponentAssembly.legEquiv,
       FiniteIndex.singletonBlockFamilyEquiv_blockIndex, Equiv.apply_symm_apply]
-
-/-- A leg and its incident vertex have exactly the same independent
-external-block owner. More strongly, the vertex inside that block is
-preserved by the two canonical equivalences. -/
-private theorem ComponentAssembly.vertexEquiv_vertexOfLeg (S : Finset (Fin N))
-    (leg : Fin (2 * (r * S.card + E))) :
-    (ComponentAssembly.vertexEquiv π heven σ) S ((FiniteIndex.singletonBlockVertex (r := r)) leg) =
-      ⟨((ComponentAssembly.legEquiv (r := r) π heven σ) S leg).1,
-        (FiniteIndex.singletonBlockVertex (r := r)) ((ComponentAssembly.legEquiv (r := r) π heven σ) S leg).2⟩ :=
-  FiniteIndex.singletonBlockFamilyVertexEquiv_vertex
-    (ComponentAssembly.sourceEquiv π heven) (ComponentAssembly.interactionEquiv σ S) leg
 
 section
 
@@ -390,7 +376,8 @@ theorem ComponentAssembly.componentPartition_assembleDiagram
       (fun B => (F B).pairing) (ComponentAssembly.legEquiv (r := r) π heven σ S)
       (ComponentAssembly.vertexEquiv π heven σ S)
       (FiniteIndex.singletonBlockVertex (r := r)) (fun _ => (FiniteIndex.singletonBlockVertex (r := r)))
-      (ComponentAssembly.vertexEquiv_vertexOfLeg π heven σ S) hconnected
+      (FiniteIndex.singletonBlockFamilyVertexEquiv_vertex
+        (ComponentAssembly.sourceEquiv π heven) (ComponentAssembly.interactionEquiv σ S)) hconnected
 
 /-- The assembled external field labels are exactly the independently
 specified block labels in their canonical increasing source order. -/
@@ -463,8 +450,9 @@ theorem ComponentAssembly.restrictComponent_pairing_transport_eq
     let l := (ComponentAssembly.legEquiv (r := r) π heven σ S).symm ⟨B, j⟩
     have hl : (FiniteIndex.singletonBlockVertex (r := r)) l ∈ C.1 := by
       rw [mem_component_iff_externalBlockOwner π _ d.vertexGraph hpart C B hB,
-        ← ComponentAssembly.vertexEquiv_fst π heven σ, ComponentAssembly.vertexEquiv_vertexOfLeg]
-      simp only [l, Equiv.apply_symm_apply]
+        ← ComponentAssembly.vertexEquiv_fst π heven σ]
+      simp only [l, ComponentAssembly.vertexEquiv, ComponentAssembly.legEquiv,
+        FiniteIndex.singletonBlockFamilyVertexEquiv_vertex, Equiv.apply_symm_apply]
     exact Subtype.ext ((d.vertexGraph.componentBlock_eq_iff_mem C.2 _).2 hl)
   refine Subtype.ext (Equiv.ext fun i => ?_)
   apply hm.injective
@@ -521,7 +509,8 @@ private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
         rw [d.vertexGraph_eq_ordered]
         exact d.pairing.vertexGraph_reachable_partner _ _
       change (e (d.pairing.val (e.symm p))).1 = p.1
-      simpa only [ComponentAssembly.vertexEquiv_vertexOfLeg, e, Equiv.apply_symm_apply] using
+      simpa only [ComponentAssembly.vertexEquiv, e, ComponentAssembly.legEquiv,
+        FiniteIndex.singletonBlockFamilyVertexEquiv_vertex, Equiv.apply_symm_apply] using
         (hreach _ _).1 hp
     let F (B : π.parts) :
         VertexDiagram.EvenBlocks r ExternalLabel InternalLabel (B.1.card / 2) N
@@ -548,7 +537,8 @@ private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
     apply PairingOn.vertexGraph_sigmaCongrRight_transport_preconnected
       (fun C => (F C).pairing) e (ComponentAssembly.vertexEquiv π heven σ S)
       (FiniteIndex.singletonBlockVertex (r := r)) (fun _ => (FiniteIndex.singletonBlockVertex (r := r)))
-      (ComponentAssembly.vertexEquiv_vertexOfLeg π heven σ S) ?_ B
+      (FiniteIndex.singletonBlockFamilyVertexEquiv_vertex
+        (ComponentAssembly.sourceEquiv π heven) (ComponentAssembly.interactionEquiv σ S)) ?_ B
     intro u v huv
     simpa only [← hRound, VertexDiagram.EvenBlocks.vertexGraph_eq_ordered,
       ComponentAssembly.assembleDiagram_pairing] using (hreach u v).2 huv
