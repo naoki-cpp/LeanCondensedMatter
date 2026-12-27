@@ -32,62 +32,6 @@ noncomputable def VertexDiagram.EvenBlocks.pairingInMixedOrder {r E n : ℕ}
     Pairing (r * n + E) :=
   d.pairing.transport (ambientLegPositionEquiv (r := r) externalTime σ)
 
-/-- The actual permutation of mixed-time atomic *positions* induced by
-relabeling the interaction vertices and pulling the interaction times
-back along the inverse permutation. Equal-time tie breakers may change
-this position permutation, so no monotonicity is asserted here. -/
-noncomputable def mixedPositionSlotCongr
-    {r E n : ℕ}
-    (e : ↥(Finset.univ : Finset (Fin n)) ≃
-      ↥(Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
-    Fin (2 * (r * n + E)) ≃ Fin (2 * (r * n + E)) :=
-  (ambientLegPositionEquiv (r := r) externalTime σ).trans
-    ((FiniteIndex.singletonBlockCongr (r := r) (E := E) e).trans
-      (ambientLegPositionEquiv (r := r) externalTime
-        (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1)).symm)
-
-/-- At arbitrary time assignments, relabeling interaction vertices transports
-the full mixed-time pairing along the induced position equivalence. -/
-theorem VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_transport
-    {r E n : ℕ}
-    (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n
-      (Finset.univ : Finset (Fin n)))
-    (e : ↥(Finset.univ : Finset (Fin n)) ≃
-      ↥(Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
-    (slotCongrEquiv e d).pairingInMixedOrder externalTime
-        (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
-      (d.pairingInMixedOrder externalTime σ).transport
-        (mixedPositionSlotCongr (r := r) e externalTime σ).symm := by
-  simp only [VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.slotCongrEquiv_pairing, PairingOn.transport_trans]
-  apply congrArg (fun p => d.pairing.transport p)
-  refine Equiv.ext fun i => ?_
-  simp only [mixedPositionSlotCongr, Equiv.trans_apply, Equiv.symm_trans_apply,
-    Equiv.symm_symm, Equiv.apply_symm_apply]
-
-/-- On injective interaction-time assignments, the physical
-mixed-time position permutation from arbitrary vertex relabeling is
-the **identity**. Equal-time coincidences with external insertions
-do not change this result, because the tie breaker is external-first.
-This bridges sorted-event covariance to actual Wick partner transport. -/
-theorem mixedPositionSlotCongr_eq_refl_of_injective
-    {r E n : ℕ}
-    (e : ↥(Finset.univ : Finset (Fin n)) ≃
-      ↥(Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → α)
-    (σ : Fin n → α) (hσ : Function.Injective σ) :
-    mixedPositionSlotCongr (r := r) e externalTime σ =
-      Equiv.refl (Fin (2 * (r * n + E))) := by
-  refine Equiv.ext fun i => ?_
-  let u := Equiv.subtypeUnivEquiv (fun v : Fin n => Finset.mem_univ v)
-  change (ambientLegPositionEquiv (r := r) externalTime (σ ∘ (u.permCongr e).symm)).symm
-    (FiniteIndex.singletonBlockCongr (r := r) (E := E) e
-      (ambientLegPositionEquiv (r := r) externalTime σ i)) = i
-  rw [Equiv.symm_apply_eq, singletonBlockCongr_ambientLegPositionEquiv,
-    ambientLegPositionEquiv, Equiv.trans_apply, timeOrderedLegEquiv_perm_slots _ _ hσ]
-  rcases timeOrderedLegEquiv (r := r) externalTime σ i with a | ⟨v, l⟩ <;> rfl
-
 /-- The physical mixed-time Wick *pairing itself* is unchanged when
 interaction slots are relabeled and their time assignment pulled
 back, on every injective interaction-time chamber. This is stronger
@@ -104,10 +48,19 @@ theorem VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective
     (slotCongrEquiv e d).pairingInMixedOrder externalTime
         (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
       d.pairingInMixedOrder externalTime σ := by
-  rw [d.slotCongr_pairingInMixedOrder_eq_transport,
-    mixedPositionSlotCongr_eq_refl_of_injective (r := r) e externalTime σ hσ]
-  ext i
-  simp only [PairingOn.transport_partner, Equiv.refl_symm, Equiv.refl_apply]
+  simp only [VertexDiagram.EvenBlocks.pairingInMixedOrder,
+    VertexDiagram.EvenBlocks.slotCongrEquiv_pairing, PairingOn.transport_trans]
+  apply congrArg (fun p => d.pairing.transport p)
+  refine Equiv.ext fun i => ?_
+  let u := Equiv.subtypeUnivEquiv (fun v : Fin n => Finset.mem_univ v)
+  change (FiniteIndex.singletonBlockCongr (r := r) (E := E) e).symm
+    (ambientLegPositionEquiv (r := r) externalTime (σ ∘ (u.permCongr e).symm) i) =
+      ambientLegPositionEquiv (r := r) externalTime σ i
+  rw [Equiv.symm_apply_eq]
+  symm
+  rw [singletonBlockCongr_ambientLegPositionEquiv,
+    ambientLegPositionEquiv, Equiv.trans_apply, timeOrderedLegEquiv_perm_slots _ _ hσ]
+  rcases timeOrderedLegEquiv (r := r) externalTime σ i with a | ⟨v, l⟩ <;> rfl
 
 /-- The canonical external-support reindexing carries exactly the standalone
 mixed-time pairing; the original gap positions of the support contribute no
