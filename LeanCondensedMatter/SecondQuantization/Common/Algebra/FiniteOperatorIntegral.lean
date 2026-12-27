@@ -39,26 +39,21 @@ theorem matrixCoeff_operatorIntervalIntegralOn {S : Config → Finset Config}
   by_cases hm : m ∈ S n
   · simp only [Finsupp.indicator_of_mem hm, matrixCoeff]
   rw [Finsupp.indicator_of_notMem hm]
-  calc
-    (0 : ℂ) = ∫ _t in a..b, (0 : ℂ) := by simp
-    _ = _ := by
-      apply intervalIntegral.integral_congr
-      intro t ht
-      exact (Finsupp.notMem_support_iff.mp fun h => hm (hS t ht n h)).symm
+  have hzero : Set.EqOn (fun t => F t (basisState n) m) (fun _ => (0 : ℂ)) (Set.uIcc a b) :=
+    fun t ht => Finsupp.notMem_support_iff.mp fun h => hm (hS t ht n h)
+  simpa using (intervalIntegral.integral_congr (μ := MeasureTheory.volume) hzero).symm
 
 variable [Fintype Config]
 
 /-- On finite configuration spaces all rows can be integrated at once. -/
-noncomputable def operatorIntervalIntegral
-    (F : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (a b : ℝ) :
-    AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
-  operatorIntervalIntegralOn (fun _ => Finset.univ) F a b
+noncomputable abbrev operatorIntervalIntegral :=
+  operatorIntervalIntegralOn (fun _ : Config => Finset.univ)
 
 theorem matrixCoeff_operatorIntervalIntegral
     (F : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (a b : ℝ) (m n : Config) :
     matrixCoeff (operatorIntervalIntegral F a b) m n = ∫ τ in a..b, matrixCoeff (F τ) m n := by
-  exact matrixCoeff_operatorIntervalIntegralOn (S := fun _ => Finset.univ) (F := F)
-    (a := a) (b := b) (fun _ _ _ => Finset.subset_univ _) m n
+  apply matrixCoeff_operatorIntervalIntegralOn
+  exact fun _ _ _ => Finset.subset_univ _
 
 theorem operatorIntervalIntegral_add
     (F G : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (a b : ℝ)

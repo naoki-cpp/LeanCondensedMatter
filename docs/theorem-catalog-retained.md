@@ -327,9 +327,6 @@ using a zero-consumer signal as grounds for changing its retention.
   commutes with `operatorIntervalIntegral`: `L ∘ (∫ F) = ∫ (L ∘ F)`, given interval-integrability of
   every matrix coefficient `F` contributes.
 - `SecondQuantization.Common.finiteGibbsExpectation_operatorIntervalIntegral` — Finite Gibbs expectation commutes with the coefficientwise operator integral on an oriented interval when each diagonal coefficient is interval integrable; integrability of all off-diagonal coefficients is not required.
-- `SecondQuantization.Common.support_interactionPicture_apply_subset_reachableSupport_succ` —
-  Applying an interaction-picture insertion to a vector supported at one reachable order produces
-  only configurations reachable at the next order.
 - `SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum` —
   At arbitrary time assignments, if all external vertices are in one component, the signed
   amplitude factors into the standalone external component amplitude and the standalone vacuum

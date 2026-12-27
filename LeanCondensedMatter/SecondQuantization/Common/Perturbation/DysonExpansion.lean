@@ -31,16 +31,6 @@ namespace Common
 
 variable {Config : Type*}
 
-/-- Applying an interaction-picture insertion to a vector supported at one reachable order produces
-only configurations reachable at the next order. -/
-theorem support_interactionPicture_apply_subset_reachableSupport_succ
-    (energy : Config → ℝ) (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (τ : ℝ) (order : ℕ) (n : Config) (x : AlgebraicFock Config)
-    (hx : x.support ⊆ Finsupp.reachableSupport V order n) :
-    (interactionPicture energy V τ x).support ⊆ Finsupp.reachableSupport V (order + 1) n :=
-  Finsupp.support_apply_subset_reachableSupport_succ (interactionPicture energy V τ) V
-    (fun k => (support_interactionPicture_basisState energy V τ k).subset) order n x hx
-
 /-- The canonical finite-order Dyson coefficient on an arbitrary configuration type.
 Each successor integrates the individual matrix coordinates on its finite reachable support. -/
 noncomputable def dysonCoeff (energy : Config → ℝ)
@@ -72,7 +62,8 @@ theorem support_interactionPicture_mul_dysonCoeff (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (order : ℕ) (σ : ℝ) (n : Config) :
     ((interactionPicture energy V σ * dysonCoeff energy V order σ) (basisState n)).support ⊆
       Finsupp.reachableSupport V (order + 1) n :=
-  support_interactionPicture_apply_subset_reachableSupport_succ energy V σ order n _
+  Finsupp.support_apply_subset_reachableSupport_succ (interactionPicture energy V σ) V
+    (fun k => (support_interactionPicture_basisState energy V σ k).subset) order n _
     (support_dysonCoeff_basisState_subset_reachableSupport energy V order σ n)
 
 /-- Matrix-coordinate form of the recursive Dyson equation on a basis input. -/
