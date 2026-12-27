@@ -32,9 +32,6 @@ instance decidableCrosses {α : Type*} [LT α] [DecidableLT α]
     (left right : α × α) : Decidable (Crosses left right) :=
   inferInstanceAs (Decidable (OrientedCrosses left right ∨ OrientedCrosses right left))
 
-theorem crosses_comm {α : Type*} [LT α] (left right : α × α) :
-    Crosses left right ↔ Crosses right left := or_comm
-
 /-- The two oriented crossing indicators are disjoint, so their sum counts geometric crossings
 without double counting. -/
 theorem orientedCrossesIndicator_add {α : Type*} [Preorder α] [DecidableLT α]
@@ -119,17 +116,6 @@ theorem sum_sum_orientedCrosses_add {α A B : Type*}
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun q _ => orientedCrossesIndicator_add _ _
-
-/-- Merely changing the natural-number index of a finite perfect
-pairing by equality leaves its geometric crossing count unchanged.  In
-particular, casting the pair count during canonical interaction-slot
-standardization introduces no extra fermionic crossing sign. -/
-theorem Pairing.cast_crossingCount {m n : ℕ} (h : m = n)
-    (pairing : Pairing m) :
-    (Equiv.cast (congrArg Pairing h) pairing).crossingCount =
-      pairing.crossingCount := by
-  cases h
-  rfl
 
 /-- Increasing relabellings act on both endpoints directly. No normalization or
 symmetry of the pair kernel is needed. -/
