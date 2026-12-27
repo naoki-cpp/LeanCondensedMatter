@@ -37,7 +37,7 @@ theorem matrixCoeff_operatorIntervalIntegralOn {S : Config → Finset Config}
   unfold matrixCoeff
   rw [operatorIntervalIntegralOn_basisState]
   by_cases hm : m ∈ S n
-  · rw [Finsupp.indicator_of_mem hm]
+  · simp only [Finsupp.indicator_of_mem hm, matrixCoeff]
   rw [Finsupp.indicator_of_notMem hm]
   calc
     (0 : ℂ) = ∫ _t in a..b, (0 : ℂ) := by simp
