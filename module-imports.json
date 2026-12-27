@@ -4253,10 +4253,12 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
+        "LeanCondensedMatter.Models.RashbaExchange.Operator",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.TMatrix"
+        "LeanCondensedMatter.Transport.Disorder.TMatrix",
+        "LeanCondensedMatter.Transport.Resolvent.Basic"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark",

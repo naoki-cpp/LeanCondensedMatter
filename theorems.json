@@ -14230,62 +14230,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
-    "statement": "∀ {m n : ℕ} (h : m = n) (pairing : Combinatorics.Pairing m),\n  Combinatorics.PairingOn.crossingCount ((Equiv.cast ⋯) pairing) = Combinatorics.PairingOn.crossingCount pairing",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.Pairing.cast_crossingCount",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 2,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Merely changing the natural-number index of a finite perfect\npairing by equality leaves its geometric crossing count unchanged.  In\nparticular, casting the pair count during canonical interaction-slot\nstandardization introduces no extra fermionic crossing sign.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": false,
     "statement": "∀ {m n : ℕ} (h : m = n) (P : Combinatorics.Pairing m),\n  (Equiv.cast ⋯) P = Combinatorics.PairingOn.transport P (finCongr ⋯).symm",
     "standardAxioms": [
@@ -23110,52 +23054,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {β : Type u_4} [inst : DecidableEq β]\n  {T : Finset β} [inst_1 : (a : Label) → Fintype (Leg a)] (d : Combinatorics.VertexDiagram Leg S) (f : ↥S → ↥T)\n  (b : ↥T), Fintype.card (d.groupedLeg f b) = ∑ v, Fintype.card (Leg (d.fst ↑v))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "The arity of a grouped vertex is the sum over its fiber, allowing unequal arities and empty fibers.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.VertexDiagram.card_groupedLeg",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The number of legs of a composite vertex is the sum of its constituent arities.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
     "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Connected) →\n    (Combinatorics.VertexDiagram.Data.vertexGraph (Combinatorics.VertexDiagram.reassemble π F)).componentPartitionOn = π",
     "standardAxioms": [
       "Classical.choice",
@@ -23249,53 +23147,6 @@
       "SecondQuantization.Fermionic.factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {β : Type u_4} {T : Finset β}\n  (d : Combinatorics.VertexDiagram Leg S) (f : ↥S → ↥T),\n  Combinatorics.VertexDiagram.Data.vertexGraph (d.grouped f) = d.snd.vertexGraph (f ∘ Sigma.fst)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.VertexDiagram.grouped_vertexGraph",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The grouped graph is induced by the same pairing with the composed\nincidence map; in particular no contraction is deleted when its endpoints\nbelong to the same composite vertex.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -24732,45 +24583,6 @@
       "Quot.sound",
       "propext"
     ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} [inst : LT α] (left right : α × α), Combinatorics.Crosses left right ↔ Combinatorics.Crosses right left",
-    "standardAxioms": [],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.crosses_comm",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [],
     "definitionallyEquivalentTo": [],
     "replacementCandidates": [],
     "replacementCandidateCount": 0,
@@ -57165,6 +56977,7 @@
     "dependents": [
       "InternalSpace.pauliCombination_ofReal_isHermitian",
       "QuantumTheory.Models.MassiveDirac.velocity_isHermitian",
+      "QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution.opposite",
       "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
     "dependencies": [],
@@ -57173,9 +56986,10 @@
     "compiledConsumers": [
       "InternalSpace.pauliCombination_ofReal_isHermitian",
       "QuantumTheory.Models.MassiveDirac.velocity_isHermitian",
+      "QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution.opposite",
       "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57393,7 +57207,7 @@
       "_private.LeanCondensedMatter.Models.RashbaExchange.HelicityGrid.0.QuantumTheory.Models.RashbaExchange.HelicityGrid.frame_eigen",
       "_private.LeanCondensedMatter.Models.RashbaExchange.IsotropicFermiShell.0.QuantumTheory.Models.RashbaExchange.proj_eq_bandProjector",
       "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.polar_dyson"
     ],
     "dependencies": [
       "InternalSpace.sum_pauliAxis"
@@ -57419,7 +57233,7 @@
       "_private.LeanCondensedMatter.Models.RashbaExchange.HelicityGrid.0.QuantumTheory.Models.RashbaExchange.HelicityGrid.frame_eigen",
       "_private.LeanCondensedMatter.Models.RashbaExchange.IsotropicFermiShell.0.QuantumTheory.Models.RashbaExchange.proj_eq_bandProjector",
       "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.polar_dyson"
     ],
     "compiledConsumerCount": 19,
     "axioms": [
@@ -57841,16 +57655,18 @@
     "directWrapperOf": null,
     "dependents": [
       "InternalSpace.pauliShiftMatrix_mul_closedInverse",
-      "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff"
+      "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.polar_dyson"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "InternalSpace.pauliShiftMatrix_mul_closedInverse",
-      "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff"
+      "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.polar_dyson"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57902,7 +57718,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix",
       "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.polar_dyson"
     ],
     "dependencies": [
       "InternalSpace.pauliShiftMatrix_det"
@@ -57913,7 +57729,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix",
       "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.polar_dyson"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -90671,7 +90487,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_conj",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_zero",
       "PolarRadialKernels.polarFourierZerothAngularKernel_hasDerivAt"
@@ -90680,12 +90495,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_conj",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_zero",
       "PolarRadialKernels.polarFourierZerothAngularKernel_hasDerivAt"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90726,7 +90540,6 @@
     "directWrapperOf": null,
     "dependents": [
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_conj",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero"
     ],
     "dependencies": [],
@@ -90734,10 +90547,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_conj",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90778,7 +90590,6 @@
     "directWrapperOf": null,
     "dependents": [
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_conj",
       "PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_exp_integrals",
       "PolarRadialKernels.polarFourierZerothAngularKernel_hasDerivAt",
       "PolarRadialKernels.polarFourierZerothAngularKernel_zero"
@@ -90788,12 +90599,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_conj",
       "PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_exp_integrals",
       "PolarRadialKernels.polarFourierZerothAngularKernel_hasDerivAt",
       "PolarRadialKernels.polarFourierZerothAngularKernel_zero"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -91656,6 +91466,59 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (n : ℕ) (z : ℝ),\n  (starRingEnd ℂ) (PolarRadialKernels.polarFourierAngularKernel n z) =\n    (-1) ^ n * PolarRadialKernels.polarFourierAngularKernel n z",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "PolarRadialKernels.polarFourierAngularKernel_conj",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Even modes are real and odd modes are purely imaginary.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj",
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.CutoffLimit.0.RadialResolvent.fourierIntegral_conj"
+    ],
+    "dependencies": [
+      "PolarRadialKernels.polarFourierAngularKernel_neg",
+      "PolarRadialKernels.polarFourierRadialPhase_conj"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj",
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.CutoffLimit.0.RadialResolvent.fourierIntegral_conj"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ (n : ℕ) (z : ℝ),\n  PolarRadialKernels.polarFourierAngularKernel n z = ↑(2 * Real.pi) * Complex.I ^ n * Complex.besselJ ↑n ↑z",
     "standardAxioms": [
       "Classical.choice",
@@ -91681,6 +91544,7 @@
     "directWrapperOf": null,
     "dependents": [
       "PolarRadialKernels.integral_fourierSum_eq_sum_besselJ",
+      "PolarRadialKernels.polarFourierAngularKernel_neg",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
       "PolarRadialKernels.tendsto_polarFourierAngularKernel"
     ],
@@ -91694,10 +91558,67 @@
     "completedMention": false,
     "compiledConsumers": [
       "PolarRadialKernels.integral_fourierSum_eq_sum_besselJ",
+      "PolarRadialKernels.polarFourierAngularKernel_neg",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
       "PolarRadialKernels.tendsto_polarFourierAngularKernel"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (n : ℕ) (z : ℝ),\n  PolarRadialKernels.polarFourierAngularKernel n (-z) = (-1) ^ n * PolarRadialKernels.polarFourierAngularKernel n z",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "PolarRadialKernels.polarFourierAngularKernel_neg",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Reversing the radial argument acts by the parity of the cosine mode.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "PolarRadialKernels.polarFourierAngularKernel_conj",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius",
+      "RadialResolvent.fourierTransform_neg"
+    ],
+    "dependencies": [
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "PolarRadialKernels.polarFourierAngularKernel_conj",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius",
+      "RadialResolvent.fourierTransform_neg"
+    ],
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -91829,57 +91750,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
-    "statement": "∀ (z : ℝ),\n  (starRingEnd ℂ) (PolarRadialKernels.polarFourierAngularKernel 1 z) = -PolarRadialKernels.polarFourierAngularKernel 1 z",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "PolarRadialKernels.polarFourierFirstCosineAngularKernel_conj",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The first cosine angular Fourier kernel is purely imaginary for real radial arguments.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "PolarRadialKernels.angularKernel_mode_one",
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_neg",
-      "PolarRadialKernels.polarFourierRadialPhase_conj"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": false,
     "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierAngularKernel 1 z = ↑(2 * Real.pi) * Complex.I * Complex.besselJ 1 ↑z",
     "standardAxioms": [
@@ -91906,7 +91776,6 @@
     "directWrapperOf": null,
     "dependents": [
       "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_neg",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_minor",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_pv",
       "RadialResolvent.splitIntegral_eq_besselJ",
@@ -91922,14 +91791,13 @@
     "completedMention": false,
     "compiledConsumers": [
       "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_neg",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_minor",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_pv",
       "RadialResolvent.splitIntegral_eq_besselJ",
       "_private.LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.ResolventTail.0.BesselRadialMoments.norm_besselJ_one_le_one",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OnShell.0.QuantumTheory.Models.MassiveDirac.shell_sandwich"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -91993,60 +91861,6 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.continuous_radial_test_data"
     ],
     "compiledConsumerCount": 6,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierAngularKernel 1 (-z) = -PolarRadialKernels.polarFourierAngularKernel 1 z",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "PolarRadialKernels.polarFourierFirstCosineAngularKernel_neg",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The first-cosine full-angle radial Fourier kernel is odd in its radial argument.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_conj",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius"
-    ],
-    "dependencies": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_conj",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius"
-    ],
-    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -92280,9 +92094,12 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -92295,19 +92112,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_conj",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_conj",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_conj"
+      "PolarRadialKernels.polarFourierAngularKernel_conj"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_conj",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_conj",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_conj"
+      "PolarRadialKernels.polarFourierAngularKernel_conj"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -92422,57 +92235,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
-    "statement": "∀ (z : ℝ),\n  (starRingEnd ℂ) (PolarRadialKernels.polarFourierAngularKernel 2 z) = PolarRadialKernels.polarFourierAngularKernel 2 z",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "PolarRadialKernels.polarFourierSecondCosineAngularKernel_conj",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The second cosine angular Fourier kernel is real for real radial arguments.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "PolarRadialKernels.angularKernel_mode_two",
-      "PolarRadialKernels.polarFourierRadialPhase_conj",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_neg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": false,
     "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierAngularKernel 2 z = -(↑(2 * Real.pi) * Complex.besselJ 2 ↑z)",
     "standardAxioms": [
@@ -92498,7 +92260,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_neg",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OnShell.0.QuantumTheory.Models.MassiveDirac.shell_sandwich"
@@ -92509,64 +92270,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_neg",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OnShell.0.QuantumTheory.Models.MassiveDirac.shell_sandwich"
     ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierAngularKernel 2 (-z) = PolarRadialKernels.polarFourierAngularKernel 2 z",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "PolarRadialKernels.polarFourierSecondCosineAngularKernel_neg",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The second-cosine full-angle radial Fourier kernel is even in its radial argument.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_conj",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius"
-    ],
-    "dependencies": [
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_conj",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius"
-    ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -92704,60 +92412,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ),\n  (starRingEnd ℂ) (PolarRadialKernels.polarFourierAngularKernel 0 z) = PolarRadialKernels.polarFourierAngularKernel 0 z",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "PolarRadialKernels.polarFourierZerothAngularKernel_conj",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The zeroth angular Fourier kernel is real for real radial arguments.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.CutoffLimit.0.RadialResolvent.fourierIntegral_conj"
-    ],
-    "dependencies": [
-      "PolarRadialKernels.angularKernel_mode_zero",
-      "PolarRadialKernels.polarFourierRadialPhase_conj",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_neg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.CutoffLimit.0.RadialResolvent.fourierIntegral_conj"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierAngularKernel 0 z = ↑(2 * Real.pi) * Complex.besselJ 0 ↑z",
     "standardAxioms": [
       "Classical.choice",
@@ -92786,7 +92440,6 @@
       "BesselRadialMoments.tendsto_scaled_besselJ_zero",
       "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_neg",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_minor",
@@ -92809,7 +92462,6 @@
       "BesselRadialMoments.tendsto_scaled_besselJ_zero",
       "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_neg",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_minor",
@@ -92818,7 +92470,7 @@
       "RadialResolvent.tendsto_fourierBesselIntegral",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OnShell.0.QuantumTheory.Models.MassiveDirac.shell_sandwich"
     ],
-    "compiledConsumerCount": 12,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -92991,62 +92643,6 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.continuous_radial_test_data"
     ],
     "compiledConsumerCount": 6,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierAngularKernel 0 (-z) = PolarRadialKernels.polarFourierAngularKernel 0 z",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "PolarRadialKernels.polarFourierZerothAngularKernel_neg",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The zeroth full-angle radial Fourier kernel is even in its radial argument.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_conj",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius",
-      "RadialResolvent.fourierTransform_neg"
-    ],
-    "dependencies": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_conj",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius",
-      "RadialResolvent.fourierTransform_neg"
-    ],
-    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -136716,9 +136312,7 @@
       "Finsupp.cosMode_ofQuadratic_1",
       "Finsupp.cosMode_ofQuadratic_2",
       "Finsupp.ofQuadratic_zero",
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_neg",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_neg",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_neg",
+      "PolarRadialKernels.polarFourierAngularKernel_neg",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_apply_eq_entryKernel_integral"
     ],
     "crossModuleDirectWrapper": false,
@@ -139990,8 +139584,7 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit.0.QuantumTheory.Models.MassiveDirac.weighted_trace_eq_radialTrace"
     ],
     "dependencies": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_neg",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_neg",
+      "PolarRadialKernels.polarFourierAngularKernel_neg",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_apply_eq_entryKernel_integral"
     ],
     "crossModuleDirectWrapper": false,
@@ -140055,7 +139648,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered"
     ],
     "dependencies": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_conj",
+      "PolarRadialKernels.polarFourierAngularKernel_conj",
       "QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonDenominator"
     ],
     "crossModuleDirectWrapper": false,
@@ -169461,6 +169054,69 @@
   },
   {
     "terminal": true,
+    "statement": "∀ {H : QuantumTheory.Models.RashbaExchange.HamiltonianParameters} {n u hbar cutoff energy broadening : ℝ}\n  {side : QuantumTheory.Transport.SpectralSide} {s₀ sz : ℂ},\n  QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution H n u hbar cutoff\n      (QuantumTheory.Transport.spectralParameter side energy broadening) s₀ sz →\n    QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution H n u hbar cutoff\n      (QuantumTheory.Transport.spectralParameter side.opposite energy broadening) (star s₀) (star sz)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution.opposite",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "sol",
+        "index": 10,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The adjoint of one supplied axial solution solves the opposite spectral side\nwith the same parameters. For positive broadening and a retarded input this\nconstructs the advanced solution in Eqs. (5), (12)–(13) of arXiv:cond-mat/0605580.\nNo uniqueness of independently chosen solutions is assumed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "InternalSpace.pauliBasis_isHermitian",
+      "QuantumTheory.Models.RashbaExchange.hamiltonian_isHermitian",
+      "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff",
+      "QuantumTheory.Models.RashbaExchange.star_localGreenMatrix",
+      "QuantumTheory.Transport.star_scalarImpurityTMatrix",
+      "QuantumTheory.Transport.star_spectralParameter"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
     "statement": "∀ (u v : QuantumTheory.Models.RashbaExchange.RectangleBenchmark.Site) (a b : Fin 2),\n  LinearMap.toFinsuppMatrix QuantumTheory.Models.RashbaExchange.RectangleBenchmark.chargeSourceX (toLex (u, a))\n      (toLex (v, b)) =\n    Complex.I * (↑↑(ofLex v).1 - ↑↑(ofLex u).1) *\n      QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.toFinsuppMatrix (toLex (u, a)) (toLex (v, b))",
     "standardAxioms": [
       "Classical.choice",
@@ -172517,8 +172173,10 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution.opposite",
       "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumFockHamiltonian_selfAdjoint",
-      "QuantumTheory.Models.RashbaExchange.hamiltonianOperator_isSelfAdjoint"
+      "QuantumTheory.Models.RashbaExchange.hamiltonianOperator_isSelfAdjoint",
+      "QuantumTheory.Models.RashbaExchange.star_dysonGreenMatrix"
     ],
     "dependencies": [
       "InternalSpace.pauliCombination_ofReal_isHermitian"
@@ -172526,10 +172184,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution.opposite",
       "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumFockHamiltonian_selfAdjoint",
-      "QuantumTheory.Models.RashbaExchange.hamiltonianOperator_isSelfAdjoint"
+      "QuantumTheory.Models.RashbaExchange.hamiltonianOperator_isSelfAdjoint",
+      "QuantumTheory.Models.RashbaExchange.star_dysonGreenMatrix"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -173643,8 +173303,8 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
-    "statement": "∀ (H : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (n u hbar cutoff : ℝ) (z s₀ sz : ℂ),\n  have S := s₀ • 1 + sz • InternalSpace.pauliZ;\n  have G := QuantumTheory.Models.RashbaExchange.localGreenMatrix H z S hbar cutoff;\n  have a := fun p => z - ↑(p ^ 2 / (2 * H.effectiveMass)) - s₀;\n  have b := ↑H.exchangeSplitting + sz;\n  have d := fun p => a p ^ 2 - ↑(H.rashbaVelocity * p) ^ 2 - b ^ 2;\n  have w := fun p => ↑p * (d p)⁻¹;\n  have g₀ := ↑(QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) * ∫ (p : ℝ) in 0..cutoff, w p * a p;\n  have gz := ↑(QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) * ∫ (p : ℝ) in 0..cutoff, w p * b;\n  have D := (1 - ↑u * g₀) ^ 2 - (↑u * gz) ^ 2;\n  (∀ p ∈ Set.uIcc 0 cutoff, d p ≠ 0) →\n    ((∃ (h : IsUnit (1 - ↑u • G)), S = QuantumTheory.Transport.scalarImpuritySelfEnergy n u G h) ↔\n      D ≠ 0 ∧ s₀ = ↑n * ↑u * (1 - ↑u * g₀) / D ∧ sz = ↑n * ↑u * (↑u * gz) / D)",
+    "terminal": false,
+    "statement": "∀ (H : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (n u hbar cutoff : ℝ) (z s₀ sz : ℂ),\n  have S := s₀ • 1 + sz • InternalSpace.pauliZ;\n  have G := QuantumTheory.Models.RashbaExchange.localGreenMatrix H z S hbar cutoff;\n  ((∀ p ∈ Set.uIcc 0 cutoff,\n        ∀ (θ : ℝ),\n          IsUnit (z • 1 - QuantumTheory.Models.RashbaExchange.hamiltonian H (p * Real.cos θ) (p * Real.sin θ) - S)) ∧\n      ∃ (h : IsUnit (1 - ↑u • G)), S = QuantumTheory.Transport.scalarImpuritySelfEnergy n u G h) ↔\n    QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution H n u hbar cutoff z s₀ sz",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -173653,11 +173313,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer",
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -173667,19 +173327,24 @@
     "module": "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "For the axial trial Σ = s₀ I + sz σ_z, the full matrix fixed-point problem\nis equivalent to two scalar integral equations and a nonzero impurity determinant.\nThe same trial coefficients enter the dressed resolvent and the left-hand side.\nThe channel numerators are those of (B1a,b), with b = −Δ₀ + sz on the Onoda slice.",
+    "docString": "The axial equations are equivalent to a pointwise invertible Dyson shift\nthroughout the disk and a self-consistent T-matrix with invertible impurity shift.\nBoth use the same self-energy, with b = −Δ₀ + sz on the Onoda slice.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution.opposite"
+    ],
     "dependencies": [
       "InternalSpace.pauliShiftMatrix_det",
       "InternalSpace.pauliShiftMatrix_mul_closedInverse",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.polar_dyson"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution.opposite"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -173843,6 +173508,117 @@
       "QuantumTheory.Models.RashbaExchange.isLeast_upperBandEnergy"
     ],
     "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (H : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (z : ℂ) (S : InternalSpace.PauliMatrix) (px py : ℝ),\n  star (z • 1 - QuantumTheory.Models.RashbaExchange.hamiltonian H px py - S)⁻¹ =\n    (star z • 1 - QuantumTheory.Models.RashbaExchange.hamiltonian H px py - star S)⁻¹",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "QuantumTheory.Models.RashbaExchange.star_dysonGreenMatrix",
+      "QuantumTheory.Models.RashbaExchange.star_localGreenMatrix",
+      "QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution.opposite"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.RashbaExchange.star_dysonGreenMatrix",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The adjoint of the dressed propagator at fixed physical momentum.\nNo axial ansatz is needed for this identity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.star_localGreenMatrix"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.RashbaExchange.hamiltonian_isHermitian"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.star_localGreenMatrix"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (H : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (z : ℂ) (S : InternalSpace.PauliMatrix)\n  (hbar cutoff : ℝ),\n  star (QuantumTheory.Models.RashbaExchange.localGreenMatrix H z S hbar cutoff) =\n    QuantumTheory.Models.RashbaExchange.localGreenMatrix H (star z) (star S) hbar cutoff",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.RashbaExchange.star_localGreenMatrix",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Taking the adjoint preserves the cutoff and the real momentum measure.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution.opposite"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.RashbaExchange.star_dysonGreenMatrix"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution.opposite"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -196857,7 +196633,8 @@
       "QuantumTheory.Transport.scalarImpurityTMatrix_dissipative_iff"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.scalarImpurityTMatrix_sub"
+      "QuantumTheory.Transport.scalarImpurityTMatrix_sub",
+      "QuantumTheory.Transport.star_scalarImpurityTMatrix"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -198198,6 +197975,73 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : Ring R] [inst_1 : Algebra ℂ R] [inst_2 : StarRing R] [StarModule ℂ R] (u : ℝ) (G : R)\n  (h : IsUnit (1 - ↑u • G)),\n  ∃ (hA : IsUnit (1 - ↑u • star G)),\n    star (QuantumTheory.Transport.scalarImpurityTMatrix (↑u) G h) =\n      QuantumTheory.Transport.scalarImpurityTMatrix (↑u) (star G) hA",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.star_scalarImpurityTMatrix",
+    "module": "LeanCondensedMatter.Transport.Disorder.TMatrix",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.TMatrix.3859959333._hygCtx._hyg.15",
+        "index": 4,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 7,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Taking the adjoint of a real scalar impurity amplitude also supplies the\ninverse witness for the adjoint loop.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution.opposite",
+      "QuantumTheory.Transport.scalarImpurityTMatrix_sub_star"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution.opposite",
+      "QuantumTheory.Transport.scalarImpurityTMatrix_sub_star"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (energy broadening : ℝ),\n  star (QuantumTheory.Transport.spectralParameter side energy broadening) =\n    QuantumTheory.Transport.spectralParameter side.opposite energy broadening",
     "standardAxioms": [
       "Classical.choice",
@@ -198205,18 +198049,11 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "QuantumTheory.Transport.star_spectralParameter",
-      "_private.LeanCondensedMatter.Transport.Disorder.SCBA.0.QuantumTheory.Transport.star_scbaShift_retarded",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.shift_inverse_pair"
-    ],
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": true,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -198229,6 +198066,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution.opposite",
       "_private.LeanCondensedMatter.Transport.Disorder.SCBA.0.QuantumTheory.Transport.star_scbaShift_retarded"
     ],
     "dependencies": [
@@ -198238,9 +198076,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution.opposite",
       "_private.LeanCondensedMatter.Transport.Disorder.SCBA.0.QuantumTheory.Transport.star_scbaShift_retarded"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -212893,7 +212732,7 @@
       "RadialResolvent.fourierTransform_eq_iff_upper"
     ],
     "dependencies": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_neg",
+      "PolarRadialKernels.polarFourierAngularKernel_neg",
       "RadialResolvent.tendsto_fourierIntegral"
     ],
     "crossModuleDirectWrapper": false,
@@ -274803,7 +274642,7 @@
       "RadialResolvent.fourierTransform_conj"
     ],
     "dependencies": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_conj"
+      "PolarRadialKernels.polarFourierAngularKernel_conj"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -313371,11 +313210,16 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson",
+      "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff",
+      "QuantumTheory.Models.RashbaExchange.IsAxialTMatrixSolution.opposite"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer"
+      "singleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -313400,8 +313244,7 @@
       "Finsupp.ofQuadratic_zero",
       "Finsupp.sinMode_ofQuadratic_1",
       "Finsupp.sinMode_ofQuadratic_2",
-      "InternalSpace.pauliCombination_eq_components",
-      "InternalSpace.pauliShiftMatrix_mul_closedInverse"
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.polar_dyson"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -313409,6 +313252,60 @@
       "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (H : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (z s₀ sz : ℂ) (p θ : ℝ),\n  have a := z - ↑(p ^ 2 / (2 * H.effectiveMass)) - s₀;\n  have b := ↑H.exchangeSplitting + sz;\n  have c := ↑(H.rashbaVelocity * p);\n  have d := a ^ 2 - c ^ 2 - b ^ 2;\n  have x := c * ↑(Real.sin θ);\n  have y := -c * ↑(Real.cos θ);\n  have M :=\n    z • 1 - QuantumTheory.Models.RashbaExchange.hamiltonian H (p * Real.cos θ) (p * Real.sin θ) -\n      (s₀ • 1 + sz • InternalSpace.pauliZ);\n  Matrix.det M = d ∧\n    (d ≠ 0 → M⁻¹ = d⁻¹ • (a • 1 + (x • InternalSpace.pauliX + y • InternalSpace.pauliY + b • InternalSpace.pauliZ)))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.polar_dyson",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "dependencies": [
+      "InternalSpace.pauliCombination_eq_components",
+      "InternalSpace.pauliShiftMatrix_det",
+      "InternalSpace.pauliShiftMatrix_mul_closedInverse"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
