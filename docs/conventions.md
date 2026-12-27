@@ -42,6 +42,19 @@ Lean/Mathlib style and project-wide conventions.
 - **Protect invariants without CI archaeology.** Do not add bespoke regression-check logic, scripts, jobs, or workflows to CI. Prefer a Lean theorem or type-level guarantee; when a cross-file invariant needs checking, use the narrowest targeted local audit and express structural rules rather than enumerating deleted files, declarations, or paths.
 - **Measure refactors by the resulting structure.** Line reduction is useful but secondary. The primary test is whether the repository has fewer competing APIs, clearer ownership, narrower imports, less public proof machinery, and documentation that matches the code now present.
 
+## Mathematical domains and boundary cases
+
+**Do not rely on a Lean or Mathlib default value to make a mathematical claim true outside its intended domain.** This rule applies to definitions, theorem statements, and intermediate proof steps, including cases closed by automation.
+
+- For ordinary subtraction on `ℕ`, establish `b ≤ a` for `a - b`, use an additive identity, or work in `ℤ` for signed differences. For example, state a bound of `n - 1` swaps for a nonempty list as `swaps + 1 ≤ n`. Handle the empty list separately if needed. Truncated subtraction is appropriate when the intended quantity is explicitly the positive part.
+- For division, logarithms, square roots, and conversions such as `ENNReal.toReal`, establish the relevant nonzero, positivity, nonnegativity, or finiteness conditions. A value at a pole cannot establish a limit there.
+- Establish summability, integrability, or differentiability when interpreting a `tsum`, integral, or derivative as the corresponding analytic result. A zero returned by default supplies no such evidence.
+- Use bounded indices or prove membership when accessing an element. An out-of-bounds fallback is appropriate only when the extension itself is specified, as in zero padding.
+
+Use existing types, hypotheses, or local proofs to discharge these obligations. A total expression may remain in an algebraic identity or a definition with a documented domain. Require the domain facts where the mathematical or physical interpretation is claimed. For an intentional extension, specify its boundary value and justify it independently of the implementation default.
+
+**Review test.** If Lean assigned a different value outside the intended domain, would the argument still establish the claimed result? If a step depends on that value, require a domain proof, a separate boundary argument, or an explicit mathematical extension before merging.
+
 ## Proof style
 
 General cautions distilled from past sessions; detailed incident records live in `caveats.md`.
