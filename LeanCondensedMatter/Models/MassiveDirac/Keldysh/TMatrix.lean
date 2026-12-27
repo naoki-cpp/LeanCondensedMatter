@@ -29,6 +29,7 @@ open QuantumTheory.Transport
 open QuantumTheory.Models.RashbaExchange (IsAxialTMatrixSolution selfConsistentTMatrix_iff)
 
 local notation "Op" => (DiracHilbert →L[ℂ] DiracHilbert)
+local notation "toOp" => (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
 
 /-- Real band and disorder parameters with one retarded axial trial and the
 charge-weighted surface and spectral field self-energies. -/
@@ -62,7 +63,7 @@ def shift (s : SpectralSide) (x y E : ℝ) : Matrix2 :=
 
 /-- The signed charge enters each current once. -/
 def response : LinearField where
-  green s x y E := Matrix.toEuclideanCLM ((D.shift s x y E)⁻¹)
+  green s x y E := toOp ((D.shift s x y E)⁻¹)
   current j x y := (D.charge : ℂ) •
     RashbaExchange.velocityBoundedOperator D.slice.toRashba j x y
   surfaceSelfEnergy := D.surfaceSelfEnergy
@@ -88,7 +89,7 @@ private theorem equilibrium {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
 /-- Single-impurity amplitude on either side with its inverse supplied by
 the retarded solution and adjoint transport. -/
 def amplitude {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) : Op :=
-  Matrix.toEuclideanCLM (scalarImpurityTMatrix (D.strength : ℂ)
+  toOp (scalarImpurityTMatrix (D.strength : ℂ)
     (RashbaExchange.localGreenMatrix D.slice.toRashba (spectralParameter s E D.broadening)
       (D.selfEnergy s E) D.hbar D.cutoff) (by
         obtain ⟨h, _⟩ := (D.equilibrium sol s).2
@@ -124,8 +125,8 @@ theorem kinetic {E : ℝ} {sol : D.SolvesAt E} {j : Fin 2} (h : D.IsResponseAt s
     {p : ℝ} (hp : p ∈ Set.uIcc 0 D.cutoff) (θ : ℝ) :
     let x := p * Real.cos θ
     let y := p * Real.sin θ
-    let K := Matrix.toEuclideanCLM (D.shift .retarded x y E)
-    let L := Matrix.toEuclideanCLM (D.shift .advanced x y E)
+    let K := toOp (D.shift .retarded x y E)
+    let L := toOp (D.shift .advanced x y E)
     let R := D.response.green .retarded x y E
     let A := D.response.green .advanced x y E
     let J := D.response.current j x y
@@ -136,16 +137,16 @@ theorem kinetic {E : ℝ} {sol : D.SolvesAt E} {j : Fin 2} (h : D.IsResponseAt s
           (J * (A - R) + (A - R) * J)) := by
   intro x y K L R A J U
   have inv (s : SpectralSide) :
-      Matrix.toEuclideanCLM (D.shift s x y E) * D.response.green s x y E = 1 ∧
-      D.response.green s x y E * Matrix.toEuclideanCLM (D.shift s x y E) = 1 := by
+      toOp (D.shift s x y E) * D.response.green s x y E = 1 ∧
+      D.response.green s x y E * toOp (D.shift s x y E) = 1 := by
     have hd := (Matrix.isUnit_iff_isUnit_det _).mp ((D.equilibrium sol s).1 p hp θ)
     change IsUnit (D.shift s x y E).det at hd
     simp only [response, ← map_mul, Matrix.mul_nonsing_inv _ hd,
       Matrix.nonsing_inv_mul _ hd, map_one, and_self]
   have hu : U = D.response.surfaceSelfEnergy j E := h.surface.symm
   rw [hu]
-  exact surfaceGreen_kinetic K L R A J _ (inv .retarded).1 (inv .retarded).2
-    (inv .advanced).1 (inv .advanced).2
+  exact surfaceGreen_kinetic K L R A J (D.response.surfaceSelfEnergy j E)
+    (inv .retarded).1 (inv .retarded).2 (inv .advanced).1 (inv .advanced).2
 
 end OnodaField
 end

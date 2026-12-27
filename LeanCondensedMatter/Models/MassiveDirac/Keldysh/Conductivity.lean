@@ -33,6 +33,23 @@ open Complex (I)
 
 local notation "Op" => (DiracHilbert →L[ℂ] DiracHilbert)
 
+/-- One spectral contribution to II. The energy derivative and field
+self-energy remain independent of the bare insertion J. -/
+def spectralTrace (X G dG J F : Op) : ℂ :=
+  I * twoGreenVertexTraceKernel X G F G +
+    (twoGreenVertexTraceKernel X G J dG - twoGreenVertexTraceKernel X dG J G) / 2
+
+/-- The occupied trace retains both field insertions for a dressed propagator. -/
+theorem trace_seaGreen (X R A dR dA J FR FA : Op) :
+    -I * finiteDimensionalOperatorTrace (X * seaGreen R A dR dA J FR FA) =
+      spectralTrace X R dR J FR - spectralTrace X A dA J FA := by
+  rw [seaGreen_eq]
+  simp only [fieldGreen, spectralTrace, twoGreenVertexTraceKernel, mul_sub,
+    mul_smul_comm, ← mul_assoc, map_sub, map_smul, smul_eq_mul]
+  ring_nf
+  simp only [Complex.I_sq]
+  ring
+
 /-- Clean sea trace with the two differentiated resolvents. Cyclicity moves
 the source vertex in the conventional Středa II kernel. -/
 theorem trace_seaGreen_clean (H X J : Op) (E η : ℝ) :
@@ -45,13 +62,11 @@ theorem trace_seaGreen_clean (H X J : Op) (E η : ℝ) :
   have hrot (G : Op) : finiteDimensionalOperatorTrace (J * G ^ 2 * X * G) =
       finiteDimensionalOperatorTrace (X * G * J * G ^ 2) :=
     twoGreenVertexTraceKernel_swap_pairs J (G ^ 2) X G
-  rw [seaGreen_eq]
+  rw [trace_seaGreen]
   change _ = (finiteDimensionalOperatorTrace ((X * R ^ 2 * J - J * R ^ 2 * X) * R) -
     finiteDimensionalOperatorTrace ((X * A ^ 2 * J - J * A ^ 2 * X) * A)) / 2
-  simp only [fieldGreen, mul_zero, zero_mul, zero_sub, mul_neg, neg_mul, mul_sub, sub_mul,
-    mul_smul_comm, ← mul_assoc, map_neg, map_sub, map_smul, smul_eq_mul, hrot]
-  ring_nf
-  simp only [Complex.I_sq]
+  simp only [spectralTrace, twoGreenVertexTraceKernel, mul_zero, zero_mul, map_zero,
+    mul_neg, neg_mul, sub_mul, map_neg, map_sub, hrot]
   ring
 
 /-- Polar disk integration of a charge-weighted trace with ℏ/(2π) and
@@ -93,25 +108,37 @@ def sigmaI (i j : Fin 2) (μ hbar P : ℝ) : ℂ :=
 def sigmaII (i j : Fin 2) (a μ hbar P : ℝ) : ℂ :=
   diskConductivity hbar P (D.seaKernel i j a μ)
 
-/-- Regression against the pure Dirac Born–Dyson approximation. Its solved RA
-vertex Γ fixes the input U = −i(Γ − J). The equality of candidates is algebraic.
-The physical ladder interpretation additionally requires a regular ladder. -/
-theorem sigmaI_bornDyson (i j : Fin 2) (e v m μ η W hbar P : ℝ)
-    (hG : ∀ s px py, D.green s px py μ =
-      finiteCutoffContinuumBornDysonGreenOperator s v m px py μ η W hbar P)
-    (hJ : ∀ k px py, D.current k px py = currentOperator k e v)
+/-- At arbitrary Born strength W the solved RA vertex Γ fixes U = −i(Γ − J).
+The existing finite-width tensor supplies I. The additional spectral traces
+retain the Born–Dyson derivatives and both supplied field self-energies.
+This identity of candidates uses no cancellation of vertex corrections.
+The fixed-point interpretation requires a regular ladder and differentiable paths. -/
+theorem sigmaI_add_sigmaII_bornDyson (i j : Fin 2) (e v m a μ η W hbar P : ℝ)
+    (hG : ∀ s x y, D.green s x y = fun E =>
+      finiteCutoffContinuumBornDysonGreenOperator s v m x y E η W hbar P)
+    (hJ : ∀ k x y, D.current k x y = currentOperator k e v)
     (hU : D.surfaceSelfEnergy j μ = -I •
       (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
         j e v m μ η W hbar P - currentOperator j e v)) :
-    D.sigmaI i j μ hbar P =
-      (FiniteCutoffBornDyson.surfaceTensor e v m μ η W hbar P).component i j := by
-  change diskConductivity hbar P (D.surfaceKernel i j μ) = diskConductivity hbar P (fun px py =>
-    FiniteCutoffBornDyson.surfaceTrace i j e v m px py μ η W hbar P)
-  apply congrArg (diskConductivity hbar P)
-  funext px py
-  rw [surfaceKernel, lesserI, trace_surfaceGreen, hU, hJ, hJ, hG, hG, smul_smul,
-    show I * -I = 1 by rw [mul_neg, ← pow_two, Complex.I_sq, neg_neg], one_smul,
-    add_comm (currentOperator j e v), sub_add_cancel, FiniteCutoffBornDyson.surfaceTrace]
+    D.sigmaI i j μ hbar P + D.sigmaII i j a μ hbar P =
+      (FiniteCutoffBornDyson.surfaceTensor e v m μ η W hbar P).component i j +
+        diskConductivity hbar P (fun x y =>
+          let G := fun s E => finiteCutoffContinuumBornDysonGreenOperator s v m x y E η W hbar P
+          let sided := fun s E => spectralTrace (currentOperator i e v) (G s E)
+            (deriv (G s) E) (currentOperator j e v) (D.fieldSelfEnergy s j E)
+          ∫ E in a..μ, sided .retarded E - sided .advanced E) := by
+  refine congrArg₂ (fun x y : ℂ => x + y) ?_ ?_
+  · change diskConductivity hbar P (D.surfaceKernel i j μ) = diskConductivity hbar P (fun x y =>
+      FiniteCutoffBornDyson.surfaceTrace i j e v m x y μ η W hbar P)
+    apply congrArg (diskConductivity hbar P)
+    funext x y
+    rw [surfaceKernel, lesserI, trace_surfaceGreen, hU, hJ, hJ, hG, hG, smul_smul,
+      show I * -I = 1 by rw [mul_neg, ← pow_two, Complex.I_sq, neg_neg], one_smul,
+      add_comm (currentOperator j e v), sub_add_cancel, FiniteCutoffBornDyson.surfaceTrace]
+  · unfold sigmaII
+    apply congrArg (diskConductivity hbar P)
+    funext x y
+    simp only [seaKernel, lesserII, trace_seaGreen, hG, hJ]
 
 /-- Spectral resolvents with field-independent Hamiltonian and bare currents.
 This includes both the clean quadratic slice and the pure cone. -/
@@ -190,9 +217,8 @@ theorem sigmaI_add_sigmaII_zero_disorder (i j : Fin 2) (e v m a μ hbar P : ℝ)
           ∫ E in a..μ, regularizedStredaIITraceKernel
             (H x y) (J i x y) (J j x y) E η) := by
   intro H J C
-  unfold C
-  rw [sigmaII_clean H J η i j a μ hbar P (hamiltonianOperator_isSelfAdjoint v m) hη]
-  congr 1
+  refine congrArg₂ (fun x y : ℂ => x + y) ?_
+    (sigmaII_clean H J η i j a μ hbar P (hamiltonianOperator_isSelfAdjoint v m) hη)
   change diskConductivity hbar P ((clean H J η).surfaceKernel i j μ) =
     diskConductivity hbar P (fun x y =>
     FiniteCutoffBornDyson.surfaceTrace i j e v m x y μ η 0 hbar P)
