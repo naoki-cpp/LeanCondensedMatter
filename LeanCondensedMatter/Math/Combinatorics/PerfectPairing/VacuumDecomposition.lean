@@ -270,10 +270,14 @@ noncomputable def standardizedSupportFiberDataEquiv
 
 open Classical in
 /-- Reindex a fixed-cardinality external-support sum by shuffles and standardized,
-shuffle-independent diagram data. -/
+shuffle-independent diagram data. The caller supplies the enumeration of the
+supported diagrams so later product sums use the same finite instance. -/
 theorem sum_leftSlotSet_standardizedSupportFiber
     [Fintype ExternalLabel] [Fintype InternalLabel]
     {E m k : ℕ} {R : Type*} [AddCommMonoid R]
+    [Fintype {ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E m
+      (Finset.univ : Finset (Fin m)) //
+      Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)}]
     (F : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E (m + k)
       (Finset.univ : Finset (Fin (m + k))) → R) :
     (∑ T : Set.powersetCard (Fin (m + k)) m,
