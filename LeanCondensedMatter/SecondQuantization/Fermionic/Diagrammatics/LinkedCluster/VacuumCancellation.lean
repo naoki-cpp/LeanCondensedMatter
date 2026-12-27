@@ -146,7 +146,7 @@ theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExt
     let order : Fin k ≃ ↥S := (S.orderIsoOfFin hk).toEquiv
     let f : Fin k → Fin n := fun i => (S.orderIsoOfFin hk i).1
     let fT : Fin m → Fin n := fun i => (T.orderIsoOfFin hm i).1
-    let e := standardSlotEquivOfCardEq T hm
+    let e := standardSlotEquiv T hm
     let d : WickDiagram Mode r E n :=
       VertexDiagram.EvenBlocks.assembleExternalVacuum (Finset.subset_univ T) ext vac
     let dVac : WickDiagram Mode r 0 k :=
@@ -158,7 +158,7 @@ theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExt
   cases hm
   cases hk
   intro S order f fT e d dVac
-  let dExt : WickDiagram Mode r E T.card := slotCongrEquiv (standardSlotEquiv T) ext
+  let dExt : WickDiagram Mode r E T.card := slotCongrEquiv (standardSlotEquiv T rfl) ext
   have hpair : d.mixedPairingValue ε β externalTime σ =
       dExt.mixedPairingValue ε β externalTime (σ ∘ fT) *
         dVac.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) := by

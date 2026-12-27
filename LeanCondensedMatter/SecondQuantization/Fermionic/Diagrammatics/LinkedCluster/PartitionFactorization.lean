@@ -49,9 +49,9 @@ private theorem sum_orderedDysonAmplitude_slotCongr_eq {p q n : ℕ}
         (show r * S.card + p = r * T.card + q by rw [hp, hST]))).symm = d₂.pairing)
     (ht : ∀ i, t₁ ((finCongr (congrArg (fun k : ℕ => 2 * k) hp)).symm i) = t₂ i) :
     (∑ order, WickDiagram.orderedDysonAmplitude
-      (slotCongrEquiv (Combinatorics.standardSlotEquiv S) d₁) ε β g t₁ order) =
+      (slotCongrEquiv (Combinatorics.standardSlotEquiv S rfl) d₁) ε β g t₁ order) =
       ∑ order, WickDiagram.orderedDysonAmplitude
-        (slotCongrEquiv (Combinatorics.standardSlotEquiv T) d₂) ε β g t₂ order := by
+        (slotCongrEquiv (Combinatorics.standardSlotEquiv T rfl) d₂) ε β g t₂ order := by
   have hcards : r * S.card + p = r * T.card + q := by rw [hp, hST]
   rw [← Combinatorics.Pairing.cast_eq_transport hcards d₁.pairing] at hpair
   subst q
@@ -79,7 +79,7 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
         ∏ B : π.parts,
           ∑ order, WickDiagram.orderedDysonAmplitude
             (slotCongrEquiv (Combinatorics.standardSlotEquiv
-              ((Finset.univ : Finset (Fin n)) ∩ σ.blockSlotSet B)) (F B))
+              ((Finset.univ : Finset (Fin n)) ∩ σ.blockSlotSet B) rfl) (F B))
             ε β g (Finset.restrictEvenOrder externalTime
               (B : Finset (Fin (2 * E))) (heven B)) order := by
   classical
@@ -101,7 +101,7 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
           (d.componentExternalTime externalTime (reindex.symm B)) order) =
         ∑ order, WickDiagram.orderedDysonAmplitude
           (slotCongrEquiv (Combinatorics.standardSlotEquiv
-            (S ∩ σ.blockSlotSet B)) (F B))
+            (S ∩ σ.blockSlotSet B) rfl) (F B))
           ε β g (fun i => externalTime ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩)) order := by
     let C := reindex.symm B
     have hB : C.1.toLeft = B.1 := by
@@ -167,7 +167,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
           if (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
             ∑ order, WickDiagram.orderedDysonAmplitude
               (slotCongrEquiv (Combinatorics.standardSlotEquiv
-                ((Finset.univ : Finset (Fin n)) ∩ τ.blockSlotSet B)) (F B).1) ε β g
+                ((Finset.univ : Finset (Fin n)) ∩ τ.blockSlotSet B) rfl) (F B).1) ε β g
               (Finset.restrictEvenOrder times B.1 (heven B)) order
           else 0) =
       (n.factorial : ℂ) * (Finpartition.koszulSign ℂ π *
@@ -205,7 +205,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
         d.vertexGraph.Connected}) : ℂ :=
     if d.1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
       ∑ order, WickDiagram.orderedDysonAmplitude
-        (slotCongrEquiv (Combinatorics.standardSlotEquiv (S ∩ τ.blockSlotSet B)) d.1)
+        (slotCongrEquiv (Combinatorics.standardSlotEquiv (S ∩ τ.blockSlotSet B) rfl) d.1)
         ε β g (Finset.restrictEvenOrder times B.1 (heven B)) order
     else 0
   refine (Fintype.prod_sum weight).symm.trans ?_
@@ -221,7 +221,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
     (fun _ _ => rfl) ε β hβ g
     (Finset.restrictEvenOrder labels B.1 (heven B))
     (Finset.restrictEvenOrder times B.1 (heven B)))
-  let e := Combinatorics.standardSlotEquiv (S ∩ τ.blockSlotSet B)
+  let e := Combinatorics.standardSlotEquiv (S ∩ τ.blockSlotSet B) rfl
   exact Fintype.sum_equiv (Equiv.subtypeEquiv
     (slotCongrEquiv (E := B.1.card / 2) (ExternalLabel := Common.FieldLabel Mode)
       (InternalLabel := NumberConservingVertexLabel Mode r) e)
@@ -398,7 +398,7 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
         if (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
           ∑ order, WickDiagram.orderedDysonAmplitude
             (slotCongrEquiv (Combinatorics.standardSlotEquiv
-              (S ∩ τ.blockSlotSet B)) (F B).1) ε β g
+              (S ∩ τ.blockSlotSet B) rfl) (F B).1) ε β g
             (Finset.restrictEvenOrder times B.1 (heven B)) order
         else 0
   calc

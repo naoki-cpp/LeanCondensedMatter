@@ -71,7 +71,7 @@ theorem VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)
     (externalTime : Fin (2 * E) → α) (σ : Fin N → α) :
     let e : ↥T ≃ ↥(Finset.univ : Finset (Fin T.card)) :=
-      standardSlotEquiv T
+      standardSlotEquiv T rfl
     let σT : Fin T.card → α :=
       σ ∘ fun i => (T.orderIsoOfFin rfl i).1
     (slotCongrEquiv e d).pairingInMixedOrder externalTime σT =
@@ -79,7 +79,7 @@ theorem VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder
         (legOrderPerm (r := r) externalTime σT).symm := by
   intro e σT
   rw [VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.slotCongrEquiv_pairing,
-    PairingOn.transport_trans, show e = standardSlotEquiv T from rfl,
+    PairingOn.transport_trans, show e = standardSlotEquiv T rfl from rfl,
     FiniteIndex.singletonBlockCongr_standardize]
   congr 1
 
