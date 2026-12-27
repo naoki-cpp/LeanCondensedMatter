@@ -43,8 +43,8 @@ theorem PairingOn.even_card_toLeft_iff {I : Type} {S : Finset Vertex}
     (h : ∀ i, Sum.map id Prod.fst (legs i) ∈ B ↔ Sum.map id Prod.fst (legs (P.val i)) ∈ B) :
     Even B.toLeft.card ↔ Even ((rightSubtypeSector B).card * Fintype.card Local) := by
   classical
-  have hc := (P.restrictAlongEquiv _ h (componentLegDataEquiv legs B)).even_card
-  rwa [Fintype.card_sum, Fintype.card_prod, Fintype.card_coe, Fintype.card_coe, Nat.even_add] at hc
+  simpa only [Fintype.card_prod, Fintype.card_coe] using
+    (P.restrictAlongEquiv _ h (componentLegDataEquiv legs B)).even_card_left_iff
 
 end
 

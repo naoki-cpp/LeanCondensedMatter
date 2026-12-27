@@ -418,13 +418,12 @@ theorem PairingOn.exists_marked_mem_componentBlock_withoutPair
   have hodd := P.odd_card_legs_componentBlock_withoutPair vertex cut root hends
   change Odd (Fintype.card {leg : Leg // vertex leg ∈ B}) at hodd
   by_contra h
-  have hdvd : 2 ∣ Fintype.card {leg : Leg // vertex leg ∈ B} := by
-    rw [Fintype.card_subtype, ← Finset.sum_card_fiberwise_eq_card_filter Finset.univ B vertex]
-    apply Finset.dvd_sum
-    intro v hv
-    rw [← Fintype.card_subtype]
-    exact even_iff_two_dvd.mp (heven v (fun hmv => h ⟨v, hv, hmv⟩))
-  exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hdvd)
+  apply Nat.not_even_iff_odd.mpr hodd
+  rw [Fintype.card_subtype, ← Finset.sum_card_fiberwise_eq_card_filter Finset.univ B vertex]
+  apply Finset.even_sum
+  intro v hv
+  rw [← Fintype.card_subtype]
+  exact heven v (fun hmv => h ⟨v, hv, hmv⟩)
 
 open Classical in
 /-- In a preconnected pairing graph whose unmarked vertices have even leg
