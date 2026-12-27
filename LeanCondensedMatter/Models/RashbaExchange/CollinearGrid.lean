@@ -206,18 +206,20 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
     Tendsto (fun η : ℝ =>
       Transport.finiteConductivityTableValue V hbar 0 η ⟨table m α q h p f, 0⟩)
       (nhdsWithin 0 (Set.Ioi 0))
-      (nhds (∑ k, ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
+      (nhds (∑ k, if 2 * α * p k = 0 then 0 else ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
         (V.volume * (2 * α * p k) ^ 2) : ℝ) : ℂ))) := by
   let term (k : κ) (η : ℝ) : ℂ :=
     ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
       (V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ)
   refine (tendsto_finsetSum (f := term) _ (fun k _ => ?_)).congr' ?_
   · by_cases hg : 2 * α * p k = 0
-    · rcases mul_eq_zero.mp hg with hα | hp
+    · rw [if_pos hg]
+      rcases mul_eq_zero.mp hg with hα | hp
       · have hα' : α = 0 := (mul_eq_zero.mp hα).resolve_left (by norm_num)
         simp [term, hα']
       · simp [term, hp]
-    · have hd : V.volume * (2 * α * p k) ^ 2 ≠ 0 :=
+    · rw [if_neg hg]
+      have hd : V.volume * (2 * α * p k) ^ 2 ≠ 0 :=
         mul_ne_zero V.volume_pos.ne' (pow_ne_zero _ hg)
       let den (η : ℝ) := V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)
       have hden : ContinuousAt den 0 := by dsimp [den]; fun_prop

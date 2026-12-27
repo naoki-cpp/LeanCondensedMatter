@@ -42,7 +42,8 @@ def finiteCutoffBornDysonRadialScalarMidpointGrid
     (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
     (count : ℕ) : ℂ :=
-  ((momentumMeasurePrefactor hbar : ℝ) : ℂ) *
+  if count = 0 then 0 else
+    ((momentumMeasurePrefactor hbar : ℝ) : ℂ) *
     ((pMax / (count : ℝ) : ℝ) : ℂ) *
       ∑ index : Fin count,
         finiteCutoffBornDysonRadialScalarGridKernel
@@ -55,7 +56,7 @@ def finiteCutoffBornDysonRadialScalarMidpointGrid
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) :
     finiteCutoffBornDysonRadialScalarMidpointGrid
       side v m probeEnergy broadening disorderStrength hbar pMax radius 0 = 0 := by
-  simp [finiteCutoffBornDysonRadialScalarMidpointGrid]
+  rfl
 
 /-- The zero-width cutoff is zero at any grid resolution, regardless of
 the value of the complex spectral denominator at the endpoint. -/

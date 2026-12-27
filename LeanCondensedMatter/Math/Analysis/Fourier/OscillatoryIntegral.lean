@@ -85,7 +85,8 @@ theorem spectralProfile_decay :
       ‖x‖ * spectralProfile x ≤ (2 / Real.pi) * ‖x⁻¹‖ := by
     by_cases hx : x = 0
     · subst x
-      simp
+      rw [norm_zero, zero_mul]
+      exact mul_nonneg (by positivity) (norm_nonneg _)
     · have hn := norm_pos_iff.mpr hx
       rw [spectralProfile, norm_timeIntegral_sq, mul_one,
         Real.sinc_of_ne_zero (div_ne_zero hx two_ne_zero), div_pow, div_pow, norm_inv,

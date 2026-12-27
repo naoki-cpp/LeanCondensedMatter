@@ -78,7 +78,7 @@ theorem targetCenteredInterbandSpectatorCurrentFactor_radial_eq
 /-- The norm of the common radial interband current amplitude is uniformly bounded in momentum by
 `e² v²`. -/
 theorem norm_radialInterbandCurrentAmplitude_le
-    (band : TwoBand) (e v m p : ℝ) :
+    (band : TwoBand) (e v m p : ℝ) (hE : energy v m p 0 ≠ 0) :
     ‖radialInterbandCurrentAmplitude band e v m p‖ ≤ e ^ 2 * v ^ 2 := by
   unfold radialInterbandCurrentAmplitude
   simp only [norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
@@ -86,10 +86,8 @@ theorem norm_radialInterbandCurrentAmplitude_le
   apply mul_le_mul_of_nonneg_left _ (sq_nonneg e)
   rw [abs_div, abs_mul, abs_mul, abs_bandSign, one_mul,
     abs_of_nonneg (sq_nonneg v), abs_of_nonneg (energy_nonneg v m p 0)]
-  by_cases hE : energy v m p 0 = 0
-  · simpa [hE] using sq_nonneg v
-  · rw [div_le_iff₀ (lt_of_le_of_ne (energy_nonneg v m p 0) (Ne.symm hE))]
-    simpa only [mul_comm (energy v m p 0) (v ^ 2)] using
+  rw [div_le_iff₀ (lt_of_le_of_ne (energy_nonneg v m p 0) (Ne.symm hE))]
+  simpa only [mul_comm (energy v m p 0) (v ^ 2)] using
       mul_le_mul_of_nonneg_right (abs_mass_le_energy v m p 0) (sq_nonneg v)
 
 /-- Momentum-independent separation between a target-centered window and the opposite-band pole. -/
@@ -145,7 +143,7 @@ theorem norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
   rw [targetCenteredInterbandSpectatorCurrentFactor_radial_eq
     band e v m p offset broadening hE]
   rw [norm_mul, radialInterbandSpectatorUniformBound]
-  refine mul_le_mul ?_ (norm_radialInterbandCurrentAmplitude_le band e v m p)
+  refine mul_le_mul ?_ (norm_radialInterbandCurrentAmplitude_le band e v m p hE)
     (norm_nonneg _) (by positivity)
   rw [two_mul]
   refine (norm_add_le _ _).trans (add_le_add ?_ ?_)

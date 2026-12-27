@@ -85,7 +85,8 @@ theorem spinZ_basisState (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) (n : Occupati
 /-- Spin raising vanishes at the fully polarized endpoint n=0. -/
 theorem spinPlus_basisState_of_zero (hbar : ℝ) (twiceSpin : ℕ) (i : Mode)
     (n : Occupation Mode) (hn : n i = 0) : spinPlus hbar twiceSpin i (basisState n) = 0 := by
-  simp [spinPlus_basisState, hn]
+  simp only [spinPlus, LinearMap.smul_apply, LinearMap.comp_apply,
+    annihilate_basisState_of_zero hn, map_zero, smul_zero]
 
 /-- Spin lowering vanishes at the endpoint n=2s, rather than leaving the physical sector. -/
 theorem spinMinus_basisState_of_top (hbar : ℝ) (twiceSpin : ℕ) (i : Mode)
@@ -172,9 +173,17 @@ theorem comm_spinPlus_spinMinus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode)
     ?_ (by simpa only [physicalSubspace, Finsupp.supported_eq_span_single,
       basisState] using hψ)
   rintro _ ⟨n, hn, rfl⟩
-  simp only [ScalarExchange.qCommutator_apply, spinMinus_basisState,
-    spinPlus_basisState, map_smul, createOccupation_apply_same, removeOccupation_apply_same,
-    removeOccupation_createOccupation, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one,
+  have up (x : Occupation Mode) :
+      spinPlus hbar twiceSpin i (basisState x) =
+        ((hbar : ℂ) * (Real.sqrt (x i : ℝ) : ℂ) *
+          (Real.sqrt ((twiceSpin : ℝ) - removeOccupation i x i) : ℂ)) •
+            basisState (removeOccupation i x) := by
+    simp only [spinPlus, LinearMap.smul_apply, LinearMap.comp_apply,
+      annihilate_basisState_eq, map_smul, deviationFactor_basisState, smul_smul]
+    congr 1
+    ring
+  simp only [ScalarExchange.qCommutator_apply, spinMinus_basisState, up, map_smul,
+    createOccupation_apply_same, removeOccupation_createOccupation, Nat.cast_add, Nat.cast_one,
     LinearMap.smul_apply, spinZ_basisState, smul_smul]
   rw [← sq, ladder_weight_sq hbar twiceSpin (n i) hn]
   by_cases hz : n i = 0
@@ -182,11 +191,16 @@ theorem comm_spinPlus_spinMinus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode)
       zero_smul, sub_zero]
     congr 1
     ring
-  · have hpred : ((n i - 1 : ℕ) : ℝ) + 1 = (n i : ℝ) := by
-      exact_mod_cast Nat.sub_add_cancel (Nat.pos_of_ne_zero hz)
+  · have hc := congrArg (fun x : Occupation Mode => x i)
+      (createOccupation_removeOccupation_of_pos hz)
+    rw [createOccupation_apply_same] at hc
+    have hcap : removeOccupation i n i ≤ twiceSpin :=
+      (Nat.le_succ _).trans (hc.le.trans hn)
+    have hpred : (removeOccupation i n i : ℝ) + 1 = (n i : ℝ) := by exact_mod_cast hc
     rw [createOccupation_removeOccupation_of_pos hz, ← hpred, ← sq,
-      ladder_weight_sq hbar twiceSpin (n i - 1) ((Nat.sub_le _ _).trans hn),
-      Nat.cast_pred (Nat.pos_of_ne_zero hz), ← sub_smul]
+      ladder_weight_sq hbar twiceSpin _ hcap, ← sub_smul]
+    have hc' : (removeOccupation i n i : ℂ) + 1 = (n i : ℂ) := by exact_mod_cast hc
+    rw [← hc']
     congr 1
     ring
 
