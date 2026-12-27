@@ -64,19 +64,8 @@ def gaussianCrossedTraceTensor {R σ : Type*} [Neg R] (diagram : GaussianCrossed
     (r : R) : Matrix σ σ ℂ :=
   gaussianCrossedTraceWord diagram greenR greenA current r (-r) r (-r)
 
-/-- Pointwise trace kernel for the two leading crossed Gaussian Hall topologies.
-
-The separation type is required only to support `r ↦ -r`, allowing the same topology to be reused
-for Cartesian real-space vectors and scalar radial coordinates.
-
-The `realSpaceCurrentBlock` argument is Ado's `J_r` block from Eq. (14), not the local dressed vertex
-`Γ`. For `x` this is
-`Tr(Jˣ(r) Gᴿ(-r) Jʸ(r) Gᴬ(-r))`.
-
-For `psi` the traced amplitude is
-`Tr(Jˣ(r) Gᴿ(-r) Gᴿ(r) Jʸ(-r)) + h.c.`;
-the Hermitian-conjugate contribution is represented after taking the trace as complex conjugation.
--/
+/-- The planar Hall kernel is the xy entry of the source tensor for Ado's
+real-space current blocks. The Ψ tensor already includes the conjugate trace. -/
 def gaussianCrossedTraceKernel {R : Type*} [Neg R]
     (diagram : GaussianCrossedDiagram)
     (greenRetarded greenAdvanced : R → Matrix ι ι ℂ)
@@ -224,42 +213,6 @@ theorem norm_gaussianCrossedTraceTensor_le {R σ : Type*} [Neg R] (d : GaussianC
     rw [Complex.norm_conj, ← two_mul]
     exact ((mul_le_mul_of_nonneg_left
       (norm_trace_four_le (J i r) (G (-r)) (G r) (J j (-r))) (by norm_num)).trans_eq (by ring))
-
-/-- Integrated X/Ψ bound for the actual ordered words. The measure may already be restricted to
-a displacement tail. The retarded factor at `-r` is paired by Cauchy–Schwarz with the advanced
-factor at `-r` (X) or the retarded factor at `r` (Ψ); the latter also has its conjugate word.
-In particular, a uniformly small first current and bounded defect current control the absolute
-integral when the two Green factors are bounded in L². This does not derive the L² norms from
-a momentum-space model or interchange limits. -/
-theorem integral_norm_gaussianCrossedTraceKernel_le
-    {R : Type*} [Neg R] [MeasurableSpace R] (μ : Measure R)
-    (d : GaussianCrossedDiagram) (G A : R → Matrix ι ι ℂ)
-    (J : Fin 2 → R → Matrix ι ι ℂ) (δ M : ℝ) (hδ : 0 ≤ δ) (hM : 0 ≤ M) :
-    let S := fun r : R => match d with | .x => A (-r) | .psi => G r
-    let t := fun r : R => match d with | .x => r | .psi => -r
-    let k : ℝ := match d with | .x => 1 | .psi => 2
-    AEStronglyMeasurable (gaussianCrossedTraceKernel d G A J) μ →
-    (∀ᵐ r ∂μ, ‖J 0 r‖ ≤ δ ∧ ‖J 1 (t r)‖ ≤ M) →
-    MemLp (fun r => G (-r)) 2 μ → MemLp S 2 μ →
-    Integrable (gaussianCrossedTraceKernel d G A J) μ ∧
-      ∫ r, ‖gaussianCrossedTraceKernel d G A J r‖ ∂μ ≤
-        k * (Fintype.card ι : ℝ) * δ * M *
-          (Real.sqrt (∫ r, ‖G (-r)‖ ^ 2 ∂μ) * Real.sqrt (∫ r, ‖S r‖ ^ 2 ∂μ)) := by
-  classical
-  intro S t k hm hJ hG hS
-  let C := k * (Fintype.card ι : ℝ) * δ * M
-  have hk : 0 ≤ k := by cases d <;> norm_num [k]
-  have hC : 0 ≤ C := by dsimp only [C]; positivity
-  have hb : ∀ᵐ r ∂μ, ‖gaussianCrossedTraceKernel d G A J r‖ ≤ C * (‖G (-r)‖ * ‖S r‖) := by
-    filter_upwards [hJ] with r hr
-    refine (norm_gaussianCrossedTraceTensor_le d G A J r 0 1).trans ?_
-    change k * (Fintype.card ι : ℝ) * (‖J 0 r‖ * ‖J 1 (t r)‖) * (‖G (-r)‖ * ‖S r‖) ≤ _
-    calc
-      _ ≤ k * (Fintype.card ι : ℝ) * (δ * M) * (‖G (-r)‖ * ‖S r‖) :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-          (mul_le_mul hr.1 hr.2 (norm_nonneg _) hδ) (by positivity)) (by positivity)
-      _ = _ := by dsimp [C]; ring
-  exact integrable_and_integral_norm_le_mul_sqrt_mass hC hm hG hS hb
 
 /-- A finite-window limit extends to the full displacement integral if the first current
 becomes uniformly small outside suitably large windows, the defect current stays bounded
