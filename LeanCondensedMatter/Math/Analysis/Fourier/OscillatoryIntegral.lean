@@ -81,22 +81,20 @@ The estimate uses the nonresonant sine formula; no Fourier transform is needed. 
 theorem spectralProfile_decay :
     Tendsto (fun frequency : ℝ => ‖frequency‖ * spectralProfile frequency)
       (cobounded ℝ) (𝓝 0) := by
-  have hbound (x : ℝ) :
+  have hbound : ∀ᶠ x : ℝ in cobounded ℝ,
       ‖x‖ * spectralProfile x ≤ (2 / Real.pi) * ‖x⁻¹‖ := by
-    by_cases hx : x = 0
-    · subst x
-      rw [norm_zero, zero_mul]
-      exact mul_nonneg (by positivity) (norm_nonneg _)
-    · have hn := norm_pos_iff.mpr hx
-      rw [spectralProfile, norm_timeIntegral_sq, mul_one,
-        Real.sinc_of_ne_zero (div_ne_zero hx two_ne_zero), div_pow, div_pow, norm_inv,
-        ← sq_abs x, ← Real.norm_eq_abs]
-      field_simp
-      linarith [Real.sin_sq_le_one (x / 2)]
+    filter_upwards [(tendsto_norm_cobounded_atTop (E := ℝ)).eventually (eventually_gt_atTop 0)]
+      with x hn
+    have hx := norm_pos_iff.mp hn
+    rw [spectralProfile, norm_timeIntegral_sq, mul_one,
+      Real.sinc_of_ne_zero (div_ne_zero hx two_ne_zero), div_pow, div_pow, norm_inv,
+      ← sq_abs x, ← Real.norm_eq_abs]
+    field_simp
+    linarith [Real.sin_sq_le_one (x / 2)]
   have hinv : Tendsto (fun x : ℝ => ‖x⁻¹‖) (cobounded ℝ) (𝓝 0) := by
     simpa using (Filter.tendsto_inv₀_cobounded (α := ℝ)).norm
-  exact squeeze_zero
-    (fun x => mul_nonneg (norm_nonneg x) (spectralProfile_nonneg x))
+  exact squeeze_zero'
+    (Eventually.of_forall fun x => mul_nonneg (norm_nonneg x) (spectralProfile_nonneg x))
     hbound (by simpa using hinv.const_mul (2 / Real.pi))
 
 open FourierTransform in
