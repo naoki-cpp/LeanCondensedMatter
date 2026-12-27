@@ -1327,7 +1327,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.Permutation.AssignmentCycleTrace"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Permutation",

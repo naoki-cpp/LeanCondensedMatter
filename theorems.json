@@ -24569,7 +24569,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : DecidableEq ι] (ζ : ℂ) (K : Matrix ι ι ℂ) (m : ℕ),\n  (PowerSeries.coeff m) (Combinatorics.formalTraceLogOneSubSeries ζ K) =\n    (-ζ) ^ m * (PowerSeries.coeff m) (PowerSeries.log ℂ) * (K ^ m).trace",
+    "statement": "∀ {ι : Type u_1} {R : Type u_2} [inst : Fintype ι] [inst_1 : Field R] [inst_2 : CharZero R] [inst_3 : DecidableEq ι]\n  (ζ : R) (K : Matrix ι ι R) (m : ℕ),\n  (PowerSeries.coeff m) (Combinatorics.formalTraceLogOneSubSeries ζ K) =\n    (-ζ) ^ m * (PowerSeries.coeff m) (PowerSeries.log R) * (K ^ m).trace",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -24587,7 +24587,16 @@
     "projectAxioms": [],
     "name": "Combinatorics.coeff_formalTraceLogOneSubSeries",
     "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.TraceLog",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Combinatorics.Permutation.TraceLog.3273394940._hygCtx._hyg.10",
+        "index": 4,
+        "implicit": true
+      }
+    ],
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -24621,7 +24630,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : DecidableEq ι] (ζ : ℂ) (K : Matrix ι ι ℂ) (m : ℕ),\n  0 < m → (PowerSeries.coeff m) (Combinatorics.permutationConnectedCycleSeries ζ K) = ζ ^ (m - 1) * (K ^ m).trace / ↑m",
+    "statement": "∀ {ι : Type u_1} {R : Type u_2} [inst : Fintype ι] [inst_1 : Field R] [CharZero R] [inst_3 : DecidableEq ι] (ζ : R)\n  (K : Matrix ι ι R) (m : ℕ),\n  0 < m → (PowerSeries.coeff m) (Combinatorics.permutationConnectedCycleSeries ζ K) = ζ ^ (m - 1) * (K ^ m).trace / ↑m",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -24647,8 +24656,16 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Combinatorics.Permutation.TraceLog.3886212186._hygCtx._hyg.10",
+        "index": 4,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
         "name": "hm",
-        "index": 6,
+        "index": 9,
         "implicit": false
       }
     ],
@@ -24793,7 +24810,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : DecidableEq ι] (ζ : ℂ) (K : Matrix ι ι ℂ),\n  PowerSeries.constantCoeff (Combinatorics.formalTraceLogOneSubSeries ζ K) = 0",
+    "statement": "∀ {ι : Type u_1} {R : Type u_2} [inst : Fintype ι] [inst_1 : Field R] [inst_2 : CharZero R] [inst_3 : DecidableEq ι]\n  (ζ : R) (K : Matrix ι ι R), PowerSeries.constantCoeff (Combinatorics.formalTraceLogOneSubSeries ζ K) = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -24814,7 +24831,16 @@
     "projectAxioms": [],
     "name": "Combinatorics.constantCoeff_formalTraceLogOneSubSeries",
     "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.TraceLog",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Combinatorics.Permutation.TraceLog.1285147874._hygCtx._hyg.10",
+        "index": 4,
+        "implicit": true
+      }
+    ],
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -24842,7 +24868,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (ζ : ℂ) (K : Matrix ι ι ℂ),\n  PowerSeries.constantCoeff (Combinatorics.permutationConnectedCycleSeries ζ K) = 0",
+    "statement": "∀ {ι : Type u_1} {R : Type u_2} [inst : Fintype ι] [inst_1 : Field R] (ζ : R) (K : Matrix ι ι R),\n  PowerSeries.constantCoeff (Combinatorics.permutationConnectedCycleSeries ζ K) = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26474,8 +26500,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.mem_part_orbitFinpartitionOn_iff",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitBlock_inter_card_sub_one_eq",
+      "Combinatorics.permutationSum_univ_eq_sum_perm",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.part_eq_iff_cycle",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition.0.Combinatorics.cycleType_sub_eq_sum_orbitFinpartition",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition.0.Combinatorics.cycleType_sub_swap_mul_le",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition.0.Combinatorics.support_cycleOf_eq_orbitPart"
@@ -26484,8 +26510,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.mem_part_orbitFinpartitionOn_iff",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitBlock_inter_card_sub_one_eq",
+      "Combinatorics.permutationSum_univ_eq_sum_perm",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.part_eq_iff_cycle",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition.0.Combinatorics.cycleType_sub_eq_sum_orbitFinpartition",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition.0.Combinatorics.cycleType_sub_swap_mul_le",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition.0.Combinatorics.support_cycleOf_eq_orbitPart"
@@ -27636,7 +27662,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : DecidableEq ι] (ζ : ℂ) (w : ι → ℂ),\n  ζ ≠ 0 →\n    Combinatorics.permutationConnectedCycleSeries ζ (Matrix.diagonal w) =\n      -ζ⁻¹ • ∑ i, (PowerSeries.rescale (-ζ * w i)) (PowerSeries.log ℂ)",
+    "statement": "∀ {ι : Type u_1} {R : Type u_2} [inst : Fintype ι] [inst_1 : Field R] [inst_2 : CharZero R] [inst_3 : DecidableEq ι]\n  (ζ : R) (w : ι → R),\n  ζ ≠ 0 →\n    Combinatorics.permutationConnectedCycleSeries ζ (Matrix.diagonal w) =\n      -ζ⁻¹ • ∑ i, (PowerSeries.rescale (-ζ * w i)) (PowerSeries.log R)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27659,11 +27685,19 @@
     "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.TraceLog",
     "hypotheses": [
       {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Combinatorics.Permutation.TraceLog.2616206334._hygCtx._hyg.10",
+        "index": 4,
+        "implicit": true
+      },
+      {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hζ",
-        "index": 5,
+        "index": 8,
         "implicit": false
       }
     ],
@@ -27695,7 +27729,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {R : Type u_2} [inst_2 : CommSemiring R] (ζ : R)\n  (K : α → α → R) (S : Finset α),\n  Combinatorics.permutationSum ζ K S = Finpartition.momentFromCumulant (Combinatorics.singleCycleContribution ζ K) S",
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {R : Type u_2} [inst_1 : CommSemiring R] (ζ : R) (K : α → α → R) (S : Finset α),\n  Combinatorics.permutationSum ζ K S = Finpartition.momentFromCumulant (Combinatorics.singleCycleContribution ζ K) S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27717,14 +27751,15 @@
     "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "The arbitrary-`ζ` permutation sum is the moment transform of the single-cycle contribution.",
+    "docString": "The arbitrary-ζ permutation sum is the moment of the single-cycle weights.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
       "Combinatorics.ConnectedDecomposition.sum_eq_momentFromCumulant",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.kernelProduct_eq_prod_orbitBlocks",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.supported_wordLength_eq_sum_orbitFinpartitionOn"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_apply",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.length_orbitOn",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitOn_assemble"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -27767,13 +27802,20 @@
     "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "On the full finite index type, the connected-decomposition backend is the usual direct sum over\nall permutations with weight `ζ ^ wordLength`. This is the bridge consumed by the perfect-pairing\nreduction; it is not a second backend.",
+    "docString": "On a finite domain the support-indexed sum recovers the ordinary permutation sum.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.pairingSum_eq_permutationSum_of_inl_vanishing"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "Combinatorics.mem_part_orbitFinpartition_iff",
+      "Combinatorics.transposition_wordLength_eq_card_sub_card_orbitFinpartition",
+      "Finpartition.eq_of_part_eq_on",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.length_orbitOn",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.part_eq_iff_cycle",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.sameCycle_permCongr_iff"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -28442,7 +28484,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {R : Type u_2} [inst_2 : CommSemiring R] (ζ : R)\n  (K : α → α → R) (S : Finset α),\n  Combinatorics.singleCycleContribution ζ K S = ζ ^ (S.card - 1) * Combinatorics.singleCycleContribution 1 K S",
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {R : Type u_2} [inst_1 : CommSemiring R] (ζ : R) (K : α → α → R) (S : Finset α),\n  Combinatorics.singleCycleContribution ζ K S = ζ ^ (S.card - 1) * Combinatorics.singleCycleContribution 1 K S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28496,18 +28538,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Combinatorics.singleCycleContribution_univ_eq_sum_isCycleOn",
-      "Combinatorics.sum_singleCycleContribution_assignments_eq_factorial_mul_trace",
-      "Combinatorics.coeff_permutationConnectedCycleSeries_of_pos",
-      "Combinatorics.smul_permutationConnectedCycleSeries_eq_neg_traceLog",
-      "Combinatorics.permutationConnectedCycleSeries_diagonal_eq_neg_inv_smul_sum_log"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
+      "retainedReaudit"
     ],
     "retainedRationale": "For a nonempty finite index set, expands the full-support contribution over single-cycle permutations with a common exchange weight. The public assignment-sum trace formula uses this expansion.",
     "retainedNeedsReview": true,
@@ -28520,7 +28555,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.4229797202._hygCtx._hyg.9",
+        "name": "inst._@.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.4229797202._hygCtx._hyg.11",
         "index": 3,
         "implicit": true
       }
@@ -28532,7 +28567,9 @@
     "dependents": [
       "Combinatorics.sum_singleCycleContribution_assignments_eq_factorial_mul_trace"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.cycleOn_congr"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -28606,7 +28643,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : DecidableEq ι] (ζ : ℂ) (K : Matrix ι ι ℂ),\n  ζ • Combinatorics.permutationConnectedCycleSeries ζ K = -Combinatorics.formalTraceLogOneSubSeries ζ K",
+    "statement": "∀ {ι : Type u_1} {R : Type u_2} [inst : Fintype ι] [inst_1 : Field R] [inst_2 : CharZero R] [inst_3 : DecidableEq ι]\n  (ζ : R) (K : Matrix ι ι R),\n  ζ • Combinatorics.permutationConnectedCycleSeries ζ K = -Combinatorics.formalTraceLogOneSubSeries ζ K",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28626,7 +28663,16 @@
     "projectAxioms": [],
     "name": "Combinatorics.smul_permutationConnectedCycleSeries_eq_neg_traceLog",
     "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.TraceLog",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Combinatorics.Permutation.TraceLog.2743515666._hygCtx._hyg.10",
+        "index": 4,
+        "implicit": true
+      }
+    ],
     "externalAxioms": [],
     "docString": "Division-free formal trace-log identity for arbitrary exchange weight.\n\nMultiplying the connected-cycle series by `ζ` gives the negative coefficientwise trace-log\nseries, including at the `ζ = 0` boundary.",
     "directWrapperTargetModule": null,
@@ -30208,7 +30254,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] (σ : Equiv.Perm α),\n  (Combinatorics.transpositionGenerators α).wordLength σ =\n    Fintype.card α - (Combinatorics.orbitFinpartition σ).parts.card",
     "standardAxioms": [
       "Classical.choice",
@@ -30220,11 +30266,9 @@
     "singleConsumerChain": [],
     "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
+    "reviewQueues": [],
     "retainedRationale": "Identifies reflection length with the ambient cardinality minus the number of permutation orbits, explicitly counting fixed points.",
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Combinatorics.transposition_wordLength_eq_card_sub_card_orbitFinpartition",
@@ -30234,15 +30278,21 @@
     "docString": "The reflection-length formula n - c(σ), counting singleton orbits as cycles.\nSee Petersen and Tenner, *The depth of a permutation*, https://arxiv.org/abs/1202.4765.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "Combinatorics.permutationSum_univ_eq_sum_perm",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.length_orbitOn"
+    ],
     "dependencies": [
       "Combinatorics.transposition_wordLength_eq_cycleType_sub",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition.0.Combinatorics.cycleType_sub_eq_card_sub_card_orbitFinpartition"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "Combinatorics.permutationSum_univ_eq_sum_perm",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.length_orbitOn"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30312,7 +30362,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] (σ : Equiv.Perm α),\n  (Combinatorics.transpositionGenerators α).wordLength σ = ∑ B ∈ (Combinatorics.orbitFinpartition σ).parts, (B.card - 1)",
     "standardAxioms": [
       "Classical.choice",
@@ -30320,17 +30370,12 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "Combinatorics.transposition_wordLength_eq_sum_orbitFinpartition",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.supported_wordLength_eq_sum_orbitFinpartitionOn",
-      "Combinatorics.permutationSum_eq_momentFromCumulant"
-    ],
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
+      "retainedReaudit"
     ],
     "retainedRationale": "Reflection length is the sum of `|B| - 1` over the canonical orbit blocks.",
     "retainedNeedsReview": true,
@@ -30343,19 +30388,15 @@
     "docString": "Reflection length is the sum of the excess sizes of the permutation orbits.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.supported_wordLength_eq_sum_orbitFinpartitionOn"
-    ],
+    "dependents": [],
     "dependencies": [
       "Combinatorics.transposition_wordLength_eq_cycleType_sub",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition.0.Combinatorics.cycleType_sub_eq_sum_orbitFinpartition"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.supported_wordLength_eq_sum_orbitFinpartitionOn"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46859,24 +46900,26 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.componentPartition_eq_externalBlockOwner_fibers_iff",
+      "Combinatorics.permutationSum_univ_eq_sum_perm",
       "SimpleGraph.Iso.componentPartitionAlong_eq",
       "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part",
       "SimpleGraph.componentPartition_eq_fibers_iff",
       "SimpleGraph.pairwiseReachable_iff_componentPartitionAlong_eq_top",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitOn_assemble"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.componentPartition_eq_externalBlockOwner_fibers_iff",
+      "Combinatorics.permutationSum_univ_eq_sum_perm",
       "SimpleGraph.Iso.componentPartitionAlong_eq",
       "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part",
       "SimpleGraph.componentPartition_eq_fibers_iff",
       "SimpleGraph.pairwiseReachable_iff_componentPartitionAlong_eq_top",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitOn_assemble"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -48313,7 +48356,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {s : Finset α} {T : Finset α → Type u_2} (π σ : Finpartition s),\n  π = σ →\n    ∀ (F : (B : ↥π.parts) → T ↑B) (G : (B : ↥σ.parts) → T ↑B),\n      (∀ (B : Finset α) (hB : B ∈ π.parts) (hB' : B ∈ σ.parts), F ⟨B, hB⟩ = G ⟨B, hB'⟩) → ⟨π, F⟩ = ⟨σ, G⟩",
     "standardAxioms": [
       "Classical.choice",
@@ -48321,9 +48364,9 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
       "retainedReaudit"
@@ -48356,16 +48399,12 @@
     "docString": "Partition-indexed families agree as dependent pairs when their partitions\nand values at every common part agree.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -282247,7 +282286,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {S : Finset α} (π : Finpartition S)\n  (c : (B : ↥π.parts) → Combinatorics.SingleOrbitPerm✝ ↑B) {x : α} (hx : x ∈ S),\n  ↑(Combinatorics.assemblePermutation✝ π c) x = ↑(c ⟨π.part x, ⋯⟩) x",
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {S : Finset α} (π : Finpartition S)\n  (c : (B : ↥π.parts) → Combinatorics.SingleOrbitPerm✝ ↑B) (B : ↥π.parts) (x : ↥↑B),\n  (Combinatorics.assemble✝ π c) (π.equivSigmaParts.symm ⟨B, x⟩) = π.equivSigmaParts.symm ⟨B, ↑(c B) x⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -282256,316 +282295,29 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemblePermutation_apply_mem",
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_apply",
     "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hx",
-        "index": 7,
-        "implicit": false
-      }
-    ],
+    "hypotheses": [],
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_decompose",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble"
+      "Combinatorics.permutationSum_eq_momentFromCumulant"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_decompose",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {S : Finset α} (π : Finpartition S)\n  (c : (B : ↥π.parts) → Combinatorics.SingleOrbitPerm✝ ↑B) (x y : ↥S),\n  (Combinatorics.assembleSubtypePermutation✝ π c).SameCycle x y ↔ π.part ↑x = π.part ↑y",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assembleSubtype_sameCycle_iff",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_sameCycle_iff"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.sameCycle_permCongr_iff",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.sameCycle_sigmaCongrRight_iff_fst_eq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_sameCycle_iff"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {S : Finset α} (σ : Combinatorics.SupportedPerm✝ S),\n  Combinatorics.assemblePermutation✝ (Combinatorics.decomposePermutation✝ S σ).fst\n      (Combinatorics.decomposePermutation✝ S σ).snd =\n    σ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_decompose",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemblePermutation_apply_mem",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockConnected_apply"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.permutationConnectedDecomposition"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {S : Finset α} (π : Finpartition S)\n  (c : (B : ↥π.parts) → Combinatorics.SingleOrbitPerm✝ ↑B) {x y : α},\n  x ∈ S → y ∈ S → ((↑(Combinatorics.assemblePermutation✝ π c)).SameCycle x y ↔ π.part x = π.part y)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_sameCycle_iff",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hx",
-        "index": 8,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hy",
-        "index": 9,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assembleSubtype_sameCycle_iff"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {S : Finset α} (π : Finpartition S)\n  (c : (B : ↥π.parts) → Combinatorics.SingleOrbitPerm✝ ↑B),\n  Combinatorics.decomposePermutation✝ S (Combinatorics.assemblePermutation✝ π c) = ⟨π, c⟩",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Finpartition.partFamily_sigma_eq_of_eq",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemblePermutation_apply_mem",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockConnected_apply"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {R : Type u_2} [inst_2 : CommMonoid R] (K : α → α → R)\n  {S : Finset α} (σ : Combinatorics.SupportedPerm✝ S),\n  ∏ i, K (↑i) (↑σ ↑i) = ∏ B, ∏ i, K (↑i) (↑(Combinatorics.restrictOrbitBlockConnected✝ σ B) ↑i)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.kernelProduct_eq_prod_orbitBlocks",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.permutationSum_eq_momentFromCumulant"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockConnected_apply"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
       "Combinatorics.permutationSum_eq_momentFromCumulant"
     ],
     "compiledConsumerCount": 1,
@@ -282584,7 +282336,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] (S : Finset α) (σ : Equiv.Perm α) (a b : α),\n  b ∈ (Combinatorics.orbitFinpartitionOn✝ S σ).part a ↔ a ∈ S ∧ b ∈ S ∧ σ.SameCycle a b",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} (e : α ≃ β) (σ : Equiv.Perm α),\n  σ.IsCycleOn Set.univ ↔ (e.permCongr σ).IsCycleOn Set.univ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -282592,62 +282344,13 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.mem_part_orbitFinpartitionOn_iff",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.sameCycle_of_orbitBlock"
-    ],
-    "dependencies": [
-      "Combinatorics.mem_part_orbitFinpartition_iff"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.sameCycle_of_orbitBlock"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {S : Finset α} (σ : Combinatorics.SupportedPerm✝ S)\n  (B : ↥(Combinatorics.orbitFinpartition ↑σ).parts), (↑B ∩ S).card - 1 = (↑B).card - 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
     "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitBlock_inter_card_sub_one_eq",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.supported_wordLength_eq_sum_orbitFinpartitionOn",
-      "Combinatorics.permutationSum_eq_momentFromCumulant"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.cycleOn_congr",
+      "Combinatorics.singleCycleContribution_univ_eq_sum_isCycleOn",
+      "Combinatorics.sum_singleCycleContribution_assignments_eq_factorial_mul_trace",
+      "Combinatorics.coeff_permutationConnectedCycleSeries_of_pos",
+      "Combinatorics.smul_permutationConnectedCycleSeries_eq_neg_traceLog",
+      "Combinatorics.permutationConnectedCycleSeries_diagonal_eq_neg_inv_smul_sum_log"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -282659,7 +282362,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitBlock_inter_card_sub_one_eq",
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.cycleOn_congr",
     "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
     "hypotheses": [],
     "externalAxioms": [],
@@ -282667,15 +282370,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.supported_wordLength_eq_sum_orbitFinpartitionOn"
+      "Combinatorics.singleCycleContribution_univ_eq_sum_isCycleOn"
     ],
     "dependencies": [
-      "Combinatorics.mem_part_orbitFinpartition_iff"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.sameCycle_permCongr_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.supported_wordLength_eq_sum_orbitFinpartitionOn"
+      "Combinatorics.singleCycleContribution_univ_eq_sum_isCycleOn"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -282693,61 +282396,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {S : Finset α} (π : Finpartition S)\n  (c : (B : ↥π.parts) → Combinatorics.SingleOrbitPerm✝ ↑B),\n  Combinatorics.orbitFinpartitionOn✝ S ↑(Combinatorics.assemblePermutation✝ π c) = π",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble"
-    ],
-    "dependencies": [
-      "Finpartition.eq_of_part_eq_on",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_sameCycle_iff",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.mem_part_orbitFinpartitionOn_iff"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {S : Finset α} (σ : Combinatorics.SupportedPerm✝ S)\n  (B : ↥(Combinatorics.orbitFinpartitionOn✝ S ↑σ).parts) (x : ↥↑B),\n  ↑(Combinatorics.restrictOrbitBlockConnected✝ σ B) ↑x = ↑σ ↑x",
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {S : Finset α} (σ : Equiv.Perm ↥S),\n  (Combinatorics.transpositionGenerators ↥S).wordLength σ = S.card - (Combinatorics.orbitOn✝ σ).parts.card",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -282763,7 +282412,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockConnected_apply",
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.length_orbitOn",
     "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
     "hypotheses": [],
     "externalAxioms": [],
@@ -282771,21 +282420,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_decompose",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.kernelProduct_eq_prod_orbitBlocks"
+      "Combinatorics.permutationSum_eq_momentFromCumulant",
+      "Combinatorics.permutationSum_univ_eq_sum_perm"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.sameCycle_of_orbitBlock"
+      "Combinatorics.transposition_wordLength_eq_card_sub_card_orbitFinpartition"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_decompose",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.kernelProduct_eq_prod_orbitBlocks"
+      "Combinatorics.permutationSum_eq_momentFromCumulant",
+      "Combinatorics.permutationSum_univ_eq_sum_perm"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -282801,14 +282448,14 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {S : Finset α} (σ : Combinatorics.SupportedPerm✝ S)\n  (B : ↥(Combinatorics.orbitFinpartitionOn✝ S ↑σ).parts) {x y : α}, x ∈ ↑B → y ∈ ↑B → (↑σ).SameCycle x y",
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {S : Finset α} (π : Finpartition S)\n  (c : (B : ↥π.parts) → Combinatorics.SingleOrbitPerm✝ ↑B), Combinatorics.orbitOn✝ (Combinatorics.assemble✝ π c) = π",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -282819,42 +282466,80 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.sameCycle_of_orbitBlock",
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitOn_assemble",
     "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hx",
-        "index": 8,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hy",
-        "index": 9,
-        "implicit": false
-      }
-    ],
+    "hypotheses": [],
     "externalAxioms": [],
-    "docString": "Orbit blocks include singleton fixed points, even though their cycle has empty support.",
+    "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockConnected_apply"
+      "Combinatorics.permutationSum_eq_momentFromCumulant"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.mem_part_orbitFinpartitionOn_iff"
+      "Finpartition.eq_of_part_eq_on",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.part_eq_iff_cycle",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.sameCycle_permCongr_iff",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.sameCycle_sigmaCongrRight_iff_fst_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockConnected_apply"
+      "Combinatorics.permutationSum_eq_momentFromCumulant"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {S : Finset α} (σ : Equiv.Perm ↥S) (x y : ↥S),\n  (Combinatorics.orbitOn✝ σ).part ↑x = (Combinatorics.orbitOn✝ σ).part ↑y ↔ σ.SameCycle x y",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.part_eq_iff_cycle",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.permutationSum_univ_eq_sum_perm",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitOn_assemble"
+    ],
+    "dependencies": [
+      "Combinatorics.mem_part_orbitFinpartition_iff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.permutationSum_univ_eq_sum_perm",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitOn_assemble"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -282877,20 +282562,11 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.sameCycle_permCongr_iff",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assembleSubtype_sameCycle_iff",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_sameCycle_iff",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble"
-    ],
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -282903,15 +282579,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assembleSubtype_sameCycle_iff"
+      "Combinatorics.permutationSum_univ_eq_sum_perm",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.cycleOn_congr",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitOn_assemble"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assembleSubtype_sameCycle_iff"
+      "Combinatorics.permutationSum_univ_eq_sum_perm",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.cycleOn_congr",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitOn_assemble"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -282937,10 +282617,8 @@
     "soleCompiledConsumerPrivate": true,
     "singleConsumerChain": [
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.sameCycle_sigmaCongrRight_iff_fst_eq",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assembleSubtype_sameCycle_iff",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_sameCycle_iff",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitOn_assemble",
+      "Combinatorics.permutationSum_eq_momentFromCumulant"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -282960,13 +282638,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assembleSubtype_sameCycle_iff"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitOn_assemble"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assembleSubtype_sameCycle_iff"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitOn_assemble"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -282983,8 +282661,8 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {S : Finset α} (σ : Combinatorics.SupportedPerm✝ S),\n  (Combinatorics.transpositionGenerators α).wordLength ↑σ =\n    ∑ B ∈ (Combinatorics.orbitFinpartitionOn✝ S ↑σ).parts, (B.card - 1)",
+    "terminal": true,
+    "statement": "∀ {ι : Type u_2} {β : ι → Type u_3} [∀ (i : ι), Finite (β i)] (τ : Equiv.Perm ((i : ι) × β i)),\n  (∀ (x y : (i : ι) × β i), τ.SameCycle x y ↔ x.fst = y.fst) → ∃ c, (Equiv.Perm.sigmaCongrRight fun i => ↑(c i)) = τ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -282993,35 +282671,46 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer"
+      "terminal",
+      "priorityTerminal"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.supported_wordLength_eq_sum_orbitFinpartitionOn",
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.split_perm",
     "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.1040010925._hygCtx._hyg.12",
+        "index": 2,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 4,
+        "implicit": false
+      }
+    ],
     "externalAxioms": [],
-    "docString": null,
+    "docString": "A permutation preserving each fiber acts by a permutation on every fiber.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.permutationSum_eq_momentFromCumulant"
-    ],
-    "dependencies": [
-      "Combinatorics.transposition_wordLength_eq_sum_orbitFinpartition",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitBlock_inter_card_sub_one_eq"
-    ],
+    "dependents": [],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.permutationSum_eq_momentFromCumulant"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
