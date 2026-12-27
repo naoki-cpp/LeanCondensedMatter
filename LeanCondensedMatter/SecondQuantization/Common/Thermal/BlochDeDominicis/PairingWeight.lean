@@ -1,6 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 import Mathlib.GroupTheory.OrderOfElement
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Examples.Four
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
 import Mathlib.Basic.Complex.Basic
 
 set_option linter.style.header false
@@ -55,17 +55,19 @@ theorem zetaInt_pow_eq_of_mod_two_eq (s : Statistics) {a b : ℕ} (h : a % 2 = b
 /-- Four-position sanity check: the three structural pairings have weights `1`, `ζ`, and `1`.
 This is the combinatorial sign pattern used by the four-point Bloch--de Dominicis formula. -/
 theorem four_position_pairings_and_weights (s : Statistics) :
-    (Finset.univ : Finset (Pairing 2)) =
-        {pairingAdjacent, pairingCrossing, pairingNested} ∧
-      pairingAdjacent.weight s = 1 ∧
-      pairingCrossing.weight s = (s.zetaInt : ℂ) ∧
-      pairingNested.weight s = 1 := by
+    let adjacent : Pairing 2 := ⟨Equiv.swap 0 1 * Equiv.swap 2 3, by decide⟩
+    let crossing : Pairing 2 := ⟨Equiv.swap 0 2 * Equiv.swap 1 3, by decide⟩
+    let nested : Pairing 2 := ⟨Equiv.swap 0 3 * Equiv.swap 1 2, by decide⟩
+    (Finset.univ : Finset (Pairing 2)) = {adjacent, crossing, nested} ∧
+      adjacent.weight s = 1 ∧ crossing.weight s = (s.zetaInt : ℂ) ∧ nested.weight s = 1 := by
+  intro adjacent crossing nested
   constructor
-  · decide
+  · unfold adjacent crossing nested
+    decide
   · simp only [PairingOn.weight]
-    rw [show pairingAdjacent.crossingCount = 0 by decide,
-      show pairingCrossing.crossingCount = 1 by decide,
-      show pairingNested.crossingCount = 0 by decide]
+    rw [show adjacent.crossingCount = 0 by unfold adjacent; decide,
+      show crossing.crossingCount = 1 by unfold crossing; decide,
+      show nested.crossingCount = 0 by unfold nested; decide]
     simp
 
 end BlochDeDominicis
