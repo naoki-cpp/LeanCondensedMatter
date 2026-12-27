@@ -20,6 +20,10 @@ The algebraic evolution and energy-shift laws are defined in
 namespace SecondQuantization
 namespace Fermionic
 
+open scoped Classical in
+private theorem occupation_indicator {ι : Type*} (n : Occupation ι) (k : ι) :
+    Common.OccupationBasis.occupation n k = if k ∈ n then 1 else 0 := rfl
+
 variable {Mode : Type*} [LinearOrder Mode]
 
 /-! ## Algebraic Heisenberg-type evolution of a general operator -/
@@ -48,7 +52,8 @@ private theorem number_eq (k : Mode) :
   rw [create_comp_annihilate_eq_numberOperator, numberOperator]
   congr 1
   funext n
-  by_cases h : k ∈ n <;> simp [occupationBasis, h]
+  rw [occupation_indicator]
+  by_cases h : k ∈ n <;> simp [h]
 
 /-- Annihilation at mode `i` carries energy shift `-ε i`. -/
 theorem carriesEnergyShift_annihilate (ε : Mode → ℝ) (i : Mode) :

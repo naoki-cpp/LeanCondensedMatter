@@ -1,6 +1,6 @@
 # Second quantization — current status
 
-## Imaginary-time evolution
+## Algebraic imaginary-time evolution
 
 For a bounded generator `K`, [exponential conjugation](../../LeanCondensedMatter/Math/Analysis/ODE/Linear.lean)
 takes an observable to `exp(t K) A exp(-t K)`. Use the full grand canonical generator
