@@ -13459,14 +13459,14 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -13509,14 +13509,14 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -13558,9 +13558,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "Combinatorics.VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder",
-      "Combinatorics.mixedSupportLegEquiv_left",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
+      "Combinatorics.mixedSupportLegEquiv_left"
     ],
     "dependencies": [
       "Combinatorics.FiniteIndex.blockIndex_val",
@@ -13573,9 +13573,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "Combinatorics.VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder",
-      "Combinatorics.mixedSupportLegEquiv_left",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
+      "Combinatorics.mixedSupportLegEquiv_left"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -14107,9 +14107,9 @@
       "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
       "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
       "Combinatorics.FiniteIndex.singletonBlockMap_strictMono",
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "Combinatorics.VertexDiagram.EvenBlocks.vertexGraph_eq_ordered",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.supportVertex_of_leg"
     ],
     "dependencies": [],
@@ -14119,9 +14119,9 @@
       "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
       "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
       "Combinatorics.FiniteIndex.singletonBlockMap_strictMono",
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "Combinatorics.VertexDiagram.EvenBlocks.vertexGraph_eq_ordered",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.supportVertex_of_leg"
     ],
     "compiledConsumerCount": 7,
@@ -16164,9 +16164,8 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.card_mod_two_eq_card_boundary",
-      "Combinatorics.PairingOn.even_card_left",
+      "Combinatorics.PairingOn.even_card_left_iff",
       "Combinatorics.PairingOn.even_card_of_partner_mem",
-      "Combinatorics.PairingOn.even_card_toLeft_iff",
       "Combinatorics.even_card_of_fixedPointFreeInvolution",
       "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_eq_sum_pairing_concrete"
     ],
@@ -16175,13 +16174,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.card_mod_two_eq_card_boundary",
-      "Combinatorics.PairingOn.even_card_left",
+      "Combinatorics.PairingOn.even_card_left_iff",
       "Combinatorics.PairingOn.even_card_of_partner_mem",
-      "Combinatorics.PairingOn.even_card_toLeft_iff",
       "Combinatorics.even_card_of_fixedPointFreeInvolution",
       "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_eq_sum_pairing_concrete"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16196,8 +16194,8 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β] (P : Combinatorics.PairingOn (α ⊕ β)),\n  Even (Fintype.card β) → Even (Fintype.card α)",
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β] (P : Combinatorics.PairingOn (α ⊕ β)),\n  Even (Fintype.card α) ↔ Even (Fintype.card β)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16205,40 +16203,40 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleConsumerChain": [
+      "Combinatorics.PairingOn.even_card_left_iff",
+      "Combinatorics.PairingOn.even_card_toLeft_iff",
+      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even"
+    ],
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "retainedReaudit"
+      "retainedReaudit",
+      "consumerChain"
     ],
-    "retainedRationale": "Parity of a summand follows from even cardinality of the other summand without requiring either side to be partner-invariant.",
+    "retainedRationale": "A perfect pairing on a disjoint union forces both summands to have the same parity, including when pairs cross between them.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.even_card_left",
+    "name": "Combinatorics.PairingOn.even_card_left_iff",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hβ",
-        "index": 5,
-        "implicit": false
-      }
-    ],
+    "hypotheses": [],
     "externalAxioms": [],
-    "docString": "For a pairing on a disjoint union, an even right-hand cardinality forces an even\nleft-hand cardinality. No closure of either summand under the partner map is required.",
+    "docString": "The summands of a perfectly paired disjoint union have the same parity,\neven when pairs cross between them.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "Combinatorics.PairingOn.even_card_toLeft_iff"
+    ],
     "dependencies": [
       "Combinatorics.PairingOn.even_card"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "Combinatorics.PairingOn.even_card_toLeft_iff"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16351,7 +16349,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.even_card"
+      "Combinatorics.PairingOn.even_card_left_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -17051,9 +17049,12 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -17083,8 +17084,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedPairEquiv_apply",
-      "Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply"
+      "Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.normalizedPairEquivOfEndpointEquiv_apply"
@@ -17092,8 +17092,77 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} {α : Type u_2} {β : ι → Type u_3} [inst : Fintype α] [inst_1 : LinearOrder α]\n  [inst_2 : (B : ι) → Fintype (β B)] [inst_3 : (B : ι) → LinearOrder (β B)] (global : Combinatorics.PairingOn α)\n  (componentPairing : (B : ι) → Combinatorics.PairingOn (β B)) (positionEquiv : (B : ι) × β B ≃ α)\n  (hpartner : ∀ (B : ι) (p : β B), ↑global (positionEquiv ⟨B, p⟩) = positionEquiv ⟨B, ↑(componentPairing B) p⟩),\n  (∀ (B : ι), StrictMono fun p => positionEquiv ⟨B, p⟩) →\n    ∀ (B : ι) (pr : (componentPairing B).NormalizedPair),\n      ↑((global.normalizedPairSigmaEquiv componentPairing positionEquiv hpartner) ⟨B, pr⟩) =\n        (positionEquiv ⟨B, (↑pr).1⟩, positionEquiv ⟨B, (↑pr).2⟩)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hpartner",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hmono",
+        "index": 11,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Preserving order within each component suffices to transport both endpoints directly.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
       "Combinatorics.VertexDiagram.EvenBlocks.componentMixedPairEquiv_apply",
-      "Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply",
+      "Combinatorics.PairingOn.pairs_normalized"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedPairEquiv_apply",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -17614,9 +17683,8 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul",
+      "Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
-      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedPairEquiv_apply",
-      "Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply",
       "Combinatorics.pairingSum_eq_permutationSum_of_inl_vanishing"
     ],
     "dependencies": [
@@ -17626,12 +17694,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul",
+      "Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
-      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedPairEquiv_apply",
-      "Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply",
       "Combinatorics.pairingSum_eq_permutationSum_of_inl_vanishing"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18811,8 +18878,7 @@
     "dependents": [
       "Combinatorics.PairingOn.sigmaCongrRight_injective",
       "Combinatorics.PairingOn.sigmaCongrRight_sigmaFiberPairing",
-      "Combinatorics.PairingOn.sigmaCongrRight_transport_partner",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner"
+      "Combinatorics.PairingOn.sigmaCongrRight_transport_partner"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -18820,10 +18886,9 @@
     "compiledConsumers": [
       "Combinatorics.PairingOn.sigmaCongrRight_injective",
       "Combinatorics.PairingOn.sigmaCongrRight_sigmaFiberPairing",
-      "Combinatorics.PairingOn.sigmaCongrRight_transport_partner",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner"
+      "Combinatorics.PairingOn.sigmaCongrRight_transport_partner"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18951,20 +19016,11 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "Combinatorics.PairingOn.sigmaCongrRight_transport_partner",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
-    ],
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -18977,6 +19033,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.VertexDiagram.reassemble_componentPartition",
+      "Combinatorics.VertexDiagram.restrictComponent_reassemble",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [
@@ -18986,9 +19044,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.VertexDiagram.reassemble_componentPartition",
+      "Combinatorics.VertexDiagram.restrictComponent_reassemble",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19658,7 +19718,6 @@
       "Combinatorics.VertexDiagram.EvenBlocks.pairingInMixedOrder_partner_componentMixedPositionShuffle",
       "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.orderedDataEquiv_partner_componentOrderedLegEquiv",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inl"
     ],
     "dependencies": [],
@@ -19678,10 +19737,9 @@
       "Combinatorics.VertexDiagram.EvenBlocks.pairingInMixedOrder_partner_componentMixedPositionShuffle",
       "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.orderedDataEquiv_partner_componentOrderedLegEquiv",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inl"
     ],
-    "compiledConsumerCount": 15,
+    "compiledConsumerCount": 14,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -22002,8 +22060,8 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
-      "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
+      "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block"
@@ -22012,8 +22070,8 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
-      "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
+      "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -22170,8 +22228,8 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
-      "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
+      "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_singleton"
@@ -22180,8 +22238,8 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
-      "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
+      "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -22234,8 +22292,7 @@
       "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply",
-      "Combinatorics.PairingOn.pairs_normalized",
+      "Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono",
       "Combinatorics.VertexDiagram.EvenBlocks.pairingInMixedOrder_partner_componentMixedPositionShuffle"
     ],
     "crossModuleDirectWrapper": false,
@@ -22259,7 +22316,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r : ℕ} {α : Type u_3} [inst : LinearOrder α] {E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n Finset.univ)\n  (externalTime : Fin (2 * E) → α) (σ : Fin n → α)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)\n  (p : Fin (2 * (r * (Combinatorics.rightSubtypeSector ↑B).card + d.externalPairCount B))),\n  (d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, p⟩ =\n    Combinatorics.timeOrderedLegPosition externalTime σ\n      (Sum.map (fun e => ↑(((↑B).toLeft.evenOrderIso ⋯) e))\n        (Prod.map (fun v => ↑(((Combinatorics.rightSubtypeSector ↑B).orderIsoOfFin ⋯) v)) id)\n        ((Combinatorics.timeOrderedLegEquiv (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B))\n          p))",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r : ℕ} {α : Type u_3} [inst : LinearOrder α] {E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n Finset.univ)\n  (externalTime : Fin (2 * E) → α) (σ : Fin n → α)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)\n  (p : Fin (2 * (r * (Combinatorics.rightSubtypeSector ↑B).card + d.externalPairCount B))),\n  (d.componentMixedSlotEquiv externalTime σ) ⟨B, p⟩ =\n    Combinatorics.timeOrderedLegPosition externalTime σ\n      (Sum.map (fun e => ↑(((↑B).toLeft.evenOrderIso ⋯) e))\n        (Prod.map (fun v => ↑(((Combinatorics.rightSubtypeSector ↑B).orderIsoOfFin ⋯) v)) id)\n        ((Combinatorics.timeOrderedLegEquiv (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B))\n          p))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -22267,29 +22324,44 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.WickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components",
+      "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer"
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Combinatorics.VertexDiagram.EvenBlocks.componentMixedPositionShuffle_apply",
+    "name": "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "The mixed shuffle sends each component-local atomic leg to its ambient\nposition without changing its represented source or interaction leg.",
+    "docString": "In mixed-time coordinates, a component leg denotes its original ambient\nsource or interaction vertex and the same local interaction index.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
+      "Combinatorics.FiniteIndex.singletonBlockCongr_blockIndex",
+      "Combinatorics.FiniteIndex.singletonBlockCongr_singletonIndex",
+      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
+      "Combinatorics.FiniteIndex.singletonBlock_cases",
+      "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_blockIndex",
+      "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_singletonIndex",
+      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
+      "Combinatorics.ambientLegPositionEquiv_legPosition",
+      "Combinatorics.rightSubtypeSector_subset",
+      "Combinatorics.singletonBlockUnivEquiv_ambientLegPositionEquiv"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -22461,13 +22533,13 @@
     "dependents": [
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_restrictComponent_partner",
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
       "SecondQuantization.Fermionic.fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock",
       "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_connected_two",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_singleton",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [
@@ -22480,6 +22552,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.componentExternalShuffle",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_restrictComponent_partner",
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
@@ -22488,7 +22561,6 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_singleton",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "compiledConsumerCount": 13,
@@ -23327,61 +23399,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  [inst_1 : (a : Label) → Fintype (Leg a)] [inst_2 : (a : Label) → LinearOrder (Leg a)]\n  (d : Combinatorics.VertexDiagram Leg S)\n  (orders : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartShuffle)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts)\n  (pr : ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd.NormalizedPair),\n  ↑((d.componentOrderedPairEquiv orders shuffle) ⟨B, pr⟩) =\n    ((d.componentOrderedLegEquiv orders shuffle) ⟨B, (↑pr).1⟩, (d.componentOrderedLegEquiv orders shuffle) ⟨B, (↑pr).2⟩)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The component-pair equivalence preserves ordered endpoints.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components",
-      "Combinatorics.VertexDiagram.orderedVertexEvaluation_eq_prod_components"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply",
-      "Combinatorics.PairingOn.pairs_normalized",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentOrderedLegEquiv_strictMono",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.orderedDataEquiv_partner_componentOrderedLegEquiv"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components",
-      "Combinatorics.VertexDiagram.orderedVertexEvaluation_eq_prod_components"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": true,
     "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Connected) →\n    (Combinatorics.VertexDiagram.Data.vertexGraph (Combinatorics.VertexDiagram.reassemble π F)).componentPartitionOn = π",
     "standardAxioms": [
@@ -23577,8 +23594,8 @@
     ],
     "dependencies": [
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
-      "Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentOrderedLegEquiv_strictMono"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentOrderedLegEquiv_strictMono",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -23719,9 +23736,9 @@
     ],
     "dependencies": [
       "Combinatorics.PairingOn.evaluation_eq_mul_prod_components",
-      "Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply",
       "Combinatorics.VertexDiagram.orderedData_pow_crossingCount_eq_prod_components",
-      "Combinatorics.VertexDiagram.restrictComponent_vertexLabel_assembleOrder"
+      "Combinatorics.VertexDiagram.restrictComponent_vertexLabel_assembleOrder",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -23825,9 +23842,9 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "Combinatorics.PairingOn.sigmaCongrRight_transport_partner",
       "Combinatorics.VertexDiagram.restrictComponent_partner",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.assemblyLegEquiv_symm_snd",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.assemblyLegEquiv_symm_snd"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -24007,10 +24024,10 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "Combinatorics.PairingOn.sigmaCongrRight_transport_partner",
       "Combinatorics.VertexDiagram.restrictComponent_partner",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.assemblyLegEquiv_symm_snd",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.eq_of_label_partner",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.eq_of_label_partner"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -24319,8 +24336,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "Combinatorics.mixedSupportLegEquiv_left",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Vacuum.0.Combinatorics.splitEquiv_right_orderedMixedPosition"
     ],
     "dependencies": [
@@ -24329,8 +24346,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "Combinatorics.mixedSupportLegEquiv_left",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Vacuum.0.Combinatorics.splitEquiv_right_orderedMixedPosition"
     ],
     "compiledConsumerCount": 3,
@@ -25264,7 +25281,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "reusable finite-type cardinality parity theorem for a fixed-point-free involution; the normalized-endpoint proof uses an auxiliary finite linear order, while the public statement is independent of ordering and graph theory.",
+    "retainedRationale": "A fixed-point-free involution has full support, whose cardinality is even by the permutation support theorem.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -28067,9 +28084,9 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block"
     ],
     "dependencies": [
       "Combinatorics.mem_rightSubtypeSector"
@@ -28078,10 +28095,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.componentInteractionEquiv",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.componentInteractionEquiv"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -28561,16 +28578,16 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "Combinatorics.ambientLegPositionEquiv_legPosition",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedVacuum_pairingInMixedOrder"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "Combinatorics.ambientLegPositionEquiv_legPosition",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedVacuum_pairingInMixedOrder"
     ],
     "compiledConsumerCount": 3,
@@ -82512,9 +82529,12 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -82568,17 +82588,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm",
-      "QuantumTheory.Transport.integral_norm_gaussianCrossedTraceKernel_le"
+      "MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm",
-      "QuantumTheory.Transport.integral_norm_gaussianCrossedTraceKernel_le"
+      "MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -137643,7 +137661,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_im"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.gaussianCrossedTraceKernel_psi_im"
+      "QuantumTheory.Transport.gaussianCrossedTraceTensor_psi_im"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -137724,8 +137742,8 @@
       "PolarRadialKernels.neg_polarPoint2D",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polarPoint2D_sourceRotation",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radial_spinRotation",
-      "QuantumTheory.Transport.gaussianCrossedTraceKernel_conjugate",
-      "QuantumTheory.Transport.gaussianCrossedTraceKernel_rotated_sources"
+      "QuantumTheory.Transport.gaussianCrossedTraceKernel_rotated_sources",
+      "QuantumTheory.Transport.gaussianCrossedTraceTensor_conjugate"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -143198,7 +143216,7 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteSiteGaussianCrossedTraceKernel_eq_model_add_blockDefect",
       "QuantumTheory.Transport.FiniteSiteFourier.whiteNoise_crossed_tracePerArea",
-      "QuantumTheory.Transport.gaussianCrossedTraceKernel_smul_real",
+      "QuantumTheory.Transport.gaussianCrossedTraceTensor_smul_real",
       "QuantumTheory.Transport.sum_gaussianCrossedDiagram",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteFourierHallComparison.0.QuantumTheory.Models.MassiveDirac.quarticFourierCrossingInterior_eq_crossedTrace"
     ],
@@ -156055,7 +156073,7 @@
       "QuantumTheory.Models.MassiveDirac.eventually_small_exterior_weightedFourier_current_ordered",
       "QuantumTheory.Models.MassiveDirac.tendsto_integral_weightedCrossedDressingError",
       "QuantumTheory.Transport.gaussianCrossedTraceKernel_weighted_sub",
-      "QuantumTheory.Transport.norm_gaussianCrossedTraceKernel_le",
+      "QuantumTheory.Transport.norm_gaussianCrossedTraceTensor_le",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.crossed_eventually_pos",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.crossed_isCompact_disk",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.crossed_neg_mem_disk",
@@ -191385,127 +191403,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : DecidableEq ι] {R : Type u_2} [inst_2 : Neg R]\n  (diagram : QuantumTheory.Transport.GaussianCrossedDiagram) (greenR greenA : R → Matrix ι ι ℂ)\n  (current : Fin 2 → R → Matrix ι ι ℂ) (r : R) (U V : Matrix ι ι ℂ),\n  V * U = 1 →\n    QuantumTheory.Transport.gaussianCrossedTraceKernel diagram (fun t => U * greenR t * V) (fun t => U * greenA t * V)\n        (fun i t => U * current i t * V) r =\n      QuantumTheory.Transport.gaussianCrossedTraceKernel diagram greenR greenA current r",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "QuantumTheory.Transport.gaussianCrossedTraceKernel_conjugate",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace_of_regulated",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.gaussianCrossedTraceKernel_conjugate",
-    "module": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hVU",
-        "index": 12,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "A common similarity transformation cancels in the X trace and in both terms of Ψ.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {R : Type u_2} [inst_1 : Neg R] (greenRetarded greenAdvanced : R → Matrix ι ι ℂ)\n  (realSpaceCurrentBlock : Fin 2 → R → Matrix ι ι ℂ) (r : R),\n  (QuantumTheory.Transport.gaussianCrossedTraceKernel QuantumTheory.Transport.GaussianCrossedDiagram.psi greenRetarded\n        greenAdvanced realSpaceCurrentBlock r).im =\n    0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "QuantumTheory.Transport.gaussianCrossedTraceKernel_psi_im",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_im"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.gaussianCrossedTraceKernel_psi_im",
-    "module": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The trace-level `Psi` kernel is real by construction of its Hermitian-conjugate pair.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {R : Type u_2} [inst_1 : Neg R]\n  (diagram : QuantumTheory.Transport.GaussianCrossedDiagram) (greenRetarded greenAdvanced : R → Matrix ι ι ℂ)\n  (current : Fin 2 → R → Matrix ι ι ℂ) (r : R) (c s : ℝ),\n  have U := !![↑c, -↑s; ↑s, ↑c];\n  QuantumTheory.Transport.gaussianCrossedTraceTensor diagram greenRetarded greenAdvanced\n      (fun axis ρ => if axis = 0 then ↑c • current 0 ρ - ↑s • current 1 ρ else ↑s • current 0 ρ + ↑c • current 1 ρ) r =\n    U * QuantumTheory.Transport.gaussianCrossedTraceTensor diagram greenRetarded greenAdvanced current r * U.transpose",
     "standardAxioms": [
       "Classical.choice",
@@ -191546,57 +191443,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {D : Type u_2} [inst_1 : Neg D] (d : QuantumTheory.Transport.GaussianCrossedDiagram)\n  (a : ℝ) (R A : D → Matrix ι ι ℂ) (J : Fin 2 → D → Matrix ι ι ℂ) (r : D),\n  QuantumTheory.Transport.gaussianCrossedTraceKernel d (fun r => ↑a • R r) (fun r => ↑a • A r) (fun i r => ↑a • J i r)\n      r =\n    ↑a ^ 4 * QuantumTheory.Transport.gaussianCrossedTraceKernel d R A J r",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.gaussianCrossedTraceKernel_smul_real",
-    "module": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Scaling all four blocks by a common real factor scales the crossed trace by\nits fourth power, including the conjugate Ψ word.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -191662,6 +191508,178 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation.0.QuantumTheory.Models.MassiveDirac.norm_weighted_crossed_sub_le"
     ],
     "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : DecidableEq ι] {R : Type u_2} {σ : Type u_3} [inst_2 : Neg R]\n  (diagram : QuantumTheory.Transport.GaussianCrossedDiagram) (greenR greenA : R → Matrix ι ι ℂ)\n  (current : σ → R → Matrix ι ι ℂ) (r : R) (U V : Matrix ι ι ℂ),\n  V * U = 1 →\n    QuantumTheory.Transport.gaussianCrossedTraceTensor diagram (fun t => U * greenR t * V) (fun t => U * greenA t * V)\n        (fun i t => U * current i t * V) r =\n      QuantumTheory.Transport.gaussianCrossedTraceTensor diagram greenR greenA current r",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "QuantumTheory.Transport.gaussianCrossedTraceTensor_conjugate",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace_of_regulated",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.gaussianCrossedTraceTensor_conjugate",
+    "module": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hVU",
+        "index": 13,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A common similarity transformation cancels in the X trace and in both terms of Ψ.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {R : Type u_2} {σ : Type u_3} [inst_1 : Neg R]\n  (greenRetarded greenAdvanced : R → Matrix ι ι ℂ) (realSpaceCurrentBlock : σ → R → Matrix ι ι ℂ) (r : R) (i j : σ),\n  (QuantumTheory.Transport.gaussianCrossedTraceTensor QuantumTheory.Transport.GaussianCrossedDiagram.psi greenRetarded\n        greenAdvanced realSpaceCurrentBlock r i j).im =\n    0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "QuantumTheory.Transport.gaussianCrossedTraceTensor_psi_im",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_im"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": true,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.gaussianCrossedTraceTensor_psi_im",
+    "module": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The trace-level `Psi` kernel is real by construction of its Hermitian-conjugate pair.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {D : Type u_2} {σ : Type u_3} [inst_1 : Neg D]\n  (d : QuantumTheory.Transport.GaussianCrossedDiagram) (a : ℝ) (R A : D → Matrix ι ι ℂ) (J : σ → D → Matrix ι ι ℂ)\n  (r : D),\n  QuantumTheory.Transport.gaussianCrossedTraceTensor d (fun r => ↑a • R r) (fun r => ↑a • A r) (fun i r => ↑a • J i r)\n      r =\n    ↑a ^ 4 • QuantumTheory.Transport.gaussianCrossedTraceTensor d R A J r",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.gaussianCrossedTraceTensor_smul_real",
+    "module": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Scaling all four blocks by a common real factor scales the crossed trace by\nits fourth power, including the conjugate Ψ word.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -192763,73 +192781,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {R : Type u_2} [inst_1 : Neg R] [inst_2 : MeasurableSpace R]\n  (μ : MeasureTheory.Measure R) (d : QuantumTheory.Transport.GaussianCrossedDiagram) (G A : R → Matrix ι ι ℂ)\n  (J : Fin 2 → R → Matrix ι ι ℂ) (δ M : ℝ),\n  0 ≤ δ →\n    0 ≤ M →\n      have S := fun r =>\n        match d with\n        | QuantumTheory.Transport.GaussianCrossedDiagram.x => A (-r)\n        | QuantumTheory.Transport.GaussianCrossedDiagram.psi => G r;\n      have t := fun r =>\n        match d with\n        | QuantumTheory.Transport.GaussianCrossedDiagram.x => r\n        | QuantumTheory.Transport.GaussianCrossedDiagram.psi => -r;\n      have k :=\n        match d with\n        | QuantumTheory.Transport.GaussianCrossedDiagram.x => 1\n        | QuantumTheory.Transport.GaussianCrossedDiagram.psi => 2;\n      MeasureTheory.AEStronglyMeasurable (QuantumTheory.Transport.gaussianCrossedTraceKernel d G A J) μ →\n        (∀ᵐ (r : R) ∂μ, ‖J 0 r‖ ≤ δ ∧ ‖J 1 (t r)‖ ≤ M) →\n          MeasureTheory.MemLp (fun r => G (-r)) 2 μ →\n            MeasureTheory.MemLp S 2 μ →\n              MeasureTheory.Integrable (QuantumTheory.Transport.gaussianCrossedTraceKernel d G A J) μ ∧\n                ∫ (r : R), ‖QuantumTheory.Transport.gaussianCrossedTraceKernel d G A J r‖ ∂μ ≤\n                  k * ↑(Fintype.card ι) * δ * M * (√(∫ (r : R), ‖G (-r)‖ ^ 2 ∂μ) * √(∫ (r : R), ‖S r‖ ^ 2 ∂μ))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.integral_norm_gaussianCrossedTraceKernel_le",
-    "module": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hδ",
-        "index": 12,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hM",
-        "index": 13,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Integrated X/Ψ bound for the actual ordered words. The measure may already be restricted to\na displacement tail. The retarded factor at `-r` is paired by Cauchy–Schwarz with the advanced\nfactor at `-r` (X) or the retarded factor at `r` (Ψ); the latter also has its conjugate word.\nIn particular, a uniformly small first current and bounded defect current control the absolute\nintegral when the two Green factors are bounded in L². This does not derive the L² norms from\na momentum-space model or interchange limits.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "MeasureTheory.integrable_and_integral_norm_le_mul_sqrt_mass",
-      "QuantumTheory.Transport.norm_gaussianCrossedTraceKernel_le"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": false,
     "statement": "∀ (h R : ℝ),\n  h ≠ 0 →\n    0 ≤ R →\n      ∀ (f : (Fin 2 → ℝ) → ℂ),\n        Continuous f →\n          MeasureTheory.Integrable\n              (fun r =>\n                ‖QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier h R\n                      (fun p θ => f (PolarRadialKernels.polarPoint2D p θ)) r‖ ^\n                  2)\n              MeasureTheory.volume ∧\n            ∫ (r : Fin 2 → ℝ),\n                ‖QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier h R\n                      (fun p θ => f (PolarRadialKernels.polarPoint2D p θ)) r‖ ^\n                  2 =\n              QuantumTheory.Transport.momentumMeasurePrefactor h *\n                ∫ (k : Fin 2 → ℝ) in DiskGrid.momentumDisk R, ‖f k‖ ^ 2",
     "standardAxioms": [
@@ -193762,7 +193713,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {R : Type u_2} [inst_1 : Neg R] (d : QuantumTheory.Transport.GaussianCrossedDiagram)\n  (G A : R → Matrix ι ι ℂ) (J : Fin 2 → R → Matrix ι ι ℂ) (r : R),\n  have S :=\n    match d with\n    | QuantumTheory.Transport.GaussianCrossedDiagram.x => A (-r)\n    | QuantumTheory.Transport.GaussianCrossedDiagram.psi => G r;\n  have t :=\n    match d with\n    | QuantumTheory.Transport.GaussianCrossedDiagram.x => r\n    | QuantumTheory.Transport.GaussianCrossedDiagram.psi => -r;\n  have k :=\n    match d with\n    | QuantumTheory.Transport.GaussianCrossedDiagram.x => 1\n    | QuantumTheory.Transport.GaussianCrossedDiagram.psi => 2;\n  ‖QuantumTheory.Transport.gaussianCrossedTraceKernel d G A J r‖ ≤\n    k * ↑(Fintype.card ι) * (‖J 0 r‖ * ‖J 1 t‖) * (‖G (-r)‖ * ‖S‖)",
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {R : Type u_2} {σ : Type u_3} [inst_1 : Neg R]\n  (d : QuantumTheory.Transport.GaussianCrossedDiagram) (G A : R → Matrix ι ι ℂ) (J : σ → R → Matrix ι ι ℂ) (r : R)\n  (i j : σ),\n  have S :=\n    match d with\n    | QuantumTheory.Transport.GaussianCrossedDiagram.x => A (-r)\n    | QuantumTheory.Transport.GaussianCrossedDiagram.psi => G r;\n  have t :=\n    match d with\n    | QuantumTheory.Transport.GaussianCrossedDiagram.x => r\n    | QuantumTheory.Transport.GaussianCrossedDiagram.psi => -r;\n  have k :=\n    match d with\n    | QuantumTheory.Transport.GaussianCrossedDiagram.x => 1\n    | QuantumTheory.Transport.GaussianCrossedDiagram.psi => 2;\n  ‖QuantumTheory.Transport.gaussianCrossedTraceTensor d G A J r i j‖ ≤\n    k * ↑(Fintype.card ι) * (‖J i r‖ * ‖J j t‖) * (‖G (-r)‖ * ‖S‖)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -193778,7 +193729,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Transport.norm_gaussianCrossedTraceKernel_le",
+    "name": "QuantumTheory.Transport.norm_gaussianCrossedTraceTensor_le",
     "module": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
     "hypotheses": [],
     "externalAxioms": [],
@@ -193787,7 +193738,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.tendsto_integral_univ_weightedCrossedDressingError",
-      "QuantumTheory.Transport.integral_norm_gaussianCrossedTraceKernel_le",
       "QuantumTheory.Transport.tendsto_integral_gaussianCrossedTraceKernel_of_window_tail",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.norm_crossed_kernel_disk_le"
     ],
@@ -193798,11 +193748,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.tendsto_integral_univ_weightedCrossedDressingError",
-      "QuantumTheory.Transport.integral_norm_gaussianCrossedTraceKernel_le",
       "QuantumTheory.Transport.tendsto_integral_gaussianCrossedTraceKernel_of_window_tail",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.norm_crossed_kernel_disk_le"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -199215,7 +199164,7 @@
     ],
     "dependencies": [
       "MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm",
-      "QuantumTheory.Transport.norm_gaussianCrossedTraceKernel_le"
+      "QuantumTheory.Transport.norm_gaussianCrossedTraceTensor_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -254921,7 +254870,7 @@
       "Combinatorics.PairingOn.pow_mul_evaluation_pow_crossingCount_eq_prod_components",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
       "Combinatorics.VertexDiagram.EvenBlocks.componentMixedPairEquiv_apply",
-      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedPositionShuffle_apply",
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
       "SecondQuantization.Fermionic.timeOrderedPairValue_map"
     ],
@@ -281339,74 +281288,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r : ℕ} {α : Type u_3} [inst : LinearOrder α] {E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n Finset.univ)\n  (externalTime : Fin (2 * E) → α) (σ : Fin n → α)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)\n  (p : Fin (2 * (r * (Combinatorics.rightSubtypeSector ↑B).card + d.externalPairCount B))),\n  (Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv✝ d externalTime σ) ⟨B, p⟩ =\n    Combinatorics.timeOrderedLegPosition externalTime σ\n      (Sum.map (fun e => ↑(((↑B).toLeft.evenOrderIso ⋯) e))\n        (Prod.map (fun v => ↑(((Combinatorics.rightSubtypeSector ↑B).orderIsoOfFin ⋯) v)) id)\n        ((Combinatorics.timeOrderedLegEquiv (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B))\n          p))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
-      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedPositionShuffle_apply",
-      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.WickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components",
-      "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Components",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "In mixed-time coordinates, a component leg denotes its original ambient\nsource or interaction vertex and the same local interaction index.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedPositionShuffle_apply"
-    ],
-    "dependencies": [
-      "Combinatorics.FiniteIndex.singletonBlockCongr_blockIndex",
-      "Combinatorics.FiniteIndex.singletonBlockCongr_singletonIndex",
-      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
-      "Combinatorics.FiniteIndex.singletonBlock_cases",
-      "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_blockIndex",
-      "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_singletonIndex",
-      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
-      "Combinatorics.ambientLegPositionEquiv_legPosition",
-      "Combinatorics.rightSubtypeSector_subset",
-      "Combinatorics.singletonBlockUnivEquiv_ambientLegPositionEquiv"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedPositionShuffle_apply"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : LinearOrder α] {r E N : ℕ} (T : Finset (Fin N)) (externalTime : Fin (2 * E) → α)\n  (σ : Fin N → α) (p : Σₗ (x : Fin (Finset.univ \\ T).card), Fin (2 * r)),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have e := Combinatorics.orderedVacuumMixedPositionEquiv (σ ∘ fun i => ↑(order i));\n  have splitting := Combinatorics.mixedSupportLegEquiv T externalTime σ;\n  splitting (Sum.inr (e p)) = Combinatorics.timeOrderedLegPosition externalTime σ (Sum.inr (↑(order p.fst), p.snd))",
     "standardAxioms": [
       "Classical.choice",
@@ -281828,8 +281709,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply",
-      "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components"
+      "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.strictMono_legEquiv",
@@ -281838,8 +281719,62 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply",
-      "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components"
+      "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  [inst_1 : (a : Label) → Fintype (Leg a)] [inst_2 : (a : Label) → LinearOrder (Leg a)]\n  (d : Combinatorics.VertexDiagram Leg S)\n  (orders : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartShuffle)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts)\n  (pr : ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd.NormalizedPair),\n  ↑((d.componentOrderedPairEquiv orders shuffle) ⟨B, pr⟩) =\n    ((d.componentOrderedLegEquiv orders shuffle) ⟨B, (↑pr).1⟩, (d.componentOrderedLegEquiv orders shuffle) ⟨B, (↑pr).2⟩)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components",
+      "Combinatorics.VertexDiagram.orderedVertexEvaluation_eq_prod_components"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentOrderedLegEquiv_strictMono",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.orderedDataEquiv_partner_componentOrderedLegEquiv"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components",
+      "Combinatorics.VertexDiagram.orderedVertexEvaluation_eq_prod_components"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -281948,7 +281883,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.transport_partner",
@@ -281959,60 +281894,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.VertexDiagram.componentOrderedPairEquiv",
-      "Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B) (B : ↥π.parts) (p : (v : ↥↑B) × Leg ((F B).fst v)),\n  ↑(Combinatorics.VertexDiagram.reassemble π F).snd ((Combinatorics.VertexDiagram.assemblyLegEquiv✝ π F).symm ⟨B, p⟩) =\n    (Combinatorics.VertexDiagram.assemblyLegEquiv✝ π F).symm ⟨B, ↑(F B).snd p⟩",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.VertexDiagram.reassemble_componentPartition",
-      "Combinatorics.VertexDiagram.restrictComponent_reassemble"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.sigmaCongrRight_partner",
-      "Combinatorics.PairingOn.transport_partner"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.VertexDiagram.reassemble_componentPartition",
-      "Combinatorics.VertexDiagram.restrictComponent_reassemble"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -304727,7 +304609,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_integral_disk_weightedBornDysonCrossed_ordered"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.norm_gaussianCrossedTraceKernel_le"
+      "QuantumTheory.Transport.norm_gaussianCrossedTraceTensor_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -325131,13 +325013,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.norm_gaussianCrossedTraceKernel_le"
+      "QuantumTheory.Transport.norm_gaussianCrossedTraceTensor_le"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.norm_gaussianCrossedTraceKernel_le"
+      "QuantumTheory.Transport.norm_gaussianCrossedTraceTensor_le"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
