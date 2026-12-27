@@ -456,8 +456,7 @@ private noncomputable def assemblyLegEquiv (π : Finpartition S)
 noncomputable def reassemble (π : Finpartition S)
     (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α)) : VertexDiagram Leg S :=
   ⟨fun v => (F (π.equivSigmaParts v).1).1 (π.equivSigmaParts v).2,
-    (PairingOn.sigmaCongrRight fun B => (F B).2).transport
-      (assemblyLegEquiv π F)⟩
+    (PairingOn.sigmaFiberEquiv (assemblyLegEquiv π F) (fun B => (F B).2)).1⟩
 
 /-- If every input block is connected, reassembly recovers precisely the
 original vertex partition. -/
