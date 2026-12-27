@@ -1165,14 +1165,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Examples.Four",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/Examples/Four.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/FirstPair.lean",
       "imports": [
@@ -6472,7 +6464,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/BlochDeDominicis/PairingWeight.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Examples.Four",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics"
       ],
       "externalImportCount": 2
