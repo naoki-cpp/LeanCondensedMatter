@@ -1655,7 +1655,7 @@
     "singleConsumerChain": [
       "AngularHarmonics.fullAngleCosineMoment_even_factorial",
       "PolarRadialKernels.polarFourierZerothMoment_even_eq_bessel",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -1713,7 +1713,7 @@
     "singleConsumerChain": [
       "AngularHarmonics.fullAngleCosineMoment_norm_le",
       "PolarRadialKernels.polarFourierZerothMoments_summable",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -1764,7 +1764,7 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
+    "soleCompiledConsumerPrivate": true,
     "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": true,
@@ -1783,7 +1783,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
     ],
     "dependencies": [
       "AngularHarmonics.fullAngleCosineMoment_add_two",
@@ -1792,7 +1792,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -1821,7 +1821,7 @@
     "singleConsumerChain": [
       "AngularHarmonics.fullAngleCosineMoment_one",
       "AngularHarmonics.fullAngleCosineMoment_odd",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": true,
@@ -5751,7 +5751,7 @@
       "BesselFormal.besselJOne_eq_formalDerivativeTsum",
       "BesselFormal.besselJZero_eq_formalTsum",
       "BesselHypergeometric.besselJ_nat_ofReal_re",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
     ],
     "dependencies": [
       "BesselHypergeometric.besselJ_nat_eq",
@@ -5763,7 +5763,7 @@
       "BesselFormal.besselJOne_eq_formalDerivativeTsum",
       "BesselFormal.besselJZero_eq_formalTsum",
       "BesselHypergeometric.besselJ_nat_ofReal_re",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -6119,8 +6119,8 @@
       "BesselRadialMoments.hasDerivAt_scaled_besselJ_zero",
       "BesselRadialMoments.integral_besselJ_one_sq_div",
       "BesselRadialMoments.tendsto_integral_besselPair_remainder",
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
       "QuantumTheory.Models.MassiveDirac.integral_adoPsiBesselIntegrand",
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
       "_private.LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.FiniteHankel.0.BesselRadialMoments.lommel_integral",
       "_private.LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.FiniteHankel.0.BesselRadialMoments.projection_by_parts",
       "_private.LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.MixedMoment.0.BesselRadialMoments.deriv_pair",
@@ -6139,8 +6139,8 @@
       "BesselRadialMoments.hasDerivAt_scaled_besselJ_zero",
       "BesselRadialMoments.integral_besselJ_one_sq_div",
       "BesselRadialMoments.tendsto_integral_besselPair_remainder",
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
       "QuantumTheory.Models.MassiveDirac.integral_adoPsiBesselIntegrand",
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
       "_private.LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.FiniteHankel.0.BesselRadialMoments.lommel_integral",
       "_private.LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.FiniteHankel.0.BesselRadialMoments.projection_by_parts",
       "_private.LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.MixedMoment.0.BesselRadialMoments.deriv_pair",
@@ -7908,8 +7908,8 @@
       "_private.LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.ResolventTail.0.BesselRadialMoments.norm_primitive"
     ],
     "dependencies": [
-      "PolarRadialKernels.polarFourierAngularKernel_norm_le",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
+      "PolarRadialKernels.polarFourierAngularKernel_norm_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -8637,7 +8637,7 @@
       "BesselRadialMoments.tendsto_integral_mul_hankelShellProjection"
     ],
     "dependencies": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ",
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
       "PolarRadialKernels.tendsto_polarFourierAngularKernel"
     ],
     "crossModuleDirectWrapper": false,
@@ -91264,26 +91264,46 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "BesselRadialMoments.norm_besselJ_zero_le_one",
+      "BesselRadialMoments.tendsto_scaled_besselJ_zero",
       "PolarRadialKernels.integral_fourierSum_eq_sum_besselJ",
       "PolarRadialKernels.polarFourierAngularKernel_neg",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
-      "PolarRadialKernels.tendsto_polarFourierAngularKernel"
+      "PolarRadialKernels.tendsto_polarFourierAngularKernel",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_minor",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_pv",
+      "RadialResolvent.splitIntegral_eq_besselJ",
+      "RadialResolvent.tendsto_fourierBesselIntegral",
+      "_private.LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.ResolventTail.0.BesselRadialMoments.norm_besselJ_one_le_one",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OnShell.0.QuantumTheory.Models.MassiveDirac.shell_sandwich"
     ],
     "dependencies": [
       "BesselHypergeometric.besselJ_nat_recurrence",
       "PolarRadialKernels.polarFourierAngularKernel_recurrence",
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "BesselRadialMoments.norm_besselJ_zero_le_one",
+      "BesselRadialMoments.tendsto_scaled_besselJ_zero",
       "PolarRadialKernels.integral_fourierSum_eq_sum_besselJ",
       "PolarRadialKernels.polarFourierAngularKernel_neg",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
-      "PolarRadialKernels.tendsto_polarFourierAngularKernel"
+      "PolarRadialKernels.tendsto_polarFourierAngularKernel",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_minor",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_pv",
+      "RadialResolvent.splitIntegral_eq_besselJ",
+      "RadialResolvent.tendsto_fourierBesselIntegral",
+      "_private.LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.ResolventTail.0.BesselRadialMoments.norm_besselJ_one_le_one",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OnShell.0.QuantumTheory.Models.MassiveDirac.shell_sandwich"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 14,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -91457,68 +91477,6 @@
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierAngularKernel 1 z = ↑(2 * Real.pi) * Complex.I * Complex.besselJ 1 ↑z",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The first angular Fourier harmonic is the correctly normalized Bessel function\n`J₁`, for every real radial Fourier argument.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_minor",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_pv",
-      "RadialResolvent.splitIntegral_eq_besselJ",
-      "_private.LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.ResolventTail.0.BesselRadialMoments.norm_besselJ_one_le_one",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OnShell.0.QuantumTheory.Models.MassiveDirac.shell_sandwich"
-    ],
-    "dependencies": [
-      "BesselHypergeometric.besselJ_zero_hasDerivAt",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_hasDerivAt"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_minor",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_pv",
-      "RadialResolvent.splitIntegral_eq_besselJ",
-      "_private.LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.ResolventTail.0.BesselRadialMoments.norm_besselJ_one_le_one",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OnShell.0.QuantumTheory.Models.MassiveDirac.shell_sandwich"
-    ],
-    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -91957,60 +91915,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierAngularKernel 2 z = -(↑(2 * Real.pi) * Complex.besselJ 2 ↑z)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The second harmonic carries the factor i² = −1.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OnShell.0.QuantumTheory.Models.MassiveDirac.shell_sandwich"
-    ],
-    "dependencies": [
-      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OnShell.0.QuantumTheory.Models.MassiveDirac.shell_sandwich"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "PolarRadialKernels.polarFourierAngularKernel 2 0 = 0",
     "standardAxioms": [
       "Classical.choice",
@@ -92133,80 +92037,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierAngularKernel 0 z = ↑(2 * Real.pi) * Complex.besselJ 0 ↑z",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The full-angle zeroth Fourier kernel is exactly \\(2π J₀\\), with Mathlib's Bessel\nfunction and no restriction on the real radial argument.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "BesselRadialMoments.norm_besselJ_zero_le_one",
-      "BesselRadialMoments.tendsto_scaled_besselJ_zero",
-      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_minor",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_pv",
-      "RadialResolvent.splitIntegral_eq_besselJ",
-      "RadialResolvent.tendsto_fourierBesselIntegral",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OnShell.0.QuantumTheory.Models.MassiveDirac.shell_sandwich"
-    ],
-    "dependencies": [
-      "AngularHarmonics.fullAngleCosineMoment_odd",
-      "BesselHypergeometric.besselJ_nat_eq_tsum",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_moments",
-      "PolarRadialKernels.polarFourierZerothMoment_even_eq_bessel",
-      "PolarRadialKernels.polarFourierZerothMoments_summable"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "BesselRadialMoments.norm_besselJ_zero_le_one",
-      "BesselRadialMoments.tendsto_scaled_besselJ_zero",
-      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_minor",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_pv",
-      "RadialResolvent.splitIntegral_eq_besselJ",
-      "RadialResolvent.tendsto_fourierBesselIntegral",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OnShell.0.QuantumTheory.Models.MassiveDirac.shell_sandwich"
-    ],
-    "compiledConsumerCount": 11,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ (z : ℝ),\n  PolarRadialKernels.polarFourierAngularKernel 0 z =\n    ∑' (n : ℕ), ∫ (θ : ℝ) in 0..2 * Real.pi, (Complex.I * ↑(z * Real.cos θ)) ^ n / ↑n.factorial",
     "standardAxioms": [
       "Classical.choice",
@@ -92218,7 +92048,7 @@
     "singleConsumerChain": [
       "PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_exp_integrals",
       "PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_moments",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -92272,7 +92102,7 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
+    "soleCompiledConsumerPrivate": true,
     "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -92291,7 +92121,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
     ],
     "dependencies": [
       "PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_exp_integrals"
@@ -92299,7 +92129,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -92342,10 +92172,10 @@
     "directWrapperOf": null,
     "dependents": [
       "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
       "PolarRadialKernels.polarFourierHarmonicEnergy_hasDerivAt",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_minor",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered",
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.continuous_radial_test_data"
     ],
     "dependencies": [
@@ -92357,10 +92187,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
       "PolarRadialKernels.polarFourierHarmonicEnergy_hasDerivAt",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment_minor",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered",
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.continuous_radial_test_data"
     ],
     "compiledConsumerCount": 6,
@@ -92440,7 +92270,7 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
+    "soleCompiledConsumerPrivate": true,
     "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -92460,7 +92290,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
     ],
     "dependencies": [
       "AngularHarmonics.fullAngleCosineMoment_even_factorial",
@@ -92469,7 +92299,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -92494,7 +92324,7 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
+    "soleCompiledConsumerPrivate": true,
     "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -92513,7 +92343,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
     ],
     "dependencies": [
       "AngularHarmonics.fullAngleCosineMoment_norm_le"
@@ -92521,7 +92351,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -134045,7 +133875,7 @@
     "dependents": [],
     "dependencies": [
       "PolarRadialKernels.continuous_polarFourierAngularKernel",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub"
@@ -135552,8 +135382,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian"
     ],
     "dependencies": [
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ",
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_ra_denominator_harmonics",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadial_ra_weighted_moment_mul_center_gap"
     ],
@@ -138883,7 +138712,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ",
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue"
     ],
     "crossModuleDirectWrapper": false,
@@ -143142,9 +142971,8 @@
       "BesselHypergeometric.besselJ_nat_ofReal_re",
       "BesselRadialMoments.integral_bessel_minor",
       "PolarRadialKernels.continuous_polarFourierAngularKernel",
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ",
       "PolarRadialKernels.polarFourierZerothAngularKernel_hasDerivAt",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ShellMinor.0.QuantumTheory.Models.MassiveDirac.shell_difference_integrable",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ShellMinor.0.QuantumTheory.Models.MassiveDirac.shell_minor_algebra",
@@ -143226,8 +143054,7 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit.0.QuantumTheory.Models.MassiveDirac.clean_radialTrace_psi"
     ],
     "dependencies": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ",
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ShellFinitePart.0.QuantumTheory.Models.MassiveDirac.scale_moment"
     ],
     "crossModuleDirectWrapper": false,
@@ -214321,8 +214148,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -214765,7 +214591,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ",
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
       "RadialResolvent.tendsto_fourierIntegral"
     ],
     "crossModuleDirectWrapper": false,
@@ -274906,6 +274732,116 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierAngularKernel 1 z = ↑(2 * Real.pi) * Complex.I * Complex.besselJ 1 ↑z",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The first angular Fourier harmonic is the correctly normalized Bessel function\n`J₁`, for every real radial Fourier argument.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ"
+    ],
+    "dependencies": [
+      "BesselHypergeometric.besselJ_zero_hasDerivAt",
+      "PolarRadialKernels.polarFourierZerothAngularKernel_hasDerivAt",
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (z : ℝ), PolarRadialKernels.polarFourierAngularKernel 0 z = ↑(2 * Real.pi) * Complex.besselJ 0 ↑z",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The full-angle zeroth Fourier kernel is exactly \\(2π J₀\\), with Mathlib's Bessel\nfunction and no restriction on the real radial argument.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ"
+    ],
+    "dependencies": [
+      "AngularHarmonics.fullAngleCosineMoment_odd",
+      "BesselHypergeometric.besselJ_nat_eq_tsum",
+      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_moments",
+      "PolarRadialKernels.polarFourierZerothMoment_even_eq_bessel",
+      "PolarRadialKernels.polarFourierZerothMoments_summable"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ (weight : ℝ → ℂ),\n  Continuous weight →\n    (∀ (θ : ℝ), ‖weight θ‖ ≤ 1) →\n      ∀ (z : ℝ),\n        HasDerivAt (fun x => ∫ (θ : ℝ) in 0..2 * Real.pi, PolarRadialKernels.polarFourierRadialPhase x θ * weight θ)\n          (∫ (θ : ℝ) in 0..2 * Real.pi,\n            Complex.I * ↑(Real.cos θ) * PolarRadialKernels.polarFourierRadialPhase z θ * weight θ)\n          z",
     "standardAxioms": [
       "Classical.choice",
@@ -279771,8 +279707,8 @@
       "_private.LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.ResolventTail.0.BesselRadialMoments.norm_numerator"
     ],
     "dependencies": [
-      "PolarRadialKernels.polarFourierAngularKernel_norm_le",
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ"
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
+      "PolarRadialKernels.polarFourierAngularKernel_norm_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -282047,7 +281983,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {d e : Combinatorics.VertexDiagram Leg S}\n  (h : d.fst = e.fst),\n  (∀ (p : (v : ↥S) × (fun q v => Leg (q v)) d.fst v),\n      (Combinatorics.VertexDiagram.labelLegEquiv✝ h) (↑d.snd p) =\n        ↑e.snd ((Combinatorics.VertexDiagram.labelLegEquiv✝ h) p)) →\n    d = e",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {d e : Combinatorics.VertexDiagram Leg S}\n  (h : d.fst = e.fst),\n  (have f := Equiv.sigmaCongrRight fun v => Equiv.cast ⋯;\n    ∀ (p : (v : ↥S) × (fun q v => Leg (q v)) d.fst v), f (↑d.snd p) = ↑e.snd (f p)) →\n    d = e",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -303155,10 +303091,8 @@
       "Finsupp.sinMode_ofQuadratic_2",
       "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
       "PolarRadialKernels.integral_polarFourierRadialPhase_fourierSum",
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
-      "PolarRadialKernels.polarFourierSum_quadratic",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ"
+      "PolarRadialKernels.polarFourierAngularKernel_eq_besselJ",
+      "PolarRadialKernels.polarFourierSum_quadratic"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
