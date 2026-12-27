@@ -96,21 +96,11 @@ theorem componentMixedSlotEquiv_apply
   apply (ambientLegPositionEquiv (r := r) externalTime σ).injective
   simp only [componentMixedSlotEquiv, Equiv.trans_apply, Equiv.sigmaCongrRight_apply,
     Equiv.apply_symm_apply, ambientLegPositionEquiv_legPosition]
-  change d.componentLegShuffle.slotEquiv ⟨B, (finCongr (by simp)).symm
-    (ambientLegPositionEquiv (r := r) (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) p)⟩ = _
-  rw [← singletonBlockUnivEquiv_ambientLegPositionEquiv,
-    ← FiniteIndex.singletonBlockCongr_standardize (r := r) (E := d.externalPairCount B) T]
-  change d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.singletonBlockCongr (r := r)
-    (E := d.externalPairCount B) (Combinatorics.standardSlotEquiv T).symm _⟩ = _
-  generalize ambientLegPositionEquiv (r := r) (d.componentExternalTime externalTime B)
-    (d.componentInteractionTime σ B) p = q
-  cases q using FiniteIndex.singletonBlock_cases (r := r) (E := d.externalPairCount B)
-  · rw [FiniteIndex.singletonBlockCongr_singletonIndex, d.componentLegShuffle_singletonIndex]
-    simp only [FiniteIndex.singletonBlockUnivEquiv, FiniteIndex.singletonIndex, Equiv.trans_apply, Equiv.apply_symm_apply]
-    rfl
-  · rw [FiniteIndex.singletonBlockCongr_blockIndex, d.componentLegShuffle_blockIndex]
-    simp only [FiniteIndex.singletonBlockUnivEquiv, FiniteIndex.blockIndex, Equiv.trans_apply, Equiv.apply_symm_apply]
-    rfl
+  rw [legOrderPerm_symm_apply T]
+  rcases timeOrderedLegEquiv (r := r) (d.componentExternalTime externalTime B)
+    (d.componentInteractionTime σ B) p with e | ⟨v, l⟩
+  · exact d.componentLegShuffle_singletonIndex B e
+  · exact d.componentLegShuffle_blockIndex B (T.orderIsoOfFin rfl v) l
 
 /-- The fixed component shuffle reindexed by the local and ambient mixed-time
 orders. Increasing source and interaction enumerations preserve each

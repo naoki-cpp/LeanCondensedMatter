@@ -126,24 +126,10 @@ theorem mixedSupportLegEquiv_left
             externalTime (σ ∘ f) p)) := by
   intro f
   apply (ambientLegPositionEquiv (r := r) externalTime σ).injective
-  symm
-  simp only [mixedSupportLegEquiv, Equiv.trans_apply,
-    Equiv.sumCongr_apply, Sum.map_inl, Equiv.apply_symm_apply]
-  let leg := timeOrderedLegEquiv (r := r) externalTime (σ ∘ f) p
-  have hcast := congrArg Equiv.symm (FiniteIndex.singletonBlockCongr_standardize (r := r) (E := E) T)
-  have hfixed := congrArg
-    (fun e => e ((FiniteIndex.singletonBlockUnivEquiv (r := r) E T.card).symm leg)) hcast
-  change _ = (legOrderPerm (r := r)
-    externalTime (σ ∘ f)).symm p at hfixed
-  rw [← hfixed, ambientLegPositionEquiv_legPosition]
-  change (FiniteIndex.singletonBlockUnivEquiv (r := r) E n).symm (Sum.map id (Prod.map f id) leg) = _
-  simp only [FiniteIndex.singletonBlockCongr, FiniteIndex.singletonBlockUnivEquiv,
-    Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]
-  rcases leg with e | ⟨v, l⟩
-  · exact (FiniteIndex.singletonBlockSplitEquiv_inl (r := r) (E := E)
-      (Finset.subset_univ T) (Sum.inl e)).symm
-  · exact (FiniteIndex.singletonBlockSplitEquiv_inl (r := r) (E := E)
-      (Finset.subset_univ T) (Sum.inr (T.orderIsoOfFin rfl v, l))).symm
+  simp only [mixedSupportLegEquiv, Equiv.trans_apply, Equiv.sumCongr_apply,
+    Sum.map_inl, Equiv.apply_symm_apply, ambientLegPositionEquiv_legPosition]
+  rw [legOrderPerm_symm_apply T, FiniteIndex.singletonBlockSplitEquiv_inl]
+  rcases timeOrderedLegEquiv (r := r) externalTime (σ ∘ f) p with e | ⟨v, l⟩ <;> rfl
 
 /-- The complementary sector embeds by the increasing enumeration of its vertices. -/
 theorem mixedSupportLegEquiv_right {E n : ℕ} (T : Finset (Fin n))

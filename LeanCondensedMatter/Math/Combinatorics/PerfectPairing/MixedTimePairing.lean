@@ -88,19 +88,12 @@ theorem mixedPositionSlotCongr_eq_refl_of_injective
     (σ : Fin n → α) (hσ : Function.Injective σ) :
     mixedPositionSlotCongr (r := r) e externalTime σ =
       Equiv.refl (Fin (2 * (r * n + E))) := by
-  let p := interactionSlotPerm e
-  let t := σ ∘ p.symm
   refine Equiv.ext fun i => ?_
-  apply (timeOrderedLegEquiv (r := r) externalTime t).injective
-  change timeOrderedLegEquiv (r := r) externalTime t
-    ((ambientLegPositionEquiv (r := r) externalTime t).symm
-      (FiniteIndex.singletonBlockCongr (r := r) (E := E) e
-        (ambientLegPositionEquiv (r := r) externalTime σ i))) =
-      timeOrderedLegEquiv (r := r) externalTime t i
-  conv_rhs => rw [timeOrderedLegEquiv_perm_slots (r := r) externalTime σ hσ p i]
-  simp only [ambientLegPositionEquiv, FiniteIndex.singletonBlockCongr,
-    FiniteIndex.singletonBlockUnivEquiv,
-    Equiv.trans_apply, Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]
+  change (ambientLegPositionEquiv (r := r) externalTime (σ ∘ (interactionSlotPerm e).symm)).symm
+    (FiniteIndex.singletonBlockCongr (r := r) (E := E) e
+      (ambientLegPositionEquiv (r := r) externalTime σ i)) = i
+  rw [Equiv.symm_apply_eq, singletonBlockCongr_ambientLegPositionEquiv,
+    ambientLegPositionEquiv, Equiv.trans_apply, timeOrderedLegEquiv_perm_slots _ _ hσ]
   rcases timeOrderedLegEquiv (r := r) externalTime σ i with a | ⟨v, l⟩ <;> rfl
 
 /-- The physical mixed-time Wick *pairing itself* is unchanged when
@@ -140,14 +133,9 @@ theorem VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder
       d.pairing.transport
         (legOrderPerm (r := r) externalTime σT).symm := by
   intro e σT
-  simp only [VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.slotCongrEquiv_pairing]
-  change (d.pairing.transport (FiniteIndex.singletonBlockCongr (r := r) (E := E) e).symm).transport
-    (ambientLegPositionEquiv (r := r) externalTime σT) =
-      d.pairing.transport
-        (legOrderPerm (r := r) externalTime σT).symm
-  rw [PairingOn.transport_trans]
-  rw [show e = standardSlotEquiv T from rfl,
-    FiniteIndex.singletonBlockCongr_standardize (r := r) (E := E) T]
+  rw [VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.slotCongrEquiv_pairing,
+    PairingOn.transport_trans, show e = standardSlotEquiv T from rfl,
+    FiniteIndex.singletonBlockCongr_standardize]
   congr 1
 
 end Combinatorics
