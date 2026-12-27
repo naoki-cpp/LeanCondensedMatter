@@ -405,25 +405,28 @@ theorem restrictComponent_isConnected (d : VertexDiagram Leg S) {B : Finset α}
   rw [← hpart]
   exact d.vertexGraph.connected_induce_componentBlockOn ⟨v, hv⟩
 
+section Reassembly
+
+variable (π : Finpartition S)
+  (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
+
 /-- The legs of the reassembled label function are the dependent disjoint union
 of the component legs. No uniform local arity is needed. -/
-private noncomputable def assemblyLegEquiv (π : Finpartition S)
-    (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α)) :
+private noncomputable def assemblyLegEquiv :
     (Σ v : ↥S, Leg ((F (π.equivSigmaParts v).1).1 (π.equivSigmaParts v).2)) ≃
       (Σ B : π.parts, Σ v : ↥(B : Finset α), Leg ((F B).1 v)) :=
   (Equiv.sigmaCongrLeft (β := fun x : Σ B : π.parts, ↥(B : Finset α) =>
-    Leg ((F x.1).1 x.2)) π.equivSigmaParts).trans (Equiv.sigmaAssoc (fun (B : π.parts) (v : ↥(B : Finset α)) => Leg ((F B).1 v)))
+    Leg ((F x.1).1 x.2)) π.equivSigmaParts).trans
+      (Equiv.sigmaAssoc (fun (B : π.parts) (v : ↥(B : Finset α)) => Leg ((F B).1 v)))
 
 /-- Assemble independent diagrams on the parts of a vertex partition. -/
-noncomputable def reassemble (π : Finpartition S)
-    (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α)) : VertexDiagram Leg S :=
+noncomputable def reassemble : VertexDiagram Leg S :=
   ⟨fun v => (F (π.equivSigmaParts v).1).1 (π.equivSigmaParts v).2,
     (PairingOn.sigmaFiberEquiv (assemblyLegEquiv π F) (fun B => (F B).2)).1⟩
 
 /-- If every input block is connected, reassembly recovers precisely the
 original vertex partition. -/
-theorem componentPartition_reassemble (π : Finpartition S)
-    (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
+theorem componentPartition_reassemble
     (hF : ∀ B, (F B).vertexGraph.Connected) :
     (reassemble π F).vertexGraph.componentPartitionOn = π := by
   apply SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part
@@ -431,29 +434,20 @@ theorem componentPartition_reassemble (π : Finpartition S)
     (fun B => (F B).2) (assemblyLegEquiv π F) π.equivSigmaParts
     Sigma.fst (fun _ => Sigma.fst) (fun _ => rfl) (fun B => (hF B).preconnected)
 
-/-- Equality of label functions induces the canonical identification of legs. -/
-private def labelLegEquiv {d e : VertexDiagram Leg S}
-    (h : d.1 = e.1) :
-    (Σ v : ↥S, Leg (d.1 v)) ≃ (Σ v : ↥S, Leg (e.1 v)) :=
-  Equiv.sigmaCongrRight fun v => Equiv.cast (congrArg Leg (congrFun h v))
-
 omit [DecidableEq α] in
 private theorem eq_of_label_partner {d e : VertexDiagram Leg S}
     (h : d.1 = e.1)
-    (hp : ∀ p, labelLegEquiv h (d.2.val p) =
-      e.2.val (labelLegEquiv h p)) : d = e := by
+    (hp :
+      let f := Equiv.sigmaCongrRight fun v => Equiv.cast (congrArg Leg (congrFun h v))
+      ∀ p, f (d.2.val p) = e.2.val (f p)) : d = e := by
   rcases d with ⟨q, P⟩
   rcases e with ⟨r, Q⟩
   change q = r at h
   subst r
-  apply congrArg (Sigma.mk (β := fun q : ↥S → Label => PairingOn (Σ v, Leg (q v))) q)
-  apply Subtype.ext
-  apply Equiv.ext
-  intro p
-  simpa [labelLegEquiv, Equiv.cast] using hp p
+  have hPQ : P = Q := Subtype.ext (Equiv.ext fun p => by simpa [Equiv.cast] using hp p)
+  exact Sigma.ext rfl (heq_of_eq hPQ)
 
-private theorem assemblyLegEquiv_symm_snd (π : Finpartition S)
-    (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
+private theorem assemblyLegEquiv_symm_snd
     (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).1 v)) :
     HEq ((assemblyLegEquiv π F).symm ⟨B, p⟩).2 p.2 :=
   eqRec_heq (φ := fun x : Σ C : π.parts, ↥(C : Finset α) =>
@@ -482,8 +476,7 @@ theorem reassemble_componentPartition (d : VertexDiagram Leg S) :
   exact congrArg (Sigma.mk d.1) hp
 
 /-- Restriction of a reassembled diagram to an input block recovers that block. -/
-theorem restrictComponent_reassemble (π : Finpartition S)
-    (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
+theorem restrictComponent_reassemble
     (B : π.parts)
     (hB : (B : Finset α) ∈ (reassemble π F).vertexGraph.componentPartitionOn.parts) :
     (reassemble π F).restrictComponent hB = F B := by
@@ -496,22 +489,20 @@ theorem restrictComponent_reassemble (π : Finpartition S)
     change (F (π.equivSigmaParts (π.equivSigmaParts.symm ⟨B, v⟩)).1).1
       (π.equivSigmaParts (π.equivSigmaParts.symm ⟨B, v⟩)).2 = _
     rw [Equiv.apply_symm_apply]
-  have hleg (p : Σ v : ↥(B : Finset α), Leg (R.1 v)) :
-      d.includeLeg h p = e.symm ⟨B, labelLegEquiv hlabel p⟩ := by
-    apply Sigma.ext
-    · rfl
-    · exact ((assemblyLegEquiv_symm_snd π F B (labelLegEquiv hlabel p)).trans
-        (cast_heq (congrArg Leg (congrFun hlabel p.1)) p.2)).symm
   apply eq_of_label_partner hlabel
-  intro p
+  intro f p
+  have hleg (p : Σ v : ↥(B : Finset α), Leg (R.1 v)) :
+      d.includeLeg h p = e.symm ⟨B, f p⟩ :=
+    Sigma.ext rfl ((assemblyLegEquiv_symm_snd π F B (f p)).trans
+        (cast_heq (congrArg Leg (congrFun hlabel p.1)) p.2)).symm
   have hp := d.restrictComponent_partner hB p
   change d.2.val (d.includeLeg h p) =
     d.includeLeg h (R.2.val p) at hp
   rw [hleg, hleg] at hp
   erw [PairingOn.sigmaCongrRight_transport_partner (fun C => (F C).2) e B] at hp
-  have hh := e.symm.injective hp
-  exact (by
-    simpa only [Sigma.mk.injEq, heq_eq_eq, true_and] using hh.symm)
+  simpa only [Sigma.mk.injEq, heq_eq_eq, true_and] using (e.symm.injective hp).symm
+
+end Reassembly
 
 /-- The connected components of a labelled vertex diagram determine it uniquely. -/
 noncomputable def componentDecompositionEquiv :
