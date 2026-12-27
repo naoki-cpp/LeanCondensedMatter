@@ -53,7 +53,7 @@ theorem quarticVertex_sameMode_basisState (i : Mode) (n : Occupation Mode) :
       ((n i : ℂ) * ((n i : ℂ) - 1)) • basisState n := by
   change create i (create i (annihilate i (annihilate i (basisState n)))) = _
   have h := DFunLike.congr_fun (comm_annihilate_create i i) (annihilate i (basisState n))
-  rw [ScalarExchange.qCommutator_apply, one_smul, if_pos rfl, LinearMap.id_apply,
+  rw [ScalarExchange.qCommutator_apply, one_smul, ite_eq_left rfl, LinearMap.id_apply,
     create_annihilate_basisState_same, map_smul] at h
   rw [sub_eq_iff_eq_add, add_comm] at h
   rw [eq_sub_iff_add_eq.mpr h.symm]

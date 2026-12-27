@@ -213,12 +213,12 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
       (V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ)
   refine (tendsto_finsetSum (f := term) _ (fun k _ => ?_)).congr' ?_
   · by_cases hg : 2 * α * p k = 0
-    · rw [if_pos hg]
+    · rw [ite_eq_left hg]
       rcases mul_eq_zero.mp hg with hα | hp
       · have hα' : α = 0 := (mul_eq_zero.mp hα).resolve_left (by norm_num)
         simp [term, hα']
       · simp [term, hp]
-    · rw [if_neg hg]
+    · rw [ite_eq_right hg]
       have hd : V.volume * (2 * α * p k) ^ 2 ≠ 0 :=
         mul_ne_zero V.volume_pos.ne' (pow_ne_zero _ hg)
       let den (η : ℝ) := V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)
