@@ -130,10 +130,8 @@ theorem cumulantFromMoment_sum_eq_sum_connected (D : ConnectedDecomposition α)
     (h : ∀ {T : Finset α} (d : D.Object T),
       w d = ∏ B : (D.decompose T d).1.parts, c ((D.decompose T d).2 B)) :
     Finpartition.cumulantFromMoment (fun T => ∑ d : D.Object T, w d) =
-      fun T => ∑ d : D.ConnectedObject T, c d := by
-  apply Finpartition.cumulantFromMoment_eq_of_moment_eq
-  · letI := D.connectedObject_empty
-    simp
-  · exact fun T => D.sum_eq_momentFromCumulant T w c h
+      D.connectedSum c :=
+  Finpartition.cumulantFromMoment_eq_of_moment_eq (D.connectedSum_empty c)
+    (fun T => D.sum_eq_momentFromCumulant T w c h)
 
 end Combinatorics.ConnectedDecomposition
