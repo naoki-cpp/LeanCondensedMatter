@@ -23,12 +23,6 @@ private def fourMatrixBlockDefect (B C D E b c d e : Matrix (Fin 2) (Fin 2) ℂ)
   Matrix.trace ((B - b) * C * D * E) + Matrix.trace (b * (C - c) * D * E) +
     Matrix.trace (b * c * (D - d) * E) + Matrix.trace (b * c * d * (E - e))
 
-private theorem trace_four_blocks_sub (B C D E b c d e : Matrix (Fin 2) (Fin 2) ℂ) :
-    Matrix.trace (B * C * D * E) - Matrix.trace (b * c * d * e) =
-      fourMatrixBlockDefect B C D E b c d e := by
-  simp only [fourMatrixBlockDefect, sub_mul, mul_sub, Matrix.trace_sub]
-  abel
-
 /-- Difference between two ordered crossed kernels, expanded so that each
 trace contains one explicit block difference. The arguments are finite retarded,
 advanced and ordered current blocks, followed by their reference blocks. -/
@@ -51,11 +45,10 @@ theorem gaussianCrossedTraceKernel_eq_reference_add_defect (diagram : GaussianCr
     (J j : Fin 2 → (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ) (r : Fin 2 → ℝ) :
     gaussianCrossedTraceKernel diagram gR gA J r =
       gaussianCrossedTraceKernel diagram R A j r + gaussianCrossedBlockDefect diagram gR gA R A J j r := by
-  apply sub_eq_iff_eq_add'.mp
   cases diagram <;>
-    simp only [gaussianCrossedBlockDefect, gaussianCrossedTraceKernel, gaussianCrossedTraceTensor, gaussianCrossedTraceWord,
-      ← trace_four_blocks_sub, map_sub]
-  abel
+    simp only [gaussianCrossedBlockDefect, gaussianCrossedTraceKernel, gaussianCrossedTraceTensor,
+      gaussianCrossedTraceWord, fourMatrixBlockDefect, sub_mul, mul_sub, Matrix.trace_sub,
+      map_add, map_sub] <;> abel
 
 /-- The error in using the physical model's Born-Dyson Fourier blocks in place of
 the actual finite-site Green and ordered current blocks. Each traced error term
