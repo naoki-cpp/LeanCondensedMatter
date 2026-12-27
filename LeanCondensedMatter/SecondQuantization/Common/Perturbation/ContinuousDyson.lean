@@ -225,7 +225,7 @@ theorem continuousInteractionPicture_add (energy : Config → ℝ)
     continuousInteractionPicture energy V (s + t) =
       continuousDiagonalEvolution energy s * continuousInteractionPicture energy V t *
         continuousDiagonalEvolution energy (-s) := by
-  change finiteContinuousOperatorAlgEquiv (heisenbergEvolve energy (s + t) V) = _
+  change finiteContinuousOperatorAlgEquiv (heisenbergEvolve (diagonalEvolutionEquiv energy) (s + t) V) = _
   rw [← heisenbergEvolve_add, heisenbergEvolve_eq_comp energy s, map_mul, map_mul, ← mul_assoc]
   rfl
 

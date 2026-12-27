@@ -37,7 +37,7 @@ variable {Config : Type*} [Fintype Config] [Nonempty Config]
 theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)
     (C1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (l : List ((AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) × ℂ))
-    (hC1 : heisenbergEvolve energy (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
+    (hC1 : heisenbergEvolve (diagonalEvolutionEquiv energy) (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
     (hcomm : ∀ p ∈ l, ScalarExchange.qCommutator ζ C1 p.1 =
       p.2 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
     (hne : (1 : ℂ) - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ) ≠ 0) :
@@ -54,7 +54,7 @@ theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : �
 The scalar bracket is divided by `1 - ζ exp(β q₁)`, with nonzero denominator required. -/
 theorem finiteGibbsExpectation_comp_eq_div_of_qCommutator (energy : Config → ℝ) (β q1 : ℝ)
     (ζ c1j : ℂ) (C1 Cj : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (hC1 : heisenbergEvolve energy (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
+    (hC1 : heisenbergEvolve (diagonalEvolutionEquiv energy) (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
     (hcomm : ScalarExchange.qCommutator ζ C1 Cj =
       c1j • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
     (hne : (1 : ℂ) - ζ * Complex.exp ((q1 * β : ℝ) : ℂ) ≠ 0) :
@@ -70,7 +70,7 @@ theorem finiteGibbsExpectation_comp_eq_div_of_qCommutator (energy : Config → �
 private theorem finiteGibbsExpectation_firstPair {m : ℕ} (energy : Config → ℝ) (β q : ℝ)
     (ζ : ℂ) (A : Module.End ℂ (AlgebraicFock Config))
     (tail : Fin (m + 1) → Module.End ℂ (AlgebraicFock Config)) (c : Fin (m + 1) → ℂ)
-    (hA : heisenbergEvolve energy (-β) A = Complex.exp ((q * (-β) : ℝ) : ℂ) • A)
+    (hA : heisenbergEvolve (diagonalEvolutionEquiv energy) (-β) A = Complex.exp ((q * (-β) : ℝ) : ℂ) • A)
     (hc : ∀ j, ScalarExchange.qCommutator ζ A (tail j) = c j • 1)
     (hz : ζ ^ (m + 1) = ζ) (hne : 1 - ζ * Complex.exp ((q * β : ℝ) : ℂ) ≠ 0) :
     finiteGibbsExpectation energy β (A * (List.ofFn tail).prod) =
@@ -93,7 +93,7 @@ private theorem finiteGibbsExpectation_firstPair {m : ℕ} (energy : Config → 
 theorem finiteGibbsExpectation_four_point (energy : Config → ℝ) (β q1 : ℝ)
     (ζ c12 c13 c14 : ℂ)
     (C1 C2 C3 C4 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (hC1 : heisenbergEvolve energy (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
+    (hC1 : heisenbergEvolve (diagonalEvolutionEquiv energy) (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
     (hcomm12 : C1 * C2 - ζ • (C2 * C1) =
       c12 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
     (hcomm13 : C1 * C3 - ζ • (C3 * C1) =
@@ -130,7 +130,7 @@ noncomputable def finiteGibbsExpectationRecursion (s : Statistics)
   expectation := fun l => finiteGibbsExpectation energy β l.prod
   pairValue := fun A B => finiteGibbsExpectation energy β (A * B)
   admissible := fun n C => ∀ i : Fin (2 * n), i.val + 3 < 2 * n → ∃ q : ℝ,
-    heisenbergEvolve energy (-β) (C i) = Complex.exp ((q * (-β) : ℝ) : ℂ) • C i ∧
+    heisenbergEvolve (diagonalEvolutionEquiv energy) (-β) (C i) = Complex.exp ((q * (-β) : ℝ) : ℂ) • C i ∧
     (1 : ℂ) - (s.zetaInt : ℂ) * Complex.exp ((q * β : ℝ) : ℂ) ≠ 0 ∧
     ∀ j, i < j → ∃ c : ℂ, ScalarExchange.qCommutator (s.zetaInt : ℂ) (C i) (C j) =
       c • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
@@ -168,7 +168,7 @@ theorem finiteGibbsExpectation_prod_eq_sum_pairing (s : Statistics)
     (energy : Config → ℝ) (β : ℝ) :
     ∀ (n : ℕ) (C : Fin (2 * n) → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config),
       (∀ i : Fin (2 * n), i.val + 3 < 2 * n → ∃ q : ℝ,
-          heisenbergEvolve energy (-β) (C i) = Complex.exp ((q * (-β) : ℝ) : ℂ) • C i ∧
+          heisenbergEvolve (diagonalEvolutionEquiv energy) (-β) (C i) = Complex.exp ((q * (-β) : ℝ) : ℂ) • C i ∧
           (1 : ℂ) - (s.zetaInt : ℂ) * Complex.exp ((q * β : ℝ) : ℂ) ≠ 0 ∧
           ∀ j, i < j → ∃ c : ℂ, ScalarExchange.qCommutator (s.zetaInt : ℂ) (C i) (C j) =
             c • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)) →

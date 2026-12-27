@@ -118,6 +118,41 @@ theorem hasDerivAt_apply_add_iff_exp_add_integral {E : Type*}
         A (exp (t • A) (exp ((-t₀) • A) x₀ + J t)) + F t
       rw [hunit]
 
+section Conjugation
+
+variable {B : Type*} [NormedRing B] [NormedAlgebra ℝ B] [CompleteSpace B]
+
+/-- Exponential conjugation by a bounded generator, in particular imaginary-time
+evolution with generator `K = H - μN` in the grand canonical ensemble. -/
+noncomputable def expConj (K A : B) (t : ℝ) : B :=
+  exp (t • K) * A * exp (t • (-K))
+
+/-- Differentiating exponential conjugation transports the commutator. -/
+theorem hasDerivAt_expConj (K A : B) (t : ℝ) :
+    HasDerivAt (expConj K A) (expConj K (K * A - A * K) t) t := by
+  unfold expConj
+  apply (((hasDerivAt_exp_smul_const K t).mul_const A).mul
+    (hasDerivAt_exp_smul_const' (-K) t)).congr_deriv
+  simp only [mul_assoc, neg_mul, mul_neg, mul_add, add_mul, sub_eq_add_neg]
+
+/-- The Heisenberg equation for a bounded generator. -/
+theorem hasDerivAt_expConj_commutator (K A : B) (t : ℝ) :
+    HasDerivAt (expConj K A) (K * expConj K A t - expConj K A t * K) t := by
+  unfold expConj
+  apply (((hasDerivAt_exp_smul_const' K t).mul_const A).mul
+    (hasDerivAt_exp_smul_const (-K) t)).congr_deriv
+  simp only [mul_assoc, mul_neg, sub_eq_add_neg]
+
+/-- An eigenoperator of the commutator evolves by a scalar exponential. -/
+theorem expConj_eq_smul_of_commutator (K A : B) (q t : ℝ)
+    (h : K * A - A * K = q • A) :
+    expConj K A t = exp (t • q) • A := by
+  have hd (s : ℝ) : HasDerivAt (expConj K A) (q • expConj K A s) s := by
+    simpa only [h, expConj, mul_smul_comm, smul_mul_assoc] using hasDerivAt_expConj K A s
+  simpa [expConj] using eq_exp_smul_initial_of_hasDerivAt q (expConj K A) hd t
+
+end Conjugation
+
 end NormedSpace
 
 namespace Real

@@ -30,7 +30,7 @@ variable {Config : Type*}
 /-- Rotate a fixed-shift operator in a summable diagonal Gibbs trace without normalizing. -/
 theorem hasSum_diagonalEvolution_comp_rotate
     (energy : Config → ℝ) (β q : ℝ) (A C : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (hC : heisenbergEvolve energy (-β) C = Complex.exp ((q * (-β) : ℝ) : ℂ) • C)
+    (hC : heisenbergEvolve (diagonalEvolutionEquiv energy) (-β) C = Complex.exp ((q * (-β) : ℝ) : ℂ) • C)
     (h : Summable (Function.uncurry (fun n k =>
       matrixCoeff (diagonalEvolution energy (-β) * A) n k * matrixCoeff C k n))) :
     HasSum (fun n => matrixCoeff (diagonalEvolution energy (-β) * (A * C)) n n)
@@ -53,7 +53,7 @@ theorem tsumTrace_diagonalEvolution_comp_peel
     (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)
     (C1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (l : List ((AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) × ℂ))
-    (hC1 : heisenbergEvolve energy (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
+    (hC1 : heisenbergEvolve (diagonalEvolutionEquiv energy) (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
     (hcomm : ∀ p ∈ l, ScalarExchange.qCommutator ζ C1 p.1 =
       p.2 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
     (hRotate : Summable (Function.uncurry (fun n k =>
@@ -84,7 +84,7 @@ theorem normalizedTsumTrace_eq_peel_div
     (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)
     (C1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (l : List ((AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) × ℂ))
-    (hC1 : heisenbergEvolve energy (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
+    (hC1 : heisenbergEvolve (diagonalEvolutionEquiv energy) (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
     (hcomm : ∀ p ∈ l, ScalarExchange.qCommutator ζ C1 p.1 =
       p.2 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
     (hRotate : Summable (Function.uncurry (fun n k =>

@@ -1,3 +1,4 @@
+import Mathlib.Tactic.Abel
 import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 
@@ -29,6 +30,44 @@ structure ExchangeAlgebra (s : Statistics) (Mode A : Type*) [DecidableEq Mode]
   /-- `a_i† a_j† - ζ a_j† a_i† = 0`. -/
   create_create :
     ∀ i j, ScalarExchange.qCommutator (s.zetaInt : ℂ) (create i) (create j) = 0
+
+namespace ExchangeAlgebra
+
+variable {s : Statistics} {Mode A : Type*} [DecidableEq Mode] [Ring A] [Algebra ℂ A]
+  (a : ExchangeAlgebra s Mode A)
+
+open ScalarExchange
+
+/-- Both CAR and CCR give the same commutator with the mode number operator. -/
+theorem number_create (i j : Mode) :
+    a.create i * a.annihilate i * a.create j - a.create j * (a.create i * a.annihilate i) =
+      if i = j then a.create j else 0 := by
+  calc
+    _ = a.create i * qCommutator (s.zetaInt : ℂ) (a.annihilate i) (a.create j) -
+        qCommutator (s.zetaInt : ℂ) (a.create j) (a.create i) * a.annihilate i := by
+      simp only [qCommutator_eq, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc, mul_assoc]
+      abel
+    _ = _ := by
+      rw [a.annihilate_create, a.create_create]
+      by_cases h : i = j <;> simp [h]
+
+/-- Annihilation lowers precisely the occupation of its own mode. -/
+theorem number_annihilate (i j : Mode) :
+    a.create i * a.annihilate i * a.annihilate j -
+      a.annihilate j * (a.create i * a.annihilate i) =
+      if i = j then -a.annihilate j else 0 := by
+  calc
+    _ = a.create i * qCommutator (s.zetaInt : ℂ) (a.annihilate i) (a.annihilate j) -
+        qCommutator (s.zetaInt : ℂ) (a.annihilate j) (a.create i) * a.annihilate i := by
+      simp only [qCommutator_eq, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc, mul_assoc]
+      abel
+    _ = _ := by
+      rw [a.annihilate_annihilate, a.annihilate_create]
+      by_cases h : i = j
+      · simp [h]
+      · simp [h, Ne.symm h]
+
+end ExchangeAlgebra
 
 end Common
 end SecondQuantization

@@ -59,7 +59,7 @@ theorem stableEventOrder_prod_sum_eq_interaction {m n r : ℕ} [Fintype Mode]
       -Common.interactionPicture (fermionEnergy ε)
           (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
           (σ i) = ∑ q : Common.NumberConservingVertexLabel Mode r, (-g q) • vertex i q := by
-    change -(Common.heisenbergEvolve (fermionEnergy ε) (σ i)
+    change -(Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ε)) (σ i)
       (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)) = _
     simp only [Common.fieldInteractionOn, map_sum, map_smul, vertex, neg_smul,
       ← Finset.sum_neg_distrib, Common.interactionPicture]
@@ -101,9 +101,10 @@ theorem sourceVertexProduct_eq_atomicProduct {r E n : ℕ}
     | inr v =>
       unfold eventLegs
       rw [List.map_ofFn]
-      change (List.ofFn (fun l : Fin (2 * r) => Common.heisenbergEvolve (fermionEnergy ε) (σ v)
+      change (List.ofFn (fun l : Fin (2 * r) =>
+        Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ε)) (σ v)
         ((Common.NumberConservingVertexLabel.localLeg (q v) l).ladderOperator create annihilate))).prod =
-        Common.heisenbergEvolve (fermionEnergy ε) (σ v)
+        Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ε)) (σ v)
           (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v))
       simp only [Common.fieldVertexOperator, Common.orderedOperatorProduct,
         map_list_prod, List.map_ofFn, Function.comp_def]

@@ -44,7 +44,7 @@ theorem finiteGibbsExpectation_dysonCoeff_fieldInteraction
                 (Common.fieldVertexOperator create annihilate legs) q τ)) := by
   intro n t
   have hevolve (τ : ℝ) (a : Label) := Common.heisenbergEvolve_fieldProduct
-    (fermionEnergy ε) ε create annihilate legs a τ
+    (Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ε)) τ) ε create annihilate legs a τ
     (imaginaryTimeEvolve_create ε τ) (imaginaryTimeEvolve_annihilate ε τ)
   unfold Common.fieldInteractionOn
   rw [Common.dysonCoeff_sum_smul_eq_sum_sequences _ _ _ _

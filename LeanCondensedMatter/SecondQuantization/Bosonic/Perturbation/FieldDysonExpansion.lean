@@ -56,7 +56,8 @@ theorem dysonCoeff_fieldInteractionOn_eq_sum
       (Common.fieldVertexOperator create annihilate legs) support
       (Common.vertexTimeFactor ε legs) g
       (Common.continuous_vertexTimeFactor ε legs)
-      (fun τ q => Common.heisenbergEvolve_fieldProduct (freeEigenvalue ε) ε
+      (fun τ q => Common.heisenbergEvolve_fieldProduct
+        (Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (freeEigenvalue ε)) τ) ε
         create annihilate legs q τ
         (imaginaryTimeEvolve_create ε τ) (imaginaryTimeEvolve_annihilate ε τ)) n t
 

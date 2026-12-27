@@ -22,38 +22,38 @@ variable {Mode : Type*}
 noncomputable def imaginaryTimeEvolve (ε : Mode → ℝ) (τ : ℝ)
     (A : FockSpace Mode →ₗ[ℂ] FockSpace Mode) :
     FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
-  Common.heisenbergEvolve (freeEigenvalue ε) τ A
+  Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (freeEigenvalue ε)) τ A
 
 /-! ## Energy shifts of creation and annihilation -/
 
 /-- Annihilation at mode `i` carries energy shift `-ε i`. -/
 theorem carriesEnergyShift_annihilate (ε : Mode → ℝ) (i : Mode) :
     Finsupp.CarriesShift (freeEigenvalue ε) (annihilate i) (-ε i) := by
-  refine Finsupp.CarriesShift.of_single_smul (annihilate_basisState_eq i) ?_
-  intro n hn
-  have hi : n i ≠ 0 := fun h => hn (by simp [h])
-  rw [freeEigenvalue_removeOccupation_of_pos hi, sub_eq_add_neg]
+  classical
+  exact (exchangeAlgebra (Mode := Mode)).carriesShift_annihilate numberOperator_eq_diagonalOperator ε i
 
 /-- Creation at mode `i` carries energy shift `+ε i`. -/
 theorem carriesEnergyShift_create (ε : Mode → ℝ) (i : Mode) :
     Finsupp.CarriesShift (freeEigenvalue ε) (create i) (ε i) := by
-  exact Finsupp.CarriesShift.of_single_smul (create_basisState_eq i) fun n _ =>
-    freeEigenvalue_createOccupation ε i n
+  classical
+  exact (exchangeAlgebra (Mode := Mode)).carriesShift_create numberOperator_eq_diagonalOperator ε i
 
 /-- The annihilation operator evolves with energy shift `-ε i`. -/
 theorem imaginaryTimeEvolve_annihilate (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
     imaginaryTimeEvolve ε τ (annihilate i) =
       Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i := by
   simpa [imaginaryTimeEvolve, mul_neg, neg_mul] using
-    Common.heisenbergEvolve_eq_smul_of_carriesShift
-      (freeEigenvalue ε) (-ε i) τ (annihilate i) (carriesEnergyShift_annihilate ε i)
+    Common.heisenbergEvolve_eq_smul_of_lie
+      (freeEigenvalue ε) (-ε i) τ (annihilate i)
+      (Common.lie_diagonalOperator_of_carriesShift (carriesEnergyShift_annihilate ε i))
 
 /-- The creation operator evolves with energy shift `ε i`. -/
 theorem imaginaryTimeEvolve_create (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
     imaginaryTimeEvolve ε τ (create i) =
       Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i :=
-  Common.heisenbergEvolve_eq_smul_of_carriesShift
-    (freeEigenvalue ε) (ε i) τ (create i) (carriesEnergyShift_create ε i)
+  Common.heisenbergEvolve_eq_smul_of_lie
+    (freeEigenvalue ε) (ε i) τ (create i)
+    (Common.lie_diagonalOperator_of_carriesShift (carriesEnergyShift_create ε i))
 
 open scoped Classical in
 /-- The occupation-diagonal coefficient of an evolved annihilator followed by a creator.

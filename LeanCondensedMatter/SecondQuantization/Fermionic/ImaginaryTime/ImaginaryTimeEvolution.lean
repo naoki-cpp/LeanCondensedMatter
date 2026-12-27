@@ -20,6 +20,10 @@ The algebraic evolution and energy-shift laws are defined in
 namespace SecondQuantization
 namespace Fermionic
 
+open scoped Classical in
+private theorem occupation_indicator {ι : Type*} (n : Occupation ι) (k : ι) :
+    Common.OccupationBasis.occupation n k = if k ∈ n then 1 else 0 := rfl
+
 variable {Mode : Type*} [LinearOrder Mode]
 
 /-! ## Algebraic Heisenberg-type evolution of a general operator -/
@@ -31,7 +35,7 @@ operators or a completed Hilbert-space conjugation. -/
 noncomputable def imaginaryTimeEvolve (ε : Mode → ℝ) (τ : ℝ)
     (A : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  Common.heisenbergEvolve (fermionEnergy ε) τ A
+  Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ε)) τ A
 
 omit [LinearOrder Mode] in
 @[simp]
@@ -42,41 +46,40 @@ theorem imaginaryTimeEvolve_zero (ε : Mode → ℝ)
 
 /-! ## Energy shifts of creation and annihilation -/
 
+private theorem number_eq (k : Mode) :
+    create k * annihilate k = Finsupp.diagonalOperator
+      (fun n : Occupation Mode => (Common.OccupationBasis.occupation n k : ℂ)) := by
+  rw [create_comp_annihilate_eq_numberOperator, numberOperator]
+  congr 1
+  funext n
+  rw [occupation_indicator]
+  by_cases h : k ∈ n <;> simp [h]
+
 /-- Annihilation at mode `i` carries energy shift `-ε i`. -/
 theorem carriesEnergyShift_annihilate (ε : Mode → ℝ) (i : Mode) :
     Finsupp.CarriesShift (fermionEnergy ε) (annihilate i) (-ε i) := by
-  refine Finsupp.CarriesShift.of_single_smul (annihilate_basisState_eq i) ?_
-  intro n hn
-  by_cases hi : i ∈ n
-  · rw [fermionEnergy_removeOccupation_of_mem hi, sub_eq_add_neg]
-  · simp [hi] at hn
+  exact (exchangeAlgebra (Mode := Mode)).carriesShift_annihilate number_eq ε i
 
 /-- Creation at mode `i` carries energy shift `+ε i`. -/
 theorem carriesEnergyShift_create (ε : Mode → ℝ) (i : Mode) :
     Finsupp.CarriesShift (fermionEnergy ε) (create i) (ε i) := by
-  refine Finsupp.CarriesShift.of_single_smul (create_basisState_eq i) ?_
-  intro n hn
-  by_cases hi : i ∈ n
-  · simp [hi] at hn
-  · exact fermionEnergy_insertOccupation_of_not_mem hi
+  exact (exchangeAlgebra (Mode := Mode)).carriesShift_create number_eq ε i
 
 /-! ## Evolved creation and annihilation operators -/
 
 /-- **The imaginary-time-evolved annihilation operator**: `c_i(τ) = e^{-τε_i} c_i`. -/
 theorem imaginaryTimeEvolve_annihilate (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
     imaginaryTimeEvolve ε τ (annihilate i) = Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i := by
-  change Common.heisenbergEvolve (fermionEnergy ε) τ (annihilate i) = _
-  simpa [mul_neg, neg_mul] using
-    Common.heisenbergEvolve_eq_smul_of_carriesShift
-      (fermionEnergy ε) (-ε i) τ (annihilate i) (carriesEnergyShift_annihilate ε i)
+  simpa [imaginaryTimeEvolve, mul_neg, neg_mul] using
+    Common.heisenbergEvolve_eq_smul_of_lie
+      (fermionEnergy ε) (-ε i) τ (annihilate i)
+      (Common.lie_diagonalOperator_of_carriesShift (carriesEnergyShift_annihilate ε i))
 
 /-- **The imaginary-time-evolved creation operator**: `c_i†(τ) = e^{τε_i} c_i†`. -/
 theorem imaginaryTimeEvolve_create (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
-    imaginaryTimeEvolve ε τ (create i) = Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i := by
-  change Common.heisenbergEvolve (fermionEnergy ε) τ (create i) = _
-  simpa using
-    Common.heisenbergEvolve_eq_smul_of_carriesShift
-      (fermionEnergy ε) (ε i) τ (create i) (carriesEnergyShift_create ε i)
+    imaginaryTimeEvolve ε τ (create i) = Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i :=
+  Common.heisenbergEvolve_eq_smul_of_lie (fermionEnergy ε) (ε i) τ (create i)
+    (Common.lie_diagonalOperator_of_carriesShift (carriesEnergyShift_create ε i))
 
 end Fermionic
 end SecondQuantization

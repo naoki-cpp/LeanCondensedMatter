@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.ODE.Linear
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.Analysis.Dyson.Volterra
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson
@@ -40,55 +41,14 @@ theorem continuousDiagonalEvolution_eq_exp (energy : Config → ℝ) (τ : ℝ) 
     finiteContinuousOperator_equiv_apply, Finsupp.diagonalOperator_single, map_smul,
     smul_smul, Complex.ofReal_mul]
 
-/-- The exact operator-exponential candidate for the interaction-picture Dyson evolution. -/
-private noncomputable def dysonExponentialCandidate (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (τ : ℝ) (lam : ℂ) : FiniteContinuousOperator Config :=
-  NormedSpace.exp (τ • continuousDiagonalHamiltonian energy) *
-    NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam))
-
-/-- Multiplying the exact candidate by the interaction-picture operator cancels the two free
-propagators in the middle. -/
-private theorem continuousInteractionPicture_mul_dysonExponentialCandidate
-    (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (τ : ℝ) (lam : ℂ) :
-    continuousInteractionPicture energy V τ *
-        dysonExponentialCandidate energy V τ lam =
-      continuousDiagonalEvolution energy τ *
-        (finiteContinuousOperatorAlgEquiv V *
-          NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam))) := by
-  rw [continuousInteractionPicture_eq_conj, dysonExponentialCandidate,
-    ← continuousDiagonalEvolution_eq_exp energy τ]
-  rw [mul_assoc, mul_assoc, ← mul_assoc (continuousDiagonalEvolution energy (-τ)),
-    continuousDiagonalEvolution_neg_comp, one_mul]
-
-/-- The exact candidate solves the same interaction-picture differential equation as the Dyson
-series. -/
-private theorem hasDerivAt_dysonExponentialCandidate_interactionPicture
-    (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (τ : ℝ) (lam : ℂ) :
-    HasDerivAt (fun σ : ℝ => dysonExponentialCandidate energy V σ lam)
-      (-(lam • (continuousInteractionPicture energy V τ *
-        dysonExponentialCandidate energy V τ lam))) τ := by
-  have hderiv :
-      NormedSpace.exp (τ • continuousDiagonalHamiltonian energy) *
-          (-(lam • finiteContinuousOperatorAlgEquiv V)) *
-          NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam)) =
-        -(lam • (continuousInteractionPicture energy V τ *
-          dysonExponentialCandidate energy V τ lam)) := by
-    rw [continuousInteractionPicture_mul_dysonExponentialCandidate,
-      continuousDiagonalEvolution_eq_exp, mul_neg, mul_smul_comm, neg_mul, smul_mul_assoc,
-      mul_assoc]
-  rw [← hderiv]
-  unfold dysonExponentialCandidate
-  convert (hasDerivAt_exp_smul_const (continuousDiagonalHamiltonian energy) τ).mul
-      (hasDerivAt_exp_smul_const' (- continuousInteractingHamiltonian energy V lam) τ)
-      using 1
-  rw [continuousInteractingHamiltonian]
-  noncomm_ring
-
+/-- The finite Fock realization agrees with basis-independent exponential conjugation. -/
+theorem continuousInteractionPicture_eq_expConj (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (τ : ℝ) :
+    continuousInteractionPicture energy V τ =
+      NormedSpace.expConj (continuousDiagonalHamiltonian energy)
+        (finiteContinuousOperatorAlgEquiv V) τ := by
+  rw [continuousInteractionPicture_eq_conj, continuousDiagonalEvolution_eq_exp,
+    continuousDiagonalEvolution_eq_exp, NormedSpace.expConj, neg_smul, smul_neg, mul_assoc]
 
 /-- For nonnegative imaginary time, the interaction-picture Dyson evolution is the ordered product
 of the free and interacting operator exponentials. -/
@@ -98,16 +58,11 @@ theorem dysonEvolution_eq_ordered_exp (energy : Config → ℝ)
     Dyson.evolution (continuousInteractionPicture energy V) lam τ =
       NormedSpace.exp (τ • continuousDiagonalHamiltonian energy) *
         NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam)) := by
-  have hderiv := fun t => hasDerivAt_dysonExponentialCandidate_interactionPicture energy V t lam
-  have hcont := continuous_continuousInteractionPicture energy V
-  have hEq := Dyson.eqOn_evolution_of_volterra_of_continuousOn (β := τ)
-    (V := continuousInteractionPicture energy V)
-    (U := fun t : ℝ => dysonExponentialCandidate energy V t lam)
-    ContinuousLinearMap.norm_id_le hcont.continuousOn lam
-    (continuous_iff_continuousAt.2 fun t => (hderiv t).continuousAt).continuousOn
-    (fun t _ => Dyson.eq_one_sub_integral_of_hasDerivAt hcont lam
-      (by simp [dysonExponentialCandidate]) hderiv t)
-  simpa [dysonExponentialCandidate] using (hEq ⟨hτ, le_rfl⟩).symm
+  rw [show continuousInteractionPicture energy V =
+      NormedSpace.expConj (continuousDiagonalHamiltonian energy)
+        (finiteContinuousOperatorAlgEquiv V) from
+    funext (continuousInteractionPicture_eq_expConj energy V)]
+  exact Dyson.evolution_expConj ContinuousLinearMap.norm_id_le _ _ hτ lam
 
 /-- At the thermal endpoint, left multiplication by the inverse free evolution leaves the
 interacting Gibbs exponential. -/

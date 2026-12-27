@@ -1,3 +1,6 @@
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.Heisenberg
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.OccupationBasis
 import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
@@ -95,47 +98,23 @@ noncomputable def diagonalEvolutionEquiv (energy : Config → ℝ) (τ : ℝ) :
 
 /-! ## Algebraic Heisenberg-type evolution of a general operator -/
 
-/-- **The algebraic imaginary-time (Heisenberg-type) evolution of operators under the diagonal
-free Hamiltonian**, bundled as Mathlib's canonical conjugation algebra equivalence. Applying it to
-`A` gives `A(τ) := e^{τH₀} A e^{-τH₀}`. This is an algebraic-Fock construction, not a
-completed-Hilbert-space operator exponential. -/
-noncomputable def heisenbergEvolve (energy : Config → ℝ) (τ : ℝ) :
-    (AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) ≃ₐ[ℂ]
-      (AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :=
-  (diagonalEvolutionEquiv energy τ).conjAlgEquiv ℂ
-
 /-- Unbundled composition formula for diagonal Heisenberg conjugation. -/
 theorem heisenbergEvolve_eq_comp (energy : Config → ℝ) (τ : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
-    heisenbergEvolve energy τ A =
+    heisenbergEvolve (diagonalEvolutionEquiv energy) τ A =
       diagonalEvolution energy τ * (A * diagonalEvolution energy (-τ)) := rfl
 
 @[simp]
 theorem heisenbergEvolve_zero (energy : Config → ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
-    heisenbergEvolve energy 0 A = A := by simp [heisenbergEvolve_eq_comp]
+    heisenbergEvolve (diagonalEvolutionEquiv energy) 0 A = A := by simp [heisenbergEvolve_eq_comp]
 
 /-- Successive imaginary-time conjugations add their times, including negative times. -/
 theorem heisenbergEvolve_add (energy : Config → ℝ) (s t : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
-    heisenbergEvolve energy s (heisenbergEvolve energy t A) =
-      heisenbergEvolve energy (s + t) A := by
+    heisenbergEvolve (diagonalEvolutionEquiv energy) s (heisenbergEvolve (diagonalEvolutionEquiv energy) t A) =
+      heisenbergEvolve (diagonalEvolutionEquiv energy) (s + t) A := by
   simp only [heisenbergEvolve_eq_comp, neg_add_rev, ← diagonalEvolution_add, mul_assoc]
-
-/-- A finite ordered product of eigenoperators evolves with the sum of their energy shifts.
-The operators need not commute, and the number of factors is arbitrary. -/
-theorem heisenbergEvolve_prod_ofFn_eq_smul
-    (energy : Config → ℝ) (τ : ℝ) {n : ℕ}
-    (A : Fin n → (AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
-    (δ : Fin n → ℝ)
-    (h : ∀ i, heisenbergEvolve energy τ (A i) =
-      Complex.exp ((τ : ℂ) * (δ i : ℂ)) • A i) :
-    heisenbergEvolve energy τ (List.ofFn A).prod =
-      Complex.exp ((τ : ℂ) * ((∑ i, δ i : ℝ) : ℂ)) • (List.ofFn A).prod := by
-  simp only [map_list_prod, List.map_ofFn, Function.comp_def, h]
-  rw [ScalarExchange.prod_ofFn_smul, ← Complex.exp_sum, ← Finset.mul_sum]
-  push_cast
-  rfl
 
 /-! ## Matrix coefficients -/
 
@@ -162,7 +141,7 @@ entry, rescaled by `exp(τ(energy m - energy n))` — the interaction-picture ma
 formula, for an arbitrary configuration type. -/
 theorem matrixCoeff_heisenbergEvolve (energy : Config → ℝ) (τ : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (m n : Config) :
-    matrixCoeff (heisenbergEvolve energy τ A) m n =
+    matrixCoeff (heisenbergEvolve (diagonalEvolutionEquiv energy) τ A) m n =
       Complex.exp ((τ * (energy m - energy n) : ℝ) : ℂ) * matrixCoeff A m n := by
   simp only [heisenbergEvolve_eq_comp, matrixCoeff, basisState, diagonalEvolution,
     Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply, ← Complex.exp_add,
@@ -170,7 +149,7 @@ theorem matrixCoeff_heisenbergEvolve (energy : Config → ℝ) (τ : ℝ)
 
 /-- Every basis-diagonal operator is fixed by diagonal Heisenberg evolution. -/
 theorem heisenbergEvolve_diagonalOperator (energy : Config → ℝ) (τ : ℝ) (a : Config → ℂ) :
-    heisenbergEvolve energy τ (Finsupp.diagonalOperator a) = Finsupp.diagonalOperator a := by
+    heisenbergEvolve (diagonalEvolutionEquiv energy) τ (Finsupp.diagonalOperator a) = Finsupp.diagonalOperator a := by
   apply matrixCoeff_ext
   intro m n
   by_cases h : m = n <;> simp [matrixCoeff_heisenbergEvolve, matrixCoeff_diagonalOperator, h]
@@ -179,7 +158,7 @@ theorem heisenbergEvolve_diagonalOperator (energy : Config → ℝ) (τ : ℝ) (
 scalar. No thermal interpretation or exchange statistics are required. -/
 theorem diagonalEvolution_mul_of_heisenbergEvolve_eq_smul
     {energy : Config → ℝ} {τ : ℝ} {C : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config}
-    {z : ℂ} (hC : heisenbergEvolve energy τ C = z • C) :
+    {z : ℂ} (hC : heisenbergEvolve (diagonalEvolutionEquiv energy) τ C = z • C) :
     diagonalEvolution energy τ * C = z • (C * diagonalEvolution energy τ) := by
   have h := congrArg (fun f => f * diagonalEvolution energy τ) hC
   simpa only [heisenbergEvolve_eq_comp, mul_assoc, diagonalEvolution_neg_comp,
@@ -192,7 +171,7 @@ theorem diagonalEvolution_mul_of_heisenbergEvolve_eq_smul
 noncomputable def interactionPicture (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (τ : ℝ) :
     AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
-  heisenbergEvolve energy τ V
+  heisenbergEvolve (diagonalEvolutionEquiv energy) τ V
 
 /-- Ordered product of interaction-picture operators at their respective times. -/
 noncomputable def sequenceInteractionPicture {Label : Type*} {n : ℕ}
@@ -204,7 +183,7 @@ noncomputable def sequenceInteractionPicture {Label : Type*} {n : ℕ}
 theorem sequenceInteractionPicture_eq_smul {Label : Type*} {n : ℕ}
     (energy : Config → ℝ) (A : Label → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (f : Label → ℝ → ℂ)
-    (h : ∀ τ a, heisenbergEvolve energy τ (A a) = f a τ • A a)
+    (h : ∀ τ a, heisenbergEvolve (diagonalEvolutionEquiv energy) τ (A a) = f a τ • A a)
     (q : Fin n → Label) (τ : Fin n → ℝ) :
     sequenceInteractionPicture energy A q τ =
       sequenceTimeFactor f q τ • orderedOperatorProduct A q := by
@@ -225,7 +204,7 @@ theorem support_interactionPicture_basisState (energy : Config → ℝ)
     (interactionPicture energy V τ (basisState n)).support = (V (basisState n)).support := by
   ext m
   simp only [Finsupp.mem_support_iff]
-  change matrixCoeff (heisenbergEvolve energy τ V) m n ≠ 0 ↔ matrixCoeff V m n ≠ 0
+  change matrixCoeff (heisenbergEvolve (diagonalEvolutionEquiv energy) τ V) m n ≠ 0 ↔ matrixCoeff V m n ≠ 0
   simp [matrixCoeff_heisenbergEvolve, Complex.exp_ne_zero]
 
 /-- Every interaction-picture matrix coefficient is continuous in imaginary time. -/
@@ -238,19 +217,107 @@ theorem continuous_matrixCoeff_interactionPicture (energy : Config → ℝ)
 
 /-! ## Energy-shift eigenoperators -/
 
-/-- A fixed real support shift makes an operator an eigenoperator of diagonal Heisenberg evolution. -/
-theorem heisenbergEvolve_eq_smul_of_carriesShift
+/-- Sum the mode commutators on the finite union of the two occupation supports
+and the distinguished mode. This also covers infinitely many available modes. -/
+theorem carriesShift_occupationEnergy {Mode : Type*} [DecidableEq Mode]
+    [OccupationBasis Mode Config] (ε : Mode → ℝ) (j : Mode) (q : ℝ)
+    (A : Module.End ℂ (AlgebraicFock Config))
+    (h : ∀ i, ⁅Finsupp.diagonalOperator
+        (fun n : Config => (OccupationBasis.occupation n i : ℂ)), A⁆ =
+      ((if i = j then q else 0 : ℝ) : ℂ) • A) :
+    Finsupp.CarriesShift (occupationEnergy ε) A (q * ε j) := by
+  intro m n hmn
+  let S := insert j (OccupationBasis.support (Mode := Mode) m ∪
+    OccupationBasis.support (Mode := Mode) n)
+  have hsum (x : Config) (hx : OccupationBasis.support (Mode := Mode) x ⊆ S) :
+      occupationEnergy ε x = ∑ i ∈ S, (OccupationBasis.occupation x i : ℝ) * ε i := by
+    apply Finset.sum_subset hx
+    intro i _ hi
+    have hz : OccupationBasis.occupation x i = 0 :=
+      not_ne_iff.mp (mt (OccupationBasis.mem_support_iff x i).mpr hi)
+    rw [hz, Nat.cast_zero, zero_mul]
+  rw [hsum m (by intro i hi; simp [S, hi]), hsum n (by intro i hi; simp [S, hi])]
+  have he (i : Mode) : (OccupationBasis.occupation m i : ℝ) =
+      (OccupationBasis.occupation n i : ℝ) + (if i = j then q else 0) := by
+    have hs := (Finsupp.carriesShift_iff_lie_diagonalOperator
+      (fun x : Config => (OccupationBasis.occupation x i : ℂ)) A _).mpr (h i)
+    apply Complex.ofReal_injective
+    rw [Complex.ofReal_add, Complex.ofReal_natCast, Complex.ofReal_natCast]
+    exact hs m n hmn
+  simp only [he, add_mul, Finset.sum_add_distrib]
+  have hj : j ∈ S := by simp [S]
+  simp [ite_mul, hj]
+
+section
+
+variable {Mode : Type*} [DecidableEq Mode] [OccupationBasis Mode Config] {s : Statistics}
+    (a : ExchangeAlgebra s Mode (Module.End ℂ (AlgebraicFock Config)))
+    (hN : ∀ i, a.create i * a.annihilate i = Finsupp.diagonalOperator
+      (fun n : Config => (OccupationBasis.occupation n i : ℂ)))
+
+include hN in
+/-- Energy raised by creation, derived from the exchange relations. -/
+theorem ExchangeAlgebra.carriesShift_create (ε : Mode → ℝ) (j : Mode) :
+    Finsupp.CarriesShift (occupationEnergy ε) (a.create j) (ε j) := by
+  simpa only [one_mul] using carriesShift_occupationEnergy ε j 1 (a.create j) (by
+    intro i
+    rw [← hN i]
+    rw [Ring.lie_def]
+    rw [a.number_create]
+    split <;> simp)
+
+include hN in
+/-- Energy lowered by annihilation, derived from the exchange relations. -/
+theorem ExchangeAlgebra.carriesShift_annihilate (ε : Mode → ℝ) (j : Mode) :
+    Finsupp.CarriesShift (occupationEnergy ε) (a.annihilate j) (-ε j) := by
+  simpa only [neg_one_mul] using carriesShift_occupationEnergy ε j (-1) (a.annihilate j) (by
+    intro i
+    rw [← hN i]
+    rw [Ring.lie_def]
+    rw [a.number_annihilate]
+    split <;> simp)
+
+end
+
+/-- A real energy shift gives the free Hamiltonian commutator on the algebraic domain. -/
+theorem lie_diagonalOperator_of_carriesShift {energy : Config → ℝ} {q : ℝ}
+    {A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config}
+    (h : Finsupp.CarriesShift energy A q) :
+    ⁅Finsupp.diagonalOperator (fun n => (energy n : ℂ)), A⁆ = (q : ℂ) • A :=
+  (Finsupp.carriesShift_iff_lie_diagonalOperator (fun n => (energy n : ℂ)) A _).mp
+    (h.map Complex.ofRealHom.toAddMonoidHom)
+
+/-- The weak Heisenberg equation on the finite-support domain, with arbitrary
+configuration set and no bound on the energy function. -/
+theorem hasDerivAt_matrixCoeff_heisenbergEvolve (energy : Config → ℝ)
+    (A : Module.End ℂ (AlgebraicFock Config)) (m n : Config) (t : ℝ) :
+    HasDerivAt (fun s => matrixCoeff (heisenbergEvolve (diagonalEvolutionEquiv energy) s A) m n)
+      (matrixCoeff (heisenbergEvolve (diagonalEvolutionEquiv energy) t
+        ⁅Finsupp.diagonalOperator (fun i => (energy i : ℂ)), A⁆) m n) t := by
+  have he : matrixCoeff ⁅Finsupp.diagonalOperator (fun i => (energy i : ℂ)), A⁆ m n =
+      ((energy m : ℂ) - energy n) * matrixCoeff A m n := by
+    let d := fun i => (energy i : ℂ)
+    change (Finsupp.diagonalOperator d (A (Finsupp.single n 1)) -
+      A (Finsupp.diagonalOperator d (Finsupp.single n 1))) m =
+        (d m - d n) * A (Finsupp.single n 1) m
+    rw [Finsupp.sub_apply, Finsupp.diagonalOperator_single, map_smul, Finsupp.smul_apply,
+      Finsupp.diagonalOperator_apply, smul_eq_mul, sub_mul]
+  simp only [matrixCoeff_heisenbergEvolve, he, Complex.ofReal_mul, Complex.ofReal_sub,
+    Complex.exp_eq_exp_ℂ]
+  simpa only [Complex.real_smul, mul_assoc] using
+    (hasDerivAt_exp_smul_const ((energy m : ℂ) - energy n) t).mul_const (matrixCoeff A m n)
+
+/-- The commutator criterion on the algebraic domain, including unbounded free generators. -/
+theorem heisenbergEvolve_eq_smul_of_lie
     (energy : Config → ℝ) (q τ : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (hA : Finsupp.CarriesShift energy A q) :
-    heisenbergEvolve energy τ A = Complex.exp ((τ : ℂ) * (q : ℂ)) • A := by
+    (hA : ⁅Finsupp.diagonalOperator (fun n => (energy n : ℂ)), A⁆ = (q : ℂ) • A) :
+    heisenbergEvolve (diagonalEvolutionEquiv energy) τ A = Complex.exp ((τ : ℂ) * (q : ℂ)) • A := by
   apply matrixCoeff_ext
   intro m n
-  rw [matrixCoeff_heisenbergEvolve]
-  change _ = Complex.exp ((τ : ℂ) * (q : ℂ)) * matrixCoeff A m n
-  by_cases hmn : matrixCoeff A m n = 0
-  · simp [hmn]
-  · rw [hA m n hmn, add_sub_cancel_left, Complex.ofReal_mul]
+  exact eval_evolve_of_lie (heisenbergEvolve (diagonalEvolutionEquiv energy)) _ A
+    (matrixCoeffLinear m n) (q : ℂ) (heisenbergEvolve_zero energy A) hA
+    (hasDerivAt_matrixCoeff_heisenbergEvolve energy A m n) τ
 
 /-- A fixed real support shift intertwines the operator with diagonal evolution, with the
 corresponding scalar exponential. -/
@@ -261,7 +328,8 @@ theorem diagonalEvolution_comp_of_carriesShift
     diagonalEvolution energy τ * A =
       Complex.exp ((τ : ℂ) * (q : ℂ)) • (A * diagonalEvolution energy τ) :=
   diagonalEvolution_mul_of_heisenbergEvolve_eq_smul
-    (heisenbergEvolve_eq_smul_of_carriesShift energy q τ A hA)
+    (heisenbergEvolve_eq_smul_of_lie energy q τ A
+      (lie_diagonalOperator_of_carriesShift hA))
 
 end Common
 end SecondQuantization

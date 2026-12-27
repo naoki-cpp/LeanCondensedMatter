@@ -97,7 +97,8 @@ theorem externalFieldOperator_eq_smul_bare (ε : Mode → ℝ) (τ : ℝ)
         bareExternalFieldOperator label := by
   simpa only [externalFieldOperator, imaginaryTimeEvolve, bareExternalFieldOperator,
     Complex.ofReal_mul] using
-    Common.heisenbergEvolve_ladderOperator (fermionEnergy ε) ε create annihilate τ label
+    Common.heisenbergEvolve_ladderOperator
+      (Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ε)) τ) ε create annihilate τ label
       (imaginaryTimeEvolve_create ε τ) (imaginaryTimeEvolve_annihilate ε τ)
 
 /-- The scalar coefficient in the zeta-commutator of two evolved fields. -/
@@ -131,11 +132,11 @@ Gibbs/KMS evolution at thermal dispersion `ξ`. The physical time coordinate is 
 only the KMS eigenvalue shift uses `ξ`. -/
 theorem heisenbergEvolve_timedFieldOperator (ε ξ : Mode → ℝ) (β : ℝ)
     (field : Common.TimedField Mode) :
-    Common.heisenbergEvolve (fermionEnergy ξ) (-β) (timedFieldOperator ε field) =
+    Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ξ)) (-β) (timedFieldOperator ε field) =
       Complex.exp (((Common.FieldLabel.energyShift ξ field.label * (-β) : ℝ) : ℂ)) •
         timedFieldOperator ε field := by
   have hbare :
-      Common.heisenbergEvolve (fermionEnergy ξ) (-β)
+      Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ξ)) (-β)
           (bareExternalFieldOperator field.label) =
         Complex.exp (((Common.FieldLabel.energyShift ξ field.label * (-β) : ℝ) : ℂ)) •
           bareExternalFieldOperator field.label := by

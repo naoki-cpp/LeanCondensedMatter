@@ -239,12 +239,12 @@ theorem dysonCoeff_eq_sum_sequences [Fintype Label]
 theorem dysonCoeff_sum_smul_eq_sum_sequences [Fintype Label]
     (energy : Config → ℝ) (A : Label → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (f : Label → ℝ → ℂ) (g : Label → ℂ) (hf : ∀ a, Continuous (f a))
-    (h : ∀ τ a, heisenbergEvolve energy τ (A a) = f a τ • A a) :
+    (h : ∀ τ a, heisenbergEvolve (diagonalEvolutionEquiv energy) τ (A a) = f a τ • A a) :
     ∀ (n : ℕ) (t : ℝ), dysonCoeff energy (∑ a, g a • A a) n t =
       ∑ q : Fin n → Label, dysonSequenceCoeff f g q t • orderedOperatorProduct A q := by
   refine dysonCoeff_eq_sum_sequences energy _ A f g hf ?_
   intro τ
-  change heisenbergEvolve energy τ (∑ a, g a • A a) = _
+  change heisenbergEvolve (diagonalEvolutionEquiv energy) τ (∑ a, g a • A a) = _
   simp only [map_sum, map_smul, h, smul_smul]
 
 /-- A finitely supported sum of eigenoperators has the same sequence expansion,
@@ -253,7 +253,7 @@ theorem dysonCoeff_finset_sum_smul_eq_sum_sequences
     (energy : Config → ℝ) (A : Label → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (support : Finset Label) (f : Label → ℝ → ℂ) (g : Label → ℂ)
     (hf : ∀ a, Continuous (f a))
-    (h : ∀ τ a, heisenbergEvolve energy τ (A a) = f a τ • A a) :
+    (h : ∀ τ a, heisenbergEvolve (diagonalEvolutionEquiv energy) τ (A a) = f a τ • A a) :
     ∀ (n : ℕ) (t : ℝ), dysonCoeff energy (∑ a ∈ support, g a • A a) n t =
       ∑ q : Fin n → ↥support, dysonSequenceCoeff f g (fun i => (q i : Label)) t •
         orderedOperatorProduct A (fun i => (q i : Label)) := by
