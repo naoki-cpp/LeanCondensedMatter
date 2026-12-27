@@ -57,11 +57,15 @@ def dOrbitalAngularMomentum (ℏ : ℝ) (axis : Fin 3) : Module.End ℂ (symmetr
 theorem dOrbitalAngularMomentum_apply (ℏ : ℝ) (axis : Fin 3) (Q : symmetricTraceFree ℂ) :
     (dOrbitalAngularMomentum ℏ axis Q).val = ⁅cartesianAngularMomentum ℏ axis, Q.val⁆ := rfl
 
-/-- The commutator computes the degree-two physical generator at every point. -/
-theorem dOrbitalAngularMomentum_eq_physicalGenerator (ℏ : ℝ) (axis : Fin 3)
-    (Q : symmetricTraceFree ℂ) (x : Fin 3 → ℂ) :
-    x ⬝ᵥ (dOrbitalAngularMomentum ℏ axis Q).val *ᵥ x =
-      eval x (harmonicAngularMomentum 2 ℏ axis (quadraticHarmonicEquiv Q)).val := by
+/-- The Cartesian coefficient equivalence intertwines the two operators. -/
+theorem quadraticHarmonicEquiv_angularMomentum (ℏ : ℝ) (axis : Fin 3)
+    (Q : symmetricTraceFree ℂ) :
+    quadraticHarmonicEquiv (dOrbitalAngularMomentum ℏ axis Q) =
+      harmonicAngularMomentum 2 ℏ axis (quadraticHarmonicEquiv Q) := by
+  apply harmonic_ext
+  intro x
+  change eval x (quadraticPolynomial (dOrbitalAngularMomentum ℏ axis Q).val) = _
+  rw [eval_quadraticPolynomial]
   have hs := ((mem_symmetricTraceFree ℂ).mp Q.property).1
   let G := cartesianRotationGenerator (R := ℂ) axis
   have h : x ⬝ᵥ (Q.val * G) *ᵥ x = -(x ⬝ᵥ (G * Q.val) *ᵥ x) := by
@@ -75,16 +79,6 @@ theorem dOrbitalAngularMomentum_eq_physicalGenerator (ℏ : ℝ) (axis : Fin 3)
   rw [harmonicAngularMomentum_eq, hg, dOrbitalAngularMomentum_apply, cartesianAngularMomentum_eq,
     smul_lie, smul_mulVec, dotProduct_smul, Ring.lie_def, sub_mulVec, dotProduct_sub,
     h, sub_neg_eq_add, mulVec_add, dotProduct_add, mulVec_mulVec]
-
-/-- The Cartesian coefficient equivalence intertwines the two operators. -/
-theorem quadraticHarmonicEquiv_angularMomentum (ℏ : ℝ) (axis : Fin 3)
-    (Q : symmetricTraceFree ℂ) :
-    quadraticHarmonicEquiv (dOrbitalAngularMomentum ℏ axis Q) =
-      harmonicAngularMomentum 2 ℏ axis (quadraticHarmonicEquiv Q) := by
-  apply harmonic_ext
-  intro x
-  rw [← dOrbitalAngularMomentum_eq_physicalGenerator, ← eval_quadraticPolynomial]
-  rfl
 
 theorem dOrbitalAngularMomentum_commutator (ℏ : ℝ) (i : Fin 3) :
     ⁅dOrbitalAngularMomentum ℏ i, dOrbitalAngularMomentum ℏ (i + 1)⁆ =

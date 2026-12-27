@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.RingTheory.HarmonicGenerator
 import LeanCondensedMatter.QuantumMechanics.AngularMomentum.LieRepresentation
-import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Module
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 import LeanCondensedMatter.Math.RingTheory.HarmonicPolynomial
@@ -72,13 +72,7 @@ noncomputable def harmonicLieRepresentation (l : ℕ) :
 The evaluation theorem below identifies it with the derivative of the orbit. -/
 noncomputable def harmonicAngularMomentum (l : ℕ) (ℏ : ℝ) (axis : Fin 3) :
     Module.End ℂ (harmonicHomogeneous (Fin 3) ℂ l) :=
-  (Complex.I * (ℏ : ℂ)) • harmonicRotationGenerator l axis
-
-theorem harmonicAngularMomentum_eq_lieRepresentation (l : ℕ) (ℏ : ℝ) (axis : Fin 3) :
-    harmonicAngularMomentum l ℏ axis = (Complex.I * (ℏ : ℂ)) •
-      harmonicLieRepresentation l (infinitesimalRotation (Pi.single axis 1)) := by
-  rw [harmonicLieRepresentation, rotationLieHom_single]
-  rfl
+  (Complex.I * (ℏ : ℂ)) • harmonicLieRepresentation l (infinitesimalRotation (Pi.single axis 1))
 
 theorem harmonicAngularMomentum_commutator (l : ℕ) (ℏ : ℝ) (i : Fin 3) :
     ⁅harmonicAngularMomentum l ℏ i, harmonicAngularMomentum l ℏ (i + 1)⁆ =
@@ -86,25 +80,25 @@ theorem harmonicAngularMomentum_commutator (l : ℕ) (ℏ : ℝ) (i : Fin 3) :
   have h := angularMomentum_commutator (harmonicLieRepresentation l) ℏ
     (Pi.single i 1) (Pi.single (i + 1) 1)
   rw [crossProduct_single_cyclic] at h
-  simp only [harmonicAngularMomentum_eq_lieRepresentation]
   exact h
 
 theorem harmonicAngularMomentum_casimir (ℏ : ℝ) (p : harmonicHomogeneous (Fin 3) ℂ l) :
     (∑ i, harmonicAngularMomentum l ℏ i (harmonicAngularMomentum l ℏ i p)) =
       ((l : ℂ) * (l + 1) * (ℏ : ℂ) ^ 2) • p := by
-  simp only [harmonicAngularMomentum, LinearMap.smul_apply, map_smul, ← Finset.smul_sum,
+  simp only [harmonicAngularMomentum, harmonicLieRepresentation, rotationLieHom_single,
+    LinearMap.smul_apply, map_smul, ← Finset.smul_sum,
     harmonicRotationGenerator_casimir, ← Nat.cast_smul_eq_nsmul ℂ, Nat.cast_mul,
     Nat.cast_add, Nat.cast_one, smul_neg, smul_smul]
-  rw [← neg_smul]
-  congr 1
-  linear_combination -((l : ℂ) * (l + 1) * (ℏ : ℂ) ^ 2) * Complex.I_sq
+  rw [← neg_smul, ← mul_assoc, ← sq, mul_pow, Complex.I_sq]
+  module
 
 theorem harmonicAngularMomentum_eq (ℏ : ℝ) (axis : Fin 3)
     (p : harmonicHomogeneous (Fin 3) ℂ l) (x : Fin 3 → ℂ) :
     eval x (harmonicAngularMomentum l ℏ axis p).val = (Complex.I * (ℏ : ℂ)) •
       (x ⬝ᵥ cartesianRotationGenerator (R := ℂ) axis *ᵥ
         (fun i => eval x (pderiv i p.val))) := by
-  simp only [harmonicAngularMomentum, LinearMap.smul_apply, Submodule.coe_smul,
+  simp only [harmonicAngularMomentum, harmonicLieRepresentation, rotationLieHom_single,
+    LinearMap.smul_apply, Submodule.coe_smul,
     harmonicRotationGenerator_apply, smul_eq_C_mul, map_mul, eval_C, map_sub, eval_X,
     cartesianRotationGenerator, LinearMap.toMatrix'_mulVec]
   rw [smul_eq_mul]
