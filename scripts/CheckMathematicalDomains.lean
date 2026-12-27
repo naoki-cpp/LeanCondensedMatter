@@ -64,6 +64,28 @@ private def review (e : Expr) : Array Name :=
          `deriv_zero_of_not_differentiableAt, `getElem!, `List.get!, `Array.get!].contains n
     then acc.push n else acc
 
+-- A zero-context hunk gives the new line interval. A pure deletion at line n
+-- affects a declaration only when the gap between n and n+1 lies inside it.
+private def overlaps (first last start count : Nat) : Bool :=
+  if count == 0 then first ≤ start && start < last
+  else start ≤ last && first < start + count
+
+private def edited (patch : String) (first last : Nat) : IO Bool := do
+  for line in patch.splitOn "\n" do
+    unless line.startsWith "@@ " do continue
+    let some field := (line.splitOn " ")[2]? | throw <| IO.userError line
+    let fields := (field.drop 1).toString.splitOn ","
+    let some start := fields.head?.bind String.toNat? | throw <| IO.userError line
+    let some count := (fields[1]?.getD "1").toNat? | throw <| IO.userError line
+    if overlaps first last start count then return true
+  return false
+
+private def justified (doc : String) : Bool :=
+  (doc.splitOn "\n").any fun line =>
+    let line := line.trimAscii.toString
+    let marker := "Domain justification:"
+    line.startsWith marker && !(line.drop marker.length).trimAscii.isEmpty
+
 section Tests
 
 private def underflow : Nat := 0 - 1
@@ -81,6 +103,13 @@ private def zeroPower := (0 : Nat) ^ 0
 private theorem boundary (n : Nat) : 0 - n = 0 := Nat.zero_sub n
 
 run_cmd do
+  unless (← edited "@@ -1 +5 @@\n@@ -7,2 +9,0 @@" 5 6) &&
+      (← edited "@@ -7,2 +9,0 @@" 8 10) &&
+      !(← edited "@@ -7,2 +9,0 @@" 8 9) &&
+      !(← edited "@@ -4 +1,4 @@" 5 8) &&
+      justified "Domain justification: h proves the bound." &&
+      !justified "Domain justification:   " do
+    throwError "domain review scope regression"
   for (name, expected) in #[
       (``underflow, true), (``signed, false), (``ordinary, false),
       (``symbolic, false), (``zeroDiv, true), (``wrapped, true), (``inRange, false),
@@ -102,6 +131,8 @@ end Tests
 run_cmd do
   let env ← getEnv
   let modules := env.allImportedModuleNames.map fun n => n.getRoot == `LeanCondensedMatter
+  let base ← IO.getEnv "DOMAIN_BASE"
+  let mut patches : Std.HashMap String String := {}
   let mut count : Nat := 0
   for (name, info) in env.constants.toList do
     let some idx := env.const2ModIdx.get? name | continue
@@ -115,18 +146,34 @@ run_cmd do
     | .thmInfo t => terms := terms.push ("proof", t.value)
     | _ => pure ()
     let site := s!"{env.header.moduleNames[idx.toNat]!}:{loc.range.pos.line} {name}"
+    let mut findings : Array String := #[]
     for (part, term) in terms do
       if let some bad := term.find? literalViolation then
         if part == "proof" then
-          logInfo m!"{site} [proof] review literal outside domain: {bad}"
+          findings := findings.push s!"proof uses out-of-domain {bad.getAppFn.constName?.getD .anonymous}"
         else
           logError m!"{site} [{part}] literal outside domain: {bad}"
       else if part != "proof" then
         if let some op := term.find? reviewOperation then
-          logInfo m!"{site} [{part}] review domain of {op.getAppFn}"
+          findings := findings.push s!"{part} uses {op.getAppFn.constName?.getD .anonymous}"
       let deps := review term
       unless deps.isEmpty do
-        logInfo m!"{site} [{part}] review domain dependencies: {deps}"
+        findings := findings.push s!"{part} dependencies {deps}"
+    if findings.isEmpty then continue
+    let msg := s!"{site}: {String.intercalate "; " findings.toList}"
+    if let some base := base then
+      let path := (env.header.moduleNames[idx.toNat]!.toString.replace "." "/") ++ ".lean"
+      unless patches.contains path do
+        let patch ← IO.Process.run {cmd := "git", args := #["diff", "--no-color", "--no-renames",
+          "--no-ext-diff", "--no-textconv", "-U0", base, "--", path]}
+        patches := patches.insert path patch
+      unless ← edited patches[path]! loc.range.pos.line loc.range.endPos.line do
+        logInfo m!"Unchanged domain candidate: {msg}"
+        continue
+    if justified ((← findDocString? env name).getD "") then
+      logInfo m!"Documented domain candidate: {msg}"
+    else
+      logError m!"{msg}. Prove the domain condition and explain it in the declaration docstring with 'Domain justification: …'."
   if count == 0 then throwError "no project declarations scanned"
   logInfo m!"Mathematical domains: scanned {count} declarations."
 

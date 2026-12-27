@@ -59,10 +59,11 @@ Use existing types, hypotheses, or local proofs to discharge these obligations. 
 
 Require finite multiplicities before indexing a spectral sum by `Fin (Module.finrank …)`. Check finiteness before interpreting `Nat.card` as a count. Establish invertibility when a matrix inverse solves an equation, and convergence when using `limUnder`. For a meaningful limiting process, check that the source filter is nontrivial. When using `Function.invFun`, justify the inverse law on the points in question.
 
-Run `lake env lean scripts/CheckMathematicalDomains.lean` after building the library.
+After building the library, run `DOMAIN_BASE=origin/main lake env lean scripts/CheckMathematicalDomains.lean` on a topic branch with a current base. Stage new files before running the check so Git can see them. Omit `DOMAIN_BASE` for a strict audit of all imported declarations.
 
 - CI rejects direct literal natural underflow, predecessor of zero, zero divisors in division or remainder, inverse of zero, `Real.log 0`, negative literals passed to `Real.sqrt` or `Int.toNat`, `ENNReal.toReal ⊤`, and out-of-range `Fin` numerals in imported project declaration types and definition bodies.
-- Review candidates include natural subtraction and division, matrix inverses, `0 ^ 0`, negative log arguments, limits from the bottom filter, selected direct dependencies and literal findings in theorem proofs. Review the surrounding hypotheses and intended interpretation.
+- CI also rejects unresolved findings in new or edited declarations, including natural subtraction and division, matrix inverses, `0 ^ 0`, negative log arguments, limits from the bottom filter, selected dependencies and literal findings in proofs. It compares the checkout with its first parent (the target branch for a PR merge). Unchanged candidates remain visible in the log.
+- Eliminate reliance on defaults. For a legitimate use, include a line beginning with `Domain justification:` in the declaration docstring and explain the relevant bounds, evidence or intentional extension for all findings. CI checks for a nonempty explanation. Reviewers verify it against the proof. This cannot waive a literal violation in a type or definition.
 - The audit checks direct elaborated expressions. It does not unfold aliases, solve bounds, or establish arbitrary analytic hypotheses. A clean run does not establish domain validity.
 
 ## Proof style

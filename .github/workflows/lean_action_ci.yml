@@ -131,6 +131,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
+          fetch-depth: 2
           persist-credentials: false
 
       # Mathlib's own binary cache restores dependency build products. Keep only this project's
@@ -200,6 +201,9 @@ jobs:
       - name: Check mathematical domains
         if: ${{ !cancelled() && steps.lean-build.outcome == 'success' && needs.changes.outputs.lean == 'true' }}
         timeout-minutes: 15
+        env:
+          # A pull request checkout is a merge commit with the target branch as first parent.
+          DOMAIN_BASE: HEAD^1
         run: lake env lean scripts/CheckMathematicalDomains.lean
 
       - name: Report operator normal-form candidates (advisory)
