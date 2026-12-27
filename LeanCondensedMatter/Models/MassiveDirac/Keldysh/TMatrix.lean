@@ -1,0 +1,164 @@
+import LeanCondensedMatter.Models.MassiveDirac.Keldysh.LinearField
+import LeanCondensedMatter.Models.MassiveDirac.Model.Onoda
+import LeanCondensedMatter.Models.MassiveDirac.Model.Operator
+import LeanCondensedMatter.Models.RashbaExchange.Model
+import LeanCondensedMatter.Models.RashbaExchange.Operator
+import LeanCondensedMatter.Models.RashbaExchange.TMatrix
+import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import LeanCondensedMatter.Transport.Disorder.TMatrix
+import LeanCondensedMatter.Transport.Resolvent.Basic
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
+set_option linter.style.header false
+
+/-!
+# Field vertices for a fixed longitudinal momentum
+
+[Onoda, Sugimoto and Nagaosa, Eqs. (5), (10)–(15)](https://arxiv.org/pdf/cond-mat/0605580#page=2).
+The same disk and impurity parameters enter equilibrium and its linear response.
+We take solutions of the integral equations as input, without assuming convergence
+of an iteration. Energy includes the chemical potential and retains the mean potential.
+-/
+
+namespace QuantumTheory.Models.MassiveDirac.Keldysh
+
+noncomputable section
+
+open QuantumTheory.Transport
+open QuantumTheory.Models.RashbaExchange (IsAxialTMatrixSolution selfConsistentTMatrix_iff)
+
+local notation "Op" => (DiracHilbert →L[ℂ] DiracHilbert)
+local notation "toOp" => (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
+
+/-- Real band and disorder parameters with one retarded axial trial and the
+charge-weighted surface and spectral field self-energies. -/
+structure OnodaField where
+  /-- Fixed longitudinal momentum and parameters of the avoided crossing. -/
+  slice : Onoda.Slice
+  /-- Signed carrier charge q in the current J = q v. -/
+  charge : ℝ
+  /-- Impurity number per unit area. -/
+  density : ℝ
+  /-- Real strength of the scalar impurity potential. -/
+  strength : ℝ
+  /-- Reduced Planck constant in the physical momentum measure. -/
+  hbar : ℝ
+  /-- Radius of the disk used by both the equilibrium and field equations. -/
+  cutoff : ℝ
+  /-- Common spectral half-width η in E ± iη. -/
+  broadening : ℝ
+  /-- Retarded identity coefficient s₀(E), including the mean scalar potential. -/
+  scalar : ℝ → ℂ
+  /-- Retarded coefficient of σ_z at each energy. -/
+  axial : ℝ → ℂ
+  /-- Charge-weighted local lesser coefficient U(j, E) for the RA insertion. -/
+  surfaceSelfEnergy : Fin 2 → ℝ → Op
+  /-- Charge-weighted field coefficient F(side, j, E) for the same-side insertion. -/
+  fieldSelfEnergy : SpectralSide → Fin 2 → ℝ → Op
+
+namespace OnodaField
+
+variable (D : OnodaField)
+
+/-- Select the adjoint branch of the supplied trial. -/
+def selfEnergy (s : SpectralSide) (E : ℝ) : Matrix2 :=
+  match s with
+  | .retarded => D.scalar E • (1 : Matrix2) + D.axial E • sigmaZ
+  | .advanced => star (D.scalar E) • (1 : Matrix2) + star (D.axial E) • sigmaZ
+
+/-- Momentum-dependent inverse propagator with the full quadratic dispersion. -/
+def shift (s : SpectralSide) (x y E : ℝ) : Matrix2 :=
+  spectralParameter s E D.broadening • (1 : Matrix2) -
+    RashbaExchange.hamiltonian D.slice.toRashba x y - D.selfEnergy s E
+
+/-- The signed charge enters each current once. -/
+def response : LinearField where
+  green s x y E := toOp ((D.shift s x y E)⁻¹)
+  current j x y := (D.charge : ℂ) •
+    RashbaExchange.velocityBoundedOperator D.slice.toRashba j x y
+  surfaceSelfEnergy := D.surfaceSelfEnergy
+  fieldSelfEnergy := D.fieldSelfEnergy
+
+/-- Retarded solution of the two scalar equations at the energy in question. -/
+def SolvesAt (E : ℝ) : Prop :=
+  IsAxialTMatrixSolution D.slice.toRashba D.density D.strength D.hbar D.cutoff
+    (spectralParameter .retarded E D.broadening) (D.scalar E) (D.axial E)
+
+private theorem equilibrium {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
+    let G := RashbaExchange.localGreenMatrix D.slice.toRashba (spectralParameter s E D.broadening)
+      (D.selfEnergy s E) D.hbar D.cutoff
+    (∀ p ∈ Set.uIcc 0 D.cutoff, ∀ θ : ℝ,
+      IsUnit (D.shift s (p * Real.cos θ) (p * Real.sin θ) E)) ∧
+    ∃ h : IsUnit (1 - (D.strength : ℂ) • G),
+      D.selfEnergy s E = scalarImpuritySelfEnergy D.density D.strength G h := by
+  unfold SolvesAt at sol
+  cases s
+  · exact (selfConsistentTMatrix_iff _ _ _ _ _ _ _ _).mpr sol
+  · exact (selfConsistentTMatrix_iff _ _ _ _ _ _ _ _).mpr sol.opposite
+
+/-- Single-impurity amplitude on either side with its inverse supplied by
+the retarded solution and adjoint transport. -/
+def amplitude {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) : Op :=
+  toOp (scalarImpurityTMatrix (D.strength : ℂ)
+    (RashbaExchange.localGreenMatrix D.slice.toRashba (spectralParameter s E D.broadening)
+      (D.selfEnergy s E) D.hbar D.cutoff) (by
+        obtain ⟨h, _⟩ := (D.equilibrium sol s).2
+        exact h))
+
+/-- Ordered field insertion n T₁ (∫ δG) T₂ with one physical disk measure. -/
+def insertion {E : ℝ} (sol : D.SolvesAt E) (s t : SpectralSide) (g : ℝ → ℝ → Op) : Op :=
+  (D.density : ℂ) • (D.amplitude sol s *
+    ((momentumMeasurePrefactor D.hbar : ℂ) •
+      ∫ p in (0 : ℝ)..D.cutoff, (p : ℂ) •
+        ∫ θ in (0 : ℝ)..(2 * Real.pi), g (p * Real.cos θ) (p * Real.sin θ)) *
+    D.amplitude sol t)
+
+/-- Supplied vertex equations (14)–(15). No equality of conductivities or
+kinetic equation is required as input. -/
+structure IsResponseAt {E : ℝ} (sol : D.SolvesAt E) (j : Fin 2) : Prop where
+  density_nonneg : 0 ≤ D.density
+  hbar_pos : 0 < D.hbar
+  cutoff_pos : 0 < D.cutoff
+  broadening_pos : 0 < D.broadening
+  differentiable : ∀ s p, p ∈ Set.uIcc 0 D.cutoff → ∀ θ : ℝ,
+    DifferentiableAt ℝ (D.response.green s (p * Real.cos θ) (p * Real.sin θ)) E
+  surface_integrable : DiskIntegrable D.cutoff (fun x y => D.response.lesserI j x y E)
+  spectral_integrable : ∀ s, DiskIntegrable D.cutoff (fun x y => D.response.field s j x y E)
+  surface : D.surfaceSelfEnergy j E = D.insertion sol .retarded .advanced
+    (fun x y => D.response.lesserI j x y E)
+  spectral : ∀ s, D.fieldSelfEnergy s j E = D.insertion sol s s
+    (fun x y => D.response.field s j x y E)
+
+/-- The regulated quantum kinetic equation with the RA impurity integral
+inserted explicitly. Both inverse identities follow from the same axial solution. -/
+theorem kinetic {E : ℝ} {sol : D.SolvesAt E} {j : Fin 2} (h : D.IsResponseAt sol j)
+    {p : ℝ} (hp : p ∈ Set.uIcc 0 D.cutoff) (θ : ℝ) :
+    let x := p * Real.cos θ
+    let y := p * Real.sin θ
+    let K := toOp (D.shift .retarded x y E)
+    let L := toOp (D.shift .advanced x y E)
+    let R := D.response.green .retarded x y E
+    let A := D.response.green .advanced x y E
+    let J := D.response.current j x y
+    let U := D.insertion sol .retarded .advanced (fun a b => D.response.lesserI j a b E)
+    K * D.response.lesserI j x y E - D.response.lesserI j x y E * L =
+      U * A - R * U + (Complex.I / 2) •
+        ((K - L) * (A * J * A) + (R * J * R) * (K - L) -
+          (J * (A - R) + (A - R) * J)) := by
+  intro x y K L R A J U
+  have inv (s : SpectralSide) :
+      toOp (D.shift s x y E) * D.response.green s x y E = 1 ∧
+      D.response.green s x y E * toOp (D.shift s x y E) = 1 := by
+    have hd := (Matrix.isUnit_iff_isUnit_det _).mp ((D.equilibrium sol s).1 p hp θ)
+    change IsUnit (D.shift s x y E).det at hd
+    simp only [response, ← map_mul, Matrix.mul_nonsing_inv _ hd,
+      Matrix.nonsing_inv_mul _ hd, map_one, and_self]
+  have hu : U = D.response.surfaceSelfEnergy j E := h.surface.symm
+  rw [hu]
+  exact surfaceGreen_kinetic K L R A J (D.response.surfaceSelfEnergy j E)
+    (inv .retarded).1 (inv .retarded).2 (inv .advanced).1 (inv .advanced).2
+
+end OnodaField
+end
+end QuantumTheory.Models.MassiveDirac.Keldysh

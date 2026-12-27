@@ -490,6 +490,24 @@ under W = n_imp v_imp². The physical momentum measure is attached once by the l
 realization; the mean-potential term remains separate. The MassiveDirac.Disorder umbrella
 imports BornDysonLoop directly.
 
+## Electric-field response on the Onoda slice
+
+`MassiveDirac.Keldysh.LinearField` uses charge-weighted field coefficients.
+The measured current carries one charge and the source carries the other.
+`Keldysh.TMatrix` realizes the quadratic model using `Onoda.Slice.toRashba`.
+The supplied self-energies satisfy separate ordered RA and RR/AA equations.
+The surface identity dresses only the RA current and retains both bare
+same-side terms. See [Onoda et al., Eqs. (18)–(28)](https://arxiv.org/pdf/0712.0210#page=6).
+
+`Keldysh.Conductivity` uses the canonical trace normalization and one polar
+momentum measure. For a clean spectral path it uses the real-energy resolvent
+derivative, trace cyclicity and the zero-temperature theorem in
+`Transport.Streda.TraceRepresentation`. The lower endpoint survives at finite
+width. Mathlib's interval integral is additive under the separate angular
+and radial integrability hypotheses in `DiskIntegrable`. The clean comparison
+does not assume the derivative of an energy-dependent Dyson resolvent is
+minus its square.
+
 ## Concrete models
 
 The `Models.RashbaExchange` family owns its clean Rashba-exchange Hamiltonian and spectral

@@ -212,11 +212,20 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    applies Mathlib's `NormedRing.inverse_add_norm_diff_nth_order` to give
    \(Σ=n u I+n u^2 G_\mathrm{loc}+O(u^3)\) at fixed density. This separates the
    mean potential but does not control feedback.
-3. **Keldysh response.** For occupation `f`, derive the linear-field lesser
-   response `δG^< = f′ G_I + f (δGᴬ − δGᴿ)` and its surface vertex equation.
-   Match the sum of surface and sea conductivities to the Středa calculation
-   at the same cutoff and broadening. Retain contact terms and count the
-   momentum measure once. The sea need not exhaust the intrinsic response.
+3. **Keldysh response.** For a local self-energy the
+   [lesser coefficients](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/LinearField.lean)
+   give \(δG^< = f'G_I+f(δG^A-δG^R)\). The
+   [field equations](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/TMatrix.lean)
+   use a supplied retarded solution and the ordered RA and same-side impurity
+   insertions of [Eqs. (14)–(15)](https://arxiv.org/pdf/cond-mat/0605580#page=2).
+   The kinetic equation retains the regulator in the inverse-propagator jump.
+   At zero temperature the [conductivity](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Conductivity.lean)
+   evaluates I at μ and integrates II from the lower energy cutoff a to μ.
+   For clean resolvents the sum is the finite-window Bastin integral plus the
+   surface primitive at a. An explicitly field-dependent measured current
+   would add a contact term. The pure-cone Born–Dyson tensor supplies only I.
+   Solving the impurity vertex equations and justifying cancellation of any
+   field corrections to the sea still require model input.
 4. **Regimes.** For sheet conductivities in units of `e²/h`, derive a
    finite-width skew term, then test `sₓᵧ/sₓₓ → S(u)` as `n → 0⁺` at fixed
    `u` and cutoff with `sₓₓ > 0`. Bound deviations from the intrinsic response
