@@ -534,32 +534,5 @@ noncomputable def connectedDecomposition (Leg : Label → Type*)
   connectedObject_empty := ⟨fun d => by simpa using d.2.nonempty⟩
   decompose _ := componentDecompositionEquiv
 
-/-- Sum a diagram weight over the connected diagrams on a given support. -/
-noncomputable def connectedSum [Fintype Label] [∀ a, Fintype (Leg a)]
-    {R : Type*} [AddCommMonoid R]
-    (w : ∀ {T : Finset α}, VertexDiagram Leg T → R) (S : Finset α) : R :=
-  ∑ d : {d : VertexDiagram Leg S // d.vertexGraph.Connected}, w d.1
-
-omit [DecidableEq α] in
-@[simp]
-theorem connectedSum_empty [Fintype Label] [∀ a, Fintype (Leg a)]
-    {R : Type*} [AddCommMonoid R] (w : ∀ {T : Finset α}, VertexDiagram Leg T → R) :
-    connectedSum w ∅ = 0 := by
-  letI : IsEmpty {d : VertexDiagram Leg (∅ : Finset α) // d.vertexGraph.Connected} :=
-    ⟨fun d => by simpa using d.2.nonempty⟩
-  simp [connectedSum]
-
-/-- Componentwise factorization identifies the diagram sum with the moment transform. -/
-theorem sum_eq_momentFromCumulant [Fintype Label] [∀ a, Fintype (Leg a)]
-    {R : Type*} [CommSemiring R]
-    (w : ∀ {T : Finset α}, VertexDiagram Leg T → R)
-    (h : ∀ {T : Finset α} (d : VertexDiagram Leg T),
-      w d = ∏ B : d.vertexGraph.componentPartitionOn.parts, w (d.restrictComponent B.2))
-    (S : Finset α) :
-    (∑ d : VertexDiagram Leg S, w d) = Finpartition.momentFromCumulant (connectedSum w) S := by
-  exact @ConnectedDecomposition.sum_eq_momentFromCumulant _ _ _ _
-    (connectedDecomposition (α := α) Leg) S (inferInstance : Fintype (VertexDiagram Leg S))
-    w (fun d => w d.1) (fun d => h d)
-
 end VertexDiagram
 end Combinatorics

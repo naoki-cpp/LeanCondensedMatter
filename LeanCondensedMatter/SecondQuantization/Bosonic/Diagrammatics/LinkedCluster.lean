@@ -48,19 +48,23 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
       (fun {_} d order => by
         unfold Combinatorics.VertexDiagram.orderedDataPairingEvaluation
         exact intervalIntegral.Continuous.measurableLocallyBounded continuous_const) d β
+  let D := Combinatorics.VertexDiagram.connectedDecomposition (α := Fin n) (fun q => Fin (width q))
+  let c : ∀ {T : Finset (Fin n)}, D.ConnectedObject T → ℂ := fun d => w d.1
   have hMoment :
       ∀ S : Finset (Fin n), PowerSeries.egfCoeff
           (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g))
-          S.card = Finpartition.momentFromCumulant (Combinatorics.VertexDiagram.connectedSum w) S := by
+          S.card = Finpartition.momentFromCumulant (D.connectedSum c) S := by
     intro S
-    rw [← Combinatorics.VertexDiagram.sum_eq_momentFromCumulant w hfactor]
+    rw [← @Combinatorics.ConnectedDecomposition.sum_eq_momentFromCumulant _ _ _ _ D S
+      (inferInstance : Fintype (Combinatorics.VertexDiagram (fun q => Fin (width q)) S))
+      w c (fun d => hfactor d)]
     simpa only [PowerSeries.egfCoeff, coeff_grandCanonicalGibbsDysonSeries] using!
       factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dysonThermalAmplitude
         legs ε β μ hs g S β
-  simpa only [Finset.card_univ, Fintype.card_fin, Combinatorics.VertexDiagram.connectedSum] using!
+  simpa only [Finset.card_univ, Fintype.card_fin] using!
     (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution
-      (Combinatorics.VertexDiagram.connectedSum w)
-      (Combinatorics.VertexDiagram.connectedSum_empty w) hMoment (s := (Finset.univ : Finset (Fin n))))
+      (D.connectedSum c)
+      (D.connectedSum_empty c) hMoment (s := (Finset.univ : Finset (Fin n))))
 
 end
 end Bosonic

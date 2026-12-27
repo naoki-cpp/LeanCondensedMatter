@@ -106,12 +106,15 @@ theorem dysonPartitionSeriesMoment_eq_momentFromCumulant
         (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)))
       S.card =
       Finpartition.momentFromCumulant
-        (VertexDiagram.connectedSum (α := Fin N) (Leg := fun q => Fin (width q))
-          (fun d => wickDiagramAmplitude legs ε β g d)) S := by
+        ((VertexDiagram.connectedDecomposition (α := Fin N) (fun q => Fin (width q))).connectedSum
+          (fun d => wickDiagramAmplitude legs ε β g d.1)) S := by
   rw [PowerSeries.egfCoeff,
     ← sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff heven legs ε β g]
-  rw [← VertexDiagram.sum_eq_momentFromCumulant (α := Fin N) (Leg := fun q => Fin (width q))
+  let D := VertexDiagram.connectedDecomposition (α := Fin N) (fun q => Fin (width q))
+  rw [← @ConnectedDecomposition.sum_eq_momentFromCumulant _ _ _ _ D S
+    (inferInstance : Fintype (VertexDiagram (fun q => Fin (width q)) S))
     (fun d => wickDiagramAmplitude legs ε β g d)
+    (fun d => wickDiagramAmplitude legs ε β g d.1)
     (fun d => wickDiagramAmplitude_eq_prod_components heven legs ε β g d)]
   change _ = ∑ d : VertexDiagram (fun q => Fin (width q)) S, wickDiagramAmplitude legs ε β g d
   unfold wickDiagramAmplitude
