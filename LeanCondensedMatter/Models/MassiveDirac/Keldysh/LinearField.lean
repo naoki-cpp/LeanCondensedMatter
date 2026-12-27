@@ -2,7 +2,7 @@ import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Models.MassiveDirac.Model.Operator
 import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
-import LeanCondensedMatter.Transport.Streda.TraceKernel
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 
@@ -22,7 +22,7 @@ namespace QuantumTheory.Models.MassiveDirac.Keldysh
 
 noncomputable section
 
-open QuantumTheory.Transport ContinuousLinearMap
+open QuantumTheory.Transport ContinuousLinearMap MeasureTheory
 open Complex (I)
 
 local notation "Op" => (DiracHilbert →L[ℂ] DiracHilbert)
@@ -80,29 +80,16 @@ theorem trace_surfaceGreen (X R A J U : Op) :
   simp only [surfaceGreen, twoGreenVertexTraceKernel, mul_add, add_mul, mul_sub, sub_mul,
     smul_mul_assoc, mul_smul_comm, ← mul_assoc, map_add, map_sub, map_smul, smul_eq_mul]
   ring_nf
-  <;> simp only [Complex.I_sq]
-  <;> ring
+  simp only [Complex.I_sq]
+  ring
 
-/-- Clean sea trace with the two differentiated resolvents. Cyclicity moves
-the second measured vertex in the conventional Středa II kernel. -/
-theorem trace_seaGreen_clean (H X J : Op) (E η : ℝ) :
-    let R := retardedResolvent H E η
-    let A := advancedResolvent H E η
-    -I * finiteDimensionalOperatorTrace
-      (X * seaGreen R A (-(R ^ 2)) (-(A ^ 2)) J 0 0) =
-      regularizedStredaIITraceKernel H X J E η := by
-  intro R A
-  have hrot (G : Op) : finiteDimensionalOperatorTrace (J * G ^ 2 * X * G) =
-      finiteDimensionalOperatorTrace (X * G * J * G ^ 2) :=
-    twoGreenVertexTraceKernel_swap_pairs J (G ^ 2) X G
-  rw [seaGreen_eq]
-  change _ = (finiteDimensionalOperatorTrace ((X * R ^ 2 * J - J * R ^ 2 * X) * R) -
-    finiteDimensionalOperatorTrace ((X * A ^ 2 * J - J * A ^ 2 * X) * A)) / 2
-  simp only [fieldGreen, mul_zero, zero_mul, zero_sub, mul_neg, neg_mul, mul_sub, sub_mul,
-    mul_smul_comm, ← mul_assoc, map_neg, map_sub, map_smul, smul_eq_mul, hrot]
-  ring_nf
-  <;> simp only [Complex.I_sq]
-  <;> ring
+/-- The two integrability conditions needed for linearity on a polar disk. -/
+def DiskIntegrable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [SMul ℂ V]
+    (P : ℝ) (f : ℝ → ℝ → V) : Prop :=
+  (∀ p ∈ Set.uIcc 0 P, IntervalIntegrable
+    (fun θ => f (p * Real.cos θ) (p * Real.sin θ)) volume 0 (2 * Real.pi)) ∧
+  IntervalIntegrable (fun p : ℝ => (p : ℂ) •
+    ∫ θ in (0 : ℝ)..(2 * Real.pi), f (p * Real.cos θ) (p * Real.sin θ)) volume 0 P
 
 /-- Supplied zero-field propagators G(side, px, py, E), physical currents
 J(direction, px, py) and the two local first-order self-energies U and F.
