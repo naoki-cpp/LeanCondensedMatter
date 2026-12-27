@@ -140,7 +140,7 @@ private theorem offdiag (X : Op) (h : turn (turn X) = -X) :
   change M 0 0 = -(M 0 0) at h0
   change M 1 1 = -(M 1 1) at h1
   refine ⟨M 0 1, M 1 0, ?_⟩
-  rw [raising, lowering, ← map_smul, ← map_smul, ← map_add]
+  simp only [raising, lowering, ← map_smul, ← map_add]
   apply congrArg (fun A : Matrix2 => toOp A)
   ext i j
   fin_cases i <;> fin_cases j <;> simp
