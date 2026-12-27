@@ -480,15 +480,6 @@ theorem PairingOn.normalizedPairSigmaEquiv_apply
   rw [PairingOn.normalizedPairSigmaEquiv, PairingOn.normalizedPairEquivOfEndpointEquiv_apply]
   exact ite_eq_left horder
 
-/-- Preserving order within each component suffices to transport both endpoints directly. -/
-theorem PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
-    (hmono : ∀ B, StrictMono (fun p : β B => positionEquiv ⟨B, p⟩))
-    (B : ι) (pr : (componentPairing B).NormalizedPair) :
-    (global.normalizedPairSigmaEquiv componentPairing positionEquiv hpartner ⟨B, pr⟩).1 =
-      (positionEquiv ⟨B, pr.1.1⟩, positionEquiv ⟨B, pr.1.2⟩) :=
-  global.normalizedPairSigmaEquiv_apply componentPairing positionEquiv hpartner B pr
-    (hmono B ((componentPairing B).pairs_normalized pr.2))
-
 end ComponentDecomposition
 
 end PairEndpoints

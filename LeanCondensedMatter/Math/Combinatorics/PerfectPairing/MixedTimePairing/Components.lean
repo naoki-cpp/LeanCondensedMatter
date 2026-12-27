@@ -161,9 +161,12 @@ theorem componentMixedPairEquiv_apply
     (d.componentMixedPairEquiv externalTime σ ⟨B, pr⟩).1 =
       ((d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, pr.1.1⟩,
         (d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, pr.1.2⟩) :=
-  PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono _ _ _
+  PairingOn.normalizedPairSigmaEquiv_apply _ _ _
     (d.pairingInMixedOrder_partner_componentMixedPositionShuffle externalTime σ)
-    (d.componentMixedPositionShuffle externalTime σ).strictMono B pr
+    B pr ((d.componentMixedPositionShuffle externalTime σ).strictMono B
+      (((d.componentOrderedDiagram B).pairingInMixedOrder
+        (d.componentExternalTime externalTime B)
+        (d.componentInteractionTime σ B)).pairs_normalized pr.2))
 
 end Position
 
@@ -209,7 +212,8 @@ theorem relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components
       (d.componentInteractionTime σ B)).symm
   change Equiv.Perm.sign (fixedShuffle.slotEquiv.symm.trans
     ((Equiv.sigmaCongrRight localPerm).trans (fixedShuffle.slotEquiv.trans globalPerm))) = _
-  rw [sign_relative_equiv_trans, Equiv.Perm.sign_sigmaCongrRight]
+  rw [← Equiv.trans_assoc, ← Equiv.trans_assoc, Equiv.Perm.sign_trans,
+    Equiv.Perm.sign_symm_trans_trans, Equiv.Perm.sign_sigmaCongrRight]
   simp only [localPerm, globalPerm, Equiv.Perm.sign_symm]
 
 end Combinatorics.VertexDiagram.EvenBlocks

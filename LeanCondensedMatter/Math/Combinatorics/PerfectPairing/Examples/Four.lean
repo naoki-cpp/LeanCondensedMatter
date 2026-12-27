@@ -5,8 +5,7 @@ set_option linter.style.header false
 /-!
 # The three perfect pairings of four positions
 
-Finite examples, not general API: the adjacent, crossing, and nested pairings of `Fin 4` and their
-crossing counts.
+The adjacent, crossing, and nested pairings of `Fin 4`.
 -/
 
 namespace Combinatorics
@@ -22,14 +21,5 @@ def pairingCrossing : Pairing 2 :=
 /-- The nested four-position pairing `(0,3)(1,2)`. -/
 def pairingNested : Pairing 2 :=
   ⟨Equiv.swap 0 3 * Equiv.swap 1 2, by decide⟩
-
-theorem crossingCount_pairingAdjacent : pairingAdjacent.crossingCount = 0 := by
-  decide
-
-theorem crossingCount_pairingCrossing : pairingCrossing.crossingCount = 1 := by
-  decide
-
-theorem crossingCount_pairingNested : pairingNested.crossingCount = 0 := by
-  decide
 
 end Combinatorics

@@ -248,8 +248,6 @@ or a concrete example computation.
 - `pauliGreenDenominatorOfRegulator_polar`, `pauliGreenScalarCoefficientOfRegulator_polar` — explicit polar-to-radial reduction in the MassiveDirac model.
 - `finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius`, `finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius` — radial inversion as matrix conjugation, not a global normal form.
 - `pauliGreenPauliCoefficientOfRegulator_neg_momentum` — axis-dependent momentum inversion expands to a signed coefficient; apply explicitly.
-- `Combinatorics.crossingCount_pairingAdjacent`, `Combinatorics.crossingCount_pairingCrossing`,
-  `Combinatorics.crossingCount_pairingNested` — concrete four-position examples, not general pairing normalization rules.
 - `QuantumTheory.Models.RashbaExchange.berryCurvature_exchange_zero`,
   `QuantumTheory.Models.RashbaExchange.berryCurvature_rashba_zero`,
   `QuantumTheory.Models.RashbaExchange.berryCurvature_oppositeBand` — model-specific parameter limits and band symmetry of the totalized curvature formula; use explicitly.
