@@ -152,11 +152,11 @@ def transpositionGenerators (α : Type*) [DecidableEq α] [Fintype α] :
   Group.Generators.ofSet Equiv.Perm.closure_isSwap
 
 private theorem wordLength_cycle_le (σ : Perm α) (hσ : σ.IsCycle) :
-    (transpositionGenerators α).wordLength σ ≤ σ.support.card - 1 := by
-  have hlist (l : List α) (hl : l.Nodup) :
-      (transpositionGenerators α).wordLength l.formPerm ≤ l.length - 1 := by
+    (transpositionGenerators α).wordLength σ + 1 ≤ σ.support.card := by
+  have hlist (l : List α) (hl : l.Nodup) (hne : 0 < l.length) :
+      (transpositionGenerators α).wordLength l.formPerm + 1 ≤ l.length := by
     induction l with
-    | nil => simp
+    | nil => simp at hne
     | cons x l ih =>
         cases l with
         | nil => simp
@@ -169,24 +169,25 @@ private theorem wordLength_cycle_le (σ : Perm α) (hσ : σ.IsCycle) :
             rw [List.formPerm_cons_cons]
             have hmul := (transpositionGenerators α).wordLength_mul_le
               (Equiv.swap x y) (y :: l).formPerm
-            have ht := ih hl.of_cons
+            have ht := ih hl.of_cons (by simp)
             simp only [List.length_cons] at ht ⊢
             omega
   obtain ⟨x, hx⟩ := hσ.nonempty_support
+  have hlen := Equiv.Perm.length_toList_pos_of_mem_support σ x hx
   simpa only [Equiv.Perm.formPerm_toList, Equiv.Perm.length_toList,
-    hσ.cycleOf_eq (Equiv.Perm.mem_support.mp hx)] using hlist (σ.toList x) (σ.nodup_toList x)
+    hσ.cycleOf_eq (Equiv.Perm.mem_support.mp hx)] using hlist (σ.toList x) (σ.nodup_toList x) hlen
 
 private theorem wordLength_le_cycleType_sub (σ : Perm α) :
     (transpositionGenerators α).wordLength σ ≤ σ.cycleType.sum - σ.cycleType.card := by
+  apply (Nat.le_sub_iff_add_le (cycleType_card_le_sum σ)).mpr
   refine Equiv.Perm.cycle_induction_on
-    (fun τ => (transpositionGenerators α).wordLength τ ≤ τ.cycleType.sum - τ.cycleType.card) σ ?_ ?_ ?_
+    (fun τ => (transpositionGenerators α).wordLength τ + τ.cycleType.card ≤ τ.cycleType.sum)
+    σ ?_ ?_ ?_
   · simp
   · intro τ hτ
     simpa [hτ.cycleType] using wordLength_cycle_le τ hτ
   · intro τ υ hdis _ hτ hυ
     have hsum := (transpositionGenerators α).wordLength_mul_le τ υ
-    have h₁ := cycleType_card_le_sum τ
-    have h₂ := cycleType_card_le_sum υ
     simp only [hdis.cycleType_mul, Multiset.sum_add, Multiset.card_add]
     omega
 

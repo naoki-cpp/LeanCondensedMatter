@@ -126,14 +126,12 @@ def continuumBornUpperBandDampingEnergy
 
 /-- The half-width has the scalar and mass contributions of the projector trace. -/
 theorem continuumBornUpperBandDampingEnergy_eq
-    (v m fermiEnergy disorderStrength hbar : ℝ) :
+    (v m fermiEnergy disorderStrength hbar : ℝ) (hF : fermiEnergy ≠ 0) :
     continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength hbar =
       continuumBornDampingScale v disorderStrength hbar *
         (fermiEnergy + m ^ 2 / fermiEnergy) := by
   unfold continuumBornUpperBandDampingEnergy continuumBornRADenominatorWidth
-  by_cases h : fermiEnergy = 0
-  · simp [h]
-  field_simp
+  field_simp [hF]
 
 /-- The upper-band Born damping energy is strictly positive for positive disorder strength in the
 strict metallic regime `|m| < εF`. -/
@@ -192,7 +190,8 @@ theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_dam
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (-continuumBornUpperBandDampingEnergy
         v m fermiEnergy disorderStrength hbar)) := by
-  simpa only [continuumBornUpperBandDampingEnergy_eq,
+  simpa only [continuumBornUpperBandDampingEnergy_eq v m fermiEnergy disorderStrength hbar
+      (ne_of_gt ((abs_nonneg m).trans_lt hmF)),
     continuumBornDampingScale_eq_selfEnergyPrefactor v disorderStrength hbar hvelocity hhbar] using
     tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_broadening_zero
       v m fermiEnergy disorderStrength hbar pMax hvelocity hmF hcutoff

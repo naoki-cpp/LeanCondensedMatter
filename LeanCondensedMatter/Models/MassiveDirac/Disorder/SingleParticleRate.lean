@@ -32,13 +32,13 @@ def continuumBornUpperBandSingleParticleScatteringRate
 
 /-- Closed physical-momentum expression for the upper-band Born single-particle scattering rate. -/
 theorem continuumBornUpperBandSingleParticleScatteringRate_eq
-    (v m fermiEnergy disorderStrength hbar : ℝ) :
+    (v m fermiEnergy disorderStrength hbar : ℝ) (hF : fermiEnergy ≠ 0) :
     continuumBornUpperBandSingleParticleScatteringRate
         v m fermiEnergy disorderStrength hbar =
       disorderStrength / (2 * hbar ^ 3 * v ^ 2) *
         (fermiEnergy + m ^ 2 / fermiEnergy) := by
   unfold continuumBornUpperBandSingleParticleScatteringRate scatteringRateOfDamping
-  rw [continuumBornUpperBandDampingEnergy_eq]
+  rw [continuumBornUpperBandDampingEnergy_eq v m fermiEnergy disorderStrength hbar hF]
   unfold continuumBornDampingScale
   simp only [div_eq_mul_inv, mul_inv]
   ring

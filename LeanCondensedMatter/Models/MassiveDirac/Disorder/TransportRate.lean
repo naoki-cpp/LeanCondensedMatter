@@ -94,7 +94,8 @@ theorem continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angu
       continuumBornUpperBandFermiCircleRatePrefactor
           v fermiEnergy disorderStrength hbar *
         isotropicUpperBandSingleParticleAngularWeight m fermiEnergy := by
-  rw [continuumBornUpperBandSingleParticleScatteringRate_eq,
+  rw [continuumBornUpperBandSingleParticleScatteringRate_eq v m fermiEnergy disorderStrength hbar
+    hfermiEnergy,
     isotropicUpperBandSingleParticleAngularWeight_eq]
   unfold continuumBornUpperBandFermiCircleRatePrefactor
   simp only [div_eq_mul_inv, mul_inv]
