@@ -47270,7 +47270,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {S : Finset α},\n  S ≠ ∅ → (IncidenceAlgebra.mu ℤ) ⊥ ⊤ = (-1) ^ (S.card - 1) * ↑(S.card - 1).factorial",
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {S : Finset α} {k : ℕ},\n  S.card = k + 1 → (IncidenceAlgebra.mu ℤ) ⊥ ⊤ = (-1) ^ k * ↑k.factorial",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -47296,13 +47296,13 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hS",
-        "index": 3,
+        "name": "hk",
+        "index": 4,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "For a nonempty finite set, the Möbius coefficient from the discrete partition to the\nindiscrete partition is `(-1)^(n - 1) (n - 1)!`.",
+    "docString": "For a nonempty finite set, the Möbius coefficient from the discrete partition to the\nindiscrete partition is `(-1)^k k!` for `k + 1` elements.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -47511,7 +47511,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {S : Finset α} (π : Finpartition S),\n  (IncidenceAlgebra.mu ℤ) π ⊤ = (-1) ^ (π.parts.card - 1) * ↑(π.parts.card - 1).factorial",
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {S : Finset α} (π : Finpartition S),\n  (IncidenceAlgebra.mu ℤ) π ⊤ = if π.parts = ∅ then 1 else (-1) ^ (π.parts.card - 1) * ↑(π.parts.card - 1).factorial",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -47533,7 +47533,7 @@
     "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.MobiusFormula",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "Only the block count matters for the upper interval. At zero blocks, natural\nsubtraction gives exponent and factorial argument zero, hence the diagonal value one.",
+    "docString": "The empty partition has diagonal value one. Otherwise the block count\ndetermines the signed factorial.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
