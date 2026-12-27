@@ -1,8 +1,12 @@
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Models.RashbaExchange.Model
+import LeanCondensedMatter.Models.RashbaExchange.Operator
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Transport.Disorder.TMatrix
+import LeanCondensedMatter.Transport.Resolvent.Basic
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Module
 
@@ -39,6 +43,61 @@ def localGreenMatrix (H : HamiltonianParameters) (z : ℂ) (selfEnergy : PauliMa
         (z • (1 : PauliMatrix) -
           hamiltonian H (p * Real.cos θ) (p * Real.sin θ) - selfEnergy)⁻¹ i j
 
+/-- The adjoint of the dressed propagator at fixed physical momentum.
+No axial ansatz is needed for this identity. -/
+theorem star_dysonGreenMatrix (H : HamiltonianParameters) (z : ℂ) (S : PauliMatrix)
+    (px py : ℝ) :
+    star ((z • (1 : PauliMatrix) - hamiltonian H px py - S)⁻¹) =
+      (star z • (1 : PauliMatrix) - hamiltonian H px py - star S)⁻¹ := by
+  rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_nonsing_inv,
+    ← Matrix.star_eq_conjTranspose, star_sub, star_sub, star_smul, star_one,
+    (hamiltonian_isHermitian H px py).isSelfAdjoint.star_eq]
+
+/-- Taking the adjoint preserves the cutoff and the real momentum measure. -/
+theorem star_localGreenMatrix (H : HamiltonianParameters) (z : ℂ) (S : PauliMatrix)
+    (hbar cutoff : ℝ) :
+    star (localGreenMatrix H z S hbar cutoff) =
+      localGreenMatrix H (star z) (star S) hbar cutoff := by
+  funext i j
+  have hentry (px py : ℝ) :
+      star ((z • (1 : PauliMatrix) - hamiltonian H px py - S)⁻¹ j i) =
+        (star z • (1 : PauliMatrix) - hamiltonian H px py - star S)⁻¹ i j := by
+    rw [← Matrix.star_apply, star_dysonGreenMatrix]
+  simp only [Complex.star_def] at hentry
+  rw [Matrix.star_apply]
+  simp only [localGreenMatrix, Complex.star_def, map_mul, Complex.conj_ofReal,
+    ← intervalIntegral.intervalIntegral_conj, hentry]
+
+private theorem polar_dyson (H : HamiltonianParameters) (z s₀ sz : ℂ) (p θ : ℝ) :
+    let a := z - ((p ^ 2 / (2 * H.effectiveMass) : ℝ) : ℂ) - s₀
+    let b := (H.exchangeSplitting : ℂ) + sz
+    let c := ((H.rashbaVelocity * p : ℝ) : ℂ)
+    let d := a ^ 2 - c ^ 2 - b ^ 2
+    let x := c * (Real.sin θ : ℂ)
+    let y := -c * (Real.cos θ : ℂ)
+    let M := z • (1 : PauliMatrix) - hamiltonian H (p * Real.cos θ) (p * Real.sin θ) -
+      (s₀ • (1 : PauliMatrix) + sz • pauliZ)
+    M.det = d ∧ (d ≠ 0 →
+      M⁻¹ = d⁻¹ • (a • (1 : PauliMatrix) + (x • pauliX + y • pauliY + b • pauliZ))) := by
+  intro a b c d x y M
+  have htrig : (Real.sin θ : ℂ) ^ 2 + (Real.cos θ : ℂ) ^ 2 = 1 := by
+    exact_mod_cast Real.sin_sq_add_cos_sq θ
+  have hden : a ^ 2 - x ^ 2 - y ^ 2 - b ^ 2 = d := by
+    simp only [d, x, y, neg_mul, neg_sq, mul_pow, sub_sub, ← mul_add, htrig, mul_one]
+  have hk : kineticEnergy H (p * Real.cos θ) (p * Real.sin θ) =
+      p ^ 2 / (2 * H.effectiveMass) := by
+    rw [kineticEnergy, mul_pow, mul_pow, ← mul_add, Real.cos_sq_add_sin_sq, mul_one]
+  have hshift : M = a • (1 : PauliMatrix) - (x • pauliX + y • pauliY + b • pauliZ) := by
+    unfold M
+    rw [hamiltonian, hk, pauliCombination_eq_components]
+    simp only [rashbaPauliCoefficients, a, b, x, y, c, Complex.ofReal_neg, Complex.ofReal_mul]
+    module
+  rw [hshift, pauliShiftMatrix_det, hden]
+  refine ⟨rfl, fun hd => ?_⟩
+  have hinv := pauliShiftMatrix_mul_closedInverse a x y b (by rw [hden]; exact hd)
+  rw [hden] at hinv
+  exact Matrix.inv_eq_right_inv hinv
+
 private theorem angular_dyson (H : HamiltonianParameters)
     (z s₀ sz : ℂ) (p : ℝ) (i j : Fin 2) :
     let a := z - ((p ^ 2 / (2 * H.effectiveMass) : ℝ) : ℂ) - s₀
@@ -61,50 +120,55 @@ private theorem angular_dyson (H : HamiltonianParameters)
   apply intervalIntegral.integral_congr
   intro θ _
   dsimp only
-  let x := c * (Real.sin θ : ℂ)
-  let y := -c * (Real.cos θ : ℂ)
-  have htrig : (Real.sin θ : ℂ) ^ 2 + (Real.cos θ : ℂ) ^ 2 = 1 := by
-    exact_mod_cast Real.sin_sq_add_cos_sq θ
-  have hden : a ^ 2 - x ^ 2 - y ^ 2 - b ^ 2 = d := by
-    simp only [d, x, y, neg_mul, neg_sq, mul_pow, sub_sub, ← mul_add, htrig, mul_one]
-  have hk : kineticEnergy H (p * Real.cos θ) (p * Real.sin θ) =
-      p ^ 2 / (2 * H.effectiveMass) := by
-    rw [kineticEnergy, mul_pow, mul_pow, ← mul_add, Real.cos_sq_add_sin_sq, mul_one]
-  have hshift : z • (1 : PauliMatrix) -
-      hamiltonian H (p * Real.cos θ) (p * Real.sin θ) -
-      (s₀ • (1 : PauliMatrix) + sz • pauliZ) =
-      a • (1 : PauliMatrix) - (x • pauliX + y • pauliY + b • pauliZ) := by
-    rw [hamiltonian, hk, pauliCombination_eq_components]
-    simp only [rashbaPauliCoefficients, a, b, x, y, c, Complex.ofReal_neg, Complex.ofReal_mul]
-    module
-  have hinv := pauliShiftMatrix_mul_closedInverse a x y b (by rw [hden]; exact hd)
-  rw [hden] at hinv
-  rw [hshift, Matrix.inv_eq_right_inv hinv]
-  simp [harmonics, Finsupp.fourierSum_quadratic, x, y]
+  have hinv : (z • (1 : PauliMatrix) - hamiltonian H (p * Real.cos θ) (p * Real.sin θ) -
+      (s₀ • (1 : PauliMatrix) + sz • pauliZ))⁻¹ =
+      d⁻¹ • (a • (1 : PauliMatrix) + ((c * (Real.sin θ : ℂ)) • pauliX +
+        (-c * (Real.cos θ : ℂ)) • pauliY + b • pauliZ)) :=
+    (polar_dyson H z s₀ sz p θ).2 hd
+  rw [hinv]
+  simp [harmonics, Finsupp.fourierSum_quadratic]
   ring
 
-/-- For the axial trial Σ = s₀ I + sz σ_z, the full matrix fixed-point problem
-is equivalent to two scalar integral equations and a nonzero impurity determinant.
-The same trial coefficients enter the dressed resolvent and the left-hand side.
-The channel numerators are those of (B1a,b), with b = −Δ₀ + sz on the Onoda slice. -/
+/-- Axial zero-field equations of Onoda, Sugimoto and Nagaosa, (B1a,b).
+The radial Dyson denominator and the impurity determinant must both be nonzero.
+The full scalar equation retains the mean potential n u I. -/
+def IsAxialTMatrixSolution (H : HamiltonianParameters)
+    (n u hbar cutoff : ℝ) (z s₀ sz : ℂ) : Prop :=
+  let a (p : ℝ) := z - ((p ^ 2 / (2 * H.effectiveMass) : ℝ) : ℂ) - s₀
+  let b := (H.exchangeSplitting : ℂ) + sz
+  let d (p : ℝ) := a p ^ 2 - ((H.rashbaVelocity * p : ℝ) : ℂ) ^ 2 - b ^ 2
+  let w (p : ℝ) := (p : ℂ) * (d p)⁻¹
+  let g₀ := (fullAngleMomentumMeasurePrefactor hbar : ℂ) *
+    ∫ p in (0 : ℝ)..cutoff, w p * a p
+  let gz := (fullAngleMomentumMeasurePrefactor hbar : ℂ) *
+    ∫ p in (0 : ℝ)..cutoff, w p * b
+  let D := (1 - (u : ℂ) * g₀) ^ 2 - ((u : ℂ) * gz) ^ 2
+  (∀ p ∈ Set.uIcc 0 cutoff, d p ≠ 0) ∧ D ≠ 0 ∧
+    s₀ = n * (u : ℂ) * (1 - u * g₀) / D ∧ sz = n * (u : ℂ) * (u * gz) / D
+
+/-- The axial equations are equivalent to a pointwise invertible Dyson shift
+throughout the disk and a self-consistent T-matrix with invertible impurity shift.
+Both use the same self-energy, with b = −Δ₀ + sz on the Onoda slice. -/
 theorem selfConsistentTMatrix_iff (H : HamiltonianParameters)
     (n u hbar cutoff : ℝ) (z s₀ sz : ℂ) :
     let S := s₀ • (1 : PauliMatrix) + sz • pauliZ
     let G := localGreenMatrix H z S hbar cutoff
-    let a (p : ℝ) := z - ((p ^ 2 / (2 * H.effectiveMass) : ℝ) : ℂ) - s₀
-    let b := (H.exchangeSplitting : ℂ) + sz
-    let d (p : ℝ) := a p ^ 2 - ((H.rashbaVelocity * p : ℝ) : ℂ) ^ 2 - b ^ 2
-    let w (p : ℝ) := (p : ℂ) * (d p)⁻¹
-    let g₀ := (fullAngleMomentumMeasurePrefactor hbar : ℂ) *
-      ∫ p in (0 : ℝ)..cutoff, w p * a p
-    let gz := (fullAngleMomentumMeasurePrefactor hbar : ℂ) *
-      ∫ p in (0 : ℝ)..cutoff, w p * b
-    let D := (1 - (u : ℂ) * g₀) ^ 2 - ((u : ℂ) * gz) ^ 2
-    (∀ p ∈ Set.uIcc 0 cutoff, d p ≠ 0) →
-    ((∃ h : IsUnit (1 - (u : ℂ) • G), S = scalarImpuritySelfEnergy n u G h) ↔
-      D ≠ 0 ∧ s₀ = n * (u : ℂ) * (1 - u * g₀) / D ∧
-        sz = n * (u : ℂ) * (u * gz) / D) := by
-  intro S G a b d w g₀ gz D hd
+    ((∀ p ∈ Set.uIcc 0 cutoff, ∀ θ : ℝ,
+        IsUnit (z • (1 : PauliMatrix) - hamiltonian H (p * Real.cos θ) (p * Real.sin θ) - S)) ∧
+      ∃ h : IsUnit (1 - (u : ℂ) • G), S = scalarImpuritySelfEnergy n u G h) ↔
+    IsAxialTMatrixSolution H n u hbar cutoff z s₀ sz := by
+  intro S G
+  unfold IsAxialTMatrixSolution
+  extract_lets a b d w g₀ gz D
+  have hdet (p θ : ℝ) :
+      (z • (1 : PauliMatrix) - hamiltonian H (p * Real.cos θ) (p * Real.sin θ) - S).det = d p :=
+    (polar_dyson H z s₀ sz p θ).1
+  have hreg : (∀ p ∈ Set.uIcc 0 cutoff, ∀ θ : ℝ,
+      IsUnit (z • (1 : PauliMatrix) - hamiltonian H (p * Real.cos θ) (p * Real.sin θ) - S)) ↔
+      ∀ p ∈ Set.uIcc 0 cutoff, d p ≠ 0 := by
+    simp only [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, hdet, forall_const]
+  rw [hreg]
+  refine and_congr_right fun hd => ?_
   have ha : Continuous a := by unfold a; fun_prop
   have hw : ContinuousOn w (Set.uIcc 0 cutoff) := by
     have hdc : Continuous d := by unfold d; fun_prop
@@ -170,6 +234,38 @@ theorem selfConsistentTMatrix_iff (H : HamiltonianParameters)
     rw [hchannels]
     change s₀ • (1 : PauliMatrix) + sz • pauliZ = _
     rw [← hs₀, ← hsz]
+
+/-- The adjoint of one supplied axial solution solves the opposite spectral side
+with the same parameters. For positive broadening and a retarded input this
+constructs the advanced solution in Eqs. (5), (12)–(13) of arXiv:cond-mat/0605580.
+No uniqueness of independently chosen solutions is assumed. -/
+theorem IsAxialTMatrixSolution.opposite {H : HamiltonianParameters}
+    {n u hbar cutoff energy broadening : ℝ} {side : SpectralSide} {s₀ sz : ℂ}
+    (sol : IsAxialTMatrixSolution H n u hbar cutoff
+      (spectralParameter side energy broadening) s₀ sz) :
+    IsAxialTMatrixSolution H n u hbar cutoff
+      (spectralParameter side.opposite energy broadening) (star s₀) (star sz) := by
+  let z := spectralParameter side energy broadening
+  let S := s₀ • (1 : PauliMatrix) + sz • pauliZ
+  let G := localGreenMatrix H z S hbar cutoff
+  have hZ : star pauliZ = pauliZ := (pauliBasis_isHermitian .z).isSelfAdjoint.star_eq
+  have hS : star S = star s₀ • (1 : PauliMatrix) + star sz • pauliZ := by
+    unfold S
+    rw [star_add, star_smul, star_smul, star_one, hZ]
+  obtain ⟨hreg, h, hΣ⟩ := (selfConsistentTMatrix_iff H n u hbar cutoff z s₀ sz).mpr sol
+  rw [← star_spectralParameter]
+  refine (selfConsistentTMatrix_iff H n u hbar cutoff (star z) (star s₀) (star sz)).mp ?_
+  rw [← hS, ← star_localGreenMatrix]
+  refine ⟨fun p hp θ => ?_, ?_⟩
+  · simpa only [star_sub, star_smul, star_one,
+      (hamiltonian_isHermitian H (p * Real.cos θ) (p * Real.sin θ)).isSelfAdjoint.star_eq]
+      using (hreg p hp θ).star
+  · obtain ⟨hA, hT⟩ := star_scalarImpurityTMatrix u G h
+    refine ⟨hA, ?_⟩
+    change S = scalarImpuritySelfEnergy n u G h at hΣ
+    have heq := congrArg star hΣ
+    rw [scalarImpuritySelfEnergy, star_smul, Complex.star_def, Complex.conj_ofReal, hT] at heq
+    exact heq
 
 end
 end QuantumTheory.Models.RashbaExchange

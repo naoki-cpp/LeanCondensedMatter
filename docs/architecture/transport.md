@@ -473,7 +473,18 @@ separates the mean potential `n_imp v_imp I`, the quadratic term `n_imp v_imp² 
 exact residual `n_imp v_imp² G² T`. This specializes [Onoda et al., Eqs. (12)–(13)](https://arxiv.org/pdf/cond-mat/0605580#page=2)
 to a supplied loop, without solving the coupled Dyson equation (5).
 
-MassiveDirac.Disorder.TMatrix.BornDysonLoop owns the finite-cutoff Born-Dyson loop at the
+For real strength, `star_scalarImpurityTMatrix` transports the inverse and amplitude
+to the adjoint loop. The optical theorem uses the same identity.
+
+`Models.RashbaExchange.TMatrix` owns the dressed disk integral and axial equations
+for the quadratic Hamiltonian, including the fixed-\(p_z\) model via
+`MassiveDirac.Onoda.Slice.toRashba`. Mathlib's `Matrix.conjTranspose_nonsing_inv` and
+`intervalIntegral.intervalIntegral_conj` transport the adjoint through the inverse
+and both integrals. `IsAxialTMatrixSolution.opposite` uses the same cutoff and
+`Transport.spectralParameter` on opposite sides. The radial pole condition guards
+the propagator at every momentum. A separate determinant guards the impurity shift.
+
+`MassiveDirac.Disorder.TMatrix.BornDysonLoop` owns the finite-cutoff Born-Dyson loop at the
 spatial origin, its zero-disorder clean-loop identity, and the Born self-energy coefficient
 under W = n_imp v_imp². The physical momentum measure is attached once by the loop
 realization; the mean-potential term remains separate. The MassiveDirac.Disorder umbrella
