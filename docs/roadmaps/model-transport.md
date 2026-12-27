@@ -231,7 +231,8 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    Write \(w=T^R_\uparrow\overline{T^R_\downarrow}\). Each
    [vertex component](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Vertex.lean)
    is \(wb/(1-wk)\) or its lower-channel counterpart with the conjugate
-   weight. Both the source \(b\) and propagation integral \(k\) include \(n\).
+   weight. For the retarded local loop \(G\), each diagonal amplitude equals
+   \(u/(1-uG_{ii})\) at the same strength \(u\). Both the source \(b\) and propagation integral \(k\) include \(n\).
    At regular denominators, exchanging just the T matrices changes the upper
    component by \((w-\bar w)b/[(1-wk)(1-\bar w k)]\). The exchange-odd
    surface response is half the resulting conductivity difference.

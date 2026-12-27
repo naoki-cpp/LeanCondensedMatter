@@ -60,7 +60,8 @@ private theorem turn_entries (M : Matrix2) :
   apply congrArg (fun N : Matrix2 => toOp N)
   ext i j
   simp only [U, V, Matrix.mul_apply, Fin.sum_univ_two]
-  fin_cases i <;> fin_cases j <;> simp <;> ring_nf <;> simp
+  fin_cases i <;> fin_cases j <;> simp <;> ring_nf
+  simp
 
 private theorem turn_spin :
     turn (toOp 1) = toOp 1 ∧ turn (toOp pauliX) = toOp pauliY ∧
@@ -78,6 +79,7 @@ private theorem green_turn (s : SpectralSide) (x y : ℝ) :
   obtain ⟨h1, hx, hy, hz, _⟩ := turn_spin
   have he : D.shift s (-y) x E = U * D.shift s x y E * V := by
     apply (toOp).injective
+    change toOp (D.shift s (-y) x E) = toOp (U * D.shift s x y E * V)
     rw [← turn_op]
     have hS : turn (toOp (D.selfEnergy s E)) = toOp (D.selfEnergy s E) := by
       have hZ : turn (toOp sigmaZ) = toOp sigmaZ := hz
@@ -130,11 +132,13 @@ private theorem moment_map (L : Op →L[ℂ] Op) {f : ℝ → ℝ → Op}
 
 private theorem offdiag (X : Op) (h : turn (turn X) = -X) :
     ∃ b c : ℂ, X = b • raising + c • lowering := by
-  obtain ⟨M, rfl⟩ := (toOp).surjective X
+  have surj : Function.Surjective (fun A : Matrix2 => toOp A) := (toOp).surjective
+  obtain ⟨M, rfl⟩ := surj X
   rw [turn_entries, turn_entries, ← map_neg] at h
   have h0 := congrArg (fun A : Matrix2 => A 0 0) ((toOp).injective h)
   have h1 := congrArg (fun A : Matrix2 => A 1 1) ((toOp).injective h)
-  simp at h0 h1
+  change M 0 0 = -(M 0 0) at h0
+  change M 1 1 = -(M 1 1) at h1
   refine ⟨M 0 1, M 1 0, ?_⟩
   rw [raising, lowering, ← map_smul, ← map_smul, ← map_add]
   apply congrArg (fun A : Matrix2 => toOp A)
@@ -155,8 +159,9 @@ private theorem source_form (j : Fin 2) (hf : DiskIntegrable D.cutoff (D.surface
         turn (turn (D.response.green s x y E)) := by
       rw [D.green_turn, D.green_turn]
     simp only [ContinuousLinearMap.comp_apply, surface, surfaceGreen, hg, D.current_half,
-      turn_mul, map_add, map_neg, map_zero, map_smul, smul_neg, neg_mul, mul_neg,
+      turn_mul, map_add, map_neg, map_smul, smul_neg, neg_mul, mul_neg,
       zero_sub, neg_neg, ← neg_add]
+    rw [neg_add, neg_neg]
   rw [he]
   unfold moment
   conv_rhs =>

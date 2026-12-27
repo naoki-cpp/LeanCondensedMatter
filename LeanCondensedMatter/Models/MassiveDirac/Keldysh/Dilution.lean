@@ -1,8 +1,10 @@
 import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex
+import LeanCondensedMatter.Transport.Disorder.TMatrix
 import LeanCondensedMatter.Transport.Core.ConductivityScaling
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Topology.Algebra.Order.Field
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -24,6 +26,50 @@ noncomputable section
 open QuantumTheory.Transport Filter
 open Complex (I)
 open scoped Topology
+
+private theorem diagonal_amplitude {n u g z : ℂ} (hn : n ≠ 0)
+    (h : z = n * u + u * (g * z)) :
+    1 - u * g ≠ 0 ∧ z / n = u / (1 - u * g) := by
+  have he : z * (1 - u * g) = n * u := by linear_combination h
+  have hd : 1 - u * g ≠ 0 := by
+    intro hd
+    rw [hd, mul_zero] at he
+    have hu := (mul_eq_zero.mp he.symm).resolve_left hn
+    simp [hu] at hd
+  exact ⟨hd, (div_eq_div_iff hn hd).mpr (he.trans (mul_comm n u))⟩
+
+/-- The two pole factors and their exact dependence on the impurity strength.
+The loop itself is evaluated on the self-consistent branch. -/
+theorem weight_eq (D : OnodaField) {E : ℝ} (sol : D.SolvesAt E) (hn : 0 < D.density) :
+    let G := D.loop .retarded E
+    let u := (D.strength : ℂ)
+    1 - u * G 0 0 ≠ 0 ∧ 1 - u * G 1 1 ≠ 0 ∧
+      D.weight E = (u / (1 - u * G 0 0)) * star (u / (1 - u * G 1 1)) := by
+  intro G u
+  obtain ⟨h, hs⟩ := (D.equilibrium sol .retarded).2
+  let S := D.selfEnergy .retarded E
+  let T := scalarImpurityTMatrix u G h
+  have he : S = (D.density : ℂ) • T := hs
+  have hf : S = (D.density : ℂ) • (u • (1 : Matrix2)) + u • (G * S) := by
+    calc
+      S = (D.density : ℂ) • (u • (1 : Matrix2) + u • (G * T)) :=
+        he.trans (congrArg (fun M : Matrix2 => (D.density : ℂ) • M)
+          (scalarImpurityTMatrix_fixedPoint u G h))
+      _ = _ := by
+        rw [he, smul_add, mul_smul_comm, smul_comm (D.density : ℂ) u (G * T)]
+  have hs' : S = D.scalar E • (1 : Matrix2) + D.axial E • InternalSpace.pauliZ := rfl
+  have h0 : D.scalar E + D.axial E = D.density * u +
+      u * (G 0 0 * (D.scalar E + D.axial E)) := by
+    simpa [hs', Matrix.mul_apply, Fin.sum_univ_two, InternalSpace.pauliZ] using
+      congrArg (fun M : Matrix2 => M 0 0) hf
+  have h1 : D.scalar E - D.axial E = D.density * u +
+      u * (G 1 1 * (D.scalar E - D.axial E)) := by
+    simpa [hs', Matrix.mul_apply, Fin.sum_univ_two, InternalSpace.pauliZ, sub_eq_add_neg] using
+      congrArg (fun M : Matrix2 => M 1 1) hf
+  have hne := Complex.ofReal_ne_zero.mpr hn.ne'
+  obtain ⟨hd, hplus⟩ := diagonal_amplitude hne h0
+  obtain ⟨hd', hminus⟩ := diagonal_amplitude hne h1
+  exact ⟨hd, hd', by rw [weight, hplus, hminus]⟩
 
 /-- The quantities needed in one measured coordinate. Only the trace
 integrals carry the sheet normalization and the extra factor of density. -/
@@ -125,17 +171,19 @@ theorem Limits.tendsto_total {α : Type*} {m : α → Moments} {F : Filter α} {
     ((h.weight.star.mul h.lower_trace).div
       (tendsto_const_nhds.sub (h.weight.star.mul h.lower_pair)) hl)).add h.occupied
 
-/-- At a fixed density, a boundary value of every moment gives the
-zero-width response. The denominators need only be regular at the limit. -/
-theorem tendsto_zeroBroadening {m : ℝ → ℝ → Moments} {p : ℝ → Moments}
-    (h : ∀ᶠ n in 𝓝[>] (0 : ℝ), Limits (m n) (𝓝[>] 0) (p n) ∧
-      1 - (p n).w * (p n).k ≠ 0 ∧ 1 - star (p n).w * (p n).l ≠ 0) :
-    ∀ᶠ n in 𝓝[>] (0 : ℝ), Tendsto (fun η => (m n η).total) (𝓝[>] 0) (𝓝 (p n).total) := by
-  filter_upwards [h] with n hn
-  exact hn.1.tendsto_total hn.2.1 hn.2.2
-
 /-- Real sheet coordinate after removal of the density factor. -/
 def dc (p : Moments) (n : ℝ) : ℝ := p.total.re / n
+
+private theorem Limits.boundary {m : ℝ → ℝ → Moments} {p : ℝ → Moments} {q : Moments}
+    (hp : Limits p (𝓝[>] 0) q) (hk : 1 - q.w * q.k ≠ 0) (hl : 1 - star q.w * q.l ≠ 0)
+    (h : ∀ᶠ n in 𝓝[>] (0 : ℝ), Limits (m n) (𝓝[>] 0) (p n)) :
+    ∀ᶠ n in 𝓝[>] (0 : ℝ), Tendsto (fun η => (m n η).dc n) (𝓝[>] 0) (𝓝 ((p n).dc n)) := by
+  have hu : Tendsto (fun n => 1 - (p n).w * (p n).k) (𝓝[>] 0) (𝓝 (1 - q.w * q.k)) :=
+    tendsto_const_nhds.sub (hp.weight.mul hp.upper_pair)
+  have hd : Tendsto (fun n => 1 - star (p n).w * (p n).l) (𝓝[>] 0)
+      (𝓝 (1 - star q.w * q.l)) := tendsto_const_nhds.sub (hp.weight.star.mul hp.lower_pair)
+  filter_upwards [h, hu.eventually_ne hk, hd.eventually_ne hl] with n hn hn₁ hn₂
+  exact ((Complex.continuous_re.tendsto _).comp (hn.tendsto_total hn₁ hn₂)).div_const n
 
 /-- Pole criterion for clean skew scaling at fixed impurity strength.
 At the boundary the two propagation integrals approach the same real K.
@@ -143,12 +191,16 @@ The longitudinal source residues both tend to C. A quarter turn multiplies
 them by −i and i in the antisymmetric Hall coordinate. The bare Hall and
 occupied traces are subleading. B is the bare longitudinal residue.
 Positivity is required only of the resulting Drude coefficient. -/
-theorem tendsto_dilution {x y : ℝ → Moments} {w : ℂ} {K B C : ℝ}
+theorem tendsto_dilution {X Y : ℝ → ℝ → Moments} {x y : ℝ → Moments}
+    {w : ℂ} {K B C : ℝ}
+    (hXη : ∀ᶠ n in 𝓝[>] (0 : ℝ), Limits (X n) (𝓝[>] 0) (x n))
+    (hYη : ∀ᶠ n in 𝓝[>] (0 : ℝ), Limits (Y n) (𝓝[>] 0) (y n))
     (hx : Limits x (𝓝[>] 0) ⟨w, K, K, B, C, C, 0⟩)
     (hy : Limits y (𝓝[>] 0) ⟨w, K, K, 0, -I * C, I * C, 0⟩)
     (hk : 1 - w * K ≠ 0) (hpos : 0 < B + 2 * (dressed w C K).re) :
     let z := dressed w C K
-    (∀ᶠ n in 𝓝[>] (0 : ℝ), 0 < (x n).dc n) ∧
+    (∀ᶠ n in 𝓝[>] (0 : ℝ), 0 < (x n).dc n ∧
+      Tendsto (fun η => (Y n η).dc n / (X n η).dc n) (𝓝[>] 0) (𝓝 ((y n).dc n / (x n).dc n))) ∧
       Tendsto (fun n => (y n).dc n / (x n).dc n) (𝓝[>] 0)
         (𝓝 (2 * z.im / (B + 2 * z.re))) := by
   intro z
@@ -164,13 +216,13 @@ theorem tendsto_dilution {x y : ℝ → Moments} {w : ℂ} {K B C : ℝ}
   have hp : dressed w (-I * C) K = -I * z := by unfold z dressed; ring
   have hm : dressed (star w) (I * C) K = I * star z := by rw [← hu]; unfold dressed; ring
   have ex : (total ⟨w, K, K, B, C, C, 0⟩).re = B + 2 * z.re := by
-    simp only [total, hu, add_zero, Complex.add_re, Complex.ofReal_re, Complex.star_def,
-      Complex.conj_re]
-    unfold z
+    simp only [total, hu, add_zero]
+    change ((B : ℂ) + z + star z).re = _
+    simp
     ring
   have ey : (total ⟨w, K, K, 0, -I * C, I * C, 0⟩).re = 2 * z.im := by
     simp only [total, hp, hm]
-    simp [Complex.star_def]
+    simp
     ring
   have hX : Tendsto (fun n => (x n).total.re) (𝓝[>] 0) (𝓝 (B + 2 * z.re)) := by
     rw [← ex]
@@ -179,8 +231,10 @@ theorem tendsto_dilution {x y : ℝ → Moments} {w : ℂ} {K B C : ℝ}
     rw [← ey]
     exact (Complex.continuous_re.tendsto _).comp (hy.tendsto_total hk hl)
   constructor
-  · filter_upwards [hX.eventually (Ioi_mem_nhds hpos), self_mem_nhdsWithin] with n hn hn'
-    exact div_pos hn hn'
+  · filter_upwards [hX.eventually (Ioi_mem_nhds hpos), self_mem_nhdsWithin,
+      hx.boundary hk hl hXη, hy.boundary hk hl hYη] with n hn hn' tx ty
+    have h : 0 < (x n).dc n := div_pos hn hn'
+    exact ⟨h, ty.div tx h.ne'⟩
   · apply (hY.div hX hpos.ne').congr'
     filter_upwards [self_mem_nhdsWithin] with n hn
     exact (div_div_div_cancel_right₀ (show n ≠ 0 from ne_of_gt hn) _ _).symm

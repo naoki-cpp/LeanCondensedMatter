@@ -2,7 +2,6 @@ import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew
 import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
-import LeanCondensedMatter.Transport.Core.ConductivityScaling
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -99,6 +98,31 @@ theorem CircularMoments.solve (h : D.CircularMoments j E b c k l)
     vertex (D.weight E) b c k l =
       D.insertion sol .retarded .advanced (D.surface j E (vertex (D.weight E) b c k l)) := by
   rw [vertex, h.insertion_eq, D.scatter sol hn, ← dressed_eq b hk, ← dressed_eq c hl]
+
+/-- Any supplied in-plane solution of the physical field equation has
+the same surface vertex. Uniqueness on other modes is not needed. -/
+theorem CircularMoments.surfaceSelfEnergy_eq (h : D.CircularMoments j E b c k l)
+    {sol : D.SolvesAt E} (hr : D.IsResponseAt sol j) (hn : 0 < D.density)
+    (hk : 1 - D.weight E * k ≠ 0) (hl : 1 - star (D.weight E) * l ≠ 0)
+    (hu : ∃ a d : ℂ, D.surfaceSelfEnergy j E = a • raising + d • lowering) :
+    D.surfaceSelfEnergy j E = vertex (D.weight E) b c k l := by
+  obtain ⟨a, d, hU⟩ := hu
+  have he : D.surfaceSelfEnergy j E = D.insertion sol .retarded .advanced
+      (D.surface j E (D.surfaceSelfEnergy j E)) := hr.surface
+  rw [hU, h.insertion_eq, D.scatter sol hn] at he
+  simp only [raising, lowering, ← map_smul, ← map_add] at he
+  have hm := (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).injective he
+  have ha : a = D.weight E * (b + a * k) := by
+    simpa using congrArg (fun M : Matrix2 => M 0 1) hm
+  have hd : d = star (D.weight E) * (c + d * l) := by
+    simpa using congrArg (fun M : Matrix2 => M 1 0) hm
+  have h₁ : a = dressed (D.weight E) b k := by
+    rw [dressed, eq_div_iff hk]
+    linear_combination ha
+  have h₂ : d = dressed (star (D.weight E)) c l := by
+    rw [dressed, eq_div_iff hl]
+    linear_combination hd
+  rw [hU, h₁, h₂, vertex]
 
 /-- Exchange only the T matrices. The same bare source, RA propagation
 and physical disk measure enter the reversed solution. -/
