@@ -15,7 +15,6 @@ set_option linter.style.header false
 # Mathematics
 
 General mathematical infrastructure, independent of physical models and particle statistics.
-For one-dimensional weak conservation, angular collision modes, and the four-point pairing example,
-import `Analysis.ConservationLaw.WeakConservation1D`, `Geometry.AngularKernel`, and
-`Combinatorics.PerfectPairing.Examples.Four` individually.
+For one-dimensional weak conservation and angular collision modes, import
+`Analysis.ConservationLaw.WeakConservation1D` and `Geometry.AngularKernel` individually.
 -/
