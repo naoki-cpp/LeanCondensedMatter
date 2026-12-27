@@ -248,7 +248,7 @@ theorem polarFourierZerothMoment_even_eq_bessel (z : ℝ) (n : ℕ) :
 
 /-- The full-angle zeroth Fourier kernel is exactly \(2π J₀\), with Mathlib's Bessel
 function and no restriction on the real radial argument. -/
-theorem polarFourierZerothAngularKernel_eq_besselJ (z : ℝ) :
+private theorem polarFourierZerothAngularKernel_eq_besselJ (z : ℝ) :
     polarFourierAngularKernel 0 z =
       ((2 * Real.pi : ℝ) : ℂ) * Complex.besselJ 0 (z : ℂ) := by
   let f : ℕ → ℂ := fun n =>
@@ -306,7 +306,7 @@ open scoped Interval ComplexConjugate
 
 /-- The first angular Fourier harmonic is the correctly normalized Bessel function
 `J₁`, for every real radial Fourier argument. -/
-theorem polarFourierFirstCosineAngularKernel_eq_besselJ (z : ℝ) :
+private theorem polarFourierFirstCosineAngularKernel_eq_besselJ (z : ℝ) :
     polarFourierAngularKernel 1 z =
       ((2 * Real.pi : ℝ) : ℂ) * Complex.I * Complex.besselJ 1 (z : ℂ) := by
   have hfun :
@@ -369,12 +369,6 @@ theorem integral_fourierSum_eq_sum_besselJ (s : Finset ℤ) (c : ℤ →₀ ℂ)
         (fourier k (angle : AddCircle (2 * Real.pi)) * c k) := by
   rw [integral_polarFourierRadialPhase_fourierSum]
   simp only [polarFourierSum, polarFourierAngularKernel_eq_besselJ]
-
-/-- The second harmonic carries the factor i² = −1. -/
-theorem polarFourierSecondCosineAngularKernel_eq_besselJ (z : ℝ) :
-    polarFourierAngularKernel 2 z =
-      -(((2 * Real.pi : ℝ) : ℂ) * Complex.besselJ 2 (z : ℂ)) := by
-  simpa [Complex.I_sq] using polarFourierAngularKernel_eq_besselJ 2 z
 
 /-- The unnormalized first-harmonic recurrence also holds after finite radial
 momentum integration. This reduces any weighted K1 moment to K0/K2 moments
