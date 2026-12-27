@@ -128398,7 +128398,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (e hbar m εF Λ : ℝ),\n  QuantumTheory.Models.MassiveDirac.bastinCleanHallConductivityCutoff e hbar m εF Λ =\n    QuantumTheory.Models.MassiveDirac.intrinsicHallConductivityCutoff e hbar m εF Λ",
+    "statement": "∀ (e hbar m εF Λ : ℝ),\n  hbar ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.bastinCleanHallConductivityCutoff e hbar m εF Λ =\n      QuantumTheory.Models.MassiveDirac.intrinsicHallConductivityCutoff e hbar m εF Λ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -128419,7 +128419,16 @@
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.bastinCleanHallConductivityCutoff_eq_intrinsicHallConductivityCutoff",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.CleanBastin",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hhbar",
+        "index": 5,
+        "implicit": false
+      }
+    ],
     "externalAxioms": [],
     "docString": "The canonical clean radial Bastin-pair integral has exactly the same finite-cutoff normalization\nas the canonical occupation-derived intrinsic Hall conductivity.",
     "directWrapperTargetModule": null,
@@ -131141,7 +131150,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m fermiEnergy disorderStrength hbar : ℝ),\n  QuantumTheory.Models.MassiveDirac.continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength hbar =\n    QuantumTheory.Models.MassiveDirac.continuumBornDampingScale v disorderStrength hbar *\n      (fermiEnergy + m ^ 2 / fermiEnergy)",
+    "statement": "∀ (v m fermiEnergy disorderStrength hbar : ℝ),\n  fermiEnergy ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength hbar =\n      QuantumTheory.Models.MassiveDirac.continuumBornDampingScale v disorderStrength hbar *\n        (fermiEnergy + m ^ 2 / fermiEnergy)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -131159,7 +131168,16 @@
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandDampingEnergy_eq",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Damping",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hF",
+        "index": 5,
+        "implicit": false
+      }
+    ],
     "externalAxioms": [],
     "docString": "The half-width has the scalar and mass contributions of the projector trace.",
     "directWrapperTargetModule": null,
@@ -131274,7 +131292,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m fermiEnergy disorderStrength hbar : ℝ),\n  QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate v m fermiEnergy disorderStrength\n      hbar =\n    disorderStrength / (2 * hbar ^ 3 * v ^ 2) * (fermiEnergy + m ^ 2 / fermiEnergy)",
+    "statement": "∀ (v m fermiEnergy disorderStrength hbar : ℝ),\n  fermiEnergy ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate v m fermiEnergy\n        disorderStrength hbar =\n      disorderStrength / (2 * hbar ^ 3 * v ^ 2) * (fermiEnergy + m ^ 2 / fermiEnergy)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -131302,7 +131320,16 @@
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.SingleParticleRate",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hF",
+        "index": 5,
+        "implicit": false
+      }
+    ],
     "externalAxioms": [],
     "docString": "Closed physical-momentum expression for the upper-band Born single-particle scattering rate.",
     "directWrapperTargetModule": null,
@@ -152105,7 +152132,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (e hbar m εF : ℝ),\n  |m| ≤ εF →\n    Filter.Tendsto (QuantumTheory.Models.MassiveDirac.bastinCleanHallConductivityCutoff e hbar m εF) Filter.atTop\n      (nhds (QuantumTheory.Models.MassiveDirac.intrinsicHallConductivity e hbar m εF))",
+    "statement": "∀ (e hbar m εF : ℝ),\n  hbar ≠ 0 →\n    |m| ≤ εF →\n      Filter.Tendsto (QuantumTheory.Models.MassiveDirac.bastinCleanHallConductivityCutoff e hbar m εF) Filter.atTop\n        (nhds (QuantumTheory.Models.MassiveDirac.intrinsicHallConductivity e hbar m εF))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -152131,8 +152158,16 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmF",
+        "name": "hhbar",
         "index": 4,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hmF",
+        "index": 5,
         "implicit": false
       }
     ],
@@ -152168,7 +152203,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (e hbar m εF : ℝ),\n  |m| ≤ εF →\n    Filter.Tendsto (QuantumTheory.Models.MassiveDirac.bastinCleanHallConductivityCutoff e hbar m εF) Filter.atTop\n      (nhds (-(e ^ 2 / (2 * QuantumTheory.planckConstantFromReduced hbar)) * (m / εF)))",
+    "statement": "∀ (e hbar m εF : ℝ),\n  hbar ≠ 0 →\n    |m| ≤ εF →\n      Filter.Tendsto (QuantumTheory.Models.MassiveDirac.bastinCleanHallConductivityCutoff e hbar m εF) Filter.atTop\n        (nhds (-(e ^ 2 / (2 * QuantumTheory.planckConstantFromReduced hbar)) * (m / εF)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -152194,8 +152229,16 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmF",
+        "name": "hhbar",
         "index": 4,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hmF",
+        "index": 5,
         "implicit": false
       }
     ],
@@ -193891,7 +193934,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (hbar : ℝ), hbar * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar = 1 / (2 * Real.pi * hbar)",
+    "statement": "∀ (hbar : ℝ),\n  hbar ≠ 0 → hbar * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar = 1 / (2 * Real.pi * hbar)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -193911,15 +193954,24 @@
       "retainedReaudit",
       "consumerChain"
     ],
-    "retainedRationale": "One factor of ℏ times the full-angle momentum measure gives 1/(2πℏ), independently of any Hall or Berry convention; the Lean identity uses totalized real-field division.",
+    "retainedRationale": "For nonzero ℏ, multiplying the full-angle momentum measure by ℏ gives 1/(2πℏ), independently of any Hall or Berry convention.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.hbar_mul_fullAngleMomentumMeasurePrefactor",
     "module": "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hhbar",
+        "index": 1,
+        "implicit": false
+      }
+    ],
     "externalAxioms": [],
-    "docString": "Multiplying the full-angle momentum measure by `ℏ` gives one inverse\nfactor of `2πℏ`. The identity uses totalized division when `ℏ = 0`.",
+    "docString": "Multiplying the full-angle momentum measure by `ℏ` gives one inverse\nfactor of `2πℏ` for nonzero reduced Planck constant.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -285409,7 +285461,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] (σ : Equiv.Perm α),\n  σ.IsCycle → (Combinatorics.transpositionGenerators α).wordLength σ ≤ σ.support.card - 1",
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] (σ : Equiv.Perm α),\n  σ.IsCycle → (Combinatorics.transpositionGenerators α).wordLength σ + 1 ≤ σ.support.card",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
