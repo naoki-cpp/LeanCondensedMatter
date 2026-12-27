@@ -85,9 +85,14 @@ def SolvesAt (E : ℝ) : Prop :=
   IsAxialTMatrixSolution D.slice.toRashba D.density D.strength D.hbar D.cutoff
     (spectralParameter .retarded E D.broadening) (D.scalar E) (D.axial E)
 
-private theorem equilibrium {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
-    let G := RashbaExchange.localGreenMatrix D.slice.toRashba (spectralParameter s E D.broadening)
-      (D.selfEnergy s E) D.hbar D.cutoff
+/-- Momentum integral in the self-consistent impurity denominator. -/
+def loop (s : SpectralSide) (E : ℝ) : Matrix2 :=
+  RashbaExchange.localGreenMatrix D.slice.toRashba (spectralParameter s E D.broadening)
+    (D.selfEnergy s E) D.hbar D.cutoff
+
+/-- Inverse conditions and self-energy equation on either spectral side. -/
+theorem equilibrium {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
+    let G := D.loop s E
     (∀ p ∈ Set.uIcc 0 D.cutoff, ∀ θ : ℝ,
       IsUnit (D.shift s (p * Real.cos θ) (p * Real.sin θ) E)) ∧
     ∃ h : IsUnit (1 - (D.strength : ℂ) • G),
@@ -100,18 +105,21 @@ private theorem equilibrium {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
 /-- Single-impurity amplitude on either side with its inverse supplied by
 the retarded solution and adjoint transport. -/
 def amplitude {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) : Op :=
-  toOp (scalarImpurityTMatrix (D.strength : ℂ)
-    (RashbaExchange.localGreenMatrix D.slice.toRashba (spectralParameter s E D.broadening)
-      (D.selfEnergy s E) D.hbar D.cutoff) (by
-        obtain ⟨h, _⟩ := (D.equilibrium sol s).2
-        exact h))
+  toOp (scalarImpurityTMatrix (D.strength : ℂ) (D.loop s E) (by
+    obtain ⟨h, _⟩ := (D.equilibrium sol s).2
+    exact h))
+
+/-- The same density relates the amplitude and self-energy on both sides. -/
+theorem density_smul_amplitude {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
+    (D.density : ℂ) • D.amplitude sol s = toOp (D.selfEnergy s E) := by
+  obtain ⟨h, he⟩ := (D.equilibrium sol s).2
+  rw [he, scalarImpuritySelfEnergy, map_smul]
+  rfl
 
 /-- Ordered field insertion n T₁ (∫ δG) T₂ with one physical disk measure. -/
 def insertion {E : ℝ} (sol : D.SolvesAt E) (s t : SpectralSide) (g : ℝ → ℝ → Op) : Op :=
   (D.density : ℂ) • (D.amplitude sol s *
-    ((momentumMeasurePrefactor D.hbar : ℂ) •
-      ∫ p in (0 : ℝ)..D.cutoff, (p : ℂ) •
-        ∫ θ in (0 : ℝ)..(2 * Real.pi), g (p * Real.cos θ) (p * Real.sin θ)) *
+    ((momentumMeasurePrefactor D.hbar : ℂ) • diskIntegral D.cutoff g) *
     D.amplitude sol t)
 
 /-- Supplied vertex equations (14)–(15). No equality of conductivities or

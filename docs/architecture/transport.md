@@ -499,6 +499,20 @@ The supplied self-energies satisfy separate ordered RA and RR/AA equations.
 The surface identity dresses only the RA current and retains both bare
 same-side terms. See [Onoda et al., Eqs. (18)–(28)](https://arxiv.org/pdf/0712.0210#page=6).
 
+For a supplied axial solution, `Keldysh.Skew` computes the two circular
+weights from the diagonal T matrices. `Keldysh.Circular` uses Mathlib's
+periodic interval integral and the spin rotation diag(1,i) to reduce the
+source and RA pair on the disk. `Keldysh.Vertex` checks the solution by
+substitution in the operator equation. Exchanging the two amplitudes leaves
+the RA pair fixed. Its odd part is half the difference of the two results.
+The two channel denominators suffice even if a conserved mode obstructs
+inversion of the full ladder.
+
+`Keldysh.Dilution` uses `ConductivityTensor.dimensionlessPair` to project the
+resummed tensor. Its limit criterion takes the individual moments as input.
+The zero-width boundary, dilute pole residues and control of the occupied
+trace require separate estimates for the chosen band and disorder family.
+
 `Keldysh.Conductivity` uses the canonical trace normalization and one polar
 momentum measure. For a clean spectral path it uses the real-energy resolvent
 derivative, trace cyclicity and the zero-temperature theorem in

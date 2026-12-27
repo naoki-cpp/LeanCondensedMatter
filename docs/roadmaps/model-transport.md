@@ -224,13 +224,34 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    For clean resolvents the sum is the finite-window Bastin integral plus the
    surface primitive at a. An explicitly field-dependent measured current
    would add a contact term. The pure-cone Born–Dyson tensor supplies only I.
-   Solving the impurity vertex equations and justifying cancellation of any
-   field corrections to the sea still require model input.
-4. **Regimes.** For sheet conductivities in units of `e²/h`, derive a
-   finite-width skew term, then test `sₓᵧ/sₓₓ → S(u)` as `n → 0⁺` at fixed
-   `u` and cutoff with `sₓₓ > 0`. Bound deviations from the intrinsic response
-   on specified resonance and scattering windows.
-5. **Hopping.** A separate localized network uses the [activated form of Liu, Liu and Sinova](https://arxiv.org/pdf/1104.1473#page=10):
+   The same-side field equations and control of the occupied response remain open.
+4. **Surface vertex.** For a retarded axial solution at positive density, disk
+   [rotation symmetry](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Circular.lean)
+   reduces the source and the RA kernel to two circular components.
+   Write \(w=T^R_\uparrow\overline{T^R_\downarrow}\). Each
+   [vertex component](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Vertex.lean)
+   is \(wb/(1-wk)\) or its lower-channel counterpart with the conjugate
+   weight. For the retarded local loop \(G\), each diagonal amplitude equals
+   \(u/(1-uG_{ii})\) at the same strength \(u\). Both the source \(b\) and propagation integral \(k\) include \(n\).
+   At regular denominators, exchanging just the T matrices changes the upper
+   component by \((w-\bar w)b/[(1-wk)(1-\bar w k)]\). The exchange-odd
+   surface response is half the resulting conductivity difference.
+   The [weight difference](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Skew.lean)
+   probes the relative scattering phase. It vanishes at scalar Born order.
+5. **Regimes.** The [dilution criterion](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Dilution.lean)
+   uses separate limits of the density-scaled sheet moments. First take
+   \(\eta\to0^+\) at positive \(n\), then \(n\to0^+\) at fixed \(u\) and
+   cutoff. If the two RA propagation integrals approach a common real \(K\),
+   the contracted longitudinal residues approach \(C,C\), and the Hall
+   residues approach \(-iC,iC\), put \(z=wC/(1-wK)\) using the limiting weight.
+   With bare longitudinal residue \(B\), vanishing bare Hall and sea residues,
+   and \(B+2\operatorname{Re} z>0\), the real longitudinal response is
+   eventually positive and the Hall ratio tends to
+   \(2\operatorname{Im} z/(B+2\operatorname{Re} z)\). Prove those moment
+   estimates, including the RR/AA subtraction, for a specified metallic
+   solution family. Separately bound the deviation from the intrinsic
+   response on specified resonance and scattering windows.
+6. **Hopping.** A separate localized network uses the [activated form of Liu, Liu and Sinova](https://arxiv.org/pdf/1104.1473#page=10):
    `sₓₓ = P exp(−t)`, `sᴬᴴ = H sₓₓ² exp(c t)`, with `t = βξc → ∞` and fixed conductivity units.
    For eventually positive `P` and nonzero signed `H` with both log magnitudes sublinear in `t`,
    `sₓₓ → 0⁺` and `log |sᴬᴴ| / log sₓₓ → 2 − c`. Mathlib's real powers give a sharper criterion:

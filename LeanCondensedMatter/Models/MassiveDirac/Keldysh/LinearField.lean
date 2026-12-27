@@ -91,6 +91,34 @@ def DiskIntegrable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [SMul 
   IntervalIntegrable (fun p : ℝ => (p : ℂ) •
     ∫ θ in (0 : ℝ)..(2 * Real.pi), f (p * Real.cos θ) (p * Real.sin θ)) volume 0 P
 
+/-- Polar integral before multiplication by the momentum measure prefactor. -/
+def diskIntegral {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [SMul ℂ V]
+    (P : ℝ) (f : ℝ → ℝ → V) : V :=
+  ∫ p in (0 : ℝ)..P, (p : ℂ) •
+    ∫ θ in (0 : ℝ)..(2 * Real.pi), f (p * Real.cos θ) (p * Real.sin θ)
+
+/-- Linearity for a source and two circular components. The angular
+integrability is needed only for momenta in the disk. -/
+theorem diskIntegral_affine {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+    {P : ℝ} {f g h : ℝ → ℝ → V} (hf : DiskIntegrable P f)
+    (hg : DiskIntegrable P g) (hh : DiskIntegrable P h) (a b : ℂ) :
+    diskIntegral P (fun x y => f x y + a • g x y + b • h x y) =
+      diskIntegral P f + a • diskIntegral P g + b • diskIntegral P h := by
+  have scale {u v : ℝ} {q : ℝ → V} (z : ℂ) (hq : IntervalIntegrable q volume u v) :
+      IntervalIntegrable (fun x => z • q x) volume u v := hq.smul z
+  unfold diskIntegral
+  rw [← intervalIntegral.integral_smul a, ← intervalIntegral.integral_smul b,
+    ← intervalIntegral.integral_add hf.2 (scale a hg.2),
+    ← intervalIntegral.integral_add (hf.2.add (scale a hg.2)) (scale b hh.2)]
+  apply intervalIntegral.integral_congr
+  intro p hp
+  dsimp only
+  rw [intervalIntegral.integral_add ((hf.1 p hp).add (scale a (hg.1 p hp)))
+      (scale b (hh.1 p hp)),
+    intervalIntegral.integral_add (hf.1 p hp) (scale a (hg.1 p hp))]
+  simp only [intervalIntegral.integral_smul, smul_add,
+    smul_comm (p : ℂ) a, smul_comm (p : ℂ) b]
+
 /-- Supplied zero-field propagators G(side, px, py, E), physical currents
 J(direction, px, py) and the two local first-order self-energies U and F.
 Self-consistency and differentiability are separate conditions on these data. -/

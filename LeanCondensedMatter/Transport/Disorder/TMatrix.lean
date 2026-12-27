@@ -57,6 +57,19 @@ theorem scalarImpurityTMatrix_sub
     Ring.inverse_sub_inverse (iff_of_true h₁ h₂), sub_sub_sub_cancel_left, ← smul_sub]
   simp only [smul_mul_assoc, mul_smul_comm]
 
+/-- Exchange the two scattering amplitudes while holding the intermediate
+operator fixed. The difference is cubic in T by the resolvent identity.
+In particular the bare scalar Born product has no exchange-odd part. -/
+theorem scalarImpurityTMatrix_exchange
+    (u : ℂ) (G H V : R) (hG : IsUnit (1 - u • G)) (hH : IsUnit (1 - u • H)) :
+    let T := scalarImpurityTMatrix u G hG
+    let S := scalarImpurityTMatrix u H hH
+    T * V * S - S * V * T =
+      (T * (G - H) * S) * V * S - S * V * (T * (G - H) * S) := by
+  intro T S
+  have h : T - S = T * (G - H) * S := scalarImpurityTMatrix_sub u G H hG hH
+  rw [← h, sub_mul, sub_mul, mul_sub, sub_sub_sub_cancel_right]
+
 /-- Taking the adjoint of a real scalar impurity amplitude also supplies the
 inverse witness for the adjoint loop. -/
 theorem star_scalarImpurityTMatrix [StarRing R] [StarModule ℂ R]
