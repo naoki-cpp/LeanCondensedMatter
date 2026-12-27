@@ -10,8 +10,8 @@ set_option linter.style.header false
 # Möbius coefficients on the partition lattice
 
 The generic interval factors over the blocks of its coarser partition over any commutative
-ring. On a nonempty support of size `n`, the integer bottom-to-top coefficient is
-`(-1)^(n - 1) * (n - 1)!` (Rota, *On the Foundations of Combinatorial Theory I*,
+ring. On a nonempty support of size `k + 1`, the integer bottom-to-top coefficient is
+`(-1)^k * k!` (Rota, *On the Foundations of Combinatorial Theory I*,
 Example 1, Proposition 3, pp. 359–360). Grouping coarsenings by block count and taking the linear
 coefficient of the Stirling polynomial identity gives the defining Möbius inversion relation directly.
 Restriction factorization gives the formula for every interval.
@@ -58,10 +58,10 @@ theorem mu_to_top_eq_mu_bot_top_parts {R : Type*} [CommRing R] (π : Finpartitio
   exact (hiso.trans hambient).symm
 
 /-- For a nonempty finite set, the Möbius coefficient from the discrete partition to the
-indiscrete partition is `(-1)^(n - 1) (n - 1)!`. -/
-theorem mu_bot_top_eq_factorial {S : Finset α} (hS : S ≠ ∅) :
-    mu ℤ (⊥ : Finpartition S) ⊤ =
-      (-1 : ℤ) ^ (S.card - 1) * (S.card - 1).factorial := by
+indiscrete partition is `(-1)^k k!` for `k + 1` elements. -/
+theorem mu_bot_top_eq_factorial {S : Finset α} {k : ℕ} (hk : S.card = k + 1) :
+    mu ℤ (⊥ : Finpartition S) ⊤ = (-1 : ℤ) ^ k * k.factorial := by
+  have hS : S ≠ ∅ := (Finset.card_pos.mp (by omega : 0 < S.card)).ne_empty
   classical
   let f : Finpartition S → ℤ := fun π => (descPochhammer ℤ π.parts.card).coeff 1
   have htop : (⊤ : Finpartition S).parts = {S} :=
@@ -87,12 +87,8 @@ theorem mu_bot_top_eq_factorial {S : Finset α} (hS : S ≠ ∅) :
       (moebius_inversion_top f (fun π => if π = ⊤ then 1 else 0) hsum (⊥ : Finpartition S))
   rw [← hmain]
   change (descPochhammer ℤ (⊥ : Finpartition S).parts.card).coeff 1 = _
-  rw [card_bot]
-  have hcard : S.card = S.card - 1 + 1 := by
-    have := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hS)
-    omega
-  conv_lhs => rw [hcard]
-  exact Combinatorics.descPochhammer_coeff_one_succ (S.card - 1)
+  rw [card_bot, hk]
+  exact Combinatorics.descPochhammer_coeff_one_succ k
 
 /-- Total bottom-to-top formula, including the empty partition lattice. -/
 theorem mu_bot_top_eq_factorial_ite (S : Finset α) :
@@ -102,17 +98,17 @@ theorem mu_bot_top_eq_factorial_ite (S : Finset α) :
   · subst S
     have hbotTop : (⊥ : Finpartition (⊥ : Finset α)) = ⊤ := Subsingleton.elim _ _
     simp [hbotTop]
-  · rw [ite_eq_right hS, mu_bot_top_eq_factorial hS]
+  · have hpos := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hS)
+    rw [ite_eq_right hS]
+    exact mu_bot_top_eq_factorial (S := S) (k := S.card - 1) (by omega)
 
-/-- Only the block count matters for the upper interval. At zero blocks, natural
-subtraction gives exponent and factorial argument zero, hence the diagonal value one. -/
+/-- The empty partition has diagonal value one. Otherwise the block count
+determines the signed factorial. -/
 theorem mu_to_top_eq_factorial {S : Finset α} (π : Finpartition S) :
     mu ℤ π ⊤ =
-      (-1 : ℤ) ^ (π.parts.card - 1) * (π.parts.card - 1).factorial := by
+      if π.parts = ∅ then 1 else
+        (-1 : ℤ) ^ (π.parts.card - 1) * (π.parts.card - 1).factorial := by
   rw [mu_to_top_eq_mu_bot_top_parts, mu_bot_top_eq_factorial_ite]
-  split
-  next h => simp [h]
-  · rfl
 
 /-- Explicit product formula for every interval in a finite set-partition lattice. -/
 theorem mu_eq_prod_factorial {S : Finset α} {π σ : Finpartition S} (hπσ : π ≤ σ) :
@@ -121,6 +117,8 @@ theorem mu_eq_prod_factorial {S : Finset α} {π σ : Finpartition S} (hπσ : �
         (-1 : ℤ) ^ ((π.restrict (σ.le B.2)).parts.card - 1) *
           ((π.restrict (σ.le B.2)).parts.card - 1).factorial := by
   rw [mu_eq_prod_restrict (R := ℤ) hπσ]
-  exact Fintype.prod_congr _ _ fun B => mu_to_top_eq_factorial (π.restrict (σ.le B.2))
+  refine Fintype.prod_congr _ _ fun B => ?_
+  rw [mu_to_top_eq_factorial, if_neg
+    ((π.restrict (σ.le B.2)).parts_nonempty (σ.ne_bot B.2)).ne_empty]
 
 end Finpartition
