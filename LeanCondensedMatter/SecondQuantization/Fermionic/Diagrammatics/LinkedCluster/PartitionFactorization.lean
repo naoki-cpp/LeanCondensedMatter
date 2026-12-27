@@ -476,7 +476,7 @@ private theorem sum_connectedDyson_eq_connectedCoefficient
   let w : X → ℂ := fun d => d.dysonAmplitude ε β g times
   have hpre (d : X) : P d ↔ V d ∧ C d :=
     (show d.vertexGraph.Connected ↔ d.vertexGraph.Preconnected from
-      ⟨fun h => h.preconnected, fun h => ⟨h, inferInstance⟩⟩).trans
+      ⟨fun h => h.preconnected, fun h => ⟨h⟩⟩).trans
         (d.vertexGraph.preconnected_iff_surjective_and_pairwiseReachable Sum.inl)
   unfold connectedSourceDysonCoefficient
   calc

@@ -545,7 +545,9 @@ private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
         exact d.pairing.transport_symm_transport e.symm
     refine ⟨fun B => ⟨F B, ?_⟩, Subtype.ext hRound⟩
     obtain ⟨v, hv⟩ := π.nonempty_of_mem_parts B.2
-    refine ⟨?_, ⟨Sum.inl ((B.1.evenOrderIso (heven B)).symm ⟨v, hv⟩)⟩⟩
+    letI : Nonempty (Fin (2 * (B.1.card / 2))) :=
+      ⟨(B.1.evenOrderIso (heven B)).symm ⟨v, hv⟩⟩
+    refine ⟨?_⟩
     rw [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered]
     apply PairingOn.vertexGraph_sigmaCongrRight_transport_preconnected
       (fun C => (F C).pairing) e (ComponentAssembly.vertexEquiv π heven σ S)
