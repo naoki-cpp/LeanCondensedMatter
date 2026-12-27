@@ -152,21 +152,17 @@ theorem besselJ_nat_recurrence (k : ℕ) (z : ℂ) :
   simp only [pow_succ] at h ⊢
   linear_combination -z * (z / 2) ^ k * h
 
-/-- The Bessel recurrence eliminates the apparent singularity of J₁(z)²/z
-at the origin, with the convention that division by zero is zero. -/
-theorem besselJ_one_sq_div_eq_half_product (z : ℝ) :
+/-- Away from zero, the quotient agrees with a product regular at the origin. -/
+theorem besselJ_one_sq_div_eq_half_product (z : ℝ) (hz : z ≠ 0) :
     Complex.besselJ 1 (z : ℂ) ^ 2 / (z : ℂ) =
       Complex.besselJ 1 (z : ℂ) *
         (Complex.besselJ 0 (z : ℂ) + Complex.besselJ 2 (z : ℂ)) / 2 := by
-  by_cases hz : z = 0
-  · subst z
-    simp [Complex.besselJ_zero]
-  · have hzc : (z : ℂ) ≠ 0 := by exact_mod_cast hz
-    apply (div_eq_iff hzc).2
-    have hrec : 2 * Complex.besselJ 1 (z : ℂ) =
-        (z : ℂ) * (Complex.besselJ 0 (z : ℂ) + Complex.besselJ 2 (z : ℂ)) := by
-      simpa using besselJ_nat_recurrence 0 (z : ℂ)
-    linear_combination (Complex.besselJ 1 (z : ℂ) / 2) * hrec
+  have hzc : (z : ℂ) ≠ 0 := by exact_mod_cast hz
+  apply (div_eq_iff hzc).2
+  have hrec : 2 * Complex.besselJ 1 (z : ℂ) =
+      (z : ℂ) * (Complex.besselJ 0 (z : ℂ) + Complex.besselJ 2 (z : ℂ)) := by
+    simpa using besselJ_nat_recurrence 0 (z : ℂ)
+  linear_combination (Complex.besselJ 1 (z : ℂ) / 2) * hrec
 
 /-! ## Analytic derivatives at natural-number orders -/
 
@@ -199,7 +195,7 @@ theorem regularizedHGFun_zero_singleton_nat_hasDerivAt (k : ℕ) (w : ℂ) :
 The expression avoids division by the argument and is valid at zero. -/
 theorem besselJ_nat_hasDerivAt (k : ℕ) (w : ℂ) :
     HasDerivAt (Complex.besselJ (k : ℂ))
-      (((k : ℂ) * (w / 2) ^ (k - 1) * (1 / 2 : ℂ)) *
+      ((deriv (fun t : ℂ => (t / 2) ^ k) w) *
         Complex.regularizedHGFun 0 {((k + 1 : ℕ) : ℂ)} (-(w / 2) ^ 2) -
           Complex.besselJ ((k + 1 : ℕ) : ℂ) w) w := by
   have harg : HasDerivAt (fun t : ℂ => -(t / 2) ^ 2) (-(w / 2)) w := by
@@ -209,8 +205,8 @@ theorem besselJ_nat_hasDerivAt (k : ℕ) (w : ℂ) :
     · simp only [id_eq]
       ring_nf
   have hp : HasDerivAt (fun t : ℂ => (t / 2) ^ k)
-      ((k : ℂ) * (w / 2) ^ (k - 1) * (1 / 2 : ℂ)) w :=
-    ((hasDerivAt_id w).div_const (2 : ℂ)).pow k
+      (deriv (fun t : ℂ => (t / 2) ^ k) w) w :=
+    (((hasDerivAt_id' w).div_const (2 : ℂ)).differentiableAt.pow k).hasDerivAt
   have hh : HasDerivAt
       (fun t : ℂ => Complex.regularizedHGFun 0 {((k + 1 : ℕ) : ℂ)} (-(t / 2) ^ 2))
       (Complex.regularizedHGFun 0 {((k + 2 : ℕ) : ℂ)} (-(w / 2) ^ 2) * (-(w / 2))) w :=
@@ -247,7 +243,11 @@ theorem besselJ_one_hasDerivAt (z : ℂ) :
   have h : HasDerivAt (Complex.besselJ 1)
       ((1 / 2 : ℂ) * Complex.regularizedHGFun 0 {(2 : ℂ)} (-(z / 2) ^ 2) -
         Complex.besselJ 2 z) z := by
-    simpa using besselJ_nat_hasDerivAt 1 z
+    have hd : deriv (fun t : ℂ => t / 2) z = 1 / 2 :=
+      ((hasDerivAt_id' z).div_const (2 : ℂ)).deriv
+    have h₁ := besselJ_nat_hasDerivAt 1 z
+    simp only [pow_one, hd] at h₁
+    simpa using h₁
   have hrec : Complex.regularizedHGFun 0 {(1 : ℂ)} (-(z / 2) ^ 2) -
       Complex.regularizedHGFun 0 {(2 : ℂ)} (-(z / 2) ^ 2) =
         -(z / 2) ^ 2 * Complex.regularizedHGFun 0 {(3 : ℂ)} (-(z / 2) ^ 2) := by

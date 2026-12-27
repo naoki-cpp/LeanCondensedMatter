@@ -241,29 +241,16 @@ theorem hasDerivAt_finiteLehmannTableComplexEnergyResponse
     {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) (z : ℂ)
     (hregular : table.residueAt z = 0) :
     HasDerivAt (finiteLehmannTableComplexEnergyResponse table)
-      (∑ mn : ι × ι,
+      (∑ mn : ι × ι with ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z ≠ 0,
         -table.transitionNumerator mn.1 mn.2 /
           ((((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z) ^ 2)) z := by
-  let r := Finset.univ.filter fun mn : ι × ι =>
-    ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z ≠ 0
-  have hr : HasDerivAt (fun y => ∑ mn ∈ r, table.transitionNumerator mn.1 mn.2 /
-      (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + y)) (∑ mn ∈ r,
-        -table.transitionNumerator mn.1 mn.2 /
-          ((((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z) ^ 2)) z := by
-    apply HasDerivAt.fun_sum
-    intro mn hm
-    simpa only [zero_mul, mul_one, zero_sub] using
-      (hasDerivAt_const z (table.transitionNumerator mn.1 mn.2)).fun_div
-        ((hasDerivAt_id' z).const_add ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ))
-        (Finset.mem_filter.mp hm).2
   rw [finiteLehmannTableComplexEnergyResponse_eq_regular_part_of_residueAt_eq_zero table hregular]
-  convert hr using 1
-  simp only [r, Finset.sum_filter]
-  apply Finset.sum_congr rfl
-  intro mn _
-  by_cases hd : ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z = 0
-  · rw [ite_eq_right (not_not_intro hd), hd, zero_pow (Nat.succ_ne_zero 1), div_zero]
-  · rw [ite_eq_left hd]
+  apply HasDerivAt.fun_sum
+  intro mn hm
+  simpa only [zero_mul, mul_one, zero_sub] using
+    (hasDerivAt_const z (table.transitionNumerator mn.1 mn.2)).fun_div
+      ((hasDerivAt_id' z).const_add ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ))
+      (Finset.mem_filter.mp hm).2
 
 /-- Exact static subtraction for any finite measured/source Lehmann table.
 For a source with time profile `exp ((η - iω)t)`, the factor `iω - η`

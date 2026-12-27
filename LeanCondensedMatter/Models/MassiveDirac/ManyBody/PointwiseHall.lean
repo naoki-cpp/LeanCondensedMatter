@@ -86,15 +86,13 @@ def pointwiseGrandCanonicalFockHallResponse (beta mu e v m px py hbar : ℝ)
     e v m px py hbar hhbar eta hE
 
 /-- Clean Hall coefficient per unit reduced Planck constant for a singly occupied band,
-evaluated through the full-Fock transition coefficient. At the Dirac degeneracy the totalized
-density is set to zero. The physical response limit carries an explicit factor `hbar`. -/
-def cleanBandFockHallDensity (band : TwoBand) (e v m px py : ℝ) : ℝ :=
-  if hE : energy v m px py ≠ 0 then
+evaluated through the full-Fock transition coefficient of an isolated band. -/
+def cleanBandFockHallDensity (band : TwoBand) (e v m px py : ℝ)
+    (hE : energy v m px py ≠ 0) : ℝ :=
     twoModeFockHallCleanResponse (fun i => bandEnergy (modeBand i) v m px py)
       (fun n => if n = {bandMode band} then 1 else 0)
       (pointwiseFockCurrentMatrix 0 e v m px py hE)
       (pointwiseFockCurrentMatrix 1 e v m px py hE) 1
-  else 0
 
 /-- The clean response of any normalized diagonal state is weighted by its mean band
 occupations. Double occupation contributes to both marginals, and cancels in their difference. -/
@@ -107,7 +105,7 @@ theorem tendsto_pointwiseDiagonalFockHallResponse_re
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (hbar * ∑ band : TwoBand,
         (probability {if band = .lower then 0 else 1} + probability {0, 1}) *
-          cleanBandFockHallDensity band e v m px py)) := by
+          cleanBandFockHallDensity band e v m px py hE)) := by
   classical
   have hgap : bandEnergy (modeBand 0) v m px py - bandEnergy (modeBand 1) v m px py ≠ 0 := by
     exact sub_ne_zero.mpr ((bandEnergy_injective v m px py hE).ne (by simp [modeBand]))
@@ -123,8 +121,8 @@ theorem tendsto_pointwiseDiagonalFockHallResponse_re
       (pointwiseFockCurrentMatrix 1 e v m px py hE) hbar =
         hbar * ∑ band : TwoBand,
           (probability {if band = .lower then 0 else 1} + probability {0, 1}) *
-            cleanBandFockHallDensity band e v m px py := by
-    simp [sum_band, modeBand, bandMode, cleanBandFockHallDensity, hE,
+            cleanBandFockHallDensity band e v m px py hE := by
+    simp [sum_band, modeBand, bandMode, cleanBandFockHallDensity,
       twoModeFockHallCleanResponse]
     ring
   rw [hvalue] at h
@@ -208,7 +206,7 @@ theorem tendsto_pointwiseGrandCanonicalFockHallResponse_re
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (hbar * ∑ band : TwoBand,
         (Real.exp (beta * (bandEnergy band v m px py - mu)) + 1)⁻¹ *
-          cleanBandFockHallDensity band e v m px py)) := by
+          cleanBandFockHallDensity band e v m px py hE)) := by
   classical
   let eps : Fin 2 → ℝ := fun i => bandEnergy (modeBand i) v m px py
   let E := SecondQuantization.Common.grandCanonicalEnergy (Config := Finset (Fin 2)) eps mu
@@ -229,7 +227,7 @@ theorem tendsto_pointwiseFockHallResponse_re
     (hE : energy v m px py ≠ 0) :
     Filter.Tendsto (fun eta => (pointwiseFockHallResponse occupied e v m px py hbar hhbar eta hE).re)
       (nhdsWithin 0 (Set.Ioi 0))
-      (nhds (hbar * ∑ band ∈ occupied, cleanBandFockHallDensity band e v m px py)) := by
+      (nhds (hbar * ∑ band ∈ occupied, cleanBandFockHallDensity band e v m px py hE)) := by
   classical
   let modes := Finset.univ.filter (fun i : Fin 2 => modeBand i ∈ occupied)
   let p : Finset (Fin 2) → ℝ := fun n => if n = modes then 1 else 0
@@ -240,8 +238,8 @@ theorem tendsto_pointwiseFockHallResponse_re
   have h := tendsto_pointwiseDiagonalFockHallResponse_re p hpos hsum e v m px py hbar hhbar hE
   have hvalue : (∑ band : TwoBand,
       (p {if band = .lower then 0 else 1} + p {0, 1}) *
-        cleanBandFockHallDensity band e v m px py) =
-      ∑ band ∈ occupied, cleanBandFockHallDensity band e v m px py := by
+        cleanBandFockHallDensity band e v m px py hE) =
+      ∑ band ∈ occupied, cleanBandFockHallDensity band e v m px py hE := by
     have hstates : (Finset.univ : Finset (Finset TwoBand)) =
         {∅, {.lower}, {.upper}, {.lower, .upper}} := by decide
     have hmem := Finset.mem_univ occupied
@@ -259,11 +257,8 @@ theorem tendsto_pointwiseFockHallResponse_re
 /-- The current-matrix coefficient extracted from the full-Fock Kubo limit equals the
 canonical negative charge-squared Berry curvature for the occupied band. -/
 theorem cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature
-    (band : TwoBand) (e v m px py : ℝ) :
-    cleanBandFockHallDensity band e v m px py = -(e ^ 2 * berryCurvature band v m px py) := by
-  by_cases hE : energy v m px py ≠ 0
-  swap
-  · simp [cleanBandFockHallDensity, berryCurvature, not_ne_iff.mp hE]
+    (band : TwoBand) (e v m px py : ℝ) (hE : energy v m px py ≠ 0) :
+    cleanBandFockHallDensity band e v m px py hE = -(e ^ 2 * berryCurvature band v m px py) := by
   let data := pointwiseEigenbasisData v m px py hE
   have hblock (mu nu : Fin 2) (source target : TwoBand) :
       Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
@@ -284,15 +279,14 @@ theorem cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature
   rw [← bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
     band e v m px py hE]
   unfold cleanBandFockHallDensity
-  rw [dite_eq_left hE]
   cases band <;>
     (simp [twoModeFockHallCleanResponse, bandMode, modeBand,
       bastinInterbandBlockDifference, bandCurrentBlockTrace_swap, hmat, interbandEnergyGap, bandEnergy])
   ring
 
 private theorem twoPi_mul_cleanBandFockHallDensity_eq_bastin
-    (band : TwoBand) (e v m px py : ℝ) :
-    (2 * Real.pi) * cleanBandFockHallDensity band e v m px py =
+    (e v m px py : ℝ) (hE : energy v m px py ≠ 0) (band : TwoBand) :
+    (2 * Real.pi) * cleanBandFockHallDensity band e v m px py hE =
       cleanInterbandBastinPairLimitDensity band e v m px py := by
   rw [cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature]
   unfold cleanInterbandBastinPairLimitDensity
@@ -318,7 +312,7 @@ theorem tendsto_zeroTemperaturePointwiseFockHallResponse_re
   have hscaled := (tendsto_const_nhds (x := 2 * Real.pi / hbar)).mul h
   simp only [← mul_assoc, div_mul_cancel₀ _ hhbar.ne'] at hscaled
   simpa [Finset.sum_filter, Finset.mul_sum, zeroTemperatureOccupation,
-    ← twoPi_mul_cleanBandFockHallDensity_eq_bastin, mul_assoc] using hscaled
+    ← twoPi_mul_cleanBandFockHallDensity_eq_bastin e v m px py hE, mul_assoc] using hscaled
 
 /-- The grand-canonical many-body response gives the Fermi--Dirac weighted clean Bastin
 density with the same physical normalization as the zero-temperature expression. This is a
@@ -335,7 +329,7 @@ theorem tendsto_grandCanonicalPointwiseFockHallResponse_re
   have h := tendsto_pointwiseGrandCanonicalFockHallResponse_re beta mu e v m px py hbar hhbar hE
   have hscaled := (tendsto_const_nhds (x := 2 * Real.pi / hbar)).mul h
   simp only [← mul_assoc, div_mul_cancel₀ _ hhbar.ne'] at hscaled
-  simpa [Finset.mul_sum, ← twoPi_mul_cleanBandFockHallDensity_eq_bastin, mul_assoc, mul_left_comm] using hscaled
+  simpa [Finset.mul_sum, ← twoPi_mul_cleanBandFockHallDensity_eq_bastin e v m px py hE, mul_assoc, mul_left_comm] using hscaled
 
 end
 end QuantumTheory.Models.MassiveDirac

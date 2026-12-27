@@ -268,7 +268,7 @@ theorem tendsto_finiteGridCleanFockHall_re (vol : PositiveVolume) (px py : Grid 
         (-(e ^ 2 * berryCurvature band v m (px k) (py k)))) =
       ∑ k, hbar * ∑ band : TwoBand,
         (Real.exp (β * (bandEnergy band v m (px k) (py k) - μ)) + 1)⁻¹ *
-          cleanBandFockHallDensity band e v m (px k) (py k) from by
+          cleanBandFockHallDensity band e v m (px k) (py k) (hE k) from by
             simp only [cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature]]
   refine (h.div_const vol.volume).congr' ?_
   filter_upwards [self_mem_nhdsWithin] with η hη

@@ -321,7 +321,7 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
     rw [show 2 * C * (1 / 2) = C by ring] at h
     apply h.congr
     intro R
-    simp only [Function.comp_apply, id_eq, besselJ_one_sq_div_eq_half_product, g,
+    simp only [Function.comp_apply, id_eq, integral_besselJ_one_sq_div_eq_half_product, g,
       intervalIntegral.integral_div]
     ring
   apply hlarge.curry_nhds
