@@ -127,11 +127,12 @@ private theorem assemble_apply (π : Finpartition S)
     Equiv.sigmaCongrRight_apply]
 
 /-- A permutation preserving each fiber acts by a permutation on every fiber. -/
-private theorem split_perm {ι : Type*} {β : ι → Type*} [∀ i, Fintype (β i)]
+private theorem split_perm {ι : Type*} {β : ι → Type*} [∀ i, Finite (β i)]
     (τ : Perm (Σ i, β i)) (h : ∀ x y, τ.SameCycle x y ↔ x.1 = y.1) :
     ∃ c : ∀ i, {σ : Perm (β i) // σ.IsCycleOn Set.univ},
       Perm.sigmaCongrRight (fun i => (c i).1) = τ := by
   classical
+  letI : ∀ i, Fintype (β i) := fun i => Fintype.ofFinite _
   have hex (i : ι) (x : β i) : ∃ y : β i, τ ⟨i, x⟩ = ⟨i, y⟩ := by
     have he : (τ ⟨i, x⟩).1 = i :=
       ((h ⟨i, x⟩ (τ ⟨i, x⟩)).mp ⟨1, by simp⟩).symm
@@ -235,9 +236,10 @@ theorem permutationSum_eq_momentFromCumulant {R : Type*} [CommSemiring R]
   classical
   refine @ConnectedDecomposition.sum_eq_momentFromCumulant _ _ _ _
     (permutationConnectedDecomposition α) S (inferInstance : Fintype (Perm ↥S))
-    (fun σ => ζ ^ (transpositionGenerators ↥S).wordLength σ * ∏ i : S, K i (σ i))
-    (fun {T} σ => ζ ^ (T.card - 1) * ∏ i : T, K i (σ.1 i)) ?_
+    (fun (σ : Perm ↥S) => ζ ^ (transpositionGenerators ↥S).wordLength σ * ∏ i : S, K i (σ i))
+    (fun {T} (σ : SingleOrbitPerm T) => ζ ^ (T.card - 1) * ∏ i : T, K i (σ.1 i)) ?_
   intro σ
+  change Perm ↥S at σ
   change ζ ^ (transpositionGenerators ↥S).wordLength σ * (∏ i : S, K i (σ i)) =
     ∏ B : ((assemblyEquiv S).symm σ).1.parts,
       (ζ ^ (B.val.card - 1) * ∏ i : ↥B.val, K i ((((assemblyEquiv S).symm σ).2 B).1 i))
@@ -284,8 +286,11 @@ theorem singleCycleContribution_univ_eq_sum_isCycleOn [Nonempty α]
     Equiv.subtypeEquiv e.permCongr fun σ => by
       rw [and_iff_left (Finset.univ_nonempty : (univ : Finset α).Nonempty)]
       exact cycleOn_congr e σ
-  symm
+  letI : Fintype (SingleOrbitPerm (univ : Finset α)) := Fintype.ofFinite _
   unfold singleCycleContribution
+  change (∑ d : SingleOrbitPerm (univ : Finset α),
+    ζ ^ ((univ : Finset α).card - 1) * ∏ i : (univ : Finset α), K i (d.1 i)) = _
+  symm
   refine Fintype.sum_equiv f _ _ ?_
   intro σ
   apply congrArg (ζ ^ ((univ : Finset α).card - 1) * ·)

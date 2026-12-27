@@ -38,6 +38,7 @@ noncomputable def permutationConnectedCycleSeries
         singleCycleContribution ζ (fun a b : Fin m => K (x a) (x b)) Finset.univ) /
           (Nat.factorial m : R)
 
+omit [CharZero R] in
 @[simp]
 theorem constantCoeff_permutationConnectedCycleSeries
     (ζ : R) (K : Matrix ι ι R) :
