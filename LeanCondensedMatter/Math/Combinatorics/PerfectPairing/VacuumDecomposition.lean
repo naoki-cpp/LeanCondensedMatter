@@ -222,21 +222,15 @@ noncomputable def externalSupportFiberEquiv
 /-! ## Finite sums over support fibers -/
 
 open Classical in
-/-- Reindex a finite sum over arbitrary external-insertion diagrams by their externally
-supported interaction slots and the corresponding vacuum-free and complementary vacuum diagrams.
-
-The supported slot subsets are indexed by a subtype rather than a dependent `Sigma`
-equivalence, so each fiber can be reindexed independently. -/
+/-- Group diagrams by their externally supported slots before splitting the fibers. -/
 theorem sum_eq_sum_externalSupportFiber
     [Fintype ExternalLabel] [Fintype InternalLabel]
     (S : Finset (Fin N)) {M : Type*} [AddCommMonoid M]
     (F : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S → M) :
     (∑ d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S, F d) =
       ∑ T : {T : Finset (Fin N) // T ⊆ S},
-        ∑ p : {ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T.1 //
-            Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
-              Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T.1),
-          F ((externalSupportFiberEquiv T.2).symm p).1 := by
+        ∑ d : {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S //
+          d.vertexGraph.reachableSupport Sum.inl Sum.inr = T.1}, F d.1 := by
   classical
   let g (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S) :
       {T : Finset (Fin N) // T ⊆ S} :=
@@ -244,8 +238,11 @@ theorem sum_eq_sum_externalSupportFiber
       d.vertexGraph.reachableSupport_subset Sum.inl Sum.inr⟩
   rw [← Fintype.sum_fiberwise g F]
   refine Finset.sum_congr rfl fun T _ => ?_
-  exact (Equiv.sum_comp ((externalSupportFiberEquiv T.2).symm.trans
-    ((Equiv.refl _).subtypeEquiv (q := fun d => g d = T) (fun d => (Subtype.ext_iff (a1 := g d) (a2 := T)).symm)))
+  exact (Equiv.sum_comp
+    ((Equiv.refl (VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)).subtypeEquiv
+      (q := fun d => g d = T)
+      (p := fun d => d.vertexGraph.reachableSupport Sum.inl Sum.inr = T.1)
+      (fun d => (Subtype.ext_iff (a1 := g d) (a2 := T)).symm))
     (fun d => F d.1)).symm
 
 /-- Standardize both halves of a shuffle fiber: vacuum-free external insertions and
@@ -280,12 +277,8 @@ theorem sum_leftSlotSet_standardizedSupportFiber
     (F : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E (m + k)
       (Finset.univ : Finset (Fin (m + k))) → R) :
     (∑ T : Set.powersetCard (Fin (m + k)) m,
-      ∑ p : {ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E (m + k)
-          T.1 // Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
-        Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin (2 * r))
-          ((Finset.univ : Finset (Fin (m + k))) \ T.1),
-        F ((externalSupportFiberEquiv
-            (Finset.subset_univ T.1)).symm p).1) =
+      ∑ d : {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E (m + k) Finset.univ //
+        d.vertexGraph.reachableSupport Sum.inl Sum.inr = T.1}, F d.1) =
       ∑ shuffle : SlotShuffle m k,
         ∑ q : {ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E m
               (Finset.univ : Finset (Fin m)) //
@@ -299,8 +292,8 @@ theorem sum_leftSlotSet_standardizedSupportFiber
   rw [← Equiv.sum_comp (SlotShuffle.equivPowersetCard m k)]
   refine Finset.sum_congr rfl fun shuffle _ => ?_
   exact (Equiv.sum_comp
-    (standardizedSupportFiberDataEquiv (E := E) shuffle).symm
-    (fun p => F ((externalSupportFiberEquiv
-      (Finset.subset_univ shuffle.leftSlots)).symm p).1)).symm
+    ((standardizedSupportFiberDataEquiv (E := E) shuffle).symm.trans
+      (externalSupportFiberEquiv (Finset.subset_univ shuffle.leftSlots)).symm)
+    (fun d => F d.1)).symm
 
 end Combinatorics.VertexDiagram.EvenBlocks
