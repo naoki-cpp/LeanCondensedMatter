@@ -118,7 +118,7 @@ theorem mu_eq_prod_factorial {S : Finset α} {π σ : Finpartition S} (hπσ : �
           ((π.restrict (σ.le B.2)).parts.card - 1).factorial := by
   rw [mu_eq_prod_restrict (R := ℤ) hπσ]
   refine Fintype.prod_congr _ _ fun B => ?_
-  rw [mu_to_top_eq_factorial, if_neg
+  rw [mu_to_top_eq_factorial, ite_eq_right
     ((π.restrict (σ.le B.2)).parts_nonempty (σ.ne_bot B.2)).ne_empty]
 
 end Finpartition
