@@ -217,7 +217,7 @@ theorem norm_averagedTwoGreenTrace_sub_meanProduct_le_uniformPotential_sq
 
 /-- Residual estimate for the two propagators and the connected vertex insertion.
 The right regulator must be nonzero for the resolvent estimate. -/
-def twoGreenTraceResidualBound
+def twoGreenTraceResidualBound [FiniteDimensional ℂ H]
     (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
     (measuredVertex bareSourceVertex suppliedLeftGreen dressedSourceVertex suppliedRightGreen :
       H →L[ℂ] H) : ℝ :=
