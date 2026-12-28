@@ -49,6 +49,8 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
     cases C with
     | creation i => exact (hpos i).ne'
     | annihilation i => simpa only [FieldLabel.energyShift, mul_neg, neg_ne_zero] using (hpos i).ne'
+  have hden : ∀ C : FreeThermalField Mode, C.kmsFactor ξ β - 1 ≠ 0 :=
+    fun C => sub_ne_zero.mpr (by simpa using hne C)
   let E := fun fields => grandCanonicalGibbsExpectation ε β μ hs ⟨orderedProduct fields, hsum fields⟩
   have hnil : E [] = 1 := by
     apply grandCanonicalGibbsExpectation_id ε β μ hs
@@ -58,7 +60,7 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
         ∑ j : Fin l.length, FieldLabel.exchangeValue .boson C (l[(j : ℕ)]'j.isLt) *
           E (l.eraseIdx j) := by
     exact grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_sum
-      ε β μ C l (by simpa using hne C) hs (hsum _) (hsum _) (fun _ => hsum _)
+      ε β μ C l (sub_ne_zero.mp (hden C)) hs (hsum _) (hsum _) (fun _ => hsum _)
   by_cases h : 2 ∣ n
   · obtain ⟨k, rfl⟩ := h
     let R := Common.BlochDeDominicis.ExpectationPairingRecursion.ofIndexedPeel .boson

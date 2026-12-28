@@ -66,11 +66,14 @@ private theorem grandCanonicalGibbsExpectation_operator_comp_rotate
     cases C with
     | annihilation i => exact tsumTrace_annihilate_comp i _
     | creation i => exact tsumTrace_create_comp i _
+  have hW : Finsupp.tsumTrace W ≠ 0 :=
+    tsumTrace_diagonalEvolution_ne_zero ε β μ hsum
   change Finsupp.tsumTrace (W.comp (C.operator.comp A)) / Finsupp.tsumTrace W =
     C.kmsFactor ξ β * (Finsupp.tsumTrace (W.comp (A.comp C.operator)) / Finsupp.tsumTrace W)
-  rw [← LinearMap.comp_assoc, hmove, LinearMap.smul_comp,
+  apply (div_eq_iff hW).2
+  rw [mul_assoc, div_mul_cancel₀ _ hW, ← LinearMap.comp_assoc, hmove, LinearMap.smul_comp,
     Finsupp.tsumTrace_smul, LinearMap.comp_assoc, hcyclic,
-    LinearMap.comp_assoc, mul_div_assoc]
+    LinearMap.comp_assoc]
 
 variable [DecidableEq Mode]
 
