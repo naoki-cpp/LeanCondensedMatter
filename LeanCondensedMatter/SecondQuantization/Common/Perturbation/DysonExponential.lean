@@ -50,7 +50,7 @@ theorem continuousInteractionPicture_eq_expConj (energy : Config → ℝ)
   rw [continuousInteractionPicture_eq_conj, continuousDiagonalEvolution_eq_exp,
     continuousDiagonalEvolution_eq_exp, NormedSpace.expConj, neg_smul, smul_neg, mul_assoc]
 
-/-- For nonnegative imaginary time, the interaction-picture Dyson evolution is the ordered product
+/-- For either sign of imaginary time, the interaction-picture Dyson evolution is the ordered product
 of the free and interacting operator exponentials. -/
 theorem dysonEvolution_eq_ordered_exp (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)

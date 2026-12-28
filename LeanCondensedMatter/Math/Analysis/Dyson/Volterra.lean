@@ -219,6 +219,7 @@ theorem eqOn_evolution_of_volterra_of_continuousOn {V U : ℝ → A}
   intro t ht
   exact evolution_eq_one_sub_integral_of_continuousOn hOne hV ht lam
 
+omit [CompleteSpace A] in
 /-- Reversing time reverses the generator sign and the integration limits. -/
 theorem evolution_reflect (V : ℝ → A) (lam : ℂ) (t : ℝ) :
     evolution (fun r => -V (-r)) lam t = evolution V lam (-t) := by
@@ -273,9 +274,11 @@ theorem hasDerivAt_evolution {V : ℝ → A} (hOne : ‖(1 : A)‖ ≤ 1)
 def propagator (V : ℝ → A) (lam : ℂ) (s t : ℝ) : A :=
   evolution (fun r => V (s + r)) lam (t - s)
 
+omit [CompleteSpace A] in
 @[simp] theorem propagator_self (V : ℝ → A) (lam : ℂ) (s : ℝ) :
     propagator V lam s s = 1 := by simp [propagator]
 
+omit [CompleteSpace A] in
 @[simp] theorem propagator_zero (V : ℝ → A) (lam : ℂ) :
     propagator V lam 0 = evolution V lam := by funext t; simp [propagator]
 
@@ -287,7 +290,8 @@ theorem hasDerivAt_propagator (hOne : ‖(1 : A)‖ ≤ 1) (hV : Continuous V)
     HasDerivAt (propagator V lam s) (-(lam • (V t * propagator V lam s t))) t := by
   have hc : Continuous (fun r : ℝ => V (s + r)) := hV.comp ((continuous_const (y := s)).add continuous_id)
   have hd := hasDerivAt_evolution hOne hc lam (t - s)
-  simpa only [propagator, Function.comp_def, show s + (t - s) = t by abel, one_smul] using
+  unfold propagator
+  simpa only [Function.comp_def, show s + (t - s) = t by abel, one_smul] using!
     HasDerivAt.scomp t hd ((hasDerivAt_id' t).sub_const s)
 
 /-- Uniqueness for a general initial observable or state in the algebra. -/
@@ -347,17 +351,8 @@ theorem hasDerivAt_heisenberg (hOne : ‖(1 : A)‖ ≤ 1) (hV : Continuous V)
       (lam • (propagator V lam t s * (V t * B - B * V t) * propagator V lam s t)) t := by
   apply (((hasDerivAt_propagator_start hOne hV lam s t).mul_const B).mul
     (hasDerivAt_propagator hOne hV lam s t)).congr_deriv
-  simp only [mul_assoc, mul_neg, mul_smul_comm, smul_mul_assoc, mul_add, add_mul,
+  simp only [mul_assoc, mul_neg, neg_mul, mul_smul_comm, smul_mul_assoc, mul_add, add_mul,
     smul_add, smul_neg, sub_eq_add_neg]
-
-/-- For a constant generator the series gives the ordinary exponential. -/
-theorem propagator_const (hOne : ‖(1 : A)‖ ≤ 1) (K : A) (lam : ℂ) (s t : ℝ) :
-    propagator (fun _ => K) lam s t = NormedSpace.exp ((t - s) • (-(lam • K))) := by
-  have hd (u : ℝ) : HasDerivAt (fun r : ℝ => NormedSpace.exp (r • (-(lam • K))))
-      (-(lam • (K * NormedSpace.exp (u • (-(lam • K)))))) u := by
-    simpa only [neg_mul, smul_mul_assoc] using hasDerivAt_exp_smul_const' (-(lam • K)) u
-  simpa [propagator] using (eq_propagator_mul hOne (continuous_const (y := K))
-    lam hd 0 (t - s)).symm
 
 /-- Factor a time-dependent reference evolution out of the full propagator.
 The perturbation is conjugated at each time, without commutativity assumptions. -/
