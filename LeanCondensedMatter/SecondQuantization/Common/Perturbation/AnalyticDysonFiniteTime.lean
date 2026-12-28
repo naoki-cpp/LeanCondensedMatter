@@ -27,18 +27,18 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 /-- Complex-coupling lag kernel with the measured operator evolved forward
 and the source fixed at time zero. Causality is imposed by integrating over
 nonnegative lags, not by making the kernel itself discontinuous. -/
-def finiteComplexGibbsLagKernel (K : H →L[ℂ] H) (β hbar : ℝ)
+def finiteComplexGibbsLagKernel (K : H →L[ℂ] H) (β hbar : ℝ) (_hhbar : hbar ≠ 0)
     (channel : ResponseChannel H) (t : ℝ) : ℂ :=
   let z := Complex.I * (t : ℂ) / (hbar : ℂ)
   (Complex.I / (hbar : ℂ)) *
     (finiteComplexTimeConnectedTrace K channel.measured channel.source β z 0 -
       finiteComplexTimeConnectedTrace K channel.source channel.measured β 0 z)
 
-private theorem finiteComplexGibbsLagKernel_eq_trace (K : H →L[ℂ] H) (β hbar : ℝ)
+private theorem finiteComplexGibbsLagKernel_eq_trace (K : H →L[ℂ] H) (β hbar : ℝ) (hhbar : hbar ≠ 0)
     (channel : ResponseChannel H) (t : ℝ) :
     let z := Complex.I * (t : ℂ) / (hbar : ℂ)
     let A := NormedSpace.exp (z • K) * channel.measured * NormedSpace.exp ((-z) • K)
-    (finiteComplexGibbsLagKernel K β hbar channel t) =
+    (finiteComplexGibbsLagKernel K β hbar hhbar channel t) =
       (Complex.I / (hbar : ℂ)) *
         finiteComplexGibbsFunctional K β (A * channel.source - channel.source * A) := by
   let z := Complex.I * (t : ℂ) / (hbar : ℂ)
@@ -57,9 +57,9 @@ private theorem finiteComplexGibbsLagKernel_eq_trace (K : H →L[ℂ] H) (β hba
 response, with a separate normalized contact expectation. The physical
 interpretation below uses a nonnegative observation time and the
 self-adjoint system's positive Planck constant. -/
-def finiteComplexGibbsAdiabaticResponse (K : H →L[ℂ] H) (β hbar : ℝ)
+def finiteComplexGibbsAdiabaticResponse (K : H →L[ℂ] H) (β hbar : ℝ) (hhbar : hbar ≠ 0)
     (channel : ResponseChannel H) (ω η T : ℝ) : ℂ :=
-  finiteTimeAdiabaticTransform (finiteComplexGibbsLagKernel K β hbar channel) ω η T +
+  finiteTimeAdiabaticTransform (finiteComplexGibbsLagKernel K β hbar hhbar channel) ω η T +
     finiteComplexGibbsFunctional K β channel.observableVariation
 
 omit [FiniteDimensional ℂ H] in
@@ -96,14 +96,14 @@ with its lag integral. The contact contributes its own coefficient and
 is not multiplied by the lag phase. The only coupling hypotheses are
 analyticity of the Hamiltonian and a nonzero partition trace at the center. -/
 theorem analyticAt_and_coeff_finiteComplexGibbsAdiabaticResponse
-    (K : ℂ → H →L[ℂ] H) (β hbar : ℝ) (channel : ResponseChannel H)
+    (K : ℂ → H →L[ℂ] H) (β hbar : ℝ) (hhbar : hbar ≠ 0) (channel : ResponseChannel H)
     (ω η : ℝ) {T : ℝ} (hT : 0 ≤ T) (hK : AnalyticAt ℂ K 0)
     (hZ : finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K 0)) ≠ 0) (n : ℕ) :
-    AnalyticAt ℂ (fun z => finiteComplexGibbsAdiabaticResponse (K z) β hbar channel ω η T) 0 ∧
+    AnalyticAt ℂ (fun z => finiteComplexGibbsAdiabaticResponse (K z) β hbar hhbar channel ω η T) 0 ∧
     PowerSeries.coeff n (PowerSeries.taylorSeries
-      (fun z => finiteComplexGibbsAdiabaticResponse (K z) β hbar channel ω η T)) =
+      (fun z => finiteComplexGibbsAdiabaticResponse (K z) β hbar hhbar channel ω η T)) =
       (∫ t in (0 : ℝ)..T, adiabaticFrequencyPhase ω η t * PowerSeries.coeff n
-        (PowerSeries.taylorSeries (fun z => finiteComplexGibbsLagKernel (K z) β hbar channel t))) +
+        (PowerSeries.taylorSeries (fun z => finiteComplexGibbsLagKernel (K z) β hbar hhbar channel t))) +
       PowerSeries.coeff n (PowerSeries.taylorSeries
         (fun z => finiteComplexGibbsFunctional (K z) β channel.observableVariation)) := by
   let I := Set.Icc (0 : ℝ) T
@@ -137,7 +137,7 @@ theorem analyticAt_and_coeff_finiteComplexGibbsAdiabaticResponse
     have hphase : AnalyticAt ℂ (fun _ : ℂ => Complex.I / (hbar : ℂ)) 0 := analyticAt_const
     exact (hphase.fun_mul hn).fun_smul
       (((tr.compLeftContinuous ℂ I).analyticAt _).comp hWO)
-  have hMatch (z : ℂ) (t : I) : F z t = finiteComplexGibbsLagKernel (K z) β hbar channel t := by
+  have hMatch (z : ℂ) (t : I) : F z t = finiteComplexGibbsLagKernel (K z) β hbar hhbar channel t := by
     rw [finiteComplexGibbsLagKernel_eq_trace, finiteComplexGibbsFunctional_apply]
     change ((Complex.I / (hbar : ℂ)) * (tr (W z))⁻¹) *
       tr ((Wc (W z)) t *
@@ -166,12 +166,12 @@ theorem analyticAt_and_coeff_finiteComplexGibbsAdiabaticResponse
     ((ContinuousLinearMap.apply ℂ ℂ channel.observableVariation).analyticAt _).comp
       (analyticAt_finiteComplexGibbsFunctional K β 0 hK hZ)
   change AnalyticAt ℂ ((fun z => ∫ t in (0 : ℝ)..T,
-    adiabaticFrequencyPhase ω η t * finiteComplexGibbsLagKernel (K z) β hbar channel t) +
+    adiabaticFrequencyPhase ω η t * finiteComplexGibbsLagKernel (K z) β hbar hhbar channel t) +
       (fun z => finiteComplexGibbsFunctional (K z) β channel.observableVariation)) 0 ∧ _
   refine ⟨hi.1.add hc, ?_⟩
   change PowerSeries.coeff n (PowerSeries.taylorSeries
     ((fun z => ∫ t in (0 : ℝ)..T, adiabaticFrequencyPhase ω η t *
-      finiteComplexGibbsLagKernel (K z) β hbar channel t) +
+      finiteComplexGibbsLagKernel (K z) β hbar hhbar channel t) +
       (fun z => finiteComplexGibbsFunctional (K z) β channel.observableVariation))) = _
   rw [PowerSeries.taylorSeries_add hi.1 hc, map_add, hi.2]
 
@@ -189,7 +189,7 @@ derived from commutation with the Hamiltonian; no spectral data are needed. -/
 theorem finiteComplexGibbsAdiabaticResponse_eq_finiteTimeAdiabaticResponse
     (system : BoundedFreeSystem H) (β : ℝ) (channel : ResponseChannel H)
     (ω η : ℝ) {T : ℝ} (hT : 0 ≤ T) :
-    finiteComplexGibbsAdiabaticResponse system.hamiltonian.1 β system.hbar channel ω η T =
+    finiteComplexGibbsAdiabaticResponse system.hamiltonian.1 β system.hbar system.hbar_pos.ne' channel ω η T =
       channel.finiteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
         (gibbsState system.hamiltonian β).expectation ω η T := by
   let U := freePropagatorGroup system
@@ -198,7 +198,7 @@ theorem finiteComplexGibbsAdiabaticResponse_eq_finiteTimeAdiabaticResponse
       ρ channel.observableVariation :=
     finiteComplexGibbsFunctional_eq_gibbs_expectation system.hamiltonian β channel.observableVariation
   have hLag : finiteTimeAdiabaticTransform
-      (finiteComplexGibbsLagKernel system.hamiltonian.1 β system.hbar channel) ω η T =
+      (finiteComplexGibbsLagKernel system.hamiltonian.1 β system.hbar system.hbar_pos.ne' channel) ω η T =
       finiteTimeAdiabaticTransform
         (fun t => commutatorSusceptibility U system.hbar ρ channel.measured channel.source t 0) ω η T := by
     unfold finiteTimeAdiabaticTransform
@@ -223,7 +223,7 @@ theorem finiteComplexGibbsAdiabaticResponse_add_shiftedTail
     (ω η : ℝ) (hη : 0 < η) {T : ℝ} (hT : 0 ≤ T) :
     let U := freePropagatorGroup system
     let ρ := (gibbsState system.hamiltonian β).expectation
-    finiteComplexGibbsAdiabaticResponse system.hamiltonian.1 β system.hbar channel ω η T +
+    finiteComplexGibbsAdiabaticResponse system.hamiltonian.1 β system.hbar system.hbar_pos.ne' channel ω η T +
       adiabaticFrequencyPhase ω η T *
         ResponseChannel.infiniteTimeAdiabaticResponse
           (ResponseChannel.fixed (heisenbergEvolution U T channel.measured) channel.source)

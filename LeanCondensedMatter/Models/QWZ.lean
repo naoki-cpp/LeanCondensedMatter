@@ -219,8 +219,10 @@ theorem energy_pos (hgap : (blochHamiltonian m).IsFermiGapped 0) (k : ℝ × ℝ
 of eigenvector gauge. See [Qi–Wu–Zhang, Eq. (A1)](https://arxiv.org/pdf/cond-mat/0505308#page=7). -/
 def bandProjector (hgap : (blochHamiltonian m).IsFermiGapped 0) (band : TwoBand) :
     PeriodicBlochProjector (H := EuclideanSpace ℂ (Fin 2)) reciprocalLattice where
-  projector k := (1 / 2 : ℂ) • (1 + ((band.bandSign / √(energySq m k) : ℝ) : ℂ) •
-    (blochHamiltonian m).hamiltonian k)
+  projector k :=
+    have _hE := (energy_pos hgap k).ne'
+    (1 / 2 : ℂ) • (1 + ((band.bandSign / √(energySq m k) : ℝ) : ℂ) •
+      (blochHamiltonian m).hamiltonian k)
   isStarProjection k := by
     refine ⟨(TwoBand.quadraticProjector_completeOrthogonalIdempotents
       ((blochHamiltonian m).hamiltonian k) _ (energy_pos hgap k).ne' ?_).idem band, ?_⟩
@@ -373,6 +375,7 @@ variable (hgap : (blochHamiltonian m).IsFermiGapped 0)
 /-- Both spectral branches occur: neither trace-one projector can vanish. -/
 theorem trace_bandProjector (band : TwoBand) (k : ℝ × ℝ) :
     ContinuousLinearMap.finiteDimensionalOperatorTrace ((bandProjector hgap band).projector k) = 1 := by
+  have _hE := (energy_pos hgap k).ne'
   simp only [bandProjector, blochHamiltonian]
   rw [← map_one (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)), ← map_smul, ← map_add,
     ← map_smul, ContinuousLinearMap.finiteDimensionalOperatorTrace_toEuclideanCLM, ← map_smul]
@@ -472,6 +475,7 @@ without the external charge/Planck prefactor. This is the spectral dc expression
 of [Qi–Wu–Zhang, Eqs. (3), (A2)](https://arxiv.org/pdf/cond-mat/0505308#page=7),
 not a definition in terms of projector curvature. -/
 def interbandHallWeight (k u v : ℝ × ℝ) : ℂ :=
+  have _hE := (energy_pos hgap k).ne'
   let H := (blochHamiltonian m).hamiltonian
   let X := fderiv ℝ H k u
   let Y := fderiv ℝ H k v
@@ -1451,10 +1455,10 @@ private theorem midpoint_rev {n : ℕ} (i : Fin n) :
   field_simp [hn]
   ring
 
-/-- One plaquette area in dimensionless wave-vector angles, not the normalized
-Brillouin-zone weight. The empty grid has no sampled momenta. -/
-def midpointCellArea (n : ℕ) : ℝ :=
-  (2 * π / n) ^ 2
+/-- Plaquette area in dimensionless wave-vector angles, with zero weight on the empty grid. -/
+def midpointCellArea : ℕ → ℝ
+  | 0 => 0
+  | n + 1 => (2 * π / ((n + 1 : ℕ) : ℝ)) ^ 2
 
 variable (P : PeriodicBlochProjector (H := EuclideanSpace ℂ (Fin 2)) reciprocalLattice)
 
@@ -1465,8 +1469,11 @@ def midpointCurvatureIntegral (n : ℕ) : ℝ :=
 private theorem midpointCurvatureIntegral_eq_squareSum (n : ℕ) :
     midpointCurvatureIntegral P n =
       MidpointRule.squareSum (-π) π (fun k => P.berryCurvature k (1, 0) (0, 1)) n := by
-  unfold midpointCurvatureIntegral MidpointRule.squareSum midpointMomentum midpointCellArea
-  rw [show π - -π = 2 * π by ring]
+  have h : midpointCellArea n = MidpointRule.squareCellArea (π - -π) n := by
+    rw [show π - -π = 2 * π by ring]
+    cases n <;> rfl
+  unfold midpointCurvatureIntegral MidpointRule.squareSum midpointMomentum
+  rw [h]
 
 /-- Finite-grid approximation to the signed Chern integral, not a discretized integer
 Chern invariant. It uses the same sign as `PeriodicBlochProjector.chernIntegral`. -/

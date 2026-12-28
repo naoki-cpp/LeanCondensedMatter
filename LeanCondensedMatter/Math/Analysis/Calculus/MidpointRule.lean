@@ -35,23 +35,27 @@ theorem node_mem_Ioo {a b : ℝ} (hab : a < b) {n : ℕ} (i : Fin n) : node a b 
 open MeasureTheory Filter Set
 open scoped BigOperators Topology
 
+/-- Weight of a single cell in a uniform square grid. An empty grid has zero weight. -/
+noncomputable def squareCellArea (side : ℝ) (n : ℕ) : ℝ :=
+  if n = 0 then 0 else (side / n) ^ 2
+
 /-- Product midpoint quadrature on a square with the geometric cell area as weight.
 The quadrature is defined for the empty grid by the empty sum. -/
 noncomputable def squareSum (a b : ℝ) (f : ℝ × ℝ → ℝ) (n : ℕ) : ℝ :=
-  ((b - a) / n) ^ 2 * ∑ ij : Fin n × Fin n, f (node a b ij.1, node a b ij.2)
+  squareCellArea (b - a) n * ∑ ij : Fin n × Fin n, f (node a b ij.1, node a b ij.2)
 
 private theorem tendsto_squareSum_of_continuous {a b : ℝ} (hab : a < b) (f : ℝ × ℝ → ℝ) (hf : Continuous f) :
     Tendsto (squareSum a b f) atTop
       (𝓝 (∫ k in Ico a b ×ˢ Ico a b, f k)) := by
   rw [setIntegral_prod_Ico_eq_intervalIntegral hab.le hab.le hf.continuousOn]
   refine Metric.tendsto_atTop.mpr fun ε hε => ?_
-  let η := ε / (2 * (b - a) ^ 2)
   have hba := sub_pos.mpr hab
+  let η := ε / (2 * (b - a) ^ 2)
   have hη : 0 < η := by dsimp [η]; positivity
   have hc : IsCompact (Icc a b ×ˢ Icc a b) := isCompact_Icc.prod isCompact_Icc
   obtain ⟨δ, hδ, hδf⟩ := Metric.uniformContinuousOn_iff.mp
     (hc.uniformContinuousOn_of_continuous hf.continuousOn) η hη
-  obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp (tendsto_const_div_atTop_nhds_zero_nat (b - a)) δ hδ
+  obtain ⟨N, hN⟩ := exists_nat_gt ((b - a) / δ)
   refine ⟨N + 1, fun n hn => ?_⟩
   have hnpos : 0 < n := by omega
   have hnreal : 0 < (n : ℝ) := Nat.cast_pos.mpr hnpos
@@ -59,9 +63,10 @@ private theorem tendsto_squareSum_of_continuous {a b : ℝ} (hab : a < b) (f : �
   let p (i : ℕ) := a + w * i
   have hw : 0 < w := div_pos hba hnreal
   have hwδ : w < δ := by
-    have h := hN n (by omega)
-    change dist w 0 < δ at h
-    simpa only [Real.dist_eq, sub_zero, abs_of_pos hw] using h
+    have hNn : (N : ℝ) ≤ n := Nat.cast_le.mpr (by omega)
+    apply (div_lt_iff₀ hnreal).mpr
+    rw [mul_comm]
+    exact (div_lt_iff₀ hδ).mp (hN.trans_le hNn)
   have hp0 : p 0 = a := by simp [p]
   have hpn : p n = b := by
     dsimp [p, w]
@@ -136,7 +141,7 @@ private theorem tendsto_squareSum_of_continuous {a b : ℝ} (hab : a < b) (f : �
         exact hpoint i j (Ioc_subset_Icc_self hx) (Ioc_subset_Icc_self hy)
       · rw [hpstep, abs_of_pos hw]
     · rw [hpstep, abs_of_pos hw]
-  rw [dist_eq_norm, squareSum, Fintype.sum_prod_type, hsum]
+  rw [dist_eq_norm, squareSum, squareCellArea, if_neg hnpos.ne', Fintype.sum_prod_type, hsum]
   simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
   refine lt_of_le_of_lt ((norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ =>
     (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => herr i j))) ?_
@@ -166,7 +171,7 @@ theorem tendsto_squareSum {a b : ℝ} (hab : a < b) (f : ℝ × ℝ → ℝ)
   have hs : squareSum a b g = squareSum a b f := by
     funext n
     unfold squareSum
-    apply congrArg (((b - a) / n) ^ 2 * ·)
+    apply congrArg (squareCellArea (b - a) n * ·)
     exact Finset.sum_congr rfl fun ij _ => heq
       ⟨Ioo_subset_Icc_self (node_mem_Ioo hab ij.1), Ioo_subset_Icc_self (node_mem_Ioo hab ij.2)⟩
   have h := tendsto_squareSum_of_continuous hab g hg

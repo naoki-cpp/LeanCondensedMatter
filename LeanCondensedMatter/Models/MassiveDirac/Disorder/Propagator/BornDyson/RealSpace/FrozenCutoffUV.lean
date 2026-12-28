@@ -41,7 +41,7 @@ The physical factor `momentumMeasurePrefactor hbar` occurs exactly once.
 The split between zeroth and first harmonics is an auxiliary analytic device. -/
 noncomputable def finiteCutoffContinuumBornDysonRadialFrozenUVValue
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ) (_hhbar : hbar ≠ 0) : ℂ :=
   let energy := finiteCutoffContinuumBornEffectiveEnergy
     side v m probeEnergy broadening disorderStrength hbar pRef
   let mass := finiteCutoffContinuumBornEffectiveMass
@@ -67,7 +67,7 @@ theorem finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
               side v m p 0 probeEnergy broadening disorderStrength hbar pRef)⁻¹)
       Filter.atTop (nhds
         (finiteCutoffContinuumBornDysonRadialFrozenUVValue
-          side v m probeEnergy broadening disorderStrength hbar pRef radius)) := by
+          side v m probeEnergy broadening disorderStrength hbar pRef radius hhbar)) := by
   let energy := finiteCutoffContinuumBornEffectiveEnergy
     side v m probeEnergy broadening disorderStrength hbar pRef
   let mass := finiteCutoffContinuumBornEffectiveMass
@@ -115,7 +115,7 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_zero_disorder_t
         side v m probeEnergy broadening 0 hbar pMax radius)
       Filter.atTop (nhds value) := by
   let value := finiteCutoffContinuumBornDysonRadialFrozenUVValue
-    side v m probeEnergy broadening 0 hbar 0 radius
+    side v m probeEnergy broadening 0 hbar 0 radius hhbar
   refine ⟨value, ?_⟩
   have hlimit :=
     finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
@@ -187,7 +187,7 @@ theorem finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue
               side v m p 0 probeEnergy broadening disorderStrength hbar pRef)⁻¹)
       Filter.atTop (nhds
         (finiteCutoffContinuumBornDysonRadialFrozenUVValue
-          side v m probeEnergy broadening disorderStrength hbar pRef radius)) := by
+          side v m probeEnergy broadening disorderStrength hbar pRef radius hhbar)) := by
   simpa only [polarFourierAngularKernel_eq_besselJ, pow_zero, mul_one, Nat.cast_zero] using
     finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
       side v m probeEnergy broadening disorderStrength hbar pRef radius

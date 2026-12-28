@@ -199,6 +199,29 @@ private theorem naturalCastNe {K : Type*} [Field K] [CharZero K] {n : ℕ}
 
 private theorem absNe {x : ℝ} (h : x ≠ 0) : |x| ≠ 0 := abs_ne_zero.mpr h
 
+private theorem normNe {z : ℂ} (h : z ≠ 0) : ‖z‖ ≠ 0 :=
+  norm_ne_zero_iff.mpr h
+
+private theorem normSqNe {z : ℂ} (h : z ≠ 0) : Complex.normSq z ≠ 0 :=
+  (Complex.normSq_pos.mpr h).ne'
+
+private theorem sqrtNe {x : ℝ} (h : 0 < x) : Real.sqrt x ≠ 0 :=
+  (Real.sqrt_pos.mpr h).ne'
+
+private theorem sqSumLeft {x y : ℝ} (h : x ≠ 0) : x ^ 2 + y ^ 2 ≠ 0 := by
+  positivity
+
+private theorem sqSumRight {x y : ℝ} (h : y ≠ 0) : x ^ 2 + y ^ 2 ≠ 0 := by
+  positivity
+
+private theorem sqSumGap {x y : ℝ} (h : |y| < x) : x ^ 2 + y ^ 2 ≠ 0 :=
+  sqSumLeft ((abs_nonneg y).trans_lt h).ne'
+
+private theorem weightedSqSumGap {x y c : ℝ} (h : |y| < x) (hc : 0 ≤ c) :
+    x ^ 2 + c * y ^ 2 ≠ 0 := by
+  have hx := (abs_nonneg y).trans_lt h
+  positivity
+
 private theorem indexBound {n : ℕ} (i : Fin n) : 0 < n := Nat.zero_lt_of_lt i.isLt
 
 -- Apply nonzero rules to the actual expression. Each unresolved premise is
@@ -208,13 +231,17 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   unless target.isAppOfArity `Ne 3 do return #[]
   let x := target.appFn!.appArg!.consumeMData
   if target.appArg!.isAppOf `Top.top then
-    return #[`ENNReal.ofNat_ne_top, `ENNReal.natCast_ne_top, `ENNReal.ofReal_ne_top,
+    return #[`ne_of_lt, `ENNReal.ofNat_ne_top, `ENNReal.natCast_ne_top, `ENNReal.ofReal_ne_top,
       `ENNReal.one_ne_top, `ENNReal.zero_ne_top, `ENNReal.mul_ne_top,
       `MeasureTheory.measure_ne_top, ``entropyFinite, ``entropyTrace]
   let mut rs : Array Name := #[]
   if numeral? x == some 4 then rs := rs.push ``fourNe
   if x.isAppOf `Star.star then rs := rs.push ``starNe
-  if x.isAppOf `DFunLike.coe then rs := rs.push ``conjNe
+  if x.isAppOf `DFunLike.coe then rs := rs ++ #[``conjNe, ``normSqNe]
+  if x.isAppOf `Norm.norm then rs := rs.push ``normNe
+  if x.isAppOf `Real.sqrt then rs := rs.push ``sqrtNe
+  if x.isAppOf `HAdd.hAdd && target.getAppArgs[0]!.isConstOf `Real then
+    rs := rs ++ #[``sqSumGap, ``weightedSqSumGap, ``sqSumLeft, ``sqSumRight]
   if x.isAppOf `Nat.rawCast then rs := rs.push ``rawNe
   if x.isAppOf `Neg.neg then rs := rs.push ``negNe
   if x.isAppOf `Mathlib.Tactic.FieldSimp.NF.eval then
@@ -249,7 +276,9 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
     else if target.isAppOf `IsUnit then #[``matrixUnit, ``matrixFieldUnit]
     else if !integral then #[] else
     #[`decide, `Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_lt_succ, `Nat.le_of_eq, ``indexBound]
-  let extra := if fuel != 8 then #[] else if integral then #[`omega]
+  let extra := if target.isAppOfArity `LE.le 4 && ty.isConstOf `Real &&
+      (numeral? target.appArg!).isSome then #[`positivity]
+    else if fuel != 8 then #[] else if integral then #[`omega]
     else if target.isAppOf `Ne then #[`positivity] else #[]
   let env ← getEnv
   let relevant := lemmas.filter fun n =>
@@ -257,27 +286,36 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
     | some t => Id.run do
       let r := t.type.getForallBody
       if r.getAppFn.constName? != target.getAppFn.constName? then return false
+      if r.isAppOfArity `LT.lt 4 && target.isAppOfArity `LT.lt 4 then
+        let rhs := r.appArg!.getAppFn.constName?
+        if rhs.isSome && rhs != target.appArg!.getAppFn.constName? then return false
       if r.isAppOfArity `Ne 3 && target.isAppOfArity `Ne 3 then
         let lhs := r.appFn!.appArg!.getAppFn.constName?
         if lhs.isSome && lhs != target.appFn!.appArg!.getAppFn.constName? then return false
       return true
     | none => false
-  let localRules := if target.isAppOf `Even then #[`evenFamily] else #[]
+  let localRules := if target.isAppOf `Even || target.isAppOf `Ne then #[`family] else #[]
   let numeral := if target.isAppOfArity `Ne 3 && (numeral? target.appFn!.appArg!).isSome then
       #[`normNum] else #[]
-  for rule in #[`assumption] ++ localRules ++ numeral ++ basic ++ relevant ++
-      #[`instanceProof] ++ rules ++ extra do
+  let order := #[`assumption] ++ numeral ++ basic ++ localRules ++ #[`instanceProof] ++
+    rules ++ relevant ++ extra
+  for rule in order do
     let ok : Option Expr ← withoutModifyingState do
       try
         let goal ← mkFreshExprSyntheticOpaqueMVar target
-        if rule == `assumption then goal.mvarId!.assumption
-        else if rule == `evenFamily then
+        if rule == `assumption then
+          withReducibleAndInstances <| goal.mvarId!.assumption
+        else if rule == `family then
           for h in ← getLocalHyps do
             let t ← inferType h
-            if t.isForall && t.getForallBody.isAppOf `Even then
-              let gs ← goal.mvarId!.apply h
-              for g in gs do g.assumption
+            unless t.isForall && t.getForallBody.getAppFn == target.getAppFn do continue
+            let saved ← saveState
+            try
+              withReducibleAndInstances do
+                let gs ← goal.mvarId!.apply h
+                for g in gs do g.assumption
               break
+            catch _ => saved.restore
         else if rule == `normNum then
           let .isTrue pf ← Mathlib.Meta.NormNum.derive target | return none
           goal.mvarId!.assign pf
@@ -294,14 +332,13 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
           if target.hasFVar || target.hasMVar then return none
           goal.mvarId!.assign (← mkDecideProof target)
         else
-          let pending ← if relevant.contains rule then goal.mvarId!.applyConst rule
-            else withReducibleAndInstances <| goal.mvarId!.applyConst rule
+          let pending ← withReducibleAndInstances <| goal.mvarId!.applyConst rule
           for subgoal in pending do
             if rules.contains rule then
               let some sub ← evidence (← instantiateMVars (← subgoal.getType)) lemmas (fuel - 1)
                 | return none
               subgoal.assign sub
-            else subgoal.assumption
+            else withReducibleAndInstances <| subgoal.assumption
         let proof ← instantiateMVars goal
         if proof.hasMVar || proof.hasSorry then return none
         if fuel == 8 then checkWithKernel (mkExpectedPropHint proof target)
@@ -350,6 +387,15 @@ private def underFilter (fn src : Expr) : MetaM Expr := do
         return .lam n ty (.lam `hTail h (body.liftLooseBVars 0 1) .default) bi
   return fn
 
+-- Restrict only a function used as a summand or factor on the specified range.
+private def onRange (s fn : Expr) : MetaM Expr := do
+  let s := s.consumeMData
+  let f := fn.consumeMData
+  unless s.isAppOfArity `Finset.range 1 && f.isLambda do return fn
+  withLocalDeclD `i (mkConst `Nat) fun i => do
+    let lt ← mkAppM ``LT.lt #[i, s.appArg!]
+    withLocalDeclD `hRange lt fun h => mkLambdaFVars #[i, h] (mkApp f i).headBeta
+
 private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   let some op := e.getAppFn.constName? | return none
   -- Use the two cases of ite in their respective branches. The condition
@@ -359,17 +405,29 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
     let yes := mkLambda `hThen .default a[1]! (a[3]!.liftLooseBVars 0 1)
     let no := mkLambda `hElse .default (mkNot a[1]!) (a[4]!.liftLooseBVars 0 1)
     return some ((a.set! 3 yes).set! 4 no)
-  -- Finset.sum_congr only evaluates the summand on members. For range,
-  -- Finset.mem_range identifies that membership with the strict bound.
-  if op == `Finset.sum && e.getAppNumArgs == 5 then
+  -- A rewrite by congrArg uses the function at both endpoints of the equality.
+  -- Check both applications, the equality proof and the original arguments.
+  if op == `congrArg && e.getAppNumArgs == 6 then
     let a := e.getAppArgs
-    let s := a[3]!.consumeMData
     let fn := a[4]!.consumeMData
-    if s.isAppOfArity `Finset.range 1 && fn.isLambda then
-      let body ← withLocalDeclD `i (mkConst `Nat) fun i => do
-        let lt ← mkAppM ``LT.lt #[i, s.appArg!]
-        withLocalDeclD `hRange lt fun h => mkLambdaFVars #[i, h] (mkApp fn i).headBeta
-      return some (a.set! 4 body)
+    if fn.isLambda && (fn.find? needsBound).isSome then
+      let lhs := (mkApp fn a[2]!).headBeta
+      let rhs := (mkApp fn a[3]!).headBeta
+      return some ((a.set! 4 lhs).push rhs)
+  -- Finset.mem_range supplies the bound at each index. In a congruence,
+  -- keep the two ranges separate and still visit the proof of equality.
+  if (#[`Finset.sum, `Finset.prod].contains op && e.getAppNumArgs == 5) ||
+      (#[`Finset.mul_sum, `Finset.sum_mul].contains op && e.getAppNumArgs == 6) then
+    let a := e.getAppArgs
+    return some (a.set! 4 (← onRange a[3]! a[4]!))
+  if #[`Finset.sum_congr, `Finset.prod_congr].contains op && e.getAppNumArgs == 9 then
+    let a := e.getAppArgs
+    let lhs ← onRange a[2]! a[5]!
+    let rhs ← onRange a[3]! a[6]!
+    return some ((a.set! 5 lhs).set! 6 rhs)
+  if op == `Finset.smul_sum && e.getAppNumArgs == 8 then
+    let a := e.getAppArgs
+    return some (a.set! 6 (← onRange a[7]! a[6]!))
   if op == `Filter.Tendsto && e.getAppNumArgs == 5 then
     let a := e.getAppArgs
     return some (a.set! 2 (← underFilter a[2]! a[3]!))
@@ -521,6 +579,23 @@ private def otherDenom (k : ℕ) : Prop :=
   Filter.Tendsto (fun _ : ℕ => (1 : ℂ) / k) Filter.atTop (nhds 0)
 private def onRight : Prop :=
   Filter.Tendsto (fun x : ℝ => (1 : ℂ) / x) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+private noncomputable def gapRatio (x y : ℝ) (_h : |y| < x) := 1 / (x ^ 2 + y ^ 2)
+private noncomputable def weightedGapRatio (x y : ℝ) (_h : |y| < x) := 1 / (x ^ 2 + 3 * y ^ 2)
+private noncomputable def unguardedGap (x y : ℝ) := 1 / (x ^ 2 + y ^ 2)
+private noncomputable def familyNorm (f : ℕ → ℂ) (_h : ∀ n, f n ≠ 0) (i : ℕ) :=
+  1 / Complex.normSq (f i)
+private noncomputable def wrongFamily (f g : ℕ → ℂ) (_h : ∀ n, g n ≠ 0) (i : ℕ) :=
+  1 / Complex.normSq (f i)
+private theorem rewriteSafe (a b : ℝ) (h : a = b) (_ha : a ≠ 0) (_hb : b ≠ 0) :
+    1 / a = 1 / b := congrArg (fun x : ℝ => 1 / x) h
+private theorem rewriteMissing (a b : ℝ) (h : a = b) :
+    1 / a = 1 / b := congrArg (fun x : ℝ => 1 / x) h
+private theorem sumRewrite (n : ℕ) :
+    (∑ i ∈ Finset.range (n + 1), (n - i)) = ∑ i ∈ Finset.range (n + 1), (n - i) :=
+  Finset.sum_congr rfl fun _ _ => rfl
+private theorem sumRewriteBad (n : ℕ) :
+    (∑ i ∈ Finset.range (n + 2), (n - i)) = ∑ i ∈ Finset.range (n + 2), (n - i) :=
+  Finset.sum_congr rfl fun _ _ => rfl
 private def partialQuotient (a b : Nat) (_h : b ≠ 0) := a / b
 private theorem proofZeroDiv (n : Nat) : ∃ _ : Nat, True := ⟨n / 0, True.intro⟩
 private theorem proofUnderflow : ∃ _ : Nat, True := ⟨(0 : Nat) - 1, True.intro⟩
@@ -542,6 +617,7 @@ run_cmd do
     unless (d.value.find? literalViolation).isSome == expected do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
+      (``gapRatio, true), (``weightedGapRatio, true), (``unguardedGap, false), (``familyNorm, true), (``wrongFamily, false),
       (``branch, true), (``wrongBranch, false), (``wrongElse, false),
       (``emptyGrid, true), (``singularGrid, false),
       (``sumBound, true), (``sumTooFar, false), (``sumUnrelated, false), (``sumZero, false),
@@ -555,6 +631,12 @@ run_cmd do
     let missing ← liftTermElabM <| missingBound #[] d.value
     unless missing.isNone == expected do
       throwError "domain proof regression for {name}: {missing}"
+  for (name, expected) in #[(``rewriteSafe, true), (``rewriteMissing, false),
+      (``sumRewrite, true), (``sumRewriteBad, false)] do
+    let .thmInfo t ← getConstInfo name | throwError "missing fixture {name}"
+    let missing ← liftTermElabM <| missingBound #[] t.value
+    unless missing.isNone == expected do
+      throwError "domain rewrite regression for {name}: {missing}"
   let .defnInfo diff ← getConstInfo ``doubleDiff | throwError "missing difference fixture"
   let lemmas := boundLemmas (← getEnv) (mkConst ``doubleBound)
   unless (← liftTermElabM <| missingBound lemmas diff.value).isNone do
