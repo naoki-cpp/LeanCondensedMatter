@@ -265,7 +265,9 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    The [intrinsic comparison](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Intrinsic.lean)
    keeps both equilibrium propagators and removes the two field vertices
    as in [Fig. 2(b)](https://arxiv.org/pdf/cond-mat/0605580#page=3).
-   On a closed interval \(0<n_0<n_1\), an upper bound \(C_*\) on the
+   Varying \(n\in[n_0,n_1]\) with \(0<n_0<n_1\) and \(u\ne0\) gives
+   a nonempty interval of [Born scattering scales](https://arxiv.org/pdf/0712.0210#page=10)
+   \(\gamma_{\rm Born}=m n u^2/\hbar^2\). An upper bound \(C_*\) on the
    scaled undressed contraction and a lower bound \(\delta>0\) on the
    modulus of the cleared transport denominator give a surface error at most
    \(2u^2 C_*/(\delta n_0)\). The remaining error is bounded separately
@@ -273,8 +275,8 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    The estimate passes to existing DC boundaries at each density.
 
    These results are conditional on the supplied solution family. For
-   dilution, verify the regular radial pole factors, diagonal loop limits,
-   width and occupied-trace bound for that family. For the intrinsic regime,
+   dilution, verify the regular radial factors of the loops and surface kernels,
+   the projected width and the occupied-integrand bound for that family. For the intrinsic regime,
    establish the uniform kernel bounds at the proposed densities. A small
    error for a particular scattering window requires quantitative bounds.
 6. **Hopping.** A separate localized network uses the [activated form of Liu, Liu and Sinova](https://arxiv.org/pdf/1104.1473#page=10):

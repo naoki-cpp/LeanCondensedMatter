@@ -13,6 +13,7 @@ import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew
 import LeanCondensedMatter.Models.MassiveDirac.Model.Onoda
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion
+import LeanCondensedMatter.Models.RashbaExchange.TMatrix
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -148,6 +149,7 @@ self-energy functions. -/
 def upperSource (D : OnodaField) (μ : ℝ) : ℂ :=
   ((toOp).symm (D.moment (D.surface 0 μ 0))) 0 1
 
+/-- Upper propagation coefficient of the density-scaled RA pair. -/
 def upperPair (D : OnodaField) (μ : ℝ) : ℂ :=
   ((toOp).symm (D.moment (D.pair μ raising))) 0 1
 
@@ -238,6 +240,7 @@ There is no bound uniform in density in this step. -/
 theorem RegularBoundary.limits {X : ℝ → OnodaField} {a μ : ℝ}
     (h : RegularBoundary X a μ) (hn : 0 < (X 0).density) :
     Moments.Limits (fun η => (X η).projected a μ) (𝓝[>] 0) ((X 0).projected a μ) := by
+  have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
   let P := (X 0).cutoff
   let L := QuantumTheory.Transport.dimensionlessSheetConductivity (X 0).charge (X 0).hbar
   have hs (r : Fin 2) (f : ℝ → Fin 2 → Fin 2 → ℂ)
@@ -314,6 +317,93 @@ private theorem zero_bare (X : OnodaField) (a μ : ℝ) (r : Fin 2) :
     simp [responseIntegral, diskConductivity, diskIntegral]
   exact (congrArg (({X with cutoff := 0} : OnodaField).sheet r) hz).trans (map_zero _)
 
+/-- A regular retarded loop in the same radial coordinate. Subtract
+the simple pole before passing to zero density. The regular remainder
+determines the real principal value at the chosen finite cutoff. -/
+def HasLoopPole (f : ℝ → ℝ → ℂ) (weight G : ℝ) : Prop :=
+  ∃ (A : ℝ → ℂ) (R : ℝ × ℝ → ℂ), Continuous A ∧ Continuous R ∧
+    A 0 = weight ∧
+    (∫ x in (-1 : ℝ)..1, R (0, x)) = (G : ℂ) ∧
+    ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ x ∈ Set.uIcc (-1 : ℝ) 1,
+      HasDerivAt (f n) (R (n, x) - A n * ((x : ℂ) - n * Complex.I)⁻¹) x
+
+private theorem continuous_retarded_pole (n : ℝ) (hn : 0 < n) :
+    Continuous (fun x : ℝ => ((x : ℂ) - n * Complex.I)⁻¹) := by
+  refine (Complex.continuous_ofReal.sub continuous_const).inv₀ ?_
+  intro x hx
+  have he := congrArg Complex.im hx
+  simp at he
+  exact hn.ne' he
+
+private theorem integrate_retarded_pole (n : ℝ) (hn : 0 < n) :
+    (∫ x in (-1 : ℝ)..1, ((x : ℂ) - n * Complex.I)⁻¹) =
+      Complex.I * ((∫ x in (-1 : ℝ)..1, Lorentzian.spectralKernel x n : ℝ) : ℂ) := by
+  let h := fun x : ℝ => ((x : ℂ) - n * Complex.I)⁻¹
+  have hc : Continuous h := continuous_retarded_pole n hn
+  have hsym : (∫ x in (-1 : ℝ)..1, h (-x)) = ∫ x in (-1 : ℝ)..1, h x := by
+    rw [intervalIntegral.integral_comp_neg, neg_neg]
+  have hn' : IntervalIntegrable (fun x => h (-x)) volume (-1) 1 :=
+    (hc.comp continuous_neg).intervalIntegrable _ _
+  have he : (∫ x in (-1 : ℝ)..1, h x) + (∫ x in (-1 : ℝ)..1, h (-x)) =
+      (2 * Complex.I) * ((∫ x in (-1 : ℝ)..1, Lorentzian.spectralKernel x n : ℝ) : ℂ) := by
+    rw [← intervalIntegral.integral_add (hc.intervalIntegrable _ _) hn',
+      ← intervalIntegral.integral_ofReal, ← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro x _
+    change h x + h (-x) = _
+    dsimp only [h]
+    rw [Complex.ofReal_neg, show -(x : ℂ) - n * Complex.I = -((x : ℂ) + n * Complex.I) by ring,
+      inv_neg]
+    linear_combination -(Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel x n)
+  rw [hsym] at he
+  change (∫ x in (-1 : ℝ)..1, h x) = _
+  have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
+  apply mul_left_cancel₀ h₂
+  linear_combination he
+
+/-- The real regular part and the spectral weight give the full complex
+loop limit with the retarded sign. -/
+theorem HasLoopPole.tendsto {f : ℝ → ℝ → ℂ} {weight G : ℝ}
+    (h : HasLoopPole f weight G) :
+    Tendsto (fun n => f n 1 - f n (-1)) (𝓝[>] 0)
+      (𝓝 ((G : ℂ) - weight * Complex.I * Real.pi)) := by
+  obtain ⟨A, R, hA, hR, hA₀, hR₀, hf⟩ := h
+  have hr : Continuous (fun n => ∫ x in (-1 : ℝ)..1, R (n, x)) :=
+    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+      (f := fun n x => R (n, x)) hR _ _
+  have hπ := (Complex.continuous_ofReal.tendsto _).comp
+    (Lorentzian.tendsto_integral_spectralKernel_symmetric 1 one_pos)
+  have ht := ((hr.tendsto 0).mono_left nhdsWithin_le_nhds).sub
+    (((hA.tendsto 0).mono_left nhdsWithin_le_nhds).mul (hπ.const_mul Complex.I))
+  rw [hR₀, hA₀, ← mul_assoc] at ht
+  apply ht.congr'
+  filter_upwards [hf, self_mem_nhdsWithin] with n hfn hn
+  have hn' : 0 < n := hn
+  have hc := continuous_retarded_pole n hn'
+  have hi : IntervalIntegrable (fun x => R (n, x)) volume (-1) 1 :=
+    (hR.comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _
+  have hj := ((continuous_const (y := A n)).mul hc).intervalIntegrable
+    (μ := volume) (-1) 1
+  change (∫ x in (-1 : ℝ)..1, R (n, x)) - A n * (Complex.I *
+    ((∫ x in (-1 : ℝ)..1, Lorentzian.spectralKernel x n : ℝ) : ℂ)) = _
+  rw [← integrate_retarded_pole n hn', ← intervalIntegral.integral_const_mul,
+    ← intervalIntegral.integral_sub hi hj]
+  exact intervalIntegral.integral_eq_sub_of_hasDerivAt hfn (hi.sub hj)
+
+private theorem tendsto_diagonal_loop {D : ℝ → OnodaField} {ρ : ℝ → ℝ → ℝ}
+    {μ weight G : ℝ} {i : Fin 2}
+    (hρ : ∀ᶠ n in 𝓝[>] (0 : ℝ), ρ n (-1) = 0 ∧ ρ n 1 = (D n).cutoff)
+    (h : HasLoopPole
+      (fun n x => ({D n with cutoff := ρ n x} : OnodaField).loop .retarded μ i i) weight G) :
+    Tendsto (fun n => (D n).loop .retarded μ i i) (𝓝[>] 0)
+      (𝓝 ((G : ℂ) - weight * Complex.I * Real.pi)) := by
+  apply h.tendsto.congr'
+  filter_upwards [hρ] with n hn
+  rw [hn.1, hn.2]
+  have hz : ({D n with cutoff := 0} : OnodaField).loop .retarded μ i i = 0 := by
+    simp [loop, RashbaExchange.localGreenMatrix]
+  rw [hz, sub_zero]
+
 /-- At fixed impurity strength the resummed amplitude is continuous in
 the two *self-consistent* diagonal loops away from their impurity poles. -/
 theorem tendsto_weight {D : ℝ → OnodaField} {μ u : ℝ} {g₀ g₁ : ℂ}
@@ -329,9 +419,13 @@ theorem tendsto_weight {D : ℝ → OnodaField} {μ u : ℝ} {g₀ g₁ : ℂ}
     (hu.div (tendsto_const_nhds.sub (hu.mul h₁)) d₁).star
   apply h.congr'
   filter_upwards [hs, self_mem_nhdsWithin] with n hn hn'
-  have hw := ((D n).weight_eq hn.1 (by rw [hn.2.1]; exact hn')).2.2
-  rw [hn.2.2] at hw
-  exact hw.symm
+  obtain ⟨he₀, he₁, hw⟩ := (D n).weight_mul hn.1 (by rw [hn.2.1]; exact hn')
+  rw [hn.2.2] at he₀ he₁ hw
+  let G := (D n).loop .retarded μ
+  change (u : ℂ) / (1 - u * G 0 0) * star ((u : ℂ) / (1 - u * G 1 1)) = (D n).weight μ
+  apply mul_right_cancel₀ (mul_ne_zero he₀ (star_ne_zero.mpr he₁))
+  rw [hw, mul_mul_mul_comm, div_mul_cancel₀ _ he₀, mul_comm (star _), ← star_mul,
+    div_mul_cancel₀ _ he₁, show star (u : ℂ) = u by simp, sq]
 
 /-- A regular single-circle boundary branch. The coordinate ρ runs through
 the original disk at fixed self-energy. The mixed-pole numerators are the
@@ -368,6 +462,8 @@ theorem RegularCircle.limits {D : ℝ → OnodaField} {a μ ν p q s i j : ℝ}
     Moments.Limits (fun n => (D n).projected a μ) (𝓝[>] 0)
       ⟨w, K, (B * K / 2 : ℝ), ![B, 0], 0⟩ := by
   intro L K B
+  have h₂ : (2 : ℝ) ≠ 0 := two_ne_zero
+  have h₂' : (2 : ℂ) ≠ 0 := two_ne_zero
   have hk := tendsto_disk h.endpoints (fun X => X.upperPair μ)
     (by intro X; simp [upperPair, moment, diskIntegral]) h.pair
   have hb := tendsto_disk h.endpoints (fun X => X.upperSource μ)
@@ -436,6 +532,8 @@ theorem single_circle_transport {a b L B : ℝ} {t u : ℂ}
       (1 - K * w.re) * (2 * z.im) = (K * w.im) * (B + 2 * z.re) ∧
       dressed (star w) C K = star z := by
   intro w K C z
+  have h₂ : (2 : ℝ) ≠ 0 := two_ne_zero
+  have h₂' : (2 : ℂ) ≠ 0 := two_ne_zero
   have hrate : 2 * (K * w.re) ≤ 1 := by
     rw [← hopt]
     have h := mul_nonneg hL.le (add_nonneg (sq_nonneg (a * t.re - b * u.re))
@@ -589,24 +687,27 @@ private theorem MetallicBranch.shell_factors
     linarith
 
 /-- Ordered clean-limit Hall angle for a regular retarded family. The
-two loop limits are taken on the positive-density boundary at fixed u.
+regular parts of the two retarded loops retain the common finite cutoff.
 S is determined by the transport rate, and the leading Hall coefficient
 is odd under the exchange of retarded and advanced scattering amplitudes
 at fixed propagators. -/
 theorem tendsto_single_circle {D : ℝ → ℝ → OnodaField} {a μ u ν N p q s i j : ℝ}
-    {ρ : ℝ → ℝ → ℝ} {g₀ g₁ : ℂ}
+    {ρ : ℝ → ℝ → ℝ} {G₀ G₁ : ℝ}
     {slice : Onoda.Slice} {e hbar P r v : ℝ}
     (hbranch : MetallicBranch D slice a μ u e hbar P r v N p q s i j ρ)
     (hr : RegularCircle (fun n => D n 0) a μ ν p q s i j ρ)
     (hν : 0 < ν) (hu : u ≠ 0)
     (hboundary : ∀ᶠ n in 𝓝[>] (0 : ℝ), (D n 0).SolvesAt μ)
-    (h₀ : Tendsto (fun n => (D n 0).loop .retarded μ 0 0) (𝓝[>] 0) (𝓝 g₀))
-    (h₁ : Tendsto (fun n => (D n 0).loop .retarded μ 1 1) (𝓝[>] 0) (𝓝 g₁))
-    (d₀ : 1 - (u : ℂ) * g₀ ≠ 0) (d₁ : 1 - (u : ℂ) * g₁ ≠ 0)
-    (hi₀ : g₀.im = -Real.pi * N * p) (hi₁ : g₁.im = -Real.pi * N * q)
-    (hwidth : ν * -(p * ((u : ℂ) / (1 - u * g₀)).im +
-        q * ((u : ℂ) / (1 - u * g₁)).im) = N)
+    (hloop₀ : HasLoopPole (fun n x =>
+      ({D n 0 with cutoff := ρ n x} : OnodaField).loop .retarded μ 0 0) (N * p) G₀)
+    (hloop₁ : HasLoopPole (fun n x =>
+      ({D n 0 with cutoff := ρ n x} : OnodaField).loop .retarded μ 1 1) (N * q) G₁)
     (hreg : ∀ᶠ n in 𝓝[>] (0 : ℝ), RegularBoundary (D n) a μ) :
+    let g₀ := (G₀ : ℂ) - ((N * p : ℝ) : ℂ) * Complex.I * Real.pi
+    let g₁ := (G₁ : ℂ) - ((N * q : ℝ) : ℂ) * Complex.I * Real.pi
+    1 - (u : ℂ) * g₀ ≠ 0 → 1 - (u : ℂ) * g₁ ≠ 0 →
+    ν * -(p * ((u : ℂ) / (1 - u * g₀)).im +
+        q * ((u : ℂ) / (1 - u * g₁)).im) = N →
     let w := ((u : ℂ) / (1 - u * g₀)) * star ((u : ℂ) / (1 - u * g₁))
     let K := Real.pi * ν * p * q
     let M := fun n η => (D n η).projected a μ
@@ -619,7 +720,12 @@ theorem tendsto_single_circle {D : ℝ → ℝ → OnodaField} {a μ u ν N p q 
       Tendsto (dc 1 / dc 0) (𝓝[>] 0) (𝓝 S) ∧
       Tendsto (fun n => ((M n 0).total 1).re +
         (({M n 0 with w := star (M n 0).w} : Moments).total 1).re) (𝓝[>] 0) (𝓝 0) := by
-  intro w K M dc t
+  intro g₀ g₁ d₀ d₁ hwidth w K M dc t
+  have h₂ : (2 : ℝ) ≠ 0 := two_ne_zero
+  have h₀ := tendsto_diagonal_loop hr.endpoints hloop₀
+  have h₁ := tendsto_diagonal_loop hr.endpoints hloop₁
+  have hi₀ : g₀.im = -Real.pi * N * p := by simp [g₀]; ring
+  have hi₁ : g₁.im = -Real.pi * N * q := by simp [g₁]; ring
   obtain ⟨hN, hij, hcoh⟩ := hbranch.shell_factors
   have hsol : ∀ᶠ n in 𝓝[>] (0 : ℝ), (D n 0).SolvesAt μ ∧
       (D n 0).density = n ∧ (D n 0).strength = u := by

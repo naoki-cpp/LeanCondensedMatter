@@ -157,6 +157,8 @@ theorem single_fermi_circle (hm : 0 < p.effectiveMass) {μ : ℝ}
     have hs : 0 < p.rashbaVelocity ^ 2 * r ^ 2 + p.exchangeSplitting ^ 2 := by
       have hΔ : 0 < p.exchangeSplitting ^ 2 := by linarith [sq_nonneg μ]
       positivity
+    have hs' : 2 * Real.sqrt (p.rashbaVelocity ^ 2 * r ^ 2 + p.exchangeSplitting ^ 2) ≠ 0 :=
+      (mul_pos two_pos (Real.sqrt_pos.mpr hs)).ne'
     have hv := (hp.div_const (2 * p.effectiveMass)).sub
       (((hp.const_mul (p.rashbaVelocity ^ 2)).add_const (p.exchangeSplitting ^ 2)).sqrt hs.ne')
     simp only [spinOrbitEnergy, spinOrbitEnergySq, zero_pow (by decide : 2 ≠ 0), add_zero] at hE

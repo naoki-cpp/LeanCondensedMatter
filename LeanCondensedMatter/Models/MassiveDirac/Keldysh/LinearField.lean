@@ -102,7 +102,7 @@ def diskIntegral {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [SMul �
 /-- Continuity of a parameter-dependent polar disk integral. Only the
 integrand is varied. -/
 theorem continuous_diskIntegral {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
-    [CompleteSpace V] (P : ℝ) (f : ℝ → ℝ → ℝ → V)
+    (P : ℝ) (f : ℝ → ℝ → ℝ → V)
     (hf : Continuous (fun z : (ℝ × ℝ) × ℝ => f z.1.1 z.1.2 z.2)) :
     Continuous (fun t => diskIntegral P (f t)) := by
   have hθ : Continuous (fun z : ℝ × ℝ => ∫ θ in (0 : ℝ)..2 * Real.pi,

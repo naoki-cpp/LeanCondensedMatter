@@ -30,22 +30,23 @@ open scoped Topology
 
 private theorem diagonal_amplitude {n u g z : ℂ} (hn : n ≠ 0)
     (h : z = n * u + u * (g * z)) :
-    1 - u * g ≠ 0 ∧ z / n = u / (1 - u * g) := by
+    1 - u * g ≠ 0 ∧ z / n * (1 - u * g) = u := by
   have he : z * (1 - u * g) = n * u := by linear_combination h
   have hd : 1 - u * g ≠ 0 := by
     intro hd
     rw [hd, mul_zero] at he
     have hu := (mul_eq_zero.mp he.symm).resolve_left hn
     simp [hu] at hd
-  exact ⟨hd, (div_eq_div_iff hn hd).mpr (he.trans (mul_comm n u))⟩
+  refine ⟨hd, ?_⟩
+  rw [div_mul_eq_mul_div, he, mul_comm n, mul_div_cancel_right₀ _ hn]
 
 /-- The two pole factors and their exact dependence on the impurity strength.
 The loop itself is evaluated on the self-consistent branch. -/
-theorem weight_eq (D : OnodaField) {E : ℝ} (sol : D.SolvesAt E) (hn : 0 < D.density) :
+theorem weight_mul (D : OnodaField) {E : ℝ} (sol : D.SolvesAt E) (hn : 0 < D.density) :
     let G := D.loop .retarded E
     let u := (D.strength : ℂ)
     1 - u * G 0 0 ≠ 0 ∧ 1 - u * G 1 1 ≠ 0 ∧
-      D.weight E = (u / (1 - u * G 0 0)) * star (u / (1 - u * G 1 1)) := by
+      D.weight E * ((1 - u * G 0 0) * star (1 - u * G 1 1)) = u ^ 2 := by
   intro G u
   obtain ⟨h, hs⟩ := (D.equilibrium sol .retarded).2
   let S := D.selfEnergy .retarded E
@@ -70,7 +71,9 @@ theorem weight_eq (D : OnodaField) {E : ℝ} (sol : D.SolvesAt E) (hn : 0 < D.de
   have hne := Complex.ofReal_ne_zero.mpr hn.ne'
   obtain ⟨hd, hplus⟩ := diagonal_amplitude hne h0
   obtain ⟨hd', hminus⟩ := diagonal_amplitude hne h1
-  exact ⟨hd, hd', by rw [weight, hplus, hminus]⟩
+  refine ⟨hd, hd', ?_⟩
+  rw [weight, mul_mul_mul_comm, hplus, mul_comm (star _), ← star_mul,
+    hminus, show star u = u by simp [u], sq]
 
 /-- Independent moments for both sheet coordinates. Only the trace
 integrals carry the sheet normalization and the extra factor of density. -/

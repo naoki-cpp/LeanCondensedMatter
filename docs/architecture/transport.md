@@ -526,8 +526,11 @@ changes. The derivative of the cumulative integral splits into a mixed pole
 and two same-side double poles with continuous numerators. The project’s
 Lorentzian integration theorems evaluate each of them. A separate pointwise
 simple-pole bound on the occupied term permits dominated convergence off
-the single shell, which has zero measure. These regularity conditions and
-the limiting diagonal loops are inputs about the chosen retarded branch.
+the single shell, which has zero measure. The retarded loop is treated by
+subtracting its simple pole. Reflection on the symmetric interval cancels
+the dispersive part and fixes the sign of the spectral term. The regular
+principal values, pole factors and projected width characterize the assumed
+solution branch.
 
 The two diagonal amplitudes obey the scalar optical identity. Together with
 the rank-one lower-band projector this bounds the real part of the first
