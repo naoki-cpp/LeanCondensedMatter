@@ -19349,112 +19349,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Leg : Type u_1} {α : Type u_2} [inst : DecidableEq α] {s : Finset α} (pairing : Combinatorics.PairingOn Leg)\n  (vertexOfLeg : Leg → ↥s) (leg : Leg),\n  (pairing.vertexGraph vertexOfLeg).componentBlockOn (vertexOfLeg leg) =\n    (pairing.vertexGraph vertexOfLeg).componentBlockOn (vertexOfLeg (↑pairing leg))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "semantic finite-subtype endpoint stating that paired legs occupy the same ambient connected-component block in the induced vertex graph.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.vertexGraph_componentBlockOn_partner",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Paired legs determine the same ambient component block when the induced graph is on a finite\nsubtype.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentLeg_mem_iff"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.vertexGraph_reachable_partner",
-      "SimpleGraph.componentBlockOn_eq_of_reachable"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentLeg_mem_iff"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} [inst : DecidableEq Vertex] [inst_1 : Fintype Vertex]\n  (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex) (leg : Leg),\n  (pairing.vertexGraph vertexOfLeg).componentBlock (vertexOfLeg leg) =\n    (pairing.vertexGraph vertexOfLeg).componentBlock (vertexOfLeg (↑pairing leg))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": "A partner orbit lies in a single component block, allowing restriction to a chosen connected component.",
-    "retainedNeedsReview": false,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.vertexGraph_componentBlock_partner",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Paired legs determine the same connected-component block in the induced vertex graph.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.vertexGraph_reachable_partner",
-      "SimpleGraph.componentBlock_eq_of_reachable"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex) (cut : Leg),\n  pairing.vertexGraph vertexOfLeg =\n    pairing.vertexGraphWithoutPair vertexOfLeg cut ⊔ SimpleGraph.edge (vertexOfLeg cut) (vertexOfLeg (↑pairing cut))",
     "standardAxioms": [
       "Classical.choice",
@@ -19533,18 +19427,20 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.isSplit_of_vertex_reachable_closed",
-      "Combinatorics.PairingOn.vertexGraph_componentBlockOn_partner",
-      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner"
+      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentLeg_mem_iff"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.isSplit_of_vertex_reachable_closed",
-      "Combinatorics.PairingOn.vertexGraph_componentBlockOn_partner",
-      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner"
+      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentLeg_mem_iff"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -21841,9 +21737,10 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner",
+      "Combinatorics.PairingOn.vertexGraph_reachable_partner",
       "Combinatorics.VertexDiagram.Data.even_sum_card",
-      "SimpleGraph.componentBlock_eq_iff_mem"
+      "SimpleGraph.componentBlock_eq_iff_mem",
+      "SimpleGraph.componentBlock_eq_of_reachable"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -272665,18 +272562,13 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "SimpleGraph.componentBlockOn_eq_of_reachable",
-      "Combinatorics.PairingOn.vertexGraph_componentBlockOn_partner",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentLeg_mem_iff"
-    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -272699,7 +272591,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.vertexGraph_componentBlockOn_partner"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentLeg_mem_iff"
     ],
     "dependencies": [
       "SimpleGraph.mem_componentBlockOn"
@@ -272707,7 +272599,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.vertexGraph_componentBlockOn_partner"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentLeg_mem_iff"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -272877,8 +272769,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner",
-      "SimpleGraph.pairwiseReachable_iff_markedComponentParts_eq_singleton"
+      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
+      "SimpleGraph.pairwiseReachable_iff_markedComponentParts_eq_singleton",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner"
     ],
     "dependencies": [
       "SimpleGraph.componentBlock_eq_iff_reachable"
@@ -272886,10 +272779,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner",
-      "SimpleGraph.pairwiseReachable_iff_markedComponentParts_eq_singleton"
+      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
+      "SimpleGraph.pairwiseReachable_iff_markedComponentParts_eq_singleton",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -284950,9 +284844,10 @@
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_restrictComponent_partner"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner",
+      "Combinatorics.PairingOn.vertexGraph_reachable_partner",
       "Combinatorics.VertexDiagram.EvenBlocks.vertexGraph_eq_ordered",
-      "SimpleGraph.componentBlock_eq_iff_mem"
+      "SimpleGraph.componentBlock_eq_iff_mem",
+      "SimpleGraph.componentBlock_eq_of_reachable"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -285404,7 +285299,8 @@
       "Combinatorics.VertexDiagram.restrictComponent_partner"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.vertexGraph_componentBlockOn_partner"
+      "Combinatorics.PairingOn.vertexGraph_reachable_partner",
+      "SimpleGraph.componentBlockOn_eq_of_reachable"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
