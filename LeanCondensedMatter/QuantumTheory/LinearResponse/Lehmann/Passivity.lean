@@ -65,7 +65,7 @@ theorem im_mul_finiteLehmannTableComplexEnergyResponse_nonneg_of_passive
   split
   · exact le_rfl
   by_cases ha : table.matrixA mn.1 mn.2 = 0
-  · simp [ha, normSq_zero]
+  · rw [ha, normSq_zero, mul_zero, mul_zero, mul_zero, zero_div]
   · rw [← mul_assoc (table.energy mn.1 - table.energy mn.2)]
     exact div_nonneg (mul_nonneg hz (mul_nonneg (hp _ _ ha) (normSq_nonneg _))) (normSq_nonneg _)
 

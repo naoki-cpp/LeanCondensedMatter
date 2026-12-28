@@ -129,20 +129,18 @@ theorem unitRate_conductivity_swap (contact : ℂ) :
   have _hp : 1 + Complex.I ≠ 0 := fun h => by simpa using congrArg Complex.im h
   have hxy : finiteLehmannTableResponse 1 0 1 (table x y) = -(1 : ℂ) / 6 := by
     rw [finiteLehmannTableResponse_eq_complexEnergyResponse 1 0 1 _ one_ne_zero,
-      finiteLehmannTableComplexEnergyResponse_eq_sum _ _ (by
-        intro i j he
-        simpa using congrArg Complex.im he), Fintype.sum_prod_type]
+      finiteLehmannTableComplexEnergyResponse, Fintype.sum_prod_type]
     simp only [table, FiniteLehmannTable.transitionNumerator, occupation_eq]
-    apply Complex.ext <;> norm_num [Fin.sum_univ_two, energy, x, y, Complex.div_re, Complex.div_im,
-      Complex.normSq_apply]
+    apply Complex.ext <;> norm_num [Fin.sum_univ_two, energy, x, y,
+      Complex.simplePoleFinitePart_eq_div _ _ _hm, Complex.simplePoleFinitePart_eq_div _ _ _hp,
+      Complex.div_re, Complex.div_im, Complex.normSq_apply]
   have hyx : finiteLehmannTableResponse 1 0 1 (table y x) = (1 : ℂ) / 6 := by
     rw [finiteLehmannTableResponse_eq_complexEnergyResponse 1 0 1 _ one_ne_zero,
-      finiteLehmannTableComplexEnergyResponse_eq_sum _ _ (by
-        intro i j he
-        simpa using congrArg Complex.im he), Fintype.sum_prod_type]
+      finiteLehmannTableComplexEnergyResponse, Fintype.sum_prod_type]
     simp only [table, FiniteLehmannTable.transitionNumerator, occupation_eq]
-    apply Complex.ext <;> norm_num [Fin.sum_univ_two, energy, x, y, Complex.div_re, Complex.div_im,
-      Complex.normSq_apply]
+    apply Complex.ext <;> norm_num [Fin.sum_univ_two, energy, x, y,
+      Complex.simplePoleFinitePart_eq_div _ _ _hm, Complex.simplePoleFinitePart_eq_div _ _ _hp,
+      Complex.div_re, Complex.div_im, Complex.normSq_apply]
   norm_num [finiteConductivityTableValue, hxy, hyx, finiteVolumeConductivityFromVectorPotential,
     finiteVolumeConductivityNormalization, adiabaticElectricFieldFactor]
   constructor
