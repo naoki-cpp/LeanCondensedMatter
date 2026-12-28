@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteOperatorIntegral
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 
 set_option linter.style.header false
@@ -18,8 +19,7 @@ coefficientwise on arbitrary configuration types.
 
 The construction is algebraic and finite-order. It does not assume boundedness, completed-space
 Bochner integrability, convergence of the infinite Dyson series, or identification with an operator
-exponential. For finite configuration types, the same coefficients satisfy the coefficientwise
-operator-integral equation.
+exponential. Each integral uses the reachable support of its input column.
 
 For each nonempty sequence, coordinate zero is the outermost integration variable and its
 operator is the leftmost factor. For negative endpoints the iterated integrals are oriented;
@@ -31,16 +31,6 @@ namespace Common
 
 variable {Config : Type*}
 
-/-- Applying an interaction-picture insertion to a vector supported at one reachable order produces
-only configurations reachable at the next order. -/
-theorem support_interactionPicture_apply_subset_reachableSupport_succ
-    (energy : Config → ℝ) (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (τ : ℝ) (order : ℕ) (n : Config) (x : AlgebraicFock Config)
-    (hx : x.support ⊆ Finsupp.reachableSupport V order n) :
-    (interactionPicture energy V τ x).support ⊆ Finsupp.reachableSupport V (order + 1) n :=
-  Finsupp.support_apply_subset_reachableSupport_succ (interactionPicture energy V τ) V
-    (fun k => (support_interactionPicture_basisState energy V τ k).subset) order n x hx
-
 /-- The canonical finite-order Dyson coefficient on an arbitrary configuration type.
 Each successor integrates the individual matrix coordinates on its finite reachable support. -/
 noncomputable def dysonCoeff (energy : Config → ℝ)
@@ -48,25 +38,13 @@ noncomputable def dysonCoeff (energy : Config → ℝ)
     ℕ → ℝ → (AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
   | 0, _ => LinearMap.id
   | order + 1, τ =>
-      Finsupp.lift (AlgebraicFock Config) ℂ Config (fun n =>
-        -(Finsupp.indicator (Finsupp.reachableSupport V (order + 1) n) fun m _ =>
-          ∫ σ in (0 : ℝ)..τ,
-            interactionPicture energy V σ (dysonCoeff energy V order σ (basisState n)) m))
+      -operatorIntervalIntegralOn (Finsupp.reachableSupport V (order + 1))
+        (fun σ => interactionPicture energy V σ * dysonCoeff energy V order σ) 0 τ
 
 @[simp]
 theorem dysonCoeff_zero (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (τ : ℝ) :
     dysonCoeff energy V 0 τ = LinearMap.id := rfl
-
-private theorem dysonCoeff_succ_basisState (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (order : ℕ) (τ : ℝ) (n : Config) :
-    dysonCoeff energy V (order + 1) τ (basisState n) =
-      -(Finsupp.indicator (Finsupp.reachableSupport V (order + 1) n) fun m _ =>
-        ∫ σ in (0 : ℝ)..τ,
-          interactionPicture energy V σ (dysonCoeff energy V order σ (basisState n)) m) := by
-  rw [dysonCoeff]
-  simp [basisState, Finsupp.lift_apply, Finsupp.sum_single_index]
 
 /-- Every finite-order operator column is supported in the corresponding reachable set. -/
 theorem support_dysonCoeff_basisState_subset_reachableSupport (energy : Config → ℝ)
@@ -76,9 +54,17 @@ theorem support_dysonCoeff_basisState_subset_reachableSupport (energy : Config �
   cases order with
   | zero => simp [basisState, Finsupp.reachableSupport]
   | succ order =>
-      rw [dysonCoeff_succ_basisState]
-      rw [Finsupp.support_neg]
+      rw [dysonCoeff, LinearMap.neg_apply, operatorIntervalIntegralOn_basisState,
+        Finsupp.support_neg]
       apply Finsupp.support_indicator_subset
+
+theorem support_interactionPicture_mul_dysonCoeff (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (order : ℕ) (σ : ℝ) (n : Config) :
+    ((interactionPicture energy V σ * dysonCoeff energy V order σ) (basisState n)).support ⊆
+      Finsupp.reachableSupport V (order + 1) n :=
+  Finsupp.support_apply_subset_reachableSupport_succ (interactionPicture energy V σ) V
+    (fun k => (support_interactionPicture_basisState energy V σ k).subset) order n _
+    (support_dysonCoeff_basisState_subset_reachableSupport energy V order σ n)
 
 /-- Matrix-coordinate form of the recursive Dyson equation on a basis input. -/
 theorem dysonCoeff_succ_basisState_apply (energy : Config → ℝ)
@@ -88,16 +74,11 @@ theorem dysonCoeff_succ_basisState_apply (energy : Config → ℝ)
       - ∫ σ in (0 : ℝ)..τ,
           interactionPicture energy V σ
             (dysonCoeff energy V order σ (basisState n)) m := by
-  rw [dysonCoeff_succ_basisState, Finsupp.neg_apply]
-  by_cases hm : m ∈ Finsupp.reachableSupport V (order + 1) n
-  · rw [Finsupp.indicator_of_mem hm]
-  · rw [Finsupp.indicator_of_notMem hm]
-    have hzero (σ : ℝ) :
-        interactionPicture energy V σ (dysonCoeff energy V order σ (basisState n)) m = 0 :=
-      Finsupp.notMem_support_iff.mp fun h => hm
-        (support_interactionPicture_apply_subset_reachableSupport_succ energy V σ order n _
-          (support_dysonCoeff_basisState_subset_reachableSupport energy V order σ n) h)
-    simp only [hzero, intervalIntegral.integral_zero]
+  rw [dysonCoeff, LinearMap.neg_apply, Finsupp.neg_apply]
+  exact congrArg Neg.neg (matrixCoeff_operatorIntervalIntegralOn
+    (F := fun σ => interactionPicture energy V σ * dysonCoeff energy V order σ)
+    (S := Finsupp.reachableSupport V (order + 1)) (a := 0) (b := τ)
+    (fun σ _ => support_interactionPicture_mul_dysonCoeff energy V order σ) m n)
 
 private theorem continuous_matrixCoeff_dysonCoeff_and_mul
     (energy : Config → ℝ) (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (order : ℕ) :
