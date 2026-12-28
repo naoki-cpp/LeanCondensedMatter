@@ -236,7 +236,7 @@ theorem tendsto_arctan_neg_div_broadening
   refine Filter.eventually_of_mem self_mem_nhdsWithin ?_
   intro broadening _hbroadening
   change 0 < broadening at _hbroadening
-  rw [neg_div, Real.arctan_neg, neg_neg]
+  simp only [neg_div, Real.arctan_neg, neg_neg]
 
 /-- At nonzero broadening the symmetric Lorentzian mass is strictly smaller than `π`. -/
 theorem integral_spectralKernel_symmetric_lt_pi

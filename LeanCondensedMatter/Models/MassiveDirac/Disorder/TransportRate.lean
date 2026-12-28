@@ -162,6 +162,19 @@ theorem continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate
     continuumBornUpperBandTransportScatteringRate, mul_left_comm,
     div_mul_cancel₀ _ (isotropicUpperBandSingleParticleAngularWeight_pos m fermiEnergy hfermiEnergy).ne']
 
+/-- A nonzero transport rate rules out zero single-particle damping by the rate comparison. -/
+theorem continuumBornUpperBandDampingEnergy_ne_zero_of_transportRate_ne_zero
+    {v m fermiEnergy disorderStrength hbar : ℝ}
+    {hv : v ≠ 0} {hhbar : hbar ≠ 0} {hF : fermiEnergy ≠ 0}
+    (hrate : continuumBornUpperBandTransportScatteringRate
+      v m fermiEnergy disorderStrength hbar hv hhbar hF ≠ 0) :
+    continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength hbar hF ≠ 0 := by
+  rw [continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate] at hrate
+  intro hΓ
+  apply hrate
+  unfold continuumBornUpperBandSingleParticleScatteringRate scatteringRateOfDamping
+  rw [hΓ, mul_zero, zero_div, mul_zero]
+
 /-- Upper-band Born transport lifetime on the nonzero-rate domain. -/
 def continuumBornUpperBandTransportLifetime
     (v m fermiEnergy disorderStrength hbar : ℝ)
@@ -188,12 +201,12 @@ theorem continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLife
     (v m fermiEnergy disorderStrength hbar : ℝ)
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hF : fermiEnergy ≠ 0)
     (hrate : continuumBornUpperBandTransportScatteringRate
-      v m fermiEnergy disorderStrength hbar hv hhbar hF ≠ 0)
-    (hΓ : continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength hbar hF ≠ 0) :
+      v m fermiEnergy disorderStrength hbar hv hhbar hF ≠ 0) :
     continuumBornUpperBandTransportLifetime v m fermiEnergy disorderStrength hbar hv hhbar hF hrate =
       (2 * (fermiEnergy ^ 2 + m ^ 2) / (fermiEnergy ^ 2 + 3 * m ^ 2)) *
         lifetimeOfDamping hbar (continuumBornUpperBandDampingEnergy
-          v m fermiEnergy disorderStrength hbar hF) hhbar hΓ := by
+          v m fermiEnergy disorderStrength hbar hF) hhbar
+            (continuumBornUpperBandDampingEnergy_ne_zero_of_transportRate_ne_zero hrate) := by
   unfold continuumBornUpperBandTransportLifetime
   rw [continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate _ _ _ _ _ hv hhbar hF,
     mul_inv, inv_div]

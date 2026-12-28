@@ -164,16 +164,16 @@ theorem continuumBornUpperBandTransportLifetime_eq_weakDisorderCurrentRungFactor
     (v m fermiEnergy disorderStrength hbar : ℝ)
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hfermiEnergy : fermiEnergy ≠ 0)
     (hrate : continuumBornUpperBandTransportScatteringRate
-      v m fermiEnergy disorderStrength hbar hv hhbar hfermiEnergy ≠ 0)
-    (hΓ : continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength hbar hfermiEnergy ≠ 0) :
+      v m fermiEnergy disorderStrength hbar hv hhbar hfermiEnergy ≠ 0) :
     continuumBornUpperBandTransportLifetime
         v m fermiEnergy disorderStrength hbar hv hhbar hfermiEnergy hrate =
       (1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
           m fermiEnergy)⁻¹ *
         lifetimeOfDamping hbar (continuumBornUpperBandDampingEnergy
-          v m fermiEnergy disorderStrength hbar hfermiEnergy) hhbar hΓ := by
+          v m fermiEnergy disorderStrength hbar hfermiEnergy) hhbar
+            (continuumBornUpperBandDampingEnergy_ne_zero_of_transportRate_ne_zero hrate) := by
   rw [continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLifetime
-    v m fermiEnergy disorderStrength hbar hv hhbar hfermiEnergy hrate hΓ]
+    v m fermiEnergy disorderStrength hbar hv hhbar hfermiEnergy hrate]
   have hden : fermiEnergy ^ 2 + 3 * m ^ 2 ≠ 0 :=
     ne_of_gt (by positivity)
   rw [inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
