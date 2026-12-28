@@ -91,28 +91,65 @@ private def boundLemmas (env : Environment) (e : Expr) : Array Name :=
       if result.isAppOf `LE.le || result.isAppOf `Nat.le || result.isAppOf `Ne then acc.push n else acc
     | _ => acc
 
-private def proved (target : Expr) (lemmas : Array Name) : MetaM Bool := do
-  for rule in #[`assumption, `NeZero.ne, `instanceProof, `decide, `Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_eq] ++ lemmas do
-    let ok ← withoutModifyingState do
+private theorem realCastNe {x : ℝ} (h : x ≠ 0) : (x : ℂ) ≠ 0 :=
+  Complex.ofReal_ne_zero.mpr h
+
+private theorem naturalCastNe {K : Type*} [Field K] [CharZero K] {n : ℕ}
+    (h : n ≠ 0) : (n : K) ≠ 0 := Nat.cast_ne_zero.mpr h
+
+private theorem absNe {x : ℝ} (h : x ≠ 0) : |x| ≠ 0 := abs_ne_zero.mpr h
+
+private theorem indexBound {n : ℕ} (i : Fin n) : 0 < n := Nat.zero_lt_of_lt i.isLt
+
+-- Apply nonzero rules to the actual expression. Each unresolved premise is
+-- checked recursively, and the final term must pass the kernel.
+private def nonzeroRules (target : Expr) : Array Name := Id.run do
+  unless target.isAppOfArity `Ne 3 do return #[]
+  let x := target.appFn!.appArg!.consumeMData
+  let mut rs := #[`NeZero.ne, `ne_of_gt, `ne_of_lt]
+  if x.isAppOf `HMul.hMul then rs := rs.push `mul_ne_zero
+  if x.isAppOf `HPow.hPow then rs := rs.push `pow_ne_zero
+  if x.isAppOf `HDiv.hDiv then rs := rs.push `div_ne_zero
+  if x.isAppOf `Complex.ofReal then rs := rs.push ``realCastNe
+  if x.isAppOf `Nat.cast then rs := rs.push ``naturalCastNe
+  if x.isAppOf `abs then rs := rs.push ``absNe
+  if x.isAppOf `Fintype.card then rs := rs.push `Fintype.card_ne_zero
+  if x.isAppOf `Nat.factorial then rs := rs.push `Nat.factorial_ne_zero
+  if x.isAppOf `HAdd.hAdd || x.isAppOf `Nat.succ then rs := rs.push `Nat.succ_ne_zero
+  if x.isConstOf `Real.pi then rs := rs.push `Real.pi_ne_zero
+  return rs
+
+private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) : MetaM (Option Expr) := do
+  if fuel == 0 then return none
+  let rules := nonzeroRules target
+  let basic := if target.isAppOf `Ne then #[] else
+    #[`Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_eq, ``indexBound]
+  for rule in #[`assumption, `instanceProof, `decide] ++ basic ++ rules ++ lemmas do
+    let ok : Option Expr ← withoutModifyingState do
       try
         let goal ← mkFreshExprSyntheticOpaqueMVar target
         if rule == `assumption then goal.mvarId!.assumption
         else if rule == `instanceProof then
-          if !(← isClass? target).isSome then return false
+          if !(← isClass? target).isSome then return none
           goal.mvarId!.assign (← synthInstance target)
         else if rule == `decide then
-          if target.hasFVar then return false
+          if target.hasFVar then return none
           goal.mvarId!.assign (← mkDecideProof target)
         else
           let pending ← goal.mvarId!.applyConst rule
-          for subgoal in pending do subgoal.assumption
+          for subgoal in pending do
+            if rules.contains rule then
+              let some sub ← evidence (← instantiateMVars (← subgoal.getType)) lemmas (fuel - 1)
+                | return none
+              subgoal.assign sub
+            else subgoal.assumption
         let proof ← instantiateMVars goal
-        if proof.hasMVar || proof.hasSorry then return false
+        if proof.hasMVar || proof.hasSorry then return none
         checkWithKernel (mkExpectedPropHint proof target)
-        return true
-      catch _ => return false
-    if ok then return true
-  return false
+        return some proof
+      catch _ => return none
+    if ok.isSome then return ok
+  return none
 
 private def needsBound (e : Expr) : Bool :=
   natSub e || e.isAppOfArity `Nat.pred 1 || e.isAppOfArity `Int.toNat 1 ||
@@ -157,7 +194,7 @@ private partial def missingBound (lemmas : Array Name) (e : Expr) : MetaM (Optio
           else pure #[]
         else pure #[← mkAppM ``Ne #[x, mkNatLit 0], ← mkAppM ``Dvd.dvd #[x, f.appArg!]]
       for goal in goals do
-        unless ← proved goal lemmas do
+        if (← evidence goal lemmas 8).isNone then
           return some s!"missing proof of {← ppExpr goal}"
     if let some msg ← missingBound lemmas f then return some msg
     missingBound lemmas x
@@ -237,6 +274,8 @@ run_cmd do
 
 end Tests
 
+-- The audit traverses every imported project proof, independently of the diff.
+set_option maxHeartbeats 4000000 in
 run_cmd do
   let env ← getEnv
   let modules := env.allImportedModuleNames.map fun n => n.getRoot == `LeanCondensedMatter

@@ -203,6 +203,11 @@ theorem disorder_mul_gaussianCrossed_transverseCurrent_origin
     InternalSpace.pauliSandwichInPlaneCoefficients]
   ring
 
+private theorem metallicScale_ne_zero {v m E : ℝ} (hv : v ≠ 0) (hmetal : |m| < E) :
+    v ^ 2 * (E ^ 2 + m ^ 2) ≠ 0 := by
+  have hE := (abs_nonneg m).trans_lt hmetal
+  positivity
+
 /-- At the origin the x component of the reversed-minus-original y current is bounded
 in the *ordered* metallic limit: it tends to an explicit signed constant. Thus one power
 of `W` suppresses this orientation error even though the unscaled correction generally
@@ -238,8 +243,8 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
   have hk : (1 : ℂ) - κ ≠ 0 := by
     have hh1 : 1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E ≠ 0 := by
       unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-      have hs : 0 < E ^ 2 + m ^ 2 := by positivity
-      rw [ne_eq, sub_eq_zero, eq_div_iff (by positivity : 2 * (E ^ 2 + m ^ 2) ≠ 0)]
+      have hs := right_ne_zero_of_mul (metallicScale_ne_zero hv hmetal)
+      rw [ne_eq, sub_eq_zero, eq_div_iff (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) hs)]
       nlinarith [sq_pos_of_pos hE, sq_nonneg m]
     simpa [κ] using Complex.ofReal_ne_zero.mpr hh1
   have hden : Tendsto (fun W => (1 : ℂ) - Rb W 0) l (nhds (1 - κ)) :=
