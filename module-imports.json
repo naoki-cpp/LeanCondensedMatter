@@ -341,7 +341,7 @@
         "LeanCondensedMatter.Math.Analysis.Dyson.Series",
         "LeanCondensedMatter.Math.Analysis.ODE.Linear"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Dyson",
@@ -718,7 +718,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.ODE.Linear",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/ODE/Linear.lean",
       "imports": [],
-      "externalImportCount": 15
+      "externalImportCount": 16
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.ODE.Radial",
@@ -1094,12 +1094,6 @@
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign"
       ],
       "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.Math.Combinatorics.Order.ListFlatMap",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Order/ListFlatMap.lean",
-      "imports": [],
-      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign",
@@ -1526,7 +1520,6 @@
         "LeanCondensedMatter.Math.Combinatorics.IncidenceAlgebra.Mobius",
         "LeanCondensedMatter.Math.Combinatorics.OrbitRepresentatives",
         "LeanCondensedMatter.Math.Combinatorics.Order.LegOrder",
-        "LeanCondensedMatter.Math.Combinatorics.Order.ListFlatMap",
         "LeanCondensedMatter.Math.Combinatorics.Order.StableEventProduct",
         "LeanCondensedMatter.Math.Combinatorics.Order.StableEvents",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing",
@@ -3166,11 +3159,13 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/Circular.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
-        "LeanCondensedMatter.Models.RashbaExchange.Operator"
+        "LeanCondensedMatter.Models.RashbaExchange.Operator",
+        "LeanCondensedMatter.Models.RashbaExchange.TMatrix"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity",
@@ -3195,7 +3190,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Dilution",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/Dilution.lean",
       "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex",
+        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Circular",
         "LeanCondensedMatter.Transport.Core.ConductivityScaling",
         "LeanCondensedMatter.Transport.Core.ConductivityTensor",
         "LeanCondensedMatter.Transport.Disorder.TMatrix"
@@ -6424,7 +6419,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponential",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation/DysonExponential.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Dyson.Volterra",
+        "LeanCondensedMatter.Math.Analysis.Dyson.EvolutionProperties",
         "LeanCondensedMatter.Math.Analysis.ODE.Linear",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.Math.OperatorTheory.Exponential",
