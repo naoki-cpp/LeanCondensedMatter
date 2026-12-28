@@ -141,14 +141,14 @@ theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) (hq : D.charge ≠ 0)
       rw [D.source_quarter μ h, D.responseIntegral_quarter μ]
       ring
     change (D.density : ℂ) * L ((F 0 1 - F 1 0) / 2) = -I * ((D.density : ℂ) * L (F 0 0))
-    rw [hh, mul_left_comm (-I)]
+    rw [hh, mul_left_comm (-I) (D.density : ℂ) (L (F 0 0))]
     exact congrArg (fun z : ℂ => (D.density : ℂ) * z) (map_smul L (-I) (F 0 0))
   · have he : G = fun i j => star (F i j) := by
       funext i j
       dsimp only [F, G]
       rw [((h j).adjoint sol).1, D.responseIntegral_adjoint μ sol, star_mul, neg_mul_neg, mul_comm]
     have hr (z : ℂ) : (D.density : ℂ) * L (star z) = star ((D.density : ℂ) * L z) := by
-      simp only [L, dimensionlessSheetConductivity, ContinuousLinearMap.smul_apply,
+      simp only [L, dimensionlessSheetConductivity, smul_apply,
         ContinuousLinearMap.id_apply, smul_eq_mul, star_mul,
         show ∀ t : ℝ, star (t : ℂ) = t from by simp]
       ring
