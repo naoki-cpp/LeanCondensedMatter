@@ -434,13 +434,18 @@ private theorem inner_apply_of_eigenvector (T : H →L[ℂ] H) (hT : IsSelfAdjoi
   have hadj : T.adjoint = T := hT.star_eq
   rw [← adjoint_inner_left, hadj, hx, inner_smul_left, Complex.conj_ofReal]
 
+private theorem interbandGap_ne_zero {x y μ : ℝ} (hx : x < μ) (hy : ¬ y < μ) :
+    (x : ℂ) - (y : ℂ) ≠ 0 :=
+  sub_ne_zero.mpr (Complex.ofReal_injective.ne (ne_of_lt (hx.trans_le (le_of_not_gt hy))))
+
 /-- The antisymmetrized two-vertex interband dc weight in a pointwise energy basis,
 before the overall charge, reduced Planck constant and momentum measure factors.
 Energies need not be distinct within an occupied or an empty group. -/
 def interbandHallWeightInBasis (k u v : K) (b : OrthonormalBasis ι ℂ H)
     (E : ι → ℝ) : ℂ :=
-  -Complex.I * ∑ i, if E i < S.fermiLevel then
-    ∑ j, if E j < S.fermiLevel then 0 else
+  -Complex.I * ∑ i, if hi : E i < S.fermiLevel then
+    ∑ j, if hj : E j < S.fermiLevel then 0 else
+      have _hgap := interbandGap_ne_zero hi hj
       (inner ℂ (b i) (S.hamiltonianDerivative k u (b j)) *
         inner ℂ (b j) (S.hamiltonianDerivative k v (b i)) -
       inner ℂ (b i) (S.hamiltonianDerivative k v (b j)) *
@@ -497,7 +502,7 @@ theorem interbandHallWeightInBasis_eq_neg_berryCurvature (k u v : K)
     exact DFunLike.congr_fun h₁.symm w
   have hgap {i j : ι} (hi : E i < S.fermiLevel) (hj : ¬ E j < S.fermiLevel) :
       (E i : ℂ) - (E j : ℂ) ≠ 0 :=
-    sub_ne_zero.mpr (Complex.ofReal_injective.ne (ne_of_lt (hi.trans_le (le_of_not_gt hj))))
+    interbandGap_ne_zero hi hj
   have hdDiff (w : K) {i j : ι} (hi : E i < S.fermiLevel) (hj : ¬ E j < S.fermiLevel) :
       c (D w) i j = c (V w) i j / ((E i : ℂ) - (E j : ℂ)) ∧
       c (D w) j i = c (V w) j i / ((E i : ℂ) - (E j : ℂ)) := by
@@ -523,16 +528,20 @@ theorem interbandHallWeightInBasis_eq_neg_berryCurvature (k u v : K)
   rw [csub, cmul, cmul, ← Finset.sum_sub_distrib]
   simp only [mul_sub, mul_one, csub, crP, clP]
   by_cases hi : E i < S.fermiLevel
-  · simp only [ite_eq_left hi, p, Complex.ofReal_one, one_mul]
+  · rw [dite_eq_left hi]
+    simp only [ite_eq_left hi, p, Complex.ofReal_one, one_mul]
     apply Finset.sum_congr rfl
     intro j _
     by_cases hj : E j < S.fermiLevel
-    · simp [hj]
-    · simp only [ite_eq_right hj, Complex.ofReal_zero, zero_mul, sub_zero,
+    · rw [dite_eq_left hj]
+      simp [hj]
+    · rw [dite_eq_right hj]
+      simp only [ite_eq_right hj, Complex.ofReal_zero, zero_mul, sub_zero,
         (hdDiff u hi hj).1, (hdDiff u hi hj).2,
         (hdDiff v hi hj).1, (hdDiff v hi hj).2]
       rw [div_mul_div_comm, div_mul_div_comm, ← sub_div, ← pow_two]
-  · simp [p, hi]
+  · rw [dite_eq_right hi]
+    simp [p, hi]
 
 /-- Real dc interband weight, evaluated in the pointwise spectral basis.
 The interband formula above shows independence from any basis choices,
