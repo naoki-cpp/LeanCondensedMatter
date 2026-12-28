@@ -1,5 +1,6 @@
 import Lean
 import Lean.Util.FoldConsts
+import Mathlib.Tactic.Positivity
 import LeanCondensedMatter
 
 open Lean Elab Command Meta
@@ -106,7 +107,8 @@ private theorem indexBound {n : ℕ} (i : Fin n) : 0 < n := Nat.zero_lt_of_lt i.
 private def nonzeroRules (target : Expr) : Array Name := Id.run do
   unless target.isAppOfArity `Ne 3 do return #[]
   let x := target.appFn!.appArg!.consumeMData
-  let mut rs := #[`NeZero.ne, `ne_of_gt, `ne_of_lt]
+  let mut rs := #[`ne_of_gt, `ne_of_lt]
+  if x.isAppOf `OfNat.ofNat || x.isFVar then rs := rs.push `NeZero.ne
   if x.isAppOf `HMul.hMul then rs := rs.push `mul_ne_zero
   if x.isAppOf `HPow.hPow then rs := rs.push `pow_ne_zero
   if x.isAppOf `HDiv.hDiv then rs := rs.push `div_ne_zero
@@ -122,9 +124,13 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
 private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) : MetaM (Option Expr) := do
   if fuel == 0 then return none
   let rules := nonzeroRules target
-  let basic := if target.isAppOf `Ne then #[] else
-    #[`Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_eq, ``indexBound]
-  for rule in #[`assumption, `instanceProof, `decide] ++ basic ++ rules ++ lemmas do
+  let ty := target.getAppArgs[0]?.getD (.sort .zero)
+  let integral := ty.isConstOf `Nat || ty.isConstOf `Int
+  let basic := if !integral then #[] else
+    #[`decide, `Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_eq, ``indexBound]
+  let extra := if fuel != 8 then #[] else if integral then #[`omega]
+    else if target.isAppOf `Ne then #[`positivity] else #[]
+  for rule in #[`assumption, `instanceProof] ++ basic ++ rules ++ lemmas ++ extra do
     let ok : Option Expr ← withoutModifyingState do
       try
         let goal ← mkFreshExprSyntheticOpaqueMVar target
@@ -132,11 +138,17 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         else if rule == `instanceProof then
           if !(← isClass? target).isSome then return none
           goal.mvarId!.assign (← synthInstance target)
+        else if rule == `positivity then
+          Mathlib.Meta.Positivity.positivity goal.mvarId!
+        else if rule == `omega then
+          if let some g ← goal.mvarId!.falseOrByContra then
+            g.withContext do
+              Lean.Elab.Tactic.Omega.omega (← getLocalHyps).toList g
         else if rule == `decide then
-          if target.hasFVar then return none
+          if target.hasFVar || target.hasMVar then return none
           goal.mvarId!.assign (← mkDecideProof target)
         else
-          let pending ← goal.mvarId!.applyConst rule
+          let pending ← withReducibleAndInstances <| goal.mvarId!.applyConst rule
           for subgoal in pending do
             if rules.contains rule then
               let some sub ← evidence (← instantiateMVars (← subgoal.getType)) lemmas (fuel - 1)
@@ -145,7 +157,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
             else subgoal.assumption
         let proof ← instantiateMVars goal
         if proof.hasMVar || proof.hasSorry then return none
-        checkWithKernel (mkExpectedPropHint proof target)
+        if fuel == 8 then checkWithKernel (mkExpectedPropHint proof target)
         return some proof
       catch _ => return none
     if ok.isSome then return ok
@@ -161,17 +173,21 @@ private def needsBound (e : Expr) : Bool :=
 
 -- Open binders one at a time. A later hypothesis, a sibling branch or a
 -- bound on different operands cannot certify an earlier occurrence.
-private partial def missingBound (lemmas : Array Name) (e : Expr) : MetaM (Option String) := do
+private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
+    (lemmas : Array Name) (e : Expr) : MetaM (Option String) := do
   if (e.find? needsBound).isNone then return none
+  let key := ((← getLCtx).lastDecl.map (·.fvarId), e)
+  if (← seen.get).contains key then return none
+  seen.modify (·.insert key)
   match e with
   | .forallE n ty body bi | .lam n ty body bi =>
-    if let some msg ← missingBound lemmas ty then return some msg
-    withLocalDecl n bi ty fun x => missingBound lemmas (body.instantiate1 x)
+    if let some msg ← visit seen lemmas ty then return some msg
+    withLocalDecl n bi ty fun x => visit seen lemmas (body.instantiate1 x)
   | .letE n ty val body _ =>
-    if let some msg ← missingBound lemmas ty then return some msg
-    if let some msg ← missingBound lemmas val then return some msg
-    withLetDecl n ty val fun x => missingBound lemmas (body.instantiate1 x)
-  | .mdata _ body | .proj _ _ body => missingBound lemmas body
+    if let some msg ← visit seen lemmas ty then return some msg
+    if let some msg ← visit seen lemmas val then return some msg
+    withLetDecl n ty val fun x => visit seen lemmas (body.instantiate1 x)
+  | .mdata _ body | .proj _ _ body => visit seen lemmas body
   | .app f x =>
     if needsBound e then
       let goals ←
@@ -194,11 +210,20 @@ private partial def missingBound (lemmas : Array Name) (e : Expr) : MetaM (Optio
           else pure #[]
         else pure #[← mkAppM ``Ne #[x, mkNatLit 0], ← mkAppM ``Dvd.dvd #[x, f.appArg!]]
       for goal in goals do
-        if (← evidence goal lemmas 8).isNone then
+        let result ← withCurrHeartbeats <| withTheReader Core.Context
+          (fun ctx => { ctx with maxHeartbeats := 2000000 }) (evidence goal lemmas 8)
+        if result.isNone then
           return some s!"missing proof of {← ppExpr goal}"
-    if let some msg ← missingBound lemmas f then return some msg
-    missingBound lemmas x
+    if let some msg ← visit seen lemmas f then return some msg
+    if let some msg ← visit seen lemmas x then
+      if let some op := f.getAppFn.constName? then
+        if !msg.contains " via " then return some s!"{msg} via {op}"
+      return some msg
+    return none
   | _ => return none
+
+private def missingBound (lemmas : Array Name) (e : Expr) : MetaM (Option String) := do
+  visit (← IO.mkRef ∅) lemmas e
 
 section Tests
 
@@ -313,7 +338,7 @@ run_cmd do
     if findings.isEmpty && !checkBounds then continue
     checked := checked + 1
     if checkBounds then
-      let lemmas := terms.foldl (fun acc (_, t) => acc ++ boundLemmas env t) #[]
+      let lemmas := (terms.foldl (fun acc (_, t) => acc ++ boundLemmas env t) #[]).toList.eraseDups.toArray
       for (part, term) in terms do
         if let some msg ← liftTermElabM <| withCurrHeartbeats <| missingBound lemmas term then
           findings := findings.push s!"{part}: {msg}"
