@@ -134,7 +134,8 @@ theorem cyclicLaplacian_single (w : ℝ) (k : ZMod N) :
   split_ifs <;> ring
 
 /-- The eigenvalue of the weighted cyclic Laplacian at Fourier label q. -/
-def cyclicLaplacianEigenvalue [NeZero N] (w : ℝ) (q : ZMod N) : ℝ :=
+def cyclicLaplacianEigenvalue [_hN : NeZero N] (w : ℝ) (q : ZMod N) : ℝ :=
+  have _hn : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
   2 * w * (1 - Real.cos (2 * Real.pi * (q.val / N)))
 
 variable [NeZero N]

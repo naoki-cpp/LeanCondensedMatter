@@ -102,9 +102,17 @@ theorem gibbsVariational_helmholtzFreeEnergy_eq_iff_probability_eq
     _ ↔ p.entropy = β * p.energy + Real.log (eigenbasisPartitionFunction E β) :=
       helmholtzFreeEnergy_eq_iff_entropy_eq hβ.ne'
     _ ↔ _ := by
-      simpa [eigenbasisGibbsProbability, eigenbasisPartitionFunction,
-        div_eq_mul_inv, mul_comm, eigenbasisBoltzmannWeight,
-        GibbsVariationalDistribution.entropy, GibbsVariationalDistribution.energy] using hcore
+      refine hcore.trans ?_
+      have hprob (i : ι) : eigenbasisGibbsProbability E β i =
+          eigenbasisBoltzmannWeight E β i / eigenbasisPartitionFunction E β := by
+        rw [eigenbasisGibbsProbability, div_eq_mul_inv, mul_comm]
+      constructor
+      · intro h i
+        rw [hprob]
+        exact (h.2 i).1
+      · intro h
+        refine ⟨rfl, fun i => ⟨(h i).trans (hprob i), ?_⟩⟩
+        simp [eigenbasisBoltzmannWeight]
 
 /-- The Gibbs competitor attains the countable energy-level Helmholtz lower bound. -/
 theorem gibbsEquilibriumDistribution_helmholtzFreeEnergy_eq
