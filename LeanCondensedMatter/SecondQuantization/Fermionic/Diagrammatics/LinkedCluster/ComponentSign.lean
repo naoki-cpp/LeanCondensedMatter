@@ -129,7 +129,7 @@ theorem koszulSign_eq_componentExternalOrderSign_of_vacuumFree
     rw [show (e B).1 = B.1.toLeft from componentPartsEquivAlong_inl d.vertexGraph hVac B]
     ext x
     rw [d.componentExternalShuffle.mem_blockSlotSet, Finset.mem_toLeft, Subtype.ext_iff]
-    exact d.vertexGraph.componentBlock_eq_iff_mem B.2 _
+    exact d.vertexGraph.componentPartition.part_eq_iff_mem B.2
   intro B C hBC
   rw [d.componentExternalShuffle.blockInversionCount_eq_sum_blockSlotSet hBC,
     Finpartition.shuffleOfIncreasingOrder_blockInversionCount _ π (e B) (e C)
