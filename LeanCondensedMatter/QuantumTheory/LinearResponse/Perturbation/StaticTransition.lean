@@ -79,7 +79,7 @@ theorem tendsto_staticTransitionWeight_div_sq_zero_of_eigenvectors
     Tendsto
       (fun lam : ℝ =>
         ‖inner ℂ final (timeDependentInteractionPropagator (freePropagatorGroup system)
-          system.hbar (fun _ => V) lam 0 time initial)‖ ^ 2 / lam ^ 2)
+          system.hbar (fun _ => V) lam time initial)‖ ^ 2 / lam ^ 2)
       (𝓝[≠] 0)
       (𝓝 ((‖inner ℂ final (V initial)‖ ^ 2 / system.hbar ^ 2) *
         ‖OscillatoryIntegral.timeIntegral ((energyFinal - energyInitial) / system.hbar) time‖ ^ 2)) := by

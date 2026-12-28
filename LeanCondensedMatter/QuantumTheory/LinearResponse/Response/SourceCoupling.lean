@@ -58,11 +58,11 @@ theorem timeDependentInteractionPerturbation_sourceCoupledPerturbation
 the interaction-picture propagator unchanged. -/
 theorem sourceCoupledInteractionPropagator_eq_positiveSourceDyson
     (f : ℝ → ℝ) (B : H →L[ℂ] H) (lam s t : ℝ) :
-    timeDependentInteractionPropagator U hbar (sourceCoupledPerturbation f B) lam s t =
+    timeDependentInteractionPropagatorFrom U hbar (sourceCoupledPerturbation f B) lam s t =
       Dyson.propagator
         (fun s => (f s : ℂ) • heisenbergEvolution U s B)
         (-(timeDependentPhysicalDysonCoupling hbar lam)) s t := by
-  unfold timeDependentInteractionPropagator Dyson.propagator
+  unfold timeDependentInteractionPropagatorFrom Dyson.propagator
   rw [← Dyson.evolution_neg_neg]
   congr 1
   funext u

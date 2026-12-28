@@ -52,7 +52,7 @@ noncomputable def perturbedDensityOperator
     (ρ : DensityOperator H) (V : ℝ → (H →L[ℂ] H))
     (lam t : ℝ) : H →L[ℂ] H :=
   ContinuousLinearMap.adjointConjugate
-    (timeDependentInteractionPropagator U hbar V lam 0 t) ρ.op
+    (timeDependentInteractionPropagator U hbar V lam t) ρ.op
 
 /-- The general first variation of `U_{I,λ} ρ₀ U_{I,λ}†` at zero coupling. -/
 noncomputable def densityOperatorFirstVariation

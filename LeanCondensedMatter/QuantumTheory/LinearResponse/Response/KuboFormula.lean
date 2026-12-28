@@ -74,7 +74,7 @@ noncomputable def timeDependentPerturbedObservable
     (V : ℝ → (H →L[ℂ] H)) (A : H →L[ℂ] H)
     (lam t : ℝ) : H →L[ℂ] H :=
   ContinuousLinearMap.adjointConjugate
-    (star (timeDependentInteractionPropagator U hbar V lam 0 t))
+    (star (timeDependentInteractionPropagator U hbar V lam t))
     (heisenbergEvolution U t A)
 
 /-- The continuous linear map sending an ordinary observable `A` to its perturbed
@@ -82,7 +82,7 @@ interaction-picture representative `U_I† A_I U_I`. -/
 noncomputable def timeDependentPerturbedObservableMap
     (V : ℝ → (H →L[ℂ] H)) (lam t : ℝ) :
     (H →L[ℂ] H) →L[ℂ] (H →L[ℂ] H) :=
-  let W := timeDependentInteractionPropagator U hbar V lam 0 t
+  let W := timeDependentInteractionPropagator U hbar V lam t
   let U₀ : H →L[ℂ] H := U (Multiplicative.ofAdd t)
   ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H) (star W * star U₀) (U₀ * W)
 
@@ -147,7 +147,7 @@ theorem hasDerivAt_timeDependentPerturbedObservable_zero_of_bound
           timeDependentPropagatorFirstVariation U hbar V t)
       0 := by
   have hU : HasDerivAt
-      (fun lam : ℝ => timeDependentInteractionPropagator U hbar V lam 0 t)
+      (fun lam : ℝ => timeDependentInteractionPropagator U hbar V lam t)
       (timeDependentPropagatorFirstVariation U hbar V t)
       0 :=
     hasDerivAt_timeDependentInteractionPropagator_zero_of_bound U hbar hV ht
