@@ -106,7 +106,8 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_sum
     rw [orderedProduct_cons, C.operator_comp_orderedProduct_eq_operatorPeelSum]
     unfold P
     rw [Submodule.coe_sum]
-    simp only [operatorPeelSum, ScalarExchange.peelSum, one_pow, one_mul] <;> rfl
+    simp only [operatorPeelSum, ScalarExchange.peelSum, one_pow, one_mul]
+    rfl
   have hkms : E = C.kmsFactor (fun i => ε i - μ) β * R :=
     grandCanonicalGibbsExpectation_operator_comp_rotate ε β μ C (orderedProduct l) hs
       (by simpa only [orderedProduct_cons] using hhead) hRmem
