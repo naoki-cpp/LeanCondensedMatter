@@ -365,25 +365,19 @@ theorem orderedVertexEvaluation_eq_prod_components
 
 end
 
-/-- The component graph is isomorphic to the induced subgraph on its vertices.
-The vertex map is the canonical inclusion with its membership proof. -/
-noncomputable def restrictComponentVertexGraphIso (d : VertexDiagram Leg S) {B : Finset α}
-    (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) :
-    (d.restrictComponent hB).vertexGraph ≃g (d.vertexGraph.induce {u : ↥S | u.1 ∈ B}) := by
-  let h : B ⊆ S := d.vertexGraph.componentPartitionOn.le hB
-  let f : ↥B ≃ {u : ↥S // u.1 ∈ B} :=
-    (Equiv.subtypeSubtypeEquivSubtype (fun hv => h hv)).symm
-  exact d.2.vertexGraphRestrictAlongEquivIso
-    (s := {u : ↥S | u.1 ∈ B}) Sigma.fst Sigma.fst
-    (d.componentLeg_mem_iff hB) (d.includeLegEquiv h).symm f (fun _ => rfl)
-
 /-- Restriction to a connected-component block is connected. This applies
 also to an isolated zero-leg vertex. -/
 theorem restrictComponent_isConnected (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) :
     (d.restrictComponent hB).vertexGraph.Connected := by
+  let h : B ⊆ S := d.vertexGraph.componentPartitionOn.le hB
+  let f : ↥B ≃ {u : ↥S // u.1 ∈ B} :=
+    (Equiv.subtypeSubtypeEquivSubtype (fun hv => h hv)).symm
+  let iso := d.2.vertexGraphRestrictAlongEquivIso
+    (s := {u : ↥S | u.1 ∈ B}) Sigma.fst Sigma.fst
+    (d.componentLeg_mem_iff hB) (d.includeLegEquiv h).symm f (fun _ => rfl)
   obtain ⟨v, hv, hpart⟩ := d.vertexGraph.componentPartitionOn.part_surjOn hB
-  apply (d.restrictComponentVertexGraphIso hB).connected_iff.mpr
+  apply iso.connected_iff.mpr
   rw [← hpart]
   exact d.vertexGraph.connected_induce_componentBlockOn ⟨v, hv⟩
 
