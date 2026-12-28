@@ -71,6 +71,7 @@ theorem finiteConductivityTableValue_eq_subtractedLehmann
     (hhbar : 0 < hbar) (hη : 0 < η) :
     finiteConductivityTableValue volume hbar ω η table =
       (∑ mn : ι × ι,
+        if table.lehmann.energy mn.1 = table.lehmann.energy mn.2 then 0 else
         Complex.I * (hbar : ℂ) * table.lehmann.transitionNumerator mn.1 mn.2 /
           ((((table.lehmann.energy mn.1 - table.lehmann.energy mn.2 : ℝ) : ℂ)) *
             (((table.lehmann.energy mn.1 - table.lehmann.energy mn.2 : ℝ) : ℂ) +
@@ -78,7 +79,7 @@ theorem finiteConductivityTableValue_eq_subtractedLehmann
         (volume.volume : ℂ) +
       (table.lehmann.residueAt 0 /
           ((hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) +
-        (finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact)) *
+        (table.lehmann.regularStatic + table.contact)) *
         finiteVolumeConductivityNormalization volume ω η := by
   rw [finiteConductivityTableValue, finiteVolumeConductivityFromVectorPotential,
     sub_eq_iff_eq_add.mp (finiteLehmannTableResponse_sub_static hbar ω η table.lehmann hhbar hη),
@@ -86,38 +87,36 @@ theorem finiteConductivityTableValue_eq_subtractedLehmann
     finiteVolumeConductivityNormalization_cancel_factor volume ω η (Or.inr hη.ne')]
 
 /-- Real regular interband DC spectral coefficient, with the physical volume
-and current-vertex normalization. Equal-energy pairs contribute zero by
-totalized division; this definition alone does not assert a conductivity limit. -/
+and current-vertex normalization. Equal-energy pairs are excluded explicitly.
+This definition alone does not assert a conductivity limit. -/
 def finiteLehmannDCSpectralCoefficient
     {ι : Type*} [Fintype ι] (volume : PositiveVolume) (hbar : ℝ)
     (table : FiniteLehmannTable ι) : ℝ :=
-  hbar / volume.volume * ∑ mn : ι × ι,
+  hbar / volume.volume * ∑ mn : ι × ι, if table.energy mn.1 = table.energy mn.2 then 0 else
     (table.probability mn.1 - table.probability mn.2) *
       (table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1).im /
         (table.energy mn.1 - table.energy mn.2) ^ 2
 
-private theorem tendsto_regularLehmannPair_zero_rate (d hbar : ℝ) (N : ℂ) :
+private theorem tendsto_regularLehmannPair_zero_rate (d hbar : ℝ) (N : ℂ) (hz : d ≠ 0) :
     Tendsto (fun η : ℝ => N / ((d : ℂ) * ((d : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)))))
       (nhdsWithin 0 (Set.Ioi 0)) (nhds (N / (d : ℂ) ^ 2)) := by
-  by_cases hz : d = 0
-  · simp [hz]
-  · have hd : (d : ℂ) ≠ 0 := by exact_mod_cast hz
-    have hcontinuous : ContinuousAt
-        (fun η : ℝ => (d : ℂ) * ((d : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)))) 0 := by
-      fun_prop
-    have hden : (d : ℂ) * ((d : ℂ) + Complex.I * ((hbar : ℂ) * ((0 : ℝ) : ℂ))) ≠ 0 := by
-      simpa using mul_ne_zero hd hd
-    have hcN : ContinuousAt (fun _ : ℝ => N) 0 := continuousAt_const
-    have hc := hcN.div hcontinuous hden
-    change ContinuousAt (fun η : ℝ => N /
-      ((d : ℂ) * ((d : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))))) 0 at hc
-    simpa only [Complex.ofReal_zero, mul_zero, add_zero, pow_two] using
-      hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
+  have hd : (d : ℂ) ≠ 0 := by exact_mod_cast hz
+  have hcontinuous : ContinuousAt
+      (fun η : ℝ => (d : ℂ) * ((d : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)))) 0 := by
+    fun_prop
+  have hden : (d : ℂ) * ((d : ℂ) + Complex.I * ((hbar : ℂ) * ((0 : ℝ) : ℂ))) ≠ 0 := by
+    simpa using mul_ne_zero hd hd
+  have hcN : ContinuousAt (fun _ : ℝ => N) 0 := continuousAt_const
+  have hc := hcN.div hcontinuous hden
+  change ContinuousAt (fun η : ℝ => N /
+    ((d : ℂ) * ((d : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))))) 0 at hc
+  simpa only [Complex.ofReal_zero, mul_zero, add_zero, pow_two] using
+    hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
 
 private noncomputable def finiteConductivityTableRegularDC
     {ι : Type*} [Fintype ι] (volume : PositiveVolume) (hbar η : ℝ)
     (T : FiniteLehmannTable ι) : ℝ :=
-  ((∑ mn : ι × ι,
+  ((∑ mn : ι × ι, if T.energy mn.1 = T.energy mn.2 then 0 else
     Complex.I * (hbar : ℂ) * T.transitionNumerator mn.1 mn.2 /
       ((((T.energy mn.1 - T.energy mn.2 : ℝ) : ℂ)) *
         (((T.energy mn.1 - T.energy mn.2 : ℝ) : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))))) /
@@ -132,24 +131,31 @@ private theorem tendsto_finiteConductivityTableRegularDC
   unfold finiteLehmannDCSpectralCoefficient
   let d (mn : ι × ι) := T.energy mn.1 - T.energy mn.2
   let N (mn : ι × ι) := Complex.I * (hbar : ℂ) * T.transitionNumerator mn.1 mn.2
-  have hlim : Tendsto (fun η : ℝ => ∑ mn : ι × ι,
+  have hlim : Tendsto (fun η : ℝ => ∑ mn : ι × ι, if T.energy mn.1 = T.energy mn.2 then 0 else
       N mn / ((d mn : ℂ) * ((d mn : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)))))
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds (∑ mn, N mn / (d mn : ℂ) ^ 2)) := by
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (∑ mn : ι × ι, if T.energy mn.1 = T.energy mn.2 then 0 else N mn / (d mn : ℂ) ^ 2)) := by
     apply tendsto_finsetSum
     intro mn _
-    exact tendsto_regularLehmannPair_zero_rate (d mn) hbar (N mn)
+    by_cases he : T.energy mn.1 = T.energy mn.2
+    · simp only [ite_eq_left he]
+      exact tendsto_const_nhds
+    · simp only [ite_eq_right he]
+      exact tendsto_regularLehmannPair_zero_rate (d mn) hbar (N mn) (sub_ne_zero.mpr he)
   have hreal := Complex.continuous_re.continuousAt.tendsto.comp
     (hlim.div_const (volume.volume : ℂ))
   have heq :
-      ((∑ mn : ι × ι, N mn / (d mn : ℂ) ^ 2) / (volume.volume : ℂ)).re =
-        hbar / volume.volume * ∑ mn : ι × ι,
+      ((∑ mn : ι × ι, if T.energy mn.1 = T.energy mn.2 then 0 else N mn / (d mn : ℂ) ^ 2) / (volume.volume : ℂ)).re =
+        hbar / volume.volume * ∑ mn : ι × ι, if T.energy mn.1 = T.energy mn.2 then 0 else
           (T.probability mn.1 - T.probability mn.2) *
             (T.matrixA mn.1 mn.2 * T.matrixB mn.2 mn.1).im / d mn ^ 2 := by
     rw [Complex.div_ofReal_re]
-    change Complex.reCLM (∑ mn : ι × ι, N mn / (d mn : ℂ) ^ 2) / volume.volume = _
+    change Complex.reCLM (∑ mn : ι × ι, if T.energy mn.1 = T.energy mn.2 then 0 else N mn / (d mn : ℂ) ^ 2) / volume.volume = _
     rw [map_sum, Finset.sum_div, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro mn _
+    by_cases he : T.energy mn.1 = T.energy mn.2
+    · simp [he]
+    simp only [ite_eq_right he]
     rw [← Complex.ofReal_pow]
     change (N mn / ((d mn ^ 2 : ℝ) : ℂ)).re / volume.volume = _
     rw [Complex.div_ofReal_re]
@@ -165,10 +171,10 @@ private theorem finiteConductivityTableValue_re_zero_frequency
     (finiteConductivityTableValue volume hbar 0 η table).re =
       finiteConductivityTableRegularDC volume hbar η table.lehmann -
         ((table.lehmann.residueAt 0).im / (volume.volume * hbar)) / η ^ 2 -
-        (finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact).re / volume.volume / η := by
+        (table.lehmann.regularStatic + table.contact).re / volume.volume / η := by
   rw [finiteConductivityTableValue_eq_subtractedLehmann volume hbar 0 η table hhbar hη]
   let R := table.lehmann.residueAt 0
-  let C := finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact
+  let C := table.lehmann.regularStatic + table.contact
   have hs :
       (R / (Complex.I * ((hbar : ℂ) * (η : ℂ))) + C) *
           ((volume.volume : ℂ) * (-(η : ℂ)))⁻¹ =
@@ -187,7 +193,7 @@ private theorem finiteConductivityTableValue_re_zero_frequency
 
 /-- At fixed zero driving frequency a finite real DC limit exists exactly when the
 visible parts of the zero-gap and contact poles vanish. The divergent real terms are
-`−Im(R)/(Vℏη²)` and `−Re(χ(0,0)+C)/(Vη)`. Nonzero components invisible to this
+`−Im(R)/(Vℏη²)` and `−Re(χ_reg(0)+C)/(Vη)`. Nonzero components invisible to this
 projection need not cancel; no claim is made about the complex conductivity or another
 frequency/rate order. Compare the normalization and separation of the regular and singular
 parts in Benfatto et al., Eqs. (2.11)–(2.12). -/
@@ -197,14 +203,14 @@ theorem tendsto_finiteConductivityTableValue_re_zero_rate_iff
     Tendsto (fun η : ℝ => (finiteConductivityTableValue volume hbar 0 η table).re)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds result) ↔
       (table.lehmann.residueAt 0).im = 0 ∧
-        (finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact).re = 0 ∧
+        (table.lehmann.regularStatic + table.contact).re = 0 ∧
         result = finiteLehmannDCSpectralCoefficient volume hbar table.lehmann := by
   let l : Filter ℝ := nhdsWithin 0 (Set.Ioi 0)
   haveI : NeBot l := nhdsWithin_Ioi_neBot le_rfl
   let f := fun η : ℝ => (finiteConductivityTableValue volume hbar 0 η table).re
   let g := fun η : ℝ => finiteConductivityTableRegularDC volume hbar η table.lehmann
   let a := (table.lehmann.residueAt 0).im / (volume.volume * hbar)
-  let b := (finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact).re / volume.volume
+  let b := (table.lehmann.regularStatic + table.contact).re / volume.volume
   have hr := tendsto_finiteConductivityTableRegularDC volume hbar table.lehmann
   have hη0 : Tendsto (fun η : ℝ => η) l (nhds 0) := nhdsWithin_le_nhds
   have hη : ∀ᶠ η : ℝ in l, 0 < η := self_mem_nhdsWithin
@@ -256,7 +262,9 @@ theorem tendsto_finiteConductivityTableValue_re_zero_rate
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (finiteLehmannDCSpectralCoefficient volume hbar table.lehmann)) :=
   (tendsto_finiteConductivityTableValue_re_zero_rate_iff volume hbar table hhbar _).2
-    ⟨by rw [hresidue, Complex.zero_im], by rw [hcontact, Complex.zero_re], rfl⟩
+    ⟨by rw [hresidue, Complex.zero_im], by
+      rw [finiteLehmannTableResponse_eq_regularStatic hbar table.lehmann hhbar.ne' hresidue] at hcontact
+      rw [hcontact, Complex.zero_re], rfl⟩
 
 end
 end Transport

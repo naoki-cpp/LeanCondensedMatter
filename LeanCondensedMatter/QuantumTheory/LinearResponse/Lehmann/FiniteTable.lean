@@ -252,11 +252,27 @@ theorem hasDerivAt_finiteLehmannTableComplexEnergyResponse
       ((hasDerivAt_id' z).const_add ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ))
       (Finset.mem_filter.mp hm).2
 
+/-- Constant Laurent coefficient at zero, excluding the entire zero-gap sector. -/
+def FiniteLehmannTable.regularStatic {ι : Type*} [Fintype ι]
+    (table : FiniteLehmannTable ι) : ℂ :=
+  ∑ mn : ι × ι, if table.energy mn.1 = table.energy mn.2 then 0 else
+    table.transitionNumerator mn.1 mn.2 / ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)
+
+/-- With zero total residue the regular part gives the analytic response at zero. -/
+theorem finiteLehmannTableResponse_eq_regularStatic {ι : Type*} [Fintype ι]
+    (hbar : ℝ) (table : FiniteLehmannTable ι) (hhbar : hbar ≠ 0)
+    (h : table.residueAt 0 = 0) :
+    finiteLehmannTableResponse hbar 0 0 table = table.regularStatic := by
+  rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar,
+    finiteLehmannTableComplexEnergyResponse_eq_regular_part_of_residueAt_eq_zero table h]
+  simp only [FiniteLehmannTable.regularStatic, Finset.sum_filter, Complex.ofReal_zero,
+    mul_zero, add_zero, ne_eq, Complex.ofReal_eq_zero, sub_eq_zero, ite_not]
+
 /-- Exact static subtraction for any finite measured/source Lehmann table.
 For a source with time profile `exp ((η - iω)t)`, the factor `iω - η`
 is minus the source's time-derivative rate. Its coefficient comes only
 from transitions with a nonzero energy gap.
-The algebraic zero-rate evaluation omits the pole at zero energy. Its residue
+The regular part excludes the zero-energy pole. Its residue
 vanishes for Gibbs weights (Watzenböck et al., arXiv:2112.02903, Eqs. (9)–(11)),
 but need not vanish for an arbitrary diagonal ensemble. No DC limit is taken.
 -/
@@ -265,25 +281,25 @@ theorem finiteLehmannTableResponse_sub_static
     (hbar ω η : ℝ) (table : FiniteLehmannTable ι)
     (hhbar : 0 < hbar) (hη : 0 < η) :
     finiteLehmannTableResponse hbar ω η table -
-      finiteLehmannTableResponse hbar 0 0 table =
+      table.regularStatic =
       (-(η : ℂ) + Complex.I * (ω : ℂ)) *
-        (∑ mn : ι × ι,
+        (∑ mn : ι × ι, if table.energy mn.1 = table.energy mn.2 then 0 else
           Complex.I * (hbar : ℂ) * table.transitionNumerator mn.1 mn.2 /
             ((((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)) *
               (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) +
                 (hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))))) +
         table.residueAt 0 / ((hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) := by
-  rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar.ne',
-    finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar.ne']
-  unfold finiteLehmannTableComplexEnergyResponse
+  rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar.ne']
+  unfold finiteLehmannTableComplexEnergyResponse FiniteLehmannTable.regularStatic
   rw [← Finset.sum_sub_distrib, Finset.mul_sum, FiniteLehmannTable.residueAt]
   simp only [add_zero, Complex.ofReal_eq_zero, sub_eq_zero]
   rw [Finset.sum_filter, Finset.sum_div, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro mn _
   by_cases h : table.energy mn.1 = table.energy mn.2
-  · simp [h]
-  · rw [ite_eq_right h, zero_div, add_zero]
+  · simp only [ite_eq_left h, sub_zero, mul_zero, zero_add]
+    simp only [h, sub_self, Complex.ofReal_zero, zero_add]
+  · simp only [ite_eq_right h, zero_div, add_zero]
     let d : ℂ := ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)
     let z : ℂ := (hbar : ℂ) * ω + Complex.I * ((hbar : ℂ) * η)
     have hd : d ≠ 0 := by simpa [d, sub_eq_zero] using h
@@ -296,7 +312,7 @@ theorem finiteLehmannTableResponse_sub_static
       rw [add_mul, mul_mul_mul_comm Complex.I (ω : ℂ) Complex.I (hbar : ℂ),
         Complex.I_mul_I]
       ring
-    simp only [Complex.ofReal_zero, mul_zero, add_zero, add_assoc]
+    simp only [add_assoc]
     rw [div_sub_div _ _ hz hd, mul_comm (d + z) d, mul_comm (d + z),
       ← mul_sub, sub_add_cancel_left, hfactor]
     ring

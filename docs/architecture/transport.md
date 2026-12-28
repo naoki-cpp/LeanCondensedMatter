@@ -332,16 +332,16 @@ electric-field normalization, the other two terms are:
 
 - `R / [ℏ(ω + iη)]`, where `R` sums `(pₙ − pₘ) Aₘₙ Bₙₘ` over **all** equal-energy pairs.
   Equal occupations suffice for `R = 0`; cancellation across pairs also suffices.
-- `χ(0,0) + ⟨C⟩`, with the algebraic zero-rate evaluation, not an unsubtracted
+- `χ_reg(0) + ⟨C⟩`, where `regularStatic` sums only nonzero gaps. This is not a
   time integral. Vanishing of this residual requires an independent identity
   for the chosen coupling.
 
 At fixed zero driving frequency, [`tendsto_finiteConductivityTableValue_re_zero_rate_iff`](../../LeanCondensedMatter/Transport/FiniteConductivityTable.lean)
 characterizes the **real** `η → 0⁺` limit. After dividing by `−Vη`, the two real
-pole terms are `−Im(R)/(Vℏη²)` and `−Re(χ(0,0) + ⟨C⟩)/(Vη)`. The limit is finite
+pole terms are `−Im(R)/(Vℏη²)` and `−Re(χ_reg(0) + ⟨C⟩)/(Vη)`. The limit is finite
 exactly when those two numerators vanish. It then equals `finiteLehmannDCSpectralCoefficient`:
 `ℏ/V` times the sum of `(pₘ − pₙ) Im(Aₘₙ Bₙₘ)/(Eₘ − Eₙ)²`, with equal-energy terms
-omitted by totalized division. Vanishing of both *complex* residuals is sufficient
+excluded explicitly. Vanishing of both *complex* residuals is sufficient
 but not necessary for this real projection. For example, an arbitrary scalar table with
 zero transition weights and contact `i` has real conductivity zero but an imaginary
 `−1/(Vη)` pole; that example is not a Hermitian current contact. Neither a limit of
