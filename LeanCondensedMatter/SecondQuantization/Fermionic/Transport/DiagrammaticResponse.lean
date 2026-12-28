@@ -1,8 +1,8 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct
 import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs
@@ -57,7 +57,7 @@ def peierlsThermalResponse
   let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
   let C := oneParticleMixedDirectionalContact geometry hbar q K measured source
   let energy := fermionEnergy (fun k => ε k - μ)
-  let V := Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
+  let V := Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
   let lift (T : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :=
     Common.finiteContinuousOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate b (AlgebraicFock.dGamma (Site →₀ ℂ) T))
@@ -84,7 +84,7 @@ theorem peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode
     (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate b
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
+        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
     let channel := peierlsResponseChannel b geometry measured source K system.hbar q
@@ -126,7 +126,7 @@ theorem integral_peierlsThermalTrace_eq_channelResponse
     (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate b
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
+        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
     let channel := peierlsResponseChannel b geometry measured source K system.hbar q
@@ -164,7 +164,7 @@ theorem finiteTime_peierlsResponse_add_shiftedTail_eq_peierlsThermalResponse
     (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate b
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
+        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m)
     {T : ℝ} (hT : 0 ≤ T) :
@@ -216,7 +216,7 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
         creationAnnihilationSourceLabels (fun _ => 0) (fun p => d p.1 p.2)) := by
   intro J C a c d w
   let energy := fermionEnergy (fun k => ε k - μ)
-  let V := Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
+  let V := Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
   let A := Common.finiteContinuousOperatorAlgEquiv (occupationDgamma a)
   let B := Common.finiteContinuousOperatorAlgEquiv (occupationDgamma c)
   let D := Common.finiteContinuousOperatorAlgEquiv (occupationDgamma d)
@@ -784,7 +784,7 @@ theorem finiteWeightedSum_peierlsThermalResponse_eq_complexEnergyResponse_add_ze
     (hH : ∀ ω, (system ω).hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate (b ω)
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K ω - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg (g ω)))
+        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg (g ω)))
     (data : ∀ ω, EnergyEigenbasisLehmannData (system ω) ι)
     (hp : ∀ ω m, (data ω).probability m = eigenbasisGibbsProbability (data ω).energy β m) :
     let channel := fun ω => peierlsResponseChannel (b ω) geometry measured source (K ω) hbar q
@@ -820,7 +820,7 @@ theorem finiteWeightedSum_peierlsThermalResponse_eq_channelResponse
     (hH : ∀ ω, (system ω).hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate (b ω)
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K ω - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg (g ω)))
+        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg (g ω)))
     (data : ∀ ω, EnergyEigenbasisLehmannData (system ω) ι)
     (hp : ∀ ω m, (data ω).probability m = eigenbasisGibbsProbability (data ω).energy β m) :
     let channel := fun ω => peierlsResponseChannel (b ω) geometry measured source (K ω) hbar q

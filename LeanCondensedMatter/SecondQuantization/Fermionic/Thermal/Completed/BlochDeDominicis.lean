@@ -34,9 +34,9 @@ variable {Mode : Type*} [LinearOrder Mode]
 
 namespace CompletedThermalLadder
 
-private abbrev operator (C : Common.FieldLabel Mode) :
+private abbrev operator (C : Common.LadderLabel Mode) :
     CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode :=
-  Common.FieldLabel.ladderOperator C completedCreate completedAnnihilate
+  Common.LadderLabel.ladderOperator C completedCreate completedAnnihilate
 
 /-- Uniform completed free-Gibbs intertwining for a creation or annihilation operator.
 Compare Dereziński, §5.7, Theorem 18(1,3), with the Gibbs multiplier on each mode.
@@ -44,14 +44,14 @@ No bounded inverse of the one-particle Gibbs multiplier or full-Fock density is 
 theorem grandCanonicalGibbsDensityOperator_comp_operator
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (C : Common.FieldLabel Mode) :
+    (C : Common.LadderLabel Mode) :
     (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).op * operator C =
       C.kmsFactor (fun i => ε i - μ) β •
         (operator C *
           (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).op) := by
   let ξ : Mode → ℝ := fun i => ε i - μ
   change _ = C.kmsFactor ξ β • _
-  rw [Common.FieldLabel.kmsFactor, mul_comm β, ← neg_mul]
+  rw [Common.LadderLabel.kmsFactor, mul_comm β, ← neg_mul]
   apply eigenbasisGibbsDensityOperator_comp_eq_smul_comp_of_basis_shift
     (Common.completedHilbertBasis (Config := Occupation Mode))
     (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β (-C.energyShift ξ) hsum
@@ -78,30 +78,30 @@ theorem grandCanonicalGibbsDensityOperator_comp_operator
 /-- Uniform completed CAR: the anticommutator of any two thermal ladder operators is their scalar
 coefficient times the identity. -/
 theorem completedAnticomm_operator_operator
-    (C D : Common.FieldLabel Mode) :
+    (C D : Common.LadderLabel Mode) :
     ScalarExchange.qCommutator (-1 : ℂ) (operator C) (operator D) =
-      Common.FieldLabel.exchangeValue .fermion C D •
+      Common.LadderLabel.exchangeValue .fermion C D •
         ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := by
   simpa only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one] using!
     completedExchangeAlgebra.qCommutator_ladderOperator C D
 
 /-- Right-associated bounded product of completed thermal ladder operators. -/
-noncomputable def operatorProduct (l : List (Common.FieldLabel Mode)) :
+noncomputable def operatorProduct (l : List (Common.LadderLabel Mode)) :
     CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode :=
   (l.map operator).prod
 
 @[simp]
 theorem operatorProduct_nil :
-    operatorProduct ([] : List (Common.FieldLabel Mode)) = 1 := rfl
+    operatorProduct ([] : List (Common.LadderLabel Mode)) = 1 := rfl
 
 @[simp]
-theorem operatorProduct_cons (C : Common.FieldLabel Mode)
-    (t : List (Common.FieldLabel Mode)) :
+theorem operatorProduct_cons (C : Common.LadderLabel Mode)
+    (t : List (Common.LadderLabel Mode)) :
     operatorProduct (C :: t) = operator C * operatorProduct t := by
   simp only [operatorProduct, List.map_cons, List.prod_cons]
 
 /-- Products respect list concatenation. -/
-theorem operatorProduct_append (l₁ l₂ : List (Common.FieldLabel Mode)) :
+theorem operatorProduct_append (l₁ l₂ : List (Common.LadderLabel Mode)) :
     operatorProduct (l₁ ++ l₂) = operatorProduct l₁ * operatorProduct l₂ := by
   simp [operatorProduct, List.map_append, List.prod_append]
 
@@ -109,7 +109,7 @@ theorem operatorProduct_append (l₁ l₂ : List (Common.FieldLabel Mode)) :
 noncomputable def grandCanonicalGibbsExpectation
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (l : List (Common.FieldLabel Mode)) : ℂ :=
+    (l : List (Common.LadderLabel Mode)) : ℂ :=
   (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation (operatorProduct l)
 
 @[simp]
@@ -126,7 +126,7 @@ theorem grandCanonicalGibbsExpectation_nil
 theorem grandCanonicalGibbsExpectation_operator_comp
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (C : Common.FieldLabel Mode)
+    (C : Common.LadderLabel Mode)
     (A : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) :
     (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation (operator C * A) =
       C.kmsFactor (fun i => ε i - μ) β *
@@ -143,14 +143,14 @@ Compare Schönhammer, arXiv:1707.05111, (25)–(28), upper sign, where (27) has 
 theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_peel
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (C : Common.FieldLabel Mode) (l : List (Common.FieldLabel Mode)) (hodd : Odd l.length) :
+    (C : Common.LadderLabel Mode) (l : List (Common.LadderLabel Mode)) (hodd : Odd l.length) :
     grandCanonicalGibbsExpectation ε β μ hsum (C :: l) =
       (C.kmsFactor (fun i => ε i - μ) β / (C.kmsFactor (fun i => ε i - μ) β + 1)) *
         (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation
-          (ScalarExchange.peelSum operator (Common.FieldLabel.exchangeValue .fermion C) (-1 : ℂ) l) := by
+          (ScalarExchange.peelSum operator (Common.LadderLabel.exchangeValue .fermion C) (-1 : ℂ) l) := by
   have hpeel := congrArg
     (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation
-    (ScalarExchange.mul_prod_eq_peelSum operator (Common.FieldLabel.exchangeValue .fermion C)
+    (ScalarExchange.mul_prod_eq_peelSum operator (Common.LadderLabel.exchangeValue .fermion C)
       (-1 : ℂ) (operator C) l
       (fun D _ => sub_eq_iff_eq_add.mp (completedAnticomm_operator_operator C D)))
   simp only [map_add, map_smul, smul_eq_mul, hodd.neg_one_pow] at hpeel
@@ -163,11 +163,11 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_peel
     ScalarExchange.eq_ratio_mul_of_exchange_rotation hpeel hkms hden
 
 /-- The completed Gibbs two-point function is the common free contraction, including
-both orderings and the vanishing like-field contractions. -/
+both orderings and the vanishing like-operator contractions. -/
 theorem grandCanonicalGibbsExpectation_pair_eq_freeThermalPairValue
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (C D : Common.FieldLabel Mode) :
+    (C D : Common.LadderLabel Mode) :
     grandCanonicalGibbsExpectation ε β μ hsum [C, D] =
       Common.freeThermalPairValue .fermion (fun i => ε i - μ) β C D := by
   rw [grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_peel ε β μ hsum C [D] (by simp)]
@@ -175,7 +175,7 @@ theorem grandCanonicalGibbsExpectation_pair_eq_freeThermalPairValue
       ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := rfl
   simpa [ScalarExchange.peelSum, hone] using
     Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .fermion
-      (fun i => ε i - μ) β C D (by rw [Common.FieldLabel.kmsFactor_ne_zetaInt_iff]; simp)
+      (fun i => ε i - μ) β C D (by rw [Common.LadderLabel.kmsFactor_ne_zetaInt_iff]; simp)
 
 open Combinatorics
 
@@ -184,7 +184,7 @@ recursion data into the common pairing induction. -/
 theorem grandCanonicalGibbsExpectation_eq_sum_pairing
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (n : ℕ) (C : Fin (2 * n) → Common.FieldLabel Mode) :
+    (n : ℕ) (C : Fin (2 * n) → Common.LadderLabel Mode) :
     grandCanonicalGibbsExpectation ε β μ hsum (List.ofFn C) =
       ∑ pairing : Pairing n,
         pairing.weight Common.Statistics.fermion *
@@ -193,7 +193,7 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing
   let ξ := fun i => ε i - μ
   let R := Common.BlochDeDominicis.ExpectationPairingRecursion.ofIndexedPeel .fermion
     (grandCanonicalGibbsExpectation ε β μ hsum)
-    (Common.FieldLabel.exchangeValue .fermion)
+    (Common.LadderLabel.exchangeValue .fermion)
     (fun C => C.kmsFactor ξ β / (C.kmsFactor ξ β + 1))
     (grandCanonicalGibbsExpectation_nil ε β μ hsum)
     (fun C l hodd => by
@@ -210,7 +210,7 @@ an individual fixed-number state need not satisfy Wick's theorem. -/
 theorem hasSum_weightedCanonicalGibbsExpectation_eq_sum_pairing
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (n : ℕ) (C : Fin (2 * n) → Common.FieldLabel Mode) :
+    (n : ℕ) (C : Fin (2 * n) → Common.LadderLabel Mode) :
     HasSum (fun N : ℕ =>
       if hN : Nonempty (Common.ParticleNumberSector Mode (Occupation Mode) N) then
         letI : Nonempty (Common.ParticleNumberSector Mode (Occupation Mode) N) := hN

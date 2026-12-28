@@ -48,7 +48,7 @@ theorem peierlsThermalResponse_positiveMatsubara_highFrequency
     (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate b
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate
+        lam • Common.ladderInteractionOn Finset.univ create annihilate
           Common.NumberConservingVertexLabel.localLeg g))
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
@@ -218,9 +218,9 @@ theorem peierlsThermalResponse_eq_complexEnergyResponse_of_commute_sourcePositio
     (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate b
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
+        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
     (hV : Commute (Common.finiteHilbertOperatorAlgEquiv
-      (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
+      (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
       (AlgebraicFock.finiteHilbertDgamma b (SiteGeometry.directionalPosition geometry source)))
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
@@ -232,7 +232,7 @@ theorem peierlsThermalResponse_eq_complexEnergyResponse_of_commute_sourcePositio
   let d := AlgebraicFock.finiteHilbertDgamma b
   let X := d (SiteGeometry.directionalPosition geometry source)
   let V := Common.finiteHilbertOperatorAlgEquiv
-    (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
+    (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
   let channel := peierlsResponseChannel b geometry measured source K system.hbar q
   let T := finiteLehmannTableOfEigenbasis system data channel.measured channel.source
   have hfull : system.hamiltonian.1 = d (K - (μ : ℂ) • LinearMap.id) + lam • V := by

@@ -5,7 +5,7 @@ import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderLabel
 import Mathlib.Algebra.Algebra.Equiv
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 

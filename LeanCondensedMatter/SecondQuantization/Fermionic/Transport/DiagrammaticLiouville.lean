@@ -107,7 +107,7 @@ def peierlsCouplingHamiltonian (b : Module.Basis Mode ℂ (Site →₀ ℂ))
   Common.finiteHilbertOperatorAlgEquiv
     (AlgebraicFock.occupationConjugate b
       (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-    lam • Common.fieldInteractionOn Finset.univ create annihilate
+    lam • Common.ladderInteractionOn Finset.univ create annihilate
       Common.NumberConservingVertexLabel.localLeg g)
 
 /-- The single finite Peierls germ evaluated at the chosen complex energy.
@@ -273,7 +273,7 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse
     let H := fun s => peierlsCouplingHamiltonian (b s) (K s) μ (g s)
     let channel := fun s => peierlsResponseChannel (b s) geometry measured source (K s) hbar q
     let V := fun s => Common.finiteHilbertOperatorAlgEquiv
-      (Common.fieldInteractionOn Finset.univ create annihilate
+      (Common.ladderInteractionOn Finset.univ create annihilate
         Common.NumberConservingVertexLabel.localLeg (g s))
     ∃ p : Ω → FormalMultilinearSeries ℂ ℂ (Op →L[ℂ] ℂ),
       (∀ s, HasFPowerSeriesAt (fun t => Common.finiteComplexGibbsFunctional (H s t) β) (p s) 0) ∧

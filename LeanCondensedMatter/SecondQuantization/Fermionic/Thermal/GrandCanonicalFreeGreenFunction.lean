@@ -1,6 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContraction
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Order.LeftRightLim
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
@@ -11,7 +11,7 @@ set_option linter.style.header false
 # Free fermion Green function with grand-canonical weights and H evolution
 
 The grand-canonical finite-fermion Green function uses Gibbs weights of `H - μ N`
-while its imaginary-time fields evolve under the physical Hamiltonian `H`.
+while its imaginary-time operators evolve under the physical Hamiltonian `H`.
 Thus `G₀ᴴ` differs from the antiperiodic Matsubara propagator `G₀ᴷ` generated
 by `K = H - μ N`: `G₀ᴴ(Δτ) = exp(-μ Δτ) G₀ᴷ(Δτ)`. See Sasagawa and Tanaka,
 arXiv:1105.1423, Eqs. (14)–(15), (25), with the overall minus sign below.
@@ -28,7 +28,7 @@ noncomputable def grandCanonicalFreeGreenFunction (ε : Mode → ℝ) (β μ : �
     (i j : Mode) (τ τ' : ℝ) : ℂ :=
   - Common.finiteGibbsExpectation
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
-      (symmetricTimeOrderedExternalFields ε (.annihilation i) (.creation j) τ τ')
+      (symmetricTimeOrderedInsertions ε (.annihilation i) (.creation j) τ τ')
 
 /-- The free propagator in the H-picture is δᵢⱼ exp(−εᵢ Δτ) [fᵢ − θ(Δτ)]. -/
 theorem grandCanonicalFreeGreenFunction_eq
@@ -45,8 +45,8 @@ theorem grandCanonicalFreeGreenFunction_eq
     congr 1
     push_cast
     ring
-  rw [grandCanonicalFreeGreenFunction, symmetricTimeOrderedExternalFields,
-    timedFieldOperator_eq_smul, timedFieldOperator_eq_smul, hphase]
+  rw [grandCanonicalFreeGreenFunction, symmetricTimeOrderedInsertions,
+    evolvedLadderOperator_eq_smul, evolvedLadderOperator_eq_smul, hphase]
   rcases lt_trichotomy τ τ' with h | rfl | h <;> first
   | rw [Common.symmetricTimeOrderedProduct_of_lt _ _ _ h, ite_eq_right h.not_gt, ite_eq_left h]
   | rw [Common.symmetricTimeOrderedProduct_of_gt _ _ _ h, ite_eq_left h]
@@ -54,7 +54,7 @@ theorem grandCanonicalFreeGreenFunction_eq
   all_goals
     simp only [Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul, map_smul,
       map_add, smul_eq_mul, grandCanonicalFiniteGibbsExpectation_pair, Common.freeThermalPairValue,
-      Common.FieldLabel.energyShift, mul_neg, Complex.ofReal_mul, Complex.ofReal_neg,
+      Common.LadderLabel.energyShift, mul_neg, Complex.ofReal_mul, Complex.ofReal_neg,
       Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one]
     by_cases hij : i = j
     · subst j

@@ -1,10 +1,10 @@
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedFields
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedInsertions
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContraction
 import Mathlib.Data.Fintype.Perm
 
 set_option linter.style.header false
@@ -30,7 +30,7 @@ section FixedTime
 
 /-- Fermionic external-insertion diagrams with ordered interaction slots of width `2 * r`. -/
 abbrev WickDiagram (Mode : Type*) (r E n : ℕ) : Type _ :=
-  VertexDiagram.EvenBlocks r (Common.FieldLabel Mode) (Common.NumberConservingVertexLabel Mode r)
+  VertexDiagram.EvenBlocks r (Common.LadderLabel Mode) (Common.NumberConservingVertexLabel Mode r)
     E n (Finset.univ : Finset (Fin n))
 
 variable {Mode : Type*} [LinearOrder Mode]
@@ -39,16 +39,16 @@ variable {Mode : Type*} [LinearOrder Mode]
 noncomputable def timeOrderedPairValue
     [Fintype Mode] {r E n : ℕ}
     (ε : Mode → ℝ) (β : ℝ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → Common.NumberConservingVertexLabel Mode r) (σ : Fin n → ℝ)
     (a b : Fin (2 * (r * n + E))) : ℂ :=
-  grandCanonicalTimedFieldPairContraction ε β 0
-    (timeOrderedFields externalLabel externalTime q σ a)
-    (timeOrderedFields externalLabel externalTime q σ b)
+  grandCanonicalContraction ε β 0
+    (timeOrderedInsertions externalLabel externalTime q σ a)
+    (timeOrderedInsertions externalLabel externalTime q σ b)
 
 /-- The actual finite-mode free-Gibbs contraction is invariant under the induced
-relabeling of atomic legs, with both times and field labels pulled back along the
+relabeling of atomic legs, with both times and ladder labels pulled back along the
 same slot maps. The endpoints retain the order `a, b`; reversing an *ambient
 normalized pair* is a separate issue when transporting fermionic signs. -/
 theorem timeOrderedPairValue_map
@@ -56,7 +56,7 @@ theorem timeOrderedPairValue_map
     (ε : Mode → ℝ) (β : ℝ)
     (fExternal : Fin (2 * E₁) → Fin (2 * E₂))
     (fInteraction : Fin m → Fin n)
-    (externalLabel : Fin (2 * E₂) → Common.FieldLabel Mode)
+    (externalLabel : Fin (2 * E₂) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E₂) → ℝ)
     (q : Fin n → Common.NumberConservingVertexLabel Mode r) (σ : Fin n → ℝ)
     (a b : Fin (2 * (r * m + E₁))) :
@@ -72,8 +72,8 @@ theorem timeOrderedPairValue_map
         (externalLabel ∘ fExternal) (externalTime ∘ fExternal)
         (q ∘ fInteraction) (σ ∘ fInteraction) a b := by
   dsimp only
-  simp only [timeOrderedPairValue, timeOrderedFields, timeOrderedLegPosition,
-    Equiv.apply_symm_apply, timedLegField_map]
+  simp only [timeOrderedPairValue, timeOrderedInsertions, timeOrderedLegPosition,
+    Equiv.apply_symm_apply, legInsertion_map]
 
 variable [Fintype Mode]
 
@@ -137,9 +137,9 @@ theorem WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective
     d.slotCongr_pairingInMixedOrder_eq_of_injective e externalTime σ hσ]
   apply congrArg (sourceOrderSign externalTime * d.vertexWeight g * ·)
   apply congrArg ((d.pairingInMixedOrder externalTime σ).evaluation _)
-  exact congrArg (fun fields : Fin (2 * (r * n + E)) → TimedField Mode =>
-      fun a b => grandCanonicalTimedFieldPairContraction ε β 0 (fields a) (fields b))
-    (timeOrderedFields_perm_slots
+  exact congrArg (fun fields : Fin (2 * (r * n + E)) → ℝ × Common.LadderLabel Mode =>
+      fun a b => grandCanonicalContraction ε β 0 (fields a) (fields b))
+    (timeOrderedInsertions_perm_slots
       d.externalLabel externalTime d.vertexLabelSequence σ hσ
       ((Equiv.subtypeUnivEquiv (fun v : Fin n => Finset.mem_univ v)).permCongr e))
 
@@ -158,11 +158,11 @@ theorem WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude
     d.vertexWeight (fun q => (-1 : ℂ) * g q)
   let fields (order : Fin (2 * (r * n + E)) ≃ Fin (2 * E) ⊕ (Fin n × Fin (2 * r)))
       (σ : Fin n → ℝ) (a : Fin (2 * (r * n + E))) :=
-    timedLegField d.externalLabel externalTime d.vertexLabelSequence σ (order a)
+    legInsertion d.externalLabel externalTime d.vertexLabelSequence σ (order a)
   apply intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature
     (signature := timeOrderedLegEquiv (r := r) externalTime)
     (branch := fun order σ => factor * (pairing order).evaluation ((pairing order).weight .fermion)
-      (fun a b => grandCanonicalTimedFieldPairContraction ε β 0 (fields order σ a) (fields order σ b)))
+      (fun a b => grandCanonicalContraction ε β 0 (fields order σ a) (fields order σ b)))
   · intro order
     refine intervalIntegral.measurableSet_preimage_of_finite_comparisons
       (fun σ (a : Fin (2 * E) ⊕ Fin n) => Sum.elim externalTime σ a) ?_
@@ -174,18 +174,18 @@ theorem WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude
   · intro order
     refine continuous_const.mul ?_
     have htime (a : Fin (2 * (r * n + E))) :
-        Continuous (fun σ : Fin n → ℝ => (fields order σ a).time) := by
+        Continuous (fun σ : Fin n → ℝ => (fields order σ a).1) := by
       dsimp only [fields]
       cases h : order a with
       | inl _ => exact continuous_const
       | inr leg => exact continuous_apply leg.1
     have hfield (a : Fin (2 * (r * n + E))) (σ : Fin n → ℝ) :
-        (⟨(fields order σ a).time, (fields order 0 a).label⟩ : TimedField Mode) = fields order σ a := by
+        (⟨(fields order σ a).1, (fields order 0 a).2⟩ : ℝ × Common.LadderLabel Mode) = fields order σ a := by
       dsimp only [fields]
       cases order a <;> rfl
-    simpa only [hfield] using continuous_grandCanonicalTimedFieldPairingEvaluation
+    simpa only [hfield] using continuous_grandCanonicalPairingEvaluation
       (X := Fin n → ℝ) (α := Fin (2 * (r * n + E))) ε β 0 (pairing order) ((pairing order).weight .fermion)
-      (fun a => (fields order 0 a).label) (fun a σ => (fields order σ a).time) htime
+      (fun a => (fields order 0 a).2) (fun a σ => (fields order σ a).1) htime
   · intro σ
     unfold WickDiagram.dysonFixedTimeAmplitude WickDiagram.fixedTimeAmplitude
     rfl
@@ -255,7 +255,7 @@ theorem sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
     (hrelabel : ∀ e d, diagram (relabel e d) = slotCongrEquiv e (diagram d))
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * K) → Common.FieldLabel Mode)
+    (labels : Fin (2 * K) → Common.LadderLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     (∑ d : D, if (diagram d).externalLabel = labels then
         ∑ order, (diagram d).orderedDysonAmplitude ε β g times order

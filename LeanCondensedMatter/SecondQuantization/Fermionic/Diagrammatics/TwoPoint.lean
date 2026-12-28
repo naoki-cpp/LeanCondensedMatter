@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients
@@ -14,7 +14,7 @@ set_option linter.style.header false
 
 Vacuum normalization leaves connected two-point diagrams. The one-particle
 irreducible restriction retains the two external propagators and is not a
-self-energy. The physical external fields retain their chemical-potential factor.
+self-energy. The physical operator insertions retain their chemical-potential factor.
 -/
 
 namespace SecondQuantization
@@ -35,7 +35,7 @@ noncomputable def twoPointDysonCoefficient {n : ℕ}
   sourceVertexDysonCoefficient (E := 1) ε β μ g
     (twoPointExternalLabels i j) (twoPointExternalTimes τ τ') n
 
-/-- The connected two-point coefficient, including the physical external-field factor. -/
+/-- The connected two-point coefficient, including the physical external insertion factor. -/
 noncomputable def connectedTwoPointDysonCoefficient (ε : Mode → ℝ) (β μ : ℝ)
     (g : NumberConservingVertexLabel Mode r → ℂ) (i j : Mode) (τ τ' : ℝ) (n : ℕ) : ℂ :=
   twoPointChemicalPotentialFactor μ τ τ' *
@@ -62,10 +62,10 @@ theorem twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonP
     twoPointDysonSeries ε β μ g i j τ τ' =
       connectedTwoPointDysonSeries ε β μ g i j τ τ' *
         PowerSeries.normalizeByConstantCoeff
-          (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)) := by
+          (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)) := by
   unfold twoPointDysonSeries connectedTwoPointDysonSeries
   rw [sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
-      ε β μ hβ, externalFieldFamilyChemicalPotentialFactor_twoPoint,
+      ε β μ hβ, insertionChemicalPotentialFactor_twoPoint,
     vacuumFreeSourceDysonSeries_eq_connected_two]
 
 /-- Coefficientwise two-point linked-cluster identity. -/
@@ -78,7 +78,7 @@ theorem twoPointDysonCoefficient_eq_sum_connectedTwoPointDysonCoefficient_mul_no
           PowerSeries.coeff (n - m)
             (PowerSeries.normalizeByConstantCoeff
               (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ))
-                β (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))) := by
+                β (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))) := by
   have h := congrArg (PowerSeries.coeff n)
     (twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries
       ε β μ hβ g i j τ τ')
@@ -102,7 +102,7 @@ theorem connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant
     connectedTwoPointDysonSeries,
     (grandCanonicalExternalSubsetSeries_univ (by decide : 0 < 1) ε β μ g
       (twoPointExternalLabels i j) (twoPointExternalTimes τ τ')).2,
-    externalFieldFamilyChemicalPotentialFactor_twoPoint]
+    insertionChemicalPotentialFactor_twoPoint]
 
 private theorem oneParticleIrreducible_selector_iff_preconnected_of_unique_internal
     {Leg External Internal : Type*} [Nonempty Internal] [Subsingleton Internal] (P : PairingOn Leg)

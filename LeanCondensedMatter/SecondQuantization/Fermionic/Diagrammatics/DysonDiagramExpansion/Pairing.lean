@@ -1,12 +1,12 @@
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContraction
 
 set_option linter.style.header false
 
@@ -26,27 +26,27 @@ open Common
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-/-- The field-vertex Dyson coefficient expansion against a finite Gibbs expectation with arbitrary
+/-- The interaction-vertex Dyson coefficient expansion against a finite Gibbs expectation with arbitrary
 configuration energy. Dyson evolution continues to use the physical `fermionEnergy ε`;
 the Gibbs energy is an independent input, permitting explicit-μ specializations. -/
-theorem finiteGibbsExpectation_dysonCoeff_fieldInteraction
+theorem finiteGibbsExpectation_dysonCoeff_ladderInteraction
     {Label : Type*} [Fintype Label] {width : Label → ℕ}
-    (legs : ∀ q : Label, Fin (width q) → Common.FieldLabel Mode)
+    (legs : ∀ q : Label, Fin (width q) → Common.LadderLabel Mode)
     (ε : Mode → ℝ) (energy : Occupation Mode → ℝ) (β : ℝ)
     (g : Label → ℂ) :
     ∀ (n : ℕ) (t : ℝ),
       Common.finiteGibbsExpectation energy β
-          (Common.dysonCoeff (fermionEnergy ε) (Common.fieldInteractionOn Finset.univ create annihilate legs g) n t) =
+          (Common.dysonCoeff (fermionEnergy ε) (Common.ladderInteractionOn Finset.univ create annihilate legs g) n t) =
         (-1 : ℂ) ^ n * ∑ q : Fin n → Label,
           (∏ i, g (q i)) * intervalIntegral.orderedSimplexIntegral n t
             (fun τ => Common.finiteGibbsExpectation energy β
               (Common.sequenceInteractionPicture (fermionEnergy ε)
                 (fun v => Common.ladderProduct create annihilate (List.ofFn (legs v))) q τ)) := by
   intro n t
-  have hevolve (τ : ℝ) (a : Label) := Common.heisenbergEvolve_fieldProduct
+  have hevolve (τ : ℝ) (a : Label) := Common.heisenbergEvolve_ladderProduct
     (Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ε)) τ) ε create annihilate legs a τ
     (imaginaryTimeEvolve_create ε τ) (imaginaryTimeEvolve_annihilate ε τ)
-  unfold Common.fieldInteractionOn
+  unfold Common.ladderInteractionOn
   rw [Common.dysonCoeff_sum_smul_eq_sum_sequences _ _ _ _
     (Common.continuous_vertexTimeFactor ε legs) hevolve, map_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun q _ => ?_
@@ -62,7 +62,7 @@ theorem finiteGibbsExpectation_dysonCoeff_fieldInteraction
 leg coordinates. Only the total number of legs needs to be even for this pointwise identity. -/
 theorem finiteGibbsExpectation_sequenceInteractionPicture_eq_sum_pairingOn
     {Label : Type*} {width : Label → ℕ}
-    (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
+    (legs : ∀ q, Fin (width q) → Common.LadderLabel Mode)
     (ε : Mode → ℝ) (β μ : ℝ) {n m : ℕ} (q : Fin n → Label)
     (e : Fin (2 * m) ≃o Lex (Σ i : Fin n, Fin (width (q i))))
     (τ : Fin n → ℝ) :
@@ -71,52 +71,52 @@ theorem finiteGibbsExpectation_sequenceInteractionPicture_eq_sum_pairingOn
         (fun v => Common.ladderProduct create annihilate (List.ofFn (legs v))) q τ) =
       ∑ p : PairingOn (Lex (Σ i : Fin n, Fin (width (q i)))),
         p.evaluation (p.weight .fermion)
-          (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
+          (fun a b => grandCanonicalContraction ε β μ
             ⟨τ (ofLex a).1, legs (q (ofLex a).1) (ofLex a).2⟩
             ⟨τ (ofLex b).1, legs (q (ofLex b).1) (ofLex b).2⟩) := by
-  let fields : Lex (Σ i : Fin n, Fin (width (q i))) → TimedField Mode :=
+  let fields : Lex (Σ i : Fin n, Fin (width (q i))) → ℝ × Common.LadderLabel Mode :=
     fun p => ⟨τ (ofLex p).1, legs (q (ofLex p).1) (ofLex p).2⟩
   have hprod :
-      (List.ofFn (fun p => timedFieldOperator ε (fields (e.toEquiv p)))).prod =
+      (List.ofFn (fun p => evolvedLadderOperator ε (fields (e.toEquiv p)))).prod =
         Common.sequenceInteractionPicture (fermionEnergy ε)
           (fun v => Common.ladderProduct create annihilate (List.ofFn (legs v))) q τ := by
     calc
       _ = (List.ofFn fun i : Fin n =>
           (List.ofFn fun l : Fin (width (q i)) =>
-            timedFieldOperator ε ⟨τ i, legs (q i) l⟩).prod).prod :=
+            evolvedLadderOperator ε ⟨τ i, legs (q i) l⟩).prod).prod :=
         FiniteIndex.prod_ofFn_dependentBlockOrderIso e
-          (fun i l => timedFieldOperator ε ⟨τ i, legs (q i) l⟩)
+          (fun i l => evolvedLadderOperator ε ⟨τ i, legs (q i) l⟩)
       _ = _ := by
         unfold Common.sequenceInteractionPicture Common.interactionPicture
         apply congrArg List.prod
         apply congrArg List.ofFn
         funext i
-        simp only [timedFieldOperator, imaginaryTimeEvolve,
+        simp only [evolvedLadderOperator, imaginaryTimeEvolve,
           Common.ladderProduct,
           map_list_prod, List.map_ofFn, Function.comp_def]
   rw [← hprod]
-  exact grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn ε β μ e fields
+  exact grandCanonicalGibbsExpectation_prod_evolvedLadderOperator_eq_sum_pairingOn ε β μ e fields
 
 /-! ## Integrating the dependent pairing sum over the ordered simplex -/
 
-/-- The field-interaction Dyson coefficient is a sum over dependent ordered Wick data.
+/-- The operator-interaction Dyson coefficient is a sum over dependent ordered Wick data.
 Physical evolution uses ε; the Gibbs weight uses ε - μ. -/
-theorem finiteGibbsExpectation_dysonCoeff_fieldInteraction_eq_sum_pairing_explicitMu
+theorem finiteGibbsExpectation_dysonCoeff_ladderInteraction_eq_sum_pairing_explicitMu
     {Label : Type*} [Fintype Label] {width : Label → ℕ}
     (heven : ∀ a, 2 ∣ width a)
-    (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode) (ε : Mode → ℝ) (β μ : ℝ)
+    (legs : ∀ q, Fin (width q) → Common.LadderLabel Mode) (ε : Mode → ℝ) (β μ : ℝ)
     (g : Label → ℂ) (n : ℕ) :
     Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-      (Common.dysonCoeff (fermionEnergy ε) (Common.fieldInteractionOn Finset.univ create annihilate legs g) n β) =
+      (Common.dysonCoeff (fermionEnergy ε) (Common.ladderInteractionOn Finset.univ create annihilate legs g) n β) =
       ∑ x : (Σ q : Fin n → Label, PairingOn (Lex (Σ i : Fin n, Fin (width (q i))))),
         (-1 : ℂ) ^ n * (∏ i, g (x.1 i)) *
           intervalIntegral.orderedSimplexIntegral n β
             (fun τ => x.2.evaluation (x.2.weight .fermion)
-              (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
+              (fun a b => grandCanonicalContraction ε β μ
                 ⟨τ (ofLex a).1, legs (x.1 (ofLex a).1) (ofLex a).2⟩
                 ⟨τ (ofLex b).1, legs (x.1 (ofLex b).1) (ofLex b).2⟩)) := by
   classical
-  rw [finiteGibbsExpectation_dysonCoeff_fieldInteraction
+  rw [finiteGibbsExpectation_dysonCoeff_ladderInteraction
     legs ε (fermionEnergy (fun i => ε i - μ)) β g n β, Fintype.sum_sigma, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro q _
@@ -131,7 +131,7 @@ theorem finiteGibbsExpectation_dysonCoeff_fieldInteraction_eq_sum_pairing_explic
     (finiteGibbsExpectation_sequenceInteractionPicture_eq_sum_pairingOn legs ε β μ q e),
     intervalIntegral.orderedSimplexIntegral_finsetSum _ n β _]
   intro p _
-  exact continuous_grandCanonicalTimedFieldPairingEvaluation
+  exact continuous_grandCanonicalPairingEvaluation
     (X := Fin n → ℝ) (α := I) ε β μ p (p.weight .fermion)
     (fun a => legs (q (ofLex a).1) (ofLex a).2)
     (fun a τ => τ (ofLex a).1) (fun a => continuous_apply (ofLex a).1)
