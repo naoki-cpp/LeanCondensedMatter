@@ -4489,7 +4489,7 @@
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.HarmonicOrbital",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.LieRepresentation"
       ],
-      "externalImportCount": 10
+      "externalImportCount": 12
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.DOrbital",
@@ -5337,7 +5337,7 @@
         "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Liouville"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table",
@@ -8268,6 +8268,7 @@
       "name": "LeanCondensedMatter.Transport.Topology",
       "sourceFile": "LeanCondensedMatter/Transport/Topology.lean",
       "imports": [
+        "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
         "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
