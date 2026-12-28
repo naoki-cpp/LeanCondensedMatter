@@ -565,7 +565,7 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
     (d.1.1.vertexGraph.componentPartsEquivAlong Sum.inl d.1.2).trans
       (Equiv.subtypeEquivRight (fun _ => by rw [d.2]))
   let zOf (d : P) := e fun i => reindex d
-    (d.1.1.vertexGraph.componentPart (.inr ⟨i, Finset.mem_univ i⟩))
+    (d.1.1.vertexGraph.connectedComponentMk (.inr ⟨i, Finset.mem_univ i⟩)).toPart
   let layout (z : Σ size : π.parts → ℕ, FamilySlotShuffleTo size N)
       (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S) :=
     d.vertexGraph.componentPartition = Finpartition.fibers (externalBlockOwner π (fun v : ↥S => z.2.owner v.1))
@@ -573,9 +573,10 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
     unfold zOf layout
     rw [← e.eq_symm_apply, funext_iff, componentPartition_eq_externalBlockOwner_fibers_iff]
     have project (v : ↥S) :
-        (reindex d (d.1.1.vertexGraph.componentPart (.inr v))).val =
+        (reindex d (d.1.1.vertexGraph.connectedComponentMk (.inr v)).toPart).val =
           (d.1.1.vertexGraph.componentPartition.part (.inr v)).toLeft :=
-      componentPartsEquivAlong_inl d.1.1.vertexGraph d.1.2 (d.1.1.vertexGraph.componentPart (.inr v))
+      componentPartsEquivAlong_inl d.1.1.vertexGraph d.1.2
+        (d.1.1.vertexGraph.connectedComponentMk (.inr v)).toPart
     exact ⟨fun h => ⟨d.2, fun v => (project v).symm.trans (congrArg Subtype.val (h v.1))⟩,
       fun h i => Subtype.ext ((project ⟨i, Finset.mem_univ i⟩).trans (h.2 _))⟩
   let fiberEquiv (z) : {d : P // zOf d = z} ≃ Subtype (layout z) :=
