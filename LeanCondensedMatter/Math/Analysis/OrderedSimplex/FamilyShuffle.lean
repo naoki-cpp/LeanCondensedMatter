@@ -111,7 +111,7 @@ private theorem FamilySlotShuffle.sum_integral_eq_prod_fin :
       have htail : ∀ i, MeasurableLocallyBounded (tailIntegrand i) := fun i => hlocal i.succ
       rw [← Equiv.sum_comp (FamilySlotShuffle.consEquiv size), Fintype.sum_prod_type_right,
         Fin.prod_univ_succ, ← FamilySlotShuffle.sum_integral_eq_prod_fin
-          k (Fin.tail size) β tailIntegrand htail, Finset.mul_sum]
+          k (fun i => size i.succ) β tailIntegrand htail, Finset.mul_sum]
       refine Finset.sum_congr rfl fun tail _ => ?_
       refine Eq.trans ?_
         (SlotShuffle.sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
