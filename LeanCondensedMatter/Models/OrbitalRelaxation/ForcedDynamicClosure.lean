@@ -107,13 +107,14 @@ its quasistationary polarization estimate to the forced projected trajectory.
 The extra terms account for the actual weighted initial mismatch and
 the residual accumulated over the finite observation window. -/
 theorem polarization_error_le_of_forced_continuousZonalDynamics
-    (W P Q p q f g : ℝ → ℝ) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) {C T t : ℝ}
+    (W P Q p q f g : ℝ → ℝ) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ] {C T t : ℝ}
     (hint : IntervalIntegrable W volume (-1) 1)
     (hn : ∀ μ ∈ Set.Ioo (-1 : ℝ) 1, 0 ≤ W μ)
     (hs : 0 < volume (Function.support W ∩ Set.Ioo (-1 : ℝ) 1))
     (ht0 : 0 ≤ t) (htT : t ≤ T) :
     let A := orbitalRate axis ℏ 1 c₁ c₂ r
     let d := continuousDegreeTwoRate W
+    let _hd : 0 < d := (continuousRates_pos_and_degreeTwoRate_lt W hint hn hs).2.1
     let Γ := orbitalRate axis ℏ d⁻¹ c₁ c₂ r
     0 < A →
     (∀ s ∈ Set.Icc 0 T, HasDerivAt P (-A * Q s + f s) s) →
@@ -125,8 +126,7 @@ theorem polarization_error_le_of_forced_continuousZonalDynamics
     |P t - p 0 * Real.exp (-(Γ * t))| ≤
       Real.sqrt ((P 0 - p 0) ^ 2 + A * (Q 0 - q 0) ^ 2) + C * t +
         Real.sqrt (A * (p 0 ^ 2 + A * q 0 ^ 2)) / d * (1 - Real.exp (-(Γ * t))) := by
-  intro A d Γ hA hP hQ hp hq hfg hinit
-  have hd : 0 < d := (continuousRates_pos_and_angularRateRatio_mem_Ioo W hint hn hs).2.1
+  intro A d hd Γ hA hP hQ hp hq hfg hinit
   have htrack := twoMode_amplitudeError_le_of_residual P Q p q f g hA hd.le ht0 htT hP hQ
     (fun s hs' => hp s hs'.1) (fun s hs' => hq s hs'.1) hfg
   have habs : |P t - p t| ≤ Real.sqrt ((P t - p t) ^ 2 + A * (Q t - q t) ^ 2) :=

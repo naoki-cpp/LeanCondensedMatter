@@ -375,7 +375,7 @@ momentum integration. This reduces any weighted K1 moment to K0/K2 moments
 with one additional radial power, without division by the Fourier argument,
 a regulator limit, or any assumption on the weight. -/
 theorem integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second
-    (hbar pMax radius : ℝ) (f : ℝ → ℂ) :
+    (hbar pMax radius : ℝ) [_hbar_ne : NeZero hbar] (f : ℝ → ℂ) :
     2 * (∫ p in (0 : ℝ)..pMax,
       (p : ℂ) *
         (polarFourierAngularKernel 1 (p * radius / hbar) * f p)) =

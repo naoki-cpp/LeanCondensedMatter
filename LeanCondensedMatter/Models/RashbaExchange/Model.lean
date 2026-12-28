@@ -39,6 +39,8 @@ structure HamiltonianParameters where
   rashbaVelocity : ℝ
   /-- Exchange splitting multiplying σ_z. -/
   exchangeSplitting : ℝ
+  /-- The parabolic term permits either curvature sign but requires finite inverse mass. -/
+  effectiveMass_ne_zero : effectiveMass ≠ 0
 
 /-- Scalar parabolic kinetic energy. -/
 def kineticEnergy (params : HamiltonianParameters) (px py : ℝ) : ℝ :=

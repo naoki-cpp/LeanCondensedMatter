@@ -191,6 +191,9 @@ private theorem castSizeNe {K : Type*} [Field K] [CharZero K] (n : ℕ) [NeZero 
 private theorem positiveMemberNe {x : ℝ} (h : x ∈ Set.Ioi (0 : ℝ)) : x ≠ 0 :=
   (show 0 < x from h).ne'
 
+private theorem puncturedMemberNe {K : Type*} [Zero K] {x : K}
+    (h : x ∈ ({0} : Set K)ᶜ) : x ≠ 0 := h
+
 private theorem realCastNe {x : ℝ} (h : x ≠ 0) : (x : ℂ) ≠ 0 :=
   Complex.ofReal_ne_zero.mpr h
 
@@ -225,6 +228,9 @@ private theorem weightedSqSumGap {x y c : ℝ} (h : |y| < x) (hc : 0 ≤ c) :
 private theorem absLtNe {x y : ℝ} (h : |y| < x) : x ≠ 0 :=
   ((abs_nonneg y).trans_lt h).ne'
 
+private theorem exceedsNonneg {x y : ℝ} (h : ¬ x ≤ y) (hy : 0 ≤ y) : x ≠ 0 :=
+  (hy.trans_lt (lt_of_not_ge h)).ne'
+
 private theorem weightedSqSumLeft {x y c : ℝ} (hx : x ≠ 0) (hc : 0 ≤ c) :
     x ^ 2 + c * y ^ 2 ≠ 0 := by
   positivity
@@ -237,6 +243,10 @@ private theorem complexSqSumRight {x y : ℝ} (hy : y ≠ 0) :
     (x : ℂ) ^ 2 + (y : ℂ) ^ 2 ≠ 0 := by
   exact_mod_cast sqSumRight (x := x) hy
 
+private theorem complexProductWidthNe {x a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    (x : ℂ) ^ 2 + ((a : ℂ) * (b : ℂ)) ^ 2 ≠ 0 := by
+  simpa only [Complex.ofReal_mul] using complexSqSumRight (x := x) (mul_ne_zero ha hb)
+
 private theorem complexWeightedSqSumLeft {x y : ℝ} (hx : x ≠ 0) :
     (x : ℂ) ^ 2 + 3 * (y : ℂ) ^ 2 ≠ 0 := by
   exact_mod_cast weightedSqSumLeft (y := y) (c := 3) hx (by norm_num)
@@ -245,6 +255,35 @@ private theorem realAddComplexNe {d : ℝ} {z : ℂ} (hz : z.im ≠ 0) : (d : �
   intro he
   apply hz
   simpa using congrArg Complex.im he
+
+private theorem negRealAddComplexNe {d : ℝ} {z : ℂ} (hz : z.im ≠ 0) :
+    -(d : ℂ) + z ≠ 0 := by
+  simpa using realAddComplexNe (d := -d) hz
+
+private theorem complexSubRealNe {d : ℝ} {z : ℂ} (hz : z.im ≠ 0) : z - (d : ℂ) ≠ 0 := by
+  intro he
+  apply hz
+  simpa using congrArg Complex.im he
+
+private theorem diffAddComplexNe {a b : ℝ} {z : ℂ} (hz : z.im ≠ 0) :
+    (a : ℂ) - (b : ℂ) + z ≠ 0 := by
+  simpa using realAddComplexNe (d := a - b) hz
+
+-- Decompose only expressions with a real offset and a provably nonzero imaginary part.
+private theorem imagRealMulNe {a : ℝ} (ha : a ≠ 0) :
+    (Complex.I * (a : ℂ)).im ≠ 0 := by simpa [Complex.mul_im] using ha
+
+private theorem imagProductNe {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    (Complex.I * ((a : ℂ) * (b : ℂ))).im ≠ 0 := by
+  simpa only [Complex.ofReal_mul] using imagRealMulNe (mul_ne_zero ha hb)
+
+private theorem productImagNe {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    ((a : ℂ) * (b : ℂ) * Complex.I).im ≠ 0 := by
+  rw [mul_comm _ Complex.I]
+  exact imagProductNe ha hb
+
+private theorem imagOffsetNe {a b : ℝ} {z : ℂ} (hz : z.im ≠ 0) :
+    ((a : ℂ) * (b : ℂ) + z).im ≠ 0 := by simpa [Complex.mul_im] using hz
 
 private theorem realAddImagNe {d a b : ℝ} (hd : d ≠ 0) :
     (d : ℂ) + Complex.I * ((a : ℂ) * (b : ℂ)) ≠ 0 := by
@@ -287,6 +326,8 @@ private theorem indexBound {n : ℕ} (i : Fin n) : 0 < n := Nat.zero_lt_of_lt i.
 -- checked recursively, and the final term must pass the kernel.
 private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if target.isAppOf `Dvd.dvd then return #[``evenDvd]
+  if target.isAppOfArity `LE.le 4 && target.getAppArgs[0]!.isConstOf `Real then
+    return #[`abs_nonneg, `le_of_lt]
   unless target.isAppOfArity `Ne 3 do return #[]
   let x := target.appFn!.appArg!.consumeMData
   if target.appArg!.isAppOf `Top.top then
@@ -303,8 +344,13 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isAppOf `HAdd.hAdd && target.getAppArgs[0]!.isConstOf `Real then
     rs := rs ++ #[``sqSumGap, ``weightedSqSumGap, ``sqSumLeft, ``sqSumRight, ``weightedSqSumLeft]
   if x.isAppOf `HAdd.hAdd && target.getAppArgs[0]!.isConstOf `Complex then
-    rs := rs ++ #[``complexWeightedSqSumLeft, ``complexSqSumLeft, ``complexSqSumRight,
-      ``realAddImagNe, ``regulatedNe, ``imagShiftNe, ``realAddComplexNe]
+    rs := rs ++ #[``complexWeightedSqSumLeft, ``complexSqSumLeft, ``complexSqSumRight, ``complexProductWidthNe,
+      ``realAddImagNe, ``regulatedNe, ``imagShiftNe, ``realAddComplexNe,
+      ``negRealAddComplexNe, ``diffAddComplexNe]
+  if x.isAppOf `HSub.hSub && target.getAppArgs[0]!.isConstOf `Complex then
+    rs := rs.push ``complexSubRealNe
+  if x.isAppOf `Complex.im then
+    rs := rs ++ #[``imagRealMulNe, ``imagProductNe, ``productImagNe, ``imagOffsetNe]
   if x.isAppOf `HAdd.hAdd && numeral? x.appArg! == some 1 then rs := rs.push ``castNatSuccNe
   if x.isAppOf `Nat.rawCast then rs := rs.push ``rawNe
   if x.isAppOf `Neg.neg then rs := rs.push ``negNe
@@ -321,6 +367,8 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isAppOf `Complex.ofReal then rs := rs.push ``realCastNe
   if x.isAppOf `Nat.cast then rs := rs ++ #[``castFactorialNe, ``castSizeNe, ``naturalCastNe]
   if x.isFVar && target.getAppArgs[0]!.isConstOf `Real then rs := rs.push ``positiveMemberNe
+  if x.isFVar && (target.getAppArgs[0]!.isConstOf `Real || target.getAppArgs[0]!.isConstOf `Complex) then
+    rs := rs.push ``puncturedMemberNe
   if x.isAppOf `abs then rs := rs.push ``absNe
   if x.isAppOf `Fintype.card then rs := rs.push `Fintype.card_ne_zero
   if x.isAppOf `Nat.factorial then rs := rs.push `Nat.factorial_ne_zero
@@ -332,6 +380,12 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
 
 private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) : MetaM (Option Expr) := do
   if fuel == 0 then return none
+  -- Try exact local evidence before unifying with potentially large terms.
+  for decl in ← getLCtx do
+    if decl.type == target then
+      let proof := decl.toExpr
+      if fuel == 8 then checkWithKernel (mkExpectedPropHint proof target)
+      return some proof
   let rules := nonzeroRules target
   let ty := target.getAppArgs[0]?.getD (.sort .zero)
   let integral := ty.isConstOf `Nat || ty.isConstOf `Int
@@ -588,12 +642,12 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
 
 -- Open binders one at a time. A later hypothesis, a sibling branch or a
 -- bound on different operands cannot certify an earlier occurrence.
-private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
+private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Bool × Expr)))
     (lemmas : Array Name) (e : Expr) : MetaM (Option String) := do
   if (e.find? needsBound).isNone then return none
   let ctx ← getLCtx
   let scope := if ctx.isEmpty then none else ctx.lastDecl.map (·.fvarId)
-  let key := (scope, e)
+  let key := (scope, false, e)
   if (← seen.get).contains key then return none
   seen.modify (·.insert key)
   match e with
@@ -610,6 +664,15 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
           ty.appFn!.appArg!.isAppOf `abs then
         let pf ← mkAppM ``absLtNe #[x]
         return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit seen lemmas body
+      -- In the other branch of x ≤ y, a nonnegative threshold gives x > 0.
+      if ty.isAppOfArity `Not 1 && ty.appArg!.isAppOfArity `LE.le 4 &&
+          ty.appArg!.getAppArgs[0]!.isConstOf `Real then
+        let y := ty.appArg!.appArg!
+        let zero ← mkAppOptM ``OfNat.ofNat #[some (mkConst `Real), some (mkNatLit 0), none]
+        let goal ← mkAppM ``LE.le #[zero, y]
+        if let some hy ← evidence goal lemmas 8 then
+          let pf ← mkAppM ``exceedsNonneg #[x, hy]
+          return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit seen lemmas body
       -- A pointwise congruence proof receives membership in its actual range.
       if ty.isAppOf `Membership.mem && ty.getAppArgs.any (·.isAppOfArity `Finset.range 1) then
         let pf? : Option Expr ← try
@@ -655,7 +718,11 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
             pure #[← mkAppM ``Ne #[x, zero]]
           else pure #[]
         else pure #[← mkAppM ``Ne #[x, mkNatLit 0], ← mkAppM ``Dvd.dvd #[x, f.appArg!]]
+      -- Different numerators can share a denominator. Reuse only kernel-checked
+      -- goals in this binder scope, separately from visited expression nodes.
       for goal in goals do
+        let certified := (scope, true, goal)
+        if (← seen.get).contains certified then continue
         let result ← tryCatchRuntimeEx
           (withCurrHeartbeats <| withTheReader Core.Context
             (fun ctx => { ctx with maxHeartbeats := 3500000 }) do
@@ -664,6 +731,7 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
         let some result := result | return some s!"incomplete search for {← ppExpr goal}"
         if result.isNone then
           return some s!"missing proof of {← ppExpr goal}"
+        seen.modify (·.insert certified)
     if let some msg ← visit seen lemmas f then return some msg
     if let some msg ← visit seen lemmas x then
       if let some op := f.getAppFn.constName? then
@@ -699,6 +767,9 @@ private def doubleDiff (a : Nat) := a + a - a
 private def reversed (a b : Nat) (_h : a ≤ b) := a - b
 private def fieldRatio {K : Type} [Field K] (a b : K) (_h : b ≠ 0) := a / b
 private def wrongRatio {K : Type} [Field K] (a b : K) (_h : a ≠ 0) := a / b
+private def sharedDenominator {K : Type} [Field K] (a b : K) (_h : b ≠ 0) := (a / b, 1 / b)
+private def separateBranches {K : Type} [Field K] (a b : K) [Decidable (b ≠ 0)] :=
+  if _h : b ≠ 0 then a / b else 1 / b
 private def uncheckedRatio {K : Type} [Field K] (a b : K) := a / b
 private noncomputable def positiveScale (x : ℝ) (_hx : 0 < x) : ℂ := 1 / (x : ℂ)
 private def branch (a b : ℕ) := if b ≤ a then a - b else b - a
@@ -714,6 +785,8 @@ private def half {K : Type} [Field K] [NeZero (2 : K)] (x : K) := x / 2
 private def quarter {K : Type} [Field K] [NeZero (2 : K)] (x : K) := x / 4
 private def uncheckedHalf {K : Type} [Field K] (x : K) := x / 2
 private def exactHalf (a : ℕ) (_ha : Even a) := a / 2
+private noncomputable def puncturedPoint (x : ℝ) (_hx : x ∈ ({0} : Set ℝ)ᶜ) := 1 / x ^ 2
+private noncomputable def wrongPuncture (x : ℝ) (_hx : x ∈ ({1} : Set ℝ)ᶜ) := 1 / x ^ 2
 private def puncturedTail : Prop :=
   Filter.Tendsto (fun x : ℝ => 1 / x ^ 2) (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds 0)
 private def onTail : Prop :=
@@ -734,6 +807,22 @@ private noncomputable def instRatio (x : ℝ) [_h : NeZero x] := 1 / (x : ℂ)
 private noncomputable def gapComplex (x y : ℝ) (_h : |y| < x) :=
   1 / ((x : ℂ) ^ 2 + 3 * (y : ℂ) ^ 2)
 private noncomputable def gapComplexBad (x y : ℂ) (_h : x ≠ 0) := 1 / (x ^ 2 + 3 * y ^ 2)
+private noncomputable def aboveThreshold (x y : ℝ) :=
+  let t := |y|
+  if x ≤ t then 0 else 1 / (2 * x)
+private noncomputable def arbitraryThreshold (x y : ℝ) :=
+  if x ≤ y then 0 else 1 / (2 * x)
+private noncomputable def broadened (d a b : ℝ) (_ha : a ≠ 0) (_hb : 0 < b) :=
+  1 / ((d : ℂ) ^ 2 + ((a : ℂ) * (b : ℂ)) ^ 2) +
+  1 / ((d : ℂ) + Complex.I * ((a : ℂ) * (b : ℂ))) +
+  1 / (-(d : ℂ) + Complex.I * ((a : ℂ) * (b : ℂ))) +
+  1 / ((d : ℂ) + ((a : ℂ) * (d : ℂ) + Complex.I * ((a : ℂ) * (b : ℂ))))
+private noncomputable def missingWidth (d a b : ℝ) (_ha : a ≠ 0) :=
+  1 / ((d : ℂ) + Complex.I * ((a : ℂ) * (b : ℂ)))
+private noncomputable def offRealAxis (d e : ℝ) (z : ℂ) (_hz : z.im ≠ 0) :=
+  1 / Complex.normSq (z - (d : ℂ)) + 1 / Complex.normSq ((d : ℂ) - (e : ℂ) + z)
+private noncomputable def possiblePole (d : ℝ) (z : ℂ) (_hz : z ≠ 0) :=
+  1 / Complex.normSq (z - (d : ℂ))
 private noncomputable def filtered (s : Finset ℝ) := ∑ x ∈ s with x ≠ 0, 1 / x
 private noncomputable def filteredBad (s : Finset ℝ) := ∑ x ∈ s with x ≠ 1, 1 / x
 private def atWidth (w : ℕ → ℝ)
@@ -791,6 +880,10 @@ run_cmd do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
       (``gapRatio, true), (``weightedGapRatio, true), (``unguardedGap, false), (``familyNorm, true), (``wrongFamily, false),
+      (``sharedDenominator, true), (``separateBranches, false),
+      (``puncturedPoint, true), (``wrongPuncture, false),
+      (``aboveThreshold, true), (``arbitraryThreshold, false),
+      (``broadened, true), (``missingWidth, false), (``offRealAxis, true), (``possiblePole, false),
       (``awayFromPoles, true), (``wrongPoles, false),
       (``branch, true), (``wrongBranch, false), (``wrongElse, false),
       (``emptyGrid, true), (``singularGrid, false),

@@ -139,13 +139,13 @@ theorem peierlsLiouvilleResponse_ofReal_eq_causal
     let channel := peierlsResponseChannel b geometry measured source K hbar q
     peierlsLiouvilleResponse b geometry measured source K β μ q hbar g
         (Complex.ofReal (hbar * ω) + Complex.I * Complex.ofReal (hbar * η)) (t : ℂ) =
-      channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) hbar
+      channel.infiniteTimeAdiabaticResponse (_hbar_ne := ⟨hhbar.ne'⟩) (freePropagatorGroup system) hbar
         (gibbsState system.hamiltonian β).expectation ω η := by
   let system := realPeierlsSystem b K μ hbar hhbar g t ht
   let channel := peierlsResponseChannel b geometry measured source K hbar q
   change channel.liouvilleResponse system.hamiltonian.1
       (Common.finiteComplexGibbsFunctional system.hamiltonian.1 β) _ =
-    channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) hbar
+    channel.infiniteTimeAdiabaticResponse (_hbar_ne := ⟨hhbar.ne'⟩) (freePropagatorGroup system) hbar
       (gibbsState system.hamiltonian β).expectation ω η
   rw [finiteGibbsData_expectation, finiteGibbsData_density_expectation,
     Complex.ofReal_mul, Complex.ofReal_mul]
@@ -251,7 +251,7 @@ theorem finiteWeightedSum_peierlsLiouvilleConductivity_ofReal_eq_causal
     LinearMap.finiteWeightedSum weight (fun s =>
       σ (peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q hbar (g s) z (t : ℂ))) =
     LinearMap.finiteWeightedSum weight (fun s =>
-      σ ((channel s).infiniteTimeAdiabaticResponse (freePropagatorGroup (system s)) hbar
+      σ ((channel s).infiniteTimeAdiabaticResponse (_hbar_ne := ⟨hhbar.ne'⟩) (freePropagatorGroup (system s)) hbar
         (gibbsState (system s).hamiltonian β).expectation ω η)) := by
   intro system channel z σ
   apply congrArg (LinearMap.finiteWeightedSum weight (E := ℂ))

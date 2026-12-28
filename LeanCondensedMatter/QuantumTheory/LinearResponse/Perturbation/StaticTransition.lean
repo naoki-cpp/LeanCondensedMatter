@@ -35,7 +35,7 @@ theorem inner_timeDependentPropagatorFirstVariation_of_eigenvectors
         Complex.exp (Complex.I * ((((energyFinal - energyInitial) / system.hbar) * s : ℝ) : ℂ)) *
           inner ℂ final (V s initial) := by
   let L := (innerSL ℂ final).comp (ContinuousLinearMap.apply ℂ H initial)
-  change L (timeDependentPropagatorFirstVariation _ _ _ _) = _
+  change L (timeDependentPropagatorFirstVariation _ system.hbar _ _) = _
   rw [timeDependentPropagatorFirstVariation, map_smul, smul_eq_mul, ← L.intervalIntegral_comp_comm hV]
   congr 1
   apply intervalIntegral.integral_congr

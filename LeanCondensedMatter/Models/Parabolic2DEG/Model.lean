@@ -17,8 +17,8 @@ electron gas,
 ε(p) = |p|² / (2 m_eff).
 ```
 
-The band, Hamiltonian and velocity depend only on `HamiltonianParameters`, carrying the
-effective mass. Finite-response parameters, charge-current vertices and
+The band, Hamiltonian and velocity depend only on `HamiltonianParameters`, carrying a
+nonzero effective mass of either sign. Finite-response parameters, charge-current vertices and
 conductivity calculations live in `Response`. No infinite-volume,
 cutoff-removal, or zero-broadening limit is assumed in this clean model.
 -/
@@ -31,6 +31,7 @@ noncomputable section
 structure HamiltonianParameters where
   /-- Effective mass `m_eff` in the parabolic dispersion. -/
   effectiveMass : ℝ
+  effectiveMass_ne_zero : effectiveMass ≠ 0
 
 /-- The one-band Hilbert space used by the scalar parabolic benchmark. -/
 abbrev BandHilbert := ℂ

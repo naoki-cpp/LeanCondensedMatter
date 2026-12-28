@@ -42,7 +42,7 @@ theorem sphericalAverage_orbitalDoubleCommutator (axis : Fin 3)
 exact matrix double commutator. The finite cubature is exact for this quartic integrand;
 the second-order kinetic closure remains a separate physical assumption. -/
 theorem orbitalRate_eq_sphericalAverage (axis : Fin 3)
-    (ℏ τ₂ c₁ c₂ r : ℝ) :
+    (ℏ τ₂ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ] :
     orbitalRate axis ℏ τ₂ c₁ c₂ r =
       τ₂ / ℏ ^ 2 * sphericalAverage r
         (orbitalDoubleCommutator axis c₁ c₂) := by

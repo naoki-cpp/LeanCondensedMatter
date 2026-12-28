@@ -47,8 +47,8 @@ private theorem radius_pos (m a ε : ℝ) (hm : 0 < m) (ha : 0 < a) (hε : 0 < �
   cases b <;> simp only [radius, bandSign_lower, bandSign_upper, neg_one_mul, one_mul] <;>
     linarith [show 0 < m * a by positivity]
 
-private theorem axisSpinOrbitEnergy (m a r : ℝ) (ha : 0 < a) (hr : 0 < r) :
-    spinOrbitEnergy ⟨m,a,0⟩ r 0 = a * r := by
+private theorem axisSpinOrbitEnergy (m a r : ℝ) (hm : m ≠ 0) (ha : 0 < a) (hr : 0 < r) :
+    spinOrbitEnergy ⟨m, a, 0, hm⟩ r 0 = a * r := by
   unfold spinOrbitEnergy spinOrbitEnergySq
   simp only [zero_pow (by decide : 2 ≠ 0), add_zero]
   rw [← mul_pow, Real.sqrt_sq (by positivity)]
@@ -58,7 +58,7 @@ theorem metallicFermiShell (m a ε : ℝ) (hm : 0 < m) (ha : 0 < a) (hε : 0 < �
     (b : TwoBand) :
     let K := Real.sqrt (2 * m * ε + (m * a) ^ 2)
     let r := K - bandSign b * m * a
-    0 < r ∧ bandEnergy ⟨m,a,0⟩ b r 0 = ε ∧
+    0 < r ∧ bandEnergy ⟨m, a, 0, hm.ne'⟩ b r 0 = ε ∧
       HasDerivAt (fun x : ℝ => x ^ 2 / (2 * m) + bandSign b * a * x) (K / m) r := by
   let K := shellScale m a ε
   let r := radius m a ε b
@@ -69,8 +69,8 @@ theorem metallicFermiShell (m a ε : ℝ) (hm : 0 < m) (ha : 0 < a) (hε : 0 < �
     field_simp [hm.ne']
     ring
   refine ⟨hr, ?_, ?_⟩
-  · change bandEnergy ⟨m,a,0⟩ b r 0 = ε
-    rw [bandEnergy, axisSpinOrbitEnergy m a r ha hr]
+  · change bandEnergy ⟨m, a, 0, hm.ne'⟩ b r 0 = ε
+    rw [bandEnergy, axisSpinOrbitEnergy m a r hm.ne' ha hr]
     simp only [kineticEnergy, zero_pow (by decide : 2 ≠ 0), add_zero]
     change (K - bandSign b * m * a)^2 / (2*m) + bandSign b * (a*(K - bandSign b*m*a)) = ε
     field_simp [hm.ne']
@@ -94,14 +94,16 @@ private def proj (s : ℝ) (q : Fin 4) : PauliMatrix :=
 private def vertex (v c : ℝ) (q : Fin 4) : PauliMatrix :=
   ((v * cs q : ℝ) : ℂ) • (1 : PauliMatrix) - (c : ℂ) • pauliY
 
-private theorem proj_eq_bandProjector (m a r : ℝ) (ha : 0 < a) (hr : 0 < r)
+private theorem proj_eq_bandProjector (m a r : ℝ) (hm : m ≠ 0) (ha : 0 < a) (hr : 0 < r)
     (b : TwoBand) (q : Fin 4) :
-    proj (bandSign b) q = bandProjector ⟨m,a,0⟩ b (r * cs q) (r * sn q) := by
+    proj (bandSign b) q = bandProjector ⟨m, a, 0, hm⟩ b (r * cs q) (r * sn q) := by
   have hunit : cs q ^ 2 + sn q ^ 2 = 1 := by fin_cases q <;> norm_num [cs, sn]
-  have hE : spinOrbitEnergy ⟨m,a,0⟩ (r * cs q) (r * sn q) = a * r := by
+  have hE : spinOrbitEnergy ⟨m, a, 0, hm⟩ (r * cs q) (r * sn q) = a * r := by
     unfold spinOrbitEnergy spinOrbitEnergySq
     simp only [zero_pow (by decide : 2 ≠ 0), add_zero, mul_pow, ← mul_add, hunit, mul_one]
     rw [← mul_pow, Real.sqrt_sq (by positivity)]
+  have _hE : spinOrbitEnergy ⟨m, a, 0, hm⟩ (r * cs q) (r * sn q) ≠ 0 :=
+    hE.trans_ne (mul_ne_zero ha.ne' hr.ne')
   rw [bandProjector_eq_pauliCombination, hE, pauliCombination_eq_components]
   have hX : (↑(bandSign b) / ↑(a*r) : ℂ) * ↑(a*(r*sn q)) = ↑(bandSign b*sn q) := by
     exact_mod_cast (show (bandSign b / (a*r)) * (a*(r*sn q)) = bandSign b*sn q by
@@ -126,35 +128,48 @@ private theorem angularRung_eq (b : TwoBand) (v c : ℝ) :
 
 /-- The four-angle rung uses the existing Rashba spectral projectors on an energy shell
 and a velocity with parabolic mass m and trial anomalous coefficient c. -/
-theorem projectedFermiShellVelocity (m a r c : ℝ) (ha : 0 < a) (hr : 0 < r)
+theorem projectedFermiShellVelocity (m a r c : ℝ) (hm : m ≠ 0) (ha : 0 < a) (hr : 0 < r)
     (b : TwoBand) :
     (1/4 : ℂ) • ∑ q : Fin 4,
-      bandProjector ⟨m,a,0⟩ b (r * cs q) (r * sn q) *
-        velocityOperator ⟨m,c,0⟩ 0 (r * cs q) (r * sn q) *
-        bandProjector ⟨m,a,0⟩ b (r * cs q) (r * sn q) =
+      bandProjector ⟨m, a, 0, hm⟩ b (r * cs q) (r * sn q) *
+        velocityOperator ⟨m, c, 0, hm⟩ 0 (r * cs q) (r * sn q) *
+        bandProjector ⟨m, a, 0, hm⟩ b (r * cs q) (r * sn q) =
       ((-(bandSign b * (r/m) + c) / 4 : ℝ) : ℂ) • pauliY := by
   rw [← angularRung_eq b (r/m) c, angularRung]
   apply congrArg ((1/4 : ℂ) • ·)
   apply Finset.sum_congr rfl
   intro q _
-  rw [proj_eq_bandProjector m a r ha hr]
+  rw [proj_eq_bandProjector m a r hm ha hr]
   simp [vertex, velocityOperator, mul_div_right_comm]
 
-private def density (m a ε : ℝ) (b : TwoBand) : ℝ :=
+private def density (m a ε : ℝ) (hm : 0 < m) (hε : 0 < ε) (b : TwoBand) : ℝ :=
+  have _hK : 0 < shellScale m a ε := Real.sqrt_pos.2 (by positivity)
   radius m a ε b / (shellScale m a ε / m)
+
+private theorem density_sum (m a ε : ℝ) (hm : 0 < m) (hε : 0 < ε) :
+    density m a ε hm hε .upper + density m a ε hm hε .lower = 2 * m := by
+  have hk : 0 < shellScale m a ε := Real.sqrt_pos.2 (by positivity)
+  simp only [density, radius, bandSign_upper, bandSign_lower]
+  field_simp [hm.ne', hk.ne']
+  ring
 
 /-- The physical velocity rung in the leading intraband Fermi-shell approximation.
 Each sheet carries its own radial density; the disorder normalization uses both. -/
-def isotropicFermiShellRung (m a ε c : ℝ) : PauliMatrix :=
-  ((2 / (density m a ε .upper + density m a ε .lower) : ℝ) : ℂ) •
-    ((density m a ε .upper : ℂ) •
+def isotropicFermiShellRung (m a ε c : ℝ) (hm : 0 < m) (hε : 0 < ε) : PauliMatrix :=
+  have _hw : density m a ε hm hε .upper + density m a ε hm hε .lower ≠ 0 :=
+    (density_sum m a ε hm hε).trans_ne (mul_ne_zero two_ne_zero hm.ne')
+  ((2 / (density m a ε hm hε .upper + density m a ε hm hε .lower) : ℝ) : ℂ) •
+    ((density m a ε hm hε .upper : ℂ) •
       angularRung 1 (radius m a ε .upper / m) c +
-    (density m a ε .lower : ℂ) •
+    (density m a ε hm hε .lower : ℂ) •
       angularRung (-1) (radius m a ε .lower / m) c)
 
 private theorem rung_eq (m a ε c : ℝ) (hm : 0 < m) (hε : 0 < ε) :
-    isotropicFermiShellRung m a ε c = (((2*a-c)/2 : ℝ) : ℂ) • pauliY := by
+    isotropicFermiShellRung m a ε c hm hε = (((2*a-c)/2 : ℝ) : ℂ) • pauliY := by
   have hk : 0 < shellScale m a ε := Real.sqrt_pos.2 (by positivity)
+  have hw := density_sum m a ε hm hε
+  have _hw : density m a ε hm hε .upper + density m a ε hm hε .lower ≠ 0 :=
+    hw.trans_ne (mul_ne_zero two_ne_zero hm.ne')
   have hplus := angularRung_eq .upper (radius m a ε .upper / m) c
   have hminus := angularRung_eq .lower (radius m a ε .lower / m) c
   simp only [bandSign_upper, bandSign_lower] at hplus hminus
@@ -163,10 +178,6 @@ private theorem rung_eq (m a ε c : ℝ) (hm : 0 < m) (hε : 0 < ε) :
   apply congrArg (· • pauliY)
   simp only [← Complex.ofReal_mul, ← Complex.ofReal_add]
   apply congrArg (fun x : ℝ => (x : ℂ))
-  have hw : density m a ε .upper + density m a ε .lower = 2*m := by
-    simp only [density, radius, bandSign_upper, bandSign_lower]
-    field_simp [hm.ne', hk.ne']
-    ring
   rw [hw]
   simp only [density, radius, bandSign_upper, bandSign_lower]
   field_simp [hm.ne', hk.ne']
@@ -176,7 +187,7 @@ private theorem rung_eq (m a ε c : ℝ) (hm : 0 < m) (hε : 0 < ε) :
 rather than imposed by a Ward condition. The unique fixed-point coefficient vanishes. -/
 theorem isotropicFermiShell_vertex_cancellation (m a ε c : ℝ)
     (hm : 0 < m) (hε : 0 < ε) :
-    -(c : ℂ) • pauliY = -(a : ℂ) • pauliY + isotropicFermiShellRung m a ε c ↔ c = 0 := by
+    -(c : ℂ) • pauliY = -(a : ℂ) • pauliY + isotropicFermiShellRung m a ε c hm hε ↔ c = 0 := by
   rw [rung_eq m a ε c hm hε, ← add_smul]
   constructor
   · intro h
@@ -194,7 +205,7 @@ need not be discarded in this final trace. The scalar prefactors of the two curr
 do not affect the zero. -/
 theorem isotropicFermiShell_transverseTrace (m a ε c : ℝ)
     (hm : 0 < m) (hε : 0 < ε)
-    (hfixed : -(c : ℂ) • pauliY = -(a : ℂ) • pauliY + isotropicFermiShellRung m a ε c)
+    (hfixed : -(c : ℂ) • pauliY = -(a : ℂ) • pauliY + isotropicFermiShellRung m a ε c hm hε)
     (px py : ℝ) (r₀ r₁ a₀ a₁ : ℂ) :
     let S := (py : ℂ) • pauliX - (px : ℂ) • pauliY
     let R := r₀ • (1 : PauliMatrix) + r₁ • S

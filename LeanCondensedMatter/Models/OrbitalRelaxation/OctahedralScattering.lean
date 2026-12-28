@@ -110,7 +110,8 @@ theorem octahedral_polarization_eq_exp (W : ℝ → ℝ)
     (t : ℝ) :
     closure.polarization t =
       closure.polarization 0 *
-        Real.exp (-(orbitalRate axis ℏ ((6 * W 0)⁻¹) c₁ c₂ r * t)) := by
+        Real.exp (-(orbitalRate axis ℏ ((6 * W 0)⁻¹) c₁ c₂ r
+          (_hbar_ne := ⟨closure.hbar_pos.ne'⟩) * t)) := by
   rw [closure.polarization_eq_exp, octahedral_degreeTwoRate]
 
 /-! ## Centering and size of the microscopic feedback -/
@@ -125,7 +126,7 @@ private theorem signedAxisHamiltonian (W : ℝ → ℝ)
   fin_cases a <;> fin_cases i <;> fin_cases j <;> fin_cases s <;>
     norm_num [orbitalHamiltonian, signedAxisDirection, Matrix.diagonal_apply]
 
-private theorem neg_precession_twice_diag (ℏ : ℝ) (D : Fin 3 → ℂ)
+private theorem neg_precession_twice_diag (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (D : Fin 3 → ℂ)
     (X : ComplexOrbitalMatrix) (i j : Fin 3) :
     -(orbitalPrecession ℏ (Matrix.diagonal D) (orbitalPrecession ℏ (Matrix.diagonal D) X) i j) =
       ((D i - D j) / (ℏ : ℂ)) ^ 2 * X i j := by
@@ -136,7 +137,7 @@ private theorem neg_precession_twice_diag (ℏ : ℝ) (D : Fin 3 → ℂ)
 
 private theorem octahedralFeedback_apply (W : ℝ → ℝ)
     (hp : 0 ≤ W 1) (hm : 0 ≤ W (-1)) (ho : 0 ≤ W 0)
-    (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) (a : Fin 3) (s : Fin 2) :
+    (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ] (a : Fin 3) (s : Fin 2) :
     shellFeedbackProbe (octahedralMoments W hp hm ho) axis ℏ c₁ c₂ r (a, s) =
       ((if a = axis then 0 else (c₁ * r ^ 2 / ℏ) ^ 2) - orbitalRate axis ℏ 1 c₁ c₂ r) •
         cartesianAngularMomentum 1 axis := by
@@ -154,7 +155,7 @@ moments. Their *matrix* residual sum is proportional to the dipole, with a
 coefficient measuring the mismatch of the two squared orbital couplings. -/
 theorem octahedral_sum_shellFeedbackProbe (W : ℝ → ℝ)
     (hp : 0 ≤ W 1) (hm : 0 ≤ W (-1)) (ho : 0 ≤ W 0)
-    (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) :
+    (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ] :
     ∑ p, shellFeedbackProbe (octahedralMoments W hp hm ho) axis ℏ c₁ c₂ r p =
       (12 * r ^ 4 / (5 * ℏ ^ 2) * (c₁ ^ 2 - c₂ ^ 2)) • cartesianAngularMomentum 1 axis := by
   rw [Fintype.sum_prod_type]
@@ -168,8 +169,10 @@ exact. In particular a pure off-diagonal coupling is invisible on these nodes. -
 theorem octahedral_sum_shellFeedbackProbe_eq_zero_iff (W : ℝ → ℝ)
     (hp : 0 ≤ W 1) (hm : 0 ≤ W (-1)) (ho : 0 ≤ W 0)
     (axis : Fin 3) {ℏ r : ℝ} (hℏ : ℏ ≠ 0) (hr : r ≠ 0) (c₁ c₂ : ℝ) :
-    (∑ p, shellFeedbackProbe (octahedralMoments W hp hm ho) axis ℏ c₁ c₂ r p) = 0 ↔
+    (∑ p, shellFeedbackProbe (octahedralMoments W hp hm ho) axis ℏ c₁ c₂ r p
+      (_hbar_ne := ⟨hℏ⟩)) = 0 ↔
       c₁ ^ 2 = c₂ ^ 2 := by
+  letI : NeZero ℏ := ⟨hℏ⟩
   have hL : cartesianAngularMomentum 1 axis ≠ 0 := by
     intro h
     have he := congrArg (fun M : ComplexOrbitalMatrix => M (axis + 1) (axis + 2)) h
@@ -189,7 +192,7 @@ private theorem dipole_sq_norm (axis : Fin 3) (s : ℝ) :
 exactly six times the squared coupling, not an assumed residual bound. -/
 theorem octahedral_centered_feedback_energy (W : ℝ → ℝ)
     (hp : 0 ≤ W 1) (hm : 0 ≤ W (-1)) (ho : 0 ≤ W 0)
-    (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) (hc : c₁ ^ 2 = c₂ ^ 2) :
+    (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ] (hc : c₁ ^ 2 = c₂ ^ 2) :
     let B := shellFeedbackProbe (octahedralMoments W hp hm ho) axis ℏ c₁ c₂ r
     (∑ p, B p) = 0 ∧ orbitalKineticEnergy B = 6 * (orbitalRate axis ℏ 1 c₁ c₂ r) ^ 2 := by
   dsimp only

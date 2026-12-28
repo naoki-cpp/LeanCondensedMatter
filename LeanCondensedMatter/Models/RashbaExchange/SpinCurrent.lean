@@ -112,10 +112,10 @@ theorem rashbaSpinChargePointChannel_retardedKernel_eq
     (t s : ℝ) :
     (rashbaSpinChargePointChannel params spinScale n measured source px py).retardedKernel
       (freePropagatorGroup (rashbaPointFreeSystem params px py hhbar))
-      params.hbar expectation t s =
+      (rashbaPointFreeSystem params px py hhbar).hbar expectation t s =
     (((if measured = 0 then px else py) / params.effectiveMass : ℝ) : ℂ) *
       retardedSusceptibility (freePropagatorGroup (rashbaPointFreeSystem params px py hhbar))
-        params.hbar expectation
+        (rashbaPointFreeSystem params px py hhbar).hbar expectation
         ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (SpinHalf.spinMatrix spinScale n))
         (currentBoundedOperator params source px py) t s := by
   simp only [ResponseChannel.retardedKernel, rashbaSpinChargePointChannel,

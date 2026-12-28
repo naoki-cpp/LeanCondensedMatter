@@ -81,7 +81,7 @@ private theorem twoModeFockLehmannTableResponse_eq_kubo
     let S := twoModeFockSystem energy hbar hhbar
     let D := twoModeFockEigenbasisData energy probability hbar hhbar hpos hsum
     finiteLehmannTableResponse hbar omega eta (twoModeFockLehmannTable energy probability A B) =
-      adiabaticFrequencyDomainSusceptibility (freePropagatorGroup S) hbar
+      adiabaticFrequencyDomainSusceptibility (freePropagatorGroup S) S.hbar
         ((eigenbasisDensityOperator S D).expectation)
         (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex A))
         (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex B)) omega eta := by
@@ -99,7 +99,7 @@ private theorem twoModeFockLehmannTableResponse_eq_kubo
 No normalization or thermal assumption is needed for this algebraic reduction. -/
 private theorem twoModeFockLehmannTableResponse_eq
     (energy : Fin 2 → ℝ) (probability : Occupation (Fin 2) → ℝ)
-    (A B : Matrix (Fin 2) (Fin 2) ℂ) (hbar omega eta : ℝ) :
+    (A B : Matrix (Fin 2) (Fin 2) ℂ) (hbar omega eta : ℝ) (_hhbar : hbar ≠ 0) :
     finiteLehmannTableResponse hbar omega eta
         (twoModeFockLehmannTable energy probability A B) =
       (orderedLehmannTransitionData hbar (energy 0) (energy 1)
@@ -164,23 +164,24 @@ private theorem twoModeFockLehmannTableResponse_eq
 the antisymmetric spectral current numerator, not a real-valued conversion of an operator. -/
 def twoModeFockHallCleanResponse (energy : Fin 2 → ℝ)
     (probability : Occupation (Fin 2) → ℝ)
-    (A B : Matrix (Fin 2) (Fin 2) ℂ) (hbar : ℝ) : ℝ :=
+    (A B : Matrix (Fin 2) (Fin 2) ℂ) (hbar : ℝ) (_hgap : energy 0 - energy 1 ≠ 0) : ℝ :=
   hbar * (probability {0} - probability {1}) *
     (A 0 1 * B 1 0 - B 0 1 * A 1 0).im / (energy 0 - energy 1) ^ 2
 
 /-- Antisymmetric physical Kubo susceptibility in the normalized full-Fock state, including
-the zero-frequency vector-potential to electric-field factor. -/
+the zero-frequency vector-potential to electric-field factor at a positive switching rate. -/
 def twoModeFockHallKuboResponse (energy : Fin 2 → ℝ)
     (probability : Occupation (Fin 2) → ℝ)
     (A B : Matrix (Fin 2) (Fin 2) ℂ) (hbar : ℝ) (hhbar : 0 < hbar)
-    (hpos : ∀ n, 0 ≤ probability n) (hsum : HasSum probability 1) (eta : ℝ) : ℂ :=
+    (hpos : ∀ n, 0 ≤ probability n) (hsum : HasSum probability 1)
+    (eta : ℝ) (_heta : 0 < eta) : ℂ :=
   let S := twoModeFockSystem energy hbar hhbar
   let D := twoModeFockEigenbasisData energy probability hbar hhbar hpos hsum
   let omega := (eigenbasisDensityOperator S D).expectation
   let VA := Common.finiteHilbertOperatorAlgEquiv (twoModeVertex A)
   let VB := Common.finiteHilbertOperatorAlgEquiv (twoModeVertex B)
-  (adiabaticFrequencyDomainSusceptibility (freePropagatorGroup S) hbar omega VA VB 0 eta -
-    adiabaticFrequencyDomainSusceptibility (freePropagatorGroup S) hbar omega VB VA 0 eta) /
+  (adiabaticFrequencyDomainSusceptibility (freePropagatorGroup S) S.hbar omega VA VB 0 eta -
+    adiabaticFrequencyDomainSusceptibility (freePropagatorGroup S) S.hbar omega VB VA 0 eta) /
       (2 * (-(eta : ℂ)))
 
 /-- The antisymmetric four-state response is the corresponding one-body table
@@ -192,7 +193,7 @@ theorem twoModeFockHallKuboResponse_eq_oneBodyTable
     (A B : Matrix (Fin 2) (Fin 2) ℂ) (hbar : ℝ) (hhbar : 0 < hbar)
     (hpos : ∀ n, 0 ≤ probability n) (hsum : HasSum probability 1)
     (eta : ℝ) (heta : 0 < eta) :
-    twoModeFockHallKuboResponse energy probability A B hbar hhbar hpos hsum eta =
+    twoModeFockHallKuboResponse energy probability A B hbar hhbar hpos hsum eta heta =
       (finiteLehmannTableResponse hbar 0 eta ⟨energy, f, A, B⟩ -
         finiteLehmannTableResponse hbar 0 eta ⟨energy, f, B, A⟩) /
         (2 * (-(eta : ℂ))) := by
@@ -201,7 +202,7 @@ theorem twoModeFockHallKuboResponse_eq_oneBodyTable
       finiteLehmannTableResponse hbar 0 eta
         (twoModeFockLehmannTable energy probability X Y) =
         finiteLehmannTableResponse hbar 0 eta ⟨energy, f, X, Y⟩ := by
-    rw [twoModeFockLehmannTableResponse_eq]
+    rw [twoModeFockLehmannTableResponse_eq _ _ _ _ _ _ _ hhbar.ne']
     unfold finiteLehmannTableResponse
     rw [Fintype.sum_prod_type]
     simp only [Fin.sum_univ_two, finiteLehmannTableTransitionData_weight_diag,
@@ -222,19 +223,21 @@ theorem twoModeFockHallKuboResponse_re
     (A B : Matrix (Fin 2) (Fin 2) ℂ) (hbar : ℝ) (hhbar : 0 < hbar)
     (hpos : ∀ n, 0 ≤ probability n) (hsum : HasSum probability 1)
     (eta : ℝ) (heta : 0 < eta) :
-    (twoModeFockHallKuboResponse energy probability A B hbar hhbar hpos hsum eta).re =
+    (twoModeFockHallKuboResponse energy probability A B hbar hhbar hpos hsum eta heta).re =
       hbar * (probability {0} - probability {1}) *
         (A 0 1 * B 1 0 - B 0 1 * A 1 0).im /
           ((energy 0 - energy 1) ^ 2 + (hbar * eta) ^ 2) := by
   let gap := energy 0 - energy 1
   have hetaC : (eta : ℂ) ≠ 0 := by exact_mod_cast heta.ne'
   have hwidth : hbar * eta ≠ 0 := mul_ne_zero hhbar.ne' heta.ne'
-  have hpole (d : ℝ) : (d : ℂ) + Complex.I * ((hbar * eta : ℝ) : ℂ) ≠ 0 := by
+  have hreg (d : ℝ) : (d : ℂ) + Complex.I * ((hbar : ℂ) * (eta : ℂ)) ≠ 0 := by
     intro h
-    exact hwidth (by simpa using congrArg Complex.im h)
+    exact hwidth (by simpa [Complex.mul_re, Complex.mul_im] using congrArg Complex.im h)
+  have hpole (d : ℝ) : (d : ℂ) + Complex.I * ((hbar * eta : ℝ) : ℂ) ≠ 0 := by
+    simpa only [Complex.ofReal_mul] using hreg d
   have hD : ((gap ^ 2 + (hbar * eta) ^ 2 : ℝ) : ℂ) ≠ 0 := by
     exact_mod_cast (add_pos_of_nonneg_of_pos (sq_nonneg gap) (sq_pos_of_ne_zero hwidth)).ne'
-  have hcomplex : twoModeFockHallKuboResponse energy probability A B hbar hhbar hpos hsum eta =
+  have hcomplex : twoModeFockHallKuboResponse energy probability A B hbar hhbar hpos hsum eta heta =
       -(Complex.I * (hbar : ℂ)) * ((probability {0} - probability {1} : ℝ) : ℂ) *
         (A 0 1 * B 1 0 - B 0 1 * A 1 0) /
           ((gap ^ 2 + (hbar * eta) ^ 2 : ℝ) : ℂ) := by
@@ -242,7 +245,8 @@ theorem twoModeFockHallKuboResponse_re
     dsimp only
     rw [← twoModeFockLehmannTableResponse_eq_kubo energy probability A B hbar 0 eta hhbar hpos hsum heta,
       ← twoModeFockLehmannTableResponse_eq_kubo energy probability B A hbar 0 eta hhbar hpos hsum heta]
-    rw [twoModeFockLehmannTableResponse_eq, twoModeFockLehmannTableResponse_eq]
+    rw [twoModeFockLehmannTableResponse_eq _ _ _ _ _ _ _ hhbar.ne',
+      twoModeFockLehmannTableResponse_eq _ _ _ _ _ _ _ hhbar.ne']
     simp only [orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _ hhbar.ne',
       Complex.ofReal_zero, mul_zero, add_zero, ← Complex.ofReal_mul]
     have hswap : energy 1 - energy 0 = -gap := neg_sub _ _ |>.symm
@@ -269,10 +273,10 @@ theorem tendsto_twoModeFockHallKuboResponse_re
     (A B : Matrix (Fin 2) (Fin 2) ℂ) (hbar : ℝ) (hhbar : 0 < hbar)
     (hpos : ∀ n, 0 ≤ probability n) (hsum : HasSum probability 1)
     (hgap : energy 0 - energy 1 ≠ 0) :
-    Filter.Tendsto (fun eta =>
-      (twoModeFockHallKuboResponse energy probability A B hbar hhbar hpos hsum eta).re)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds (twoModeFockHallCleanResponse energy probability A B hbar)) := by
+    Filter.Tendsto (fun eta : Set.Ioi (0 : ℝ) =>
+      (twoModeFockHallKuboResponse energy probability A B hbar hhbar hpos hsum eta.1 eta.2).re)
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
+      (nhds (twoModeFockHallCleanResponse energy probability A B hbar hgap)) := by
   let F := fun eta : ℝ => hbar * (probability {0} - probability {1}) *
     (A 0 1 * B 1 0 - B 0 1 * A 1 0).im /
       ((energy 0 - energy 1) ^ 2 + (hbar * eta) ^ 2)
@@ -284,11 +288,13 @@ theorem tendsto_twoModeFockHallKuboResponse_re
   have hcont : ContinuousAt F 0 :=
     continuousAt_const.div hden hden0
   have hlimit : Filter.Tendsto F (nhdsWithin 0 (Set.Ioi 0))
-      (nhds (twoModeFockHallCleanResponse energy probability A B hbar)) := by
+      (nhds (twoModeFockHallCleanResponse energy probability A B hbar hgap)) := by
     simpa [F, twoModeFockHallCleanResponse] using hcont.tendsto.mono_left nhdsWithin_le_nhds
-  apply hlimit.congr'
-  filter_upwards [self_mem_nhdsWithin] with eta heta
-  exact (twoModeFockHallKuboResponse_re energy probability A B hbar hhbar hpos hsum eta heta).symm
+  have hi : Filter.Tendsto (Subtype.val : Set.Ioi (0 : ℝ) → ℝ)
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) (nhdsWithin 0 (Set.Ioi 0)) :=
+    Filter.tendsto_comap
+  refine (hlimit.comp hi).congr' (Filter.Eventually.of_forall fun eta => ?_)
+  exact (twoModeFockHallKuboResponse_re energy probability A B hbar hhbar hpos hsum eta.1 eta.2).symm
 
 end
 end SecondQuantization.Fermionic.Transport

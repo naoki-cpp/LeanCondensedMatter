@@ -21,7 +21,8 @@ private theorem kineticTrace_eq_entrySum (X Y : Matrix n n ℂ) :
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
   rw [Finset.sum_comm]
 
-private theorem precessionTrace_re_eq_zero (ℏ : ℝ) (H X : Matrix n n ℂ) (hH : Hᴴ = H) :
+private theorem precessionTrace_re_eq_zero (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
+    (H X : Matrix n n ℂ) (hH : Hᴴ = H) :
     ((Xᴴ * ((Complex.I * (ℏ : ℂ))⁻¹ • (H * X - X * H))).trace).re = 0 := by
   have hA : star (Xᴴ * (H * X)).trace = (Xᴴ * (H * X)).trace := by
     rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
@@ -166,7 +167,8 @@ private theorem entry_collision_dissipation (data : AngularKernelMoments Ω)
         Finset.sum_add_distrib, sq, neg_add_rev]
       ring
 
-private theorem orbitalKineticRHS_energyPair (ℏ : ℝ) (data : AngularKernelMoments Ω)
+private theorem orbitalKineticRHS_energyPair (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
+    (data : AngularKernelMoments Ω)
     (hK : ∀ p q, data.kernel p q = data.kernel q p) (H X : Ω → ComplexOrbitalMatrix)
     (hH : ∀ p, (H p)ᴴ = H p) :
     2 * (∑ p, ∑ i, ∑ j, (star (X p i j) * orbitalKineticRHS ℏ data H X p i j).re) =
@@ -194,7 +196,8 @@ private theorem orbitalKineticRHS_energyPair (ℏ : ℝ) (data : AngularKernelMo
 
 /-- Exact dissipation of the full squared Frobenius norm. Hermitian precession is
 energy-neutral even when its Hamiltonian varies across the angular grid. -/
-theorem hasDerivAt_orbitalKineticEnergy (ℏ : ℝ) (data : AngularKernelMoments Ω)
+theorem hasDerivAt_orbitalKineticEnergy (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
+    (data : AngularKernelMoments Ω)
     (hK : ∀ p q, data.kernel p q = data.kernel q p) (H : Ω → ComplexOrbitalMatrix)
     (hH : ∀ p, (H p)ᴴ = H p) (ρ : ℝ → Ω → ComplexOrbitalMatrix) (t : ℝ)
     (hρ : ∀ p i j, HasDerivAt (fun s => ρ s p i j)
@@ -208,7 +211,8 @@ theorem hasDerivAt_orbitalKineticEnergy (ℏ : ℝ) (data : AngularKernelMoments
 
 /-- On a finite time window the entire cost of angular differences is paid by the
 initial-to-final energy drop, with no assumption that the density stays mean-zero. -/
-theorem integral_orbitalAngularDissipation (ℏ : ℝ) (data : AngularKernelMoments Ω)
+theorem integral_orbitalAngularDissipation (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
+    (data : AngularKernelMoments Ω)
     (hK : ∀ p q, data.kernel p q = data.kernel q p) (H : Ω → ComplexOrbitalMatrix)
     (hH : ∀ p, (H p)ᴴ = H p) (ρ : ℝ → Ω → ComplexOrbitalMatrix) {a b : ℝ} (hab : a ≤ b)
     (hρ : ∀ t ∈ Set.Icc a b, ∀ p i j, HasDerivAt (fun s => ρ s p i j)
@@ -231,7 +235,8 @@ theorem integral_orbitalAngularDissipation (ℏ : ℝ) (data : AngularKernelMome
 unweighted angular spread of the full density. For positive `m` the resulting
 bound is independent of the length of the time window; it does not supply a
 pointwise smallness estimate for discarded modes. -/
-theorem angularSpread_integral_le_energy_drop (ℏ : ℝ) (data : AngularKernelMoments Ω)
+theorem angularSpread_integral_le_energy_drop (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
+    (data : AngularKernelMoments Ω)
     (hK : ∀ p q, data.kernel p q = data.kernel q p) {m : ℝ} (hm : ∀ p q, m ≤ data.kernel p q)
     (H : Ω → ComplexOrbitalMatrix) (hH : ∀ p, (H p)ᴴ = H p)
     (ρ : ℝ → Ω → ComplexOrbitalMatrix) {a b : ℝ} (hab : a ≤ b)
@@ -259,7 +264,8 @@ theorem angularSpread_integral_le_energy_drop (ℏ : ℝ) (data : AngularKernelM
 /-- Under symmetric nonnegative angular scattering and Hermitian precession Hamiltonians,
 the supplied kinetic trajectory cannot increase its total squared Frobenius norm.
 Hermiticity of the evolving matrices is not required. -/
-theorem orbitalKineticEnergy_antitoneOn_Icc (ℏ : ℝ) (data : AngularKernelMoments Ω)
+theorem orbitalKineticEnergy_antitoneOn_Icc (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
+    (data : AngularKernelMoments Ω)
     (hK : ∀ p q, data.kernel p q = data.kernel q p) (H : Ω → ComplexOrbitalMatrix)
     (hH : ∀ p, (H p)ᴴ = H p) (ρ : ℝ → Ω → ComplexOrbitalMatrix) {a b : ℝ}
     (hρ : ∀ t ∈ Set.Icc a b, ∀ p i j, HasDerivAt (fun s => ρ s p i j)

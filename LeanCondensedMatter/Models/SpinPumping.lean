@@ -110,7 +110,7 @@ theorem dGamma_exchangeTransport_eq_spinCurrent
     (m : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial)
     (component : SpinHalf.SpinSpace) (f : SchwartzComponents1D.Spatial) :
     dGamma (SchwartzComponents1D.State (Fin 2))
-      (heisenbergTransportFunctional ℏ
+      (heisenbergTransportFunctional (_hbar_ne := ⟨hℏ⟩) ℏ
         ((SchwartzSchrodinger1D.schrodingerOperator κ potential hpotential).compLeft (Fin 2) +
           (FiniteComponents.internalOperatorLinear (M := SchwartzComponents1D.Spatial) internalH -
             exchangeCoupling Jex m))

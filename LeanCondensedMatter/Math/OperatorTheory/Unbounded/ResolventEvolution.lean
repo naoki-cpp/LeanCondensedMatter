@@ -562,7 +562,7 @@ theorem stoneEvolution_apply_hasDerivAt
 Schrödinger derivative on the same operator domain. The parameter scale is
 explicit; no second self-adjoint generator or Stone construction is needed. -/
 theorem stoneEvolution_apply_hasDerivAt_div
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : A.domain) (hbar t : ℝ) :
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : A.domain) (hbar t : ℝ) (_hhbar : hbar ≠ 0) :
     HasDerivAt (fun s : ℝ => stoneEvolution A hA (s / hbar) (x : H))
       ((-(Complex.I / (hbar : ℂ))) •
         A ⟨stoneEvolution A hA (t / hbar) (x : H),

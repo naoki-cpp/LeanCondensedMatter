@@ -61,7 +61,7 @@ for bounded observables at every positive switching rate under real diagonal Sto
 theorem adiabaticIntegrable_grandCanonicalGibbsDensityOperator
     (ε : Mode → ℝ) (β μ : ℝ)
     (hsum : EigenbasisGibbsSummable (grandCanonicalEnergy (Config := Config) ε μ) β)
-    (D : Config → ℝ) (hbar : ℝ) (A B : CompletedFock Config →L[ℂ] CompletedFock Config)
+    (D : Config → ℝ) (hbar : ℝ) [NeZero hbar] (A B : CompletedFock Config →L[ℂ] CompletedFock Config)
     (ω η : ℝ) (hη : 0 < η) :
     AdiabaticIntegrable
       (LinearPMap.stoneEvolutionUnitaryGroup

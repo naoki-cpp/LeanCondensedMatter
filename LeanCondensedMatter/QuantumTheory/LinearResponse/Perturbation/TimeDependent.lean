@@ -20,8 +20,8 @@ Dyson recursion leaves physical scalar coupling `λ i / ℏ` and first variation
 The unperturbed dynamics are supplied as a one-parameter unitary group, without assuming a bounded
 generator. The Volterra equation only needs norm continuity of `V_I` on `[0,t]`; quantitative
 remainder estimates instead take an explicit uniform bound. Physical applications
-supply positive `hbar` and consistently scaled propagators; the algebraic definitions also allow
-other real parameters, and scalar norm estimates therefore use `|hbar|`.
+supply positive `hbar` and consistently scaled propagators. The algebraic definitions require
+`NeZero hbar` and allow either sign, so the scalar norm estimates use `|hbar|`.
 The Dyson construction is in the interaction picture. Identifying the full propagator with an
 unbounded Schrödinger generator `H₀ + λ V(t)` requires separate domain and evolution arguments.
 -/
@@ -45,8 +45,17 @@ noncomputable def timeDependentInteractionPerturbation
   heisenbergEvolution U t (V t)
 
 /-- The generic Dyson scalar corresponding to `H_λ(t) = H₀ + λ V(t)`. -/
-noncomputable def timeDependentPhysicalDysonCoupling (lam : ℝ) : ℂ :=
+noncomputable def timeDependentPhysicalDysonCoupling [_hbar_ne : NeZero hbar] (lam : ℝ) : ℂ :=
   (lam : ℂ) * (Complex.I / (hbar : ℂ))
+
+/-- The first propagator variation
+`K_V(t) = -(i / ℏ) ∫₀ᵗ V_I(s) ds`. -/
+noncomputable def timeDependentPropagatorFirstVariation [_hbar_ne : NeZero hbar]
+    (V : ℝ → (H →L[ℂ] H)) (t : ℝ) : H →L[ℂ] H :=
+  (-(Complex.I / (hbar : ℂ))) •
+    ∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s
+
+variable [NeZero hbar]
 
 /-- The norm of the scalar coupling is `|λ| / |ℏ|`, agreeing with `|λ| / ℏ` for positive ℏ. -/
 theorem norm_timeDependentPhysicalDysonCoupling (lam : ℝ) :
@@ -64,13 +73,6 @@ noncomputable def timeDependentInteractionPropagator
     (V : ℝ → (H →L[ℂ] H)) (lam t : ℝ) : H →L[ℂ] H :=
   Dyson.evolution (timeDependentInteractionPerturbation U V)
     (timeDependentPhysicalDysonCoupling hbar lam) t
-
-/-- The first propagator variation
-`K_V(t) = -(i / ℏ) ∫₀ᵗ V_I(s) ds`. -/
-noncomputable def timeDependentPropagatorFirstVariation
-    (V : ℝ → (H →L[ℂ] H)) (t : ℝ) : H →L[ℂ] H :=
-  (-(Complex.I / (hbar : ℂ))) •
-    ∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s
 
 @[simp]
 theorem timeDependentInteractionPropagator_zero_coupling
