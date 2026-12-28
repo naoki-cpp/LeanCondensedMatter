@@ -50,14 +50,19 @@ private def reviewOperation (e : Expr) : Bool :=
   (e.isAppOfArity `Real.log 1 && e.appArg!.isAppOf `Neg.neg) ||
   (e.isAppOfArity `Filter.Tendsto 5 && e.appFn!.appArg!.isAppOf `Bot.bot)
 
--- A proof can legitimately use a fallback in a contradiction argument.
+-- These dependencies have been removed throughout the library, including proofs.
+private def forbiddenDependency (n : Name) : Bool :=
+  #[`Nat.sub_eq_zero_of_le, `Real.log_neg_eq_log, `Real.log_abs,
+    `tsum_eq_zero_of_not_summable].contains n
+
+-- Other dependencies still require review on edited declarations.
 private def review (e : Expr) : Array Name :=
   e.foldConsts #[] fun n acc =>
-    if #[`Nat.sub_eq_zero_of_le, `Nat.zero_sub, `Nat.zero_sub_one, `Nat.pred_zero, `div_zero, `inv_zero,
+    if forbiddenDependency n || #[`Nat.zero_sub, `Nat.zero_sub_one, `Nat.pred_zero, `div_zero, `inv_zero,
          `Function.invFun, `Filter.limUnder,
-         `Filter.tendsto_bot, `Real.log_neg_eq_log, `Real.log_abs,
+         `Filter.tendsto_bot,
          `Real.log_zero, `Real.sqrt_eq_zero_of_nonpos, `ENNReal.toReal_top,
-         `tsum_eq_zero_of_not_summable, `MeasureTheory.integral_undef,
+         `MeasureTheory.integral_undef,
          `deriv_zero_of_not_differentiableAt, `getElem!, `List.get!, `Array.get!].contains n
     then acc.push n else acc
 
@@ -213,6 +218,10 @@ run_cmd do
     let .thmInfo t ← getConstInfo name | throwError "missing proof fixture {name}"
     unless (t.type.find? literalViolation).isNone && (t.value.find? literalViolation).isSome == expected do
       throwError "unexpected proof-only domain classification for {name}"
+  for n in #[``Nat.sub_eq_zero_of_le, ``Real.log_neg_eq_log, ``Real.log_abs,
+      ``tsum_eq_zero_of_not_summable] do
+    unless ((review (mkConst n)).any forbiddenDependency) do
+      throwError "missed unconditional domain dependency {n}"
   let .thmInfo t ← getConstInfo ``boundary | throwError "missing theorem fixture"
   unless (review t.value).contains `Nat.zero_sub && (t.type.find? natSub).isSome do
     throwError "missed natural subtraction or its proof dependency"
@@ -246,7 +255,9 @@ run_cmd do
         if let some op := term.find? reviewOperation then
           findings := findings.push s!"{part} uses {op.getAppFn.constName?.getD .anonymous}"
       let deps := review term
-      unless deps.isEmpty do
+      if deps.any forbiddenDependency then
+        logError m!"{site} [{part}] forbidden domain dependencies: {deps.filter forbiddenDependency}"
+      else if !deps.isEmpty then
         findings := findings.push s!"{part} dependencies {deps}"
     let checkBounds := terms.any fun (_, e) => (e.find? needsBound).isSome
     if findings.isEmpty && !checkBounds then continue

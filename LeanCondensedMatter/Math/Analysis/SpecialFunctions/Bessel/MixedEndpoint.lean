@@ -19,21 +19,24 @@ open scoped Topology
 
 private theorem integral_away {f : ℝ → ℂ} (hf : Continuous f)
     {a b δ : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hd : 0 < δ)
-    (h : ∀ x ∈ Set.Icc a b, δ ≤ |1 - x|) :
+    (h : ∀ x ∈ Set.Icc a b, δ ≤ |1 - x|) (s : ℝ)
+    (hs : ∀ x ∈ Set.Icc a b, 0 < s * (1 - x ^ 2)) :
     (∫ x in a..b, shellRemainder f x) =
       (∫ x in a..b, radialResolventWeight x * f x) +
-        ((Real.log (1 - b ^ 2) : ℂ) - Real.log (1 - a ^ 2)) / 2 * f 1 := by
+        ((Real.log (s * (1 - b ^ 2)) : ℂ) - Real.log (s * (1 - a ^ 2))) / 2 * f 1 := by
   have hn := away_ne ha hd h
   have hw := continuousOn_radialResolventWeight hn
   have hi := hw.intervalIntegrable_of_Icc hab (μ := volume)
   have he : (∫ x in a..b, radialResolventWeight x) =
-      (Real.log (1 - a ^ 2) - (Real.log (1 - b ^ 2) : ℂ)) / 2 := by
+      (Real.log (s * (1 - a ^ 2)) - (Real.log (s * (1 - b ^ 2)) : ℂ)) / 2 := by
     have ht (x : ℝ) (hx : x ∈ Set.uIcc a b) :
-        HasDerivAt (fun t => -(Real.log (1 - t ^ 2) : ℂ) / 2) (radialResolventWeight x) x := by
+        HasDerivAt (fun t => -(Real.log (s * (1 - t ^ 2)) : ℂ) / 2) (radialResolventWeight x) x := by
       rw [Set.uIcc_of_le hab] at hx
-      apply ((((((hasDerivAt_id' x).pow 2).const_sub 1).log (hn x hx)).ofReal_comp).neg.div_const
+      have hs' : s ≠ 0 := left_ne_zero_of_mul (hs x hx).ne'
+      have harg := (((hasDerivAt_id' x).pow 2).const_sub 1).const_mul s
+      apply (((harg.log (hs x hx).ne').ofReal_comp).neg.div_const
         (2 : ℂ)).congr_deriv
-      simp only [radialResolventWeight, Pi.pow_apply]
+      simp only [radialResolventWeight, Pi.pow_apply, mul_div_mul_left _ _ hs']
       push_cast
       ring
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt ht hi]
@@ -69,18 +72,22 @@ private theorem radialPV_split {f : ℝ → ℂ} (hf : Continuous f) (hf' : Diff
   have hi (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :=
     intervalIntegrable_shellRemainder hf hf' ha hb
   have he : Real.log ((2 - δ) / (2 + δ)) =
-      Real.log (1 - (1-δ)^2) - Real.log (1 - (1+δ)^2) := by
-    rw [show 1 - (1-δ)^2 = δ * (2-δ) by ring, show 1 - (1+δ)^2 = -(δ * (2+δ)) by ring,
-      Real.log_neg_eq_log, Real.log_mul hd.ne' (by linarith), Real.log_mul hd.ne' (by linarith),
+      Real.log (1 - (1-δ)^2) - Real.log (-(1 - (1+δ)^2)) := by
+    rw [show 1 - (1-δ)^2 = δ * (2-δ) by ring, show -(1 - (1+δ)^2) = δ * (2+δ) by ring,
+      Real.log_mul hd.ne' (by linarith), Real.log_mul hd.ne' (by linarith),
       Real.log_div (by linarith) (by linarith)]
     ring
   rw [radialPV, ← intervalIntegral.integral_add_adjacent_intervals
     (hi 0 (1-δ) le_rfl (by linarith)) (hi _ L (by linarith) (by linarith)),
     ← intervalIntegral.integral_add_adjacent_intervals
       (hi (1-δ) (1+δ) (by linarith) (by linarith)) (hi _ L (by linarith) (by linarith)),
-    integral_away hf le_rfl (by linarith) hd hl,
-    integral_away hf (by linarith) (by linarith) hd hr,
-    show 1 - L^2 = -(L^2 - 1) by ring, Real.log_neg_eq_log, he]
+    integral_away hf le_rfl (by linarith) hd hl 1 (by
+      intro x hx
+      nlinarith [hx.1, hx.2]),
+    integral_away hf (by linarith) (by linarith) hd hr (-1) (by
+      intro x hx
+      nlinarith [hx.1]), he]
+  simp only [one_mul, neg_one_mul, show -(1 - L^2) = L^2 - 1 by ring]
   simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero, Real.log_one,
     Complex.ofReal_zero, Complex.ofReal_sub]
   ring
