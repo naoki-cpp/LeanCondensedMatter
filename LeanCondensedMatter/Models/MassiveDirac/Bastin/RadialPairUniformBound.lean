@@ -90,42 +90,10 @@ theorem norm_radialInterbandCurrentAmplitude_le
   simpa only [mul_comm (energy v m p 0) (v ^ 2)] using
       mul_le_mul_of_nonneg_right (abs_mass_le_energy v m p 0) (sq_nonneg v)
 
-/-- Momentum-independent separation between a target-centered window and the opposite-band pole. -/
-def radialBastinMassWindowMargin (m radius : ℝ) : ℝ :=
-  2 * |m| - radius
-
-/-- The mass-window margin is a lower bound for the shifted real interband denominator at every
-radial momentum. -/
-theorem radialBastinMassWindowMargin_le_abs_gap_add_offset
-    (band : TwoBand) (v m p offset radius : ℝ)
-    (hoffset : |offset| ≤ radius) :
-    radialBastinMassWindowMargin m radius ≤
-      |interbandEnergyGap band v m p 0 + offset| := by
-  have hgap : 2 * |m| ≤ |interbandEnergyGap band v m p 0| :=
-    two_mul_abs_mass_le_abs_interbandEnergyGap band v m p 0
-  have hshift :=
-    QuantumTheory.Transport.abs_gap_sub_radius_le_abs_gap_add_offset
-      (interbandEnergyGap band v m p 0) offset radius hoffset
-  unfold radialBastinMassWindowMargin
-  linarith
-
-/-- Either physical spectral-side opposite-band resolvent is uniformly bounded by the
-inverse mass-window margin. -/
-theorem norm_radialSpectatorResolvent_le_inv_margin
-    (side : SpectralSide) (band : TwoBand) (v m p offset radius broadening : ℝ)
-    (hradius : radius < 2 * |m|) (hoffset : |offset| ≤ radius) :
-    ‖((((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) +
-        (((side.regulator broadening : ℝ) : ℂ) * Complex.I))⁻¹)‖ ≤
-      (radialBastinMassWindowMargin m radius)⁻¹ := by
-  exact norm_inv_spectralParameter_le_inv side
-      (interbandEnergyGap band v m p 0 + offset) broadening
-      (radialBastinMassWindowMargin m radius) (sub_pos.mpr hradius)
-      (radialBastinMassWindowMargin_le_abs_gap_add_offset band v m p offset radius hoffset)
-
 /-- Explicit uniform bound for the regular radial spectator/current factor. -/
 def radialInterbandSpectatorUniformBound
     (e v m radius : ℝ) : ℝ :=
-  2 * (radialBastinMassWindowMargin m radius)⁻¹ ^ 2 * (e ^ 2 * v ^ 2)
+  2 * (2 * |m| - radius)⁻¹ ^ 2 * (e ^ 2 * v ^ 2)
 
 /-- The regular radial spectator/current factor is uniformly bounded throughout the fixed target
 window, independently of momentum and broadening. -/
@@ -140,20 +108,15 @@ theorem norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
     simp at hradius
     linarith [abs_nonneg offset]
   have hE : energy v m p 0 ≠ 0 := ne_of_gt (energy_pos_of_mass_ne_zero v m p 0 hm)
-  rw [targetCenteredInterbandSpectatorCurrentFactor_radial_eq
-    band e v m p offset broadening hE]
-  rw [norm_mul, radialInterbandSpectatorUniformBound]
-  refine mul_le_mul ?_ (norm_radialInterbandCurrentAmplitude_le band e v m p hE)
-    (norm_nonneg _) (by positivity)
-  rw [two_mul]
-  refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
-  all_goals rw [norm_pow]; apply pow_le_pow_left₀ (norm_nonneg _)
-  · simpa only [SpectralSide.regulator_retarded] using
-      norm_radialSpectatorResolvent_le_inv_margin
-        .retarded band v m p offset radius broadening hradius hoffset
-  · simpa [SpectralSide.regulator_advanced, sub_eq_add_neg] using
-      norm_radialSpectatorResolvent_le_inv_margin
-        .advanced band v m p offset radius broadening hradius hoffset
+  have hblock (b : TwoBand) :
+      ‖bandCurrentBlockTrace 0 1 b (oppositeBand b) e v m p 0‖ ≤ e ^ 2 * v ^ 2 := by
+    rw [bastinXYBandBlockTrace_opposite_source_radial b e v m p hE]
+    exact norm_radialInterbandCurrentAmplitude_le b e v m p hE
+  unfold targetCenteredInterbandSpectatorCurrentFactor radialInterbandSpectatorUniformBound
+  refine norm_interbandPoleRegularFactor_le broadening
+    (two_mul_abs_mass_le_abs_interbandEnergyGap band v m p 0) hradius hoffset (hblock band) ?_
+  rw [bandCurrentBlockTrace_swap]
+  simpa only [oppositeBand_oppositeBand] using hblock (oppositeBand band)
 
 /-- Uniform norm bound for the complete energy-integrated radial Bastin pair. -/
 def radialInterbandBastinPairUniformBound
