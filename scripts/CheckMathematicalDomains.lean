@@ -53,13 +53,12 @@ private def reviewOperation (e : Expr) : Bool :=
 -- These dependencies have been removed throughout the library, including proofs.
 private def forbiddenDependency (n : Name) : Bool :=
   #[`Nat.sub_eq_zero_of_le, `Real.log_neg_eq_log, `Real.log_abs,
-    `tsum_eq_zero_of_not_summable].contains n
+    `tsum_eq_zero_of_not_summable, `Function.invFun, `Filter.limUnder].contains n
 
 -- Other dependencies still require review on edited declarations.
 private def review (e : Expr) : Array Name :=
   e.foldConsts #[] fun n acc =>
     if forbiddenDependency n || #[`Nat.zero_sub, `Nat.zero_sub_one, `Nat.pred_zero, `div_zero, `inv_zero,
-         `Function.invFun, `Filter.limUnder,
          `Filter.tendsto_bot,
          `Real.log_zero, `Real.sqrt_eq_zero_of_nonpos, `ENNReal.toReal_top,
          `MeasureTheory.integral_undef,
@@ -219,7 +218,7 @@ run_cmd do
     unless (t.type.find? literalViolation).isNone && (t.value.find? literalViolation).isSome == expected do
       throwError "unexpected proof-only domain classification for {name}"
   for n in #[``Nat.sub_eq_zero_of_le, ``Real.log_neg_eq_log, ``Real.log_abs,
-      ``tsum_eq_zero_of_not_summable] do
+      ``tsum_eq_zero_of_not_summable, ``Function.invFun, ``Filter.limUnder] do
     unless ((review (mkConst n)).any forbiddenDependency) do
       throwError "missed unconditional domain dependency {n}"
   let .thmInfo t ← getConstInfo ``boundary | throwError "missing theorem fixture"

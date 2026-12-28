@@ -70,7 +70,8 @@ private theorem quarticFourierCrossingInterior_eq_crossedTrace
 subtracted explicitly. The finite kernels are computed from the supplied
 momentum matrices, not assumed equal to the continuum kernels. The lift assigns
 odd, injective physical coordinates to separations (e.g. centered representatives
-on an odd square torus scaled by the lattice spacing). No approximation of an
+on an odd square torus scaled by the lattice spacing). The zero extension is
+evaluated only at lifted sites and their negatives. No approximation of an
 integral or claim about the unmixed words is used. The model's Pauli vertices are
 dimensionless; the charge-current and Bastin prefactors remain downstream. -/
 theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
@@ -83,7 +84,7 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
     let A := fun k => (R k).conjTranspose
     let J := ![inverseFourierCoeff (fun k => A k * X k * R k), inverseFourierCoeff (fun k => R k * Y k * A k)]
     let phys := fun (F : AddChar K ℂ → Matrix (Fin 2) (Fin 2) ℂ) r =>
-      ((a : ℂ)⁻¹) • F (Function.invFun lift r)
+      ((a : ℂ)⁻¹) • Function.extend lift F 0 r
     let out (d : GaussianCrossedDiagram) (s : AddChar K ℂ) :=
       finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel d v m μ η g hbar pMax (lift s) +
         finiteSiteGaussianCrossedBlockDefect d v m μ η g hbar pMax
@@ -95,8 +96,8 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
   have ha' : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha
   have hphys (F : AddChar K ℂ → Matrix (Fin 2) (Fin 2) ℂ) (s : AddChar K ℂ) :
       (a : ℂ) • phys F (lift s) = F s := by
-    change (a : ℂ) • ((a : ℂ)⁻¹ • F (Function.invFun lift (lift s))) = F s
-    rw [Function.leftInverse_invFun hinj s, smul_smul, mul_inv_cancel₀ ha', one_smul]
+    change (a : ℂ) • ((a : ℂ)⁻¹ • Function.extend lift F 0 (lift s)) = F s
+    rw [hinj.extend_apply, smul_smul, mul_inv_cancel₀ ha', one_smul]
   have hmodel (d : GaussianCrossedDiagram) (s : AddChar K ℂ) :
       gaussianCrossedTraceKernel d (inverseFourierCoeff R) (inverseFourierCoeff A) J s =
         (a : ℂ)^4 * out d s := by
