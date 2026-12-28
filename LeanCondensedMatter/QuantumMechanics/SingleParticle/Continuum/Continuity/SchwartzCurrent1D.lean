@@ -45,7 +45,7 @@ noncomputable section
 Schrödinger localization transport. -/
 theorem schwartzVelocityLocalizationFlux_eq_comp1D
     (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth) :
-    ((heisenbergDerivation ℏ (SchwartzSchrodinger1D.schrodingerOperator κ potential hpotential)).comp
+    ((heisenbergDerivation (_hbar_ne := ⟨hℏ⟩) ℏ (SchwartzSchrodinger1D.schrodingerOperator κ potential hpotential)).comp
         SchwartzKinetic1D.multiplicationLinear) =
       (_root_.ConservationLaw.localizedQuantityFunctional
         SchwartzKinetic1D.multiplicationLinear
@@ -74,7 +74,7 @@ theorem schwartzComponentVelocityLocalizationFlux_eq_comp1D
     (hpotential : potential.HasTemperateGrowth)
     (W : SchwartzComponents1D.State ι →ₗ[ℂ] SchwartzComponents1D.State ι)
     (hW : ∀ f, ⁅W, SchwartzComponents1D.multiplicationLinear (ι := ι) f⁆ = 0) :
-    ((heisenbergDerivation ℏ
+    ((heisenbergDerivation (_hbar_ne := ⟨hℏ⟩) ℏ
       ((SchwartzSchrodinger1D.schrodingerOperator κ potential hpotential).compLeft ι + W)).comp
         (SchwartzComponents1D.multiplicationLinear (ι := ι))) =
       (_root_.ConservationLaw.localizedQuantityFunctional

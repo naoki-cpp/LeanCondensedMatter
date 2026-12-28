@@ -27,7 +27,8 @@ variable {Ω : Type*} [Fintype Ω]
 /-- An angular sample gives the same coupling as the normalized sphere if its pure and
 mixed coordinate fourth moments agree. These are quadrature conditions, not a claim
 that the selected angular probe span is invariant. -/
-theorem orbitalRate_eq_weightedShellDoubleCommutator (axis : Fin 3) (ℏ c₁ c₂ r : ℝ)
+theorem orbitalRate_eq_weightedShellDoubleCommutator (axis : Fin 3)
+    (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (k : Ω → Fin 3 → ℝ) (weight : Ω → ℝ)
     (hfour : ∀ i, ∑ p, weight p * k p i ^ 4 = r ^ 4 / 5)
     (hmixed : ∀ i j, i ≠ j → ∑ p, weight p * (k p i ^ 2 * k p j ^ 2) = r ^ 4 / 15) :
@@ -59,19 +60,20 @@ noncomputable def shellDipoleMoment (axis : Fin 3) (X : Ω → ComplexOrbitalMat
 /-- The probe actually generated from the constant dipole by orbital precession.
 It is a matrix-valued quadratic angular mode. -/
 noncomputable def orbitalDipolePrecessionProbe (data : AngularKernelMoments Ω) (axis : Fin 3)
-    (ℏ c₁ c₂ r : ℝ) (p : Ω) : ComplexOrbitalMatrix :=
+    (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ] (p : Ω) : ComplexOrbitalMatrix :=
   orbitalPrecession ℏ (fixedRadiusOrbitalHamiltonian data c₁ c₂ r p)
     (cartesianAngularMomentum 1 axis)
 
 /-- The moment of the precession-generated probe in the two-mode normalization. -/
 noncomputable def shellQuadrupoleMoment (data : AngularKernelMoments Ω) (axis : Fin 3)
-    (ℏ c₁ c₂ r : ℝ) (X : Ω → ComplexOrbitalMatrix) : ℝ :=
+    (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
+    (_hA : orbitalRate axis ℏ 1 c₁ c₂ r ≠ 0) (X : Ω → ComplexOrbitalMatrix) : ℝ :=
   angularTraceMoment (orbitalDipolePrecessionProbe data axis ℏ c₁ c₂ r) X /
     orbitalRate axis ℏ 1 c₁ c₂ r
 
 /-- Twice-precessed probe after subtraction of the two-mode dipole component. -/
 noncomputable def shellFeedbackProbe (data : AngularKernelMoments Ω) (axis : Fin 3)
-    (ℏ c₁ c₂ r : ℝ) (p : Ω) : ComplexOrbitalMatrix :=
+    (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ] (p : Ω) : ComplexOrbitalMatrix :=
   -orbitalPrecession ℏ (fixedRadiusOrbitalHamiltonian data c₁ c₂ r p)
     (orbitalDipolePrecessionProbe data axis ℏ c₁ c₂ r p) -
     orbitalRate axis ℏ 1 c₁ c₂ r • cartesianAngularMomentum 1 axis
@@ -81,7 +83,8 @@ probe with the constant Cartesian dipole times the sphere-averaged coupling.
 For a general finite angular sample this includes any discretization error in that
 replacement, as well as contributions from discarded angular and matrix modes. -/
 noncomputable def shellQuadrupoleFeedback (data : AngularKernelMoments Ω) (axis : Fin 3)
-    (ℏ c₁ c₂ r : ℝ) (X : Ω → ComplexOrbitalMatrix) : ℝ :=
+    (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
+    (_hA : orbitalRate axis ℏ 1 c₁ c₂ r ≠ 0) (X : Ω → ComplexOrbitalMatrix) : ℝ :=
   angularTraceMoment (shellFeedbackProbe data axis ℏ c₁ c₂ r) X /
     orbitalRate axis ℏ 1 c₁ c₂ r
 
@@ -89,18 +92,18 @@ noncomputable def shellQuadrupoleFeedback (data : AngularKernelMoments Ω) (axis
 with the explicit quadrupole feedback. No smallness, vanishing residual, or invariant
 two-mode span is needed. -/
 theorem hasDerivAt_shellDipole_and_quadrupole_of_matrixKinetics
-    (data : AngularKernelMoments Ω) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ)
+    (data : AngularKernelMoments Ω) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (hA : 0 < orbitalRate axis ℏ 1 c₁ c₂ r)
     (hsym : ∀ p q, data.kernel p q = data.kernel q p)
     (ρ : ℝ → Ω → ComplexOrbitalMatrix) (t : ℝ)
     (hρ : ∀ p i j, HasDerivAt (fun s => ρ s p i j)
       (orbitalKineticRHS ℏ data (fixedRadiusOrbitalHamiltonian data c₁ c₂ r) (ρ t) p i j) t) :
     let A := orbitalRate axis ℏ 1 c₁ c₂ r
-    let Q := shellQuadrupoleMoment data axis ℏ c₁ c₂ r
+    let Q := shellQuadrupoleMoment data axis ℏ c₁ c₂ r hA.ne'
     HasDerivAt (fun s => shellDipoleMoment axis (ρ s)) (-A * Q (ρ t)) t ∧
       HasDerivAt (fun s => Q (ρ s))
         (shellDipoleMoment axis (ρ t) - data.degreeTwoRate * Q (ρ t) +
-          shellQuadrupoleFeedback data axis ℏ c₁ c₂ r (ρ t)) t := by
+          shellQuadrupoleFeedback data axis ℏ c₁ c₂ r hA.ne' (ρ t)) t := by
   let H := fixedRadiusOrbitalHamiltonian data c₁ c₂ r
   let L : Ω → ComplexOrbitalMatrix := fun _ => cartesianAngularMomentum 1 axis
   let K := orbitalDipolePrecessionProbe data axis ℏ c₁ c₂ r
@@ -146,7 +149,7 @@ the homogeneous two-mode model at the existing Sohn coupling. The error bound is
 controlled on the stated window by the initial mismatch and the explicit residual;
 this theorem does not assert that the residual is small. -/
 theorem shellMoments_twoMode_error_le_of_matrixKinetics
-    (data : AngularKernelMoments Ω) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ)
+    (data : AngularKernelMoments Ω) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (hA : 0 < orbitalRate axis ℏ 1 c₁ c₂ r) (hd : 0 ≤ data.degreeTwoRate)
     (hsym : ∀ p q, data.kernel p q = data.kernel q p)
     (ρ : ℝ → Ω → ComplexOrbitalMatrix) (u v : ℝ → ℝ) {R T t : ℝ}
@@ -155,17 +158,17 @@ theorem shellMoments_twoMode_error_le_of_matrixKinetics
       (orbitalKineticRHS ℏ data (fixedRadiusOrbitalHamiltonian data c₁ c₂ r) (ρ s) p i j) s)
     (hu : ∀ s ∈ Set.Icc 0 T, HasDerivAt u (-(orbitalRate axis ℏ 1 c₁ c₂ r) * v s) s)
     (hv : ∀ s ∈ Set.Icc 0 T, HasDerivAt v (u s - data.degreeTwoRate * v s) s)
-    (hR : ∀ s ∈ Set.Icc 0 T, |shellQuadrupoleFeedback data axis ℏ c₁ c₂ r (ρ s)| ≤ R) :
+    (hR : ∀ s ∈ Set.Icc 0 T, |shellQuadrupoleFeedback data axis ℏ c₁ c₂ r hA.ne' (ρ s)| ≤ R) :
     let A := orbitalRate axis ℏ 1 c₁ c₂ r
     let P (s : ℝ) := shellDipoleMoment axis (ρ s)
-    let Q (s : ℝ) := shellQuadrupoleMoment data axis ℏ c₁ c₂ r (ρ s)
+    let Q (s : ℝ) := shellQuadrupoleMoment data axis ℏ c₁ c₂ r hA.ne' (ρ s)
     Real.sqrt ((P t - u t) ^ 2 + A * (Q t - v t) ^ 2) ≤
       Real.sqrt ((P 0 - u 0) ^ 2 + A * (Q 0 - v 0) ^ 2) + (Real.sqrt A * R) * t := by
   dsimp only
   let A := orbitalRate axis ℏ 1 c₁ c₂ r
   let P (s : ℝ) := shellDipoleMoment axis (ρ s)
-  let Q (s : ℝ) := shellQuadrupoleMoment data axis ℏ c₁ c₂ r (ρ s)
-  let g (s : ℝ) := shellQuadrupoleFeedback data axis ℏ c₁ c₂ r (ρ s)
+  let Q (s : ℝ) := shellQuadrupoleMoment data axis ℏ c₁ c₂ r hA.ne' (ρ s)
+  let g (s : ℝ) := shellQuadrupoleFeedback data axis ℏ c₁ c₂ r hA.ne' (ρ s)
   have hfP (s : ℝ) (hs : s ∈ Set.Icc 0 T) : HasDerivAt P (-A * Q s + (0 : ℝ)) s := by
     rw [add_zero]
     exact (hasDerivAt_shellDipole_and_quadrupole_of_matrixKinetics
@@ -205,7 +208,8 @@ the orbital Hamiltonian, and the angular sample. It does not assume a two-mode
 solution or a separate bound on the residual. This envelope need not be small on
 a long relaxation timescale. -/
 noncomputable def shellQuadrupoleFeedbackEnvelope (data : AngularKernelMoments Ω)
-    (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) (X₀ : Ω → ComplexOrbitalMatrix) : ℝ :=
+    (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
+    (_hA : orbitalRate axis ℏ 1 c₁ c₂ r ≠ 0) (X₀ : Ω → ComplexOrbitalMatrix) : ℝ :=
   (Fintype.card Ω : ℝ)⁻¹ *
       (∑ p, ∑ i, ∑ j, ‖shellFeedbackProbe data axis ℏ c₁ c₂ r p i j‖) *
       Real.sqrt (orbitalKineticEnergy X₀) / orbitalRate axis ℏ 1 c₁ c₂ r
@@ -224,7 +228,7 @@ the trajectory contractivity controls the residual by its explicit probe and ini
 full density. The linear-in-time bound is a finite-window estimate, not a derivation
 of the long-time microscopic relaxation rate. -/
 theorem shellMoments_twoMode_error_le_of_initialKineticEnergy
-    (data : AngularKernelMoments Ω) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ)
+    (data : AngularKernelMoments Ω) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (hA : 0 < orbitalRate axis ℏ 1 c₁ c₂ r) (hd : 0 ≤ data.degreeTwoRate)
     (hsym : ∀ p q, data.kernel p q = data.kernel q p)
     (ρ : ℝ → Ω → ComplexOrbitalMatrix) (u v : ℝ → ℝ) {T t : ℝ}
@@ -235,8 +239,8 @@ theorem shellMoments_twoMode_error_le_of_initialKineticEnergy
     (hv : ∀ s ∈ Set.Icc 0 T, HasDerivAt v (u s - data.degreeTwoRate * v s) s) :
     let A := orbitalRate axis ℏ 1 c₁ c₂ r
     let P (s : ℝ) := shellDipoleMoment axis (ρ s)
-    let Q (s : ℝ) := shellQuadrupoleMoment data axis ℏ c₁ c₂ r (ρ s)
-    let R := shellQuadrupoleFeedbackEnvelope data axis ℏ c₁ c₂ r (ρ 0)
+    let Q (s : ℝ) := shellQuadrupoleMoment data axis ℏ c₁ c₂ r hA.ne' (ρ s)
+    let R := shellQuadrupoleFeedbackEnvelope data axis ℏ c₁ c₂ r hA.ne' (ρ 0)
     Real.sqrt ((P t - u t) ^ 2 + A * (Q t - v t) ^ 2) ≤
       Real.sqrt ((P 0 - u 0) ^ 2 + A * (Q 0 - v 0) ^ 2) + (Real.sqrt A * R) * t := by
   dsimp only
@@ -254,7 +258,7 @@ theorem shellMoments_twoMode_error_le_of_initialKineticEnergy
     (abs_angularTraceMoment_le_of_entry_norm _ _ _ hnorm) hA.le
 
 private theorem feedback_sq_le_dissipation [Nonempty Ω]
-    (data : AngularKernelMoments Ω) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ)
+    (data : AngularKernelMoments Ω) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (hA : 0 < orbitalRate axis ℏ 1 c₁ c₂ r) (hd : 0 < data.degreeTwoRate)
     (hcenter : ∑ p, shellFeedbackProbe data axis ℏ c₁ c₂ r p = 0)
     {m : ℝ} (hm : 0 < m) (hlower : ∀ p q, m ≤ data.kernel p q)
@@ -262,7 +266,7 @@ private theorem feedback_sq_le_dissipation [Nonempty Ω]
     let A := orbitalRate axis ℏ 1 c₁ c₂ r
     let B := shellFeedbackProbe data axis ℏ c₁ c₂ r
     let N : ℝ := Fintype.card Ω
-    A * (shellQuadrupoleFeedback data axis ℏ c₁ c₂ r X) ^ 2 ≤
+    A * (shellQuadrupoleFeedback data axis ℏ c₁ c₂ r hA.ne' X) ^ 2 ≤
       2 * data.degreeTwoRate *
         (orbitalKineticEnergy B / (4 * N ^ 3 * A * data.degreeTwoRate * m)) *
           orbitalAngularDissipation data X := by
@@ -296,7 +300,7 @@ private theorem feedback_sq_le_dissipation [Nonempty Ω]
 tracking error on the whole window. The bound uses the actual energy drop; no
 uniform density anisotropy or pointwise decay of the feedback is assumed. -/
 theorem shellMoments_twoMode_error_sq_le_energy_drop [Nonempty Ω]
-    (data : AngularKernelMoments Ω) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ)
+    (data : AngularKernelMoments Ω) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (hA : 0 < orbitalRate axis ℏ 1 c₁ c₂ r) (hd : 0 < data.degreeTwoRate)
     (hcenter : ∑ p, shellFeedbackProbe data axis ℏ c₁ c₂ r p = 0)
     (hsym : ∀ p q, data.kernel p q = data.kernel q p)
@@ -309,7 +313,7 @@ theorem shellMoments_twoMode_error_sq_le_energy_drop [Nonempty Ω]
     let A := orbitalRate axis ℏ 1 c₁ c₂ r
     let B := shellFeedbackProbe data axis ℏ c₁ c₂ r
     let err (s : ℝ) := (shellDipoleMoment axis (ρ s) - u s) ^ 2 +
-      A * (shellQuadrupoleMoment data axis ℏ c₁ c₂ r (ρ s) - v s) ^ 2
+      A * (shellQuadrupoleMoment data axis ℏ c₁ c₂ r hA.ne' (ρ s) - v s) ^ 2
     err t ≤ err a + orbitalKineticEnergy B / (4 * (Fintype.card Ω : ℝ) ^ 3 *
       A * data.degreeTwoRate * m) * (orbitalKineticEnergy (ρ a) - orbitalKineticEnergy (ρ t)) := by
   intro A B err
@@ -317,8 +321,8 @@ theorem shellMoments_twoMode_error_sq_le_energy_drop [Nonempty Ω]
   let N : ℝ := Fintype.card Ω
   let C := orbitalKineticEnergy B / (4 * N ^ 3 * A * d * m)
   let x s := shellDipoleMoment axis (ρ s) - u s
-  let y s := shellQuadrupoleMoment data axis ℏ c₁ c₂ r (ρ s) - v s
-  let g s := shellQuadrupoleFeedback data axis ℏ c₁ c₂ r (ρ s)
+  let y s := shellQuadrupoleMoment data axis ℏ c₁ c₂ r hA.ne' (ρ s) - v s
+  let g s := shellQuadrupoleFeedback data axis ℏ c₁ c₂ r hA.ne' (ρ s)
   let D s := orbitalAngularDissipation data (ρ s)
   let E s := orbitalKineticEnergy (ρ s)
   have budget (s : ℝ) : A * g s ^ 2 ≤ 2 * d * C * D s :=
@@ -356,7 +360,7 @@ No homogeneous comparison trajectory or quasistationary closure is assumed.
 The three costs are the initial quadrupole mismatch, the energy available to
 discarded modes, and the finite inertia of the quadrupole. -/
 theorem shellDipole_exp_error_sq_le [Nonempty Ω]
-    (data : AngularKernelMoments Ω) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ)
+    (data : AngularKernelMoments Ω) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (hA : 0 < orbitalRate axis ℏ 1 c₁ c₂ r) (hd : 0 < data.degreeTwoRate)
     (hcenter : ∑ p, shellFeedbackProbe data axis ℏ c₁ c₂ r p = 0)
     (hsym : ∀ p q, data.kernel p q = data.kernel q p)
@@ -367,7 +371,7 @@ theorem shellDipole_exp_error_sq_le [Nonempty Ω]
     let A := orbitalRate axis ℏ 1 c₁ c₂ r
     let d := data.degreeTwoRate
     let P s := shellDipoleMoment axis (ρ s)
-    let Q s := shellQuadrupoleMoment data axis ℏ c₁ c₂ r (ρ s)
+    let Q s := shellQuadrupoleMoment data axis ℏ c₁ c₂ r hA.ne' (ρ s)
     let B := shellFeedbackProbe data axis ℏ c₁ c₂ r
     (P t - P a * Real.exp (-(A / d) * (t - a))) ^ 2 ≤
       A * (Q a - P a / d) ^ 2 +
@@ -378,7 +382,7 @@ theorem shellDipole_exp_error_sq_le [Nonempty Ω]
   let u s := P a * Real.exp (-(A / d) * (s-a))
   let x s := P s - u s
   let y s := Q s - u s / d
-  let g s := shellQuadrupoleFeedback data axis ℏ c₁ c₂ r (ρ s)
+  let g s := shellQuadrupoleFeedback data axis ℏ c₁ c₂ r hA.ne' (ρ s)
   let D s := orbitalAngularDissipation data (ρ s)
   let E s := orbitalKineticEnergy (ρ s)
   let C := orbitalKineticEnergy B / (2 * (Fintype.card Ω : ℝ) ^ 3 * A * d * m)

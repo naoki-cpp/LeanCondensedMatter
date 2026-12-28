@@ -113,7 +113,8 @@ private lemma mixH (data : AngularKernelMoments AxesCornersLabel)
       field_simp [hz, ← pow_two] <;> ring_nf <;> rw [hsq] <;> ring
 
 
-private theorem twice_entry (ℏ : ℝ) (H X : ComplexOrbitalMatrix) (i j : Fin 3) :
+private theorem twice_entry (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
+    (H X : ComplexOrbitalMatrix) (i j : Fin 3) :
     (-orbitalPrecession ℏ H (orbitalPrecession ℏ H X)) i j =
       (↑ℏ : ℂ)⁻¹ ^ 2 *
         ∑ k, ∑ l, (H i k * H k l * X l j -
@@ -129,7 +130,8 @@ set_option maxHeartbeats 3000000 in
 /-- The exact matrix feedback is centered for the 120 equally weighted labels
 of the axes-and-corners quadrature, independently of the collision weights. -/
 theorem axesCorners_sum_shellFeedbackProbe (data : AngularKernelMoments AxesCornersLabel)
-    (hd : data.direction = axesCornersDirection) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) :
+    (hd : data.direction = axesCornersDirection) (axis : Fin 3)
+    (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ] :
     ∑ p, shellFeedbackProbe data axis ℏ c₁ c₂ r p = 0 := by
   ext i j
   simp only [Matrix.sum_apply, shellFeedbackProbe, orbitalDipolePrecessionProbe,
@@ -147,7 +149,7 @@ theorem axesCorners_sum_shellFeedbackProbe (data : AngularKernelMoments AxesCorn
 /-- A concrete positive constant-rate shell has the exact matrix centering
 needed by the two-mode energy-drop estimate. -/
 theorem axesCornersConstant_sum_shellFeedbackProbe (m : ℝ) (hm : 0 ≤ m)
-    (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) :
+    (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ] :
     ∑ p, shellFeedbackProbe (axesCornersConstantMoments m hm) axis ℏ c₁ c₂ r p = 0 :=
   axesCorners_sum_shellFeedbackProbe _ rfl axis ℏ c₁ c₂ r
 
@@ -155,7 +157,7 @@ theorem axesCornersConstant_sum_shellFeedbackProbe (m : ℝ) (hm : 0 ≤ m)
 `A/(120m)` within an explicit error, for arbitrary orbital couplings with
 positive `A`. No matrix centering or two-mode closure is assumed. -/
 theorem axesCornersConstant_shellDipole_exp_error_sq_le
-    (m : ℝ) (hm : 0 < m) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ)
+    (m : ℝ) (hm : 0 < m) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (hA : 0 < orbitalRate axis ℏ 1 c₁ c₂ r) (ρ : ℝ → AxesCornersLabel → ComplexOrbitalMatrix)
     {a t : ℝ} (hat : a ≤ t)
     (hρ : ∀ s ∈ Set.Icc a t, ∀ p i j, HasDerivAt (fun z => ρ z p i j)
@@ -165,19 +167,23 @@ theorem axesCornersConstant_shellDipole_exp_error_sq_le
     let data := axesCornersConstantMoments m hm.le
     let A := orbitalRate axis ℏ 1 c₁ c₂ r
     let d := 120 * m
+    let hd : 0 < d := mul_pos (by norm_num : (0 : ℝ) < 120) hm
+    let _hden : 2 * 120 ^ 3 * A * d * m ≠ 0 :=
+      mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hA.ne') hd.ne') hm.ne'
     let P s := shellDipoleMoment axis (ρ s)
-    let Q s := shellQuadrupoleMoment data axis ℏ c₁ c₂ r (ρ s)
+    let Q s := shellQuadrupoleMoment data axis ℏ c₁ c₂ r hA.ne' (ρ s)
     let B := shellFeedbackProbe data axis ℏ c₁ c₂ r
     (P t - P a * Real.exp (-(A / d) * (t - a))) ^ 2 ≤
       A * (Q a - P a / d) ^ 2 + orbitalKineticEnergy B / (2 * 120 ^ 3 * A * d * m) *
         (orbitalKineticEnergy (ρ a) - orbitalKineticEnergy (ρ t)) +
       (A / d ^ 2) ^ 2 / 2 * (P a) ^ 2 := by
+  intro data A d hpos _hden P Q B
   have hd : (axesCornersConstantMoments m hm.le).degreeTwoRate = 120 * m := by
     simp [AngularKernelMoments.degreeTwoRate, axesCornersConstantMoments]
   have hcard : (Fintype.card AxesCornersLabel : ℝ) = 120 := by norm_num [AxesCornersLabel]
   simpa only [hd, hcard] using
     shellDipole_exp_error_sq_le (axesCornersConstantMoments m hm.le) axis ℏ c₁ c₂ r hA
-      (hd.symm ▸ mul_pos (by norm_num : (0:ℝ)<120) hm)
+      (by rw [hd]; exact hpos)
       (axesCornersConstant_sum_shellFeedbackProbe m hm.le axis ℏ c₁ c₂ r)
       (fun _ _ => rfl) hm (fun _ _ => le_rfl) ρ hat hρ
 

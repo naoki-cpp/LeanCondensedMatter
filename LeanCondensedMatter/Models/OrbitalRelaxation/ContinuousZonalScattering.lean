@@ -178,12 +178,12 @@ theorem continuousCollision_quadrupole (W : ℝ → ℝ) (R : orthogonalGroup (F
 /-- A nonnegative integrable density with nonzero support in the open scattering
 interval produces two strictly positive rates. Neither endpoint can saturate the
 angular rate ratio; singular measures concentrated at the poles are not densities. -/
-theorem continuousRates_pos_and_angularRateRatio_mem_Ioo (W : ℝ → ℝ)
+theorem continuousRates_pos_and_degreeTwoRate_lt (W : ℝ → ℝ)
     (hint : IntervalIntegrable W volume (-1) 1)
     (hn : ∀ μ ∈ Set.Ioo (-1 : ℝ) 1, 0 ≤ W μ)
     (hs : 0 < volume (Function.support W ∩ Set.Ioo (-1 : ℝ) 1)) :
     0 < continuousMomentumRate W ∧ 0 < continuousDegreeTwoRate W ∧
-      angularRateRatio (continuousMomentumRate W) (continuousDegreeTwoRate W) ∈ Set.Ioo 0 3 := by
+      continuousDegreeTwoRate W < 3 * continuousMomentumRate W := by
   have pos (f : ℝ → ℝ) (hf : Continuous f)
       (hp : ∀ μ ∈ Set.Ioo (-1 : ℝ) 1, 0 < f μ) :
       0 < polarCosineAverage (fun μ => W μ * f μ) := by
@@ -216,20 +216,45 @@ theorem continuousRates_pos_and_angularRateRatio_mem_Ioo (W : ℝ → ℝ)
         (by unfold legendreP2; fun_prop)), intervalIntegral.integral_const_mul] at gap
     unfold continuousDegreeTwoRate continuousMomentumRate polarCosineAverage
     linarith
-  have h₁ : 0 < continuousMomentumRate W := by linarith
+  exact ⟨by linarith, h₂, bound⟩
+
+/-- A nonnegative density with positive support in the open scattering interval
+has a well-defined rate ratio strictly between zero and three. -/
+theorem continuousRates_pos_and_angularRateRatio_mem_Ioo (W : ℝ → ℝ)
+    (hint : IntervalIntegrable W volume (-1) 1)
+    (hn : ∀ μ ∈ Set.Ioo (-1 : ℝ) 1, 0 ≤ W μ)
+    (hs : 0 < volume (Function.support W ∩ Set.Ioo (-1 : ℝ) 1)) :
+    0 < continuousMomentumRate W ∧ 0 < continuousDegreeTwoRate W ∧
+      angularRateRatio (continuousMomentumRate W) (continuousDegreeTwoRate W)
+        (continuousRates_pos_and_degreeTwoRate_lt W hint hn hs).1.ne' ∈ Set.Ioo 0 3 := by
+  obtain ⟨h₁, h₂, bound⟩ := continuousRates_pos_and_degreeTwoRate_lt W hint hn hs
   exact ⟨h₁, h₂, div_pos h₂ h₁, (div_lt_iff₀ h₁).mpr bound⟩
+
+theorem continuousMomentumRate_scale (W : ℝ → ℝ) (s : ℝ) :
+    continuousMomentumRate (fun μ => s * W μ) = s * continuousMomentumRate W := by
+  simp only [continuousMomentumRate, polarCosineAverage, mul_assoc,
+    intervalIntegral.integral_const_mul, mul_div_assoc s _ 2]
+
+theorem continuousDegreeTwoRate_scale (W : ℝ → ℝ) (s : ℝ) :
+    continuousDegreeTwoRate (fun μ => s * W μ) = s * continuousDegreeTwoRate W := by
+  simp only [continuousDegreeTwoRate, polarCosineAverage, mul_assoc,
+    intervalIntegral.integral_const_mul, mul_div_assoc s _ 2]
 
 /-- For the angular-rate interpretation of the factor in Sohn, Lee & Lee,
 PRL 132, 246301 (2024), Eq. (4), the ratio is independent of scattering
 strength at fixed profile. Physical kernels use positive scaling and rates;
-the algebraic identity only needs a nonzero scale. -/
-theorem angularRateRatio_zonal_scale (W : ℝ → ℝ) {s : ℝ} (hs : s ≠ 0) :
+the algebraic identity requires nonzero scale and momentum rate. -/
+theorem angularRateRatio_zonal_scale (W : ℝ → ℝ) {s : ℝ} (hs : s ≠ 0)
+    (hW : continuousMomentumRate W ≠ 0) :
+    let hscaled : continuousMomentumRate (fun μ => s * W μ) ≠ 0 := by
+      rw [continuousMomentumRate_scale]
+      exact mul_ne_zero hs hW
     angularRateRatio (continuousMomentumRate (fun μ => s * W μ))
-      (continuousDegreeTwoRate (fun μ => s * W μ)) =
-    angularRateRatio (continuousMomentumRate W) (continuousDegreeTwoRate W) := by
-  simp only [angularRateRatio, continuousMomentumRate, continuousDegreeTwoRate,
-    polarCosineAverage, mul_assoc, intervalIntegral.integral_const_mul, mul_div_assoc s _ 2]
-  exact mul_div_mul_left _ _ hs
+      (continuousDegreeTwoRate (fun μ => s * W μ)) hscaled =
+    angularRateRatio (continuousMomentumRate W) (continuousDegreeTwoRate W) hW := by
+  intro hscaled
+  unfold angularRateRatio
+  rw [continuousMomentumRate_scale, continuousDegreeTwoRate_scale, mul_div_mul_left _ _ hs]
 
 /-- Inversion-even zonal profile, nonconstant for `c ≠ 0`. -/
 def quadraticZonalKernel (a c μ : ℝ) : ℝ := a + c * μ ^ 2
@@ -279,13 +304,21 @@ theorem quadraticZonal_degreeTwoRate_pos (a c : ℝ)
   rw [quadraticZonal_degreeTwoRate]
   positivity
 
+theorem quadraticZonal_momentumRate_pos (a c : ℝ)
+    (ha : 0 ≤ a) (hc : 0 ≤ c) (h : 0 < a + c) :
+    0 < continuousMomentumRate (quadraticZonalKernel a c) := by
+  rw [quadraticZonal_momentumRate]
+  linarith
+
 /-- For nonnegative coefficients, the pure quadratic and constant profiles
 give the lower and upper bounds, respectively, on `τₘ / τ₂`. -/
 theorem quadraticZonal_angularRateRatio_mem_Icc (a c : ℝ)
     (ha : 0 ≤ a) (hc : 0 ≤ c) (h : 0 < a + c) :
     angularRateRatio (continuousMomentumRate (quadraticZonalKernel a c))
-      (continuousDegreeTwoRate (quadraticZonalKernel a c)) ∈ Set.Icc (3 / 5 : ℝ) 1 := by
-  have h₁ : 0 < a + c / 3 := by linarith
+      (continuousDegreeTwoRate (quadraticZonalKernel a c))
+      (quadraticZonal_momentumRate_pos a c ha hc h).ne' ∈ Set.Icc (3 / 5 : ℝ) 1 := by
+  have hpos := quadraticZonal_momentumRate_pos a c ha hc h
+  have h₁ : 0 < a + c / 3 := by rwa [quadraticZonal_momentumRate] at hpos
   rw [angularRateRatio, quadraticZonal_momentumRate, quadraticZonal_degreeTwoRate,
     Set.mem_Icc, le_div_iff₀ h₁, div_le_iff₀ h₁]
   constructor <;> linarith

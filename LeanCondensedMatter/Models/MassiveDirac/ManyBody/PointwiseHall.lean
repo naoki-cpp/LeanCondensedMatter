@@ -53,17 +53,17 @@ Mode `0` is the lower band and mode `1` is the upper band. Physical time evoluti
 the band energies and the supplied reduced Planck constant, independently of the state. -/
 def pointwiseDiagonalFockHallResponse (probability : Finset (Fin 2) → ℝ)
     (hpos : ∀ n, 0 ≤ probability n) (hsum : HasSum probability 1) (e v m px py hbar : ℝ)
-    (hhbar : 0 < hbar) (eta : ℝ)
+    (hhbar : 0 < hbar) (eta : ℝ) (heta : 0 < eta)
     (hE : energy v m px py ≠ 0) : ℂ :=
   twoModeFockHallKuboResponse (fun i => bandEnergy (modeBand i) v m px py)
     probability
     (pointwiseFockCurrentMatrix 0 e v m px py hE)
     (pointwiseFockCurrentMatrix 1 e v m px py hE) hbar hhbar
-    hpos hsum eta
+    hpos hsum eta heta
 
 /-- Response of one occupied-band configuration, including the vacuum and double occupation. -/
 def pointwiseFockHallResponse (occupied : Finset TwoBand) (e v m px py hbar : ℝ)
-    (hhbar : 0 < hbar) (eta : ℝ) (hE : energy v m px py ≠ 0) : ℂ :=
+    (hhbar : 0 < hbar) (eta : ℝ) (heta : 0 < eta) (hE : energy v m px py ≠ 0) : ℂ :=
   let modes := Finset.univ.filter (fun i => modeBand i ∈ occupied)
   pointwiseDiagonalFockHallResponse (fun n => if n = modes then 1 else 0)
     (by intro n; by_cases h : n = modes <;> simp [h])
@@ -72,18 +72,22 @@ def pointwiseFockHallResponse (occupied : Finset TwoBand) (e v m px py hbar : �
       have h : Summable (fun n : Finset (Fin 2) => if n = modes then (1 : ℝ) else 0) :=
         Summable.of_finite
       simpa [tsum_fintype] using h.hasSum)
-    e v m px py hbar hhbar eta hE
+    e v m px py hbar hhbar eta heta hE
 
 /-- Grand-canonical four-state response at inverse temperature `beta` and chemical potential
 `mu`. The Gibbs generator determines the state, while physical band energies generate time. -/
 def pointwiseGrandCanonicalFockHallResponse (beta mu e v m px py hbar : ℝ)
-    (hhbar : 0 < hbar) (eta : ℝ) (hE : energy v m px py ≠ 0) : ℂ :=
+    (hhbar : 0 < hbar) (eta : ℝ) (heta : 0 < eta) (hE : energy v m px py ≠ 0) : ℂ :=
   let E := SecondQuantization.Common.grandCanonicalEnergy (Config := Finset (Fin 2))
     (fun i => bandEnergy (modeBand i) v m px py) mu
   pointwiseDiagonalFockHallResponse (eigenbasisGibbsProbability E beta)
     (eigenbasisGibbsProbability_nonneg E beta)
     (hasSum_eigenbasisGibbsProbability E beta (eigenbasisGibbsSummable_of_finite E beta))
-    e v m px py hbar hhbar eta hE
+    e v m px py hbar hhbar eta heta hE
+
+private theorem modeEnergyGap_ne_zero (v m px py : ℝ) (hE : energy v m px py ≠ 0) :
+    bandEnergy (modeBand 0) v m px py - bandEnergy (modeBand 1) v m px py ≠ 0 :=
+  sub_ne_zero.mpr ((bandEnergy_injective v m px py hE).ne (by simp [modeBand]))
 
 /-- Clean Hall coefficient per unit reduced Planck constant for a singly occupied band,
 evaluated through the full-Fock transition coefficient of an isolated band. -/
@@ -92,7 +96,7 @@ def cleanBandFockHallDensity (band : TwoBand) (e v m px py : ℝ)
     twoModeFockHallCleanResponse (fun i => bandEnergy (modeBand i) v m px py)
       (fun n => if n = {bandMode band} then 1 else 0)
       (pointwiseFockCurrentMatrix 0 e v m px py hE)
-      (pointwiseFockCurrentMatrix 1 e v m px py hE) 1
+      (pointwiseFockCurrentMatrix 1 e v m px py hE) 1 (modeEnergyGap_ne_zero v m px py hE)
 
 /-- The clean response of any normalized diagonal state is weighted by its mean band
 occupations. Double occupation contributes to both marginals, and cancels in their difference. -/
@@ -100,15 +104,14 @@ theorem tendsto_pointwiseDiagonalFockHallResponse_re
     (probability : Finset (Fin 2) → ℝ) (hpos : ∀ n, 0 ≤ probability n)
     (hsum : HasSum probability 1) (e v m px py hbar : ℝ) (hhbar : 0 < hbar)
     (hE : energy v m px py ≠ 0) :
-    Filter.Tendsto (fun eta =>
-      (pointwiseDiagonalFockHallResponse probability hpos hsum e v m px py hbar hhbar eta hE).re)
-      (nhdsWithin 0 (Set.Ioi 0))
+    Filter.Tendsto (fun eta : Set.Ioi (0 : ℝ) =>
+      (pointwiseDiagonalFockHallResponse probability hpos hsum e v m px py hbar hhbar eta.1 eta.2 hE).re)
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds (hbar * ∑ band : TwoBand,
         (probability {if band = .lower then 0 else 1} + probability {0, 1}) *
           cleanBandFockHallDensity band e v m px py hE)) := by
   classical
-  have hgap : bandEnergy (modeBand 0) v m px py - bandEnergy (modeBand 1) v m px py ≠ 0 := by
-    exact sub_ne_zero.mpr ((bandEnergy_injective v m px py hE).ne (by simp [modeBand]))
+  have hgap := modeEnergyGap_ne_zero v m px py hE
   have h := tendsto_twoModeFockHallKuboResponse_re
     (fun i => bandEnergy (modeBand i) v m px py)
     probability
@@ -118,11 +121,11 @@ theorem tendsto_pointwiseDiagonalFockHallResponse_re
   have hvalue : twoModeFockHallCleanResponse
       (fun i => bandEnergy (modeBand i) v m px py) probability
       (pointwiseFockCurrentMatrix 0 e v m px py hE)
-      (pointwiseFockCurrentMatrix 1 e v m px py hE) hbar =
+      (pointwiseFockCurrentMatrix 1 e v m px py hE) hbar hgap =
         hbar * ∑ band : TwoBand,
           (probability {if band = .lower then 0 else 1} + probability {0, 1}) *
             cleanBandFockHallDensity band e v m px py hE := by
-    simp [sum_band, modeBand, bandMode, cleanBandFockHallDensity,
+    simp [sum_band, bandMode, cleanBandFockHallDensity,
       twoModeFockHallCleanResponse]
     ring
   rw [hvalue] at h
@@ -179,7 +182,7 @@ the existing four-state pointwise Fock Hall response. -/
 theorem pointwiseGrandCanonicalFockHallResponse_eq_lehmann
     (beta mu e v m px py hbar : ℝ) (hhbar : 0 < hbar)
     (eta : ℝ) (heta : 0 < eta) (hE : energy v m px py ≠ 0) :
-    pointwiseGrandCanonicalFockHallResponse beta mu e v m px py hbar hhbar eta hE =
+    pointwiseGrandCanonicalFockHallResponse beta mu e v m px py hbar hhbar eta heta hE =
       (finiteLehmannTableResponse hbar 0 eta
           (pointwiseThermalLehmannTable 0 1 beta mu e v m px py hE) -
         finiteLehmannTableResponse hbar 0 eta
@@ -201,9 +204,9 @@ theorem pointwiseGrandCanonicalFockHallResponse_eq_lehmann
 normalizing them as one-particle probabilities. No global infinite-volume Gibbs state is used. -/
 theorem tendsto_pointwiseGrandCanonicalFockHallResponse_re
     (beta mu e v m px py hbar : ℝ) (hhbar : 0 < hbar) (hE : energy v m px py ≠ 0) :
-    Filter.Tendsto (fun eta =>
-      (pointwiseGrandCanonicalFockHallResponse beta mu e v m px py hbar hhbar eta hE).re)
-      (nhdsWithin 0 (Set.Ioi 0))
+    Filter.Tendsto (fun eta : Set.Ioi (0 : ℝ) =>
+      (pointwiseGrandCanonicalFockHallResponse beta mu e v m px py hbar hhbar eta.1 eta.2 hE).re)
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds (hbar * ∑ band : TwoBand,
         (Real.exp (beta * (bandEnergy band v m px py - mu)) + 1)⁻¹ *
           cleanBandFockHallDensity band e v m px py hE)) := by
@@ -225,8 +228,9 @@ theorem tendsto_pointwiseGrandCanonicalFockHallResponse_re
 theorem tendsto_pointwiseFockHallResponse_re
     (occupied : Finset TwoBand) (e v m px py hbar : ℝ) (hhbar : 0 < hbar)
     (hE : energy v m px py ≠ 0) :
-    Filter.Tendsto (fun eta => (pointwiseFockHallResponse occupied e v m px py hbar hhbar eta hE).re)
-      (nhdsWithin 0 (Set.Ioi 0))
+    Filter.Tendsto (fun eta : Set.Ioi (0 : ℝ) =>
+      (pointwiseFockHallResponse occupied e v m px py hbar hhbar eta.1 eta.2 hE).re)
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds (hbar * ∑ band ∈ occupied, cleanBandFockHallDensity band e v m px py hE)) := by
   classical
   let modes := Finset.univ.filter (fun i : Fin 2 => modeBand i ∈ occupied)
@@ -276,13 +280,16 @@ theorem cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature
       bandCurrentBlockTrace mu nu (modeBand i) (modeBand j) e v m px py := by
     simpa only [pointwiseFockCurrentMatrix, data, bandCurrentBlockTrace] using
       (hblock mu nu (modeBand j) (modeBand i)).symm
+  have hgap : interbandEnergyGap band v m px py ≠ 0 :=
+    sub_ne_zero.mpr ((bandEnergy_injective v m px py hE).ne (ne_oppositeBand band))
+  have hmode := modeEnergyGap_ne_zero v m px py hE
   rw [← bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
     band e v m px py hE]
-  unfold cleanBandFockHallDensity
+  unfold cleanBandFockHallDensity twoModeFockHallCleanResponse
+  apply (div_eq_div_iff (pow_ne_zero 2 hmode) (pow_ne_zero 2 hgap)).mpr
   cases band <;>
-    (simp [twoModeFockHallCleanResponse, bandMode, modeBand,
-      bastinInterbandBlockDifference, bandCurrentBlockTrace_swap, hmat, interbandEnergyGap, bandEnergy])
-  ring
+    simp [bandMode, modeBand, bastinInterbandBlockDifference, bandCurrentBlockTrace_swap,
+      hmat, interbandEnergyGap, bandEnergy] <;> ring
 
 private theorem twoPi_mul_cleanBandFockHallDensity_eq_bastin
     (e v m px py : ℝ) (hE : energy v m px py ≠ 0) (band : TwoBand) :
@@ -298,11 +305,11 @@ normalized many-body state, including the vacuum and doubly occupied cases. -/
 theorem tendsto_zeroTemperaturePointwiseFockHallResponse_re
     (e v m px py fermiEnergy hbar : ℝ) (hhbar : 0 < hbar)
     (hE : energy v m px py ≠ 0) :
-    Filter.Tendsto (fun eta => (2 * Real.pi / hbar) *
+    Filter.Tendsto (fun eta : Set.Ioi (0 : ℝ) => (2 * Real.pi / hbar) *
       (pointwiseFockHallResponse
         (Finset.univ.filter (fun band => bandEnergy band v m px py < fermiEnergy))
-        e v m px py hbar hhbar eta hE).re)
-      (nhdsWithin 0 (Set.Ioi 0))
+        e v m px py hbar hhbar eta.1 eta.2 hE).re)
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds (∑ band : TwoBand, zeroTemperatureOccupation fermiEnergy (bandEnergy band v m px py) *
         cleanInterbandBastinPairLimitDensity band e v m px py)) := by
   classical
@@ -320,9 +327,9 @@ pointwise clean-limit statement, not an interchange of temperature, momentum, an
 theorem tendsto_grandCanonicalPointwiseFockHallResponse_re
     (beta mu e v m px py hbar : ℝ) (hhbar : 0 < hbar)
     (hE : energy v m px py ≠ 0) :
-    Filter.Tendsto (fun eta => (2 * Real.pi / hbar) *
-      (pointwiseGrandCanonicalFockHallResponse beta mu e v m px py hbar hhbar eta hE).re)
-      (nhdsWithin 0 (Set.Ioi 0))
+    Filter.Tendsto (fun eta : Set.Ioi (0 : ℝ) => (2 * Real.pi / hbar) *
+      (pointwiseGrandCanonicalFockHallResponse beta mu e v m px py hbar hhbar eta.1 eta.2 hE).re)
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds (∑ band : TwoBand,
         (Real.exp (beta * (bandEnergy band v m px py - mu)) + 1)⁻¹ *
           cleanInterbandBastinPairLimitDensity band e v m px py)) := by

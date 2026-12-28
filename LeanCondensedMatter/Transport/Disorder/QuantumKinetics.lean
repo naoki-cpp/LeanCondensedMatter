@@ -72,7 +72,7 @@ trajectory. The hypothesis is the original microscopic equation, not a
 kinetic closure; it is supplied by the canonical bounded von Neumann
 theorem for evolved density operators. -/
 theorem hasDerivAt_average_of_vonNeumann
-    (hcentered : ensemble.IsCentered) (hbar : ℝ)
+    (hcentered : ensemble.IsCentered) (hbar : ℝ) (_hhbar : hbar ≠ 0)
     (X : Ω → ℝ → Op) (t : ℝ)
     (hX : ∀ ω, HasDerivAt (X ω)
       ((-(Complex.I / (hbar : ℂ))) •
@@ -96,7 +96,7 @@ theorem hasDerivAt_average_of_vonNeumann
 The last two terms form a centered impurity commutator; neither may be
 dropped in the exact equation. -/
 theorem hasDerivAt_fluctuation_of_vonNeumann
-    (hcentered : ensemble.IsCentered) (hbar : ℝ)
+    (hcentered : ensemble.IsCentered) (hbar : ℝ) (_hhbar : hbar ≠ 0)
     (X : Ω → ℝ → Op) (t : ℝ)
     (hX : ∀ ω, HasDerivAt (X ω)
       ((-(Complex.I / (hbar : ℂ))) •
@@ -108,7 +108,7 @@ theorem hasDerivAt_fluctuation_of_vonNeumann
           ⁅(ensemble.impurityPotential ω).1, X ω t⁆ -
           ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1,
             X ξ t - ensemble.average (fun ζ => X ζ t)⁆))) t := by
-  have hd := (hX ω).sub (ensemble.hasDerivAt_average_of_vonNeumann hcentered hbar X t hX)
+  have hd := (hX ω).sub (ensemble.hasDerivAt_average_of_vonNeumann hcentered hbar _hhbar X t hX)
   rw [← smul_sub] at hd
   convert hd using 1
   rw [show (ensemble.configurationHamiltonian ω).1 =
@@ -159,7 +159,7 @@ theorem fluctuation_interactionPicture_eq_initial_add_integral
   refine heisenbergEvolution_eq_add_integral_of_vonNeumann_source system g F t₀ t
     (fun s => ?_) hF
   simpa only [system, g, F, smul_add, smul_sub, add_sub_assoc] using
-    ensemble.hasDerivAt_fluctuation_of_vonNeumann hcentered hbar X s (hX s) ω
+    ensemble.hasDerivAt_fluctuation_of_vonNeumann hcentered hbar hbar_pos.ne' X s (hX s) ω
 
 /-- Exact separation of the first impurity insertion in the fluctuation
 from its initial value and the remaining centered fluctuation source.
@@ -260,7 +260,7 @@ theorem hasDerivAt_average_eq_born_add_remainder
     simp only [map_add, map_smul, E, heisenbergEvolution_heisenbergEvolution,
       add_neg_cancel, heisenbergEvolution_zero] at he
     simpa only [initial, born, remainder, E, sub_eq_add_neg, map_smul] using he
-  have hd := ensemble.hasDerivAt_average_of_vonNeumann hcentered hbar X t (hX t)
+  have hd := ensemble.hasDerivAt_average_of_vonNeumann hcentered hbar hbar_pos.ne' X t (hX t)
   change HasDerivAt m (c • (⁅ensemble.baseHamiltonian.1, m t⁆ +
     ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, g ω t⁆))) t at hd
   have hfun : (fun ω => ⁅(ensemble.impurityPotential ω).1, g ω t⁆) =
@@ -498,7 +498,7 @@ theorem norm_average_sub_free_backward_le
     have h := heisenbergEvolution_eq_add_integral_of_vonNeumann_source system m F s t
       (fun u => by
         simpa only [system, m, g, F, c, smul_add] using
-          ensemble.hasDerivAt_average_of_vonNeumann hcentered hbar X u (hX u)) hi
+          ensemble.hasDerivAt_average_of_vonNeumann hcentered hbar hbar_pos.ne' X u (hX u)) hi
     rw [show E t (m t) = _ from h, add_sub_cancel_left]
   have hM : 0 ≤ M := (norm_nonneg _).trans (hpotential ensemble.law.nonempty.some)
   let C : ℝ := 12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t

@@ -176,7 +176,7 @@ theorem commutatorSusceptibility_reverse (m : M) (i j : d) (t : ℝ) :
         (data.observable (data.reverse m) i).1 t 0 := by
   simp only [commutatorSusceptibility, heisenbergEvolution_zero,
     LieRing.of_associative_ring_bracket]
-  rw [data.system_hbar m, data.system_hbar (data.reverse m),
+  rw [(data.system_hbar m).trans (data.system_hbar (data.reverse m)).symm,
     data.observable_commutator_reverse m i j t, mul_left_comm]
 
 /-- Signed reciprocity of the susceptibility as a transform identity.

@@ -27,7 +27,7 @@ variable {Test OneForm : Type*}
 variable [AddCommGroup Test] [Module ℂ Test]
 variable [AddCommGroup OneForm] [Module ℂ OneForm]
 
-variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
+variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
 variable (realize : A →ₗ[ℂ] (H →L[ℂ] H))
 
 /-- The retarded response of a dipole derivative splits into transport and source-moment

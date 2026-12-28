@@ -174,7 +174,7 @@ private theorem gridCellCurrent_matrix (v m : ℝ) (px py : Grid → ℝ)
 
 private theorem gridCellLehmann (v m : ℝ) (px py : Grid → ℝ)
     (hE : ∀ k, energy v m (px k) (py k) ≠ 0) (measured source : Fin 2)
-    (e β μ hbar ω η : ℝ) :
+    (e β μ hbar ω η : ℝ) (_hhbar : hbar ≠ 0) :
     finiteLehmannTableResponse hbar ω η
       (finiteGridConductivityTable (gridCellBasis v m px py hE) (gridCellEnergy v m px py)
         measured source e v β μ 0).lehmann =
@@ -212,12 +212,12 @@ private theorem gridCellLehmann (v m : ℝ) (px py : Grid → ℝ)
       LehmannTransitionData.frequencyTerm, lehmannTerm]
   · simp
 
-/-- The antisymmetric clean Fock response of the physical finite grid. A
-linear, spatially uniform vector potential applied to the clean Dirac
+/-- The antisymmetric clean Fock response of the physical finite grid at positive
+switching rate. A linear, spatially uniform vector potential applied to the clean Dirac
 Hamiltonian has zero explicit second-derivative contact. -/
 def finiteGridCleanFockHall (vol : PositiveVolume) (px py : Grid → ℝ)
     (e v m β μ : ℝ) (hE : ∀ k, energy v m (px k) (py k) ≠ 0)
-    (hbar : ℝ) (hhbar : 0 < hbar) (η : ℝ) : ℂ :=
+    (hbar : ℝ) (hhbar : 0 < hbar) (η : ℝ) (_hη : 0 < η) : ℂ :=
   let b := gridCellBasis v m px py hE
   let ε := gridCellEnergy v m px py
   (finiteGridFockConductivity vol b ε px py e v m β μ 0 0 (IsSelfAdjoint.zero (Spinor →L[ℂ] Spinor)) 0 1 hbar hhbar 0 η -
@@ -229,8 +229,8 @@ volume applied exactly once. The finite grid is held fixed. -/
 theorem finiteGridCleanFockHall_eq_sum (vol : PositiveVolume) (px py : Grid → ℝ)
     (e v m β μ : ℝ) (hE : ∀ k, energy v m (px k) (py k) ≠ 0)
     (hbar : ℝ) (hhbar : 0 < hbar) (η : ℝ) (hη : 0 < η) :
-    finiteGridCleanFockHall vol px py e v m β μ hE hbar hhbar η =
-      (∑ k, pointwiseGrandCanonicalFockHallResponse β μ e v m (px k) (py k) hbar hhbar η
+    finiteGridCleanFockHall vol px py e v m β μ hE hbar hhbar η hη =
+      (∑ k, pointwiseGrandCanonicalFockHallResponse β μ e v m (px k) (py k) hbar hhbar η hη
         (hE k)) / (vol.volume : ℂ) := by
   classical
   unfold finiteGridCleanFockHall
@@ -243,7 +243,7 @@ theorem finiteGridCleanFockHall_eq_sum (vol : PositiveVolume) (px py : Grid → 
       (gridCellEnergy v m px py) d s e v β μ 0).contact = 0 := by
     simp [finiteGridConductivityTable]
   simp only [finiteConductivityTableValue, finiteVolumeConductivityFromVectorPotential,
-    gridCellLehmann, hc, add_zero]
+    gridCellLehmann v m px py hE _ _ e β μ hbar 0 η hhbar.ne', hc, add_zero]
   simp_rw [pointwiseGrandCanonicalFockHallResponse_eq_lehmann β μ e v m _ _ hbar hhbar η hη]
   rw [← Finset.sum_div, Finset.sum_sub_distrib]
   simp only [finiteVolumeConductivityNormalization, adiabaticElectricFieldFactor,
@@ -256,8 +256,9 @@ This does not send grid spacing to zero or infer a continuum Hall response. -/
 theorem tendsto_finiteGridCleanFockHall_re (vol : PositiveVolume) (px py : Grid → ℝ)
     (e v m β μ : ℝ) (hE : ∀ k, energy v m (px k) (py k) ≠ 0)
     (hbar : ℝ) (hhbar : 0 < hbar) :
-    Tendsto (fun η => (finiteGridCleanFockHall vol px py e v m β μ hE hbar hhbar η).re)
-      (nhdsWithin 0 (Set.Ioi 0))
+    Tendsto (fun η : Set.Ioi (0 : ℝ) =>
+      (finiteGridCleanFockHall vol px py e v m β μ hE hbar hhbar η.1 η.2).re)
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds ((∑ k, hbar * ∑ band : TwoBand,
         (Real.exp (β * (bandEnergy band v m (px k) (py k) - μ)) + 1)⁻¹ *
           (-(e ^ 2 * berryCurvature band v m (px k) (py k)))) / vol.volume)) := by
@@ -270,9 +271,8 @@ theorem tendsto_finiteGridCleanFockHall_re (vol : PositiveVolume) (px py : Grid 
         (Real.exp (β * (bandEnergy band v m (px k) (py k) - μ)) + 1)⁻¹ *
           cleanBandFockHallDensity band e v m (px k) (py k) (hE k) from by
             simp only [cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature]]
-  refine (h.div_const vol.volume).congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with η hη
-  rw [finiteGridCleanFockHall_eq_sum vol px py e v m β μ hE hbar hhbar η hη,
+  refine (h.div_const vol.volume).congr' (Eventually.of_forall fun η => ?_)
+  rw [finiteGridCleanFockHall_eq_sum vol px py e v m β μ hE hbar hhbar η.1 η.2,
     Complex.div_ofReal_re, Complex.re_sum]
 
 end

@@ -38,7 +38,7 @@ abbrev OneParticleSpace := EuclideanSpace ℂ (SpinfulMode Site)
 def geometry : Site → (ℝ × ℝ) := fun x => (((ofLex x).1.val : ℝ) - 1 / 2, ((ofLex x).2.val : ℝ) - 1)
 
 /-- With unit spacing and hbar these give hopping t = 1 and SOC c = 1/2. -/
-def params : HamiltonianParameters := ⟨1 / 2, 1, 1 / 2⟩
+def params : HamiltonianParameters := ⟨1 / 2, 1, 1 / 2, by norm_num⟩
 
 /-- The actual finite Hermitian hopping used in both Hilbert-space realizations. -/
 def hopping : (SpinfulMode Site →₀ ℂ) →ₗ[ℂ] (SpinfulMode Site →₀ ℂ) :=

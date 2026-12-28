@@ -148,7 +148,7 @@ def finiteGridFockConductivity (vol : PositiveVolume) (b : OrthonormalBasis Mode
   let channel : ResponseChannel Fock :=
     ⟨Q (finiteGridCurrent measured e v), Q (finiteGridCurrent source e v), Q C⟩
   finiteVolumeConductivityFromVectorPotential vol ω η
-    (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) hbar
+    (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) many.hbar
       (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation ω η)
 
 /-- The finite massive-Dirac quadratic-Fock current response reduces sample

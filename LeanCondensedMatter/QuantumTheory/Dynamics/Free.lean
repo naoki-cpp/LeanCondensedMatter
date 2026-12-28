@@ -57,6 +57,9 @@ structure BoundedFreeSystem (H : Type*) [NormedAddCommGroup H] [InnerProductSpac
 
 variable (system : BoundedFreeSystem H)
 
+/-- Strict positivity supplies the nonvanishing scale for Dyson evolution and response. -/
+instance BoundedFreeSystem.instNeZeroHbar : NeZero system.hbar := ⟨system.hbar_pos.ne'⟩
+
 /-- The bounded Schrödinger generator `-(i/ℏ) H₀`. -/
 noncomputable def schrodingerGenerator : H →L[ℂ] H :=
   (-(Complex.I / (system.hbar : ℂ))) • system.hamiltonian.1

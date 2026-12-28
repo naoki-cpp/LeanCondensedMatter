@@ -37,7 +37,7 @@ noncomputable section
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
+variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
 
 /-- The source-coupled perturbation `V(t) = -f(t) B` (Kubo, JPSJ 12, 570
 (1957), Eq. (2.1), with `B` denoting the source operator here). -/
@@ -97,6 +97,7 @@ for a probe `λ f(t)`, the explicit term already includes `f(t)`; compare
 Shimizu–Yuge, arXiv:1101.1585, Eqs. (16)–(18). -/
 theorem ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retarded
     (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
+    [NeZero hbar]
     (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (f : ℝ → ℝ) (hB : IsSelfAdjoint channel.source)
     {A : ℝ → H →L[ℂ] H} (hA₀ : A 0 = channel.measured)

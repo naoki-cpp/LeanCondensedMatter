@@ -31,7 +31,7 @@ of the sampled Hamiltonian. Both columns in a block have the same positive squar
 norm `c`, so the two current tables use precisely the normalized matrix elements. -/
 theorem table_eigenframe (k : Fin 2) :
     let p : ℝ := if k = 0 then 0 else 1
-    let h : HamiltonianParameters := ⟨1, 1, 0⟩
+    let h : HamiltonianParameters := ⟨1, 1, 0, one_ne_zero⟩
     ∃ (S : PauliMatrix) (c : ℝ), 0 < c ∧
       S.conjTranspose * S = (c : ℂ) • 1 ∧
       hamiltonian h 0 p * S = S * Matrix.diagonal (fun b => (table.energy (k, b) : ℂ)) ∧
@@ -48,14 +48,25 @@ theorem table_eigenframe (k : Fin 2) :
   · simpa [table, py, one_div] using hB
 
 /-- Only the two oppositely ordered transitions at nonzero momentum contribute.
-The source sign is that of unit signed charge. Division is totalized at a pole;
-a pole value in this identity is not a physical limit. -/
-theorem spectralResponse (z : ℂ) :
+The source sign is that of unit signed charge. The complex energy lies
+outside the finite transition spectrum. -/
+theorem spectralResponse (z : ℂ)
+    (hz : ∀ i j, ((table.energy i - table.energy j : ℝ) : ℂ) + z ≠ 0)
+    (hm : -2 + z ≠ 0) (hp : 2 + z ≠ 0) :
     finiteLehmannTableComplexEnergyResponse table z =
       (Complex.I / 2) / (-2 + z) + (Complex.I / 2) / (2 + z) := by
-  rw [table, CollinearGrid.spectralResponse]
-  norm_num [py, occupation, Fin.sum_univ_two]
-  ring
+  have hz0 : z ≠ 0 := by simpa using hz (0, 0) (0, 0)
+  have hminus (k : Fin 2) : -((2 * 1 * py k : ℝ) : ℂ) + z ≠ 0 := by
+    fin_cases k <;> norm_num [py, hz0, hm]
+  have hplus (k : Fin 2) : ((2 * 1 * py k : ℝ) : ℂ) + z ≠ 0 := by
+    fin_cases k <;> norm_num [py, hz0, hp]
+  rw [table, CollinearGrid.spectralResponse 1 1 1 1 py occupation z hz hminus hplus]
+  have _hm0 : -(0 : ℂ) + z ≠ 0 := by simpa using hz0
+  have _hp0 : (0 : ℂ) + z ≠ 0 := by simpa using hz0
+  have g0 : ((2 * 1 * py 0 : ℝ) : ℂ) = 0 := by norm_num [py]
+  have g1 : ((2 * 1 * py 1 : ℝ) : ℂ) = 2 := by norm_num [py]
+  simp only [Fin.sum_univ_two, g0, g1]
+  norm_num [py, occupation] <;> ring
 
 /-- At `ω = η = ℏ = V = 1`, the retarded response and its electric-field
 normalization are nonzero. No contact or multiplicity factor is added. -/
@@ -66,7 +77,24 @@ theorem response_at_unit_rate :
   simp only [Transport.finiteConductivityTableValue, Transport.finiteVolumeConductivityFromVectorPotential,
     Transport.finiteVolumeConductivityNormalization, Transport.adiabaticElectricFieldFactor,
     add_zero, Complex.ofReal_one, one_mul, mul_one, ← div_eq_mul_inv]
-  rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ one_ne_zero, spectralResponse]
+  have hz (i j) : ((table.energy i - table.energy j : ℝ) : ℂ) + (1 + Complex.I) ≠ 0 := by
+    intro h
+    simpa using congrArg Complex.im h
+  have hm : -2 + (1 + Complex.I) ≠ 0 := by
+    intro h
+    simpa using congrArg Complex.im h
+  have hp : 2 + (1 + Complex.I) ≠ 0 := by
+    intro h
+    simpa using congrArg Complex.im h
+  have _hm : -1 + Complex.I ≠ 0 := by
+    intro h
+    simpa using congrArg Complex.im h
+  have _hp : 3 + Complex.I ≠ 0 := by
+    intro h
+    simpa using congrArg Complex.im h
+  rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ one_ne_zero]
+  simp only [Complex.ofReal_one, one_mul, mul_one]
+  rw [spectralResponse _ hz hm hp]
   norm_num [Complex.ext_iff, Complex.div_re, Complex.div_im, Complex.normSq_apply]
 
 /-- With the same sample and occupation, the clean response at zero drive frequency
@@ -75,7 +103,9 @@ simultaneously zero frequency and zero switching. -/
 theorem zero_frequency_conductivity (η : ℝ) (hη : 0 < η) :
     Transport.finiteConductivityTableValue ⟨1, by norm_num⟩ 1 0 η ⟨table, 0⟩ =
       ((-1 / (4 + η ^ 2) : ℝ) : ℂ) := by
-  rw [table, CollinearGrid.conductivity_zero_frequency _ _ _ _ _ _ _ _ _ (by norm_num) hη]
+  rw [table, CollinearGrid.conductivity_zero_frequency _ 1 1 1 1 1 η py occupation (by norm_num) hη]
+  have _hden : (4 : ℂ) + (η : ℂ) ^ 2 ≠ 0 := by
+    exact_mod_cast (show 4 + η ^ 2 ≠ 0 by positivity)
   norm_num [py, occupation, Fin.sum_univ_two]
 
 open Filter Topology in

@@ -61,7 +61,7 @@ noncomputable def continuumSchrodingerEvolution1D
     exact hmem
   · intro t ψ
     exact LinearPMap.stoneEvolution_apply_hasDerivAt_div H hH
-      (show H.domain from ψ) hbar t
+      (show H.domain from ψ) hbar t hbar_pos.ne'
 
 end
 end Continuum

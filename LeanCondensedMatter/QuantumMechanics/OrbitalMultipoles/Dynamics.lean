@@ -29,7 +29,7 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 /-- The Cartan bracket in Hermitian conventions. Transposing both inputs
 fixes the dipole output and reverses the quadrupole output. Thus inputs
 of like parity produce a dipole, and mixed parity produces a quadrupole. -/
-theorem heisenbergDerivation_cartesianOrbitalMultipoles (ℏ : ℝ)
+theorem heisenbergDerivation_cartesianOrbitalMultipoles (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
     {H A : Matrix (Fin 3) (Fin 3) ℂ} (hH : H.IsHermitian) (hA : A.IsHermitian) :
     ∃! x, heisenbergDerivation ℏ H A = cartesianOrbitalMultipoles x ∧
       heisenbergDerivation ℏ Hᵀ Aᵀ = cartesianOrbitalMultipoles (x.1, -x.2) := by
@@ -53,7 +53,7 @@ theorem heisenbergDerivation_cartesianOrbitalMultipoles (ℏ : ℝ)
 the two coupled Heisenberg equations of Han et al. The frequency is the
 signed energy splitting divided by ℏ (physically ℏ > 0). The factor of two
 comes from the half-anticommutator in the definition of the quadrupole. -/
-theorem heisenbergDerivation_diagonal_cartesianOrbital (ℏ : ℝ) (E : Fin 3 → ℝ)
+theorem heisenbergDerivation_diagonal_cartesianOrbital (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (E : Fin 3 → ℝ)
     (axis : Fin 3) :
     let D := heisenbergDerivation ℏ (diagonal fun i => (E i : ℂ))
     let ω := (E (axis + 1) - E (axis + 2)) / ℏ

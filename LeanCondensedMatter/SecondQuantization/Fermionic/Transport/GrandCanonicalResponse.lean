@@ -119,7 +119,7 @@ theorem peierlsLiouvilleResponse_zero_eq_grandCanonicalCausal
     let channel := peierlsResponseChannel b geometry measured source K hbar q
     peierlsLiouvilleResponse b geometry measured source K β μ q hbar g
         (Complex.ofReal (hbar * ω) + Complex.I * Complex.ofReal (hbar * η)) 0 =
-      channel.infiniteTimeAdiabaticResponse (freePropagatorGroup unshifted) hbar
+      channel.infiniteTimeAdiabaticResponse (freePropagatorGroup unshifted) unshifted.hbar
         (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation ω η := by
   intro hbar channel
   let shifted : BoundedFreeSystem Fock := ⟨⟨_, h₀⟩, hbar, unshifted.hbar_pos⟩
@@ -148,7 +148,7 @@ theorem peierlsLiouvilleResponse_zero_eq_grandCanonicalCausal
     β μ q hbar unshifted.hbar_pos g 0 ω η hη (by simpa only [Complex.ofReal_zero] using h₀)
   simp only [Complex.ofReal_zero] at hf
   change _ = channel.infiniteTimeAdiabaticResponse (freePropagatorGroup shifted)
-    hbar (gibbsState shifted.hamiltonian β).expectation ω η at hf
+    shifted.hbar (gibbsState shifted.hamiltonian β).expectation ω η at hf
   rw [hf, hstate]
   unfold ResponseChannel.infiniteTimeAdiabaticResponse
   apply congrArg (· + (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation

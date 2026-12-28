@@ -50,7 +50,7 @@ theorem finiteRashbaMomentum_response_of_occupied_eigenbasis {ι : Type*} [Finty
     let F := Common.finiteHilbertOperatorAlgEquiv (Config := Mode)
     IsStationary (freePropagatorGroup many) ρ ∧
       (finiteRashbaMomentumSpinChargeChannel params momentum spinScale component measured source q contact
-        ).infiniteTimeAdiabaticResponse (freePropagatorGroup many) hbar ρ ω η =
+        ).infiniteTimeAdiabaticResponse (freePropagatorGroup many) many.hbar ρ ω η =
         finiteLehmannTableResponse hbar ω η (finiteLehmannTableOfEigenbasis one data (F J) (F B)) +
           ρ contact := by
   intro K one many ψ ρ J B F
@@ -92,7 +92,7 @@ theorem finiteRashbaMomentum_singleOccupied_response
     let F := Common.finiteHilbertOperatorAlgEquiv (Config := Mode)
     IsStationary (freePropagatorGroup many) ρ ∧
       (finiteRashbaMomentumSpinChargeChannel params momentum spinScale component measured source q contact
-        ).infiniteTimeAdiabaticResponse (freePropagatorGroup many) hbar ρ ω η =
+        ).infiniteTimeAdiabaticResponse (freePropagatorGroup many) many.hbar ρ ω η =
         finiteLehmannTableResponse hbar ω η (finiteLehmannTableOfEigenbasis one data (F J) (F B)) +
           ρ contact := by
   exact finiteRashbaMomentum_response_of_occupied_eigenbasis params momentum hbar hhbar

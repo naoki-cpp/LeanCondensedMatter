@@ -29,17 +29,17 @@ private def frame : PauliMatrix := !![1, 1; -1, 1]
 private def inFrame (M : PauliMatrix) : PauliMatrix :=
   (1 / 2 : ℂ) • (frame.conjTranspose * M * frame)
 
-private def energy (m α p : ℝ) (s : Fin 2) : ℝ :=
-  kineticEnergy ⟨m, α, 0⟩ 0 p + if s = 0 then -(α * p) else α * p
+private def energy (m α p : ℝ) [NeZero m] (s : Fin 2) : ℝ :=
+  kineticEnergy ⟨m, α, 0, NeZero.ne m⟩ 0 p + if s = 0 then -(α * p) else α * p
 
-private def measured (m α p h : ℝ) : PauliMatrix :=
-  ConservationLaw.conventionalCurrent (velocityOperator ⟨m, α, 0⟩ 1 0 p)
+private def measured (m α p h : ℝ) [NeZero m] : PauliMatrix :=
+  ConservationLaw.conventionalCurrent (velocityOperator ⟨m, α, 0, NeZero.ne m⟩ 1 0 p)
     ((h / 2 : ℂ) • pauliZ)
 
-private def source (m α p q : ℝ) : PauliMatrix :=
-  (q : ℂ) • velocityOperator ⟨m, α, 0⟩ 0 0 p
+private def source (m α p q : ℝ) [NeZero m] : PauliMatrix :=
+  (q : ℂ) • velocityOperator ⟨m, α, 0, NeZero.ne m⟩ 0 0 p
 
-private theorem measured_entry (m α p h : ℝ) :
+private theorem measured_entry (m α p h : ℝ) [NeZero m] :
     inFrame (measured m α p h) = ((p / m * h / 2 : ℝ) : ℂ) • pauliX := by
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -47,7 +47,7 @@ private theorem measured_entry (m α p h : ℝ) :
       LinearMap.symmetrizedProduct_eq, velocityOperator, frame, pauliX, pauliZ,
       Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two] <;> ring
 
-private theorem source_entry (m α p q : ℝ) :
+private theorem source_entry (m α p q : ℝ) [NeZero m] :
     inFrame (source m α p q) = -((q * α : ℝ) : ℂ) • pauliY := by
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -61,8 +61,8 @@ private def entry (M : κ → PauliMatrix) (i j : κ × Fin 2) : ℂ :=
 
 /-- The one-particle spectral table for fixed spin-x populations. Physical occupations
 must be chosen by the caller (nonnegative and of total mass one for a density matrix).
-Physical mass is positive; real mass in this algebraic formula uses totalized division. -/
-def table (m α q h : ℝ) (p : κ → ℝ) (f : κ × Fin 2 → ℝ) : FiniteLehmannTable (κ × Fin 2) where
+The effective mass may have either sign and must be nonzero. -/
+def table (m α q h : ℝ) [NeZero m] (p : κ → ℝ) (f : κ × Fin 2 → ℝ) : FiniteLehmannTable (κ × Fin 2) where
   energy i := energy m α (p i.1) i.2
   probability := f
   matrixA := entry fun k => measured m α (p k) h
@@ -70,16 +70,16 @@ def table (m α q h : ℝ) (p : κ → ℝ) (f : κ × Fin 2 → ℝ) : FiniteLe
 
 /-- The actual sampled Hamiltonian and both physical vertices use one orthogonal
 frame, including at degeneracy. The factor of two is each column's squared norm. -/
-theorem table_eigenframe (m α q h : ℝ) (p : κ → ℝ) (f : κ × Fin 2 → ℝ) (k : κ) :
+theorem table_eigenframe (m α q h : ℝ) [NeZero m] (p : κ → ℝ) (f : κ × Fin 2 → ℝ) (k : κ) :
     let t := table m α q h p f
     ∃ S : PauliMatrix, S.conjTranspose * S = (2 : ℂ) • 1 ∧
-      hamiltonian ⟨m, α, 0⟩ 0 (p k) * S =
+      hamiltonian ⟨m, α, 0, NeZero.ne m⟩ 0 (p k) * S =
         S * Matrix.diagonal (fun b => (t.energy (k, b) : ℂ)) ∧
       (∀ a b, t.matrixA (k, a) (k, b) =
         ((1 / 2 : ℂ) • (S.conjTranspose * ConservationLaw.conventionalCurrent
-          (velocityOperator ⟨m, α, 0⟩ 1 0 (p k)) ((h / 2 : ℂ) • pauliZ) * S)) a b) ∧
+          (velocityOperator ⟨m, α, 0, NeZero.ne m⟩ 1 0 (p k)) ((h / 2 : ℂ) • pauliZ) * S)) a b) ∧
       (∀ a b, t.matrixB (k, a) (k, b) =
-        ((1 / 2 : ℂ) • (S.conjTranspose * ((q : ℂ) • velocityOperator ⟨m, α, 0⟩ 0 0 (p k)) * S)) a b) := by
+        ((1 / 2 : ℂ) • (S.conjTranspose * ((q : ℂ) • velocityOperator ⟨m, α, 0, NeZero.ne m⟩ 0 0 (p k)) * S)) a b) := by
   refine ⟨frame, ?_, ?_, ?_, ?_⟩
   · ext i j; fin_cases i <;> fin_cases j <;>
       norm_num [frame, Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two]
@@ -90,8 +90,11 @@ theorem table_eigenframe (m α q h : ℝ) (p : κ → ℝ) (f : κ × Fin 2 → 
 
 /-- Each momentum contributes two ordered poles with the *same* residue. It vanishes
 at equal spin populations, zero momentum, zero charge, or zero Rashba coupling. The
-identity is algebraic at a pole; a retarded response uses positive imaginary part. -/
-theorem spectralResponse [Fintype κ] (m α q h : ℝ) (p : κ → ℝ) (f : κ × Fin 2 → ℝ) (z : ℂ) :
+resolvent is evaluated off the finite transition spectrum. -/
+theorem spectralResponse [Fintype κ] (m α q h : ℝ) [NeZero m] (p : κ → ℝ) (f : κ × Fin 2 → ℝ) (z : ℂ)
+    (_hz : ∀ i j, ((((table m α q h p f).energy i - (table m α q h p f).energy j : ℝ) : ℂ) + z) ≠ 0)
+    (_hminus : ∀ k, -((2 * α * p k : ℝ) : ℂ) + z ≠ 0)
+    (_hplus : ∀ k, ((2 * α * p k : ℝ) : ℂ) + z ≠ 0) :
     finiteLehmannTableComplexEnergyResponse (table m α q h p f) z =
       ∑ k, let r := Complex.I * (((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α / 2 : ℝ) : ℂ)
            let g := ((2 * α * p k : ℝ) : ℂ)
@@ -109,31 +112,68 @@ theorem spectralResponse [Fintype κ] (m α q h : ℝ) (p : κ → ℝ) (f : κ 
     intro a _
     apply Finset.sum_eq_single k
     · intro l _ hl
-      simp [term, t, FiniteLehmannTable.transitionNumerator, table, entry, hl]
+      have hzero (b : Fin 2) : t.transitionNumerator (k, a) (l, b) = 0 := by
+        simp [t, FiniteLehmannTable.transitionNumerator, table, entry, hl]
+      simp [term, hzero]
     · simp
-  · simp [term, t, FiniteLehmannTable.transitionNumerator, table, entry, measured_entry,
-      source_entry, energy, Fin.sum_univ_two, pauliX, pauliY]
-    ring
+  let r := Complex.I * (((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α / 2 : ℝ) : ℂ)
+  let g := ((2 * α * p k : ℝ) : ℂ)
+  have hdiag (i : κ × Fin 2) : t.transitionNumerator i i = 0 := by
+    simp [FiniteLehmannTable.transitionNumerator]
+  have h01 : t.transitionNumerator (k, 0) (k, 1) = r := by
+    simp [t, FiniteLehmannTable.transitionNumerator, table, entry, measured_entry,
+      source_entry, pauliX, pauliY, r] <;> ring
+  have h10 : t.transitionNumerator (k, 1) (k, 0) = r := by
+    simp [t, FiniteLehmannTable.transitionNumerator, table, entry, measured_entry,
+      source_entry, pauliX, pauliY, r] <;> ring
+  have g01 : ((t.energy (k, 0) - t.energy (k, 1) : ℝ) : ℂ) + z = -g + z := by
+    simp [t, table, energy, g] <;> ring
+  have g10 : ((t.energy (k, 1) - t.energy (k, 0) : ℝ) : ℂ) + z = g + z := by
+    simp [t, table, energy, g] <;> ring
+  simp only [Fin.sum_univ_two, term, hdiag, zero_div, zero_add, add_zero, h01, h10, g01, g10] <;> rfl
+
+private theorem lineEnergy (m α p : ℝ) [NeZero m] (hp : 0 < α * p) :
+    spinOrbitEnergy ⟨m, α, 0, NeZero.ne m⟩ 0 p = α * p := by
+  unfold spinOrbitEnergy spinOrbitEnergySq
+  rw [show α ^ 2 * (0 ^ 2 + p ^ 2) + 0 ^ 2 = (α * p) ^ 2 by ring,
+    Real.sqrt_sq hp.le]
 
 /-- If the lower helicity has the fixed spin-x label 0 at every sampled
 momentum, the line and two-dimensional spectral calculations agree without
 relabeling occupations. For negative αp the two labels are interchanged. -/
-theorem spectralResponse_eq_helicity_of_pos [Fintype κ] (m α q h : ℝ) (p : κ → ℝ)
-    (f : κ × Fin 2 → ℝ) (hp : ∀ k, 0 < α * p k) (z : ℂ) :
+theorem spectralResponse_eq_helicity_of_pos [Fintype κ] (m α q h : ℝ) [NeZero m] (p : κ → ℝ)
+    (f : κ × Fin 2 → ℝ) (hp : ∀ k, 0 < α * p k) (z : ℂ)
+    (hz : ∀ i j, (((table m α q h p f).energy i - (table m α q h p f).energy j : ℝ) : ℂ) + z ≠ 0)
+    (hminus : ∀ k, -((2 * α * p k : ℝ) : ℂ) + z ≠ 0)
+    (hplus : ∀ k, ((2 * α * p k : ℝ) : ℂ) + z ≠ 0) :
     finiteLehmannTableComplexEnergyResponse (table m α q h p f) z =
       finiteLehmannTableComplexEnergyResponse
-        (HelicityGrid.table m α q h (fun k => (0, p k)) f) z := by
-  have hE (k : κ) : spinOrbitEnergy ⟨m, α, 0⟩ 0 (p k) = α * p k := by
-    unfold spinOrbitEnergy spinOrbitEnergySq
-    rw [show α ^ 2 * (0 ^ 2 + p k ^ 2) + 0 ^ 2 = (α * p k) ^ 2 by ring,
-      Real.sqrt_sq (hp k).le]
-  rw [spectralResponse, HelicityGrid.spectralResponse m α q h (fun k => (0, p k)) f
-    (fun k => (hE k).symm ▸ (hp k).ne') z]
+        (HelicityGrid.table m α q h (fun k => (0, p k)) f
+          (fun k => (lineEnergy m α _ (hp k)).trans_ne (hp k).ne')) z := by
+  let H : HamiltonianParameters := ⟨m, α, 0, NeZero.ne m⟩
+  have hE (k : κ) := lineEnergy m α _ (hp k)
+  have hg (k : κ) := (hE k).trans_ne (hp k).ne'
+  let t := HelicityGrid.table m α q h (fun k => (0, p k)) f hg
+  have he (i : κ × Fin 2) : t.energy i = (table m α q h p f).energy i := by
+    let a := kineticEnergy H 0 (p i.1)
+    change (if i.2 = 0 then a - spinOrbitEnergy H 0 (p i.1) else
+      a + spinOrbitEnergy H 0 (p i.1)) = a + if i.2 = 0 then -(α * p i.1) else α * p i.1
+    rw [show spinOrbitEnergy H 0 (p i.1) = α * p i.1 from hE _]
+    split <;> ring
+  have ht (i j) : ((t.energy i - t.energy j : ℝ) : ℂ) + z ≠ 0 := by
+    rw [he, he]
+    exact hz i j
+  have hm (k : κ) : -(2 * (spinOrbitEnergy ⟨m, α, 0, NeZero.ne m⟩ 0 (p k) : ℂ)) + z ≠ 0 := by
+    simpa [hE, mul_assoc] using hminus k
+  have hp' (k : κ) : 2 * (spinOrbitEnergy ⟨m, α, 0, NeZero.ne m⟩ 0 (p k) : ℂ) + z ≠ 0 := by
+    simpa [hE, mul_assoc] using hplus k
+  rw [spectralResponse m α q h p f z hz hminus hplus,
+    HelicityGrid.spectralResponse m α q h (fun k => (0, p k)) f hg z ht hm hp']
   apply Finset.sum_congr rfl
   intro k _
-  simp only [hE, div_self (hp k).ne', mul_one]
-  push_cast
-  ring
+  apply congrArg₂ (· + ·)
+  all_goals apply congrArg₂ (· / ·)
+  all_goals simp only [hE, div_self (hp k).ne', mul_one] <;> push_cast <;> ring
 
 open Filter Topology
 
@@ -141,15 +181,22 @@ open Filter Topology
 ordered poles cancels the electric-field factor. The remaining denominator is the
 sum of squared band separation and squared switching energy. -/
 theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
-    (m α q h hbar η : ℝ) (p : κ → ℝ) (f : κ × Fin 2 → ℝ)
+    (m α q h hbar η : ℝ) [NeZero m] (p : κ → ℝ) (f : κ × Fin 2 → ℝ)
     (hh : 0 < hbar) (hη : 0 < η) :
     Transport.finiteConductivityTableValue V hbar 0 η ⟨table m α q h p f, 0⟩ =
       ∑ k, ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
         (V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ) := by
+  have hz (d : ℝ) : (d : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)) ≠ 0 := by
+    intro hzero
+    have hi := congrArg Complex.im hzero
+    simp [Complex.mul_im] at hi
+    exact hi.elim hh.ne' hη.ne'
   rw [Transport.finiteConductivityTableValue, add_zero,
-    finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hh.ne', spectralResponse]
-  simp only [Complex.ofReal_zero, mul_zero, zero_add,
-    Transport.finiteVolumeConductivityFromVectorPotential, Finset.sum_mul,
+    finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hh.ne',
+    Complex.ofReal_zero, mul_zero, zero_add,
+    spectralResponse m α q h p f _ (fun _ _ => hz _)
+      (fun k => by simpa only [Complex.ofReal_neg] using hz (-(2 * α * p k))) (fun _ => hz _)]
+  simp only [Transport.finiteVolumeConductivityFromVectorPotential, Finset.sum_mul,
     Transport.finiteVolumeConductivityNormalization, Transport.adiabaticElectricFieldFactor,
     add_zero]
   apply Finset.sum_congr rfl
@@ -202,22 +249,20 @@ switching rate decreases to zero. An exactly degenerate block has zero residue a
 contributes zero before and after the limit. This is not a thermodynamic or
 disordered steady-state limit. -/
 theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
-    (m α q h hbar : ℝ) (p : κ → ℝ) (f : κ × Fin 2 → ℝ) (hh : 0 < hbar) :
+    (m α q h hbar : ℝ) [NeZero m] (p : κ → ℝ) (f : κ × Fin 2 → ℝ) (hh : 0 < hbar) :
     Tendsto (fun η : ℝ =>
       Transport.finiteConductivityTableValue V hbar 0 η ⟨table m α q h p f, 0⟩)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (∑ k, if 2 * α * p k = 0 then 0 else ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
         (V.volume * (2 * α * p k) ^ 2) : ℝ) : ℂ))) := by
   let term (k : κ) (η : ℝ) : ℂ :=
-    ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
+    if 2 * α * p k = 0 then 0 else ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
       (V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ)
   refine (tendsto_finsetSum (f := term) _ (fun k _ => ?_)).congr' ?_
   · by_cases hg : 2 * α * p k = 0
     · rw [ite_eq_left hg]
-      rcases mul_eq_zero.mp hg with hα | hp
-      · have hα' : α = 0 := (mul_eq_zero.mp hα).resolve_left (by norm_num)
-        simp [term, hα']
-      · simp [term, hp]
+      simp only [term, ite_eq_left hg]
+      exact tendsto_const_nhds
     · rw [ite_eq_right hg]
       have hd : V.volume * (2 * α * p k) ^ 2 ≠ 0 :=
         mul_ne_zero V.volume_pos.ne' (pow_ne_zero _ hg)
@@ -227,12 +272,21 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
       have hn : ContinuousAt (fun _ : ℝ =>
           -hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α)) 0 :=
         continuousAt_const
-      have hc : ContinuousAt (term k) 0 :=
-        Complex.continuous_ofReal.continuousAt.comp (hn.div hden hd0)
-      simpa only [term, mul_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero] using
+      have hc : ContinuousAt (term k) 0 := by
+        simp only [term, ite_eq_right hg]
+        exact Complex.continuous_ofReal.continuousAt.comp (hn.div hden hd0)
+      simpa only [term, ite_eq_right hg, mul_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero] using
         hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
   · filter_upwards [self_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))] with η hη
-    exact (conductivity_zero_frequency V m α q h hbar η p f hh hη).symm
+    rw [conductivity_zero_frequency V m α q h hbar η p f hh hη]
+    apply Finset.sum_congr rfl
+    intro k _
+    by_cases hg : 2 * α * p k = 0
+    · rcases mul_eq_zero.mp hg with hα | hp
+      · have hα' : α = 0 := (mul_eq_zero.mp hα).resolve_left (by norm_num)
+        simp [term, hα']
+      · simp [term, hp]
+    · simp only [term, ite_eq_right hg]
 
 end
 end QuantumTheory.Models.RashbaExchange.CollinearGrid

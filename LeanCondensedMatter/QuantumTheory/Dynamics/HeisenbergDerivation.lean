@@ -19,25 +19,25 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 
 variable {𝒜 : Type*} [Ring 𝒜] [Algebra ℂ 𝒜]
 
-/-- Scalar converting a commutator with the Hamiltonian into the Heisenberg derivative. -/
-noncomputable def heisenbergScale (ℏ : ℝ) : ℂ :=
+/-- Scalar converting a commutator with the Hamiltonian into the Heisenberg derivative at nonzero ℏ. -/
+noncomputable def heisenbergScale (ℏ : ℝ) [_hbar_ne : NeZero ℏ] : ℂ :=
   Complex.I / (ℏ : ℂ)
 
 /-- The Heisenberg derivation as a linear endomorphism of a complex associative algebra. -/
 noncomputable def heisenbergDerivation
-    (ℏ : ℝ) (h : 𝒜) :
+    (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h : 𝒜) :
     𝒜 →ₗ[ℂ] 𝒜 :=
   heisenbergScale ℏ • LieAlgebra.ad ℂ 𝒜 h
 
 @[simp]
 theorem heisenbergDerivation_apply
-    (ℏ : ℝ) (h A : 𝒜) :
+    (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h A : 𝒜) :
     heisenbergDerivation ℏ h A =
       heisenbergScale ℏ • ⁅h, A⁆ :=
   rfl
 
 /-- The ordinary noncommutative Leibniz rule: the Heisenberg map is an inner derivation. -/
-theorem heisenbergDerivation_mul (ℏ : ℝ) (h A B : 𝒜) :
+theorem heisenbergDerivation_mul (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h A B : 𝒜) :
     heisenbergDerivation ℏ h (A * B) =
       heisenbergDerivation ℏ h A * B + A * heisenbergDerivation ℏ h B := by
   simp only [heisenbergDerivation_apply, LieRing.of_associative_ring_bracket,
@@ -48,7 +48,7 @@ theorem heisenbergDerivation_mul (ℏ : ℝ) (h A B : 𝒜) :
 
 /-- The mixed second Heisenberg commutators agree when the two displacements commute.
 This is a Jacobi identity and requires no stationarity or response-limit assumption. -/
-theorem heisenbergDerivation_swap_of_commute (ℏ : ℝ) (H X Y : 𝒜) (hXY : Commute X Y) :
+theorem heisenbergDerivation_swap_of_commute (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (H X Y : 𝒜) (hXY : Commute X Y) :
     heisenbergDerivation ℏ (heisenbergDerivation ℏ H X) Y =
       heisenbergDerivation ℏ (heisenbergDerivation ℏ H Y) X := by
   have h : ⁅⁅H, X⁆, Y⁆ = ⁅⁅H, Y⁆, X⁆ := by

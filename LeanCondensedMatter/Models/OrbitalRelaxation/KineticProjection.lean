@@ -33,7 +33,7 @@ def fixedRadiusOrbitalHamiltonian (data : AngularKernelMoments Ω)
   (orbitalHamiltonian c₁ c₂ (fun i => r * data.direction p i)).map Complex.ofReal
 
 /-- The ordered Hamiltonian part of the density equation, (iℏ)⁻¹[H,X]. -/
-noncomputable def orbitalPrecession (ℏ : ℝ) (H X : ComplexOrbitalMatrix) :
+noncomputable def orbitalPrecession (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (H X : ComplexOrbitalMatrix) :
     ComplexOrbitalMatrix :=
   (Complex.I * (ℏ : ℂ))⁻¹ • (H * X - X * H)
 
@@ -68,7 +68,7 @@ theorem matrixAngularCollision_quadrupole (data : AngularKernelMoments Ω)
 
 /-- The finite fixed-shell density-matrix right-hand side of Eq. (3),
 with the chosen elastic gain-minus-loss collision term. -/
-noncomputable def orbitalKineticRHS (ℏ : ℝ) (data : AngularKernelMoments Ω)
+noncomputable def orbitalKineticRHS (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (data : AngularKernelMoments Ω)
     (H X : Ω → ComplexOrbitalMatrix) (p : Ω) : ComplexOrbitalMatrix :=
   orbitalPrecession ℏ (H p) (X p) + matrixAngularCollision data X p
 
@@ -99,7 +99,8 @@ theorem angularTraceMoment_smul (c : ℝ) (A X : Ω → ComplexOrbitalMatrix) :
 theorem angularTraceMoment_zero (X : Ω → ComplexOrbitalMatrix) :
     angularTraceMoment (fun _ => 0) X = 0 := by simp [angularTraceMoment]
 
-private theorem trace_orbitalPrecession (ℏ : ℝ) (H A X : ComplexOrbitalMatrix) :
+private theorem trace_orbitalPrecession (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
+    (H A X : ComplexOrbitalMatrix) :
     Matrix.trace (A * orbitalPrecession ℏ H X) =
       Matrix.trace ((-orbitalPrecession ℏ H A) * X) := by
   simp only [orbitalPrecession, mul_smul_comm, neg_mul, smul_mul_assoc, Matrix.trace_smul,
@@ -123,7 +124,8 @@ private theorem trace_matrixAngularCollision (data : AngularKernelMoments Ω)
 /-- Trace duality of the finite kinetic generator. The Hamiltonian term is
 skew with respect to this bilinear pairing, while the symmetric elastic
 collision term transfers to the observable without changing sign. -/
-theorem angularTraceMoment_orbitalKineticRHS (ℏ : ℝ) (data : AngularKernelMoments Ω)
+theorem angularTraceMoment_orbitalKineticRHS (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
+    (data : AngularKernelMoments Ω)
     (hsym : ∀ p q, data.kernel p q = data.kernel q p)
     (H A X : Ω → ComplexOrbitalMatrix) :
     angularTraceMoment A (orbitalKineticRHS ℏ data H X) =
@@ -138,7 +140,7 @@ theorem angularTraceMoment_orbitalKineticRHS (ℏ : ℝ) (data : AngularKernelMo
 matrix kinetic equation. The output is exact, including all angular modes;
 in particular the unmodeled part of a quadratic observable's precession
 is not dropped. -/
-theorem hasDerivAt_angularTraceMoment_of_orbitalKinetic (ℏ : ℝ)
+theorem hasDerivAt_angularTraceMoment_of_orbitalKinetic (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
     (data : AngularKernelMoments Ω) (hsym : ∀ p q, data.kernel p q = data.kernel q p)
     (H A : Ω → ComplexOrbitalMatrix) (ρ : ℝ → Ω → ComplexOrbitalMatrix) (t : ℝ)
     (hρ : ∀ p i j, HasDerivAt (fun s => ρ s p i j)
@@ -176,7 +178,8 @@ private theorem fixedRadiusOrbitalHamiltonian_eq (data : AngularKernelMoments Ω
       quadrupoleMode, Fin.sum_univ_three, Complex.real_smul] <;>
     ring
 
-private noncomputable def precessionInHamiltonian (ℏ : ℝ) (L : ComplexOrbitalMatrix) :
+private noncomputable def precessionInHamiltonian (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
+    (L : ComplexOrbitalMatrix) :
     ComplexOrbitalMatrix →ₗ[ℝ] ComplexOrbitalMatrix where
   toFun H := orbitalPrecession ℏ H L
   map_add' H G := by
@@ -196,7 +199,8 @@ private theorem matrixAngularCollision_sum {ι : Type*} (s : Finset ι)
 traceless degree-two test field, with collision eigenvalue -I₂ like the
 coordinate quadrupoles. Its span need not be invariant under a second
 precession. -/
-theorem matrixAngularCollision_precession_fixedRadius (ℏ : ℝ) (data : AngularKernelMoments Ω)
+theorem matrixAngularCollision_precession_fixedRadius (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
+    (data : AngularKernelMoments Ω)
     (c₁ c₂ r : ℝ) (L : ComplexOrbitalMatrix) (p : Ω) :
     matrixAngularCollision data
         (fun q => orbitalPrecession ℏ (fixedRadiusOrbitalHamiltonian data c₁ c₂ r q) L) p =

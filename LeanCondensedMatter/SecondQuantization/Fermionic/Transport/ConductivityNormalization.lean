@@ -41,7 +41,7 @@ Peierls contact agree, not just the retarded kernel. The identity uses the
 actual finite lattice position, not a momentum-diagonal position ansatz. -/
 theorem boundedChargeResponseData_eq_properCurrent
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hbar q : ℝ) :
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hbar q : ℝ) [NeZero hbar] :
     ({ measured := boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured
        source := boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source
        observableVariation := boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source } : ResponseChannel (Common.FiniteHilbertFock (Occupation Site))) =

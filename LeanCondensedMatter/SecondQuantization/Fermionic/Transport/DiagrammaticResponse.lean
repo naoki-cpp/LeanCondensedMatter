@@ -828,12 +828,12 @@ theorem finiteWeightedSum_peierlsThermalResponse_eq_channelResponse
     LinearMap.finiteWeightedSum weight (fun ω =>
       peierlsThermalResponse (b ω) geometry measured source (K ω) (ε ω) β μ q hbar n (g ω) lam) =
       LinearMap.finiteWeightedSum weight (fun ω =>
-        (channel ω).infiniteTimeAdiabaticResponse (freePropagatorGroup (system ω)) hbar
-          ((eigenbasisDensityOperator (system ω) (data ω)).expectation) 0 (ν / hbar)) := by
+        (channel ω).infiniteTimeAdiabaticResponse (freePropagatorGroup (system ω)) (system ω).hbar
+          ((eigenbasisDensityOperator (system ω) (data ω)).expectation) 0 (ν / (system ω).hbar)) := by
   dsimp only
   apply congrArg (LinearMap.finiteWeightedSum weight (E := ℂ))
   funext ω
-  simpa only [hhbar ω] using
+  simpa only [← hhbar ω] using
     (integral_peierlsThermalTrace_eq_channelResponse (b ω) geometry measured source
       (K ω) (ε ω) β μ q hβ n hn (g ω) lam (system ω) (hK ω) (hH ω) (data ω) (hp ω))
 

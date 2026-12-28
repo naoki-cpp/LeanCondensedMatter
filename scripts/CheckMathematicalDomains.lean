@@ -246,6 +246,35 @@ private theorem realAddComplexNe {d : ℝ} {z : ℂ} (hz : z.im ≠ 0) : (d : �
   apply hz
   simpa using congrArg Complex.im he
 
+private theorem negRealAddComplexNe {d : ℝ} {z : ℂ} (hz : z.im ≠ 0) :
+    -(d : ℂ) + z ≠ 0 := by
+  simpa using realAddComplexNe (d := -d) hz
+
+private theorem complexSubRealNe {d : ℝ} {z : ℂ} (hz : z.im ≠ 0) : z - (d : ℂ) ≠ 0 := by
+  intro he
+  apply hz
+  simpa using congrArg Complex.im he
+
+private theorem diffAddComplexNe {a b : ℝ} {z : ℂ} (hz : z.im ≠ 0) :
+    (a : ℂ) - (b : ℂ) + z ≠ 0 := by
+  simpa using realAddComplexNe (d := a - b) hz
+
+-- Decompose only expressions with a real offset and a provably nonzero imaginary part.
+private theorem imagRealMulNe {a : ℝ} (ha : a ≠ 0) :
+    (Complex.I * (a : ℂ)).im ≠ 0 := by simpa using ha
+
+private theorem imagProductNe {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    (Complex.I * ((a : ℂ) * (b : ℂ))).im ≠ 0 := by
+  simpa using imagRealMulNe (mul_ne_zero ha hb)
+
+private theorem productImagNe {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    ((a : ℂ) * (b : ℂ) * Complex.I).im ≠ 0 := by
+  rw [mul_comm _ Complex.I]
+  exact imagProductNe ha hb
+
+private theorem imagOffsetNe {a b : ℝ} {z : ℂ} (hz : z.im ≠ 0) :
+    ((a : ℂ) * (b : ℂ) + z).im ≠ 0 := by simpa [Complex.mul_im] using hz
+
 private theorem realAddImagNe {d a b : ℝ} (hd : d ≠ 0) :
     (d : ℂ) + Complex.I * ((a : ℂ) * (b : ℂ)) ≠ 0 := by
   intro he
@@ -304,7 +333,12 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
     rs := rs ++ #[``sqSumGap, ``weightedSqSumGap, ``sqSumLeft, ``sqSumRight, ``weightedSqSumLeft]
   if x.isAppOf `HAdd.hAdd && target.getAppArgs[0]!.isConstOf `Complex then
     rs := rs ++ #[``complexWeightedSqSumLeft, ``complexSqSumLeft, ``complexSqSumRight,
-      ``realAddImagNe, ``regulatedNe, ``imagShiftNe, ``realAddComplexNe]
+      ``realAddImagNe, ``regulatedNe, ``imagShiftNe, ``realAddComplexNe,
+      ``negRealAddComplexNe, ``diffAddComplexNe]
+  if x.isAppOf `HSub.hSub && target.getAppArgs[0]!.isConstOf `Complex then
+    rs := rs.push ``complexSubRealNe
+  if x.isAppOf `Complex.im then
+    rs := rs ++ #[``imagRealMulNe, ``imagProductNe, ``productImagNe, ``imagOffsetNe]
   if x.isAppOf `HAdd.hAdd && numeral? x.appArg! == some 1 then rs := rs.push ``castNatSuccNe
   if x.isAppOf `Nat.rawCast then rs := rs.push ``rawNe
   if x.isAppOf `Neg.neg then rs := rs.push ``negNe
@@ -734,6 +768,16 @@ private noncomputable def instRatio (x : ℝ) [_h : NeZero x] := 1 / (x : ℂ)
 private noncomputable def gapComplex (x y : ℝ) (_h : |y| < x) :=
   1 / ((x : ℂ) ^ 2 + 3 * (y : ℂ) ^ 2)
 private noncomputable def gapComplexBad (x y : ℂ) (_h : x ≠ 0) := 1 / (x ^ 2 + 3 * y ^ 2)
+private noncomputable def broadened (d a b : ℝ) (_ha : a ≠ 0) (_hb : 0 < b) :=
+  1 / ((d : ℂ) + Complex.I * ((a : ℂ) * (b : ℂ))) +
+  1 / (-(d : ℂ) + Complex.I * ((a : ℂ) * (b : ℂ))) +
+  1 / ((d : ℂ) + ((a : ℂ) * (d : ℂ) + Complex.I * ((a : ℂ) * (b : ℂ))))
+private noncomputable def missingWidth (d a b : ℝ) (_ha : a ≠ 0) :=
+  1 / ((d : ℂ) + Complex.I * ((a : ℂ) * (b : ℂ)))
+private noncomputable def offRealAxis (d e : ℝ) (z : ℂ) (_hz : z.im ≠ 0) :=
+  1 / Complex.normSq (z - (d : ℂ)) + 1 / Complex.normSq ((d : ℂ) - (e : ℂ) + z)
+private noncomputable def possiblePole (d : ℝ) (z : ℂ) (_hz : z ≠ 0) :=
+  1 / Complex.normSq (z - (d : ℂ))
 private noncomputable def filtered (s : Finset ℝ) := ∑ x ∈ s with x ≠ 0, 1 / x
 private noncomputable def filteredBad (s : Finset ℝ) := ∑ x ∈ s with x ≠ 1, 1 / x
 private def atWidth (w : ℕ → ℝ)
@@ -791,6 +835,7 @@ run_cmd do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
       (``gapRatio, true), (``weightedGapRatio, true), (``unguardedGap, false), (``familyNorm, true), (``wrongFamily, false),
+      (``broadened, true), (``missingWidth, false), (``offRealAxis, true), (``possiblePole, false),
       (``awayFromPoles, true), (``wrongPoles, false),
       (``branch, true), (``wrongBranch, false), (``wrongElse, false),
       (``emptyGrid, true), (``singularGrid, false),

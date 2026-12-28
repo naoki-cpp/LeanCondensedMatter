@@ -58,7 +58,7 @@ variable (s : Slice)
 /-- Eq. (2) in the canonical Rashba–exchange coefficients:
 α_R = −v, Δ = −Δ₀, m_eff = m. The p_z label is held fixed. -/
 def toRashba : RashbaExchange.HamiltonianParameters :=
-  ⟨s.effectiveMass, -s.velocity, -s.halfGap⟩
+  ⟨s.effectiveMass, -s.velocity, -s.halfGap, s.effectiveMass_pos.ne'⟩
 
 /-- The clean paper Hamiltonian is the scalar parabolic term plus the existing Dirac
 matrix. The in-plane Pauli coefficients rotate by +π/2, giving
@@ -93,17 +93,23 @@ open Filter Topology in
 removes the scalar term at each fixed momentum. This is not a uniform limit on
 the unbounded plane or an interchange with any transport integral. -/
 theorem tendsto_hamiltonian_atTop_effectiveMass (px py : ℝ) :
-    Tendsto (fun m : ℝ => RashbaExchange.hamiltonian {s.toRashba with effectiveMass := m} px py)
-      atTop (𝓝 (MassiveDirac.hamiltonian s.velocity (-s.halfGap) (-py) px)) := by
-  have hk : Tendsto (fun m : ℝ => (px ^ 2 + py ^ 2) / (2 * m)) atTop (𝓝 0) :=
-    (tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 2)).const_div_atTop _
+    Tendsto (fun m : {m : ℝ // 0 < m} =>
+      RashbaExchange.hamiltonian {s.toRashba with
+        effectiveMass := m.val, effectiveMass_ne_zero := m.property.ne'} px py)
+      (comap Subtype.val atTop) (𝓝 (MassiveDirac.hamiltonian s.velocity (-s.halfGap) (-py) px)) := by
+  have hm : Tendsto (fun m : {m : ℝ // 0 < m} => m.val)
+      (comap Subtype.val atTop) atTop := tendsto_comap
+  have hk : Tendsto (fun m : {m : ℝ // 0 < m} => (px ^ 2 + py ^ 2) / (2 * m.val))
+      (comap Subtype.val atTop) (𝓝 0) :=
+    (hm.const_mul_atTop (by norm_num : (0 : ℝ) < 2)).const_div_atTop _
   let D := MassiveDirac.hamiltonian s.velocity (-s.halfGap) (-py) px
   have hc := (Complex.continuous_ofReal.tendsto 0).comp hk
-  refine Tendsto.congr' ?_ (show Tendsto (fun m : ℝ =>
-    (((px ^ 2 + py ^ 2) / (2 * m) : ℝ) : ℂ) • (1 : Matrix2) + D) atTop (𝓝 D) from
+  refine Tendsto.congr' ?_ (show Tendsto (fun m : {m : ℝ // 0 < m} =>
+    (((px ^ 2 + py ^ 2) / (2 * m.val) : ℝ) : ℂ) • (1 : Matrix2) + D)
+    (comap Subtype.val atTop) (𝓝 D) from
     by simpa using (hc.smul_const (1 : Matrix2)).add_const D)
-  filter_upwards [eventually_gt_atTop (0 : ℝ)] with m hm
-  let t : Slice := {s with effectiveMass := m, effectiveMass_pos := hm}
+  refine Eventually.of_forall fun m => ?_
+  let t : Slice := {s with effectiveMass := m.val, effectiveMass_pos := m.property}
   exact (t.hamiltonian_eq_parabolic_add_dirac px py).symm
 
 private theorem spinOrbitEnergy_eq (px py : ℝ) :

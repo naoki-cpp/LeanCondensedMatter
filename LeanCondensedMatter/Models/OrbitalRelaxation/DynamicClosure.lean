@@ -77,12 +77,13 @@ starting at the stationary quadrupole. The matrix coefficient is the
 existing fixed-radius double commutator at unit degree-two time. No
 microscopic closure, Fermi-surface replacement, or clean limit is assumed. -/
 theorem polarization_error_le_of_continuousZonalDynamics (W P Q : ℝ → ℝ)
-    (axis : Fin 3) (ℏ c₁ c₂ r : ℝ)
+    (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (hint : IntervalIntegrable W volume (-1) 1)
     (hn : ∀ μ ∈ Set.Ioo (-1 : ℝ) 1, 0 ≤ W μ)
     (hs : 0 < volume (Function.support W ∩ Set.Ioo (-1 : ℝ) 1)) :
     let A := orbitalRate axis ℏ 1 c₁ c₂ r
     let d := continuousDegreeTwoRate W
+    let _hd : 0 < d := (continuousRates_pos_and_degreeTwoRate_lt W hint hn hs).2.1
     let Γ := orbitalRate axis ℏ d⁻¹ c₁ c₂ r
     0 < A →
     (∀ s, 0 ≤ s → HasDerivAt P (-A * Q s) s) →
@@ -92,8 +93,7 @@ theorem polarization_error_le_of_continuousZonalDynamics (W P Q : ℝ → ℝ)
       |P t - P 0 * Real.exp (-(Γ * t))| ≤
         Real.sqrt (A * (P 0 ^ 2 + A * Q 0 ^ 2)) / d *
           (1 - Real.exp (-(Γ * t))) := by
-  intro A d Γ hA hP hQ hinit t ht
-  have hd : 0 < d := (continuousRates_pos_and_angularRateRatio_mem_Ioo W hint hn hs).2.1
+  intro A d hd Γ hA hP hQ hinit t ht
   let a := A / d
   have hΓ : Γ = a := by
     simp only [Γ, a, A, orbitalRate_eq, mul_one, div_eq_mul_inv]
@@ -237,19 +237,24 @@ is its squared value divided by the degree-two loss rate, bounded by
 `4 A² / I₂³`. Initial data can eliminate either mode. This is a statement
 about the supplied two-mode equations, not the microscopic parent kinetics. -/
 theorem polarization_eq_two_exponentials_of_overdamped_continuousZonalDynamics
-    (W P Q : ℝ → ℝ) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ)
+    (W P Q : ℝ → ℝ) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (hint : IntervalIntegrable W volume (-1) 1)
     (hn : ∀ μ ∈ Set.Ioo (-1 : ℝ) 1, 0 ≤ W μ)
     (hsupport : 0 < volume (Function.support W ∩ Set.Ioo (-1 : ℝ) 1)) :
     let A := orbitalRate axis ℏ 1 c₁ c₂ r
     let d := continuousDegreeTwoRate W
+    let _hd : 0 < d := (continuousRates_pos_and_degreeTwoRate_lt W hint hn hsupport).2.1
     let Γ := orbitalRate axis ℏ d⁻¹ c₁ c₂ r
+    0 < A → ∀ hdisc : 4 * A < d ^ 2,
     let gap := Real.sqrt (d ^ 2 - 4 * A)
     let slow := (d - gap) / 2
     let fast := (d + gap) / 2
+    let _hsep : 0 < fast - slow := by
+      have hgap : 0 < gap := Real.sqrt_pos_of_pos (sub_pos.mpr hdisc)
+      dsimp only [slow, fast]
+      linarith only [hgap]
     let cSlow := (fast * P 0 - A * Q 0) / (fast - slow)
     let cFast := (A * Q 0 - slow * P 0) / (fast - slow)
-    0 < A → 4 * A < d ^ 2 →
     (∀ s, 0 ≤ s → HasDerivAt P (-A * Q s) s) →
     (∀ s, 0 ≤ s → HasDerivAt Q (P s - d * Q s) s) →
     Γ < slow ∧ slow < fast ∧
@@ -258,11 +263,11 @@ theorem polarization_eq_two_exponentials_of_overdamped_continuousZonalDynamics
         P t = cSlow * Real.exp (-(slow * t)) + cFast * Real.exp (-(fast * t)) ∧
         A * Q t = slow * cSlow * Real.exp (-(slow * t)) +
           fast * cFast * Real.exp (-(fast * t)) := by
-  intro A d Γ gap slow fast cSlow cFast hA hdisc hP hQ
-  have hd : 0 < d := (continuousRates_pos_and_angularRateRatio_mem_Ioo W hint hn hsupport).2.1
+  intro A d hd Γ hA hdisc gap slow fast hsep cSlow cFast hP hQ
   have hΓ : Γ = A / d := by
     simp only [Γ, A, orbitalRate_eq, mul_one, div_eq_mul_inv]
-  obtain ⟨hsum, hprod, hsf, hΓlt, heq, hbound⟩ := overdamped_rate_facts hA hd hdisc
+  obtain ⟨hsum, hprod, _, hΓlt, heq, hbound⟩ := overdamped_rate_facts hA hd hdisc
+  have hsf : slow < fast := sub_pos.mp hsep
   exact ⟨hΓ.trans_lt hΓlt, hsf, by rw [hΓ]; exact heq, by rw [hΓ]; exact hbound,
     fun _ ht => twoMode_exponential_solution P Q hsum hprod hsf hP hQ ht⟩
 
@@ -336,7 +341,7 @@ private theorem twoMode_eq_shifted_oscillator (P Q X V : ℝ → ℝ) {A d b : �
 multiplying the exponential. A general initial quadrupole is allowed; the
 linear term vanishes only for data on the eigenmode. -/
 theorem polarization_eq_critical_of_continuousZonalDynamics
-    (W P Q : ℝ → ℝ) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ)
+    (W P Q : ℝ → ℝ) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (hint : IntervalIntegrable W volume (-1) 1)
     (hn : ∀ μ ∈ Set.Ioo (-1 : ℝ) 1, 0 ≤ W μ)
     (hsupport : 0 < volume (Function.support W ∩ Set.Ioo (-1 : ℝ) 1)) :
@@ -415,25 +420,26 @@ envelope with rate `I₂/2`. This holds for arbitrary initial data and does
 not identify the envelope with the quasistationary rate or a microscopic
 disorder lifetime. -/
 theorem polarization_eq_oscillatory_of_continuousZonalDynamics
-    (W P Q : ℝ → ℝ) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ)
+    (W P Q : ℝ → ℝ) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (hint : IntervalIntegrable W volume (-1) 1)
     (hn : ∀ μ ∈ Set.Ioo (-1 : ℝ) 1, 0 ≤ W μ)
     (hsupport : 0 < volume (Function.support W ∩ Set.Ioo (-1 : ℝ) 1)) :
     let A := orbitalRate axis ℏ 1 c₁ c₂ r
     let d := continuousDegreeTwoRate W
     let b := d / 2
+    ∀ hc : b ^ 2 < A,
     let ν := Real.sqrt (A - b ^ 2)
+    let _hν : 0 < ν := Real.sqrt_pos_of_pos (sub_pos.mpr hc)
     let B := (b * P 0 - A * Q 0) / ν
     let X (s : ℝ) := P 0 * Real.cos (ν * s) + B * Real.sin (ν * s)
     let V (s : ℝ) := ν * (-(P 0) * Real.sin (ν * s) + B * Real.cos (ν * s))
-    b ^ 2 < A →
     (∀ s, 0 ≤ s → HasDerivAt P (-A * Q s) s) →
     (∀ s, 0 ≤ s → HasDerivAt Q (P s - d * Q s) s) →
     ∀ t, 0 ≤ t →
       P t = Real.exp (-(b * t)) * X t ∧
         A * Q t = Real.exp (-(b * t)) * (b * X t - V t) ∧
         |P t| ≤ Real.exp (-(b * t)) * Real.sqrt (P 0 ^ 2 + B ^ 2) := by
-  intro A d b ν B X V hc hP hQ t ht
+  intro A d b hc ν _hν B X V hP hQ t ht
   have hd : 0 < d := (continuousRates_pos_and_angularRateRatio_mem_Ioo W hint hn hsupport).2.1
   exact underdamped_solution P Q hd (by dsimp only [b]; ring) hc hP hQ ht
 

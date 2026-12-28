@@ -59,7 +59,7 @@ theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticTransform
 open Set MeasureTheory Filter Topology
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
+variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
 
 /-- On the causal half-line the commutator lag transform equals the whole-line retarded
 susceptibility. This is an identity of totalized integrals, not a regulator-removal limit. -/
@@ -89,7 +89,7 @@ theorem tendsto_adiabaticFrequencyPhase_mul_of_bounded
 
 /-- Restrict an integrable causal susceptibility to the positive-lag commutator. -/
 theorem AdiabaticIntegrable.lag
-    {U : Multiplicative ℝ →* unitary (H →L[ℂ] H)} {hbar : ℝ}
+    {U : Multiplicative ℝ →* unitary (H →L[ℂ] H)} {hbar : ℝ} [NeZero hbar]
     {expectation : (H →L[ℂ] H) →L[ℂ] ℂ} {A B : H →L[ℂ] H} {ω η : ℝ}
     (h : AdiabaticIntegrable U hbar expectation A B ω η) :
     FourierLaplaceLagIntegrable
@@ -113,7 +113,7 @@ namespace ResponseChannel
 /-- Fixed-frequency, fixed-rate half-line lag transform of a channel, including its stationary
 contact expectation. Its interpretation as an observation-time limit requires stationarity. -/
 noncomputable def infiniteTimeAdiabaticResponse
-    (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
+    (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
     (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (ω η : ℝ) : ℂ :=
   infiniteTimeAdiabaticTransform
       (fun τ => commutatorSusceptibility U hbar expectation
@@ -152,7 +152,7 @@ noncomputable def infiniteTimeAdiabaticResponseMeasuredLinearMap
 /-- Stationarity and integrability of the phase-weighted lag kernel give the observation-time
 limit. No sign restriction on the switching rate is imposed beyond that integrability hypothesis. -/
 theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary
-    (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
+    (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
     (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hstationary : IsStationary U expectation) (ω η : ℝ)
     (hInt : FourierLaplaceLagIntegrable
@@ -173,7 +173,7 @@ theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationar
 /-- Almost everywhere strong measurability of the commutator at positive lags suffices for the
 stationary observation-time limit at fixed positive rate. This is not a rate or volume limit. -/
 theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos
-    (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
+    (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
     (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hstationary : IsStationary U expectation) (ω η : ℝ) (hη : 0 < η)
     (hMeas : AEStronglyMeasurable (fun τ => commutatorSusceptibility U hbar expectation
