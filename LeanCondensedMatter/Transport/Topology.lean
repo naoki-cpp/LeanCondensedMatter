@@ -495,11 +495,13 @@ theorem interbandHallWeightInBasis_eq_neg_berryCurvature (k u v : K)
     rw [funext S.occupied_commutes, h₂] at h₁
     rw [add_comm (V w * P), add_comm (D w * T)]
     exact DFunLike.congr_fun h₁.symm w
+  have hgap {i j : ι} (hi : E i < S.fermiLevel) (hj : ¬ E j < S.fermiLevel) :
+      (E i : ℂ) - (E j : ℂ) ≠ 0 :=
+    sub_ne_zero.mpr (Complex.ofReal_injective.ne (ne_of_lt (hi.trans_le (le_of_not_gt hj))))
   have hdDiff (w : K) {i j : ι} (hi : E i < S.fermiLevel) (hj : ¬ E j < S.fermiLevel) :
       c (D w) i j = c (V w) i j / ((E i : ℂ) - (E j : ℂ)) ∧
       c (D w) j i = c (V w) j i / ((E i : ℂ) - (E j : ℂ)) := by
-    have hij : ((E i : ℂ) - (E j : ℂ)) ≠ 0 :=
-      sub_ne_zero.mpr (Complex.ofReal_injective.ne (ne_of_lt (hi.trans_le (le_of_not_gt hj))))
+    have hij := hgap hi hj
     have h₁ := congrArg (fun X => c X i j) (hdComm w)
     have h₂ := congrArg (fun X => c X j i) (hdComm w)
     rw [cadd, cadd, crP, clT, crT, clP] at h₁ h₂
