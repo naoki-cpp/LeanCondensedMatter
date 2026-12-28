@@ -280,7 +280,7 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
   refine (tendsto_finsetSum (f := term) _ (fun k _ => ?_)).congr' ?_
   · by_cases hg : 2 * α * p k = 0
     · rw [ite_eq_left hg]
-      simp only [term, dif_pos hg]
+      simp only [term, dite_eq_left hg]
       exact tendsto_const_nhds
     · rw [ite_eq_right hg]
       have hd : V.volume * (2 * α * p k) ^ 2 ≠ 0 :=
@@ -292,9 +292,9 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
           -hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α)) 0 :=
         continuousAt_const
       have hc : ContinuousAt (term k) 0 := by
-        simp only [term, dif_neg hg]
+        simp only [term, dite_eq_right hg]
         exact Complex.continuous_ofReal.continuousAt.comp (hn.div hden hd0)
-      simpa only [term, dif_neg hg, mul_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero] using
+      simpa only [term, dite_eq_right hg, mul_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero] using
         hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
   · filter_upwards [self_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))] with η hη
     have _hd (k : κ) : V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2) ≠ 0 :=
@@ -308,7 +308,7 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
       · have hα' : α = 0 := (mul_eq_zero.mp hα).resolve_left (by norm_num)
         simp [term, hα']
       · simp [term, hp]
-    · simp only [term, dif_neg hg]
+    · simp only [term, dite_eq_right hg]
 
 end
 end QuantumTheory.Models.RashbaExchange.CollinearGrid
