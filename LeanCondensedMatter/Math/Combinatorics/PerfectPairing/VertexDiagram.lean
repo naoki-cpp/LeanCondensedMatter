@@ -109,12 +109,6 @@ theorem vertexWeight_eq_prod_vertexLabel_order {M : Type*} [CommMonoid M] {k : �
 
 variable [DecidableEq α]
 
-/-- Include the legs above a subset of vertices into the ambient diagram. -/
-def includeLeg (d : VertexDiagram Leg S) {B : Finset α} (h : B ⊆ S) :
-    (Σ v : ↥B, Leg (d.1 ⟨v.1, h v.2⟩)) →
-      (Σ v : ↥S, Leg (d.1 v)) :=
-  fun p => ⟨⟨p.1.1, h p.1.2⟩, p.2⟩
-
 omit [DecidableEq α] in
 /-- Legs on a vertex subset are exactly the ambient legs incident to that subset. -/
 def includeLegEquiv (d : VertexDiagram Leg S) {B : Finset α} (h : B ⊆ S) :
@@ -158,9 +152,9 @@ theorem pow_card_mul_vertexWeight_eq_prod_components {M : Type*} [CommMonoid M]
 theorem restrictComponent_partner (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)
     (p : Σ v : ↥B, Leg ((d.restrictComponent hB).1 v)) :
-    d.2.val (d.includeLeg (d.vertexGraph.componentPartitionOn.le hB) p) =
-      d.includeLeg (d.vertexGraph.componentPartitionOn.le hB)
-        ((d.restrictComponent hB).2.val p) :=
+    d.2.val (d.includeLegEquiv (d.vertexGraph.componentPartitionOn.le hB) p).val =
+      (d.includeLegEquiv (d.vertexGraph.componentPartitionOn.le hB)
+        ((d.restrictComponent hB).2.val p)).val :=
   (d.2.restrictAlongEquiv_partner_symm_val _ (d.componentLeg_mem_iff hB)
     (d.includeLegEquiv (d.vertexGraph.componentPartitionOn.le hB)).symm p).symm
 
@@ -219,7 +213,7 @@ private theorem orderedDataEquiv_partner_componentOrderedLegEquiv
   have hleg (q : Lex (Σ i : Fin (B : Finset α).card,
       Leg ((d.restrictComponent B.2).1 (orders B i)))) :
       eG (d.componentOrderedLegEquiv orders shuffle ⟨B, q⟩) =
-        d.includeLeg (d.vertexGraph.componentPartitionOn.le B.2) (eB q) := by
+        (d.includeLegEquiv (d.vertexGraph.componentPartitionOn.le B.2) (eB q)).val := by
     obtain ⟨i, l⟩ := q
     exact Sigma.ext (Finpartition.assembleOrder_apply_slot _ orders shuffle B i) (cast_heq _ _)
   change (d.2.transport eG).val (d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩) =
@@ -450,7 +444,7 @@ theorem reassemble_componentPartition (d : VertexDiagram Leg S) :
     fun B => d.restrictComponent B.2
   let e := assemblyLegEquiv π F
   have hleg (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).1 v)) :
-      e.symm ⟨B, p⟩ = d.includeLeg (π.le B.2) p :=
+      e.symm ⟨B, p⟩ = (d.includeLegEquiv (π.le B.2) p).val :=
     Sigma.ext rfl (assemblyLegEquiv_symm_snd π F B p)
   have hp : (reassemble π F).2 = d.2 := by
     apply Subtype.ext
@@ -479,12 +473,12 @@ theorem restrictComponent_reassemble
   apply eq_of_label_partner hlabel
   intro f p
   have hleg (p : Σ v : ↥(B : Finset α), Leg (R.1 v)) :
-      d.includeLeg h p = e.symm ⟨B, f p⟩ :=
+      (d.includeLegEquiv h p).val = e.symm ⟨B, f p⟩ :=
     Sigma.ext rfl ((assemblyLegEquiv_symm_snd π F B (f p)).trans
         (cast_heq (congrArg Leg (congrFun hlabel p.1)) p.2)).symm
   have hp := d.restrictComponent_partner hB p
-  change d.2.val (d.includeLeg h p) =
-    d.includeLeg h (R.2.val p) at hp
+  change d.2.val ((d.includeLegEquiv h p).val) =
+    (d.includeLegEquiv h (R.2.val p)).val at hp
   rw [hleg, hleg] at hp
   erw [PairingOn.sigmaCongrRight_transport_partner (fun C => (F C).2) e B] at hp
   simpa only [Sigma.mk.injEq, heq_eq_eq, true_and] using (e.symm.injective hp).symm
