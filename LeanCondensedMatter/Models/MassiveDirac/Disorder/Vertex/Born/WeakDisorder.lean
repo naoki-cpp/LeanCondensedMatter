@@ -140,7 +140,7 @@ theorem continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq
   unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient diracFactor
   rw [hmean]
   have hsum : probeEnergy ^ 2 + m ^ 2 ≠ 0 := by positivity
-  field_simp [hsum] <;> ring
+  field_simp [hsum]
 
 /-- Solving the scalar ladder equation gives the transport-over-single-particle lifetime factor. -/
 theorem inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient

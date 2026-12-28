@@ -292,7 +292,7 @@ theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
   change (‖(S q 0 - F q) / (q.1 : ℂ) ^ 2 * (q.1 : ℂ)‖ + ‖y‖) * pM ≤ B at hqb
   rw [show (S q 0 - F q) / (q.1 : ℂ) ^ 2 * (q.1 : ℂ) = x by
     unfold x
-    field_simp [hwne]] at hqb
+    field_simp [hwne] ] at hqb
   let A := inPlaneLadderPauliSource ((![x, y] : Fin 2 → ℂ)) i
   have h := pauliSource_sub_eq_weighted (S q) (F q) (q.1 : ℂ) hwne i
   have he : U q i r j k - D q i r j k = (q.1 : ℂ) * J q i A r j k := by

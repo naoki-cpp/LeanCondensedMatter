@@ -327,27 +327,13 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
     simp only [Nat.cast_one, Nat.cast_zero, Nat.cast_ofNat] at hc
     exact hc
   have hlarge : Tendsto (fun R => C * ∫ s in (0 : ℝ)..k * R, g s) atTop (𝓝 C) := by
-    have hlim := besselJ_zero_sq_add_one_sq_tendsto_zero.comp (tendsto_id.const_mul_atTop hk)
-    have h := ((tendsto_const_nhds (x := (1 : ℂ))).sub hlim).const_mul C
-    rw [sub_zero, mul_one] at h
+    have h := (tendsto_integral_besselJ_one_sq_div.comp (tendsto_id.const_mul_atTop hk)).const_mul
+      (2 * C)
+    rw [show 2 * C * (1 / 2) = C by ring] at h
     apply h.congr
     intro R
-    have hd (z : ℝ) : HasDerivAt (fun s : ℝ =>
-        Complex.besselJ 0 (s : ℂ) ^ 2 + Complex.besselJ 1 (s : ℂ) ^ 2) (-(g z)) z := by
-      have h' := ((besselJ_zero_hasDerivAt (z : ℂ)).comp_ofReal.pow 2).add
-        ((besselJ_one_hasDerivAt (z : ℂ)).comp_ofReal.pow 2)
-      convert h' using 1
-      unfold g
-      ring
-    have hint : IntervalIntegrable (fun z => -g z) volume 0 (k * R) :=
-      hg.neg.intervalIntegrable _ _
-    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun z _ => hd z) hint
-    have hzero : Complex.besselJ 0 ((0 : ℝ) : ℂ) ^ 2 + Complex.besselJ 1 ((0 : ℝ) : ℂ) ^ 2 = 1 := by
-      simp [Complex.besselJ_zero]
-    rw [intervalIntegral.integral_neg, hzero] at hftc
-    have heq := congrArg Neg.neg hftc
-    rw [neg_neg, neg_sub] at heq
-    exact congrArg (C * ·) heq.symm
+    simp only [Function.comp_apply, id_eq, g, intervalIntegral.integral_div]
+    ring
   apply hlarge.curry_nhds
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with R hR
   have hL : Tendsto (fun P => P / p) atTop atTop := by
