@@ -80,9 +80,8 @@ acts by Q ↦ RQRᵀ, implementing inverse substitution in xᵀQx.
 The degree-two action is transported through the quadratic coefficient equivalence.
 Differentiating the three spatial rotation subgroups proves that the restricted
 adjoint action Lᵢ Q = [Jᵢ, Q] of the p-shell generators Jᵢ is the physical
-generator on the d shell. The Lie bracket identity and
-`Matrix.cartesianRotationGenerator_casimir` give the cyclic commutator
-and L² = 6ℏ² on the full five-dimensional complex space.
+generator on the d shell. Transporting the general commutator and Casimir
+through the quadratic equivalence gives L² = 6ℏ² on this five-dimensional space.
 
 ## Solid harmonics and rotations
 
@@ -104,6 +103,17 @@ half the Hessian. Euler's identity reconstructs each polynomial. The Laplacian
 of xᵀQx is twice the trace for symmetric Q. The [common rotation generator](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/HarmonicOrbital.lean)
 differentiates the observed orbit P(Rᵀx) along each one-parameter subgroup.
 For any degree this gives iℏ xᵀGᵢ∇P(x), where Gᵢ is the real rotation generator.
+The [polynomial generators](../../LeanCondensedMatter/Math/RingTheory/HarmonicGenerator.lean)
+Dᵢ preserve degree and commute with the Laplacian. Their cyclic brackets
+extend by real linearity to `harmonicLieRepresentation` on all of so(3).
+The operator `harmonicAngularMomentum` acts on Hₗ itself. Evaluating the result
+at x gives the physical generator of the corresponding one-parameter subgroup.
+
+With E the Euler operator, ∑ᵢ Dᵢ² = r²Δalg − E² − E on polynomials.
+Since E acts by l on Hₗ, `harmonicAngularMomentum_casimir` gives
+∑ᵢ Lᵢ² = ℏ²l(l+1)I, including degree zero. The dimension and irreducibility
+of the general representation require separate proofs.
+
 The p and d representations use Mathlib’s LinearEquiv.conjAlgEquiv to transport
 the degree-one and degree-two actions to Cartesian coefficients.
 

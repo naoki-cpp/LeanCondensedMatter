@@ -14,8 +14,10 @@
     "heisenbergDerivation_diagonal_cartesianOrbital",
     "Q_xy",
     "cartesianOrbitalMultipoles_quadrupole",
-    "Matrix.cartesianRotationGenerator_casimir",
     "MvPolynomial.harmonicHomogeneous",
+    "harmonicLieRepresentation",
+    "harmonicAngularMomentum",
+    "harmonicAngularMomentum_casimir",
     "cartesianOrbitalFunction_angularMomentum",
     "sum_cartesianAngularMomentum_sq",
     "cartesianAngularMomentum",
@@ -44,6 +46,7 @@
     "Math.RingTheory.HarmonicRotation",
     "Math.RingTheory.HarmonicQuadratic",
     "QuantumMechanics.AngularMomentum.HarmonicOrbital",
+    "Math.RingTheory.HarmonicGenerator",
     "Models.OrbitalRelaxation.Finite"
   ],
   "docs/roadmaps/quantum-theory-foundations.md#minimal-bounded-theory": [
