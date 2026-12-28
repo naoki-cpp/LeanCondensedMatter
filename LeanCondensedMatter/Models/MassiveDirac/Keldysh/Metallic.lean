@@ -331,9 +331,7 @@ private theorem continuous_retarded_pole (n : ℝ) (hn : 0 < n) :
     Continuous (fun x : ℝ => ((x : ℂ) - n * Complex.I)⁻¹) := by
   refine (Complex.continuous_ofReal.sub continuous_const).inv₀ ?_
   intro x hx
-  have he := congrArg Complex.im hx
-  simp at he
-  exact hn.ne' he
+  exact hn.ne' (by simpa using congrArg Complex.im hx)
 
 private theorem integrate_retarded_pole (n : ℝ) (hn : 0 < n) :
     (∫ x in (-1 : ℝ)..1, ((x : ℂ) - n * Complex.I)⁻¹) =
@@ -382,8 +380,9 @@ theorem HasLoopPole.tendsto {f : ℝ → ℝ → ℂ} {weight G : ℝ}
   have hc := continuous_retarded_pole n hn'
   have hi : IntervalIntegrable (fun x => R (n, x)) volume (-1) 1 :=
     (hR.comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _
-  have hj := ((continuous_const (y := A n)).mul hc).intervalIntegrable
-    (μ := volume) (-1) 1
+  have hj : IntervalIntegrable
+      (fun x : ℝ => A n * ((x : ℂ) - n * Complex.I)⁻¹) volume (-1) 1 :=
+    ((continuous_const (y := A n)).mul hc).intervalIntegrable _ _
   change (∫ x in (-1 : ℝ)..1, R (n, x)) - A n * (Complex.I *
     ((∫ x in (-1 : ℝ)..1, Lorentzian.spectralKernel x n : ℝ) : ℂ)) = _
   rw [← integrate_retarded_pole n hn', ← intervalIntegral.integral_const_mul,
@@ -394,7 +393,7 @@ private theorem tendsto_diagonal_loop {D : ℝ → OnodaField} {ρ : ℝ → ℝ
     {μ weight G : ℝ} {i : Fin 2}
     (hρ : ∀ᶠ n in 𝓝[>] (0 : ℝ), ρ n (-1) = 0 ∧ ρ n 1 = (D n).cutoff)
     (h : HasLoopPole
-      (fun n x => ({D n with cutoff := ρ n x} : OnodaField).loop .retarded μ i i) weight G) :
+      (fun n x => ({ D n with cutoff := ρ n x } : OnodaField).loop .retarded μ i i) weight G) :
     Tendsto (fun n => (D n).loop .retarded μ i i) (𝓝[>] 0)
       (𝓝 ((G : ℂ) - weight * Complex.I * Real.pi)) := by
   apply h.tendsto.congr'
@@ -699,9 +698,9 @@ theorem tendsto_single_circle {D : ℝ → ℝ → OnodaField} {a μ u ν N p q 
     (hν : 0 < ν) (hu : u ≠ 0)
     (hboundary : ∀ᶠ n in 𝓝[>] (0 : ℝ), (D n 0).SolvesAt μ)
     (hloop₀ : HasLoopPole (fun n x =>
-      ({D n 0 with cutoff := ρ n x} : OnodaField).loop .retarded μ 0 0) (N * p) G₀)
+      ({ D n 0 with cutoff := ρ n x } : OnodaField).loop .retarded μ 0 0) (N * p) G₀)
     (hloop₁ : HasLoopPole (fun n x =>
-      ({D n 0 with cutoff := ρ n x} : OnodaField).loop .retarded μ 1 1) (N * q) G₁)
+      ({ D n 0 with cutoff := ρ n x } : OnodaField).loop .retarded μ 1 1) (N * q) G₁)
     (hreg : ∀ᶠ n in 𝓝[>] (0 : ℝ), RegularBoundary (D n) a μ) :
     let g₀ := (G₀ : ℂ) - ((N * p : ℝ) : ℂ) * Complex.I * Real.pi
     let g₁ := (G₁ : ℂ) - ((N * q : ℝ) : ℂ) * Complex.I * Real.pi
