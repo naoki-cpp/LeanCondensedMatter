@@ -161,6 +161,16 @@ theorem finiteDimensionalOperatorTrace_mul_comm
   simp only [finiteDimensionalOperatorTrace_apply]
   exact LinearMap.trace_mul_comm ℂ (left : H →ₗ[ℂ] H) (right : H →ₗ[ℂ] H)
 
+/-- The two terms containing a second copy of `P` cancel by cyclicity.
+The trace identity does not require `P` to be a projection. -/
+theorem finiteDimensionalOperatorTrace_insert_one_sub (P X Y : H →L[ℂ] H) :
+    finiteDimensionalOperatorTrace (P * X * (1 - P) * Y - P * Y * (1 - P) * X) =
+      finiteDimensionalOperatorTrace (P * (X * Y - Y * X)) := by
+  have h := finiteDimensionalOperatorTrace_mul_comm (P * X) (P * Y)
+  simp only [← mul_assoc] at h
+  simp only [mul_sub, sub_mul, mul_one, map_sub, ← mul_assoc]
+  rw [h, sub_sub_sub_cancel_right]
+
 end Normed
 
 section InnerProduct
