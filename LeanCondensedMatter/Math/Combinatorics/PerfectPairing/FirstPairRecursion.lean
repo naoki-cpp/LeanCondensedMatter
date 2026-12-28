@@ -135,7 +135,9 @@ theorem moment_eq_pairing_sum_of_first_pair_recursion {α R : Type*} [CommSemiri
     have hweight : ζ ^ P.crossingCount = ζ ^ (j : ℕ) * ζ ^ Q.crossingCount := by
       rw [P.pow_crossingCount_eraseZeroPair ζ hζ, hPe,
         Pairing.interveningPositionCount, hP0]
-      simp [Fin.card_Ioo]
+      have hcard : (Finset.Ioo 0 j.succ).card = j.val :=
+        by apply Fin.card_Ioo
+      rw [hcard]
     have heraseiso : ∀ pr : Fin (2 * m), (P.eraseZeroOrderIso pr : Fin (2 * (m + 1))) =
         (j.succAbove pr).succ := by
       intro pr

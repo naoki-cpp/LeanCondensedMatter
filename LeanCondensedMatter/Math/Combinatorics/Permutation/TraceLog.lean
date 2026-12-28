@@ -47,6 +47,9 @@ theorem constantCoeff_permutationConnectedCycleSeries
   rw [← PowerSeries.coeff_zero_eq_constantCoeff]
   simp [permutationConnectedCycleSeries]
 
+private theorem cast_order_ne_zero {m : ℕ} (hm : 0 < m) : (m : R) ≠ 0 :=
+  Nat.cast_ne_zero.mpr hm.ne'
+
 /-- Positive coefficients of the formal connected-cycle series are the universal cyclic trace
 coefficients `ζ^(m-1) tr(K^m) / m`. -/
 theorem coeff_permutationConnectedCycleSeries_of_pos
@@ -59,8 +62,7 @@ theorem coeff_permutationConnectedCycleSeries_of_pos
   simp only [Units.val_mk0]
   rw [← Nat.mul_factorial_pred (Nat.ne_of_gt hm)]
   push_cast
-  have hm0 : (m : R) ≠ 0 := by
-    exact_mod_cast Nat.ne_of_gt hm
+  have hm0 : (m : R) ≠ 0 := cast_order_ne_zero hm
   have hfac0 : (Nat.factorial (m - 1) : R) ≠ 0 := by
     exact_mod_cast Nat.factorial_ne_zero (m - 1)
   field_simp [hm0, hfac0]

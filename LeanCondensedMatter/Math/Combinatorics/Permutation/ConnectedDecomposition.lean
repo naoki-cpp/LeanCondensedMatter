@@ -216,9 +216,10 @@ noncomputable def singleCycleContribution {R : Type*} [CommSemiring R]
 /-- There is no single cycle on the empty support. -/
 @[simp] theorem singleCycleContribution_empty {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) : singleCycleContribution ζ K ∅ = 0 := by
-  letI := (permutationConnectedDecomposition α).connectedObject_empty
-  unfold singleCycleContribution
-  simp
+  exact (permutationConnectedDecomposition α).connectedSum_empty
+    (fun {T} (σ : SingleOrbitPerm T) =>
+      have _h : 1 ≤ T.card := Finset.one_le_card.mpr σ.2.2
+      ζ ^ (T.card - 1) * ∏ i : T, K i (σ.1 i))
 
 /-- On nonempty support the exchange weight factors from the
 kernel-dependent contribution. -/

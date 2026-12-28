@@ -84,7 +84,7 @@ private def boundLemmas (env : Environment) (e : Expr) : Array Name :=
     match env.find? n with
     | some (.thmInfo t) =>
       let result := t.type.getForallBody
-      if result.isAppOf `LE.le || result.isAppOf `Nat.le then acc.push n else acc
+      if result.isAppOf `LE.le || result.isAppOf `Nat.le || result.isAppOf `Ne then acc.push n else acc
     | _ => acc
 
 private def proved (target : Expr) (lemmas : Array Name) : MetaM Bool := do
