@@ -383,7 +383,7 @@ theorem restrictComponent_isConnected (d : VertexDiagram Leg S) {B : Finset α}
   have hs : {u : ↥S | u.1 ∈ B} = (↑(d.vertexGraph.componentBlock ⟨v, hv⟩) : Set ↥S) := by
     rw [← hpart, d.vertexGraph.componentPartitionOn_part ⟨v, hv⟩]
     ext u
-    simp only [Set.mem_setOf_eq, Finset.mem_coe, Finset.mem_map]
+    simp only [Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_map]
     constructor
     · rintro ⟨w, hw, he⟩
       exact (show w = u from Subtype.ext he) ▸ hw
