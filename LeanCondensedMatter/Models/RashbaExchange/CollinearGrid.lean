@@ -195,7 +195,8 @@ theorem spectralResponse_eq_helicity_of_pos [Fintype κ] (m α q h : ℝ) [NeZer
   have _hp' : 2 * ((α * p k : ℝ) : ℂ) + z ≠ 0 := by
     rw [hgap]
     exact _hplus k
-  simp only [hE, div_self (hp k).ne', mul_one, hgap]
+  have hαp : α * p k ≠ 0 := (hp k).ne'
+  simp only [hE, div_self hαp, mul_one, hgap]
 
 open Filter Topology
 
@@ -304,10 +305,12 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
     apply Finset.sum_congr rfl
     intro k _
     by_cases hg : 2 * α * p k = 0
-    · rcases mul_eq_zero.mp hg with hα | hp
-      · have hα' : α = 0 := (mul_eq_zero.mp hα).resolve_left (by norm_num)
-        simp [term, hα']
-      · simp [term, hp]
+    · have hnum : -hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) = 0 := by
+        rcases mul_eq_zero.mp hg with hα | hp
+        · have hα' : α = 0 := (mul_eq_zero.mp hα).resolve_left (by norm_num)
+          simp [hα']
+        · simp [hp]
+      simp only [term, dite_eq_left hg, hnum, zero_div, Complex.ofReal_zero]
     · simp only [term, dite_eq_right hg]
 
 end
