@@ -257,11 +257,12 @@ theorem conductivityYX_eq_occupied_resolvent_sum :
     let data := EnergyEigenbasisLehmannData.ofSingleOccupied system occupied
     let T := finiteLehmannTableOfEigenbasis system data (F spinDisplacementY) (F chargeSourceX)
     let z : ℂ := 7 / 10 + Complex.I * (1 / 5)
+    have _hz : z.im ≠ 0 := by norm_num [z]
     conductivityYX = (∑ n, (T.matrixA occupied n * T.matrixB n occupied /
         (((T.energy occupied - T.energy n : ℝ) : ℂ) + z) -
         T.matrixA n occupied * T.matrixB occupied n /
         (((T.energy n - T.energy occupied : ℝ) : ℂ) + z))) / 6 := by
-  intro F data T z
+  intro F data T z _hz
   have hp (j) : T.probability j = if j = occupied then 1 else 0 := rfl
   have hz : ((1 : ℝ) : ℂ) * ((7 / 10 : ℝ) : ℂ) +
       Complex.I * (((1 : ℝ) : ℂ) * ((1 / 5 : ℝ) : ℂ)) = z := by norm_num [z]
@@ -270,7 +271,7 @@ theorem conductivityYX_eq_occupied_resolvent_sum :
   calc
     conductivityYX = -finiteLehmannTableResponse 1 (7 / 10) (1 / 5) T / 6 :=
       conductivityYX_eq_finiteLehmannTable
-    _ = _ := by rw [e, singleOccupied_lehmann T occupied hp z (by norm_num [z])]
+    _ = _ := by rw [e, singleOccupied_lehmann T occupied hp z _hz]
 
 end RectangleBenchmark
 end

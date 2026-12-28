@@ -455,9 +455,7 @@ theorem freePeierlsConductivityTable_static_add_contact
       push_cast
       field_simp [sub_ne_zero.mpr (Complex.ofReal_injective.ne h)]
       ring
-  have hres := T.lehmann.residueAt_zero_of_equalEnergy (fun _ _ h =>
-    congrArg (Common.thermalOccupation .fermion (fun e : ℝ => e - μ) β) h)
-  rw [finiteLehmannTableResponse_eq_regularStatic hbar T.lehmann hhbar hres]
+  rw [finiteLehmannTableResponse_eq_regularStatic hbar T.lehmann hhbar]
   unfold FiniteLehmannTable.regularStatic
   change (∑ p : Mode × Mode, if ε p.1 = ε p.2 then 0 else T.lehmann.transitionNumerator p.1 p.2 /
       ((ε p.1 - ε p.2 : ℝ) : ℂ)) + ∑ i, b.repr

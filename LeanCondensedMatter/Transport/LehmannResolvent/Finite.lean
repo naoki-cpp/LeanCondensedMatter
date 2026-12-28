@@ -62,6 +62,10 @@ theorem eigenbasisTransitionData_frequencyTerm_eq_lehmannResolventTerm
         system data measured source omega eta mn := by
   have hhbar : system.hbar ≠ 0 := ne_of_gt system.hbar_pos
   have hregulator : system.hbar * eta ≠ 0 := mul_ne_zero hhbar heta
+  have _hpole : spectralParameterOfRegulator
+      (data.energy mn.1 + system.hbar * omega) (system.hbar * eta) - (data.energy mn.2 : ℂ) ≠ 0 := by
+    intro he
+    exact hregulator (by simpa [spectralParameterOfRegulator] using congrArg Complex.im he)
   rw [eigenbasisTransitionData, orderedLehmannTransitionData_frequencyTerm_eq_energy
     _ _ _ _ _ _ _ _ _ hhbar]
   rw [Complex.simplePoleFinitePart_eq_div _ _ (by

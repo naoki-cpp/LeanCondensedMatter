@@ -169,10 +169,13 @@ theorem twoSiteGappedBenchmark_lehmannResponse_zero_one :
   simp only [Fin.sum_univ_two, Fin.isValue, LehmannTransitionData.frequencyTerm,
     finiteLehmannTableTransitionData_energyGap,
     finiteLehmannTableTransitionData_weight_diag, sub_self]
+  have _hm : 1 - Complex.I * (5 / 2) ≠ 0 := by norm_num [Complex.ext_iff]
+  have _hp : 1 + Complex.I * (5 / 2) ≠ 0 := by norm_num [Complex.ext_iff]
   apply Complex.ext <;>
     norm_num [finiteLehmannTableTransitionData, orderedLehmannEnergyGap,
       orderedLehmannTransitionWeight, twoSiteGappedBenchmarkLehmannTable,
-      twoSiteDimerEnergyBasisCurrent, lehmannTerm, Complex.simplePoleFinitePart_eq_div _ _ (lehmannDenominator_ne_zero 1 0 1 _ one_ne_zero),
+      twoSiteDimerEnergyBasisCurrent, lehmannTerm, Complex.simplePoleFinitePart_eq_div _ _ _hm,
+      Complex.simplePoleFinitePart_eq_div _ _ _hp,
       div_eq_mul_inv, lehmannDenominator, Complex.normSq]
 
 /-- Independent direct Kubo/Lehmann cross-check at `ω = 0`, `η = 1`, written from the two explicit
@@ -184,8 +187,11 @@ theorem twoSiteGappedBenchmark_directKuboLehmann_zero_one :
       finiteVolumeConductivityNormalization twoSiteDimerUnitVolume 0 1 =
         (16 : ℂ) / 145 := by
   rw [twoSiteDimerUnitVolume_normalization_frequency]
+  have _hm : 1 - Complex.I * (5 / 2) ≠ 0 := by norm_num [Complex.ext_iff]
+  have _hp : 1 + Complex.I * (5 / 2) ≠ 0 := by norm_num [Complex.ext_iff]
   apply Complex.ext <;>
-    norm_num [twoSiteDimerComplexRate, lehmannTerm, Complex.simplePoleFinitePart_eq_div _ _ (lehmannDenominator_ne_zero 1 0 1 _ one_ne_zero),
+    norm_num [twoSiteDimerComplexRate, lehmannTerm, Complex.simplePoleFinitePart_eq_div _ _ _hm,
+      Complex.simplePoleFinitePart_eq_div _ _ _hp,
       div_eq_mul_inv, lehmannDenominator, Complex.normSq]
 
 /-- Exact nonzero-gap, nonzero-hopping conductivity benchmark at `ω = 0`, `η = 1`. -/

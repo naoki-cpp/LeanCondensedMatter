@@ -24,9 +24,11 @@ This convention gives no limiting value to a pole with nonzero residue. -/
 def simplePoleFinitePart (a d : ℂ) : ℂ := if d = 0 then 0 else a / d
 
 theorem simplePoleFinitePart_eq_div (a d : ℂ) (hd : d ≠ 0) :
-    simplePoleFinitePart a d = a / d := if_neg hd
+    simplePoleFinitePart a d = a / d := ite_eq_right hd
 
-@[simp] theorem simplePoleFinitePart_at_zero (a : ℂ) : simplePoleFinitePart a 0 = 0 := if_pos rfl
+@[simp] theorem simplePoleFinitePart_at_zero (a : ℂ) : simplePoleFinitePart a 0 = 0 := by
+  have h (d : ℂ) (hd : d = 0) : simplePoleFinitePart a d = 0 := ite_eq_left hd
+  exact h 0 rfl
 
 @[simp] theorem simplePoleFinitePart_zero (d : ℂ) : simplePoleFinitePart 0 d = 0 := by
   by_cases hd : d = 0
@@ -62,7 +64,8 @@ theorem integral_const_mul_periodic_complex_exp_mode (t ν d : ℝ) (a b : ℂ)
     rw [hb, Complex.simplePoleFinitePart_zero, zero_add, ite_eq_left hd]
     by_cases hν : ν = 0
     · rw [ite_eq_left (hz.mpr ⟨hd, hν⟩), ite_eq_left hν, mul_comm]
-    · rw [ite_eq_right (fun h => hν (hz.mp h).2), ite_eq_right hν, zero_mul,
+    · have hn := mt hz.mp (fun h => hν h.2)
+      rw [ite_eq_right hn, ite_eq_right hν, zero_mul,
         add_mul, Complex.exp_add, hphase, mul_one, ← mul_div_assoc, hab, hb, zero_div]
   · have hn := mt hz.mp (fun h => hd h.1)
     rw [Complex.simplePoleFinitePart_eq_div _ _ hn, ite_eq_right hn, ite_eq_right hd, mul_zero, add_zero,

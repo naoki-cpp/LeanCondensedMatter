@@ -24,7 +24,7 @@ noncomputable section
 
 variable {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι)
 
-private theorem im_mul_ofReal_div_add (z : ℂ) (w d : ℝ) (hd : (d : ℂ) + z ≠ 0) :
+private theorem im_mul_ofReal_div_add (z : ℂ) (w d : ℝ) (_hd : (d : ℂ) + z ≠ 0) :
     (z * ((w : ℂ) / ((d : ℂ) + z))).im =
       z.im * (d * w) / normSq ((d : ℂ) + z) := by
   rw [← mul_div_assoc, div_im, ← sub_div, mul_div_assoc]
@@ -47,8 +47,8 @@ theorem im_mul_finiteLehmannTableComplexEnergyResponse_of_adjoint
   intro mn _
   rw [FiniteLehmannTable.transitionNumerator, hB, mul_assoc, mul_conj, ← ofReal_mul]
   by_cases hd : ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z = 0
-  · simp [hd]
-  · rw [if_neg hd, Complex.simplePoleFinitePart_eq_div _ _ hd]
+  · rw [ite_eq_left hd, hd, Complex.simplePoleFinitePart_at_zero, mul_zero, zero_im]
+  · rw [ite_eq_right hd, Complex.simplePoleFinitePart_eq_div _ _ hd]
     exact im_mul_ofReal_div_add z _ _ hd
 
 /-- Population ordering only on transitions addressed by the probe implies the passivity

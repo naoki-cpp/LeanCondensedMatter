@@ -125,6 +125,8 @@ theorem unitRate_conductivity_swap (contact : ℂ) :
     let σ := fun (A B : Fin 2 → Fin 2 → ℂ) =>
       finiteConductivityTableValue vol 1 0 1 ⟨table A B, contact⟩
     σ x y = -contact + 1 / 6 ∧ σ y x = -contact - 1 / 6 ∧ σ x y - σ y x = 1 / 3 := by
+  have _hm : -1 + Complex.I ≠ 0 := fun h => by simpa using congrArg Complex.im h
+  have _hp : 1 + Complex.I ≠ 0 := fun h => by simpa using congrArg Complex.im h
   have hxy : finiteLehmannTableResponse 1 0 1 (table x y) = -(1 : ℂ) / 6 := by
     rw [finiteLehmannTableResponse_eq_complexEnergyResponse 1 0 1 _ one_ne_zero,
       finiteLehmannTableComplexEnergyResponse_eq_sum _ _ (by

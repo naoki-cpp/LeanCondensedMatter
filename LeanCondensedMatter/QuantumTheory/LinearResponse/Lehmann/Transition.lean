@@ -105,7 +105,7 @@ theorem continuousAt_lehmannTerm
       continuousAt_const.mul (hcont.inv₀ hden)
     apply hc.congr
     filter_upwards [hcont.eventually_ne hden] with y hy
-    simp only [lehmannTerm, Complex.simplePoleFinitePart, if_neg hy, div_eq_mul_inv]
+    simp only [lehmannTerm, Complex.simplePoleFinitePart, ite_eq_right hy, div_eq_mul_inv]
 
 namespace LehmannTransitionData
 

@@ -234,7 +234,7 @@ theorem analyticAt_finiteLehmannTableComplexEnergyResponse_iff_residueAt_eq_zero
       analyticAt_const.fun_mul (ha.inv hn)
     apply hf.congr
     filter_upwards [ha.continuousAt.eventually_ne hn] with z hz
-    simp only [Complex.simplePoleFinitePart, if_neg hz, div_eq_mul_inv]
+    simp only [Complex.simplePoleFinitePart, ite_eq_right hz, div_eq_mul_inv]
   refine ⟨fun h => ?_, fun h => ?_⟩
   · have hcont : ContinuousAt (fun z => (z - pole) *
         (finiteLehmannTableComplexEnergyResponse table z - R z)) pole :=
@@ -285,7 +285,7 @@ theorem hasDerivAt_finiteLehmannTableComplexEnergyResponse
     simpa only [neg_div, mul_neg, mul_one_div, Pi.inv_apply] using hf
   apply he.congr_of_eventuallyEq
   filter_upwards [ha.continuousAt.eventually_ne hn] with w hw
-  simp only [Complex.simplePoleFinitePart, if_neg hw, div_eq_mul_inv]
+  simp only [Complex.simplePoleFinitePart, ite_eq_right hw, div_eq_mul_inv]
 
 /-- Constant Laurent coefficient at zero, excluding the entire zero-gap sector. -/
 def FiniteLehmannTable.regularStatic {ι : Type*} [Fintype ι]
@@ -293,10 +293,9 @@ def FiniteLehmannTable.regularStatic {ι : Type*} [Fintype ι]
   ∑ mn : ι × ι, if table.energy mn.1 = table.energy mn.2 then 0 else
     table.transitionNumerator mn.1 mn.2 / ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)
 
-/-- With zero total residue the regular part gives the analytic response at zero. -/
+/-- The static finite part excludes the full zero-gap block, even for nonzero residue. -/
 theorem finiteLehmannTableResponse_eq_regularStatic {ι : Type*} [Fintype ι]
-    (hbar : ℝ) (table : FiniteLehmannTable ι) (hhbar : hbar ≠ 0)
-    (_h : table.residueAt 0 = 0) :
+    (hbar : ℝ) (table : FiniteLehmannTable ι) (hhbar : hbar ≠ 0) :
     finiteLehmannTableResponse hbar 0 0 (hscale := ⟨hhbar⟩) table = table.regularStatic := by
   rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar]
   simp only [FiniteLehmannTable.regularStatic, finiteLehmannTableComplexEnergyResponse,

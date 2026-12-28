@@ -576,6 +576,14 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
     let yes := mkLambda `hThen .default a[1]! (a[3]!.liftLooseBVars 0 1)
     let no := mkLambda `hElse .default (mkNot a[1]!) (a[4]!.liftLooseBVars 0 1)
     return some ((a.set! 3 yes).set! 4 no)
+  -- A reduction proof contains both branches as theorem arguments. Recover
+  -- the actual conditional and check its decision and proof in the outer scope.
+  if (op == `ite_eq_left || op == `ite_eq_right) && e.getAppNumArgs == 6 then
+    let t ← inferType e
+    if t.isAppOfArity `Eq 3 then
+      let lhs := t.appFn!.appArg!
+      if lhs.isAppOfArity `ite 5 && e.appFn!.getAppArgs.all (lhs.getAppArgs.contains ·) then
+        return some #[lhs, e.appArg!]
   -- A rewrite by congrArg uses the function at both endpoints of the equality.
   -- Check both applications, the equality proof and the original arguments.
   if op == `congrArg && e.getAppNumArgs == 6 then
@@ -848,6 +856,10 @@ private noncomputable def familyNorm (f : ℕ → ℂ) (_h : ∀ n, f n ≠ 0) (
   1 / Complex.normSq (f i)
 private noncomputable def wrongFamily (f g : ℕ → ℂ) (_h : ∀ n, g n ≠ 0) (i : ℕ) :=
   1 / Complex.normSq (f i)
+private theorem branchRewrite (x : ℝ) (h : x = 0) :
+    (if x = 0 then 0 else 1 / x) = 0 := ite_eq_left h
+private theorem wrongBranchRewrite (x y : ℝ) (h : x = 0) :
+    (if x = 0 then 0 else 1 / y) = 0 := ite_eq_left h
 private theorem rewriteSafe (a b : ℝ) (h : a = b) (_ha : a ≠ 0) (_hb : b ≠ 0) :
     1 / a = 1 / b := congrArg (fun x : ℝ => 1 / x) h
 private theorem rewriteMissing (a b : ℝ) (h : a = b) :
@@ -899,6 +911,7 @@ run_cmd do
     unless missing.isNone == expected do
       throwError "domain proof regression for {name}: {missing}"
   for (name, expected) in #[(``rewriteSafe, true), (``rewriteMissing, false),
+      (``branchRewrite, true), (``wrongBranchRewrite, false),
       (``sumRewrite, true), (``sumRewriteBad, false)] do
     let .thmInfo t ← getConstInfo name | throwError "missing fixture {name}"
     let missing ← liftTermElabM <| missingBound #[] t.value
