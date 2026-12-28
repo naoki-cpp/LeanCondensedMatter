@@ -70,7 +70,7 @@ noncomputable def vertexEventOperator {E n k : ℕ}
     (Fin (2 * E) ⊕ Fin n) →
       OccupationFock Mode →ₗ[ℂ] OccupationFock Mode
   | .inl e => timedFieldOperator ε ⟨externalTime e, externalLabel e⟩
-  | .inr v => Common.interactionPicture (fermionEnergy ε) (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v)) (σ v)
+  | .inr v => Common.interactionPicture (fermionEnergy ε) (Common.ladderProduct create annihilate (List.ofFn (q v).localLeg)) (σ v)
 
 /-- Time ordering of two odd fields with the symmetric equal-time prescription. -/
 noncomputable def symmetricTimeOrderedExternalFields (ε : Mode → ℝ)

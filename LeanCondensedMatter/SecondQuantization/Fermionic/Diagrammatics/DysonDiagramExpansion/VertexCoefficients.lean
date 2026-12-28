@@ -44,7 +44,7 @@ theorem stableEventOrder_prod_sum_eq_interaction {m n r : ℕ} [Fintype Mode]
         (∏ i, g (q i)) •
           ((Combinatorics.stableEventOrder times σ).map
             (Sum.elim ext (fun i => Common.interactionPicture (fermionEnergy ε)
-              (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q i))
+              (Common.ladderProduct create annihilate (List.ofFn (q i).localLeg))
               (σ i)))).prod) =
       ((Combinatorics.stableEventOrder times σ).map
         (Sum.elim ext
@@ -54,7 +54,7 @@ theorem stableEventOrder_prod_sum_eq_interaction {m n r : ℕ} [Fintype Mode]
   classical
   let vertex (i : Fin n) (q : Common.NumberConservingVertexLabel Mode r) :=
     Common.interactionPicture (fermionEnergy ε)
-      (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg q) (σ i)
+      (Common.ladderProduct create annihilate (List.ofFn q.localLeg)) (σ i)
   have hfull (i : Fin n) :
       -Common.interactionPicture (fermionEnergy ε)
           (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
@@ -105,8 +105,8 @@ theorem sourceVertexProduct_eq_atomicProduct {r E n : ℕ}
         Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ε)) (σ v)
         ((Common.NumberConservingVertexLabel.localLeg (q v) l).ladderOperator create annihilate))).prod =
         Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ε)) (σ v)
-          (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v))
-      simp only [Common.fieldVertexOperator,
+          (Common.ladderProduct create annihilate (List.ofFn (q v).localLeg))
+      simp only [Common.ladderProduct,
         map_list_prod, List.map_ofFn, Function.comp_def]
   change _ = sourceOrderSign externalTime •
     (List.ofFn (f ∘ timeOrderedLegEquiv (r := r) externalTime σ)).prod
@@ -132,7 +132,7 @@ theorem finiteGibbsExpectation_mixedEventSequence_eq_sum_pairingOn
     let t := Sum.elim leftTime σ ∘ order
     Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
       (Common.sequenceInteractionPicture (fermionEnergy ε)
-        (Common.fieldVertexOperator create annihilate legs) order t) =
+        (fun v => Common.ladderProduct create annihilate (List.ofFn (legs v))) order t) =
       ∑ p : PairingOn (Lex (Σ i : Fin (k + n), Fin (size (order i)))),
         p.evaluation (p.weight .fermion)
           (fun a b => grandCanonicalTimedFieldPairContraction ε β μ

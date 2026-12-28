@@ -13,7 +13,7 @@ algebra `A`. Both occupation representations take `A` to be `Module.End ℂ` of 
 algebraic Fock space. Pass the family explicitly so that distinct choices can coexist
 in the same algebra.
 
-`Common.fieldVertexOperator` multiplies a word in a monoid. `Common.fieldInteractionOn`
+`Common.ladderProduct` evaluates an ordered list of ladder labels in a monoid. `Common.fieldInteractionOn`
 also needs finite sums and complex scalar multiplication. These operations work in
 Mathlib's `TensorAlgebra ℂ V` before imposing exchange relations. Applying
 `TensorAlgebra.lift ℂ f` evaluates the interaction by replacing each generator

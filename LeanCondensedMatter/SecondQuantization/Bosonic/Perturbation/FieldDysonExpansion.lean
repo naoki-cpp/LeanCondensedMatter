@@ -46,14 +46,13 @@ theorem dysonCoeff_fieldInteractionOn_eq_sum
         ∑ q : Fin n → ↥support,
           Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g
               (fun i => (q i : Label)) t •
-            orderedProduct
+            Common.ladderProduct create annihilate
               (List.ofFn fun i => List.ofFn (legs (q i : Label))).flatten := by
   intro n t
-  simpa only [fieldInteractionOn, orderedProduct, List.map_flatten,
-    List.prod_flatten, List.map_ofFn, Function.comp_def,
-    fieldVertexOperator] using
+  simpa only [fieldInteractionOn, Common.ladderProduct, List.map_flatten,
+    List.prod_flatten, List.map_ofFn, Function.comp_def] using
     Common.dysonCoeff_finset_sum_smul_eq_sum_sequences (freeEigenvalue ε)
-      (Common.fieldVertexOperator create annihilate legs) support
+      (fun v => Common.ladderProduct create annihilate (List.ofFn (legs v))) support
       (Common.vertexTimeFactor ε legs) g
       (Common.continuous_vertexTimeFactor ε legs)
       (fun τ q => Common.heisenbergEvolve_fieldProduct
@@ -71,13 +70,10 @@ theorem fieldInteractionOn_mem_grandCanonicalGibbsDomain
     (g : Label → ℂ) :
     Common.fieldInteractionOn support create annihilate legs g ∈ grandCanonicalGibbsDomain ε β μ := by
   classical
-  change (∑ q ∈ support, g q • Common.fieldVertexOperator create annihilate legs q) ∈ grandCanonicalGibbsDomain ε β μ
+  change (∑ q ∈ support, g q • Common.ladderProduct create annihilate (List.ofFn (legs q))) ∈ grandCanonicalGibbsDomain ε β μ
   exact Submodule.sum_mem (grandCanonicalGibbsDomain ε β μ) fun q hq =>
-    (grandCanonicalGibbsDomain ε β μ).smul_mem (g q) (by
-      simpa only [orderedProduct, List.map_ofFn, Function.comp_def,
-        Common.fieldVertexOperator] using
-        (orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs
-          (List.ofFn (legs q))))
+    (grandCanonicalGibbsDomain ε β μ).smul_mem (g q)
+      (orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs (List.ofFn (legs q)))
 
 /-- Every finite Dyson coefficient of a finitely supported field-vertex interaction belongs to the
 free-Gibbs domain. This is proved coefficientwise from the finite vertex-sequence expansion and does

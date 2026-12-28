@@ -85,9 +85,9 @@ theorem sourceVertexProduct_eq_shiftedDispersion {E n k : ℕ}
         exact timedFieldOperator_eq_shiftedDispersion ε μ
           (externalTime e) (externalLabel e)
     | inr v =>
-        change Common.interactionPicture (fermionEnergy ε) (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v))
+        change Common.interactionPicture (fermionEnergy ε) (Common.ladderProduct create annihilate (List.ofFn (q v).localLeg))
           (σ v) = (1 : ℂ) • Common.interactionPicture
-            (fermionEnergy (fun k => ε k - μ)) (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v)) (σ v)
+            (fermionEnergy (fun k => ε k - μ)) (Common.ladderProduct create annihilate (List.ofFn (q v).localLeg)) (σ v)
         rw [one_smul]
         exact Common.interactionPicture_numberConservingVertex_sub_chemicalPotential
           (fun η => Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy η)) (σ v))

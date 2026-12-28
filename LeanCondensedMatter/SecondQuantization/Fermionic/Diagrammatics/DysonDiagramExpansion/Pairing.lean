@@ -41,7 +41,7 @@ theorem finiteGibbsExpectation_dysonCoeff_fieldInteraction
           (∏ i, g (q i)) * intervalIntegral.orderedSimplexIntegral n t
             (fun τ => Common.finiteGibbsExpectation energy β
               (Common.sequenceInteractionPicture (fermionEnergy ε)
-                (Common.fieldVertexOperator create annihilate legs) q τ)) := by
+                (fun v => Common.ladderProduct create annihilate (List.ofFn (legs v))) q τ)) := by
   intro n t
   have hevolve (τ : ℝ) (a : Label) := Common.heisenbergEvolve_fieldProduct
     (Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ε)) τ) ε create annihilate legs a τ
@@ -68,7 +68,7 @@ theorem finiteGibbsExpectation_sequenceInteractionPicture_eq_sum_pairingOn
     (τ : Fin n → ℝ) :
     Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
       (Common.sequenceInteractionPicture (fermionEnergy ε)
-        (Common.fieldVertexOperator create annihilate legs) q τ) =
+        (fun v => Common.ladderProduct create annihilate (List.ofFn (legs v))) q τ) =
       ∑ p : PairingOn (Lex (Σ i : Fin n, Fin (width (q i)))),
         p.evaluation (p.weight .fermion)
           (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
@@ -79,7 +79,7 @@ theorem finiteGibbsExpectation_sequenceInteractionPicture_eq_sum_pairingOn
   have hprod :
       (List.ofFn (fun p => timedFieldOperator ε (fields (e.toEquiv p)))).prod =
         Common.sequenceInteractionPicture (fermionEnergy ε)
-          (Common.fieldVertexOperator create annihilate legs) q τ := by
+          (fun v => Common.ladderProduct create annihilate (List.ofFn (legs v))) q τ := by
     calc
       _ = (List.ofFn fun i : Fin n =>
           (List.ofFn fun l : Fin (width (q i)) =>
@@ -92,7 +92,7 @@ theorem finiteGibbsExpectation_sequenceInteractionPicture_eq_sum_pairingOn
         apply congrArg List.ofFn
         funext i
         simp only [timedFieldOperator, imaginaryTimeEvolve,
-          Common.fieldVertexOperator,
+          Common.ladderProduct,
           map_list_prod, List.map_ofFn, Function.comp_def]
   rw [← hprod]
   exact grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn ε β μ e fields

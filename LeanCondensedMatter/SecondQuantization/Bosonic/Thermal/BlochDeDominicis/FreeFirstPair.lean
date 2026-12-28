@@ -81,36 +81,36 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_sum
     (ε : Mode → ℝ) (β μ : ℝ) (C : Common.FieldLabel Mode) (l : List (Common.FieldLabel Mode))
     (hne : C.kmsFactor (fun i => ε i - μ) β ≠ 1)
     (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
-    (hhead : orderedProduct (C :: l) ∈ grandCanonicalGibbsDomain ε β μ)
-    (hrotate : orderedProduct (l ++ [C]) ∈ grandCanonicalGibbsDomain ε β μ)
-    (herase : ∀ j : Fin l.length, orderedProduct (l.eraseIdx j) ∈ grandCanonicalGibbsDomain ε β μ) :
-    grandCanonicalGibbsExpectation ε β μ hs ⟨orderedProduct (C :: l), hhead⟩ =
+    (hhead : Common.ladderProduct create annihilate (C :: l) ∈ grandCanonicalGibbsDomain ε β μ)
+    (hrotate : Common.ladderProduct create annihilate (l ++ [C]) ∈ grandCanonicalGibbsDomain ε β μ)
+    (herase : ∀ j : Fin l.length, Common.ladderProduct create annihilate (l.eraseIdx j) ∈ grandCanonicalGibbsDomain ε β μ) :
+    grandCanonicalGibbsExpectation ε β μ hs ⟨Common.ladderProduct create annihilate (C :: l), hhead⟩ =
       (C.kmsFactor (fun i => ε i - μ) β / (C.kmsFactor (fun i => ε i - μ) β - 1)) *
         ∑ j : Fin l.length,
           FieldLabel.exchangeValue .boson C (l[(j : ℕ)]'j.isLt) *
-            grandCanonicalGibbsExpectation ε β μ hs ⟨orderedProduct (l.eraseIdx j), herase j⟩ := by
-  have hRmem : (orderedProduct l).comp (C.ladderOperator create annihilate) ∈ grandCanonicalGibbsDomain ε β μ := by
-    simpa [orderedProduct, List.map_append, List.prod_append, Module.End.mul_eq_comp]
+            grandCanonicalGibbsExpectation ε β μ hs ⟨Common.ladderProduct create annihilate (l.eraseIdx j), herase j⟩ := by
+  have hRmem : (Common.ladderProduct create annihilate l).comp (C.ladderOperator create annihilate) ∈ grandCanonicalGibbsDomain ε β μ := by
+    simpa [Common.ladderProduct, List.map_append, List.prod_append, Module.End.mul_eq_comp]
       using hrotate
   let G := grandCanonicalGibbsExpectation ε β μ hs
-  let E := G ⟨orderedProduct (C :: l), hhead⟩
-  let R := G ⟨(orderedProduct l).comp (C.ladderOperator create annihilate), hRmem⟩
+  let E := G ⟨Common.ladderProduct create annihilate (C :: l), hhead⟩
+  let R := G ⟨(Common.ladderProduct create annihilate l).comp (C.ladderOperator create annihilate), hRmem⟩
   let P : grandCanonicalGibbsDomain ε β μ :=
     ∑ j : Fin l.length, FieldLabel.exchangeValue .boson C (l[(j : ℕ)]'j.isLt) •
-      (⟨orderedProduct (l.eraseIdx j), herase j⟩ : grandCanonicalGibbsDomain ε β μ)
+      (⟨Common.ladderProduct create annihilate (l.eraseIdx j), herase j⟩ : grandCanonicalGibbsDomain ε β μ)
   have hpeel : E = G P + R := by
     unfold E R
     rw [← map_add]
     apply congrArg G
     apply Subtype.ext
-    change orderedProduct (C :: l) = P.val + (orderedProduct l).comp (C.ladderOperator create annihilate)
+    change Common.ladderProduct create annihilate (C :: l) = P.val + (Common.ladderProduct create annihilate l).comp (C.ladderOperator create annihilate)
     rw [orderedProduct_cons, ladderOperator_comp_orderedProduct]
     unfold P
     rw [Submodule.coe_sum]
     simp only [ScalarExchange.peelSum, one_pow, one_mul]
     rfl
   have hkms : E = C.kmsFactor (fun i => ε i - μ) β * R :=
-    grandCanonicalGibbsExpectation_operator_comp_rotate ε β μ C (orderedProduct l) hs
+    grandCanonicalGibbsExpectation_operator_comp_rotate ε β μ C (Common.ladderProduct create annihilate l) hs
       (by simpa only [orderedProduct_cons] using hhead) hRmem
   have heq : E = C.kmsFactor (fun i => ε i - μ) β / (C.kmsFactor (fun i => ε i - μ) β - 1) * G P :=
     ScalarExchange.eq_ratio_mul_of_exchange_rotation

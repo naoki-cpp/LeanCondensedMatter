@@ -86,9 +86,10 @@ theorem heisenbergEvolve_fieldProduct
       Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i)
     (hannihilate : ∀ i, α (annihilate i) =
       Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i) :
-    α (fieldVertexOperator create annihilate legs q) =
+    α (ladderProduct create annihilate (List.ofFn (legs q))) =
       vertexTimeFactor ε legs q τ •
-        fieldVertexOperator create annihilate legs q := by
+        ladderProduct create annihilate (List.ofFn (legs q)) := by
+  simp only [ladderProduct, List.map_ofFn, Function.comp_def]
   exact heisenbergEvolve_prod_ofFn_eq_smul α τ
     (fun l => (legs q l).ladderOperator create annihilate)
     (fun l => (legs q l).energyShift ε) (fun l =>
@@ -106,12 +107,12 @@ theorem interactionPicture_numberConservingVertex_sub_chemicalPotential
       Complex.exp ((τ : ℂ) * (η i : ℂ)) • create i)
     (hannihilate : ∀ η i, α η (annihilate i) =
       Complex.exp (-(τ : ℂ) * (η i : ℂ)) • annihilate i) :
-    α ε (fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg q) =
-      α (fun i => ε i - μ) (fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg q) := by
+    α ε (ladderProduct create annihilate (List.ofFn q.localLeg)) =
+      α (fun i => ε i - μ) (ladderProduct create annihilate (List.ofFn q.localLeg)) := by
   have hevolve (η : Mode → ℝ) :
-      α η (fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg q) =
+      α η (ladderProduct create annihilate (List.ofFn q.localLeg)) =
         vertexTimeFactor η NumberConservingVertexLabel.localLeg q τ •
-          fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg q :=
+          ladderProduct create annihilate (List.ofFn q.localLeg) :=
     heisenbergEvolve_fieldProduct (α η) η create annihilate
       NumberConservingVertexLabel.localLeg q τ (hcreate η) (hannihilate η)
   rw [hevolve ε, hevolve (fun i => ε i - μ)]
