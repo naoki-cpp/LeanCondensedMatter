@@ -368,7 +368,7 @@ theorem ComponentAssembly.componentPartition_assembleDiagram
     (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
     (ComponentAssembly.assembleDiagram π heven σ S F).vertexGraph.componentPartition =
       Finpartition.fibers (externalBlockOwner π (fun v : ↥S => σ.owner v.1)) := by
-  apply (SimpleGraph.componentPartition_eq_fibers_iff _ _).2
+  simp only [SimpleGraph.componentPartition, Finpartition.fibers_eq_iff, SimpleGraph.ConnectedComponent.eq]
   simp only [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered] at hconnected ⊢
   rw [ComponentAssembly.assembleDiagram_pairing]
   simpa only [ComponentAssembly.vertexEquiv_fst] using
@@ -499,8 +499,8 @@ private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
     have hreach : ∀ a b, d.vertexGraph.Reachable a b ↔
         (ComponentAssembly.vertexEquiv π heven σ S a).1 =
           (ComponentAssembly.vertexEquiv π heven σ S b).1 := by
-      simpa only [ComponentAssembly.vertexEquiv_fst] using
-        (d.vertexGraph.componentPartition_eq_fibers_iff _).1 hlayout
+      simpa only [ComponentAssembly.vertexEquiv_fst, SimpleGraph.componentPartition,
+        Finpartition.fibers_eq_iff, SimpleGraph.ConnectedComponent.eq] using hlayout
     have hP (p) : (e (d.pairing.val p)).1 = (e p).1 := by
       have hp := d.pairing.vertexGraph_reachable_partner (FiniteIndex.singletonBlockVertex (r := r)) p
       rw [← d.vertexGraph_eq_ordered] at hp

@@ -127,7 +127,8 @@ theorem vacuumFreeExternalComponentPolynomial_coeff_one
   intro d _
   exact if_congr
     (eq_comm.trans
-      (d.1.1.vertexGraph.subsingleton_range_componentMk_iff_parts_card_eq_one Sum.inl).symm) rfl rfl
+      (Finpartition.subsingleton_range_iff_fibers_parts_card_eq_one
+        (d.1.1.vertexGraph.connectedComponentMk ∘ Sum.inl)).symm) rfl rfl
 
 end Fermionic
 end SecondQuantization

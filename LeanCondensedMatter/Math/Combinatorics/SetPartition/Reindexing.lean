@@ -42,6 +42,45 @@ theorem eq_of_part_eq_on {α : Type*} [DecidableEq α] {s : Finset α}
   exact Finpartition.ext (Finset.coe_injective <|
     (image π).symm.trans ((Set.EqOn.image_eq (fun {x} hx => h x hx)).trans (image σ)))
 
+section Fibers
+
+variable {ι α β : Type*} [Fintype ι] [DecidableEq ι] (f : ι → α)
+
+/-- Two maps induce the same partition exactly when they identify the same pairs. -/
+theorem fibers_eq_iff (g : ι → β) :
+    fibers f = fibers g ↔ ∀ a b, f a = f b ↔ g a = g b := by
+  constructor
+  · intro h a b
+    rw [← mem_fibers_part f, h, mem_fibers_part]
+  · intro h
+    exact eq_of_part_eq_on _ _ fun a _ => Finset.ext fun b =>
+      (mem_fibers_part f a b).trans ((h a b).trans (mem_fibers_part g a b).symm)
+
+theorem subsingleton_range_iff_fibers_eq_top :
+    (Set.range f).Subsingleton ↔ fibers f = ⊤ := by
+  have htop (a : ι) :
+      (⊤ : Finpartition (Finset.univ : Finset ι)).part a = Finset.univ :=
+    Finset.mem_singleton.mp (Finpartition.parts_top_subset _
+      (Finpartition.part_mem _ |>.2 (Finset.mem_univ a)))
+  constructor
+  · intro h
+    refine Finpartition.eq_of_part_eq_on _ _ fun a _ => ?_
+    rw [htop, Finset.eq_univ_iff_forall]
+    exact fun b => (mem_fibers_part f a b).2 (h ⟨a, rfl⟩ ⟨b, rfl⟩)
+  · rintro h _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
+    rw [← mem_fibers_part f, h, htop]
+    exact Finset.mem_univ _
+
+theorem subsingleton_range_iff_fibers_parts_card_eq_one [Nonempty ι] :
+    (Set.range f).Subsingleton ↔ (fibers f).parts.card = 1 := by
+  rw [subsingleton_range_iff_fibers_eq_top,
+    (fibers f).parts_card_eq_one_iff_parts_eq_singleton,
+    Finpartition.ext_iff,
+    (Finpartition.parts_nonempty _ Finset.univ_nonempty.ne_empty).subset_singleton_iff.mp
+      (Finpartition.parts_top_subset _)]
+
+end Fibers
+
 /-- Partition-indexed families agree as dependent pairs when their partitions
 and values at every common part agree. -/
 theorem partFamily_sigma_eq_of_eq {α : Type*} [DecidableEq α] {s : Finset α}

@@ -465,7 +465,7 @@ theorem connectedSourceDysonCoefficient_eq_topPartitionFiber
           d.1.1.dysonAmplitude ε β g times else 0 := by
   classical
   simp only [connectedSourceDysonCoefficient,
-    ← SimpleGraph.subsingleton_range_componentMk_iff_componentPartitionAlong_eq_top]
+    SimpleGraph.componentPartitionAlong, ← Finpartition.subsingleton_range_iff_fibers_eq_top]
 
 open Classical in
 /-- On a nonempty external sector, the top partition and absence of vacuum
@@ -487,7 +487,7 @@ private theorem sum_connectedDyson_eq_connectedCoefficient
   let V (d : WickDiagram Mode r K n) := Function.Surjective (d.vertexGraph.connectedComponentMk ∘ Sum.inl)
   let C (d : WickDiagram Mode r K n) := d.vertexGraph.componentPartitionAlong Sum.inl = ⊤
   have h (d : WickDiagram Mode r K n) : V d ∧ C d ↔ d.vertexGraph.Connected := by
-    simp only [C, ← SimpleGraph.subsingleton_range_componentMk_iff_componentPartitionAlong_eq_top]
+    simp only [C, SimpleGraph.componentPartitionAlong, ← Finpartition.subsingleton_range_iff_fibers_eq_top]
     exact (d.vertexGraph.preconnected_iff_surjective_and_subsingleton_range Sum.inl).symm.trans
       ⟨fun hp => ⟨hp⟩, fun hc => hc.preconnected⟩
   exact Fintype.sum_equiv ((Equiv.subtypeSubtypeEquivSubtypeInter V C).trans

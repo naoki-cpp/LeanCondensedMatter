@@ -123,15 +123,13 @@ section Pullback
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-open Classical in
-/-- The pullback of the ambient reachability relation along the marking. -/
+/-- Fibers of the component quotient restricted along the marking. -/
 noncomputable def componentPartitionAlong (G : SimpleGraph V) (f : ι → V) : Finpartition (Finset.univ : Finset ι) :=
-  Finpartition.ofSetoid (G.reachableSetoid.comap f)
+  Finpartition.fibers (G.connectedComponentMk ∘ f)
 
 theorem mem_componentPartitionAlong_part (G : SimpleGraph V) (f : ι → V) (a b : ι) :
-    b ∈ (G.componentPartitionAlong f).part a ↔ G.Reachable (f a) (f b) := by
-  classical
-  exact Finpartition.mem_part_ofSetoid_iff_rel
+    b ∈ (G.componentPartitionAlong f).part a ↔ G.Reachable (f a) (f b) :=
+  (Finpartition.mem_fibers_part (G.connectedComponentMk ∘ f) a b).trans ConnectedComponent.eq
 
 end Pullback
 
@@ -142,7 +140,7 @@ variable [DecidableEq V]
 /-- The partition of a finite graph's vertex type into connected components. -/
 noncomputable def componentPartition [Fintype V] (G : SimpleGraph V) :
     Finpartition (Finset.univ : Finset V) :=
-  G.componentPartitionAlong id
+  Finpartition.fibers G.connectedComponentMk
 
 /-- Membership in a connected-component block is graph reachability. -/
 theorem mem_componentPartition_part [Fintype V] (G : SimpleGraph V) (v w : V) :
@@ -317,49 +315,12 @@ variable [Fintype ι] [DecidableEq ι]
 theorem Iso.componentPartitionAlong_eq {W : Type*} {H : SimpleGraph W}
     {G : SimpleGraph V} {f : ι → V} {g : ι → W} (φ : G ≃g H)
     (h : ∀ a, φ (f a) = g a) : H.componentPartitionAlong g = G.componentPartitionAlong f := by
-  refine Finpartition.eq_of_part_eq_on _ _ fun a _ => ?_
-  ext b
-  rw [mem_componentPartitionAlong_part, mem_componentPartitionAlong_part]
-  simpa only [h] using (Iso.reachable_iff (φ := φ) (u := f a) (v := f b))
-
-theorem subsingleton_range_componentMk_iff_componentPartitionAlong_eq_top :
-    (Set.range (G.connectedComponentMk ∘ f)).Subsingleton ↔ G.componentPartitionAlong f = ⊤ := by
-  rw [subsingleton_range_componentMk_iff]
-  have htop (a : ι) :
-      (⊤ : Finpartition (Finset.univ : Finset ι)).part a = Finset.univ :=
-    Finset.mem_singleton.mp (Finpartition.parts_top_subset _
-      (Finpartition.part_mem _ |>.2 (Finset.mem_univ a)))
-  constructor
-  · intro h
-    refine Finpartition.eq_of_part_eq_on _ _ fun a _ => ?_
-    rw [htop, Finset.eq_univ_iff_forall]
-    exact fun b => (mem_componentPartitionAlong_part G f a b).2 (h a b)
-  · intro h a b
-    rw [← mem_componentPartitionAlong_part, h, htop]
-    exact Finset.mem_univ _
-
-theorem subsingleton_range_componentMk_iff_parts_card_eq_one [Nonempty ι] :
-    (Set.range (G.connectedComponentMk ∘ f)).Subsingleton ↔ (G.componentPartitionAlong f).parts.card = 1 := by
-  rw [subsingleton_range_componentMk_iff_componentPartitionAlong_eq_top,
-    (G.componentPartitionAlong f).parts_card_eq_one_iff_parts_eq_singleton,
-    Finpartition.ext_iff,
-    (Finpartition.parts_nonempty _ Finset.univ_nonempty.ne_empty).subset_singleton_iff.mp
-      (Finpartition.parts_top_subset _)]
+  simp only [componentPartitionAlong, Finpartition.fibers_eq_iff]
+  intro a b
+  simpa only [Function.comp_apply, ConnectedComponent.eq, h] using
+    (Iso.reachable_iff (φ := φ) (u := f a) (v := f b))
 
 end Partition
-
-/-- Compare a component partition with any assignment of vertices to fibers. -/
-theorem componentPartition_eq_fibers_iff {α : Type*} [Fintype V] [DecidableEq V] (owner : V → α) :
-    G.componentPartition = Finpartition.fibers owner ↔
-      ∀ a b, G.Reachable a b ↔ owner a = owner b := by
-  have memPart (a b) : b ∈ G.componentPartition.part a ↔ G.Reachable a b :=
-    (G.mem_componentPartition_part a b).trans G.reachable_comm
-  constructor
-  · intro h a b
-    rw [← memPart, h, Finpartition.mem_fibers_part]
-  · intro h
-    exact Finpartition.eq_of_part_eq_on _ _ fun a _ => Finset.ext fun b =>
-      (memPart a b).trans ((h a b).trans (Finpartition.mem_fibers_part owner a b).symm)
 
 section SupportedParts
 
