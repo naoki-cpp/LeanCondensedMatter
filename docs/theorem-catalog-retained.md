@@ -554,7 +554,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.Pairing.pow_crossingCount_eraseZeroPair` — Multiplicative first-pair deletion formula over arbitrary monoids, not just commutative scalar weights.
 - `Combinatorics.moment_eq_pairing_sum_of_first_pair_recursion` — The abstract passage from admissible first-pair recursion to a moment pairing sum, independent of thermal specialization.
 - `Finpartition.reindexUniv_orderedBlockInversionCount` — Invariance of ordered-block inversions under monotone reindexing to a subset, needed for external-subset signs.
-- `Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet` — Identifies a block's occupied positions on the full finite index, used to compare external-insertion signs.
 - `Finpartition.weightedCumulantFromMoment_eq_sub_properPartitions` — Exposes the nonempty support recursion without unfolding the well-founded fixpoint or dependent block products.
 - `Finpartition.weightedCumulantFromMoment_mul_elementWeights` — Transfers elementwise rescaling through the inverse moment transform without requiring invertible weights.
 - `Finpartition.weightedPartitionSum_eq_of_proper_zero` — Recovers the top block from vanishing proper subset values independently of all proper partition weights.

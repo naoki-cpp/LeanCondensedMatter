@@ -119,19 +119,21 @@ theorem koszulSign_eq_componentExternalOrderSign_of_vacuumFree
   rw [← componentExternalOrderSign_eq_of_blockOrder d compOrder blockOrder]
   unfold componentExternalOrderSign
   rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one]
-  rw [← π.shuffleOfIncreasingOrder.castTotalEquiv_orderedBlockInversionCount
-    (Finset.card_fin (2 * E)) sourceOrder]
   congr 1
   symm
-  refine d.componentExternalShuffle.orderedBlockInversionCount_eq_of_blockSlotSet
-    π.shuffleOfIncreasingOrderFull e ?_ compOrder sourceOrder
+  refine d.componentExternalShuffle.orderedBlockInversionCount_congr
+    π.shuffleOfIncreasingOrder e ?_ compOrder sourceOrder
     (fun _ _ => (Fin.castOrderIso hcard.symm).lt_iff_lt)
-  intro B
-  rw [π.shuffleOfIncreasingOrderFull_blockSlotSet,
-    show (e B).1 = B.1.toLeft from componentPartsEquivAlong_inl d.vertexGraph hVac B]
-  ext x
-  rw [d.componentExternalShuffle.mem_blockSlotSet, Finset.mem_toLeft, Subtype.ext_iff]
-  exact d.vertexGraph.componentBlock_eq_iff_mem B.2 _
+  have slots (B : d.vertexGraph.componentPartition.parts) :
+      d.componentExternalShuffle.blockSlotSet B = (e B).1 := by
+    rw [show (e B).1 = B.1.toLeft from componentPartsEquivAlong_inl d.vertexGraph hVac B]
+    ext x
+    rw [d.componentExternalShuffle.mem_blockSlotSet, Finset.mem_toLeft, Subtype.ext_iff]
+    exact d.vertexGraph.componentBlock_eq_iff_mem B.2 _
+  intro B C hBC
+  rw [d.componentExternalShuffle.blockInversionCount_eq_sum_blockSlotSet hBC,
+    Finpartition.shuffleOfIncreasingOrder_blockInversionCount _ π (e B) (e C)
+      (e.injective.ne hBC), slots B, slots C]
 
 end Fermionic
 end SecondQuantization
