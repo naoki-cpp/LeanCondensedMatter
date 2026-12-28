@@ -18,14 +18,6 @@ namespace Combinatorics
 
 variable {k : ℕ}
 
-/-- The family obtained by dropping the head block. -/
-abbrev FamilySlotShuffle.tailSize (size : Fin (k + 1) → ℕ) : Fin k → ℕ :=
-  fun i => size i.succ
-
-/-- The total number of slots in the tail family. -/
-abbrev FamilySlotShuffle.tailTotal (size : Fin (k + 1) → ℕ) : ℕ :=
-  ∑ i : Fin k, size i.succ
-
 /-- Separate the head local-slot fiber from the sigma type of tail fibers. -/
 private def FamilySlotShuffle.headTailLocalSlotEquiv (size : Fin (k + 1) → ℕ) :
     (Σ i : Fin (k + 1), Fin (size i)) ≃
@@ -50,8 +42,8 @@ private def FamilySlotShuffle.headTailSlotEquiv {size : Fin (k + 1) → ℕ}
 
 /-- Combine a head-versus-tail binary shuffle with an internal tail-family shuffle. -/
 noncomputable def FamilySlotShuffle.cons (size : Fin (k + 1) → ℕ)
-    (outer : SlotShuffle (size 0) (FamilySlotShuffle.tailTotal size))
-    (tail : FamilySlotShuffle (FamilySlotShuffle.tailSize size)) :
+    (outer : SlotShuffle (size 0) (∑ i : Fin k, size i.succ))
+    (tail : FamilySlotShuffle (Fin.tail size)) :
     FamilySlotShuffle size where
   slotEquiv :=
     (FamilySlotShuffle.headTailLocalSlotEquiv size).trans
@@ -67,8 +59,8 @@ noncomputable def FamilySlotShuffle.cons (size : Fin (k + 1) → ℕ)
 
 @[simp]
 theorem FamilySlotShuffle.cons_slotEquiv_zero (size : Fin (k + 1) → ℕ)
-    (outer : SlotShuffle (size 0) (FamilySlotShuffle.tailTotal size))
-    (tail : FamilySlotShuffle (FamilySlotShuffle.tailSize size))
+    (outer : SlotShuffle (size 0) (∑ i : Fin k, size i.succ))
+    (tail : FamilySlotShuffle (Fin.tail size))
     (j : Fin (size 0)) :
     (FamilySlotShuffle.cons size outer tail).slotEquiv ⟨0, j⟩ =
       finCongr (Fin.sum_univ_succ size).symm
@@ -77,8 +69,8 @@ theorem FamilySlotShuffle.cons_slotEquiv_zero (size : Fin (k + 1) → ℕ)
 
 @[simp]
 theorem FamilySlotShuffle.cons_slotEquiv_succ (size : Fin (k + 1) → ℕ)
-    (outer : SlotShuffle (size 0) (FamilySlotShuffle.tailTotal size))
-    (tail : FamilySlotShuffle (FamilySlotShuffle.tailSize size))
+    (outer : SlotShuffle (size 0) (∑ i : Fin k, size i.succ))
+    (tail : FamilySlotShuffle (Fin.tail size))
     (i : Fin k) (j : Fin (size i.succ)) :
     (FamilySlotShuffle.cons size outer tail).slotEquiv ⟨i.succ, j⟩ =
       finCongr (Fin.sum_univ_succ size).symm
@@ -92,14 +84,14 @@ private def FamilySlotShuffle.tailSlots {size : Fin (k + 1) → ℕ}
 
 private theorem FamilySlotShuffle.card_tailSlots {size : Fin (k + 1) → ℕ}
     (shuffle : FamilySlotShuffle size) :
-    shuffle.tailSlots.card = FamilySlotShuffle.tailTotal size := by
+    shuffle.tailSlots.card = ∑ i : Fin k, size i.succ := by
   simpa [FamilySlotShuffle.tailSlots, Fintype.card_sigma] using
     (SumEquiv.card_rightImage shuffle.headTailSlotEquiv)
 
 /-- Extract the shuffle internal to the tail family. -/
 private noncomputable def FamilySlotShuffle.tailShuffle {size : Fin (k + 1) → ℕ}
     (shuffle : FamilySlotShuffle size) :
-    FamilySlotShuffle (FamilySlotShuffle.tailSize size) where
+    FamilySlotShuffle (Fin.tail size) where
   slotEquiv := (SumEquiv.rightSubtypeEquiv shuffle.headTailSlotEquiv).trans
     (shuffle.tailSlots.orderIsoOfFin shuffle.card_tailSlots).symm.toEquiv
   strictMono := by
@@ -110,14 +102,14 @@ private noncomputable def FamilySlotShuffle.tailShuffle {size : Fin (k + 1) → 
 /-- Extract the binary shuffle of the head block against all tail slots. -/
 private noncomputable def FamilySlotShuffle.outerShuffle {size : Fin (k + 1) → ℕ}
     (shuffle : FamilySlotShuffle size) :
-    SlotShuffle (size 0) (FamilySlotShuffle.tailTotal size) := by
+    SlotShuffle (size 0) (∑ i : Fin k, size i.succ) := by
   refine binaryBlockShuffle ((Equiv.sumCongr (Equiv.refl _) shuffle.tailShuffle.slotEquiv.symm).trans
       (shuffle.headTailSlotEquiv.trans (finCongr (Fin.sum_univ_succ size)))) ?_ ?_
   · exact (Fin.castOrderIso (Fin.sum_univ_succ size)).strictMono.comp (shuffle.strictMono 0)
   · intro a b hab
     let e := SumEquiv.rightSubtypeEquiv shuffle.headTailSlotEquiv
     let o := shuffle.tailSlots.orderIsoOfFin shuffle.card_tailSlots
-    have h (r : Fin (FamilySlotShuffle.tailTotal size)) :
+    have h (r : Fin (∑ i : Fin k, size i.succ)) :
         shuffle.headTailSlotEquiv (Sum.inr (e.symm (o r))) = (o r).val :=
       congrArg Subtype.val (e.apply_symm_apply (o r))
     change finCongr (Fin.sum_univ_succ size)
@@ -130,8 +122,8 @@ private noncomputable def FamilySlotShuffle.outerShuffle {size : Fin (k + 1) →
 /-- Shuffles of `k + 1` blocks are equivalent to a head-versus-tail binary shuffle and a tail-family
 shuffle. -/
 noncomputable def FamilySlotShuffle.consEquiv (size : Fin (k + 1) → ℕ) :
-    SlotShuffle (size 0) (FamilySlotShuffle.tailTotal size) ×
-        FamilySlotShuffle (FamilySlotShuffle.tailSize size) ≃
+    SlotShuffle (size 0) (∑ i : Fin k, size i.succ) ×
+        FamilySlotShuffle (Fin.tail size) ≃
       FamilySlotShuffle size := by
   have hr (shuffle : FamilySlotShuffle size) :
       FamilySlotShuffle.cons size shuffle.outerShuffle shuffle.tailShuffle = shuffle := by
