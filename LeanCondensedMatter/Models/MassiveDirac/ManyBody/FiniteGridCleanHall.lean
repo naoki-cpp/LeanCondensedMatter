@@ -272,6 +272,7 @@ theorem tendsto_finiteGridCleanFockHall_re (vol : PositiveVolume) (px py : Grid 
           cleanBandFockHallDensity band e v m (px k) (py k) (hE k) from by
             simp only [cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature]]
   refine (h.div_const vol.volume).congr' (Eventually.of_forall fun η => ?_)
+  dsimp only
   rw [finiteGridCleanFockHall_eq_sum vol px py e v m β μ hE hbar hhbar η.1 η.2,
     Complex.div_ofReal_re, Complex.re_sum]
 

@@ -81,7 +81,7 @@ theorem spectralResponse (z : ℂ)
   have g1 : ((2 * 1 * py 1 : ℝ) : ℂ) = 2 := by norm_num [py]
   simp only [Fin.sum_univ_two, g0, g1]
   norm_num [py, occupation]
-  all_goals ring
+  ring
 
 /-- At `ω = η = ℏ = V = 1`, the retarded response and its electric-field
 normalization are nonzero. No contact or multiplicity factor is added. -/
@@ -103,7 +103,7 @@ theorem response_at_unit_rate :
     intro h
     simpa using congrArg Complex.im h
   rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ one_ne_zero]
-  simp only [Complex.ofReal_one, one_mul, mul_one]
+  simp only [Complex.ofReal_one, mul_one]
   rw [spectralResponse _ hz]
   norm_num [Complex.ext_iff, Complex.div_re, Complex.div_im, Complex.normSq_apply]
 

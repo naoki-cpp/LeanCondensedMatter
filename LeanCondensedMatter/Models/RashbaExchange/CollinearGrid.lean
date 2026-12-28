@@ -184,10 +184,9 @@ theorem spectralResponse_eq_helicity_of_pos [Fintype κ] (m α q h : ℝ) [NeZer
     HelicityGrid.spectralResponse m α q h (fun k => (0, p k)) f hg z ht]
   apply Finset.sum_congr rfl
   intro k _
-  congr 2
-  all_goals simp only [hE, div_self (hp k).ne', mul_one]
-  all_goals push_cast
-  all_goals ring
+  simp only [hE, div_self (hp k).ne', mul_one]
+  push_cast
+  ring
 
 open Filter Topology
 

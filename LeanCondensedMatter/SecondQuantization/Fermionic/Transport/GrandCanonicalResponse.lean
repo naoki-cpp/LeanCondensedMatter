@@ -160,6 +160,7 @@ theorem peierlsLiouvilleResponse_zero_eq_grandCanonicalCausal
       heisenbergEvolution (freePropagatorGroup unshifted) t channel.measured :=
     horbit (J measured) t
   simp only [commutatorSusceptibility, hA, heisenbergEvolution_zero]
+  rfl
 
 section BastinBoundary
 
@@ -214,8 +215,7 @@ theorem tendsto_finiteWeightedSum_peierlsLiouvilleConstantCoeff_sub_bastin
     (b s) geometry measured source (K s) (ε s) β μ q 0 (η x) hx' (g s)
     (many s) (hK s) (hMany s) (h₀ s)
   dsimp only at hrep
-  rw [hh s] at hrep
-  simp only [PowerSeries.constantCoeff_taylorSeries, hrep, hh s, j]
+  simp only [PowerSeries.constantCoeff_taylorSeries, ← hh s, hrep, j]
 
 end BastinBoundary
 

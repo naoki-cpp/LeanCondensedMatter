@@ -230,6 +230,7 @@ private theorem twoMode_exponential_solution (P Q : ℝ → ℝ) {A d slow fast 
   rw [hSt, hFt] at hsumt hquad
   exact ⟨hsumt, by simpa only [mul_assoc] using hquad⟩
 
+set_option maxHeartbeats 800000 in
 /-- In the strictly overdamped continuous-zonal two-mode model, the polarization
 is exactly a sum of two distinct exponentials for arbitrary initial data.
 The slow rate is strictly larger than the quasistationary rate. Its excess
@@ -261,11 +262,10 @@ theorem polarization_eq_two_exponentials_of_overdamped_continuousZonalDynamics
         P t = cSlow * Real.exp (-(slow * t)) + cFast * Real.exp (-(fast * t)) ∧
         A * Q t = slow * cSlow * Real.exp (-(slow * t)) +
           fast * cFast * Real.exp (-(fast * t)) := by
-  intro A d hd Γ hA hdisc gap slow fast hsep cSlow cFast hP hQ
+  intro A d hd Γ hA hdisc gap slow fast _hsep cSlow cFast hP hQ
   have hΓ : Γ = A / d := by
     simp only [Γ, A, orbitalRate_eq, mul_one, div_eq_mul_inv]
-  obtain ⟨hsum, hprod, _, hΓlt, heq, hbound⟩ := overdamped_rate_facts hA hd hdisc
-  have hsf : slow < fast := sub_pos.mp hsep
+  obtain ⟨hsum, hprod, hsf, hΓlt, heq, hbound⟩ := overdamped_rate_facts hA hd hdisc
   exact ⟨hΓ.trans_lt hΓlt, hsf, by rw [hΓ]; exact heq, by rw [hΓ]; exact hbound,
     fun _ ht => twoMode_exponential_solution P Q hsum hprod hsf hP hQ ht⟩
 
