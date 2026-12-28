@@ -3398,11 +3398,12 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Model/OperatorSpectral/BerryPointwise.lean",
       "imports": [
+        "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
         "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
         "LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral",

@@ -87546,6 +87546,106 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {𝕜 : Type u_1} {ι : Type u_2} {H : Type u_3} [inst : RCLike 𝕜] [inst_1 : Fintype ι] [inst_2 : NormedAddCommGroup H]\n  [inst_3 : InnerProductSpace 𝕜 H] [FiniteDimensional 𝕜 H] [inst_5 : CompleteSpace H] {P : ι → H →L[𝕜] H},\n  OrthogonalIdempotents P →\n    (∀ (i : ι), IsSelfAdjoint (P i)) →\n      (∀ (i : ι), P i ≠ 0) →\n        Fintype.card ι = Module.finrank 𝕜 H → ∃ b, ∀ (i : ι), P i = ((InnerProductSpace.rankOne 𝕜) (b i)) (b i)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "OrthogonalIdempotents.exists_orthonormalBasis_rankOne",
+    "module": "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis.537442441._hygCtx._hyg.18",
+        "index": 7,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis.537442441._hygCtx._hyg.22",
+        "index": 8,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hP",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hself",
+        "index": 11,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hne",
+        "index": 12,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hcard",
+        "index": 13,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "In dimension equal to the number of nonzero mutually orthogonal self-adjoint\nprojections, each projection has rank one. The basis keeps the projection labels.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.exists_bandEigenbasis"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.exists_bandEigenbasis"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {𝕜 : Type u_1} {E : Type u_2} {ι : Type u_3} [inst : RCLike 𝕜] [inst_1 : NormedAddCommGroup E]\n  [inst_2 : InnerProductSpace 𝕜 E] [CompleteSpace E] {d : ι → E},\n  Orthonormal 𝕜 d → ∃ w b e, Function.Injective e ∧ ∀ (i : ι), b (e i) = d i",
     "standardAxioms": [
       "Classical.choice",
@@ -128834,8 +128934,7 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.lowerBand_isFilled_of_pos_fermiEnergy",
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseDiagonalFockHallResponse_re",
-      "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseGrandCanonicalFockHallResponse_re",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.bandProjectorOperator_apply_pointwiseEigenbasis"
+      "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseGrandCanonicalFockHallResponse_re"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -128843,10 +128942,9 @@
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.lowerBand_isFilled_of_pos_fermiEnergy",
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseDiagonalFockHallResponse_re",
-      "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseGrandCanonicalFockHallResponse_re",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.bandProjectorOperator_apply_pointwiseEigenbasis"
+      "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseGrandCanonicalFockHallResponse_re"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -128889,8 +128987,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseDiagonalFockHallResponse_re",
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseGrandCanonicalFockHallResponse_re",
       "QuantumTheory.Models.MassiveDirac.upperBand_radialFermiSurface_inter_nonneg",
-      "QuantumTheory.Models.MassiveDirac.upperBand_radialOccupiedRegion_inter_nonneg",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.bandProjectorOperator_apply_pointwiseEigenbasis"
+      "QuantumTheory.Models.MassiveDirac.upperBand_radialOccupiedRegion_inter_nonneg"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -128899,10 +128996,9 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseDiagonalFockHallResponse_re",
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseGrandCanonicalFockHallResponse_re",
       "QuantumTheory.Models.MassiveDirac.upperBand_radialFermiSurface_inter_nonneg",
-      "QuantumTheory.Models.MassiveDirac.upperBand_radialOccupiedRegion_inter_nonneg",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.bandProjectorOperator_apply_pointwiseEigenbasis"
+      "QuantumTheory.Models.MassiveDirac.upperBand_radialOccupiedRegion_inter_nonneg"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -128952,7 +129048,8 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_diagonal_add_interband",
-      "QuantumTheory.Models.MassiveDirac.tendsto_regularizedBastinTraceIntegrand_zero"
+      "QuantumTheory.Models.MassiveDirac.tendsto_regularizedBastinTraceIntegrand_zero",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.exists_bandEigenbasis"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.bandProjector_completeOrthogonalIdempotents"
@@ -128961,9 +129058,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_diagonal_add_interband",
-      "QuantumTheory.Models.MassiveDirac.tendsto_regularizedBastinTraceIntegrand_zero"
+      "QuantumTheory.Models.MassiveDirac.tendsto_regularizedBastinTraceIntegrand_zero",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.exists_bandEigenbasis"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129016,7 +129114,7 @@
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_eq_hamiltonianDerivativeMatrixElements"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.bandProjectorOperator_apply_pointwiseEigenbasis"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.exists_bandEigenbasis"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -129048,18 +129146,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_ne_zero",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.bandEnergy_hasEigenvalue",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.sortedEigenvalues_eq_bandEnergy",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.hamiltonianOperator_bandEigenbasis",
-      "QuantumTheory.Models.MassiveDirac.pointwiseEigenbasisData"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
+      "retainedReaudit"
     ],
     "retainedRationale": "Every band projector is a nonzero bounded operator.",
     "retainedNeedsReview": true,
@@ -129073,7 +129164,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.bandEnergy_hasEigenvalue"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.exists_bandEigenbasis"
     ],
     "dependencies": [
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_toEuclideanCLM",
@@ -129082,7 +129173,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.bandEnergy_hasEigenvalue"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.exists_bandEigenbasis"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -148270,8 +148361,7 @@
       "QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonShiftOperator",
       "QuantumTheory.Models.MassiveDirac.star_pauliGreenOperatorOfRegulator",
       "QuantumTheory.Models.MassiveDirac.tendsto_regularizedBastinTraceIntegrand_zero",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.hamiltonianOperator_bandEigenbasis",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.sortedEigenvalues_eq_bandEnergy"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.exists_bandEigenbasis"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.hamiltonian_isHermitian"
@@ -148289,10 +148379,9 @@
       "QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonShiftOperator",
       "QuantumTheory.Models.MassiveDirac.star_pauliGreenOperatorOfRegulator",
       "QuantumTheory.Models.MassiveDirac.tendsto_regularizedBastinTraceIntegrand_zero",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.hamiltonianOperator_bandEigenbasis",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.sortedEigenvalues_eq_bandEnergy"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.exists_bandEigenbasis"
     ],
-    "compiledConsumerCount": 12,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148342,8 +148431,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_diagonal_add_interband",
-      "QuantumTheory.Models.MassiveDirac.tendsto_regularizedBastinTraceIntegrand_zero",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.bandEnergy_hasEigenvalue"
+      "QuantumTheory.Models.MassiveDirac.tendsto_regularizedBastinTraceIntegrand_zero"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector"
@@ -148352,10 +148440,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_diagonal_add_interband",
-      "QuantumTheory.Models.MassiveDirac.tendsto_regularizedBastinTraceIntegrand_zero",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.bandEnergy_hasEigenvalue"
+      "QuantumTheory.Models.MassiveDirac.tendsto_regularizedBastinTraceIntegrand_zero"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148450,7 +148537,8 @@
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_self",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteGridFockConductivity_quenched_sub_BornLadder",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_eigen"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_eigen",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.exists_bandEigenbasis"
     ],
     "dependencies": [
       "InternalSpace.pauliCombination_eq_components"
@@ -148464,9 +148552,10 @@
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_self",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteGridFockConductivity_quenched_sub_BornLadder",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_eigen"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_eigen",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.exists_bandEigenbasis"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -306641,131 +306730,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (band : QuantumTheory.TwoBand) (v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.energy v m px py ≠ 0 →\n    Module.End.HasEigenvalue ↑(QuantumTheory.Models.MassiveDirac.hamiltonianOperator v m px py)\n      ↑(QuantumTheory.Models.MassiveDirac.bandEnergy band v m px py)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.bandEnergy_hasEigenvalue",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hE",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.sortedEigenvalues_eq_bandEnergy"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_ne_zero",
-      "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_mul_bandProjectorOperator"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.sortedEigenvalues_eq_bandEnergy"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (target source : QuantumTheory.TwoBand) (v m px py : ℝ) (hE : QuantumTheory.Models.MassiveDirac.energy v m px py ≠ 0),\n  (QuantumTheory.Models.MassiveDirac.bandProjectorOperator target v m px py)\n      ((QuantumTheory.Models.MassiveDirac.pointwiseEigenbasisData v m px py hE).eigenbasis source) =\n    if source = target then (QuantumTheory.Models.MassiveDirac.pointwiseEigenbasisData v m px py hE).eigenbasis source\n    else 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.bandProjectorOperator_apply_pointwiseEigenbasis",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hE",
-        "index": 6,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_eq_rankOne_pointwiseEigenbasis"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.bandEnergy_lower",
-      "QuantumTheory.Models.MassiveDirac.bandEnergy_upper"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_eq_rankOne_pointwiseEigenbasis"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "Module.finrank ℂ QuantumTheory.Models.MassiveDirac.DiracHilbert = 2",
+    "statement": "∀ (v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.energy v m px py ≠ 0 →\n    ∃ b,\n      ∀ (band : QuantumTheory.TwoBand),\n        QuantumTheory.Models.MassiveDirac.bandProjectorOperator band v m px py =\n          ((InnerProductSpace.rankOne ℂ) (b band)) (b band)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -306781,62 +306746,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.diracHilbert_finrank",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.hamiltonianOperator_bandEigenbasis",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.sortedEigenvalues_eq_bandEnergy"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.hamiltonianOperator_bandEigenbasis",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.sortedEigenbasis",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.sortedEigenvalues",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.sortedEigenvalues_eq_bandEnergy"
-    ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.energy v m px py ≠ 0 →\n    ∀ (band : QuantumTheory.TwoBand),\n      (QuantumTheory.Models.MassiveDirac.hamiltonianOperator v m px py)\n          ((QuantumTheory.Models.MassiveDirac.bandEigenbasis✝ v m px py) band) =\n        ↑(QuantumTheory.Models.MassiveDirac.bandEnergy band v m px py) •\n          (QuantumTheory.Models.MassiveDirac.bandEigenbasis✝ v m px py) band",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.hamiltonianOperator_bandEigenbasis",
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.exists_bandEigenbasis",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise",
     "hypotheses": [
       {
@@ -306852,81 +306762,23 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_eq_rankOne_pointwiseEigenbasis"
+    ],
     "dependencies": [
+      "OrthogonalIdempotents.exists_orthonormalBasis_rankOne",
+      "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_completeOrthogonalIdempotents",
+      "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_ne_zero",
       "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_isSelfAdjoint",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.diracHilbert_finrank",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.sortedEigenvalues_eq_bandEnergy"
+      "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_eq_rankOne_pointwiseEigenbasis",
       "QuantumTheory.Models.MassiveDirac.pointwiseEigenbasisData"
     ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.energy v m px py ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.sortedEigenvalues✝ v m px py 0 =\n        QuantumTheory.Models.MassiveDirac.bandEnergy QuantumTheory.TwoBand.upper v m px py ∧\n      QuantumTheory.Models.MassiveDirac.sortedEigenvalues✝ v m px py 1 =\n        QuantumTheory.Models.MassiveDirac.bandEnergy QuantumTheory.TwoBand.lower v m px py",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.sortedEigenvalues_eq_bandEnergy",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hE",
-        "index": 4,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.hamiltonianOperator_bandEigenbasis"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_isSelfAdjoint",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.bandEnergy_hasEigenvalue",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.diracHilbert_finrank"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.hamiltonianOperator_bandEigenbasis"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
