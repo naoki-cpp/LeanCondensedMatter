@@ -33,7 +33,7 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
     {α : Type*} [Fintype α] [LinearOrder α] {n : ℕ}
     (e : Fin n ≃o α) (C : α → Common.FieldLabel Mode) :
     grandCanonicalGibbsExpectation ε β μ hs
-        ⟨orderedProduct (List.ofFn fun i => C (e.toEquiv i)),
+        ⟨Common.ladderProduct create annihilate (List.ofFn fun i => C (e.toEquiv i)),
           orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs _⟩ =
       ∑ pairing : PairingOn α,
         pairing.evaluation (pairing.weight .boson)
@@ -49,7 +49,7 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
     | annihilation i => simpa only [FieldLabel.energyShift, mul_neg, neg_ne_zero] using (hpos i).ne'
   have hden : ∀ C : Common.FieldLabel Mode, C.kmsFactor ξ β - 1 ≠ 0 :=
     fun C => sub_ne_zero.mpr (by simpa using hne C)
-  let E := fun fields => grandCanonicalGibbsExpectation ε β μ hs ⟨orderedProduct fields, hsum fields⟩
+  let E := fun fields => grandCanonicalGibbsExpectation ε β μ hs ⟨Common.ladderProduct create annihilate fields, hsum fields⟩
   have hnil : E [] = 1 := by
     apply grandCanonicalGibbsExpectation_id ε β μ hs
     exact orderedProduct_nil

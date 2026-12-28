@@ -62,7 +62,7 @@ noncomputable def bilinearObservableTimedEventOperator {n : ℕ}
     (fun e => if e = 0 then imaginaryTimeEvolve ε τ (occupationDgamma leftKernel)
       else imaginaryTimeEvolve ε τ' (occupationDgamma rightKernel))
     (fun v => Common.interactionPicture (fermionEnergy ε)
-      (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v)) (σ v))
+      (Common.ladderProduct create annihilate (List.ofFn (q v).localLeg)) (σ v))
 
 /-- At every perturbative order, the stable product of full observables and
 interaction vertices is the observable-kernel-weighted sum of the canonical
@@ -83,7 +83,7 @@ theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
   let P : (Fin 2 → A) →ₘₗ[ℂ] (Fin n → A) →ₘₗ[ℂ] A :=
     (Combinatorics.timeOrderedVertexProduct ℂ A (m := 2) times σ).currySum
   let vertex (v : Fin n) := Common.interactionPicture (fermionEnergy ε)
-    (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v)) (σ v)
+    (Common.ladderProduct create annihilate (List.ofFn (q v).localLeg)) (σ v)
   let weight (e : Fin 2) (p : Mode × Mode) :=
     (if e = 0 then leftKernel else rightKernel) p.1 p.2
   let field (e : Fin 2) (p : Mode × Mode) :=
@@ -491,7 +491,7 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
     have hfixed (q : Fin n → Common.NumberConservingVertexLabel Mode r) :
         sourceVertexProduct (E := 1) δ labels (fun _ => τ) q σ =
           (L.map (Sum.elim ext (fun v => Common.interactionPicture energy
-            (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v))
+            (Common.ladderProduct create annihilate (List.ofFn (q v).localLeg))
             (σ v)))).prod := by
       unfold sourceVertexProduct
       rw [ht, sourceOrderSign_twoPoint]

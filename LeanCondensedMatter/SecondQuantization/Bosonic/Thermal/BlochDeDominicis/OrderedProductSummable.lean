@@ -35,7 +35,7 @@ private theorem orderedProduct_basisState_bound_aux
     (fields : List (Common.FieldLabel Mode)) (n : Occupation Mode) (K : ℕ)
     (hK : fields.length ≤ K) :
     ∃ c : ℂ, ∃ m : Occupation Mode,
-      orderedProduct fields (basisState n) = c • basisState m ∧
+      Common.ladderProduct create annihilate fields (basisState n) = c • basisState m ∧
       particleNumber m ≤ particleNumber n + fields.length ∧
       ‖c‖ ≤ Real.sqrt ((particleNumber n + K : ℕ) : ℝ) ^ fields.length := by
   induction fields with
@@ -72,7 +72,7 @@ private theorem orderedProduct_basisState_bound_aux
 `√(N+L)^L`, where `N` counts particles of the input. The mode type may be infinite. -/
 theorem norm_matrixCoeff_orderedProduct_le
     (fields : List (Common.FieldLabel Mode)) (m n : Occupation Mode) :
-    ‖Common.matrixCoeff (orderedProduct fields) m n‖ ≤
+    ‖Common.matrixCoeff (Common.ladderProduct create annihilate fields) m n‖ ≤
       Real.sqrt ((particleNumber n + fields.length : ℕ) : ℝ) ^ fields.length := by
   classical
   obtain ⟨c, k, haction, _, hc⟩ :=
@@ -89,18 +89,18 @@ theorem orderedProduct_mem_grandCanonicalGibbsDomain
     (ε : Mode → ℝ) (β μ : ℝ)
     (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
     (fields : List (Common.FieldLabel Mode)) :
-    orderedProduct fields ∈ grandCanonicalGibbsDomain ε β μ := by
+    Common.ladderProduct create annihilate fields ∈ grandCanonicalGibbsDomain ε β μ := by
   let ξ : Mode → ℝ := fun i => ε i - μ
   change Summable (fun n : Occupation Mode =>
     Common.matrixCoeff ((Common.diagonalEvolution (freeEigenvalue ξ) (-β)).comp
-      (orderedProduct fields)) n n)
+      (Common.ladderProduct create annihilate fields)) n n)
   have hmajorant := summable_shiftedParticleNumberPow_boltzmannWeight
     ξ β hs fields.length fields.length
   apply hmajorant.of_norm_bounded
   intro n
   rw [← Module.End.mul_eq_comp, Common.matrixCoeff_diagonalEvolution_comp, norm_mul, Complex.norm_exp]
   change boltzmannWeight ξ β n *
-      ‖Common.matrixCoeff (orderedProduct fields) n n‖ ≤ _
+      ‖Common.matrixCoeff (Common.ladderProduct create annihilate fields) n n‖ ≤ _
   rw [mul_comm]
   refine mul_le_mul_of_nonneg_right
     ((norm_matrixCoeff_orderedProduct_le fields n n).trans

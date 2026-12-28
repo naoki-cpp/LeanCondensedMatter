@@ -91,18 +91,17 @@ theorem NumberConservingVertexLabel.totalEnergyShift_sub_chemicalPotential {k : 
     Fin.sum_const, nsmul_eq_mul]
   ring
 
-/-- Ordered product for a vertex described by a finite family of ladder fields, whose width may depend on its label. -/
-abbrev fieldVertexOperator {Label A : Type*} [Monoid A] {width : Label → ℕ}
-    (create annihilate : Mode → A)
-    (legs : ∀ q : Label, Fin (width q) → FieldLabel Mode) (q : Label) : A :=
-  (List.ofFn fun i => (legs q i).ladderOperator create annihilate).prod
+/-- Multiply a word of ladder operators in the given order in any monoid. -/
+def ladderProduct {A : Type*} [Monoid A] (create annihilate : Mode → A)
+    (fields : List (FieldLabel Mode)) : A :=
+  (fields.map (fun l => l.ladderOperator create annihilate)).prod
 
 /-- Interaction on a finite set of labels with label-dependent local widths. -/
 def fieldInteractionOn {Label A : Type*} [Monoid A] [AddCommMonoid A] [SMul ℂ A]
     {width : Label → ℕ} (support : Finset Label)
     (create annihilate : Mode → A)
     (legs : ∀ q : Label, Fin (width q) → FieldLabel Mode) (g : Label → ℂ) : A :=
-  ∑ q ∈ support, g q • fieldVertexOperator create annihilate legs q
+  ∑ q ∈ support, g q • ladderProduct create annihilate (List.ofFn (legs q))
 
 /-- The canonical external labels for `T c_i(τ) c_j†(τ')`: external slot `0` is annihilation
 mode `i`, and external slot `1` is creation mode `j`. -/

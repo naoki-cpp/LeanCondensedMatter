@@ -68,7 +68,7 @@ theorem grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluatio
                 (legs (q (ofLex b).1 : Label) (ofLex b).2)) := by
   classical
   let word (l : List (Common.FieldLabel Mode)) : grandCanonicalGibbsDomain ε β μ :=
-    ⟨orderedProduct l,
+    ⟨Common.ladderProduct create annihilate l,
       orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs l⟩
   trans grandCanonicalGibbsExpectation ε β μ hs
     (∑ q : Fin n → ↥support, Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g

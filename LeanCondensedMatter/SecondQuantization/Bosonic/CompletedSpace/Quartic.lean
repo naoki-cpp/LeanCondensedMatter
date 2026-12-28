@@ -44,7 +44,7 @@ noncomputable def completedQuarticVertexOperator (q : Common.NumberConservingVer
 private theorem quartic_mem_graph (q : Common.NumberConservingVertexLabel Mode 2)
     (x : FockSpace Mode) :
     (algebraicToCompleted x, algebraicToCompleted
-      (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg q x)) ∈
+      (Common.ladderProduct create annihilate (List.ofFn q.localLeg) x)) ∈
       (completedQuarticVertexOperator q).graph := by
   have hc (i : Mode) (y : FockSpace Mode) :
       (algebraicToCompleted y, algebraicToCompleted (create i y)) ∈ (completedCreate i).graph :=
@@ -73,7 +73,7 @@ theorem completedQuarticVertexOperator_algebraicCore
     completedQuarticVertexOperator q
         ⟨algebraicToCompleted x,
           algebraicToCompleted_mem_completedQuarticVertexOperator_domain q x⟩ =
-      algebraicToCompleted (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg q x) := by
+      algebraicToCompleted (Common.ladderProduct create annihilate (List.ofFn q.localLeg) x) := by
   exact ((LinearPMap.image_iff _).mpr (quartic_mem_graph q x)).symm
 
 /-- The exact domain of every completed quartic vertex is dense. -/
