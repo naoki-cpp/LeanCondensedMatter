@@ -132,7 +132,7 @@ theorem OrthogonalIdempotents.exists_orthonormalBasis_rankOne
   rw [InnerProductSpace.rankOne_apply, b.inner_eq_ite, hb]
   by_cases hij : i = j
   · subst j; simp [hfix]
-  · rw [if_neg hij, zero_smul, kill hij]
+  · rw [ite_eq_right hij, zero_smul, kill hij]
 
 namespace HilbertBasis
 

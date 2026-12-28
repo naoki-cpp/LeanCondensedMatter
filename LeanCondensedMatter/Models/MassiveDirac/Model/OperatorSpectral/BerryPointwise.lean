@@ -34,7 +34,8 @@ private theorem exists_bandEigenbasis (v m px py : ℝ) (hE : energy v m px py �
     rw [map_smul, map_add, map_one, map_smul]
     have hs := (hamiltonianOperator_isSelfAdjoint v m px py).star_eq
     unfold hamiltonianOperator at hs
-    simp [isSelfAdjoint_iff, star_smul, hs]
+    rw [isSelfAdjoint_iff, star_smul, star_add, star_one, star_smul, hs]
+    simp
   · have hcard : Fintype.card TwoBand = 2 := by decide
     simp [DiracHilbert, hcard]
 
@@ -57,7 +58,7 @@ noncomputable def pointwiseEigenbasisData
         rw [show bandProjectorOperator band v m px py =
           InnerProductSpace.rankOne ℂ (b band) (b band) from
             (exists_bandEigenbasis v m px py hE).choose_spec band]
-        simp [InnerProductSpace.rankOne_apply, b.inner_eq_ite]
+        simp [InnerProductSpace.rankOne_apply]
       have h := congrArg (fun T : DiracHilbert →L[ℂ] DiracHilbert => T (b band))
         (hamiltonianOperator_mul_bandProjectorOperator band v m px py hE)
       change hamiltonianOperator v m px py (bandProjectorOperator band v m px py (b band)) =
