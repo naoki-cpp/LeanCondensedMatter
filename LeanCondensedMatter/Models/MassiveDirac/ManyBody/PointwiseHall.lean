@@ -289,7 +289,8 @@ theorem cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature
   apply (div_eq_div_iff (pow_ne_zero 2 hmode) (pow_ne_zero 2 hgap)).mpr
   cases band <;>
     simp [bandMode, modeBand, bastinInterbandBlockDifference, bandCurrentBlockTrace_swap,
-      hmat, interbandEnergyGap, bandEnergy] <;> ring
+      hmat, interbandEnergyGap, bandEnergy] <;> ring_nf
+  all_goals simp
 
 private theorem twoPi_mul_cleanBandFockHallDensity_eq_bastin
     (e v m px py : ℝ) (hE : energy v m px py ≠ 0) (band : TwoBand) :

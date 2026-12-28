@@ -113,8 +113,8 @@ namespace ResponseChannel
 /-- Fixed-frequency, fixed-rate half-line lag transform of a channel, including its stationary
 contact expectation. Its interpretation as an observation-time limit requires stationarity. -/
 noncomputable def infiniteTimeAdiabaticResponse
-    (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
-    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (ω η : ℝ) : ℂ :=
+    (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
+    [_hbar_ne : NeZero hbar] (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (ω η : ℝ) : ℂ :=
   infiniteTimeAdiabaticTransform
       (fun τ => commutatorSusceptibility U hbar expectation
         channel.measured channel.source τ 0) ω η +

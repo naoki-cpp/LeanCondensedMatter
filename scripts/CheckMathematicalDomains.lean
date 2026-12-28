@@ -225,6 +225,9 @@ private theorem weightedSqSumGap {x y c : ℝ} (h : |y| < x) (hc : 0 ≤ c) :
 private theorem absLtNe {x y : ℝ} (h : |y| < x) : x ≠ 0 :=
   ((abs_nonneg y).trans_lt h).ne'
 
+private theorem exceedsNonneg {x y : ℝ} (h : ¬ x ≤ y) (hy : 0 ≤ y) : x ≠ 0 :=
+  (hy.trans_lt (lt_of_not_ge h)).ne'
+
 private theorem weightedSqSumLeft {x y c : ℝ} (hx : x ≠ 0) (hc : 0 ≤ c) :
     x ^ 2 + c * y ^ 2 ≠ 0 := by
   positivity
@@ -236,6 +239,10 @@ private theorem complexSqSumLeft {x y : ℝ} (hx : x ≠ 0) :
 private theorem complexSqSumRight {x y : ℝ} (hy : y ≠ 0) :
     (x : ℂ) ^ 2 + (y : ℂ) ^ 2 ≠ 0 := by
   exact_mod_cast sqSumRight (x := x) hy
+
+private theorem complexProductWidthNe {x a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    (x : ℂ) ^ 2 + ((a : ℂ) * (b : ℂ)) ^ 2 ≠ 0 := by
+  simpa only [Complex.ofReal_mul] using complexSqSumRight (x := x) (mul_ne_zero ha hb)
 
 private theorem complexWeightedSqSumLeft {x y : ℝ} (hx : x ≠ 0) :
     (x : ℂ) ^ 2 + 3 * (y : ℂ) ^ 2 ≠ 0 := by
@@ -316,6 +323,8 @@ private theorem indexBound {n : ℕ} (i : Fin n) : 0 < n := Nat.zero_lt_of_lt i.
 -- checked recursively, and the final term must pass the kernel.
 private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if target.isAppOf `Dvd.dvd then return #[``evenDvd]
+  if target.isAppOfArity `LE.le 4 && target.getAppArgs[0]!.isConstOf `Real then
+    return #[`abs_nonneg, `le_of_lt]
   unless target.isAppOfArity `Ne 3 do return #[]
   let x := target.appFn!.appArg!.consumeMData
   if target.appArg!.isAppOf `Top.top then
@@ -332,7 +341,7 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isAppOf `HAdd.hAdd && target.getAppArgs[0]!.isConstOf `Real then
     rs := rs ++ #[``sqSumGap, ``weightedSqSumGap, ``sqSumLeft, ``sqSumRight, ``weightedSqSumLeft]
   if x.isAppOf `HAdd.hAdd && target.getAppArgs[0]!.isConstOf `Complex then
-    rs := rs ++ #[``complexWeightedSqSumLeft, ``complexSqSumLeft, ``complexSqSumRight,
+    rs := rs ++ #[``complexWeightedSqSumLeft, ``complexSqSumLeft, ``complexSqSumRight, ``complexProductWidthNe,
       ``realAddImagNe, ``regulatedNe, ``imagShiftNe, ``realAddComplexNe,
       ``negRealAddComplexNe, ``diffAddComplexNe]
   if x.isAppOf `HSub.hSub && target.getAppArgs[0]!.isConstOf `Complex then
@@ -644,6 +653,15 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
           ty.appFn!.appArg!.isAppOf `abs then
         let pf ← mkAppM ``absLtNe #[x]
         return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit seen lemmas body
+      -- In the other branch of x ≤ y, a nonnegative threshold gives x > 0.
+      if ty.isAppOfArity `Not 1 && ty.appArg!.isAppOfArity `LE.le 4 &&
+          ty.appArg!.getAppArgs[0]!.isConstOf `Real then
+        let y := ty.appArg!.appArg!
+        let zero ← mkAppOptM ``OfNat.ofNat #[some (mkConst `Real), some (mkNatLit 0), none]
+        let goal ← mkAppM ``LE.le #[zero, y]
+        if let some hy ← evidence goal lemmas 8 then
+          let pf ← mkAppM ``exceedsNonneg #[x, hy]
+          return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit seen lemmas body
       -- A pointwise congruence proof receives membership in its actual range.
       if ty.isAppOf `Membership.mem && ty.getAppArgs.any (·.isAppOfArity `Finset.range 1) then
         let pf? : Option Expr ← try
@@ -768,7 +786,13 @@ private noncomputable def instRatio (x : ℝ) [_h : NeZero x] := 1 / (x : ℂ)
 private noncomputable def gapComplex (x y : ℝ) (_h : |y| < x) :=
   1 / ((x : ℂ) ^ 2 + 3 * (y : ℂ) ^ 2)
 private noncomputable def gapComplexBad (x y : ℂ) (_h : x ≠ 0) := 1 / (x ^ 2 + 3 * y ^ 2)
+private noncomputable def aboveThreshold (x y : ℝ) :=
+  let t := |y|
+  if x ≤ t then 0 else 1 / (2 * x)
+private noncomputable def arbitraryThreshold (x y : ℝ) :=
+  if x ≤ y then 0 else 1 / (2 * x)
 private noncomputable def broadened (d a b : ℝ) (_ha : a ≠ 0) (_hb : 0 < b) :=
+  1 / ((d : ℂ) ^ 2 + ((a : ℂ) * (b : ℂ)) ^ 2) +
   1 / ((d : ℂ) + Complex.I * ((a : ℂ) * (b : ℂ))) +
   1 / (-(d : ℂ) + Complex.I * ((a : ℂ) * (b : ℂ))) +
   1 / ((d : ℂ) + ((a : ℂ) * (d : ℂ) + Complex.I * ((a : ℂ) * (b : ℂ))))
@@ -835,6 +859,7 @@ run_cmd do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
       (``gapRatio, true), (``weightedGapRatio, true), (``unguardedGap, false), (``familyNorm, true), (``wrongFamily, false),
+      (``aboveThreshold, true), (``arbitraryThreshold, false),
       (``broadened, true), (``missingWidth, false), (``offRealAxis, true), (``possiblePole, false),
       (``awayFromPoles, true), (``wrongPoles, false),
       (``branch, true), (``wrongBranch, false), (``wrongElse, false),

@@ -243,16 +243,14 @@ theorem polarization_eq_two_exponentials_of_overdamped_continuousZonalDynamics
     (hsupport : 0 < volume (Function.support W ∩ Set.Ioo (-1 : ℝ) 1)) :
     let A := orbitalRate axis ℏ 1 c₁ c₂ r
     let d := continuousDegreeTwoRate W
-    let _hd : 0 < d := (continuousRates_pos_and_degreeTwoRate_lt W hint hn hsupport).2.1
+    let hd : 0 < d := (continuousRates_pos_and_degreeTwoRate_lt W hint hn hsupport).2.1
     let Γ := orbitalRate axis ℏ d⁻¹ c₁ c₂ r
-    0 < A → ∀ hdisc : 4 * A < d ^ 2,
+    ∀ (hA : 0 < A) (hdisc : 4 * A < d ^ 2),
     let gap := Real.sqrt (d ^ 2 - 4 * A)
     let slow := (d - gap) / 2
     let fast := (d + gap) / 2
-    let _hsep : 0 < fast - slow := by
-      have hgap : 0 < gap := Real.sqrt_pos_of_pos (sub_pos.mpr hdisc)
-      dsimp only [slow, fast]
-      linarith only [hgap]
+    let _hsep : 0 < fast - slow :=
+      sub_pos.mpr (overdamped_rate_facts hA hd hdisc).2.2.1
     let cSlow := (fast * P 0 - A * Q 0) / (fast - slow)
     let cFast := (A * Q 0 - slow * P 0) / (fast - slow)
     (∀ s, 0 ≤ s → HasDerivAt P (-A * Q s) s) →

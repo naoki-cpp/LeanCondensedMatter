@@ -142,18 +142,27 @@ theorem table_eigenframe (m α q h : ℝ) [NeZero m] (p : κ → ℝ × ℝ) (f 
   exact ⟨_, frame_norm _ (unit_phase m α _ (hg k)), frame_eigen m α _ (hg k),
     fun a b => by simp [table, entry, inFrame, measured], fun a b => by simp [table, entry, inFrame, source]⟩
 
+private theorem verticalGaps (m α q h : ℝ) [NeZero m] (p : κ → ℝ × ℝ) (f : κ × Fin 2 → ℝ)
+    (hg : ∀ k, spinOrbitEnergy ⟨m, α, 0, NeZero.ne m⟩ (p k).1 (p k).2 ≠ 0) (z : ℂ) (k : κ) :
+    let t := table m α q h p f hg
+    let g := 2 * (spinOrbitEnergy ⟨m, α, 0, NeZero.ne m⟩ (p k).1 (p k).2 : ℂ)
+    ((t.energy (k, 0) - t.energy (k, 1) : ℝ) : ℂ) + z = -g + z ∧
+      ((t.energy (k, 1) - t.energy (k, 0) : ℝ) : ℂ) + z = g + z := by
+  dsimp only
+  constructor <;> simp [table, E] <;> ring
+
 /-- Finite clean complex-energy response, measured first. Both opposite interband
 poles have the same residue, proportional to pᵧ²/E. For the
 retarded evaluation take Im z > 0; no dc or continuum limit is used. -/
 theorem spectralResponse [Fintype κ] (m α q h : ℝ) [NeZero m] (p : κ → ℝ × ℝ) (f : κ × Fin 2 → ℝ)
     (hg : ∀ k, spinOrbitEnergy ⟨m, α, 0, NeZero.ne m⟩ (p k).1 (p k).2 ≠ 0) (z : ℂ)
-    (_hz : ∀ i j, ((((table m α q h p f hg).energy i - (table m α q h p f hg).energy j : ℝ) : ℂ) + z) ≠ 0)
-    (_hminus : ∀ k, -(2 * (spinOrbitEnergy ⟨m, α, 0, NeZero.ne m⟩ (p k).1 (p k).2 : ℂ)) + z ≠ 0)
-    (_hplus : ∀ k, 2 * (spinOrbitEnergy ⟨m, α, 0, NeZero.ne m⟩ (p k).1 (p k).2 : ℂ) + z ≠ 0) :
+    (hz : ∀ i j, ((((table m α q h p f hg).energy i - (table m α q h p f hg).energy j : ℝ) : ℂ) + z) ≠ 0) :
     finiteLehmannTableComplexEnergyResponse (table m α q h p f hg) z =
       ∑ k, let e := spinOrbitEnergy ⟨m, α, 0, NeZero.ne m⟩ (p k).1 (p k).2
            let r := Complex.I * (((f (k, 0) - f (k, 1)) * ((p k).2 / m) * h * q * α *
              (α * (p k).2 / e) / 2 : ℝ) : ℂ)
+           have _hm := (verticalGaps m α q h p f hg z k).1.symm.trans_ne (hz (k, 0) (k, 1))
+           have _hp := (verticalGaps m α q h p f hg z k).2.symm.trans_ne (hz (k, 1) (k, 0))
            r / (-(2 * (e : ℂ)) + z) + r / (2 * (e : ℂ) + z) := by
   classical
   let t := table m α q h p f hg
@@ -170,7 +179,7 @@ theorem spectralResponse [Fintype κ] (m α q h : ℝ) [NeZero m] (p : κ → �
     · intro l _ hl
       have hzero (b : Fin 2) : t.transitionNumerator (k, a) (l, b) = 0 := by
         simp [t, FiniteLehmannTable.transitionNumerator, table, entry, hl]
-      simp [term, hzero]
+      simp only [term, hzero, zero_div, Finset.sum_const_zero]
     · simp
   let u := phase m α (p k) (hg k)
   have hu : (starRingEnd ℂ) u * u = 1 := unit_phase m α _ (hg k)
@@ -197,15 +206,20 @@ theorem spectralResponse [Fintype κ] (m α q h : ℝ) [NeZero m] (p : κ → �
     simp [FiniteLehmannTable.transitionNumerator]
   have h01 : t.transitionNumerator (k, 0) (k, 1) = r := by
     simp only [FiniteLehmannTable.transitionNumerator, A01, B10]
-    simp [t, table, c, v, E, r, e] <;> ring
+    simp [t, table, c, v, E, r, e]
+    ring
   have h10 : t.transitionNumerator (k, 1) (k, 0) = r := by
     simp only [FiniteLehmannTable.transitionNumerator, A10, B01]
-    simp [t, table, c, v, E, r, e] <;> ring
-  have g01 : ((t.energy (k, 0) - t.energy (k, 1) : ℝ) : ℂ) + z = -g + z := by
-    simp [t, table, E, e, g] <;> ring
-  have g10 : ((t.energy (k, 1) - t.energy (k, 0) : ℝ) : ℂ) + z = g + z := by
-    simp [t, table, E, e, g] <;> ring
-  simp only [Fin.sum_univ_two, term, hdiag, zero_div, zero_add, add_zero, h01, h10, g01, g10] <;> rfl
+    simp [t, table, c, v, E, r, e]
+    ring
+  have g01 : ((t.energy (k, 0) - t.energy (k, 1) : ℝ) : ℂ) + z = -g + z :=
+    (verticalGaps m α q h p f hg z k).1
+  have g10 : ((t.energy (k, 1) - t.energy (k, 0) : ℝ) : ℂ) + z = g + z :=
+    (verticalGaps m α q h p f hg z k).2
+  have _hm := g01.symm.trans_ne (hz (k, 0) (k, 1))
+  have _hp := g10.symm.trans_ne (hz (k, 1) (k, 0))
+  simp only [Fin.sum_univ_two, term, hdiag, zero_div, zero_add, add_zero, h01, h10, g01, g10]
+  rfl
 
 end
 end QuantumTheory.Models.RashbaExchange.HelicityGrid

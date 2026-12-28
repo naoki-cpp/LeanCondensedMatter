@@ -88,16 +88,24 @@ theorem table_eigenframe (m α q h : ℝ) [NeZero m] (p : κ → ℝ) (f : κ ×
         pauliX, pauliY, pauliZ, Matrix.mul_apply, Matrix.one_apply, Matrix.diagonal, Fin.sum_univ_two]; ring
   all_goals intro a b; simp only [table, entry, ite_true]; rfl
 
+private theorem verticalGaps (m α q h : ℝ) [NeZero m] (p : κ → ℝ) (f : κ × Fin 2 → ℝ) (z : ℂ) (k : κ) :
+    let t := table m α q h p f
+    let g := ((2 * α * p k : ℝ) : ℂ)
+    ((t.energy (k, 0) - t.energy (k, 1) : ℝ) : ℂ) + z = -g + z ∧
+      ((t.energy (k, 1) - t.energy (k, 0) : ℝ) : ℂ) + z = g + z := by
+  dsimp only
+  constructor <;> simp [table, energy] <;> ring
+
 /-- Each momentum contributes two ordered poles with the *same* residue. It vanishes
 at equal spin populations, zero momentum, zero charge, or zero Rashba coupling. The
 resolvent is evaluated off the finite transition spectrum. -/
 theorem spectralResponse [Fintype κ] (m α q h : ℝ) [NeZero m] (p : κ → ℝ) (f : κ × Fin 2 → ℝ) (z : ℂ)
-    (_hz : ∀ i j, ((((table m α q h p f).energy i - (table m α q h p f).energy j : ℝ) : ℂ) + z) ≠ 0)
-    (_hminus : ∀ k, -((2 * α * p k : ℝ) : ℂ) + z ≠ 0)
-    (_hplus : ∀ k, ((2 * α * p k : ℝ) : ℂ) + z ≠ 0) :
+    (hz : ∀ i j, ((((table m α q h p f).energy i - (table m α q h p f).energy j : ℝ) : ℂ) + z) ≠ 0) :
     finiteLehmannTableComplexEnergyResponse (table m α q h p f) z =
       ∑ k, let r := Complex.I * (((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α / 2 : ℝ) : ℂ)
            let g := ((2 * α * p k : ℝ) : ℂ)
+           have _hm := (verticalGaps m α q h p f z k).1.symm.trans_ne (hz (k, 0) (k, 1))
+           have _hp := (verticalGaps m α q h p f z k).2.symm.trans_ne (hz (k, 1) (k, 0))
            r / (-g + z) + r / (g + z) := by
   classical
   let t := table m α q h p f
@@ -114,7 +122,7 @@ theorem spectralResponse [Fintype κ] (m α q h : ℝ) [NeZero m] (p : κ → �
     · intro l _ hl
       have hzero (b : Fin 2) : t.transitionNumerator (k, a) (l, b) = 0 := by
         simp [t, FiniteLehmannTable.transitionNumerator, table, entry, hl]
-      simp [term, hzero]
+      simp only [term, hzero, zero_div, Finset.sum_const_zero]
     · simp
   let r := Complex.I * (((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α / 2 : ℝ) : ℂ)
   let g := ((2 * α * p k : ℝ) : ℂ)
@@ -122,15 +130,20 @@ theorem spectralResponse [Fintype κ] (m α q h : ℝ) [NeZero m] (p : κ → �
     simp [FiniteLehmannTable.transitionNumerator]
   have h01 : t.transitionNumerator (k, 0) (k, 1) = r := by
     simp [t, FiniteLehmannTable.transitionNumerator, table, entry, measured_entry,
-      source_entry, pauliX, pauliY, r] <;> ring
+      source_entry, pauliX, pauliY, r]
+    ring
   have h10 : t.transitionNumerator (k, 1) (k, 0) = r := by
     simp [t, FiniteLehmannTable.transitionNumerator, table, entry, measured_entry,
-      source_entry, pauliX, pauliY, r] <;> ring
-  have g01 : ((t.energy (k, 0) - t.energy (k, 1) : ℝ) : ℂ) + z = -g + z := by
-    simp [t, table, energy, g] <;> ring
-  have g10 : ((t.energy (k, 1) - t.energy (k, 0) : ℝ) : ℂ) + z = g + z := by
-    simp [t, table, energy, g] <;> ring
-  simp only [Fin.sum_univ_two, term, hdiag, zero_div, zero_add, add_zero, h01, h10, g01, g10] <;> rfl
+      source_entry, pauliX, pauliY, r]
+    ring
+  have g01 : ((t.energy (k, 0) - t.energy (k, 1) : ℝ) : ℂ) + z = -g + z :=
+    (verticalGaps m α q h p f z k).1
+  have g10 : ((t.energy (k, 1) - t.energy (k, 0) : ℝ) : ℂ) + z = g + z :=
+    (verticalGaps m α q h p f z k).2
+  have _hm := g01.symm.trans_ne (hz (k, 0) (k, 1))
+  have _hp := g10.symm.trans_ne (hz (k, 1) (k, 0))
+  simp only [Fin.sum_univ_two, term, hdiag, zero_div, zero_add, add_zero, h01, h10, g01, g10]
+  rfl
 
 private theorem lineEnergy (m α p : ℝ) [NeZero m] (hp : 0 < α * p) :
     spinOrbitEnergy ⟨m, α, 0, NeZero.ne m⟩ 0 p = α * p := by
@@ -143,9 +156,7 @@ momentum, the line and two-dimensional spectral calculations agree without
 relabeling occupations. For negative αp the two labels are interchanged. -/
 theorem spectralResponse_eq_helicity_of_pos [Fintype κ] (m α q h : ℝ) [NeZero m] (p : κ → ℝ)
     (f : κ × Fin 2 → ℝ) (hp : ∀ k, 0 < α * p k) (z : ℂ)
-    (hz : ∀ i j, (((table m α q h p f).energy i - (table m α q h p f).energy j : ℝ) : ℂ) + z ≠ 0)
-    (hminus : ∀ k, -((2 * α * p k : ℝ) : ℂ) + z ≠ 0)
-    (hplus : ∀ k, ((2 * α * p k : ℝ) : ℂ) + z ≠ 0) :
+    (hz : ∀ i j, (((table m α q h p f).energy i - (table m α q h p f).energy j : ℝ) : ℂ) + z ≠ 0) :
     finiteLehmannTableComplexEnergyResponse (table m α q h p f) z =
       finiteLehmannTableComplexEnergyResponse
         (HelicityGrid.table m α q h (fun k => (0, p k)) f
@@ -163,17 +174,20 @@ theorem spectralResponse_eq_helicity_of_pos [Fintype κ] (m α q h : ℝ) [NeZer
   have ht (i j) : ((t.energy i - t.energy j : ℝ) : ℂ) + z ≠ 0 := by
     rw [he, he]
     exact hz i j
-  have hm (k : κ) : -(2 * (spinOrbitEnergy ⟨m, α, 0, NeZero.ne m⟩ 0 (p k) : ℂ)) + z ≠ 0 := by
-    simpa [hE, mul_assoc] using hminus k
-  have hp' (k : κ) : 2 * (spinOrbitEnergy ⟨m, α, 0, NeZero.ne m⟩ 0 (p k) : ℂ) + z ≠ 0 := by
-    simpa [hE, mul_assoc] using hplus k
-  rw [spectralResponse m α q h p f z hz hminus hplus,
-    HelicityGrid.spectralResponse m α q h (fun k => (0, p k)) f hg z ht hm hp']
+  have _hminus (k : κ) := (verticalGaps m α q h p f z k).1.symm.trans_ne (hz (k, 0) (k, 1))
+  have _hplus (k : κ) := (verticalGaps m α q h p f z k).2.symm.trans_ne (hz (k, 1) (k, 0))
+  have _hm (k : κ) : -(2 * (spinOrbitEnergy ⟨m, α, 0, NeZero.ne m⟩ 0 (p k) : ℂ)) + z ≠ 0 := by
+    simpa [hE, mul_assoc] using _hminus k
+  have _hp (k : κ) : 2 * (spinOrbitEnergy ⟨m, α, 0, NeZero.ne m⟩ 0 (p k) : ℂ) + z ≠ 0 := by
+    simpa [hE, mul_assoc] using _hplus k
+  rw [spectralResponse m α q h p f z hz,
+    HelicityGrid.spectralResponse m α q h (fun k => (0, p k)) f hg z ht]
   apply Finset.sum_congr rfl
   intro k _
-  apply congrArg₂ (· + ·)
-  all_goals apply congrArg₂ (· / ·)
-  all_goals simp only [hE, div_self (hp k).ne', mul_one] <;> push_cast <;> ring
+  congr 2
+  all_goals simp only [hE, div_self (hp k).ne', mul_one]
+  all_goals push_cast
+  all_goals ring
 
 open Filter Topology
 
@@ -194,11 +208,10 @@ theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
   rw [Transport.finiteConductivityTableValue, add_zero,
     finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hh.ne',
     Complex.ofReal_zero, mul_zero, zero_add,
-    spectralResponse m α q h p f _ (fun _ _ => hz _)
-      (fun k => by simpa only [Complex.ofReal_neg] using hz (-(2 * α * p k))) (fun _ => hz _)]
+    spectralResponse m α q h p f _ (fun _ _ => hz _)]
   simp only [Transport.finiteVolumeConductivityFromVectorPotential, Finset.sum_mul,
     Transport.finiteVolumeConductivityNormalization, Transport.adiabaticElectricFieldFactor,
-    add_zero]
+    Complex.ofReal_zero, mul_zero, add_zero]
   apply Finset.sum_congr rfl
   intro k _
   let g : ℝ := 2 * α * p k
@@ -210,15 +223,8 @@ theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
     ((V.volume : ℂ) * -(η : ℂ))⁻¹ =
     ((-hbar * c / (V.volume * (g ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ)
   have hm : -(g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)) ≠ 0 := by
-    intro hz
-    have hi := congrArg Complex.im hz
-    simp [Complex.mul_im] at hi
-    exact hi.elim hh.ne' hη.ne'
-  have hp : (g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)) ≠ 0 := by
-    intro hz
-    have hi := congrArg Complex.im hz
-    simp [Complex.mul_im] at hi
-    exact hi.elim hh.ne' hη.ne'
+    simpa only [Complex.ofReal_neg] using hz (-g)
+  have hp := hz g
   have he : (η : ℂ) ≠ 0 := by exact_mod_cast hη.ne'
   rw [div_add_div _ _ hm hp]
   have hprod : (-(g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) *

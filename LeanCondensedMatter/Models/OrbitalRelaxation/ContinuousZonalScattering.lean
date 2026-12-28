@@ -305,7 +305,7 @@ theorem quadraticZonal_degreeTwoRate_pos (a c : ℝ)
   positivity
 
 theorem quadraticZonal_momentumRate_pos (a c : ℝ)
-    (ha : 0 ≤ a) (hc : 0 ≤ c) (h : 0 < a + c) :
+    (ha : 0 ≤ a) (h : 0 < a + c) :
     0 < continuousMomentumRate (quadraticZonalKernel a c) := by
   rw [quadraticZonal_momentumRate]
   linarith
@@ -316,8 +316,8 @@ theorem quadraticZonal_angularRateRatio_mem_Icc (a c : ℝ)
     (ha : 0 ≤ a) (hc : 0 ≤ c) (h : 0 < a + c) :
     angularRateRatio (continuousMomentumRate (quadraticZonalKernel a c))
       (continuousDegreeTwoRate (quadraticZonalKernel a c))
-      (quadraticZonal_momentumRate_pos a c ha hc h).ne' ∈ Set.Icc (3 / 5 : ℝ) 1 := by
-  have hpos := quadraticZonal_momentumRate_pos a c ha hc h
+      (quadraticZonal_momentumRate_pos a c ha h).ne' ∈ Set.Icc (3 / 5 : ℝ) 1 := by
+  have hpos := quadraticZonal_momentumRate_pos a c ha h
   have h₁ : 0 < a + c / 3 := by rwa [quadraticZonal_momentumRate] at hpos
   rw [angularRateRatio, quadraticZonal_momentumRate, quadraticZonal_degreeTwoRate,
     Set.mem_Icc, le_div_iff₀ h₁, div_le_iff₀ h₁]

@@ -47,26 +47,41 @@ theorem table_eigenframe (k : Fin 2) :
   · simpa [table, py, one_div] using hJ
   · simpa [table, py, one_div] using hB
 
+private theorem regular_pair (z : ℂ)
+    (hz : ∀ i j, ((table.energy i - table.energy j : ℝ) : ℂ) + z ≠ 0) :
+    -2 + z ≠ 0 ∧ 2 + z ≠ 0 := by
+  let e := kineticEnergy ⟨1, 1, 0, one_ne_zero⟩ 0 1
+  have hm := hz (1, 0) (1, 1)
+  have hp := hz (1, 1) (1, 0)
+  change ((e + -(1 * 1) - (e + 1 * 1) : ℝ) : ℂ) + z ≠ 0 at hm
+  change ((e + 1 * 1 - (e + -(1 * 1)) : ℝ) : ℂ) + z ≠ 0 at hp
+  rw [show e + -(1 * 1) - (e + 1 * 1) = -2 by ring] at hm
+  rw [show e + 1 * 1 - (e + -(1 * 1)) = 2 by ring] at hp
+  simpa using And.intro hm hp
+
 /-- Only the two oppositely ordered transitions at nonzero momentum contribute.
 The source sign is that of unit signed charge. The complex energy lies
 outside the finite transition spectrum. -/
 theorem spectralResponse (z : ℂ)
-    (hz : ∀ i j, ((table.energy i - table.energy j : ℝ) : ℂ) + z ≠ 0)
-    (hm : -2 + z ≠ 0) (hp : 2 + z ≠ 0) :
+    (hz : ∀ i j, ((table.energy i - table.energy j : ℝ) : ℂ) + z ≠ 0) :
     finiteLehmannTableComplexEnergyResponse table z =
+      have _hm := (regular_pair z hz).1
+      have _hp := (regular_pair z hz).2
       (Complex.I / 2) / (-2 + z) + (Complex.I / 2) / (2 + z) := by
+  obtain ⟨hm, hp⟩ := regular_pair z hz
   have hz0 : z ≠ 0 := by simpa using hz (0, 0) (0, 0)
-  have hminus (k : Fin 2) : -((2 * 1 * py k : ℝ) : ℂ) + z ≠ 0 := by
+  have _hminus (k : Fin 2) : -((2 * 1 * py k : ℝ) : ℂ) + z ≠ 0 := by
     fin_cases k <;> norm_num [py, hz0, hm]
-  have hplus (k : Fin 2) : ((2 * 1 * py k : ℝ) : ℂ) + z ≠ 0 := by
+  have _hplus (k : Fin 2) : ((2 * 1 * py k : ℝ) : ℂ) + z ≠ 0 := by
     fin_cases k <;> norm_num [py, hz0, hp]
-  rw [table, CollinearGrid.spectralResponse 1 1 1 1 py occupation z hz hminus hplus]
+  rw [table, CollinearGrid.spectralResponse 1 1 1 1 py occupation z hz]
   have _hm0 : -(0 : ℂ) + z ≠ 0 := by simpa using hz0
   have _hp0 : (0 : ℂ) + z ≠ 0 := by simpa using hz0
   have g0 : ((2 * 1 * py 0 : ℝ) : ℂ) = 0 := by norm_num [py]
   have g1 : ((2 * 1 * py 1 : ℝ) : ℂ) = 2 := by norm_num [py]
   simp only [Fin.sum_univ_two, g0, g1]
-  norm_num [py, occupation] <;> ring
+  norm_num [py, occupation]
+  all_goals ring
 
 /-- At `ω = η = ℏ = V = 1`, the retarded response and its electric-field
 normalization are nonzero. No contact or multiplicity factor is added. -/
@@ -80,12 +95,7 @@ theorem response_at_unit_rate :
   have hz (i j) : ((table.energy i - table.energy j : ℝ) : ℂ) + (1 + Complex.I) ≠ 0 := by
     intro h
     simpa using congrArg Complex.im h
-  have hm : -2 + (1 + Complex.I) ≠ 0 := by
-    intro h
-    simpa using congrArg Complex.im h
-  have hp : 2 + (1 + Complex.I) ≠ 0 := by
-    intro h
-    simpa using congrArg Complex.im h
+  obtain ⟨_hminus, _hplus⟩ := regular_pair _ hz
   have _hm : -1 + Complex.I ≠ 0 := by
     intro h
     simpa using congrArg Complex.im h
@@ -94,7 +104,7 @@ theorem response_at_unit_rate :
     simpa using congrArg Complex.im h
   rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ one_ne_zero]
   simp only [Complex.ofReal_one, one_mul, mul_one]
-  rw [spectralResponse _ hz hm hp]
+  rw [spectralResponse _ hz]
   norm_num [Complex.ext_iff, Complex.div_re, Complex.div_im, Complex.normSq_apply]
 
 /-- With the same sample and occupation, the clean response at zero drive frequency
