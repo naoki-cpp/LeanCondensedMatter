@@ -176,6 +176,9 @@ private theorem doubleBound (a : Nat) : a ≤ a + a := Nat.le_add_right _ _
 private def doubleDiff (a : Nat) := a + a - a
 private def reversed (a b : Nat) (_h : a ≤ b) := a - b
 private def partialQuotient (a b : Nat) (_h : b ≠ 0) := a / b
+private theorem proofZeroDiv (n : Nat) : ∃ _ : Nat, True := ⟨n / 0, True.intro⟩
+private theorem proofUnderflow : ∃ _ : Nat, True := ⟨(0 : Nat) - 1, True.intro⟩
+private theorem proofSigned : ∃ _ : Int, True := ⟨(0 : Int) - 1, True.intro⟩
 private theorem boundary (n : Nat) : 0 - n = 0 := Nat.zero_sub n
 
 run_cmd do
@@ -206,6 +209,10 @@ run_cmd do
     throwError "failed to specialize bound lemma"
   let .defnInfo power ← getConstInfo ``zeroPower | throwError "missing power fixture"
   unless (power.value.find? reviewOperation).isSome do throwError "missed zero power"
+  for (name, expected) in #[ (``proofZeroDiv, true), (``proofUnderflow, true), (``proofSigned, false)] do
+    let .thmInfo t ← getConstInfo name | throwError "missing proof fixture {name}"
+    unless (t.type.find? literalViolation).isNone && (t.value.find? literalViolation).isSome == expected do
+      throwError "unexpected proof-only domain classification for {name}"
   let .thmInfo t ← getConstInfo ``boundary | throwError "missing theorem fixture"
   unless (review t.value).contains `Nat.zero_sub && (t.type.find? natSub).isSome do
     throwError "missed natural subtraction or its proof dependency"
@@ -232,11 +239,9 @@ run_cmd do
     let site := s!"{env.header.moduleNames[idx.toNat]!}:{loc.range.pos.line} {name}"
     let mut findings : Array String := #[]
     for (part, term) in terms do
+      -- Literal violations are unconditional, even in proofs outside the diff.
       if let some bad := term.find? literalViolation then
-        if part == "proof" then
-          findings := findings.push s!"proof uses out-of-domain {bad.getAppFn.constName?.getD .anonymous}"
-        else
-          logError m!"{site} [{part}] literal outside domain: {bad}"
+        logError m!"{site} [{part}] literal outside domain: {bad}"
       else if part != "proof" then
         if let some op := term.find? reviewOperation then
           findings := findings.push s!"{part} uses {op.getAppFn.constName?.getD .anonymous}"

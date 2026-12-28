@@ -37,12 +37,19 @@ open scoped Interval ComplexConjugate
 private theorem besselEnergy_hasDerivAt (z : ℝ) :
     HasDerivAt (fun r : ℝ =>
       Complex.besselJ 0 (r : ℂ) ^ 2 + Complex.besselJ 1 (r : ℂ) ^ 2)
-      (-2 * (Complex.besselJ 1 (z : ℂ) ^ 2 / (z : ℂ))) z := by
+      (-2 * (Complex.besselJ 1 (z : ℂ) * (Complex.besselJ 0 (z : ℂ) + Complex.besselJ 2 (z : ℂ)) / 2)) z := by
   have h := ((besselJ_zero_hasDerivAt (z : ℂ)).comp_ofReal.pow 2).add
     ((besselJ_one_hasDerivAt (z : ℂ)).comp_ofReal.pow 2)
   convert h using 1
-  rw [besselJ_one_sq_div_eq_half_product]
   ring
+
+/-- The quotient and its continuous extension have the same oriented integral. -/
+theorem integral_besselJ_one_sq_div_eq_half_product (a b : ℝ) :
+    (∫ z in a..b, Complex.besselJ 1 (z : ℂ) ^ 2 / (z : ℂ)) =
+      ∫ z in a..b, Complex.besselJ 1 (z : ℂ) * (Complex.besselJ 0 (z : ℂ) + Complex.besselJ 2 (z : ℂ)) / 2 := by
+  apply intervalIntegral.integral_congr_ae
+  filter_upwards [(volume : Measure ℝ).ae_ne 0] with z hz
+  exact fun _ => besselJ_one_sq_div_eq_half_product z hz
 
 /-- Exact finite-interval evaluation of the Bessel-square radial integral.
 The recurrence gives a continuous extension of the quotient at the origin. -/
@@ -58,12 +65,12 @@ theorem integral_besselJ_one_sq_div (a b : ℝ) :
     continuous_iff_continuousAt.mpr fun z => by
       simpa using (besselJ_nat_hasDerivAt 2 (z : ℂ)).comp_ofReal.continuousAt
   have hint : IntervalIntegrable (fun z : ℝ =>
-      -2 * (Complex.besselJ 1 (z : ℂ) ^ 2 / (z : ℂ))) volume a b := by
-    simp_rw [besselJ_one_sq_div_eq_half_product]
+      -2 * (Complex.besselJ 1 (z : ℂ) * (Complex.besselJ 0 (z : ℂ) + Complex.besselJ 2 (z : ℂ)) / 2)) volume a b := by
     exact (continuous_const.mul ((h1.mul (h0.add h2)).div_const 2)).intervalIntegrable a b
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
     (fun z _ => besselEnergy_hasDerivAt z) hint
   rw [intervalIntegral.integral_const_mul] at hftc
+  rw [integral_besselJ_one_sq_div_eq_half_product]
   linear_combination -hftc / 2
 
 /-- Uniform inverse-radius bound for the two real Bessel harmonics. -/
@@ -151,13 +158,11 @@ private theorem integral_wronskianBesselIntegrand_eq_const_mul
     (∫ r in (0 : ℝ)..R, Complex.besselJ 1 (r : ℂ) ^ 2 * W r) =
       (((2 / Real.pi : ℝ) : ℂ)) * ∫ r in (0 : ℝ)..R, Complex.besselJ 1 (r : ℂ) ^ 2 / (r : ℂ) := by
   rw [← intervalIntegral.integral_const_mul]
-  apply intervalIntegral.integral_congr
-  intro r hrange
-  by_cases hr : r = 0
-  · subst r
-    simp [Complex.besselJ_zero]
-  · simp only [hW r hrange hr]
-    ring
+  apply intervalIntegral.integral_congr_ae
+  filter_upwards [(volume : Measure ℝ).ae_ne 0] with r hr
+  intro hrange
+  rw [hW r (Set.uIoc_subset_uIcc hrange) hr]
+  ring
 
 /-- Endpoint formula for the normalized Wronskian weight on an oriented interval. -/
 theorem integral_wronskianBesselIntegrand_eq_endpoints

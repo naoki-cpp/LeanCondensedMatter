@@ -137,7 +137,7 @@ theorem displacementConductivity_eq_finiteLehmannTable
     finiteLehmannTableResponse_ofEigenbasis,
     adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries _ _ _ _ _ _ hη]
 
-/-- For a bounded displacement the algebraic static Lehmann terms sum to
+/-- For a bounded displacement the nonzero-gap static Lehmann terms sum to
 the zero-gap displacement weights minus the contact. The equal-time sign
 follows the `−F B` coupling of Panhans–Ortmann (arXiv:2104.08608, Eqs. 2–3).
 This spectral identity needs no minimum gap or switching limit. -/
@@ -145,7 +145,8 @@ theorem hasSum_displacement_staticLehmann
     (system : BoundedFreeSystem H) (data : EnergyEigenbasisLehmannData system ι)
     (D B : H →L[ℂ] H) :
     let channel := ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1
-    HasSum (fun mn => (eigenbasisTransitionData system data channel.measured B mn).frequencyTerm 0 0)
+    HasSum (fun mn : ι × ι => if data.energy mn.1 = data.energy mn.2 then 0 else
+      (eigenbasisTransitionData system data channel.measured B mn).frequencyTerm 0 0)
       ((∑' mn : {mn : ι × ι | data.energy mn.1 = data.energy mn.2},
         (eigenbasisTransitionData system data D B mn.1).weight) -
         (eigenbasisDensityOperator system data).expectation channel.observableVariation) := by
@@ -165,7 +166,7 @@ theorem hasSum_displacement_staticLehmann
     orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _ system.hbar_pos.ne',
     Complex.ofReal_zero, mul_zero, add_zero, orderedLehmannTransitionData_weight]
   by_cases he : data.energy mn.1 = data.energy mn.2
-  · simp [he]
+  · simp only [ite_eq_left he, sub_self]
   have h := (system.hamiltonian.2.isSymmetric (data.basis mn.1) (D (data.basis mn.2))).symm
   simp only [ContinuousLinearMap.coe_coe] at h
   simp only [ite_eq_right he, zero_sub, channel, ResponseChannel.ofDisplacement,
@@ -185,12 +186,13 @@ theorem displacement_staticLehmann_add_contact_eq_zero
     (hdeg : ∀ m n, data.energy m = data.energy n →
       data.probability m = data.probability n) :
     let channel := ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1
-    eigenbasisLehmannSeries system data channel.measured B 0 0 +
+    (∑' mn : ι × ι, if data.energy mn.1 = data.energy mn.2 then 0 else
+      (eigenbasisTransitionData system data channel.measured B mn).frequencyTerm 0 0) +
       (eigenbasisDensityOperator system data).expectation channel.observableVariation = 0 := by
   have hw (mn : {mn : ι × ι | data.energy mn.1 = data.energy mn.2}) :
       (eigenbasisTransitionData system data D B mn.1).weight = 0 := by
     simp [eigenbasisTransitionData, hdeg _ _ mn.2]
-  simpa only [eigenbasisLehmannSeries, hw, tsum_zero] using
+  simpa only [hw, tsum_zero] using
     eq_sub_iff_add_eq.mp (hasSum_displacement_staticLehmann system data D B).tsum_eq
 
 end

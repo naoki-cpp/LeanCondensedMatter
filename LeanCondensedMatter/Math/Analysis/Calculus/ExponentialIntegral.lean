@@ -8,9 +8,10 @@ set_option linter.style.header false
 oriented interval at the removable singularity of the exponential quotient. -/
 theorem integral_exp_mul_complex_zero_left (z : ℂ) (t : ℝ) :
     (∫ s in (0 : ℝ)..t, Complex.exp (z * (s : ℂ))) =
-      (Complex.exp (z * (t : ℂ)) - 1) / z + (if z = 0 then (t : ℂ) else 0) := by
+      if z = 0 then (t : ℂ) else (Complex.exp (z * (t : ℂ)) - 1) / z := by
   by_cases hz : z = 0
-  · simp [hz, intervalIntegral.integral_const, Complex.real_smul]
+  · rw [ite_eq_left hz]
+    simp [hz, intervalIntegral.integral_const, Complex.real_smul]
   · simpa [hz] using (integral_exp_mul_complex (a := 0) (b := t) hz)
 
 /-- For a periodic imaginary phase, a weighted exponential mode has a regular
@@ -23,10 +24,15 @@ theorem integral_const_mul_periodic_complex_exp_mode (t ν d : ℝ) (a b : ℂ)
       Complex.exp (((d : ℂ) + Complex.I * (ν : ℂ)) * (s : ℂ))) =
       b / ((d : ℂ) + Complex.I * (ν : ℂ)) +
         (if ν = 0 then (t : ℂ) else 0) * (if d = 0 then a else 0) := by
-  rw [intervalIntegral.integral_const_mul, integral_exp_mul_complex_zero_left,
-    add_mul, Complex.exp_add, hphase, mul_one, mul_add, ← mul_div_assoc, hab]
+  rw [intervalIntegral.integral_const_mul, integral_exp_mul_complex_zero_left]
   have hz : (d : ℂ) + Complex.I * (ν : ℂ) = 0 ↔ d = 0 ∧ ν = 0 := by
     simp [Complex.ext_iff]
   by_cases hd : d = 0
-  · simp [hd, mul_comm]
-  · simp [hz, hd]
+  · have hb : b = 0 := by simpa [hd] using hab.symm
+    rw [hb, zero_div, zero_add, ite_eq_left hd]
+    by_cases hν : ν = 0
+    · rw [ite_eq_left (hz.mpr ⟨hd, hν⟩), ite_eq_left hν, mul_comm]
+    · rw [ite_eq_right (fun h => hν (hz.mp h).2), ite_eq_right hν, zero_mul,
+        add_mul, Complex.exp_add, hphase, mul_one, ← mul_div_assoc, hab, hb, zero_div]
+  · rw [ite_eq_right (mt hz.mp (fun h => hd h.1)), ite_eq_right hd, mul_zero, add_zero,
+      add_mul, Complex.exp_add, hphase, mul_one, ← mul_div_assoc, hab]
