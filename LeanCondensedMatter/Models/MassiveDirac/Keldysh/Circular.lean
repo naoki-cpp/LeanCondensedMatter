@@ -255,11 +255,13 @@ theorem responseIntegral_quarter :
 section Adjoint
 
 variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
-  [StarAddMonoid W] [NormedStarGroup W] [StarModule ℂ W] [StarModule ℝ W] [CompleteSpace W]
+  [StarAddMonoid W] [NormedStarGroup W] [StarModule ℝ W] [CompleteSpace W]
 
 private theorem interval_star (u v : ℝ) (g : ℝ → W) :
     star (∫ t in u..v, g t) = ∫ t in u..v, star (g t) :=
   ((starₗᵢ ℝ : W ≃ₗᵢ[ℝ] W).toLinearIsometry.intervalIntegral_comp_comm g).symm
+
+variable [StarModule ℂ W]
 
 private theorem disk_star (P : ℝ) (f : ℝ → ℝ → W) :
     star (diskIntegral P f) = diskIntegral P (fun x y => star (f x y)) := by
