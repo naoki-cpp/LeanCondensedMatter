@@ -29,16 +29,6 @@ theorem inv_one_sub_mulVec_eq_add {R : Type*} [CommRing R]
     (show (1 - M) *ᵥ ((1 - M)⁻¹ *ᵥ b) = b by
       rw [mulVec_mulVec, mul_nonsing_inv _ hu, one_mulVec])
 
-/-- Observations annihilating the source agree before and after the action,
-including at singular shifts where the totalized inverse is zero. -/
-theorem map_mulVec_inv_one_sub_of_map_eq_zero {R V : Type*} [CommRing R]
-    [AddCommGroup V] [Module R V] (M : Matrix n n R) (b : n → R)
-    (p : (n → R) →ₗ[R] V) (hp : p b = 0) :
-    p (M *ᵥ ((1 - M)⁻¹ *ᵥ b)) = p ((1 - M)⁻¹ *ᵥ b) := by
-  by_cases h : IsUnit (1 - M).det
-  · simpa only [map_add, hp, zero_add] using congrArg p (inv_one_sub_mulVec_eq_add M b h).symm
-  · simp only [nonsing_inv_apply_not_isUnit _ h, zero_mulVec, mulVec_zero]
-
 variable {K : Type*} [NontriviallyNormedField K]
 
 /-- Joint convergence of inverse actions with varying matrix and source. -/

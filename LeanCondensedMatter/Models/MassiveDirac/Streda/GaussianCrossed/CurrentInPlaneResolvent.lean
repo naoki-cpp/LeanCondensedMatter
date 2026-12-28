@@ -203,6 +203,11 @@ theorem disorder_mul_gaussianCrossed_transverseCurrent_origin
     InternalSpace.pauliSandwichInPlaneCoefficients]
   ring
 
+private theorem metallicScale_ne_zero {v m E : ℝ} (hv : v ≠ 0) (hmetal : |m| < E) :
+    v ^ 2 * (E ^ 2 + m ^ 2) ≠ 0 := by
+  have hE := (abs_nonneg m).trans_lt hmetal
+  positivity
+
 /-- At the origin the x component of the reversed-minus-original y current is bounded
 in the *ordered* metallic limit: it tends to an explicit signed constant. Thus one power
 of `W` suppresses this orientation error even though the unscaled correction generally
@@ -214,13 +219,14 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let J := fun η W : ℝ => finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
       1 v m E η W hbar pMax 0
-    let δ := fun W : ℝ => limUnder l fun η =>
-      InternalSpace.pauliVectorCoefficient (-(J η W).transpose - J η W) .x
     let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
     let B : ℂ := ((Real.pi * fullAngleMomentumMeasurePrefactor hbar * E * m /
       (v ^ 2 * (E ^ 2 + m ^ 2)) : ℝ) : ℂ)
-    Tendsto δ l (nhds (-2 * (1 - κ)⁻¹ * B)) ∧ Tendsto (fun W : ℝ => (W : ℂ) * δ W) l (nhds 0) := by
-  intro l J δ κ B
+    ∃ δ : ℝ → ℂ, (∀ᶠ W in l, Tendsto (fun η =>
+      InternalSpace.pauliVectorCoefficient (-(J η W).transpose - J η W) .x) l (nhds (δ W))) ∧
+      Tendsto δ l (nhds (-2 * (1 - κ)⁻¹ * B)) ∧
+      Tendsto (fun W : ℝ => (W : ℂ) * δ W) l (nhds 0) := by
+  intro l J κ B
   let R := fun η W : ℝ => finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar pMax
   let Rb := fun W : ℝ => finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
     v m E W hbar pMax
@@ -237,8 +243,8 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
   have hk : (1 : ℂ) - κ ≠ 0 := by
     have hh1 : 1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E ≠ 0 := by
       unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-      have hs : 0 < E ^ 2 + m ^ 2 := by positivity
-      rw [ne_eq, sub_eq_zero, eq_div_iff (by positivity : 2 * (E ^ 2 + m ^ 2) ≠ 0)]
+      have hs := right_ne_zero_of_mul (metallicScale_ne_zero hv hmetal)
+      rw [ne_eq, sub_eq_zero, eq_div_iff (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) hs)]
       nlinarith [sq_pos_of_pos hE, sq_nonneg m]
     simpa [κ] using Complex.ofReal_ne_zero.mpr hh1
   have hden : Tendsto (fun W => (1 : ℂ) - Rb W 0) l (nhds (1 - κ)) :=
@@ -258,9 +264,16 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
     simp only [InternalSpace.pauliVectorCoefficient_eq_entries, Matrix.sub_apply, Matrix.neg_apply,
       Matrix.transpose_apply]
     ring
-  have hδ : Tendsto δ l (nhds (-2 * (1 - κ)⁻¹ * B)) := by
-    apply ((hden.inv₀ hk).const_mul (-2) |>.mul hQ).congr'
-    filter_upwards [self_mem_nhdsWithin, hden.eventually_ne hk,
+  let Q := fun W : ℝ => if _h : W = 0 then B else Rb W 1 / (W : ℂ)
+  have hQc : Tendsto Q l (nhds B) := by
+    apply hQ.congr'
+    refine Filter.eventually_of_mem self_mem_nhdsWithin ?_
+    intro W hW
+    have hn : W ≠ 0 := (show 0 < W from hW).ne'
+    simp only [Q, dite_eq_right hn]
+  have hδ := ((hden.inv₀ hk).const_mul (-2) |>.mul hQc)
+  refine ⟨_, ?_, hδ, ?_⟩
+  · filter_upwards [self_mem_nhdsWithin, hden.eventually_ne hk,
       hren.eventually (Iio_mem_nhds zero_lt_one)] with W hW hd hr
     have hWp : 0 < W := hW
     have hWc : (W : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hWp.ne'
@@ -270,8 +283,9 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
         regime hr
     have hf := (tendsto_const_nhds.sub (tendsto_pi_nhds.mp hrung 0)).inv₀ hd
     have hy := (tendsto_pi_nhds.mp hrung 1).div_const (W : ℂ)
-    symm
-    apply Filter.Tendsto.limUnder_eq
+    have hval : Q W = Rb W 1 / (W : ℂ) := by simp only [Q, dite_eq_right hWp.ne']
+    change Tendsto _ l (nhds (-2 * (1 - Rb W 0)⁻¹ * Q W))
+    rw [hval]
     apply ((hf.const_mul (-2)).mul hy).congr'
     filter_upwards [self_mem_nhdsWithin] with η hη
     rw [hcoord]
@@ -281,7 +295,6 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
     have hj := (eq_div_iff hWc).mpr ((mul_comm _ (W : ℂ)).trans he)
     rw [hj]
     ring
-  refine ⟨hδ, ?_⟩
   have hw : Tendsto (fun W : ℝ => (W : ℂ)) l (nhds 0) :=
     Complex.continuous_ofReal.continuousAt.tendsto.mono_left hl
   simpa only [zero_mul] using hw.mul hδ

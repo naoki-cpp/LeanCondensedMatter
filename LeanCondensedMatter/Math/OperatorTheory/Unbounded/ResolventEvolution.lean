@@ -136,16 +136,10 @@ private theorem cauchySeq_apply_of_isometry_of_dense
       rw [(hF i).dist_eq, (hF j).dist_eq, dist_comm y x]
       linarith
 
-/-- The vectorwise strong limit of the resolvent-approximating unitary evolutions. -/
-private def resolventEvolutionStrongLimit
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : H) : H :=
-  limUnder atTop (fun r : ℝ => resolventApproximationEvolutionAtScale A hA r t x)
-
-/-- The totalized resolvent approximations converge strongly to `resolventEvolutionStrongLimit`. -/
-private theorem tendsto_resolventApproximationEvolutionAtScale_apply
+private theorem exists_resolventEvolutionStrongLimit
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : H) :
-    Tendsto (fun r : ℝ => resolventApproximationEvolutionAtScale A hA r t x)
-      atTop (𝓝 (resolventEvolutionStrongLimit A hA t x)) := by
+    ∃ y : H, Tendsto (fun r : ℝ => resolventApproximationEvolutionAtScale A hA r t x)
+      atTop (𝓝 y) := by
   have hcauchy :
       CauchySeq (fun r : ℝ => resolventApproximationEvolutionAtScale A hA r t x) := by
     apply cauchySeq_apply_of_isometry_of_dense
@@ -162,7 +156,19 @@ private theorem tendsto_resolventApproximationEvolutionAtScale_apply
     · intro y hy
       exact resolventApproximationEvolutionAtScale_apply_domain_cauchySeq
         A hA t ⟨y, hy⟩
-  simpa [resolventEvolutionStrongLimit] using hcauchy.tendsto_limUnder
+  exact cauchySeq_tendsto_of_complete hcauchy
+
+/-- The vectorwise strong limit of the resolvent-approximating unitary evolutions. -/
+private def resolventEvolutionStrongLimit
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : H) : H :=
+  (exists_resolventEvolutionStrongLimit A hA t x).choose
+
+/-- The totalized resolvent approximations converge strongly to `resolventEvolutionStrongLimit`. -/
+private theorem tendsto_resolventApproximationEvolutionAtScale_apply
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : H) :
+    Tendsto (fun r : ℝ => resolventApproximationEvolutionAtScale A hA r t x)
+      atTop (𝓝 (resolventEvolutionStrongLimit A hA t x)) :=
+  (exists_resolventEvolutionStrongLimit A hA t x).choose_spec
 
 /-- The totalized bounded approximating evolution preserves vector norms. -/
 private theorem resolventApproximationEvolutionAtScale_apply_norm
