@@ -89,12 +89,12 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
   have hVac := surjective_componentMk_inl_of_externalBlockOwner_fibers π _ d.vertexGraph hfull
   have hpart := ((componentPartition_eq_externalBlockOwner_fibers_iff π _ d.vertexGraph).mp hfull).1
   let reindex : d.vertexGraph.componentPartition.parts ≃ π.parts :=
-    (d.vertexGraph.componentPartsEquivAlong Sum.inl hVac).trans
+    (Finpartition.fiberPartsEquivAlong d.vertexGraph.connectedComponentMk Sum.inl hVac).trans
       (Equiv.subtypeEquivRight (fun _ => by rw [hpart]))
   have hblock (C : d.vertexGraph.componentPartition.parts) :
       (reindex C : Finset (Fin (2 * E))) =
         (C.1 : Finset ((Fin (2 * E) ⊕ ↥S))).toLeft :=
-    componentPartsEquivAlong_inl d.vertexGraph hVac C
+    Finpartition.fiberPartsEquivAlong_inl d.vertexGraph.connectedComponentMk hVac C
   have hlocal (B : π.parts) :
       (∑ order, WickDiagram.orderedDysonAmplitude
           (d.componentOrderedDiagram (reindex.symm B)) ε β g
@@ -257,10 +257,11 @@ theorem fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock
   · have hB : B.1 ∈ (d.1.1.vertexGraph.componentPartitionAlong Sum.inl).parts := by
       rw [hp]
       exact B.2
-    obtain ⟨C, hC⟩ := (d.1.1.vertexGraph.componentPartsEquivAlong Sum.inl d.2).surjective
-      ⟨B.1, hB⟩
+    obtain ⟨C, hC⟩ :=
+      (Finpartition.fiberPartsEquivAlong d.1.1.vertexGraph.connectedComponentMk Sum.inl d.2).surjective
+        ⟨B.1, hB⟩
     have hleft : C.1.toLeft = B.1 :=
-      (componentPartsEquivAlong_inl _ d.2 C).symm.trans (congrArg Subtype.val hC)
+      (Finpartition.fiberPartsEquivAlong_inl _ d.2 C).symm.trans (congrArg Subtype.val hC)
     rw [← hleft] at hodd
     exact (hodd (d.1.1.externalSector_card_even C)).elim
   · simp only [hp, ↓reduceIte]

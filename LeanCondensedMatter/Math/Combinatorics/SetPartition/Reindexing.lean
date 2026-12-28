@@ -1,3 +1,4 @@
+import Mathlib.Data.Finset.Sum
 import Mathlib.Order.Partition.Finpartition
 
 set_option linter.style.header false
@@ -78,6 +79,54 @@ theorem subsingleton_range_iff_fibers_parts_card_eq_one [Nonempty ι] :
     Finpartition.ext_iff,
     (Finpartition.parts_nonempty _ Finset.univ_nonempty.ne_empty).subset_singleton_iff.mp
       (Finpartition.parts_top_subset _)]
+
+variable [Fintype α] [DecidableEq α]
+
+/-- If the composite is surjective, taking preimages along the first map
+identifies the two families of fibers. The first map need not be injective. -/
+noncomputable def fiberPartsEquivAlong (q : α → β) (f : ι → α)
+    (h : Function.Surjective (q ∘ f)) :
+    (fibers q).parts ≃ (fibers (q ∘ f)).parts := by
+  classical
+  let pre (B : Finset α) := Finset.univ.filter fun i => f i ∈ B
+  have hit (B : (fibers q).parts) : ∃ i, f i ∈ B.val := by
+    obtain ⟨v, -, hv⟩ := (fibers q).part_surjOn B.2
+    obtain ⟨i, hi⟩ := h (q v)
+    exact ⟨i, hv ▸ (mem_fibers_part q v (f i)).2 hi.symm⟩
+  have part (i : ι) : pre ((fibers q).part (f i)) = (fibers (q ∘ f)).part i := by
+    ext j
+    simp only [pre, Finset.mem_filter, Finset.mem_univ, true_and, mem_fibers_part,
+      Function.comp_apply]
+  refine Equiv.ofBijective (fun B => ⟨pre B.1, ?_⟩) ⟨?_, ?_⟩
+  · obtain ⟨i, hi⟩ := hit B
+    rw [← ((fibers q).part_eq_iff_mem B.2).2 hi, part]
+    exact Finpartition.part_mem _ |>.2 (Finset.mem_univ i)
+  · intro B C he
+    obtain ⟨i, hi⟩ := hit B
+    have hpre : pre B.1 = pre C.1 := congrArg Subtype.val he
+    have hm : i ∈ pre C.1 := hpre ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩
+    exact Subtype.ext ((fibers q).eq_of_mem_parts B.2 C.2 hi (Finset.mem_filter.mp hm).2)
+  · intro P
+    obtain ⟨i, -, hi⟩ := (fibers (q ∘ f)).part_surjOn P.2
+    exact ⟨⟨_, (fibers q).part_mem.2 (Finset.mem_univ (f i))⟩, Subtype.ext ((part i).trans hi)⟩
+
+@[simp]
+theorem mem_fiberPartsEquivAlong (q : α → β) (f : ι → α)
+    (h : Function.Surjective (q ∘ f))
+    (B : (fibers q).parts) (i : ι) :
+    i ∈ (fiberPartsEquivAlong q f h B).val ↔ f i ∈ B.val := by
+  change i ∈ (Finset.univ.filter fun j => f j ∈ B.val) ↔ _
+  simp
+
+/-- Pullback along the left injection selects the left summand of each block. -/
+@[simp]
+theorem fiberPartsEquivAlong_inl {E I : Type*} [Fintype E] [Fintype I]
+    [DecidableEq E] [DecidableEq I] (q : E ⊕ I → β)
+    (h : Function.Surjective (q ∘ Sum.inl))
+    (B : (fibers q).parts) :
+    (fiberPartsEquivAlong q Sum.inl h B).val = B.val.toLeft := by
+  ext i
+  rw [mem_fiberPartsEquivAlong, Finset.mem_toLeft]
 
 end Fibers
 

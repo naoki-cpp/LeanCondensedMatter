@@ -562,7 +562,7 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
   let P := {d : V // d.1.vertexGraph.componentPartitionAlong Sum.inl = π}
   let e := ownerSizeShuffleEquiv (ι := π.parts) (total := N)
   let reindex (d : P) : d.1.1.vertexGraph.componentPartition.parts ≃ π.parts :=
-    (d.1.1.vertexGraph.componentPartsEquivAlong Sum.inl d.1.2).trans
+    (Finpartition.fiberPartsEquivAlong d.1.1.vertexGraph.connectedComponentMk Sum.inl d.1.2).trans
       (Equiv.subtypeEquivRight (fun _ => by rw [d.2]))
   let zOf (d : P) := e fun i => reindex d
     (d.1.1.vertexGraph.connectedComponentMk (.inr ⟨i, Finset.mem_univ i⟩)).toPart
@@ -575,7 +575,7 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
     have project (v : ↥S) :
         (reindex d (d.1.1.vertexGraph.connectedComponentMk (.inr v)).toPart).val =
           (d.1.1.vertexGraph.componentPartition.part (.inr v)).toLeft :=
-      componentPartsEquivAlong_inl d.1.1.vertexGraph d.1.2
+      Finpartition.fiberPartsEquivAlong_inl d.1.1.vertexGraph.connectedComponentMk d.1.2
         (d.1.1.vertexGraph.connectedComponentMk (.inr v)).toPart
     exact ⟨fun h => ⟨d.2, fun v => (project v).symm.trans (congrArg Subtype.val (h v.1))⟩,
       fun h i => Subtype.ext ((project ⟨i, Finset.mem_univ i⟩).trans (h.2 _))⟩

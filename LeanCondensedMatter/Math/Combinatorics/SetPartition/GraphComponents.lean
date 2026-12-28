@@ -356,43 +356,6 @@ theorem markedComponentParts_eq_singleton (a : ι)
   obtain ⟨e, -, rfl⟩ := Finset.mem_image.mp hB
   exact congrArg ConnectedComponent.toPart (h ⟨e, rfl⟩ ⟨a, rfl⟩)
 
-/-- If the marked family meets every component, taking preimages gives a
-bijection of component blocks. Repeated marks and empty graphs are allowed. -/
-noncomputable def componentPartsEquivAlong [DecidableEq ι]
-    (h : Function.Surjective (G.connectedComponentMk ∘ f)) :
-    G.componentPartition.parts ≃ (G.componentPartitionAlong f).parts := by
-  classical
-  let pre (B : Finset V) := Finset.univ.filter fun i => f i ∈ B
-  have hit (B : G.componentPartition.parts) : ∃ i, f i ∈ B.val := by
-    obtain ⟨v, -, hv⟩ := G.componentPartition.part_surjOn B.2
-    obtain ⟨i, hi⟩ := (G.surjective_componentMk_comp_iff f).mp h v
-    exact ⟨i, hv ▸ (G.mem_componentPartition_part v (f i)).2 hi⟩
-  have part (i : ι) : pre (G.componentPartition.part (f i)) = (G.componentPartitionAlong f).part i := by
-    ext j
-    simp only [pre, Finset.mem_filter, Finset.mem_univ, true_and, G.mem_componentPartition_part,
-      G.mem_componentPartitionAlong_part]
-    exact G.reachable_comm
-  refine Equiv.ofBijective (fun B => ⟨pre B.1, ?_⟩) ⟨?_, ?_⟩
-  · obtain ⟨i, hi⟩ := hit B
-    rw [← (G.componentPartition.part_eq_iff_mem B.2).2 hi, part]
-    exact Finpartition.part_mem _ |>.2 (Finset.mem_univ i)
-  · intro B C he
-    obtain ⟨i, hi⟩ := hit B
-    have hpre : pre B.1 = pre C.1 := congrArg Subtype.val he
-    have hm : i ∈ pre C.1 := hpre ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩
-    exact Subtype.ext (G.componentPartition.eq_of_mem_parts B.2 C.2 hi (Finset.mem_filter.mp hm).2)
-  · intro P
-    obtain ⟨i, -, hi⟩ := (G.componentPartitionAlong f).part_surjOn P.2
-    exact ⟨(G.connectedComponentMk (f i)).toPart, Subtype.ext ((part i).trans hi)⟩
-
-@[simp]
-theorem mem_componentPartsEquivAlong [DecidableEq ι]
-    (h : Function.Surjective (G.connectedComponentMk ∘ f))
-    (B : G.componentPartition.parts) (i : ι) :
-    i ∈ (G.componentPartsEquivAlong f h B).val ↔ f i ∈ B.val := by
-  change i ∈ (Finset.univ.filter fun j => f j ∈ B.val) ↔ _
-  simp
-
 end SupportedParts
 
 end MarkedVertices
@@ -422,19 +385,9 @@ theorem componentPartitionAlong_inl_part
     (G : SimpleGraph (External ⊕ Internal)) (e : External) :
     (G.componentPartitionAlong Sum.inl).part e =
       Finset.toLeft (G.componentPartition.part (Sum.inl e)) := by
-  classical
   ext b
-  rw [SimpleGraph.mem_componentPartitionAlong_part, Finset.mem_toLeft, G.mem_componentPartition_part]
-  exact G.reachable_comm
-
-/-- Pullback along the left injection selects the left summand of each block. -/
-@[simp]
-theorem componentPartsEquivAlong_inl (G : SimpleGraph (External ⊕ Internal))
-    (h : Function.Surjective (G.connectedComponentMk ∘ Sum.inl))
-    (B : G.componentPartition.parts) :
-    (G.componentPartsEquivAlong Sum.inl h B).val = B.val.toLeft := by
-  ext i
-  rw [G.mem_componentPartsEquivAlong, Finset.mem_toLeft]
+  simp only [SimpleGraph.componentPartitionAlong, SimpleGraph.componentPartition,
+    Finset.mem_toLeft, Finpartition.mem_fibers_part, Function.comp_apply]
 
 end Finite
 
