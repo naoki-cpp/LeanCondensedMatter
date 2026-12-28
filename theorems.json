@@ -902,7 +902,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Ring A] [inst_2 : Algebra K A] (H : A) (E ε s : K),\n  E ≠ 0 →\n    H * H = E ^ 2 • 1 →\n      s ^ 2 = 1 → (ε • 1 + H) * (1 / 2) • (1 + (s / E) • H) = (ε + s * E) • (1 / 2) • (1 + (s / E) • H)",
+    "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Ring A] [inst_2 : Algebra K A] [NeZero 2] (H : A)\n  (E ε s : K),\n  E ≠ 0 →\n    H * H = E ^ 2 • 1 →\n      s ^ 2 = 1 → (ε • 1 + H) * (1 / 2) • (1 + (s / E) • H) = (ε + s * E) • (1 / 2) • (1 + (s / E) • H)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -928,15 +928,15 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hE",
-        "index": 9,
-        "implicit": false
+        "name": "inst._@.LeanCondensedMatter.Math.RingTheory.Idempotents.Involution.436765966._hygCtx._hyg.14",
+        "index": 5,
+        "implicit": true
       },
       {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hquad",
+        "name": "hE",
         "index": 10,
         "implicit": false
       },
@@ -944,13 +944,21 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hs",
+        "name": "hquad",
         "index": 11,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hs",
+        "index": 12,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "A scalar shift acts on the signed half-sum by `ε + s E`.\nIn characteristic two the half-sum is zero by total division; its interpretation\nas part of a resolution of the identity requires `2 ≠ 0`.",
+    "docString": "A scalar shift acts on the signed half-sum by `ε + s E` when two is invertible.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -26683,7 +26691,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : Field R] [CharZero R] {Z : PowerSeries R}\n  (κ : Finset α → R) (s : Finset α),\n  (∀ (T : Finset α), Z.egfCoeff T.card = Finpartition.momentFromCumulant κ T) →\n    Z.replicaCoeffPolynomial s.card = Finpartition.replicaPolynomial κ s",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : Field R] [inst_2 : CharZero R] {Z : PowerSeries R}\n  (κ : Finset α → R) (s : Finset α),\n  (∀ (T : Finset α), Z.egfCoeff T.card = Finpartition.momentFromCumulant κ T) →\n    Z.replicaCoeffPolynomial s.card = Finpartition.replicaPolynomial κ s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26706,7 +26714,7 @@
     "module": "LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica",
     "hypotheses": [
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "inst._@.LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica.723804124._hygCtx._hyg.10",
@@ -29568,7 +29576,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {K : Type u_1} {OneForm : Type u_3} [inst : Field K] [inst_1 : AddCommMonoid OneForm]\n  [inst_2 : _root_.Module K OneForm] {A : Type u_4} [inst_3 : Ring A] [inst_4 : Algebra K A] [NeZero 2] (velocity : A)\n  (N : OneForm →ₗ[K] A) (q : K),\n  ConservationLaw.nestedSymmetrizedCurrentFlux velocity (q • 1) N =\n    (ConservationLaw.localizedQuantityFunctional N) (q • velocity)",
+    "statement": "∀ {K : Type u_1} {OneForm : Type u_3} [inst : Field K] [inst_1 : NeZero 2] [inst_2 : AddCommMonoid OneForm]\n  [inst_3 : _root_.Module K OneForm] {A : Type u_4} [inst_4 : Ring A] [inst_5 : Algebra K A] (velocity : A)\n  (N : OneForm →ₗ[K] A) (q : K),\n  ConservationLaw.nestedSymmetrizedCurrentFlux velocity (q • 1) N =\n    (ConservationLaw.localizedQuantityFunctional N) (q • velocity)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29590,11 +29598,11 @@
     "module": "LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",
     "hypotheses": [
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra.3282719329._hygCtx._hyg.30",
-        "index": 8,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra.3282719329._hygCtx._hyg.8",
+        "index": 3,
         "implicit": true
       }
     ],
@@ -29627,7 +29635,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {K : Type u_1} {Test : Type u_2} {OneForm : Type u_3} [inst : Field K] [inst_1 : AddCommMonoid Test]\n  [inst_2 : _root_.Module K Test] [inst_3 : AddCommMonoid OneForm] [inst_4 : _root_.Module K OneForm] {A : Type u_4}\n  [inst_5 : Ring A] [inst_6 : Algebra K A] (Φ : Test →ₗ[K] A) (m velocity : A) (d : Test →ₗ[K] OneForm)\n  (N : OneForm →ₗ[K] A),\n  Φ = ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N ∘ₗ d →\n    ∀ (R : ConservationLaw.DifferentialCurrentRepresentation d Φ),\n      ∃ K_1,\n        K_1 ∘ₗ d = 0 ∧\n          ↑R =\n            ConservationLaw.symmetrizedCurrentFlux velocity m N +\n                ConservationLaw.localizationCorrectionCurrentFlux velocity m N +\n              K_1",
+    "statement": "∀ {K : Type u_1} {Test : Type u_2} {OneForm : Type u_3} [inst : Field K] [inst_1 : NeZero 2]\n  [inst_2 : AddCommMonoid Test] [inst_3 : _root_.Module K Test] [inst_4 : AddCommMonoid OneForm]\n  [inst_5 : _root_.Module K OneForm] {A : Type u_4} [inst_6 : Ring A] [inst_7 : Algebra K A] (Φ : Test →ₗ[K] A)\n  (m velocity : A) (d : Test →ₗ[K] OneForm) (N : OneForm →ₗ[K] A),\n  Φ = ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N ∘ₗ d →\n    ∀ (R : ConservationLaw.DifferentialCurrentRepresentation d Φ),\n      ∃ K_1,\n        K_1 ∘ₗ d = 0 ∧\n          ↑R =\n            ConservationLaw.symmetrizedCurrentFlux velocity m N +\n                ConservationLaw.localizationCorrectionCurrentFlux velocity m N +\n              K_1",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -29648,11 +29656,19 @@
     "module": "LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",
     "hypotheses": [
       {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra.125522094._hygCtx._hyg.8",
+        "index": 4,
+        "implicit": true
+      },
+      {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hΦ",
-        "index": 16,
+        "index": 17,
         "implicit": false
       }
     ],
@@ -29813,7 +29829,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} {OneForm : Type u_3} [inst : Field K] [inst_1 : AddCommMonoid OneForm]\n  [inst_2 : _root_.Module K OneForm] {A : Type u_4} [inst_3 : Ring A] [inst_4 : Algebra K A] (velocity m : A)\n  (N : OneForm →ₗ[K] A) (α : OneForm),\n  (ConservationLaw.localizationCorrectionCurrentFlux velocity m N) α = (1 / 4) • ⁅velocity, ⁅N α, m⁆⁆",
+    "statement": "∀ {K : Type u_1} {OneForm : Type u_3} [inst : Field K] [inst_1 : NeZero 2] [inst_2 : AddCommMonoid OneForm]\n  [inst_3 : _root_.Module K OneForm] {A : Type u_4} [inst_4 : Ring A] [inst_5 : Algebra K A] (velocity m : A)\n  (N : OneForm →ₗ[K] A) (α : OneForm),\n  (ConservationLaw.localizationCorrectionCurrentFlux velocity m N) α = (1 / 4) • ⁅velocity, ⁅N α, m⁆⁆",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29831,7 +29847,16 @@
     "projectAxioms": [],
     "name": "ConservationLaw.localizationCorrectionCurrentFlux_apply",
     "module": "LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra.2256739554._hygCtx._hyg.8",
+        "index": 3,
+        "implicit": true
+      }
+    ],
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -29867,7 +29892,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} {OneForm : Type u_3} [inst : Field K] [inst_1 : AddCommMonoid OneForm]\n  [inst_2 : _root_.Module K OneForm] {A : Type u_4} [inst_3 : Ring A] [inst_4 : Algebra K A] (velocity m : A)\n  (N : OneForm →ₗ[K] A),\n  (∀ (α : OneForm), ⁅N α, m⁆ = 0) → ConservationLaw.localizationCorrectionCurrentFlux velocity m N = 0",
+    "statement": "∀ {K : Type u_1} {OneForm : Type u_3} [inst : Field K] [inst_1 : NeZero 2] [inst_2 : AddCommMonoid OneForm]\n  [inst_3 : _root_.Module K OneForm] {A : Type u_4} [inst_4 : Ring A] [inst_5 : Algebra K A] (velocity m : A)\n  (N : OneForm →ₗ[K] A),\n  (∀ (α : OneForm), ⁅N α, m⁆ = 0) → ConservationLaw.localizationCorrectionCurrentFlux velocity m N = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29887,11 +29912,19 @@
     "module": "LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",
     "hypotheses": [
       {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra.1119433169._hygCtx._hyg.8",
+        "index": 3,
+        "implicit": true
+      },
+      {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcomm",
-        "index": 11,
+        "index": 12,
         "implicit": false
       }
     ],
@@ -29928,7 +29961,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} {OneForm : Type u_3} [inst : Field K] [inst_1 : AddCommMonoid OneForm]\n  [inst_2 : _root_.Module K OneForm] {A : Type u_4} [inst_3 : Ring A] [inst_4 : Algebra K A] (velocity : A)\n  (N : OneForm →ₗ[K] A) (q : K), ConservationLaw.localizationCorrectionCurrentFlux velocity (q • 1) N = 0",
+    "statement": "∀ {K : Type u_1} {OneForm : Type u_3} [inst : Field K] [inst_1 : NeZero 2] [inst_2 : AddCommMonoid OneForm]\n  [inst_3 : _root_.Module K OneForm] {A : Type u_4} [inst_4 : Ring A] [inst_5 : Algebra K A] (velocity : A)\n  (N : OneForm →ₗ[K] A) (q : K), ConservationLaw.localizationCorrectionCurrentFlux velocity (q • 1) N = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29948,7 +29981,16 @@
     "projectAxioms": [],
     "name": "ConservationLaw.localizationCorrectionCurrentFlux_smul_one",
     "module": "LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra.2600219477._hygCtx._hyg.8",
+        "index": 3,
+        "implicit": true
+      }
+    ],
     "externalAxioms": [],
     "docString": "Scalar multiples of the algebra unit have no localization correction.",
     "directWrapperTargetModule": null,
@@ -29980,7 +30022,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {K : Type u_1} {Test : Type u_2} [inst : Field K] [inst_1 : AddCommMonoid Test] [inst_2 : _root_.Module K Test]\n  {A : Type u_4} [inst_3 : Ring A] [inst_4 : Algebra K A] (M : Test →ₗ[K] A) (m : A) (f : Test),\n  ((ConservationLaw.localizedQuantityFunctional M) m) f = (LinearMap.symmetrizedProduct (M f)) m",
+    "statement": "∀ {K : Type u_1} {Test : Type u_2} [inst : Field K] [inst_1 : NeZero 2] [inst_2 : AddCommMonoid Test]\n  [inst_3 : _root_.Module K Test] {A : Type u_4} [inst_4 : Ring A] [inst_5 : Algebra K A] (M : Test →ₗ[K] A) (m : A)\n  (f : Test), ((ConservationLaw.localizedQuantityFunctional M) m) f = (LinearMap.symmetrizedProduct (M f)) m",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -30000,7 +30042,16 @@
     "projectAxioms": [],
     "name": "ConservationLaw.localizedQuantityFunctional_apply",
     "module": "LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra.1011464673._hygCtx._hyg.8",
+        "index": 3,
+        "implicit": true
+      }
+    ],
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -30025,7 +30076,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} {Test : Type u_2} {OneForm : Type u_3} [inst : Field K] [inst_1 : AddCommMonoid Test]\n  [inst_2 : _root_.Module K Test] [inst_3 : AddCommMonoid OneForm] [inst_4 : _root_.Module K OneForm] {A : Type u_4}\n  [inst_5 : Ring A] [inst_6 : Algebra K A] (L : Test →ₗ[K] A) (m velocity : A) (d : Test →ₗ[K] OneForm)\n  (N : OneForm →ₗ[K] A),\n  L = (ConservationLaw.localizedQuantityFunctional N) velocity ∘ₗ d →\n    (∀ (α : OneForm), ⁅N α, m⁆ = 0) →\n      (ConservationLaw.localizedQuantityFunctional L) m = ConservationLaw.symmetrizedCurrentFlux velocity m N ∘ₗ d",
+    "statement": "∀ {K : Type u_1} {Test : Type u_2} {OneForm : Type u_3} [inst : Field K] [inst_1 : NeZero 2]\n  [inst_2 : AddCommMonoid Test] [inst_3 : _root_.Module K Test] [inst_4 : AddCommMonoid OneForm]\n  [inst_5 : _root_.Module K OneForm] {A : Type u_4} [inst_6 : Ring A] [inst_7 : Algebra K A] (L : Test →ₗ[K] A)\n  (m velocity : A) (d : Test →ₗ[K] OneForm) (N : OneForm →ₗ[K] A),\n  L = (ConservationLaw.localizedQuantityFunctional N) velocity ∘ₗ d →\n    (∀ (α : OneForm), ⁅N α, m⁆ = 0) →\n      (ConservationLaw.localizedQuantityFunctional L) m = ConservationLaw.symmetrizedCurrentFlux velocity m N ∘ₗ d",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30048,11 +30099,19 @@
     "module": "LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",
     "hypotheses": [
       {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra.1059303404._hygCtx._hyg.8",
+        "index": 4,
+        "implicit": true
+      },
+      {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hvelocity",
-        "index": 16,
+        "index": 17,
         "implicit": false
       },
       {
@@ -30060,7 +30119,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcomm",
-        "index": 17,
+        "index": 18,
         "implicit": false
       }
     ],
@@ -30166,7 +30225,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} {Test : Type u_2} {OneForm : Type u_3} [inst : Field K] [inst_1 : AddCommMonoid Test]\n  [inst_2 : _root_.Module K Test] [inst_3 : AddCommMonoid OneForm] [inst_4 : _root_.Module K OneForm] {A : Type u_4}\n  [inst_5 : Ring A] [inst_6 : Algebra K A] (L : Test →ₗ[K] A) (m velocity : A) (d : Test →ₗ[K] OneForm)\n  (N : OneForm →ₗ[K] A),\n  L = (ConservationLaw.localizedQuantityFunctional N) velocity ∘ₗ d →\n    (ConservationLaw.localizedQuantityFunctional L) m = ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N ∘ₗ d",
+    "statement": "∀ {K : Type u_1} {Test : Type u_2} {OneForm : Type u_3} [inst : Field K] [inst_1 : NeZero 2]\n  [inst_2 : AddCommMonoid Test] [inst_3 : _root_.Module K Test] [inst_4 : AddCommMonoid OneForm]\n  [inst_5 : _root_.Module K OneForm] {A : Type u_4} [inst_6 : Ring A] [inst_7 : Algebra K A] (L : Test →ₗ[K] A)\n  (m velocity : A) (d : Test →ₗ[K] OneForm) (N : OneForm →ₗ[K] A),\n  L = (ConservationLaw.localizedQuantityFunctional N) velocity ∘ₗ d →\n    (ConservationLaw.localizedQuantityFunctional L) m = ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N ∘ₗ d",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -30185,11 +30244,19 @@
     "module": "LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",
     "hypotheses": [
       {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra.3021750447._hygCtx._hyg.8",
+        "index": 4,
+        "implicit": true
+      },
+      {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hvelocity",
-        "index": 16,
+        "index": 17,
         "implicit": false
       }
     ],
@@ -30223,7 +30290,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} {OneForm : Type u_3} [inst : Field K] [inst_1 : AddCommMonoid OneForm]\n  [inst_2 : _root_.Module K OneForm] {A : Type u_4} [inst_3 : Ring A] [inst_4 : Algebra K A] (velocity m : A)\n  (N : OneForm →ₗ[K] A),\n  ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N =\n    ConservationLaw.symmetrizedCurrentFlux velocity m N + ConservationLaw.localizationCorrectionCurrentFlux velocity m N",
+    "statement": "∀ {K : Type u_1} {OneForm : Type u_3} [inst : Field K] [inst_1 : NeZero 2] [inst_2 : AddCommMonoid OneForm]\n  [inst_3 : _root_.Module K OneForm] {A : Type u_4} [inst_4 : Ring A] [inst_5 : Algebra K A] (velocity m : A)\n  (N : OneForm →ₗ[K] A),\n  ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N =\n    ConservationLaw.symmetrizedCurrentFlux velocity m N + ConservationLaw.localizationCorrectionCurrentFlux velocity m N",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -30240,7 +30307,16 @@
     "projectAxioms": [],
     "name": "ConservationLaw.nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction",
     "module": "LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra.3025870555._hygCtx._hyg.8",
+        "index": 3,
+        "implicit": true
+      }
+    ],
     "externalAxioms": [],
     "docString": "The nested flux is exactly the symmetrized flux plus localization correction.",
     "directWrapperTargetModule": null,
@@ -64496,7 +64572,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : Field K] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra K A] (h a b : A),\n  ⁅h, (LinearMap.symmetrizedProduct a) b⁆ =\n    (LinearMap.symmetrizedProduct ⁅h, a⁆) b + (LinearMap.symmetrizedProduct a) ⁅h, b⁆",
+    "statement": "∀ {K : Type u_1} [inst : Field K] [inst_1 : NeZero 2] {A : Type u_2} [inst_2 : Ring A] [inst_3 : Algebra K A]\n  (h a b : A),\n  ⁅h, (LinearMap.symmetrizedProduct a) b⁆ =\n    (LinearMap.symmetrizedProduct ⁅h, a⁆) b + (LinearMap.symmetrizedProduct a) ⁅h, b⁆",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -64517,7 +64593,16 @@
     "projectAxioms": [],
     "name": "LinearMap.lie_symmetrizedProduct",
     "module": "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Algebra.SymmetrizedProduct.778544493._hygCtx._hyg.6",
+        "index": 2,
+        "implicit": true
+      }
+    ],
     "externalAxioms": [],
     "docString": "The commutator is a derivation of the symmetric product.",
     "directWrapperTargetModule": null,
@@ -65558,7 +65643,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : Field K] {W : Type u_2} [inst_1 : AddCommGroup W] [inst_2 : _root_.Module K W]\n  (A B : W →ₗ[K] W) (v : W), ((LinearMap.symmetrizedProduct A) B) v = (1 / 2) • (A (B v) + B (A v))",
+    "statement": "∀ {K : Type u_1} [inst : Field K] [inst_1 : NeZero 2] {W : Type u_2} [inst_2 : AddCommGroup W]\n  [inst_3 : _root_.Module K W] (A B : W →ₗ[K] W) (v : W),\n  ((LinearMap.symmetrizedProduct A) B) v = (1 / 2) • (A (B v) + B (A v))",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -65578,7 +65663,16 @@
     "projectAxioms": [],
     "name": "LinearMap.symmetrizedProduct_apply",
     "module": "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Algebra.SymmetrizedProduct.4239975791._hygCtx._hyg.6",
+        "index": 2,
+        "implicit": true
+      }
+    ],
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -65607,7 +65701,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : Field K] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra K A] (a b c : A),\n  (LinearMap.symmetrizedProduct ((LinearMap.symmetrizedProduct a) b)) c -\n      (LinearMap.symmetrizedProduct a) ((LinearMap.symmetrizedProduct b) c) =\n    (1 / 4) • ⁅b, ⁅a, c⁆⁆",
+    "statement": "∀ {K : Type u_1} [inst : Field K] [inst_1 : NeZero 2] {A : Type u_2} [inst_2 : Ring A] [inst_3 : Algebra K A]\n  (a b c : A),\n  (LinearMap.symmetrizedProduct ((LinearMap.symmetrizedProduct a) b)) c -\n      (LinearMap.symmetrizedProduct a) ((LinearMap.symmetrizedProduct b) c) =\n    (1 / 4) • ⁅b, ⁅a, c⁆⁆",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -65628,7 +65722,16 @@
     "projectAxioms": [],
     "name": "LinearMap.symmetrizedProduct_associator",
     "module": "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Algebra.SymmetrizedProduct.2285391504._hygCtx._hyg.6",
+        "index": 2,
+        "implicit": true
+      }
+    ],
     "externalAxioms": [],
     "docString": "The associator of the symmetric product is a double commutator,\nwith the ordinary associative-ring bracket `[a,b] = ab - ba`.",
     "directWrapperTargetModule": null,
@@ -65658,7 +65761,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : Field K] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra K A] (a b : A),\n  (LinearMap.symmetrizedProduct a) b = (LinearMap.symmetrizedProduct b) a",
+    "statement": "∀ {K : Type u_1} [inst : Field K] [inst_1 : NeZero 2] {A : Type u_2} [inst_2 : Ring A] [inst_3 : Algebra K A] (a b : A),\n  (LinearMap.symmetrizedProduct a) b = (LinearMap.symmetrizedProduct b) a",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -65675,7 +65778,16 @@
     "projectAxioms": [],
     "name": "LinearMap.symmetrizedProduct_comm",
     "module": "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Algebra.SymmetrizedProduct.1877729592._hygCtx._hyg.6",
+        "index": 2,
+        "implicit": true
+      }
+    ],
     "externalAxioms": [],
     "docString": "Symmetric multiplication is commutative.",
     "directWrapperTargetModule": null,
@@ -65708,7 +65820,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : Field K] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra K A] (a b : A),\n  (LinearMap.symmetrizedProduct a) b = (1 / 2) • (a * b + b * a)",
+    "statement": "∀ {K : Type u_1} [inst : Field K] [inst_1 : NeZero 2] {A : Type u_2} [inst_2 : Ring A] [inst_3 : Algebra K A] (a b : A),\n  (LinearMap.symmetrizedProduct a) b = (1 / 2) • (a * b + b * a)",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -65725,7 +65837,16 @@
     "projectAxioms": [],
     "name": "LinearMap.symmetrizedProduct_eq",
     "module": "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Algebra.SymmetrizedProduct.2351659389._hygCtx._hyg.6",
+        "index": 2,
+        "implicit": true
+      }
+    ],
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -65756,7 +65877,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : Field K] [NeZero 2] {A : Type u_2} [inst_2 : Ring A] [inst_3 : Algebra K A] (a b : A),\n  Commute a b → (LinearMap.symmetrizedProduct a) b = a * b",
+    "statement": "∀ {K : Type u_1} [inst : Field K] [inst_1 : NeZero 2] {A : Type u_2} [inst_2 : Ring A] [inst_3 : Algebra K A] (a b : A),\n  Commute a b → (LinearMap.symmetrizedProduct a) b = a * b",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -65775,7 +65896,7 @@
     "module": "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
     "hypotheses": [
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "inst._@.LeanCondensedMatter.Math.Algebra.SymmetrizedProduct.289134675._hygCtx._hyg.6",
@@ -65823,7 +65944,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : Field K] [NeZero 2] {A : Type u_2} [inst_2 : Ring A] [inst_3 : Algebra K A] (a b : A),\n  (LinearMap.symmetrizedProduct a) b = a * b - (1 / 2) • ⁅a, b⁆",
+    "statement": "∀ {K : Type u_1} [inst : Field K] [inst_1 : NeZero 2] {A : Type u_2} [inst_2 : Ring A] [inst_3 : Algebra K A] (a b : A),\n  (LinearMap.symmetrizedProduct a) b = a * b - (1 / 2) • ⁅a, b⁆",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -65844,7 +65965,7 @@
     "module": "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
     "hypotheses": [
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "inst._@.LeanCondensedMatter.Math.Algebra.SymmetrizedProduct.2326138478._hygCtx._hyg.6",
@@ -65882,7 +66003,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : Field K] [NeZero 2] {A : Type u_2} [inst_2 : Ring A] [inst_3 : Algebra K A] (a : A),\n  (LinearMap.symmetrizedProduct a) 1 = a",
+    "statement": "∀ {K : Type u_1} [inst : Field K] [inst_1 : NeZero 2] {A : Type u_2} [inst_2 : Ring A] [inst_3 : Algebra K A] (a : A),\n  (LinearMap.symmetrizedProduct a) 1 = a",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -65901,7 +66022,7 @@
     "module": "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
     "hypotheses": [
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "inst._@.LeanCondensedMatter.Math.Algebra.SymmetrizedProduct.1286219594._hygCtx._hyg.6",
@@ -66717,8 +66838,8 @@
       "LinearPMap.norm_boundedEvolution_apply_sub_le",
       "LinearPMap.norm_boundedEvolution_sub_le_of_commute",
       "LinearPMap.resolvent_eq_integral_boundedEvolution",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_norm",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.exists_resolventEvolutionStrongLimit",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_norm"
     ],
     "dependencies": [
       "LinearPMap.boundedEvolution_mem_unitary"
@@ -66729,8 +66850,8 @@
       "LinearPMap.norm_boundedEvolution_apply_sub_le",
       "LinearPMap.norm_boundedEvolution_sub_le_of_commute",
       "LinearPMap.resolvent_eq_integral_boundedEvolution",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_norm",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.exists_resolventEvolutionStrongLimit",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_norm"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -67297,11 +67418,11 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.exists_resolventEvolutionStrongLimit",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_resolventApproximationEvolutionAtScale_apply_sub_le_domain",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_stoneEvolution_sub_resolventApproximationEvolution_le",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_domain_cauchySeq",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_norm",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_norm"
     ],
     "dependencies": [
       "LinearPMap.nonrealResolvent_adjoint",
@@ -67312,11 +67433,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.exists_resolventEvolutionStrongLimit",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_resolventApproximationEvolutionAtScale_apply_sub_le_domain",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_stoneEvolution_sub_resolventApproximationEvolution_le",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_domain_cauchySeq",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_norm",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_norm"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -80287,7 +80408,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Matrix.map_mulVec_inv_one_sub_of_map_eq_zero",
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.norm_resummedFreeLadder_sub_dressedSource_le_column_gaps",
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroadeningBoundary_disorder_zero"
@@ -80296,12 +80416,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Matrix.map_mulVec_inv_one_sub_of_map_eq_zero",
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.norm_resummedFreeLadder_sub_dressedSource_le_column_gaps",
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroadeningBoundary_disorder_zero"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -80459,64 +80578,6 @@
       "QuantumTheory.angularMomentum_commutator"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {n : Type u_1} [inst : Fintype n] [inst_1 : DecidableEq n] {R : Type u_2} {V : Type u_3} [inst_2 : CommRing R]\n  [inst_3 : AddCommGroup V] [inst_4 : _root_.Module R V] (M : Matrix n n R) (b : n → R) (p : (n → R) →ₗ[R] V),\n  p b = 0 → p (M.mulVec ((1 - M)⁻¹.mulVec b)) = p ((1 - M)⁻¹.mulVec b)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Matrix.map_mulVec_inv_one_sub_of_map_eq_zero",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.MatrixInverse",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hp",
-        "index": 11,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Observations annihilating the source agree before and after the action,\nincluding at singular shifts where the totalized inverse is zero.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Matrix.inv_one_sub_mulVec_eq_add"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -83613,7 +83674,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {N : ℕ} (J a : ℝ),\n  a ≠ 0 →\n    ∀ (q : ZMod N),\n      Models.Heisenberg.dispersion J a (Models.Heisenberg.wavevector a q) = ZMod.cyclicLaplacianEigenvalue J q",
+    "statement": "∀ {N : ℕ} [inst : NeZero N] (J a : ℝ) (ha : a ≠ 0) (q : ZMod N),\n  Models.Heisenberg.dispersion J a (Models.Heisenberg.wavevector a ha q) = ZMod.cyclicLaplacianEigenvalue J q",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -83636,11 +83697,19 @@
     "module": "LeanCondensedMatter.Models.Heisenberg.SpinWaveSpectrum",
     "hypotheses": [
       {
-        "usedByType": false,
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Models.Heisenberg.SpinWaveSpectrum.3217235848._hygCtx._hyg.5",
+        "index": 1,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "ha",
-        "index": 3,
+        "index": 4,
         "implicit": false
       }
     ],
@@ -94065,7 +94134,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {R : Type u_1} [inst : Field R] [CharZero R] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 → ∀ (m n : ℕ), Polynomial.eval (↑n) (Z.replicaCoeffPolynomial m) = (Z ^ n).egfCoeff m",
+    "statement": "∀ {R : Type u_1} [inst : Field R] [inst_1 : CharZero R] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 → ∀ (m n : ℕ), Polynomial.eval (↑n) (Z.replicaCoeffPolynomial m) = (Z ^ n).egfCoeff m",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -94087,7 +94156,7 @@
     "module": "LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica",
     "hypotheses": [
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "inst._@.LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica.3121865216._hygCtx._hyg.6",
@@ -121627,7 +121696,7 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "retainedReaudit"
@@ -121649,8 +121718,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Models.KronigPenney.effectiveMass"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145408,7 +145479,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {K : Type u_1} [inst : Fintype K] [inst_1 : DecidableEq K] [inst_2 : AddCommGroup K]\n  (X R Y : K → Matrix (Fin 2) (Fin 2) ℂ),\n  (∀ (k : K), (X k).IsHermitian) →\n    (∀ (k : K), (Y k).IsHermitian) →\n      ∀ (lift : AddChar K ℂ → Fin 2 → ℝ),\n        Function.Injective lift →\n          (∀ (s : AddChar K ℂ), lift (-s) = -lift s) →\n            ∀ (a v m μ η g hbar pMax : ℝ),\n              a ≠ 0 →\n                have A := fun k => (R k).conjTranspose;\n                have J :=\n                  ![FiniteFourier.inverseFourierCoeff fun k => A k * X k * R k,\n                    FiniteFourier.inverseFourierCoeff fun k => R k * Y k * A k];\n                have phys := fun F r => (↑a)⁻¹ • F (Function.invFun lift r);\n                have out := fun d s =>\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel d v m μ η g\n                      hbar pMax (lift s) +\n                    QuantumTheory.Models.MassiveDirac.finiteSiteGaussianCrossedBlockDefect d v m μ η g hbar pMax\n                      (phys (FiniteFourier.inverseFourierCoeff R)) (phys (FiniteFourier.inverseFourierCoeff A))\n                      (fun i => phys (J i)) (lift s);\n                ↑(g / a) ^ 2 / ↑(↑(Fintype.card (AddChar K ℂ)) * a) *\n                    QuantumTheory.Models.MassiveDirac.quarticFourierCrossingInterior✝ X R Y =\n                  ↑g ^ 2 * ∑ s, ↑a * ∑ d, out d s",
+    "statement": "∀ {K : Type u_1} [inst : Fintype K] [inst_1 : DecidableEq K] [inst_2 : AddCommGroup K]\n  (X R Y : K → Matrix (Fin 2) (Fin 2) ℂ),\n  (∀ (k : K), (X k).IsHermitian) →\n    (∀ (k : K), (Y k).IsHermitian) →\n      ∀ (lift : AddChar K ℂ → Fin 2 → ℝ),\n        Function.Injective lift →\n          (∀ (s : AddChar K ℂ), lift (-s) = -lift s) →\n            ∀ (a v m μ η g hbar pMax : ℝ),\n              a ≠ 0 →\n                have A := fun k => (R k).conjTranspose;\n                have J :=\n                  ![FiniteFourier.inverseFourierCoeff fun k => A k * X k * R k,\n                    FiniteFourier.inverseFourierCoeff fun k => R k * Y k * A k];\n                have phys := fun F r => (↑a)⁻¹ • Function.extend lift F 0 r;\n                have out := fun d s =>\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel d v m μ η g\n                      hbar pMax (lift s) +\n                    QuantumTheory.Models.MassiveDirac.finiteSiteGaussianCrossedBlockDefect d v m μ η g hbar pMax\n                      (phys (FiniteFourier.inverseFourierCoeff R)) (phys (FiniteFourier.inverseFourierCoeff A))\n                      (fun i => phys (J i)) (lift s);\n                ↑(g / a) ^ 2 / ↑(↑(Fintype.card (AddChar K ℂ)) * a) *\n                    QuantumTheory.Models.MassiveDirac.quarticFourierCrossingInterior✝ X R Y =\n                  ↑g ^ 2 * ∑ s, ↑a * ∑ d, out d s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145472,7 +145543,7 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "Per-area opposite-site fourth-order contraction with the two endpoint words\nsubtracted explicitly. The finite kernels are computed from the supplied\nmomentum matrices, not assumed equal to the continuum kernels. The lift assigns\nodd, injective physical coordinates to separations (e.g. centered representatives\non an odd square torus scaled by the lattice spacing). No approximation of an\nintegral or claim about the unmixed words is used. The model's Pauli vertices are\ndimensionless; the charge-current and Bastin prefactors remain downstream.",
+    "docString": "Per-area opposite-site fourth-order contraction with the two endpoint words\nsubtracted explicitly. The finite kernels are computed from the supplied\nmomentum matrices, not assumed equal to the continuum kernels. The lift assigns\nodd, injective physical coordinates to separations (e.g. centered representatives\non an odd square torus scaled by the lattice spacing). The zero extension is\nevaluated only at lifted sites and their negatives. No approximation of an\nintegral or claim about the unmixed words is used. The model's Pauli vertices are\ndimensionless; the charge-current and Bastin prefactors remain downstream.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -146983,7 +147054,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (v m E hbar pMax : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      0 ≤ pMax →\n        |m| < E →\n          E ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2 →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            have J := fun η W =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock\n                1 v m E η W hbar pMax 0;\n            have δ := fun W =>\n              l.limUnder fun η =>\n                InternalSpace.pauliVectorCoefficient (-Matrix.transpose (J η W) - J η W) InternalSpace.PauliAxis.x;\n            have κ :=\n              ↑(QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient\n                  m E);\n            have B :=\n              ↑(Real.pi * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar * E * m /\n                  (v ^ 2 * (E ^ 2 + m ^ 2)));\n            Filter.Tendsto δ l (nhds (-2 * (1 - κ)⁻¹ * B)) ∧ Filter.Tendsto (fun W => ↑W * δ W) l (nhds 0)",
+    "statement": "∀ (v m E hbar pMax : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      0 ≤ pMax →\n        |m| < E →\n          E ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2 →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            have J := fun η W =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock\n                1 v m E η W hbar pMax 0;\n            have κ :=\n              ↑(QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient\n                  m E);\n            have B :=\n              ↑(Real.pi * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar * E * m /\n                  (v ^ 2 * (E ^ 2 + m ^ 2)));\n            ∃ δ,\n              (∀ᶠ (W : ℝ) in l,\n                  Filter.Tendsto\n                    (fun η =>\n                      InternalSpace.pauliVectorCoefficient (-Matrix.transpose (J η W) - J η W)\n                        InternalSpace.PauliAxis.x)\n                    l (nhds (δ W))) ∧\n                Filter.Tendsto δ l (nhds (-2 * (1 - κ)⁻¹ * B)) ∧ Filter.Tendsto (fun W => ↑W * δ W) l (nhds 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147056,7 +147127,8 @@
       "QuantumTheory.Models.MassiveDirac.disorder_mul_gaussianCrossed_transverseCurrent_origin",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one"
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.metallicScale_ne_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -157346,7 +157418,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (Vx Vy : QuantumTheory.Models.MassiveDirac.Matrix2)\n  (v m μ η g ℏ P rMax : ℝ),\n  η ≠ 0 →\n    0 ≤ g →\n      0 < ℏ →\n        0 ≤ P →\n          0 ≤ rMax →\n            have G := fun s =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m μ η g ℏ P;\n            have T :=\n              QuantumTheory.Transport.gaussianCrossedTraceKernel d (G QuantumTheory.Transport.SpectralSide.retarded)\n                (G QuantumTheory.Transport.SpectralSide.advanced) fun axis =>\n                QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex\n                  (if axis = 0 then QuantumTheory.Transport.SpectralSide.advanced\n                  else QuantumTheory.Transport.SpectralSide.retarded)\n                  (if axis = 0 then Vx else Vy) v m μ η g ℏ P;\n            Filter.Tendsto\n              (fun M =>\n                Filter.atTop.limUnder\n                  (QuantumTheory.Models.MassiveDirac.finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax\n                    M))\n              Filter.atTop\n              (nhds\n                (↑(g ^ 2) *\n                  ∫ (ρ : ℝ) in 0..rMax, ∫ (θ : ℝ) in 0..2 * Real.pi, ↑ρ * T (PolarRadialKernels.polarPoint2D ρ θ)))",
+    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (Vx Vy : QuantumTheory.Models.MassiveDirac.Matrix2)\n  (v m μ η g ℏ P rMax : ℝ),\n  η ≠ 0 →\n    0 ≤ g →\n      0 < ℏ →\n        0 ≤ P →\n          0 ≤ rMax →\n            have G := fun s =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m μ η g ℏ P;\n            have T :=\n              QuantumTheory.Transport.gaussianCrossedTraceKernel d (G QuantumTheory.Transport.SpectralSide.retarded)\n                (G QuantumTheory.Transport.SpectralSide.advanced) fun axis =>\n                QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex\n                  (if axis = 0 then QuantumTheory.Transport.SpectralSide.advanced\n                  else QuantumTheory.Transport.SpectralSide.retarded)\n                  (if axis = 0 then Vx else Vy) v m μ η g ℏ P;\n            ∃ S,\n              (∀ᶠ (M : ℕ) in Filter.atTop,\n                  Filter.Tendsto\n                    (QuantumTheory.Models.MassiveDirac.finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax\n                      M)\n                    Filter.atTop (nhds (S M))) ∧\n                Filter.Tendsto S Filter.atTop\n                  (nhds\n                    (↑(g ^ 2) *\n                      ∫ (ρ : ℝ) in 0..rMax, ∫ (θ : ℝ) in 0..2 * Real.pi, ↑ρ * T (PolarRadialKernels.polarPoint2D ρ θ)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -157407,7 +157479,7 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "Sequential torus-to-continuum limit of the mixed crossed traces at fixed nonzero\nbroadening, fixed momentum cutoff and fixed physical displacement radius. The measured vertex\nis A X R, the source R Y A; the second limit refines displacement *after* the first momentum\nlimit. Neither an unbounded-displacement nor a weak-disorder/DC limit is asserted.",
+    "docString": "Sequential torus-to-continuum limit of the mixed crossed traces at fixed nonzero\nbroadening, fixed momentum cutoff and fixed physical displacement radius. The measured vertex\nis A X R, the source R Y A; the second limit refines displacement *after* the first momentum\nlimit. Inner convergence holds for sufficiently fine outer grids.\nNeither an unbounded-displacement nor a weak-disorder/DC limit is asserted.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -204433,7 +204505,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [Nonempty ι] (E : ι → ℝ) (β : ℝ),\n  0 < β → (BddBelow (Set.range fun p => p.helmholtzFreeEnergy β) ↔ QuantumTheory.EigenbasisGibbsSummable E β)",
+    "statement": "∀ {ι : Type u_1} [Nonempty ι] (E : ι → ℝ) (β : ℝ) (hβ : 0 < β),\n  BddBelow (Set.range fun p => p.helmholtzFreeEnergy β ⋯) ↔ QuantumTheory.EigenbasisGibbsSummable E β",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -204463,7 +204535,7 @@
         "implicit": true
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hβ",
@@ -208071,7 +208143,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ι : Type u_1} [Nonempty ι] (E : ι → ℝ) (β : ℝ),\n  0 < β →\n    ((∃ m, IsLeast (Set.range fun p => p.helmholtzFreeEnergy β) m) ↔\n      QuantumTheory.EigenbasisGibbsSummable E β ∧ QuantumTheory.EigenbasisGibbsEnergyIntegrable E β)",
+    "statement": "∀ {ι : Type u_1} [Nonempty ι] (E : ι → ℝ) (β : ℝ) (hβ : 0 < β),\n  (∃ m, IsLeast (Set.range fun p => p.helmholtzFreeEnergy β ⋯) m) ↔\n    QuantumTheory.EigenbasisGibbsSummable E β ∧ QuantumTheory.EigenbasisGibbsEnergyIntegrable E β",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -208101,7 +208173,7 @@
         "implicit": true
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hβ",
@@ -208352,7 +208424,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Nonempty ι] (E : ι → ℝ) (β : ℝ),\n  0 < β →\n    ∀ (hsum : QuantumTheory.EigenbasisGibbsSummable E β) (hint : QuantumTheory.EigenbasisGibbsEnergyIntegrable E β),\n      (QuantumTheory.gibbsEquilibriumDistribution E β hsum hint).helmholtzFreeEnergy β =\n        -(1 / β) * Real.log (QuantumTheory.eigenbasisPartitionFunction E β)",
+    "statement": "∀ {ι : Type u_1} [inst : Nonempty ι] (E : ι → ℝ) (β : ℝ) (hβ : 0 < β) (hsum : QuantumTheory.EigenbasisGibbsSummable E β)\n  (hint : QuantumTheory.EigenbasisGibbsEnergyIntegrable E β),\n  (QuantumTheory.gibbsEquilibriumDistribution E β hsum hint).helmholtzFreeEnergy β ⋯ =\n    -(1 / β) * Real.log (QuantumTheory.eigenbasisPartitionFunction E β)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -208380,7 +208452,7 @@
         "implicit": true
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hβ",
@@ -209794,7 +209866,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ι : Type u_1} [inst : Nonempty ι] (E : ι → ℝ) (β : ℝ),\n  0 < β →\n    ∀ (hsum : QuantumTheory.EigenbasisGibbsSummable E β) (hint : QuantumTheory.EigenbasisGibbsEnergyIntegrable E β)\n      (p : QuantumTheory.GibbsVariationalDistribution E),\n      p.helmholtzFreeEnergy β = -(1 / β) * Real.log (QuantumTheory.eigenbasisPartitionFunction E β) ↔\n        p = QuantumTheory.gibbsEquilibriumDistribution E β hsum hint",
+    "statement": "∀ {ι : Type u_1} [inst : Nonempty ι] (E : ι → ℝ) (β : ℝ) (hβ : 0 < β) (hsum : QuantumTheory.EigenbasisGibbsSummable E β)\n  (hint : QuantumTheory.EigenbasisGibbsEnergyIntegrable E β) (p : QuantumTheory.GibbsVariationalDistribution E),\n  p.helmholtzFreeEnergy β ⋯ = -(1 / β) * Real.log (QuantumTheory.eigenbasisPartitionFunction E β) ↔\n    p = QuantumTheory.gibbsEquilibriumDistribution E β hsum hint",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -209824,7 +209896,7 @@
         "implicit": true
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hβ",
@@ -209876,7 +209948,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [Nonempty ι] (E : ι → ℝ) (β : ℝ),\n  0 < β →\n    QuantumTheory.EigenbasisGibbsSummable E β →\n      ∀ (p : QuantumTheory.GibbsVariationalDistribution E),\n        p.helmholtzFreeEnergy β = -(1 / β) * Real.log (QuantumTheory.eigenbasisPartitionFunction E β) ↔\n          ∀ (i : ι), p.probability i = QuantumTheory.eigenbasisGibbsProbability E β i",
+    "statement": "∀ {ι : Type u_1} [Nonempty ι] (E : ι → ℝ) (β : ℝ) (hβ : 0 < β),\n  QuantumTheory.EigenbasisGibbsSummable E β →\n    ∀ (p : QuantumTheory.GibbsVariationalDistribution E),\n      p.helmholtzFreeEnergy β ⋯ = -(1 / β) * Real.log (QuantumTheory.eigenbasisPartitionFunction E β) ↔\n        ∀ (i : ι), p.probability i = QuantumTheory.eigenbasisGibbsProbability E β i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -209904,7 +209976,7 @@
         "implicit": true
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hβ",
@@ -209959,7 +210031,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [Nonempty ι] (E : ι → ℝ) (β : ℝ),\n  0 < β →\n    QuantumTheory.EigenbasisGibbsSummable E β →\n      ∀ (p : QuantumTheory.GibbsVariationalDistribution E),\n        -(1 / β) * Real.log (QuantumTheory.eigenbasisPartitionFunction E β) ≤ p.helmholtzFreeEnergy β",
+    "statement": "∀ {ι : Type u_1} [Nonempty ι] (E : ι → ℝ) (β : ℝ) (hβ : 0 < β),\n  QuantumTheory.EigenbasisGibbsSummable E β →\n    ∀ (p : QuantumTheory.GibbsVariationalDistribution E),\n      -(1 / β) * Real.log (QuantumTheory.eigenbasisPartitionFunction E β) ≤ p.helmholtzFreeEnergy β ⋯",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -209990,7 +210062,7 @@
         "implicit": true
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hβ",
@@ -211470,7 +211542,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [Nonempty ι] (E : ι → ℝ) (β : ℝ),\n  0 < β →\n    QuantumTheory.EigenbasisGibbsSummable E β →\n      IsGLB (Set.range fun p => p.helmholtzFreeEnergy β)\n        (-(1 / β) * Real.log (QuantumTheory.eigenbasisPartitionFunction E β))",
+    "statement": "∀ {ι : Type u_1} [Nonempty ι] (E : ι → ℝ) (β : ℝ) (hβ : 0 < β),\n  QuantumTheory.EigenbasisGibbsSummable E β →\n    IsGLB (Set.range fun p => p.helmholtzFreeEnergy β ⋯)\n      (-(1 / β) * Real.log (QuantumTheory.eigenbasisPartitionFunction E β))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -211498,7 +211570,7 @@
         "implicit": true
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hβ",
@@ -274710,7 +274782,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {N : ℕ} (w : ℝ), 0 ≤ w → ∀ (q : ZMod N), 0 ≤ ZMod.cyclicLaplacianEigenvalue w q",
+    "statement": "∀ {N : ℕ} [inst : NeZero N] (w : ℝ), 0 ≤ w → ∀ (q : ZMod N), 0 ≤ ZMod.cyclicLaplacianEigenvalue w q",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -274733,11 +274805,19 @@
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
     "hypotheses": [
       {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic.1862779229._hygCtx._hyg.5",
+        "index": 1,
+        "implicit": true
+      },
+      {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hw",
-        "index": 2,
+        "index": 3,
         "implicit": false
       }
     ],
@@ -274766,7 +274846,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {N : ℕ} [NeZero N] (w : ℝ), 0 < w → ∀ (q : ZMod N), q ≠ 0 → 0 < ZMod.cyclicLaplacianEigenvalue w q",
+    "statement": "∀ {N : ℕ} [inst : NeZero N] (w : ℝ), 0 < w → ∀ (q : ZMod N), q ≠ 0 → 0 < ZMod.cyclicLaplacianEigenvalue w q",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -274788,7 +274868,7 @@
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
     "hypotheses": [
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "inst._@.LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic.2204902924._hygCtx._hyg.5",
@@ -274839,7 +274919,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {N : ℕ} (w : ℝ), ZMod.cyclicLaplacianEigenvalue w 0 = 0",
+    "statement": "∀ {N : ℕ} [inst : NeZero N] (w : ℝ), ZMod.cyclicLaplacianEigenvalue w 0 = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -274860,7 +274940,16 @@
     "projectAxioms": [],
     "name": "ZMod.cyclicLaplacianEigenvalue_zero",
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic.1036641778._hygCtx._hyg.5",
+        "index": 1,
+        "implicit": true
+      }
+    ],
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -293660,15 +293749,86 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.exists_resolventEvolutionStrongLimit"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.exists_resolventEvolutionStrongLimit"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : H),\n  ∃ y, Filter.Tendsto (fun r => (LinearPMap.resolventApproximationEvolutionAtScale✝ A hA r t) x) Filter.atTop (nhds y)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.exists_resolventEvolutionStrongLimit",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.1670146313._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 5,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
+    ],
+    "dependencies": [
+      "LinearPMap.boundedEvolution_apply_norm",
+      "LinearPMap.boundedSelfAdjointApproximation_isSelfAdjoint",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.cauchySeq_apply_of_isometry_of_dense",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_domain_cauchySeq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventEvolutionStrongLimit",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -294125,7 +294285,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.exists_resolventEvolutionStrongLimit"
     ],
     "dependencies": [
       "LinearPMap.boundedSelfAdjointApproximation_commute",
@@ -294136,7 +294296,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.exists_resolventEvolutionStrongLimit"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -294628,10 +294788,7 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_comp_apply"
     ],
     "dependencies": [
-      "LinearPMap.boundedEvolution_apply_norm",
-      "LinearPMap.boundedSelfAdjointApproximation_isSelfAdjoint",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.cauchySeq_apply_of_isometry_of_dense",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_domain_cauchySeq"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.exists_resolventEvolutionStrongLimit"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -294987,7 +295144,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {K : Type u_2} [inst : Field K] (p : ↥(MvPolynomial.harmonicHomogeneous (Fin 3) K 2)),\n  MvPolynomial.halfHessian✝ ↑p ∈ Matrix.symmetricTraceFree K",
+    "statement": "∀ {K : Type u_2} [inst : Field K] [inst_1 : CharZero K] (p : ↥(MvPolynomial.harmonicHomogeneous (Fin 3) K 2)),\n  MvPolynomial.halfHessian✝ ↑p ∈ Matrix.symmetricTraceFree K",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -295008,7 +295165,16 @@
     "projectAxioms": [],
     "name": "_private.LeanCondensedMatter.Math.RingTheory.HarmonicQuadratic.0.MvPolynomial.halfHessian_mem",
     "module": "LeanCondensedMatter.Math.RingTheory.HarmonicQuadratic",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.RingTheory.HarmonicQuadratic.1346780973._hygCtx._hyg.10",
+        "index": 2,
+        "implicit": true
+      }
+    ],
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -295098,7 +295264,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {K : Type u_2} [inst : Field K] [CharZero K] {p : MvPolynomial (Fin 3) K},\n  p.IsHomogeneous 2 → MvPolynomial.quadraticPolynomial (MvPolynomial.halfHessian✝ p) = p",
+    "statement": "∀ {K : Type u_2} [inst : Field K] [inst_1 : CharZero K] {p : MvPolynomial (Fin 3) K},\n  p.IsHomogeneous 2 → MvPolynomial.quadraticPolynomial (MvPolynomial.halfHessian✝ p) = p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -295121,7 +295287,7 @@
     "module": "LeanCondensedMatter.Math.RingTheory.HarmonicQuadratic",
     "hypotheses": [
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "inst._@.LeanCondensedMatter.Math.RingTheory.HarmonicQuadratic.2198755447._hygCtx._hyg.10",
@@ -295164,7 +295330,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Ring A] [inst_2 : Algebra K A] (Q : A),\n  Q * Q = 1 → Q * (1 / 2) • (1 + Q) = (1 / 2) • (1 + Q)",
+    "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Ring A] [inst_2 : Algebra K A] [_h₂ : NeZero 2] (Q : A),\n  Q * Q = 1 → Q * (1 / 2) • (1 + Q) = (1 / 2) • (1 + Q)",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -295184,10 +295350,18 @@
     "hypotheses": [
       {
         "usedByType": false,
+        "usedByProof": false,
+        "physicalAnnotation": null,
+        "name": "_h₂",
+        "index": 5,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hQ",
-        "index": 6,
+        "index": 7,
         "implicit": false
       }
     ],
@@ -295287,7 +295461,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_2} [inst : Field R] [CharZero R] (Z : PowerSeries R) (n k : ℕ),\n  PowerSeries.partialBellCoeff✝ Z (n + 1) (k + 1) =\n    ∑ j ∈ Finset.range (n + 1), ↑(n.choose j) * Z.egfCoeff (j + 1) * PowerSeries.partialBellCoeff✝ Z (n - j) k",
+    "statement": "∀ {R : Type u_2} [inst : Field R] [inst_1 : CharZero R] (Z : PowerSeries R) (n k : ℕ),\n  PowerSeries.partialBellCoeff✝ Z (n + 1) (k + 1) =\n    ∑ j ∈ Finset.range (n + 1), ↑(n.choose j) * Z.egfCoeff (j + 1) * PowerSeries.partialBellCoeff✝ Z (n - j) k",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -295309,7 +295483,7 @@
     "module": "LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica",
     "hypotheses": [
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "inst._@.LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica.997584294._hygCtx._hyg.10",
@@ -307330,6 +307504,73 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.norm_weightedFourier_current_le_shellMass"
     ],
     "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {v m E : ℝ}, v ≠ 0 → |m| < E → v ^ 2 * (E ^ 2 + m ^ 2) ≠ 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.metallicScale_ne_zero",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hv",
+        "index": 3,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hmetal",
+        "index": 4,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.gaussianCrossed_origin_signedOrientation_ordered_limit"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.gaussianCrossed_origin_signedOrientation_ordered_limit"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320531,7 +320772,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} (E : ι → ℝ) (β : ℝ),\n  0 < β →\n    ∀ {c : ℝ},\n      c ∈ lowerBounds (Set.range fun p => p.helmholtzFreeEnergy β) →\n        ∀ (s : Finset ι), ∑ i ∈ s, QuantumTheory.eigenbasisBoltzmannWeight E β i ≤ Real.exp (-β * c)",
+    "statement": "∀ {ι : Type u_1} (E : ι → ℝ) (β : ℝ) (hβ : 0 < β) {c : ℝ},\n  c ∈ lowerBounds (Set.range fun p => p.helmholtzFreeEnergy β ⋯) →\n    ∀ (s : Finset ι), ∑ i ∈ s, QuantumTheory.eigenbasisBoltzmannWeight E β i ≤ Real.exp (-β * c)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320551,7 +320792,7 @@
     "module": "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational",
     "hypotheses": [
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hβ",
