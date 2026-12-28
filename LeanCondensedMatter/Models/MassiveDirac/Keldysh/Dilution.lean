@@ -132,23 +132,35 @@ theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) (hq : D.charge ≠ 0)
     D.sheet 1 F = -I * D.sheet 0 F ∧ ∀ r, D.sheet r G = star (D.sheet r F) := by
   intro F G
   have hq₂ : D.charge ^ 2 ≠ 0 := pow_ne_zero _ hq
-  have hq₂' : ((D.charge ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hq₂
-  have hqC : (D.charge : ℂ) ^ 2 ≠ 0 := pow_ne_zero _ (Complex.ofReal_ne_zero.mpr hq)
   have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
+  let L := dimensionlessSheetConductivity D.charge D.hbar
   constructor
-  · simp [F, sheet, ConductivityTensor.dimensionlessPair, ConductivityTensor.longitudinal,
-      ConductivityTensor.hallComponent, dimensionlessSheetConductivity,
-      D.source_quarter μ h, D.responseIntegral_quarter μ]
-    ring
+  · have hh : (F 0 1 - F 1 0) / 2 = -I * F 0 0 := by
+      apply (div_eq_iff h₂).mpr
+      dsimp only [F]
+      rw [D.source_quarter μ h, D.responseIntegral_quarter μ]
+      ring
+    change (D.density : ℂ) * L ((F 0 1 - F 1 0) / 2) = -I * ((D.density : ℂ) * L (F 0 0))
+    rw [hh, mul_left_comm (-I)]
+    exact congrArg (fun z : ℂ => (D.density : ℂ) * z) (map_smul L (-I) (F 0 0))
   · have he : G = fun i j => star (F i j) := by
       funext i j
       dsimp only [F, G]
       rw [((h j).adjoint sol).1, D.responseIntegral_adjoint μ sol, star_mul, neg_mul_neg, mul_comm]
+    have hr (z : ℂ) : (D.density : ℂ) * L (star z) = star ((D.density : ℂ) * L z) := by
+      simp only [L, dimensionlessSheetConductivity, ContinuousLinearMap.smul_apply,
+        ContinuousLinearMap.id_apply, smul_eq_mul, star_mul,
+        show ∀ t : ℝ, star (t : ℂ) = t from by simp]
+      ring
     intro r
     rw [he]
-    fin_cases r <;>
-      simp [sheet, ConductivityTensor.dimensionlessPair, ConductivityTensor.longitudinal,
-        ConductivityTensor.hallComponent, dimensionlessSheetConductivity]
+    fin_cases r
+    · exact hr (F 0 0)
+    · change (D.density : ℂ) * L ((star (F 0 1) - star (F 1 0)) / 2) =
+        star ((D.density : ℂ) * L ((F 0 1 - F 1 0) / 2))
+      have hhalf := congrArg star (div_mul_cancel₀ (F 0 1 - F 1 0) h₂)
+      rw [star_mul, show star (2 : ℂ) = 2 by simp, mul_comm, star_sub] at hhalf
+      rw [(div_eq_iff h₂).mpr hhalf.symm, hr]
 
 private theorem dressed_mul {w k : ℂ} (b : ℂ) (hk : 1 - w * k ≠ 0) :
     dressed w b k * (1 - w * k) = w * b :=

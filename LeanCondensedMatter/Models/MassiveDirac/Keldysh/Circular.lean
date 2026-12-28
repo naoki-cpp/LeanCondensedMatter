@@ -313,12 +313,14 @@ private theorem star_green (x y : ℝ) (_hr : IsUnit (D.shift .retarded x y E))
 private theorem star_current (j : Fin 2) (x y : ℝ) :
     star (D.response.current j x y) = D.response.current j x y := by
   have hm : D.slice.toRashba.effectiveMass ≠ 0 := D.slice.effectiveMass_pos.ne'
-  have hm' : (D.slice.toRashba.effectiveMass : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hm
+  change star ((D.charge : ℂ) • RashbaExchange.velocityBoundedOperator D.slice.toRashba j x y) =
+    (D.charge : ℂ) • RashbaExchange.velocityBoundedOperator D.slice.toRashba j x y
   have hx : star pauliX = pauliX := (pauliBasis_isHermitian .x).isSelfAdjoint.star_eq
   have hy : star pauliY = pauliY := (pauliBasis_isHermitian .y).isSelfAdjoint.star_eq
   by_cases h : j = 0 <;>
-    simp [response, RashbaExchange.velocityBoundedOperator, RashbaExchange.velocityOperator,
-      h, ← map_star, hx, hy]
+    simp only [RashbaExchange.velocityBoundedOperator, RashbaExchange.velocityOperator,
+      h, ite_true, ite_false, ← map_star, star_smul, star_add, star_sub, star_one, hx, hy,
+      show ∀ a : ℝ, star (a : ℂ) = a from by simp]
 
 private theorem star_raising : star raising = lowering := by
   rw [raising, lowering, ← map_star]
