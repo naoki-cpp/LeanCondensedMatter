@@ -34,17 +34,21 @@ noncomputable def permutationConnectedCycleSeries
   PowerSeries.mk fun m =>
     if m = 0 then 0
     else
+      have hfac : (Nat.factorial m : R) ≠ 0 := by
+        exact_mod_cast Nat.factorial_ne_zero m
       (∑ x : Fin m → ι,
         singleCycleContribution ζ (fun a b : Fin m => K (x a) (x b)) Finset.univ) /
-          (Nat.factorial m : R)
+          (Units.mk0 (Nat.factorial m : R) hfac).val
 
-omit [CharZero R] in
 @[simp]
 theorem constantCoeff_permutationConnectedCycleSeries
     (ζ : R) (K : Matrix ι ι R) :
     PowerSeries.constantCoeff (permutationConnectedCycleSeries ζ K) = 0 := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff]
   simp [permutationConnectedCycleSeries]
+
+private theorem cast_order_ne_zero {m : ℕ} (hm : 0 < m) : (m : R) ≠ 0 :=
+  Nat.cast_ne_zero.mpr hm.ne'
 
 /-- Positive coefficients of the formal connected-cycle series are the universal cyclic trace
 coefficients `ζ^(m-1) tr(K^m) / m`. -/
@@ -55,13 +59,12 @@ theorem coeff_permutationConnectedCycleSeries_of_pos
   rw [permutationConnectedCycleSeries, PowerSeries.coeff_mk]
   rw [ite_eq_right (Nat.ne_of_gt hm)]
   rw [sum_singleCycleContribution_assignments_eq_factorial_mul_trace ζ K m hm]
+  simp only [Units.val_mk0]
+  apply (div_eq_div_iff (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m))
+    (cast_order_ne_zero hm)).2
   rw [← Nat.mul_factorial_pred (Nat.ne_of_gt hm)]
   push_cast
-  have hm0 : (m : R) ≠ 0 := by
-    exact_mod_cast Nat.ne_of_gt hm
-  have hfac0 : (Nat.factorial (m - 1) : R) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero (m - 1)
-  field_simp [hm0, hfac0]
+  ring
 
 
 variable [DecidableEq ι]

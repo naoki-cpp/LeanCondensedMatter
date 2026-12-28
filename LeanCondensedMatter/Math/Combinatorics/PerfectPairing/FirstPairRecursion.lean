@@ -50,7 +50,7 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
 
 /-- The number of positions strictly between `0` and its partner. -/
 def Pairing.interveningPositionCount {n : ℕ} (pairing : Pairing (n + 1)) : ℕ :=
-  (pairing.val 0).val - 1
+  (Finset.Ioo 0 (pairing.val 0)).card
 
 /-- Cut parity for the open interval between zero and its partner: every boundary pair
 crosses the first pair, and every internal pair contributes two endpoints. This is the
@@ -59,11 +59,9 @@ theorem Pairing.crossingsWithFirstPair_mod_two {n : ℕ} (pairing : Pairing (n +
     pairing.crossingsWithFirstPair % 2 = pairing.interveningPositionCount % 2 := by
   classical
   let I := Finset.Ioo 0 (pairing.val 0)
-  have hI : I.card = pairing.interveningPositionCount := by
-    simp [I, Fin.card_Ioo, Pairing.interveningPositionCount]
   have hcut := pairing.card_mod_two_eq_card_boundary (· ∈ I)
   rw [Fintype.card_coe, Fintype.card_subtype] at hcut
-  rw [← hI, hcut, Pairing.crossingsWithFirstPair]
+  rw [Pairing.interveningPositionCount, hcut, Pairing.crossingsWithFirstPair]
   apply congrArg (· % 2)
   symm
   -- The unique inside endpoint of each boundary pair is its left endpoint.
@@ -137,7 +135,9 @@ theorem moment_eq_pairing_sum_of_first_pair_recursion {α R : Type*} [CommSemiri
     have hweight : ζ ^ P.crossingCount = ζ ^ (j : ℕ) * ζ ^ Q.crossingCount := by
       rw [P.pow_crossingCount_eraseZeroPair ζ hζ, hPe,
         Pairing.interveningPositionCount, hP0]
-      rfl
+      have hcard : (Finset.Ioo 0 j.succ).card = j.val :=
+        by apply Fin.card_Ioo
+      rw [hcard]
     have heraseiso : ∀ pr : Fin (2 * m), (P.eraseZeroOrderIso pr : Fin (2 * (m + 1))) =
         (j.succAbove pr).succ := by
       intro pr
