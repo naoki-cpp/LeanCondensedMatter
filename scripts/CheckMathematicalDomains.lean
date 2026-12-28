@@ -545,6 +545,9 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   if op == `Finset.smul_sum && e.getAppNumArgs == 8 then
     let a := e.getAppArgs
     return some (a.set! 6 (← onRange a[7]! a[6]!))
+  if op == `Filter.map && e.getAppNumArgs == 4 then
+    let a := e.getAppArgs
+    return some (a.set! 2 (← underFilter a[2]! a[3]!))
   if op == `Filter.Tendsto && e.getAppNumArgs == 5 then
     let a := e.getAppArgs
     return some (a.set! 2 (← underFilter a[2]! a[3]!))
@@ -572,7 +575,7 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   -- In a limit combinator, pair each function with its own Tendsto premise.
   unless #[`Filter.Tendsto.comp, `Filter.Tendsto.const_mul, `Filter.Tendsto.mul,
       `Filter.Tendsto.add, `Filter.Tendsto.sub, `Filter.Tendsto.neg, `Filter.Tendsto.div,
-      `Filter.Tendsto.norm].contains op do return none
+      `Filter.Tendsto.norm, `Filter.Tendsto.isBoundedUnder_le].contains op do return none
   let mut a := e.getAppArgs
   for h in e.getAppArgs do
     let t ← inferType h
@@ -598,6 +601,11 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
     if let some msg ← visit seen lemmas ty then return some msg
     withLocalDecl n bi ty fun x => do
       let body := body.instantiate1 x
+      if ty.isAppOfArity `Subtype 2 then
+        let pf ← mkAppM ``Subtype.property #[x]
+        let prop := (← inferType pf).headBeta
+        if boundResult prop then
+          return ← withLetDecl `hSubtype prop pf fun _ => visit seen lemmas body
       if ty.isAppOfArity `LT.lt 4 && ty.getAppArgs[0]!.isConstOf `Real &&
           ty.appFn!.appArg!.isAppOf `abs then
         let pf ← mkAppM ``absLtNe #[x]
@@ -716,6 +724,12 @@ private def otherDenom (k : ℕ) : Prop :=
   Filter.Tendsto (fun _ : ℕ => (1 : ℂ) / k) Filter.atTop (nhds 0)
 private def onRight : Prop :=
   Filter.Tendsto (fun x : ℝ => (1 : ℂ) / x) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+private noncomputable def positiveCoordinate (q : {p : ℝ × ℝ // 0 < p.1}) := 1 / q.val.1 ^ 2
+private noncomputable def wrongCoordinate (q : {p : ℝ × ℝ // 0 < p.1}) := 1 / q.val.2 ^ 2
+private def mappedLimit : Prop :=
+  (Filter.map (fun x : ℝ => 1 / x) (nhdsWithin 0 (Set.Ioi 0))).NeBot
+private def mappedZero : Prop :=
+  (Filter.map (fun x : ℝ => 1 / x) (pure 0)).NeBot
 private noncomputable def instRatio (x : ℝ) [_h : NeZero x] := 1 / (x : ℂ)
 private noncomputable def gapComplex (x y : ℝ) (_h : |y| < x) :=
   1 / ((x : ℂ) ^ 2 + 3 * (y : ℂ) ^ 2)

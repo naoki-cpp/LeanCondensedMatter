@@ -279,12 +279,21 @@ theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
   have hx0 := hx.mul hw0
   rw [mul_zero] at hx0
   let pM : ℝ := ‖InternalSpace.inPlanePauli 0‖ + ‖InternalSpace.inPlanePauli 1‖
-  obtain ⟨B, hB⟩ := ((hx0.norm.add hy.norm).mul
-    (tendsto_const_nhds (x := pM))).isBoundedUnder_le
+  -- Work on positive disorder throughout the bound. Its image belongs to the
+  -- original filter, so pushing the restricted filter forward recovers it.
+  have hi : Tendsto (Subtype.val : {q : ℝ × ℝ // 0 < q.1} → ℝ × ℝ)
+      (comap Subtype.val (l.curry l)) (l.curry l) := tendsto_comap
+  have hrange : Set.range (Subtype.val : {q : ℝ × ℝ // 0 < q.1} → ℝ × ℝ) ∈ l.curry l := by
+    change ∀ᶠ q in l.curry l, q ∈ Set.range (Subtype.val : {p : ℝ × ℝ // 0 < p.1} → ℝ × ℝ)
+    exact hpos.mono fun q hp => ⟨⟨q, hp.1⟩, rfl⟩
+  obtain ⟨B, hB⟩ := (((hx0.norm.add hy.norm).mul
+    (tendsto_const_nhds (x := pM))).comp hi).isBoundedUnder_le
   obtain ⟨C, hC⟩ := eventually_norm_disorder_mul_fourierVertex_le v m E ℏ P hv hh hP hmetal hcut
   let b := max 0 C * max 0 B
   refine ⟨b, ?_⟩
-  filter_upwards [hpos, hB, hC] with q hp hqb hqc
+  rw [← map_comap_of_mem hrange, eventually_map]
+  filter_upwards [hi.eventually hpos, hB, hi.eventually hC] with z hp hqb hqc
+  let q : ℝ × ℝ := z.val
   intro i r j k
   letI : NeZero ℏ := ⟨hh⟩
   have hwne : (q.1 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hp.1.ne'
