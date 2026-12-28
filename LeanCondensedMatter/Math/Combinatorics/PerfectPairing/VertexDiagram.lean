@@ -127,7 +127,7 @@ private theorem componentLeg_mem_iff (d : VertexDiagram Leg S) {B : Finset α}
     ← d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB]
   rw [d.vertexGraph.componentPartitionOn_part p.1,
     d.vertexGraph.componentPartitionOn_part (d.2.val p).1,
-    d.vertexGraph.componentBlock_eq_of_reachable
+    d.vertexGraph.componentPartition_part_eq_of_reachable
       (d.2.vertexGraph_reachable_partner Sigma.fst p).symm]
 
 /-- Restrict a diagram to a component of its vertex graph, using the invariant
@@ -380,7 +380,7 @@ theorem restrictComponent_isConnected (d : VertexDiagram Leg S) {B : Finset α}
     (d.componentLeg_mem_iff hB) (d.includeLegEquiv h).symm f (fun _ => rfl)
   obtain ⟨v, hv, hpart⟩ := d.vertexGraph.componentPartitionOn.part_surjOn hB
   apply iso.connected_iff.mpr
-  have hs : {u : ↥S | u.1 ∈ B} = (↑(d.vertexGraph.componentBlock ⟨v, hv⟩) : Set ↥S) := by
+  have hs : {u : ↥S | u.1 ∈ B} = (↑(d.vertexGraph.componentPartition.part ⟨v, hv⟩) : Set ↥S) := by
     rw [← hpart, d.vertexGraph.componentPartitionOn_part ⟨v, hv⟩]
     ext u
     simp only [Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_map]
@@ -389,7 +389,7 @@ theorem restrictComponent_isConnected (d : VertexDiagram Leg S) {B : Finset α}
       exact (show w = u from Subtype.ext he) ▸ hw
     · exact fun hu => ⟨u, hu, rfl⟩
   rw [hs]
-  exact d.vertexGraph.connected_induce_componentBlock ⟨v, hv⟩
+  exact d.vertexGraph.connected_induce_componentPartition_part ⟨v, hv⟩
 
 section Reassembly
 

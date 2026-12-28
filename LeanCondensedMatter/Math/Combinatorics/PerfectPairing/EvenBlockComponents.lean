@@ -59,8 +59,8 @@ private theorem mem_component_iff_partner
   have h := d.pairing.vertexGraph_reachable_partner
     (FiniteIndex.singletonBlockVertex (r := r)) p
   rw [← d.vertexGraph_eq_ordered] at h
-  simp only [← d.vertexGraph.componentBlock_eq_iff_mem B.2,
-    d.vertexGraph.componentBlock_eq_of_reachable h.symm]
+  simp only [← d.vertexGraph.componentPartition.part_eq_iff_mem B.2,
+    d.vertexGraph.componentPartition_part_eq_of_reachable h.symm]
 
 /-- Every connected component contains an even number of external insertions. -/
 theorem externalSector_card_even :
@@ -69,8 +69,9 @@ theorem externalSector_card_even :
   letI : Fintype (↥(↑B.1 : Set (Fin (2 * E) ⊕ ↥S))) := inferInstanceAs (Fintype ↥B.1)
   have h := d.even_sum_card (↑B.1) (fun p => by
     change p.1 ∈ B.1 ↔ (d.2.val p).1 ∈ B.1
-    rw [← d.vertexGraph.componentBlock_eq_iff_mem B.2, ← d.vertexGraph.componentBlock_eq_iff_mem B.2]
-    exact (congrArg (· = B.1) (d.vertexGraph.componentBlock_eq_of_reachable
+    rw [← d.vertexGraph.componentPartition.part_eq_iff_mem B.2,
+      ← d.vertexGraph.componentPartition.part_eq_iff_mem B.2]
+    exact (congrArg (· = B.1) (d.vertexGraph.componentPartition_part_eq_of_reachable
       (d.2.vertexGraph_reachable_partner Sigma.fst p).symm)).to_iff)
   simp only [Fintype.card_fin] at h
   change Even (∑ v : ↥B.1, FiniteIndex.singletonBlockSize (2 * r) v.1) at h
@@ -193,7 +194,7 @@ theorem restrictComponent_isConnected :
       (d.componentBlockLegEquiv B).symm vEquiv (fun p => (hv p).symm)
   obtain ⟨v, -, hvB⟩ := d.vertexGraph.componentPartition.part_surjOn B.2
   exact iso.connected_iff.mpr
-    (hvB ▸ d.vertexGraph.connected_induce_componentBlock v)
+    (hvB ▸ d.vertexGraph.connected_induce_componentPartition_part v)
 
 /-- The total ordered inter-component inversion parity of the full component-leg shuffle is exactly
 the parity of the external-only component shuffle. -/
@@ -452,7 +453,7 @@ theorem ComponentAssembly.restrictComponent_pairing_transport_eq
         ← ComponentAssembly.vertexEquiv_fst π heven σ]
       simp only [l, ComponentAssembly.vertexEquiv, ComponentAssembly.legEquiv,
         FiniteIndex.singletonBlockFamilyVertexEquiv_vertex, Equiv.apply_symm_apply]
-    exact Subtype.ext ((d.vertexGraph.componentBlock_eq_iff_mem C.2 _).2 hl)
+    exact Subtype.ext ((d.vertexGraph.componentPartition.part_eq_iff_mem C.2).2 hl)
   refine Subtype.ext (Equiv.ext fun i => ?_)
   apply hm.injective
   dsimp only
@@ -564,7 +565,7 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
     (d.1.1.vertexGraph.componentPartsEquivAlong Sum.inl d.1.2).trans
       (Equiv.subtypeEquivRight (fun _ => by rw [d.2]))
   let zOf (d : P) := e fun i => reindex d
-    ⟨_, d.1.1.vertexGraph.componentBlock_mem_componentPartition (.inr ⟨i, Finset.mem_univ i⟩)⟩
+    (d.1.1.vertexGraph.componentPart (.inr ⟨i, Finset.mem_univ i⟩))
   let layout (z : Σ size : π.parts → ℕ, FamilySlotShuffleTo size N)
       (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S) :=
     d.vertexGraph.componentPartition = Finpartition.fibers (externalBlockOwner π (fun v : ↥S => z.2.owner v.1))
@@ -573,7 +574,7 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
     rw [← e.eq_symm_apply, funext_iff, componentPartition_eq_externalBlockOwner_fibers_iff]
     have project (v : ↥S) :
         (reindex d (d.1.1.vertexGraph.componentPart (.inr v))).val =
-          (d.1.1.vertexGraph.componentBlock (.inr v)).toLeft :=
+          (d.1.1.vertexGraph.componentPartition.part (.inr v)).toLeft :=
       componentPartsEquivAlong_inl d.1.1.vertexGraph d.1.2 (d.1.1.vertexGraph.componentPart (.inr v))
     exact ⟨fun h => ⟨d.2, fun v => (project v).symm.trans (congrArg Subtype.val (h v.1))⟩,
       fun h i => Subtype.ext ((project ⟨i, Finset.mem_univ i⟩).trans (h.2 _))⟩
