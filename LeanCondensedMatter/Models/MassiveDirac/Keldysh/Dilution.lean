@@ -143,7 +143,7 @@ theorem sheet_channels (μ : ℝ) (b c : Fin 2 → ℂ) (k l : ℂ)
     rw [he]
     fin_cases r <;>
       simp [sheet, ConductivityTensor.dimensionlessPair, ConductivityTensor.longitudinal,
-        ConductivityTensor.hallComponent, dimensionlessSheetConductivity, Complex.star_def]
+        ConductivityTensor.hallComponent, dimensionlessSheetConductivity]
 
 /-- Substituting the circular solution into the actual Keldysh tensor.
 Only the surface vertex at μ is fixed. The sea is unchanged. -/
@@ -152,8 +152,7 @@ theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (b c : Fin 2 → ℂ) (k l : ℂ
     (hk : 1 - D.weight μ * k ≠ 0)
     (hu : ∀ j, D.surfaceSelfEnergy j μ = vertex (D.weight μ) (b j) (c j) k l)
     (hf : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0)))
-    (hg : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising)))
-    (hh : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ lowering))) :
+    (hg : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising))) :
     D.sheet r (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
       D.response.sigmaII i j a μ D.hbar D.cutoff) = (D.moments a μ b k).total r := by
   let w := D.weight μ
@@ -170,7 +169,8 @@ theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (b c : Fin 2 → ℂ) (k l : ℂ
       (fun i j => D.response.sigmaII i j a μ D.hbar D.cutoff) := by
     funext i j
     change D.responseIntegral i (D.surface j μ (D.surfaceSelfEnergy j μ)) + _ = _
-    rw [hu, vertex, D.responseIntegral_surface i (hf i j) (hg i) (hh i)]
+    rw [hu, vertex, D.responseIntegral_surface i (hf i j) (hg i)
+      (D.measured_lower_integrable μ i (hg i))]
     simp only [w, Pi.add_apply, Pi.smul_apply, smul_eq_mul, dressed]
     ring
   let F := fun i j => b j * D.responseIntegral i (D.pair μ raising)

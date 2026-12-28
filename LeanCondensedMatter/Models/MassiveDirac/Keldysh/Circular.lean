@@ -205,28 +205,6 @@ private theorem pair_form {X : Op} {z : ℂ} (hz : z ^ 2 = -1) (ht : turn X = z 
   have h1 := congrArg (fun A : Matrix2 => A 1 0) ((toOp).injective he)
   simpa [mul_comm] using And.intro h0 h1
 
-/-- The required circular reduction follows from disk symmetry alone.
-No assumption on the shape of the integrated source or kernel is needed. -/
-theorem exists_circularMoments
-    (hf : ∀ j, DiskIntegrable D.cutoff (D.surface j E 0))
-    (hg : DiskIntegrable D.cutoff (D.pair E raising))
-    (hh : DiskIntegrable D.cutoff (D.pair E lowering)) :
-    ∃ (b c : Fin 2 → ℂ) (k l : ℂ), ∀ j, D.CircularMoments j E (b j) (c j) k l := by
-  obtain ⟨_, _, _, _, hr, hl⟩ := turn_spin
-  choose b c h using fun j => D.source_form E j (hf j)
-  obtain ⟨k, a, hk, _, ha⟩ := D.pair_form E (by rw [neg_sq, Complex.I_sq]) hr hg
-  obtain ⟨d, l, hl', hd, _⟩ := D.pair_form E Complex.I_sq hl hh
-  have ha' : a = 0 := by
-    rw [neg_mul] at ha
-    apply (mul_eq_zero.mp (show I * a = 0 by linear_combination ha / 2)).resolve_left
-    exact Complex.I_ne_zero
-  have hd' : d = 0 := by
-    rw [neg_mul] at hd
-    apply (mul_eq_zero.mp (show I * d = 0 by linear_combination -hd / 2)).resolve_left
-    exact Complex.I_ne_zero
-  exact ⟨b, c, k, l, fun j => ⟨hf j, hg, hh, h j, by simpa [ha'] using hk,
-    by simpa [hd'] using hl'⟩⟩
-
 private theorem trace_turn (X : Op) :
     finiteDimensionalOperatorTrace (turn X) = finiteDimensionalOperatorTrace X := by
   rw [show turn X = toOp U * X * toOp V from rfl, finiteDimensionalOperatorTrace_mul_comm,
@@ -274,14 +252,30 @@ theorem responseIntegral_quarter :
   dsimp only
   rw [intervalIntegral.integral_const_mul, smul_eq_mul, smul_eq_mul, mul_left_comm]
 
-private theorem disk_star {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
-    [StarAddMonoid W] [NormedStarGroup W] [StarModule ℂ W] [StarModule ℝ W] [CompleteSpace W]
-    (P : ℝ) (f : ℝ → ℝ → W) :
+section Adjoint
+
+variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
+  [StarAddMonoid W] [NormedStarGroup W] [StarModule ℂ W] [StarModule ℝ W] [CompleteSpace W]
+
+private theorem interval_star (u v : ℝ) (g : ℝ → W) :
+    star (∫ t in u..v, g t) = ∫ t in u..v, star (g t) :=
+  ((starₗᵢ ℝ : W ≃ₗᵢ[ℝ] W).toLinearIsometry.intervalIntegral_comp_comm g).symm
+
+private theorem disk_star (P : ℝ) (f : ℝ → ℝ → W) :
     star (diskIntegral P f) = diskIntegral P (fun x y => star (f x y)) := by
-  have hs (u v : ℝ) (g : ℝ → W) :
-      star (∫ t in u..v, g t) = ∫ t in u..v, star (g t) :=
-    ((starₗᵢ ℝ : W ≃ₗᵢ[ℝ] W).toLinearIsometry.intervalIntegral_comp_comm g).symm
-  simp only [diskIntegral, hs, star_smul, show ∀ p : ℝ, star (p : ℂ) = p from by simp]
+  simp only [diskIntegral, interval_star, star_smul, show ∀ p : ℝ, star (p : ℂ) = p from by simp]
+
+private theorem diskIntegrable_star {P : ℝ} {f : ℝ → ℝ → W} (hf : DiskIntegrable P f) :
+    DiskIntegrable P (fun x y => star (f x y)) := by
+  have hs {u v : ℝ} {g : ℝ → W} (h : IntervalIntegrable g MeasureTheory.volume u v) :
+      IntervalIntegrable (fun t => star (g t)) MeasureTheory.volume u v := by
+    let L : W ≃ₗᵢ[ℝ] W := starₗᵢ ℝ
+    exact ⟨L.integrable_comp_iff.mpr h.1, L.integrable_comp_iff.mpr h.2⟩
+  refine ⟨fun p hp => hs (hf.1 p hp), ?_⟩
+  simpa only [interval_star, star_smul, show ∀ p : ℝ, star (p : ℂ) = p from by simp] using
+    hs hf.2
+
+end Adjoint
 
 private theorem star_green (x y : ℝ) :
     star (D.response.green .retarded x y E) = D.response.green .advanced x y E := by
@@ -351,18 +345,61 @@ theorem CircularMoments.adjoint {D : OnodaField} {j : Fin 2} {E : ℝ} {b c k l 
     exact neg_eq_iff_eq_neg.mp he
   · simpa using congrArg (fun A : Matrix2 => A 1 0) ((toOp).injective hp)
 
+/-- A single complex source amplitude and a single RA integral suffice
+for both directions. The lower RA integral is automatically integrable. -/
+theorem exists_circularMoments
+    (hf : ∀ j, DiskIntegrable D.cutoff (D.surface j E 0))
+    (hg : DiskIntegrable D.cutoff (D.pair E raising)) :
+    ∃ b k : ℂ, ∀ j, D.CircularMoments j E (![b, -I * b] j)
+      (-star (![b, -I * b] j)) k (star k) := by
+  obtain ⟨_, _, _, _, hr, _⟩ := turn_spin
+  choose b c h using fun j => D.source_form E j (hf j)
+  obtain ⟨k, a, hk, _, ha⟩ := D.pair_form E (by rw [neg_sq, Complex.I_sq]) hr hg
+  have ha' : a = 0 := by
+    rw [neg_mul] at ha
+    exact (mul_eq_zero.mp (show I * a = 0 by linear_combination ha / 2)).resolve_left
+      Complex.I_ne_zero
+  have hu : D.moment (D.pair E raising) = k • raising := by simpa [ha'] using hk
+  have he : (fun x y => star (D.pair E raising x y)) = D.pair E lowering :=
+    funext fun x => funext fun y => D.star_pair E x y
+  have hh := diskIntegrable_star hg
+  rw [he] at hh
+  have hl := congrArg star hu
+  rw [D.star_moment, he, star_smul, star_raising] at hl
+  have hm (j) : D.CircularMoments j E (b j) (c j) k (star k) :=
+    ⟨hf j, hg, hh, h j, hu, hl⟩
+  refine ⟨b 0, k, fun j => ?_⟩
+  have hb : ![b 0, -I * b 0] j = b j := by
+    fin_cases j
+    · rfl
+    · exact (D.source_quarter E hm).symm
+  rw [hb, ← (hm j).adjoint.1]
+  exact hm j
+
+private theorem measured_lower (i : Fin 2) :
+    D.measured i (D.pair E lowering) =
+      fun x y => -star (D.measured i (D.pair E raising) x y) := by
+  funext x y
+  rw [measured, measured, star_mul, ← finiteDimensionalOperatorTrace_star, star_mul,
+      D.star_current, D.star_pair, finiteDimensionalOperatorTrace_mul_comm,
+      show star I = -I by simp]
+  ring
+
+/-- Integrability of either circular trace follows from its partner by adjunction. -/
+theorem measured_lower_integrable (i : Fin 2)
+    (h : DiskIntegrable D.cutoff (D.measured i (D.pair E raising))) :
+    DiskIntegrable D.cutoff (D.measured i (D.pair E lowering)) := by
+  rw [D.measured_lower E i]
+  have hs := diskIntegrable_star h
+  refine ⟨fun p hp => (hs.1 p hp).neg, ?_⟩
+  simp only [intervalIntegral.integral_neg, smul_neg]
+  exact hs.2.neg
+
 /-- The factor i in the measured surface trace changes sign under the adjoint. -/
 theorem responseIntegral_adjoint (i : Fin 2) :
     D.responseIntegral i (D.pair E lowering) = -star (D.responseIntegral i (D.pair E raising)) := by
-  have hm : D.measured i (D.pair E lowering) =
-      fun x y => -star (D.measured i (D.pair E raising) x y) := by
-    funext x y
-    rw [measured, measured, star_mul, ← finiteDimensionalOperatorTrace_star, star_mul,
-      D.star_current, D.star_pair, finiteDimensionalOperatorTrace_mul_comm,
-      show star I = -I by simp]
-    ring
   unfold responseIntegral diskConductivity
-  rw [hm, star_mul, disk_star]
+  rw [D.measured_lower E i, star_mul, disk_star]
   simp only [diskIntegral, intervalIntegral.integral_neg, smul_neg, mul_neg,
     show ∀ p : ℝ, star (p : ℂ) = p from by simp]
   ring
