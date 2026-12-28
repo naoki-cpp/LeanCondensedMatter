@@ -9,12 +9,9 @@ set_option linter.style.header false
 /-!
 # Symmetrized products in associative algebras
 
-The bilinear product `(1 / 2) • (a * b + b * a)` is defined on arbitrary
-associative ring algebras over a field. When two is invertible this is the Jordan
-product, also used for the multiplication on Mathlib's `SymAlg` type. Here we
-retain the original associative algebra and its bilinear map, without replacing
-its multiplication. In characteristic two the displayed field-scalar formula
-is zero, rather than the usual unital Jordan multiplication.
+The Jordan product `(1 / 2) • (a * b + b * a)` is defined on associative ring
+algebras over a field in which two is nonzero. The bilinear map acts on the
+original associative algebra and retains its multiplication.
 Operator evaluation expresses its endomorphism representation.
 
 For the Jordan product, Leibniz and associator identities see Facchi, Ferro,
@@ -33,9 +30,11 @@ variable {K : Type*} [Field K]
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 /-- The symmetric product is half the sum of multiplication and flipped multiplication. -/
-noncomputable def symmetrizedProduct {A : Type*} [Ring A] [Algebra K A] :
+noncomputable def symmetrizedProduct [_h₂ : NeZero (2 : K)] {A : Type*} [Ring A] [Algebra K A] :
     A →ₗ[K] A →ₗ[K] A :=
   (1 / 2 : K) • (LinearMap.mul K A + (LinearMap.mul K A).flip)
+
+variable [NeZero (2 : K)]
 
 theorem symmetrizedProduct_eq {A : Type*} [Ring A] [Algebra K A] (a b : A) :
     symmetrizedProduct (K := K) a b = (1 / 2 : K) • (a * b + b * a) :=
@@ -82,10 +81,6 @@ theorem lie_symmetrizedProduct (h a b : A) :
 
 end Algebra
 
-section Half
-
-variable [NeZero (2 : K)]
-
 /-- The ordinary product is the sum of its symmetric and antisymmetric parts;
 equivalently the symmetric product is ordinary multiplication minus half the commutator. -/
 theorem symmetrizedProduct_eq_mul_sub_half_lie {A : Type*} [Ring A] [Algebra K A]
@@ -107,7 +102,5 @@ theorem symmetrizedProduct_eq_mul_of_commutes {A : Type*} [Ring A] [Algebra K A]
 theorem symmetrizedProduct_one_right {A : Type*} [Ring A] [Algebra K A]
     (a : A) : symmetrizedProduct (K := K) a 1 = a := by
   rw [symmetrizedProduct_eq_mul_of_commutes a 1 (Commute.one_right a), mul_one]
-
-end Half
 
 end LinearMap

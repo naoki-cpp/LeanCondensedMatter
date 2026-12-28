@@ -52,20 +52,17 @@ private def reviewOperation (e : Expr) : Bool :=
   (e.isAppOfArity `Real.log 1 && e.appArg!.isAppOf `Neg.neg) ||
   (e.isAppOfArity `Filter.Tendsto 5 && e.appFn!.appArg!.isAppOf `Bot.bot)
 
--- These dependencies have been removed throughout the library, including proofs.
+-- A direct reference to a fallback lemma is an error throughout the library.
 private def forbiddenDependency (n : Name) : Bool :=
   #[`Nat.sub_eq_zero_of_le, `Real.log_neg_eq_log, `Real.log_abs,
-    `tsum_eq_zero_of_not_summable, `Function.invFun, `Filter.limUnder].contains n
+    `tsum_eq_zero_of_not_summable, `Function.invFun, `Filter.limUnder,
+    `Nat.zero_sub, `Nat.zero_sub_one, `Nat.pred_zero, `div_zero, `inv_zero,
+    `Filter.tendsto_bot, `Real.log_zero, `Real.sqrt_eq_zero_of_nonpos,
+    `ENNReal.toReal_top, `MeasureTheory.integral_undef,
+    `deriv_zero_of_not_differentiableAt, `getElem!, `List.get!, `Array.get!].contains n
 
--- Other dependencies still require review on edited declarations.
 private def review (e : Expr) : Array Name :=
-  e.foldConsts #[] fun n acc =>
-    if forbiddenDependency n || #[`Nat.zero_sub, `Nat.zero_sub_one, `Nat.pred_zero, `div_zero, `inv_zero,
-         `Filter.tendsto_bot,
-         `Real.log_zero, `Real.sqrt_eq_zero_of_nonpos, `ENNReal.toReal_top,
-         `MeasureTheory.integral_undef,
-         `deriv_zero_of_not_differentiableAt, `getElem!, `List.get!, `Array.get!].contains n
-    then acc.push n else acc
+  e.foldConsts #[] fun n acc => if forbiddenDependency n then acc.push n else acc
 
 -- A zero-context hunk gives the new line interval. A pure deletion at line n
 -- affects a declaration only when the gap between n and n+1 lies inside it.
@@ -136,7 +133,32 @@ private theorem densityMultiplicity {ρ : QuantumTheory.DensityOperator H} :
     Module.Finite ℂ (Module.End.eigenspace (ρ.op : H →ₗ[ℂ] H) (μ.1 : ℂ)) :=
   compactMultiplicity (μ := μ) ρ.isTraceClass.isCompact
 
+private theorem entropyTrace (ρ : QuantumTheory.DensityOperator H)
+    (h : IsTraceClass (QuantumTheory.entropyOp ρ)) :
+    QuantumTheory.vonNeumannEntropy ρ ≠ ⊤ := by
+  rw [QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace ρ h]
+  exact ENNReal.ofReal_ne_top
+
+private theorem entropyFinite [FiniteDimensional ℂ H] (ρ : QuantumTheory.DensityOperator H) :
+    QuantumTheory.vonNeumannEntropy ρ ≠ ⊤ :=
+  entropyTrace ρ (isTraceClass_of_finiteDimensional _)
+
 end Multiplicity
+
+private theorem fourNe {K : Type*} [Field K] [NeZero (2 : K)] : (4 : K) ≠ 0 := by
+  rw [show (4 : K) = (2 : K) ^ 2 by ring]
+  exact pow_ne_zero 2 (NeZero.ne _)
+
+private theorem negNe {K : Type*} [Field K] {x : K} (h : x ≠ 0) : -x ≠ 0 :=
+  neg_ne_zero.mpr h
+
+private theorem starNe {x : ℂ} (h : x ≠ 0) : star x ≠ 0 := star_ne_zero.mpr h
+
+private theorem conjNe {x : ℂ} (h : x ≠ 0) : starRingEnd ℂ x ≠ 0 :=
+  star_ne_zero.mpr h
+
+private theorem rawNe {K : Type*} [Field K] [CharZero K] {n : ℕ} (h : n ≠ 0) :
+    (Nat.rawCast n : K) ≠ 0 := Nat.cast_ne_zero.mpr h
 
 private theorem castFactorialNe {K : Type*} [Field K] [CharZero K] (n : ℕ) :
     (n.factorial : K) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
@@ -163,7 +185,16 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if target.isAppOf `Dvd.dvd then return #[``evenDvd]
   unless target.isAppOfArity `Ne 3 do return #[]
   let x := target.appFn!.appArg!.consumeMData
+  if target.appArg!.isAppOf `Top.top then
+    return #[`ENNReal.ofNat_ne_top, `ENNReal.natCast_ne_top, `ENNReal.ofReal_ne_top,
+      `ENNReal.one_ne_top, `ENNReal.zero_ne_top, `ENNReal.mul_ne_top,
+      `MeasureTheory.measure_ne_top, ``entropyFinite, ``entropyTrace]
   let mut rs : Array Name := #[]
+  if numeral? x == some 4 then rs := rs.push ``fourNe
+  if x.isAppOf `Star.star then rs := rs.push ``starNe
+  if x.isAppOf `DFunLike.coe then rs := rs.push ``conjNe
+  if x.isAppOf `Nat.rawCast then rs := rs.push ``rawNe
+  if x.isAppOf `Neg.neg then rs := rs.push ``negNe
   if x.isAppOf `Mathlib.Tactic.FieldSimp.NF.eval then
     rs := rs ++ #[``nfEmptyNe, `Mathlib.Tactic.FieldSimp.NF.cons_ne_zero]
   if x.isAppOf `QuantumTheory.planckConstantFromReduced then rs := rs.push ``planckNe
@@ -193,7 +224,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   let basic := if target.isAppOf `Module.Finite then
       #[``compactMultiplicity, ``traceMultiplicity, ``densityMultiplicity]
     else if !integral then #[] else
-    #[`decide, `Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_eq, ``indexBound]
+    #[`decide, `Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_lt_succ, `Nat.le_of_eq, ``indexBound]
   let extra := if fuel != 8 then #[] else if integral then #[`omega]
     else if target.isAppOf `Ne then #[`positivity] else #[]
   let env ← getEnv
@@ -291,6 +322,17 @@ private def underFilter (fn src : Expr) : MetaM Expr := do
 
 private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   let some op := e.getAppFn.constName? | return none
+  -- Finset.sum_congr only evaluates the summand on members. For range,
+  -- Finset.mem_range identifies that membership with the strict bound.
+  if op == `Finset.sum && e.getAppNumArgs == 5 then
+    let a := e.getAppArgs
+    let s := a[3]!.consumeMData
+    let fn := a[4]!.consumeMData
+    if s.isAppOfArity `Finset.range 1 && fn.isLambda then
+      let body ← withLocalDeclD `i (mkConst `Nat) fun i => do
+        let lt ← mkAppM ``LT.lt #[i, s.appArg!]
+        withLocalDeclD `hRange lt fun h => mkLambdaFVars #[i, h] (mkApp fn i).headBeta
+      return some (a.set! 4 body)
   if op == `Filter.Tendsto && e.getAppNumArgs == 5 then
     let a := e.getAppArgs
     return some (a.set! 2 (← underFilter a[2]! a[3]!))
@@ -419,6 +461,13 @@ private def fieldRatio {K : Type} [Field K] (a b : K) (_h : b ≠ 0) := a / b
 private def wrongRatio {K : Type} [Field K] (a b : K) (_h : a ≠ 0) := a / b
 private def uncheckedRatio {K : Type} [Field K] (a b : K) := a / b
 private noncomputable def positiveScale (x : ℝ) (_hx : 0 < x) : ℂ := 1 / (x : ℂ)
+private def sumBound (n : ℕ) := ∑ i ∈ Finset.range (n + 1), n - i
+private def sumTooFar (n : ℕ) := ∑ i ∈ Finset.range (n + 2), n - i
+private def sumUnrelated (n m : ℕ) := ∑ i ∈ Finset.range n, m - i
+private noncomputable def sumZero (n : ℕ) := ∑ i ∈ Finset.range n, (1 : ℝ) / i
+private def half {K : Type} [Field K] [NeZero (2 : K)] (x : K) := x / 2
+private def quarter {K : Type} [Field K] [NeZero (2 : K)] (x : K) := x / 4
+private def uncheckedHalf {K : Type} [Field K] (x : K) := x / 2
 private def exactHalf (a : ℕ) (_ha : Even a) := a / 2
 private def puncturedTail : Prop :=
   Filter.Tendsto (fun x : ℝ => 1 / x ^ 2) (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds 0)
@@ -451,6 +500,8 @@ run_cmd do
     unless (d.value.find? literalViolation).isSome == expected do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
+      (``sumBound, true), (``sumTooFar, false), (``sumUnrelated, false), (``sumZero, false),
+      (``half, true), (``quarter, true), (``uncheckedHalf, false),
       (``exactHalf, true), (``positiveScale, true), (``onTail, true), (``puncturedTail, true), (``atZero, false), (``onRight, true), (``otherDenom, false),
       (``fieldRatio, true), (``wrongRatio, false), (``uncheckedRatio, false),
       (``reversed, false), (``partialQuotient, false), (``guarded, true), (``nestedScope, true), (``unrelated, false), (``mixed, false),
@@ -471,7 +522,8 @@ run_cmd do
     unless (t.type.find? literalViolation).isNone && (t.value.find? literalViolation).isSome == expected do
       throwError "unexpected proof-only domain classification for {name}"
   for n in #[``Nat.sub_eq_zero_of_le, ``Real.log_neg_eq_log, ``Real.log_abs,
-      ``tsum_eq_zero_of_not_summable, ``Function.invFun, ``Filter.limUnder] do
+      ``tsum_eq_zero_of_not_summable, ``Function.invFun, ``Filter.limUnder,
+      ``div_zero, ``inv_zero, ``ENNReal.toReal_top, ``MeasureTheory.integral_undef] do
     unless ((review (mkConst n)).any forbiddenDependency) do
       throwError "missed unconditional domain dependency {n}"
   let .thmInfo t ← getConstInfo ``boundary | throwError "missing theorem fixture"
@@ -509,20 +561,17 @@ run_cmd do
         logError m!"{site} [{part}] literal outside domain: {bad}"
       else if part != "proof" then
         if let some op := term.find? reviewOperation then
-          findings := findings.push s!"{part} uses {op.getAppFn.constName?.getD .anonymous}"
+          logError m!"{site} [{part}] forbidden operation: {op.getAppFn.constName?.getD .anonymous}"
       let deps := review term
-      if deps.any forbiddenDependency then
-        logError m!"{site} [{part}] forbidden domain dependencies: {deps.filter forbiddenDependency}"
-      else if !deps.isEmpty then
-        findings := findings.push s!"{part} dependencies {deps}"
+      unless deps.isEmpty do
+        logError m!"{site} [{part}] forbidden domain dependencies: {deps}"
     let checkBounds := terms.any fun (_, e) => (e.find? needsBound).isSome
-    if findings.isEmpty && !checkBounds then continue
+    unless checkBounds do continue
     checked := checked + 1
-    if checkBounds then
-      let lemmas := (terms.foldl (fun acc (_, t) => acc ++ boundLemmas env t) #[]).toList.eraseDups.toArray
-      for (part, term) in terms do
-        if let some msg ← liftTermElabM <| withCurrHeartbeats <| missingBound lemmas term then
-          findings := findings.push s!"{part}: {msg}"
+    let lemmas := (terms.foldl (fun acc (_, t) => acc ++ boundLemmas env t) #[]).toList.eraseDups.toArray
+    for (part, term) in terms do
+      if let some msg ← liftTermElabM <| withCurrHeartbeats <| missingBound lemmas term then
+        findings := findings.push s!"{part}: {msg}"
     if findings.isEmpty then continue
     unresolved := unresolved + 1
     if let some base := base then
@@ -534,8 +583,7 @@ run_cmd do
       unless ← edited patches[path]! loc.range.pos.line loc.range.endPos.line do
         logInfo m!"Unresolved domain obligation: {site} {findings}"
         continue
-    unless findings.isEmpty do
-      logError m!"{site}: {String.intercalate "; " findings.toList}"
+    logError m!"{site}: {String.intercalate "; " findings.toList}"
   if count == 0 then throwError "no project declarations scanned"
   logInfo m!"Mathematical domains: scanned {count} declarations. Checked {checked} candidates, {unresolved} unresolved."
 

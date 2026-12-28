@@ -14,8 +14,8 @@ For a one-form localizer `N` and a distinguished operator `v`, the nested flux
 `{{N α, v}/2, m}/2` differs from the flux `{N α, {v,m}/2}/2` by
 `[v,[N α,m]]/4`.
 
-These are algebraic identities (with the usual physical interpretation when 2 is
-nonzero). The same algebra constructs current representations from any supplied linear
+The scalar field has characteristic different from two. The same algebra constructs
+current representations from any supplied linear
 localizer evolution with a velocity representation; no Heisenberg dynamics is assumed.
 -/
 
@@ -23,7 +23,7 @@ namespace ConservationLaw
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-variable {K Test OneForm : Type*} [Field K]
+variable {K Test OneForm : Type*} [Field K] [NeZero (2 : K)]
 variable [AddCommMonoid Test] [Module K Test]
 variable [AddCommMonoid OneForm] [Module K OneForm]
 variable {A : Type*} [Ring A] [Algebra K A]
@@ -163,7 +163,7 @@ theorem localizedQuantityFunctional_eq_symmetrizedCurrentFlux_comp
 
 /-- The canonical corrected flux for a scalar quantity `q • 1` is the local pairing
 with charge-current density `q • velocity`. -/
-theorem correctedChargeCurrentFlux_eq [NeZero (2 : K)]
+theorem correctedChargeCurrentFlux_eq
     (velocity : A) (N : OneForm →ₗ[K] A) (q : K) :
     nestedSymmetrizedCurrentFlux velocity (q • 1) N =
       localizedQuantityFunctional N (q • velocity) := by
