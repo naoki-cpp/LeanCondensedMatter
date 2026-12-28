@@ -29,7 +29,7 @@ open PolarRadialKernels
 the complex Born-Dyson denominator uses its own fixed `pMax` cutoff. -/
 def finiteCutoffBornDysonRadialScalarGridKernel
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ) (_hhbar : hbar ≠ 0) : ℂ :=
   (p : ℂ) *
     (finiteCutoffContinuumBornDysonDenominator
       side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
@@ -40,7 +40,7 @@ scalar Green generator, including the physical `d²p/(2πℏ)²` normalization.
 The Born cutoff and radial upper bound are both `pMax`; neither endpoint is sampled. -/
 def finiteCutoffBornDysonRadialScalarMidpointGrid
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) (hhbar : hbar ≠ 0)
     (count : ℕ) : ℂ :=
   if count = 0 then 0 else
     ((momentumMeasurePrefactor hbar : ℝ) : ℂ) *
@@ -48,25 +48,28 @@ def finiteCutoffBornDysonRadialScalarMidpointGrid
       ∑ index : Fin count,
         finiteCutoffBornDysonRadialScalarGridKernel
           side v m probeEnergy broadening disorderStrength hbar pMax radius
-          (MidpointRule.node 0 pMax index)
+          (MidpointRule.node 0 pMax index) hhbar
 
 /-- No sample points means that the numerical finite-grid value is zero. -/
 @[simp] theorem finiteCutoffBornDysonRadialScalarMidpointGrid_zero_count
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) :
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) (hhbar : hbar ≠ 0) :
     finiteCutoffBornDysonRadialScalarMidpointGrid
-      side v m probeEnergy broadening disorderStrength hbar pMax radius 0 = 0 := by
+      side v m probeEnergy broadening disorderStrength hbar pMax radius hhbar 0 = 0 := by
   rfl
 
 /-- The zero-width cutoff is zero at any grid resolution, regardless of
 the value of the complex spectral denominator at the endpoint. -/
 @[simp] theorem finiteCutoffBornDysonRadialScalarMidpointGrid_zero_cutoff
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar radius : ℝ) (hhbar : hbar ≠ 0)
     (count : ℕ) :
     finiteCutoffBornDysonRadialScalarMidpointGrid
-      side v m probeEnergy broadening disorderStrength hbar 0 radius count = 0 := by
-  simp [finiteCutoffBornDysonRadialScalarMidpointGrid]
+      side v m probeEnergy broadening disorderStrength hbar 0 radius hhbar count = 0 := by
+  by_cases hc : count = 0
+  · subst count
+    rfl
+  · simp [finiteCutoffBornDysonRadialScalarMidpointGrid, hc]
 
 end
 

@@ -219,8 +219,10 @@ theorem energy_pos (hgap : (blochHamiltonian m).IsFermiGapped 0) (k : ℝ × ℝ
 of eigenvector gauge. See [Qi–Wu–Zhang, Eq. (A1)](https://arxiv.org/pdf/cond-mat/0505308#page=7). -/
 def bandProjector (hgap : (blochHamiltonian m).IsFermiGapped 0) (band : TwoBand) :
     PeriodicBlochProjector (H := EuclideanSpace ℂ (Fin 2)) reciprocalLattice where
-  projector k := (1 / 2 : ℂ) • (1 + ((band.bandSign / √(energySq m k) : ℝ) : ℂ) •
-    (blochHamiltonian m).hamiltonian k)
+  projector k :=
+    have _hE := (energy_pos hgap k).ne'
+    (1 / 2 : ℂ) • (1 + ((band.bandSign / √(energySq m k) : ℝ) : ℂ) •
+      (blochHamiltonian m).hamiltonian k)
   isStarProjection k := by
     refine ⟨(TwoBand.quadraticProjector_completeOrthogonalIdempotents
       ((blochHamiltonian m).hamiltonian k) _ (energy_pos hgap k).ne' ?_).idem band, ?_⟩
@@ -229,7 +231,7 @@ def bandProjector (hgap : (blochHamiltonian m).IsFermiGapped 0) (band : TwoBand)
   periodic G k := by
     have h := hamiltonian_sq m (G +ᵥ k)
     rw [(blochHamiltonian m).periodic G k, hamiltonian_sq] at h
-    rw [(blochHamiltonian m).periodic G k,
+    simp only [(blochHamiltonian m).periodic G k,
       Complex.ofReal_injective (smul_left_injective ℂ one_ne_zero h.symm)]
   smooth := by
     have hs : ContDiff ℝ ⊤ (energySq m) := by unfold energySq; fun_prop
@@ -373,6 +375,7 @@ variable (hgap : (blochHamiltonian m).IsFermiGapped 0)
 /-- Both spectral branches occur: neither trace-one projector can vanish. -/
 theorem trace_bandProjector (band : TwoBand) (k : ℝ × ℝ) :
     ContinuousLinearMap.finiteDimensionalOperatorTrace ((bandProjector hgap band).projector k) = 1 := by
+  have _hE := (energy_pos hgap k).ne'
   simp only [bandProjector, blochHamiltonian]
   rw [← map_one (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)), ← map_smul, ← map_add,
     ← map_smul, ContinuousLinearMap.finiteDimensionalOperatorTrace_toEuclideanCLM, ← map_smul]
@@ -472,6 +475,7 @@ without the external charge/Planck prefactor. This is the spectral dc expression
 of [Qi–Wu–Zhang, Eqs. (3), (A2)](https://arxiv.org/pdf/cond-mat/0505308#page=7),
 not a definition in terms of projector curvature. -/
 def interbandHallWeight (k u v : ℝ × ℝ) : ℂ :=
+  have _hE := (energy_pos hgap k).ne'
   let H := (blochHamiltonian m).hamiltonian
   let X := fderiv ℝ H k u
   let Y := fderiv ℝ H k v
@@ -1451,10 +1455,9 @@ private theorem midpoint_rev {n : ℕ} (i : Fin n) :
   field_simp [hn]
   ring
 
-/-- One plaquette area in dimensionless wave-vector angles, not the normalized
-Brillouin-zone weight. The empty grid has no sampled momenta. -/
+/-- Plaquette area in dimensionless wave-vector angles, with zero weight on the empty grid. -/
 def midpointCellArea (n : ℕ) : ℝ :=
-  (2 * π / n) ^ 2
+  MidpointRule.squareCellArea (2 * π) n
 
 variable (P : PeriodicBlochProjector (H := EuclideanSpace ℂ (Fin 2)) reciprocalLattice)
 
@@ -1477,23 +1480,24 @@ def midpointChernSum (n : ℕ) : ℝ :=
 `d²k/(2π)²` and the x–y response ordered measured first. This is the midpoint
 quadrature of the occupied formula in [Qi–Wu–Zhang, Eqs. (4), (6)](https://arxiv.org/pdf/cond-mat/0505308#page=2),
 not a many-body Kubo derivation. -/
-def midpointHallValue (e hbar : ℝ) (n : ℕ) : ℝ :=
+def midpointHallValue (e hbar : ℝ) (_hhbar : hbar ≠ 0) (n : ℕ) : ℝ :=
   -(e ^ 2 / hbar) * (midpointCurvatureIntegral P n / (2 * π) ^ 2)
 
 /-- Embed only the antisymmetric Hall contribution into the common conductivity tensor.
 The zero diagonal of this tensor says nothing about the longitudinal Kubo response. -/
-def midpointHallTensor (e hbar : ℝ) (n : ℕ) : ConductivityTensor (Fin 2) where
+def midpointHallTensor (e hbar : ℝ) (hhbar : hbar ≠ 0) (n : ℕ) : ConductivityTensor (Fin 2) where
   component i j := if i = j then 0 else
-    if i = 0 then (midpointHallValue P e hbar n : ℂ) else -(midpointHallValue P e hbar n : ℂ)
+    if i = 0 then (midpointHallValue P e hbar hhbar n : ℂ) else -(midpointHallValue P e hbar hhbar n : ℂ)
 
 /-- The common x–y Hall projection recovers the grid result in units of `e²/h`. -/
 theorem midpointHallTensor_hallComponent (e hbar : ℝ) (n : ℕ) (hhbar : 0 < hbar) :
-    (midpointHallTensor P e hbar n).hallComponent 0 1 =
+    (midpointHallTensor P e hbar hhbar.ne' n).hallComponent 0 1 =
       ((e ^ 2 / planckConstantFromReduced hbar * midpointChernSum P n : ℝ) : ℂ) := by
-  have h : midpointHallValue P e hbar n = e ^ 2 / planckConstantFromReduced hbar * midpointChernSum P n := by
+  have h : midpointHallValue P e hbar hhbar.ne' n = e ^ 2 / planckConstantFromReduced hbar * midpointChernSum P n := by
     unfold midpointHallValue planckConstantFromReduced midpointChernSum
     field_simp [Real.pi_ne_zero, hhbar.ne']
-  have hp : (midpointHallTensor P e hbar n).hallComponent 0 1 = (midpointHallValue P e hbar n : ℂ) := by
+  have hp : (midpointHallTensor P e hbar hhbar.ne' n).hallComponent 0 1 =
+      (midpointHallValue P e hbar hhbar.ne' n : ℂ) := by
     simp [ConductivityTensor.hallComponent, midpointHallTensor]
   rw [hp, h]
 
@@ -1512,14 +1516,14 @@ private theorem midpointCurvatureIntegral_timeReversed (n : ℕ) :
   rw [h]
 
 /-- Half-filled gapped QWZ block evaluated using the finite centered midpoint rule. -/
-def finiteCleanHall (e hbar : ℝ) (n : ℕ) : ConductivityTensor (Fin 2) :=
-  midpointHallTensor (gappedBlochSystem hgap).occupiedProjector e hbar n
+def finiteCleanHall (e hbar : ℝ) (hhbar : hbar ≠ 0) (n : ℕ) : ConductivityTensor (Fin 2) :=
+  midpointHallTensor (gappedBlochSystem hgap).occupiedProjector e hbar hhbar n
 
 /-- The finite Hall benchmark equals the midpoint quadrature of the independently
 formed dc interband weight, with measure `d²k/(2π)²` and prefactor `e²/ℏ`.
 This identifies the spectral formula, not a thermodynamic or adiabatic limit. -/
-theorem finiteCleanHall_hallComponent_eq_interbandSum (e hbar : ℝ) (n : ℕ) :
-    (finiteCleanHall hgap e hbar n).hallComponent 0 1 =
+theorem finiteCleanHall_hallComponent_eq_interbandSum (e hbar : ℝ) (hhbar : hbar ≠ 0) (n : ℕ) :
+    (finiteCleanHall hgap e hbar hhbar n).hallComponent 0 1 =
       (((e ^ 2 / hbar) * (midpointCellArea n / (2 * π) ^ 2) : ℝ) : ℂ) *
         ∑ ij : Fin n × Fin n, interbandHallWeight hgap (midpointMomentum ij) (1, 0) (0, 1) := by
   simp only [interbandHallWeight_eq_neg_berryCurvature, Finset.sum_neg_distrib, ← Complex.ofReal_sum]
@@ -1531,8 +1535,8 @@ theorem finiteCleanHall_hallComponent_eq_interbandSum (e hbar : ℝ) (n : ℕ) :
 midpoint grid. Their ordered block difference doubles the first block's projection;
 no spin-current interpretation is assumed. -/
 theorem bhz_midpointHallComponents (e hbar : ℝ) (n : ℕ) (hhbar : 0 < hbar) :
-    let σ := (finiteCleanHall hgap e hbar n).hallComponent 0 1
-    let σ' := (midpointHallTensor (bhzBlocks hgap).2.occupiedProjector e hbar n).hallComponent 0 1
+    let σ := (finiteCleanHall hgap e hbar hhbar.ne' n).hallComponent 0 1
+    let σ' := (midpointHallTensor (bhzBlocks hgap).2.occupiedProjector e hbar hhbar.ne' n).hallComponent 0 1
     σ + σ' = 0 ∧ σ - σ' = 2 * σ := by
   intro σ σ'
   have h : σ' = -σ := by
@@ -1572,7 +1576,7 @@ theorem tendsto_midpointChernSum :
 coordinate-ordered Chern integral in charge units of `e²/h`. This keeps the spectral
 gap hypothesis and the same measured/source axes at every grid size. -/
 theorem tendsto_finiteCleanHall_hallComponent (e hbar : ℝ) (hhbar : 0 < hbar) :
-    Tendsto (fun n => (finiteCleanHall hgap e hbar n).hallComponent 0 1) atTop
+    Tendsto (fun n => (finiteCleanHall hgap e hbar hhbar.ne' n).hallComponent 0 1) atTop
       (𝓝 (((e ^ 2 / planckConstantFromReduced hbar) *
         (gappedBlochSystem hgap).occupiedProjector.chernIntegral
           (Set.Ico (-π) π ×ˢ Set.Ico (-π) π) : ℝ) : ℂ)) := by
@@ -1584,7 +1588,7 @@ theorem tendsto_finiteCleanHall_hallComponent (e hbar : ℝ) (hhbar : 0 < hbar) 
 under midpoint refinement. At any fixed grid size the quadrature need not vanish. -/
 theorem tendsto_finiteCleanHall_hallComponent_zero_of_two_lt_abs
     (hm : 2 < |m|) (e hbar : ℝ) (hhbar : 0 < hbar) :
-    Tendsto (fun n => (finiteCleanHall hgap e hbar n).hallComponent 0 1) atTop (𝓝 0) := by
+    Tendsto (fun n => (finiteCleanHall hgap e hbar hhbar.ne' n).hallComponent 0 1) atTop (𝓝 0) := by
   simpa only [gappedBlochSystem, chernIntegral_eq_zero_of_two_lt_abs hgap hm,
     mul_zero, Complex.ofReal_zero] using tendsto_finiteCleanHall_hallComponent hgap e hbar hhbar
 
@@ -1631,15 +1635,16 @@ private theorem interband_sub_dc (k u v : ℝ × ℝ) (z : ℂ)
 The condition `‖z‖² ≤ 2 minimumEnergySq m` leaves the two-pole denominator bounded
 below by half the least squared interband splitting. No bound uniform in the mass
 as the gap closes is asserted. -/
-theorem exists_norm_regularizedFiniteInterbandHall_sub_le (e hbar : ℝ) :
+theorem exists_norm_regularizedFiniteInterbandHall_sub_le (e hbar : ℝ) (hhbar : hbar ≠ 0) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (n : ℕ) (z : ℂ), z ≠ 0 → ‖z‖ ^ 2 ≤ 2 * minimumEnergySq m →
       ‖regularizedFiniteInterbandHall hgap e hbar n z -
-        (finiteCleanHall hgap e hbar n).hallComponent 0 1‖ ≤ C * ‖z‖ ^ 2 := by
+        (finiteCleanHall hgap e hbar hhbar n).hallComponent 0 1‖ ≤ C * ‖z‖ ^ 2 := by
   have hL : 0 < minimumEnergySq m := by
     obtain ⟨k, hk⟩ := (isLeast_energySq m).1
     rw [← hk]
     exact Real.sqrt_pos.mp (energy_pos hgap k)
-  obtain ⟨B, hB⟩ := (isCompact_Icc.prod (isCompact_Icc (a := -π) (b := π))).exists_bound_of_continuousOn
+  obtain ⟨B, hB⟩ := ((isCompact_Icc (a := -π) (b := π)).prod
+    (isCompact_Icc (a := -π) (b := π))).exists_bound_of_continuousOn
     ((bandProjector hgap .lower).continuous_berryCurvature (1, 0) (0, 1)).continuousOn
   let L := 2 * minimumEnergySq m
   have hLp : 0 < L := mul_pos zero_lt_two hL
@@ -1655,13 +1660,13 @@ theorem exists_norm_regularizedFiniteInterbandHall_sub_le (e hbar : ℝ) :
   | succ n =>
     let N := n + 1
     change ‖regularizedFiniteInterbandHall hgap e hbar N z -
-      (finiteCleanHall hgap e hbar N).hallComponent 0 1‖ ≤ C * ‖z‖ ^ 2
+      (finiteCleanHall hgap e hbar hhbar N).hallComponent 0 1‖ ≤ C * ‖z‖ ^ 2
     have hN : (N : ℝ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
     rw [regularizedFiniteInterbandHall, finiteCleanHall_hallComponent_eq_interbandSum,
       ← mul_sub, ← Finset.sum_sub_distrib, norm_mul]
     have hcoef : (e ^ 2 / hbar) * (midpointCellArea N / (2 * π) ^ 2) =
         (e ^ 2 / hbar) / (N : ℝ) ^ 2 := by
-      unfold midpointCellArea
+      rw [midpointCellArea, MidpointRule.squareCellArea, ite_eq_right (show N ≠ 0 from Nat.succ_ne_zero n)]
       field_simp [Real.pi_ne_zero, hN]
     rw [Complex.norm_real, Real.norm_eq_abs, hcoef, abs_div, abs_of_nonneg (sq_nonneg (N : ℝ))]
     let F (ij : Fin N × Fin N) : ℂ :=
@@ -1709,10 +1714,10 @@ theorem exists_norm_regularizedFiniteInterbandHall_sub_le (e hbar : ℝ) :
     field_simp
 
 private theorem tendsto_regularizedFiniteInterbandHall_sub_dc {α : Type*} {l : Filter α}
-    (e hbar : ℝ) (n : α → ℕ) {z : α → ℂ} (hz : Tendsto z l (𝓝[≠] 0)) :
+    (e hbar : ℝ) (hhbar : hbar ≠ 0) (n : α → ℕ) {z : α → ℂ} (hz : Tendsto z l (𝓝[≠] 0)) :
     Tendsto (fun x => regularizedFiniteInterbandHall hgap e hbar (n x) (z x) -
-      (finiteCleanHall hgap e hbar (n x)).hallComponent 0 1) l (𝓝 0) := by
-  obtain ⟨C, _, hC⟩ := exists_norm_regularizedFiniteInterbandHall_sub_le hgap e hbar
+      (finiteCleanHall hgap e hbar hhbar (n x)).hallComponent 0 1) l (𝓝 0) := by
+  obtain ⟨C, _, hC⟩ := exists_norm_regularizedFiniteInterbandHall_sub_le hgap e hbar hhbar
   rw [tendsto_iff_norm_sub_tendsto_zero]
   simp only [sub_zero]
   have hz0 := hz.mono_right nhdsWithin_le_nhds
@@ -1729,17 +1734,19 @@ private theorem tendsto_regularizedFiniteInterbandHall_sub_dc {α : Type*} {l : 
 
 /-- Removal of the complex energy regulator at fixed grid size in the gapped, half-filled
 two-band model. This includes approach from the upper half-plane. -/
-theorem tendsto_interbandCurrentCorrelator_sum (e hbar : ℝ) (n : ℕ) :
+theorem tendsto_interbandCurrentCorrelator_sum (e hbar : ℝ) (hhbar : hbar ≠ 0) (n : ℕ) :
     Tendsto (fun z : ℂ => (((e ^ 2 / hbar) * (midpointCellArea n / (2 * π) ^ 2) : ℝ) : ℂ) *
       ∑ ij : Fin n × Fin n, Complex.I / (2 * z) *
         (interbandCurrentCorrelator hgap (midpointMomentum ij) (1, 0) (0, 1) z -
          interbandCurrentCorrelator hgap (midpointMomentum ij) (0, 1) (1, 0) z))
-      (𝓝[≠] 0) (𝓝 ((finiteCleanHall hgap e hbar n).hallComponent 0 1)) := by
-  have hc : Tendsto (fun _ : ℂ => (finiteCleanHall hgap e hbar n).hallComponent 0 1)
-      (𝓝[≠] 0) (𝓝 ((finiteCleanHall hgap e hbar n).hallComponent 0 1)) := tendsto_const_nhds
-  have h := (tendsto_regularizedFiniteInterbandHall_sub_dc hgap e hbar
+      (𝓝[≠] 0) (𝓝 ((finiteCleanHall hgap e hbar hhbar n).hallComponent 0 1)) := by
+  change Tendsto (regularizedFiniteInterbandHall hgap e hbar n) (𝓝[≠] 0)
+    (𝓝 ((finiteCleanHall hgap e hbar hhbar n).hallComponent 0 1))
+  have hc : Tendsto (fun _ : ℂ => (finiteCleanHall hgap e hbar hhbar n).hallComponent 0 1)
+      (𝓝[≠] 0) (𝓝 ((finiteCleanHall hgap e hbar hhbar n).hallComponent 0 1)) := tendsto_const_nhds
+  have h := (tendsto_regularizedFiniteInterbandHall_sub_dc hgap e hbar hhbar
     (fun _ : ℂ => n) (z := id) tendsto_id).add hc
-  simpa only [id_eq, sub_add_cancel, zero_add, regularizedFiniteInterbandHall] using h
+  simpa only [id_eq, sub_add_cancel, zero_add] using h
 
 /-- The interband response converges as the grid is refined and the complex energy
 regulator tends to zero through nonzero values, along any common filter. This is
@@ -1752,7 +1759,7 @@ theorem tendsto_regularizedFiniteInterbandHall {α : Type*} {l : Filter α}
       (𝓝 (((e ^ 2 / planckConstantFromReduced hbar) *
         (gappedBlochSystem hgap).occupiedProjector.chernIntegral
           (Set.Ico (-π) π ×ˢ Set.Ico (-π) π) : ℝ) : ℂ)) := by
-  have h := (tendsto_regularizedFiniteInterbandHall_sub_dc hgap e hbar n hz).add
+  have h := (tendsto_regularizedFiniteInterbandHall_sub_dc hgap e hbar hhbar.ne' n hz).add
     ((tendsto_finiteCleanHall_hallComponent hgap e hbar hhbar).comp hn)
   simpa only [Function.comp_apply, sub_add_cancel, zero_add] using h
 

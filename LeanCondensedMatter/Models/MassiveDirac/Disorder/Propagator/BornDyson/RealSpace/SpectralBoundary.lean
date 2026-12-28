@@ -500,17 +500,17 @@ private theorem exists_uniform_retarded_radial_moment
     (p : ℂ) * (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)⁻¹ * F (r, p)
   rw [heq]
 
-private def zerothRadialTest (hbar : ℝ) (x : ℝ × ℝ) : ℂ :=
+private def zerothRadialTest (hbar : ℝ) (_hh : hbar ≠ 0) (x : ℝ × ℝ) : ℂ :=
   polarFourierAngularKernel 0 (x.2 * x.1 / hbar)
 
-private def firstRadialTest (hbar : ℝ) (x : ℝ × ℝ) : ℂ :=
+private def firstRadialTest (hbar : ℝ) (_hh : hbar ≠ 0) (x : ℝ × ℝ) : ℂ :=
   Complex.I * ((x.2 / hbar : ℝ) : ℂ) * polarFourierAngularKernel 1 (x.2 * x.1 / hbar)
 
-private theorem continuous_radial_test_data (hbar : ℝ) :
-    ∃ d₀ d₁ : ℝ × ℝ → ℂ, Continuous (zerothRadialTest hbar) ∧
-      Continuous (firstRadialTest hbar) ∧ Continuous d₀ ∧ Continuous d₁ ∧
-      (∀ r p, HasDerivAt (fun t => zerothRadialTest hbar (r, t)) (d₀ (r, p)) p) ∧
-      (∀ r p, HasDerivAt (fun t => firstRadialTest hbar (r, t)) (d₁ (r, p)) p) := by
+private theorem continuous_radial_test_data (hbar : ℝ) (hh : hbar ≠ 0) :
+    ∃ d₀ d₁ : ℝ × ℝ → ℂ, Continuous (zerothRadialTest hbar hh) ∧
+      Continuous (firstRadialTest hbar hh) ∧ Continuous d₀ ∧ Continuous d₁ ∧
+      (∀ r p, HasDerivAt (fun t => zerothRadialTest hbar hh (r, t)) (d₀ (r, p)) p) ∧
+      (∀ r p, HasDerivAt (fun t => firstRadialTest hbar hh (r, t)) (d₁ (r, p)) p) := by
   let z (x : ℝ × ℝ) := x.2 * x.1 / hbar
   let d₀ (x : ℝ × ℝ) := ((x.1 / hbar : ℝ) : ℂ) * (Complex.I * polarFourierAngularKernel 1 (z x))
   let d₁ (x : ℝ × ℝ) :=
@@ -555,7 +555,7 @@ private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : �
       TendstoUniformlyOn G L₀ (l.curry l) (Set.Icc (-R) R) ∧
       TendstoUniformlyOn (fun q r => deriv (G q) r) L₁ (l.curry l) (Set.Icc (-R) R) := by
   intro l G
-  obtain ⟨d₀, d₁, hF₀, hF₁, hd₀, hd₁, h₀, h₁⟩ := continuous_radial_test_data hbar
+  obtain ⟨d₀, d₁, hF₀, hF₁, hd₀, hd₁, h₀, h₁⟩ := continuous_radial_test_data hbar hh
   obtain ⟨L₀, hL₀, hU₀⟩ := exists_uniform_retarded_radial_moment
     v m E hbar P R hv hh hP hmetal hcut _ _ hF₀ hd₀ h₀
   obtain ⟨L₁, hL₁, hU₁⟩ := exists_uniform_retarded_radial_moment
