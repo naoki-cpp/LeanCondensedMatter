@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity
 import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Dilution
 import LeanCondensedMatter.Models.MassiveDirac.Keldysh.LinearField
@@ -29,7 +30,7 @@ namespace QuantumTheory.Models.MassiveDirac.Keldysh
 
 noncomputable section
 
-open QuantumTheory.Transport MeasureTheory
+open QuantumTheory.Transport MeasureTheory ContinuousLinearMap
 open Complex (I)
 open scoped Interval
 

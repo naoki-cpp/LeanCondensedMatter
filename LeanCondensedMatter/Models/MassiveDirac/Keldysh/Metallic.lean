@@ -1,8 +1,19 @@
+import LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole
+import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
+import LeanCondensedMatter.Math.Analysis.Lorentzian.Pole
+import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Circular
+import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity
 import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Dilution
+import LeanCondensedMatter.Models.MassiveDirac.Keldysh.LinearField
+import LeanCondensedMatter.Models.MassiveDirac.Keldysh.TMatrix
+import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex
+import LeanCondensedMatter.Transport.Core.ConductivityScaling
 import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew
 import LeanCondensedMatter.Models.MassiveDirac.Model.Onoda
 import LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion
 import Mathlib.Analysis.Complex.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
@@ -22,8 +33,242 @@ namespace QuantumTheory.Models.MassiveDirac.Keldysh.OnodaField
 
 noncomputable section
 
-open Filter
+open Filter MeasureTheory
 open scoped Topology
+
+/-- A regular simple pole on a moving radial coordinate x. The derivative
+of the cumulative, density-scaled disk integral has one mixed and two
+same-side products. The regular factors include the radial Jacobian and
+are continuous up to zero density. Only the value of the mixed numerator
+at the pole is specified. No convergence of the integral is assumed. -/
+def HasRadialPole (f : ℝ → ℝ → ℂ) (c : ℂ) : Prop :=
+  ∃ (ε : ℝ) (A R S : ℝ × ℝ → ℂ), 0 < ε ∧
+    ContinuousOn A (Set.Icc (-1) 1 ×ˢ Set.Icc 0 ε) ∧
+    ContinuousOn R (Set.Icc (-1) 1 ×ˢ Set.Icc 0 ε) ∧
+    ContinuousOn S (Set.Icc (-1) 1 ×ˢ Set.Icc 0 ε) ∧
+    A (0, 0) = c ∧
+    ∀ n ∈ Set.Ioo 0 ε, ∀ x ∈ Set.uIcc (-1 : ℝ) 1,
+      HasDerivAt (f n)
+        ((Lorentzian.spectralKernel x n : ℂ) * A (x, n) +
+          (n : ℂ) * (((x : ℂ) + (((1 : ℝ) * n : ℝ) : ℂ) * Complex.I)⁻¹) ^ 2 * R (x, n) +
+          (n : ℂ) * (((x : ℂ) + (((-1 : ℝ) * n : ℝ) : ℂ) * Complex.I)⁻¹) ^ 2 * S (x, n)) x
+
+/-- The two signed double poles integrate to zero. The mixed term gives
+π times its on-shell numerator. -/
+theorem HasRadialPole.tendsto {f : ℝ → ℝ → ℂ} {c : ℂ} (h : HasRadialPole f c) :
+    Tendsto (fun n => f n 1 - f n (-1)) (𝓝[>] 0) (𝓝 ((Real.pi : ℂ) * c)) := by
+  obtain ⟨ε, A, R, S, hε, hA, hR, hS, hc, hf⟩ := h
+  have ha := Lorentzian.tendsto_integral_spectralKernel_mul A 1 one_pos ⟨ε, hε, hA⟩
+  have hr := Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero R 1 1
+    (by norm_num) one_pos ⟨ε, hε, hR⟩
+  have hs := Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero S (-1) 1
+    (by norm_num) one_pos ⟨ε, hε, hS⟩
+  rw [hc, Complex.real_smul] at ha
+  have ht := (ha.add hr).add hs
+  rw [add_zero, add_zero] at ht
+  refine ht.congr' ?_
+  filter_upwards [Ioo_mem_nhdsGT hε] with n hn
+  have cont {g : ℝ × ℝ → ℂ} (hg : ContinuousOn g (Set.Icc (-1) 1 ×ˢ Set.Icc 0 ε)) :
+      ContinuousOn (fun x => g (x, n)) (Set.uIcc (-1 : ℝ) 1) := by
+    rw [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
+    exact hg.comp (by fun_prop) (fun x hx => ⟨hx, hn.1.le, hn.2.le⟩)
+  have same (s : ℝ) (hsg : s ≠ 0) (g : ℝ × ℝ → ℂ)
+      (hg : ContinuousOn g (Set.Icc (-1) 1 ×ˢ Set.Icc 0 ε)) :
+      IntervalIntegrable (fun x : ℝ =>
+        (n : ℂ) * (((x : ℂ) + ((s * n : ℝ) : ℂ) * Complex.I)⁻¹) ^ 2 * g (x, n))
+        volume (-1) 1 := by
+    have hne (x : ℝ) : (x : ℂ) + ((s * n : ℝ) : ℂ) * Complex.I ≠ 0 := by
+      intro hz
+      exact (mul_ne_zero hsg hn.1.ne') (by simpa using congrArg Complex.im hz)
+    exact (ContinuousOn.mul (continuous_const.mul
+      (((Complex.continuous_ofReal.add continuous_const).inv₀ hne).pow 2)).continuousOn
+        (cont hg)).intervalIntegrable
+  have ia : IntervalIntegrable (fun x : ℝ => (Lorentzian.spectralKernel x n : ℂ) * A (x, n))
+      volume (-1) 1 :=
+    ((Complex.continuous_ofReal.comp
+      (Lorentzian.continuous_spectralKernel_fixed_broadening n hn.1.ne')).continuousOn.mul
+        (cont hA)).intervalIntegrable
+  have ir := same 1 one_ne_zero R hR
+  have is := same (-1) (by norm_num) S hS
+  rw [← intervalIntegral.integral_add ia ir, ← intervalIntegral.integral_add (ia.add ir) is]
+  exact intervalIntegral.integral_eq_sub_of_hasDerivAt (hf n hn) ((ia.add ir).add is)
+
+local notation "toOp" => (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
+
+/-- Upper-channel source and propagation coefficients read directly from
+the two disk integrals. The cutoff can vary here without changing the
+self-energy functions. -/
+def upperSource (D : OnodaField) (μ : ℝ) : ℂ :=
+  (toOp.symm (D.moment (D.surface 0 μ 0))) 0 1
+
+def upperPair (D : OnodaField) (μ : ℝ) : ℂ :=
+  (toOp.symm (D.moment (D.pair μ raising))) 0 1
+
+/-- Scaled measured upper trace before multiplication by the source. -/
+def upperTrace (D : OnodaField) (μ : ℝ) : ℂ :=
+  D.sheet 0 (fun i _ => D.responseIntegral i (D.pair μ raising))
+
+/-- The projected moments computed from the field, with no free channel coefficients. -/
+def projected (D : OnodaField) (a μ : ℝ) : Moments :=
+  let b := D.upperSource μ
+  D.moments a μ ![b, -Complex.I * b] (D.upperPair μ)
+
+private theorem projected_upper (D : OnodaField) (a μ : ℝ) :
+    (D.projected a μ).upper = D.upperSource μ * D.upperTrace μ := by
+  let L := QuantumTheory.Transport.dimensionlessSheetConductivity D.charge D.hbar
+  let J := D.responseIntegral 0 (D.pair μ raising)
+  change (D.density : ℂ) * L (D.upperSource μ * J) =
+    D.upperSource μ * ((D.density : ℂ) * L J)
+  have h := map_smul L (D.upperSource μ) J
+  rw [mul_left_comm (D.upperSource μ)]
+  exact congrArg (fun z : ℂ => (D.density : ℂ) * z) h
+
+/-- The projection agrees with the physical tensor for an in-plane
+solution of the two field equations. -/
+theorem projected_eq_sheet (D : OnodaField) (a μ : ℝ) (sol : D.SolvesAt μ)
+    (hn : 0 < D.density) (hq : D.charge ≠ 0)
+    (hr : ∀ j, D.IsResponseAt sol j)
+    (hu : ∀ j, ∃ x y : ℂ, D.surfaceSelfEnergy j μ = x • raising + y • lowering)
+    (hf : ∀ j, DiskIntegrable D.cutoff (D.surface j μ 0))
+    (hg : DiskIntegrable D.cutoff (D.pair μ raising))
+    (hf' : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0)))
+    (hg' : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising)))
+    (hk : 1 - D.weight μ * D.upperPair μ ≠ 0) (r : Fin 2) :
+    (D.projected a μ).total r =
+      D.sheet r (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
+        D.response.sigmaII i j a μ D.hbar D.cutoff) := by
+  obtain ⟨b, k, h⟩ := D.exists_circularMoments μ sol hf hg
+  have hb : D.upperSource μ = b := by
+    rw [upperSource, (h 0).source]
+    simp [raising, lowering]
+  have he : D.upperPair μ = k := by
+    rw [upperPair, (h 0).upper]
+    simp [raising]
+  rw [he] at hk
+  have hl : 1 - star (D.weight μ) * star k ≠ 0 := by
+    have hd : star (1 - D.weight μ * k) = 1 - star (D.weight μ) * star k := by
+      rw [star_sub, star_one, star_mul, mul_comm]
+    rw [← hd]
+    exact star_ne_zero.mpr hk
+  have hv := fun j => (h j).surfaceSelfEnergy_eq (hr j) hn hk hl (hu j)
+  simp only [projected, hb, he]
+  exact (D.sheet_eq_total r a μ sol hq _ _ _ _ h hk hv hf' hg').symm
+
+private theorem tendsto_disk {D : ℝ → OnodaField} {ρ : ℝ → ℝ → ℝ}
+    (hρ : ∀ᶠ n in 𝓝[>] (0 : ℝ), ρ n (-1) = 0 ∧ ρ n 1 = (D n).cutoff)
+    (f : OnodaField → ℂ) (hf : ∀ X : OnodaField, f {X with cutoff := 0} = 0)
+    {c : ℂ} (h : HasRadialPole (fun n x => f {D n with cutoff := ρ n x}) c) :
+    Tendsto (fun n => f (D n)) (𝓝[>] 0) (𝓝 ((Real.pi : ℂ) * c)) := by
+  apply h.tendsto.congr'
+  filter_upwards [hρ] with n hn
+  rw [hn.1, hn.2, hf, sub_zero]
+
+private theorem zero_bare (X : OnodaField) (a μ : ℝ) (r : Fin 2) :
+    (({X with cutoff := 0} : OnodaField).projected a μ).bare r = 0 := by
+  have hz : (fun i j => ({X with cutoff := 0} : OnodaField).responseIntegral i
+      (({X with cutoff := 0} : OnodaField).surface j μ 0)) = 0 := by
+    funext i j
+    simp [responseIntegral, diskConductivity, diskIntegral]
+  exact (congrArg (({X with cutoff := 0} : OnodaField).sheet r) hz).trans (map_zero _)
+
+/-- At fixed impurity strength the resummed amplitude is continuous in
+the two *self-consistent* diagonal loops away from their impurity poles. -/
+theorem tendsto_weight {D : ℝ → OnodaField} {μ u : ℝ} {g₀ g₁ : ℂ}
+    (hs : ∀ᶠ n in 𝓝[>] (0 : ℝ), (D n).SolvesAt μ ∧
+      (D n).density = n ∧ (D n).strength = u)
+    (h₀ : Tendsto (fun n => (D n).loop .retarded μ 0 0) (𝓝[>] 0) (𝓝 g₀))
+    (h₁ : Tendsto (fun n => (D n).loop .retarded μ 1 1) (𝓝[>] 0) (𝓝 g₁))
+    (d₀ : 1 - (u : ℂ) * g₀ ≠ 0) (d₁ : 1 - (u : ℂ) * g₁ ≠ 0) :
+    Tendsto (fun n => (D n).weight μ) (𝓝[>] 0)
+      (𝓝 (((u : ℂ) / (1 - u * g₀)) * star ((u : ℂ) / (1 - u * g₁)))) := by
+  have hu : Tendsto (fun _ : ℝ => (u : ℂ)) (𝓝[>] 0) (𝓝 (u : ℂ)) := tendsto_const_nhds
+  have h := (hu.div (tendsto_const_nhds.sub (hu.mul h₀)) d₀).mul
+    (hu.div (tendsto_const_nhds.sub (hu.mul h₁)) d₁).star
+  apply h.congr'
+  filter_upwards [hs, self_mem_nhdsWithin] with n hn hn'
+  have hw := ((D n).weight_eq hn.1 (by rw [hn.2.1]; exact hn')).2.2
+  rw [hn.2.2] at hw
+  exact hw.symm
+
+/-- A regular single-circle boundary branch. The coordinate ρ runs through
+the original disk at fixed self-energy. The mixed-pole numerators are the
+angular averages of the lower-band projector and current. The diagonal
+weights are p,q, with signed coherence s. For radial velocity v, charge e
+and reduced Planck constant ℏ, j = e v / 2 and i = ℏ² v / (2 e).
+The real factor ν is the shell density of states divided by the coefficient
+of the retarded half-width in density. -/
+structure RegularCircle (D : ℝ → OnodaField) (a μ ν p q s i j : ℝ)
+    (ρ : ℝ → ℝ → ℝ) : Prop where
+  endpoints : ∀ᶠ n in 𝓝[>] (0 : ℝ), ρ n (-1) = 0 ∧ ρ n 1 = (D n).cutoff
+  coherence : s ^ 2 = p * q
+  pair : HasRadialPole (fun n x => ({D n with cutoff := ρ n x} : OnodaField).upperPair μ)
+    (ν * p * q : ℝ)
+  source : HasRadialPole (fun n x => ({D n with cutoff := ρ n x} : OnodaField).upperSource μ)
+    (ν * j * s : ℝ)
+  trace : HasRadialPole (fun n x => ({D n with cutoff := ρ n x} : OnodaField).upperTrace μ)
+    (ν * i * s : ℝ)
+  bare : ∀ r : Fin 2, HasRadialPole
+    (fun n x => (({D n with cutoff := ρ n x} : OnodaField).projected a μ).bare r)
+    (![2 * ν * i * j, 0] r : ℝ)
+  occupied : ∃ M : ℝ, ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ r, ‖((D n).projected a μ).sea r‖ ≤ n * M
+
+/-- The source and the measured trace are integrated separately. Their
+product is BK/2 from the rank-one identity s² = pq. The antisymmetric bare
+surface and both occupied traces are subleading. -/
+theorem RegularCircle.limits {D : ℝ → OnodaField} {a μ ν p q s i j : ℝ}
+    {ρ : ℝ → ℝ → ℝ} {w : ℂ} (h : RegularCircle D a μ ν p q s i j ρ)
+    (hw : Tendsto (fun n => (D n).weight μ) (𝓝[>] 0) (𝓝 w)) :
+    let L := Real.pi * ν
+    let K := L * p * q
+    let B := 2 * L * i * j
+    Moments.Limits (fun n => (D n).projected a μ) (𝓝[>] 0)
+      ⟨w, K, (B * K / 2 : ℝ), ![B, 0], 0⟩ := by
+  intro L K B
+  have hk := tendsto_disk h.endpoints (fun X => X.upperPair μ)
+    (by intro X; simp [upperPair, moment, diskIntegral]) h.pair
+  have hb := tendsto_disk h.endpoints (fun X => X.upperSource μ)
+    (by intro X; simp [upperSource, moment, diskIntegral]) h.source
+  have ht := tendsto_disk h.endpoints (fun X => X.upperTrace μ) (by
+    intro X
+    have hz : (fun i (_ : Fin 2) => ({X with cutoff := 0} : OnodaField).responseIntegral i
+        (({X with cutoff := 0} : OnodaField).pair μ raising)) = 0 := by
+      funext i j
+      simp [responseIntegral, diskConductivity, diskIntegral]
+    rw [upperTrace, hz, map_zero]) h.trace
+  refine ⟨hw, ?_, ?_, ?_, ?_⟩
+  · change Tendsto _ _ (𝓝 (K : ℂ))
+    have he : (K : ℂ) = Real.pi * ((ν * p * q : ℝ) : ℂ) := by
+      dsimp only [K, L]
+      push_cast
+      ring
+    rw [he]
+    exact hk
+  · change Tendsto (fun n => ((D n).projected a μ).upper) _ (𝓝 ((B * K / 2 : ℝ) : ℂ))
+    have he : ((B * K / 2 : ℝ) : ℂ) =
+        ((Real.pi : ℂ) * ((ν * j * s : ℝ) : ℂ)) * ((Real.pi : ℂ) * ((ν * i * s : ℝ) : ℂ)) := by
+      have hsq : (s : ℂ) ^ 2 = (p : ℂ) * q := by exact_mod_cast h.coherence
+      dsimp only [B, K, L]
+      push_cast
+      linear_combination -((Real.pi : ℂ) ^ 2 * ν ^ 2 * i * j) * hsq
+    rw [he]
+    simp only [projected_upper]
+    exact hb.mul ht
+  · intro r
+    have hb' := tendsto_disk h.endpoints (fun X => (X.projected a μ).bare r)
+      (fun X => zero_bare X a μ r) (h.bare r)
+    change Tendsto _ _ (𝓝 (![↑B, 0] r : ℂ))
+    have he : (![↑B, 0] r : ℂ) = (Real.pi : ℂ) * ((![2 * ν * i * j, 0] r : ℝ) : ℂ) := by
+      fin_cases r <;> simp [B, L] <;> ring
+    rw [he]
+    exact hb'
+  · intro r
+    obtain ⟨M, hM⟩ := h.occupied
+    have ht₀ : Tendsto (fun n : ℝ => n * M) (𝓝[>] 0) (𝓝 0) := by
+      have hi : Tendsto (fun n : ℝ => n) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
+      simpa using hi.mul_const M
+    change Tendsto _ _ (𝓝 (0 : ℂ))
+    exact tendsto_zero_iff_norm_tendsto_zero.mpr (squeeze_zero'
+      (Eventually.of_forall fun _ => norm_nonneg _) (hM.mono fun _ hh => hh r) ht₀)
 
 /-- Single-circle transport algebra. Let a and b be the diagonal weights of
 the lower-band projector, t and u the two diagonal retarded amplitudes, and
