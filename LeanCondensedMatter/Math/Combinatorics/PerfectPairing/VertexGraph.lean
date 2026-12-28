@@ -218,27 +218,6 @@ theorem PairingOn.isSplit_of_vertex_reachable_closed
     (P.vertexGraph_reachable_partner vertex (split (Sum.inl i))).symm)
   exact ⟨j, hj.symm⟩
 
-/-- Paired legs determine the same connected-component block in the induced vertex graph. -/
-theorem PairingOn.vertexGraph_componentBlock_partner {Leg Vertex : Type*}
-    [DecidableEq Vertex] [Fintype Vertex]
-    (pairing : PairingOn Leg) (vertexOfLeg : Leg → Vertex) (leg : Leg) :
-    (PairingOn.vertexGraph pairing vertexOfLeg).componentBlock (vertexOfLeg leg) =
-      (PairingOn.vertexGraph pairing vertexOfLeg).componentBlock
-        (vertexOfLeg (pairing.val leg)) :=
-  (PairingOn.vertexGraph pairing vertexOfLeg).componentBlock_eq_of_reachable
-    (PairingOn.vertexGraph_reachable_partner pairing vertexOfLeg leg).symm
-
-/-- Paired legs determine the same ambient component block when the induced graph is on a finite
-subtype. -/
-theorem PairingOn.vertexGraph_componentBlockOn_partner
-    {Leg α : Type*} [DecidableEq α] {s : Finset α}
-    (pairing : PairingOn Leg) (vertexOfLeg : Leg → ↥s) (leg : Leg) :
-    (PairingOn.vertexGraph pairing vertexOfLeg).componentBlockOn (vertexOfLeg leg) =
-      (PairingOn.vertexGraph pairing vertexOfLeg).componentBlockOn
-        (vertexOfLeg (pairing.val leg)) :=
-  (PairingOn.vertexGraph pairing vertexOfLeg).componentBlockOn_eq_of_reachable
-    (PairingOn.vertexGraph_reachable_partner pairing vertexOfLeg leg).symm
-
 /-- The vertex graph after removing the unique pair containing `cut`.
 
 Excluding both legs in the selected pair keeps any other pairs between the same
