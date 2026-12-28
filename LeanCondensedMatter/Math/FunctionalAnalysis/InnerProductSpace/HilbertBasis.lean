@@ -3,7 +3,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.RingTheory.Idempotents
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Analysis.MeanInequalities
@@ -90,6 +90,49 @@ theorem OrthonormalBasis.completeOrthogonalIdempotents_rankOne
   intro i j hij
   simp only [ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp_rankOne,
     b.inner_eq_ite, ite_eq_right hij, zero_smul]
+
+/-- In dimension equal to the number of nonzero mutually orthogonal self-adjoint
+projections, each projection has rank one. The basis keeps the projection labels. -/
+theorem OrthogonalIdempotents.exists_orthonormalBasis_rankOne
+    {𝕜 ι H : Type*} [RCLike 𝕜] [Fintype ι] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+    [FiniteDimensional 𝕜 H] [CompleteSpace H] {P : ι → H →L[𝕜] H}
+    (hP : OrthogonalIdempotents P) (hself : ∀ i, IsSelfAdjoint (P i))
+    (hne : ∀ i, P i ≠ 0) (hcard : Fintype.card ι = Module.finrank 𝕜 H) :
+    ∃ b : OrthonormalBasis ι 𝕜 H, ∀ i, P i = InnerProductSpace.rankOne 𝕜 (b i) (b i) := by
+  classical
+  have unit (i : ι) : ∃ x : H, ‖x‖ = 1 ∧ P i x = x := by
+    obtain ⟨x, hx⟩ : ∃ x : H, P i x ≠ 0 := by
+      by_contra! h
+      exact hne i (ContinuousLinearMap.ext h)
+    refine ⟨(‖P i x‖ : 𝕜)⁻¹ • P i x, ?_, ?_⟩
+    · rw [norm_smul, norm_inv, RCLike.norm_ofReal, abs_of_nonneg (norm_nonneg _),
+        inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx)]
+    · rw [map_smul]
+      exact congrArg (fun T : H →L[𝕜] H => (‖P i x‖ : 𝕜)⁻¹ • T x) (hP.idem i).eq
+  let u i := (unit i).choose
+  have hfix (i : ι) : P i (u i) = u i := (unit i).choose_spec.2
+  have kill {i j : ι} (h : i ≠ j) : P i (u j) = 0 := by
+    rw [← hfix j]
+    exact congrArg (fun T : H →L[𝕜] H => T (u j)) (hP.ortho h)
+  have ho : Orthonormal 𝕜 u := by
+    refine ⟨fun i => (unit i).choose_spec.1, ?_⟩
+    intro i j hij
+    calc
+      inner 𝕜 (u i) (u j) = inner 𝕜 (P i (u i)) (u j) := by rw [hfix]
+      _ = inner 𝕜 (u i) (P i (u j)) := (hself i).isSymmetric _ _
+      _ = 0 := by rw [kill hij, inner_zero_right]
+  let b := OrthonormalBasis.mk ho
+    (ho.linearIndependent.span_eq_top_of_card_eq_finrank' hcard).ge
+  have hb : ⇑b = u := OrthonormalBasis.coe_mk ho (ho.linearIndependent.span_eq_top_of_card_eq_finrank' hcard).ge
+  refine ⟨b, fun i => ?_⟩
+  apply ContinuousLinearMap.coe_injective
+  apply b.toBasis.ext
+  intro j
+  change P i (b j) = InnerProductSpace.rankOne 𝕜 (b i) (b i) (b j)
+  rw [InnerProductSpace.rankOne_apply, b.inner_eq_ite, hb]
+  by_cases hij : i = j
+  · subst j; simp [hfix]
+  · rw [if_neg hij, zero_smul, kill hij]
 
 namespace HilbertBasis
 

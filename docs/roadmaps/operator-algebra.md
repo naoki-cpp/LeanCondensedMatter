@@ -12,6 +12,12 @@ Their sum is the identity even for arbitrary `Q`, but idempotence uses `Q² = I`
 opposite involutions and completeness. Algebraic orthogonality means zero cross
 products; Hilbert-space orthogonal projections also require self-adjointness.
 
+For a finite family of nonzero self-adjoint orthogonal idempotents with cardinality
+equal to the dimension, [`OrthogonalIdempotents.exists_orthonormalBasis_rankOne`](../../LeanCondensedMatter/Math/FunctionalAnalysis/InnerProductSpace/HilbertBasis.lean)
+selects a unit vector in each range. Mathlib's `OrthonormalBasis.mk` and
+`LinearIndependent.span_eq_top_of_card_eq_finrank'` give a basis with the original labels.
+The rank-one identities hold independently of the phase choices.
+
 ## Fixed-sign commutator algebra
 
 [`ScalarExchange.qCommutator`](../../LeanCondensedMatter/Math/Algebra/QCommutator.lean)
