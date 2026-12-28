@@ -55,7 +55,9 @@ theorem grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluatio
     (ε : Mode → ℝ) (β μ : ℝ)
     (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
     (g : Label → ℂ) (n : ℕ) (t : ℝ) :
-    grandCanonicalGibbsDysonCoeff ε β μ (Common.fieldInteractionOn support create annihilate legs g) n t =
+    grandCanonicalGibbsDysonCoeff ε β μ hs
+          (Common.fieldInteractionOn support create annihilate legs g) n t
+          (dysonCoeff_fieldInteractionOn_mem_grandCanonicalGibbsDomain legs support ε β μ hs g n t) =
       ∑ q : Fin n → ↥support,
         Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g
             (fun i => (q i : Label)) t *
@@ -65,17 +67,25 @@ theorem grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluatio
                 (legs (q (ofLex a).1 : Label) (ofLex a).2)
                 (legs (q (ofLex b).1 : Label) (ofLex b).2)) := by
   classical
-  rw [grandCanonicalGibbsDysonCoeff, dysonCoeff_fieldInteractionOn_eq_sum legs support ε g n t]
-  rw [grandCanonicalGibbsExpectation_sum_smul_of_summable ε β μ]
-  · refine Finset.sum_congr rfl fun q _ => ?_
+  let word (l : List (FreeThermalField Mode)) : grandCanonicalGibbsDomain ε β μ :=
+    ⟨FreeThermalField.orderedProduct l,
+      FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs l⟩
+  trans grandCanonicalGibbsExpectation ε β μ hs
+    (∑ q : Fin n → ↥support, Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g
+      (fun i => (q i : Label)) t • word (List.ofFn fun i => List.ofFn (legs (q i : Label))).flatten)
+  · unfold grandCanonicalGibbsDysonCoeff
+    apply congrArg (grandCanonicalGibbsExpectation ε β μ hs)
+    apply Subtype.ext
+    rw [Submodule.coe_sum]
+    exact dysonCoeff_fieldInteractionOn_eq_sum legs support ε g n t
+  · simp only [map_sum, map_smul, smul_eq_mul]
+    refine Finset.sum_congr rfl fun q _ => ?_
     let e := FiniteIndex.dependentBlockOrderIso (fun i => width (q i : Label)) rfl
     rw [← FiniteIndex.ofFn_dependentBlockOrderIso e (fun i => legs (q i : Label))]
     apply congrArg (fun z => Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g
       (fun i => (q i : Label)) t * z)
     exact grandCanonicalGibbsExpectation_eq_sum_pairing_concrete ε β μ hs e
       (fun a => legs (q (ofLex a).1 : Label) (ofLex a).2)
-  · intro q
-    exact FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs _
 
 /-- The total physical field-vertex-diagram weight is the canonical vertex moment:
 `|S|!` times the convergence-aware bosonic Dyson coefficient. The factorial counts the global
@@ -88,7 +98,9 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dyso
     (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
     (g : Label → ℂ) {N : ℕ} (S : Finset (Fin N)) (t : ℝ) :
     (S.card.factorial : ℂ) *
-        grandCanonicalGibbsDysonCoeff ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g) S.card t =
+        grandCanonicalGibbsDysonCoeff ε β μ hs
+          (Common.fieldInteractionOn Finset.univ create annihilate legs g) S.card t
+          (dysonCoeff_fieldInteractionOn_mem_grandCanonicalGibbsDomain legs Finset.univ ε β μ hs g S.card t) =
       ∑ d : VertexDiagram (fun q => Fin (width q)) S,
         dysonThermalAmplitude legs ε β μ g d t := by
   classical
