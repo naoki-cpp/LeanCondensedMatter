@@ -116,8 +116,7 @@ private def needsBound (e : Expr) : Bool :=
     e.isAppOfArity `ENNReal.toReal 1 ||
     (e.isAppOfArity `Inv.inv 3 && e.getAppArgs[0]!.isAppOf `Matrix) ||
     e.isAppOfArity `Nat.div 2 ||
-    (e.isAppOfArity `HDiv.hDiv 6 && e.getAppArgs[0]!.isConstOf `Nat) ||
-    (e.isAppOfArity `Div.div 4 && e.getAppArgs[0]!.isConstOf `Nat)
+    e.isAppOfArity `HDiv.hDiv 6 || e.isAppOfArity `Div.div 4
 
 -- Open binders one at a time. A later hypothesis, a sibling branch or a
 -- bound on different operands cannot certify an earlier occurrence.
@@ -145,6 +144,13 @@ private partial def missingBound (lemmas : Array Name) (e : Expr) : MetaM (Optio
           let top ← mkAppOptM `Top.top #[some (← inferType x), none]
           pure #[← mkAppM ``Ne #[x, top]]
         else if e.isAppOf `Inv.inv then pure #[← mkAppM `IsUnit #[x]]
+        else if !e.getAppArgs[0]!.isConstOf `Nat then do
+          let α ← inferType x
+          if !(← isDefEq α (← inferType f.appArg!)) then pure #[]
+          else if (← synthInstance? (← mkAppM ``Field #[α])).isSome then
+            let zero ← mkAppOptM ``OfNat.ofNat #[some α, some (mkNatLit 0), none]
+            pure #[← mkAppM ``Ne #[x, zero]]
+          else pure #[]
         else pure #[← mkAppM ``Ne #[x, mkNatLit 0], ← mkAppM ``Dvd.dvd #[x, f.appArg!]]
       for goal in goals do
         unless ← proved goal lemmas do
@@ -175,6 +181,9 @@ private def nestedScope (a b : Nat) := fun (_h : b < a) => a - b
 private theorem doubleBound (a : Nat) : a ≤ a + a := Nat.le_add_right _ _
 private def doubleDiff (a : Nat) := a + a - a
 private def reversed (a b : Nat) (_h : a ≤ b) := a - b
+private def fieldRatio {K : Type} [Field K] (a b : K) (_h : b ≠ 0) := a / b
+private def wrongRatio {K : Type} [Field K] (a b : K) (_h : a ≠ 0) := a / b
+private def uncheckedRatio {K : Type} [Field K] (a b : K) := a / b
 private def partialQuotient (a b : Nat) (_h : b ≠ 0) := a / b
 private theorem proofZeroDiv (n : Nat) : ∃ _ : Nat, True := ⟨n / 0, True.intro⟩
 private theorem proofUnderflow : ∃ _ : Nat, True := ⟨(0 : Nat) - 1, True.intro⟩
@@ -196,6 +205,7 @@ run_cmd do
     unless (d.value.find? literalViolation).isSome == expected do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
+      (``fieldRatio, true), (``wrongRatio, false), (``uncheckedRatio, false),
       (``reversed, false), (``partialQuotient, false), (``guarded, true), (``nestedScope, true), (``unrelated, false), (``mixed, false),
       (``symbolic, false), (``ordinary, true), (``underflow, false), (``quotient, false),
       (``exactQuotient, true), (``clipped, false), (``nonnegative, true)] do

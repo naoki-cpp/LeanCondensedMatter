@@ -34,11 +34,12 @@ noncomputable def permutationConnectedCycleSeries
   PowerSeries.mk fun m =>
     if m = 0 then 0
     else
+      have hfac : (Nat.factorial m : R) ≠ 0 := by
+        exact_mod_cast Nat.factorial_ne_zero m
       (∑ x : Fin m → ι,
         singleCycleContribution ζ (fun a b : Fin m => K (x a) (x b)) Finset.univ) /
-          (Nat.factorial m : R)
+          (Units.mk0 (Nat.factorial m : R) hfac).val
 
-omit [CharZero R] in
 @[simp]
 theorem constantCoeff_permutationConnectedCycleSeries
     (ζ : R) (K : Matrix ι ι R) :
@@ -55,6 +56,7 @@ theorem coeff_permutationConnectedCycleSeries_of_pos
   rw [permutationConnectedCycleSeries, PowerSeries.coeff_mk]
   rw [ite_eq_right (Nat.ne_of_gt hm)]
   rw [sum_singleCycleContribution_assignments_eq_factorial_mul_trace ζ K m hm]
+  simp only [Units.val_mk0]
   rw [← Nat.mul_factorial_pred (Nat.ne_of_gt hm)]
   push_cast
   have hm0 : (m : R) ≠ 0 := by
