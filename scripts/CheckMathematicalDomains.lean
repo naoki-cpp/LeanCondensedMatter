@@ -268,11 +268,11 @@ private theorem diffAddComplexNe {a b : ℝ} {z : ℂ} (hz : z.im ≠ 0) :
 
 -- Decompose only expressions with a real offset and a provably nonzero imaginary part.
 private theorem imagRealMulNe {a : ℝ} (ha : a ≠ 0) :
-    (Complex.I * (a : ℂ)).im ≠ 0 := by simpa using ha
+    (Complex.I * (a : ℂ)).im ≠ 0 := by simpa [Complex.mul_im] using ha
 
 private theorem imagProductNe {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
     (Complex.I * ((a : ℂ) * (b : ℂ))).im ≠ 0 := by
-  simpa using imagRealMulNe (mul_ne_zero ha hb)
+  simpa only [Complex.ofReal_mul] using imagRealMulNe (mul_ne_zero ha hb)
 
 private theorem productImagNe {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
     ((a : ℂ) * (b : ℂ) * Complex.I).im ≠ 0 := by

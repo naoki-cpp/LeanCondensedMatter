@@ -231,6 +231,7 @@ private theorem twoMode_exponential_solution (P Q : ℝ → ℝ) {A d slow fast 
   exact ⟨hsumt, by simpa only [mul_assoc] using hquad⟩
 
 set_option maxHeartbeats 800000 in
+-- Checking both exponential coefficients unfolds the orbital and collision rates together.
 /-- In the strictly overdamped continuous-zonal two-mode model, the polarization
 is exactly a sum of two distinct exponentials for arbitrary initial data.
 The slow rate is strictly larger than the quasistationary rate. Its excess
