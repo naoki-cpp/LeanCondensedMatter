@@ -67,7 +67,7 @@ theorem constantCoeff_grandCanonicalGibbsDysonSeries
   rw [← PowerSeries.coeff_zero_eq_constantCoeff, coeff_grandCanonicalGibbsDysonSeries]
   unfold grandCanonicalGibbsDysonCoeff
   apply grandCanonicalGibbsExpectation_id
-  exact Common.dysonCoeff_zero _ _ _
+  exact Common.dysonCoeff_zero (freeEigenvalue ε) V β
 
 end
 end Bosonic
