@@ -380,6 +380,12 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
 
 private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) : MetaM (Option Expr) := do
   if fuel == 0 then return none
+  -- Try exact local evidence before unifying with potentially large terms.
+  for decl in ← getLCtx do
+    if decl.type == target then
+      let proof := decl.toExpr
+      if fuel == 8 then checkWithKernel (mkExpectedPropHint proof target)
+      return some proof
   let rules := nonzeroRules target
   let ty := target.getAppArgs[0]?.getD (.sort .zero)
   let integral := ty.isConstOf `Nat || ty.isConstOf `Int
@@ -636,12 +642,12 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
 
 -- Open binders one at a time. A later hypothesis, a sibling branch or a
 -- bound on different operands cannot certify an earlier occurrence.
-private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
+private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Bool × Expr)))
     (lemmas : Array Name) (e : Expr) : MetaM (Option String) := do
   if (e.find? needsBound).isNone then return none
   let ctx ← getLCtx
   let scope := if ctx.isEmpty then none else ctx.lastDecl.map (·.fvarId)
-  let key := (scope, e)
+  let key := (scope, false, e)
   if (← seen.get).contains key then return none
   seen.modify (·.insert key)
   match e with
@@ -712,7 +718,11 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
             pure #[← mkAppM ``Ne #[x, zero]]
           else pure #[]
         else pure #[← mkAppM ``Ne #[x, mkNatLit 0], ← mkAppM ``Dvd.dvd #[x, f.appArg!]]
+      -- Different numerators can share a denominator. Reuse only kernel-checked
+      -- goals in this binder scope, separately from visited expression nodes.
       for goal in goals do
+        let certified := (scope, true, goal)
+        if (← seen.get).contains certified then continue
         let result ← tryCatchRuntimeEx
           (withCurrHeartbeats <| withTheReader Core.Context
             (fun ctx => { ctx with maxHeartbeats := 3500000 }) do
@@ -721,6 +731,7 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
         let some result := result | return some s!"incomplete search for {← ppExpr goal}"
         if result.isNone then
           return some s!"missing proof of {← ppExpr goal}"
+        seen.modify (·.insert certified)
     if let some msg ← visit seen lemmas f then return some msg
     if let some msg ← visit seen lemmas x then
       if let some op := f.getAppFn.constName? then
@@ -756,6 +767,9 @@ private def doubleDiff (a : Nat) := a + a - a
 private def reversed (a b : Nat) (_h : a ≤ b) := a - b
 private def fieldRatio {K : Type} [Field K] (a b : K) (_h : b ≠ 0) := a / b
 private def wrongRatio {K : Type} [Field K] (a b : K) (_h : a ≠ 0) := a / b
+private def sharedDenominator {K : Type} [Field K] (a b : K) (_h : b ≠ 0) := (a / b, 1 / b)
+private def separateBranches {K : Type} [Field K] (a b : K) [Decidable (b ≠ 0)] :=
+  if _h : b ≠ 0 then a / b else 1 / b
 private def uncheckedRatio {K : Type} [Field K] (a b : K) := a / b
 private noncomputable def positiveScale (x : ℝ) (_hx : 0 < x) : ℂ := 1 / (x : ℂ)
 private def branch (a b : ℕ) := if b ≤ a then a - b else b - a
@@ -866,6 +880,7 @@ run_cmd do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
       (``gapRatio, true), (``weightedGapRatio, true), (``unguardedGap, false), (``familyNorm, true), (``wrongFamily, false),
+      (``sharedDenominator, true), (``separateBranches, false),
       (``puncturedPoint, true), (``wrongPuncture, false),
       (``aboveThreshold, true), (``arbitraryThreshold, false),
       (``broadened, true), (``missingWidth, false), (``offRealAxis, true), (``possiblePole, false),
