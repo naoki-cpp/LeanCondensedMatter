@@ -103,7 +103,7 @@ It is trace class exactly when the occupation weights are summable
 (`completedFreeHeatOperator_isTraceClass_iff`); its trace then equals the
 partition function at `μ = 0`. For `H₀ − μN`, grand-canonical summability forces
 positive shifted energies and gives
-`grandCanonicalAlgebraicPartition_eq_completedFreeHeatOperator_trace`.
+`grandCanonicalPartitionFunction_eq_completedFreeHeatOperator_trace`.
 Equality of totalized sums alone proves neither convergence nor normalization.
 
 The free Hamiltonian and each `Nᵢ` are self-adjoint on their maximal diagonal

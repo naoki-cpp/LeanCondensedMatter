@@ -17,7 +17,7 @@ KMS rotation uses the algebraic energy shift and the ladder trace reindexing in
 `Bosonic.Algebra.LadderTraceCyclicity`. The Gibbs factor uses `ξ = ε − μ`, not the physical
 free evolution dispersion alone. Combining rotation with the CCR peels off the head field
 and gives a finite sum over the tail positions. This step needs summable numerators for the
-wrapped word and the words with one tail position erased, not closure of the domain under
+original word, the wrapped word and the words with one tail position erased, not closure of the domain under
 products. The scalar step requires only `q ≠ 1`.
 
 Compare Schönhammer, arXiv:1707.05111, §III.B, Eqs. (25)–(28), lower sign. For annihilation,
@@ -44,9 +44,12 @@ No energy reference, particle-number conservation law, or convergence of
 arbitrary Gibbs numerators is inferred by this equation alone. -/
 private theorem grandCanonicalGibbsExpectation_operator_comp_rotate
     (ε : Mode → ℝ) (β μ : ℝ) (C : FreeThermalField Mode)
-    (A : FockSpace Mode →ₗ[ℂ] FockSpace Mode) :
-    grandCanonicalGibbsExpectation ε β μ (C.operator.comp A) =
-      C.kmsFactor (fun i => ε i - μ) β * grandCanonicalGibbsExpectation ε β μ (A.comp C.operator) := by
+    (A : FockSpace Mode →ₗ[ℂ] FockSpace Mode)
+    (hsum : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
+    (hL : C.operator.comp A ∈ grandCanonicalGibbsDomain ε β μ)
+    (hR : A.comp C.operator ∈ grandCanonicalGibbsDomain ε β μ) :
+    grandCanonicalGibbsExpectation ε β μ hsum ⟨C.operator.comp A, hL⟩ =
+      C.kmsFactor (fun i => ε i - μ) β * grandCanonicalGibbsExpectation ε β μ hsum ⟨A.comp C.operator, hR⟩ := by
   let ξ : Mode → ℝ := fun i => ε i - μ
   let W := Common.diagonalEvolution (freeEigenvalue ξ) (-β)
   have hs : Finsupp.CarriesShift (freeEigenvalue ξ) C.operator (C.energyShift ξ) := by
@@ -63,12 +66,14 @@ private theorem grandCanonicalGibbsExpectation_operator_comp_rotate
     cases C with
     | annihilation i => exact tsumTrace_annihilate_comp i _
     | creation i => exact tsumTrace_create_comp i _
-  unfold grandCanonicalGibbsExpectation
-  change Finsupp.tsumTrace (W.comp (C.operator.comp A)) / _ =
-    C.kmsFactor ξ β * (Finsupp.tsumTrace (W.comp (A.comp C.operator)) / _)
-  rw [← LinearMap.comp_assoc, hmove, LinearMap.smul_comp,
+  have hW : Finsupp.tsumTrace W ≠ 0 :=
+    tsumTrace_diagonalEvolution_ne_zero ε β μ hsum
+  change Finsupp.tsumTrace (W.comp (C.operator.comp A)) / Finsupp.tsumTrace W =
+    C.kmsFactor ξ β * (Finsupp.tsumTrace (W.comp (A.comp C.operator)) / Finsupp.tsumTrace W)
+  apply (div_eq_iff hW).2
+  rw [mul_assoc, div_mul_cancel₀ _ hW, ← LinearMap.comp_assoc, hmove, LinearMap.smul_comp,
     Finsupp.tsumTrace_smul, LinearMap.comp_assoc, hcyclic,
-    LinearMap.comp_assoc, mul_div_assoc]
+    LinearMap.comp_assoc]
 
 variable [DecidableEq Mode]
 
@@ -77,38 +82,42 @@ the indexed sum of CCR contractions with their erased-word expectations. -/
 theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_sum
     (ε : Mode → ℝ) (β μ : ℝ) (C : FreeThermalField Mode) (l : List (FreeThermalField Mode))
     (hne : C.kmsFactor (fun i => ε i - μ) β ≠ 1)
+    (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
+    (hhead : orderedProduct (C :: l) ∈ grandCanonicalGibbsDomain ε β μ)
     (hrotate : orderedProduct (l ++ [C]) ∈ grandCanonicalGibbsDomain ε β μ)
     (herase : ∀ j : Fin l.length, orderedProduct (l.eraseIdx j) ∈ grandCanonicalGibbsDomain ε β μ) :
-    grandCanonicalGibbsExpectation ε β μ (orderedProduct (C :: l)) =
+    grandCanonicalGibbsExpectation ε β μ hs ⟨orderedProduct (C :: l), hhead⟩ =
       (C.kmsFactor (fun i => ε i - μ) β / (C.kmsFactor (fun i => ε i - μ) β - 1)) *
         ∑ j : Fin l.length,
           FieldLabel.exchangeValue .boson C (l[(j : ℕ)]'j.isLt) *
-            grandCanonicalGibbsExpectation ε β μ (orderedProduct (l.eraseIdx j)) := by
-  set E : ℂ := grandCanonicalGibbsExpectation ε β μ (orderedProduct (C :: l))
-  set P : ℂ := grandCanonicalGibbsExpectation ε β μ (C.operatorPeelSum l)
-  set R : ℂ := grandCanonicalGibbsExpectation ε β μ ((orderedProduct l).comp C.operator)
+            grandCanonicalGibbsExpectation ε β μ hs ⟨orderedProduct (l.eraseIdx j), herase j⟩ := by
   have hRmem : (orderedProduct l).comp C.operator ∈ grandCanonicalGibbsDomain ε β μ := by
     simpa [orderedProduct, List.map_append, List.prod_append, Module.End.mul_eq_comp]
       using hrotate
-  have hPmem : C.operatorPeelSum l ∈ grandCanonicalGibbsDomain ε β μ := by
-    simp only [operatorPeelSum, ScalarExchange.peelSum, one_pow, one_mul]
-    exact Submodule.sum_mem _ fun j _ =>
-      (grandCanonicalGibbsDomain ε β μ).smul_mem _ (herase j)
-  have hpeel : E = P + R := by
-    dsimp only [E]
+  let G := grandCanonicalGibbsExpectation ε β μ hs
+  let E := G ⟨orderedProduct (C :: l), hhead⟩
+  let R := G ⟨(orderedProduct l).comp C.operator, hRmem⟩
+  let P : grandCanonicalGibbsDomain ε β μ :=
+    ∑ j : Fin l.length, FieldLabel.exchangeValue .boson C (l[(j : ℕ)]'j.isLt) •
+      (⟨orderedProduct (l.eraseIdx j), herase j⟩ : grandCanonicalGibbsDomain ε β μ)
+  have hpeel : E = G P + R := by
+    unfold E R
+    rw [← map_add]
+    apply congrArg G
+    apply Subtype.ext
+    change orderedProduct (C :: l) = P.val + (orderedProduct l).comp C.operator
     rw [orderedProduct_cons, C.operator_comp_orderedProduct_eq_operatorPeelSum]
-    exact (Finsupp.summableDiagonalTraceRatioLinear
-      (Common.diagonalEvolution (freeEigenvalue (fun i => ε i - μ)) (-β))).map_add
-        ⟨_, hPmem⟩ ⟨_, hRmem⟩
+    unfold P
+    rw [Submodule.coe_sum]
+    simp only [operatorPeelSum, ScalarExchange.peelSum, one_pow, one_mul]
+    rfl
   have hkms : E = C.kmsFactor (fun i => ε i - μ) β * R :=
-    grandCanonicalGibbsExpectation_operator_comp_rotate ε β μ C (orderedProduct l)
-  rw [show E = _ * P from ScalarExchange.eq_ratio_mul_of_exchange_rotation
-    (by simpa only [one_mul] using hpeel) hkms (sub_ne_zero.mpr hne)]
-  congr 1
-  simp only [P, operatorPeelSum, ScalarExchange.peelSum, one_pow, one_mul]
-  exact grandCanonicalGibbsExpectation_sum_smul_of_summable ε β μ
-    (fun j : Fin l.length => FieldLabel.exchangeValue .boson C (l[(j : ℕ)]'j.isLt))
-    (fun j => orderedProduct (l.eraseIdx j)) herase
+    grandCanonicalGibbsExpectation_operator_comp_rotate ε β μ C (orderedProduct l) hs
+      (by simpa only [orderedProduct_cons] using hhead) hRmem
+  have heq : E = C.kmsFactor (fun i => ε i - μ) β / (C.kmsFactor (fun i => ε i - μ) β - 1) * G P :=
+    ScalarExchange.eq_ratio_mul_of_exchange_rotation
+      (by simpa only [one_mul] using hpeel) hkms (sub_ne_zero.mpr hne)
+  simpa only [E, G, P, map_sum, map_smul, smul_eq_mul] using heq
 
 end FreeThermalField
 

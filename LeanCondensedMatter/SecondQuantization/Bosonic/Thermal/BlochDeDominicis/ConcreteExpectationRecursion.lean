@@ -34,8 +34,9 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
     (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
     {α : Type*} [Fintype α] [LinearOrder α] {n : ℕ}
     (e : Fin n ≃o α) (C : α → FreeThermalField Mode) :
-    grandCanonicalGibbsExpectation ε β μ
-        (FreeThermalField.orderedProduct (List.ofFn fun i => C (e.toEquiv i))) =
+    grandCanonicalGibbsExpectation ε β μ hs
+        ⟨FreeThermalField.orderedProduct (List.ofFn fun i => C (e.toEquiv i)),
+          FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs _⟩ =
       ∑ pairing : PairingOn α,
         pairing.evaluation (pairing.weight .boson)
           (fun a b => Common.freeThermalPairValue .boson (fun i => ε i - μ) β (C a) (C b)) := by
@@ -48,14 +49,18 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
     cases C with
     | creation i => exact (hpos i).ne'
     | annihilation i => simpa only [FieldLabel.energyShift, mul_neg, neg_ne_zero] using (hpos i).ne'
-  let E := fun fields => grandCanonicalGibbsExpectation ε β μ (orderedProduct fields)
-  have hnil : E [] = 1 := by simpa [E] using grandCanonicalGibbsExpectation_id ε β μ hs
+  have hden : ∀ C : FreeThermalField Mode, C.kmsFactor ξ β - 1 ≠ 0 :=
+    fun C => sub_ne_zero.mpr (by simpa using hne C)
+  let E := fun fields => grandCanonicalGibbsExpectation ε β μ hs ⟨orderedProduct fields, hsum fields⟩
+  have hnil : E [] = 1 := by
+    apply grandCanonicalGibbsExpectation_id ε β μ hs
+    exact orderedProduct_nil
   have peel (C : FreeThermalField Mode) (l : List (FreeThermalField Mode)) :
       E (C :: l) = C.kmsFactor ξ β / (C.kmsFactor ξ β - 1) *
         ∑ j : Fin l.length, FieldLabel.exchangeValue .boson C (l[(j : ℕ)]'j.isLt) *
           E (l.eraseIdx j) := by
     exact grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_sum
-      ε β μ C l (by simpa using hne C) (hsum _) (fun _ => hsum _)
+      ε β μ C l (sub_ne_zero.mp (hden C)) hs (hsum _) (hsum _) (fun _ => hsum _)
   by_cases h : 2 ∣ n
   · obtain ⟨k, rfl⟩ := h
     let R := Common.BlochDeDominicis.ExpectationPairingRecursion.ofIndexedPeel .boson

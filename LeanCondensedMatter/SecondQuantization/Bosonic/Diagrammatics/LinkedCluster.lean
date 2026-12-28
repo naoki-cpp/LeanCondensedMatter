@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.FieldDysonExpansion
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant
@@ -31,7 +32,9 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
     (g : Label → ℂ) (n : ℕ) :
     (n.factorial : ℂ) *
         PowerSeries.coeff n
-          (PowerSeries.logOf (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g))) =
+          (PowerSeries.logOf (grandCanonicalGibbsDysonSeries ε β μ hs
+            (Common.fieldInteractionOn Finset.univ create annihilate legs g)
+            (fun k => dysonCoeff_fieldInteractionOn_mem_grandCanonicalGibbsDomain legs Finset.univ ε β μ hs g k β))) =
       ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
         (Finset.univ : Finset (Fin n)) // d.vertexGraph.Connected},
         dysonThermalAmplitude legs ε β μ g d.1 β := by
@@ -52,7 +55,9 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
   let c : ∀ {T : Finset (Fin n)}, D.ConnectedObject T → ℂ := fun d => w d.1
   have hMoment :
       ∀ S : Finset (Fin n), PowerSeries.egfCoeff
-          (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g))
+          (grandCanonicalGibbsDysonSeries ε β μ hs
+            (Common.fieldInteractionOn Finset.univ create annihilate legs g)
+            (fun k => dysonCoeff_fieldInteractionOn_mem_grandCanonicalGibbsDomain legs Finset.univ ε β μ hs g k β))
           S.card = Finpartition.momentFromCumulant (D.connectedSum c) S := by
     intro S
     rw [← @Combinatorics.ConnectedDecomposition.sum_eq_momentFromCumulant _ _ _ _ D S

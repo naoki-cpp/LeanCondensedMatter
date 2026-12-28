@@ -5,7 +5,6 @@ import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Heat
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
 import LeanCondensedMatter.QuantumTheory.Gibbs.HeatOperator
-import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs
 
 set_option linter.style.header false
 
@@ -74,7 +73,7 @@ theorem completedFreeHeatOperator_isTraceClass_iff
 
 /-- For `β > 0`, grand-canonical summability suffices to identify the two traces.
 The empty mode set still has a vacuum; no finite-mode assumption is needed. -/
-theorem grandCanonicalAlgebraicPartition_eq_completedFreeHeatOperator_trace
+theorem grandCanonicalPartitionFunction_eq_completedFreeHeatOperator_trace
     (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 < β)
     (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) :
@@ -83,11 +82,10 @@ theorem grandCanonicalAlgebraicPartition_eq_completedFreeHeatOperator_trace
     let hg : ∀ i, 0 ≤ ε i - μ := fun i =>
       ((mul_pos_iff_of_pos_left hβ).mp
         (((eigenbasisGibbsSummable_grandCanonicalEnergy_iff ε β μ).mp hsum).1 i)).le
-    grandCanonicalAlgebraicPartition ε β μ =
+    (Common.grandCanonicalPartitionFunction (Config := Occupation Mode) ε β μ : ℂ) =
       ((completedFreeHeatOperator_isTraceClass_iff (fun i => ε i - μ) β hβ hg).2 hs).trace := by
   intro hs hg
-  rw [grandCanonicalAlgebraicPartition_eq_coe_grandCanonicalPartitionFunction,
-    Common.grandCanonicalPartitionFunction_eq_shifted]
+  rw [Common.grandCanonicalPartitionFunction_eq_shifted]
   exact (heatTrace_eq_eigenbasisPartitionFunction_of_basis_action
     (completedFreeHeatOperator (fun i => ε i - μ) β hβ hg)
     ((completedFreeHeatOperator_isTraceClass_iff _ β hβ hg).2 hs)

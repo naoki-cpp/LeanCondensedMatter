@@ -508,7 +508,7 @@
     "eigenbasisGibbsSummable_grandCanonicalEnergy_iff",
     "eigenbasisGibbsSummable_freeEigenvalue_iff",
     "completedFreeHeatOperator_isTraceClass_iff",
-    "grandCanonicalAlgebraicPartition_eq_completedFreeHeatOperator_trace",
+    "grandCanonicalPartitionFunction_eq_completedFreeHeatOperator_trace",
     "tendsto_completedParticleNumberTruncation",
     "norm_one_sub_completedParticleNumberTruncation"
   ],
