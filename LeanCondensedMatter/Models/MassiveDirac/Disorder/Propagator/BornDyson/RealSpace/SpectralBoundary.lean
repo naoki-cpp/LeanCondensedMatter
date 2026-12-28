@@ -213,7 +213,8 @@ theorem tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
 moments conjugate the retarded moments, but the first Pauli component keeps its own
 factor `-i ℏ v` and hence is **anti**-conjugate at the same signed radius. -/
 def finiteCutoffBornDysonRadialGreenCleanBoundary
-    (side : SpectralSide) (v m E hbar : ℝ) [_hbar_ne : NeZero hbar] (P r : ℝ) : Matrix2 :=
+    (side : SpectralSide) (v m E hbar : ℝ) [_hv_ne : NeZero v] [_hbar_ne : NeZero hbar]
+    (P r : ℝ) : Matrix2 :=
   let moment := finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2)
   let select (z : ℂ) := match side with
     | .retarded => z
@@ -235,7 +236,8 @@ theorem tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix (_hbar_ne := ⟨hh⟩)
       side v m E q.2 q.1 hbar P r) (l.curry l)
-      (nhds (finiteCutoffBornDysonRadialGreenCleanBoundary (_hbar_ne := ⟨hh⟩) side v m E hbar P r)) := by
+      (nhds (finiteCutoffBornDysonRadialGreenCleanBoundary
+        (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) side v m E hbar P r)) := by
   letI : NeZero hbar := ⟨hh⟩
   intro l
   let moment := finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2)
@@ -286,7 +288,8 @@ theorem tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered
     Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonRealSpaceGreenMatrix
       side v m E q.2 q.1 hbar P (polarPoint2D r θ)) (l.curry l)
       (nhds (InternalSpace.inPlaneSpinRotation θ *
-        finiteCutoffBornDysonRadialGreenCleanBoundary (_hbar_ne := ⟨hh⟩) side v m E hbar P r *
+        finiteCutoffBornDysonRadialGreenCleanBoundary
+          (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) side v m E hbar P r *
         InternalSpace.inPlaneSpinRotation (-θ))) := by
   letI : NeZero hbar := ⟨hh⟩
   intro l
@@ -586,7 +589,8 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     (∃ C : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ s r, r ∈ Set.Icc (-R) R →
       ‖finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix (_hbar_ne := ⟨hh⟩) s v m E q.2 q.1 hbar P r‖ ≤ C) ∧
-    ∀ s, ContinuousOn (finiteCutoffBornDysonRadialGreenCleanBoundary (_hbar_ne := ⟨hh⟩) s v m E hbar P) (Set.Icc (-R) R) := by
+    ∀ s, ContinuousOn (finiteCutoffBornDysonRadialGreenCleanBoundary
+      (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) s v m E hbar P) (Set.Icc (-R) R) := by
   letI : NeZero hbar := ⟨hh⟩
   intro l
   obtain ⟨L₀, L₁, hL₀, hL₁, hU₀, hU₁⟩ := exists_uniform_retarded_generator_and_deriv

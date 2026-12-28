@@ -548,6 +548,11 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   if op == `Filter.Tendsto && e.getAppNumArgs == 5 then
     let a := e.getAppArgs
     return some (a.set! 2 (← underFilter a[2]! a[3]!))
+  -- Both functions in Tendsto.congr' are evaluated on the same source filter.
+  -- Its equality proof may elaborate directly to an Eventually predicate.
+  if op == `Filter.Tendsto.congr' && e.getAppNumArgs == 8 then
+    let a := e.getAppArgs
+    return some ((a.set! 2 (← underFilter a[2]! a[4]!)).set! 3 (← underFilter a[3]! a[4]!))
   if op == `Filter.eventually_of_mem && e.getAppNumArgs == 6 then
     let a := e.getAppArgs
     return some (a.set! 2 (← underFilter a[2]! a[1]!))
@@ -567,15 +572,10 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   -- In a limit combinator, pair each function with its own Tendsto premise.
   unless #[`Filter.Tendsto.comp, `Filter.Tendsto.const_mul, `Filter.Tendsto.mul,
       `Filter.Tendsto.add, `Filter.Tendsto.sub, `Filter.Tendsto.neg, `Filter.Tendsto.div,
-      `Filter.Tendsto.norm, `Filter.Tendsto.congr'].contains op do return none
+      `Filter.Tendsto.norm].contains op do return none
   let mut a := e.getAppArgs
   for h in e.getAppArgs do
     let t ← inferType h
-    if t.isAppOfArity `Filter.EventuallyEq 5 then
-      let args := t.getAppArgs
-      for i in [:a.size] do
-        if a[i]!.isLambda && (a[i]! == args[3]! || a[i]! == args[4]!) then
-          a := a.set! i (← underFilter a[i]! args[2]!)
     if t.isAppOfArity `Filter.Tendsto 5 then
       let args := t.getAppArgs
       for i in [:a.size] do

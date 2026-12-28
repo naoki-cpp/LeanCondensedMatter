@@ -137,7 +137,8 @@ theorem tendsto_disorderStrength_mul_bornRtaLongitudinalConductivityClosedForm
         (e ^ 2 * hbar * v ^ 2 * (fermiEnergy ^ 2 - m ^ 2) /
           (Real.pi * (fermiEnergy ^ 2 + 3 * m ^ 2)))) := by
   refine tendsto_const_nhds.congr' (Eventually.of_forall fun w => ?_)
-  exact (mul_div_cancel₀ _ (show 0 < w.1 from w.2).ne').symm
+  have hw := (show 0 < w.1 from w.2).ne'
+  exact (mul_div_cancel₀ _ hw).symm
 
 end
 

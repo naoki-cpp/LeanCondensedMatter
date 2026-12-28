@@ -103,7 +103,9 @@ theorem tendsto_strictThreshold_spectralKernel_finite_window
         rw [← heq, min_eq_left (by linarith), max_eq_right (by linarith)]
       rw [← heq, strictThresholdPoleWeight_at_cutoff]
       refine hr.congr' ?_
-      filter_upwards [self_mem_nhdsWithin] with broadening (_hbroadening : 0 < broadening)
+      refine Filter.eventually_of_mem self_mem_nhdsWithin ?_
+      intro broadening _hbroadening
+      change 0 < broadening at _hbroadening
       simp [hc]
     · have hc : c < center :=
         max_lt (by linarith) (lt_of_le_of_lt (min_le_left _ _) habove)
@@ -112,7 +114,9 @@ theorem tendsto_strictThreshold_spectralKernel_finite_window
       rw [strictThresholdPoleWeight_of_above habove]
       exact h
   refine hlimit.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with broadening (hbroadening : 0 < broadening)
+  refine Filter.eventually_of_mem self_mem_nhdsWithin ?_
+  intro broadening hbroadening
+  change 0 < broadening at hbroadening
   exact (hexact broadening hbroadening.ne').symm
 
 end

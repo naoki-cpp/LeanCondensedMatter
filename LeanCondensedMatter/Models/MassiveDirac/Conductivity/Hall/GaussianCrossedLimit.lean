@@ -104,7 +104,8 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let p := √((E ^ 2 - m ^ 2) / v ^ 2)
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
-    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary (_hbar_ne := ⟨hh⟩) s v m E ℏ P
+    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
+      (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) s v m E ℏ P
     let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ)
     Tendsto (fun q : ℝ × ℝ =>
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
@@ -249,7 +250,8 @@ private theorem normalize_x (e v m E ℏ p : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ)
 private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ)
     (hv : v ≠ 0) (hh : 0 < ℏ) (hE : 0 < E) (hP : 0 ≤ P) (hp : 0 < p) (hr : 0 ≤ r)
     (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2) :
-    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P r
+    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
+      (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P r
     let s := p * r / ℏ
     let J := onShellRadialCurrent m E (v * p) s
     ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * radialTrace .x r (G .retarded) (G .advanced) (J 0) (J 1) =
@@ -307,6 +309,7 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
       (atTop.curry (atTop.curry (l.curry l)))
       (𝓝 (((4 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
+  letI : NeZero v := ⟨hv⟩
   letI : NeZero ℏ := ⟨hh.ne'⟩
   intro l
   let p := √((E ^ 2 - m ^ 2) / v ^ 2)
@@ -476,7 +479,8 @@ private theorem mixed_moment (s L : ℝ) (hL : 0 ≤ L) :
 private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
     (hv : v ≠ 0) (hh : 0 < ℏ) (hE : 0 < E) (hP : p < P) (hp : 0 < p)
     (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2) :
-    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P r
+    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
+      (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P r
     let s := p * r / ℏ
     let J := onShellRadialCurrent m E (v * p) s
     ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * radialTrace .psi r (G .retarded) (G .advanced) (J 0) (J 1) =
@@ -554,6 +558,7 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         .psi e v m E q.2.2.2 q.2.2.1 ℏ q.2.1 q.1)
       (atTop.curry (atTop.curry (l.curry l))) (𝓝 0) := by
+  letI : NeZero v := ⟨hv⟩
   letI : NeZero ℏ := ⟨hh.ne'⟩
   intro l
   let p := √((E ^ 2 - m ^ 2) / v ^ 2)

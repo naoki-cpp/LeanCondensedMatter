@@ -48,7 +48,7 @@ theorem damping_eq_half_hbar_mul_rate (hbar damping : ℝ) (hhbar : hbar ≠ 0) 
 theorem damping_eq_hbar_div_two_lifetime (hbar damping : ℝ) (hhbar : hbar ≠ 0) (hdamping : damping ≠ 0) :
     damping = hbar / (2 * lifetimeOfDamping hbar damping hhbar hdamping) := by
   have _ht := lifetimeOfDamping_ne_zero hbar damping hhbar hdamping
-  rw [div_mul_eq_div_div, lifetimeOfDamping, div_inv_eq_mul]
+  rw [div_mul_eq_div_div, div_eq_mul_inv (hbar / 2), lifetimeOfDamping, inv_inv]
   exact damping_eq_half_hbar_mul_rate hbar damping hhbar
 
 /-- For the scalar damped-pole ansatz, squaring the amplitude doubles the exponent.

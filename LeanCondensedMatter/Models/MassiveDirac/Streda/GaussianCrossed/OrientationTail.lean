@@ -458,8 +458,8 @@ private theorem crossed_cartesian_eq_polar (x : Fin 2 → ℝ) :
     exact (Complex.norm_mul_sin_arg z).symm
 
 /-- The clean hard-cutoff Green matrix in the same Cartesian coordinates as the Fourier phase. -/
-def bornDysonCleanFourierGreen (s : SpectralSide) (v m E ℏ : ℝ) [_hbar_ne : NeZero ℏ]
-    (P : ℝ) (x : Fin 2 → ℝ) : Matrix2 :=
+def bornDysonCleanFourierGreen (s : SpectralSide) (v m E ℏ : ℝ)
+    [_hv_ne : NeZero v] [_hbar_ne : NeZero ℏ] (P : ℝ) (x : Fin 2 → ℝ) : Matrix2 :=
   let z := Complex.measurableEquivPi.symm x
   InternalSpace.inPlaneSpinRotation z.arg *
     finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P ‖z‖ *
@@ -534,7 +534,8 @@ local instance : MeasurableMul₂ Matrix2 :=
 private theorem measurable_bornDysonCleanFourierGreen
     (s : SpectralSide) (v m E ℏ P : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0)
     (hP : 0 ≤ P) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
-    Measurable (bornDysonCleanFourierGreen (_hbar_ne := ⟨hh⟩) s v m E ℏ P) := by
+    Measurable (bornDysonCleanFourierGreen (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) s v m E ℏ P) := by
+  letI : NeZero v := ⟨hv⟩
   letI : NeZero ℏ := ⟨hh⟩
   have hrad : Continuous (finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P) := by
     apply continuous_iff_continuousAt.mpr
@@ -683,7 +684,7 @@ theorem tendsto_integral_disk_weightedBornDysonCrossed_ordered
     let G (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
     let J (q : ℝ × ℝ) i x := (q.1 : ℂ) •
       bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P x
-    let C s := bornDysonCleanFourierGreen (_hbar_ne := ⟨hh⟩) s v m E ℏ P
+    let C s := bornDysonCleanFourierGreen (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) s v m E ℏ P
     let K := bornDysonOnShellFourierCurrent v m E ℏ hv hh hmetal
     Tendsto (fun q : ℝ × ℝ => ∫ x in momentumDisk R,
       gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q) x) (l.curry l)
@@ -753,7 +754,7 @@ theorem tendsto_integral_disk_fullBornDysonCrossed_ordered
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let G (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
     let J (q : ℝ × ℝ) i := bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P
-    let C s := bornDysonCleanFourierGreen (_hbar_ne := ⟨hh⟩) s v m E ℏ P
+    let C s := bornDysonCleanFourierGreen (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) s v m E ℏ P
     let K := bornDysonOnShellFourierCurrent v m E ℏ hv hh hmetal
     Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) ^ 2 * (∫ x in momentumDisk R,
       gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q) x)) (l.curry l)

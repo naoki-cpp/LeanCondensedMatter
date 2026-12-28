@@ -218,7 +218,9 @@ theorem tendsto_arctan_pos_div_broadening
   have h := tendsto_nhds_of_tendsto_nhdsWithin
     (Real.tendsto_arctan_atTop.comp (tendsto_inv_nhdsGT_zero.const_mul_atTop hdistance))
   refine h.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with broadening (_hbroadening : 0 < broadening)
+  refine Filter.eventually_of_mem self_mem_nhdsWithin ?_
+  intro broadening _hbroadening
+  change 0 < broadening at _hbroadening
   exact congrArg Real.arctan (div_eq_mul_inv distance broadening).symm
 
 /-- Negative distances give the negative half-mass arctangent limit. -/
@@ -231,7 +233,9 @@ theorem tendsto_arctan_neg_div_broadening
   have h := (tendsto_arctan_pos_div_broadening (-distance) (neg_pos.mpr hdistance)).neg
   rw [← neg_div] at h
   refine h.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with broadening (_hbroadening : 0 < broadening)
+  refine Filter.eventually_of_mem self_mem_nhdsWithin ?_
+  intro broadening _hbroadening
+  change 0 < broadening at _hbroadening
   rw [neg_div, Real.arctan_neg, neg_neg]
 
 /-- At nonzero broadening the symmetric Lorentzian mass is strictly smaller than `π`. -/
@@ -269,7 +273,9 @@ theorem tendsto_integral_spectralKernel_symmetric
   have hmass := (tendsto_arctan_pos_div_broadening radius hradius).const_mul 2
   rw [show (2 : ℝ) * (Real.pi / 2) = Real.pi by ring] at hmass
   refine hmass.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with broadening (hbroadening : 0 < broadening)
+  refine Filter.eventually_of_mem self_mem_nhdsWithin ?_
+  intro broadening hbroadening
+  change 0 < broadening at hbroadening
   exact (integral_spectralKernel_symmetric radius broadening hbroadening.ne').symm
 
 /-- Signed difference between the outer and inner symmetric-window Lorentzian masses.

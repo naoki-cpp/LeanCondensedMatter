@@ -274,6 +274,7 @@ theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
     have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
     exact (h.prod_mk h).filter_mono curry_le_prod
+  have _ha := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
   obtain ⟨hx, hy⟩ := tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered v m E ℏ P hv hh hP hmetal hcut
   have hx0 := hx.mul hw0
   rw [mul_zero] at hx0
