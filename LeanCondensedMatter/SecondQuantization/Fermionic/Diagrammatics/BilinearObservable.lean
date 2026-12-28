@@ -87,8 +87,8 @@ theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
   let weight (e : Fin 2) (p : Mode × Mode) :=
     (if e = 0 then leftKernel else rightKernel) p.1 p.2
   let field (e : Fin 2) (p : Mode × Mode) :=
-    externalFieldOperator ε (times e) (.creation p.1) *
-      externalFieldOperator ε (times e) (.annihilation p.2)
+    timedFieldOperator ε ⟨times e, .creation p.1⟩ *
+      timedFieldOperator ε ⟨times e, .annihilation p.2⟩
   have hfull : bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ =
       Sum.elim (fun e : Fin 2 => ∑ p, weight e p • field e p) vertex := by
     funext t
@@ -479,7 +479,7 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
   apply Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff energy V A n h0 hβ
   · intro σ hσ _
     let ext : Fin 2 → Module.End ℂ (OccupationFock Mode) := fun e =>
-      externalFieldOperator δ τ (labels e)
+      timedFieldOperator δ ⟨τ, labels e⟩
     let vertex : Fin n → Module.End ℂ (OccupationFock Mode) :=
       fun v => -Common.interactionPicture energy V (σ v)
     let L := Combinatorics.stableEventOrder (m := 2)
@@ -515,11 +515,11 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
     change X = _ at hcut
     rw [hcut, Common.twoPointExternalTimes_zero, Common.twoPointExternalTimes_one]
     have hA : ext 0 * ext 1 = Common.interactionPicture energy A τ := by
-      change externalFieldOperator δ τ (labels 0) * externalFieldOperator δ τ (labels 1) =
+      change timedFieldOperator δ ⟨τ, labels 0⟩ * timedFieldOperator δ ⟨τ, labels 1⟩ =
         Common.heisenbergEvolve (Common.diagonalEvolutionEquiv energy) τ A
       simp only [labels, ite_eq_left (show (0 : Fin 2) = 0 from rfl),
-        ite_eq_right (show (1 : Fin 2) ≠ 0 by decide), externalFieldOperator_creation,
-        externalFieldOperator_annihilation, imaginaryTimeEvolve, energy, A, map_mul]
+        ite_eq_right (show (1 : Fin 2) ≠ 0 by decide), timedFieldOperator_creation,
+        timedFieldOperator_annihilation, imaginaryTimeEvolve, energy, A, map_mul]
     simp only [Nat.sub_self, List.take_zero, List.prod_nil, one_mul, add_zero]
     rw [mul_assoc _ (ext 0), ← mul_assoc (ext 0), hA]
     simp only [map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
@@ -709,7 +709,7 @@ private theorem constantCoeff_sourceVertexDysonSeries_observablePair
     PowerSeries.constantCoeff (sourceVertexDysonSeries (E := 1) ε β μ g
         (creationAnnihilationSourceLabels (i, j)) (fun _ => τ)) =
       Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β
-        ((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))) := by
+        ((timedFieldOperator ε ⟨τ, .creation i⟩ * timedFieldOperator ε ⟨τ, .annihilation j⟩)) := by
   classical
   unfold creationAnnihilationSourceLabels
   letI : Unique (Fin 0 → Common.NumberConservingVertexLabel Mode r) := Pi.uniqueOfIsEmpty _

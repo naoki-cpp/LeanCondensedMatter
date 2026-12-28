@@ -91,16 +91,11 @@ theorem NumberConservingVertexLabel.totalEnergyShift_sub_chemicalPotential {k : 
     Fin.sum_const, nsmul_eq_mul]
   ring
 
-/-- Multiply the images of a word in order, with the empty word mapping to one. -/
-def orderedOperatorProduct {Label A : Type*} [Monoid A] {n : ℕ}
-    (op : Label → A) (q : Fin n → Label) : A :=
-  (List.ofFn fun i => op (q i)).prod
-
 /-- Ordered product for a vertex described by a finite family of ladder fields, whose width may depend on its label. -/
 abbrev fieldVertexOperator {Label A : Type*} [Monoid A] {width : Label → ℕ}
     (create annihilate : Mode → A)
     (legs : ∀ q : Label, Fin (width q) → FieldLabel Mode) (q : Label) : A :=
-  orderedOperatorProduct (fun l : FieldLabel Mode => l.ladderOperator create annihilate) (legs q)
+  (List.ofFn fun i => (legs q i).ladderOperator create annihilate).prod
 
 /-- Interaction on a finite set of labels with label-dependent local widths. -/
 def fieldInteractionOn {Label A : Type*} [Monoid A] [AddCommMonoid A] [SMul ℂ A]

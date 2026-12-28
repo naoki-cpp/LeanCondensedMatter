@@ -67,9 +67,9 @@ theorem grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluatio
                 (legs (q (ofLex a).1 : Label) (ofLex a).2)
                 (legs (q (ofLex b).1 : Label) (ofLex b).2)) := by
   classical
-  let word (l : List (FreeThermalField Mode)) : grandCanonicalGibbsDomain ε β μ :=
-    ⟨FreeThermalField.orderedProduct l,
-      FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs l⟩
+  let word (l : List (Common.FieldLabel Mode)) : grandCanonicalGibbsDomain ε β μ :=
+    ⟨orderedProduct l,
+      orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs l⟩
   trans grandCanonicalGibbsExpectation ε β μ hs
     (∑ q : Fin n → ↥support, Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g
       (fun i => (q i : Label)) t • word (List.ofFn fun i => List.ofFn (legs (q i : Label))).flatten)

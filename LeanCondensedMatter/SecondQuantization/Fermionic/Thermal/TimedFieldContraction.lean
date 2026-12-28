@@ -31,7 +31,7 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
     (ε : Mode → ℝ) (β μ : ℝ) (C D : Common.FieldLabel Mode) :
     Common.finiteGibbsExpectation
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
-        ((bareExternalFieldOperator C).comp (bareExternalFieldOperator D)) =
+        ((C.ladderOperator create annihilate).comp (D.ladderOperator create annihilate)) =
       Common.freeThermalPairValue .fermion (fun i => ε i - μ) β C D := by
   let ξ : Mode → ℝ := fun i => ε i - μ
   rw [show Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ = fermionEnergy ξ from
@@ -40,10 +40,10 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
       (by rw [FieldLabel.kmsFactor_ne_zetaInt_iff]; simp)]
   refine (Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator (fermionEnergy ξ) β
     (C.energyShift ξ) (Statistics.fermion.zetaInt : ℂ) (FieldLabel.exchangeValue .fermion C D)
-    (bareExternalFieldOperator C) (bareExternalFieldOperator D) ?_
+    (C.ladderOperator create annihilate) (D.ladderOperator create annihilate) ?_
     (exchangeAlgebra.qCommutator_ladderOperator C D) ?_).trans ?_
   · rw [mul_comm (C.energyShift ξ)]
-    exact externalFieldOperator_eq_smul_bare ξ (-β) C
+    exact timedFieldOperator_eq_smul ξ ⟨-β, C⟩
   · simpa [Statistics.zetaInt_fermion] using
       Complex.one_add_exp_ofReal_ne_zero (C.energyShift ξ * β)
   · let q := Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ))

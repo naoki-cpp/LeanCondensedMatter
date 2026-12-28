@@ -173,7 +173,7 @@ theorem dysonCoeff_eq_sum_sequences [Fintype Label]
     (f : Label → ℝ → ℂ) (g : Label → ℂ) (hf : ∀ q, Continuous (f q))
     (hV : ∀ τ, interactionPicture energy V τ = ∑ q, (g q * f q τ) • A q) :
     ∀ (n : ℕ) (t : ℝ), dysonCoeff energy V n t =
-      ∑ q : Fin n → Label, dysonSequenceCoeff f g q t • orderedOperatorProduct A q := by
+      ∑ q : Fin n → Label, dysonSequenceCoeff f g q t • (List.ofFn fun i => A (q i)).prod := by
   classical
   intro n
   induction n with
@@ -182,7 +182,7 @@ theorem dysonCoeff_eq_sum_sequences [Fintype Label]
       rw [dysonCoeff_zero]
       have huniq : Unique (Fin 0 → Label) := Pi.uniqueOfIsEmpty _
       rw [Fintype.sum_unique]
-      simp [dysonSequenceCoeff, orderedOperatorProduct, sequenceTimeFactor,
+      simp [dysonSequenceCoeff, sequenceTimeFactor,
         Module.End.one_eq_id]
   | succ n ih =>
       intro t
@@ -191,12 +191,12 @@ theorem dysonCoeff_eq_sum_sequences [Fintype Label]
           interactionPicture energy V σ * dysonCoeff energy V n σ =
             ∑ q : Fin (n + 1) → Label,
               ((g (q 0) * f (q 0) σ) * dysonSequenceCoeff f g (Fin.tail q) σ) •
-                orderedOperatorProduct A q := by
+                (List.ofFn fun i => A (q i)).prod := by
         rw [hV σ, ih σ, Fintype.sum_mul_sum, ← Fintype.sum_prod_type']
         refine Fintype.sum_equiv (Fin.consEquiv (fun _ : Fin (n + 1) => Label)) _ _ ?_
         intro p
         rw [smul_mul_smul_comm]
-        simp only [orderedOperatorProduct, List.ofFn_succ, List.prod_cons]
+        simp only [List.ofFn_succ, List.prod_cons]
         rfl
       apply matrixCoeff_ext
       intro m k
@@ -222,7 +222,7 @@ theorem dysonCoeff_sum_smul_eq_sum_sequences [Fintype Label]
     (f : Label → ℝ → ℂ) (g : Label → ℂ) (hf : ∀ a, Continuous (f a))
     (h : ∀ τ a, heisenbergEvolve (diagonalEvolutionEquiv energy) τ (A a) = f a τ • A a) :
     ∀ (n : ℕ) (t : ℝ), dysonCoeff energy (∑ a, g a • A a) n t =
-      ∑ q : Fin n → Label, dysonSequenceCoeff f g q t • orderedOperatorProduct A q := by
+      ∑ q : Fin n → Label, dysonSequenceCoeff f g q t • (List.ofFn fun i => A (q i)).prod := by
   refine dysonCoeff_eq_sum_sequences energy _ A f g hf ?_
   intro τ
   change heisenbergEvolve (diagonalEvolutionEquiv energy) τ (∑ a, g a • A a) = _
@@ -237,7 +237,7 @@ theorem dysonCoeff_finset_sum_smul_eq_sum_sequences
     (h : ∀ τ a, heisenbergEvolve (diagonalEvolutionEquiv energy) τ (A a) = f a τ • A a) :
     ∀ (n : ℕ) (t : ℝ), dysonCoeff energy (∑ a ∈ support, g a • A a) n t =
       ∑ q : Fin n → ↥support, dysonSequenceCoeff f g (fun i => (q i : Label)) t •
-        orderedOperatorProduct A (fun i => (q i : Label)) := by
+        (List.ofFn fun i => A (q i : Label)).prod := by
   classical
   rw [Finset.sum_subtype support (fun _ => Iff.rfl) (fun a => g a • A a)]
   exact dysonCoeff_sum_smul_eq_sum_sequences energy

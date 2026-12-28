@@ -46,7 +46,7 @@ theorem grandCanonicalFreeGreenFunction_eq
     push_cast
     ring
   rw [grandCanonicalFreeGreenFunction, symmetricTimeOrderedExternalFields,
-    externalFieldOperator_eq_smul_bare, externalFieldOperator_eq_smul_bare, hphase]
+    timedFieldOperator_eq_smul, timedFieldOperator_eq_smul, hphase]
   rcases lt_trichotomy τ τ' with h | rfl | h <;> first
   | rw [Common.symmetricTimeOrderedProduct_of_lt _ _ _ h, ite_eq_right h.not_gt, ite_eq_left h]
   | rw [Common.symmetricTimeOrderedProduct_of_gt _ _ _ h, ite_eq_left h]

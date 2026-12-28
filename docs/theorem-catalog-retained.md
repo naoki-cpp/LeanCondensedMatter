@@ -632,7 +632,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.resolvent_apply_eigenvector` — The scalar action of a resolvent on an eigenvector requires neither self-adjointness nor a transport regulator.
 - `QuantumTheory.signed_im_inner_intervalIntegral_nonpos` — Passes the dissipativity sign through operator-valued interval integration independently of the model and regulator.
 - `QuantumTheory.vonNeumannEntropy_gibbsState` — The entropy identity includes finiteness and covers zero inverse temperature, where division by inverse temperature is unavailable.
-- `SecondQuantization.Bosonic.FreeThermalField.norm_matrixCoeff_orderedProduct_le` — The bound on all coefficients of a finite word depends only on its length and the input particle number, not on the mode count or Gibbs summability.
+- `SecondQuantization.Bosonic.norm_matrixCoeff_orderedProduct_le` — The bound on all coefficients of a finite word depends only on its length and the input particle number, not on the mode count or Gibbs summability.
 - `SecondQuantization.Bosonic.eigenbasisGibbsSummable_freeEigenvalue_iff_of_finite` — For finite modes and positive inverse temperature, every energy must be strictly positive, and this suffices.
 - `SecondQuantization.Bosonic.eigenbasisGibbsSummable_grandCanonicalEnergy_iff` — For arbitrary modes this characterizes convergence by strict scaled gaps and shifted one-particle summability.
 - `SecondQuantization.Bosonic.eigenbasisGibbsSummable_grandCanonicalEnergy_iff_of_finite` — For finite modes and positive inverse temperature, convergence is equivalent to the chemical potential lying below every energy.
@@ -1031,7 +1031,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Matrix.crossProduct_matrix_cube` — Derives the cubic generator identity from unit-axis normalization without assuming a coordinate axis.
 - `Matrix.crossProduct_matrix_transpose` — Establishes skewness for any cross-product generator without a unit-axis hypothesis.
 - `RadialODE.energy_tendsto_zero_of_firstOrderSystem` — Radial energy decay follows from the two-component differential system without Bessel asymptotics.
-- `SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_sum` — Gives the indexed CCR contraction sum with the head-first factor q/(q − 1), assuming q ≠ 1 and Gibbs-domain membership for the wrapped and erased words, without a positive-gap hypothesis.
+- `SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_sum` — Gives the indexed CCR contraction sum with the head-first factor q/(q − 1), assuming q ≠ 1 and Gibbs-domain membership for the wrapped and erased words, without a positive-gap hypothesis.
 - `SecondQuantization.Bosonic.diagonalCoeff_evolve_annihilate_comp_create` — The diagonal two-field coefficient isolates the bosonic occupation enhancement and the off-mode zero before thermal averaging.
 - `SecondQuantization.Bosonic.freeEigenvalue_add` — Finitely supported occupational addition gives additive bosonic energy without a sign assumption on the dispersion.
 - `SecondQuantization.Bosonic.freeEigenvalue_removeOccupation_of_pos` — Removing one occupied boson subtracts its mode energy, with nonzero occupation excluding truncated subtraction at the vacuum.
