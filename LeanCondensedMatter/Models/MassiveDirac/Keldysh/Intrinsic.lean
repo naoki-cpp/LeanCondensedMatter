@@ -1,0 +1,246 @@
+import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity
+import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Dilution
+import LeanCondensedMatter.Models.MassiveDirac.Keldysh.LinearField
+import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew
+import LeanCondensedMatter.Models.MassiveDirac.Keldysh.TMatrix
+import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex
+import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import LeanCondensedMatter.Transport.Core.ConductivityScaling
+import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
+import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+set_option linter.style.header false
+
+/-!
+# Intrinsic response of a metallic slice
+
+Use the comparison of [Onoda, Sugimoto and Nagaosa, Fig. 2(b)](https://arxiv.org/pdf/cond-mat/0605580#page=3).
+Keep the equilibrium self-energy, both physical currents, the cutoff and
+occupation. Set only the field-induced self-energies to zero. At finite
+cutoff the same-side field insertions are estimated explicitly.
+-/
+
+namespace QuantumTheory.Models.MassiveDirac.Keldysh
+
+noncomputable section
+
+open QuantumTheory.Transport MeasureTheory
+open Complex (I)
+open scoped Interval
+
+namespace LinearField
+
+variable (D : LinearField)
+
+/-- Suppress both electric-field vertices, retaining the full equilibrium propagators. -/
+def intrinsic : LinearField :=
+  { D with surfaceSelfEnergy := fun _ _ => 0, fieldSelfEnergy := fun _ _ _ => 0 }
+
+/-- Real, antisymmetric sheet response on the occupied interval [a, μ]. -/
+def hall (a μ q hbar P : ℝ) : ℝ :=
+  let σ : ConductivityTensor (Fin 2) := ⟨fun i j =>
+    D.sigmaI i j μ hbar P + D.sigmaII i j a μ hbar P⟩
+  (σ.dimensionlessPair q hbar).sxy.re
+
+/-- The same-side response to the local field insertion alone. -/
+def fieldTrace (i j : Fin 2) (s : SpectralSide) (x y E : ℝ) : ℂ :=
+  twoGreenVertexTraceKernel (D.current i x y) (D.green s x y E)
+    (D.fieldSelfEnergy s j E) (D.green s x y E)
+
+/-- Energy integrand of the occupied response. -/
+def occupied (i j : Fin 2) (x y E : ℝ) : ℂ :=
+  -I * finiteDimensionalOperatorTrace (D.current i x y * D.lesserII j x y E)
+
+/-- The dressed energy derivatives cancel in the comparison without a
+constant-self-energy assumption. -/
+theorem occupied_sub_intrinsic (i j : Fin 2) (x y E : ℝ) :
+    -I * finiteDimensionalOperatorTrace (D.current i x y * D.lesserII j x y E) -
+      -I * finiteDimensionalOperatorTrace (D.current i x y * D.intrinsic.lesserII j x y E) =
+    I * (D.fieldTrace i j .retarded x y E - D.fieldTrace i j .advanced x y E) := by
+  rw [lesserII, lesserII, trace_seaGreen, trace_seaGreen]
+  simp only [spectralTrace, intrinsic, fieldTrace, twoGreenVertexTraceKernel, mul_zero, map_zero]
+  ring
+
+/-- Absolute estimate for the remaining two field insertions. All bounds
+refer to the integrand before the energy and momentum integrations. -/
+theorem norm_sigmaII_sub_intrinsic_le (i j : Fin 2) {a μ hbar P F : ℝ}
+    (hP : 0 < P)
+    (h₁ : DiskIntegrable P (D.seaKernel i j a μ))
+    (h₂ : DiskIntegrable P (D.intrinsic.seaKernel i j a μ))
+    (hint : ∀ p ∈ Set.uIcc 0 P, ∀ θ : ℝ,
+      let x := p * Real.cos θ
+      let y := p * Real.sin θ
+      IntervalIntegrable (D.occupied i j x y) volume a μ ∧
+      IntervalIntegrable (D.intrinsic.occupied i j x y) volume a μ)
+    (hfield : ∀ p ∈ Set.uIcc 0 P, ∀ θ : ℝ, ∀ E ∈ Set.uIcc a μ, ∀ s,
+      ‖D.fieldTrace i j s (p * Real.cos θ) (p * Real.sin θ) E‖ ≤ F) :
+    ‖D.sigmaII i j a μ hbar P - D.intrinsic.sigmaII i j a μ hbar P‖ ≤
+      |bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar)| *
+        (P * (2 * F * |μ - a| * (2 * Real.pi)) * P) := by
+  have hn (p : ℝ) (hp : p ∈ Set.uIcc 0 P) (θ : ℝ) :
+      let x := p * Real.cos θ
+      let y := p * Real.sin θ
+      ‖D.seaKernel i j a μ x y - D.intrinsic.seaKernel i j a μ x y‖ ≤ 2 * F * |μ - a| := by
+    intro x y
+    change ‖(∫ E in a..μ, D.occupied i j x y E) -
+      ∫ E in a..μ, D.intrinsic.occupied i j x y E‖ ≤ _
+    rw [← intervalIntegral.integral_sub (hint p hp θ).1 (hint p hp θ).2]
+    apply intervalIntegral.norm_integral_le_of_norm_le_const
+    intro E hE
+    have h := hfield p hp θ E (Set.Ioc_subset_Icc_self hE)
+    dsimp only [occupied]
+    rw [occupied_sub_intrinsic, norm_mul, Complex.norm_I, one_mul, two_mul]
+    exact (norm_sub_le _ _).trans (add_le_add (h _) (h _))
+  unfold sigmaII diskConductivity diskIntegral
+  rw [← mul_sub, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    ← intervalIntegral.integral_sub h₁.2 h₂.2]
+  refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+  conv_rhs => rhs; rw [← abs_of_pos hP, ← sub_zero P]
+  apply intervalIntegral.norm_integral_le_of_norm_le_const
+  intro p hp
+  have hp' : p ∈ Set.uIcc 0 P := Set.Ioc_subset_Icc_self hp
+  have hmem := hp'
+  rw [Set.uIcc_of_le hP.le] at hmem
+  rw [← smul_sub, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hmem.1,
+    ← intervalIntegral.integral_sub (h₁.1 p hp') (h₂.1 p hp')]
+  refine mul_le_mul hmem.2 ?_ (norm_nonneg _) hP.le
+  simpa only [sub_zero, abs_of_pos (by positivity : 0 < 2 * Real.pi)] using
+    intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := 2 * Real.pi)
+      (fun θ _ => hn p hp' θ)
+
+end LinearField
+
+
+namespace OnodaField
+
+variable (D : OnodaField)
+
+/-- Common denominator after clearing both single-impurity factors in the
+upper circular channel. The diagonal loop is evaluated at the actual density. -/
+def transportDenominator (μ : ℝ) (k : ℂ) : ℂ :=
+  let G := D.loop .retarded μ
+  let u := (D.strength : ℂ)
+  (1 - u * G 0 0) * star (1 - u * G 1 1) - u ^ 2 * k
+
+private theorem clear_weight {μ : ℝ} (sol : D.SolvesAt μ) (hn : 0 < D.density)
+    (k : ℂ) (hd : D.transportDenominator μ k ≠ 0) :
+    1 - D.weight μ * k ≠ 0 ∧
+    ∀ c : ℂ, dressed (D.weight μ) c k * D.transportDenominator μ k =
+      (D.strength : ℂ) ^ 2 * c := by
+  let G := D.loop .retarded μ
+  let u := (D.strength : ℂ)
+  let A := (1 - u * G 0 0) * star (1 - u * G 1 1)
+  obtain ⟨h₀, h₁, hw⟩ := D.weight_eq sol hn
+  have hs : star (1 - u * G 1 1) ≠ 0 := star_ne_zero.mpr h₁
+  have ha : D.weight μ * A = u ^ 2 := by
+    rw [hw, star_div₀, show star (D.strength : ℂ) = D.strength by simp]
+    change (u / (1 - u * G 0 0) * (u / star (1 - u * G 1 1))) * A = _
+    unfold A
+    rw [mul_mul_mul_comm, div_mul_cancel₀ _ h₀, div_mul_cancel₀ _ hs, sq]
+  have he : D.transportDenominator μ k = (1 - D.weight μ * k) * A := by
+    change A - u ^ 2 * k = _
+    rw [← ha]
+    ring
+  have hk : 1 - D.weight μ * k ≠ 0 := by
+    intro h
+    rw [he, h, zero_mul] at hd
+    exact hd rfl
+  refine ⟨hk, fun c => ?_⟩
+  rw [he, ← mul_assoc, dressed, div_mul_cancel₀ _ hk, mul_right_comm, ha]
+
+private theorem hall_sea_le {a μ S : ℝ}
+    (h : ∀ i j, ‖D.response.sigmaII i j a μ D.hbar D.cutoff -
+      D.response.intrinsic.sigmaII i j a μ D.hbar D.cutoff‖ ≤ S) :
+    let L := dimensionlessSheetConductivity D.charge D.hbar
+    let T := fun i j => D.response.sigmaII i j a μ D.hbar D.cutoff
+    let T₀ := fun i j => D.response.intrinsic.sigmaII i j a μ D.hbar D.cutoff
+    |(L ((T 0 1 - T 1 0) / 2)).re - (L ((T₀ 0 1 - T₀ 1 0) / 2)).re| ≤ ‖L‖ * S := by
+  intro L T T₀
+  rw [← Complex.sub_re, ← map_sub]
+  apply (Complex.abs_re_le_norm _).trans
+  refine (L.le_opNorm _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
+  rw [← sub_div, sub_sub_sub_comm, norm_div, Complex.norm_ofNat]
+  exact (div_le_iff₀ (by norm_num : (0 : ℝ) < 2)).mpr
+    ((norm_sub_le _ _).trans ((add_le_add (h 0 1) (h 1 0)).trans_eq (by ring)))
+
+/-- At a positive density the extrinsic Hall response is the imaginary
+ladder correction plus only the occupied field insertions. The constants
+C, δ and S may be shared over a closed density interval. -/
+theorem hall_sub_intrinsic_le {a μ n₀ C δ S ε : ℝ} (sol : D.SolvesAt μ)
+    (hq : D.charge ≠ 0) (hn₀ : 0 < n₀) (hn : n₀ ≤ D.density)
+    {b c : Fin 2 → ℂ} {k l : ℂ}
+    (hm : ∀ j, D.CircularMoments j μ (b j) (c j) k l)
+    (hr : ∀ j, D.IsResponseAt sol j)
+    (hu : ∀ j, ∃ x y : ℂ, D.surfaceSelfEnergy j μ = x • raising + y • lowering)
+    (hf : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0)))
+    (hg : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising)))
+    (hδ : 0 < δ) (hd : δ ≤ ‖D.transportDenominator μ k‖)
+    (hC : ‖(D.moments a μ b k).upper‖ ≤ C)
+    (hε : 2 * D.strength ^ 2 * C ≤ ε * (δ * n₀))
+    (hsea : ∀ i j, ‖D.response.sigmaII i j a μ D.hbar D.cutoff -
+      D.response.intrinsic.sigmaII i j a μ D.hbar D.cutoff‖ ≤ S) :
+    |D.response.hall a μ D.charge D.hbar D.cutoff -
+      D.response.intrinsic.hall a μ D.charge D.hbar D.cutoff| ≤
+      ε + ‖dimensionlessSheetConductivity D.charge D.hbar‖ * S := by
+  have hn' := hn₀.trans_le hn
+  have hd' : D.transportDenominator μ k ≠ 0 := norm_pos_iff.mp (hδ.trans_le hd)
+  obtain ⟨hk, he⟩ := D.clear_weight sol hn' k hd'
+  have hl : 1 - star (D.weight μ) * l ≠ 0 := by
+    have h : star (1 - D.weight μ * k) = 1 - star (D.weight μ) * l := by
+      rw [star_sub, star_one, star_mul, mul_comm (star k), ← ((hm 0).adjoint sol).2]
+    rw [← h]
+    exact star_ne_zero.mpr hk
+  have hv := fun j => (hm j).surfaceSelfEnergy_eq (hr j) hn' hk hl (hu j)
+  let m := D.moments a μ b k
+  let z := dressed (D.weight μ) m.upper k
+  let L := dimensionlessSheetConductivity D.charge D.hbar
+  let T := fun i j => D.response.sigmaII i j a μ D.hbar D.cutoff
+  let T₀ := fun i j => D.response.intrinsic.sigmaII i j a μ D.hbar D.cutoff
+  let H := fun f : Fin 2 → Fin 2 → ℂ => (L ((f 0 1 - f 1 0) / 2)).re
+  let B := fun i j => D.responseIntegral i (D.surface j μ 0)
+  have add (f g : Fin 2 → Fin 2 → ℂ) : H (f + g) = H f + H g := by
+    unfold H
+    simp only [Pi.add_apply, ← Complex.add_re, ← map_add]
+    exact congrArg (fun z : ℂ => (L z).re) (by ring)
+  have scaled (f : Fin 2 → Fin 2 → ℂ) : (D.sheet 1 f).re = D.density * H f := by
+    change ((D.density : ℂ) * L ((f 0 1 - f 1 0) / 2)).re = _
+    simp [H]
+  let R := fun i j => D.response.sigmaI i j μ D.hbar D.cutoff
+  have hx : D.density * (H (R + T) - H (B + T₀) - (H T - H T₀)) = 2 * z.im := by
+    have h := congrArg Complex.re (D.sheet_eq_total 1 a μ sol hq b c k l hm hk hv hf hg)
+    change (D.sheet 1 (R + T)).re = (D.sheet 1 B + -I * z + star (-I * z) + D.sheet 1 T).re at h
+    simp only [Complex.add_re, scaled, Complex.star_def, Complex.conj_re,
+      neg_mul, Complex.neg_re, Complex.I_mul_re, neg_neg] at h
+    rw [add B T₀]
+    linarith only [h]
+  have hz : ‖z‖ * ‖D.transportDenominator μ k‖ = D.strength ^ 2 * ‖m.upper‖ := by
+    dsimp only [z]
+    rw [← norm_mul, he, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+  have hbound : |H (R + T) - H (B + T₀) - (H T - H T₀)| ≤
+      ε := by
+    apply le_of_mul_le_mul_right _ (mul_pos hδ hn₀)
+    refine le_trans ?_ hε
+    rw [mul_comm δ, ← mul_assoc]
+    refine (mul_le_mul (mul_le_mul_of_nonneg_left hn (abs_nonneg _)) hd hδ.le
+      (by positivity)).trans ?_
+    rw [mul_comm _ D.density, ← abs_of_pos hn', ← abs_mul, hx, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    calc
+      _ ≤ 2 * ‖z‖ * ‖D.transportDenominator μ k‖ := by
+        gcongr
+        exact Complex.abs_im_le_norm z
+      _ = 2 * D.strength ^ 2 * ‖m.upper‖ := by rw [mul_assoc, hz, mul_assoc]
+      _ ≤ _ := mul_le_mul_of_nonneg_left hC (by positivity)
+  change |H (R + T) - H (B + T₀)| ≤ _
+  have ht := abs_sub_le (H (R + T) - H (B + T₀)) (H T - H T₀) 0
+  simp only [sub_zero] at ht
+  exact ht.trans (add_le_add hbound (D.hall_sea_le hsea))
+
+end OnodaField
+
+end
+end QuantumTheory.Models.MassiveDirac.Keldysh

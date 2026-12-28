@@ -84,7 +84,7 @@ theorem single_circle_transport {a b L B : ℝ} {t u : ℂ}
     exact (mul_pos hB hx).not_ge hnon
   · dsimp only [z, dressed]
     rw [star_div₀, hs, star_mul]
-    simp [mul_comm]
+    simp [w, mul_comm]
 
 end
 end QuantumTheory.Models.MassiveDirac.Keldysh.OnodaField
