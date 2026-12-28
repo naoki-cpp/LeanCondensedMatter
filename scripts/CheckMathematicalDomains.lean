@@ -303,7 +303,9 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
     else if target.isAppOf `Ne then #[`positivity] else #[]
   let env ← getEnv
   -- A named local value can hide a projection such as a positive parameter.
-  let localRhs := target.isAppOfArity `LT.lt 4 && target.appArg!.isFVar
+  let ctx ← getLCtx
+  let localRhs := target.isAppOfArity `LT.lt 4 && target.appArg!.isFVar &&
+    ((ctx.find? target.appArg!.fvarId!).any fun d => d.isLet)
   let relevant := lemmas.filter fun n =>
     match env.find? n with
     | some t => Id.run do
@@ -327,7 +329,9 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       try
         let goal ← mkFreshExprSyntheticOpaqueMVar target
         if rule == `assumption then
-          if integral || (target.isAppOfArity `LT.lt 4 && (numeral? target.appArg!).isSome) then
+          -- Coercions can hide bounds such as a contraction factor below one.
+          -- Avoid unfolding arbitrary expressions in the ubiquitous sign tests.
+          if integral || (target.isAppOfArity `LT.lt 4 && (numeral? target.appArg!).getD 0 > 0) then
             goal.mvarId!.assumption
           else withReducibleAndInstances <| goal.mvarId!.assumption
         else if rule == `family then
@@ -366,7 +370,8 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
               let some sub ← evidence (← instantiateMVars (← subgoal.getType)) lemmas (fuel - 1)
                 | return none
               subgoal.assign sub
-            else if relevant.contains rule then subgoal.assumption
+            else if relevant.contains rule && (localRhs || (← subgoal.getType).isAppOf `Membership.mem) then
+              subgoal.assumption
             else withReducibleAndInstances <| subgoal.assumption
         let proof ← instantiateMVars goal
         if proof.hasMVar || proof.hasSorry then return none
