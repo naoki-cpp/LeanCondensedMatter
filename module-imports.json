@@ -2462,14 +2462,11 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Bastin.Bands",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Bastin/Bands.lean",
       "imports": [
-        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral",
         "LeanCondensedMatter.QuantumTheory.TwoBand",
-        "LeanCondensedMatter.Transport.Resolvent.Spectral",
-        "LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin",
-        "LeanCondensedMatter.Transport.Streda.InterbandPole"
+        "LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Bastin.CleanLimit",
@@ -5896,7 +5893,8 @@
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.DysonDiagramExpansion.Pairing",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.DysonGibbsSeries"
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.DysonGibbsSeries",
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.FieldDysonExpansion"
       ],
       "externalImportCount": 0
     },
@@ -6013,7 +6011,6 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BoltzmannSummability.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.PartitionFunction",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction"
       ],
@@ -6035,7 +6032,6 @@
         "LeanCondensedMatter.QuantumTheory.Gibbs.HeatOperator",
         "LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Basic",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BoltzmannSummability",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Heat",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
@@ -6062,7 +6058,8 @@
         "LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.PartitionFunction",
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution"
+        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction"
       ],
       "externalImportCount": 0
     },
@@ -8138,10 +8135,11 @@
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum",
         "LeanCondensedMatter.Transport.Resolvent.Spectral",
+        "LeanCondensedMatter.Transport.Streda.InterbandPole",
         "LeanCondensedMatter.Transport.Streda.OperatorKernel",
         "LeanCondensedMatter.Transport.Streda.TraceKernel"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Transport.Streda.InterbandIntegral",
