@@ -250,7 +250,7 @@ theorem hasDerivAt_evolution {V : ℝ → A} (hOne : ‖(1 : A)‖ ≤ 1)
         continuous_neg.continuousOn (show MapsTo (fun y : ℝ => -y) (Icc (-b) 0) (Icc 0 b) from
           fun y hy => ⟨neg_nonneg.mpr hy.2, by simpa using neg_le_neg hy.1⟩)
       simpa only [Function.comp_def, W, evolution_reflect, neg_neg] using h
-    have h := hm.union hp isClosed_Icc isClosed_Icc
+    have h := hm.union_of_isClosed hp isClosed_Icc isClosed_Icc
     apply h.continuousAt
     have hx : -b < x ∧ x < b := abs_lt.mp (lt_add_one |x|)
     filter_upwards [Ioo_mem_nhds hx.1 hx.2] with u hu
@@ -285,7 +285,7 @@ variable {V : ℝ → A}
 theorem hasDerivAt_propagator (hOne : ‖(1 : A)‖ ≤ 1) (hV : Continuous V)
     (lam : ℂ) (s t : ℝ) :
     HasDerivAt (propagator V lam s) (-(lam • (V t * propagator V lam s t))) t := by
-  have hc : Continuous (fun r : ℝ => V (s + r)) := hV.comp (continuous_const.add continuous_id)
+  have hc : Continuous (fun r : ℝ => V (s + r)) := hV.comp ((continuous_const (y := s)).add continuous_id)
   have hd := hasDerivAt_evolution hOne hc lam (t - s)
   simpa only [propagator, Function.comp_def, show s + (t - s) = t by abel, one_smul] using
     HasDerivAt.scomp t hd ((hasDerivAt_id' t).sub_const s)
@@ -296,7 +296,7 @@ theorem eq_propagator_mul (hOne : ‖(1 : A)‖ ≤ 1) (hV : Continuous V)
     (s t : ℝ) : X t = propagator V lam s t * X s := by
   let G (u : ℝ) := ContinuousLinearMap.mul ℝ A (-(lam • V u))
   have hg : Continuous G :=
-    (ContinuousLinearMap.mul ℝ A).continuous.comp (continuous_const.smul hV).neg
+    (ContinuousLinearMap.mul ℝ A).continuous.comp ((continuous_const (y := lam)).smul hV).neg
   have hx (u : ℝ) : HasDerivAt X (G u (X u)) u := by
     change HasDerivAt X ((-(lam • V u)) * X u) u
     rw [neg_mul, smul_mul_assoc]
@@ -313,6 +313,76 @@ theorem propagator_mul (hOne : ‖(1 : A)‖ ≤ 1) (hV : Continuous V)
     (lam : ℂ) (r s t : ℝ) :
     propagator V lam s t * propagator V lam r s = propagator V lam r t :=
   (eq_propagator_mul hOne hV lam (hasDerivAt_propagator hOne hV lam r) s t).symm
+
+/-- Inverse propagation is propagation with the two endpoints exchanged. -/
+theorem inverse_propagator (hOne : ‖(1 : A)‖ ≤ 1) (hV : Continuous V)
+    (lam : ℂ) (s t : ℝ) :
+    Ring.inverse (propagator V lam s t) = propagator V lam t s :=
+  Ring.inverse_unit (⟨propagator V lam s t, propagator V lam t s,
+    by rw [propagator_mul hOne hV, propagator_self],
+    by rw [propagator_mul hOne hV, propagator_self]⟩ : Aˣ)
+
+/-- Differentiation in the initial time acts on the right with opposite sign. -/
+theorem hasDerivAt_propagator_start (hOne : ‖(1 : A)‖ ≤ 1) (hV : Continuous V)
+    (lam : ℂ) (s t : ℝ) :
+    HasDerivAt (fun u => propagator V lam u s) (lam • (propagator V lam t s * V t)) t := by
+  let a : Aˣ := ⟨propagator V lam s t, propagator V lam t s,
+    by rw [propagator_mul hOne hV, propagator_self],
+    by rw [propagator_mul hOne hV, propagator_self]⟩
+  have hd := (hasFDerivAt_ringInverse (𝕜 := ℝ) a).comp_hasDerivAt t
+    (hasDerivAt_propagator hOne hV lam s t)
+  rw [show (fun u => propagator V lam u s) = Ring.inverse ∘ propagator V lam s from
+    funext fun u => (inverse_propagator hOne hV lam s u).symm]
+  apply hd.congr_deriv
+  change -(propagator V lam t s * (-(lam • (V t * propagator V lam s t))) *
+    propagator V lam t s) = _
+  rw [mul_neg, neg_mul, neg_neg, mul_smul_comm, smul_mul_assoc]
+  simp only [mul_assoc, propagator_mul hOne hV, propagator_self, mul_one]
+
+/-- The Heisenberg equation transports the instantaneous commutator.
+Choose λ = i for real time or λ = 1 for imaginary time. -/
+theorem hasDerivAt_heisenberg (hOne : ‖(1 : A)‖ ≤ 1) (hV : Continuous V)
+    (lam : ℂ) (B : A) (s t : ℝ) :
+    HasDerivAt (fun u => propagator V lam u s * B * propagator V lam s u)
+      (lam • (propagator V lam t s * (V t * B - B * V t) * propagator V lam s t)) t := by
+  apply (((hasDerivAt_propagator_start hOne hV lam s t).mul_const B).mul
+    (hasDerivAt_propagator hOne hV lam s t)).congr_deriv
+  simp only [mul_assoc, mul_neg, mul_smul_comm, smul_mul_assoc, mul_add, add_mul,
+    smul_add, smul_neg, sub_eq_add_neg]
+
+/-- For a constant generator the series gives the ordinary exponential. -/
+theorem propagator_const (hOne : ‖(1 : A)‖ ≤ 1) (K : A) (lam : ℂ) (s t : ℝ) :
+    propagator (fun _ => K) lam s t = NormedSpace.exp ((t - s) • (-(lam • K))) := by
+  have hd (u : ℝ) : HasDerivAt (fun r : ℝ => NormedSpace.exp (r • (-(lam • K))))
+      (-(lam • (K * NormedSpace.exp (u • (-(lam • K)))))) u := by
+    simpa only [neg_mul, smul_mul_assoc] using hasDerivAt_exp_smul_const' (-(lam • K)) u
+  simpa [propagator] using (eq_propagator_mul hOne (continuous_const (y := K))
+    lam hd 0 (t - s)).symm
+
+/-- Factor a time-dependent reference evolution out of the full propagator.
+The perturbation is conjugated at each time, without commutativity assumptions. -/
+theorem propagator_add (hOne : ‖(1 : A)‖ ≤ 1) (hV : Continuous V)
+    {W : ℝ → A} (hW : Continuous W) (lam : ℂ) (s t : ℝ) :
+    propagator (fun u => propagator V lam u s * W u * propagator V lam s u) lam s t =
+      propagator V lam t s * propagator (V + W) lam s t := by
+  let I (u : ℝ) := propagator V lam u s * W u * propagator V lam s u
+  let X (u : ℝ) := propagator V lam u s * propagator (V + W) lam s u
+  have hc : Continuous I :=
+    ((continuous_iff_continuousAt.2 fun u =>
+      (hasDerivAt_propagator_start hOne hV lam s u).continuousAt).mul hW).mul
+      (continuous_iff_continuousAt.2 fun u => (hasDerivAt_propagator hOne hV lam s u).continuousAt)
+  have hd (u : ℝ) : HasDerivAt X (-(lam • (I u * X u))) u := by
+    apply ((hasDerivAt_propagator_start hOne hV lam s u).mul
+      (hasDerivAt_propagator hOne (hV.add hW) lam s u)).congr_deriv
+    have he : I u * X u = propagator V lam u s * W u * propagator (V + W) lam s u := by
+      unfold I X
+      rw [mul_assoc (propagator V lam u s * W u), ← mul_assoc (propagator V lam s u),
+        propagator_mul hOne hV, propagator_self, one_mul]
+    rw [he, Pi.add_apply, add_mul, mul_neg, mul_smul_comm, smul_mul_assoc, mul_add,
+      smul_add, mul_assoc, mul_assoc]
+    abel
+  simpa only [X, propagator_self, mul_one] using
+    (eq_propagator_mul hOne hc lam hd s t).symm
 
 open NormedSpace in
 /-- The interaction picture generated by any bounded free generator. No eigenbasis,

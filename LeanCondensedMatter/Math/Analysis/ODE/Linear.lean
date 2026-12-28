@@ -34,7 +34,7 @@ theorem eq_of_hasDerivAt_linear {E : Type*} [NormedAddCommGroup E] [NormedSpace 
   have hp (u : ℝ) : HasDerivAt p (t - s) u := by
     simpa [p] using ((hasDerivAt_id' u).mul_const (t - s)).const_add s
   have hF : Continuous F :=
-    continuous_const.smul (hG.comp (continuous_iff_continuousAt.2 fun u => (hp u).continuousAt))
+    (continuous_const (y := t - s)).smul (hG.comp (continuous_iff_continuousAt.2 fun u => (hp u).continuousAt))
   obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
     (hF.continuousOn (s := Set.Icc (0 : ℝ) 1))
   have hM0 := (norm_nonneg _).trans (hM 0 ⟨le_rfl, zero_le_one⟩)
