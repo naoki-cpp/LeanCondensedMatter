@@ -264,7 +264,12 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
     simp only [InternalSpace.pauliVectorCoefficient_eq_entries, Matrix.sub_apply, Matrix.neg_apply,
       Matrix.transpose_apply]
     ring
-  have hδ := ((hden.inv₀ hk).const_mul (-2) |>.mul hQ)
+  let Q := fun W : ℝ => if _h : W = 0 then B else Rb W 1 / (W : ℂ)
+  have hQc : Tendsto Q l (nhds B) := by
+    apply hQ.congr'
+    filter_upwards [self_mem_nhdsWithin] with W hW
+    simp only [Q, dif_neg (show 0 < W from hW).ne']
+  have hδ := ((hden.inv₀ hk).const_mul (-2) |>.mul hQc)
   refine ⟨_, ?_, hδ, ?_⟩
   · filter_upwards [self_mem_nhdsWithin, hden.eventually_ne hk,
       hren.eventually (Iio_mem_nhds zero_lt_one)] with W hW hd hr
@@ -276,6 +281,9 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
         regime hr
     have hf := (tendsto_const_nhds.sub (tendsto_pi_nhds.mp hrung 0)).inv₀ hd
     have hy := (tendsto_pi_nhds.mp hrung 1).div_const (W : ℂ)
+    have hval : Q W = Rb W 1 / (W : ℂ) := by simp only [Q, dif_neg hWp.ne']
+    change Tendsto _ l (nhds (-2 * (1 - Rb W 0)⁻¹ * Q W))
+    rw [hval]
     apply ((hf.const_mul (-2)).mul hy).congr'
     filter_upwards [self_mem_nhdsWithin] with η hη
     rw [hcoord]

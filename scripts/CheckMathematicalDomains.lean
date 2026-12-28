@@ -117,7 +117,8 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isAppOf `abs then rs := rs.push ``absNe
   if x.isAppOf `Fintype.card then rs := rs.push `Fintype.card_ne_zero
   if x.isAppOf `Nat.factorial then rs := rs.push `Nat.factorial_ne_zero
-  if x.isAppOf `HAdd.hAdd || x.isAppOf `Nat.succ then rs := rs.push `Nat.succ_ne_zero
+  if (x.isAppOf `HAdd.hAdd || x.isAppOf `Nat.succ) && target.getAppArgs[0]!.isConstOf `Nat then
+    rs := rs.push `Nat.succ_ne_zero
   if x.isConstOf `Real.pi then rs := rs.push `Real.pi_ne_zero
   return rs
 
@@ -171,12 +172,65 @@ private def needsBound (e : Expr) : Bool :=
     e.isAppOfArity `Nat.div 2 ||
     e.isAppOfArity `HDiv.hDiv 6 || e.isAppOfArity `Div.div 4
 
+-- An eventual bound belongs to the input of a limit, never to its target
+-- or to an unrestricted function on the same type.
+private theorem natTail : Filter.Eventually (fun n : ℕ => n ≠ 0) Filter.atTop :=
+  (Filter.eventually_gt_atTop (0 : ℕ)).mono fun _ h => h.ne'
+
+private theorem posTail : Filter.Eventually (fun x : ℝ => x ≠ 0)
+    (nhdsWithin 0 (Set.Ioi 0)) :=
+  Filter.Eventually.mono self_mem_nhdsWithin fun _ hx => (show (0 : ℝ) < _ from hx).ne'
+
+private def underFilter (fn src : Expr) : MetaM Expr := do
+  let .lam n ty body bi := fn.consumeMData | return fn
+  for thm in #[``natTail, ``posTail] do
+    let t ← inferType (mkConst thm)
+    if ← withReducibleAndInstances <| isDefEq src t.appArg! then
+      let p := t.appFn!.appArg!
+      if ← isDefEq ty (← inferType p).bindingDomain! then
+        let h := (mkApp p (.bvar 0)).headBeta
+        return .lam n ty (.lam `hTail h (body.liftLooseBVars 0 1) .default) bi
+  return fn
+
+private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
+  let some op := e.getAppFn.constName? | return none
+  if op == `Filter.Tendsto && e.getAppNumArgs == 5 then
+    let a := e.getAppArgs
+    return some (a.set! 2 (← underFilter a[2]! a[3]!))
+  if op == `Filter.Eventually && e.getAppNumArgs == 3 then
+    let a := e.getAppArgs
+    return some (a.set! 1 (← underFilter a[1]! a[2]!))
+  if op == `Filter.EventuallyEq && e.getAppNumArgs == 5 then
+    let a := e.getAppArgs
+    return some ((a.set! 3 (← underFilter a[3]! a[2]!)).set! 4 (← underFilter a[4]! a[2]!))
+  if op == `Function.comp && e.getAppNumArgs == 5 then
+    let a := e.getAppArgs
+    if a[3]!.consumeMData.isLambda then
+      let composed ← withLocalDeclD `i a[0]! fun i => do
+        let arg := (mkApp a[4]! i).headBeta
+        mkLambdaFVars #[i] (mkApp a[3]! arg).headBeta
+      return some (a.set! 3 composed)
+  -- In a limit combinator, pair each function with its own Tendsto premise.
+  unless #[`Filter.Tendsto.comp, `Filter.Tendsto.const_mul, `Filter.Tendsto.mul,
+      `Filter.Tendsto.congr'].contains op do return none
+  let mut a := e.getAppArgs
+  for h in e.getAppArgs do
+    let t ← inferType h
+    if t.isAppOfArity `Filter.Tendsto 5 then
+      let args := t.getAppArgs
+      for i in [:a.size] do
+        if a[i]! == args[2]! then
+          a := a.set! i (← underFilter a[i]! args[3]!)
+  return some a
+
 -- Open binders one at a time. A later hypothesis, a sibling branch or a
 -- bound on different operands cannot certify an earlier occurrence.
 private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
     (lemmas : Array Name) (e : Expr) : MetaM (Option String) := do
   if (e.find? needsBound).isNone then return none
-  let key := ((← getLCtx).lastDecl.map (·.fvarId), e)
+  let ctx ← getLCtx
+  let scope := if ctx.isEmpty then none else ctx.lastDecl.map (·.fvarId)
+  let key := (scope, e)
   if (← seen.get).contains key then return none
   seen.modify (·.insert key)
   match e with
@@ -189,6 +243,10 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
     withLetDecl n ty val fun x => visit seen lemmas (body.instantiate1 x)
   | .mdata _ body | .proj _ _ body => visit seen lemmas body
   | .app f x =>
+    if let some args ← scopedArgs? e then
+      for arg in args do
+        if let some msg ← visit seen lemmas arg then return some msg
+      return none
     if needsBound e then
       let goals ←
         if natSub e then pure #[← mkLE x f.appArg!]
@@ -210,8 +268,10 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
           else pure #[]
         else pure #[← mkAppM ``Ne #[x, mkNatLit 0], ← mkAppM ``Dvd.dvd #[x, f.appArg!]]
       for goal in goals do
-        let result ← withCurrHeartbeats <| withTheReader Core.Context
-          (fun ctx => { ctx with maxHeartbeats := 2000000 }) (evidence goal lemmas 8)
+        let result ← tryCatchRuntimeEx
+          (withCurrHeartbeats <| withTheReader Core.Context
+            (fun ctx => { ctx with maxHeartbeats := 1500000 }) (evidence goal lemmas 8))
+          (fun _ => pure none)
         if result.isNone then
           return some s!"missing proof of {← ppExpr goal}"
     if let some msg ← visit seen lemmas f then return some msg
@@ -250,6 +310,14 @@ private def reversed (a b : Nat) (_h : a ≤ b) := a - b
 private def fieldRatio {K : Type} [Field K] (a b : K) (_h : b ≠ 0) := a / b
 private def wrongRatio {K : Type} [Field K] (a b : K) (_h : a ≠ 0) := a / b
 private def uncheckedRatio {K : Type} [Field K] (a b : K) := a / b
+private def onTail : Prop :=
+  Filter.Tendsto (fun n : ℕ => (1 : ℂ) / n) Filter.atTop (nhds 0)
+private def atZero : Prop :=
+  Filter.Tendsto (fun n : ℕ => (1 : ℂ) / n) (pure 0) (nhds 0)
+private def otherDenom (k : ℕ) : Prop :=
+  Filter.Tendsto (fun _ : ℕ => (1 : ℂ) / k) Filter.atTop (nhds 0)
+private def onRight : Prop :=
+  Filter.Tendsto (fun x : ℝ => (1 : ℂ) / x) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
 private def partialQuotient (a b : Nat) (_h : b ≠ 0) := a / b
 private theorem proofZeroDiv (n : Nat) : ∃ _ : Nat, True := ⟨n / 0, True.intro⟩
 private theorem proofUnderflow : ∃ _ : Nat, True := ⟨(0 : Nat) - 1, True.intro⟩
@@ -271,6 +339,7 @@ run_cmd do
     unless (d.value.find? literalViolation).isSome == expected do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
+      (``onTail, true), (``atZero, false), (``onRight, true), (``otherDenom, false),
       (``fieldRatio, true), (``wrongRatio, false), (``uncheckedRatio, false),
       (``reversed, false), (``partialQuotient, false), (``guarded, true), (``nestedScope, true), (``unrelated, false), (``mixed, false),
       (``symbolic, false), (``ordinary, true), (``underflow, false), (``quotient, false),
