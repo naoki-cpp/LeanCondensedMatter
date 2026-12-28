@@ -186,8 +186,7 @@ private theorem pair_form {X : Op} {z : ℂ} (hz : z ^ 2 = -1) (ht : turn X = z 
     ∃ b c : ℂ, D.moment (D.pair E X) = b • raising + c • lowering ∧
       -I * b = z * b ∧ I * c = z * c := by
   have he : turn (D.moment (D.pair E X)) = z • D.moment (D.pair E X) := by
-    have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
-  rw [D.moment_map turn hf]
+    rw [D.moment_map turn hf]
     conv_rhs =>
       unfold moment
       rw [disk_quarter]
@@ -215,6 +214,7 @@ private theorem trace_turn (X : Op) :
 
 private theorem source_turn (hf : DiskIntegrable D.cutoff (D.surface 0 E 0)) :
     D.moment (D.surface 1 E 0) = turn (D.moment (D.surface 0 E 0)) := by
+  have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
   rw [D.moment_map turn hf]
   unfold moment
   rw [disk_quarter]
