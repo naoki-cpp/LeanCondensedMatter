@@ -222,6 +222,21 @@ private theorem weightedSqSumGap {x y c : ℝ} (h : |y| < x) (hc : 0 ≤ c) :
   have hx := (abs_nonneg y).trans_lt h
   positivity
 
+private theorem rangeLT {i n : ℕ} (h : i ∈ Finset.range n) : i < n :=
+  Finset.mem_range.mp h
+
+-- These implications use a local bound on the product of the two factors.
+-- Do not chain them recursively into successively larger differences.
+private theorem subPoleNe {d z : ℂ} (h : d ^ 2 - z ^ 2 ≠ 0) : z - d ≠ 0 := by
+  intro he
+  apply h
+  rw [sub_eq_zero.mp he, sub_self]
+
+private theorem addPoleNe {d z : ℂ} (h : d ^ 2 - z ^ 2 ≠ 0) : z + d ≠ 0 := by
+  intro he
+  apply h
+  rw [eq_neg_of_add_eq_zero_left he, neg_sq, sub_self]
+
 private theorem indexBound {n : ℕ} (i : Fin n) : 0 < n := Nat.zero_lt_of_lt i.isLt
 
 -- Apply nonzero rules to the actual expression. Each unresolved premise is
@@ -236,6 +251,7 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
       `MeasureTheory.measure_ne_top, ``entropyFinite, ``entropyTrace]
   let mut rs : Array Name := #[]
   if numeral? x == some 4 then rs := rs.push ``fourNe
+  if x.isAppOf `Units.val then rs := rs.push `Units.ne_zero
   if x.isAppOf `Star.star then rs := rs.push ``starNe
   if x.isAppOf `DFunLike.coe then rs := rs ++ #[``conjNe, ``normSqNe]
   if x.isAppOf `Norm.norm then rs := rs.push ``normNe
@@ -274,6 +290,11 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   let basic := if target.isAppOf `Module.Finite then
       #[``compactMultiplicity, ``traceMultiplicity, ``densityMultiplicity]
     else if target.isAppOf `IsUnit then #[``matrixUnit, ``matrixFieldUnit]
+    else if target.isAppOfArity `Ne 3 && ty.isConstOf `Complex then
+      let x := target.appFn!.appArg!
+      if x.isAppOf `HSub.hSub then #[``subPoleNe]
+      else if x.isAppOf `HAdd.hAdd then #[``addPoleNe]
+      else #[]
     else if !integral then #[] else
     #[`decide, `Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_lt_succ, `Nat.le_of_eq, ``indexBound]
   let extra := if target.isAppOfArity `LE.le 4 && ty.isConstOf `Real &&
@@ -281,6 +302,8 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
     else if fuel != 8 then #[] else if integral then #[`omega]
     else if target.isAppOf `Ne then #[`positivity] else #[]
   let env ← getEnv
+  -- A named local value can hide a projection such as a positive parameter.
+  let localRhs := target.isAppOfArity `LT.lt 4 && target.appArg!.isFVar
   let relevant := lemmas.filter fun n =>
     match env.find? n with
     | some t => Id.run do
@@ -288,7 +311,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       if r.getAppFn.constName? != target.getAppFn.constName? then return false
       if r.isAppOfArity `LT.lt 4 && target.isAppOfArity `LT.lt 4 then
         let rhs := r.appArg!.getAppFn.constName?
-        if rhs.isSome && rhs != target.appArg!.getAppFn.constName? then return false
+        if !localRhs && rhs.isSome && rhs != target.appArg!.getAppFn.constName? then return false
       if r.isAppOfArity `Ne 3 && target.isAppOfArity `Ne 3 then
         let lhs := r.appFn!.appArg!.getAppFn.constName?
         if lhs.isSome && lhs != target.appFn!.appArg!.getAppFn.constName? then return false
@@ -304,7 +327,8 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       try
         let goal ← mkFreshExprSyntheticOpaqueMVar target
         if rule == `assumption then
-          if integral then goal.mvarId!.assumption
+          if integral || (target.isAppOfArity `LT.lt 4 && (numeral? target.appArg!).isSome) then
+            goal.mvarId!.assumption
           else withReducibleAndInstances <| goal.mvarId!.assumption
         else if rule == `family then
           for h in ← getLocalHyps do
@@ -334,13 +358,15 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
           if target.hasFVar || target.hasMVar then return none
           goal.mvarId!.assign (← mkDecideProof target)
         else
-          let pending ← withReducibleAndInstances <| goal.mvarId!.applyConst rule
+          let pending ← if localRhs && relevant.contains rule then goal.mvarId!.applyConst rule
+            else withReducibleAndInstances <| goal.mvarId!.applyConst rule
           for subgoal in pending do
             if ← subgoal.isAssigned then continue
             if rules.contains rule then
               let some sub ← evidence (← instantiateMVars (← subgoal.getType)) lemmas (fuel - 1)
                 | return none
               subgoal.assign sub
+            else if relevant.contains rule then subgoal.assumption
             else withReducibleAndInstances <| subgoal.assumption
         let proof ← instantiateMVars goal
         if proof.hasMVar || proof.hasSorry then return none
@@ -476,7 +502,17 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
   match e with
   | .forallE n ty body bi | .lam n ty body bi =>
     if let some msg ← visit seen lemmas ty then return some msg
-    withLocalDecl n bi ty fun x => visit seen lemmas (body.instantiate1 x)
+    withLocalDecl n bi ty fun x => do
+      let body := body.instantiate1 x
+      -- A pointwise congruence proof receives membership in its actual range.
+      if ty.isAppOf `Membership.mem && ty.getAppArgs.any (·.isAppOfArity `Finset.range 1) then
+        let pf? : Option Expr ← try
+          let pf ← mkAppM ``rangeLT #[x]
+          pure (some pf)
+        catch _ => pure none
+        if let some pf := pf? then
+          return ← withLetDecl `hRange (← inferType pf) pf fun _ => visit seen lemmas body
+      visit seen lemmas body
   | .letE n ty val body _ =>
     if let some msg ← visit seen lemmas ty then return some msg
     if let some msg ← visit seen lemmas val then return some msg
@@ -585,6 +621,10 @@ private def onRight : Prop :=
 private noncomputable def gapRatio (x y : ℝ) (_h : |y| < x) := 1 / (x ^ 2 + y ^ 2)
 private noncomputable def weightedGapRatio (x y : ℝ) (_h : |y| < x) := 1 / (x ^ 2 + 3 * y ^ 2)
 private noncomputable def unguardedGap (x y : ℝ) := 1 / (x ^ 2 + y ^ 2)
+private noncomputable def awayFromPoles (d z : ℂ) (_h : d ^ 2 - z ^ 2 ≠ 0) :=
+  1 / (z - d) - 1 / (z + d)
+private noncomputable def wrongPoles (d z w : ℂ) (_h : d ^ 2 - w ^ 2 ≠ 0) :=
+  1 / (z - d) - 1 / (z + d)
 private noncomputable def familyNorm (f : ℕ → ℂ) (_h : ∀ n, f n ≠ 0) (i : ℕ) :=
   1 / Complex.normSq (f i)
 private noncomputable def wrongFamily (f g : ℕ → ℂ) (_h : ∀ n, g n ≠ 0) (i : ℕ) :=
@@ -621,6 +661,7 @@ run_cmd do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
       (``gapRatio, true), (``weightedGapRatio, true), (``unguardedGap, false), (``familyNorm, true), (``wrongFamily, false),
+      (``awayFromPoles, true), (``wrongPoles, false),
       (``branch, true), (``wrongBranch, false), (``wrongElse, false),
       (``emptyGrid, true), (``singularGrid, false),
       (``sumBound, true), (``sumTooFar, false), (``sumUnrelated, false), (``sumZero, false),
