@@ -17,6 +17,18 @@ with elements of order two.
 
 namespace Fintype
 
+/-- A sum over pairs of indices reduces to its diagonal blocks when the summand
+vanishes between distinct blocks. The equivalence specifies the block coordinates. -/
+theorem sum_prod_eq_sum_diagonal_blocks {κ ι α M : Type*}
+    [Fintype κ] [Fintype ι] [Fintype α] [AddCommMonoid M]
+    (e : κ × ι ≃ α) (f : α → α → M)
+    (h : ∀ k l, l ≠ k → ∀ i j, f (e (k, i)) (e (l, j)) = 0) :
+    (∑ p : α × α, f p.1 p.2) = ∑ k, ∑ i, ∑ j, f (e (k, i)) (e (k, j)) := by
+  rw [← Equiv.sum_comp (e.prodCongr e)]
+  simp only [Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun i _ => ?_
+  exact Fintype.sum_eq_single k fun l hl => Finset.sum_eq_zero fun j _ => h k l hl i j
+
 /-- A sum constant on each dependent fiber is divisible by every common divisor of the
 fiber cardinalities. Empty fibers are allowed. -/
 theorem dvd_sum_equiv_sigma_of_dvd_card {α β : Type*} {γ : β → Type*}

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridResponse
 import LeanCondensedMatter.Models.MassiveDirac.ManyBody.PointwiseHall
 import Mathlib.Order.Prod.Lex.Basic
@@ -185,32 +186,19 @@ private theorem gridCellLehmann (v m : ℝ) (px py : Grid → ℝ)
     measured source e v β μ 0).lehmann
   let f : Mode → Mode → ℂ := fun a b =>
     (finiteLehmannTableTransitionData hbar T (a, b)).frequencyTerm ω η
-  have hmode (g : Mode → ℂ) : (∑ a, g a) = ∑ k, ∑ i, g (toLex (k, i)) := by
-    calc
-      _ = ∑ a : Grid × Fin 2, g (toLex a) := ((toLex : (Grid × Fin 2) ≃ Mode).sum_comp g).symm
-      _ = _ := Fintype.sum_prod_type (fun a : Grid × Fin 2 => g (toLex a))
-  unfold finiteLehmannTableResponse
-  simp only [Fintype.sum_prod_type]
-  change (∑ a, ∑ b, f a b) = _
-  rw [hmode (fun a => ∑ b, f a b)]
-  apply Finset.sum_congr rfl
-  intro k _
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [hmode (f (toLex (k, i))), Finset.sum_eq_single k]
-  · apply Finset.sum_congr rfl
-    intro j _
-    simp [f, T, finiteLehmannTableTransitionData, finiteGridConductivityTable, gridCellEnergy,
-      gridCellCurrent_matrix, pointwiseThermalLehmannTable, pointwiseFockCurrentMatrix,
-      cellBasis, OrthonormalBasis.reindex_apply, cellBandEquiv, cellBand,
-      SecondQuantization.Common.thermalOccupation]; rfl
-  · intro l _ hl
-    apply Finset.sum_eq_zero
-    intro j _
-    simp [f, T, finiteLehmannTableTransitionData, orderedLehmannTransitionData, orderedLehmannTransitionWeight,
-      finiteGridConductivityTable, gridCellCurrent_matrix, hl, Ne.symm hl,
-      LehmannTransitionData.frequencyTerm, lehmannTerm]
-  · simp
+  refine (Fintype.sum_prod_eq_sum_diagonal_blocks (toLex : (Grid × Fin 2) ≃ Mode) f ?_).trans ?_
+  · intro k l hl i j
+    simp [f, T, finiteLehmannTableTransitionData, orderedLehmannTransitionData,
+      orderedLehmannTransitionWeight, finiteGridConductivityTable, gridCellCurrent_matrix,
+      hl, Ne.symm hl, LehmannTransitionData.frequencyTerm, lehmannTerm]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [finiteLehmannTableResponse, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  simp [f, T, finiteLehmannTableTransitionData, finiteGridConductivityTable, gridCellEnergy,
+    gridCellCurrent_matrix, pointwiseThermalLehmannTable, pointwiseFockCurrentMatrix,
+    cellBasis, OrthonormalBasis.reindex_apply, cellBandEquiv, cellBand,
+    SecondQuantization.Common.thermalOccupation]
+  rfl
 
 /-- The antisymmetric clean Fock response of the physical finite grid at positive
 switching rate. A linear, spatially uniform vector potential applied to the clean Dirac
