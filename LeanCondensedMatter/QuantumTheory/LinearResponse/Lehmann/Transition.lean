@@ -22,7 +22,7 @@ abbrev orderedLehmannEnergyGap (energyM energyN : ℝ) : ℝ :=
 /-- Canonical physical weight `(i/ℏ)(pₘ-pₙ)AₘₙBₙₘ` of an ordered Lehmann transition. -/
 @[simp]
 noncomputable abbrev orderedLehmannTransitionWeight
-    (hbar probabilityM probabilityN : ℝ) [NeZero hbar] (matrixAMN matrixBNM : ℂ) : ℂ :=
+    (hbar probabilityM probabilityN : ℝ) [_hbar : NeZero hbar] (matrixAMN matrixBNM : ℂ) : ℂ :=
   (Complex.I / (hbar : ℂ)) *
     ((probabilityM - probabilityN : ℝ) : ℂ) * matrixAMN * matrixBNM
 
@@ -63,7 +63,7 @@ theorem orderedLehmannTransitionData_weight
 
 /-- The conventional fixed-rate Lehmann resolvent denominator. -/
 noncomputable def lehmannDenominator
-    (hbar omega eta energyGap : ℝ) [NeZero hbar] : ℂ :=
+    (hbar omega eta energyGap : ℝ) [_hbar : NeZero hbar] : ℂ :=
   (eta : ℂ) - Complex.I * ((omega + energyGap / hbar : ℝ) : ℂ)
 
 @[simp]
@@ -111,7 +111,7 @@ namespace LehmannTransitionData
 
 /-- Time-domain contribution of one canonical transition. -/
 noncomputable def timeTerm
-    {hbar : ℝ} [NeZero hbar] (transition : LehmannTransitionData hbar) (t : ℝ) : ℂ :=
+    {hbar : ℝ} [_hbar : NeZero hbar] (transition : LehmannTransitionData hbar) (t : ℝ) : ℂ :=
   transition.weight *
     Complex.exp
       (Complex.I * ((((transition.energyGap * t) / hbar : ℝ) : ℂ)))

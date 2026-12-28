@@ -87,7 +87,9 @@ theorem finset_frequencyTerm_has_both_local_iterated_limits_iff
     refine congrArg (· + F ω η) (Finset.sum_congr rfl ?_)
     intro j hj
     rw [LehmannTransitionData.frequencyTerm, lehmannTerm, (Finset.mem_filter.mp hj).2]
-    simp only [Complex.simplePoleFinitePart, mul_ite, mul_zero, div_eq_mul_inv]
+    by_cases h : lehmannDenominator hbar ω η 0 = 0
+    · rw [ite_eq_left h, h, Complex.simplePoleFinitePart_at_zero, mul_zero]
+    · rw [ite_eq_right h, Complex.simplePoleFinitePart_eq_div _ _ h, div_eq_mul_inv]
   have hgap (j) (hj : j ∈ t) : (transition j).energyGap ≠ 0 := (Finset.mem_filter.mp hj).2
   have hnear : ∀ᶠ ω : ℝ in 𝓝 0, ∀ j ∈ t, ω + (transition j).energyGap / hbar ≠ 0 := by
     refine (Filter.eventually_all_finset t).2 fun j hj => ?_

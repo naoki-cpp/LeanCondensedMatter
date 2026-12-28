@@ -71,7 +71,8 @@ theorem finiteConductivityTableValue_eq_subtractedLehmann
     (hhbar : 0 < hbar) (hη : 0 < η) :
     finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) ω η table =
       (∑ mn : ι × ι,
-        if table.lehmann.energy mn.1 = table.lehmann.energy mn.2 then 0 else
+        if hg : table.lehmann.energy mn.1 = table.lehmann.energy mn.2 then 0 else
+        have _hd := Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr hg)
         Complex.I * (hbar : ℂ) * table.lehmann.transitionNumerator mn.1 mn.2 /
           ((((table.lehmann.energy mn.1 - table.lehmann.energy mn.2 : ℝ) : ℂ)) *
             (((table.lehmann.energy mn.1 - table.lehmann.energy mn.2 : ℝ) : ℂ) +

@@ -236,6 +236,7 @@ private theorem singleOccupied_lehmann {ι : Type*} [Fintype ι] [DecidableEq ι
         T.matrixA n k * T.matrixB k n /
         (((T.energy n - T.energy k : ℝ) : ℂ) + z)) := by
   classical
+  have _hz0 : z ≠ 0 := fun h => hz (by rw [h, Complex.zero_im])
   let w := fun m n => T.matrixA m n * T.matrixB n m /
     (((T.energy m - T.energy n : ℝ) : ℂ) + z)
   have ht (m n : ι) : T.transitionNumerator m n /

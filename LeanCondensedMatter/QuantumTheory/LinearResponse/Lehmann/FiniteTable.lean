@@ -290,8 +290,8 @@ theorem hasDerivAt_finiteLehmannTableComplexEnergyResponse
 /-- Constant Laurent coefficient at zero, excluding the entire zero-gap sector. -/
 def FiniteLehmannTable.regularStatic {ι : Type*} [Fintype ι]
     (table : FiniteLehmannTable ι) : ℂ :=
-  ∑ mn : ι × ι, if table.energy mn.1 = table.energy mn.2 then 0 else
-    table.transitionNumerator mn.1 mn.2 / ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)
+  ∑ mn : ι × ι, Complex.simplePoleFinitePart (table.transitionNumerator mn.1 mn.2)
+    ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)
 
 /-- The static finite part excludes the full zero-gap block, even for nonzero residue. -/
 theorem finiteLehmannTableResponse_eq_regularStatic {ι : Type*} [Fintype ι]
@@ -299,7 +299,7 @@ theorem finiteLehmannTableResponse_eq_regularStatic {ι : Type*} [Fintype ι]
     finiteLehmannTableResponse hbar 0 0 (hscale := ⟨hhbar⟩) table = table.regularStatic := by
   rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar]
   simp only [FiniteLehmannTable.regularStatic, finiteLehmannTableComplexEnergyResponse,
-    Complex.simplePoleFinitePart, Complex.ofReal_zero, mul_zero, add_zero, Complex.ofReal_eq_zero, sub_eq_zero]
+    Complex.ofReal_zero, mul_zero, add_zero]
 
 /-- Exact static subtraction for any finite measured/source Lehmann table.
 For a source with time profile `exp ((η - iω)t)`, the factor `iω - η`
@@ -316,7 +316,8 @@ theorem finiteLehmannTableResponse_sub_static
     finiteLehmannTableResponse hbar ω η (hscale := ⟨hhbar.ne'⟩) table -
       table.regularStatic =
       (-(η : ℂ) + Complex.I * (ω : ℂ)) *
-        (∑ mn : ι × ι, if table.energy mn.1 = table.energy mn.2 then 0 else
+        (∑ mn : ι × ι, if hg : table.energy mn.1 = table.energy mn.2 then 0 else
+          have _hd := Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr hg)
           Complex.I * (hbar : ℂ) * table.transitionNumerator mn.1 mn.2 /
             ((((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)) *
               (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) +
@@ -334,9 +335,10 @@ theorem finiteLehmannTableResponse_sub_static
   apply Finset.sum_congr rfl
   intro mn _
   by_cases h : table.energy mn.1 = table.energy mn.2
-  · simp only [ite_eq_left h, sub_zero, mul_zero, zero_add]
-    simp only [h, sub_self, Complex.ofReal_zero, zero_add]
-  · simp only [ite_eq_right h, zero_div, add_zero]
+  · simp only [dite_eq_left h, ite_eq_left h, mul_zero, zero_add]
+    simp only [h, sub_self, Complex.ofReal_zero, zero_add, Complex.simplePoleFinitePart_at_zero, sub_zero]
+  · have hd' := Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr h)
+    simp only [dite_eq_right h, ite_eq_right h, zero_div, add_zero, Complex.simplePoleFinitePart_eq_div _ _ hd']
     let d : ℂ := ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)
     let z : ℂ := (hbar : ℂ) * ω + Complex.I * ((hbar : ℂ) * η)
     have hd : d ≠ 0 := by simpa [d, sub_eq_zero] using h
