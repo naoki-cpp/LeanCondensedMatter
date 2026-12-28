@@ -60,7 +60,7 @@ theorem metallicFermiRadius_pos
 /-- Squaring the explicit metallic Fermi radius removes the square root and absolute value whenever
 the Fermi energy lies at or above the mass magnitude. -/
 theorem metallicFermiRadius_sq
-    (v m fermiEnergy : ℝ) (hmF : |m| ≤ fermiEnergy) :
+    (v m fermiEnergy : ℝ) (_hv : v ≠ 0) (hmF : |m| ≤ fermiEnergy) :
     metallicFermiRadius v m fermiEnergy ^ 2 =
       (fermiEnergy ^ 2 - m ^ 2) / v ^ 2 := by
   have hrad : 0 ≤ fermiEnergy ^ 2 - m ^ 2 :=
@@ -74,7 +74,7 @@ theorem energy_metallicFermiRadius
     energy v m (metallicFermiRadius v m fermiEnergy) 0 = fermiEnergy := by
   refine (sq_eq_sq₀ (energy_nonneg _ _ _ _) ((abs_nonneg m).trans hmF)).mp ?_
   rw [energy_sq, energySq, zero_pow (by decide : 2 ≠ 0), add_zero,
-    metallicFermiRadius_sq v m fermiEnergy hmF, mul_div_cancel₀ _ (pow_ne_zero 2 hv),
+    metallicFermiRadius_sq v m fermiEnergy hv hmF, mul_div_cancel₀ _ (pow_ne_zero 2 hv),
     sub_add_cancel]
 
 /-- At the metallic Fermi radius, the squared radial energy derivative has the
@@ -85,10 +85,12 @@ theorem radialEnergyDerivative_sq_metallicFermiRadius
     (hmF : |m| ≤ fermiEnergy) (hfermi : fermiEnergy ≠ 0) :
     radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy) ^ 2 =
       v ^ 2 * (1 - m ^ 2 / fermiEnergy ^ 2) := by
+  have hE := energy_metallicFermiRadius v m fermiEnergy hv hmF
+  have _hne : energy v m (metallicFermiRadius v m fermiEnergy) 0 ≠ 0 := fun h => hfermi (hE.symm.trans h)
   unfold radialEnergyDerivative
-  rw [energy_metallicFermiRadius v m fermiEnergy hv hmF]
+  rw [hE]
   rw [div_pow, mul_pow,
-    metallicFermiRadius_sq v m fermiEnergy hmF]
+    metallicFermiRadius_sq v m fermiEnergy hv hmF]
   field_simp [hfermi, hv]
 
 /-- Isotropic full-angle mean square of the `x` group-velocity component evaluated at the explicit
@@ -148,7 +150,7 @@ private theorem upperBandProjectorOverlap_eq
 /-- The Dirac factor Δ(θ) of [Ado et al., Eqs. (11)–(13)](https://arxiv.org/pdf/1710.09354#page=3),
 the squared upper-band spinor overlap on the Fermi circle. At fixed energy the cone
 velocity cancels; the projector identity below still needs a nonzero velocity. -/
-def diracFactor (m fermiEnergy θ : ℝ) : ℝ :=
+def diracFactor (m fermiEnergy : ℝ) (_hF : fermiEnergy ≠ 0) (θ : ℝ) : ℝ :=
   (1 + m ^ 2 / fermiEnergy ^ 2) / 2 + ((1 - m ^ 2 / fermiEnergy ^ 2) / 2) * Real.cos θ
 
 /-- The real overlap weight embeds back into `ℂ` as exactly the projector trace on the Fermi circle.
@@ -157,19 +159,23 @@ the Fermi energy is nonzero. -/
 theorem coe_diracFactor_eq_projectorTrace
     (v m fermiEnergy θ : ℝ) (hv : v ≠ 0)
     (hmF : |m| ≤ fermiEnergy) (hfermiEnergy : fermiEnergy ≠ 0) :
-    (diracFactor m fermiEnergy θ : ℂ) =
+    (diracFactor m fermiEnergy hfermiEnergy θ : ℂ) =
       Matrix.trace
         (bandProjector .upper v m (metallicFermiRadius v m fermiEnergy) 0 *
           bandProjector .upper v m
             (metallicFermiRadius v m fermiEnergy * Real.cos θ)
             (metallicFermiRadius v m fermiEnergy * Real.sin θ)) := by
   have hE := energy_metallicFermiRadius v m fermiEnergy hv hmF
-  rw [upperBandProjectorOverlap_eq _ _ _ _ _ _
-    (by rw [hE]; exact hfermiEnergy)
-    (by rw [energy_polar_eq_radial, hE]; exact hfermiEnergy),
+  have hp : energy v m (metallicFermiRadius v m fermiEnergy) 0 ≠ 0 :=
+    fun h => hfermiEnergy (hE.symm.trans h)
+  have hq : energy v m (metallicFermiRadius v m fermiEnergy * Real.cos θ)
+      (metallicFermiRadius v m fermiEnergy * Real.sin θ) ≠ 0 := by
+    rw [energy_polar_eq_radial]
+    exact hp
+  rw [upperBandProjectorOverlap_eq _ _ _ _ _ _ hp hq,
     energy_polar_eq_radial, hE, zero_mul, add_zero,
     ← mul_assoc (metallicFermiRadius v m fermiEnergy), ← sq (metallicFermiRadius v m fermiEnergy),
-    metallicFermiRadius_sq v m fermiEnergy hmF]
+    metallicFermiRadius_sq v m fermiEnergy hv hmF]
   unfold diracFactor
   push_cast
   field_simp [hfermiEnergy, hv]

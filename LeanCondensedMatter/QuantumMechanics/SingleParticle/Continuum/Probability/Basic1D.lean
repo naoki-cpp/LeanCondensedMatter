@@ -17,7 +17,7 @@ and
 
 `pairing(ψ, χ) = Im (star ψ * χ)`.
 
-For kinetic coefficient `κ`, the one-dimensional probability current is
+For kinetic coefficient `κ` and `ℏ ≠ 0`, the one-dimensional probability current is
 
 `j = (2κ / ℏ) pairing(ψ, ψₓ)`.
 
@@ -78,13 +78,13 @@ theorem probabilityCurrentPairingValue_phase_mul
 /-- Pointwise one-dimensional probability current for kinetic coefficient `κ`.
 
 This is `(2κ / ℏ) Im (star ψ * ψₓ)`. -/
-def probabilityCurrentValue1D (ℏ κ : ℝ) (ψ ψx : ℂ) : ℝ :=
+def probabilityCurrentValue1D (ℏ κ : ℝ) (_hℏ : ℏ ≠ 0) (ψ ψx : ℂ) : ℝ :=
   (2 * κ / ℏ) * probabilityCurrentPairingValue ψ ψx
 
 /-- Coordinate expansion of the one-dimensional probability current. -/
 theorem probabilityCurrentValue1D_eq_coordinates
-    (ℏ κ : ℝ) (ψ ψx : ℂ) :
-    probabilityCurrentValue1D ℏ κ ψ ψx =
+    (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ ψx : ℂ) :
+    probabilityCurrentValue1D ℏ κ hℏ ψ ψx =
       (2 * κ / ℏ) * (ψ.re * ψx.im - ψ.im * ψx.re) := by
   rw [probabilityCurrentValue1D, probabilityCurrentPairingValue_eq_coordinates]
 
@@ -93,8 +93,8 @@ def chargeDensityValue (q : ℝ) (ψ : ℂ) : ℝ :=
   q * probabilityDensityValue ψ
 
 /-- Charge current obtained by multiplying probability current by the particle charge. -/
-def chargeCurrentValue1D (q ℏ κ : ℝ) (ψ ψx : ℂ) : ℝ :=
-  q * probabilityCurrentValue1D ℏ κ ψ ψx
+def chargeCurrentValue1D (q ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ ψx : ℂ) : ℝ :=
+  q * probabilityCurrentValue1D ℏ κ hℏ ψ ψx
 
 end
 end Continuum

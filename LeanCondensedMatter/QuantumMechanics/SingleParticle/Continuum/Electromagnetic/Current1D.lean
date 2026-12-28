@@ -38,15 +38,15 @@ noncomputable section
 /-- Electromagnetic probability current in one dimension, expressed through the covariant
 derivative. -/
 def electromagneticProbabilityCurrentValue1D
-    (q ℏ mass vectorPotential : ℝ) (ψ ψx : ℂ) : ℝ :=
+    (q ℏ mass : ℝ) (hℏ : ℏ ≠ 0) (_hmass : mass ≠ 0) (vectorPotential : ℝ) (ψ ψx : ℂ) : ℝ :=
   (ℏ / mass) * probabilityCurrentPairingValue ψ
-    (gaugeCovariantDerivativeValue1D q ℏ vectorPotential ψ ψx)
+    (gaugeCovariantDerivativeValue1D q ℏ hℏ vectorPotential ψ ψx)
 
 /-- The covariant current expands to the standard paramagnetic plus vector-potential terms. -/
 theorem electromagneticProbabilityCurrentValue1D_eq_expanded
     (q ℏ mass vectorPotential : ℝ) (ψ ψx : ℂ)
     (hℏ : ℏ ≠ 0) (hmass : mass ≠ 0) :
-    electromagneticProbabilityCurrentValue1D q ℏ mass vectorPotential ψ ψx =
+    electromagneticProbabilityCurrentValue1D q ℏ mass hℏ hmass vectorPotential ψ ψx =
       (ℏ / mass) * (ψ.re * ψx.im - ψ.im * ψx.re) -
         (q / mass) * vectorPotential * probabilityDensityValue ψ := by
   unfold electromagneticProbabilityCurrentValue1D
@@ -61,8 +61,8 @@ theorem electromagneticProbabilityCurrentValue1D_eq_expanded
 probability current with `κ = ℏ² / (2m)`. -/
 theorem electromagneticProbabilityCurrentValue1D_zero_vectorPotential
     (q ℏ mass : ℝ) (ψ ψx : ℂ) (hℏ : ℏ ≠ 0) (hmass : mass ≠ 0) :
-    electromagneticProbabilityCurrentValue1D q ℏ mass 0 ψ ψx =
-      probabilityCurrentValue1D ℏ (ℏ ^ 2 / (2 * mass)) ψ ψx := by
+    electromagneticProbabilityCurrentValue1D q ℏ mass hℏ hmass 0 ψ ψx =
+      probabilityCurrentValue1D ℏ (ℏ ^ 2 / (2 * mass)) hℏ ψ ψx := by
   have hscale : 2 * (ℏ ^ 2 / (2 * mass)) / ℏ = ℏ / mass := by field_simp
   simp [electromagneticProbabilityCurrentValue1D, probabilityCurrentValue1D,
     gaugeCovariantDerivativeValue1D, gaugeConnectionCoefficientValue1D, hscale]
@@ -70,46 +70,46 @@ theorem electromagneticProbabilityCurrentValue1D_zero_vectorPotential
 /-- Electromagnetic charge current obtained by multiplying the gauge-covariant probability current
 by the particle charge. -/
 def electromagneticChargeCurrentValue1D
-    (q ℏ mass vectorPotential : ℝ) (ψ ψx : ℂ) : ℝ :=
-  q * electromagneticProbabilityCurrentValue1D q ℏ mass vectorPotential ψ ψx
+    (q ℏ mass : ℝ) (hℏ : ℏ ≠ 0) (hmass : mass ≠ 0) (vectorPotential : ℝ) (ψ ψx : ℂ) : ℝ :=
+  q * electromagneticProbabilityCurrentValue1D q ℏ mass hℏ hmass vectorPotential ψ ψx
 
 /-- Charge-current scaling is definitionally the same `j_q = q j` relation as in the scalar case. -/
 @[simp]
 theorem electromagneticChargeCurrentValue1D_eq_charge_mul_probabilityCurrent
-    (q ℏ mass vectorPotential : ℝ) (ψ ψx : ℂ) :
-    electromagneticChargeCurrentValue1D q ℏ mass vectorPotential ψ ψx =
-      q * electromagneticProbabilityCurrentValue1D q ℏ mass vectorPotential ψ ψx :=
+    (q ℏ mass : ℝ) (hℏ : ℏ ≠ 0) (hmass : mass ≠ 0) (vectorPotential : ℝ) (ψ ψx : ℂ) :
+    electromagneticChargeCurrentValue1D q ℏ mass hℏ hmass vectorPotential ψ ψx =
+      q * electromagneticProbabilityCurrentValue1D q ℏ mass hℏ hmass vectorPotential ψ ψx :=
   rfl
 
 /-- The electromagnetic probability current is invariant under the local gauge transformation of
 the minimal-coupling layer. -/
 theorem electromagneticProbabilityCurrentValue1D_gauge_invariant
     (q ℏ mass vectorPotential gaugeDerivative : ℝ) (phase ψ ψx : ℂ)
-    (hℏ : ℏ ≠ 0) (hphase : phase.re ^ 2 + phase.im ^ 2 = 1) :
-    electromagneticProbabilityCurrentValue1D q ℏ mass
+    (hℏ : ℏ ≠ 0) (hmass : mass ≠ 0) (hphase : phase.re ^ 2 + phase.im ^ 2 = 1) :
+    electromagneticProbabilityCurrentValue1D q ℏ mass hℏ hmass
         (vectorPotential + gaugeDerivative) (phase * ψ)
         (phase *
           (ψx + Complex.I *
-            (gaugeConnectionCoefficientValue1D q ℏ gaugeDerivative : ℂ) * ψ)) =
-      electromagneticProbabilityCurrentValue1D q ℏ mass vectorPotential ψ ψx := by
+            (gaugeConnectionCoefficientValue1D q ℏ hℏ gaugeDerivative : ℂ) * ψ)) =
+      electromagneticProbabilityCurrentValue1D q ℏ mass hℏ hmass vectorPotential ψ ψx := by
   unfold electromagneticProbabilityCurrentValue1D
   rw [gaugeCovariantDerivativeValue1D_gauge_transform
       q ℏ vectorPotential gaugeDerivative phase ψ ψx hℏ]
   rw [probabilityCurrentPairingValue_phase_mul phase ψ
-      (gaugeCovariantDerivativeValue1D q ℏ vectorPotential ψ ψx) hphase]
+      (gaugeCovariantDerivativeValue1D q ℏ hℏ vectorPotential ψ ψx) hphase]
 
 /-- Gauge invariance of charge current follows immediately from probability-current invariance. -/
 theorem electromagneticChargeCurrentValue1D_gauge_invariant
     (q ℏ mass vectorPotential gaugeDerivative : ℝ) (phase ψ ψx : ℂ)
-    (hℏ : ℏ ≠ 0) (hphase : phase.re ^ 2 + phase.im ^ 2 = 1) :
-    electromagneticChargeCurrentValue1D q ℏ mass
+    (hℏ : ℏ ≠ 0) (hmass : mass ≠ 0) (hphase : phase.re ^ 2 + phase.im ^ 2 = 1) :
+    electromagneticChargeCurrentValue1D q ℏ mass hℏ hmass
         (vectorPotential + gaugeDerivative) (phase * ψ)
         (phase *
           (ψx + Complex.I *
-            (gaugeConnectionCoefficientValue1D q ℏ gaugeDerivative : ℂ) * ψ)) =
-      electromagneticChargeCurrentValue1D q ℏ mass vectorPotential ψ ψx :=
+            (gaugeConnectionCoefficientValue1D q ℏ hℏ gaugeDerivative : ℂ) * ψ)) =
+      electromagneticChargeCurrentValue1D q ℏ mass hℏ hmass vectorPotential ψ ψx :=
   congrArg (q * ·) (electromagneticProbabilityCurrentValue1D_gauge_invariant
-    q ℏ mass vectorPotential gaugeDerivative phase ψ ψx hℏ hphase)
+    q ℏ mass vectorPotential gaugeDerivative phase ψ ψx hℏ hmass hphase)
 
 end
 end Continuum

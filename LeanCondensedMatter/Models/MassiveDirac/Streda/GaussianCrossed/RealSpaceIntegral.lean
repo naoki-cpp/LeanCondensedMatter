@@ -68,7 +68,8 @@ The two Green functions and both real-space current blocks are the canonical
 finite-cutoff Born-Dyson objects, with no new normalization. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
     (diagram : GaussianCrossedDiagram)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   gaussianCrossedTraceTensor diagram
     (fun ρ =>
       finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
@@ -87,7 +88,8 @@ trace-difference amplitude plus its Hermitian-conjugate partner. This is the
 exact remaining matrix algebra to be evaluated after angular projection. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq
     (diagram : GaussianCrossedDiagram)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) :
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ) :
     let greenR : ℝ → Matrix2 := fun ρ =>
       finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
         .retarded v m probeEnergy broadening disorderStrength hbar pMax ρ
@@ -120,7 +122,8 @@ X radial trace factors into three independent products of Pauli minors.
 Unlike the preceding xz-plane formula, the redundant source-y x component
 does not appear. This is at finite broadening and momentum cutoff. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_transverse_minors
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let Jx := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
@@ -184,7 +187,8 @@ transverse crossed-current channels. The exact source symmetry eliminates the
 source-y Pauli-x coefficient. Its conjugate partner remains explicit; no Psi
 vanishing or regulator limit is inferred. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_transverse_minors
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let Jx := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
@@ -246,7 +250,8 @@ canonical radial source-pair tensor. Both current insertions are rotated,
 while their common spinor conjugations cancel under the trace. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor
     (diagram : GaussianCrossedDiagram)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius angle : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius angle : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let tensor : Matrix (Fin 2) (Fin 2) ℂ :=
@@ -328,7 +333,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq
 select the antisymmetric part of the radial trace tensor for both X and Psi. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace_of_regulated
     (diagram : GaussianCrossedDiagram)
-    (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax rMax : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral

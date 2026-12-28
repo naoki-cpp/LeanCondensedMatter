@@ -40,13 +40,13 @@ namespace Continuum
 noncomputable section
 
 /-- The value obtained by differentiating the one-dimensional probability current in space. -/
-def probabilityCurrentDivergenceValue1D (ℏ κ : ℝ) (ψ ψxx : ℂ) : ℝ :=
+def probabilityCurrentDivergenceValue1D (ℏ κ : ℝ) (_hℏ : ℏ ≠ 0) (ψ ψxx : ℂ) : ℝ :=
   (2 * κ / ℏ) * probabilityCurrentPairingValue ψ ψxx
 
 /-- Coordinate expansion of the one-dimensional probability-current divergence. -/
 theorem probabilityCurrentDivergenceValue1D_eq_coordinates
-    (ℏ κ : ℝ) (ψ ψxx : ℂ) :
-    probabilityCurrentDivergenceValue1D ℏ κ ψ ψxx =
+    (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ ψxx : ℂ) :
+    probabilityCurrentDivergenceValue1D ℏ κ hℏ ψ ψxx =
       (2 * κ / ℏ) * (ψ.re * ψxx.im - ψ.im * ψxx.re) := by
   rw [probabilityCurrentDivergenceValue1D, probabilityCurrentPairingValue_eq_coordinates]
 
@@ -73,11 +73,11 @@ theorem hasDerivAt_probabilityDensityValue
 /-- Differentiating the standard one-dimensional current cancels the two mixed first-derivative
 terms, leaving only the second spatial derivative. -/
 theorem hasDerivAt_probabilityCurrentValue1D
-    (ℏ κ : ℝ) {ψ ψx : ℝ → ℂ} {ψxx : ℂ} {x : ℝ}
+    (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) {ψ ψx : ℝ → ℂ} {ψxx : ℂ} {x : ℝ}
     (hψ : HasDerivAt ψ (ψx x) x)
     (hψx : HasDerivAt ψx ψxx x) :
-    HasDerivAt (fun y => probabilityCurrentValue1D ℏ κ (ψ y) (ψx y))
-      (probabilityCurrentDivergenceValue1D ℏ κ (ψ x) ψxx) x := by
+    HasDerivAt (fun y => probabilityCurrentValue1D ℏ κ hℏ (ψ y) (ψx y))
+      (probabilityCurrentDivergenceValue1D ℏ κ hℏ (ψ x) ψxx) x := by
   have hconj : HasDerivAt (fun y => star (ψ y)) (star (ψx x)) x :=
     (Complex.conjCLE : ℂ →L[ℝ] ℂ).hasFDerivAt.comp_hasDerivAt x hψ
   have hpair : HasDerivAt (fun y => (star (ψ y) * ψx y).im)
@@ -96,7 +96,7 @@ theorem probability_continuity_balance_of_schrodinger
     (hschrodinger :
       Complex.I * (ℏ : ℂ) * ψt = -(κ : ℂ) * ψxx + (potential : ℂ) * ψ) :
     probabilityDensityDirectionalDerivativeValue ψ ψt +
-      probabilityCurrentDivergenceValue1D ℏ κ ψ ψxx = 0 := by
+      probabilityCurrentDivergenceValue1D ℏ κ hℏ ψ ψxx = 0 := by
   have him := congrArg (fun z : ℂ => (star ψ * z).im) hschrodinger
   simp at him
   unfold probabilityDensityDirectionalDerivativeValue probabilityCurrentDivergenceValue1D
@@ -122,9 +122,9 @@ theorem oneDimensional_schrodinger_continuity
       Complex.I * (ℏ : ℂ) * ψt =
         -(κ : ℂ) * ψxx + (potential : ℂ) * ψSpace x) :
     deriv (fun s => probabilityDensityValue (ψTime s)) t +
-      deriv (fun y => probabilityCurrentValue1D ℏ κ (ψSpace y) (ψx y)) x = 0 := by
+      deriv (fun y => probabilityCurrentValue1D ℏ κ hℏ (ψSpace y) (ψx y)) x = 0 := by
   rw [(hasDerivAt_probabilityDensityValue htime).deriv,
-    (hasDerivAt_probabilityCurrentValue1D ℏ κ hspace
+    (hasDerivAt_probabilityCurrentValue1D ℏ κ hℏ hspace
       hspaceDerivative).deriv]
   rw [hsame]
   exact probability_continuity_balance_of_schrodinger

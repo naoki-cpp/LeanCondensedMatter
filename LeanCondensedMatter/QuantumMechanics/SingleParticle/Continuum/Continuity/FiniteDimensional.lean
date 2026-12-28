@@ -25,28 +25,28 @@ noncomputable section
 open scoped BigOperators
 
 /-- Pointwise probability-current vector in `d` spatial dimensions. -/
-def probabilityCurrentValue {d : ℕ} (ℏ κ : ℝ) (ψ : ℂ)
+def probabilityCurrentValue {d : ℕ} (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ : ℂ)
     (gradient : Fin d → ℂ) : Fin d → ℝ :=
-  fun i => probabilityCurrentValue1D ℏ κ ψ (gradient i)
+  fun i => probabilityCurrentValue1D ℏ κ hℏ ψ (gradient i)
 
 @[simp]
-theorem probabilityCurrentValue_apply {d : ℕ} (ℏ κ : ℝ) (ψ : ℂ)
+theorem probabilityCurrentValue_apply {d : ℕ} (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ : ℂ)
     (gradient : Fin d → ℂ) (i : Fin d) :
-    probabilityCurrentValue ℏ κ ψ gradient i =
-      probabilityCurrentValue1D ℏ κ ψ (gradient i) :=
+    probabilityCurrentValue ℏ κ hℏ ψ gradient i =
+      probabilityCurrentValue1D ℏ κ hℏ ψ (gradient i) :=
   rfl
 
 /-- Pointwise divergence assembled from the diagonal second spatial derivatives. -/
-def probabilityCurrentDivergenceValue {d : ℕ} (ℏ κ : ℝ) (ψ : ℂ)
+def probabilityCurrentDivergenceValue {d : ℕ} (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ : ℂ)
     (secondDerivatives : Fin d → ℂ) : ℝ :=
-  ∑ i, probabilityCurrentDivergenceValue1D ℏ κ ψ (secondDerivatives i)
+  ∑ i, probabilityCurrentDivergenceValue1D ℏ κ hℏ ψ (secondDerivatives i)
 
 /-- The coordinate divergence equals the one-dimensional divergence formula evaluated on the
 pointwise Laplacian value `∑ i, ∂ᵢ²ψ`. -/
 theorem probabilityCurrentDivergenceValue_eq_laplacian
-    {d : ℕ} (ℏ κ : ℝ) (ψ : ℂ) (secondDerivatives : Fin d → ℂ) :
-    probabilityCurrentDivergenceValue ℏ κ ψ secondDerivatives =
-      probabilityCurrentDivergenceValue1D ℏ κ ψ (∑ i, secondDerivatives i) := by
+    {d : ℕ} (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ : ℂ) (secondDerivatives : Fin d → ℂ) :
+    probabilityCurrentDivergenceValue ℏ κ hℏ ψ secondDerivatives =
+      probabilityCurrentDivergenceValue1D ℏ κ hℏ ψ (∑ i, secondDerivatives i) := by
   simp only [probabilityCurrentDivergenceValue,
     probabilityCurrentDivergenceValue1D_eq_coordinates, Complex.re_sum, Complex.im_sum,
     Finset.mul_sum, Finset.sum_sub_distrib, mul_sub]
@@ -61,7 +61,7 @@ theorem finiteDimensional_probability_continuity_balance_of_schrodinger
       Complex.I * (ℏ : ℂ) * ψt =
         -(κ : ℂ) * (∑ i, secondDerivatives i) + (potential : ℂ) * ψ) :
     probabilityDensityDirectionalDerivativeValue ψ ψt +
-      probabilityCurrentDivergenceValue ℏ κ ψ secondDerivatives = 0 := by
+      probabilityCurrentDivergenceValue ℏ κ hℏ ψ secondDerivatives = 0 := by
   rw [probabilityCurrentDivergenceValue_eq_laplacian]
   exact probability_continuity_balance_of_schrodinger
     ℏ κ potential ψ ψt (∑ i, secondDerivatives i) hℏ hschrodinger
@@ -92,12 +92,12 @@ theorem finiteDimensional_schrodinger_continuity
           (potential : ℂ) * ψTime t) :
     deriv (fun s => probabilityDensityValue (ψTime s)) t +
       ∑ i, deriv
-        (fun y => probabilityCurrentValue1D ℏ κ (ψSpace i y) (ψx i y)) (x i) = 0 := by
+        (fun y => probabilityCurrentValue1D ℏ κ hℏ (ψSpace i y) (ψx i y)) (x i) = 0 := by
   rw [(hasDerivAt_probabilityDensityValue htime).deriv]
   have hcurrent (i : Fin d) :
-      deriv (fun y => probabilityCurrentValue1D ℏ κ (ψSpace i y) (ψx i y)) (x i) =
-        probabilityCurrentDivergenceValue1D ℏ κ (ψTime t) (secondDerivatives i) := by
-    rw [(hasDerivAt_probabilityCurrentValue1D ℏ κ
+      deriv (fun y => probabilityCurrentValue1D ℏ κ hℏ (ψSpace i y) (ψx i y)) (x i) =
+        probabilityCurrentDivergenceValue1D ℏ κ hℏ (ψTime t) (secondDerivatives i) := by
+    rw [(hasDerivAt_probabilityCurrentValue1D ℏ κ hℏ
       (hspace i) (hspaceDerivative i)).deriv]
     rw [hsame i]
   rw [Finset.sum_congr rfl (fun i _ => hcurrent i)]
@@ -105,15 +105,15 @@ theorem finiteDimensional_schrodinger_continuity
     ℏ κ potential (ψTime t) ψt secondDerivatives hℏ hschrodinger
 
 /-- Pointwise charge-current vector obtained by scaling probability current by the particle charge. -/
-def chargeCurrentValue {d : ℕ} (q ℏ κ : ℝ) (ψ : ℂ)
+def chargeCurrentValue {d : ℕ} (q ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ : ℂ)
     (gradient : Fin d → ℂ) : Fin d → ℝ :=
-  fun i => q * probabilityCurrentValue ℏ κ ψ gradient i
+  fun i => q * probabilityCurrentValue ℏ κ hℏ ψ gradient i
 
 @[simp]
-theorem chargeCurrentValue_apply {d : ℕ} (q ℏ κ : ℝ) (ψ : ℂ)
+theorem chargeCurrentValue_apply {d : ℕ} (q ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ : ℂ)
     (gradient : Fin d → ℂ) (i : Fin d) :
-    chargeCurrentValue q ℏ κ ψ gradient i =
-      q * probabilityCurrentValue1D ℏ κ ψ (gradient i) :=
+    chargeCurrentValue q ℏ κ hℏ ψ gradient i =
+      q * probabilityCurrentValue1D ℏ κ hℏ ψ (gradient i) :=
   rfl
 
 end

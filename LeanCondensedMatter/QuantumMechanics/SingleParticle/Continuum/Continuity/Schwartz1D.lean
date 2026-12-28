@@ -39,7 +39,7 @@ theorem oneDimensional_schrodinger_continuity_of_schwartz
         -(κ : ℂ) * SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψSpace) x +
           (potential : ℂ) * ψSpace x) :
     deriv (fun s => probabilityDensityValue (ψTime s)) t +
-      deriv (fun y => probabilityCurrentValue1D ℏ κ (ψSpace y)
+      deriv (fun y => probabilityCurrentValue1D ℏ κ hℏ (ψSpace y)
         (SchwartzMap.derivCLM ℂ ℂ ψSpace y)) x = 0 := by
   exact oneDimensional_schrodinger_continuity ℏ κ potential hℏ hsame
     htime
@@ -60,11 +60,11 @@ theorem schrodinger_weak_continuity_interval_of_schwartz
           (potential x : ℂ) * ψ x)
     (htestIntegrable : IntervalIntegrable testDerivative volume a b)
     (hcurrentIntegrable : IntervalIntegrable
-      (fun x => probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
+      (fun x => probabilityCurrentDivergenceValue1D ℏ κ hℏ (ψ x)
         (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x)) volume a b) :
     (∫ x in a..b, test x * probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x)) =
       ConservationLaw.intervalWeakFlux (ContinuousLinearMap.mul ℝ ℝ) a b test testDerivative
-        (fun x => probabilityCurrentValue1D ℏ κ (ψ x) (SchwartzMap.derivCLM ℂ ℂ ψ x)) := by
+        (fun x => probabilityCurrentValue1D ℏ κ hℏ (ψ x) (SchwartzMap.derivCLM ℂ ℂ ψ x)) := by
   apply schrodinger_weak_continuity_interval a b ℏ κ hℏ htest
   · intro x _
     exact SchwartzMap.hasDerivAt ψ x

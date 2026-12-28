@@ -29,7 +29,8 @@ noncomputable section
 open QuantumTheory.Transport
 open Filter
 
-private theorem weakDisorderTargetOneMinusRung_ne_zero
+/-- The longitudinal ladder factor has no pole in the strict metallic regime. -/
+theorem weakDisorderTargetOneMinusRung_ne_zero
     (m probeEnergy : ℝ) (hmetal : |m| < probeEnergy) :
     1 - (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
       m probeEnergy : ℂ) ≠ 0 := by

@@ -129,15 +129,18 @@ Compute the gain directly rather than inferring it from the lifetime ratio. -/
 theorem continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean
     (m probeEnergy : ℝ) (hprobe : probeEnergy ≠ 0) :
     continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m probeEnergy =
-      (⨍ θ in (0 : ℝ)..(2 * Real.pi), diracFactor m probeEnergy θ * Real.cos θ) /
-        (⨍ θ in (0 : ℝ)..(2 * Real.pi), diracFactor m probeEnergy θ) := by
+      (⨍ θ in (0 : ℝ)..(2 * Real.pi), diracFactor m probeEnergy hprobe θ * Real.cos θ) /
+        isotropicUpperBandSingleParticleAngularWeight m probeEnergy hprobe := by
+  rw [eq_div_iff (isotropicUpperBandSingleParticleAngularWeight_pos m probeEnergy hprobe).ne',
+    isotropicUpperBandSingleParticleAngularWeight_eq]
   have hmean (a b : ℝ) :
       (⨍ θ in (0 : ℝ)..(2 * Real.pi), (a + b * Real.cos θ) * Real.cos θ) = b / 2 := by
     simpa only [zero_add, one_mul, mul_zero, mul_one] using
       AngularHarmonics.intervalAverage_mul_affineCosine a b 0 1
   unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient diracFactor
-  rw [hmean, AngularHarmonics.intervalAverage_affineCosine]
-  field_simp
+  rw [hmean]
+  have hsum : probeEnergy ^ 2 + m ^ 2 ≠ 0 := by positivity
+  field_simp [hsum]
 
 /-- Solving the scalar ladder equation gives the transport-over-single-particle lifetime factor. -/
 theorem inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
@@ -159,15 +162,18 @@ theorem inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCo
 factor already derived algebraically between the Born transport and single-particle lifetimes. -/
 theorem continuumBornUpperBandTransportLifetime_eq_weakDisorderCurrentRungFactor_mul_singleParticleLifetime
     (v m fermiEnergy disorderStrength hbar : ℝ)
-    (hfermiEnergy : fermiEnergy ≠ 0) :
+    (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hfermiEnergy : fermiEnergy ≠ 0)
+    (hrate : continuumBornUpperBandTransportScatteringRate
+      v m fermiEnergy disorderStrength hbar hv hhbar hfermiEnergy ≠ 0) :
     continuumBornUpperBandTransportLifetime
-        v m fermiEnergy disorderStrength hbar =
+        v m fermiEnergy disorderStrength hbar hv hhbar hfermiEnergy hrate =
       (1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
           m fermiEnergy)⁻¹ *
         lifetimeOfDamping hbar (continuumBornUpperBandDampingEnergy
-          v m fermiEnergy disorderStrength hbar) := by
+          v m fermiEnergy disorderStrength hbar hfermiEnergy) hhbar
+            (continuumBornUpperBandDampingEnergy_ne_zero_of_transportRate_ne_zero hrate) := by
   rw [continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLifetime
-    v m fermiEnergy disorderStrength hbar hfermiEnergy]
+    v m fermiEnergy disorderStrength hbar hv hhbar hfermiEnergy hrate]
   have hden : fermiEnergy ^ 2 + 3 * m ^ 2 ≠ 0 :=
     ne_of_gt (by positivity)
   rw [inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient

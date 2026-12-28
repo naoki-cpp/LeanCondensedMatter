@@ -27,8 +27,8 @@ open scoped ENNReal MeasureTheory InnerProductSpace
 /-- The pointwise current pairing is integrable for any two square-integrable inputs, by Hölder.
 For an `H¹` wavefunction, the second input can be its weak derivative. -/
 theorem integrable_probabilityCurrentValue1D_of_l2
-    (ℏ κ : ℝ) (ψ χ : ContinuumL2Wavefunction1D) :
-    Integrable (fun x => probabilityCurrentValue1D ℏ κ (ψ x) (χ x)) volume := by
+    (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ χ : ContinuumL2Wavefunction1D) :
+    Integrable (fun x => probabilityCurrentValue1D ℏ κ hℏ (ψ x) (χ x)) volume := by
   have h := Complex.imCLM.integrable_comp (MeasureTheory.L2.integrable_inner (𝕜 := ℂ) ψ χ)
   simpa only [probabilityCurrentValue1D, probabilityCurrentPairingValue, RCLike.inner_apply,
     Complex.imCLM_apply, Complex.star_def, mul_comm] using h.const_mul (2 * κ / ℏ)
@@ -36,8 +36,8 @@ theorem integrable_probabilityCurrentValue1D_of_l2
 /-- The pointwise Schrödinger probability current is the real local expectation of the velocity
 operator. -/
 theorem probabilityCurrentValue1D_eq_velocityExpectation
-    (ℏ κ : ℝ) (ψ ψx : ℂ) :
-    probabilityCurrentValue1D ℏ κ ψ ψx =
+    (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ ψx : ℂ) :
+    probabilityCurrentValue1D ℏ κ hℏ ψ ψx =
       (star ψ *
         (((2 : ℂ) * (Complex.I / (ℏ : ℂ)) * (-(κ : ℂ))) * ψx)).re := by
   rw [probabilityCurrentValue1D_eq_coordinates]
@@ -48,8 +48,8 @@ theorem probabilityCurrentValue1D_eq_velocityExpectation
 The imaginary part of the diagonal first-derivative pairing vanishes. No bundled
 Schwartz current or auxiliary current-density representation is required. -/
 theorem integral_probabilityCurrentDivergenceValue1D_of_schwartz_eq_zero
-    (ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) :
-    (∫ x, probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
+    (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ : SchwartzMap ℝ ℂ) :
+    (∫ x, probabilityCurrentDivergenceValue1D ℏ κ hℏ (ψ x)
       (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x)) = 0 := by
   let u := ψ.postcompCLM (Complex.conjCLE : ℂ →L[ℝ] ℂ)
   let w := SchwartzMap.derivCLM ℂ ℂ ψ

@@ -36,7 +36,7 @@ This theorem exposes the cutoff and the single momentum-measure prefactor direct
 API. -/
 theorem finiteCutoffContinuumBornDysonGreenLoopMatrix_apply_eq_radial_integral
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax : ℝ)
     (i j : Fin 2) :
     finiteCutoffContinuumBornDysonGreenLoopMatrix
         side v m probeEnergy broadening disorderStrength hbar pMax i j =
@@ -52,7 +52,7 @@ theorem finiteCutoffContinuumBornDysonGreenLoopMatrix_apply_eq_radial_integral
 
 private theorem finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disorder_zero_radius
     (side : SpectralSide)
-    (v m probeEnergy broadening hbar pMax p : ℝ) (i j : Fin 2) :
+    (v m probeEnergy broadening hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax p : ℝ) (i j : Fin 2) :
     finiteCutoffContinuumBornDysonRadialGreenEntryKernel
         side v m probeEnergy broadening 0 hbar pMax 0 p i j =
       ((2 * Real.pi : ℝ) : ℂ) *
@@ -77,7 +77,7 @@ private theorem finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disord
 clean radial Green integral with the physical angular/momentum measure attached once. -/
 theorem matrixOperator_finiteCutoffContinuumBornDysonGreenLoopMatrix_zero_disorder_eq
     (side : SpectralSide)
-    (v m probeEnergy broadening hbar pMax : ℝ)
+    (v m probeEnergy broadening hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax : ℝ)
     (hbroadening : broadening ≠ 0) :
     (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
         (finiteCutoffContinuumBornDysonGreenLoopMatrix
@@ -111,7 +111,7 @@ self-energy. The linear mean-potential term `n_imp v_imp I` is not included in t
 theorem quadraticCleanLoopSelfEnergy_eq_finiteCutoffContinuumBornSelfEnergyOfRegulator
     (impurityDensity impurityStrength : ℝ)
     (side : SpectralSide)
-    (v m probeEnergy broadening hbar pMax : ℝ)
+    (v m probeEnergy broadening hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax : ℝ)
     (hbroadening : broadening ≠ 0) :
     ((impurityDensity * impurityStrength ^ 2 : ℝ) : ℂ) •
         (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))

@@ -42,9 +42,9 @@ theorem schrodinger_weak_continuity_wholeSpace
         -(κ : ℂ) * ψxx x + (potential x : ℂ) * ψ x)
     (htestDerivIntegrable : IntervalIntegrable (deriv test) volume a b)
     (hcurrentIntegrable : IntervalIntegrable
-      (fun x => probabilityCurrentDivergenceValue1D ℏ κ (ψ x) (ψxx x)) volume a b) :
+      (fun x => probabilityCurrentDivergenceValue1D ℏ κ hℏ (ψ x) (ψxx x)) volume a b) :
     (∫ x, test x * probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x)) =
-      (∫ x, deriv test x * probabilityCurrentValue1D ℏ κ (ψ x) (ψx x)) := by
+      (∫ x, deriv test x * probabilityCurrentValue1D ℏ κ hℏ (ψ x) (ψx x)) := by
   have hInterval := schrodinger_weak_continuity_interval
     a b ℏ κ hℏ (fun x _ => (htestDifferentiable x).hasDerivAt)
       hψ hψx hschrodinger htestDerivIntegrable hcurrentIntegrable
@@ -86,10 +86,10 @@ theorem hasDerivAt_wholeSpaceSmearedProbabilityDensity1D_of_schrodinger
         -(κ : ℂ) * ψxx x + (potential x : ℂ) * ψ t x)
     (htestDerivIntegrable : IntervalIntegrable (deriv test) volume a b)
     (hcurrentIntegrable : IntervalIntegrable
-      (fun x => probabilityCurrentDivergenceValue1D ℏ κ (ψ t x) (ψxx x)) volume a b) :
+      (fun x => probabilityCurrentDivergenceValue1D ℏ κ hℏ (ψ t x) (ψxx x)) volume a b) :
     HasDerivAt
       (fun τ => wholeSpaceSmearedProbabilityDensity1D test (ψ τ))
-      ((∫ x, deriv test x * probabilityCurrentValue1D ℏ κ (ψ t x) (ψx x))) t := by
+      ((∫ x, deriv test x * probabilityCurrentValue1D ℏ κ hℏ (ψ t x) (ψx x))) t := by
   have hInterval := hasDerivAt_intervalSmearedProbabilityDensity1D_of_schrodinger
     a b t ℏ κ hℏ hs hDensityMeas hDensityIntegrable hDensityRateMeas hBound
       hBoundIntegrable htime (fun x _ => (htestDifferentiable x).hasDerivAt)

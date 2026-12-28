@@ -166,7 +166,7 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_weak_continuity
     HasDerivAt
       (fun τ => wholeSpaceSmearedProbabilityDensity1D f
         (fun x => evolution.propagator τ ψ.val x))
-      (∫ x, deriv f x * probabilityCurrentValue1D evolution.hbar κ
+      (∫ x, deriv f x * probabilityCurrentValue1D evolution.hbar κ evolution.hbar_ne_zero
         (evolution.propagator t ψ.val x)
         (continuumH1Derivative1D ⟨evolution.propagator t ψ.val,
           continuumH2Domain1D_le_H1 (evolution.preserves_domain t ψ)⟩ x)) t := by

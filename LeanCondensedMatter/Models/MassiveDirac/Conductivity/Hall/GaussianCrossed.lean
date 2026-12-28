@@ -41,7 +41,7 @@ the two disorder correlators and the trace-only Bastin prefactor occur once.
 This does not evaluate the radial integral or assert a regulator limit. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     (diagram : GaussianCrossedDiagram)
-    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ)
+    (e v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax rMax : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
@@ -69,7 +69,7 @@ Green blocks retain their signed radial arguments, and each Fourier block
 already carries its own physical momentum measure. No regulator limit or
 closed X value is asserted. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_transverse_radial_integral
-    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ)
+    (e v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax rMax : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
@@ -130,8 +130,9 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
         (((disorderStrength ^ 2 : ℝ) : ℂ)) * (((2 * Real.pi : ℝ) : ℂ)) *
         ∫ radius in (0 : ℝ)..rMax,
           (radius : ℂ) *
-            finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude
+            finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude (_hbar_ne := ⟨hhbar⟩)
               v m probeEnergy broadening disorderStrength hbar pMax radius := by
+  letI : NeZero hbar := ⟨hhbar⟩
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     .x e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]
@@ -159,6 +160,7 @@ X integral or its ultraviolet/broadening limits. -/
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
       .x e v 0 probeEnergy broadening disorderStrength hbar pMax rMax = 0 := by
+  letI : NeZero hbar := ⟨hhbar⟩
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_generator_radial_integral
     e v 0 probeEnergy broadening disorderStrength hbar pMax rMax
     hhbar hbroadening hdisorder hpMax]
@@ -186,8 +188,9 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
         (((disorderStrength ^ 2 : ℝ) : ℂ)) * (((2 * Real.pi : ℝ) : ℂ)) *
         ∫ radius in (0 : ℝ)..rMax,
           (radius : ℂ) *
-            finiteCutoffContinuumBornDysonGaussianCrossedXRetardedGeneratorRadialAmplitude
+            finiteCutoffContinuumBornDysonGaussianCrossedXRetardedGeneratorRadialAmplitude (_hbar_ne := ⟨hhbar⟩)
               v m probeEnergy broadening disorderStrength hbar pMax radius := by
+  letI : NeZero hbar := ⟨hhbar⟩
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_generator_radial_integral
     e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hhbar hbroadening hdisorder hpMax]
@@ -201,7 +204,7 @@ source-y current all expanded. The signed Green radius and one Fourier
 measure per real-space block remain explicit. No real-space integration or
 regulator limit is asserted. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_explicit_k0_k1_k2_moments_integral
-    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ)
+    (e v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax rMax : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
@@ -224,7 +227,7 @@ complex-conjugate partner. This is a substitution into the canonical
 diagram-indexed conductivity boundary, not a claim of Psi cancellation or
 of convergence after removing either cutoff. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_eq_transverse_radial_integral
-    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ)
+    (e v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax rMax : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
@@ -262,7 +265,7 @@ conjugate-symmetrized amplitude representation, the integrand uses only
 the real and imaginary parts of two independent scalar products.
 No cancellation, radial integration, or cutoff/broadening limit is asserted. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_eq_real_minor_radial_integral
-    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ)
+    (e v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax rMax : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
@@ -299,7 +302,7 @@ coefficients and source-x transverse current coefficient.
 Each Fourier block retains its physical momentum measure. This is an exact
 reduction, not a real-space radial evaluation or any regulator limit. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_eq_explicit_k0_k1_k2_moments_integral
-    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ)
+    (e v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax rMax : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity

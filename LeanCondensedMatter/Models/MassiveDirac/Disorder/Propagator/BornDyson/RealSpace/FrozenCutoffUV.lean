@@ -111,7 +111,7 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_zero_disorder_t
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hradius : radius ≠ 0)
     (hbroadening : broadening ≠ 0) :
     ∃ value : ℂ, Filter.Tendsto
-      (fun pMax : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+      (fun pMax : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hhbar⟩)
         side v m probeEnergy broadening 0 hbar pMax radius)
       Filter.atTop (nhds value) := by
   let value := finiteCutoffContinuumBornDysonRadialFrozenUVValue
@@ -146,13 +146,14 @@ theorem finiteCutoffContinuumBornDysonRadialGreenScalarZ_zero_disorder_tendsto_a
     (hbroadening : broadening ≠ 0) :
     ∃ value : ℂ,
       Filter.Tendsto
-        (fun pMax : ℝ => finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient
+        (fun pMax : ℝ => finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient (_hbar_ne := ⟨hhbar⟩)
           side v m probeEnergy broadening 0 hbar pMax radius)
         Filter.atTop (nhds (spectralParameter side probeEnergy broadening * value)) ∧
       Filter.Tendsto
-        (fun pMax : ℝ => finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient .z
+        (fun pMax : ℝ => finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient (_hbar_ne := ⟨hhbar⟩) .z
           side v m probeEnergy broadening 0 hbar pMax radius)
         Filter.atTop (nhds ((m : ℂ) * value)) := by
+  letI : NeZero hbar := ⟨hhbar⟩
   obtain ⟨value, hlimit⟩ :=
     finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_zero_disorder_tendsto_atTop
       side v m probeEnergy broadening hbar radius hv hhbar hradius hbroadening

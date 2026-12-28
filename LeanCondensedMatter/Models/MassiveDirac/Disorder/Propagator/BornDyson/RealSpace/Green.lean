@@ -85,7 +85,7 @@ The constant Pauli channels carry `K0`; the in-plane Pauli vector rotates as
 momentum measure is attached by the Fourier integral, not by this kernel. -/
 noncomputable def finiteCutoffContinuumBornDysonAngularGreenEntryKernel
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius angle p : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius angle p : ℝ)
     (i j : Fin 2) : ℂ :=
   let data := finiteCutoffContinuumBornDysonRadialPauliData
     side v m p probeEnergy broadening disorderStrength hbar pMax
@@ -102,7 +102,7 @@ physical momentum factor and radial Fourier coefficients remain unchanged.
 The equality is **pointwise in radial momentum**, prior to any integration. -/
 theorem finiteCutoffContinuumBornDysonAngularGreenEntryKernel_eq_spinRotation
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius angle p : ℝ) :
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius angle p : ℝ) :
     let a := finiteCutoffContinuumBornDysonScalarCoefficient
       side v m p 0 probeEnergy broadening disorderStrength hbar pMax
     let b := finiteCutoffContinuumBornDysonPauliCoefficient .x
@@ -132,7 +132,7 @@ This is the full-angle counterpart of the existing radial-axis identity
 and does not assume an SO(2) rotation law. -/
 theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius angle : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius angle : ℝ)
     (i j : Fin 2) :
     finiteCutoffContinuumBornDysonRealSpaceGreenMatrix
         side v m probeEnergy broadening disorderStrength hbar pMax
@@ -185,7 +185,7 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angul
 full-angle Fourier representation, using the same K0/K1 entry kernels. -/
 theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_radialAxis_eq
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) :
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ) :
     finiteCutoffContinuumBornDysonRealSpaceGreenMatrix
         side v m probeEnergy broadening disorderStrength hbar pMax
         (polarPoint2D radius 0) =
@@ -210,7 +210,7 @@ the full-angle K0/K1 Fourier kernels without extra physical assumptions
 or regulator limits. -/
 theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radial_spinRotation
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius angle : ℝ) :
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius angle : ℝ) :
     finiteCutoffContinuumBornDysonRealSpaceGreenMatrix
         side v m probeEnergy broadening disorderStrength hbar pMax
         (polarPoint2D radius angle) =

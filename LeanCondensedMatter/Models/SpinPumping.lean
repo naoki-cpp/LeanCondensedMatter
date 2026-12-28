@@ -105,7 +105,7 @@ theorem dGamma_exchangeHamiltonian_harmonics
 the full spin-displacement derivative (Shi et al., arXiv:cond-mat/0503505,
 Eqs. (1), (4)–(5)) nor computes the pumped response. -/
 theorem dGamma_exchangeTransport_eq_spinCurrent
-    (ℏ κ Jex : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth)
+    (ℏ κ Jex : ℝ) (hℏ : ℏ ≠ 0) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth)
     (internalH : InternalSpace.PauliMatrix)
     (m : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial)
     (component : SpinHalf.SpinSpace) (f : SchwartzComponents1D.Spatial) :
@@ -119,7 +119,7 @@ theorem dGamma_exchangeTransport_eq_spinCurrent
     dGamma (SchwartzComponents1D.State (Fin 2))
       (_root_.ConservationLaw.localizedQuantityFunctional
         (SchwartzComponents1D.multiplicationLinear (ι := Fin 2))
-        (conventionalCurrent ((SchwartzSchrodinger1D.velocityOperator ℏ κ).compLeft (Fin 2))
+        (conventionalCurrent ((SchwartzSchrodinger1D.velocityOperator ℏ κ hℏ).compLeft (Fin 2))
           (FiniteComponents.internalOperatorLinear (M := SchwartzComponents1D.Spatial) (SpinHalf.spinMatrix ℏ component))) (SchwartzMap.derivCLM ℂ ℂ f)) := by
   have hW (g : SchwartzComponents1D.Spatial) :
       ⁅FiniteComponents.internalOperatorLinear (M := SchwartzComponents1D.Spatial) internalH -
@@ -129,7 +129,7 @@ theorem dGamma_exchangeTransport_eq_spinCurrent
       (SchwartzKinetic1D.multiplicationLinear g) internalH).symm.lie_eq
   unfold heisenbergTransportFunctional
   rw [_root_.ConservationLaw.localizedQuantityFunctional_eq_symmetrizedCurrentFlux_comp
-    _ _ _ _ _ (schwartzComponentVelocityLocalizationFlux_eq_comp1D ℏ κ potential hpotential _ hW)
+    _ _ _ _ _ (schwartzComponentVelocityLocalizationFlux_eq_comp1D ℏ κ hℏ potential hpotential _ hW)
     (fun g => (FiniteComponents.compLeft_commute_internalOperatorLinear
       (SchwartzKinetic1D.multiplicationLinear g) (SpinHalf.spinMatrix ℏ component)).lie_eq),
     LinearMap.comp_apply]

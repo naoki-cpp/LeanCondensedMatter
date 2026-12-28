@@ -68,9 +68,10 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
     let p := √((E ^ 2 - m ^ 2) / v ^ 2)
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) •
-      finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
+      finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock (_hbar_ne := ⟨hh⟩)
         i v m E q.2 q.1 ℏ P r) (l.curry l)
       (𝓝 (onShellRadialCurrent m E (v * p) (p * r / ℏ) i)) := by
+  letI : NeZero ℏ := ⟨hh⟩
   intro p l
   let b := v * p
   let s := p * r / ℏ

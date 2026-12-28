@@ -43,7 +43,8 @@ structure GaussianCrossedRadialCurrentFourierMoments where
 
 /-- Current Fourier moments shared by the X and Psi Gaussian-crossed radial traces. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) :
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ) :
     GaussianCrossedRadialCurrentFourierMoments :=
   let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
     v m probeEnergy broadening disorderStrength hbar pMax
@@ -93,7 +94,8 @@ with distinct spectral coefficient combinations and signs.
 These finite-cutoff identities reuse the physical Fourier momentum measure and do
 not evaluate the radial integrals or remove the regulators. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_first_harmonic_channels
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
@@ -153,7 +155,7 @@ This is an exact finite-broadening, finite-cutoff selection rule; it does not
 require a real-space regulator limit. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_origin_scalar_and_z_eq_zero
     (source : Fin 2)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient
@@ -174,7 +176,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_origin_scalar
 physical finite-broadening finite-cutoff regime. It reduces the number of independent
 crossed-current coefficients needed for the `X` and `Psi` trace evaluations. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_y_zero_eq_neg_x_one
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
@@ -198,7 +201,8 @@ added beyond that already present in the real-space Fourier current blocks.
 
 This does not evaluate the integrals or remove the regulators. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_harmonics
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
@@ -284,7 +288,8 @@ numerator is the squared in-plane Dirac momentum. The Fourier momentum
 measure and disorder/current factor are unchanged. No denominator is
 assumed nonzero and no regulator limit is taken. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_ra_denominator_harmonics
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
@@ -341,7 +346,8 @@ single-side radial Dyson resolvent moments. The exact J0 and -J2 Fourier--Bessel
 their independent spectral numerator, current factor, and one momentum
 measure each. No division by the center gap or regulator limit is used. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let energyR := finiteCutoffContinuumBornEffectiveEnergy
@@ -425,7 +431,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
 two diagonal in-plane crossed-current Pauli coefficients. This holds before any
 momentum-cutoff, broadening, or weak-disorder limit. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
@@ -447,7 +453,7 @@ retained on the left rather than inverted. The complex logarithms use
 the finite-broadening Dyson branch criterion. Neither a nonzero-radius
 K0/K2 moment nor a complete X/Psi Hall diagram is evaluated here. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_mul_center_gap_eq_log
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax : ℝ)
     (hvelocity : v ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax)
     (hcenterR : 0 <
@@ -547,7 +553,7 @@ coefficients have an explicit value, rather than only a gap-multiplied
 identity. The physical Fourier measure appears once. The formula does not
 evaluate nonzero-radius Fourier kernels or take disorder/regulator limits. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq_log
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax : ℝ)
     (hvelocity : v ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax)
     (hcenterR : 0 <
@@ -605,7 +611,8 @@ Both coefficients inherit the existing physical momentum measure exactly once.
 This inverts the integrated sum/difference identity without taking a cutoff or
 broadening limit; no `X` or `Psi` diagram has been evaluated. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_diagonal_harmonic_integrals
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let moments := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
@@ -632,7 +639,8 @@ scalar-current moments, the isotropic K0 moment, the traceless K2 moment,
 and the independent transverse K0 current. The source-y diagonal channel
 is (K0 - K2)/2; there are no additional Fourier measures or regulator limits. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagonal_minor_eq_harmonic_moments
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let moments := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
