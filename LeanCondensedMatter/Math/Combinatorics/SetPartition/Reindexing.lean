@@ -1,4 +1,5 @@
 import Mathlib.Data.Finset.Sum
+import Mathlib.Data.Fintype.Sum
 import Mathlib.Order.Partition.Finpartition
 
 set_option linter.style.header false

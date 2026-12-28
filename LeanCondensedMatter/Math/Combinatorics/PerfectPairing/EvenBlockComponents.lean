@@ -563,7 +563,8 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
   let e := ownerSizeShuffleEquiv (ι := π.parts) (total := N)
   let reindex (d : P) : d.1.1.vertexGraph.componentPartition.parts ≃ π.parts :=
     (Finpartition.fiberPartsEquivAlong d.1.1.vertexGraph.connectedComponentMk Sum.inl d.1.2).trans
-      (Equiv.subtypeEquivRight (fun _ => by rw [d.2]))
+      (Equiv.subtypeEquivRight (fun _ => by
+        rw [show Finpartition.fibers (d.1.1.vertexGraph.connectedComponentMk ∘ Sum.inl) = π from d.2]))
   let zOf (d : P) := e fun i => reindex d
     (d.1.1.vertexGraph.connectedComponentMk (.inr ⟨i, Finset.mem_univ i⟩)).toPart
   let layout (z : Σ size : π.parts → ℕ, FamilySlotShuffleTo size N)

@@ -90,7 +90,8 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
   have hpart := ((componentPartition_eq_externalBlockOwner_fibers_iff π _ d.vertexGraph).mp hfull).1
   let reindex : d.vertexGraph.componentPartition.parts ≃ π.parts :=
     (Finpartition.fiberPartsEquivAlong d.vertexGraph.connectedComponentMk Sum.inl hVac).trans
-      (Equiv.subtypeEquivRight (fun _ => by rw [hpart]))
+      (Equiv.subtypeEquivRight (fun _ => by
+        rw [show Finpartition.fibers (d.vertexGraph.connectedComponentMk ∘ Sum.inl) = π from hpart]))
   have hblock (C : d.vertexGraph.componentPartition.parts) :
       (reindex C : Finset (Fin (2 * E))) =
         (C.1 : Finset ((Fin (2 * E) ⊕ ↥S))).toLeft :=
