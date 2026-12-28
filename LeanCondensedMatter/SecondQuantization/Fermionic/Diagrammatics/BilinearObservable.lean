@@ -510,10 +510,14 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
         smul_eq_mul, X, L, vertex, energy, V] using h
     change Z * f σ = _
     rw [hG, Common.eigenbasisPartitionFunction_mul_finiteGibbsExpectation]
+    have hcount : intervalIntegral.orderedSimplexAboveCutCount (Common.twoPointExternalTimes τ τ 0) σ ≤
+        intervalIntegral.orderedSimplexAboveCutCount (Common.twoPointExternalTimes τ τ 1) σ :=
+      intervalIntegral.orderedSimplexAboveCutCount_antitone
+        (show Common.twoPointExternalTimes τ τ 1 ≤ Common.twoPointExternalTimes τ τ 0 from le_rfl) σ
     have hcut := intervalIntegral.stableEventOrder_prod_two_eq_cut
       (Common.twoPointExternalTimes τ τ) le_rfl σ hσ ext vertex
     change X = _ at hcut
-    rw [hcut, Common.twoPointExternalTimes_zero, Common.twoPointExternalTimes_one]
+    rw [hcut, ← le_antisymm hcount (by exact le_rfl), Common.twoPointExternalTimes_zero]
     have hA : ext 0 * ext 1 = Common.interactionPicture energy A τ := by
       change timedFieldOperator δ ⟨τ, labels 0⟩ * timedFieldOperator δ ⟨τ, labels 1⟩ =
         Common.heisenbergEvolve (Common.diagonalEvolutionEquiv energy) τ A
