@@ -92,7 +92,7 @@ private def boundLemmas (env : Environment) (e : Expr) : Array Name :=
     | _ => acc
 
 private def proved (target : Expr) (lemmas : Array Name) : MetaM Bool := do
-  for rule in #[`assumption, `instanceProof, `decide, `Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_eq] ++ lemmas do
+  for rule in #[`assumption, `NeZero.ne, `instanceProof, `decide, `Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_eq] ++ lemmas do
     let ok ← withoutModifyingState do
       try
         let goal ← mkFreshExprSyntheticOpaqueMVar target
@@ -243,6 +243,8 @@ run_cmd do
   let base ← IO.getEnv "DOMAIN_BASE"
   let mut patches : Std.HashMap String String := {}
   let mut count : Nat := 0
+  let mut checked := 0
+  let mut unresolved := 0
   for (name, info) in env.constants.toList do
     let some idx := env.const2ModIdx.get? name | continue
     unless modules[idx.toNat]?.getD false do continue
@@ -270,6 +272,14 @@ run_cmd do
         findings := findings.push s!"{part} dependencies {deps}"
     let checkBounds := terms.any fun (_, e) => (e.find? needsBound).isSome
     if findings.isEmpty && !checkBounds then continue
+    checked := checked + 1
+    if checkBounds then
+      let lemmas := terms.foldl (fun acc (_, t) => acc ++ boundLemmas env t) #[]
+      for (part, term) in terms do
+        if let some msg ← liftTermElabM <| withCurrHeartbeats <| missingBound lemmas term then
+          findings := findings.push s!"{part}: {msg}"
+    if findings.isEmpty then continue
+    unresolved := unresolved + 1
     if let some base := base then
       let path := (env.header.moduleNames[idx.toNat]!.toString.replace "." "/") ++ ".lean"
       unless patches.contains path do
@@ -277,16 +287,11 @@ run_cmd do
           "--no-ext-diff", "--no-textconv", "-U0", base, "--", path]}
         patches := patches.insert path patch
       unless ← edited patches[path]! loc.range.pos.line loc.range.endPos.line do
-        logInfo m!"Unchanged domain candidate: {site} {findings}"
+        logInfo m!"Unresolved domain obligation: {site} {findings}"
         continue
-    if checkBounds then
-      let lemmas := terms.foldl (fun acc (_, t) => acc ++ boundLemmas env t) #[]
-      for (part, term) in terms do
-        if let some msg ← liftTermElabM <| withCurrHeartbeats <| missingBound lemmas term then
-          findings := findings.push s!"{part}: {msg}"
     unless findings.isEmpty do
       logError m!"{site}: {String.intercalate "; " findings.toList}"
   if count == 0 then throwError "no project declarations scanned"
-  logInfo m!"Mathematical domains: scanned {count} declarations."
+  logInfo m!"Mathematical domains: scanned {count} declarations. Checked {checked} candidates, {unresolved} unresolved."
 
 end LeanCondensedMatter.DomainAudit
