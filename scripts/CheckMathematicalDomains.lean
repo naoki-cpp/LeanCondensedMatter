@@ -58,7 +58,7 @@ private def forbiddenDependency (n : Name) : Bool :=
     `tsum_eq_zero_of_not_summable, `Function.invFun, `Filter.limUnder,
     `Nat.zero_sub, `Nat.zero_sub_one, `Nat.pred_zero, `div_zero, `inv_zero,
     `Filter.tendsto_bot, `Real.log_zero, `Real.sqrt_eq_zero_of_nonpos,
-    `ENNReal.toReal_top, `MeasureTheory.integral_undef,
+    `ENNReal.toReal_top, `MeasureTheory.integral_undef, `Matrix.nonsing_inv_apply_not_isUnit,
     `deriv_zero_of_not_differentiableAt, `getElem!, `List.get!, `Array.get!].contains n
 
 private def review (e : Expr) : Array Name :=
@@ -119,9 +119,21 @@ open ContinuousLinearMap
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   {T : H →L[ℂ] H} {μ : {ν : ℝ // ν ≠ 0}}
 
-private theorem compactMultiplicity [CompleteSpace H] (hT : IsCompactOperator T) :
-    Module.Finite ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)) :=
-  finite_dimensional_eigenspace hT (μ.1 : ℂ) (Complex.ofReal_ne_zero.mpr μ.2)
+-- The nonzero eigenspace is closed even when the ambient space is incomplete.
+open Module End in
+private theorem compactMultiplicity (hT : IsCompactOperator T) :
+    Module.Finite ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)) := by
+  have hc : IsClosed (eigenspace T.toLinearMap (μ.1 : ℂ) : Set H) := by
+    have he : (eigenspace T.toLinearMap (μ.1 : ℂ) : Set H) =
+        {x : H | T x = (μ.1 : ℂ) • x} := Set.ext fun _ => mem_eigenspace_iff
+    rw [he]
+    exact isClosed_eq T.continuous (continuous_const.smul continuous_id)
+  have hμ := Complex.ofReal_ne_zero.mpr μ.2
+  replace hT := hT.restrict
+    ((mem_invtSubmodule_iff_forall_mem_of_mem _).mp
+      (eigenspace_mem_invtSubmodule T.toLinearMap (μ.1 : ℂ))) hc
+  rw [restrict_eigenspace, LinearMap.coe_smul, IsCompactOperator.smul_iff₀ hμ] at hT
+  exact FiniteDimensional.of_isCompactOperator_id hT
 
 variable [CompleteSpace H]
 
@@ -144,6 +156,16 @@ private theorem entropyFinite [FiniteDimensional ℂ H] (ρ : QuantumTheory.Dens
   entropyTrace ρ (isTraceClass_of_finiteDimensional _)
 
 end Multiplicity
+
+private theorem matrixUnit {R ι : Type*} [CommRing R] [Fintype ι] [DecidableEq ι]
+    {A : Matrix ι ι R} (h : IsUnit A.det) : IsUnit A :=
+  (Matrix.isUnit_iff_isUnit_det A).mpr h
+
+private theorem matrixFieldUnit {K ι : Type*} [Field K] [Fintype ι] [DecidableEq ι]
+    {A : Matrix ι ι K} (h : A.det ≠ 0) : IsUnit A :=
+  matrixUnit (isUnit_iff_ne_zero.mpr h)
+
+private theorem realPosNe {x : ℝ} (h : 0 < x) : x ≠ 0 := h.ne'
 
 private theorem fourNe {K : Type*} [Field K] [NeZero (2 : K)] : (4 : K) ≠ 0 := by
   rw [show (4 : K) = (2 : K) ^ 2 by ring]
@@ -214,6 +236,7 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if (x.isAppOf `HAdd.hAdd || x.isAppOf `Nat.succ) && target.getAppArgs[0]!.isConstOf `Nat then
     rs := rs.push `Nat.succ_ne_zero
   if x.isConstOf `Real.pi then rs := rs.push `Real.pi_ne_zero
+  if target.getAppArgs[0]!.isConstOf `Real then rs := rs.push ``realPosNe
   return rs ++ #[`ne_of_gt, `ne_of_lt]
 
 private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) : MetaM (Option Expr) := do
@@ -223,6 +246,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   let integral := ty.isConstOf `Nat || ty.isConstOf `Int
   let basic := if target.isAppOf `Module.Finite then
       #[``compactMultiplicity, ``traceMultiplicity, ``densityMultiplicity]
+    else if target.isAppOf `IsUnit then #[``matrixUnit, ``matrixFieldUnit]
     else if !integral then #[] else
     #[`decide, `Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_lt_succ, `Nat.le_of_eq, ``indexBound]
   let extra := if fuel != 8 then #[] else if integral then #[`omega]
@@ -299,6 +323,12 @@ private def needsBound (e : Expr) : Bool :=
 private theorem natTail : Filter.Eventually (fun n : ℕ => n ≠ 0) Filter.atTop :=
   (Filter.eventually_gt_atTop (0 : ℕ)).mono fun _ h => h.ne'
 
+private theorem realTail : Filter.Eventually (fun x : ℝ => x ≠ 0) Filter.atTop :=
+  (Filter.eventually_gt_atTop (0 : ℝ)).mono fun _ h => h.ne'
+
+private theorem negTail : Filter.Eventually (fun x : ℝ => x ≠ 0) Filter.atBot :=
+  (Filter.eventually_lt_atBot (0 : ℝ)).mono fun _ h => h.ne
+
 private theorem posTail : Filter.Eventually (fun x : ℝ => x ≠ 0)
     (nhdsWithin 0 (Set.Ioi 0)) :=
   Filter.Eventually.mono self_mem_nhdsWithin fun _ hx => (show (0 : ℝ) < _ from hx).ne'
@@ -311,7 +341,7 @@ private theorem complexPunctured : Filter.Eventually (fun x : ℂ => x ≠ 0)
 
 private def underFilter (fn src : Expr) : MetaM Expr := do
   let .lam n ty body bi := fn.consumeMData | return fn
-  for thm in #[``natTail, ``posTail, ``realPunctured, ``complexPunctured] do
+  for thm in #[``natTail, ``realTail, ``negTail, ``posTail, ``realPunctured, ``complexPunctured] do
     let t ← inferType (mkConst thm)
     if ← withReducibleAndInstances <| isDefEq src t.appArg! then
       let p := t.appFn!.appArg!
@@ -322,6 +352,13 @@ private def underFilter (fn src : Expr) : MetaM Expr := do
 
 private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   let some op := e.getAppFn.constName? | return none
+  -- Use the two cases of ite in their respective branches. The condition
+  -- and the decision procedure are still checked in the original context.
+  if op == `ite && e.getAppNumArgs == 5 then
+    let a := e.getAppArgs
+    let yes := mkLambda `hThen .default a[1]! (a[3]!.liftLooseBVars 0 1)
+    let no := mkLambda `hElse .default (mkNot a[1]!) (a[4]!.liftLooseBVars 0 1)
+    return some ((a.set! 3 yes).set! 4 no)
   -- Finset.sum_congr only evaluates the summand on members. For range,
   -- Finset.mem_range identifies that membership with the strict bound.
   if op == `Finset.sum && e.getAppNumArgs == 5 then
@@ -461,10 +498,15 @@ private def fieldRatio {K : Type} [Field K] (a b : K) (_h : b ≠ 0) := a / b
 private def wrongRatio {K : Type} [Field K] (a b : K) (_h : a ≠ 0) := a / b
 private def uncheckedRatio {K : Type} [Field K] (a b : K) := a / b
 private noncomputable def positiveScale (x : ℝ) (_hx : 0 < x) : ℂ := 1 / (x : ℂ)
-private def sumBound (n : ℕ) := ∑ i ∈ Finset.range (n + 1), n - i
-private def sumTooFar (n : ℕ) := ∑ i ∈ Finset.range (n + 2), n - i
-private def sumUnrelated (n m : ℕ) := ∑ i ∈ Finset.range n, m - i
-private noncomputable def sumZero (n : ℕ) := ∑ i ∈ Finset.range n, (1 : ℝ) / i
+private def branch (a b : ℕ) := if b ≤ a then a - b else b - a
+private def wrongBranch (a b : ℕ) := if b ≤ a then b - a else a - b
+private def wrongElse (a b : ℕ) := if b ≤ a then 0 else a - b
+private noncomputable def emptyGrid (n : ℕ) := if n = 0 then 0 else (1 : ℝ) / n
+private noncomputable def singularGrid (n : ℕ) := if n = 0 then (1 : ℝ) / n else 0
+private def sumBound (n : ℕ) := ∑ i ∈ Finset.range (n + 1), (n - i)
+private def sumTooFar (n : ℕ) := ∑ i ∈ Finset.range (n + 2), (n - i)
+private def sumUnrelated (n m : ℕ) := ∑ i ∈ Finset.range n, (m - i)
+private noncomputable def sumZero (n : ℕ) := ∑ i ∈ Finset.range n, ((1 : ℝ) / i)
 private def half {K : Type} [Field K] [NeZero (2 : K)] (x : K) := x / 2
 private def quarter {K : Type} [Field K] [NeZero (2 : K)] (x : K) := x / 4
 private def uncheckedHalf {K : Type} [Field K] (x : K) := x / 2
@@ -500,6 +542,8 @@ run_cmd do
     unless (d.value.find? literalViolation).isSome == expected do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
+      (``branch, true), (``wrongBranch, false), (``wrongElse, false),
+      (``emptyGrid, true), (``singularGrid, false),
       (``sumBound, true), (``sumTooFar, false), (``sumUnrelated, false), (``sumZero, false),
       (``half, true), (``quarter, true), (``uncheckedHalf, false),
       (``exactHalf, true), (``positiveScale, true), (``onTail, true), (``puncturedTail, true), (``atZero, false), (``onRight, true), (``otherDenom, false),
@@ -523,7 +567,8 @@ run_cmd do
       throwError "unexpected proof-only domain classification for {name}"
   for n in #[``Nat.sub_eq_zero_of_le, ``Real.log_neg_eq_log, ``Real.log_abs,
       ``tsum_eq_zero_of_not_summable, ``Function.invFun, ``Filter.limUnder,
-      ``div_zero, ``inv_zero, ``ENNReal.toReal_top, ``MeasureTheory.integral_undef] do
+      ``div_zero, ``inv_zero, ``ENNReal.toReal_top, ``MeasureTheory.integral_undef,
+      ``Matrix.nonsing_inv_apply_not_isUnit] do
     unless ((review (mkConst n)).any forbiddenDependency) do
       throwError "missed unconditional domain dependency {n}"
   let .thmInfo t ← getConstInfo ``boundary | throwError "missing theorem fixture"

@@ -61,8 +61,12 @@ theorem symmetrizedProduct_associator (a b c : A) :
       symmetrizedProduct (K := K) a (symmetrizedProduct (K := K) b c) =
         (1 / 4 : K) • ⁅b, ⁅a, c⁆⁆ := by
   have hquarter : (1 / 4 : K) = (1 / 2 : K) * (1 / 2 : K) := by
-    rw [show (4 : K) = (2 : K) ^ 2 by ring]
-    simp only [one_div, pow_two, mul_inv_rev]
+    have h₂ := NeZero.ne (2 : K)
+    have h₄ : (4 : K) ≠ 0 := by
+      rw [show (4 : K) = (2 : K) ^ 2 by ring]
+      exact pow_ne_zero 2 h₂
+    rw [div_mul_div_comm]
+    exact (div_eq_div_iff h₄ (mul_ne_zero h₂ h₂)).mpr (by ring)
   rw [hquarter]
   simp only [symmetrizedProduct_eq, LieRing.of_associative_ring_bracket, mul_add,
     add_mul, mul_sub, sub_mul, smul_mul_assoc, mul_smul_comm, smul_add,
