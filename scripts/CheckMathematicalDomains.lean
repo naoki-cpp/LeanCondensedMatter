@@ -1,6 +1,7 @@
 import Lean
 import Lean.Util.FoldConsts
 import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.FieldSimp.Lemmas
 import LeanCondensedMatter
 
 open Lean Elab Command Meta
@@ -82,15 +83,57 @@ private def edited (patch : String) (first last : Nat) : IO Bool := do
     if overlaps first last start count then return true
   return false
 
--- Only specialize lemmas already used by the declaration. No search by name,
--- and no appeal to the declaration currently being checked.
+-- Use referenced theorems and proof fields of structures already present.
+-- A projection must mention the accessed field in its conclusion.
+private def boundResult (t : Expr) : Bool :=
+  #[`LE.le, `Nat.le, `Ne, `LT.lt, `Even, `Dvd.dvd].contains (t.getAppFn.constName?.getD .anonymous)
+
 private def boundLemmas (env : Environment) (e : Expr) : Array Name :=
   e.foldConsts #[] fun n acc =>
     match env.find? n with
-    | some (.thmInfo t) =>
-      let result := t.type.getForallBody
-      if result.isAppOf `LE.le || result.isAppOf `Nat.le || result.isAppOf `Ne then acc.push n else acc
-    | _ => acc
+    | some (.thmInfo t) => if boundResult t.type.getForallBody then acc.push n else acc
+    | _ => Id.run do
+      let some s := env.getProjectionStructureName? n | return acc
+      let some info := getStructureInfo? env s | return acc
+      let mut out := acc
+      for field in info.fieldNames do
+        let some proj := getProjFnForField? env s field | continue
+        let some c := env.find? proj | continue
+        let r := c.type.getForallBody
+        if boundResult r && (r.find? (·.isConstOf n)).isSome then out := out.push proj
+      return out
+
+private theorem nfEmptyNe {K : Type*} [GroupWithZero K] :
+    Mathlib.Tactic.FieldSimp.NF.eval (M := K) [] ≠ 0 := by
+  rw [← Mathlib.Tactic.FieldSimp.NF.one_eq_eval K]
+  exact one_ne_zero
+
+private theorem planckNe {x : ℝ} (hx : x ≠ 0) :
+    QuantumTheory.planckConstantFromReduced x ≠ 0 :=
+  mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) hx
+
+private theorem evenDvd {n : ℕ} (h : Even n) : 2 ∣ n := even_iff_two_dvd.mp h
+
+section Multiplicity
+open ContinuousLinearMap
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+  {T : H →L[ℂ] H} {μ : {ν : ℝ // ν ≠ 0}}
+
+private theorem compactMultiplicity (hT : IsCompactOperator T) :
+    Module.Finite ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)) :=
+  finite_dimensional_eigenspace hT (μ.1 : ℂ) (Complex.ofReal_ne_zero.mpr μ.2)
+
+variable [CompleteSpace H]
+
+private theorem traceMultiplicity (hT : IsTraceClass T) :
+    Module.Finite ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)) :=
+  compactMultiplicity (μ := μ) hT.isCompact
+
+private theorem densityMultiplicity {ρ : QuantumTheory.DensityOperator H} :
+    Module.Finite ℂ (Module.End.eigenspace (ρ.op : H →ₗ[ℂ] H) (μ.1 : ℂ)) :=
+  compactMultiplicity (μ := μ) ρ.isTraceClass.isCompact
+
+end Multiplicity
 
 private theorem realCastNe {x : ℝ} (h : x ≠ 0) : (x : ℂ) ≠ 0 :=
   Complex.ofReal_ne_zero.mpr h
@@ -105,9 +148,13 @@ private theorem indexBound {n : ℕ} (i : Fin n) : 0 < n := Nat.zero_lt_of_lt i.
 -- Apply nonzero rules to the actual expression. Each unresolved premise is
 -- checked recursively, and the final term must pass the kernel.
 private def nonzeroRules (target : Expr) : Array Name := Id.run do
+  if target.isAppOf `Dvd.dvd then return #[``evenDvd]
   unless target.isAppOfArity `Ne 3 do return #[]
   let x := target.appFn!.appArg!.consumeMData
-  let mut rs := #[`ne_of_gt, `ne_of_lt]
+  let mut rs : Array Name := #[]
+  if x.isAppOf `Mathlib.Tactic.FieldSimp.NF.eval then
+    rs := rs ++ #[``nfEmptyNe, `Mathlib.Tactic.FieldSimp.NF.cons_ne_zero]
+  if x.isAppOf `QuantumTheory.planckConstantFromReduced then rs := rs.push ``planckNe
   if x.isAppOf `OfNat.ofNat || x.isFVar then rs := rs.push `NeZero.ne
   if x.isAppOf `HMul.hMul then rs := rs.push `mul_ne_zero
   if x.isAppOf `HPow.hPow then rs := rs.push `pow_ne_zero
@@ -120,22 +167,43 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if (x.isAppOf `HAdd.hAdd || x.isAppOf `Nat.succ) && target.getAppArgs[0]!.isConstOf `Nat then
     rs := rs.push `Nat.succ_ne_zero
   if x.isConstOf `Real.pi then rs := rs.push `Real.pi_ne_zero
-  return rs
+  return rs ++ #[`ne_of_gt, `ne_of_lt]
 
 private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) : MetaM (Option Expr) := do
   if fuel == 0 then return none
   let rules := nonzeroRules target
   let ty := target.getAppArgs[0]?.getD (.sort .zero)
   let integral := ty.isConstOf `Nat || ty.isConstOf `Int
-  let basic := if !integral then #[] else
+  let basic := if target.isAppOf `Module.Finite then
+      #[``compactMultiplicity, ``traceMultiplicity, ``densityMultiplicity]
+    else if !integral then #[] else
     #[`decide, `Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_eq, ``indexBound]
   let extra := if fuel != 8 then #[] else if integral then #[`omega]
     else if target.isAppOf `Ne then #[`positivity] else #[]
-  for rule in #[`assumption, `instanceProof] ++ basic ++ rules ++ lemmas ++ extra do
+  let env ← getEnv
+  let relevant := lemmas.filter fun n =>
+    match env.find? n with
+    | some t => t.type.getForallBody.getAppFn.constName? == target.getAppFn.constName?
+    | none => false
+  let localRules := if target.isAppOf `Even then #[`evenFamily] else #[]
+  let numeral := if target.isAppOfArity `Ne 3 && (numeral? target.appFn!.appArg!).isSome then
+      #[`normNum] else #[]
+  for rule in #[`assumption] ++ localRules ++ numeral ++ basic ++ relevant ++
+      #[`instanceProof] ++ rules ++ extra do
     let ok : Option Expr ← withoutModifyingState do
       try
         let goal ← mkFreshExprSyntheticOpaqueMVar target
         if rule == `assumption then goal.mvarId!.assumption
+        else if rule == `evenFamily then
+          for h in ← getLocalHyps do
+            let t ← inferType h
+            if t.isForall && t.getForallBody.isAppOf `Even then
+              let gs ← goal.mvarId!.apply h
+              for g in gs do g.assumption
+              break
+        else if rule == `normNum then
+          let .isTrue pf ← Mathlib.Meta.NormNum.derive target | return none
+          goal.mvarId!.assign pf
         else if rule == `instanceProof then
           if !(← isClass? target).isSome then return none
           goal.mvarId!.assign (← synthInstance target)
@@ -149,7 +217,8 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
           if target.hasFVar || target.hasMVar then return none
           goal.mvarId!.assign (← mkDecideProof target)
         else
-          let pending ← withReducibleAndInstances <| goal.mvarId!.applyConst rule
+          let pending ← if relevant.contains rule then goal.mvarId!.applyConst rule
+            else withReducibleAndInstances <| goal.mvarId!.applyConst rule
           for subgoal in pending do
             if rules.contains rule then
               let some sub ← evidence (← instantiateMVars (← subgoal.getType)) lemmas (fuel - 1)
@@ -219,7 +288,7 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
     if t.isAppOfArity `Filter.Tendsto 5 then
       let args := t.getAppArgs
       for i in [:a.size] do
-        if a[i]! == args[2]! then
+        if a[i]!.isLambda && (← withReducibleAndInstances <| isDefEq a[i]! args[2]!) then
           a := a.set! i (← underFilter a[i]! args[3]!)
   return some a
 
@@ -270,14 +339,16 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
       for goal in goals do
         let result ← tryCatchRuntimeEx
           (withCurrHeartbeats <| withTheReader Core.Context
-            (fun ctx => { ctx with maxHeartbeats := 1500000 }) (evidence goal lemmas 8))
+            (fun ctx => { ctx with maxHeartbeats := 3500000 }) do
+              return some (← evidence goal lemmas 8))
           (fun _ => pure none)
+        let some result := result | return some s!"incomplete search for {← ppExpr goal}"
         if result.isNone then
           return some s!"missing proof of {← ppExpr goal}"
     if let some msg ← visit seen lemmas f then return some msg
     if let some msg ← visit seen lemmas x then
       if let some op := f.getAppFn.constName? then
-        if !msg.contains " via " then return some s!"{msg} via {op}"
+        if msg.length < 180 then return some s!"{msg} via {op}"
       return some msg
     return none
   | _ => return none
@@ -310,6 +381,8 @@ private def reversed (a b : Nat) (_h : a ≤ b) := a - b
 private def fieldRatio {K : Type} [Field K] (a b : K) (_h : b ≠ 0) := a / b
 private def wrongRatio {K : Type} [Field K] (a b : K) (_h : a ≠ 0) := a / b
 private def uncheckedRatio {K : Type} [Field K] (a b : K) := a / b
+private def positiveScale (x : ℝ) (_hx : 0 < x) : ℂ := 1 / (x : ℂ)
+private def exactHalf (a : ℕ) (_ha : Even a) := a / 2
 private def onTail : Prop :=
   Filter.Tendsto (fun n : ℕ => (1 : ℂ) / n) Filter.atTop (nhds 0)
 private def atZero : Prop :=
@@ -339,7 +412,7 @@ run_cmd do
     unless (d.value.find? literalViolation).isSome == expected do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
-      (``onTail, true), (``atZero, false), (``onRight, true), (``otherDenom, false),
+      (``exactHalf, true), (``positiveScale, true), (``onTail, true), (``atZero, false), (``onRight, true), (``otherDenom, false),
       (``fieldRatio, true), (``wrongRatio, false), (``uncheckedRatio, false),
       (``reversed, false), (``partialQuotient, false), (``guarded, true), (``nestedScope, true), (``unrelated, false), (``mixed, false),
       (``symbolic, false), (``ordinary, true), (``underflow, false), (``quotient, false),

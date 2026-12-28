@@ -279,10 +279,12 @@ theorem tendsto_finiteSiteMixedCrossedDisplacementSum_iterated
   have hT := continuous_mixedBornDysonTrace d Vx Vy v m μ η g ℏ P hη hg hP
   have h := ((tendsto_cutoffMomentumGrid_scaledPolarIntegral c rMax hc hr T hT).comp (Filter.tendsto_add_atTop_nat 1)).const_mul
     ((g ^ 2 : ℝ) : ℂ)
-  refine ⟨_, ?_, h⟩
+  let S := fun M : ℕ => ((g ^ 2 : ℝ) : ℂ) * (((c : ℂ) / ((M + 1 : ℕ) : ℂ)) ^ 2 *
+    ∑' q : cutoffMomentumGrid (rMax / c) (M + 1), T (c • q.val))
+  refine ⟨S, ?_, h⟩
   filter_upwards [(tendsto_natCast_atTop_atTop (R := ℝ)).eventually_gt_atTop (2 * P)] with M hM
   have hNy : 2 * P < ((M + 1 : ℕ) : ℝ) := by push_cast; linarith
-  simpa only [Function.comp_apply, Complex.ofReal_div, Complex.ofReal_natCast, mul_assoc, T, c] using
+  simpa only [S, Complex.ofReal_div, Complex.ofReal_natCast, mul_assoc, T, c] using
     inner_finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax hη hg hℏ hP M hNy
 
 end
