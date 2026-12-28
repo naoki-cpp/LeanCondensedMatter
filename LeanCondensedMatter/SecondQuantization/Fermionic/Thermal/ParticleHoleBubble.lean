@@ -33,16 +33,16 @@ bilinears. The operators stay in the displayed order for every pair of times. -/
 private theorem connected_four_fields_eq_mixed_contractions
     (ε : Mode → ℝ) (β μ : ℝ) (i j k l : Mode) (τ τ' : ℝ) :
     Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β
-        ((externalFieldOperator ε τ (.creation i) *
-          externalFieldOperator ε τ (.annihilation j)) *
-          (externalFieldOperator ε τ' (.creation k) *
-            externalFieldOperator ε τ' (.annihilation l))) -
+        ((timedFieldOperator ε ⟨τ, .creation i⟩ *
+          timedFieldOperator ε ⟨τ, .annihilation j⟩) *
+          (timedFieldOperator ε ⟨τ', .creation k⟩ *
+            timedFieldOperator ε ⟨τ', .annihilation l⟩)) -
       Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β
-        (externalFieldOperator ε τ (.creation i) *
-          externalFieldOperator ε τ (.annihilation j)) *
+        (timedFieldOperator ε ⟨τ, .creation i⟩ *
+          timedFieldOperator ε ⟨τ, .annihilation j⟩) *
       Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β
-        (externalFieldOperator ε τ' (.creation k) *
-          externalFieldOperator ε τ' (.annihilation l)) =
+        (timedFieldOperator ε ⟨τ', .creation k⟩ *
+          timedFieldOperator ε ⟨τ', .annihilation l⟩) =
       grandCanonicalTimedFieldPairContraction ε β μ ⟨τ, .creation i⟩ ⟨τ', .annihilation l⟩ *
         grandCanonicalTimedFieldPairContraction ε β μ ⟨τ, .annihilation j⟩ ⟨τ', .creation k⟩ := by
   let ξ : Mode → ℝ := fun x => ε x - μ
@@ -168,10 +168,10 @@ average over random impurities. -/
 theorem oneMode_fourFieldCumulant_zero_and_bilinearCovariance_eq_quarter (β τ : ℝ) :
     let ε : Fin 1 → ℝ := fun _ => 0
     let w := Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - 0)) β
-    let a := externalFieldOperator ε τ (.creation 0)
-    let b := externalFieldOperator ε τ (.annihilation 0)
-    let c := externalFieldOperator ε 0 (.creation 0)
-    let d := externalFieldOperator ε 0 (.annihilation 0)
+    let a := timedFieldOperator ε ⟨τ, .creation 0⟩
+    let b := timedFieldOperator ε ⟨τ, .annihilation 0⟩
+    let c := timedFieldOperator ε ⟨0, .creation 0⟩
+    let d := timedFieldOperator ε ⟨0, .annihilation 0⟩
     (w ((a * b) * (c * d)) - w (a * b) * w (c * d) + w (a * c) * w (b * d) -
         w (a * d) * w (b * c) = 0) ∧
       connectedCorrelation w (imaginaryTimeEvolve ε τ (occupationDgamma (fun _ _ => 1)))

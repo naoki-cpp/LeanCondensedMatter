@@ -186,9 +186,9 @@ theorem sequenceInteractionPicture_eq_smul {Label : Type*} {n : ℕ}
     (h : ∀ τ a, heisenbergEvolve (diagonalEvolutionEquiv energy) τ (A a) = f a τ • A a)
     (q : Fin n → Label) (τ : Fin n → ℝ) :
     sequenceInteractionPicture energy A q τ =
-      sequenceTimeFactor f q τ • orderedOperatorProduct A q := by
+      sequenceTimeFactor f q τ • (List.ofFn fun i => A (q i)).prod := by
   simp only [sequenceInteractionPicture, interactionPicture, sequenceTimeFactor,
-    orderedOperatorProduct, h]
+    h]
   exact ScalarExchange.prod_ofFn_smul _ _
 
 /-- At zero imaginary time, the interaction picture is the original operator. -/

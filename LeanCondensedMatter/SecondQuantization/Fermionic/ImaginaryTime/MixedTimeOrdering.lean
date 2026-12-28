@@ -82,7 +82,7 @@ theorem sourceVertexProduct_eq_shiftedDispersion {E n k : ℕ}
           (fun k => ε k - μ) externalLabel externalTime q σ e := by
     cases e with
     | inl e =>
-        exact externalFieldOperator_eq_shiftedDispersion ε μ
+        exact timedFieldOperator_eq_shiftedDispersion ε μ
           (externalTime e) (externalLabel e)
     | inr v =>
         change Common.interactionPicture (fermionEnergy ε) (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v))
@@ -171,7 +171,7 @@ theorem mixedTimeOrderedVertexComp_zero {k : ℕ} (ε : Mode → ℝ) (i j : Mod
     (q : Fin 0 → NumberConservingVertexLabel Mode k) (σ : Fin 0 → ℝ) (τ τ' : ℝ) :
     mixedTimeOrderedVertexComp ε i j τ τ' q σ =
       stableTimeOrderedProduct (-1) τ τ'
-        (externalFieldOperator ε τ (.annihilation i)) (externalFieldOperator ε τ' (.creation j)) := by
+        (timedFieldOperator ε ⟨τ, .annihilation i⟩) (timedFieldOperator ε ⟨τ', .creation j⟩) := by
   rw [mixedTimeOrderedVertexComp, sourceVertexProduct,
     sourceOrderSign_twoPoint, stableEventOrder_two_zero]
   by_cases h : τ < τ' <;>
@@ -191,7 +191,7 @@ theorem mixedTimeOrderedVertexComp_zero_eq_symmetric_add_contact {k : ℕ} (ε :
   by_cases h : τ = τ'
   · subst τ'
     have hc := qCommutator_timedFieldOperator ε ⟨τ, .annihilation i⟩ ⟨τ, .creation j⟩
-    simp only [Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, timedFieldOperator] at hc
+    simp only [Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one] at hc
     simp only [ite_true, hc, true_and]
     by_cases hij : i = j
     · subst j

@@ -175,7 +175,7 @@ factors even lists under [free partition summability](completed-space-and-infini
 For nonempty modes, summable one-particle weights force the positive scaled gaps
 to attain a positive minimum. Lowering them by half this minimum preserves
 summability and absorbs [every fixed power of particle number](../../LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/OccupationMoments.lean).
-Thus `FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain` covers
+Thus `orderedProduct_mem_grandCanonicalGibbsDomain` covers
 each finite ladder word, not arbitrary unbounded observables.
 
 ## Ensemble-parameter dependencies

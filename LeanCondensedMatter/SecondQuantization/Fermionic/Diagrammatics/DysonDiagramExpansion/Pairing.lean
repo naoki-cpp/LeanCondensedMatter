@@ -91,8 +91,8 @@ theorem finiteGibbsExpectation_sequenceInteractionPicture_eq_sum_pairingOn
         apply congrArg List.prod
         apply congrArg List.ofFn
         funext i
-        simp only [timedFieldOperator, externalFieldOperator, imaginaryTimeEvolve,
-          Common.fieldVertexOperator, Common.orderedOperatorProduct,
+        simp only [timedFieldOperator, imaginaryTimeEvolve,
+          Common.fieldVertexOperator,
           map_list_prod, List.map_ofFn, Function.comp_def]
   rw [← hprod]
   exact grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn ε β μ e fields

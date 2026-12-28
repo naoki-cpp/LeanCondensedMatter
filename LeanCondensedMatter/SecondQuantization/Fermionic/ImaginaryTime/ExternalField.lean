@@ -23,19 +23,19 @@ namespace Fermionic
 
 variable {Mode : Type*} [LinearOrder Mode]
 
-/-- The imaginary-time evolved operator represented by an external field label. -/
-noncomputable def externalFieldOperator (ε : Mode → ℝ) (τ : ℝ) :
-    Common.FieldLabel Mode → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  fun label => imaginaryTimeEvolve ε τ (label.ladderOperator create annihilate)
+/-- Evaluate a ladder label at its imaginary time. -/
+noncomputable def timedFieldOperator (ε : Mode → ℝ)
+    (field : Common.TimedField Mode) : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
+  imaginaryTimeEvolve ε field.time (field.label.ladderOperator create annihilate)
 
 @[simp]
-theorem externalFieldOperator_annihilation (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
-    externalFieldOperator ε τ (.annihilation i) = imaginaryTimeEvolve ε τ (annihilate i) :=
+theorem timedFieldOperator_annihilation (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
+    timedFieldOperator ε ⟨τ, .annihilation i⟩ = imaginaryTimeEvolve ε τ (annihilate i) :=
   rfl
 
 @[simp]
-theorem externalFieldOperator_creation (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
-    externalFieldOperator ε τ (.creation i) = imaginaryTimeEvolve ε τ (create i) :=
+theorem timedFieldOperator_creation (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
+    timedFieldOperator ε ⟨τ, .creation i⟩ = imaginaryTimeEvolve ε τ (create i) :=
   rfl
 
 /-- Scalar relating the physical dispersion to the dispersion shifted by μ for one
@@ -51,14 +51,14 @@ noncomputable def externalFieldFamilyChemicalPotentialFactor {ι : Type*} [Finty
   ∏ i, externalFieldChemicalPotentialFactor μ (times i) (labels i)
 
 /-- A uniform energy shift contributes the scalar of the field's particle-number charge. -/
-theorem externalFieldOperator_eq_shiftedDispersion
+theorem timedFieldOperator_eq_shiftedDispersion
     (ε : Mode → ℝ) (μ τ : ℝ) (label : Common.FieldLabel Mode) :
-    externalFieldOperator ε τ label =
+    timedFieldOperator ε ⟨τ, label⟩ =
       externalFieldChemicalPotentialFactor μ τ label •
-        externalFieldOperator (fun k => ε k - μ) τ label := by
+        timedFieldOperator (fun k => ε k - μ) ⟨τ, label⟩ := by
   cases label <;>
-    simp only [externalFieldChemicalPotentialFactor, externalFieldOperator_annihilation,
-      externalFieldOperator_creation, imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create,
+    simp only [externalFieldChemicalPotentialFactor, timedFieldOperator_annihilation,
+      timedFieldOperator_creation, imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create,
       smul_smul, ← Complex.exp_add, Complex.ofReal_sub, mul_sub, add_sub_cancel]
 
 /-- One external field or one full number-conserving interaction-picture vertex. -/
@@ -69,7 +69,7 @@ noncomputable def vertexEventOperator {E n k : ℕ}
     (q : Fin n → Common.NumberConservingVertexLabel Mode k) (σ : Fin n → ℝ) :
     (Fin (2 * E) ⊕ Fin n) →
       OccupationFock Mode →ₗ[ℂ] OccupationFock Mode
-  | .inl e => externalFieldOperator ε (externalTime e) (externalLabel e)
+  | .inl e => timedFieldOperator ε ⟨externalTime e, externalLabel e⟩
   | .inr v => Common.interactionPicture (fermionEnergy ε) (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v)) (σ v)
 
 /-- Time ordering of two odd fields with the symmetric equal-time prescription. -/
@@ -77,29 +77,7 @@ noncomputable def symmetricTimeOrderedExternalFields (ε : Mode → ℝ)
     (A B : Common.FieldLabel Mode) (τA τB : ℝ) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
   Common.symmetricTimeOrderedProduct (-1) τA τB
-    (externalFieldOperator ε τA A) (externalFieldOperator ε τB B)
-
-/-- The bare creation or annihilation operator represented by an external field label. -/
-noncomputable def bareExternalFieldOperator (label : Common.FieldLabel Mode) :
-    OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  label.ladderOperator create annihilate
-
-/-- A time-labelled field as an evolved linear operator. -/
-noncomputable def timedFieldOperator (ε : Mode → ℝ)
-    (field : Common.TimedField Mode) : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  externalFieldOperator ε field.time field.label
-
-/-- Every evolved external field is its bare ladder operator times the expected exponential. -/
-theorem externalFieldOperator_eq_smul_bare (ε : Mode → ℝ) (τ : ℝ)
-    (label : Common.FieldLabel Mode) :
-    externalFieldOperator ε τ label =
-      Complex.exp (((τ * Common.FieldLabel.energyShift ε label : ℝ) : ℂ)) •
-        bareExternalFieldOperator label := by
-  simpa only [externalFieldOperator, imaginaryTimeEvolve, bareExternalFieldOperator,
-    Complex.ofReal_mul] using
-    Common.heisenbergEvolve_ladderOperator
-      (Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ε)) τ) ε create annihilate τ label
-      (imaginaryTimeEvolve_create ε τ) (imaginaryTimeEvolve_annihilate ε τ)
+    (timedFieldOperator ε ⟨τA, A⟩) (timedFieldOperator ε ⟨τB, B⟩)
 
 /-- The scalar coefficient in the zeta-commutator of two evolved fields. -/
 noncomputable def timedFieldCommutatorCoeff (ε : Mode → ℝ)
@@ -112,8 +90,12 @@ noncomputable def timedFieldCommutatorCoeff (ε : Mode → ℝ)
 theorem timedFieldOperator_eq_smul (ε : Mode → ℝ) (field : Common.TimedField Mode) :
     timedFieldOperator ε field =
       Complex.exp (((field.time * Common.FieldLabel.energyShift ε field.label : ℝ) : ℂ)) •
-        bareExternalFieldOperator field.label :=
-  externalFieldOperator_eq_smul_bare ε field.time field.label
+        field.label.ladderOperator create annihilate := by
+  simpa only [timedFieldOperator, imaginaryTimeEvolve, Complex.ofReal_mul] using
+    Common.heisenbergEvolve_ladderOperator
+      (Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ε)) field.time)
+      ε create annihilate field.time field.label
+      (imaginaryTimeEvolve_create ε field.time) (imaginaryTimeEvolve_annihilate ε field.time)
 
 /-- Two evolved fields satisfy the scalar zeta-commutator hypothesis. -/
 theorem qCommutator_timedFieldOperator (ε : Mode → ℝ)
@@ -137,12 +119,12 @@ theorem heisenbergEvolve_timedFieldOperator (ε ξ : Mode → ℝ) (β : ℝ)
         timedFieldOperator ε field := by
   have hbare :
       Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ξ)) (-β)
-          (bareExternalFieldOperator field.label) =
+          (field.label.ladderOperator create annihilate) =
         Complex.exp (((Common.FieldLabel.energyShift ξ field.label * (-β) : ℝ) : ℂ)) •
-          bareExternalFieldOperator field.label := by
-    simpa only [externalFieldOperator, imaginaryTimeEvolve, bareExternalFieldOperator,
+          field.label.ladderOperator create annihilate := by
+    simpa only [timedFieldOperator, imaginaryTimeEvolve,
       mul_comm (-β) (Common.FieldLabel.energyShift ξ field.label)] using
-      (externalFieldOperator_eq_smul_bare ξ (-β) field.label)
+      (timedFieldOperator_eq_smul ξ ⟨-β, field.label⟩)
   rw [timedFieldOperator_eq_smul, map_smul, hbare, smul_comm]
 
 section OneBody
@@ -156,10 +138,10 @@ theorem imaginaryTimeEvolve_occupationDgamma_eq_sum (ε : Mode → ℝ) (τ : �
     (kernel : Mode → Mode → ℂ) :
     imaginaryTimeEvolve ε τ (occupationDgamma kernel) =
       ∑ i : Mode, ∑ j : Mode, kernel i j •
-        (externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j)) := by
+        (timedFieldOperator ε ⟨τ, .creation i⟩ * timedFieldOperator ε ⟨τ, .annihilation j⟩) := by
   rw [AlgebraicFock.occupationDgamma_eq_sum]
-  simp only [imaginaryTimeEvolve, externalFieldOperator_creation,
-    externalFieldOperator_annihilation, map_sum, map_smul, map_mul]
+  simp only [imaginaryTimeEvolve, timedFieldOperator_creation,
+    timedFieldOperator_annihilation, map_sum, map_smul, map_mul]
 
 /-- Multiplying two finite bilinear observable insertions is exactly a sum
 over four elementary fermionic external-field operators, with the order
@@ -171,7 +153,7 @@ private theorem imaginaryTimeEvolve_occupationDgamma_mul_eq_four_fields
     (imaginaryTimeEvolve ε τ (occupationDgamma leftKernel) * imaginaryTimeEvolve ε τ' (occupationDgamma rightKernel)) =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
         (leftKernel i j * rightKernel k l) •
-          (((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j)) * (externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)))) := by
+          (((timedFieldOperator ε ⟨τ, .creation i⟩ * timedFieldOperator ε ⟨τ, .annihilation j⟩) * (timedFieldOperator ε ⟨τ', .creation k⟩ * timedFieldOperator ε ⟨τ', .annihilation l⟩))) := by
   simp only [imaginaryTimeEvolve_occupationDgamma_eq_sum]
   simp_rw [Finset.sum_mul]
   simp_rw [Finset.mul_sum]
@@ -186,8 +168,8 @@ theorem symmetricTimeOrderedProduct_occupationDgamma_eq_four_fields
         (imaginaryTimeEvolve ε τ' (occupationDgamma rightKernel)) =
       ∑ i, ∑ j, ∑ k, ∑ l, (leftKernel i j * rightKernel k l) •
         Common.symmetricTimeOrderedProduct 1 τ τ'
-          (externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))
-          (externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)) := by
+          (timedFieldOperator ε ⟨τ, .creation i⟩ * timedFieldOperator ε ⟨τ, .annihilation j⟩)
+          (timedFieldOperator ε ⟨τ', .creation k⟩ * timedFieldOperator ε ⟨τ', .annihilation l⟩) := by
   simp only [imaginaryTimeEvolve_occupationDgamma_eq_sum]
   simp_rw [LinearMap.map_sum₂, LinearMap.map_smul₂, map_sum,
     map_smul, Finset.smul_sum, smul_smul]
@@ -206,11 +188,11 @@ theorem connectedCorrelation_occupationDgamma_eq_four_fields
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
         (leftKernel i j * rightKernel k l) *
           (expectation
-              (((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j)) * (externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)))) -
+              (((timedFieldOperator ε ⟨τ, .creation i⟩ * timedFieldOperator ε ⟨τ, .annihilation j⟩) * (timedFieldOperator ε ⟨τ', .creation k⟩ * timedFieldOperator ε ⟨τ', .annihilation l⟩))) -
             expectation
-                ((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))) *
+                ((timedFieldOperator ε ⟨τ, .creation i⟩ * timedFieldOperator ε ⟨τ, .annihilation j⟩)) *
               expectation
-                ((externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)))) := by
+                ((timedFieldOperator ε ⟨τ', .creation k⟩ * timedFieldOperator ε ⟨τ', .annihilation l⟩))) := by
   unfold connectedCorrelation
   rw [imaginaryTimeEvolve_occupationDgamma_mul_eq_four_fields]
   simp only [imaginaryTimeEvolve_occupationDgamma_eq_sum, map_sum, map_smul, smul_eq_mul,

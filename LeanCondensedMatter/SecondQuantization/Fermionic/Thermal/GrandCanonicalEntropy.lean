@@ -64,7 +64,7 @@ theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
         else 0) = Common.thermalOccupation .fermion ε β i := by
     apply Complex.ofReal_injective
     have h := grandCanonicalFiniteGibbsExpectation_pair ε β 0 (.creation i) (.annihilation i)
-    simp only [bareExternalFieldOperator, Common.FieldLabel.ladderOperator,
+    simp only [Common.FieldLabel.ladderOperator,
       Common.freeThermalPairValue, ite_true] at h
     rw [← Module.End.mul_eq_comp, create_comp_annihilate_eq_numberOperator,
       Common.finiteGibbsExpectation_eq_sum, funext (Common.grandCanonicalEnergy_eq_shifted

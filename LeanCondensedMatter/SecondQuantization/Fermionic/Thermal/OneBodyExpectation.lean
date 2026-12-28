@@ -62,7 +62,7 @@ theorem finiteGibbsExpectation_occupationDgamma
   simp only [map_sum, map_smul, smul_eq_mul]
   have h (i j : Mode) :
       Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β
-        (externalFieldOperator ε 0 (.creation i) * externalFieldOperator ε 0 (.annihilation j)) =
+        (timedFieldOperator ε ⟨0, .creation i⟩ * timedFieldOperator ε ⟨0, .annihilation j⟩) =
         Common.freeThermalPairValue .fermion (fun k => ε k - μ) β (.creation i) (.annihilation j) := by
     change grandCanonicalTimedFieldPairContraction ε β μ ⟨0, .creation i⟩ ⟨0, .annihilation j⟩ = _
     rw [grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue]

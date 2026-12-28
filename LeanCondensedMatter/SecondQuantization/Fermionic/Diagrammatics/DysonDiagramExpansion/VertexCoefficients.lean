@@ -96,7 +96,7 @@ theorem sourceVertexProduct_eq_atomicProduct {r E n : ℕ}
         vertexEventOperator ε externalLabel externalTime q σ event := by
     cases event with
     | inl e =>
-      change externalFieldOperator ε (externalTime e) (externalLabel e) * 1 = _
+      change timedFieldOperator ε ⟨externalTime e, externalLabel e⟩ * 1 = _
       exact mul_one _
     | inr v =>
       unfold eventLegs
@@ -106,7 +106,7 @@ theorem sourceVertexProduct_eq_atomicProduct {r E n : ℕ}
         ((Common.NumberConservingVertexLabel.localLeg (q v) l).ladderOperator create annihilate))).prod =
         Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ε)) (σ v)
           (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v))
-      simp only [Common.fieldVertexOperator, Common.orderedOperatorProduct,
+      simp only [Common.fieldVertexOperator,
         map_list_prod, List.map_ofFn, Function.comp_def]
   change _ = sourceOrderSign externalTime •
     (List.ofFn (f ∘ timeOrderedLegEquiv (r := r) externalTime σ)).prod

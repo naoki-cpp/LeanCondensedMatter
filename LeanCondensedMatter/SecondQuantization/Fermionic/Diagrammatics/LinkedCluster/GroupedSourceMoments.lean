@@ -376,10 +376,10 @@ theorem coeff_selectedEvenSourceMoment_mul_partition {k : ℕ}
   apply List.map_congr_left
   rintro (a | v) _
   · have he := map_selectedFiber owner A e a
-    have hh := congrArg (List.map (fun i => externalFieldOperator ε (time (owner i)) (labels i))) he
+    have hh := congrArg (List.map (fun i => timedFieldOperator ε ⟨time (owner i), labels i⟩)) he
     simp only [sourceEventBlock, List.map_map, Function.comp_def, vertexEventOperator]
     change ((((List.finRange _).filter (fun i => decide (owner (f i) = a))).map
-      (fun i => externalFieldOperator ε (time (owner (f i))) (labels (f i)))).prod) = _
+      (fun i => timedFieldOperator ε ⟨time (owner (f i)), labels (f i)⟩)).prod) = _
     by_cases ha : a ∈ A <;>
       simpa [ha, List.map_map, Function.comp_def, f, e] using congrArg List.prod hh
   · simp [sourceEventBlock, vertexEventOperator]

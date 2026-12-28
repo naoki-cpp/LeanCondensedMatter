@@ -25,37 +25,35 @@ noncomputable section
 
 variable {Mode : Type*} [DecidableEq Mode]
 
-open FreeThermalField
-
 /-- Grand-canonical free-boson Wick/Bloch--de Dominicis factorization on arbitrary finite
 ordered positions. The contraction uses the effective thermal dispersion ε - μ. -/
 theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
     (ε : Mode → ℝ) (β μ : ℝ)
     (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
     {α : Type*} [Fintype α] [LinearOrder α] {n : ℕ}
-    (e : Fin n ≃o α) (C : α → FreeThermalField Mode) :
+    (e : Fin n ≃o α) (C : α → Common.FieldLabel Mode) :
     grandCanonicalGibbsExpectation ε β μ hs
-        ⟨FreeThermalField.orderedProduct (List.ofFn fun i => C (e.toEquiv i)),
-          FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs _⟩ =
+        ⟨orderedProduct (List.ofFn fun i => C (e.toEquiv i)),
+          orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs _⟩ =
       ∑ pairing : PairingOn α,
         pairing.evaluation (pairing.weight .boson)
           (fun a b => Common.freeThermalPairValue .boson (fun i => ε i - μ) β (C a) (C b)) := by
-  have hsum := FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs
+  have hsum := orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs
   have hpos := ((eigenbasisGibbsSummable_freeEigenvalue_iff _ _).mp hs).1
   let ξ := fun i => ε i - μ
-  have hne (C : FreeThermalField Mode) : C.kmsFactor ξ β ≠ (Statistics.boson.zetaInt : ℂ) := by
+  have hne (C : Common.FieldLabel Mode) : C.kmsFactor ξ β ≠ (Statistics.boson.zetaInt : ℂ) := by
     rw [FieldLabel.kmsFactor_ne_zetaInt_iff]
     intro _
     cases C with
     | creation i => exact (hpos i).ne'
     | annihilation i => simpa only [FieldLabel.energyShift, mul_neg, neg_ne_zero] using (hpos i).ne'
-  have hden : ∀ C : FreeThermalField Mode, C.kmsFactor ξ β - 1 ≠ 0 :=
+  have hden : ∀ C : Common.FieldLabel Mode, C.kmsFactor ξ β - 1 ≠ 0 :=
     fun C => sub_ne_zero.mpr (by simpa using hne C)
   let E := fun fields => grandCanonicalGibbsExpectation ε β μ hs ⟨orderedProduct fields, hsum fields⟩
   have hnil : E [] = 1 := by
     apply grandCanonicalGibbsExpectation_id ε β μ hs
     exact orderedProduct_nil
-  have peel (C : FreeThermalField Mode) (l : List (FreeThermalField Mode)) :
+  have peel (C : Common.FieldLabel Mode) (l : List (Common.FieldLabel Mode)) :
       E (C :: l) = C.kmsFactor ξ β / (C.kmsFactor ξ β - 1) *
         ∑ j : Fin l.length, FieldLabel.exchangeValue .boson C (l[(j : ℕ)]'j.isLt) *
           E (l.eraseIdx j) := by
@@ -71,7 +69,7 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
       rw [peel]
       simpa [hnil] using kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .boson ξ β C D (hne C)
     simpa only [pair] using! R.bloch_de_dominicis_orderIso e C trivial
-  have zero (k : ℕ) (l : List (FreeThermalField Mode)) (hk : l.length = k)
+  have zero (k : ℕ) (l : List (Common.FieldLabel Mode)) (hk : l.length = k)
       (hl : ¬ 2 ∣ k) : E l = 0 := by
     induction k using Nat.strong_induction_on generalizing l with
     | ind k ih =>
