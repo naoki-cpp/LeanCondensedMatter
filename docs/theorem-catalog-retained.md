@@ -1061,7 +1061,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SimpleGraph.preconnected_iff_surjective_and_pairwiseReachable` — Separates ambient connectivity into coverage of all connected components and mutual reachability of the marked vertices.
 - `SimpleGraph.componentBlock_eq_iff_reachable` — Equates equality of finite component blocks with reachability, allowing rewriting in either direction.
 - `SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part` — Characterizes the ambient partition of a subtype graph by equality of the prescribed part indices.
-- `SimpleGraph.connected_induce_componentBlockOn` — For a graph on a finite subtype, the subgraph induced on the preimage of its ambient component block is connected. Vertex-diagram restriction uses this bridge; arbitrary ambient subsets need not be connected.
 - `SimpleGraph.connected_induce_componentBlock` — Establishes connectivity of the graph induced on a finite component block, not just ambient reachability.
 - `SimpleGraph.mem_componentBlock_iff_of_reachable` — Transports membership in an arbitrary rooted block along a reachable pair without assuming a distinguished root.
 - `SimpleGraph.pairwiseReachable_finTwo_of_even_left_components` — With exactly two distinguished vertices, they lie in the same connected component if every component contains an even number of distinguished vertices. The parity condition is on these vertex counts, not on graph degrees.

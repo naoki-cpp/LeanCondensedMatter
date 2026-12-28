@@ -211,44 +211,14 @@ finset `s` by the canonical subtype embedding. -/
 noncomputable def componentPartitionOn (G : SimpleGraph ↥s) : Finpartition s :=
   Finpartition.reindexUnivEquiv s (Equiv.refl ↥s) G.componentPartition
 
-open Classical in
-/-- The connected-component block containing `v`, viewed as a finite subset of the ambient type. -/
-noncomputable def componentBlockOn (G : SimpleGraph ↥s) (v : ↥s) : Finset α :=
-  G.componentPartitionOn.part (v : α)
-
-/-- Ambient membership in a component block is reachability from a vertex of `s`. -/
-theorem mem_componentBlockOn (G : SimpleGraph ↥s) (v : ↥s) {x : α} :
-    x ∈ G.componentBlockOn v ↔ ∃ hx : x ∈ s, G.Reachable ⟨x, hx⟩ v := by
-  classical
-  let emb : ↥s ↪ α := ⟨Subtype.val, Subtype.val_injective⟩
-  have hB : (G.componentBlock v).map emb ∈ G.componentPartitionOn.parts :=
-    Finset.mem_map.mpr ⟨_, G.componentBlock_mem_componentPartition v, rfl⟩
-  have hv : (v : α) ∈ (G.componentBlock v).map emb :=
-    Finset.mem_map.mpr ⟨v, G.self_mem_componentBlock v, rfl⟩
-  rw [componentBlockOn, G.componentPartitionOn.part_eq_of_mem hB hv, Finset.mem_map]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨w.2, (G.mem_componentBlock v w).1 hw⟩
-  · rintro ⟨hx, hr⟩
-    exact ⟨⟨x, hx⟩, (G.mem_componentBlock v _).2 hr, rfl⟩
-
-/-- The induced graph on an ambient connected-component block is connected. -/
-theorem connected_induce_componentBlockOn (G : SimpleGraph ↥s) (v : ↥s) :
-    (G.induce {u : ↥s | u.1 ∈ G.componentBlockOn v}).Connected := by
-  have hs : {u : ↥s | u.1 ∈ G.componentBlockOn v} = (↑(G.componentBlock v) : Set ↥s) := by
-    ext u
-    change u.1 ∈ G.componentBlockOn v ↔ u ∈ G.componentBlock v
-    rw [G.mem_componentBlockOn, G.mem_componentBlock]
-    exact ⟨fun ⟨_, hr⟩ => hr, fun hr => ⟨u.2, hr⟩⟩
-  rw [hs]
-  exact G.connected_induce_componentBlock v
-
-/-- Reachable subtype vertices determine the same ambient component block. -/
-theorem componentBlockOn_eq_of_reachable (G : SimpleGraph ↥s) {v w : ↥s}
-    (h : G.Reachable v w) : G.componentBlockOn v = G.componentBlockOn w := by
-  change G.componentPartitionOn.part (v : α) = G.componentPartitionOn.part (w : α)
-  exact (G.componentPartitionOn.mem_part_iff_part_eq_part v.2 w.2).1
-    ((G.mem_componentBlockOn w).2 ⟨v.2, h⟩)
+/-- Transporting the component partition to the ambient finset maps each block
+along the subtype inclusion. -/
+theorem componentPartitionOn_part (G : SimpleGraph ↥s) (v : ↥s) :
+    G.componentPartitionOn.part v.1 =
+      (G.componentBlock v).map ⟨Subtype.val, Subtype.val_injective⟩ := by
+  apply G.componentPartitionOn.part_eq_of_mem
+  · exact Finset.mem_map.mpr ⟨_, G.componentBlock_mem_componentPartition v, rfl⟩
+  · exact Finset.mem_map.mpr ⟨v, G.self_mem_componentBlock v, rfl⟩
 
 /-- A graph has the given component partition if reachability is exactly
 membership in the same part. -/
@@ -259,17 +229,19 @@ theorem componentPartitionOn_eq_of_reachable_iff_same_part
     G.componentPartitionOn = π := by
   apply Finpartition.eq_of_part_eq_on
   intro v hv
-  change G.componentBlockOn ⟨v, hv⟩ = π.part v
+  rw [G.componentPartitionOn_part ⟨v, hv⟩]
   ext x
-  rw [G.mem_componentBlockOn]
+  rw [Finset.mem_map]
   constructor
-  · rintro ⟨hx, hr⟩
+  · rintro ⟨⟨x, hx⟩, hm, rfl⟩
+    have hr := (G.mem_componentBlock ⟨v, hv⟩ ⟨x, hx⟩).1 hm
     exact (π.mem_part_iff_part_eq_part hx hv).2
       (congrArg Subtype.val ((hreach ⟨x, hx⟩ ⟨v, hv⟩).1 hr))
   · intro hx
     have hxS := π.le (π.part_mem.2 hv) hx
-    exact ⟨hxS, (hreach ⟨x, hxS⟩ ⟨v, hv⟩).2
-      (Subtype.ext ((π.mem_part_iff_part_eq_part hxS hv).1 hx))⟩
+    refine ⟨⟨x, hxS⟩, (G.mem_componentBlock _ _).2 ?_, rfl⟩
+    exact (hreach ⟨x, hxS⟩ ⟨v, hv⟩).2
+      (Subtype.ext ((π.mem_part_iff_part_eq_part hxS hv).1 hx))
 
 end AmbientFinset
 
