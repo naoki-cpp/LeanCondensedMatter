@@ -241,6 +241,9 @@ private theorem vacuumFreeSourceDysonSeries_no_slots {m : ℕ} (hm : m = 0)
   rw [Fintype.sum_unique]
   have hparts : (default : Finpartition S).parts = ∅ := Finpartition.parts_eq_empty_iff.mpr hs
   let : IsEmpty ↥(default : Finpartition S).parts := ⟨fun b => by simpa [hparts] using b.2⟩
+  have heven : ∀ B : (default : Finpartition S).parts, Even B.val.card :=
+    fun B => isEmptyElim B
+  rw [dif_pos heven, Fintype.prod_empty, mul_one]
   simp [show (default : Finpartition S) = ⊤ from Subsingleton.elim _ _,
     Finpartition.koszulSign_top ℂ S]
 

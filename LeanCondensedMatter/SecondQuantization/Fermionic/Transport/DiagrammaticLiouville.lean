@@ -208,7 +208,7 @@ theorem taylorSeries_peierlsLiouvilleResponse_at_matsubara
     let ν := 2 * Real.pi * (m : ℝ) / β
     PowerSeries.taylorSeries
       (peierlsLiouvilleResponse b geometry measured source K β μ q hbar g (Complex.I * (ν : ℂ))) =
-      PowerSeries.taylorSeries (peierlsThermalResponse b geometry measured source K ε β μ q hbar m g) := by
+      PowerSeries.taylorSeries (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' m g) := by
   intro ν
   have hν : 0 < ν := by unfold ν; positivity
   have hz : (Complex.I * (ν : ℂ)).im ≠ 0 := by simpa [Complex.mul_im] using hν.ne'
@@ -331,12 +331,12 @@ theorem taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara
       peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q hbar (g s)
         (Complex.I * (ν : ℂ)) t)) =
     PowerSeries.taylorSeries (fun t => LinearMap.finiteWeightedSum weight (fun s =>
-      peierlsThermalResponse (b s) geometry measured source (K s) (ε s) β μ q hbar m (g s) t)) := by
+      peierlsThermalResponse (b s) geometry measured source (K s) (ε s) β μ q hbar hβ.ne' m (g s) t)) := by
   intro ν
   let F (s : Ω) := peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q hbar (g s)
     (Complex.I * (ν : ℂ))
   let G (s : Ω) := peierlsThermalResponse (b s) geometry measured source (K s) (ε s)
-    β μ q hbar m (g s)
+    β μ q hbar hβ.ne' m (g s)
   have hν : 0 < ν := by unfold ν; positivity
   have hz : (Complex.I * (ν : ℂ)).im ≠ 0 := by simpa [Complex.mul_im] using hν.ne'
   have hf (s : Ω) : AnalyticAt ℂ (F s) 0 :=

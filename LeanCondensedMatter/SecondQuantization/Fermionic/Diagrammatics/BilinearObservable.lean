@@ -439,7 +439,8 @@ theorem weightedPairedSourceDysonCoefficient_mul_partition_eq_trace
       (Common.twoPointExternalTimes τ τ') horder σ hσ ext vertex
     change X = _ at hcut
     rw [hcut, Common.twoPointExternalTimes_zero, Common.twoPointExternalTimes_one]
-    simp only [map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
+    simp only [Nat.add_sub_of_le (intervalIntegral.orderedSimplexAboveCutCount_antitone horder σ),
+      map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
       Function.comp_def, vertex, map_neg, Common.continuousInteractionPicture, ext,
       ite_eq_left (show (0 : Fin 2) = 0 from rfl), ite_eq_right (show (1 : Fin 2) ≠ 0 by decide),
       Common.interactionPicture, imaginaryTimeEvolve, A, B, energy]

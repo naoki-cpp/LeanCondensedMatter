@@ -380,6 +380,15 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
 
 private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) : MetaM (Option Expr) := do
   if fuel == 0 then return none
+  -- Closed natural numeral inequalities do not depend on a diagram's local instances.
+  -- Decide them before scanning the context and check the resulting proof in the kernel.
+  if target.isAppOfArity `Ne 3 && target.getAppArgs[0]!.isConstOf `Nat &&
+      (numeral? target.appFn!.appArg!).isSome && (numeral? target.appArg!).isSome then
+    try
+      let proof ← mkDecideProof target
+      checkWithKernel (mkExpectedPropHint proof target)
+      return some proof
+    catch _ => pure ()
   -- Try exact local evidence before unifying with potentially large terms.
   for decl in ← getLCtx do
     if decl.type == target then
