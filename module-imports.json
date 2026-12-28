@@ -2224,6 +2224,14 @@
       "externalImportCount": 4
     },
     {
+      "name": "LeanCondensedMatter.Math.RingTheory.HarmonicGenerator",
+      "sourceFile": "LeanCondensedMatter/Math/RingTheory/HarmonicGenerator.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.RingTheory.HarmonicPolynomial"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Math.RingTheory.HarmonicPolynomial",
       "sourceFile": "LeanCondensedMatter/Math/RingTheory/HarmonicPolynomial.lean",
       "imports": [],
@@ -2321,6 +2329,7 @@
       "sourceFile": "LeanCondensedMatter/Math/RingTheory.lean",
       "imports": [
         "LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian",
+        "LeanCondensedMatter.Math.RingTheory.HarmonicGenerator",
         "LeanCondensedMatter.Math.RingTheory.HarmonicPolynomial",
         "LeanCondensedMatter.Math.RingTheory.HarmonicQuadratic",
         "LeanCondensedMatter.Math.RingTheory.HarmonicRotation",
@@ -4503,11 +4512,13 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation",
+        "LeanCondensedMatter.Math.RingTheory.HarmonicGenerator",
         "LeanCondensedMatter.Math.RingTheory.HarmonicPolynomial",
         "LeanCondensedMatter.Math.RingTheory.HarmonicRotation",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.LieRepresentation",
         "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.LieRepresentation",
@@ -4515,7 +4526,7 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
@@ -6411,6 +6422,7 @@
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteOperatorIntegral",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution"
       ],
       "externalImportCount": 0
