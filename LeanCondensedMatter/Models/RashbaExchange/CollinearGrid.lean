@@ -269,8 +269,11 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
     Tendsto (fun η : ℝ =>
       Transport.finiteConductivityTableValue V hbar 0 η ⟨table m α q h p f, 0⟩)
       (nhdsWithin 0 (Set.Ioi 0))
-      (nhds (∑ k, if 2 * α * p k = 0 then 0 else ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
-        (V.volume * (2 * α * p k) ^ 2) : ℝ) : ℂ))) := by
+      (nhds (∑ k, if hg : 2 * α * p k = 0 then 0 else
+        have _hd : V.volume * (2 * α * p k) ^ 2 ≠ 0 :=
+          mul_ne_zero V.volume_pos.ne' (pow_ne_zero _ hg)
+        ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
+          (V.volume * (2 * α * p k) ^ 2) : ℝ) : ℂ))) := by
   let term (k : κ) (η : ℝ) : ℂ :=
     if hg : 2 * α * p k = 0 then 0 else
       have _hd : V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2) ≠ 0 :=
@@ -280,12 +283,11 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
         (V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ)
   refine (tendsto_finsetSum (f := term) _ (fun k _ => ?_)).congr' ?_
   · by_cases hg : 2 * α * p k = 0
-    · rw [ite_eq_left hg]
-      simp only [term, dite_eq_left hg]
+    · simp only [term, dite_eq_left hg]
       exact tendsto_const_nhds
-    · rw [ite_eq_right hg]
-      have hd : V.volume * (2 * α * p k) ^ 2 ≠ 0 :=
+    · have hd : V.volume * (2 * α * p k) ^ 2 ≠ 0 :=
         mul_ne_zero V.volume_pos.ne' (pow_ne_zero _ hg)
+      simp only [dite_eq_right hg]
       let den (η : ℝ) := V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)
       have hden : ContinuousAt den 0 := by dsimp [den]; fun_prop
       have hd0 : den 0 ≠ 0 := by simpa [den] using hd
