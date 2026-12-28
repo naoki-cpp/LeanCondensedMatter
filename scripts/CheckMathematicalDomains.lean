@@ -138,6 +138,15 @@ private theorem densityMultiplicity {ρ : QuantumTheory.DensityOperator H} :
 
 end Multiplicity
 
+private theorem castFactorialNe {K : Type*} [Field K] [CharZero K] (n : ℕ) :
+    (n.factorial : K) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
+
+private theorem castSizeNe {K : Type*} [Field K] [CharZero K] (n : ℕ) [NeZero n] :
+    (n : K) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n)
+
+private theorem positiveMemberNe {x : ℝ} (h : x ∈ Set.Ioi (0 : ℝ)) : x ≠ 0 :=
+  (show 0 < x from h).ne'
+
 private theorem realCastNe {x : ℝ} (h : x ≠ 0) : (x : ℂ) ≠ 0 :=
   Complex.ofReal_ne_zero.mpr h
 
@@ -166,7 +175,8 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isAppOf `HSub.hSub then rs := rs.push ``diffNe
   if x.isConstOf `Complex.I then rs := rs.push `Complex.I_ne_zero
   if x.isAppOf `Complex.ofReal then rs := rs.push ``realCastNe
-  if x.isAppOf `Nat.cast then rs := rs.push ``naturalCastNe
+  if x.isAppOf `Nat.cast then rs := rs ++ #[``castFactorialNe, ``castSizeNe, ``naturalCastNe]
+  if x.isFVar && target.getAppArgs[0]!.isConstOf `Real then rs := rs.push ``positiveMemberNe
   if x.isAppOf `abs then rs := rs.push ``absNe
   if x.isAppOf `Fintype.card then rs := rs.push `Fintype.card_ne_zero
   if x.isAppOf `Nat.factorial then rs := rs.push `Nat.factorial_ne_zero
@@ -262,9 +272,15 @@ private theorem posTail : Filter.Eventually (fun x : ℝ => x ≠ 0)
     (nhdsWithin 0 (Set.Ioi 0)) :=
   Filter.Eventually.mono self_mem_nhdsWithin fun _ hx => (show (0 : ℝ) < _ from hx).ne'
 
+private theorem realPunctured : Filter.Eventually (fun x : ℝ => x ≠ 0)
+    (nhdsWithin 0 {(0 : ℝ)}ᶜ) := self_mem_nhdsWithin
+
+private theorem complexPunctured : Filter.Eventually (fun x : ℂ => x ≠ 0)
+    (nhdsWithin 0 {(0 : ℂ)}ᶜ) := self_mem_nhdsWithin
+
 private def underFilter (fn src : Expr) : MetaM Expr := do
   let .lam n ty body bi := fn.consumeMData | return fn
-  for thm in #[``natTail, ``posTail] do
+  for thm in #[``natTail, ``posTail, ``realPunctured, ``complexPunctured] do
     let t ← inferType (mkConst thm)
     if ← withReducibleAndInstances <| isDefEq src t.appArg! then
       let p := t.appFn!.appArg!
@@ -327,9 +343,15 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
     withLetDecl n ty val fun x => visit seen lemmas (body.instantiate1 x)
   | .mdata _ body | .proj _ _ body => visit seen lemmas body
   | .app f x =>
+    -- A redex checks the argument and the body with that actual argument,
+    -- so an applied function is not mistaken for a universally quantified one.
+    if f.consumeMData.isLambda then
+      if let some msg ← visit seen lemmas x then return some msg
+      return ← visit seen lemmas ((mkApp f.consumeMData x).headBeta)
     if let some args ← scopedArgs? e then
-      for arg in args do
-        if let some msg ← visit seen lemmas arg then return some msg
+      for i in [:args.size] do
+        if let some msg ← visit seen lemmas args[i]! then
+          return some s!"{msg} in {e.getAppFn.constName?.getD .anonymous} argument {i}"
       return none
     if needsBound e then
       let goals ←
@@ -363,7 +385,7 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
     if let some msg ← visit seen lemmas f then return some msg
     if let some msg ← visit seen lemmas x then
       if let some op := f.getAppFn.constName? then
-        if msg.length < 180 then return some s!"{msg} via {op}"
+        if msg.length < 104 then return some s!"{msg} via {op}"
       return some msg
     return none
   | _ => return none
@@ -398,6 +420,8 @@ private def wrongRatio {K : Type} [Field K] (a b : K) (_h : a ≠ 0) := a / b
 private def uncheckedRatio {K : Type} [Field K] (a b : K) := a / b
 private noncomputable def positiveScale (x : ℝ) (_hx : 0 < x) : ℂ := 1 / (x : ℂ)
 private def exactHalf (a : ℕ) (_ha : Even a) := a / 2
+private def puncturedTail : Prop :=
+  Filter.Tendsto (fun x : ℝ => 1 / x ^ 2) (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds 0)
 private def onTail : Prop :=
   Filter.Tendsto (fun n : ℕ => (1 : ℂ) / n) Filter.atTop (nhds 0)
 private def atZero : Prop :=
@@ -427,7 +451,7 @@ run_cmd do
     unless (d.value.find? literalViolation).isSome == expected do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
-      (``exactHalf, true), (``positiveScale, true), (``onTail, true), (``atZero, false), (``onRight, true), (``otherDenom, false),
+      (``exactHalf, true), (``positiveScale, true), (``onTail, true), (``puncturedTail, true), (``atZero, false), (``onRight, true), (``otherDenom, false),
       (``fieldRatio, true), (``wrongRatio, false), (``uncheckedRatio, false),
       (``reversed, false), (``partialQuotient, false), (``guarded, true), (``nestedScope, true), (``unrelated, false), (``mixed, false),
       (``symbolic, false), (``ordinary, true), (``underflow, false), (``quotient, false),

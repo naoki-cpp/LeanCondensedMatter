@@ -27,13 +27,13 @@ variable {R : Type*} [Field R]
 /-- Evaluated partial exponential Bell polynomial: when `Z` has constant coefficient one,
 its arguments are the positive-degree EGF coefficients of `Z` (Comtet, *Advanced Combinatorics*,
 §3.3). This is the EGF coefficient of the divided power of `Z - 1`, not a multivariate polynomial. -/
-private noncomputable def partialBellCoeff (Z : PowerSeries R) (n k : ℕ) : R :=
+private noncomputable def partialBellCoeff [CharZero R] (Z : PowerSeries R) (n k : ℕ) : R :=
   egfCoeff ((Z - 1) ^ k) n / (k.factorial : R)
 
 /-- The order-`m` EGF coefficient of `Z^n` as a polynomial in the replica number `n`.
 
 The falling-factorial basis records the binomial expansion of `Z^n = (1 + (Z - 1))^n`. -/
-noncomputable def replicaCoeffPolynomial (Z : PowerSeries R) (m : ℕ) : Polynomial R :=
+noncomputable def replicaCoeffPolynomial [CharZero R] (Z : PowerSeries R) (m : ℕ) : Polynomial R :=
   ∑ k ∈ Finset.range (m + 1),
     Polynomial.C (partialBellCoeff Z m k) * descPochhammer R k
 

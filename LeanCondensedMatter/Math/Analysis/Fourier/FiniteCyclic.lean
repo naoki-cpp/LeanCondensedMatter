@@ -134,8 +134,10 @@ theorem cyclicLaplacian_single (w : ℝ) (k : ZMod N) :
   split_ifs <;> ring
 
 /-- The eigenvalue of the weighted cyclic Laplacian at Fourier label q. -/
-def cyclicLaplacianEigenvalue (w : ℝ) (q : ZMod N) : ℝ :=
+def cyclicLaplacianEigenvalue [NeZero N] (w : ℝ) (q : ZMod N) : ℝ :=
   2 * w * (1 - Real.cos (2 * Real.pi * (q.val / N)))
+
+variable [NeZero N]
 
 theorem cyclicLaplacianEigenvalue_nonneg (w : ℝ) (hw : 0 ≤ w) (q : ZMod N) :
     0 ≤ cyclicLaplacianEigenvalue w q := by
@@ -144,8 +146,6 @@ theorem cyclicLaplacianEigenvalue_nonneg (w : ℝ) (hw : 0 ≤ w) (q : ZMod N) :
 
 theorem cyclicLaplacianEigenvalue_zero (w : ℝ) : cyclicLaplacianEigenvalue (N := N) w 0 = 0 := by
   simp [cyclicLaplacianEigenvalue]
-
-variable [NeZero N]
 
 private theorem cyclicLaplacianEigenvalue_eq_normSq (w : ℝ) (q : ZMod N) :
     cyclicLaplacianEigenvalue w q = w * Complex.normSq (stdAddChar q - 1) := by

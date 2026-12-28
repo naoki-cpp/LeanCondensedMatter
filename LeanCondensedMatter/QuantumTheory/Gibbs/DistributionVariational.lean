@@ -38,8 +38,9 @@ noncomputable def entropy (p : GibbsVariationalDistribution E) : ℝ :=
 noncomputable def energy (p : GibbsVariationalDistribution E) : ℝ :=
   ∑' i, p.probability i * E i
 
-/-- Helmholtz free energy of a countable energy-level competitor. -/
-noncomputable def helmholtzFreeEnergy (p : GibbsVariationalDistribution E) (β : ℝ) : ℝ :=
+/-- Helmholtz free energy of a countable energy-level competitor at nonzero inverse temperature. -/
+noncomputable def helmholtzFreeEnergy (p : GibbsVariationalDistribution E) (β : ℝ)
+    (_hβ : β ≠ 0) : ℝ :=
   p.energy - (1 / β) * p.entropy
 
 end GibbsVariationalDistribution
@@ -50,7 +51,7 @@ theorem gibbsVariational_helmholtzFreeEnergy_le
     [Nonempty ι] (E : ι → ℝ) (β : ℝ) (hβ : 0 < β)
     (hsum : EigenbasisGibbsSummable E β) (p : GibbsVariationalDistribution E) :
     -(1 / β) * Real.log (eigenbasisPartitionFunction E β) ≤
-      p.helmholtzFreeEnergy β := by
+      p.helmholtzFreeEnergy β hβ.ne' := by
   have hmain : p.entropy ≤ β * p.energy + Real.log (eigenbasisPartitionFunction E β) :=
     (Real.summable_negMulLog_and_tsum_le_gibbs p.probability
       (eigenbasisBoltzmannWeight E β) E β (eigenbasisPartitionFunction E β)
@@ -87,14 +88,15 @@ probabilities are the normalized Gibbs probabilities. -/
 theorem gibbsVariational_helmholtzFreeEnergy_eq_iff_probability_eq
     [Nonempty ι] (E : ι → ℝ) (β : ℝ) (hβ : 0 < β)
     (hsum : EigenbasisGibbsSummable E β) (p : GibbsVariationalDistribution E) :
-    p.helmholtzFreeEnergy β =
+    p.helmholtzFreeEnergy β hβ.ne' =
         -(1 / β) * Real.log (eigenbasisPartitionFunction E β) ↔
       ∀ i, p.probability i = eigenbasisGibbsProbability E β i := by
+  have hZ := eigenbasisPartitionFunction_pos E β hsum
   have hcore := Real.tsum_negMulLog_eq_gibbs_iff p.probability
     (eigenbasisBoltzmannWeight E β) E β (eigenbasisPartitionFunction E β)
     p.nonneg p.hasSum_one (Summable.of_norm p.energyIntegrable)
     (eigenbasisBoltzmannWeight_summable E β hsum) le_rfl
-    (eigenbasisBoltzmannWeight_pos E β) (eigenbasisPartitionFunction_pos E β hsum)
+    (eigenbasisBoltzmannWeight_pos E β) hZ
     (fun i => by simp [eigenbasisBoltzmannWeight])
   calc
     _ ↔ p.entropy = β * p.energy + Real.log (eigenbasisPartitionFunction E β) :=
@@ -109,7 +111,7 @@ theorem gibbsEquilibriumDistribution_helmholtzFreeEnergy_eq
     [Nonempty ι] (E : ι → ℝ) (β : ℝ) (hβ : 0 < β)
     (hsum : EigenbasisGibbsSummable E β)
     (hint : EigenbasisGibbsEnergyIntegrable E β) :
-    (gibbsEquilibriumDistribution E β hsum hint).helmholtzFreeEnergy β =
+    (gibbsEquilibriumDistribution E β hsum hint).helmholtzFreeEnergy β hβ.ne' =
       -(1 / β) * Real.log (eigenbasisPartitionFunction E β) := by
   apply (gibbsVariational_helmholtzFreeEnergy_eq_iff_probability_eq
     E β hβ hsum (gibbsEquilibriumDistribution E β hsum hint)).2
@@ -123,7 +125,7 @@ theorem gibbsVariational_helmholtzFreeEnergy_eq_iff_eq_equilibrium
     (hsum : EigenbasisGibbsSummable E β)
     (hint : EigenbasisGibbsEnergyIntegrable E β)
     (p : GibbsVariationalDistribution E) :
-    p.helmholtzFreeEnergy β =
+    p.helmholtzFreeEnergy β hβ.ne' =
         -(1 / β) * Real.log (eigenbasisPartitionFunction E β) ↔
       p = gibbsEquilibriumDistribution E β hsum hint := by
   constructor
@@ -147,7 +149,7 @@ than maximize entropy at a prescribed energy. -/
 
 private theorem sum_boltzmannWeight_le_of_lowerBound (E : ι → ℝ) (β : ℝ) (hβ : 0 < β)
     {c : ℝ} (hc : c ∈ lowerBounds (Set.range fun p : GibbsVariationalDistribution E =>
-      p.helmholtzFreeEnergy β)) (s : Finset ι) :
+      p.helmholtzFreeEnergy β hβ.ne')) (s : Finset ι) :
     ∑ i ∈ s, eigenbasisBoltzmannWeight E β i ≤ Real.exp (-β * c) := by
   classical
   by_cases hs : s.Nonempty
@@ -169,7 +171,7 @@ private theorem sum_boltzmannWeight_le_of_lowerBound (E : ι → ℝ) (β : ℝ)
         (f := p) (fun i hi => by_contra fun h => hi (pout i h))).mp
           (g.hasSum_one.congr_fun pin)
       energyIntegrable := summable_of_ne_finset_zero (s := s) fun i hi => by simp [pout i hi] }
-    have heq : q.helmholtzFreeEnergy β = g.helmholtzFreeEnergy β := by
+    have heq : q.helmholtzFreeEnergy β hβ.ne' = g.helmholtzFreeEnergy β hβ.ne' := by
       unfold GibbsVariationalDistribution.helmholtzFreeEnergy
         GibbsVariationalDistribution.energy GibbsVariationalDistribution.entropy
       simp only [q, e]
@@ -177,8 +179,8 @@ private theorem sum_boltzmannWeight_le_of_lowerBound (E : ι → ℝ) (β : ℝ)
         tsum_eq_sum (s := s) (fun i hi => by simp [pout i hi]),
         ← s.tsum_subtype (fun i => p i * E i), ← s.tsum_subtype (fun i => Real.negMulLog (p i))]
       simp only [pin]
-    have h : c ≤ g.helmholtzFreeEnergy β := hc ⟨q, heq⟩
-    rw [show g.helmholtzFreeEnergy β = -(1 / β) * Real.log
+    have h : c ≤ g.helmholtzFreeEnergy β hβ.ne' := hc ⟨q, heq⟩
+    rw [show g.helmholtzFreeEnergy β hβ.ne' = -(1 / β) * Real.log
       (eigenbasisPartitionFunction e β) from
       gibbsEquilibriumDistribution_helmholtzFreeEnergy_eq e β hβ _ _] at h
     rw [← s.tsum_subtype (eigenbasisBoltzmannWeight E β)]
@@ -194,7 +196,7 @@ private theorem sum_boltzmannWeight_le_of_lowerBound (E : ι → ℝ) (β : ℝ)
 has infinite mean energy and so is not an admissible competitor. -/
 theorem isGLB_range_helmholtzFreeEnergy [Nonempty ι] (E : ι → ℝ) (β : ℝ) (hβ : 0 < β)
     (hsum : EigenbasisGibbsSummable E β) :
-    IsGLB (Set.range fun p : GibbsVariationalDistribution E => p.helmholtzFreeEnergy β)
+    IsGLB (Set.range fun p : GibbsVariationalDistribution E => p.helmholtzFreeEnergy β hβ.ne')
       (-(1 / β) * Real.log (eigenbasisPartitionFunction E β)) := by
   constructor
   · rintro _ ⟨p, rfl⟩
@@ -209,7 +211,7 @@ theorem isGLB_range_helmholtzFreeEnergy [Nonempty ι] (E : ι → ℝ) (β : ℝ
 /-- A divergent partition sum precludes a lower bound already on finite supports,
 where no convention for an infinite entropy enters the comparison. -/
 theorem bddBelow_range_helmholtzFreeEnergy_iff [Nonempty ι] (E : ι → ℝ) (β : ℝ) (hβ : 0 < β) :
-    BddBelow (Set.range fun p : GibbsVariationalDistribution E => p.helmholtzFreeEnergy β) ↔
+    BddBelow (Set.range fun p : GibbsVariationalDistribution E => p.helmholtzFreeEnergy β hβ.ne') ↔
       EigenbasisGibbsSummable E β := by
   constructor
   · rintro ⟨c, hc⟩
@@ -222,7 +224,7 @@ mean energy. The first condition alone guarantees only a finite infimum. -/
 theorem exists_isLeast_range_helmholtzFreeEnergy_iff [Nonempty ι]
     (E : ι → ℝ) (β : ℝ) (hβ : 0 < β) :
     (∃ m, IsLeast (Set.range fun p : GibbsVariationalDistribution E =>
-      p.helmholtzFreeEnergy β) m) ↔
+      p.helmholtzFreeEnergy β hβ.ne') m) ↔
       EigenbasisGibbsSummable E β ∧ EigenbasisGibbsEnergyIntegrable E β := by
   constructor
   · rintro ⟨m, hm⟩
