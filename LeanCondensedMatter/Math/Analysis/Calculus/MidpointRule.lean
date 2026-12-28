@@ -141,7 +141,7 @@ private theorem tendsto_squareSum_of_continuous {a b : ℝ} (hab : a < b) (f : �
         exact hpoint i j (Ioc_subset_Icc_self hx) (Ioc_subset_Icc_self hy)
       · rw [hpstep, abs_of_pos hw]
     · rw [hpstep, abs_of_pos hw]
-  rw [dist_eq_norm, squareSum, squareCellArea, if_neg hnpos.ne', Fintype.sum_prod_type, hsum]
+  rw [dist_eq_norm, squareSum, squareCellArea, ite_eq_right hnpos.ne', Fintype.sum_prod_type, hsum]
   simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
   refine lt_of_le_of_lt ((norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ =>
     (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => herr i j))) ?_

@@ -304,7 +304,8 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       try
         let goal ← mkFreshExprSyntheticOpaqueMVar target
         if rule == `assumption then
-          withReducibleAndInstances <| goal.mvarId!.assumption
+          if integral then goal.mvarId!.assumption
+          else withReducibleAndInstances <| goal.mvarId!.assumption
         else if rule == `family then
           for h in ← getLocalHyps do
             let t ← inferType h
@@ -313,7 +314,8 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
             try
               withReducibleAndInstances do
                 let gs ← goal.mvarId!.apply h
-                for g in gs do g.assumption
+                for g in gs do
+                  unless ← g.isAssigned do g.assumption
               break
             catch _ => saved.restore
         else if rule == `normNum then
@@ -334,6 +336,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         else
           let pending ← withReducibleAndInstances <| goal.mvarId!.applyConst rule
           for subgoal in pending do
+            if ← subgoal.isAssigned then continue
             if rules.contains rule then
               let some sub ← evidence (← instantiateMVars (← subgoal.getType)) lemmas (fuel - 1)
                 | return none
