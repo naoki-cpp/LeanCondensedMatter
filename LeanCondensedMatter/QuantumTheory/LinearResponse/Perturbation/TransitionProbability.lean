@@ -37,7 +37,7 @@ theorem hasDerivAt_timeDependentTransitionAmplitude_zero_of_bound
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β) :
     HasDerivAt
-      (fun lam : ℝ => inner ℂ final (timeDependentInteractionPropagator U hbar V lam t initial))
+      (fun lam : ℝ => inner ℂ final (timeDependentInteractionPropagator U hbar V lam 0 t initial))
       (inner ℂ final (timeDependentPropagatorFirstVariation U hbar V t initial)) 0 := by
   let matrixElement : (H →L[ℂ] H) →L[ℂ] ℂ :=
     (innerSL ℂ final).comp (ContinuousLinearMap.apply ℂ H initial)
@@ -55,14 +55,14 @@ theorem tendsto_timeDependentTransitionWeight_div_sq_zero_of_bound
     (ht : t ∈ Icc (0 : ℝ) β) :
     Tendsto
       (fun lam : ℝ =>
-        ‖inner ℂ final (timeDependentInteractionPropagator U hbar V lam t initial)‖ ^ 2 /
+        ‖inner ℂ final (timeDependentInteractionPropagator U hbar V lam 0 t initial)‖ ^ 2 /
           lam ^ 2)
       (𝓝[≠] 0)
       (𝓝 (‖inner ℂ final (timeDependentPropagatorFirstVariation U hbar V t initial)‖ ^ 2)) := by
   have hderiv := hasDerivAt_timeDependentTransitionAmplitude_zero_of_bound
     U hbar initial final hV ht
   have hzero :
-      inner ℂ final (timeDependentInteractionPropagator U hbar V 0 t initial) = 0 := by
+      inner ℂ final (timeDependentInteractionPropagator U hbar V 0 0 t initial) = 0 := by
     simpa only [timeDependentInteractionPropagator_zero_coupling, one_apply_eq_self] using
       horthogonal
   have hslope := hderiv.tendsto_slope_zero

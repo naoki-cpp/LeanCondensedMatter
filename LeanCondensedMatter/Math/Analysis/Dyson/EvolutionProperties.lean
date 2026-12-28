@@ -30,6 +30,19 @@ theorem propagator_const (hOne : ‖(1 : A)‖ ≤ 1) (K : A) (lam : ℂ) (s t :
   simpa [propagator] using (eq_propagator_mul hOne (continuous_const (y := K))
     lam hd 0 (t - s)).symm
 
+open NormedSpace in
+/-- The constant reference and perturbation specialize the two-time factorization
+to the ordered product of free and interacting exponentials. -/
+theorem propagator_expConj (hOne : ‖(1 : A)‖ ≤ 1) (K V : A) (s t : ℝ) (lam : ℂ) :
+    propagator (fun u => expConj K V (u - s)) lam s t =
+      exp ((t - s) • K) * exp ((t - s) • (-(K + lam • V))) := by
+  have h := propagator_add hOne (continuous_const (y := K))
+    (continuous_const (y := V)) 1 lam s t
+  rw [show ((fun _ : ℝ => K) + lam • (fun _ : ℝ => V)) =
+      (fun _ => K + lam • V) from rfl] at h
+  simpa only [propagator_const hOne, one_mul, one_smul, expConj,
+    show ∀ u : ℝ, s - u = -(u - s) from fun u => (neg_sub u s).symm,
+    neg_smul, smul_neg, neg_neg] using h
 
 end
 end Dyson

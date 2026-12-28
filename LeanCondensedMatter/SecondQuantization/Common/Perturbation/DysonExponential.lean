@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.ODE.Linear
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
-import LeanCondensedMatter.Math.Analysis.Dyson.Volterra
+import LeanCondensedMatter.Math.Analysis.Dyson.EvolutionProperties
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson
 import LeanCondensedMatter.Math.OperatorTheory.Exponential
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -62,7 +62,9 @@ theorem dysonEvolution_eq_ordered_exp (energy : Config → ℝ)
       NormedSpace.expConj (continuousDiagonalHamiltonian energy)
         (finiteContinuousOperatorAlgEquiv V) from
     funext (continuousInteractionPicture_eq_expConj energy V)]
-  exact Dyson.evolution_expConj ContinuousLinearMap.norm_id_le _ _ τ lam
+  simpa only [sub_zero, Dyson.propagator_zero, continuousInteractingHamiltonian] using
+    Dyson.propagator_expConj ContinuousLinearMap.norm_id_le (continuousDiagonalHamiltonian energy)
+      (finiteContinuousOperatorAlgEquiv V) 0 τ lam
 
 /-- At the thermal endpoint, left multiplication by the inverse free evolution leaves the
 interacting Gibbs exponential. -/
