@@ -151,7 +151,7 @@ theorem coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries
   classical
   let D := FixedWickDiagram Mode r 1 1 (twoPointExternalLabels i j)
   let V (d : D) := Function.Surjective (d.1.vertexGraph.connectedComponentMk ∘ Sum.inl)
-  let C (d : D) := d.1.vertexGraph.PairwiseReachable Sum.inl
+  let C (d : D) := (Set.range (d.1.vertexGraph.connectedComponentMk ∘ Sum.inl)).Subsingleton
   let w (d : D) := d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ')
   haveI : Nonempty ↥(Finset.univ : Finset (Fin 1)) := ⟨⟨0, Finset.mem_univ _⟩⟩
   simp only [unamputatedOneParticleIrreducibleTwoPointDysonSeries, PowerSeries.coeff_mk,
@@ -162,7 +162,7 @@ theorem coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries
       apply Finset.sum_congr rfl
       intro d _
       have hpre : d.1.vertexGraph.Preconnected ↔ V d ∧ C d :=
-        d.1.vertexGraph.preconnected_iff_surjective_and_pairwiseReachable Sum.inl
+        d.1.vertexGraph.preconnected_iff_surjective_and_subsingleton_range Sum.inl
       have hselector :=
         oneParticleIrreducible_selector_iff_preconnected_of_unique_internal d.1.pairing
           (FiniteIndex.singletonBlockVertex (r := r) (E := 1)

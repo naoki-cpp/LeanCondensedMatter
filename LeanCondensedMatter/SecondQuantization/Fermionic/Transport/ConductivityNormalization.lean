@@ -4,6 +4,7 @@ import LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
 import Mathlib.LinearAlgebra.Determinant
+import Mathlib.LinearAlgebra.Dual.Basis
 
 set_option linter.style.header false
 
@@ -202,17 +203,8 @@ theorem finiteTimeCrystalConductivity_pointGroup
     change e ((x : V) + 0) = e.linearIsometryEquiv (x : V) + e 0 at hx
     rw [add_zero, hL] at hx
     exact hx
-  have hDirection (i : I) : (direction i).comp L = ∑ k, R i k • direction k := by
-    apply b.toBasis.ext
-    intro k
-    change direction i (L (b k)) =
-      (∑ j, R i j • direction j) (b.toBasis k)
-    simp only [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul]
-    have hcoord (j : I) : direction j (b.toBasis k) = if j = k then 1 else 0 := by
-      simp [direction, Module.Basis.coord_apply]
-    change R i k = ∑ j, R i j * direction j (b.toBasis k)
-    simp only [hcoord, mul_ite, mul_one, mul_zero]
-    simp
+  have hDirection (i : I) : (direction i).comp L = ∑ k, R i k • direction k :=
+    (b.toBasis.sum_dual_apply_smul_coord ((direction i).comp L)).symm
   exact finiteTimeGeometricConductivity_linearMixing volume system geometry direction
     K q β ω η T hT hHamiltonian p L (e 0) hposition hK R hDirection
 

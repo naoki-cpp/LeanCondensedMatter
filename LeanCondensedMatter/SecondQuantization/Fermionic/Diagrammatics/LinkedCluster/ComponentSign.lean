@@ -80,14 +80,14 @@ theorem componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
     {S : Finset (Fin N)}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
     (anchor : Fin (2 * E))
-    (hconnected : d.vertexGraph.PairwiseReachable Sum.inl)
+    (hconnected : (Set.range (d.vertexGraph.connectedComponentMk ∘ Sum.inl)).Subsingleton)
     (blockOrder :
       d.vertexGraph.componentPartition.parts ≃
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
     componentExternalOrderSign d blockOrder = 1 := by
   classical
   rw [componentExternalOrderSign_eq_supportedParts d blockOrder,
-    (d.vertexGraph.pairwiseReachable_iff_markedComponentParts_eq_singleton Sum.inl anchor).mp hconnected]
+    d.vertexGraph.markedComponentParts_eq_singleton Sum.inl anchor hconnected]
   simp
 
 /-- For every vacuum-free physical Wick diagram, its source external-partition

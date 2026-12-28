@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
@@ -173,19 +174,13 @@ theorem spectralResponse [Fintype κ] (m α q h : ℝ) [NeZero m] (p : κ → �
   let term (i j : κ × Fin 2) :=
     t.transitionNumerator i j / (((t.energy i - t.energy j : ℝ) : ℂ) + z)
   rw [finiteLehmannTableComplexEnergyResponse_eq_sum _ _ hz]
-  change (∑ ij : (κ × Fin 2) × (κ × Fin 2), term ij.1 ij.2) = _
-  simp only [Fintype.sum_prod_type]
-  apply Finset.sum_congr rfl
-  intro k _
-  trans ∑ a : Fin 2, ∑ b : Fin 2, term (k, a) (k, b)
-  · apply Finset.sum_congr rfl
-    intro a _
-    apply Finset.sum_eq_single k
-    · intro l _ hl
-      have hzero (b : Fin 2) : t.transitionNumerator (k, a) (l, b) = 0 := by
-        simp [t, FiniteLehmannTable.transitionNumerator, table, entry, hl]
-      simp only [term, hzero, zero_div, Finset.sum_const_zero]
-    · simp
+  trans ∑ k, ∑ a, ∑ b, term (k, a) (k, b)
+  · refine Fintype.sum_prod_eq_sum_diagonal_blocks (Equiv.refl (κ × Fin 2)) term ?_
+    intro k l hl a b
+    have hzero : t.transitionNumerator (k, a) (l, b) = 0 := by
+      simp [t, FiniteLehmannTable.transitionNumerator, table, entry, hl]
+    simp only [Equiv.refl_apply, term, hzero, zero_div]
+  refine Finset.sum_congr rfl fun k _ => ?_
   let u := phase m α (p k) (hg k)
   have hu : (starRingEnd ℂ) u * u = 1 := unit_phase m α _ (hg k)
   have hU : (u + (starRingEnd ℂ) u) / 2 = ((α * (p k).2 / E m α (p k) : ℝ) : ℂ) := by

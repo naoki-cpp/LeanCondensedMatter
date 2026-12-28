@@ -117,7 +117,7 @@ theorem vacuumFreeExternalComponentPolynomial_coeff_one
     (vacuumFreeExternalComponentPolynomial
       ε β g externalLabel externalTime n).coeff 1 =
       ∑ d : VacuumFreeFixedWickDiagram Mode r E n externalLabel,
-        if d.1.1.vertexGraph.PairwiseReachable Sum.inl then
+        if (Set.range (d.1.1.vertexGraph.connectedComponentMk ∘ Sum.inl)).Subsingleton then
           d.1.1.dysonAmplitude ε β g externalTime else 0 := by
   classical
   letI : Nonempty (Fin (2 * E)) := ⟨anchor⟩
@@ -127,7 +127,7 @@ theorem vacuumFreeExternalComponentPolynomial_coeff_one
   intro d _
   exact if_congr
     (eq_comm.trans
-      (d.1.1.vertexGraph.pairwiseReachable_iff_parts_card_eq_one Sum.inl).symm) rfl rfl
+      (d.1.1.vertexGraph.subsingleton_range_componentMk_iff_parts_card_eq_one Sum.inl).symm) rfl rfl
 
 end Fermionic
 end SecondQuantization

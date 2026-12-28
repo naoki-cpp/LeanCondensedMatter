@@ -449,7 +449,7 @@ noncomputable def connectedSourceDysonCoefficient {K : ℕ}
     (times : Fin (2 * K) → ℝ) (n : ℕ) : ℂ := by
   classical
   exact ∑ d : VacuumFreeFixedWickDiagram Mode r K n labels,
-    if d.1.1.vertexGraph.PairwiseReachable Sum.inl then
+    if (Set.range (d.1.1.vertexGraph.connectedComponentMk ∘ Sum.inl)).Subsingleton then
       d.1.1.dysonAmplitude ε β g times else 0
 
 /-- The fixed-label connected Dyson coefficient is the top external-partition
@@ -465,7 +465,7 @@ theorem connectedSourceDysonCoefficient_eq_topPartitionFiber
           d.1.1.dysonAmplitude ε β g times else 0 := by
   classical
   simp only [connectedSourceDysonCoefficient,
-    ← SimpleGraph.pairwiseReachable_iff_componentPartitionAlong_eq_top]
+    ← SimpleGraph.subsingleton_range_componentMk_iff_componentPartitionAlong_eq_top]
 
 open Classical in
 /-- On a nonempty external sector, the top partition and absence of vacuum
@@ -487,8 +487,8 @@ private theorem sum_connectedDyson_eq_connectedCoefficient
   let V (d : WickDiagram Mode r K n) := Function.Surjective (d.vertexGraph.connectedComponentMk ∘ Sum.inl)
   let C (d : WickDiagram Mode r K n) := d.vertexGraph.componentPartitionAlong Sum.inl = ⊤
   have h (d : WickDiagram Mode r K n) : V d ∧ C d ↔ d.vertexGraph.Connected := by
-    simp only [C, ← SimpleGraph.pairwiseReachable_iff_componentPartitionAlong_eq_top]
-    exact (d.vertexGraph.preconnected_iff_surjective_and_pairwiseReachable Sum.inl).symm.trans
+    simp only [C, ← SimpleGraph.subsingleton_range_componentMk_iff_componentPartitionAlong_eq_top]
+    exact (d.vertexGraph.preconnected_iff_surjective_and_subsingleton_range Sum.inl).symm.trans
       ⟨fun hp => ⟨hp⟩, fun hc => hc.preconnected⟩
   exact Fintype.sum_equiv ((Equiv.subtypeSubtypeEquivSubtypeInter V C).trans
     (Equiv.subtypeEquivRight h)).symm _ _ (fun _ => rfl)
@@ -548,7 +548,7 @@ theorem vacuumFreeSourceDysonSeries_eq_connected_two
     PowerSeries.coeff_mk, vacuumFreeSourceDysonCoefficient,
     connectedSourceDysonCoefficient]
   exact Finset.sum_congr (by ext d; simp) fun d _ => by
-    simp only [d.1.1.vertexGraph.pairwiseReachable_finTwo_of_even_left_components
+    simp only [d.1.1.vertexGraph.subsingleton_range_componentMk_finTwo_of_even_left_components
       d.1.1.externalSector_card_even, ↓reduceIte]
 
 open Classical in
