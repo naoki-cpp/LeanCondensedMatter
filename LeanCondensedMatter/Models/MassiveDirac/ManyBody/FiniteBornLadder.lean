@@ -66,7 +66,8 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder
     let A := fun x E => (S x E).green .advanced
     let Z := fun x E => (↑((hunit x E).unit⁻¹) : Op →L[ℂ] Op) Y
     let bound := fun x E => ‖f' E‖ *
-      D.twoGreenTraceResidualBound E (Γ x) E (-(Γ x)) X Y (R x E) (Z x E) (A x E)
+      (((Module.finrank ℂ Spinor : ℝ) * ‖X‖) *
+        D.twoGreenInsertionResidualBound E (Γ x) E (-(Γ x)) Y (R x E) (Z x E) (A x E))
     let correction := fun x => D.retardedAdvancedCorrection (Γ x) X Y a d f'
       (fun E => twoGreenVertexTraceKernel X (R x E) (Z x E) (A x E))
     let bastin := fun x => D.average (fun s => regularizedTracedBastinEnergyIntegral

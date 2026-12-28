@@ -119,7 +119,8 @@ def retardedAdvancedCorrection (Γ : ℝ) (X Y : H →L[ℂ] H)
 theorem norm_retardedAdvancedCorrection_le (Γ : ℝ) (hΓ : Γ ≠ 0)
     (X Y : H →L[ℂ] H) (a d : ℝ) (had : a ≤ d) (f' : ℝ → ℂ)
     (R Z A : ℝ → H →L[ℂ] H) :
-    let bound := fun E => ‖f' E‖ * D.twoGreenTraceResidualBound E Γ E (-Γ) X Y (R E) (Z E) (A E)
+    let bound := fun E => ‖f' E‖ * (((Module.finrank ℂ H : ℝ) * ‖X‖) *
+      D.twoGreenInsertionResidualBound E Γ E (-Γ) Y (R E) (Z E) (A E))
     IntervalIntegrable bound volume a d →
       ‖D.retardedAdvancedCorrection Γ X Y a d f'
         (fun E => twoGreenVertexTraceKernel X (R E) (Z E) (A E))‖ ≤ ∫ E in a..d, bound E := by
