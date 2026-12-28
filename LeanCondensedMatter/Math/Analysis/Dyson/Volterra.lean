@@ -219,11 +219,106 @@ theorem eqOn_evolution_of_volterra_of_continuousOn {V U : ℝ → A}
   intro t ht
   exact evolution_eq_one_sub_integral_of_continuousOn hOne hV ht lam
 
+/-- Reversing time reverses the generator sign and the integration limits. -/
+theorem evolution_reflect (V : ℝ → A) (lam : ℂ) (t : ℝ) :
+    evolution (fun r => -V (-r)) lam t = evolution V lam (-t) := by
+  have hc (n : ℕ) (u : ℝ) : coeff (fun r => -V (-r)) n u = coeff V n (-u) := by
+    induction n generalizing u with
+    | zero => rfl
+    | succ n ih =>
+      rw [coeff_succ, coeff_succ]
+      simp only [ih, neg_mul, intervalIntegral.integral_neg, neg_neg]
+      have h := intervalIntegral.integral_comp_neg (a := 0) (b := u)
+        (fun r => V r * coeff V n r)
+      rw [neg_zero] at h
+      rw [h, intervalIntegral.integral_symm]
+  simp only [evolution, hc]
+
+/-- For continuous generators the series solves the ODE on the entire real line. -/
+theorem hasDerivAt_evolution {V : ℝ → A} (hOne : ‖(1 : A)‖ ≤ 1)
+    (hV : Continuous V) (lam : ℂ) (t : ℝ) :
+    HasDerivAt (evolution V lam) (-(lam • (V t * evolution V lam t))) t := by
+  let W (u : ℝ) := -V (-u)
+  have hw : Continuous W := (hV.comp continuous_neg).neg
+  have hc : Continuous (evolution V lam) := by
+    apply continuous_iff_continuousAt.2
+    intro x
+    let b := |x| + 1
+    have hp := continuousOn_evolution (β := b) hOne hV.continuousOn lam
+    have hm : ContinuousOn (evolution V lam) (Icc (-b) 0) := by
+      have h := (continuousOn_evolution (β := b) hOne hw.continuousOn lam).comp
+        continuous_neg.continuousOn (show MapsTo (fun y : ℝ => -y) (Icc (-b) 0) (Icc 0 b) from
+          fun y hy => ⟨neg_nonneg.mpr hy.2, by simpa using neg_le_neg hy.1⟩)
+      simpa only [Function.comp_def, W, evolution_reflect, neg_neg] using h
+    have h := hm.union hp isClosed_Icc isClosed_Icc
+    apply h.continuousAt
+    have hx : -b < x ∧ x < b := abs_lt.mp (lt_add_one |x|)
+    filter_upwards [Ioo_mem_nhds hx.1 hx.2] with u hu
+    exact (le_total u 0).imp (fun h => ⟨hu.1.le, h⟩) (fun h => ⟨h, hu.2.le⟩)
+  have he (u : ℝ) : evolution V lam u =
+      1 - lam • ∫ r in (0 : ℝ)..u, V r * evolution V lam r := by
+    rcases le_total 0 u with hu | hu
+    · exact evolution_eq_one_sub_integral_of_continuousOn hOne hV.continuousOn ⟨hu, le_rfl⟩ lam
+    have h := evolution_eq_one_sub_integral_of_continuousOn hOne hw.continuousOn
+      (show -u ∈ Icc (0 : ℝ) (-u) from ⟨neg_nonneg.mpr hu, le_rfl⟩) lam
+    have hi := intervalIntegral.integral_comp_neg (a := 0) (b := -u)
+      (fun r => V r * evolution V lam r)
+    rw [neg_zero, neg_neg] at hi
+    rw [intervalIntegral.integral_symm]
+    simpa only [W, evolution_reflect, neg_neg, neg_mul, intervalIntegral.integral_neg, hi] using h
+  have hd := (((hV.mul hc).integral_hasStrictDerivAt 0 t).hasDerivAt.const_smul lam).const_sub (1 : A)
+  exact hd.congr_of_eventuallyEq (Eventually.of_forall he)
+
+/-- Propagation from s to t. The generator is -λ V, with chronological multiplication. -/
+def propagator (V : ℝ → A) (lam : ℂ) (s t : ℝ) : A :=
+  evolution (fun r => V (s + r)) lam (t - s)
+
+@[simp] theorem propagator_self (V : ℝ → A) (lam : ℂ) (s : ℝ) :
+    propagator V lam s s = 1 := by simp [propagator]
+
+@[simp] theorem propagator_zero (V : ℝ → A) (lam : ℂ) :
+    propagator V lam 0 = evolution V lam := by funext t; simp [propagator]
+
+variable {V : ℝ → A}
+
+/-- The propagator solves the initial value problem in its final time. -/
+theorem hasDerivAt_propagator (hOne : ‖(1 : A)‖ ≤ 1) (hV : Continuous V)
+    (lam : ℂ) (s t : ℝ) :
+    HasDerivAt (propagator V lam s) (-(lam • (V t * propagator V lam s t))) t := by
+  have hc : Continuous (fun r : ℝ => V (s + r)) := hV.comp (continuous_const.add continuous_id)
+  have hd := hasDerivAt_evolution hOne hc lam (t - s)
+  simpa only [propagator, Function.comp_def, show s + (t - s) = t by abel, one_smul] using
+    HasDerivAt.scomp t hd ((hasDerivAt_id' t).sub_const s)
+
+/-- Uniqueness for a general initial observable or state in the algebra. -/
+theorem eq_propagator_mul (hOne : ‖(1 : A)‖ ≤ 1) (hV : Continuous V)
+    (lam : ℂ) {X : ℝ → A} (hX : ∀ t, HasDerivAt X (-(lam • (V t * X t))) t)
+    (s t : ℝ) : X t = propagator V lam s t * X s := by
+  let G (u : ℝ) := ContinuousLinearMap.mul ℝ A (-(lam • V u))
+  have hg : Continuous G :=
+    (ContinuousLinearMap.mul ℝ A).continuous.comp (continuous_const.smul hV).neg
+  have hx (u : ℝ) : HasDerivAt X (G u (X u)) u := by
+    change HasDerivAt X ((-(lam • V u)) * X u) u
+    rw [neg_mul, smul_mul_assoc]
+    exact hX u
+  let Y (u : ℝ) := propagator V lam s u * X s
+  have hy (u : ℝ) : HasDerivAt Y (G u (Y u)) u := by
+    change HasDerivAt Y ((-(lam • V u)) * (propagator V lam s u * X s)) u
+    apply ((hasDerivAt_propagator hOne hV lam s u).mul_const (X s)).congr_deriv
+    simp only [mul_assoc, neg_mul, smul_mul_assoc]
+  exact congrFun (NormedSpace.eq_of_hasDerivAt_linear hg hx hy (s := s) (by simp [Y])) t
+
+/-- Composition holds for all three times, including reversed intervals. -/
+theorem propagator_mul (hOne : ‖(1 : A)‖ ≤ 1) (hV : Continuous V)
+    (lam : ℂ) (r s t : ℝ) :
+    propagator V lam s t * propagator V lam r s = propagator V lam r t :=
+  (eq_propagator_mul hOne hV lam (hasDerivAt_propagator hOne hV lam r) s t).symm
+
 open NormedSpace in
 /-- The interaction picture generated by any bounded free generator. No eigenbasis,
 self-adjointness or commutation between the free and interacting parts is required. -/
 theorem evolution_expConj (hOne : ‖(1 : A)‖ ≤ 1) (K V : A)
-    {τ : ℝ} (hτ : 0 ≤ τ) (lam : ℂ) :
+    (τ : ℝ) (lam : ℂ) :
     evolution (expConj K V) lam τ = exp (τ • K) * exp (τ • (-(K + lam • V))) := by
   let U (t : ℝ) := exp (t • K) * exp (t • (-(K + lam • V)))
   have hd (t : ℝ) : HasDerivAt U (-(lam • (expConj K V t * U t))) t := by
@@ -240,11 +335,7 @@ theorem evolution_expConj (hOne : ‖(1 : A)‖ ≤ 1) (K V : A)
       (hasDerivAt_exp_smul_const' (-(K + lam • V)) t)).congr_deriv (by noncomm_ring)
   have hc : Continuous (expConj K V) :=
     continuous_iff_continuousAt.2 fun t => (hasDerivAt_expConj K V t).continuousAt
-  have he := eqOn_evolution_of_volterra_of_continuousOn (β := τ) (U := U)
-    hOne hc.continuousOn lam
-    (continuous_iff_continuousAt.2 fun t => (hd t).continuousAt).continuousOn
-    (fun t _ => eq_one_sub_integral_of_hasDerivAt hc lam (by simp [U]) hd t)
-  exact (he ⟨hτ, le_rfl⟩).symm
+  simpa [U] using (eq_propagator_mul hOne hc lam hd 0 τ).symm
 
 end
 end Dyson

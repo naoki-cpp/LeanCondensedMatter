@@ -54,7 +54,7 @@ theorem continuousInteractionPicture_eq_expConj (energy : Config → ℝ)
 of the free and interacting operator exponentials. -/
 theorem dysonEvolution_eq_ordered_exp (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    {τ : ℝ} (hτ : 0 ≤ τ) (lam : ℂ) :
+    (τ : ℝ) (lam : ℂ) :
     Dyson.evolution (continuousInteractionPicture energy V) lam τ =
       NormedSpace.exp (τ • continuousDiagonalHamiltonian energy) *
         NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam)) := by
@@ -62,18 +62,18 @@ theorem dysonEvolution_eq_ordered_exp (energy : Config → ℝ)
       NormedSpace.expConj (continuousDiagonalHamiltonian energy)
         (finiteContinuousOperatorAlgEquiv V) from
     funext (continuousInteractionPicture_eq_expConj energy V)]
-  exact Dyson.evolution_expConj ContinuousLinearMap.norm_id_le _ _ hτ lam
+  exact Dyson.evolution_expConj ContinuousLinearMap.norm_id_le _ _ τ lam
 
 /-- At the thermal endpoint, left multiplication by the inverse free evolution leaves the
 interacting Gibbs exponential. -/
 theorem continuousDiagonalEvolution_neg_mul_dysonEvolution_eq_exp
     (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    {β : ℝ} (hβ : 0 ≤ β) (lam : ℂ) :
+    (β : ℝ) (lam : ℂ) :
     continuousDiagonalEvolution energy (-β) *
         Dyson.evolution (continuousInteractionPicture energy V) lam β =
       NormedSpace.exp ((-β) • continuousInteractingHamiltonian energy V lam) := by
-  rw [dysonEvolution_eq_ordered_exp energy V hβ lam]
+  rw [dysonEvolution_eq_ordered_exp energy V β lam]
   rw [← continuousDiagonalEvolution_eq_exp energy β]
   rw [← mul_assoc, continuousDiagonalEvolution_neg_comp, one_mul]
   congr 1
@@ -98,7 +98,7 @@ theorem hasSum_dysonPropagatorCoeff (energy : Config → ℝ)
     (V := continuousInteractionPicture energy V) ContinuousLinearMap.norm_id_le
     (continuous_continuousInteractionPicture energy V).continuousOn lam
     ⟨ht, le_rfl⟩).mul_left (continuousDiagonalEvolution energy (-t))
-  rw [continuousDiagonalEvolution_neg_mul_dysonEvolution_eq_exp energy V ht lam] at hs
+  rw [continuousDiagonalEvolution_neg_mul_dysonEvolution_eq_exp energy V t lam] at hs
   simpa only [dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff,
     mul_smul_comm] using hs
 
