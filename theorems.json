@@ -10303,7 +10303,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {k : ℕ} (size : Fin (k + 1) → ℕ)\n  (outer : Combinatorics.SlotShuffle (size 0) (Combinatorics.FamilySlotShuffle.tailTotal size))\n  (tail : Combinatorics.FamilySlotShuffle (Combinatorics.FamilySlotShuffle.tailSize size)) (i : Fin k)\n  (j : Fin (size i.succ)),\n  (Combinatorics.FamilySlotShuffle.cons size outer tail).slotEquiv ⟨i.succ, j⟩ =\n    (finCongr ⋯) (outer.sumEquiv (Sum.inr (tail.slotEquiv ⟨i, j⟩)))",
+    "statement": "∀ {k : ℕ} (size : Fin (k + 1) → ℕ) (outer : Combinatorics.SlotShuffle (size 0) (∑ i, size i.succ))\n  (tail : Combinatorics.FamilySlotShuffle (Fin.tail size)) (i : Fin k) (j : Fin (size i.succ)),\n  (Combinatorics.FamilySlotShuffle.cons size outer tail).slotEquiv ⟨i.succ, j⟩ =\n    (finCongr ⋯) (outer.sumEquiv (Sum.inr (tail.slotEquiv ⟨i, j⟩)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10349,7 +10349,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {k : ℕ} (size : Fin (k + 1) → ℕ)\n  (outer : Combinatorics.SlotShuffle (size 0) (Combinatorics.FamilySlotShuffle.tailTotal size))\n  (tail : Combinatorics.FamilySlotShuffle (Combinatorics.FamilySlotShuffle.tailSize size)) (j : Fin (size 0)),\n  (Combinatorics.FamilySlotShuffle.cons size outer tail).slotEquiv ⟨0, j⟩ = (finCongr ⋯) (outer.sumEquiv (Sum.inl j))",
+    "statement": "∀ {k : ℕ} (size : Fin (k + 1) → ℕ) (outer : Combinatorics.SlotShuffle (size 0) (∑ i, size i.succ))\n  (tail : Combinatorics.FamilySlotShuffle (Fin.tail size)) (j : Fin (size 0)),\n  (Combinatorics.FamilySlotShuffle.cons size outer tail).slotEquiv ⟨0, j⟩ = (finCongr ⋯) (outer.sumEquiv (Sum.inl j))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10395,7 +10395,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {k : ℕ} (size : Fin (k + 1) → ℕ)\n  (outer : Combinatorics.SlotShuffle (size 0) (Combinatorics.FamilySlotShuffle.tailTotal size))\n  (tail : Combinatorics.FamilySlotShuffle (Combinatorics.FamilySlotShuffle.tailSize size)) (β : ℝ)\n  (localIntegrand : (i : Fin (k + 1)) → (Fin (size i) → ℝ) → ℂ),\n  intervalIntegral.orderedSimplexIntegral (∑ i, size i) β\n      (Combinatorics.FamilySlotShuffleTo.ambientIntegrand (Combinatorics.FamilySlotShuffle.cons size outer tail)\n        localIntegrand) =\n    intervalIntegral.orderedSimplexIntegral (size 0 + Combinatorics.FamilySlotShuffle.tailTotal size) β\n      (outer.integrand (localIntegrand 0)\n        (Combinatorics.FamilySlotShuffleTo.ambientIntegrand tail fun i => localIntegrand i.succ))",
+    "statement": "∀ {k : ℕ} (size : Fin (k + 1) → ℕ) (outer : Combinatorics.SlotShuffle (size 0) (∑ i, size i.succ))\n  (tail : Combinatorics.FamilySlotShuffle (Fin.tail size)) (β : ℝ)\n  (localIntegrand : (i : Fin (k + 1)) → (Fin (size i) → ℝ) → ℂ),\n  intervalIntegral.orderedSimplexIntegral (∑ i, size i) β\n      (Combinatorics.FamilySlotShuffleTo.ambientIntegrand (Combinatorics.FamilySlotShuffle.cons size outer tail)\n        localIntegrand) =\n    intervalIntegral.orderedSimplexIntegral (size 0 + ∑ i, size i.succ) β\n      (outer.integrand (localIntegrand 0)\n        (Combinatorics.FamilySlotShuffleTo.ambientIntegrand tail fun i => localIntegrand i.succ))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -286874,7 +286874,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {k : ℕ} {size : Fin (k + 1) → ℕ} (shuffle : Combinatorics.FamilySlotShuffle size),\n  (Combinatorics.FamilySlotShuffle.tailSlots✝ shuffle).card = Combinatorics.FamilySlotShuffle.tailTotal size",
+    "statement": "∀ {k : ℕ} {size : Fin (k + 1) → ℕ} (shuffle : Combinatorics.FamilySlotShuffle size),\n  (Combinatorics.FamilySlotShuffle.tailSlots✝ shuffle).card = ∑ i, size i.succ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
