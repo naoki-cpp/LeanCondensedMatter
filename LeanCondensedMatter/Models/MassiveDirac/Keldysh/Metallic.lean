@@ -99,10 +99,10 @@ local notation "toOp" => (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
 the two disk integrals. The cutoff can vary here without changing the
 self-energy functions. -/
 def upperSource (D : OnodaField) (μ : ℝ) : ℂ :=
-  (toOp.symm (D.moment (D.surface 0 μ 0))) 0 1
+  ((toOp).symm (D.moment (D.surface 0 μ 0))) 0 1
 
 def upperPair (D : OnodaField) (μ : ℝ) : ℂ :=
-  (toOp.symm (D.moment (D.pair μ raising))) 0 1
+  ((toOp).symm (D.moment (D.pair μ raising))) 0 1
 
 /-- Scaled measured upper trace before multiplication by the source. -/
 def upperTrace (D : OnodaField) (μ : ℝ) : ℂ :=
@@ -123,6 +123,24 @@ private theorem projected_upper (D : OnodaField) (a μ : ℝ) :
   rw [mul_left_comm (D.upperSource μ)]
   exact congrArg (fun z : ℂ => (D.density : ℂ) * z) h
 
+/-- The actual upper entries determine all four circular coefficients. -/
+theorem canonical_moments (D : OnodaField) (μ : ℝ) (sol : D.SolvesAt μ)
+    (hf : ∀ j, DiskIntegrable D.cutoff (D.surface j μ 0))
+    (hg : DiskIntegrable D.cutoff (D.pair μ raising)) :
+    let b := D.upperSource μ
+    let k := D.upperPair μ
+    ∀ j, D.CircularMoments j μ (![b, -Complex.I * b] j)
+      (-star (![b, -Complex.I * b] j)) k (star k) := by
+  obtain ⟨b, k, h⟩ := D.exists_circularMoments μ sol hf hg
+  have hb : D.upperSource μ = b := by
+    rw [upperSource, (h 0).source]
+    simp [raising, lowering]
+  have he : D.upperPair μ = k := by
+    rw [upperPair, (h 0).upper]
+    simp [raising]
+  rw [hb, he]
+  exact h
+
 /-- The projection agrees with the physical tensor for an in-plane
 solution of the two field equations. -/
 theorem projected_eq_sheet (D : OnodaField) (a μ : ℝ) (sol : D.SolvesAt μ)
@@ -137,21 +155,15 @@ theorem projected_eq_sheet (D : OnodaField) (a μ : ℝ) (sol : D.SolvesAt μ)
     (D.projected a μ).total r =
       D.sheet r (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
         D.response.sigmaII i j a μ D.hbar D.cutoff) := by
-  obtain ⟨b, k, h⟩ := D.exists_circularMoments μ sol hf hg
-  have hb : D.upperSource μ = b := by
-    rw [upperSource, (h 0).source]
-    simp [raising, lowering]
-  have he : D.upperPair μ = k := by
-    rw [upperPair, (h 0).upper]
-    simp [raising]
-  rw [he] at hk
+  let k := D.upperPair μ
+  have h := D.canonical_moments μ sol hf hg
   have hl : 1 - star (D.weight μ) * star k ≠ 0 := by
     have hd : star (1 - D.weight μ * k) = 1 - star (D.weight μ) * star k := by
       rw [star_sub, star_one, star_mul, mul_comm]
     rw [← hd]
     exact star_ne_zero.mpr hk
   have hv := fun j => (h j).surfaceSelfEnergy_eq (hr j) hn hk hl (hu j)
-  simp only [projected, hb, he]
+  unfold projected
   exact (D.sheet_eq_total r a μ sol hq _ _ _ _ h hk hv hf' hg').symm
 
 private theorem tendsto_disk {D : ℝ → OnodaField} {ρ : ℝ → ℝ → ℝ}
@@ -330,6 +342,102 @@ theorem single_circle_transport {a b L B : ℝ} {t u : ℂ}
   · dsimp only [z, dressed]
     rw [star_div₀, hs, star_mul]
     simp [w, mul_comm]
+
+private theorem amplitude_im {u : ℝ} {g : ℂ} (hu : u ≠ 0)
+    (hd : 1 - (u : ℂ) * g ≠ 0) :
+    let t := (u : ℂ) / (1 - u * g)
+    t.im = g.im * Complex.normSq t := by
+  intro t
+  have he : t * (1 - u * g) = u := div_mul_cancel₀ _ hd
+  have hre := congrArg Complex.re he
+  have him := congrArg Complex.im he
+  simp only [Complex.mul_re, Complex.mul_im, Complex.sub_re, Complex.sub_im,
+    Complex.ofReal_re, Complex.ofReal_im, Complex.one_re, Complex.one_im] at hre him
+  rw [Complex.normSq_apply]
+  apply mul_left_cancel₀ hu
+  linear_combination t.re * him - t.im * hre
+
+/-- For the metallic slice the two local spectral densities are the
+projector weights times the same density of states N. The half-width
+per impurity is the imaginary part of the projected retarded T matrix
+with reversed sign. These two inputs imply the optical identity. -/
+theorem optical_identity {ν N p q u : ℝ} {g₀ g₁ : ℂ} (hu : u ≠ 0) (hN : 0 < N)
+    (d₀ : 1 - (u : ℂ) * g₀ ≠ 0) (d₁ : 1 - (u : ℂ) * g₁ ≠ 0)
+    (hi₀ : g₀.im = -Real.pi * N * p) (hi₁ : g₁.im = -Real.pi * N * q)
+    (hwidth : ν * -(p * ((u : ℂ) / (1 - u * g₀)).im +
+        q * ((u : ℂ) / (1 - u * g₁)).im) = N) :
+    let t := (u : ℂ) / (1 - u * g₀)
+    let v := (u : ℂ) / (1 - u * g₁)
+    Real.pi * ν * (p ^ 2 * Complex.normSq t + q ^ 2 * Complex.normSq v) = 1 := by
+  rw [amplitude_im hu d₀, amplitude_im hu d₁, hi₀, hi₁] at hwidth
+  dsimp only
+  apply mul_left_cancel₀ hN.ne'
+  linear_combination hwidth
+
+/-- Ordered clean-limit Hall angle for a regular retarded family. The
+two loop limits are taken on the positive-density boundary at fixed u.
+S is determined by the transport rate, and the leading Hall coefficient
+is odd under the exchange of retarded and advanced scattering amplitudes
+at fixed propagators. -/
+theorem tendsto_single_circle {D : ℝ → ℝ → OnodaField} {a μ u ν N p q s i j : ℝ}
+    {ρ : ℝ → ℝ → ℝ} {g₀ g₁ : ℂ}
+    (hr : RegularCircle (fun n => D n 0) a μ ν p q s i j ρ)
+    (hν : 0 < ν) (hij : 0 < i * j) (hu : u ≠ 0) (hN : 0 < N)
+    (hsol : ∀ᶠ n in 𝓝[>] (0 : ℝ), (D n 0).SolvesAt μ ∧
+      (D n 0).density = n ∧ (D n 0).strength = u)
+    (h₀ : Tendsto (fun n => (D n 0).loop .retarded μ 0 0) (𝓝[>] 0) (𝓝 g₀))
+    (h₁ : Tendsto (fun n => (D n 0).loop .retarded μ 1 1) (𝓝[>] 0) (𝓝 g₁))
+    (d₀ : 1 - (u : ℂ) * g₀ ≠ 0) (d₁ : 1 - (u : ℂ) * g₁ ≠ 0)
+    (hi₀ : g₀.im = -Real.pi * N * p) (hi₁ : g₁.im = -Real.pi * N * q)
+    (hwidth : ν * -(p * ((u : ℂ) / (1 - u * g₀)).im +
+        q * ((u : ℂ) / (1 - u * g₁)).im) = N)
+    (hη : ∀ᶠ n in 𝓝[>] (0 : ℝ), Moments.Limits
+      (fun η => (D n η).projected a μ) (𝓝[>] 0) ((D n 0).projected a μ)) :
+    let w := ((u : ℂ) / (1 - u * g₀)) * star ((u : ℂ) / (1 - u * g₁))
+    let K := Real.pi * ν * p * q
+    let M := fun n η => (D n η).projected a μ
+    let dc := fun r => (fun n => ((M n 0).total r).re) / (id : ℝ → ℝ)
+    let t := fun n r η => ((M n η).total r).re
+    2 * (K * w.re) ≤ 1 ∧
+    (∀ᶠ n in 𝓝[>] (0 : ℝ), 0 < dc 0 n ∧ (∀ᶠ η in 𝓝[>] 0, 0 < t n 0 η) ∧
+      Tendsto (t n 1 / t n 0) (𝓝[>] 0) (𝓝 ((dc 1 / dc 0) n))) ∧
+    ∃ S : ℝ, (1 - K * w.re) * S = K * w.im ∧
+      Tendsto (dc 1 / dc 0) (𝓝[>] 0) (𝓝 S) ∧
+      Tendsto (fun n => ((M n 0).total 1).re +
+        (({M n 0 with w := star (M n 0).w} : Moments).total 1).re) (𝓝[>] 0) (𝓝 0) := by
+  intro w K M dc t
+  let B := 2 * (Real.pi * ν) * i * j
+  let C := B * K / 2
+  let z := dressed w C K
+  have hL := mul_pos Real.pi_pos hν
+  have hB : 0 < B := by
+    unfold B
+    rw [mul_assoc _ i j]
+    exact mul_pos (by positivity) hij
+  have hopt := optical_identity hu hN d₀ d₁ hi₀ hi₁ hwidth
+  obtain ⟨hgap, hk, hk', hpos, he, hstar⟩ := single_circle_transport hL hB hopt
+  have hw := tendsto_weight hsol h₀ h₁ d₀ d₁
+  have hp := hr.limits hw
+  obtain ⟨hinner, houter⟩ := Moments.tendsto_dilution hη hp hk hpos
+  have hd : B + 2 * z.re ≠ 0 := hpos.ne'
+  refine ⟨hgap, hinner, 2 * z.im / (B + 2 * z.re), ?_, houter, ?_⟩
+  · rw [← mul_div_assoc, div_eq_iff hd]
+    exact he
+  · have hs : Moments.Limits (fun n => {M n 0 with w := star (M n 0).w}) (𝓝[>] 0)
+        ⟨star w, K, C, ![B, 0], 0⟩ :=
+      ⟨hw.star, hp.pair, hp.trace, hp.source, hp.occupied⟩
+    have ha := (Complex.continuous_re.tendsto _).comp (hp.tendsto_total hk 1)
+    have hb := (Complex.continuous_re.tendsto _).comp (hs.tendsto_total hk' 1)
+    have hz : dressed (star w) C K = star z := hstar
+    have hsum : ((⟨w, K, C, ![B, 0], 0⟩ : Moments).total 1).re +
+        ((⟨star w, K, C, ![B, 0], 0⟩ : Moments).total 1).re = 0 := by
+      simp only [Moments.total, hz]
+      simp [z, Complex.star_def]
+    have hlim : Tendsto (fun n => ((M n 0).total 1).re +
+        (({M n 0 with w := star (M n 0).w} : Moments).total 1).re) (𝓝[>] 0)
+        (𝓝 (((⟨w, K, C, ![B, 0], 0⟩ : Moments).total 1).re +
+        ((⟨star w, K, C, ![B, 0], 0⟩ : Moments).total 1).re)) := ha.add hb
+    rwa [hsum] at hlim
 
 end
 end QuantumTheory.Models.MassiveDirac.Keldysh.OnodaField

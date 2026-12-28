@@ -158,6 +158,18 @@ theorem forceMatrixBerryCurvature_eq_dirac (b : TwoBand) (px py : ℝ) :
 def resonanceEnergy : ℝ :=
   s.halfGap - RashbaExchange.lowerBandMinimum s.toRashba
 
+/-- With the paper's zero of energy at the band minimum, the open
+resonance interval is exactly the single-circle regime at the crossing.
+The endpoints have a state at zero momentum and are excluded. -/
+theorem mem_resonance_iff (μ : ℝ) :
+    μ - RashbaExchange.lowerBandMinimum s.toRashba ∈
+      Set.Ioo (s.resonanceEnergy - 2 * s.halfGap) s.resonanceEnergy ↔
+    |μ| < |s.toRashba.exchangeSplitting| := by
+  have hgap : |s.toRashba.exchangeSplitting| = s.halfGap := by
+    simp [toRashba, abs_of_pos s.halfGap_pos]
+  rw [hgap, Set.mem_Ioo, resonanceEnergy, abs_lt]
+  constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
+
 /-- The two exact resonance energies depend on whether the lower minimum is at the
 crossing momentum or at finite radius. The equality case uses the first branch. -/
 theorem resonanceEnergy_eq :
