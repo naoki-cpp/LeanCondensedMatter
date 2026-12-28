@@ -61,7 +61,8 @@ Green generators is the physical, first-free K0 Fourier resolvent
 difference. The interval integral is finite and its subtraction uses
 proved continuity (rather than an improper-integral manipulation). -/
 private theorem gaussianCrossed_GreenGenerator_sub_eq_K0_integral
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
@@ -94,7 +95,8 @@ current integral to the physical scalar Green difference, assuming
 the pointwise kernel is a fixed spectral coefficient times the
 R/A single-resolvent difference. -/
 private theorem gaussianCrossed_K0_current_gap_eq_Green_difference
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax)
     (coeff : ℂ) (kernel : ℝ → ℂ)
@@ -135,7 +137,8 @@ private theorem gaussianCrossed_K0_current_gap_eq_Green_difference
 the off-diagonal K0 term is the Green R/A difference, with the
 energy-mass antisymmetric coefficient and correct Pauli phase. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Green_difference
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let eR := finiteCutoffContinuumBornEffectiveEnergy
@@ -182,7 +185,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Gr
 has the *same* sign as the RA transverse rung with source x. The single disorder-line
 factor is on the left; there is no division by `W` and no second angular measure. -/
 theorem disorder_mul_gaussianCrossed_transverseCurrent_origin
-    (v m E η W hbar pMax : ℝ) (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ pMax) :
+    (v m E η W hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax : ℝ) (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ pMax) :
     (W : ℂ) * finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
         .x 1 v m E η W hbar pMax 0 =
       finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W hbar pMax *
@@ -218,7 +222,7 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let J := fun η W : ℝ => finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
-      1 v m E η W hbar pMax 0
+      (_hbar_ne := ⟨hh⟩) 1 v m E η W hbar pMax 0
     let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
     let B : ℂ := ((Real.pi * fullAngleMomentumMeasurePrefactor hbar * E * m /
       (v ^ 2 * (E ^ 2 + m ^ 2)) : ℝ) : ℂ)
@@ -226,6 +230,7 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
       InternalSpace.pauliVectorCoefficient (-(J η W).transpose - J η W) .x) l (nhds (δ W))) ∧
       Tendsto δ l (nhds (-2 * (1 - κ)⁻¹ * B)) ∧
       Tendsto (fun W : ℝ => (W : ℂ) * δ W) l (nhds 0) := by
+  letI : NeZero hbar := ⟨hh⟩
   intro l J κ B
   let R := fun η W : ℝ => finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar pMax
   let Rb := fun W : ℝ => finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
@@ -304,7 +309,8 @@ part of the full current is an *exact* Green-generator difference.
 The traceless diagonal K2 harmonic is independent and is not silently
 dropped as an assumed vanishing residual. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_difference
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let eR := finiteCutoffContinuumBornEffectiveEnergy
@@ -376,17 +382,18 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
     let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
       v m probeEnergy broadening disorderStrength hbar pMax
     let jxx := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-      .x 0 v m probeEnergy broadening disorderStrength hbar pMax radius
+      (_hbar_ne := ⟨hhbar⟩) .x 0 v m probeEnergy broadening disorderStrength hbar pMax radius
     let jyy := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-      .y 1 v m probeEnergy broadening disorderStrength hbar pMax radius
+      (_hbar_ne := ⟨hhbar⟩) .y 1 v m probeEnergy broadening disorderStrength hbar pMax radius
     let FR := fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-      .retarded v m probeEnergy broadening disorderStrength hbar pMax r
+      (_hbar_ne := ⟨hhbar⟩) .retarded v m probeEnergy broadening disorderStrength hbar pMax r
     let FA := fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-      .advanced v m probeEnergy broadening disorderStrength hbar pMax r
+      (_hbar_ne := ⟨hhbar⟩) .advanced v m probeEnergy broadening disorderStrength hbar pMax r
     (radius : ℂ) * gap * (jxx - jyy) =
       -2 * (v : ℂ) ^ 2 * factor * (hbar : ℂ) ^ 2 *
         ((radius : ℂ) * (deriv (deriv FR) radius - deriv (deriv FA) radius) -
           (deriv FR radius - deriv FA radius)) := by
+  letI : NeZero hbar := ⟨hhbar⟩
   dsimp only
   let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
   let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
@@ -495,7 +502,8 @@ effective center and width retain the actual cutoff-dependent Born-Dyson
 self energy. This is the form needed before any on-shell concentration
 argument; it does not silently take a regulator/disorder limit. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     let D0 := finiteCutoffContinuumBornDysonDenominator
@@ -542,7 +550,7 @@ including the ordered broadening/disorder trajectory. Only their
 explicitly stated width convergence and spectral separation are used. -/
 theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero
     {ι : Type*} {l : Filter ι}
-    (v m probeEnergy hbar pMax radius a b δ : ℝ)
+    (v m probeEnergy hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius a b δ : ℝ)
     (broadening disorderStrength : ι → ℝ)
     (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ pMax)
     (hδ : 0 < δ)
@@ -591,7 +599,7 @@ The needed finite-ladder limit is stated explicitly rather than silently
 inferred from the spectral width limit. -/
 theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_dressedCurrent_zero
     {ι : Type*} {l : Filter ι}
-    (v m probeEnergy hbar pMax radius a b δ : ℝ)
+    (v m probeEnergy hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius a b δ : ℝ)
     (broadening disorderStrength : ι → ℝ) (factorLimit : ℂ)
     (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ pMax)
     (hδ : 0 < δ)
@@ -660,7 +668,8 @@ declared reference kernel, whose eventual on-shell limit must be proved.
 
 No clean-spectrum replacement or order interchange is made. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_width_eq_energyShell
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hv : v ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax)
     (hwidth : (finiteCutoffContinuumBornDysonDenominator

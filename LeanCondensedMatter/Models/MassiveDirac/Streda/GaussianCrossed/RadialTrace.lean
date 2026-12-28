@@ -35,7 +35,8 @@ open PolarRadialKernels
 current blocks. Negative real-space arguments are represented by negative scalar radii. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceKernel
     (diagram : GaussianCrossedDiagram)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ) : ℂ :=
   gaussianCrossedTraceKernel diagram
     (fun ρ =>
       finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
@@ -51,7 +52,7 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceKernel
 /-- The first-cosine Fourier moment equals a K0-K2 moment multiplied by
 `i * (radius / hbar) / 2`. The identity requires no nonzero-radius hypothesis. -/
 private theorem gaussianCrossedRadialFirstHarmonicIntegral_eq_difference
-    (hbar pMax radius : ℝ) (f : ℝ → ℂ) :
+    (hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ) (f : ℝ → ℂ) :
     (∫ p in (0 : ℝ)..pMax,
       (p : ℂ) *
         (polarFourierAngularKernel 1 (p * radius / hbar) * f p)) =
@@ -69,7 +70,8 @@ coefficient is a K0-K2 momentum moment times the first-harmonic Fourier factor.
 The identity holds at finite cutoff and broadening with the physical momentum measure. -/
 theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_negRadius_eq_k0_sub_k2
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let first := Complex.I * ((((-radius) / hbar : ℝ) : ℂ)) / 2
@@ -98,7 +100,8 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_negRadius_eq
 /-- The scalar-x Green minor in the X Hall trace is a K0-K2 momentum
 moment times the common first-harmonic Fourier factor at finite regulators. -/
 theorem finiteCutoffContinuumBornDysonRadialGreen_ra_scalar_x_minor_eq_k0_sub_k2
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let moment := fun side : SpectralSide =>
@@ -136,7 +139,8 @@ The identity uses the factor `i (radius / hbar) / 2` without imposing
 `hbar ≠ 0` or a nonzero-radius hypothesis. Each current block carries its
 physical momentum-measure prefactor. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_z_minor_eq_k0_sub_k2
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
@@ -197,7 +201,8 @@ The identity is pointwise in the real-space radius at finite regulators,
 with a physical Fourier momentum-measure prefactor in each Green block.
 The real-space radial integral is not evaluated. -/
 theorem finiteCutoffContinuumBornDysonRadialGreen_ra_xz_minor_eq_harmonic_moments
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let prefactor := (((momentumMeasurePrefactor hbar : ℝ) : ℂ))
@@ -251,7 +256,8 @@ theorem finiteCutoffContinuumBornDysonRadialGreen_ra_xz_minor_eq_harmonic_moment
 the trace of the radial Green and current blocks. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_radialAxis_eq
     (diagram : GaussianCrossedDiagram)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) :
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ) :
     finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
         diagram v m probeEnergy broadening disorderStrength hbar pMax
         (polarPoint2D radius 0) =

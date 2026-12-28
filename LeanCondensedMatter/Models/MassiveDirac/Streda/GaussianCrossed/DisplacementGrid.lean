@@ -58,7 +58,7 @@ of an actual massive-Dirac Born-Dyson Green entry tends to its existing
 polar inverse-Fourier block. This limit does not identify the Cartesian
 grid with a chosen torus grid or change the disorder or external regulator. -/
 theorem tendsto_massiveDiracGreenEntry_cutoffMomentumGrid
-    (side : SpectralSide) (v m μ η g hbar pMax : ℝ)
+    (side : SpectralSide) (v m μ η g hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax : ℝ)
     (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax)
     (r : Fin 2 → ℝ) (i j : Fin 2) :
     Tendsto (fun n : ℕ => (momentumMeasurePrefactor hbar : ℂ) *
@@ -198,7 +198,7 @@ The dimensionless coordinate `q` runs over the integer mesh in the disk of radiu
 `rMax/(2πℏ)`, so the physical displacement is `(2πℏ) q`. Integer offsets are lifted to this window and
 evaluated periodically; this is not a sum over all distinct torus displacements. -/
 def finiteSiteMixedCrossedDisplacementSum (d : GaussianCrossedDiagram) (Vx Vy : Matrix2)
-    (v m μ η g ℏ P rMax : ℝ) (M n : ℕ) : ℂ :=
+    (v m μ η g ℏ P rMax : ℝ) (_hℏ : 0 < ℏ) (M n : ℕ) : ℂ :=
   let c : ℝ := 2 * Real.pi * ℏ
   let a : ℝ := c / ((M + 1 : ℕ) : ℝ)
   let G (s : SpectralSide) (p : Fin 2 → ℝ) :=
@@ -215,7 +215,7 @@ private theorem inner_finiteSiteMixedCrossedDisplacementSum
     (M : ℕ) (hM : 2 * P < ((M + 1 : ℕ) : ℝ)) :
     let c : ℝ := 2 * Real.pi * ℏ
     let a : ℝ := c / ((M + 1 : ℕ) : ℝ)
-    Tendsto (finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax M) atTop
+    Tendsto (finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax hℏ M) atTop
       (𝓝 (((g ^ 2 : ℝ) : ℂ) * (a : ℂ)^2 * ∑' q : cutoffMomentumGrid (rMax/c) (M+1),
         mixedBornDysonTrace d Vx Vy v m μ η g ℏ P (c • q.val))) := by
   classical
@@ -269,7 +269,7 @@ theorem tendsto_finiteSiteMixedCrossedDisplacementSum_iterated
       (fun axis => finiteCutoffContinuumBornDysonFourierVertex
         (if axis = 0 then .advanced else .retarded) (if axis = 0 then Vx else Vy) v m μ η g ℏ P)
     ∃ S : ℕ → ℂ, (∀ᶠ M in atTop,
-      Tendsto (finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax M)
+      Tendsto (finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax hℏ M)
         atTop (𝓝 (S M))) ∧
       Tendsto S atTop (𝓝 (((g ^ 2 : ℝ) : ℂ) * ∫ ρ in (0 : ℝ)..rMax, ∫ θ in (0 : ℝ)..(2 * Real.pi),
         (ρ : ℂ) * T (polarPoint2D ρ θ))) := by

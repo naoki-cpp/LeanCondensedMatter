@@ -222,6 +222,50 @@ private theorem weightedSqSumGap {x y c : ℝ} (h : |y| < x) (hc : 0 ≤ c) :
   have hx := (abs_nonneg y).trans_lt h
   positivity
 
+private theorem absLtNe {x y : ℝ} (h : |y| < x) : x ≠ 0 :=
+  ((abs_nonneg y).trans_lt h).ne'
+
+private theorem weightedSqSumLeft {x y c : ℝ} (hx : x ≠ 0) (hc : 0 ≤ c) :
+    x ^ 2 + c * y ^ 2 ≠ 0 := by
+  positivity
+
+private theorem complexSqSumLeft {x y : ℝ} (hx : x ≠ 0) :
+    (x : ℂ) ^ 2 + (y : ℂ) ^ 2 ≠ 0 := by
+  exact_mod_cast sqSumLeft (y := y) hx
+
+private theorem complexSqSumRight {x y : ℝ} (hy : y ≠ 0) :
+    (x : ℂ) ^ 2 + (y : ℂ) ^ 2 ≠ 0 := by
+  exact_mod_cast sqSumRight (x := x) hy
+
+private theorem complexWeightedSqSumLeft {x y : ℝ} (hx : x ≠ 0) :
+    (x : ℂ) ^ 2 + 3 * (y : ℂ) ^ 2 ≠ 0 := by
+  exact_mod_cast weightedSqSumLeft (y := y) (c := 3) hx (by norm_num)
+
+private theorem realAddComplexNe {d : ℝ} {z : ℂ} (hz : z.im ≠ 0) : (d : ℂ) + z ≠ 0 := by
+  intro he
+  apply hz
+  simpa using congrArg Complex.im he
+
+private theorem realAddImagNe {d a b : ℝ} (hd : d ≠ 0) :
+    (d : ℂ) + Complex.I * ((a : ℂ) * (b : ℂ)) ≠ 0 := by
+  intro he
+  apply hd
+  simpa [Complex.mul_im] using congrArg Complex.re he
+
+private theorem regulatedNe {d a b c : ℝ} (ha : a ≠ 0) (hc : c ≠ 0) :
+    (d : ℂ) + (a : ℂ) * (b : ℂ) + Complex.I * ((a : ℂ) * (c : ℂ)) ≠ 0 := by
+  intro he
+  apply mul_ne_zero ha hc
+  simpa [Complex.mul_re, Complex.mul_im] using congrArg Complex.im he
+
+private theorem imagShiftNe {a b c : ℝ} (ha : a ≠ 0) (hc : c ≠ 0) :
+    (a : ℂ) * (b : ℂ) + Complex.I * ((a : ℂ) * (c : ℂ)) ≠ 0 := by
+  simpa only [Complex.ofReal_zero, zero_add] using regulatedNe (d := 0) (b := b) ha hc
+
+private theorem castNatSuccNe {K : Type*} [Field K] [CharZero K] (n : ℕ) :
+    (n : K) + 1 ≠ 0 := by
+  simpa only [Nat.cast_succ] using naturalCastNe (K := K) (Nat.succ_ne_zero n)
+
 private theorem rangeLT {i n : ℕ} (h : i ∈ Finset.range n) : i < n :=
   Finset.mem_range.mp h
 
@@ -257,7 +301,11 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isAppOf `Norm.norm then rs := rs.push ``normNe
   if x.isAppOf `Real.sqrt then rs := rs.push ``sqrtNe
   if x.isAppOf `HAdd.hAdd && target.getAppArgs[0]!.isConstOf `Real then
-    rs := rs ++ #[``sqSumGap, ``weightedSqSumGap, ``sqSumLeft, ``sqSumRight]
+    rs := rs ++ #[``sqSumGap, ``weightedSqSumGap, ``sqSumLeft, ``sqSumRight, ``weightedSqSumLeft]
+  if x.isAppOf `HAdd.hAdd && target.getAppArgs[0]!.isConstOf `Complex then
+    rs := rs ++ #[``complexWeightedSqSumLeft, ``complexSqSumLeft, ``complexSqSumRight,
+      ``realAddImagNe, ``regulatedNe, ``imagShiftNe, ``realAddComplexNe]
+  if x.isAppOf `HAdd.hAdd && numeral? x.appArg! == some 1 then rs := rs.push ``castNatSuccNe
   if x.isAppOf `Nat.rawCast then rs := rs.push ``rawNe
   if x.isAppOf `Neg.neg then rs := rs.push ``negNe
   if x.isAppOf `Mathlib.Tactic.FieldSimp.NF.eval then
@@ -410,22 +458,57 @@ private theorem realPunctured : Filter.Eventually (fun x : ℝ => x ≠ 0)
 private theorem complexPunctured : Filter.Eventually (fun x : ℂ => x ≠ 0)
     (nhdsWithin 0 {(0 : ℂ)}ᶜ) := self_mem_nhdsWithin
 
+private theorem firstTail :
+    Filter.Eventually (fun q : ℝ × ℝ => q.1 ≠ 0)
+      ((nhdsWithin (0 : ℝ) (Set.Ioi 0)).curry (nhdsWithin 0 (Set.Ioi 0))) :=
+  (Filter.tendsto_fst.mono_left Filter.curry_le_prod).eventually posTail
+
+private theorem secondTail :
+    Filter.Eventually (fun q : ℝ × ℝ => q.2 ≠ 0)
+      ((nhdsWithin (0 : ℝ) (Set.Ioi 0)).curry (nhdsWithin 0 (Set.Ioi 0))) :=
+  (Filter.tendsto_snd.mono_left Filter.curry_le_prod).eventually posTail
+
+private theorem widthTail {ι : Type*} {l : Filter ι} {w : ι → ℝ}
+    (hw : Filter.Tendsto w l (nhdsWithin 0 (Set.Ioi 0))) :
+    Filter.Eventually (fun i => w i ≠ 0) l :=
+  hw.eventually posTail
+
 private def underFilter (fn src : Expr) : MetaM Expr := do
   let .lam n ty body bi := fn.consumeMData | return fn
-  for thm in #[``natTail, ``realTail, ``negTail, ``posTail, ``realPunctured, ``complexPunctured] do
+  if (body.find? needsBound).isNone then return fn
+  let mut body := body
+  for thm in #[``natTail, ``realTail, ``negTail, ``posTail, ``realPunctured, ``complexPunctured,
+      ``firstTail, ``secondTail] do
     let t ← inferType (mkConst thm)
     if ← withReducibleAndInstances <| isDefEq src t.appArg! then
       let p := t.appFn!.appArg!
       if ← isDefEq ty (← inferType p).bindingDomain! then
         let h := (mkApp p (.bvar 0)).headBeta
-        return .lam n ty (.lam `hTail h (body.liftLooseBVars 0 1) .default) bi
-  return fn
+        body := .lam `hTail h (body.liftLooseBVars 0 1) .default
+  -- Pull back nonvanishing along a width tending to zero from above on the same filter.
+  for hyp in ← getLocalHyps do
+    let t ← inferType hyp
+    unless t.isAppOfArity `Filter.Tendsto 5 && t.getAppArgs[2]!.isFVar do continue
+    unless ← withReducibleAndInstances <| isDefEq src t.getAppArgs[3]! do continue
+    unless ← withReducibleAndInstances <| isDefEq ty t.getAppArgs[0]! do continue
+    let pos ← inferType (mkConst ``posTail)
+    unless ← withReducibleAndInstances <| isDefEq t.appArg! pos.appArg! do continue
+    let pf ← mkAppM ``widthTail #[hyp]
+    let p := (← inferType pf).appFn!.appArg!
+    let h := (mkApp p (.bvar 0)).headBeta
+    body := .lam `hWidth h (body.liftLooseBVars 0 1) .default
+  return .lam n ty body bi
 
 -- Restrict only a function used as a summand or factor on the specified range.
 private def onRange (s fn : Expr) : MetaM Expr := do
   let s := s.consumeMData
   let f := fn.consumeMData
-  unless s.isAppOfArity `Finset.range 1 && f.isLambda do return fn
+  unless f.isLambda do return fn
+  if s.isAppOfArity `Finset.filter 4 then
+    let pred := s.getAppArgs[1]!
+    return ← withLocalDeclD `i f.bindingDomain! fun i => do
+      withLocalDeclD `hFilter (mkApp pred i).headBeta fun h => mkLambdaFVars #[i, h] (mkApp f i).headBeta
+  unless s.isAppOfArity `Finset.range 1 do return fn
   withLocalDeclD `i (mkConst `Nat) fun i => do
     let lt ← mkAppM ``LT.lt #[i, s.appArg!]
     withLocalDeclD `hRange lt fun h => mkLambdaFVars #[i, h] (mkApp f i).headBeta
@@ -483,10 +566,16 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
       return some (a.set! 3 composed)
   -- In a limit combinator, pair each function with its own Tendsto premise.
   unless #[`Filter.Tendsto.comp, `Filter.Tendsto.const_mul, `Filter.Tendsto.mul,
-      `Filter.Tendsto.congr'].contains op do return none
+      `Filter.Tendsto.add, `Filter.Tendsto.sub, `Filter.Tendsto.neg, `Filter.Tendsto.div,
+      `Filter.Tendsto.norm, `Filter.Tendsto.congr'].contains op do return none
   let mut a := e.getAppArgs
   for h in e.getAppArgs do
     let t ← inferType h
+    if t.isAppOfArity `Filter.EventuallyEq 5 then
+      let args := t.getAppArgs
+      for i in [:a.size] do
+        if a[i]!.isLambda && (a[i]! == args[3]! || a[i]! == args[4]!) then
+          a := a.set! i (← underFilter a[i]! args[2]!)
     if t.isAppOfArity `Filter.Tendsto 5 then
       let args := t.getAppArgs
       for i in [:a.size] do
@@ -509,6 +598,10 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Expr)))
     if let some msg ← visit seen lemmas ty then return some msg
     withLocalDecl n bi ty fun x => do
       let body := body.instantiate1 x
+      if ty.isAppOfArity `LT.lt 4 && ty.getAppArgs[0]!.isConstOf `Real &&
+          ty.appFn!.appArg!.isAppOf `abs then
+        let pf ← mkAppM ``absLtNe #[x]
+        return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit seen lemmas body
       -- A pointwise congruence proof receives membership in its actual range.
       if ty.isAppOf `Membership.mem && ty.getAppArgs.any (·.isAppOfArity `Finset.range 1) then
         let pf? : Option Expr ← try
@@ -623,6 +716,24 @@ private def otherDenom (k : ℕ) : Prop :=
   Filter.Tendsto (fun _ : ℕ => (1 : ℂ) / k) Filter.atTop (nhds 0)
 private def onRight : Prop :=
   Filter.Tendsto (fun x : ℝ => (1 : ℂ) / x) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+private noncomputable def instRatio (x : ℝ) [_h : NeZero x] := 1 / (x : ℂ)
+private noncomputable def gapComplex (x y : ℝ) (_h : |y| < x) :=
+  1 / ((x : ℂ) ^ 2 + 3 * (y : ℂ) ^ 2)
+private noncomputable def gapComplexBad (x y : ℂ) (_h : x ≠ 0) := 1 / (x ^ 2 + 3 * y ^ 2)
+private noncomputable def filtered (s : Finset ℝ) := ∑ x ∈ s with x ≠ 0, 1 / x
+private noncomputable def filteredBad (s : Finset ℝ) := ∑ x ∈ s with x ≠ 1, 1 / x
+private def atWidth (w : ℕ → ℝ)
+    (_hw : Filter.Tendsto w Filter.atTop (nhdsWithin 0 (Set.Ioi 0))) : Prop :=
+  Filter.Tendsto (fun n => 1 / w n) Filter.atTop (nhds 0)
+private def wrongWidth (w : ℕ → ℝ)
+    (_hw : Filter.Tendsto w Filter.atTop (nhdsWithin 0 (Set.Ioi 0))) : Prop :=
+  Filter.Tendsto (fun n => 1 / w n) (pure 0) (nhds 0)
+private def onProduct : Prop :=
+  Filter.Tendsto (fun q : ℝ × ℝ => 1 / (q.1 * q.2))
+    ((nhdsWithin 0 (Set.Ioi 0)).curry (nhdsWithin 0 (Set.Ioi 0))) (nhds 0)
+private def wrongProduct : Prop :=
+  Filter.Tendsto (fun q : ℝ × ℝ => 1 / q.2)
+    ((nhdsWithin 0 (Set.Ioi 0)).curry (pure 0)) (nhds 0)
 private noncomputable def gapRatio (x y : ℝ) (_h : |y| < x) := 1 / (x ^ 2 + y ^ 2)
 private noncomputable def weightedGapRatio (x y : ℝ) (_h : |y| < x) := 1 / (x ^ 2 + 3 * y ^ 2)
 private noncomputable def unguardedGap (x y : ℝ) := 1 / (x ^ 2 + y ^ 2)

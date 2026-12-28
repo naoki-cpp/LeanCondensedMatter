@@ -57,7 +57,7 @@ private theorem continuous_radialTrace (d : GaussianCrossedDiagram) :
     exact hr.mul ((ha.add (Complex.continuous_conj.comp ha)).div_const _)
 
 private theorem weighted_trace_eq_radialTrace (d : GaussianCrossedDiagram)
-    (v m E η W ℏ P r : ℝ) :
+    (v m E η W ℏ : ℝ) [_hbar_ne : NeZero ℏ] (P r : ℝ) :
     let T := finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor d v m E η W ℏ P r
     let G s := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix s v m E η W ℏ P r
     let J i := (W : ℂ) • finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
@@ -104,13 +104,14 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let p := √((E ^ 2 - m ^ 2) / v ^ 2)
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
-    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P
+    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary (_hbar_ne := ⟨hh⟩) s v m E ℏ P
     let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ)
     Tendsto (fun q : ℝ × ℝ =>
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         d e v m E q.2 q.1 ℏ P R) (l.curry l)
       (𝓝 (((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * ∫ r in (0 : ℝ)..R,
         radialTrace d r (G .retarded r) (G .advanced r) (J r 0) (J r 1))) := by
+  letI : NeZero ℏ := ⟨hh⟩
   intro p l G J
   let g (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
   let j (q : ℝ × ℝ) i r := (q.1 : ℂ) •
@@ -248,7 +249,7 @@ private theorem normalize_x (e v m E ℏ p : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ)
 private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ)
     (hv : v ≠ 0) (hh : 0 < ℏ) (hE : 0 < E) (hP : 0 ≤ P) (hp : 0 < p) (hr : 0 ≤ r)
     (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2) :
-    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P r
+    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P r
     let s := p * r / ℏ
     let J := onShellRadialCurrent m E (v * p) s
     ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * radialTrace .x r (G .retarded) (G .advanced) (J 0) (J 1) =
@@ -259,6 +260,9 @@ private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ)
   intro G s J
   let b := ((v * p : ℝ) : ℂ)
   let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
+  have _hD : D ≠ 0 := by
+    unfold D
+    exact_mod_cast (show E ^ 2 + 3 * m ^ 2 ≠ 0 by positivity)
   let a := 2 * Complex.I * b * Complex.besselJ 1 s / D
   let t := Complex.besselJ 0 s + Complex.besselJ 2 s
   let u := b ^ 2 * (Complex.besselJ 0 s - Complex.besselJ 2 s) / D
@@ -303,6 +307,7 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
       (atTop.curry (atTop.curry (l.curry l)))
       (𝓝 (((4 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
+  letI : NeZero ℏ := ⟨hh.ne'⟩
   intro l
   let p := √((E ^ 2 - m ^ 2) / v ^ 2)
   let k := p / ℏ
@@ -315,23 +320,36 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
   have hk : 0 < k := div_pos hp hh
   have hpsq : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2 := by
     rw [Real.sq_sqrt (div_nonneg ha.le (sq_nonneg v)), mul_div_cancel₀ _ (pow_ne_zero 2 hv)]
-  have hlarge : Tendsto (fun R => C * ∫ s in (0 : ℝ)..k * R, g s) atTop (𝓝 C) := by
-    have h := (tendsto_integral_besselJ_one_sq_div.comp (tendsto_id.const_mul_atTop hk)).const_mul
-      (2 * C)
-    rw [show 2 * C * (1 / 2) = C by ring] at h
-    apply h.congr
-    intro R
-    simp only [Function.comp_apply, id_eq, integral_besselJ_one_sq_div_eq_half_product, g,
-      intervalIntegral.integral_div]
-    ring
-  apply hlarge.curry_nhds
-  filter_upwards [eventually_ge_atTop (0 : ℝ)] with R hR
   have hg : Continuous g := by
     have hj (n : ℕ) : Continuous fun s : ℝ => Complex.besselJ n s :=
       continuous_iff_continuousAt.mpr fun x => (besselJ_nat_hasDerivAt n (x : ℂ)).comp_ofReal.continuousAt
     have hc := (hj 1).mul ((hj 0).add (hj 2))
     simp only [Nat.cast_one, Nat.cast_zero, Nat.cast_ofNat] at hc
     exact hc
+  have hlarge : Tendsto (fun R => C * ∫ s in (0 : ℝ)..k * R, g s) atTop (𝓝 C) := by
+    have hlim := besselJ_zero_sq_add_one_sq_tendsto_zero.comp (tendsto_id.const_mul_atTop hk)
+    have h := ((tendsto_const_nhds (x := (1 : ℂ))).sub hlim).const_mul C
+    rw [sub_zero, mul_one] at h
+    apply h.congr
+    intro R
+    have hd (z : ℝ) : HasDerivAt (fun s : ℝ =>
+        Complex.besselJ 0 (s : ℂ) ^ 2 + Complex.besselJ 1 (s : ℂ) ^ 2) (-(g z)) z := by
+      have h' := ((besselJ_zero_hasDerivAt (z : ℂ)).comp_ofReal.pow 2).add
+        ((besselJ_one_hasDerivAt (z : ℂ)).comp_ofReal.pow 2)
+      convert h' using 1
+      unfold g
+      ring
+    have hint : IntervalIntegrable (fun z => -g z) volume 0 (k * R) :=
+      hg.neg.intervalIntegrable _ _
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun z _ => hd z) hint
+    have hzero : Complex.besselJ 0 ((0 : ℝ) : ℂ) ^ 2 + Complex.besselJ 1 ((0 : ℝ) : ℂ) ^ 2 = 1 := by
+      simp [Complex.besselJ_zero]
+    rw [intervalIntegral.integral_neg, hzero] at hftc
+    have heq := congrArg Neg.neg hftc
+    rw [neg_neg, neg_sub] at heq
+    exact congrArg (C * ·) heq.symm
+  apply hlarge.curry_nhds
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with R hR
   have hL : Tendsto (fun P => P / p) atTop atTop := by
     simpa only [id_eq, div_eq_mul_inv] using tendsto_id.atTop_mul_const (inv_pos.mpr hp)
   have hcut := (tendsto_integral_mul_hankelShellProjection (k * R) (mul_nonneg hk.le hR)
@@ -472,16 +490,20 @@ private theorem mixed_moment (s L : ℝ) (hL : 0 ≤ L) :
 private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
     (hv : v ≠ 0) (hh : 0 < ℏ) (hE : 0 < E) (hP : p < P) (hp : 0 < p)
     (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2) :
-    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P r
+    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P r
     let s := p * r / ℏ
     let J := onShellRadialCurrent m E (v * p) s
     ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * radialTrace .psi r (G .retarded) (G .advanced) (J 0) (J 1) =
       (-2 * (((4 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) *
         (((p / ℏ : ℝ) : ℂ) * radialPV (P / p) (mixedBesselKernel s)) := by
+  letI : NeZero ℏ := ⟨hh.ne'⟩
   intro G s J
   let b := ((v * p : ℝ) : ℂ)
   let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
+  have _hD : D ≠ 0 := by
+    unfold D
+    exact_mod_cast (show E ^ 2 + 3 * m ^ 2 ≠ 0 by positivity)
   let u := Complex.besselJ 0 s
   let w := Complex.besselJ 1 s
   let t := Complex.besselJ 2 s
@@ -546,16 +568,17 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         .psi e v m E q.2.2.2 q.2.2.1 ℏ q.2.1 q.1)
       (atTop.curry (atTop.curry (l.curry l))) (𝓝 0) := by
+  letI : NeZero ℏ := ⟨hh.ne'⟩
   intro l
   let p := √((E ^ 2 - m ^ 2) / v ^ 2)
   let k := p / ℏ
   let C : ℂ := -2 * (((4 * e ^ 2 / planckConstantFromReduced ℏ) *
     (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)
-  let f (P s : ℝ) := radialPV (P / p) (mixedBesselKernel s)
-  let F (R P : ℝ) := C * ∫ s in (0 : ℝ)..k * R, f P s
   have hE := (abs_nonneg m).trans_lt hmetal
   have ha : 0 < E ^ 2 - m ^ 2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]
   have hp : 0 < p := Real.sqrt_pos.mpr (div_pos ha (sq_pos_of_ne_zero hv))
+  let f (P s : ℝ) := radialPV (P / p) (mixedBesselKernel s)
+  let F (R P : ℝ) := C * ∫ s in (0 : ℝ)..k * R, f P s
   have hk : 0 < k := div_pos hp hh
   have hpsq : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2 := by
     rw [Real.sq_sqrt (div_nonneg ha.le (sq_nonneg v)), mul_div_cancel₀ _ (pow_ne_zero 2 hv)]
