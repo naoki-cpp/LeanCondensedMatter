@@ -1,10 +1,6 @@
-import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
-import LeanCondensedMatter.Transport.Resolvent.Spectral
-import Mathlib.Topology.Algebra.GroupWithZero
 import LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral
 import LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin
 import LeanCondensedMatter.QuantumTheory.TwoBand
-import LeanCondensedMatter.Transport.Streda.InterbandPole
 
 set_option linter.style.header false
 
@@ -28,8 +24,6 @@ noncomputable section
 
 open QuantumTheory.Transport QuantumTheory.TwoBand
 
-open ContinuousLinearMap
-
 /-- Contribution of one ordered pair `(source,target)` to the projector-expanded Bastin trace for
 one ordered current-direction pair `(μ,ν)`. The reversed current ordering is kept in the same
 canonical direction-indexed object. -/
@@ -50,19 +44,6 @@ theorem bastinBandPairContribution_diagonal_swap
   unfold bastinBandPairContribution
   simp only [← bandCurrentBlockTrace_swap μ ν band band e v m px py]
 
-/-- The regularized Bastin trace expands over all ordered band pairs. At exactly zero regulator
-the two resolvents in the kernel coincide; this identity at zero is not the integral limit. -/
-theorem regularizedBastinTraceIntegrand_eq_band_sum
-    (μ ν : Fin 2) (e v m px py probeEnergy broadening : ℝ)
-    (hE : energy v m px py ≠ 0) :
-    regularizedBastinTraceIntegrand (hamiltonianOperator v m px py)
-        (currentOperator μ e v) (currentOperator ν e v) probeEnergy broadening =
-      ∑ source : TwoBand, ∑ target : TwoBand,
-        bastinBandPairContribution μ ν source target e v m px py probeEnergy broadening := by
-  exact regularizedBastinTraceIntegrand_eq_bandBlockSum _ (hamiltonianOperator_isSelfAdjoint v m px py)
-    _ _ (bandProjectorOperator_completeOrthogonalIdempotents v m px py hE)
-    (fun band => hamiltonianOperator_mul_bandProjectorOperator band v m px py hE) _ _ _ _
-
 /-- Exact finite-broadening separation into diagonal and interband sectors. -/
 theorem regularizedBastinTraceIntegrand_eq_diagonal_add_interband
     (μ ν : Fin 2) (e v m px py probeEnergy broadening : ℝ)
@@ -72,8 +53,13 @@ theorem regularizedBastinTraceIntegrand_eq_diagonal_add_interband
       (∑ band : TwoBand, bastinBandPairContribution μ ν band band e v m px py probeEnergy broadening) +
       ∑ band : TwoBand, bastinBandPairContribution μ ν band (oppositeBand band)
         e v m px py probeEnergy broadening := by
-  rw [regularizedBastinTraceIntegrand_eq_band_sum μ ν e v m px py probeEnergy broadening hE]
-  exact sum_band_pair_eq_diagonal_add_opposite _
+  refine (regularizedBastinTraceIntegrand_eq_bandBlockSum _
+    (hamiltonianOperator_isSelfAdjoint v m px py) _ (fun b => bandEnergy b v m px py)
+    (bandProjectorOperator_completeOrthogonalIdempotents v m px py hE)
+    (fun band => hamiltonianOperator_mul_bandProjectorOperator band v m px py hE)
+    (currentOperator μ e v) (currentOperator ν e v) probeEnergy broadening).trans ?_
+  exact sum_band_pair_eq_diagonal_add_opposite
+    (fun s t => bastinBandPairContribution μ ν s t e v m px py probeEnergy broadening)
 
 /-! ## Pointwise zero-broadening limit away from the poles -/
 
@@ -91,23 +77,11 @@ theorem tendsto_regularizedBastinTraceIntegrand_zero
         regularizedBastinTraceIntegrand (hamiltonianOperator v m px py)
           (currentOperator μ e v) (currentOperator ν e v) probeEnergy broadening)
       (nhds 0) (nhds 0) := by
-  have havoid (band : TwoBand) : probeEnergy ≠ bandEnergy band v m px py := by
-    cases band <;> assumption
-  simp_rw [regularizedBastinTraceIntegrand_eq_band_sum μ ν e v m px py probeEnergy _ hE]
-  have hsum : Tendsto
-      (fun broadening : ℝ =>
-        ∑ source : TwoBand, ∑ target : TwoBand,
-          bastinBandPairContribution μ ν source target e v m px py probeEnergy broadening)
-      (nhds 0) (nhds 0) := by
-    simpa only [bastinBandPairContribution, Finset.sum_const_zero] using
-      (tendsto_finsetSum Finset.univ (fun (source : TwoBand) _ =>
-        tendsto_finsetSum Finset.univ (fun (target : TwoBand) _ =>
-          tendsto_scalarBastinBandPairContribution_zero
-            (bandEnergy source v m px py) (bandEnergy target v m px py) probeEnergy
-            (bandCurrentBlockTrace μ ν target source e v m px py)
-            (bandCurrentBlockTrace ν μ target source e v m px py)
-            (havoid source) (havoid target))))
-  exact hsum
+  exact QuantumTheory.Transport.tendsto_regularizedBastinTraceIntegrand_zero _
+    (hamiltonianOperator_isSelfAdjoint v m px py) _ (fun b => bandEnergy b v m px py)
+    (bandProjectorOperator_completeOrthogonalIdempotents v m px py hE)
+    (fun band => hamiltonianOperator_mul_bandProjectorOperator band v m px py hE)
+    _ _ probeEnergy (by intro band; cases band <;> assumption)
 
 end
 

@@ -261,9 +261,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenLoopMatrix_apply_eq_radial_integral`
   — model-level T-matrix provenance theorem exposing the finite-cutoff radial Green-loop integral
   and its single physical momentum-measure prefactor.
-- `QuantumTheory.Models.MassiveDirac.radialBastinMassWindowMargin_le_abs_gap_add_offset`
-  — model-specific uniform separation bound between the mass-window margin and the shifted
-  opposite-band energy denominator.
 - `SecondQuantization.Fermionic.CompletedThermalLadder.completedAnticomm_operator_operator` —
   canonical completed-space CAR statement for the unified thermal ladder operator, expressing its
   anticommutator as the scalar CAR coefficient times the identity.
@@ -605,8 +602,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_zero_disorder_tendsto_atTop` — Zero-disorder diagonal limit when both cutoffs increase together.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix` — Matrix-level right inverse assuming only that the denominator is nonzero.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftOperator_mul_greenOperator` — Bounded-operator right inverse for the physical shift including self-energy.
-- `QuantumTheory.Models.MassiveDirac.norm_radialInterbandCurrentAmplitude_le` — Momentum-uniform interband amplitude bound including zero energy.
-- `QuantumTheory.Models.MassiveDirac.norm_radialSpectatorResolvent_le_inv_margin` — Uniform spectral-margin bound for the spectator resolvent on either spectral side.
+- `QuantumTheory.Models.MassiveDirac.norm_radialInterbandCurrentAmplitude_le` — Momentum-uniform interband amplitude bound at nonzero energy.
 - `QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonGreenOperator` — Finite-width adjoint relation between the retarded and advanced Green operators.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_hallMomentumTerms` — Joint one-sided limit of the two rung-solved components, consumed by the noncrossing conductivity classification.
 - `QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map` — Identifies the full Born distribution after merging degenerate eigenvalue labels, not just its mean.
