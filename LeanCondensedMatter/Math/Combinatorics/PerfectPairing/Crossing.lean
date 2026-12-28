@@ -121,59 +121,57 @@ theorem sum_sum_orientedCrosses_add {α A B : Type*}
 symmetry of the pair kernel is needed. -/
 private def PairingOn.orderedPairEquiv
     {α β : Type*} [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β]
-    (source : PairingOn α) (target : PairingOn β) (e : α ≃ β)
-    (hpartner : ∀ p, target.val (e p) = e (source.val p))
-    (hmono : StrictMono e) : source.NormalizedPair ≃ target.NormalizedPair :=
-  (e.prodCongr e).subtypeEquiv fun pr =>
-    (source.mem_pairs_map_iff target (OrderEmbedding.ofStrictMono e hmono)
+    (source : PairingOn α) (target : PairingOn β) (e : α ≃o β)
+    (hpartner : ∀ p, target.val (e p) = e (source.val p)) : source.NormalizedPair ≃ target.NormalizedPair :=
+  (e.toEquiv.prodCongr e.toEquiv).subtypeEquiv fun pr =>
+    (source.mem_pairs_map_iff target e.toOrderEmbedding
       hpartner pr.1 pr.2).symm
 
 /-- An order-preserving equivalence that intertwines the **actual**
 perfect-pairing partners preserves the geometric crossing count exactly.
 The induced map on normalized pairs cannot exchange their endpoints,
 so the proof does not assume any symmetry of oriented contractions. -/
-theorem PairingOn.crossingCount_eq_of_partnerEquiv_strictMono
+theorem PairingOn.crossingCount_eq_of_partnerOrderIso
     {α β : Type*} [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β]
-    (source : PairingOn α) (target : PairingOn β) (e : α ≃ β)
-    (hpartner : ∀ p, target.val (e p) = e (source.val p))
-    (hmono : StrictMono e) :
+    (source : PairingOn α) (target : PairingOn β) (e : α ≃o β)
+    (hpartner : ∀ p, target.val (e p) = e (source.val p)) :
     source.crossingCount = target.crossingCount := by
-  let pairEquiv := source.orderedPairEquiv target e hpartner hmono
+  let pairEquiv := source.orderedPairEquiv target e hpartner
   rw [target.crossingCount_eq_sum_sum_orientedCrosses_of_equiv pairEquiv]
-  exact (source.sum_sum_orientedCrosses_map_eq_crossingCount e hmono
+  exact (source.sum_sum_orientedCrosses_map_eq_crossingCount e e.strictMono
     (fun p => (pairEquiv p).1) (Equiv.refl _) (fun _ => rfl)).symm
 
 /-- An order-preserving equivalence intertwining partners preserves a crossing-weighted
 evaluation with the target kernel pulled back to the source. No condition on the weight base
 is needed. -/
-theorem PairingOn.evaluation_pow_crossingCount_eq_of_partnerEquiv_strictMono
+theorem PairingOn.evaluation_pow_crossingCount_eq_of_partnerOrderIso
     {R : Type*} [CommMonoid R] (ζ : R) {α β : Type*} [Fintype α] [LinearOrder α]
     [Fintype β] [LinearOrder β]
-    (source : PairingOn α) (target : PairingOn β) (e : α ≃ β)
+    (source : PairingOn α) (target : PairingOn β) (e : α ≃o β)
     (hpartner : ∀ p, target.val (e p) = e (source.val p))
-    (hmono : StrictMono e) (value : β → β → R) :
+    (value : β → β → R) :
     source.evaluation (ζ ^ source.crossingCount) (fun a b => value (e a) (e b)) =
       target.evaluation (ζ ^ target.crossingCount) value := by
   unfold PairingOn.evaluation
-  rw [source.crossingCount_eq_of_partnerEquiv_strictMono target e hpartner hmono,
+  rw [source.crossingCount_eq_of_partnerOrderIso target e hpartner,
     ← source.prod_normalizedPair_eq_prod_pairs (fun a b => value (e a) (e b)),
     ← target.prod_normalizedPair_eq_prod_pairs value]
   exact congrArg (ζ ^ target.crossingCount * ·)
-    ((source.orderedPairEquiv target e hpartner hmono).prod_comp
+    ((source.orderedPairEquiv target e hpartner).prod_comp
       (fun pr => value pr.1.1 pr.1.2))
 
 /-- Transport along the inverse of an increasing equivalence preserves the
 crossing-weighted evaluation, with the kernel pulled back along the equivalence. -/
-theorem PairingOn.evaluation_pow_crossingCount_transport_eq_of_strictMono
+theorem PairingOn.evaluation_pow_crossingCount_transport_eq_of_orderIso
     {R α β : Type*} [CommMonoid R] [Fintype α] [LinearOrder α]
     [Fintype β] [LinearOrder β]
-    (ζ : R) (P : PairingOn α) (e : α ≃ β) (hmono : StrictMono e)
+    (ζ : R) (P : PairingOn α) (e : α ≃o β)
     (value : β → β → R) :
-    (P.transport e.symm).evaluation (ζ ^ (P.transport e.symm).crossingCount) value =
+    (P.transport e.toEquiv.symm).evaluation (ζ ^ (P.transport e.toEquiv.symm).crossingCount) value =
       P.evaluation (ζ ^ P.crossingCount) (fun a b => value (e a) (e b)) := by
   symm
-  apply P.evaluation_pow_crossingCount_eq_of_partnerEquiv_strictMono
-    ζ (P.transport e.symm) e _ hmono value
+  apply P.evaluation_pow_crossingCount_eq_of_partnerOrderIso
+    ζ (P.transport e.toEquiv.symm) e _ value
   intro p
   rw [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply]
 

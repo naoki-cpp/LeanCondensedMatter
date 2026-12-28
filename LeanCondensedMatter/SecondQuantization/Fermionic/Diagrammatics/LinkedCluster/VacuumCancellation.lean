@@ -117,8 +117,8 @@ theorem WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
       exact timeOrderedLegPosition_zero_strictMono_of_strictAnti (r := r)
         σ hσ ((FiniteIndex.evenBlockLexEquiv_strictMono r k).lt_iff_lt.mp hab)
     unfold PairingOn.weight
-    rw [hp, PairingOn.evaluation_pow_crossingCount_transport_eq_of_strictMono
-      _ _ e hmono K]
+    rw [hp, PairingOn.evaluation_pow_crossingCount_transport_eq_of_orderIso
+      _ x.2 ⟨e, hmono.le_iff_le⟩ K]
     apply congrArg (x.2.evaluation ((Common.Statistics.fermion.zetaInt : ℂ) ^
       x.2.crossingCount))
     funext a b
