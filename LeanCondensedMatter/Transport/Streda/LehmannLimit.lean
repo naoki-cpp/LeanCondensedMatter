@@ -80,7 +80,9 @@ theorem tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
     unfold w
     rw [hd]
     change (if table.energy mn.2 = table.energy mn.1 then _ else _) = _
-    rw [eq_comm (a := table.energy mn.2)]
+    by_cases he : table.energy mn.1 = table.energy mn.2
+    · rw [ite_eq_left he.symm, ite_eq_left he]
+    · rw [ite_eq_right (Ne.symm he), ite_eq_right he]
   have hswap : (∑ mn : ι × ι, p mn * (F (s mn)).im * w mn) =
       ∑ mn : ι × ι, p (s mn) * (F mn).im * w mn := by
     calc
