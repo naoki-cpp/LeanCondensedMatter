@@ -72,18 +72,6 @@ theorem FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet
   simp only [FamilySlotShuffleTo.blockSlotSet, Finset.sum_map, Function.Embedding.trans_apply,
     Equiv.toEmbedding_apply, Function.Embedding.sigmaMk_apply]
 
-/-- For distinct blocks, only the occupied sets of the two blocks affect the inversion count.
-Matching positions force equal cardinalities without identifying the index types. -/
-theorem FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet
-    {κ : Type*} {size₁ : ι → ℕ} {size₂ : κ → ℕ} {total : ℕ}
-    (σ : FamilySlotShuffleTo size₁ total)
-    (τ : FamilySlotShuffleTo size₂ total)
-    {i j : ι} {k l : κ} (hij : i ≠ j) (hkl : k ≠ l)
-    (hi : σ.blockSlotSet i = τ.blockSlotSet k) (hj : σ.blockSlotSet j = τ.blockSlotSet l) :
-    σ.blockInversionCount i j = τ.blockInversionCount k l := by
-  rw [σ.blockInversionCount_eq_sum_blockSlotSet hij,
-    τ.blockInversionCount_eq_sum_blockSlotSet hkl, hi, hj]
-
 /-- Total inter-block inversion count relative to an explicit ordering of the blocks.
 
 The order selects exactly one orientation of every unordered pair of distinct blocks. Keeping that
@@ -145,17 +133,6 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton
   unfold FamilySlotShuffleTo.orderedBlockInversionCount
   exact Finset.sum_eq_zero fun ij hij =>
     ((Finset.mem_offDiag.mp hij).2.2 (Subsingleton.elim ij.1 ij.2)).elim
-
-/-- Ambient-size casts also preserve the total ordered inter-block
-inversion count, for every explicit order of the blocks. -/
-theorem FamilySlotShuffleTo.castTotalEquiv_orderedBlockInversionCount
-    [Fintype ι] {size : ι → ℕ} {m n : ℕ}
-    (shuffle : FamilySlotShuffleTo size m) (h : m = n)
-    (order : ι ≃ Fin (Fintype.card ι)) :
-    ((FamilySlotShuffleTo.castTotalEquiv h) shuffle).orderedBlockInversionCount order =
-      shuffle.orderedBlockInversionCount order := by
-  cases h
-  rfl
 
 /-- Pointwise modular agreement of inter-block inversion counts transports to the total ordered
 inter-block inversion count for the same block order. -/
@@ -246,29 +223,6 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_congr
     simp [Finset.mem_offDiag]
   · intro p hp
     exact if_congr (horder p.1 p.2) (hInv p.1 p.2 (Finset.mem_offDiag.mp hp).2.2) rfl
-
-/-- Equality of the occupied ambient slots for each block implies equality
-of the total ordered inter-block inversion counts, after reindexing the block
-names and respecting their chosen orders.
-
-This formulation avoids casts between different block-local `Fin` types
-and applies to both graph components and source-partition blocks. -/
-theorem FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet
-    {κ : Type*} [Fintype ι] [Fintype κ]
-    {size₁ : ι → ℕ} {size₂ : κ → ℕ} {total : ℕ}
-    (σ : FamilySlotShuffleTo size₁ total)
-    (τ : FamilySlotShuffleTo size₂ total)
-    (e : ι ≃ κ)
-    (hset : ∀ i, σ.blockSlotSet i = τ.blockSlotSet (e i))
-    (orderσ : ι ≃ Fin (Fintype.card ι))
-    (orderτ : κ ≃ Fin (Fintype.card κ))
-    (horder : ∀ i j, orderσ i < orderσ j ↔
-      orderτ (e i) < orderτ (e j)) :
-    σ.orderedBlockInversionCount orderσ =
-      τ.orderedBlockInversionCount orderτ :=
-  σ.orderedBlockInversionCount_congr τ e
-    (fun i j hij => σ.blockInversionCount_eq_of_blockSlotSet τ hij (e.injective.ne hij)
-      (hset i) (hset j)) orderσ orderτ horder
 
 /-- For distinct blocks, the two opposite inter-block inversion counts add up
 to the total number of pairs of slots between the blocks. -/
