@@ -1,3 +1,4 @@
+import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -19,6 +20,43 @@ set_option linter.style.header false
 /-! # Linear evolution and variation of constants -/
 
 namespace NormedSpace
+
+/-- Uniqueness for a time-dependent linear equation, with arbitrary initial time.
+Reparametrizing the segment by [0,1] treats both directions of time at once. -/
+theorem eq_of_hasDerivAt_linear {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {G : ℝ → E →L[ℝ] E} (hG : Continuous G) {X Y : ℝ → E}
+    (hX : ∀ t, HasDerivAt X (G t (X t)) t)
+    (hY : ∀ t, HasDerivAt Y (G t (Y t)) t)
+    {s : ℝ} (hs : X s = Y s) : X = Y := by
+  funext t
+  let p (u : ℝ) := s + u * (t - s)
+  let F (u : ℝ) := (t - s) • G (p u)
+  have hp (u : ℝ) : HasDerivAt p (t - s) u := by
+    simpa [p] using ((hasDerivAt_id' u).mul_const (t - s)).const_add s
+  have hF : Continuous F :=
+    (continuous_const (y := t - s)).smul (hG.comp (continuous_iff_continuousAt.2 fun u => (hp u).continuousAt))
+  obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (hF.continuousOn (s := Set.Icc (0 : ℝ) 1))
+  have hM0 := (norm_nonneg _).trans (hM 0 ⟨le_rfl, zero_le_one⟩)
+  have hl (u : ℝ) (hu : u ∈ Set.Ico (0 : ℝ) 1) :
+      LipschitzOnWith ⟨M, hM0⟩ (fun x => F u x) Set.univ := by
+    apply LipschitzWith.lipschitzOnWith
+    apply LipschitzWith.of_dist_le_mul
+    intro x y
+    rw [dist_eq_norm, dist_eq_norm, ← map_sub]
+    exact ((F u).le_opNorm (x - y)).trans
+      (mul_le_mul_of_nonneg_right (hM u (Set.Ico_subset_Icc_self hu)) (norm_nonneg _))
+  have hd (Z : ℝ → E) (hZ : ∀ r, HasDerivAt Z (G r (Z r)) r) (u : ℝ) :
+      HasDerivAt (Z ∘ p) (F u ((Z ∘ p) u)) u := HasDerivAt.scomp u (hZ (p u)) (hp u)
+  have hc (Z : ℝ → E) (hZ : ∀ r, HasDerivAt Z (G r (Z r)) r) :
+      Continuous (Z ∘ p) := continuous_iff_continuousAt.2 fun u => (hd Z hZ u).continuousAt
+  have h0 : dist ((X ∘ p) 0) ((Y ∘ p) 0) ≤ 0 := by simp [p, hs]
+  have h := dist_le_of_trajectories_ODE_of_mem hl
+    (hc X hX).continuousOn (fun u _ => (hd X hX u).hasDerivWithinAt) (fun _ _ => Set.mem_univ _)
+    (hc Y hY).continuousOn (fun u _ => (hd Y hY u).hasDerivWithinAt) (fun _ _ => Set.mem_univ _)
+    h0 1 ⟨zero_le_one, le_rfl⟩
+  simpa [p, dist_le_zero] using h
+
 
 /-- Solutions of a constant scalar linear ODE in a real or complex normed vector space
 are obtained by multiplying the initial value by the scalar exponential. -/

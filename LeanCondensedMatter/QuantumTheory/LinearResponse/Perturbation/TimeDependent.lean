@@ -54,6 +54,12 @@ theorem norm_timeDependentPhysicalDysonCoupling (lam : ℝ) :
   simp [timeDependentPhysicalDysonCoupling, div_eq_mul_inv]
 
 /-- The interaction-picture propagator for the general perturbation `H₀ + λ V(t)`. -/
+noncomputable def timeDependentInteractionPropagatorFrom
+    (V : ℝ → (H →L[ℂ] H)) (lam s t : ℝ) : H →L[ℂ] H :=
+  Dyson.propagator (timeDependentInteractionPerturbation U V)
+    (timeDependentPhysicalDysonCoupling hbar lam) s t
+
+/-- The interaction-picture propagator for the general perturbation `H₀ + λ V(t)`. -/
 noncomputable def timeDependentInteractionPropagator
     (V : ℝ → (H →L[ℂ] H)) (lam t : ℝ) : H →L[ℂ] H :=
   Dyson.evolution (timeDependentInteractionPerturbation U V)
@@ -78,19 +84,40 @@ theorem timeDependentInteractionPropagator_zero_time
     timeDependentInteractionPropagator U hbar V lam 0 = 1 := by
   simp [timeDependentInteractionPropagator]
 
-/-- Norm continuity on the observation interval suffices for the interaction-picture Volterra
-equation; later times multiply on the left. -/
-theorem timeDependentInteractionPropagator_eq_one_sub_integral_of_continuousOn
-    {V : ℝ → (H →L[ℂ] H)} {t : ℝ}
-    (hVcont : ContinuousOn (timeDependentInteractionPerturbation U V) (Icc 0 t))
-    (ht : 0 ≤ t) (lam : ℝ) :
-    timeDependentInteractionPropagator U hbar V lam t =
-      1 - ((lam : ℂ) * (Complex.I / (hbar : ℂ))) •
-        ∫ s in (0 : ℝ)..t,
-          timeDependentInteractionPerturbation U V s *
-            timeDependentInteractionPropagator U hbar V lam s := by
-  exact Dyson.evolution_eq_one_sub_integral_of_continuousOn ContinuousLinearMap.norm_id_le
-    hVcont (right_mem_Icc.mpr ht) (timeDependentPhysicalDysonCoupling hbar lam)
+/-- At switch-on time zero the two-time solution is the series used for response coefficients. -/
+@[simp] theorem timeDependentInteractionPropagatorFrom_zero
+    (V : ℝ → (H →L[ℂ] H)) (lam t : ℝ) :
+    timeDependentInteractionPropagatorFrom U hbar V lam 0 t =
+      timeDependentInteractionPropagator U hbar V lam t := by
+  simp only [timeDependentInteractionPropagatorFrom, timeDependentInteractionPropagator,
+    Dyson.propagator_zero]
+
+@[simp]
+theorem timeDependentInteractionPropagatorFrom_self
+    (V : ℝ → (H →L[ℂ] H)) (lam s : ℝ) :
+    timeDependentInteractionPropagatorFrom U hbar V lam s s = 1 := by
+  simp [timeDependentInteractionPropagatorFrom]
+
+/-- The two-time interaction propagator composes without a time-order restriction. -/
+theorem timeDependentInteractionPropagatorFrom_mul
+    {V : ℝ → (H →L[ℂ] H)} (hV : Continuous (timeDependentInteractionPerturbation U V))
+    (lam r s t : ℝ) :
+    timeDependentInteractionPropagatorFrom U hbar V lam s t *
+      timeDependentInteractionPropagatorFrom U hbar V lam r s =
+        timeDependentInteractionPropagatorFrom U hbar V lam r t :=
+  Dyson.propagator_mul ContinuousLinearMap.norm_id_le hV _ r s t
+
+/-- The Volterra equation only needs continuity between switch-on and observation. -/
+theorem timeDependentInteractionPropagatorFrom_eq_one_sub_integral_of_continuousOn
+    {V : ℝ → (H →L[ℂ] H)} {s t : ℝ}
+    (hVcont : ContinuousOn (timeDependentInteractionPerturbation U V) (Icc s t))
+    (ht : s ≤ t) (lam : ℝ) :
+    timeDependentInteractionPropagatorFrom U hbar V lam s t =
+      1 - timeDependentPhysicalDysonCoupling hbar lam •
+        ∫ u in s..t, timeDependentInteractionPerturbation U V u *
+          timeDependentInteractionPropagatorFrom U hbar V lam s u :=
+  Dyson.propagator_eq_one_sub_integral ContinuousLinearMap.norm_id_le hVcont ht
+    (timeDependentPhysicalDysonCoupling hbar lam)
 
 /-- The physical interaction-picture propagator has the generic Dyson remainder bound
 after retaining degrees less than `p`. -/

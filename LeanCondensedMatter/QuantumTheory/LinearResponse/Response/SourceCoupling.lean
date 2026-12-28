@@ -57,14 +57,15 @@ theorem timeDependentInteractionPerturbation_sourceCoupledPerturbation
 /-- Moving the source minus sign from the interaction family into the Dyson scalar coupling leaves
 the interaction-picture propagator unchanged. -/
 theorem sourceCoupledInteractionPropagator_eq_positiveSourceDyson
-    (f : ℝ → ℝ) (B : H →L[ℂ] H) (lam t : ℝ) :
-    timeDependentInteractionPropagator U hbar (sourceCoupledPerturbation f B) lam t =
-      Dyson.evolution
+    (f : ℝ → ℝ) (B : H →L[ℂ] H) (lam s t : ℝ) :
+    timeDependentInteractionPropagatorFrom U hbar (sourceCoupledPerturbation f B) lam s t =
+      Dyson.propagator
         (fun s => (f s : ℂ) • heisenbergEvolution U s B)
-        (-(timeDependentPhysicalDysonCoupling hbar lam)) t := by
-  rw [timeDependentInteractionPropagator, ← Dyson.evolution_neg_neg]
+        (-(timeDependentPhysicalDysonCoupling hbar lam)) s t := by
+  unfold timeDependentInteractionPropagatorFrom Dyson.propagator
+  rw [← Dyson.evolution_neg_neg]
   congr 1
-  funext s
+  funext u
   rw [timeDependentInteractionPerturbation_sourceCoupledPerturbation, neg_smul, neg_neg]
 
 /-- The source substitution gives the causal susceptibility integral with the positive
