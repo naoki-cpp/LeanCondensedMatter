@@ -121,9 +121,9 @@ theorem map_inl_preconnected_iff_connectedOver {E I B : Type*} [Fintype E] [Deci
         apply (H.mem_componentPartitionAlong_part mark a b).mpr
         have hg := (Finpartition.mem_fibers_part group a b).mp p
         simp only [mark, hg, Reachable.refl]
-    have hm := (H.pairwiseReachable_iff_componentPartitionAlong_eq_top mark).mpr hτ
+    have hm := (H.subsingleton_range_componentMk_iff_componentPartitionAlong_eq_top mark).mpr hτ
     intro x y
     obtain ⟨a, ha⟩ := image x
     obtain ⟨b, hb⟩ := image y
-    exact ha.symm.trans ((hm a b).trans hb)
+    exact ha.symm.trans (((H.subsingleton_range_componentMk_iff mark).mp hm a b).trans hb)
 end SimpleGraph
