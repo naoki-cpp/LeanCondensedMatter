@@ -263,7 +263,7 @@ theorem responseIntegral_quarter :
     simp only [measured, pair, D.current_turn, D.green_turn]
     rw [← h]
     ring_nf
-    simp [Complex.I_sq]
+    simp
   unfold responseIntegral diskConductivity
   rw [disk_quarter, ht]
   unfold diskIntegral
@@ -319,7 +319,7 @@ private theorem star_surface (j : Fin 2) (x y : ℝ) :
   have ha : star (D.response.green .advanced x y E) = D.response.green .retarded x y E := by
     rw [← D.star_green, star_star]
   have hi : star I = -I := by simp
-  have hh : star (I / 2) = -(I / 2) := by simp
+  have hh : star (I / 2) = -(I / 2) := by simp [neg_div]
   simp only [surface, surfaceGreen, zero_sub, star_add, star_mul, star_smul,
     star_neg, ha, D.star_green, D.star_current, hi, hh, neg_smul, neg_neg, mul_neg, neg_mul,
     smul_add, ← mul_assoc]
