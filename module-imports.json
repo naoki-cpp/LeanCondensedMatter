@@ -3266,6 +3266,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/ManyBody/FiniteGridCleanHall.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
         "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridResponse",
         "LeanCondensedMatter.Models.MassiveDirac.ManyBody.PointwiseHall"
       ],
@@ -4125,6 +4126,7 @@
       "name": "LeanCondensedMatter.Models.RashbaExchange.CollinearGrid",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/CollinearGrid.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
         "LeanCondensedMatter.Models.RashbaExchange.HelicityGrid",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
@@ -4182,6 +4184,7 @@
       "name": "LeanCondensedMatter.Models.RashbaExchange.HelicityGrid",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/HelicityGrid.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable"
@@ -7429,7 +7432,7 @@
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
         "LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville",
