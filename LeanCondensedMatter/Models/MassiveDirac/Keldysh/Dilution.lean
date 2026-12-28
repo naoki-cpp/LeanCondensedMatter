@@ -132,6 +132,8 @@ theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) (hq : D.charge ≠ 0)
     D.sheet 1 F = -I * D.sheet 0 F ∧ ∀ r, D.sheet r G = star (D.sheet r F) := by
   intro F G
   have hq₂ : D.charge ^ 2 ≠ 0 := pow_ne_zero _ hq
+  have hq₂' : ((D.charge ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hq₂
+  have hqC : (D.charge : ℂ) ^ 2 ≠ 0 := pow_ne_zero _ (Complex.ofReal_ne_zero.mpr hq)
   have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
   constructor
   · simp [F, sheet, ConductivityTensor.dimensionlessPair, ConductivityTensor.longitudinal,
@@ -264,8 +266,11 @@ theorem tendsto_dilution {M : ℝ → ℝ → Moments} {p : ℝ → Moments}
   have hd : Tendsto (fun n => 1 - (p n).w * (p n).k) (𝓝[>] 0) (𝓝 (1 - w * K)) :=
     tendsto_const_nhds.sub (hp.weight.mul hp.pair)
   have he : u 1 / u 0 =ᶠ[𝓝[>] (0 : ℝ)] s 1 / s 0 := by
-    filter_upwards [self_mem_nhdsWithin] with n hn
-    exact (div_div_div_cancel_right₀ (show n ≠ 0 from ne_of_gt hn) _ _).symm
+    filter_upwards [hx.eventually (Ioi_mem_nhds hpos), self_mem_nhdsWithin] with n h hn
+    have hn' : n ≠ 0 := ne_of_gt hn
+    have hx' : u 0 n ≠ 0 := ne_of_gt h
+    have hs : u 0 n / n ≠ 0 := div_ne_zero hx' hn'
+    exact (div_div_div_cancel_right₀ hn' (u 1 n) (u 0 n)).symm
   constructor
   · filter_upwards [hη, hd.eventually_ne hk, hx.eventually (Ioi_mem_nhds hpos),
       self_mem_nhdsWithin, he] with n hn hreg hxn hn' hen

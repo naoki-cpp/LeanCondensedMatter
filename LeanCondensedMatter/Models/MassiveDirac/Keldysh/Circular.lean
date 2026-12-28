@@ -186,7 +186,8 @@ private theorem pair_form {X : Op} {z : ℂ} (hz : z ^ 2 = -1) (ht : turn X = z 
     ∃ b c : ℂ, D.moment (D.pair E X) = b • raising + c • lowering ∧
       -I * b = z * b ∧ I * c = z * c := by
   have he : turn (D.moment (D.pair E X)) = z • D.moment (D.pair E X) := by
-    rw [D.moment_map turn hf]
+    have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
+  rw [D.moment_map turn hf]
     conv_rhs =>
       unfold moment
       rw [disk_quarter]
@@ -312,6 +313,7 @@ private theorem star_green (x y : ℝ) (_hr : IsUnit (D.shift .retarded x y E))
 private theorem star_current (j : Fin 2) (x y : ℝ) :
     star (D.response.current j x y) = D.response.current j x y := by
   have hm : D.slice.toRashba.effectiveMass ≠ 0 := D.slice.effectiveMass_pos.ne'
+  have hm' : (D.slice.toRashba.effectiveMass : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hm
   have hx : star pauliX = pauliX := (pauliBasis_isHermitian .x).isSelfAdjoint.star_eq
   have hy : star pauliY = pauliY := (pauliBasis_isHermitian .y).isSelfAdjoint.star_eq
   by_cases h : j = 0 <;>
