@@ -85,12 +85,6 @@ noncomputable def shuffleOfIncreasingOrder [LinearOrder α]
     (π : Finpartition s) : π.PartShuffle :=
   (π.orderDecompositionEquiv (s.orderIsoOfFin rfl).toEquiv).2
 
-/-- The increasing partition shuffle on a full finite index type, with its ambient size normalized. -/
-noncomputable def shuffleOfIncreasingOrderFull {n : ℕ}
-    (π : Finpartition (Finset.univ : Finset (Fin n))) :
-    Combinatorics.FamilySlotShuffleTo (fun B : π.parts => (B : Finset (Fin n)).card) n :=
-  (Combinatorics.FamilySlotShuffleTo.castTotalEquiv (by simp)) π.shuffleOfIncreasingOrder
-
 /-- An increasing shuffle assigns a slot to the part containing its ambient element. -/
 theorem mem_shuffleOfIncreasingOrder_blockSlotSet [LinearOrder α]
     (π : Finpartition s) (B : π.parts) (i : Fin s.card) :
@@ -110,24 +104,6 @@ theorem orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv [LinearOrder α]
   exact (π.mem_shuffleOfIncreasingOrder_blockSlotSet B _).mp
     ((π.shuffleOfIncreasingOrder.mem_blockSlotSet B _).mpr
       (π.shuffleOfIncreasingOrder.owner_slotEquiv ⟨B, i⟩))
-
-/-- For a partition of the full `Fin n` family, the canonical increasing
-shuffle occupies precisely the slots belonging to each block. -/
-theorem shuffleOfIncreasingOrderFull_blockSlotSet
-    {n : ℕ} (π : Finpartition (Finset.univ : Finset (Fin n)))
-    (B : π.parts) :
-    π.shuffleOfIncreasingOrderFull.blockSlotSet B =
-        (B : Finset (Fin n)) := by
-  let s : Finset (Fin n) := Finset.univ
-  let o := s.orderIsoOfFin rfl
-  ext x
-  let z : ↥s := ⟨x, Finset.mem_univ x⟩
-  have hx : Fin.cast (Finset.card_fin n).symm x = o.symm z :=
-    Fin.ext (Combinatorics.univ_orderIsoOfFin_symm_val rfl z).symm
-  rw [shuffleOfIncreasingOrderFull, Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet,
-    Combinatorics.FamilySlotShuffleTo.owner_castTotalEquiv, hx,
-    ← Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet, mem_shuffleOfIncreasingOrder_blockSlotSet]
-  exact (congrArg (fun y : ↥s => y.1 ∈ B.1) (o.apply_symm_apply z)).to_iff
 
 /-- In the canonical increasing shuffle, block inversions are precisely inversions of the ambient labels. -/
 theorem shuffleOfIncreasingOrder_blockInversionCount [LinearOrder α]
