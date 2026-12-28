@@ -389,6 +389,23 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       checkWithKernel (mkExpectedPropHint proof target)
       return some proof
     catch _ => pure ()
+  -- For a family of even block sizes, instantiate the witness at the block
+  -- occurring in the dividend before trying general unification in a large context.
+  if target.isAppOfArity `Dvd.dvd 4 && numeral? target.appFn!.appArg! == some 2 then
+    let n := target.appArg!
+    let mut arg := n
+    while arg.isApp do
+      arg := arg.appArg!.consumeMData
+    if arg.isFVar then
+      for decl in ← getLCtx do
+        unless decl.type.isForall do continue
+        let body := decl.type.bindingBody!.instantiate1 arg
+        unless body.isAppOf `Even && body.appArg! == n do continue
+        let proof := mkApp2 (mkConst ``evenDvd) n (mkApp decl.toExpr arg)
+        try
+          checkWithKernel (mkExpectedPropHint proof target)
+          return some proof
+        catch _ => pure ()
   -- Try exact local evidence before unifying with potentially large terms.
   for decl in ← getLCtx do
     if decl.type == target then
@@ -793,6 +810,8 @@ private noncomputable def sumZero (n : ℕ) := ∑ i ∈ Finset.range n, ((1 : �
 private def half {K : Type} [Field K] [NeZero (2 : K)] (x : K) := x / 2
 private def quarter {K : Type} [Field K] [NeZero (2 : K)] (x : K) := x / 4
 private def uncheckedHalf {K : Type} [Field K] (x : K) := x / 2
+private def familyHalf (size : ℕ → ℕ) (_h : ∀ i, Even (size i)) (j : ℕ) := size j / 2
+private def wrongHalf (size : ℕ → ℕ) (_h : Even (size 0)) (j : ℕ) := size j / 2
 private def exactHalf (a : ℕ) (_ha : Even a) := a / 2
 private noncomputable def puncturedPoint (x : ℝ) (_hx : x ∈ ({0} : Set ℝ)ᶜ) := 1 / x ^ 2
 private noncomputable def wrongPuncture (x : ℝ) (_hx : x ∈ ({1} : Set ℝ)ᶜ) := 1 / x ^ 2
@@ -898,7 +917,7 @@ run_cmd do
       (``emptyGrid, true), (``singularGrid, false),
       (``sumBound, true), (``sumTooFar, false), (``sumUnrelated, false), (``sumZero, false),
       (``half, true), (``quarter, true), (``uncheckedHalf, false),
-      (``exactHalf, true), (``positiveScale, true), (``onTail, true), (``puncturedTail, true), (``atZero, false), (``onRight, true), (``otherDenom, false),
+      (``exactHalf, true), (``familyHalf, true), (``wrongHalf, false), (``positiveScale, true), (``onTail, true), (``puncturedTail, true), (``atZero, false), (``onRight, true), (``otherDenom, false),
       (``fieldRatio, true), (``wrongRatio, false), (``uncheckedRatio, false),
       (``reversed, false), (``partialQuotient, false), (``guarded, true), (``nestedScope, true), (``unrelated, false), (``mixed, false),
       (``symbolic, false), (``ordinary, true), (``underflow, false), (``quotient, false),

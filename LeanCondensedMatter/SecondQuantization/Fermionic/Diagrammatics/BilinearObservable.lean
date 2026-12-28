@@ -435,10 +435,15 @@ theorem weightedPairedSourceDysonCoefficient_mul_partition_eq_trace
         smul_eq_mul, energy, X, ext, vertex, V] using h
     change Z * bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel σ = _
     rw [hG, Common.eigenbasisPartitionFunction_mul_finiteGibbsExpectation]
+    have hcuts : intervalIntegral.orderedSimplexAboveCutCount (Common.twoPointExternalTimes τ τ' 0) σ ≤
+        intervalIntegral.orderedSimplexAboveCutCount (Common.twoPointExternalTimes τ τ' 1) σ :=
+      intervalIntegral.orderedSimplexAboveCutCount_antitone horder σ
     have hcut := intervalIntegral.stableEventOrder_prod_two_eq_cut
       (Common.twoPointExternalTimes τ τ') horder σ hσ ext vertex
     change X = _ at hcut
-    rw [hcut, Common.twoPointExternalTimes_zero, Common.twoPointExternalTimes_one]
+    rw [hcut]
+    simp only [Nat.add_sub_of_le hcuts]
+    rw [Common.twoPointExternalTimes_zero, Common.twoPointExternalTimes_one]
     simp only [Nat.add_sub_of_le (intervalIntegral.orderedSimplexAboveCutCount_antitone horder σ),
       map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
       Function.comp_def, vertex, map_neg, Common.continuousInteractionPicture, ext,

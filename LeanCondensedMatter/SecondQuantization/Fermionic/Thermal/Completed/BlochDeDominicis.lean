@@ -176,12 +176,14 @@ theorem grandCanonicalGibbsExpectation_pair_eq_freeThermalPairValue
     grandCanonicalGibbsExpectation ε β μ hsum [C, D] =
       Common.freeThermalPairValue .fermion (fun i => ε i - μ) β C D := by
   have hden := kmsFactor_add_one_ne_zero (fun i => ε i - μ) β C
+  have hz : C.kmsFactor (fun i => ε i - μ) β - (Common.Statistics.fermion.zetaInt : ℂ) ≠ 0 := by
+    simpa using hden
   rw [grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_peel ε β μ hsum C [D] (by simp) hden]
   have hone : (1 : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) =
       ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := rfl
   simpa [ScalarExchange.peelSum, hone] using
     Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .fermion
-      (fun i => ε i - μ) β C D (sub_ne_zero.mp (by simpa using hden))
+      (fun i => ε i - μ) β C D (sub_ne_zero.mp hz)
 
 open Combinatorics
 
