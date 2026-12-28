@@ -685,7 +685,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.FamilySlotShuffleTo.strictMono_legEquiv` — Lifts blockwise slot and fiber order to lexicographic order on dependent legs.
 - `Combinatorics.FamilySlotShuffleTo.ofBlockOrder_lt_iff` — Distinct contiguous blocks compare by their order alone, independent of local slot indices and allowing empty blocks.
 - `Combinatorics.FiniteIndex.blockEquiv_symm_lt_symm_iff_fst_lt_of_ne` — Compares distinct blocks independently of the local coordinates when counting sign inversions.
-- `Combinatorics.FiniteIndex.evenBlockLexEquiv_strictMono` — Transports flattened even-width row order to the lexicographic sigma order used by external insertions.
 - `Combinatorics.FiniteIndex.local_add_block_mul_lt_iff` — Characterizes row-major order using raw coordinates, including the within-block case needed in external diagram comparison.
 - `Combinatorics.FiniteIndex.ofFn_blockEquiv` — Identifies fixed-width row-major enumeration with concatenation without assuming a commutative reduction.
 - `Combinatorics.FiniteIndex.prod_ofFn_dependentBlockOrderIso` — Regroups an ordered product across variable-width blocks for arbitrary monoids, preserving noncommutative order.
