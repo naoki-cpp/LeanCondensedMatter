@@ -603,8 +603,8 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
       let sum := t.appFn!.appArg!
       if sum.isAppOfArity `Finset.sum 5 then
         let fn := sum.appArg!
-        let scoped ← onRange sum.appFn!.appArg! fn
-        return some (e.getAppArgs.map fun a => if a == fn then scoped else a)
+        let scopedFn ← onRange sum.appFn!.appArg! fn
+        return some (e.getAppArgs.map fun a => if a == fn then scopedFn else a)
   -- A rewrite by congrArg uses the function at both endpoints of the equality.
   -- Check both applications, the equality proof and the original arguments.
   if op == `congrArg && e.getAppNumArgs == 6 then
