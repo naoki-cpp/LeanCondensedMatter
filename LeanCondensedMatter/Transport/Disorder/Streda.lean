@@ -109,6 +109,56 @@ theorem average_regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders
       (retardedResolvent K E Γ) Y (advancedResolvent K E Γ)) + _
   ring
 
+/-- Signed correction to the Bastin integral for a supplied RA trace. -/
+def retardedAdvancedCorrection (Γ : ℝ) (X Y : H →L[ℂ] H)
+    (a d : ℝ) (f' trace : ℝ → ℂ) : ℂ :=
+  ∫ E in a..d, f' E *
+    (D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y - trace E)
+
+/-- Integrated residual estimate for any supplied propagators and dressed vertex. -/
+theorem norm_retardedAdvancedCorrection_le (Γ : ℝ) (hΓ : Γ ≠ 0)
+    (X Y : H →L[ℂ] H) (a d : ℝ) (had : a ≤ d) (f' : ℝ → ℂ)
+    (R Z A : ℝ → H →L[ℂ] H) :
+    let bound := fun E => ‖f' E‖ * D.twoGreenTraceResidualBound E Γ E (-Γ) X Y (R E) (Z E) (A E)
+    IntervalIntegrable bound volume a d →
+      ‖D.retardedAdvancedCorrection Γ X Y a d f'
+        (fun E => twoGreenVertexTraceKernel X (R E) (Z E) (A E))‖ ≤ ∫ E in a..d, bound E := by
+  intro bound hint
+  unfold retardedAdvancedCorrection
+  refine intervalIntegral.norm_integral_le_of_norm_le had (.of_forall ?_) hint
+  intro E _
+  rw [norm_mul]
+  exact mul_le_mul_of_nonneg_left
+    (D.norm_averagedTwoGreenTrace_sub_dressed_le_residuals E Γ E (-Γ)
+      (neg_ne_zero.mpr hΓ) X Y (R E) (Z E) (A E)) (norm_nonneg _)
+
+set_option maxHeartbeats 600000 in
+-- Elaborating the lifted ensemble average and the interval-integral rewrites needs a larger budget.
+/-- Replacing the RA term leaves the same-side, sea and endpoint terms unchanged. -/
+theorem average_bastin_add_retardedAdvancedCorrection
+    (Γ : ℝ) (hΓ : 0 < Γ) (trace : ℝ → ℂ)
+    (X Y : H →L[ℂ] H) (a d : ℝ) (f f' : ℝ → ℂ)
+    (hf : ContinuousOn f (Set.uIcc a d))
+    (hf' : ∀ E ∈ Set.Ioo (min a d) (max a d), HasDerivAt f (f' E) E)
+    (hfi : IntervalIntegrable f' volume a d)
+    (hmodel : IntervalIntegrable (fun E => f' E * trace E) volume a d) :
+    D.average (fun s => regularizedTracedBastinEnergyIntegral
+      (D.configurationHamiltonian s).1 X Y Γ a d f) +
+      D.retardedAdvancedCorrection Γ X Y a d f' trace =
+    -(∫ E in a..d, f' E * trace E) +
+      D.average (fun s =>
+        let H := (D.configurationHamiltonian s).1
+        regularizedTracedStredaBoundaryTerm H X Y Γ a d f +
+        (∫ E in a..d, f' E * sameSideVertexTraceRemainder X Y
+          (retardedResolvent H E Γ) (advancedResolvent H E Γ)) +
+        (∫ E in a..d, f E * regularizedStredaIITraceKernel H X Y E Γ)) := by
+  have hra := D.integral_weightedAveragedRetardedAdvanced Γ a d hΓ.ne' f' hfi X Y
+  rw [D.average_regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders Γ a d hΓ f f'
+    hf hf' hfi X Y, retardedAdvancedCorrection]
+  simp_rw [mul_sub]
+  rw [intervalIntegral.integral_sub hra.1 hmodel]
+  ring
+
 end
 end FiniteDisorderEnsemble
 end QuantumTheory.Transport

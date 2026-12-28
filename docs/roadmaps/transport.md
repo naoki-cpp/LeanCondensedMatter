@@ -228,9 +228,12 @@ For a common positive broadening and a smooth occupation on a finite energy
 window, the [exact quenched Středa decomposition](../../LeanCondensedMatter/Transport/Disorder/Streda.lean)
 puts the normalized ensemble average of the ordered RA insertion inside the
 occupation-weighted integral. The RR/AA, conventional sea and both weighted
-cutoff terms remain configuration-wise averages. The [finite MassiveDirac
+cutoff terms remain configuration-wise averages. A supplied RA trace changes the
+integral by `retardedAdvancedCorrection`. Its norm estimate uses arbitrary supplied
+propagators and a dressed vertex. The [finite MassiveDirac
 comparison](../../LeanCondensedMatter/Models/MassiveDirac/ManyBody/FiniteBornLadder.lean)
-uses this identity before replacing only the RA term. The dynamical contact,
+uses the two Green operators of a single SCBA solution and assumes invertibility
+of the ladder shift built from the same second moment. The dynamical contact,
 static Ward cancellation and positive-volume normalization remain explicit in
 the separate Fock-to-static comparison; the trace identity alone does not
 derive any of them or exchange a regulator limit with a volume limit.

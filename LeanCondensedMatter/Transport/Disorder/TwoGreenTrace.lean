@@ -215,6 +215,23 @@ theorem norm_averagedTwoGreenTrace_sub_meanProduct_le_uniformPotential_sq
         sourceVertex potentialBound hpotential)
       (mul_nonneg (Nat.cast_nonneg _) (norm_nonneg _)))
 
+/-- Residual estimate for the two propagators and the connected vertex insertion.
+The right regulator must be nonzero for the resolvent estimate. -/
+def twoGreenTraceResidualBound
+    (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
+    (measuredVertex bareSourceVertex suppliedLeftGreen dressedSourceVertex suppliedRightGreen :
+      H →L[ℂ] H) : ℝ :=
+      ((Module.finrank ℂ H : ℝ) * ‖measuredVertex‖) *
+        (‖ensemble.averagedGreenOfRegulator energyLeft regulatorLeft -
+              suppliedLeftGreen‖ * ‖bareSourceVertex‖ * |regulatorRight|⁻¹ +
+          ‖suppliedLeftGreen‖ * ‖bareSourceVertex‖ *
+            ‖ensemble.averagedGreenOfRegulator energyRight regulatorRight -
+              suppliedRightGreen‖ +
+          ‖ensemble.connectedTwoGreenInsertionOfRegulators
+                energyLeft regulatorLeft energyRight regulatorRight bareSourceVertex -
+              suppliedLeftGreen * (dressedSourceVertex - bareSourceVertex) *
+                suppliedRightGreen‖)
+
 /-- Explicit residual-norm stability of the finite-dimensional two-Green trace against
 arbitrary supplied propagators and a dressed source vertex. This bounds the *actual*
 connected-vertex mismatch, not the connected insertion alone. -/
@@ -228,16 +245,9 @@ theorem norm_averagedTwoGreenTrace_sub_dressed_le_residuals
         measuredVertex bareSourceVertex -
       twoGreenVertexTraceKernel
         measuredVertex suppliedLeftGreen dressedSourceVertex suppliedRightGreen‖ ≤
-      ((Module.finrank ℂ H : ℝ) * ‖measuredVertex‖) *
-        (‖ensemble.averagedGreenOfRegulator energyLeft regulatorLeft -
-              suppliedLeftGreen‖ * ‖bareSourceVertex‖ * |regulatorRight|⁻¹ +
-          ‖suppliedLeftGreen‖ * ‖bareSourceVertex‖ *
-            ‖ensemble.averagedGreenOfRegulator energyRight regulatorRight -
-              suppliedRightGreen‖ +
-          ‖ensemble.connectedTwoGreenInsertionOfRegulators
-                energyLeft regulatorLeft energyRight regulatorRight bareSourceVertex -
-              suppliedLeftGreen * (dressedSourceVertex - bareSourceVertex) *
-                suppliedRightGreen‖) := by
+      ensemble.twoGreenTraceResidualBound energyLeft regulatorLeft energyRight regulatorRight
+        measuredVertex bareSourceVertex suppliedLeftGreen dressedSourceVertex suppliedRightGreen := by
+  unfold twoGreenTraceResidualBound
   let meanR := ensemble.averagedGreenOfRegulator energyRight regulatorRight
   have hmeanR : ‖meanR‖ ≤ |regulatorRight|⁻¹ := by
     unfold meanR averagedGreenOfRegulator
