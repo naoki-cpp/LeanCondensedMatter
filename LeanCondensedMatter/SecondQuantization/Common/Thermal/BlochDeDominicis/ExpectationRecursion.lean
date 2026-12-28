@@ -130,8 +130,8 @@ theorem bloch_de_dominicis_orderIso (data : ExpectationPairingRecursion Operator
         (fun a b => data.pairValue (C a) (C b)) := by
   rw [data.bloch_de_dominicis n _ hC, pairingSum]
   refine Fintype.sum_equiv (PairingOn.transportEquiv e.toEquiv).symm _ _ fun p => ?_
-  exact (PairingOn.evaluation_pow_crossingCount_transport_eq_of_strictMono
-    (s.zetaInt : ℂ) p e.toEquiv e.strictMono (fun a b => data.pairValue (C a) (C b))).symm
+  exact (PairingOn.evaluation_pow_crossingCount_transport_eq_of_orderIso
+    (s.zetaInt : ℂ) p e (fun a b => data.pairValue (C a) (C b))).symm
 
 end ExpectationPairingRecursion
 
