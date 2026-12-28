@@ -169,10 +169,9 @@ theorem componentLegShuffle_restrictComponent_partner
     d.pairing.restrictAlongEquiv_partner_symm_val _ (d.mem_component_iff_partner B)
       (d.componentBlockLegEquiv B).symm p
 
-/-- The restricted diagram realizes the induced subgraph on the component vertices. -/
-noncomputable def restrictComponentVertexGraphIso :
-    (d.restrictComponent B).vertexGraph ≃g
-      d.vertexGraph.induce (↑B.1 : Set ((Fin (2 * E) ⊕ ↥S))) := by
+/-- A component remains connected in local coordinates, even for a pure vacuum block. -/
+theorem restrictComponent_isConnected :
+    (d.restrictComponent B).vertexGraph.Connected := by
   classical
   let T := rightSubtypeSector B.1
   let vEquiv : (Fin (2 * d.externalPairCount B) ⊕ ↥T) ≃ ↥B.1 :=
@@ -184,18 +183,16 @@ noncomputable def restrictComponentVertexGraphIso :
     cases p using FiniteIndex.singletonBlock_cases (r := r) (S := T) (E := d.externalPairCount B) <;>
       dsimp only [T] <;> simp only [componentLegShuffle_singletonIndex, componentLegShuffle_blockIndex,
         FiniteIndex.singletonBlockVertex_singletonIndex, FiniteIndex.singletonBlockVertex_blockIndex] <;> rfl
-  simp only [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered,
-    VertexDiagram.EvenBlocks.restrictComponent, pairing_equivData_symm]
-  exact d.pairing.vertexGraphRestrictAlongEquivIso
-    (s := (↑B.1 : Set ((Fin (2 * E) ⊕ ↥S)))) (FiniteIndex.singletonBlockVertex (r := r))
-    (FiniteIndex.singletonBlockVertex (r := r)) (d.mem_component_iff_partner B)
-    (d.componentBlockLegEquiv B).symm vEquiv (fun p => (hv p).symm)
-
-/-- A component remains connected in local coordinates, even for a pure vacuum block. -/
-theorem restrictComponent_isConnected :
-    (d.restrictComponent B).vertexGraph.Connected := by
+  have iso : (d.restrictComponent B).vertexGraph ≃g
+      d.vertexGraph.induce (↑B.1 : Set ((Fin (2 * E) ⊕ ↥S))) := by
+    simp only [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered,
+      VertexDiagram.EvenBlocks.restrictComponent, pairing_equivData_symm]
+    exact d.pairing.vertexGraphRestrictAlongEquivIso
+      (s := (↑B.1 : Set ((Fin (2 * E) ⊕ ↥S)))) (FiniteIndex.singletonBlockVertex (r := r))
+      (FiniteIndex.singletonBlockVertex (r := r)) (d.mem_component_iff_partner B)
+      (d.componentBlockLegEquiv B).symm vEquiv (fun p => (hv p).symm)
   obtain ⟨v, -, hvB⟩ := d.vertexGraph.componentPartition.part_surjOn B.2
-  exact (d.restrictComponentVertexGraphIso B).connected_iff.mpr
+  exact iso.connected_iff.mpr
     (hvB ▸ d.vertexGraph.connected_induce_componentBlock v)
 
 /-- The total ordered inter-component inversion parity of the full component-leg shuffle is exactly
