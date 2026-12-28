@@ -154,7 +154,7 @@ theorem peierlsThermalResponse_zero_static_eq_zero
   let T := freePeierlsConductivityTable b geometry measured source K ε β μ q hbar
   have h := freePeierlsConductivityTable_static_add_contact
     b geometry measured source K ε β μ q hbar hhbar hK
-  change finiteLehmannTableResponse hbar 0 0 T.lehmann + T.contact = 0 at h
+  change finiteLehmannTableResponse hbar (hscale := ⟨hhbar⟩) 0 0 T.lehmann + T.contact = 0 at h
   rw [finiteLehmannTableResponse_eq_complexEnergyResponse hbar 0 0 _ hhbar] at h
   rw [peierlsThermalResponse_zero_eq_finiteTable_of_eigenbasis
     b geometry measured source K ε β μ q hbar hβ 0 g hK]

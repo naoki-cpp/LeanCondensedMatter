@@ -141,8 +141,10 @@ theorem twoSiteDimerGroundState_lehmannResponse_frequency
     twoSiteDimerGroundStateTransitionWeight_zero_one,
     twoSiteDimerGroundStateTransitionWeight_one_zero,
     finiteLehmannTableTransitionData_weight_diag, sub_self]
-  simp only [lehmannTerm, zero_mul, zero_add, add_zero]
-  rw [hgapMinus, hgapPlus]
+  simp only [lehmannTerm, Complex.simplePoleFinitePart_zero, zero_add, add_zero]
+  rw [hgapMinus, hgapPlus, Complex.simplePoleFinitePart_eq_div _ _ hminus,
+    Complex.simplePoleFinitePart_eq_div _ _ hplus]
+  simp only [div_eq_mul_inv]
   rw [twoSiteDimerFrequencyDenominator_eq_transitionProduct]
   field_simp [hminus, hplus]
   apply Complex.ext

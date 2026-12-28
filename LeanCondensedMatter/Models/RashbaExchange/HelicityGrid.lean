@@ -172,6 +172,7 @@ theorem spectralResponse [Fintype κ] (m α q h : ℝ) [NeZero m] (p : κ → �
   let t := table m α q h p f hg
   let term (i j : κ × Fin 2) :=
     t.transitionNumerator i j / (((t.energy i - t.energy j : ℝ) : ℂ) + z)
+  rw [finiteLehmannTableComplexEnergyResponse_eq_sum _ _ hz]
   change (∑ ij : (κ × Fin 2) × (κ × Fin 2), term ij.1 ij.2) = _
   simp only [Fintype.sum_prod_type]
   apply Finset.sum_congr rfl

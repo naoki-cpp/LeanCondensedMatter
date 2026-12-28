@@ -102,7 +102,9 @@ theorem ResponseChannel.liouvilleResponse_eq_finiteComplexEnergyResponse
   simp only [ResponseChannel.liouvilleResponse, ResponseChannel.finiteComplexEnergyResponse]
   congr 1
   rw [← sum_transitionNumerator_eq_eigenbasisExpectation_reverse_commutator,
-    finiteLehmannTableComplexEnergyResponse]
+    finiteLehmannTableComplexEnergyResponse_eq_sum _ _ (by
+      intro i j he
+      exact hz (by simpa using congrArg Complex.im he))]
   refine Finset.sum_congr rfl fun mn _ => ?_
   simp only [FiniteLehmannTable.transitionNumerator, finiteLehmannTableOfEigenbasis,
     liouvilleInverse_matrixEntry system data hz, ← mul_div_assoc]

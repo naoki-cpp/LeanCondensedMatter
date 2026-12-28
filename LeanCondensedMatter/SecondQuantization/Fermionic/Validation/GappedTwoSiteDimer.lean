@@ -172,7 +172,8 @@ theorem twoSiteGappedBenchmark_lehmannResponse_zero_one :
   apply Complex.ext <;>
     norm_num [finiteLehmannTableTransitionData, orderedLehmannEnergyGap,
       orderedLehmannTransitionWeight, twoSiteGappedBenchmarkLehmannTable,
-      twoSiteDimerEnergyBasisCurrent, lehmannTerm, lehmannDenominator, Complex.normSq]
+      twoSiteDimerEnergyBasisCurrent, lehmannTerm, Complex.simplePoleFinitePart_eq_div _ _ (lehmannDenominator_ne_zero 1 0 1 _ one_ne_zero),
+      div_eq_mul_inv, lehmannDenominator, Complex.normSq]
 
 /-- Independent direct Kubo/Lehmann cross-check at `ω = 0`, `η = 1`, written from the two explicit
 nonzero transitions and the operator-derived contact rather than through `FiniteConductivityTable`. -/
@@ -184,7 +185,8 @@ theorem twoSiteGappedBenchmark_directKuboLehmann_zero_one :
         (16 : ℂ) / 145 := by
   rw [twoSiteDimerUnitVolume_normalization_frequency]
   apply Complex.ext <;>
-    norm_num [twoSiteDimerComplexRate, lehmannTerm, lehmannDenominator, Complex.normSq]
+    norm_num [twoSiteDimerComplexRate, lehmannTerm, Complex.simplePoleFinitePart_eq_div _ _ (lehmannDenominator_ne_zero 1 0 1 _ one_ne_zero),
+      div_eq_mul_inv, lehmannDenominator, Complex.normSq]
 
 /-- Exact nonzero-gap, nonzero-hopping conductivity benchmark at `ω = 0`, `η = 1`. -/
 theorem twoSiteGappedBenchmark_conductivity_zero_one :

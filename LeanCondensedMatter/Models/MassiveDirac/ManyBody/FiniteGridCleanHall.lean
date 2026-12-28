@@ -175,12 +175,13 @@ private theorem gridCellCurrent_matrix (v m : ℝ) (px py : Grid → ℝ)
 private theorem gridCellLehmann (v m : ℝ) (px py : Grid → ℝ)
     (hE : ∀ k, energy v m (px k) (py k) ≠ 0) (measured source : Fin 2)
     (e β μ hbar ω η : ℝ) (_hhbar : hbar ≠ 0) :
-    finiteLehmannTableResponse hbar ω η
+    finiteLehmannTableResponse hbar (hscale := ⟨_hhbar⟩) ω η
       (finiteGridConductivityTable (gridCellBasis v m px py hE) (gridCellEnergy v m px py)
         measured source e v β μ 0).lehmann =
-      ∑ k, finiteLehmannTableResponse hbar ω η
+      ∑ k, finiteLehmannTableResponse hbar (hscale := ⟨_hhbar⟩) ω η
         (pointwiseThermalLehmannTable measured source β μ e v m (px k) (py k) (hE k)) := by
   classical
+  letI : NeZero hbar := ⟨_hhbar⟩
   let T := (finiteGridConductivityTable (gridCellBasis v m px py hE) (gridCellEnergy v m px py)
     measured source e v β μ 0).lehmann
   let f : Mode → Mode → ℂ := fun a b =>

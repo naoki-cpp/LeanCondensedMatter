@@ -14,7 +14,7 @@ noncomputable section
 
 /-- At zero switching rate, nonzero detuning makes the scalar denominator nonzero. -/
 theorem lehmannDenominator_zero_rate_ne_zero
-    (hbar omega energyGap : ℝ)
+    (hbar omega energyGap : ℝ) [NeZero hbar]
     (hdetuning : omega + energyGap / hbar ≠ 0) :
     lehmannDenominator hbar omega 0 energyGap ≠ 0 := by
   intro hzero
@@ -24,7 +24,7 @@ theorem lehmannDenominator_zero_rate_ne_zero
 
 /-- At fixed nonzero rate, a scalar Lehmann term has the direct static limit. -/
 theorem hasStaticLimit_lehmannTerm
-    (hbar eta energyGap : ℝ) (weight : ℂ) (heta : eta ≠ 0) :
+    (hbar eta energyGap : ℝ) [NeZero hbar] (weight : ℂ) (heta : eta ≠ 0) :
     HasStaticLimit
       (fun omega : ℝ => lehmannTerm hbar omega eta energyGap weight)
       (lehmannTerm hbar 0 eta energyGap weight) := by
@@ -34,7 +34,7 @@ theorem hasStaticLimit_lehmannTerm
 
 /-- Regulator removal for one scalar term, provided its weight vanishes or it is nonresonant. -/
 theorem hasAdiabaticRemovalLimit_lehmannTerm
-    (hbar omega energyGap : ℝ) (weight : ℂ)
+    (hbar omega energyGap : ℝ) [NeZero hbar] (weight : ℂ)
     (hregular : weight = 0 ∨ omega + energyGap / hbar ≠ 0) :
     HasAdiabaticRemovalLimit
       (fun eta : ℝ => lehmannTerm hbar omega eta energyGap weight)
@@ -46,7 +46,7 @@ theorem hasAdiabaticRemovalLimit_lehmannTerm
 
 /-- Static continuity of one zero-rate term under zero weight or nonzero energy gap. -/
 theorem hasStaticLimit_lehmannTerm_zero_rate
-    (hbar energyGap : ℝ) (weight : ℂ) (hhbar : hbar ≠ 0)
+    (hbar energyGap : ℝ) [NeZero hbar] (weight : ℂ)
     (hregular : weight = 0 ∨ energyGap ≠ 0) :
     HasStaticLimit
       (fun omega : ℝ => lehmannTerm hbar omega 0 energyGap weight)
@@ -55,7 +55,7 @@ theorem hasStaticLimit_lehmannTerm_zero_rate
     rcases hregular with hweight | hgap
     · exact Or.inl hweight
     · exact Or.inr (lehmannDenominator_zero_rate_ne_zero hbar 0 energyGap
-        (by simpa only [zero_add] using div_ne_zero hgap hhbar))
+        (by simpa only [zero_add] using div_ne_zero hgap (NeZero.ne hbar)))
   simpa [HasStaticLimit] using
     (continuousAt_lehmannTerm hbar energyGap weight continuousAt_id
       continuousAt_const hden).tendsto
@@ -66,7 +66,7 @@ pole in the switching rate. In Gibbs states the commutator weights already vanis
 termwise (Watzenböck et al., arXiv:2112.02903, Eqs. (9)–(11)). -/
 theorem finset_frequencyTerm_has_both_local_iterated_limits_iff
     {κ : Type*} (s : Finset κ)
-    (hbar : ℝ) (transition : κ → LehmannTransitionData hbar) (hhbar : hbar ≠ 0) :
+    (hbar : ℝ) [NeZero hbar] (transition : κ → LehmannTransitionData hbar) :
     HasLocalStaticThenAdiabaticLimit
         (fun omega eta => ∑ j ∈ s, (transition j).frequencyTerm omega eta)
         (∑ j ∈ s, (transition j).frequencyTerm 0 0) ∧
@@ -74,18 +74,20 @@ theorem finset_frequencyTerm_has_both_local_iterated_limits_iff
         (fun omega eta => ∑ j ∈ s, (transition j).frequencyTerm omega eta)
         (∑ j ∈ s, (transition j).frequencyTerm 0 0) ↔
       ∑ j ∈ s with (transition j).energyGap = 0, (transition j).weight = 0 := by
+  have hhbar := NeZero.ne hbar
   let t := s.filter fun j => (transition j).energyGap ≠ 0
   let F := fun ω η => ∑ j ∈ t, (transition j).frequencyTerm ω η
   let R := ∑ j ∈ s with (transition j).energyGap = 0, (transition j).weight
   have hsplit (ω η : ℝ) :
       ∑ j ∈ s, (transition j).frequencyTerm ω η =
-        R * (lehmannDenominator hbar ω η 0)⁻¹ + F ω η := by
+        R * (if lehmannDenominator hbar ω η 0 = 0 then 0 else (lehmannDenominator hbar ω η 0)⁻¹) + F ω η := by
     rw [← Finset.sum_filter_add_sum_filter_not s (fun j => (transition j).energyGap = 0)]
     unfold R
     rw [Finset.sum_mul]
     refine congrArg (· + F ω η) (Finset.sum_congr rfl ?_)
     intro j hj
     rw [LehmannTransitionData.frequencyTerm, lehmannTerm, (Finset.mem_filter.mp hj).2]
+    simp only [Complex.simplePoleFinitePart, mul_ite, mul_zero, div_eq_mul_inv]
   have hgap (j) (hj : j ∈ t) : (transition j).energyGap ≠ 0 := (Finset.mem_filter.mp hj).2
   have hnear : ∀ᶠ ω : ℝ in 𝓝 0, ∀ j ∈ t, ω + (transition j).energyGap / hbar ≠ 0 := by
     refine (Filter.eventually_all_finset t).2 fun j hj => ?_
@@ -116,7 +118,7 @@ theorem finset_frequencyTerm_has_both_local_iterated_limits_iff
       exact tendsto_finsetSum t fun j _ =>
         hasStaticLimit_lehmannTerm hbar η _ _ (ne_of_gt hη)
     · exact tendsto_finsetSum t fun j hj =>
-        hasStaticLimit_lehmannTerm_zero_rate hbar _ _ hhbar (.inr (hgap j hj))
+        hasStaticLimit_lehmannTerm_zero_rate hbar _ _ (.inr (hgap j hj))
 
 end
 end LinearResponse

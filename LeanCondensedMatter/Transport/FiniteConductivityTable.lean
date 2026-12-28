@@ -55,7 +55,7 @@ The table does not impose this coupling. -/
 noncomputable def finiteConductivityTableValue
     {ι : Type*} [Fintype ι]
     (volume : PositiveVolume)
-    (hbar omega eta : ℝ) (table : FiniteConductivityTable ι) : ℂ :=
+    (hbar omega eta : ℝ) [hscale : NeZero hbar] (table : FiniteConductivityTable ι) : ℂ :=
   finiteVolumeConductivityFromVectorPotential volume omega eta
     (finiteLehmannTableResponse hbar omega eta table.lehmann + table.contact)
 
@@ -69,7 +69,7 @@ theorem finiteConductivityTableValue_eq_subtractedLehmann
     {ι : Type*} [Fintype ι]
     (volume : PositiveVolume) (hbar ω η : ℝ) (table : FiniteConductivityTable ι)
     (hhbar : 0 < hbar) (hη : 0 < η) :
-    finiteConductivityTableValue volume hbar ω η table =
+    finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) ω η table =
       (∑ mn : ι × ι,
         if table.lehmann.energy mn.1 = table.lehmann.energy mn.2 then 0 else
         Complex.I * (hbar : ℂ) * table.lehmann.transitionNumerator mn.1 mn.2 /
@@ -168,7 +168,7 @@ private theorem tendsto_finiteConductivityTableRegularDC
 private theorem finiteConductivityTableValue_re_zero_frequency
     {ι : Type*} [Fintype ι] (volume : PositiveVolume) (hbar η : ℝ)
     (table : FiniteConductivityTable ι) (hhbar : 0 < hbar) (hη : 0 < η) :
-    (finiteConductivityTableValue volume hbar 0 η table).re =
+    (finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) 0 η table).re =
       finiteConductivityTableRegularDC volume hbar η table.lehmann -
         ((table.lehmann.residueAt 0).im / (volume.volume * hbar)) / η ^ 2 -
         (table.lehmann.regularStatic + table.contact).re / volume.volume / η := by
@@ -200,14 +200,14 @@ parts in Benfatto et al., Eqs. (2.11)–(2.12). -/
 theorem tendsto_finiteConductivityTableValue_re_zero_rate_iff
     {ι : Type*} [Fintype ι] (volume : PositiveVolume) (hbar : ℝ)
     (table : FiniteConductivityTable ι) (hhbar : 0 < hbar) (result : ℝ) :
-    Tendsto (fun η : ℝ => (finiteConductivityTableValue volume hbar 0 η table).re)
+    Tendsto (fun η : ℝ => (finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) 0 η table).re)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds result) ↔
       (table.lehmann.residueAt 0).im = 0 ∧
         (table.lehmann.regularStatic + table.contact).re = 0 ∧
         result = finiteLehmannDCSpectralCoefficient volume hbar table.lehmann := by
   let l : Filter ℝ := nhdsWithin 0 (Set.Ioi 0)
   haveI : NeBot l := nhdsWithin_Ioi_neBot le_rfl
-  let f := fun η : ℝ => (finiteConductivityTableValue volume hbar 0 η table).re
+  let f := fun η : ℝ => (finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) 0 η table).re
   let g := fun η : ℝ => finiteConductivityTableRegularDC volume hbar η table.lehmann
   let a := (table.lehmann.residueAt 0).im / (volume.volume * hbar)
   let b := (table.lehmann.regularStatic + table.contact).re / volume.volume
@@ -257,8 +257,8 @@ theorem tendsto_finiteConductivityTableValue_re_zero_rate
     {ι : Type*} [Fintype ι] (volume : PositiveVolume) (hbar : ℝ)
     (table : FiniteConductivityTable ι) (hhbar : 0 < hbar)
     (hresidue : table.lehmann.residueAt 0 = 0)
-    (hcontact : finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact = 0) :
-    Tendsto (fun η : ℝ => (finiteConductivityTableValue volume hbar 0 η table).re)
+    (hcontact : finiteLehmannTableResponse hbar (hscale := ⟨hhbar.ne'⟩) 0 0 table.lehmann + table.contact = 0) :
+    Tendsto (fun η : ℝ => (finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) 0 η table).re)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (finiteLehmannDCSpectralCoefficient volume hbar table.lehmann)) :=
   (tendsto_finiteConductivityTableValue_re_zero_rate_iff volume hbar table hhbar _).2

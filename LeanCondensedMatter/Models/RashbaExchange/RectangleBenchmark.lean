@@ -229,7 +229,7 @@ theorem conductivityYX_eq_finiteLehmannTable :
 
 private theorem singleOccupied_lehmann {ι : Type*} [Fintype ι] [DecidableEq ι]
     (T : FiniteLehmannTable ι) (k : ι)
-    (hp : ∀ j, T.probability j = if j = k then 1 else 0) (z : ℂ) :
+    (hp : ∀ j, T.probability j = if j = k then 1 else 0) (z : ℂ) (hz : z.im ≠ 0) :
     -finiteLehmannTableComplexEnergyResponse T z =
       ∑ n, (T.matrixA k n * T.matrixB n k /
         (((T.energy k - T.energy n : ℝ) : ℂ) + z) -
@@ -243,7 +243,9 @@ private theorem singleOccupied_lehmann {ι : Type*} [Fintype ι] [DecidableEq ι
       (if n = k then w m n else 0) - (if m = k then w m n else 0) := by
     by_cases hm : m = k <;> by_cases hn : n = k <;>
       simp [FiniteLehmannTable.transitionNumerator, hp, hm, hn, w, neg_div]
-  rw [finiteLehmannTableComplexEnergyResponse, Fintype.sum_prod_type]
+  rw [finiteLehmannTableComplexEnergyResponse_eq_sum _ _ (by
+    intro i j he
+    exact hz (by simpa using congrArg Complex.im he)), Fintype.sum_prod_type]
   simp_rw [ht, Finset.sum_sub_distrib, neg_sub]
   simp [Finset.sum_ite_irrel, w]
 
@@ -268,7 +270,7 @@ theorem conductivityYX_eq_occupied_resolvent_sum :
   calc
     conductivityYX = -finiteLehmannTableResponse 1 (7 / 10) (1 / 5) T / 6 :=
       conductivityYX_eq_finiteLehmannTable
-    _ = _ := by rw [e, singleOccupied_lehmann T occupied hp z]
+    _ = _ := by rw [e, singleOccupied_lehmann T occupied hp z (by norm_num [z])]
 
 end RectangleBenchmark
 end

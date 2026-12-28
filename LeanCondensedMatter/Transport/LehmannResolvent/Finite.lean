@@ -64,6 +64,9 @@ theorem eigenbasisTransitionData_frequencyTerm_eq_lehmannResolventTerm
   have hregulator : system.hbar * eta ≠ 0 := mul_ne_zero hhbar heta
   rw [eigenbasisTransitionData, orderedLehmannTransitionData_frequencyTerm_eq_energy
     _ _ _ _ _ _ _ _ _ hhbar]
+  rw [Complex.simplePoleFinitePart_eq_div _ _ (by
+    intro he
+    exact hregulator (by simpa using congrArg Complex.im he))]
   unfold lehmannResolventTerm lehmannResolventFactor
   rw [retardedResolvent, spectralResolvent_retarded_ofRegulator,
     resolvent_spectralParameterOfRegulator_apply_eigenvector _ system.hamiltonian.2

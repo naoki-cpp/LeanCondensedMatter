@@ -371,7 +371,7 @@ theorem finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable
     let ν := 2 * Real.pi * (m : ℝ) / β
     QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume 0 (ν / hbar)
       (peierlsThermalResponse b geometry measured source K ε β μ q hbar m g 0) =
-      QuantumTheory.Transport.finiteConductivityTableValue volume hbar 0 (ν / hbar)
+      QuantumTheory.Transport.finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) 0 (ν / hbar)
         (freePeierlsConductivityTable b geometry measured source K ε β μ q hbar) := by
   dsimp only
   rw [peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
@@ -423,7 +423,7 @@ theorem freePeierlsConductivityTable_static_add_contact
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ε : Mode → ℝ) (β μ q hbar : ℝ)
     (hhbar : hbar ≠ 0) (hK : ∀ i, K (b i) = (ε i : ℂ) • b i) :
     let T := freePeierlsConductivityTable b geometry measured source K ε β μ q hbar
-    finiteLehmannTableResponse hbar 0 0 T.lehmann + T.contact = 0 := by
+    finiteLehmannTableResponse hbar (hscale := ⟨hhbar⟩) 0 0 T.lehmann + T.contact = 0 := by
   classical
   intro T
   let M := LinearMap.toMatrixAlgEquiv b

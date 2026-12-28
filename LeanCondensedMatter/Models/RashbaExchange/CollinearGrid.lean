@@ -115,6 +115,7 @@ theorem spectralResponse [Fintype κ] (m α q h : ℝ) [NeZero m] (p : κ → �
   let t := table m α q h p f
   let term (i j : κ × Fin 2) :=
     t.transitionNumerator i j / (((t.energy i - t.energy j : ℝ) : ℂ) + z)
+  rw [finiteLehmannTableComplexEnergyResponse_eq_sum _ _ hz]
   change (∑ ij : (κ × Fin 2) × (κ × Fin 2), term ij.1 ij.2) = _
   simp only [Fintype.sum_prod_type]
   apply Finset.sum_congr rfl
@@ -206,7 +207,7 @@ sum of squared band separation and squared switching energy. -/
 theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
     (m α q h hbar η : ℝ) [NeZero m] (p : κ → ℝ) (f : κ × Fin 2 → ℝ)
     (hh : 0 < hbar) (hη : 0 < η) :
-    Transport.finiteConductivityTableValue V hbar 0 η ⟨table m α q h p f, 0⟩ =
+    Transport.finiteConductivityTableValue V hbar (hscale := ⟨hh.ne'⟩) 0 η ⟨table m α q h p f, 0⟩ =
       ∑ k, ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
         (V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ) := by
   have hz (d : ℝ) : (d : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)) ≠ 0 := by
@@ -267,7 +268,7 @@ disordered steady-state limit. -/
 theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
     (m α q h hbar : ℝ) [NeZero m] (p : κ → ℝ) (f : κ × Fin 2 → ℝ) (hh : 0 < hbar) :
     Tendsto (fun η : ℝ =>
-      Transport.finiteConductivityTableValue V hbar 0 η ⟨table m α q h p f, 0⟩)
+      Transport.finiteConductivityTableValue V hbar (hscale := ⟨hh.ne'⟩) 0 η ⟨table m α q h p f, 0⟩)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (∑ k, if hg : 2 * α * p k = 0 then 0 else
         have _hd : V.volume * (2 * α * p k) ^ 2 ≠ 0 :=

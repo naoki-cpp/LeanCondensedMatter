@@ -174,7 +174,8 @@ theorem hasSum_displacement_staticLehmann
     LieRing.of_associative_ring_bracket, smul_apply, sub_apply, mul_apply_eq_comp,
     inner_smul_right, inner_sub_right, h, data.hamiltonian_apply_basis, map_smul,
     inner_smul_left, Complex.conj_ofReal, orderedLehmannTransitionWeight]
-  rw [div_eq_iff (Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr he))]
+  rw [Complex.simplePoleFinitePart_eq_div _ _ (Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr he)),
+    div_eq_iff (Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr he))]
   push_cast
   ring
 

@@ -24,7 +24,7 @@ noncomputable section
 
 variable {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι)
 
-private theorem im_mul_ofReal_div_add (z : ℂ) (w d : ℝ) :
+private theorem im_mul_ofReal_div_add (z : ℂ) (w d : ℝ) (hd : (d : ℂ) + z ≠ 0) :
     (z * ((w : ℂ) / ((d : ℂ) + z))).im =
       z.im * (d * w) / normSq ((d : ℂ) + z) := by
   rw [← mul_div_assoc, div_im, ← sub_div, mul_div_assoc]
@@ -37,6 +37,7 @@ theorem im_mul_finiteLehmannTableComplexEnergyResponse_of_adjoint
     (hB : ∀ m n, table.matrixB n m = conj (table.matrixA m n)) (z : ℂ) :
     (z * finiteLehmannTableComplexEnergyResponse table z).im =
       ∑ mn : ι × ι,
+        if ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z = 0 then 0 else
         z.im * ((table.energy mn.1 - table.energy mn.2) *
           ((table.probability mn.2 - table.probability mn.1) *
             normSq (table.matrixA mn.1 mn.2))) /
@@ -45,7 +46,10 @@ theorem im_mul_finiteLehmannTableComplexEnergyResponse_of_adjoint
   apply Finset.sum_congr rfl
   intro mn _
   rw [FiniteLehmannTable.transitionNumerator, hB, mul_assoc, mul_conj, ← ofReal_mul]
-  exact im_mul_ofReal_div_add z _ _
+  by_cases hd : ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z = 0
+  · simp [hd]
+  · rw [if_neg hd, Complex.simplePoleFinitePart_eq_div _ _ hd]
+    exact im_mul_ofReal_div_add z _ _ hd
 
 /-- Population ordering only on transitions addressed by the probe implies the passivity
 inequality. Inversions on transitions with a vanishing matrix element do not enter. -/
@@ -58,6 +62,8 @@ theorem im_mul_finiteLehmannTableComplexEnergyResponse_nonneg_of_passive
   rw [im_mul_finiteLehmannTableComplexEnergyResponse_of_adjoint table hB]
   apply Finset.sum_nonneg
   intro mn _
+  split
+  · exact le_rfl
   by_cases ha : table.matrixA mn.1 mn.2 = 0
   · simp [ha, normSq_zero]
   · rw [← mul_assoc (table.energy mn.1 - table.energy mn.2)]

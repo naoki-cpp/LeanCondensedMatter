@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Topology.Algebra.InfiniteSum.Module
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -21,7 +22,7 @@ abbrev orderedLehmannEnergyGap (energyM energyN : ℝ) : ℝ :=
 /-- Canonical physical weight `(i/ℏ)(pₘ-pₙ)AₘₙBₙₘ` of an ordered Lehmann transition. -/
 @[simp]
 noncomputable abbrev orderedLehmannTransitionWeight
-    (hbar probabilityM probabilityN : ℝ) (matrixAMN matrixBNM : ℂ) : ℂ :=
+    (hbar probabilityM probabilityN : ℝ) [NeZero hbar] (matrixAMN matrixBNM : ℂ) : ℂ :=
   (Complex.I / (hbar : ℂ)) *
     ((probabilityM - probabilityN : ℝ) : ℂ) * matrixAMN * matrixBNM
 
@@ -39,14 +40,14 @@ structure LehmannTransitionData (hbar : ℝ) where
 
 /-- Build the canonical transition data from ordered spectral entries. -/
 noncomputable def orderedLehmannTransitionData
-    (hbar energyM energyN probabilityM probabilityN : ℝ)
+    (hbar energyM energyN probabilityM probabilityN : ℝ) [NeZero hbar]
     (matrixAMN matrixBNM : ℂ) : LehmannTransitionData hbar where
   energyGap := orderedLehmannEnergyGap energyM energyN
   weight := orderedLehmannTransitionWeight hbar probabilityM probabilityN matrixAMN matrixBNM
 
 @[simp]
 theorem orderedLehmannTransitionData_energyGap
-    (hbar energyM energyN probabilityM probabilityN : ℝ)
+    (hbar energyM energyN probabilityM probabilityN : ℝ) [NeZero hbar]
     (matrixAMN matrixBNM : ℂ) :
     (orderedLehmannTransitionData hbar energyM energyN probabilityM probabilityN
       matrixAMN matrixBNM).energyGap =
@@ -54,7 +55,7 @@ theorem orderedLehmannTransitionData_energyGap
 
 @[simp]
 theorem orderedLehmannTransitionData_weight
-    (hbar energyM energyN probabilityM probabilityN : ℝ)
+    (hbar energyM energyN probabilityM probabilityN : ℝ) [NeZero hbar]
     (matrixAMN matrixBNM : ℂ) :
     (orderedLehmannTransitionData hbar energyM energyN probabilityM probabilityN
       matrixAMN matrixBNM).weight =
@@ -62,50 +63,55 @@ theorem orderedLehmannTransitionData_weight
 
 /-- The conventional fixed-rate Lehmann resolvent denominator. -/
 noncomputable def lehmannDenominator
-    (hbar omega eta energyGap : ℝ) : ℂ :=
+    (hbar omega eta energyGap : ℝ) [NeZero hbar] : ℂ :=
   (eta : ℂ) - Complex.I * ((omega + energyGap / hbar : ℝ) : ℂ)
 
 @[simp]
 theorem lehmannDenominator_re
-    (hbar omega eta energyGap : ℝ) :
+    (hbar omega eta energyGap : ℝ) [NeZero hbar] :
     (lehmannDenominator hbar omega eta energyGap).re = eta := by
   simp [lehmannDenominator]
 
 /-- A nonzero switching rate makes every scalar Lehmann denominator nonzero. -/
 theorem lehmannDenominator_ne_zero
-    (hbar omega eta energyGap : ℝ) (heta : eta ≠ 0) :
+    (hbar omega eta energyGap : ℝ) [NeZero hbar] (heta : eta ≠ 0) :
     lehmannDenominator hbar omega eta energyGap ≠ 0 := by
   exact fun hzero => heta (by simpa using congrArg Complex.re hzero)
 
 /-- One scalar term in a Lehmann representation. -/
 noncomputable def lehmannTerm
-    (hbar omega eta energyGap : ℝ) (weight : ℂ) : ℂ :=
-  weight * (lehmannDenominator hbar omega eta energyGap)⁻¹
+    (hbar omega eta energyGap : ℝ) [NeZero hbar] (weight : ℂ) : ℂ :=
+  Complex.simplePoleFinitePart weight (lehmannDenominator hbar omega eta energyGap)
 
 /-- A scalar Lehmann term is continuous along continuous frequency and rate paths when its
 weight vanishes or its denominator is nonzero at the point. -/
 theorem continuousAt_lehmannTerm
     {α : Type*} [TopologicalSpace α] {x : α}
-    (hbar energyGap : ℝ) (weight : ℂ) {omega eta : α → ℝ}
+    (hbar energyGap : ℝ) [NeZero hbar] (weight : ℂ) {omega eta : α → ℝ}
     (homega : ContinuousAt omega x) (heta : ContinuousAt eta x)
     (hregular : weight = 0 ∨
       lehmannDenominator hbar (omega x) (eta x) energyGap ≠ 0) :
     ContinuousAt (fun y => lehmannTerm hbar (omega y) (eta y) energyGap weight) x := by
   rcases hregular with hweight | hden
   · subst weight
-    simp only [lehmannTerm, zero_mul]
+    simp only [lehmannTerm, Complex.simplePoleFinitePart_zero]
     exact continuousAt_const
   · have hcont : ContinuousAt
         (fun y => lehmannDenominator hbar (omega y) (eta y) energyGap) x := by
       unfold lehmannDenominator
       fun_prop
-    exact continuousAt_const.mul (hcont.inv₀ hden)
+    have hc : ContinuousAt (fun y => weight *
+        (lehmannDenominator hbar (omega y) (eta y) energyGap)⁻¹) x :=
+      continuousAt_const.mul (hcont.inv₀ hden)
+    apply hc.congr
+    filter_upwards [hcont.eventually_ne hden] with y hy
+    simp only [lehmannTerm, Complex.simplePoleFinitePart, if_neg hy, div_eq_mul_inv]
 
 namespace LehmannTransitionData
 
 /-- Time-domain contribution of one canonical transition. -/
 noncomputable def timeTerm
-    {hbar : ℝ} (transition : LehmannTransitionData hbar) (t : ℝ) : ℂ :=
+    {hbar : ℝ} [NeZero hbar] (transition : LehmannTransitionData hbar) (t : ℝ) : ℂ :=
   transition.weight *
     Complex.exp
       (Complex.I * ((((transition.energyGap * t) / hbar : ℝ) : ℂ)))
@@ -113,13 +119,13 @@ noncomputable def timeTerm
 /-- The pure phase in a canonical time-domain transition does not change its norm. -/
 @[simp]
 theorem norm_timeTerm
-    {hbar : ℝ} (transition : LehmannTransitionData hbar) (t : ℝ) :
+    {hbar : ℝ} [NeZero hbar] (transition : LehmannTransitionData hbar) (t : ℝ) :
     ‖transition.timeTerm t‖ = ‖transition.weight‖ := by
   simp [timeTerm, Complex.norm_exp]
 
 /-- Fixed-rate frequency-domain contribution of one canonical transition. -/
 noncomputable def frequencyTerm
-    {hbar : ℝ} (transition : LehmannTransitionData hbar) (omega eta : ℝ) : ℂ :=
+    {hbar : ℝ} [NeZero hbar] (transition : LehmannTransitionData hbar) (omega eta : ℝ) : ℂ :=
   lehmannTerm hbar omega eta transition.energyGap transition.weight
 
 end LehmannTransitionData
@@ -127,11 +133,11 @@ end LehmannTransitionData
 /-- The ordered Lehmann term in energy units. The time-rate prefactor cancels
 before any matrix-element or transport specialization. -/
 theorem orderedLehmannTransitionData_frequencyTerm_eq_energy
-    (hbar omega eta energyM energyN probabilityM probabilityN : ℝ)
+    (hbar omega eta energyM energyN probabilityM probabilityN : ℝ) [NeZero hbar]
     (a b : ℂ) (hhbar : hbar ≠ 0) :
     (orderedLehmannTransitionData hbar energyM energyN probabilityM probabilityN a b).frequencyTerm
       omega eta =
-      ((probabilityN - probabilityM : ℝ) : ℂ) * a * b /
+      Complex.simplePoleFinitePart (((probabilityN - probabilityM : ℝ) : ℂ) * a * b)
         (((energyM - energyN : ℝ) : ℂ) + (hbar : ℂ) * (omega : ℂ) +
           Complex.I * ((hbar : ℂ) * (eta : ℂ))) := by
   let z : ℂ := ((energyM - energyN : ℝ) : ℂ) + (hbar : ℂ) * (omega : ℂ) +
@@ -144,7 +150,13 @@ theorem orderedLehmannTransitionData_frequencyTerm_eq_energy
     rw [neg_div, inv_neg, mul_neg, mul_inv_cancel₀ (div_ne_zero Complex.I_ne_zero hc)]
   simp only [LehmannTransitionData.frequencyTerm, lehmannTerm,
     orderedLehmannTransitionData_energyGap, orderedLehmannTransitionData_weight,
-    orderedLehmannEnergyGap, orderedLehmannTransitionWeight, hd, mul_inv_rev]
+    orderedLehmannEnergyGap, orderedLehmannTransitionWeight, hd]
+  change Complex.simplePoleFinitePart _ (_ * z) = Complex.simplePoleFinitePart _ z
+  have hn := div_ne_zero (neg_ne_zero.mpr Complex.I_ne_zero) hc
+  by_cases hz : z = 0
+  · simp only [hz, mul_zero, Complex.simplePoleFinitePart_at_zero]
+  rw [Complex.simplePoleFinitePart_eq_div _ _ (mul_ne_zero hn hz), Complex.simplePoleFinitePart_eq_div _ _ hz,
+    div_eq_mul_inv _ ((-Complex.I / (hbar : ℂ)) * z), mul_inv_rev _ z]
   change (Complex.I / (hbar : ℂ)) * _ * a * b * (z⁻¹ * _) = _ / z
   calc
     _ = ((Complex.I / (hbar : ℂ)) * (-Complex.I / (hbar : ℂ))⁻¹) *
@@ -156,13 +168,13 @@ namespace LehmannTransitionData
 
 /-- A transition multiplied by the damped frequency phase, before restricting time to the causal half-line. -/
 noncomputable def adiabaticTimeTerm
-    {hbar : ℝ} (transition : LehmannTransitionData hbar) (omega eta t : ℝ) : ℂ :=
+    {hbar : ℝ} [NeZero hbar] (transition : LehmannTransitionData hbar) (omega eta t : ℝ) : ℂ :=
   Complex.exp ((Complex.I * (omega : ℂ) - (eta : ℂ)) * (t : ℂ)) *
     transition.timeTerm t
 
 /-- Combine the switching phase and the ordered Lehmann phase into a single exponential. -/
 private theorem adiabaticTimeTerm_eq_weight_mul_exp
-    {hbar : ℝ} (transition : LehmannTransitionData hbar) (omega eta t : ℝ) :
+    {hbar : ℝ} [NeZero hbar] (transition : LehmannTransitionData hbar) (omega eta t : ℝ) :
     transition.adiabaticTimeTerm omega eta t =
       transition.weight * Complex.exp
         (-lehmannDenominator hbar omega eta transition.energyGap * (t : ℂ)) := by
@@ -173,19 +185,20 @@ private theorem adiabaticTimeTerm_eq_weight_mul_exp
 
 /-- The causal integral of a switched transition is its fixed-rate frequency term. -/
 theorem integral_adiabaticTimeTerm_Ioi_zero
-    {hbar : ℝ} (transition : LehmannTransitionData hbar) (omega eta : ℝ)
+    {hbar : ℝ} [NeZero hbar] (transition : LehmannTransitionData hbar) (omega eta : ℝ)
     (hη : 0 < eta) :
     (∫ t : ℝ in Ioi 0, transition.adiabaticTimeTerm omega eta t) =
       transition.frequencyTerm omega eta := by
+  have hd := lehmannDenominator_ne_zero hbar omega eta transition.energyGap hη.ne'
   simp_rw [adiabaticTimeTerm_eq_weight_mul_exp]
   rw [integral_const_mul, integral_exp_mul_complex_Ioi
     (a := -lehmannDenominator hbar omega eta transition.energyGap) (by simpa using hη)]
-  simp [frequencyTerm, lehmannTerm]
+  simp [frequencyTerm, lehmannTerm, Complex.simplePoleFinitePart_eq_div _ _ hd, div_eq_mul_inv]
 
 /-- The absolute integral of a switched transition is independent of frequency and gap.
 The estimate is at fixed positive rate and is not uniform as the rate goes to zero. -/
 theorem integral_norm_adiabaticTimeTerm_Ioi_zero
-    {hbar : ℝ} (transition : LehmannTransitionData hbar) (omega eta : ℝ)
+    {hbar : ℝ} [NeZero hbar] (transition : LehmannTransitionData hbar) (omega eta : ℝ)
     (hη : 0 < eta) :
     (∫ t : ℝ in Ioi 0, ‖transition.adiabaticTimeTerm omega eta t‖) =
       (1 / eta) * ‖transition.weight‖ := by
@@ -194,7 +207,7 @@ theorem integral_norm_adiabaticTimeTerm_Ioi_zero
 
 /-- Absolute weight summability permits exchanging the transition sum with the causal integral. -/
 theorem integral_tsum_adiabaticTimeTerm_Ioi_zero
-    {κ : Type*} [Countable κ] {hbar : ℝ}
+    {κ : Type*} [Countable κ] {hbar : ℝ} [NeZero hbar]
     (transition : κ → LehmannTransitionData hbar) (omega eta : ℝ)
     (hη : 0 < eta) (hweight : Summable fun j => ‖(transition j).weight‖) :
     (∫ t : ℝ in Ioi 0, ∑' j, (transition j).adiabaticTimeTerm omega eta t) =
@@ -214,7 +227,7 @@ theorem integral_tsum_adiabaticTimeTerm_Ioi_zero
 
 /-- The fixed-rate resolvent contribution is bounded by the absolute time integral. -/
 theorem norm_frequencyTerm_le
-    {hbar : ℝ} (transition : LehmannTransitionData hbar) (omega eta : ℝ) (hη : 0 < eta) :
+    {hbar : ℝ} [NeZero hbar] (transition : LehmannTransitionData hbar) (omega eta : ℝ) (hη : 0 < eta) :
     ‖transition.frequencyTerm omega eta‖ ≤ (1 / eta) * ‖transition.weight‖ := by
   rw [← transition.integral_adiabaticTimeTerm_Ioi_zero omega eta hη,
     ← transition.integral_norm_adiabaticTimeTerm_Ioi_zero omega eta hη]
@@ -223,7 +236,7 @@ theorem norm_frequencyTerm_le
 /-- An absolutely summable family of canonical transition weights produces a summable
 fixed-rate frequency series at any strictly positive switching rate. -/
 theorem summable_frequencyTerm_of_pos
-    {κ : Type*} {hbar : ℝ} (omega eta : ℝ)
+    {κ : Type*} {hbar : ℝ} [NeZero hbar] (omega eta : ℝ)
     (transition : κ → LehmannTransitionData hbar)
     (hweight : Summable fun j => ‖(transition j).weight‖) (heta : 0 < eta) :
     Summable fun j => (transition j).frequencyTerm omega eta := by
