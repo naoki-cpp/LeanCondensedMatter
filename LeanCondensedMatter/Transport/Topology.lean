@@ -3,6 +3,7 @@ Copyright (c) 2026 Naoki Yano. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naoki Yano
 -/
+import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import LeanCondensedMatter.Math.Geometry.Berry.Pointwise
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
@@ -450,9 +451,9 @@ def interbandHallWeightInBasis (k u v : K) (b : OrthonormalBasis ι ℂ H)
 /-- The zero-temperature antisymmetric interband expression is the negative
 occupied projector curvature, with the ordered vertices of
 [Qi–Wu–Zhang, Eq. (A2)](https://arxiv.org/pdf/cond-mat/0505308#page=7).
-Differentiating commutation gives the gap denominator; differentiating
-idempotence discards same-occupation terms. No differentiable frame or
-nondegeneracy within a group is needed. -/
+Differentiating commutation gives the gap denominator. Trace cyclicity lets
+us insert the complementary projector to retain only transitions across
+the Fermi gap. No differentiable frame or nondegeneracy within a group is needed. -/
 theorem interbandHallWeightInBasis_eq_neg_berryCurvature (k u v : K)
     (b : OrthonormalBasis ι ℂ H) (E : ι → ℝ)
     (he : ∀ i, S.blochHamiltonian.hamiltonian k (b i) = (E i : ℂ) • b i) :
@@ -484,29 +485,16 @@ theorem interbandHallWeightInBasis_eq_neg_berryCurvature (k u v : K)
     simp only [c, add_apply, inner_add_right]
   have csub (A B : H →L[ℂ] H) (i j : ι) : c (A - B) i j = c A i j - c B i j := by
     simp only [c, sub_apply, inner_sub_right]
-  have cmul (A B : H →L[ℂ] H) (i : ι) : c (A * B) i i = ∑ j, c A i j * c B j i := by
-    simpa only [c, adjoint_inner_left, mul_apply_eq_comp] using
-      (b.sum_inner_mul_inner (A.adjoint (b i)) (B (b i))).symm
+  have cmul (A B : H →L[ℂ] H) (i : ι) : c (A * B) i i = ∑ j, c A i j * c B j i :=
+    b.inner_clm_mul_eq_sum A B i i
   have hdP := Q.smooth.differentiable (by simp) k
   have hdT := S.blochHamiltonian.smooth.differentiable (by simp) k
-  have hdIdem (w : K) : D w * P + P * D w = D w := by
-    have hi : ∀ q, Q.projector q * Q.projector q = Q.projector q :=
-      fun q => (Q.isStarProjection q).isIdempotentElem
-    have h := fderiv_fun_mul' hdP hdP
-    rw [funext hi] at h
-    rw [add_comm]
-    exact DFunLike.congr_fun h.symm w
   have hdComm (w : K) : V w * P + T * D w = D w * T + P * V w := by
     have h₁ := fderiv_fun_mul' hdT hdP
     have h₂ := fderiv_fun_mul' hdP hdT
     rw [funext S.occupied_commutes, h₂] at h₁
     rw [add_comm (V w * P), add_comm (D w * T)]
     exact DFunLike.congr_fun h₁.symm w
-  have hdSame (w : K) {i j : ι} (hi : E i < S.fermiLevel) (hj : E j < S.fermiLevel) :
-      c (D w) i j = 0 := by
-    have h := congrArg (fun X => c X i j) (hdIdem w)
-    rw [cadd, crP, clP] at h
-    simpa [p, hi, hj] using h
   have hdDiff (w : K) {i j : ι} (hi : E i < S.fermiLevel) (hj : ¬ E j < S.fermiLevel) :
       c (D w) i j = c (V w) i j / ((E i : ℂ) - (E j : ℂ)) ∧
       c (D w) j i = c (V w) j i / ((E i : ℂ) - (E j : ℂ)) := by
@@ -522,20 +510,24 @@ theorem interbandHallWeightInBasis_eq_neg_berryCurvature (k u v : K)
     · apply (eq_div_iff hij).2
       linear_combination -h₂
   rw [PeriodicBlochProjector.coe_berryCurvature, BerryGeometry.projectorCurvatureComplex,
+    ← finiteDimensionalOperatorTrace_insert_one_sub P (D u) (D v),
     finiteDimensionalOperatorTrace_apply, LinearMap.trace_eq_sum_inner _ b]
-  change -Complex.I * _ = -(Complex.I * ∑ i, c (P * (D u * D v - D v * D u)) i i)
+  change -Complex.I * _ = -(Complex.I * ∑ i,
+    c (P * D u * (1 - P) * D v - P * D v * (1 - P) * D u) i i)
   rw [← neg_mul]
   congr 1
   apply Finset.sum_congr rfl
   intro i _
-  rw [clP, csub, cmul, cmul, ← Finset.sum_sub_distrib]
+  rw [csub, cmul, cmul, ← Finset.sum_sub_distrib]
+  simp only [mul_sub, mul_one, csub, crP, clP]
   by_cases hi : E i < S.fermiLevel
   · simp only [ite_eq_left hi, p, Complex.ofReal_one, one_mul]
     apply Finset.sum_congr rfl
     intro j _
     by_cases hj : E j < S.fermiLevel
-    · simp [hj, hdSame u hi hj, hdSame v hi hj]
-    · simp only [ite_eq_right hj, (hdDiff u hi hj).1, (hdDiff u hi hj).2,
+    · simp [hj]
+    · simp only [ite_eq_right hj, Complex.ofReal_zero, zero_mul, sub_zero,
+        (hdDiff u hi hj).1, (hdDiff u hi hj).2,
         (hdDiff v hi hj).1, (hdDiff v hi hj).2]
       rw [div_mul_div_comm, div_mul_div_comm, ← sub_div, ← pow_two]
   · simp [p, hi]

@@ -9,11 +9,13 @@ import LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation
 import Mathlib.RepresentationTheory.Basic
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import Mathlib.Data.Matrix.Basic
+import Mathlib.Data.Matrix.Basis
 import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.LinearAlgebra.Matrix.Hermitian
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!
@@ -173,10 +175,9 @@ theorem sum_cartesianAngularMomentum_sq (ℏ : ℝ) :
       (2 * (ℏ : ℂ) ^ 2) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
   simp only [cartesianAngularMomentum_eq, smul_pow, mul_pow, Complex.I_sq]
   simp only [sq, cartesianRotationGenerator, crossProduct_matrix_mul,
-    dotProduct_single_one, Pi.single_eq_same, one_smul]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Fin.sum_univ_three, vecMulVec_apply, Pi.single_apply] <;> ring
+    dotProduct_single_one, Pi.single_eq_same, one_smul, ← Matrix.single_eq_single_vecMulVec_single]
+  rw [← Finset.smul_sum, Finset.sum_sub_distrib, Matrix.sum_single_one, Fin.sum_univ_three]
+  module
 
 /-- The dipole measures the imaginary part of the transverse coherence.
 In particular, every real orbital density matrix has zero OAM. -/

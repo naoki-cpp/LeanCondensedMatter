@@ -99,25 +99,13 @@ theorem ResponseChannel.liouvilleResponse_eq_finiteComplexEnergyResponse
     channel.liouvilleResponse system.hamiltonian.1
         ((eigenbasisDensityOperator system data).expectation) z =
       channel.finiteComplexEnergyResponse system data z := by
-  let X := Ring.inverse (liouvilleShift system.hamiltonian.1 z) channel.source
-  let ω := (eigenbasisDensityOperator system data).expectation
-  let A := channel.measured
-  change ω (X * A - A * X) + ω channel.observableVariation = _
-  simp only [ResponseChannel.finiteComplexEnergyResponse, map_sub]
+  simp only [ResponseChannel.liouvilleResponse, ResponseChannel.finiteComplexEnergyResponse]
   congr 1
-  rw [eigenbasisExpectation_mul_eq_tsum, eigenbasisExpectation_mul_eq_tsum,
-    tsum_fintype, tsum_fintype, finiteLehmannTableComplexEnergyResponse]
-  have hswap : ∑ mn : ι × ι, eigenbasisForwardWeight system data X A mn =
-      ∑ mn : ι × ι, eigenbasisForwardWeight system data X A mn.swap :=
-    ((Equiv.prodComm ι ι).sum_comp (eigenbasisForwardWeight system data X A)).symm
-  rw [hswap, ← Finset.sum_sub_distrib]
+  rw [← sum_transitionNumerator_eq_eigenbasisExpectation_reverse_commutator,
+    finiteLehmannTableComplexEnergyResponse]
   refine Finset.sum_congr rfl fun mn _ => ?_
-  rcases mn with ⟨m, n⟩
-  simp only [Prod.swap_prod_mk, eigenbasisForwardWeight, FiniteLehmannTable.transitionNumerator,
-    finiteLehmannTableOfEigenbasis, Complex.ofReal_sub, X,
-    liouvilleInverse_matrixEntry system data hz]
-  simp only [div_eq_mul_inv]
-  ring
+  simp only [FiniteLehmannTable.transitionNumerator, finiteLehmannTableOfEigenbasis,
+    liouvilleInverse_matrixEntry system data hz, ← mul_div_assoc]
 
 /-- The causal channel at strictly positive switching is the same resolvent evaluation.
 This does not include a static Ward subtraction or a zero-rate limit. -/

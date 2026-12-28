@@ -1,6 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Liouville
 import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation
 import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
+import Mathlib.LinearAlgebra.Dual.Basis
 
 set_option linter.style.header false
 
@@ -99,6 +100,9 @@ theorem ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine
   let F (t : ℂ) := Ring.inverse (liouvilleShift (K + t • V) z)
   let b := Module.finBasis ℂ Op
   let coord i := (b.coord i).toContinuousLinearMap
+  have dual (φ : Op →L[ℂ] ℂ) (x : Op) : (∑ i, φ (b i) * coord i x) = φ x := by
+    simpa only [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul] using
+      DFunLike.congr_fun (b.sum_dual_apply_smul_coord φ.toLinearMap) x
   let f i (t : ℂ) := state t (b i)
   let g i (t : ℂ) := coord i (C (F t))
   let h (t : ℂ) := state t channel.observableVariation
@@ -117,12 +121,9 @@ theorem ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine
       (fun t => channel.liouvilleResponse (K + t • V) (state t) z) =
         fun t => W t + h t := by
     funext t
-    have hb := congrArg (state t) (b.sum_repr (C (F t)))
-    simp only [map_sum, map_smul, smul_eq_mul] at hb
     unfold ResponseChannel.liouvilleResponse W h f g
     simp only [LinearMap.finiteWeightedSum_apply, one_smul]
-    exact congrArg (· + state t channel.observableVariation)
-      (hb.symm.trans (Finset.sum_congr rfl fun i _ => mul_comm _ _))
+    exact congrArg (· + state t channel.observableVariation) (dual (state t) (C (F t))).symm
   have hha : AnalyticAt ℂ h 0 := hh.1
   have hht : PowerSeries.taylorSeries h =
       PowerSeries.mk (fun i => p.coeff i channel.observableVariation) := hh.2
@@ -142,11 +143,7 @@ theorem ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine
   simp only [hterm, PowerSeries.coeff_mul, PowerSeries.coeff_mk, hc]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun ij _ => ?_
-  let X := C (liouvilleNeumannCoefficient K V z ij.2)
-  change (∑ i, p.coeff ij.1 (b i) * b.repr X i) = p.coeff ij.1 X
-  have hb := congrArg (p.coeff ij.1) (b.sum_repr X)
-  simp only [map_sum, map_smul, smul_eq_mul] at hb
-  exact (Finset.sum_congr rfl fun i _ => mul_comm _ _).trans hb
+  exact dual (p.coeff ij.1) (C (liouvilleNeumannCoefficient K V z ij.2))
 
 end
 end QuantumTheory.LinearResponse

@@ -484,16 +484,6 @@ def interbandHallWeight (k u v : ℝ × ℝ) : ℂ :=
   (-Complex.I) * ContinuousLinearMap.finiteDimensionalOperatorTrace
     (P * X * Q * Y - P * Y * Q * X) / ((2 * √(energySq m k) : ℝ) : ℂ) ^ 2
 
-/-- The omitted intraband term in the antisymmetric numerator is a trace commutator. -/
-private theorem interband_trace_sub (P X Y : BlochOperator) :
-    ContinuousLinearMap.finiteDimensionalOperatorTrace
-      (P * X * (1 - P) * Y - P * Y * (1 - P) * X) =
-    ContinuousLinearMap.finiteDimensionalOperatorTrace (P * (X * Y - Y * X)) := by
-  have h := ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm (P * X) (P * Y)
-  simp only [← mul_assoc] at h
-  simp only [mul_sub, sub_mul, mul_one, map_sub, ← mul_assoc]
-  linear_combination -h
-
 /-- For a filled lower band and empty upper band, the two oriented current
 insertions over the squared interband gap give minus the occupied projector curvature. -/
 theorem interbandHallWeight_eq_neg_berryCurvature (k u v : ℝ × ℝ) :
@@ -509,7 +499,9 @@ theorem interbandHallWeight_eq_neg_berryCurvature (k u v : ℝ × ℝ) :
       (bandProjector_oppositeBand_eq_complement hgap .lower)
   obtain ⟨r, hr⟩ := bandProjector_derivative_has_pauli_form hgap .lower k u
   obtain ⟨s, hs⟩ := bandProjector_derivative_has_pauli_form hgap .lower k v
-  rw [interbandHallWeight, hd, hd, hQ, interband_trace_sub, PeriodicBlochProjector.coe_berryCurvature, hr, hs]
+  rw [interbandHallWeight, hd, hd, hQ,
+    ContinuousLinearMap.finiteDimensionalOperatorTrace_insert_one_sub,
+    PeriodicBlochProjector.coe_berryCurvature, hr, hs]
   change _ = -(BerryGeometry.projectorCurvatureComplex
     ((1 / 2 : ℂ) • (1 + ((TwoBand.lower.bandSign / √(energySq m k) : ℝ) : ℂ) • (blochHamiltonian m).hamiltonian k))
     _ _)
