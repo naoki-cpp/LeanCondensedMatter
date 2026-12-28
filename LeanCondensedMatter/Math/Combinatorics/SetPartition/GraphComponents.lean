@@ -243,23 +243,27 @@ theorem mem_reachableSupport {α : Type*} {s : Finset α} (g : ↥s → V) (v : 
   rw [reachableSupport, Finset.mem_filter]
   exact ⟨fun ⟨_, _, h⟩ => h, fun h => ⟨v.2, v.2, h⟩⟩
 
-/-- All marked vertices are mutually reachable in the ambient graph. -/
-def PairwiseReachable : Prop := ∀ a b, G.Reachable (f a) (f b)
-
-theorem pairwiseReachable_iff_anchor (a : ι) :
-    G.PairwiseReachable f ↔ ∀ b, G.Reachable (f a) (f b) :=
-  ⟨fun h => h a, fun h u v => (h u).symm.trans (h v)⟩
+/-- The quotient image has at most one point exactly when all marks are mutually
+reachable, including when the family is empty. -/
+theorem subsingleton_range_componentMk_iff :
+    (Set.range (G.connectedComponentMk ∘ f)).Subsingleton ↔
+      ∀ a b, G.Reachable (f a) (f b) := by
+  constructor
+  · exact fun h a b => ConnectedComponent.eq.mp (h ⟨a, rfl⟩ ⟨b, rfl⟩)
+  · rintro h _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
+    exact ConnectedComponent.eq.mpr (h a b)
 
 /-- If every component of a graph with two distinguished left vertices meets the left sector
 in an even number of vertices, the marked vertices are mutually reachable. -/
-theorem pairwiseReachable_finTwo_of_even_left_components
+theorem subsingleton_range_componentMk_finTwo_of_even_left_components
     {Internal : Type*} [Fintype Internal] [DecidableEq Internal]
     (G : SimpleGraph (Fin 2 ⊕ Internal))
     (hEven : ∀ B : G.componentPartition.parts,
       Even (Finset.toLeft (B : Finset (Fin 2 ⊕ Internal))).card) :
-    G.PairwiseReachable Sum.inl := by
+    (Set.range (G.connectedComponentMk ∘ Sum.inl)).Subsingleton := by
   classical
-  apply (G.pairwiseReachable_iff_anchor Sum.inl (0 : Fin 2)).2
+  rw [G.subsingleton_range_componentMk_iff]
+  suffices h : ∀ e, G.Reachable (.inl 0) (.inl e) from fun u v => (h u).symm.trans (h v)
   intro e
   fin_cases e
   · exact Reachable.refl _
@@ -294,9 +298,10 @@ theorem Iso.surjective_componentMk_comp_iff {W : Type*} {H : SimpleGraph W}
     ConnectedComponent.map_mk, RelEmbedding.coe_toRelHom, RelIso.coe_toRelEmbedding, h] using
     (φ.connectedComponentEquiv.comp_surjective (G.connectedComponentMk ∘ f)).symm
 
-theorem preconnected_iff_surjective_and_pairwiseReachable [Nonempty ι] :
-    G.Preconnected ↔ Function.Surjective (G.connectedComponentMk ∘ f) ∧ G.PairwiseReachable f := by
-  rw [surjective_componentMk_comp_iff]
+theorem preconnected_iff_surjective_and_subsingleton_range [Nonempty ι] :
+    G.Preconnected ↔ Function.Surjective (G.connectedComponentMk ∘ f) ∧
+      (Set.range (G.connectedComponentMk ∘ f)).Subsingleton := by
+  rw [surjective_componentMk_comp_iff, subsingleton_range_componentMk_iff]
   constructor
   · exact fun h => ⟨fun _ => ⟨Classical.choice ‹Nonempty ι›, h _ _⟩, fun _ _ => h _ _⟩
   · rintro ⟨h, h'⟩ x y
@@ -317,8 +322,9 @@ theorem Iso.componentPartitionAlong_eq {W : Type*} {H : SimpleGraph W}
   rw [mem_componentPartitionAlong_part, mem_componentPartitionAlong_part]
   simpa only [h] using (Iso.reachable_iff (φ := φ) (u := f a) (v := f b))
 
-theorem pairwiseReachable_iff_componentPartitionAlong_eq_top :
-    G.PairwiseReachable f ↔ G.componentPartitionAlong f = ⊤ := by
+theorem subsingleton_range_componentMk_iff_componentPartitionAlong_eq_top :
+    (Set.range (G.connectedComponentMk ∘ f)).Subsingleton ↔ G.componentPartitionAlong f = ⊤ := by
+  rw [subsingleton_range_componentMk_iff]
   have htop (a : ι) :
       (⊤ : Finpartition (Finset.univ : Finset ι)).part a = Finset.univ :=
     Finset.mem_singleton.mp (Finpartition.parts_top_subset _
@@ -332,9 +338,9 @@ theorem pairwiseReachable_iff_componentPartitionAlong_eq_top :
     rw [← mem_componentPartitionAlong_part, h, htop]
     exact Finset.mem_univ _
 
-theorem pairwiseReachable_iff_parts_card_eq_one [Nonempty ι] :
-    G.PairwiseReachable f ↔ (G.componentPartitionAlong f).parts.card = 1 := by
-  rw [pairwiseReachable_iff_componentPartitionAlong_eq_top,
+theorem subsingleton_range_componentMk_iff_parts_card_eq_one [Nonempty ι] :
+    (Set.range (G.connectedComponentMk ∘ f)).Subsingleton ↔ (G.componentPartitionAlong f).parts.card = 1 := by
+  rw [subsingleton_range_componentMk_iff_componentPartitionAlong_eq_top,
     (G.componentPartitionAlong f).parts_card_eq_one_iff_parts_eq_singleton,
     Finpartition.ext_iff,
     (Finpartition.parts_nonempty _ Finset.univ_nonempty.ne_empty).subset_singleton_iff.mp
@@ -379,17 +385,15 @@ theorem mem_markedComponentParts (B : G.componentPartition.parts) :
     Function.comp_apply, Subtype.ext_iff]
   exact exists_congr fun _ => G.componentPartition.part_eq_iff_mem B.2
 
-theorem pairwiseReachable_iff_markedComponentParts_eq_singleton (a : ι) :
-    G.PairwiseReachable f ↔ G.markedComponentParts f = {(G.connectedComponentMk (f a)).toPart} := by
+theorem markedComponentParts_eq_singleton (a : ι)
+    (h : (Set.range (G.connectedComponentMk ∘ f)).Subsingleton) :
+    G.markedComponentParts f = {(G.connectedComponentMk (f a)).toPart} := by
   classical
-  rw [pairwiseReachable_iff_anchor G f a, markedComponentParts, Finset.eq_singleton_iff_unique_mem]
-  refine ⟨fun h => ⟨Finset.mem_image_of_mem _ (Finset.mem_univ a), ?_⟩, ?_⟩
-  · intro B hB
-    obtain ⟨e, -, rfl⟩ := Finset.mem_image.mp hB
-    exact congrArg ConnectedComponent.toPart (ConnectedComponent.eq.mpr (h e).symm)
-  · intro h e
-    exact (G.componentPartition_part_eq_iff_reachable _ _).1
-      (congrArg Subtype.val (h.2 _ (Finset.mem_image_of_mem _ (Finset.mem_univ e)))).symm
+  rw [markedComponentParts, Finset.eq_singleton_iff_unique_mem]
+  refine ⟨Finset.mem_image_of_mem _ (Finset.mem_univ a), ?_⟩
+  intro B hB
+  obtain ⟨e, -, rfl⟩ := Finset.mem_image.mp hB
+  exact congrArg ConnectedComponent.toPart (h ⟨e, rfl⟩ ⟨a, rfl⟩)
 
 /-- If the marked family meets every component, taking preimages gives a
 bijection of component blocks. Repeated marks and empty graphs are allowed. -/

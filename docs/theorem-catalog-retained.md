@@ -1053,13 +1053,13 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.support_interactionPicture_basisState` — Diagonal interaction-picture evolution preserves each basis column’s exact support because each matrix entry is rescaled by a nonzero factor.
 - `SimpleGraph.Iso.componentPartitionAlong_eq` — Shows invariance of the pulled-back component partition under a graph isomorphism transporting the marked family.
 - `SimpleGraph.mem_markedComponentParts` — Characterizes a marked component block by a marked vertex in that component.
-- `SimpleGraph.pairwiseReachable_iff_anchor` — Tests mutual reachability of a marked family from a single marked vertex, without assuming finiteness or ambient connectivity.
-- `SimpleGraph.preconnected_iff_surjective_and_pairwiseReachable` — Separates ambient connectivity into coverage of all connected components and mutual reachability of the marked vertices.
+- `SimpleGraph.subsingleton_range_componentMk_iff` — Relates mutual reachability to the quotient image having at most one element, even for an empty family.
+- `SimpleGraph.preconnected_iff_surjective_and_subsingleton_range` — Separates ambient connectivity into coverage of all connected components and mutual reachability of the marked vertices.
 - `SimpleGraph.componentPartition_part_eq_iff_reachable` — Equates equality of finite component blocks with reachability, allowing rewriting in either direction.
 - `SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part` — Characterizes the ambient partition of a subtype graph by equality of the prescribed part indices.
 - `SimpleGraph.connected_induce_componentPartition_part` — Establishes connectivity of the graph induced on a finite component block, not just ambient reachability.
 - `SimpleGraph.mem_componentPartition_part_iff_of_reachable` — Transports membership in an arbitrary rooted block along a reachable pair without assuming a distinguished root.
-- `SimpleGraph.pairwiseReachable_finTwo_of_even_left_components` — With exactly two distinguished vertices, they lie in the same connected component if every component contains an even number of distinguished vertices. The parity condition is on these vertex counts, not on graph degrees.
+- `SimpleGraph.subsingleton_range_componentMk_finTwo_of_even_left_components` — With exactly two distinguished vertices, they lie in the same connected component if every component contains an even number of distinguished vertices. The parity condition is on these vertex counts, not on graph degrees.
 - `SimpleGraph.reachable_iff_same_fiber` — Identifies reachability with equality of dependent fiber indices under edge preservation and within-fiber reachability.
 - `SimpleGraph.reachable_sup_edge_of_reachable` — Adding an edge inside a component preserves reachability even for infinite graphs.
 - `SphericalMoments.sphericalAverage_coordinate_four` — Identifies the normalized continuous fourth moment of any Cartesian axis as r⁴/5, independently of finite cubature.
