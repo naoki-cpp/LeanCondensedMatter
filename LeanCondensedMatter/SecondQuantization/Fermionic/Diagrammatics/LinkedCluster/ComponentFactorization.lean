@@ -220,7 +220,7 @@ theorem WickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (anchor : Fin (2 * E))
     (hconnected : d.vertexGraph.PairwiseReachable Sum.inl) :
-    let A := d.vertexGraph.componentPart (Sum.inl anchor)
+    let A := (d.vertexGraph.connectedComponentMk (Sum.inl anchor)).toPart
     let f := fun B : d.vertexGraph.componentPartition.parts =>
       WickDiagram.dysonFixedTimeAmplitude (d.componentOrderedDiagram B)
         ε β g (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)

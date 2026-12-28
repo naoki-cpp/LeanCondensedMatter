@@ -359,29 +359,34 @@ section SupportedParts
 
 variable [Fintype V] [DecidableEq V] [Fintype ι]
 
-/-- The part containing a given vertex, as an index of the component partition. -/
-noncomputable def componentPart (v : V) : G.componentPartition.parts :=
-  ⟨G.componentPartition.part v, G.componentPartition.part_mem.2 (Finset.mem_univ v)⟩
+/-- View a connected component as a block of the finite vertex partition.
+Reachability makes the choice of representative immaterial. -/
+noncomputable def ConnectedComponent.toPart {G : SimpleGraph V} :
+    G.ConnectedComponent → G.componentPartition.parts :=
+  Quot.lift (fun v => ⟨G.componentPartition.part v,
+    G.componentPartition.part_mem.2 (Finset.mem_univ v)⟩)
+    (fun _ _ h => Subtype.ext (G.componentPartition_part_eq_of_reachable h))
 
 open Classical in
-/-- Components hit by the family of marked vertices. -/
+/-- The image of the marked family under the quotient map, indexed by finite blocks. -/
 noncomputable def markedComponentParts : Finset G.componentPartition.parts :=
-  Finset.univ.image fun a => G.componentPart (f a)
+  Finset.univ.image (ConnectedComponent.toPart ∘ G.connectedComponentMk ∘ f)
 
 theorem mem_markedComponentParts (B : G.componentPartition.parts) :
     B ∈ G.markedComponentParts f ↔ ∃ a, f a ∈ B.val := by
   classical
   simp only [markedComponentParts, Finset.mem_image, Finset.mem_univ, true_and,
-    Subtype.ext_iff, componentPart, G.componentPartition.part_eq_iff_mem B.2]
+    Function.comp_apply, Subtype.ext_iff]
+  exact exists_congr fun _ => G.componentPartition.part_eq_iff_mem B.2
 
 theorem pairwiseReachable_iff_markedComponentParts_eq_singleton (a : ι) :
-    G.PairwiseReachable f ↔ G.markedComponentParts f = {G.componentPart (f a)} := by
+    G.PairwiseReachable f ↔ G.markedComponentParts f = {(G.connectedComponentMk (f a)).toPart} := by
   classical
   rw [pairwiseReachable_iff_anchor G f a, markedComponentParts, Finset.eq_singleton_iff_unique_mem]
   refine ⟨fun h => ⟨Finset.mem_image_of_mem _ (Finset.mem_univ a), ?_⟩, ?_⟩
   · intro B hB
     obtain ⟨e, -, rfl⟩ := Finset.mem_image.mp hB
-    exact Subtype.ext (G.componentPartition_part_eq_of_reachable (h e).symm)
+    exact congrArg ConnectedComponent.toPart (ConnectedComponent.eq.mpr (h e).symm)
   · intro h e
     exact (G.componentPartition_part_eq_iff_reachable _ _).1
       (congrArg Subtype.val (h.2 _ (Finset.mem_image_of_mem _ (Finset.mem_univ e)))).symm
@@ -413,7 +418,7 @@ noncomputable def componentPartsEquivAlong [DecidableEq ι]
     exact Subtype.ext (G.componentPartition.eq_of_mem_parts B.2 C.2 hi (Finset.mem_filter.mp hm).2)
   · intro P
     obtain ⟨i, -, hi⟩ := (G.componentPartitionAlong f).part_surjOn P.2
-    exact ⟨G.componentPart (f i), Subtype.ext ((part i).trans hi)⟩
+    exact ⟨(G.connectedComponentMk (f i)).toPart, Subtype.ext ((part i).trans hi)⟩
 
 @[simp]
 theorem mem_componentPartsEquivAlong [DecidableEq ι]
