@@ -173,7 +173,8 @@ theorem PairingOn.evaluation_pow_crossingCount_transport_eq_of_orderIso
   apply P.evaluation_pow_crossingCount_eq_of_partnerOrderIso
     ζ (P.transport e.toEquiv.symm) e _ value
   intro p
-  rw [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply]
+  rw [PairingOn.transport_partner, Equiv.symm_symm]
+  exact congrArg (fun a => e (P.val a)) (e.symm_apply_apply p)
 
 /-- The number of pairs crossing `firstPair`. -/
 def Pairing.crossingsWithFirstPair {n : ℕ} (pairing : Pairing (n + 1)) : ℕ :=
