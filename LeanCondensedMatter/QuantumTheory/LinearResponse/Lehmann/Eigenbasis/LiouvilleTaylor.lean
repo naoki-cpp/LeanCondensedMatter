@@ -101,6 +101,7 @@ theorem ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine
   let b := Module.finBasis ℂ Op
   let coord i := (b.coord i).toContinuousLinearMap
   have dual (φ : Op →L[ℂ] ℂ) (x : Op) : (∑ i, φ (b i) * coord i x) = φ x := by
+    change (∑ i, φ.toLinearMap (b i) * (b.coord i) x) = φ.toLinearMap x
     simpa only [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul] using
       DFunLike.congr_fun (b.sum_dual_apply_smul_coord φ.toLinearMap) x
   let f i (t : ℂ) := state t (b i)
