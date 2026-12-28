@@ -267,8 +267,10 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
   let Q := fun W : ℝ => if _h : W = 0 then B else Rb W 1 / (W : ℂ)
   have hQc : Tendsto Q l (nhds B) := by
     apply hQ.congr'
-    filter_upwards [self_mem_nhdsWithin] with W hW
-    simp only [Q, dite_eq_right (show 0 < W from hW).ne']
+    refine Filter.eventually_of_mem self_mem_nhdsWithin ?_
+    intro W hW
+    have hn : W ≠ 0 := (show 0 < W from hW).ne'
+    simp only [Q, dite_eq_right hn]
   have hδ := ((hden.inv₀ hk).const_mul (-2) |>.mul hQc)
   refine ⟨_, ?_, hδ, ?_⟩
   · filter_upwards [self_mem_nhdsWithin, hden.eventually_ne hk,

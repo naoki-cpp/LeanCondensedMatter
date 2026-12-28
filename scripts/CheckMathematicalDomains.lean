@@ -108,6 +108,9 @@ private theorem nfEmptyNe {K : Type*} [GroupWithZero K] :
   rw [← Mathlib.Tactic.FieldSimp.NF.one_eq_eval K]
   exact one_ne_zero
 
+private theorem diffNe {K : Type*} [Field K] {x y : K} (h : x ≠ y) : x - y ≠ 0 :=
+  sub_ne_zero.mpr h
+
 private theorem planckNe {x : ℝ} (hx : x ≠ 0) :
     QuantumTheory.planckConstantFromReduced x ≠ 0 :=
   mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) hx
@@ -119,7 +122,7 @@ open ContinuousLinearMap
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   {T : H →L[ℂ] H} {μ : {ν : ℝ // ν ≠ 0}}
 
-private theorem compactMultiplicity (hT : IsCompactOperator T) :
+private theorem compactMultiplicity [CompleteSpace H] (hT : IsCompactOperator T) :
     Module.Finite ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)) :=
   finite_dimensional_eigenspace hT (μ.1 : ℂ) (Complex.ofReal_ne_zero.mpr μ.2)
 
@@ -155,10 +158,13 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isAppOf `Mathlib.Tactic.FieldSimp.NF.eval then
     rs := rs ++ #[``nfEmptyNe, `Mathlib.Tactic.FieldSimp.NF.cons_ne_zero]
   if x.isAppOf `QuantumTheory.planckConstantFromReduced then rs := rs.push ``planckNe
+  if x.isAppOf `OfNat.ofNat then rs := rs ++ #[`OfNat.ofNat_ne_zero, `one_ne_zero]
   if x.isAppOf `OfNat.ofNat || x.isFVar then rs := rs.push `NeZero.ne
   if x.isAppOf `HMul.hMul then rs := rs.push `mul_ne_zero
   if x.isAppOf `HPow.hPow then rs := rs.push `pow_ne_zero
   if x.isAppOf `HDiv.hDiv then rs := rs.push `div_ne_zero
+  if x.isAppOf `HSub.hSub then rs := rs.push ``diffNe
+  if x.isConstOf `Complex.I then rs := rs.push `Complex.I_ne_zero
   if x.isAppOf `Complex.ofReal then rs := rs.push ``realCastNe
   if x.isAppOf `Nat.cast then rs := rs.push ``naturalCastNe
   if x.isAppOf `abs then rs := rs.push ``absNe
@@ -183,7 +189,13 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   let env ← getEnv
   let relevant := lemmas.filter fun n =>
     match env.find? n with
-    | some t => t.type.getForallBody.getAppFn.constName? == target.getAppFn.constName?
+    | some t => Id.run do
+      let r := t.type.getForallBody
+      if r.getAppFn.constName? != target.getAppFn.constName? then return false
+      if r.isAppOfArity `Ne 3 && target.isAppOfArity `Ne 3 then
+        let lhs := r.appFn!.appArg!.getAppFn.constName?
+        if lhs.isSome && lhs != target.appFn!.appArg!.getAppFn.constName? then return false
+      return true
     | none => false
   let localRules := if target.isAppOf `Even then #[`evenFamily] else #[]
   let numeral := if target.isAppOfArity `Ne 3 && (numeral? target.appFn!.appArg!).isSome then
@@ -266,6 +278,9 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   if op == `Filter.Tendsto && e.getAppNumArgs == 5 then
     let a := e.getAppArgs
     return some (a.set! 2 (← underFilter a[2]! a[3]!))
+  if op == `Filter.eventually_of_mem && e.getAppNumArgs == 6 then
+    let a := e.getAppArgs
+    return some (a.set! 2 (← underFilter a[2]! a[1]!))
   if op == `Filter.Eventually && e.getAppNumArgs == 3 then
     let a := e.getAppArgs
     return some (a.set! 1 (← underFilter a[1]! a[2]!))
@@ -381,7 +396,7 @@ private def reversed (a b : Nat) (_h : a ≤ b) := a - b
 private def fieldRatio {K : Type} [Field K] (a b : K) (_h : b ≠ 0) := a / b
 private def wrongRatio {K : Type} [Field K] (a b : K) (_h : a ≠ 0) := a / b
 private def uncheckedRatio {K : Type} [Field K] (a b : K) := a / b
-private def positiveScale (x : ℝ) (_hx : 0 < x) : ℂ := 1 / (x : ℂ)
+private noncomputable def positiveScale (x : ℝ) (_hx : 0 < x) : ℂ := 1 / (x : ℂ)
 private def exactHalf (a : ℕ) (_ha : Even a) := a / 2
 private def onTail : Prop :=
   Filter.Tendsto (fun n : ℕ => (1 : ℂ) / n) Filter.atTop (nhds 0)
