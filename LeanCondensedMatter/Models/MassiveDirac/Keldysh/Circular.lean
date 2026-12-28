@@ -120,6 +120,7 @@ private theorem disk_quarter {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ
   unfold diskIntegral
   apply intervalIntegral.integral_congr
   intro p _
+  have h₂ : (2 : ℝ) ≠ 0 := two_ne_zero
   let g := fun θ : ℝ => f (p * Real.cos θ) (p * Real.sin θ)
   have hg : Function.Periodic g (2 * Real.pi) := by
     intro θ
@@ -383,6 +384,7 @@ theorem exists_circularMoments (sol : D.SolvesAt E)
   obtain ⟨_, _, _, _, hr, _⟩ := turn_spin
   choose b c h using fun j => D.source_form E j (hf j)
   obtain ⟨k, a, hk, _, ha⟩ := D.pair_form E (by rw [neg_sq, Complex.I_sq]) hr hg
+  have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
   have ha' : a = 0 := by
     rw [neg_mul] at ha
     exact (mul_eq_zero.mp (show I * a = 0 by linear_combination ha / 2)).resolve_left

@@ -124,12 +124,15 @@ def moments (a μ : ℝ) (b : Fin 2 → ℂ) (k : ℂ) : Moments where
 /-- At finite width the upper Hall contraction is −i times its longitudinal
 counterpart. The lower contraction is its complex conjugate in each coordinate.
 Both signs use the antisymmetric projection, including its factor of one half. -/
-theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) (b c : Fin 2 → ℂ) (k l : ℂ)
+theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) (hq : D.charge ≠ 0)
+    (b c : Fin 2 → ℂ) (k l : ℂ)
     (h : ∀ j, D.CircularMoments j μ (b j) (c j) k l) :
     let F := fun i j => b j * D.responseIntegral i (D.pair μ raising)
     let G := fun i j => c j * D.responseIntegral i (D.pair μ lowering)
     D.sheet 1 F = -I * D.sheet 0 F ∧ ∀ r, D.sheet r G = star (D.sheet r F) := by
   intro F G
+  have hq₂ : D.charge ^ 2 ≠ 0 := pow_ne_zero _ hq
+  have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
   constructor
   · simp [F, sheet, ConductivityTensor.dimensionlessPair, ConductivityTensor.longitudinal,
       ConductivityTensor.hallComponent, dimensionlessSheetConductivity,
@@ -145,9 +148,18 @@ theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) (b c : Fin 2 → ℂ) (k
       simp [sheet, ConductivityTensor.dimensionlessPair, ConductivityTensor.longitudinal,
         ConductivityTensor.hallComponent, dimensionlessSheetConductivity]
 
+private theorem dressed_mul {w k : ℂ} (b : ℂ) (hk : 1 - w * k ≠ 0) :
+    dressed w b k * (1 - w * k) = w * b :=
+  div_mul_cancel₀ _ hk
+
+private theorem dressed_scale {w k : ℂ} (b : ℂ) (hk : 1 - w * k ≠ 0) :
+    dressed w b k = dressed w 1 k * b := by
+  apply mul_right_cancel₀ hk
+  rw [dressed_mul b hk, mul_right_comm, dressed_mul 1 hk, mul_one]
+
 /-- Substituting the circular solution into the actual Keldysh tensor.
 Only the surface vertex at μ is fixed. The sea is unchanged. -/
-theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ)
+theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) (hq : D.charge ≠ 0)
     (b c : Fin 2 → ℂ) (k l : ℂ)
     (h : ∀ j, D.CircularMoments j μ (b j) (c j) k l)
     (hk : 1 - D.weight μ * k ≠ 0)
@@ -157,35 +169,38 @@ theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ)
     D.sheet r (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
       D.response.sigmaII i j a μ D.hbar D.cutoff) = (D.moments a μ b k).total r := by
   let w := D.weight μ
+  have hd : star (1 - w * k) = 1 - star w * l := by
+    rw [star_sub, star_one, star_mul, mul_comm (star k), ← ((h 0).adjoint sol).2]
   have hl : 1 - star w * l ≠ 0 := by
-    have hn := star_ne_zero.mpr hk
-    rw [star_sub, star_one, star_mul, mul_comm (star k)] at hn
-    rw [((h 0).adjoint sol).2]
-    exact hn
+    rw [← hd]
+    exact star_ne_zero.mpr hk
   have he : (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
       D.response.sigmaII i j a μ D.hbar D.cutoff) =
       (fun i j => D.responseIntegral i (D.surface j μ 0)) +
-      (w / (1 - w * k)) • (fun i j => b j * D.responseIntegral i (D.pair μ raising)) +
-      (star w / (1 - star w * l)) • (fun i j => c j * D.responseIntegral i (D.pair μ lowering)) +
+      dressed w 1 k • (fun i j => b j * D.responseIntegral i (D.pair μ raising)) +
+      dressed (star w) 1 l • (fun i j => c j * D.responseIntegral i (D.pair μ lowering)) +
       (fun i j => D.response.sigmaII i j a μ D.hbar D.cutoff) := by
     funext i j
     change D.responseIntegral i (D.surface j μ (D.surfaceSelfEnergy j μ)) + _ = _
     rw [hu, vertex, D.responseIntegral_surface i (hf i j) (hg i)
       (D.measured_lower_integrable μ sol i (hg i))]
-    simp only [w, Pi.add_apply, Pi.smul_apply, smul_eq_mul, dressed]
-    ring
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    rw [dressed_scale (b j) hk, dressed_scale (c j) hl,
+      mul_assoc (dressed w 1 k) (b j), mul_assoc (dressed (star w) 1 l) (c j)]
   let F := fun i j => b j * D.responseIntegral i (D.pair μ raising)
   let G := fun i j => c j * D.responseIntegral i (D.pair μ lowering)
-  obtain ⟨hF, hG⟩ := D.sheet_channels μ sol b c k l h
-  have hs : star (w / (1 - w * k)) = star w / (1 - star w * l) := by
-    apply (eq_div_iff hl).mpr
-    rw [star_div₀, star_sub, star_one, star_mul, mul_comm (star k), ← ((h 0).adjoint sol).2,
-      div_mul_cancel₀ _ hl]
-  have hu' : w / (1 - w * k) * D.sheet r F =
+  obtain ⟨hF, hG⟩ := D.sheet_channels μ sol hq b c k l h
+  have hs : star (dressed w 1 k) = dressed (star w) 1 l := by
+    apply mul_right_cancel₀ hl
+    rw [dressed_mul 1 hl, ← hd, mul_comm, ← star_mul, dressed_mul 1 hk, mul_one, mul_one]
+  have hu' : dressed w 1 k * D.sheet r F =
       if r = 0 then dressed w (D.sheet 0 F) k else -I * dressed w (D.sheet 0 F) k := by
-    fin_cases r <;> simp [show D.sheet 1 F = -I * D.sheet 0 F from hF, dressed] <;> ring
-  have hv : star w / (1 - star w * l) * D.sheet r G =
-      star (w / (1 - w * k) * D.sheet r F) := by
+    rw [dressed_scale (D.sheet 0 F) hk]
+    fin_cases r
+    · rfl
+    · change dressed w 1 k * D.sheet 1 F = -I * (dressed w 1 k * D.sheet 0 F)
+      rw [show D.sheet 1 F = -I * D.sheet 0 F from hF, mul_left_comm]
+  have hv : dressed (star w) 1 l * D.sheet r G = star (dressed w 1 k * D.sheet r F) := by
     rw [star_mul, hs, mul_comm, show D.sheet r G = star (D.sheet r F) from hG r]
   rw [he, map_add, map_add, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, hv, hu']
   rfl
