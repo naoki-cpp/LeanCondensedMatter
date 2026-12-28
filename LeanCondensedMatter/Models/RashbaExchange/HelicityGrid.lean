@@ -165,6 +165,10 @@ theorem spectralResponse [Fintype κ] (m α q h : ℝ) [NeZero m] (p : κ → �
            have _hp := (verticalGaps m α q h p f hg z k).2.symm.trans_ne (hz (k, 1) (k, 0))
            r / (-(2 * (e : ℂ)) + z) + r / (2 * (e : ℂ) + z) := by
   classical
+  have _hm (k : κ) : -(2 * (spinOrbitEnergy ⟨m, α, 0, NeZero.ne m⟩ (p k).1 (p k).2 : ℂ)) + z ≠ 0 :=
+    (verticalGaps m α q h p f hg z k).1.symm.trans_ne (hz (k, 0) (k, 1))
+  have _hp (k : κ) : 2 * (spinOrbitEnergy ⟨m, α, 0, NeZero.ne m⟩ (p k).1 (p k).2 : ℂ) + z ≠ 0 :=
+    (verticalGaps m α q h p f hg z k).2.symm.trans_ne (hz (k, 1) (k, 0))
   let t := table m α q h p f hg
   let term (i j : κ × Fin 2) :=
     t.transitionNumerator i j / (((t.energy i - t.energy j : ℝ) : ℂ) + z)
@@ -216,8 +220,6 @@ theorem spectralResponse [Fintype κ] (m α q h : ℝ) [NeZero m] (p : κ → �
     (verticalGaps m α q h p f hg z k).1
   have g10 : ((t.energy (k, 1) - t.energy (k, 0) : ℝ) : ℂ) + z = g + z :=
     (verticalGaps m α q h p f hg z k).2
-  have _hm := g01.symm.trans_ne (hz (k, 0) (k, 1))
-  have _hp := g10.symm.trans_ne (hz (k, 1) (k, 0))
   simp only [Fin.sum_univ_two, term, hdiag, zero_div, zero_add, add_zero, h01, h10, g01, g10]
   rfl
 

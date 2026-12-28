@@ -95,6 +95,8 @@ theorem polarization_error_le_of_continuousZonalDynamics (W P Q : ℝ → ℝ)
           (1 - Real.exp (-(Γ * t))) := by
   intro A d hd Γ hA hP hQ hinit t ht
   let a := A / d
+  have ha : 0 < a := div_pos hA hd
+  have _ha_ne : a ≠ 0 := ha.ne'
   have hΓ : Γ = a := by
     simp only [Γ, a, A, orbitalRate_eq, mul_one, div_eq_mul_inv]
   rw [hΓ]
@@ -119,7 +121,7 @@ theorem polarization_error_le_of_continuousZonalDynamics (W P Q : ℝ → ℝ)
     rw [abs_neg, abs_mul, abs_of_pos hA]
     exact mul_le_mul_of_nonneg_left (hD s hs') hA.le
   have h := Real.abs_le_exp_decay_add_of_hasDerivAt Y (fun s => -(A * D s))
-    (div_pos hA hd) ht hY hF
+    ha ht hY hF
   have hY0 : Y 0 = 0 := by simp [Y]
   have hscale : A * (M / d ^ 2) / a = M / d := by
     dsimp only [a]

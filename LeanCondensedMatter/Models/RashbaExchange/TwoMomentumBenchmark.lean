@@ -89,9 +89,6 @@ theorem response_at_unit_rate :
     finiteLehmannTableResponse 1 1 1 table = (3 - Complex.I) / 10 ∧
       Transport.finiteConductivityTableValue ⟨1, by norm_num⟩ 1 1 1 ⟨table, 0⟩ =
         -(2 + Complex.I) / 10 := by
-  simp only [Transport.finiteConductivityTableValue, Transport.finiteVolumeConductivityFromVectorPotential,
-    Transport.finiteVolumeConductivityNormalization, Transport.adiabaticElectricFieldFactor,
-    add_zero, Complex.ofReal_one, one_mul, mul_one, ← div_eq_mul_inv]
   have hz (i j) : ((table.energy i - table.energy j : ℝ) : ℂ) + (1 + Complex.I) ≠ 0 := by
     intro h
     simpa using congrArg Complex.im h
@@ -102,6 +99,9 @@ theorem response_at_unit_rate :
   have _hp : 3 + Complex.I ≠ 0 := by
     intro h
     simpa using congrArg Complex.im h
+  simp only [Transport.finiteConductivityTableValue, Transport.finiteVolumeConductivityFromVectorPotential,
+    Transport.finiteVolumeConductivityNormalization, Transport.adiabaticElectricFieldFactor,
+    add_zero, Complex.ofReal_one, one_mul, mul_one, ← div_eq_mul_inv]
   rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ one_ne_zero]
   simp only [Complex.ofReal_one, mul_one]
   rw [spectralResponse _ hz]
@@ -114,9 +114,12 @@ theorem zero_frequency_conductivity (η : ℝ) (hη : 0 < η) :
     Transport.finiteConductivityTableValue ⟨1, by norm_num⟩ 1 0 η ⟨table, 0⟩ =
       ((-1 / (4 + η ^ 2) : ℝ) : ℂ) := by
   rw [table, CollinearGrid.conductivity_zero_frequency _ 1 1 1 1 1 η py occupation (by norm_num) hη]
-  have _hden : (4 : ℂ) + (η : ℂ) ^ 2 ≠ 0 := by
-    exact_mod_cast (show 4 + η ^ 2 ≠ 0 by positivity)
-  norm_num [py, occupation, Fin.sum_univ_two]
+  rw [← Complex.ofReal_sum]
+  apply congrArg Complex.ofReal
+  have p₀ : py 0 = 0 := by norm_num [py]
+  have p₁ : py 1 = 1 := by norm_num [py]
+  simp only [Fin.sum_univ_two, p₀, p₁]
+  norm_num [occupation]
 
 open Filter Topology in
 /-- Positive switching tends to zero at fixed zero driving frequency. -/

@@ -108,7 +108,7 @@ def rectangularGeometry (nx ny : ℕ) (spacing : ℝ) :
 /-- Positive-direction nearest-neighbor bonds only, with no wraparound.
 The generic hopping constructor supplies their reverse adjoints. -/
 def rectangularRashbaBonds {nx ny : ℕ}
-    (params : HamiltonianParameters) (hbar spacing : ℝ) [NeZero spacing]
+    (params : HamiltonianParameters) (hbar spacing : ℝ) [_spacing_ne : NeZero spacing]
     (x y : RectangularSite nx ny) : Option (ℝ × ℝ) :=
   let u := ofLex x
   let v := ofLex y

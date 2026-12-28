@@ -108,6 +108,10 @@ theorem spectralResponse [Fintype κ] (m α q h : ℝ) [NeZero m] (p : κ → �
            have _hp := (verticalGaps m α q h p f z k).2.symm.trans_ne (hz (k, 1) (k, 0))
            r / (-g + z) + r / (g + z) := by
   classical
+  have _hm (k : κ) : -((2 * α * p k : ℝ) : ℂ) + z ≠ 0 :=
+    (verticalGaps m α q h p f z k).1.symm.trans_ne (hz (k, 0) (k, 1))
+  have _hp (k : κ) : ((2 * α * p k : ℝ) : ℂ) + z ≠ 0 :=
+    (verticalGaps m α q h p f z k).2.symm.trans_ne (hz (k, 1) (k, 0))
   let t := table m α q h p f
   let term (i j : κ × Fin 2) :=
     t.transitionNumerator i j / (((t.energy i - t.energy j : ℝ) : ℂ) + z)
@@ -140,8 +144,6 @@ theorem spectralResponse [Fintype κ] (m α q h : ℝ) [NeZero m] (p : κ → �
     (verticalGaps m α q h p f z k).1
   have g10 : ((t.energy (k, 1) - t.energy (k, 0) : ℝ) : ℂ) + z = g + z :=
     (verticalGaps m α q h p f z k).2
-  have _hm := g01.symm.trans_ne (hz (k, 0) (k, 1))
-  have _hp := g10.symm.trans_ne (hz (k, 1) (k, 0))
   simp only [Fin.sum_univ_two, term, hdiag, zero_div, zero_add, add_zero, h01, h10, g01, g10]
   rfl
 
@@ -184,9 +186,16 @@ theorem spectralResponse_eq_helicity_of_pos [Fintype κ] (m α q h : ℝ) [NeZer
     HelicityGrid.spectralResponse m α q h (fun k => (0, p k)) f hg z ht]
   apply Finset.sum_congr rfl
   intro k _
-  simp only [hE, div_self (hp k).ne', mul_one]
-  push_cast
-  ring
+  have hgap : 2 * ((α * p k : ℝ) : ℂ) = ((2 * α * p k : ℝ) : ℂ) := by
+    push_cast
+    ring
+  have _hm' : -(2 * ((α * p k : ℝ) : ℂ)) + z ≠ 0 := by
+    rw [hgap]
+    exact _hminus k
+  have _hp' : 2 * ((α * p k : ℝ) : ℂ) + z ≠ 0 := by
+    rw [hgap]
+    exact _hplus k
+  simp only [hE, div_self (hp k).ne', mul_one, hgap]
 
 open Filter Topology
 
@@ -243,6 +252,7 @@ theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
   simp only [neg_div, div_neg, neg_neg]
   rw [← div_eq_mul_inv, div_div]
   let D : ℂ := (g : ℂ) ^ 2 + ((hbar : ℂ) * (η : ℂ)) ^ 2
+  have _hD : D ≠ 0 := neg_ne_zero.mp (hprod.symm.trans_ne (mul_ne_zero hm hp))
   change (c : ℂ) * (hbar : ℂ) * (η : ℂ) / (D * ((V.volume : ℂ) * -(η : ℂ))) =
     (-(hbar : ℂ) * (c : ℂ)) / ((V.volume : ℂ) * D)
   rw [show D * ((V.volume : ℂ) * -(η : ℂ)) =
@@ -261,12 +271,16 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
       (nhds (∑ k, if 2 * α * p k = 0 then 0 else ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
         (V.volume * (2 * α * p k) ^ 2) : ℝ) : ℂ))) := by
   let term (k : κ) (η : ℝ) : ℂ :=
-    if 2 * α * p k = 0 then 0 else ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
-      (V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ)
+    if hg : 2 * α * p k = 0 then 0 else
+      have _hd : V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2) ≠ 0 :=
+        mul_ne_zero V.volume_pos.ne'
+          (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hg) (sq_nonneg _)).ne'
+      ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
+        (V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ)
   refine (tendsto_finsetSum (f := term) _ (fun k _ => ?_)).congr' ?_
   · by_cases hg : 2 * α * p k = 0
     · rw [ite_eq_left hg]
-      simp only [term, ite_eq_left hg]
+      simp only [term, dif_pos hg]
       exact tendsto_const_nhds
     · rw [ite_eq_right hg]
       have hd : V.volume * (2 * α * p k) ^ 2 ≠ 0 :=
@@ -278,11 +292,14 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
           -hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α)) 0 :=
         continuousAt_const
       have hc : ContinuousAt (term k) 0 := by
-        simp only [term, ite_eq_right hg]
+        simp only [term, dif_neg hg]
         exact Complex.continuous_ofReal.continuousAt.comp (hn.div hden hd0)
-      simpa only [term, ite_eq_right hg, mul_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero] using
+      simpa only [term, dif_neg hg, mul_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero] using
         hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
   · filter_upwards [self_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))] with η hη
+    have _hd (k : κ) : V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2) ≠ 0 :=
+      mul_ne_zero V.volume_pos.ne'
+        (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos (mul_pos hh hη))).ne'
     rw [conductivity_zero_frequency V m α q h hbar η p f hh hη]
     apply Finset.sum_congr rfl
     intro k _
@@ -291,7 +308,7 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
       · have hα' : α = 0 := (mul_eq_zero.mp hα).resolve_left (by norm_num)
         simp [term, hα']
       · simp [term, hp]
-    · simp only [term, ite_eq_right hg]
+    · simp only [term, dif_neg hg]
 
 end
 end QuantumTheory.Models.RashbaExchange.CollinearGrid

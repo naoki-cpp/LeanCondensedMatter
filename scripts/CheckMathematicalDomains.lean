@@ -191,6 +191,9 @@ private theorem castSizeNe {K : Type*} [Field K] [CharZero K] (n : ℕ) [NeZero 
 private theorem positiveMemberNe {x : ℝ} (h : x ∈ Set.Ioi (0 : ℝ)) : x ≠ 0 :=
   (show 0 < x from h).ne'
 
+private theorem puncturedMemberNe {K : Type*} [Zero K] {x : K}
+    (h : x ∈ ({0} : Set K)ᶜ) : x ≠ 0 := h
+
 private theorem realCastNe {x : ℝ} (h : x ≠ 0) : (x : ℂ) ≠ 0 :=
   Complex.ofReal_ne_zero.mpr h
 
@@ -364,6 +367,8 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isAppOf `Complex.ofReal then rs := rs.push ``realCastNe
   if x.isAppOf `Nat.cast then rs := rs ++ #[``castFactorialNe, ``castSizeNe, ``naturalCastNe]
   if x.isFVar && target.getAppArgs[0]!.isConstOf `Real then rs := rs.push ``positiveMemberNe
+  if x.isFVar && (target.getAppArgs[0]!.isConstOf `Real || target.getAppArgs[0]!.isConstOf `Complex) then
+    rs := rs.push ``puncturedMemberNe
   if x.isAppOf `abs then rs := rs.push ``absNe
   if x.isAppOf `Fintype.card then rs := rs.push `Fintype.card_ne_zero
   if x.isAppOf `Nat.factorial then rs := rs.push `Nat.factorial_ne_zero
@@ -766,6 +771,8 @@ private def half {K : Type} [Field K] [NeZero (2 : K)] (x : K) := x / 2
 private def quarter {K : Type} [Field K] [NeZero (2 : K)] (x : K) := x / 4
 private def uncheckedHalf {K : Type} [Field K] (x : K) := x / 2
 private def exactHalf (a : ℕ) (_ha : Even a) := a / 2
+private noncomputable def puncturedPoint (x : ℝ) (_hx : x ∈ ({0} : Set ℝ)ᶜ) := 1 / x ^ 2
+private noncomputable def wrongPuncture (x : ℝ) (_hx : x ∈ ({1} : Set ℝ)ᶜ) := 1 / x ^ 2
 private def puncturedTail : Prop :=
   Filter.Tendsto (fun x : ℝ => 1 / x ^ 2) (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds 0)
 private def onTail : Prop :=
@@ -859,6 +866,7 @@ run_cmd do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
       (``gapRatio, true), (``weightedGapRatio, true), (``unguardedGap, false), (``familyNorm, true), (``wrongFamily, false),
+      (``puncturedPoint, true), (``wrongPuncture, false),
       (``aboveThreshold, true), (``arbitraryThreshold, false),
       (``broadened, true), (``missingWidth, false), (``offRealAxis, true), (``possiblePole, false),
       (``awayFromPoles, true), (``wrongPoles, false),

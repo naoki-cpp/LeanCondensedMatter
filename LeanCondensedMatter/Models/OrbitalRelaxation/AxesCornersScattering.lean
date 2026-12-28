@@ -180,10 +180,18 @@ theorem axesCornersConstant_shellDipole_exp_error_sq_le
   intro data A d hpos _hden P Q B
   have hd : (axesCornersConstantMoments m hm.le).degreeTwoRate = 120 * m := by
     simp [AngularKernelMoments.degreeTwoRate, axesCornersConstantMoments]
+  have hrate : 0 < (axesCornersConstantMoments m hm.le).degreeTwoRate := by
+    rw [hd]
+    exact hpos
+  have _hrate_ne : (axesCornersConstantMoments m hm.le).degreeTwoRate ≠ 0 := hrate.ne'
+  have _hd_ne : 120 * m ≠ 0 := hpos.ne'
   have hcard : (Fintype.card AxesCornersLabel : ℝ) = 120 := by norm_num [AxesCornersLabel]
+  have _hden_grid : 2 * (Fintype.card AxesCornersLabel : ℝ) ^ 3 * A *
+      (axesCornersConstantMoments m hm.le).degreeTwoRate * m ≠ 0 := by
+    rw [hcard, hd]
+    exact _hden
   simpa only [hd, hcard] using
-    shellDipole_exp_error_sq_le (axesCornersConstantMoments m hm.le) axis ℏ c₁ c₂ r hA
-      (by rw [hd]; exact hpos)
+    shellDipole_exp_error_sq_le (axesCornersConstantMoments m hm.le) axis ℏ c₁ c₂ r hA hrate
       (axesCornersConstant_sum_shellFeedbackProbe m hm.le axis ℏ c₁ c₂ r)
       (fun _ _ => rfl) hm (fun _ _ => le_rfl) ρ hat hρ
 

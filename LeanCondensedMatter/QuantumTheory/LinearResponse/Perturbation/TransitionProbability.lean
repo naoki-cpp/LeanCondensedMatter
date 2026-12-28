@@ -70,10 +70,10 @@ theorem tendsto_timeDependentTransitionWeight_div_sq_zero_of_bound
   refine (hslope.norm.pow 2).congr' ?_
   refine Filter.eventually_of_mem self_mem_nhdsWithin ?_
   intro lam hlam
-  change lam ≠ 0 at hlam
-  apply (eq_div_iff (pow_ne_zero 2 hlam)).mpr
+  have hlam2 : lam ^ 2 ≠ 0 := pow_ne_zero 2 (show lam ≠ 0 from hlam)
+  apply (eq_div_iff hlam2).mpr
   simp only [norm_smul, Real.norm_eq_abs, abs_inv, mul_pow, inv_pow, sq_abs]
-  rw [mul_right_comm, inv_mul_cancel₀ (pow_ne_zero 2 hlam), one_mul]
+  rw [mul_right_comm, inv_mul_cancel₀ hlam2, one_mul]
 
 end
 end QuantumTheory.LinearResponse
