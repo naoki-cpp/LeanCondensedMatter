@@ -248,14 +248,8 @@ theorem hall_sub_intrinsic_le {a μ n₀ C δ S ε : ℝ} (sol : D.SolvesAt μ)
 C controls the two undressed RA readouts, δ separates the transport
 denominator from zero and F bounds each same-side field insertion before
 integration. The occupation interval and the disk are shared. -/
-structure RegularResponse (D : OnodaField) (a μ C δ F : ℝ) : Prop where
-  equilibrium : ∀ E ∈ Set.uIcc a μ, D.SolvesAt E
-  response : ∀ E, ∀ hE : E ∈ Set.uIcc a μ, ∀ j, D.IsResponseAt (equilibrium E hE) j
-  plane : ∀ j, ∃ x y : ℂ, D.surfaceSelfEnergy j μ = x • raising + y • lowering
-  surface : ∀ j, DiskIntegrable D.cutoff (D.surface j μ 0)
-  pair : DiskIntegrable D.cutoff (D.pair μ raising)
-  measured : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0))
-  upper : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising))
+structure RegularResponse (D : OnodaField) (a μ C δ F : ℝ) : Prop
+    extends IsMetallicResponse D a μ where
   gap : δ ≤ ‖D.transportDenominator μ (D.upperPair μ)‖
   contraction : ‖(D.projected a μ).upper‖ ≤ C
   total : ∀ i j, DiskIntegrable D.cutoff (D.response.seaKernel i j a μ)

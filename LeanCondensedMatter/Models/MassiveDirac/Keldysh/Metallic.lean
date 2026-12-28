@@ -15,6 +15,7 @@ import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
@@ -95,6 +96,49 @@ theorem HasRadialPole.tendsto {f : ℝ → ℝ → ℂ} {c : ℂ} (h : HasRadial
   have is := same (-1) (by norm_num) S hS
   rw [← intervalIntegral.integral_add ia ir, ← intervalIntegral.integral_add (ia.add ir) is]
   exact intervalIntegral.integral_eq_sub_of_hasDerivAt (hf n hn) ((ia.add ir).add is)
+
+/-- A same-side occupied trace may have a simple pole after the energy
+integral. This is a pointwise bound on its density-scaled radial integrand.
+The value at the moving shell need not converge. -/
+def HasOccupiedBound (f : ℝ → ℝ → ℂ) : Prop :=
+  ∃ (M : ℝ) (g : ℝ → ℝ → ℂ), ∀ᶠ n in 𝓝[>] (0 : ℝ),
+    IntervalIntegrable (g n) volume (-1) 1 ∧
+    ∀ x ∈ Set.uIcc (-1 : ℝ) 1, HasDerivAt (f n) (g n x) x ∧
+      (n + |x|) * ‖g n x‖ ≤ n * M
+
+/-- The shell itself is null. Off it the occupied term vanishes after
+scaling by density, and a single constant dominates the entire interval. -/
+theorem HasOccupiedBound.tendsto {f : ℝ → ℝ → ℂ} (h : HasOccupiedBound f) :
+    Tendsto (fun n => f n 1 - f n (-1)) (𝓝[>] 0) (𝓝 0) := by
+  obtain ⟨M, g, hg⟩ := h
+  have hi : Tendsto (fun n : ℝ => n) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
+  have hlim : Tendsto (fun n => ∫ x in (-1 : ℝ)..1, g n x) (𝓝[>] 0)
+      (𝓝 (∫ _ in (-1 : ℝ)..1, (0 : ℂ))) := by
+    apply intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ => M)
+    · exact hg.mono fun _ hh => (intervalIntegrable_iff.mp hh.1).aestronglyMeasurable
+    · filter_upwards [hg, self_mem_nhdsWithin] with n hn hn'
+      refine Eventually.of_forall fun x hx => ?_
+      have h := (hn.2 x (Set.Ioc_subset_Icc_self hx)).2
+      apply le_of_mul_le_mul_left _ (show 0 < n from hn')
+      exact (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (abs_nonneg _))
+        (norm_nonneg _)).trans h
+    · exact intervalIntegrable_const
+    · have hzero : ∀ᵐ x : ℝ, x ≠ 0 := by simp [ae_iff]
+      filter_upwards [hzero] with x hx
+      intro hx'
+      have hpos := abs_pos.mpr hx
+      have hne := hpos.ne'
+      have ht : Tendsto (fun n : ℝ => n * M / |x|) (𝓝[>] 0) (𝓝 0) := by
+        simpa using (hi.mul_const M).div_const |x|
+      apply tendsto_zero_iff_norm_tendsto_zero.mpr
+      refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ ht
+      filter_upwards [hg, self_mem_nhdsWithin] with n hn hn'
+      rw [le_div_iff₀ hpos, mul_comm]
+      exact (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left (le_of_lt hn'))
+        (norm_nonneg _)).trans (hn.2 x (Set.Ioc_subset_Icc_self hx')).2
+  simp only [intervalIntegral.integral_zero] at hlim
+  exact hlim.congr' (hg.mono fun n hn =>
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x hx => (hn.2 x hx).1) hn.1)
 
 local notation "toOp" => (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
 
@@ -214,7 +258,9 @@ theorem RegularBoundary.limits {X : ℝ → OnodaField} {a μ : ℝ}
       (toOp).symm.toAlgEquiv.toLinearEquiv.toLinearMap.continuous_of_finiteDimensional
     have hM : Continuous (fun η => (X η).moment (f η)) := by
       simp only [moment, h.cutoff, h.density, h.hbar]
-      exact continuous_const.smul (continuous_const.smul (continuous_diskIntegral P f hf))
+      exact (continuous_const (y := ((X 0).density : ℂ))).smul
+        ((continuous_const (y := (QuantumTheory.Transport.momentumMeasurePrefactor
+          (X 0).hbar : ℂ))).smul (continuous_diskIntegral P f hf))
     exact (continuous_apply 1).comp ((continuous_apply 0).comp (he.comp hM))
   have hc (f : ℝ → ℝ → ℝ → ℂ)
       (hf : Continuous (fun z : (ℝ × ℝ) × ℝ => f z.1.1 z.1.2 z.2)) :
@@ -306,7 +352,8 @@ structure RegularCircle (D : ℝ → OnodaField) (a μ ν p q s i j : ℝ)
   bare : ∀ r : Fin 2, HasRadialPole
     (fun n x => (({D n with cutoff := ρ n x} : OnodaField).projected a μ).bare r)
     (![2 * ν * i * j, 0] r : ℝ)
-  occupied : ∃ M : ℝ, ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ r, ‖((D n).projected a μ).sea r‖ ≤ n * M
+  occupied : ∀ r, HasOccupiedBound
+    (fun n x => (({D n with cutoff := ρ n x} : OnodaField).projected a μ).sea r)
 
 /-- The source and the measured trace are integrated separately. Their
 product is BK/2 from the rank-one identity s² = pq. The antisymmetric bare
@@ -360,13 +407,16 @@ theorem RegularCircle.limits {D : ℝ → OnodaField} {a μ ν p q s i j : ℝ}
     rw [he]
     exact hb'
   · intro r
-    obtain ⟨M, hM⟩ := h.occupied
-    have ht₀ : Tendsto (fun n : ℝ => n * M) (𝓝[>] 0) (𝓝 0) := by
-      have hi : Tendsto (fun n : ℝ => n) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
-      simpa using hi.mul_const M
-    change Tendsto _ _ (𝓝 (0 : ℂ))
-    exact tendsto_zero_iff_norm_tendsto_zero.mpr (squeeze_zero'
-      (Eventually.of_forall fun _ => norm_nonneg _) (hM.mono fun _ hh => hh r) ht₀)
+    have hzero (X : OnodaField) : (({X with cutoff := 0} : OnodaField).projected a μ).sea r = 0 := by
+      have hz : (fun i j => ({X with cutoff := 0} : OnodaField).response.sigmaII i j a μ
+          X.hbar 0) = 0 := by
+        funext i j
+        simp [LinearField.sigmaII, diskConductivity, diskIntegral]
+      exact (congrArg (({X with cutoff := 0} : OnodaField).sheet r) hz).trans (map_zero _)
+    change Tendsto (fun n => ((D n).projected a μ).sea r) _ (𝓝 (0 : ℂ))
+    apply (h.occupied r).tendsto.congr'
+    filter_upwards [h.endpoints] with n hn
+    rw [hn.1, hn.2, hzero, sub_zero]
 
 /-- Single-circle transport algebra. Let a and b be the diagonal weights of
 the lower-band projector, t and u the two diagonal retarded amplitudes, and
@@ -460,6 +510,23 @@ theorem optical_identity {ν N p q u : ℝ} {g₀ g₁ : ℂ} (hu : u ≠ 0) (hN
   apply mul_left_cancel₀ hN.ne'
   linear_combination hwidth
 
+/-- A supplied physical field on the occupied interval. Both local
+field equations are required and the in-plane solution is measured with
+integrable surface kernels. -/
+structure IsMetallicResponse (D : OnodaField) (a μ : ℝ) : Prop where
+  equilibrium : ∀ E ∈ Set.uIcc a μ, D.SolvesAt E
+  response : ∀ E, ∀ hE : E ∈ Set.uIcc a μ, ∀ j, D.IsResponseAt (equilibrium E hE) j
+  plane : ∀ j, ∃ x y : ℂ, D.surfaceSelfEnergy j μ = x • raising + y • lowering
+  surface : ∀ j, DiskIntegrable D.cutoff (D.surface j μ 0)
+  pair : DiskIntegrable D.cutoff (D.pair μ raising)
+  measured : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0))
+  upper : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising))
+
+/-- Real component of the physical tensor times the density. -/
+def scaledResponse (D : OnodaField) (a μ : ℝ) (r : Fin 2) : ℝ :=
+  (D.sheet r (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
+    D.response.sigmaII i j a μ D.hbar D.cutoff)).re
+
 /-- Physical parameters of a regular single-circle family. The Fermi
 radius r and its positive radial derivative v use the full dispersion.
 The current factors and the density of states refer to that same circle.
@@ -484,6 +551,7 @@ structure MetallicBranch (D : ℝ → ℝ → OnodaField) (slice : Onoda.Slice)
   source : 2 * j = e * v
   measured : 2 * e * i = hbar ^ 2 * v
   center : Tendsto (fun n => ρ n 0) (𝓝[>] 0) (𝓝 r)
+  solutions : ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ᶠ η in 𝓝[>] (0 : ℝ), (D n η).IsMetallicResponse a μ
   parameters : ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ η ≥ 0,
     let X := D n η
     X.slice = slice ∧ X.density = n ∧ X.strength = u ∧ X.charge = e ∧
@@ -543,7 +611,7 @@ theorem tendsto_single_circle {D : ℝ → ℝ → OnodaField} {a μ u ν N p q 
     let K := Real.pi * ν * p * q
     let M := fun n η => (D n η).projected a μ
     let dc := fun r => (fun n => ((M n 0).total r).re) / (id : ℝ → ℝ)
-    let t := fun n r η => ((M n η).total r).re
+    let t := fun n r η => (D n η).scaledResponse a μ r
     2 * (K * w.re) ≤ 1 ∧
     (∀ᶠ n in 𝓝[>] (0 : ℝ), 0 < dc 0 n ∧ (∀ᶠ η in 𝓝[>] 0, 0 < t n 0 η) ∧
       Tendsto (t n 1 / t n 0) (𝓝[>] 0) (𝓝 ((dc 1 / dc 0) n))) ∧
@@ -575,7 +643,34 @@ theorem tendsto_single_circle {D : ℝ → ℝ → OnodaField} {a μ u ν N p q 
     exact hn.limits (by rw [hs.2.1]; exact hn')
   obtain ⟨hinner, houter⟩ := Moments.tendsto_dilution hη hp hk hpos
   have hd : B + 2 * z.re ≠ 0 := hpos.ne'
-  refine ⟨hgap, hinner, 2 * z.im / (B + 2 * z.re), ?_, houter, ?_⟩
+  refine ⟨hgap, ?_, 2 * z.im / (B + 2 * z.re), ?_, houter, ?_⟩
+  · have hdil : Tendsto (fun n => 1 - (M n 0).w * (M n 0).k)
+        (𝓝[>] 0) (𝓝 (1 - w * K)) :=
+      tendsto_const_nhds.sub (hp.weight.mul hp.pair)
+    filter_upwards [hinner, hη, hbranch.solutions, hbranch.parameters, hdil.eventually_ne hk,
+        self_mem_nhdsWithin] with n ht hrn hn hpars hne hn'
+    have hwidth' : Tendsto (fun η => 1 - (M n η).w * (M n η).k)
+        (𝓝[>] 0) (𝓝 (1 - (M n 0).w * (M n 0).k)) :=
+      tendsto_const_nhds.sub (hrn.weight.mul hrn.pair)
+    have heq : ∀ᶠ η in 𝓝[>] (0 : ℝ), ∀ r, ((M n η).total r).re = t n r η := by
+      filter_upwards [hn, hwidth'.eventually_ne hne, self_mem_nhdsWithin] with η hy hkη hη'
+      intro r
+      have hposη : 0 < η := hη'
+      obtain ⟨_, hden, _, hcharge, _⟩ := hpars η hposη.le
+      have hdn : 0 < (D n η).density := by rw [hden]; exact hn'
+      have hq : (D n η).charge ≠ 0 := by rw [hcharge]; exact hbranch.charge
+      have hμ : μ ∈ Set.uIcc a μ := Set.right_mem_uIcc
+      exact congrArg Complex.re ((D n η).projected_eq_sheet a μ (hy.equilibrium μ hμ)
+        hdn hq (hy.response μ hμ) hy.plane hy.surface hy.pair hy.measured hy.upper hkη r)
+    refine ⟨ht.1, ?_, ht.2.2.congr' ?_⟩
+    · filter_upwards [heq, ht.2.1] with η hη' hp'
+      rw [← hη' 0]
+      exact hp'
+    · filter_upwards [heq, ht.2.1] with η hη' hx
+      have hx' : ((M n η).total 0).re ≠ 0 := ne_of_gt hx
+      have ht' : t n 0 η ≠ 0 := (hη' 0) ▸ hx'
+      change ((M n η).total 1).re / ((M n η).total 0).re = t n 1 η / t n 0 η
+      rw [hη' 0, hη' 1]
   · rw [← mul_div_assoc, div_eq_iff hd]
     exact he
   · have hs : Moments.Limits (fun n => {M n 0 with w := star (M n 0).w}) (𝓝[>] 0)

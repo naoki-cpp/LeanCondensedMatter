@@ -516,8 +516,30 @@ of the upper source and measured current. Mathlib's `starₗᵢ`,
 two real integrals. The model supplies the spin rotation and the signs
 from the skew-adjoint source and the factor i in the measured trace.
 Thus a single complex ladder correction determines both sheet coordinates.
-The zero-width boundary, real dilute residues and separate bare and occupied
-trace limits still require estimates for the chosen band and disorder family.
+The [single-circle calculation](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Metallic.lean)
+reads both channel coefficients directly from the corresponding operator
+integrals. At positive density Mathlib's continuity theorem for parametric
+interval integrals controls the regulator boundary for continuous kernels.
+On that boundary the radius used in a partial disk integral varies at
+fixed self-energy. The radial coordinate follows the pole as the density
+changes. The derivative of the cumulative integral splits into a mixed pole
+and two same-side double poles with continuous numerators. The project’s
+Lorentzian integration theorems evaluate each of them. A separate pointwise
+simple-pole bound on the occupied term permits dominated convergence off
+the single shell, which has zero measure. These regularity conditions and
+the limiting diagonal loops are inputs about the chosen retarded branch.
+
+The two diagonal amplitudes obey the scalar optical identity. Together with
+the rank-one lower-band projector this bounds the real part of the first
+angular harmonic by one half and gives positive Drude weight. Exchanging
+the scattering amplitudes reverses the leading Hall response.
+[Intrinsic](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Intrinsic.lean)
+compares the same equilibrium solution with both electric-field vertices
+removed. The derivative terms cancel before energy integration. The
+finite-cutoff field contribution is bounded by Mathlib's interval-integral
+norm estimate in energy, angle and radius. The resulting window estimate
+uses independent uniform bounds on the surface contraction, the transport
+denominator and the two same-side insertions.
 
 `Keldysh.Conductivity` uses the canonical trace normalization and one polar
 momentum measure. For a clean spectral path it uses the real-energy resolvent

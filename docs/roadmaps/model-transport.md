@@ -191,7 +191,10 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    \(-(L^2+\Delta_0^2)/(2L)\) otherwise. The upper edge is \(\Delta_0\);
    \(E_\mathrm{res}\) is the difference. The paper labels the upper branch
    \(\varepsilon_-\), opposite to the sign of its Pauli contribution.
-   When applying a local cutoff, check that it includes the relevant Fermi radii.
+   In the open resonance interval \(E_\mathrm{res}-2\Delta_0<E_F<E_\mathrm{res}\),
+   equivalently \(|\mu|<\Delta_0\), only the lower band crosses the
+   chemical potential. Its occupied disk ends at one circle of positive
+   radial velocity. Choose the cutoff strictly beyond it.
 2. **Impurities.** For an axial trial self-energy \(Σ=s_0 I+s_z σ_z\), the
    [finite-disk Dyson loop](../../LeanCondensedMatter/Models/RashbaExchange/TMatrix.lean)
    uses the same Σ in the resolvent and the impurity equation. With no radial
@@ -224,7 +227,7 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    For clean resolvents the sum is the finite-window Bastin integral plus the
    surface primitive at a. An explicitly field-dependent measured current
    would add a contact term. The pure-cone Born–Dyson tensor supplies only I.
-   The same-side field equations and control of the occupied response remain open.
+   The same-side field equations require a supplied solution on the occupied interval.
 4. **Surface vertex.** For a retarded axial solution at positive density, disk
    [rotation symmetry](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Circular.lean)
    determines both directions from one complex source amplitude \(b\)
@@ -243,24 +246,37 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    surface response is half the resulting conductivity difference.
    The [weight difference](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Skew.lean)
    probes the relative scattering phase. It vanishes at scalar Born order.
-5. **Regimes.** The [dilution criterion](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Dilution.lean)
-   uses one set of moments for both sheet coordinates. At finite width
-   the upper longitudinal contraction \(c\) fixes the Hall contraction
-   \(-ic\). With \(z=wc/(1-wk)\), the vertex corrections to the scaled
-   longitudinal and Hall responses are \(2\operatorname{Re}z\) and
-   \(2\operatorname{Im}z\), respectively. The bare and occupied terms
-   remain separate in each coordinate.
-   First take \(\eta\to0^+\) at positive \(n\), then \(n\to0^+\) at
-   fixed \(u\) and cutoff. If \(k\to K\) and \(c\to C\) with \(K,C\)
-   real, the corresponding limiting \(z\) is \(wC/(1-wK)\) for the
-   limiting weight \(w\) with \(1-wK\ne0\).
-   With bare longitudinal residue \(B\), vanishing bare Hall and sea residues,
-   and \(B+2\operatorname{Re} z>0\), the real longitudinal response is
-   eventually positive and the Hall ratio tends to
-   \(2\operatorname{Im} z/(B+2\operatorname{Re} z)\). Prove those moment
-   estimates, including the RR/AA subtraction, for a specified metallic
-   solution family. Separately bound the deviation from the intrinsic
-   response on specified resonance and scattering windows.
+5. **Metallic regimes.** Take the zero-regulator boundary at positive
+   density before dilution, keeping the scalar impurity strength \(u\)
+   and cutoff fixed. The [single-circle result](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Metallic.lean)
+   uses the diagonal boundary loops \(g_i\), \(t_i=u/(1-u g_i)\),
+   \(w=t_0\overline{t_1}\), and the diagonal weights \(p,q\) of the
+   lower-band projector. For a regular pole of mass \(L\), the common RA
+   integral has residue \(K=Lpq\). The bare longitudinal residue is
+   \(B=L(\hbar v_F)^2/2\). The source and measured current are integrated
+   separately and give \(C=BK/2\). The optical identity implies
+   \(2K\operatorname{Re}w\le1\). The longitudinal response is eventually
+   positive and the total Hall angle tends to
+   \[
+     S(u)=\frac{K\operatorname{Im}w}{1-K\operatorname{Re}w}.
+   \]
+   The leading Hall term is odd under exchange of the scattering amplitudes.
+
+   The [intrinsic comparison](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Intrinsic.lean)
+   keeps both equilibrium propagators and removes the two field vertices
+   as in [Fig. 2(b)](https://arxiv.org/pdf/cond-mat/0605580#page=3).
+   On a closed interval \(0<n_0<n_1\), an upper bound \(C_*\) on the
+   scaled undressed contraction and a lower bound \(\delta>0\) on the
+   modulus of the cleared transport denominator give a surface error at most
+   \(2u^2 C_*/(\delta n_0)\). The remaining error is bounded separately
+   by the same-side insertion traces over the occupied window and disk.
+   The estimate passes to existing DC boundaries at each density.
+
+   These results are conditional on the supplied solution family. For
+   dilution, verify the regular radial pole factors, diagonal loop limits,
+   width and occupied-trace bound for that family. For the intrinsic regime,
+   establish the uniform kernel bounds at the proposed densities. A small
+   error for a particular scattering window requires quantitative bounds.
 6. **Hopping.** A separate localized network uses the [activated form of Liu, Liu and Sinova](https://arxiv.org/pdf/1104.1473#page=10):
    `sₓₓ = P exp(−t)`, `sᴬᴴ = H sₓₓ² exp(c t)`, with `t = βξc → ∞` and fixed conductivity units.
    For eventually positive `P` and nonzero signed `H` with both log magnitudes sublinear in `t`,
