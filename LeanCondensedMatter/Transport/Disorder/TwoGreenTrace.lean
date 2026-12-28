@@ -31,6 +31,25 @@ noncomputable section
 
 variable {H Ω : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+/-- Residual estimate for the two propagators and the connected vertex insertion.
+The right regulator must be nonzero for the resolvent estimate. -/
+def FiniteDisorderEnsemble.twoGreenTraceResidualBound [Module.Finite ℂ H] [Fintype Ω]
+    (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
+    (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
+    (measuredVertex bareSourceVertex suppliedLeftGreen dressedSourceVertex suppliedRightGreen :
+      H →L[ℂ] H) : ℝ :=
+      ((Module.finrank ℂ H : ℝ) * ‖measuredVertex‖) *
+        (‖ensemble.averagedGreenOfRegulator energyLeft regulatorLeft -
+              suppliedLeftGreen‖ * ‖bareSourceVertex‖ * |regulatorRight|⁻¹ +
+          ‖suppliedLeftGreen‖ * ‖bareSourceVertex‖ *
+            ‖ensemble.averagedGreenOfRegulator energyRight regulatorRight -
+              suppliedRightGreen‖ +
+          ‖ensemble.connectedTwoGreenInsertionOfRegulators
+                energyLeft regulatorLeft energyRight regulatorRight bareSourceVertex -
+              suppliedLeftGreen * (dressedSourceVertex - bareSourceVertex) *
+                suppliedRightGreen‖)
+
 variable [FiniteDimensional ℂ H] [Fintype Ω]
 
 namespace FiniteDisorderEnsemble
@@ -214,23 +233,6 @@ theorem norm_averagedTwoGreenTrace_sub_meanProduct_le_uniformPotential_sq
         energyLeft regulatorLeft energyRight regulatorRight hregLeft hregRight
         sourceVertex potentialBound hpotential)
       (mul_nonneg (Nat.cast_nonneg _) (norm_nonneg _)))
-
-/-- Residual estimate for the two propagators and the connected vertex insertion.
-The right regulator must be nonzero for the resolvent estimate. -/
-def twoGreenTraceResidualBound [FiniteDimensional ℂ H]
-    (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
-    (measuredVertex bareSourceVertex suppliedLeftGreen dressedSourceVertex suppliedRightGreen :
-      H →L[ℂ] H) : ℝ :=
-      ((Module.finrank ℂ H : ℝ) * ‖measuredVertex‖) *
-        (‖ensemble.averagedGreenOfRegulator energyLeft regulatorLeft -
-              suppliedLeftGreen‖ * ‖bareSourceVertex‖ * |regulatorRight|⁻¹ +
-          ‖suppliedLeftGreen‖ * ‖bareSourceVertex‖ *
-            ‖ensemble.averagedGreenOfRegulator energyRight regulatorRight -
-              suppliedRightGreen‖ +
-          ‖ensemble.connectedTwoGreenInsertionOfRegulators
-                energyLeft regulatorLeft energyRight regulatorRight bareSourceVertex -
-              suppliedLeftGreen * (dressedSourceVertex - bareSourceVertex) *
-                suppliedRightGreen‖)
 
 /-- Explicit residual-norm stability of the finite-dimensional two-Green trace against
 arbitrary supplied propagators and a dressed source vertex. This bounds the *actual*
