@@ -107,6 +107,7 @@ noncomputable def completedFreeModeTruncatedGibbsDensityOperator
   diagonalDensityOperator Common.completedHilbertBasis
     (completedFreeModeTruncatedWeight ε β μ S)
     (completedFreeModeTruncatedWeight_nonneg ε β μ S)
+    (Summable.of_norm (completedFreeModeTruncatedWeight_norm_summable ε β μ S))
     (completedFreeModeTruncatedPartitionFunction_pos ε β μ S)
 
 /-- The truncated density operator is diagonal with the normalized truncated Gibbs probability. -/
@@ -118,6 +119,7 @@ theorem completedFreeModeTruncatedGibbsDensityOperator_apply_basis
   exact diagonalDensityOperator_apply_basis Common.completedHilbertBasis
     (completedFreeModeTruncatedWeight ε β μ S)
     (completedFreeModeTruncatedWeight_nonneg ε β μ S)
+    (Summable.of_norm (completedFreeModeTruncatedWeight_norm_summable ε β μ S))
     (completedFreeModeTruncatedPartitionFunction_pos ε β μ S) n
 
 /-- For every fixed occupation configuration, the normalized truncated Gibbs probability converges

@@ -20,20 +20,17 @@ variable {ι : Type*}
 def normalizedWeight (a : ι → ℝ) (i : ι) : ℝ :=
   (∑' j, a j)⁻¹ * a i
 
-/-- A nonzero total forces summability and normalizes to unit mass. -/
-theorem hasSum_normalizedWeight (a : ι → ℝ) (hZ : (∑' i, a i) ≠ 0) :
+/-- A summable family with nonzero total normalizes to unit mass. -/
+theorem hasSum_normalizedWeight (a : ι → ℝ) (ha : Summable a) (hZ : (∑' i, a i) ≠ 0) :
     HasSum (normalizedWeight a) 1 := by
-  have ha : Summable a := by
-    by_contra h
-    exact hZ (tsum_eq_zero_of_not_summable h)
   have hscaled := ha.hasSum.mul_left (∑' i, a i)⁻¹
   rw [inv_mul_cancel₀ hZ] at hscaled
   exact hscaled
 
 /-- Weights normalized by a nonzero total are absolutely summable. -/
-theorem summable_norm_normalizedWeight (a : ι → ℝ) (hZ : (∑' i, a i) ≠ 0) :
+theorem summable_norm_normalizedWeight (a : ι → ℝ) (ha : Summable a) (hZ : (∑' i, a i) ≠ 0) :
     Summable fun i => ‖normalizedWeight a i‖ := by
-  simpa only [Real.norm_eq_abs] using (hasSum_normalizedWeight a hZ).summable.abs
+  simpa only [Real.norm_eq_abs] using (hasSum_normalizedWeight a ha hZ).summable.abs
 
 /-- Normalization of a nonnegative family remains nonnegative. -/
 theorem normalizedWeight_nonneg (a : ι → ℝ) (ha : ∀ i, 0 ≤ a i) (i : ι) :

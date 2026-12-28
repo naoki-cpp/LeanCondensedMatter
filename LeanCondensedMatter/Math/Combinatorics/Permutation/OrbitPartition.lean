@@ -87,8 +87,8 @@ private theorem support_cycleOf_eq_orbitPart (σ : Perm α)
     mem_part_orbitFinpartition_iff]
 
 private theorem cycleType_sub_eq_sum_orbitFinpartition (σ : Perm α) :
-    σ.cycleType.sum - σ.cycleType.card =
-      ∑ B ∈ (orbitFinpartition σ).parts, (B.card - 1) := by
+    (σ.cycleType.sum : ℤ) - σ.cycleType.card =
+      ∑ B ∈ (orbitFinpartition σ).parts, ((B.card : ℤ) - 1) := by
   classical
   let P := orbitFinpartition σ
   have hsupport (c : Perm α) (hc : c ∈ σ.cycleFactorsFinset) (x : α)
@@ -97,15 +97,11 @@ private theorem cycleType_sub_eq_sum_orbitFinpartition (σ : Perm α) :
     exact support_cycleOf_eq_orbitPart σ x
       (Equiv.Perm.mem_cycleFactorsFinset_support_le hc hx)
   calc
-    σ.cycleType.sum - σ.cycleType.card =
-        ∑ c ∈ σ.cycleFactorsFinset, (c.support.card - 1) := by
-      rw [Finset.sum_tsub_distrib σ.cycleFactorsFinset
-        (f := fun c : Perm α => c.support.card) (g := fun _ => 1)
-        (fun c hc => (Equiv.Perm.mem_cycleFactorsFinset_iff.1 hc).1.two_le_card_support.trans'
-          (by omega))]
-      simp [Equiv.Perm.cycleType_def]
+    (σ.cycleType.sum : ℤ) - σ.cycleType.card =
+        ∑ c ∈ σ.cycleFactorsFinset, ((c.support.card : ℤ) - 1) := by
+      simp [Equiv.Perm.cycleType_def, Finset.sum_sub_distrib]
     _ =
-        ∑ B ∈ P.parts.filter (fun B => 1 < B.card), (B.card - 1) := by
+        ∑ B ∈ P.parts.filter (fun B => 1 < B.card), ((B.card : ℤ) - 1) := by
       refine Finset.sum_bij (fun c _ => c.support) ?_ ?_ ?_ ?_
       · intro c hc
         have hcycle := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).1
@@ -130,20 +126,26 @@ private theorem cycleType_sub_eq_sum_orbitFinpartition (σ : Perm α) :
         exact (support_cycleOf_eq_orbitPart σ x hmove).trans hpart
       · intro c hc
         rfl
-    _ = ∑ B ∈ P.parts, (B.card - 1) := by
-      exact Finset.sum_subset (Finset.filter_subset _ _) fun B hB hn =>
-        Nat.sub_eq_zero_of_le (not_lt.mp fun h => hn (Finset.mem_filter.mpr ⟨hB, h⟩))
+    _ = ∑ B ∈ P.parts, ((B.card : ℤ) - 1) := by
+      refine Finset.sum_subset (Finset.filter_subset _ _) ?_
+      intro B hB hn
+      have hle : B.card ≤ 1 := not_lt.mp fun h => hn (Finset.mem_filter.mpr ⟨hB, h⟩)
+      have heq := le_antisymm hle (Finset.one_le_card.mpr (P.nonempty_of_mem_parts hB))
+      simp [heq]
+
+private theorem orbit_card_le (σ : Perm α) :
+    (orbitFinpartition σ).parts.card ≤ Fintype.card α := by
+  simpa using (orbitFinpartition σ).card_parts_le_card
 
 private theorem cycleType_sub_eq_card_sub_card_orbitFinpartition (σ : Perm α) :
     σ.cycleType.sum - σ.cycleType.card =
       Fintype.card α - (orbitFinpartition σ).parts.card := by
-  classical
-  let P := orbitFinpartition σ
-  rw [cycleType_sub_eq_sum_orbitFinpartition,
-    Finset.sum_tsub_distrib P.parts (f := fun B => B.card) (g := fun _ => 1)
-      (fun B hB => Finset.one_le_card.mpr (P.nonempty_of_mem_parts hB)),
-    P.sum_card_parts]
-  simp [P]
+  have h := cycleType_sub_eq_sum_orbitFinpartition σ
+  rw [Finset.sum_sub_distrib, ← Nat.cast_sum, (orbitFinpartition σ).sum_card_parts,
+    Finset.card_univ, Finset.sum_const, nsmul_eq_mul, mul_one] at h
+  have hc := cycleType_card_le_sum σ
+  have ho := orbit_card_le σ
+  omega
 
 /-- All transpositions generate the finite symmetric group. The word length
 is Mathlib's ordinary group word length, not a second project-local definition. -/
@@ -259,9 +261,10 @@ theorem transposition_wordLength_eq_cycleType_sub (σ : Perm α) :
 
 /-- Reflection length is the sum of the excess sizes of the permutation orbits. -/
 theorem transposition_wordLength_eq_sum_orbitFinpartition (σ : Perm α) :
-    (transpositionGenerators α).wordLength σ =
-      ∑ B ∈ (orbitFinpartition σ).parts, (B.card - 1) :=
-  (transposition_wordLength_eq_cycleType_sub σ).trans (cycleType_sub_eq_sum_orbitFinpartition σ)
+    ((transpositionGenerators α).wordLength σ : ℤ) =
+      ∑ B ∈ (orbitFinpartition σ).parts, ((B.card : ℤ) - 1) := by
+  rw [transposition_wordLength_eq_cycleType_sub, Nat.cast_sub (cycleType_card_le_sum σ)]
+  exact cycleType_sub_eq_sum_orbitFinpartition σ
 
 /-- The reflection-length formula n - c(σ), counting singleton orbits as cycles.
 See Petersen and Tenner, *The depth of a permutation*, https://arxiv.org/abs/1202.4765. -/

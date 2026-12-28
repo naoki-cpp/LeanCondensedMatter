@@ -22,7 +22,7 @@ noncomputable def eigenbasisGibbsDensityOperator [Nonempty ι]
     (b : HilbertBasis ι ℂ H) (E : ι → ℝ) (β : ℝ)
     (hsum : EigenbasisGibbsSummable E β) : DensityOperator H :=
   diagonalDensityOperator b (eigenbasisBoltzmannWeight E β)
-    (eigenbasisBoltzmannWeight_nonneg E β)
+    (eigenbasisBoltzmannWeight_nonneg E β) (eigenbasisBoltzmannWeight_summable E β hsum)
     (by simpa [eigenbasisPartitionFunction] using eigenbasisPartitionFunction_pos E β hsum)
 
 /-- The pure-point Gibbs density operator acts diagonally with the normalized Boltzmann
@@ -34,7 +34,8 @@ theorem eigenbasisGibbsDensityOperator_apply_basis [Nonempty ι]
     (eigenbasisGibbsDensityOperator b E β hsum).op (b i) =
       (eigenbasisGibbsProbability E β i : ℂ) • b i :=
   diagonalDensityOperator_apply_basis b (eigenbasisBoltzmannWeight E β)
-    (eigenbasisBoltzmannWeight_nonneg E β) (eigenbasisPartitionFunction_pos E β hsum) i
+    (eigenbasisBoltzmannWeight_nonneg E β) (eigenbasisBoltzmannWeight_summable E β hsum)
+    (eigenbasisPartitionFunction_pos E β hsum) i
 
 /-- In any energy eigenbasis the Boltzmann-weighted diagonal series converges
 to the Gibbs expectation of a bounded operator. No bounded Hamiltonian or finite
