@@ -8,7 +8,7 @@ set_option linter.style.header false
 /-!
 # Finite increasing enumerations
 
-Uniqueness and composition of increasing enumerations, and canonical order-preserving
+Uniqueness of increasing enumerations, and canonical order-preserving
 standardization of finite subsets of `Fin`, and order transport for finite-sum ranks.
 -/
 
@@ -57,17 +57,6 @@ theorem StrictMono.fin_cast_apply {m n : ℕ} {f : Fin m → Fin n} (hf : Strict
   subst n
   exact congrFun (strictMono_id.eq_of_fin_range_subset hf (fun j => ⟨f j, rfl⟩)).symm i
 
-/-- Enumerating a finite subset of an increasing enumeration agrees with enumerating its image. -/
-theorem Finset.orderEmbOfFin_comp_image
-    {α : Type*} [LinearOrder α] {m k : ℕ} (S : Finset α) (hS : S.card = m)
-    (B : Finset (Fin m)) (hB : B.card = k) (i : Fin k) :
-    (S.orderEmbOfFin hS) (B.orderEmbOfFin hB i) =
-      ((B.map (S.orderEmbOfFin hS).toEmbedding).orderEmbOfFin
-        (by simp [hB])) i := by
-  refine congrFun (Finset.orderEmbOfFin_unique _ (fun j => Finset.mem_map.mpr
-    ⟨B.orderEmbOfFin hB j, Finset.orderEmbOfFin_mem B hB j, rfl⟩)
-    ((S.orderEmbOfFin hS).strictMono.comp (B.orderEmbOfFin hB).strictMono)) i
-
 namespace Combinatorics
 
 /-- The increasing enumeration of the full finite index set has the original index as its rank. -/
@@ -91,21 +80,6 @@ theorem standardSlotEquiv_symm_coe {N : ℕ} (T : Finset (Fin N)) {m : ℕ}
     (((standardSlotEquiv T h).symm v : ↥T) : Fin N) =
       T.orderEmbOfFin h (v : Fin m) := by
   simp [standardSlotEquiv, Finset.coe_orderIsoOfFin_apply]
-
-/-- Increasing finite-slot standardization is natural under a strictly monotone equivalence
-of the two finite subsets. Arbitrary permutations need not preserve this standardization. -/
-theorem standardSlotEquiv_comp_of_strictMono
-    {N M k : ℕ} (T : Finset (Fin N)) (U : Finset (Fin M))
-    (hT : T.card = k) (hU : U.card = k)
-    (e : ↥T ≃ ↥U)
-    (hmono : StrictMono (fun v : ↥T => (e v).1)) :
-    e.trans (standardSlotEquiv U hU) =
-      standardSlotEquiv T hT := by
-  let E : ↥T ≃o ↥U := ⟨e, fun {_ _} => hmono.le_iff_le⟩
-  have h : E.trans (U.orderIsoOfFin hU).symm = (T.orderIsoOfFin hT).symm :=
-    Subsingleton.elim _ _
-  exact congrArg (fun iso : ↥T ≃o Fin k => iso.toEquiv.trans
-    (Equiv.subtypeUnivEquiv (fun x : Fin k => Finset.mem_univ x)).symm) h
 
 /-- The rank order induced by `finSumFinEquiv` is preserved and reflected by componentwise
 strictly monotone reindexings of a finite sum. -/

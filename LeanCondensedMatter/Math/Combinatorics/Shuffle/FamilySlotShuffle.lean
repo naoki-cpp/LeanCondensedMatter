@@ -203,25 +203,6 @@ theorem FamilySlotShuffleTo.mem_blockSlotSet
     subst j
     exact ⟨p, rfl⟩
 
-/-- A fixed local owner fiber is relabeled in increasing order by the
-permutation between two order-preserving family shuffles. This is
-stronger than owner preservation: it identifies local increasing
-enumerations without an extra within-block permutation. -/
-theorem FamilySlotShuffleTo.strictMono_ambientRelabel_ownerFiber
-    {size : ι → ℕ} {total : ℕ}
-    (σ τ : FamilySlotShuffleTo size total) (i : ι) :
-    StrictMono (fun v : {v : Fin total // σ.owner v = i} =>
-      σ.ambientRelabel τ v.1) := by
-  intro a b hab
-  obtain ⟨j, rfl⟩ := (σ.ownerFiberEquiv i).symm.surjective a
-  obtain ⟨k, rfl⟩ := (σ.ownerFiberEquiv i).symm.surjective b
-  change σ.slotEquiv ⟨i, j⟩ < σ.slotEquiv ⟨i, k⟩ at hab
-  have hj := (σ.strictMono i).lt_iff_lt.mp hab
-  change τ.slotEquiv (σ.slotEquiv.symm (σ.slotEquiv ⟨i, j⟩)) <
-    τ.slotEquiv (σ.slotEquiv.symm (σ.slotEquiv ⟨i, k⟩))
-  simpa only [Equiv.symm_apply_apply] using τ.strictMono i hj
-
-
 /-- Relabel the *names* of the blocks in an order-preserving
 shuffle without changing any ambient slot. Unlike reindexing a shuffle
 with an ambient size equal to a finite sum, this works for an arbitrary
@@ -278,41 +259,5 @@ theorem FamilySlotShuffleTo.ofBlockOrder_lt_iff {κ : Type*} [Preorder κ] {tota
   change slots.symm (toLex (e.symm ⟨a, p⟩)) < slots.symm (toLex (e.symm ⟨b, q⟩)) ↔ _
   rw [slots.symm.lt_iff_lt, Sigma.Lex.lt_def]
   exact or_iff_left (fun ⟨h, _⟩ => hab (order.symm.injective h))
-
-/-- Renaming the block-index type of both shuffles leaves their ambient
-slot relabeling literally unchanged. Thus all ordered integrals are
-transported by the same permutation, independently of block names. -/
-theorem FamilySlotShuffleTo.reindexEquiv_ambientRelabel
-    {κ : Type*} (e : ι ≃ κ) (size : κ → ℕ) {total : ℕ}
-    (σ τ : FamilySlotShuffleTo size total) :
-    ((FamilySlotShuffleTo.reindexEquiv e size) σ).ambientRelabel
-        ((FamilySlotShuffleTo.reindexEquiv e size) τ) =
-      σ.ambientRelabel τ := by
-  ext v
-  simp [FamilySlotShuffleTo.ambientRelabel,
-    FamilySlotShuffleTo.reindexEquiv, Equiv.trans_apply]
-
-/-- Changing the ambient cardinality proof only casts slot numbers;
-it does not modify the family owner of an ambient slot. -/
-theorem FamilySlotShuffleTo.owner_castTotalEquiv
-    {size : ι → ℕ} {m n : ℕ} (h : m = n)
-    (σ : FamilySlotShuffleTo size m) (v : Fin n) :
-    ((FamilySlotShuffleTo.castTotalEquiv h) σ).owner v =
-      σ.owner (Fin.cast h.symm v) := by
-  cases h
-  rfl
-
-/-- Simultaneously casting both shuffles' ambient cardinalities
-conjugates their ambient permutation by the same Fin cast. -/
-theorem FamilySlotShuffleTo.castTotalEquiv_ambientRelabel
-    {size : ι → ℕ} {m n : ℕ} (h : m = n)
-    (σ τ : FamilySlotShuffleTo size m) :
-    (((FamilySlotShuffleTo.castTotalEquiv h) σ).ambientRelabel
-      ((FamilySlotShuffleTo.castTotalEquiv h) τ)) =
-      ((Fin.castOrderIso h).symm.toEquiv.trans
-        (σ.ambientRelabel τ)).trans (Fin.castOrderIso h).toEquiv := by
-  cases h
-  ext v
-  simp [FamilySlotShuffleTo.ambientRelabel, FamilySlotShuffleTo.castTotalEquiv]
 
 end Combinatorics

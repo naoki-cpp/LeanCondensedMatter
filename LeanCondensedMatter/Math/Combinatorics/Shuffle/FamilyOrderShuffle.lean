@@ -47,20 +47,6 @@ theorem assembleFamilyOrder_symm_apply {total : ℕ} (size : ι → ℕ)
     Equiv.trans_apply, Equiv.apply_symm_apply, EmbeddingLike.apply_eq_iff_eq]
   exact (Equiv.sigmaCongrRight orders).symm_apply_apply ⟨i, j⟩
 
-/-- Changing the ambient shuffle while retaining the same family of
-local orders is exactly precomposition of the original global order by
-the inverse ambient slot relabeling. This is the algebraic identification
-between owner-shuffle transport and component interaction-order shuffles. -/
-theorem assembleFamilyOrder_ambientRelabel {total : ℕ}
-    (size : ι → ℕ) (ambientEquiv : α ≃ Σ i, F i)
-    (orders : FamilyOrders F size)
-    (σ τ : FamilySlotShuffleTo size total) :
-    (σ.ambientRelabel τ).symm.trans
-        (assembleFamilyOrder F size ambientEquiv orders σ) =
-      assembleFamilyOrder F size ambientEquiv orders τ := by
-  ext v
-  simp [assembleFamilyOrder, FamilySlotShuffleTo.ambientRelabel]
-
 private theorem familyGlobalSlot_injective {total : ℕ}
     (ambientEquiv : α ≃ Σ i, F i)
     (order : Fin total ≃ α) (i : ι) :
@@ -175,16 +161,6 @@ noncomputable def familyOrderDecompositionEquiv {total : ℕ} (size : ι → ℕ
     apply Equiv.ext
     rintro ⟨i, j⟩
     exact assembleFamilyOrder_symm_apply F size ambientEquiv orders shuffle i j
-
-/-- The inverse shuffle of a decomposed global order recovers the
-family index of the vertex occupying each ambient slot. -/
-theorem owner_familyOrderDecompositionEquiv {total : ℕ} (size : ι → ℕ)
-    (hcard : ∀ i, Fintype.card (F i) = size i)
-    (ambientEquiv : α ≃ Σ i, F i)
-    (order : Fin total ≃ α) (v : Fin total) :
-    (familyOrderDecompositionEquiv F size hcard ambientEquiv order).2.owner v =
-      (ambientEquiv (order v)).1 := by
-  rfl
 
 end FiniteFibers
 
