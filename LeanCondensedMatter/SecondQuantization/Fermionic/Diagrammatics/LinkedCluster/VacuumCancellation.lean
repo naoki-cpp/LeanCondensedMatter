@@ -110,12 +110,12 @@ theorem WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
     unfold orderedVacuumPairingEvaluation Combinatorics.VertexDiagram.orderedDataPairingEvaluation
     change P.evaluation (P.weight .fermion) K = _
     have hmono : StrictMono e := by
-      let flat := FiniteIndex.evenBlockLexEquiv r k
+      let flat := FiniteIndex.evenBlockLexOrderIso r k
       intro a b hab
       obtain ⟨a, rfl⟩ := flat.surjective a
       obtain ⟨b, rfl⟩ := flat.surjective b
       exact timeOrderedLegPosition_zero_strictMono_of_strictAnti (r := r)
-        σ hσ ((FiniteIndex.evenBlockLexEquiv_strictMono r k).lt_iff_lt.mp hab)
+        σ hσ (flat.lt_iff_lt.mp hab)
     unfold PairingOn.weight
     rw [hp, PairingOn.evaluation_pow_crossingCount_transport_eq_of_orderIso
       _ x.2 ⟨e, hmono.le_iff_le⟩ K]
