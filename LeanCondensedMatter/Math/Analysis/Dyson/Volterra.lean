@@ -287,10 +287,11 @@ variable {V : ℝ → A}
 theorem propagator_eq_one_sub_integral {s t : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
     (hV : ContinuousOn V (Icc s t)) (ht : s ≤ t) (lam : ℂ) :
     propagator V lam s t = 1 - lam • ∫ u in s..t, V u * propagator V lam s u := by
+  have hshift : Continuous (fun u : ℝ => s + u) := continuous_const.add continuous_id
   have hm : MapsTo (fun u => s + u) (Icc 0 (t - s)) (Icc s t) :=
     fun u hu => ⟨le_add_of_nonneg_right hu.1, le_sub_iff_add_le'.mp hu.2⟩
   have h := evolution_eq_one_sub_integral_of_continuousOn hOne
-    (hV.comp (continuous_const.add continuous_id).continuousOn hm)
+    (hV.comp hshift.continuousOn hm)
     (right_mem_Icc.mpr (sub_nonneg.mpr ht)) lam
   have hi := intervalIntegral.integral_comp_add_left (a := 0) (b := t - s)
     (fun u => V u * propagator V lam s u) s
@@ -380,9 +381,10 @@ theorem propagator_add (hOne : ‖(1 : A)‖ ≤ 1) (hV : Continuous V)
     ((continuous_iff_continuousAt.2 fun u =>
       (hasDerivAt_propagator_start hOne hV lam s u).continuousAt).mul hW).mul
       (continuous_iff_continuousAt.2 fun u => (hasDerivAt_propagator hOne hV lam s u).continuousAt)
+  have hcw : Continuous (c • W) := (continuous_const (y := c)).smul hW
   have hd (u : ℝ) : HasDerivAt X (-((lam * c) • (I u * X u))) u := by
     apply ((hasDerivAt_propagator_start hOne hV lam s u).mul
-      (hasDerivAt_propagator hOne (hV.add ((continuous_const (y := c)).smul hW)) lam s u)).congr_deriv
+      (hasDerivAt_propagator hOne (hV.add hcw) lam s u)).congr_deriv
     have he : I u * X u = propagator V lam u s * W u * propagator (V + c • W) lam s u := by
       unfold I X
       rw [mul_assoc (propagator V lam u s * W u), ← mul_assoc (propagator V lam s u),

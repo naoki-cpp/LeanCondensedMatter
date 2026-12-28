@@ -31,12 +31,13 @@ theorem timeDependentInteractionPropagator_mem_unitary_of_isSelfAdjoint {s : ℝ
     (hVcont : ContinuousOn (timeDependentInteractionPerturbation U V) (Icc s t))
     (ht : s ≤ t) :
     timeDependentInteractionPropagator U hbar V lam s t ∈ unitary (H →L[ℂ] H) := by
+  have hshift : Continuous (fun u : ℝ => s + u) := continuous_const.add continuous_id
   have hm : MapsTo (fun u => s + u) (Icc 0 (t - s)) (Icc s t) :=
     fun u hu => ⟨le_add_of_nonneg_right hu.1, le_sub_iff_add_le'.mp hu.2⟩
   unfold timeDependentInteractionPropagator Dyson.propagator
   refine Dyson.evolution_mem_unitary_of_isSelfAdjoint ?_ _ ?_
     ContinuousLinearMap.norm_id_le
-    (hVcont.comp (continuous_const.add continuous_id).continuousOn hm)
+    (hVcont.comp hshift.continuousOn hm)
     (right_mem_Icc.mpr (sub_nonneg.mpr ht))
   · intro u hu
     exact (hVself (s + u) (hm hu)).map (heisenbergEvolution U (s + u))
