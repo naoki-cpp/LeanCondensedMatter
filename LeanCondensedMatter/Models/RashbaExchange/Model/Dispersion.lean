@@ -128,12 +128,12 @@ theorem single_fermi_circle (hm : 0 < p.effectiveMass) {μ : ℝ}
       linarith [kineticEnergy_nonneg p hm x y]
     have eq := congrArg (· = (0 : ℝ)) (factor x y)
     have lt := congrArg (· < (0 : ℝ)) (factor x y)
-    simp only [mul_eq_zero, hu.ne', hn.ne', or_false, sub_eq_zero, kineticEnergy,
-      div_eq_iff hm'] at eq
+    simp only [mul_eq_zero, hu.ne', hn.ne', or_false] at eq
+    simp only [sub_eq_zero, kineticEnergy, div_eq_iff hm'] at eq
     have neg {a b : ℝ} (hb : 0 < b) : a * b < 0 ↔ a < 0 := by
       simp [mul_neg_iff, hb, hb.not_gt]
-    simp only [neg hu, neg hn, sub_neg,
-      kineticEnergy, div_lt_iff₀ hm₂] at lt
+    simp only [neg hu, neg hn] at lt
+    simp only [sub_neg, kineticEnergy, div_lt_iff₀ hm₂] at lt
     rw [hr2, mul_comm (2 * p.effectiveMass)]
     exact ⟨iff_of_eq eq, iff_of_eq lt⟩
   have hE : spinOrbitEnergy p r 0 = L + d := by
@@ -173,7 +173,7 @@ theorem single_fermi_circle (hm : 0 < p.effectiveMass) {μ : ℝ}
       have h := mul_nonpos_of_nonneg_of_nonpos (mul_pos hm he).le hv₀
       exact (mul_pos hr hd).not_ge (hv' ▸ h)
     simpa only [bandEnergy, bandSign_lower, neg_one_mul, ← sub_eq_add_neg, kineticEnergy,
-      spinOrbitEnergy, spinOrbitEnergySq, zero_pow (by decide : 2 ≠ 0), add_zero, v] using hv
+      spinOrbitEnergy, spinOrbitEnergySq, zero_pow (by decide : 2 ≠ 0), add_zero, v] using! hv
 
 /-- The lower-band minimum for positive effective mass, in the energy convention
 of the unshifted model. A sufficiently strong linear term moves it to a ring. -/
