@@ -10639,91 +10639,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {κ : Type u_2} {size₁ : ι → ℕ} {size₂ : κ → ℕ} {total : ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size₁ total) (τ : Combinatorics.FamilySlotShuffleTo size₂ total) {i j : ι}\n  {k l : κ},\n  i ≠ j →\n    k ≠ l →\n      σ.blockSlotSet i = τ.blockSlotSet k →\n        σ.blockSlotSet j = τ.blockSlotSet l → σ.blockInversionCount i j = τ.blockInversionCount k l",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "Pairwise counts depend only on occupied ambient sets, even across families with different local slot types.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hij",
-        "index": 11,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hkl",
-        "index": 12,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hi",
-        "index": 13,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hj",
-        "index": 14,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "For distinct blocks, only the occupied sets of the two blocks affect the inversion count.\nMatching positions force equal cardinalities without identifying the index types.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet"
-    ],
-    "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {ι : Type u_1} {size : ι → ℕ} {total : ℕ} (shuffle : Combinatorics.FamilySlotShuffleTo size total) {i j : ι},\n  i ≠ j →\n    shuffle.blockInversionCount i j = ∑ x ∈ shuffle.blockSlotSet i, ∑ y ∈ shuffle.blockSlotSet j, if y < x then 1 else 0",
     "standardAxioms": [
       "Classical.choice",
@@ -10732,10 +10647,20 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleConsumerChain": [
+      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet",
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
+    ],
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -10757,7 +10682,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet",
       "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "dependencies": [
@@ -10766,10 +10690,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet",
       "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -11107,61 +11030,6 @@
     ],
     "externalAxioms": [],
     "docString": "Simultaneously casting both shuffles' ambient cardinalities\nconjugates their ambient permutation by the same Fin cast.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {size : ι → ℕ} {m n : ℕ} (shuffle : Combinatorics.FamilySlotShuffleTo size m)\n  (h : m = n) (order : ι ≃ Fin (Fintype.card ι)),\n  ((Combinatorics.FamilySlotShuffleTo.castTotalEquiv h) shuffle).orderedBlockInversionCount order =\n    shuffle.orderedBlockInversionCount order",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "Transports the ordered inversion count across equal ambient sizes without changing the block order.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.FamilySlotShuffleTo.castTotalEquiv_orderedBlockInversionCount",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 6,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Ambient-size casts also preserve the total ordered inter-block\ninversion count, for every explicit order of the blocks.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -11673,7 +11541,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet",
       "Finpartition.reindexUniv_orderedBlockInversionCount",
       "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
@@ -11681,77 +11548,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet",
       "Finpartition.reindexUniv_orderedBlockInversionCount",
       "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] {size₁ : ι → ℕ} {size₂ : κ → ℕ} {total : ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size₁ total) (τ : Combinatorics.FamilySlotShuffleTo size₂ total) (e : ι ≃ κ),\n  (∀ (i : ι), σ.blockSlotSet i = τ.blockSlotSet (e i)) →\n    ∀ (orderσ : ι ≃ Fin (Fintype.card ι)) (orderτ : κ ≃ Fin (Fintype.card κ)),\n      (∀ (i j : ι), orderσ i < orderσ j ↔ orderτ (e i) < orderτ (e j)) →\n        σ.orderedBlockInversionCount orderσ = τ.orderedBlockInversionCount orderτ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedRationale": "Reindexing blocks by occupied positions and preserving order identifies the total inversion count without dependent casts.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hset",
-        "index": 10,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "horder",
-        "index": 13,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Equality of the occupied ambient slots for each block implies equality\nof the total ordered inter-block inversion counts, after reindexing the block\nnames and respecting their chosen orders.\n\nThis formulation avoids casts between different block-local `Fin` types\nand applies to both graph components and source-partition blocks.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet",
-      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_congr"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
