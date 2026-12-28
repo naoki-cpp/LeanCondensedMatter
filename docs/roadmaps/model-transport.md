@@ -227,7 +227,12 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    The same-side field equations and control of the occupied response remain open.
 4. **Surface vertex.** For a retarded axial solution at positive density, disk
    [rotation symmetry](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Circular.lean)
-   reduces the source and the RA kernel to two circular components.
+   determines both directions from one complex source amplitude \(b\)
+   and one RA integral \(k\). Under a quarter turn the upper source gains
+   a factor \(-i\) and the measured upper trace gains \(i\).
+   The lower source and measured trace are the negative conjugates of
+   their upper partners. Their product is the conjugate of the upper
+   contraction. The lower propagation integral is \(\bar k\).
    Write \(w=T^R_\uparrow\overline{T^R_\downarrow}\). Each
    [vertex component](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Vertex.lean)
    is \(wb/(1-wk)\) or its lower-channel counterpart with the conjugate
@@ -239,11 +244,16 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    The [weight difference](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Skew.lean)
    probes the relative scattering phase. It vanishes at scalar Born order.
 5. **Regimes.** The [dilution criterion](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Dilution.lean)
-   uses separate limits of the density-scaled sheet moments. First take
-   \(\eta\to0^+\) at positive \(n\), then \(n\to0^+\) at fixed \(u\) and
-   cutoff. If the two RA propagation integrals approach a common real \(K\),
-   the contracted longitudinal residues approach \(C,C\), and the Hall
-   residues approach \(-iC,iC\), put \(z=wC/(1-wK)\) using the limiting weight.
+   uses one set of moments for both sheet coordinates. At finite width
+   the upper longitudinal contraction \(c\) fixes the Hall contraction
+   \(-ic\). With \(z=wc/(1-wk)\), the vertex corrections to the scaled
+   longitudinal and Hall responses are \(2\operatorname{Re}z\) and
+   \(2\operatorname{Im}z\), respectively. The bare and occupied terms
+   remain separate in each coordinate.
+   First take \(\eta\to0^+\) at positive \(n\), then \(n\to0^+\) at
+   fixed \(u\) and cutoff. If \(k\to K\) and \(c\to C\) with \(K,C\)
+   real, the corresponding limiting \(z\) is \(wC/(1-wK)\) for the
+   limiting weight \(w\) with \(1-wK\ne0\).
    With bare longitudinal residue \(B\), vanishing bare Hall and sea residues,
    and \(B+2\operatorname{Re} z>0\), the real longitudinal response is
    eventually positive and the Hall ratio tends to

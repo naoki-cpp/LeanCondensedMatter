@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex
+import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Circular
 import LeanCondensedMatter.Transport.Disorder.TMatrix
 import LeanCondensedMatter.Transport.Core.ConductivityScaling
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
@@ -14,9 +14,10 @@ set_option linter.style.header false
 
 [Onoda, Sugimoto and Nagaosa, Fig. 4](https://arxiv.org/pdf/cond-mat/0605580#page=4).
 Keep the strength, band, charge and cutoff fixed. First take the boundary
-value at positive density. In the outer limit the leading RA propagation
-is real and the two current residues differ by a quarter turn between the
-longitudinal and Hall channels. These pole estimates are hypotheses.
+value at positive density. Rotation and adjunction fix both current
+coordinates of the vertex correction already at finite width. Only the
+bare surface and occupied traces require separate estimates in each
+coordinate.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac.Keldysh.OnodaField
@@ -71,27 +72,26 @@ theorem weight_eq (D : OnodaField) {E : ℝ} (sol : D.SolvesAt E) (hn : 0 < D.de
   obtain ⟨hd', hminus⟩ := diagonal_amplitude hne h1
   exact ⟨hd, hd', by rw [weight, hplus, hminus]⟩
 
-/-- The quantities needed in one measured coordinate. Only the trace
+/-- Independent moments for both sheet coordinates. Only the trace
 integrals carry the sheet normalization and the extra factor of density. -/
 structure Moments where
   /-- Upper-lower product of scattering amplitudes. -/
   w : ℂ
   /-- Upper RA integral including density. -/
   k : ℂ
-  /-- Lower RA integral including density. -/
-  l : ℂ
-  /-- Bare surface including the RR and AA subtraction. -/
-  bare : ℂ
-  /-- Upper source contracted with the measured RA integral. -/
+  /-- Upper source contracted with the longitudinal measured RA integral. -/
   upper : ℂ
-  /-- Lower source contracted with the measured RA integral. -/
-  lower : ℂ
-  /-- Occupied response including both field insertions. -/
-  sea : ℂ
+  /-- Longitudinal and Hall bare surfaces with their RR and AA subtraction. -/
+  bare : Fin 2 → ℂ
+  /-- Occupied response with both field insertions in each coordinate. -/
+  sea : Fin 2 → ℂ
 
-/-- Resummed, density-scaled sheet response with both spectral terms. -/
-def Moments.total (m : Moments) : ℂ :=
-  m.bare + dressed m.w m.upper m.k + dressed (star m.w) m.lower m.l + m.sea
+/-- The longitudinal correction is twice the real part of the dressed
+upper channel. Its imaginary part gives half the antisymmetric Hall correction. -/
+def Moments.total (m : Moments) (r : Fin 2) : ℂ :=
+  let z := dressed m.w m.upper m.k
+  let t := if r = 0 then z else -I * z
+  m.bare r + t + star t + m.sea r
 
 variable (D : OnodaField)
 
@@ -112,132 +112,191 @@ def sheet (r : Fin 2) : (Fin 2 → Fin 2 → ℂ) →ₗ[ℂ] ℂ where
       simp [ConductivityTensor.dimensionlessPair, ConductivityTensor.longitudinal,
         ConductivityTensor.hallComponent, dimensionlessSheetConductivity] <;> ring
 
-/-- Pre-resummation moments of a finite-width slice. The same propagation
-integrals k and l enter both current directions. -/
-def moments (r : Fin 2) (a μ : ℝ) (b c : Fin 2 → ℂ) (k l : ℂ) : Moments where
+/-- Project the independent trace integrals before ladder resummation.
+The lower channel and the transverse current vertex are reconstructed by symmetry. -/
+def moments (a μ : ℝ) (b : Fin 2 → ℂ) (k : ℂ) : Moments where
   w := D.weight μ
   k := k
-  l := l
-  bare := D.sheet r (fun i j => D.responseIntegral i (D.surface j μ 0))
-  upper := D.sheet r (fun i j => b j * D.responseIntegral i (D.pair μ raising))
-  lower := D.sheet r (fun i j => c j * D.responseIntegral i (D.pair μ lowering))
-  sea := D.sheet r (fun i j => D.response.sigmaII i j a μ D.hbar D.cutoff)
+  upper := D.sheet 0 (fun i j => b j * D.responseIntegral i (D.pair μ raising))
+  bare r := D.sheet r (fun i j => D.responseIntegral i (D.surface j μ 0))
+  sea r := D.sheet r (fun i j => D.response.sigmaII i j a μ D.hbar D.cutoff)
+
+/-- At finite width the upper Hall contraction is −i times its longitudinal
+counterpart. The lower contraction is its complex conjugate in each coordinate.
+Both signs use the antisymmetric projection, including its factor of one half. -/
+theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) (hq : D.charge ≠ 0)
+    (b c : Fin 2 → ℂ) (k l : ℂ)
+    (h : ∀ j, D.CircularMoments j μ (b j) (c j) k l) :
+    let F := fun i j => b j * D.responseIntegral i (D.pair μ raising)
+    let G := fun i j => c j * D.responseIntegral i (D.pair μ lowering)
+    D.sheet 1 F = -I * D.sheet 0 F ∧ ∀ r, D.sheet r G = star (D.sheet r F) := by
+  intro F G
+  have hq₂ : D.charge ^ 2 ≠ 0 := pow_ne_zero _ hq
+  have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
+  let L := dimensionlessSheetConductivity D.charge D.hbar
+  constructor
+  · have hh : (F 0 1 - F 1 0) / 2 = -I * F 0 0 := by
+      apply (div_eq_iff h₂).mpr
+      dsimp only [F]
+      rw [D.source_quarter μ h, D.responseIntegral_quarter μ]
+      ring
+    change (D.density : ℂ) * L ((F 0 1 - F 1 0) / 2) = -I * ((D.density : ℂ) * L (F 0 0))
+    rw [hh, mul_left_comm (-I) (D.density : ℂ) (L (F 0 0))]
+    exact congrArg (fun z : ℂ => (D.density : ℂ) * z) (map_smul L (-I) (F 0 0))
+  · have he : G = fun i j => star (F i j) := by
+      funext i j
+      dsimp only [F, G]
+      rw [((h j).adjoint sol).1, D.responseIntegral_adjoint μ sol, star_mul, neg_mul_neg, mul_comm]
+    have hr (z : ℂ) : (D.density : ℂ) * L (star z) = star ((D.density : ℂ) * L z) := by
+      simp only [L, dimensionlessSheetConductivity, smul_apply,
+        ContinuousLinearMap.id_apply, smul_eq_mul, star_mul,
+        show ∀ t : ℝ, star (t : ℂ) = t from by simp]
+      ring
+    intro r
+    rw [he]
+    fin_cases r
+    · exact hr (F 0 0)
+    · change (D.density : ℂ) * L ((star (F 0 1) - star (F 1 0)) / 2) =
+        star ((D.density : ℂ) * L ((F 0 1 - F 1 0) / 2))
+      have hhalf := congrArg star (div_mul_cancel₀ (F 0 1 - F 1 0) h₂)
+      rw [star_mul, show star (2 : ℂ) = 2 by simp, mul_comm, star_sub] at hhalf
+      rw [(div_eq_iff h₂).mpr hhalf.symm, hr]
+
+private theorem dressed_mul {w k : ℂ} (b : ℂ) (hk : 1 - w * k ≠ 0) :
+    dressed w b k * (1 - w * k) = w * b :=
+  div_mul_cancel₀ _ hk
+
+private theorem dressed_scale {w k : ℂ} (b : ℂ) (hk : 1 - w * k ≠ 0) :
+    dressed w b k = dressed w 1 k * b := by
+  apply mul_right_cancel₀ hk
+  rw [dressed_mul b hk, mul_right_comm, dressed_mul 1 hk, mul_one]
 
 /-- Substituting the circular solution into the actual Keldysh tensor.
 Only the surface vertex at μ is fixed. The sea is unchanged. -/
-theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (b c : Fin 2 → ℂ) (k l : ℂ)
+theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) (hq : D.charge ≠ 0)
+    (b c : Fin 2 → ℂ) (k l : ℂ)
+    (h : ∀ j, D.CircularMoments j μ (b j) (c j) k l)
+    (hk : 1 - D.weight μ * k ≠ 0)
     (hu : ∀ j, D.surfaceSelfEnergy j μ = vertex (D.weight μ) (b j) (c j) k l)
     (hf : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0)))
-    (hg : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising)))
-    (hh : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ lowering))) :
+    (hg : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising))) :
     D.sheet r (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
-      D.response.sigmaII i j a μ D.hbar D.cutoff) = (D.moments r a μ b c k l).total := by
+      D.response.sigmaII i j a μ D.hbar D.cutoff) = (D.moments a μ b k).total r := by
   let w := D.weight μ
+  have hd : star (1 - w * k) = 1 - star w * l := by
+    rw [star_sub, star_one, star_mul, mul_comm (star k), ← ((h 0).adjoint sol).2]
+  have hl : 1 - star w * l ≠ 0 := by
+    rw [← hd]
+    exact star_ne_zero.mpr hk
   have he : (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
       D.response.sigmaII i j a μ D.hbar D.cutoff) =
       (fun i j => D.responseIntegral i (D.surface j μ 0)) +
-      (w / (1 - w * k)) • (fun i j => b j * D.responseIntegral i (D.pair μ raising)) +
-      (star w / (1 - star w * l)) • (fun i j => c j * D.responseIntegral i (D.pair μ lowering)) +
+      dressed w 1 k • (fun i j => b j * D.responseIntegral i (D.pair μ raising)) +
+      dressed (star w) 1 l • (fun i j => c j * D.responseIntegral i (D.pair μ lowering)) +
       (fun i j => D.response.sigmaII i j a μ D.hbar D.cutoff) := by
     funext i j
     change D.responseIntegral i (D.surface j μ (D.surfaceSelfEnergy j μ)) + _ = _
-    rw [hu, vertex, D.responseIntegral_surface i (hf i j) (hg i) (hh i)]
-    simp only [w, Pi.add_apply, Pi.smul_apply, smul_eq_mul, dressed]
-    ring
-  rw [he, map_add, map_add, map_add, map_smul, map_smul]
-  simp only [w, Moments.total, moments, dressed, smul_eq_mul]
-  ring
+    rw [hu, vertex, D.responseIntegral_surface i (hf i j) (hg i)
+      (D.measured_lower_integrable μ sol i (hg i))]
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    rw [dressed_scale (b j) hk, dressed_scale (c j) hl,
+      mul_assoc (dressed w 1 k) (b j), mul_assoc (dressed (star w) 1 l) (c j)]
+  let F := fun i j => b j * D.responseIntegral i (D.pair μ raising)
+  let G := fun i j => c j * D.responseIntegral i (D.pair μ lowering)
+  obtain ⟨hF, hG⟩ := D.sheet_channels μ sol hq b c k l h
+  have hs : star (dressed w 1 k) = dressed (star w) 1 l := by
+    apply mul_right_cancel₀ hl
+    rw [dressed_mul 1 hl, ← hd, mul_comm, ← star_mul, dressed_mul 1 hk, mul_one, mul_one]
+  have hu' : dressed w 1 k * D.sheet r F =
+      if r = 0 then dressed w (D.sheet 0 F) k else -I * dressed w (D.sheet 0 F) k := by
+    rw [dressed_scale (D.sheet 0 F) hk]
+    fin_cases r
+    · rfl
+    · change dressed w 1 k * D.sheet 1 F = -I * (dressed w 1 k * D.sheet 0 F)
+      rw [show D.sheet 1 F = -I * D.sheet 0 F from hF, mul_left_comm]
+  have hv : dressed (star w) 1 l * D.sheet r G = star (dressed w 1 k * D.sheet r F) := by
+    rw [star_mul, hs, mul_comm, show D.sheet r G = star (D.sheet r F) from hG r]
+  rw [he, map_add, map_add, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, hv, hu']
+  rfl
 
 namespace Moments
 
-/-- Convergence of the individual scattering, propagation and trace integrals.
-These conditions do not involve the dressed vertex or the Hall ratio. -/
+/-- The two coordinates share all three ladder limits. Each bare and
+occupied trace retains its own limit. -/
 structure Limits {α : Type*} (m : α → Moments) (F : Filter α) (p : Moments) : Prop where
   weight : Tendsto (fun x => (m x).w) F (𝓝 p.w)
-  upper_pair : Tendsto (fun x => (m x).k) F (𝓝 p.k)
-  lower_pair : Tendsto (fun x => (m x).l) F (𝓝 p.l)
-  source : Tendsto (fun x => (m x).bare) F (𝓝 p.bare)
-  upper_trace : Tendsto (fun x => (m x).upper) F (𝓝 p.upper)
-  lower_trace : Tendsto (fun x => (m x).lower) F (𝓝 p.lower)
-  occupied : Tendsto (fun x => (m x).sea) F (𝓝 p.sea)
+  pair : Tendsto (fun x => (m x).k) F (𝓝 p.k)
+  trace : Tendsto (fun x => (m x).upper) F (𝓝 p.upper)
+  source : ∀ r, Tendsto (fun x => (m x).bare r) F (𝓝 (p.bare r))
+  occupied : ∀ r, Tendsto (fun x => (m x).sea r) F (𝓝 (p.sea r))
 
-/-- Apply first to broadening at fixed density, then to the boundary data
-as the density goes to zero. -/
+/-- One regular complex denominator controls the two sheet coordinates. -/
 theorem Limits.tendsto_total {α : Type*} {m : α → Moments} {F : Filter α} {p : Moments}
-    (h : Limits m F p) (hk : 1 - p.w * p.k ≠ 0) (hl : 1 - star p.w * p.l ≠ 0) :
-    Tendsto (fun x => (m x).total) F (𝓝 p.total) :=
-  ((h.source.add ((h.weight.mul h.upper_trace).div
-    (tendsto_const_nhds.sub (h.weight.mul h.upper_pair)) hk)).add
-    ((h.weight.star.mul h.lower_trace).div
-      (tendsto_const_nhds.sub (h.weight.star.mul h.lower_pair)) hl)).add h.occupied
+    (h : Limits m F p) (hk : 1 - p.w * p.k ≠ 0) (r : Fin 2) :
+    Tendsto (fun x => (m x).total r) F (𝓝 (p.total r)) := by
+  have hz : Tendsto (fun x => dressed (m x).w (m x).upper (m x).k) F
+      (𝓝 (dressed p.w p.upper p.k)) :=
+    (h.weight.mul h.trace).div (tendsto_const_nhds.sub (h.weight.mul h.pair)) hk
+  by_cases hr : r = 0
+  · simp only [total, hr, ite_true]
+    exact (((h.source 0).add hz).add hz.star).add (h.occupied 0)
+  · simp only [total, hr, ite_false]
+    have ht := hz.const_mul (-I)
+    exact (((h.source r).add ht).add ht.star).add (h.occupied r)
 
-/-- Real sheet coordinate after removal of the density factor. -/
-def dc (p : Moments) (n : ℝ) : ℝ := p.total.re / n
-
-private theorem Limits.boundary {m : ℝ → ℝ → Moments} {p : ℝ → Moments} {q : Moments}
-    (hp : Limits p (𝓝[>] 0) q) (hk : 1 - q.w * q.k ≠ 0) (hl : 1 - star q.w * q.l ≠ 0)
-    (h : ∀ᶠ n in 𝓝[>] (0 : ℝ), Limits (m n) (𝓝[>] 0) (p n)) :
-    ∀ᶠ n in 𝓝[>] (0 : ℝ), Tendsto (fun η => (m n η).dc n) (𝓝[>] 0) (𝓝 ((p n).dc n)) := by
-  have hu : Tendsto (fun n => 1 - (p n).w * (p n).k) (𝓝[>] 0) (𝓝 (1 - q.w * q.k)) :=
-    tendsto_const_nhds.sub (hp.weight.mul hp.upper_pair)
-  have hd : Tendsto (fun n => 1 - star (p n).w * (p n).l) (𝓝[>] 0)
-      (𝓝 (1 - star q.w * q.l)) := tendsto_const_nhds.sub (hp.weight.star.mul hp.lower_pair)
-  filter_upwards [h, hu.eventually_ne hk, hd.eventually_ne hl] with n hn hn₁ hn₂
-  exact ((Complex.continuous_re.tendsto _).comp (hn.tendsto_total hn₁ hn₂)).div_const n
-
-/-- Pole criterion for clean skew scaling at fixed impurity strength.
-At the boundary the two propagation integrals approach the same real K.
-The longitudinal source residues both tend to C. A quarter turn multiplies
-them by −i and i in the antisymmetric Hall coordinate. The bare Hall and
-occupied traces are subleading. B is the bare longitudinal residue.
-Positivity is required only of the resulting Drude coefficient. -/
-theorem tendsto_dilution {X Y : ℝ → ℝ → Moments} {x y : ℝ → Moments}
+/-- At fixed strength take η to zero at positive density before taking n
+to zero. Only the upper propagation and longitudinal vertex residue need
+real dilute limits K and C. The scaled bare Hall response and both occupied
+traces vanish. Positivity of the Drude coefficient ensures both quotients
+are taken on tails where the real longitudinal response is positive. -/
+theorem tendsto_dilution {M : ℝ → ℝ → Moments} {p : ℝ → Moments}
     {w : ℂ} {K B C : ℝ}
-    (hXη : ∀ᶠ n in 𝓝[>] (0 : ℝ), Limits (X n) (𝓝[>] 0) (x n))
-    (hYη : ∀ᶠ n in 𝓝[>] (0 : ℝ), Limits (Y n) (𝓝[>] 0) (y n))
-    (hx : Limits x (𝓝[>] 0) ⟨w, K, K, B, C, C, 0⟩)
-    (hy : Limits y (𝓝[>] 0) ⟨w, K, K, 0, -I * C, I * C, 0⟩)
+    (hη : ∀ᶠ n in 𝓝[>] (0 : ℝ), Limits (M n) (𝓝[>] 0) (p n))
+    (hp : Limits p (𝓝[>] 0) ⟨w, K, C, ![B, 0], 0⟩)
     (hk : 1 - w * K ≠ 0) (hpos : 0 < B + 2 * (dressed w C K).re) :
     let z := dressed w C K
-    (∀ᶠ n in 𝓝[>] (0 : ℝ), 0 < (x n).dc n ∧
-      Tendsto (fun η => (Y n η).dc n / (X n η).dc n) (𝓝[>] 0) (𝓝 ((y n).dc n / (x n).dc n))) ∧
-      Tendsto (fun n => (y n).dc n / (x n).dc n) (𝓝[>] 0)
-        (𝓝 (2 * z.im / (B + 2 * z.re))) := by
-  intro z
-  have hK : star (K : ℂ) = K := by simp
-  have hl : 1 - star w * K ≠ 0 := by
-    have h := star_ne_zero.mpr hk
-    rwa [star_sub, star_one, star_mul, hK, mul_comm (K : ℂ)] at h
-  have hu : dressed (star w) C K = star z := by
-    unfold z dressed
-    rw [star_div₀, star_mul, star_sub, star_one, star_mul, hK,
-      show star (C : ℂ) = C by simp]
+    let s := fun r => (fun n => ((p n).total r).re) / (id : ℝ → ℝ)
+    let t := fun n r η => ((M n η).total r).re
+    (∀ᶠ n in 𝓝[>] (0 : ℝ), 0 < s 0 n ∧ (∀ᶠ η in 𝓝[>] 0, 0 < t n 0 η) ∧
+      Tendsto (t n 1 / t n 0) (𝓝[>] 0) (𝓝 ((s 1 / s 0) n))) ∧
+      Tendsto (s 1 / s 0) (𝓝[>] 0) (𝓝 (2 * z.im / (B + 2 * z.re))) := by
+  intro z s t
+  let q : Moments := ⟨w, K, C, ![B, 0], 0⟩
+  have ex : (q.total 0).re = B + 2 * z.re := by
+    simp [q, total, z]
     ring
-  have hp : dressed w (-I * C) K = -I * z := by unfold z dressed; ring
-  have hm : dressed (star w) (I * C) K = I * star z := by rw [← hu]; unfold dressed; ring
-  have ex : (total ⟨w, K, K, B, C, C, 0⟩).re = B + 2 * z.re := by
-    simp only [total, hu, add_zero]
-    change ((B : ℂ) + z + star z).re = _
-    simp
+  have ey : (q.total 1).re = 2 * z.im := by
+    simp [q, total, z]
     ring
-  have ey : (total ⟨w, K, K, 0, -I * C, I * C, 0⟩).re = 2 * z.im := by
-    simp only [total, hp, hm]
-    simp
-    ring
-  have hX : Tendsto (fun n => (x n).total.re) (𝓝[>] 0) (𝓝 (B + 2 * z.re)) := by
+  let u := fun r n => ((p n).total r).re
+  have hx : Tendsto (u 0) (𝓝[>] (0 : ℝ)) (𝓝 (B + 2 * z.re)) := by
     rw [← ex]
-    exact (Complex.continuous_re.tendsto _).comp (hx.tendsto_total hk hl)
-  have hY : Tendsto (fun n => (y n).total.re) (𝓝[>] 0) (𝓝 (2 * z.im)) := by
+    exact (Complex.continuous_re.tendsto _).comp (hp.tendsto_total hk 0)
+  have hy : Tendsto (u 1) (𝓝[>] (0 : ℝ)) (𝓝 (2 * z.im)) := by
     rw [← ey]
-    exact (Complex.continuous_re.tendsto _).comp (hy.tendsto_total hk hl)
+    exact (Complex.continuous_re.tendsto _).comp (hp.tendsto_total hk 1)
+  have hd : Tendsto (fun n => 1 - (p n).w * (p n).k) (𝓝[>] 0) (𝓝 (1 - w * K)) :=
+    tendsto_const_nhds.sub (hp.weight.mul hp.pair)
+  have he : u 1 / u 0 =ᶠ[𝓝[>] (0 : ℝ)] s 1 / s 0 := by
+    filter_upwards [hx.eventually (Ioi_mem_nhds hpos), self_mem_nhdsWithin] with n h hn
+    have hn' : n ≠ 0 := ne_of_gt hn
+    have hx' : u 0 n ≠ 0 := ne_of_gt h
+    have hs : u 0 n / n ≠ 0 := div_ne_zero hx' hn'
+    exact (div_div_div_cancel_right₀ hn' (u 1 n) (u 0 n)).symm
   constructor
-  · filter_upwards [hX.eventually (Ioi_mem_nhds hpos), self_mem_nhdsWithin,
-      hx.boundary hk hl hXη, hy.boundary hk hl hYη] with n hn hn' tx ty
-    have h : 0 < (x n).dc n := div_pos hn hn'
-    exact ⟨h, ty.div tx h.ne'⟩
-  · apply (hY.div hX hpos.ne').congr'
-    filter_upwards [self_mem_nhdsWithin] with n hn
-    exact (div_div_div_cancel_right₀ (show n ≠ 0 from ne_of_gt hn) _ _).symm
+  · filter_upwards [hη, hd.eventually_ne hk, hx.eventually (Ioi_mem_nhds hpos),
+      self_mem_nhdsWithin, he] with n hn hreg hxn hn' hen
+    have hxη : Tendsto (t n 0) (𝓝[>] (0 : ℝ)) (𝓝 (u 0 n)) :=
+      (Complex.continuous_re.tendsto _).comp (hn.tendsto_total hreg 0)
+    have hyη : Tendsto (t n 1) (𝓝[>] (0 : ℝ)) (𝓝 (u 1 n)) :=
+      (Complex.continuous_re.tendsto _).comp (hn.tendsto_total hreg 1)
+    have h : 0 < u 0 n := hxn
+    refine ⟨div_pos h hn', hxη.eventually (Ioi_mem_nhds h), ?_⟩
+    rw [← hen]
+    exact hyη.div hxη h.ne'
+  · have hr : Tendsto (u 1 / u 0) (𝓝[>] (0 : ℝ)) (𝓝 (2 * z.im / (B + 2 * z.re))) :=
+      hy.div hx hpos.ne'
+    exact hr.congr' he
 
 end Moments
 

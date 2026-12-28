@@ -509,9 +509,15 @@ The two channel denominators suffice even if a conserved mode obstructs
 inversion of the full ladder.
 
 `Keldysh.Dilution` uses `ConductivityTensor.dimensionlessPair` to project the
-resummed tensor. Its limit criterion takes the individual moments as input.
-The zero-width boundary, dilute pole residues and control of the occupied
-trace require separate estimates for the chosen band and disorder family.
+resummed tensor. Cyclicity of the finite trace fixes the opposite phases
+of the upper source and measured current. Mathlib's `starₗᵢ`,
+`LinearIsometry.intervalIntegral_comp_comm` and
+`LinearIsometryEquiv.integrable_comp_iff` transport adjoints through the
+two real integrals. The model supplies the spin rotation and the signs
+from the skew-adjoint source and the factor i in the measured trace.
+Thus a single complex ladder correction determines both sheet coordinates.
+The zero-width boundary, real dilute residues and separate bare and occupied
+trace limits still require estimates for the chosen band and disorder family.
 
 `Keldysh.Conductivity` uses the canonical trace normalization and one polar
 momentum measure. For a clean spectral path it uses the real-energy resolvent
