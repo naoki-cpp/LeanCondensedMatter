@@ -1,7 +1,10 @@
 import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.Models.RashbaExchange.TMatrix
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.Models.RashbaExchange.Operator
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
+import Mathlib.Analysis.CStarAlgebra.Basic
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.Tactic.FinCases
@@ -14,14 +17,15 @@ set_option linter.style.header false
 
 The spin rotation diag(1,i) implements a quarter turn of momentum.
 A half turn excludes both diagonal entries of the source. A quarter
-turn also separates the two off-diagonal entries of the RA ladder.
+turn separates the two off-diagonal entries of the RA ladder and fixes
+the phase of each current. Taking adjoints relates the two channels.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac.Keldysh.OnodaField
 
 noncomputable section
 
-open QuantumTheory.Transport InternalSpace
+open QuantumTheory.Transport InternalSpace ContinuousLinearMap
 open Complex (I)
 
 local notation "Op" => (DiracHilbert →L[ℂ] DiracHilbert)
@@ -95,6 +99,12 @@ private theorem green_turn (s : SpectralSide) (x y : ℝ) :
   rw [turn_op, he, Matrix.mul_inv_rev, Matrix.mul_inv_rev, Matrix.inv_eq_right_inv VU,
     Matrix.inv_eq_right_inv UV, mul_assoc]
 
+private theorem current_turn (x y : ℝ) :
+    D.response.current 1 (-y) x = turn (D.response.current 0 x y) := by
+  obtain ⟨h1, _, hy, _⟩ := turn_spin
+  simp only [response, RashbaExchange.velocityBoundedOperator, RashbaExchange.velocityOperator,
+    one_ne_zero, ite_false, ite_true, map_smul, map_add, map_sub, h1, hy, smul_neg, sub_neg_eq_add]
+
 private theorem current_half (j : Fin 2) (x y : ℝ) :
     D.response.current j (-x) (-y) = -turn (turn (D.response.current j x y)) := by
   obtain ⟨h1, hx, hy, _⟩ := turn_spin
@@ -103,7 +113,8 @@ private theorem current_half (j : Fin 2) (x y : ℝ) :
       hj, ite_true, ite_false, map_smul, map_add, map_sub, map_neg, h1, hx, hy,
       neg_div, Complex.ofReal_neg] <;> module
 
-private theorem disk_quarter (P : ℝ) (f : ℝ → ℝ → Op) :
+private theorem disk_quarter {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
+    (P : ℝ) (f : ℝ → ℝ → W) :
     diskIntegral P f = diskIntegral P (fun x y => f (-y) x) := by
   unfold diskIntegral
   apply intervalIntegral.integral_congr
@@ -117,7 +128,7 @@ private theorem disk_quarter (P : ℝ) (f : ℝ → ℝ → Op) :
     rw [intervalIntegral.integral_comp_add_right, add_comm (2 * Real.pi)]
     simpa only [zero_add] using hg.intervalIntegral_add_eq 0 (Real.pi / 2)
   simpa only [g, Real.cos_add_pi_div_two, Real.sin_add_pi_div_two, mul_neg] using
-    congrArg (fun z : Op => (p : ℂ) • z) h
+    congrArg (fun z : W => (p : ℂ) • z) h
 
 private theorem moment_map (L : Op →L[ℂ] Op) {f : ℝ → ℝ → Op}
     (hf : DiskIntegrable D.cutoff f) :
@@ -215,6 +226,146 @@ theorem exists_circularMoments
     exact Complex.I_ne_zero
   exact ⟨b, c, k, l, fun j => ⟨hf j, hg, hh, h j, by simpa [ha'] using hk,
     by simpa [hd'] using hl'⟩⟩
+
+private theorem trace_turn (X : Op) :
+    finiteDimensionalOperatorTrace (turn X) = finiteDimensionalOperatorTrace X := by
+  rw [show turn X = toOp U * X * toOp V from rfl, finiteDimensionalOperatorTrace_mul_comm,
+    ← mul_assoc, ← map_mul, VU, map_one, one_mul]
+
+private theorem source_turn (hf : DiskIntegrable D.cutoff (D.surface 0 E 0)) :
+    D.moment (D.surface 1 E 0) = turn (D.moment (D.surface 0 E 0)) := by
+  rw [D.moment_map turn hf]
+  unfold moment
+  rw [disk_quarter]
+  simp only [surface, surfaceGreen, D.green_turn, D.current_turn, turn_mul,
+    map_add, map_sub, map_zero, map_smul]
+
+/-- The upper circular source acquires the phase −i under a quarter turn. -/
+theorem source_quarter {b c : Fin 2 → ℂ} {k l : ℂ}
+    (h : ∀ j, D.CircularMoments j E (b j) (c j) k l) :
+    b 1 = -I * b 0 := by
+  have ht := D.source_turn E (h 0).source_integrable
+  obtain ⟨_, _, _, _, hr, hl⟩ := turn_spin
+  rw [(h 1).source, (h 0).source, map_add, map_smul, map_smul, hr, hl] at ht
+  simp only [raising, lowering, ← map_smul, ← map_add] at ht
+  simpa [mul_comm] using congrArg (fun A : Matrix2 => A 0 1) ((toOp).injective ht)
+
+/-- The measured current has the opposite phase because the trace pairs
+the upper insertion with the lower entry of the current. -/
+theorem responseIntegral_quarter :
+    D.responseIntegral 1 (D.pair E raising) = I * D.responseIntegral 0 (D.pair E raising) := by
+  have ht : (fun x y => D.measured 1 (D.pair E raising) (-y) x) =
+      fun x y => I * D.measured 0 (D.pair E raising) x y := by
+    funext x y
+    have h := trace_turn (D.response.current 0 x y * D.pair E raising x y)
+    obtain ⟨_, _, _, _, hr, _⟩ := turn_spin
+    simp only [pair, turn_mul, hr, mul_smul_comm, smul_mul_assoc, map_smul, smul_eq_mul] at h
+    simp only [measured, pair, D.current_turn, D.green_turn]
+    rw [← h]
+    ring_nf
+    simp [Complex.I_sq]
+  unfold responseIntegral diskConductivity
+  rw [disk_quarter, ht]
+  unfold diskIntegral
+  rw [mul_left_comm I, ← intervalIntegral.integral_const_mul I]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro p _
+  dsimp only
+  rw [intervalIntegral.integral_const_mul, smul_eq_mul, smul_eq_mul, mul_left_comm]
+
+private theorem disk_star {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
+    [StarAddMonoid W] [NormedStarGroup W] [StarModule ℂ W] [StarModule ℝ W] [CompleteSpace W]
+    (P : ℝ) (f : ℝ → ℝ → W) :
+    star (diskIntegral P f) = diskIntegral P (fun x y => star (f x y)) := by
+  have hs (u v : ℝ) (g : ℝ → W) :
+      star (∫ t in u..v, g t) = ∫ t in u..v, star (g t) :=
+    ((starₗᵢ ℝ : W ≃ₗᵢ[ℝ] W).toLinearIsometry.intervalIntegral_comp_comm g).symm
+  simp only [diskIntegral, hs, star_smul, show ∀ p : ℝ, star (p : ℂ) = p from by simp]
+
+private theorem star_green (x y : ℝ) :
+    star (D.response.green .retarded x y E) = D.response.green .advanced x y E := by
+  have hZ : star sigmaZ = sigmaZ := (pauliBasis_isHermitian .z).isSelfAdjoint.star_eq
+  have hs : star (D.selfEnergy .retarded E) = D.selfEnergy .advanced E := by
+    rw [selfEnergy, star_add, star_smul, star_smul, star_one, hZ]
+    rfl
+  simp only [response, shift, ← map_star, RashbaExchange.star_dysonGreenMatrix, hs,
+    star_spectralParameter]
+  rfl
+
+private theorem star_current (j : Fin 2) (x y : ℝ) :
+    star (D.response.current j x y) = D.response.current j x y := by
+  have hx : star pauliX = pauliX := (pauliBasis_isHermitian .x).isSelfAdjoint.star_eq
+  have hy : star pauliY = pauliY := (pauliBasis_isHermitian .y).isSelfAdjoint.star_eq
+  by_cases h : j = 0 <;>
+    simp [response, RashbaExchange.velocityBoundedOperator, RashbaExchange.velocityOperator,
+      h, ← map_star, hx, hy]
+
+private theorem star_raising : star raising = lowering := by
+  rw [raising, lowering, ← map_star]
+  apply congrArg (fun M : Matrix2 => toOp M)
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.star_apply]
+
+private theorem star_pair (x y : ℝ) :
+    star (D.pair E raising x y) = D.pair E lowering x y := by
+  have ha := congrArg star (D.star_green E x y)
+  rw [star_star] at ha
+  rw [pair, star_mul, star_mul, ← ha, D.star_green, star_raising, ← mul_assoc]
+  rfl
+
+private theorem star_surface (j : Fin 2) (x y : ℝ) :
+    star (D.surface j E 0 x y) = -D.surface j E 0 x y := by
+  have ha : star (D.response.green .advanced x y E) = D.response.green .retarded x y E := by
+    rw [← D.star_green, star_star]
+  have hi : star I = -I := by simp
+  have hh : star (I / 2) = -(I / 2) := by simp
+  simp only [surface, surfaceGreen, zero_sub, star_add, star_mul, star_smul,
+    star_neg, ha, D.star_green, D.star_current, hi, hh, neg_smul, neg_neg, mul_neg, neg_mul,
+    smul_add, ← mul_assoc]
+  abel
+
+private theorem star_moment (f : ℝ → ℝ → Op) :
+    star (D.moment f) = D.moment (fun x y => star (f x y)) := by
+  simp only [moment, star_smul, disk_star, show ∀ p : ℝ, star (p : ℂ) = p from by simp]
+
+/-- The source is skew-adjoint and the RA kernel preserves adjoints. -/
+theorem CircularMoments.adjoint {D : OnodaField} {j : Fin 2} {E : ℝ} {b c k l : ℂ}
+    (h : D.CircularMoments j E b c k l) : c = -star b ∧ l = star k := by
+  have hn : star lowering = raising := by rw [← star_raising, star_star]
+  have hs := congrArg star h.source
+  rw [D.star_moment, star_add, star_smul, star_smul, star_raising, hn] at hs
+  have hf : (fun x y => star (D.surface j E 0 x y)) = fun x y => -D.surface j E 0 x y := by
+    funext x y
+    exact D.star_surface E j x y
+  have hneg (f : ℝ → ℝ → Op) : D.moment (fun x y => -f x y) = -D.moment f := by
+    simp only [moment, diskIntegral, intervalIntegral.integral_neg, smul_neg]
+  rw [hf, hneg, h.source] at hs
+  have hp := congrArg star h.upper
+  rw [D.star_moment, show (fun x y => star (D.pair E raising x y)) = D.pair E lowering from
+    funext fun x => funext fun y => D.star_pair E x y, h.lower, star_smul, star_raising] at hp
+  simp only [raising, lowering, ← map_smul, ← map_add, ← map_neg] at hs hp
+  constructor
+  · have he : -c = star b := by
+      simpa using congrArg (fun A : Matrix2 => A 1 0) ((toOp).injective hs)
+    exact neg_eq_iff_eq_neg.mp he
+  · simpa using congrArg (fun A : Matrix2 => A 1 0) ((toOp).injective hp)
+
+/-- The factor i in the measured surface trace changes sign under the adjoint. -/
+theorem responseIntegral_adjoint (i : Fin 2) :
+    D.responseIntegral i (D.pair E lowering) = -star (D.responseIntegral i (D.pair E raising)) := by
+  have hm : D.measured i (D.pair E lowering) =
+      fun x y => -star (D.measured i (D.pair E raising) x y) := by
+    funext x y
+    rw [measured, measured, star_mul, ← finiteDimensionalOperatorTrace_star, star_mul,
+      D.star_current, D.star_pair, finiteDimensionalOperatorTrace_mul_comm,
+      show star I = -I by simp]
+    ring
+  unfold responseIntegral diskConductivity
+  rw [hm, star_mul, disk_star]
+  simp only [diskIntegral, intervalIntegral.integral_neg, smul_neg, mul_neg,
+    show ∀ p : ℝ, star (p : ℂ) = p from by simp]
+  ring
 
 end
 end QuantumTheory.Models.MassiveDirac.Keldysh.OnodaField
