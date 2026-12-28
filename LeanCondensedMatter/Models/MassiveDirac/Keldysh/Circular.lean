@@ -101,6 +101,7 @@ private theorem green_turn (s : SpectralSide) (x y : ℝ) :
 
 private theorem current_turn (x y : ℝ) :
     D.response.current 1 (-y) x = turn (D.response.current 0 x y) := by
+  have hm : D.slice.toRashba.effectiveMass ≠ 0 := D.slice.effectiveMass_pos.ne'
   obtain ⟨h1, _, hy, _⟩ := turn_spin
   simp only [response, RashbaExchange.velocityBoundedOperator, RashbaExchange.velocityOperator,
     one_ne_zero, ite_false, ite_true, map_smul, map_add, map_sub, h1, hy, smul_neg, sub_neg_eq_add]
@@ -279,7 +280,25 @@ private theorem diskIntegrable_star {P : ℝ} {f : ℝ → ℝ → W} (hf : Disk
 
 end Adjoint
 
-private theorem star_green (x y : ℝ) :
+private theorem on_disk {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
+    (sol : D.SolvesAt E) (f g : ℝ → ℝ → W)
+    (he : ∀ x y, IsUnit (D.shift .retarded x y E) →
+      IsUnit (D.shift .advanced x y E) → f x y = g x y) :
+    diskIntegral D.cutoff f = diskIntegral D.cutoff g ∧
+      (DiskIntegrable D.cutoff f → DiskIntegrable D.cutoff g) := by
+  have h (p : ℝ) (hp : p ∈ Set.uIcc 0 D.cutoff) (θ : ℝ) :
+      f (p * Real.cos θ) (p * Real.sin θ) = g (p * Real.cos θ) (p * Real.sin θ) :=
+    he _ _ ((D.equilibrium sol .retarded).1 p hp θ) ((D.equilibrium sol .advanced).1 p hp θ)
+  have radial (p : ℝ) (hp : p ∈ Set.uIcc 0 D.cutoff) :
+      (p : ℂ) • (∫ θ in (0 : ℝ)..(2 * Real.pi), f (p * Real.cos θ) (p * Real.sin θ)) =
+      (p : ℂ) • (∫ θ in (0 : ℝ)..(2 * Real.pi), g (p * Real.cos θ) (p * Real.sin θ)) := by
+    simp_rw [h p hp]
+  refine ⟨intervalIntegral.integral_congr radial, fun hf => ⟨?_, ?_⟩⟩
+  · exact fun p hp => (hf.1 p hp).congr (fun θ _ => h p hp θ)
+  · exact hf.2.congr (fun p hp => radial p (Set.Ioc_subset_Icc_self hp))
+
+private theorem star_green (x y : ℝ) (_hr : IsUnit (D.shift .retarded x y E))
+    (_ha : IsUnit (D.shift .advanced x y E)) :
     star (D.response.green .retarded x y E) = D.response.green .advanced x y E := by
   have hZ : star sigmaZ = sigmaZ := (pauliBasis_isHermitian .z).isSelfAdjoint.star_eq
   have hs : star (D.selfEnergy .retarded E) = D.selfEnergy .advanced E := by
@@ -291,6 +310,7 @@ private theorem star_green (x y : ℝ) :
 
 private theorem star_current (j : Fin 2) (x y : ℝ) :
     star (D.response.current j x y) = D.response.current j x y := by
+  have hm : D.slice.toRashba.effectiveMass ≠ 0 := D.slice.effectiveMass_pos.ne'
   have hx : star pauliX = pauliX := (pauliBasis_isHermitian .x).isSelfAdjoint.star_eq
   have hy : star pauliY = pauliY := (pauliBasis_isHermitian .y).isSelfAdjoint.star_eq
   by_cases h : j = 0 <;>
@@ -303,43 +323,49 @@ private theorem star_raising : star raising = lowering := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.star_apply]
 
-private theorem star_pair (x y : ℝ) :
+private theorem star_pair (x y : ℝ) (hr : IsUnit (D.shift .retarded x y E))
+    (ha : IsUnit (D.shift .advanced x y E)) :
     star (D.pair E raising x y) = D.pair E lowering x y := by
-  have ha := congrArg star (D.star_green E x y)
-  rw [star_star] at ha
-  rw [pair, star_mul, star_mul, ← ha, D.star_green, star_raising, ← mul_assoc]
+  have hg := D.star_green E x y hr ha
+  have hi := congrArg star hg
+  rw [star_star] at hi
+  rw [pair, star_mul, star_mul, ← hi, hg, star_raising, ← mul_assoc]
   rfl
 
-private theorem star_surface (j : Fin 2) (x y : ℝ) :
+private theorem star_surface (j : Fin 2) (x y : ℝ)
+    (hr : IsUnit (D.shift .retarded x y E)) (ha' : IsUnit (D.shift .advanced x y E)) :
     star (D.surface j E 0 x y) = -D.surface j E 0 x y := by
+  have hg := D.star_green E x y hr ha'
   have ha : star (D.response.green .advanced x y E) = D.response.green .retarded x y E := by
-    rw [← D.star_green, star_star]
+    rw [← hg, star_star]
   have hi : star I = -I := by simp
+  have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
   have hh : star (I / 2) = -(I / 2) := by simp [neg_div]
   simp only [surface, surfaceGreen, zero_sub, star_add, star_mul, star_smul,
-    star_neg, ha, D.star_green, D.star_current, hi, hh, neg_smul, neg_neg, mul_neg, neg_mul,
+    star_neg, ha, hg, D.star_current, hi, hh, neg_smul, neg_neg, mul_neg, neg_mul,
     smul_add, ← mul_assoc]
   abel
 
-private theorem star_moment (f : ℝ → ℝ → Op) :
-    star (D.moment f) = D.moment (fun x y => star (f x y)) := by
-  simp only [moment, star_smul, disk_star, show ∀ p : ℝ, star (p : ℂ) = p from by simp]
+private theorem star_moment (sol : D.SolvesAt E) (f g : ℝ → ℝ → Op)
+    (he : ∀ x y, IsUnit (D.shift .retarded x y E) →
+      IsUnit (D.shift .advanced x y E) → star (f x y) = g x y) :
+    star (D.moment f) = D.moment g := by
+  have h := (D.on_disk E sol (fun x y => star (f x y)) g he).1
+  simp only [moment, star_smul, disk_star, h, show ∀ p : ℝ, star (p : ℂ) = p from by simp]
 
 /-- The source is skew-adjoint and the RA kernel preserves adjoints. -/
 theorem CircularMoments.adjoint {D : OnodaField} {j : Fin 2} {E : ℝ} {b c k l : ℂ}
-    (h : D.CircularMoments j E b c k l) : c = -star b ∧ l = star k := by
+    (h : D.CircularMoments j E b c k l) (sol : D.SolvesAt E) : c = -star b ∧ l = star k := by
   have hn : star lowering = raising := by rw [← star_raising, star_star]
   have hs := congrArg star h.source
-  rw [D.star_moment, star_add, star_smul, star_smul, star_raising, hn] at hs
-  have hf : (fun x y => star (D.surface j E 0 x y)) = fun x y => -D.surface j E 0 x y := by
-    funext x y
-    exact D.star_surface E j x y
+  rw [D.star_moment E sol _ (fun x y => -D.surface j E 0 x y) (D.star_surface E j),
+    star_add, star_smul, star_smul, star_raising, hn] at hs
   have hneg (f : ℝ → ℝ → Op) : D.moment (fun x y => -f x y) = -D.moment f := by
     simp only [moment, diskIntegral, intervalIntegral.integral_neg, smul_neg]
-  rw [hf, hneg, h.source] at hs
+  rw [hneg, h.source] at hs
   have hp := congrArg star h.upper
-  rw [D.star_moment, show (fun x y => star (D.pair E raising x y)) = D.pair E lowering from
-    funext fun x => funext fun y => D.star_pair E x y, h.lower, star_smul, star_raising] at hp
+  rw [D.star_moment E sol _ (D.pair E lowering) (D.star_pair E),
+    h.lower, star_smul, star_raising] at hp
   simp only [raising, lowering, ← map_smul, ← map_add, ← map_neg] at hs hp
   constructor
   · have he : -c = star b := by
@@ -349,7 +375,7 @@ theorem CircularMoments.adjoint {D : OnodaField} {j : Fin 2} {E : ℝ} {b c k l 
 
 /-- A single complex source amplitude and a single RA integral suffice
 for both directions. The lower RA integral is automatically integrable. -/
-theorem exists_circularMoments
+theorem exists_circularMoments (sol : D.SolvesAt E)
     (hf : ∀ j, DiskIntegrable D.cutoff (D.surface j E 0))
     (hg : DiskIntegrable D.cutoff (D.pair E raising)) :
     ∃ b k : ℂ, ∀ j, D.CircularMoments j E (![b, -I * b] j)
@@ -362,12 +388,10 @@ theorem exists_circularMoments
     exact (mul_eq_zero.mp (show I * a = 0 by linear_combination ha / 2)).resolve_left
       Complex.I_ne_zero
   have hu : D.moment (D.pair E raising) = k • raising := by simpa [ha'] using hk
-  have he : (fun x y => star (D.pair E raising x y)) = D.pair E lowering :=
-    funext fun x => funext fun y => D.star_pair E x y
-  have hh := diskIntegrable_star hg
-  rw [he] at hh
+  have hh := (D.on_disk E sol (fun x y => star (D.pair E raising x y))
+    (D.pair E lowering) (D.star_pair E)).2 (diskIntegrable_star hg)
   have hl := congrArg star hu
-  rw [D.star_moment, he, star_smul, star_raising] at hl
+  rw [D.star_moment E sol _ (D.pair E lowering) (D.star_pair E), star_smul, star_raising] at hl
   have hm (j) : D.CircularMoments j E (b j) (c j) k (star k) :=
     ⟨hf j, hg, hh, h j, hu, hl⟩
   refine ⟨b 0, k, fun j => ?_⟩
@@ -375,33 +399,36 @@ theorem exists_circularMoments
     fin_cases j
     · rfl
     · exact (D.source_quarter E hm).symm
-  rw [hb, ← (hm j).adjoint.1]
+  rw [hb, ← ((hm j).adjoint sol).1]
   exact hm j
 
-private theorem measured_lower (i : Fin 2) :
-    D.measured i (D.pair E lowering) =
-      fun x y => -star (D.measured i (D.pair E raising) x y) := by
-  funext x y
+private theorem measured_lower (i : Fin 2) (x y : ℝ)
+    (hr : IsUnit (D.shift .retarded x y E)) (ha : IsUnit (D.shift .advanced x y E)) :
+    -star (D.measured i (D.pair E raising) x y) = D.measured i (D.pair E lowering) x y := by
+  symm
   rw [measured, measured, star_mul, ← finiteDimensionalOperatorTrace_star, star_mul,
-      D.star_current, D.star_pair, finiteDimensionalOperatorTrace_mul_comm,
-      show star I = -I by simp]
+    D.star_current, D.star_pair E x y hr ha, finiteDimensionalOperatorTrace_mul_comm,
+    show star I = -I by simp]
   ring
 
 /-- Integrability of either circular trace follows from its partner by adjunction. -/
-theorem measured_lower_integrable (i : Fin 2)
+theorem measured_lower_integrable (sol : D.SolvesAt E) (i : Fin 2)
     (h : DiskIntegrable D.cutoff (D.measured i (D.pair E raising))) :
     DiskIntegrable D.cutoff (D.measured i (D.pair E lowering)) := by
-  rw [D.measured_lower E i]
+  apply (D.on_disk E sol (fun x y => -star (D.measured i (D.pair E raising) x y))
+    (D.measured i (D.pair E lowering)) (D.measured_lower E i)).2
   have hs := diskIntegrable_star h
   refine ⟨fun p hp => (hs.1 p hp).neg, ?_⟩
   simp only [intervalIntegral.integral_neg, smul_neg]
   exact hs.2.neg
 
 /-- The factor i in the measured surface trace changes sign under the adjoint. -/
-theorem responseIntegral_adjoint (i : Fin 2) :
+theorem responseIntegral_adjoint (sol : D.SolvesAt E) (i : Fin 2) :
     D.responseIntegral i (D.pair E lowering) = -star (D.responseIntegral i (D.pair E raising)) := by
+  have h := (D.on_disk E sol (fun x y => -star (D.measured i (D.pair E raising) x y))
+    (D.measured i (D.pair E lowering)) (D.measured_lower E i)).1
   unfold responseIntegral diskConductivity
-  rw [D.measured_lower E i, star_mul, disk_star]
+  rw [← h, star_mul, disk_star]
   simp only [diskIntegral, intervalIntegral.integral_neg, smul_neg, mul_neg,
     show ∀ p : ℝ, star (p : ℂ) = p from by simp]
   ring
