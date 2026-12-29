@@ -206,7 +206,8 @@ theorem berryCurvature_neg_mass (band : TwoBand) (v m px py : ℝ) :
   · have hn : energy v (-m) px py = 0 := (energy_neg_mass v m px py).trans hE
     simp only [berryCurvature, ite_eq_left hn, ite_eq_left hE, neg_zero]
   · have hn : energy v (-m) px py ≠ 0 := by rwa [energy_neg_mass]
-    simp [berryCurvature, hn, energy_neg_mass, hE, neg_div]
+    simp only [berryCurvature, ite_eq_right hn, ite_eq_right hE]
+    simp [energy_neg_mass, neg_div]
 
 /-- Removing the mass gives zero algebraic Berry curvature. -/
 theorem berryCurvature_massless (band : TwoBand) (v px py : ℝ) :
