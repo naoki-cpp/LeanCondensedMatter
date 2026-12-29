@@ -275,8 +275,6 @@ theorem summable_norm_evolution_of_continuousOn {V : ℝ → A} {β : ℝ}
     (fun n => norm_term_le_uniform_of_bound hOne hM lam n hτ)
     (Real.summable_pow_div_factorial (‖lam‖ * M * β))
 
-variable [CompleteSpace A]
-
 /-- Inserting a fixed operator on the right preserves absolute convergence. -/
 theorem hasSum_mul_right {f : ℕ → A} {F : A} (lam : ℂ) (B : A)
     (hf : HasSum (fun n => lam ^ n • f n) F ∧ Summable (fun n => ‖lam ^ n • f n‖)) :
@@ -285,6 +283,8 @@ theorem hasSum_mul_right {f : ℕ → A} {F : A} (lam : ℂ) (B : A)
   simp only [← smul_mul_assoc]
   exact ⟨hf.1.mul_right B, Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
     (fun _ => norm_mul_le _ _) (hf.2.mul_right ‖B‖)⟩
+
+variable [CompleteSpace A]
 
 /-- Ordered convolution preserves absolute convergence, so it can be iterated
 for any number of insertions without commuting the operators. -/
