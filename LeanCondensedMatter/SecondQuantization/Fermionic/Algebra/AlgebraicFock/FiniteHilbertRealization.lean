@@ -99,6 +99,25 @@ def finiteHilbertDgamma (b : Module.Basis Mode ℂ V) :
     rw [← dGamma_lie]
     simp only [LieRing.of_associative_ring_bracket, map_sub, map_mul]
 
+/-- In occupation coordinates the lift uses the one-particle matrix in the chosen basis. -/
+theorem finiteHilbertDgamma_eq_occupationDgamma (b : Module.Basis Mode ℂ V) (A : V →ₗ[ℂ] V) :
+    finiteHilbertDgamma b A = Common.finiteHilbertOperatorAlgEquiv
+      (occupationDgamma (fun i j => b.repr (A (b j)) i)) :=
+  congrArg (fun T => Common.finiteHilbertOperatorAlgEquiv T)
+    (occupationConjugate_dGamma_eq_occupationDgamma b A)
+
+/-- In an eigenbasis, each occupied mode contributes its eigenvalue once. -/
+theorem finiteHilbertDgamma_basisState_of_eigenbasis
+    (b : Module.Basis Mode ℂ V) (A : V →ₗ[ℂ] V) (a : Mode → ℂ)
+    (ha : ∀ i, A (b i) = a i • b i) (n : Occupation Mode) :
+    finiteHilbertDgamma b A (Common.finiteHilbertBasisState n) =
+      (∑ i ∈ n, a i) • Common.finiteHilbertBasisState n := by
+  change Common.finiteHilbertOperatorAlgEquiv (occupationConjugate b (dGamma V A))
+    (Common.finiteHilbertBasisState n) = _
+  rw [occupationConjugate_dGamma_eq_diagonalOperator b A a ha,
+    Common.finiteHilbertOperator_basisState, Finsupp.diagonalOperator_single, map_smul,
+    Common.finiteHilbertFockEquiv_basisState]
+
 /-- The finite-Hilbert operator realization acts on the corresponding vector coordinates. -/
 theorem finiteHilbertOperator_apply (b : Module.Basis Mode ℂ V)
     (A : AlgebraicFock V →ₗ[ℂ] AlgebraicFock V) (Ψ : AlgebraicFock V) :

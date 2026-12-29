@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville
 
 set_option linter.style.header false
@@ -25,7 +26,7 @@ that occupation weight from the real-time generator.
 namespace SecondQuantization.Fermionic.Transport
 
 open QuantumTheory QuantumTheory.LinearResponse
-open AlgebraicFock (finiteHilbertDgamma occupationConjugate_dGamma_eq_diagonalOperator)
+open AlgebraicFock (finiteHilbertDgamma finiteHilbertDgamma_basisState_of_eigenbasis)
 open scoped BigOperators
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -52,20 +53,14 @@ theorem gibbsState_eq_finiteGrandCanonicalGibbsDensityOperator
   have hξ (i : Mode) : L (b i) = (ξ i : ℂ) • b i := by
     change K (b i) - (μ : ℂ) • b i = _
     rw [hK, show (ξ i : ℂ) = (ε i : ℂ) - (μ : ℂ) from Complex.ofReal_sub _ _, sub_smul]
-  have hdiag : H.1 = Common.finiteHilbertOperatorAlgEquiv (freeHamiltonian ξ) := by
-    rw [hH]
-    change Common.finiteHilbertOperatorAlgEquiv
-      (AlgebraicFock.occupationConjugate b (AlgebraicFock.dGamma (Site →₀ ℂ) L)) = _
-    rw [occupationConjugate_dGamma_eq_diagonalOperator b L (fun i => (ξ i : ℂ)) hξ]
-    simp only [freeHamiltonian, fermionEnergy_eq_sum, Complex.ofReal_sum]
   let en := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
   have henergy (n : Occupation Mode) : (H.1 : Fock →ₗ[ℂ] Fock) (B n) = (en n : ℂ) • B n := by
-    change H.1 (B n) = _
-    simp only [hdiag, B, OrthonormalBasis.coe_toHilbertBasis,
-      ← Common.finiteHilbertBasisState.eq_def, Common.finiteHilbertOperator_basisState,
-      freeHamiltonian_basisState, map_smul, Common.finiteHilbertFockEquiv_basisState, en,
-      Common.grandCanonicalEnergy_eq_shifted]
-    rfl
+    change H.1 (B n) = (Common.grandCanonicalEnergy ε μ n : ℂ) • B n
+    rw [hH, Common.grandCanonicalEnergy_eq_shifted]
+    change finiteHilbertDgamma b L (B n) = (fermionEnergy ξ n : ℂ) • B n
+    simp only [B, OrthonormalBasis.coe_toHilbertBasis, ← Common.finiteHilbertBasisState.eq_def,
+      fermionEnergy_eq_sum, Complex.ofReal_sum]
+    exact finiteHilbertDgamma_basisState_of_eigenbasis b L (fun i => (ξ i : ℂ)) hξ n
   exact gibbsState_eq_eigenbasisGibbsDensityOperator H β B en
     (eigenbasisGibbsSummable_of_finite en β) henergy
 

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable
@@ -26,7 +27,7 @@ thermal covariance of [Watzenböck et al., Eq. (27)](https://arxiv.org/pdf/2112.
 
 namespace SecondQuantization.Fermionic.Transport
 
-open AlgebraicFock (occupationDgamma)
+open AlgebraicFock (occupationDgamma finiteHilbertDgamma_eq_occupationDgamma)
 
 open QuantumTheory QuantumTheory.LinearResponse
 open LinearMap (oneParticleMixedDirectionalContact)
