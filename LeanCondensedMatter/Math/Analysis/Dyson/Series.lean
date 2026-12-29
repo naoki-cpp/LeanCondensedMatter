@@ -2,6 +2,7 @@ import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Topology.Algebra.InfiniteSum.TsumUniformlyOn
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Normed.Group.InfiniteSum
@@ -264,15 +265,20 @@ theorem coeff_conj (V : ℝ → A) (u : Aˣ) (n : ℕ) (τ : ℝ) :
           simp only [intervalIntegral, Q.integral_comp_comm, map_sub]
         _ = _ := hQ _
 
+private theorem exists_summable_majorant {V : ℝ → A} {β : ℝ}
+    (hOne : ‖(1 : A)‖ ≤ 1) (hV : ContinuousOn V (Icc 0 β)) (lam : ℂ) :
+    ∃ u : ℕ → ℝ, Summable u ∧ ∀ n τ, τ ∈ Icc 0 β → ‖lam ^ n • coeff V n τ‖ ≤ u n := by
+  obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hV
+  exact ⟨_, Real.summable_pow_div_factorial (‖lam‖ * M * β),
+    fun n _ hτ => norm_term_le_uniform_of_bound hOne hM lam n hτ⟩
+
 /-- The factorial majorant gives absolute convergence even in infinite dimension. -/
 theorem summable_norm_evolution_of_continuousOn {V : ℝ → A} {β : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1) (hV : ContinuousOn V (Icc 0 β))
     (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
     Summable (fun n : ℕ => ‖lam ^ n • coeff V n τ‖) := by
-  obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hV
-  exact Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-    (fun n => norm_term_le_uniform_of_bound hOne hM lam n hτ)
-    (Real.summable_pow_div_factorial (‖lam‖ * M * β))
+  obtain ⟨u, hu, h⟩ := exists_summable_majorant hOne hV lam
+  exact Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun n => h n τ hτ) hu
 
 variable [CompleteSpace A]
 
@@ -284,11 +290,9 @@ theorem hasSumUniformlyOn_evolution_of_bound {V : ℝ → A} {β M : ℝ}
       (fun n τ => lam ^ n • coeff V n τ)
       (fun τ => evolution V lam τ)
       (Icc (0 : ℝ) β) := by
-  simpa only [evolution] using
-    (HasSumUniformlyOn.of_norm_le_summable
-      (f := fun n τ => lam ^ n • coeff V n τ)
-      (Real.summable_pow_div_factorial (‖lam‖ * M * β))
-      (fun n τ hτ => norm_term_le_uniform_of_bound hOne h lam n hτ))
+  exact HasSumUniformlyOn.of_norm_le_summable (f := fun n τ => lam ^ n • coeff V n τ)
+    (Real.summable_pow_div_factorial (‖lam‖ * M * β))
+    (fun n _ hτ => norm_term_le_uniform_of_bound hOne h lam n hτ)
 
 /-- The defining series has sum `evolution` whenever the interaction is uniformly bounded. -/
 theorem hasSum_evolution_of_bound {V : ℝ → A} {β M : ℝ}
@@ -298,25 +302,20 @@ theorem hasSum_evolution_of_bound {V : ℝ → A} {β M : ℝ}
     HasSum (fun n : ℕ => lam ^ n • coeff V n τ) (evolution V lam τ) := by
   exact (hasSumUniformlyOn_evolution_of_bound hOne h lam).hasSum hτ
 
-/-- A continuous interaction is bounded on the compact time interval. -/
+/-- Absolute convergence gives the Dyson sum at each time in the interval. -/
 theorem hasSum_evolution_of_continuousOn {V : ℝ → A} {β : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1) (hV : ContinuousOn V (Icc 0 β))
     (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
     HasSum (fun n : ℕ => lam ^ n • coeff V n τ) (evolution V lam τ) := by
-  obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hV
-  exact hasSum_evolution_of_bound hOne hM lam hτ
+  exact (summable_norm_evolution_of_continuousOn hOne hV lam hτ).of_norm.hasSum
 
 /-- The Dyson evolution is continuous on the same interval as the interaction. -/
 theorem continuousOn_evolution {V : ℝ → A} {β : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1) (hV : ContinuousOn V (Icc 0 β)) (lam : ℂ) :
     ContinuousOn (fun τ => evolution V lam τ) (Icc (0 : ℝ) β) := by
-  obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hV
-  by_cases hβ : 0 ≤ β
-  · apply (hasSumUniformlyOn_evolution_of_bound hOne hM lam).tendstoUniformlyOn.continuousOn
-    exact (Filter.Eventually.of_forall fun s =>
-      continuousOn_finsetSum s fun n _ =>
-        continuousOn_const.smul (continuousOn_coeff hV (left_mem_Icc.mpr hβ) n)).frequently
-  · exact fun _ hx => (hβ (hx.1.trans hx.2)).elim
+  obtain ⟨u, hu, h⟩ := exists_summable_majorant hOne hV lam
+  refine continuousOn_tsum (f := fun n τ => lam ^ n • coeff V n τ) (fun n τ hτ => ?_) hu h
+  exact continuousWithinAt_const.smul (continuousOn_coeff hV (left_mem_Icc.mpr (hτ.1.trans hτ.2)) n hτ)
 
 end
 end Dyson
