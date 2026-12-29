@@ -22,6 +22,10 @@ variable {Mode : Type*}
 
 /-! ## Single-mode occupation projector -/
 
+open scoped Classical in
+private theorem occupation_indicator (n : Occupation Mode) (i : Mode) :
+    Common.OccupationBasis.occupation n i = if i ∈ n then 1 else 0 := rfl
+
 /-- The single-mode number operator is the diagonal projector onto occupations containing `i`. -/
 noncomputable def numberOperator (i : Mode) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
@@ -32,7 +36,7 @@ theorem numberOperator_basisState [DecidableEq Mode] (i : Mode) (n : Occupation 
     numberOperator i (basisState n) = if i ∈ n then basisState n else 0 := by
   change Finsupp.diagonalOperator _ (Common.basisState n) = _
   rw [Finsupp.diagonalOperator_single]
-  by_cases hi : i ∈ n <;> simp [occupationBasis, hi, basisState]
+  by_cases hi : i ∈ n <;> simp [occupation_indicator, hi, basisState]
 
 /-- **`Nᵢ` is idempotent**: its diagonal occupation eigenvalues are zero or one. -/
 theorem numberOperator_comp_self (i : Mode) :
@@ -73,10 +77,8 @@ noncomputable def fermionEnergy (ε : Mode → ℝ) (n : Occupation Mode) : ℝ 
 /-- Each occupied fermionic mode contributes its one-particle energy exactly once. -/
 theorem fermionEnergy_eq_sum (ε : Mode → ℝ) (n : Occupation Mode) :
     fermionEnergy ε n = ∑ i ∈ n, ε i := by
-  classical
   refine Finset.sum_congr (s₂ := n) rfl fun i hi => ?_
-  change ((if i ∈ n then 1 else 0 : ℕ) : ℝ) * ε i = ε i
-  simp [hi]
+  simp [occupation_indicator, hi]
 
 section OccupationUpdate
 
