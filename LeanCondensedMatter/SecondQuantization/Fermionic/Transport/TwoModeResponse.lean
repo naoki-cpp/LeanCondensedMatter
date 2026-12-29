@@ -80,7 +80,7 @@ private theorem twoModeFockLehmannTableResponse_eq_kubo
     (hpos : ∀ n, 0 ≤ probability n) (hsum : HasSum probability 1) (heta : 0 < eta) :
     let S := twoModeFockSystem energy hbar hhbar
     let D := twoModeFockEigenbasisData energy probability hbar hhbar hpos hsum
-    finiteLehmannTableResponse hbar omega eta (twoModeFockLehmannTable energy probability A B) =
+    finiteLehmannTableResponse hbar (hscale := ⟨hhbar.ne'⟩) omega eta (twoModeFockLehmannTable energy probability A B) =
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup S) S.hbar
         ((eigenbasisDensityOperator S D).expectation)
         (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex A))
@@ -99,7 +99,7 @@ private theorem twoModeFockLehmannTableResponse_eq_kubo
 No normalization or thermal assumption is needed for this algebraic reduction. -/
 private theorem twoModeFockLehmannTableResponse_eq
     (energy : Fin 2 → ℝ) (probability : Occupation (Fin 2) → ℝ)
-    (A B : Matrix (Fin 2) (Fin 2) ℂ) (hbar omega eta : ℝ) (_hhbar : hbar ≠ 0) :
+    (A B : Matrix (Fin 2) (Fin 2) ℂ) (hbar omega eta : ℝ) [NeZero hbar] :
     finiteLehmannTableResponse hbar omega eta
         (twoModeFockLehmannTable energy probability A B) =
       (orderedLehmannTransitionData hbar (energy 0) (energy 1)
@@ -155,7 +155,7 @@ private theorem twoModeFockLehmannTableResponse_eq
   rw [Fintype.sum_prod_type]
   simp_rw [hsum]
   simp only [LehmannTransitionData.frequencyTerm, lehmannTerm,
-    finiteLehmannTableTransitionData_weight_diag, zero_mul]
+    finiteLehmannTableTransitionData_weight_diag, Complex.simplePoleFinitePart_zero]
   simp only [twoModeFockLehmannTable, finiteLehmannTableTransitionData,
     orderedLehmannTransitionData, Common.matrixCoeff, hvac, hzero, hone, hfull]
   simp [Common.basisState, fermionEnergy_eq_sum, hn, Ne.symm hn]
@@ -194,19 +194,20 @@ theorem twoModeFockHallKuboResponse_eq_oneBodyTable
     (hpos : ∀ n, 0 ≤ probability n) (hsum : HasSum probability 1)
     (eta : ℝ) (heta : 0 < eta) :
     twoModeFockHallKuboResponse energy probability A B hbar hhbar hpos hsum eta heta =
-      (finiteLehmannTableResponse hbar 0 eta ⟨energy, f, A, B⟩ -
-        finiteLehmannTableResponse hbar 0 eta ⟨energy, f, B, A⟩) /
+      (finiteLehmannTableResponse hbar (hscale := ⟨hhbar.ne'⟩) 0 eta ⟨energy, f, A, B⟩ -
+        finiteLehmannTableResponse hbar (hscale := ⟨hhbar.ne'⟩) 0 eta ⟨energy, f, B, A⟩) /
         (2 * (-(eta : ℂ))) := by
+  letI : NeZero hbar := ⟨hhbar.ne'⟩
   have hrev : f 1 - f 0 = probability {1} - probability {0} := by linarith
   have htable (X Y : Matrix (Fin 2) (Fin 2) ℂ) :
       finiteLehmannTableResponse hbar 0 eta
         (twoModeFockLehmannTable energy probability X Y) =
-        finiteLehmannTableResponse hbar 0 eta ⟨energy, f, X, Y⟩ := by
-    rw [twoModeFockLehmannTableResponse_eq _ _ _ _ _ _ _ hhbar.ne']
+        finiteLehmannTableResponse hbar (hscale := ⟨hhbar.ne'⟩) 0 eta ⟨energy, f, X, Y⟩ := by
+    rw [twoModeFockLehmannTableResponse_eq _ _ _ _ _ _ _]
     unfold finiteLehmannTableResponse
     rw [Fintype.sum_prod_type]
     simp only [Fin.sum_univ_two, finiteLehmannTableTransitionData_weight_diag,
-      LehmannTransitionData.frequencyTerm, lehmannTerm, zero_mul, zero_add, add_zero]
+      LehmannTransitionData.frequencyTerm, lehmannTerm, Complex.simplePoleFinitePart_zero, zero_add, add_zero]
     simp only [finiteLehmannTableTransitionData, orderedLehmannTransitionData,
       orderedLehmannTransitionWeight, hf, hrev]
   unfold twoModeFockHallKuboResponse
@@ -227,6 +228,7 @@ theorem twoModeFockHallKuboResponse_re
       hbar * (probability {0} - probability {1}) *
         (A 0 1 * B 1 0 - B 0 1 * A 1 0).im /
           ((energy 0 - energy 1) ^ 2 + (hbar * eta) ^ 2) := by
+  letI : NeZero hbar := ⟨hhbar.ne'⟩
   let gap := energy 0 - energy 1
   have hetaC : (eta : ℂ) ≠ 0 := by exact_mod_cast heta.ne'
   have hwidth : hbar * eta ≠ 0 := mul_ne_zero hhbar.ne' heta.ne'
@@ -245,14 +247,15 @@ theorem twoModeFockHallKuboResponse_re
     dsimp only
     rw [← twoModeFockLehmannTableResponse_eq_kubo energy probability A B hbar 0 eta hhbar hpos hsum heta,
       ← twoModeFockLehmannTableResponse_eq_kubo energy probability B A hbar 0 eta hhbar hpos hsum heta]
-    rw [twoModeFockLehmannTableResponse_eq _ _ _ _ _ _ _ hhbar.ne',
-      twoModeFockLehmannTableResponse_eq _ _ _ _ _ _ _ hhbar.ne']
+    rw [twoModeFockLehmannTableResponse_eq _ _ _ _ _ _ _,
+      twoModeFockLehmannTableResponse_eq _ _ _ _ _ _ _]
     simp only [orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _ hhbar.ne',
       Complex.ofReal_zero, mul_zero, add_zero, ← Complex.ofReal_mul]
     have hswap : energy 1 - energy 0 = -gap := neg_sub _ _ |>.symm
     simp only [show energy 0 - energy 1 = gap from rfl, hswap]
     have hp := hpole gap
     have hm := hpole (-gap)
+    simp only [Complex.simplePoleFinitePart_eq_div _ _ hp, Complex.simplePoleFinitePart_eq_div _ _ hm]
     push_cast at hp hm hD ⊢
     simp only [← mul_assoc, mul_pow] at hp hm hD
     field_simp [hp, hm, hetaC, hD]

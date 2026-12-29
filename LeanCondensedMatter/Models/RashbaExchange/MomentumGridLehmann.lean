@@ -51,7 +51,7 @@ theorem finiteRashbaMomentum_response_of_occupied_eigenbasis {ι : Type*} [Finty
     IsStationary (freePropagatorGroup many) ρ ∧
       (finiteRashbaMomentumSpinChargeChannel params momentum spinScale component measured source q contact
         ).infiniteTimeAdiabaticResponse (freePropagatorGroup many) many.hbar ρ ω η =
-        finiteLehmannTableResponse hbar ω η (finiteLehmannTableOfEigenbasis one data (F J) (F B)) +
+        finiteLehmannTableResponse hbar (hscale := ⟨hhbar.ne'⟩) ω η (finiteLehmannTableOfEigenbasis one data (F J) (F B)) +
           ρ contact := by
   intro K one many ψ ρ J B F
   have hH := (finiteSecondQuantization_ofAlgebraic K).symm
@@ -93,7 +93,7 @@ theorem finiteRashbaMomentum_singleOccupied_response
     IsStationary (freePropagatorGroup many) ρ ∧
       (finiteRashbaMomentumSpinChargeChannel params momentum spinScale component measured source q contact
         ).infiniteTimeAdiabaticResponse (freePropagatorGroup many) many.hbar ρ ω η =
-        finiteLehmannTableResponse hbar ω η (finiteLehmannTableOfEigenbasis one data (F J) (F B)) +
+        finiteLehmannTableResponse hbar (hscale := ⟨hhbar.ne'⟩) ω η (finiteLehmannTableOfEigenbasis one data (F J) (F B)) +
           ρ contact := by
   exact finiteRashbaMomentum_response_of_occupied_eigenbasis params momentum hbar hhbar
     (.ofSingleOccupied _ occupied) occupied (by simp [EnergyEigenbasisLehmannData.ofSingleOccupied])

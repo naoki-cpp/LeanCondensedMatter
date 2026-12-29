@@ -54,7 +54,7 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder
     (hblock : ∀ s i j, ε s i = ε s j →
       inner ℂ (b s i) (finiteGridCurrent measured e v (b s j)) = 0)
     (hstatic : ∀ s, let T := finiteGridConductivityTable (b s) (ε s) measured source e v β μ (C s)
-      finiteLehmannTableResponse hbar 0 0 T.lehmann + T.contact = 0)
+      finiteLehmannTableResponse hbar (hscale := ⟨hhbar.ne'⟩) 0 0 T.lehmann + T.contact = 0)
     (had : a ≤ d) (S : ∀ (x : α) (E : ℝ), D.FiniteSCBASolution E (Γ x))
     (hunit : ∀ x E, IsUnit (1 - retardedAdvancedLadderCLM D.secondMoment
       ((S x E).green .retarded) ((S x E).green .advanced))) :

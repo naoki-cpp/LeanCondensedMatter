@@ -183,9 +183,9 @@ theorem pointwiseGrandCanonicalFockHallResponse_eq_lehmann
     (beta mu e v m px py hbar : ℝ) (hhbar : 0 < hbar)
     (eta : ℝ) (heta : 0 < eta) (hE : energy v m px py ≠ 0) :
     pointwiseGrandCanonicalFockHallResponse beta mu e v m px py hbar hhbar eta heta hE =
-      (finiteLehmannTableResponse hbar 0 eta
+      (finiteLehmannTableResponse hbar (hscale := ⟨hhbar.ne'⟩) 0 eta
           (pointwiseThermalLehmannTable 0 1 beta mu e v m px py hE) -
-        finiteLehmannTableResponse hbar 0 eta
+        finiteLehmannTableResponse hbar (hscale := ⟨hhbar.ne'⟩) 0 eta
           (pointwiseThermalLehmannTable 1 0 beta mu e v m px py hE)) / (2 * (-(eta : ℂ))) := by
   classical
   let eps : Fin 2 → ℝ := fun i => bandEnergy (modeBand i) v m px py

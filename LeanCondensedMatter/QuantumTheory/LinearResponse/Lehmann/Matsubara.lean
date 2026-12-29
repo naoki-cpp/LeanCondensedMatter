@@ -105,7 +105,7 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response_add_zeroMode
     intervalIntegral.integral_finsetSum (fun mn _ => (hf mn).intervalIntegrable _ _),
     intervalIntegral.integral_mul_const]
   have hz := integral_const_mul_periodic_complex_exp_mode β ν 0 1 0 hphase (by simp)
-  simp only [Complex.ofReal_zero, zero_add, one_mul, zero_div, ite_true, mul_one] at hz
+  simp only [Complex.ofReal_zero, zero_add, one_mul, Complex.simplePoleFinitePart_zero, ite_true, mul_one] at hz
   rw [hz, finiteLehmannTableComplexEnergyResponse,
     FiniteLehmannTable.zeroModeCovariance, mul_sub, ← add_sub_assoc,
     Finset.mul_sum, ← Finset.sum_add_distrib]

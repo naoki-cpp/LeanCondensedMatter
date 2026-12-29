@@ -251,6 +251,13 @@ private theorem complexWeightedSqSumLeft {x y : ℝ} (hx : x ≠ 0) :
     (x : ℂ) ^ 2 + 3 * (y : ℂ) ^ 2 ≠ 0 := by
   exact_mod_cast weightedSqSumLeft (y := y) (c := 3) hx (by norm_num)
 
+private theorem realAddINe (d : ℝ) : (d : ℂ) + Complex.I ≠ 0 := by
+  intro h
+  simpa using congrArg Complex.im h
+
+private theorem realCastSubNe {a b : ℝ} (h : a ≠ b) : (a : ℂ) - (b : ℂ) ≠ 0 :=
+  sub_ne_zero.mpr (Complex.ofReal_injective.ne h)
+
 private theorem realAddComplexNe {d : ℝ} {z : ℂ} (hz : z.im ≠ 0) : (d : ℂ) + z ≠ 0 := by
   intro he
   apply hz
@@ -346,9 +353,9 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isAppOf `HAdd.hAdd && target.getAppArgs[0]!.isConstOf `Complex then
     rs := rs ++ #[``complexWeightedSqSumLeft, ``complexSqSumLeft, ``complexSqSumRight, ``complexProductWidthNe,
       ``realAddImagNe, ``regulatedNe, ``imagShiftNe, ``realAddComplexNe,
-      ``negRealAddComplexNe, ``diffAddComplexNe]
+      ``negRealAddComplexNe, ``diffAddComplexNe, ``realAddINe]
   if x.isAppOf `HSub.hSub && target.getAppArgs[0]!.isConstOf `Complex then
-    rs := rs.push ``complexSubRealNe
+    rs := rs ++ #[``complexSubRealNe, ``realCastSubNe]
   if x.isAppOf `Complex.im then
     rs := rs ++ #[``imagRealMulNe, ``imagProductNe, ``productImagNe, ``imagOffsetNe]
   if x.isAppOf `HAdd.hAdd && numeral? x.appArg! == some 1 then rs := rs.push ``castNatSuccNe
@@ -602,6 +609,28 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
     let yes := mkLambda `hThen .default a[1]! (a[3]!.liftLooseBVars 0 1)
     let no := mkLambda `hElse .default (mkNot a[1]!) (a[4]!.liftLooseBVars 0 1)
     return some ((a.set! 3 yes).set! 4 no)
+  -- A reduction proof contains both branches as theorem arguments. Recover
+  -- the actual conditional and check its decision and proof in the outer scope.
+  if #[`ite_eq_left, `ite_eq_right, `ite_congr].contains op then
+    let t ← inferType e
+    if t.isAppOfArity `Eq 3 then
+      let lhs := t.appFn!.appArg!.consumeMData
+      let rhs := t.appArg!.consumeMData
+      if lhs.isAppOfArity `ite 5 then
+        let args := if rhs.isAppOfArity `ite 5 then lhs.getAppArgs ++ rhs.getAppArgs
+          else lhs.getAppArgs
+        -- Keep every argument not already visited as part of a conditional.
+        let rest := e.getAppArgs.filter fun a => !args.contains a
+        return some (if rhs.isAppOfArity `ite 5 then rest ++ #[lhs, rhs] else rest.push lhs)
+  -- The derivative summand is evaluated on exactly the set in the conclusion.
+  if op == `HasDerivAt.fun_sum then
+    let t ← inferType e
+    if t.isAppOf `HasDerivAt then
+      let sum := t.appFn!.appArg!
+      if sum.isAppOfArity `Finset.sum 5 then
+        let fn := sum.appArg!
+        let scopedFn ← onRange sum.appFn!.appArg! fn
+        return some (e.getAppArgs.map fun a => if a == fn then scopedFn else a)
   -- A rewrite by congrArg uses the function at both endpoints of the equality.
   -- Check both applications, the equality proof and the original arguments.
   if op == `congrArg && e.getAppNumArgs == 6 then
@@ -876,6 +905,10 @@ private noncomputable def familyNorm (f : ℕ → ℂ) (_h : ∀ n, f n ≠ 0) (
   1 / Complex.normSq (f i)
 private noncomputable def wrongFamily (f g : ℕ → ℂ) (_h : ∀ n, g n ≠ 0) (i : ℕ) :=
   1 / Complex.normSq (f i)
+private theorem branchRewrite (x : ℝ) (h : x = 0) :
+    (if x = 0 then 0 else 1 / x) = 0 := ite_eq_left h
+private theorem wrongBranchRewrite (x y : ℝ) (h : x = 0) :
+    (if x = 0 then 0 else 1 / y) = 0 := ite_eq_left h
 private theorem rewriteSafe (a b : ℝ) (h : a = b) (_ha : a ≠ 0) (_hb : b ≠ 0) :
     1 / a = 1 / b := congrArg (fun x : ℝ => 1 / x) h
 private theorem rewriteMissing (a b : ℝ) (h : a = b) :
@@ -927,6 +960,7 @@ run_cmd do
     unless missing.isNone == expected do
       throwError "domain proof regression for {name}: {missing}"
   for (name, expected) in #[(``rewriteSafe, true), (``rewriteMissing, false),
+      (``branchRewrite, true), (``wrongBranchRewrite, false),
       (``sumRewrite, true), (``sumRewriteBad, false)] do
     let .thmInfo t ← getConstInfo name | throwError "missing fixture {name}"
     let missing ← liftTermElabM <| missingBound #[] t.value

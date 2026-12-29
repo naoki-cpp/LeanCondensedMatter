@@ -173,6 +173,7 @@ theorem spectralResponse [Fintype κ] (m α q h : ℝ) [NeZero m] (p : κ → �
   let t := table m α q h p f hg
   let term (i j : κ × Fin 2) :=
     t.transitionNumerator i j / (((t.energy i - t.energy j : ℝ) : ℂ) + z)
+  rw [finiteLehmannTableComplexEnergyResponse_eq_sum _ _ hz]
   trans ∑ k, ∑ a, ∑ b, term (k, a) (k, b)
   · refine Fintype.sum_prod_eq_sum_diagonal_blocks (Equiv.refl (κ × Fin 2)) term ?_
     intro k l hl a b

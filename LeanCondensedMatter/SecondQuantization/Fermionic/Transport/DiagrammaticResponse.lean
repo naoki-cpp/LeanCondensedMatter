@@ -371,7 +371,7 @@ theorem finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable
     let ν := 2 * Real.pi * (m : ℝ) / β
     QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume 0 (ν / hbar)
       (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' m g 0) =
-      QuantumTheory.Transport.finiteConductivityTableValue volume hbar 0 (ν / hbar)
+      QuantumTheory.Transport.finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) 0 (ν / hbar)
         (freePeierlsConductivityTable b geometry measured source K ε β μ q hbar) := by
   dsimp only
   rw [peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
@@ -423,7 +423,7 @@ theorem freePeierlsConductivityTable_static_add_contact
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ε : Mode → ℝ) (β μ q hbar : ℝ)
     (hhbar : hbar ≠ 0) (hK : ∀ i, K (b i) = (ε i : ℂ) • b i) :
     let T := freePeierlsConductivityTable b geometry measured source K ε β μ q hbar
-    finiteLehmannTableResponse hbar 0 0 T.lehmann + T.contact = 0 := by
+    finiteLehmannTableResponse hbar (hscale := ⟨hhbar⟩) 0 0 T.lehmann + T.contact = 0 := by
   classical
   intro T
   let M := LinearMap.toMatrixAlgEquiv b
@@ -441,25 +441,23 @@ theorem freePeierlsConductivityTable_static_add_contact
     rw [map_smul, map_sub, map_mul, map_mul, map_neg, neg_mul, mul_neg, sub_neg_eq_add]
     simp [add_comm, sub_eq_add_neg]
   have hpair (i j : Mode) :
-      (if ε i = ε j then 0 else T.lehmann.transitionNumerator i j / ((ε i : ℂ) - ε j)) =
+      Complex.simplePoleFinitePart (T.lehmann.transitionNumerator i j) ((ε i : ℂ) - ε j) =
         ((n j : ℂ) - n i) * c * M X i j * M B j i := by
-    change (if ε i = ε j then 0 else ((n j - n i : ℝ) : ℂ) * b.repr (J K measured (b j)) i *
-      b.repr (B (b i)) j / ((ε i : ℂ) - ε j)) = _
+    change Complex.simplePoleFinitePart (((n j - n i : ℝ) : ℂ) * b.repr (J K measured (b j)) i *
+      b.repr (B (b i)) j) ((ε i : ℂ) - ε j) = _
     rw [show M B j i = b.repr (B (b i)) j from LinearMap.toMatrixAlgEquiv_apply ..,
       show M X i j = b.repr (X (b j)) i from LinearMap.toMatrixAlgEquiv_apply ..]
     by_cases h : ε i = ε j
     · have h' : n i = n j := by simp [n, Common.thermalOccupation, h]
-      rw [ite_eq_left h]
       simp [h']
-    · rw [ite_eq_right h, hA]
+    · have hd := sub_ne_zero.mpr (Complex.ofReal_injective.ne h)
+      rw [Complex.simplePoleFinitePart_eq_div _ _ hd, hA]
       push_cast
       field_simp [sub_ne_zero.mpr (Complex.ofReal_injective.ne h)]
       ring
-  have hres := T.lehmann.residueAt_zero_of_equalEnergy (fun _ _ h =>
-    congrArg (Common.thermalOccupation .fermion (fun e : ℝ => e - μ) β) h)
-  rw [finiteLehmannTableResponse_eq_regularStatic hbar T.lehmann hhbar hres]
+  rw [finiteLehmannTableResponse_eq_regularStatic hbar T.lehmann hhbar]
   unfold FiniteLehmannTable.regularStatic
-  change (∑ p : Mode × Mode, if ε p.1 = ε p.2 then 0 else T.lehmann.transitionNumerator p.1 p.2 /
+  change (∑ p : Mode × Mode, Complex.simplePoleFinitePart (T.lehmann.transitionNumerator p.1 p.2)
       ((ε p.1 - ε p.2 : ℝ) : ℂ)) + ∑ i, b.repr
         (oneParticleMixedDirectionalContact geometry hbar q K measured source (b i)) i * (n i : ℂ) = 0
   simp only [Complex.ofReal_sub, hpair, hC]
