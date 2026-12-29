@@ -11,7 +11,7 @@ Even separated source groups have trivial Koszul signs on their coarsenings.
 An elementary refinement still carries its own physical signed diagram
 weight. Grouping the sources therefore gives ordinary cumulants of the
 vacuum-normalized subset moments, with partitions selected by joint
-connectedness. This does not replace the signed cumulant of individual fields.
+connectedness. This does not replace the signed cumulant of individual operators.
 -/
 
 namespace SecondQuantization.Fermionic
@@ -39,7 +39,7 @@ factor into a product of normalized moments on its blocks when the outer
 shuffle sign is one. The internal elementary weights keep their signs. -/
 theorem sum_signedConnectedRefinements_eq_partitionProduct_moments
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    (labels : Fin (2 * E) → LadderLabel Mode) (times : Fin (2 * E) → ℝ)
     {S : Finset (Fin (2 * E))} (σ : Finpartition S)
     (hsign : Finpartition.koszulSign ℂ σ = 1)
     (hβ : ∀ B ∈ σ.parts, 4 ≤ B.card ∧ Even B.card → 0 ≤ β) :
@@ -84,7 +84,7 @@ as time-local operator products, the source times within each group must be
 chosen equal; the formula itself is for the subset moments. -/
 theorem groupedSourceCumulant_eq_sum_connectedOver
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    (labels : Fin (2 * E) → LadderLabel Mode) (times : Fin (2 * E) → ℝ)
     {S : Finset (Fin (2 * E))} (ρ : Finpartition S) (hS : S ≠ ∅)
     (heven : ∀ A : ρ.parts, Even A.1.card)
     (hsep : ∀ A B : ρ.parts, A ≠ B →
@@ -114,7 +114,7 @@ The index can enumerate any family of elementary source labels. The grouping
 and time slots do not depend on that index. -/
 noncomputable def weightedGroupedSourceCumulantSeries {ι : Type*} [Fintype ι]
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : ι → Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    (labels : ι → Fin (2 * E) → LadderLabel Mode) (times : Fin (2 * E) → ℝ)
     {S : Finset (Fin (2 * E))} (ρ : Finpartition S) (w : ι → ℂ) : PowerSeries ℂ :=
   ∑ p, PowerSeries.C (w p) * Finpartition.cumulantFromMoment
     (fun C => externalSubsetMomentSeries ε β g (labels p) times (C.sup id)) ρ.parts
@@ -122,7 +122,7 @@ noncomputable def weightedGroupedSourceCumulantSeries {ι : Type*} [Fintype ι]
 open Classical in
 theorem weightedGroupedSourceCumulantSeries_eq_sum_connectedOver {ι : Type*} [Fintype ι]
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : ι → Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    (labels : ι → Fin (2 * E) → LadderLabel Mode) (times : Fin (2 * E) → ℝ)
     {S : Finset (Fin (2 * E))} (ρ : Finpartition S) (w : ι → ℂ) (hS : S ≠ ∅)
     (heven : ∀ A : ρ.parts, Even A.1.card)
     (hsep : ∀ A B : ρ.parts, A ≠ B →
@@ -147,7 +147,7 @@ disconnected terms changes the orientation or signs in the amplitude. -/
 theorem coeff_groupedSourceCumulant_eq_sum_preconnected
     {B : Type*} (group : Fin (2 * E) → B) (hs : Function.Surjective group)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    (labels : Fin (2 * E) → LadderLabel Mode) (times : Fin (2 * E) → ℝ)
     (hE : 0 < E) (n : ℕ)
     (heven : ∀ A : (Finpartition.fibers group).parts, Even A.1.card)
     (hsep : ∀ A B : (Finpartition.fibers group).parts, A ≠ B →
@@ -202,13 +202,13 @@ theorem coeff_groupedSourceCumulant_eq_sum_preconnected
 
 open Classical in
 /-- The ordinary cumulant of the physical, vacuum-normalized source moments
-at arbitrary chemical potential. The external-field factor multiplies the
+at arbitrary chemical potential. The external insertion factor multiplies the
 signed connected sum; even source words need not be particle-number neutral.
 For time-local words take the slot times constant on each source fiber. -/
 theorem coeff_grandCanonicalGroupedSourceCumulant_eq_sum_preconnected
     {B : Type*} (group : Fin (2 * E) → B) (hs : Function.Surjective group)
     (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    (labels : Fin (2 * E) → LadderLabel Mode) (times : Fin (2 * E) → ℝ)
     (hE : 0 < E) (n : ℕ)
     (heven : ∀ A : (Finpartition.fibers group).parts, Even A.1.card)
     (hsep : ∀ A B : (Finpartition.fibers group).parts, A ≠ B →
@@ -216,18 +216,18 @@ theorem coeff_grandCanonicalGroupedSourceCumulant_eq_sum_preconnected
     PowerSeries.coeff n (Finpartition.cumulantFromMoment
       (fun C => grandCanonicalExternalSubsetMomentSeries ε β μ g labels times (C.sup id))
       (Finpartition.fibers group).parts) =
-      externalFieldFamilyChemicalPotentialFactor μ labels times *
+      Common.insertionChemicalPotentialFactor μ labels times *
         ∑ d : VacuumFreeFixedWickDiagram Mode r E n labels,
           if (d.1.1.vertexGraph.map (Sum.map group id)).Preconnected then
             d.1.1.dysonAmplitude (fun k => ε k - μ) β g times else 0 := by
-  unfold grandCanonicalExternalSubsetMomentSeries externalFieldFamilyChemicalPotentialFactor
+  unfold grandCanonicalExternalSubsetMomentSeries Common.insertionChemicalPotentialFactor
   rw [Finpartition.cumulantFromMoment_grouped_mul_elementWeights, ← map_prod, PowerSeries.coeff_C_mul,
     coeff_groupedSourceCumulant_eq_sum_preconnected group hs _ β hβ g labels times hE n heven hsep]
 
 private theorem vacuumFreeSourceDysonSeries_no_slots {m : ℕ} (hm : m = 0)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * m) → FieldLabel Mode) (times : Fin (2 * m) → ℝ) :
+    (labels : Fin (2 * m) → LadderLabel Mode) (times : Fin (2 * m) → ℝ) :
     vacuumFreeSourceDysonSeries ε β g labels times = 1 := by
   classical
   subst m
@@ -241,6 +241,9 @@ private theorem vacuumFreeSourceDysonSeries_no_slots {m : ℕ} (hm : m = 0)
   rw [Fintype.sum_unique]
   have hparts : (default : Finpartition S).parts = ∅ := Finpartition.parts_eq_empty_iff.mpr hs
   let : IsEmpty ↥(default : Finpartition S).parts := ⟨fun b => by simpa [hparts] using b.2⟩
+  have heven : ∀ B : (default : Finpartition S).parts, Even B.val.card :=
+    fun B => isEmptyElim B
+  rw [dite_eq_left heven, Fintype.prod_empty, mul_one]
   simp [show (default : Finpartition S) = ⊤ from Subsingleton.elim _ _,
     Finpartition.koszulSign_top ℂ S]
 
@@ -296,27 +299,29 @@ private theorem selectedFiber_even {m k d : ℕ} (owner : Fin m → Fin k)
 private theorem selectedMoment_mul_partition
     (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * E) → FieldLabel Mode)
+    (labels : Fin (2 * E) → LadderLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) (heven : Even S.card) :
     grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S *
         PowerSeries.normalizeByConstantCoeff
           (dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
-            (fieldInteractionOn Finset.univ create annihilate NumberConservingVertexLabel.localLeg g)) =
+            (ladderInteractionOn Finset.univ create annihilate NumberConservingVertexLabel.localLeg g)) =
       sourceVertexDysonSeries ε β μ g
         (Finset.restrictEvenOrder labels S heven)
         (Finset.restrictEvenOrder times S heven) := by
   classical
   rcases eq_or_ne S ∅ with rfl | hn
   · rw [sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries ε β μ hβ]
-    let : IsEmpty (Fin (2 * ((∅ : Finset (Fin (2 * E))).card / 2))) :=
+    let : IsEmpty (Fin (2 * (∅ : Finset (Fin (2 * E))).halfCard heven)) :=
       inferInstanceAs (IsEmpty (Fin 0))
     let x := Finset.restrictEvenOrder labels ∅ heven
     let u := Finset.restrictEvenOrder times ∅ heven
-    rw [vacuumFreeSourceDysonSeries_no_slots (by simp : (∅ : Finset (Fin (2 * E))).card / 2 = 0)
+    have hzero : (∅ : Finset (Fin (2 * E))).halfCard heven = 0 := by
+      rw [Finset.halfCard, Nat.divExact_eq_div, Finset.card_empty, Nat.zero_div]
+    rw [vacuumFreeSourceDysonSeries_no_slots hzero
       (fun k => ε k - μ) β hβ g x u]
-    have hf : externalFieldFamilyChemicalPotentialFactor μ x u = 1 := by
-      unfold externalFieldFamilyChemicalPotentialFactor
+    have hf : Common.insertionChemicalPotentialFactor μ x u = 1 := by
+      unfold Common.insertionChemicalPotentialFactor
       apply Finset.prod_of_isEmpty
     rw [hf]
     simp [grandCanonicalExternalSubsetMomentSeries, externalSubsetMomentSeries]
@@ -330,7 +335,7 @@ labels. An omitted source contributes the unit, even at a source/interaction tie
 theorem coeff_selectedEvenSourceMoment_mul_partition {k : ℕ}
     (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * E) → FieldLabel Mode)
+    (labels : Fin (2 * E) → LadderLabel Mode)
     (owner : Fin (2 * E) → Fin k) (hmono : Monotone owner)
     (heven : ∀ v, 2 ∣ Fintype.card {i // owner i = v})
     (time : Fin k → ℝ) (A : Finset (Fin k))
@@ -340,7 +345,7 @@ theorem coeff_selectedEvenSourceMoment_mul_partition {k : ℕ}
         (Finset.univ.filter fun i => owner i ∈ A) *
         PowerSeries.normalizeByConstantCoeff
           (dysonTraceSeries (fermionEnergy (fun i => ε i - μ)) β
-            (fieldInteractionOn Finset.univ create annihilate NumberConservingVertexLabel.localLeg g))) =
+            (ladderInteractionOn Finset.univ create annihilate NumberConservingVertexLabel.localLeg g))) =
       intervalIntegral.orderedSimplexIntegral n β fun σ =>
         (-1 : ℂ) ^ n * ∑ q : Fin n → NumberConservingVertexLabel Mode r,
           (∏ i, g (q i)) * finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
@@ -376,10 +381,10 @@ theorem coeff_selectedEvenSourceMoment_mul_partition {k : ℕ}
   apply List.map_congr_left
   rintro (a | v) _
   · have he := map_selectedFiber owner A e a
-    have hh := congrArg (List.map (fun i => externalFieldOperator ε (time (owner i)) (labels i))) he
+    have hh := congrArg (List.map (fun i => evolvedLadderOperator ε ⟨time (owner i), labels i⟩)) he
     simp only [sourceEventBlock, List.map_map, Function.comp_def, vertexEventOperator]
     change ((((List.finRange _).filter (fun i => decide (owner (f i) = a))).map
-      (fun i => externalFieldOperator ε (time (owner (f i))) (labels (f i)))).prod) = _
+      (fun i => evolvedLadderOperator ε ⟨time (owner (f i)), labels (f i)⟩)).prod) = _
     by_cases ha : a ∈ A <;>
       simpa [ha, List.map_map, Function.comp_def, f, e] using congrArg List.prod hh
   · simp [sourceEventBlock, vertexEventOperator]

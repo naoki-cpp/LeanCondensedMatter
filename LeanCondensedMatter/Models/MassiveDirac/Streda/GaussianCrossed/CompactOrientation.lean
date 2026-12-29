@@ -274,27 +274,37 @@ theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
     have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
     exact (h.prod_mk h).filter_mono curry_le_prod
+  have _ha := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
   obtain ⟨hx, hy⟩ := tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered v m E ℏ P hv hh hP hmetal hcut
-  let x (q : ℝ × ℝ) := (S q 0 - F q) / (q.1 : ℂ)
-  let y (q : ℝ × ℝ) := S q 1 / (q.1 : ℂ)
-  have hx0 : Tendsto x (l.curry l) (nhds 0) := by
-    have h := hx.mul hw0
-    rw [mul_zero] at h
-    apply h.congr'
-    filter_upwards [hpos] with q hq
-    change (S q 0 - F q) / (q.1 : ℂ)^2 * (q.1 : ℂ) = x q
-    unfold x
-    field_simp [Complex.ofReal_ne_zero.mpr hq.1.ne']
+  have hx0 := hx.mul hw0
+  rw [mul_zero] at hx0
   let pM : ℝ := ‖InternalSpace.inPlanePauli 0‖ + ‖InternalSpace.inPlanePauli 1‖
-  obtain ⟨B, hB⟩ := ((hx0.norm.add hy.norm).mul
-    (tendsto_const_nhds (x := pM))).isBoundedUnder_le
+  -- Work on positive disorder throughout the bound. Its image belongs to the
+  -- original filter, so pushing the restricted filter forward recovers it.
+  have hi : Tendsto (Subtype.val : {q : ℝ × ℝ // 0 < q.1} → ℝ × ℝ)
+      (comap Subtype.val (l.curry l)) (l.curry l) := tendsto_comap
+  have hrange : Set.range (Subtype.val : {q : ℝ × ℝ // 0 < q.1} → ℝ × ℝ) ∈ l.curry l := by
+    change ∀ᶠ q in l.curry l, q ∈ Set.range (Subtype.val : {p : ℝ × ℝ // 0 < p.1} → ℝ × ℝ)
+    exact hpos.mono fun q hp => ⟨⟨q, hp.1⟩, rfl⟩
+  obtain ⟨B, hB⟩ := (((hx0.norm.add hy.norm).mul
+    (tendsto_const_nhds (x := pM))).comp hi).isBoundedUnder_le
   obtain ⟨C, hC⟩ := eventually_norm_disorder_mul_fourierVertex_le v m E ℏ P hv hh hP hmetal hcut
   let b := max 0 C * max 0 B
   refine ⟨b, ?_⟩
-  filter_upwards [hpos, hB, hC] with q hp hqb hqc
+  rw [← map_comap_of_mem hrange, eventually_map]
+  filter_upwards [hi.eventually hpos, hB, hi.eventually hC] with z hp hqb hqc
+  let q : ℝ × ℝ := z.val
   intro i r j k
-  let A := inPlaneLadderPauliSource ((![(x q), (y q)] : Fin 2 → ℂ)) i
-  have h := pauliSource_sub_eq_weighted (S q) (F q) (q.1 : ℂ) (Complex.ofReal_ne_zero.mpr hp.1.ne') i
+  letI : NeZero ℏ := ⟨hh⟩
+  have hwne : (q.1 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hp.1.ne'
+  let x := (S q 0 - F q) / (q.1 : ℂ)
+  let y := S q 1 / (q.1 : ℂ)
+  change (‖(S q 0 - F q) / (q.1 : ℂ) ^ 2 * (q.1 : ℂ)‖ + ‖y‖) * pM ≤ B at hqb
+  rw [show (S q 0 - F q) / (q.1 : ℂ) ^ 2 * (q.1 : ℂ) = x by
+    unfold x
+    field_simp [hwne] ] at hqb
+  let A := inPlaneLadderPauliSource ((![x, y] : Fin 2 → ℂ)) i
+  have h := pauliSource_sub_eq_weighted (S q) (F q) (q.1 : ℂ) hwne i
   have he : U q i r j k - D q i r j k = (q.1 : ℂ) * J q i A r j k := by
     change (U q i r - D q i r) j k = _
     rw [show U q i r - D q i r = J q i (inPlaneLadderPauliSource (S q) i -
@@ -305,7 +315,7 @@ theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
       (finiteCutoffContinuumBornDysonFourierVertex_smul (side i) (q.1 : ℂ) A v m E q.2 q.1 ℏ P r)
   rw [he]
   exact (hqc (side i) A r j k).trans (mul_le_mul (le_max_right _ _)
-    ((norm_inPlaneLadderPauliSource_le (x q) (y q) i).trans (hqb.trans (le_max_right _ _)))
+    ((norm_inPlaneLadderPauliSource_le x y i).trans (hqb.trans (le_max_right _ _)))
     (norm_nonneg _) (le_max_left _ _))
 
 /-- At fixed metallic momentum cutoff the complete impurity-weighted dressing

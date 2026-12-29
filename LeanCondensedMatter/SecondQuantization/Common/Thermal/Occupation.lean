@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderLabel
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -36,10 +36,10 @@ theorem hasDerivAt_thermalOccupation (s : Statistics) (β ξ : ℝ)
   exact (hexp.sub_const (s.zetaInt : ℝ)).inv h
 
 /-- Bare thermal pair value: the reverse ordering follows the exchange relation
-and has weight `1 + ζ f`; equal-kind fields have zero contraction. -/
+and has weight `1 + ζ f`; equal-kind operators have zero contraction. -/
 def freeThermalPairValue {Mode : Type*} [DecidableEq Mode]
     (s : Statistics) (ε : Mode → ℝ) (β : ℝ) :
-    FieldLabel Mode → FieldLabel Mode → ℂ
+    LadderLabel Mode → LadderLabel Mode → ℂ
   | .annihilation i, .creation j =>
       if i = j then 1 + (s.zetaInt : ℂ) * (thermalOccupation s ε β i : ℂ) else 0
   | .creation i, .annihilation j =>
@@ -47,18 +47,18 @@ def freeThermalPairValue {Mode : Type*} [DecidableEq Mode]
   | .annihilation _, .annihilation _ => 0
   | .creation _, .creation _ => 0
 
-/-- Free Gibbs rotation factor `exp(-βΔ)` for a field of signed energy shift `Δ`.
+/-- Free Gibbs rotation factor `exp(-βΔ)` for an operator of signed energy shift `Δ`.
 The dispersion is the one used by the Gibbs generator (e.g. `ε - μ`), independent of
-which Hamiltonian generates the field's physical time evolution. -/
-def FieldLabel.kmsFactor {Mode : Type*} (ε : Mode → ℝ) (β : ℝ) (C : FieldLabel Mode) : ℂ :=
+which Hamiltonian generates the operator's physical time evolution. -/
+def LadderLabel.kmsFactor {Mode : Type*} (ε : Mode → ℝ) (β : ℝ) (C : LadderLabel Mode) : ℂ :=
   Complex.exp ((-(β * C.energyShift ε) : ℝ) : ℂ)
 
 /-- The KMS factor hits the exchange sign only for a boson at zero scaled shift.
 This is a scalar criterion, not a criterion for convergence of the Gibbs trace. -/
-theorem FieldLabel.kmsFactor_ne_zetaInt_iff {Mode : Type*} (s : Statistics) (ε : Mode → ℝ)
-    (β : ℝ) (C : FieldLabel Mode) :
+theorem LadderLabel.kmsFactor_ne_zetaInt_iff {Mode : Type*} (s : Statistics) (ε : Mode → ℝ)
+    (β : ℝ) (C : LadderLabel Mode) :
     C.kmsFactor ε β ≠ (s.zetaInt : ℂ) ↔ (s = .boson → β * C.energyShift ε ≠ 0) := by
-  rw [FieldLabel.kmsFactor, ← Complex.ofReal_exp, ← Complex.ofReal_intCast, ne_eq,
+  rw [LadderLabel.kmsFactor, ← Complex.ofReal_exp, ← Complex.ofReal_intCast, ne_eq,
     Complex.ofReal_inj]
   cases s
   · simp [Real.exp_eq_one_iff]
@@ -73,38 +73,45 @@ theorem exp_mul_thermalOccupation {Mode : Type*} (s : Statistics) (ε : Mode →
     (β : ℝ) (i : Mode) (h : s = .boson → β * ε i ≠ 0) :
     Complex.exp ((β * ε i : ℝ) : ℂ) * (thermalOccupation s ε β i : ℂ) =
       1 + (s.zetaInt : ℂ) * (thermalOccupation s ε β i : ℂ) := by
-  have hne := (FieldLabel.kmsFactor_ne_zetaInt_iff s ε β (.annihilation i)).mpr
-    (by simpa only [FieldLabel.energyShift, mul_neg, neg_ne_zero] using h)
+  have hne := (LadderLabel.kmsFactor_ne_zetaInt_iff s ε β (.annihilation i)).mpr
+    (by simpa only [LadderLabel.energyShift, mul_neg, neg_ne_zero] using h)
   rw [← sub_eq_iff_eq_add, ← sub_mul]
-  simpa [FieldLabel.kmsFactor, FieldLabel.energyShift, thermalOccupation] using
+  simpa [LadderLabel.kmsFactor, LadderLabel.energyShift, thermalOccupation] using
     mul_inv_cancel₀ (sub_ne_zero.mpr hne)
 
-/-- KMS exchange gives the free pair kernel when the rotated field's denominator
+/-- KMS exchange gives the free pair kernel when the rotated operator's denominator
 is nonzero. This algebraic identity does not require a normalizable Gibbs state. -/
 theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
     {Mode : Type*} [DecidableEq Mode] (s : Statistics) (ε : Mode → ℝ)
-    (β : ℝ) (C D : FieldLabel Mode) (hne : C.kmsFactor ε β ≠ (s.zetaInt : ℂ)) :
+    (β : ℝ) (C D : LadderLabel Mode) (hne : C.kmsFactor ε β ≠ (s.zetaInt : ℂ)) :
     (C.kmsFactor ε β / (C.kmsFactor ε β - (s.zetaInt : ℂ))) *
-      FieldLabel.exchangeValue s C D = freeThermalPairValue s ε β C D := by
-  cases C <;> cases D <;> simp only [FieldLabel.exchangeValue, freeThermalPairValue, mul_zero]
+      LadderLabel.exchangeValue s C D = freeThermalPairValue s ε β C D := by
+  rw [div_mul_eq_mul_div, div_eq_iff (sub_ne_zero.mpr hne)]
+  cases C <;> cases D <;>
+    simp only [LadderLabel.exchangeValue, freeThermalPairValue, mul_zero, zero_mul]
   all_goals
     split
-    case isFalse => exact mul_zero _
+    case isFalse => simp only [mul_zero, zero_mul]
     subst_vars
-  · rename_i i
-    have h := (FieldLabel.kmsFactor_ne_zetaInt_iff s ε β (.annihilation i)).mp hne
-    simpa [FieldLabel.kmsFactor, FieldLabel.energyShift, div_eq_mul_inv, thermalOccupation] using
-      exp_mul_thermalOccupation s ε β i (by simpa [FieldLabel.energyShift] using h)
-  · rename_i i
-    simp only [FieldLabel.kmsFactor, FieldLabel.energyShift, mul_neg,
-      Complex.ofReal_neg, thermalOccupation, Complex.ofReal_inv, Complex.ofReal_sub,
-      Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_intCast]
-    have hq := Complex.exp_ne_zero ((β : ℂ) * (ε i : ℂ))
-    rw [Complex.exp_neg, ← mul_div_mul_right _ _ hq, sub_mul, inv_mul_cancel₀ hq,
-      one_div]
+    rename_i i
+    have h := exp_mul_thermalOccupation s ε β i (by
+      rw [LadderLabel.kmsFactor_ne_zetaInt_iff] at hne
+      simpa [LadderLabel.energyShift] using hne)
+    have hocc := h
+    rw [← sub_eq_iff_eq_add, ← sub_mul] at hocc
+  · simp only [LadderLabel.kmsFactor, LadderLabel.energyShift, mul_neg, neg_neg, mul_one]
+    rw [← h, mul_assoc, mul_comm (thermalOccupation s ε β i : ℂ), hocc, mul_one]
+  · let q := (LadderLabel.creation i).kmsFactor ε β
+    have hprod : q * Complex.exp ((β * ε i : ℝ) : ℂ) = 1 := by
+      rw [show q = Complex.exp (-((β * ε i : ℝ) : ℂ)) by
+        simp [q, LadderLabel.kmsFactor], ← Complex.exp_add, neg_add_cancel, Complex.exp_zero]
     have hζ : (s.zetaInt : ℂ) * s.zetaInt = 1 := by exact_mod_cast s.zeta_sq
-    rw [← mul_neg, ← inv_inv (-(s.zetaInt : ℂ)), ← mul_inv, inv_neg, inv_eq_of_mul_eq_one_right hζ,
-      mul_neg, sub_mul, one_mul, mul_right_comm _ _ (s.zetaInt : ℂ), hζ, one_mul, neg_sub]
+    have hscale : q * (-(s.zetaInt : ℂ)) *
+        (Complex.exp ((β * ε i : ℝ) : ℂ) - (s.zetaInt : ℂ)) = q - s.zetaInt := by
+      rw [mul_sub, mul_right_comm q _ (Complex.exp _), hprod, one_mul, mul_assoc,
+        neg_mul, hζ, mul_neg_one, sub_neg_eq_add, add_comm, sub_eq_add_neg]
+    change q * (-(s.zetaInt : ℂ)) = _ * (q - (s.zetaInt : ℂ))
+    rw [← hscale, mul_comm (thermalOccupation s ε β i : ℂ), mul_assoc (q * _), hocc, mul_one]
 
 end
 end SecondQuantization.Common

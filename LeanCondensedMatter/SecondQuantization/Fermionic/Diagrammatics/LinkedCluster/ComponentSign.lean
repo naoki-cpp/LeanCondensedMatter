@@ -48,28 +48,31 @@ theorem componentExternalOrderSign_eq_of_blockOrder
     (by norm_num [Common.Statistics.zetaInt_fermion])
     order₁ order₂ (fun B _ _ _ => Even.mul_right ⟨d.externalPairCount B, by omega⟩ _)
 
-/-- The external-order fermionic sign only involves connected components
-meeting the external sector. Pure-vacuum components may occur anywhere in
-the explicit block order but contribute no inversions. -/
+/-- Any family covering the external components suffices for the sign sum.
+Extra vacuum components contribute no inversions. -/
 theorem componentExternalOrderSign_eq_supportedParts
     {S : Finset (Fin N)}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
     (blockOrder :
       d.vertexGraph.componentPartition.parts ≃
-        Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
+        Fin (Fintype.card d.vertexGraph.componentPartition.parts))
+    (support : Finset d.vertexGraph.componentPartition.parts)
+    (hcover : ∀ e, (d.vertexGraph.connectedComponentMk (Sum.inl e)).toPart ∈ support) :
     componentExternalOrderSign d blockOrder =
       (Common.Statistics.fermion.zetaInt : ℂ) ^
-        (∑ BC ∈ (d.vertexGraph.markedComponentParts Sum.inl).offDiag,
+        (∑ BC ∈ support.offDiag,
           if blockOrder BC.1 < blockOrder BC.2 then
             d.componentExternalShuffle.blockInversionCount BC.1 BC.2 else 0) := by
   unfold componentExternalOrderSign
   congr 1
   apply d.componentExternalShuffle.orderedBlockInversionCount_eq_sum_offDiag
   intro B hB
-  have hVac : B.1.toLeft = ∅ :=
-    Finset.eq_empty_iff_forall_notMem.mpr fun e he =>
-      hB ((d.vertexGraph.mem_markedComponentParts Sum.inl B).2 ⟨e, Finset.mem_toLeft.mp he⟩)
-  simp [Combinatorics.VertexDiagram.EvenBlocks.externalPairCount, hVac]
+  refine (d.componentExternalShuffle.card_blockSlotSet B).symm.trans
+    (Finset.card_eq_zero.mpr (Finset.eq_empty_iff_forall_notMem.mpr ?_))
+  intro e he
+  have h : (d.vertexGraph.connectedComponentMk (Sum.inl e)).toPart = B :=
+    (d.componentExternalShuffle.mem_blockSlotSet B e).mp he
+  exact hB (h ▸ hcover e)
 
 /-- A diagram with all external insertions in one connected component has no
 external regrouping sign, even if additional pure-vacuum components remain.
@@ -80,14 +83,17 @@ theorem componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
     {S : Finset (Fin N)}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
     (anchor : Fin (2 * E))
-    (hconnected : d.vertexGraph.PairwiseReachable Sum.inl)
+    (hconnected : (Set.range (d.vertexGraph.connectedComponentMk ∘ Sum.inl)).Subsingleton)
     (blockOrder :
       d.vertexGraph.componentPartition.parts ≃
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
     componentExternalOrderSign d blockOrder = 1 := by
   classical
-  rw [componentExternalOrderSign_eq_supportedParts d blockOrder,
-    (d.vertexGraph.pairwiseReachable_iff_markedComponentParts_eq_singleton Sum.inl anchor).mp hconnected]
+  let A := (d.vertexGraph.connectedComponentMk (Sum.inl anchor)).toPart
+  have hcover (e) : (d.vertexGraph.connectedComponentMk (Sum.inl e)).toPart ∈ ({A} : Finset _) :=
+    Finset.mem_singleton.mpr (congrArg SimpleGraph.ConnectedComponent.toPart
+      (hconnected ⟨e, rfl⟩ ⟨anchor, rfl⟩))
+  rw [componentExternalOrderSign_eq_supportedParts d blockOrder {A} hcover]
   simp
 
 /-- For every vacuum-free physical Wick diagram, its source external-partition
@@ -107,7 +113,8 @@ theorem koszulSign_eq_componentExternalOrderSign_of_vacuumFree
       componentExternalOrderSign d blockOrder := by
   classical
   let π := d.vertexGraph.componentPartitionAlong Sum.inl
-  let e := d.vertexGraph.componentPartsEquivAlong Sum.inl hVac
+  let e : d.vertexGraph.componentPartition.parts ≃ π.parts :=
+    Finpartition.fiberPartsEquivAlong d.vertexGraph.connectedComponentMk Sum.inl (fun {_} _ => hVac _)
   let sourceOrder : π.parts ≃ Fin (Fintype.card π.parts) := Fintype.equivFin π.parts
   let hcard : Fintype.card d.vertexGraph.componentPartition.parts =
       Fintype.card π.parts := Fintype.card_congr e
@@ -126,10 +133,11 @@ theorem koszulSign_eq_componentExternalOrderSign_of_vacuumFree
     (fun _ _ => (Fin.castOrderIso hcard.symm).lt_iff_lt)
   have slots (B : d.vertexGraph.componentPartition.parts) :
       d.componentExternalShuffle.blockSlotSet B = (e B).1 := by
-    rw [show (e B).1 = B.1.toLeft from componentPartsEquivAlong_inl d.vertexGraph hVac B]
+    rw [show (e B).1 = B.1.toLeft from
+      Finpartition.fiberPartsEquivAlong_inl d.vertexGraph.connectedComponentMk (fun {_} _ => hVac _) B]
     ext x
     rw [d.componentExternalShuffle.mem_blockSlotSet, Finset.mem_toLeft, Subtype.ext_iff]
-    exact d.vertexGraph.componentBlock_eq_iff_mem B.2 _
+    exact d.vertexGraph.componentPartition.part_eq_iff_mem B.2
   intro B C hBC
   rw [d.componentExternalShuffle.blockInversionCount_eq_sum_blockSlotSet hBC,
     Finpartition.shuffleOfIncreasingOrder_blockInversionCount _ π (e B) (e C)

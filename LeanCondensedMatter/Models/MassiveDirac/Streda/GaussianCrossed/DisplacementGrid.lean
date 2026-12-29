@@ -58,7 +58,7 @@ of an actual massive-Dirac Born-Dyson Green entry tends to its existing
 polar inverse-Fourier block. This limit does not identify the Cartesian
 grid with a chosen torus grid or change the disorder or external regulator. -/
 theorem tendsto_massiveDiracGreenEntry_cutoffMomentumGrid
-    (side : SpectralSide) (v m μ η g hbar pMax : ℝ)
+    (side : SpectralSide) (v m μ η g hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax : ℝ)
     (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax)
     (r : Fin 2 → ℝ) (i j : Fin 2) :
     Tendsto (fun n : ℕ => (momentumMeasurePrefactor hbar : ℂ) *
@@ -198,7 +198,7 @@ The dimensionless coordinate `q` runs over the integer mesh in the disk of radiu
 `rMax/(2πℏ)`, so the physical displacement is `(2πℏ) q`. Integer offsets are lifted to this window and
 evaluated periodically; this is not a sum over all distinct torus displacements. -/
 def finiteSiteMixedCrossedDisplacementSum (d : GaussianCrossedDiagram) (Vx Vy : Matrix2)
-    (v m μ η g ℏ P rMax : ℝ) (M n : ℕ) : ℂ :=
+    (v m μ η g ℏ P rMax : ℝ) (_hℏ : 0 < ℏ) (M n : ℕ) : ℂ :=
   let c : ℝ := 2 * Real.pi * ℏ
   let a : ℝ := c / ((M + 1 : ℕ) : ℝ)
   let G (s : SpectralSide) (p : Fin 2 → ℝ) :=
@@ -215,7 +215,7 @@ private theorem inner_finiteSiteMixedCrossedDisplacementSum
     (M : ℕ) (hM : 2 * P < ((M + 1 : ℕ) : ℝ)) :
     let c : ℝ := 2 * Real.pi * ℏ
     let a : ℝ := c / ((M + 1 : ℕ) : ℝ)
-    Tendsto (finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax M) atTop
+    Tendsto (finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax hℏ M) atTop
       (𝓝 (((g ^ 2 : ℝ) : ℂ) * (a : ℂ)^2 * ∑' q : cutoffMomentumGrid (rMax/c) (M+1),
         mixedBornDysonTrace d Vx Vy v m μ η g ℏ P (c • q.val))) := by
   classical
@@ -259,7 +259,8 @@ private theorem inner_finiteSiteMixedCrossedDisplacementSum
 /-- Sequential torus-to-continuum limit of the mixed crossed traces at fixed nonzero
 broadening, fixed momentum cutoff and fixed physical displacement radius. The measured vertex
 is A X R, the source R Y A; the second limit refines displacement *after* the first momentum
-limit. Neither an unbounded-displacement nor a weak-disorder/DC limit is asserted. -/
+limit. Inner convergence holds for sufficiently fine outer grids.
+Neither an unbounded-displacement nor a weak-disorder/DC limit is asserted. -/
 theorem tendsto_finiteSiteMixedCrossedDisplacementSum_iterated
     (d : GaussianCrossedDiagram) (Vx Vy : Matrix2) (v m μ η g ℏ P rMax : ℝ)
     (hη : η ≠ 0) (hg : 0 ≤ g) (hℏ : 0 < ℏ) (hP : 0 ≤ P) (hr : 0 ≤ rMax) :
@@ -267,8 +268,10 @@ theorem tendsto_finiteSiteMixedCrossedDisplacementSum_iterated
     let T := gaussianCrossedTraceKernel d (G .retarded) (G .advanced)
       (fun axis => finiteCutoffContinuumBornDysonFourierVertex
         (if axis = 0 then .advanced else .retarded) (if axis = 0 then Vx else Vy) v m μ η g ℏ P)
-    Tendsto (fun M => limUnder atTop (finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax M))
-      atTop (𝓝 (((g ^ 2 : ℝ) : ℂ) * ∫ ρ in (0 : ℝ)..rMax, ∫ θ in (0 : ℝ)..(2 * Real.pi),
+    ∃ S : ℕ → ℂ, (∀ᶠ M in atTop,
+      Tendsto (finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax hℏ M)
+        atTop (𝓝 (S M))) ∧
+      Tendsto S atTop (𝓝 (((g ^ 2 : ℝ) : ℂ) * ∫ ρ in (0 : ℝ)..rMax, ∫ θ in (0 : ℝ)..(2 * Real.pi),
         (ρ : ℂ) * T (polarPoint2D ρ θ))) := by
   let c : ℝ := 2 * Real.pi * ℏ
   let T := mixedBornDysonTrace d Vx Vy v m μ η g ℏ P
@@ -276,11 +279,13 @@ theorem tendsto_finiteSiteMixedCrossedDisplacementSum_iterated
   have hT := continuous_mixedBornDysonTrace d Vx Vy v m μ η g ℏ P hη hg hP
   have h := ((tendsto_cutoffMomentumGrid_scaledPolarIntegral c rMax hc hr T hT).comp (Filter.tendsto_add_atTop_nat 1)).const_mul
     ((g ^ 2 : ℝ) : ℂ)
-  apply h.congr'
+  let S := fun M : ℕ => ((g ^ 2 : ℝ) : ℂ) * (((c : ℂ) / ((M + 1 : ℕ) : ℂ)) ^ 2 *
+    ∑' q : cutoffMomentumGrid (rMax / c) (M + 1), T (c • q.val))
+  refine ⟨S, ?_, h⟩
   filter_upwards [(tendsto_natCast_atTop_atTop (R := ℝ)).eventually_gt_atTop (2 * P)] with M hM
   have hNy : 2 * P < ((M + 1 : ℕ) : ℝ) := by push_cast; linarith
-  rw [(inner_finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax hη hg hℏ hP M hNy).limUnder_eq]
-  simp only [Function.comp_apply, Complex.ofReal_div, Complex.ofReal_natCast, mul_assoc, T, c]
+  simpa only [S, Complex.ofReal_div, Complex.ofReal_natCast, mul_assoc, T, c] using
+    inner_finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax hη hg hℏ hP M hNy
 
 end
 

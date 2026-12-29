@@ -1,7 +1,11 @@
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity
-import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import LeanCondensedMatter.Math.Analysis.PolarDisk
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
+import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Skew
+import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import LeanCondensedMatter.Transport.Keldysh
+import LeanCondensedMatter.Transport.Keldysh.Disk
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -17,37 +21,39 @@ Each channel then has a scalar denominator even when the full ladder has
 a conserved mode. The RR and AA terms stay in the source.
 -/
 
-namespace QuantumTheory.Models.MassiveDirac.Keldysh.OnodaField
+namespace QuantumTheory.Models.RashbaExchange.Keldysh.FieldResponse
 
 noncomputable section
 
+open InternalSpace (PauliMatrix PauliOperator)
+open MeasureTheory
+
+open QuantumTheory.Transport.Keldysh
 open QuantumTheory.Transport ContinuousLinearMap
 open Complex (I)
 
-local notation "Op" => (DiracHilbert →L[ℂ] DiracHilbert)
-
-variable (D : OnodaField) (j : Fin 2) (E : ℝ)
+variable (D : FieldResponse) (j : Fin 2) (E : ℝ)
 
 /-- Surface coefficient evaluated with a trial local vertex. -/
-def surface (U : Op) (x y : ℝ) : Op :=
-  surfaceGreen (D.response.green .retarded x y E) (D.response.green .advanced x y E)
-    (D.response.current j x y) U
+def surface (U : PauliOperator) (x y : ℝ) : PauliOperator :=
+  surfaceGreen (D.response.green .retarded (x, y) E) (D.response.green .advanced (x, y) E)
+    (D.response.current j (x, y)) U
 
 /-- RA part linear in the trial vertex. -/
-def pair (V : Op) (x y : ℝ) : Op :=
-  D.response.green .retarded x y E * V * D.response.green .advanced x y E
+def pair (V : PauliOperator) (x y : ℝ) : PauliOperator :=
+  D.response.green .retarded (x, y) E * V * D.response.green .advanced (x, y) E
 
 private theorem surface_eq (a b : ℂ) :
     D.surface j E (a • raising + b • lowering) = fun x y =>
       D.surface j E 0 x y + a • D.pair E raising x y + b • D.pair E lowering x y := by
   funext x y
-  simp only [surface, surfaceGreen, pair, mul_sub, sub_mul, mul_add, add_mul,
-    mul_zero, zero_mul, mul_smul_comm, smul_mul_assoc]
-  abel
+  unfold surface pair
+  rw [surfaceGreen_eq_zero_add]
+  simp only [mul_add, add_mul, mul_smul_comm, smul_mul_assoc, add_assoc]
 
 /-- The factor of density in the local impurity insertion is included here
 so the resonant radial integrals can have finite limits on dilution. -/
-def moment (f : ℝ → ℝ → Op) : Op :=
+def moment (f : ℝ → ℝ → PauliOperator) : PauliOperator :=
   (D.density : ℂ) • ((momentumMeasurePrefactor D.hbar : ℂ) • diskIntegral D.cutoff f)
 
 /-- The three integrals needed before solving the surface equation.
@@ -83,11 +89,11 @@ theorem CircularMoments.insertion_eq (h : D.CircularMoments j E b c k l)
 
 private theorem dressed_eq {w k : ℂ} (b : ℂ) (hw : 1 - w * k ≠ 0) :
     dressed w b k = w * (b + dressed w b k * k) := by
-  have h : dressed w b k * (1 - w * k) = w * b := div_mul_cancel₀ _ hw
+  have h := dressed_mul b hw
   linear_combination h
 
 /-- The two components of the local field at scattering weight w. -/
-def vertex (w b c k l : ℂ) : Op :=
+def vertex (w b c k l : ℂ) : PauliOperator :=
   dressed w b k • raising + dressed (star w) c l • lowering
 
 /-- A solution of the original momentum integral equation on the disk.
@@ -113,14 +119,14 @@ theorem CircularMoments.surfaceSelfEnergy_eq (h : D.CircularMoments j E b c k l)
   simp only [raising, lowering, ← map_smul, ← map_add] at he
   have hm := (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).injective he
   have ha : a = D.weight E * (b + a * k) := by
-    simpa using congrArg (fun M : Matrix2 => M 0 1) hm
+    simpa using congrArg (fun M : PauliMatrix => M 0 1) hm
   have hd : d = star (D.weight E) * (c + d * l) := by
-    simpa using congrArg (fun M : Matrix2 => M 1 0) hm
+    simpa using congrArg (fun M : PauliMatrix => M 1 0) hm
   have h₁ : a = dressed (D.weight E) b k := by
-    rw [dressed, eq_div_iff hk]
+    rw [dressed_of_ne_zero b hk, eq_div_iff hk]
     linear_combination ha
   have h₂ : d = dressed (star (D.weight E)) c l := by
-    rw [dressed, eq_div_iff hl]
+    rw [dressed_of_ne_zero c hl, eq_div_iff hl]
     linear_combination hd
   rw [hU, h₁, h₂, vertex]
 
@@ -138,11 +144,11 @@ theorem CircularMoments.solve_reverse (h : D.CircularMoments j E b c k l)
 variable (D) (i : Fin 2)
 
 /-- Measured surface trace, including the sign from the Fermi step. -/
-def measured (f : ℝ → ℝ → Op) (x y : ℝ) : ℂ :=
-  I * finiteDimensionalOperatorTrace (D.response.current i x y * f x y)
+def measured (f : ℝ → ℝ → PauliOperator) (x y : ℝ) : ℂ :=
+  I * finiteDimensionalOperatorTrace (D.response.current i (x, y) * f x y)
 
 /-- Normalized surface contribution for a matrix-valued integrand. -/
-def responseIntegral (f : ℝ → ℝ → Op) : ℂ :=
+def responseIntegral (f : ℝ → ℝ → PauliOperator) : ℂ :=
   diskConductivity D.hbar D.cutoff (D.measured i f)
 
 /-- The two scalar RA readouts give the entire vertex correction. -/
@@ -190,4 +196,4 @@ theorem responseIntegral_exchange
   ring
 
 end
-end QuantumTheory.Models.MassiveDirac.Keldysh.OnodaField
+end QuantumTheory.Models.RashbaExchange.Keldysh.FieldResponse

@@ -128,6 +128,28 @@ noncomputable def interbandPoleRegularFactor
   let a := (spectralParameter .advanced (gap + offsetBroadening.1) offsetBroadening.2)⁻¹
   r ^ 2 * forward - a ^ 2 * reverse
 
+/-- A uniform lower bound on the absolute gap controls the regular factor throughout
+the target window, for either sign of the width and arbitrary ordered current blocks. -/
+theorem norm_interbandPoleRegularFactor_le
+    {gap offset radius separation bound : ℝ} (width : ℝ) {forward reverse : ℂ}
+    (hgap : separation ≤ |gap|) (hradius : radius < separation)
+    (hoffset : |offset| ≤ radius) (hf : ‖forward‖ ≤ bound) (hr : ‖reverse‖ ≤ bound) :
+    ‖interbandPoleRegularFactor gap forward reverse (offset, width)‖ ≤
+      2 * (separation - radius)⁻¹ ^ 2 * bound := by
+  have hsep : separation - radius ≤ |gap + offset| :=
+    (sub_le_sub hgap (le_refl radius)).trans
+      (abs_gap_sub_radius_le_abs_gap_add_offset gap offset radius hoffset)
+  have hterm (side : SpectralSide) (z : ℂ) (hz : ‖z‖ ≤ bound) :
+      ‖(spectralParameter side (gap + offset) width)⁻¹ ^ 2 * z‖ ≤
+        (separation - radius)⁻¹ ^ 2 * bound := by
+    rw [norm_mul, norm_pow]
+    exact mul_le_mul (pow_le_pow_left₀ (norm_nonneg _)
+      (norm_inv_spectralParameter_le_inv side _ width _ (sub_pos.mpr hradius) hsep) 2)
+      hz (norm_nonneg _) (sq_nonneg _)
+  rw [mul_assoc, two_mul]
+  exact (norm_sub_le _ _).trans (add_le_add (hterm .retarded forward hf)
+    (hterm .advanced reverse hr))
+
 /-- The ordered Bastin pair at target-centered energy
 is the Lorentzian pole times the regular source factor. -/
 theorem scalarBastinBandPairContribution_targetCentered

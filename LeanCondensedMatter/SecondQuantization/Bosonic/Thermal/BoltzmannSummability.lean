@@ -1,4 +1,3 @@
-import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.PartitionFunction
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
@@ -6,14 +5,11 @@ import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 set_option linter.style.header false
 
 /-!
-# Grand-canonical summability and the bosonic partition trace
+# Grand-canonical summability for free bosons
 
 The free Gibbs sum converges exactly when the one-particle weights are summable and
 every mode has strictly positive scaled energy. The grand-canonical criterion uses
 energies shifted by the chemical potential.
-
-The algebraic trace agrees with the shared grand partition sum even as a totalized
-expression. A completed-space heat trace requires separate analytic hypotheses.
 -/
 
 namespace SecondQuantization
@@ -24,17 +20,6 @@ open QuantumTheory
 noncomputable section
 
 variable {Mode : Type*}
-
-/-- The algebraic grand-canonical diagonal trace agrees with the shared
-real grand partition function, for arbitrary mode types and chemical potential.
-This coordinate identity does not claim convergence. -/
-theorem grandCanonicalAlgebraicPartition_eq_coe_grandCanonicalPartitionFunction
-    (ε : Mode → ℝ) (β μ : ℝ) :
-    grandCanonicalAlgebraicPartition ε β μ =
-      (Common.grandCanonicalPartitionFunction
-        (Config := Occupation Mode) ε β μ : ℂ) := by
-  rw [grandCanonicalAlgebraicPartition_eq_tsum, Common.grandCanonicalPartitionFunction_eq_shifted]
-  rfl
 
 /-- Grand-canonical convergence includes the one-particle summability condition;
 positive gaps alone do not suffice for an infinite mode set. -/

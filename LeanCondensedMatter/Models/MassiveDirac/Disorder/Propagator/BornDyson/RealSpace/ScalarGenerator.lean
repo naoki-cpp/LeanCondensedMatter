@@ -34,7 +34,7 @@ momentum measure. This is the scalar generator of the radial Dirac Green
 matrix, not the coefficient of the identity matrix itself. -/
 noncomputable def finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ) : ℂ :=
   (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
     ∫ p in (0 : ℝ)..pMax,
       (p : ℂ) *
@@ -72,7 +72,7 @@ theorem finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub
 regulated scalar Green Fourier integral; the resulting channel is K₁. -/
 theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     HasDerivAt
@@ -103,7 +103,7 @@ Green generator contains both the K0 and K2 Fourier harmonics. This
 derivative is taken before removing cutoff or broadening. -/
 theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt_deriv
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     HasDerivAt
@@ -142,9 +142,9 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessia
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     (hbar : ℂ) ^ 2 *
       ((radius : ℂ) *
-          deriv (deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+          deriv (deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hhbar⟩)
             side v m probeEnergy broadening disorderStrength hbar pMax r)) radius -
-        deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+        deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hhbar⟩)
           side v m probeEnergy broadening disorderStrength hbar pMax r) radius) =
       -(radius : ℂ) * (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
@@ -174,7 +174,7 @@ integral. Both the identity and the hypotheses are independent of the
 Pauli channel that supplies `kernel`. -/
 private theorem finiteCutoffContinuumBornDyson_radialKernel_eq_scaledGenerator
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ)
     (coeff : ℂ) (kernel : ℝ → ℂ)
     (hkernel : ∀ p : ℝ, kernel p =
       coeff *
@@ -195,7 +195,7 @@ private theorem finiteCutoffContinuumBornDyson_radialKernel_eq_scaledGenerator
 times the common radial scalar generator. -/
 theorem finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_generator
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient
@@ -218,7 +218,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_generator
 same scalar radial Fourier generator. -/
 theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_z_eq_generator
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient .z
@@ -249,11 +249,12 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_eq_deriv_gen
     (hhbar : hbar ≠ 0)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
-    finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient .x
+    finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient (_hbar_ne := ⟨hhbar⟩) .x
         side v m probeEnergy broadening disorderStrength hbar pMax radius =
       (-Complex.I * (((hbar * v : ℝ) : ℂ))) *
-        deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+        deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hhbar⟩)
           side v m probeEnergy broadening disorderStrength hbar pMax r) radius := by
+  letI : NeZero hbar := ⟨hhbar⟩
   let d : ℝ → ℂ := fun p =>
     ((p : ℂ) *
       (finiteCutoffContinuumBornDysonDenominator
@@ -302,22 +303,23 @@ theorem finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenera
     (hhbar : hbar ≠ 0)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
-    finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
+    finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix (_hbar_ne := ⟨hhbar⟩)
         side v m probeEnergy broadening disorderStrength hbar pMax radius =
       (finiteCutoffContinuumBornEffectiveEnergy
           side v m probeEnergy broadening disorderStrength hbar pMax *
-        finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+        finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hhbar⟩)
           side v m probeEnergy broadening disorderStrength hbar pMax radius) •
         (1 : Matrix2) +
       ((-Complex.I * (((hbar * v : ℝ) : ℂ))) *
-        deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+        deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hhbar⟩)
           side v m probeEnergy broadening disorderStrength hbar pMax r) radius) •
         InternalSpace.pauliX +
       (finiteCutoffContinuumBornEffectiveMass
           side v m probeEnergy broadening disorderStrength hbar pMax *
-        finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+        finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hhbar⟩)
           side v m probeEnergy broadening disorderStrength hbar pMax radius) •
         InternalSpace.pauliZ := by
+  letI : NeZero hbar := ⟨hhbar⟩
   let G : Matrix2 := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
     side v m probeEnergy broadening disorderStrength hbar pMax radius
   have hs := finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_generator

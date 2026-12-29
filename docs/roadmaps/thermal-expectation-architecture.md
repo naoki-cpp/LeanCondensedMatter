@@ -78,7 +78,7 @@ completed fermionic states supply this stronger hypothesis separately; the
 finite Gibbs theorem above only requires admissible subwords.
 
 For a field of energy shift `Δ` under the Gibbs generator `K`,
-`FieldLabel.kmsFactor` in `Common.Thermal.Occupation` gives `r = exp(−βΔ)`. The
+`LadderLabel.kmsFactor` in `Common.Thermal.Occupation` gives `r = exp(−βΔ)`. The
 scalar multiplier is `r/(r − ζ) = 1/(1 − ζ exp(βΔ))`. In
 `Common.normalizedTsumTrace_eq_peel_div` the rotated double series must be
 summable and the exchange denominator nonzero. No countability assumption is
@@ -86,7 +86,7 @@ needed. The formula uses the whole peel trace; its indexed expansion also
 requires linearity of the expectation on the deleted-word terms. Finite
 configurations supply that automatically.
 
-`Common.FieldLabel.kmsFactor_ne_zetaInt_iff` separates the denominator test
+`Common.LadderLabel.kmsFactor_ne_zetaInt_iff` separates the denominator test
 from normalization: `r ≠ ζ` always for fermions (`ζ = −1`), and exactly when
 `βΔ ≠ 0` for bosons (`ζ = 1`). For a single mode with `β(ε − μ) < 0`,
 the denominator is nonzero but the Bose sum diverges. In `Common.Thermal.Occupation`,
@@ -107,7 +107,11 @@ For linearly ordered modes put `ξᵢ = εᵢ − μ` and `fᵢ = 1/(exp(βξᵢ
 - **Arbitrary modes.** Under [occupation summability](completed-space-and-infinite-mode.md#thermal-boundary),
   `Fermionic.Thermal.Completed.BlochDeDominicis` derives the first-pair recurrence
   for bounded mode fields via CAR and KMS rotation. The occupation projection
-  has mean `fᵢ`.
+  has mean `fᵢ`. Expanding this bounded projection in the occupation basis gives
+  `hasSum_grandCanonicalGibbsProbability_occupation`. The scalar marginal
+  `∑_{n ∋ i} p(n) = fᵢ` needs no order on the modes. Its finite specialization
+  supplies the mean energy in the entropy calculation and the two band
+  occupations in the pointwise massive-Dirac Hall response.
   `CompletedThermalLadder.hasSum_weightedCanonicalGibbsExpectation_eq_sum_pairing`
   proves that the probability-weighted canonical-sector series converges to the
   Wick sum using grand-canonical contractions. It does not assert convergence of
@@ -129,7 +133,7 @@ For two odd fields `ζ = −1`; the Green function includes an overall minus sig
 so `G₀ᴴ,ᵢᵢ(τ,τ) = fᵢ − 1/2`. As the annihilator time increases through the fixed
 creator time, the diagonal value jumps from `fᵢ` to `fᵢ − 1`; the right-minus-left
 jump is `−δᵢⱼ` (`grandCanonicalFreeGreenFunction_equalTime_jump`).
-Two [even bilinears](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/ExternalField.lean)
+Two [even bilinears](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/OperatorInsertion.lean)
 use the positive sign. The [mixed Dyson product](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean)
 instead keeps tied external fields in slot order. With no interaction vertices,
 `mixedTimeOrderedVertexComp_zero` gives the stable two-field product, whose Green value
@@ -165,7 +169,7 @@ the submodule of summable numerators. Products and integrals need their own
 witnesses. The [completed heat trace](completed-space-and-infinite-mode.md#completed-bosonic-free-thermal-representation)
 has separate trace-class hypotheses.
 
-`Bosonic.Thermal.FreeThermalField` realizes common field labels as ordered
+`Bosonic.Thermal.LadderProducts` realizes common field labels as ordered
 algebraic ladder products. The diagonal coefficient in
 `diagonalCoeff_evolve_annihilate_comp_create` vanishes for distinct modes,
 even at equal energies, without any Gibbs assumption.
@@ -175,15 +179,14 @@ factors even lists under [free partition summability](completed-space-and-infini
 For nonempty modes, summable one-particle weights force the positive scaled gaps
 to attain a positive minimum. Lowering them by half this minimum preserves
 summability and absorbs [every fixed power of particle number](../../LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/OccupationMoments.lean).
-Thus `FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain` covers
+Thus `orderedProduct_mem_grandCanonicalGibbsDomain` covers
 each finite ladder word, not arbitrary unbounded observables.
 
 ## Ensemble-parameter dependencies
 
-Given the ladder evolution laws for every dispersion,
-`Common.interactionPicture_numberConservingVertex_sub_chemicalPotential`
-applies to a normal-ordered monomial with `k` creations and `k`
-annihilations: the uniform shifts cancel. The [external-field series](linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants)
+`Common.NumberConservingVertexLabel.totalEnergyShift_const`
+shows that a constant dispersion gives zero total energy shift for a vertex
+with `k` creations and `k` annihilations. The [external-field series](linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants)
 uses `k = 2`; its external fields retain their chemical-potential factors.
 Setting `μ = 0` does not project onto a fixed particle number.
 

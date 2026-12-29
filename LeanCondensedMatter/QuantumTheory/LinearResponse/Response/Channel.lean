@@ -20,7 +20,7 @@ The associated scalar response is the causal retarded convolution plus the expli
 No transport, current-density, conductivity, Kubo–Bastin, or Středa semantics are imposed here.
 Those remain downstream specializations.
 
-Channel evaluation takes a one-parameter unitary group and an explicit `hbar`, rather than a
+Channel evaluation takes a one-parameter unitary group and a nonzero `hbar`, rather than a
 bounded Hamiltonian. The contact expectation only uses the group. This evaluation does not itself
 derive a perturbative response or assert integrability; those hypotheses remain with the callers.
 -/
@@ -61,7 +61,7 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 /-- Response of the Heisenberg derivative of a fixed displacement under the
 affine Hamiltonian perturbation `h - A B`. The source-profile factor is
 included in the contact at observation time; use one for frequency response. -/
-noncomputable def ofDisplacement (hbar : ℝ) (h D B : H →L[ℂ] H)
+noncomputable def ofDisplacement (hbar : ℝ) [NeZero hbar] (h D B : H →L[ℂ] H)
     (sourceValue : ℝ) : ResponseChannel H where
   measured := ConservationLaw.heisenbergDerivation hbar h D
   source := B
@@ -70,7 +70,8 @@ noncomputable def ofDisplacement (hbar : ℝ) (h D B : H →L[ℂ] H)
 /-- Retarded kernel associated with the measured/source pair of a response channel. -/
 noncomputable def retardedKernel
     (channel : ResponseChannel H)
-    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
+    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (t s : ℝ) : ℂ :=
   retardedSusceptibility U hbar expectation channel.measured channel.source t s
 
@@ -87,7 +88,8 @@ The first term is the ordinary retarded Kubo response and the second is the expl
 variation/contact contribution. The profile is not applied again to the supplied variation. -/
 noncomputable def causalResponse
     (channel : ResponseChannel H)
-    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
+    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (f : ℝ → ℝ) (t : ℝ) : ℂ :=
   (∫ s in (0 : ℝ)..t, (f s : ℂ) * channel.retardedKernel U hbar expectation t s) +
     channel.contactExpectation U expectation t
@@ -101,7 +103,8 @@ theorem fixed_contactExpectation
 
 /-- A fixed-observable channel reduces to the ordinary causal retarded convolution. -/
 theorem fixed_causalResponse_eq
-    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
+    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (measured source : H →L[ℂ] H) (f : ℝ → ℝ) (t : ℝ) :
     (fixed measured source).causalResponse U hbar expectation f t =
       ∫ s in (0 : ℝ)..t,

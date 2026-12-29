@@ -24,7 +24,7 @@ noncomputable section
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
+variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
 
 /-- The exponentially damped complex phase is integrable on every right half-line when `η > 0`. -/
 theorem integrableOn_adiabaticFrequencyPhase_Ioi

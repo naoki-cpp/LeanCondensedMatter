@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridResponse
 import LeanCondensedMatter.Models.MassiveDirac.ManyBody.PointwiseHall
 import Mathlib.Order.Prod.Lex.Basic
@@ -13,7 +14,7 @@ open scoped BigOperators
 
 noncomputable section
 
-variable {Grid : Type*} [Fintype Grid] [LinearOrder Grid]
+variable {Grid : Type*} [Fintype Grid]
 
 local notation "Spinor" => EuclideanSpace ℂ (Fin 2 × Grid)
 local notation "Mode" => Grid ×ₗ Fin 2
@@ -35,9 +36,20 @@ private def gridSpinorEquiv : PiLp 2 (fun _ : Grid => DiracHilbert) ≃ₗᵢ[�
     (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
       ((Equiv.sigmaEquivProd Grid (Fin 2)).trans (Equiv.prodComm Grid (Fin 2))))
 
-omit [LinearOrder Grid] in
-private theorem gridSpinorEquiv_apply (x : PiLp 2 (fun _ : Grid => DiracHilbert))
-    (j : Fin 2) (l : Grid) : gridSpinorEquiv x (j, l) = x l j := rfl
+open scoped Classical in
+/-- In the direct sum of cell spaces, a momentum-diagonal operator acts cellwise. -/
+private theorem gridBlock_apply (M : Grid → Matrix (Fin 2) (Fin 2) ℂ) (x : Spinor) (k : Grid) :
+    gridSpinorEquiv.symm (Matrix.toEuclideanCLM (n := Fin 2 × Grid) (𝕜 := ℂ)
+      (Matrix.blockDiagonal M) x) k =
+      Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ) (M k) (gridSpinorEquiv.symm x k) := by
+  apply PiLp.ext
+  intro i
+  change (Matrix.mulVec (Matrix.blockDiagonal M) (x : Fin 2 × Grid → ℂ)) (i, k) =
+    ∑ j, M k i j * x (j, k)
+  simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.blockDiagonal_apply,
+    ite_mul, zero_mul, Fintype.sum_ite_eq]
+
+variable [LinearOrder Grid]
 
 private def gridCellBasis (v m : ℝ) (px py : Grid → ℝ)
     (hE : ∀ k, energy v m (px k) (py k) ≠ 0) :
@@ -45,57 +57,13 @@ private def gridCellBasis (v m : ℝ) (px py : Grid → ℝ)
   ((Pi.orthonormalBasis (fun k => cellBasis v m (px k) (py k) (hE k))).map
     gridSpinorEquiv).reindex ((Equiv.sigmaEquivProd Grid (Fin 2)).trans toLex)
 
-private theorem gridCellBasis_apply_coord (v m : ℝ) (px py : Grid → ℝ)
-    (hE : ∀ k, energy v m (px k) (py k) ≠ 0)
-    (k l : Grid) (i j : Fin 2) :
-    gridCellBasis v m px py hE (toLex (k, i)) (j, l) =
-      if l = k then cellBasis v m (px k) (py k) (hE k) i j else 0 := by
-  classical
-  rw [gridCellBasis, OrthonormalBasis.reindex_apply, OrthonormalBasis.map_apply]
-  have hk : ((Equiv.sigmaEquivProd Grid (Fin 2)).trans toLex).symm (toLex (k, i)) =
-      ⟨k, i⟩ := rfl
-  rw [hk, gridSpinorEquiv_apply, Pi.orthonormalBasis_apply]
-  by_cases h : l = k
-  · subst l
-    rw [PiLp.single_eq_same, ite_eq_left rfl]
-  · rw [PiLp.single_eq_of_ne 2 h, ite_eq_right h]
-    rfl
-
-private def gridBlockOperator (M : Grid → Matrix (Fin 2) (Fin 2) ℂ) : Spinor →L[ℂ] Spinor := by
-  letI : DecidableEq Grid := fun a b => Classical.propDecidable (a = b)
-  exact Matrix.toEuclideanCLM (n := Fin 2 × Grid) (𝕜 := ℂ) (Matrix.blockDiagonal M)
-
-private theorem blockDiagonal_mulVec_gridCellBasis (M : Grid → Matrix (Fin 2) (Fin 2) ℂ)
-    (v m : ℝ) (px py : Grid → ℝ) (hE : ∀ k, energy v m (px k) (py k) ≠ 0)
-    (k l : Grid) (i j : Fin 2) :
-    (gridBlockOperator M (gridCellBasis v m px py hE (toLex (k, i)))) (j, l) =
-      if l = k then
-        (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ) (M k) (cellBasis v m (px k) (py k) (hE k) i)) j
-      else 0 := by
-  letI : DecidableEq Grid := fun a b => Classical.propDecidable (a = b)
-  change (Matrix.mulVec (Matrix.blockDiagonal M)
-    (gridCellBasis v m px py hE (toLex (k, i)) : Fin 2 × Grid → ℂ)) (j, l) = _
-  simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.blockDiagonal_apply]
-  by_cases h : l = k
-  · subst l
-    rw [ite_eq_left rfl]
-    change _ = ∑ u, M k j u * cellBasis v m (px k) (py k) (hE k) i u
-    apply Finset.sum_congr rfl
-    intro u _
-    rw [Finset.sum_eq_single k]
-    · simp [gridCellBasis_apply_coord]
-    · intro b _ hb
-      simp [hb, gridCellBasis_apply_coord]
-    · simp
-  · rw [ite_eq_right h]
-    apply Finset.sum_eq_zero
-    intro s _
-    apply Finset.sum_eq_zero
-    intro q _
-    rw [gridCellBasis_apply_coord]
-    split_ifs with h1 h2
-    · exact (h (h1.trans h2)).elim
-    all_goals simp
+private theorem gridCellBasis_cell (v m : ℝ) (px py : Grid → ℝ)
+    (hE : ∀ k, energy v m (px k) (py k) ≠ 0) (k l : Grid) (i : Fin 2) :
+    gridSpinorEquiv.symm (gridCellBasis v m px py hE (toLex (k, i))) l =
+      if l = k then cellBasis v m (px k) (py k) (hE k) i else 0 := by
+  rw [gridCellBasis, OrthonormalBasis.reindex_apply, OrthonormalBasis.map_apply,
+    LinearIsometryEquiv.symm_apply_apply, Pi.orthonormalBasis_apply]
+  exact PiLp.single_apply 2 DiracHilbert k (cellBasis v m (px k) (py k) (hE k) i) l
 
 private def gridCellEnergy (v m : ℝ) (px py : Grid → ℝ) (a : Mode) : ℝ :=
   bandEnergy (cellBand (ofLex a).2) v m (px (ofLex a).1) (py (ofLex a).1)
@@ -105,34 +73,16 @@ private theorem gridCellBasis_eigen (v m : ℝ) (px py : Grid → ℝ)
     finiteGridHamiltonian px py v m 0 (gridCellBasis v m px py hE a) =
       (gridCellEnergy v m px py a : ℂ) • gridCellBasis v m px py hE a := by
   obtain ⟨k, i, rfl⟩ := show ∃ k i, a = toLex (k, i) from ⟨(ofLex a).1, (ofLex a).2, rfl⟩
-  classical
+  apply (gridSpinorEquiv (Grid := Grid)).symm.injective
+  rw [finiteGridHamiltonian, add_zero, map_smul]
   apply PiLp.ext
-  rintro ⟨j, l⟩
-  have hcoord :
-      (finiteGridHamiltonian px py v m 0 (gridCellBasis v m px py hE (toLex (k, i)))) (j, l) =
-        if l = k then
-          (hamiltonianOperator v m (px k) (py k) (cellBasis v m (px k) (py k) (hE k) i)) j
-        else 0 := by
-    rw [finiteGridHamiltonian, add_zero]
-    have hblock := blockDiagonal_mulVec_gridCellBasis (fun q => hamiltonian v m (px q) (py q))
-      v m px py hE k l i j
-    by_cases h : l = k
-    · simpa [gridBlockOperator, hamiltonianOperator, h] using hblock
-    · simpa [gridBlockOperator, h] using hblock
-  rw [hcoord]
-  change _ = (gridCellEnergy v m px py (toLex (k, i)) : ℂ) *
-    gridCellBasis v m px py hE (toLex (k, i)) (j, l)
-  rw [gridCellBasis_apply_coord]
-  have he := (pointwiseEigenbasisData v m (px k) (py k) (hE k)).hamiltonian_eigenvector
-    (cellBand i)
-  change hamiltonianOperator v m (px k) (py k)
-      ((pointwiseEigenbasisData v m (px k) (py k) (hE k)).eigenbasis (cellBand i)) =
-    (bandEnergy (cellBand i) v m (px k) (py k) : ℂ) •
-      (pointwiseEigenbasisData v m (px k) (py k) (hE k)).eigenbasis (cellBand i) at he
-  split_ifs
-  · simpa [cellBasis, OrthonormalBasis.reindex_apply, gridCellEnergy, cellBandEquiv] using
-      congrArg (fun x : DiracHilbert => x j) he
-  · simp
+  intro l
+  rw [gridBlock_apply, PiLp.smul_apply, gridCellBasis_cell]
+  by_cases h : l = k
+  · subst l
+    rw [ite_eq_left rfl, cellBasis, OrthonormalBasis.reindex_apply]
+    exact (pointwiseEigenbasisData v m (px k) (py k) (hE k)).hamiltonian_eigenvector (cellBand i)
+  · rw [ite_eq_right h, map_zero, smul_zero]
 
 private theorem gridCellCurrent_matrix (v m : ℝ) (px py : Grid → ℝ)
     (hE : ∀ k, energy v m (px k) (py k) ≠ 0) (direction : Fin 2) (e : ℝ)
@@ -143,81 +93,51 @@ private theorem gridCellCurrent_matrix (v m : ℝ) (px py : Grid → ℝ)
         inner ℂ (cellBasis v m (px k) (py k) (hE k) i)
           (currentOperator direction e v (cellBasis v m (px k) (py k) (hE k) j))
       else 0 := by
-  classical
-  rw [PiLp.inner_apply, Fintype.sum_prod_type]
-  have hcurr (k b : Grid) (i q : Fin 2) :
-      (finiteGridCurrent direction e v (gridCellBasis v m px py hE (toLex (k, i)))) (q, b) =
-        if b = k then
-          (currentOperator direction e v (cellBasis v m (px k) (py k) (hE k) i)) q
-        else 0 := by
-    have hblock := blockDiagonal_mulVec_gridCellBasis
-      (fun _ => current direction e v) v m px py hE k b i q
-    by_cases h : b = k
-    · simpa [gridBlockOperator, finiteGridCurrent, currentOperator, h] using hblock
-    · simpa [gridBlockOperator, finiteGridCurrent, h] using hblock
-  simp only [gridCellBasis_apply_coord, hcurr]
+  have hproj (x : Spinor) :
+      inner ℂ (gridCellBasis v m px py hE (toLex (k, i))) x =
+        inner ℂ (cellBasis v m (px k) (py k) (hE k) i) (gridSpinorEquiv.symm x k) := by
+    rw [← OrthonormalBasis.repr_apply_apply, gridCellBasis, OrthonormalBasis.repr_reindex]
+    exact (cellBasis v m (px k) (py k) (hE k)).repr_apply_apply (gridSpinorEquiv.symm x k) i
+  rw [hproj, finiteGridCurrent, gridBlock_apply, gridCellBasis_cell]
   by_cases h : l = k
   · subst l
-    rw [ite_eq_left rfl, PiLp.inner_apply]
-    apply Finset.sum_congr rfl
-    intro q _
-    rw [Finset.sum_eq_single k]
-    · simp
-    · intro b _ hb
-      simp [hb]
-    · simp
-  · rw [ite_eq_right h]
-    refine Finset.sum_eq_zero fun q _ => Finset.sum_eq_zero fun b _ => ?_
-    by_cases hb : b = k
-    · simp [hb, Ne.symm h]
-    · simp [hb]
+    simp only [ite_true, currentOperator]
+  · rw [ite_eq_right h, ite_eq_right (Ne.symm h), map_zero, inner_zero_right]
 
 private theorem gridCellLehmann (v m : ℝ) (px py : Grid → ℝ)
     (hE : ∀ k, energy v m (px k) (py k) ≠ 0) (measured source : Fin 2)
-    (e β μ hbar ω η : ℝ) :
-    finiteLehmannTableResponse hbar ω η
+    (e β μ hbar ω η : ℝ) (_hhbar : hbar ≠ 0) :
+    finiteLehmannTableResponse hbar (hscale := ⟨_hhbar⟩) ω η
       (finiteGridConductivityTable (gridCellBasis v m px py hE) (gridCellEnergy v m px py)
         measured source e v β μ 0).lehmann =
-      ∑ k, finiteLehmannTableResponse hbar ω η
+      ∑ k, finiteLehmannTableResponse hbar (hscale := ⟨_hhbar⟩) ω η
         (pointwiseThermalLehmannTable measured source β μ e v m (px k) (py k) (hE k)) := by
   classical
+  letI : NeZero hbar := ⟨_hhbar⟩
   let T := (finiteGridConductivityTable (gridCellBasis v m px py hE) (gridCellEnergy v m px py)
     measured source e v β μ 0).lehmann
   let f : Mode → Mode → ℂ := fun a b =>
     (finiteLehmannTableTransitionData hbar T (a, b)).frequencyTerm ω η
-  have hmode (g : Mode → ℂ) : (∑ a, g a) = ∑ k, ∑ i, g (toLex (k, i)) := by
-    calc
-      _ = ∑ a : Grid × Fin 2, g (toLex a) := ((toLex : (Grid × Fin 2) ≃ Mode).sum_comp g).symm
-      _ = _ := Fintype.sum_prod_type (fun a : Grid × Fin 2 => g (toLex a))
-  unfold finiteLehmannTableResponse
-  simp only [Fintype.sum_prod_type]
-  change (∑ a, ∑ b, f a b) = _
-  rw [hmode (fun a => ∑ b, f a b)]
-  apply Finset.sum_congr rfl
-  intro k _
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [hmode (f (toLex (k, i))), Finset.sum_eq_single k]
-  · apply Finset.sum_congr rfl
-    intro j _
-    simp [f, T, finiteLehmannTableTransitionData, finiteGridConductivityTable, gridCellEnergy,
-      gridCellCurrent_matrix, pointwiseThermalLehmannTable, pointwiseFockCurrentMatrix,
-      cellBasis, OrthonormalBasis.reindex_apply, cellBandEquiv, cellBand,
-      SecondQuantization.Common.thermalOccupation]; rfl
-  · intro l _ hl
-    apply Finset.sum_eq_zero
-    intro j _
-    simp [f, T, finiteLehmannTableTransitionData, orderedLehmannTransitionData, orderedLehmannTransitionWeight,
-      finiteGridConductivityTable, gridCellCurrent_matrix, hl, Ne.symm hl,
-      LehmannTransitionData.frequencyTerm, lehmannTerm]
-  · simp
+  refine (Fintype.sum_prod_eq_sum_diagonal_blocks (toLex : (Grid × Fin 2) ≃ Mode) f ?_).trans ?_
+  · intro k l hl i j
+    simp [f, T, finiteLehmannTableTransitionData, orderedLehmannTransitionData,
+      orderedLehmannTransitionWeight, finiteGridConductivityTable, gridCellCurrent_matrix,
+      hl, Ne.symm hl, LehmannTransitionData.frequencyTerm, lehmannTerm]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [finiteLehmannTableResponse, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  simp [f, T, finiteLehmannTableTransitionData, finiteGridConductivityTable, gridCellEnergy,
+    gridCellCurrent_matrix, pointwiseThermalLehmannTable, pointwiseFockCurrentMatrix,
+    cellBasis, OrthonormalBasis.reindex_apply, cellBandEquiv, cellBand,
+    SecondQuantization.Common.thermalOccupation]
+  rfl
 
-/-- The antisymmetric clean Fock response of the physical finite grid. A
-linear, spatially uniform vector potential applied to the clean Dirac
+/-- The antisymmetric clean Fock response of the physical finite grid at positive
+switching rate. A linear, spatially uniform vector potential applied to the clean Dirac
 Hamiltonian has zero explicit second-derivative contact. -/
 def finiteGridCleanFockHall (vol : PositiveVolume) (px py : Grid → ℝ)
     (e v m β μ : ℝ) (hE : ∀ k, energy v m (px k) (py k) ≠ 0)
-    (hbar : ℝ) (hhbar : 0 < hbar) (η : ℝ) : ℂ :=
+    (hbar : ℝ) (hhbar : 0 < hbar) (η : ℝ) (_hη : 0 < η) : ℂ :=
   let b := gridCellBasis v m px py hE
   let ε := gridCellEnergy v m px py
   (finiteGridFockConductivity vol b ε px py e v m β μ 0 0 (IsSelfAdjoint.zero (Spinor →L[ℂ] Spinor)) 0 1 hbar hhbar 0 η -
@@ -229,8 +149,8 @@ volume applied exactly once. The finite grid is held fixed. -/
 theorem finiteGridCleanFockHall_eq_sum (vol : PositiveVolume) (px py : Grid → ℝ)
     (e v m β μ : ℝ) (hE : ∀ k, energy v m (px k) (py k) ≠ 0)
     (hbar : ℝ) (hhbar : 0 < hbar) (η : ℝ) (hη : 0 < η) :
-    finiteGridCleanFockHall vol px py e v m β μ hE hbar hhbar η =
-      (∑ k, pointwiseGrandCanonicalFockHallResponse β μ e v m (px k) (py k) hbar hhbar η
+    finiteGridCleanFockHall vol px py e v m β μ hE hbar hhbar η hη =
+      (∑ k, pointwiseGrandCanonicalFockHallResponse β μ e v m (px k) (py k) hbar hhbar η hη
         (hE k)) / (vol.volume : ℂ) := by
   classical
   unfold finiteGridCleanFockHall
@@ -243,7 +163,7 @@ theorem finiteGridCleanFockHall_eq_sum (vol : PositiveVolume) (px py : Grid → 
       (gridCellEnergy v m px py) d s e v β μ 0).contact = 0 := by
     simp [finiteGridConductivityTable]
   simp only [finiteConductivityTableValue, finiteVolumeConductivityFromVectorPotential,
-    gridCellLehmann, hc, add_zero]
+    gridCellLehmann v m px py hE _ _ e β μ hbar 0 η hhbar.ne', hc, add_zero]
   simp_rw [pointwiseGrandCanonicalFockHallResponse_eq_lehmann β μ e v m _ _ hbar hhbar η hη]
   rw [← Finset.sum_div, Finset.sum_sub_distrib]
   simp only [finiteVolumeConductivityNormalization, adiabaticElectricFieldFactor,
@@ -256,8 +176,9 @@ This does not send grid spacing to zero or infer a continuum Hall response. -/
 theorem tendsto_finiteGridCleanFockHall_re (vol : PositiveVolume) (px py : Grid → ℝ)
     (e v m β μ : ℝ) (hE : ∀ k, energy v m (px k) (py k) ≠ 0)
     (hbar : ℝ) (hhbar : 0 < hbar) :
-    Tendsto (fun η => (finiteGridCleanFockHall vol px py e v m β μ hE hbar hhbar η).re)
-      (nhdsWithin 0 (Set.Ioi 0))
+    Tendsto (fun η : Set.Ioi (0 : ℝ) =>
+      (finiteGridCleanFockHall vol px py e v m β μ hE hbar hhbar η.1 η.2).re)
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds ((∑ k, hbar * ∑ band : TwoBand,
         (Real.exp (β * (bandEnergy band v m (px k) (py k) - μ)) + 1)⁻¹ *
           (-(e ^ 2 * berryCurvature band v m (px k) (py k)))) / vol.volume)) := by
@@ -270,9 +191,9 @@ theorem tendsto_finiteGridCleanFockHall_re (vol : PositiveVolume) (px py : Grid 
         (Real.exp (β * (bandEnergy band v m (px k) (py k) - μ)) + 1)⁻¹ *
           cleanBandFockHallDensity band e v m (px k) (py k) (hE k) from by
             simp only [cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature]]
-  refine (h.div_const vol.volume).congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with η hη
-  rw [finiteGridCleanFockHall_eq_sum vol px py e v m β μ hE hbar hhbar η hη,
+  refine (h.div_const vol.volume).congr' (Eventually.of_forall fun η => ?_)
+  dsimp only
+  rw [finiteGridCleanFockHall_eq_sum vol px py e v m β μ hE hbar hhbar η.1 η.2,
     Complex.div_ofReal_re, Complex.re_sum]
 
 end

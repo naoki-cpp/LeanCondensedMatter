@@ -130,8 +130,9 @@ integral of the transported continuous-operator family. -/
 theorem continuousOperatorIntervalIntegral_eq
     (F : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (hF : ∀ m n : Config, Continuous (fun τ : ℝ => matrixCoeff (F τ) m n))
-    (a b : ℝ) :
-    finiteContinuousOperatorAlgEquiv (operatorIntervalIntegral F a b) =
+    (a b : ℝ) {S : Config → Finset Config}
+    (hS : ∀ t ∈ Set.uIcc a b, ∀ n, (F t (basisState n)).support ⊆ S n) :
+    finiteContinuousOperatorAlgEquiv (operatorIntervalIntegralOn S F a b) =
       ∫ τ in a..b, finiteContinuousOperatorAlgEquiv (F τ) := by
   apply finiteContinuousOperator_ext_basis
   intro n
@@ -141,7 +142,7 @@ theorem continuousOperatorIntervalIntegral_eq
       (ContinuousLinearMap.apply ℂ (FiniteAnalyticFock Config) (finiteAnalyticBasis n))
   have hInt := (continuous_finiteContinuousOperator F hF).intervalIntegrable
     (μ := MeasureTheory.volume) a b
-  rw [finiteContinuousOperator_basis_apply, matrixCoeff_operatorIntervalIntegral]
+  rw [finiteContinuousOperator_basis_apply, matrixCoeff_operatorIntervalIntegralOn hS]
   change (∫ τ in a..b, matrixCoeff (F τ) m n) =
     coeff (∫ τ in a..b, finiteContinuousOperatorAlgEquiv (F τ))
   rw [← coeff.intervalIntegral_comp_comm hInt]
@@ -255,16 +256,10 @@ theorem finiteContinuousOperator_dysonCoeff_eq_coeff (energy : Config → ℝ)
   | zero =>
       rw [dysonCoeff_zero, ← Module.End.one_eq_id, map_one, Dyson.coeff_zero]
   | succ n ih =>
-      have hrec : dysonCoeff energy V (n + 1) τ =
-          - operatorIntervalIntegral
-              (fun σ => interactionPicture energy V σ * dysonCoeff energy V n σ) 0 τ := by
-        apply matrixCoeff_ext
-        intro m n'
-        simp only [← matrixCoeffLinear_apply, map_neg]
-        simp only [matrixCoeffLinear_apply, matrixCoeff_operatorIntervalIntegral]
-        exact dysonCoeff_succ_basisState_apply energy V n τ m n'
-      rw [hrec, map_neg, continuousOperatorIntervalIntegral_eq _
-        (continuous_matrixCoeff_interactionPicture_mul_dysonCoeff energy V n), Dyson.coeff_succ]
+      rw [dysonCoeff, map_neg, continuousOperatorIntervalIntegral_eq _
+        (continuous_matrixCoeff_interactionPicture_mul_dysonCoeff energy V n) 0 τ
+        (S := Finsupp.reachableSupport V (n + 1))
+        (fun σ _ => support_interactionPicture_mul_dysonCoeff energy V n σ), Dyson.coeff_succ]
       simp only [map_mul, ih, continuousInteractionPicture]
 
 end

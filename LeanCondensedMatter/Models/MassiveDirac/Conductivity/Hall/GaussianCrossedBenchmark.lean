@@ -35,7 +35,8 @@ open scoped Interval
 
 /-- Adding the crossed target to the non-crossing conductivity yields Ado et al., Eq. (4). -/
 theorem nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark
-    (e hbar m probeEnergy : ℝ) :
+    (e hbar m probeEnergy : ℝ) (_hhbar : hbar ≠ 0)
+    (_hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0) :
     nonCrossingHallConductivity e hbar m probeEnergy +
         (4 * e ^ 2 / planckConstantFromReduced hbar) *
           (probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
@@ -48,7 +49,7 @@ theorem nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark
 
 /-- The full skew benchmark is the sum of the non-crossing skew and crossed X targets. -/
 theorem whiteNoiseSkewBenchmark_eq_nonCrossingSkew_add_crossedTarget
-    (e hbar m probeEnergy : ℝ) (hprobe : probeEnergy ≠ 0) :
+    (e hbar m probeEnergy : ℝ) (_hhbar : hbar ≠ 0) (hprobe : probeEnergy ≠ 0) :
     (e ^ 2 / planckConstantFromReduced hbar) *
         (m * (probeEnergy ^ 2 - m ^ 2) * (5 * probeEnergy ^ 2 + 3 * m ^ 2) /
           (2 * probeEnergy * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2)) =
@@ -79,7 +80,8 @@ theorem nonCrossingSkew_mul_whiteNoiseSkew_neg
   have hp : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hgap : 0 < probeEnergy ^ 2 - m ^ 2 := by nlinarith [sq_abs m, abs_nonneg m]
   dsimp only
-  rw [← whiteNoiseSkewBenchmark_eq_nonCrossingSkew_add_crossedTarget e hbar m probeEnergy hp.ne']
+  rw [← whiteNoiseSkewBenchmark_eq_nonCrossingSkew_add_crossedTarget
+    e hbar m probeEnergy hhbar.ne' hp.ne']
   unfold planckConstantFromReduced
   field_simp
   rw [mul_zero, neg_lt_zero]
@@ -101,8 +103,9 @@ theorem intrinsic_add_sideJump_add_skew_eq_whiteNoiseHallBenchmark
         (probeEnergy * m ^ 3 /
           (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) := by
   rw [whiteNoiseSkewBenchmark_eq_nonCrossingSkew_add_crossedTarget
-    e hbar m probeEnergy hprobe]
-  rw [← nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark]
+    e hbar m probeEnergy hhbar hprobe]
+  rw [← nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark e hbar m probeEnergy hhbar
+    (by positivity)]
   rw [nonCrossingHallConductivity_eq_ado_eq12_sum e hbar m probeEnergy hhbar hprobe]
   exact (add_assoc _ _ _).symm
 
@@ -111,10 +114,11 @@ theorem intrinsic_add_sideJump_add_skew_eq_whiteNoiseHallBenchmark
 Unlike a bare transcription of the displayed arXiv-v3 Eq. (18), the
 reconstructed mechanism sum obeys the expected mass-reversal parity. -/
 theorem whiteNoiseHallBenchmark_neg_mass
-    (e hbar m probeEnergy : ℝ) :
+    (e hbar m probeEnergy : ℝ) (_hhbar : hbar ≠ 0)
+    (_hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0) :
     -(8 * e ^ 2 / planckConstantFromReduced hbar) *
         (probeEnergy * (-m) ^ 3 /
-          (probeEnergy ^ 2 + 3 * (-m) ^ 2) ^ 2) =
+          (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) =
       - (-(8 * e ^ 2 / planckConstantFromReduced hbar) *
         (probeEnergy * m ^ 3 /
           (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2)) := by
@@ -123,7 +127,7 @@ theorem whiteNoiseHallBenchmark_neg_mass
 /-- The corrected skew-scattering benchmark inferred from Eqs. (12c) and (17)
 is odd under mass reversal. -/
 theorem whiteNoiseSkewBenchmark_neg_mass
-    (e hbar m probeEnergy : ℝ) :
+    (e hbar m probeEnergy : ℝ) (_hhbar : hbar ≠ 0) (_hprobe : probeEnergy ≠ 0) :
     (e ^ 2 / planckConstantFromReduced hbar) *
         ((-m) * (probeEnergy ^ 2 - (-m) ^ 2) *
           (5 * probeEnergy ^ 2 + 3 * (-m) ^ 2) /
@@ -138,7 +142,8 @@ theorem whiteNoiseSkewBenchmark_neg_mass
 The Bessel moment has limit `1/π`, cancelling the extra `π` in Eq. (16a).
 This does not identify the reference integral with the regulated X trace. -/
 theorem adoCrossedXConcreteBesselReference_tendsto_benchmark
-    (e hbar m probeEnergy : ℝ) :
+    (e hbar m probeEnergy : ℝ) (_hhbar : hbar ≠ 0)
+    (_hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0) :
     let factor : ℂ := ↑((4 * e ^ 2 / planckConstantFromReduced hbar) *
       (probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) / (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ)
     Filter.Tendsto
@@ -282,7 +287,10 @@ theorem tendsto_bornLadder_add_adoBesselReferences
   have ht : (nonCrossingHallConductivity e hbar m μ : ℂ) + X =
       ((-(8 * e ^ 2 / planckConstantFromReduced hbar) * (μ * m ^ 3 / (μ ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ) := by
     dsimp only [X]
-    exact_mod_cast nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark e hbar m μ
+    rw [← Complex.ofReal_add]
+    have hμ := (abs_nonneg m).trans_lt hm
+    exact congrArg Complex.ofReal
+      (nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark e hbar m μ hh.ne' (by positivity))
   simpa only [J, Nat.cast_zero, Nat.cast_one, Function.comp_apply, mul_zero, add_zero, ht] using H
 
 end

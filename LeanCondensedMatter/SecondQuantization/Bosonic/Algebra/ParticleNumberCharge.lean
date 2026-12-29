@@ -1,6 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderLabel
 import Mathlib.Analysis.Complex.Norm
 
 set_option linter.style.header false
@@ -48,8 +48,8 @@ noncomputable section
 `nᵢ (nᵢ − 1)`, including zero and one particle in that mode. This is the `k = 2` case of
 König–Hucht, arXiv:2008.11139, §2.3, (2.8)–(2.9); there is no unordered-pair factor here. -/
 theorem quarticVertex_sameMode_basisState (i : Mode) (n : Occupation Mode) :
-    fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg
-        (⟨fun _ => i, fun _ => i⟩ : NumberConservingVertexLabel Mode 2) (basisState n) =
+    ladderProduct create annihilate
+        (List.ofFn (⟨fun _ => i, fun _ => i⟩ : NumberConservingVertexLabel Mode 2).localLeg) (basisState n) =
       ((n i : ℂ) * ((n i : ℂ) - 1)) • basisState n := by
   change create i (create i (annihilate i (annihilate i (basisState n)))) = _
   have h := DFunLike.congr_fun (comm_annihilate_create i i) (annihilate i (basisState n))
@@ -69,8 +69,8 @@ binomial convention `N.choose 2` for the trace of their two-body reduced density
 not the bare ordered-pair vertex. -/
 theorem norm_matrixCoeff_quarticVertexOperator_le (q : NumberConservingVertexLabel Mode 2)
     (m n : Occupation Mode) :
-    ‖Common.matrixCoeff (fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg q) m n‖ ≤
-      (particleNumber n : ℝ) * ((particleNumber n - 1 : ℕ) : ℝ) := by
+    ‖Common.matrixCoeff (ladderProduct create annihilate (List.ofFn q.localLeg)) m n‖ ≤
+      (particleNumber n : ℝ) * ((particleNumber n : ℝ) - 1) := by
   classical
   let i := q.annihilationModes 0
   let j := q.annihilationModes 1
@@ -80,26 +80,32 @@ theorem norm_matrixCoeff_quarticVertexOperator_le (q : NumberConservingVertexLab
   let v := removeOccupation j u
   let w := createOccupation k v
   let N := particleNumber n
-  change _ ≤ (N : ℝ) * ((N - 1 : ℕ) : ℝ)
+  change _ ≤ (N : ℝ) * ((N : ℝ) - 1)
+  have hnonneg : 0 ≤ (N : ℝ) * ((N : ℝ) - 1) := by
+    cases N with
+    | zero => simp
+    | succ m => simp only [Nat.cast_succ, add_sub_cancel_right]; positivity
   change ‖(create l (create k (annihilate j (annihilate i (basisState n))))) m‖ ≤ _
   by_cases hi : n i = 0
   · rw [annihilate_basisState_of_zero hi]
     simp only [map_zero, Finsupp.coe_zero, Pi.zero_apply, norm_zero]
-    positivity
+    exact hnonneg
   rw [annihilate_basisState_eq, map_smul]
   by_cases hj : u j = 0
   · rw [annihilate_basisState_of_zero hj]
     simp only [smul_zero, map_zero, Finsupp.coe_zero, Pi.zero_apply, norm_zero]
-    positivity
+    exact hnonneg
   have hu : particleNumber u + 1 = N := particleNumber_removeOccupation_of_pos hi
   have hv : particleNumber v + 1 = particleNumber u := particleNumber_removeOccupation_of_pos hj
   have hw : particleNumber w = particleNumber v + 1 := particleNumber_createOccupation k v
   have ha : (n i : ℝ) ≤ N := by exact_mod_cast occupation_le_particleNumber n i
-  have hb : (u j : ℝ) ≤ ((N - 1 : ℕ) : ℝ) := by
-    exact_mod_cast (show u j ≤ N - 1 from (occupation_le_particleNumber u j).trans (by omega))
-  have hc : (v k : ℝ) + 1 ≤ ((N - 1 : ℕ) : ℝ) := by
-    have := occupation_le_particleNumber v k
-    exact_mod_cast (show v k + 1 ≤ N - 1 by omega)
+  have hpred : (N : ℝ) - 1 = particleNumber u := by
+    rw [← hu, Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
+  rw [hpred]
+  have hb : (u j : ℝ) ≤ particleNumber u := by exact_mod_cast occupation_le_particleNumber u j
+  have hc : (v k : ℝ) + 1 ≤ particleNumber u := by
+    rw [← hv]
+    exact_mod_cast Nat.add_le_add_right (occupation_le_particleNumber v k) 1
   have hd : (w l : ℝ) + 1 ≤ N := by
     have := occupation_le_particleNumber w l
     exact_mod_cast (show w l + 1 ≤ N by omega)
@@ -108,14 +114,14 @@ theorem norm_matrixCoeff_quarticVertexOperator_le (q : NumberConservingVertexLab
   split
   · simp only [mul_one, mul_assoc, Complex.norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
     calc
-      _ ≤ Real.sqrt N * (Real.sqrt ((N - 1 : ℕ) : ℝ) *
-          (Real.sqrt ((N - 1 : ℕ) : ℝ) * Real.sqrt N)) := by
+      _ ≤ Real.sqrt N * (Real.sqrt (particleNumber u) *
+          (Real.sqrt (particleNumber u) * Real.sqrt N)) := by
         apply mul_le_mul (Real.sqrt_le_sqrt ha) _ (by positivity) (by positivity)
         exact mul_le_mul (Real.sqrt_le_sqrt hb)
           (mul_le_mul (Real.sqrt_le_sqrt hc) (Real.sqrt_le_sqrt hd)
             (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) (by positivity) (by positivity)
       _ = _ := by
-        rw [← mul_assoc (Real.sqrt ((N - 1 : ℕ) : ℝ)), Real.mul_self_sqrt (by positivity),
+        rw [← mul_assoc (Real.sqrt (particleNumber u)), Real.mul_self_sqrt (by positivity),
           mul_left_comm, Real.mul_self_sqrt (by positivity), mul_comm]
   · rw [mul_zero, norm_zero]
     positivity

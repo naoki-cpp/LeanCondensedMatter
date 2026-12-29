@@ -199,8 +199,6 @@ private noncomputable def permutationConnectedDecomposition
   connectedObject_empty := ⟨fun σ => by simpa using σ.2.2⟩
   decompose S := (assemblyEquiv S).symm
 
-attribute [local instance] ConnectedDecomposition.fintypeConnectedObject
-
 /-- Exchange-weighted sum over permutations of a finite set of labels. -/
 noncomputable def permutationSum {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) (S : Finset α) : R :=
@@ -210,8 +208,8 @@ noncomputable def permutationSum {R : Type*} [CommSemiring R]
 There is no cycle on empty support. -/
 noncomputable def singleCycleContribution {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) (S : Finset α) : R :=
-  ∑ σ : (permutationConnectedDecomposition α).ConnectedObject S,
-    ζ ^ (S.card - 1) * ∏ i : S, K i (σ.1 i)
+  (permutationConnectedDecomposition α).connectedSum
+    (fun {T} σ => ζ ^ (T.card - 1) * ∏ i : T, K i (σ.1 i)) S
 
 /-- There is no single cycle on the empty support. -/
 @[simp] theorem singleCycleContribution_empty {R : Type*} [CommSemiring R]
@@ -228,14 +226,8 @@ theorem singleCycleContribution_factor_exchangeWeight
     (_hS : 1 ≤ S.card) :
     singleCycleContribution ζ K S =
       ζ ^ (S.card - 1) * singleCycleContribution (1 : R) K S := by
-  classical
-  rw [singleCycleContribution, singleCycleContribution,
+  simp only [singleCycleContribution, ConnectedDecomposition.connectedSum, one_pow, one_mul,
     Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro d _
-  change ζ ^ (S.card - 1) * _ =
-    ζ ^ (S.card - 1) * (1 ^ (S.card - 1) * _)
-  simp
 
 /-- The arbitrary-ζ permutation sum is the moment of the single-cycle weights. -/
 theorem permutationSum_eq_momentFromCumulant {R : Type*} [CommSemiring R]
@@ -296,7 +288,6 @@ theorem singleCycleContribution_univ_eq_sum_isCycleOn [Nonempty α]
       rw [and_iff_left (Finset.univ_nonempty : (univ : Finset α).Nonempty)]
       exact cycleOn_congr e σ
   letI : Fintype (SingleOrbitPerm (univ : Finset α)) := Fintype.ofFinite _
-  unfold singleCycleContribution
   change (∑ d : SingleOrbitPerm (univ : Finset α),
     ζ ^ ((univ : Finset α).card - 1) * ∏ i : (univ : Finset α), K i (d.1 i)) = _
   symm

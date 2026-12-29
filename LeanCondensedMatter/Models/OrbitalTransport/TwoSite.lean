@@ -225,20 +225,20 @@ open QuantumTheory.LinearResponse QuantumTheory.Transport
 open ContinuousLinearMap
 open scoped BigOperators
 
+/-- Projecting the total moment on either side retains the moment at site zero. -/
+private theorem chargeProjectorZero_totalOrbital :
+    chargeProjectorZero * (localOrbitalMoment 0 + localOrbitalMoment 1) = localOrbitalMoment 0 ∧
+    (localOrbitalMoment 0 + localOrbitalMoment 1) * chargeProjectorZero = localOrbitalMoment 0 := by
+  simp only [localOrbitalMoment_entries, show (1 : Fin 2) ≠ 0 by decide, ite_false]
+  constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+    simp [chargeProjectorZero, Matrix.mul_apply, Fin.sum_univ_four]
+
 /-- The internal orbital moment is local: both site projections commute with it.
 This is an internal-orbital statement, not a commutation rule for continuum angular momentum. -/
 theorem siteProjector_commute_totalOrbital (site : Fin 2) :
     Commute (siteProjector site) (localOrbitalMoment 0 + localOrbitalMoment 1) := by
-  have hP : chargeProjectorZero = Matrix.diagonal (![1, 1, 0, 0] : Fin 4 → ℂ) := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [chargeProjectorZero, Matrix.diagonal]
-  have h : Commute chargeProjectorZero (localOrbitalMoment 0 + localOrbitalMoment 1) := by
-    change chargeProjectorZero * _ = _ * chargeProjectorZero
-    rw [hP]
-    ext i j
-    simp only [Matrix.diagonal_mul, Matrix.mul_diagonal, Matrix.add_apply,
-      localOrbitalMoment_entries, show (1 : Fin 2) ≠ 0 by decide, ite_false, ite_true]
-    fin_cases i <;> fin_cases j <;> simp
+  have h : Commute chargeProjectorZero (localOrbitalMoment 0 + localOrbitalMoment 1) :=
+    chargeProjectorZero_totalOrbital.1.trans chargeProjectorZero_totalOrbital.2.symm
   fin_cases site
   · exact h
   · exact (Commute.one_left _).sub_left h
@@ -249,16 +249,8 @@ at site zero, not a product of two many-body operators. -/
 theorem orbitalDisplacement_eq :
     LinearMap.symmetrizedProduct (K := ℂ) chargeProjectorZero ((localOrbitalMoment 0) + (localOrbitalMoment 1)) =
       (localOrbitalMoment 0) := by
-  have hP : chargeProjectorZero = Matrix.diagonal (![1, 1, 0, 0] : Fin 4 → ℂ) := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [chargeProjectorZero, Matrix.diagonal]
-  have h := siteProjector_commute_totalOrbital 0
-  change Commute chargeProjectorZero (localOrbitalMoment 0 + localOrbitalMoment 1) at h
-  rw [LinearMap.symmetrizedProduct_eq_mul_of_commutes _ _ h, hP]
-  simp only [localOrbitalMoment_entries, show (1 : Fin 2) ≠ 0 by decide, ite_false]
-  ext i j
-  simp only [Matrix.add_apply, Matrix.diagonal_mul]
-  fin_cases i <;> fin_cases j <;> simp
+  exact (LinearMap.symmetrizedProduct_eq_mul_of_commutes (K := ℂ) _ _
+    (siteProjector_commute_totalOrbital 0)).trans chargeProjectorZero_totalOrbital.1
 
 /-- Because hopping conserves the total internal moment, the outgoing
 orbital flux is the symmetric product of the charge flux and that moment.

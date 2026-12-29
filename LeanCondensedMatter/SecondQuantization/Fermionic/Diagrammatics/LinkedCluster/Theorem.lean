@@ -7,7 +7,7 @@ set_option linter.style.header false
 # Fermionic Dyson linked cluster theorem
 
 The factorial-normalized Dyson moments are identified with the object moments of the multiplicative
-field-vertex Wick-diagram decomposition. The statistics-independent formal power-series/connected-
+interaction-vertex Wick-diagram decomposition. The statistics-independent formal power-series/connected-
 decomposition theorem then yields the canonical formal Linked Cluster Theorem.
 -/
 
@@ -23,12 +23,12 @@ diagrams. The vertices are labelled, hence the factor `n!` on the coefficient. -
 theorem factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude
     {Label : Type*} [Fintype Label] {width : Label → ℕ}
     (heven : ∀ a, 2 ∣ width a)
-    (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
+    (legs : ∀ q, Fin (width q) → Common.LadderLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) (g : Label → ℂ)
     (n : ℕ) :
     (n.factorial : ℂ) *
         PowerSeries.coeff n
-          (PowerSeries.logOf (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)))) =
+          (PowerSeries.logOf (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.ladderInteractionOn Finset.univ create annihilate legs g)))) =
       ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
         (Finset.univ : Finset (Fin n)) // d.vertexGraph.Connected},
         wickDiagramAmplitude legs ε β g d.1 := by

@@ -36,8 +36,8 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {r E : ℕ}
 -- Compare ordinary fields after identifying the finite indices, before standardization.
 private theorem sum_orderedDysonAmplitude_slotCongr_eq {p q n : ℕ}
     {S T : Finset (Fin n)}
-    (d₁ : VertexDiagram.EvenBlocks r (Common.FieldLabel Mode) (NumberConservingVertexLabel Mode r) p n S)
-    (d₂ : VertexDiagram.EvenBlocks r (Common.FieldLabel Mode) (NumberConservingVertexLabel Mode r) q n T)
+    (d₁ : VertexDiagram.EvenBlocks r (Common.LadderLabel Mode) (NumberConservingVertexLabel Mode r) p n S)
+    (d₂ : VertexDiagram.EvenBlocks r (Common.LadderLabel Mode) (NumberConservingVertexLabel Mode r) q n T)
     (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ)
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (hp : p = q) (hST : S = T)
@@ -66,8 +66,8 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
     {size : π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)
     (F : ∀ B : π.parts,
-      VertexDiagram.EvenBlocks r (Common.FieldLabel Mode) (NumberConservingVertexLabel Mode r)
-        ((B : Finset (Fin (2 * E))).card / 2) n
+      VertexDiagram.EvenBlocks r (Common.LadderLabel Mode) (NumberConservingVertexLabel Mode r)
+        (B.1.halfCard (heven B)) n
         ((Finset.univ : Finset (Fin n)) ∩ σ.blockSlotSet B))
     (hconnected : ∀ B, (F B).vertexGraph.Preconnected)
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
@@ -86,15 +86,17 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
   let S : Finset (Fin n) := Finset.univ
   let d : WickDiagram Mode r E n := (ComponentAssembly.assembleDiagram π heven σ) S F
   have hfull := ComponentAssembly.componentPartition_assembleDiagram π heven σ S F hconnected
-  have hVac := surjective_componentMk_inl_of_externalBlockOwner_fibers π _ d.vertexGraph hfull
-  have hpart := ((componentPartition_eq_externalBlockOwner_fibers_iff π _ d.vertexGraph).mp hfull).1
+  have hVac := surjective_componentMk_inl_of_extendPart π _ d.vertexGraph hfull
+  have hpart : d.vertexGraph.componentPartitionAlong Sum.inl = π :=
+    ((π.fibers_eq_extendPart_iff _ d.vertexGraph.connectedComponentMk).mp hfull).1
   let reindex : d.vertexGraph.componentPartition.parts ≃ π.parts :=
-    (d.vertexGraph.componentPartsEquivAlong Sum.inl hVac).trans
-      (Equiv.subtypeEquivRight (fun _ => by rw [hpart]))
+    (Finpartition.fiberPartsEquivAlong d.vertexGraph.connectedComponentMk Sum.inl (fun {_} _ => hVac _)).trans
+      (Equiv.subtypeEquivRight (fun _ => by
+        rw [show Finpartition.fibers (d.vertexGraph.connectedComponentMk ∘ Sum.inl) = π from hpart]))
   have hblock (C : d.vertexGraph.componentPartition.parts) :
       (reindex C : Finset (Fin (2 * E))) =
         (C.1 : Finset ((Fin (2 * E) ⊕ ↥S))).toLeft :=
-    componentPartsEquivAlong_inl d.vertexGraph hVac C
+    Finpartition.fiberPartsEquivAlong_inl d.vertexGraph.connectedComponentMk (fun {_} _ => hVac _) C
   have hlocal (B : π.parts) :
       (∑ order, WickDiagram.orderedDysonAmplitude
           (d.componentOrderedDiagram (reindex.symm B)) ε β g
@@ -109,11 +111,11 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
       rw [← hblock, Equiv.apply_symm_apply]
     have hsector : rightSubtypeSector C.1 = S ∩ σ.blockSlotSet B := by
       rw [rightSubtypeSector_eq_filter C.1 (fun v => σ.owner v = B)
-        (fun v => mem_component_iff_externalBlockOwner π _ d.vertexGraph hfull C B hB (.inr v))]
+        (fun v => π.mem_iff_extendPart _ d.vertexGraph.componentPartition hfull C B hB (.inr v))]
       ext v
       simp only [S, Finset.mem_filter, Finset.mem_inter, σ.mem_blockSlotSet]
-    have hcount : d.externalPairCount C = B.1.card / 2 :=
-      congrArg (fun t : Finset (Fin (2 * E)) => t.card / 2) hB
+    have hcount : d.externalPairCount C = B.1.halfCard (heven B) :=
+      Finset.halfCard_congr (d.externalSector_card_even C) (heven B) hB
     refine sum_orderedDysonAmplitude_slotCongr_eq
       (d.restrictComponent C) (F B)
       (d.componentExternalTime externalTime C)
@@ -155,14 +157,14 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
     {size : π.parts → ℕ}
     (σ : Combinatorics.FamilySlotShuffleTo size n)
-    (labels : Fin (2 * E) → Common.FieldLabel Mode)
+    (labels : Fin (2 * E) → Common.LadderLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
     (times : Fin (2 * E) → ℝ) :
     (∑ τ : Combinatorics.FamilySlotShuffleTo size n,
       Finpartition.koszulSign ℂ π *
-        ∑ F : ComponentAssembly.ConnectedBlockFamily (r := r) (ExternalLabel := Common.FieldLabel Mode)
-          (InternalLabel := NumberConservingVertexLabel Mode r) π τ,
+        ∑ F : ComponentAssembly.ConnectedBlockFamily (r := r) (ExternalLabel := Common.LadderLabel Mode)
+          (InternalLabel := NumberConservingVertexLabel Mode r) π heven τ,
         ∏ B : π.parts,
           if (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
             ∑ order, WickDiagram.orderedDysonAmplitude
@@ -173,7 +175,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
       (n.factorial : ℂ) * (Finpartition.koszulSign ℂ π *
         ∏ B : π.parts,
           ∑ d : {d : WickDiagram Mode r
-              ((B : Finset (Fin (2 * E))).card / 2) (size B) //
+              (B.1.halfCard (heven B)) (size B) //
               d.vertexGraph.Connected},
             if d.1.externalLabel =
                 Finset.restrictEvenOrder labels (B : Finset (Fin (2 * E))) (heven B)
@@ -200,8 +202,8 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
   refine Fintype.sum_congr _ _ fun τ => ?_
   let weight (B : π.parts)
       (d : {d : VertexDiagram.EvenBlocks r
-        (Common.FieldLabel Mode) (NumberConservingVertexLabel Mode r)
-        (B.1.card / 2) n (S ∩ τ.blockSlotSet B) //
+        (Common.LadderLabel Mode) (NumberConservingVertexLabel Mode r)
+        (B.1.halfCard (heven B)) n (S ∩ τ.blockSlotSet B) //
         d.vertexGraph.Connected}) : ℂ :=
     if d.1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
       ∑ order, WickDiagram.orderedDysonAmplitude
@@ -214,7 +216,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
     simp [S]
   conv_rhs => rw [← hsize]
   refine Eq.trans ?_ (sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
-    (fun d : {d : WickDiagram Mode r (B.1.card / 2)
+    (fun d : {d : WickDiagram Mode r (B.1.halfCard (heven B))
         (S ∩ τ.blockSlotSet B).card // d.vertexGraph.Connected} => d.1)
     (fun e => Equiv.subtypeEquiv (slotCongrEquiv e)
       (fun d => (d.slotCongrVertexGraphIso e).connected_iff))
@@ -223,7 +225,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
     (Finset.restrictEvenOrder times B.1 (heven B)))
   let e := Combinatorics.standardSlotEquiv (S ∩ τ.blockSlotSet B) rfl
   exact Fintype.sum_equiv (Equiv.subtypeEquiv
-    (slotCongrEquiv (E := B.1.card / 2) (ExternalLabel := Common.FieldLabel Mode)
+    (slotCongrEquiv (E := B.1.halfCard (heven B)) (ExternalLabel := Common.LadderLabel Mode)
       (InternalLabel := NumberConservingVertexLabel Mode r) e)
     (fun d => (d.slotCongrVertexGraphIso e).connected_iff)) _ _ (fun _ => rfl)
 
@@ -232,7 +234,7 @@ omit [LinearOrder Mode] in
 when the target type is mentioned in a theorem statement rather than inside
 a `by classical` proof. -/
 private noncomputable instance vacuumFreeFixedWickDiagramFintype
-    {K n : ℕ} (labels : Fin (2 * K) → Common.FieldLabel Mode) :
+    {K n : ℕ} (labels : Fin (2 * K) → Common.LadderLabel Mode) :
     Fintype (VacuumFreeFixedWickDiagram Mode r K n labels) := by
   classical
   exact Fintype.ofFinite _
@@ -245,7 +247,7 @@ theorem fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock
     {K n : ℕ} (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
     (B : π.parts) (hodd : ¬ Even (B : Finset (Fin (2 * K))).card)
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * K) → Common.FieldLabel Mode)
+    (labels : Fin (2 * K) → Common.LadderLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     (∑ d : VacuumFreeFixedWickDiagram Mode r K n labels,
       if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
@@ -257,10 +259,13 @@ theorem fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock
   · have hB : B.1 ∈ (d.1.1.vertexGraph.componentPartitionAlong Sum.inl).parts := by
       rw [hp]
       exact B.2
-    obtain ⟨C, hC⟩ := (d.1.1.vertexGraph.componentPartsEquivAlong Sum.inl d.2).surjective
-      ⟨B.1, hB⟩
+    obtain ⟨C, hC⟩ :=
+      (Finpartition.fiberPartsEquivAlong d.1.1.vertexGraph.connectedComponentMk Sum.inl
+        (fun {_} _ => d.2 _)).surjective
+        ⟨B.1, hB⟩
     have hleft : C.1.toLeft = B.1 :=
-      (componentPartsEquivAlong_inl _ d.2 C).symm.trans (congrArg Subtype.val hC)
+      (Finpartition.fiberPartsEquivAlong_inl d.1.1.vertexGraph.connectedComponentMk
+        (fun {_} _ => d.2 _) C).symm.trans (congrArg Subtype.val hC)
     rw [← hleft] at hodd
     exact (hodd (d.1.1.externalSector_card_even C)).elim
   · simp only [hp, ↓reduceIte]
@@ -271,7 +276,7 @@ vacuum-free diagrams in the specified external-partition fiber. -/
 private theorem sum_vacuumFreeFixedWickDiagram_partition
     {K n : ℕ} {M : Type*} [AddCommMonoid M]
     (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
-    (labels : Fin (2 * K) → Common.FieldLabel Mode)
+    (labels : Fin (2 * K) → Common.LadderLabel Mode)
     (weight : WickDiagram Mode r K n → M) :
     (∑ d : VacuumFreeFixedWickDiagram Mode r K n labels,
       if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
@@ -303,7 +308,7 @@ private theorem sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mu
     {K n : ℕ} (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * K) → Common.FieldLabel Mode)
+    (labels : Fin (2 * K) → Common.LadderLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     (∑ d : VacuumFreeFixedWickDiagram Mode r K n labels,
       if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
@@ -347,7 +352,7 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * K))).card)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * K) → Common.FieldLabel Mode)
+    (labels : Fin (2 * K) → Common.LadderLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     (∑ d : VacuumFreeFixedWickDiagram Mode r K n labels,
       if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
@@ -356,7 +361,7 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
         Finpartition.koszulSign ℂ π *
           ∏ B : π.parts,
             ∑ d : {d : WickDiagram Mode r
-                ((B : Finset (Fin (2 * K))).card / 2) (size B) //
+                (B.1.halfCard (heven B)) (size B) //
                 d.vertexGraph.Connected},
               if d.1.externalLabel =
                   Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B)
@@ -372,13 +377,13 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
   let Q : V → Prop := fun d => d.1.vertexGraph.componentPartitionAlong Sum.inl = π
   let P := {d : V // Q d}
   let e := ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv (r := r)
-    (E := K) (N := n) (ExternalLabel := Common.FieldLabel Mode)
+    (E := K) (N := n) (ExternalLabel := Common.LadderLabel Mode)
     (InternalLabel := NumberConservingVertexLabel Mode r) π heven
   let S : Finset (Fin n) := Finset.univ
   let sizes := (Finset.univ : Finset π.parts).piAntidiag n
   let family {s : π.parts → ℕ} (τ : Combinatorics.FamilySlotShuffleTo s n) :=
-    ComponentAssembly.ConnectedBlockFamily (r := r) (ExternalLabel := Common.FieldLabel Mode)
-          (InternalLabel := NumberConservingVertexLabel Mode r) π τ
+    ComponentAssembly.ConnectedBlockFamily (r := r) (ExternalLabel := Common.LadderLabel Mode)
+          (InternalLabel := NumberConservingVertexLabel Mode r) π heven τ
   let Y := Σ s : ↥sizes, Σ τ : Combinatorics.FamilySlotShuffleTo s.1 n, family τ
   let f : (Σ z : (Σ s : π.parts → ℕ, Combinatorics.FamilySlotShuffleTo s n),
       family z.2) ≃ Y :=
@@ -445,11 +450,11 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
 integrated signed Wick diagram amplitude, with all labels and times fixed. -/
 noncomputable def connectedSourceDysonCoefficient {K : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * K) → Common.FieldLabel Mode)
+    (labels : Fin (2 * K) → Common.LadderLabel Mode)
     (times : Fin (2 * K) → ℝ) (n : ℕ) : ℂ := by
   classical
   exact ∑ d : VacuumFreeFixedWickDiagram Mode r K n labels,
-    if d.1.1.vertexGraph.PairwiseReachable Sum.inl then
+    if (Set.range (d.1.1.vertexGraph.connectedComponentMk ∘ Sum.inl)).Subsingleton then
       d.1.1.dysonAmplitude ε β g times else 0
 
 /-- The fixed-label connected Dyson coefficient is the top external-partition
@@ -457,7 +462,7 @@ fiber of the vacuum-free diagram sum. For `K = 0` this is the empty partition,
 not a one-block cumulant. -/
 theorem connectedSourceDysonCoefficient_eq_topPartitionFiber
     {K : ℕ} (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * K) → Common.FieldLabel Mode)
+    (labels : Fin (2 * K) → Common.LadderLabel Mode)
     (times : Fin (2 * K) → ℝ) (n : ℕ) :
     connectedSourceDysonCoefficient ε β g labels times n =
       ∑ d : VacuumFreeFixedWickDiagram Mode r K n labels,
@@ -465,7 +470,7 @@ theorem connectedSourceDysonCoefficient_eq_topPartitionFiber
           d.1.1.dysonAmplitude ε β g times else 0 := by
   classical
   simp only [connectedSourceDysonCoefficient,
-    ← SimpleGraph.pairwiseReachable_iff_componentPartitionAlong_eq_top]
+    SimpleGraph.componentPartitionAlong, ← Finpartition.subsingleton_range_iff_fibers_eq_top]
 
 open Classical in
 /-- On a nonempty external sector, the top partition and absence of vacuum
@@ -473,7 +478,7 @@ components together characterize connected diagrams. -/
 private theorem sum_connectedDyson_eq_connectedCoefficient
     {K n : ℕ} [Nonempty (Fin (2 * K))]
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * K) → Common.FieldLabel Mode)
+    (labels : Fin (2 * K) → Common.LadderLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     (∑ d : {d : WickDiagram Mode r K n //
         d.vertexGraph.Connected},
@@ -487,8 +492,8 @@ private theorem sum_connectedDyson_eq_connectedCoefficient
   let V (d : WickDiagram Mode r K n) := Function.Surjective (d.vertexGraph.connectedComponentMk ∘ Sum.inl)
   let C (d : WickDiagram Mode r K n) := d.vertexGraph.componentPartitionAlong Sum.inl = ⊤
   have h (d : WickDiagram Mode r K n) : V d ∧ C d ↔ d.vertexGraph.Connected := by
-    simp only [C, ← SimpleGraph.pairwiseReachable_iff_componentPartitionAlong_eq_top]
-    exact (d.vertexGraph.preconnected_iff_surjective_and_pairwiseReachable Sum.inl).symm.trans
+    simp only [C, SimpleGraph.componentPartitionAlong, ← Finpartition.subsingleton_range_iff_fibers_eq_top]
+    exact (d.vertexGraph.preconnected_iff_surjective_and_subsingleton_range Sum.inl).symm.trans
       ⟨fun hp => ⟨hp⟩, fun hc => hc.preconnected⟩
   exact Fintype.sum_equiv ((Equiv.subtypeSubtypeEquivSubtypeInter V C).trans
     (Equiv.subtypeEquivRight h)).symm _ _ (fun _ => rfl)
@@ -497,7 +502,7 @@ private theorem sum_connectedDyson_eq_connectedCoefficient
 defined from its physical connected-diagram coefficients. -/
 noncomputable def connectedSourceDysonSeries {K : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * K) → Common.FieldLabel Mode)
+    (labels : Fin (2 * K) → Common.LadderLabel Mode)
     (times : Fin (2 * K) → ℝ) : PowerSeries ℂ :=
   PowerSeries.mk (connectedSourceDysonCoefficient ε β g labels times)
 
@@ -511,7 +516,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * K))).card)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * K) → Common.FieldLabel Mode)
+    (labels : Fin (2 * K) → Common.LadderLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     (∑ d : VacuumFreeFixedWickDiagram Mode r K n labels,
       if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
@@ -530,14 +535,14 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
   refine Finset.sum_congr rfl fun size _ => Finset.prod_congr rfl fun B _ => ?_
   rw [connectedSourceDysonSeries, PowerSeries.coeff_mk]
   obtain ⟨v, hv⟩ := π.nonempty_of_mem_parts B.2
-  letI : Nonempty (Fin (2 * (B.1.card / 2))) :=
+  letI : Nonempty (Fin (2 * B.1.halfCard (heven B))) :=
     ⟨(B.1.evenOrderIso (heven B)).symm ⟨v, hv⟩⟩
   exact sum_connectedDyson_eq_connectedCoefficient ε β g _ _
 
 /-- A vacuum-free diagram with two external legs connects the pair, at any real `β`. -/
 theorem vacuumFreeSourceDysonSeries_eq_connected_two
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin 2 → Common.FieldLabel Mode)
+    (labels : Fin 2 → Common.LadderLabel Mode)
     (times : Fin 2 → ℝ) :
     vacuumFreeSourceDysonSeries (E := 1) ε β g labels times =
       connectedSourceDysonSeries (K := 1) ε β g labels times := by
@@ -548,7 +553,7 @@ theorem vacuumFreeSourceDysonSeries_eq_connected_two
     PowerSeries.coeff_mk, vacuumFreeSourceDysonCoefficient,
     connectedSourceDysonCoefficient]
   exact Finset.sum_congr (by ext d; simp) fun d _ => by
-    simp only [d.1.1.vertexGraph.pairwiseReachable_finTwo_of_even_left_components
+    simp only [d.1.1.vertexGraph.subsingleton_range_componentMk_finTwo_of_even_left_components
       d.1.1.externalSector_card_even, ↓reduceIte]
 
 open Classical in
@@ -560,7 +565,7 @@ theorem vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries
     {K : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * K) → Common.FieldLabel Mode)
+    (labels : Fin (2 * K) → Common.LadderLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     vacuumFreeSourceDysonSeries ε β g labels times =
       ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * K))),

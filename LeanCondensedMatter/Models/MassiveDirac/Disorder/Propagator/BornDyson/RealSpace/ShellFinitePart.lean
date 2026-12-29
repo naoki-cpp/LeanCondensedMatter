@@ -76,7 +76,7 @@ private theorem scale_moment (v ℏ P p : ℝ) (hv : v ≠ 0) (hp : 0 < p) (hP :
 
 /-- Both radial moments of the physical retarded propagator with their
 Fourier measure and momentum derivative, before the UV limit. -/
-theorem finiteCutoffRetardedRadialShellMoment_pv (v ℏ P p r : ℝ)
+theorem finiteCutoffRetardedRadialShellMoment_pv (v ℏ : ℝ) [_hbar_ne : NeZero ℏ] (P p r : ℝ)
     (hv : v ≠ 0) (hp : 0 < p) (hP : p < P) :
     let moment := finiteCutoffRetardedRadialShellMoment v ℏ P (v ^ 2 * p ^ 2)
     let s := p * r / ℏ

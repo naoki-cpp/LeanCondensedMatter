@@ -55,6 +55,13 @@ assigns each partition a coefficient `w S π`. Two hypotheses serve different pu
   For constant weight one, `weightedCumulantFromMoment_one` identifies the
   recursive inverse with ordinary Möbius inversion.
 
+For nonempty `S`, if `κ` vanishes on each nonempty proper subset, then
+`weightedPartitionSum w κ S = w S ⊤ * κ S` for arbitrary weights.
+The value of `κ ∅` plays no role. Multiplying each input on `T` by the product
+of element weights over `T` scales both the partition sum and the recursive
+cumulant by the same product. This scaling law holds for every top coefficient
+because the recursion only sums over proper partitions.
+
 ## Cumulants and independence
 
 For disjoint `A, B`, `Finpartition.IsIndependentAcross` means `m(∅) = 1` and
@@ -135,8 +142,8 @@ In `Math/Combinatorics/`, `FiniteSetDecomposition` handles fibers and complement
 `FintypeProduct` counting and cancellation, and `Order/` increasing enumerations.
 `Shuffle/` owns shuffle signs and partition order, `Order/PermutationSign`
 fiberwise signs and `FiniteSumModEq` the modular sums for pairing crossings.
-`SetPartition/GraphComponents` builds component partitions from Mathlib's
-`SimpleGraph.reachableSetoid` and `Finpartition.ofSetoid`.
+`SetPartition/GraphComponents` uses `Finpartition.fibers` on Mathlib's quotient map
+`SimpleGraph.connectedComponentMk`, composed with the marking for external partitions.
 
 Keep power series in `Math/RingTheory/PowerSeries`, shared imaginary-time order
 and diagram semantics in `SecondQuantization.Common`, and statistics-specific

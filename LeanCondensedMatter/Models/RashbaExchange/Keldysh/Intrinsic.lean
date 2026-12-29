@@ -1,19 +1,20 @@
-import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Dilution
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.LinearField
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Metallic
-import LeanCondensedMatter.Models.MassiveDirac.Model.Onoda
+import LeanCondensedMatter.Math.Analysis.PolarDisk
+import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Circular
+import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Dilution
+import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Metallic
+import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Skew
+import LeanCondensedMatter.Models.RashbaExchange.Keldysh.TMatrix
+import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Vertex
+import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.TMatrix
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex
+import LeanCondensedMatter.Models.RashbaExchange.Model.Resonance
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Transport.Core.ConductivityScaling
+import LeanCondensedMatter.Transport.Keldysh
+import LeanCondensedMatter.Transport.Keldysh.Disk
+import LeanCondensedMatter.Transport.Keldysh.Intrinsic
 import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
-import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -21,7 +22,7 @@ import Mathlib.Tactic.Ring
 set_option linter.style.header false
 
 /-!
-# Intrinsic response of a metallic slice
+# Intrinsic response in the metallic Rashba-exchange regime
 
 Use the comparison of [Onoda, Sugimoto and Nagaosa, Fig. 2(b)](https://arxiv.org/pdf/cond-mat/0605580#page=3).
 Keep the equilibrium self-energy, both physical currents, the cutoff and
@@ -29,7 +30,7 @@ occupation. Set only the field-induced self-energies to zero. At finite
 cutoff the same-side field insertions are estimated explicitly.
 -/
 
-namespace QuantumTheory.Models.MassiveDirac.Keldysh
+namespace QuantumTheory.Models.RashbaExchange.Keldysh.FieldResponse
 
 noncomputable section
 
@@ -38,92 +39,7 @@ open Complex (I)
 open Filter
 open scoped Interval Topology
 
-namespace LinearField
-
-variable (D : LinearField)
-
-/-- Suppress both electric-field vertices, retaining the full equilibrium propagators. -/
-def intrinsic : LinearField :=
-  { D with surfaceSelfEnergy := fun _ _ => 0, fieldSelfEnergy := fun _ _ _ => 0 }
-
-/-- Real, antisymmetric sheet response on the occupied interval [a, μ]. -/
-def hall (a μ q hbar P : ℝ) : ℝ :=
-  let σ : ConductivityTensor (Fin 2) := ⟨fun i j =>
-    D.sigmaI i j μ hbar P + D.sigmaII i j a μ hbar P⟩
-  (σ.dimensionlessPair q hbar).sxy.re
-
-/-- The same-side response to the local field insertion alone. -/
-def fieldTrace (i j : Fin 2) (s : SpectralSide) (x y E : ℝ) : ℂ :=
-  twoGreenVertexTraceKernel (D.current i x y) (D.green s x y E)
-    (D.fieldSelfEnergy s j E) (D.green s x y E)
-
-/-- Energy integrand of the occupied response. -/
-def occupied (i j : Fin 2) (x y E : ℝ) : ℂ :=
-  -I * finiteDimensionalOperatorTrace (D.current i x y * D.lesserII j x y E)
-
-/-- The dressed energy derivatives cancel in the comparison without a
-constant-self-energy assumption. -/
-theorem occupied_sub_intrinsic (i j : Fin 2) (x y E : ℝ) :
-    D.occupied i j x y E - D.intrinsic.occupied i j x y E =
-    I * (D.fieldTrace i j .retarded x y E - D.fieldTrace i j .advanced x y E) := by
-  have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
-  unfold occupied lesserII
-  rw [trace_seaGreen, trace_seaGreen]
-  simp only [spectralTrace, intrinsic, fieldTrace, twoGreenVertexTraceKernel, mul_zero, zero_mul, map_zero]
-  ring
-
-/-- Absolute estimate for the remaining two field insertions. All bounds
-refer to the integrand before the energy and momentum integrations. -/
-theorem norm_sigmaII_sub_intrinsic_le (i j : Fin 2) {a μ hbar P F : ℝ}
-    (hP : 0 < P)
-    (h₁ : DiskIntegrable P (D.seaKernel i j a μ))
-    (h₂ : DiskIntegrable P (D.intrinsic.seaKernel i j a μ))
-    (hint : ∀ p ∈ Set.uIcc 0 P, ∀ θ : ℝ,
-      let x := p * Real.cos θ
-      let y := p * Real.sin θ
-      IntervalIntegrable (D.occupied i j x y) volume a μ ∧
-      IntervalIntegrable (D.intrinsic.occupied i j x y) volume a μ)
-    (hfield : ∀ p ∈ Set.uIcc 0 P, ∀ θ : ℝ, ∀ E ∈ Set.uIcc a μ, ∀ s,
-      ‖D.fieldTrace i j s (p * Real.cos θ) (p * Real.sin θ) E‖ ≤ F) :
-    ‖D.sigmaII i j a μ hbar P - D.intrinsic.sigmaII i j a μ hbar P‖ ≤
-      |bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar)| *
-        (P * (2 * F * |μ - a| * (2 * Real.pi)) * P) := by
-  have hn (p : ℝ) (hp : p ∈ Set.uIcc 0 P) (θ : ℝ) :
-      let x := p * Real.cos θ
-      let y := p * Real.sin θ
-      ‖D.seaKernel i j a μ x y - D.intrinsic.seaKernel i j a μ x y‖ ≤ 2 * F * |μ - a| := by
-    intro x y
-    change ‖(∫ E in a..μ, D.occupied i j x y E) -
-      ∫ E in a..μ, D.intrinsic.occupied i j x y E‖ ≤ _
-    rw [← intervalIntegral.integral_sub (hint p hp θ).1 (hint p hp θ).2]
-    apply intervalIntegral.norm_integral_le_of_norm_le_const
-    intro E hE
-    have h := hfield p hp θ E (Set.Ioc_subset_Icc_self hE)
-    rw [occupied_sub_intrinsic, norm_mul, Complex.norm_I, one_mul, two_mul]
-    exact (norm_sub_le _ _).trans (add_le_add (h _) (h _))
-  unfold sigmaII diskConductivity diskIntegral
-  rw [← mul_sub, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-    ← intervalIntegral.integral_sub h₁.2 h₂.2]
-  refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-  conv_rhs => rhs; rw [← abs_of_pos hP, ← sub_zero P]
-  apply intervalIntegral.norm_integral_le_of_norm_le_const
-  intro p hp
-  have hp' : p ∈ Set.uIcc 0 P := Set.Ioc_subset_Icc_self hp
-  have hmem := hp'
-  rw [Set.uIcc_of_le hP.le] at hmem
-  rw [← smul_sub, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hmem.1,
-    ← intervalIntegral.integral_sub (h₁.1 p hp') (h₂.1 p hp')]
-  refine mul_le_mul hmem.2 ?_ (norm_nonneg _) hP.le
-  simpa only [sub_zero, abs_of_pos (by positivity : 0 < 2 * Real.pi)] using
-    intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := 2 * Real.pi)
-      (fun θ _ => hn p hp' θ)
-
-end LinearField
-
-
-namespace OnodaField
-
-variable (D : OnodaField)
+variable (D : FieldResponse)
 
 /-- Common denominator after clearing both single-impurity factors in the
 upper circular channel. The diagonal loop is evaluated at the actual density. -/
@@ -150,24 +66,7 @@ private theorem clear_weight {μ : ℝ} (sol : D.SolvesAt μ) (hn : 0 < D.densit
     rw [he, h, zero_mul] at hd
     exact hd rfl
   refine ⟨hk, fun c => ?_⟩
-  rw [he, ← mul_assoc, dressed, div_mul_cancel₀ _ hk, mul_right_comm, ha]
-
-private theorem hall_sea_le {a μ S : ℝ}
-    (h : ∀ i j, ‖D.response.sigmaII i j a μ D.hbar D.cutoff -
-      D.response.intrinsic.sigmaII i j a μ D.hbar D.cutoff‖ ≤ S) :
-    let L := dimensionlessSheetConductivity D.charge D.hbar
-    let T := fun i j => D.response.sigmaII i j a μ D.hbar D.cutoff
-    let T₀ := fun i j => D.response.intrinsic.sigmaII i j a μ D.hbar D.cutoff
-    |(L ((T 0 1 - T 1 0) / 2)).re - (L ((T₀ 0 1 - T₀ 1 0) / 2)).re| ≤ ‖L‖ * S := by
-  intro L T T₀
-  have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
-  have h₂' : (2 : ℝ) ≠ 0 := two_ne_zero
-  rw [← Complex.sub_re, ← map_sub]
-  apply (Complex.abs_re_le_norm _).trans
-  refine (L.le_opNorm _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
-  rw [← sub_div, sub_sub_sub_comm, norm_div, Complex.norm_ofNat]
-  exact (div_le_iff₀ (by norm_num : (0 : ℝ) < 2)).mpr
-    ((norm_sub_le _ _).trans ((add_le_add (h 0 1) (h 1 0)).trans_eq (by ring)))
+  rw [he, ← mul_assoc, dressed_mul c hk, mul_right_comm, ha]
 
 /-- At a positive density the extrinsic Hall response is the imaginary
 ladder correction plus only the occupied field insertions. The constants
@@ -240,28 +139,28 @@ theorem hall_sub_intrinsic_le {a μ n₀ C δ S ε : ℝ} (sol : D.SolvesAt μ)
   change |H (R + T) - H (B + T₀)| ≤ _
   have ht := abs_sub_le (H (R + T) - H (B + T₀)) (H T - H T₀) 0
   simp only [sub_zero] at ht
-  exact ht.trans (add_le_add hbound (D.hall_sea_le hsea))
+  exact ht.trans (add_le_add hbound (D.response.hall_sea_le D.charge hsea))
 
 /-- Uniform estimates needed on a family of finite-width solutions.
 C controls the two undressed RA readouts, δ separates the transport
 denominator from zero and F bounds each same-side field insertion before
 integration. The occupation interval and the disk are shared. -/
-structure RegularResponse (D : OnodaField) (a μ C δ F : ℝ) : Prop
+structure RegularResponse (D : FieldResponse) (a μ C δ F : ℝ) : Prop
     extends IsMetallicResponse D a μ where
   occupied_interval : a < μ
-  cutoff : ∀ x y, RashbaExchange.bandEnergy D.slice.toRashba .lower x y = μ →
+  cutoff : ∀ x y, bandEnergy D.params .lower x y = μ →
     x ^ 2 + y ^ 2 < D.cutoff ^ 2
   gap : δ ≤ ‖D.transportDenominator μ (D.upperPair μ)‖
   contraction : ‖(D.projected a μ).upper‖ ≤ C
-  total : ∀ i j, DiskIntegrable D.cutoff (D.response.seaKernel i j a μ)
-  reference : ∀ i j, DiskIntegrable D.cutoff (D.response.intrinsic.seaKernel i j a μ)
+  total : ∀ i j, DiskIntegrable D.cutoff (fun x y => D.response.seaKernel i j a μ (x, y))
+  reference : ∀ i j, DiskIntegrable D.cutoff (fun x y => D.response.intrinsic.seaKernel i j a μ (x, y))
   occupied : ∀ i j, ∀ p ∈ Set.uIcc 0 D.cutoff, ∀ θ : ℝ,
     let x := p * Real.cos θ
     let y := p * Real.sin θ
-    IntervalIntegrable (D.response.occupied i j x y) volume a μ ∧
-    IntervalIntegrable (D.response.intrinsic.occupied i j x y) volume a μ
+    IntervalIntegrable (D.response.occupied i j (x, y)) volume a μ ∧
+    IntervalIntegrable (D.response.intrinsic.occupied i j (x, y)) volume a μ
   field : ∀ i j, ∀ p ∈ Set.uIcc 0 D.cutoff, ∀ θ : ℝ, ∀ E ∈ Set.uIcc a μ, ∀ s,
-    ‖D.response.fieldTrace i j s (p * Real.cos θ) (p * Real.sin θ) E‖ ≤ F
+    ‖D.response.fieldTrace i j s (p * Real.cos θ, p * Real.sin θ) E‖ ≤ F
 
 /-- A nonempty interval of scattering strengths at fixed scalar potential.
 Write γ for the Born scale per density from
@@ -269,21 +168,22 @@ Write γ for the Born scale per density from
 A common bound at positive regulator passes to each DC boundary, with no
 uniform convergence requirement. The threshold on n₀ controls the surface
 error by ε. The second term retains the entire finite-cutoff sea correction. -/
-theorem intrinsic_window {X : ℝ → ℝ → OnodaField} {slice : Onoda.Slice}
+theorem intrinsic_window {X : ℝ → ℝ → FieldResponse} {params : HamiltonianParameters}
     {a μ q hbar P u n₀ n₁ C δ F ε γ : ℝ} {total reference : ℝ → ℝ}
-    (hμ : |μ| < slice.halfGap) (hq : q ≠ 0) (hδ : 0 < δ)
-    (hu₀ : u ≠ 0) (hbar₀ : 0 < hbar) (hγ : γ * hbar ^ 2 = slice.effectiveMass * u ^ 2)
+    (hmass : 0 < params.effectiveMass) (hμ : |μ| < |params.exchangeSplitting|)
+    (hq : q ≠ 0) (hδ : 0 < δ)
+    (hu₀ : u ≠ 0) (hbar₀ : 0 < hbar) (hγ : γ * hbar ^ 2 = params.effectiveMass * u ^ 2)
     (hn₀ : 0 < n₀) (hw : n₀ < n₁) (hε : 2 * u ^ 2 * C ≤ ε * (δ * n₀))
     (hr : ∀ n ∈ Set.Icc n₀ n₁, ∀ᶠ η in 𝓝[>] (0 : ℝ),
       let D := X n η
-      D.slice = slice ∧ D.charge = q ∧ D.hbar = hbar ∧ D.cutoff = P ∧
+      D.params = params ∧ D.charge = q ∧ D.hbar = hbar ∧ D.cutoff = P ∧
       D.strength = u ∧ D.density = n ∧ D.broadening = η ∧ D.RegularResponse a μ C δ F)
     (ht : ∀ n ∈ Set.Icc n₀ n₁, Tendsto
       (fun η => (X n η).response.hall a μ q hbar P) (𝓝[>] 0) (𝓝 (total n)))
     (hi : ∀ n ∈ Set.Icc n₀ n₁, Tendsto
       (fun η => (X n η).response.intrinsic.hall a μ q hbar P) (𝓝[>] 0) (𝓝 (reference n))) :
-    μ - RashbaExchange.lowerBandMinimum slice.toRashba ∈
-      Set.Ioo (slice.resonanceEnergy - 2 * slice.halfGap) slice.resonanceEnergy ∧
+    μ - lowerBandMinimum params ∈
+      Set.Ioo (resonanceEnergy params - 2 * |params.exchangeSplitting|) (resonanceEnergy params) ∧
     (Set.Ioo (γ * n₀) (γ * n₁)).Nonempty ∧
     ∀ n : ℝ, γ * n ∈ Set.Icc (γ * n₀) (γ * n₁) → |total n - reference n| ≤ ε +
       ‖dimensionlessSheetConductivity q hbar‖ *
@@ -293,10 +193,9 @@ theorem intrinsic_window {X : ℝ → ℝ → OnodaField} {slice : Onoda.Slice}
     by_contra! h
     have hle := mul_nonpos_of_nonpos_of_nonneg h (sq_pos_of_pos hbar₀).le
     rw [hγ] at hle
-    exact (mul_pos slice.effectiveMass_pos (sq_pos_of_ne_zero hu₀)).not_ge hle
-  refine ⟨(slice.mem_resonance_iff μ).mpr ?_,
+    exact (mul_pos hmass (sq_pos_of_ne_zero hu₀)).not_ge hle
+  refine ⟨(mem_resonance_iff params μ).mpr hμ,
     Set.nonempty_Ioo.mpr (mul_lt_mul_of_pos_left hw hpos), ?_⟩
-  · simpa [Onoda.Slice.toRashba, abs_of_pos slice.halfGap_pos] using hμ
   intro n hwin
   have hn : n ∈ Set.Icc n₀ n₁ :=
     ⟨le_of_mul_le_mul_left hwin.1 hpos, le_of_mul_le_mul_left hwin.2 hpos⟩
@@ -319,7 +218,5 @@ theorem intrinsic_window {X : ℝ → ℝ → OnodaField} {slice : Onoda.Slice}
   rw [hq', hh, hP] at hle
   exact hle
 
-end OnodaField
-
 end
-end QuantumTheory.Models.MassiveDirac.Keldysh
+end QuantumTheory.Models.RashbaExchange.Keldysh.FieldResponse

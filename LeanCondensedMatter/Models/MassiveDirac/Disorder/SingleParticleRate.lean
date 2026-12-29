@@ -26,15 +26,16 @@ noncomputable section
 This is the convention `1 / τ_sp = 2 Γ_Born / ℏ`. It is a model-specific microscopic output, not
 the phenomenological current-relaxation time `τ_tr`. -/
 def continuumBornUpperBandSingleParticleScatteringRate
-    (v m fermiEnergy disorderStrength hbar : ℝ) : ℝ :=
+    (v m fermiEnergy disorderStrength hbar : ℝ) (hhbar : hbar ≠ 0) (hF : fermiEnergy ≠ 0) : ℝ :=
   scatteringRateOfDamping hbar (continuumBornUpperBandDampingEnergy
-    v m fermiEnergy disorderStrength hbar)
+    v m fermiEnergy disorderStrength hbar hF) hhbar
 
 /-- Closed physical-momentum expression for the upper-band Born single-particle scattering rate. -/
 theorem continuumBornUpperBandSingleParticleScatteringRate_eq
-    (v m fermiEnergy disorderStrength hbar : ℝ) (hF : fermiEnergy ≠ 0) :
+    (v m fermiEnergy disorderStrength hbar : ℝ)
+    (_hv : v ≠ 0) (hhbar : hbar ≠ 0) (hF : fermiEnergy ≠ 0) :
     continuumBornUpperBandSingleParticleScatteringRate
-        v m fermiEnergy disorderStrength hbar =
+        v m fermiEnergy disorderStrength hbar hhbar hF =
       disorderStrength / (2 * hbar ^ 3 * v ^ 2) *
         (fermiEnergy + m ^ 2 / fermiEnergy) := by
   unfold continuumBornUpperBandSingleParticleScatteringRate scatteringRateOfDamping
@@ -50,7 +51,7 @@ theorem continuumBornUpperBandSingleParticleScatteringRate_pos
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar) (hdisorder : 0 < disorderStrength)
     (hmF : |m| < fermiEnergy) :
     0 < continuumBornUpperBandSingleParticleScatteringRate
-      v m fermiEnergy disorderStrength hbar := by
+      v m fermiEnergy disorderStrength hbar hhbar.ne' ((abs_nonneg m).trans_lt hmF).ne' := by
   exact (scatteringRateOfDamping_pos_iff hhbar).mpr
     (continuumBornUpperBandDampingEnergy_pos
       v m fermiEnergy disorderStrength hbar

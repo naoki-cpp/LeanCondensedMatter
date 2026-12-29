@@ -3,14 +3,14 @@ import LeanCondensedMatter.Math.Analysis.OrderedSimplex.EventCut
 import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
 import LeanCondensedMatter.Math.Combinatorics.Order.StableEventProduct
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
 import Mathlib.LinearAlgebra.Multilinear.Curry
 import Mathlib.Logic.Equiv.Fin.Basic
@@ -26,7 +26,7 @@ set_option linter.style.header false
 
 Number-conserving one-body operators are lifted with `occupationDgamma`.
 Their stable two-insertion Dyson coefficients expand in the canonical four
-elementary source fields. Vacuum normalization removes vacuum components;
+elementary source operators. Vacuum normalization removes vacuum components;
 grouped connectedness removes the product of the normalized one-point moments.
 
 The stable order retains the first observable at coincident times. For ordered
@@ -45,9 +45,9 @@ noncomputable section
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {r : ℕ}
 
-/-- The fixed elementary field labels of two number-conserving bilinears.
+/-- The fixed elementary ladder labels of two number-conserving bilinears.
 The order is creation, annihilation, creation, annihilation. -/
-def pairedObservableExternalLabels (p : (Mode × Mode) × (Mode × Mode)) : Fin 4 → Common.FieldLabel Mode :=
+def pairedObservableExternalLabels (p : (Mode × Mode) × (Mode × Mode)) : Fin 4 → Common.LadderLabel Mode :=
   fun e => if e = 0 then .creation p.1.1 else if e = 1 then .annihilation p.1.2
     else if e = 2 then .creation p.2.1 else .annihilation p.2.2
 
@@ -62,13 +62,13 @@ noncomputable def bilinearObservableTimedEventOperator {n : ℕ}
     (fun e => if e = 0 then imaginaryTimeEvolve ε τ (occupationDgamma leftKernel)
       else imaginaryTimeEvolve ε τ' (occupationDgamma rightKernel))
     (fun v => Common.interactionPicture (fermionEnergy ε)
-      (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v)) (σ v))
+      (Common.ladderProduct create annihilate (List.ofFn (q v).localLeg)) (σ v))
 
 /-- At every perturbative order, the stable product of full observables and
 interaction vertices is the observable-kernel-weighted sum of the canonical
-signed four-field products. Each composite observable occurs exactly once.
+signed four-point products. Each composite observable occurs exactly once.
 The equal-observable-time convention is stable, not half-symmetrized. -/
-theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
+theorem bilinearObservableTimedEventProduct_eq_four_ladders {n : ℕ}
     (ε : Mode → ℝ) (τ τ' : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ)
     (q : Fin n → Common.NumberConservingVertexLabel Mode r) (σ : Fin n → ℝ) :
     ((Combinatorics.stableEventOrder (m := 2)
@@ -83,12 +83,12 @@ theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
   let P : (Fin 2 → A) →ₘₗ[ℂ] (Fin n → A) →ₘₗ[ℂ] A :=
     (Combinatorics.timeOrderedVertexProduct ℂ A (m := 2) times σ).currySum
   let vertex (v : Fin n) := Common.interactionPicture (fermionEnergy ε)
-    (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v)) (σ v)
+    (Common.ladderProduct create annihilate (List.ofFn (q v).localLeg)) (σ v)
   let weight (e : Fin 2) (p : Mode × Mode) :=
     (if e = 0 then leftKernel else rightKernel) p.1 p.2
   let field (e : Fin 2) (p : Mode × Mode) :=
-    externalFieldOperator ε (times e) (.creation p.1) *
-      externalFieldOperator ε (times e) (.annihilation p.2)
+    evolvedLadderOperator ε ⟨times e, .creation p.1⟩ *
+      evolvedLadderOperator ε ⟨times e, .annihilation p.2⟩
   have hfull : bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ =
       Sum.elim (fun e : Fin 2 => ∑ p, weight e p • field e p) vertex := by
     funext t
@@ -145,7 +145,7 @@ private noncomputable def bilinearObservableDysonIntegrand
               (Common.twoPointExternalTimes τ τ') σ).map
             (bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ)).prod)
 
-private theorem bilinearObservableDysonIntegrand_eq_four_fields
+private theorem bilinearObservableDysonIntegrand_eq_four_ladders
     {n : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)
     (σ : Fin n → ℝ) :
@@ -157,7 +157,7 @@ private theorem bilinearObservableDysonIntegrand_eq_four_fields
             (Common.pairedExternalTimes τ τ') σ := by
   classical
   unfold bilinearObservableDysonIntegrand sourceVertexDysonIntegrand Common.twoPointExternalTimes
-  simp only [bilinearObservableTimedEventProduct_eq_four_fields, map_sum, map_smul,
+  simp only [bilinearObservableTimedEventProduct_eq_four_ladders, map_sum, map_smul,
     smul_eq_mul, Fintype.sum_prod_type]
   simp_rw [Finset.mul_sum]
   iterate 4
@@ -168,7 +168,7 @@ private theorem bilinearObservableDysonIntegrand_eq_four_fields
   intro q _
   ring
 
-/-- Integrating the weighted four-field expansion gives the composite coefficient. -/
+/-- Integrating the weighted four-point expansion gives the composite coefficient. -/
 private theorem integral_bilinearObservableDysonIntegrand
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) :
@@ -179,7 +179,7 @@ private theorem integral_bilinearObservableDysonIntegrand
             sourceVertexDysonCoefficient (E := 2) ε β μ g
               (pairedObservableExternalLabels ((i, j), (k, l))) (Common.pairedExternalTimes τ τ') n := by
   classical
-  have h := bilinearObservableDysonIntegrand_eq_four_fields (n := n) ε β μ τ τ' g leftKernel rightKernel
+  have h := bilinearObservableDysonIntegrand_eq_four_ladders (n := n) ε β μ τ τ' g leftKernel rightKernel
   have hterm (p : (Mode × Mode) × (Mode × Mode)) :=
     (intervalIntegral.measurableLocallyBounded_const
       (leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)).mul
@@ -195,25 +195,25 @@ private theorem integral_bilinearObservableDysonIntegrand
 omit [LinearOrder Mode] [Fintype Mode] in
 /-- The two number-conserving observable blocks carry no net chemical-potential
 factor: each creation and annihilation share the same time. -/
-private theorem externalFieldFamilyChemicalPotentialFactor_pairedObservable
+private theorem insertionChemicalPotentialFactor_pairedObservable
     (μ τ τ' : ℝ) (p : (Mode × Mode) × (Mode × Mode)) :
-    externalFieldFamilyChemicalPotentialFactor μ (pairedObservableExternalLabels p)
+    Common.insertionChemicalPotentialFactor μ (pairedObservableExternalLabels p)
       (Common.pairedExternalTimes τ τ') = 1 := by
-  simp [externalFieldFamilyChemicalPotentialFactor, Fin.prod_univ_four,
+  simp [Common.insertionChemicalPotentialFactor, Fin.prod_univ_four,
     pairedObservableExternalLabels, Common.pairedExternalTimes, Common.pairedExternalOwner,
-    Common.twoPointExternalTimes, externalFieldChemicalPotentialFactor, ← Complex.exp_add]
+    Common.twoPointExternalTimes, Common.ladderChemicalPotentialFactor, Complex.ofReal_neg, mul_neg, ← Complex.exp_add]
 
-/-- The elementary fields of a single number-conserving bilinear insertion. -/
-def creationAnnihilationSourceLabels (p : Mode × Mode) : Fin 2 → Common.FieldLabel Mode :=
+/-- The elementary operators of a single number-conserving bilinear insertion. -/
+def creationAnnihilationSourceLabels (p : Mode × Mode) : Fin 2 → Common.LadderLabel Mode :=
   fun e => if e = 0 then .creation p.1 else .annihilation p.2
 
 omit [LinearOrder Mode] [Fintype Mode] in
-private theorem externalFieldFamilyChemicalPotentialFactor_creationAnnihilation
+private theorem insertionChemicalPotentialFactor_creationAnnihilation
     (μ τ : ℝ) (p : Mode × Mode) :
-    externalFieldFamilyChemicalPotentialFactor μ (creationAnnihilationSourceLabels p)
+    Common.insertionChemicalPotentialFactor μ (creationAnnihilationSourceLabels p)
       (fun _ => τ) = 1 := by
-  simp [creationAnnihilationSourceLabels, externalFieldFamilyChemicalPotentialFactor,
-    Fin.prod_univ_two, externalFieldChemicalPotentialFactor, ← Complex.exp_add]
+  simp [creationAnnihilationSourceLabels, Common.insertionChemicalPotentialFactor,
+    Fin.prod_univ_two, Common.ladderChemicalPotentialFactor, Complex.ofReal_neg, mul_neg, ← Complex.exp_add]
 
 /-- The partition identifying the two adjacent pairs of elementary observable slots. -/
 noncomputable def observablePairPartition : Finpartition (Finset.univ : Finset (Fin 4)) :=
@@ -291,8 +291,8 @@ theorem coeff_weightedGroupedSourceCumulantSeries_pair_eq_sum_preconnected
       decide
     · exact False.elim (hAB (Subtype.ext (ha.trans hb.symm)))
 
-/-- The grouped covariance uses the full four-field moment and its two
-two-field restrictions. The ordinary two-element cumulant is their covariance. -/
+/-- The grouped covariance uses the full four-point moment and its two
+two-operator restrictions. The ordinary two-element cumulant is their covariance. -/
 private theorem groupedPairedObservableMoment_eq_covariance
     (ε : Mode → ℝ) (β : ℝ) (g : Common.NumberConservingVertexLabel Mode r → ℂ)
     (τ τ' : ℝ) (i j k l : Mode) :
@@ -326,7 +326,7 @@ private theorem groupedPairedObservableMoment_eq_covariance
   congr 1; congr 1 <;> congr 1 <;> funext e <;> fin_cases e <;> rfl
 
 /-- The grouped two-source cumulant subtracts the product of normalized
-one-source means. This is not the elementary four-field cumulant. -/
+one-source means. This is not the elementary four-point cumulant. -/
 private theorem weightedGroupedSourceCumulantSeries_pair_eq_covariance
     (ε : Mode → ℝ) (β μ τ τ' : ℝ) (hβ : 0 ≤ β)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
@@ -346,15 +346,15 @@ private theorem weightedGroupedSourceCumulantSeries_pair_eq_covariance
     ε β μ hβ g pairedObservableExternalLabels (Common.pairedExternalTimes τ τ')
     (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)
     (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)
-    (fun p => by rw [externalFieldFamilyChemicalPotentialFactor_pairedObservable μ τ τ' p, mul_one]),
+    (fun p => by rw [insertionChemicalPotentialFactor_pairedObservable μ τ τ' p, mul_one]),
     normalizedWeightedSourceDysonSeries_eq_vacuumFree (E := 1)
       ε β μ hβ g creationAnnihilationSourceLabels (fun _ => τ)
       (fun p => leftKernel p.1 p.2) (fun p => leftKernel p.1 p.2)
-      (fun p => by rw [externalFieldFamilyChemicalPotentialFactor_creationAnnihilation μ τ p, mul_one]),
+      (fun p => by rw [insertionChemicalPotentialFactor_creationAnnihilation μ τ p, mul_one]),
     normalizedWeightedSourceDysonSeries_eq_vacuumFree (E := 1)
       ε β μ hβ g creationAnnihilationSourceLabels (fun _ => τ')
       (fun p => rightKernel p.1 p.2) (fun p => rightKernel p.1 p.2)
-      (fun p => by rw [externalFieldFamilyChemicalPotentialFactor_creationAnnihilation μ τ' p, mul_one])]
+      (fun p => by rw [insertionChemicalPotentialFactor_creationAnnihilation μ τ' p, mul_one])]
   unfold weightedGroupedSourceCumulantSeries
   simp only [Fintype.sum_prod_type, vacuumFreeSourceDysonSeries_eq_connected_two]
   simp_rw [groupedPairedObservableMoment_eq_covariance (fun m => ε m - μ) β g τ τ']
@@ -396,19 +396,19 @@ theorem weightedPairedSourceDysonCoefficient_mul_partition_eq_trace
           sourceVertexDysonCoefficient (E := 2) ε β μ g
             (pairedObservableExternalLabels ((i, j), (k, l))) (Common.pairedExternalTimes τ τ') n) =
       Common.dysonTwoInsertionTraceCoeff (fermionEnergy (fun i => ε i - μ))
-        (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
+        (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
         (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma leftKernel))
         (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma rightKernel))
         (β - τ) (τ - τ') τ' n := by
   classical
   let δ : Mode → ℝ := fun i => ε i - μ
   let energy := fermionEnergy δ
-  let V := Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
+  let V := Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
   let A := occupationDgamma leftKernel
   let B := occupationDgamma rightKernel
   let Z : ℂ := QuantumTheory.eigenbasisPartitionFunction energy β
   simp_rw [sourceVertexDysonCoefficient_eq_shiftedDispersion (E := 2) ε β μ,
-    externalFieldFamilyChemicalPotentialFactor_pairedObservable (Mode := Mode) μ τ τ', one_mul]
+    insertionChemicalPotentialFactor_pairedObservable (Mode := Mode) μ τ τ', one_mul]
   have hsource := integral_bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel n
   rw [← hsource]
   change Z * intervalIntegral.orderedSimplexIntegral n β
@@ -416,33 +416,16 @@ theorem weightedPairedSourceDysonCoefficient_mul_partition_eq_trace
       Common.dysonTwoInsertionTraceCoeff energy V
         (Common.finiteContinuousOperatorAlgEquiv A) (Common.finiteContinuousOperatorAlgEquiv B)
         (β - τ) (τ - τ') τ' n
-  rw [← intervalIntegral.orderedSimplexIntegral_smul]
-  apply Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff energy V A B n h0 horder hβ
-  · intro σ hσ _
-    let ext : Fin 2 → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode := fun e =>
-      if e = 0 then imaginaryTimeEvolve δ τ (occupationDgamma leftKernel)
-      else imaginaryTimeEvolve δ τ' (occupationDgamma rightKernel)
-    let vertex : Fin n → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-      fun i => -Common.interactionPicture energy V (σ i)
-    let X := ((Combinatorics.stableEventOrder (m := 2)
-      (Common.twoPointExternalTimes τ τ') σ).map (Sum.elim ext vertex)).prod
-    have hG : bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel σ =
-        Common.finiteGibbsExpectation energy β X := by
-      have h := congrArg (Common.finiteGibbsExpectation energy β)
-        (stableEventOrder_prod_sum_eq_interaction δ
-          (Common.twoPointExternalTimes τ τ') ext g σ)
-      simpa only [bilinearObservableDysonIntegrand, bilinearObservableTimedEventOperator, sub_zero, map_sum, map_smul,
-        smul_eq_mul, energy, X, ext, vertex, V] using h
-    change Z * bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel σ = _
-    rw [hG, Common.eigenbasisPartitionFunction_mul_finiteGibbsExpectation]
-    have hcut := intervalIntegral.stableEventOrder_prod_two_eq_cut
-      (Common.twoPointExternalTimes τ τ') horder σ hσ ext vertex
-    change X = _ at hcut
-    rw [hcut, Common.twoPointExternalTimes_zero, Common.twoPointExternalTimes_one]
-    simp only [map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
-      Function.comp_def, vertex, map_neg, Common.continuousInteractionPicture, ext,
-      ite_eq_left (show (0 : Fin 2) = 0 from rfl), ite_eq_right (show (1 : Fin 2) ≠ 0 by decide),
-      Common.interactionPicture, imaginaryTimeEvolve, A, B, energy]
+  apply Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff energy V A B n
+    (Common.twoPointExternalTimes τ τ') h0 horder hβ
+  intro σ _
+  let ext : Fin 2 → Module.End ℂ (OccupationFock Mode) := fun e =>
+    if e = 0 then imaginaryTimeEvolve δ τ A else imaginaryTimeEvolve δ τ' B
+  have h := congrArg (Common.finiteGibbsExpectation energy β)
+    (stableEventOrder_prod_sum_eq_interaction δ (Common.twoPointExternalTimes τ τ') ext g σ)
+  simpa only [bilinearObservableDysonIntegrand, bilinearObservableTimedEventOperator, sub_zero,
+    map_sum, map_smul, smul_eq_mul, energy, ext, V, A, B, Common.twoPointExternalTimes_zero,
+    Common.twoPointExternalTimes_one, imaginaryTimeEvolve, Common.interactionPicture] using h
 
 /-- The coincident creation-annihilation insertion has the actual
 one-observable thermal trace coefficient, multiplied by the free partition
@@ -455,19 +438,19 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
       sourceVertexDysonCoefficient (E := 1) ε β μ g
         (creationAnnihilationSourceLabels (i, j)) (fun _ => τ) n =
       Common.dysonOneInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
-        (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
+        (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
         (Common.finiteContinuousOperatorAlgEquiv (create i * annihilate j))
         (β - τ) τ n := by
   classical
   let δ : Mode → ℝ := fun k => ε k - μ
   let energy := fermionEnergy δ
-  let V := Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
+  let V := Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
   let A : Module.End ℂ (OccupationFock Mode) := create i * annihilate j
   let Z : ℂ := QuantumTheory.eigenbasisPartitionFunction energy β
-  let labels : Fin 2 → Common.FieldLabel Mode := fun e =>
+  let labels : Fin 2 → Common.LadderLabel Mode := fun e =>
     if e = 0 then .creation i else .annihilation j
-  have hphase : externalFieldFamilyChemicalPotentialFactor μ labels (fun _ => τ) = 1 :=
-    externalFieldFamilyChemicalPotentialFactor_creationAnnihilation μ τ (i, j)
+  have hphase : Common.insertionChemicalPotentialFactor μ labels (fun _ => τ) = 1 :=
+    insertionChemicalPotentialFactor_creationAnnihilation μ τ (i, j)
   change Z * sourceVertexDysonCoefficient (E := 1) ε β μ g labels (fun _ => τ) n = _
   rw [sourceVertexDysonCoefficient_eq_shiftedDispersion (E := 1) ε β μ,
     hphase, one_mul]
@@ -479,7 +462,7 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
   apply Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff energy V A n h0 hβ
   · intro σ hσ _
     let ext : Fin 2 → Module.End ℂ (OccupationFock Mode) := fun e =>
-      externalFieldOperator δ τ (labels e)
+      evolvedLadderOperator δ ⟨τ, labels e⟩
     let vertex : Fin n → Module.End ℂ (OccupationFock Mode) :=
       fun v => -Common.interactionPicture energy V (σ v)
     let L := Combinatorics.stableEventOrder (m := 2)
@@ -491,7 +474,7 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
     have hfixed (q : Fin n → Common.NumberConservingVertexLabel Mode r) :
         sourceVertexProduct (E := 1) δ labels (fun _ => τ) q σ =
           (L.map (Sum.elim ext (fun v => Common.interactionPicture energy
-            (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v))
+            (Common.ladderProduct create annihilate (List.ofFn (q v).localLeg))
             (σ v)))).prod := by
       unfold sourceVertexProduct
       rw [ht, sourceOrderSign_twoPoint]
@@ -510,16 +493,20 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
         smul_eq_mul, X, L, vertex, energy, V] using h
     change Z * f σ = _
     rw [hG, Common.eigenbasisPartitionFunction_mul_finiteGibbsExpectation]
+    have hcount : intervalIntegral.orderedSimplexAboveCutCount (Common.twoPointExternalTimes τ τ 0) σ ≤
+        intervalIntegral.orderedSimplexAboveCutCount (Common.twoPointExternalTimes τ τ 1) σ :=
+      intervalIntegral.orderedSimplexAboveCutCount_antitone
+        (show Common.twoPointExternalTimes τ τ 1 ≤ Common.twoPointExternalTimes τ τ 0 from le_rfl) σ
     have hcut := intervalIntegral.stableEventOrder_prod_two_eq_cut
       (Common.twoPointExternalTimes τ τ) le_rfl σ hσ ext vertex
     change X = _ at hcut
-    rw [hcut, Common.twoPointExternalTimes_zero, Common.twoPointExternalTimes_one]
+    rw [hcut, ← le_antisymm hcount (by exact le_rfl), Common.twoPointExternalTimes_zero]
     have hA : ext 0 * ext 1 = Common.interactionPicture energy A τ := by
-      change externalFieldOperator δ τ (labels 0) * externalFieldOperator δ τ (labels 1) =
+      change evolvedLadderOperator δ ⟨τ, labels 0⟩ * evolvedLadderOperator δ ⟨τ, labels 1⟩ =
         Common.heisenbergEvolve (Common.diagonalEvolutionEquiv energy) τ A
       simp only [labels, ite_eq_left (show (0 : Fin 2) = 0 from rfl),
-        ite_eq_right (show (1 : Fin 2) ≠ 0 by decide), externalFieldOperator_creation,
-        externalFieldOperator_annihilation, imaginaryTimeEvolve, energy, A, map_mul]
+        ite_eq_right (show (1 : Fin 2) ≠ 0 by decide), evolvedLadderOperator_creation,
+        evolvedLadderOperator_annihilation, imaginaryTimeEvolve, energy, A, map_mul]
     simp only [Nat.sub_self, List.take_zero, List.prod_nil, one_mul, add_zero]
     rw [mul_assoc _ (ext 0), ← mul_assoc (ext 0), hA]
     simp only [map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
@@ -550,11 +537,11 @@ theorem normalizedWeightedSourceDysonSeries_single_eq_traceSeries_mul_inv
     normalizedWeightedSourceDysonSeries (E := 1) ε β μ g
       creationAnnihilationSourceLabels (fun _ => τ) (fun p => kernel p.1 p.2) =
       PowerSeries.mk (Common.dysonOneInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
-        (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
+        (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
         (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma kernel))
         (β - τ) τ) *
       (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
-        (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))⁻¹ := by
+        (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))⁻¹ := by
   unfold normalizedWeightedSourceDysonSeries
   simp only [Fintype.sum_prod_type]
   apply PowerSeries.mul_inv_normalizeByConstantCoeff
@@ -581,12 +568,12 @@ theorem normalizedWeightedSourceDysonSeries_pair_eq_traceSeries_mul_inv
       pairedObservableExternalLabels (Common.pairedExternalTimes τ τ')
       (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2) =
       PowerSeries.mk (Common.dysonTwoInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
-        (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
+        (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
         (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma leftKernel))
         (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma rightKernel))
         (β - τ) (τ - τ') τ') *
       (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
-        (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))⁻¹ := by
+        (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))⁻¹ := by
   unfold normalizedWeightedSourceDysonSeries
   simp only [Fintype.sum_prod_type]
   apply PowerSeries.mul_inv_normalizeByConstantCoeff
@@ -605,7 +592,7 @@ theorem weightedGroupedSourceCumulantSeries_pair_eq_traceSeries
     (ε : Mode → ℝ) (β μ τ τ' : ℝ) (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
     let energy := fermionEnergy (fun k => ε k - μ)
-    let V := Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
+    let V := Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
     let A := Common.finiteContinuousOperatorAlgEquiv (occupationDgamma leftKernel)
     let B := Common.finiteContinuousOperatorAlgEquiv (occupationDgamma rightKernel)
     let Z := Common.dysonTraceSeries energy β V
@@ -629,7 +616,7 @@ theorem hasFPowerSeriesAt_weightedGroupedSourceCumulantSeries_pair
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
     HasFPowerSeriesAt (Common.analyticConnectedTwoInsertionTrace
       (fermionEnergy (fun k => ε k - μ))
-      (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
+      (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
       (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma leftKernel))
       (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma rightKernel))
       β τ τ') (.ofScalars ℂ fun n => PowerSeries.coeff n
@@ -647,7 +634,7 @@ theorem coeff_taylorSeries_integral_eq_weightedGroupedSourceCumulantSeries_pair
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)
     (w : ℝ → ℂ) (hw : Continuous w) (n : ℕ) :
     let energy := fermionEnergy (fun k => ε k - μ)
-    let V := Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
+    let V := Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
     let A := Common.finiteContinuousOperatorAlgEquiv (occupationDgamma leftKernel)
     let B := Common.finiteContinuousOperatorAlgEquiv (occupationDgamma rightKernel)
     PowerSeries.coeff n (PowerSeries.taylorSeries (fun z =>
@@ -674,7 +661,7 @@ theorem hasFPowerSeriesAt_normalizedWeightedSourceDysonSeries_single
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (kernel : Mode → Mode → ℂ) :
     HasFPowerSeriesAt (Common.analyticNormalizedOneInsertionTrace
       (fermionEnergy (fun k => ε k - μ))
-      (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
+      (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
       (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma kernel)) β)
       (.ofScalars ℂ fun n => PowerSeries.coeff n
         (normalizedWeightedSourceDysonSeries (E := 1) ε β μ g
@@ -709,7 +696,7 @@ private theorem constantCoeff_sourceVertexDysonSeries_observablePair
     PowerSeries.constantCoeff (sourceVertexDysonSeries (E := 1) ε β μ g
         (creationAnnihilationSourceLabels (i, j)) (fun _ => τ)) =
       Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β
-        ((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))) := by
+        ((evolvedLadderOperator ε ⟨τ, .creation i⟩ * evolvedLadderOperator ε ⟨τ, .annihilation j⟩)) := by
   classical
   unfold creationAnnihilationSourceLabels
   letI : Unique (Fin 0 → Common.NumberConservingVertexLabel Mode r) := Pi.uniqueOfIsEmpty _

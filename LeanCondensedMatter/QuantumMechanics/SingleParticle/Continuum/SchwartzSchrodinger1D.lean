@@ -53,8 +53,8 @@ The explicit growth hypothesis ensures multiplication preserves Schwartz space. 
 theorem positionOperator_apply (ψ : Space) (x : ℝ) :
     positionOperator ψ x = (x : ℂ) * ψ x := rfl
 
-/-- Velocity associated with `H = -κ D² + V`, namely `v = -2 i κ D / ℏ`. -/
-@[expose] noncomputable def velocityOperator (ℏ κ : ℝ) : Space →ₗ[ℂ] Space :=
+/-- For `ℏ ≠ 0`, the velocity associated with `H = -κ D² + V` is `v = -2 i κ D / ℏ`. -/
+@[expose] noncomputable def velocityOperator (ℏ κ : ℝ) (_hℏ : ℏ ≠ 0) : Space →ₗ[ℂ] Space :=
   ((2 : ℂ) * (Complex.I / (ℏ : ℂ)) * (-(κ : ℂ))) • (SchwartzMap.derivCLM ℂ ℂ).toLinearMap
 
 
@@ -75,12 +75,12 @@ theorem lie_schrodinger_localization_eq_kinetic
 
 /-- A first-order product rule for a local multiplier determines its Heisenberg derivative. -/
 private theorem heisenberg_localization_of_product_rule
-    (ℏ κ : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth)
+    (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth)
     (M N : Space →ₗ[ℂ] Space) (f : ℝ → ℂ)
     (hM : ∀ ψ x, M ψ x = f x * ψ x)
     (hD : ∀ ψ, SchwartzMap.derivCLM ℂ ℂ (M ψ) = N ψ + M (SchwartzMap.derivCLM ℂ ℂ ψ)) :
     (Complex.I / (ℏ : ℂ)) • ⁅schrodingerOperator κ potential hpotential, M⁆ =
-      (1 / 2 : ℂ) • (N.comp (velocityOperator ℏ κ) + (velocityOperator ℏ κ).comp N) := by
+      (1 / 2 : ℂ) • (N.comp (velocityOperator ℏ κ hℏ) + (velocityOperator ℏ κ hℏ).comp N) := by
   rw [lie_schrodinger_localization_eq_kinetic κ potential hpotential M f hM]
   apply LinearMap.ext
   intro ψ
@@ -105,11 +105,11 @@ private theorem derivative_position_apply (ψ : Space) :
   simpa only [one_mul] using (hc.mul (SchwartzMap.hasDerivAt ψ x)).deriv
 
 /-- Velocity is the Heisenberg derivative of position on the common invariant domain. -/
-theorem heisenberg_position_eq_velocity (ℏ κ : ℝ) (potential : ℝ → ℂ)
+theorem heisenberg_position_eq_velocity (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (potential : ℝ → ℂ)
     (hpotential : potential.HasTemperateGrowth) :
     (Complex.I / (ℏ : ℂ)) • ⁅schrodingerOperator κ potential hpotential,
-      positionOperator⁆ = velocityOperator ℏ κ := by
-  rw [heisenberg_localization_of_product_rule ℏ κ potential hpotential positionOperator
+      positionOperator⁆ = velocityOperator ℏ κ hℏ := by
+  rw [heisenberg_localization_of_product_rule ℏ κ hℏ potential hpotential positionOperator
     LinearMap.id (fun x : ℝ => (x : ℂ)) positionOperator_apply derivative_position_apply]
   rw [LinearMap.id_comp, LinearMap.comp_id]
   module
@@ -117,14 +117,14 @@ theorem heisenberg_position_eq_velocity (ℏ κ : ℝ) (potential : ℝ → ℂ)
 /-- Schrödinger localization has the standard first-order Heisenberg current form
 `(i/ℏ)[H,M_f] = 1/2 {M_(D f),v}` on complex Schwartz space. -/
 theorem heisenberg_localization_eq_symmetrized_velocity
-    (ℏ κ : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth)
+    (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth)
     (f : Space) :
     (Complex.I / (ℏ : ℂ)) •
         ⁅schrodingerOperator κ potential hpotential, multiplicationLinear f⁆ =
       (1 / 2 : ℂ) •
-        ((multiplicationLinear (SchwartzMap.derivCLM ℂ ℂ f)).comp (velocityOperator ℏ κ) +
-          (velocityOperator ℏ κ).comp (multiplicationLinear (SchwartzMap.derivCLM ℂ ℂ f))) :=
-  heisenberg_localization_of_product_rule ℏ κ potential hpotential
+        ((multiplicationLinear (SchwartzMap.derivCLM ℂ ℂ f)).comp (velocityOperator ℏ κ hℏ) +
+          (velocityOperator ℏ κ hℏ).comp (multiplicationLinear (SchwartzMap.derivCLM ℂ ℂ f))) :=
+  heisenberg_localization_of_product_rule ℏ κ hℏ potential hpotential
     (multiplicationLinear f) (multiplicationLinear (SchwartzMap.derivCLM ℂ ℂ f)) f
     (fun _ _ => rfl) (derivative_multiplication_apply f)
 end

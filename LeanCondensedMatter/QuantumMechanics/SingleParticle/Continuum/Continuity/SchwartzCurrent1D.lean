@@ -44,12 +44,13 @@ noncomputable section
 /-- The velocity-generated localization flux is a differential current for the concrete Schwartz
 Schrödinger localization transport. -/
 theorem schwartzVelocityLocalizationFlux_eq_comp1D
-    (ℏ κ : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth) :
-    ((heisenbergDerivation ℏ (SchwartzSchrodinger1D.schrodingerOperator κ potential hpotential)).comp
+    (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth) :
+    ((heisenbergDerivation (_hbar_ne := ⟨hℏ⟩) ℏ (SchwartzSchrodinger1D.schrodingerOperator κ potential hpotential)).comp
         SchwartzKinetic1D.multiplicationLinear) =
       (_root_.ConservationLaw.localizedQuantityFunctional
         SchwartzKinetic1D.multiplicationLinear
-        (SchwartzSchrodinger1D.velocityOperator ℏ κ)).comp (SchwartzMap.derivCLM ℂ ℂ).toLinearMap := by
+        (SchwartzSchrodinger1D.velocityOperator ℏ κ hℏ)).comp
+          (SchwartzMap.derivCLM ℂ ℂ).toLinearMap := by
   apply LinearMap.ext
   intro f
   simp only [LinearMap.comp_apply, heisenbergDerivation_apply,
@@ -58,7 +59,8 @@ theorem schwartzVelocityLocalizationFlux_eq_comp1D
   intro ψ
   have h := congrArg
     (fun T : SchwartzKinetic1D.Space →ₗ[ℂ] SchwartzKinetic1D.Space => T ψ)
-    (SchwartzSchrodinger1D.heisenberg_localization_eq_symmetrized_velocity ℏ κ potential hpotential f)
+    (SchwartzSchrodinger1D.heisenberg_localization_eq_symmetrized_velocity
+      ℏ κ hℏ potential hpotential f)
   simpa [SchwartzKinetic1D.multiplicationLinear,
     heisenbergScale,
     LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp,
@@ -68,16 +70,16 @@ theorem schwartzVelocityLocalizationFlux_eq_comp1D
 perturbation may mix internal components and depend on position; only its commutation
 with scalar localization matters. No separate component Hamiltonian is required. -/
 theorem schwartzComponentVelocityLocalizationFlux_eq_comp1D
-    {ι : Type*} (ℏ κ : ℝ) (potential : ℝ → ℂ)
+    {ι : Type*} (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (potential : ℝ → ℂ)
     (hpotential : potential.HasTemperateGrowth)
     (W : SchwartzComponents1D.State ι →ₗ[ℂ] SchwartzComponents1D.State ι)
     (hW : ∀ f, ⁅W, SchwartzComponents1D.multiplicationLinear (ι := ι) f⁆ = 0) :
-    ((heisenbergDerivation ℏ
+    ((heisenbergDerivation (_hbar_ne := ⟨hℏ⟩) ℏ
       ((SchwartzSchrodinger1D.schrodingerOperator κ potential hpotential).compLeft ι + W)).comp
         (SchwartzComponents1D.multiplicationLinear (ι := ι))) =
       (_root_.ConservationLaw.localizedQuantityFunctional
         (SchwartzComponents1D.multiplicationLinear (ι := ι))
-        ((SchwartzSchrodinger1D.velocityOperator ℏ κ).compLeft ι)).comp
+        ((SchwartzSchrodinger1D.velocityOperator ℏ κ hℏ).compLeft ι)).comp
           (SchwartzMap.derivCLM ℂ ℂ).toLinearMap := by
   apply LinearMap.ext
   intro f
@@ -89,7 +91,7 @@ theorem schwartzComponentVelocityLocalizationFlux_eq_comp1D
   have h := congrArg
     (fun T : SchwartzKinetic1D.Space →ₗ[ℂ]
       (SchwartzKinetic1D.Space →ₗ[ℂ] SchwartzKinetic1D.Space) => T f (ψ a))
-    (schwartzVelocityLocalizationFlux_eq_comp1D ℏ κ potential hpotential)
+    (schwartzVelocityLocalizationFlux_eq_comp1D ℏ κ hℏ potential hpotential)
   simp only [LinearMap.comp_apply, heisenbergDerivation_apply,
     _root_.ConservationLaw.localizedQuantityFunctional_apply] at h
   exact h

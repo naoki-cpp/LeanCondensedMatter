@@ -28,7 +28,7 @@ The source response is the causal convolution `∫₀ᵗ f(s) χᴿ_AB(t,s) ds`.
 two-time kernel is reduced to a function of the time difference without adding a separate
 correlation-function invariance axiom.
 
-The propagator group and the real time-scale parameter `hbar` are supplied independently.
+The propagator group and the nonzero real time-scale parameter `hbar` are supplied independently.
 The algebraic formulas require neither a bounded generator nor continuity. Physical applications
 supply `hbar > 0` and the correspondingly scaled propagators. Continuity of the scalar kernel is
 derived here from an explicit norm-continuous observable orbit; strong continuity of the
@@ -50,13 +50,15 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 
 /-- The two-time commutator susceptibility before imposing causal support. -/
-noncomputable def commutatorSusceptibility
+noncomputable def commutatorSusceptibility [_hbar_ne : NeZero hbar]
     (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (A B : H →L[ℂ] H) (t s : ℝ) : ℂ :=
   (Complex.I / (hbar : ℂ)) *
     expectation
       ⁅heisenbergEvolution U t A,
         heisenbergEvolution U s B⁆
+
+variable [NeZero hbar]
 
 /-- Exchanging both observable and time slots reverses the ungated commutator.
 This is not a symmetry of the retarded kernel's one-sided support. -/

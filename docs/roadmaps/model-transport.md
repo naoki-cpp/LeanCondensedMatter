@@ -173,28 +173,34 @@ non-crossing Hall response as \(W \to 0^+\). Crossed terms, a joint limit and
 a full scaling law remain outside this result.
 
 [Onoda, Sugimoto and Nagaosa](https://arxiv.org/pdf/cond-mat/0605580)
-consider a slice at fixed \(p_z\). The comparison requires the following steps:
+consider a slice at fixed \(p_z\). To realize
+[Eq. (2), Fig. 1](https://arxiv.org/pdf/cond-mat/0605580#page=2), use
+[RashbaExchange.HamiltonianParameters](../../LeanCondensedMatter/Models/RashbaExchange/Model.lean)
+with \(m_\mathrm{eff}=m>0\), \(\alpha_R=-v\) and \(\Delta=-\Delta_0\) for
+\(\Delta_0>0\).
 
-1. **Dispersion.** The [clean slice](../../LeanCondensedMatter/Models/MassiveDirac/Model/Onoda.lean)
-   in [Eq. (2), Fig. 1](https://arxiv.org/pdf/cond-mat/0605580#page=2) has mass parameter
-   \(-\Delta_0\) and Pauli coefficients rotated by \(+\pi/2\). The scalar term
-   \(p^2/(2m_\mathrm{eff})\) shifts the band energies but not the projectors or
-   interband curvature. At finite positive mass the two Hamiltonians coincide
-   only at the crossing momentum. The pure cone is recovered at every fixed
-   momentum as the effective mass tends to infinity at fixed velocity and gap,
-   not by setting the mass to zero. For occupation one must use the local
-   threshold \(\mu-p^2/(2m_\mathrm{eff})\) in the rotated pure cone.
-   This pointwise limit does not transfer a momentum integral or scaling law.
+1. **Dispersion.** The [comparison with the pure cone](../../LeanCondensedMatter/Models/Comparison/RashbaDirac.lean)
+   uses Dirac velocity \(v\), mass parameter \(-\Delta_0\) and a rotation by
+   \(+\pi/2\) sending \((p_x,p_y)\) to \((-p_y,p_x)\). The scalar term
+   \(p^2/(2m)\) shifts the band energies while preserving the projectors and
+   interband curvature. The cone's occupation threshold becomes
+   \(\mu-p^2/(2m)\). At finite positive mass the two Hamiltonians coincide
+   only at the crossing momentum. Taking \(m\to+\infty\) at fixed momentum,
+   velocity and gap recovers the pure cone pointwise. Transferring a momentum
+   integral or scaling law requires additional estimates.
    In the [shared dispersion](../../LeanCondensedMatter/Models/RashbaExchange/Model/Dispersion.lean),
    the Fermi contour is quadratic in \(p^2\) with a branch sign condition. Writing \(L=m_\mathrm{eff} v^2\), the exact lower continuum
    edge is \(-\Delta_0\) for \(L\le\Delta_0\) and
-   \(-(L^2+\Delta_0^2)/(2L)\) otherwise. The upper edge is \(\Delta_0\);
-   \(E_\mathrm{res}\) is the difference. The paper labels the upper branch
-   \(\varepsilon_-\), opposite to the sign of its Pauli contribution.
-   In the open resonance interval \(E_\mathrm{res}-2\Delta_0<E_F<E_\mathrm{res}\),
-   equivalently \(|\mu|<\Delta_0\), only the lower band crosses the
-   chemical potential. Its occupied disk ends at one circle of positive
-   radial velocity. Choose the cutoff strictly beyond it.
+   \(-(L^2+\Delta_0^2)/(2L)\) otherwise. The [resonance energy](../../LeanCondensedMatter/Models/RashbaExchange/Model/Resonance.lean)
+   \(E_\mathrm{res}\) measures the upper band minimum \(\Delta_0\) from that
+   lower edge. The paper labels the upper branch \(\varepsilon_-\) and the
+   lower branch \(\varepsilon_+\). Lean's `TwoBand.bandSign` gives the sign
+   of the Pauli contribution, so these labels have the opposite signs.
+   For \(E_F=\mu-\min E_{\rm lower}\), `mem_resonance_iff` identifies
+   \(E_\mathrm{res}-2\Delta_0<E_F<E_\mathrm{res}\) with \(|\mu|<\Delta_0\).
+   In this open interval `single_fermi_circle` gives one lower-band Fermi
+   circle with positive radial velocity. Its interior is occupied and the
+   upper band is empty. Choose the disk cutoff strictly beyond this circle.
 2. **Impurities.** For an axial trial self-energy \(Σ=s_0 I+s_z σ_z\), the
    [finite-disk Dyson loop](../../LeanCondensedMatter/Models/RashbaExchange/TMatrix.lean)
    uses the same Σ in the resolvent and the impurity equation. With no radial
@@ -216,20 +222,21 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    \(Σ=n u I+n u^2 G_\mathrm{loc}+O(u^3)\) at fixed density. This separates the
    mean potential but does not control feedback.
 3. **Keldysh response.** For a local self-energy the
-   [lesser coefficients](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/LinearField.lean)
+   [lesser coefficients](../../LeanCondensedMatter/Transport/Keldysh.lean)
    give \(δG^< = f'G_I+f(δG^A-δG^R)\). The
-   [field equations](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/TMatrix.lean)
+   [field equations](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/TMatrix.lean)
    use a supplied retarded solution and the ordered RA and same-side impurity
    insertions of [Eqs. (14)–(15)](https://arxiv.org/pdf/cond-mat/0605580#page=2).
    The kinetic equation retains the regulator in the inverse-propagator jump.
-   At zero temperature the [conductivity](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Conductivity.lean)
+   At zero temperature the [disk conductivity](../../LeanCondensedMatter/Transport/Keldysh/Disk.lean)
    evaluates I at μ and integrates II from the lower energy cutoff a to μ.
    For clean resolvents the sum is the finite-window Bastin integral plus the
    surface primitive at a. An explicitly field-dependent measured current
-   would add a contact term. The pure-cone Born–Dyson tensor supplies only I.
+   would add a contact term. The [pure-cone Born–Dyson tensor](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Conductivity.lean)
+   supplies only I.
    The same-side field equations require a supplied solution on the occupied interval.
 4. **Surface vertex.** For a retarded axial solution at positive density, disk
-   [rotation symmetry](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Circular.lean)
+   [rotation symmetry](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Circular.lean)
    determines both directions from one complex source amplitude \(b\)
    and one RA integral \(k\). Under a quarter turn the upper source gains
    a factor \(-i\) and the measured upper trace gains \(i\).
@@ -237,48 +244,64 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    their upper partners. Their product is the conjugate of the upper
    contraction. The lower propagation integral is \(\bar k\).
    Write \(w=T^R_\uparrow\overline{T^R_\downarrow}\). Each
-   [vertex component](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Vertex.lean)
+   [vertex component](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Vertex.lean)
    is \(wb/(1-wk)\) or its lower-channel counterpart with the conjugate
    weight. For the retarded local loop \(G\), each diagonal amplitude equals
    \(u/(1-uG_{ii})\) at the same strength \(u\). Both the source \(b\) and propagation integral \(k\) include \(n\).
    At regular denominators, exchanging just the T matrices changes the upper
    component by \((w-\bar w)b/[(1-wk)(1-\bar w k)]\). The exchange-odd
    surface response is half the resulting conductivity difference.
-   The [weight difference](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Skew.lean)
+   The [weight difference](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Skew.lean)
    probes the relative scattering phase. It vanishes at scalar Born order.
-5. **Metallic regimes.** Take the zero-regulator boundary at positive
-   density before dilution, keeping the scalar impurity strength \(u\)
-   and cutoff fixed. The [single-circle result](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Metallic.lean)
+5. **Metallic regimes.** The [dilution criterion](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Dilution.lean)
+   uses one set of moments for both sheet coordinates. At finite width
+   the upper longitudinal contraction \(c\) fixes the Hall contraction
+   \(-ic\). With \(z=wc/(1-wk)\), the vertex corrections to the scaled
+   longitudinal and Hall responses are \(2\operatorname{Re}z\) and
+   \(2\operatorname{Im}z\), respectively. The bare and occupied terms
+   remain separate in each coordinate.
+   First take \(\eta\to0^+\) at positive \(n\), then \(n\to0^+\) at
+   fixed \(u\) and cutoff. If \(k\to K\) and \(c\to C\) with \(K,C\)
+   real, the corresponding limiting \(z\) is \(wC/(1-wK)\) for the
+   limiting weight \(w\) with \(1-wK\ne0\).
+   With bare longitudinal residue \(B\), vanishing bare Hall and sea residues,
+   and \(B+2\operatorname{Re} z>0\), the real longitudinal response is
+   eventually positive and the Hall ratio tends to
+   \(2\operatorname{Im} z/(B+2\operatorname{Re} z)\).
+
+   The [single-circle result](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Metallic.lean)
    uses the diagonal boundary loops \(g_i\), \(t_i=u/(1-u g_i)\),
    \(w=t_0\overline{t_1}\), and the diagonal weights \(p,q\) of the
-   lower-band projector. For a regular pole of mass \(L\), the common RA
-   integral has residue \(K=Lpq\). The bare longitudinal residue is
-   \(B=L(\hbar v_F)^2/2\). The source and measured current are integrated
-   separately and give \(C=BK/2\). The optical identity implies
-   \(2K\operatorname{Re}w\le1\). The longitudinal response is eventually
-   positive and the total Hall angle tends to
+   lower-band projector. For pole weight \(\pi\nu>0\), the common RA
+   integral has residue \(K=\pi\nu pq\). The bare longitudinal residue is
+   \(B=\pi\nu(\hbar v_F)^2/2\). Integrating the source and measured current
+   separately gives \(C=BK/2\). The optical identity implies
+   \(2K\operatorname{Re}w\le1\) and positive longitudinal residue.
+   The total Hall ratio therefore tends to
    \[
      S(u)=\frac{K\operatorname{Im}w}{1-K\operatorname{Re}w}.
    \]
-   The leading Hall term is odd under exchange of the scattering amplitudes.
+   Exchanging the scattering amplitudes at fixed propagators reverses the
+   leading Hall term.
 
-   The [intrinsic comparison](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Intrinsic.lean)
+   The [intrinsic reference](../../LeanCondensedMatter/Transport/Keldysh/Intrinsic.lean)
    keeps both equilibrium propagators and removes the two field vertices
    as in [Fig. 2(b)](https://arxiv.org/pdf/cond-mat/0605580#page=3).
-   Varying \(n\in[n_0,n_1]\) with \(0<n_0<n_1\) and \(u\ne0\) gives
+   In the [Rashba-exchange comparison](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Intrinsic.lean),
+   varying \(n\in[n_0,n_1]\) with \(0<n_0<n_1\) and \(u\ne0\) gives
    a nonempty interval of [Born scattering scales](https://arxiv.org/pdf/0712.0210#page=10)
    \(\gamma_{\rm Born}=m n u^2/\hbar^2\). An upper bound \(C_*\) on the
    scaled undressed contraction and a lower bound \(\delta>0\) on the
    modulus of the cleared transport denominator give a surface error at most
-   \(2u^2 C_*/(\delta n_0)\). The remaining error is bounded separately
-   by the same-side insertion traces over the occupied window and disk.
-   The estimate passes to existing DC boundaries at each density.
+   \(2u^2 C_*/(\delta n_0)\). A separate bound controls the same-side
+   insertion traces over the occupied window and disk. The estimate passes
+   to existing DC limits at each density.
 
-   These results are conditional on the supplied solution family. For
-   dilution, verify the regular radial factors of the loops and surface kernels,
-   the projected width and the occupied-integrand bound for that family. For the intrinsic regime,
-   establish the uniform kernel bounds at the proposed densities. A small
-   error for a particular scattering window requires quantitative bounds.
+   These results assume a supplied solution family. The dilution limit requires
+   regular radial factors for the loops and surface kernels, a projected width
+   relation and a bound on the occupied integrand. The intrinsic comparison
+   requires uniform kernel bounds across the density interval. A small error
+   for a particular scattering window requires quantitative estimates.
 6. **Hopping.** A separate localized network uses the [activated form of Liu, Liu and Sinova](https://arxiv.org/pdf/1104.1473#page=10):
    `sₓₓ = P exp(−t)`, `sᴬᴴ = H sₓₓ² exp(c t)`, with `t = βξc → ∞` and fixed conductivity units.
    For eventually positive `P` and nonzero signed `H` with both log magnitudes sublinear in `t`,

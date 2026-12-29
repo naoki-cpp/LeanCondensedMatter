@@ -1,7 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition
 import LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderLabel
 
 set_option linter.style.header false
 
@@ -44,7 +44,7 @@ noncomputable def completedQuarticVertexOperator (q : Common.NumberConservingVer
 private theorem quartic_mem_graph (q : Common.NumberConservingVertexLabel Mode 2)
     (x : FockSpace Mode) :
     (algebraicToCompleted x, algebraicToCompleted
-      (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg q x)) ∈
+      (Common.ladderProduct create annihilate (List.ofFn q.localLeg) x)) ∈
       (completedQuarticVertexOperator q).graph := by
   have hc (i : Mode) (y : FockSpace Mode) :
       (algebraicToCompleted y, algebraicToCompleted (create i y)) ∈ (completedCreate i).graph :=
@@ -73,7 +73,7 @@ theorem completedQuarticVertexOperator_algebraicCore
     completedQuarticVertexOperator q
         ⟨algebraicToCompleted x,
           algebraicToCompleted_mem_completedQuarticVertexOperator_domain q x⟩ =
-      algebraicToCompleted (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg q x) := by
+      algebraicToCompleted (Common.ladderProduct create annihilate (List.ofFn q.localLeg) x) := by
   exact ((LinearPMap.image_iff _).mpr (quartic_mem_graph q x)).symm
 
 /-- The exact domain of every completed quartic vertex is dense. -/
@@ -149,7 +149,7 @@ theorem completedQuarticInteractionOn_algebraicCore
     completedQuarticInteractionOn support g
         ⟨algebraicToCompleted x,
           algebraicToCompleted_mem_completedQuarticInteractionDomain support x⟩ =
-      algebraicToCompleted (Common.fieldInteractionOn support create annihilate Common.NumberConservingVertexLabel.localLeg g x) := by
+      algebraicToCompleted (Common.ladderInteractionOn support create annihilate Common.NumberConservingVertexLabel.localLeg g x) := by
   classical
   change
     (∑ q ∈ support.attach, g q.1 •
@@ -158,7 +158,7 @@ theorem completedQuarticInteractionOn_algebraicCore
           algebraicToCompleted_mem_completedQuarticInteractionDomain support x⟩ =
       _
   simp only [LinearMap.sum_apply, LinearMap.smul_apply]
-  rw [Common.fieldInteractionOn, LinearMap.sum_apply, map_sum]
+  rw [Common.ladderInteractionOn, LinearMap.sum_apply, map_sum]
   conv_rhs => rw [← Finset.sum_attach]
   apply Finset.sum_congr rfl
   intro q hq

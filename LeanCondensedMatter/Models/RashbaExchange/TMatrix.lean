@@ -16,8 +16,9 @@ set_option linter.style.header false
 # Self-consistent T-matrix equation at a finite momentum cutoff
 
 Onoda, Sugimoto and Nagaosa, arXiv:0712.0210, (17), (25)–(26), (A4), (B1).
-Use `MassiveDirac.Onoda.Slice.toRashba` for the fixed-p_z model: the exchange
-splitting is −Δ₀ and the isotropic quadratic dispersion stays in the Dyson shift.
+For their fixed-p_z model, use `HamiltonianParameters` with effective mass
+m > 0, Rashba velocity −v and exchange splitting −Δ₀. The Dyson shift
+retains the scalar dispersion p²/(2m).
 The spectral energy z includes the chemical potential, with positive imaginary
 part for retarded and negative for advanced data. The physical disk uses a positive
 cutoff and ℏ > 0. The algebra also applies to oriented radial intervals.

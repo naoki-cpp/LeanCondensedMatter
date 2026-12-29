@@ -95,11 +95,11 @@ theorem hasDerivAt_intervalSmearedProbabilityDensity1D_of_schrodinger
         -(κ : ℂ) * ψxx x + (potential x : ℂ) * ψ t x)
     (htestIntegrable : IntervalIntegrable testDerivative volume a b)
     (hcurrentIntegrable : IntervalIntegrable
-      (fun x => probabilityCurrentDivergenceValue1D ℏ κ (ψ t x) (ψxx x)) volume a b) :
+      (fun x => probabilityCurrentDivergenceValue1D ℏ κ hℏ (ψ t x) (ψxx x)) volume a b) :
     HasDerivAt
       (fun τ => intervalSmearedProbabilityDensity1D a b test (ψ τ))
       (ConservationLaw.intervalWeakFlux (ContinuousLinearMap.mul ℝ ℝ) a b test testDerivative
-        (fun x => probabilityCurrentValue1D ℏ κ (ψ t x) (ψx x))) t := by
+        (fun x => probabilityCurrentValue1D ℏ κ hℏ (ψ t x) (ψx x))) t := by
   have hdensity := hasDerivAt_intervalSmearedProbabilityDensity1D
     a b t hs hDensityMeas hDensityIntegrable hDensityRateMeas hBound hBoundIntegrable
       htime

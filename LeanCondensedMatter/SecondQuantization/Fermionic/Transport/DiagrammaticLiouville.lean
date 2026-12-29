@@ -107,7 +107,7 @@ def peierlsCouplingHamiltonian (b : Module.Basis Mode ℂ (Site →₀ ℂ))
   Common.finiteHilbertOperatorAlgEquiv
     (AlgebraicFock.occupationConjugate b
       (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-    lam • Common.fieldInteractionOn Finset.univ create annihilate
+    lam • Common.ladderInteractionOn Finset.univ create annihilate
       Common.NumberConservingVertexLabel.localLeg g)
 
 /-- The single finite Peierls germ evaluated at the chosen complex energy.
@@ -139,13 +139,13 @@ theorem peierlsLiouvilleResponse_ofReal_eq_causal
     let channel := peierlsResponseChannel b geometry measured source K hbar q
     peierlsLiouvilleResponse b geometry measured source K β μ q hbar g
         (Complex.ofReal (hbar * ω) + Complex.I * Complex.ofReal (hbar * η)) (t : ℂ) =
-      channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) hbar
+      channel.infiniteTimeAdiabaticResponse (_hbar_ne := ⟨hhbar.ne'⟩) (freePropagatorGroup system) hbar
         (gibbsState system.hamiltonian β).expectation ω η := by
   let system := realPeierlsSystem b K μ hbar hhbar g t ht
   let channel := peierlsResponseChannel b geometry measured source K hbar q
   change channel.liouvilleResponse system.hamiltonian.1
       (Common.finiteComplexGibbsFunctional system.hamiltonian.1 β) _ =
-    channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) hbar
+    channel.infiniteTimeAdiabaticResponse (_hbar_ne := ⟨hhbar.ne'⟩) (freePropagatorGroup system) hbar
       (gibbsState system.hamiltonian β).expectation ω η
   rw [finiteGibbsData_expectation, finiteGibbsData_density_expectation,
     Complex.ofReal_mul, Complex.ofReal_mul]
@@ -208,7 +208,7 @@ theorem taylorSeries_peierlsLiouvilleResponse_at_matsubara
     let ν := 2 * Real.pi * (m : ℝ) / β
     PowerSeries.taylorSeries
       (peierlsLiouvilleResponse b geometry measured source K β μ q hbar g (Complex.I * (ν : ℂ))) =
-      PowerSeries.taylorSeries (peierlsThermalResponse b geometry measured source K ε β μ q hbar m g) := by
+      PowerSeries.taylorSeries (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' m g) := by
   intro ν
   have hν : 0 < ν := by unfold ν; positivity
   have hz : (Complex.I * (ν : ℂ)).im ≠ 0 := by simpa [Complex.mul_im] using hν.ne'
@@ -251,7 +251,7 @@ theorem finiteWeightedSum_peierlsLiouvilleConductivity_ofReal_eq_causal
     LinearMap.finiteWeightedSum weight (fun s =>
       σ (peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q hbar (g s) z (t : ℂ))) =
     LinearMap.finiteWeightedSum weight (fun s =>
-      σ ((channel s).infiniteTimeAdiabaticResponse (freePropagatorGroup (system s)) hbar
+      σ ((channel s).infiniteTimeAdiabaticResponse (_hbar_ne := ⟨hhbar.ne'⟩) (freePropagatorGroup (system s)) hbar
         (gibbsState (system s).hamiltonian β).expectation ω η)) := by
   intro system channel z σ
   apply congrArg (LinearMap.finiteWeightedSum weight (E := ℂ))
@@ -273,7 +273,7 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse
     let H := fun s => peierlsCouplingHamiltonian (b s) (K s) μ (g s)
     let channel := fun s => peierlsResponseChannel (b s) geometry measured source (K s) hbar q
     let V := fun s => Common.finiteHilbertOperatorAlgEquiv
-      (Common.fieldInteractionOn Finset.univ create annihilate
+      (Common.ladderInteractionOn Finset.univ create annihilate
         Common.NumberConservingVertexLabel.localLeg (g s))
     ∃ p : Ω → FormalMultilinearSeries ℂ ℂ (Op →L[ℂ] ℂ),
       (∀ s, HasFPowerSeriesAt (fun t => Common.finiteComplexGibbsFunctional (H s t) β) (p s) 0) ∧
@@ -331,12 +331,12 @@ theorem taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara
       peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q hbar (g s)
         (Complex.I * (ν : ℂ)) t)) =
     PowerSeries.taylorSeries (fun t => LinearMap.finiteWeightedSum weight (fun s =>
-      peierlsThermalResponse (b s) geometry measured source (K s) (ε s) β μ q hbar m (g s) t)) := by
+      peierlsThermalResponse (b s) geometry measured source (K s) (ε s) β μ q hbar hβ.ne' m (g s) t)) := by
   intro ν
   let F (s : Ω) := peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q hbar (g s)
     (Complex.I * (ν : ℂ))
   let G (s : Ω) := peierlsThermalResponse (b s) geometry measured source (K s) (ε s)
-    β μ q hbar m (g s)
+    β μ q hbar hβ.ne' m (g s)
   have hν : 0 < ν := by unfold ν; positivity
   have hz : (Complex.I * (ν : ℂ)).im ≠ 0 := by simpa [Complex.mul_im] using hν.ne'
   have hf (s : Ω) : AnalyticAt ℂ (F s) 0 :=

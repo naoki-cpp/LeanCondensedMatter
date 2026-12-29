@@ -219,13 +219,13 @@ theorem WickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (anchor : Fin (2 * E))
-    (hconnected : d.vertexGraph.PairwiseReachable Sum.inl) :
-    let A := d.vertexGraph.componentPart (Sum.inl anchor)
+    (hconnected : (Set.range (d.vertexGraph.connectedComponentMk ∘ Sum.inl)).Subsingleton) :
+    let A := (d.vertexGraph.connectedComponentMk (Sum.inl anchor)).toPart
     let f := fun B : d.vertexGraph.componentPartition.parts =>
       WickDiagram.dysonFixedTimeAmplitude (d.componentOrderedDiagram B)
         ε β g (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)
     d.dysonFixedTimeAmplitude ε β g externalTime σ =
-      f A * ((d.vertexGraph.markedComponentParts Sum.inl)ᶜ).prod f := by
+      f A * (Finset.univ.erase A).prod f := by
   classical
   intro A f
   dsimp only [A, f]
@@ -233,10 +233,8 @@ theorem WickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum
   rw [d.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
       ε β g externalTime σ order,
     componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
-      d anchor hconnected order, one_mul,
-    ← Finset.prod_mul_prod_compl (d.vertexGraph.markedComponentParts Sum.inl) f,
-    (d.vertexGraph.pairwiseReachable_iff_markedComponentParts_eq_singleton Sum.inl anchor).mp hconnected,
-    Finset.prod_singleton]
+      d anchor hconnected order, one_mul]
+  exact (Finset.mul_prod_erase _ f (Finset.mem_univ A)).symm
 
 end FixedTime
 

@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Vacuum
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedFields
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedInsertions
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
@@ -43,7 +43,7 @@ noncomputable def WickDiagram.ofOrderedVacuum {k : ℕ}
     (x : VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode r => Fin (2 * r)) k) :
     WickDiagram Mode r 0 k :=
   VertexDiagram.EvenBlocks.equivData.symm
-    (((Fin.elim0 : Fin 0 → Common.FieldLabel Mode), fun v => x.1 v.1),
+    (((Fin.elim0 : Fin 0 → Common.LadderLabel Mode), fun v => x.1 v.1),
     (x.2.transport ((FiniteIndex.singletonBlockUnivEquiv (r := r) 0 k).trans
       (orderedVacuumLegEquiv r k).symm)))
 
@@ -98,27 +98,27 @@ theorem WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
     orderedVacuum_pairingInMixedOrder x σ
   have hkernel (a b : Lex (Σ _ : Fin k, Fin (2 * r))) :
       K (e a) (e b) =
-        grandCanonicalTimedFieldPairContraction ε β 0
+        grandCanonicalContraction ε β 0
           ⟨σ a.1, Common.NumberConservingVertexLabel.localLeg (x.1 a.1) a.2⟩
           ⟨σ b.1, Common.NumberConservingVertexLabel.localLeg (x.1 b.1) b.2⟩ := by
     simp only [K, e, orderedVacuumMixedPositionEquiv, Equiv.trans_apply,
       timeOrderedPairValue,
-      timeOrderedFields, Equiv.apply_symm_apply]
+      timeOrderedInsertions, Equiv.apply_symm_apply]
     rfl
   have heval : d.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) σ =
       orderedVacuumPairingEvaluation Common.NumberConservingVertexLabel.localLeg ε β x σ := by
     unfold orderedVacuumPairingEvaluation Combinatorics.VertexDiagram.orderedDataPairingEvaluation
     change P.evaluation (P.weight .fermion) K = _
     have hmono : StrictMono e := by
-      let flat := FiniteIndex.evenBlockLexEquiv r k
+      let flat := FiniteIndex.evenBlockLexOrderIso r k
       intro a b hab
       obtain ⟨a, rfl⟩ := flat.surjective a
       obtain ⟨b, rfl⟩ := flat.surjective b
       exact timeOrderedLegPosition_zero_strictMono_of_strictAnti (r := r)
-        σ hσ ((FiniteIndex.evenBlockLexEquiv_strictMono r k).lt_iff_lt.mp hab)
+        σ hσ (flat.lt_iff_lt.mp hab)
     unfold PairingOn.weight
-    rw [hp, PairingOn.evaluation_pow_crossingCount_transport_eq_of_strictMono
-      _ _ e hmono K]
+    rw [hp, PairingOn.evaluation_pow_crossingCount_transport_eq_of_orderIso
+      _ x.2 ⟨e, hmono.le_iff_le⟩ K]
     apply congrArg (x.2.evaluation ((Common.Statistics.fermion.zetaInt : ℂ) ^
       x.2.crossingCount))
     funext a b
@@ -137,7 +137,7 @@ theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExt
     {E n m k : ℕ} (T : Finset (Fin n))
     (hm : T.card = m)
     (hk : ((Finset.univ : Finset (Fin n)) \ T).card = k)
-    (ext : VertexDiagram.EvenBlocks r (Common.FieldLabel Mode)
+    (ext : VertexDiagram.EvenBlocks r (Common.LadderLabel Mode)
       (NumberConservingVertexLabel Mode r) E n T)
     (vac : Combinatorics.VertexDiagram (fun _ : NumberConservingVertexLabel Mode r => Fin (2 * r))
       ((Finset.univ : Finset (Fin n)) \ T))
@@ -227,7 +227,7 @@ private theorem standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
     (g : NumberConservingVertexLabel Mode r → ℂ)
     {E m k : ℕ} (shuffle : SlotShuffle m k)
     (q : {ext : VertexDiagram.EvenBlocks r
-          (Common.FieldLabel Mode) (NumberConservingVertexLabel Mode r) E m
+          (Common.LadderLabel Mode) (NumberConservingVertexLabel Mode r) E m
           (Finset.univ : Finset (Fin m)) //
           Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
         Combinatorics.VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode r => Fin (2 * r)) k)
@@ -244,7 +244,7 @@ private theorem standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
             ε β g (Fin.elim0 : Fin 0 → ℝ) σ)) := by
   classical
   obtain ⟨p, rfl⟩ := (VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv
-    (ExternalLabel := Common.FieldLabel Mode) (InternalLabel := NumberConservingVertexLabel Mode r)
+    (ExternalLabel := Common.LadderLabel Mode) (InternalLabel := NumberConservingVertexLabel Mode r)
     (E := E) shuffle).surjective q
   dsimp only
   rw [Equiv.symm_apply_apply, WickDiagram.dysonAmplitude]
@@ -263,7 +263,7 @@ The weight may already impose an independent condition, such as fixing
 the physical external-component partition. -/
 theorem sum_vacuumFreeFixedWickDiagram_eq_sum_if
     {r E m : ℕ} {M : Type*} [AddCommMonoid M]
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     [Fintype (VacuumFreeFixedWickDiagram Mode r E m externalLabel)]
     (weight : WickDiagram Mode r E m → M) :
     (∑ d : VacuumFreeFixedWickDiagram Mode r E m externalLabel,
@@ -300,7 +300,7 @@ of the Cauchy convolution with the normalized vacuum Dyson series. -/
 private theorem fixedSupportFiberSum_eq_cauchyFactor
     {E : ℕ} (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (m k : ℕ) :
     (∑ T ∈ Finset.powersetCard m (Finset.univ : Finset (Fin (m + k))),
       ∑ d : {d : WickDiagram Mode r E (m + k) //
@@ -308,7 +308,7 @@ private theorem fixedSupportFiberSum_eq_cauchyFactor
         if d.1.externalLabel = externalLabel then d.1.dysonAmplitude ε β g externalTime else 0) =
       vacuumFreeSourceDysonCoefficient
           ε β g externalLabel externalTime m *
-        PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))) := by
+        PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))) := by
   classical
   letI : Fintype {T : Finset (Fin (m + k)) // T.card = m} :=
     inferInstanceAs (Fintype (Set.powersetCard (Fin (m + k)) m))
@@ -356,13 +356,13 @@ vacuum-free external-insertion coefficients and normalized vacuum coefficients. 
 theorem sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoeff
     {E : ℕ} (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
     sourceDysonCoefficient ε β g externalLabel externalTime n =
       ∑ m ∈ Finset.range (n + 1),
         vacuumFreeSourceDysonCoefficient
           ε β g externalLabel externalTime m *
-          PowerSeries.coeff (n - m) (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))) := by
+          PowerSeries.coeff (n - m) (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))) := by
   classical
   have hfixed :
       (∑ d : FixedWickDiagram Mode r E n externalLabel,
@@ -373,13 +373,14 @@ theorem sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoe
           else 0 := by
     rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
   unfold sourceDysonCoefficient
-  rw [hfixed, VertexDiagram.EvenBlocks.sum_eq_sum_externalSupportFiber]
+  rw [hfixed, ← Fintype.sum_fiberwise
+    (fun d : WickDiagram Mode r E n => d.vertexGraph.reachableSupport Sum.inl Sum.inr)]
   have regroup (F : Finset (Fin n) → ℂ) :
-      (∑ T : {T : Finset (Fin n) // T ⊆ Finset.univ}, F T.1) =
+      (∑ T : Finset (Fin n), F T) =
         ∑ m ∈ Finset.range (n + 1),
           ∑ T ∈ Finset.powersetCard m (Finset.univ : Finset (Fin n)), F T := by
-    rw [← Finset.sum_subtype (p := fun T : Finset (Fin n) => T ⊆ Finset.univ)
-      ((Finset.univ : Finset (Fin n)).powerset) (fun T => by simp) F,
+    rw [show (Finset.univ : Finset (Finset (Fin n))) = (Finset.univ : Finset (Fin n)).powerset
+        from by ext T; simp,
       Finset.sum_powerset, Finset.card_univ, Fintype.card_fin]
   refine (regroup (fun T =>
     ∑ d : {d : WickDiagram Mode r E n // d.vertexGraph.reachableSupport Sum.inl Sum.inr = T},
@@ -396,12 +397,12 @@ part and the normalized vacuum partition series. -/
 theorem sourceDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries
     {E : ℕ} (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     sourceDysonSeries ε β g externalLabel externalTime =
       vacuumFreeSourceDysonSeries ε β g externalLabel externalTime *
         PowerSeries.normalizeByConstantCoeff
-          (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)) := by
+          (Common.dysonTraceSeries (fermionEnergy ε) β (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)) := by
   ext n
   rw [PowerSeries.coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
@@ -416,7 +417,7 @@ meeting the external sector need not be connected to one another. -/
 theorem partitionFunctionNormalizedSourceDysonSeries_eq_vacuumFreeSourceDysonSeries
     {E : ℕ} (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     partitionFunctionNormalizedSourceDysonSeries ε β g externalLabel externalTime =
       vacuumFreeSourceDysonSeries ε β g externalLabel externalTime := by

@@ -148,7 +148,7 @@ def finiteGridFockConductivity (vol : PositiveVolume) (b : OrthonormalBasis Mode
   let channel : ResponseChannel Fock :=
     ⟨Q (finiteGridCurrent measured e v), Q (finiteGridCurrent source e v), Q C⟩
   finiteVolumeConductivityFromVectorPotential vol ω η
-    (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) hbar
+    (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) many.hbar
       (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation ω η)
 
 /-- The finite massive-Dirac quadratic-Fock current response reduces sample
@@ -163,7 +163,7 @@ theorem finiteGridFockConductivity_eq_finiteTable
     (measured source : Fin 2) (hbar : ℝ) (hhbar : 0 < hbar)
     (ω η : ℝ) (hη : 0 < η) :
     finiteGridFockConductivity vol b ε px py e v m β μ V C hV measured source hbar hhbar ω η =
-      finiteConductivityTableValue vol hbar ω η
+      finiteConductivityTableValue vol hbar (hscale := ⟨hhbar.ne'⟩) ω η
         (finiteGridConductivityTable b ε measured source e v β μ C) := by
   let H := finiteGridHamiltonian px py v m V
   let hH := finiteGridHamiltonian_isSelfAdjoint px py v m V hV
@@ -180,7 +180,7 @@ theorem finiteGridFockConductivity_eq_finiteTable
         vol one (quadraticSystem one) rfl rfl ε (energySystem_apply b H hH hbar hhbar ε hε)
         β μ A B D ω η hη
     _ = _ := by
-      change finiteConductivityTableValue vol hbar ω η _ = _
+      change finiteConductivityTableValue vol hbar (hscale := ⟨hhbar.ne'⟩) ω η _ = _
       congr 1
       simp only [oneBodyLehmannTable, finiteGridConductivityTable, A, B, D, U, f,
         inner_energyCoordinates]
@@ -199,7 +199,7 @@ theorem finiteGridFockConductivity_quenched_eq_finiteTable
     (ω η : ℝ) (hη : 0 < η) :
     (∑ s, (w s : ℂ) * finiteGridFockConductivity vol (b s) (ε s) px py e v m β μ
       (V s) (C s) (hV s) measured source hbar hhbar ω η) =
-      ∑ s, (w s : ℂ) * finiteConductivityTableValue vol hbar ω η
+      ∑ s, (w s : ℂ) * finiteConductivityTableValue vol hbar (hscale := ⟨hhbar.ne'⟩) ω η
         (finiteGridConductivityTable (b s) (ε s) measured source e v β μ (C s)) := by
   apply Finset.sum_congr rfl
   intro s _
@@ -230,7 +230,7 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_bastin
     (hblock : ∀ s i j, ε s i = ε s j →
       inner ℂ (b s i) (finiteGridCurrent measured e v (b s j)) = 0)
     (hstatic : ∀ s, let T := finiteGridConductivityTable (b s) (ε s) measured source e v β μ (C s)
-      finiteLehmannTableResponse hbar 0 0 T.lehmann + T.contact = 0) :
+      finiteLehmannTableResponse hbar (hscale := ⟨hhbar.ne'⟩) 0 0 T.lehmann + T.contact = 0) :
     Tendsto (fun x => ∑ s, w s *
       ((finiteGridFockConductivity vol (b s) (ε s) px py e v m β μ
         (V s) (C s) (hV s) measured source hbar hhbar 0 (η x)).re -

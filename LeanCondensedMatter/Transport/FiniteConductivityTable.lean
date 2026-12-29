@@ -55,7 +55,7 @@ The table does not impose this coupling. -/
 noncomputable def finiteConductivityTableValue
     {ι : Type*} [Fintype ι]
     (volume : PositiveVolume)
-    (hbar omega eta : ℝ) (table : FiniteConductivityTable ι) : ℂ :=
+    (hbar omega eta : ℝ) [hscale : NeZero hbar] (table : FiniteConductivityTable ι) : ℂ :=
   finiteVolumeConductivityFromVectorPotential volume omega eta
     (finiteLehmannTableResponse hbar omega eta table.lehmann + table.contact)
 
@@ -69,9 +69,10 @@ theorem finiteConductivityTableValue_eq_subtractedLehmann
     {ι : Type*} [Fintype ι]
     (volume : PositiveVolume) (hbar ω η : ℝ) (table : FiniteConductivityTable ι)
     (hhbar : 0 < hbar) (hη : 0 < η) :
-    finiteConductivityTableValue volume hbar ω η table =
+    finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) ω η table =
       (∑ mn : ι × ι,
-        if table.lehmann.energy mn.1 = table.lehmann.energy mn.2 then 0 else
+        if hg : table.lehmann.energy mn.1 = table.lehmann.energy mn.2 then 0 else
+        have _hd := Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr hg)
         Complex.I * (hbar : ℂ) * table.lehmann.transitionNumerator mn.1 mn.2 /
           ((((table.lehmann.energy mn.1 - table.lehmann.energy mn.2 : ℝ) : ℂ)) *
             (((table.lehmann.energy mn.1 - table.lehmann.energy mn.2 : ℝ) : ℂ) +
@@ -168,7 +169,7 @@ private theorem tendsto_finiteConductivityTableRegularDC
 private theorem finiteConductivityTableValue_re_zero_frequency
     {ι : Type*} [Fintype ι] (volume : PositiveVolume) (hbar η : ℝ)
     (table : FiniteConductivityTable ι) (hhbar : 0 < hbar) (hη : 0 < η) :
-    (finiteConductivityTableValue volume hbar 0 η table).re =
+    (finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) 0 η table).re =
       finiteConductivityTableRegularDC volume hbar η table.lehmann -
         ((table.lehmann.residueAt 0).im / (volume.volume * hbar)) / η ^ 2 -
         (table.lehmann.regularStatic + table.contact).re / volume.volume / η := by
@@ -200,25 +201,26 @@ parts in Benfatto et al., Eqs. (2.11)–(2.12). -/
 theorem tendsto_finiteConductivityTableValue_re_zero_rate_iff
     {ι : Type*} [Fintype ι] (volume : PositiveVolume) (hbar : ℝ)
     (table : FiniteConductivityTable ι) (hhbar : 0 < hbar) (result : ℝ) :
-    Tendsto (fun η : ℝ => (finiteConductivityTableValue volume hbar 0 η table).re)
+    Tendsto (fun η : ℝ => (finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) 0 η table).re)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds result) ↔
       (table.lehmann.residueAt 0).im = 0 ∧
         (table.lehmann.regularStatic + table.contact).re = 0 ∧
         result = finiteLehmannDCSpectralCoefficient volume hbar table.lehmann := by
   let l : Filter ℝ := nhdsWithin 0 (Set.Ioi 0)
   haveI : NeBot l := nhdsWithin_Ioi_neBot le_rfl
-  let f := fun η : ℝ => (finiteConductivityTableValue volume hbar 0 η table).re
+  let f := fun η : ℝ => (finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) 0 η table).re
   let g := fun η : ℝ => finiteConductivityTableRegularDC volume hbar η table.lehmann
   let a := (table.lehmann.residueAt 0).im / (volume.volume * hbar)
   let b := (table.lehmann.regularStatic + table.contact).re / volume.volume
   have hr := tendsto_finiteConductivityTableRegularDC volume hbar table.lehmann
   have hη0 : Tendsto (fun η : ℝ => η) l (nhds 0) := nhdsWithin_le_nhds
   have hη : ∀ᶠ η : ℝ in l, 0 < η := self_mem_nhdsWithin
-  have hformula : ∀ᶠ η : ℝ in l, f η = g η - a / η ^ 2 - b / η :=
-    hη.mono (fun _ hpos => finiteConductivityTableValue_re_zero_frequency _ _ _ _ hhbar hpos)
+  have hformula (η : ℝ) (hpos : 0 < η) : f η = g η - a / η ^ 2 - b / η :=
+    finiteConductivityTableValue_re_zero_frequency _ _ _ _ hhbar hpos
   have hsuff (ha : a = 0) (hb : b = 0) :
       Tendsto f l (nhds (finiteLehmannDCSpectralCoefficient volume hbar table.lehmann)) :=
-    hr.congr' (hformula.mono fun _ heq => by rw [heq, ha, hb, zero_div, zero_div, sub_zero, sub_zero])
+    hr.congr' (hη.mono fun η hpos => by
+      rw [hformula η hpos, ha, hb, zero_div, zero_div, sub_zero, sub_zero])
   change Tendsto f l (nhds result) ↔ _
   constructor
   · intro hf
@@ -226,7 +228,8 @@ theorem tendsto_finiteConductivityTableValue_re_zero_rate_iff
       have h := (hη0.pow 2).mul (hr.sub hf)
       rw [zero_pow (by decide : (2 : ℕ) ≠ 0), zero_mul] at h
       apply h.congr'
-      filter_upwards [hη, hformula] with η hpos heq
+      filter_upwards [hη] with η hpos
+      have heq := hformula η hpos
       change η ^ 2 * (g η - f η) = a + b * η
       rw [heq]
       field_simp [hpos.ne']
@@ -239,7 +242,8 @@ theorem tendsto_finiteConductivityTableValue_re_zero_rate_iff
       have h := hη0.mul (hr.sub hf)
       rw [zero_mul] at h
       apply h.congr'
-      filter_upwards [hη, hformula] with η hpos heq
+      filter_upwards [hη] with η hpos
+      have heq := hformula η hpos
       change η * (g η - f η) = b
       rw [heq, ha, zero_div, sub_zero]
       field_simp [hpos.ne']
@@ -257,13 +261,13 @@ theorem tendsto_finiteConductivityTableValue_re_zero_rate
     {ι : Type*} [Fintype ι] (volume : PositiveVolume) (hbar : ℝ)
     (table : FiniteConductivityTable ι) (hhbar : 0 < hbar)
     (hresidue : table.lehmann.residueAt 0 = 0)
-    (hcontact : finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact = 0) :
-    Tendsto (fun η : ℝ => (finiteConductivityTableValue volume hbar 0 η table).re)
+    (hcontact : finiteLehmannTableResponse hbar (hscale := ⟨hhbar.ne'⟩) 0 0 table.lehmann + table.contact = 0) :
+    Tendsto (fun η : ℝ => (finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) 0 η table).re)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (finiteLehmannDCSpectralCoefficient volume hbar table.lehmann)) :=
   (tendsto_finiteConductivityTableValue_re_zero_rate_iff volume hbar table hhbar _).2
     ⟨by rw [hresidue, Complex.zero_im], by
-      rw [finiteLehmannTableResponse_eq_regularStatic hbar table.lehmann hhbar.ne' hresidue] at hcontact
+      rw [finiteLehmannTableResponse_eq_regularStatic hbar table.lehmann hhbar.ne'] at hcontact
       rw [hcontact, Complex.zero_re], rfl⟩
 
 end

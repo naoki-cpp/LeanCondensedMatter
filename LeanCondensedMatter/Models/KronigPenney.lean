@@ -60,6 +60,7 @@ structure Parameters where
   particleMass : ℝ
   /-- Reduced Planck constant used in the wave-number normalization. -/
   hbar : ℝ
+  hbar_pos : 0 < hbar
   /-- Lower endpoint of the finite energy domain. -/
   energyMin : ℝ
   /-- Upper endpoint of the finite energy domain. -/
@@ -73,7 +74,6 @@ structure Parameters.IsRegular (params : Parameters) : Prop where
   widths_sum : params.wellWidth + params.barrierWidth = params.period
   barrierHeight_nonneg : 0 ≤ params.barrierHeight
   particleMass_pos : 0 < params.particleMass
-  hbar_pos : 0 < params.hbar
   barrier_below_energyMin : params.barrierHeight < params.energyMin
   energyMin_lt_energyMax : params.energyMin < params.energyMax
 
@@ -81,12 +81,10 @@ structure Parameters.IsRegular (params : Parameters) : Prop where
 def inEnergyDomain (params : Parameters) (energy : ℝ) : Prop :=
   energy ∈ Set.Icc params.energyMin params.energyMax
 
-/-- First Brillouin-zone representative interval for the one-dimensional lattice period.
-
-This is a coordinate representative of the Brillouin quotient by the reciprocal lattice,
-not a separate quotient construction. -/
+/-- For a positive lattice period `a`, the closed first Brillouin zone is specified
+by the phase angle `-π ≤ k a ≤ π`. -/
 def inBlochDomain (params : Parameters) (k : ℝ) : Prop :=
-  k ∈ Set.Icc (-Real.pi / params.period) (Real.pi / params.period)
+  0 < params.period ∧ k * params.period ∈ Set.Icc (-Real.pi) Real.pi
 
 /-- Local real wave number in a constant-potential region. -/
 def waveNumber (params : Parameters) (potential energy : ℝ) : ℝ :=
@@ -109,7 +107,7 @@ theorem waveNumber_pos_of_le_barrier
   have h := hpotential.trans_lt (hregular.barrier_below_energyMin.trans_le henergy.1)
   exact div_pos (Real.sqrt_pos.2
     (mul_pos (mul_pos (by norm_num) hregular.particleMass_pos) (sub_pos.mpr h)))
-    hregular.hbar_pos
+    params.hbar_pos
 
 /-- Left-to-right propagation of `(ψ, ∂ₓψ)` through a constant region with real wave number `q`.
 Inverting the right-to-left map in [Torres del Castillo and Rubalcava García](https://arxiv.org/abs/0706.1036),
@@ -226,10 +224,9 @@ theorem allowedBandEnergy_iff_exists_bloch
         ∃ k, inBlochDomain params k ∧ BlochCondition params energy k := by
   refine and_congr_right fun _ => ⟨fun h => ?_, ?_⟩
   · obtain ⟨hlower, hupper⟩ := abs_le.mp h
-    refine ⟨Real.arccos (discriminant params energy) / params.period, ⟨?_, ?_⟩, ?_⟩
-    · exact div_le_div_of_nonneg_right
-        ((neg_nonpos.mpr Real.pi_pos.le).trans (Real.arccos_nonneg _)) hperiod.le
-    · exact div_le_div_of_nonneg_right (Real.arccos_le_pi _) hperiod.le
+    refine ⟨Real.arccos (discriminant params energy) / params.period, ⟨hperiod, ?_⟩, ?_⟩
+    · rw [div_mul_cancel₀ _ hperiod.ne']
+      exact ⟨(neg_nonpos.mpr Real.pi_pos.le).trans (Real.arccos_nonneg _), Real.arccos_le_pi _⟩
     · rw [BlochCondition, div_mul_cancel₀ _ hperiod.ne', Real.cos_arccos hlower hupper]
   · rintro ⟨k, _, hk⟩
     rw [hk]
@@ -285,7 +282,6 @@ structure BandEdgeData (params : Parameters) where
     HasDerivAt (discriminant params) discriminantSlope energy
   discriminantDerivativeDifferentiable :
     DifferentiableAt ℝ (fun e => deriv (discriminant params) e) energy
-  period_ne_zero : params.period ≠ 0
 
 private theorem cosine_derivative (period k : ℝ) :
     HasDerivAt (fun q => Real.cos (q * period)) (-Real.sin (k * period) * period) k := by
@@ -300,7 +296,7 @@ theorem BandEdgeData.abs_discriminant_eq_one
   have hs := (cosine_derivative params.period edge.blochCoordinate).unique
     ((hd.comp edge.blochCoordinate edge.stationary).congr_of_eventuallyEq
       edge.bloch_relation.symm)
-  rw [mul_zero, mul_eq_zero_iff_right edge.period_ne_zero, neg_eq_zero] at hs
+  rw [mul_zero, mul_eq_zero_iff_right edge.bloch_mem.1.ne', neg_eq_zero] at hs
   rw [← edge.energy_eq, edge.bloch_relation.eq_of_nhds]
   rcases Real.sin_eq_zero_iff_cos_eq.mp hs with h | h <;> simp [h]
 
@@ -340,7 +336,7 @@ private theorem BandEdgeData.discriminantSlope_mul_curvature_ne_zero
     {params : Parameters} (edge : BandEdgeData params) :
     edge.discriminantSlope * edge.curvature ≠ 0 := by
   rw [edge.discriminantSlope_mul_curvature, neg_ne_zero]
-  refine mul_ne_zero (pow_ne_zero 2 edge.period_ne_zero) (abs_ne_zero.mp ?_)
+  refine mul_ne_zero (pow_ne_zero 2 edge.bloch_mem.1.ne') (abs_ne_zero.mp ?_)
   rw [← edge.bloch_relation.eq_of_nhds, edge.energy_eq, edge.abs_discriminant_eq_one]
   exact one_ne_zero
 
@@ -367,6 +363,7 @@ theorem BandEdgeData.curvature_eq
 
 /-- Effective mass defined from the nonzero band curvature in physical wave-vector coordinates. -/
 def effectiveMass (params : Parameters) (edge : BandEdgeData params) : ℝ :=
+  have _h : edge.curvature ≠ 0 := edge.curvature_ne_zero
   params.hbar ^ 2 / edge.curvature
 
 /-- Finite-model effective-mass identity at a nondegenerate stationary band edge:

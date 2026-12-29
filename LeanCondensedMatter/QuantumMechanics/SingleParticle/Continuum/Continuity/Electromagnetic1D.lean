@@ -27,7 +27,7 @@ noncomputable section
 /-- The value obtained by differentiating the electromagnetic probability current in space. The
 second term is the product-rule derivative of `A |ψ|²`. -/
 def electromagneticProbabilityCurrentDivergenceValue1D
-    (q ℏ mass vectorPotential vectorPotentialDerivative : ℝ)
+    (q ℏ mass : ℝ) (_hmass : mass ≠ 0) (vectorPotential vectorPotentialDerivative : ℝ)
     (ψ ψx ψxx : ℂ) : ℝ :=
   (ℏ / mass) * (ψ.re * ψxx.im - ψ.im * ψxx.re) -
     (q / mass) *
@@ -45,9 +45,9 @@ theorem hasDerivAt_electromagneticProbabilityCurrentValue1D
     (hψx : HasDerivAt ψx ψxx x) :
     HasDerivAt
       (fun y => electromagneticProbabilityCurrentValue1D
-        q ℏ mass (vectorPotential y) (ψ y) (ψx y))
+        q ℏ mass hℏ hmass (vectorPotential y) (ψ y) (ψx y))
       (electromagneticProbabilityCurrentDivergenceValue1D
-        q ℏ mass (vectorPotential x) vectorPotentialDerivative (ψ x) (ψx x) ψxx) x := by
+        q ℏ mass hmass (vectorPotential x) vectorPotentialDerivative (ψ x) (ψx x) ψxx) x := by
   have hcoeff : ℏ / mass = 2 * (ℏ ^ 2 / (2 * mass)) / ℏ := by
     field_simp [hℏ, hmass]
   have hparamagnetic :
@@ -57,13 +57,13 @@ theorem hasDerivAt_electromagneticProbabilityCurrentValue1D
     rw [hcoeff]
     simpa only [probabilityCurrentValue1D_eq_coordinates,
       probabilityCurrentDivergenceValue1D_eq_coordinates] using
-      (hasDerivAt_probabilityCurrentValue1D ℏ (ℏ ^ 2 / (2 * mass)) hψ hψx)
+      (hasDerivAt_probabilityCurrentValue1D ℏ (ℏ ^ 2 / (2 * mass)) hℏ hψ hψx)
   have hdensity := hasDerivAt_probabilityDensityValue hψ
   have hdiamagnetic := (HasDerivAt.mul hA hdensity).const_mul (q / mass)
   have hraw := HasDerivAt.sub hparamagnetic hdiamagnetic
   have hfun :
       (fun y => electromagneticProbabilityCurrentValue1D
-        q ℏ mass (vectorPotential y) (ψ y) (ψx y)) =
+        q ℏ mass hℏ hmass (vectorPotential y) (ψ y) (ψx y)) =
       (fun y =>
         (ℏ / mass) * ((ψ y).re * (ψx y).im - (ψ y).im * (ψx y).re) -
           (q / mass) * (vectorPotential y * probabilityDensityValue (ψ y))) := by
@@ -86,10 +86,10 @@ theorem electromagnetic_probability_continuity_balance_of_schrodinger
     (hschrodinger :
       Complex.I * (ℏ : ℂ) * ψt =
         minimallyCoupledSchrodingerRhsValue1D
-          q ℏ mass vectorPotential vectorPotentialDerivative scalarPotential ψ ψx ψxx) :
+          q ℏ mass hmass vectorPotential vectorPotentialDerivative scalarPotential ψ ψx ψxx) :
     probabilityDensityDirectionalDerivativeValue ψ ψt +
       electromagneticProbabilityCurrentDivergenceValue1D
-        q ℏ mass vectorPotential vectorPotentialDerivative ψ ψx ψxx = 0 := by
+        q ℏ mass hmass vectorPotential vectorPotentialDerivative ψ ψx ψxx = 0 := by
   rw [minimallyCoupledSchrodingerRhsValue1D_eq_expanded
     q ℏ mass vectorPotential vectorPotentialDerivative scalarPotential ψ ψx ψxx hmass]
     at hschrodinger
@@ -119,11 +119,11 @@ theorem oneDimensional_electromagnetic_schrodinger_continuity
     (hschrodinger :
       Complex.I * (ℏ : ℂ) * ψt =
         minimallyCoupledSchrodingerRhsValue1D
-          q ℏ mass (vectorPotential x) vectorPotentialDerivative scalarPotential
+          q ℏ mass hmass (vectorPotential x) vectorPotentialDerivative scalarPotential
           (ψSpace x) (ψx x) ψxx) :
     deriv (fun s => probabilityDensityValue (ψTime s)) t +
       deriv (fun y => electromagneticProbabilityCurrentValue1D
-        q ℏ mass (vectorPotential y) (ψSpace y) (ψx y)) x = 0 := by
+        q ℏ mass hℏ hmass (vectorPotential y) (ψSpace y) (ψx y)) x = 0 := by
   rw [(hasDerivAt_probabilityDensityValue htime).deriv,
     (hasDerivAt_electromagneticProbabilityCurrentValue1D
       q ℏ mass hℏ hmass hvectorPotential hspace
@@ -147,11 +147,11 @@ theorem oneDimensional_electromagnetic_charge_continuity
     (hschrodinger :
       Complex.I * (ℏ : ℂ) * ψt =
         minimallyCoupledSchrodingerRhsValue1D
-          q ℏ mass (vectorPotential x) vectorPotentialDerivative scalarPotential
+          q ℏ mass hmass (vectorPotential x) vectorPotentialDerivative scalarPotential
           (ψSpace x) (ψx x) ψxx) :
     deriv (fun s => chargeDensityValue q (ψTime s)) t +
       deriv (fun y => electromagneticChargeCurrentValue1D
-        q ℏ mass (vectorPotential y) (ψSpace y) (ψx y)) x = 0 := by
+        q ℏ mass hℏ hmass (vectorPotential y) (ψSpace y) (ψx y)) x = 0 := by
   simp only [chargeDensityValue, electromagneticChargeCurrentValue1D, deriv_const_mul_field,
     ← mul_add, oneDimensional_electromagnetic_schrodinger_continuity q ℏ mass scalarPotential
       hℏ hmass hsame htime hspace hspaceDerivative hvectorPotential hschrodinger, mul_zero]

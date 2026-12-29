@@ -85,7 +85,10 @@ theorem tendsto_gaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0
       ((-(8 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m ^ 3 / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ) by
       unfold N
-      exact_mod_cast nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark e ℏ m E] at h
+      rw [← Complex.ofReal_add]
+      have hE := (abs_nonneg m).trans_lt hmetal
+      exact congrArg Complex.ofReal
+        (nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark e ℏ m E hh.ne' (by positivity))] at h
   simpa only [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal_eq_x_add_psi]
     using h
 

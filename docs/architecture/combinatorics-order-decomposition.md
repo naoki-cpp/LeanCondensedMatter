@@ -215,9 +215,14 @@ which the common first-pair recurrence uses without reconstructing the length ca
 Bosonic free Gibbs, and completed Fermionic Gibbs pairing recursions use that recurrence;
 summability, KMS rotation, and trace hypotheses remain with their respective thermal realizations.
 
-## Repeated-fiber counting
+## Block sums and repeated-fiber counting
 
 `Combinatorics.FintypeProduct` owns finite-product reindexing and counting.
+`Fintype.sum_prod_eq_sum_diagonal_blocks` combines Mathlib's `Equiv.sum_comp`,
+`Fintype.sum_prod_type` and `Fintype.sum_eq_single` for a sum supported on pairs
+in the same block. The Rashba and clean massive-Dirac grids supply the mode
+indexing and prove that transitions between distinct momenta vanish.
+
 `Fintype.dvd_sum_equiv_sigma_of_dvd_card` derives divisibility of a fiber-constant sum from
 a common divisor of the dependent fiber cardinalities, including empty fibers.
 The equivalence enumerates the summation domain from the dependent sum. Constancy compares

@@ -109,12 +109,6 @@ theorem vertexWeight_eq_prod_vertexLabel_order {M : Type*} [CommMonoid M] {k : �
 
 variable [DecidableEq α]
 
-/-- Include the legs above a subset of vertices into the ambient diagram. -/
-def includeLeg (d : VertexDiagram Leg S) {B : Finset α} (h : B ⊆ S) :
-    (Σ v : ↥B, Leg (d.1 ⟨v.1, h v.2⟩)) →
-      (Σ v : ↥S, Leg (d.1 v)) :=
-  fun p => ⟨⟨p.1.1, h p.1.2⟩, p.2⟩
-
 omit [DecidableEq α] in
 /-- Legs on a vertex subset are exactly the ambient legs incident to that subset. -/
 def includeLegEquiv (d : VertexDiagram Leg S) {B : Finset α} (h : B ⊆ S) :
@@ -131,7 +125,10 @@ private theorem componentLeg_mem_iff (d : VertexDiagram Leg S) {B : Finset α}
     p.1.1 ∈ B ↔ (d.2.val p).1.1 ∈ B := by
   rw [← d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB,
     ← d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB]
-  exact congrArg (· = B) (d.2.vertexGraph_componentBlockOn_partner Sigma.fst p) |>.to_iff
+  rw [d.vertexGraph.componentPartitionOn_part p.1,
+    d.vertexGraph.componentPartitionOn_part (d.2.val p).1,
+    (d.vertexGraph.componentPartition_part_eq_iff_reachable _ _).2
+      (d.2.vertexGraph_reachable_partner Sigma.fst p).symm]
 
 /-- Restrict a diagram to a component of its vertex graph, using the invariant
 subtype of intrinsic legs above the component vertices. -/
@@ -158,9 +155,9 @@ theorem pow_card_mul_vertexWeight_eq_prod_components {M : Type*} [CommMonoid M]
 theorem restrictComponent_partner (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)
     (p : Σ v : ↥B, Leg ((d.restrictComponent hB).1 v)) :
-    d.2.val (d.includeLeg (d.vertexGraph.componentPartitionOn.le hB) p) =
-      d.includeLeg (d.vertexGraph.componentPartitionOn.le hB)
-        ((d.restrictComponent hB).2.val p) :=
+    d.2.val (d.includeLegEquiv (d.vertexGraph.componentPartitionOn.le hB) p).val =
+      (d.includeLegEquiv (d.vertexGraph.componentPartitionOn.le hB)
+        ((d.restrictComponent hB).2.val p)).val :=
   (d.2.restrictAlongEquiv_partner_symm_val _ (d.componentLeg_mem_iff hB)
     (d.includeLegEquiv (d.vertexGraph.componentPartitionOn.le hB)).symm p).symm
 
@@ -219,7 +216,7 @@ private theorem orderedDataEquiv_partner_componentOrderedLegEquiv
   have hleg (q : Lex (Σ i : Fin (B : Finset α).card,
       Leg ((d.restrictComponent B.2).1 (orders B i)))) :
       eG (d.componentOrderedLegEquiv orders shuffle ⟨B, q⟩) =
-        d.includeLeg (d.vertexGraph.componentPartitionOn.le B.2) (eB q) := by
+        (d.includeLegEquiv (d.vertexGraph.componentPartitionOn.le B.2) (eB q)).val := by
     obtain ⟨i, l⟩ := q
     exact Sigma.ext (Finpartition.assembleOrder_apply_slot _ orders shuffle B i) (cast_heq _ _)
   change (d.2.transport eG).val (d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩) =
@@ -370,27 +367,25 @@ theorem orderedVertexEvaluation_eq_prod_components
 
 end
 
-/-- The component graph is isomorphic to the induced subgraph on its vertices.
-The vertex map is the canonical inclusion with its membership proof. -/
-noncomputable def restrictComponentVertexGraphIso (d : VertexDiagram Leg S) {B : Finset α}
-    (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) :
-    (d.restrictComponent hB).vertexGraph ≃g (d.vertexGraph.induce {u : ↥S | u.1 ∈ B}) := by
-  let h : B ⊆ S := d.vertexGraph.componentPartitionOn.le hB
-  let f : ↥B ≃ {u : ↥S // u.1 ∈ B} :=
-    (Equiv.subtypeSubtypeEquivSubtype (fun hv => h hv)).symm
-  exact d.2.vertexGraphRestrictAlongEquivIso
-    (s := {u : ↥S | u.1 ∈ B}) Sigma.fst Sigma.fst
-    (d.componentLeg_mem_iff hB) (d.includeLegEquiv h).symm f (fun _ => rfl)
-
 /-- Restriction to a connected-component block is connected. This applies
 also to an isolated zero-leg vertex. -/
 theorem restrictComponent_isConnected (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) :
     (d.restrictComponent hB).vertexGraph.Connected := by
+  let h : B ⊆ S := d.vertexGraph.componentPartitionOn.le hB
+  let f : ↥B ≃ {u : ↥S // u.1 ∈ B} :=
+    (Equiv.subtypeSubtypeEquivSubtype (fun hv => h hv)).symm
+  let iso := d.2.vertexGraphRestrictAlongEquivIso
+    (s := {u : ↥S | u.1 ∈ B}) Sigma.fst Sigma.fst
+    (d.componentLeg_mem_iff hB) (d.includeLegEquiv h).symm f (fun _ => rfl)
   obtain ⟨v, hv, hpart⟩ := d.vertexGraph.componentPartitionOn.part_surjOn hB
-  apply (d.restrictComponentVertexGraphIso hB).connected_iff.mpr
-  rw [← hpart]
-  exact d.vertexGraph.connected_induce_componentBlockOn ⟨v, hv⟩
+  apply iso.connected_iff.mpr
+  have hs : {u : ↥S | u.1 ∈ B} = (↑(d.vertexGraph.componentPartition.part ⟨v, hv⟩) : Set ↥S) := by
+    rw [← hpart, d.vertexGraph.componentPartitionOn_part ⟨v, hv⟩]
+    ext u
+    exact Finset.mem_map' (⟨Subtype.val, Subtype.val_injective⟩ : ↥S ↪ α)
+  rw [hs]
+  exact d.vertexGraph.connected_induce_componentPartition_part ⟨v, hv⟩
 
 section Reassembly
 
@@ -450,7 +445,7 @@ theorem reassemble_componentPartition (d : VertexDiagram Leg S) :
     fun B => d.restrictComponent B.2
   let e := assemblyLegEquiv π F
   have hleg (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).1 v)) :
-      e.symm ⟨B, p⟩ = d.includeLeg (π.le B.2) p :=
+      e.symm ⟨B, p⟩ = (d.includeLegEquiv (π.le B.2) p).val :=
     Sigma.ext rfl (assemblyLegEquiv_symm_snd π F B p)
   have hp : (reassemble π F).2 = d.2 := by
     apply Subtype.ext
@@ -479,12 +474,12 @@ theorem restrictComponent_reassemble
   apply eq_of_label_partner hlabel
   intro f p
   have hleg (p : Σ v : ↥(B : Finset α), Leg (R.1 v)) :
-      d.includeLeg h p = e.symm ⟨B, f p⟩ :=
+      (d.includeLegEquiv h p).val = e.symm ⟨B, f p⟩ :=
     Sigma.ext rfl ((assemblyLegEquiv_symm_snd π F B (f p)).trans
         (cast_heq (congrArg Leg (congrFun hlabel p.1)) p.2)).symm
   have hp := d.restrictComponent_partner hB p
-  change d.2.val (d.includeLeg h p) =
-    d.includeLeg h (R.2.val p) at hp
+  change d.2.val ((d.includeLegEquiv h p).val) =
+    (d.includeLegEquiv h (R.2.val p)).val at hp
   rw [hleg, hleg] at hp
   erw [PairingOn.sigmaCongrRight_transport_partner (fun C => (F C).2) e B] at hp
   simpa only [Sigma.mk.injEq, heq_eq_eq, true_and] using (e.symm.injective hp).symm

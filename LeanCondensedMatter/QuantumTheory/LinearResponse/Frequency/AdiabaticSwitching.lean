@@ -29,7 +29,7 @@ noncomputable section
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
+variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
 
 /-- The complex-frequency phase `exp ((i ω - η) τ)`; zero rate is allowed. -/
 noncomputable def adiabaticFrequencyPhase (ω η τ : ℝ) : ℂ :=

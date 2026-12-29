@@ -61,7 +61,8 @@ Green generators is the physical, first-free K0 Fourier resolvent
 difference. The interval integral is finite and its subtraction uses
 proved continuity (rather than an improper-integral manipulation). -/
 private theorem gaussianCrossed_GreenGenerator_sub_eq_K0_integral
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
@@ -94,7 +95,8 @@ current integral to the physical scalar Green difference, assuming
 the pointwise kernel is a fixed spectral coefficient times the
 R/A single-resolvent difference. -/
 private theorem gaussianCrossed_K0_current_gap_eq_Green_difference
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax)
     (coeff : ℂ) (kernel : ℝ → ℂ)
@@ -135,7 +137,8 @@ private theorem gaussianCrossed_K0_current_gap_eq_Green_difference
 the off-diagonal K0 term is the Green R/A difference, with the
 energy-mass antisymmetric coefficient and correct Pauli phase. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Green_difference
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let eR := finiteCutoffContinuumBornEffectiveEnergy
@@ -182,7 +185,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Gr
 has the *same* sign as the RA transverse rung with source x. The single disorder-line
 factor is on the left; there is no division by `W` and no second angular measure. -/
 theorem disorder_mul_gaussianCrossed_transverseCurrent_origin
-    (v m E η W hbar pMax : ℝ) (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ pMax) :
+    (v m E η W hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax : ℝ) (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ pMax) :
     (W : ℂ) * finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
         .x 1 v m E η W hbar pMax 0 =
       finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W hbar pMax *
@@ -203,6 +207,11 @@ theorem disorder_mul_gaussianCrossed_transverseCurrent_origin
     InternalSpace.pauliSandwichInPlaneCoefficients]
   ring
 
+private theorem metallicScale_ne_zero {v m E : ℝ} (hv : v ≠ 0) (hmetal : |m| < E) :
+    v ^ 2 * (E ^ 2 + m ^ 2) ≠ 0 := by
+  have hE := (abs_nonneg m).trans_lt hmetal
+  positivity
+
 /-- At the origin the x component of the reversed-minus-original y current is bounded
 in the *ordered* metallic limit: it tends to an explicit signed constant. Thus one power
 of `W` suppresses this orientation error even though the unscaled correction generally
@@ -213,14 +222,16 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let J := fun η W : ℝ => finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
-      1 v m E η W hbar pMax 0
-    let δ := fun W : ℝ => limUnder l fun η =>
-      InternalSpace.pauliVectorCoefficient (-(J η W).transpose - J η W) .x
+      (_hbar_ne := ⟨hh⟩) 1 v m E η W hbar pMax 0
     let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
     let B : ℂ := ((Real.pi * fullAngleMomentumMeasurePrefactor hbar * E * m /
       (v ^ 2 * (E ^ 2 + m ^ 2)) : ℝ) : ℂ)
-    Tendsto δ l (nhds (-2 * (1 - κ)⁻¹ * B)) ∧ Tendsto (fun W : ℝ => (W : ℂ) * δ W) l (nhds 0) := by
-  intro l J δ κ B
+    ∃ δ : ℝ → ℂ, (∀ᶠ W in l, Tendsto (fun η =>
+      InternalSpace.pauliVectorCoefficient (-(J η W).transpose - J η W) .x) l (nhds (δ W))) ∧
+      Tendsto δ l (nhds (-2 * (1 - κ)⁻¹ * B)) ∧
+      Tendsto (fun W : ℝ => (W : ℂ) * δ W) l (nhds 0) := by
+  letI : NeZero hbar := ⟨hh⟩
+  intro l J κ B
   let R := fun η W : ℝ => finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar pMax
   let Rb := fun W : ℝ => finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
     v m E W hbar pMax
@@ -237,8 +248,8 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
   have hk : (1 : ℂ) - κ ≠ 0 := by
     have hh1 : 1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E ≠ 0 := by
       unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-      have hs : 0 < E ^ 2 + m ^ 2 := by positivity
-      rw [ne_eq, sub_eq_zero, eq_div_iff (by positivity : 2 * (E ^ 2 + m ^ 2) ≠ 0)]
+      have hs := right_ne_zero_of_mul (metallicScale_ne_zero hv hmetal)
+      rw [ne_eq, sub_eq_zero, eq_div_iff (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) hs)]
       nlinarith [sq_pos_of_pos hE, sq_nonneg m]
     simpa [κ] using Complex.ofReal_ne_zero.mpr hh1
   have hden : Tendsto (fun W => (1 : ℂ) - Rb W 0) l (nhds (1 - κ)) :=
@@ -258,9 +269,16 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
     simp only [InternalSpace.pauliVectorCoefficient_eq_entries, Matrix.sub_apply, Matrix.neg_apply,
       Matrix.transpose_apply]
     ring
-  have hδ : Tendsto δ l (nhds (-2 * (1 - κ)⁻¹ * B)) := by
-    apply ((hden.inv₀ hk).const_mul (-2) |>.mul hQ).congr'
-    filter_upwards [self_mem_nhdsWithin, hden.eventually_ne hk,
+  let Q := fun W : ℝ => if _h : W = 0 then B else Rb W 1 / (W : ℂ)
+  have hQc : Tendsto Q l (nhds B) := by
+    apply hQ.congr'
+    refine Filter.eventually_of_mem self_mem_nhdsWithin ?_
+    intro W hW
+    have hn : W ≠ 0 := (show 0 < W from hW).ne'
+    simp only [Q, dite_eq_right hn]
+  have hδ := ((hden.inv₀ hk).const_mul (-2) |>.mul hQc)
+  refine ⟨_, ?_, hδ, ?_⟩
+  · filter_upwards [self_mem_nhdsWithin, hden.eventually_ne hk,
       hren.eventually (Iio_mem_nhds zero_lt_one)] with W hW hd hr
     have hWp : 0 < W := hW
     have hWc : (W : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hWp.ne'
@@ -270,8 +288,9 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
         regime hr
     have hf := (tendsto_const_nhds.sub (tendsto_pi_nhds.mp hrung 0)).inv₀ hd
     have hy := (tendsto_pi_nhds.mp hrung 1).div_const (W : ℂ)
-    symm
-    apply Filter.Tendsto.limUnder_eq
+    have hval : Q W = Rb W 1 / (W : ℂ) := by simp only [Q, dite_eq_right hWp.ne']
+    change Tendsto _ l (nhds (-2 * (1 - Rb W 0)⁻¹ * Q W))
+    rw [hval]
     apply ((hf.const_mul (-2)).mul hy).congr'
     filter_upwards [self_mem_nhdsWithin] with η hη
     rw [hcoord]
@@ -281,7 +300,6 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
     have hj := (eq_div_iff hWc).mpr ((mul_comm _ (W : ℂ)).trans he)
     rw [hj]
     ring
-  refine ⟨hδ, ?_⟩
   have hw : Tendsto (fun W : ℝ => (W : ℂ)) l (nhds 0) :=
     Complex.continuous_ofReal.continuousAt.tendsto.mono_left hl
   simpa only [zero_mul] using hw.mul hδ
@@ -291,7 +309,8 @@ part of the full current is an *exact* Green-generator difference.
 The traceless diagonal K2 harmonic is independent and is not silently
 dropped as an assumed vanishing residual. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_difference
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let eR := finiteCutoffContinuumBornEffectiveEnergy
@@ -363,17 +382,18 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
     let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
       v m probeEnergy broadening disorderStrength hbar pMax
     let jxx := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-      .x 0 v m probeEnergy broadening disorderStrength hbar pMax radius
+      (_hbar_ne := ⟨hhbar⟩) .x 0 v m probeEnergy broadening disorderStrength hbar pMax radius
     let jyy := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-      .y 1 v m probeEnergy broadening disorderStrength hbar pMax radius
+      (_hbar_ne := ⟨hhbar⟩) .y 1 v m probeEnergy broadening disorderStrength hbar pMax radius
     let FR := fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-      .retarded v m probeEnergy broadening disorderStrength hbar pMax r
+      (_hbar_ne := ⟨hhbar⟩) .retarded v m probeEnergy broadening disorderStrength hbar pMax r
     let FA := fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-      .advanced v m probeEnergy broadening disorderStrength hbar pMax r
+      (_hbar_ne := ⟨hhbar⟩) .advanced v m probeEnergy broadening disorderStrength hbar pMax r
     (radius : ℂ) * gap * (jxx - jyy) =
       -2 * (v : ℂ) ^ 2 * factor * (hbar : ℂ) ^ 2 *
         ((radius : ℂ) * (deriv (deriv FR) radius - deriv (deriv FA) radius) -
           (deriv FR radius - deriv FA radius)) := by
+  letI : NeZero hbar := ⟨hhbar⟩
   dsimp only
   let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
   let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
@@ -482,7 +502,8 @@ effective center and width retain the actual cutoff-dependent Born-Dyson
 self energy. This is the form needed before any on-shell concentration
 argument; it does not silently take a regulator/disorder limit. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     let D0 := finiteCutoffContinuumBornDysonDenominator
@@ -529,7 +550,7 @@ including the ordered broadening/disorder trajectory. Only their
 explicitly stated width convergence and spectral separation are used. -/
 theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero
     {ι : Type*} {l : Filter ι}
-    (v m probeEnergy hbar pMax radius a b δ : ℝ)
+    (v m probeEnergy hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius a b δ : ℝ)
     (broadening disorderStrength : ι → ℝ)
     (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ pMax)
     (hδ : 0 < δ)
@@ -578,7 +599,7 @@ The needed finite-ladder limit is stated explicitly rather than silently
 inferred from the spectral width limit. -/
 theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_dressedCurrent_zero
     {ι : Type*} {l : Filter ι}
-    (v m probeEnergy hbar pMax radius a b δ : ℝ)
+    (v m probeEnergy hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius a b δ : ℝ)
     (broadening disorderStrength : ι → ℝ) (factorLimit : ℂ)
     (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ pMax)
     (hδ : 0 < δ)
@@ -647,7 +668,8 @@ declared reference kernel, whose eventual on-shell limit must be proved.
 
 No clean-spectrum replacement or order interchange is made. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_width_eq_energyShell
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hv : v ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax)
     (hwidth : (finiteCutoffContinuumBornDysonDenominator

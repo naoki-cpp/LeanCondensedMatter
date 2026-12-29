@@ -1,8 +1,8 @@
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion
 import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
 import Mathlib.Tactic.Ring
@@ -30,40 +30,40 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-- The connected ordered product is the two oriented contractions joining the
 bilinears. The operators stay in the displayed order for every pair of times. -/
-private theorem connected_four_fields_eq_mixed_contractions
+private theorem connected_four_ladders_eq_mixed_contractions
     (ε : Mode → ℝ) (β μ : ℝ) (i j k l : Mode) (τ τ' : ℝ) :
     Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β
-        ((externalFieldOperator ε τ (.creation i) *
-          externalFieldOperator ε τ (.annihilation j)) *
-          (externalFieldOperator ε τ' (.creation k) *
-            externalFieldOperator ε τ' (.annihilation l))) -
+        ((evolvedLadderOperator ε ⟨τ, .creation i⟩ *
+          evolvedLadderOperator ε ⟨τ, .annihilation j⟩) *
+          (evolvedLadderOperator ε ⟨τ', .creation k⟩ *
+            evolvedLadderOperator ε ⟨τ', .annihilation l⟩)) -
       Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β
-        (externalFieldOperator ε τ (.creation i) *
-          externalFieldOperator ε τ (.annihilation j)) *
+        (evolvedLadderOperator ε ⟨τ, .creation i⟩ *
+          evolvedLadderOperator ε ⟨τ, .annihilation j⟩) *
       Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β
-        (externalFieldOperator ε τ' (.creation k) *
-          externalFieldOperator ε τ' (.annihilation l)) =
-      grandCanonicalTimedFieldPairContraction ε β μ ⟨τ, .creation i⟩ ⟨τ', .annihilation l⟩ *
-        grandCanonicalTimedFieldPairContraction ε β μ ⟨τ, .annihilation j⟩ ⟨τ', .creation k⟩ := by
+        (evolvedLadderOperator ε ⟨τ', .creation k⟩ *
+          evolvedLadderOperator ε ⟨τ', .annihilation l⟩) =
+      grandCanonicalContraction ε β μ ⟨τ, .creation i⟩ ⟨τ', .annihilation l⟩ *
+        grandCanonicalContraction ε β μ ⟨τ, .annihilation j⟩ ⟨τ', .creation k⟩ := by
   let ξ : Mode → ℝ := fun x => ε x - μ
   let E := fermionEnergy ξ
   let w := Common.finiteGibbsExpectation E β
-  let a : Common.TimedField Mode := ⟨τ, .creation i⟩
-  let b : Common.TimedField Mode := ⟨τ, .annihilation j⟩
-  let c : Common.TimedField Mode := ⟨τ', .creation k⟩
-  let d : Common.TimedField Mode := ⟨τ', .annihilation l⟩
-  let op := timedFieldOperator ε
-  have hcomm := qCommutator_timedFieldOperator ε a
+  let a : ℝ × Common.LadderLabel Mode := ⟨τ, .creation i⟩
+  let b : ℝ × Common.LadderLabel Mode := ⟨τ, .annihilation j⟩
+  let c : ℝ × Common.LadderLabel Mode := ⟨τ', .creation k⟩
+  let d : ℝ × Common.LadderLabel Mode := ⟨τ', .annihilation l⟩
+  let op := evolvedLadderOperator ε
+  have hcomm := qCommutator_evolvedLadderOperator ε a
   have hw := Common.finiteGibbsExpectation_four_point E β
-    (Common.FieldLabel.energyShift ξ a.label) (Common.Statistics.fermion.zetaInt : ℂ)
-    _ _ _ (op a) (op b) (op c) (op d) (heisenbergEvolve_timedFieldOperator ε ξ β a)
+    (Common.LadderLabel.energyShift ξ a.2) (Common.Statistics.fermion.zetaInt : ℂ)
+    _ _ _ (op a) (op b) (op c) (op d) (heisenbergEvolve_evolvedLadderOperator ε ξ β a)
     (hcomm b) (hcomm c) (hcomm d) (by norm_num)
     (by simpa [Common.Statistics.zetaInt_fermion] using
-      Complex.one_add_exp_ofReal_ne_zero (Common.FieldLabel.energyShift ξ a.label * β))
+      Complex.one_add_exp_ofReal_ne_zero (Common.LadderLabel.energyShift ξ a.2 * β))
   simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one] at hw
   have hcc : w (op a * op c) = 0 := by
-    change grandCanonicalTimedFieldPairContraction ε β μ a c = 0
-    simp [grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue,
+    change grandCanonicalContraction ε β μ a c = 0
+    simp [grandCanonicalContraction_eq_freeThermalPairValue,
       a, c, Common.freeThermalPairValue]
   change w ((op a * op b) * (op c * op d)) -
     w (op a * op b) * w (op c * op d) = _
@@ -97,20 +97,20 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt
         (leftKernel i j * rightKernel k l) *
           (-(grandCanonicalFreeGreenFunction ε β μ j k τ τ' *
             grandCanonicalFreeGreenFunction ε β μ l i τ' τ)) := by
-  rw [connectedCorrelation_occupationDgamma_eq_four_fields]
+  rw [connectedCorrelation_occupationDgamma_eq_four_ladders]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
     Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
-  rw [connected_four_fields_eq_mixed_contractions]
+  rw [connected_four_ladders_eq_mixed_contractions]
   have hE : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ =
       fermionEnergy (fun x => ε x - μ) := funext (Common.grandCanonicalEnergy_eq_shifted ε μ)
   have hg1 : grandCanonicalFreeGreenFunction ε β μ j k τ τ' =
-      -grandCanonicalTimedFieldPairContraction ε β μ ⟨τ, .annihilation j⟩ ⟨τ', .creation k⟩ := by
-    rw [grandCanonicalFreeGreenFunction, symmetricTimeOrderedExternalFields,
+      -grandCanonicalContraction ε β μ ⟨τ, .annihilation j⟩ ⟨τ', .creation k⟩ := by
+    rw [grandCanonicalFreeGreenFunction, symmetricTimeOrderedInsertions,
       Common.symmetricTimeOrderedProduct_of_gt _ _ _ h, hE]
     rfl
   have hg2 : grandCanonicalFreeGreenFunction ε β μ l i τ' τ =
-      grandCanonicalTimedFieldPairContraction ε β μ ⟨τ, .creation i⟩ ⟨τ', .annihilation l⟩ := by
-    rw [grandCanonicalFreeGreenFunction, symmetricTimeOrderedExternalFields,
+      grandCanonicalContraction ε β μ ⟨τ, .creation i⟩ ⟨τ', .annihilation l⟩ := by
+    rw [grandCanonicalFreeGreenFunction, symmetricTimeOrderedInsertions,
       Common.symmetricTimeOrderedProduct_of_lt _ _ _ h, hE]
     simp only [map_smul, smul_eq_mul, neg_one_mul, neg_neg]
     rfl
@@ -132,10 +132,10 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
         (((Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) *
           (1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β j : ℂ))) *
           Complex.exp (((ε i - ε j : ℝ) : ℂ) * (τ : ℂ))) := by
-  rw [connectedCorrelation_occupationDgamma_eq_four_fields]
-  simp only [connected_four_fields_eq_mixed_contractions,
-    grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue,
-    Common.freeThermalPairValue, Common.FieldLabel.energyShift, zero_mul,
+  rw [connectedCorrelation_occupationDgamma_eq_four_ladders]
+  simp only [connected_four_ladders_eq_mixed_contractions,
+    grandCanonicalContraction_eq_freeThermalPairValue,
+    Common.freeThermalPairValue, Common.LadderLabel.energyShift, zero_mul,
     Complex.ofReal_zero, Complex.exp_zero, mul_one, Common.Statistics.zetaInt_fermion,
     Int.cast_neg, Int.cast_one, neg_one_mul]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
@@ -159,19 +159,19 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
   · simp
 
 /-- A single free level at `ε = μ = 0) is a regression for two different meanings
-of connectedness. The signed truncated four-field moment vanishes, but the two
+of connectedness. The signed truncated four-point moment vanishes, but the two
 unit-kernel number bilinears have connected expectation `1/4`: the diagonal
 Fermi factor is `f(1-f)`, not zero. For `0 < τ` the displayed order is the
 strict imaginary-time order. At `τ = 0` it is the fixed operator product, not
 a product of midpoint Green functions. This is a free Gibbs state, not an
 average over random impurities. -/
-theorem oneMode_fourFieldCumulant_zero_and_bilinearCovariance_eq_quarter (β τ : ℝ) :
+theorem oneMode_fourPointCumulant_zero_and_bilinearCovariance_eq_quarter (β τ : ℝ) :
     let ε : Fin 1 → ℝ := fun _ => 0
     let w := Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - 0)) β
-    let a := externalFieldOperator ε τ (.creation 0)
-    let b := externalFieldOperator ε τ (.annihilation 0)
-    let c := externalFieldOperator ε 0 (.creation 0)
-    let d := externalFieldOperator ε 0 (.annihilation 0)
+    let a := evolvedLadderOperator ε ⟨τ, .creation 0⟩
+    let b := evolvedLadderOperator ε ⟨τ, .annihilation 0⟩
+    let c := evolvedLadderOperator ε ⟨0, .creation 0⟩
+    let d := evolvedLadderOperator ε ⟨0, .annihilation 0⟩
     (w ((a * b) * (c * d)) - w (a * b) * w (c * d) + w (a * c) * w (b * d) -
         w (a * d) * w (b * c) = 0) ∧
       connectedCorrelation w (imaginaryTimeEvolve ε τ (occupationDgamma (fun _ _ => 1)))
@@ -179,11 +179,11 @@ theorem oneMode_fourFieldCumulant_zero_and_bilinearCovariance_eq_quarter (β τ 
   intro ε w a b c d
   constructor
   · have hcc : w (a * c) = 0 := by
-      change grandCanonicalTimedFieldPairContraction ε β 0 ⟨τ, .creation 0⟩
+      change grandCanonicalContraction ε β 0 ⟨τ, .creation 0⟩
         ⟨0, .creation 0⟩ = 0
-      simp [grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue,
+      simp [grandCanonicalContraction_eq_freeThermalPairValue,
         Common.freeThermalPairValue]
-    have hw := connected_four_fields_eq_mixed_contractions ε β 0 0 0 0 0 τ 0
+    have hw := connected_four_ladders_eq_mixed_contractions ε β 0 0 0 0 0 τ 0
     change w ((a * b) * (c * d)) - w (a * b) * w (c * d) = w (a * d) * w (b * c) at hw
     rw [hw, hcc, zero_mul, add_zero, sub_self]
   · rw [connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum]

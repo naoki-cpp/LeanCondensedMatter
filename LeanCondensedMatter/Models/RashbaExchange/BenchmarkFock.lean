@@ -38,7 +38,7 @@ private def B : OrthonormalBasis Ix ℂ H :=
   OrthonormalBasis.mk ortho (ortho.linearIndependent.span_eq_top_of_card_eq_finrank' (by simp
     [Ix, H, Mode, SpinfulMode, finrank_euclideanSpace])).ge
 
-private abbrev params : HamiltonianParameters := ⟨1,1,0⟩
+private abbrev params : HamiltonianParameters := ⟨1, 1, 0, one_ne_zero⟩
 private def sample (k : Fin 2) : ℝ × ℝ := (0, if k = 0 then 0 else 1)
 private abbrev F := Common.finiteHilbertOperatorAlgEquiv (Config := Mode)
 private abbrev block (M : Fin 2 → PauliMatrix) :=
@@ -151,7 +151,7 @@ volume is one, the charge is positive, and the mixed observable variation is zer
 The other zero-momentum doublet is included; there is no broadening-removal or bulk limit. -/
 theorem exists_stationary_fock_response :
     let p : Fin 2 → ℝ × ℝ := fun k => (0, if k = 0 then 0 else 1)
-    let h : HamiltonianParameters := ⟨1, 1, 0⟩
+    let h : HamiltonianParameters := ⟨1, 1, 0, one_ne_zero⟩
     let many := finiteRashbaMomentumFreeSystem h p 1 (by norm_num)
     let channel := finiteRashbaMomentumSpinChargeChannel h p 1
       (SpinHalf.cartesianBasisVector .z) 1 0 1 0

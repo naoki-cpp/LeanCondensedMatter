@@ -58,7 +58,7 @@ theorem finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_l
       (adiabaticIntegrable_of_bounded_pos system ((eigenbasisDensityOperator system data).expectation)
         A B omega eta hη).integrable.integrableOn
   rw [← finset_frequencyTerm_has_both_local_iterated_limits_iff Finset.univ system.hbar
-    (eigenbasisTransitionData system data A B) system.hbar_pos.ne']
+    (eigenbasisTransitionData system data A B)]
   constructor
   · rintro ⟨⟨G, hG, g, hg, hg₀⟩, ⟨K, hK, k, hk, hk₀⟩⟩
     refine ⟨⟨g, ?_, hg₀⟩, ⟨k, ?_, hk₀⟩⟩

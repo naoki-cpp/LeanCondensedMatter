@@ -46,14 +46,15 @@ theorem stationaryBornFermiCircle_current_eq
     let speed := radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy)
     let response : ℝ → ℝ := fun θ => (e * field * speed * τ.lifetime) * Real.cos θ
     (∀ φ, continuumBornUpperBandFermiCircleRatePrefactor
-        v fermiEnergy disorderStrength hbar *
-        circleCollision (diracFactor m fermiEnergy)
+        v fermiEnergy disorderStrength hbar hvelocity hhbar.ne' *
+        circleCollision (diracFactor m fermiEnergy ((abs_nonneg m).trans_lt hmF).ne')
           response φ = -(e * field * speed * Real.cos φ)) ∧
       e * upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy *
         (⨍ θ in (0 : ℝ)..(2 * Real.pi), (speed * Real.cos θ) * response θ) =
       field * zeroTemperatureRelaxationTimeLongitudinalConductivity
         e hbar v m fermiEnergy τ := by
   intro τ speed response
+  have _hF := ((abs_nonneg m).trans_lt hmF).ne'
   constructor
   · intro φ
     refine circleCollision_stationary_electricField _
@@ -69,10 +70,10 @@ theorem stationaryBornFermiCircle_current_eq
     unfold zeroTemperatureRelaxationTimeLongitudinalConductivity
     rw [isotropicFermiSurfaceMeanSquareVelocityX, AngularHarmonics.intervalAverage_mul_cos_sq]
 
-/-- Totalized Drude benchmark. Only positive disorder has a transport interpretation;
-the value at zero is not the clean limit. -/
+/-- Drude benchmark away from zero disorder and a vanishing angular denominator. -/
 def bornRtaLongitudinalConductivityClosedForm
-    (e hbar v m fermiEnergy disorderStrength : ℝ) : ℝ :=
+    (e hbar v m fermiEnergy disorderStrength : ℝ)
+    (_hden : fermiEnergy ^ 2 + 3 * m ^ 2 ≠ 0) (_hdisorder : disorderStrength ≠ 0) : ℝ :=
   e ^ 2 * hbar * v ^ 2 * (fermiEnergy ^ 2 - m ^ 2) /
     (Real.pi * (fermiEnergy ^ 2 + 3 * m ^ 2)) / disorderStrength
 
@@ -92,12 +93,13 @@ theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifet
         (continuumBornUpperBandPositiveTransportLifetime
           v m fermiEnergy disorderStrength hbar
           hvelocity hhbar hdisorder hmF) =
-      bornRtaLongitudinalConductivityClosedForm e hbar v m fermiEnergy disorderStrength := by
+      bornRtaLongitudinalConductivityClosedForm e hbar v m fermiEnergy disorderStrength
+        (by have := (abs_nonneg m).trans_lt hmF; positivity) hdisorder.ne' := by
   have hF : 0 < fermiEnergy := (abs_nonneg m).trans_lt hmF
   rw [zeroTemperatureRelaxationTimeLongitudinalConductivity_eq _ _ _ _ _ _ hhbar.ne' hvelocity hmF]
   simp only [continuumBornUpperBandPositiveTransportLifetime, continuumBornUpperBandTransportLifetime,
     continuumBornUpperBandTransportScatteringRate_eq v m fermiEnergy disorderStrength hbar
-      hF.ne', bornRtaLongitudinalConductivityClosedForm]
+      hvelocity hhbar.ne' hF.ne', bornRtaLongitudinalConductivityClosedForm]
   rw [show fermiEnergy + 3 * m ^ 2 / fermiEnergy =
     (fermiEnergy ^ 2 + 3 * m ^ 2) / fermiEnergy by field_simp]
   rw [div_mul_div_comm, inv_div]
@@ -122,22 +124,21 @@ theorem disorderStrength_mul_zeroTemperatureRelaxationTimeLongitudinalConductivi
     e hbar v m fermiEnergy disorderStrength hvelocity hhbar hdisorder hmF]
   exact mul_div_cancel₀ _ hdisorder.ne'
 
-/-- Pure scaling of the totalized expression; metallicity is needed for its physical
-interpretation, not for cancellation along the positive-disorder filter. -/
+/-- Positive disorder tends to zero from above. The scaled benchmark has a finite
+limit even though the unscaled formula has no value at zero. -/
 theorem tendsto_disorderStrength_mul_bornRtaLongitudinalConductivityClosedForm
-    (e hbar v m fermiEnergy : ℝ) :
+    (e hbar v m fermiEnergy : ℝ) (hden : fermiEnergy ^ 2 + 3 * m ^ 2 ≠ 0) :
     Tendsto
-      (fun disorderStrength : ℝ =>
-        disorderStrength *
-          bornRtaLongitudinalConductivityClosedForm
-            e hbar v m fermiEnergy disorderStrength)
-      (nhdsWithin 0 (Set.Ioi 0))
+      (fun w : Set.Ioi (0 : ℝ) =>
+        w.1 * bornRtaLongitudinalConductivityClosedForm
+          e hbar v m fermiEnergy w.1 hden (show 0 < w.1 from w.2).ne')
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds
         (e ^ 2 * hbar * v ^ 2 * (fermiEnergy ^ 2 - m ^ 2) /
           (Real.pi * (fermiEnergy ^ 2 + 3 * m ^ 2)))) := by
-  refine tendsto_const_nhds.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with w hw
-  exact (mul_div_cancel₀ _ (show 0 < w from hw).ne').symm
+  refine tendsto_const_nhds.congr' (Eventually.of_forall fun w => ?_)
+  have hw := (show 0 < w.1 from w.2).ne'
+  exact (mul_div_cancel₀ _ hw).symm
 
 end
 

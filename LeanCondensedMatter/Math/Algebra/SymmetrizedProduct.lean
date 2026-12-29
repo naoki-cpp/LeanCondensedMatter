@@ -9,12 +9,9 @@ set_option linter.style.header false
 /-!
 # Symmetrized products in associative algebras
 
-The bilinear product `(1 / 2) • (a * b + b * a)` is defined on arbitrary
-associative ring algebras over a field. When two is invertible this is the Jordan
-product, also used for the multiplication on Mathlib's `SymAlg` type. Here we
-retain the original associative algebra and its bilinear map, without replacing
-its multiplication. In characteristic two the displayed field-scalar formula
-is zero, rather than the usual unital Jordan multiplication.
+The Jordan product `(1 / 2) • (a * b + b * a)` is defined on associative ring
+algebras over a field in which two is nonzero. The bilinear map acts on the
+original associative algebra and retains its multiplication.
 Operator evaluation expresses its endomorphism representation.
 
 For the Jordan product, Leibniz and associator identities see Facchi, Ferro,
@@ -33,9 +30,11 @@ variable {K : Type*} [Field K]
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 /-- The symmetric product is half the sum of multiplication and flipped multiplication. -/
-noncomputable def symmetrizedProduct {A : Type*} [Ring A] [Algebra K A] :
+noncomputable def symmetrizedProduct [_h₂ : NeZero (2 : K)] {A : Type*} [Ring A] [Algebra K A] :
     A →ₗ[K] A →ₗ[K] A :=
   (1 / 2 : K) • (LinearMap.mul K A + (LinearMap.mul K A).flip)
+
+variable [NeZero (2 : K)]
 
 theorem symmetrizedProduct_eq {A : Type*} [Ring A] [Algebra K A] (a b : A) :
     symmetrizedProduct (K := K) a b = (1 / 2 : K) • (a * b + b * a) :=
@@ -62,8 +61,12 @@ theorem symmetrizedProduct_associator (a b c : A) :
       symmetrizedProduct (K := K) a (symmetrizedProduct (K := K) b c) =
         (1 / 4 : K) • ⁅b, ⁅a, c⁆⁆ := by
   have hquarter : (1 / 4 : K) = (1 / 2 : K) * (1 / 2 : K) := by
-    rw [show (4 : K) = (2 : K) ^ 2 by ring]
-    simp only [one_div, pow_two, mul_inv_rev]
+    have h₂ := NeZero.ne (2 : K)
+    have h₄ : (4 : K) ≠ 0 := by
+      rw [show (4 : K) = (2 : K) ^ 2 by ring]
+      exact pow_ne_zero 2 h₂
+    rw [div_mul_div_comm]
+    exact (div_eq_div_iff h₄ (mul_ne_zero h₂ h₂)).mpr (by ring)
   rw [hquarter]
   simp only [symmetrizedProduct_eq, LieRing.of_associative_ring_bracket, mul_add,
     add_mul, mul_sub, sub_mul, smul_mul_assoc, mul_smul_comm, smul_add,
@@ -81,10 +84,6 @@ theorem lie_symmetrizedProduct (h a b : A) :
   module
 
 end Algebra
-
-section Half
-
-variable [NeZero (2 : K)]
 
 /-- The ordinary product is the sum of its symmetric and antisymmetric parts;
 equivalently the symmetric product is ordinary multiplication minus half the commutator. -/
@@ -107,7 +106,5 @@ theorem symmetrizedProduct_eq_mul_of_commutes {A : Type*} [Ring A] [Algebra K A]
 theorem symmetrizedProduct_one_right {A : Type*} [Ring A] [Algebra K A]
     (a : A) : symmetrizedProduct (K := K) a 1 = a := by
   rw [symmetrizedProduct_eq_mul_of_commutes a 1 (Commute.one_right a), mul_one]
-
-end Half
 
 end LinearMap

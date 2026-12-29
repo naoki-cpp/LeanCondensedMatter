@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FermiDirac
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalEntropy
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction

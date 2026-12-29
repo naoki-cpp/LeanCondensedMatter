@@ -39,7 +39,7 @@ of its retarded partner at every finite cutoff. In particular this statement
 includes the momentum measure and the cutoff-dependent self-energy at the
 *same* cutoff, rather than freezing spectral parameters. -/
 theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) :
     conj (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
       .retarded v m probeEnergy broadening disorderStrength hbar pMax radius) =
@@ -86,7 +86,7 @@ The domain variable is real, so conjugation is a linear operation over the
 domain field: this is *not* complex differentiation of a nonholomorphic
 conjugate function. -/
 theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) :
     deriv (fun r : ℝ =>
       finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
@@ -115,10 +115,11 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauli_x_conj_eq_neg_advanced
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
     (hhbar : hbar ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
-    conj (finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient .x
+    conj (finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient (_hbar_ne := ⟨hhbar⟩) .x
       .retarded v m probeEnergy broadening disorderStrength hbar pMax radius) =
-      -finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient .x
+      -finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient (_hbar_ne := ⟨hhbar⟩) .x
         .advanced v m probeEnergy broadening disorderStrength hbar pMax radius := by
+  letI : NeZero hbar := ⟨hhbar⟩
   rw [finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_eq_deriv_generator
     .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
     hhbar hbroadening hdisorder hpMax,

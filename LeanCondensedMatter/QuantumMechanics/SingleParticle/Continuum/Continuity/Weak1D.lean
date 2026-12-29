@@ -40,12 +40,12 @@ theorem schrodinger_weak_continuity_interval
         -(κ : ℂ) * ψxx x + (potential x : ℂ) * ψ x)
     (htestIntegrable : IntervalIntegrable testDerivative volume a b)
     (hcurrentIntegrable : IntervalIntegrable
-      (fun x => probabilityCurrentDivergenceValue1D ℏ κ (ψ x) (ψxx x)) volume a b) :
+      (fun x => probabilityCurrentDivergenceValue1D ℏ κ hℏ (ψ x) (ψxx x)) volume a b) :
     (∫ x in a..b, test x * probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x)) =
       ConservationLaw.intervalWeakFlux (ContinuousLinearMap.mul ℝ ℝ) a b test testDerivative
-        (fun x => probabilityCurrentValue1D ℏ κ (ψ x) (ψx x)) := by
+        (fun x => probabilityCurrentValue1D ℏ κ hℏ (ψ x) (ψx x)) := by
   have hcurrent (x : ℝ) (hx : x ∈ [[a, b]]) :=
-    hasDerivAt_probabilityCurrentValue1D ℏ κ (hψ x hx) (hψx x hx)
+    hasDerivAt_probabilityCurrentValue1D ℏ κ hℏ (hψ x hx) (hψx x hx)
   exact ConservationLaw.weak_continuity_interval_of_pointwise
     (ContinuousLinearMap.mul ℝ ℝ) (a := a) (b := b)
     (densityTimeDerivative := fun x => probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x))

@@ -53,8 +53,11 @@ theorem laplacian_quadraticPolynomial {Q : Matrix ι ι K} (hs : Qᵀ = Q) :
     (∑ i, pderiv i (pderiv i (quadraticPolynomial Q))) = 2 * C Q.trace := by
   simp [pderiv_quadraticPolynomial hs, two_mul, pderiv_linearForm, Finset.sum_add_distrib, trace]
 
-private def halfHessian (p : MvPolynomial (Fin 3) K) : Matrix (Fin 3) (Fin 3) K :=
+private def halfHessian [_h₂ : NeZero (2 : K)] (p : MvPolynomial (Fin 3) K) :
+    Matrix (Fin 3) (Fin 3) K :=
   Matrix.of fun i j => (pderiv j (pderiv i p)).coeff 0 / 2
+
+variable [CharZero K]
 
 private theorem halfHessian_mem (p : harmonicHomogeneous (Fin 3) K 2) :
     halfHessian p.val ∈ symmetricTraceFree K := by
@@ -64,8 +67,6 @@ private theorem halfHessian_mem (p : harmonicHomogeneous (Fin 3) K 2) :
     simp only [transpose_apply, halfHessian, Matrix.of_apply, pderiv_comm i j]
   · have h := (mem_harmonicHomogeneous.mp p.property).2
     simp [trace, halfHessian, div_eq_mul_inv, ← Finset.sum_mul, ← coeff_sum, h]
-
-variable [CharZero K]
 
 private theorem quadratic_reconstruction {p : MvPolynomial (Fin 3) K} (hp : p.IsHomogeneous 2) :
     quadraticPolynomial (halfHessian p) = p := by

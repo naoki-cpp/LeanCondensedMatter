@@ -21,13 +21,12 @@ noncomputable section
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
+variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
 
 variable {V : ℝ → (H →L[ℂ] H)} {t : ℝ}
 
 /-- The physical interaction-picture Dyson propagator is unitary. -/
 theorem timeDependentInteractionPropagatorFrom_mem_unitary_of_isSelfAdjoint {s : ℝ}
-    (hhbar : (hbar : ℂ) ≠ 0)
     (hVself : ∀ u ∈ Icc s t, IsSelfAdjoint (V u)) (lam : ℝ)
     (hVcont : ContinuousOn (timeDependentInteractionPerturbation U V) (Icc s t))
     (ht : s ≤ t) :
@@ -43,14 +42,14 @@ theorem timeDependentInteractionPropagatorFrom_mem_unitary_of_isSelfAdjoint {s :
   · intro u hu
     exact (hVself (s + u) (hm hu)).map (heisenbergEvolution U (s + u))
   · unfold timeDependentPhysicalDysonCoupling
-    apply (mul_left_inj' hhbar).mp
+    apply (mul_left_inj' (Complex.ofReal_ne_zero.mpr (NeZero.ne hbar))).mp
     rw [Complex.star_def]
     simp
     ring_nf
 
 /-- For a perturbation Hermitian on `[0,t]`, the finite-coupling observable map preserves the
 identity. This is the exact hypothesis needed to pull back a normalized expectation. -/
-theorem timeDependentPerturbedObservableMap_one_of_isSelfAdjoint (hhbar : (hbar : ℂ) ≠ 0)
+theorem timeDependentPerturbedObservableMap_one_of_isSelfAdjoint
     (hVself : ∀ s ∈ Icc (0 : ℝ) t, IsSelfAdjoint (V s)) (lam : ℝ)
     (hVcont : ContinuousOn (timeDependentInteractionPerturbation U V) (Icc 0 t))
     (ht : 0 ≤ t) :
@@ -59,19 +58,19 @@ theorem timeDependentPerturbedObservableMap_one_of_isSelfAdjoint (hhbar : (hbar 
   simp only [timeDependentPerturbedObservable, ContinuousLinearMap.adjointConjugate,
     map_one, mul_one, star_star]
   have hu := timeDependentInteractionPropagatorFrom_mem_unitary_of_isSelfAdjoint
-    U hbar hhbar hVself lam hVcont ht
+    U hbar hVself lam hVcont ht
   rw [timeDependentInteractionPropagatorFrom_zero] at hu
   exact Unitary.star_mul_self_of_mem hu
 
 /-- Pullback by the perturbed observable map preserves normalization. -/
-theorem timeDependentPerturbedExpectationFunctional_one (hhbar : (hbar : ℂ) ≠ 0)
+theorem timeDependentPerturbedExpectationFunctional_one
     (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (hω : expectation 1 = 1)
     (hVself : ∀ s ∈ Icc (0 : ℝ) t, IsSelfAdjoint (V s)) (lam : ℝ)
     (hVcont : ContinuousOn (timeDependentInteractionPerturbation U V) (Icc 0 t))
     (ht : 0 ≤ t) :
     timeDependentPerturbedExpectationFunctional U hbar expectation V lam t 1 = 1 := by
   change expectation (timeDependentPerturbedObservableMap U hbar V lam t 1) = 1
-  rw [timeDependentPerturbedObservableMap_one_of_isSelfAdjoint U hbar hhbar hVself lam hVcont ht, hω]
+  rw [timeDependentPerturbedObservableMap_one_of_isSelfAdjoint U hbar hVself lam hVcont ht, hω]
 
 end
 end LinearResponse

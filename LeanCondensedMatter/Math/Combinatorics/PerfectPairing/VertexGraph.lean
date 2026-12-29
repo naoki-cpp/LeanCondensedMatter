@@ -218,27 +218,6 @@ theorem PairingOn.isSplit_of_vertex_reachable_closed
     (P.vertexGraph_reachable_partner vertex (split (Sum.inl i))).symm)
   exact ⟨j, hj.symm⟩
 
-/-- Paired legs determine the same connected-component block in the induced vertex graph. -/
-theorem PairingOn.vertexGraph_componentBlock_partner {Leg Vertex : Type*}
-    [DecidableEq Vertex] [Fintype Vertex]
-    (pairing : PairingOn Leg) (vertexOfLeg : Leg → Vertex) (leg : Leg) :
-    (PairingOn.vertexGraph pairing vertexOfLeg).componentBlock (vertexOfLeg leg) =
-      (PairingOn.vertexGraph pairing vertexOfLeg).componentBlock
-        (vertexOfLeg (pairing.val leg)) :=
-  (PairingOn.vertexGraph pairing vertexOfLeg).componentBlock_eq_of_reachable
-    (PairingOn.vertexGraph_reachable_partner pairing vertexOfLeg leg).symm
-
-/-- Paired legs determine the same ambient component block when the induced graph is on a finite
-subtype. -/
-theorem PairingOn.vertexGraph_componentBlockOn_partner
-    {Leg α : Type*} [DecidableEq α] {s : Finset α}
-    (pairing : PairingOn Leg) (vertexOfLeg : Leg → ↥s) (leg : Leg) :
-    (PairingOn.vertexGraph pairing vertexOfLeg).componentBlockOn (vertexOfLeg leg) =
-      (PairingOn.vertexGraph pairing vertexOfLeg).componentBlockOn
-        (vertexOfLeg (pairing.val leg)) :=
-  (PairingOn.vertexGraph pairing vertexOfLeg).componentBlockOn_eq_of_reachable
-    (PairingOn.vertexGraph_reachable_partner pairing vertexOfLeg leg).symm
-
 /-- The vertex graph after removing the unique pair containing `cut`.
 
 Excluding both legs in the selected pair keeps any other pairs between the same
@@ -378,14 +357,14 @@ theorem PairingOn.odd_card_legs_componentBlock_withoutPair
     {Leg Vertex : Type*} [Fintype Leg] [Fintype Vertex]
     (P : PairingOn Leg) (vertex : Leg → Vertex) (cut : Leg) (root : Vertex)
     (hends :
-      let B := (P.vertexGraphWithoutPair vertex cut).componentBlock root
+      let B := (P.vertexGraphWithoutPair vertex cut).componentPartition.part root
       (vertex cut ∈ B ∧ vertex (P.val cut) ∉ B) ∨
         (vertex (P.val cut) ∈ B ∧ vertex cut ∉ B)) :
     Odd (Fintype.card {leg : Leg //
-      vertex leg ∈ (P.vertexGraphWithoutPair vertex cut).componentBlock root}) := by
+      vertex leg ∈ (P.vertexGraphWithoutPair vertex cut).componentPartition.part root}) := by
   classical
   let G := P.vertexGraphWithoutPair vertex cut
-  let B := G.componentBlock root
+  let B := G.componentPartition.part root
   let p : Leg → Prop := fun leg => vertex leg ∈ B
   letI : Unique {leg // p leg ∧ ¬ p (P.val leg)} := {
     default := ⟨P.facingLeg p cut, P.facingLeg_mem_and_partner_not_mem p cut hends⟩
@@ -393,7 +372,7 @@ theorem PairingOn.odd_card_legs_componentBlock_withoutPair
       intro i
       refine Subtype.ext (P.eq_facingLeg_of_mem p cut i.1 hends ?_ i.2.1)
       by_contra! h
-      exact i.2.2 ((G.mem_componentBlock_iff_of_reachable root
+      exact i.2.2 ((G.mem_componentPartition_part_iff_of_reachable root
         (P.reachable_partner_withoutPair vertex cut i.1 h.1
           (mt P.property.1.eq_iff.mp h.2))).mp i.2.1) }
   have hcard := P.card_mod_two_eq_card_boundary p
@@ -409,12 +388,12 @@ theorem PairingOn.exists_marked_mem_componentBlock_withoutPair
     (heven : ∀ v, ¬ marked v → Even (Fintype.card {leg : Leg // vertex leg = v}))
     (cut : Leg) (root : Vertex)
     (hends :
-      let B := (P.vertexGraphWithoutPair vertex cut).componentBlock root
+      let B := (P.vertexGraphWithoutPair vertex cut).componentPartition.part root
       (vertex cut ∈ B ∧ vertex (P.val cut) ∉ B) ∨
         (vertex (P.val cut) ∈ B ∧ vertex cut ∉ B)) :
-    ∃ v ∈ (P.vertexGraphWithoutPair vertex cut).componentBlock root, marked v := by
+    ∃ v ∈ (P.vertexGraphWithoutPair vertex cut).componentPartition.part root, marked v := by
   classical
-  let B := (P.vertexGraphWithoutPair vertex cut).componentBlock root
+  let B := (P.vertexGraphWithoutPair vertex cut).componentPartition.part root
   have hodd := P.odd_card_legs_componentBlock_withoutPair vertex cut root hends
   change Odd (Fintype.card {leg : Leg // vertex leg ∈ B}) at hodd
   by_contra h
@@ -457,12 +436,12 @@ theorem PairingOn.preconnected_withoutPair_iff_marked_connected
     let a := vertex cut
     let b := vertex (P.val cut)
     obtain ⟨u, hu, hmu⟩ := P.exists_marked_mem_componentBlock_withoutPair vertex marked heven cut a
-      (Or.inl ⟨G.self_mem_componentBlock a,
-        fun hm => hsep ((G.mem_componentBlock a b).1 hm).symm⟩)
+      (Or.inl ⟨G.componentPartition.mem_part (Finset.mem_univ a),
+        fun hm => hsep ((G.mem_componentPartition_part a b).1 hm).symm⟩)
     obtain ⟨v, hv, hmv⟩ := P.exists_marked_mem_componentBlock_withoutPair vertex marked heven cut b
-      (Or.inr ⟨G.self_mem_componentBlock b,
-        fun hm => hsep ((G.mem_componentBlock b a).1 hm)⟩)
-    exact hsep (((G.mem_componentBlock a u).1 hu).symm.trans
-      ((h u v hmu hmv).trans ((G.mem_componentBlock b v).1 hv)))
+      (Or.inr ⟨G.componentPartition.mem_part (Finset.mem_univ b),
+        fun hm => hsep ((G.mem_componentPartition_part b a).1 hm)⟩)
+    exact hsep (((G.mem_componentPartition_part a u).1 hu).symm.trans
+      ((h u v hmu hmv).trans ((G.mem_componentPartition_part b v).1 hv)))
 
 end Combinatorics

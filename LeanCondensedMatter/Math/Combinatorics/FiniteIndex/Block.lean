@@ -199,13 +199,11 @@ def evenBlockEquiv (r n : ℕ) : Fin (2 * (r * n)) ≃ Fin n × Fin (2 * r) :=
   blockEquiv (by ac_rfl)
 
 /-- The flattened even-width block positions in lexicographic dependent-sum coordinates. -/
-def evenBlockLexEquiv (r n : ℕ) :
-    Fin (2 * (r * n)) ≃ Lex (Σ _ : Fin n, Fin (2 * r)) :=
-  (evenBlockEquiv r n).trans
+def evenBlockLexOrderIso (r n : ℕ) :
+    Fin (2 * (r * n)) ≃o Lex (Σ _ : Fin n, Fin (2 * r)) := by
+  let e := (evenBlockEquiv r n).trans
     ((Equiv.sigmaEquivProd (Fin n) (Fin (2 * r))).symm.trans toLex)
-
-theorem evenBlockLexEquiv_strictMono (r n : ℕ) :
-    StrictMono (evenBlockLexEquiv r n) := by
+  suffices h : StrictMono e from ⟨e, fun {_ _} => h.le_iff_le⟩
   intro p q hpq
   change Sigma.Lex (· < ·) (fun _ : Fin n => (· < ·))
     (⟨(evenBlockEquiv r n p).1, (evenBlockEquiv r n p).2⟩ : Σ _ : Fin n, Fin (2 * r))
@@ -215,12 +213,6 @@ theorem evenBlockLexEquiv_strictMono (r n : ℕ) :
   · change (evenBlockEquiv r n p).1 = (evenBlockEquiv r n q).1 at h
     rw [h]
     exact Sigma.Lex.right _ _ hl
-
-/-- Flatten fixed-width blocks over a finite ordered set in increasing vertex order. -/
-noncomputable def evenBlockFinsetEquiv {α : Type*} [LinearOrder α] (r : ℕ) (S : Finset α) :
-    Fin (2 * (r * S.card)) ≃ ↥S × Fin (2 * r) :=
-  (evenBlockEquiv r S.card).trans
-    ((S.orderIsoOfFin rfl).toEquiv.prodCongr (Equiv.refl (Fin (2 * r))))
 
 section SingletonBlock
 
@@ -246,7 +238,9 @@ noncomputable def singletonBlockEquiv (E : ℕ) (S : Finset (Fin N)) :
     Fin (2 * (r * S.card + E)) ≃ Fin (2 * E) ⊕ (↥S × Fin (2 * r)) :=
   (finCongr (by omega)).trans <|
     finSumFinEquiv.symm.trans <|
-      Equiv.sumCongr (Equiv.refl (Fin (2 * E))) (FiniteIndex.evenBlockFinsetEquiv r S)
+      Equiv.sumCongr (Equiv.refl (Fin (2 * E))) <|
+        (evenBlockEquiv r S.card).trans
+          ((S.orderIsoOfFin rfl).toEquiv.prodCongr (Equiv.refl (Fin (2 * r))))
 
 /-- At full support, use the ambient finite indices directly. -/
 noncomputable def singletonBlockUnivEquiv (E n : ℕ) :
@@ -288,7 +282,7 @@ theorem blockIndex_val {E : ℕ} {S : Finset (Fin N)}
     (blockIndex (r := r) (E := E) v l).val =
       2 * E + l.val + (2 * r) * ((S.orderIsoOfFin rfl).symm v).val := by
   simp [blockIndex, singletonBlockEquiv,
-    FiniteIndex.evenBlockFinsetEquiv, FiniteIndex.evenBlockEquiv, FiniteIndex.blockEquiv,
+    FiniteIndex.evenBlockEquiv, FiniteIndex.blockEquiv,
     finProdFinEquiv]
   ac_rfl
 

@@ -116,17 +116,17 @@ theorem evenQuarticCubature_orbitalDoubleCommutator (axis : Fin 3)
 axis, given the degree-two scattering time and second-order kinetic
 closure. Cubic symmetry gives a common rate for all three axes;
 this does not claim full rotational invariance of the Hamiltonian. -/
-noncomputable def orbitalRate (axis : Fin 3) (ℏ τ₂ c₁ c₂ r : ℝ) : ℝ :=
+noncomputable def orbitalRate (axis : Fin 3) (ℏ τ₂ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ] : ℝ :=
   τ₂ / ℏ ^ 2 * evenQuarticCubature r
     (orbitalDoubleCommutator axis c₁ c₂)
 
-theorem orbitalRate_eq (axis : Fin 3) (ℏ τ₂ c₁ c₂ r : ℝ) :
+theorem orbitalRate_eq (axis : Fin 3) (ℏ τ₂ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ] :
     orbitalRate axis ℏ τ₂ c₁ c₂ r =
       (2 * r ^ 4 / (15 * ℏ ^ 2)) * (2 * c₁ ^ 2 + 3 * c₂ ^ 2) * τ₂ := by
   rw [orbitalRate, evenQuarticCubature_orbitalDoubleCommutator]
   ring
 
-theorem orbitalRate_nonneg (axis : Fin 3) (ℏ τ₂ c₁ c₂ r : ℝ)
+theorem orbitalRate_nonneg (axis : Fin 3) (ℏ τ₂ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (hτ₂ : 0 ≤ τ₂) :
     0 ≤ orbitalRate axis ℏ τ₂ c₁ c₂ r := by
   rw [orbitalRate_eq]

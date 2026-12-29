@@ -1,5 +1,7 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Streda.OperatorKernel
+import LeanCondensedMatter.Transport.Streda.InterbandPole
+import Mathlib.Topology.Algebra.GroupWithZero
 import LeanCondensedMatter.Transport.Streda.TraceKernel
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum
@@ -125,13 +127,33 @@ theorem regularizedBastinTraceIntegrand_eq_bandBlockSum
     (haction : ∀ i, hamiltonian * P i = (eigenvalue i : ℂ) • P i)
     (J K : H →L[ℂ] H) (energy width : ℝ) :
     regularizedBastinTraceIntegrand hamiltonian J K energy width =
-      let c side i := scalarResolventCoefficient (spectralParameter side energy width) (eigenvalue i)
-      let F i j A B := Algebra.projectorBlockTrace (finiteDimensionalOperatorTrace (H := H)) (P i) A (P j) B
-      ∑ s, ∑ t, (c .retarded s ^ 2 * (c .retarded t - c .advanced t) * F t s J K -
-        c .advanced s ^ 2 * (c .retarded t - c .advanced t) * F t s K J) := by
+      ∑ s, ∑ t, scalarBastinBandPairContribution (eigenvalue s) (eigenvalue t) energy width
+        (Algebra.projectorBlockTrace (finiteDimensionalOperatorTrace (H := H)) (P t) J (P s) K)
+        (Algebra.projectorBlockTrace (finiteDimensionalOperatorTrace (H := H)) (P t) K (P s) J) := by
   rw [regularizedBastinTraceIntegrand_eq_projectorSum hamiltonian hself P eigenvalue hP.complete
     haction J K energy width]
   exact finiteProjectorBastinTrace_eq_band_sum P hP.toOrthogonalIdempotents _ _ J K
+
+open Filter
+
+/-- For any finite spectral resolution, the trace vanishes pointwise as the width
+tends to zero away from every pole. This gives no interchange with energy integration. -/
+theorem tendsto_regularizedBastinTraceIntegrand_zero
+    [InnerProductSpace ℂ H] [FiniteDimensional ℂ H] [CompleteSpace H]
+    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
+    (P : ι → H →L[ℂ] H) (eigenvalue : ι → ℝ) (hP : CompleteOrthogonalIdempotents P)
+    (haction : ∀ i, hamiltonian * P i = (eigenvalue i : ℂ) • P i)
+    (J K : H →L[ℂ] H) (energy : ℝ) (havoid : ∀ i, energy ≠ eigenvalue i) :
+    Tendsto (fun width => regularizedBastinTraceIntegrand hamiltonian J K energy width)
+      (nhds 0) (nhds 0) := by
+  simp_rw [regularizedBastinTraceIntegrand_eq_bandBlockSum hamiltonian hself P eigenvalue
+    hP haction J K energy _]
+  let F i j A B := Algebra.projectorBlockTrace (finiteDimensionalOperatorTrace (H := H)) (P i) A (P j) B
+  simpa only [Finset.sum_const_zero, F] using
+    (tendsto_finsetSum Finset.univ fun (s : ι) _ =>
+      tendsto_finsetSum Finset.univ fun (t : ι) _ =>
+        tendsto_scalarBastinBandPairContribution_zero (eigenvalue s) (eigenvalue t) energy
+          (F t s J K) (F t s K J) (havoid s) (havoid t))
 
 end
 

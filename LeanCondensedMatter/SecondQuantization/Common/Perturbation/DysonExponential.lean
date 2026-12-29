@@ -95,14 +95,18 @@ theorem hasSum_dysonPropagatorCoeff (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     {t : ℝ} (ht : 0 ≤ t) (lam : ℂ) :
     HasSum (fun n => lam ^ n • dysonPropagatorCoeff energy V t n)
-      (NormedSpace.exp ((-t) • continuousInteractingHamiltonian energy V lam)) := by
-  have hs := (Dyson.hasSum_evolution_of_continuousOn (β := t)
-    (V := continuousInteractionPicture energy V) ContinuousLinearMap.norm_id_le
-    (continuous_continuousInteractionPicture energy V).continuousOn lam
-    ⟨ht, le_rfl⟩).mul_left (continuousDiagonalEvolution energy (-t))
-  rw [continuousDiagonalEvolution_neg_mul_dysonEvolution_eq_exp energy V t lam] at hs
-  simpa only [dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff,
-    mul_smul_comm] using hs
+        (NormedSpace.exp ((-t) • continuousInteractingHamiltonian energy V lam)) ∧
+      Summable (fun n => ‖lam ^ n • dysonPropagatorCoeff energy V t n‖) := by
+  have hV : ContinuousOn (continuousInteractionPicture energy V) (Set.Icc 0 t) :=
+    (continuous_continuousInteractionPicture energy V).continuousOn
+  have ht' : t ∈ Set.Icc (0 : ℝ) t := ⟨ht, le_rfl⟩
+  simp only [dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff, ← mul_smul_comm]
+  constructor
+  · rw [← continuousDiagonalEvolution_neg_mul_dysonEvolution_eq_exp energy V t lam]
+    exact (Dyson.hasSum_evolution_of_continuousOn ContinuousLinearMap.norm_id_le hV lam ht').mul_left _
+  · have hs := Dyson.summable_norm_evolution_of_continuousOn ContinuousLinearMap.norm_id_le hV lam ht'
+    exact Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun _ => norm_mul_le _ _)
+      (hs.mul_left ‖continuousDiagonalEvolution energy (-t)‖)
 
 end
 end Common

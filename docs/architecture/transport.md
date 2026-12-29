@@ -477,8 +477,10 @@ For real strength, `star_scalarImpurityTMatrix` transports the inverse and ampli
 to the adjoint loop. The optical theorem uses the same identity.
 
 `Models.RashbaExchange.TMatrix` owns the dressed disk integral and axial equations
-for the quadratic Hamiltonian, including the fixed-\(p_z\) model via
-`MassiveDirac.Onoda.Slice.toRashba`. Mathlib's `Matrix.conjTranspose_nonsing_inv` and
+for the quadratic Hamiltonian. For the fixed-\(p_z\) model of Onoda et al.,
+use `RashbaExchange.HamiltonianParameters` with \(m_\mathrm{eff}=m>0\),
+\(\alpha_R=-v\) and \(\Delta=-\Delta_0\). The scalar dispersion remains in the
+Dyson shift. Mathlib's `Matrix.conjTranspose_nonsing_inv` and
 `intervalIntegral.intervalIntegral_conj` transport the adjoint through the inverse
 and both integrals. `IsAxialTMatrixSolution.opposite` uses the same cutoff and
 `Transport.spectralParameter` on opposite sides. The radial pole condition guards
@@ -490,12 +492,45 @@ under W = n_imp v_imp². The physical momentum measure is attached once by the l
 realization; the mean-potential term remains separate. The MassiveDirac.Disorder umbrella
 imports BornDysonLoop directly.
 
-## Electric-field response on the Onoda slice
+## Electric-field response in the Keldysh formalism
 
-`MassiveDirac.Keldysh.LinearField` uses charge-weighted field coefficients.
+[Transport.Keldysh](../../LeanCondensedMatter/Transport/Keldysh.lean)
+uses Mathlib’s complex algebra operations for the field insertions and the
+inverse-propagator identity. No basis or spin dimension enters their proofs.
+The finite-dimensional trace formulas use the ordered same-side and RA kernels
+from `Transport.Streda`. In the clean II identity the derivative slots are
+filled with negative resolvent squares. A derivative interpretation requires
+a resolvent away from the spectrum. For dressed propagators these slots must
+include the self-energy derivative. The occupation split does not classify
+intrinsic and extrinsic mechanisms, as discussed by
+[Bonbien and Manchon](https://arxiv.org/abs/2005.04678).
+
+`Transport.Keldysh.LinearField` takes arbitrary momentum and direction types.
+At each momentum, `surfaceKernel_add_seaKernel_clean` identifies the sum of
+both clean kernels with the Bastin integral for a strict Fermi step on
+`[a,b]` plus the surface primitive at `a`. It assumes a self-adjoint Hamiltonian,
+positive broadening and `a ≤ μ ≤ b`. No measure on momentum space is required.
+
+[Transport.Keldysh.Disk](../../LeanCondensedMatter/Transport/Keldysh/Disk.lean)
+integrates these kernels over a two-dimensional momentum disk for arbitrary
+current directions and a finite-dimensional state space. `diskConductivity`
+applies the trace normalization and one physical momentum measure.
+`LinearField.sigmaI_add_sigmaII_clean` uses
+[`MeasureTheory.diskIntegral_add`](../../LeanCondensedMatter/Math/Analysis/PolarDisk.lean)
+under separate angular and radial integrability hypotheses.
+
+The [pure-cone comparison](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Conductivity.lean)
+identifies I with the Born–Dyson surface tensor for the supplied dressed vertex.
+II retains the derivatives of the energy-dependent propagators.
+
+### Rashba-exchange field response
+
+[Models.RashbaExchange.Keldysh.TMatrix](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/TMatrix.lean)
+uses the same `HamiltonianParameters` as the equilibrium calculation.
+`FieldResponse.response` supplies a `Transport.Keldysh.LinearField` on the momentum plane.
 The measured current carries one charge and the source carries the other.
-`Keldysh.TMatrix` realizes the quadratic model using `Onoda.Slice.toRashba`.
-The supplied self-energies satisfy separate ordered RA and RR/AA equations.
+`FieldResponse.IsResponseAt` requires separate ordered RA and RR/AA equations
+for the supplied self-energies.
 The surface identity dresses only the RA current and retains both bare
 same-side terms. See [Onoda et al., Eqs. (18)–(28)](https://arxiv.org/pdf/0712.0210#page=6).
 
@@ -516,7 +551,8 @@ of the upper source and measured current. Mathlib's `starₗᵢ`,
 two real integrals. The model supplies the spin rotation and the signs
 from the skew-adjoint source and the factor i in the measured trace.
 Thus a single complex ladder correction determines both sheet coordinates.
-The [single-circle calculation](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Metallic.lean)
+
+The [single-circle calculation](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Metallic.lean)
 reads both channel coefficients directly from the corresponding operator
 integrals. At positive density Mathlib's continuity theorem for parametric
 interval integrals controls the regulator boundary for continuous kernels.
@@ -536,34 +572,33 @@ The two diagonal amplitudes obey the scalar optical identity. Together with
 the rank-one lower-band projector this bounds the real part of the first
 angular harmonic by one half and gives positive Drude weight. Exchanging
 the scattering amplitudes reverses the leading Hall response.
-[Intrinsic](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Intrinsic.lean)
-compares the same equilibrium solution with both electric-field vertices
-removed. The derivative terms cancel before energy integration. The
-finite-cutoff field contribution is bounded by Mathlib's interval-integral
-norm estimate in energy, angle and radius. The resulting window estimate
+
+The [intrinsic reference](../../LeanCondensedMatter/Transport/Keldysh/Intrinsic.lean)
+retains the equilibrium propagators and removes both electric-field vertices.
+The derivative terms cancel in the difference before energy integration.
+Mathlib's interval-integral norm estimate bounds the remaining occupied
+contribution in energy, angle and radius. The
+[Rashba-exchange window estimate](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Intrinsic.lean)
 uses independent uniform bounds on the surface contraction, the transport
 denominator and the two same-side insertions.
-
-`Keldysh.Conductivity` uses the canonical trace normalization and one polar
-momentum measure. For a clean spectral path it uses the real-energy resolvent
-derivative, trace cyclicity and the zero-temperature theorem in
-`Transport.Streda.TraceRepresentation`. The lower endpoint survives at finite
-width. Mathlib's interval integral is additive under the separate angular
-and radial integrability hypotheses in `DiskIntegrable`. The clean comparison
-does not assume the derivative of an energy-dependent Dyson resolvent is
-minus its square.
 
 ## Concrete models
 
 The `Models.RashbaExchange` family owns its clean Rashba-exchange Hamiltonian and spectral
 identities in `Model`, `Model/Spectral`, and `Model/Interband`. `Current` extends the common
-`Transport.Core.FiniteResponseParameters` bundle; `Response` integrates both point kernels over
-the same finite momentum disk. The clean bounded Hamiltonian and velocity are defined in `Operator`; their band-projector
-spectral identities are in `Model/OperatorSpectral`. The signed charge and bounded current
-vertices, including ordered projector-current traces, live in `Current`; retarded/advanced
-resolvents are in `Green`. Berry/force-matrix bridges and finite Bastin/Středa response stay
-in model-owned downstream modules. Generic trace, measure, and conductivity constructions remain upstream
-under `Transport`.
+`Transport.Core.FiniteResponseParameters` bundle and supplies the signed current
+vertices and ordered projector-current traces. `Operator` defines the bounded
+Hamiltonian and velocity. `Model/OperatorSpectral` supplies their spectral
+identities. `Response` integrates the clean Středa surface primitive and the
+Bastin response over the same finite momentum disk using the trace kernels
+from `Transport`.
+
+[Models.Comparison.RashbaDirac](../../LeanCondensedMatter/Models/Comparison/RashbaDirac.lean)
+relates the Rashba-exchange Hamiltonian to the Dirac cone at rotated momentum
+\((-p_y,p_x)\). The scalar dispersion shifts the band energies and occupation
+threshold while preserving the projectors. The [resonance energy and band
+thresholds](../../LeanCondensedMatter/Models/RashbaExchange/Model/Resonance.lean)
+depend on the quadratic dispersion and belong to `RashbaExchange`.
 
 `Models.Parabolic2DEG` is the public route for the finite isotropic parabolic-band
 normalization benchmark. It keeps effective mass, chemical potential, radial cutoff, positive

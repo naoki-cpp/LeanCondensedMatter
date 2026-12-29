@@ -5,7 +5,7 @@ import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderLabel
 import Mathlib.Algebra.Algebra.Equiv
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
@@ -186,9 +186,9 @@ theorem sequenceInteractionPicture_eq_smul {Label : Type*} {n : ℕ}
     (h : ∀ τ a, heisenbergEvolve (diagonalEvolutionEquiv energy) τ (A a) = f a τ • A a)
     (q : Fin n → Label) (τ : Fin n → ℝ) :
     sequenceInteractionPicture energy A q τ =
-      sequenceTimeFactor f q τ • orderedOperatorProduct A q := by
+      sequenceTimeFactor f q τ • (List.ofFn fun i => A (q i)).prod := by
   simp only [sequenceInteractionPicture, interactionPicture, sequenceTimeFactor,
-    orderedOperatorProduct, h]
+    h]
   exact ScalarExchange.prod_ofFn_smul _ _
 
 /-- At zero imaginary time, the interaction picture is the original operator. -/
@@ -318,6 +318,23 @@ theorem heisenbergEvolve_eq_smul_of_lie
   exact eval_evolve_of_lie (heisenbergEvolve (diagonalEvolutionEquiv energy)) _ A
     (matrixCoeffLinear m n) (q : ℂ) (heisenbergEvolve_zero energy A) hA
     (hasDerivAt_matrixCoeff_heisenbergEvolve energy A m n) τ
+
+/-- If H = K + D in a common eigenbasis, an eigenoperator of conjugation by
+exp(τD) acquires just its scalar factor when changing from K to H.
+For D = μN the factor is one on number-conserving operators. -/
+theorem heisenbergEvolve_of_split (H K D : Config → ℝ) (τ : ℝ)
+    (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (c : ℂ)
+    (hsplit : ∀ n, H n = K n + D n)
+    (hA : heisenbergEvolve (diagonalEvolutionEquiv D) τ A = c • A) :
+    heisenbergEvolve (diagonalEvolutionEquiv H) τ A =
+      c • heisenbergEvolve (diagonalEvolutionEquiv K) τ A := by
+  rw [← map_smul, ← hA]
+  apply matrixCoeff_ext
+  intro m n
+  rw [matrixCoeff_heisenbergEvolve, matrixCoeff_heisenbergEvolve,
+    matrixCoeff_heisenbergEvolve, ← mul_assoc, ← Complex.exp_add,
+    ← Complex.ofReal_add, hsplit m, hsplit n,
+    show τ * (K m + D m - (K n + D n)) = τ * (K m - K n) + τ * (D m - D n) by ring]
 
 /-- A fixed real support shift intertwines the operator with diagonal evolution, with the
 corresponding scalar exponential. -/

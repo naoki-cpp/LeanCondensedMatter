@@ -22,6 +22,28 @@ open scoped Matrix
 
 variable {ι R : Type*} [Fintype ι] [CommRing R]
 
+/-- For a unit direction, the double commutator with its rank-one projector
+reduces to the anticommutator on skew-symmetric matrices. -/
+theorem outer_double_commutator [IsDomain R] [NeZero (2 : R)]
+    (k : ι → R) (hk : k ⬝ᵥ k = 1) (X : Matrix ι ι R) (hX : Xᵀ = -X) :
+    let P := Matrix.vecMulVec k k
+    P * (P * X - X * P) - (P * X - X * P) * P = P * X + X * P := by
+  intro P
+  have hzero : k ⬝ᵥ X *ᵥ k = 0 := by
+    have h := Matrix.dotProduct_transpose_mulVec X k k
+    rw [hX, Matrix.neg_mulVec, dotProduct_neg] at h
+    refine (mul_eq_zero.mp (show (2 : R) * (k ⬝ᵥ X *ᵥ k) = 0 from ?_)).resolve_left (NeZero.ne 2)
+    rw [two_mul, ← sub_neg_eq_add, h, sub_self]
+  have hP : P * P = P := by
+    unfold P
+    rw [Matrix.vecMulVec_mul_vecMulVec, hk, one_smul]
+  have hPX : P * X * P = 0 := by
+    unfold P
+    rw [Matrix.vecMulVec_mul, Matrix.vecMulVec_mul_vecMulVec, ← Matrix.dotProduct_mulVec,
+      hzero, zero_smul, Matrix.vecMulVec_zero]
+  rw [mul_sub, sub_mul, ← mul_assoc P P X, ← mul_assoc P X P, mul_assoc X P P,
+    hP, hPX, sub_zero, zero_sub, sub_neg_eq_add]
+
 variable [DecidableEq ι]
 
 /-- The unnormalized matrix transverse to `k`. -/

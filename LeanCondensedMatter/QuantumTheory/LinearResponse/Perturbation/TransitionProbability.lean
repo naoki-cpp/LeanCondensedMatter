@@ -27,7 +27,7 @@ open scoped Topology
 noncomputable section
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
+variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
 
 /-- The matrix element of the first Dyson variation is the derivative of the exact
 interaction-picture transition amplitude at zero physical coupling. -/
@@ -67,8 +67,13 @@ theorem tendsto_timeDependentTransitionWeight_div_sq_zero_of_bound
       horthogonal
   have hslope := hderiv.tendsto_slope_zero
   simp only [zero_add, hzero, sub_zero] at hslope
-  simpa only [norm_smul, Real.norm_eq_abs, abs_inv, mul_pow, inv_pow, sq_abs,
-    div_eq_mul_inv, mul_comm] using hslope.norm.pow 2
+  refine (hslope.norm.pow 2).congr' ?_
+  refine Filter.eventually_of_mem self_mem_nhdsWithin ?_
+  intro lam hlam
+  have hlam2 : lam ^ 2 ≠ 0 := pow_ne_zero 2 (show lam ≠ 0 from hlam)
+  apply (eq_div_iff hlam2).mpr
+  simp only [norm_smul, Real.norm_eq_abs, abs_inv, mul_pow, inv_pow, sq_abs]
+  rw [mul_right_comm, inv_mul_cancel₀ hlam2, one_mul]
 
 end
 end QuantumTheory.LinearResponse

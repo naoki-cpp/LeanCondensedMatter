@@ -19,10 +19,10 @@ open QuantumTheory.SpinHalf
 open scoped BigOperators InnerProductSpace Topology
 
 noncomputable section
-variable {N : ℕ} [NeZero N]
+variable {N : ℕ}
 
 /-- Exact full-spin one-magnon eigenstates, using the isometric one-magnon embedding. -/
-theorem excitationHamiltonian_fourierMode (J : ℝ) (q : ZMod N) :
+theorem excitationHamiltonian_fourierMode [NeZero N] (J : ℝ) (q : ZMod N) :
     excitationHamiltonian J (oneMagnonEmbedding (ZMod.fourierBasis q)) =
       (ZMod.cyclicLaplacianEigenvalue J q : ℂ) • oneMagnonEmbedding (ZMod.fourierBasis q) := by
   simpa only [LinearMap.comp_apply, LinearIsometry.coe_toLinearMap,
@@ -35,11 +35,12 @@ def dispersion (J a k : ℝ) : ℝ := 2 * J * (1 - Real.cos (a * k))
 
 /-- For positive spacing `a`, the nonnegative representative of an allowed periodic wavevector.
 The mode label is modulo N; representatives differing by 2 pi/a have the same energy. -/
-def wavevector (a : ℝ) (q : ZMod N) : ℝ := 2 * Real.pi * q.val / (N * a)
+def wavevector [_hN : NeZero N] (a : ℝ) (ha : a ≠ 0) (q : ZMod N) : ℝ :=
+  have _hden : (N : ℝ) * a ≠ 0 := mul_ne_zero (Nat.cast_ne_zero.mpr (NeZero.ne N)) ha
+  2 * Real.pi * q.val / (N * a)
 
-omit [NeZero N] in
-theorem dispersion_wavevector (J a : ℝ) (ha : a ≠ 0) (q : ZMod N) :
-    dispersion J a (wavevector a q) = ZMod.cyclicLaplacianEigenvalue J q := by
+theorem dispersion_wavevector [NeZero N] (J a : ℝ) (ha : a ≠ 0) (q : ZMod N) :
+    dispersion J a (wavevector a ha q) = ZMod.cyclicLaplacianEigenvalue J q := by
   rw [dispersion, wavevector, ZMod.cyclicLaplacianEigenvalue, ← mul_div_assoc,
     mul_comm a, mul_div_mul_right _ _ ha, mul_div_assoc]
 

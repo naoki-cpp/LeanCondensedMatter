@@ -49,7 +49,7 @@ variable {𝒜 : Type*} [Ring 𝒜] [Algebra ℂ 𝒜]
 
 /-- The symmetric-product Leibniz rule follows from the ordinary Leibniz rule and linearity. -/
 theorem heisenbergDerivation_symmetrizedProduct
-    (ℏ : ℝ) (h A B : 𝒜) :
+    (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h A B : 𝒜) :
     heisenbergDerivation ℏ h (LinearMap.symmetrizedProduct (K := ℂ) A B) =
       LinearMap.symmetrizedProduct (K := ℂ) (heisenbergDerivation ℏ h A) B +
         LinearMap.symmetrizedProduct (K := ℂ) A (heisenbergDerivation ℏ h B) := by
@@ -77,7 +77,7 @@ This is a dipole derivative on a common associative operator algebra, not
 an assertion that the transported observable is conserved or that its local
 torque has a differential current representation. -/
 noncomputable def dipoleDerivative
-    (ℏ : ℝ) (h X m : 𝒜) : 𝒜 :=
+    (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h X m : 𝒜) : 𝒜 :=
   heisenbergDerivation ℏ h (LinearMap.symmetrizedProduct (K := ℂ) X m)
 
 /-- The dipole derivative equals the transport term plus the symmetrized source moment.
@@ -85,7 +85,7 @@ For angular momentum the source is torque, and its moment is the torque dipole.
 This is distinct from the double-commutator localization correction and does not
 assert origin independence or a local source-free balance. -/
 theorem dipoleDerivative_eq_transport_add_sourceMoment
-    (ℏ : ℝ) (h X m : 𝒜) :
+    (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h X m : 𝒜) :
     dipoleDerivative ℏ h X m =
       conventionalCurrent (heisenbergDerivation ℏ h X) m +
         LinearMap.symmetrizedProduct (K := ℂ) X (heisenbergDerivation ℏ h m) :=
@@ -97,7 +97,7 @@ operator need not be origin independent for a nonconserved observable. This is t
 counterpart of the zero-average-torque condition in Shi et al. (2006), Eqs. (2)–(5);
 it does not identify operator-level conservation with vanishing average torque. -/
 theorem dipoleDerivative_add_smul_one
-    (ℏ : ℝ) (h X m : 𝒜) (a : ℂ) :
+    (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h X m : 𝒜) (a : ℂ) :
     dipoleDerivative ℏ h (X + a • (1 : 𝒜)) m =
       dipoleDerivative ℏ h X m + a • heisenbergDerivation ℏ h m := by
   simp only [dipoleDerivative, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
@@ -110,7 +110,7 @@ See Go et al. (https://arxiv.org/abs/2407.00517), Eqs. (3)–(5) and the discuss
 of origin dependence following Eq. (6). -/
 theorem map_dipoleDerivative_origin_invariant_iff
     {B : Type*} [AddCommGroup B] [Module ℂ B]
-    (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) (h X m : 𝒜) :
+    (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h X m : 𝒜) :
     (∀ a : ℝ, L (dipoleDerivative ℏ h (X + (a : ℂ) • (1 : 𝒜)) m) =
       L (dipoleDerivative ℏ h X m)) ↔ L (heisenbergDerivation ℏ h m) = 0 := by
   simp only [dipoleDerivative_add_smul_one, map_add, map_smul, add_eq_left]
@@ -121,7 +121,7 @@ theorem map_dipoleDerivative_origin_invariant_iff
 one-body symmetric-product derivative. No multiplication or Lie-bracket preservation is needed. -/
 theorem map_heisenbergDerivation_symmetrizedProduct
     {B : Type*} [AddCommGroup B] [Module ℂ B]
-    (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) (h A C : 𝒜) :
+    (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h A C : 𝒜) :
     L (heisenbergDerivation ℏ h (LinearMap.symmetrizedProduct (K := ℂ) A C)) =
       L (LinearMap.symmetrizedProduct (K := ℂ) (heisenbergDerivation ℏ h A) C) +
         L (LinearMap.symmetrizedProduct (K := ℂ) A (heisenbergDerivation ℏ h C)) := by
@@ -131,7 +131,7 @@ theorem map_heisenbergDerivation_symmetrizedProduct
 Unlike the linear realization of a decomposition, this uses preservation of the Lie bracket. -/
 theorem map_heisenbergDerivation
     {B : Type*} [Ring B] [Algebra ℂ B]
-    (L : 𝒜 →ₗ⁅ℂ⁆ B) (ℏ : ℝ) (h A : 𝒜) :
+    (L : 𝒜 →ₗ⁅ℂ⁆ B) (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h A : 𝒜) :
     L (heisenbergDerivation ℏ h A) = heisenbergDerivation ℏ (L h) (L A) := by
   simp only [heisenbergDerivation_apply, map_smul, LieHom.map_lie]
 
@@ -145,7 +145,7 @@ exactly when the measured total torque vanishes. Individual layers need not
 be origin independent. Only completeness of the layer projections is used. -/
 theorem sum_map_localized_dipoleDerivative_origin_invariant_iff [Fintype Site]
     {B : Type*} [AddCommGroup B] [Module ℂ B]
-    (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) (h X m : 𝒜) (P : Site → 𝒜) (hP : ∑ z, P z = 1) :
+    (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h X m : 𝒜) (P : Site → 𝒜) (hP : ∑ z, P z = 1) :
     (∀ a : ℝ, (∑ z, L (LinearMap.symmetrizedProduct (K := ℂ)
       (dipoleDerivative ℏ h (X + (a : ℂ) • (1 : 𝒜)) m) (P z))) =
       ∑ z, L (LinearMap.symmetrizedProduct (K := ℂ) (dipoleDerivative ℏ h X m) (P z))) ↔
@@ -182,7 +182,7 @@ theorem bondTransport_swap
 in Go et al. (2020), Appendix F, Eq. (F6), with spin replaced by any observable.
 The partition hypothesis is only an algebraic resolution of the identity. -/
 theorem sum_bondTransport_eq_neg_influx [Fintype Site]
-    (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜)
+    (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h m : 𝒜) (P : Site → 𝒜)
     (hP : ∑ y : Site, P y = 1) (x : Site) :
     (∑ y : Site, bondTransport (heisenbergScale ℏ) h m P x y) =
       -LinearMap.symmetrizedProduct (K := ℂ) (heisenbergDerivation ℏ h (P x)) m := by
@@ -198,7 +198,7 @@ localization is ordinary multiplication. The source includes hopping-induced
 torque, not only onsite symmetry breaking. No geometric embedding, current
 uniqueness or orbital conservation is asserted. -/
 theorem heisenbergDerivation_localized_add_sum_bondTransport [Fintype Site]
-    (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜)
+    (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h m : 𝒜) (P : Site → 𝒜)
     (hP : ∑ y : Site, P y = 1) (x : Site) :
     heisenbergDerivation ℏ h (LinearMap.symmetrizedProduct (K := ℂ) (P x) m) +
       ∑ y : Site, bondTransport (heisenbergScale ℏ) h m P x y =
@@ -216,7 +216,7 @@ variable [AddCommGroup OneForm] [Module ℂ OneForm]
 
 /-- The symmetrically localized transport functional in Heisenberg normalization. -/
 noncomputable def heisenbergTransportFunctional
-    (ℏ : ℝ) (h : 𝒜)
+    (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h : 𝒜)
     (M : Test →ₗ[ℂ] 𝒜)
     (m : 𝒜) :
     Test →ₗ[ℂ] 𝒜 :=
@@ -224,7 +224,7 @@ noncomputable def heisenbergTransportFunctional
 
 /-- The symmetrically localized source/torque functional in Heisenberg normalization. -/
 noncomputable def heisenbergSourceFunctional
-    (ℏ : ℝ) (h : 𝒜)
+    (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h : 𝒜)
     (M : Test →ₗ[ℂ] 𝒜)
     (m : 𝒜) :
     Test →ₗ[ℂ] 𝒜 :=
@@ -232,7 +232,7 @@ noncomputable def heisenbergSourceFunctional
 
 @[simp]
 theorem heisenbergTransportFunctional_apply
-    (ℏ : ℝ) (h : 𝒜)
+    (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h : 𝒜)
     (M : Test →ₗ[ℂ] 𝒜)
     (m : 𝒜) (f : Test) :
     heisenbergTransportFunctional ℏ h M m f =
@@ -241,7 +241,7 @@ theorem heisenbergTransportFunctional_apply
 
 @[simp]
 theorem heisenbergSourceFunctional_apply
-    (ℏ : ℝ) (h : 𝒜)
+    (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h : 𝒜)
     (M : Test →ₗ[ℂ] 𝒜)
     (m : 𝒜) (f : Test) :
     heisenbergSourceFunctional ℏ h M m f =
@@ -258,7 +258,7 @@ Given representations of both transport and torque through `d`, apply
 This assumes the torque representation; it does not derive a unique local dipole
 density from vanishing bulk-average torque. -/
 noncomputable def heisenbergIntrinsicSymmetricLocalizationBalanceLaw
-    (ℏ : ℝ) (h : 𝒜)
+    (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h : 𝒜)
     (M : Test →ₗ[ℂ] 𝒜)
     (m : 𝒜)
     (d : Test →ₗ[ℂ] OneForm)
@@ -277,7 +277,7 @@ noncomputable def heisenbergIntrinsicSymmetricLocalizationBalanceLaw
 dipole derivative, not an independent definition of the current.
 The representation hypothesis is essential for this interpretation. -/
 theorem dipoleDerivative_eq_current
-    (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜)
+    (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜)
     (d : Test →ₗ[ℂ] OneForm)
     (R : _root_.ConservationLaw.DifferentialCurrentRepresentation d
       ((heisenbergDerivation ℏ h).comp

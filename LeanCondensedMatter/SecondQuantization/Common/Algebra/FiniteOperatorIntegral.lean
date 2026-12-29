@@ -4,31 +4,56 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 set_option linter.style.header false
 
 /-!
-# Coefficientwise interval integration on a finite configuration space
+# Coefficientwise interval integration with finite column supports
 
-For finite `Config`, integrate each complex matrix coefficient of an endomorphism of
-`AlgebraicFock Config`. This construction uses neither an operator norm nor an evolution
-law. The Gibbs expectation and continuous-operator realizations are separate consumers.
+A finite set of rows for each column suffices on arbitrary configuration spaces.
+On finite spaces the full integral uses all rows.
 -/
 
 namespace SecondQuantization
 namespace Common
 
-variable {Config : Type*} [Fintype Config]
+variable {Config : Type*}
 
-/-- The coefficientwise interval integral sends each `basisState n` to the vector of
-integrated matrix coefficients in column `n`. -/
-noncomputable def operatorIntervalIntegral
+/-- Integrate the entries in the specified finite set of rows of each column.
+Entries outside these sets are zero. -/
+noncomputable def operatorIntervalIntegralOn (S : Config → Finset Config)
     (F : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (a b : ℝ) :
     AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
   Finsupp.lift (AlgebraicFock Config) ℂ Config fun n =>
-    Finsupp.equivFunOnFinite.symm fun m => ∫ τ in a..b, matrixCoeff (F τ) m n
+    Finsupp.indicator (S n) fun m _ => ∫ τ in a..b, matrixCoeff (F τ) m n
 
-/-- Matrix coefficients of the integral are the corresponding scalar interval integrals. -/
+theorem operatorIntervalIntegralOn_basisState (S : Config → Finset Config)
+    (F : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (a b : ℝ) (n : Config) :
+    operatorIntervalIntegralOn S F a b (basisState n) =
+      Finsupp.indicator (S n) fun m _ => ∫ τ in a..b, matrixCoeff (F τ) m n := by
+  simp [operatorIntervalIntegralOn, basisState, Finsupp.lift_apply, Finsupp.sum_single_index]
+
+/-- A uniform column support on the unoriented interval makes the integral exact at every entry. -/
+theorem matrixCoeff_operatorIntervalIntegralOn {S : Config → Finset Config}
+    {F : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config} {a b : ℝ}
+    (hS : ∀ t ∈ Set.uIcc a b, ∀ n, (F t (basisState n)).support ⊆ S n) (m n : Config) :
+    matrixCoeff (operatorIntervalIntegralOn S F a b) m n = ∫ t in a..b, matrixCoeff (F t) m n := by
+  unfold matrixCoeff
+  rw [operatorIntervalIntegralOn_basisState]
+  by_cases hm : m ∈ S n
+  · simp only [Finsupp.indicator_of_mem hm, matrixCoeff]
+  rw [Finsupp.indicator_of_notMem hm]
+  have hzero : Set.EqOn (fun t => F t (basisState n) m) (fun _ => (0 : ℂ)) (Set.uIcc a b) :=
+    fun t ht => Finsupp.notMem_support_iff.mp fun h => hm (hS t ht n h)
+  simpa using (intervalIntegral.integral_congr (μ := MeasureTheory.volume) hzero).symm
+
+variable [Fintype Config]
+
+/-- On finite configuration spaces all rows can be integrated at once. -/
+noncomputable abbrev operatorIntervalIntegral :=
+  operatorIntervalIntegralOn (fun _ : Config => Finset.univ)
+
 theorem matrixCoeff_operatorIntervalIntegral
     (F : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (a b : ℝ) (m n : Config) :
     matrixCoeff (operatorIntervalIntegral F a b) m n = ∫ τ in a..b, matrixCoeff (F τ) m n := by
-  simp [matrixCoeff, operatorIntervalIntegral, basisState, Finsupp.lift_apply]
+  apply matrixCoeff_operatorIntervalIntegralOn
+  exact fun _ _ _ => Finset.subset_univ _
 
 theorem operatorIntervalIntegral_add
     (F G : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (a b : ℝ)

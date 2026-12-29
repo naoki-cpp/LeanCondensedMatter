@@ -8,28 +8,41 @@ set_option linter.style.header false
 /-!
 # Finite increasing enumerations
 
-Uniqueness and composition of increasing enumerations, and canonical order-preserving
+Uniqueness of increasing enumerations, and canonical order-preserving
 standardization of finite subsets of `Fin`, and order transport for finite-sum ranks.
 -/
 
+/-- Half the cardinality of an even finite set, with exact divisibility supplied
+by the parity proof. -/
+def Finset.halfCard {α : Type*} (S : Finset α) (h : Even S.card) : ℕ :=
+  Nat.divExact S.card 2 (by
+    obtain ⟨k, hk⟩ := h
+    exact ⟨k, hk.trans (Nat.two_mul k).symm⟩)
+
+theorem Finset.halfCard_congr {α : Type*} {S T : Finset α}
+    (hS : Even S.card) (hT : Even T.card) (h : S = T) :
+    S.halfCard hS = T.halfCard hT := by
+  cases h
+  rfl
+
 /-- Increasing enumeration of an even finite subset by twice its pair count. -/
 noncomputable def Finset.evenOrderIso {α : Type*} [LinearOrder α]
-    (S : Finset α) (h : Even S.card) : Fin (2 * (S.card / 2)) ≃o ↥S :=
+    (S : Finset α) (h : Even S.card) : Fin (2 * S.halfCard h) ≃o ↥S :=
   S.orderIsoOfFin (Nat.two_mul_div_two_of_even h).symm
 
 /-- Restrict a family to an even finite subset in increasing order. -/
 noncomputable def Finset.restrictEvenOrder {α Value : Type*} [LinearOrder α]
     (f : α → Value) (S : Finset α) (h : Even S.card) :
-    Fin (2 * (S.card / 2)) → Value :=
+    Fin (2 * S.halfCard h) → Value :=
   fun i => f (S.evenOrderIso h i).1
 
 /-- Increasing restriction agrees pointwise after identifying the finite index types. -/
 theorem Finset.restrictEvenOrder_eq_of_eq {α Value : Type*} [LinearOrder α]
     (f : α → Value) {S T : Finset α}
     (hS : Even S.card) (hT : Even T.card) (h : S = T)
-    (i : Fin (2 * (T.card / 2))) :
+    (i : Fin (2 * T.halfCard hT)) :
     Finset.restrictEvenOrder f S hS
-      ((finCongr (congrArg (fun t : Finset α => 2 * (t.card / 2)) h)).symm i) =
+      ((finCongr (congrArg (2 * ·) (Finset.halfCard_congr hS hT h))).symm i) =
       Finset.restrictEvenOrder f T hT i := by
   cases h
   rfl
@@ -57,17 +70,6 @@ theorem StrictMono.fin_cast_apply {m n : ℕ} {f : Fin m → Fin n} (hf : Strict
   subst n
   exact congrFun (strictMono_id.eq_of_fin_range_subset hf (fun j => ⟨f j, rfl⟩)).symm i
 
-/-- Enumerating a finite subset of an increasing enumeration agrees with enumerating its image. -/
-theorem Finset.orderEmbOfFin_comp_image
-    {α : Type*} [LinearOrder α] {m k : ℕ} (S : Finset α) (hS : S.card = m)
-    (B : Finset (Fin m)) (hB : B.card = k) (i : Fin k) :
-    (S.orderEmbOfFin hS) (B.orderEmbOfFin hB i) =
-      ((B.map (S.orderEmbOfFin hS).toEmbedding).orderEmbOfFin
-        (by simp [hB])) i := by
-  refine congrFun (Finset.orderEmbOfFin_unique _ (fun j => Finset.mem_map.mpr
-    ⟨B.orderEmbOfFin hB j, Finset.orderEmbOfFin_mem B hB j, rfl⟩)
-    ((S.orderEmbOfFin hS).strictMono.comp (B.orderEmbOfFin hB).strictMono)) i
-
 namespace Combinatorics
 
 /-- The increasing enumeration of the full finite index set has the original index as its rank. -/
@@ -91,21 +93,6 @@ theorem standardSlotEquiv_symm_coe {N : ℕ} (T : Finset (Fin N)) {m : ℕ}
     (((standardSlotEquiv T h).symm v : ↥T) : Fin N) =
       T.orderEmbOfFin h (v : Fin m) := by
   simp [standardSlotEquiv, Finset.coe_orderIsoOfFin_apply]
-
-/-- Increasing finite-slot standardization is natural under a strictly monotone equivalence
-of the two finite subsets. Arbitrary permutations need not preserve this standardization. -/
-theorem standardSlotEquiv_comp_of_strictMono
-    {N M k : ℕ} (T : Finset (Fin N)) (U : Finset (Fin M))
-    (hT : T.card = k) (hU : U.card = k)
-    (e : ↥T ≃ ↥U)
-    (hmono : StrictMono (fun v : ↥T => (e v).1)) :
-    e.trans (standardSlotEquiv U hU) =
-      standardSlotEquiv T hT := by
-  let E : ↥T ≃o ↥U := ⟨e, fun {_ _} => hmono.le_iff_le⟩
-  have h : E.trans (U.orderIsoOfFin hU).symm = (T.orderIsoOfFin hT).symm :=
-    Subsingleton.elim _ _
-  exact congrArg (fun iso : ↥T ≃o Fin k => iso.toEquiv.trans
-    (Equiv.subtypeUnivEquiv (fun x : Fin k => Finset.mem_univ x)).symm) h
 
 /-- The rank order induced by `finSumFinEquiv` is preserved and reflected by componentwise
 strictly monotone reindexings of a finite sum. -/

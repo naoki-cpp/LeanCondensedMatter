@@ -27,14 +27,14 @@ open scoped Interval
 
 /-- Regulated K0 Fourier radial moment with one physical momentum measure. -/
 private noncomputable def gaussianCrossedZerothRadialMoment
-    (hbar pMax radius : ℝ) (f : ℝ → ℂ) : ℂ :=
+    (hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ) (f : ℝ → ℂ) : ℂ :=
   (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
     ∫ p in (0 : ℝ)..pMax,
       (p : ℂ) * (polarFourierAngularKernel 0 (p * radius / hbar) * f p)
 
 /-- Regulated second radial moment of the K0-K2 Fourier channel. -/
 private noncomputable def gaussianCrossedZerothSubSecondRadialMoment
-    (hbar pMax radius : ℝ) (f : ℝ → ℂ) : ℂ :=
+    (hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ) (f : ℝ → ℂ) : ℂ :=
   (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
     ∫ p in (0 : ℝ)..pMax,
       (p : ℂ) ^ 2 *
@@ -45,7 +45,8 @@ private noncomputable def gaussianCrossedZerothSubSecondRadialMoment
 moment retains its own physical momentum-measure factor; no cutoff or
 broadening limit is taken. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedXFourierMomentKernel
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ) : ℂ :=
   let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
      v m probeEnergy broadening disorderStrength hbar pMax
   let advanced := fun p : ℝ =>
@@ -109,7 +110,8 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedXFourierMomentKer
 moment retains its own physical momentum-measure factor; no cutoff or
 broadening limit is taken. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedPsiFourierMomentKernel
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ) : ℂ :=
   let currentMoments := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
     v m probeEnergy broadening disorderStrength hbar pMax radius
   let isotropic := currentMoments.isotropic
@@ -135,7 +137,8 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedPsiFourierMomentK
 /-- The finite-regulator X antisymmetric radial trace in explicit K0/K1/K2 moments.
 No radial integration or regulator limit is asserted. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     (finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
@@ -220,7 +223,8 @@ private theorem psi_conjugate_triple_half_eq_real_channels (z q : ℂ) :
 
 /-- The regulated Psi antisymmetric radial trace expressed through real and imaginary minor channels. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_real_minor
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     (finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
@@ -267,7 +271,8 @@ private theorem psi_minor_eq_of_moments
 /-- The finite-regulator Psi antisymmetric radial trace in explicit K0/K1/K2 moments.
 No radial integration or regulator limit is asserted. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     (finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor

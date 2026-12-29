@@ -1,23 +1,25 @@
 import LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Pole
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Circular
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Dilution
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.LinearField
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.TMatrix
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex
-import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
-import LeanCondensedMatter.Transport.Core.ConductivityScaling
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew
-import LeanCondensedMatter.Models.MassiveDirac.Model.Onoda
+import LeanCondensedMatter.Math.Analysis.PolarDisk
+import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
+import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Circular
+import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Dilution
+import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Skew
+import LeanCondensedMatter.Models.RashbaExchange.Keldysh.TMatrix
+import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Vertex
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion
 import LeanCondensedMatter.Models.RashbaExchange.TMatrix
+import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import LeanCondensedMatter.Transport.Core.ConductivityScaling
+import LeanCondensedMatter.Transport.Keldysh
+import LeanCondensedMatter.Transport.Keldysh.Disk
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -34,11 +36,13 @@ The two diagonal amplitudes refer to one retarded solution. Exchanging the
 scattering amplitudes in the collision term leaves the propagators fixed.
 -/
 
-namespace QuantumTheory.Models.MassiveDirac.Keldysh.OnodaField
+namespace QuantumTheory.Models.RashbaExchange.Keldysh.FieldResponse
 
 noncomputable section
 
 open Filter MeasureTheory
+open QuantumTheory.Transport.Keldysh
+open InternalSpace (PauliOperator)
 open scoped Topology
 
 /-- A regular simple pole on a moving radial coordinate x. The derivative
@@ -146,23 +150,23 @@ local notation "toOp" => (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
 /-- Upper-channel source and propagation coefficients read directly from
 the two disk integrals. The cutoff can vary here without changing the
 self-energy functions. -/
-def upperSource (D : OnodaField) (μ : ℝ) : ℂ :=
+def upperSource (D : FieldResponse) (μ : ℝ) : ℂ :=
   ((toOp).symm (D.moment (D.surface 0 μ 0))) 0 1
 
 /-- Upper propagation coefficient of the density-scaled RA pair. -/
-def upperPair (D : OnodaField) (μ : ℝ) : ℂ :=
+def upperPair (D : FieldResponse) (μ : ℝ) : ℂ :=
   ((toOp).symm (D.moment (D.pair μ raising))) 0 1
 
 /-- Scaled measured upper trace before multiplication by the source. -/
-def upperTrace (D : OnodaField) (μ : ℝ) : ℂ :=
+def upperTrace (D : FieldResponse) (μ : ℝ) : ℂ :=
   D.sheet 0 (fun i _ => D.responseIntegral i (D.pair μ raising))
 
 /-- The projected moments computed from the field, with no free channel coefficients. -/
-def projected (D : OnodaField) (a μ : ℝ) : Moments :=
+def projected (D : FieldResponse) (a μ : ℝ) : Moments :=
   let b := D.upperSource μ
   D.moments a μ ![b, -Complex.I * b] (D.upperPair μ)
 
-private theorem projected_upper (D : OnodaField) (a μ : ℝ) :
+private theorem projected_upper (D : FieldResponse) (a μ : ℝ) :
     (D.projected a μ).upper = D.upperSource μ * D.upperTrace μ := by
   let L := QuantumTheory.Transport.dimensionlessSheetConductivity D.charge D.hbar
   let J := D.responseIntegral 0 (D.pair μ raising)
@@ -173,7 +177,7 @@ private theorem projected_upper (D : OnodaField) (a μ : ℝ) :
   exact congrArg (fun z : ℂ => (D.density : ℂ) * z) h
 
 /-- The actual upper entries determine all four circular coefficients. -/
-theorem canonical_moments (D : OnodaField) (μ : ℝ) (sol : D.SolvesAt μ)
+theorem canonical_moments (D : FieldResponse) (μ : ℝ) (sol : D.SolvesAt μ)
     (hf : ∀ j, DiskIntegrable D.cutoff (D.surface j μ 0))
     (hg : DiskIntegrable D.cutoff (D.pair μ raising)) :
     let b := D.upperSource μ
@@ -192,7 +196,7 @@ theorem canonical_moments (D : OnodaField) (μ : ℝ) (sol : D.SolvesAt μ)
 
 /-- The projection agrees with the physical tensor for an in-plane
 solution of the two field equations. -/
-theorem projected_eq_sheet (D : OnodaField) (a μ : ℝ) (sol : D.SolvesAt μ)
+theorem projected_eq_sheet (D : FieldResponse) (a μ : ℝ) (sol : D.SolvesAt μ)
     (hn : 0 < D.density) (hq : D.charge ≠ 0)
     (hr : ∀ j, D.IsResponseAt sol j)
     (hu : ∀ j, ∃ x y : ℂ, D.surfaceSelfEnergy j μ = x • raising + y • lowering)
@@ -219,7 +223,7 @@ theorem projected_eq_sheet (D : OnodaField) (a μ : ℝ) (sol : D.SolvesAt μ)
 continuously outside the regulator interval of interest. These are
 conditions on the kernels before momentum integration. The response
 equations need only hold for positive regulators. -/
-structure RegularBoundary (X : ℝ → OnodaField) (a μ : ℝ) : Prop where
+structure RegularBoundary (X : ℝ → FieldResponse) (a μ : ℝ) : Prop where
   density : ∀ η, (X η).density = (X 0).density
   hbar : ∀ η, (X η).hbar = (X 0).hbar
   charge : ∀ η, (X η).charge = (X 0).charge
@@ -233,11 +237,11 @@ structure RegularBoundary (X : ℝ → OnodaField) (a μ : ℝ) : Prop where
   bare : ∀ i j, Continuous (fun z : (ℝ × ℝ) × ℝ =>
     (X z.1.1).measured i ((X z.1.1).surface j μ 0) z.1.2 z.2)
   sea : ∀ i j, Continuous (fun z : (ℝ × ℝ) × ℝ =>
-    (X z.1.1).response.seaKernel i j a μ z.1.2 z.2)
+    (X z.1.1).response.seaKernel i j a μ (z.1.2, z.2))
 
 /-- Positive-density boundary values follow by continuity on the finite disk.
 There is no bound uniform in density in this step. -/
-theorem RegularBoundary.limits {X : ℝ → OnodaField} {a μ : ℝ}
+theorem RegularBoundary.limits {X : ℝ → FieldResponse} {a μ : ℝ}
     (h : RegularBoundary X a μ) (hn : 0 < (X 0).density) :
     Moments.Limits (fun η => (X η).projected a μ) (𝓝[>] 0) ((X 0).projected a μ) := by
   have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
@@ -254,7 +258,7 @@ theorem RegularBoundary.limits {X : ℝ → OnodaField} {a μ : ℝ}
     split_ifs
     · exact continuous_const.mul (L.continuous.comp (hf 0 0))
     · exact continuous_const.mul (L.continuous.comp (((hf 0 1).sub (hf 1 0)).div_const 2))
-  have hm (f : ℝ → ℝ → ℝ → (DiracHilbert →L[ℂ] DiracHilbert))
+  have hm (f : ℝ → ℝ → ℝ → PauliOperator)
       (hf : Continuous (fun z : (ℝ × ℝ) × ℝ => f z.1.1 z.1.2 z.2)) :
       Continuous (fun η => ((toOp).symm ((X η).moment (f η))) 0 1) := by
     have he : Continuous (toOp).symm :=
@@ -272,7 +276,13 @@ theorem RegularBoundary.limits {X : ℝ → OnodaField} {a μ : ℝ}
     exact continuous_const.mul (continuous_diskIntegral P f hf)
   have hw : Continuous (fun η => (X η).weight μ) := by
     have hd : ((X 0).density : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hn.ne'
-    simp only [weight, h.density]
+    have hw : (fun η => (X η).weight μ) = fun η =>
+        (((X η).scalar μ + (X η).axial μ) / (X 0).density) *
+          star (((X η).scalar μ - (X η).axial μ) / (X 0).density) := by
+      funext η
+      have hη : ((X η).density : ℂ) ≠ 0 := by rw [h.density η]; exact hd
+      rw [weight, h.density η, ite_eq_left hn.ne']
+    rw [hw]
     exact ((h.scalar.add h.axial).div_const _).mul ((h.scalar.sub h.axial).div_const _).star
   have hb : Continuous (fun η => (X η).upperSource μ) :=
     hm (fun η => (X η).surface 0 μ 0) h.source
@@ -297,25 +307,25 @@ theorem RegularBoundary.limits {X : ℝ → OnodaField} {a μ : ℝ}
     exact (hB.tendsto 0).mono_left nhdsWithin_le_nhds
   · intro r
     have hS := hs r (fun η i j => (X η).response.sigmaII i j a μ (X η).hbar (X η).cutoff)
-      (fun i j => hc (fun η => (X η).response.seaKernel i j a μ) (h.sea i j))
+      (fun i j => hc (fun η x y => (X η).response.seaKernel i j a μ (x, y)) (h.sea i j))
     exact (hS.tendsto 0).mono_left nhdsWithin_le_nhds
 
-private theorem tendsto_disk {D : ℝ → OnodaField} {ρ : ℝ → ℝ → ℝ}
+private theorem tendsto_disk {D : ℝ → FieldResponse} {ρ : ℝ → ℝ → ℝ}
     (hρ : ∀ᶠ n in 𝓝[>] (0 : ℝ), ρ n (-1) = 0 ∧ ρ n 1 = (D n).cutoff)
-    (f : OnodaField → ℂ) (hf : ∀ X : OnodaField, f {X with cutoff := 0} = 0)
+    (f : FieldResponse → ℂ) (hf : ∀ X : FieldResponse, f {X with cutoff := 0} = 0)
     {c : ℂ} (h : HasRadialPole (fun n x => f {D n with cutoff := ρ n x}) c) :
     Tendsto (fun n => f (D n)) (𝓝[>] 0) (𝓝 ((Real.pi : ℂ) * c)) := by
   apply h.tendsto.congr'
   filter_upwards [hρ] with n hn
   rw [hn.1, hn.2, hf, sub_zero]
 
-private theorem zero_bare (X : OnodaField) (a μ : ℝ) (r : Fin 2) :
-    (({X with cutoff := 0} : OnodaField).projected a μ).bare r = 0 := by
-  have hz : (fun i j => ({X with cutoff := 0} : OnodaField).responseIntegral i
-      (({X with cutoff := 0} : OnodaField).surface j μ 0)) = 0 := by
+private theorem zero_bare (X : FieldResponse) (a μ : ℝ) (r : Fin 2) :
+    (({X with cutoff := 0} : FieldResponse).projected a μ).bare r = 0 := by
+  have hz : (fun i j => ({X with cutoff := 0} : FieldResponse).responseIntegral i
+      (({X with cutoff := 0} : FieldResponse).surface j μ 0)) = 0 := by
     funext i j
     simp [responseIntegral, diskConductivity, diskIntegral]
-  exact (congrArg (({X with cutoff := 0} : OnodaField).sheet r) hz).trans (map_zero _)
+  exact (congrArg (({X with cutoff := 0} : FieldResponse).sheet r) hz).trans (map_zero _)
 
 /-- A regular retarded loop in the same radial coordinate. Subtract
 the simple pole before passing to zero density. The regular remainder
@@ -389,23 +399,23 @@ theorem HasLoopPole.tendsto {f : ℝ → ℝ → ℂ} {weight G : ℝ}
     ← intervalIntegral.integral_sub hi hj]
   exact intervalIntegral.integral_eq_sub_of_hasDerivAt hfn (hi.sub hj)
 
-private theorem tendsto_diagonal_loop {D : ℝ → OnodaField} {ρ : ℝ → ℝ → ℝ}
+private theorem tendsto_diagonal_loop {D : ℝ → FieldResponse} {ρ : ℝ → ℝ → ℝ}
     {μ weight G : ℝ} {i : Fin 2}
     (hρ : ∀ᶠ n in 𝓝[>] (0 : ℝ), ρ n (-1) = 0 ∧ ρ n 1 = (D n).cutoff)
     (h : HasLoopPole
-      (fun n x => ({ D n with cutoff := ρ n x } : OnodaField).loop .retarded μ i i) weight G) :
+      (fun n x => ({ D n with cutoff := ρ n x } : FieldResponse).loop .retarded μ i i) weight G) :
     Tendsto (fun n => (D n).loop .retarded μ i i) (𝓝[>] 0)
       (𝓝 ((G : ℂ) - weight * Complex.I * Real.pi)) := by
   apply h.tendsto.congr'
   filter_upwards [hρ] with n hn
   rw [hn.1, hn.2]
-  have hz : ({D n with cutoff := 0} : OnodaField).loop .retarded μ i i = 0 := by
+  have hz : ({D n with cutoff := 0} : FieldResponse).loop .retarded μ i i = 0 := by
     simp [loop, RashbaExchange.localGreenMatrix]
   rw [hz, sub_zero]
 
 /-- At fixed impurity strength the resummed amplitude is continuous in
 the two *self-consistent* diagonal loops away from their impurity poles. -/
-theorem tendsto_weight {D : ℝ → OnodaField} {μ u : ℝ} {g₀ g₁ : ℂ}
+theorem tendsto_weight {D : ℝ → FieldResponse} {μ u : ℝ} {g₀ g₁ : ℂ}
     (hs : ∀ᶠ n in 𝓝[>] (0 : ℝ), (D n).SolvesAt μ ∧
       (D n).density = n ∧ (D n).strength = u)
     (h₀ : Tendsto (fun n => (D n).loop .retarded μ 0 0) (𝓝[>] 0) (𝓝 g₀))
@@ -418,13 +428,9 @@ theorem tendsto_weight {D : ℝ → OnodaField} {μ u : ℝ} {g₀ g₁ : ℂ}
     (hu.div (tendsto_const_nhds.sub (hu.mul h₁)) d₁).star
   apply h.congr'
   filter_upwards [hs, self_mem_nhdsWithin] with n hn hn'
-  obtain ⟨he₀, he₁, hw⟩ := (D n).weight_mul hn.1 (by rw [hn.2.1]; exact hn')
+  obtain ⟨he₀, he₁, hw⟩ := (D n).weight_eq hn.1 (by rw [hn.2.1]; exact hn')
   rw [hn.2.2] at he₀ he₁ hw
-  let G := (D n).loop .retarded μ
-  change (u : ℂ) / (1 - u * G 0 0) * star ((u : ℂ) / (1 - u * G 1 1)) = (D n).weight μ
-  apply mul_right_cancel₀ (mul_ne_zero he₀ (star_ne_zero.mpr he₁))
-  rw [hw, mul_mul_mul_comm, div_mul_cancel₀ _ he₀, mul_comm (star _), ← star_mul,
-    div_mul_cancel₀ _ he₁, show star (u : ℂ) = u by simp, sq]
+  exact hw.symm
 
 /-- A regular single-circle boundary branch. The coordinate ρ runs through
 the original disk at fixed self-energy. The mixed-pole numerators are the
@@ -433,25 +439,25 @@ weights are p,q, with signed coherence s. For radial velocity v, charge e
 and reduced Planck constant ℏ, j = e v / 2 and i = ℏ² v / (2 e).
 The real factor ν is the shell density of states divided by the coefficient
 of the retarded half-width in density. -/
-structure RegularCircle (D : ℝ → OnodaField) (a μ ν p q s i j : ℝ)
+structure RegularCircle (D : ℝ → FieldResponse) (a μ ν p q s i j : ℝ)
     (ρ : ℝ → ℝ → ℝ) : Prop where
   endpoints : ∀ᶠ n in 𝓝[>] (0 : ℝ), ρ n (-1) = 0 ∧ ρ n 1 = (D n).cutoff
-  pair : HasRadialPole (fun n x => ({D n with cutoff := ρ n x} : OnodaField).upperPair μ)
+  pair : HasRadialPole (fun n x => ({D n with cutoff := ρ n x} : FieldResponse).upperPair μ)
     (ν * p * q : ℝ)
-  source : HasRadialPole (fun n x => ({D n with cutoff := ρ n x} : OnodaField).upperSource μ)
+  source : HasRadialPole (fun n x => ({D n with cutoff := ρ n x} : FieldResponse).upperSource μ)
     (ν * j * s : ℝ)
-  trace : HasRadialPole (fun n x => ({D n with cutoff := ρ n x} : OnodaField).upperTrace μ)
+  trace : HasRadialPole (fun n x => ({D n with cutoff := ρ n x} : FieldResponse).upperTrace μ)
     (ν * i * s : ℝ)
   bare : ∀ r : Fin 2, HasRadialPole
-    (fun n x => (({D n with cutoff := ρ n x} : OnodaField).projected a μ).bare r)
+    (fun n x => (({D n with cutoff := ρ n x} : FieldResponse).projected a μ).bare r)
     (![2 * ν * i * j, 0] r : ℝ)
   occupied : ∀ r, HasOccupiedBound
-    (fun n x => (({D n with cutoff := ρ n x} : OnodaField).projected a μ).sea r)
+    (fun n x => (({D n with cutoff := ρ n x} : FieldResponse).projected a μ).sea r)
 
 /-- The source and the measured trace are integrated separately. Their
 product is BK/2 from the rank-one identity s² = pq. The antisymmetric bare
 surface and both occupied traces are subleading. -/
-theorem RegularCircle.limits {D : ℝ → OnodaField} {a μ ν p q s i j : ℝ}
+theorem RegularCircle.limits {D : ℝ → FieldResponse} {a μ ν p q s i j : ℝ}
     {ρ : ℝ → ℝ → ℝ} {w : ℂ} (h : RegularCircle D a μ ν p q s i j ρ)
     (hcoh : s ^ 2 = p * q)
     (hw : Tendsto (fun n => (D n).weight μ) (𝓝[>] 0) (𝓝 w)) :
@@ -469,8 +475,8 @@ theorem RegularCircle.limits {D : ℝ → OnodaField} {a μ ν p q s i j : ℝ}
     (by intro X; simp [upperSource, moment, diskIntegral]) h.source
   have ht := tendsto_disk h.endpoints (fun X => X.upperTrace μ) (by
     intro X
-    have hz : (fun i (_ : Fin 2) => ({X with cutoff := 0} : OnodaField).responseIntegral i
-        (({X with cutoff := 0} : OnodaField).pair μ raising)) = 0 := by
+    have hz : (fun i (_ : Fin 2) => ({X with cutoff := 0} : FieldResponse).responseIntegral i
+        (({X with cutoff := 0} : FieldResponse).pair μ raising)) = 0 := by
       funext i j
       simp [responseIntegral, diskConductivity, diskIntegral]
     rw [upperTrace, hz, map_zero]) h.trace
@@ -502,12 +508,12 @@ theorem RegularCircle.limits {D : ℝ → OnodaField} {a μ ν p q s i j : ℝ}
     rw [he]
     exact hb'
   · intro r
-    have hzero (X : OnodaField) : (({X with cutoff := 0} : OnodaField).projected a μ).sea r = 0 := by
-      have hz : (fun i j => ({X with cutoff := 0} : OnodaField).response.sigmaII i j a μ
+    have hzero (X : FieldResponse) : (({X with cutoff := 0} : FieldResponse).projected a μ).sea r = 0 := by
+      have hz : (fun i j => ({X with cutoff := 0} : FieldResponse).response.sigmaII i j a μ
           X.hbar 0) = 0 := by
         funext i j
         simp [LinearField.sigmaII, diskConductivity, diskIntegral]
-      exact (congrArg (({X with cutoff := 0} : OnodaField).sheet r) hz).trans (map_zero _)
+      exact (congrArg (({X with cutoff := 0} : FieldResponse).sheet r) hz).trans (map_zero _)
     change Tendsto (fun n => ((D n).projected a μ).sea r) _ (𝓝 (0 : ℂ))
     apply (h.occupied r).tendsto.congr'
     filter_upwards [h.endpoints] with n hn
@@ -549,7 +555,7 @@ theorem single_circle_transport {a b L B : ℝ} {t u : ℂ}
   have hs : star (1 - w * (K : ℂ)) = 1 - star w * (K : ℂ) := by
     simp [mul_comm]
   have hk' : 1 - star w * (K : ℂ) ≠ 0 := hs ▸ star_ne_zero.mpr hk
-  have hz : z * (1 - w * (K : ℂ)) = w * C := div_mul_cancel₀ _ hk
+  have hz : z * (1 - w * (K : ℂ)) = w * C := dressed_mul _ hk
   have hC : 2 * C = B * K := by dsimp only [C]; ring
   have h : ((B : ℂ) + 2 * z) * (1 - w * K) = B := by
     have hC' : 2 * (C : ℂ) = (B : ℂ) * K := by exact_mod_cast hC
@@ -572,8 +578,9 @@ theorem single_circle_transport {a b L B : ℝ} {t u : ℂ}
       (add_nonneg (sq_nonneg (1 - K * w.re)) (sq_nonneg (K * w.im)))
     rw [he] at hnon
     exact (mul_pos hB hx).not_ge hnon
-  · dsimp only [z, dressed]
-    rw [star_div₀, hs, star_mul]
+  · rw [dressed_of_ne_zero _ hk']
+    dsimp only [z]
+    rw [dressed_of_ne_zero _ hk, star_div₀, hs, star_mul]
     simp [w, mul_comm]
 
 private theorem amplitude_im {u : ℝ} {g : ℂ} (hu : u ≠ 0)
@@ -590,7 +597,7 @@ private theorem amplitude_im {u : ℝ} {g : ℂ} (hu : u ≠ 0)
   apply mul_left_cancel₀ hu
   linear_combination t.re * him - t.im * hre
 
-/-- For the metallic slice the two local spectral densities are the
+/-- For the single Fermi circle the two local spectral densities are the
 projector weights times the same density of states N. The half-width
 per impurity is the imaginary part of the projected retarded T matrix
 with reversed sign. These two inputs imply the optical identity. -/
@@ -610,7 +617,7 @@ theorem optical_identity {ν N p q u : ℝ} {g₀ g₁ : ℂ} (hu : u ≠ 0) (hN
 /-- A supplied physical field on the occupied interval. Both local
 field equations are required and the in-plane solution is measured with
 integrable surface kernels. -/
-structure IsMetallicResponse (D : OnodaField) (a μ : ℝ) : Prop where
+structure IsMetallicResponse (D : FieldResponse) (a μ : ℝ) : Prop where
   equilibrium : ∀ E ∈ Set.uIcc a μ, D.SolvesAt E
   response : ∀ E, ∀ hE : E ∈ Set.uIcc a μ, ∀ j, D.IsResponseAt (equilibrium E hE) j
   plane : ∀ j, ∃ x y : ℂ, D.surfaceSelfEnergy j μ = x • raising + y • lowering
@@ -620,44 +627,46 @@ structure IsMetallicResponse (D : OnodaField) (a μ : ℝ) : Prop where
   upper : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising))
 
 /-- Real component of the physical tensor times the density. -/
-def scaledResponse (D : OnodaField) (a μ : ℝ) (r : Fin 2) : ℝ :=
+def scaledResponse (D : FieldResponse) (a μ : ℝ) (r : Fin 2) : ℝ :=
   (D.sheet r (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
     D.response.sigmaII i j a μ D.hbar D.cutoff)).re
 
 /-- Physical parameters of a regular single-circle family. The Fermi
 radius r and its positive radial derivative v use the full dispersion.
-The current factors and the density of states refer to that same circle.
+The lower-band diagonal weights are (E ∓ Δ)/(2E), with signed mixing
+−α_R r/(2E). The current factors and density of states refer to the same circle.
 The pole coordinate runs from zero momentum to the common cutoff P. -/
-structure MetallicBranch (D : ℝ → ℝ → OnodaField) (slice : Onoda.Slice)
+structure MetallicBranch (D : ℝ → ℝ → FieldResponse) (params : HamiltonianParameters)
     (a μ u e hbar P r v N p q s i j : ℝ) (ρ : ℝ → ℝ → ℝ) : Prop where
-  resonance : |μ| < slice.halfGap
+  mass_pos : 0 < params.effectiveMass
+  resonance : |μ| < |params.exchangeSplitting|
   occupied : a < μ
   charge : e ≠ 0
   planck : 0 < hbar
   radius : 0 < r
   cutoff : r < P
-  shell : RashbaExchange.bandEnergy slice.toRashba .lower r 0 = μ
-  velocity : HasDerivAt (fun x => RashbaExchange.bandEnergy slice.toRashba .lower x 0) v r
+  shell : bandEnergy params .lower r 0 = μ
+  velocity : HasDerivAt (fun x => bandEnergy params .lower x 0) v r
   outward : 0 < v
   densityOfStates : N * v = QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar * r
-  up : 2 * RashbaExchange.spinOrbitEnergy slice.toRashba r 0 * p =
-    RashbaExchange.spinOrbitEnergy slice.toRashba r 0 + slice.halfGap
-  down : 2 * RashbaExchange.spinOrbitEnergy slice.toRashba r 0 * q =
-    RashbaExchange.spinOrbitEnergy slice.toRashba r 0 - slice.halfGap
-  mixing : 2 * RashbaExchange.spinOrbitEnergy slice.toRashba r 0 * s = slice.velocity * r
+  up : 2 * spinOrbitEnergy params r 0 * p =
+    spinOrbitEnergy params r 0 - params.exchangeSplitting
+  down : 2 * spinOrbitEnergy params r 0 * q =
+    spinOrbitEnergy params r 0 + params.exchangeSplitting
+  mixing : 2 * spinOrbitEnergy params r 0 * s = -params.rashbaVelocity * r
   source : 2 * j = e * v
   measured : 2 * e * i = hbar ^ 2 * v
   center : Tendsto (fun n => ρ n 0) (𝓝[>] 0) (𝓝 r)
   solutions : ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ᶠ η in 𝓝[>] (0 : ℝ), (D n η).IsMetallicResponse a μ
   parameters : ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ η ≥ 0,
     let X := D n η
-    X.slice = slice ∧ X.density = n ∧ X.strength = u ∧ X.charge = e ∧
+    X.params = params ∧ X.density = n ∧ X.strength = u ∧ X.charge = e ∧
       X.hbar = hbar ∧ X.cutoff = P ∧ X.broadening = η
 
 private theorem MetallicBranch.shell_factors
-    {D : ℝ → ℝ → OnodaField} {slice : Onoda.Slice}
+    {D : ℝ → ℝ → FieldResponse} {params : HamiltonianParameters}
     {a μ u e hbar P r v N p q s i j : ℝ} {ρ : ℝ → ℝ → ℝ}
-    (h : MetallicBranch D slice a μ u e hbar P r v N p q s i j ρ) :
+    (h : MetallicBranch D params a μ u e hbar P r v N p q s i j ρ) :
     0 < N ∧ 0 < i * j ∧ s ^ 2 = p * q := by
   have hv := h.outward
   have hh := h.planck
@@ -670,14 +679,14 @@ private theorem MetallicBranch.shell_factors
   · by_contra! hle
     exact hN.not_ge (mul_nonpos_of_nonpos_of_nonneg hle hv.le)
   · linarith [show 0 < hbar ^ 2 * v ^ 2 by positivity]
-  · let E := RashbaExchange.spinOrbitEnergy slice.toRashba r 0
-    have he : E ^ 2 = (slice.velocity * r) ^ 2 + slice.halfGap ^ 2 := by
-      simp [E, RashbaExchange.spinOrbitEnergy_sq, RashbaExchange.spinOrbitEnergySq,
-        Onoda.Slice.toRashba, mul_pow]
+  · let E := spinOrbitEnergy params r 0
+    have he : E ^ 2 = (-params.rashbaVelocity * r) ^ 2 + params.exchangeSplitting ^ 2 := by
+      simp [E, spinOrbitEnergy_sq, spinOrbitEnergySq, mul_pow]
     have he' : E ≠ 0 := by
       intro hz
       rw [hz] at he
-      nlinarith [sq_pos_of_pos slice.halfGap_pos]
+      have hΔ := abs_pos.mp ((abs_nonneg μ).trans_lt h.resonance)
+      nlinarith [sq_pos_of_ne_zero hΔ]
     apply mul_left_cancel₀ (pow_ne_zero 2 (mul_ne_zero two_ne_zero he'))
     rw [← mul_pow, show (2 * E) ^ 2 * (p * q) = (2 * E * p) * (2 * E * q) by ring]
     dsimp only [E]
@@ -690,17 +699,17 @@ regular parts of the two retarded loops retain the common finite cutoff.
 S is determined by the transport rate, and the leading Hall coefficient
 is odd under the exchange of retarded and advanced scattering amplitudes
 at fixed propagators. -/
-theorem tendsto_single_circle {D : ℝ → ℝ → OnodaField} {a μ u ν N p q s i j : ℝ}
+theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N p q s i j : ℝ}
     {ρ : ℝ → ℝ → ℝ} {G₀ G₁ : ℝ}
-    {slice : Onoda.Slice} {e hbar P r v : ℝ}
-    (hbranch : MetallicBranch D slice a μ u e hbar P r v N p q s i j ρ)
+    {params : HamiltonianParameters} {e hbar P r v : ℝ}
+    (hbranch : MetallicBranch D params a μ u e hbar P r v N p q s i j ρ)
     (hr : RegularCircle (fun n => D n 0) a μ ν p q s i j ρ)
     (hν : 0 < ν) (hu : u ≠ 0)
     (hboundary : ∀ᶠ n in 𝓝[>] (0 : ℝ), (D n 0).SolvesAt μ)
     (hloop₀ : HasLoopPole (fun n x =>
-      ({ D n 0 with cutoff := ρ n x } : OnodaField).loop .retarded μ 0 0) (N * p) G₀)
+      ({ D n 0 with cutoff := ρ n x } : FieldResponse).loop .retarded μ 0 0) (N * p) G₀)
     (hloop₁ : HasLoopPole (fun n x =>
-      ({ D n 0 with cutoff := ρ n x } : OnodaField).loop .retarded μ 1 1) (N * q) G₁)
+      ({ D n 0 with cutoff := ρ n x } : FieldResponse).loop .retarded μ 1 1) (N * q) G₁)
     (hreg : ∀ᶠ n in 𝓝[>] (0 : ℝ), RegularBoundary (D n) a μ) :
     let g₀ := (G₀ : ℂ) - ((N * p : ℝ) : ℂ) * Complex.I * Real.pi
     let g₁ := (G₁ : ℂ) - ((N * q : ℝ) : ℂ) * Complex.I * Real.pi
@@ -795,4 +804,4 @@ theorem tendsto_single_circle {D : ℝ → ℝ → OnodaField} {a μ u ν N p q 
     rwa [hsum] at hlim
 
 end
-end QuantumTheory.Models.MassiveDirac.Keldysh.OnodaField
+end QuantumTheory.Models.RashbaExchange.Keldysh.FieldResponse

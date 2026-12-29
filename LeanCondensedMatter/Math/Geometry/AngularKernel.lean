@@ -32,8 +32,8 @@ open scoped BigOperators
 noncomputable def legendreP2 (μ : ℝ) : ℝ := (3 * μ ^ 2 - 1) / 2
 
 /-- Quadrupole-to-dipole loss ratio. For positive rates this is the ratio of
-momentum to quadrupole relaxation times; zero denominators use total division. -/
-noncomputable def angularRateRatio (I₁ I₂ : ℝ) : ℝ := I₂ / I₁
+momentum to quadrupole relaxation times. -/
+noncomputable def angularRateRatio (I₁ I₂ : ℝ) (_h₁ : I₁ ≠ 0) : ℝ := I₂ / I₁
 
 variable {Ω : Type*} [Fintype Ω]
 
@@ -175,8 +175,8 @@ theorem lossRates_eq_legendre (p : Ω) :
     ring
 
 /-- The strict upper bound follows from the squared forward-scattering gap. -/
-theorem momentumRate_pos_and_angularRateRatio_mem_Ioo (p : Ω) (h₂pos : 0 < data.degreeTwoRate) :
-    0 < data.momentumRate ∧ angularRateRatio data.momentumRate data.degreeTwoRate ∈ Set.Ioo 0 3 := by
+theorem momentumRate_pos_and_degreeTwoRate_lt (p : Ω) (h₂pos : 0 < data.degreeTwoRate) :
+    0 < data.momentumRate ∧ data.degreeTwoRate < 3 * data.momentumRate := by
   let μ (q : Ω) := ∑ k, data.direction p k * data.direction q k
   obtain ⟨h₁, h₂⟩ := data.lossRates_eq_legendre p
   have gap : 0 < ∑ q, data.kernel p q * (1 - μ q) ^ 2 := by
@@ -193,7 +193,15 @@ theorem momentumRate_pos_and_angularRateRatio_mem_Ioo (p : Ω) (h₂pos : 0 < da
     convert mul_pos (by norm_num : (0 : ℝ) < 3 / 2) gap using 1
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun _ _ => by dsimp [μ, legendreP2]; ring
-  have hpos : 0 < data.momentumRate := by linarith
+  exact ⟨by linarith, bound⟩
+
+/-- The ratio of loss rates is strictly between zero and three whenever the
+degree-two mode relaxes on a nonempty angular grid. -/
+theorem momentumRate_pos_and_angularRateRatio_mem_Ioo (p : Ω) (h₂pos : 0 < data.degreeTwoRate) :
+    0 < data.momentumRate ∧
+      angularRateRatio data.momentumRate data.degreeTwoRate
+        (data.momentumRate_pos_and_degreeTwoRate_lt p h₂pos).1.ne' ∈ Set.Ioo 0 3 := by
+  obtain ⟨hpos, bound⟩ := data.momentumRate_pos_and_degreeTwoRate_lt p h₂pos
   exact ⟨hpos, div_pos h₂pos hpos, (div_lt_iff₀ hpos).mpr bound⟩
 
 end AngularKernelMoments

@@ -82,7 +82,7 @@ noncomputable def finiteCutoffContinuumBornRetardedUpperBandFermiProjection
 reduces to the scalar Pauli coefficient plus `m / ε_F` times the `σ_z` coefficient. -/
 theorem finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq
     (v m fermiEnergy broadening disorderStrength hbar pMax : ℝ)
-    (hvelocity : v ≠ 0) (hmF : |m| ≤ fermiEnergy)
+    (hvelocity : v ≠ 0) (hmF : |m| ≤ fermiEnergy) (hF : fermiEnergy ≠ 0)
     (hbroadening : broadening ≠ 0) :
     finiteCutoffContinuumBornRetardedUpperBandFermiProjection
         v m fermiEnergy broadening disorderStrength hbar pMax =
@@ -91,6 +91,9 @@ theorem finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq
         (((m / fermiEnergy : ℝ) : ℂ) *
           finiteCutoffContinuumBornSelfEnergyCoefficient .z .retarded
             v m fermiEnergy broadening disorderStrength hbar pMax) := by
+  have henergy := energy_metallicFermiRadius v m fermiEnergy hvelocity hmF
+  have _hne : energy v m (metallicFermiRadius v m fermiEnergy) 0 ≠ 0 :=
+    fun h => hF (henergy.symm.trans h)
   have htraceOne :
       finiteDimensionalOperatorTrace
           (bandProjectorOperator .upper v m (metallicFermiRadius v m fermiEnergy) 0) = 1 := by
@@ -109,7 +112,6 @@ theorem finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq
     simp [InternalSpace.trace_pauliBasis_mul_pauliCombination,
       diracPauliCoefficients]
     ring
-  have henergy := energy_metallicFermiRadius v m fermiEnergy hvelocity hmF
   unfold finiteCutoffContinuumBornRetardedUpperBandFermiProjection
   rw [finiteCutoffContinuumBornSelfEnergy_eq .retarded
     v m fermiEnergy broadening disorderStrength hbar pMax hbroadening]
@@ -121,13 +123,13 @@ theorem finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq
 
 /-- Upper-band pole half-width from the quadratic denominator at the Fermi energy. -/
 def continuumBornUpperBandDampingEnergy
-    (v m fermiEnergy disorderStrength hbar : ℝ) : ℝ :=
+    (v m fermiEnergy disorderStrength hbar : ℝ) (_hF : fermiEnergy ≠ 0) : ℝ :=
   continuumBornRADenominatorWidth v m fermiEnergy disorderStrength hbar / (2 * fermiEnergy)
 
 /-- The half-width has the scalar and mass contributions of the projector trace. -/
 theorem continuumBornUpperBandDampingEnergy_eq
     (v m fermiEnergy disorderStrength hbar : ℝ) (hF : fermiEnergy ≠ 0) :
-    continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength hbar =
+    continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength hbar hF =
       continuumBornDampingScale v disorderStrength hbar *
         (fermiEnergy + m ^ 2 / fermiEnergy) := by
   unfold continuumBornUpperBandDampingEnergy continuumBornRADenominatorWidth
@@ -140,7 +142,7 @@ theorem continuumBornUpperBandDampingEnergy_pos
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) (hdisorder : 0 < disorderStrength)
     (hmF : |m| < fermiEnergy) :
     0 < continuumBornUpperBandDampingEnergy
-      v m fermiEnergy disorderStrength hbar := by
+      v m fermiEnergy disorderStrength hbar ((abs_nonneg m).trans_lt hmF).ne' := by
   have hfermi : 0 < fermiEnergy := lt_of_le_of_lt (abs_nonneg m) hmF
   have hhbarSq : 0 < hbar ^ 2 := sq_pos_of_ne_zero hhbar
   have hvelocitySq : 0 < v ^ 2 := sq_pos_of_ne_zero hvelocity
@@ -174,7 +176,8 @@ theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_bro
     ring
   · filter_upwards [self_mem_nhdsWithin] with broadening hbroadening
     rw [finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq
-      v m fermiEnergy broadening disorderStrength hbar pMax hvelocity hmF.le (ne_of_gt hbroadening)]
+      v m fermiEnergy broadening disorderStrength hbar pMax hvelocity hmF.le
+      ((abs_nonneg m).trans_lt hmF).ne' (ne_of_gt hbroadening)]
     simp
 
 /-- With the physical momentum measure simplified, the projected retarded self-energy approaches
@@ -189,7 +192,7 @@ theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_dam
           v m fermiEnergy broadening disorderStrength hbar pMax).im)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (-continuumBornUpperBandDampingEnergy
-        v m fermiEnergy disorderStrength hbar)) := by
+        v m fermiEnergy disorderStrength hbar ((abs_nonneg m).trans_lt hmF).ne')) := by
   simpa only [continuumBornUpperBandDampingEnergy_eq v m fermiEnergy disorderStrength hbar
       (ne_of_gt ((abs_nonneg m).trans_lt hmF)),
     continuumBornDampingScale_eq_selfEnergyPrefactor v disorderStrength hbar hvelocity hhbar] using

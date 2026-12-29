@@ -36,7 +36,8 @@ for either causal side, even with scalar Born self-energy. -/
 /-- The source-x current's transverse Pauli-y radial kernel vanishes at
 zero mass. Its numerator contains a z-Pauli Green coefficient. -/
 @[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_y_zero_mass
-    (v probeEnergy broadening disorderStrength hbar pMax radius p : ℝ) :
+    (v probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius p : ℝ) :
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
       .y 0 v 0 probeEnergy broadening disorderStrength hbar pMax radius p = 0 := by
   simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
@@ -45,7 +46,8 @@ zero mass. Its numerator contains a z-Pauli Green coefficient. -/
 /-- The source-x current's z-Pauli radial kernel likewise vanishes at
 zero Dirac mass. -/
 @[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_z_zero_mass
-    (v probeEnergy broadening disorderStrength hbar pMax radius p : ℝ) :
+    (v probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius p : ℝ) :
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
       .z 0 v 0 probeEnergy broadening disorderStrength hbar pMax radius p = 0 := by
   simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
@@ -55,7 +57,7 @@ zero Dirac mass. -/
 full finite radial momentum integration. This uses finite-broadening
 continuity rather than exchanging any cutoff limit with integration. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_yz_zero_mass
-    (v probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
@@ -73,7 +75,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_yz_zero_mass
 vanish at zero Dirac mass. In particular the massless X kernel is zero
 even when the physical Gaussian disorder correlator is positive. -/
 @[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_zero_mass
-    (v probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude

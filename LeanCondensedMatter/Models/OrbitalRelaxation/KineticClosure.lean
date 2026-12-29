@@ -61,7 +61,7 @@ structure QuasistationaryOrbitalKineticClosure
   kinetic equation derived from the Hamiltonian. -/
   polarization_dynamics : ∀ t,
     HasDerivAt polarization
-      (-(evenQuarticCubature r (orbitalDoubleCommutator axis c₁ c₂) / ℏ ^ 2 *
+      (-(orbitalRate axis ℏ 1 c₁ c₂ r (_hbar_ne := ⟨hbar_pos.ne'⟩) *
           quadrupoleAmplitude t)) t
 
 namespace QuasistationaryOrbitalKineticClosure
@@ -90,10 +90,11 @@ identified from the finite double commutator and the degree-two collision
 eigenvalue. The dynamical coupling is supplied by the named closure. -/
 theorem hasDerivAt_polarization (t : ℝ) :
     HasDerivAt closure.polarization
-      (-(orbitalRate axis ℏ (data.degreeTwoRate⁻¹) c₁ c₂ r *
-          closure.polarization t)) t := by
+      (-(orbitalRate axis ℏ (data.degreeTwoRate⁻¹) c₁ c₂ r
+          (_hbar_ne := ⟨closure.hbar_pos.ne'⟩) * closure.polarization t)) t := by
+  have _hℏ : ℏ ≠ 0 := closure.hbar_pos.ne'
   convert closure.polarization_dynamics t using 1
-  rw [closure.quadrupoleAmplitude_eq t, orbitalRate]
+  simp only [closure.quadrupoleAmplitude_eq t, orbitalRate]
   ring
 
 /-- The finite quasistationary closure has a unique global polarization
@@ -102,11 +103,19 @@ on the closure holding at every real time, not an unconditional material law. -/
 theorem polarization_eq_exp (t : ℝ) :
     closure.polarization t =
       closure.polarization 0 *
-        Real.exp (-(orbitalRate axis ℏ (data.degreeTwoRate⁻¹) c₁ c₂ r * t)) := by
+        Real.exp (-(orbitalRate axis ℏ (data.degreeTwoRate⁻¹) c₁ c₂ r
+          (_hbar_ne := ⟨closure.hbar_pos.ne'⟩) * t)) := by
+  letI : NeZero ℏ := ⟨closure.hbar_pos.ne'⟩
   let rate := orbitalRate axis ℏ (data.degreeTwoRate⁻¹) c₁ c₂ r
   simpa only [smul_eq_mul, mul_neg, ← Real.exp_eq_exp_ℝ, mul_comm] using
     NormedSpace.eq_exp_smul_initial_of_hasDerivAt (-rate) closure.polarization
       (fun s => by simpa only [smul_eq_mul, neg_mul] using closure.hasDerivAt_polarization s) t
+
+include closure in
+/-- The selected nonzero mode supplies a grid point for the strict rate estimate. -/
+theorem momentumRate_pos : 0 < data.momentumRate := by
+  obtain ⟨p, _⟩ := closure.mode_nonzero
+  exact (data.momentumRate_pos_and_degreeTwoRate_lt p closure.degreeTwoRate_pos).1
 
 /-- Fixed-radius finite analogue of Sohn, Lee and Lee, PRL 132, 246301 (2024),
 Eq. (4). In this supplied quasistationary closure the time multiplying the
@@ -114,15 +123,24 @@ matrix coefficient is `τₘ / γₒ`, where `γₒ = τₘ / τ₂ = I₂ / I�
 a Fermi-surface replacement nor a microscopic weak-scattering limit is assumed
 to follow from the angular moments. -/
 theorem polarization_eq_exp_momentumScatteringTime (t : ℝ) :
+    let _hℏ := closure.hbar_pos
+    let h₁ := closure.momentumRate_pos
+    let h₂ := closure.degreeTwoRate_pos
+    let _hγ : 0 < angularRateRatio data.momentumRate data.degreeTwoRate h₁.ne' :=
+      div_pos h₂ h₁
     closure.polarization t = closure.polarization 0 *
       Real.exp (-((2 * r ^ 4 / (15 * ℏ ^ 2)) * (2 * c₁ ^ 2 + 3 * c₂ ^ 2) /
-        angularRateRatio data.momentumRate data.degreeTwoRate *
+        angularRateRatio data.momentumRate data.degreeTwoRate h₁.ne' *
           data.momentumRate⁻¹ * t)) := by
-  obtain ⟨p, _⟩ := closure.mode_nonzero
-  have h := (data.momentumRate_pos_and_angularRateRatio_mem_Ioo p closure.degreeTwoRate_pos).1
-  rw [closure.polarization_eq_exp, orbitalRate_eq, angularRateRatio,
-    ← inv_div_inv data.momentumRate data.degreeTwoRate, div_div_eq_mul_div,
-    div_mul_cancel₀ _ (inv_ne_zero h.ne')]
+  intro hℏ h₁ _h₂ _hγ
+  letI : NeZero ℏ := ⟨hℏ.ne'⟩
+  have hcancel (x : ℝ) :
+      x / angularRateRatio data.momentumRate data.degreeTwoRate h₁.ne' *
+        data.momentumRate⁻¹ = x * data.degreeTwoRate⁻¹ := by
+    rw [angularRateRatio, div_div_eq_mul_div, div_eq_mul_inv,
+      mul_right_comm x data.momentumRate, mul_assoc _ data.momentumRate,
+      mul_inv_cancel₀ h₁.ne', mul_one]
+  rw [closure.polarization_eq_exp, orbitalRate_eq, hcancel]
 
 end QuasistationaryOrbitalKineticClosure
 

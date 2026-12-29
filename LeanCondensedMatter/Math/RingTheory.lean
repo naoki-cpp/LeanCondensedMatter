@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.RingTheory.HarmonicPolynomial
+import LeanCondensedMatter.Math.RingTheory.HarmonicGenerator
 import LeanCondensedMatter.Math.RingTheory.HarmonicQuadratic
 import LeanCondensedMatter.Math.RingTheory.HarmonicRotation
 import LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian

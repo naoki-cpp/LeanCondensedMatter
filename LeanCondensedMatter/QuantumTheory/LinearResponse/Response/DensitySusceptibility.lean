@@ -24,7 +24,7 @@ variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Comple
 /-- Strongly continuous unitary dynamics give a continuous scalar susceptibility in a diagonal
 density state. No stationarity assumption is needed for the kernel with second time fixed at zero. -/
 theorem continuous_commutatorSusceptibility_of_diagonal_density
-    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
+    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
     (ρ : DensityOperator H) (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
     (hρ : ∀ i, ρ.op (b i) = (w i : ℂ) • b i)
     (hU : ∀ x : H, Continuous (fun t : ℝ => (U (Multiplicative.ofAdd t) : H →L[ℂ] H) x))

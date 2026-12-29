@@ -30,13 +30,13 @@ section Projectors
 
 variable {K A : Type*} [Field K] [Ring A] [Algebra K A]
 
-private theorem involution_mul_half_sum (Q : A) (hQ : Q * Q = 1) :
+private theorem involution_mul_half_sum [_h₂ : NeZero (2 : K)] (Q : A) (hQ : Q * Q = 1) :
     Q * ((1 / 2 : K) • ((1 : A) + Q)) = (1 / 2 : K) • ((1 : A) + Q) := by
   rw [mul_smul_comm, mul_add, mul_one, hQ, add_comm Q 1]
 
-/-- A scalar shift acts on the signed half-sum by `ε + s E`.
-In characteristic two the half-sum is zero by total division; its interpretation
-as part of a resolution of the identity requires `2 ≠ 0`. -/
+variable [NeZero (2 : K)]
+
+/-- A scalar shift acts on the signed half-sum by `ε + s E` when two is invertible. -/
 theorem quadratic_shift_mul_signed_half_sum
     (H : A) (E ε s : K) (hE : E ≠ 0)
     (hquad : H * H = E ^ 2 • (1 : A))
@@ -53,15 +53,13 @@ theorem quadratic_shift_mul_signed_half_sum
   change (ε • (1 : A) + H) * ((1 / 2 : K) • ((1 : A) + Q)) =
     (ε + s * E) • ((1 / 2 : K) • ((1 : A) + Q))
   rw [add_mul, smul_mul_assoc, one_mul, hH, smul_mul_assoc,
-    involution_mul_half_sum Q hQ, ← add_smul]
-
-variable [NeZero (2 : K)]
+    involution_mul_half_sum (K := K) Q hQ, ← add_smul]
 
 /-- The half-sum of an involution and the identity is idempotent. -/
 theorem involution_half_sum_isIdempotent (Q : A) (hQ : Q * Q = 1) :
     IsIdempotentElem ((1 / 2 : K) • ((1 : A) + Q)) := by
   rw [IsIdempotentElem, smul_mul_assoc, add_mul, one_mul,
-    involution_mul_half_sum Q hQ, smul_add, ← add_smul, add_halves, one_smul]
+    involution_mul_half_sum (K := K) Q hQ, smul_add, ← add_smul, add_halves, one_smul]
 
 /-- The complementary half-sums resolve the identity for any algebra element. -/
 theorem half_sum_add_neg (Q : A) :

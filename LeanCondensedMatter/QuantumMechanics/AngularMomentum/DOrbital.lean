@@ -5,7 +5,7 @@ import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation
 import LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital
 import LeanCondensedMatter.QuantumMechanics.AngularMomentum.HarmonicOrbital
 import Mathlib.RepresentationTheory.Basic
-import Mathlib.Tactic.Module
+import Mathlib.Tactic.NormNum
 
 /-! # The d shell as symmetric trace-free tensors
 
@@ -57,11 +57,15 @@ def dOrbitalAngularMomentum (ℏ : ℝ) (axis : Fin 3) : Module.End ℂ (symmetr
 theorem dOrbitalAngularMomentum_apply (ℏ : ℝ) (axis : Fin 3) (Q : symmetricTraceFree ℂ) :
     (dOrbitalAngularMomentum ℏ axis Q).val = ⁅cartesianAngularMomentum ℏ axis, Q.val⁆ := rfl
 
-/-- The commutator computes the degree-two physical generator at every point. -/
-theorem dOrbitalAngularMomentum_eq_physicalGenerator (ℏ : ℝ) (axis : Fin 3)
-    (Q : symmetricTraceFree ℂ) (x : Fin 3 → ℂ) :
-    x ⬝ᵥ (dOrbitalAngularMomentum ℏ axis Q).val *ᵥ x =
-      harmonicAngularMomentum ℏ axis (quadraticHarmonicEquiv Q) x := by
+/-- The Cartesian coefficient equivalence intertwines the two operators. -/
+theorem quadraticHarmonicEquiv_angularMomentum (ℏ : ℝ) (axis : Fin 3)
+    (Q : symmetricTraceFree ℂ) :
+    quadraticHarmonicEquiv (dOrbitalAngularMomentum ℏ axis Q) =
+      harmonicAngularMomentum 2 ℏ axis (quadraticHarmonicEquiv Q) := by
+  apply harmonic_ext
+  intro x
+  change eval x (quadraticPolynomial (dOrbitalAngularMomentum ℏ axis Q).val) = _
+  rw [eval_quadraticPolynomial]
   have hs := ((mem_symmetricTraceFree ℂ).mp Q.property).1
   let G := cartesianRotationGenerator (R := ℂ) axis
   have h : x ⬝ᵥ (Q.val * G) *ᵥ x = -(x ⬝ᵥ (G * Q.val) *ᵥ x) := by
@@ -79,23 +83,19 @@ theorem dOrbitalAngularMomentum_eq_physicalGenerator (ℏ : ℝ) (axis : Fin 3)
 theorem dOrbitalAngularMomentum_commutator (ℏ : ℝ) (i : Fin 3) :
     ⁅dOrbitalAngularMomentum ℏ i, dOrbitalAngularMomentum ℏ (i + 1)⁆ =
       (Complex.I * (ℏ : ℂ)) • dOrbitalAngularMomentum ℏ (i + 2) := by
-  refine LinearMap.ext fun Q => Subtype.ext ?_
-  change (dOrbitalAngularMomentum ℏ i (dOrbitalAngularMomentum ℏ (i + 1) Q)).val -
-    (dOrbitalAngularMomentum ℏ (i + 1) (dOrbitalAngularMomentum ℏ i Q)).val = _
-  simp only [LinearMap.smul_apply, Submodule.coe_smul, dOrbitalAngularMomentum_apply]
-  rw [← lie_lie, Ring.lie_def (cartesianAngularMomentum ℏ i),
-    cartesianAngularMomentum_commutator, smul_lie]
+  refine LinearMap.ext fun Q => quadraticHarmonicEquiv.injective ?_
+  let J := dOrbitalAngularMomentum ℏ
+  change quadraticHarmonicEquiv (J i (J (i + 1) Q) - J (i + 1) (J i Q)) = _
+  simp only [J, map_sub, LinearMap.smul_apply, map_smul, quadraticHarmonicEquiv_angularMomentum]
+  exact DFunLike.congr_fun (harmonicAngularMomentum_commutator 2 ℏ i) (quadraticHarmonicEquiv Q)
 
 theorem dOrbitalAngularMomentum_casimir (ℏ : ℝ) (Q : symmetricTraceFree ℂ) :
     (∑ i, dOrbitalAngularMomentum ℏ i (dOrbitalAngularMomentum ℏ i Q)) =
       (6 * (ℏ : ℂ) ^ 2) • Q := by
-  apply Subtype.ext
-  obtain ⟨hs, ht⟩ := (mem_symmetricTraceFree ℂ).mp Q.property
-  simp only [Submodule.coe_sum, Submodule.coe_smul, dOrbitalAngularMomentum_apply,
-    cartesianAngularMomentum_eq, smul_lie, lie_smul, ← Finset.smul_sum,
-    cartesianRotationGenerator_casimir, hs, ht, mul_zero, zero_smul]
-  rw [smul_smul, mul_mul_mul_comm, Complex.I_mul_I]
-  module
+  apply quadraticHarmonicEquiv.injective
+  rw [map_sum, map_smul]
+  simp only [quadraticHarmonicEquiv_angularMomentum, harmonicAngularMomentum_casimir]
+  norm_num
 
 end
 

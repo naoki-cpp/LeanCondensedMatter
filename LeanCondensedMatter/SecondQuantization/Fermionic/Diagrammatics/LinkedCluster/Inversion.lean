@@ -24,12 +24,12 @@ inversion. Kept as a checked example because the canonical public theorem uses r
 example
     {Label : Type*} [Fintype Label] {width : Label → ℕ}
     (heven : ∀ a, 2 ∣ width a)
-    (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
+    (legs : ∀ q, Fin (width q) → Common.LadderLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) (g : Label → ℂ)
     (n : ℕ) :
     (n.factorial : ℂ) *
         PowerSeries.coeff n
-          (PowerSeries.logOf (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)))) =
+          (PowerSeries.logOf (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.ladderInteractionOn Finset.univ create annihilate legs g)))) =
       ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
         (Finset.univ : Finset (Fin n)) // d.vertexGraph.Connected},
         wickDiagramAmplitude legs ε β g d.1 := by
