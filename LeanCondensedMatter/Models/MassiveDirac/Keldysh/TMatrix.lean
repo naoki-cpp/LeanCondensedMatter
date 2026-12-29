@@ -92,7 +92,7 @@ theorem green_inverse {s : SpectralSide} {x y E : ℝ} (h : IsUnit (D.shift s x 
     toOp (D.shift s x y E) * D.response.green s (x, y) E = 1 ∧
     D.response.green s (x, y) E * toOp (D.shift s x y E) = 1 := by
   have hd := (Matrix.isUnit_iff_isUnit_det _).mp h
-  simp only [response, if_pos h, ← map_mul, Matrix.mul_nonsing_inv _ hd,
+  simp only [response, ite_eq_left h, ← map_mul, Matrix.mul_nonsing_inv _ hd,
     Matrix.nonsing_inv_mul _ hd, map_one, and_self]
 
 /-- Retarded solution of the two scalar equations at the energy in question. -/

@@ -113,7 +113,7 @@ private theorem green_turn (s : SpectralSide) (x y : ℝ) :
       have hback := (hv.mul hrot).mul hu
       rw [he, ← mul_assoc, ← mul_assoc, VU, one_mul, mul_assoc, VU, mul_one] at hback
       exact hback
-    simp only [response, if_neg h, if_neg ht, map_zero]
+    simp only [response, ite_eq_right h, ite_eq_right ht, map_zero]
 
 private theorem current_turn (x y : ℝ) :
     D.response.current 1 (-y, x) = turn (D.response.current 0 (x, y)) := by
