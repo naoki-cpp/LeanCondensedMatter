@@ -228,7 +228,11 @@ theorem tendsto_pointwiseFockHallResponse_re
     rw [← twoModeMarginal, ← Finset.sum_filter]
     dsimp only [p]
     rw [Finset.sum_ite_eq' _ modes (fun _ => (1 : ℝ))]
-    cases band <;> simp [modes, modeBand, ite_mul]
+    have hmode : (if band = .lower then 0 else 1) ∈ modes ↔ band ∈ occupied := by
+      unfold modes
+      rw [Finset.mem_filter, and_iff_right (Finset.mem_univ _)]
+      cases band <;> rfl
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, hmode, ite_mul, one_mul, zero_mul]
   rw [hvalue] at h
   exact h
 
