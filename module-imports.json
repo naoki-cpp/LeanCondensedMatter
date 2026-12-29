@@ -1707,7 +1707,7 @@
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Matrix/Pauli.lean",
       "imports": [],
-      "externalImportCount": 15
+      "externalImportCount": 16
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliHarmonics",

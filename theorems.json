@@ -57144,6 +57144,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "InternalSpace.sum_pauliBasis_mul_pauliBasis",
       "InternalSpace.trace_four_antisymmetric_eq_pauliCoefficients",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
       "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
@@ -57152,11 +57153,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "InternalSpace.sum_pauliBasis_mul_pauliBasis",
       "InternalSpace.trace_four_antisymmetric_eq_pauliCoefficients",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
       "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58371,6 +58373,7 @@
     "dependents": [
       "InternalSpace.pauliScalarCoefficient_eq_entries",
       "InternalSpace.pauliVectorCoefficient_eq_half_trace",
+      "InternalSpace.sum_pauliBasis_mul_pauliBasis",
       "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
     "dependencies": [],
@@ -58379,9 +58382,10 @@
     "compiledConsumers": [
       "InternalSpace.pauliScalarCoefficient_eq_entries",
       "InternalSpace.pauliVectorCoefficient_eq_half_trace",
+      "InternalSpace.sum_pauliBasis_mul_pauliBasis",
       "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58649,6 +58653,7 @@
       "InternalSpace.pauliVectorCoefficient_eq_entries",
       "InternalSpace.pauliVectorCoefficient_one",
       "InternalSpace.pauliVectorCoefficient_pauliBasis",
+      "InternalSpace.sum_pauliBasis_mul_pauliBasis",
       "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
     "dependencies": [
@@ -58660,9 +58665,10 @@
       "InternalSpace.pauliVectorCoefficient_eq_entries",
       "InternalSpace.pauliVectorCoefficient_one",
       "InternalSpace.pauliVectorCoefficient_pauliBasis",
+      "InternalSpace.sum_pauliBasis_mul_pauliBasis",
       "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58975,7 +58981,6 @@
     "dependents": [
       "InternalSpace.dotProduct_pauliAxis",
       "InternalSpace.pauliCombination_eq_components",
-      "QuantumTheory.SpinHalf.spinDot_eq_exchange",
       "QuantumTheory.SpinHalf.sum_spinMatrix_sq"
     ],
     "dependencies": [],
@@ -58984,10 +58989,69 @@
     "compiledConsumers": [
       "InternalSpace.dotProduct_pauliAxis",
       "InternalSpace.pauliCombination_eq_components",
-      "QuantumTheory.SpinHalf.spinDot_eq_exchange",
       "QuantumTheory.SpinHalf.sum_spinMatrix_sq"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (i j k l : Fin 2),\n  ∑ a, InternalSpace.pauliBasis a i j * InternalSpace.pauliBasis a k l = 2 * Matrix.single j i 1 k l - 1 i j * 1 k l",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "InternalSpace.sum_pauliBasis_mul_pauliBasis",
+      "QuantumTheory.SpinHalf.spinDot_eq_exchange",
+      "Models.Heisenberg.hamiltonian_eq_spinSum"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "InternalSpace.sum_pauliBasis_mul_pauliBasis",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Pauli completeness (Fierz identity). The `(k, l)` entry of the reconstruction of\nthe matrix unit `E_{ji}` gives `2 δ_{jk} δ_{il} - δ_{ij} δ_{kl}` for the contraction.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.SpinHalf.spinDot_eq_exchange"
+    ],
+    "dependencies": [
+      "InternalSpace.eq_pauliAffine_coefficients",
+      "InternalSpace.pauliScalarCoefficient_eq_half_trace",
+      "InternalSpace.pauliVectorCoefficient_eq_half_trace"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.SpinHalf.spinDot_eq_exchange"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -182091,7 +182155,7 @@
       "Models.Heisenberg.hamiltonian_eq_spinSum"
     ],
     "dependencies": [
-      "InternalSpace.sum_pauliAxis",
+      "InternalSpace.sum_pauliBasis_mul_pauliBasis",
       "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector"
     ],
     "crossModuleDirectWrapper": false,
