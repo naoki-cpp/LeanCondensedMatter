@@ -60,7 +60,7 @@ private theorem mem_component_iff_partner
     (FiniteIndex.singletonBlockVertex (r := r)) p
   rw [← d.vertexGraph_eq_ordered] at h
   simp only [← d.vertexGraph.componentPartition.part_eq_iff_mem B.2,
-    d.vertexGraph.componentPartition_part_eq_of_reachable h.symm]
+    (d.vertexGraph.componentPartition_part_eq_iff_reachable _ _).2 h.symm]
 
 /-- Every connected component contains an even number of external insertions. -/
 theorem externalSector_card_even :
@@ -69,10 +69,9 @@ theorem externalSector_card_even :
   letI : Fintype (↥(↑B.1 : Set (Fin (2 * E) ⊕ ↥S))) := inferInstanceAs (Fintype ↥B.1)
   have h := d.even_sum_card (↑B.1) (fun p => by
     change p.1 ∈ B.1 ↔ (d.2.val p).1 ∈ B.1
-    rw [← d.vertexGraph.componentPartition.part_eq_iff_mem B.2,
-      ← d.vertexGraph.componentPartition.part_eq_iff_mem B.2]
-    exact (congrArg (· = B.1) (d.vertexGraph.componentPartition_part_eq_of_reachable
-      (d.2.vertexGraph_reachable_partner Sigma.fst p).symm)).to_iff)
+    simp only [← d.vertexGraph.componentPartition.part_eq_iff_mem B.2,
+      (d.vertexGraph.componentPartition_part_eq_iff_reachable _ _).2
+        (d.2.vertexGraph_reachable_partner Sigma.fst p).symm])
   simp only [Fintype.card_fin] at h
   change Even (∑ v : ↥B.1, FiniteIndex.singletonBlockSize (2 * r) v.1) at h
   rw [← Equiv.sum_comp (componentVertexEquiv B.1).symm, Fintype.sum_sum_type] at h
@@ -368,7 +367,7 @@ theorem ComponentAssembly.componentPartition_assembleDiagram
     (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
     (ComponentAssembly.assembleDiagram π heven σ S F).vertexGraph.componentPartition =
       Finpartition.fibers (externalBlockOwner π (fun v : ↥S => σ.owner v.1)) := by
-  apply (SimpleGraph.componentPartition_eq_fibers_iff _ _).2
+  simp only [SimpleGraph.componentPartition, Finpartition.fibers_eq_iff, SimpleGraph.ConnectedComponent.eq]
   simp only [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered] at hconnected ⊢
   rw [ComponentAssembly.assembleDiagram_pairing]
   simpa only [ComponentAssembly.vertexEquiv_fst] using
@@ -499,8 +498,8 @@ private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
     have hreach : ∀ a b, d.vertexGraph.Reachable a b ↔
         (ComponentAssembly.vertexEquiv π heven σ S a).1 =
           (ComponentAssembly.vertexEquiv π heven σ S b).1 := by
-      simpa only [ComponentAssembly.vertexEquiv_fst] using
-        (d.vertexGraph.componentPartition_eq_fibers_iff _).1 hlayout
+      simpa only [ComponentAssembly.vertexEquiv_fst, SimpleGraph.componentPartition,
+        Finpartition.fibers_eq_iff, SimpleGraph.ConnectedComponent.eq] using hlayout
     have hP (p) : (e (d.pairing.val p)).1 = (e p).1 := by
       have hp := d.pairing.vertexGraph_reachable_partner (FiniteIndex.singletonBlockVertex (r := r)) p
       rw [← d.vertexGraph_eq_ordered] at hp
@@ -562,8 +561,9 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
   let P := {d : V // d.1.vertexGraph.componentPartitionAlong Sum.inl = π}
   let e := ownerSizeShuffleEquiv (ι := π.parts) (total := N)
   let reindex (d : P) : d.1.1.vertexGraph.componentPartition.parts ≃ π.parts :=
-    (d.1.1.vertexGraph.componentPartsEquivAlong Sum.inl d.1.2).trans
-      (Equiv.subtypeEquivRight (fun _ => by rw [d.2]))
+    (Finpartition.fiberPartsEquivAlong d.1.1.vertexGraph.connectedComponentMk Sum.inl d.1.2).trans
+      (Equiv.subtypeEquivRight (fun _ => by
+        rw [show Finpartition.fibers (d.1.1.vertexGraph.connectedComponentMk ∘ Sum.inl) = π from d.2]))
   let zOf (d : P) := e fun i => reindex d
     (d.1.1.vertexGraph.connectedComponentMk (.inr ⟨i, Finset.mem_univ i⟩)).toPart
   let layout (z : Σ size : π.parts → ℕ, FamilySlotShuffleTo size N)
@@ -575,7 +575,7 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
     have project (v : ↥S) :
         (reindex d (d.1.1.vertexGraph.connectedComponentMk (.inr v)).toPart).val =
           (d.1.1.vertexGraph.componentPartition.part (.inr v)).toLeft :=
-      componentPartsEquivAlong_inl d.1.1.vertexGraph d.1.2
+      Finpartition.fiberPartsEquivAlong_inl d.1.1.vertexGraph.connectedComponentMk d.1.2
         (d.1.1.vertexGraph.connectedComponentMk (.inr v)).toPart
     exact ⟨fun h => ⟨d.2, fun v => (project v).symm.trans (congrArg Subtype.val (h v.1))⟩,
       fun h i => Subtype.ext ((project ⟨i, Finset.mem_univ i⟩).trans (h.2 _))⟩

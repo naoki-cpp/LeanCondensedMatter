@@ -1,3 +1,5 @@
+import Mathlib.Data.Finset.Sum
+import Mathlib.Data.Fintype.Sum
 import Mathlib.Order.Partition.Finpartition
 
 set_option linter.style.header false
@@ -42,6 +44,92 @@ theorem eq_of_part_eq_on {α : Type*} [DecidableEq α] {s : Finset α}
   exact Finpartition.ext (Finset.coe_injective <|
     (image π).symm.trans ((Set.EqOn.image_eq (fun {x} hx => h x hx)).trans (image σ)))
 
+section Fibers
+
+variable {ι α β : Type*} [Fintype ι] [DecidableEq ι] (f : ι → α)
+
+/-- Two maps induce the same partition exactly when they identify the same pairs. -/
+theorem fibers_eq_iff (g : ι → β) :
+    fibers f = fibers g ↔ ∀ a b, f a = f b ↔ g a = g b := by
+  constructor
+  · intro h a b
+    rw [← mem_fibers_part f, h, mem_fibers_part]
+  · intro h
+    exact eq_of_part_eq_on _ _ fun a _ => Finset.ext fun b =>
+      (mem_fibers_part f a b).trans ((h a b).trans (mem_fibers_part g a b).symm)
+
+theorem subsingleton_range_iff_fibers_eq_top :
+    (Set.range f).Subsingleton ↔ fibers f = ⊤ := by
+  have htop (a : ι) :
+      (⊤ : Finpartition (Finset.univ : Finset ι)).part a = Finset.univ :=
+    Finset.mem_singleton.mp (Finpartition.parts_top_subset _
+      (Finpartition.part_mem _ |>.2 (Finset.mem_univ a)))
+  constructor
+  · intro h
+    refine Finpartition.eq_of_part_eq_on _ _ fun a _ => ?_
+    rw [htop, Finset.eq_univ_iff_forall]
+    exact fun b => (mem_fibers_part f a b).2 (h ⟨a, rfl⟩ ⟨b, rfl⟩)
+  · rintro h _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
+    rw [← mem_fibers_part f, h, htop]
+    exact Finset.mem_univ _
+
+theorem subsingleton_range_iff_fibers_parts_card_eq_one [Nonempty ι] :
+    (Set.range f).Subsingleton ↔ (fibers f).parts.card = 1 := by
+  rw [subsingleton_range_iff_fibers_eq_top,
+    (fibers f).parts_card_eq_one_iff_parts_eq_singleton,
+    Finpartition.ext_iff,
+    (Finpartition.parts_nonempty _ Finset.univ_nonempty.ne_empty).subset_singleton_iff.mp
+      (Finpartition.parts_top_subset _)]
+
+variable [Fintype α] [DecidableEq α]
+
+/-- If the composite is surjective, taking preimages along the first map
+identifies the two families of fibers. The first map need not be injective. -/
+noncomputable def fiberPartsEquivAlong (q : α → β) (f : ι → α)
+    (h : Function.Surjective (q ∘ f)) :
+    (fibers q).parts ≃ (fibers (q ∘ f)).parts := by
+  classical
+  let pre (B : Finset α) := Finset.univ.filter fun i => f i ∈ B
+  have hit (B : (fibers q).parts) : ∃ i, f i ∈ B.val := by
+    obtain ⟨v, -, hv⟩ := (fibers q).part_surjOn B.2
+    obtain ⟨i, hi⟩ := h (q v)
+    exact ⟨i, hv ▸ (mem_fibers_part q v (f i)).2 hi.symm⟩
+  have part (i : ι) : pre ((fibers q).part (f i)) = (fibers (q ∘ f)).part i := by
+    ext j
+    simp [pre, mem_fibers_part]
+  refine Equiv.ofBijective (fun B => ⟨pre B.1, ?_⟩) ⟨?_, ?_⟩
+  · obtain ⟨i, hi⟩ := hit B
+    rw [← ((fibers q).part_eq_iff_mem B.2).2 hi, part]
+    exact Finpartition.part_mem _ |>.2 (Finset.mem_univ i)
+  · intro B C he
+    obtain ⟨i, hi⟩ := hit B
+    refine Subtype.ext ((fibers q).eq_of_mem_parts B.2 C.2 hi ?_)
+    have hpre : pre B.1 = pre C.1 := congrArg Subtype.val he
+    simpa [pre] using (show i ∈ pre C.1 by rw [← hpre]; simp [pre, hi])
+  · intro P
+    obtain ⟨i, -, hi⟩ := (fibers (q ∘ f)).part_surjOn P.2
+    exact ⟨⟨_, (fibers q).part_mem.2 (Finset.mem_univ (f i))⟩, Subtype.ext ((part i).trans hi)⟩
+
+@[simp]
+theorem mem_fiberPartsEquivAlong (q : α → β) (f : ι → α)
+    (h : Function.Surjective (q ∘ f))
+    (B : (fibers q).parts) (i : ι) :
+    i ∈ (fiberPartsEquivAlong q f h B).val ↔ f i ∈ B.val := by
+  change i ∈ (Finset.univ.filter fun j => f j ∈ B.val) ↔ _
+  simp
+
+/-- Pullback along the left injection selects the left summand of each block. -/
+@[simp]
+theorem fiberPartsEquivAlong_inl {E I : Type*} [Fintype E] [Fintype I]
+    [DecidableEq E] [DecidableEq I] (q : E ⊕ I → β)
+    (h : Function.Surjective (q ∘ Sum.inl))
+    (B : (fibers q).parts) :
+    (fiberPartsEquivAlong q Sum.inl h B).val = B.val.toLeft := by
+  ext i
+  rw [mem_fiberPartsEquivAlong, Finset.mem_toLeft]
+
+end Fibers
+
 /-- Partition-indexed families agree as dependent pairs when their partitions
 and values at every common part agree. -/
 theorem partFamily_sigma_eq_of_eq {α : Type*} [DecidableEq α] {s : Finset α}
@@ -74,8 +162,7 @@ noncomputable def reindexUnivEquiv
       exact (e i).2
     · intro x hx
       obtain ⟨i, hi⟩ := e.surjective ⟨x, hx⟩
-      have hxi : emb i = x := congrArg Subtype.val hi
-      subst x
+      rw [← show emb i = x from congrArg Subtype.val hi]
       obtain ⟨A, ⟨hA, hiA⟩, hu⟩ := π.existsUnique_mem (Finset.mem_univ i)
       refine ⟨part A, ⟨Finset.mem_map.mpr ⟨A, hA, rfl⟩, Finset.mem_map.mpr ⟨i, hiA, rfl⟩⟩, ?_⟩
       rintro B ⟨hB, hxB⟩
@@ -106,14 +193,14 @@ noncomputable def reindexUnivEquiv
       unfold backward
       rw [mem_fibers_part, σ.mem_part_iff_part_eq_part (hmem j) (hmem i), eq_comm]
     ext y
+    simp only [Finset.mem_map, hb]
     constructor
-    · intro hy
-      obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hy
-      exact (hb j).mp hj
+    · rintro ⟨j, hj, rfl⟩
+      exact hj
     · intro hy
       obtain ⟨j, hj⟩ := e.surjective ⟨y, σ.le (σ.part_mem.mpr (hmem i)) hy⟩
       have hjy : emb j = y := congrArg Subtype.val hj
-      exact Finset.mem_map.mpr ⟨j, (hb j).mpr (hjy.symm ▸ hy), hjy⟩
+      exact ⟨j, hjy.symm ▸ hy, hjy⟩
 
 /-- A bijection of supports transports partitions without an ambient embedding. -/
 noncomputable def reindexSupportEquiv {s : Finset α} {t : Finset β} (e : ↥s ≃ ↥t) :

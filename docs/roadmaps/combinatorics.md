@@ -135,8 +135,8 @@ In `Math/Combinatorics/`, `FiniteSetDecomposition` handles fibers and complement
 `FintypeProduct` counting and cancellation, and `Order/` increasing enumerations.
 `Shuffle/` owns shuffle signs and partition order, `Order/PermutationSign`
 fiberwise signs and `FiniteSumModEq` the modular sums for pairing crossings.
-`SetPartition/GraphComponents` builds component partitions from Mathlib's
-`SimpleGraph.reachableSetoid` and `Finpartition.ofSetoid`.
+`SetPartition/GraphComponents` uses `Finpartition.fibers` on Mathlib's quotient map
+`SimpleGraph.connectedComponentMk`, composed with the marking for external partitions.
 
 Keep power series in `Math/RingTheory/PowerSeries`, shared imaginary-time order
 and diagram semantics in `SecondQuantization.Common`, and statistics-specific
