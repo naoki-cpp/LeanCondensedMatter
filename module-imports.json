@@ -2365,6 +2365,20 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Models.Comparison.RashbaDirac",
+      "sourceFile": "LeanCondensedMatter/Models/Comparison/RashbaDirac.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.MassiveDirac.Model.Basic",
+        "LeanCondensedMatter.Models.MassiveDirac.Model.Spectral",
+        "LeanCondensedMatter.Models.RashbaExchange.Model",
+        "LeanCondensedMatter.Models.RashbaExchange.Model.Interband",
+        "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
+        "LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature",
+        "LeanCondensedMatter.QuantumTheory.TwoBand"
+      ],
+      "externalImportCount": 1
+    },
+    {
       "name": "LeanCondensedMatter.Models.Heisenberg.QuadraticMagnon.TransverseReplacement",
       "sourceFile": "LeanCondensedMatter/Models/Heisenberg/QuadraticMagnon/TransverseReplacement.lean",
       "imports": [
@@ -3168,22 +3182,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Circular",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/Circular.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.PolarDisk",
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
-        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex",
-        "LeanCondensedMatter.Models.RashbaExchange.Model",
-        "LeanCondensedMatter.Models.RashbaExchange.Operator",
-        "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
-        "LeanCondensedMatter.Transport.Keldysh",
-        "LeanCondensedMatter.Transport.Keldysh.Disk"
-      ],
-      "externalImportCount": 5
-    },
-    {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/Conductivity.lean",
       "imports": [
@@ -3197,59 +3195,6 @@
         "LeanCondensedMatter.Transport.Streda.TraceKernel"
       ],
       "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Dilution",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/Dilution.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.PolarDisk",
-        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Circular",
-        "LeanCondensedMatter.Transport.Core.ConductivityScaling",
-        "LeanCondensedMatter.Transport.Core.ConductivityTensor",
-        "LeanCondensedMatter.Transport.Disorder.TMatrix",
-        "LeanCondensedMatter.Transport.Keldysh.Disk"
-      ],
-      "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/Skew.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
-        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.TMatrix",
-        "LeanCondensedMatter.Transport.Disorder.TMatrix"
-      ],
-      "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.TMatrix",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/TMatrix.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.PolarDisk",
-        "LeanCondensedMatter.Models.MassiveDirac.Model.Onoda",
-        "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
-        "LeanCondensedMatter.Models.RashbaExchange.Model",
-        "LeanCondensedMatter.Models.RashbaExchange.Operator",
-        "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
-        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.TMatrix",
-        "LeanCondensedMatter.Transport.Keldysh",
-        "LeanCondensedMatter.Transport.Resolvent.Basic"
-      ],
-      "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/Vertex.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.PolarDisk",
-        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew",
-        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Keldysh",
-        "LeanCondensedMatter.Transport.Keldysh.Disk"
-      ],
-      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteBornLadder",
@@ -3370,21 +3315,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Model.Onoda",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Model/Onoda.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Model.Basic",
-        "LeanCondensedMatter.Models.MassiveDirac.Model.Spectral",
-        "LeanCondensedMatter.Models.RashbaExchange.Model",
-        "LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion",
-        "LeanCondensedMatter.Models.RashbaExchange.Model.Interband",
-        "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
-        "LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature",
-        "LeanCondensedMatter.QuantumTheory.TwoBand"
-      ],
-      "externalImportCount": 2
-    },
-    {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Model/Operator.lean",
       "imports": [
@@ -3437,7 +3367,6 @@
         "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Kinematics",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Occupation",
-        "LeanCondensedMatter.Models.MassiveDirac.Model.Onoda",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
         "LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Spectral"
@@ -3829,12 +3758,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder",
-        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Circular",
         "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity",
-        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Dilution",
-        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew",
-        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.TMatrix",
-        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex",
         "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteBornLadder",
         "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall",
         "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridResponse",
@@ -4201,6 +4125,80 @@
       "externalImportCount": 6
     },
     {
+      "name": "LeanCondensedMatter.Models.RashbaExchange.Keldysh.Circular",
+      "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Keldysh/Circular.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.PolarDisk",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
+        "LeanCondensedMatter.Models.RashbaExchange.Keldysh.Vertex",
+        "LeanCondensedMatter.Models.RashbaExchange.Model",
+        "LeanCondensedMatter.Models.RashbaExchange.Operator",
+        "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
+        "LeanCondensedMatter.Transport.Keldysh",
+        "LeanCondensedMatter.Transport.Keldysh.Disk"
+      ],
+      "externalImportCount": 6
+    },
+    {
+      "name": "LeanCondensedMatter.Models.RashbaExchange.Keldysh.Dilution",
+      "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Keldysh/Dilution.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.PolarDisk",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Models.RashbaExchange.Keldysh.Circular",
+        "LeanCondensedMatter.Transport.Core.ConductivityScaling",
+        "LeanCondensedMatter.Transport.Core.ConductivityTensor",
+        "LeanCondensedMatter.Transport.Disorder.TMatrix",
+        "LeanCondensedMatter.Transport.Keldysh.Disk"
+      ],
+      "externalImportCount": 5
+    },
+    {
+      "name": "LeanCondensedMatter.Models.RashbaExchange.Keldysh.Skew",
+      "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Keldysh/Skew.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
+        "LeanCondensedMatter.Models.RashbaExchange.Keldysh.TMatrix",
+        "LeanCondensedMatter.Transport.Disorder.TMatrix"
+      ],
+      "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.Models.RashbaExchange.Keldysh.TMatrix",
+      "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Keldysh/TMatrix.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.PolarDisk",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
+        "LeanCondensedMatter.Models.RashbaExchange.Model",
+        "LeanCondensedMatter.Models.RashbaExchange.Operator",
+        "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
+        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
+        "LeanCondensedMatter.Transport.Disorder.TMatrix",
+        "LeanCondensedMatter.Transport.Keldysh",
+        "LeanCondensedMatter.Transport.Resolvent.Basic"
+      ],
+      "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.Models.RashbaExchange.Keldysh.Vertex",
+      "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Keldysh/Vertex.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.PolarDisk",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
+        "LeanCondensedMatter.Models.RashbaExchange.Keldysh.Skew",
+        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
+        "LeanCondensedMatter.Transport.Keldysh",
+        "LeanCondensedMatter.Transport.Keldysh.Disk"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Model/Dispersion.lean",
       "imports": [
@@ -4229,6 +4227,15 @@
         "LeanCondensedMatter.Transport.Resolvent.Spectral"
       ],
       "externalImportCount": 1
+    },
+    {
+      "name": "LeanCondensedMatter.Models.RashbaExchange.Model.Resonance",
+      "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Model/Resonance.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.RashbaExchange.Model",
+        "LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion"
+      ],
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
@@ -4384,10 +4391,16 @@
         "LeanCondensedMatter.Models.RashbaExchange.EdgeSpinDensity",
         "LeanCondensedMatter.Models.RashbaExchange.ForceReciprocity",
         "LeanCondensedMatter.Models.RashbaExchange.IsotropicFermiShell",
+        "LeanCondensedMatter.Models.RashbaExchange.Keldysh.Circular",
+        "LeanCondensedMatter.Models.RashbaExchange.Keldysh.Dilution",
+        "LeanCondensedMatter.Models.RashbaExchange.Keldysh.Skew",
+        "LeanCondensedMatter.Models.RashbaExchange.Keldysh.TMatrix",
+        "LeanCondensedMatter.Models.RashbaExchange.Keldysh.Vertex",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Interband",
         "LeanCondensedMatter.Models.RashbaExchange.Model.OperatorSpectral",
+        "LeanCondensedMatter.Models.RashbaExchange.Model.Resonance",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
         "LeanCondensedMatter.Models.RashbaExchange.Operator",
         "LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping",
@@ -4450,6 +4463,7 @@
       "name": "LeanCondensedMatter.Models",
       "sourceFile": "LeanCondensedMatter/Models.lean",
       "imports": [
+        "LeanCondensedMatter.Models.Comparison.RashbaDirac",
         "LeanCondensedMatter.Models.Heisenberg.QuadraticMagnon.TransverseReplacement",
         "LeanCondensedMatter.Models.Heisenberg.QuadraticMagnonFourier",
         "LeanCondensedMatter.Models.Heisenberg.SpinWaveSpectrum",
