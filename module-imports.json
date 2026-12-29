@@ -796,6 +796,12 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.PolarDisk",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/PolarDisk.lean",
+      "imports": [],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticLog",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/PowerSeries/AnalyticLog.lean",
       "imports": [
@@ -936,6 +942,7 @@
         "LeanCondensedMatter.Math.Analysis.Lorentzian",
         "LeanCondensedMatter.Math.Analysis.ODE",
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex",
+        "LeanCondensedMatter.Math.Analysis.PolarDisk",
         "LeanCondensedMatter.Math.Analysis.PowerSeries",
         "LeanCondensedMatter.Math.Analysis.SpecialFunctions"
       ],
@@ -3164,12 +3171,14 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Circular",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/Circular.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.PolarDisk",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.Models.RashbaExchange.Operator",
-        "LeanCondensedMatter.Models.RashbaExchange.TMatrix"
+        "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
+        "LeanCondensedMatter.Transport.Keldysh"
       ],
       "externalImportCount": 5
     },
@@ -3177,13 +3186,14 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/Conductivity.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.PolarDisk",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadder",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent",
-        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.LinearField",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge",
         "LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
+        "LeanCondensedMatter.Transport.Keldysh",
         "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
@@ -3196,23 +3206,13 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Dilution",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/Dilution.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.PolarDisk",
         "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Circular",
         "LeanCondensedMatter.Transport.Core.ConductivityScaling",
         "LeanCondensedMatter.Transport.Core.ConductivityTensor",
         "LeanCondensedMatter.Transport.Disorder.TMatrix"
       ],
       "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.LinearField",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/LinearField.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-        "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
-        "LeanCondensedMatter.Transport.Resolvent.Basic",
-        "LeanCondensedMatter.Transport.Streda.RetardedAdvanced"
-      ],
-      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew",
@@ -3228,7 +3228,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.TMatrix",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/TMatrix.lean",
       "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.LinearField",
+        "LeanCondensedMatter.Math.Analysis.PolarDisk",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Onoda",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
@@ -3236,6 +3236,7 @@
         "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Disorder.TMatrix",
+        "LeanCondensedMatter.Transport.Keldysh",
         "LeanCondensedMatter.Transport.Resolvent.Basic"
       ],
       "externalImportCount": 2
@@ -3244,10 +3245,12 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/Vertex.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.PolarDisk",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity",
         "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew",
-        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
+        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
+        "LeanCondensedMatter.Transport.Keldysh"
       ],
       "externalImportCount": 3
     },
@@ -5298,15 +5301,17 @@
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal",
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.HeisenbergDerivation",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Data"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/Eigenbasis/FrequencyDomain.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Integrability",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.TimeDomain",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Transition"
       ],
@@ -5348,6 +5353,7 @@
       "imports": [
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Data",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable"
       ],
@@ -5361,7 +5367,7 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
@@ -5405,7 +5411,9 @@
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Transition",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/Transition.lean",
-      "imports": [],
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral"
+      ],
       "externalImportCount": 3
     },
     {
@@ -8025,6 +8033,19 @@
       "externalImportCount": 4
     },
     {
+      "name": "LeanCondensedMatter.Transport.Keldysh",
+      "sourceFile": "LeanCondensedMatter/Transport/Keldysh.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature",
+        "LeanCondensedMatter.Transport.Resolvent.Basic",
+        "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
+        "LeanCondensedMatter.Transport.Streda.TraceKernel",
+        "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
+      ],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime",
       "sourceFile": "LeanCondensedMatter/Transport/KuboSymmetry/FiniteTime.lean",
       "imports": [
@@ -8289,6 +8310,7 @@
         "LeanCondensedMatter.Transport.Disorder",
         "LeanCondensedMatter.Transport.FiniteConductivityTable",
         "LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis",
+        "LeanCondensedMatter.Transport.Keldysh",
         "LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime",
         "LeanCondensedMatter.Transport.LehmannResolvent",
         "LeanCondensedMatter.Transport.OnsagerCasimir",
