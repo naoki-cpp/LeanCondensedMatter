@@ -112,6 +112,7 @@ theorem sum_blockContaining_card {R : Type*} [AddCommMonoid R]
       ∑ k ∈ Finset.range s.card,
         Nat.choose (s.card - 1) k • f (k + 1) := by
   classical
+  have _hpos := Finset.card_pos.mpr ⟨a, ha⟩
   have hnot {T : Finset α} (hT : T ∈ (s.erase a).powerset) : a ∉ T :=
     fun haT => Finset.notMem_erase a s (Finset.mem_powerset.mp hT haT)
   rw [← Finset.sum_subtype (p := fun B => B ∈ Set.Icc ({a} : Finset α) s)
@@ -137,10 +138,16 @@ theorem sum_blockContaining_card_mul
       ∑ j ∈ Finset.range s.card,
         (Nat.choose (s.card - 1) j : R) *
           f (j + 1) * g (s.card - (j + 1)) := by
-  simp_rw [show ∀ B : Set.Icc ({a} : Finset α) s, (s \ B.1).card = s.card - B.1.card from
-    fun B => Finset.card_sdiff_of_subset B.2.2]
-  simpa only [nsmul_eq_mul, mul_assoc] using
-    sum_blockContaining_card s a ha (fun j => f j * g (s.card - j))
+  have _hpos := Finset.card_pos.mpr ⟨a, ha⟩
+  let w (j : ℕ) := if j ≤ s.card then f j * g (s.card - j) else 0
+  trans ∑ B : Set.Icc ({a} : Finset α) s, w B.1.card
+  · refine Finset.sum_congr rfl fun B _ => ?_
+    have h := Finset.card_le_card B.2.2
+    rw [Finset.card_sdiff_of_subset B.2.2, w, if_pos h]
+  rw [sum_blockContaining_card s a ha w]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  have h : j + 1 ≤ s.card := Finset.mem_range.mp hj
+  rw [w, if_pos h, nsmul_eq_mul, mul_assoc]
 
 private theorem partitionProduct_partsCardSuccEquiv_symm
     (m : Finset α → R) {s : Finset α} {a : α} (ha : a ∈ s) (k : ℕ)

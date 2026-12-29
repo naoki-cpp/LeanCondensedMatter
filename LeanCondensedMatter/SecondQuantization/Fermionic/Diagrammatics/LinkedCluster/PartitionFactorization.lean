@@ -164,7 +164,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
     (∑ τ : Combinatorics.FamilySlotShuffleTo size n,
       Finpartition.koszulSign ℂ π *
         ∑ F : ComponentAssembly.ConnectedBlockFamily (r := r) (ExternalLabel := Common.LadderLabel Mode)
-          (InternalLabel := NumberConservingVertexLabel Mode r) π τ,
+          (InternalLabel := NumberConservingVertexLabel Mode r) π heven τ,
         ∏ B : π.parts,
           if (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
             ∑ order, WickDiagram.orderedDysonAmplitude
@@ -383,7 +383,7 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
   let sizes := (Finset.univ : Finset π.parts).piAntidiag n
   let family {s : π.parts → ℕ} (τ : Combinatorics.FamilySlotShuffleTo s n) :=
     ComponentAssembly.ConnectedBlockFamily (r := r) (ExternalLabel := Common.LadderLabel Mode)
-          (InternalLabel := NumberConservingVertexLabel Mode r) π τ
+          (InternalLabel := NumberConservingVertexLabel Mode r) π heven τ
   let Y := Σ s : ↥sizes, Σ τ : Combinatorics.FamilySlotShuffleTo s.1 n, family τ
   let f : (Σ z : (Σ s : π.parts → ℕ, Combinatorics.FamilySlotShuffleTo s n),
       family z.2) ≃ Y :=

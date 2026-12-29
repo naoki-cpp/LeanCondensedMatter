@@ -89,9 +89,9 @@ theorem momentFromCumulant_eq_of_card_recurrence
       ih _ (Finset.sdiff_ssubset B.2.2 ⟨a, Finset.singleton_subset_iff.mp B.2.1⟩)
     simp_rw [hsmall]
     rw [sum_blockContaining_card_mul ha f g]
+    have hpos := Finset.card_pos.mpr ⟨a, ha⟩
     let n := s.card - 1
     have hcard : s.card = n + 1 := by
-      have := Finset.card_pos.mpr ⟨a, ha⟩
       dsimp [n]
       omega
     rw [hcard]

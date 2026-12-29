@@ -81,6 +81,7 @@ theorem externalSector_card_even :
 /-- The local external-sector parameter: half the number of one-legged external insertions
 carried by one connected component. -/
 noncomputable abbrev externalPairCount : ℕ :=
+  have _heven := d.externalSector_card_even B
   B.1.toLeft.card / 2
 
 /-- The canonical order-preserving shuffle of component-local external insertions into the
@@ -466,6 +467,7 @@ diagram has no disconnected vacuum component. -/
 abbrev ComponentAssembly.ConnectedBlockFamily
     {ExternalLabel InternalLabel : Type*} :=
   ∀ B : π.parts,
+    have _heven := heven B
     {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
         ((B : Finset (Fin (2 * E))).card / 2) N
         ((Finset.univ : Finset (Fin N)) ∩ σ.blockSlotSet B) //
@@ -476,7 +478,7 @@ physical vacuum-free diagrams with that full vertex partition. -/
 private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
     {ExternalLabel InternalLabel : Type*} :
     ComponentAssembly.ConnectedBlockFamily (r := r) (ExternalLabel := ExternalLabel)
-          (InternalLabel := InternalLabel) π σ ≃
+          (InternalLabel := InternalLabel) π heven σ ≃
       {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N
           (Finset.univ : Finset (Fin N)) //
         d.vertexGraph.componentPartition =
@@ -553,7 +555,7 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
       d.1.vertexGraph.componentPartitionAlong Sum.inl = π} ≃
       Σ data : (Σ size : π.parts → ℕ, FamilySlotShuffleTo size N),
         ComponentAssembly.ConnectedBlockFamily (r := r) (ExternalLabel := ExternalLabel)
-          (InternalLabel := InternalLabel) π data.2 := by
+          (InternalLabel := InternalLabel) π heven data.2 := by
   classical
   let S : Finset (Fin N) := Finset.univ
   let V := {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S //

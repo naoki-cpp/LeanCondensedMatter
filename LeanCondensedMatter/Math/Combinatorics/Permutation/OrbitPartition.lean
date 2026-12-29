@@ -200,6 +200,8 @@ private theorem cycleType_sub_swap_mul_le (σ : Perm α) (a b : α) :
     (Equiv.swap a b * σ).cycleType.sum - (Equiv.swap a b * σ).cycleType.card ≤
       σ.cycleType.sum - σ.cycleType.card + 1 := by
   classical
+  have _hσ := cycleType_card_le_sum σ
+  have _hτ := cycleType_card_le_sum (Equiv.swap a b * σ)
   let τ : Perm α := Equiv.swap a b * σ
   let P := orbitFinpartition σ
   let Q := orbitFinpartition τ
@@ -233,6 +235,7 @@ private theorem cycleType_sub_swap_mul_le (σ : Perm α) (a b : α) :
   have hinj : (P.parts.erase (P.part b)).card ≤ Q.parts.card :=
     (Finset.card_le_card_of_surjOn label hsurj).trans
       (Finset.card_le_card_of_injOn Q.part hR.1 hR.2.1)
+  have _hp : 1 ≤ P.parts.card := Finset.card_pos.mpr ⟨P.part b, P.part_mem.mpr (by simp)⟩
   rw [Finset.card_erase_of_mem (P.part_mem.mpr (by simp))] at hinj
   have hP := P.card_parts_le_card
   have hQ := Q.card_parts_le_card
@@ -245,6 +248,7 @@ private theorem cycleType_sub_swap_mul_le (σ : Perm α) (a b : α) :
 /-- Reflection length in a finite symmetric group is the total cycle excess. -/
 theorem transposition_wordLength_eq_cycleType_sub (σ : Perm α) :
     (transpositionGenerators α).wordLength σ = σ.cycleType.sum - σ.cycleType.card := by
+  have _hc := cycleType_card_le_sum σ
   apply le_antisymm (wordLength_le_cycleType_sub σ)
   obtain ⟨l, hl, he⟩ := (transpositionGenerators α).exists_isGeodesic σ
   subst σ
@@ -270,8 +274,10 @@ theorem transposition_wordLength_eq_sum_orbitFinpartition (σ : Perm α) :
 See Petersen and Tenner, *The depth of a permutation*, https://arxiv.org/abs/1202.4765. -/
 theorem transposition_wordLength_eq_card_sub_card_orbitFinpartition (σ : Perm α) :
     (transpositionGenerators α).wordLength σ =
-      Fintype.card α - (orbitFinpartition σ).parts.card :=
-  (transposition_wordLength_eq_cycleType_sub σ).trans
+      Fintype.card α - (orbitFinpartition σ).parts.card := by
+  have _ho := orbit_card_le σ
+  have _hc := cycleType_card_le_sum σ
+  exact (transposition_wordLength_eq_cycleType_sub σ).trans
     (cycleType_sub_eq_card_sub_card_orbitFinpartition σ)
 
 /-- The parity of the reflection length agrees with the cycle-type sign exponent. -/

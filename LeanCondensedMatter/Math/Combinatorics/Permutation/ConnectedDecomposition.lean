@@ -89,6 +89,12 @@ private theorem part_eq_iff_cycle (σ : Perm ↥S) (x y : ↥S) :
 private theorem length_orbitOn (σ : Perm ↥S) :
     (transpositionGenerators ↥S).wordLength σ = S.card - (orbitOn σ).parts.card := by
   classical
+  have _ho := (orbitOn σ).card_parts_le_card
+  have _hu := (orbitFinpartition σ).card_parts_le_card
+  have _hc := _hu
+  rw [Finset.card_univ] at _hc
+  have _hs := _hc
+  rw [Fintype.card_coe] at _hs
   rw [transposition_wordLength_eq_card_sub_card_orbitFinpartition, Fintype.card_coe]
   have h := Fintype.card_congr
     (Finpartition.reindexUnivPartsEquiv S (Equiv.refl ↥S) (orbitFinpartition σ))
@@ -209,7 +215,9 @@ There is no cycle on empty support. -/
 noncomputable def singleCycleContribution {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) (S : Finset α) : R :=
   (permutationConnectedDecomposition α).connectedSum
-    (fun {T} σ => ζ ^ (T.card - 1) * ∏ i : T, K i (σ.1 i)) S
+    (fun {T} (σ : SingleOrbitPerm T) =>
+      have _h : 1 ≤ T.card := Finset.one_le_card.mpr σ.2.2
+      ζ ^ (T.card - 1) * ∏ i : T, K i (σ.1 i)) S
 
 /-- There is no single cycle on the empty support. -/
 @[simp] theorem singleCycleContribution_empty {R : Type*} [CommSemiring R]
@@ -238,7 +246,9 @@ theorem permutationSum_eq_momentFromCumulant {R : Type*} [CommSemiring R]
   refine @ConnectedDecomposition.sum_eq_momentFromCumulant _ _ _ _
     (permutationConnectedDecomposition α) S (inferInstance : Fintype (Perm ↥S))
     (fun (σ : Perm ↥S) => ζ ^ (transpositionGenerators ↥S).wordLength σ * ∏ i : S, K i (σ i))
-    (fun {T} (σ : SingleOrbitPerm T) => ζ ^ (T.card - 1) * ∏ i : T, K i (σ.1 i)) ?_
+    (fun {T} (σ : SingleOrbitPerm T) =>
+      have _h : 1 ≤ T.card := Finset.one_le_card.mpr σ.2.2
+      ζ ^ (T.card - 1) * ∏ i : T, K i (σ.1 i)) ?_
   intro σ
   change Perm ↥S at σ
   change ζ ^ (transpositionGenerators ↥S).wordLength σ * (∏ i : S, K i (σ i)) =
@@ -322,6 +332,10 @@ theorem permutationSum_univ_eq_sum_perm {R : Type*} [CommSemiring R]
       ← (orbitFinpartition σ).mem_part_iff_part_eq_part (mem_univ y) (mem_univ x),
       mem_part_orbitFinpartition_iff]
     exact ⟨SameCycle.symm, SameCycle.symm⟩
+  have _ho := (orbitOn (e.permCongr σ)).card_parts_le_card
+  have _hu := (orbitFinpartition σ).card_parts_le_card
+  have _hc := _hu
+  rw [Finset.card_univ] at _hc
   rw [length_orbitOn, hp, Finset.card_univ, transposition_wordLength_eq_card_sub_card_orbitFinpartition]
   apply congrArg (_ * ·)
   refine Fintype.prod_equiv e _ _ ?_

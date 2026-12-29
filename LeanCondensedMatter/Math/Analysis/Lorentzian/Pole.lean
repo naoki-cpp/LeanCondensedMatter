@@ -61,6 +61,7 @@ theorem tendsto_integral_spectralKernel_mul_rclike
     exact congrArg ((spectralKernel x η : 𝕜) * ·) (heq hx ⟨hη.1.le, hη.2.le⟩)
   · intro δ hδ ε hε
     filter_upwards [Ioo_mem_nhdsGT (mul_pos hε (sq_pos_of_pos hδ))] with η hη
+    have _hη : 0 < η := hη.1
     intro x _ hx
     rw [Real.dist_eq, sub_zero] at hx
     have hxsq : δ ^ 2 ≤ x ^ 2 := by simpa only [sq_abs] using (sq_le_sq₀ hδ.le (abs_nonneg x)).2 hx

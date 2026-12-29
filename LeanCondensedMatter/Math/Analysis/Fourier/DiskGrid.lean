@@ -29,7 +29,7 @@ def cutoffMomentumGrid (R : ℝ) (n : ℕ) : Set (Fin 2 → ℝ) :=
 
 /-- Centered Cartesian coordinates of a torus momentum label, in units of the
 mesh spacing `1/n`. At the Nyquist tie the positive representative is used. -/
-def centeredMomentum (n : ℕ) {N : ℕ} (k : ZMod N × ZMod N) : Fin 2 → ℝ :=
+def centeredMomentum (n : ℕ) (_hn : 0 < n) {N : ℕ} (k : ZMod N × ZMod N) : Fin 2 → ℝ :=
   ![(k.1.valMinAbs : ℝ) / n, (k.2.valMinAbs : ℝ) / n]
 
 private theorem mem_integer_span (p : Fin 2 → ℝ) :
@@ -46,8 +46,8 @@ private theorem abs_coord_le_of_mem_disk {p : Fin 2 → ℝ} {R : ℝ} (hp : p �
   · exact (Complex.abs_re_le_norm z).trans hz'
   · exact (Complex.abs_im_le_norm z).trans hz'
 
-private theorem centered_mem_grid {N : ℕ} (n : ℕ) (R : ℝ) (k : ZMod N × ZMod N)
-    (hk : centeredMomentum n k ∈ momentumDisk R) : centeredMomentum n k ∈ cutoffMomentumGrid R n := by
+private theorem centered_mem_grid {N : ℕ} (n : ℕ) (hn : 0 < n) (R : ℝ) (k : ZMod N × ZMod N)
+    (hk : centeredMomentum n hn k ∈ momentumDisk R) : centeredMomentum n hn k ∈ cutoffMomentumGrid R n := by
   refine ⟨hk, ?_⟩
   have h : ![(k.1.valMinAbs : ℝ), (k.2.valMinAbs : ℝ)] ∈
       Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 2))) := by
@@ -60,7 +60,7 @@ private theorem centered_mem_grid {N : ℕ} (n : ℕ) (R : ℝ) (k : ZMod N × Z
   fin_cases j <;> exact (div_eq_inv_mul _ _).symm
 
 private theorem centered_injective {N : ℕ} {n : ℕ} (hn : 0 < n) :
-    Function.Injective (centeredMomentum n : ZMod N × ZMod N → Fin 2 → ℝ) := by
+    Function.Injective (centeredMomentum n hn : ZMod N × ZMod N → Fin 2 → ℝ) := by
   have hcoord : Function.Injective (fun k : ZMod N => (k.valMinAbs : ℝ) / n) := by
     intro k l h
     apply ZMod.injective_valMinAbs
@@ -70,7 +70,7 @@ private theorem centered_injective {N : ℕ} {n : ℕ} (hn : 0 < n) :
 
 private theorem exists_centered_of_mem_grid {N n : ℕ} [NeZero N] (hn : 0 < n) {R : ℝ}
     (hNyquist : 2 * R * (n : ℝ) < (N : ℝ)) {p : Fin 2 → ℝ}
-    (hp : p ∈ cutoffMomentumGrid R n) : ∃ k : ZMod N × ZMod N, centeredMomentum n k = p := by
+    (hp : p ∈ cutoffMomentumGrid R n) : ∃ k : ZMod N × ZMod N, centeredMomentum n hn k = p := by
   obtain ⟨v, hv, he⟩ := hp.2
   choose q hq using (mem_integer_span v).mp hv
   have coord (j : Fin 2) : (q j : ℝ) / n = p j := by
@@ -96,10 +96,10 @@ private theorem exists_centered_of_mem_grid {N n : ℕ} [NeZero N] (hn : 0 < n) 
 excludes the edge ambiguity, including for even side length. -/
 def centeredCutoffEquiv (N n : ℕ) [NeZero N] (hn : 0 < n) (R : ℝ)
     (hNyquist : 2 * R * (n : ℝ) < (N : ℝ)) :
-    {k : ZMod N × ZMod N // centeredMomentum n k ∈ momentumDisk R} ≃ cutoffMomentumGrid R n := by
-  let g (k : {k : ZMod N × ZMod N // centeredMomentum n k ∈ momentumDisk R}) :
+    {k : ZMod N × ZMod N // centeredMomentum n hn k ∈ momentumDisk R} ≃ cutoffMomentumGrid R n := by
+  let g (k : {k : ZMod N × ZMod N // centeredMomentum n hn k ∈ momentumDisk R}) :
       cutoffMomentumGrid R n :=
-    ⟨centeredMomentum n k.val, centered_mem_grid n R k.val k.property⟩
+    ⟨centeredMomentum n hn k.val, centered_mem_grid n hn R k.val k.property⟩
   refine Equiv.ofBijective g ⟨?_, ?_⟩
   · intro k l e
     apply Subtype.ext
@@ -145,7 +145,8 @@ theorem tendsto_cutoffMomentumGrid_integral (R : ℝ) (f : (Fin 2 → ℝ) → �
   have h := (Complex.continuous_ofReal.continuousAt.tendsto.comp hr).add
     ((Complex.continuous_ofReal.continuousAt.tendsto.comp hi).mul_const Complex.I)
   rw [← setIntegral_re_add_im (hf.continuousOn.integrableOn_compact hs)]
-  refine h.congr' (.of_forall fun n => ?_)
+  apply h.congr'
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
   letI := (finite_cutoffMomentumGrid R n).fintype
   have hsum := (hasSum_fintype (fun k : cutoffMomentumGrid R n => f k)).summable
   change ((↑((∑' k : cutoffMomentumGrid R n, (f k).re) / (n : ℝ) ^ Fintype.card (Fin 2)) : ℂ) +
@@ -230,8 +231,8 @@ theorem tendsto_cutoffMomentumGrid_scaledPolarIntegral (c R : ℝ) (hc : 0 < c) 
   have hcancel : (c : ℂ)^2 * ((c : ℂ)⁻¹ * ((c : ℂ)⁻¹ * (∫ p in (0 : ℝ)..R, F p))) =
       ∫ p in (0 : ℝ)..R, F p := by field_simp [Complex.ofReal_ne_zero.mpr hc.ne']
   rw [hcancel] at h
-  convert h using 1
-  funext n
+  apply h.congr'
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
   simp only [div_eq_mul_inv]
   ring
 
@@ -250,14 +251,17 @@ theorem tendsto_cutoffMomentumGrid_integral_of_tendsto {X : Type*} [TopologicalS
   let d n := ‖G.curry (x n) - G.curry x₀‖
   have hd : Tendsto d atTop (𝓝 0) := by
     simpa [d] using ((G.curry.continuous.continuousAt.tendsto.comp hx).sub_const (G.curry x₀)).norm
-  let mass (n : ℕ) : ℂ := (∑' _ : cutoffMomentumGrid R n, (1 : ℂ)) / (n : ℂ) ^ 2
   have hm := (tendsto_cutoffMomentumGrid_integral R (fun _ => (1 : ℂ)) continuous_const).norm
-  let s (p : X) (n : ℕ) := (∑' k : cutoffMomentumGrid R n, F (p, k)) / (n : ℂ) ^ 2
-  have hdiff : Tendsto (fun n => s (x n) n - s x₀ n) atTop (𝓝 0) := by
+  have hdiff : Tendsto (fun n : ℕ =>
+      (∑' k : cutoffMomentumGrid R n, F (x n, k)) / (n : ℂ) ^ 2 -
+      (∑' k : cutoffMomentumGrid R n, F (x₀, k)) / (n : ℂ) ^ 2) atTop (𝓝 0) := by
     apply tendsto_zero_iff_norm_tendsto_zero.mpr
-    refine squeeze_zero' (.of_forall fun _ => norm_nonneg _) ?_
-      (show Tendsto (fun n => ‖mass n‖ * d n) atTop (𝓝 0) from by simpa only [mass, mul_zero] using hm.mul hd)
-    refine Filter.Eventually.of_forall fun n => ?_
+    refine squeeze_zero' ?_ ?_
+      (show Tendsto (fun n : ℕ => ‖(∑' _ : cutoffMomentumGrid R n, (1 : ℂ)) / (n : ℂ) ^ 2‖ * d n)
+        atTop (𝓝 0) from by simpa only [mul_zero] using hm.mul hd)
+    · filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+      exact norm_nonneg _
+    filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
     letI := (finite_cutoffMomentumGrid R n).fintype
     have hle : ‖∑ k : cutoffMomentumGrid R n, (F (x n, k) - F (x₀, k))‖ ≤
         (Fintype.card (cutoffMomentumGrid R n) : ℝ) * d n := by
@@ -268,11 +272,11 @@ theorem tendsto_cutoffMomentumGrid_integral_of_tendsto {X : Type*} [TopologicalS
           intro k _
           exact (G.curry (x n) - G.curry x₀).norm_coe_le_norm ⟨k, k.property.1⟩
         _ = _ := by simp
-    simp only [s, mass, tsum_fintype, ← sub_div, ← Finset.sum_sub_distrib, norm_div, norm_pow,
+    simp only [tsum_fintype, ← sub_div, ← Finset.sum_sub_distrib, norm_div, norm_pow,
       Complex.norm_natCast, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
     rw [div_mul_eq_mul_div]
     exact div_le_div_of_nonneg_right hle (by positivity)
-  simpa [s] using hdiff.add
+  simpa using hdiff.add
     (tendsto_cutoffMomentumGrid_integral R (fun k => F (x₀, k)) (hF.comp (continuous_const.prodMk continuous_id)))
 
 end DiskGrid

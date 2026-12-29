@@ -56,6 +56,8 @@ private theorem integral_doublePole (s radius η : ℝ) (hs : s ^ 2 = 1) (hη : 
   have hderiv (x : ℝ) : HasDerivAt (fun y => -(η : ℂ) * r y) (doublePole s x η) x := by
     have hd : HasDerivAt (fun y : ℝ => (y : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I) 1 x := by
       simpa using Complex.ofRealCLM.hasDerivAt.add_const (((s * η : ℝ) : ℂ) * Complex.I)
+    have _hn : (x : ℂ) + (s : ℂ) * η * Complex.I ≠ 0 := by
+      simpa only [Complex.ofReal_mul] using doublePole_den_ne_zero s x η hs hη
     have hi := (hd.inv (doublePole_den_ne_zero s x η hs hη)).const_mul (-(η : ℂ))
     convert hi using 1
     simp [doublePole, inv_pow, div_eq_mul_inv]

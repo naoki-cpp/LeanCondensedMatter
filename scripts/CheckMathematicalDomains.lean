@@ -327,6 +327,9 @@ private theorem addPoleNe {d z : ℂ} (h : d ^ 2 - z ^ 2 ≠ 0) : z + d ≠ 0 :=
   apply h
   rw [eq_neg_of_add_eq_zero_left he, neg_sq, sub_self]
 
+private theorem cardBound {α : Type*} {s : Finset α} (h : s ≠ ∅) : 1 ≤ s.card :=
+  Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr h)
+
 private theorem indexBound {n : ℕ} (i : Fin n) : 0 < n := Nat.zero_lt_of_lt i.isLt
 
 -- Apply nonzero rules to the actual expression. Each unresolved premise is
@@ -431,7 +434,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       else if x.isAppOf `HAdd.hAdd then #[``addPoleNe]
       else #[]
     else if !integral then #[] else
-    #[`decide, `Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_lt_succ, `Nat.le_of_eq, ``indexBound]
+    #[`decide, `Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_lt_succ, `Nat.le_of_eq, ``indexBound, ``cardBound, `Finset.card_le_univ, `Finset.card_inter_le_right, `Finset.card_inter_le_left]
   let extra := if target.isAppOfArity `LE.le 4 && ty.isConstOf `Real &&
       (numeral? target.appArg!).isSome then #[`positivity]
     else if fuel != 8 then #[] else if integral then #[`omega]
@@ -560,8 +563,24 @@ private theorem widthTail {ι : Type*} {l : Filter ι} {w : ι → ℝ}
     Filter.Eventually (fun i => w i ≠ 0) l :=
   hw.eventually posTail
 
+private theorem divergingTail {ι : Type*} {l : Filter ι} {w : ι → ℝ}
+    (hw : Filter.Tendsto w l Filter.atTop) :
+    Filter.Eventually (fun i => w i ≠ 0) l :=
+  hw.eventually realTail
+
+private theorem halfPlaneNe {b : Bool} {x : ℝ}
+    (h : if b then 0 < x else x < 0) : x ≠ 0 := by
+  cases b
+  · exact (show x < 0 from h).ne
+  · exact (show 0 < x from h).ne'
+
 private def underFilter (fn src : Expr) : MetaM Expr := do
-  let .lam n ty body bi := fn.consumeMData | return fn
+  let mut f := fn.consumeMData
+  if f.isAppOfArity `Function.comp 5 then
+    let a := f.getAppArgs
+    f ← withLocalDeclD `i a[0]! fun i => do
+      mkLambdaFVars #[i] (mkApp a[3]! (mkApp a[4]! i).headBeta).headBeta
+  let .lam n ty body bi := f | return fn
   if (body.find? needsBound).isNone then return fn
   let mut body := body
   for thm in #[``natTail, ``realTail, ``negTail, ``posTail, ``realPunctured, ``complexPunctured,
@@ -575,12 +594,24 @@ private def underFilter (fn src : Expr) : MetaM Expr := do
   -- Pull back nonvanishing along a width tending to zero from above on the same filter.
   for hyp in ← getLocalHyps do
     let t ← inferType hyp
-    unless t.isAppOfArity `Filter.Tendsto 5 && t.getAppArgs[2]!.isFVar do continue
+    -- An eventual premise only certifies values on its own filter.
+    if t.isAppOfArity `Filter.Eventually 3 then
+      unless ← withReducibleAndInstances <| isDefEq src t.appArg! do continue
+      unless ← withReducibleAndInstances <| isDefEq ty t.getAppArgs[0]! do continue
+      let h := (mkApp t.appFn!.appArg! (.bvar 0)).headBeta
+      if boundResult h || h.isAppOf `ite || h.isAppOf `IsUnit || h.isForall then
+        body := .lam `hEventually h (body.liftLooseBVars 0 1) .default
+      continue
+    unless t.isAppOfArity `Filter.Tendsto 5 do continue
     unless ← withReducibleAndInstances <| isDefEq src t.getAppArgs[3]! do continue
     unless ← withReducibleAndInstances <| isDefEq ty t.getAppArgs[0]! do continue
+    unless t.getAppArgs[1]!.isConstOf `Real do continue
     let pos ← inferType (mkConst ``posTail)
-    unless ← withReducibleAndInstances <| isDefEq t.appArg! pos.appArg! do continue
-    let pf ← mkAppM ``widthTail #[hyp]
+    let top ← inferType (mkConst ``realTail)
+    let rule ← if ← withReducibleAndInstances <| isDefEq t.appArg! pos.appArg! then pure ``widthTail
+      else if ← withReducibleAndInstances <| isDefEq t.appArg! top.appArg! then pure ``divergingTail
+      else continue
+    let pf ← mkAppM rule #[hyp]
     let p := (← inferType pf).appFn!.appArg!
     let h := (mkApp p (.bvar 0)).headBeta
     body := .lam `hWidth h (body.liftLooseBVars 0 1) .default
@@ -654,6 +685,9 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   if op == `Finset.smul_sum && e.getAppNumArgs == 8 then
     let a := e.getAppArgs
     return some (a.set! 6 (← onRange a[7]! a[6]!))
+  if op == `Filter.IsBoundedUnder && e.getAppNumArgs == 5 then
+    let a := e.getAppArgs
+    return some (a.set! 4 (← underFilter a[4]! a[3]!))
   if op == `Filter.map && e.getAppNumArgs == 4 then
     let a := e.getAppArgs
     return some (a.set! 2 (← underFilter a[2]! a[3]!))
@@ -684,14 +718,14 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   -- In a limit combinator, pair each function with its own Tendsto premise.
   unless #[`Filter.Tendsto.comp, `Filter.Tendsto.const_mul, `Filter.Tendsto.mul,
       `Filter.Tendsto.add, `Filter.Tendsto.sub, `Filter.Tendsto.neg, `Filter.Tendsto.div,
-      `Filter.Tendsto.norm, `Filter.Tendsto.isBoundedUnder_le].contains op do return none
+      `Filter.Tendsto.norm, `Filter.Tendsto.mul_const, `Filter.Tendsto.neg_mul_atTop, `Filter.Tendsto.isBoundedUnder_le].contains op do return none
   let mut a := e.getAppArgs
   for h in e.getAppArgs do
     let t ← inferType h
     if t.isAppOfArity `Filter.Tendsto 5 then
       let args := t.getAppArgs
       for i in [:a.size] do
-        if a[i]!.isLambda && (← withReducibleAndInstances <| isDefEq a[i]! args[2]!) then
+        if (a[i]!.isLambda || a[i]!.isAppOf `Function.comp) && (← withReducibleAndInstances <| isDefEq a[i]! args[2]!) then
           a := a.set! i (← underFilter a[i]! args[3]!)
   return some a
 
@@ -710,6 +744,10 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Bool × 
     if let some msg ← visit seen lemmas ty then return some msg
     withLocalDecl n bi ty fun x => do
       let body := body.instantiate1 x
+      if ty.isAppOfArity `ite 5 then
+        let pf? ← try pure (some (← mkAppM ``halfPlaneNe #[x])) catch _ => pure none
+        if let some pf := pf? then
+          return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit seen lemmas body
       if ty.isAppOfArity `Subtype 2 then
         let pf ← mkAppM ``Subtype.property #[x]
         let prop := (← inferType pf).headBeta
@@ -919,6 +957,18 @@ private theorem sumRewrite (n : ℕ) :
 private theorem sumRewriteBad (n : ℕ) :
     (∑ i ∈ Finset.range (n + 2), (n - i)) = ∑ i ∈ Finset.range (n + 2), (n - i) :=
   Finset.sum_congr rfl fun _ _ => rfl
+private def divergent {ι : Type} (l : Filter ι) (f : ι → ℝ)
+    (_h : Filter.Tendsto f l Filter.atTop) : Prop :=
+  Filter.Tendsto (fun i => 1 / f i) l (nhds 0)
+private def wrongDivergent {ι : Type} (l k : Filter ι) (f : ι → ℝ)
+    (_h : Filter.Tendsto f k Filter.atTop) : Prop :=
+  Filter.Tendsto (fun i => 1 / f i) l (nhds 0)
+private def eventualRatio {ι : Type} (l : Filter ι) (f : ι → ℝ)
+    (_h : Filter.Eventually (fun i => f i ≠ 0) l) : Prop :=
+  Filter.Tendsto (fun i => 1 / f i) l (nhds 0)
+private def wrongEventual {ι : Type} (l : Filter ι) (f g : ι → ℝ)
+    (_h : Filter.Eventually (fun i => f i ≠ 0) l) : Prop :=
+  Filter.Tendsto (fun i => 1 / g i) l (nhds 0)
 private def partialQuotient (a b : Nat) (_h : b ≠ 0) := a / b
 private theorem proofZeroDiv (n : Nat) : ∃ _ : Nat, True := ⟨n / 0, True.intro⟩
 private theorem proofUnderflow : ∃ _ : Nat, True := ⟨(0 : Nat) - 1, True.intro⟩
@@ -940,6 +990,7 @@ run_cmd do
     unless (d.value.find? literalViolation).isSome == expected do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
+      (``divergent, true), (``wrongDivergent, false), (``eventualRatio, true), (``wrongEventual, false),
       (``gapRatio, true), (``weightedGapRatio, true), (``unguardedGap, false), (``familyNorm, true), (``wrongFamily, false),
       (``sharedDenominator, true), (``separateBranches, false),
       (``puncturedPoint, true), (``wrongPuncture, false),

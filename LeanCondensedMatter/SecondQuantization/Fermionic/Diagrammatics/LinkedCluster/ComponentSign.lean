@@ -69,6 +69,7 @@ theorem componentExternalOrderSign_eq_supportedParts
   have hVac : B.1.toLeft = ∅ :=
     Finset.eq_empty_iff_forall_notMem.mpr fun e he =>
       hB ((d.vertexGraph.mem_markedComponentParts Sum.inl B).2 ⟨e, Finset.mem_toLeft.mp he⟩)
+  have _heven := d.externalSector_card_even B
   simp [Combinatorics.VertexDiagram.EvenBlocks.externalPairCount, hVac]
 
 /-- A diagram with all external insertions in one connected component has no

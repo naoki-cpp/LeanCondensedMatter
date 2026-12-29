@@ -28,6 +28,9 @@ proving that the result has cardinality `n`. -/
 theorem card_deletedPositions (n : ℕ) (j : Fin (n + 2))
     (hzero : j ≠ (0 : Fin (n + 2))) :
     (deletedPositions n j).card = n := by
+  have _h₁ : 1 ≤ (Finset.univ : Finset (Fin (n + 2))).card := by simp
+  have _h₂ : 1 ≤ (Finset.univ.erase (0 : Fin (n + 2))).card :=
+    Finset.card_pos.mpr ⟨j, Finset.mem_erase.mpr ⟨hzero, Finset.mem_univ _⟩⟩
   simp [deletedPositions, hzero]
 
 /-- Increasing bijection from `Fin (n)` onto the remaining positions. -/
@@ -89,7 +92,8 @@ theorem eraseIdx_ofFn_eq_ofFn_succAbove {α : Type*} {m : ℕ}
     (C : Fin (m + 1) → α) (j : Fin (m + 1)) :
     (List.ofFn C).eraseIdx (j : ℕ) = List.ofFn (fun i : Fin m => C (j.succAbove i)) := by
   apply List.ext_getElem
-  · simp [List.length_eraseIdx, j.isLt]
+  · have _hlen : 1 ≤ (List.ofFn C).length := by simp
+    simp only [List.length_eraseIdx, List.length_ofFn, j.isLt, if_true, Nat.add_sub_cancel]
   · intro i hi hj
     simp only [List.getElem_eraseIdx, List.getElem_ofFn, Fin.succAbove, Fin.lt_def, Fin.val_castSucc]
     split <;> rfl
