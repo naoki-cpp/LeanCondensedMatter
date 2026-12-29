@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Transport.FiniteConductivityTable
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.TimeDomain
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
@@ -151,31 +150,27 @@ theorem hasSum_displacement_staticLehmann
         (eigenbasisTransitionData system data D B mn.1).weight) -
         (eigenbasisDensityOperator system data).expectation channel.observableVariation) := by
   intro channel
-  have hs := Summable.of_norm (summable_norm_eigenbasisTransitionWeight system data D B)
-  have hc : (eigenbasisDensityOperator system data).expectation channel.observableVariation =
-      ∑' mn, (eigenbasisTransitionData system data D B mn).weight := by
-    simpa [-eigenbasisDensityOperator_expectation_apply, channel, ResponseChannel.ofDisplacement,
-      ConservationLaw.heisenbergScale, neg_lie, lie_skew D B, smul_eq_mul,
-      commutatorSusceptibility, heisenbergEvolution_zero,
-      eigenbasisTimeDomainSeries, eigenbasisTimeDomainTerm, LehmannTransitionData.timeTerm] using
-      commutatorSusceptibility_eigenbasis_eq_timeDomainSeries system data D B 0
-  rw [hc, tsum_subtype _ (fun mn => (eigenbasisTransitionData system data D B mn).weight)]
-  refine ((hs.indicator _).hasSum.sub hs.hasSum).congr_fun ?_
+  have hs : HasSum (fun mn => (eigenbasisTransitionData system data D B mn).weight)
+      ((eigenbasisDensityOperator system data).expectation channel.observableVariation) := by
+    simpa only [channel, ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul,
+      ConservationLaw.heisenbergDerivation_apply, LieRing.of_associative_ring_bracket,
+      neg_mul, mul_neg, neg_sub_neg, map_smul, smul_eq_mul] using
+      hasSum_eigenbasisTransitionWeight system data D B
+  rw [tsum_subtype _ (fun mn => (eigenbasisTransitionData system data D B mn).weight)]
+  refine ((hs.summable.indicator _).hasSum.sub hs).congr_fun ?_
   intro mn
   simp only [Set.indicator_apply, Set.mem_ofPred_eq, eigenbasisTransitionData,
     orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _ system.hbar_pos.ne',
     Complex.ofReal_zero, mul_zero, add_zero, orderedLehmannTransitionData_weight]
   by_cases he : data.energy mn.1 = data.energy mn.2
   · simp only [ite_eq_left he, sub_self]
-  have h := (system.hamiltonian.2.isSymmetric (data.basis mn.1) (D (data.basis mn.2))).symm
-  simp only [ContinuousLinearMap.coe_coe] at h
+  have hgap := Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr he)
   simp only [ite_eq_right he, zero_sub, channel, ResponseChannel.ofDisplacement,
     ConservationLaw.heisenbergDerivation_apply, ConservationLaw.heisenbergScale,
-    LieRing.of_associative_ring_bracket, smul_apply, sub_apply, mul_apply_eq_comp,
-    inner_smul_right, inner_sub_right, h, data.hamiltonian_apply_basis, map_smul,
-    inner_smul_left, Complex.conj_ofReal, orderedLehmannTransitionWeight]
-  rw [Complex.simplePoleFinitePart_eq_div _ _ (Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr he)),
-    div_eq_iff (Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr he))]
+    LieRing.of_associative_ring_bracket, smul_apply, inner_smul_right,
+    EnergyEigenbasisLehmannData.hamiltonianCommutator_matrixEntry system data D,
+    orderedLehmannTransitionWeight]
+  rw [Complex.simplePoleFinitePart_eq_div _ _ hgap, div_eq_iff hgap]
   push_cast
   ring
 

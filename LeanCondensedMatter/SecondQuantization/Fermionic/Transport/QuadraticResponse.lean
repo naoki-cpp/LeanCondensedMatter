@@ -1,7 +1,9 @@
-import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws
 import LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate
+import LeanCondensedMatter.QuantumTheory.Dynamics.Unitary
+import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator
@@ -109,40 +111,36 @@ theorem commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody
       ρ.expectation (finiteSecondQuantization A) (finiteSecondQuantization B) t s =
       ∑ p : Mode × Mode, (finiteLehmannTableTransitionData one.hbar
         (oneBodyLehmannTable ε n A B) p).timeTerm (t - s) := by
-  let C := heisenbergEvolution (freePropagatorGroup one) t A
-  let D := heisenbergEvolution (freePropagatorGroup one) s B
-  let c (X : OneBody →L[ℂ] OneBody) (i j : Mode) := inner ℂ (basis i) (X (basis j))
-  let f (i : Mode) := (n i : ℂ)
+  have _hbar := one.hbar_pos.ne'
+  let C := heisenbergEvolution (freePropagatorGroup one) (t - s) A
+  let c (X : OneBody →L[ℂ] OneBody) : Matrix Mode Mode ℂ :=
+    fun i j => inner ℂ (basis i) (X (basis j))
+  have hdiag (X : OneBody →L[ℂ] OneBody) (i : Mode) :
+      inner ℂ (basis i) (heisenbergEvolution (freePropagatorGroup one) s X (basis i)) =
+        inner ℂ (basis i) (X (basis i)) := by
+    rw [inner_heisenbergEvolution_of_eigenvectors one _ _ _ _ (heigen i) (heigen i)]
+    simp
   rw [commutatorSusceptibility, hhbar,
     ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar A t,
     ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar B s,
-    ← finiteSecondQuantization_lie (b := basis),
+    ← finiteSecondQuantization_lie (b := basis), lie_heisenbergEvolution_eq_relativeTime,
     hmean, LieRing.of_associative_ring_bracket]
-  change (Complex.I / (one.hbar : ℂ)) * (∑ i, c (C * D - D * C) i i * f i) = _
-  simp only [c, sub_apply, inner_sub_right, OrthonormalBasis.inner_clm_mul_eq_sum,
-    sub_mul, Finset.sum_sub_distrib, Finset.sum_mul]
-  rw [Finset.sum_comm (f := fun i j => c D i j * c C j i * f i),
-    ← Finset.sum_sub_distrib, Finset.mul_sum, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← Finset.sum_sub_distrib, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  have lag : Complex.exp (Complex.I * ((((ε i - ε j) * (t - s)) / one.hbar : ℝ) : ℂ)) =
-      Complex.exp (Complex.I * ((((ε i - ε j) * t) / one.hbar : ℝ) : ℂ)) *
-      Complex.exp (Complex.I * ((((ε j - ε i) * s) / one.hbar : ℝ) : ℂ)) := by
-    rw [← Complex.exp_add]
-    congr 1
-    push_cast
-    ring
+  have h := Matrix.sum_weight_sub_mul_eq_sum_diagonal_reverseCommutator
+    (fun i => -(n i : ℂ)) (c C) (c B)
+  simp only [c, Matrix.mul_apply, neg_sub_neg, ← Complex.ofReal_sub, neg_mul, ← mul_neg,
+    neg_sub] at h
+  simp only [hdiag, sub_apply, inner_sub_right, OrthonormalBasis.inner_clm_mul_eq_sum,
+    mul_comm _ (n _ : ℂ)]
+  rw [← h, Finset.mul_sum]
+  refine Finset.sum_congr rfl ?_
+  rintro ⟨i, j⟩ _
   simp only [finiteLehmannTableTransitionData, oneBodyLehmannTable,
     LehmannTransitionData.timeTerm, orderedLehmannTransitionData_weight,
     orderedLehmannTransitionData_energyGap, orderedLehmannTransitionWeight,
-    orderedLehmannEnergyGap, c, C, D, f, lag,
+    orderedLehmannEnergyGap, C,
     inner_heisenbergEvolution_of_eigenvectors one (basis j) (basis i) (ε j) (ε i)
-      (heigen j) (heigen i) A t,
-    inner_heisenbergEvolution_of_eigenvectors one (basis i) (basis j) (ε i) (ε j)
-      (heigen i) (heigen j) B s]
-  push_cast
-  ring
+      (heigen j) (heigen i) A (t - s)]
+  ac_rfl
 
 /-- At fixed positive switching rate the full-Fock response channel, including
 its explicit one-body observable variation, reduces to the ordinary finite
