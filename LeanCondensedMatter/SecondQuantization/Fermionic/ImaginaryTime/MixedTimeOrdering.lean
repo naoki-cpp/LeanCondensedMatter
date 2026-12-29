@@ -70,9 +70,15 @@ theorem sourceVertexProduct_eq_shiftedDispersion {E n k : ℕ}
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → NumberConservingVertexLabel Mode k) (σ : Fin n → ℝ) :
     sourceVertexProduct ε externalLabel externalTime q σ =
-      insertionChemicalPotentialFactor μ externalLabel externalTime •
+      Common.insertionChemicalPotentialFactor μ externalLabel externalTime •
         sourceVertexProduct
           (fun k => ε k - μ) externalLabel externalTime q σ := by
+  let D : Mode → ℝ := fun _ => μ
+  have splitEnergy (x : Occupation Mode) :
+      fermionEnergy ε x = fermionEnergy (fun i => ε i - μ) x + fermionEnergy D x := by
+    simp only [fermionEnergy, Common.occupationEnergy, D, mul_sub,
+      Finset.sum_sub_distrib, sub_add_cancel]
+  let α := Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy D))
   let a : (Fin (2 * E) ⊕ Fin n) → ℂ
     | .inl e => Common.ladderChemicalPotentialFactor μ (externalTime e) (externalLabel e)
     | .inr _ => 1
@@ -82,23 +88,22 @@ theorem sourceVertexProduct_eq_shiftedDispersion {E n k : ℕ}
           (fun k => ε k - μ) externalLabel externalTime q σ e := by
     cases e with
     | inl e =>
-        exact evolvedLadderOperator_eq_shiftedDispersion ε μ
-          (externalTime e) (externalLabel e)
+        exact Common.heisenbergEvolve_of_split _ _ _ (externalTime e) _ _ splitEnergy
+          (Common.heisenbergEvolve_ladderOperator (α (externalTime e)) D create annihilate
+            (externalTime e) (externalLabel e) (imaginaryTimeEvolve_create D (externalTime e))
+            (imaginaryTimeEvolve_annihilate D (externalTime e)))
     | inr v =>
-        change Common.interactionPicture (fermionEnergy ε) (Common.ladderProduct create annihilate (List.ofFn (q v).localLeg))
-          (σ v) = (1 : ℂ) • Common.interactionPicture
-            (fermionEnergy (fun k => ε k - μ)) (Common.ladderProduct create annihilate (List.ofFn (q v).localLeg)) (σ v)
-        rw [one_smul]
-        exact Common.interactionPicture_numberConservingVertex_sub_chemicalPotential
-          (fun η => Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy η)) (σ v))
-          create annihilate ε μ (σ v) (q v)
-          (fun η => imaginaryTimeEvolve_create η (σ v))
-          (fun η => imaginaryTimeEvolve_annihilate η (σ v))
+        have h := Common.heisenbergEvolve_ladderProduct (α (σ v)) D create annihilate
+          NumberConservingVertexLabel.localLeg (q v) (σ v)
+          (imaginaryTimeEvolve_create D (σ v)) (imaginaryTimeEvolve_annihilate D (σ v))
+        simp only [Common.vertexTimeFactor, D, NumberConservingVertexLabel.totalEnergyShift_const,
+          Complex.ofReal_zero, mul_zero, Complex.exp_zero] at h
+        exact Common.heisenbergEvolve_of_split _ _ _ (σ v) _ 1 splitEnergy h
   have hscalar :
       ((Combinatorics.stableEventOrder externalTime σ).map a).prod =
-        insertionChemicalPotentialFactor μ externalLabel externalTime := by
+        Common.insertionChemicalPotentialFactor μ externalLabel externalTime := by
     rw [Combinatorics.prod_stableEventOrder, Fintype.prod_sum_type]
-    simp [a, insertionChemicalPotentialFactor]
+    simp [a, Common.insertionChemicalPotentialFactor]
   unfold sourceVertexProduct
   rw [funext hevent]
   rw [List.prod_hom₂ _ (fun (c : ℂ) (T : Module.End ℂ (OccupationFock Mode)) => c • T)
@@ -132,24 +137,19 @@ theorem sourceOrderSign_twoPoint
   simp only [Fin.sum_univ_two]
   by_cases h : τ < τ' <;> simp [h, twoPointExternalOrderSign, Common.Statistics.zetaInt]
 
-/-- The external insertion factor relating physical-H evolution to evolution at the
-effective grand-canonical dispersion ε − μ. -/
-noncomputable def twoPointChemicalPotentialFactor (μ τ τ' : ℝ) : ℂ :=
-  Complex.exp ((μ : ℂ) * ((τ' : ℂ) - (τ : ℂ)))
-
 /-- The two-point chemical potential factor is exactly the product of the
 two physical external insertion factors. -/
 theorem insertionChemicalPotentialFactor_twoPoint {M : Type*}
     (μ τ τ' : ℝ) (i j : M) :
-    insertionChemicalPotentialFactor μ
+    Common.insertionChemicalPotentialFactor μ
       (Common.twoPointExternalLabels i j) (twoPointExternalTimes τ τ') =
-        twoPointChemicalPotentialFactor μ τ τ' := by
-  rw [insertionChemicalPotentialFactor, Fin.prod_univ_two,
+        Complex.exp ((μ : ℂ) * ((τ' : ℂ) - (τ : ℂ))) := by
+  rw [Common.insertionChemicalPotentialFactor, Fin.prod_univ_two,
     Common.twoPointExternalLabels_zero, Common.twoPointExternalLabels_one,
     twoPointExternalTimes_zero, twoPointExternalTimes_one]
   simp only [Common.ladderChemicalPotentialFactor, LadderLabel.energyShift,
     Complex.ofReal_neg, mul_neg]
-  rw [← Complex.exp_add, twoPointChemicalPotentialFactor]
+  rw [← Complex.exp_add]
   congr 1
   ring
 
@@ -160,7 +160,7 @@ theorem mixedTimeOrderedVertexComp_eq_shiftedDispersion
     {n k : ℕ} (ε : Mode → ℝ) (μ : ℝ) (i j : Mode) (τ τ' : ℝ)
     (q : Fin n → NumberConservingVertexLabel Mode k) (σ : Fin n → ℝ) :
     mixedTimeOrderedVertexComp ε i j τ τ' q σ =
-      twoPointChemicalPotentialFactor μ τ τ' •
+      Complex.exp ((μ : ℂ) * ((τ' : ℂ) - (τ : ℂ))) •
         mixedTimeOrderedVertexComp (fun k => ε k - μ) i j τ τ' q σ := by
   unfold mixedTimeOrderedVertexComp
   rw [sourceVertexProduct_eq_shiftedDispersion,

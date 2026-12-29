@@ -285,10 +285,10 @@ theorem grandCanonicalExternalSubsetSeries_univ
     (labels : Fin (2 * E) → Common.LadderLabel Mode)
     (times : Fin (2 * E) → ℝ) :
     grandCanonicalExternalSubsetMomentSeries ε β μ g labels times Finset.univ =
-      PowerSeries.C (insertionChemicalPotentialFactor μ labels times) *
+      PowerSeries.C (Common.insertionChemicalPotentialFactor μ labels times) *
         vacuumFreeSourceDysonSeries (fun k => ε k - μ) β g labels times ∧
     grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times Finset.univ =
-      PowerSeries.C (insertionChemicalPotentialFactor μ labels times) *
+      PowerSeries.C (Common.insertionChemicalPotentialFactor μ labels times) *
         connectedSourceDysonSeries (fun k => ε k - μ) β g labels times := by
   classical
   have h := externalSubsetSeries_eq_of_enumeration (E := E)
@@ -296,7 +296,7 @@ theorem grandCanonicalExternalSubsetSeries_univ
     (by simp) hE id strictMono_id (fun _ => Finset.mem_univ _)
   simp only [Function.comp_id] at h
   unfold grandCanonicalExternalSubsetMomentSeries grandCanonicalExternalSubsetConnectedDiagramSeries
-  rw [h.1, h.2, ← map_prod, ← insertionChemicalPotentialFactor]
+  rw [h.1, h.2, ← map_prod, ← Common.insertionChemicalPotentialFactor]
   exact ⟨rfl, rfl⟩
 
 /-- The physical-H vertex series at arbitrary μ factors into its effective-dispersion
@@ -308,7 +308,7 @@ theorem sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitio
     (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     sourceVertexDysonSeries ε β μ g externalLabel externalTime =
-      (PowerSeries.C (insertionChemicalPotentialFactor μ externalLabel externalTime) *
+      (PowerSeries.C (Common.insertionChemicalPotentialFactor μ externalLabel externalTime) *
         vacuumFreeSourceDysonSeries (fun k => ε k - μ) β g
           externalLabel externalTime) *
         PowerSeries.normalizeByConstantCoeff
@@ -336,7 +336,7 @@ theorem normalizedWeightedSourceDysonSeries_eq_vacuumFree {ι : Type*} [Fintype 
     (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : ι → Fin (2 * E) → Common.LadderLabel Mode)
     (times : Fin (2 * E) → ℝ) (w v : ι → ℂ)
-    (hweight : ∀ p, w p * insertionChemicalPotentialFactor μ (labels p) times = v p) :
+    (hweight : ∀ p, w p * Common.insertionChemicalPotentialFactor μ (labels p) times = v p) :
     normalizedWeightedSourceDysonSeries (E := E) ε β μ g labels times w =
       ∑ p, PowerSeries.C (v p) *
         vacuumFreeSourceDysonSeries (E := E) (fun k => ε k - μ) β g (labels p) times := by
@@ -358,7 +358,7 @@ theorem normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments {ι : Type*
       ∑ p, PowerSeries.C (w p) *
         grandCanonicalExternalSubsetMomentSeries ε β μ g (labels p) times Finset.univ := by
   rw [normalizedWeightedSourceDysonSeries_eq_vacuumFree (E := E) ε β μ hβ g labels times w
-    (fun p => w p * insertionChemicalPotentialFactor μ (labels p) times) (fun _ => rfl)]
+    (fun p => w p * Common.insertionChemicalPotentialFactor μ (labels p) times) (fun _ => rfl)]
   apply Finset.sum_congr rfl
   intro p _
   rw [(grandCanonicalExternalSubsetSeries_univ hE ε β μ g (labels p) times).1,
@@ -387,7 +387,7 @@ theorem grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vert
     (E := S.card / 2) ε β μ hβ g (Finset.restrictEvenOrder labels S heven)
     (Finset.restrictEvenOrder times S heven)]
   congr 2
-  unfold insertionChemicalPotentialFactor
+  unfold Common.insertionChemicalPotentialFactor
   rw [map_prod, ← Finset.prod_coe_sort S
     (fun i => PowerSeries.C (Common.ladderChemicalPotentialFactor μ (times i) (labels i)))]
   exact (Equiv.prod_comp (Finset.evenOrderIso S heven).toEquiv

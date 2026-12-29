@@ -197,9 +197,9 @@ omit [LinearOrder Mode] [Fintype Mode] in
 factor: each creation and annihilation share the same time. -/
 private theorem insertionChemicalPotentialFactor_pairedObservable
     (μ τ τ' : ℝ) (p : (Mode × Mode) × (Mode × Mode)) :
-    insertionChemicalPotentialFactor μ (pairedObservableExternalLabels p)
+    Common.insertionChemicalPotentialFactor μ (pairedObservableExternalLabels p)
       (Common.pairedExternalTimes τ τ') = 1 := by
-  simp [insertionChemicalPotentialFactor, Fin.prod_univ_four,
+  simp [Common.insertionChemicalPotentialFactor, Fin.prod_univ_four,
     pairedObservableExternalLabels, Common.pairedExternalTimes, Common.pairedExternalOwner,
     Common.twoPointExternalTimes, Common.ladderChemicalPotentialFactor, Complex.ofReal_neg, mul_neg, ← Complex.exp_add]
 
@@ -210,9 +210,9 @@ def creationAnnihilationSourceLabels (p : Mode × Mode) : Fin 2 → Common.Ladde
 omit [LinearOrder Mode] [Fintype Mode] in
 private theorem insertionChemicalPotentialFactor_creationAnnihilation
     (μ τ : ℝ) (p : Mode × Mode) :
-    insertionChemicalPotentialFactor μ (creationAnnihilationSourceLabels p)
+    Common.insertionChemicalPotentialFactor μ (creationAnnihilationSourceLabels p)
       (fun _ => τ) = 1 := by
-  simp [creationAnnihilationSourceLabels, insertionChemicalPotentialFactor,
+  simp [creationAnnihilationSourceLabels, Common.insertionChemicalPotentialFactor,
     Fin.prod_univ_two, Common.ladderChemicalPotentialFactor, Complex.ofReal_neg, mul_neg, ← Complex.exp_add]
 
 /-- The partition identifying the two adjacent pairs of elementary observable slots. -/
@@ -472,7 +472,7 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
   let Z : ℂ := QuantumTheory.eigenbasisPartitionFunction energy β
   let labels : Fin 2 → Common.LadderLabel Mode := fun e =>
     if e = 0 then .creation i else .annihilation j
-  have hphase : insertionChemicalPotentialFactor μ labels (fun _ => τ) = 1 :=
+  have hphase : Common.insertionChemicalPotentialFactor μ labels (fun _ => τ) = 1 :=
     insertionChemicalPotentialFactor_creationAnnihilation μ τ (i, j)
   change Z * sourceVertexDysonCoefficient (E := 1) ε β μ g labels (fun _ => τ) n = _
   rw [sourceVertexDysonCoefficient_eq_shiftedDispersion (E := 1) ε β μ,
