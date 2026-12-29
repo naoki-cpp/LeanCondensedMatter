@@ -110,14 +110,16 @@ private theorem norm_center {f : ℝ → ℂ} {K u : ℝ} (hK : 0 < K)
       -(f (1+u) - f (1-u)) / (2 * (u : ℂ)) -
         (f (1-u) - f 1) / (2 * ((2-u : ℝ) : ℂ)) -
         (f (1+u) - f 1) / (2 * ((2+u : ℝ) : ℂ)) := by
+    have h₁ := Complex.ofReal_ne_zero.mpr hu.ne'
+    have h₂ : (2 : ℂ) - u ≠ 0 := by exact_mod_cast hminus.ne'
+    have h₃ : (2 : ℂ) + u ≠ 0 := by exact_mod_cast hplus.ne'
+    have _hleft := mul_ne_zero h₁ h₂
+    have _hright := neg_ne_zero.mpr (mul_ne_zero h₁ h₃)
     rw [shellRemainder_eq _ (by linarith : 0 ≤ 1-u) (by linarith),
       shellRemainder_eq _ (by linarith : 0 ≤ 1+u) (by linarith),
       show 1 - ((1-u : ℝ) : ℂ)^2 = (u : ℂ) * ((2-u : ℝ) : ℂ) by push_cast; ring,
       show 1 - ((1+u : ℝ) : ℂ)^2 = -((u : ℂ) * ((2+u : ℝ) : ℂ)) by push_cast; ring]
-    have h₁ := Complex.ofReal_ne_zero.mpr hu.ne'
-    have h₂ := Complex.ofReal_ne_zero.mpr (show 2-u ≠ 0 by linarith)
-    have h₃ := Complex.ofReal_ne_zero.mpr (show 2+u ≠ 0 by linarith)
-    push_cast at h₂ h₃ ⊢
+    push_cast
     field_simp
     ring
   have hv (x : ℝ) (hx : 1 / 2 ≤ x) (hx' : x ≤ 2) : ‖f x - f 1‖ ≤ 2 * K := by
