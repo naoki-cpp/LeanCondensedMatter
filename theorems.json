@@ -170137,7 +170137,7 @@
     "dependencies": [
       "LinearMap.symmetrizedProduct_eq_mul_of_commutes",
       "QuantumTheory.Models.OrbitalTransport.TwoSite.siteProjector_commute_totalOrbital",
-      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_entries"
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.chargeProjectorZero_totalOrbital"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -170573,7 +170573,7 @@
       "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDisplacement_eq"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_entries"
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.chargeProjectorZero_totalOrbital"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -317781,6 +317781,58 @@
     "reviewFindings": []
   },
   {
+    "terminal": false,
+    "statement": "QuantumTheory.Models.OrbitalTransport.TwoSite.chargeProjectorZero *\n      (QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0 +\n        QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 1) =\n    QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0 ∧\n  (QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0 +\n        QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 1) *\n      QuantumTheory.Models.OrbitalTransport.TwoSite.chargeProjectorZero =\n    QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.chargeProjectorZero_totalOrbital",
+    "module": "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Projecting the total moment on either side retains the moment at site zero.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDisplacement_eq",
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.siteProjector_commute_totalOrbital"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_entries"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDisplacement_eq",
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.siteProjector_commute_totalOrbital"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": true,
     "statement": "∀ (i : Fin 2),\n  (EuclideanSpace.coordinateConjugation (Fin 4)).conjugateOperator\n      ↑(QuantumTheory.Models.OrbitalTransport.TwoSite.displacement✝ i) =\n    ↑(if i = 0 then 1 else -1) • ↑(QuantumTheory.Models.OrbitalTransport.TwoSite.displacement✝ i)",
     "standardAxioms": [
@@ -317961,9 +318013,8 @@
     "dependents": [
       "QuantumTheory.Models.OrbitalTransport.TwoSite.hopping_commutes_totalOrbital",
       "QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque_zero_eq",
-      "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDisplacement_eq",
       "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalParity_outgoingBondFlux",
-      "QuantumTheory.Models.OrbitalTransport.TwoSite.siteProjector_commute_totalOrbital",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.chargeProjectorZero_totalOrbital",
       "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.displacement_reverse",
       "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalParity_orbital"
     ],
@@ -317976,13 +318027,12 @@
     "compiledConsumers": [
       "QuantumTheory.Models.OrbitalTransport.TwoSite.hopping_commutes_totalOrbital",
       "QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque_zero_eq",
-      "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDisplacement_eq",
       "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalParity_outgoingBondFlux",
-      "QuantumTheory.Models.OrbitalTransport.TwoSite.siteProjector_commute_totalOrbital",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.chargeProjectorZero_totalOrbital",
       "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.displacement_reverse",
       "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalParity_orbital"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
