@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Keldysh
 import LeanCondensedMatter.Models.MassiveDirac.Keldysh.LinearField
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadder
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent
@@ -28,46 +29,11 @@ namespace QuantumTheory.Models.MassiveDirac.Keldysh
 
 noncomputable section
 
+open QuantumTheory.Transport.Keldysh
 open QuantumTheory.Transport ContinuousLinearMap MeasureTheory
 open Complex (I)
 
 local notation "Op" => (DiracHilbert →L[ℂ] DiracHilbert)
-
-/-- One spectral contribution to II. The energy derivative and field
-self-energy remain independent of the bare insertion J. -/
-def spectralTrace (X G dG J F : Op) : ℂ :=
-  I * twoGreenVertexTraceKernel X G F G +
-    (twoGreenVertexTraceKernel X G J dG - twoGreenVertexTraceKernel X dG J G) / 2
-
-/-- The occupied trace retains both field insertions for a dressed propagator. -/
-theorem trace_seaGreen (X R A dR dA J FR FA : Op) :
-    -I * finiteDimensionalOperatorTrace (X * seaGreen R A dR dA J FR FA) =
-      spectralTrace X R dR J FR - spectralTrace X A dA J FA := by
-  rw [seaGreen_eq]
-  simp only [fieldGreen, spectralTrace, twoGreenVertexTraceKernel, mul_sub,
-    mul_smul_comm, ← mul_assoc, map_sub, map_smul, smul_eq_mul]
-  ring_nf
-  simp only [Complex.I_sq]
-  ring
-
-/-- Clean sea trace with the two differentiated resolvents. Cyclicity moves
-the source vertex in the conventional Středa II kernel. -/
-theorem trace_seaGreen_clean (H X J : Op) (E η : ℝ) :
-    let R := retardedResolvent H E η
-    let A := advancedResolvent H E η
-    (-I) * finiteDimensionalOperatorTrace
-      (X * seaGreen R A (-(R ^ 2)) (-(A ^ 2)) J 0 0) =
-      regularizedStredaIITraceKernel H X J E η := by
-  intro R A
-  have hrot (G : Op) : finiteDimensionalOperatorTrace (J * G ^ 2 * X * G) =
-      finiteDimensionalOperatorTrace (X * G * J * G ^ 2) :=
-    twoGreenVertexTraceKernel_swap_pairs J (G ^ 2) X G
-  rw [trace_seaGreen]
-  change _ = (finiteDimensionalOperatorTrace ((X * R ^ 2 * J - J * R ^ 2 * X) * R) -
-    finiteDimensionalOperatorTrace ((X * A ^ 2 * J - J * A ^ 2 * X) * A)) / 2
-  simp only [spectralTrace, twoGreenVertexTraceKernel, mul_zero, zero_mul, map_zero,
-    mul_neg, neg_mul, sub_mul, map_neg, map_sub, hrot]
-  ring
 
 /-- Polar disk integration of a charge-weighted trace with ℏ/(2π) and
 one physical momentum measure. -/

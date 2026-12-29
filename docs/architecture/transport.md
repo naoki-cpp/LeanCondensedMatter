@@ -490,7 +490,20 @@ under W = n_imp v_imp². The physical momentum measure is attached once by the l
 realization; the mean-potential term remains separate. The MassiveDirac.Disorder umbrella
 imports BornDysonLoop directly.
 
-## Electric-field response on the Onoda slice
+## Electric-field response in the Keldysh formalism
+
+[Transport.Keldysh](../../LeanCondensedMatter/Transport/Keldysh.lean)
+uses Mathlib’s complex algebra operations for the field insertions and the
+inverse-propagator identity. No basis or spin dimension enters their proofs.
+The finite-dimensional trace formulas use the ordered same-side and RA kernels
+from `Transport.Streda`. In the clean II identity the derivative slots are
+filled with negative resolvent squares. A derivative interpretation requires
+a resolvent away from the spectrum. For dressed propagators these slots must
+include the self-energy derivative. The occupation split does not classify
+intrinsic and extrinsic mechanisms, as discussed by
+[Bonbien and Manchon](https://arxiv.org/abs/2005.04678).
+
+### Onoda slice
 
 `MassiveDirac.Keldysh.LinearField` uses charge-weighted field coefficients.
 The measured current carries one charge and the source carries the other.

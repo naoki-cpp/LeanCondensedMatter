@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Keldysh
 import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Vertex
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Models.RashbaExchange.TMatrix
@@ -25,6 +26,7 @@ namespace QuantumTheory.Models.MassiveDirac.Keldysh.OnodaField
 
 noncomputable section
 
+open QuantumTheory.Transport.Keldysh
 open QuantumTheory.Transport InternalSpace ContinuousLinearMap
 open Complex (I)
 

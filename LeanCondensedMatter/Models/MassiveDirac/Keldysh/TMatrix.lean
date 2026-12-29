@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Keldysh
 import LeanCondensedMatter.Models.MassiveDirac.Keldysh.LinearField
 import LeanCondensedMatter.Models.MassiveDirac.Model.Onoda
 import LeanCondensedMatter.Models.MassiveDirac.Model.Operator
@@ -25,6 +26,7 @@ namespace QuantumTheory.Models.MassiveDirac.Keldysh
 
 noncomputable section
 
+open QuantumTheory.Transport.Keldysh
 open QuantumTheory.Transport
 open QuantumTheory.Models.RashbaExchange (IsAxialTMatrixSolution selfConsistentTMatrix_iff)
 
