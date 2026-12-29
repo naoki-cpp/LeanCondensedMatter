@@ -57,23 +57,11 @@ theorem hasSum_eigen_expansion_diagonalExpectationValue
     HasSum (fun a : EigenvectorIndex hT =>
       a.1.1 * ‖(inner ℂ (eigenvectorFamily hT a) x : ℂ)‖ ^ 2)
       (diagonalExpectationValue T hTself x) := by
-  set e := eigenvectorFamily hT with he_def
-  have hs := (hasSum_eigenvectorFamily hT hTself.isSymmetric x).mapL (innerSL ℂ x)
-  rw [← he_def] at hs
-  have hs' :
-      HasSum (fun a : EigenvectorIndex hT =>
-        ((a.1.1 * ‖(inner ℂ (e a) x : ℂ)‖ ^ 2 : ℝ) : ℂ))
-        (inner ℂ x (T x)) := by
-    simpa using HasSum.congr_fun hs fun a => by
-      symm
-      have hstep : (innerSL ℂ x ((a.1.1 : ℂ) • (inner ℂ (e a) x : ℂ) • e a) : ℂ)
-          = (a.1.1 : ℂ) * (inner ℂ (e a) x * inner ℂ x (e a) : ℂ) := by
-        simp
-      rw [hstep, show (inner ℂ x (e a) : ℂ) =
-          starRingEnd ℂ (inner ℂ (e a) x) from (inner_conj_symm x (e a)).symm,
-        Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_pow]
-  rw [← coe_diagonalExpectationValue_right T hTself x] at hs'
-  exact Complex.hasSum_ofReal.mp hs'
+  apply Complex.hasSum_ofReal.mp
+  rw [coe_diagonalExpectationValue_right]
+  refine ((hasSum_eigenvectorFamily hT hTself.isSymmetric x).mapL (innerSL ℂ x)).congr_fun fun a => ?_
+  rw [innerSL_apply_apply, inner_smul_right, inner_smul_right, ← inner_conj_symm x (eigenvectorFamily hT a),
+    Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_mul]
 
 end ContinuousLinearMap
 
