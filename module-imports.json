@@ -3295,10 +3295,10 @@
         "LeanCondensedMatter.QuantumTheory.TwoBand",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.TwoModeResponse"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Model.Basic",
@@ -7285,6 +7285,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops",
+        "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderExchange",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility",
@@ -7292,9 +7293,10 @@
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.ModeTruncation",
@@ -7348,16 +7350,13 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/GrandCanonicalEntropy.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisEntropy",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator",
-        "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContraction"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
