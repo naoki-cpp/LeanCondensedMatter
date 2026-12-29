@@ -226,7 +226,9 @@ theorem tendsto_pointwiseFockHallResponse_re
     rw [← Finset.sum_ite_mem_eq occupied (fun band => cleanBandFockHallDensity band e v m px py hE)]
     refine Finset.sum_congr rfl fun band _ => ?_
     rw [← twoModeMarginal, ← Finset.sum_filter]
-    cases band <;> simp [p, modes, modeBand, ite_mul]
+    dsimp only [p]
+    rw [Finset.sum_ite_eq' _ modes (fun _ => (1 : ℝ))]
+    cases band <;> simp [modes, modeBand, ite_mul]
   rw [hvalue] at h
   exact h
 
