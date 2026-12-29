@@ -14,7 +14,7 @@ standardization of finite subsets of `Fin`, and order transport for finite-sum r
 
 /-- Half the cardinality of an even finite set, with exact divisibility supplied
 by the parity proof. -/
-abbrev Finset.halfCard {α : Type*} (S : Finset α) (h : Even S.card) : ℕ :=
+def Finset.halfCard {α : Type*} (S : Finset α) (h : Even S.card) : ℕ :=
   Nat.divExact S.card 2 (by
     obtain ⟨k, hk⟩ := h
     exact ⟨k, hk.trans (Nat.two_mul k).symm⟩)
