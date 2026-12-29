@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Keldysh
 import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew
 import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
@@ -21,6 +22,7 @@ namespace QuantumTheory.Models.MassiveDirac.Keldysh.OnodaField
 
 noncomputable section
 
+open QuantumTheory.Transport.Keldysh
 open QuantumTheory.Transport ContinuousLinearMap
 open Complex (I)
 
@@ -41,9 +43,9 @@ private theorem surface_eq (a b : ℂ) :
     D.surface j E (a • raising + b • lowering) = fun x y =>
       D.surface j E 0 x y + a • D.pair E raising x y + b • D.pair E lowering x y := by
   funext x y
-  simp only [surface, surfaceGreen, pair, mul_sub, sub_mul, mul_add, add_mul,
-    mul_zero, zero_mul, mul_smul_comm, smul_mul_assoc]
-  abel
+  unfold surface pair
+  rw [surfaceGreen_eq_zero_add]
+  simp only [mul_add, add_mul, mul_smul_comm, smul_mul_assoc, add_assoc]
 
 /-- The factor of density in the local impurity insertion is included here
 so the resonant radial integrals can have finite limits on dilution. -/
