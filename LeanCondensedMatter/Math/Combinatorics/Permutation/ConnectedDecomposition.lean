@@ -98,6 +98,7 @@ private theorem length_orbitOn (σ : Perm ↥S) :
   have h := Fintype.card_congr
     (Finpartition.reindexUnivPartsEquiv S (Equiv.refl ↥S) (orbitFinpartition σ))
   simp only [Fintype.card_coe] at h
+  change (orbitFinpartition σ).parts.card = (orbitOn σ).parts.card at h
   calc
     _ = Fintype.card ↥S - (orbitFinpartition σ).parts.card :=
       transposition_wordLength_eq_card_sub_card_orbitFinpartition σ

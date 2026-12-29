@@ -78,6 +78,7 @@ theorem tendsto_inPlaneLadderSolvedVector_y_div
   refine (hy.div hdet hD).congr' ?_
   refine ((hdet.eventually_ne hD).and hscale).mono ?_
   rintro q ⟨hd, hq⟩
+  dsimp only
   rw [inPlaneLadderSolvedVector_apply_y _ hd, div_right_comm]
   rfl
 

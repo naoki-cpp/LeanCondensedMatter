@@ -97,6 +97,7 @@ private theorem stronglyMeasurable_radialInterbandPoleIntegrand
   by_cases hb : broadening = 0
   · subst broadening
     simp [Lorentzian.spectralKernel]
+    exact stronglyMeasurable_const
   have _hd (x : ℝ) : broadening ^ 2 + x ^ 2 ≠ 0 := by positivity
   simp_rw [targetCenteredInterbandSpectatorCurrentFactor_radial_eq
     band e v m _ _ broadening (ne_of_gt (energy_pos_of_mass_ne_zero v m _ 0 hm))]
