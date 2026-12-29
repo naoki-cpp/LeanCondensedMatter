@@ -484,7 +484,7 @@ and the clean diagonal ladder factor are already included. -/
 def bornDysonOnShellFourierCurrent (v m E ℏ : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0)
     (hmetal : |m| < E) (s : Fin 2) (r : Fin 2 → ℝ) : Matrix2 :=
   let N := onShellSpinor v m E hv hmetal
-  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
+  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)
   fun i j => ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
     ∫ θ in (0 : ℝ)..(2 * Real.pi),
       onShellFourierPhase v m E ℏ hv hh hmetal r θ * (N θ * ((1 - κ)⁻¹ • InternalSpace.inPlanePauli s) * N θ) i j)
@@ -511,7 +511,7 @@ private theorem continuous_bornDysonOnShellFourierCurrent (v m E ℏ : ℝ)
   apply continuous_matrix
   intro i j
   let N := onShellSpinor v m E hv hmetal
-  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
+  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)
   let V : Matrix2 := (1 - κ)⁻¹ • InternalSpace.inPlanePauli s
   let A (r : Fin 2 → ℝ) (θ : ℝ) :=
     onShellFourierPhase v m E ℏ hv hh hmetal r θ * (N θ * V * N θ) i j

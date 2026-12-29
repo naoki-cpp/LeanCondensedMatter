@@ -33,13 +33,13 @@ open Filter
 theorem weakDisorderTargetOneMinusRung_ne_zero
     (m probeEnergy : ℝ) (hmetal : |m| < probeEnergy) :
     1 - (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-      m probeEnergy : ℂ) ≠ 0 := by
+      m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal) : ℂ) ≠ 0 := by
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hsum : 0 < probeEnergy ^ 2 + m ^ 2 := by positivity
   have hden : 0 < probeEnergy ^ 2 + 3 * m ^ 2 := by positivity
   have hreal :
       1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-          m probeEnergy ≠ 0 := by
+          m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal) ≠ 0 := by
     rw [one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
       m probeEnergy (ne_of_gt hsum)]
     exact div_ne_zero (ne_of_gt hden)
@@ -49,7 +49,7 @@ theorem weakDisorderTargetOneMinusRung_ne_zero
 private theorem weakDisorderTargetLadderDeterminant_ne_zero
     (m probeEnergy : ℝ) (hmetal : |m| < probeEnergy) :
     (1 - Matrix.planarRotationBlock ((![(continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-            m probeEnergy : ℂ), 0] : Fin 2 → ℂ))).det ≠ 0 := by
+            m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal) : ℂ), 0] : Fin 2 → ℂ))).det ≠ 0 := by
   simpa [Matrix.det_one_sub_planarRotationBlock, Matrix.cons_val_zero, Matrix.cons_val_one] using
     pow_ne_zero 2 (weakDisorderTargetOneMinusRung_ne_zero m probeEnergy hmetal)
 
@@ -94,7 +94,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
     tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
   let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-    m probeEnergy
+    m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal)
   let targetRung := (![κ, 0] : Fin 2 → ℂ)
   have hdet := weakDisorderTargetLadderDeterminant_ne_zero m probeEnergy hmetal
   have hsolved :
@@ -199,7 +199,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
     finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
       v m probeEnergy disorderStrength hbar pMax
   let κ : ℝ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-    m probeEnergy
+    m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal)
   let targetRung : Fin 2 → ℂ := (![(κ : ℂ), 0] : Fin 2 → ℂ)
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hsum : 0 < probeEnergy ^ 2 + m ^ 2 := by
@@ -253,7 +253,7 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
     let S (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonLadderSolvedVector v m E q.2 q.1 ℏ P
     let F (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor
       v m E q.2 q.1 ℏ P
-    let a := 1 - (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E : ℂ)
+    let a := 1 - (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal) : ℂ)
     let b : ℂ := ((Real.pi * fullAngleMomentumMeasurePrefactor ℏ * E * m /
       (v ^ 2 * (E ^ 2 + m ^ 2)) : ℝ) : ℂ)
     Tendsto (fun q => (S q 0 - F q) / (q.1 : ℂ) ^ 2) (l.curry l) (nhds (-b ^ 2 / a ^ 3)) ∧
@@ -317,6 +317,7 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
 
 private theorem tendsto_scaled_current_error {ι : Type*} {l : Filter ι}
     (s : Fin 2) (e v : ℝ) (S : ι → (Fin 2 → ℂ)) (F w : ι → ℂ) (k : ℂ)
+    (hw : ∀ᶠ q in l, w q ≠ 0)
     (hx : Tendsto (fun q => (S q 0 - F q) / w q) l (nhds 0))
     (hy : Tendsto (fun q => S q 1 / w q) l (nhds k)) :
     Tendsto (fun q => (w q)⁻¹ •
@@ -331,7 +332,7 @@ private theorem tendsto_scaled_current_error {ι : Type*} {l : Filter ι}
     change Tendsto (fun q => (w q)⁻¹ • ((S q 0 • J 0 + S q 1 • J 1) - F q • J 0))
       _ (nhds ((0 : ℂ) • J 0 + k • J 1))
     apply h.congr'
-    filter_upwards with q
+    filter_upwards [hw] with q hq
     rw [add_sub_right_comm, ← sub_smul, smul_add, smul_smul, smul_smul]
     simp only [div_eq_inv_mul]
   · have h := (hy.neg.smul (tendsto_const_nhds (x := J 0))).add
@@ -339,7 +340,7 @@ private theorem tendsto_scaled_current_error {ι : Type*} {l : Filter ι}
     change Tendsto (fun q => (w q)⁻¹ • ((-(S q 1) • J 0 + S q 0 • J 1) - F q • J 1))
       _ (nhds ((-k) • J 0 + (0 : ℂ) • J 1))
     apply h.congr'
-    filter_upwards with q
+    filter_upwards [hw] with q hq
     rw [add_sub_assoc, ← sub_smul, smul_add, smul_smul, smul_smul]
     simp only [div_eq_inv_mul, mul_neg]
 
@@ -355,7 +356,7 @@ theorem tendsto_bornDysonDressedSource_sub_longitudinal_div_disorder
       s e v m E q.2 q.1 ℏ P
     let F (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor
       v m E q.2 q.1 ℏ P
-    let a := 1 - (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E : ℂ)
+    let a := 1 - (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal) : ℂ)
     let b : ℂ := ((Real.pi * fullAngleMomentumMeasurePrefactor ℏ * E * m /
       (v ^ 2 * (E ^ 2 + m ^ 2)) : ℝ) : ℂ)
     Tendsto (fun q => (q.1 : ℂ)⁻¹ • (Γ q - F q • currentOperator s e v)) (l.curry l)
@@ -376,7 +377,10 @@ theorem tendsto_bornDysonDressedSource_sub_longitudinal_div_disorder
     filter_upwards [show ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 from hw self_mem_nhdsWithin] with q hq
     change (S q 0 - F q) / (q.1 : ℂ)^2 * (q.1 : ℂ) = _
     field_simp [Complex.ofReal_ne_zero.mpr hq.ne']
-  exact tendsto_scaled_current_error s e v S F (fun q => (q.1 : ℂ)) (b / a ^ 2) hx' hy
+  have hwpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 := hw self_mem_nhdsWithin
+  have _ha : a ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
+  exact tendsto_scaled_current_error s e v S F (fun q => (q.1 : ℂ)) (b / a ^ 2)
+    (hwpos.mono fun _ h => Complex.ofReal_ne_zero.mpr h.ne') hx' hy
 
 end
 

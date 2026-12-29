@@ -124,7 +124,7 @@ theorem tendsto_hallMomentumTerms
     have htargetReal :
         (-2 : ℝ) * ((-e) * v) ^ 2 * (momentumMeasurePrefactor hbar)⁻¹ *
             (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-                m probeEnergy *
+                m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal) *
               (4 * Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m *
                 (probeEnergy ^ 2 + m ^ 2) /
                 (v ^ 2 * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2))) =

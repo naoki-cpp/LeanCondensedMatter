@@ -107,14 +107,25 @@ private theorem tendsto_retarded_radial_moment
   let μ := fullAngleMomentumMeasurePrefactor hbar
   have hμ : 0 < μ := fullAngleMomentumMeasurePrefactor_pos hbar hh
   have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hv hh hP hmetal hcut
-  have hmass (q : ℝ × ℝ) : (finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P) / μ =
+  have hmass (q : ℝ × ℝ) (hq : 0 < q.1 ∧ 0 < q.2) (hd : ∀ p, D q p ≠ 0) :
+      (finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P) / μ =
       q.1 * ∫ p in (0 : ℝ)..P, p / Complex.normSq (D q p) := by
-    unfold finiteCutoffBornDysonWeightedShellMass weightedMomentumMeasurePrefactor
+    have _hn (p : ℝ) := (Complex.normSq_pos.mpr (hd p)).ne'
+    rw [finiteCutoffBornDysonWeightedShellMass, if_pos hq.2.ne', if_pos hq.1.le, if_pos hP]
+    unfold weightedMomentumMeasurePrefactor
     simp_rw [heq]
     apply (div_eq_iff hμ.ne').mpr
     dsimp [μ, fullAngleMomentumMeasurePrefactor]
     ring
-  have hM := ((hm.div_const μ).congr (fun q => hmass q)).isBoundedUnder_le
+  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
+    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
+    exact (h.prod_mk h).filter_mono curry_le_prod
+  have hne : ∀ᶠ q in l.curry l, ∀ p, D q p ≠ 0 := by
+    filter_upwards [hpos] with q hq p
+    rw [← heq]
+    exact finiteCutoffContinuumBornDysonDenominator_ne_zero .retarded v m p 0 E q.2 q.1 hbar P hq.2.ne' hq.1.le hP
+  have hM := ((hm.div_const μ).congr' ((hpos.and hne).mono fun q hq =>
+    hmass q hq.1 hq.2)).isBoundedUnder_le
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l := tendsto_fst.mono_left curry_le_prod
   have hc : ∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √q.1 := by
     simpa only [one_mul] using eventually_pole_drift_le_sqrt v m E hbar P hv hmetal hcut
@@ -308,12 +319,12 @@ theorem tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered
 
 /-- Removing the simple pole leaves a continuous quotient in the actual momentum variable.
 The integral of the momentum derivative supplies its value on the shell. -/
-private def radialShellDifference (v p₀ : ℝ) (dF : ℝ × ℝ → ℂ) (r p : ℝ) : ℂ :=
+private def radialShellDifference (v p₀ : ℝ) (_hv : v ≠ 0) (_hp₀ : 0 < p₀) (dF : ℝ × ℝ → ℂ) (r p : ℝ) : ℂ :=
   (∫ t in (0 : ℝ)..1, dF (r, p₀ + t * (p - p₀))) / ((v ^ 2 * (|p| + p₀) : ℝ) : ℂ)
 
 private theorem continuous_radialShellDifference (v p₀ : ℝ) (hv : v ≠ 0) (hp₀ : 0 < p₀)
     (dF : ℝ × ℝ → ℂ) (hdF : Continuous dF) :
-    Continuous (fun z : ℝ × ℝ => radialShellDifference v p₀ dF z.1 z.2) := by
+    Continuous (fun z : ℝ × ℝ => radialShellDifference v p₀ hv hp₀ dF z.1 z.2) := by
   have hc : Continuous (fun z : (ℝ × ℝ) × ℝ =>
       dF (z.1.1, p₀ + z.2 * (z.1.2 - p₀))) := hdF.comp (by fun_prop)
   have hn := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' (μ := volume)
@@ -327,7 +338,7 @@ private theorem radialShellDifference_eq (v a p₀ : ℝ) (hv : v ≠ 0) (hp₀ 
     (hd : ∀ r p, HasDerivAt (fun t => F (r, t)) (dF (r, p)) p)
     (r p : ℝ) (hp : 0 ≤ p) :
     F (r, p) = F (r, p₀) +
-      ((((v ^ 2 * p ^ 2 : ℝ) : ℂ)) - a) * radialShellDifference v p₀ dF r p := by
+      ((((v ^ 2 * p ^ 2 : ℝ) : ℂ)) - a) * radialShellDifference v p₀ hv hp₀ dF r p := by
   have hder (t : ℝ) : HasDerivAt (fun u => F (r, p₀ + u * (p - p₀)))
       ((p - p₀) • dF (r, p₀ + t * (p - p₀))) t := by
     have h := (hd r (p₀ + t * (p - p₀))).scomp t
@@ -347,6 +358,7 @@ private theorem radialShellDifference_eq (v a p₀ : ℝ) (hv : v ≠ 0) (hp₀ 
     rw [← ha]
     push_cast
     ring
+  have _hden := mul_ne_zero (pow_ne_zero 2 hv) (add_pos_of_nonneg_of_pos (abs_nonneg p) hp₀).ne'
   rw [radialShellDifference, abs_of_nonneg hp, hpoly, mul_assoc, mul_div_cancel₀ _ (Complex.ofReal_ne_zero.mpr hg)]
   exact (eq_add_of_sub_eq h.symm).trans (add_comm _ _)
 
@@ -381,14 +393,25 @@ private theorem retarded_radial_uniform_shell_data (v m E hbar P : ℝ) [NeZero 
   let μ := fullAngleMomentumMeasurePrefactor hbar
   have hμ : 0 < μ := fullAngleMomentumMeasurePrefactor_pos hbar hh
   have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hv hh hP hmetal hcut
-  have hmass (q : ℝ × ℝ) : (finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P) / μ =
+  have hmass (q : ℝ × ℝ) (hq : 0 < q.1 ∧ 0 < q.2) (hd : ∀ p, D q p ≠ 0) :
+      (finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P) / μ =
       q.1 * ∫ p in (0 : ℝ)..P, p / Complex.normSq (D q p) := by
-    unfold finiteCutoffBornDysonWeightedShellMass weightedMomentumMeasurePrefactor
+    have _hn (p : ℝ) := (Complex.normSq_pos.mpr (hd p)).ne'
+    rw [finiteCutoffBornDysonWeightedShellMass, if_pos hq.2.ne', if_pos hq.1.le, if_pos hP]
+    unfold weightedMomentumMeasurePrefactor
     simp_rw [heq]
     apply (div_eq_iff hμ.ne').mpr
     dsimp [μ, fullAngleMomentumMeasurePrefactor]
     ring
-  have hM := ((hm.div_const μ).congr (fun q => hmass q)).isBoundedUnder_le
+  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
+    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
+    exact (h.prod_mk h).filter_mono curry_le_prod
+  have hne : ∀ᶠ q in l.curry l, ∀ p, D q p ≠ 0 := by
+    filter_upwards [hpos] with q hq p
+    rw [← heq]
+    exact finiteCutoffContinuumBornDysonDenominator_ne_zero .retarded v m p 0 E q.2 q.1 hbar P hq.2.ne' hq.1.le hP
+  have hM := ((hm.div_const μ).congr' ((hpos.and hne).mono fun q hq =>
+    hmass q hq.1 hq.2)).isBoundedUnder_le
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l := tendsto_fst.mono_left curry_le_prod
   have hc : ∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √q.1 := by
     simpa only [one_mul] using eventually_pole_drift_le_sqrt v m E hbar P hv hmetal hcut
@@ -436,14 +459,14 @@ private theorem subtractedRadialMoment_eq_of_derivative {Q : Type*} (v P a p₀ 
     (hv : v ≠ 0) (hP : 0 ≤ P) (hp₀ : 0 < p₀) (ha : v ^ 2 * p₀ ^ 2 = a)
     (F dF : ℝ × ℝ → ℂ) (hdF : Continuous dF)
     (hdF' : ∀ r p, HasDerivAt (fun t => F (r, t)) (dF (r, p)) p) (q : Q) (r : ℝ) :
-    subtractedRadialMoment v P a z (fun r => F (r, p₀)) (radialShellDifference v p₀ dF) q r =
+    subtractedRadialMoment v P a z (fun r => F (r, p₀)) (radialShellDifference v p₀ hv hp₀ dF) q r =
       ∫ p in (0 : ℝ)..P, (p : ℂ) * (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ * F (r, p) := by
   apply intervalIntegral.integral_congr
   intro p hp
   have hp' : 0 ≤ p := (Set.uIcc_of_le hP ▸ hp).1
   have e := radialShellDifference_eq v a p₀ hv hp₀ ha F dF hdF hdF' r p hp'
   change (p : ℂ) * (F (r, p₀) + (((v ^ 2 * p ^ 2 : ℝ) : ℂ) - a) *
-    radialShellDifference v p₀ dF r p) * (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ =
+    radialShellDifference v p₀ hv hp₀ dF r p) * (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ =
       (p : ℂ) * (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ * F (r, p)
   rw [← e, mul_right_comm]
 
@@ -467,7 +490,7 @@ private theorem exists_uniform_radial_moment_of_derivative
   have ha₀ : v ^ 2 * p₀ ^ 2 = a := by
     dsimp only [p₀]
     rw [Real.sq_sqrt (by positivity), mul_div_cancel₀ _ (pow_ne_zero _ hv)]
-  let H := radialShellDifference v p₀ dF
+  let H := radialShellDifference v p₀ hv hp₀ dF
   let f₀ (r : ℝ) := F (r, p₀)
   have hH : Continuous (Function.uncurry H) := continuous_radialShellDifference v p₀ hv hp₀ dF hdF
   have hpair : Continuous (fun r : ℝ => (r, p₀)) := continuous_id.prodMk continuous_const

@@ -70,6 +70,9 @@ theorem finiteGibbsExpectation_eq_trace_div (energy : Config → ℝ) (β : ℝ)
       LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β) * A) /
         LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β)) := by
   have _hZ := traceFock_diagonalEvolution_ne_zero energy β
+  have _hp : (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) ≠ 0 := by
+    rw [← traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]
+    exact _hZ
   rw [finiteGibbsExpectation_eq_sum, Finsupp.trace_eq_sum_diagonal,
     traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]
   change _ = (∑ n : Config, matrixCoeff (diagonalEvolution energy (-β) * A) n n) / _
@@ -90,6 +93,7 @@ theorem finiteGibbsExpectation_eq_summableDiagonalTraceRatioLinear
     Finsupp.tsumTrace (diagonalEvolution energy (-β) * A) /
       Finsupp.tsumTrace (diagonalEvolution energy (-β))
   have _hZ := finite_tsumTrace_diagonalEvolution_ne_zero energy β
+  have _ht := traceFock_diagonalEvolution_ne_zero energy β
   rw [tsumTrace_eq_traceFock, tsumTrace_eq_traceFock]
   exact finiteGibbsExpectation_eq_trace_div energy β A
 

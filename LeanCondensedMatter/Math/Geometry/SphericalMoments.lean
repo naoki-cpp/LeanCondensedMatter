@@ -298,11 +298,11 @@ theorem sphericalAverage_fourthMoment (r : ℝ) (i j a b : Fin 3) :
   have moment (x y z : ℕ) (h : x + y + z = 4) :
       sphericalAverage r (coordinateMonomial x y z) = r ^ 4 / 15 * weight x y z := by
     by_cases hx : x % 2 = 1
-    · simpa [weight, hx, show 2 * (x / 2) + 1 = x by omega] using
-        sphericalAverage_coordinateMonomial_odd_x r (x / 2) y z
+    · obtain ⟨a, ha⟩ : ∃ a : ℕ, 2 * a + 1 = x := by omega
+      simpa [weight, hx, ha] using sphericalAverage_coordinateMonomial_odd_x r a y z
     by_cases hy : y % 2 = 1
-    · simpa [weight, hy, show 2 * (y / 2) + 1 = y by omega] using
-        sphericalAverage_coordinateMonomial_odd_y r x (y / 2) z
+    · obtain ⟨a, ha⟩ : ∃ a : ℕ, 2 * a + 1 = y := by omega
+      simpa [weight, hy, ha] using sphericalAverage_coordinateMonomial_odd_y r x a z
     -- With even x and y powers, the only shapes are 4 or 2 + 2.
     have small (v : ℕ) (hv : v ≤ 4) (he : v % 2 ≠ 1) : v = 0 ∨ v = 2 ∨ v = 4 := by omega
     have hz : z = 4 - (x + y) := by omega

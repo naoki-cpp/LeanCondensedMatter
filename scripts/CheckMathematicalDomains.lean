@@ -354,6 +354,16 @@ private theorem addPoleNe {d z : ℂ} (h : d ^ 2 - z ^ 2 ≠ 0) : z + d ≠ 0 :=
 private theorem cardBound {α : Type*} {s : Finset α} (h : s ≠ ∅) : 1 ≤ s.card :=
   Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr h)
 
+private theorem univCardBound {α : Type*} [Fintype α] [Nonempty α] :
+    1 ≤ (Finset.univ : Finset α).card := Finset.one_le_card.mpr Finset.univ_nonempty
+
+private theorem interCardBound {α : Type*} [DecidableEq α] (S T : Finset α) :
+    (S ∩ T).card ≤ T.card := Finset.card_le_card Finset.inter_subset_right
+
+private theorem partCardBound {α : Type*} [DecidableEq α] {S : Finset α}
+    {π : Finpartition S} (B : π.parts) : 1 ≤ B.val.card :=
+  Finset.one_le_card.mpr (π.nonempty_of_mem_parts B.property)
+
 private theorem indexBound {n : ℕ} (i : Fin n) : 0 < n := Nat.zero_lt_of_lt i.isLt
 
 -- Apply nonzero rules to the actual expression. Each unresolved premise is
@@ -407,7 +417,7 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isConstOf `Complex.I then rs := rs.push `Complex.I_ne_zero
   if x.isAppOf `Complex.ofReal then rs := rs.push ``realCastNe
   if x.isAppOf `Nat.cast then rs := rs ++ #[``castFactorialNe, ``castSizeNe, ``naturalCastNe]
-  if x.isAppOf `Subtype.val then rs := rs.push ``ioiValueNe
+  if x.isAppOf `Subtype.val || x.isProj then rs := rs.push ``ioiValueNe
   if x.isFVar && target.getAppArgs[0]!.isConstOf `Real then rs := rs.push ``positiveMemberNe
   if x.isFVar && (target.getAppArgs[0]!.isConstOf `Real || target.getAppArgs[0]!.isConstOf `Complex) then
     rs := rs.push ``puncturedMemberNe
@@ -450,6 +460,16 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
           checkWithKernel (mkExpectedPropHint proof target)
           return some proof
         catch _ => pure ()
+  -- A simplifier may still carry the unused branch of if x = x.
+  -- Discharge its obligations from the contradictory branch premise.
+  if fuel == 8 then
+    for decl in ← getLCtx do
+      if decl.type.isAppOfArity `Not 1 && decl.type.appArg!.isAppOfArity `Eq 3 then
+        let eq := decl.type.appArg!
+        if eq.appFn!.appArg! == eq.appArg! then
+          let pf ← mkFalseElim target (mkApp decl.toExpr (← mkEqRefl eq.appArg!))
+          checkWithKernel (mkExpectedPropHint pf target)
+          return some pf
   -- Try exact local evidence before unifying with potentially large terms.
   for decl in ← getLCtx do
     if decl.type == target then
@@ -475,7 +495,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       else if x.isAppOf `HAdd.hAdd then #[``addPoleNe]
       else #[]
     else if !integral then #[] else
-    #[`decide, `Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_lt_succ, `Nat.le_of_eq, ``indexBound, ``cardBound, `Finset.card_le_univ, `Finset.card_inter_le_right, `Finset.card_inter_le_left]
+    #[`decide, `Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_lt_succ, `Nat.le_of_eq, ``indexBound, ``cardBound, ``interCardBound, ``univCardBound, ``partCardBound, `Finset.card_le_univ, `Finset.card_inter_le_right, `Finset.card_inter_le_left]
   let extra := if target.isAppOfArity `LE.le 4 && ty.isConstOf `Real &&
       (numeral? target.appArg!).isSome then #[`positivity]
     else if fuel != 8 then #[] else if integral then #[`omega]
@@ -514,8 +534,9 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
             goal.mvarId!.assumption
           else withReducibleAndInstances <| goal.mvarId!.assumption
         else if rule == `family then
-          for h in ← getLocalHyps do
-            let t ← inferType h
+          for decl in ← getLCtx do
+            let h := decl.toExpr
+            let t := decl.type.consumeMData
             unless t.isForall && t.getForallBody.getAppFn == target.getAppFn do continue
             let saved ← saveState
             try
@@ -624,7 +645,7 @@ private theorem matrixTail {K n ι : Type*} [NontriviallyNormedField K] [Fintype
   exact (hm.eventually (hc.continuousAt.eventually_ne hd)).mono fun _ h => matrixFieldUnit h
 
 private def underFilter (fn src : Expr) : MetaM Expr := do
-  let mut f := fn.consumeMData
+  let mut f := fn.consumeMData.headBeta
   if f.isAppOfArity `Set.ofPred 2 then f := f.appArg!.consumeMData
   if f.isAppOfArity `Function.comp 5 then
     let a := f.getAppArgs
@@ -642,8 +663,9 @@ private def underFilter (fn src : Expr) : MetaM Expr := do
         let h := (mkApp p (.bvar 0)).headBeta
         body := .lam `hTail h (body.liftLooseBVars 0 1) .default
   -- Pull back nonvanishing along a width tending to zero from above on the same filter.
-  for hyp in ← getLocalHyps do
-    let t ← inferType hyp
+  for decl in ← getLCtx do
+    let hyp := decl.toExpr
+    let t := decl.type.consumeMData
     -- An eventual premise only certifies values on its own filter.
     if t.isAppOfArity `Filter.Eventually 3 then
       unless ← withReducibleAndInstances <| isDefEq src t.appArg! do continue
@@ -681,7 +703,7 @@ private def underFilter (fn src : Expr) : MetaM Expr := do
 -- Restrict only a function used as a summand or factor on the specified range.
 private def onRange (s fn : Expr) : MetaM Expr := do
   let s := s.consumeMData
-  let f := fn.consumeMData
+  let f := fn.consumeMData.headBeta
   unless f.isLambda do return fn
   if s.isAppOfArity `Finset.filter 4 then
     let pred := s.getAppArgs[1]!
@@ -723,6 +745,15 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         let fn := sum.appArg!
         let scopedFn ← onRange sum.appFn!.appArg! fn
         return some (e.getAppArgs.map fun a => if a == fn then scopedFn else a)
+  -- Equality elimination checks the motive at the original point with
+  -- reflexivity and at the transported point with the supplied equality.
+  if (op == `Eq.rec || op == `Eq.ndrec) && e.getAppNumArgs == 6 then
+    let a := e.getAppArgs
+    let motive := a[2]!.consumeMData
+    if motive.isLambda && (motive.find? needsBound).isSome then
+      let lhs := if op == `Eq.rec then mkApp2 motive a[1]! (← mkEqRefl a[1]!) else mkApp motive a[1]!
+      let rhs := if op == `Eq.rec then mkApp2 motive a[4]! a[5]! else mkApp motive a[4]!
+      return some ((a.set! 2 lhs.headBeta).push rhs.headBeta)
   -- A rewrite by congrArg uses the function at both endpoints of the equality.
   -- Check both applications, the equality proof and the original arguments.
   if op == `congrArg && e.getAppNumArgs == 6 then
@@ -743,14 +774,23 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
     let lhs ← onRange a[2]! a[5]!
     let rhs ← onRange a[3]! a[6]!
     return some ((a.set! 5 lhs).set! 6 rhs)
+  -- These equalities use their summands only on the finite sets in
+  -- the statement. The range successor case also includes its endpoint.
+  if #[`map_sum, `Finset.sum_range_succ, `Finset.sum_range_succ', `Finset.sum_range_add].contains op then
+    let t ← inferType e
+    if t.isAppOfArity `Eq 3 then
+      let a := e.getAppArgs
+      if a.any (fun x => x.isLambda && (x.find? needsBound).isSome) then
+        let rest := a.filter fun x => !(x.isLambda && (t.find? (· == x)).isSome)
+        if rest.size < a.size then return some (rest.push t)
   -- The curried function in sum_comm is used only on the two ranges
   -- in its conclusion. Inspect both iterated sums with their actual binders.
   if op == `Finset.sum_comm then
     let t ← inferType e
     if t.isAppOfArity `Eq 3 && t.appFn!.appArg!.isAppOfArity `Finset.sum 5 then
       let a := e.getAppArgs
-      if a.back!.isLambda && (t.find? (· == a.back!)).isSome then
-        return some (a.pop.push t)
+      let rest := a.filter fun x => !(x.isLambda && (t.find? (· == x)).isSome)
+      if rest.size < a.size then return some (rest.push t)
   if op == `Finset.smul_sum && e.getAppNumArgs == 8 then
     let a := e.getAppArgs
     return some (a.set! 6 (← onRange a[7]! a[6]!))
@@ -783,7 +823,7 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   if op == `Filter.map && e.getAppNumArgs == 4 then
     let a := e.getAppArgs
     return some (a.set! 2 (← underFilter a[2]! a[3]!))
-  if op == `Filter.Tendsto && e.getAppNumArgs == 5 then
+  if op == `Filter.Tendsto && (e.getAppNumArgs == 5 || e.getAppNumArgs == 4) then
     let a := e.getAppArgs
     return some (a.set! 2 (← underFilter a[2]! a[3]!))
   -- Both functions in Tendsto.congr' are evaluated on the same source filter.
@@ -807,6 +847,19 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   if op == `Filter.EventuallyEq && e.getAppNumArgs == 5 then
     let a := e.getAppArgs
     return some ((a.set! 3 (← underFilter a[3]! a[2]!)).set! 4 (← underFilter a[4]! a[2]!))
+  -- In a pointwise composition the inner function is evaluated at this input.
+  if op == `Function.comp && e.getAppNumArgs == 6 then
+    let a := e.getAppArgs
+    let inner := (mkApp a[4]! a[5]!).headBeta
+    return some (((a.set! 4 inner)).set! 3 (mkApp a[3]! inner).headBeta)
+  if op == `tendsto_zero_iff_norm_tendsto_zero then
+    let t ← inferType e
+    if t.isAppOfArity `Iff 2 && t.appFn!.appArg!.isAppOfArity `Filter.Tendsto 5 then
+      let lhs := t.appFn!.appArg!.getAppArgs
+      let mut a := e.getAppArgs
+      for i in [:a.size] do
+        if a[i]! == lhs[2]! then a := a.set! i (← underFilter a[i]! lhs[3]!)
+      return some a
   if op == `Function.comp && e.getAppNumArgs == 5 then
     let a := e.getAppArgs
     if a[3]!.consumeMData.isLambda then
@@ -816,8 +869,8 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
       return some (a.set! 3 composed)
   -- In a limit combinator, pair each function with its own Tendsto premise.
   unless #[`squeeze_zero', `Filter.Tendsto.comp, `Filter.Tendsto.const_mul, `Filter.Tendsto.mul,
-      `Filter.Tendsto.add, `Filter.Tendsto.sub, `Filter.Tendsto.neg, `Filter.Tendsto.div,
-      `Filter.Tendsto.norm, `Filter.Tendsto.mul_const, `Filter.Tendsto.neg_mul_atTop, `Filter.Tendsto.isBoundedUnder_le].contains op do return none
+      `Filter.Tendsto.add, `Filter.Tendsto.sub_const, `Filter.Tendsto.const_sub, `Filter.Tendsto.sub, `Filter.Tendsto.neg, `Filter.Tendsto.div,
+      `Filter.Tendsto.div_const, `Filter.Tendsto.norm, `Filter.Tendsto.mul_const, `Filter.Tendsto.neg_mul_atTop, `Filter.Tendsto.isBoundedUnder_le].contains op do return none
   let mut a := e.getAppArgs
   for h in e.getAppArgs do
     let t ← inferType h

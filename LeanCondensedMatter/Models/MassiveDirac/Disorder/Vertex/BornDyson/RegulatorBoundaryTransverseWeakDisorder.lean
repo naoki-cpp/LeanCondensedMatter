@@ -97,7 +97,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
   have hrx : Tendsto rx l
       (nhds (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-        m probeEnergy : ℂ)) := by
+        m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal) : ℂ)) := by
     simpa [rx, l, Matrix.cons_val_zero, Matrix.cons_val_one] using tendsto_pi_nhds.mp hrung 0
   have hx : Tendsto x l (nhds (((probeEnergy ^ 2 - m ^ 2 : ℝ) : ℂ))) := by
     have hcont : ContinuousAt x 0 := by
@@ -121,7 +121,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
   have htarget :
       c *
           ((continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-              m probeEnergy : ℂ) * (((probeEnergy ^ 2 - m ^ 2 : ℝ) : ℂ))⁻¹) =
+              m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal) : ℂ) * (((probeEnergy ^ 2 - m ^ 2 : ℝ) : ℂ))⁻¹) =
         (((Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m /
           (v ^ 2 * (probeEnergy ^ 2 + m ^ 2)) : ℝ) : ℂ)) := by
     dsimp [c]

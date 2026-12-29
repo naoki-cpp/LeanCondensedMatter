@@ -294,6 +294,10 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentere
     mul_left_comm (weight _)]
   exact hc.mul hlimit
 
+private theorem gap_ne_of_window {source target radius : ℝ} (hr : 0 < radius)
+    (hg : radius < |target - source|) : target - source ≠ 0 :=
+  abs_pos.mp (hr.trans hg)
+
 /-- For a real occupation on the physical energy window, the real part of the
 ordered target-pole integral selects the imaginary difference of the two current
 blocks. The unit weight needs no separate reduction. This is the isolated pair in
@@ -317,7 +321,7 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentere
     refine hoccupation.comp (continuous_const.add continuous_id).continuousOn ?_
     intro offset hoffset
     exact ⟨by linarith [hoffset.1], by linarith [hoffset.2]⟩
-  have hg : target - source ≠ 0 := abs_pos.mp (hradiusPos.trans hradius)
+  have hg : target - source ≠ 0 := gap_ne_of_window hradiusPos hradius
   simpa only [Function.comp_def, weight, add_zero, interbandPoleLimit_re _ _ _ _ hg] using
     Complex.continuous_re.continuousAt.tendsto.comp
       (tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered

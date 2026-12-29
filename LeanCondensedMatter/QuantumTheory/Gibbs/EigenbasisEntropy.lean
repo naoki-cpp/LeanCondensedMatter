@@ -27,7 +27,7 @@ theorem vonNeumannEntropy_eigenbasisGibbsDensityOperator [Nonempty ι]
     have hentropy := (eigenbasisGibbsDensityOperator b E β hsum).vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal
       b _ (eigenbasisGibbsDensityOperator_apply_basis b E β hsum)
       (hasSum_negMulLog_eigenbasisGibbsProbability E β hsum hint)
-    have _hne := hentropy.1
+    have _hne : vonNeumannEntropy (eigenbasisGibbsDensityOperator b E β hsum) ≠ ⊤ := hentropy.1
     vonNeumannEntropy (eigenbasisGibbsDensityOperator b E β hsum) ≠ ⊤ ∧
       (vonNeumannEntropy (eigenbasisGibbsDensityOperator b E β hsum)).toReal =
         β * eigenbasisGibbsEnergyExpectation E β +

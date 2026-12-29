@@ -80,6 +80,9 @@ theorem sideJump (u a : ℝ) (hu : u ≠ 0) :
       linear_combination u ^ 2 * a ^ 2 * hd
     have hp : 0 < 1 + a ^ 2 := by positivity
     have _hden : u * u + (u * a * -d) * (u * a * -d) ≠ 0 := by rw [hn]; positivity
+    have _hd (t : ℝ) : u * u + t * t ≠ 0 := by
+      rw [← sq, ← sq]
+      positivity
     unfold shiftY
     dsimp only [amplitude, Complex.normSq_apply]
     rw [hD, deriv_const]

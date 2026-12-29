@@ -47,27 +47,37 @@ def localGreenMatrix (H : HamiltonianParameters) (z : ℂ) (selfEnergy : PauliMa
 /-- The adjoint of the dressed propagator at fixed physical momentum.
 No axial ansatz is needed for this identity. -/
 theorem star_dysonGreenMatrix (H : HamiltonianParameters) (z : ℂ) (S : PauliMatrix)
-    (px py : ℝ) :
+    (px py : ℝ) (h : IsUnit (z • (1 : PauliMatrix) - hamiltonian H px py - S)) :
     star ((z • (1 : PauliMatrix) - hamiltonian H px py - S)⁻¹) =
       (star z • (1 : PauliMatrix) - hamiltonian H px py - star S)⁻¹ := by
+  have _hadj : IsUnit (z • (1 : PauliMatrix) - hamiltonian H px py - S).conjTranspose := h.star
   rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_nonsing_inv,
     ← Matrix.star_eq_conjTranspose, star_sub, star_sub, star_smul, star_one,
     (hamiltonian_isHermitian H px py).isSelfAdjoint.star_eq]
 
 /-- Taking the adjoint preserves the cutoff and the real momentum measure. -/
 theorem star_localGreenMatrix (H : HamiltonianParameters) (z : ℂ) (S : PauliMatrix)
-    (hbar cutoff : ℝ) [NeZero hbar] :
+    (hbar cutoff : ℝ) [NeZero hbar]
+    (hreg : ∀ p ∈ Set.uIcc 0 cutoff, ∀ θ : ℝ,
+      IsUnit (z • (1 : PauliMatrix) - hamiltonian H (p * Real.cos θ) (p * Real.sin θ) - S)) :
     star (localGreenMatrix H z S hbar cutoff) =
       localGreenMatrix H (star z) (star S) hbar cutoff := by
   funext i j
-  have hentry (px py : ℝ) :
+  have hentry (px py : ℝ) (h : IsUnit (z • (1 : PauliMatrix) - hamiltonian H px py - S)) :
       star ((z • (1 : PauliMatrix) - hamiltonian H px py - S)⁻¹ j i) =
         (star z • (1 : PauliMatrix) - hamiltonian H px py - star S)⁻¹ i j := by
-    rw [← Matrix.star_apply, star_dysonGreenMatrix]
+    rw [← Matrix.star_apply, star_dysonGreenMatrix H z S px py h]
   simp only [Complex.star_def] at hentry
   rw [Matrix.star_apply]
   simp only [localGreenMatrix, Complex.star_def, map_mul, Complex.conj_ofReal,
-    ← intervalIntegral.intervalIntegral_conj, hentry]
+    ← intervalIntegral.intervalIntegral_conj]
+  apply congrArg ((momentumMeasurePrefactor hbar : ℂ) * ·)
+  apply intervalIntegral.integral_congr
+  intro p hp
+  apply congrArg ((p : ℂ) * ·)
+  apply intervalIntegral.integral_congr
+  intro θ _
+  exact hentry _ _ (hreg p hp θ)
 
 private theorem polar_dyson (H : HamiltonianParameters) (z s₀ sz : ℂ) (p θ : ℝ) :
     let a := z - ((p ^ 2 / (2 * H.effectiveMass) : ℝ) : ℂ) - s₀
@@ -144,7 +154,7 @@ def IsAxialTMatrixSolution (H : HamiltonianParameters)
   let gz := (fullAngleMomentumMeasurePrefactor hbar : ℂ) *
     ∫ p in (0 : ℝ)..cutoff, w p * b
   let D := (1 - (u : ℂ) * g₀) ^ 2 - ((u : ℂ) * gz) ^ 2
-  (∀ p ∈ Set.uIcc 0 cutoff, d p ≠ 0) ∧ D ≠ 0 ∧
+  (∀ p ∈ Set.uIcc 0 cutoff, d p ≠ 0) ∧ ∃ _hD : D ≠ 0,
     s₀ = n * (u : ℂ) * (1 - u * g₀) / D ∧ sz = n * (u : ℂ) * (u * gz) / D
 
 /-- The axial equations are equivalent to a pointwise invertible Dyson shift
@@ -209,19 +219,20 @@ theorem selfConsistentTMatrix_iff (H : HamiltonianParameters)
     have hdet : (α • (1 : PauliMatrix) - β • pauliZ).det = D := by
       simpa [D, α, β] using pauliShiftMatrix_det α 0 0 β
     rw [hshift, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, hdet]
-  have hchannels (h : IsUnit (1 - (u : ℂ) • G)) :
+  have hchannels (h : IsUnit (1 - (u : ℂ) • G)) (hD : D ≠ 0) :
       scalarImpuritySelfEnergy n u G h =
         (n * (u : ℂ) * α / D) • (1 : PauliMatrix) +
           (n * (u : ℂ) * β / D) • pauliZ := by
     rw [scalarImpuritySelfEnergy, scalarImpurityTMatrix, ← Ring.inverse_of_isUnit h,
       ← Matrix.nonsing_inv_eq_ringInverse, hshift, Matrix.inv_eq_right_inv (by
         simpa [D, α, β] using pauliShiftMatrix_mul_closedInverse α 0 0 β
-          (by simpa [D, α, β] using hunit.mp h))]
+          (by simpa [D, α, β] using hD))]
     simp only [div_eq_mul_inv]
     module
   constructor
   · rintro ⟨h, heq⟩
-    rw [hchannels h] at heq
+    have hD := hunit.mp h
+    rw [hchannels h hD] at heq
     have hcoords : ((s₀, Pi.single .z sz) : ℂ × (PauliAxis → ℂ)) =
         (n * (u : ℂ) * α / D, Pi.single PauliAxis.z (n * (u : ℂ) * β / D)) := by
       apply pauliAffineCoordinates.symm.injective
@@ -232,7 +243,7 @@ theorem selfConsistentTMatrix_iff (H : HamiltonianParameters)
       simpa using congrArg (fun p : ℂ × (PauliAxis → ℂ) => p.2 .z) hcoords⟩
   · rintro ⟨hD, hs₀, hsz⟩
     refine ⟨hunit.mpr hD, ?_⟩
-    rw [hchannels]
+    rw [hchannels (hunit.mpr hD) hD]
     change s₀ • (1 : PauliMatrix) + sz • pauliZ = _
     rw [← hs₀, ← hsz]
 
@@ -256,7 +267,7 @@ theorem IsAxialTMatrixSolution.opposite {H : HamiltonianParameters}
   obtain ⟨hreg, h, hself⟩ := (selfConsistentTMatrix_iff H n u hbar cutoff z s₀ sz).mpr sol
   rw [← star_spectralParameter]
   refine (selfConsistentTMatrix_iff H n u hbar cutoff (star z) (star s₀) (star sz)).mp ?_
-  rw [← hS, ← star_localGreenMatrix]
+  rw [← hS, ← star_localGreenMatrix H z S hbar cutoff hreg]
   refine ⟨fun p hp θ => ?_, ?_⟩
   · simpa only [star_sub, star_smul, star_one,
       (hamiltonian_isHermitian H (p * Real.cos θ) (p * Real.sin θ)).isSelfAdjoint.star_eq]

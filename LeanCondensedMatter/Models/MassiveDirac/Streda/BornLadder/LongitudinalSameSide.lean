@@ -52,6 +52,8 @@ private theorem intervalIntegrable_and_integral_radialQuadraticInverseSquare
         ((p : ℂ) * A * (A - (((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2) p := by
     intro p
     have hgp : g (p : ℂ) ≠ 0 := by simpa [g, c] using hden p
+    have _hd : A - (v : ℂ) ^ 2 * (p : ℂ) ^ 2 ≠ 0 := by
+      simpa only [Complex.ofReal_mul, Complex.ofReal_pow] using hden p
     have hreal := (((hg p).inv hgp).const_mul (((2 : ℂ) * c)⁻¹ * A)).comp_ofReal
     convert hreal using 1
     dsimp [g, c] at hgp ⊢

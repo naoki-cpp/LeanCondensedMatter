@@ -83,6 +83,7 @@ theorem pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature
   have hnondegenerate :
       ∀ source, source ≠ band → data.energy source ≠ data.energy band :=
     fun _ hsource => (bandEnergy_injective v m px py hE).ne hsource
+  have _hd := sub_ne_zero.mpr (hnondegenerate _ (ne_oppositeBand band).symm).symm
   unfold forceMatrixBerryCurvature
   rw [forceMatrixTraceNumerator_eq_hamiltonianDerivativeMatrixElements
     0 1 band v m px py hE]

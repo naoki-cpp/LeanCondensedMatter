@@ -87,6 +87,9 @@ theorem coeff_normalizeByConstantCoeff_dysonTraceSeries_eq_finiteGibbsExpectatio
         (PowerSeries.normalizeByConstantCoeff (dysonTraceSeries energy β V)) =
       finiteGibbsExpectation energy β (dysonCoeff energy V n β) := by
   have _hZ := traceFock_diagonalEvolution_ne_zero energy β
+  have _hp : (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) ≠ 0 := by
+    rw [← traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]
+    exact _hZ
   rw [PowerSeries.normalizeByConstantCoeff, PowerSeries.coeff_C_mul,
     constantCoeff_dysonTraceSeries, dysonTraceSeries, PowerSeries.coeff_mk,
     dysonTraceCoeff_eq_trace, finiteGibbsExpectation_eq_trace_div,

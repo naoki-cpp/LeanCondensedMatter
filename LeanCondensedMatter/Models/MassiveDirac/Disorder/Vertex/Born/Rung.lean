@@ -246,9 +246,17 @@ theorem continuumBornDisorderMeasurePrefactor_eq_dampingScale
   field_simp [hv, hhbar, Real.pi_ne_zero]
   ring
 
-/-- Arctangent phase adapted to the real retarded-advanced denominator pair `A(p)² + B²`. -/
+theorem continuumBornRADenominatorProduct_ne_zero
+    {v m probeEnergy disorderStrength hbar : ℝ} [NeZero v] [NeZero hbar]
+    (hw : continuumBornRADenominatorWidth v m probeEnergy disorderStrength hbar ≠ 0) (p : ℝ) :
+    continuumBornRADenominatorProduct v m p probeEnergy disorderStrength hbar ≠ 0 :=
+  (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero hw)).ne'
+
+/-- Arctangent phase for a broadened pair. The zero-width value is set to zero
+for the two-sided parameterization. One-sided limits use positive width. -/
 def continuumBornRetardedAdvancedCurrentRungArctanPhase
     (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] : ℝ :=
+  if continuumBornRADenominatorWidth v m probeEnergy disorderStrength hbar = 0 then 0 else
   Real.arctan
     (continuumBornRADenominatorCenter v m p probeEnergy disorderStrength hbar /
       continuumBornRADenominatorWidth v m probeEnergy disorderStrength hbar)
@@ -276,6 +284,7 @@ theorem finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_
       v m probeEnergy disorderStrength hbar ≠ 0 := by
     unfold continuumBornRADenominatorWidth
     exact mul_ne_zero (mul_ne_zero (by norm_num) hgamma) hsum
+  have _hden := continuumBornRADenominatorProduct_ne_zero hwidth
   let A : ℝ :=
     (1 - continuumBornDampingScale v disorderStrength hbar ^ 2) *
       (probeEnergy ^ 2 - m ^ 2)
@@ -307,7 +316,7 @@ theorem finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_
             Real.arctan (A / B)) by
     simpa [A, B, continuumBornRADenominatorProduct,
       continuumBornRADenominatorCenter, mul_comm] using hradial]
-  unfold continuumBornRetardedAdvancedCurrentRungArctanPhase
+  simp only [continuumBornRetardedAdvancedCurrentRungArctanPhase, if_neg hwidth]
   dsimp [A, B]
   rw [show
       (v ^ 2 * pMax ^ 2 -
@@ -327,9 +336,12 @@ theorem finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_
   field_simp [hv, hhbar, hgamma, hsum, Real.pi_ne_zero]
   ring_nf
 
+theorem sq_add_sq_ne_zero_of_metallic {m E : ℝ} (h : |m| < E) : E ^ 2 + m ^ 2 ≠ 0 :=
+  (add_pos_of_pos_of_nonneg (sq_pos_of_pos ((abs_nonneg m).trans_lt h)) (sq_nonneg m)).ne'
+
 /-- The weak-disorder metallic target coefficient before solving the ladder equation. -/
 def continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-    (m probeEnergy : ℝ) : ℝ :=
+    (m probeEnergy : ℝ) (_hsum : probeEnergy ^ 2 + m ^ 2 ≠ 0) : ℝ :=
   (probeEnergy ^ 2 - m ^ 2) / (2 * (probeEnergy ^ 2 + m ^ 2))
 
 end

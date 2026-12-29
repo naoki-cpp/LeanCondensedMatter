@@ -220,6 +220,7 @@ theorem integral_adoPsiBesselIntegrand (Y₀ Y₁ : ℝ → ℂ) (a b : ℝ)
   apply intervalIntegral.integral_eq_sub_of_hasDerivAt deriv
   apply ContinuousOn.intervalIntegrable
   intro s hs
+  have _hs : 0 < s := (lt_min ha hb).trans_le hs.1
   have j (n : ℕ) := (besselJ_nat_hasDerivAt n (s : ℂ)).comp_ofReal.continuousAt.continuousWithinAt
     (s := Set.uIcc a b)
   exact (((j 1).pow 2).mul (((j 1).mul (h₀ s hs).continuousAt.continuousWithinAt).add

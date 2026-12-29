@@ -131,7 +131,8 @@ every positive time, without a separate hypothesis on the eigenvalue growth. -/
 theorem isTraceClass_heatOperator_of_isHilbertSchmidt_lowerResolvent
     (hR : IsHilbertSchmidt (lowerResolvent A hA ha hm)) :
     IsTraceClass (heatOperator A hA hm hβ) := by
-  obtain ⟨b, hb⟩ := exists_eigenbasis_of_isCompactOperator_lowerResolvent hA ha hm hR.isCompact
+  have hc := hR.isCompact
+  obtain ⟨b, hb⟩ := exists_eigenbasis_of_isCompactOperator_lowerResolvent hA ha hm hc
   apply (isTraceClass_heatOperator_iff_of_compact_lowerResolvent hA ha hm hβ hR.isCompact).2
   refine Summable.of_nonneg_of_le (fun _ => Real.exp_nonneg _) ?_
     ((hR.hasSum_norm_sq_apply b).summable.mul_left (Real.exp (-β * a) * (2 / β ^ 2)))

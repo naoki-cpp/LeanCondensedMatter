@@ -54,8 +54,10 @@ theorem exists_energy_bound_of_firstOrderSystem
     apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici (2 : ℝ))
       (f' := fun r => -(x r ^ 2 / (2 * ρ r ^ 2)))
     · intro r hr
+      have _hr : 0 < r := lt_of_lt_of_le (by norm_num : (0 : ℝ) < 2) hr
       exact (hH_hasDerivAt r hr).continuousAt.continuousWithinAt
     · intro r hr
+      have _hr : 0 < r := lt_of_lt_of_le (by norm_num : (0 : ℝ) < 2) (interior_subset hr)
       rw [hρeq r (interior_subset hr)]
       exact (hH_hasDerivAt r (interior_subset hr)).hasDerivWithinAt
     · intro r _

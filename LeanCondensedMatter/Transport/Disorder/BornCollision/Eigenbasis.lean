@@ -107,6 +107,8 @@ theorem sum_regularizedBornTransitionRate_eq_neg_im_bornSelfEnergyOfRegulator
   rw [bornSelfEnergyOfRegulator,
     ensemble.inner_secondMoment_of_diagonal b _ _ hG, Complex.im_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m _ => ?_
+  have _hne := (Complex.normSq_pos.mpr (spectralParameterOfRegulator_sub_real_ne_zero
+    (energy n) (hbar * η) (energy m) (mul_pos hhbar hη).ne')).ne'
   rw [regularizedBornTransitionRate, regularizedBornRate_eq_inv_normSq _ _ _ _ _ hhbar hη,
     ← spectralParameterOfRegulator,
     Complex.im_mul_ofReal, Complex.inv_im, Complex.sub_im, spectralParameterOfRegulator_im,

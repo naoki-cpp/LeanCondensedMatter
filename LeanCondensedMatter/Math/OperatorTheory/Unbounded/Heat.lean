@@ -323,6 +323,7 @@ theorem continuousOn_heatOperator
       (Set.Ioi 0) := by
   let R := lowerResolvent A hA (sub_one_lt m) hm
   have hR : IsSelfAdjoint R := (lowerResolvent_isPositive hA (sub_one_lt m) hm).isSelfAdjoint
+  have _ht (z : Set.Ioi (0 : ℝ) × spectrum ℝ R) : z.1.val ≠ 0 := z.1.2.ne'
   let f : C(Set.Ioi (0 : ℝ) × spectrum ℝ R, ℝ) :=
     ⟨fun z => heatResolventFunction (m - 1) z.1.2 z.2, by
       have ht : Continuous (fun z : Set.Ioi (0 : ℝ) × spectrum ℝ R => (z.1 : ℝ)) :=

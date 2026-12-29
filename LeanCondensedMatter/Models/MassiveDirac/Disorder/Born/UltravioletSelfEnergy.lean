@@ -72,7 +72,7 @@ theorem tendsto_finiteCutoffContinuumBornEffectiveEnergy_shift_normalized_re_atB
           (((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
             bornSelfEnergyChannelWeight .scalar side m probeEnergy broadening)).re)
       atTop atBot := by
-  simpa [finiteCutoffContinuumBornEffectiveEnergy] using
+  simpa only [finiteCutoffContinuumBornEffectiveEnergy, sub_sub_cancel] using
     (tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atBot
       .scalar side v m probeEnergy broadening disorderStrength hbar
       hv henergy hbroadening hfactor)
@@ -93,10 +93,22 @@ theorem tendsto_finiteCutoffContinuumBornEffectiveMass_shift_normalized_re_atBot
           (((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
             bornSelfEnergyChannelWeight .z side m probeEnergy broadening)).re)
       atTop atBot := by
-  simpa [finiteCutoffContinuumBornEffectiveMass] using
+  simpa only [finiteCutoffContinuumBornEffectiveMass, add_sub_cancel_right] using
     (tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atBot
       .z side v m probeEnergy broadening disorderStrength hbar
       hv henergy hbroadening hfactor)
+
+private theorem bornScalarNormalization_ne_zero
+    (side : SpectralSide) (m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 < disorderStrength) (hhbar : 0 < hbar) :
+    ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
+      bornSelfEnergyChannelWeight .scalar side m probeEnergy broadening ≠ 0 := by
+  refine mul_ne_zero (Complex.ofReal_ne_zero.mpr (mul_pos hdisorder
+    (fullAngleMomentumMeasurePrefactor_pos hbar hhbar.ne')).ne') ?_
+  simpa only [bornSelfEnergyChannelWeight, bornSelfEnergyChannelWeightOfRegulator,
+    Complex.ofReal_zero, sub_zero] using
+    spectralParameterOfRegulator_sub_real_ne_zero probeEnergy (side.regulator broadening) 0
+      (side.regulator_ne_zero hbroadening)
 
 /-- In the physical regime of positive disorder strength and Planck
 constant, the scalar Born self-energy has an ultraviolet-divergent
@@ -117,12 +129,16 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_normalized
       atTop atBot := by
   apply tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atBot
     .scalar side v m probeEnergy broadening disorderStrength hbar hv henergy hbroadening
-  refine mul_ne_zero (Complex.ofReal_ne_zero.mpr (mul_pos hdisorder
-    (fullAngleMomentumMeasurePrefactor_pos hbar hhbar.ne')).ne') ?_
-  simpa only [bornSelfEnergyChannelWeight, bornSelfEnergyChannelWeightOfRegulator,
-    Complex.ofReal_zero, sub_zero] using
-    spectralParameterOfRegulator_sub_real_ne_zero probeEnergy (side.regulator broadening) 0
-      (side.regulator_ne_zero hbroadening)
+  exact bornScalarNormalization_ne_zero side m probeEnergy broadening disorderStrength hbar
+    hbroadening hdisorder hhbar
+
+private theorem bornMassNormalization_ne_zero
+    (side : SpectralSide) (m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
+    (hm : m ≠ 0) (hdisorder : 0 < disorderStrength) (hhbar : 0 < hbar) :
+    ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
+      bornSelfEnergyChannelWeight .z side m probeEnergy broadening ≠ 0 := by
+  exact mul_ne_zero (Complex.ofReal_ne_zero.mpr (mul_pos hdisorder
+    (fullAngleMomentumMeasurePrefactor_pos hbar hhbar.ne')).ne') (Complex.ofReal_ne_zero.mpr hm)
 
 /-- The z-Pauli Born coefficient also has a divergent normalized real
 projection when the bare mass is nonzero. -/
@@ -141,8 +157,8 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_z_normalized_re_a
       atTop atBot := by
   apply tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atBot
     .z side v m probeEnergy broadening disorderStrength hbar hv henergy hbroadening
-  exact mul_ne_zero (Complex.ofReal_ne_zero.mpr (mul_pos hdisorder
-    (fullAngleMomentumMeasurePrefactor_pos hbar hhbar.ne')).ne') (Complex.ofReal_ne_zero.mpr hm)
+  exact bornMassNormalization_ne_zero side m probeEnergy broadening disorderStrength hbar
+    hm hdisorder hhbar
 
 /-- At fixed nonzero normalization, no complex finite ultraviolet limit
 exists for a channel's continuum Born self-energy coefficient. The proof

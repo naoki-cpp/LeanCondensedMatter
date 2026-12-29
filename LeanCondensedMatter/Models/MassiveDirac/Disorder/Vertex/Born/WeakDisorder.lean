@@ -53,7 +53,7 @@ theorem tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoeffi
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
         (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-          m probeEnergy)) := by
+          m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal))) := by
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hdelta : 0 < probeEnergy ^ 2 - m ^ 2 := by
     rw [← sq_abs m]
@@ -89,9 +89,11 @@ theorem tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoeffi
           continuumBornRetardedAdvancedCurrentRungArctanPhase
             v m pMax probeEnergy disorderStrength hbar)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds Real.pi) := by
-    simpa [continuumBornRetardedAdvancedCurrentRungArctanPhase] using
-      (Real.tendsto_arctan_div_sub_arctan_div_nhdsGT_zero
-        hcenter0 hdelta (hcenter pMax) (sub_neg.mpr hcutoff) hwidth)
+    refine (Real.tendsto_arctan_div_sub_arctan_div_nhdsGT_zero
+      hcenter0 hdelta (hcenter pMax) (sub_neg.mpr hcutoff) hwidth).congr' ?_
+    filter_upwards [hwidth.eventually self_mem_nhdsWithin] with d hd
+    have hw : 0 < continuumBornRADenominatorWidth v m probeEnergy d hbar := hd
+    simp only [continuumBornRetardedAdvancedCurrentRungArctanPhase, if_neg hw.ne']
   have hpref := (((hgamma.pow 2).const_add 1).mul_const (probeEnergy ^ 2 - m ^ 2)).div_const
     (2 * Real.pi * (probeEnergy ^ 2 + m ^ 2))
   simp only [zero_pow (by decide : 2 ≠ 0), add_zero, one_mul] at hpref
@@ -100,7 +102,7 @@ theorem tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoeffi
       ((probeEnergy ^ 2 - m ^ 2) /
           (2 * Real.pi * (probeEnergy ^ 2 + m ^ 2))) * Real.pi =
       continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-        m probeEnergy := by
+        m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal) := by
     unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
     field_simp [Real.pi_ne_zero, hsumNe]
   rw [htarget] at hclosed
@@ -116,7 +118,7 @@ same massive-Dirac angular factor that appears in the microscopic transport life
 theorem one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
     (m probeEnergy : ℝ) (hsum : probeEnergy ^ 2 + m ^ 2 ≠ 0) :
     1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-        m probeEnergy =
+        m probeEnergy hsum =
       (probeEnergy ^ 2 + 3 * m ^ 2) /
         (2 * (probeEnergy ^ 2 + m ^ 2)) := by
   unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
@@ -128,7 +130,7 @@ Dirac factor for white noise ([Ado et al., Eq. (18)](https://arxiv.org/pdf/1710.
 Compute the gain directly rather than inferring it from the lifetime ratio. -/
 theorem continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean
     (m probeEnergy : ℝ) (hprobe : probeEnergy ≠ 0) :
-    continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m probeEnergy =
+    continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m probeEnergy (by positivity) =
       (⨍ θ in (0 : ℝ)..(2 * Real.pi), diracFactor m probeEnergy hprobe θ * Real.cos θ) /
         isotropicUpperBandSingleParticleAngularWeight m probeEnergy hprobe := by
   rw [eq_div_iff (isotropicUpperBandSingleParticleAngularWeight_pos m probeEnergy hprobe).ne',
@@ -147,7 +149,7 @@ theorem inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCo
     (m probeEnergy : ℝ)
     (hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0) :
     (1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-        m probeEnergy)⁻¹ =
+        m probeEnergy (by intro hz; apply hden; nlinarith [sq_nonneg m, sq_nonneg probeEnergy]))⁻¹ =
       2 * (probeEnergy ^ 2 + m ^ 2) /
         (probeEnergy ^ 2 + 3 * m ^ 2) := by
   have hsum : probeEnergy ^ 2 + m ^ 2 ≠ 0 := by
@@ -168,7 +170,7 @@ theorem continuumBornUpperBandTransportLifetime_eq_weakDisorderCurrentRungFactor
     continuumBornUpperBandTransportLifetime
         v m fermiEnergy disorderStrength hbar hv hhbar hfermiEnergy hrate =
       (1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-          m fermiEnergy)⁻¹ *
+          m fermiEnergy (by positivity))⁻¹ *
         lifetimeOfDamping hbar (continuumBornUpperBandDampingEnergy
           v m fermiEnergy disorderStrength hbar hfermiEnergy) hhbar
             (continuumBornUpperBandDampingEnergy_ne_zero_of_transportRate_ne_zero hrate) := by

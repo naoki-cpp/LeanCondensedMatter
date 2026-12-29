@@ -61,6 +61,8 @@ theorem finiteGibbsExpectation_comp_eq_div_of_qCommutator (energy : Config → �
     (hne : (1 : ℂ) - ζ * Complex.exp ((q1 * β : ℝ) : ℂ) ≠ 0) :
     finiteGibbsExpectation energy β (C1 * Cj) =
       c1j / (1 - ζ * Complex.exp ((q1 * β : ℝ) : ℂ)) := by
+  have _hne : (1 : ℂ) - ζ * Complex.exp ((q1 : ℂ) * (β : ℂ)) ≠ 0 := by
+    rwa [← Complex.ofReal_mul]
   have hs : (1 : ℂ) - ζ ^ [(Cj, c1j)].length * Complex.exp ((q1 * β : ℝ) : ℂ) ≠ 0 := by
     simpa using hne
   have h := finiteGibbsExpectation_peel_indexed energy β q1 ζ C1 [(Cj, c1j)]

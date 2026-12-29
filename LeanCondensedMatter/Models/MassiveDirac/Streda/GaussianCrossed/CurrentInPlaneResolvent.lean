@@ -223,7 +223,7 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let J := fun η W : ℝ => finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
       (_hbar_ne := ⟨hh⟩) 1 v m E η W hbar pMax 0
-    let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
+    let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)
     let B : ℂ := ((Real.pi * fullAngleMomentumMeasurePrefactor hbar * E * m /
       (v ^ 2 * (E ^ 2 + m ^ 2)) : ℝ) : ℂ)
     ∃ δ : ℝ → ℂ, (∀ᶠ W in l, Tendsto (fun η =>
@@ -247,7 +247,8 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
       v m E hbar pMax hv hh hmetal hcut
   have hE : 0 < E := (abs_nonneg m).trans_lt hmetal
   have hk : (1 : ℂ) - κ ≠ 0 := by
-    have hh1 : 1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E ≠ 0 := by
+    have hh1 : 1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+        m E (sq_add_sq_ne_zero_of_metallic hmetal) ≠ 0 := by
       unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
       have hs := right_ne_zero_of_mul (metallicScale_ne_zero hv hmetal)
       rw [ne_eq, sub_eq_zero, eq_div_iff (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) hs)]
@@ -924,7 +925,7 @@ private theorem norm_weightedFourier_le_shellMass
     ∫ p in (0 : ℝ)..P, ∫ θ in (0 : ℝ)..(2 * Real.pi), g p θ)‖ ≤ _
   simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hμ, abs_of_nonneg hW]
   apply (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hrad hμ) hW).trans_eq
-  unfold finiteCutoffBornDysonWeightedShellMass weightedMomentumMeasurePrefactor k D
+  simp only [finiteCutoffBornDysonWeightedShellMass, if_pos hη, if_pos hW, if_pos hP, weightedMomentumMeasurePrefactor, k, D]
   ring
 
 /-- Momentum-independent matrix in the numerator of the actual Dirac Born-Dyson propagator. -/
@@ -1098,14 +1099,18 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
   let μ := fullAngleMomentumMeasurePrefactor hbar
   have hμ : 0 < μ := fullAngleMomentumMeasurePrefactor_pos hbar hh
   have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hv hh hP hmetal hcut
-  have hmass (q : ℝ × ℝ) : (finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P) / μ =
+  have hmass (q : ℝ × ℝ) (hq : 0 < q.1 ∧ 0 < q.2) (hd : ∀ p, D q p ≠ 0) :
+      (finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P) / μ =
       q.1 * ∫ p in (0 : ℝ)..P, p / Complex.normSq (D q p) := by
-    unfold finiteCutoffBornDysonWeightedShellMass weightedMomentumMeasurePrefactor
+    have _hn (p : ℝ) := (Complex.normSq_pos.mpr (hd p)).ne'
+    rw [finiteCutoffBornDysonWeightedShellMass, if_pos hq.2.ne', if_pos hq.1.le, if_pos hP]
+    unfold weightedMomentumMeasurePrefactor
     simp_rw [heq]
     apply (div_eq_iff hμ.ne').mpr
     dsimp [μ, fullAngleMomentumMeasurePrefactor]
     ring
-  have hM := ((hm.div_const μ).congr (fun q => hmass q)).isBoundedUnder_le
+  have hM := ((hm.div_const μ).congr' ((hpos.and hne).mono fun q hq =>
+    hmass q hq.1 hq.2)).isBoundedUnder_le
   have hsmall := Lorentzian.tendsto_sqrt_mul_radialSingleResolvent_of_bounded_shell v P _ z hv hP hw hne hM
   let N (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator s v m E q.2 q.1 hbar P
   let C (q : ℝ × ℝ) := ‖N q‖ + |v| * P * (‖sigmaX‖ + ‖sigmaY‖)
@@ -1467,14 +1472,15 @@ theorem eventually_uniformly_bounded_fourier_current_and_orientation
   intro l G V J
   let ex (side : SpectralSide) (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator side v m E q.2 q.1 hbar P
   let S₀ : Matrix2 := (E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ
-  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
+  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)
   obtain ⟨hr, he⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hh hP hmetal hcut
   have hx (side : SpectralSide) : Tendsto (ex side) (l.curry l) (nhds S₀) :=
     (((he side).1.smul (tendsto_const_nhds (x := (1 : Matrix2)))).add
       ((he side).2.smul (tendsto_const_nhds (x := sigmaZ))))
   have hk : 1 - κ ≠ 0 := by
     have hE : 0 < E := (abs_nonneg m).trans_lt hmetal
-    have hreal : 1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E ≠ 0 := by
+    have hreal : 1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+        m E (sq_add_sq_ne_zero_of_metallic hmetal) ≠ 0 := by
       unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
       rw [ne_eq, sub_eq_zero, eq_div_iff (by positivity : 2 * (E ^ 2 + m ^ 2) ≠ 0)]
       nlinarith [sq_pos_of_pos hE, sq_nonneg m]
@@ -1624,7 +1630,10 @@ private theorem eventually_weighted_annulus_fourier_current_le
   apply (mul_le_mul_of_nonneg_left hF hW).trans
   calc
     _ ≤ W * (momentumMeasurePrefactor ℏ * ((2 * Real.pi * ε) * (C * ∫ p in (0 : ℝ)..P, k p))) := by gcongr
-    _ = _ := by unfold finiteCutoffBornDysonWeightedShellMass weightedMomentumMeasurePrefactor; dsimp only [C, k, D]; ring
+    _ = _ := by
+      rw [finiteCutoffBornDysonWeightedShellMass, if_pos hη, if_pos hW, if_pos hP]
+      dsimp only [weightedMomentumMeasurePrefactor, C, k, D]
+      ring
 
 /-- At fixed metallic cutoff, the disorder-normalized diagonally dressed current tends
 uniformly to zero outside large disks, with external width sent to zero before disorder.
@@ -1658,13 +1667,14 @@ theorem eventually_small_exterior_weightedFourier_current_ordered
     linarith
   let N (t : SpectralSide) (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator t v m E q.2 q.1 ℏ P
   let S₀ : Matrix2 := (E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ
-  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
+  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)
   obtain ⟨hr, he⟩ := finiteCutoffBornDyson_ordered_fourierData v m E ℏ P hv hh.ne' hP hmetal hcut
   have hx (t : SpectralSide) : Tendsto (N t) (l.curry l) (nhds S₀) :=
     (((he t).1.smul (tendsto_const_nhds (x := (1 : Matrix2)))).add
       ((he t).2.smul (tendsto_const_nhds (x := sigmaZ))))
   have hk : 1 - κ ≠ 0 := by
-    have hreal : 1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E ≠ 0 := by
+    have hreal : 1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+        m E (sq_add_sq_ne_zero_of_metallic hmetal) ≠ 0 := by
       unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
       rw [ne_eq, sub_eq_zero, eq_div_iff (by positivity : 2 * (E ^ 2 + m ^ 2) ≠ 0)]
       nlinarith [sq_pos_of_pos hE, sq_nonneg m]
@@ -1729,7 +1739,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
       v m E q.2 q.1 ℏ P • InternalSpace.inPlanePauli s
     let p₀ := Real.sqrt ((E ^ 2 - m ^ 2) / v ^ 2)
     let S (θ : ℝ) := (E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ + (((v * p₀ * Real.cos θ : ℝ) : ℂ) • sigmaX + ((v * p₀ * Real.sin θ : ℝ) : ℂ) • sigmaY)
-    let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
+    let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)
     Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) * finiteCutoffMomentumPolarInverseFourier ℏ P
       (fun p θ => (G q t p θ * V q * G q t.opposite p θ) i j) r)
       (l.curry l) (nhds ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
@@ -1751,7 +1761,8 @@ theorem tendsto_weightedFourier_current_onShell_ordered
     (((he u).1.smul (tendsto_const_nhds (x := (1 : Matrix2)))).add
       ((he u).2.smul (tendsto_const_nhds (x := sigmaZ))))
   have hk : 1 - κ ≠ 0 := by
-    have hreal : 1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E ≠ 0 := by
+    have hreal : 1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+        m E (sq_add_sq_ne_zero_of_metallic hmetal) ≠ 0 := by
       unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
       rw [ne_eq, sub_eq_zero, eq_div_iff (by positivity : 2 * (E ^ 2 + m ^ 2) ≠ 0)]
       nlinarith [sq_pos_of_pos hE, sq_nonneg m]
@@ -1770,28 +1781,34 @@ theorem tendsto_weightedFourier_current_onShell_ordered
       ← Complex.ofReal_pow, ← Complex.ofReal_sub] using hh'
   let μ := momentumMeasurePrefactor ℏ
   have hμ : 0 ≤ μ := by unfold μ momentumMeasurePrefactor; positivity
-  let ρ (q : ℝ × ℝ) (p : ℝ) := (q.1 * μ) * (p / Complex.normSq (D q p))
+  let ρ (q : ℝ × ℝ) (p : ℝ) :=
+    if Complex.normSq (D q p) = 0 then 0 else (q.1 * μ) * (p / Complex.normSq (D q p))
+  have hdensity (q : ℝ × ℝ) (hq : 0 < q.1 ∧ 0 < q.2) (p : ℝ) : Complex.normSq (D q p) ≠ 0 :=
+    (Complex.normSq_pos.mpr (finiteCutoffContinuumBornDysonDenominator_ne_zero
+      .retarded v m p 0 E q.2 q.1 ℏ P hq.2.ne' hq.1.le hP)).ne'
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
     have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
     exact (h.prod_mk h).filter_mono curry_le_prod
   have hρ : ∀ᶠ q in l.curry l, Continuous (ρ q) ∧ ∀ p ∈ Set.Icc 0 P, 0 ≤ ρ q p := by
     filter_upwards [hpos] with q hq
+    simp only [ρ, hdensity q hq, ite_false]
     have hd : Continuous (D q) := by unfold D finiteCutoffContinuumBornDysonDenominator; fun_prop
     refine ⟨(continuous_id.div (Complex.continuous_normSq.comp hd) (fun p =>
       (Complex.normSq_pos.mpr (finiteCutoffContinuumBornDysonDenominator_ne_zero
         .retarded v m p 0 E q.2 q.1 ℏ P hq.2.ne' hq.1.le hP)).ne')).const_mul _, ?_⟩
     exact fun p hp => mul_nonneg (mul_nonneg hq.1.le hμ) (div_nonneg hp.1 (Complex.normSq_nonneg _))
-  have hmass_eq (q : ℝ × ℝ) :
+  have hmass_eq (q : ℝ × ℝ) (hq : 0 < q.1 ∧ 0 < q.2) :
       finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 ℏ P / (2 * Real.pi) =
         ∫ p in (0 : ℝ)..P, ρ q p := by
-    unfold finiteCutoffBornDysonWeightedShellMass weightedMomentumMeasurePrefactor ρ
+    rw [finiteCutoffBornDysonWeightedShellMass, if_pos hq.2.ne', if_pos hq.1.le, if_pos hP]
+    simp only [weightedMomentumMeasurePrefactor, ρ, hdensity q hq, ite_false]
     rw [intervalIntegral.integral_const_mul]
     dsimp only [D, μ]
     field_simp [Real.pi_ne_zero]
   have hm : Tendsto (fun q => ∫ p in (0 : ℝ)..P, ρ q p) (l.curry l)
       (nhds ((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi))) :=
     ((tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E ℏ P hv hh hP hmetal hcut).div_const
-      (2 * Real.pi)).congr' (.of_forall hmass_eq)
+      (2 * Real.pi)).congr' (hpos.mono hmass_eq)
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) (nhds 0) :=
     (Filter.tendsto_fst.mono_left Filter.curry_le_prod).mono_right (show l ≤ nhds 0 from inf_le_left)
   have hoff (δ : ℝ) (hδ : 0 < δ) (ε : ℝ) (hε : 0 < ε) :
@@ -1825,6 +1842,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
       rw [Complex.normSq_apply]
       nlinarith [sq_nonneg (D q p).im]
     have hquot : p / Complex.normSq (D q p) ≤ P / c ^ 2 := div_le_div₀ hP hp.2 (sq_pos_of_pos hc) hnorm
+    simp only [ρ, if_neg (hdensity q hq p)]
     exact ((mul_le_mul_of_nonneg_left hquot (mul_nonneg hq.1.le hμ)).trans_eq
       (mul_assoc _ _ _)).trans hsq.le
   let phase (p θ : ℝ) := Complex.exp (Complex.I * (((dotProduct (polarPoint2D p θ) r / ℏ : ℝ) : ℂ)))
@@ -1856,7 +1874,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   simp_rw [ha]
   rw [intervalIntegral.integral_const_mul]
   change _ = (ρ q p : ℂ) * ∫ θ in (0 : ℝ)..(2 * Real.pi), g (u q,p) θ
-  simp only [ρ, Complex.ofReal_mul, Complex.ofReal_div]
+  simp only [ρ, if_neg (hdensity q hq p), Complex.ofReal_mul, Complex.ofReal_div]
   ring
 
 
