@@ -24,12 +24,15 @@ theorem vonNeumannEntropy_eigenbasisGibbsDensityOperator [Nonempty ι]
     (b : HilbertBasis ι ℂ H) (E : ι → ℝ) (β : ℝ)
     (hsum : EigenbasisGibbsSummable E β)
     (hint : EigenbasisGibbsEnergyIntegrable E β) :
+    have hentropy := (eigenbasisGibbsDensityOperator b E β hsum).vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal
+      b _ (eigenbasisGibbsDensityOperator_apply_basis b E β hsum)
+      (hasSum_negMulLog_eigenbasisGibbsProbability E β hsum hint)
+    have _hne := hentropy.1
     vonNeumannEntropy (eigenbasisGibbsDensityOperator b E β hsum) ≠ ⊤ ∧
       (vonNeumannEntropy (eigenbasisGibbsDensityOperator b E β hsum)).toReal =
         β * eigenbasisGibbsEnergyExpectation E β +
           Real.log (eigenbasisPartitionFunction E β) := by
-  exact (eigenbasisGibbsDensityOperator b E β hsum).vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal
-    b _ (eigenbasisGibbsDensityOperator_apply_basis b E β hsum)
-    (hasSum_negMulLog_eigenbasisGibbsProbability E β hsum hint)
+  intro hentropy hne
+  exact hentropy
 
 end QuantumTheory

@@ -84,6 +84,7 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
     hamiltonian.measurementExpectation ρ - (1 / β) * (vonNeumannEntropy ρ).toReal =
         -(1 / β) * Real.log (gibbsPartitionFunction hamiltonian β) ↔
       ρ = gibbsState hamiltonian β := by
+  have _hZ := (gibbsPartitionFunction_pos hamiltonian β).ne'
   constructor
   · intro hfree
     let d := eigenvectorFamily ρ.isTraceClass.isCompact

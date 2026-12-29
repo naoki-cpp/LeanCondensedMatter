@@ -248,7 +248,7 @@ private theorem cycleType_sub_swap_mul_le (σ : Perm α) (a b : α) :
 /-- Reflection length in a finite symmetric group is the total cycle excess. -/
 theorem transposition_wordLength_eq_cycleType_sub (σ : Perm α) :
     (transpositionGenerators α).wordLength σ = σ.cycleType.sum - σ.cycleType.card := by
-  have _hc := cycleType_card_le_sum σ
+  have _hc := cycleType_card_le_sum (α := α)
   apply le_antisymm (wordLength_le_cycleType_sub σ)
   obtain ⟨l, hl, he⟩ := (transpositionGenerators α).exists_isGeodesic σ
   subst σ

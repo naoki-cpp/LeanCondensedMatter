@@ -190,7 +190,8 @@ theorem radialCleanInterbandBastinPairLimitDensity_eq_energyDensity_mul_deriv
   unfold radialCleanInterbandBastinPairLimitDensity
   unfold cleanInterbandBastinPairLimitDensity
   unfold cleanInterbandBastinPairRadialEnergyDensity
-    radialBerryEnergyDensity radialEnergyDerivative
+    radialBerryEnergyDensity
+  rw [radialEnergyDerivative_eq hE]
   cases band <;>
     simp [berryCurvature_lower, berryCurvature_upper, bandSign] <;>
     field_simp [hE]

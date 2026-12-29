@@ -93,7 +93,7 @@ theorem eraseIdx_ofFn_eq_ofFn_succAbove {α : Type*} {m : ℕ}
     (List.ofFn C).eraseIdx (j : ℕ) = List.ofFn (fun i : Fin m => C (j.succAbove i)) := by
   apply List.ext_getElem
   · have _hlen : 1 ≤ (List.ofFn C).length := by simp
-    simp only [List.length_eraseIdx, List.length_ofFn, j.isLt, if_true, Nat.add_sub_cancel]
+    simp only [List.length_eraseIdx, List.length_ofFn, j.isLt, ite_true, Nat.add_sub_cancel]
   · intro i hi hj
     simp only [List.getElem_eraseIdx, List.getElem_ofFn, Fin.succAbove, Fin.lt_def, Fin.val_castSucc]
     split <;> rfl

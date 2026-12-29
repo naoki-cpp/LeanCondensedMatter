@@ -119,14 +119,21 @@ theorem tsum_modeOccupation_mul_canonicalBoltzmannWeight [Finite Mode]
         _ = _ := tsum_canonicalBoltzmannWeight_modeOccupation_ge ε β i
           (Nat.succ_le_of_lt (Finset.mem_range.mp hr))
 
+private theorem canonical_ne_zero [Finite Mode] (ε : Mode → ℝ) (β : ℝ) (N : ℕ) (i : Mode) :
+    Z ε β N ≠ 0 := by
+  letI : Nonempty (Sector N) := ⟨⟨Finsupp.single i N, particleNumber_single i N⟩⟩
+  exact (canonicalPartitionFunction_pos (Config := Occupation Mode) ε β N (summable_of_finite _)).ne'
+
 /-- The canonical mean occupation of mode `i` is the normalized sum of its
 occupation tails. The mode `i` witnesses nonemptiness of the sector. -/
 theorem tsum_modeOccupation_mul_canonicalGibbsProbability [Finite Mode]
     (ε : Mode → ℝ) (β : ℝ) (N : ℕ) (i : Mode) :
+    have _hZ := canonical_ne_zero ε β N i
     (∑' n : Sector N, (n.val i : ℝ) * eigenbasisGibbsProbability
       (fun m : Sector N => freeEigenvalue ε m.val) β n) =
       (∑ r ∈ Finset.range N,
         Real.exp (-(β * ε i) * ((r + 1 : ℕ) : ℝ)) * Z ε β (N - (r + 1))) / Z ε β N := by
+  intro hZ
   rw [← tsum_modeOccupation_mul_canonicalBoltzmannWeight ε β N i, div_eq_mul_inv,
     ← tsum_mul_right]
   refine tsum_congr fun n => ?_

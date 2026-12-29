@@ -682,6 +682,14 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
     let lhs ← onRange a[2]! a[5]!
     let rhs ← onRange a[3]! a[6]!
     return some ((a.set! 5 lhs).set! 6 rhs)
+  -- The curried function in sum_comm is used only on the two ranges
+  -- in its conclusion. Inspect both iterated sums with their actual binders.
+  if op == `Finset.sum_comm then
+    let t ← inferType e
+    if t.isAppOfArity `Eq 3 && t.appFn!.appArg!.isAppOfArity `Finset.sum 5 then
+      let a := e.getAppArgs
+      if a.back!.isLambda && (t.find? (· == a.back!)).isSome then
+        return some (a.pop.push t)
   if op == `Finset.smul_sum && e.getAppNumArgs == 8 then
     let a := e.getAppArgs
     return some (a.set! 6 (← onRange a[7]! a[6]!))
@@ -783,9 +791,10 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Bool × 
   | .app f x =>
     -- A redex checks the argument and the body with that actual argument,
     -- so an applied function is not mistaken for a universally quantified one.
-    if f.consumeMData.isLambda then
-      if let some msg ← visit seen lemmas x then return some msg
-      return ← visit seen lemmas ((mkApp f.consumeMData x).headBeta)
+    if e.getAppFn.consumeMData.isLambda then
+      for arg in e.getAppArgs do
+        if let some msg ← visit seen lemmas arg then return some msg
+      return ← visit seen lemmas (mkAppN e.getAppFn.consumeMData e.getAppArgs).headBeta
     if let some args ← scopedArgs? e then
       for i in [:args.size] do
         if let some msg ← visit seen lemmas args[i]! then
@@ -951,6 +960,12 @@ private theorem rewriteSafe (a b : ℝ) (h : a = b) (_ha : a ≠ 0) (_hb : b ≠
     1 / a = 1 / b := congrArg (fun x : ℝ => 1 / x) h
 private theorem rewriteMissing (a b : ℝ) (h : a = b) :
     1 / a = 1 / b := congrArg (fun x : ℝ => 1 / x) h
+private theorem commuteBound (n : ℕ) :
+    (∑ i ∈ Finset.range n, ∑ j ∈ Finset.range n, (n - j) + i) =
+    ∑ j ∈ Finset.range n, ∑ i ∈ Finset.range n, (n - j) + i := Finset.sum_comm
+private theorem commuteTooFar (n : ℕ) :
+    (∑ i ∈ Finset.range n, ∑ j ∈ Finset.range (n+2), (n - j) + i) =
+    ∑ j ∈ Finset.range (n+2), ∑ i ∈ Finset.range n, (n - j) + i := Finset.sum_comm
 private theorem sumRewrite (n : ℕ) :
     (∑ i ∈ Finset.range (n + 1), (n - i)) = ∑ i ∈ Finset.range (n + 1), (n - i) :=
   Finset.sum_congr rfl fun _ _ => rfl
@@ -1012,6 +1027,7 @@ run_cmd do
       throwError "domain proof regression for {name}: {missing}"
   for (name, expected) in #[(``rewriteSafe, true), (``rewriteMissing, false),
       (``branchRewrite, true), (``wrongBranchRewrite, false),
+      (``commuteBound, true), (``commuteTooFar, false),
       (``sumRewrite, true), (``sumRewriteBad, false)] do
     let .thmInfo t ← getConstInfo name | throwError "missing fixture {name}"
     let missing ← liftTermElabM <| missingBound #[] t.value

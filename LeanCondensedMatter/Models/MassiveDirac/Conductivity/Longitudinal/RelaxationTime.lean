@@ -48,13 +48,12 @@ open QuantumTheory.Transport
 /-- Upper-band Fermi-surface density-of-states factor from the isotropic radial Jacobian in the
 physical-momentum measure `d²p/(2πℏ)²`.
 
-The definition is total as a real-valued expression.  Its density-of-states interpretation and
-closed form below use the strict metallic regime, where the Fermi circle and radial derivative are
-nonzero. -/
+The strict metallic regime ensures both a positive Fermi radius and a nonzero radial slope. -/
 def upperBandFermiSurfaceDensityOfStates
-    (hbar v m fermiEnergy : ℝ) : ℝ :=
-  radialDensityOfStates 2 (Real.pi * momentumMeasurePrefactor hbar) (metallicFermiRadius v m fermiEnergy)
-    (radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy))
+    (hbar v m fermiEnergy : ℝ) (hv : v ≠ 0) (hmF : |m| < fermiEnergy) : ℝ :=
+  radialDensityOfStates 2 (Real.pi * momentumMeasurePrefactor hbar) (metallicFermiRadius v m fermiEnergy hv)
+    (radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy hv)) (by norm_num)
+    (radialEnergyDerivative_pos m hv (metallicFermiRadius_pos v m fermiEnergy hv hmF)).ne'
 
 /-- In the strict metallic regime `|m| < ε_F`, the Fermi-circle Jacobian gives the single-cone
 upper-band DOS
@@ -64,12 +63,17 @@ upper-band DOS
 theorem upperBandFermiSurfaceDensityOfStates_eq
     (hbar v m fermiEnergy : ℝ) (hhbar : hbar ≠ 0) (hv : v ≠ 0)
     (hmF : |m| < fermiEnergy) :
-    upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy =
+    upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy hv hmF =
       fermiEnergy / (2 * Real.pi * hbar ^ 2 * v ^ 2) := by
   have hF := (abs_nonneg m).trans_lt hmF
   have hp := metallicFermiRadius_pos v m fermiEnergy hv hmF
+  have _hE : energy v m (metallicFermiRadius v m fermiEnergy hv) 0 ≠ 0 := by
+    rw [energy_metallicFermiRadius v m fermiEnergy hv hmF.le]
+    exact hF.ne'
+  have _hnum := mul_ne_zero (pow_ne_zero 2 hv) hp.ne'
+  have _hslope := (radialEnergyDerivative_pos m hv hp).ne'
   rw [upperBandFermiSurfaceDensityOfStates, radialDensityOfStates,
-    abs_of_pos (radialEnergyDerivative_pos m hv hp), radialEnergyDerivative,
+    abs_of_pos (radialEnergyDerivative_pos m hv hp), radialEnergyDerivative_eq _hE,
     energy_metallicFermiRadius v m fermiEnergy hv hmF.le]
   unfold momentumMeasurePrefactor
   norm_num
@@ -84,10 +88,10 @@ This definition does not claim that `τ_tr` follows from the clean Hamiltonian o
 broadening. -/
 def zeroTemperatureRelaxationTimeLongitudinalConductivity
     (e hbar v m fermiEnergy : ℝ)
-    (transportLifetime : PositiveTransportLifetime) : ℝ :=
+    (hv : v ≠ 0) (hmF : |m| < fermiEnergy) (transportLifetime : PositiveTransportLifetime) : ℝ :=
   fermiSurfaceRelaxationTimeConductivity e
-    (upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy)
-    (isotropicFermiSurfaceMeanSquareVelocityX v m fermiEnergy) transportLifetime
+    (upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy hv hmF)
+    (isotropicFermiSurfaceMeanSquareVelocityX v m fermiEnergy hv) transportLifetime
 
 /-- Closed single-cone zero-temperature massive-Dirac relaxation-time benchmark
 
@@ -99,7 +103,7 @@ theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_eq
     (hhbar : hbar ≠ 0) (hv : v ≠ 0)
     (hmF : |m| < fermiEnergy) :
     zeroTemperatureRelaxationTimeLongitudinalConductivity
-        e hbar v m fermiEnergy transportLifetime =
+        e hbar v m fermiEnergy hv hmF transportLifetime =
       e ^ 2 * transportLifetime.lifetime * (fermiEnergy ^ 2 - m ^ 2) /
         (4 * Real.pi * hbar ^ 2 * fermiEnergy) := by
   have hfermiNe := ((abs_nonneg m).trans_lt hmF).ne'
@@ -117,7 +121,7 @@ theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_pos
     (he : e ≠ 0) (hhbar : hbar ≠ 0) (hv : v ≠ 0)
     (hmF : |m| < fermiEnergy) :
     0 < zeroTemperatureRelaxationTimeLongitudinalConductivity
-      e hbar v m fermiEnergy transportLifetime := by
+      e hbar v m fermiEnergy hv hmF transportLifetime := by
   apply fermiSurfaceRelaxationTimeConductivity_pos
   · exact he
   · exact radialDensityOfStates_pos 2 _ _ _ (by norm_num)

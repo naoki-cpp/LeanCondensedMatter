@@ -44,19 +44,25 @@ noncomputable section
   unfold energy
   rw [energySq_polar]
 
-/-- Radial derivative of the positive massive-Dirac energy. -/
+/-- Radial derivative away from zero energy. At the cone tip use the symmetric
+slope, zero by evenness. The ordinary derivative theorem below requires nonzero energy. -/
 def radialEnergyDerivative (v m p : ℝ) : ℝ :=
-  v ^ 2 * p / energy v m p 0
+  if energy v m p 0 = 0 then 0 else v ^ 2 * p / energy v m p 0
+
+theorem radialEnergyDerivative_eq {v m p : ℝ} (h : energy v m p 0 ≠ 0) :
+    radialEnergyDerivative v m p = v ^ 2 * p / energy v m p 0 :=
+  ite_eq_right h
 
 /-- At positive radial momentum a dispersing cone has positive group velocity,
 including at zero mass. On the Fermi circle this is the velocity in
 [Ado et al., Eq. (17)](https://arxiv.org/pdf/1710.09354#page=4) in their units. -/
 theorem radialEnergyDerivative_pos {v p : ℝ} (m : ℝ) (hv : v ≠ 0) (hp : 0 < p) :
     0 < radialEnergyDerivative v m p := by
-  apply div_pos (mul_pos (sq_pos_of_ne_zero hv) hp)
-  exact Real.sqrt_pos.mpr (add_pos_of_pos_of_nonneg
+  have hE : 0 < energy v m p 0 := Real.sqrt_pos.mpr (add_pos_of_pos_of_nonneg
     (mul_pos (sq_pos_of_ne_zero hv) (add_pos_of_pos_of_nonneg (sq_pos_of_pos hp) (sq_nonneg _)))
     (sq_nonneg _))
+  rw [radialEnergyDerivative_eq hE.ne']
+  exact div_pos (mul_pos (sq_pos_of_ne_zero hv) hp) hE
 
 /-- The radial derivative is valid at any nonzero energy, without assuming a global mass gap. -/
 theorem hasDerivAt_energy_radial (v m p : ℝ) (hE : energy v m p 0 ≠ 0) :
@@ -65,7 +71,8 @@ theorem hasDerivAt_energy_radial (v m p : ℝ) (hE : energy v m p 0 ≠ 0) :
     simpa [energySq] using ((hasDerivAt_pow 2 p).const_mul (v ^ 2)).add_const (m ^ 2)
   have hsq : energySq v m p 0 ≠ 0 := by rw [← energy_sq]; exact pow_ne_zero _ hE
   change Real.sqrt (energySq v m p 0) ≠ 0 at hE
-  unfold radialEnergyDerivative energy
+  rw [radialEnergyDerivative_eq hE]
+  unfold energy
   convert hpoly.sqrt hsq using 1
   field_simp [hE]
 
@@ -73,7 +80,9 @@ theorem hasDerivAt_energy_radial (v m p : ℝ) (hE : energy v m p 0 ≠ 0) :
 theorem continuous_radialEnergyDerivative
     (v m : ℝ) (hm : m ≠ 0) :
     Continuous (radialEnergyDerivative v m) := by
-  unfold radialEnergyDerivative
+  have hn (p : ℝ) : energy v m p 0 ≠ 0 := (energy_pos_of_mass_ne_zero v m p 0 hm).ne'
+  rw [show radialEnergyDerivative v m = fun p => v ^ 2 * p / energy v m p 0 from
+    funext fun p => radialEnergyDerivative_eq (hn p)]
   have hE : Continuous (fun p : ℝ => energy v m p 0) := by
     unfold energy energySq
     fun_prop

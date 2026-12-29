@@ -83,7 +83,7 @@ theorem tendsto_disorder_mul_conductivity_born_rta
       (nhds
         (((referenceDisorderStrength *
           zeroTemperatureRelaxationTimeLongitudinalConductivity
-            e hbar v m probeEnergy
+            e hbar v m probeEnergy hvelocity hmetal
             (continuumBornUpperBandPositiveTransportLifetime
               v m probeEnergy referenceDisorderStrength hbar
               hvelocity hhbar hdisorder hmetal) : ℝ) : ℂ))) := by
