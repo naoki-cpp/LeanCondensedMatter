@@ -54,7 +54,7 @@ theorem intervalAverage_swap {a b c d : ℝ} (F : ℝ → ℝ → ℝ)
   by_cases hcd : c = d
   · subst d
     simp [setAverage_eq]
-  have _h₁ := sub_ne_zero.mpr hab.symm
+  have _h₁ := sub_ne_zero.mpr (Ne.symm hab)
   have _h₂ := sub_ne_zero.mpr (Ne.symm hcd)
   simp_rw [interval_average_eq_div, div_eq_mul_inv, intervalIntegral.integral_mul_const]
   have h := hF.continuousOn.integrableOn_compact

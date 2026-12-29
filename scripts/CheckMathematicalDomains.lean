@@ -373,6 +373,11 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isAppOf `Neg.neg then rs := rs.push ``negNe
   if x.isAppOf `Mathlib.Tactic.FieldSimp.NF.eval then
     rs := rs ++ #[``nfEmptyNe, `Mathlib.Tactic.FieldSimp.NF.cons_ne_zero]
+  if x.isAppOf `QuantumTheory.TwoBand.bandSign then rs := rs.push ``QuantumTheory.TwoBand.bandSign_ne_zero
+  if x.isAppOf `QuantumTheory.Models.MassiveDirac.interbandEnergyGap then
+    rs := rs.push ``QuantumTheory.Models.MassiveDirac.interbandEnergyGap_ne_zero
+  if x.isAppOf `QuantumTheory.Models.RashbaExchange.interbandEnergyGap then
+    rs := rs.push ``QuantumTheory.Models.RashbaExchange.interbandEnergyGap_ne_zero
   if x.isAppOf `QuantumTheory.planckConstantFromReduced then rs := rs.push ``planckNe
   if x.isAppOf `OfNat.ofNat then rs := rs ++ #[`OfNat.ofNat_ne_zero, `one_ne_zero]
   if x.isAppOf `OfNat.ofNat || x.isFVar then rs := rs.push `NeZero.ne

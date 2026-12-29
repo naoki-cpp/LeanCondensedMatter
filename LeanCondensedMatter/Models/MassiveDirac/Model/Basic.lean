@@ -124,9 +124,11 @@ def energy (v m px py : ℝ) : ℝ :=
 def bandEnergy (band : TwoBand) (v m px py : ℝ) : ℝ :=
   bandSign band * energy v m px py
 
-/-- Closed clean massive-Dirac Berry-curvature benchmark before occupation/integration. -/
+/-- Closed clean massive-Dirac Berry-curvature benchmark before occupation/integration.
+Use zero at a crossing as a representative for integration. No individual
+band curvature is assigned physical meaning at that point. -/
 def berryCurvature (band : TwoBand) (v m px py : ℝ) : ℝ :=
-  -(bandSign band * m * v ^ 2) / (2 * energy v m px py ^ 3)
+  if energy v m px py = 0 then 0 else -(bandSign band * m * v ^ 2) / (2 * energy v m px py ^ 3)
 
 /-- `E²` recovers the dispersion polynomial. -/
 theorem energy_sq (v m px py : ℝ) :
@@ -173,16 +175,16 @@ theorem hamiltonian_mul_self (v m px py : ℝ) :
   simp [bandEnergy]
 
 /-- Upper-band Berry curvature `Ω₊ = -m v²/(2E³)`. -/
-theorem berryCurvature_upper (v m px py : ℝ) :
+theorem berryCurvature_upper (v m px py : ℝ) (hE : energy v m px py ≠ 0) :
     berryCurvature .upper v m px py =
       -(m * v ^ 2) / (2 * energy v m px py ^ 3) := by
-  simp [berryCurvature]
+  simp [berryCurvature, hE]
 
 /-- Lower-band Berry curvature `Ω₋ = +m v²/(2E³)`. -/
-theorem berryCurvature_lower (v m px py : ℝ) :
+theorem berryCurvature_lower (v m px py : ℝ) (hE : energy v m px py ≠ 0) :
     berryCurvature .lower v m px py =
       (m * v ^ 2) / (2 * energy v m px py ^ 3) := by
-  simp [berryCurvature]
+  simp [berryCurvature, hE]
 
 /-- Reversing the Dirac mass leaves the positive dispersion unchanged. -/
 theorem energy_neg_mass (v m px py : ℝ) :
@@ -193,18 +195,20 @@ theorem energy_neg_mass (v m px py : ℝ) :
 theorem berryCurvature_oppositeBand (band : TwoBand) (v m px py : ℝ) :
     berryCurvature (oppositeBand band) v m px py =
       -berryCurvature band v m px py := by
-  simp [berryCurvature, bandSign_oppositeBand, neg_div]
+  by_cases hE : energy v m px py = 0 <;>
+    simp [berryCurvature, hE, bandSign_oppositeBand, neg_div]
 
 /-- Reversing the time-reversal-breaking mass reverses the Berry curvature. -/
 theorem berryCurvature_neg_mass (band : TwoBand) (v m px py : ℝ) :
     berryCurvature band v (-m) px py =
       -berryCurvature band v m px py := by
-  simp [berryCurvature, energy_neg_mass, neg_div]
+  by_cases hE : energy v m px py = 0 <;>
+    simp [berryCurvature, energy_neg_mass, hE, neg_div]
 
 /-- Removing the mass gives zero algebraic Berry curvature. -/
 theorem berryCurvature_massless (band : TwoBand) (v px py : ℝ) :
     berryCurvature band v 0 px py = 0 := by
-  simp [berryCurvature]
+  by_cases hE : energy v 0 px py = 0 <;> simp [berryCurvature, hE]
 
 end
 

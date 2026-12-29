@@ -88,7 +88,7 @@ private theorem gap_ne_zero (k : {k // k ≠ n.position}) (b : TwoBand) :
   intro he
   apply ne_oppositeBand b
   apply shiftedEnergy_injective 0 (n.energy k) (n.energy_ne_zero k)
-  simpa only [zero_add] using he
+  simpa only [bandEnergy, zero_add] using he
 
 /-- The signed spectral projectors are defined only where the two energies differ. -/
 def bandProjector (k : {k // k ≠ n.position}) (b : TwoBand) : PauliMatrix :=

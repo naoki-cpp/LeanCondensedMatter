@@ -112,6 +112,10 @@ theorem radius_lt_abs_interbandEnergyGap_of_lt_two_mul_abs_mass
   exact lt_of_lt_of_le hradius
     (two_mul_abs_mass_le_abs_interbandEnergyGap band v m px py)
 
+theorem interbandEnergyGap_ne_zero (band : TwoBand) (v m px py : ℝ)
+    (hE : energy v m px py ≠ 0) : interbandEnergyGap band v m px py ≠ 0 :=
+  sub_ne_zero.mpr ((bandEnergy_injective v m px py hE).ne (ne_oppositeBand band))
+
 /-- Exact complex `x-y` interband force numerator. The symmetric term is the in-plane product,
 while the antisymmetric imaginary term is the mass component of the normalized Pauli vector. -/
 theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)

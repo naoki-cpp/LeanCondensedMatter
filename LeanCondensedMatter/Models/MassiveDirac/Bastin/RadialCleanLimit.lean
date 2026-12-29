@@ -193,7 +193,7 @@ theorem radialCleanInterbandBastinPairLimitDensity_eq_energyDensity_mul_deriv
     radialBerryEnergyDensity
   rw [radialEnergyDerivative_eq hE]
   cases band <;>
-    simp [berryCurvature_lower, berryCurvature_upper, bandSign] <;>
+    simp [berryCurvature_lower _ _ _ _ hE, berryCurvature_upper _ _ _ _ hE, bandSign] <;>
     field_simp [hE]
 
 /-- The clean radial energy density is continuous on the positive-energy image of any radial

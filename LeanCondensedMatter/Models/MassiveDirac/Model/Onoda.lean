@@ -151,14 +151,17 @@ The rotation preserves the orientation; the mass to use is −Δ₀, not Δ₀.
 With the paper's reversed band index this gives the sign of
 [Eq. (11)](https://arxiv.org/pdf/0712.0210#page=4). -/
 theorem forceMatrixBerryCurvature_eq_dirac (b : TwoBand) (px py : ℝ) :
-    RashbaExchange.forceMatrixBerryCurvature s.toRashba b px py =
+    have hE : RashbaExchange.spinOrbitEnergy s.toRashba px py ≠ 0 := by
+      rw [spinOrbitEnergy_eq]
+      exact (energy_pos_of_mass_ne_zero _ _ _ _ (neg_ne_zero.mpr s.halfGap_pos.ne')).ne'
+    RashbaExchange.forceMatrixBerryCurvature s.toRashba b px py hE =
       MassiveDirac.berryCurvature b s.velocity (-s.halfGap) (-py) px := by
-  have hE : RashbaExchange.spinOrbitEnergy s.toRashba px py ≠ 0 := by
-    rw [spinOrbitEnergy_eq]
-    exact (energy_pos_of_mass_ne_zero _ _ _ _ (neg_ne_zero.mpr s.halfGap_pos.ne')).ne'
+  intro hE
+  have hD := hE
+  rw [spinOrbitEnergy_eq] at hD
   rw [RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature _ _ _ _ hE,
-    RashbaExchange.berryCurvature, spinOrbitEnergy_eq]
-  simp [MassiveDirac.berryCurvature, toRashba]
+    RashbaExchange.berryCurvature, ite_eq_right hE, spinOrbitEnergy_eq]
+  simp [MassiveDirac.berryCurvature, hD, toRashba]
 
 /-- E_res in Fig. 1: the upper edge at p = 0 measured from the lower-band bottom. -/
 def resonanceEnergy : ℝ :=

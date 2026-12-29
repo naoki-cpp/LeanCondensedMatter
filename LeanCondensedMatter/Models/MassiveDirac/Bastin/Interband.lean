@@ -55,7 +55,7 @@ theorem bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvat
   have hop := him (oppositeBand band)
   rw [oppositeBand_oppositeBand, bandSign_oppositeBand] at hop
   rw [bastinInterbandBlockDifference, bandCurrentBlockTrace_swap 1 0 band (oppositeBand band),
-    Complex.sub_im, him, hop, interbandEnergyGap_eq, berryCurvature]
+    Complex.sub_im, him, hop, interbandEnergyGap_eq, berryCurvature, ite_eq_right hE]
   rw [mul_pow, mul_pow, bandSign_sq]
   field_simp [hE]
   ring
