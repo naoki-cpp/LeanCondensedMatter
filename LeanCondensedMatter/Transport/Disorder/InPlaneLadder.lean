@@ -76,13 +76,13 @@ theorem tendsto_inPlaneLadderSolvedVector_y_div
     (hdet : Tendsto (fun q => (1 - Matrix.planarRotationBlock (rung q)).det) l (nhds D)) (hD : D ≠ 0) :
     Tendsto (fun q => inPlaneLadderSolvedVector (rung q) 1 / scale q) l (nhds (b / D)) := by
   refine (hy.div hdet hD).congr' ?_
+  change ∀ᶠ q in l, rung q 1 / scale q / (1 - Matrix.planarRotationBlock (rung q)).det =
+    inPlaneLadderSolvedVector (rung q) 1 / scale q
   refine ((hdet.eventually_ne hD).and hscale).mono ?_
   intro q hdata
   have hd := hdata.1
   have _hq := hdata.2
-  dsimp only
   rw [inPlaneLadderSolvedVector_apply_y _ hd, div_right_comm]
-  rfl
 
 /-- Exact remainder after keeping the transverse coefficient once, as in
 Ado et al., arXiv:1504.03658, Eqs. (9)–(11). Use the signed transverse entry of

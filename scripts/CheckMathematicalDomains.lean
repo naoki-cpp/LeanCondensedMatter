@@ -654,7 +654,7 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
     return mkApp2 f.appFn!.appFn! (← underFilter f.appFn!.appArg! src) f.appArg!
   -- Pointwise arithmetic on functions elaborates to operations on the Pi type.
   -- Attach the source filter to each operand evaluated at that same point.
-  if #[`HDiv.hDiv, `HMul.hMul, `HAdd.hAdd, `HSub.hSub, `HSMul.hSMul,
+  if #[`HDiv.hDiv, `HPow.hPow, `HMul.hMul, `HAdd.hAdd, `HSub.hSub, `HSMul.hSMul,
       `Neg.neg, `Norm.norm].contains (f.getAppFn.constName?.getD .anonymous) then
     let ty ← inferType f
     if ty.isForall then
@@ -964,7 +964,7 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         mkLambdaFVars #[i] (mkApp a[3]! arg).headBeta
       return some (a.set! 3 composed)
   -- In a limit combinator, pair each function with its own Tendsto premise.
-  unless #[`Filter.Tendsto.ofReal, `Filter.Tendsto.mono_right, `tendsto_nhds, `tendsto_nhds_of_tendsto_nhdsWithin, `squeeze_zero', `Filter.Tendsto.smul, `Filter.Tendsto.eventually,
+  unless #[`Filter.Tendsto.pow, `Filter.Tendsto.ofReal, `Filter.Tendsto.mono_right, `tendsto_nhds, `tendsto_nhds_of_tendsto_nhdsWithin, `squeeze_zero', `Filter.Tendsto.smul, `Filter.Tendsto.eventually,
       `Filter.Tendsto.eventually_ne, `Filter.Tendsto.comp, `Filter.Tendsto.const_mul, `Filter.Tendsto.mul,
       `Filter.Tendsto.add, `Filter.Tendsto.sub_const, `Filter.Tendsto.const_sub, `Filter.Tendsto.sub, `Filter.Tendsto.neg, `Filter.Tendsto.div,
       `Filter.Tendsto.div_const, `Filter.Tendsto.norm, `Filter.Tendsto.mul_const, `Filter.Tendsto.neg_mul_atTop, `Filter.Tendsto.isBoundedUnder_le].contains op do return none

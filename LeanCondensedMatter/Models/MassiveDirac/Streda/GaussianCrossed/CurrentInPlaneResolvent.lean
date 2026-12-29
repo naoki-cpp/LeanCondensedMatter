@@ -1133,6 +1133,10 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
   rw [dist_comm, dist_zero_right, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
   have hd : Continuous (D q) := by unfold D; fun_prop
   have henv (p : ℝ) (hp : p ∈ Set.Icc 0 P) (θ : ℝ) : ‖G q p θ i j‖ ≤ C q / ‖D q p‖ := by
+    have _hden : ‖finiteCutoffContinuumBornDysonDenominator
+        .retarded v m p 0 E q.2 q.1 hbar P‖ ≠ 0 := by
+      rw [heq]
+      exact norm_ne_zero_iff.mpr (hn p)
     rw [← heq]
     exact norm_greenEntry_le_retarded_shell s v m E q.2 q.1 hbar P p θ i j hq.2.ne' hq.1.le hP hp
   have hint : IntervalIntegrable (fun p => p * (C q / ‖D q p‖)) volume 0 P :=

@@ -340,10 +340,13 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
     · simp [n0, Matrix.cons_val_one]
   rw [htarget] at hclosed
   apply Tendsto.congr' ?_ hclosed
-  filter_upwards [hwidth.eventually self_mem_nhdsWithin] with disorderStrength hw
-  simpa [finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary,
-    center, width, scale] using
-    (currentRungBoundary_eq_lorentzianIntegral
+  refine (hwidth.eventually self_mem_nhdsWithin).mono ?_
+  intro disorderStrength hw
+  have _hpos : 0 < width disorderStrength := hw
+  have _hpoint (p : ℝ) :
+      (center disorderStrength - v ^ 2 * p ^ 2) ^ 2 + width disorderStrength ^ 2 ≠ 0 :=
+    (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos _hpos)).ne'
+  exact (currentRungBoundary_eq_lorentzianIntegral
       output v m probeEnergy disorderStrength hbar pMax hvelocity hhbar hw).symm
 
 /-- Positive radial mass controlling a finite-cutoff Fourier Green sandwich:

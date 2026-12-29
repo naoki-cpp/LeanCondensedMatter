@@ -311,7 +311,13 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
   · have h := ((hB.pow 2).neg).div (hA.mul hD) (mul_ne_zero ha hd)
     rw [show a * a ^ 2 = a ^ 3 by ring] at h
     apply h.congr'
-    filter_upwards [hwpos, hA.eventually_ne ha, hD.eventually_ne hd] with q hq hAq hDq
+    change ∀ᶠ q in l.curry l, -(R q 1 / (q.1 : ℂ)) ^ 2 / (A q * D q) =
+      (S q 0 - F q) / (q.1 : ℂ) ^ 2
+    refine ((hwpos.and (hA.eventually_ne ha)).and (hD.eventually_ne hd)).mono ?_
+    intro q hdata
+    have hq := hdata.1.1
+    have hAq := hdata.1.2
+    have hDq := hdata.2
     rw [show S q 0 = A q / D q from inPlaneLadderSolvedVector_apply_x (R q) hDq]
     change -(R q 1 / (q.1 : ℂ)) ^ 2 / (A q * D q) = (A q / D q - (A q)⁻¹) / (q.1 : ℂ) ^ 2
     field_simp [hAq, hDq, Complex.ofReal_ne_zero.mpr hq.ne']

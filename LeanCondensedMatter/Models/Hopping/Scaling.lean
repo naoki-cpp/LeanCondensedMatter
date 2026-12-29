@@ -120,6 +120,11 @@ theorem tendsto_log_anomalousHall_div_log_longitudinal
   rw [show (0 + A.enhancement * 0 + (2 - A.enhancement) * (-1)) / (-1) =
       2 - A.enhancement by ring] at h
   refine h.congr' ?_
+  change ∀ᶠ x in l, (log |A.hallPrefactor x| / A.barrier x +
+      A.enhancement * (log (A.prefactor x) / A.barrier x) +
+      (2 - A.enhancement) * (log (A.longitudinal x) / A.barrier x)) /
+      (log (A.longitudinal x) / A.barrier x) =
+    log |A.anomalousHall x| / log (A.longitudinal x)
   refine (((hp.and hh).and (ht.eventually (eventually_gt_atTop 0))).and hn).mono ?_
   intro x hdata
   have px := hdata.1.1.1
@@ -129,7 +134,6 @@ theorem tendsto_log_anomalousHall_div_log_longitudinal
   have lx : 0 < A.longitudinal x := mul_pos px (exp_pos _)
   have pm := Real.rpow_pos_of_pos px A.enhancement
   have lm := Real.rpow_pos_of_pos lx (2 - A.enhancement)
-  simp only [Pi.div_apply]
   rw [A.anomalousHall_eq_rpow px, abs_mul, abs_mul, abs_of_pos pm, abs_of_pos lm,
     log_mul (mul_ne_zero (abs_ne_zero.mpr hx') pm.ne') lm.ne',
     log_mul (abs_ne_zero.mpr hx') pm.ne', Real.log_rpow px, Real.log_rpow lx,
