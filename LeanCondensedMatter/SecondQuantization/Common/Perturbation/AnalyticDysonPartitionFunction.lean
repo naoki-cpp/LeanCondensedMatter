@@ -56,7 +56,7 @@ theorem hasSum_dysonTraceCoeff_analyticDysonPartitionFunction
     HasSum
       (fun n : ℕ => lam ^ n * dysonTraceCoeff energy β V n)
       (analyticDysonPartitionFunction energy β V lam) := by
-  refine ((hasSum_dysonPropagatorCoeff energy V hβ lam).map_weighted
+  refine ((hasSum_dysonPropagatorCoeff energy V hβ lam).1.map_weighted
     ContinuousLinearMap.finiteDimensionalOperatorTrace).congr_fun ?_
   intro n
   rw [smul_eq_mul, dysonPropagatorCoeff, continuousDiagonalEvolution, ← map_mul]
