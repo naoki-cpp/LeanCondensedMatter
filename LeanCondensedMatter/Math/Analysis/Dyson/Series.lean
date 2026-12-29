@@ -308,7 +308,14 @@ theorem hasSum_weightedCauchy {f g : ℕ → A} {F G : A} (lam : ℂ)
     exact hs
   · have hs := hasSum_sum_range_mul_of_summable_norm hf.2.norm hg.2.norm
     refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun n => ?_) hs.summable
-    exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ => norm_mul_le _ _)
+    let x := fun k : ℕ => lam ^ k • f k
+    let y := fun k : ℕ => lam ^ k • g k
+    have bound : ‖∑ p ∈ Finset.antidiagonal n, x p.1 * y p.2‖ ≤
+        ∑ p ∈ Finset.antidiagonal n, ‖x p.1‖ * ‖y p.2‖ :=
+      (norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ => norm_mul_le _ _)
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+      Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at bound
+    exact bound
 
 /-- On a bounded nonnegative interval, the generic Dyson series converges uniformly in norm. -/
 theorem hasSumUniformlyOn_evolution_of_bound {V : ℝ → A} {β M : ℝ}
