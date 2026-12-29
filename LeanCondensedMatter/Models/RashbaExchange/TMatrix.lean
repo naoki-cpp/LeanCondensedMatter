@@ -51,9 +51,12 @@ theorem star_dysonGreenMatrix (H : HamiltonianParameters) (z : ℂ) (S : PauliMa
     star ((z • (1 : PauliMatrix) - hamiltonian H px py - S)⁻¹) =
       (star z • (1 : PauliMatrix) - hamiltonian H px py - star S)⁻¹ := by
   have _hadj : IsUnit (z • (1 : PauliMatrix) - hamiltonian H px py - S).conjTranspose := h.star
+  have hshift : star (z • (1 : PauliMatrix) - hamiltonian H px py - S) =
+      star z • (1 : PauliMatrix) - hamiltonian H px py - star S := by
+    rw [star_sub, star_sub, star_smul, star_one, (hamiltonian_isHermitian H px py).isSelfAdjoint.star_eq]
+  have _hu := h.star
   rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_nonsing_inv,
-    ← Matrix.star_eq_conjTranspose, star_sub, star_sub, star_smul, star_one,
-    (hamiltonian_isHermitian H px py).isSelfAdjoint.star_eq]
+    ← Matrix.star_eq_conjTranspose, hshift]
 
 /-- Taking the adjoint preserves the cutoff and the real momentum measure. -/
 theorem star_localGreenMatrix (H : HamiltonianParameters) (z : ℂ) (S : PauliMatrix)
@@ -223,6 +226,7 @@ theorem selfConsistentTMatrix_iff (H : HamiltonianParameters)
       scalarImpuritySelfEnergy n u G h =
         (n * (u : ℂ) * α / D) • (1 : PauliMatrix) +
           (n * (u : ℂ) * β / D) • pauliZ := by
+    have _hu : IsUnit (α • (1 : PauliMatrix) - β • pauliZ) := hshift ▸ h
     rw [scalarImpuritySelfEnergy, scalarImpurityTMatrix, ← Ring.inverse_of_isUnit h,
       ← Matrix.nonsing_inv_eq_ringInverse, hshift, Matrix.inv_eq_right_inv (by
         simpa [D, α, β] using pauliShiftMatrix_mul_closedInverse α 0 0 β

@@ -233,8 +233,9 @@ theorem tendsto_integral_gaussianCrossedTraceKernel_of_window_tail
   apply MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm μ L K (fun u r => G u (-r)) S D hD B hB hG hlocal
   intro ε hε
   let C := k * (Fintype.card ι : ℝ) * M
-  let δ := ε / (C + 1)
   have hC : 0 ≤ C := by dsimp [C]; positivity
+  have _hc : C + 1 ≠ 0 := by positivity
+  let δ := ε / (C + 1)
   have hδ : 0 < δ := by dsimp [δ]; positivity
   obtain ⟨n, hn⟩ := htail δ hδ
   refine ⟨n, ?_⟩

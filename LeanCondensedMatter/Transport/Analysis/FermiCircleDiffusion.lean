@@ -162,6 +162,7 @@ theorem tendsto_uniformCircleDensityResponse_diffusive
       ε ^ 2 * uniformCircleDensityResponse r (ε ^ 2 * z) (ε * (q * v)) hr
         (mul_pos (sq_pos_of_pos h) hz) else 0)
       (𝓝[>] 0) (𝓝 (1 / (z + (v ^ 2 / (2 * r)) * q ^ 2))) := by
+  have _hz : z + v ^ 2 / (2 * r) * q ^ 2 ≠ 0 := by positivity
   let x : ℝ → ℝ := fun ε => ε ^ 2 * z + r
   let y : ℝ → ℝ := fun ε => ε * (q * v)
   have hxpos (ε : ℝ) : 0 < x ε := add_pos_of_nonneg_of_pos (mul_nonneg (sq_nonneg _) hz.le) hr

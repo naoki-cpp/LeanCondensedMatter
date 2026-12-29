@@ -30,6 +30,14 @@ namespace LeanCondensedMatter.Crystal
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
+private theorem finite_basis_span [FiniteDimensional ℝ V] {ι : Type*}
+    {L : Submodule ℤ V} [DiscreteTopology L] (b : Module.Basis ι ℤ L) :
+    Module.Finite ℤ (Submodule.span ℤ (Set.range (L.subtype ∘ b))) := by
+  have hspan : Submodule.span ℤ (Set.range (L.subtype ∘ b)) = L := by
+    rw [Set.range_comp, ← Submodule.map_span, b.span_eq, Submodule.map_top, Submodule.range_subtype]
+  rw [hspan]
+  infer_instance
+
 /-- The metric tensor of a lattice basis is positive definite. Discreteness suffices:
 the lattice may lie in a proper subspace and no atomic motif is required. -/
 theorem gram_posDef_of_latticeBasis [FiniteDimensional ℝ V] {ι : Type*}
@@ -39,9 +47,7 @@ theorem gram_posDef_of_latticeBasis [FiniteDimensional ℝ V] {ι : Type*}
   letI := Fintype.ofFinite ι
   have hspan : Submodule.span ℤ (Set.range (L.subtype ∘ b)) = L := by
     rw [Set.range_comp, ← Submodule.map_span, b.span_eq, Submodule.map_top, Submodule.range_subtype]
-  letI : Module.Finite ℤ (Submodule.span ℤ (Set.range (L.subtype ∘ b))) := by
-    rw [hspan]
-    infer_instance
+  letI := finite_basis_span b
   change (Matrix.gram ℝ (L.subtype ∘ b)).PosDef
   rw [Matrix.posDef_gram_iff_linearIndependent, linearIndependent_iff_card_eq_finrank_span,
     Real.finrank_eq_int_finrank_of_discrete (by rw [hspan]; infer_instance),

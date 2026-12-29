@@ -50,6 +50,8 @@ theorem tendsto_disorder_mul_conductivity
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by
     nlinarith [sq_pos_of_ne_zero (ne_of_gt hprobe), sq_nonneg m]
+  have _hd : ((Real.pi * (probeEnergy ^ 2 + m ^ 2 * 3) : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (by positivity)
   have htarget :
       (((bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ) : ℂ)) *
           (2 * ((((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))) ^ 2 *

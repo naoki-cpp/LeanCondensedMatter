@@ -1103,6 +1103,8 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
       (finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P) / μ =
       q.1 * ∫ p in (0 : ℝ)..P, p / Complex.normSq (D q p) := by
     have _hn (p : ℝ) := (Complex.normSq_pos.mpr (hd p)).ne'
+    have _hd (p : ℝ) : Complex.normSq (finiteCutoffContinuumBornDysonDenominator
+        .retarded v m p 0 E q.2 q.1 hbar P) ≠ 0 := by rw [heq]; exact _hn p
     rw [finiteCutoffBornDysonWeightedShellMass, ite_eq_left hq.2.ne', ite_eq_left hq.1.le, ite_eq_left hP]
     unfold weightedMomentumMeasurePrefactor
     simp_rw [heq]

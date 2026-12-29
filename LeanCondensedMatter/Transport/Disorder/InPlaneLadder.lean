@@ -101,6 +101,8 @@ theorem inPlaneLadderSolvedVector_zero_transverse (x : ℂ)
     (hd : (1 - Matrix.planarRotationBlock (![x, 0] : Fin 2 → ℂ)).det ≠ 0) :
     inPlaneLadderSolvedVector ((![x, 0] : Fin 2 → ℂ)) =
       (![(1 - x)⁻¹, 0] : Fin 2 → ℂ) := by
+  have _hx : (1 - x) * (1 - x) ≠ 0 := by
+    simpa [Matrix.det_one_sub_planarRotationBlock, pow_two] using hd
   funext direction
   fin_cases direction <;>
     simp [inPlaneLadderSolvedVector_apply_x _ hd, inPlaneLadderSolvedVector_apply_y _ hd,

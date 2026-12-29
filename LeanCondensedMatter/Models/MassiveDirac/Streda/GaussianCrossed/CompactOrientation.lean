@@ -165,6 +165,7 @@ private theorem tendsto_integral_polar_of_tendstoUniformly_zero {Q : Type*} {l :
       (ρ : ℂ) * f q (polarPoint2D ρ θ)) l (nhds 0) := by
   rw [Metric.tendsto_nhds]
   intro ε hε
+  have _hc : R * (2 * Real.pi) * R + 1 ≠ 0 := by positivity
   let c := ε / (R * (2 * Real.pi) * R + 1)
   have hc : 0 < c := by dsimp [c]; positivity
   filter_upwards [Metric.tendstoUniformly_iff.mp hu c hc] with q hq

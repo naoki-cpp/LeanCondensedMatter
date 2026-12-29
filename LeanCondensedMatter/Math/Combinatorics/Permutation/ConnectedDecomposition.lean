@@ -261,7 +261,9 @@ theorem permutationSum_eq_momentFromCumulant {R : Type*} [CommSemiring R]
   change ζ ^ (transpositionGenerators ↥S).wordLength (assemble π c) *
     (∏ i : S, K i (assemble π c i)) = _
   apply congrArg₂ (· * ·)
-  · rw [length_orbitOn, orbitOn_assemble, Finset.prod_coe_sort π.parts
+  · have _hc := (orbitOn (assemble π c)).card_parts_le_card
+    have _hp := π.card_parts_le_card
+    rw [length_orbitOn, orbitOn_assemble, Finset.prod_coe_sort π.parts
       (fun B : Finset α => ζ ^ (B.card - 1)), Finset.prod_pow_eq_pow_sum,
       Finset.sum_tsub_distrib π.parts (f := fun B => B.card) (g := fun _ => 1)
         (fun B hB => Finset.one_le_card.mpr (π.nonempty_of_mem_parts hB)), π.sum_card_parts]

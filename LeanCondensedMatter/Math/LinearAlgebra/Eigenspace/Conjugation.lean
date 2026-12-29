@@ -24,7 +24,7 @@ theorem eigenspace_conj (e : V ≃ₗ[K] W) (T : Module.End K V) (μ : K) :
     _ ↔ T (e.symm x) = μ • e.symm x := e.injective.eq_iff
 
 /-- Finite multiplicity is preserved under a change of coordinates. -/
-theorem finite_eigenspace_conj (e : V ≃ₗ[K] W) (T : Module.End K V) (μ : K)
+instance finite_eigenspace_conj (e : V ≃ₗ[K] W) (T : Module.End K V) (μ : K)
     [Module.Finite K (eigenspace T μ)] :
     Module.Finite K (eigenspace (e.conj T) μ) := by
   rw [eigenspace_conj]
@@ -35,7 +35,6 @@ theorem finrank_eigenspace_conj (e : V ≃ₗ[K] W) (T : Module.End K V) (μ : K
     [_hfin : Module.Finite K (eigenspace T μ)] :
     Module.finrank K (eigenspace (e.conj T) μ) =
       Module.finrank K (eigenspace T μ) := by
-  letI := finite_eigenspace_conj e T μ
   rw [eigenspace_conj]
   exact e.finrank_map_eq _
 

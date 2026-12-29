@@ -290,6 +290,8 @@ theorem finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_
       (probeEnergy ^ 2 - m ^ 2)
   let B : ℝ :=
     continuumBornRADenominatorWidth v m probeEnergy disorderStrength hbar
+  have _hr (p : ℝ) : (A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2 ≠ 0 :=
+    (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero (show B ≠ 0 from hwidth))).ne'
   have hradial := Real.integral_radialQuadraticLorentzian_eq_arctan
     v A B pMax hv hwidth
   unfold finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient

@@ -50,6 +50,10 @@ theorem inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel
   by_cases hr : rate = 0
   · subst rate
     simp [spectralKernel]
+  have _hp : Complex.normSq ((rate : ℂ) + Complex.I * (offset : ℂ)) ≠ 0 :=
+    (Complex.normSq_pos.mpr (fun h => hr (by simpa using congrArg Complex.re h))).ne'
+  have _hm : Complex.normSq ((rate : ℂ) - Complex.I * (offset : ℂ)) ≠ 0 :=
+    (Complex.normSq_pos.mpr (fun h => hr (by simpa using congrArg Complex.re h))).ne'
   have _hd : rate * rate + offset * offset ≠ 0 := by
     rw [← sq, ← sq]
     positivity

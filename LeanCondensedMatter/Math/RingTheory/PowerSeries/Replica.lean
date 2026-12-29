@@ -129,7 +129,7 @@ theorem replicaCoeffPolynomial_coeff_one [CharZero R]
       have hmk : m < k := Nat.succ_le_iff.mp (Nat.le_of_not_gt hkm)
       have hzero : coeff m (U ^ k) = 0 := by
         simpa [U] using coeff_sub_one_pow_eq_zero_of_lt hZ hmk
-      exact hk (by simp [hzero])
+      exact hk (by rw [hzero, smul_zero])
   rw [replicaCoeffPolynomial, Polynomial.finsetSum_coeff, egfCoeff, hLog, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro k hk

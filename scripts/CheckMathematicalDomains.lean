@@ -530,7 +530,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         if rule == `assumption then
           -- Coercions can hide bounds such as a contraction factor below one.
           -- Avoid unfolding arbitrary expressions in the ubiquitous sign tests.
-          if integral || (target.isAppOfArity `LT.lt 4 && (numeral? target.appArg!).getD 0 > 0) then
+          if integral || target.isAppOf `Module.Finite || (target.isAppOfArity `LT.lt 4 && (numeral? target.appArg!).getD 0 > 0) then
             goal.mvarId!.assumption
           else withReducibleAndInstances <| goal.mvarId!.assumption
         else if rule == `family then
@@ -644,8 +644,23 @@ private theorem matrixTail {K n ι : Type*} [NontriviallyNormedField K] [Fintype
   have hc : Continuous (fun B : Matrix n n K => B.det) := continuous_id.matrix_det
   exact (hm.eventually (hc.continuousAt.eventually_ne hd)).mono fun _ h => matrixFieldUnit h
 
-private def underFilter (fn src : Expr) : MetaM Expr := do
+private partial def underFilter (fn src : Expr) : MetaM Expr := do
   let mut f := fn.consumeMData.headBeta
+  if f.isAppOfArity `Set.preimage 4 then
+    return mkApp2 f.appFn!.appFn! (← underFilter f.appFn!.appArg! src) f.appArg!
+  -- Pointwise arithmetic on functions elaborates to operations on the Pi type.
+  -- Attach the source filter to each operand evaluated at that same point.
+  if #[`HDiv.hDiv, `HMul.hMul, `HAdd.hAdd, `HSub.hSub, `HSMul.hSMul,
+      `Neg.neg, `Norm.norm].contains (f.getAppFn.constName?.getD .anonymous) then
+    let ty ← inferType f
+    if ty.isForall then
+      let mut a := f.getAppArgs
+      for i in [:a.size] do
+        if (a[i]!.find? needsBound).isNone then continue
+        let aty ← inferType a[i]!
+        if aty.isForall && (← withReducibleAndInstances <| isDefEq aty.bindingDomain! ty.bindingDomain!) then
+          a := a.set! i (← underFilter a[i]! src)
+      return mkAppN f.getAppFn a
   if f.isAppOfArity `Set.ofPred 2 then f := f.appArg!.consumeMData
   if f.isAppOfArity `Function.comp 5 then
     let a := f.getAppArgs
@@ -671,7 +686,7 @@ private def underFilter (fn src : Expr) : MetaM Expr := do
       unless ← withReducibleAndInstances <| isDefEq src t.appArg! do continue
       unless ← withReducibleAndInstances <| isDefEq ty t.getAppArgs[0]! do continue
       let h := (mkApp t.appFn!.appArg! (.bvar 0)).headBeta
-      if boundResult h || h.isAppOf `ite || h.isAppOf `IsUnit || h.isForall then
+      if (h.find? needsBound).isNone && (boundResult h || h.isAppOf `ite || h.isForall) then
         body := .lam `hEventually h (body.liftLooseBVars 0 1) .default
       continue
     unless t.isAppOfArity `Filter.Tendsto 5 do continue
@@ -697,6 +712,7 @@ private def underFilter (fn src : Expr) : MetaM Expr := do
     let pf ← mkAppM rule #[hyp]
     let p := (← inferType pf).appFn!.appArg!
     let h := (mkApp p (.bvar 0)).headBeta
+    if (h.find? needsBound).isSome then continue
     body := .lam `hWidth h (body.liftLooseBVars 0 1) .default
   return .lam n ty body bi
 
@@ -777,7 +793,7 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
     return some ((a.set! 5 lhs).set! 6 rhs)
   -- These equalities use their summands only on the finite sets in
   -- the statement. The range successor case also includes its endpoint.
-  if #[`map_sum, `Finset.sum_range_succ, `Finset.sum_range_succ', `Finset.sum_range_add].contains op then
+  if #[`map_sum, `Finset.sum_range_zero, `Finset.sum_range_diag_flip, `Finset.sum_range_succ, `Finset.sum_range_succ', `Finset.sum_range_add].contains op then
     let t ← inferType e
     if t.isAppOfArity `Eq 3 then
       let a := e.getAppArgs
@@ -786,9 +802,16 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         if rest.size < a.size then return some (rest.push t)
   -- The curried function in sum_comm is used only on the two ranges
   -- in its conclusion. Inspect both iterated sums with their actual binders.
-  if op == `Finset.sum_comm then
+  if #[`congr, `congrFun', `congrFun].contains op then
     let t ← inferType e
-    if t.isAppOfArity `Eq 3 && t.appFn!.appArg!.isAppOfArity `Finset.sum 5 then
+    if t.isAppOfArity `Eq 3 then
+      let a := e.getAppArgs
+      let rest := a.filter fun x => !(x.isAppOfArity `Filter.Tendsto 3 &&
+        (t.find? (· == x)).isSome)
+      if rest.size < a.size then return some (rest.push t)
+  if op == `Finset.sum_comm || op == `congrArg₂ then
+    let t ← inferType e
+    if t.isAppOfArity `Eq 3 then
       let a := e.getAppArgs
       let rest := a.filter fun x => !(x.isLambda && (t.find? (· == x)).isSome)
       if rest.size < a.size then return some (rest.push t)
@@ -812,6 +835,9 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   -- An element of a filter is tested only eventually on that filter.
   if op == `Membership.mem && e.getAppNumArgs == 5 then
     let a := e.getAppArgs
+    if a[3]!.isLambda then
+      let applied := (mkApp a[3]! a[4]!).headBeta
+      if ← withReducibleAndInstances <| isDefEq e applied then return some (a.set! 3 applied)
     if a[3]!.isAppOfArity `Set.ofPred 2 && a[3]!.appArg!.isLambda then
       let applied := (mkApp a[3]!.appArg! a[4]!).headBeta
       if ← withReducibleAndInstances <| isDefEq e applied then
@@ -836,9 +862,23 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
       let src := t.getAppArgs[3]!
       for i in [2:6] do
         let x := a[i]!
-        if x.isLambda || x.isAppOf `Function.comp then
+        if (x.find? needsBound).isSome then
           a := a.set! i (← underFilter x src)
       return some a
+  if #[`HasDerivAt.congr_of_eventuallyEq, `Filter.Eventually.mono].contains op then
+    let mut a := e.getAppArgs
+    for h in e.getAppArgs.push e do
+      let t ← inferType h
+      if t.isAppOfArity `Filter.EventuallyEq 5 then
+        let args := t.getAppArgs
+        for i in [:a.size] do
+          if a[i]! == args[3]! || a[i]! == args[4]! then
+            a := a.set! i (← underFilter a[i]! args[2]!)
+      if t.isAppOfArity `Filter.Eventually 3 then
+        for i in [:a.size] do
+          if a[i]! == t.appFn!.appArg! then
+            a := a.set! i (← underFilter a[i]! t.appArg!)
+    return some a
   if op == `Filter.eventually_of_mem && e.getAppNumArgs == 6 then
     let a := e.getAppArgs
     return some (a.set! 2 (← underFilter a[2]! a[1]!))
@@ -849,7 +889,7 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
     let a := e.getAppArgs
     return some ((a.set! 3 (← underFilter a[3]! a[2]!)).set! 4 (← underFilter a[4]! a[2]!))
   -- In a pointwise composition the inner function is evaluated at this input.
-  if op == `Function.comp && e.getAppNumArgs == 6 then
+  if (op == `Function.comp || op == `Function.comp_apply) && e.getAppNumArgs == 6 then
     let a := e.getAppArgs
     let inner := (mkApp a[4]! a[5]!).headBeta
     return some (((a.set! 4 inner)).set! 3 (mkApp a[3]! inner).headBeta)
@@ -869,16 +909,17 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         mkLambdaFVars #[i] (mkApp a[3]! arg).headBeta
       return some (a.set! 3 composed)
   -- In a limit combinator, pair each function with its own Tendsto premise.
-  unless #[`squeeze_zero', `Filter.Tendsto.comp, `Filter.Tendsto.const_mul, `Filter.Tendsto.mul,
+  unless #[`squeeze_zero', `Filter.Tendsto.smul, `Filter.Tendsto.eventually,
+      `Filter.Tendsto.eventually_ne, `Filter.Tendsto.comp, `Filter.Tendsto.const_mul, `Filter.Tendsto.mul,
       `Filter.Tendsto.add, `Filter.Tendsto.sub_const, `Filter.Tendsto.const_sub, `Filter.Tendsto.sub, `Filter.Tendsto.neg, `Filter.Tendsto.div,
       `Filter.Tendsto.div_const, `Filter.Tendsto.norm, `Filter.Tendsto.mul_const, `Filter.Tendsto.neg_mul_atTop, `Filter.Tendsto.isBoundedUnder_le].contains op do return none
   let mut a := e.getAppArgs
-  for h in e.getAppArgs do
+  for h in e.getAppArgs.push e do
     let t ← inferType h
     if t.isAppOfArity `Filter.Tendsto 5 then
       let args := t.getAppArgs
       for i in [:a.size] do
-        if (a[i]!.isLambda || a[i]!.isAppOf `Function.comp) && (← withReducibleAndInstances <| isDefEq a[i]! args[2]!) then
+        if (a[i]!.find? needsBound).isSome && a[i]! == e.getAppArgs[i]! && (← withReducibleAndInstances <| isDefEq a[i]! args[2]!) then
           a := a.set! i (← underFilter a[i]! args[3]!)
   return some a
 

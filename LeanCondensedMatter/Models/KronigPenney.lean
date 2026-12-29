@@ -391,6 +391,7 @@ theorem BandEdgeData.effectiveMass_eq
         (params.period ^ 2 * Real.cos (edge.blochCoordinate * params.period)) := by
   have _hne := edge.curvature_ne_zero
   have _hden := edge.cosineDenominator_ne_zero
+  have _hs := edge.discriminantSlope_ne_zero
   rw [effectiveMass, edge.curvature_eq, div_div_eq_mul_div, div_neg, neg_div]
 
 end

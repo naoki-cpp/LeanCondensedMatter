@@ -624,8 +624,9 @@ private theorem hasDerivAt_chartQuotient {f g : ℝ → ℝ} {x a b : ℝ}
     (hf : HasDerivAt f a x) (hg : HasDerivAt g b x) (hn : g x ≠ 0) :
     HasDerivAt (fun t => chartQuotient (f t) (g t))
       ((a * g x - f x * b) / g x ^ 2) x := by
+  have hne := hg.continuousAt.eventually_ne hn
   apply (hf.fun_div hg hn).congr_of_eventuallyEq
-  exact (hg.continuousAt.eventually_ne hn).mono fun _ ht => chartQuotient_eq ht
+  exact hne.mono fun _ ht => chartQuotient_eq ht
 
 /-- The y component of the northern-chart connection. Its x component is the
 negative of this function at exchanged coordinates. -/
@@ -1312,6 +1313,8 @@ theorem chernIntegral_eq_one_of_pos_of_lt_two (hm₀ : 0 < m) (hm₂ : m < 2) :
     have hj : edge (northConnectionY m) p p π - edge (southConnectionY m) p p π = -(π / 4) :=
       chart_edge_jump hgap hm₂ hm₀
     linarith only [hj]
+  have _he (x y : ℝ) : 0 < √(sin x ^ 2 + sin y ^ 2 + (m + cos x + cos y) ^ 2) :=
+    energy_pos hgap (x, y)
   have e₁ (x y : ℝ) : curv hgap (-x, y) = curv hgap (x, y) := by
     simp only [curv, berryCurvature_xy_eq, energySq, sin_neg, cos_neg, even_two.neg_pow]
   have e₂ (x y : ℝ) : curv hgap (x, -y) = curv hgap (x, y) := by

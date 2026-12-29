@@ -32,6 +32,9 @@ theorem exists_energy_bound_of_firstOrderSystem
   have hE_nonneg (r : ℝ) : 0 ≤ E r := by
     dsimp [E]
     positivity
+  have _hd (r : ℝ) (hr : 2 ≤ r) : 2 * r ^ 2 ≠ 0 := by
+    have : 0 < r := by linarith
+    positivity
   have hH_hasDerivAt (r : ℝ) (hr : 2 ≤ r) :
       HasDerivAt H (-(x r ^ 2 / (2 * r ^ 2))) r := by
     have hrne : r ≠ 0 := ne_of_gt (by linarith : 0 < r)
@@ -94,7 +97,6 @@ theorem energy_tendsto_zero_of_firstOrderSystem
         Filter.atTop Filter.atTop).const_div_atTop K
   refine squeeze_zero' ?_ ?_ hlim
   · exact Filter.Eventually.of_forall fun r => add_nonneg (sq_nonneg _) (sq_nonneg _)
-  · filter_upwards [Filter.eventually_ge_atTop (2 : ℝ)] with r hr
-    exact hbound r hr
+  · exact (Filter.eventually_ge_atTop (2 : ℝ)).mono hbound
 
 end RadialODE

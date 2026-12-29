@@ -91,6 +91,8 @@ private theorem stronglyMeasurable_radialInterbandPoleIntegrand
         (Lorentzian.spectralKernel z.2 broadening : ℂ) *
           targetCenteredInterbandSpectatorCurrentFactor
             band e v m z.1 0 (z.2, broadening)) := by
+  have _hm (p : ℝ) : (↑√(v ^ 2 * p ^ 2 + m ^ 2) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (by positivity)
   have _he (p : ℝ) : √(energySq v m p 0) ≠ 0 := (energy_pos_of_mass_ne_zero v m p 0 hm).ne'
   simp_rw [targetCenteredInterbandSpectatorCurrentFactor_radial_eq
     band e v m _ _ broadening (ne_of_gt (energy_pos_of_mass_ne_zero v m _ 0 hm))]

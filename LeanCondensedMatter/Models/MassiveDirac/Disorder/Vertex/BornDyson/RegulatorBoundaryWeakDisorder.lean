@@ -269,6 +269,8 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
           (pow_ne_zero 2 hvelocity))
     have hpref := continuumBornDisorderMeasurePrefactor_eq_dampingScale
       v disorderStrength hbar hvelocity hhbar
+    have _hq : Q disorderStrength ≠ 0 := (show 0 < Q disorderStrength from hQPos).ne'
+    dsimp [Q] at _hq
     dsimp [scale, width, Q]
     unfold boundaryRAWidth
     rw [hpref]

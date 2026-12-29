@@ -127,6 +127,7 @@ theorem tendsto_zero_frequency_conductivity :
     Tendsto (fun η : ℝ =>
       Transport.finiteConductivityTableValue ⟨1, by norm_num⟩ 1 0 η ⟨table, 0⟩)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds (-1 / 4 : ℂ)) := by
+  have _hd (η : ℝ) : ((4 + η ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
   have hc : ContinuousAt (fun η : ℝ => ((-1 / (4 + η ^ 2) : ℝ) : ℂ)) 0 := by
     fun_prop (disch := norm_num)
   have ht : Tendsto (fun η : ℝ => ((-1 / (4 + η ^ 2) : ℝ) : ℂ))

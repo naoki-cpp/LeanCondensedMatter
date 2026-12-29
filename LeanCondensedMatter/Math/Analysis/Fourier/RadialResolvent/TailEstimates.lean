@@ -112,7 +112,7 @@ theorem tendsto_firstHarmonicBoundary_zero
       Filter.atTop (nhds 0) := by
     apply squeeze_zero'
     · exact Filter.Eventually.of_forall fun p => norm_nonneg _
-    · filter_upwards [Filter.eventually_ge_atTop cutoff] with p hp
+    · refine (Filter.eventually_ge_atTop cutoff).mono fun p hp => ?_
       exact hpoint p hp (zero_lt_one.trans_le ((le_max_left _ _).trans hp))
     · exact hlimit
   exact (tendsto_zero_iff_norm_tendsto_zero).2 hnorm
