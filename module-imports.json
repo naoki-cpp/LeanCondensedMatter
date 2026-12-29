@@ -6381,6 +6381,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation/AnalyticDysonInsertion.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Dyson.OrderedSimplex",
+        "LeanCondensedMatter.Math.Analysis.OrderedSimplex.EventCut",
         "LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponential"
@@ -7512,8 +7513,10 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticResponse.lean",
       "imports": [
         "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Unitary",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
@@ -8018,7 +8021,6 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.TimeDomain",
         "LeanCondensedMatter.Transport.FiniteConductivityTable"
       ],
       "externalImportCount": 0
