@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -264,7 +265,57 @@ theorem coeff_conj (V : ℝ → A) (u : Aˣ) (n : ℕ) (τ : ℝ) :
           simp only [intervalIntegral, Q.integral_comp_comm, map_sub]
         _ = _ := hQ _
 
+/-- The factorial majorant gives absolute convergence even in infinite dimension. -/
+theorem summable_norm_evolution_of_continuousOn {V : ℝ → A} {β : ℝ}
+    (hOne : ‖(1 : A)‖ ≤ 1) (hV : ContinuousOn V (Icc 0 β))
+    (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
+    Summable (fun n : ℕ => ‖lam ^ n • coeff V n τ‖) := by
+  obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hV
+  exact Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
+    (fun n => norm_term_le_uniform_of_bound hOne hM lam n hτ)
+    (Real.summable_pow_div_factorial (‖lam‖ * M * β))
+
+/-- Inserting a fixed operator on the right preserves absolute convergence. -/
+theorem hasSum_mul_right {f : ℕ → A} {F : A} (lam : ℂ) (B : A)
+    (hf : HasSum (fun n => lam ^ n • f n) F ∧ Summable (fun n => ‖lam ^ n • f n‖)) :
+    HasSum (fun n => lam ^ n • (f n * B)) (F * B) ∧
+      Summable (fun n => ‖lam ^ n • (f n * B)‖) := by
+  simp only [← smul_mul_assoc]
+  exact ⟨hf.1.mul_right B, Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
+    (fun _ => norm_mul_le _ _) (hf.2.mul_right ‖B‖)⟩
+
 variable [CompleteSpace A]
+
+/-- Ordered convolution preserves absolute convergence, so it can be iterated
+for any number of insertions without commuting the operators. -/
+theorem hasSum_weightedCauchy {f g : ℕ → A} {F G : A} (lam : ℂ)
+    (hf : HasSum (fun n => lam ^ n • f n) F ∧ Summable (fun n => ‖lam ^ n • f n‖))
+    (hg : HasSum (fun n => lam ^ n • g n) G ∧ Summable (fun n => ‖lam ^ n • g n‖)) :
+    HasSum (fun n => lam ^ n • ∑ k ∈ Finset.range (n + 1), f k * g (n - k)) (F * G) ∧
+      Summable (fun n => ‖lam ^ n • ∑ k ∈ Finset.range (n + 1), f k * g (n - k)‖) := by
+  have heq (n : ℕ) :
+      lam ^ n • (∑ k ∈ Finset.range (n + 1), f k * g (n - k)) =
+        ∑ k ∈ Finset.range (n + 1), (lam ^ k • f k) * (lam ^ (n - k) • g (n - k)) := by
+    rw [Finset.smul_sum]
+    apply Finset.sum_congr rfl
+    intro k hk
+    have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+    rw [smul_mul_assoc, mul_smul_comm, smul_smul, ← pow_add, Nat.add_sub_of_le hkn]
+  simp_rw [heq]
+  constructor
+  · have hs := hasSum_sum_range_mul_of_summable_norm hf.2 hg.2
+    rw [hf.1.tsum_eq, hg.1.tsum_eq] at hs
+    exact hs
+  · have hs := hasSum_sum_range_mul_of_summable_norm hf.2.norm hg.2.norm
+    refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun n => ?_) hs.summable
+    let x := fun k : ℕ => lam ^ k • f k
+    let y := fun k : ℕ => lam ^ k • g k
+    have bound : ‖∑ p ∈ Finset.antidiagonal n, x p.1 * y p.2‖ ≤
+        ∑ p ∈ Finset.antidiagonal n, ‖x p.1‖ * ‖y p.2‖ :=
+      (norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ => norm_mul_le _ _)
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+      Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at bound
+    exact bound
 
 /-- On a bounded nonnegative interval, the generic Dyson series converges uniformly in norm. -/
 theorem hasSumUniformlyOn_evolution_of_bound {V : ℝ → A} {β M : ℝ}
