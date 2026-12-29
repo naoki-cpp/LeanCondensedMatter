@@ -107,7 +107,11 @@ For linearly ordered modes put `ξᵢ = εᵢ − μ` and `fᵢ = 1/(exp(βξᵢ
 - **Arbitrary modes.** Under [occupation summability](completed-space-and-infinite-mode.md#thermal-boundary),
   `Fermionic.Thermal.Completed.BlochDeDominicis` derives the first-pair recurrence
   for bounded mode fields via CAR and KMS rotation. The occupation projection
-  has mean `fᵢ`.
+  has mean `fᵢ`. Expanding this bounded projection in the occupation basis gives
+  `hasSum_grandCanonicalGibbsProbability_occupation`. The scalar marginal
+  `∑_{n ∋ i} p(n) = fᵢ` needs no order on the modes. Its finite specialization
+  supplies the mean energy in the entropy calculation and the two band
+  occupations in the pointwise massive-Dirac Hall response.
   `CompletedThermalLadder.hasSum_weightedCanonicalGibbsExpectation_eq_sum_pairing`
   proves that the probability-weighted canonical-sector series converges to the
   Wick sum using grand-canonical contractions. It does not assert convergence of
@@ -180,10 +184,9 @@ each finite ladder word, not arbitrary unbounded observables.
 
 ## Ensemble-parameter dependencies
 
-Given the ladder evolution laws for every dispersion,
-`Common.interactionPicture_numberConservingVertex_sub_chemicalPotential`
-applies to a normal-ordered monomial with `k` creations and `k`
-annihilations: the uniform shifts cancel. The [external-field series](linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants)
+`Common.NumberConservingVertexLabel.totalEnergyShift_const`
+shows that a constant dispersion gives zero total energy shift for a vertex
+with `k` creations and `k` annihilations. The [external-field series](linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants)
 uses `k = 2`; its external fields retain their chemical-potential factors.
 Setting `μ = 0` does not project onto a fixed particle number.
 

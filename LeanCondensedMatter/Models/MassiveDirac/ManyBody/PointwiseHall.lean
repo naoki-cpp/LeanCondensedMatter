@@ -7,9 +7,8 @@ import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.CleanLimit
 import LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -131,40 +130,21 @@ theorem tendsto_pointwiseDiagonalFockHallResponse_re
   rw [hvalue] at h
   exact h
 
+private theorem twoModeMarginal (p : Finset (Fin 2) → ℝ) (i : Fin 2) :
+    (∑ n : Finset (Fin 2), if i ∈ n then p n else 0) = p {i} + p {0, 1} := by
+  have h : (Finset.univ.filter fun n : Finset (Fin 2) => i ∈ n) = {{i}, {0, 1}} := by
+    fin_cases i <;> decide
+  have hi : ({i} : Finset (Fin 2)) ≠ {0, 1} := by fin_cases i <;> decide
+  rw [← Finset.sum_filter, h, Finset.sum_pair hi]
+
 private theorem twoModeGibbsMarginal (eps : Fin 2 → ℝ) (beta mu : ℝ) (i : Fin 2) :
     let E := SecondQuantization.Common.grandCanonicalEnergy (Config := Finset (Fin 2)) eps mu
     let p := eigenbasisGibbsProbability E beta
-    p {i} + p {0, 1} = (Real.exp (beta * (eps i - mu)) + 1)⁻¹ := by
-  classical
-  let E := SecondQuantization.Common.grandCanonicalEnergy (Config := Finset (Fin 2)) eps mu
-  let p := eigenbasisGibbsProbability E beta
-  change p {i} + p {0, 1} = _
-  have henergy : E = SecondQuantization.Fermionic.fermionEnergy (fun i => eps i - mu) := by
-    funext n
-    exact SecondQuantization.Common.grandCanonicalEnergy_eq_shifted eps mu n
-  have hZ : eigenbasisPartitionFunction E beta =
-      (1 + Real.exp (-beta * (eps 0 - mu))) *
-        (1 + Real.exp (-beta * (eps 1 - mu))) := by
-    simpa only [SecondQuantization.Common.grandCanonicalPartitionFunction, E,
-      Fin.prod_univ_two] using
-      SecondQuantization.Fermionic.grandCanonicalPartitionFunction_eq_prod eps beta mu
-  have hf : (Real.exp (beta * (eps i - mu)) + 1)⁻¹ =
-      Real.exp (-beta * (eps i - mu)) / (1 + Real.exp (-beta * (eps i - mu))) := by
-    rw [show -beta * (eps i - mu) = -(beta * (eps i - mu)) by ring, Real.exp_neg]
-    field_simp [Real.exp_ne_zero]
-  rw [hf]
-  have h0 := ne_of_gt (add_pos zero_lt_one (Real.exp_pos (-beta * (eps 0 - mu))))
-  have h1 := ne_of_gt (add_pos zero_lt_one (Real.exp_pos (-beta * (eps 1 - mu))))
-  have h01 : (0 : Fin 2) ∉ ({1} : Finset (Fin 2)) := by decide
-  simp only [p, eigenbasisGibbsProbability]
-  simp only [hZ]
-  simp only [eigenbasisBoltzmannWeight, henergy,
-    SecondQuantization.Fermionic.fermionEnergy_eq_sum,
-    Finset.sum_insert h01, Finset.sum_singleton,
-    mul_add, Real.exp_add]
-  have hi : i = 0 ∨ i = 1 := by fin_cases i <;> decide
-  rcases hi with rfl | rfl
-  all_goals field_simp [h0, h1]
+    p {i} + p {0, 1} =
+      SecondQuantization.Common.thermalOccupation .fermion (fun j => eps j - mu) beta i := by
+  simpa only [tsum_fintype, twoModeMarginal] using!
+    (SecondQuantization.Fermionic.hasSum_grandCanonicalGibbsProbability_occupation
+      eps beta mu (eigenbasisGibbsSummable_of_finite _ _) i).tsum_eq
 
 /-- The Fermi weights and two independent vertices of one nondegenerate
 clean momentum block, in the same band basis as the pointwise Fock response. -/
@@ -192,9 +172,7 @@ theorem pointwiseGrandCanonicalFockHallResponse_eq_lehmann
   let E := SecondQuantization.Common.grandCanonicalEnergy (Config := Finset (Fin 2)) eps mu
   let p := eigenbasisGibbsProbability E beta
   let f := SecondQuantization.Common.thermalOccupation .fermion (fun i => eps i - mu) beta
-  have hm (i : Fin 2) : p {i} + p {0, 1} = f i := by
-    simpa [f, SecondQuantization.Common.thermalOccupation,
-      SecondQuantization.Common.Statistics.zetaInt_fermion] using twoModeGibbsMarginal eps beta mu i
+  have hm (i : Fin 2) : p {i} + p {0, 1} = f i := twoModeGibbsMarginal eps beta mu i
   exact twoModeFockHallKuboResponse_eq_oneBodyTable eps p f (by linarith [hm 0, hm 1])
     _ _ hbar hhbar (eigenbasisGibbsProbability_nonneg E beta)
     (hasSum_eigenbasisGibbsProbability E beta (eigenbasisGibbsSummable_of_finite E beta))
@@ -215,8 +193,9 @@ theorem tendsto_pointwiseGrandCanonicalFockHallResponse_re
   let E := SecondQuantization.Common.grandCanonicalEnergy (Config := Finset (Fin 2)) eps mu
   let p := eigenbasisGibbsProbability E beta
   have hocc (i : Fin 2) : p {i} + p {0, 1} =
-      (Real.exp (beta * (eps i - mu)) + 1)⁻¹ :=
-    twoModeGibbsMarginal eps beta mu i
+      (Real.exp (beta * (eps i - mu)) + 1)⁻¹ := by
+    simpa [SecondQuantization.Common.thermalOccupation,
+      SecondQuantization.Common.Statistics.zetaInt_fermion] using twoModeGibbsMarginal eps beta mu i
   have h := tendsto_pointwiseDiagonalFockHallResponse_re p
     (eigenbasisGibbsProbability_nonneg E beta)
     (hasSum_eigenbasisGibbsProbability E beta (eigenbasisGibbsSummable_of_finite E beta))
@@ -244,17 +223,16 @@ theorem tendsto_pointwiseFockHallResponse_re
       (p {if band = .lower then 0 else 1} + p {0, 1}) *
         cleanBandFockHallDensity band e v m px py hE) =
       ∑ band ∈ occupied, cleanBandFockHallDensity band e v m px py hE := by
-    have hstates : (Finset.univ : Finset (Finset TwoBand)) =
-        {∅, {.lower}, {.upper}, {.lower, .upper}} := by decide
-    have hmem := Finset.mem_univ occupied
-    rw [hstates] at hmem
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
-    have hmodes : (Finset.univ : Finset (Fin 2)) = {0, 1} := by decide
-    have hn0 : ({0, 1} : Finset (Fin 2)) ≠ {0} := by decide
-    have hn1 : ({0, 1} : Finset (Fin 2)) ≠ {1} := by decide
-    rcases hmem with rfl | rfl | rfl | rfl <;>
-      simp [sum_band, p, modes, hmodes, modeBand, Finset.filter_insert,
-        Finset.filter_singleton, hn0, hn1, Ne.symm hn0, Ne.symm hn1]
+    rw [← Finset.sum_ite_mem_eq occupied (fun band => cleanBandFockHallDensity band e v m px py hE)]
+    refine Finset.sum_congr rfl fun band _ => ?_
+    rw [← twoModeMarginal, ← Finset.sum_filter]
+    dsimp only [p]
+    rw [Finset.sum_ite_eq' _ modes (fun _ => (1 : ℝ))]
+    have hmode : (if band = .lower then 0 else 1) ∈ modes ↔ band ∈ occupied := by
+      unfold modes
+      rw [Finset.mem_filter, and_iff_right (Finset.mem_univ _)]
+      cases band <;> rfl
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, hmode, ite_mul, one_mul, zero_mul]
   rw [hvalue] at h
   exact h
 

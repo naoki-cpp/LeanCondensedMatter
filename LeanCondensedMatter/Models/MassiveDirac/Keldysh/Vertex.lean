@@ -1,5 +1,7 @@
+import LeanCondensedMatter.Math.Analysis.PolarDisk
+import LeanCondensedMatter.Transport.Keldysh
+import LeanCondensedMatter.Transport.Keldysh.Disk
 import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import Mathlib.Tactic.LinearCombination
@@ -21,6 +23,9 @@ namespace QuantumTheory.Models.MassiveDirac.Keldysh.OnodaField
 
 noncomputable section
 
+open MeasureTheory
+
+open QuantumTheory.Transport.Keldysh
 open QuantumTheory.Transport ContinuousLinearMap
 open Complex (I)
 
@@ -30,20 +35,20 @@ variable (D : OnodaField) (j : Fin 2) (E : ℝ)
 
 /-- Surface coefficient evaluated with a trial local vertex. -/
 def surface (U : Op) (x y : ℝ) : Op :=
-  surfaceGreen (D.response.green .retarded x y E) (D.response.green .advanced x y E)
-    (D.response.current j x y) U
+  surfaceGreen (D.response.green .retarded (x, y) E) (D.response.green .advanced (x, y) E)
+    (D.response.current j (x, y)) U
 
 /-- RA part linear in the trial vertex. -/
 def pair (V : Op) (x y : ℝ) : Op :=
-  D.response.green .retarded x y E * V * D.response.green .advanced x y E
+  D.response.green .retarded (x, y) E * V * D.response.green .advanced (x, y) E
 
 private theorem surface_eq (a b : ℂ) :
     D.surface j E (a • raising + b • lowering) = fun x y =>
       D.surface j E 0 x y + a • D.pair E raising x y + b • D.pair E lowering x y := by
   funext x y
-  simp only [surface, surfaceGreen, pair, mul_sub, sub_mul, mul_add, add_mul,
-    mul_zero, zero_mul, mul_smul_comm, smul_mul_assoc]
-  abel
+  unfold surface pair
+  rw [surfaceGreen_eq_zero_add]
+  simp only [mul_add, add_mul, mul_smul_comm, smul_mul_assoc, add_assoc]
 
 /-- The factor of density in the local impurity insertion is included here
 so the resonant radial integrals can have finite limits on dilution. -/
@@ -139,7 +144,7 @@ variable (D) (i : Fin 2)
 
 /-- Measured surface trace, including the sign from the Fermi step. -/
 def measured (f : ℝ → ℝ → Op) (x y : ℝ) : ℂ :=
-  I * finiteDimensionalOperatorTrace (D.response.current i x y * f x y)
+  I * finiteDimensionalOperatorTrace (D.response.current i (x, y) * f x y)
 
 /-- Normalized surface contribution for a matrix-valued integrand. -/
 def responseIntegral (f : ℝ → ℝ → Op) : ℂ :=

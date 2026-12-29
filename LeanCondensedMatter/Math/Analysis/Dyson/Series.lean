@@ -264,6 +264,16 @@ theorem coeff_conj (V : ℝ → A) (u : Aˣ) (n : ℕ) (τ : ℝ) :
           simp only [intervalIntegral, Q.integral_comp_comm, map_sub]
         _ = _ := hQ _
 
+/-- The factorial majorant gives absolute convergence even in infinite dimension. -/
+theorem summable_norm_evolution_of_continuousOn {V : ℝ → A} {β : ℝ}
+    (hOne : ‖(1 : A)‖ ≤ 1) (hV : ContinuousOn V (Icc 0 β))
+    (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
+    Summable (fun n : ℕ => ‖lam ^ n • coeff V n τ‖) := by
+  obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hV
+  exact Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
+    (fun n => norm_term_le_uniform_of_bound hOne hM lam n hτ)
+    (Real.summable_pow_div_factorial (‖lam‖ * M * β))
+
 variable [CompleteSpace A]
 
 /-- On a bounded nonnegative interval, the generic Dyson series converges uniformly in norm. -/

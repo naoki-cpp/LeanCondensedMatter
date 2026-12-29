@@ -111,42 +111,12 @@ theorem summable_norm_eigenbasisForwardWeight
   simp only [eigenbasisForwardWeight, ContinuousLinearMap.adjoint_inner_left,
     RCLike.ofReal_eq_complex_ofReal]
 
-/-- The canonical Lehmann transition weights are absolutely summable without a finite-index
-hypothesis. -/
-theorem summable_norm_eigenbasisTransitionWeight
-    (data : EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) :
-    Summable (fun mn : ι × ι => ‖(eigenbasisTransitionData system data A B mn).weight‖) := by
-  have hforward := Summable.of_norm (summable_norm_eigenbasisForwardWeight system data A B)
-  have hbackward := Summable.of_norm (summable_norm_eigenbasisForwardWeight system data B A)
-  have hphysical := (hforward.sub
-    (hbackward.comp_injective (Equiv.prodComm ι ι).injective)).mul_left
-      (Complex.I / (system.hbar : ℂ))
-  convert hphysical.norm using 1
-  funext mn
-  congr 1
-  simp [eigenbasisTransitionData, orderedLehmannTransitionWeight,
-    eigenbasisForwardWeight]
-  ring
-
 /-- The fixed-positive-rate eigenbasis Lehmann series. -/
 noncomputable def eigenbasisLehmannSeries
     (data : EnergyEigenbasisLehmannData system ι)
     (A B : H →L[ℂ] H) (omega eta : ℝ) : ℂ :=
   ∑' mn : ι × ι,
     (eigenbasisTransitionData system data A B mn).frequencyTerm omega eta
-
-/-- Absolute transition-weight summability implies summability of the fixed-rate eigenbasis
-Lehmann series for every `eta > 0`. -/
-theorem summable_eigenbasisLehmannSeries_of_pos
-    (data : EnergyEigenbasisLehmannData system ι)
-    (A B : H →L[ℂ] H) (omega eta : ℝ)
-    (heta : 0 < eta) :
-    Summable fun mn : ι × ι =>
-      (eigenbasisTransitionData system data A B mn).frequencyTerm omega eta := by
-  simpa [LehmannTransitionData.frequencyTerm] using
-    LehmannTransitionData.summable_frequencyTerm_of_pos
-      omega eta (eigenbasisTransitionData system data A B)
-      (summable_norm_eigenbasisTransitionWeight system data A B) heta
 
 /-- For a finite spectral index, the countable-series definition reduces to the usual finite
 double sum. -/

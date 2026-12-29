@@ -1,7 +1,6 @@
 import LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility
-import Mathlib.Topology.Algebra.InfiniteSum.Module
 import Mathlib.Algebra.Lie.OfAssociative
 
 set_option linter.style.header false
@@ -59,36 +58,20 @@ theorem commutatorSusceptibility_eigenbasis_eq_timeDomainSeries
     commutatorSusceptibility (freePropagatorGroup system) system.hbar
         ((eigenbasisDensityOperator system data).expectation) A B τ 0 =
       eigenbasisTimeDomainSeries system data A B τ := by
-  rw [commutatorSusceptibility]
+  have _hhbar := system.hbar_pos.ne'
+  rw [commutatorSusceptibility, eigenbasisTimeDomainSeries]
   simp only [heisenbergEvolution_zero, LieRing.of_associative_ring_bracket]
-  rw [map_sub, eigenbasisExpectation_mul_eq_tsum, eigenbasisExpectation_mul_eq_tsum]
-  let C := heisenbergEvolution (freePropagatorGroup system) τ A
-  change (Complex.I / (system.hbar : ℂ)) *
-    ((∑' mn : ι × ι, eigenbasisForwardWeight system data C B mn) -
-      ∑' mn : ι × ι, eigenbasisForwardWeight system data B C mn) = _
-  have hswap :
-      (∑' mn : ι × ι, eigenbasisForwardWeight system data B C mn) =
-        ∑' mn : ι × ι, eigenbasisForwardWeight system data B C mn.swap := by
-    symm
-    simpa using (Equiv.prodComm ι ι).tsum_eq
-      (eigenbasisForwardWeight system data B C)
-  have hs : Summable (fun mn : ι × ι => eigenbasisForwardWeight system data B C mn.swap) :=
-    (Summable.of_norm (summable_norm_eigenbasisForwardWeight system data B C)).comp_injective
-      (Equiv.prodComm ι ι).injective
-  rw [hswap, ← (Summable.of_norm
-    (summable_norm_eigenbasisForwardWeight system data C B)).tsum_sub hs,
-    ← tsum_mul_left, eigenbasisTimeDomainSeries]
+  refine (hasSum_eigenbasisTransitionWeight system data
+    (heisenbergEvolution (freePropagatorGroup system) τ A) B).tsum_eq.symm.trans ?_
   apply tsum_congr
   intro mn
-  simp only [eigenbasisForwardWeight, eigenbasisTimeDomainTerm,
-    LehmannTransitionData.timeTerm, eigenbasisTransitionData, C, Prod.swap,
+  simp only [eigenbasisTimeDomainTerm, LehmannTransitionData.timeTerm, eigenbasisTransitionData,
     orderedLehmannTransitionData_energyGap, orderedLehmannEnergyGap,
     orderedLehmannTransitionData_weight, orderedLehmannTransitionWeight,
     inner_heisenbergEvolution_of_eigenvectors system
       (data.basis mn.2) (data.basis mn.1) (data.energy mn.2) (data.energy mn.1)
       (data.hamiltonian_apply_basis mn.2) (data.hamiltonian_apply_basis mn.1) A τ]
-  push_cast
-  ring
+  ac_rfl
 
 /-- In a stationary diagonal ensemble the retarded susceptibility at two
 ordered times has the Lehmann expansion at their difference. -/

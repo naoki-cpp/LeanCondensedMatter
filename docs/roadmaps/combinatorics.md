@@ -55,6 +55,13 @@ assigns each partition a coefficient `w S π`. Two hypotheses serve different pu
   For constant weight one, `weightedCumulantFromMoment_one` identifies the
   recursive inverse with ordinary Möbius inversion.
 
+For nonempty `S`, if `κ` vanishes on each nonempty proper subset, then
+`weightedPartitionSum w κ S = w S ⊤ * κ S` for arbitrary weights.
+The value of `κ ∅` plays no role. Multiplying each input on `T` by the product
+of element weights over `T` scales both the partition sum and the recursive
+cumulant by the same product. This scaling law holds for every top coefficient
+because the recursion only sums over proper partitions.
+
 ## Cumulants and independence
 
 For disjoint `A, B`, `Finpartition.IsIndependentAcross` means `m(∅) = 1` and

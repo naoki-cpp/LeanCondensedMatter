@@ -182,8 +182,14 @@ the tracking estimate specializes to
 This is neither pointwise cancellation at the nodes nor a decay time.
 The axes-and-corners quadrature takes eight copies of each signed axis and
 nine of each normalized cube corner, giving 120 equally weighted labels.
-Its full matrix feedback sum vanishes for arbitrary couplings
-(`axesCorners_sum_shellFeedbackProbe`), in contrast to the six-axis result.
+For a unit direction, write `P = n nᵀ` using Mathlib's `Matrix.vecMulVec`.
+The rank-one multiplication and transpose identities give `P L P = 0`
+for a skew-symmetric dipole, so `[P,[P,L]] = P L + L P`
+(`CartesianProjectors.outer_double_commutator`). Up to a scalar matrix the
+Hamiltonian is `−c₁ r² P` on axes and `−c₂ r² P` on corners. Their projector
+sums, including multiplicity, are `16 I` and `24 I`. Keeping these sums
+separate gives the full matrix cancellation for arbitrary couplings
+(`axesCorners_sum_shellFeedbackProbe`).
 `axesCornersConstantMoments` realizes the grid with a nonnegative constant
 scattering kernel, and strictly positive rate supplies the lower bound for
 the existing two-mode energy estimate. This is a finite-grid example:

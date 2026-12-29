@@ -275,46 +275,22 @@ theorem inner_regularizedBornCollisionIntegral_diag
     inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b m)) =
       -((finiteCollision (ensemble.regularizedBornTransitionRate hbar η b energy)
         occupation m : ℝ) : ℂ) := by
+  classical
   rw [ensemble.inner_regularizedBornCollisionIntegral_of_diagonal hbar hbar_pos η hη
     b energy heigen A occupation hdiag m m]
-  simp only [ensemble.inner_secondMoment_rankOne, finiteCollision, LinearMap.coe_mk, AddHom.coe_mk, regularizedBornTransitionRate,
-    regularizedBornRate, average,
-    LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
-    Complex.ofReal_sum, Complex.ofReal_mul, smul_eq_mul, ← Finset.sum_neg_distrib]
-  apply Finset.sum_congr rfl
-  intro n _
-  let x : ℝ := (energy m - energy n) / hbar
-  have hx : (energy n - energy m) / hbar = -x := by dsimp only [x]; ring
-  have hcoeff :
-      (((occupation m : ℂ) - (occupation n : ℂ)) *
-        ((η : ℂ) + Complex.I * (((energy n - energy m) / hbar : ℝ) : ℂ))⁻¹) -
-      (((occupation n : ℂ) - (occupation m : ℂ)) *
-        ((η : ℂ) + Complex.I * (x : ℂ))⁻¹) =
-      ((2 * Lorentzian.spectralKernel x η : ℝ) : ℂ) *
-        ((occupation m : ℂ) - (occupation n : ℂ)) := by
-    rw [hx, Complex.ofReal_neg, mul_neg, ← sub_eq_add_neg]
-    calc
-      _ = (((η : ℂ) + Complex.I * (x : ℂ))⁻¹ +
-          ((η : ℂ) - Complex.I * (x : ℂ))⁻¹) *
-          ((occupation m : ℂ) - (occupation n : ℂ)) := by ring
-      _ = _ := by rw [Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel]
-  rw [hcoeff]
-  simp only [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_neg_distrib]
-  apply Finset.sum_congr rfl
-  intro ω _
-  let V := (ensemble.impurityPotential ω).1
-  have hV : inner ℂ (b m) (V (b n)) * inner ℂ (b n) (V (b m)) =
-      ((‖inner ℂ (b m) (V (b n))‖ ^ 2 : ℝ) : ℂ) := by
-    have hsym := (ensemble.impurityPotential ω).2.isSymmetric
-    have hc := hsym.conj_inner_sym (b m) (b n)
-    simp only [ContinuousLinearMap.coe_coe, hsym.apply_clm] at hc
-    rw [← hc, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-  change ((1 / hbar ^ 2 : ℝ) : ℂ) *
-      ((ensemble.law.weights ω : ℂ) * (inner ℂ (b m) (V (b n)) *
-        inner ℂ (b n) (V (b m)))) *
-      (((2 * Lorentzian.spectralKernel x η : ℝ) : ℂ) *
-        ((occupation m : ℂ) - (occupation n : ℂ))) = _
-  rw [hV]
+  simp only [finiteCollision, LinearMap.coe_mk, AddHom.coe_mk, Complex.ofReal_sum,
+    ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  have hP (i : ι) : InnerProductSpace.rankOne ℂ (b n) (b n) (b i) =
+      (if n = i then (1 : ℂ) else 0) • b i := by
+    by_cases hi : n = i <;> simp [InnerProductSpace.rankOne_apply, b.inner_eq_ite, hi]
+  rw [ensemble.inner_secondMoment_of_diagonal b _ _ hP (b m),
+    ensemble.regularizedBornTransitionRate_symm hbar η b energy m n,
+    regularizedBornTransitionRate, regularizedBornRate]
+  simp only [ite_mul, one_mul, zero_mul, Fintype.sum_ite_eq]
+  rw [← neg_sub (energy n) (energy m), neg_div, Complex.ofReal_neg, mul_neg,
+    ← sub_eq_add_neg, ← neg_sub (occupation m : ℂ) (occupation n : ℂ), neg_mul,
+    sub_neg_eq_add, ← mul_add, Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel]
   push_cast
   ring
 

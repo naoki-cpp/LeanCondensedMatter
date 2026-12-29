@@ -490,9 +490,40 @@ under W = n_imp v_imp². The physical momentum measure is attached once by the l
 realization; the mean-potential term remains separate. The MassiveDirac.Disorder umbrella
 imports BornDysonLoop directly.
 
-## Electric-field response on the Onoda slice
+## Electric-field response in the Keldysh formalism
 
-`MassiveDirac.Keldysh.LinearField` uses charge-weighted field coefficients.
+[Transport.Keldysh](../../LeanCondensedMatter/Transport/Keldysh.lean)
+uses Mathlib’s complex algebra operations for the field insertions and the
+inverse-propagator identity. No basis or spin dimension enters their proofs.
+The finite-dimensional trace formulas use the ordered same-side and RA kernels
+from `Transport.Streda`. In the clean II identity the derivative slots are
+filled with negative resolvent squares. A derivative interpretation requires
+a resolvent away from the spectrum. For dressed propagators these slots must
+include the self-energy derivative. The occupation split does not classify
+intrinsic and extrinsic mechanisms, as discussed by
+[Bonbien and Manchon](https://arxiv.org/abs/2005.04678).
+
+`Transport.Keldysh.LinearField` takes arbitrary momentum and direction types.
+At each momentum, `surfaceKernel_add_seaKernel_clean` identifies the sum of
+both clean kernels with the Bastin integral for a strict Fermi step on
+`[a,b]` plus the surface primitive at `a`. It assumes a self-adjoint Hamiltonian,
+positive broadening and `a ≤ μ ≤ b`. No measure on momentum space is required.
+
+[Transport.Keldysh.Disk](../../LeanCondensedMatter/Transport/Keldysh/Disk.lean)
+integrates these kernels over a two-dimensional momentum disk for arbitrary
+current directions and a finite-dimensional state space. `diskConductivity`
+applies the trace normalization and one physical momentum measure.
+`LinearField.sigmaI_add_sigmaII_clean` uses
+[`MeasureTheory.diskIntegral_add`](../../LeanCondensedMatter/Math/Analysis/PolarDisk.lean)
+under separate angular and radial integrability hypotheses.
+
+The [pure-cone comparison](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Conductivity.lean)
+identifies I with the Born–Dyson surface tensor for the supplied dressed vertex.
+II retains the derivatives of the energy-dependent propagators.
+
+### Onoda slice
+
+`OnodaField.response` supplies charge-weighted coefficients on the momentum plane.
 The measured current carries one charge and the source carries the other.
 `Keldysh.TMatrix` realizes the quadratic model using `Onoda.Slice.toRashba`.
 The supplied self-energies satisfy separate ordered RA and RR/AA equations.
@@ -518,15 +549,6 @@ from the skew-adjoint source and the factor i in the measured trace.
 Thus a single complex ladder correction determines both sheet coordinates.
 The zero-width boundary, real dilute residues and separate bare and occupied
 trace limits still require estimates for the chosen band and disorder family.
-
-`Keldysh.Conductivity` uses the canonical trace normalization and one polar
-momentum measure. For a clean spectral path it uses the real-energy resolvent
-derivative, trace cyclicity and the zero-temperature theorem in
-`Transport.Streda.TraceRepresentation`. The lower endpoint survives at finite
-width. Mathlib's interval integral is additive under the separate angular
-and radial integrability hypotheses in `DiskIntegrable`. The clean comparison
-does not assume the derivative of an energy-dependent Dyson resolvent is
-minus its square.
 
 ## Concrete models
 

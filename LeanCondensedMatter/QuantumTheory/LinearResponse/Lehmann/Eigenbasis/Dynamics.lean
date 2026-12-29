@@ -2,8 +2,11 @@ import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasi
 import LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws
+import LeanCondensedMatter.QuantumTheory.Dynamics.HeisenbergDerivation
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Data
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Topology.Algebra.InfiniteSum.Ring
 
 set_option linter.style.header false
 
@@ -21,8 +24,8 @@ from the general conservation law. Compare Rostami et al., arXiv:2102.04425, Eq.
 and Appendix B after Eq. (B.1): diagonality suffices for stationarity, without Gibbs
 weights, nondegeneracy or equal populations at degenerate energies.
 
-The countable double-sum expansion of the commutator and the exchange of that sum with the time
-integral are intentionally left to the next layer.
+Completeness gives the ordered product expansion. Exchanging the two indices in the reverse
+product gives the commutator sum. The frequency-domain representation handles time integration.
 -/
 
 namespace QuantumTheory
@@ -111,6 +114,41 @@ theorem eigenbasisExpectation_mul_eq_tsum
     ((ContinuousLinearMap.adjoint A) (data.basis m)) (B (data.basis m))
   simpa only [ContinuousLinearMap.adjoint_inner_left, eigenbasisForwardWeight, mul_assoc]
     using (hinner.mul_left (data.probability m : ℂ)).tsum_eq.symm
+
+/-- The commutator in a diagonal state has a convergent spectral expansion.
+The index set may be infinite and the energies may be degenerate. -/
+theorem hasSum_eigenbasisCommutator
+    (data : EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) :
+    HasSum (fun mn : ι × ι =>
+      ((data.probability mn.1 - data.probability mn.2 : ℝ) : ℂ) *
+        inner ℂ (data.basis mn.1) (A (data.basis mn.2)) *
+        inner ℂ (data.basis mn.2) (B (data.basis mn.1)))
+      ((eigenbasisDensityOperator system data).expectation (A * B - B * A)) := by
+  rw [map_sub, eigenbasisExpectation_mul_eq_tsum, eigenbasisExpectation_mul_eq_tsum]
+  have hs (X Y : H →L[ℂ] H) :=
+    (Summable.of_norm (summable_norm_eigenbasisForwardWeight system data X Y)).hasSum
+  refine ((hs A B).sub ((Equiv.prodComm ι ι).hasSum_iff.mpr (hs B A))).congr_fun ?_
+  intro mn
+  simp only [Function.comp_apply, Equiv.prodComm_apply, Prod.swap, eigenbasisForwardWeight,
+    Complex.ofReal_sub]
+  ring
+
+/-- Summing the physical transition weights gives the equal-time response. -/
+theorem hasSum_eigenbasisTransitionWeight
+    (data : EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) :
+    HasSum (fun mn : ι × ι => (eigenbasisTransitionData system data A B mn).weight)
+      (ConservationLaw.heisenbergScale system.hbar *
+        (eigenbasisDensityOperator system data).expectation (A * B - B * A)) := by
+  have _hhbar := system.hbar_pos.ne'
+  simpa only [eigenbasisTransitionData, orderedLehmannTransitionData_weight,
+    orderedLehmannTransitionWeight, ConservationLaw.heisenbergScale, mul_assoc] using
+    (hasSum_eigenbasisCommutator system data A B).mul_left (Complex.I / (system.hbar : ℂ))
+
+/-- The complex transition weights are absolutely summable. -/
+theorem summable_norm_eigenbasisTransitionWeight
+    (data : EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) :
+    Summable (fun mn : ι × ι => ‖(eigenbasisTransitionData system data A B mn).weight‖) :=
+  (hasSum_eigenbasisTransitionWeight system data A B).summable.norm
 
 /-- The canonical eigenbasis density expectation is stationary under the free dynamics. -/
 theorem isStationary_eigenbasisDensityOperator

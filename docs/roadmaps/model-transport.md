@@ -213,17 +213,18 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    \(Σ=n u I+n u^2 G_\mathrm{loc}+O(u^3)\) at fixed density. This separates the
    mean potential but does not control feedback.
 3. **Keldysh response.** For a local self-energy the
-   [lesser coefficients](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/LinearField.lean)
+   [lesser coefficients](../../LeanCondensedMatter/Transport/Keldysh.lean)
    give \(δG^< = f'G_I+f(δG^A-δG^R)\). The
    [field equations](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/TMatrix.lean)
    use a supplied retarded solution and the ordered RA and same-side impurity
    insertions of [Eqs. (14)–(15)](https://arxiv.org/pdf/cond-mat/0605580#page=2).
    The kinetic equation retains the regulator in the inverse-propagator jump.
-   At zero temperature the [conductivity](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Conductivity.lean)
+   At zero temperature the [disk conductivity](../../LeanCondensedMatter/Transport/Keldysh/Disk.lean)
    evaluates I at μ and integrates II from the lower energy cutoff a to μ.
    For clean resolvents the sum is the finite-window Bastin integral plus the
    surface primitive at a. An explicitly field-dependent measured current
-   would add a contact term. The pure-cone Born–Dyson tensor supplies only I.
+   would add a contact term. The [pure-cone Born–Dyson tensor](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Conductivity.lean)
+   supplies only I.
    The same-side field equations and control of the occupied response remain open.
 4. **Surface vertex.** For a retarded axial solution at positive density, disk
    [rotation symmetry](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Circular.lean)

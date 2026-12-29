@@ -389,6 +389,16 @@ theorem hamiltonian_mul_bandProjector (band : TwoBand) (k : ℝ × ℝ) :
     0 (√(energySq m k)) band (energy_pos hgap k).ne'
     (by rw [Real.sq_sqrt (energySq_nonneg m k), ← sq, hamiltonian_sq])
 
+private theorem bandProjector_oppositeBand_eq_complement (band : TwoBand) :
+    bandProjector hgap band.oppositeBand = (bandProjector hgap band).complement := by
+  unfold PeriodicBlochProjector.complement bandProjector
+  congr 1
+  funext k
+  have h := TwoBand.sum_quadraticProjector_eq_one ((blochHamiltonian m).hamiltonian k)
+    √(energySq m k)
+  rw [TwoBand.sum_band_eq_add_oppositeBand _ band] at h
+  exact eq_sub_of_add_eq' h
+
 /-- Clean half-filled QWZ system. For zero in the gap, the lower projector
 selects precisely the negative-energy states (Qi–Wu–Zhang, Eqs. (5)–(6)). -/
 def gappedBlochSystem : GappedBlochSystem (H := EuclideanSpace ℂ (Fin 2)) reciprocalLattice where
@@ -397,25 +407,21 @@ def gappedBlochSystem : GappedBlochSystem (H := EuclideanSpace ℂ (Fin 2)) reci
   fermiGap := hgap
   occupiedProjector := bandProjector hgap .lower
   occupiedProjector_apply_eigenvector k E x hx := by
-    by_cases hx0 : x = 0
-    · simp [hx0]
-    have h := DFunLike.congr_fun (hamiltonian_sq m k) x
-    rw [sq, mul_apply_eq_comp, hx, map_smul, hx, smul_smul,
-      smul_apply, one_apply_eq_self, ← Complex.ofReal_mul] at h
-    have he : E ^ 2 = energySq m k := by
-      rw [sq]
-      exact Complex.ofReal_injective (smul_left_injective ℂ hx0 h)
-    simp only [bandProjector, TwoBand.bandSign_lower, smul_apply,
-      add_apply, one_apply_eq_self, hx, smul_smul,
-      ← Complex.ofReal_mul, ← he, Real.sqrt_sq_eq_abs]
+    have vanish (b : TwoBand) (hne : E ≠ b.bandSign * √(energySq m k)) :
+        (bandProjector hgap b).projector k x = 0 := by
+      have h := DFunLike.congr_fun (congrArg star (hamiltonian_mul_bandProjector hgap b k)) x
+      rw [star_mul, star_smul, ((blochHamiltonian m).selfAdjoint k).star_eq,
+        ((bandProjector hgap b).isStarProjection k).isSelfAdjoint.star_eq, Complex.star_def,
+        Complex.conj_ofReal, mul_apply_eq_comp, hx, map_smul, smul_apply] at h
+      by_contra hn
+      exact hne (Complex.ofReal_injective (smul_left_injective ℂ hn h))
+    have hpos := energy_pos hgap k
     by_cases hneg : E < 0
-    · rw [ite_eq_left hneg, abs_of_neg hneg, neg_div_neg_eq, div_mul_cancel₀ _ hneg.ne,
-        Complex.ofReal_one, one_smul, ← two_smul ℂ x, smul_smul]
-      norm_num
-    · have hpos := energy_pos hgap k
-      rw [← he, Real.sqrt_sq_eq_abs, abs_of_nonneg (not_lt.mp hneg)] at hpos
-      rw [ite_eq_right hneg, abs_of_nonneg hpos.le, div_mul_cancel₀ _ hpos.ne']
-      simp
+    · rw [ite_eq_left hneg, ← TwoBand.oppositeBand_upper, bandProjector_oppositeBand_eq_complement]
+      change x - (bandProjector hgap .upper).projector k x = x
+      rw [vanish .upper (by simpa using (hneg.trans hpos).ne), sub_zero]
+    · rw [ite_eq_right hneg]
+      exact vanish .lower (by simpa using ((neg_lt_zero.mpr hpos).trans_le (not_lt.mp hneg)).ne')
 
 open MeasureTheory
 
@@ -442,16 +448,6 @@ theorem integrableOn_berryCurvature (band : TwoBand) :
   have h := (bandProjector hgap band).continuous_berryCurvature (1, 0) (0, 1)
   exact (h.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
     (Set.prod_mono Set.Ico_subset_Icc_self Set.Ico_subset_Icc_self)
-
-private theorem bandProjector_oppositeBand_eq_complement (band : TwoBand) :
-    bandProjector hgap band.oppositeBand = (bandProjector hgap band).complement := by
-  unfold PeriodicBlochProjector.complement bandProjector
-  congr 1
-  funext k
-  have h := TwoBand.sum_quadraticProjector_eq_one ((blochHamiltonian m).hamiltonian k)
-    √(energySq m k)
-  rw [TwoBand.sum_band_eq_add_oppositeBand _ band] at h
-  exact eq_sub_of_add_eq' h
 
 private def interbandCurrentTrace (k u v : ℝ × ℝ) : ℂ :=
   let H := (blochHamiltonian m).hamiltonian

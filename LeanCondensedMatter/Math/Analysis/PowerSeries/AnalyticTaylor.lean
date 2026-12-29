@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import Mathlib.Analysis.Analytic.ConvergenceRadius
@@ -25,6 +26,55 @@ convergence of a quotient is assumed.
 
 open scoped BigOperators Topology
 open MeasureTheory
+
+/-- A continuous linear map preserves a convergent weighted sum term by term. -/
+theorem HasSum.map_weighted {ι R E F : Type*} [Semiring R]
+    [AddCommMonoid E] [Module R E] [TopologicalSpace E]
+    [AddCommMonoid F] [Module R F] [TopologicalSpace F]
+    {w : ι → R} {c : ι → E} {x : E}
+    (h : HasSum (fun i => w i • c i) x) (L : E →L[R] F) :
+    HasSum (fun i => w i • L (c i)) (L x) := by
+  simpa only [Function.comp_def, map_smul] using h.map L L.continuous
+
+section
+variable {R A : Type*} [CommSemiring R] [NormedRing A] [Algebra R A]
+
+/-- Inserting a fixed operator on the right preserves absolute convergence. -/
+theorem hasSum_weighted_mul_right {ι : Type*} {w : ι → R} {f : ι → A} {F : A} (B : A)
+    (hf : HasSum (fun n => w n • f n) F ∧ Summable (fun n => ‖w n • f n‖)) :
+    HasSum (fun n => w n • (f n * B)) (F * B) ∧
+      Summable (fun n => ‖w n • (f n * B)‖) := by
+  simp only [← smul_mul_assoc]
+  exact ⟨hf.1.mul_right B, Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
+    (fun _ => norm_mul_le _ _) (hf.2.mul_right ‖B‖)⟩
+
+private theorem pow_smul_convolution (lam : R) (f g : ℕ → A) (n : ℕ) :
+    lam ^ n • (∑ k ∈ Finset.range (n + 1), f k * g (n - k)) =
+      ∑ k ∈ Finset.range (n + 1), (lam ^ k • f k) * (lam ^ (n - k) • g (n - k)) := by
+  rw [Finset.smul_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+  rw [smul_mul_assoc, mul_smul_comm, smul_smul, ← pow_add, Nat.add_sub_of_le hkn]
+
+/-- Ordered convolution preserves absolute convergence, so it can be iterated
+for any number of insertions without commuting the operators. -/
+theorem hasSum_pow_smul_cauchy {f g : ℕ → A} {F G : A} (lam : R)
+    (hf : HasSum (fun n => lam ^ n • f n) F ∧ Summable (fun n => ‖lam ^ n • f n‖))
+    (hg : HasSum (fun n => lam ^ n • g n) G ∧ Summable (fun n => ‖lam ^ n • g n‖)) :
+    HasSum (fun n => lam ^ n • ∑ k ∈ Finset.range (n + 1), f k * g (n - k)) (F * G) ∧
+      Summable (fun n => ‖lam ^ n • ∑ k ∈ Finset.range (n + 1), f k * g (n - k)‖) := by
+  let x := fun k : ℕ => lam ^ k • f k
+  let y := fun k : ℕ => lam ^ k • g k
+  simp_rw [pow_smul_convolution lam f g]
+  have hs := hasSum_sum_range_mul_of_summable_norm' (f := x) (g := y)
+    hf.2 hf.1.summable hg.2 hg.1.summable
+  have hx : ∑' k, x k = F := hf.1.tsum_eq
+  have hy : ∑' k, y k = G := hg.1.tsum_eq
+  rw [hx, hy] at hs
+  exact ⟨hs, summable_norm_sum_mul_range_of_summable_norm (f := x) (g := y) hf.2 hg.2⟩
+
+end
 
 /-- A real or complex scalar power series summing to `f` everywhere has infinite radius.
 Summability at each nonnegative real argument gives the required norm bound. -/

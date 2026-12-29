@@ -1,7 +1,9 @@
+import LeanCondensedMatter.Math.Analysis.PolarDisk
 import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Circular
 import LeanCondensedMatter.Transport.Disorder.TMatrix
 import LeanCondensedMatter.Transport.Core.ConductivityScaling
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
+import LeanCondensedMatter.Transport.Keldysh.Disk
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Tactic.LinearCombination
@@ -24,7 +26,10 @@ namespace QuantumTheory.Models.MassiveDirac.Keldysh.OnodaField
 
 noncomputable section
 
+open MeasureTheory
+
 open QuantumTheory.Transport Filter
+open QuantumTheory.Transport.Keldysh.LinearField (sigmaI sigmaII)
 open Complex (I)
 open scoped Topology
 
@@ -119,7 +124,7 @@ def moments (a μ : ℝ) (b : Fin 2 → ℂ) (k : ℂ) : Moments where
   k := k
   upper := D.sheet 0 (fun i j => b j * D.responseIntegral i (D.pair μ raising))
   bare r := D.sheet r (fun i j => D.responseIntegral i (D.surface j μ 0))
-  sea r := D.sheet r (fun i j => D.response.sigmaII i j a μ D.hbar D.cutoff)
+  sea r := D.sheet r (fun i j => sigmaII D.response i j a μ D.hbar D.cutoff)
 
 /-- At finite width the upper Hall contraction is −i times its longitudinal
 counterpart. The lower contraction is its complex conjugate in each coordinate.
@@ -180,20 +185,20 @@ theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) (hq : D.ch
     (hu : ∀ j, D.surfaceSelfEnergy j μ = vertex (D.weight μ) (b j) (c j) k l)
     (hf : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0)))
     (hg : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising))) :
-    D.sheet r (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
-      D.response.sigmaII i j a μ D.hbar D.cutoff) = (D.moments a μ b k).total r := by
+    D.sheet r (fun i j => sigmaI D.response i j μ D.hbar D.cutoff +
+      sigmaII D.response i j a μ D.hbar D.cutoff) = (D.moments a μ b k).total r := by
   let w := D.weight μ
   have hd : star (1 - w * k) = 1 - star w * l := by
     rw [star_sub, star_one, star_mul, mul_comm (star k), ← ((h 0).adjoint sol).2]
   have hl : 1 - star w * l ≠ 0 := by
     rw [← hd]
     exact star_ne_zero.mpr hk
-  have he : (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
-      D.response.sigmaII i j a μ D.hbar D.cutoff) =
+  have he : (fun i j => sigmaI D.response i j μ D.hbar D.cutoff +
+      sigmaII D.response i j a μ D.hbar D.cutoff) =
       (fun i j => D.responseIntegral i (D.surface j μ 0)) +
       dressed w 1 k • (fun i j => b j * D.responseIntegral i (D.pair μ raising)) +
       dressed (star w) 1 l • (fun i j => c j * D.responseIntegral i (D.pair μ lowering)) +
-      (fun i j => D.response.sigmaII i j a μ D.hbar D.cutoff) := by
+      (fun i j => sigmaII D.response i j a μ D.hbar D.cutoff) := by
     funext i j
     change D.responseIntegral i (D.surface j μ (D.surfaceSelfEnergy j μ)) + _ = _
     rw [hu, vertex, D.responseIntegral_surface i (hf i j) (hg i)

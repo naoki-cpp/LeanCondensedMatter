@@ -225,7 +225,7 @@ theorem WickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum
       WickDiagram.dysonFixedTimeAmplitude (d.componentOrderedDiagram B)
         ε β g (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)
     d.dysonFixedTimeAmplitude ε β g externalTime σ =
-      f A * ((d.vertexGraph.markedComponentParts Sum.inl)ᶜ).prod f := by
+      f A * (Finset.univ.erase A).prod f := by
   classical
   intro A f
   dsimp only [A, f]
@@ -233,10 +233,8 @@ theorem WickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum
   rw [d.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
       ε β g externalTime σ order,
     componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
-      d anchor hconnected order, one_mul,
-    ← Finset.prod_mul_prod_compl (d.vertexGraph.markedComponentParts Sum.inl) f,
-    d.vertexGraph.markedComponentParts_eq_singleton Sum.inl anchor hconnected,
-    Finset.prod_singleton]
+      d anchor hconnected order, one_mul]
+  exact (Finset.mul_prod_erase _ f (Finset.mem_univ A)).symm
 
 end FixedTime
 
