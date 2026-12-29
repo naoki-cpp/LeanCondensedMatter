@@ -2,6 +2,8 @@ import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import LeanCondensedMatter.Transport.Streda.TraceKernel
+import LeanCondensedMatter.Transport.Streda.TraceRepresentation
+import LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 
@@ -140,6 +142,127 @@ theorem trace_seaGreen_clean (H X J : Op) (E η : ℝ) :
   simp only [spectralTrace, twoGreenVertexTraceKernel, mul_zero, zero_mul, map_zero,
     mul_neg, neg_mul, sub_mul, map_neg, map_sub, hrot]
   ring
+
+end
+
+noncomputable section
+
+open ContinuousLinearMap
+open Complex (I)
+
+/-- Supplied zero-field propagators G(side, p, E), physical currents
+J(direction, p) and the two local first-order self-energies U and F.
+Self-consistency and differentiability are separate conditions on these data. -/
+structure LinearField (V P ι : Type*) [NormedAddCommGroup V] [InnerProductSpace ℂ V] where
+  /-- Zero-field propagator indexed by spectral side, momentum, then energy. -/
+  green : SpectralSide → P → ℝ → V →L[ℂ] V
+  /-- Charge current in the given direction at momentum p. -/
+  current : ι → P → V →L[ℂ] V
+  /-- Local coefficient of the occupation derivative for source j at energy E. -/
+  surfaceSelfEnergy : ι → ℝ → V →L[ℂ] V
+  /-- Retarded or advanced first-order self-energy for source j at energy E. -/
+  fieldSelfEnergy : SpectralSide → ι → ℝ → V →L[ℂ] V
+
+namespace LinearField
+
+variable {V P ι : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
+variable (D : LinearField V P ι)
+
+local notation "Op" => (V →L[ℂ] V)
+
+/-- Coefficient of the occupation derivative for a selected field direction. -/
+def lesserI (j : ι) (p : P) (E : ℝ) : Op :=
+  surfaceGreen (D.green .retarded p E) (D.green .advanced p E)
+    (D.current j p) (D.surfaceSelfEnergy j E)
+
+/-- Field correction on one spectral side. Its derivative interpretation
+requires differentiability of the supplied energy path at E. -/
+def field (s : SpectralSide) (j : ι) (p : P) (E : ℝ) : Op :=
+  fieldGreen (D.green s p E) (deriv (D.green s p) E)
+    (D.current j p) (D.fieldSelfEnergy s j E)
+
+/-- Occupied coefficient in the linear lesser response. -/
+def lesserII (j : ι) (p : P) (E : ℝ) : Op :=
+  seaGreen (D.green .retarded p E) (D.green .advanced p E)
+    (deriv (D.green .retarded p) E) (deriv (D.green .advanced p) E)
+    (D.current j p) (D.fieldSelfEnergy .retarded j E) (D.fieldSelfEnergy .advanced j E)
+
+/-- Eqs. (18) and (20) with a supplied occupation and its energy derivative.
+The zero-temperature step is handled separately by cutting the energy window. -/
+theorem lesser_eq (j : ι) (p : P) (E : ℝ) {f : ℝ → ℂ} {slope : ℂ}
+    (hf : HasDerivAt f slope E) :
+    deriv f E • D.lesserI j p E + f E • D.lesserII j p E =
+      slope • D.lesserI j p E +
+        f E • (D.field .advanced j p E - D.field .retarded j p E) := by
+  rw [hf.deriv, lesserII, seaGreen_eq]
+  rfl
+
+section Trace
+
+variable [FiniteDimensional ℂ V]
+
+/-- Fermi-surface trace after integrating the negative delta at μ. -/
+def surfaceKernel (i j : ι) (μ : ℝ) (p : P) : ℂ :=
+  I * finiteDimensionalOperatorTrace (D.current i p * D.lesserI j p μ)
+
+/-- Occupied trace on the energy window [a, μ]. -/
+def seaKernel (i j : ι) (a μ : ℝ) (p : P) : ℂ :=
+  ∫ E in a..μ, -I * finiteDimensionalOperatorTrace (D.current i p * D.lesserII j p E)
+
+end Trace
+
+/-- Spectral resolvents with field-independent Hamiltonian and bare currents.
+This includes both the clean quadratic slice and the pure cone. -/
+def clean (H : P → Op) (J : ι → P → Op) (η : ℝ) : LinearField V P ι where
+  green s p E := spectralResolvent s (H p) E η
+  current := J
+  surfaceSelfEnergy _ _ := 0
+  fieldSelfEnergy _ _ _ := 0
+
+variable (H : P → Op) (J : ι → P → Op) (η : ℝ)
+
+variable [FiniteDimensional ℂ V]
+
+/-- With bare currents the surface trace equals the Středa I primitive. -/
+theorem surfaceKernel_clean (i j : ι) (μ : ℝ) (p : P) :
+    (clean H J η).surfaceKernel i j μ p =
+      regularizedStredaSurfacePrimitiveTrace (H p) (J i p) (J j p) μ η := by
+  rw [surfaceKernel, lesserI, trace_surfaceGreen,
+    regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen]
+  simp only [clean, smul_zero, add_zero, suppliedGreenStredaIPrimitiveTraceKernel,
+    retardedResolvent, advancedResolvent]
+
+/-- Clean spectral derivatives give the conventional Středa II kernel
+without dropping either same-side field correction. -/
+theorem seaKernel_clean [CompleteSpace V] (i j : ι) (a μ : ℝ) (p : P)
+    (hH : IsSelfAdjoint (H p)) (hη : 0 < η) :
+    (clean H J η).seaKernel i j a μ p =
+      ∫ E in a..μ, regularizedStredaIITraceKernel (H p) (J i p) (J j p) E η := by
+  unfold seaKernel
+  apply intervalIntegral.integral_congr
+  intro E _
+  have hd (s : SpectralSide) :
+      deriv ((clean H J η).green s p) E = -(spectralResolvent s (H p) E η ^ 2) :=
+    (hasDerivAt_resolvent_spectralParameterOfRegulator_energy (H p) hH E
+      (s.regulator η) (s.regulator_ne_zero hη.ne')).deriv
+  dsimp only
+  rw [lesserII, hd, hd]
+  exact trace_seaGreen_clean (H p) (J i p) (J j p) E η
+
+/-- At fixed momentum and positive width, the zero-temperature clean response
+equals the finite-window Bastin integral plus the lower endpoint primitive.
+The identity precedes momentum integration and any zero-width limit. -/
+theorem surfaceKernel_add_seaKernel_clean [CompleteSpace V] (i j : ι) (a b μ : ℝ) (p : P)
+    (hH : IsSelfAdjoint (H p)) (hη : 0 < η) (hμ : μ ∈ Set.Icc a b) :
+    (clean H J η).surfaceKernel i j μ p + (clean H J η).seaKernel i j a μ p =
+      regularizedTracedBastinEnergyIntegral (H p) (J i p) (J j p) η a b
+        (fun E => (zeroTemperatureOccupation μ E : ℂ)) +
+      regularizedStredaSurfacePrimitiveTrace (H p) (J i p) (J j p) a η := by
+  rw [surfaceKernel_clean, seaKernel_clean H J η i j a μ p hH hη,
+    regularizedTracedBastinEnergyIntegral_zeroTemperatureOccupation hH hη hμ]
+  abel
+
+end LinearField
 
 end
 
