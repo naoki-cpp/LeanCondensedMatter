@@ -12,24 +12,37 @@ Uniqueness of increasing enumerations, and canonical order-preserving
 standardization of finite subsets of `Fin`, and order transport for finite-sum ranks.
 -/
 
+/-- Half the cardinality of an even finite set, with exact divisibility supplied
+by the parity proof. -/
+def Finset.halfCard {α : Type*} (S : Finset α) (h : Even S.card) : ℕ :=
+  Nat.divExact S.card 2 (by
+    obtain ⟨k, hk⟩ := h
+    exact ⟨k, hk.trans (Nat.two_mul k).symm⟩)
+
+theorem Finset.halfCard_congr {α : Type*} {S T : Finset α}
+    (hS : Even S.card) (hT : Even T.card) (h : S = T) :
+    S.halfCard hS = T.halfCard hT := by
+  cases h
+  rfl
+
 /-- Increasing enumeration of an even finite subset by twice its pair count. -/
 noncomputable def Finset.evenOrderIso {α : Type*} [LinearOrder α]
-    (S : Finset α) (h : Even S.card) : Fin (2 * (S.card / 2)) ≃o ↥S :=
+    (S : Finset α) (h : Even S.card) : Fin (2 * S.halfCard h) ≃o ↥S :=
   S.orderIsoOfFin (Nat.two_mul_div_two_of_even h).symm
 
 /-- Restrict a family to an even finite subset in increasing order. -/
 noncomputable def Finset.restrictEvenOrder {α Value : Type*} [LinearOrder α]
     (f : α → Value) (S : Finset α) (h : Even S.card) :
-    Fin (2 * (S.card / 2)) → Value :=
+    Fin (2 * S.halfCard h) → Value :=
   fun i => f (S.evenOrderIso h i).1
 
 /-- Increasing restriction agrees pointwise after identifying the finite index types. -/
 theorem Finset.restrictEvenOrder_eq_of_eq {α Value : Type*} [LinearOrder α]
     (f : α → Value) {S T : Finset α}
     (hS : Even S.card) (hT : Even T.card) (h : S = T)
-    (i : Fin (2 * (T.card / 2))) :
+    (i : Fin (2 * T.halfCard hT)) :
     Finset.restrictEvenOrder f S hS
-      ((finCongr (congrArg (fun t : Finset α => 2 * (t.card / 2)) h)).symm i) =
+      ((finCongr (congrArg (2 * ·) (Finset.halfCard_congr hS hT h))).symm i) =
       Finset.restrictEvenOrder f T hT i := by
   cases h
   rfl
