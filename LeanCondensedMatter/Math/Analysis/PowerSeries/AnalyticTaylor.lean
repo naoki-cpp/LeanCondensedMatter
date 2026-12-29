@@ -48,6 +48,15 @@ theorem hasSum_weighted_mul_right {ι : Type*} {w : ι → R} {f : ι → A} {F 
   exact ⟨hf.1.mul_right B, Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
     (fun _ => norm_mul_le _ _) (hf.2.mul_right ‖B‖)⟩
 
+private theorem pow_smul_convolution (lam : R) (f g : ℕ → A) (n : ℕ) :
+    lam ^ n • (∑ k ∈ Finset.range (n + 1), f k * g (n - k)) =
+      ∑ k ∈ Finset.range (n + 1), (lam ^ k • f k) * (lam ^ (n - k) • g (n - k)) := by
+  rw [Finset.smul_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+  rw [smul_mul_assoc, mul_smul_comm, smul_smul, ← pow_add, Nat.add_sub_of_le hkn]
+
 /-- Ordered convolution preserves absolute convergence, so it can be iterated
 for any number of insertions without commuting the operators. -/
 theorem hasSum_pow_smul_cauchy {f g : ℕ → A} {F G : A} (lam : R)
@@ -55,18 +64,15 @@ theorem hasSum_pow_smul_cauchy {f g : ℕ → A} {F G : A} (lam : R)
     (hg : HasSum (fun n => lam ^ n • g n) G ∧ Summable (fun n => ‖lam ^ n • g n‖)) :
     HasSum (fun n => lam ^ n • ∑ k ∈ Finset.range (n + 1), f k * g (n - k)) (F * G) ∧
       Summable (fun n => ‖lam ^ n • ∑ k ∈ Finset.range (n + 1), f k * g (n - k)‖) := by
-  have heq (n : ℕ) :
-      lam ^ n • (∑ k ∈ Finset.range (n + 1), f k * g (n - k)) =
-        ∑ k ∈ Finset.range (n + 1), (lam ^ k • f k) * (lam ^ (n - k) • g (n - k)) := by
-    rw [Finset.smul_sum]
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-    rw [smul_mul_assoc, mul_smul_comm, smul_smul, ← pow_add, Nat.add_sub_of_le hkn]
-  simp_rw [heq]
-  have hs := hasSum_sum_range_mul_of_summable_norm' hf.2 hf.1.summable hg.2 hg.1.summable
-  rw [hf.1.tsum_eq, hg.1.tsum_eq] at hs
-  exact ⟨hs, summable_norm_sum_mul_range_of_summable_norm hf.2 hg.2⟩
+  let x := fun k : ℕ => lam ^ k • f k
+  let y := fun k : ℕ => lam ^ k • g k
+  simp_rw [pow_smul_convolution lam f g]
+  have hs := hasSum_sum_range_mul_of_summable_norm' (f := x) (g := y)
+    hf.2 hf.1.summable hg.2 hg.1.summable
+  have hx : ∑' k, x k = F := hf.1.tsum_eq
+  have hy : ∑' k, y k = G := hg.1.tsum_eq
+  rw [hx, hy] at hs
+  exact ⟨hs, summable_norm_sum_mul_range_of_summable_norm (f := x) (g := y) hf.2 hg.2⟩
 
 end
 
