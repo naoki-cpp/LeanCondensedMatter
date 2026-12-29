@@ -104,7 +104,8 @@ theorem norm_averagedTwoGreenTrace_sub_surfaceTrace_le_residuals
     sameSideVertexTraceRemainder measuredCurrent sourceCurrent retarded advanced)‖ ≤ _
   rw [sub_sub_eq_add_sub, add_sub_right_comm]
   refine (norm_add_le _ _).trans (add_le_add ?_ le_rfl)
-  simpa only [DiracHilbert, finrank_euclideanSpace_fin, Nat.cast_ofNat, abs_neg] using
+  simpa only [FiniteDisorderEnsemble.twoGreenInsertionResidualBound, DiracHilbert,
+    finrank_euclideanSpace_fin, Nat.cast_ofNat, abs_neg] using
     ensemble.norm_averagedTwoGreenTrace_sub_dressed_le_residuals
       probeEnergy broadening probeEnergy (-broadening) (neg_ne_zero.mpr hbroadening)
       measuredCurrent sourceCurrent retarded dressed advanced

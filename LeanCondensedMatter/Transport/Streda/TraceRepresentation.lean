@@ -57,6 +57,38 @@ noncomputable def regularizedTracedBastinEnergyIntegral
       regularizedBastinTraceIntegrand
         hamiltonian current₁ current₂ energy broadening
 
+open ContinuousLinearMap in
+/-- Simultaneous unitary conjugation of the Hamiltonian and both currents
+preserves the finite-window Bastin integral, including its occupation weight. -/
+theorem regularizedTracedBastinEnergyIntegral_conjStarAlgEquiv
+    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
+    [CompleteSpace K] [FiniteDimensional ℂ K] (W : H ≃ₗᵢ[ℂ] K)
+    (A X Y : H →L[ℂ] H) (Γ a d : ℝ) (f : ℝ → ℂ) :
+    let U := W.conjStarAlgEquiv
+    regularizedTracedBastinEnergyIntegral (U A) (U X) (U Y) Γ a d f =
+      regularizedTracedBastinEnergyIntegral A X Y Γ a d f := by
+  intro U
+  have traceU (T : H →L[ℂ] H) : finiteDimensionalOperatorTrace (U T) =
+      finiteDimensionalOperatorTrace T := by
+    have hconj : ((U T : K →L[ℂ] K) :
+        K →ₗ[ℂ] K) =
+        W.toLinearEquiv.conj (T : H →ₗ[ℂ] H) := by
+      ext x
+      rfl
+    rw [finiteDimensionalOperatorTrace_apply, finiteDimensionalOperatorTrace_apply, hconj]
+    exact LinearMap.trace_conj' _ _
+  have resU (z : ℂ) : resolvent (U A) z = U (resolvent A z) := by
+    unfold resolvent
+    rw [map_ringInverse, map_sub, AlgHomClass.commutes]
+  have kernelU (E : ℝ) : regularizedBastinTraceIntegrand (U A) (U X) (U Y) E Γ =
+      regularizedBastinTraceIntegrand A X Y E Γ := by
+    unfold regularizedBastinTraceIntegrand regularizedBastinOperatorIntegrand
+      retardedResolvent advancedResolvent spectralResolvent
+    simp only [resU, bastinOperatorKernelFromPropagators, ← map_pow, ← map_mul,
+      ← map_sub, traceU]
+  unfold regularizedTracedBastinEnergyIntegral
+  simp_rw [kernelU]
+
 private theorem regularizedBastinTraceIntegrand_mem_selfAdjoint
     (hamiltonian J K : H →L[ℂ] H) (hH : IsSelfAdjoint hamiltonian)
     (hJ : IsSelfAdjoint J) (hK : IsSelfAdjoint K) (E η : ℝ) :

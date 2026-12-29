@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderLabel
 
 set_option linter.style.header false
 
@@ -14,12 +14,12 @@ namespace SecondQuantization.Common.ExchangeAlgebra
 /-- In a complex algebra both ordered mixed brackets and both equal-kind brackets
 are scalar identities. No thermal state or finiteness of the modes is required. -/
 theorem qCommutator_ladderOperator {s : Statistics} {Mode A : Type*}
-    [DecidableEq Mode] [Ring A] [Algebra ℂ A] (E : ExchangeAlgebra s Mode A) (C D : FieldLabel Mode) :
+    [DecidableEq Mode] [Ring A] [Algebra ℂ A] (E : ExchangeAlgebra s Mode A) (C D : LadderLabel Mode) :
     ScalarExchange.qCommutator (s.zetaInt : ℂ)
       (C.ladderOperator E.create E.annihilate) (D.ladderOperator E.create E.annihilate) =
-      FieldLabel.exchangeValue s C D • (1 : A) := by
+      LadderLabel.exchangeValue s C D • (1 : A) := by
   cases C <;> cases D <;>
-    simp only [FieldLabel.ladderOperator, FieldLabel.exchangeValue, E.annihilate_annihilate,
+    simp only [LadderLabel.ladderOperator, LadderLabel.exchangeValue, E.annihilate_annihilate,
       E.create_create, E.annihilate_create, zero_smul, ite_smul, one_smul]
   rename_i i j
   have h := E.annihilate_create j i

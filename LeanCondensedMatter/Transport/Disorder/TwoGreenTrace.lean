@@ -31,6 +31,24 @@ noncomputable section
 
 variable {H Ω : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+/-- Residual estimate for the two propagators and the connected vertex insertion.
+The right regulator must be nonzero for the resolvent estimate. -/
+def FiniteDisorderEnsemble.twoGreenInsertionResidualBound [Fintype Ω]
+    (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
+    (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
+    (bareSourceVertex suppliedLeftGreen dressedSourceVertex suppliedRightGreen :
+      H →L[ℂ] H) : ℝ :=
+    ‖ensemble.averagedGreenOfRegulator energyLeft regulatorLeft -
+          suppliedLeftGreen‖ * ‖bareSourceVertex‖ * |regulatorRight|⁻¹ +
+      ‖suppliedLeftGreen‖ * ‖bareSourceVertex‖ *
+        ‖ensemble.averagedGreenOfRegulator energyRight regulatorRight -
+          suppliedRightGreen‖ +
+      ‖ensemble.connectedTwoGreenInsertionOfRegulators
+            energyLeft regulatorLeft energyRight regulatorRight bareSourceVertex -
+          suppliedLeftGreen * (dressedSourceVertex - bareSourceVertex) *
+            suppliedRightGreen‖
+
 variable [FiniteDimensional ℂ H] [Fintype Ω]
 
 namespace FiniteDisorderEnsemble
@@ -229,15 +247,9 @@ theorem norm_averagedTwoGreenTrace_sub_dressed_le_residuals
       twoGreenVertexTraceKernel
         measuredVertex suppliedLeftGreen dressedSourceVertex suppliedRightGreen‖ ≤
       ((Module.finrank ℂ H : ℝ) * ‖measuredVertex‖) *
-        (‖ensemble.averagedGreenOfRegulator energyLeft regulatorLeft -
-              suppliedLeftGreen‖ * ‖bareSourceVertex‖ * |regulatorRight|⁻¹ +
-          ‖suppliedLeftGreen‖ * ‖bareSourceVertex‖ *
-            ‖ensemble.averagedGreenOfRegulator energyRight regulatorRight -
-              suppliedRightGreen‖ +
-          ‖ensemble.connectedTwoGreenInsertionOfRegulators
-                energyLeft regulatorLeft energyRight regulatorRight bareSourceVertex -
-              suppliedLeftGreen * (dressedSourceVertex - bareSourceVertex) *
-                suppliedRightGreen‖) := by
+        ensemble.twoGreenInsertionResidualBound energyLeft regulatorLeft energyRight regulatorRight
+          bareSourceVertex suppliedLeftGreen dressedSourceVertex suppliedRightGreen := by
+  unfold twoGreenInsertionResidualBound
   let meanR := ensemble.averagedGreenOfRegulator energyRight regulatorRight
   have hmeanR : ‖meanR‖ ≤ |regulatorRight|⁻¹ := by
     unfold meanR averagedGreenOfRegulator

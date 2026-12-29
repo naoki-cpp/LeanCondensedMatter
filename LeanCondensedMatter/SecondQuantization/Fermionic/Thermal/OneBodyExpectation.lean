@@ -4,9 +4,9 @@ import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectat
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion
 
 set_option linter.style.header false
 
@@ -62,10 +62,10 @@ theorem finiteGibbsExpectation_occupationDgamma
   simp only [map_sum, map_smul, smul_eq_mul]
   have h (i j : Mode) :
       Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β
-        (timedFieldOperator ε ⟨0, .creation i⟩ * timedFieldOperator ε ⟨0, .annihilation j⟩) =
+        (evolvedLadderOperator ε ⟨0, .creation i⟩ * evolvedLadderOperator ε ⟨0, .annihilation j⟩) =
         Common.freeThermalPairValue .fermion (fun k => ε k - μ) β (.creation i) (.annihilation j) := by
-    change grandCanonicalTimedFieldPairContraction ε β μ ⟨0, .creation i⟩ ⟨0, .annihilation j⟩ = _
-    rw [grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue]
+    change grandCanonicalContraction ε β μ ⟨0, .creation i⟩ ⟨0, .annihilation j⟩ = _
+    rw [grandCanonicalContraction_eq_freeThermalPairValue]
     simp
   simp only [h, Common.freeThermalPairValue, mul_ite, mul_zero, Fintype.sum_ite_eq]
 

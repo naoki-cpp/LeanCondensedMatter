@@ -1,7 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition
 import LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderLabel
 
 set_option linter.style.header false
 
@@ -149,7 +149,7 @@ theorem completedQuarticInteractionOn_algebraicCore
     completedQuarticInteractionOn support g
         ⟨algebraicToCompleted x,
           algebraicToCompleted_mem_completedQuarticInteractionDomain support x⟩ =
-      algebraicToCompleted (Common.fieldInteractionOn support create annihilate Common.NumberConservingVertexLabel.localLeg g x) := by
+      algebraicToCompleted (Common.ladderInteractionOn support create annihilate Common.NumberConservingVertexLabel.localLeg g x) := by
   classical
   change
     (∑ q ∈ support.attach, g q.1 •
@@ -158,7 +158,7 @@ theorem completedQuarticInteractionOn_algebraicCore
           algebraicToCompleted_mem_completedQuarticInteractionDomain support x⟩ =
       _
   simp only [LinearMap.sum_apply, LinearMap.smul_apply]
-  rw [Common.fieldInteractionOn, LinearMap.sum_apply, map_sum]
+  rw [Common.ladderInteractionOn, LinearMap.sum_apply, map_sum]
   conv_rhs => rw [← Finset.sum_attach]
   apply Finset.sum_congr rfl
   intro q hq

@@ -6,7 +6,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContraction
 
 set_option linter.style.header false
 
@@ -64,7 +64,7 @@ theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
         else 0) = Common.thermalOccupation .fermion ε β i := by
     apply Complex.ofReal_injective
     have h := grandCanonicalFiniteGibbsExpectation_pair ε β 0 (.creation i) (.annihilation i)
-    simp only [Common.FieldLabel.ladderOperator,
+    simp only [Common.LadderLabel.ladderOperator,
       Common.freeThermalPairValue, ite_true] at h
     rw [← Module.End.mul_eq_comp, create_comp_annihilate_eq_numberOperator,
       Common.finiteGibbsExpectation_eq_sum, funext (Common.grandCanonicalEnergy_eq_shifted

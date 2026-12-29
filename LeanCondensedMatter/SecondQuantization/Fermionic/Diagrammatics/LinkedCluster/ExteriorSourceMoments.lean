@@ -28,7 +28,7 @@ only an even support of at least four slots uses the inverse-temperature hypothe
 theorem exteriorPartitionCoeff_eq_externalSubsetMomentSeries
     (b : Module.Basis (Fin (2 * E)) (PowerSeries ℂ) V)
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    (labels : Fin (2 * E) → LadderLabel Mode) (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card ∧ Even S.card → 0 ≤ β) :
     b.ExteriorAlgebra.repr
       (∑ π : Finpartition S, (List.ofFn fun i =>
@@ -75,7 +75,7 @@ require the inverse-temperature hypothesis. -/
 theorem repr_exp_connectedSources_eq_externalSubsetMomentSeries
     (b : Module.Basis (Fin (2 * E)) (PowerSeries ℂ) V)
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    (labels : Fin (2 * E) → LadderLabel Mode) (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card ∧ Even S.card → 0 ≤ β) :
     b.ExteriorAlgebra.repr
       (IsNilpotent.exp (∑ T, externalSubsetConnectedDiagramSeries ε β g labels times T •
@@ -91,7 +91,7 @@ the inverse-temperature hypothesis on all even supports of size at least four. -
 theorem externalSubsetMomentPolynomial_eq_exp_sourceCumulants
     (b : Module.Basis (Fin (2 * E)) (PowerSeries ℂ) V)
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    (labels : Fin (2 * E) → LadderLabel Mode) (times : Fin (2 * E) → ℝ)
     (hβ : 4 ≤ 2 * E → 0 ≤ β) :
     (∑ S, externalSubsetMomentSeries ε β g labels times S • b.ExteriorAlgebra S) =
       IsNilpotent.exp (∑ T,
@@ -114,7 +114,7 @@ of the normalized moment polynomial; its nonconstant part is nilpotent. -/
 theorem externalSubsetSourceCumulantPolynomial_eq_finiteLog_moments
     (b : Module.Basis (Fin (2 * E)) (PowerSeries ℂ) V)
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    (labels : Fin (2 * E) → LadderLabel Mode) (times : Fin (2 * E) → ℝ)
     (hβ : 4 ≤ 2 * E → 0 ≤ β) :
     (∑ T, Finpartition.weightedCumulantFromMoment
       (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π))

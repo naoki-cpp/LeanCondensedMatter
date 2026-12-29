@@ -5,7 +5,7 @@ import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FreeHamiltonian
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FiniteModes
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.OneParticle
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderLabel
 
 set_option linter.style.header false
 

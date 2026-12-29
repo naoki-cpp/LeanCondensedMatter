@@ -1,8 +1,8 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct
 import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs
@@ -52,12 +52,12 @@ def peierlsThermalResponse
     (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ε : Mode → ℝ) (β μ q hbar : ℝ) (m : ℤ)
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) (_hβ : β ≠ 0) (m : ℤ)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (z : ℂ) : ℂ :=
   let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
   let C := oneParticleMixedDirectionalContact geometry hbar q K measured source
   let energy := fermionEnergy (fun k => ε k - μ)
-  let V := Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
+  let V := Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
   let lift (T : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :=
     Common.finiteContinuousOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate b (AlgebraicFock.dGamma (Site →₀ ℂ) T))
@@ -84,12 +84,12 @@ theorem peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode
     (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate b
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
+        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
     let channel := peierlsResponseChannel b geometry measured source K system.hbar q
     let ν := 2 * Real.pi * (n : ℝ) / β
-    peierlsThermalResponse b geometry measured source K ε β μ q system.hbar n g lam =
+    peierlsThermalResponse b geometry measured source K ε β μ q system.hbar hβ n g lam =
       channel.finiteComplexEnergyResponse system data (Complex.I * (ν : ℂ)) +
         (if n = 0 then (β : ℂ) else 0) *
           (finiteLehmannTableOfEigenbasis system data channel.measured channel.source).zeroModeCovariance := by
@@ -126,12 +126,12 @@ theorem integral_peierlsThermalTrace_eq_channelResponse
     (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate b
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
+        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
     let channel := peierlsResponseChannel b geometry measured source K system.hbar q
     let ν := 2 * Real.pi * (n : ℝ) / β
-    peierlsThermalResponse b geometry measured source K ε β μ q system.hbar n g lam =
+    peierlsThermalResponse b geometry measured source K ε β μ q system.hbar hβ.ne' n g lam =
       channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
         ((eigenbasisDensityOperator system data).expectation) 0 (ν / system.hbar) := by
   let _ := Fintype.ofFinite ι
@@ -164,7 +164,7 @@ theorem finiteTime_peierlsResponse_add_shiftedTail_eq_peierlsThermalResponse
     (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate b
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
+        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m)
     {T : ℝ} (hT : 0 ≤ T) :
@@ -177,7 +177,7 @@ theorem finiteTime_peierlsResponse_add_shiftedTail_eq_peierlsThermalResponse
         ResponseChannel.infiniteTimeAdiabaticResponse
           (ResponseChannel.fixed (heisenbergEvolution U T channel.measured) channel.source)
           U system.hbar state 0 η =
-      peierlsThermalResponse b geometry measured source K ε β μ q system.hbar n g lam := by
+      peierlsThermalResponse b geometry measured source K ε β μ q system.hbar hβ.ne' n g lam := by
   intro channel U η state
   have hη : 0 < η := by
     dsimp only [η]
@@ -205,9 +205,9 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
     let d := fun i j => b.repr (C (b j)) i
     let w := fun t : ℝ =>
       Complex.exp (Complex.I * ((2 * Real.pi * (m : ℝ) / β : ℝ) : ℂ) * (t : ℂ))
-    AnalyticAt ℂ (peierlsThermalResponse b geometry measured source K ε β μ q hbar m g) 0 ∧
+    AnalyticAt ℂ (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' m g) 0 ∧
     PowerSeries.coeff n (PowerSeries.taylorSeries
-      (peierlsThermalResponse b geometry measured source K ε β μ q hbar m g)) =
+      (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' m g)) =
       (∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n
         (weightedGroupedSourceCumulantSeries (E := 2) (fun m => ε m - μ) β g
           pairedObservableExternalLabels (Common.pairedExternalTimes t 0) observablePairPartition
@@ -216,7 +216,7 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
         creationAnnihilationSourceLabels (fun _ => 0) (fun p => d p.1 p.2)) := by
   intro J C a c d w
   let energy := fermionEnergy (fun k => ε k - μ)
-  let V := Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
+  let V := Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
   let A := Common.finiteContinuousOperatorAlgEquiv (occupationDgamma a)
   let B := Common.finiteContinuousOperatorAlgEquiv (occupationDgamma c)
   let D := Common.finiteContinuousOperatorAlgEquiv (occupationDgamma d)
@@ -267,7 +267,7 @@ theorem coeff_taylorSeries_peierlsThermalResponse_eq_sum_preconnected
     let w := fun t : ℝ =>
       Complex.exp (Complex.I * ((2 * Real.pi * (m : ℝ) / β : ℝ) : ℂ) * (t : ℂ))
     PowerSeries.coeff n (PowerSeries.taylorSeries
-      (peierlsThermalResponse b geometry measured source K ε β μ q hbar m g)) =
+      (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' m g)) =
       (∫ t in (0 : ℝ)..β, w t *
         ∑ p : (Mode × Mode) × (Mode × Mode), (a p.1.1 p.1.2 * c p.2.1 p.2.2) *
           ∑ D : VacuumFreeFixedWickDiagram Mode r 2 n (pairedObservableExternalLabels p),
@@ -313,7 +313,7 @@ theorem peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) :
     let T := freePeierlsConductivityTable b geometry measured source K ε β μ q hbar
     let ν := 2 * Real.pi * (m : ℝ) / β
-    peierlsThermalResponse b geometry measured source K ε β μ q hbar m g 0 =
+    peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' m g 0 =
       finiteLehmannTableComplexEnergyResponse T.lehmann (Complex.I * (ν : ℂ)) +
         T.contact + (if m = 0 then (β : ℂ) else 0) *
           freeBilinearZeroModeCovariance ε β μ T.lehmann.matrixA T.lehmann.matrixB := by
@@ -370,7 +370,7 @@ theorem finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable
     (m : ℤ) (hm : 0 < m) (g : Common.NumberConservingVertexLabel Mode r → ℂ) :
     let ν := 2 * Real.pi * (m : ℝ) / β
     QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume 0 (ν / hbar)
-      (peierlsThermalResponse b geometry measured source K ε β μ q hbar m g 0) =
+      (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' m g 0) =
       QuantumTheory.Transport.finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) 0 (ν / hbar)
         (freePeierlsConductivityTable b geometry measured source K ε β μ q hbar) := by
   dsimp only
@@ -746,7 +746,7 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse
       Complex.exp (Complex.I * ((2 * Real.pi * (m : ℝ) / β : ℝ) : ℂ) * (t : ℂ))
     PowerSeries.coeff n (PowerSeries.taylorSeries (fun z =>
       LinearMap.finiteWeightedSum weight (fun ω =>
-        peierlsThermalResponse (b ω) geometry measured source (K ω) (ε ω) β μ q hbar m (g ω) z))) =
+        peierlsThermalResponse (b ω) geometry measured source (K ω) (ε ω) β μ q hbar hβ.ne' m (g ω) z))) =
       LinearMap.finiteWeightedSum weight (fun ω =>
         (∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n
           (weightedGroupedSourceCumulantSeries (E := 2) (fun m => (ε ω) m - μ) β (g ω)
@@ -756,7 +756,7 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse
           creationAnnihilationSourceLabels (fun _ => 0) (fun p => d ω p.1 p.2))) := by
   dsimp only
   let F (ω : Ω) := peierlsThermalResponse (b ω) geometry measured source
-    (K ω) (ε ω) β μ q hbar m (g ω)
+    (K ω) (ε ω) β μ q hbar hβ.ne' m (g ω)
   have h (ω : Ω) := analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
     (b ω) geometry measured source (K ω) (ε ω) β μ q hbar hβ m (g ω) n
   change PowerSeries.coeff n (PowerSeries.taylorSeries (fun z =>
@@ -782,13 +782,13 @@ theorem finiteWeightedSum_peierlsThermalResponse_eq_complexEnergyResponse_add_ze
     (hH : ∀ ω, (system ω).hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate (b ω)
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K ω - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg (g ω)))
+        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg (g ω)))
     (data : ∀ ω, EnergyEigenbasisLehmannData (system ω) ι)
     (hp : ∀ ω m, (data ω).probability m = eigenbasisGibbsProbability (data ω).energy β m) :
     let channel := fun ω => peierlsResponseChannel (b ω) geometry measured source (K ω) hbar q
     let ν := 2 * Real.pi * (n : ℝ) / β
     LinearMap.finiteWeightedSum weight (fun ω =>
-      peierlsThermalResponse (b ω) geometry measured source (K ω) (ε ω) β μ q hbar n (g ω) lam) =
+      peierlsThermalResponse (b ω) geometry measured source (K ω) (ε ω) β μ q hbar hβ n (g ω) lam) =
       LinearMap.finiteWeightedSum weight (fun ω =>
         (channel ω).finiteComplexEnergyResponse (system ω) (data ω) (Complex.I * (ν : ℂ)) +
           (if n = 0 then (β : ℂ) else 0) *
@@ -818,13 +818,13 @@ theorem finiteWeightedSum_peierlsThermalResponse_eq_channelResponse
     (hH : ∀ ω, (system ω).hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate (b ω)
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K ω - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg (g ω)))
+        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg (g ω)))
     (data : ∀ ω, EnergyEigenbasisLehmannData (system ω) ι)
     (hp : ∀ ω m, (data ω).probability m = eigenbasisGibbsProbability (data ω).energy β m) :
     let channel := fun ω => peierlsResponseChannel (b ω) geometry measured source (K ω) hbar q
     let ν := 2 * Real.pi * (n : ℝ) / β
     LinearMap.finiteWeightedSum weight (fun ω =>
-      peierlsThermalResponse (b ω) geometry measured source (K ω) (ε ω) β μ q hbar n (g ω) lam) =
+      peierlsThermalResponse (b ω) geometry measured source (K ω) (ε ω) β μ q hbar hβ.ne' n (g ω) lam) =
       LinearMap.finiteWeightedSum weight (fun ω =>
         (channel ω).infiniteTimeAdiabaticResponse (freePropagatorGroup (system ω)) (system ω).hbar
           ((eigenbasisDensityOperator (system ω) (data ω)).expectation) 0 (ν / (system ω).hbar)) := by

@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble
 import LeanCondensedMatter.Transport.FiniteConductivityTable
@@ -52,25 +52,25 @@ private theorem occupation_eq (i : Fin 2) :
 /-- The signed elementary fourth cumulant vanishes for each of the elementary
 strings contributing to these off-diagonal bilinears. The particle–hole cross contraction
 can still contribute to the covariance of the two bilinears. -/
-theorem elementaryFourFieldCumulant_eq_zero
+theorem elementaryFourPointCumulant_eq_zero
     (i j k l : Fin 2) :
     let ξ := fun k => energy k - 0
     let w := Common.finiteGibbsExpectation (fermionEnergy ξ) (Real.log 2)
-    let a : Common.TimedField (Fin 2) := ⟨0, .creation i⟩
-    let b : Common.TimedField (Fin 2) := ⟨0, .annihilation j⟩
-    let c : Common.TimedField (Fin 2) := ⟨0, .creation k⟩
-    let d : Common.TimedField (Fin 2) := ⟨0, .annihilation l⟩
-    let T := timedFieldOperator energy
+    let a : ℝ × Common.LadderLabel (Fin 2) := ⟨0, .creation i⟩
+    let b : ℝ × Common.LadderLabel (Fin 2) := ⟨0, .annihilation j⟩
+    let c : ℝ × Common.LadderLabel (Fin 2) := ⟨0, .creation k⟩
+    let d : ℝ × Common.LadderLabel (Fin 2) := ⟨0, .annihilation l⟩
+    let T := evolvedLadderOperator energy
     w (T a * (T b * (T c * T d))) - w (T a * T b) * w (T c * T d) +
       w (T a * T c) * w (T b * T d) - w (T a * T d) * w (T b * T c) = 0 := by
   intro ξ w a b c d T
-  have hcomm := qCommutator_timedFieldOperator energy a
+  have hcomm := qCommutator_evolvedLadderOperator energy a
   have he := Common.finiteGibbsExpectation_four_point (fermionEnergy ξ) (Real.log 2)
-    (Common.FieldLabel.energyShift ξ a.label) (Common.Statistics.fermion.zetaInt : ℂ)
-    _ _ _ (T a) (T b) (T c) (T d) (heisenbergEvolve_timedFieldOperator energy ξ (Real.log 2) a)
+    (Common.LadderLabel.energyShift ξ a.2) (Common.Statistics.fermion.zetaInt : ℂ)
+    _ _ _ (T a) (T b) (T c) (T d) (heisenbergEvolve_evolvedLadderOperator energy ξ (Real.log 2) a)
     (hcomm b) (hcomm c) (hcomm d) (by norm_num)
     (by simpa [Common.Statistics.zetaInt_fermion] using
-      Complex.one_add_exp_ofReal_ne_zero (Common.FieldLabel.energyShift ξ a.label * Real.log 2))
+      Complex.one_add_exp_ofReal_ne_zero (Common.LadderLabel.energyShift ξ a.2 * Real.log 2))
   simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_one_mul] at he
   rw [show w (T a * (T b * (T c * T d))) =
     w (T a * T b) * w (T c * T d) - w (T a * T c) * w (T b * T d) +
