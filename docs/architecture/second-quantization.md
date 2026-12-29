@@ -6,6 +6,20 @@ This note records the stable ownership and dependency boundaries of
 
 ## Ownership
 
+### Modes, insertions and fields
+
+A `Common.LadderLabel Mode` selects creation or annihilation in a single mode.
+The pair `(τ, label)` records an operator insertion in imaginary time. Its time
+is independent of the position of the external leg in a Wick diagram.
+For `K = H − μN`, a creation insertion at τ acquires a factor exp(μτ)
+when converting from K evolution to H evolution. An annihilation insertion
+acquires exp(−μτ). Equal-time number-conserving products therefore carry
+unit factor. Charge neutrality alone does not cancel factors at distinct times.
+
+The basis-independent creation and annihilation maps on one-particle vectors
+and smeared fields retain the field terminology. An applied electric field
+in a response calculation is a separate physical quantity.
+
 ### Exchange relations and representations
 
 `Common.ExchangeAlgebra s Mode A` bundles a choice of ladder operators in a complex
@@ -13,7 +27,7 @@ algebra `A`. Both occupation representations take `A` to be `Module.End ℂ` of 
 algebraic Fock space. Pass the family explicitly so that distinct choices can coexist
 in the same algebra.
 
-`Common.ladderProduct` evaluates an ordered list of ladder labels in a monoid. `Common.fieldInteractionOn`
+`Common.ladderProduct` evaluates an ordered list of ladder labels in a monoid. `Common.ladderInteractionOn`
 also needs finite sums and complex scalar multiplication. These operations work in
 Mathlib's `TensorAlgebra ℂ V` before imposing exchange relations. Applying
 `TensorAlgebra.lift ℂ f` evaluates the interaction by replacing each generator
@@ -247,7 +261,7 @@ Math.Combinatorics / Math.Analysis
   finite partitions, pairings, stable event and leg orders, and simplex factorization
           ↓
 SecondQuantization.Common.ImaginaryTime / Common.Perturbation
-  timed fields and vacuum Dyson amplitudes
+  timed insertions and vacuum Dyson amplitudes
           ↓
 SecondQuantization.Fermionic.Diagrammatics / Bosonic.Diagrammatics
   thermal amplitudes, Dyson coefficients, and connected theorems
@@ -279,9 +293,9 @@ slot relabeling and increasing standardization, using the finite-slot equivalenc
   local leg indices, discarding only the singleton index. By `legOrderPerm_sign` only
   source inversions contribute to `Fermionic.sourceOrderSign`: interaction blocks have even
   width.
-- [OrderedFields](../../LeanCondensedMatter/SecondQuantization/Common/ImaginaryTime/OrderedFields.lean)
-  attaches real imaginary times and field labels to these positions via `timedLegField`
-  and `timeOrderedFields`.
+- [OrderedInsertions](../../LeanCondensedMatter/SecondQuantization/Common/ImaginaryTime/OrderedInsertions.lean)
+  attaches real imaginary times and ladder labels to these positions via `legInsertion`
+  and `timeOrderedInsertions`.
 - [StableEventProduct](../../LeanCondensedMatter/Math/Combinatorics/Order/StableEventProduct.lean)
   reads the stable event order as a multilinear product without assuming commutativity.
   [EventCut](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/EventCut.lean) splits the product on a strictly decreasing chamber
@@ -379,7 +393,7 @@ pairing expansion.
 
 The fermionic `DysonDiagramExpansion.Amplitude` module supplies `WickDiagram`,
 mixed-time Wick weights and single-diagram integrals for interaction vertices of width `2 * r`. The vertex Dyson weight `−g`
-belongs to the interaction, not to an external field.
+belongs to the interaction, not to an external insertion.
 `DysonDiagramExpansion.VertexCoefficients` gives the stable, fixed-time Wick expansion
 for arbitrary event widths of even total size. Its integrated source series uses number-conserving
 interactions of arbitrary even width and keeps the chemical-potential factor of the physical fields explicit.
@@ -469,7 +483,7 @@ response specializations.
 
 Finite one-particle kernels lift through `AlgebraicFock.occupationDgamma`, the coordinate form of
 `dGamma`. The usual `imaginaryTimeEvolve` acts on this time-independent operator.
-In `Fermionic.ImaginaryTime.ExternalField`, finite two- and four-leg observable expansions and
+In `Fermionic.ImaginaryTime.OperatorInsertion`, finite two- and four-leg observable expansions and
 the disconnected two-observable subtraction take any complex-linear functional on algebraic-Fock
 endomorphisms. Their proofs use linearity, not Gibbs, KMS, Wick factorization, or a fixed particle
 number. The disconnected subtraction uses `connectedCorrelation`
@@ -497,7 +511,7 @@ a normalized one-particle Gibbs state to which a second mean subtraction applies
 statistics-indexed `freeThermalPairValue`, with weights `f = 1/(exp(βξ)-ζ)` and
 `1+ζf`. For finite fermionic modes, `grandCanonicalFiniteGibbsExpectation_pair`
 identifies the two bare orderings with `f` and `1-f` on the diagonal.
-`grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue` then attaches
+`grandCanonicalContraction_eq_freeThermalPairValue` then attaches
 the two physical-H field phases without changing the thermal occupation.
 The bosonic Bloch–de Dominicis recursion uses the `.boson` specialization under its
 existing positive-exponent and summability hypotheses. Differentiation away from the

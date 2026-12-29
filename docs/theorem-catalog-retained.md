@@ -235,7 +235,7 @@ using a zero-consumer signal as grounds for changing its retention.
   resolvent commutation; downstream proofs use the `Commute` combinator API directly.
 - `LinearPMap.resolventApproximationEvolution_zero` — standard zero-time normalization of the named
   bounded resolvent-approximation evolution and part of its one-parameter evolution API.
-- `SecondQuantization.Fermionic.timedFieldOperator_eq_smul` — canonical normal form expressing a
+- `SecondQuantization.Fermionic.evolvedLadderOperator_eq_smul` — canonical normal form expressing a
   time-labelled external field as its scalar imaginary-time factor times the bare field operator.
 - `POVM.hasSum_inner_apply` — For countable outcomes with measurable singletons, the diagonal singleton effects sum to the squared norm of the supplied vector. The vector need not be normalized.
 - `QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_eq_closedForm` —
@@ -823,7 +823,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmarkTable_current_zero_one_from_operator` — The entry `(0,1)` is +i, with the ground-state bra and excited-state ket. The matrix element is divided by 5 because each eigenvector contributes a normalization factor of 1/√5.
 - `SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_conductivity_zero_one` — Provides the exact gapped finite-conductivity benchmark of 16/145 at zero frequency and unit broadening.
 - `SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_lehmannResponse_zero_one` — Separates the exact gapped Lehmann response of 20/29 from contact and volume normalization at unit broadening.
-- `SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields` — Expands both full bilinear kernels into four ordered elementary fields at the operator level before applying an expectation.
+- `SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_ladders` — Expands both full bilinear kernels into four ordered elementary fields at the operator level before applying an expectation.
 - `SecondQuantization.Fermionic.completedExterior_map_denseRange` — A dense linear one-particle realization gives Hilbert-space density of the image of finite exterior expressions in completed Fock space. No source norm is needed, and no operator graph-norm core is asserted.
 - `SecondQuantization.Fermionic.completedFockUnitaryGroup_apply_continuous` — Norm continuity of each fixed-vector orbit of the one-particle representation implies the same for every Fock vector orbit. The representation need not be a one-parameter group, and operator-norm continuity is not assumed.
 - `SecondQuantization.Fermionic.completedFockUnitary_joint_continuous` — Gives joint continuity for arbitrary strongly continuous one-particle families without norm continuity.
@@ -1096,7 +1096,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode` — The free bilinear Matsubara bubble at periodic frequency splits into the regular complex-energy response and a zero-frequency equal-energy covariance, retaining off-diagonal degenerate transitions.
 - `SecondQuantization.Fermionic.partitionFunctionNormalizedSourceDysonSeries_eq_vacuumFreeSourceDysonSeries` — For finitely many modes and any fixed number-conserving vertex arity (r creation and r annihilation legs), partition-function normalization of the formal Dyson series cancels the pure-vacuum components at β ≥ 0. Components meeting the even external family need not be connected to one another.
 - `SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation` — Finite-mode Gibbs expectation functionals converge in dual norm on a fixed completed Fock space under Boltzmann summability, uniformly on the operator unit ball rather than merely pointwise.
-- `SecondQuantization.Fermionic.symmetricTimeOrderedProduct_occupationDgamma_eq_four_fields` — Even bilinear vertices exchange with positive parity at distinct times and obey the symmetric tie convention at equal time, while preserving the order inside each vertex.
+- `SecondQuantization.Fermionic.symmetricTimeOrderedProduct_occupationDgamma_eq_four_ladders` — Even bilinear vertices exchange with positive parity at distinct times and obey the symmetric tie convention at equal time, while preserving the order inside each vertex.
 - `SecondQuantization.Bosonic.carriesParticleNumberCharge_annihilate` — Bosonic annihilation has total particle-number charge −1 on nonzero matrix elements, excluding the misleading truncation of the vacuum sector.
 - `SecondQuantization.Bosonic.carriesParticleNumberCharge_create` — Bosonic creation has total particle-number charge +1 on occupation states, fixing its sector-shifting action independently of the one-particle dispersion.
 - `SecondQuantization.Bosonic.constantCoeff_grandCanonicalGibbsDysonSeries` — For a summable free grand-canonical Gibbs weight, the bosonic Dyson series has constant coefficient one for any algebraic interaction; summability of positive-order interaction coefficients is not required.

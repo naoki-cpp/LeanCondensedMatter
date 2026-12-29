@@ -222,7 +222,7 @@ A state must separately supply any [independence hypothesis](combinatorics.md#cu
 uses even widths for fermions, continuous vertex time factors and measurable locally bounded
 pairing evaluations. For bosons assume [free partition summability](thermal-expectation-architecture.md#bosonic-boundary), not finitely many modes:
 
-- [`dysonCoeff_fieldInteractionOn_mem_grandCanonicalGibbsDomain`](../../LeanCondensedMatter/SecondQuantization/Bosonic/Perturbation/FieldDysonExpansion.lean)
+- [`dysonCoeff_ladderInteractionOn_mem_grandCanonicalGibbsDomain`](../../LeanCondensedMatter/SecondQuantization/Bosonic/Perturbation/InteractionExpansion.lean)
   allows any finite label support and arbitrary widths at each fixed order and time.
 - [`factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude`](../../LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/LinkedCluster.lean)
   identifies the connected sum with the factorial-weighted log coefficient at
@@ -274,7 +274,7 @@ here the argument is a finite partition identity, not an analytic source-functio
 
 At real `μ`, `grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries`
 has the same support condition and uses dispersion `ε − μ` and
-[external-field factors](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/ExternalField.lean).
+[operator insertion factors](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/OperatorInsertion.lean).
 The operator identity `grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries`
 requires a **nonempty even** subset and retains `0 ≤ β` even for one pair.
 
@@ -330,7 +330,7 @@ original signed, integrated vacuum-free Wick amplitudes, selected by the full
 grouped graph. Its [grand-canonical version](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/GroupedSourceMoments.lean),
 `coeff_grandCanonicalGroupedSourceCumulant_eq_sum_preconnected`, applies the
 same graph test directly to the physical subset moments above. At arbitrary
-`μ` the product of the external-field factors multiplies the signed sum at
+`μ` the product of the operator insertion factors multiplies the signed sum at
 dispersion `ε − μ`; it need not be one for an even word. This uses a nonempty
 source set, separated even groups and `0 ≤ β`. Grouping changes neither the
 order nor the signs.

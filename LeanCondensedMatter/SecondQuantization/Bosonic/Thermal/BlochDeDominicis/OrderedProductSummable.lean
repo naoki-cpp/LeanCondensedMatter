@@ -1,6 +1,6 @@
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.OccupationMoments
-import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField
+import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.LadderProducts
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 
@@ -32,7 +32,7 @@ variable {Mode : Type*}
 /-- Apply a word of length at most `K` right to left. The particle number increases by
 at most one at each step, so a common square-root bound suffices for both ladder kinds. -/
 private theorem orderedProduct_basisState_bound_aux
-    (fields : List (Common.FieldLabel Mode)) (n : Occupation Mode) (K : ℕ)
+    (fields : List (Common.LadderLabel Mode)) (n : Occupation Mode) (K : ℕ)
     (hK : fields.length ≤ K) :
     ∃ c : ℂ, ∃ m : Occupation Mode,
       Common.ladderProduct create annihilate fields (basisState n) = c • basisState m ∧
@@ -51,13 +51,13 @@ private theorem orderedProduct_basisState_bound_aux
       exact mul_le_mul hc (Real.sqrt_le_sqrt hx) (Real.sqrt_nonneg _) (by positivity)
     cases field with
     | creation i =>
-      rw [show (FieldLabel.creation i).ladderOperator create annihilate = create i from rfl, create_basisState_eq, smul_smul]
+      rw [show (LadderLabel.creation i).ladderOperator create annihilate = create i from rfl, create_basisState_eq, smul_smul]
       refine ⟨_, _, rfl, ?_, step _ ?_⟩
       · rw [particleNumber_createOccupation]; omega
       · have := occupation_le_particleNumber m i
         exact_mod_cast (show m i + 1 ≤ particleNumber n + K by omega)
     | annihilation i =>
-      rw [show (FieldLabel.annihilation i).ladderOperator create annihilate = annihilate i from rfl]
+      rw [show (LadderLabel.annihilation i).ladderOperator create annihilate = annihilate i from rfl]
       by_cases hi : m i = 0
       · rw [annihilate_basisState_of_zero hi]
         exact ⟨0, m, by simp, by omega, by rw [norm_zero]; positivity⟩
@@ -71,7 +71,7 @@ private theorem orderedProduct_basisState_bound_aux
 /-- Every matrix coefficient of a fixed word of length `L` is bounded by
 `√(N+L)^L`, where `N` counts particles of the input. The mode type may be infinite. -/
 theorem norm_matrixCoeff_orderedProduct_le
-    (fields : List (Common.FieldLabel Mode)) (m n : Occupation Mode) :
+    (fields : List (Common.LadderLabel Mode)) (m n : Occupation Mode) :
     ‖Common.matrixCoeff (Common.ladderProduct create annihilate fields) m n‖ ≤
       Real.sqrt ((particleNumber n + fields.length : ℕ) : ℝ) ^ fields.length := by
   classical
@@ -83,12 +83,12 @@ theorem norm_matrixCoeff_orderedProduct_le
   · rw [norm_zero]
     positivity
 
-/-- Every finite ordered product of free bosonic thermal fields has a summable
+/-- Every finite ordered product of free bosonic thermal operators has a summable
 grand-canonical Gibbs numerator whenever the free partition function converges. -/
 theorem orderedProduct_mem_grandCanonicalGibbsDomain
     (ε : Mode → ℝ) (β μ : ℝ)
     (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
-    (fields : List (Common.FieldLabel Mode)) :
+    (fields : List (Common.LadderLabel Mode)) :
     Common.ladderProduct create annihilate fields ∈ grandCanonicalGibbsDomain ε β μ := by
   let ξ : Mode → ℝ := fun i => ε i - μ
   change Summable (fun n : Occupation Mode =>

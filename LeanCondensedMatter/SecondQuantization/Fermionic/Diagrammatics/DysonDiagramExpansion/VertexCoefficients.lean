@@ -1,25 +1,25 @@
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedFields
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedInsertions
 import LeanCondensedMatter.Math.Combinatorics.Order.StableEventProduct
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContraction
 
 set_option linter.style.header false
 
 /-!
-# Interaction-picture Dyson coefficients with external fields
+# Interaction-picture Dyson coefficients with operator insertions
 
 Number-conserving vertices expand into their ordered `2 * r` legs. Their stable mixed-time product
 carries the fermionic permutation sign of the atomic positions, independent of the Dyson sign.
 Equal times retain the stable slot order rather than a symmetrized prescription. At each
 finite order the Gibbs expectation of this word produces the Wick pairing sum.
 
-The Gibbs weight uses `H − μN`, while physical-time fields evolve under `H`.
-Transport to the shifted dispersion changes only the external-field scalar for number-conserving
+The Gibbs weight uses `H − μN`, while physical-time operators evolve under `H`.
+Transport to the shifted dispersion changes only the external insertion scalar for number-conserving
 vertices. These are formal series, before division by the vacuum series.
 -/
 
@@ -49,7 +49,7 @@ theorem stableEventOrder_prod_sum_eq_interaction {m n r : ℕ} [Fintype Mode]
       ((Combinatorics.stableEventOrder times σ).map
         (Sum.elim ext
           (fun i => -Common.interactionPicture (fermionEnergy ε)
-            (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
+            (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
             (σ i)))).prod := by
   classical
   let vertex (i : Fin n) (q : Common.NumberConservingVertexLabel Mode r) :=
@@ -57,11 +57,11 @@ theorem stableEventOrder_prod_sum_eq_interaction {m n r : ℕ} [Fintype Mode]
       (Common.ladderProduct create annihilate (List.ofFn q.localLeg)) (σ i)
   have hfull (i : Fin n) :
       -Common.interactionPicture (fermionEnergy ε)
-          (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
+          (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
           (σ i) = ∑ q : Common.NumberConservingVertexLabel Mode r, (-g q) • vertex i q := by
     change -(Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ε)) (σ i)
-      (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)) = _
-    simp only [Common.fieldInteractionOn, map_sum, map_smul, vertex, neg_smul,
+      (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)) = _
+    simp only [Common.ladderInteractionOn, map_sum, map_smul, vertex, neg_smul,
       ← Finset.sum_neg_distrib, Common.interactionPicture]
   have hweight (q : Fin n → Common.NumberConservingVertexLabel Mode r) :
       (∏ i, -g (q i)) = (-1 : ℂ) ^ n * ∏ i, g (q i) := by
@@ -76,27 +76,27 @@ theorem stableEventOrder_prod_sum_eq_interaction {m n r : ℕ} [Fintype Mode]
   simpa only [hweight, Finset.smul_sum, smul_smul, vertex] using hexp.symm
 
 /-- **Vertex-to-atomic operator identity.** The mixed time-ordered product
-of full interaction-picture vertices and external fields is exactly the
-fermionic atomic-order sign times the product of its mixed-time atomic fields. -/
+of full interaction-picture vertices and operator insertions is exactly the
+fermionic atomic-order sign times the product of its mixed-time atomic operators. -/
 theorem sourceVertexProduct_eq_atomicProduct {r E n : ℕ}
     (ε : Mode → ℝ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → NumberConservingVertexLabel Mode r) (σ : Fin n → ℝ) :
     sourceVertexProduct ε externalLabel externalTime q σ =
       sourceOrderSign externalTime •
         (List.ofFn (fun p : Fin (2 * (r * n + E)) =>
-          timedFieldOperator ε
-            (timeOrderedFields
+          evolvedLadderOperator ε
+            (timeOrderedInsertions
               externalLabel externalTime q σ p))).prod := by
   let f : Fin (2 * E) ⊕ (Fin n × Fin (2 * r)) → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-    fun leg => timedFieldOperator ε (timedLegField externalLabel externalTime q σ leg)
+    fun leg => evolvedLadderOperator ε (legInsertion externalLabel externalTime q σ leg)
   have hprod (event : Fin (2 * E) ⊕ Fin n) :
       ((eventLegs (r := r) event).map f).prod =
         vertexEventOperator ε externalLabel externalTime q σ event := by
     cases event with
     | inl e =>
-      change timedFieldOperator ε ⟨externalTime e, externalLabel e⟩ * 1 = _
+      change evolvedLadderOperator ε ⟨externalTime e, externalLabel e⟩ * 1 = _
       exact mul_one _
     | inr v =>
       unfold eventLegs
@@ -124,7 +124,7 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 number of legs must be even. The operator product is already in event order. -/
 theorem finiteGibbsExpectation_mixedEventSequence_eq_sum_pairingOn
     {k n m : ℕ} (size : (Fin k ⊕ Fin n) → ℕ)
-    (legs : ∀ e, Fin (size e) → Common.FieldLabel Mode)
+    (legs : ∀ e, Fin (size e) → Common.LadderLabel Mode)
     (ε : Mode → ℝ) (β μ : ℝ)
     (leftTime : Fin k → ℝ) (σ : Fin n → ℝ)
     (h : (∑ e, size e) = 2 * m) :
@@ -135,7 +135,7 @@ theorem finiteGibbsExpectation_mixedEventSequence_eq_sum_pairingOn
         (fun v => Common.ladderProduct create annihilate (List.ofFn (legs v))) order t) =
       ∑ p : PairingOn (Lex (Σ i : Fin (k + n), Fin (size (order i)))),
         p.evaluation (p.weight .fermion)
-          (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
+          (fun a b => grandCanonicalContraction ε β μ
             ⟨t (ofLex a).1, legs (order (ofLex a).1) (ofLex a).2⟩
             ⟨t (ofLex b).1, legs (order (ofLex b).1) (ofLex b).2⟩) := by
   intro order t
@@ -145,9 +145,9 @@ theorem finiteGibbsExpectation_mixedEventSequence_eq_sum_pairingOn
       ((Equiv.sum_comp order size).trans h)) t
 
 /-- Reindex a fixed-external diagram by its interaction-label sequence and its
-pairing in the actual mixed-time atomic field order. -/
+pairing in the actual mixed-time atomic operator order. -/
 private noncomputable def fixedWickDiagramEquivMixedData
-    {r E n : ℕ} (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    {r E n : ℕ} (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     FixedWickDiagram Mode r E n externalLabel ≃
       (Fin n → NumberConservingVertexLabel Mode r) × Pairing (r * n + E) := by
@@ -168,7 +168,7 @@ permutation sign restoring the canonical external/interaction leg order. -/
 theorem sum_fixedWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation
     {r E n : ℕ} (ε : Mode → ℝ) (β : ℝ)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     (∑ d : FixedWickDiagram Mode r E n externalLabel,
       d.1.fixedTimeAmplitude ε β g externalTime σ) =
@@ -177,8 +177,8 @@ theorem sum_fixedWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation
           (∏ i : Fin n, g (q i)) *
             Common.finiteGibbsExpectation (fermionEnergy ε) β
               (List.prod (List.ofFn (fun p : Fin (2 * (r * n + E)) =>
-                timedFieldOperator ε
-                  (timeOrderedFields
+                evolvedLadderOperator ε
+                  (timeOrderedInsertions
                     externalLabel externalTime q σ p)))) := by
   classical
   let sign := sourceOrderSign externalTime
@@ -199,9 +199,9 @@ theorem sum_fixedWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation
     rfl
   rw [Fintype.sum_prod_type, Finset.mul_sum]
   refine Finset.sum_congr rfl fun q _ => ?_
-  have hwick := grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn
+  have hwick := grandCanonicalGibbsExpectation_prod_evolvedLadderOperator_eq_sum_pairingOn
     ε β 0 (OrderIso.refl (Fin (2 * (r * n + E))))
-    (timeOrderedFields externalLabel externalTime q σ)
+    (timeOrderedInsertions externalLabel externalTime q σ)
   simp only [sub_zero] at hwick
   dsimp only [F]
   rw [← mul_assoc, ← Finset.mul_sum]
@@ -210,14 +210,14 @@ theorem sum_fixedWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation
 /-! ## Integrated physical coefficients -/
 
 /-- Order-n Dyson integrand of full interaction-picture number-conserving
-vertices inserted among a fixed family of external fermionic fields.
+vertices inserted among a fixed family of external fermionic operators.
 
 The Gibbs state is the normalized grand-canonical finite Gibbs expectation
 with explicit μ; physical imaginary-time evolution remains at ε. The Dyson (-1)^n
 factor is distinct from the fermionic mixed-time ordering sign. -/
 noncomputable def sourceVertexDysonIntegrand {r E n : ℕ}
     (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) : ℂ :=
   (-1 : ℂ) ^ n *
     ∑ q : Fin n → NumberConservingVertexLabel Mode r,
@@ -228,7 +228,7 @@ noncomputable def sourceVertexDysonIntegrand {r E n : ℕ}
 /-- Integrate the source vertex integrand over the ordered simplex. -/
 noncomputable def sourceVertexDysonCoefficient {r E : ℕ}
     (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) : ℂ :=
   intervalIntegral.orderedSimplexIntegral n β
     (sourceVertexDysonIntegrand ε β μ g externalLabel externalTime)
@@ -237,10 +237,10 @@ noncomputable def sourceVertexDysonCoefficient {r E : ℕ}
 dispersion with a scalar independent of the integration coordinates and order. -/
 theorem sourceVertexDysonCoefficient_eq_shiftedDispersion {r E : ℕ}
     (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
     sourceVertexDysonCoefficient ε β μ g externalLabel externalTime n =
-      externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime *
+      insertionChemicalPotentialFactor μ externalLabel externalTime *
         sourceVertexDysonCoefficient
           (fun k => ε k - μ) β 0 g externalLabel externalTime n := by
   unfold sourceVertexDysonCoefficient sourceVertexDysonIntegrand
@@ -252,20 +252,20 @@ theorem sourceVertexDysonCoefficient_eq_shiftedDispersion {r E : ℕ}
   exact Finset.sum_congr rfl fun q _ => by ac_rfl
 
 /-- Pointwise Wick expansion of the physical vertex integrand, including the
-chemical-potential factor on the external fields. -/
+chemical-potential factor on the operator insertions. -/
 private theorem sourceVertexDysonIntegrand_eq_sum
     {r E n : ℕ} (ε : Mode → ℝ) (β μ : ℝ)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     sourceVertexDysonIntegrand ε β μ g externalLabel externalTime σ =
-      externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime *
+      insertionChemicalPotentialFactor μ externalLabel externalTime *
         ∑ d : FixedWickDiagram Mode r E n externalLabel,
           d.1.dysonFixedTimeAmplitude (fun k => ε k - μ) β g externalTime σ := by
   classical
   unfold sourceVertexDysonIntegrand
   let δ : Mode → ℝ := fun k => ε k - μ
-  let c := externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime
+  let c := insertionChemicalPotentialFactor μ externalLabel externalTime
   change _ = c * ∑ d : FixedWickDiagram Mode r E n externalLabel,
     d.1.dysonFixedTimeAmplitude δ β g externalTime σ
   simp only [WickDiagram.dysonFixedTimeAmplitude_eq_sign_mul, ← Finset.mul_sum,
@@ -286,11 +286,11 @@ private theorem sourceVertexDysonIntegrand_eq_sum
 time-local even source words and number-conserving interaction vertices. Only
 interaction vertices carry couplings and the Dyson sign. The external chemical
 potential factor need not be one for a general even word. The slots supplied
-here are the consecutively indexed fields of the chosen source words. -/
+here are the consecutively indexed operators of the chosen source words. -/
 theorem evenBlockDysonIntegrand_eq_sum_fixedTimeAmplitude
     {r E k n : ℕ} (ε : Mode → ℝ) (β μ : ℝ)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * E) → FieldLabel Mode)
+    (labels : Fin (2 * E) → LadderLabel Mode)
     (owner : Fin (2 * E) → Fin k) (hmono : Monotone owner)
     (heven : ∀ v, 2 ∣ Fintype.card {i // owner i = v})
     (time : Fin k → ℝ) (σ : Fin n → ℝ) :
@@ -299,7 +299,7 @@ theorem evenBlockDysonIntegrand_eq_sum_fixedTimeAmplitude
           (((stableEventOrder time σ).map fun e =>
             ((sourceEventBlock owner e).map
               (vertexEventOperator ε labels (time ∘ owner) q σ)).prod).prod) =
-      externalFieldFamilyChemicalPotentialFactor μ labels (time ∘ owner) *
+      insertionChemicalPotentialFactor μ labels (time ∘ owner) *
         ∑ d : FixedWickDiagram Mode r E n labels,
           d.1.dysonFixedTimeAmplitude (fun i => ε i - μ) β g (time ∘ owner) σ := by
   simpa only [sourceVertexDysonIntegrand,
@@ -307,12 +307,12 @@ theorem evenBlockDysonIntegrand_eq_sum_fixedTimeAmplitude
     sourceVertexDysonIntegrand_eq_sum ε β μ g labels (time ∘ owner) σ
 
 omit [LinearOrder Mode] [Fintype Mode] in
-private theorem externalFieldFamilyChemicalPotentialFactor_zero {E : ℕ}
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+private theorem insertionChemicalPotentialFactor_zero {E : ℕ}
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
-    externalFieldFamilyChemicalPotentialFactor 0 externalLabel externalTime = 1 :=
+    insertionChemicalPotentialFactor 0 externalLabel externalTime = 1 :=
   Finset.prod_eq_one (fun i _ => by
-    cases externalLabel i <;> simp [externalFieldChemicalPotentialFactor])
+    cases externalLabel i <;> simp [Common.ladderChemicalPotentialFactor])
 
 /-- The physical vertex Dyson integrand is measurable and locally bounded,
 also at nonzero chemical potential. This follows from the existing signed
@@ -321,7 +321,7 @@ across time-ordering chambers. -/
 theorem measurableLocallyBounded_sourceVertexDysonIntegrand
     {r E n : ℕ} (ε : Mode → ℝ) (β μ : ℝ)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     intervalIntegral.MeasurableLocallyBounded
       (sourceVertexDysonIntegrand (n := n) ε β μ g externalLabel externalTime) := by
@@ -336,7 +336,7 @@ integrated Wick-diagram coefficient at each finite perturbative order. -/
 theorem sourceVertexDysonCoefficient_eq_sourceDysonCoefficient
     {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
     sourceVertexDysonCoefficient
         ε β 0 g externalLabel externalTime n =
@@ -350,25 +350,25 @@ theorem sourceVertexDysonCoefficient_eq_sourceDysonCoefficient
         d.1.dysonFixedTimeAmplitude ε β g externalTime)
       (fun d _ => d.1.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g externalTime))
   intro σ
-  simpa only [externalFieldFamilyChemicalPotentialFactor_zero, sub_zero, one_mul] using
+  simpa only [insertionChemicalPotentialFactor_zero, sub_zero, one_mul] using
     sourceVertexDysonIntegrand_eq_sum ε β 0 g externalLabel externalTime σ
 
 /-- Formal series of explicit-μ free-Gibbs interaction-picture vertex Dyson coefficients. -/
 noncomputable def sourceVertexDysonSeries {r E : ℕ}
     (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) : PowerSeries ℂ :=
   PowerSeries.mk (sourceVertexDysonCoefficient
     ε β μ g externalLabel externalTime)
 
 /-- The explicit-μ physical-H series equals the Wick-diagram series at shifted
-dispersion, with the external-field chemical-potential scalar. -/
+dispersion, with the external insertion chemical-potential scalar. -/
 theorem sourceVertexDysonSeries_eq_shiftedSourceDysonSeries {r E : ℕ}
     (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     sourceVertexDysonSeries ε β μ g externalLabel externalTime =
-      PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime) *
+      PowerSeries.C (insertionChemicalPotentialFactor μ externalLabel externalTime) *
         sourceDysonSeries (fun k => ε k - μ) β g externalLabel externalTime := by
   ext n
   simp only [PowerSeries.coeff_C_mul, sourceVertexDysonSeries, sourceDysonSeries,

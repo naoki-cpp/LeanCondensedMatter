@@ -48,7 +48,7 @@ theorem peierlsThermalResponse_positiveMatsubara_highFrequency
     (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate b
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate
+        lam • Common.ladderInteractionOn Finset.univ create annihilate
           Common.NumberConservingVertexLabel.localLeg g))
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
@@ -57,7 +57,7 @@ theorem peierlsThermalResponse_positiveMatsubara_highFrequency
     let ν := 2 * Real.pi * (n : ℝ) / β
     let z := Complex.I * (ν : ℂ)
     let ϕ := (eigenbasisDensityOperator system data).expectation
-    let Δ := peierlsThermalResponse b geometry measured source K ε β μ q system.hbar n g lam -
+    let Δ := peierlsThermalResponse b geometry measured source K ε β μ q system.hbar hβ.ne' n g lam -
       ϕ channel.observableVariation
     ‖Δ‖ ≤ (∑ mn : ι × ι, ‖table.transitionNumerator mn.1 mn.2‖) / ν ∧
     ‖z * Δ - ϕ (channel.source * channel.measured - channel.measured * channel.source)‖ ≤
@@ -132,7 +132,7 @@ theorem peierlsThermalResponse_zero_eq_finiteTable_of_eigenbasis
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i) :
     let T := freePeierlsConductivityTable b geometry measured source K ε β μ q hbar
     let ν := 2 * Real.pi * (m : ℝ) / β
-    peierlsThermalResponse b geometry measured source K ε β μ q hbar m g 0 =
+    peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' m g 0 =
       finiteLehmannTableComplexEnergyResponse T.lehmann (Complex.I * (ν : ℂ)) + T.contact := by
   dsimp only
   rw [peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
@@ -150,7 +150,7 @@ theorem peierlsThermalResponse_zero_static_eq_zero
     (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (hhbar : hbar ≠ 0)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ)
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i) :
-    peierlsThermalResponse b geometry measured source K ε β μ q hbar 0 g 0 = 0 := by
+    peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' 0 g 0 = 0 := by
   let T := freePeierlsConductivityTable b geometry measured source K ε β μ q hbar
   have h := freePeierlsConductivityTable_static_add_contact
     b geometry measured source K ε β μ q hbar hhbar hK
@@ -218,21 +218,21 @@ theorem peierlsThermalResponse_eq_complexEnergyResponse_of_commute_sourcePositio
     (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate b
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
+        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
     (hV : Commute (Common.finiteHilbertOperatorAlgEquiv
-      (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
+      (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
       (AlgebraicFock.finiteHilbertDgamma b (SiteGeometry.directionalPosition geometry source)))
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
     let channel := peierlsResponseChannel b geometry measured source K system.hbar q
     let ν := 2 * Real.pi * (n : ℝ) / β
-    peierlsThermalResponse b geometry measured source K ε β μ q system.hbar n g lam =
+    peierlsThermalResponse b geometry measured source K ε β μ q system.hbar hβ n g lam =
       channel.finiteComplexEnergyResponse system data (Complex.I * (ν : ℂ)) := by
   classical
   let d := AlgebraicFock.finiteHilbertDgamma b
   let X := d (SiteGeometry.directionalPosition geometry source)
   let V := Common.finiteHilbertOperatorAlgEquiv
-    (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
+    (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
   let channel := peierlsResponseChannel b geometry measured source K system.hbar q
   let T := finiteLehmannTableOfEigenbasis system data channel.measured channel.source
   have hfull : system.hamiltonian.1 = d (K - (μ : ℂ) • LinearMap.id) + lam • V := by

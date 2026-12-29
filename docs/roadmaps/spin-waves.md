@@ -32,7 +32,7 @@ Unless stated otherwise, numbering follows Stancil and Prabhakar,
   uses `isometryOfOrthonormal` for the configurations with one down spin.
 - [Ladders](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CreationAnnihilation.lean),
   [CCR and mode number operators](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CCR.lean)
-  are algebraic. [`Common.fieldInteractionOn`](../../LeanCondensedMatter/SecondQuantization/Common/Algebra/FieldLabel.lean)
+  are algebraic. [`Common.ladderInteractionOn`](../../LeanCondensedMatter/SecondQuantization/Common/Algebra/LadderLabel.lean)
   can encode quartic vertices, not derive their couplings.
 - For periodic extensions see [lattices](../../LeanCondensedMatter/Crystal/Lattice.lean)
   and the [Brillouin quotient](../../LeanCondensedMatter/Crystal/Brillouin.lean).

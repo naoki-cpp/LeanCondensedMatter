@@ -9,7 +9,7 @@ set_option linter.style.header false
 /-!
 # Fermionic vacuum Dyson diagram expansion
 
-Ordered vacuum diagrams are field-vertex label sequences with dependent pairings.
+Ordered vacuum diagrams are interaction-vertex label sequences with dependent pairings.
 Their integrated sum is the normalized Dyson partition coefficient. Summing over
 all labelled vertex orders instead gives the factorial-normalized moment of the
 same multiplicatively weighted diagrams, as used in the replica and inversion
@@ -26,18 +26,18 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {N : ℕ}
 /-- Contraction of a pairing in dependent ordered vacuum coordinates. -/
 noncomputable def orderedVacuumPairingEvaluation
     {Label : Type*} {Leg : Label → Type*} [∀ q, Fintype (Leg q)] [∀ q, LinearOrder (Leg q)]
-    (legs : ∀ q, Leg q → Common.FieldLabel Mode)
+    (legs : ∀ q, Leg q → Common.LadderLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) {k : ℕ}
     (x : VertexDiagram.OrderedData Leg k) (σ : Fin k → ℝ) : ℂ :=
   Combinatorics.VertexDiagram.orderedDataPairingEvaluation (Statistics.fermion.zetaInt : ℂ)
-    (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
-    (grandCanonicalTimedFieldPairContraction ε β 0) x σ
+    (fun q l τ => (⟨τ, legs q l⟩ : ℝ × Common.LadderLabel Mode))
+    (grandCanonicalContraction ε β 0) x σ
 
 /-- The ordered vacuum sum is the normalized partition coefficient for even local widths. -/
 theorem sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
     {Label : Type*} [Fintype Label] {width : Label → ℕ}
     (heven : ∀ q, 2 ∣ width q)
-    (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
+    (legs : ∀ q, Fin (width q) → Common.LadderLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) (g : Label → ℂ) (k : ℕ) :
     (∑ x : VertexDiagram.OrderedData (fun q => Fin (width q)) k,
       (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
@@ -45,32 +45,32 @@ theorem sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
           (orderedVacuumPairingEvaluation legs ε β x)) =
       PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff
         (Common.dysonTraceSeries (fermionEnergy ε) β
-          (Common.fieldInteractionOn Finset.univ create annihilate legs g))) := by
+          (Common.ladderInteractionOn Finset.univ create annihilate legs g))) := by
   rw [Common.coeff_normalizeByConstantCoeff_dysonTraceSeries_eq_finiteGibbsExpectation]
-  have h := finiteGibbsExpectation_dysonCoeff_fieldInteraction_eq_sum_pairing_explicitMu
+  have h := finiteGibbsExpectation_dysonCoeff_ladderInteraction_eq_sum_pairing_explicitMu
     heven legs ε β 0 g k
   simp only [sub_zero] at h
   exact h.symm
 
 /-! ## Labelled vacuum diagrams and connected components -/
 
-/-- The field-vertex Wick-diagram amplitude, including the Dyson sign and all vertex orders. -/
+/-- The interaction-vertex Wick-diagram amplitude, including the Dyson sign and all vertex orders. -/
 noncomputable def wickDiagramAmplitude
     {Label : Type*} {width : Label → ℕ}
-    (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ)
+    (legs : ∀ q, Fin (width q) → Common.LadderLabel Mode) (ε : Mode → ℝ) (β : ℝ)
     (g : Label → ℂ) {S : Finset (Fin N)} (d : VertexDiagram (fun q => Fin (width q)) S) : ℂ :=
   Common.vertexDysonAmplitude g (fun _ _ => 1)
-    .fermion (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
-    (grandCanonicalTimedFieldPairContraction ε β 0) d β
+    .fermion (fun q l τ => (⟨τ, legs q l⟩ : ℝ × Common.LadderLabel Mode))
+    (grandCanonicalContraction ε β 0) d β
 
 /-- Continuity of a fixed ordered vacuum datum in the vertex times. -/
 theorem continuous_orderedVacuumPairingEvaluation
     {Label : Type*} {Leg : Label → Type*} [∀ q, Fintype (Leg q)] [∀ q, LinearOrder (Leg q)]
-    (legs : ∀ q, Leg q → Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ)
+    (legs : ∀ q, Leg q → Common.LadderLabel Mode) (ε : Mode → ℝ) (β : ℝ)
     {k : ℕ} (x : VertexDiagram.OrderedData Leg k) :
     Continuous (orderedVacuumPairingEvaluation legs ε β x) := by
   unfold orderedVacuumPairingEvaluation Combinatorics.VertexDiagram.orderedDataPairingEvaluation
-  exact continuous_grandCanonicalTimedFieldPairingEvaluation
+  exact continuous_grandCanonicalPairingEvaluation
     (X := Fin k → ℝ) (α := Lex (Σ i : Fin k, Leg (x.1 i)))
     ε β 0 x.2 (x.2.weight .fermion) (fun a => legs (x.1 a.1) a.2)
     (fun a τ => τ a.1) (fun a => continuous_apply a.1)
@@ -79,7 +79,7 @@ theorem continuous_orderedVacuumPairingEvaluation
 theorem wickDiagramAmplitude_eq_prod_components
     {Label : Type*} {width : Label → ℕ}
     (heven : ∀ a, 2 ∣ width a)
-    (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
+    (legs : ∀ q, Fin (width q) → Common.LadderLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) (g : Label → ℂ) :
     ∀ {S : Finset (Fin N)} (d : VertexDiagram (fun q => Fin (width q)) S),
       wickDiagramAmplitude legs ε β g d =
@@ -89,8 +89,8 @@ theorem wickDiagramAmplitude_eq_prod_components
   exact Common.vertexDysonAmplitude_eq_prod_components
     (Leg := fun q => Fin (width q)) g (fun _ _ => 1) (fun _ => continuous_const)
     .fermion (fun _ q => by simpa only [Fintype.card_fin] using heven q)
-    (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
-    (grandCanonicalTimedFieldPairContraction ε β 0)
+    (fun q l τ => (⟨τ, legs q l⟩ : ℝ × Common.LadderLabel Mode))
+    (grandCanonicalContraction ε β 0)
     (fun {_} d order => intervalIntegral.Continuous.measurableLocallyBounded
         (continuous_orderedVacuumPairingEvaluation legs ε β (VertexDiagram.orderedDataEquiv order d))) d β
 
@@ -98,12 +98,12 @@ theorem wickDiagramAmplitude_eq_prod_components
 theorem dysonPartitionSeriesMoment_eq_momentFromCumulant
     {Label : Type*} [Fintype Label] {width : Label → ℕ}
     (heven : ∀ a, 2 ∣ width a)
-    (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
+    (legs : ∀ q, Fin (width q) → Common.LadderLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) (g : Label → ℂ) {N : ℕ}
     (S : Finset (Fin N)) :
     PowerSeries.egfCoeff
       (PowerSeries.normalizeByConstantCoeff
-        (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)))
+        (Common.dysonTraceSeries (fermionEnergy ε) β (Common.ladderInteractionOn Finset.univ create annihilate legs g)))
       S.card =
       Finpartition.momentFromCumulant
         ((VertexDiagram.connectedDecomposition (α := Fin N) (fun q => Fin (width q))).connectedSum

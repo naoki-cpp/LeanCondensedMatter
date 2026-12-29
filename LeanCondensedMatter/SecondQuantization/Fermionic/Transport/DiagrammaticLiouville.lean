@@ -107,7 +107,7 @@ def peierlsCouplingHamiltonian (b : Module.Basis Mode ℂ (Site →₀ ℂ))
   Common.finiteHilbertOperatorAlgEquiv
     (AlgebraicFock.occupationConjugate b
       (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-    lam • Common.fieldInteractionOn Finset.univ create annihilate
+    lam • Common.ladderInteractionOn Finset.univ create annihilate
       Common.NumberConservingVertexLabel.localLeg g)
 
 /-- The single finite Peierls germ evaluated at the chosen complex energy.
@@ -208,7 +208,7 @@ theorem taylorSeries_peierlsLiouvilleResponse_at_matsubara
     let ν := 2 * Real.pi * (m : ℝ) / β
     PowerSeries.taylorSeries
       (peierlsLiouvilleResponse b geometry measured source K β μ q hbar g (Complex.I * (ν : ℂ))) =
-      PowerSeries.taylorSeries (peierlsThermalResponse b geometry measured source K ε β μ q hbar m g) := by
+      PowerSeries.taylorSeries (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' m g) := by
   intro ν
   have hν : 0 < ν := by unfold ν; positivity
   have hz : (Complex.I * (ν : ℂ)).im ≠ 0 := by simpa [Complex.mul_im] using hν.ne'
@@ -273,7 +273,7 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse
     let H := fun s => peierlsCouplingHamiltonian (b s) (K s) μ (g s)
     let channel := fun s => peierlsResponseChannel (b s) geometry measured source (K s) hbar q
     let V := fun s => Common.finiteHilbertOperatorAlgEquiv
-      (Common.fieldInteractionOn Finset.univ create annihilate
+      (Common.ladderInteractionOn Finset.univ create annihilate
         Common.NumberConservingVertexLabel.localLeg (g s))
     ∃ p : Ω → FormalMultilinearSeries ℂ ℂ (Op →L[ℂ] ℂ),
       (∀ s, HasFPowerSeriesAt (fun t => Common.finiteComplexGibbsFunctional (H s t) β) (p s) 0) ∧
@@ -331,12 +331,12 @@ theorem taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara
       peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q hbar (g s)
         (Complex.I * (ν : ℂ)) t)) =
     PowerSeries.taylorSeries (fun t => LinearMap.finiteWeightedSum weight (fun s =>
-      peierlsThermalResponse (b s) geometry measured source (K s) (ε s) β μ q hbar m (g s) t)) := by
+      peierlsThermalResponse (b s) geometry measured source (K s) (ε s) β μ q hbar hβ.ne' m (g s) t)) := by
   intro ν
   let F (s : Ω) := peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q hbar (g s)
     (Complex.I * (ν : ℂ))
   let G (s : Ω) := peierlsThermalResponse (b s) geometry measured source (K s) (ε s)
-    β μ q hbar m (g s)
+    β μ q hbar hβ.ne' m (g s)
   have hν : 0 < ν := by unfold ν; positivity
   have hz : (Complex.I * (ν : ℂ)).im ≠ 0 := by simpa [Complex.mul_im] using hν.ne'
   have hf (s : Ω) : AnalyticAt ℂ (F s) 0 :=
