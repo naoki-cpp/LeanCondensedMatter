@@ -25,7 +25,7 @@ open QuantumTheory.Transport
 /-- Common positive-scale expression multiplying the metallic Born scalar and `σ_z` damping
 channels. Positivity requires the physical hypotheses proved downstream when needed. -/
 def continuumBornDampingScale
-    (v disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] : ℝ :=
+    (v disorderStrength hbar : ℝ) [_hne : NeZero v] [_hh : NeZero hbar] : ℝ :=
   disorderStrength / (4 * hbar ^ 2 * v ^ 2)
 
 /-- Side-indexed effective energy after retaining the metallic Born scalar damping channel. -/

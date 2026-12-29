@@ -122,7 +122,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
       inPlaneLadderSolvedVector targetRung =
         (![(((2 * (probeEnergy ^ 2 + m ^ 2) /
             (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)), 0] : Fin 2 → ℂ) := by
-    simpa only [targetRung, inPlaneLadderSolvedVector_zero_transverse, hfactor]
+    simpa only [targetRung, inPlaneLadderSolvedVector_zero_transverse κ hdet, hfactor]
   simpa only [htarget] using hsolved
 
 /-- The longitudinal action of the canonical zero-broadening solved ladder has the explicit

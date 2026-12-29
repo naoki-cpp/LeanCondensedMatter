@@ -96,17 +96,11 @@ theorem inPlaneLadderSolvedVector_sub_firstOrder
     simp [F, inPlaneLadderSolvedVector_apply_x _ hdet, inPlaneLadderSolvedVector_apply_y _ hdet, Matrix.cons_val_zero, Matrix.cons_val_one] <;>
     field_simp [hx, hdet] <;> simp only [Matrix.det_one_sub_planarRotationBlock] <;> ring
 
-/-- With no transverse mixing, the explicit formula reduces to the scalar longitudinal
-factor. At `x = 1` both expressions are totalized to zero, not a solution of the
-singular ladder equation. -/
-theorem inPlaneLadderSolvedVector_zero_transverse (x : ℂ) :
+/-- Without transverse mixing a nonsingular ladder reduces to the scalar factor. -/
+theorem inPlaneLadderSolvedVector_zero_transverse (x : ℂ)
+    (hd : (1 - Matrix.planarRotationBlock (![x, 0] : Fin 2 → ℂ)).det ≠ 0) :
     inPlaneLadderSolvedVector ((![x, 0] : Fin 2 → ℂ)) =
       (![(1 - x)⁻¹, 0] : Fin 2 → ℂ) := by
-  by_cases hx : 1 - x = 0
-  · funext i
-    fin_cases i <;> simp [inPlaneLadderSolvedVector, Matrix.det_one_sub_planarRotationBlock, hx]
-  have hd : (1 - Matrix.planarRotationBlock (![x, 0] : Fin 2 → ℂ)).det ≠ 0 := by
-    simpa [Matrix.det_one_sub_planarRotationBlock] using pow_ne_zero 2 hx
   funext direction
   fin_cases direction <;>
     simp [inPlaneLadderSolvedVector_apply_x _ hd, inPlaneLadderSolvedVector_apply_y _ hd,

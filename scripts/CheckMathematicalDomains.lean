@@ -83,7 +83,7 @@ private def edited (patch : String) (first last : Nat) : IO Bool := do
 -- Use referenced theorems and proof fields of structures already present.
 -- A projection must mention the accessed field in its conclusion.
 private def boundResult (t : Expr) : Bool :=
-  #[`LE.le, `Nat.le, `Ne, `LT.lt, `Even, `Dvd.dvd].contains (t.getAppFn.constName?.getD .anonymous)
+  #[`LE.le, `Nat.le, `Ne, `LT.lt, `Even, `Dvd.dvd, `IsUnit, `Module.Finite].contains (t.getAppFn.constName?.getD .anonymous)
 
 private def boundLemmas (env : Environment) (e : Expr) : Array Name :=
   e.foldConsts #[] fun n acc =>
@@ -260,6 +260,21 @@ private theorem complexWeightedSqSumLeft {x y : ℝ} (hx : x ≠ 0) :
     (x : ℂ) ^ 2 + 3 * (y : ℂ) ^ 2 ≠ 0 := by
   exact_mod_cast weightedSqSumLeft (y := y) (c := 3) hx (by norm_num)
 
+private theorem complexWeightedSqSumRightFactor {x y : ℝ} (hx : x ≠ 0) :
+    (x : ℂ) ^ 2 + (y : ℂ) ^ 2 * 3 ≠ 0 := by
+  rw [mul_comm]
+  exact complexWeightedSqSumLeft hx
+
+private theorem metallicSqSum {x y : ℝ} (h : y ^ 2 < x ^ 2) :
+    x ^ 2 + y ^ 2 ≠ 0 :=
+  (add_pos_of_pos_of_nonneg ((sq_nonneg y).trans_lt h) (sq_nonneg y)).ne'
+
+private theorem fourAddSqNe (x : ℝ) : 4 + (x : ℂ) ^ 2 ≠ 0 := by
+  exact_mod_cast (show (4 : ℝ) + x ^ 2 ≠ 0 by positivity)
+
+private theorem sqAddNonneg {x y : ℝ} (hx : 0 < x) (hy : 0 ≤ y) :
+    x ^ 2 + y ≠ 0 := (add_pos_of_pos_of_nonneg (sq_pos_of_pos hx) hy).ne'
+
 private theorem realAddINe (d : ℝ) : (d : ℂ) + Complex.I ≠ 0 := by
   intro h
   simpa using congrArg Complex.im h
@@ -361,9 +376,9 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isAppOf `Norm.norm then rs := rs.push ``normNe
   if x.isAppOf `Real.sqrt then rs := rs.push ``sqrtNe
   if x.isAppOf `HAdd.hAdd && target.getAppArgs[0]!.isConstOf `Real then
-    rs := rs ++ #[``sqSumGap, ``weightedSqSumGap, ``sqSumLeft, ``sqSumRight, ``weightedSqSumLeft]
+    rs := rs ++ #[``metallicSqSum, ``sqSumGap, ``weightedSqSumGap, ``sqSumLeft, ``sqSumRight, ``weightedSqSumLeft, ``sqAddNonneg]
   if x.isAppOf `HAdd.hAdd && target.getAppArgs[0]!.isConstOf `Complex then
-    rs := rs ++ #[``complexWeightedSqSumLeft, ``complexSqSumLeft, ``complexSqSumRight, ``complexProductWidthNe,
+    rs := rs ++ #[``fourAddSqNe, ``complexWeightedSqSumRightFactor, ``complexWeightedSqSumLeft, ``complexSqSumLeft, ``complexSqSumRight, ``complexProductWidthNe,
       ``realAddImagNe, ``regulatedNe, ``imagShiftNe, ``realAddComplexNe,
       ``negRealAddComplexNe, ``diffAddComplexNe, ``realAddINe]
   if x.isAppOf `HSub.hSub && target.getAppArgs[0]!.isConstOf `Complex then
@@ -441,6 +456,13 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       let proof := decl.toExpr
       if fuel == 8 then checkWithKernel (mkExpectedPropHint proof target)
       return some proof
+  if target.isAppOfArity `Ne 3 && target.appFn!.appArg!.isFVar then
+    let x := target.appFn!.appArg!
+    if let some val := (← x.fvarId!.getDecl).value? then
+      let unfolded := mkApp2 target.appFn!.appFn! val target.appArg!
+      if let some proof ← evidence unfolded lemmas (fuel - 1) then
+        if fuel == 8 then checkWithKernel (mkExpectedPropHint proof target)
+        return some proof
   let rules := nonzeroRules target
   let ty := target.getAppArgs[0]?.getD (.sort .zero)
   let integral := ty.isConstOf `Nat || ty.isConstOf `Int
@@ -476,7 +498,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         if lhs.isSome && lhs != target.appFn!.appArg!.getAppFn.constName? then return false
       return true
     | none => false
-  let localRules := if target.isAppOf `Even || target.isAppOf `Ne || target.isAppOf `LT.lt then #[`family] else #[]
+  let localRules := if target.isAppOf `Even || target.isAppOf `LE.le || target.isAppOf `Ne || target.isAppOf `LT.lt then #[`family] else #[]
   let numeral := if target.isAppOfArity `Ne 3 && (numeral? target.appFn!.appArg!).isSome then
       #[`normNum] else #[]
   let order := #[`assumption] ++ numeral ++ basic ++ localRules ++ #[`instanceProof] ++
@@ -523,7 +545,8 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
             else withReducibleAndInstances <| goal.mvarId!.applyConst rule
           for subgoal in pending do
             if ← subgoal.isAssigned then continue
-            if rules.contains rule then
+            if rules.contains rule || (target.isAppOf `IsUnit && basic.contains rule) ||
+                (relevant.contains rule && fuel > 5 && !(← instantiateMVars (← subgoal.getType)).hasMVar) then
               let some sub ← evidence (← instantiateMVars (← subgoal.getType)) lemmas (fuel - 1)
                 | return none
               subgoal.assign sub
@@ -680,7 +703,7 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
     return some ((a.set! 3 yes).set! 4 no)
   -- A reduction proof contains both branches as theorem arguments. Recover
   -- the actual conditional and check its decision and proof in the outer scope.
-  if #[`ite_eq_left, `ite_eq_right, `ite_congr].contains op then
+  if #[`ite_eq_left, `ite_eq_right, `ite_eq_left_of_eq_true, `ite_eq_right_of_eq_false, `ite_congr].contains op then
     let t ← inferType e
     if t.isAppOfArity `Eq 3 then
       let lhs := t.appFn!.appArg!.consumeMData
@@ -733,7 +756,7 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
     return some (a.set! 6 (← onRange a[7]! a[6]!))
   -- filter_upwards elaborates to modus ponens on two sets belonging
   -- to the same filter. Only its set arguments are evaluated eventually.
-  if op == `Filter.mp_mem then
+  if #[`Filter.mp_mem, `Filter.univ_mem', `Filter.mem_of_superset].contains op then
     let a := e.getAppArgs
     let t ← inferType e
     if t.isAppOfArity `Membership.mem 5 && t.getAppArgs[1]!.isAppOf `Filter then
@@ -745,6 +768,15 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
           if ← withReducibleAndInstances <| isDefEq (← inferType x) t.getAppArgs[0]! then
             args := args.set! i (← underFilter x src)
       return some args
+  -- An element of a filter is tested only eventually on that filter.
+  if op == `Membership.mem && e.getAppNumArgs == 5 then
+    let a := e.getAppArgs
+    if a[3]!.isAppOfArity `Set.ofPred 2 && a[3]!.appArg!.isLambda then
+      let applied := (mkApp a[3]!.appArg! a[4]!).headBeta
+      if ← withReducibleAndInstances <| isDefEq e applied then
+        return some ((a.set! 3 applied))
+    if a[1]!.isAppOf `Filter then
+      return some (a.set! 4 (← underFilter a[4]! a[3]!))
   if op == `Filter.IsBoundedUnder && e.getAppNumArgs == 5 then
     let a := e.getAppArgs
     return some (a.set! 4 (← underFilter a[4]! a[3]!))
@@ -757,8 +789,15 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   -- Both functions in Tendsto.congr' are evaluated on the same source filter.
   -- Its equality proof may elaborate directly to an Eventually predicate.
   if op == `Filter.Tendsto.congr' && e.getAppNumArgs == 8 then
-    let a := e.getAppArgs
-    return some ((a.set! 2 (← underFilter a[2]! a[4]!)).set! 3 (← underFilter a[3]! a[4]!))
+    let mut a := e.getAppArgs
+    let t ← inferType e
+    if t.isAppOfArity `Filter.Tendsto 5 then
+      let src := t.getAppArgs[3]!
+      for i in [2:6] do
+        let x := a[i]!
+        if x.isLambda || x.isAppOf `Function.comp then
+          a := a.set! i (← underFilter x src)
+      return some a
   if op == `Filter.eventually_of_mem && e.getAppNumArgs == 6 then
     let a := e.getAppArgs
     return some (a.set! 2 (← underFilter a[2]! a[1]!))
@@ -1018,10 +1057,10 @@ private theorem tailRewrite :
   rfl
 private theorem commuteBound (n : ℕ) :
     (∑ i ∈ Finset.range n, ∑ j ∈ Finset.range n, (n - j) + i) =
-    ∑ j ∈ Finset.range n, ∑ i ∈ Finset.range n, (n - j) + i := Finset.sum_comm
+    ∑ j ∈ Finset.range n, ∑ i ∈ Finset.range n, (n - j) + i := by rw [Finset.sum_comm]
 private theorem commuteTooFar (n : ℕ) :
     (∑ i ∈ Finset.range n, ∑ j ∈ Finset.range (n+2), (n - j) + i) =
-    ∑ j ∈ Finset.range (n+2), ∑ i ∈ Finset.range n, (n - j) + i := Finset.sum_comm
+    ∑ j ∈ Finset.range (n+2), ∑ i ∈ Finset.range n, (n - j) + i := by rw [Finset.sum_comm]
 private theorem sumRewrite (n : ℕ) :
     (∑ i ∈ Finset.range (n + 1), (n - i)) = ∑ i ∈ Finset.range (n + 1), (n - i) :=
   Finset.sum_congr rfl fun _ _ => rfl

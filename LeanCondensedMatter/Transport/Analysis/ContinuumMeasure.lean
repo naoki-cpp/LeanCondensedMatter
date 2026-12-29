@@ -27,7 +27,7 @@ namespace Transport
 
 /-- The `ℏ`-dependent prefactor in the two-dimensional physical-momentum continuum measure
 `d²p / (2πℏ)²`. This is a continuum convention rather than a generic transport invariant. -/
-@[expose] noncomputable def momentumMeasurePrefactor (hbar : ℝ) [NeZero hbar] : ℝ :=
+@[expose] noncomputable def momentumMeasurePrefactor (hbar : ℝ) [_hne : NeZero hbar] : ℝ :=
   1 / (2 * Real.pi * hbar) ^ 2
 
 /-- The two-dimensional momentum measure weighted by a constant scalar, independently of

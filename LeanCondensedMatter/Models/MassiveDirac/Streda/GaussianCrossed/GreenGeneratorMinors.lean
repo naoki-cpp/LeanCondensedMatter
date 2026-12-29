@@ -160,7 +160,7 @@ two scalar Green generators and their derivatives, with all current
 Pauli coefficients unchanged. The equality is *pointwise in radius*
 and precedes the real-space integration. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_generator_amplitude
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
     (hhbar : hbar ≠ 0)
     (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :

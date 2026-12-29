@@ -28,7 +28,7 @@ scoped instance ofRealNeZero (x : ℝ) [NeZero x] : NeZero (x : ℂ) :=
   ⟨Complex.ofReal_ne_zero.mpr (NeZero.ne x)⟩
 
 /-- The coefficient `i q / ℏ` fixed by the charge and phase convention. -/
-noncomputable def peierlsCoupling (ℏ q : ℂ) [NeZero ℏ] : ℂ :=
+noncomputable def peierlsCoupling (ℏ q : ℂ) [_hne : NeZero ℏ] : ℂ :=
   (Complex.I * q) / ℏ
 
 /-- The phase exp(-c A) for a signed coupling c and link source A.
@@ -171,7 +171,7 @@ theorem peierlsDiagonalHamiltonian_eq_bondSum [Fintype Site]
 
 /-- The one-particle continuity-derived current on an oriented bond. -/
 noncomputable def oneParticleBondCurrent (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ℏ q : ℂ) [NeZero ℏ] (x y : Site) :
+    (ℏ q : ℂ) [_hne : NeZero ℏ] (x y : Site) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
   QuantumTheory.ConservationLaw.bondTransport (Complex.I / ℏ) K
     (q • (1 : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))) (fun i => Finsupp.matrixUnit i i) x y

@@ -18,7 +18,7 @@ open scoped Matrix.Norms.Operator Topology
 
 /-- The disorder-weighted radial Fourier current on the clean shell, with
 momentum energy `b = v p_F` and dimensionless separation `s = p_F r / ℏ`. -/
-def onShellRadialCurrent (m E b s : ℝ) (i : Fin 2) : Matrix2 :=
+def onShellRadialCurrent (m E b s : ℝ) (_hE : 0 < E) (i : Fin 2) : Matrix2 :=
   let J (n : ℕ) := Complex.besselJ n (s : ℂ)
   let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
   if i = 0 then
@@ -62,7 +62,7 @@ private theorem shell_sandwich (m E b s : ℝ) (i j k : Fin 2) (hb : b ^ 2 = E ^
 
 /-- Both Cartesian source currents at fixed signed radius, including their first and
 second angular harmonics. The two limits are ordered at fixed metallic cutoff. -/
-theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) [NeZero ℏ] (i : Fin 2)
+theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
     (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let p := √((E ^ 2 - m ^ 2) / v ^ 2)
@@ -70,7 +70,7 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) [NeZero ℏ]
     Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) •
       finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock (_hbar_ne := ⟨hh⟩)
         i v m E q.2 q.1 ℏ P r) (l.curry l)
-      (𝓝 (onShellRadialCurrent m E (v * p) (p * r / ℏ) i)) := by
+      (𝓝 (onShellRadialCurrent m E (v * p) (p * r / ℏ) ((abs_nonneg m).trans_lt hmetal) i)) := by
   letI : NeZero v := ⟨hv⟩
   letI : NeZero ℏ := ⟨hh⟩
   intro p l
@@ -112,7 +112,7 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) [NeZero ℏ]
     rw [dotProduct_polarPoint2D, sub_zero, polarFourierRadialPhase, mul_div_right_comm]
   change Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) *
     finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock i v m E q.2 q.1 ℏ P r j k)
-    _ (𝓝 (onShellRadialCurrent m E b s i j k))
+    _ (𝓝 (onShellRadialCurrent m E b s ((abs_nonneg m).trans_lt hmetal) i j k))
   simp_rw [← finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq]
   have heq (θ : ℝ) : polarFourierRadialPhase s θ *
       (N θ * ((1 - κ)⁻¹ • inPlanePauli i) * N θ) j k =

@@ -112,7 +112,7 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj
 The minus sign is the parity of the first Fourier harmonic.
 This is an exact physical Born-Dyson identity at finite regulator. -/
 theorem finiteCutoffContinuumBornDysonRadialGreenPauli_x_conj_eq_neg_advanced
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
     (hhbar : hbar ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     conj (finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient (_hbar_ne := ⟨hhbar⟩) .x

@@ -44,7 +44,7 @@ theorem trace_velocityOperator
 as the Heisenberg commutator at nonzero parabolic velocity. The proof does
 not assume the candidate position matrix is diagonal or self-adjoint. -/
 theorem no_pointwise_rashba_position_of_nonzero_parabolic_velocity
-    (params : HamiltonianParameters) (direction : Fin 2) (px py hbar : ℝ) [NeZero hbar]
+    (params : HamiltonianParameters) (direction : Fin 2) (px py hbar : ℝ) [_hne : NeZero hbar]
     (hmomentum :
       (if direction = 0 then px / params.effectiveMass
         else py / params.effectiveMass) ≠ 0)

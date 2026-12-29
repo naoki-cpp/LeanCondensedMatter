@@ -70,7 +70,7 @@ open QuantumTheory.Transport
 /-- The sequential zero-broadening then weak-disorder Hall projection reproduces the Ado
 non-crossing conductivity formula. -/
 theorem tendsto_hallComponent_nonCrossing
-    (e v m probeEnergy hbar pMax : ℝ) [NeZero v] [NeZero hbar]
+    (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :

@@ -85,8 +85,9 @@ theorem inv_one_sub_planarRotationBlock_mulVec_first {K : Type*} [Field K] (c : 
     (hd : (1 - planarRotationBlock c).det ≠ 0) :
     (1 - planarRotationBlock c)⁻¹ *ᵥ ![1, 0] =
       ![(1 - c 0) / (1 - planarRotationBlock c).det, c 1 / (1 - planarRotationBlock c).det] := by
-  rw [one_sub_planarRotationBlock] at hd
-  have h := inv_planarRotationBlock_mulVec_first (![1 - c 0, -(c 1)] : Fin 2 → K) hd
+  have hd′ : (planarRotationBlock (![1 - c 0, -(c 1)] : Fin 2 → K)).det ≠ 0 := by
+    rwa [← one_sub_planarRotationBlock c]
+  have h := inv_planarRotationBlock_mulVec_first (![1 - c 0, -(c 1)] : Fin 2 → K) hd′
   rw [← one_sub_planarRotationBlock c] at h
   simpa [Matrix.cons_val_zero, Matrix.cons_val_one] using h
 

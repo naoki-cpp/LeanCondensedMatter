@@ -142,7 +142,7 @@ The in-plane derivative coefficient is not included: differentiating
 an infinite-cutoff limit requires separate uniform estimates. -/
 theorem finiteCutoffContinuumBornDysonRadialGreenScalarZ_zero_disorder_tendsto_atTop
     (side : SpectralSide)
-    (v m probeEnergy broadening hbar radius : ℝ) [NeZero hbar]
+    (v m probeEnergy broadening hbar radius : ℝ)
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hradius : radius ≠ 0)
     (hbroadening : broadening ≠ 0) :
     ∃ value : ℂ,

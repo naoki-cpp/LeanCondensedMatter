@@ -536,7 +536,7 @@ local instance : MeasurableMul₂ Matrix2 :=
     Continuous (fun p : Matrix2 × Matrix2 => p.1 * p.2)).measurable⟩
 
 private theorem measurable_bornDysonCleanFourierGreen
-    (s : SpectralSide) (v m E ℏ P : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : ℏ ≠ 0)
+    (s : SpectralSide) (v m E ℏ P : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0)
     (hP : 0 ≤ P) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     Measurable (bornDysonCleanFourierGreen (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) s v m E ℏ P) := by
   letI : NeZero v := ⟨hv⟩

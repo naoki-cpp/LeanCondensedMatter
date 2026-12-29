@@ -234,7 +234,7 @@ def finiteCutoffBornDysonRadialGreenCleanBoundary
 causal sides, with external broadening removed before disorder. Neither cutoff removal
 nor an exchange of the radial derivative with a limit is assumed. -/
 theorem tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
-    (side : SpectralSide) (v m E hbar P r : ℝ) [NeZero hbar] (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (side : SpectralSide) (v m E hbar P r : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix (_hbar_ne := ⟨hh⟩)
@@ -558,7 +558,7 @@ private theorem continuous_radial_test_data (hbar : ℝ) (hh : hbar ≠ 0) :
     rw [e]
     exact h
 
-private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : ℝ) [NeZero hbar]
+private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : ℝ)
     (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
@@ -592,7 +592,7 @@ private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : �
 matrices stay bounded in the ordered clean limit. Their clean boundary is
 continuous on this interval. Neither assertion is an all-space estimate. -/
 theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
-    (v m E hbar P R : ℝ) [NeZero hbar] (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (v m E hbar P R : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     (∃ C : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ s r, r ∈ Set.Icc (-R) R →

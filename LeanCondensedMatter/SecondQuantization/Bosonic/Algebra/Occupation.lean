@@ -138,7 +138,8 @@ theorem loweredOccupation_le (k : ℕ) : loweredOccupation k ≤ k := by
 
 theorem loweredOccupation_of_ne_zero {k : ℕ} (hk : k ≠ 0) :
     loweredOccupation k = k - 1 := by
-  cases k <;> simp_all [loweredOccupation]
+  obtain ⟨l, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk
+  rfl
 
 theorem createOccupation_removeOccupation_of_pos {i : Mode} {n : Occupation Mode} (h : n i ≠ 0) :
     createOccupation i (removeOccupation i n) = n :=
