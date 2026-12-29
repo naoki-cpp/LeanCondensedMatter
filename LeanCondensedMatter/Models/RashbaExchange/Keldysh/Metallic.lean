@@ -428,9 +428,13 @@ theorem tendsto_weight {D : ℝ → FieldResponse} {μ u : ℝ} {g₀ g₁ : ℂ
     (hu.div (tendsto_const_nhds.sub (hu.mul h₁)) d₁).star
   apply h.congr'
   filter_upwards [hs, self_mem_nhdsWithin] with n hn hn'
-  obtain ⟨he₀, he₁, hw⟩ := (D n).weight_eq hn.1 (by rw [hn.2.1]; exact hn')
+  obtain ⟨he₀, he₁, hw⟩ := (D n).weight_mul hn.1 (by rw [hn.2.1]; exact hn')
   rw [hn.2.2] at he₀ he₁ hw
-  exact hw.symm
+  let G := (D n).loop .retarded μ
+  change (u : ℂ) / (1 - u * G 0 0) * star ((u : ℂ) / (1 - u * G 1 1)) = (D n).weight μ
+  apply mul_right_cancel₀ (mul_ne_zero he₀ (star_ne_zero.mpr he₁))
+  rw [hw, mul_mul_mul_comm, div_mul_cancel₀ _ he₀, mul_comm (star _), ← star_mul,
+    div_mul_cancel₀ _ he₁, show star (u : ℂ) = u by simp, sq]
 
 /-- A regular single-circle boundary branch. The coordinate ρ runs through
 the original disk at fixed self-energy. The mixed-pole numerators are the
@@ -578,9 +582,8 @@ theorem single_circle_transport {a b L B : ℝ} {t u : ℂ}
       (add_nonneg (sq_nonneg (1 - K * w.re)) (sq_nonneg (K * w.im)))
     rw [he] at hnon
     exact (mul_pos hB hx).not_ge hnon
-  · rw [dressed_of_ne_zero _ hk']
-    dsimp only [z]
-    rw [dressed_of_ne_zero _ hk, star_div₀, hs, star_mul]
+  · apply mul_right_cancel₀ hk'
+    rw [dressed_mul _ hk', ← hs, mul_comm (star z), ← star_mul, hz]
     simp [w, mul_comm]
 
 private theorem amplitude_im {u : ℝ} {g : ℂ} (hu : u ≠ 0)
