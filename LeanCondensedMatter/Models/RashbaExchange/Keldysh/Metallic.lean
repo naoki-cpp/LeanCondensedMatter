@@ -467,7 +467,7 @@ theorem RegularCircle.limits {D : ℝ → FieldResponse} {a μ ν p q s i j : �
   have ht := tendsto_disk h.endpoints (fun X => X.upperTrace μ) (by
     intro X
     simpa only [upperTrace, responseIntegral, diskConductivity, diskIntegral,
-      intervalIntegral.integral_same, mul_zero] using map_zero (({X with cutoff := 0} : FieldResponse).sheet 0)) h.trace
+      intervalIntegral.integral_same, mul_zero] using! map_zero (({X with cutoff := 0} : FieldResponse).sheet 0)) h.trace
   refine ⟨hw, ?_, ?_, ?_, ?_⟩
   · change Tendsto _ _ (𝓝 (K : ℂ))
     have he : (K : ℂ) = Real.pi * ((ν * p * q : ℝ) : ℂ) := by
@@ -490,7 +490,7 @@ theorem RegularCircle.limits {D : ℝ → FieldResponse} {a μ ν p q s i j : �
     have hb' := tendsto_disk h.endpoints (fun X => (X.projected a μ).bare r)
       (by intro X
           simpa only [projected, moments, responseIntegral, diskConductivity, diskIntegral,
-            intervalIntegral.integral_same, mul_zero] using
+            intervalIntegral.integral_same, mul_zero] using!
             map_zero (({X with cutoff := 0} : FieldResponse).sheet r)) (h.bare r)
     change Tendsto _ _ (𝓝 (![↑B, 0] r : ℂ))
     have he : (![↑B, 0] r : ℂ) = (Real.pi : ℂ) * ((![2 * ν * i * j, 0] r : ℝ) : ℂ) := by
@@ -501,7 +501,7 @@ theorem RegularCircle.limits {D : ℝ → FieldResponse} {a μ ν p q s i j : �
   · intro r
     have hzero (X : FieldResponse) : (({X with cutoff := 0} : FieldResponse).projected a μ).sea r = 0 := by
       simpa only [projected, moments, LinearField.sigmaII, diskConductivity, diskIntegral,
-        intervalIntegral.integral_same, mul_zero] using map_zero (({X with cutoff := 0} : FieldResponse).sheet r)
+        intervalIntegral.integral_same, mul_zero] using! map_zero (({X with cutoff := 0} : FieldResponse).sheet r)
     change Tendsto (fun n => ((D n).projected a μ).sea r) _ (𝓝 (0 : ℂ))
     apply (h.occupied r).tendsto.congr'
     filter_upwards [h.endpoints] with n hn
@@ -703,7 +703,7 @@ theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N :
   have hB : 0 < B := by
     have hij : i * j = (hbar * v / 2) ^ 2 := by
       dsimp only [i, j]
-      field_simp <;> ring
+      field_simp
     unfold B
     rw [mul_assoc _ i j, hij]
     positivity
