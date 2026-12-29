@@ -83,16 +83,16 @@ theorem subsingleton_range_iff_fibers_parts_card_eq_one [Nonempty ι] :
 
 variable [Fintype α] [DecidableEq α]
 
-/-- If the composite is surjective, taking preimages along the first map
-identifies the two families of fibers. The first map need not be injective. -/
+/-- Taking preimages identifies the two families of fibers when the composite
+has the same range as the original map. The reverse inclusion is automatic. -/
 noncomputable def fiberPartsEquivAlong (q : α → β) (f : ι → α)
-    (h : Function.Surjective (q ∘ f)) :
+    (h : Set.range q ⊆ Set.range (q ∘ f)) :
     (fibers q).parts ≃ (fibers (q ∘ f)).parts := by
   classical
   let pre (B : Finset α) := Finset.univ.filter fun i => f i ∈ B
   have hit (B : (fibers q).parts) : ∃ i, f i ∈ B.val := by
     obtain ⟨v, -, hv⟩ := (fibers q).part_surjOn B.2
-    obtain ⟨i, hi⟩ := h (q v)
+    obtain ⟨i, hi⟩ := h ⟨v, rfl⟩
     exact ⟨i, hv ▸ (mem_fibers_part q v (f i)).2 hi.symm⟩
   have part (i : ι) : pre ((fibers q).part (f i)) = (fibers (q ∘ f)).part i := by
     ext j
@@ -112,7 +112,7 @@ noncomputable def fiberPartsEquivAlong (q : α → β) (f : ι → α)
 
 @[simp]
 theorem mem_fiberPartsEquivAlong (q : α → β) (f : ι → α)
-    (h : Function.Surjective (q ∘ f))
+    (h : Set.range q ⊆ Set.range (q ∘ f))
     (B : (fibers q).parts) (i : ι) :
     i ∈ (fiberPartsEquivAlong q f h B).val ↔ f i ∈ B.val := by
   change i ∈ (Finset.univ.filter fun j => f j ∈ B.val) ↔ _
@@ -122,13 +122,78 @@ theorem mem_fiberPartsEquivAlong (q : α → β) (f : ι → α)
 @[simp]
 theorem fiberPartsEquivAlong_inl {E I : Type*} [Fintype E] [Fintype I]
     [DecidableEq E] [DecidableEq I] (q : E ⊕ I → β)
-    (h : Function.Surjective (q ∘ Sum.inl))
+    (h : Set.range q ⊆ Set.range (q ∘ Sum.inl))
     (B : (fibers q).parts) :
     (fiberPartsEquivAlong q Sum.inl h B).val = B.val.toLeft := by
   ext i
   rw [mem_fiberPartsEquivAlong, Finset.mem_toLeft]
 
 end Fibers
+
+section Sum
+
+variable {α β γ : Type*} [Fintype α] [DecidableEq α]
+  (π : Finpartition (Finset.univ : Finset α)) (owner : β → π.parts)
+
+/-- Extend the block projection on the left summand by any labelling of the right. -/
+noncomputable def extendPart : α ⊕ β → π.parts :=
+  Sum.elim (fun e => ⟨π.part e, π.part_mem.2 (Finset.mem_univ e)⟩) owner
+
+variable [Fintype β] [DecidableEq β]
+
+/-- A block of the extended partition is determined by its left projection. -/
+theorem mem_iff_extendPart (P : Finpartition (Finset.univ : Finset (α ⊕ β)))
+    (hpart : P = fibers (π.extendPart owner))
+    (C : P.parts) (B : π.parts) (hB : C.1.toLeft = B.1)
+    (v : α ⊕ β) :
+    v ∈ C.1 ↔ π.extendPart owner v = B := by
+  obtain ⟨e, he⟩ := π.nonempty_of_mem_parts B.2
+  have hCe : Sum.inl e ∈ C.1 := Finset.mem_toLeft.mp (hB.symm ▸ he)
+  have howner : π.extendPart owner (.inl e) = B :=
+    Subtype.ext ((π.part_eq_iff_mem B.2).2 he)
+  rw [← P.part_eq_of_mem C.2 hCe, hpart, mem_fibers_part,
+    howner, eq_comm]
+
+/-- A fiber partition extends the prescribed labels exactly when its restriction
+to the left is the given partition and every right point meets its assigned block. -/
+theorem fibers_eq_extendPart_iff (q : α ⊕ β → γ) :
+    fibers q = fibers (π.extendPart owner) ↔
+      fibers (q ∘ Sum.inl) = π ∧
+      ∀ v, ((fibers q).part (.inr v)).toLeft = (owner v).1 := by
+  have left (e : α) : (fibers (q ∘ Sum.inl)).part e =
+      ((fibers q).part (.inl e)).toLeft := by
+    ext b
+    simp only [Finset.mem_toLeft, mem_fibers_part, Function.comp_apply]
+  constructor
+  · intro h
+    have proj (v : α ⊕ β) :
+        ((fibers q).part v).toLeft = (π.extendPart owner v).1 := by
+      ext e
+      rw [Finset.mem_toLeft, h, mem_fibers_part,
+        eq_comm, Subtype.ext_iff]
+      exact π.part_eq_iff_mem (π.extendPart owner v).2
+    refine ⟨Finpartition.eq_of_part_eq_on _ _ fun e _ => ?_, fun v => proj (.inr v)⟩
+    rw [left, proj]
+    rfl
+  · rintro ⟨hext, hint⟩
+    have proj (v : α ⊕ β) :
+        ((fibers q).part v).toLeft = (π.extendPart owner v).1 := by
+      cases v with
+      | inl e => rw [← left, hext]; rfl
+      | inr i => exact hint i
+    refine Finpartition.eq_of_part_eq_on _ _ fun v _ => ?_
+    ext w
+    rw [mem_fibers_part (π.extendPart owner), Subtype.ext_iff, ← proj v, ← proj w]
+    rw [← (fibers q).part_eq_iff_mem ((fibers q).part_mem.2 (Finset.mem_univ v)), eq_comm]
+    refine ⟨congrArg Finset.toLeft, fun h => ?_⟩
+    have hn := π.nonempty_of_mem_parts (π.extendPart owner v).2
+    rw [← proj v] at hn
+    obtain ⟨e, he⟩ := hn
+    exact (fibers q).eq_of_mem_parts ((fibers q).part_mem.2 (Finset.mem_univ v))
+      ((fibers q).part_mem.2 (Finset.mem_univ w)) (Finset.mem_toLeft.mp he)
+      (Finset.mem_toLeft.mp (h ▸ he))
+
+end Sum
 
 /-- Partition-indexed families agree as dependent pairs when their partitions
 and values at every common part agree. -/

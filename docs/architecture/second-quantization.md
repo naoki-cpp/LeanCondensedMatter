@@ -339,7 +339,10 @@ can have several externally supported components. For any marking `f` that makes
 the full components with their preimages. External vertices use `f = Sum.inl`. For two external
 legs, parity forces both into the same component.
 
-The assigned layout groups vertices by external block using `Finpartition.fibers`.
+In general, `Finpartition.fiberPartsEquivAlong` only requires that precomposition
+preserve the range. The codomain may contain unused labels.
+`Finpartition.extendPart` extends a partition's block projection to a sum type by
+assigning the right summand to existing blocks. Its fibers group vertices by external block.
 Agreement with the graph component partition requires matching both the external partition
 and the external support of each internal vertex. This criterion is parity-independent
 and excludes vacuum components without requiring all external vertices to be connected.

@@ -108,7 +108,7 @@ theorem koszulSign_eq_componentExternalOrderSign_of_vacuumFree
   classical
   let π := d.vertexGraph.componentPartitionAlong Sum.inl
   let e : d.vertexGraph.componentPartition.parts ≃ π.parts :=
-    Finpartition.fiberPartsEquivAlong d.vertexGraph.connectedComponentMk Sum.inl hVac
+    Finpartition.fiberPartsEquivAlong d.vertexGraph.connectedComponentMk Sum.inl (fun {_} _ => hVac _)
   let sourceOrder : π.parts ≃ Fin (Fintype.card π.parts) := Fintype.equivFin π.parts
   let hcard : Fintype.card d.vertexGraph.componentPartition.parts =
       Fintype.card π.parts := Fintype.card_congr e
@@ -128,7 +128,7 @@ theorem koszulSign_eq_componentExternalOrderSign_of_vacuumFree
   have slots (B : d.vertexGraph.componentPartition.parts) :
       d.componentExternalShuffle.blockSlotSet B = (e B).1 := by
     rw [show (e B).1 = B.1.toLeft from
-      Finpartition.fiberPartsEquivAlong_inl d.vertexGraph.connectedComponentMk hVac B]
+      Finpartition.fiberPartsEquivAlong_inl d.vertexGraph.connectedComponentMk (fun {_} _ => hVac _) B]
     ext x
     rw [d.componentExternalShuffle.mem_blockSlotSet, Finset.mem_toLeft, Subtype.ext_iff]
     exact d.vertexGraph.componentPartition.part_eq_iff_mem B.2
