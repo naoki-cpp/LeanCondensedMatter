@@ -219,12 +219,11 @@ def clean (H : P → Op) (J : ι → P → Op) (η : ℝ) : LinearField V P ι w
   surfaceSelfEnergy _ _ := 0
   fieldSelfEnergy _ _ _ := 0
 
-variable (H : P → Op) (J : ι → P → Op) (η : ℝ)
-
 variable [FiniteDimensional ℂ V]
 
 /-- With bare currents the surface trace equals the Středa I primitive. -/
-theorem surfaceKernel_clean (i j : ι) (μ : ℝ) (p : P) :
+theorem surfaceKernel_clean
+    (H : P → Op) (J : ι → P → Op) (η : ℝ) (i j : ι) (μ : ℝ) (p : P) :
     (clean H J η).surfaceKernel i j μ p =
       regularizedStredaSurfacePrimitiveTrace (H p) (J i p) (J j p) μ η := by
   rw [surfaceKernel, lesserI, trace_surfaceGreen,
@@ -234,7 +233,8 @@ theorem surfaceKernel_clean (i j : ι) (μ : ℝ) (p : P) :
 
 /-- Clean spectral derivatives give the conventional Středa II kernel
 without dropping either same-side field correction. -/
-theorem seaKernel_clean [CompleteSpace V] (i j : ι) (a μ : ℝ) (p : P)
+theorem seaKernel_clean [CompleteSpace V]
+    (H : P → Op) (J : ι → P → Op) (η : ℝ) (i j : ι) (a μ : ℝ) (p : P)
     (hH : IsSelfAdjoint (H p)) (hη : 0 < η) :
     (clean H J η).seaKernel i j a μ p =
       ∫ E in a..μ, regularizedStredaIITraceKernel (H p) (J i p) (J j p) E η := by
@@ -252,7 +252,8 @@ theorem seaKernel_clean [CompleteSpace V] (i j : ι) (a μ : ℝ) (p : P)
 /-- At fixed momentum and positive width, the zero-temperature clean response
 equals the finite-window Bastin integral plus the lower endpoint primitive.
 The identity precedes momentum integration and any zero-width limit. -/
-theorem surfaceKernel_add_seaKernel_clean [CompleteSpace V] (i j : ι) (a b μ : ℝ) (p : P)
+theorem surfaceKernel_add_seaKernel_clean [CompleteSpace V]
+    (H : P → Op) (J : ι → P → Op) (η : ℝ) (i j : ι) (a b μ : ℝ) (p : P)
     (hH : IsSelfAdjoint (H p)) (hη : 0 < η) (hμ : μ ∈ Set.Icc a b) :
     (clean H J η).surfaceKernel i j μ p + (clean H J η).seaKernel i j a μ p =
       regularizedTracedBastinEnergyIntegral (H p) (J i p) (J j p) η a b
