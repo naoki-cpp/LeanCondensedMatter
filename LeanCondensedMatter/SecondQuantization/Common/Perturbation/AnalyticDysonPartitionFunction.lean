@@ -59,7 +59,7 @@ theorem hasSum_dysonTraceCoeff_analyticDysonPartitionFunction
   refine ((hasSum_dysonPropagatorCoeff energy V hβ lam).map_weighted
     ContinuousLinearMap.finiteDimensionalOperatorTrace).congr_fun ?_
   intro n
-  rw [dysonPropagatorCoeff, continuousDiagonalEvolution, ← map_mul]
+  rw [smul_eq_mul, dysonPropagatorCoeff, continuousDiagonalEvolution, ← map_mul]
   rw [dysonTraceCoeff_eq_trace, ← finiteDimensionalOperatorTrace_finiteContinuousOperator]
 
 /-- Taylor-series packaging at zero for downstream analytic logarithms. -/
