@@ -1129,8 +1129,7 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
   intro q hdata
   have hq := hdata.1
   have hn := hdata.2
-  intro heps
-  intro r
+  intro heps r
   rw [dist_comm, dist_zero_right, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
   have hd : Continuous (D q) := by unfold D; fun_prop
   have henv (p : ℝ) (hp : p ∈ Set.Icc 0 P) (θ : ℝ) : ‖G q p θ i j‖ ≤ C q / ‖D q p‖ := by

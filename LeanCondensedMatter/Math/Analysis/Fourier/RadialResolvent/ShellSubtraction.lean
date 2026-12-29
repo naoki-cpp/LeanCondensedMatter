@@ -165,8 +165,7 @@ theorem tendstoUniformlyOn_integral_radial_subtracted {ι U : Type*} {l : Filter
   intro q hdata
   have hq := hdata.1
   have hc := hdata.2
-  intro hεq
-  intro u hu
+  intro hεq u hu
   rw [dist_comm, dist_eq_norm]
   have hx := integral_radial_subtracted_eq v P a (z q) (f₀ u) (H u) (hH u hu) hq
   change f₀ u * T q - (∫ p in (0 : ℝ)..P, (p : ℂ) * H u p) + (z q - a) * B q u = _ at hx
