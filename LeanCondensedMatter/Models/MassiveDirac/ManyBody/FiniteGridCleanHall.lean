@@ -101,7 +101,7 @@ private theorem gridCellCurrent_matrix (v m : ℝ) (px py : Grid → ℝ)
   rw [hproj, finiteGridCurrent, gridBlock_apply, gridCellBasis_cell]
   by_cases h : l = k
   · subst l
-    simp only [ite_eq_left (rfl : k = k), currentOperator]
+    simp only [ite_true, currentOperator]
   · rw [ite_eq_right h, ite_eq_right (Ne.symm h), map_zero, inner_zero_right]
 
 private theorem gridCellLehmann (v m : ℝ) (px py : Grid → ℝ)
