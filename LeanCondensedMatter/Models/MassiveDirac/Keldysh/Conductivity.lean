@@ -8,10 +8,8 @@ import LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
-import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import LeanCondensedMatter.Transport.Streda.TraceKernel
 import LeanCondensedMatter.Transport.Streda.TraceRepresentation
-import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -40,13 +38,6 @@ one physical momentum measure. -/
 def diskConductivity (hbar P : ℝ) (f : ℝ → ℝ → ℂ) : ℂ :=
   (bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℂ) *
     diskIntegral P f
-
-private theorem diskConductivity_add {P : ℝ} {f g : ℝ → ℝ → ℂ}
-    (hbar : ℝ) (hf : DiskIntegrable P f) (hg : DiskIntegrable P g) :
-    diskConductivity hbar P f + diskConductivity hbar P g =
-      diskConductivity hbar P (fun x y => f x y + g x y) := by
-  unfold diskConductivity
-  rw [diskIntegral_add hf hg, mul_add]
 
 open QuantumTheory.Transport.Keldysh.LinearField
 
@@ -84,26 +75,14 @@ theorem sigmaI_add_sigmaII_bornDyson (i j : Fin 2) (e v m a μ η W hbar P : ℝ
       FiniteCutoffBornDyson.surfaceTrace i j e v m x y μ η W hbar P)
     apply congrArg (diskConductivity hbar P)
     funext x y
-    rw [surfaceKernel, lesserI, trace_surfaceGreen, hU, hJ, hJ, hG, hG, smul_smul,
-      show I * -I = 1 by rw [mul_neg, ← pow_two, Complex.I_sq, neg_neg], one_smul,
-      add_comm (currentOperator j e v), sub_add_cancel, FiniteCutoffBornDyson.surfaceTrace]
+    rw [surfaceKernel, lesserI, hU, hJ, hJ, hG, hG, trace_surfaceGreen_dressed,
+      FiniteCutoffBornDyson.surfaceTrace]
   · unfold sigmaII
     apply congrArg (diskConductivity hbar P)
     funext x y
     simp only [seaKernel, lesserII, trace_seaGreen, hG, hJ]
 
 variable (H : ℝ × ℝ → Op) (J : Fin 2 → ℝ × ℝ → Op) (η : ℝ)
-
-/-- Physically normalized clean II at positive width. This identification
-does not equate the sea with the full intrinsic response. -/
-theorem sigmaII_clean (i j : Fin 2) (a μ hbar P : ℝ)
-    (hH : ∀ p, IsSelfAdjoint (H p)) (hη : 0 < η) :
-    sigmaII (clean H J η) i j a μ hbar P =
-      diskConductivity hbar P (fun x y =>
-        ∫ E in a..μ, regularizedStredaIITraceKernel (H (x, y)) (J i (x, y)) (J j (x, y)) E η) := by
-  apply congrArg (diskConductivity hbar P)
-  funext x y
-  exact seaKernel_clean H J η i j a μ (x, y) (hH (x, y)) hη
 
 /-- Full finite-regulator comparison for the strict step. Bastin integrates
 from a to b, so the lower endpoint must be restored to recover I + II. -/
@@ -116,10 +95,10 @@ theorem sigmaI_add_sigmaII_clean (i j : Fin 2) (a b μ hbar P : ℝ)
         regularizedTracedBastinEnergyIntegral (H (x, y)) (J i (x, y)) (J j (x, y)) η a b
           (fun E => (zeroTemperatureOccupation μ E : ℂ)) +
         regularizedStredaSurfacePrimitiveTrace (H (x, y)) (J i (x, y)) (J j (x, y)) a η) := by
-  rw [sigmaI, sigmaII, diskConductivity_add hbar hI hII]
-  apply congrArg (diskConductivity hbar P)
-  funext x y
-  exact surfaceKernel_add_seaKernel_clean H J η i j a b μ (x, y) (hH (x, y)) hη hμ
+  unfold sigmaI sigmaII diskConductivity
+  rw [← mul_add, ← diskIntegral_add hI hII]
+  exact congrArg (diskConductivity hbar P) (funext fun x => funext fun y =>
+    surfaceKernel_add_seaKernel_clean H J η i j a b μ (x, y) (hH (x, y)) hη hμ)
 
 /-- In the zero-disorder specialization the existing finite-broadening
 Born–Dyson tensor supplies precisely the surface part of the sum. -/
@@ -135,7 +114,8 @@ theorem sigmaI_add_sigmaII_zero_disorder (i j : Fin 2) (e v m a μ hbar P : ℝ)
             (H (x, y)) (J i (x, y)) (J j (x, y)) E η) := by
   intro H J C
   refine congrArg₂ (fun x y : ℂ => x + y) ?_
-    (sigmaII_clean H J η i j a μ hbar P (fun p => hamiltonianOperator_isSelfAdjoint v m p.1 p.2) hη)
+    (congrArg (diskConductivity hbar P) (funext fun x => funext fun y =>
+      seaKernel_clean H J η i j a μ (x, y) (hamiltonianOperator_isSelfAdjoint v m x y) hη))
   change diskConductivity hbar P (fun x y => (clean H J η).surfaceKernel i j μ (x, y)) =
     diskConductivity hbar P (fun x y =>
     FiniteCutoffBornDyson.surfaceTrace i j e v m x y μ η 0 hbar P)
