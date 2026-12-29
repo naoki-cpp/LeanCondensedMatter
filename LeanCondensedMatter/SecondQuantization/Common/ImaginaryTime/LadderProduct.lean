@@ -48,13 +48,6 @@ noncomputable def insertionChemicalPotentialFactor {ι : Type*} [Fintype ι]
     (μ : ℝ) (labels : ι → LadderLabel Mode) (times : ι → ℝ) : ℂ :=
   ∏ i, ladderChemicalPotentialFactor μ (times i) (labels i)
 
-/-- Only the time-weighted sum of the signed shifts enters the exponent. -/
-theorem insertionChemicalPotentialFactor_eq_exp_sum {ι : Type*} [Fintype ι]
-    (μ : ℝ) (labels : ι → LadderLabel Mode) (times : ι → ℝ) :
-    insertionChemicalPotentialFactor μ labels times =
-      Complex.exp (∑ i, (times i : ℂ) * ((labels i).energyShift (fun _ => μ) : ℂ)) := by
-  simp only [insertionChemicalPotentialFactor, ladderChemicalPotentialFactor, Complex.exp_sum]
-
 /-- Scalar imaginary-time factor of an ordered family of ladder operators. -/
 noncomputable def vertexTimeFactor (ε : Mode → ℝ)
     (legs : ∀ q : Label, Fin (width q) → LadderLabel Mode) (q : Label) (τ : ℝ) : ℂ :=
@@ -86,24 +79,6 @@ theorem heisenbergEvolve_ladderOperator
       simpa only [LadderLabel.ladderOperator, LadderLabel.energyShift,
         Complex.ofReal_neg, mul_neg, neg_mul] using hannihilate i
 
-/-- Shifting the one-particle dispersion changes a ladder eigenoperator by its
-signed chemical-potential factor for either statistics. -/
-theorem heisenbergEvolve_ladderOperator_sub_chemicalPotential
-    {B : Type*} [Ring B] [Algebra ℂ B] (α : (Mode → ℝ) → B ≃ₐ[ℂ] B)
-    (create annihilate : Mode → B) (ε : Mode → ℝ) (μ τ : ℝ) (l : LadderLabel Mode)
-    (hc : ∀ η i, α η (create i) = Complex.exp ((τ : ℂ) * (η i : ℂ)) • create i)
-    (ha : ∀ η i, α η (annihilate i) = Complex.exp (-(τ : ℂ) * (η i : ℂ)) • annihilate i) :
-    α ε (l.ladderOperator create annihilate) =
-      ladderChemicalPotentialFactor μ τ l •
-        α (fun i => ε i - μ) (l.ladderOperator create annihilate) := by
-  have h (η : Mode → ℝ) :=
-    heisenbergEvolve_ladderOperator (α η) η create annihilate τ l (hc η) (ha η)
-  have hshift : l.energyShift (fun _ => μ) + l.energyShift (fun i => ε i - μ) =
-      l.energyShift ε := by
-    cases l <;> simp only [LadderLabel.energyShift] <;> ring
-  rw [h ε, h (fun i => ε i - μ), ladderChemicalPotentialFactor, smul_smul,
-    ← Complex.exp_add, ← mul_add, ← Complex.ofReal_add, hshift]
-
 /-- A vertex assembled from ladder eigenoperators evolves with the total energy shift
 of its ordered operators. The number of operators is arbitrary. -/
 theorem heisenbergEvolve_ladderProduct
@@ -123,28 +98,6 @@ theorem heisenbergEvolve_ladderProduct
     (fun l => (legs q l).energyShift ε) (fun l =>
       heisenbergEvolve_ladderOperator α ε create annihilate τ (legs q l)
         hcreate hannihilate)
-
-/-- The interaction-picture evolution of a number-conserving vertex is unchanged
-by a uniform chemical-potential shift, for any ladder representation with the
-energy-shift laws for the free Hamiltonian. -/
-theorem interactionPicture_numberConservingVertex_sub_chemicalPotential
-    {B : Type*} [Ring B] [Algebra ℂ B] (α : (Mode → ℝ) → B ≃ₐ[ℂ] B)
-    (create annihilate : Mode → B)
-    (ε : Mode → ℝ) (μ τ : ℝ) {k : ℕ} (q : NumberConservingVertexLabel Mode k)
-    (hcreate : ∀ η i, α η (create i) =
-      Complex.exp ((τ : ℂ) * (η i : ℂ)) • create i)
-    (hannihilate : ∀ η i, α η (annihilate i) =
-      Complex.exp (-(τ : ℂ) * (η i : ℂ)) • annihilate i) :
-    α ε (ladderProduct create annihilate (List.ofFn q.localLeg)) =
-      α (fun i => ε i - μ) (ladderProduct create annihilate (List.ofFn q.localLeg)) := by
-  have hevolve (η : Mode → ℝ) :
-      α η (ladderProduct create annihilate (List.ofFn q.localLeg)) =
-        vertexTimeFactor η NumberConservingVertexLabel.localLeg q τ •
-          ladderProduct create annihilate (List.ofFn q.localLeg) :=
-    heisenbergEvolve_ladderProduct (α η) η create annihilate
-      NumberConservingVertexLabel.localLeg q τ (hcreate η) (hannihilate η)
-  rw [hevolve ε, hevolve (fun i => ε i - μ)]
-  simp only [vertexTimeFactor, q.totalEnergyShift_sub_chemicalPotential ε μ]
 
 end
 end Common

@@ -73,37 +73,41 @@ theorem sourceVertexProduct_eq_shiftedDispersion {E n k : ℕ}
       Common.insertionChemicalPotentialFactor μ externalLabel externalTime •
         sourceVertexProduct
           (fun k => ε k - μ) externalLabel externalTime q σ := by
-  let z : (Fin (2 * E) ⊕ Fin n) → ℂ
-    | .inl e => (externalTime e : ℂ) * ((externalLabel e).energyShift (fun _ => μ) : ℂ)
-    | .inr _ => 0
-  have hevent (e : Fin (2 * E) ⊕ Fin n) :
+  let D : Mode → ℝ := fun _ => μ
+  have splitEnergy (x : Occupation Mode) :
+      fermionEnergy ε x = fermionEnergy (fun i => ε i - μ) x + fermionEnergy D x := by
+    simp only [fermionEnergy, Common.occupationEnergy, D, mul_sub,
+      Finset.sum_sub_distrib, sub_add_cancel]
+  let α := Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy D))
+  let a : (Fin (2 * E) ⊕ Fin n) → ℂ
+    | .inl e => Common.ladderChemicalPotentialFactor μ (externalTime e) (externalLabel e)
+    | .inr _ => 1
+  have hevent (e : (Fin (2 * E) ⊕ Fin n)) :
       vertexEventOperator ε externalLabel externalTime q σ e =
-        Complex.exp (z e) • vertexEventOperator
+        a e • vertexEventOperator
           (fun k => ε k - μ) externalLabel externalTime q σ e := by
     cases e with
     | inl e =>
-        exact Common.heisenbergEvolve_ladderOperator_sub_chemicalPotential
-          (fun η => Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy η)) (externalTime e))
-          create annihilate ε μ (externalTime e) (externalLabel e)
-          (fun η => imaginaryTimeEvolve_create η (externalTime e))
-          (fun η => imaginaryTimeEvolve_annihilate η (externalTime e))
+        exact Common.heisenbergEvolve_of_split _ _ _ (externalTime e) _ _ splitEnergy
+          (Common.heisenbergEvolve_ladderOperator (α (externalTime e)) D create annihilate
+            (externalTime e) (externalLabel e) (imaginaryTimeEvolve_create D (externalTime e))
+            (imaginaryTimeEvolve_annihilate D (externalTime e)))
     | inr v =>
-        change Common.interactionPicture (fermionEnergy ε) (Common.ladderProduct create annihilate (List.ofFn (q v).localLeg))
-          (σ v) = Complex.exp 0 • Common.interactionPicture
-            (fermionEnergy (fun k => ε k - μ)) (Common.ladderProduct create annihilate (List.ofFn (q v).localLeg)) (σ v)
-        rw [Complex.exp_zero, one_smul]
-        exact Common.interactionPicture_numberConservingVertex_sub_chemicalPotential
-          (fun η => Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy η)) (σ v))
-          create annihilate ε μ (σ v) (q v)
-          (fun η => imaginaryTimeEvolve_create η (σ v))
-          (fun η => imaginaryTimeEvolve_annihilate η (σ v))
-  have hscalar : Complex.exp (∑ e, z e) =
-      Common.insertionChemicalPotentialFactor μ externalLabel externalTime := by
-    rw [Fintype.sum_sum_type, insertionChemicalPotentialFactor_eq_exp_sum]
-    simp [z]
+        have h := Common.heisenbergEvolve_ladderProduct (α (σ v)) D create annihilate
+          NumberConservingVertexLabel.localLeg (q v) (σ v)
+          (imaginaryTimeEvolve_create D (σ v)) (imaginaryTimeEvolve_annihilate D (σ v))
+        simp only [Common.vertexTimeFactor, D, NumberConservingVertexLabel.totalEnergyShift_const,
+          Complex.ofReal_zero, mul_zero, Complex.exp_zero] at h
+        exact Common.heisenbergEvolve_of_split _ _ _ (σ v) _ 1 splitEnergy h
+  have hscalar :
+      ((Combinatorics.stableEventOrder externalTime σ).map a).prod =
+        Common.insertionChemicalPotentialFactor μ externalLabel externalTime := by
+    rw [Combinatorics.prod_stableEventOrder, Fintype.prod_sum_type]
+    simp [a, Common.insertionChemicalPotentialFactor]
   unfold sourceVertexProduct
-  rw [← Combinatorics.ofFn_stableEventEquiv,
-    orderedProduct_eq_exp_sum_smul _ _ _ z hevent, hscalar,
+  rw [funext hevent]
+  rw [List.prod_hom₂ _ (fun (c : ℂ) (T : Module.End ℂ (OccupationFock Mode)) => c • T)
+    mul_smul_mul_comm (one_smul _ _) a _, hscalar,
     smul_comm (sourceOrderSign externalTime)]
 
 /-- Exchange prefactor from reversing the two odd fermionic operator insertions in stable order. -/

@@ -72,24 +72,20 @@ def NumberConservingVertexLabel.localLeg {k : ℕ} (q : NumberConservingVertexLa
   fun l => Fin.addCases (fun i => .creation (q.creationModes i))
     (fun i => .annihilation (q.annihilationModes i.rev)) (Fin.cast (two_mul k) l)
 
-/-- Subtracting a uniform chemical potential from the dispersion does not change
-the energy shift of a vertex with equally many creation and annihilation operators. -/
-theorem NumberConservingVertexLabel.totalEnergyShift_sub_chemicalPotential {k : ℕ}
-    (q : NumberConservingVertexLabel Mode k) (ε : Mode → ℝ) (μ : ℝ) :
-    LadderLabel.totalEnergyShift (fun i => ε i - μ) q.localLeg =
-      LadderLabel.totalEnergyShift ε q.localLeg := by
+/-- A constant dispersion measures particle number up to scale. -/
+theorem NumberConservingVertexLabel.totalEnergyShift_const {k : ℕ}
+    (q : NumberConservingVertexLabel Mode k) (μ : ℝ) :
+    LadderLabel.totalEnergyShift (fun _ => μ) q.localLeg = 0 := by
   let legs : Fin (k + k) → LadderLabel Mode :=
     Fin.addCases (fun i => .creation (q.creationModes i))
       (fun i => .annihilation (q.annihilationModes i.rev))
   have hshift (η : Mode → ℝ) :
       LadderLabel.totalEnergyShift η q.localLeg = LadderLabel.totalEnergyShift η legs :=
     Equiv.sum_comp (finCongr (two_mul k)) (fun i => (legs i).energyShift η)
-  rw [hshift, hshift]
+  rw [hshift]
   simp only [LadderLabel.totalEnergyShift, Fin.sum_univ_add, legs,
     Fin.addCases_left, Fin.addCases_right, LadderLabel.energyShift]
-  simp only [neg_sub, Finset.sum_sub_distrib, Finset.sum_neg_distrib,
-    Fin.sum_const, nsmul_eq_mul]
-  ring
+  simp [Finset.sum_neg_distrib]
 
 /-- Multiply a word of ladder operators in the given order in any monoid. -/
 def ladderProduct {A : Type*} [Monoid A] (create annihilate : Mode → A)

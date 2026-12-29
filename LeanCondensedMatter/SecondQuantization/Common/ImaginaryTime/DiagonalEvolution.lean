@@ -319,6 +319,23 @@ theorem heisenbergEvolve_eq_smul_of_lie
     (matrixCoeffLinear m n) (q : ℂ) (heisenbergEvolve_zero energy A) hA
     (hasDerivAt_matrixCoeff_heisenbergEvolve energy A m n) τ
 
+/-- If H = K + D in a common eigenbasis, an eigenoperator of conjugation by
+exp(τD) acquires just its scalar factor when changing from K to H.
+For D = μN the factor is one on number-conserving operators. -/
+theorem heisenbergEvolve_of_split (H K D : Config → ℝ) (τ : ℝ)
+    (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (c : ℂ)
+    (hsplit : ∀ n, H n = K n + D n)
+    (hA : heisenbergEvolve (diagonalEvolutionEquiv D) τ A = c • A) :
+    heisenbergEvolve (diagonalEvolutionEquiv H) τ A =
+      c • heisenbergEvolve (diagonalEvolutionEquiv K) τ A := by
+  rw [← map_smul, ← hA]
+  apply matrixCoeff_ext
+  intro m n
+  rw [matrixCoeff_heisenbergEvolve, matrixCoeff_heisenbergEvolve,
+    matrixCoeff_heisenbergEvolve, ← mul_assoc, ← Complex.exp_add,
+    ← Complex.ofReal_add, hsplit m, hsplit n,
+    show τ * (K m + D m - (K n + D n)) = τ * (K m - K n) + τ * (D m - D n) by ring]
+
 /-- A fixed real support shift intertwines the operator with diagonal evolution, with the
 corresponding scalar exponential. -/
 theorem diagonalEvolution_comp_of_carriesShift
