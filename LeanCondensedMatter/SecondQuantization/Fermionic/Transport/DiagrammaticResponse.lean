@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable
@@ -28,7 +29,7 @@ namespace SecondQuantization.Fermionic.Transport
 
 open scoped QuantumTheory.PeierlsPhase
 
-open AlgebraicFock (occupationDgamma)
+open AlgebraicFock (occupationDgamma finiteHilbertDgamma_eq_occupationDgamma)
 
 open QuantumTheory QuantumTheory.LinearResponse
 open LinearMap (oneParticleMixedDirectionalContact)

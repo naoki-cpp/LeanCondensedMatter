@@ -3,7 +3,7 @@ import LeanCondensedMatter.Math.OperatorTheory.POVM.Moment
 import LeanCondensedMatter.Math.OperatorTheory.POVM.DiscreteMeasure
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
 import Mathlib.Analysis.InnerProductSpace.Spectrum
-import Mathlib.Analysis.InnerProductSpace.l2Space
+import Mathlib.Analysis.InnerProductSpace.PiL2
 import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 
 /-!
@@ -119,9 +119,7 @@ no state update is asserted. -/
 noncomputable def ofOrthonormalBasis (b : OrthonormalBasis M ℂ H) : PVM H M :=
   PVM.ofEffects (fun m => InnerProductSpace.rankOne ℂ (b m) (b m))
     (fun m => InnerProductSpace.isPositive_rankOne_self (𝕜 := ℂ) (b m))
-    (fun x => by
-      simpa only [InnerProductSpace.rankOne_apply, HilbertBasis.repr_apply_apply,
-        OrthonormalBasis.coe_toHilbertBasis] using b.toHilbertBasis.hasSum_repr x)
+    (fun x => by simpa [b.sum_repr'] using hasSum_fintype (fun m => inner ℂ (b m) x • b m))
     b.completeOrthogonalIdempotents_rankOne.toOrthogonalIdempotents
 
 /-- An eigenbasis measurement with its eigenvalues reconstructs the operator. -/
@@ -130,14 +128,9 @@ theorem firstMoment_ofOrthonormalBasis_eq (b : OrthonormalBasis M ℂ H)
     (hA : ∀ m, A.1 (b m) = (f m : ℂ) • b m) :
     (ofOrthonormalBasis b).toPOVM.firstMoment f = A := by
   apply Subtype.ext
-  apply ContinuousLinearMap.coe_injective
-  apply b.toBasis.ext
-  intro m
-  change ((ofOrthonormalBasis b).toPOVM.firstMoment f).1 (b m) = A.1 (b m)
-  have hm : (ofOrthonormalBasis b).toPOVM.E m (b m) = b m := by
-    simp [ofOrthonormalBasis, InnerProductSpace.rankOne_apply]
-  simpa only [mul_apply_eq_comp, smul_apply, hm, hA m] using
-    congrArg (fun T : H →L[ℂ] H => T (b m)) ((ofOrthonormalBasis b).firstMoment_mul_effect f m)
+  conv_rhs => rw [← mul_one A.1, ← b.completeOrthogonalIdempotents_rankOne.complete, Finset.mul_sum]
+  simp only [POVM.firstMoment, ofOrthonormalBasis, ofEffects_E, ContinuousLinearMap.mul_def,
+    InnerProductSpace.comp_rankOne, hA, map_smul, smul_apply]
 
 end PVM
 
