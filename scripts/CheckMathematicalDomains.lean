@@ -751,7 +751,8 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
     let a := e.getAppArgs
     let motive := a[2]!.consumeMData
     if motive.isLambda && (motive.find? needsBound).isSome then
-      let lhs := if op == `Eq.rec then mkApp2 motive a[1]! (← mkEqRefl a[1]!) else mkApp motive a[1]!
+      let refl ← mkEqRefl a[1]!
+      let lhs := if op == `Eq.rec then mkApp2 motive a[1]! refl else mkApp motive a[1]!
       let rhs := if op == `Eq.rec then mkApp2 motive a[4]! a[5]! else mkApp motive a[4]!
       return some ((a.set! 2 lhs.headBeta).push rhs.headBeta)
   -- A rewrite by congrArg uses the function at both endpoints of the equality.
@@ -1109,11 +1110,11 @@ private theorem tailRewrite :
   filter_upwards [Filter.eventually_gt_atTop (0 : ℕ)] with n _
   rfl
 private theorem commuteBound (n : ℕ) :
-    (∑ i ∈ Finset.range n, ∑ j ∈ Finset.range n, (n - j) + i) =
-    ∑ j ∈ Finset.range n, ∑ i ∈ Finset.range n, (n - j) + i := by rw [Finset.sum_comm]
+    (∑ _i ∈ Finset.range n, ∑ j ∈ Finset.range n, (n - j) + _i) =
+    ∑ j ∈ Finset.range n, ∑ _i ∈ Finset.range n, (n - j) + _i := by rw [Finset.sum_comm]
 private theorem commuteTooFar (n : ℕ) :
-    (∑ i ∈ Finset.range n, ∑ j ∈ Finset.range (n+2), (n - j) + i) =
-    ∑ j ∈ Finset.range (n+2), ∑ i ∈ Finset.range n, (n - j) + i := by rw [Finset.sum_comm]
+    (∑ _i ∈ Finset.range n, ∑ j ∈ Finset.range (n+2), (n - j) + _i) =
+    ∑ j ∈ Finset.range (n+2), ∑ _i ∈ Finset.range n, (n - j) + _i := by rw [Finset.sum_comm]
 private theorem sumRewrite (n : ℕ) :
     (∑ i ∈ Finset.range (n + 1), (n - i)) = ∑ i ∈ Finset.range (n + 1), (n - i) :=
   Finset.sum_congr rfl fun _ _ => rfl

@@ -233,7 +233,7 @@ the Ψ result additionally needs the Neumann recurrences and independent endpoin
 data, not an assumed integral value. The auxiliary Bessel cutoffs are not the
 physical momentum cutoff or a proof of replacing the regulated crossed trace. -/
 theorem tendsto_bornLadder_add_adoBesselReferences
-    (e v m μ hbar pMax : ℝ) [NeZero v] [NeZero hbar] (hv : v ≠ 0) (hh : 0 < hbar) (hm : |m| < μ)
+    (e v m μ hbar pMax : ℝ) [NeZero hbar] (hv : v ≠ 0) (hh : 0 < hbar) (hm : |m| < μ)
     (hp : μ ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (Y₀ Y₁ : ℝ → ℂ)
     (hW : ∀ r : ℝ, 0 < r → Complex.besselJ 1 (r : ℂ) * Y₀ r -
