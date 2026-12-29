@@ -503,9 +503,15 @@ include the self-energy derivative. The occupation split does not classify
 intrinsic and extrinsic mechanisms, as discussed by
 [Bonbien and Manchon](https://arxiv.org/abs/2005.04678).
 
+`Transport.Keldysh.LinearField` takes arbitrary momentum and direction types.
+At each momentum, `surfaceKernel_add_seaKernel_clean` identifies the sum of
+both clean kernels with the Bastin integral for a strict Fermi step on
+`[a,b]` plus the surface primitive at `a`. It assumes a self-adjoint Hamiltonian,
+positive broadening and `a ≤ μ ≤ b`. No measure on momentum space is required.
+
 ### Onoda slice
 
-`MassiveDirac.Keldysh.LinearField` uses charge-weighted field coefficients.
+`OnodaField.response` supplies charge-weighted coefficients on the momentum plane.
 The measured current carries one charge and the source carries the other.
 `Keldysh.TMatrix` realizes the quadratic model using `Onoda.Slice.toRashba`.
 The supplied self-energies satisfy separate ordered RA and RR/AA equations.
@@ -533,11 +539,9 @@ The zero-width boundary, real dilute residues and separate bare and occupied
 trace limits still require estimates for the chosen band and disorder family.
 
 `Keldysh.Conductivity` uses the canonical trace normalization and one polar
-momentum measure. For a clean spectral path it uses the real-energy resolvent
-derivative, trace cyclicity and the zero-temperature theorem in
-`Transport.Streda.TraceRepresentation`. The lower endpoint survives at finite
-width. Mathlib's interval integral is additive under the separate angular
-and radial integrability hypotheses in `DiskIntegrable`. The clean comparison
+momentum measure. It integrates the pointwise identity using
+[`MeasureTheory.diskIntegral_add`](../../LeanCondensedMatter/Math/Analysis/PolarDisk.lean)
+under separate angular and radial integrability hypotheses. The clean comparison
 does not assume the derivative of an energy-dependent Dyson resolvent is
 minus its square.
 

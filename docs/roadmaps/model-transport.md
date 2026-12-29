@@ -213,7 +213,7 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    \(Σ=n u I+n u^2 G_\mathrm{loc}+O(u^3)\) at fixed density. This separates the
    mean potential but does not control feedback.
 3. **Keldysh response.** For a local self-energy the
-   [lesser coefficients](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/LinearField.lean)
+   [lesser coefficients](../../LeanCondensedMatter/Transport/Keldysh.lean)
    give \(δG^< = f'G_I+f(δG^A-δG^R)\). The
    [field equations](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/TMatrix.lean)
    use a supplied retarded solution and the ordered RA and same-side impurity

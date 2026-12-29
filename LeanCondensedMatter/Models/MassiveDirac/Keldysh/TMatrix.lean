@@ -1,5 +1,5 @@
+import LeanCondensedMatter.Math.Analysis.PolarDisk
 import LeanCondensedMatter.Transport.Keldysh
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.LinearField
 import LeanCondensedMatter.Models.MassiveDirac.Model.Onoda
 import LeanCondensedMatter.Models.MassiveDirac.Model.Operator
 import LeanCondensedMatter.Models.RashbaExchange.Model
@@ -25,6 +25,8 @@ of an iteration. Energy includes the chemical potential and retains the mean pot
 namespace QuantumTheory.Models.MassiveDirac.Keldysh
 
 noncomputable section
+
+open MeasureTheory
 
 open QuantumTheory.Transport.Keldysh
 open QuantumTheory.Transport
@@ -74,13 +76,24 @@ def shift (s : SpectralSide) (x y E : ℝ) : Matrix2 :=
   spectralParameter s E D.broadening • (1 : Matrix2) -
     RashbaExchange.hamiltonian D.slice.toRashba x y - D.selfEnergy s E
 
-/-- The signed charge enters each current once. -/
-def response : LinearField where
-  green s x y E := toOp ((D.shift s x y E)⁻¹)
-  current j x y := (D.charge : ℂ) •
-    RashbaExchange.velocityBoundedOperator D.slice.toRashba j x y
+open scoped Classical in
+/-- The signed charge enters each current once. Extend the Green function by
+zero at singular shifts. Only the regular points satisfy the inverse laws. -/
+def response : LinearField DiracHilbert (ℝ × ℝ) (Fin 2) where
+  green s p E := if IsUnit (D.shift s p.1 p.2 E) then
+    toOp ((D.shift s p.1 p.2 E)⁻¹) else 0
+  current j p := (D.charge : ℂ) •
+    RashbaExchange.velocityBoundedOperator D.slice.toRashba j p.1 p.2
   surfaceSelfEnergy := D.surfaceSelfEnergy
   fieldSelfEnergy := D.fieldSelfEnergy
+
+/-- Two-sided Green identities on the resolvent set. -/
+theorem green_inverse {s : SpectralSide} {x y E : ℝ} (h : IsUnit (D.shift s x y E)) :
+    toOp (D.shift s x y E) * D.response.green s (x, y) E = 1 ∧
+    D.response.green s (x, y) E * toOp (D.shift s x y E) = 1 := by
+  have hd := (Matrix.isUnit_iff_isUnit_det _).mp h
+  simp only [response, ite_eq_left h, ← map_mul, Matrix.mul_nonsing_inv _ hd,
+    Matrix.nonsing_inv_mul _ hd, map_one, and_self]
 
 /-- Retarded solution of the two scalar equations at the energy in question. -/
 def SolvesAt (E : ℝ) : Prop :=
@@ -132,13 +145,13 @@ structure IsResponseAt {E : ℝ} (sol : D.SolvesAt E) (j : Fin 2) : Prop where
   cutoff_pos : 0 < D.cutoff
   broadening_pos : 0 < D.broadening
   differentiable : ∀ s p, p ∈ Set.uIcc 0 D.cutoff → ∀ θ : ℝ,
-    DifferentiableAt ℝ (D.response.green s (p * Real.cos θ) (p * Real.sin θ)) E
-  surface_integrable : DiskIntegrable D.cutoff (fun x y => D.response.lesserI j x y E)
-  spectral_integrable : ∀ s, DiskIntegrable D.cutoff (fun x y => D.response.field s j x y E)
+    DifferentiableAt ℝ (D.response.green s (p * Real.cos θ, p * Real.sin θ)) E
+  surface_integrable : DiskIntegrable D.cutoff (fun x y => D.response.lesserI j (x, y) E)
+  spectral_integrable : ∀ s, DiskIntegrable D.cutoff (fun x y => D.response.field s j (x, y) E)
   surface : D.surfaceSelfEnergy j E = D.insertion sol .retarded .advanced
-    (fun x y => D.response.lesserI j x y E)
+    (fun x y => D.response.lesserI j (x, y) E)
   spectral : ∀ s, D.fieldSelfEnergy s j E = D.insertion sol s s
-    (fun x y => D.response.field s j x y E)
+    (fun x y => D.response.field s j (x, y) E)
 
 /-- The regulated quantum kinetic equation with the RA impurity integral
 inserted explicitly. Both inverse identities follow from the same axial solution. -/
@@ -148,22 +161,19 @@ theorem kinetic {E : ℝ} {sol : D.SolvesAt E} {j : Fin 2} (h : D.IsResponseAt s
     let y := p * Real.sin θ
     let K := toOp (D.shift .retarded x y E)
     let L := toOp (D.shift .advanced x y E)
-    let R := D.response.green .retarded x y E
-    let A := D.response.green .advanced x y E
-    let J := D.response.current j x y
-    let U := D.insertion sol .retarded .advanced (fun a b => D.response.lesserI j a b E)
-    K * D.response.lesserI j x y E - D.response.lesserI j x y E * L =
+    let R := D.response.green .retarded (x, y) E
+    let A := D.response.green .advanced (x, y) E
+    let J := D.response.current j (x, y)
+    let U := D.insertion sol .retarded .advanced (fun a b => D.response.lesserI j (a, b) E)
+    K * D.response.lesserI j (x, y) E - D.response.lesserI j (x, y) E * L =
       U * A - R * U + (Complex.I / 2) •
         ((K - L) * (A * J * A) + (R * J * R) * (K - L) -
           (J * (A - R) + (A - R) * J)) := by
   intro x y K L R A J U
   have inv (s : SpectralSide) :
-      toOp (D.shift s x y E) * D.response.green s x y E = 1 ∧
-      D.response.green s x y E * toOp (D.shift s x y E) = 1 := by
-    have hd := (Matrix.isUnit_iff_isUnit_det _).mp ((D.equilibrium sol s).1 p hp θ)
-    change IsUnit (D.shift s x y E).det at hd
-    simp only [response, ← map_mul, Matrix.mul_nonsing_inv _ hd,
-      Matrix.nonsing_inv_mul _ hd, map_one, and_self]
+      toOp (D.shift s x y E) * D.response.green s (x, y) E = 1 ∧
+      D.response.green s (x, y) E * toOp (D.shift s x y E) = 1 := by
+    exact D.green_inverse ((D.equilibrium sol s).1 p hp θ)
   have hu : U = D.response.surfaceSelfEnergy j E := h.surface.symm
   rw [hu]
   exact surfaceGreen_kinetic K L R A J (D.response.surfaceSelfEnergy j E)
