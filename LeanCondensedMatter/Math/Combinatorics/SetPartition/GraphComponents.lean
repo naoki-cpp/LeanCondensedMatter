@@ -154,11 +154,6 @@ theorem componentPartition_part_eq_iff_reachable [Fintype V] (G : SimpleGraph V)
   exact (G.componentPartition.mem_part_iff_part_eq_part
     (Finset.mem_univ v) (Finset.mem_univ w)).symm
 
-/-- Reachable vertices determine the same connected-component block. -/
-theorem componentPartition_part_eq_of_reachable [Fintype V] (G : SimpleGraph V) {v w : V}
-    (h : G.Reachable v w) : G.componentPartition.part v = G.componentPartition.part w :=
-  (G.componentPartition_part_eq_iff_reachable v w).2 h
-
 /-- The graph induced on a finite connected-component block is connected. -/
 theorem connected_induce_componentPartition_part [Fintype V] (G : SimpleGraph V) (u : V) :
     (SimpleGraph.induce (↑(G.componentPartition.part u) : Set V) G).Connected := by
@@ -332,7 +327,7 @@ noncomputable def ConnectedComponent.toPart {G : SimpleGraph V} :
     G.ConnectedComponent → G.componentPartition.parts :=
   Quot.lift (fun v => ⟨G.componentPartition.part v,
     G.componentPartition.part_mem.2 (Finset.mem_univ v)⟩)
-    (fun _ _ h => Subtype.ext (G.componentPartition_part_eq_of_reachable h))
+    (fun _ _ h => Subtype.ext ((G.componentPartition_part_eq_iff_reachable _ _).2 h))
 
 open Classical in
 /-- The image of the marked family under the quotient map, indexed by finite blocks. -/

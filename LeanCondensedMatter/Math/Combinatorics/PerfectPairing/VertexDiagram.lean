@@ -127,7 +127,7 @@ private theorem componentLeg_mem_iff (d : VertexDiagram Leg S) {B : Finset α}
     ← d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB]
   rw [d.vertexGraph.componentPartitionOn_part p.1,
     d.vertexGraph.componentPartitionOn_part (d.2.val p).1,
-    d.vertexGraph.componentPartition_part_eq_of_reachable
+    (d.vertexGraph.componentPartition_part_eq_iff_reachable _ _).2
       (d.2.vertexGraph_reachable_partner Sigma.fst p).symm]
 
 /-- Restrict a diagram to a component of its vertex graph, using the invariant
@@ -383,11 +383,7 @@ theorem restrictComponent_isConnected (d : VertexDiagram Leg S) {B : Finset α}
   have hs : {u : ↥S | u.1 ∈ B} = (↑(d.vertexGraph.componentPartition.part ⟨v, hv⟩) : Set ↥S) := by
     rw [← hpart, d.vertexGraph.componentPartitionOn_part ⟨v, hv⟩]
     ext u
-    simp only [Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_map]
-    constructor
-    · rintro ⟨w, hw, he⟩
-      exact (show w = u from Subtype.ext he) ▸ hw
-    · exact fun hu => ⟨u, hu, rfl⟩
+    exact Finset.mem_map' (⟨Subtype.val, Subtype.val_injective⟩ : ↥S ↪ α)
   rw [hs]
   exact d.vertexGraph.connected_induce_componentPartition_part ⟨v, hv⟩
 

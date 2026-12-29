@@ -96,17 +96,16 @@ noncomputable def fiberPartsEquivAlong (q : α → β) (f : ι → α)
     exact ⟨i, hv ▸ (mem_fibers_part q v (f i)).2 hi.symm⟩
   have part (i : ι) : pre ((fibers q).part (f i)) = (fibers (q ∘ f)).part i := by
     ext j
-    simp only [pre, Finset.mem_filter, Finset.mem_univ, true_and, mem_fibers_part,
-      Function.comp_apply]
+    simp [pre, mem_fibers_part]
   refine Equiv.ofBijective (fun B => ⟨pre B.1, ?_⟩) ⟨?_, ?_⟩
   · obtain ⟨i, hi⟩ := hit B
     rw [← ((fibers q).part_eq_iff_mem B.2).2 hi, part]
     exact Finpartition.part_mem _ |>.2 (Finset.mem_univ i)
   · intro B C he
     obtain ⟨i, hi⟩ := hit B
+    refine Subtype.ext ((fibers q).eq_of_mem_parts B.2 C.2 hi ?_)
     have hpre : pre B.1 = pre C.1 := congrArg Subtype.val he
-    have hm : i ∈ pre C.1 := hpre ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩
-    exact Subtype.ext ((fibers q).eq_of_mem_parts B.2 C.2 hi (Finset.mem_filter.mp hm).2)
+    simpa [pre] using (show i ∈ pre C.1 by rw [← hpre]; simp [pre, hi])
   · intro P
     obtain ⟨i, -, hi⟩ := (fibers (q ∘ f)).part_surjOn P.2
     exact ⟨⟨_, (fibers q).part_mem.2 (Finset.mem_univ (f i))⟩, Subtype.ext ((part i).trans hi)⟩
@@ -163,8 +162,7 @@ noncomputable def reindexUnivEquiv
       exact (e i).2
     · intro x hx
       obtain ⟨i, hi⟩ := e.surjective ⟨x, hx⟩
-      have hxi : emb i = x := congrArg Subtype.val hi
-      subst x
+      rw [← show emb i = x from congrArg Subtype.val hi]
       obtain ⟨A, ⟨hA, hiA⟩, hu⟩ := π.existsUnique_mem (Finset.mem_univ i)
       refine ⟨part A, ⟨Finset.mem_map.mpr ⟨A, hA, rfl⟩, Finset.mem_map.mpr ⟨i, hiA, rfl⟩⟩, ?_⟩
       rintro B ⟨hB, hxB⟩
@@ -195,14 +193,14 @@ noncomputable def reindexUnivEquiv
       unfold backward
       rw [mem_fibers_part, σ.mem_part_iff_part_eq_part (hmem j) (hmem i), eq_comm]
     ext y
+    simp only [Finset.mem_map, hb]
     constructor
-    · intro hy
-      obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hy
-      exact (hb j).mp hj
+    · rintro ⟨j, hj, rfl⟩
+      exact hj
     · intro hy
       obtain ⟨j, hj⟩ := e.surjective ⟨y, σ.le (σ.part_mem.mpr (hmem i)) hy⟩
       have hjy : emb j = y := congrArg Subtype.val hj
-      exact Finset.mem_map.mpr ⟨j, (hb j).mpr (hjy.symm ▸ hy), hjy⟩
+      exact ⟨j, hjy.symm ▸ hy, hjy⟩
 
 /-- A bijection of supports transports partitions without an ambient embedding. -/
 noncomputable def reindexSupportEquiv {s : Finset α} {t : Finset β} (e : ↥s ≃ ↥t) :

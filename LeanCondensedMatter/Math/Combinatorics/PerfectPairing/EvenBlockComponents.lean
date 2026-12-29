@@ -60,7 +60,7 @@ private theorem mem_component_iff_partner
     (FiniteIndex.singletonBlockVertex (r := r)) p
   rw [← d.vertexGraph_eq_ordered] at h
   simp only [← d.vertexGraph.componentPartition.part_eq_iff_mem B.2,
-    d.vertexGraph.componentPartition_part_eq_of_reachable h.symm]
+    (d.vertexGraph.componentPartition_part_eq_iff_reachable _ _).2 h.symm]
 
 /-- Every connected component contains an even number of external insertions. -/
 theorem externalSector_card_even :
@@ -69,10 +69,9 @@ theorem externalSector_card_even :
   letI : Fintype (↥(↑B.1 : Set (Fin (2 * E) ⊕ ↥S))) := inferInstanceAs (Fintype ↥B.1)
   have h := d.even_sum_card (↑B.1) (fun p => by
     change p.1 ∈ B.1 ↔ (d.2.val p).1 ∈ B.1
-    rw [← d.vertexGraph.componentPartition.part_eq_iff_mem B.2,
-      ← d.vertexGraph.componentPartition.part_eq_iff_mem B.2]
-    exact (congrArg (· = B.1) (d.vertexGraph.componentPartition_part_eq_of_reachable
-      (d.2.vertexGraph_reachable_partner Sigma.fst p).symm)).to_iff)
+    simp only [← d.vertexGraph.componentPartition.part_eq_iff_mem B.2,
+      (d.vertexGraph.componentPartition_part_eq_iff_reachable _ _).2
+        (d.2.vertexGraph_reachable_partner Sigma.fst p).symm])
   simp only [Fintype.card_fin] at h
   change Even (∑ v : ↥B.1, FiniteIndex.singletonBlockSize (2 * r) v.1) at h
   rw [← Equiv.sum_comp (componentVertexEquiv B.1).symm, Fintype.sum_sum_type] at h
