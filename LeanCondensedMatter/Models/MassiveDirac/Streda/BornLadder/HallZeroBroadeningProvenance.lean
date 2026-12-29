@@ -140,8 +140,11 @@ theorem tendsto_hallMomentumTerms
     apply Tendsto.congr' ?_ (by
       rw [← htargetReal]
       dsimp only [q, measure] at hscaled
-      push_cast at hscaled ⊢
-      simpa only [neg_mul, mul_neg, neg_sq] using hscaled)
+      apply hscaled.mono_right
+      apply le_of_eq
+      apply congrArg nhds
+      push_cast
+      ring)
     filter_upwards [self_mem_nhdsWithin] with disorderStrength hdisorder
     have hdisorderC : (disorderStrength : ℂ) ≠ 0 := by
       exact_mod_cast ne_of_gt hdisorder

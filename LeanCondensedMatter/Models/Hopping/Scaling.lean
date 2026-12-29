@@ -121,7 +121,11 @@ theorem tendsto_log_anomalousHall_div_log_longitudinal
       2 - A.enhancement by ring] at h
   refine h.congr' ?_
   refine (((hp.and hh).and (ht.eventually (eventually_gt_atTop 0))).and hn).mono ?_
-  rintro x ⟨⟨⟨px, hx'⟩, tx⟩, hn'⟩
+  intro x hdata
+  have px := hdata.1.1.1
+  have hx' := hdata.1.1.2
+  have tx := hdata.1.2
+  have hn' := hdata.2
   have lx : 0 < A.longitudinal x := mul_pos px (exp_pos _)
   have pm := Real.rpow_pos_of_pos px A.enhancement
   have lm := Real.rpow_pos_of_pos lx (2 - A.enhancement)

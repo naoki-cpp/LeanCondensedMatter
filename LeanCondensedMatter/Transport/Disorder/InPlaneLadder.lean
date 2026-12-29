@@ -77,7 +77,9 @@ theorem tendsto_inPlaneLadderSolvedVector_y_div
     Tendsto (fun q => inPlaneLadderSolvedVector (rung q) 1 / scale q) l (nhds (b / D)) := by
   refine (hy.div hdet hD).congr' ?_
   refine ((hdet.eventually_ne hD).and hscale).mono ?_
-  rintro q ⟨hd, hq⟩
+  intro q hdata
+  have hd := hdata.1
+  have _hq := hdata.2
   dsimp only
   rw [inPlaneLadderSolvedVector_apply_y _ hd, div_right_comm]
   rfl

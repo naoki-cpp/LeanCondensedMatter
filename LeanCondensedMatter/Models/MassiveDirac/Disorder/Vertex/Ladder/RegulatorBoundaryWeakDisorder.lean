@@ -286,12 +286,12 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
     change ∀ᶠ q : ℝ × ℝ in l.curry l, R q 1 / (q.1 : ℂ) ∈ s
     rw [eventually_curry_iff]
     have hpos : ∀ᶠ W in l, 0 < W := self_mem_nhdsWithin
-    refine ((hpos.and (hren.eventually (Iio_mem_nhds zero_lt_one))).and
-      (hb.eventually (hs.mem_nhds hs0))).mono ?_
+    refine (hb.eventually (hs.mem_nhds hs0)).mp ?_
+    refine (hpos.and (hren.eventually (Iio_mem_nhds zero_lt_one))).mono ?_
     intro W hdata
-    have hW := hdata.1.1
-    have hrenW := hdata.1.2
-    have hbW := hdata.2
+    have hW := hdata.1
+    have hrenW := hdata.2
+    intro hbW
     let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, ℏ, P, hP, hv, hh, hW, hmetal, hcut⟩
     have h := tendsto_pi_nhds.mp
       (tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one

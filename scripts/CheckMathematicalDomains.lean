@@ -761,7 +761,7 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         -- Keep every argument not already visited as part of a conditional.
         let rest := e.getAppArgs.filter fun a => !args.contains a
         return some (if rhs.isAppOfArity `ite 5 then rest ++ #[lhs, rhs] else rest.push lhs)
-  if #[`continuous_finsetSum, `Finset.prod_coe_sort].contains op then
+  if #[`Finset.sum_add_distrib, `Finset.prod_pow_eq_pow_sum, `continuous_finsetSum, `Finset.prod_coe_sort].contains op then
     let a := e.getAppArgs
     for s in a do
       if s.isAppOf `Finset.range || s.isAppOf `Finpartition.parts then
@@ -906,7 +906,21 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
           if a[i]! == lhs.appFn!.appArg! then
             a := a.set! i (← underFilter a[i]! lhs.appArg!)
         return some a
-  if #[`HasDerivAt.congr_of_eventuallyEq, `Filter.Eventually.and, `Filter.Eventually.mono].contains op then
+  -- Both predicates of monotonicity and modus ponens are evaluated
+  -- on the source filter. The implication proof keeps its own binders.
+  if #[`Filter.Eventually.mono, `Filter.Eventually.mp, `Filter.Eventually.and].contains op then
+    let mut a := e.getAppArgs
+    for h in e.getAppArgs do
+      let t ← inferType h
+      unless t.isAppOfArity `Filter.Eventually 3 do continue
+      let predTy ← inferType t.appFn!.appArg!
+      for i in [:a.size] do
+        let x := a[i]!
+        unless (x.find? needsBound).isSome do continue
+        if ← withReducibleAndInstances <| isDefEq (← inferType x) predTy then
+          a := a.set! i (← underFilter x t.appArg!)
+      return some a
+  if op == `HasDerivAt.congr_of_eventuallyEq then
     let mut a := e.getAppArgs
     for h in e.getAppArgs.push e do
       let t ← inferType h
@@ -950,7 +964,7 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         mkLambdaFVars #[i] (mkApp a[3]! arg).headBeta
       return some (a.set! 3 composed)
   -- In a limit combinator, pair each function with its own Tendsto premise.
-  unless #[`Filter.Tendsto.mono_right, `tendsto_nhds, `tendsto_nhds_of_tendsto_nhdsWithin, `squeeze_zero', `Filter.Tendsto.smul, `Filter.Tendsto.eventually,
+  unless #[`Filter.Tendsto.ofReal, `Filter.Tendsto.mono_right, `tendsto_nhds, `tendsto_nhds_of_tendsto_nhdsWithin, `squeeze_zero', `Filter.Tendsto.smul, `Filter.Tendsto.eventually,
       `Filter.Tendsto.eventually_ne, `Filter.Tendsto.comp, `Filter.Tendsto.const_mul, `Filter.Tendsto.mul,
       `Filter.Tendsto.add, `Filter.Tendsto.sub_const, `Filter.Tendsto.const_sub, `Filter.Tendsto.sub, `Filter.Tendsto.neg, `Filter.Tendsto.div,
       `Filter.Tendsto.div_const, `Filter.Tendsto.norm, `Filter.Tendsto.mul_const, `Filter.Tendsto.neg_mul_atTop, `Filter.Tendsto.isBoundedUnder_le].contains op do return none

@@ -123,11 +123,16 @@ theorem tendsto_sqrt_mul_radialSingleResolvent_of_bounded_shell
   have hu0 : Tendsto (fun q => t q * C + t q * (Real.pi / (2 * v ^ 2)) +
       (t q) ^ 2 * (P ^ 2 / 2)) l (nhds 0) := by simpa using hu
   apply squeeze_zero' _ _ hu0
-  · filter_upwards [hz] with q hzq
+  · refine hz.mono ?_
+    intro q hzq
     exact mul_nonneg (Real.sqrt_nonneg _) (intervalIntegral.integral_nonneg hP fun p hp =>
       div_nonneg hp.1 (norm_nonneg _))
-  · refine ((hw0.2.and hz).and hC).mono ?_
-    rintro q ⟨⟨hq, hzq⟩, hCq⟩
+  · refine hC.mp ?_
+    refine (hw0.2.and hz).mono ?_
+    intro q hdata
+    have hq := hdata.1
+    have hzq := hdata.2
+    intro hCq
     have hwq : 0 < w q := hq
     have htq : 0 < t q := by dsimp [t]; positivity
     have ht2 : (t q) ^ 2 = √(√(w q)) := Real.sq_sqrt (Real.sqrt_nonneg _)

@@ -160,11 +160,12 @@ theorem tendstoUniformlyOn_integral_radial_subtracted {ι U : Type*} {l : Filter
       (((ht.sub_const I).norm.const_mul L).add (hsmall.const_mul (C * K)))
   rw [Metric.tendstoUniformlyOn_iff]
   intro ε hε
-  refine ((hd.and hC).and (he.eventually (Iio_mem_nhds hε))).mono ?_
+  refine (he.eventually (Iio_mem_nhds hε)).mp ?_
+  refine (hd.and hC).mono ?_
   intro q hdata
-  have hq := hdata.1.1
-  have hc := hdata.1.2
-  have hεq := hdata.2
+  have hq := hdata.1
+  have hc := hdata.2
+  intro hεq
   intro u hu
   rw [dist_comm, dist_eq_norm]
   have hx := integral_radial_subtracted_eq v P a (z q) (f₀ u) (H u) (hH u hu) hq

@@ -1124,11 +1124,12 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
   simp only [mul_zero] at hb0
   rw [Metric.tendstoUniformly_iff]
   intro ε hε
-  refine ((hpos.and hne).and (hb0.eventually (Iio_mem_nhds hε))).mono ?_
+  refine (hb0.eventually (Iio_mem_nhds hε)).mp ?_
+  refine (hpos.and hne).mono ?_
   intro q hdata
-  have hq := hdata.1.1
-  have hn := hdata.1.2
-  have heps := hdata.2
+  have hq := hdata.1
+  have hn := hdata.2
+  intro heps
   intro r
   rw [dist_comm, dist_zero_right, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
   have hd : Continuous (D q) := by unfold D; fun_prop
