@@ -316,7 +316,9 @@ private theorem selectedMoment_mul_partition
       inferInstanceAs (IsEmpty (Fin 0))
     let x := Finset.restrictEvenOrder labels ∅ heven
     let u := Finset.restrictEvenOrder times ∅ heven
-    rw [vacuumFreeSourceDysonSeries_no_slots (rfl : (∅ : Finset (Fin (2 * E))).halfCard heven = 0)
+    have hzero : (∅ : Finset (Fin (2 * E))).halfCard heven = 0 := by
+      rw [Finset.halfCard, Nat.divExact_eq_div, Finset.card_empty, Nat.zero_div]
+    rw [vacuumFreeSourceDysonSeries_no_slots hzero
       (fun k => ε k - μ) β hβ g x u]
     have hf : Common.insertionChemicalPotentialFactor μ x u = 1 := by
       unfold Common.insertionChemicalPotentialFactor
