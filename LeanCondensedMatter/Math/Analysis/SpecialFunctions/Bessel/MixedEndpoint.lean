@@ -33,10 +33,13 @@ private theorem integral_away {f : ℝ → ℂ} (hf : Continuous f)
         HasDerivAt (fun t => -(Real.log (s * (1 - t ^ 2)) : ℂ) / 2) (radialResolventWeight x) x := by
       rw [Set.uIcc_of_le hab] at hx
       have hs' : s ≠ 0 := left_ne_zero_of_mul (hs x hx).ne'
+      have hx' := hn x hx
+      have hc : 1 - (x : ℂ) ^ 2 ≠ 0 := by exact_mod_cast hx'
+      have _hp := (hs x hx).ne'
       have harg := (((hasDerivAt_id' x).pow 2).const_sub 1).const_mul s
       apply (((harg.log (hs x hx).ne').ofReal_comp).neg.div_const
         (2 : ℂ)).congr_deriv
-      simp only [radialResolventWeight, Pi.pow_apply, mul_div_mul_left _ _ hs']
+      simp only [radialResolventWeight_eq hc, Pi.pow_apply, mul_div_mul_left _ _ hs']
       push_cast
       ring
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt ht hi]
@@ -51,7 +54,8 @@ private theorem integral_away {f : ℝ → ℂ} (hf : Continuous f)
       exact hn x hx (by simp [he'])
     rw [shellRemainder_eq _ (ha.trans hx.1) hv]
     change _ = radialResolventWeight x * f x - radialResolventWeight x * f 1
-    unfold radialResolventWeight
+    have hc : 1 - (x : ℂ) ^ 2 ≠ 0 := by exact_mod_cast hn x hx
+    rw [radialResolventWeight_eq hc]
     ring
   rw [hr, intervalIntegral.integral_sub (f := fun x => radialResolventWeight x * f x)
     ((hw.mul hf.continuousOn).intervalIntegrable_of_Icc hab) (hi.mul_const _),
@@ -96,6 +100,12 @@ private theorem norm_center {f : ℝ → ℂ} {K u : ℝ} (hK : 0 < K)
     (hb : ∀ x : ℝ, 1 / 2 ≤ x → x ≤ 2 → ‖f x‖ ≤ K)
     (hu : 0 < u) (hu' : u ≤ 1 / 2) (hd : ‖f (1 + u) - f (1 - u)‖ ≤ K * u) :
     ‖shellRemainder f (1-u) + shellRemainder f (1+u)‖ ≤ 3 * K := by
+  have hminus : 0 < 2 - u := by linarith
+  have hplus : 0 < 2 + u := by positivity
+  have _hl : 1 - ((1-u : ℝ) : ℂ)^2 ≠ 0 := by
+    exact_mod_cast (show 1 - (1-u)^2 ≠ 0 by nlinarith)
+  have _hr : 1 - ((1+u : ℝ) : ℂ)^2 ≠ 0 := by
+    exact_mod_cast (show 1 - (1+u)^2 ≠ 0 by nlinarith)
   have he : shellRemainder f (1-u) + shellRemainder f (1+u) =
       -(f (1+u) - f (1-u)) / (2 * (u : ℂ)) -
         (f (1-u) - f 1) / (2 * ((2-u : ℝ) : ℂ)) -
@@ -162,7 +172,7 @@ private theorem tendsto_boundary :
     Tendsto (fun q : ℝ × ℝ => besselPair q.1 1 * radialPV q.2 (besselPair q.1))
       (atTop.curry atTop) (𝓝 0) := by
   obtain ⟨K, hK, h⟩ := exists_besselPair_bound
-  let B (δ : ℝ) := K * (3 * K * δ + |Real.log ((2 - δ) / (2 + δ))| / 2 * K)
+  let B (δ : ℝ) := K * (3 * K * δ + |Real.log (2 - δ) - Real.log (2 + δ)| / 2 * K)
   have hB : Tendsto B (𝓝[>] 0) (𝓝 0) := by
     have hc : ContinuousAt B 0 := by
       unfold B
@@ -176,6 +186,8 @@ private theorem tendsto_boundary :
     ((show ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t from self_mem_nhdsWithin).and (show ∀ᶠ t in 𝓝[>] (0 : ℝ), t ≤ 1 / 2 from
       (eventually_le_nhds (by norm_num : (0 : ℝ) < 1 / 2)).filter_mono nhdsWithin_le_nhds))).exists
   change 0 < δ at hd
+  have hmδ : 0 < 2 - δ := by linarith
+  have hpδ : 0 < 2 + δ := by positivity
   let C := 10 * (1 / δ) + 2
   have he : Tendsto (fun s => K * (2 * (besselPairCoefficientNorm s * C)) + B δ) atTop (𝓝 (B δ)) := by
     simpa using ((((tendsto_besselPairCoefficientNorm.mul_const C).const_mul 2).const_mul K).add_const (B δ))
@@ -201,6 +213,7 @@ private theorem tendsto_boundary :
     ((norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add hl hr)) hm))
     hlog)) (norm_nonneg _) hK.le).trans ?_
   unfold B C
+  rw [Real.log_div hmδ.ne' hpδ.ne']
   apply le_of_eq
   ring
 
