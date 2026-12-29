@@ -3,6 +3,7 @@ import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Circular
 import LeanCondensedMatter.Transport.Disorder.TMatrix
 import LeanCondensedMatter.Transport.Core.ConductivityScaling
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
+import LeanCondensedMatter.Transport.Keldysh.Disk
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Tactic.LinearCombination
@@ -28,6 +29,7 @@ noncomputable section
 open MeasureTheory
 
 open QuantumTheory.Transport Filter
+open QuantumTheory.Transport.Keldysh.LinearField (sigmaI sigmaII)
 open Complex (I)
 open scoped Topology
 

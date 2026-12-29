@@ -509,6 +509,18 @@ both clean kernels with the Bastin integral for a strict Fermi step on
 `[a,b]` plus the surface primitive at `a`. It assumes a self-adjoint Hamiltonian,
 positive broadening and `a ≤ μ ≤ b`. No measure on momentum space is required.
 
+[Transport.Keldysh.Disk](../../LeanCondensedMatter/Transport/Keldysh/Disk.lean)
+integrates these kernels over a two-dimensional momentum disk for arbitrary
+current directions and a finite-dimensional state space. `diskConductivity`
+applies the trace normalization and one physical momentum measure.
+`LinearField.sigmaI_add_sigmaII_clean` uses
+[`MeasureTheory.diskIntegral_add`](../../LeanCondensedMatter/Math/Analysis/PolarDisk.lean)
+under separate angular and radial integrability hypotheses.
+
+The [pure-cone comparison](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Conductivity.lean)
+identifies I with the Born–Dyson surface tensor for the supplied dressed vertex.
+II retains the derivatives of the energy-dependent propagators.
+
 ### Onoda slice
 
 `OnodaField.response` supplies charge-weighted coefficients on the momentum plane.
@@ -537,13 +549,6 @@ from the skew-adjoint source and the factor i in the measured trace.
 Thus a single complex ladder correction determines both sheet coordinates.
 The zero-width boundary, real dilute residues and separate bare and occupied
 trace limits still require estimates for the chosen band and disorder family.
-
-`Keldysh.Conductivity` uses the canonical trace normalization and one polar
-momentum measure. It integrates the pointwise identity using
-[`MeasureTheory.diskIntegral_add`](../../LeanCondensedMatter/Math/Analysis/PolarDisk.lean)
-under separate angular and radial integrability hypotheses. The clean comparison
-does not assume the derivative of an energy-dependent Dyson resolvent is
-minus its square.
 
 ## Concrete models
 

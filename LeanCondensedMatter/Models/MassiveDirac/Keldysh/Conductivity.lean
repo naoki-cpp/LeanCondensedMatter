@@ -1,26 +1,19 @@
-import LeanCondensedMatter.Math.Analysis.PolarDisk
-import LeanCondensedMatter.Transport.Keldysh
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadder
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent
 import LeanCondensedMatter.Models.MassiveDirac.Model.Operator
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge
-import LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature
-import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import LeanCondensedMatter.Transport.Keldysh
+import LeanCondensedMatter.Transport.Keldysh.Disk
 import LeanCondensedMatter.Transport.Resolvent.Basic
-import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
 import LeanCondensedMatter.Transport.Streda.TraceKernel
-import LeanCondensedMatter.Transport.Streda.TraceRepresentation
 
 set_option linter.style.header false
 
 /-!
-# Finite-width Keldysh conductivity at zero temperature
+# Born–Dyson comparison for the massive Dirac cone
 
-[Onoda, Sugimoto and Nagaosa, Eqs. (16)–(17)](https://arxiv.org/pdf/cond-mat/0605580#page=3).
-Use the strict Fermi step on a finite energy window. Evaluate I at μ and
-integrate II from the lower cutoff to μ before the momentum integral.
-The measured current is field independent. Any explicit variation of that
-observable would contribute a separate contact term.
+The dressed surface tensor supplies I. The occupied response II retains
+both field self-energies and the derivatives of the supplied propagators.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac.Keldysh
@@ -28,28 +21,11 @@ namespace QuantumTheory.Models.MassiveDirac.Keldysh
 noncomputable section
 
 open QuantumTheory.Transport.Keldysh
-open QuantumTheory.Transport MeasureTheory
+open QuantumTheory.Transport
+open QuantumTheory.Transport.Keldysh.LinearField
 open Complex (I)
 
-local notation "Op" => (DiracHilbert →L[ℂ] DiracHilbert)
-
-/-- Polar disk integration of a charge-weighted trace with ℏ/(2π) and
-one physical momentum measure. -/
-def diskConductivity (hbar P : ℝ) (f : ℝ → ℝ → ℂ) : ℂ :=
-  (bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℂ) *
-    diskIntegral P f
-
-open QuantumTheory.Transport.Keldysh.LinearField
-
 variable (D : LinearField DiracHilbert (ℝ × ℝ) (Fin 2))
-
-/-- Ordered surface conductivity at the Fermi energy. -/
-def sigmaI (i j : Fin 2) (μ hbar P : ℝ) : ℂ :=
-  diskConductivity hbar P (fun x y => D.surfaceKernel i j μ (x, y))
-
-/-- Ordered sea conductivity, retaining the lower energy cutoff. -/
-def sigmaII (i j : Fin 2) (a μ hbar P : ℝ) : ℂ :=
-  diskConductivity hbar P (fun x y => D.seaKernel i j a μ (x, y))
 
 /-- At arbitrary Born strength W the solved RA vertex Γ fixes U = −i(Γ − J).
 The existing finite-width tensor supplies I. The additional spectral traces
@@ -71,8 +47,9 @@ theorem sigmaI_add_sigmaII_bornDyson (i j : Fin 2) (e v m a μ η W hbar P : ℝ
             (deriv (G s) E) (currentOperator j e v) (D.fieldSelfEnergy s j E)
           ∫ E in a..μ, sided .retarded E - sided .advanced E) := by
   refine congrArg₂ (fun x y : ℂ => x + y) ?_ ?_
-  · change diskConductivity hbar P (fun x y => D.surfaceKernel i j μ (x, y)) = diskConductivity hbar P (fun x y =>
-      FiniteCutoffBornDyson.surfaceTrace i j e v m x y μ η W hbar P)
+  · change diskConductivity hbar P (fun x y => D.surfaceKernel i j μ (x, y)) =
+      diskConductivity hbar P (fun x y =>
+        FiniteCutoffBornDyson.surfaceTrace i j e v m x y μ η W hbar P)
     apply congrArg (diskConductivity hbar P)
     funext x y
     rw [surfaceKernel, lesserI, hU, hJ, hJ, hG, hG, trace_surfaceGreen_dressed,
@@ -81,24 +58,6 @@ theorem sigmaI_add_sigmaII_bornDyson (i j : Fin 2) (e v m a μ η W hbar P : ℝ
     apply congrArg (diskConductivity hbar P)
     funext x y
     simp only [seaKernel, lesserII, trace_seaGreen, hG, hJ]
-
-variable (H : ℝ × ℝ → Op) (J : Fin 2 → ℝ × ℝ → Op) (η : ℝ)
-
-/-- Full finite-regulator comparison for the strict step. Bastin integrates
-from a to b, so the lower endpoint must be restored to recover I + II. -/
-theorem sigmaI_add_sigmaII_clean (i j : Fin 2) (a b μ hbar P : ℝ)
-    (hH : ∀ p, IsSelfAdjoint (H p)) (hη : 0 < η) (hμ : μ ∈ Set.Icc a b)
-    (hI : DiskIntegrable P (fun x y => (clean H J η).surfaceKernel i j μ (x, y)))
-    (hII : DiskIntegrable P (fun x y => (clean H J η).seaKernel i j a μ (x, y))) :
-    sigmaI (clean H J η) i j μ hbar P + sigmaII (clean H J η) i j a μ hbar P =
-      diskConductivity hbar P (fun x y =>
-        regularizedTracedBastinEnergyIntegral (H (x, y)) (J i (x, y)) (J j (x, y)) η a b
-          (fun E => (zeroTemperatureOccupation μ E : ℂ)) +
-        regularizedStredaSurfacePrimitiveTrace (H (x, y)) (J i (x, y)) (J j (x, y)) a η) := by
-  unfold sigmaI sigmaII diskConductivity
-  rw [← mul_add, ← diskIntegral_add hI hII]
-  exact congrArg (diskConductivity hbar P) (funext fun x => funext fun y =>
-    surfaceKernel_add_seaKernel_clean H J η i j a b μ (x, y) (hH (x, y)) hη hμ)
 
 /-- In the zero-disorder specialization the existing finite-broadening
 Born–Dyson tensor supplies precisely the surface part of the sum. -/
