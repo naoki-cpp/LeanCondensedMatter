@@ -173,24 +173,29 @@ non-crossing Hall response as \(W \to 0^+\). Crossed terms, a joint limit and
 a full scaling law remain outside this result.
 
 [Onoda, Sugimoto and Nagaosa](https://arxiv.org/pdf/cond-mat/0605580)
-consider a slice at fixed \(p_z\). The comparison requires the following steps:
+consider a slice at fixed \(p_z\). To realize
+[Eq. (2), Fig. 1](https://arxiv.org/pdf/cond-mat/0605580#page=2), use
+[RashbaExchange.HamiltonianParameters](../../LeanCondensedMatter/Models/RashbaExchange/Model.lean)
+with \(m_\mathrm{eff}=m>0\), \(\alpha_R=-v\) and \(\Delta=-\Delta_0\) for
+\(\Delta_0>0\).
 
-1. **Dispersion.** The [clean slice](../../LeanCondensedMatter/Models/MassiveDirac/Model/Onoda.lean)
-   in [Eq. (2), Fig. 1](https://arxiv.org/pdf/cond-mat/0605580#page=2) has mass parameter
-   \(-\Delta_0\) and Pauli coefficients rotated by \(+\pi/2\). The scalar term
-   \(p^2/(2m_\mathrm{eff})\) shifts the band energies but not the projectors or
-   interband curvature. At finite positive mass the two Hamiltonians coincide
-   only at the crossing momentum. The pure cone is recovered at every fixed
-   momentum as the effective mass tends to infinity at fixed velocity and gap,
-   not by setting the mass to zero. For occupation one must use the local
-   threshold \(\mu-p^2/(2m_\mathrm{eff})\) in the rotated pure cone.
-   This pointwise limit does not transfer a momentum integral or scaling law.
+1. **Dispersion.** The [comparison with the pure cone](../../LeanCondensedMatter/Models/Comparison/RashbaDirac.lean)
+   uses Dirac velocity \(v\), mass parameter \(-\Delta_0\) and a rotation by
+   \(+\pi/2\) sending \((p_x,p_y)\) to \((-p_y,p_x)\). The scalar term
+   \(p^2/(2m)\) shifts the band energies while preserving the projectors and
+   interband curvature. The cone's occupation threshold becomes
+   \(\mu-p^2/(2m)\). At finite positive mass the two Hamiltonians coincide
+   only at the crossing momentum. Taking \(m\to+\infty\) at fixed momentum,
+   velocity and gap recovers the pure cone pointwise. Transferring a momentum
+   integral or scaling law requires additional estimates.
    In the [shared dispersion](../../LeanCondensedMatter/Models/RashbaExchange/Model/Dispersion.lean),
    the Fermi contour is quadratic in \(p^2\) with a branch sign condition. Writing \(L=m_\mathrm{eff} v^2\), the exact lower continuum
    edge is \(-\Delta_0\) for \(L\le\Delta_0\) and
-   \(-(L^2+\Delta_0^2)/(2L)\) otherwise. The upper edge is \(\Delta_0\);
-   \(E_\mathrm{res}\) is the difference. The paper labels the upper branch
-   \(\varepsilon_-\), opposite to the sign of its Pauli contribution.
+   \(-(L^2+\Delta_0^2)/(2L)\) otherwise. The [resonance energy](../../LeanCondensedMatter/Models/RashbaExchange/Model/Resonance.lean)
+   \(E_\mathrm{res}\) measures the upper band minimum \(\Delta_0\) from that
+   lower edge. The paper labels the upper branch \(\varepsilon_-\) and the
+   lower branch \(\varepsilon_+\). Lean's `TwoBand.bandSign` gives the sign
+   of the Pauli contribution, so these labels have the opposite signs.
    When applying a local cutoff, check that it includes the relevant Fermi radii.
 2. **Impurities.** For an axial trial self-energy \(Σ=s_0 I+s_z σ_z\), the
    [finite-disk Dyson loop](../../LeanCondensedMatter/Models/RashbaExchange/TMatrix.lean)
@@ -215,7 +220,7 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
 3. **Keldysh response.** For a local self-energy the
    [lesser coefficients](../../LeanCondensedMatter/Transport/Keldysh.lean)
    give \(δG^< = f'G_I+f(δG^A-δG^R)\). The
-   [field equations](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/TMatrix.lean)
+   [field equations](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/TMatrix.lean)
    use a supplied retarded solution and the ordered RA and same-side impurity
    insertions of [Eqs. (14)–(15)](https://arxiv.org/pdf/cond-mat/0605580#page=2).
    The kinetic equation retains the regulator in the inverse-propagator jump.
@@ -227,7 +232,7 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    supplies only I.
    The same-side field equations and control of the occupied response remain open.
 4. **Surface vertex.** For a retarded axial solution at positive density, disk
-   [rotation symmetry](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Circular.lean)
+   [rotation symmetry](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Circular.lean)
    determines both directions from one complex source amplitude \(b\)
    and one RA integral \(k\). Under a quarter turn the upper source gains
    a factor \(-i\) and the measured upper trace gains \(i\).
@@ -235,16 +240,16 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    their upper partners. Their product is the conjugate of the upper
    contraction. The lower propagation integral is \(\bar k\).
    Write \(w=T^R_\uparrow\overline{T^R_\downarrow}\). Each
-   [vertex component](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Vertex.lean)
+   [vertex component](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Vertex.lean)
    is \(wb/(1-wk)\) or its lower-channel counterpart with the conjugate
    weight. For the retarded local loop \(G\), each diagonal amplitude equals
    \(u/(1-uG_{ii})\) at the same strength \(u\). Both the source \(b\) and propagation integral \(k\) include \(n\).
    At regular denominators, exchanging just the T matrices changes the upper
    component by \((w-\bar w)b/[(1-wk)(1-\bar w k)]\). The exchange-odd
    surface response is half the resulting conductivity difference.
-   The [weight difference](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Skew.lean)
+   The [weight difference](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Skew.lean)
    probes the relative scattering phase. It vanishes at scalar Born order.
-5. **Regimes.** The [dilution criterion](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Dilution.lean)
+5. **Regimes.** The [dilution criterion](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Dilution.lean)
    uses one set of moments for both sheet coordinates. At finite width
    the upper longitudinal contraction \(c\) fixes the Hall contraction
    \(-ic\). With \(z=wc/(1-wk)\), the vertex corrections to the scaled

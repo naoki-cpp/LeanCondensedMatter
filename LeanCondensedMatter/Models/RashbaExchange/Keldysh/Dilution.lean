@@ -1,18 +1,20 @@
 import LeanCondensedMatter.Math.Analysis.PolarDisk
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Circular
-import LeanCondensedMatter.Transport.Disorder.TMatrix
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
+import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Circular
 import LeanCondensedMatter.Transport.Core.ConductivityScaling
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
+import LeanCondensedMatter.Transport.Disorder.TMatrix
 import LeanCondensedMatter.Transport.Keldysh.Disk
 import Mathlib.Analysis.Complex.Basic
-import Mathlib.Topology.Algebra.Order.Field
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import Mathlib.Topology.Algebra.Order.Field
 
 set_option linter.style.header false
 
 /-!
-# Dilution criterion for the quadratic slice
+# Dilution criterion for the Rashba-exchange model
 
 [Onoda, Sugimoto and Nagaosa, Fig. 4](https://arxiv.org/pdf/cond-mat/0605580#page=4).
 Keep the strength, band, charge and cutoff fixed. First take the boundary
@@ -22,10 +24,11 @@ bare surface and occupied traces require separate estimates in each
 coordinate.
 -/
 
-namespace QuantumTheory.Models.MassiveDirac.Keldysh.OnodaField
+namespace QuantumTheory.Models.RashbaExchange.Keldysh.FieldResponse
 
 noncomputable section
 
+open InternalSpace (PauliMatrix pauliZ)
 open MeasureTheory
 
 open QuantumTheory.Transport Filter
@@ -35,7 +38,7 @@ open scoped Topology
 
 private theorem diagonal_amplitude {n u g z : ℂ} (hn : n ≠ 0)
     (h : z = n * u + u * (g * z)) :
-    1 - u * g ≠ 0 ∧ z / n = u / (1 - u * g) := by
+    ∃ _ : 1 - u * g ≠ 0, z / n = u / (1 - u * g) := by
   have he : z * (1 - u * g) = n * u := by linear_combination h
   have hd : 1 - u * g ≠ 0 := by
     intro hd
@@ -46,36 +49,36 @@ private theorem diagonal_amplitude {n u g z : ℂ} (hn : n ≠ 0)
 
 /-- The two pole factors and their exact dependence on the impurity strength.
 The loop itself is evaluated on the self-consistent branch. -/
-theorem weight_eq (D : OnodaField) {E : ℝ} (sol : D.SolvesAt E) (hn : 0 < D.density) :
+theorem weight_eq (D : FieldResponse) {E : ℝ} (sol : D.SolvesAt E) (hn : 0 < D.density) :
     let G := D.loop .retarded E
     let u := (D.strength : ℂ)
-    1 - u * G 0 0 ≠ 0 ∧ 1 - u * G 1 1 ≠ 0 ∧
+    ∃ _ : 1 - u * G 0 0 ≠ 0, ∃ _ : 1 - u * G 1 1 ≠ 0,
       D.weight E = (u / (1 - u * G 0 0)) * star (u / (1 - u * G 1 1)) := by
   intro G u
   obtain ⟨h, hs⟩ := (D.equilibrium sol .retarded).2
   let S := D.selfEnergy .retarded E
   let T := scalarImpurityTMatrix u G h
   have he : S = (D.density : ℂ) • T := hs
-  have hf : S = (D.density : ℂ) • (u • (1 : Matrix2)) + u • (G * S) := by
+  have hf : S = (D.density : ℂ) • (u • (1 : PauliMatrix)) + u • (G * S) := by
     calc
-      S = (D.density : ℂ) • (u • (1 : Matrix2) + u • (G * T)) :=
-        he.trans (congrArg (fun M : Matrix2 => (D.density : ℂ) • M)
+      S = (D.density : ℂ) • (u • (1 : PauliMatrix) + u • (G * T)) :=
+        he.trans (congrArg (fun M : PauliMatrix => (D.density : ℂ) • M)
           (scalarImpurityTMatrix_fixedPoint u G h))
       _ = _ := by
         rw [he, smul_add, mul_smul_comm, smul_comm (D.density : ℂ) u (G * T)]
-  have hs' : S = D.scalar E • (1 : Matrix2) + D.axial E • InternalSpace.pauliZ := rfl
+  have hs' : S = D.scalar E • (1 : PauliMatrix) + D.axial E • pauliZ := rfl
   have h0 : D.scalar E + D.axial E = D.density * u +
       u * (G 0 0 * (D.scalar E + D.axial E)) := by
-    simpa [hs', Matrix.mul_apply, Fin.sum_univ_two, InternalSpace.pauliZ] using
-      congrArg (fun M : Matrix2 => M 0 0) hf
+    simpa [hs', Matrix.mul_apply, Fin.sum_univ_two, pauliZ] using
+      congrArg (fun M : PauliMatrix => M 0 0) hf
   have h1 : D.scalar E - D.axial E = D.density * u +
       u * (G 1 1 * (D.scalar E - D.axial E)) := by
-    simpa [hs', Matrix.mul_apply, Fin.sum_univ_two, InternalSpace.pauliZ, sub_eq_add_neg] using
-      congrArg (fun M : Matrix2 => M 1 1) hf
+    simpa [hs', Matrix.mul_apply, Fin.sum_univ_two, pauliZ, sub_eq_add_neg] using
+      congrArg (fun M : PauliMatrix => M 1 1) hf
   have hne := Complex.ofReal_ne_zero.mpr hn.ne'
   obtain ⟨hd, hplus⟩ := diagonal_amplitude hne h0
   obtain ⟨hd', hminus⟩ := diagonal_amplitude hne h1
-  exact ⟨hd, hd', by rw [weight, hplus, hminus]⟩
+  exact ⟨hd, hd', by rw [weight, ite_eq_left hn.ne', hplus, hminus]⟩
 
 /-- Independent moments for both sheet coordinates. Only the trace
 integrals carry the sheet normalization and the extra factor of density. -/
@@ -98,7 +101,7 @@ def Moments.total (m : Moments) (r : Fin 2) : ℂ :=
   let t := if r = 0 then z else -I * z
   m.bare r + t + star t + m.sea r
 
-variable (D : OnodaField)
+variable (D : FieldResponse)
 
 /-- Density times the longitudinal (r = 0) or antisymmetric Hall (r = 1)
 projection in units of e²/h. -/
@@ -166,10 +169,6 @@ theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) (hq : D.charge ≠ 0)
       have hhalf := congrArg star (div_mul_cancel₀ (F 0 1 - F 1 0) h₂)
       rw [star_mul, show star (2 : ℂ) = 2 by simp, mul_comm, star_sub] at hhalf
       rw [(div_eq_iff h₂).mpr hhalf.symm, hr]
-
-private theorem dressed_mul {w k : ℂ} (b : ℂ) (hk : 1 - w * k ≠ 0) :
-    dressed w b k * (1 - w * k) = w * b :=
-  div_mul_cancel₀ _ hk
 
 private theorem dressed_scale {w k : ℂ} (b : ℂ) (hk : 1 - w * k ≠ 0) :
     dressed w b k = dressed w 1 k * b := by
@@ -240,8 +239,13 @@ theorem Limits.tendsto_total {α : Type*} {m : α → Moments} {F : Filter α} {
     (h : Limits m F p) (hk : 1 - p.w * p.k ≠ 0) (r : Fin 2) :
     Tendsto (fun x => (m x).total r) F (𝓝 (p.total r)) := by
   have hz : Tendsto (fun x => dressed (m x).w (m x).upper (m x).k) F
-      (𝓝 (dressed p.w p.upper p.k)) :=
-    (h.weight.mul h.trace).div (tendsto_const_nhds.sub (h.weight.mul h.pair)) hk
+      (𝓝 (dressed p.w p.upper p.k)) := by
+    have hd : Tendsto (fun x => 1 - (m x).w * (m x).k) F (𝓝 (1 - p.w * p.k)) :=
+      tendsto_const_nhds.sub (h.weight.mul h.pair)
+    rw [dressed_of_ne_zero _ hk]
+    refine ((h.weight.mul h.trace).div hd hk).congr' ?_
+    filter_upwards [hd.eventually_ne hk] with x hx
+    exact (dressed_of_ne_zero (m x).upper hx).symm
   by_cases hr : r = 0
   · simp only [total, hr, ite_true]
     exact (((h.source 0).add hz).add hz.star).add (h.occupied 0)
@@ -306,4 +310,4 @@ theorem tendsto_dilution {M : ℝ → ℝ → Moments} {p : ℝ → Moments}
 end Moments
 
 end
-end QuantumTheory.Models.MassiveDirac.Keldysh.OnodaField
+end QuantumTheory.Models.RashbaExchange.Keldysh.FieldResponse
