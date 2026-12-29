@@ -107,6 +107,15 @@ theorem trace_surfaceGreen (X R A J U : Op) :
   simp only [Complex.I_sq]
   ring
 
+/-- For U = −i(Γ − J), only the retarded–advanced pair carries the dressed
+vertex Γ. No equation for Γ or relation between R and A is required. -/
+theorem trace_surfaceGreen_dressed (X R A J Γ : Op) :
+    I * finiteDimensionalOperatorTrace (X * surfaceGreen R A J (-I • (Γ - J))) =
+      twoGreenVertexTraceKernel X R Γ A - sameSideVertexTraceRemainder X J R A := by
+  rw [trace_surfaceGreen, smul_smul,
+    show I * -I = 1 by rw [mul_neg, ← pow_two, Complex.I_sq, neg_neg],
+    one_smul, add_comm J, sub_add_cancel]
+
 /-- One spectral contribution to II. The energy derivative and field
 self-energy remain independent of the bare insertion J. -/
 def spectralTrace (X G dG J F : Op) : ℂ :=

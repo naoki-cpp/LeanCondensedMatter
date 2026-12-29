@@ -84,9 +84,8 @@ theorem sigmaI_add_sigmaII_bornDyson (i j : Fin 2) (e v m a μ η W hbar P : ℝ
       FiniteCutoffBornDyson.surfaceTrace i j e v m x y μ η W hbar P)
     apply congrArg (diskConductivity hbar P)
     funext x y
-    rw [surfaceKernel, lesserI, trace_surfaceGreen, hU, hJ, hJ, hG, hG, smul_smul,
-      show I * -I = 1 by rw [mul_neg, ← pow_two, Complex.I_sq, neg_neg], one_smul,
-      add_comm (currentOperator j e v), sub_add_cancel, FiniteCutoffBornDyson.surfaceTrace]
+    rw [surfaceKernel, lesserI, hU, hJ, hJ, hG, hG, trace_surfaceGreen_dressed,
+      FiniteCutoffBornDyson.surfaceTrace]
   · unfold sigmaII
     apply congrArg (diskConductivity hbar P)
     funext x y
