@@ -82,6 +82,7 @@ theorem inner_backwardHeisenbergLaplaceTransform_of_eigenvectors
   rw [MeasureTheory.integral_mul_const]
   have hz : (-z).re < 0 := by
     simpa [z] using neg_lt_zero.mpr hη
+  have _hne : -z ≠ 0 := fun h => by simp [h] at hz
   rw [show (∫ τ : ℝ in Set.Ioi 0, Complex.exp (-z * (τ : ℂ))) = z⁻¹ by
     simpa using integral_exp_mul_complex_Ioi (a := -z) hz 0]
 

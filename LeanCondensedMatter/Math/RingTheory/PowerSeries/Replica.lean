@@ -97,7 +97,7 @@ private theorem inv_factorial_mul_coeff_one_descPochhammer [CharZero R] (k : ℕ
     (k.factorial : R)⁻¹ * (descPochhammer R k).coeff 1 =
       coeff k (log R) := by
   cases k with
-  | zero => simp [Polynomial.coeff_one, coeff_zero_eq_constantCoeff]
+  | zero => simp [Polynomial.coeff_one]
   | succ k =>
       rw [Combinatorics.descPochhammer_coeff_one_succ, coeff_log]
       simp only [Nat.succ_ne_zero, ite_false]

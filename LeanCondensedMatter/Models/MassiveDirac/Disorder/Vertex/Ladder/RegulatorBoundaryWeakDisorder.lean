@@ -63,6 +63,7 @@ theorem eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadening
     ∀ᶠ disorderStrength : ℝ in nhdsWithin 0 (Set.Ioi 0),
       finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary
         v m probeEnergy disorderStrength hbar pMax ≠ 0 := by
+  letI : NeZero v := ⟨hvelocity⟩
   have hrung :=
     tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
@@ -88,6 +89,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
       (nhds
         ((![(((2 * (probeEnergy ^ 2 + m ^ 2) /
             (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)), 0] : Fin 2 → ℂ))) := by
+  letI : NeZero v := ⟨hvelocity⟩
   have hrung :=
     tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
@@ -139,6 +141,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroade
       (nhds
         (((probeEnergy ^ 2 - m ^ 2) /
           (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)) := by
+  letI : NeZero v := ⟨hvelocity⟩
   have hsolved :=
     tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
@@ -190,6 +193,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
         (((4 * Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m *
           (probeEnergy ^ 2 + m ^ 2) /
           (v ^ 2 * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ))) := by
+  letI : NeZero v := ⟨hvelocity⟩
   let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
   let rung := fun disorderStrength : ℝ =>
     finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
@@ -254,6 +258,7 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
       (v ^ 2 * (E ^ 2 + m ^ 2)) : ℝ) : ℂ)
     Tendsto (fun q => (S q 0 - F q) / (q.1 : ℂ) ^ 2) (l.curry l) (nhds (-b ^ 2 / a ^ 3)) ∧
       Tendsto (fun q => S q 1 / (q.1 : ℂ)) (l.curry l) (nhds (b / a ^ 2)) := by
+  letI : NeZero v := ⟨hv⟩
   intro l S F a b
   let R (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonCurrentRungVector v m E q.2 q.1 ℏ P
   let A (q : ℝ × ℝ) := 1 - R q 0
@@ -356,6 +361,7 @@ theorem tendsto_bornDysonDressedSource_sub_longitudinal_div_disorder
     Tendsto (fun q => (q.1 : ℂ)⁻¹ • (Γ q - F q • currentOperator s e v)) (l.curry l)
       (nhds (inPlaneCurrentOperator e v
         ((Matrix.planarRotationBlock ((![0, (b / a ^ 2)] : Fin 2 → ℂ))).transpose s))) := by
+  letI : NeZero v := ⟨hv⟩
   intro l Γ F a b
   let S (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonLadderSolvedVector v m E q.2 q.1 ℏ P
   obtain ⟨hx, hy⟩ := tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered v m E ℏ P hv hh hP hmetal hcut

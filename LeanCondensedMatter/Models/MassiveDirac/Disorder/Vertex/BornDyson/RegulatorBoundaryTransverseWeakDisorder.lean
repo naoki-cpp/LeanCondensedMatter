@@ -59,6 +59,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
       (nhds
         (((Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m /
           (v ^ 2 * (probeEnergy ^ 2 + m ^ 2)) : ℝ) : ℂ))) := by
+  letI : NeZero v := ⟨hvelocity⟩
   let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
   let x := fun disorderStrength : ℝ =>
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary

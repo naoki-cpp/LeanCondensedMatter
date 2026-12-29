@@ -152,7 +152,6 @@ theorem removeOccupation_apply_same (i : Mode) (n : Occupation Mode) :
     rw [h]
     exact Nat.eq_zero_of_le_zero ((hle i).trans h.le)
   have hc := congrArg (fun m : Occupation Mode => m i) (createOccupation_removeOccupation_of_pos h)
-  dsimp only at hc
   rw [createOccupation_apply_same] at hc
   rw [loweredOccupation_of_ne_zero h]
   omega

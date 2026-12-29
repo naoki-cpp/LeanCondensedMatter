@@ -112,6 +112,7 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
         d e v m E q.2 q.1 ℏ P R) (l.curry l)
       (𝓝 (((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * ∫ r in (0 : ℝ)..R,
         radialTrace d r (G .retarded r) (G .advanced r) (J r 0) (J r 1))) := by
+  letI : NeZero v := ⟨hv⟩
   letI : NeZero ℏ := ⟨hh⟩
   intro p l G J
   let g (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
@@ -309,6 +310,7 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : 
       (atTop.curry (atTop.curry (l.curry l)))
       (𝓝 (((4 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
+  letI : NeZero v := ⟨hv⟩
   letI : NeZero v := ⟨hv⟩
   letI : NeZero ℏ := ⟨hh.ne'⟩
   intro l
@@ -558,6 +560,7 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv 
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         .psi e v m E q.2.2.2 q.2.2.1 ℏ q.2.1 q.1)
       (atTop.curry (atTop.curry (l.curry l))) (𝓝 0) := by
+  letI : NeZero v := ⟨hv⟩
   letI : NeZero v := ⟨hv⟩
   letI : NeZero ℏ := ⟨hh.ne'⟩
   intro l

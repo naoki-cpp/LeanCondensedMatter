@@ -376,6 +376,8 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isAppOf `Mathlib.Tactic.FieldSimp.NF.eval then
     rs := rs ++ #[``nfEmptyNe, `Mathlib.Tactic.FieldSimp.NF.cons_ne_zero]
   if x.isAppOf `QuantumTheory.TwoBand.bandSign then rs := rs.push ``QuantumTheory.TwoBand.bandSign_ne_zero
+  if x.isAppOf `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator then
+    rs := rs.push ``QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero
   if x.isAppOf `QuantumTheory.Models.MassiveDirac.interbandEnergyGap then
     rs := rs.push ``QuantumTheory.Models.MassiveDirac.interbandEnergyGap_ne_zero
   if x.isAppOf `QuantumTheory.Models.RashbaExchange.interbandEnergyGap then
@@ -774,7 +776,7 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         mkLambdaFVars #[i] (mkApp a[3]! arg).headBeta
       return some (a.set! 3 composed)
   -- In a limit combinator, pair each function with its own Tendsto premise.
-  unless #[`Filter.Tendsto.comp, `Filter.Tendsto.const_mul, `Filter.Tendsto.mul,
+  unless #[`squeeze_zero', `Filter.Tendsto.comp, `Filter.Tendsto.const_mul, `Filter.Tendsto.mul,
       `Filter.Tendsto.add, `Filter.Tendsto.sub, `Filter.Tendsto.neg, `Filter.Tendsto.div,
       `Filter.Tendsto.norm, `Filter.Tendsto.mul_const, `Filter.Tendsto.neg_mul_atTop, `Filter.Tendsto.isBoundedUnder_le].contains op do return none
   let mut a := e.getAppArgs

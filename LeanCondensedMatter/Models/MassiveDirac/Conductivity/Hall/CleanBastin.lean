@@ -29,7 +29,7 @@ open Filter QuantumTheory.Transport
 radial integral. The combined trace-and-momentum normalization attaches the trace factor and physical
 momentum measure exactly once; only the radial reduction's angular `2π` remains explicit here. -/
 def bastinCleanHallConductivityCutoff
-    (e hbar m εF Λ : ℝ) [NeZero hbar] : ℝ :=
+    (e hbar m εF : ℝ) [NeZero hbar] (Λ : ℝ) : ℝ :=
   (2 * Real.pi * bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar)) *
     zeroTemperatureOccupiedCleanInterbandBastinPairCutoff e m εF Λ
 

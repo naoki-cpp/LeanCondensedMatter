@@ -68,6 +68,8 @@ theorem twoLevel_scalarCurrent_spectralTraceSum_one_one
     regularizedBastinSpectralTraceSum
         basis (fun _ => 0)
         twoLevelScalarCurrent twoLevelScalarCurrent 1 1 = -2 := by
+  have _hd : Complex.normSq (QuantumTheory.Transport.spectralParameterOfRegulator 1 1) ≠ 0 := by
+    norm_num [QuantumTheory.Transport.spectralParameterOfRegulator, Complex.normSq_apply]
   rw [twoLevel_scalarCurrent_spectralTraceSum]
   apply Complex.ext <;> norm_num [Complex.normSq, pow_two]
 

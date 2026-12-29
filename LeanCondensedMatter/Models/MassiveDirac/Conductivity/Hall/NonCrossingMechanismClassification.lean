@@ -66,6 +66,7 @@ theorem FiniteCutoffBornDyson.tendsto_hallConductivityTerms
         ((![(((-e ^ 2 * probeEnergy * m /
             (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ)), (((-e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
             (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ))] : Fin 2 → ℂ))) := by
+  letI : NeZero v := ⟨hvelocity⟩
   have hhbarNe : hbar ≠ 0 := ne_of_gt hhbar
   have hraw :=
     FiniteCutoffBornDyson.tendsto_hallMomentumTerms

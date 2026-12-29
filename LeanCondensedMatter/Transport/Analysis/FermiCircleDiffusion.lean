@@ -37,13 +37,14 @@ private theorem shellDen_pos (a b θ : ℝ) (ha : 0 < a) :
 
 /-- Moment after pointwise inversion of the streaming and loss terms; `a = s + r`,
 `b = q * v`. The collision gain is treated self-consistently below. -/
-def circleStreamingMoment (a b : ℝ) : ℝ :=
+def circleStreamingMoment (a b : ℝ) (ha : 0 < a) : ℝ :=
+  have _hd (θ : ℝ) := (shellDen_pos a b θ ha).ne'
   (⨍ θ in (0 : ℝ)..(2 * Real.pi), Real.cos θ ^ 2 / (a ^ 2 + b ^ 2 * Real.cos θ ^ 2))
 
 /-- Direct two-sided control, without removing any angular harmonics. -/
 theorem circleStreamingMoment_bounds (a b : ℝ) (ha : 0 < a) :
-    1 / (2 * (a ^ 2 + b ^ 2)) ≤ circleStreamingMoment a b ∧
-      circleStreamingMoment a b ≤ 1 / (2 * a ^ 2) := by
+    1 / (2 * (a ^ 2 + b ^ 2)) ≤ circleStreamingMoment a b ha ∧
+      circleStreamingMoment a b ha ≤ 1 / (2 * a ^ 2) := by
   have hc : (⨍ θ in (0 : ℝ)..(2 * Real.pi), Real.cos θ ^ 2) = 1 / 2 := by
     simpa only [one_mul, one_pow] using intervalAverage_mul_cos_sq 1
   let f := fun θ : ℝ => Real.cos θ ^ 2 / (a ^ 2 + b ^ 2 * Real.cos θ ^ 2)
@@ -73,9 +74,12 @@ theorem circleStreamingMoment_bounds (a b : ℝ) (ha : 0 < a) :
 
 /-- Density channel of the uniformly scattering shell driven by a constant unit source
 in the real component. The numerator, not just the denominator, is part of the response. -/
-def uniformCircleDensityResponse (r s b : ℝ) : ℝ :=
-  (1 - b ^ 2 * circleStreamingMoment (s + r) b) /
-    (s + r * b ^ 2 * circleStreamingMoment (s + r) b)
+def uniformCircleDensityResponse (r s b : ℝ) (hr : 0 < r) (hs : 0 < s) : ℝ :=
+  let K := circleStreamingMoment (s + r) b (add_pos hs hr)
+  have hK : 0 ≤ K := le_trans (by positivity) (circleStreamingMoment_bounds _ _ (add_pos hs hr)).1
+  have _hd : 0 < s + r * b ^ 2 * K :=
+    add_pos_of_pos_of_nonneg hs (mul_nonneg (mul_nonneg hr.le (sq_nonneg _)) hK)
+  (1 - b ^ 2 * K) / (s + r * b ^ 2 * K)
 
 /-- Solve the full angular Fourier–Laplace equation at positive Laplace rate.
 The real density mean is identified explicitly. No density/current moment
@@ -83,13 +87,13 @@ closure is imposed. The signs correspond to streaming `+i b cos θ`. -/
 theorem uniformCircleDensityResponse_realization (r s b : ℝ) (hr : 0 < r) (hs : 0 < s) :
     ∃ f g : ℝ → ℝ, Continuous f ∧ Continuous g ∧
       Function.Periodic f (2 * Real.pi) ∧ Function.Periodic g (2 * Real.pi) ∧
-      (⨍ θ in (0 : ℝ)..(2 * Real.pi), f θ) = uniformCircleDensityResponse r s b ∧
+      (⨍ θ in (0 : ℝ)..(2 * Real.pi), f θ) = uniformCircleDensityResponse r s b hr hs ∧
       (⨍ θ in (0 : ℝ)..(2 * Real.pi), g θ) = 0 ∧
       (∀ θ, s * f θ - b * Real.cos θ * g θ - circleCollision (fun _ => r) f θ = 1) ∧
       (∀ θ, s * g θ + b * Real.cos θ * f θ - circleCollision (fun _ => r) g θ = 0) := by
   let a := s + r
-  let K := circleStreamingMoment a b
-  let M := uniformCircleDensityResponse r s b
+  let K := circleStreamingMoment a b (add_pos hs hr)
+  let M := uniformCircleDensityResponse r s b hr hs
   have ha : 0 < a := add_pos hs hr
   have hK : 0 ≤ K := le_trans (by positivity) (circleStreamingMoment_bounds a b ha).1
   have hden : s + r * b ^ 2 * K ≠ 0 :=
@@ -154,24 +158,28 @@ density response tends to `1/(z + Dq²)`, with `D = v²/(2r)`.
 This is a positive-real Laplace statement and makes no claim about a real-frequency pole. -/
 theorem tendsto_uniformCircleDensityResponse_diffusive
     (r z q v : ℝ) (hr : 0 < r) (hz : 0 < z) :
-    Tendsto (fun ε : ℝ => ε ^ 2 * uniformCircleDensityResponse r (ε ^ 2 * z) (ε * (q * v)))
+    Tendsto (fun ε : ℝ => if h : 0 < ε then
+      ε ^ 2 * uniformCircleDensityResponse r (ε ^ 2 * z) (ε * (q * v)) hr
+        (mul_pos (sq_pos_of_pos h) hz) else 0)
       (𝓝[>] 0) (𝓝 (1 / (z + (v ^ 2 / (2 * r)) * q ^ 2))) := by
   let x : ℝ → ℝ := fun ε => ε ^ 2 * z + r
   let y : ℝ → ℝ := fun ε => ε * (q * v)
-  let A := fun ε => circleStreamingMoment (x ε) (y ε)
+  have hxpos (ε : ℝ) : 0 < x ε := add_pos_of_nonneg_of_pos (mul_nonneg (sq_nonneg _) hz.le) hr
+  let A := fun ε => circleStreamingMoment (x ε) (y ε) (hxpos ε)
   have hx : Continuous x := ((continuous_id.pow 2).mul continuous_const).add continuous_const
   have hy : Continuous y := continuous_id.mul continuous_const
-  have hlim (g : ℝ → ℝ) (hg : Continuous g) (hg₀ : g 0 = 0) :
+  have hlim (g : ℝ → ℝ) (hg : Continuous g) (hg₀ : g 0 = 0) (hgpos : ∀ ε, 0 ≤ g ε) :
       Tendsto (fun ε => 1 / (2 * (x ε ^ 2 + g ε))) (𝓝[>] 0) (𝓝 (1 / (2 * r ^ 2))) := by
+    have _hp (ε : ℝ) := add_pos_of_pos_of_nonneg (sq_pos_of_pos (hxpos ε)) (hgpos ε)
     let d : ℝ → ℝ := fun ε => 2 * (x ε ^ 2 + g ε)
     have hd : Continuous d := continuous_const.mul ((hx.pow 2).add hg)
     have hd₀ : d 0 = 2 * r ^ 2 := by simp [d, x, hg₀]
     have hnz : d 0 ≠ 0 := by rw [hd₀]; positivity
     rw [← hd₀]
     exact (continuousAt_const.div hd.continuousAt hnz).continuousWithinAt
-  have h₁ := hlim (fun ε => y ε ^ 2) (hy.pow 2) (by simp [y])
+  have h₁ := hlim (fun ε => y ε ^ 2) (hy.pow 2) (by simp [y]) (fun ε => sq_nonneg _)
   have h₂ : Tendsto (fun ε => 1 / (2 * x ε ^ 2)) (𝓝[>] 0) (𝓝 (1 / (2 * r ^ 2))) := by
-    simpa only [add_zero] using hlim (fun _ => 0) continuous_const rfl
+    simpa only [add_zero] using hlim (fun _ => 0) continuous_const rfl (fun _ => le_rfl)
   have hA : Tendsto A (𝓝[>] 0) (𝓝 (1 / (2 * r ^ 2))) := by
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' h₁ h₂
       (Filter.Eventually.of_forall fun ε => ?_) (Filter.Eventually.of_forall fun ε => ?_)
@@ -192,6 +200,7 @@ theorem tendsto_uniformCircleDensityResponse_diffusive
   refine hl.congr' ?_
   filter_upwards [self_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))] with ε hε
   have he : ε ≠ 0 := (Set.mem_Ioi.mp hε).ne'
+  rw [dite_eq_left (Set.mem_Ioi.mp hε)]
   unfold uniformCircleDensityResponse
   change (1 - (ε * (q * v)) ^ 2 * A ε) / (z + r * (q * v) ^ 2 * A ε) =
     ε ^ 2 * ((1 - (ε * (q * v)) ^ 2 * A ε) /

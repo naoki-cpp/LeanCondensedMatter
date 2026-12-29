@@ -43,7 +43,7 @@ normalized Born RA current rung has a finite one-sided weak-disorder limit.
 The cutoff condition `probeEnergy² - m² < v² pMax²` is exactly what forces the two arctangent
 endpoints to lie on opposite sides of the resonance as the disorder broadening vanishes. -/
 theorem tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_disorder_zero
-    (v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
+    (v m probeEnergy hbar pMax : ℝ) [NeZero v] [NeZero hbar]
     (hv : v ≠ 0) (hhbar : 0 < hbar) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
@@ -161,7 +161,7 @@ theorem inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCo
 /-- The scalar ladder factor extracted from the weak-disorder normalized current rung is exactly the
 factor already derived algebraically between the Born transport and single-particle lifetimes. -/
 theorem continuumBornUpperBandTransportLifetime_eq_weakDisorderCurrentRungFactor_mul_singleParticleLifetime
-    (v m fermiEnergy disorderStrength hbar : ℝ)
+    (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hfermiEnergy : fermiEnergy ≠ 0)
     (hrate : continuumBornUpperBandTransportScatteringRate
       v m fermiEnergy disorderStrength hbar hv hhbar hfermiEnergy ≠ 0) :

@@ -60,7 +60,7 @@ theorem norm_heatObservable_div_sub_occupied_le
     (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m)
     (hβ : 0 < β) (hγ : 0 < γ) (hμ : a < μ)
     (hg : -((μ - a)⁻¹) ∉ spectrum ℝ (-A.lowerResolvent hA ha hm))
-    (hK : IsTraceClass (A.heatOperator hA hm hβ)) (W : H →L[ℂ] H) (z : ℂ) :
+    (hK : IsTraceClass (A.heatOperator hA hm hβ)) (W : H →L[ℂ] H) (z : ℂ) (_hz : z ≠ 0) :
     let K := A.heatOperator hA hm (add_pos hβ hγ)
     let P := A.gapProjection hA ha hm hμ hg
     ∃ (hFull : IsTraceClass (K * W)) (hOcc : IsTraceClass (K * P * W)),

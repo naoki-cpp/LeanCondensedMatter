@@ -153,6 +153,13 @@ theorem oneCellTransfer_det (params : Parameters) (energy : ℝ) :
 def discriminant (params : Parameters) (energy : ℝ) : ℝ :=
   (oneCellTransfer params energy).trace / 2
 
+private theorem waveDenominator_ne_zero (params : Parameters) (hregular : params.IsRegular)
+    {energy : ℝ} (henergy : inEnergyDomain params energy) :
+    2 * wellWaveNumber params energy * barrierWaveNumber params energy ≠ 0 :=
+  mul_ne_zero (mul_ne_zero two_ne_zero
+    (waveNumber_pos_of_le_barrier params hregular henergy hregular.barrierHeight_nonneg).ne')
+    (waveNumber_pos_of_le_barrier params hregular henergy le_rfl).ne'
+
 /-- Closed form of the one-cell Kronig–Penney discriminant on the regular finite energy domain.
 Both local wave numbers are nonzero there, so this is the standard physical transfer-matrix
 dispersion formula rather than an artifact of totalized division. -/
@@ -166,6 +173,7 @@ theorem discriminant_eq_closedForm
           (2 * wellWaveNumber params energy * barrierWaveNumber params energy)) *
           Real.sin (barrierWaveNumber params energy * params.barrierWidth) *
           Real.sin (wellWaveNumber params energy * params.wellWidth) := by
+  have _hden := waveDenominator_ne_zero params hregular henergy
   have hw : wellWaveNumber params energy ≠ 0 :=
     (waveNumber_pos_of_le_barrier params hregular henergy hregular.barrierHeight_nonneg).ne'
   have hb : barrierWaveNumber params energy ≠ 0 :=
@@ -366,6 +374,12 @@ def effectiveMass (params : Parameters) (edge : BandEdgeData params) : ℝ :=
   have _h : edge.curvature ≠ 0 := edge.curvature_ne_zero
   params.hbar ^ 2 / edge.curvature
 
+private theorem BandEdgeData.cosineDenominator_ne_zero
+    {params : Parameters} (edge : BandEdgeData params) :
+    params.period ^ 2 * Real.cos (edge.blochCoordinate * params.period) ≠ 0 := by
+  have h := edge.discriminantSlope_mul_curvature_ne_zero
+  rwa [edge.discriminantSlope_mul_curvature, neg_ne_zero] at h
+
 /-- Finite-model effective-mass identity at a nondegenerate stationary band edge:
 `m* = -ℏ² Δ'(E₀) / (a² cos(k₀ a))`.
 
@@ -375,6 +389,7 @@ theorem BandEdgeData.effectiveMass_eq
     effectiveMass params edge =
       -(params.hbar ^ 2 * edge.discriminantSlope) /
         (params.period ^ 2 * Real.cos (edge.blochCoordinate * params.period)) := by
+  have _hden := edge.cosineDenominator_ne_zero
   rw [effectiveMass, edge.curvature_eq, div_div_eq_mul_div, div_neg, neg_div]
 
 end

@@ -230,6 +230,7 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
       InternalSpace.pauliVectorCoefficient (-(J η W).transpose - J η W) .x) l (nhds (δ W))) ∧
       Tendsto δ l (nhds (-2 * (1 - κ)⁻¹ * B)) ∧
       Tendsto (fun W : ℝ => (W : ℂ) * δ W) l (nhds 0) := by
+  letI : NeZero v := ⟨hv⟩
   letI : NeZero hbar := ⟨hh⟩
   intro l J κ B
   let R := fun η W : ℝ => finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar pMax
@@ -724,6 +725,7 @@ theorem eventually_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanWindow_i
       windowRadius < v ^ 2 * pMax ^ 2 -
         (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
           .retarded v m 0 probeEnergy W hbar pMax).re := by
+  letI : NeZero v := ⟨hvelocity⟩
   let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
   let A : ℝ → ℝ := fun W =>
     (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
@@ -769,6 +771,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWin
         ((E0 : ℂ) *
           (polarFourierAngularKernel 2)
             (Real.sqrt (E0 / v ^ 2) * radius / hbar)))) := by
+  letI : NeZero v := ⟨hvelocity⟩
   dsimp only
   let E0 : ℝ := probeEnergy ^ 2 - m ^ 2
   let width : ℝ → ℝ := fun W =>
@@ -823,6 +826,7 @@ theorem tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movin
             (Real.sqrt ((E0 + offset) / v ^ 2) * radius / hbar))
       (nhdsWithin 0 (Set.Ioi 0))
       (Set.Icc (-windowRadius) windowRadius) := by
+  letI : NeZero v := ⟨hvelocity⟩
   dsimp only
   let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
   let E0 : ℝ := probeEnergy ^ 2 - m ^ 2
@@ -888,6 +892,9 @@ private theorem norm_weightedFourier_le_shellMass
     ‖(W : ℂ) * finiteCutoffMomentumPolarInverseFourier hbar P f r‖ ≤
       C * finiteCutoffBornDysonWeightedShellMass v m E η W hbar P := by
   let D p := finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P
+  have _hD (p : ℝ) : Complex.normSq (D p) ≠ 0 :=
+    (Complex.normSq_pos.mpr (finiteCutoffContinuumBornDysonDenominator_ne_zero
+      .retarded v m p 0 E η W hbar P hη hW hP)).ne'
   let k p := p / Complex.normSq (D p)
   have hμ : 0 ≤ momentumMeasurePrefactor hbar := by unfold momentumMeasurePrefactor; positivity
   have hc : Continuous k := by
@@ -955,12 +962,13 @@ private theorem momentumSpinorPart_norm_le (v p θ P : ℝ) (hp : p ∈ Set.Icc 
 
 private theorem norm_greenEntry_le_retarded_shell
     (s : SpectralSide) (v m E η W hbar P p θ : ℝ) [NeZero hbar] (i j : Fin 2) (hη : η ≠ 0)
-    (hp : p ∈ Set.Icc 0 P) :
+    (hW : 0 ≤ W) (hP : 0 ≤ P) (hp : p ∈ Set.Icc 0 P) :
     ‖finiteCutoffContinuumBornDysonGreenMatrix s v m (p * Real.cos θ) (p * Real.sin θ)
       E η W hbar P i j‖ ≤
       (‖finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P‖ +
         |v| * P * (‖sigmaX‖ + ‖sigmaY‖)) /
       ‖finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P‖ := by
+  have _hne := finiteCutoffContinuumBornDysonDenominator_ne_zero .retarded v m p 0 E η W hbar P hη hW hP
   let D := fun side => finiteCutoffContinuumBornDysonDenominator side v m p 0 E η W hbar P
   have hd : ‖D s‖ = ‖D .retarded‖ := by
     cases s with
@@ -1016,7 +1024,7 @@ theorem disorder_mul_integral_norm_sq_realSpaceGreen_le_shellMass
   have hb := norm_weightedFourier_le_shellMass v m E η W hbar P (C^2) 0
     (fun p θ => ψ (polarPoint2D p θ)) hη hW hP (by
       intro p hp θ
-      have h := norm_greenEntry_le_retarded_shell s v m E η W hbar P p θ i j hη hp
+      have h := norm_greenEntry_le_retarded_shell s v m E η W hbar P p θ i j hη hW hP hp
       simp only [ψ, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (‖f (polarPoint2D p θ)‖))]
       rw [Complex.normSq_eq_norm_sq, ← div_pow]
       exact pow_le_pow_left₀ (norm_nonneg _) h 2)
@@ -1042,6 +1050,7 @@ theorem isBoundedUnder_disorder_mul_integral_norm_sq_realSpaceGreen_ordered
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     (l.curry l).IsBoundedUnder (· ≤ ·) fun q : ℝ × ℝ =>
       q.1 * ∫ r, ‖finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 hbar P r i j‖ ^ 2 := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   let C (q : ℝ × ℝ) := ‖finiteCutoffBornDysonZeroMomentumNumerator s v m E q.2 q.1 hbar P‖ +
     |v| * P * (‖sigmaX‖ + ‖sigmaY‖)
@@ -1071,6 +1080,7 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
     TendstoUniformly (fun q : ℝ × ℝ => fun r => ((√q.1 : ℝ) : ℂ) *
       finiteCutoffMomentumPolarInverseFourier hbar P (fun p θ => G q p θ i j) r)
       (fun _ => 0) (l.curry l) := by
+  letI : NeZero v := ⟨hv⟩
   intro l G
   let z := fun q : ℝ × ℝ => (finiteCutoffContinuumBornEffectiveEnergy .retarded v m E q.2 q.1 hbar P) ^ 2 -
     (finiteCutoffContinuumBornEffectiveMass .retarded v m E q.2 q.1 hbar P) ^ 2
@@ -1113,7 +1123,7 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
   have hd : Continuous (D q) := by unfold D; fun_prop
   have henv (p : ℝ) (hp : p ∈ Set.Icc 0 P) (θ : ℝ) : ‖G q p θ i j‖ ≤ C q / ‖D q p‖ := by
     rw [← heq]
-    exact norm_greenEntry_le_retarded_shell s v m E q.2 q.1 hbar P p θ i j hq.2.ne' hp
+    exact norm_greenEntry_le_retarded_shell s v m E q.2 q.1 hbar P p θ i j hq.2.ne' hq.1.le hP hp
   have hint : IntervalIntegrable (fun p => p * (C q / ‖D q p‖)) volume 0 P :=
     (continuous_id.mul (continuous_const.div hd.norm (fun p => norm_ne_zero_iff.mpr (hn p)))).intervalIntegrable _ _
   have hf := norm_finiteCutoffMomentumPolarInverseFourier_le_radialIntegral hbar P
@@ -1268,13 +1278,13 @@ private theorem green_current_eq_normSq_inv_smul
 
 private theorem norm_scaled_current_entry
     (N : SpectralSide → Matrix2) (s : SpectralSide) (V S : Matrix2) (d c : ℝ)
-    (i j : Fin 2) (hd : 0 ≤ d) (hS : ‖S‖ ≤ c) :
+    (i j : Fin 2) (hd : 0 < d) (hS : ‖S‖ ≤ c) :
     ‖(((d : ℂ)⁻¹ • ((N s + S) * V * (N s.opposite + S))) : Matrix2) i j‖ ≤
       ((‖N .retarded‖ + c) * ‖V‖ * (‖N .advanced‖ + c)) / d := by
   simp only [Matrix.smul_apply, smul_eq_mul, norm_mul, norm_inv, Complex.norm_real,
-    Real.norm_eq_abs, abs_of_nonneg hd]
+    Real.norm_eq_abs, abs_of_pos hd]
   rw [div_eq_inv_mul]
-  apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr hd)
+  apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr hd.le)
   have hn (t : SpectralSide) : ‖N t + S‖ ≤ ‖N t‖ + c :=
     (norm_add_le (N t) S).trans (add_le_add (le_refl ‖N t‖) hS)
   have h : ‖(N s + S) * V * (N s.opposite + S)‖ ≤
@@ -1305,6 +1315,7 @@ theorem eventually_uniformly_bounded_subshell_fourier_current
     ∃ C : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ (s : SpectralSide) (V : Matrix2) r (i j : Fin 2),
       ‖finiteCutoffMomentumPolarInverseFourier hbar a
         (fun p θ => (G q s p θ * V * G q s.opposite p θ) i j) r‖ ≤ C * ‖V‖ := by
+  letI : NeZero v := ⟨hv⟩
   intro l G
   let δ := (E ^ 2 - m ^ 2 - v ^ 2 * a ^ 2) / 2
   have hδ : 0 < δ := by dsimp [δ]; linarith
@@ -1338,8 +1349,9 @@ theorem eventually_uniformly_bounded_subshell_fourier_current
     have hp2 : v^2 * p^2 ≤ v^2 * a^2 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hp.1 hp.2 2) (sq_nonneg _)
     have hDr' : δ ≤ D.re := by rw [hDr]; change v^2 * a^2 + δ < (z q).re at hq; linarith
     have hd : δ^2 ≤ Complex.normSq D := by rw [Complex.normSq_apply]; nlinarith [sq_nonneg D.im, sq_le_sq' (by linarith : -D.re ≤ δ) hDr']
+    have hdpos := (sq_pos_of_pos hδ).trans_le hd
     have hN := norm_scaled_current_entry (fun t => N t q) s V (momentumSpinorPart v p θ) (Complex.normSq D)
-      c i j (Complex.normSq_nonneg _) (momentumSpinorPart_norm_le v p θ a hp)
+      c i j hdpos (momentumSpinorPart_norm_le v p θ a hp)
     rw [show G q s p θ * V * G q s.opposite p θ = _ from
       green_current_eq_normSq_inv_smul v m E q.2 q.1 hbar P p θ s V hηq.ne']
     refine hN.trans ?_
@@ -1372,7 +1384,8 @@ private theorem norm_weightedFourier_current_le_shellMass
   rw [show G s p θ * V * G s.opposite p θ = _ from
     green_current_eq_normSq_inv_smul v m E η W hbar P p θ s V hη]
   exact norm_scaled_current_entry N s V (momentumSpinorPart v p θ) _ c i j
-    (Complex.normSq_nonneg _) (momentumSpinorPart_norm_le v p θ P hp)
+    (Complex.normSq_pos.mpr (finiteCutoffContinuumBornDysonDenominator_ne_zero
+      .retarded v m p 0 E η W hbar P hη hW hP)) (momentumSpinorPart_norm_le v p θ P hp)
 
 /-- The finite-cutoff two-propagator Fourier map, multiplied by the disorder
 strength, is eventually bounded uniformly in displacement and in the input vertex.
@@ -1384,6 +1397,7 @@ theorem eventually_norm_disorder_mul_fourierVertex_le
     ∃ C : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ s V r i j,
       ‖(q.1 : ℂ) * finiteCutoffContinuumBornDysonFourierVertex s V v m E q.2 q.1 ℏ P r i j‖ ≤
         C * ‖V‖ := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   let N (s : SpectralSide) (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator s v m E q.2 q.1 ℏ P
   let c := |v| * P * (‖sigmaX‖ + ‖sigmaY‖)
@@ -1449,6 +1463,7 @@ theorem eventually_uniformly_bounded_fourier_current_and_orientation
     ∃ C : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ r i j,
       (∀ t, ‖(q.1 : ℂ) * J q t r i j‖ ≤ C) ∧
       ‖J q .retarded r i j - J q .advanced r i j‖ ≤ C := by
+  letI : NeZero v := ⟨hv⟩
   intro l G V J
   let ex (side : SpectralSide) (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator side v m E q.2 q.1 hbar P
   let S₀ : Matrix2 := (E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ
@@ -1519,6 +1534,7 @@ theorem tendstoUniformly_weightedFourier_currentOrientation_ordered
       (fun p θ => (G q side p θ * V q * G q side.opposite p θ) i j) r
     TendstoUniformly (fun q : ℝ × ℝ => fun r => (q.1 : ℂ) * (J q .retarded r - J q .advanced r))
       (fun _ => 0) (l.curry l) := by
+  letI : NeZero v := ⟨hv⟩
   intro l G V J
   obtain ⟨C, hC⟩ := eventually_uniformly_bounded_fourier_current_and_orientation
     v m E hbar P s hv hh hP hmetal hcut
@@ -1558,6 +1574,9 @@ private theorem eventually_weighted_annulus_fourier_current_le
   intro η W θ t s i j α hη hW V f
   have hP := ha.le.trans haP
   let D p := finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W ℏ P
+  have _hD (p : ℝ) : Complex.normSq (D p) ≠ 0 :=
+    (Complex.normSq_pos.mpr (finiteCutoffContinuumBornDysonDenominator_ne_zero
+      .retarded v m p 0 E η W ℏ P hη hW hP)).ne'
   let k p := p / Complex.normSq (D p)
   let C := (‖N η W .retarded‖ + c) * ‖V‖ * (‖N η W .advanced‖ + c)
   let d p := C / Complex.normSq (D p)
@@ -1593,7 +1612,8 @@ private theorem eventually_weighted_annulus_fourier_current_le
     dsimp only [f, G]
     rw [green_current_eq_normSq_inv_smul _ _ _ _ _ _ _ _ _ _ _ hη]
     exact norm_scaled_current_entry (N η W) t V (momentumSpinorPart v p φ) (Complex.normSq (D p))
-      c i j (Complex.normSq_nonneg _) (momentumSpinorPart_norm_le v p φ P hp'))
+      c i j (Complex.normSq_pos.mpr (finiteCutoffContinuumBornDysonDenominator_ne_zero
+        .retarded v m p 0 E η W ℏ P hη hW hP)) (momentumSpinorPart_norm_le v p φ P hp'))
   rw [hkd, intervalIntegral.integral_const_mul] at hF
   have hka : 0 ≤ ∫ p in (0 : ℝ)..a, k p := intervalIntegral.integral_nonneg ha.le
     (fun p hp => div_nonneg hp.1 (Complex.normSq_nonneg _))
@@ -1622,6 +1642,7 @@ theorem eventually_small_exterior_weightedFourier_current_ordered
       ∀ R ≥ R₀, ∀ (θ : ℝ) (t : SpectralSide) (i j : Fin 2),
       ‖(q.1 : ℂ) * finiteCutoffMomentumPolarInverseFourier ℏ P
         (fun p φ => (G q t p φ * V q * G q t.opposite p φ) i j) (polarPoint2D R θ)‖ ≤ ε := by
+  letI : NeZero v := ⟨hv⟩
   intro l G V ε hε
   have hE : 0 < E := (abs_nonneg m).trans_lt hmetal
   have hΔ : 0 < E^2-m^2 := by nlinarith [mul_pos (sub_pos.mpr hmetal) (add_pos_of_pos_of_nonneg hE (abs_nonneg m)), sq_abs m]
@@ -1714,6 +1735,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
       (l.curry l) (nhds ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
         ∫ θ in (0 : ℝ)..(2 * Real.pi),
           Complex.exp (Complex.I * (((dotProduct (polarPoint2D p₀ θ) r / ℏ : ℝ) : ℂ))) * (S θ * ((1 - κ)⁻¹ • InternalSpace.inPlanePauli s) * S θ) i j)) := by
+  letI : NeZero v := ⟨hv⟩
   intro l G V p₀ S κ
   have hE : 0 < E := (abs_nonneg m).trans_lt hmetal
   have hΔ : 0 < E ^ 2 - m ^ 2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]

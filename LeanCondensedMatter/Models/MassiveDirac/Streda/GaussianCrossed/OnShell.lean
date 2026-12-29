@@ -71,6 +71,7 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) [NeZero ℏ]
       finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock (_hbar_ne := ⟨hh⟩)
         i v m E q.2 q.1 ℏ P r) (l.curry l)
       (𝓝 (onShellRadialCurrent m E (v * p) (p * r / ℏ) i)) := by
+  letI : NeZero v := ⟨hv⟩
   letI : NeZero ℏ := ⟨hh⟩
   intro p l
   let b := v * p

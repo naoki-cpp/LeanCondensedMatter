@@ -44,7 +44,7 @@ open scoped Interval
 /-- Proof-local bounded-operator realization of the Cartesian Born-dressed Pauli coefficients. -/
 private noncomputable def continuumBornPauliGreenOperator
     (side : SpectralSide)
-    (v m px py probeEnergy disorderStrength hbar : ℝ) :
+    (v m px py probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] :
     DiracHilbert →L[ℂ] DiracHilbert :=
   (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
     (continuumBornPauliGreenScalarCoefficient
@@ -59,7 +59,7 @@ private noncomputable def continuumBornPauliGreenOperator
 /-- The Cartesian Born-dressed propagator reduces exactly to the shared polar Pauli form. -/
 private theorem continuumBornPauliGreenOperator_polar_eq
     (side : SpectralSide)
-    (v m p θ probeEnergy disorderStrength hbar : ℝ) :
+    (v m p θ probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] :
     continuumBornPauliGreenOperator side v m
         (p * Real.cos θ) (p * Real.sin θ) probeEnergy disorderStrength hbar =
       polarPauliOperator
@@ -93,7 +93,7 @@ private theorem continuumBornPauliGreenOperator_polar_eq
 /-- Direction-indexed coefficient vector after the full polar-angle integral of the Born-dressed
 `Gᴿ σₓ Gᴬ` rung. The transverse sign is specific to this retarded/advanced ordering. -/
 def continuumBornRetardedAdvancedPauliXAngularCoefficient
-    (v m p probeEnergy disorderStrength hbar : ℝ) : Fin 2 → ℂ :=
+    (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] : Fin 2 → ℂ :=
   integratedPauliSandwichCoefficients
     (continuumBornPauliGreenScalarCoefficient
       .retarded v m p 0 probeEnergy disorderStrength hbar)
@@ -107,7 +107,7 @@ def continuumBornRetardedAdvancedPauliXAngularCoefficient
 /-- Full polar-angle Born-dressed Green-product rung at fixed radial momentum, defined from the
 Cartesian Born propagator before reducing to the shared polar form. -/
 noncomputable def continuumBornAngularRetardedAdvancedPauliXIntegral
-    (v m p probeEnergy disorderStrength hbar : ℝ) :
+    (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] :
     DiracHilbert →L[ℂ] DiracHilbert :=
   ∫ θ in (0 : ℝ)..(2 * Real.pi),
     continuumBornPauliGreenOperator .retarded v m
@@ -118,7 +118,7 @@ noncomputable def continuumBornAngularRetardedAdvancedPauliXIntegral
 
 /-- The full Born-dressed Green-product `x`-current rung closes exactly in the in-plane Pauli span. -/
 theorem continuumBornAngularRetardedAdvancedPauliXIntegral_eq
-    (v m p probeEnergy disorderStrength hbar : ℝ) :
+    (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] :
     continuumBornAngularRetardedAdvancedPauliXIntegral
         v m p probeEnergy disorderStrength hbar =
       inPlanePauliOperator
@@ -135,7 +135,7 @@ theorem continuumBornAngularRetardedAdvancedPauliXIntegral_eq
 /-- Real numerator multiplying the common retarded-advanced denominator product in the selected
 output direction. -/
 def continuumBornRetardedAdvancedPauliXAngularNumerator
-    (output : Fin 2) (v m probeEnergy disorderStrength hbar : ℝ) : ℝ :=
+    (output : Fin 2) (v m probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] : ℝ :=
   ![
     2 * Real.pi *
       (1 + continuumBornDampingScale v disorderStrength hbar ^ 2) *
@@ -146,7 +146,7 @@ def continuumBornRetardedAdvancedPauliXAngularNumerator
 /-- Closed Born angular coefficient before replacing the inverse denominator factors by their real
 product. -/
 private theorem continuumBornRetardedAdvancedPauliXAngularCoefficient_eq_inverseFactors
-    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) :
+    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] :
     continuumBornRetardedAdvancedPauliXAngularCoefficient
         v m p probeEnergy disorderStrength hbar output =
       (continuumBornRetardedAdvancedPauliXAngularNumerator output
@@ -167,13 +167,13 @@ private theorem continuumBornRetardedAdvancedPauliXAngularCoefficient_eq_inverse
 /-- Radial Green-product integrand in the selected output direction after angular reduction,
 including only the polar Jacobian `p dp`. -/
 def continuumBornRetardedAdvancedPauliXRadialIntegrand
-    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) : ℂ :=
+    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] : ℂ :=
   (p : ℂ) * continuumBornRetardedAdvancedPauliXAngularCoefficient
     v m p probeEnergy disorderStrength hbar output
 
 /-- Closed real-denominator form of the direction-indexed radial Green-product integrand. -/
 private theorem continuumBornRetardedAdvancedPauliXRadialIntegrand_eq_closed
-    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) :
+    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] :
     continuumBornRetardedAdvancedPauliXRadialIntegrand output
         v m p probeEnergy disorderStrength hbar =
       ((p * continuumBornRetardedAdvancedPauliXAngularNumerator output
@@ -187,7 +187,7 @@ private theorem continuumBornRetardedAdvancedPauliXRadialIntegrand_eq_closed
 
 /-- Real-valued form of the normalized radial current-rung integrand in either output direction. -/
 def continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrandReal
-    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero hbar] : ℝ :=
+    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] : ℝ :=
   weightedMomentumMeasurePrefactor disorderStrength hbar * p *
     continuumBornRetardedAdvancedPauliXAngularNumerator output
       v m probeEnergy disorderStrength hbar *
@@ -196,7 +196,7 @@ def continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrandReal
 
 /-- The real normalized integrand agrees with the weighted complex Green-product kernel. -/
 private theorem continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrand_eq_closed
-    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero hbar] :
+    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] :
     (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ) *
         continuumBornRetardedAdvancedPauliXRadialIntegrand output
           v m p probeEnergy disorderStrength hbar =
@@ -208,7 +208,7 @@ private theorem continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrand_eq
 
 /-- Finite-cutoff radial Green-product coefficient in the selected in-plane output direction. -/
 noncomputable def finiteCutoffContinuumBornRetardedAdvancedPauliXRadialCoefficient
-    (output : Fin 2) (v m probeEnergy disorderStrength hbar pMax : ℝ) : ℂ :=
+    (output : Fin 2) (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero v] [NeZero hbar] : ℂ :=
   ∫ p in (0 : ℝ)..pMax,
     continuumBornRetardedAdvancedPauliXRadialIntegrand output
       v m p probeEnergy disorderStrength hbar
@@ -216,14 +216,14 @@ noncomputable def finiteCutoffContinuumBornRetardedAdvancedPauliXRadialCoefficie
 /-- Finite-cutoff real coefficient of the fully normalized Born RA current rung in the selected
 output direction. -/
 noncomputable def finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient
-    (output : Fin 2) (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℝ :=
+    (output : Fin 2) (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero v] [NeZero hbar] : ℝ :=
   ∫ p in (0 : ℝ)..pMax,
     continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrandReal output
       v m p probeEnergy disorderStrength hbar
 
 /-- The orientation-sensitive transverse Green-product kernel vanishes in the massless model. -/
 @[simp] theorem continuumBornRetardedAdvancedPauliXRadialIntegrand_y_massless
-    (v p probeEnergy disorderStrength hbar : ℝ) :
+    (v p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] :
     continuumBornRetardedAdvancedPauliXRadialIntegrand 1
       v 0 p probeEnergy disorderStrength hbar = 0 := by
   rw [continuumBornRetardedAdvancedPauliXRadialIntegrand_eq_closed]
@@ -231,7 +231,7 @@ noncomputable def finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoef
 
 /-- The finite-cutoff orientation-sensitive transverse coefficient vanishes in the massless model. -/
 @[simp] theorem finiteCutoffContinuumBornRetardedAdvancedPauliXRadialCoefficient_y_massless
-    (v probeEnergy disorderStrength hbar pMax : ℝ) :
+    (v probeEnergy disorderStrength hbar pMax : ℝ) [NeZero v] [NeZero hbar] :
     finiteCutoffContinuumBornRetardedAdvancedPauliXRadialCoefficient 1
       v 0 probeEnergy disorderStrength hbar pMax = 0 := by
   simp [finiteCutoffContinuumBornRetardedAdvancedPauliXRadialCoefficient]
@@ -239,7 +239,7 @@ noncomputable def finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoef
 /-- The external disorder-line / physical-measure prefactor is one power of the Born damping scale:
 `W /(2πℏ)² = γ v² / π²`. -/
 theorem continuumBornDisorderMeasurePrefactor_eq_dampingScale
-    (v disorderStrength hbar : ℝ) [NeZero hbar] (hv : v ≠ 0) (hhbar : hbar ≠ 0) :
+    (v disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] (hv : v ≠ 0) (hhbar : hbar ≠ 0) :
     weightedMomentumMeasurePrefactor disorderStrength hbar =
       continuumBornDampingScale v disorderStrength hbar * v ^ 2 / Real.pi ^ 2 := by
   unfold weightedMomentumMeasurePrefactor continuumBornDampingScale momentumMeasurePrefactor
@@ -248,7 +248,7 @@ theorem continuumBornDisorderMeasurePrefactor_eq_dampingScale
 
 /-- Arctangent phase adapted to the real retarded-advanced denominator pair `A(p)² + B²`. -/
 def continuumBornRetardedAdvancedCurrentRungArctanPhase
-    (v m p probeEnergy disorderStrength hbar : ℝ) : ℝ :=
+    (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] : ℝ :=
   Real.arctan
     (continuumBornRADenominatorCenter v m p probeEnergy disorderStrength hbar /
       continuumBornRADenominatorWidth v m probeEnergy disorderStrength hbar)
@@ -256,7 +256,7 @@ def continuumBornRetardedAdvancedCurrentRungArctanPhase
 /-- Exact longitudinal endpoint formula with the disorder normalization already cancelled against
 the resonance width. This is the form adapted to the `disorderStrength → 0⁺` limit. -/
 theorem finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_eq_arctan_normalized
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero v] [NeZero hbar]
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hdisorder : disorderStrength ≠ 0)
     (hsum : probeEnergy ^ 2 + m ^ 2 ≠ 0) :
     finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient 0

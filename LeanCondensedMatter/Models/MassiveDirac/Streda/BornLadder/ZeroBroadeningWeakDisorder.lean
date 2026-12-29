@@ -46,6 +46,7 @@ theorem tendsto_disorder_mul_momentum_integral
           (((momentumMeasurePrefactor hbar : ℝ) : ℂ))⁻¹ *
           (((probeEnergy ^ 2 - m ^ 2) /
             (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ))) := by
+  letI : NeZero v := ⟨hvelocity⟩
   let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
   let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
   have hmeasure : (momentumMeasurePrefactor hbar : ℂ) ≠ 0 := by
@@ -88,6 +89,7 @@ theorem tendsto_orderedXY_momentumIntegral
         (((-16 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
           (probeEnergy ^ 2 + m ^ 2) /
           (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 : ℝ) : ℂ))) := by
+  letI : NeZero v := ⟨hvelocity⟩
   have terms := tendsto_pi_nhds.mp
     (tendsto_hallMomentumTerms e v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff)
   have total := (terms 0).add (terms 1)

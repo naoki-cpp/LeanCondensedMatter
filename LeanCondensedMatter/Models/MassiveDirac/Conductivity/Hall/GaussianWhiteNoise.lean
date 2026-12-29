@@ -28,6 +28,7 @@ private theorem tendsto_surface_hall (e v m E ℏ P : ℝ) [NeZero ℏ] (hv : v 
     Tendsto (fun q : ℝ × ℝ =>
       (surfaceTensor e v m E q.2 q.1 ℏ P).hallComponent 0 1)
       (l.curry l) (𝓝 (nonCrossingHallConductivity e ℏ m E hh.ne' (hallDenominator_ne_zero hmetal) : ℂ)) := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   have hN := Hall.ZeroBroadeningWeakDisorder.tendsto_hallComponent_nonCrossing
     e v m E ℏ P hv hh hmetal hcut
@@ -64,6 +65,7 @@ theorem tendsto_gaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) [NeZero ℏ] 
       (atTop.curry (atTop.curry (l.curry l)))
       (𝓝 ((-(8 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m ^ 3 / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   let N := (nonCrossingHallConductivity e ℏ m E hh.ne' (hallDenominator_ne_zero hmetal) : ℂ)
   have hn : Tendsto (fun q : ℝ × ℝ × ℝ × ℝ =>
@@ -114,6 +116,7 @@ theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiag
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         d e v m E q.2.2.2 q.2.2.1 ℏ q.2.1 q.1)
       (atTop.curry (atTop.curry (l.curry l))) (𝓝 0) := by
+  letI : NeZero v := ⟨hv⟩
   intro l G J
   let side (i : Fin 2) : SpectralSide := if i = 0 then .advanced else .retarded
   let c := ((bastinStredaTraceConductivityPrefactor ℏ * (e * v) ^ 2 : ℝ) : ℂ)
@@ -201,6 +204,7 @@ theorem tendsto_fullGaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) [NeZero �
       (atTop.curry (atTop.curry (l.curry l)))
       (𝓝 ((-(8 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m ^ 3 / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
+  letI : NeZero v := ⟨hv⟩
   intro l G J T
   have hd (d : GaussianCrossedDiagram) := tendsto_fullCrossed_sub_gaussianCrossed_ordered
     d e v m E ℏ hv hh hmetal

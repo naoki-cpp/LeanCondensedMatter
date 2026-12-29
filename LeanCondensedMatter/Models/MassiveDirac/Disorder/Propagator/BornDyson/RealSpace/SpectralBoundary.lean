@@ -84,6 +84,7 @@ private theorem tendsto_retarded_radial_moment
         (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)⁻¹ *
         F (v ^ 2 * p ^ 2)) (l.curry l)
       (nhds (finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) F)) := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   let a := E ^ 2 - m ^ 2
   let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
@@ -158,6 +159,7 @@ theorem tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
       .retarded v m E q.2 q.1 hbar P r) (l.curry l)
       (nhds (finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2)
         (fun x => polarFourierAngularKernel 0 (√x / |v| * r / hbar)))) := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   have ha : 0 < E ^ 2 - m ^ 2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]
   have hF := (continuous_polarFourierAngularKernel 0).comp
@@ -186,6 +188,7 @@ theorem tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
     Tendsto (fun q : ℝ × ℝ => deriv
       (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hh⟩) .retarded v m E q.2 q.1 hbar P) r)
         (l.curry l) (nhds (finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) F)) := by
+  letI : NeZero v := ⟨hv⟩
   letI : NeZero hbar := ⟨hh⟩
   intro l F
   have ha : 0 < E ^ 2 - m ^ 2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]
@@ -238,6 +241,7 @@ theorem tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
       side v m E q.2 q.1 hbar P r) (l.curry l)
       (nhds (finiteCutoffBornDysonRadialGreenCleanBoundary
         (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) side v m E hbar P r)) := by
+  letI : NeZero v := ⟨hv⟩
   letI : NeZero hbar := ⟨hh⟩
   intro l
   let moment := finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2)
@@ -291,6 +295,7 @@ theorem tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered
         finiteCutoffBornDysonRadialGreenCleanBoundary
           (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) side v m E hbar P r *
         InternalSpace.inPlaneSpinRotation (-θ))) := by
+  letI : NeZero v := ⟨hv⟩
   letI : NeZero hbar := ⟨hh⟩
   intro l
   have h := tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
@@ -355,6 +360,7 @@ private theorem retarded_radial_uniform_shell_data (v m E hbar P : ℝ) [NeZero 
       (∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √q.1) ∧
       (l.curry l).IsBoundedUnder (· ≤ ·) (fun q => q.1 *
         ∫ p in (0 : ℝ)..P, p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) := by
+  letI : NeZero v := ⟨hv⟩
   intro l a z
   let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
   have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
@@ -489,6 +495,7 @@ private theorem exists_uniform_retarded_radial_moment
         ∫ p in (0 : ℝ)..P, (p : ℂ) *
           (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)⁻¹ * F (r, p))
         L (l.curry l) (Set.Icc (-R) R) := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   let a := E ^ 2 - m ^ 2
   let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
@@ -560,6 +567,7 @@ private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : �
     ∃ L₀ L₁ : ℝ → ℂ, Continuous L₀ ∧ Continuous L₁ ∧
       TendstoUniformlyOn G L₀ (l.curry l) (Set.Icc (-R) R) ∧
       TendstoUniformlyOn (fun q r => deriv (G q) r) L₁ (l.curry l) (Set.Icc (-R) R) := by
+  letI : NeZero v := ⟨hv⟩
   letI : NeZero hbar := ⟨hh⟩
   intro l G
   obtain ⟨d₀, d₁, hF₀, hF₁, hd₀, hd₁, h₀, h₁⟩ := continuous_radial_test_data hbar hh
@@ -591,6 +599,7 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
       ‖finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix (_hbar_ne := ⟨hh⟩) s v m E q.2 q.1 hbar P r‖ ≤ C) ∧
     ∀ s, ContinuousOn (finiteCutoffBornDysonRadialGreenCleanBoundary
       (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) s v m E hbar P) (Set.Icc (-R) R) := by
+  letI : NeZero v := ⟨hv⟩
   letI : NeZero hbar := ⟨hh⟩
   intro l
   obtain ⟨L₀, L₁, hL₀, hL₁, hU₀, hU₁⟩ := exists_uniform_retarded_generator_and_deriv

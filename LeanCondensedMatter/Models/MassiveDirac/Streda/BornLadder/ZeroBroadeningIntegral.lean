@@ -200,6 +200,7 @@ theorem tendsto_momentumIntegral
       regime hrenorm hdet
   rcases regime with ⟨v, m, probeEnergy, disorderStrength, hbar, pMax, hpMax, hvelocity, hhbar,
     hdisorder, hmetal, hcutoff⟩
+  letI : NeZero hbar := ⟨hhbar⟩
   have hAction := Matrix.tendsto_planarRotationBlock_mulVec hRung hSolved
   have hden (side : SpectralSide) (p : ℝ) :=
     finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero

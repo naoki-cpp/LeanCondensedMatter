@@ -36,7 +36,7 @@ open ContinuousLinearMap
 
 /-- Physical momentum measure times the magnitude of the imaginary radial limit. -/
 theorem continuumBornDampingScale_eq_selfEnergyPrefactor
-    (v disorderStrength hbar : ℝ) [NeZero hbar] (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
+    (v disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
     continuumBornDampingScale v disorderStrength hbar =
       (disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
         (((2 : ℝ) * v ^ 2)⁻¹ * Real.pi) := by
@@ -123,12 +123,12 @@ theorem finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq
 
 /-- Upper-band pole half-width from the quadratic denominator at the Fermi energy. -/
 def continuumBornUpperBandDampingEnergy
-    (v m fermiEnergy disorderStrength hbar : ℝ) (_hF : fermiEnergy ≠ 0) : ℝ :=
+    (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] (_hF : fermiEnergy ≠ 0) : ℝ :=
   continuumBornRADenominatorWidth v m fermiEnergy disorderStrength hbar / (2 * fermiEnergy)
 
 /-- The half-width has the scalar and mass contributions of the projector trace. -/
 theorem continuumBornUpperBandDampingEnergy_eq
-    (v m fermiEnergy disorderStrength hbar : ℝ) (hF : fermiEnergy ≠ 0) :
+    (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] (hF : fermiEnergy ≠ 0) :
     continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength hbar hF =
       continuumBornDampingScale v disorderStrength hbar *
         (fermiEnergy + m ^ 2 / fermiEnergy) := by
@@ -138,7 +138,7 @@ theorem continuumBornUpperBandDampingEnergy_eq
 /-- The upper-band Born damping energy is strictly positive for positive disorder strength in the
 strict metallic regime `|m| < εF`. -/
 theorem continuumBornUpperBandDampingEnergy_pos
-    (v m fermiEnergy disorderStrength hbar : ℝ)
+    (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) (hdisorder : 0 < disorderStrength)
     (hmF : |m| < fermiEnergy) :
     0 < continuumBornUpperBandDampingEnergy
@@ -183,7 +183,7 @@ theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_bro
 /-- With the physical momentum measure simplified, the projected retarded self-energy approaches
 minus the positive Born damping energy. -/
 theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_dampingEnergy
-    (v m fermiEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (v m fermiEnergy disorderStrength hbar pMax : ℝ) [NeZero v] [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) (hmF : |m| < fermiEnergy)
     (hcutoff : fermiEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto

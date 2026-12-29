@@ -131,6 +131,13 @@ private theorem tendsto_finiteConductivityTableRegularDC
       (nhds (finiteLehmannDCSpectralCoefficient volume hbar T)) := by
   unfold finiteLehmannDCSpectralCoefficient
   let d (mn : ι × ι) := T.energy mn.1 - T.energy mn.2
+  have _hd (mn : ι × ι) (h : T.energy mn.1 ≠ T.energy mn.2) : d mn ≠ 0 :=
+    sub_ne_zero.mpr h
+  have _hden (mn : ι × ι) (η : ℝ) (h : T.energy mn.1 ≠ T.energy mn.2) :
+      (d mn : ℂ) * ((d mn : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) ≠ 0 := by
+    refine mul_ne_zero (Complex.ofReal_ne_zero.mpr (_hd mn h)) ?_
+    intro he
+    exact _hd mn h (by simpa using congrArg Complex.re he)
   let N (mn : ι × ι) := Complex.I * (hbar : ℂ) * T.transitionNumerator mn.1 mn.2
   have hlim : Tendsto (fun η : ℝ => ∑ mn : ι × ι, if T.energy mn.1 = T.energy mn.2 then 0 else
       N mn / ((d mn : ℂ) * ((d mn : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)))))

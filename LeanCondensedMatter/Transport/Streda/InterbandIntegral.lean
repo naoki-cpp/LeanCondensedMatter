@@ -87,7 +87,7 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentere
     show source + x - source = x by ring]
   simp only [spectralParameter, spectralParameterOfRegulator, SpectralSide.regulator,
     SpectralSide.sign, K, F, D, gap,
-    one_mul, neg_one_mul, Lorentzian.spectralKernel, ite_eq_right hΓ.ne', Complex.ofReal_div, Complex.ofReal_add,
+    one_mul, neg_one_mul, Lorentzian.spectralKernel, ite_eq_right (show 0 < Γ from hΓ).ne', Complex.ofReal_div, Complex.ofReal_add,
     Complex.ofReal_pow, Complex.ofReal_neg]
   rw [show source + x - target = source - target + x by ring]
   push_cast

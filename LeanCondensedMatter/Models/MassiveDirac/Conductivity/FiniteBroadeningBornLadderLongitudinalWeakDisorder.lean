@@ -42,6 +42,7 @@ theorem tendsto_disorder_mul_conductivity
       (nhds
         (((e ^ 2 * hbar * v ^ 2 * (probeEnergy ^ 2 - m ^ 2) /
           (Real.pi * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ))) := by
+  letI : NeZero v := ⟨hvelocity⟩
   have hhbarNe : hbar ≠ 0 := ne_of_gt hhbar
   have hmomentum :=
     tendsto_disorder_mul_momentum_integral
@@ -70,7 +71,7 @@ theorem tendsto_disorder_mul_conductivity
 /-- The scaled Born-Dyson conductivity converges directly to the microscopic Born-RTA scaled
 benchmark evaluated at any positive reference disorder strength. -/
 theorem tendsto_disorder_mul_conductivity_born_rta
-    (e v m probeEnergy hbar pMax referenceDisorderStrength : ℝ) [NeZero hbar]
+    (e v m probeEnergy hbar pMax referenceDisorderStrength : ℝ) [NeZero v] [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar)
     (hdisorder : 0 < referenceDisorderStrength)
     (hmetal : |m| < probeEnergy)

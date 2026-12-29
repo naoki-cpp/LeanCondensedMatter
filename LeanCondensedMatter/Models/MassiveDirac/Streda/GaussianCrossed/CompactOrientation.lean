@@ -94,6 +94,7 @@ theorem tendstoUniformly_weightedCrossedOrientationError (d : GaussianCrossedDia
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     TendstoUniformly (fun q : ℝ × ℝ => weightedCrossedOrientationError d v m E q.2 q.1 ℏ P)
       (fun _ => 0) (l.curry l) := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   let G (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
   let F (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1 ℏ P
@@ -183,6 +184,7 @@ theorem tendsto_integral_weightedCrossedOrientationError (d : GaussianCrossedDia
     Tendsto (fun q : ℝ × ℝ => ∫ ρ in (0 : ℝ)..R, ∫ θ in (0 : ℝ)..2 * Real.pi,
       (ρ : ℂ) * weightedCrossedOrientationError d v m E q.2 q.1 ℏ P (polarPoint2D ρ θ))
       (l.curry l) (nhds 0) := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   have hu := tendstoUniformly_weightedCrossedOrientationError d v m E ℏ P hv hh hP hmetal hcut
   exact tendsto_integral_polar_of_tendstoUniformly_zero hR hu
@@ -261,6 +263,7 @@ theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
     ∃ b : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ i r j k,
       ‖bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P r j k -
         bornDysonDiagonalDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P r j k‖ ≤ b := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   let S (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonLadderSolvedVector v m E q.2 q.1 ℏ P
   let F (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1 ℏ P
@@ -329,6 +332,7 @@ theorem tendstoUniformly_weightedCrossedDressingError (d : GaussianCrossedDiagra
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     TendstoUniformly (fun q : ℝ × ℝ => weightedCrossedDressingError d side v m E q.2 q.1 ℏ P)
       (fun _ => 0) (l.curry l) := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   let G (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
   let D (q : ℝ × ℝ) i := bornDysonDiagonalDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P
@@ -403,6 +407,7 @@ theorem tendsto_integral_weightedCrossedDressingError (d : GaussianCrossedDiagra
     Tendsto (fun q : ℝ × ℝ => ∫ ρ in (0 : ℝ)..R, ∫ θ in (0 : ℝ)..2 * Real.pi,
       (ρ : ℂ) * weightedCrossedDressingError d side v m E q.2 q.1 ℏ P (polarPoint2D ρ θ))
       (l.curry l) (nhds 0) := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   exact tendsto_integral_polar_of_tendstoUniformly_zero hR
     (tendstoUniformly_weightedCrossedDressingError d side v m E ℏ P hv hh hP hmetal hcut)
