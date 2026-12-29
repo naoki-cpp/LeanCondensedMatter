@@ -220,9 +220,11 @@ section MarkedVertices
 variable {V ι : Type*} (G : SimpleGraph V) (f : ι → V)
 
 open Classical in
-/-- Retain the indices whose image under `g` lies in a component meeting the marked family `f`. -/
+/-- Pull the marked quotient image back to the indices of `g`.
+Paths may pass through vertices outside both families. -/
 noncomputable def reachableSupport {α : Type*} {s : Finset α} (g : ↥s → V) : Finset α :=
-  s.filter fun v => ∃ hv : v ∈ s, ∃ a, G.Reachable (f a) (g ⟨v, hv⟩)
+  s.filter fun v => ∃ hv : v ∈ s,
+    (⟨v, hv⟩ : ↥s) ∈ (G.connectedComponentMk ∘ g) ⁻¹' Set.range (G.connectedComponentMk ∘ f)
 
 theorem reachableSupport_subset {α : Type*} {s : Finset α} (g : ↥s → V) :
     G.reachableSupport f g ⊆ s := by
@@ -233,7 +235,8 @@ theorem reachableSupport_subset {α : Type*} {s : Finset α} (g : ↥s → V) :
 theorem mem_reachableSupport {α : Type*} {s : Finset α} (g : ↥s → V) (v : ↥s) :
     v.1 ∈ G.reachableSupport f g ↔ ∃ a, G.Reachable (f a) (g v) := by
   classical
-  rw [reachableSupport, Finset.mem_filter]
+  simp only [reachableSupport, Finset.mem_filter, Set.mem_preimage, Set.mem_range,
+    Function.comp_apply, ConnectedComponent.eq]
   exact ⟨fun ⟨_, _, h⟩ => h, fun h => ⟨v.2, v.2, h⟩⟩
 
 /-- The quotient image has at most one point exactly when all marks are mutually

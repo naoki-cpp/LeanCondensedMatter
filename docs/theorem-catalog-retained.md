@@ -329,7 +329,6 @@ using a zero-consumer signal as grounds for changing its retention.
   component amplitudes. Includes the two-external case without a strict-time assumption.
 - `SecondQuantization.Fermionic.annihilate_comp_self` — `cᵢ cᵢ = 0`: the same-mode consequence of
   `{cᵢ, cᵢ} = 0`.
-- `Combinatorics.VertexDiagram.EvenBlocks.sum_eq_sum_externalSupportFiber` — Group the finite diagram sum by the exact support reachable from external vertices. Split each fiber only when standardizing its two pieces.
 - `Combinatorics.VertexDiagram.EvenBlocks.sum_leftSlotSet_standardizedSupportFiber` — Fixed-cardinality external-support fibers can be reindexed by standardized external and vacuum data.
 - `SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal` — The full Dyson-signed amplitude factors into standalone external-support and zero-external diagrams at arbitrary times.
 - `SecondQuantization.Fermionic.sourceVertexProduct_eq_atomicProduct` — The stable vertex-order product becomes the ordered atomic product with the fermionic permutation sign, including time ties.
