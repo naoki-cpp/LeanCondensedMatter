@@ -76,13 +76,24 @@ def shift (s : SpectralSide) (x y E : ℝ) : Matrix2 :=
   spectralParameter s E D.broadening • (1 : Matrix2) -
     RashbaExchange.hamiltonian D.slice.toRashba x y - D.selfEnergy s E
 
-/-- The signed charge enters each current once. -/
+open scoped Classical in
+/-- The signed charge enters each current once. Extend the Green function by
+zero at singular shifts. Only the regular points satisfy the inverse laws. -/
 def response : LinearField DiracHilbert (ℝ × ℝ) (Fin 2) where
-  green s p E := toOp ((D.shift s p.1 p.2 E)⁻¹)
+  green s p E := if IsUnit (D.shift s p.1 p.2 E) then
+    toOp ((D.shift s p.1 p.2 E)⁻¹) else 0
   current j p := (D.charge : ℂ) •
     RashbaExchange.velocityBoundedOperator D.slice.toRashba j p.1 p.2
   surfaceSelfEnergy := D.surfaceSelfEnergy
   fieldSelfEnergy := D.fieldSelfEnergy
+
+/-- Two-sided Green identities on the resolvent set. -/
+theorem green_inverse {s : SpectralSide} {x y E : ℝ} (h : IsUnit (D.shift s x y E)) :
+    toOp (D.shift s x y E) * D.response.green s (x, y) E = 1 ∧
+    D.response.green s (x, y) E * toOp (D.shift s x y E) = 1 := by
+  have hd := (Matrix.isUnit_iff_isUnit_det _).mp h
+  simp only [response, if_pos h, ← map_mul, Matrix.mul_nonsing_inv _ hd,
+    Matrix.nonsing_inv_mul _ hd, map_one, and_self]
 
 /-- Retarded solution of the two scalar equations at the energy in question. -/
 def SolvesAt (E : ℝ) : Prop :=
@@ -162,10 +173,7 @@ theorem kinetic {E : ℝ} {sol : D.SolvesAt E} {j : Fin 2} (h : D.IsResponseAt s
   have inv (s : SpectralSide) :
       toOp (D.shift s x y E) * D.response.green s (x, y) E = 1 ∧
       D.response.green s (x, y) E * toOp (D.shift s x y E) = 1 := by
-    have hd := (Matrix.isUnit_iff_isUnit_det _).mp ((D.equilibrium sol s).1 p hp θ)
-    change IsUnit (D.shift s x y E).det at hd
-    simp only [response, ← map_mul, Matrix.mul_nonsing_inv _ hd,
-      Matrix.nonsing_inv_mul _ hd, map_one, and_self]
+    exact D.green_inverse ((D.equilibrium sol s).1 p hp θ)
   have hu : U = D.response.surfaceSelfEnergy j E := h.surface.symm
   rw [hu]
   exact surfaceGreen_kinetic K L R A J (D.response.surfaceSelfEnergy j E)

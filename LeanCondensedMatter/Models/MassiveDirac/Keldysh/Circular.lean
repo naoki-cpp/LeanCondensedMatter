@@ -100,9 +100,20 @@ private theorem green_turn (s : SpectralSide) (x y : ℝ) :
       RashbaExchange.rashbaPauliCoefficients, map_sub, map_smul, map_add, hS, h1, hx, hy,
       hz, Complex.ofReal_mul, Complex.ofReal_neg]
     module
-  change toOp ((D.shift s (-y) x E)⁻¹) = turn (toOp ((D.shift s x y E)⁻¹))
-  rw [turn_op, he, Matrix.mul_inv_rev, Matrix.mul_inv_rev, Matrix.inv_eq_right_inv VU,
-    Matrix.inv_eq_right_inv UV, mul_assoc]
+  have hu : IsUnit U := ⟨⟨U, V, UV, VU⟩, rfl⟩
+  have hv : IsUnit V := ⟨⟨V, U, VU, UV⟩, rfl⟩
+  by_cases h : IsUnit (D.shift s x y E)
+  · have ht : IsUnit (D.shift s (-y) x E) := by rw [he]; exact (hu.mul h).mul hv
+    apply left_inv_eq_right_inv (D.green_inverse ht).2
+    rw [map_one] at h1
+    rw [he, ← turn_op, ← turn_mul, (D.green_inverse h).1, h1]
+  · have ht : ¬IsUnit (D.shift s (-y) x E) := by
+      intro hrot
+      apply h
+      have hback := (hv.mul hrot).mul hu
+      rw [he, ← mul_assoc, ← mul_assoc, VU, one_mul, mul_assoc, VU, mul_one] at hback
+      exact hback
+    simp only [response, if_neg h, if_neg ht, map_zero]
 
 private theorem current_turn (x y : ℝ) :
     D.response.current 1 (-y, x) = turn (D.response.current 0 (x, y)) := by
@@ -304,16 +315,21 @@ private theorem on_disk {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
   · exact fun p hp => (hf.1 p hp).congr (fun θ _ => h p hp θ)
   · exact hf.2.congr (fun p hp => radial p (Set.Ioc_subset_Icc_self hp))
 
-private theorem star_green (x y : ℝ) (_hr : IsUnit (D.shift .retarded x y E))
-    (_ha : IsUnit (D.shift .advanced x y E)) :
+private theorem star_green (x y : ℝ) (hr : IsUnit (D.shift .retarded x y E))
+    (ha : IsUnit (D.shift .advanced x y E)) :
     star (D.response.green .retarded (x, y) E) = D.response.green .advanced (x, y) E := by
   have hZ : star sigmaZ = sigmaZ := (pauliBasis_isHermitian .z).isSelfAdjoint.star_eq
   have hs : star (D.selfEnergy .retarded E) = D.selfEnergy .advanced E := by
     rw [selfEnergy, star_add, star_smul, star_smul, star_one, hZ]
     rfl
-  simp only [response, shift, ← map_star, RashbaExchange.star_dysonGreenMatrix, hs,
-    star_spectralParameter]
-  rfl
+  have he : star (D.shift .retarded x y E) = D.shift .advanced x y E := by
+    simp only [shift, star_sub, star_smul, star_one, hs,
+      (RashbaExchange.hamiltonian_isHermitian D.slice.toRashba x y).isSelfAdjoint.star_eq,
+      star_spectralParameter]
+    rfl
+  have hl := congrArg star (D.green_inverse hr).1
+  rw [star_mul, ← map_star, he, star_one] at hl
+  exact left_inv_eq_right_inv hl (D.green_inverse ha).1
 
 private theorem star_current (j : Fin 2) (x y : ℝ) :
     star (D.response.current j (x, y)) = D.response.current j (x, y) := by
