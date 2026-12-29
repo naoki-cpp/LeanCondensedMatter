@@ -491,7 +491,7 @@
     "diagonalCoeff_evolve_annihilate_comp_create",
     "grandCanonicalGibbsExpectation_eq_sum_pairing_concrete",
     "orderedProduct_mem_grandCanonicalGibbsDomain",
-    "Common.interactionPicture_numberConservingVertex_sub_chemicalPotential",
+    "Common.NumberConservingVertexLabel.totalEnergyShift_const",
     "SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion",
     "SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion",
     "SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",

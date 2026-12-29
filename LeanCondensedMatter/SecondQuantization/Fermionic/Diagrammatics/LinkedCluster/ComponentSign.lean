@@ -67,12 +67,12 @@ theorem componentExternalOrderSign_eq_supportedParts
   congr 1
   apply d.componentExternalShuffle.orderedBlockInversionCount_eq_sum_offDiag
   intro B hB
-  have hVac : B.1.toLeft = ∅ :=
-    Finset.eq_empty_iff_forall_notMem.mpr fun e he => by
-      have h : (d.vertexGraph.connectedComponentMk (Sum.inl e)).toPart = B :=
-        Subtype.ext ((d.vertexGraph.componentPartition.part_eq_iff_mem B.2).2 (Finset.mem_toLeft.mp he))
-      exact hB (h ▸ hcover e)
-  simp [Combinatorics.VertexDiagram.EvenBlocks.externalPairCount, hVac]
+  refine (d.componentExternalShuffle.card_blockSlotSet B).symm.trans
+    (Finset.card_eq_zero.mpr (Finset.eq_empty_iff_forall_notMem.mpr ?_))
+  intro e he
+  have h : (d.vertexGraph.connectedComponentMk (Sum.inl e)).toPart = B :=
+    (d.componentExternalShuffle.mem_blockSlotSet B e).mp he
+  exact hB (h ▸ hcover e)
 
 /-- A diagram with all external insertions in one connected component has no
 external regrouping sign, even if additional pure-vacuum components remain.
