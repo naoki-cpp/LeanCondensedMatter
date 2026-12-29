@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.Analysis.PolarDisk
 import LeanCondensedMatter.Transport.Keldysh
+import LeanCondensedMatter.Transport.Keldysh.Disk
 import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew
-import LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import Mathlib.Tactic.LinearCombination
