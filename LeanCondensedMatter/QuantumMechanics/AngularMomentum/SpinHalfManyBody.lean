@@ -96,21 +96,16 @@ theorem spinDot_eq_exchange (hbar : ℝ) (i j : Site) (hij : i ≠ j) :
       (2 • (exchange i j).toLinearMap - LinearMap.id) := by
   simp only [spinDot, spinMatrix_cartesianBasisVector, map_smul, smul_mul_assoc,
     mul_smul_comm, smul_smul, ← Finset.smul_sum]
-  ext ψ c
-  have hswap := Equiv.comp_swap_eq_update i j c
-  have hui := Function.update_eq_self i c
-  have huj := Function.update_eq_self j c
-  have spin_cases : ∀ s : Fin 2, s = 0 ∨ s = 1 := by decide
-  rcases spin_cases (c i) with hci | hci <;> rcases spin_cases (c j) with hcj | hcj
-  all_goals
-    simp only [hci, hcj] at hui huj hswap
-    simp [InternalSpace.sum_pauliAxis, InternalSpace.pauliBasis, atSite_apply, exchange_apply,
-      InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ,
-      Fin.sum_univ_two, hij.symm, hci, hcj,
-      hswap, Function.update_comm hij, hui, huj]
-    ring_nf
-    simp only [Complex.I_sq]
+  congr 1
+  · push_cast
     ring
+  ext ψ c
+  simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply, mul_apply_eq_comp,
+    atSite_apply, Function.update_of_ne hij.symm, Finset.mul_sum, ← mul_assoc]
+  simp_rw [Finset.sum_comm (s := Finset.univ (α := InternalSpace.PauliAxis)),
+    ← Finset.sum_mul, InternalSpace.sum_pauliBasis_mul_pauliBasis]
+  simp [-Fin.sum_univ_two, Matrix.single_apply, Matrix.one_apply, ite_and, sub_mul, mul_ite,
+    ite_mul, exchange_apply, Equiv.comp_swap_eq_update, Function.update_comm hij]
 
 /-- Completely symmetric spin states: invariant under every permutation of the sites.
 This allows superpositions across different total z-spin sectors. -/

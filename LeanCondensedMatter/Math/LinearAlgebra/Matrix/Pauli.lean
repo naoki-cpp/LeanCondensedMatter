@@ -1,3 +1,4 @@
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.Matrix.Hermitian
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.CrossProduct
@@ -311,6 +312,21 @@ theorem eq_pauliAffine_coefficients (M : PauliMatrix) :
     M = pauliScalarCoefficient M • (1 : PauliMatrix) +
       pauliCombination (pauliVectorCoefficient M) :=
   (pauliAffineCoordinates.left_inv M).symm
+
+/-- Pauli completeness (Fierz identity). The `(k, l)` entry of the reconstruction of
+the matrix unit `E_{ji}` gives `2 δ_{jk} δ_{il} - δ_{ij} δ_{kl}` for the contraction. -/
+theorem sum_pauliBasis_mul_pauliBasis (i j k l : Fin 2) :
+    (∑ a, pauliBasis a i j * pauliBasis a k l) =
+      2 * Matrix.single j i (1 : ℂ) k l - (1 : PauliMatrix) i j * (1 : PauliMatrix) k l := by
+  have htr : (Matrix.single j i (1 : ℂ)).trace = (1 : PauliMatrix) i j := by
+    simpa only [mul_one, one_smul] using Matrix.trace_single_mul j i (1 : ℂ) (1 : PauliMatrix)
+  have h := congrArg (fun M : PauliMatrix => M k l)
+    (eq_pauliAffine_coefficients (Matrix.single j i 1))
+  simp only [pauliCombination, Fintype.linearCombination_apply, Matrix.add_apply,
+    Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, pauliScalarCoefficient_eq_half_trace,
+    pauliVectorCoefficient_eq_half_trace, Matrix.trace_mul_single, MulOpposite.op_one,
+    one_smul, div_mul_eq_mul_div₀, ← Finset.sum_div, htr] at h
+  linear_combination -2 * h
 
 /-- Conjugation by `σ_z` leaves the scalar Pauli coefficient unchanged. -/
 @[simp] theorem pauliScalarCoefficient_pauliZ_conjugate (M : PauliMatrix) :
