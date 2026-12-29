@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.OrderedSimplex.EventCut
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponential
 import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
@@ -475,6 +476,41 @@ theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
       have hsub : n - k - (s - k) = n - s := by omega
       rw [hsub]
       simp only [mul_assoc]
+
+/-- Two arbitrary observables in stable time order give the thermal Dyson trace.
+Equal times retain A before B. Only the open ordered chamber contributes. -/
+theorem orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff [Nonempty Config]
+    (energy : Config → ℝ) (V A B : Module.End ℂ (AlgebraicFock Config))
+    (n : ℕ) (t : Fin 2 → ℝ) {β : ℝ}
+    (h0 : 0 ≤ t 1) (ht : t 1 ≤ t 0) (hβ : t 0 ≤ β)
+    (f : (Fin n → ℝ) → ℂ)
+    (h : ∀ σ : Fin n → ℝ, StrictAnti σ →
+      let ext : Fin 2 → Module.End ℂ (AlgebraicFock Config) := fun e =>
+        if e = 0 then interactionPicture energy A (t 0) else interactionPicture energy B (t 1)
+      let vertex := fun i => -interactionPicture energy V (σ i)
+      f σ = finiteGibbsExpectation energy β
+        (((Combinatorics.stableEventOrder t σ).map (Sum.elim ext vertex)).prod)) :
+    (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) *
+        intervalIntegral.orderedSimplexIntegral n β f =
+      dysonTwoInsertionTraceCoeff energy V (finiteContinuousOperatorAlgEquiv A)
+        (finiteContinuousOperatorAlgEquiv B) (β - t 0) (t 0 - t 1) (t 1) n := by
+  rw [← intervalIntegral.orderedSimplexIntegral_smul]
+  apply orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff energy V A B n h0 ht hβ
+  intro σ hσ _
+  let ext : Fin 2 → Module.End ℂ (AlgebraicFock Config) := fun e =>
+    if e = 0 then interactionPicture energy A (t 0) else interactionPicture energy B (t 1)
+  let vertex := fun i => -interactionPicture energy V (σ i)
+  change (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) * f σ = _
+  rw [h σ hσ, eigenbasisPartitionFunction_mul_finiteGibbsExpectation]
+  have hcut := intervalIntegral.stableEventOrder_prod_two_eq_cut t ht σ hσ ext vertex
+  change ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (continuousDiagonalEvolution energy (-β) * finiteContinuousOperatorAlgEquiv
+      (((Combinatorics.stableEventOrder t σ).map (Sum.elim ext vertex)).prod)) = _
+  rw [hcut]
+  simp only [Nat.add_sub_of_le (intervalIntegral.orderedSimplexAboveCutCount_antitone ht σ),
+    map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
+    Function.comp_def, vertex, map_neg, continuousInteractionPicture, ext,
+    ite_eq_left (show (0 : Fin 2) = 0 from rfl), ite_eq_right (show (1 : Fin 2) ≠ 0 by decide)]
 
 end
 end SecondQuantization.Common

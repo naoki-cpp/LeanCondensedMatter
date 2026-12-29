@@ -416,39 +416,16 @@ theorem weightedPairedSourceDysonCoefficient_mul_partition_eq_trace
       Common.dysonTwoInsertionTraceCoeff energy V
         (Common.finiteContinuousOperatorAlgEquiv A) (Common.finiteContinuousOperatorAlgEquiv B)
         (β - τ) (τ - τ') τ' n
-  rw [← intervalIntegral.orderedSimplexIntegral_smul]
-  apply Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff energy V A B n h0 horder hβ
-  · intro σ hσ _
-    let ext : Fin 2 → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode := fun e =>
-      if e = 0 then imaginaryTimeEvolve δ τ (occupationDgamma leftKernel)
-      else imaginaryTimeEvolve δ τ' (occupationDgamma rightKernel)
-    let vertex : Fin n → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-      fun i => -Common.interactionPicture energy V (σ i)
-    let X := ((Combinatorics.stableEventOrder (m := 2)
-      (Common.twoPointExternalTimes τ τ') σ).map (Sum.elim ext vertex)).prod
-    have hG : bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel σ =
-        Common.finiteGibbsExpectation energy β X := by
-      have h := congrArg (Common.finiteGibbsExpectation energy β)
-        (stableEventOrder_prod_sum_eq_interaction δ
-          (Common.twoPointExternalTimes τ τ') ext g σ)
-      simpa only [bilinearObservableDysonIntegrand, bilinearObservableTimedEventOperator, sub_zero, map_sum, map_smul,
-        smul_eq_mul, energy, X, ext, vertex, V] using h
-    change Z * bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel σ = _
-    rw [hG, Common.eigenbasisPartitionFunction_mul_finiteGibbsExpectation]
-    have hcuts : intervalIntegral.orderedSimplexAboveCutCount (Common.twoPointExternalTimes τ τ' 0) σ ≤
-        intervalIntegral.orderedSimplexAboveCutCount (Common.twoPointExternalTimes τ τ' 1) σ :=
-      intervalIntegral.orderedSimplexAboveCutCount_antitone horder σ
-    have hcut := intervalIntegral.stableEventOrder_prod_two_eq_cut
-      (Common.twoPointExternalTimes τ τ') horder σ hσ ext vertex
-    change X = _ at hcut
-    rw [hcut]
-    simp only [Nat.add_sub_of_le hcuts]
-    rw [Common.twoPointExternalTimes_zero, Common.twoPointExternalTimes_one]
-    simp only [Nat.add_sub_of_le (intervalIntegral.orderedSimplexAboveCutCount_antitone horder σ),
-      map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
-      Function.comp_def, vertex, map_neg, Common.continuousInteractionPicture, ext,
-      ite_eq_left (show (0 : Fin 2) = 0 from rfl), ite_eq_right (show (1 : Fin 2) ≠ 0 by decide),
-      Common.interactionPicture, imaginaryTimeEvolve, A, B, energy]
+  apply Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff energy V A B n
+    (Common.twoPointExternalTimes τ τ') h0 horder hβ
+  intro σ _
+  let ext : Fin 2 → Module.End ℂ (OccupationFock Mode) := fun e =>
+    if e = 0 then imaginaryTimeEvolve δ τ A else imaginaryTimeEvolve δ τ' B
+  have h := congrArg (Common.finiteGibbsExpectation energy β)
+    (stableEventOrder_prod_sum_eq_interaction δ (Common.twoPointExternalTimes τ τ') ext g σ)
+  simpa only [bilinearObservableDysonIntegrand, bilinearObservableTimedEventOperator, sub_zero,
+    map_sum, map_smul, smul_eq_mul, energy, ext, V, A, B, Common.twoPointExternalTimes_zero,
+    Common.twoPointExternalTimes_one, imaginaryTimeEvolve, Common.interactionPicture] using h
 
 /-- The coincident creation-annihilation insertion has the actual
 one-observable thermal trace coefficient, multiplied by the free partition
