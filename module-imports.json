@@ -332,7 +332,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.Dyson.Series",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Dyson/Series.lean",
       "imports": [],
-      "externalImportCount": 10
+      "externalImportCount": 11
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Dyson.Volterra",
@@ -3196,11 +3196,10 @@
         "LeanCondensedMatter.Transport.Keldysh",
         "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
-        "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
         "LeanCondensedMatter.Transport.Streda.TraceKernel",
         "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Dilution",
