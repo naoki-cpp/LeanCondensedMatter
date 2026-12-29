@@ -86,16 +86,16 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
   let S : Finset (Fin n) := Finset.univ
   let d : WickDiagram Mode r E n := (ComponentAssembly.assembleDiagram π heven σ) S F
   have hfull := ComponentAssembly.componentPartition_assembleDiagram π heven σ S F hconnected
-  have hVac := surjective_componentMk_inl_of_externalBlockOwner_fibers π _ d.vertexGraph hfull
-  have hpart := ((componentPartition_eq_externalBlockOwner_fibers_iff π _ d.vertexGraph).mp hfull).1
+  have hVac := surjective_componentMk_inl_of_extendPart π _ d.vertexGraph hfull
+  have hpart := ((π.fibers_eq_extendPart_iff _ d.vertexGraph.connectedComponentMk).mp hfull).1
   let reindex : d.vertexGraph.componentPartition.parts ≃ π.parts :=
-    (Finpartition.fiberPartsEquivAlong d.vertexGraph.connectedComponentMk Sum.inl hVac).trans
+    (Finpartition.fiberPartsEquivAlong d.vertexGraph.connectedComponentMk Sum.inl (fun {_} _ => hVac _)).trans
       (Equiv.subtypeEquivRight (fun _ => by
         rw [show Finpartition.fibers (d.vertexGraph.connectedComponentMk ∘ Sum.inl) = π from hpart]))
   have hblock (C : d.vertexGraph.componentPartition.parts) :
       (reindex C : Finset (Fin (2 * E))) =
         (C.1 : Finset ((Fin (2 * E) ⊕ ↥S))).toLeft :=
-    Finpartition.fiberPartsEquivAlong_inl d.vertexGraph.connectedComponentMk hVac C
+    Finpartition.fiberPartsEquivAlong_inl d.vertexGraph.connectedComponentMk (fun {_} _ => hVac _) C
   have hlocal (B : π.parts) :
       (∑ order, WickDiagram.orderedDysonAmplitude
           (d.componentOrderedDiagram (reindex.symm B)) ε β g
@@ -110,7 +110,7 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
       rw [← hblock, Equiv.apply_symm_apply]
     have hsector : rightSubtypeSector C.1 = S ∩ σ.blockSlotSet B := by
       rw [rightSubtypeSector_eq_filter C.1 (fun v => σ.owner v = B)
-        (fun v => mem_component_iff_externalBlockOwner π _ d.vertexGraph hfull C B hB (.inr v))]
+        (fun v => π.mem_iff_extendPart _ d.vertexGraph.componentPartition hfull C B hB (.inr v))]
       ext v
       simp only [S, Finset.mem_filter, Finset.mem_inter, σ.mem_blockSlotSet]
     have hcount : d.externalPairCount C = B.1.card / 2 :=
@@ -259,10 +259,12 @@ theorem fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock
       rw [hp]
       exact B.2
     obtain ⟨C, hC⟩ :=
-      (Finpartition.fiberPartsEquivAlong d.1.1.vertexGraph.connectedComponentMk Sum.inl d.2).surjective
+      (Finpartition.fiberPartsEquivAlong d.1.1.vertexGraph.connectedComponentMk Sum.inl
+        (fun {_} _ => d.2 _)).surjective
         ⟨B.1, hB⟩
     have hleft : C.1.toLeft = B.1 :=
-      (Finpartition.fiberPartsEquivAlong_inl _ d.2 C).symm.trans (congrArg Subtype.val hC)
+      (Finpartition.fiberPartsEquivAlong_inl d.1.1.vertexGraph.connectedComponentMk
+        (fun {_} _ => d.2 _) C).symm.trans (congrArg Subtype.val hC)
     rw [← hleft] at hodd
     exact (hodd (d.1.1.externalSector_card_even C)).elim
   · simp only [hp, ↓reduceIte]
