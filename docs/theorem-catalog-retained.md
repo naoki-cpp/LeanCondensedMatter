@@ -830,7 +830,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.completedFockUnitary_trans` — Functoriality fixes the order of lifted unitary composition, independently of one-parameter groups.
 - `SecondQuantization.Fermionic.componentExternalOrderSign_eq_of_blockOrder` — The physical diagram supplies even external counts for all components, including vacuum components, without an extra parity assumption.
 - `SecondQuantization.Fermionic.componentExternalOrderSign_eq_one_of_allExternalVerticesConnected` — A single component containing all external vertices has trivial fermionic regrouping sign even with disconnected vacuum pieces.
-- `SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts` — The sign reduces to the supported-component inversion sum without assuming vacuum freedom or a special placement of vacuum blocks.
+- `SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts` — The inversion sum may use any finite family containing every component that meets the external sector.
 - `SecondQuantization.Fermionic.weightedGroupedSourceCumulantSeries_eq_sum_connectedOver` — For a nonempty support partitioned into separated even blocks, a finite weighted sum of grouped source cumulants keeps the signed elementary partitions connected over that grouping. The inverse temperature must be nonnegative when the support contains at least four slots.
 - `SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum` — The finite positive-time transition sum separates the occupied initial mode from the unoccupied final mode before Fourier integration.
 - `SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt` — The strictly ordered connected free bubble fixes the overall minus sign and the opposite orientations of the two propagators.
@@ -1051,7 +1051,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.sequenceInteractionPicture_eq_smul` — Separates label-dependent time factors from an ordered product, also when insertion times coincide.
 - `SecondQuantization.Common.support_interactionPicture_basisState` — Diagonal interaction-picture evolution preserves each basis column’s exact support because each matrix entry is rescaled by a nonzero factor.
 - `SimpleGraph.Iso.componentPartitionAlong_eq` — Shows invariance of the pulled-back component partition under a graph isomorphism transporting the marked family.
-- `SimpleGraph.mem_markedComponentParts` — Characterizes a marked component block by a marked vertex in that component.
 - `SimpleGraph.subsingleton_range_componentMk_iff` — Relates mutual reachability to the quotient image having at most one element, even for an empty family.
 - `SimpleGraph.preconnected_iff_surjective_and_subsingleton_range` — Separates ambient connectivity into coverage of all connected components and mutual reachability of the marked vertices.
 - `SimpleGraph.componentPartition_part_eq_iff_reachable` — Equates equality of finite component blocks with reachability, allowing rewriting in either direction.

@@ -48,18 +48,19 @@ theorem componentExternalOrderSign_eq_of_blockOrder
     (by norm_num [Common.Statistics.zetaInt_fermion])
     order₁ order₂ (fun B _ _ _ => Even.mul_right ⟨d.externalPairCount B, by omega⟩ _)
 
-/-- The external-order fermionic sign only involves connected components
-meeting the external sector. Pure-vacuum components may occur anywhere in
-the explicit block order but contribute no inversions. -/
+/-- Any family covering the external components suffices for the sign sum.
+Extra vacuum components contribute no inversions. -/
 theorem componentExternalOrderSign_eq_supportedParts
     {S : Finset (Fin N)}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
     (blockOrder :
       d.vertexGraph.componentPartition.parts ≃
-        Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
+        Fin (Fintype.card d.vertexGraph.componentPartition.parts))
+    (support : Finset d.vertexGraph.componentPartition.parts)
+    (hcover : ∀ e, (d.vertexGraph.connectedComponentMk (Sum.inl e)).toPart ∈ support) :
     componentExternalOrderSign d blockOrder =
       (Common.Statistics.fermion.zetaInt : ℂ) ^
-        (∑ BC ∈ (d.vertexGraph.markedComponentParts Sum.inl).offDiag,
+        (∑ BC ∈ support.offDiag,
           if blockOrder BC.1 < blockOrder BC.2 then
             d.componentExternalShuffle.blockInversionCount BC.1 BC.2 else 0) := by
   unfold componentExternalOrderSign
@@ -67,8 +68,10 @@ theorem componentExternalOrderSign_eq_supportedParts
   apply d.componentExternalShuffle.orderedBlockInversionCount_eq_sum_offDiag
   intro B hB
   have hVac : B.1.toLeft = ∅ :=
-    Finset.eq_empty_iff_forall_notMem.mpr fun e he =>
-      hB ((d.vertexGraph.mem_markedComponentParts Sum.inl B).2 ⟨e, Finset.mem_toLeft.mp he⟩)
+    Finset.eq_empty_iff_forall_notMem.mpr fun e he => by
+      have h : (d.vertexGraph.connectedComponentMk (Sum.inl e)).toPart = B :=
+        Subtype.ext ((d.vertexGraph.componentPartition.part_eq_iff_mem B.2).2 (Finset.mem_toLeft.mp he))
+      exact hB (h ▸ hcover e)
   simp [Combinatorics.VertexDiagram.EvenBlocks.externalPairCount, hVac]
 
 /-- A diagram with all external insertions in one connected component has no
@@ -86,8 +89,11 @@ theorem componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
     componentExternalOrderSign d blockOrder = 1 := by
   classical
-  rw [componentExternalOrderSign_eq_supportedParts d blockOrder,
-    d.vertexGraph.markedComponentParts_eq_singleton Sum.inl anchor hconnected]
+  let A := (d.vertexGraph.connectedComponentMk (Sum.inl anchor)).toPart
+  have hcover (e) : (d.vertexGraph.connectedComponentMk (Sum.inl e)).toPart ∈ ({A} : Finset _) :=
+    Finset.mem_singleton.mpr (congrArg SimpleGraph.ConnectedComponent.toPart
+      (hconnected ⟨e, rfl⟩ ⟨anchor, rfl⟩))
+  rw [componentExternalOrderSign_eq_supportedParts d blockOrder {A} hcover]
   simp
 
 /-- For every vacuum-free physical Wick diagram, its source external-partition
