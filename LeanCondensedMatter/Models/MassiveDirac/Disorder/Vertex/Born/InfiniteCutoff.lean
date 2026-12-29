@@ -198,8 +198,8 @@ private theorem continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV_x_we
       (continuumBornDisorderStrengthOfDampingScale v hbar gamma) hbar ≠ 0 := by
     rw [continuumBornRADenominatorWidth_weakDisorderStrength v m probeEnergy hbar gamma hvelocity hhbar]
     exact mul_ne_zero (mul_ne_zero two_ne_zero hgamma) hsum.ne'
-  rw [continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV, dif_pos hw,
-    continuumBornRAWeakDisorderArctanMass, if_neg hgamma]
+  rw [continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV, dite_eq_left hw,
+    continuumBornRAWeakDisorderArctanMass, ite_eq_right hgamma]
   unfold continuumBornRetardedAdvancedPauliXAngularNumerator continuumBornRARadialIntegralUVLimit
   simp only [Matrix.cons_val_zero]
   rw [continuumBornDisorderMeasurePrefactor_weakDisorderStrength
@@ -227,8 +227,8 @@ private theorem continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV_y_we
       (continuumBornDisorderStrengthOfDampingScale v hbar gamma) hbar ≠ 0 := by
     rw [continuumBornRADenominatorWidth_weakDisorderStrength v m probeEnergy hbar gamma hvelocity hhbar]
     exact mul_ne_zero (mul_ne_zero two_ne_zero hgamma) hsum.ne'
-  rw [continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV, dif_pos hw,
-    continuumBornRAWeakDisorderArctanMass, if_neg hgamma]
+  rw [continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV, dite_eq_left hw,
+    continuumBornRAWeakDisorderArctanMass, ite_eq_right hgamma]
   unfold continuumBornRetardedAdvancedPauliXAngularNumerator continuumBornRARadialIntegralUVLimit
   simp only [Matrix.cons_val_one, Matrix.cons_val_zero]
   rw [continuumBornDisorderMeasurePrefactor_weakDisorderStrength
@@ -290,7 +290,7 @@ private theorem tendsto_continuumBornRAWeakDisorderArctanMass_zero
   rw [show Real.pi / 2 + Real.pi / 2 = Real.pi by ring] at hlim
   refine hlim.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with gamma hg
-  rw [continuumBornRAWeakDisorderArctanMass, if_neg (show 0 < gamma from hg).ne']
+  rw [continuumBornRAWeakDisorderArctanMass, ite_eq_right (show 0 < gamma from hg).ne']
 
 /-- Metallic weak-disorder limit of the infinite-cutoff longitudinal one-rung coefficient. The
 limit is the canonical scalar rung coefficient already used by the fixed-cutoff transport bridge. -/

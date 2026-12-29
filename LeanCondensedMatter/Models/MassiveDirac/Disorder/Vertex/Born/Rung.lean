@@ -316,7 +316,7 @@ theorem finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_
             Real.arctan (A / B)) by
     simpa [A, B, continuumBornRADenominatorProduct,
       continuumBornRADenominatorCenter, mul_comm] using hradial]
-  simp only [continuumBornRetardedAdvancedCurrentRungArctanPhase, if_neg hwidth]
+  simp only [continuumBornRetardedAdvancedCurrentRungArctanPhase, ite_eq_right hwidth]
   dsimp [A, B]
   rw [show
       (v ^ 2 * pMax ^ 2 -

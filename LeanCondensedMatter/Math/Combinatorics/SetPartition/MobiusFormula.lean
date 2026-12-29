@@ -95,7 +95,7 @@ theorem mu_bot_top_eq_factorial_ite (S : Finset α) :
     mu ℤ (⊥ : Finpartition S) ⊤ =
       if S = ∅ then 1 else (-1 : ℤ) ^ (S.card - 1) * (S.card - 1).factorial := by
   by_cases hS : S = ∅
-  · rw [if_pos hS]
+  · rw [ite_eq_left hS]
     subst S
     have hbotTop : (⊥ : Finpartition (⊥ : Finset α)) = ⊤ := Subsingleton.elim _ _
     simp [hbotTop]

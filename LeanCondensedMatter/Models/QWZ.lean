@@ -608,11 +608,11 @@ private theorem northMass_pos (hm : 2 < m) (k : ℝ × ℝ) : 0 < northMass m k 
 private def chartQuotient (a d : ℝ) : ℝ := if d = 0 then 0 else a / d
 
 private theorem chartQuotient_eq {a d : ℝ} (hd : d ≠ 0) : chartQuotient a d = a / d :=
-  if_neg hd
+  ite_eq_right hd
 
 @[simp] private theorem zero_chartQuotient (d : ℝ) : chartQuotient 0 d = 0 := by
   by_cases hd : d = 0
-  · exact if_pos hd
+  · exact ite_eq_left hd
   · rw [chartQuotient_eq hd, zero_div]
 
 private theorem continuousOn_chartQuotient {X : Type*} [TopologicalSpace X]
@@ -858,7 +858,7 @@ private theorem continuous_northConnectionDerivativeX
     fun_prop
   have hden : Continuous (fun k : ℝ × ℝ => 2 * E k ^ 3 * (E k + Z k) ^ 2) := by
     fun_prop
-  apply continuous_iff_continuousOn_univ.mpr
+  apply continuousOn_univ.mp
   refine continuousOn_chartQuotient hnum.continuousOn hden.continuousOn fun k _ => ?_
   have he := energy_pos hg k
   exact mul_ne_zero (mul_ne_zero two_ne_zero (pow_ne_zero _ he.ne'))
@@ -1681,7 +1681,7 @@ private theorem interband_sub_dc (k u v : ℝ × ℝ) (z : ℂ)
     rw [eq_neg_of_add_eq_zero_left h, neg_sq]
     exact sub_self _
   dsimp only [d] at hminus hplus
-  simp only [interbandHallWeight, map_sub, interbandCurrentCorrelator, if_neg hminus, if_neg hplus]
+  simp only [interbandHallWeight, map_sub, interbandCurrentCorrelator, ite_eq_right hminus, ite_eq_right hplus]
   exact pole_sub_dc _ _ _ z hd hz hden
 
 /-- Quadratic regulator error uniform over the grid size, including the empty grid.
@@ -1706,7 +1706,7 @@ theorem exists_norm_regularizedFiniteInterbandHall_sub_le (e hbar : ℝ) (hhbar 
   intro n z hz hzL
   cases n with
   | zero =>
-    rw [regularizedFiniteInterbandHall, if_neg hz, finiteCleanHall_hallComponent_eq_interbandSum]
+    rw [regularizedFiniteInterbandHall, ite_eq_right hz, finiteCleanHall_hallComponent_eq_interbandSum]
     simp only [Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_pow, Complex.ofReal_ofNat,
       Finset.univ_eq_empty, Finset.sum_empty, mul_zero, sub_self, norm_zero]
     positivity
@@ -1715,7 +1715,7 @@ theorem exists_norm_regularizedFiniteInterbandHall_sub_le (e hbar : ℝ) (hhbar 
     change ‖regularizedFiniteInterbandHall hgap e hbar hhbar N z -
       (finiteCleanHall hgap e hbar hhbar N).hallComponent 0 1‖ ≤ C * ‖z‖ ^ 2
     have hN : (N : ℝ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
-    rw [regularizedFiniteInterbandHall, if_neg hz, finiteCleanHall_hallComponent_eq_interbandSum,
+    rw [regularizedFiniteInterbandHall, ite_eq_right hz, finiteCleanHall_hallComponent_eq_interbandSum,
       ← mul_sub, ← Finset.sum_sub_distrib, norm_mul]
     have hcoef : (e ^ 2 / hbar) * (midpointCellArea N / (2 * π) ^ 2) =
         (e ^ 2 / hbar) / (N : ℝ) ^ 2 := by
@@ -1797,7 +1797,7 @@ theorem tendsto_interbandCurrentCorrelator_sum (e hbar : ℝ) (hhbar : hbar ≠ 
       (𝓝 ((finiteCleanHall hgap e hbar hhbar n).hallComponent 0 1)) by
     refine ht.congr' ?_
     filter_upwards [self_mem_nhdsWithin] with z hz
-    rw [regularizedFiniteInterbandHall, if_neg (show z ≠ 0 from hz)]
+    rw [regularizedFiniteInterbandHall, ite_eq_right (show z ≠ 0 from hz)]
   have hc : Tendsto (fun _ : ℂ => (finiteCleanHall hgap e hbar hhbar n).hallComponent 0 1)
       (𝓝[≠] 0) (𝓝 ((finiteCleanHall hgap e hbar hhbar n).hallComponent 0 1)) := tendsto_const_nhds
   have h := (tendsto_regularizedFiniteInterbandHall_sub_dc hgap e hbar hhbar

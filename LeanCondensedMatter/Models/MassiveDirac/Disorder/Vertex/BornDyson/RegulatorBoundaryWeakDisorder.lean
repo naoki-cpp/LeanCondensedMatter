@@ -369,7 +369,7 @@ theorem finiteCutoffBornDyson_longitudinalRung_eq_numerator_mul_shellMass
     exact Complex.mul_conj _
   unfold finiteCutoffContinuumBornDysonCurrentRungVector
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient
-  rw [finiteCutoffBornDysonWeightedShellMass, if_pos hη, if_pos hW, if_pos hP]
+  rw [finiteCutoffBornDysonWeightedShellMass, ite_eq_left hη, ite_eq_left hW, ite_eq_left hP]
   rw [Complex.ofReal_mul, ← intervalIntegral.integral_ofReal, ← mul_assoc,
     ← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr

@@ -925,7 +925,7 @@ private theorem norm_weightedFourier_le_shellMass
     ∫ p in (0 : ℝ)..P, ∫ θ in (0 : ℝ)..(2 * Real.pi), g p θ)‖ ≤ _
   simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hμ, abs_of_nonneg hW]
   apply (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hrad hμ) hW).trans_eq
-  simp only [finiteCutoffBornDysonWeightedShellMass, if_pos hη, if_pos hW, if_pos hP, weightedMomentumMeasurePrefactor, k, D]
+  simp only [finiteCutoffBornDysonWeightedShellMass, ite_eq_left hη, ite_eq_left hW, ite_eq_left hP, weightedMomentumMeasurePrefactor, k, D]
   ring
 
 /-- Momentum-independent matrix in the numerator of the actual Dirac Born-Dyson propagator. -/
@@ -1103,7 +1103,7 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
       (finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P) / μ =
       q.1 * ∫ p in (0 : ℝ)..P, p / Complex.normSq (D q p) := by
     have _hn (p : ℝ) := (Complex.normSq_pos.mpr (hd p)).ne'
-    rw [finiteCutoffBornDysonWeightedShellMass, if_pos hq.2.ne', if_pos hq.1.le, if_pos hP]
+    rw [finiteCutoffBornDysonWeightedShellMass, ite_eq_left hq.2.ne', ite_eq_left hq.1.le, ite_eq_left hP]
     unfold weightedMomentumMeasurePrefactor
     simp_rw [heq]
     apply (div_eq_iff hμ.ne').mpr
@@ -1631,7 +1631,7 @@ private theorem eventually_weighted_annulus_fourier_current_le
   calc
     _ ≤ W * (momentumMeasurePrefactor ℏ * ((2 * Real.pi * ε) * (C * ∫ p in (0 : ℝ)..P, k p))) := by gcongr
     _ = _ := by
-      rw [finiteCutoffBornDysonWeightedShellMass, if_pos hη, if_pos hW, if_pos hP]
+      rw [finiteCutoffBornDysonWeightedShellMass, ite_eq_left hη, ite_eq_left hW, ite_eq_left hP]
       dsimp only [weightedMomentumMeasurePrefactor, C, k, D]
       ring
 
@@ -1800,7 +1800,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   have hmass_eq (q : ℝ × ℝ) (hq : 0 < q.1 ∧ 0 < q.2) :
       finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 ℏ P / (2 * Real.pi) =
         ∫ p in (0 : ℝ)..P, ρ q p := by
-    rw [finiteCutoffBornDysonWeightedShellMass, if_pos hq.2.ne', if_pos hq.1.le, if_pos hP]
+    rw [finiteCutoffBornDysonWeightedShellMass, ite_eq_left hq.2.ne', ite_eq_left hq.1.le, ite_eq_left hP]
     simp only [weightedMomentumMeasurePrefactor, ρ, hdensity q hq, ite_false]
     rw [intervalIntegral.integral_const_mul]
     dsimp only [D, μ]
@@ -1842,7 +1842,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
       rw [Complex.normSq_apply]
       nlinarith [sq_nonneg (D q p).im]
     have hquot : p / Complex.normSq (D q p) ≤ P / c ^ 2 := div_le_div₀ hP hp.2 (sq_pos_of_pos hc) hnorm
-    simp only [ρ, if_neg (hdensity q hq p)]
+    simp only [ρ, ite_eq_right (hdensity q hq p)]
     exact ((mul_le_mul_of_nonneg_left hquot (mul_nonneg hq.1.le hμ)).trans_eq
       (mul_assoc _ _ _)).trans hsq.le
   let phase (p θ : ℝ) := Complex.exp (Complex.I * (((dotProduct (polarPoint2D p θ) r / ℏ : ℝ) : ℂ)))
@@ -1874,7 +1874,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   simp_rw [ha]
   rw [intervalIntegral.integral_const_mul]
   change _ = (ρ q p : ℂ) * ∫ θ in (0 : ℝ)..(2 * Real.pi), g (u q,p) θ
-  simp only [ρ, if_neg (hdensity q hq p), Complex.ofReal_mul, Complex.ofReal_div]
+  simp only [ρ, ite_eq_right (hdensity q hq p), Complex.ofReal_mul, Complex.ofReal_div]
   ring
 
 

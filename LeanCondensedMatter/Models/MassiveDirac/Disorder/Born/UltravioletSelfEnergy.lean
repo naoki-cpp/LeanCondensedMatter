@@ -93,7 +93,7 @@ theorem tendsto_finiteCutoffContinuumBornEffectiveMass_shift_normalized_re_atBot
           (((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
             bornSelfEnergyChannelWeight .z side m probeEnergy broadening)).re)
       atTop atBot := by
-  simpa only [finiteCutoffContinuumBornEffectiveMass, add_sub_cancel_right] using
+  simpa only [finiteCutoffContinuumBornEffectiveMass, add_sub_cancel_left] using
     (tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atBot
       .z side v m probeEnergy broadening disorderStrength hbar
       hv henergy hbroadening hfactor)

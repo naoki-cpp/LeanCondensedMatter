@@ -93,7 +93,7 @@ theorem tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoeffi
       hcenter0 hdelta (hcenter pMax) (sub_neg.mpr hcutoff) hwidth).congr' ?_
     filter_upwards [hwidth.eventually self_mem_nhdsWithin] with d hd
     have hw : 0 < continuumBornRADenominatorWidth v m probeEnergy d hbar := hd
-    simp only [continuumBornRetardedAdvancedCurrentRungArctanPhase, if_neg hw.ne']
+    simp only [continuumBornRetardedAdvancedCurrentRungArctanPhase, ite_eq_right hw.ne']
   have hpref := (((hgamma.pow 2).const_add 1).mul_const (probeEnergy ^ 2 - m ^ 2)).div_const
     (2 * Real.pi * (probeEnergy ^ 2 + m ^ 2))
   simp only [zero_pow (by decide : 2 ≠ 0), add_zero, one_mul] at hpref
