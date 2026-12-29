@@ -305,22 +305,13 @@ theorem finiteSecondQuantization_ofAlgebraic
       finiteHilbertOperatorAlgEquiv Finsupp.basisSingleOne (dGamma (Mode →₀ ℂ) A) := by
   let b₀ : Module.Basis Mode ℂ (Mode →₀ ℂ) := Finsupp.basisSingleOne
   let b := EuclideanSpace.basisFun Mode ℂ
-  let j : (Mode →₀ ℂ) ≃ₗ[ℂ] EuclideanSpace ℂ Mode := Common.finiteHilbertFockEquiv
   let T := (Common.finiteHilbertOperatorAlgEquiv A).toLinearMap
-  have hj (i : Mode) : j (b₀ i) = b.toBasis i :=
-    Common.finiteHilbertFockEquiv_basisState i
-  have hT (v : Mode →₀ ℂ) : j (A v) = T (j v) := by
-    change j (A v) = j (A (j.symm (j v)))
-    rw [j.symm_apply_apply]
-  change finiteHilbertOperatorAlgEquiv b.toBasis (dGamma _ T) =
-    finiteHilbertOperatorAlgEquiv b₀ (dGamma _ A)
-  apply ContinuousLinearMap.ext
-  intro x
-  obtain ⟨v, rfl⟩ := (finiteHilbertEquiv b₀).surjective x
-  nth_rw 1 [← finiteHilbertEquiv_map_of_basis b₀ b.toBasis j.toLinearMap hj v]
-  rw [finiteHilbertOperator_apply, ← map_dGamma j.toLinearMap A T hT,
-    finiteHilbertEquiv_map_of_basis b₀ b.toBasis j.toLinearMap hj,
-    finiteHilbertOperator_apply]
+  have h (i j : Mode) : b.toBasis.repr (T (b.toBasis j)) i = b₀.repr (A (b₀ j)) i := by
+    rw [b.coe_toBasis_repr_apply, b.repr_apply_apply]
+    exact Common.inner_finiteHilbertOperator_basisState A i j
+  change Common.finiteHilbertOperatorAlgEquiv (occupationConjugate b.toBasis (dGamma _ T)) =
+    Common.finiteHilbertOperatorAlgEquiv (occupationConjugate b₀ (dGamma _ A))
+  simp only [occupationConjugate_dGamma_eq_occupationDgamma, h]
 
 variable {N : Type*} [LinearOrder N] [Fintype N]
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
