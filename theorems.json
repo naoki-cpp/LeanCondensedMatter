@@ -55750,6 +55750,67 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {ι : Type u_1} {R : Type u_2} {E : Type u_3} {F : Type u_4} [inst : Semiring R] [inst_1 : AddCommMonoid E]\n  [inst_2 : _root_.Module R E] [inst_3 : TopologicalSpace E] [inst_4 : AddCommMonoid F] [inst_5 : _root_.Module R F]\n  [inst_6 : TopologicalSpace F] {w : ι → R} {c : ι → E} {x : E},\n  HasSum (fun i => w i • c i) x → ∀ (L : E →L[R] F), HasSum (fun i => w i • L (c i)) (L x)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "HasSum.map_weighted",
+    "module": "LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 14,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A continuous linear map preserves a convergent weighted sum term by term.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.hasSum_dysonOneInsertionTraceCoeff",
+      "SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction",
+      "SecondQuantization.Common.hasSum_dysonTwoInsertionTraceCoeff"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.hasSum_dysonOneInsertionTraceCoeff",
+      "SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction",
+      "SecondQuantization.Common.hasSum_dysonTwoInsertionTraceCoeff"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} (b : HilbertBasis ι ℂ H) {T : H →L[ℂ] H} (w : ι → ℂ),\n  (∀ (i : ι), T (b i) = w i • b i) → ∀ (i : ι), (CFC.abs T).diagonalExpectationValue ⋯ (b i) = ‖w i‖",
     "standardAxioms": [
       "Classical.choice",
@@ -244278,6 +244339,7 @@
     "dependencies": [
       "Dyson.hasSum_mul_right",
       "Dyson.hasSum_weightedCauchy",
+      "HasSum.map_weighted",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.hasSum_norm_dysonPropagatorCoeff"
     ],
     "crossModuleDirectWrapper": false,
@@ -244404,6 +244466,7 @@
       "SecondQuantization.Common.hasFPowerSeriesAt_analyticDysonPartitionFunction"
     ],
     "dependencies": [
+      "HasSum.map_weighted",
       "SecondQuantization.Common.dysonTraceCoeff_eq_trace",
       "SecondQuantization.Common.finiteDimensionalOperatorTrace_finiteContinuousOperator",
       "SecondQuantization.Common.hasSum_dysonPropagatorCoeff"
@@ -244493,6 +244556,7 @@
     "dependencies": [
       "Dyson.hasSum_mul_right",
       "Dyson.hasSum_weightedCauchy",
+      "HasSum.map_weighted",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.hasSum_norm_dysonPropagatorCoeff"
     ],
     "crossModuleDirectWrapper": false,
