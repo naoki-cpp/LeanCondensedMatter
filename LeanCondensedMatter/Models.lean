@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Models.Comparison.RashbaDirac
 import LeanCondensedMatter.Models.HolsteinPrimakoff.MultiSite
 import LeanCondensedMatter.Models.HolsteinPrimakoff.Tensor
 import LeanCondensedMatter.Models.Hopping.Scaling

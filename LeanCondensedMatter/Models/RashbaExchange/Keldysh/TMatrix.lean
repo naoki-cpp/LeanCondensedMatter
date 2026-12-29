@@ -1,12 +1,12 @@
 import LeanCondensedMatter.Math.Analysis.PolarDisk
-import LeanCondensedMatter.Transport.Keldysh
-import LeanCondensedMatter.Models.MassiveDirac.Model.Onoda
-import LeanCondensedMatter.Models.MassiveDirac.Model.Operator
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
+import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.Models.RashbaExchange.Operator
 import LeanCondensedMatter.Models.RashbaExchange.TMatrix
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Transport.Disorder.TMatrix
+import LeanCondensedMatter.Transport.Keldysh
 import LeanCondensedMatter.Transport.Resolvent.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -14,7 +14,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 set_option linter.style.header false
 
 /-!
-# Field vertices for a fixed longitudinal momentum
+# Electric field response of the Rashba-exchange model
 
 [Onoda, Sugimoto and Nagaosa, Eqs. (5), (10)–(15)](https://arxiv.org/pdf/cond-mat/0605580#page=2).
 The same disk and impurity parameters enter equilibrium and its linear response.
@@ -22,24 +22,23 @@ We take solutions of the integral equations as input, without assuming convergen
 of an iteration. Energy includes the chemical potential and retains the mean potential.
 -/
 
-namespace QuantumTheory.Models.MassiveDirac.Keldysh
+namespace QuantumTheory.Models.RashbaExchange.Keldysh
 
 noncomputable section
 
+open InternalSpace (PauliMatrix PauliOperator pauliZ)
 open MeasureTheory
 
 open QuantumTheory.Transport.Keldysh
 open QuantumTheory.Transport
-open QuantumTheory.Models.RashbaExchange (IsAxialTMatrixSolution selfConsistentTMatrix_iff)
 
-local notation "Op" => (DiracHilbert →L[ℂ] DiracHilbert)
 local notation "toOp" => (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
 
 /-- Real band and disorder parameters with one retarded axial trial and the
 charge-weighted surface and spectral field self-energies. -/
-structure OnodaField where
-  /-- Fixed longitudinal momentum and parameters of the avoided crossing. -/
-  slice : Onoda.Slice
+structure FieldResponse where
+  /-- Parameters of the clean Rashba-exchange Hamiltonian. -/
+  params : HamiltonianParameters
   /-- Signed carrier charge q in the current J = q v. -/
   charge : ℝ
   /-- Impurity number per unit area. -/
@@ -57,33 +56,33 @@ structure OnodaField where
   /-- Retarded coefficient of σ_z at each energy. -/
   axial : ℝ → ℂ
   /-- Charge-weighted local lesser coefficient U(j, E) for the RA insertion. -/
-  surfaceSelfEnergy : Fin 2 → ℝ → Op
+  surfaceSelfEnergy : Fin 2 → ℝ → PauliOperator
   /-- Charge-weighted field coefficient F(side, j, E) for the same-side insertion. -/
-  fieldSelfEnergy : SpectralSide → Fin 2 → ℝ → Op
+  fieldSelfEnergy : SpectralSide → Fin 2 → ℝ → PauliOperator
 
-namespace OnodaField
+namespace FieldResponse
 
-variable (D : OnodaField)
+variable (D : FieldResponse)
 
 /-- Select the adjoint branch of the supplied trial. -/
-def selfEnergy (s : SpectralSide) (E : ℝ) : Matrix2 :=
+def selfEnergy (s : SpectralSide) (E : ℝ) : PauliMatrix :=
   match s with
-  | .retarded => D.scalar E • (1 : Matrix2) + D.axial E • sigmaZ
-  | .advanced => star (D.scalar E) • (1 : Matrix2) + star (D.axial E) • sigmaZ
+  | .retarded => D.scalar E • (1 : PauliMatrix) + D.axial E • pauliZ
+  | .advanced => star (D.scalar E) • (1 : PauliMatrix) + star (D.axial E) • pauliZ
 
 /-- Momentum-dependent inverse propagator with the full quadratic dispersion. -/
-def shift (s : SpectralSide) (x y E : ℝ) : Matrix2 :=
-  spectralParameter s E D.broadening • (1 : Matrix2) -
-    RashbaExchange.hamiltonian D.slice.toRashba x y - D.selfEnergy s E
+def shift (s : SpectralSide) (x y E : ℝ) : PauliMatrix :=
+  spectralParameter s E D.broadening • (1 : PauliMatrix) -
+    hamiltonian D.params x y - D.selfEnergy s E
 
 open scoped Classical in
 /-- The signed charge enters each current once. Extend the Green function by
 zero at singular shifts. Only the regular points satisfy the inverse laws. -/
-def response : LinearField DiracHilbert (ℝ × ℝ) (Fin 2) where
+def response : LinearField (EuclideanSpace ℂ (Fin 2)) (ℝ × ℝ) (Fin 2) where
   green s p E := if IsUnit (D.shift s p.1 p.2 E) then
     toOp ((D.shift s p.1 p.2 E)⁻¹) else 0
   current j p := (D.charge : ℂ) •
-    RashbaExchange.velocityBoundedOperator D.slice.toRashba j p.1 p.2
+    velocityBoundedOperator D.params j p.1 p.2
   surfaceSelfEnergy := D.surfaceSelfEnergy
   fieldSelfEnergy := D.fieldSelfEnergy
 
@@ -97,12 +96,12 @@ theorem green_inverse {s : SpectralSide} {x y E : ℝ} (h : IsUnit (D.shift s x 
 
 /-- Retarded solution of the two scalar equations at the energy in question. -/
 def SolvesAt (E : ℝ) : Prop :=
-  IsAxialTMatrixSolution D.slice.toRashba D.density D.strength D.hbar D.cutoff
+  IsAxialTMatrixSolution D.params D.density D.strength D.hbar D.cutoff
     (spectralParameter .retarded E D.broadening) (D.scalar E) (D.axial E)
 
 /-- Momentum integral in the self-consistent impurity denominator. -/
-def loop (s : SpectralSide) (E : ℝ) : Matrix2 :=
-  RashbaExchange.localGreenMatrix D.slice.toRashba (spectralParameter s E D.broadening)
+def loop (s : SpectralSide) (E : ℝ) : PauliMatrix :=
+  localGreenMatrix D.params (spectralParameter s E D.broadening)
     (D.selfEnergy s E) D.hbar D.cutoff
 
 /-- Inverse conditions and self-energy equation on either spectral side. -/
@@ -119,7 +118,7 @@ theorem equilibrium {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
 
 /-- Single-impurity amplitude on either side with its inverse supplied by
 the retarded solution and adjoint transport. -/
-def amplitude {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) : Op :=
+def amplitude {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) : PauliOperator :=
   toOp (scalarImpurityTMatrix (D.strength : ℂ) (D.loop s E) (by
     obtain ⟨h, _⟩ := (D.equilibrium sol s).2
     exact h))
@@ -132,7 +131,7 @@ theorem density_smul_amplitude {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide)
   rfl
 
 /-- Ordered field insertion n T₁ (∫ δG) T₂ with one physical disk measure. -/
-def insertion {E : ℝ} (sol : D.SolvesAt E) (s t : SpectralSide) (g : ℝ → ℝ → Op) : Op :=
+def insertion {E : ℝ} (sol : D.SolvesAt E) (s t : SpectralSide) (g : ℝ → ℝ → PauliOperator) : PauliOperator :=
   (D.density : ℂ) • (D.amplitude sol s *
     ((momentumMeasurePrefactor D.hbar : ℂ) • diskIntegral D.cutoff g) *
     D.amplitude sol t)
@@ -179,6 +178,6 @@ theorem kinetic {E : ℝ} {sol : D.SolvesAt E} {j : Fin 2} (h : D.IsResponseAt s
   exact surfaceGreen_kinetic K L R A J (D.response.surfaceSelfEnergy j E)
     (inv .retarded).1 (inv .retarded).2 (inv .advanced).1 (inv .advanced).2
 
-end OnodaField
+end FieldResponse
 end
-end QuantumTheory.Models.MassiveDirac.Keldysh
+end QuantumTheory.Models.RashbaExchange.Keldysh

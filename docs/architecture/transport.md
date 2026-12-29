@@ -477,8 +477,10 @@ For real strength, `star_scalarImpurityTMatrix` transports the inverse and ampli
 to the adjoint loop. The optical theorem uses the same identity.
 
 `Models.RashbaExchange.TMatrix` owns the dressed disk integral and axial equations
-for the quadratic Hamiltonian, including the fixed-\(p_z\) model via
-`MassiveDirac.Onoda.Slice.toRashba`. Mathlib's `Matrix.conjTranspose_nonsing_inv` and
+for the quadratic Hamiltonian. For the fixed-\(p_z\) model of Onoda et al.,
+use `RashbaExchange.HamiltonianParameters` with \(m_\mathrm{eff}=m>0\),
+\(\alpha_R=-v\) and \(\Delta=-\Delta_0\). The scalar dispersion remains in the
+Dyson shift. Mathlib's `Matrix.conjTranspose_nonsing_inv` and
 `intervalIntegral.intervalIntegral_conj` transport the adjoint through the inverse
 and both integrals. `IsAxialTMatrixSolution.opposite` uses the same cutoff and
 `Transport.spectralParameter` on opposite sides. The radial pole condition guards
@@ -521,12 +523,14 @@ The [pure-cone comparison](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh
 identifies I with the Born–Dyson surface tensor for the supplied dressed vertex.
 II retains the derivatives of the energy-dependent propagators.
 
-### Onoda slice
+### Rashba-exchange field response
 
-`OnodaField.response` supplies charge-weighted coefficients on the momentum plane.
+[Models.RashbaExchange.Keldysh.TMatrix](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/TMatrix.lean)
+uses the same `HamiltonianParameters` as the equilibrium calculation.
+`FieldResponse.response` supplies a `Transport.Keldysh.LinearField` on the momentum plane.
 The measured current carries one charge and the source carries the other.
-`Keldysh.TMatrix` realizes the quadratic model using `Onoda.Slice.toRashba`.
-The supplied self-energies satisfy separate ordered RA and RR/AA equations.
+`FieldResponse.IsResponseAt` requires separate ordered RA and RR/AA equations
+for the supplied self-energies.
 The surface identity dresses only the RA current and retains both bare
 same-side terms. See [Onoda et al., Eqs. (18)–(28)](https://arxiv.org/pdf/0712.0210#page=6).
 
@@ -554,13 +558,19 @@ trace limits still require estimates for the chosen band and disorder family.
 
 The `Models.RashbaExchange` family owns its clean Rashba-exchange Hamiltonian and spectral
 identities in `Model`, `Model/Spectral`, and `Model/Interband`. `Current` extends the common
-`Transport.Core.FiniteResponseParameters` bundle; `Response` integrates both point kernels over
-the same finite momentum disk. The clean bounded Hamiltonian and velocity are defined in `Operator`; their band-projector
-spectral identities are in `Model/OperatorSpectral`. The signed charge and bounded current
-vertices, including ordered projector-current traces, live in `Current`; retarded/advanced
-resolvents are in `Green`. Berry/force-matrix bridges and finite Bastin/Středa response stay
-in model-owned downstream modules. Generic trace, measure, and conductivity constructions remain upstream
-under `Transport`.
+`Transport.Core.FiniteResponseParameters` bundle and supplies the signed current
+vertices and ordered projector-current traces. `Operator` defines the bounded
+Hamiltonian and velocity. `Model/OperatorSpectral` supplies their spectral
+identities. `Response` integrates the clean Středa surface primitive and the
+Bastin response over the same finite momentum disk using the trace kernels
+from `Transport`.
+
+[Models.Comparison.RashbaDirac](../../LeanCondensedMatter/Models/Comparison/RashbaDirac.lean)
+relates the Rashba-exchange Hamiltonian to the Dirac cone at rotated momentum
+\((-p_y,p_x)\). The scalar dispersion shifts the band energies and occupation
+threshold while preserving the projectors. The [resonance energy and band
+thresholds](../../LeanCondensedMatter/Models/RashbaExchange/Model/Resonance.lean)
+depend on the quadratic dispersion and belong to `RashbaExchange`.
 
 `Models.Parabolic2DEG` is the public route for the finite isotropic parabolic-band
 normalization benchmark. It keeps effective mass, chemical potential, radial cutoff, positive
