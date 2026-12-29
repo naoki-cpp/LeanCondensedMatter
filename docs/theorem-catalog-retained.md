@@ -830,7 +830,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.completedFockUnitary_trans` — Functoriality fixes the order of lifted unitary composition, independently of one-parameter groups.
 - `SecondQuantization.Fermionic.componentExternalOrderSign_eq_of_blockOrder` — The physical diagram supplies even external counts for all components, including vacuum components, without an extra parity assumption.
 - `SecondQuantization.Fermionic.componentExternalOrderSign_eq_one_of_allExternalVerticesConnected` — A single component containing all external vertices has trivial fermionic regrouping sign even with disconnected vacuum pieces.
-- `SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts` — The sign reduces to the supported-component inversion sum without assuming vacuum freedom or a special placement of vacuum blocks.
+- `SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts` — The inversion sum may use any finite family containing every component that meets the external sector.
 - `SecondQuantization.Fermionic.weightedGroupedSourceCumulantSeries_eq_sum_connectedOver` — For a nonempty support partitioned into separated even blocks, a finite weighted sum of grouped source cumulants keeps the signed elementary partitions connected over that grouping. The inverse temperature must be nonnegative when the support contains at least four slots.
 - `SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum` — The finite positive-time transition sum separates the occupied initial mode from the unoccupied final mode before Fourier integration.
 - `SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt` — The strictly ordered connected free bubble fixes the overall minus sign and the opposite orientations of the two propagators.
@@ -1051,7 +1051,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.sequenceInteractionPicture_eq_smul` — Separates label-dependent time factors from an ordered product, also when insertion times coincide.
 - `SecondQuantization.Common.support_interactionPicture_basisState` — Diagonal interaction-picture evolution preserves each basis column’s exact support because each matrix entry is rescaled by a nonzero factor.
 - `SimpleGraph.Iso.componentPartitionAlong_eq` — Shows invariance of the pulled-back component partition under a graph isomorphism transporting the marked family.
-- `SimpleGraph.mem_markedComponentParts` — Characterizes a marked component block by a marked vertex in that component.
 - `SimpleGraph.subsingleton_range_componentMk_iff` — Relates mutual reachability to the quotient image having at most one element, even for an empty family.
 - `SimpleGraph.preconnected_iff_surjective_and_subsingleton_range` — Separates ambient connectivity into coverage of all connected components and mutual reachability of the marked vertices.
 - `SimpleGraph.componentPartition_part_eq_iff_reachable` — Equates equality of finite component blocks with reachability, allowing rewriting in either direction.
@@ -1115,7 +1114,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le` — Bounds every matrix coefficient of a normal-ordered two-body vertex by the input-sector falling factorial N(N−1), including the exact vanishing for N=0 or 1.
 - `SecondQuantization.Common.exists_bounded_diagonal_extension_iff` — A diagonal algebraic Fock operator extends to a bounded Hilbert-space operator exactly when its diagonal weights are uniformly bounded.
 - `SecondQuantization.Common.hasDerivAt_thermalOccupation` — Differentiates the shared Bose/Fermi free occupation factor away from its vanishing denominator, retaining the Bose pole and common statistics parameter.
-- `SecondQuantization.Common.interactionPicture_numberConservingVertex_sub_chemicalPotential` — For a number-conserving vertex the uniform μ shift cancels in the specified ladder conjugation laws, while the chemical-potential dependence of charged insertions is not erased.
+- `SecondQuantization.Common.NumberConservingVertexLabel.totalEnergyShift_const` — A constant one-particle dispersion gives zero total energy shift for a number-conserving vertex.
 - `Combinatorics.legOrderPerm_sign_of_even_blocks` — When the external slots are arranged in consecutive even-sized owner blocks with a common time in each block, their mixed ordering with the even internal blocks has positive permutation sign, including equal-time ties.
 - `SecondQuantization.Common.stableTimeOrderedProduct_eq_symmetric_add` — Converts stable slot order to symmetric time ordering while keeping half the signed exchange bracket at a tie, without requiring that even operators commute.
 - `SecondQuantization.Common.symmetricTimeOrderedProduct_swap` — Swapping both time-labelled operators gives the chosen exchange factor for the symmetric equal-time convention as well; a physical sign needs the matching exchange parity.

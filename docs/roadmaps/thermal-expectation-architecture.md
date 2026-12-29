@@ -180,10 +180,9 @@ each finite ladder word, not arbitrary unbounded observables.
 
 ## Ensemble-parameter dependencies
 
-Given the ladder evolution laws for every dispersion,
-`Common.interactionPicture_numberConservingVertex_sub_chemicalPotential`
-applies to a normal-ordered monomial with `k` creations and `k`
-annihilations: the uniform shifts cancel. The [external-field series](linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants)
+`Common.NumberConservingVertexLabel.totalEnergyShift_const`
+shows that a constant dispersion gives zero total energy shift for a vertex
+with `k` creations and `k` annihilations. The [external-field series](linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants)
 uses `k = 2`; its external fields retain their chemical-potential factors.
 Setting `μ = 0` does not project onto a fixed particle number.
 

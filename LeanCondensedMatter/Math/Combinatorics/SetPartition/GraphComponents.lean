@@ -320,43 +320,15 @@ theorem Iso.componentPartitionAlong_eq {W : Type*} {H : SimpleGraph W}
 
 end Partition
 
-section SupportedParts
-
-variable [Fintype V] [DecidableEq V] [Fintype ι]
+end MarkedVertices
 
 /-- View a connected component as a block of the finite vertex partition.
 Reachability makes the choice of representative immaterial. -/
-noncomputable def ConnectedComponent.toPart {G : SimpleGraph V} :
+noncomputable def ConnectedComponent.toPart [Fintype V] [DecidableEq V] {G : SimpleGraph V} :
     G.ConnectedComponent → G.componentPartition.parts :=
   Quot.lift (fun v => ⟨G.componentPartition.part v,
     G.componentPartition.part_mem.2 (Finset.mem_univ v)⟩)
     (fun _ _ h => Subtype.ext ((G.componentPartition_part_eq_iff_reachable _ _).2 h))
-
-open Classical in
-/-- The image of the marked family under the quotient map, indexed by finite blocks. -/
-noncomputable def markedComponentParts : Finset G.componentPartition.parts :=
-  Finset.univ.image (ConnectedComponent.toPart ∘ G.connectedComponentMk ∘ f)
-
-theorem mem_markedComponentParts (B : G.componentPartition.parts) :
-    B ∈ G.markedComponentParts f ↔ ∃ a, f a ∈ B.val := by
-  classical
-  simp only [markedComponentParts, Finset.mem_image, Finset.mem_univ, true_and,
-    Function.comp_apply, Subtype.ext_iff]
-  exact exists_congr fun _ => G.componentPartition.part_eq_iff_mem B.2
-
-theorem markedComponentParts_eq_singleton (a : ι)
-    (h : (Set.range (G.connectedComponentMk ∘ f)).Subsingleton) :
-    G.markedComponentParts f = {(G.connectedComponentMk (f a)).toPart} := by
-  classical
-  rw [markedComponentParts, Finset.eq_singleton_iff_unique_mem]
-  refine ⟨Finset.mem_image_of_mem _ (Finset.mem_univ a), ?_⟩
-  intro B hB
-  obtain ⟨e, -, rfl⟩ := Finset.mem_image.mp hB
-  exact congrArg ConnectedComponent.toPart (h ⟨e, rfl⟩ ⟨a, rfl⟩)
-
-end SupportedParts
-
-end MarkedVertices
 
 end SimpleGraph
 
