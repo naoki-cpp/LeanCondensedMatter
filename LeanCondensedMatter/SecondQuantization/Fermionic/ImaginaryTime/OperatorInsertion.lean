@@ -1,6 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderExchange
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TimeOrdering
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.Math.Algebra.ConnectedCorrelation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
@@ -68,11 +69,9 @@ theorem evolvedLadderOperator_eq_smul (ε : Mode → ℝ) (insertion : ℝ × Co
     evolvedLadderOperator ε insertion =
       Complex.exp (((insertion.1 * Common.LadderLabel.energyShift ε insertion.2 : ℝ) : ℂ)) •
         insertion.2.ladderOperator create annihilate := by
-  simpa only [evolvedLadderOperator, imaginaryTimeEvolve, Complex.ofReal_mul] using
-    Common.heisenbergEvolve_ladderOperator
-      (Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ε)) insertion.1)
-      ε create annihilate insertion.1 insertion.2
-      (imaginaryTimeEvolve_create ε insertion.1) (imaginaryTimeEvolve_annihilate ε insertion.1)
+  rw [Complex.ofReal_mul]
+  exact (exchangeAlgebra (Mode := Mode)).heisenbergEvolve_ladderOperator
+    create_comp_annihilate_eq_numberOperator ε insertion.1 insertion.2
 
 /-- Two evolved operators satisfy the scalar zeta-commutator hypothesis. -/
 theorem qCommutator_evolvedLadderOperator (ε : Mode → ℝ)

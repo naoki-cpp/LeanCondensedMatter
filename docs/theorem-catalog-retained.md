@@ -1035,7 +1035,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Bosonic.freeEigenvalue_add` — Finitely supported occupational addition gives additive bosonic energy without a sign assumption on the dispersion.
 - `SecondQuantization.Bosonic.freeEigenvalue_removeOccupation_of_pos` — Removing one occupied boson subtracts its mode energy, with nonzero occupation excluding truncated subtraction at the vacuum.
 - `SecondQuantization.Bosonic.freeEigenvalue_singleOccupation` — A single occupation recovers its one-particle mode energy for arbitrary dispersion.
-- `SecondQuantization.Bosonic.imaginaryTimeEvolve_create` — Conjugation of the creation operator gives the positive imaginary-time energy exponent on algebraic Fock space.
 - `SecondQuantization.Bosonic.matrixCoeff_annihilate` — The algebraic annihilation coefficient is √nᵢ at the removed-occupation target and zero elsewhere. In particular an empty input mode has zero amplitude even if the remove map fixes the configuration; the coordinate-action formula uses this selection rule.
 - `SecondQuantization.Bosonic.matrixCoeff_create` — The occupation-basis selection rule fixes the creation amplitude at the raised configuration and forces every other matrix coefficient to vanish.
 - `SecondQuantization.Common.diagonalEvolution_comp_neg` — Right-inverse simp rule for diagonal imaginary-time evolution: E(τ) E(−τ) = 1 for every real τ, with E(−τ) acting first.

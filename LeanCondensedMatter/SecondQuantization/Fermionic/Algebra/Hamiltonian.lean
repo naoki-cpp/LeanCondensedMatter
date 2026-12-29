@@ -22,31 +22,25 @@ variable {Mode : Type*}
 
 /-! ## Single-mode occupation projector -/
 
-section NumberOperator
-
-variable [DecidableEq Mode]
-
 /-- The single-mode number operator is the diagonal projector onto occupations containing `i`. -/
 noncomputable def numberOperator (i : Mode) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  Finsupp.diagonalOperator (fun n : Occupation Mode => if i ∈ n then (1 : ℂ) else 0)
+  Finsupp.diagonalOperator fun n : Occupation Mode => (Common.OccupationBasis.occupation n i : ℂ)
 
 /-- Occupation-basis vectors have number eigenvalue zero or one. -/
-theorem numberOperator_basisState (i : Mode) (n : Occupation Mode) :
+theorem numberOperator_basisState [DecidableEq Mode] (i : Mode) (n : Occupation Mode) :
     numberOperator i (basisState n) = if i ∈ n then basisState n else 0 := by
   change Finsupp.diagonalOperator _ (Common.basisState n) = _
   rw [Finsupp.diagonalOperator_single]
-  by_cases hi : i ∈ n <;> simp [hi, basisState]
+  by_cases hi : i ∈ n <;> simp [occupationBasis, hi, basisState]
 
 /-- **`Nᵢ` is idempotent**: its diagonal occupation eigenvalues are zero or one. -/
 theorem numberOperator_comp_self (i : Mode) :
     numberOperator i * numberOperator i = numberOperator i := by
-  simp only [numberOperator, ← map_mul]
-  congr 1
-  funext n
-  by_cases hi : i ∈ n <;> simp [hi]
-
-end NumberOperator
+  classical
+  refine Finsupp.basisSingleOne.ext fun n => ?_
+  change numberOperator i (numberOperator i (basisState n)) = numberOperator i (basisState n)
+  by_cases hi : i ∈ n <;> simp [numberOperator_basisState, hi]
 
 /-! ## Total particle number and Hamiltonians -/
 

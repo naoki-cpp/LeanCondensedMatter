@@ -18,51 +18,19 @@ namespace SecondQuantization.Bosonic
 
 variable {Mode : Type*}
 
-/-- Conjugation by the free diagonal evolution. -/
-noncomputable def imaginaryTimeEvolve (ε : Mode → ℝ) (τ : ℝ)
-    (A : FockSpace Mode →ₗ[ℂ] FockSpace Mode) :
-    FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
-  Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (freeEigenvalue ε)) τ A
-
-/-! ## Energy shifts of creation and annihilation -/
-
-/-- Annihilation at mode `i` carries energy shift `-ε i`. -/
-theorem carriesEnergyShift_annihilate (ε : Mode → ℝ) (i : Mode) :
-    Finsupp.CarriesShift (freeEigenvalue ε) (annihilate i) (-ε i) := by
-  classical
-  exact (exchangeAlgebra (Mode := Mode)).carriesShift_annihilate numberOperator_eq_diagonalOperator ε i
-
-/-- Creation at mode `i` carries energy shift `+ε i`. -/
-theorem carriesEnergyShift_create (ε : Mode → ℝ) (i : Mode) :
-    Finsupp.CarriesShift (freeEigenvalue ε) (create i) (ε i) := by
-  classical
-  exact (exchangeAlgebra (Mode := Mode)).carriesShift_create numberOperator_eq_diagonalOperator ε i
-
-/-- The annihilation operator evolves with energy shift `-ε i`. -/
-theorem imaginaryTimeEvolve_annihilate (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
-    imaginaryTimeEvolve ε τ (annihilate i) =
-      Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i := by
-  simpa [imaginaryTimeEvolve, mul_neg, neg_mul] using
-    Common.heisenbergEvolve_eq_smul_of_lie
-      (freeEigenvalue ε) (-ε i) τ (annihilate i)
-      (Common.lie_diagonalOperator_of_carriesShift (carriesEnergyShift_annihilate ε i))
-
-/-- The creation operator evolves with energy shift `ε i`. -/
-theorem imaginaryTimeEvolve_create (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
-    imaginaryTimeEvolve ε τ (create i) =
-      Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i :=
-  Common.heisenbergEvolve_eq_smul_of_lie
-    (freeEigenvalue ε) (ε i) τ (create i)
-    (Common.lie_diagonalOperator_of_carriesShift (carriesEnergyShift_create ε i))
-
 open scoped Classical in
 /-- The occupation-diagonal coefficient of an evolved annihilator followed by a creator.
 This is an algebraic coordinate evaluation, not a thermal expectation or operator trace. -/
 theorem diagonalCoeff_evolve_annihilate_comp_create
     (ε : Mode → ℝ) (τ : ℝ) (i j : Mode) (n : Occupation Mode) :
-    Common.matrixCoeff ((imaginaryTimeEvolve ε τ (annihilate i)).comp (create j)) n n =
+    Common.matrixCoeff ((Common.interactionPicture (freeEigenvalue ε) (annihilate i) τ).comp
+      (create j)) n n =
       if i = j then Complex.exp (-(τ : ℂ) * (ε i : ℂ)) * ((n i : ℂ) + 1) else 0 := by
-  rw [imaginaryTimeEvolve_annihilate]
+  have he : Common.interactionPicture (freeEigenvalue ε) (annihilate i) τ =
+      Complex.exp ((τ : ℂ) * ((-ε i : ℝ) : ℂ)) • annihilate i :=
+    (exchangeAlgebra (Mode := Mode)).heisenbergEvolve_ladderOperator
+      numberOperator_eq_diagonalOperator ε τ (.annihilation i)
+  rw [he, Complex.ofReal_neg, mul_neg, neg_mul]
   by_cases hij : i = j
   · subst j
     rw [ite_eq_left rfl, Common.matrixCoeff, LinearMap.comp_apply, LinearMap.smul_apply,
@@ -71,7 +39,9 @@ theorem diagonalCoeff_evolve_annihilate_comp_create
   · rw [ite_eq_right hij]
     -- Grade by occupation of j, not physical energy: ε i and ε j may coincide.
     let p : Mode → ℝ := fun k => if k = j then 1 else 0
-    exact (((carriesEnergyShift_annihilate p i).smul _).comp
-      (carriesEnergyShift_create p j)).diagonal_eq_zero (by simp [p, hij]) n
+    have hs := (exchangeAlgebra (Mode := Mode)).carriesShift_ladderOperator
+      numberOperator_eq_diagonalOperator p
+    exact (((hs (.annihilation i)).smul _).comp
+      (hs (.creation j))).diagonal_eq_zero (by simp [p, hij]) n
 
 end SecondQuantization.Bosonic

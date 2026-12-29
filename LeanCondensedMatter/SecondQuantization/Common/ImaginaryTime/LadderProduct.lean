@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderLabel
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.Heisenberg
 
 set_option linter.style.header false
 
@@ -60,44 +60,21 @@ theorem continuous_vertexTimeFactor (ε : Mode → ℝ)
   Complex.continuous_exp.comp
     ((Complex.continuous_ofReal.comp continuous_id).mul continuous_const)
 
-/-- A labelled ladder operator inherits the free-evolution law of its creation or
-annihilation operator, independently of statistics. -/
-theorem heisenbergEvolve_ladderOperator
-    {B : Type*} [Ring B] [Algebra ℂ B] (α : B ≃ₐ[ℂ] B) (ε : Mode → ℝ)
-    (create annihilate : Mode → B)
-    (τ : ℝ) (field : LadderLabel Mode)
-    (hcreate : ∀ i, α (create i) =
-      Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i)
-    (hannihilate : ∀ i, α (annihilate i) =
-      Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i) :
-    α (field.ladderOperator create annihilate) =
-      Complex.exp ((τ : ℂ) * (field.energyShift ε : ℂ)) •
-        field.ladderOperator create annihilate := by
-  cases field with
-  | creation i => exact hcreate i
-  | annihilation i =>
-      simpa only [LadderLabel.ladderOperator, LadderLabel.energyShift,
-        Complex.ofReal_neg, mul_neg, neg_mul] using hannihilate i
-
 /-- A vertex assembled from ladder eigenoperators evolves with the total energy shift
 of its ordered operators. The number of operators is arbitrary. -/
 theorem heisenbergEvolve_ladderProduct
     {B : Type*} [Ring B] [Algebra ℂ B] (α : B ≃ₐ[ℂ] B) (ε : Mode → ℝ)
     (create annihilate : Mode → B)
     (legs : ∀ q : Label, Fin (width q) → LadderLabel Mode) (q : Label) (τ : ℝ)
-    (hcreate : ∀ i, α (create i) =
-      Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i)
-    (hannihilate : ∀ i, α (annihilate i) =
-      Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i) :
+    (hevolve : ∀ C : LadderLabel Mode, α (C.ladderOperator create annihilate) =
+      Complex.exp ((τ : ℂ) * (C.energyShift ε : ℂ)) • C.ladderOperator create annihilate) :
     α (ladderProduct create annihilate (List.ofFn (legs q))) =
       vertexTimeFactor ε legs q τ •
         ladderProduct create annihilate (List.ofFn (legs q)) := by
   simp only [ladderProduct, List.map_ofFn, Function.comp_def]
   exact heisenbergEvolve_prod_ofFn_eq_smul α τ
     (fun l => (legs q l).ladderOperator create annihilate)
-    (fun l => (legs q l).energyShift ε) (fun l =>
-      heisenbergEvolve_ladderOperator α ε create annihilate τ (legs q l)
-        hcreate hannihilate)
+    (fun l => (legs q l).energyShift ε) (fun l => hevolve (legs q l))
 
 end
 end Common

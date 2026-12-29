@@ -11,8 +11,8 @@ set_option linter.style.header false
 # Bosonic interaction-vertex Dyson linked-cluster theorem
 
 For a summable free Gibbs weight, each coefficient of the formal logarithm
-is a connected sum over a finite family of even-width vertices. The mode type
-can be infinite; this does not imply convergence in the coupling.
+is a connected sum over a finite family of vertices with arbitrary leg counts.
+The mode type can be infinite. Convergence in the coupling is a separate question.
 -/
 
 namespace SecondQuantization
