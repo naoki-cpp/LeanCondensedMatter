@@ -87,7 +87,8 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
   let d : WickDiagram Mode r E n := (ComponentAssembly.assembleDiagram π heven σ) S F
   have hfull := ComponentAssembly.componentPartition_assembleDiagram π heven σ S F hconnected
   have hVac := surjective_componentMk_inl_of_extendPart π _ d.vertexGraph hfull
-  have hpart := ((π.fibers_eq_extendPart_iff _ d.vertexGraph.connectedComponentMk).mp hfull).1
+  have hpart : d.vertexGraph.componentPartitionAlong Sum.inl = π :=
+    ((π.fibers_eq_extendPart_iff _ d.vertexGraph.connectedComponentMk).mp hfull).1
   let reindex : d.vertexGraph.componentPartition.parts ≃ π.parts :=
     (Finpartition.fiberPartsEquivAlong d.vertexGraph.connectedComponentMk Sum.inl (fun {_} _ => hVac _)).trans
       (Equiv.subtypeEquivRight (fun _ => by
