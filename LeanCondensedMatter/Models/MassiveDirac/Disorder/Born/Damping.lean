@@ -106,7 +106,7 @@ theorem finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq
         ((m / energy v m (metallicFermiRadius v m fermiEnergy hvelocity) 0 : ℝ) : ℂ) := by
     unfold bandProjectorOperator
     rw [← map_mul, finiteDimensionalOperatorTrace_toEuclideanCLM,
-      bandProjector_eq_pauliCombination, smul_mul_assoc, add_mul, one_mul]
+      bandProjector_eq_pauliCombination, TwoBand.projectorCoefficient_eq _ _hne, smul_mul_assoc, add_mul, one_mul]
     rw [show sigmaZ = InternalSpace.pauliBasis .z by rfl]
     rw [Matrix.trace_smul, Matrix.trace_add, Matrix.trace_mul_comm]
     simp [InternalSpace.trace_pauliBasis_mul_pauliCombination,

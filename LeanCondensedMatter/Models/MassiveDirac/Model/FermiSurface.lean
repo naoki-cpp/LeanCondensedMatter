@@ -136,6 +136,7 @@ private theorem upperBandProjectorOverlap_eq
         (v ^ 2 * (px * qx + py * qy) + m ^ 2) /
           (energy v m px py * energy v m qx qy)) / 2 : ℝ) : ℂ) := by
   rw [bandProjector_eq_pauliCombination, bandProjector_eq_pauliCombination,
+    TwoBand.projectorCoefficient_eq _ hp, TwoBand.projectorCoefficient_eq _ hq,
     smul_mul_assoc, mul_smul_comm, smul_smul, Matrix.trace_smul]
   have htrace := InternalSpace.trace_pauliAffine_mul_pauliAffine
     (1 : ℂ) (1 : ℂ)

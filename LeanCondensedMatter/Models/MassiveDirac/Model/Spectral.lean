@@ -32,7 +32,7 @@ noncomputable section
 def bandProjector (band : TwoBand) (v m px py : ℝ) : Matrix2 :=
   (1 / 2 : ℂ) •
     ((1 : Matrix2) +
-      (((bandSign band / energy v m px py : ℝ) : ℂ)) • hamiltonian v m px py)
+      (projectorCoefficient band (energy v m px py) : ℂ) • hamiltonian v m px py)
 
 /-- Pauli/Bloch form of the massive-Dirac band projector. This is the canonical spectral-layer
 bridge from the model Hamiltonian to the shared internal-space Pauli algebra. -/
@@ -42,7 +42,7 @@ theorem bandProjector_eq_pauliCombination
       (1 / 2 : ℂ) •
         ((1 : Matrix2) +
           InternalSpace.pauliCombination
-            ((((bandSign band / energy v m px py : ℝ) : ℂ)) •
+            ((projectorCoefficient band (energy v m px py) : ℂ) •
               diracPauliCoefficients v m px py)) := by
   simp [bandProjector, hamiltonian_eq_pauliCombination]
 
@@ -63,16 +63,16 @@ theorem hamiltonian_mul_bandProjector (band : TwoBand) (v m px py : ℝ)
     (hE : energy v m px py ≠ 0) :
     hamiltonian v m px py * bandProjector band v m px py =
       ((bandEnergy band v m px py : ℝ) : ℂ) • bandProjector band v m px py := by
-  simpa [bandProjector, bandEnergy] using shifted_mul_quadraticProjector (hamiltonian v m px py)
+  simpa [bandProjector, projectorCoefficient_eq _ hE, bandEnergy] using shifted_mul_quadraticProjector (hamiltonian v m px py)
     0 (energy v m px py) band hE (by simpa only [← energy_sq] using hamiltonian_mul_self v m px py)
 
 /-- Away from the Dirac degeneracy, the matrix band projectors are a complete
-orthogonal family. Their completeness also holds at zero energy by
-`TwoBand.sum_quadraticProjector_eq_one`. -/
+orthogonal family. At zero energy the two weights are both half the identity. -/
 theorem bandProjector_completeOrthogonalIdempotents
     (v m px py : ℝ) (hE : energy v m px py ≠ 0) :
     CompleteOrthogonalIdempotents
       (fun band : TwoBand => bandProjector band v m px py) := by
+  simp only [bandProjector, projectorCoefficient_eq _ hE]
   exact TwoBand.quadraticProjector_completeOrthogonalIdempotents
     (hamiltonian v m px py) (energy v m px py) hE
     (by simpa only [← energy_sq] using hamiltonian_mul_self v m px py)
@@ -122,7 +122,7 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
       -(((v ^ 4 * px * py / energy v m px py ^ 2 : ℝ) : ℂ)) -
         (((bandSign band * m * v ^ 2 / energy v m px py : ℝ) : ℂ)) * Complex.I := by
   let u : PauliAxis → ℂ :=
-    (((bandSign band / energy v m px py : ℝ) : ℂ)) •
+    ((bandSign band / energy v m px py : ℝ) : ℂ) •
       diracPauliCoefficients v m px py
   have hEc : (((energy v m px py : ℝ) : ℂ)) ≠ 0 := by
     exact_mod_cast hE
@@ -136,7 +136,7 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
   simp only [hx, hy, zero_smul, zero_add] at h
   rw [Algebra.projectorBlockTrace, bandProjector_eq_pauliCombination,
     bandProjector_eq_pauliCombination]
-  simp only [bandSign_oppositeBand, neg_div, Complex.ofReal_neg, neg_smul,
+  simp only [projectorCoefficient_eq _ hE, bandSign_oppositeBand, neg_div, Complex.ofReal_neg, neg_smul,
     map_neg, ← sub_eq_add_neg]
   refine h.trans ?_
   simp [u, x, y, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross,

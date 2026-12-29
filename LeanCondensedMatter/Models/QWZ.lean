@@ -395,7 +395,7 @@ private theorem bandProjector_oppositeBand_eq_complement (band : TwoBand) :
   congr 1
   funext k
   have h := TwoBand.sum_quadraticProjector_eq_one ((blochHamiltonian m).hamiltonian k)
-    √(energySq m k)
+    √(energySq m k) (energy_pos hgap k).ne'
   rw [TwoBand.sum_band_eq_add_oppositeBand _ band] at h
   exact eq_sub_of_add_eq' h
 

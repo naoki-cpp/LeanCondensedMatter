@@ -13,7 +13,7 @@ open MeasureTheory
 /-- Averaging over a nondegenerate interval fixes constants. -/
 theorem intervalAverage_const {a b : ℝ} (hab : a ≠ b) (c : ℝ) :
     (⨍ _ in a..b, c) = c :=
-  setAverage_const (by simpa using sub_ne_zero.mpr hab.symm) (by simp) c
+  setAverage_const (by simpa using sub_ne_zero.mpr (Ne.symm hab)) (by simp) c
 
 /-- Averaging preserves inequalities on the interval, in either endpoint order. -/
 theorem intervalAverage_mono {a b : ℝ} {f g : ℝ → ℝ}
@@ -30,7 +30,7 @@ theorem Function.Periodic.intervalAverage_comp_add_right {T : ℝ} {f : ℝ → 
     (⨍ x in (0 : ℝ)..T, f (x + a)) = (⨍ x in (0 : ℝ)..T, f x) := by
   by_cases hT : T = 0
   · subst T
-    simp [setAverage_eq]
+    simp
   have _ht : T - 0 ≠ 0 := by rwa [sub_zero]
   simp only [interval_average_eq_div, sub_zero]
   rw [intervalIntegral.integral_comp_add_right, zero_add, add_comm T a]
@@ -55,7 +55,7 @@ theorem intervalAverage_swap {a b c d : ℝ} (F : ℝ → ℝ → ℝ)
   · subst d
     simp [setAverage_eq]
   have _h₁ := sub_ne_zero.mpr hab.symm
-  have _h₂ := sub_ne_zero.mpr hcd.symm
+  have _h₂ := sub_ne_zero.mpr (Ne.symm hcd)
   simp_rw [interval_average_eq_div, div_eq_mul_inv, intervalIntegral.integral_mul_const]
   have h := hF.continuousOn.integrableOn_compact
     (μ := volume) (isCompact_uIcc.prod isCompact_uIcc :

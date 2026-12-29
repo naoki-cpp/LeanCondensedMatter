@@ -81,6 +81,7 @@ theorem forceMatrixBerryCurvature_eq_berryCurvature
   rw [hu] at hcurv
   rw [forceMatrixBerryCurvature, Algebra.projectorBlockTrace,
     bandProjector_eq_pauliCombination, bandProjector_eq_pauliCombination,
+    TwoBand.projectorCoefficient_eq _ hE, TwoBand.projectorCoefficient_eq _ hE,
     show interbandEnergyGap params band px py =
       2 * bandSign band * spinOrbitEnergy params px py from
         TwoBand.shiftedEnergy_sub_oppositeBand band

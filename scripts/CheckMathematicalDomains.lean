@@ -108,6 +108,9 @@ private theorem nfEmptyNe {K : Type*} [GroupWithZero K] :
 private theorem diffNe {K : Type*} [Field K] {x y : K} (h : x ≠ y) : x - y ≠ 0 :=
   sub_ne_zero.mpr h
 
+private theorem reversedDiffNe {K : Type*} [Field K] {x y : K} (h : y ≠ x) : x - y ≠ 0 :=
+  sub_ne_zero.mpr h.symm
+
 private theorem planckNe {x : ℝ} (hx : x ≠ 0) :
     QuantumTheory.planckConstantFromReduced x ≠ 0 :=
   mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) hx
@@ -164,6 +167,10 @@ private theorem matrixUnit {R ι : Type*} [CommRing R] [Fintype ι] [DecidableEq
 private theorem matrixFieldUnit {K ι : Type*} [Field K] [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι K} (h : A.det ≠ 0) : IsUnit A :=
   matrixUnit (isUnit_iff_ne_zero.mpr h)
+
+private theorem squareOneNe {x : ℝ} (h : x ^ 2 = 1) : x ≠ 0 := by
+  intro hx
+  simp [hx] at h
 
 private theorem realPosNe {x : ℝ} (h : 0 < x) : x ≠ 0 := h.ne'
 
@@ -372,7 +379,7 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isAppOf `HMul.hMul then rs := rs.push `mul_ne_zero
   if x.isAppOf `HPow.hPow then rs := rs.push `pow_ne_zero
   if x.isAppOf `HDiv.hDiv then rs := rs.push `div_ne_zero
-  if x.isAppOf `HSub.hSub then rs := rs.push ``diffNe
+  if x.isAppOf `HSub.hSub then rs := rs ++ #[``diffNe, ``reversedDiffNe]
   if x.isConstOf `Complex.I then rs := rs.push `Complex.I_ne_zero
   if x.isAppOf `Complex.ofReal then rs := rs.push ``realCastNe
   if x.isAppOf `Nat.cast then rs := rs ++ #[``castFactorialNe, ``castSizeNe, ``naturalCastNe]
@@ -385,7 +392,9 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if (x.isAppOf `HAdd.hAdd || x.isAppOf `Nat.succ) && target.getAppArgs[0]!.isConstOf `Nat then
     rs := rs.push `Nat.succ_ne_zero
   if x.isConstOf `Real.pi then rs := rs.push `Real.pi_ne_zero
-  if target.getAppArgs[0]!.isConstOf `Real then rs := rs.push ``realPosNe
+  if target.getAppArgs[0]!.isConstOf `Real then
+    rs := rs.push ``realPosNe
+    if x.isFVar then rs := rs.push ``squareOneNe
   return rs ++ #[`ne_of_gt, `ne_of_lt]
 
 private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) : MetaM (Option Expr) := do
