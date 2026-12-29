@@ -119,7 +119,9 @@ private lemma axisHamiltonian (data : AngularKernelMoments AxesCornersLabel)
   simp only [axesCornersDirection, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
     Matrix.one_apply, directionProjector, Matrix.vecMulVec_apply]
   by_cases hij : i = j
-  · subst j; simp <;> ring
+  · subst j
+    simp
+    ring
   · by_cases ha : a.1.1 = i <;> simp [signedAxisDirection, ha, hij]
 
 private lemma cornerHamiltonian (data : AngularKernelMoments AxesCornersLabel)
@@ -137,7 +139,7 @@ private lemma cornerHamiltonian (data : AngularKernelMoments AxesCornersLabel)
     simp only [ite_true, ← sq, corner_direction_sq, mul_one]
     push_cast
     ring
-  · simp [hij] <;> ring
+  · simp [hij]
 
 private lemma sum_axisProjector :
     (∑ a : (Fin 3 × Fin 2) × Fin 8, directionProjector (axesCornersDirection (.inl a))) =
