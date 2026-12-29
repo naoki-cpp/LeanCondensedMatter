@@ -3486,12 +3486,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -3504,15 +3501,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "AngularKernel.signedAxis_second_moment"
+      "AngularKernel.signedAxis_second_moment",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_axisProjector"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "AngularKernel.signedAxis_second_moment"
+      "AngularKernel.signedAxis_second_moment",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_axisProjector"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -3647,17 +3646,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "AngularKernel.signedAxis_unit",
-      "QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection_unit",
-      "QuantumTheory.Models.OrbitalRelaxation.axesCornersConstantMoments"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -9487,6 +9481,97 @@
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.Models.OrbitalRelaxation.Resolvent.0.QuantumTheory.Models.OrbitalRelaxation.complex_outer_add_transverse"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} {R : Type u_2} [inst : Fintype ι] [inst_1 : CommRing R] [IsDomain R] [NeZero 2] (k : ι → R),\n  k ⬝ᵥ k = 1 →\n    ∀ (X : Matrix ι ι R),\n      X.transpose = -X →\n        have P := Matrix.vecMulVec k k;\n        P * (P * X - X * P) - (P * X - X * P) * P = P * X + X * P",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [
+      "CartesianProjectors.outer_double_commutator",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_neg_precession_twice",
+      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe",
+      "QuantumTheory.Models.OrbitalRelaxation.axesCornersConstant_sum_shellFeedbackProbe",
+      "QuantumTheory.Models.OrbitalRelaxation.axesCornersConstant_shellDipole_exp_error_sq_le"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "CartesianProjectors.outer_double_commutator",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors.3409781241._hygCtx._hyg.10",
+        "index": 4,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors.3409781241._hygCtx._hyg.13",
+        "index": 5,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hk",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hX",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "For a unit direction, the double commutator with its rank-one projector\nreduces to the anticommutator on skew-symmetric matrices.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_neg_precession_twice"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_neg_precession_twice"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -47401,7 +47486,6 @@
     "dependents": [
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments.0.SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_no_slots"
     ],
     "dependencies": [
@@ -47412,10 +47496,9 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments.0.SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_no_slots"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -48493,6 +48576,7 @@
     "dependents": [
       "Finpartition.eq_on_nonempty_of_weightedPartitionSum_eq",
       "Finpartition.weightedCumulantFromMoment_eq_zero_of_odd",
+      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
       "Finpartition.weightedPartitionSum_eq_of_proper_zero"
     ],
     "dependencies": [],
@@ -48501,9 +48585,10 @@
     "compiledConsumers": [
       "Finpartition.eq_on_nonempty_of_weightedPartitionSum_eq",
       "Finpartition.weightedCumulantFromMoment_eq_zero_of_odd",
+      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
       "Finpartition.weightedPartitionSum_eq_of_proper_zero"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -49139,6 +49224,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.cumulantFromMoment_grouped_mul_elementWeights",
+      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
       "Finpartition.weightedPartitionSum_mul_elementWeights"
     ],
     "dependencies": [],
@@ -49146,9 +49232,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.cumulantFromMoment_grouped_mul_elementWeights",
+      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
       "Finpartition.weightedPartitionSum_mul_elementWeights"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -50447,7 +50534,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
       "Finpartition.weightedCumulantFromMoment_one",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries"
     ],
@@ -50459,11 +50545,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
       "Finpartition.weightedCumulantFromMoment_one",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -50513,6 +50598,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.weightedCumulantFromMoment_eq_zero_of_odd",
+      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
       "Finpartition.weightedPartitionSum_weightedCumulantFromMoment"
     ],
     "dependencies": [],
@@ -50520,9 +50606,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.weightedCumulantFromMoment_eq_zero_of_odd",
+      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
       "Finpartition.weightedPartitionSum_weightedCumulantFromMoment"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -50610,7 +50697,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R)\n  (a : α → R) (M : Finset α → R),\n  (∀ (S : Finset α), S ≠ ∅ → w S ⊤ = 1) →\n    (Finpartition.weightedCumulantFromMoment w fun S => (∏ x ∈ S, a x) * M S) = fun S =>\n      (∏ x ∈ S, a x) * Finpartition.weightedCumulantFromMoment w M S",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R)\n  (a : α → R) (M : Finset α → R),\n  (Finpartition.weightedCumulantFromMoment w fun S => (∏ x ∈ S, a x) * M S) = fun S =>\n    (∏ x ∈ S, a x) * Finpartition.weightedCumulantFromMoment w M S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -50629,34 +50716,25 @@
       "retainedReaudit",
       "consumerChain"
     ],
-    "retainedRationale": "Transfers elementwise rescaling through the inverse moment transform without requiring invertible weights.",
+    "retainedRationale": "Elementwise rescaling commutes with the cumulant recursion for arbitrary partition weights, including zero top coefficients.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
     "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hTop",
-        "index": 7,
-        "implicit": false
-      }
-    ],
+    "hypotheses": [],
     "externalAxioms": [],
-    "docString": "The inverse weighted moment transform commutes with multiplication by element weights.",
+    "docString": "Element weights factor through the cumulant recursion for arbitrary partition weights.\nOnly proper partitions occur in the recursion, so the top coefficient is irrelevant.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries"
     ],
     "dependencies": [
+      "Finpartition.part_ssubset_of_ne_top",
+      "Finpartition.prod_prod_parts",
       "Finpartition.weightedCumulantFromMoment_empty",
-      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
-      "Finpartition.weightedPartitionSum_mul_elementWeights",
-      "Finpartition.weightedPartitionSum_weightedCumulantFromMoment"
+      "Finpartition.weightedCumulantFromMoment_eq_sub_properPartitions"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -50782,7 +50860,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R]\n  (w : (S : Finset α) → Finpartition S → R) (κ : Finset α → R) (S : Finset α),\n  S ≠ ∅ → w S ⊤ = 1 → (∀ B ⊂ S, κ B = 0) → Finpartition.weightedPartitionSum w κ S = κ S",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R]\n  (w : (S : Finset α) → Finpartition S → R) (κ : Finset α → R) (S : Finset α),\n  S ≠ ∅ → (∀ B ⊂ S, B.Nonempty → κ B = 0) → Finpartition.weightedPartitionSum w κ S = w S ⊤ * κ S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -50796,7 +50874,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Recovers the top block from vanishing proper subset values independently of all proper partition weights.",
+    "retainedRationale": "Only the weighted top term remains when all nonempty proper subset values vanish.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -50815,21 +50893,13 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hTop",
-        "index": 8,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hzero",
-        "index": 9,
+        "index": 8,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "Vanishing on all proper subsets reduces the weighted partition sum to its top term.",
+    "docString": "If the block values vanish on nonempty proper subsets, only the top term remains.\nIts coefficient is arbitrary, and the empty block value is never used.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -50932,11 +51002,13 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "retainedReaudit"
+    ],
     "retainedRationale": "Covariance of the weighted partition sum under multiplicative element weights, with arbitrary partition weights and no nonvanishing assumption.",
-    "retainedNeedsReview": false,
+    "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Finpartition.weightedPartitionSum_mul_elementWeights",
@@ -50947,7 +51019,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
       "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected"
     ],
     "dependencies": [
@@ -50956,10 +51027,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
       "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -50984,9 +51054,12 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -51008,8 +51081,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
-      "Finpartition.weightedCumulantFromMoment_mul_elementWeights"
+      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq"
     ],
     "dependencies": [
       "Finpartition.weightedCumulantFromMoment_eq_sub_properPartitions",
@@ -51019,10 +51091,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
-      "Finpartition.weightedCumulantFromMoment_mul_elementWeights"
+      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -79734,16 +79805,18 @@
     "directWrapperOf": null,
     "dependents": [
       "Matrix.cartesianRotation_transpose",
-      "QuantumTheory.quadraticHarmonicEquiv_angularMomentum"
+      "QuantumTheory.quadraticHarmonicEquiv_angularMomentum",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_neg_precession_twice"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Matrix.cartesianRotation_transpose",
-      "QuantumTheory.quadraticHarmonicEquiv_angularMomentum"
+      "QuantumTheory.quadraticHarmonicEquiv_angularMomentum",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_neg_precession_twice"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -134708,7 +134781,6 @@
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator_eq_chargeVelocity_smul_inPlanePauliOperator",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellCurrent_matrix",
       "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellLehmann",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.currentColumn_bare"
     ],
@@ -134719,11 +134791,10 @@
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator_eq_chargeVelocity_smul_inPlanePauliOperator",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellCurrent_matrix",
       "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellLehmann",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.currentColumn_bare"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -149981,7 +150052,6 @@
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_self",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteGridFockConductivity_quenched_sub_BornLadder",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_eigen",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.exists_bandEigenbasis"
     ],
     "dependencies": [
@@ -149996,10 +150066,9 @@
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_self",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteGridFockConductivity_quenched_sub_BornLadder",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_eigen",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.exists_bandEigenbasis"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -164217,7 +164286,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ (p : QuantumTheory.Models.OrbitalRelaxation.AxesCornersLabel),\n  ∑ i, QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection p i ^ 2 = 1",
     "standardAxioms": [
       "Classical.choice",
@@ -164227,13 +164296,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -164245,7 +164310,9 @@
     "docString": "The test directions are on the unit sphere.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_neg_precession_twice"
+    ],
     "dependencies": [
       "AngularKernel.signedAxis_unit",
       "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.corner_direction_sq"
@@ -164253,9 +164320,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.OrbitalRelaxation.axesCornersConstantMoments"
+      "QuantumTheory.Models.OrbitalRelaxation.axesCornersConstantMoments",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_neg_precession_twice"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -164319,9 +164387,11 @@
     ],
     "dependencies": [
       "QuantumTheory.Models.OrbitalRelaxation.orbitalRate_eq",
-      "QuantumTheory.cartesianAngularMomentum_eq",
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.mixH",
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.twice_entry"
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.axisHamiltonian",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.cornerHamiltonian",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_axisProjector",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_cornerProjector",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_neg_precession_twice"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -186448,7 +186518,8 @@
     "dependencies": [
       "Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_secondMoment_rankOne"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_secondMoment_of_diagonal",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornTransitionRate_symm"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -186949,6 +187020,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_eq_neg_im_bornSelfEnergyOfRegulator",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_mul_eq_retardedAdvancedLadderCLM"
     ],
@@ -186959,10 +187031,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_eq_neg_im_bornSelfEnergyOfRegulator",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_mul_eq_retardedAdvancedLadderCLM"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -187011,7 +187084,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_decouples_iff"
     ],
@@ -187022,11 +187094,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_decouples_iff"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -189727,7 +189798,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  {ι : Type u_3} [inst_4 : Fintype ι] (hbar η : ℝ) (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ) (m n : ι),\n  ensemble.regularizedBornTransitionRate hbar η b energy m n =\n    ensemble.regularizedBornTransitionRate hbar η b energy n m",
     "standardAxioms": [
       "Classical.choice",
@@ -189737,11 +189808,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer",
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -189763,12 +189834,16 @@
     "docString": "Self-adjoint impurity potentials and even Lorentzian detuning give\nsymmetric transition rates, including degenerate energies.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag"
+    ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -209501,7 +209576,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe",
       "QuantumTheory.Models.OrbitalRelaxation.octahedral_sum_shellFeedbackProbe_eq_zero_iff",
       "QuantumTheory.cartesianAngularMomentum_eq_lieRepresentation",
       "QuantumTheory.cartesianAngularMomentum_isHermitian",
@@ -209514,6 +209588,7 @@
       "QuantumTheory.quadraticHarmonicEquiv_angularMomentum",
       "QuantumTheory.sum_cartesianAngularMomentum_sq",
       "QuantumTheory.trace_mul_cartesianAngularMomentum",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_neg_precession_twice",
       "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.dipole_sq_norm",
       "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.octahedralFeedback_apply"
     ],
@@ -209524,7 +209599,6 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe",
       "QuantumTheory.Models.OrbitalRelaxation.octahedral_sum_shellFeedbackProbe_eq_zero_iff",
       "QuantumTheory.cartesianAngularMomentum_eq_lieRepresentation",
       "QuantumTheory.cartesianAngularMomentum_isHermitian",
@@ -209537,6 +209611,7 @@
       "QuantumTheory.quadraticHarmonicEquiv_angularMomentum",
       "QuantumTheory.sum_cartesianAngularMomentum_sq",
       "QuantumTheory.trace_mul_cartesianAngularMomentum",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_neg_precession_twice",
       "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.dipole_sq_norm",
       "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.octahedralFeedback_apply"
     ],
@@ -242214,7 +242289,6 @@
     "dependents": [
       "SecondQuantization.Common.completedFiniteHilbertEquiv_basisState",
       "SecondQuantization.Common.finiteHilbertOperator_basisState",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "SecondQuantization.Fermionic.Lattice.exists_unitary_sitePermutation",
       "SecondQuantization.Fermionic.Transport.gibbsState_eq_finiteGrandCanonicalGibbsDensityOperator",
       "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator",
@@ -242227,14 +242301,13 @@
     "compiledConsumers": [
       "SecondQuantization.Common.completedFiniteHilbertEquiv_basisState",
       "SecondQuantization.Common.finiteHilbertOperator_basisState",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "SecondQuantization.Fermionic.Lattice.exists_unitary_sitePermutation",
       "SecondQuantization.Fermionic.Transport.gibbsState_eq_finiteGrandCanonicalGibbsDensityOperator",
       "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_exteriorBasis",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse.0.SecondQuantization.Fermionic.Transport.peierlsEnergyCoordinates_apply_basis_of_eigenvalue"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -245316,6 +245389,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.finiteGibbsExpectation_eq_sum",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
       "_private.LeanCondensedMatter.Models.RashbaExchange.BenchmarkFock.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.coordOp",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse.0.SecondQuantization.Fermionic.Transport.inner_peierlsEnergyCoordinates",
@@ -245328,12 +245402,13 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.finiteGibbsExpectation_eq_sum",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
       "_private.LeanCondensedMatter.Models.RashbaExchange.BenchmarkFock.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.coordOp",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse.0.SecondQuantization.Fermionic.Transport.inner_peierlsEnergyCoordinates",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.TwoModeResponse.0.SecondQuantization.Fermionic.Transport.twoModeFockLehmannTableResponse_eq_kubo"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -251175,10 +251250,18 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleConsumerChain": [
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_map_of_basis",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_apply_of_basis",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis"
+    ],
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -251200,8 +251283,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_apply_of_basis",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic"
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_apply_of_basis"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_exteriorBasis"
@@ -251209,10 +251291,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_apply_of_basis",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic"
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_apply_of_basis"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -251561,7 +251642,6 @@
     "dependents": [
       "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis",
       "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOperator_dGamma_oneParticle",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.inner_finiteHilbert_create"
     ],
     "dependencies": [],
@@ -251570,10 +251650,9 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis",
       "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOperator_dGamma_oneParticle",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.inner_finiteHilbert_create"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -251857,10 +251936,8 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse.0.SecondQuantization.Fermionic.Transport.finiteSecondQuantization_peierlsEnergyCoordinates"
     ],
     "dependencies": [
-      "SecondQuantization.Common.finiteHilbertFockEquiv_basisState",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_map_of_basis",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOperator_apply",
-      "SecondQuantization.Fermionic.AlgebraicFock.map_dGamma"
+      "SecondQuantization.Common.inner_finiteHilbertOperator_basisState",
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_occupationDgamma"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -252252,9 +252329,12 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -252276,8 +252356,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic"
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.AlgebraicFock.dGamma_algebraMap",
@@ -252286,10 +252365,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic"
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -252574,6 +252652,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse",
       "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode",
       "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_occupationDgamma"
@@ -252585,11 +252664,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse",
       "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode",
       "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_occupationDgamma"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -268761,7 +268841,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantPolynomial_eq_finiteLog_moments",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
       "SecondQuantization.Fermionic.repr_exp_connectedSources_eq_externalSubsetMomentSeries"
@@ -268770,12 +268849,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantPolynomial_eq_finiteLog_moments",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
       "SecondQuantization.Fermionic.repr_exp_connectedSources_eq_externalSubsetMomentSeries"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -268945,7 +269023,6 @@
       "Finpartition.koszulSign_top",
       "Finpartition.weightedPartitionSum_empty",
       "Finpartition.weightedPartitionSum_eq_of_proper_zero",
-      "SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries_empty",
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_empty",
       "SecondQuantization.Fermionic.externalSubsetSeries_eq_of_enumeration",
       "SecondQuantization.Fermionic.externalSubsetSeries_eq_zero_of_odd",
@@ -270793,7 +270870,6 @@
       "SecondQuantization.Fermionic.connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant"
     ],
     "dependencies": [
-      "Finpartition.koszulSign_top",
       "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries"
     ],
@@ -308591,7 +308667,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Grid : Type u_1} [inst : Fintype Grid] [inst_1 : LinearOrder Grid] (M : Grid → Matrix (Fin 2) (Fin 2) ℂ) (v m : ℝ)\n  (px py : Grid → ℝ) (hE : ∀ (k : Grid), QuantumTheory.Models.MassiveDirac.energy v m (px k) (py k) ≠ 0) (k l : Grid)\n  (i j : Fin 2),\n  ((QuantumTheory.Models.MassiveDirac.gridBlockOperator✝ M)\n          ((QuantumTheory.Models.MassiveDirac.gridCellBasis✝ v m px py hE) (toLex (k, i)))).ofLp\n      (j, l) =\n    if l = k then\n      ((Matrix.toEuclideanCLM (M k)) ((QuantumTheory.Models.MassiveDirac.cellBasis✝ v m (px k) (py k) ⋯) i)).ofLp j\n    else 0",
+    "statement": "∀ {Grid : Type u_1} [inst : Fintype Grid] (M : Grid → Matrix (Fin 2) (Fin 2) ℂ) (x : EuclideanSpace ℂ (Fin 2 × Grid))\n  (k : Grid),\n  (QuantumTheory.Models.MassiveDirac.gridSpinorEquiv✝.symm ((Matrix.toEuclideanCLM (Matrix.blockDiagonal M)) x)).ofLp\n      k =\n    (Matrix.toEuclideanCLM (M k)) ((QuantumTheory.Models.MassiveDirac.gridSpinorEquiv✝.symm x).ofLp k)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -308607,29 +308683,18 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.blockDiagonal_mulVec_gridCellBasis",
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridBlock_apply",
     "module": "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hE",
-        "index": 8,
-        "implicit": false
-      }
-    ],
+    "hypotheses": [],
     "externalAxioms": [],
-    "docString": null,
+    "docString": "In the direct sum of cell spaces, a momentum-diagonal operator acts cellwise.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_eigen",
       "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellCurrent_matrix"
     ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_apply_coord"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -308652,7 +308717,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Grid : Type u_1} [inst : Fintype Grid] [inst_1 : LinearOrder Grid] (v m : ℝ) (px py : Grid → ℝ)\n  (hE : ∀ (k : Grid), QuantumTheory.Models.MassiveDirac.energy v m (px k) (py k) ≠ 0) (k l : Grid) (i j : Fin 2),\n  ((QuantumTheory.Models.MassiveDirac.gridCellBasis✝ v m px py hE) (toLex (k, i))).ofLp (j, l) =\n    if l = k then ((QuantumTheory.Models.MassiveDirac.cellBasis✝ v m (px k) (py k) ⋯) i).ofLp j else 0",
+    "statement": "∀ {Grid : Type u_1} [inst : Fintype Grid] [inst_1 : LinearOrder Grid] (v m : ℝ) (px py : Grid → ℝ)\n  (hE : ∀ (k : Grid), QuantumTheory.Models.MassiveDirac.energy v m (px k) (py k) ≠ 0) (k l : Grid) (i : Fin 2),\n  (QuantumTheory.Models.MassiveDirac.gridSpinorEquiv✝.symm\n          ((QuantumTheory.Models.MassiveDirac.gridCellBasis✝ v m px py hE) (toLex (k, i)))).ofLp\n      l =\n    if l = k then (QuantumTheory.Models.MassiveDirac.cellBasis✝ v m (px k) (py k) ⋯) i else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -308668,7 +308733,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_apply_coord",
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_cell",
     "module": "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall",
     "hypotheses": [
       {
@@ -308685,21 +308750,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.blockDiagonal_mulVec_gridCellBasis",
       "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_eigen",
       "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellCurrent_matrix"
     ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridSpinorEquiv_apply"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.blockDiagonal_mulVec_gridCellBasis",
       "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_eigen",
       "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellCurrent_matrix"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -308758,9 +308819,8 @@
       "QuantumTheory.Models.MassiveDirac.finiteGridCleanFockHall_eq_sum"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.blockDiagonal_mulVec_gridCellBasis",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_apply_coord"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridBlock_apply",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_cell"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -308827,9 +308887,8 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellLehmann"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.currentOperator_eq_charge_smul_velocityOperator",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.blockDiagonal_mulVec_gridCellBasis",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_apply_coord"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridBlock_apply",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_cell"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -308907,56 +308966,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteGridCleanFockHall_eq_sum"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Grid : Type u_1} [inst : Fintype Grid] (x : PiLp 2 fun x => QuantumTheory.Models.MassiveDirac.DiracHilbert)\n  (j : Fin 2) (l : Grid), (QuantumTheory.Models.MassiveDirac.gridSpinorEquiv✝ x).ofLp (j, l) = (x.ofLp l).ofLp j",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridSpinorEquiv_apply",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_apply_coord"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridCleanHall.0.QuantumTheory.Models.MassiveDirac.gridCellBasis_apply_coord"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -314684,7 +314693,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ (i j : Fin 3),\n  ∑ p,\n      QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection p i *\n        QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection p j =\n    if i = j then 40 else 0",
     "standardAxioms": [
       "Classical.choice",
@@ -314692,13 +314701,19 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_second",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_cornerProjector",
+      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe",
+      "QuantumTheory.Models.OrbitalRelaxation.axesCornersConstant_sum_shellFeedbackProbe",
+      "QuantumTheory.Models.OrbitalRelaxation.axesCornersConstant_shellDipole_exp_error_sq_le"
+    ],
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -314711,12 +314726,151 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_cornerProjector"
+    ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_cornerProjector"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (data : AngularKernel.AngularKernelMoments QuantumTheory.Models.OrbitalRelaxation.AxesCornersLabel),\n  data.direction = QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection →\n    ∀ (c₁ c₂ r : ℝ) (a : (Fin 3 × Fin 2) × Fin 8),\n      QuantumTheory.Models.OrbitalRelaxation.fixedRadiusOrbitalHamiltonian data c₁ c₂ r (Sum.inl a) =\n        ↑(c₁ * r ^ 2) • 1 -\n          ↑(c₁ * r ^ 2) •\n            QuantumTheory.Models.OrbitalRelaxation.directionProjector✝\n              (QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection (Sum.inl a))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.axisHamiltonian",
+      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe",
+      "QuantumTheory.Models.OrbitalRelaxation.axesCornersConstant_sum_shellFeedbackProbe",
+      "QuantumTheory.Models.OrbitalRelaxation.axesCornersConstant_shellDipole_exp_error_sq_le"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.axisHamiltonian",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hd",
+        "index": 1,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.shellHamiltonian_entry"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (data : AngularKernel.AngularKernelMoments QuantumTheory.Models.OrbitalRelaxation.AxesCornersLabel),\n  data.direction = QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection →\n    ∀ (c₁ c₂ r : ℝ) (s : (Fin 2 × Fin 2 × Fin 2) × Fin 9),\n      QuantumTheory.Models.OrbitalRelaxation.fixedRadiusOrbitalHamiltonian data c₁ c₂ r (Sum.inr s) =\n        ↑((2 * c₁ + c₂) * r ^ 2 / 3) • 1 -\n          ↑(c₂ * r ^ 2) •\n            QuantumTheory.Models.OrbitalRelaxation.directionProjector✝\n              (QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection (Sum.inr s))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.cornerHamiltonian",
+      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe",
+      "QuantumTheory.Models.OrbitalRelaxation.axesCornersConstant_sum_shellFeedbackProbe",
+      "QuantumTheory.Models.OrbitalRelaxation.axesCornersConstant_shellDipole_exp_error_sq_le"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.cornerHamiltonian",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hd",
+        "index": 1,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.corner_direction_sq",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.shellHamiltonian_entry"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -314741,11 +314895,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -314758,7 +314910,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection_unit"
+      "QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection_unit",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.cornerHamiltonian"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.corner_signs_sq",
@@ -314767,9 +314920,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection_unit"
+      "QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection_unit",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.cornerHamiltonian"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -314793,17 +314947,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.corner_signs_sq",
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.corner_direction_sq",
-      "QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection_unit",
-      "QuantumTheory.Models.OrbitalRelaxation.axesCornersConstantMoments"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
+      "singleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -314841,7 +314989,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (data : AngularKernel.AngularKernelMoments QuantumTheory.Models.OrbitalRelaxation.AxesCornersLabel),\n  data.direction = QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection →\n    ∀ (c₁ c₂ r : ℝ) (p : QuantumTheory.Models.OrbitalRelaxation.AxesCornersLabel) (i j : Fin 3),\n      QuantumTheory.Models.OrbitalRelaxation.fixedRadiusOrbitalHamiltonian data c₁ c₂ r p i j =\n        match p with\n        | Sum.inl a => if i = j ∧ a.1.1 ≠ i then ↑(c₁ * r ^ 2) else 0\n        | Sum.inr s =>\n          if i = j then ↑(2 * c₁ * r ^ 2 / 3)\n          else\n            ↑(-c₂ * r ^ 2 / 3 * QuantumTheory.Models.OrbitalRelaxation.cornerSigns✝ s.1 i *\n                QuantumTheory.Models.OrbitalRelaxation.cornerSigns✝ s.1 j)",
+    "statement": "∀ (data : AngularKernel.AngularKernelMoments QuantumTheory.Models.OrbitalRelaxation.AxesCornersLabel) (c₁ c₂ r : ℝ)\n  (p : QuantumTheory.Models.OrbitalRelaxation.AxesCornersLabel) (i j : Fin 3),\n  QuantumTheory.Models.OrbitalRelaxation.fixedRadiusOrbitalHamiltonian data c₁ c₂ r p i j =\n    if i = j then ↑(c₁ * r ^ 2 * (1 - data.direction p i ^ 2))\n    else ↑(-c₂ * r ^ 2 * (data.direction p i * data.direction p j))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -314849,50 +314997,33 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.mixH",
-      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe",
-      "QuantumTheory.Models.OrbitalRelaxation.axesCornersConstant_sum_shellFeedbackProbe",
-      "QuantumTheory.Models.OrbitalRelaxation.axesCornersConstant_shellDipole_exp_error_sq_le"
-    ],
-    "singleCompiledConsumer": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.mixH",
+    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.shellHamiltonian_entry",
     "module": "LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hd",
-        "index": 1,
-        "implicit": false
-      }
-    ],
+    "hypotheses": [],
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe"
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.axisHamiltonian",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.cornerHamiltonian"
     ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sqrtThreeSq"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe"
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.axisHamiltonian",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.cornerHamiltonian"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -314915,11 +315046,13 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
+    "soleCompiledConsumerPrivate": true,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -314932,15 +315065,65 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.corner_direction_sq",
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.mixH"
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.corner_direction_sq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.corner_direction_sq",
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.mixH"
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.corner_direction_sq"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∑ a,\n    QuantumTheory.Models.OrbitalRelaxation.directionProjector✝\n      (QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection (Sum.inl a)) =\n  16 • 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_axisProjector",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_cornerProjector"
+    ],
+    "dependencies": [
+      "AngularKernel.signedAxis_sum_direction_mul"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_cornerProjector"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -314958,7 +315141,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (H X : QuantumTheory.Models.OrbitalRelaxation.ComplexOrbitalMatrix) (i j : Fin 3),\n  (-QuantumTheory.Models.OrbitalRelaxation.orbitalPrecession ℏ H\n          (QuantumTheory.Models.OrbitalRelaxation.orbitalPrecession ℏ H X))\n      i j =\n    (↑ℏ)⁻¹ ^ 2 * ∑ k, ∑ l, (H i k * H k l * X l j - 2 * H i k * X k l * H l j + X i k * H k l * H l j)",
+    "statement": "∑ s,\n    QuantumTheory.Models.OrbitalRelaxation.directionProjector✝\n      (QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection (Sum.inr s)) =\n  24 • 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -314966,34 +315149,19 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.twice_entry",
-      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe",
-      "QuantumTheory.Models.OrbitalRelaxation.axesCornersConstant_sum_shellFeedbackProbe",
-      "QuantumTheory.Models.OrbitalRelaxation.axesCornersConstant_shellDipole_exp_error_sq_le"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
+      "singleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.twice_entry",
+    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_cornerProjector",
     "module": "LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "_hbar_ne",
-        "index": 1,
-        "implicit": true
-      }
-    ],
+    "hypotheses": [],
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -315001,7 +315169,90 @@
     "dependents": [
       "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_second",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_axisProjector"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {σ : Type u_1} [inst : Fintype σ]\n  (data : AngularKernel.AngularKernelMoments QuantumTheory.Models.OrbitalRelaxation.AxesCornersLabel) (axis : Fin 3)\n  (ℏ c₁ c₂ r : ℝ) [inst_1 : NeZero ℏ] (p : σ → QuantumTheory.Models.OrbitalRelaxation.AxesCornersLabel) (a b t : ℂ),\n  (∀ (q : σ),\n      QuantumTheory.Models.OrbitalRelaxation.fixedRadiusOrbitalHamiltonian data c₁ c₂ r (p q) =\n        a • 1 -\n          b •\n            QuantumTheory.Models.OrbitalRelaxation.directionProjector✝\n              (QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection (p q))) →\n    ∑ q,\n          QuantumTheory.Models.OrbitalRelaxation.directionProjector✝\n            (QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection (p q)) =\n        t • 1 →\n      ∑ q,\n          -QuantumTheory.Models.OrbitalRelaxation.orbitalPrecession ℏ\n              (QuantumTheory.Models.OrbitalRelaxation.fixedRadiusOrbitalHamiltonian data c₁ c₂ r (p q))\n              (QuantumTheory.Models.OrbitalRelaxation.orbitalDipolePrecessionProbe data axis ℏ c₁ c₂ r (p q)) =\n        (2 * t * (b / ↑ℏ) ^ 2) • QuantumTheory.cartesianAngularMomentum 1 axis",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.0.QuantumTheory.Models.OrbitalRelaxation.sum_neg_precession_twice",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering.2813511507._hygCtx._hyg.22",
+        "index": 8,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hH",
+        "index": 13,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hs",
+        "index": 14,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Each family of directions with a scalar projector sum contributes a\nscalar multiple of the dipole. The scalar part of the Hamiltonian drops out.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.axesCorners_sum_shellFeedbackProbe"
+    ],
+    "dependencies": [
+      "CartesianProjectors.outer_double_commutator",
+      "Matrix.crossProduct_matrix_transpose",
+      "QuantumTheory.Models.OrbitalRelaxation.axesCornersDirection_unit",
+      "QuantumTheory.cartesianAngularMomentum_eq"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [

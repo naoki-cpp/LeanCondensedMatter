@@ -3861,9 +3861,10 @@
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.AxesCornersScattering",
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/AxesCornersScattering.lean",
       "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors",
         "LeanCondensedMatter.Models.OrbitalRelaxation.MicroscopicReduction"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.CommutatorEquation",
