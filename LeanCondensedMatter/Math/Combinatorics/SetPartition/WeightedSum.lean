@@ -69,21 +69,20 @@ theorem weightedPartitionSum_eq_sum_proper_add_top
   rw [weightedPartitionSum, Fintype.sum_eq_add_sum_subtype_ne _ ⊤,
     partitionProduct_top hS, add_comm]
 
-/-- Vanishing on all proper subsets reduces the weighted partition sum to its top term. -/
+/-- If the block values vanish on nonempty proper subsets, only the top term remains.
+Its coefficient is arbitrary, and the empty block value is never used. -/
 theorem weightedPartitionSum_eq_of_proper_zero
     (w : ∀ S : Finset α, Finpartition S → R)
     (κ : Finset α → R)
     (S : Finset α) (hS : S ≠ ∅)
-    (hTop : w S ⊤ = 1)
-    (hzero : ∀ B : Finset α, B ⊂ S → κ B = 0) :
-    weightedPartitionSum w κ S = κ S := by
+    (hzero : ∀ B : Finset α, B ⊂ S → B.Nonempty → κ B = 0) :
+    weightedPartitionSum w κ S = w S ⊤ * κ S := by
   classical
-  rw [weightedPartitionSum_eq_sum_proper_add_top w κ S hS, hTop, one_mul]
-  rw [Finset.sum_eq_zero, zero_add]
+  rw [weightedPartitionSum_eq_sum_proper_add_top w κ S hS, Finset.sum_eq_zero, zero_add]
   intro π _
   obtain ⟨B, hB⟩ := (Finpartition.parts_nonempty_iff (P := π.1)).2 hS
-  rw [partitionProduct, Finset.prod_eq_zero hB (hzero B (part_ssubset_of_ne_top π.1 π.2 hB)),
-    mul_zero]
+  have hz := hzero B (part_ssubset_of_ne_top π.1 π.2 hB) (π.1.nonempty_of_mem_parts hB)
+  rw [partitionProduct, Finset.prod_eq_zero hB hz, mul_zero]
 
 /-- A partition of an odd support has an odd block, so its block product vanishes
 when its odd block values do. No assumption on the partition weight is needed. -/
@@ -234,19 +233,28 @@ theorem weightedCumulantFromMoment_eq_of_moment_eq
         rw [weightedPartitionSum_weightedCumulantFromMoment w M T (hTop T hT),
           ite_eq_right hne, hMoments T hT hne]) hS
 
-/-- The inverse weighted moment transform commutes with multiplication by element weights. -/
+/-- Element weights factor through the cumulant recursion for arbitrary partition weights.
+Only proper partitions occur in the recursion, so the top coefficient is irrelevant. -/
 theorem weightedCumulantFromMoment_mul_elementWeights
-    (w : ∀ S : Finset α, Finpartition S → R) (a : α → R) (M : Finset α → R)
-    (hTop : ∀ S : Finset α, S ≠ ∅ → w S ⊤ = 1) :
+    (w : ∀ S : Finset α, Finpartition S → R) (a : α → R) (M : Finset α → R) :
     weightedCumulantFromMoment w (fun S => (∏ x ∈ S, a x) * M S) =
       fun S => (∏ x ∈ S, a x) * weightedCumulantFromMoment w M S := by
+  classical
   funext S
-  apply weightedCumulantFromMoment_eq_of_moment_eq w _
-    (fun T => (∏ x ∈ T, a x) * weightedCumulantFromMoment w M T) S (fun T _ => hTop T)
+  refine Finset.strongInductionOn S ?_
+  intro S ih
+  rcases eq_or_ne S ∅ with rfl | hS
   · simp
-  · intro T _ hT
-    rw [weightedPartitionSum_mul_elementWeights,
-      weightedPartitionSum_weightedCumulantFromMoment w M T (hTop T), ite_eq_right hT]
+  rw [weightedCumulantFromMoment_eq_sub_properPartitions w _ S hS,
+    weightedCumulantFromMoment_eq_sub_properPartitions w M S hS,
+    mul_sub, Finset.mul_sum]
+  apply congrArg ((∏ x ∈ S, a x) * M S - ·)
+  refine Finset.sum_congr rfl fun π _ => ?_
+  rw [mul_left_comm (∏ x ∈ S, a x) (w S π.1)]
+  apply congrArg (w S π.1 * ·)
+  unfold partitionProduct
+  rw [← π.1.prod_prod_parts a, ← Finset.prod_mul_distrib]
+  exact Finset.prod_congr rfl fun B hB => ih B (part_ssubset_of_ne_top π.1 π.2 hB)
 
 end Ring
 

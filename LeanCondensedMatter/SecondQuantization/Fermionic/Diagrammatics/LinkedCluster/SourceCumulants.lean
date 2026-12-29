@@ -221,14 +221,12 @@ theorem externalSubsetMomentSeries_eq_signedConnected
     obtain ⟨hm, hc⟩ := externalSubsetSeries_eq_of_enumeration ε β g labels times
       (K := 1) hcard (by decide) (S.orderEmbOfFin hcard)
       (S.orderEmbOfFin hcard).strictMono (S.orderEmbOfFin_mem hcard)
-    rw [Finpartition.weightedPartitionSum_eq_of_proper_zero _ _ S hS
-      (by simp [Finpartition.koszulSign_top]) ?_, hm, hc,
+    rw [Finpartition.weightedPartitionSum_eq_of_proper_zero _ _ S hS ?_,
+      Finpartition.koszulSign_top, map_one, one_mul, hm, hc,
       vacuumFreeSourceDysonSeries_eq_connected_two]
-    intro B hB
-    rcases eq_or_ne B ∅ with rfl | hne
-    · simp
+    intro B hB hne
     have hlt := Finset.card_lt_card hB
-    have hpos := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hne)
+    have hpos := Finset.card_pos.mpr hne
     exact (externalSubsetSeries_eq_zero_of_odd ε β g labels times B
       (by simp [show B.card = 1 by omega])).2
   · rw [(externalSubsetSeries_eq_zero_of_odd ε β g labels times S heven).1,
@@ -422,8 +420,7 @@ theorem grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeri
         (grandCanonicalExternalSubsetMomentSeries ε β μ g labels times) S =
       grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times S := by
   unfold grandCanonicalExternalSubsetMomentSeries grandCanonicalExternalSubsetConnectedDiagramSeries
-  rw [Finpartition.weightedCumulantFromMoment_mul_elementWeights _ _ _
-    (fun T _ => by simp [Finpartition.koszulSign_top])]
+  rw [Finpartition.weightedCumulantFromMoment_mul_elementWeights]
   exact congrArg (_ * ·)
     (externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries
       (fun k => ε k - μ) β g labels times S hβ)
