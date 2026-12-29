@@ -71,10 +71,7 @@ theorem hasSum_dysonOneInsertionTraceCoeff (energy : Config → ℝ)
   have hAll := Dyson.hasSum_weightedCauchy lam
     (Dyson.hasSum_mul_right lam A (hasSum_norm_dysonPropagatorCoeff energy V ha lam))
     (hasSum_norm_dysonPropagatorCoeff energy V hb lam)
-  let trace : FiniteContinuousOperator Config →L[ℂ] ℂ :=
-    ContinuousLinearMap.finiteDimensionalOperatorTrace
-  simpa only [trace, dysonOneInsertionTraceCoeff, Function.comp_def,
-    map_smul, smul_eq_mul] using hAll.1.map trace trace.continuous
+  exact hAll.1.apply_pow_smul ContinuousLinearMap.finiteDimensionalOperatorTrace
 
 /-- The coefficient of the unnormalized thermal trace with two fixed
 operators between three propagation intervals. -/
@@ -104,10 +101,7 @@ theorem hasSum_dysonTwoInsertionTraceCoeff (energy : Config → ℝ)
     (Dyson.hasSum_mul_right lam A (hasSum_norm_dysonPropagatorCoeff energy V ha lam))
     (Dyson.hasSum_mul_right lam B (hasSum_norm_dysonPropagatorCoeff energy V hb lam))
   have hAll := Dyson.hasSum_weightedCauchy lam hAB (hasSum_norm_dysonPropagatorCoeff energy V hc lam)
-  let trace : FiniteContinuousOperator Config →L[ℂ] ℂ :=
-    ContinuousLinearMap.finiteDimensionalOperatorTrace
-  simpa only [trace, dysonTwoInsertionTraceCoeff, Function.comp_def,
-    map_smul, smul_eq_mul] using hAll.1.map trace trace.continuous
+  exact hAll.1.apply_pow_smul ContinuousLinearMap.finiteDimensionalOperatorTrace
 
 /-- The actual one-insertion thermal trace has the Dyson convolution as
 its Taylor series at zero coupling. -/
