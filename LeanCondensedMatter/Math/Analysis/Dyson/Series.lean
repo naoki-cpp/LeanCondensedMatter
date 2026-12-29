@@ -315,7 +315,8 @@ theorem continuousOn_evolution {V : ℝ → A} {β : ℝ}
     ContinuousOn (fun τ => evolution V lam τ) (Icc (0 : ℝ) β) := by
   obtain ⟨u, hu, h⟩ := exists_summable_majorant hOne hV lam
   refine continuousOn_tsum (f := fun n τ => lam ^ n • coeff V n τ) (fun n τ hτ => ?_) hu h
-  exact continuousWithinAt_const.smul (continuousOn_coeff hV (left_mem_Icc.mpr (hτ.1.trans hτ.2)) n hτ)
+  exact continuousWithinAt_const.smul
+    (continuousOn_coeff hV (left_mem_Icc.mpr (hτ.1.trans hτ.2)) n τ hτ)
 
 end
 end Dyson
