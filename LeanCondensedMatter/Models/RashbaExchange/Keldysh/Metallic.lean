@@ -423,18 +423,16 @@ theorem tendsto_weight {D : ℝ → FieldResponse} {μ u : ℝ} {g₀ g₁ : ℂ
     (d₀ : 1 - (u : ℂ) * g₀ ≠ 0) (d₁ : 1 - (u : ℂ) * g₁ ≠ 0) :
     Tendsto (fun n => (D n).weight μ) (𝓝[>] 0)
       (𝓝 (((u : ℂ) / (1 - u * g₀)) * star ((u : ℂ) / (1 - u * g₁)))) := by
-  have hu : Tendsto (fun _ : ℝ => (u : ℂ)) (𝓝[>] 0) (𝓝 (u : ℂ)) := tendsto_const_nhds
+  have hu : Tendsto (fun n => ((D n).strength : ℂ)) (𝓝[>] 0) (𝓝 (u : ℂ)) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [hs] with n hn
+    exact congrArg Complex.ofReal hn.2.2.symm
   have h := (hu.div (tendsto_const_nhds.sub (hu.mul h₀)) d₀).mul
     (hu.div (tendsto_const_nhds.sub (hu.mul h₁)) d₁).star
   apply h.congr'
   filter_upwards [hs, self_mem_nhdsWithin] with n hn hn'
-  obtain ⟨he₀, he₁, hw⟩ := (D n).weight_mul hn.1 (by rw [hn.2.1]; exact hn')
-  rw [hn.2.2] at he₀ he₁ hw
-  let G := (D n).loop .retarded μ
-  change (u : ℂ) / (1 - u * G 0 0) * star ((u : ℂ) / (1 - u * G 1 1)) = (D n).weight μ
-  apply mul_right_cancel₀ (mul_ne_zero he₀ (star_ne_zero.mpr he₁))
-  rw [hw, mul_mul_mul_comm, div_mul_cancel₀ _ he₀, mul_comm (star _), ← star_mul,
-    div_mul_cancel₀ _ he₁, show star (u : ℂ) = u by simp, sq]
+  obtain ⟨_, _, hw⟩ := (D n).weight_eq hn.1 (by rw [hn.2.1]; exact hn')
+  exact hw.symm
 
 /-- A regular single-circle boundary branch. The coordinate ρ runs through
 the original disk at fixed self-energy. The mixed-pole numerators are the
