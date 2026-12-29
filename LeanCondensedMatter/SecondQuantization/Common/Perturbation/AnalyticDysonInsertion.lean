@@ -35,20 +35,6 @@ noncomputable section
 
 variable {Config : Type*} [Fintype Config]
 
-private theorem hasSum_norm_dysonPropagatorCoeff (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    {t : ℝ} (ht : 0 ≤ t) (lam : ℂ) :
-    HasSum (fun n => lam ^ n • dysonPropagatorCoeff energy V t n)
-        (NormedSpace.exp ((-t) • continuousInteractingHamiltonian energy V lam)) ∧
-      Summable (fun n => ‖lam ^ n • dysonPropagatorCoeff energy V t n‖) := by
-  refine ⟨hasSum_dysonPropagatorCoeff energy V ht lam, ?_⟩
-  have hs := Dyson.summable_norm_evolution_of_continuousOn
-    ContinuousLinearMap.norm_id_le (continuous_continuousInteractionPicture energy V).continuousOn
-    lam (β := t) (τ := t) ⟨ht, le_rfl⟩
-  simp only [dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff, ← mul_smul_comm]
-  exact Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun _ => norm_mul_le _ _)
-    (hs.mul_left ‖continuousDiagonalEvolution energy (-t)‖)
-
 /-- The coefficient of the unnormalized thermal trace with one fixed
 operator between two propagation intervals. -/
 def dysonOneInsertionTraceCoeff (energy : Config → ℝ)
@@ -69,8 +55,8 @@ theorem hasSum_dysonOneInsertionTraceCoeff (energy : Config → ℝ)
         (NormedSpace.exp ((-a) • continuousInteractingHamiltonian energy V lam) * A *
           NormedSpace.exp ((-b) • continuousInteractingHamiltonian energy V lam))) := by
   have hAll := hasSum_pow_smul_cauchy lam
-    (hasSum_weighted_mul_right A (hasSum_norm_dysonPropagatorCoeff energy V ha lam))
-    (hasSum_norm_dysonPropagatorCoeff energy V hb lam)
+    (hasSum_weighted_mul_right A (hasSum_dysonPropagatorCoeff energy V ha lam))
+    (hasSum_dysonPropagatorCoeff energy V hb lam)
   exact hAll.1.map_weighted ContinuousLinearMap.finiteDimensionalOperatorTrace
 
 /-- The coefficient of the unnormalized thermal trace with two fixed
@@ -98,9 +84,9 @@ theorem hasSum_dysonTwoInsertionTraceCoeff (energy : Config → ℝ)
           (NormedSpace.exp ((-b) • continuousInteractingHamiltonian energy V lam) * B) *
           NormedSpace.exp ((-c) • continuousInteractingHamiltonian energy V lam))) := by
   have hAB := hasSum_pow_smul_cauchy lam
-    (hasSum_weighted_mul_right A (hasSum_norm_dysonPropagatorCoeff energy V ha lam))
-    (hasSum_weighted_mul_right B (hasSum_norm_dysonPropagatorCoeff energy V hb lam))
-  have hAll := hasSum_pow_smul_cauchy lam hAB (hasSum_norm_dysonPropagatorCoeff energy V hc lam)
+    (hasSum_weighted_mul_right A (hasSum_dysonPropagatorCoeff energy V ha lam))
+    (hasSum_weighted_mul_right B (hasSum_dysonPropagatorCoeff energy V hb lam))
+  have hAll := hasSum_pow_smul_cauchy lam hAB (hasSum_dysonPropagatorCoeff energy V hc lam)
   exact hAll.1.map_weighted ContinuousLinearMap.finiteDimensionalOperatorTrace
 
 /-- The actual one-insertion thermal trace has the Dyson convolution as
