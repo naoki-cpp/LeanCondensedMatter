@@ -1,12 +1,10 @@
 import LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisEntropy
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContraction
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis
+import Mathlib.Tactic.FieldSimp
 
 set_option linter.style.header false
 
@@ -57,20 +55,13 @@ theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
     (ε : Mode → ℝ) (β : ℝ) :
     eigenbasisGibbsEnergyExpectation (fermionEnergy ε) β =
       ∑ i, ε i * Common.thermalOccupation .fermion ε β i := by
-  let : LinearOrder Mode :=
-    LinearOrder.lift' (Fintype.equivFin Mode) (Fintype.equivFin Mode).injective
   have hmode (i : Mode) :
       (∑ n : Occupation Mode, if i ∈ n then eigenbasisGibbsProbability (fermionEnergy ε) β n
         else 0) = Common.thermalOccupation .fermion ε β i := by
-    apply Complex.ofReal_injective
-    have h := grandCanonicalFiniteGibbsExpectation_pair ε β 0 (.creation i) (.annihilation i)
-    simp only [Common.LadderLabel.ladderOperator,
-      Common.freeThermalPairValue, ite_true] at h
-    rw [← Module.End.mul_eq_comp, create_comp_annihilate_eq_numberOperator,
-      Common.finiteGibbsExpectation_eq_sum, funext (Common.grandCanonicalEnergy_eq_shifted
-        (Config := Occupation Mode) ε 0)] at h
-    simpa [apply_ite Complex.ofReal, numberOperator,
-      Common.matrixCoeff_diagonalOperator, mul_ite] using! h
+    simpa only [tsum_fintype, funext (Common.grandCanonicalEnergy_eq_shifted
+      (Config := Occupation Mode) ε 0), sub_zero, fermionEnergy] using!
+      (hasSum_grandCanonicalGibbsProbability_occupation ε β 0
+        (eigenbasisGibbsSummable_of_finite _ _) i).tsum_eq
   rw [eigenbasisGibbsEnergyExpectation, tsum_fintype]
   simp_rw [← hmode, Finset.mul_sum]
   rw [Finset.sum_comm (s := Finset.univ (α := Mode))]

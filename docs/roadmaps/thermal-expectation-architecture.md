@@ -107,7 +107,11 @@ For linearly ordered modes put `ξᵢ = εᵢ − μ` and `fᵢ = 1/(exp(βξᵢ
 - **Arbitrary modes.** Under [occupation summability](completed-space-and-infinite-mode.md#thermal-boundary),
   `Fermionic.Thermal.Completed.BlochDeDominicis` derives the first-pair recurrence
   for bounded mode fields via CAR and KMS rotation. The occupation projection
-  has mean `fᵢ`.
+  has mean `fᵢ`. Expanding this bounded projection in the occupation basis gives
+  `hasSum_grandCanonicalGibbsProbability_occupation`. The scalar marginal
+  `∑_{n ∋ i} p(n) = fᵢ` needs no order on the modes. Its finite specialization
+  supplies the mean energy in the entropy calculation and the two band
+  occupations in the pointwise massive-Dirac Hall response.
   `CompletedThermalLadder.hasSum_weightedCanonicalGibbsExpectation_eq_sum_pairing`
   proves that the probability-weighted canonical-sector series converges to the
   Wick sum using grand-canonical contractions. It does not assert convergence of

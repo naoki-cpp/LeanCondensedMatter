@@ -117,51 +117,23 @@ theorem orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm
     (heq : ∑' i, diagonalExpectationValue T hTpos.isSelfAdjoint (d i) =
       hT.traceNorm) :
     (Submodule.span ℂ (Set.range d))ᗮ = ⊥ := by
-  classical
   obtain ⟨w, b, e, he_inj, hbe⟩ := hd.exists_hilbertBasis_extension_injective
-  set g : w → ℝ := fun j =>
-    diagonalExpectationValue T hTpos.isSelfAdjoint (b j) with hg_def
-  have htr : HasSum g (hT.traceNorm) :=
+  let g (j : w) := diagonalExpectationValue T hTpos.isSelfAdjoint (b j)
+  have hg (j : w) : 0 < g j := hdiag_pos (b j) (b.orthonormal.1 j)
+  have htr : HasSum g hT.traceNorm :=
     hT.hasSum_diagonalExpectationValue_eq_traceNorm hTpos b
-  have hgnonneg : ∀ j : w, 0 ≤ g j := fun j => by
-    simpa [g] using diagonalExpectationValue_nonneg T hTpos (b j)
-  have hge : ∀ i, g (e i) = diagonalExpectationValue T hTpos.isSelfAdjoint (d i) :=
-    fun i => by simp only [g, hbe]
-  have heqg : ∑' i, g (e i) = hT.traceNorm := by
-    calc
-      ∑' i, g (e i) =
-          ∑' i, diagonalExpectationValue T hTpos.isSelfAdjoint (d i) :=
-        tsum_congr hge
-      _ = hT.traceNorm := heq
-  have hrestricted : HasSum (fun i => g (e i)) hT.traceNorm := by
-    rw [← heqg]
-    exact (htr.summable.comp_injective he_inj).hasSum
-  have hext : HasSum (Function.extend e (fun i => g (e i)) 0) hT.traceNorm :=
-    (hasSum_extend_zero he_inj).mpr hrestricted
-  have hle : Function.extend e (fun i => g (e i)) 0 ≤ g := by
-    intro j
-    by_cases hj : j ∈ Set.range e
-    · obtain ⟨i, rfl⟩ := hj
-      rw [he_inj.extend_apply]
-    · rw [Function.extend_apply' _ _ _ hj]
-      exact hgnonneg j
+  have hrange : ∑' i, g (e i) = hT.traceNorm := by
+    simpa only [g, hbe] using heq
+  have hsplit := htr.summable.tsum_subtype_add_tsum_subtype_compl (Set.range e)
+  rw [tsum_range g he_inj, hrange, htr.tsum_eq] at hsplit
   have he_surj : Function.Surjective e := by
     intro j
     by_contra hj
-    have hjrange : j ∉ Set.range e := hj
-    have hlt : Function.extend e (fun i => g (e i)) 0 j < g j := by
-      rw [Function.extend_apply' _ _ _ hjrange]
-      exact hdiag_pos (b j) (b.orthonormal.1 j)
-    exact (lt_irrefl hT.traceNorm) (hasSum_lt hle hlt hext htr)
-  have hrange : Set.range (⇑b) = Set.range d := by
-    ext x
-    constructor
-    · rintro ⟨j, rfl⟩
-      obtain ⟨i, rfl⟩ := he_surj j
-      exact ⟨i, (hbe i).symm⟩
-    · rintro ⟨i, rfl⟩
-      exact ⟨e i, hbe i⟩
-  rw [← hrange, ← Submodule.orthogonal_closure, b.dense_span,
+    have hpos := (htr.summable.subtype (· ∉ Set.range e)).tsum_pos
+      (fun k => (hg k).le) ⟨j, hj⟩ (hg j)
+    exact (lt_add_of_pos_right hT.traceNorm hpos).ne' hsplit
+  have hd' : d = ⇑b ∘ e := funext fun i => (hbe i).symm
+  rw [hd', he_surj.range_comp, ← Submodule.orthogonal_closure, b.dense_span,
     Submodule.top_orthogonal_eq_bot]
 
 end IsTraceClass
