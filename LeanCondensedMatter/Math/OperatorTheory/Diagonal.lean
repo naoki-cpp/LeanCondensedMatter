@@ -5,7 +5,9 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.InnerProductSpace.LinearMap
+import Mathlib.Analysis.InnerProductSpace.Orthonormal
 import Mathlib.Analysis.InnerProductSpace.Positive
+import Mathlib.Topology.Algebra.InfiniteSum.Module
 
 /-!
 # Hilbert-basis diagonal operators
@@ -80,17 +82,8 @@ theorem diagonalOp_apply_basis (b : HilbertBasis ι ℂ H) (a : ι → ℂ)
     (ha : Summable fun i => ‖a i‖) (j : ι) :
     diagonalOp b a (b j) = a j • b j := by
   classical
-  have hmap := (summable_diagonalTerm b a ha).hasSum.mapL
-    (ContinuousLinearMap.apply ℂ H (b j))
-  have htsum : (∑' i, diagonalTerm b a i (b j)) = a j • b j := by
-    rw [tsum_eq_single j]
-    · simp [diagonalTerm, InnerProductSpace.rankOne_apply,
-        inner_self_eq_norm_sq_to_K, b.orthonormal.1 j]
-    · intro i hij
-      simp [diagonalTerm, InnerProductSpace.rankOne_apply, b.orthonormal.2 hij]
-  calc
-    diagonalOp b a (b j) = ∑' i, diagonalTerm b a i (b j) := hmap.tsum_eq.symm
-    _ = a j • b j := htsum
+  simpa [diagonalOp, diagonalTerm, orthonormal_iff_ite.mp b.orthonormal, ite_smul, smul_ite]
+    using (ContinuousLinearMap.apply ℂ H (b j)).map_tsum (b.summable_diagonalTerm a ha)
 
 /-- A diagonal operator with summable real nonnegative coefficients is positive. -/
 theorem diagonalOp_isPositive (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
