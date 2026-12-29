@@ -52,9 +52,9 @@ private theorem integral_away {f : ℝ → ℂ} (hf : Continuous f)
     have hv : x ≠ 1 := by
       intro he'
       exact hn x hx (by simp [he'])
+    have hc : 1 - (x : ℂ) ^ 2 ≠ 0 := by exact_mod_cast hn x hx
     rw [shellRemainder_eq _ (ha.trans hx.1) hv]
     change _ = radialResolventWeight x * f x - radialResolventWeight x * f 1
-    have hc : 1 - (x : ℂ) ^ 2 ≠ 0 := by exact_mod_cast hn x hx
     rw [radialResolventWeight_eq hc]
     ring
   rw [hr, intervalIntegral.integral_sub (f := fun x => radialResolventWeight x * f x)
@@ -112,10 +112,8 @@ private theorem norm_center {f : ℝ → ℂ} {K u : ℝ} (hK : 0 < K)
         (f (1+u) - f 1) / (2 * ((2+u : ℝ) : ℂ)) := by
     rw [shellRemainder_eq _ (by linarith : 0 ≤ 1-u) (by linarith),
       shellRemainder_eq _ (by linarith : 0 ≤ 1+u) (by linarith),
-      ← Complex.ofReal_pow, ← Complex.ofReal_pow, ← Complex.ofReal_one,
-      ← Complex.ofReal_sub, ← Complex.ofReal_sub,
-      show 1 - (1-u)^2 = u * (2-u) by ring, show 1 - (1+u)^2 = -(u * (2+u)) by ring,
-      Complex.ofReal_neg, Complex.ofReal_mul, Complex.ofReal_mul]
+      show 1 - ((1-u : ℝ) : ℂ)^2 = (u : ℂ) * ((2-u : ℝ) : ℂ) by push_cast; ring,
+      show 1 - ((1+u : ℝ) : ℂ)^2 = -((u : ℂ) * ((2+u : ℝ) : ℂ)) by push_cast; ring]
     have h₁ := Complex.ofReal_ne_zero.mpr hu.ne'
     have h₂ := Complex.ofReal_ne_zero.mpr (show 2-u ≠ 0 by linarith)
     have h₃ := Complex.ofReal_ne_zero.mpr (show 2+u ≠ 0 by linarith)

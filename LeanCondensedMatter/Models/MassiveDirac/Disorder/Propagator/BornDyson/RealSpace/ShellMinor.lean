@@ -57,14 +57,14 @@ private theorem shell_difference_integrable (v a P : ℝ) (F : ℝ → ℂ)
   exact (Complex.continuous_ofReal.mul (h.comp (by fun_prop))).intervalIntegrable _ _
 
 private theorem shell_minor_algebra (v ℏ p x τ : ℂ) (hv : v ≠ 0) (hp : p ≠ 0)
-    (hx : x ^ 2 ≠ p ^ 2) (A B U V d₀ d₁ : ℂ)
+    (hn : 1 - (x / p) ^ 2 ≠ 0) (A B U V d₀ d₁ : ℂ)
     (h₀ : (v ^ 2 * x ^ 2 - v ^ 2 * p ^ 2) * d₀ = τ * U - τ * A)
     (h₁ : (v ^ 2 * x ^ 2 - v ^ 2 * p ^ 2) * d₁ = -(x * ℏ) * τ * V - -(p * ℏ) * τ * B) :
     -(p * ℏ * B * (x * d₀) + A * (x * d₁)) =
       τ * ℏ / v ^ 2 * (x / p * (B * U - x / p * A * V) / (1 - (x / p) ^ 2)) := by
-  have hn : 1 - (x / p) ^ 2 ≠ 0 := by
-    rw [div_pow, ne_eq, sub_eq_zero, eq_div_iff (pow_ne_zero 2 hp), one_mul]
-    exact Ne.symm hx
+  have hx : x ^ 2 ≠ p ^ 2 := by
+    rw [div_pow, ne_eq, sub_eq_zero, eq_div_iff (pow_ne_zero 2 hp), one_mul] at hn
+    exact Ne.symm hn
   have h : v ^ 2 * x ^ 2 - v ^ 2 * p ^ 2 ≠ 0 := by
     rw [← mul_sub]
     exact mul_ne_zero (pow_ne_zero 2 hv) (sub_ne_zero.mpr hx)
@@ -143,8 +143,7 @@ theorem finiteCutoffRetardedRadialShellMoment_minor
       (((Complex.ofRealCLM.differentiableAt.comp _ (hdc.div_const ℏ)).const_mul Complex.I).mul
         ((polarFourierFirstCosineAngularKernel_hasDerivAt _).differentiableAt.comp a
           ((hdc.mul_const r).div_const ℏ)))
-  let f (x : ℝ) := (x : ℂ) * (J₁ s * J₀ (x * s) - (x : ℂ) * J₀ s * J₁ (x * s)) /
-    (1 - (x : ℂ) ^ 2)
+  let f := besselMinor s
   have he : -(k * J₁ s * (∫ x in (0 : ℝ)..P, g F x) + J₀ s * (∫ x in (0 : ℝ)..P, g D x)) =
       τ * (ℏ : ℂ)⁻¹ / (v : ℂ) ^ 2 * ((p : ℂ) * (∫ x in (0 : ℝ)..P/p, f x)) := by
     have hscale := intervalIntegral.integral_comp_div (a := 0) (b := P) f hp.ne'
@@ -169,10 +168,14 @@ theorem finiteCutoffRetardedRadialShellMoment_minor
     rw [Complex.real_smul, hDa, hD, hroot x hx'.1.le, hs, Complex.ofReal_div,
       div_eq_mul_inv (x : ℂ)] at hdx
     simp only [a, Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_div] at hfx hdx
-    dsimp only [g, f, k]
-    simp only [Complex.ofReal_mul, Complex.ofReal_div]
+    have hp' := Complex.ofReal_ne_zero.mpr hp.ne'
+    have hgap : 1 - ((x : ℂ) / (p : ℂ)) ^ 2 ≠ 0 := by
+      rw [div_pow, ne_eq, sub_eq_zero, eq_div_iff (pow_ne_zero 2 hp'), one_mul]
+      exact Ne.symm hn
+    dsimp only [g, f, k, besselMinor]
+    simp only [Complex.ofReal_mul, Complex.ofReal_div, ite_eq_right hgap]
     exact shell_minor_algebra v (ℏ : ℂ)⁻¹ p x τ (Complex.ofReal_ne_zero.mpr hv)
-      (Complex.ofReal_ne_zero.mpr hp.ne') hn _ _ _ _ _ _ hfx hdx
+      (Complex.ofReal_ne_zero.mpr hp.ne') hgap _ _ _ _ _ _ hfx hdx
   have hm : (r : ℂ) * (k * J₁ s * M₀ + J₀ s * M₁) =
       τ * μ / (v : ℂ) ^ 2 * hankelShellProjection (P / p) s := by
     let z := -(2 * (v : ℂ) ^ 2)⁻¹ * Complex.mk (Real.log (v ^ 2 * P ^ 2 - a) - Real.log a) Real.pi

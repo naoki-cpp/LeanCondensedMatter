@@ -112,6 +112,7 @@ private theorem endpoint_bound {x δ : ℝ} (hx : 0 ≤ x) (hd : 0 < δ) (h : δ
   intro hn
   have _hp : 0 < x + 1 := by positivity
   have _ha := hd.trans_le h
+  have _hx := abs_pos.mp _ha
   rw [show 1 - x ^ 2 = (1 - x) * (x + 1) by ring, abs_mul, abs_of_pos (show 0 < x+1 by positivity)]
   field_simp
   exact h
@@ -122,7 +123,7 @@ private theorem norm_primitive (s : ℝ) {x δ : ℝ} (hx : 0 ≤ x) (hd : 0 < �
   have hn : 1 - (x : ℂ) ^ 2 ≠ 0 := by exact_mod_cast hx'
   rw [primitive, ite_eq_right hn]
   refine (norm_add_le _ _).trans ?_
-  rw [norm_div, norm_mul (J₁ s), ← Complex.ofReal_pow, ← Complex.ofReal_one, ← Complex.ofReal_sub,
+  rw [norm_div, norm_mul (J₁ s), show 1 - (x : ℂ)^2 = ((1 - x^2 : ℝ) : ℂ) by simp,
     Complex.norm_real, Real.norm_eq_abs, mul_add, mul_one]
   apply add_le_add
   · refine (div_le_div_of_nonneg_right (norm_numerator s x hx) (abs_nonneg _)).trans ?_
@@ -139,7 +140,7 @@ private theorem norm_correction (s x : ℝ) (hx : 0 ≤ x) (hn : 1 - x ^ 2 ≠ 0
   have hn' : 1 - (x : ℂ) ^ 2 ≠ 0 := by exact_mod_cast hn
   rw [correction, ite_eq_right hn', majorant, ite_eq_right hn]
   rw [norm_div, norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg hx, norm_pow,
-    ← Complex.ofReal_pow, ← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real,
+    show 1 - (x : ℂ)^2 = ((1 - x^2 : ℝ) : ℂ) by simp, Complex.norm_real,
     Real.norm_eq_abs, sq_abs, ← mul_div_assoc]
   rw [show ‖(2 : ℂ)‖ = 2 by norm_num]
   apply div_le_div_of_nonneg_right _ (sq_nonneg _)
