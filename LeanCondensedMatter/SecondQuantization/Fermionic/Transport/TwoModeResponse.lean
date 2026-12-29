@@ -1,11 +1,12 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
 
 set_option linter.style.header false
 
@@ -106,59 +107,17 @@ private theorem twoModeFockLehmannTableResponse_eq
         (probability {0}) (probability {1}) (A 0 1) (B 1 0)).frequencyTerm omega eta +
       (orderedLehmannTransitionData hbar (energy 1) (energy 0)
         (probability {1}) (probability {0}) (A 1 0) (B 0 1)).frequencyTerm omega eta := by
-  classical
   have hstates : (Finset.univ : Finset (Occupation (Fin 2))) =
       {∅, {0}, {1}, {0, 1}} := by decide
-  have hsum (f : Occupation (Fin 2) → ℂ) :
-      (∑ n, f n) = f ∅ + f {0} + f {1} + f {0, 1} := by
-    rw [hstates]
-    rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
-      Finset.sum_insert (by decide), Finset.sum_singleton]
-    ring
-  have ha (i : Fin 2) (n : Occupation (Fin 2)) :
-      annihilate i (Common.basisState n) =
-        if i ∈ n then (fermionSign i n : ℂ) • Common.basisState (removeOccupation i n) else 0 := by
-    simpa only [basisState, annihilateBasis] using annihilate_basisState i n
-  have hc (i : Fin 2) (n : Occupation (Fin 2)) :
-      create i (Common.basisState n) =
-        if i ∈ n then 0 else (fermionSign i n : ℂ) • Common.basisState (insertOccupation i n) := by
-    simpa only [basisState, createBasis] using create_basisState i n
-  have hf : ({1} : Occupation (Fin 2)).filter (fun i => i = 0) = ∅ := by decide
-  have hn : ({0} : Occupation (Fin 2)) ≠ {0, 1} := by decide
-  have hvac (M : Matrix (Fin 2) (Fin 2) ℂ) :
-      twoModeVertex M (Common.basisState ∅) = 0 := by
-    simp only [twoModeVertex, Fin.sum_univ_two, LinearMap.add_apply,
-      LinearMap.smul_apply, LinearMap.comp_apply]
-    simp [ha]
-  have hzero (M : Matrix (Fin 2) (Fin 2) ℂ) :
-      twoModeVertex M (Common.basisState {0}) =
-        M 0 0 • Common.basisState {0} + M 1 0 • Common.basisState {1} := by
-    simp only [twoModeVertex, Fin.sum_univ_two, LinearMap.add_apply,
-      LinearMap.smul_apply, LinearMap.comp_apply]
-    simp [ha, hc, fermionSign, insertOccupation, removeOccupation]
-  have hone (M : Matrix (Fin 2) (Fin 2) ℂ) :
-      twoModeVertex M (Common.basisState {1}) =
-        M 0 1 • Common.basisState {0} + M 1 1 • Common.basisState {1} := by
-    simp only [twoModeVertex, Fin.sum_univ_two, LinearMap.add_apply,
-      LinearMap.smul_apply, LinearMap.comp_apply]
-    simp [ha, hc, fermionSign, insertOccupation, removeOccupation, hf]
-  have hfull (M : Matrix (Fin 2) (Fin 2) ℂ) :
-      twoModeVertex M (Common.basisState {0, 1}) =
-        M 0 0 • Common.basisState {0, 1} + M 1 1 • Common.basisState {0, 1} := by
-    simp only [twoModeVertex, Fin.sum_univ_two, LinearMap.add_apply,
-      LinearMap.smul_apply, LinearMap.comp_apply]
-    have hcard : ({x ∈ ({0, 1} : Occupation (Fin 2)) | x = 0}).card = 1 := by decide
-    have hcardErase :
-        ({x ∈ (Finset.erase ({0, 1} : Occupation (Fin 2)) 1) | x = 0}).card = 1 := by decide
-    simp [ha, hc, fermionSign, insertOccupation, removeOccupation, hcard, hcardErase]
   unfold finiteLehmannTableResponse
   rw [Fintype.sum_prod_type]
-  simp_rw [hsum]
-  simp only [LehmannTransitionData.frequencyTerm, lehmannTerm,
-    finiteLehmannTableTransitionData_weight_diag, Complex.simplePoleFinitePart_zero]
-  simp only [twoModeFockLehmannTable, finiteLehmannTableTransitionData,
-    orderedLehmannTransitionData, Common.matrixCoeff, hvac, hzero, hone, hfull]
-  simp [Common.basisState, fermionEnergy_eq_sum, hn, Ne.symm hn]
+  simp only [LehmannTransitionData.frequencyTerm, lehmannTerm, twoModeFockLehmannTable,
+    finiteLehmannTableTransitionData, orderedLehmannTransitionData, twoModeVertex,
+    ← Common.matrixCoeffLinear_apply]
+  simp only [map_sum, map_smul, smul_eq_mul]
+  simp only [Common.matrixCoeffLinear_apply, ← Module.End.mul_eq_comp, Common.matrixCoeff_comp,
+    matrixCoeff_annihilate, mul_ite, mul_zero, Fintype.sum_ite_eq']
+  simp +decide [hstates, matrixCoeff_create, fermionSign, fermionEnergy_eq_sum]
 
 /-- Real clean Hall coefficient obtained from the full Fock response. The imaginary part is
 the antisymmetric spectral current numerator, not a real-valued conversion of an operator. -/
