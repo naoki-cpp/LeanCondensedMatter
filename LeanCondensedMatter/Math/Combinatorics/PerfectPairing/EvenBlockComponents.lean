@@ -571,7 +571,9 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
     d.vertexGraph.componentPartition = Finpartition.fibers (π.extendPart (fun v : ↥S => z.2.owner v.1))
   have layout_iff (z) (d : P) : zOf d = z ↔ layout z d.1.1 := by
     unfold zOf layout
-    rw [← e.eq_symm_apply, funext_iff, SimpleGraph.componentPartition, Finpartition.fibers_eq_extendPart_iff]
+    rw [← e.eq_symm_apply, funext_iff]
+    refine Iff.trans ?_ (π.fibers_eq_extendPart_iff (fun v : ↥S => z.2.owner v.1)
+      d.1.1.vertexGraph.connectedComponentMk).symm
     have project (v : ↥S) :
         (reindex d (d.1.1.vertexGraph.connectedComponentMk (.inr v)).toPart).val =
           (d.1.1.vertexGraph.componentPartition.part (.inr v)).toLeft :=
