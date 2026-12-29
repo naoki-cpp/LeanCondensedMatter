@@ -93,14 +93,14 @@ theorem tendsto_integral_resolventProductKernel_mul_sub
           (∫ p in (0 : ℝ)..b,
             resolventProductKernel c s t p))
       Filter.atTop
-      (nhds (fourierTransform 1 c s -
-        fourierTransform 1 c t)) := by
+      (nhds (fourierTransform 1 c s one_ne_zero hc -
+        fourierTransform 1 c t one_ne_zero hc)) := by
   have hUVs :
       Filter.Tendsto
         (fun b : ℝ => ∫ p in (0 : ℝ)..b,
           (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
             (s - ((p ^ 2 : ℝ) : ℂ))⁻¹)
-        Filter.atTop (nhds (fourierTransform 1 c s)) := by
+        Filter.atTop (nhds (fourierTransform 1 c s one_ne_zero hc)) := by
     simpa only [one_pow, one_mul] using
       (tendsto_fourierIntegral
         1 c s (by norm_num) hc hs)
@@ -109,7 +109,7 @@ theorem tendsto_integral_resolventProductKernel_mul_sub
         (fun b : ℝ => ∫ p in (0 : ℝ)..b,
           (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
             (t - ((p ^ 2 : ℝ) : ℂ))⁻¹)
-        Filter.atTop (nhds (fourierTransform 1 c t)) := by
+        Filter.atTop (nhds (fourierTransform 1 c t one_ne_zero hc)) := by
     simpa only [one_pow, one_mul] using
       (tendsto_fourierIntegral
         1 c t (by norm_num) hc ht)
@@ -219,8 +219,8 @@ remains unproved. -/
 theorem fourierTransform_sub_eq_integral
     (c : ℝ) (s t : ℂ)
     (hc : c ≠ 0) (hs : s.im ≠ 0) (ht : t.im ≠ 0) :
-    fourierTransform 1 c s -
-      fourierTransform 1 c t =
+    fourierTransform 1 c s one_ne_zero hc -
+      fourierTransform 1 c t one_ne_zero hc =
         (t - s) *
           (∫ p in Set.Ioi (0 : ℝ),
             resolventProductKernel c s t p) := by

@@ -180,7 +180,7 @@ or a condition on the integral. No limit or regulator is involved. -/
 theorem integral_adoPsiBesselIntegrand (Y₀ Y₁ : ℝ → ℂ) (a b : ℝ)
     (ha : 0 < a) (hb : 0 < b)
     (h₀ : ∀ s ∈ Set.uIcc a b, HasDerivAt Y₀ (-Y₁ s) s)
-    (h₁ : ∀ s ∈ Set.uIcc a b, HasDerivAt Y₁ (Y₀ s - Y₁ s / (s : ℂ)) s) :
+    (h₁ : ∀ s ∈ Set.uIcc a b, 0 < s → HasDerivAt Y₁ (Y₀ s - Y₁ s / (s : ℂ)) s) :
     let J := fun (n : ℕ) (s : ℝ) => Complex.besselJ n (s : ℂ)
     let F := fun s : ℝ =>
       ((s : ℂ) * ((J 0 s) ^ 2 + (J 1 s) ^ 2) - J 0 s * J 1 s) *
@@ -202,7 +202,7 @@ theorem integral_adoPsiBesselIntegrand (Y₀ Y₁ : ℝ → ℂ) (a b : ℝ)
     have hJ₁' : HasDerivAt (J 1) (J 0 s - J 1 s / (s : ℂ)) s :=
       hJ₁.congr_deriv (by field_simp [hn]; linear_combination hrec)
     have hA := (hr.mul ((hJ₀.pow 2).add (hJ₁'.pow 2))).sub (hJ₀.mul hJ₁')
-    have hB := (hr.mul ((hJ₀.mul (h₀ s hs)).add (hJ₁'.mul (h₁ s hs)))).sub (hJ₁'.mul (h₀ s hs))
+    have hB := (hr.mul ((hJ₀.mul (h₀ s hs)).add (hJ₁'.mul (h₁ s hs ((lt_min ha hb).trans_le hs.1))))).sub (hJ₁'.mul (h₀ s hs))
     have dA := hA.congr_deriv (show _ = J 0 s * J 1 s / (s : ℂ) by
       simp only [Pi.add_apply, Pi.pow_apply]
       field_simp
@@ -223,7 +223,7 @@ theorem integral_adoPsiBesselIntegrand (Y₀ Y₁ : ℝ → ℂ) (a b : ℝ)
   have j (n : ℕ) := (besselJ_nat_hasDerivAt n (s : ℂ)).comp_ofReal.continuousAt.continuousWithinAt
     (s := Set.uIcc a b)
   exact (((j 1).pow 2).mul (((j 1).mul (h₀ s hs).continuousAt.continuousWithinAt).add
-    ((j 0).mul (h₁ s hs).continuousAt.continuousWithinAt))).add
+    ((j 0).mul (h₁ s hs ((lt_min ha hb).trans_le hs.1)).continuousAt.continuousWithinAt))).add
     ((((j 0).mul (j 1)).mul (h₀ s hs).continuousAt.continuousWithinAt).mul ((j 0).sub (j 2)))
 
 /-- The actual zero-width NCA Hall tensor plus the two *reference* Bessel
@@ -273,7 +273,7 @@ theorem tendsto_bornLadder_add_adoBesselReferences
     have hpos (s : ℝ) (hs : s ∈ Set.uIcc (lo n) (hi n)) : 0 < s :=
       lt_of_lt_of_le (lt_min hn htop) hs.1
     exact (integral_adoPsiBesselIntegrand Y₀ Y₁ (lo n) (hi n) hn htop
-      (fun s hs => h₀ s (hpos s hs)) (fun s hs => h₁ s (hpos s hs))).symm
+      (fun s hs => h₀ s (hpos s hs)) (fun s _ hs => h₁ s hs)).symm
   have hx := ((tendsto_integral_wronskianBesselIntegrand_one_div_pi
     (fun r => Complex.besselJ 1 (r : ℂ) * Y₀ r - Complex.besselJ 0 (r : ℂ) * Y₁ r) hW).comp hu).const_mul
     ((Real.pi : ℂ) * X)
