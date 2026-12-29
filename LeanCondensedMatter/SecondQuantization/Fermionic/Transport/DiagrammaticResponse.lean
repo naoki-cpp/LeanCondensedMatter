@@ -26,6 +26,8 @@ thermal covariance of [Watzenböck et al., Eq. (27)](https://arxiv.org/pdf/2112.
 
 namespace SecondQuantization.Fermionic.Transport
 
+open scoped QuantumTheory.PeierlsPhase
+
 open AlgebraicFock (occupationDgamma)
 
 open QuantumTheory QuantumTheory.LinearResponse
@@ -39,7 +41,7 @@ variable {Site Mode E : Type*} [LinearOrder Mode] [Fintype Mode] [AddCommGroup E
 /-- Lift the two directional currents and the mixed source variation in one occupation basis. -/
 def peierlsResponseChannel (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hbar q : ℝ) :
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hbar q : ℝ) [NeZero hbar] :
     ResponseChannel (Common.FiniteHilbertFock (Occupation Mode)) :=
   let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K
   ⟨AlgebraicFock.finiteHilbertDgamma b (J measured), AlgebraicFock.finiteHilbertDgamma b (J source),
@@ -52,7 +54,7 @@ def peierlsThermalResponse
     (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ε : Mode → ℝ) (β μ q hbar : ℝ) (_hβ : β ≠ 0) (m : ℤ)
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] (_hβ : β ≠ 0) (m : ℤ)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (z : ℂ) : ℂ :=
   let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
   let C := oneParticleMixedDirectionalContact geometry hbar q K measured source
@@ -196,7 +198,7 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
     (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (m : ℤ)
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] (hβ : 0 < β) (m : ℤ)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (n : ℕ) :
     let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
     let C := oneParticleMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source
@@ -257,7 +259,7 @@ theorem coeff_taylorSeries_peierlsThermalResponse_eq_sum_preconnected
     (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (m : ℤ)
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] (hβ : 0 < β) (m : ℤ)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (n : ℕ) :
     let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
     let C := oneParticleMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source
@@ -292,7 +294,7 @@ def freePeierlsConductivityTable
     (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ε : Mode → ℝ) (β μ q hbar : ℝ) : QuantumTheory.Transport.FiniteConductivityTable Mode :=
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] : QuantumTheory.Transport.FiniteConductivityTable Mode :=
   let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
   let C := oneParticleMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source
   ⟨{ energy := ε
@@ -309,7 +311,7 @@ theorem peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
     (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (m : ℤ)
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] (hβ : 0 < β) (m : ℤ)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) :
     let T := freePeierlsConductivityTable b geometry measured source K ε β μ q hbar
     let ν := 2 * Real.pi * (m : ℝ) / β
@@ -366,7 +368,7 @@ theorem finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable
     (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (hhbar : 0 < hbar)
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] (hβ : 0 < β) (hhbar : 0 < hbar)
     (m : ℤ) (hm : 0 < m) (g : Common.NumberConservingVertexLabel Mode r → ℂ) :
     let ν := 2 * Real.pi * (m : ℝ) / β
     QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume 0 (ν / hbar)
@@ -388,7 +390,7 @@ omit [LinearOrder Mode] [Fintype Mode] in
 is proportional to the corresponding energy gap, also across degeneracies. -/
 theorem peierlsCurrent_energy_entry
     (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E) (d : E →ₗ[ℝ] ℝ)
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ε : Mode → ℝ) (hbar q : ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ε : Mode → ℝ) (hbar q : ℝ) [NeZero hbar]
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i) (i j : Mode) :
     b.repr (LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K d (b j)) i =
       PeierlsPhase.peierlsCoupling hbar q * ((ε i : ℂ) - ε j) *
@@ -420,7 +422,7 @@ not the zero Matsubara covariance or a thermodynamic conductivity limit. -/
 theorem freePeierlsConductivityTable_static_add_contact
     (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ε : Mode → ℝ) (β μ q hbar : ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ε : Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar]
     (hhbar : hbar ≠ 0) (hK : ∀ i, K (b i) = (ε i : ℂ) • b i) :
     let T := freePeierlsConductivityTable b geometry measured source K ε β μ q hbar
     finiteLehmannTableResponse hbar (hscale := ⟨hhbar⟩) 0 0 T.lehmann + T.contact = 0 := by
@@ -510,7 +512,7 @@ private theorem peierlsEnergyCoordinates_apply_basis_of_eigenvalue
 
 private theorem finiteSecondQuantization_peierlsResponseChannel
     (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)
-    (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hbar q : ℝ) :
+    (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hbar q : ℝ) [NeZero hbar] :
     let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K
     let C := oneParticleMixedDirectionalContact geometry hbar q K measured source
     (⟨AlgebraicFock.finiteSecondQuantization (peierlsEnergyCoordinates b (J measured)),
@@ -526,7 +528,7 @@ omit [LinearOrder Mode] in
 private theorem freePeierlsConductivityTable_eq_quadraticCoordinates
     (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)
     (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ε : Mode → ℝ) (β μ q hbar : ℝ) :
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] :
     let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K
     let C := oneParticleMixedDirectionalContact geometry hbar q K measured source
     let U := peierlsEnergyCoordinates b
@@ -736,7 +738,7 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse
     (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (m : ℤ)
+    (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] (hβ : 0 < β) (m : ℤ)
     (g : Ω → Common.NumberConservingVertexLabel Mode r → ℂ) (n : ℕ) :
     let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
     let a := fun ω i j => (b ω).repr (J (K ω) measured (b ω j)) i
@@ -774,7 +776,7 @@ theorem finiteWeightedSum_peierlsThermalResponse_eq_complexEnergyResponse_add_ze
     (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ) (hβ : β ≠ 0) (n : ℤ)
+    (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] (hβ : β ≠ 0) (n : ℤ)
     (g : Ω → Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ)
     (system : Ω → BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
     (hhbar : ∀ ω, (system ω).hbar = hbar)
@@ -810,7 +812,7 @@ theorem finiteWeightedSum_peierlsThermalResponse_eq_channelResponse
     (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (n : ℤ) (hn : 0 < n)
+    (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] (hβ : 0 < β) (n : ℤ) (hn : 0 < n)
     (g : Ω → Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ)
     (system : Ω → BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
     (hhbar : ∀ ω, (system ω).hbar = hbar)

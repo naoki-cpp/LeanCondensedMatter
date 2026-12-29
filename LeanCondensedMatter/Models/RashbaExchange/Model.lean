@@ -109,7 +109,8 @@ theorem berryCurvature_oppositeBand
     berryCurvature params (oppositeBand band) px py =
       -berryCurvature params band px py := by
   by_cases hE : spinOrbitEnergy params px py = 0 <;>
-    simp [berryCurvature, hE, bandSign_oppositeBand] <;> ring
+    simp [berryCurvature, hE, bandSign_oppositeBand]
+  ring
 
 end
 end QuantumTheory.Models.RashbaExchange

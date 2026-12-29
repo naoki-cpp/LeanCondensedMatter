@@ -202,12 +202,12 @@ theorem finiteCutoffContinuumBornDysonLadderSolvedVector_zero_disorder
     finiteCutoffContinuumBornDysonLadderSolvedVector
         v m probeEnergy broadening 0 hbar pMax =
       (![1, 0] : Fin 2 → ℂ) := by
-  funext output
-  fin_cases output <;>
-    simp [finiteCutoffContinuumBornDysonLadderSolvedVector,
-      finiteCutoffContinuumBornDysonCurrentRungVector,
-      Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.det_one_sub_planarRotationBlock]
+  have hz : finiteCutoffContinuumBornDysonCurrentRungVector
+      v m probeEnergy broadening 0 hbar pMax = (![0, 0] : Fin 2 → ℂ) := by
+    funext output
+    fin_cases output <;> simp [finiteCutoffContinuumBornDysonCurrentRungVector]
+  rw [finiteCutoffContinuumBornDysonLadderSolvedVector, hz, inPlaneLadderSolvedVector_zero_transverse]
+  simp
 
 end
 

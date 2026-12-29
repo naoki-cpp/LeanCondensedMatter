@@ -43,17 +43,17 @@ local notation "Op" => (H →L[ℂ] H)
 /-- Born transition rate with a disorder-averaged squared matrix element.
 Its physical interpretation assumes positive `ℏ` and switching rate. -/
 noncomputable def regularizedBornTransitionRate
-    {ι : Type*} [Fintype ι] (hbar η : ℝ) (b : OrthonormalBasis ι ℂ H)
+    {ι : Type*} [Fintype ι] (hbar η : ℝ) (hne : hbar ≠ 0) (b : OrthonormalBasis ι ℂ H)
     (energy : ι → ℝ) (m n : ι) : ℝ :=
-  regularizedBornRate hbar η (energy m - energy n)
+  regularizedBornRate hbar η hne (energy m - energy n)
     (∑ ω, ensemble.law.weights ω *
       ‖inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n))‖ ^ 2)
 
 /-- The regularized Born transition weights are nonnegative. -/
 theorem regularizedBornTransitionRate_nonneg
-    {ι : Type*} [Fintype ι] (hbar η : ℝ) (hη : 0 ≤ η) (b : OrthonormalBasis ι ℂ H)
+    {ι : Type*} [Fintype ι] (hbar η : ℝ) (hne : hbar ≠ 0) (hη : 0 ≤ η) (b : OrthonormalBasis ι ℂ H)
     (energy : ι → ℝ) (m n : ι) :
-    0 ≤ ensemble.regularizedBornTransitionRate hbar η b energy m n := by
+    0 ≤ ensemble.regularizedBornTransitionRate hbar η hne b energy m n := by
   unfold regularizedBornTransitionRate regularizedBornRate
   exact mul_nonneg (mul_nonneg (by positivity) (Lorentzian.spectralKernel_nonneg _ _ hη))
     (Finset.sum_nonneg fun ω _ => mul_nonneg (ensemble.law.weights_nonneg ω) (sq_nonneg _))
@@ -65,10 +65,10 @@ Eq. (27): their on-shell delta is replaced here by a strictly positive Lorentzia
 theorem regularizedBornTransitionRate_pos_iff
     {ι : Type*} [Fintype ι] (hbar η : ℝ) (hhbar : 0 < hbar) (hη : 0 < η)
     (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ) (m n : ι) :
-    0 < ensemble.regularizedBornTransitionRate hbar η b energy m n ↔
+    0 < ensemble.regularizedBornTransitionRate hbar η hhbar.ne' b energy m n ↔
       ∃ ω, 0 < ensemble.law.weights ω ∧
         inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n)) ≠ 0 := by
-  unfold regularizedBornTransitionRate regularizedBornRate Lorentzian.spectralKernel
+  simp only [regularizedBornTransitionRate, regularizedBornRate, Lorentzian.spectralKernel, if_neg hη.ne']
   rw [mul_pos_iff_of_pos_left (by positivity), Finset.sum_pos_iff_of_nonneg
     (fun ω _ => mul_nonneg (ensemble.law.weights_nonneg ω) (sq_nonneg _))]
   simp only [Finset.mem_univ, true_and, mul_pos_iff, not_lt_of_ge
@@ -77,10 +77,10 @@ theorem regularizedBornTransitionRate_pos_iff
 /-- Self-adjoint impurity potentials and even Lorentzian detuning give
 symmetric transition rates, including degenerate energies. -/
 theorem regularizedBornTransitionRate_symm
-    {ι : Type*} [Fintype ι] (hbar η : ℝ) (b : OrthonormalBasis ι ℂ H)
+    {ι : Type*} [Fintype ι] (hbar η : ℝ) (hne : hbar ≠ 0) (b : OrthonormalBasis ι ℂ H)
     (energy : ι → ℝ) (m n : ι) :
-    ensemble.regularizedBornTransitionRate hbar η b energy m n =
-      ensemble.regularizedBornTransitionRate hbar η b energy n m := by
+    ensemble.regularizedBornTransitionRate hbar η hne b energy m n =
+      ensemble.regularizedBornTransitionRate hbar η hne b energy n m := by
   have hgap : (energy n - energy m) / hbar = -((energy m - energy n) / hbar) := by ring
   have hnorm (ω : Ω) :
       ‖inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n))‖ =
@@ -99,7 +99,7 @@ theorem sum_regularizedBornTransitionRate_eq_neg_im_bornSelfEnergyOfRegulator
     {ι : Type*} [Fintype ι] (hbar η : ℝ) (hhbar : 0 < hbar) (hη : 0 < η)
     (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
     (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i) (n : ι) :
-    ∑ m, ensemble.regularizedBornTransitionRate hbar η b energy m n =
+    ∑ m, ensemble.regularizedBornTransitionRate hbar η hhbar.ne' b energy m n =
       -(2 / hbar) * (inner ℂ (b n)
         (bornSelfEnergyOfRegulator ensemble.baseHamiltonian ensemble.secondMoment (energy n) (hbar * η) (b n))).im := by
   have hG (m : ι) := resolvent_spectralParameterOfRegulator_apply_eigenvector
@@ -123,7 +123,7 @@ theorem sum_regularizedBornTransitionRate_mul_eq_retardedAdvancedLadderCLM
     (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
     (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i)
     (A : Op) (f : ι → ℂ) (hdiag : ∀ i, A (b i) = f i • b i) (n : ι) :
-    ∑ m, (ensemble.regularizedBornTransitionRate hbar η b energy m n : ℂ) * f m =
+    ∑ m, (ensemble.regularizedBornTransitionRate hbar η hhbar.ne' b energy m n : ℂ) * f m =
       2 * (η : ℂ) * inner ℂ (b n) (retardedAdvancedLadderCLM ensemble.secondMoment
         (ensemble.freeGreenOfRegulator (energy n) (hbar * η))
         (ensemble.freeGreenOfRegulator (energy n) (-(hbar * η))) A (b n)) := by
@@ -273,7 +273,7 @@ theorem inner_regularizedBornCollisionIntegral_diag
     (A : Op) (occupation : ι → ℝ)
     (hdiag : ∀ i, A (b i) = (occupation i : ℂ) • b i) (m : ι) :
     inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b m)) =
-      -((finiteCollision (ensemble.regularizedBornTransitionRate hbar η b energy)
+      -((finiteCollision (ensemble.regularizedBornTransitionRate hbar η hbar_pos.ne' b energy)
         occupation m : ℝ) : ℂ) := by
   classical
   rw [ensemble.inner_regularizedBornCollisionIntegral_of_diagonal hbar hbar_pos η hη
@@ -285,7 +285,7 @@ theorem inner_regularizedBornCollisionIntegral_diag
       (if n = i then (1 : ℂ) else 0) • b i := by
     by_cases hi : n = i <;> simp [InnerProductSpace.rankOne_apply, b.inner_eq_ite, hi]
   rw [ensemble.inner_secondMoment_of_diagonal b _ _ hP (b m),
-    ensemble.regularizedBornTransitionRate_symm hbar η b energy m n,
+    ensemble.regularizedBornTransitionRate_symm hbar η hbar_pos.ne' b energy m n,
     regularizedBornTransitionRate, regularizedBornRate]
   simp only [ite_mul, one_mul, zero_mul, Fintype.sum_ite_eq]
   rw [← neg_sub (energy n) (energy m), neg_div, Complex.ofReal_neg, mul_neg,
@@ -306,7 +306,7 @@ theorem norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le
     (M : ℝ) (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
     (X : Op) (m : ι) :
     ‖inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η X (b m)) +
-      ((finiteCollision (ensemble.regularizedBornTransitionRate hbar η b energy)
+      ((finiteCollision (ensemble.regularizedBornTransitionRate hbar η hbar_pos.ne' b energy)
         occupation m : ℝ) : ℂ)‖ ≤ 4 * M ^ 2 / (hbar ^ 2 * η) * ‖X - A‖ := by
   let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
   let V := fun ω => (ensemble.impurityPotential ω).1

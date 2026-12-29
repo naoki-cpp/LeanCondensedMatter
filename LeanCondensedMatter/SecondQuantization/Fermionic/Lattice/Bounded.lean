@@ -34,20 +34,20 @@ section FiniteLattice
 variable [Fintype Site]
 
 /-- Bounded oriented bond-current observable on the finite-lattice Hilbert Fock space. -/
-noncomputable def boundedBondCurrent (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+noncomputable def boundedBondCurrent (ℏ q : ℂ) [NeZero ℏ] (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (x y : Site) :
     Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site) :=
   boundedOneBodyOperator (K.oneParticleBondCurrent ℏ q x y)
 
 /-- Bounded Peierls-coupled link Hamiltonian on the finite-lattice Hilbert Fock space. -/
 noncomputable def boundedPeierlsBondHamiltonian (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ℏ q : ℂ) (x y : Site) (A : ℂ) :
+    (ℏ q : ℂ) [NeZero ℏ] (x y : Site) (A : ℂ) :
     Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site) :=
   boundedOneBodyOperator (K.peierlsBondHamiltonian ℏ q x y A)
 
 /-- The Peierls derivative/current equivalence survives the finite-dimensional bounded transport. -/
 theorem hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ℏ q : ℂ) (x y : Site) :
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ℏ q : ℂ) [NeZero ℏ] (x y : Site) :
     HasAlgebraicDerivAt (boundedPeierlsBondHamiltonian K ℏ q x y)
       (-boundedBondCurrent ℏ q K x y) 0 := by
   change HasAlgebraicDerivAt
@@ -58,7 +58,7 @@ theorem hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero
     (boundedOneBodyOperator (Site := Site)).toLinearMap
 
 /-- Reversing a bond negates its bounded current observable. -/
-theorem boundedBondCurrent_swap (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+theorem boundedBondCurrent_swap (ℏ q : ℂ) [NeZero ℏ] (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (x y : Site) :
     boundedBondCurrent ℏ q K y x = -boundedBondCurrent ℏ q K x y := by
   simp only [boundedBondCurrent, LinearMap.oneParticleBondCurrent_eq_smul_bondOperator,

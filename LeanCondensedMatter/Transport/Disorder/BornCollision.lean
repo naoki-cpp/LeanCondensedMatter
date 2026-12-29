@@ -74,7 +74,7 @@ theorem inner_regularizedBornCollisionIntegral_scalarOrbitalBlock
     (p : P) (i j : I) :
     inner ℂ (b (p, i)) (ensemble.regularizedBornCollisionIntegral hbar hhbar η A (b (p, j))) =
       -(finiteCollision
-        (fun a c => (ensemble.regularizedBornTransitionRate hbar η b (energy ∘ Prod.fst)
+        (fun a c => (ensemble.regularizedBornTransitionRate hbar η hhbar.ne' b (energy ∘ Prod.fst)
           (a, i) (c, i) : ℂ))
         (fun q => ρ q i j) p) := by
   let r : P → P → ℂ := fun a c =>
@@ -118,7 +118,7 @@ theorem inner_regularizedBornCollisionIntegral_scalarOrbitalBlock
   change ((1 / hbar ^ 2 : ℝ) : ℂ) *
       (∑ ω : Ω, (ensemble.law.weights ω : ℂ) *
         ∑ q : P, ((2 * D q * ‖u ω p q‖ ^ 2 : ℝ) : ℂ) * (ρ p i j - ρ q i j)) =
-    -(∑ q : P, (ensemble.regularizedBornTransitionRate hbar η b (energy ∘ Prod.fst)
+    -(∑ q : P, (ensemble.regularizedBornTransitionRate hbar η hhbar.ne' b (energy ∘ Prod.fst)
       (p, i) (q, i) : ℂ) * (ρ q i j - ρ p i j))
   rw [← Finset.sum_neg_distrib]
   calc
@@ -245,7 +245,7 @@ theorem regularizedBornCollisionIntegral_decouples_iff
     (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i) :
     ((∀ (A : Op) (f : ι → ℝ), (∀ i, A (b i) = (f i : ℂ) • b i) → ∀ l,
       ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l) =
-        -((finiteCollision (ensemble.regularizedBornTransitionRate hbar η b energy) f l : ℝ) : ℂ) •
+        -((finiteCollision (ensemble.regularizedBornTransitionRate hbar η hbar_pos.ne' b energy) f l : ℝ) : ℂ) •
           b l) ∧
       (∀ A : Op, (∀ i, inner ℂ (b i) (A (b i)) = 0) → ∀ l,
         inner ℂ (b l) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l)) = 0)) ↔

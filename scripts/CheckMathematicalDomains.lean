@@ -172,6 +172,8 @@ private theorem squareOneNe {x : ℝ} (h : x ^ 2 = 1) : x ≠ 0 := by
   intro hx
   simp [hx] at h
 
+private theorem ioiValueNe (x : Set.Ioi (0 : ℝ)) : (x : ℝ) ≠ 0 := x.2.ne'
+
 private theorem realPosNe {x : ℝ} (h : 0 < x) : x ≠ 0 := h.ne'
 
 private theorem fourNe {K : Type*} [Field K] [NeZero (2 : K)] : (4 : K) ≠ 0 := by
@@ -388,6 +390,7 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isConstOf `Complex.I then rs := rs.push `Complex.I_ne_zero
   if x.isAppOf `Complex.ofReal then rs := rs.push ``realCastNe
   if x.isAppOf `Nat.cast then rs := rs ++ #[``castFactorialNe, ``castSizeNe, ``naturalCastNe]
+  if x.isAppOf `Subtype.val then rs := rs.push ``ioiValueNe
   if x.isFVar && target.getAppArgs[0]!.isConstOf `Real then rs := rs.push ``positiveMemberNe
   if x.isFVar && (target.getAppArgs[0]!.isConstOf `Real || target.getAppArgs[0]!.isConstOf `Complex) then
     rs := rs.push ``puncturedMemberNe
@@ -471,7 +474,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         if lhs.isSome && lhs != target.appFn!.appArg!.getAppFn.constName? then return false
       return true
     | none => false
-  let localRules := if target.isAppOf `Even || target.isAppOf `Ne then #[`family] else #[]
+  let localRules := if target.isAppOf `Even || target.isAppOf `Ne || target.isAppOf `LT.lt then #[`family] else #[]
   let numeral := if target.isAppOfArity `Ne 3 && (numeral? target.appFn!.appArg!).isSome then
       #[`normNum] else #[]
   let order := #[`assumption] ++ numeral ++ basic ++ localRules ++ #[`instanceProof] ++
@@ -588,6 +591,13 @@ private theorem halfPlaneNe {b : Bool} {x : ℝ}
   · exact (show x < 0 from h).ne
   · exact (show 0 < x from h).ne'
 
+private theorem matrixTail {K n ι : Type*} [NontriviallyNormedField K] [Fintype n] [DecidableEq n]
+    {l : Filter ι} {M : ι → Matrix n n K} {A : Matrix n n K}
+    (hm : Filter.Tendsto M l (nhds A)) (hd : A.det ≠ 0) :
+    Filter.Eventually (fun i => IsUnit (M i)) l := by
+  have hc : Continuous (fun B : Matrix n n K => B.det) := continuous_id.matrix_det
+  exact (hm.eventually (hc.continuousAt.eventually_ne hd)).mono fun _ h => matrixFieldUnit h
+
 private def underFilter (fn src : Expr) : MetaM Expr := do
   let mut f := fn.consumeMData
   if f.isAppOfArity `Set.ofPred 2 then f := f.appArg!.consumeMData
@@ -620,6 +630,17 @@ private def underFilter (fn src : Expr) : MetaM Expr := do
     unless t.isAppOfArity `Filter.Tendsto 5 do continue
     unless ← withReducibleAndInstances <| isDefEq src t.getAppArgs[3]! do continue
     unless ← withReducibleAndInstances <| isDefEq ty t.getAppArgs[0]! do continue
+    if t.getAppArgs[1]!.isAppOf `Matrix then
+      for hd in ← getLocalHyps do
+        unless (← inferType hd).isAppOf `Ne do continue
+        try
+          let pf ← mkAppM ``matrixTail #[hyp, hd]
+          checkWithKernel pf
+          let p := (← inferType pf).appFn!.appArg!
+          let h := (mkApp p (.bvar 0)).headBeta
+          body := .lam `hUnit h (body.liftLooseBVars 0 1) .default
+          break
+        catch _ => pure ()
     unless t.getAppArgs[1]!.isConstOf `Real do continue
     let pos ← inferType (mkConst ``posTail)
     let top ← inferType (mkConst ``realTail)

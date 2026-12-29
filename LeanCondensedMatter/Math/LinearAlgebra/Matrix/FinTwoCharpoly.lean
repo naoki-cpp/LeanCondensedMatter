@@ -71,9 +71,9 @@ theorem det_one_sub_planarRotationBlock (c : Fin 2 → R) :
     (1 - planarRotationBlock c).det = (1 - c 0)^2 + (c 1)^2 := by
   simp [one_sub_planarRotationBlock, det_planarRotationBlock]
 
-/-- The first inverse column of a planar block, using the totalized inverse.
-The actual inverse property is supplied separately by nonzero determinant. -/
-theorem inv_planarRotationBlock_mulVec_first {K : Type*} [Field K] (c : Fin 2 → K) :
+/-- First inverse column of a nonsingular planar block. -/
+theorem inv_planarRotationBlock_mulVec_first {K : Type*} [Field K] (c : Fin 2 → K)
+    (_hd : (planarRotationBlock c).det ≠ 0) :
     (planarRotationBlock c)⁻¹ *ᵥ ![1, 0] =
       ![c 0 / (planarRotationBlock c).det, -(c 1) / (planarRotationBlock c).det] := by
   rw [inv_def, Ring.inverse_eq_inv, adjugate_fin_two]
@@ -81,10 +81,12 @@ theorem inv_planarRotationBlock_mulVec_first {K : Type*} [Field K] (c : Fin 2 �
   fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_two, div_eq_mul_inv, mul_comm]
 
 /-- First inverse column of the identity minus a planar block. -/
-theorem inv_one_sub_planarRotationBlock_mulVec_first {K : Type*} [Field K] (c : Fin 2 → K) :
+theorem inv_one_sub_planarRotationBlock_mulVec_first {K : Type*} [Field K] (c : Fin 2 → K)
+    (hd : (1 - planarRotationBlock c).det ≠ 0) :
     (1 - planarRotationBlock c)⁻¹ *ᵥ ![1, 0] =
       ![(1 - c 0) / (1 - planarRotationBlock c).det, c 1 / (1 - planarRotationBlock c).det] := by
-  have h := inv_planarRotationBlock_mulVec_first (![1 - c 0, -(c 1)] : Fin 2 → K)
+  rw [one_sub_planarRotationBlock] at hd
+  have h := inv_planarRotationBlock_mulVec_first (![1 - c 0, -(c 1)] : Fin 2 → K) hd
   rw [← one_sub_planarRotationBlock c] at h
   simpa [Matrix.cons_val_zero, Matrix.cons_val_one] using h
 

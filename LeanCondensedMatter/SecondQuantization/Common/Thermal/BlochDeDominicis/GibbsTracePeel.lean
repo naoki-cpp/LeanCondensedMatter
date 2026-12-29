@@ -76,10 +76,7 @@ theorem tsumTrace_diagonalEvolution_comp_peel
   rw [← sub_eq_iff_eq_add.mpr hex, mul_sub, mul_smul_comm]
   rfl
 
-/-- Normalize the peel by the partition trace and the nonzero exchange
-denominator. For a Gibbs-state interpretation the partition trace must
-also be summable and nonzero; the equality of totalized ratios itself
-does not divide out the partition trace. -/
+/-- Normalize the peel with nonzero partition trace and exchange denominator. -/
 theorem normalizedTsumTrace_eq_peel_div
     (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)
     (C1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
@@ -90,6 +87,7 @@ theorem normalizedTsumTrace_eq_peel_div
     (hRotate : Summable (Function.uncurry (fun n k =>
       matrixCoeff (diagonalEvolution energy (-β) * (List.prod (l.map Prod.fst))) n k *
         matrixCoeff C1 k n)))
+    (_hZ : Finsupp.tsumTrace (diagonalEvolution energy (-β)) ≠ 0)
     (hne : (1 : ℂ) - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ) ≠ 0) :
     (Finsupp.tsumTrace (diagonalEvolution energy (-β) * (C1 * (List.prod (l.map Prod.fst)))) /
       Finsupp.tsumTrace (diagonalEvolution energy (-β))) =

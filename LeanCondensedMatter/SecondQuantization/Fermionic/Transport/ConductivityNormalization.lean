@@ -25,6 +25,8 @@ namespace SecondQuantization
 namespace Fermionic
 namespace Transport
 
+open scoped QuantumTheory.PeierlsPhase
+
 open _root_.SecondQuantization.Fermionic.Lattice
 open QuantumTheory.LinearResponse QuantumTheory.Transport
 

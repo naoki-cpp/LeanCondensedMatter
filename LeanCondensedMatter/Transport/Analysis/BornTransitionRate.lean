@@ -24,27 +24,28 @@ open Filter MeasureTheory
 open scoped Interval
 
 /-- Lorentzian-broadened rate for a supplied squared matrix element or spectral weight. -/
-noncomputable def regularizedBornRate (hbar η gap weight : ℝ) : ℝ :=
+noncomputable def regularizedBornRate (hbar η : ℝ) (_hhbar : hbar ≠ 0) (gap weight : ℝ) : ℝ :=
   (2 / hbar ^ 2) * Lorentzian.spectralKernel (gap / hbar) η * weight
 
 /-- The inverse-time regulator corresponds to energy half-width `hbar * η`.
 In energy units the scalar prefactor is `2 / hbar`. -/
 theorem regularizedBornRate_eq_energyWidth
     (hbar η gap weight : ℝ) (hhbar : 0 < hbar) (hη : 0 < η) :
-    regularizedBornRate hbar η gap weight =
+    regularizedBornRate hbar η hhbar.ne' gap weight =
       (2 / hbar) * Lorentzian.spectralKernel gap (hbar * η) * weight := by
   have hd : η ^ 2 + (gap / hbar) ^ 2 ≠ 0 := by positivity
   have hd' : (hbar * η) ^ 2 + gap ^ 2 ≠ 0 := by positivity
-  unfold regularizedBornRate Lorentzian.spectralKernel
+  simp only [regularizedBornRate, Lorentzian.spectralKernel, if_neg hη.ne',
+    if_neg (mul_pos hhbar hη).ne']
   field_simp [hhbar.ne', hd, hd']
 
 /-- The rate is twice the switching rate times the squared resolvent magnitude and weight. -/
 theorem regularizedBornRate_eq_inv_normSq
     (hbar η E E' w : ℝ) (hhbar : 0 < hbar) (hη : 0 < η) :
-    regularizedBornRate hbar η (E' - E) w =
+    regularizedBornRate hbar η hhbar.ne' (E' - E) w =
       2 * η * (Complex.normSq ((E : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I - (E' : ℂ)))⁻¹ * w := by
   rw [regularizedBornRate_eq_energyWidth _ _ _ _ hhbar hη]
-  simp only [Lorentzian.spectralKernel, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
+  simp only [Lorentzian.spectralKernel, if_neg (mul_pos hhbar hη).ne', Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
     show ((E : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I).re = E by simp,
     show ((E : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I).im = hbar * η by simp,
     Complex.ofReal_re, Complex.ofReal_im, sub_zero, ← pow_two]
@@ -56,7 +57,7 @@ theorem tendsto_integral_regularizedBornRate
     (hbar radius : ℝ) (hhbar : 0 < hbar) (hradius : 0 < radius)
     (weight : ℝ → ℝ) (hweight : ContinuousOn weight (Set.Icc (-radius) radius)) :
     Tendsto (fun η : ℝ => ∫ gap in -radius..radius,
-      regularizedBornRate hbar η gap (weight gap))
+      regularizedBornRate hbar η hhbar.ne' gap (weight gap))
       (nhdsWithin 0 (Set.Ioi 0)) (nhds ((2 * Real.pi / hbar) * weight 0)) := by
   have h := Lorentzian.tendsto_integral_spectralKernel_mul_rclike (fun p => weight p.1)
     radius hradius
@@ -90,7 +91,7 @@ theorem tendsto_radial_integral_regularizedBornRate
     {pF : ℝ} (hpF : pF ∈ Set.Icc a b) (honShell : gap pF = 0)
     (hweight : ContinuousOn weight (Set.Icc a b)) :
     Tendsto (fun η : ℝ => ∫ p in a..b,
-      regularizedBornRate hbar η (gap p) (weight p) *
+      regularizedBornRate hbar η hhbar.ne' (gap p) (weight p) *
         (coefficient * ((d : ℝ) * p ^ (d - 1))))
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds ((2 * Real.pi / hbar) *
@@ -129,7 +130,7 @@ theorem tendsto_radial_integral_regularizedBornRate
   rw [radialDensityOfStates, abs_of_pos (hslopePos pF hpF), ← hzero]
   apply hlimit.congr'
   filter_upwards [self_mem_nhdsWithin] with η hη
-  let F : ℝ → ℝ := fun x => regularizedBornRate hbar η x (density x)
+  let F : ℝ → ℝ := fun x => regularizedBornRate hbar η hhbar.ne' x (density x)
   have hF : ContinuousOn F (Set.Icc (-radius) radius) := by
     dsimp only [F, regularizedBornRate]
     exact (continuousOn_const.mul
@@ -149,7 +150,7 @@ theorem tendsto_radial_integral_regularizedBornRate
   intro p hp
   have hp' : p ∈ Set.Icc a b := by simpa only [Set.uIcc_of_le hab] using hp
   change F (gap p) * slope p =
-    regularizedBornRate hbar η (gap p) (weight p) *
+    regularizedBornRate hbar η hhbar.ne' (gap p) (weight p) *
       (coefficient * ((d : ℝ) * p ^ (d - 1)))
   have _hs := (hslopePos p hp').ne'
   simp only [F, density, hinverseLeft p hp', regularizedBornRate]

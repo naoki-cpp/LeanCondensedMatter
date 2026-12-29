@@ -105,11 +105,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVector_broadening_zero
       (1 - Matrix.planarRotationBlock (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
           regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax)).det ≠ 0 := by
     simpa [finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary] using hdet
-  simp only [finiteCutoffContinuumBornDysonLadderSolvedVector,
-    finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
-    inPlaneLadderSolvedVector]
-  refine Matrix.tendsto_inv_mulVec (tendsto_const_nhds.sub ?_) tendsto_const_nhds hdet'
-  exact Matrix.continuous_planarRotationBlock.continuousAt.tendsto.comp hrung
+  exact tendsto_inPlaneLadderSolvedVector hrung hdet'
 
 end
 

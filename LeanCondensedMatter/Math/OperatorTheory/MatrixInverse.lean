@@ -52,8 +52,8 @@ def toCLMAlgEquiv : Matrix n n K ≃ₐ[K] ((n → K) →L[K] (n → K)) :=
 @[simp] theorem toCLMAlgEquiv_apply (M : Matrix n n K) (b : n → K) :
     toCLMAlgEquiv n K M b = M *ᵥ b := rfl
 
-/-- Both inverses act by zero at singular matrices. -/
-theorem inv_mulVec_eq_ringInverse_apply (M : Matrix n n K) (b : n → K) :
+/-- The inverse action of a nonsingular matrix agrees with its operator inverse. -/
+theorem inv_mulVec_eq_ringInverse_apply (M : Matrix n n K) (b : n → K) (_hd : M.det ≠ 0) :
     M⁻¹ *ᵥ b = Ring.inverse (toCLMAlgEquiv n K M) b := by
   rw [← map_ringInverse, ← nonsing_inv_eq_ringInverse, toCLMAlgEquiv_apply]
 

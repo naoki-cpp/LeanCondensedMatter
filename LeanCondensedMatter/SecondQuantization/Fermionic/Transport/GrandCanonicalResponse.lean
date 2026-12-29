@@ -24,6 +24,8 @@ that occupation weight from the real-time generator.
 
 namespace SecondQuantization.Fermionic.Transport
 
+open scoped QuantumTheory.PeierlsPhase
+
 open QuantumTheory QuantumTheory.LinearResponse
 open AlgebraicFock (finiteHilbertDgamma occupationConjugate_dGamma_eq_diagonalOperator)
 open scoped BigOperators

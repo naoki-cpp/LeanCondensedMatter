@@ -102,10 +102,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
             v m probeEnergy disorderStrength hbar pMax)
         (nhdsWithin 0 (Set.Ioi 0))
         (nhds (inPlaneLadderSolvedVector targetRung)) := by
-    simp only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
-      inPlaneLadderSolvedVector]
-    refine Matrix.tendsto_inv_mulVec (tendsto_const_nhds.sub ?_) tendsto_const_nhds hdet
-    exact Matrix.continuous_planarRotationBlock.continuousAt.tendsto.comp hrung
+    exact tendsto_inPlaneLadderSolvedVector hrung hdet
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 :=
     ne_of_gt (by positivity)
@@ -171,7 +168,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroade
   simp only [Pi.add_apply, Matrix.cons_val_zero] at hfixed
   apply sub_eq_iff_eq_add.mpr
   simpa only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
-    inPlaneLadderSolvedVector, add_comm] using hfixed
+    inPlaneLadderSolvedVector, if_pos hdet, add_comm] using hfixed
 
 /-- The transverse component of the zero-broadening dressed-current vector carries the same first
 nonvanishing weak-disorder coefficient as the transverse ladder action. In the repository
@@ -216,7 +213,10 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
   have hslope :=
     tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
-  have hclosed := tendsto_inPlaneLadderSolvedVector_y_div hslope hdet hdet0
+  have hscale : ∀ᶠ w : ℝ in nhdsWithin 0 (Set.Ioi 0), (w : ℂ) ≠ 0 := by
+    filter_upwards [self_mem_nhdsWithin] with w hw
+    exact Complex.ofReal_ne_zero.mpr (show 0 < w from hw).ne'
+  have hclosed := tendsto_inPlaneLadderSolvedVector_y_div hscale hslope hdet hdet0
   have hdetInv :
       ((1 - Matrix.planarRotationBlock targetRung).det)⁻¹ =
         (((2 * (probeEnergy ^ 2 + m ^ 2) / (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)) ^ 2 := by
@@ -302,12 +302,13 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
     rw [show a * a ^ 2 = a ^ 3 by ring] at h
     apply h.congr'
     filter_upwards [hwpos, hA.eventually_ne ha, hD.eventually_ne hd] with q hq hAq hDq
-    rw [show S q 0 = A q / D q from inPlaneLadderSolvedVector_apply_x (R q)]
+    rw [show S q 0 = A q / D q from inPlaneLadderSolvedVector_apply_x (R q) hDq]
     change -(R q 1 / (q.1 : ℂ)) ^ 2 / (A q * D q) = (A q / D q - (A q)⁻¹) / (q.1 : ℂ) ^ 2
     field_simp [hAq, hDq, Complex.ofReal_ne_zero.mpr hq.ne']
     simp only [D, Matrix.det_one_sub_planarRotationBlock, A]
     ring
-  · exact tendsto_inPlaneLadderSolvedVector_y_div hB hD hd
+  · exact tendsto_inPlaneLadderSolvedVector_y_div
+      (hwpos.mono fun _ h => Complex.ofReal_ne_zero.mpr h.ne') hB hD hd
 
 private theorem tendsto_scaled_current_error {ι : Type*} {l : Filter ι}
     (s : Fin 2) (e v : ℝ) (S : ι → (Fin 2 → ℂ)) (F w : ι → ℂ) (k : ℂ)

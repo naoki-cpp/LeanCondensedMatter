@@ -19,17 +19,36 @@ noncomputable section
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {A : H →ₗ.[ℂ] H} {a m μ : ℝ}
 
+theorem anchorDenominator_pos {b : ℝ} (hba : b ≤ a) (r : ℝ) :
+    0 < 1 + (a - b) * |r| :=
+  add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg (sub_nonneg.mpr hba) (abs_nonneg r))
+
+/-- Continuous extension of the resolvent coordinate from the nonnegative spectrum. -/
+def anchorCoordinate {b : ℝ} (hba : b ≤ a) (r : ℝ) : ℝ :=
+  have _hd := anchorDenominator_pos hba r
+  r / (1 + (a - b) * |r|)
+
+theorem continuous_anchorCoordinate {b : ℝ} (hba : b ≤ a) :
+    Continuous (anchorCoordinate hba) :=
+  continuous_id.div (continuous_const.add (continuous_const.mul continuous_abs))
+    fun r => (anchorDenominator_pos hba r).ne'
+
+theorem anchorCoordinate_eq {b r : ℝ} (hba : b ≤ a) (hr : 0 ≤ r) :
+    anchorCoordinate hba r = r / (1 + (a - b) * r) := by
+  have _hd : 0 < 1 + (a - b) * r := by simpa only [abs_of_nonneg hr] using anchorDenominator_pos hba r
+  simp only [anchorCoordinate, abs_of_nonneg hr]
+
 /-- Bounded change of resolvent coordinate. Both lower bounds are imposed on the same
 Hamiltonian domain; the smaller anchor is obtained by `r ↦ r/(1+(a-b)r)`.
 See [Teschl, §2.4, Eq. (2.81)](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=87). -/
 theorem lowerResolvent_eq_cfc_of_anchor_le (hA : IsSelfAdjoint A) {b n : ℝ}
     (ha : a < m) (hm : HasFormLowerBound A m) (hb : b < n) (hn : HasFormLowerBound A n)
     (hba : b ≤ a) : lowerResolvent A hA hb hn =
-      cfc (fun r : ℝ => r / (1 + (a - b) * r)) (lowerResolvent A hA ha hm) := by
+      cfc (anchorCoordinate hba) (lowerResolvent A hA ha hm) := by
   let R := lowerResolvent A hA ha hm
   let S := lowerResolvent A hA hb hn
   let d : ℝ → ℝ := fun r => 1 + (a - b) * r
-  let g : ℝ → ℝ := fun r => r / d r
+  let g := anchorCoordinate hba
   have hR0 := ContinuousLinearMap.nonneg_iff_isPositive.mpr (lowerResolvent_isPositive hA ha hm)
   have hR := hR0.isSelfAdjoint
   have hd : Continuous d := continuous_const.add (continuous_const.mul continuous_id)
@@ -57,8 +76,11 @@ theorem lowerResolvent_eq_cfc_of_anchor_le (hA : IsSelfAdjoint A) {b n : ℝ}
   change S = cfc g R
   apply (isUnit_cfc d R hd.continuousOn hR fun r hr => (hdpos r hr).ne').mul_left_cancel
   rw [hprod, ← cfc_mul d g R hd.continuousOn
-    (continuousOn_id.div hd.continuousOn fun r hr => (hdpos r hr).ne')]
+    (continuous_anchorCoordinate hba).continuousOn]
   refine (cfc_id' ℝ R hR).symm.trans (cfc_congr fun r hr => ?_)
+  change r = d r * anchorCoordinate hba r
+  have _hd := hdpos r hr
+  rw [anchorCoordinate_eq hba (spectrum_nonneg_of_nonneg hR0 hr)]
   change r = d r * (r / d r)
   rw [mul_comm, div_mul_cancel₀ _ (hdpos r hr).ne']
 
@@ -104,15 +126,14 @@ private theorem gapProjection_change_anchor (hA : IsSelfAdjoint A) {b n : ℝ}
     gapProjection A hA hb hn hbμ hg' = gapProjection A hA ha hm hμ hg := by
   let R := lowerResolvent A hA ha hm
   let S := lowerResolvent A hA hb hn
-  let g := fun r : ℝ => r / (1 + (a - b) * r)
+  let g := anchorCoordinate hba
   let f := fun (t s : ℝ) => if s < -((μ - t)⁻¹) then (1 : ℝ) else 0
   have hR := (lowerResolvent_isPositive hA ha hm).isSelfAdjoint
   have hR₀ := ContinuousLinearMap.nonneg_iff_isPositive.mpr (lowerResolvent_isPositive hA ha hm)
   have hd (r : ℝ) (hr : r ∈ spectrum ℝ R) : 0 < 1 + (a - b) * r :=
     add_pos_of_pos_of_nonneg zero_lt_one
       (mul_nonneg (sub_nonneg.mpr hba) (spectrum_nonneg_of_nonneg hR₀ hr))
-  have hc : ContinuousOn g (spectrum ℝ R) := continuousOn_id.div
-    (continuous_const.add (continuous_const.mul continuous_id)).continuousOn fun r hr => (hd r hr).ne'
+  have hc : ContinuousOn g (spectrum ℝ R) := (continuous_anchorCoordinate hba).continuousOn
   have hS : cfc (fun r => -(g r)) R = -S := by
     rw [cfc_neg, ← lowerResolvent_eq_cfc_of_anchor_le hA ha hm hb hn hba]
   have hSc : ContinuousOn (f b) ((fun r => -(g r)) '' spectrum ℝ R) := by
@@ -126,8 +147,9 @@ private theorem gapProjection_change_anchor (hA : IsSelfAdjoint A) {b n : ℝ}
   apply cfc_congr
   intro r hr
   have hiff : (μ - b)⁻¹ < g r ↔ (μ - a)⁻¹ < r := by
-    dsimp only [g]
-    rw [lt_div_iff₀ (hd r hr)]
+    have _hd := hd r hr
+    rw [show g r = _ from anchorCoordinate_eq hba (spectrum_nonneg_of_nonneg hR₀ hr),
+      lt_div_iff₀ (hd r hr)]
     rw [show (μ - b)⁻¹ * (1 + (a - b) * r) = (1 + (a - b) * r) / (μ - b) by ring,
       div_lt_iff₀ (sub_pos.mpr hbμ), ← one_div, div_lt_iff₀ (sub_pos.mpr hμ)]
     constructor <;> intro h <;> nlinarith only [h]

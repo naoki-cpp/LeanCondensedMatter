@@ -52,10 +52,12 @@ noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCur
 /-! ## Algebraic and physical-fixed-point bridge -/
 
 /-- Both source directions use the rotated inverse action on the first source.
-The identity of totalized inverses also holds at a singular shift. -/
+The shifted ladder must be invertible. -/
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_eq_rotatedResummed
     (source : Fin 2)
-    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (hd : (1 - Matrix.planarRotationBlock (finiteCutoffContinuumBornDysonCurrentRungVector
+      v m probeEnergy broadening disorderStrength hbar pMax)).det ≠ 0) :
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
         source e v m probeEnergy broadening disorderStrength hbar pMax =
       inPlaneCurrentOperator e v
@@ -67,7 +69,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperat
   rw [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator,
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
     finiteCutoffContinuumBornDysonLadderSolvedVector,
-    inPlaneLadderSolvedVector, Matrix.inv_mulVec_eq_ringInverse_apply, map_sub, map_one]
+    inPlaneLadderSolvedVector, if_pos hd, Matrix.inv_mulVec_eq_ringInverse_apply _ _ hd, map_sub, map_one]
 
 @[simp]
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder

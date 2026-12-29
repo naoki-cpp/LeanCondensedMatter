@@ -38,7 +38,7 @@ private theorem norm_doublePole (s x η : ℝ) (hs : s ^ 2 = 1) (hη : 0 < η) :
   rw [show s * η * (s * η) = η ^ 2 by calc
     _ = s ^ 2 * η ^ 2 := by ring
     _ = _ := by rw [hs, one_mul]]
-  unfold spectralKernel
+  rw [spectralKernel, if_neg hη.ne']
   rw [div_eq_mul_inv, add_comm]; ring_nf
 
 private theorem continuous_doublePole (s η : ℝ) (hs : s ^ 2 = 1) (hη : η ≠ 0) :

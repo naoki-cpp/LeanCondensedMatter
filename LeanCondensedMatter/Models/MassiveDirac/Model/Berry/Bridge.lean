@@ -113,7 +113,7 @@ theorem pointwiseBerryCurvature_xy_eq_berryCurvature
     (band : TwoBand) (v m px py : ℝ) (hE : energy v m px py ≠ 0) :
     (pointwiseEigenbasisData v m px py hE).berryCurvature 0 1 band =
       berryCurvature band v m px py := by
-  rw [pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature band v m px py hE hE,
+  rw [pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature band v m px py hE,
     forceMatrixBerryCurvature_eq_berryCurvature band v m px py hE]
 
 end

@@ -24,9 +24,13 @@ theorem eigenspace_conj (e : V ≃ₗ[K] W) (T : Module.End K V) (μ : K) :
     _ ↔ T (e.symm x) = μ • e.symm x := e.injective.eq_iff
 
 /-- Conjugate endomorphisms have eigenspaces of equal dimension. -/
-theorem finrank_eigenspace_conj (e : V ≃ₗ[K] W) (T : Module.End K V) (μ : K) :
+theorem finrank_eigenspace_conj (e : V ≃ₗ[K] W) (T : Module.End K V) (μ : K)
+    [Module.Finite K (eigenspace T μ)] :
     Module.finrank K (eigenspace (e.conj T) μ) =
       Module.finrank K (eigenspace T μ) := by
+  letI : Module.Finite K (eigenspace (e.conj T) μ) := by
+    rw [eigenspace_conj]
+    infer_instance
   rw [eigenspace_conj]
   exact e.finrank_map_eq _
 

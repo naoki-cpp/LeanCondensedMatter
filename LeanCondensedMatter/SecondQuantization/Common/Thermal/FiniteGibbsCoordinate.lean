@@ -55,6 +55,11 @@ theorem traceFock_diagonalEvolution_ne_zero [Finite Config] (energy : Config →
   exact_mod_cast (ne_of_gt
     (eigenbasisPartitionFunction_pos energy β (eigenbasisGibbsSummable_of_finite energy β)))
 
+theorem finite_tsumTrace_diagonalEvolution_ne_zero [Finite Config] (energy : Config → ℝ) (β : ℝ) :
+    Finsupp.tsumTrace (diagonalEvolution energy (-β)) ≠ 0 := by
+  rw [tsumTrace_eq_traceFock]
+  exact traceFock_diagonalEvolution_ne_zero energy β
+
 variable [Fintype Config]
 
 /-- The finite Gibbs expectation is the normalized physical trace
@@ -64,6 +69,7 @@ theorem finiteGibbsExpectation_eq_trace_div (energy : Config → ℝ) (β : ℝ)
     finiteGibbsExpectation energy β A =
       LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β) * A) /
         LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β)) := by
+  have _hZ := traceFock_diagonalEvolution_ne_zero energy β
   rw [finiteGibbsExpectation_eq_sum, Finsupp.trace_eq_sum_diagonal,
     traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]
   change _ = (∑ n : Config, matrixCoeff (diagonalEvolution energy (-β) * A) n n) / _
@@ -78,10 +84,12 @@ theorem finiteGibbsExpectation_eq_summableDiagonalTraceRatioLinear
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     finiteGibbsExpectation energy β A =
       Finsupp.summableDiagonalTraceRatioLinear (diagonalEvolution energy (-β))
+        (finite_tsumTrace_diagonalEvolution_ne_zero energy β)
         ⟨A, Summable.of_finite⟩ := by
   change finiteGibbsExpectation energy β A =
     Finsupp.tsumTrace (diagonalEvolution energy (-β) * A) /
       Finsupp.tsumTrace (diagonalEvolution energy (-β))
+  have _hZ := finite_tsumTrace_diagonalEvolution_ne_zero energy β
   rw [tsumTrace_eq_traceFock, tsumTrace_eq_traceFock]
   exact finiteGibbsExpectation_eq_trace_div energy β A
 
