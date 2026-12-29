@@ -31,9 +31,15 @@ noncomputable section
 
 open Filter
 
+theorem hallDenominator_ne_zero {m E : ℝ} (hm : |m| < E) :
+    E ^ 2 + 3 * m ^ 2 ≠ 0 := by
+  have hE := (abs_nonneg m).trans_lt hm
+  positivity
+
 /-- Standard non-crossing massive-Dirac Hall conductivity of Ado et al., EPL 111, 37004 (2015),
 Eq. (3), written with `h = 2πℏ`. -/
-def nonCrossingHallConductivity (e hbar m probeEnergy : ℝ) : ℝ :=
+def nonCrossingHallConductivity (e hbar m probeEnergy : ℝ)
+    (_hhbar : hbar ≠ 0) (_hd : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0) : ℝ :=
   -(4 * e ^ 2 / planckConstantFromReduced hbar) *
     (probeEnergy * m * (probeEnergy ^ 2 + m ^ 2) /
       (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2)
@@ -43,8 +49,8 @@ Ado et al., Eq. (12a-c). This is an algebraic regression target; it does not by 
 second and third terms with particular upstream ladder contributions. -/
 theorem nonCrossingHallConductivity_eq_ado_eq12_sum
     (e hbar m probeEnergy : ℝ) (hhbar : hbar ≠ 0) (hprobe : probeEnergy ≠ 0) :
-    nonCrossingHallConductivity e hbar m probeEnergy =
-      intrinsicHallConductivity e hbar m probeEnergy +
+    nonCrossingHallConductivity e hbar m probeEnergy hhbar (by positivity) =
+      intrinsicHallConductivity e hbar m probeEnergy hhbar +
         (-(e ^ 2 / planckConstantFromReduced hbar) *
           (2 * m * (probeEnergy ^ 2 - m ^ 2) /
             (probeEnergy * (probeEnergy ^ 2 + 3 * m ^ 2)))) +
@@ -52,7 +58,7 @@ theorem nonCrossingHallConductivity_eq_ado_eq12_sum
           (3 * m * (probeEnergy ^ 2 - m ^ 2) ^ 2 /
             (2 * probeEnergy * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2))) := by
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by positivity
-  rw [intrinsicHallConductivity_eq_massiveDirac]
+  rw [intrinsicHallConductivity_eq_massiveDirac _ _ _ _ hhbar hprobe]
   unfold nonCrossingHallConductivity planckConstantFromReduced
   field_simp [hhbar, hprobe, hden, Real.pi_ne_zero]
   ring
@@ -64,7 +70,7 @@ open QuantumTheory.Transport
 /-- The sequential zero-broadening then weak-disorder Hall projection reproduces the Ado
 non-crossing conductivity formula. -/
 theorem tendsto_hallComponent_nonCrossing
-    (e v m probeEnergy hbar pMax : ℝ)
+    (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
@@ -72,7 +78,7 @@ theorem tendsto_hallComponent_nonCrossing
       (fun disorderStrength : ℝ =>
         (surfaceBoundary e v m probeEnergy disorderStrength hbar pMax).hallComponent 0 1)
       (nhdsWithin 0 (Set.Ioi 0))
-      (nhds (((nonCrossingHallConductivity e hbar m probeEnergy : ℝ) : ℂ))) := by
+      (nhds (((nonCrossingHallConductivity e hbar m probeEnergy hhbar.ne' (hallDenominator_ne_zero hmetal) : ℝ) : ℂ))) := by
   have h :=
     tendsto_hallComponent
       e v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
@@ -82,7 +88,7 @@ theorem tendsto_hallComponent_nonCrossing
   have htarget :
       (((-2 * e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 + m ^ 2) /
         (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) =
-      (((nonCrossingHallConductivity e hbar m probeEnergy : ℝ) : ℂ)) := by
+      (((nonCrossingHallConductivity e hbar m probeEnergy hhbar.ne' (hallDenominator_ne_zero hmetal) : ℝ) : ℂ)) := by
     norm_cast
     unfold nonCrossingHallConductivity planckConstantFromReduced
     field_simp [ne_of_gt hhbar, hden, Real.pi_ne_zero]

@@ -27,7 +27,7 @@ already contains the physical momentum measure, so downstream T-matrix data must
 again. -/
 noncomputable def finiteCutoffContinuumBornDysonGreenLoopMatrix
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : Matrix2 :=
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : Matrix2 :=
   finiteCutoffContinuumBornDysonRealSpaceGreenMatrix
     side v m probeEnergy broadening disorderStrength hbar pMax (polarPoint2D 0 0)
 

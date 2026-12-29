@@ -56,7 +56,7 @@ kernel. This is the regulated real-space integral underlying Ado et al. Eq. (13)
 crossed disorder correlators and the physical conductivity normalization are attached. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
     (diagram : GaussianCrossedDiagram)
-    (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar] : ℂ :=
   ∫ radius in (0 : ℝ)..rMax,
     ∫ angle in (0 : ℝ)..(2 * Real.pi),
       (radius : ℂ) * finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
@@ -365,7 +365,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
 
 /-- The finite-radius `Psi` integral remains real because its pointwise trace kernel is real. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im
-    (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) :
+    (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar] :
     (finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
       .psi v m probeEnergy broadening disorderStrength hbar pMax rMax).im = 0 := by
   unfold finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
@@ -388,7 +388,7 @@ this boundary multiplies the regulated trace integral by `disorderStrength²`. C
 `e² / h` conductivity normalization remain downstream. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral
     (diagram : GaussianCrossedDiagram)
-    (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar] : ℂ :=
   (((disorderStrength ^ 2 : ℝ) : ℂ)) *
     finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
       diagram v m probeEnergy broadening disorderStrength hbar pMax rMax

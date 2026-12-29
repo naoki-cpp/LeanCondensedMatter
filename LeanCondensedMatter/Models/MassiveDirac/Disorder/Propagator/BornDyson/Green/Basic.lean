@@ -49,7 +49,7 @@ open QuantumTheory.Transport
 /-- Finite-`η` Born-Dyson effective spectral energy `z_s - Σ₀,s`. -/
 noncomputable def finiteCutoffContinuumBornEffectiveEnergy
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   spectralParameter side probeEnergy broadening -
     finiteCutoffContinuumBornSelfEnergyCoefficient .scalar
       side v m probeEnergy broadening disorderStrength hbar pMax
@@ -57,7 +57,7 @@ noncomputable def finiteCutoffContinuumBornEffectiveEnergy
 /-- Finite-`η` Born-Dyson effective Dirac mass `m + Σ_z,s`. -/
 noncomputable def finiteCutoffContinuumBornEffectiveMass
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   (m : ℂ) + finiteCutoffContinuumBornSelfEnergyCoefficient .z
     side v m probeEnergy broadening disorderStrength hbar pMax
 
@@ -65,7 +65,7 @@ noncomputable def finiteCutoffContinuumBornEffectiveMass
 massless sector, at any finite cutoff. -/
 @[simp] theorem finiteCutoffContinuumBornEffectiveMass_zero_mass
     (side : SpectralSide)
-    (v probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (v probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornEffectiveMass
       side v 0 probeEnergy broadening disorderStrength hbar pMax = 0 := by
   simp [finiteCutoffContinuumBornEffectiveMass]
@@ -76,7 +76,7 @@ cutoff-independent. It is an algebraic identity, not a renormalized
 infinite-cutoff Green function or a Ward identity. -/
 theorem finiteCutoffContinuumBornEffectiveEnergyMass_cutoff_invariant
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     (m : ℂ) *
         finiteCutoffContinuumBornEffectiveEnergy
           side v m probeEnergy broadening disorderStrength hbar pMax +
@@ -91,7 +91,7 @@ theorem finiteCutoffContinuumBornEffectiveEnergyMass_cutoff_invariant
 /-- Quadratic denominator of the finite-`η` Born-Dyson massive-Dirac propagator candidate. -/
 noncomputable def finiteCutoffContinuumBornDysonDenominator
     (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   finiteCutoffContinuumBornEffectiveEnergy
       side v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
     finiteCutoffContinuumBornEffectiveMass
@@ -102,7 +102,7 @@ noncomputable def finiteCutoffContinuumBornDysonDenominator
 radial polynomial evaluated at the Born-renormalized spectral parameters. -/
 theorem finiteCutoffContinuumBornDysonDenominator_eq_radial
     (side : SpectralSide)
-    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     massiveDiracRadialDenominator v p
         (finiteCutoffContinuumBornEffectiveEnergy
           side v m probeEnergy broadening disorderStrength hbar pMax)
@@ -116,7 +116,7 @@ theorem finiteCutoffContinuumBornDysonDenominator_eq_radial
 
 /-- Product of the radial retarded and advanced finite-`η` Born-Dyson denominators. -/
 def finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
-    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   massiveDiracRetardedAdvancedRadialDenominatorProduct v p
     (finiteCutoffContinuumBornEffectiveEnergy
       .retarded v m probeEnergy broadening disorderStrength hbar pMax)
@@ -130,7 +130,7 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
 /-- The shared radial RA product is exactly the product of the radial retarded and advanced
 finite-`η` Born-Dyson denominators. -/
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul
-    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
         v m p probeEnergy broadening disorderStrength hbar pMax =
       finiteCutoffContinuumBornDysonDenominator
@@ -144,7 +144,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul
 /-- Scalar Pauli coefficient of the finite-`η` Born-Dyson propagator candidate. -/
 noncomputable def finiteCutoffContinuumBornDysonScalarCoefficient
     (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   (finiteCutoffContinuumBornDysonDenominator
       side v m px py probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
     finiteCutoffContinuumBornEffectiveEnergy
@@ -153,7 +153,7 @@ noncomputable def finiteCutoffContinuumBornDysonScalarCoefficient
 /-- Direction-indexed Pauli-vector coefficient of the finite-`η` Born-Dyson propagator candidate. -/
 noncomputable def finiteCutoffContinuumBornDysonPauliCoefficient
     (axis : PauliAxis) (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   (finiteCutoffContinuumBornDysonDenominator
       side v m px py probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
     InternalSpace.pauliAxisComponent axis
@@ -165,7 +165,7 @@ noncomputable def finiteCutoffContinuumBornDysonPauliCoefficient
 /-- Matrix form of the finite-`η` Born-Dyson propagator candidate. -/
 noncomputable def finiteCutoffContinuumBornDysonGreenMatrix
     (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) : Matrix2 :=
+    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : Matrix2 :=
   finiteCutoffContinuumBornDysonScalarCoefficient
       side v m px py probeEnergy broadening disorderStrength hbar pMax • (1 : Matrix2) +
     finiteCutoffContinuumBornDysonPauliCoefficient .x
@@ -178,7 +178,7 @@ noncomputable def finiteCutoffContinuumBornDysonGreenMatrix
 /-- Bounded-operator form of the finite-`η` Born-Dyson propagator candidate. -/
 noncomputable def finiteCutoffContinuumBornDysonGreenOperator
     (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     DiracHilbert →L[ℂ] DiracHilbert :=
   (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
     (finiteCutoffContinuumBornDysonGreenMatrix
@@ -187,7 +187,7 @@ noncomputable def finiteCutoffContinuumBornDysonGreenOperator
 /-- The Cartesian finite-`η` Born-Dyson propagator reduces exactly to the shared polar Pauli form. -/
 theorem finiteCutoffContinuumBornDysonGreenOperator_polar_eq
     (side : SpectralSide)
-    (v m p θ probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (v m p θ probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonGreenOperator
         side v m (p * Real.cos θ) (p * Real.sin θ)
         probeEnergy broadening disorderStrength hbar pMax =
@@ -229,7 +229,7 @@ theorem finiteCutoffContinuumBornDysonGreenOperator_polar_eq
 rotation and the full-angle real-space Fourier constructions. -/
 theorem finiteCutoffContinuumBornDysonGreenMatrix_polar_eq
     (side : SpectralSide)
-    (v m p θ probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (v m p θ probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonGreenMatrix
         side v m (p * Real.cos θ) (p * Real.sin θ)
         probeEnergy broadening disorderStrength hbar pMax =
@@ -250,7 +250,7 @@ theorem finiteCutoffContinuumBornDysonGreenMatrix_polar_eq
 denominator. -/
 @[simp] theorem finiteCutoffContinuumBornDysonDenominator_zero_disorder
     (side : SpectralSide)
-    (v m px py probeEnergy broadening hbar pMax : ℝ) :
+    (v m px py probeEnergy broadening hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonDenominator
         side v m px py probeEnergy broadening 0 hbar pMax =
       pauliGreenDenominator side v m px py probeEnergy broadening := by
@@ -265,7 +265,7 @@ denominator. -/
 massive-Dirac Pauli Green operator. -/
 @[simp] theorem finiteCutoffContinuumBornDysonGreenOperator_zero_disorder
     (side : SpectralSide)
-    (v m px py probeEnergy broadening hbar pMax : ℝ) :
+    (v m px py probeEnergy broadening hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonGreenOperator
         side v m px py probeEnergy broadening 0 hbar pMax =
       pauliGreenOperator side v m px py probeEnergy broadening := by

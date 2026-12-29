@@ -99,7 +99,7 @@ set_option maxHeartbeats 600000 in
 -- Keep the compact bound and both ordered matrix limits in one dominated-convergence proof.
 /-- Ordered clean limit of the canonical conductivity at fixed cutoffs, for both
 topologies. Each of the two disorder correlators has been absorbed into a current. -/
-private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ P R : ℝ)
+private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ P R : ℝ) [NeZero ℏ]
     (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hR : 0 ≤ R) (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let p := √((E ^ 2 - m ^ 2) / v ^ 2)
@@ -222,7 +222,7 @@ private theorem radialTrace_x (r : ℝ) (E m g h z t a u w : ℂ) :
 
 open BesselRadialMoments BesselHypergeometric
 
-private theorem normalize_x (e v m E ℏ p : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ)
+private theorem normalize_x (e v m E ℏ p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : 0 < ℏ)
     (hE : 0 < E) (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2)
     (j t H : ℂ) :
     let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
@@ -247,7 +247,7 @@ private theorem normalize_x (e v m E ℏ p : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ)
   simp [show Complex.I ^ 4 = 1 by norm_num [show (4 : ℕ) = 2 * 2 from rfl,
     pow_mul, Complex.I_sq]]
 
-private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ)
+private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ) [NeZero ℏ]
     (hv : v ≠ 0) (hh : 0 < ℏ) (hE : 0 < E) (hP : 0 ≤ P) (hp : 0 < p) (hr : 0 ≤ r)
     (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2) :
     let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
@@ -300,7 +300,7 @@ in [Ado et al., Eq. (17)](https://arxiv.org/pdf/1504.03658#page=5).
 The tuple is `(R, P, W, η)`. The curried filter removes external broadening
 first, then disorder at fixed cutoffs, then momentum cutoff at fixed displacement
 radius, and finally the radius. -/
-theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
+theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0)
     (hh : 0 < ℏ) (hmetal : |m| < E) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ × ℝ × ℝ =>
@@ -432,7 +432,7 @@ private theorem psi_real_part (E m b c D u w t g h : ℂ)
   linear_combination (Real.pi * E * m * c ^ 2 * b ^ 4 * (u + t) * (8 : ℂ) / D ^ 2 *
     ((w ^ 2 + u * (u - t)) * g + u * w * h)) * Complex.I_sq
 
-private theorem normalize_psi (e v m E ℏ p r : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ)
+private theorem normalize_psi (e v m E ℏ p r : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : 0 < ℏ)
     (hE : 0 < E) (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2)
     (w T F : ℂ) (hw : 2 * w = ((p * r / ℏ : ℝ) : ℂ) * T) :
     let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
@@ -476,7 +476,7 @@ private theorem mixed_moment (s L : ℝ) (hL : 0 ≤ L) :
   change w * (w ^ 2 + u * (u - t)) * g + u * w ^ 2 * h = _
   ring
 
-private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
+private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ) [NeZero ℏ]
     (hv : v ≠ 0) (hh : 0 < ℏ) (hE : 0 < E) (hP : p < P) (hp : 0 < p)
     (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2) :
     let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
@@ -551,7 +551,7 @@ private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
 order as X, as in [Ado et al., Eq. (17)](https://arxiv.org/pdf/1504.03658#page=5).
 The real part of the retarded moment is retained throughout the finite-radius
 calculation. No asymptotic boundary condition on a second-kind solution is needed. -/
-theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
+theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0)
     (hh : 0 < ℏ) (hmetal : |m| < E) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ × ℝ × ℝ =>

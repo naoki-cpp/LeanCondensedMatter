@@ -21,7 +21,7 @@ open scoped ComplexConjugate
 local notation "J₀" => (fun x : ℝ => Complex.besselJ 0 x)
 local notation "J₁" => (fun x : ℝ => Complex.besselJ 1 x)
 
-private theorem shell_moment_jump (v ℏ P p : ℝ) (hv : v ≠ 0) (hP : 0 ≤ P) (F : ℝ → ℂ)
+private theorem shell_moment_jump (v ℏ P p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hP : 0 ≤ P) (F : ℝ → ℂ)
     (hF : ∀ x, conj (F x) = F x) :
     let a := v ^ 2 * p ^ 2
     let z := finiteCutoffRetardedRadialShellMoment v ℏ P a F
@@ -79,7 +79,7 @@ set_option maxHeartbeats 800000 in
 part cancels exactly. Its spectral jump fixes the sign and the two momentum measures
 are retained. The shell momentum `p` is positive and satisfies `a = v²p²`. -/
 theorem finiteCutoffRetardedRadialShellMoment_minor
-    (v ℏ P p r : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hp : 0 < p)
+    (v ℏ P p r : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hp : 0 < p)
     (hr : 0 ≤ p * r / ℏ) :
     let moment := finiteCutoffRetardedRadialShellMoment v ℏ P (v ^ 2 * p ^ 2)
     let M₀ := moment (fun x => polarFourierAngularKernel 0 (√x / |v| * r / ℏ))

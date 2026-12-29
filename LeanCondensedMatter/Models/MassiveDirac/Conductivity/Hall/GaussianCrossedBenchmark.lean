@@ -37,7 +37,7 @@ open scoped Interval
 theorem nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark
     (e hbar m probeEnergy : ℝ) (_hhbar : hbar ≠ 0)
     (_hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0) :
-    nonCrossingHallConductivity e hbar m probeEnergy +
+    nonCrossingHallConductivity e hbar m probeEnergy _hhbar _hden +
         (4 * e ^ 2 / planckConstantFromReduced hbar) *
           (probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
             (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) =
@@ -91,7 +91,7 @@ theorem nonCrossingSkew_mul_whiteNoiseSkew_neg
 theorem intrinsic_add_sideJump_add_skew_eq_whiteNoiseHallBenchmark
     (e hbar m probeEnergy : ℝ) (hhbar : hbar ≠ 0)
     (hprobe : probeEnergy ≠ 0) :
-    intrinsicHallConductivity e hbar m probeEnergy +
+    intrinsicHallConductivity e hbar m probeEnergy hhbar +
         (-(e ^ 2 / planckConstantFromReduced hbar) *
           (2 * m * (probeEnergy ^ 2 - m ^ 2) /
             (probeEnergy * (probeEnergy ^ 2 + 3 * m ^ 2)))) +
@@ -232,7 +232,7 @@ the Ψ result additionally needs the Neumann recurrences and independent endpoin
 data, not an assumed integral value. The auxiliary Bessel cutoffs are not the
 physical momentum cutoff or a proof of replacing the regulated crossed trace. -/
 theorem tendsto_bornLadder_add_adoBesselReferences
-    (e v m μ hbar pMax : ℝ) (hv : v ≠ 0) (hh : 0 < hbar) (hm : |m| < μ)
+    (e v m μ hbar pMax : ℝ) [NeZero hbar] (hv : v ≠ 0) (hh : 0 < hbar) (hm : |m| < μ)
     (hp : μ ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (Y₀ Y₁ : ℝ → ℂ)
     (hW : ∀ r : ℝ, 0 < r → Complex.besselJ 1 (r : ℂ) * Y₀ r -
@@ -284,7 +284,7 @@ theorem tendsto_bornLadder_add_adoBesselReferences
   have hN := (FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder.tendsto_hallComponent_nonCrossing
     e v m μ hbar pMax hv hh hm hp).comp hw
   have H := (hN.add hx).add (hΨ.const_mul ((Real.pi : ℂ) * X / 2))
-  have ht : (nonCrossingHallConductivity e hbar m μ : ℂ) + X =
+  have ht : (nonCrossingHallConductivity e hbar m μ hh.ne' (hallDenominator_ne_zero hm) : ℂ) + X =
       ((-(8 * e ^ 2 / planckConstantFromReduced hbar) * (μ * m ^ 3 / (μ ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ) := by
     dsimp only [X]
     rw [← Complex.ofReal_add]

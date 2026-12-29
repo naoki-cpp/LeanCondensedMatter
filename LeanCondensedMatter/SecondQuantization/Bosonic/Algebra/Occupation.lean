@@ -128,18 +128,39 @@ theorem not_mem_range_createOccupation_of_zero {i : Mode} {n : Occupation Mode}
 noncomputable def removeOccupation (i : Mode) (n : Occupation Mode) : Occupation Mode :=
   n - singleOccupation i
 
-@[simp]
-theorem removeOccupation_apply_same (i : Mode) (n : Occupation Mode) :
-    removeOccupation i n i = n i - 1 := by
-  rw [removeOccupation, singleOccupation, Finsupp.tsub_apply, Finsupp.single_eq_same]
+/-- The annihilation shift leaves the vacuum fixed. -/
+def loweredOccupation : ℕ → ℕ
+  | 0 => 0
+  | k + 1 => k
 
-theorem removeOccupation_apply_ne {i j : Mode} (h : j ≠ i) (n : Occupation Mode) :
-    removeOccupation i n j = n j := by
-  rw [removeOccupation, singleOccupation, Finsupp.tsub_apply, Finsupp.single_eq_of_ne h, Nat.sub_zero]
+theorem loweredOccupation_le (k : ℕ) : loweredOccupation k ≤ k := by
+  cases k <;> simp [loweredOccupation]
+
+theorem loweredOccupation_of_ne_zero {k : ℕ} (hk : k ≠ 0) :
+    loweredOccupation k = k - 1 := by
+  cases k <;> simp_all [loweredOccupation]
 
 theorem createOccupation_removeOccupation_of_pos {i : Mode} {n : Occupation Mode} (h : n i ≠ 0) :
     createOccupation i (removeOccupation i n) = n :=
   Finsupp.sub_add_single_one_cancel h
+
+@[simp]
+theorem removeOccupation_apply_same (i : Mode) (n : Occupation Mode) :
+    removeOccupation i n i = loweredOccupation (n i) := by
+  by_cases h : n i = 0
+  · have hle : removeOccupation i n ≤ n := tsub_le_self
+    rw [h]
+    exact Nat.eq_zero_of_le_zero ((hle i).trans h.le)
+  have hc := congrArg (fun m : Occupation Mode => m i) (createOccupation_removeOccupation_of_pos h)
+  dsimp only at hc
+  rw [createOccupation_apply_same] at hc
+  rw [loweredOccupation_of_ne_zero h]
+  omega
+
+theorem removeOccupation_apply_ne {i j : Mode} (h : j ≠ i) (n : Occupation Mode) :
+    removeOccupation i n j = n j := by
+  have _hle : (Finsupp.single i (1 : ℕ)) j ≤ n j := by simp [h]
+  rw [removeOccupation, singleOccupation, Finsupp.tsub_apply, Finsupp.single_eq_of_ne h, Nat.sub_zero]
 
 theorem removeOccupation_createOccupation (i : Mode) (n : Occupation Mode) :
     removeOccupation i (createOccupation i n) = n :=

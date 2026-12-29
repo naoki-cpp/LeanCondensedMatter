@@ -30,7 +30,7 @@ namespace FiniteCutoffBornDyson.Longitudinal.ZeroBroadeningWeakDisorder
 /-- The disorder-scaled fixed-cutoff zero-broadening Born-Dyson longitudinal conductivity tends to
 the finite Drude coefficient. -/
 theorem tendsto_disorder_mul_conductivity
-    (e v m probeEnergy hbar pMax : ℝ)
+    (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
@@ -70,7 +70,7 @@ theorem tendsto_disorder_mul_conductivity
 /-- The scaled Born-Dyson conductivity converges directly to the microscopic Born-RTA scaled
 benchmark evaluated at any positive reference disorder strength. -/
 theorem tendsto_disorder_mul_conductivity_born_rta
-    (e v m probeEnergy hbar pMax referenceDisorderStrength : ℝ)
+    (e v m probeEnergy hbar pMax referenceDisorderStrength : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar)
     (hdisorder : 0 < referenceDisorderStrength)
     (hmetal : |m| < probeEnergy)

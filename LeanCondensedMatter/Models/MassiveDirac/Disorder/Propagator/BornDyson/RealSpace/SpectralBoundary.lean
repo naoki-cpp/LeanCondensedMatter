@@ -27,7 +27,7 @@ private theorem quadratic_pole_shift (e t j μ w : ℂ) :
   ring
 
 private theorem eventually_pole_drift_le_sqrt
-    (v m E hbar P : ℝ) (hv : v ≠ 0) (hmetal : |m| < E)
+    (v m E hbar P : ℝ) [NeZero hbar] (hv : v ≠ 0) (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     ∀ᶠ q : ℝ × ℝ in l.curry l,
@@ -68,14 +68,14 @@ private theorem eventually_pole_drift_le_sqrt
 
 /-- The physical retarded radial moment of a test function of squared momentum, evaluated on the
 clean shell. The regular integral uses the continuous divided difference at an interior shell. -/
-def finiteCutoffRetardedRadialShellMoment (v hbar P a : ℝ) (F : ℝ → ℂ) : ℂ :=
+def finiteCutoffRetardedRadialShellMoment (v hbar P a : ℝ) [NeZero hbar] (F : ℝ → ℂ) : ℂ :=
   (momentumMeasurePrefactor hbar : ℂ) *
     (F a * (-(((2 : ℂ) * (v : ℂ) ^ 2)⁻¹) *
       Complex.mk (Real.log (v ^ 2 * P ^ 2 - a) - Real.log a) Real.pi) -
     ∫ p in (0 : ℝ)..P, (p : ℂ) * dslope F a (v ^ 2 * p ^ 2))
 
 private theorem tendsto_retarded_radial_moment
-    (v m E hbar P : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (v m E hbar P : ℝ) [NeZero hbar] (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2)
     (F : ℝ → ℂ) (hF : Continuous F) (hdF : DifferentiableAt ℝ F (E ^ 2 - m ^ 2)) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
@@ -151,7 +151,7 @@ private theorem eventually_ordered_regulators_pos :
 /-- The fixed-radius retarded scalar generator in the ordered clean limit, at a finite
 momentum cutoff. The subtracted kernel is the zeroth angular harmonic. -/
 theorem tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
-    (v m E hbar P r : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (v m E hbar P r : ℝ) [NeZero hbar] (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hh⟩)
@@ -177,7 +177,7 @@ theorem tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
 is the first cosine harmonic with the Fourier chain-rule factor `i p/ℏ`; convergence
 of the derivative is proved on its own, not inferred from pointwise convergence. -/
 theorem tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
-    (v m E hbar P r : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (v m E hbar P r : ℝ) [NeZero hbar] (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let F := fun x : ℝ =>
@@ -231,7 +231,7 @@ def finiteCutoffBornDysonRadialGreenCleanBoundary
 causal sides, with external broadening removed before disorder. Neither cutoff removal
 nor an exchange of the radial derivative with a limit is assumed. -/
 theorem tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
-    (side : SpectralSide) (v m E hbar P r : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (side : SpectralSide) (v m E hbar P r : ℝ) [NeZero hbar] (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix (_hbar_ne := ⟨hh⟩)
@@ -282,7 +282,7 @@ theorem tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
 /-- The same ordered clean boundary at any fixed polar displacement, using the actual
 two-dimensional Fourier Green function. The spin rotation is independent of both regulators. -/
 theorem tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered
-    (side : SpectralSide) (v m E hbar P r θ : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (side : SpectralSide) (v m E hbar P r θ : ℝ) [NeZero hbar] (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonRealSpaceGreenMatrix
@@ -345,7 +345,7 @@ private theorem radialShellDifference_eq (v a p₀ : ℝ) (hv : v ≠ 0) (hp₀ 
   rw [radialShellDifference, abs_of_nonneg hp, hpoly, mul_assoc, mul_div_cancel₀ _ (Complex.ofReal_ne_zero.mpr hg)]
   exact (eq_add_of_sub_eq h.symm).trans (add_comm _ _)
 
-private theorem retarded_radial_uniform_shell_data (v m E hbar P : ℝ) (hv : v ≠ 0)
+private theorem retarded_radial_uniform_shell_data (v m E hbar P : ℝ) [NeZero hbar] (hv : v ≠ 0)
     (hh : hbar ≠ 0) (hP : 0 ≤ P) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let a := E ^ 2 - m ^ 2
@@ -479,7 +479,7 @@ private theorem exists_uniform_radial_moment_of_derivative
 /-- The actual fixed-cutoff retarded Fourier moment has a uniform bounded-window
 limit when its numerator and momentum derivative are jointly continuous. -/
 private theorem exists_uniform_retarded_radial_moment
-    (v m E hbar P R : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (v m E hbar P R : ℝ) [NeZero hbar] (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2)
     (F dF : ℝ × ℝ → ℂ) (hF : Continuous F) (hdF : Continuous dF)
     (hdF' : ∀ r p, HasDerivAt (fun t => F (r, t)) (dF (r, p)) p) :
@@ -551,7 +551,7 @@ private theorem continuous_radial_test_data (hbar : ℝ) (hh : hbar ≠ 0) :
     rw [e]
     exact h
 
-private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : ℝ)
+private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
@@ -584,7 +584,7 @@ private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : �
 matrices stay bounded in the ordered clean limit. Their clean boundary is
 continuous on this interval. Neither assertion is an all-space estimate. -/
 theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
-    (v m E hbar P R : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (v m E hbar P R : ℝ) [NeZero hbar] (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     (∃ C : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ s r, r ∈ Set.Icc (-R) R →

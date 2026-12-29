@@ -110,7 +110,8 @@ theorem tendsto_weakDisorder :
     Tendsto (fun W : ℝ => ((W : ℂ) * (b W).sxx, (b W).sxy)) (nhdsWithin 0 (Set.Ioi 0))
       (nhds (unit ((p.e ^ 2 * p.hbar * p.v ^ 2 * (p.probeEnergy ^ 2 - p.m ^ 2) /
           (Real.pi * (p.probeEnergy ^ 2 + 3 * p.m ^ 2)) : ℝ) : ℂ),
-        unit (nonCrossingHallConductivity p.e p.hbar p.m p.probeEnergy : ℂ))) := by
+        unit (nonCrossingHallConductivity p.e p.hbar p.m p.probeEnergy
+          p.hbar_ne_zero (hallDenominator_ne_zero p.metallic) : ℂ))) := by
   intro b unit
   have hxx := FiniteCutoffBornDyson.Longitudinal.ZeroBroadeningWeakDisorder.tendsto_disorder_mul_conductivity
     p.e p.v p.m p.probeEnergy p.hbar p.pMax p.velocity_ne_zero p.hbar_pos p.metallic p.cutoff_shell

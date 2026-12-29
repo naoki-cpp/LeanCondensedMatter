@@ -73,7 +73,7 @@ private theorem intervalIntegrable_and_integral_radialQuadraticInverseSquare
 /-- Evaluated finite-broadening radial endpoint of one bare-source same-side spectral branch. -/
 def sameSideEndpoint
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   ((((2 * v ^ 2 : ℝ) : ℂ))⁻¹ *
       (finiteCutoffContinuumBornEffectiveEnergy
           side v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
@@ -87,7 +87,7 @@ def sameSideEndpoint
 /-- Fixed-disorder zero-broadening endpoint of one bare-source same-side spectral branch. -/
 def sameSideBoundary
     (side : SpectralSide)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   ((((2 * v ^ 2 : ℝ) : ℂ))⁻¹ *
       (finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
           side v m probeEnergy disorderStrength hbar pMax ^ 2 -
@@ -102,7 +102,7 @@ def sameSideBoundary
 canonical endpoint. -/
 theorem sameSide_integrable_and_integral_eq_endpoint
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     IntervalIntegrable
@@ -144,7 +144,7 @@ theorem sameSide_integrable_and_integral_eq_endpoint
 zero-broadening boundary along positive broadening. -/
 theorem tendsto_sameSideEndpoint
     (side : SpectralSide)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hden0 : finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
@@ -168,7 +168,7 @@ theorem tendsto_sameSideEndpoint
     (((hD pMax).inv₀ hdenMax).sub ((hD 0).inv₀ hden0))
 
 private theorem continuousAt_sameSideBoundary_zero
-    (side : SpectralSide) (v m probeEnergy hbar pMax : ℝ)
+    (side : SpectralSide) (v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     ContinuousAt
@@ -203,7 +203,7 @@ private theorem continuousAt_sameSideBoundary_zero
 /-- The zero-broadening same-side endpoint stays finite as disorder vanishes, so multiplying it by
 the disorder strength sends it to zero. -/
 theorem tendsto_disorder_mul_sameSideBoundary
-    (side : SpectralSide) (v m probeEnergy hbar pMax : ℝ)
+    (side : SpectralSide) (v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto

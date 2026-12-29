@@ -282,7 +282,7 @@ theorem finiteSiteCrossing_eq_endpoints_add_massiveDiracCrossed
     (ha : ∀ a b, matrixBlock embed proj A a b = gA (sep a b))
     (hx : ∀ a b, matrixBlock embed proj (A * X * R) a b = J 0 (sep a b))
     (hy : ∀ a b, matrixBlock embed proj (R * Y * A) a b = J 1 (sep a b))
-    (v m μ η g hbar pMax : ℝ) :
+    (v m μ η g hbar pMax : ℝ) [NeZero hbar] :
     let P := fun i => (embed i).comp (proj i)
     (∑ a, ∑ b, quarticTwoGreenSiteWord P X R Y A a b a b) =
       (∑ a, ∑ b, (fourBlockTrace P (A * X * R * Y * A) A A A a b a b +
@@ -328,7 +328,7 @@ theorem finiteSiteBastinHall_fourthOrder_eq_massiveDirac_add_blockDefects
     (hs : ∀ (s : Bool) a b, matrixBlock embed proj
       (ens.freeGreenOfRegulator μ η * (if s then X else Y) * ens.freeGreenOfRegulator μ (-η))
       a b = J s 1 (sep a b))
-    (v m g hbar pMax : ℝ) :
+    (v m g hbar pMax : ℝ) [NeZero hbar] :
     let P := fun a => (embed a).comp (proj a)
     let C := ens.scalarPairMoment u
     let R := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix .retarded v m μ η g hbar pMax

@@ -68,7 +68,7 @@ theorem regularizedBornTransitionRate_pos_iff
     0 < ensemble.regularizedBornTransitionRate hbar η hhbar.ne' b energy m n ↔
       ∃ ω, 0 < ensemble.law.weights ω ∧
         inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n)) ≠ 0 := by
-  simp only [regularizedBornTransitionRate, regularizedBornRate, Lorentzian.spectralKernel, if_neg hη.ne']
+  simp only [regularizedBornTransitionRate, regularizedBornRate, Lorentzian.spectralKernel, ite_eq_right hη.ne']
   rw [mul_pos_iff_of_pos_left (by positivity), Finset.sum_pos_iff_of_nonneg
     (fun ω _ => mul_nonneg (ensemble.law.weights_nonneg ω) (sq_nonneg _))]
   simp only [Finset.mem_univ, true_and, mul_pos_iff, not_lt_of_ge

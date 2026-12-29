@@ -53,7 +53,7 @@ This is the finite-`η` diagonal ladder resummation `(1 - A)⁻¹`, where `A` is
 source-`x` current-rung coefficient. It is the regularized repository counterpart of the factor `F`
 retained in Ado et al. Eq. (14), rather than the complete two-component dressed-current fixed point. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor
     v m probeEnergy broadening disorderStrength hbar pMax
 
@@ -187,7 +187,7 @@ supplied explicitly: use the bare vertex for a cyclic bare bubble, not a ladder 
 The finite polar cutoff, positive Fourier phase and `d²p/(2πℏ)²` measure are unchanged. -/
 noncomputable def finiteCutoffContinuumBornDysonFourierVertex
     (side : SpectralSide) (vertex : Matrix2)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (r : Fin 2 → ℝ) : Matrix2 :=
   fun i j =>
     finiteCutoffMomentumPolarInverseFourier hbar pMax
@@ -219,7 +219,7 @@ before Fourier transformation. At zero momentum the bare y-current difference is
 x-polarized, with numerator `−4mη` and the two resolvent denominators. This is a statement
 about the integrand, not a lower bound on the integrated Hall signal. -/
 theorem clean_zeroMomentum_yCurrent_orientation_defect
-    (v m E η hbar pMax : ℝ) :
+    (v m E η hbar pMax : ℝ) [NeZero hbar] :
     let G := fun s => finiteCutoffContinuumBornDysonGreenMatrix s v m 0 0 E η 0 hbar pMax
     let D := fun s => finiteCutoffContinuumBornDysonDenominator s v m 0 0 E η 0 hbar pMax
     G .retarded * sigmaY * G .advanced - G .advanced * sigmaY * G .retarded =
@@ -244,7 +244,7 @@ theorem clean_zeroMomentum_yCurrent_orientation_defect
   rw [mul_comm (D .advanced)⁻¹ (D .retarded)⁻¹, ← smul_sub, hN, smul_smul]
 
 private theorem fourierVertex_reflectedGreen
-    (side : SpectralSide) (v m E η W hbar pMax p θ : ℝ) :
+    (side : SpectralSide) (v m E η W hbar pMax p θ : ℝ) [NeZero hbar] :
     let G := fun φ : ℝ => finiteCutoffContinuumBornDysonGreenMatrix side v m
       (p * Real.cos φ) (p * Real.sin φ) E η W hbar pMax
     G (2 * Real.pi - θ) = (G θ).transpose := by
@@ -305,7 +305,7 @@ resummation above. The transverse component of the full local dressed vertex is 
 matching the leading crossed-sector reduction used in Ado et al. Eq. (14). -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock
     (source : Fin 2)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (r : Fin 2 → ℝ) : Matrix2 :=
   finiteCutoffContinuumBornDysonFourierVertex .advanced
     (finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
@@ -852,7 +852,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
 kernel. The remaining real-space integral and conductivity normalization stay downstream. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
     (diagram : GaussianCrossedDiagram)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (r : Fin 2 → ℝ) : ℂ :=
   gaussianCrossedTraceKernel diagram
     (finiteCutoffContinuumBornDysonRealSpaceGreenMatrix

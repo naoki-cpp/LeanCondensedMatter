@@ -37,7 +37,7 @@ noncomputable section
 The angular integral and radial Jacobian implement (A4); the inverse is physical
 where the Dyson shift is nonsingular. -/
 def localGreenMatrix (H : HamiltonianParameters) (z : ℂ) (selfEnergy : PauliMatrix)
-    (hbar cutoff : ℝ) : PauliMatrix := fun i j =>
+    (hbar cutoff : ℝ) [NeZero hbar] : PauliMatrix := fun i j =>
   (momentumMeasurePrefactor hbar : ℂ) *
     ∫ p in (0 : ℝ)..cutoff, (p : ℂ) *
       ∫ θ in (0 : ℝ)..(2 * Real.pi),
@@ -56,7 +56,7 @@ theorem star_dysonGreenMatrix (H : HamiltonianParameters) (z : ℂ) (S : PauliMa
 
 /-- Taking the adjoint preserves the cutoff and the real momentum measure. -/
 theorem star_localGreenMatrix (H : HamiltonianParameters) (z : ℂ) (S : PauliMatrix)
-    (hbar cutoff : ℝ) :
+    (hbar cutoff : ℝ) [NeZero hbar] :
     star (localGreenMatrix H z S hbar cutoff) =
       localGreenMatrix H (star z) (star S) hbar cutoff := by
   funext i j
@@ -134,7 +134,7 @@ private theorem angular_dyson (H : HamiltonianParameters)
 The radial Dyson denominator and the impurity determinant must both be nonzero.
 The full scalar equation retains the mean potential n u I. -/
 def IsAxialTMatrixSolution (H : HamiltonianParameters)
-    (n u hbar cutoff : ℝ) (z s₀ sz : ℂ) : Prop :=
+    (n u hbar cutoff : ℝ) [NeZero hbar] (z s₀ sz : ℂ) : Prop :=
   let a (p : ℝ) := z - ((p ^ 2 / (2 * H.effectiveMass) : ℝ) : ℂ) - s₀
   let b := (H.exchangeSplitting : ℂ) + sz
   let d (p : ℝ) := a p ^ 2 - ((H.rashbaVelocity * p : ℝ) : ℂ) ^ 2 - b ^ 2
@@ -151,7 +151,7 @@ def IsAxialTMatrixSolution (H : HamiltonianParameters)
 throughout the disk and a self-consistent T-matrix with invertible impurity shift.
 Both use the same self-energy, with b = −Δ₀ + sz on the Onoda slice. -/
 theorem selfConsistentTMatrix_iff (H : HamiltonianParameters)
-    (n u hbar cutoff : ℝ) (z s₀ sz : ℂ) :
+    (n u hbar cutoff : ℝ) [NeZero hbar] (z s₀ sz : ℂ) :
     let S := s₀ • (1 : PauliMatrix) + sz • pauliZ
     let G := localGreenMatrix H z S hbar cutoff
     ((∀ p ∈ Set.uIcc 0 cutoff, ∀ θ : ℝ,
@@ -241,7 +241,7 @@ with the same parameters. For positive broadening and a retarded input this
 constructs the advanced solution in Eqs. (5), (12)–(13) of arXiv:cond-mat/0605580.
 No uniqueness of independently chosen solutions is assumed. -/
 theorem IsAxialTMatrixSolution.opposite {H : HamiltonianParameters}
-    {n u hbar cutoff energy broadening : ℝ} {side : SpectralSide} {s₀ sz : ℂ}
+    {n u hbar cutoff energy broadening : ℝ} [NeZero hbar] {side : SpectralSide} {s₀ sz : ℂ}
     (sol : IsAxialTMatrixSolution H n u hbar cutoff
       (spectralParameter side energy broadening) s₀ sz) :
     IsAxialTMatrixSolution H n u hbar cutoff

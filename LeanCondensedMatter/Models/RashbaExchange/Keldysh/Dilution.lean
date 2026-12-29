@@ -105,9 +105,9 @@ variable (D : FieldResponse)
 
 /-- Density times the longitudinal (r = 0) or antisymmetric Hall (r = 1)
 projection in units of e²/h. -/
-def sheet (r : Fin 2) : (Fin 2 → Fin 2 → ℂ) →ₗ[ℂ] ℂ where
+def sheet (hq : D.charge ≠ 0) (r : Fin 2) : (Fin 2 → Fin 2 → ℂ) →ₗ[ℂ] ℂ where
   toFun f :=
-    let p := (⟨f⟩ : ConductivityTensor (Fin 2)).dimensionlessPair D.charge D.hbar
+    let p := (⟨f⟩ : ConductivityTensor (Fin 2)).dimensionlessPair D.charge D.hbar hq
     (D.density : ℂ) * (if r = 0 then p.sxx else p.sxy)
   map_add' := by
     intro f g
@@ -122,12 +122,12 @@ def sheet (r : Fin 2) : (Fin 2 → Fin 2 → ℂ) →ₗ[ℂ] ℂ where
 
 /-- Project the independent trace integrals before ladder resummation.
 The lower channel and the transverse current vertex are reconstructed by symmetry. -/
-def moments (a μ : ℝ) (b : Fin 2 → ℂ) (k : ℂ) : Moments where
+def moments (hq : D.charge ≠ 0) (a μ : ℝ) (b : Fin 2 → ℂ) (k : ℂ) : Moments where
   w := D.weight μ
   k := k
-  upper := D.sheet 0 (fun i j => b j * D.responseIntegral i (D.pair μ raising))
-  bare r := D.sheet r (fun i j => D.responseIntegral i (D.surface j μ 0))
-  sea r := D.sheet r (fun i j => sigmaII D.response i j a μ D.hbar D.cutoff)
+  upper := D.sheet hq 0 (fun i j => b j * D.responseIntegral i (D.pair μ raising))
+  bare r := D.sheet hq r (fun i j => D.responseIntegral i (D.surface j μ 0))
+  sea r := D.sheet hq r (fun i j => sigmaII D.response i j a μ D.hbar D.cutoff)
 
 /-- At finite width the upper Hall contraction is −i times its longitudinal
 counterpart. The lower contraction is its complex conjugate in each coordinate.
@@ -137,11 +137,11 @@ theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) (hq : D.charge ≠ 0)
     (h : ∀ j, D.CircularMoments j μ (b j) (c j) k l) :
     let F := fun i j => b j * D.responseIntegral i (D.pair μ raising)
     let G := fun i j => c j * D.responseIntegral i (D.pair μ lowering)
-    D.sheet 1 F = -I * D.sheet 0 F ∧ ∀ r, D.sheet r G = star (D.sheet r F) := by
+    D.sheet hq 1 F = -I * D.sheet hq 0 F ∧ ∀ r, D.sheet hq r G = star (D.sheet hq r F) := by
   intro F G
   have hq₂ : D.charge ^ 2 ≠ 0 := pow_ne_zero _ hq
   have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
-  let L := dimensionlessSheetConductivity D.charge D.hbar
+  let L := dimensionlessSheetConductivity D.charge D.hbar hq
   constructor
   · have hh : (F 0 1 - F 1 0) / 2 = -I * F 0 0 := by
       apply (div_eq_iff h₂).mpr
@@ -184,8 +184,8 @@ theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) (hq : D.ch
     (hu : ∀ j, D.surfaceSelfEnergy j μ = vertex (D.weight μ) (b j) (c j) k l)
     (hf : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0)))
     (hg : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising))) :
-    D.sheet r (fun i j => sigmaI D.response i j μ D.hbar D.cutoff +
-      sigmaII D.response i j a μ D.hbar D.cutoff) = (D.moments a μ b k).total r := by
+    D.sheet hq r (fun i j => sigmaI D.response i j μ D.hbar D.cutoff +
+      sigmaII D.response i j a μ D.hbar D.cutoff) = (D.moments hq a μ b k).total r := by
   let w := D.weight μ
   have hd : star (1 - w * k) = 1 - star w * l := by
     rw [star_sub, star_one, star_mul, mul_comm (star k), ← ((h 0).adjoint sol).2]
@@ -211,15 +211,15 @@ theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) (hq : D.ch
   have hs : star (dressed w 1 k) = dressed (star w) 1 l := by
     apply mul_right_cancel₀ hl
     rw [dressed_mul 1 hl, ← hd, mul_comm, ← star_mul, dressed_mul 1 hk, mul_one, mul_one]
-  have hu' : dressed w 1 k * D.sheet r F =
-      if r = 0 then dressed w (D.sheet 0 F) k else -I * dressed w (D.sheet 0 F) k := by
-    rw [dressed_scale (D.sheet 0 F) hk]
+  have hu' : dressed w 1 k * D.sheet hq r F =
+      if r = 0 then dressed w (D.sheet hq 0 F) k else -I * dressed w (D.sheet hq 0 F) k := by
+    rw [dressed_scale (D.sheet hq 0 F) hk]
     fin_cases r
     · rfl
-    · change dressed w 1 k * D.sheet 1 F = -I * (dressed w 1 k * D.sheet 0 F)
-      rw [show D.sheet 1 F = -I * D.sheet 0 F from hF, mul_left_comm]
-  have hv : dressed (star w) 1 l * D.sheet r G = star (dressed w 1 k * D.sheet r F) := by
-    rw [star_mul, hs, mul_comm, show D.sheet r G = star (D.sheet r F) from hG r]
+    · change dressed w 1 k * D.sheet hq 1 F = -I * (dressed w 1 k * D.sheet hq 0 F)
+      rw [show D.sheet hq 1 F = -I * D.sheet hq 0 F from hF, mul_left_comm]
+  have hv : dressed (star w) 1 l * D.sheet hq r G = star (dressed w 1 k * D.sheet hq r F) := by
+    rw [star_mul, hs, mul_comm, show D.sheet hq r G = star (D.sheet hq r F) from hG r]
   rw [he, map_add, map_add, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, hv, hu']
   rfl
 

@@ -50,7 +50,7 @@ physical-momentum measure `d²p/(2πℏ)²`.
 
 The strict metallic regime ensures both a positive Fermi radius and a nonzero radial slope. -/
 def upperBandFermiSurfaceDensityOfStates
-    (hbar v m fermiEnergy : ℝ) (hv : v ≠ 0) (hmF : |m| < fermiEnergy) : ℝ :=
+    (hbar v m fermiEnergy : ℝ) [NeZero hbar] (hv : v ≠ 0) (hmF : |m| < fermiEnergy) : ℝ :=
   radialDensityOfStates 2 (Real.pi * momentumMeasurePrefactor hbar) (metallicFermiRadius v m fermiEnergy hv)
     (radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy hv)) (by norm_num)
     (radialEnergyDerivative_pos m hv (metallicFermiRadius_pos v m fermiEnergy hv hmF)).ne'
@@ -61,7 +61,7 @@ upper-band DOS
 `D_F = ε_F / (2π ℏ² v²)`.
 -/
 theorem upperBandFermiSurfaceDensityOfStates_eq
-    (hbar v m fermiEnergy : ℝ) (hhbar : hbar ≠ 0) (hv : v ≠ 0)
+    (hbar v m fermiEnergy : ℝ) [NeZero hbar] (hhbar : hbar ≠ 0) (hv : v ≠ 0)
     (hmF : |m| < fermiEnergy) :
     upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy hv hmF =
       fermiEnergy / (2 * Real.pi * hbar ^ 2 * v ^ 2) := by
@@ -87,7 +87,7 @@ the isotropic Fermi circle, which is why it multiplies the angularly averaged `v
 This definition does not claim that `τ_tr` follows from the clean Hamiltonian or from a self-energy
 broadening. -/
 def zeroTemperatureRelaxationTimeLongitudinalConductivity
-    (e hbar v m fermiEnergy : ℝ)
+    (e hbar v m fermiEnergy : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (hmF : |m| < fermiEnergy) (transportLifetime : PositiveTransportLifetime) : ℝ :=
   fermiSurfaceRelaxationTimeConductivity e
     (upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy hv hmF)
@@ -98,7 +98,7 @@ def zeroTemperatureRelaxationTimeLongitudinalConductivity
 `σxx^RTA = e² τ_tr (ε_F² - m²) / (4π ℏ² ε_F)`.
 -/
 theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_eq
-    (e hbar v m fermiEnergy : ℝ)
+    (e hbar v m fermiEnergy : ℝ) [NeZero hbar]
     (transportLifetime : PositiveTransportLifetime)
     (hhbar : hbar ≠ 0) (hv : v ≠ 0)
     (hmF : |m| < fermiEnergy) :
@@ -116,7 +116,7 @@ theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_eq
 /-- With nonzero charge and nonzero `ℏ`, the finite zero-temperature RTA longitudinal conductivity
 is positive in the strict metallic regime. -/
 theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_pos
-    (e hbar v m fermiEnergy : ℝ)
+    (e hbar v m fermiEnergy : ℝ) [NeZero hbar]
     (transportLifetime : PositiveTransportLifetime)
     (he : e ≠ 0) (hhbar : hbar ≠ 0) (hv : v ≠ 0)
     (hmF : |m| < fermiEnergy) :

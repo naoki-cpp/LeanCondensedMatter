@@ -38,7 +38,7 @@ stationary first-harmonic solution, and its current is the existing Born-RTA
 conductivity times the electric field. The shell reduction and linearized
 driving equation are the kinetic model; no exact Kubo limit is claimed. -/
 theorem stationaryBornFermiCircle_current_eq
-    (e field hbar v m fermiEnergy disorderStrength : ℝ)
+    (e field hbar v m fermiEnergy disorderStrength : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar) (hdisorder : 0 < disorderStrength)
     (hmF : |m| < fermiEnergy) :
     let τ := continuumBornUpperBandPositiveTransportLifetime
@@ -85,7 +85,7 @@ lifetime has the explicit `1/W` form
 The positivity assumptions are exactly those used to package the microscopic lifetime as a
 `PositiveTransportLifetime`; no finite clean-disorder limit is asserted. -/
 theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq
-    (e hbar v m fermiEnergy disorderStrength : ℝ)
+    (e hbar v m fermiEnergy disorderStrength : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar) (hdisorder : 0 < disorderStrength)
     (hmF : |m| < fermiEnergy) :
     zeroTemperatureRelaxationTimeLongitudinalConductivity
@@ -109,7 +109,7 @@ theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifet
 the Drude `1/W` scaling and exposes the finite coefficient that a controlled weak-disorder Středa
 calculation should reproduce. -/
 theorem disorderStrength_mul_zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq
-    (e hbar v m fermiEnergy disorderStrength : ℝ)
+    (e hbar v m fermiEnergy disorderStrength : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar) (hdisorder : 0 < disorderStrength)
     (hmF : |m| < fermiEnergy) :
     disorderStrength *

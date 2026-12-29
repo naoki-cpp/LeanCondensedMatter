@@ -27,7 +27,7 @@ open QuantumTheory.Transport
 for either causal side, even with scalar Born self-energy. -/
 @[simp] theorem finiteCutoffContinuumBornDysonPauliCoefficient_z_zero_mass
     (side : SpectralSide)
-    (v px py probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (v px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonPauliCoefficient .z
       side v 0 px py probeEnergy broadening disorderStrength hbar pMax = 0 := by
   simp [finiteCutoffContinuumBornDysonPauliCoefficient,

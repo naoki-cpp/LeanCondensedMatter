@@ -45,7 +45,7 @@ noncomputable def finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
 /-- A continuous radial weight can be integrated against the R/A resolvent difference
 by subtracting its two causal moments. This covers all finite-cutoff angular harmonics. -/
 theorem finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) (weight : ℝ → ℂ) (hweight : Continuous weight) :
     (∫ p in (0 : ℝ)..pMax, weight p *
@@ -137,7 +137,7 @@ radius avoids an artificial r ≠ 0 hypothesis; no asymptotic radial or
 momentum integral is differentiated. -/
 theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
     (hhbar : hbar ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     (hbar : ℂ) ^ 2 *
@@ -245,7 +245,7 @@ it does not use a Hankel function, infinite cutoff, or a contact-term
 assumption. -/
 theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_eq_deriv_generator
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
     (hhbar : hbar ≠ 0)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
@@ -299,7 +299,7 @@ This is the exact matrix-level bridge needed before identifying the
 scalar kernel with a branch-dependent Hankel/Y-Bessel boundary value. -/
 theorem finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
     (hhbar : hbar ≠ 0)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :

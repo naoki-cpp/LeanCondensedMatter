@@ -30,7 +30,7 @@ open QuantumTheory.Transport
 /-- Zero-broadening boundary of output/input entry `(i,j)` of the RA angular numerator matrix. -/
 def finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
     (i j : Fin 2)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   Matrix.planarRotationBlock (InternalSpace.pauliSandwichInPlaneCoefficients
     (finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
       .retarded v m probeEnergy disorderStrength hbar pMax)
@@ -44,7 +44,7 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadening
 /-- The zero-broadening transverse yx angular numerator is exactly linear in the disorder
 strength. This is a fixed-disorder boundary identity, not a weak-disorder limit. -/
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary_yx_eq_disorder_mul
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) (hvelocity : v ≠ 0) :
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] (hvelocity : v ≠ 0) :
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
         1 0 v m probeEnergy disorderStrength hbar pMax =
       (disorderStrength : ℂ) *
@@ -86,7 +86,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroade
 /-- Every RA angular numerator entry converges at fixed disorder strength. -/
 theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator_broadening_zero
     (i j : Fin 2)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
@@ -124,7 +124,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator_b
 /-- Fixed-`p` zero-broadening boundary of normalized output/input current-rung entry `(i,j)`. -/
 def finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary
     (i j : Fin 2)
-    (v m p probeEnergy disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ) * (p : ℂ) *
     ((((2 * Real.pi : ℝ) : ℂ)) *
       (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
@@ -136,7 +136,7 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZero
 boundary. -/
 theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand_broadening_zero
     (i j : Fin 2)
-    (v m p probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hden : finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary

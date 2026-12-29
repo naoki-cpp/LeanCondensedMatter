@@ -69,7 +69,7 @@ theorem spectralKernel_sub_eq_iff
     nlinarith [sq_pos_of_ne_zero hΓ, sq_nonneg (ε - a)]
   have hdb : Γ ^ 2 + (ε - b) ^ 2 ≠ 0 := by
     nlinarith [sq_pos_of_ne_zero hΓ, sq_nonneg (ε - b)]
-  simp only [spectralKernel, if_neg hΓ]
+  simp only [spectralKernel, ite_eq_right hΓ]
   rw [div_eq_div_iff hda hdb, mul_right_inj' hΓ]
   rw [← sub_eq_zero, show Γ ^ 2 + (ε - b) ^ 2 - (Γ ^ 2 + (ε - a) ^ 2) =
     (a - b) * (2 * ε - (a + b)) by ring, mul_eq_zero, sub_eq_zero, sub_eq_zero]
@@ -98,7 +98,7 @@ theorem continuous_spectralKernel_fixed_broadening
   have hden : ∀ offset : ℝ, broadening ^ 2 + offset ^ 2 ≠ 0 := by
     intro offset
     nlinarith [sq_pos_of_ne_zero hbroadening]
-  simp only [spectralKernel, if_neg hbroadening]
+  simp only [spectralKernel, ite_eq_right hbroadening]
   exact continuous_const.div
     ((continuous_const.pow 2).add (continuous_id.pow 2)) hden
 

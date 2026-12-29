@@ -36,7 +36,7 @@ open ContinuousLinearMap
 
 /-- Physical momentum measure times the magnitude of the imaginary radial limit. -/
 theorem continuumBornDampingScale_eq_selfEnergyPrefactor
-    (v disorderStrength hbar : ℝ) (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
+    (v disorderStrength hbar : ℝ) [NeZero hbar] (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
     continuumBornDampingScale v disorderStrength hbar =
       (disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
         (((2 : ℝ) * v ^ 2)⁻¹ * Real.pi) := by
@@ -49,7 +49,7 @@ theorem continuumBornDampingScale_eq_selfEnergyPrefactor
 surviving Pauli channel. -/
 theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_im_broadening_zero
     (channel : BornSelfEnergyChannel) (side : SpectralSide)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
@@ -72,7 +72,7 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_im_broadening_zer
 /-- Retarded continuum Born self-energy projected onto the upper-band Fermi-surface state through
 its gauge-independent rank-one projector. -/
 noncomputable def finiteCutoffContinuumBornRetardedUpperBandFermiProjection
-    (v m fermiEnergy broadening disorderStrength hbar pMax : ℝ) (hvelocity : v ≠ 0) : ℂ :=
+    (v m fermiEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] (hvelocity : v ≠ 0) : ℂ :=
   finiteDimensionalOperatorTrace
     (bandProjectorOperator .upper v m (metallicFermiRadius v m fermiEnergy hvelocity) 0 *
       finiteCutoffContinuumBornSelfEnergy .retarded
@@ -81,7 +81,7 @@ noncomputable def finiteCutoffContinuumBornRetardedUpperBandFermiProjection
 /-- At nonzero broadening, the actual upper-band projector trace of the retarded Born self-energy
 reduces to the scalar Pauli coefficient plus `m / ε_F` times the `σ_z` coefficient. -/
 theorem finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq
-    (v m fermiEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m fermiEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hmF : |m| ≤ fermiEnergy) (hF : fermiEnergy ≠ 0)
     (hbroadening : broadening ≠ 0) :
     finiteCutoffContinuumBornRetardedUpperBandFermiProjection
@@ -153,7 +153,7 @@ theorem continuumBornUpperBandDampingEnergy_pos
 self-energy has the metallic zero-broadening imaginary limit before simplifying the continuum
 measure prefactor. -/
 theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_broadening_zero
-    (v m fermiEnergy disorderStrength hbar pMax : ℝ)
+    (v m fermiEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hmF : |m| < fermiEnergy)
     (hcutoff : fermiEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
@@ -183,7 +183,7 @@ theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_bro
 /-- With the physical momentum measure simplified, the projected retarded self-energy approaches
 minus the positive Born damping energy. -/
 theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_dampingEnergy
-    (v m fermiEnergy disorderStrength hbar pMax : ℝ)
+    (v m fermiEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) (hmF : |m| < fermiEnergy)
     (hcutoff : fermiEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto

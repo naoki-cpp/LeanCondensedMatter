@@ -29,7 +29,7 @@ open QuantumTheory.Transport
 /-- Pointwise Středa trace with an RA-dressed source and bare same-side currents. -/
 def surfaceTrace
     (measured source : Fin 2)
-    (e v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (e v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   let G (s : SpectralSide) := finiteCutoffContinuumBornDysonGreenOperator
     s v m px py probeEnergy broadening disorderStrength hbar pMax
   let X := currentOperator measured e v
@@ -41,7 +41,7 @@ def surfaceTrace
 /-- At positive broadening the zero-disorder trace is the clean Středa surface primitive. -/
 theorem surfaceTrace_zero_disorder
     (measured source : Fin 2)
-    (e v m px py probeEnergy broadening hbar pMax : ℝ)
+    (e v m px py probeEnergy broadening hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : 0 < broadening) :
     surfaceTrace
         measured source e v m px py probeEnergy broadening 0 hbar pMax =

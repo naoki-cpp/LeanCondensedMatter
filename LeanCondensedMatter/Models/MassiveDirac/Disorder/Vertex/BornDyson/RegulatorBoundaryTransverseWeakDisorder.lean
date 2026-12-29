@@ -30,7 +30,7 @@ open Filter MeasureTheory QuantumTheory.Transport
 open scoped Interval
 
 private theorem currentRungBoundary_yx_mul_xxNumerator_eq_xx_mul_yxNumerator
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) :
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
         v m probeEnergy disorderStrength hbar pMax 1 *
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
@@ -46,7 +46,7 @@ private theorem currentRungBoundary_yx_mul_xxNumerator_eq_xx_mul_yxNumerator
 /-- At fixed cutoff beyond the metallic shell, the transverse zero-broadening current-rung
 coefficient divided by `W` has a finite one-sided weak-disorder limit. -/
 theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
-    (v m probeEnergy hbar pMax : ℝ)
+    (v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :

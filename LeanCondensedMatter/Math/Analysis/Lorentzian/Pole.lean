@@ -65,6 +65,7 @@ theorem tendsto_integral_spectralKernel_mul_rclike
     intro x _ hx
     rw [Real.dist_eq, sub_zero] at hx
     have hxsq : δ ^ 2 ≤ x ^ 2 := by simpa only [sq_abs] using (sq_le_sq₀ hδ.le (abs_nonneg x)).2 hx
+    rw [spectralKernel, ite_eq_right hη.1.ne']
     apply (div_le_iff₀ (add_pos_of_pos_of_nonneg (sq_pos_of_pos hη.1) (sq_nonneg x))).2
     exact hη.2.le.trans (mul_le_mul_of_nonneg_left
       (hxsq.trans (le_add_of_nonneg_left (sq_nonneg η))) hε.le)

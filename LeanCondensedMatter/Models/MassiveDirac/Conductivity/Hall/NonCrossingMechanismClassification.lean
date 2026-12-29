@@ -54,7 +54,7 @@ open Filter QuantumTheory.Transport
 terms. Component `0` remains the `r_y Γ_x` contribution and component `1` remains the
 `r_x Γ_y` contribution. -/
 theorem FiniteCutoffBornDyson.tendsto_hallConductivityTerms
-    (e v m probeEnergy hbar pMax : ℝ)
+    (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
@@ -114,11 +114,11 @@ theorem orderedXYRungSolvedProvenanceConductivityLimit_eq_intrinsic_sideJumpType
     (![(((-e ^ 2 * probeEnergy * m /
           (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ)), (((-e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
           (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ))] : Fin 2 → ℂ) =
-      (![(((intrinsicHallConductivity e hbar m probeEnergy +
+      (![(((intrinsicHallConductivity e hbar m probeEnergy hhbar +
           (3 / 4 : ℝ) * sideJumpType : ℝ) : ℂ)), ((((1 / 4 : ℝ) * sideJumpType + nonCrossingSkewType : ℝ) : ℂ))] : Fin 2 → ℂ) := by
   dsimp
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by positivity
-  rw [intrinsicHallConductivity_eq_massiveDirac]
+  rw [intrinsicHallConductivity_eq_massiveDirac _ _ _ _ hhbar hprobe]
   unfold planckConstantFromReduced
   refine congrArg₂ (fun x y : ℂ => (![x, y] : Fin 2 → ℂ)) ?_ ?_ <;>
     norm_cast <;> field_simp [hhbar, hprobe, hden, Real.pi_ne_zero] <;> ring

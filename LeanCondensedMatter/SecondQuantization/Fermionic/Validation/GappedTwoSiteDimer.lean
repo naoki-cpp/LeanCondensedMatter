@@ -145,14 +145,26 @@ theorem twoSiteGappedBenchmarkTable_current_one_zero_from_operator :
   norm_num [starRingEnd_apply]
   ring
 
+private theorem groundState_inner_self :
+    inner ℂ twoSiteGappedBenchmarkGroundState twoSiteGappedBenchmarkGroundState = 5 := by
+  simp only [twoSiteGappedBenchmarkGroundState, inner_sub_left, inner_sub_right,
+    inner_smul_left, inner_smul_right, inner_twoSiteDimerSiteState]
+  norm_num [starRingEnd_apply]
+
+private theorem groundState_inner_ne_zero :
+    inner ℂ twoSiteGappedBenchmarkGroundState twoSiteGappedBenchmarkGroundState ≠ 0 := by
+  rw [groundState_inner_self]
+  norm_num
+
 /-- The scalar-table contact is the normalized expectation derived from the concrete Peierls contact. -/
 theorem twoSiteGappedBenchmarkTable_contact_from_operator :
     inner ℂ twoSiteGappedBenchmarkGroundState
         (twoSiteDimerContact 1 twoSiteGappedBenchmarkGroundState) /
       inner ℂ twoSiteGappedBenchmarkGroundState twoSiteGappedBenchmarkGroundState =
         twoSiteGappedBenchmarkConductivityTable.contact := by
+  have _hd := groundState_inner_ne_zero
   change _ = (-4 : ℂ) / 5
-  rw [twoSiteDimerContact_one_eq_hamiltonian, twoSiteGappedBenchmarkGroundState,
+  rw [groundState_inner_self, twoSiteDimerContact_one_eq_hamiltonian, twoSiteGappedBenchmarkGroundState,
     map_sub, map_smul, twoSiteDimerHamiltonian_one_apply_site_zero,
     twoSiteDimerHamiltonian_one_apply_site_one]
   simp only [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,

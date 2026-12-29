@@ -41,7 +41,7 @@ The physical factor `momentumMeasurePrefactor hbar` occurs exactly once.
 The split between zeroth and first harmonics is an auxiliary analytic device. -/
 noncomputable def finiteCutoffContinuumBornDysonRadialFrozenUVValue
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ) (hhbar : hbar ≠ 0)
+    (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ) [NeZero hbar] (hhbar : hbar ≠ 0)
     (hv : v ≠ 0) (hradius : radius ≠ 0) : ℂ :=
   let energy := finiteCutoffContinuumBornEffectiveEnergy
     side v m probeEnergy broadening disorderStrength hbar pRef
@@ -56,7 +56,7 @@ including its momentum measure. No `η -> 0`, `W -> 0`, self-energy
 UV limit, or simultaneous cutoff limit is taken. -/
 theorem finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hradius : radius ≠ 0)
     (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpRef : 0 ≤ pRef) :
@@ -108,7 +108,7 @@ The conclusion is for nonzero real-space Fourier scale `radius / hbar`
 and nonzero external broadening. It makes no claim for finite disorder. -/
 theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_zero_disorder_tendsto_atTop
     (side : SpectralSide)
-    (v m probeEnergy broadening hbar radius : ℝ)
+    (v m probeEnergy broadening hbar radius : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hradius : radius ≠ 0)
     (hbroadening : broadening ≠ 0) :
     ∃ value : ℂ, Filter.Tendsto
@@ -142,7 +142,7 @@ The in-plane derivative coefficient is not included: differentiating
 an infinite-cutoff limit requires separate uniform estimates. -/
 theorem finiteCutoffContinuumBornDysonRadialGreenScalarZ_zero_disorder_tendsto_atTop
     (side : SpectralSide)
-    (v m probeEnergy broadening hbar radius : ℝ)
+    (v m probeEnergy broadening hbar radius : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hradius : radius ≠ 0)
     (hbroadening : broadening ≠ 0) :
     ∃ value : ℂ,
@@ -176,7 +176,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenScalarZ_zero_disorder_tendsto_a
 /-- The same frozen-cutoff limit in the order-zero Fourier–Bessel basis. -/
 theorem finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hradius : radius ≠ 0)
     (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpRef : 0 ≤ pRef) :

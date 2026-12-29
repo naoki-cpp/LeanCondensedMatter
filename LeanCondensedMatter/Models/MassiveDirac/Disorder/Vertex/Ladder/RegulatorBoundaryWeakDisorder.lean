@@ -56,7 +56,7 @@ private theorem weakDisorderTargetLadderDeterminant_ne_zero
 /-- The canonical zero-broadening ladder determinant is nonzero for all sufficiently small positive
 disorder strengths. -/
 theorem eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero
-    (v m probeEnergy hbar pMax : ℝ)
+    (v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
@@ -76,7 +76,7 @@ converges to the longitudinal dressed-current factor
 weak-disorder realization of the diagonal factor `F` in Ado et al., EPL 111, 37004 (2015), Eq. (11).
 -/
 theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_disorder_zero
-    (v m probeEnergy hbar pMax : ℝ)
+    (v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
@@ -126,7 +126,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
 /-- The longitudinal action of the canonical zero-broadening solved ladder has the explicit
 weak-disorder coefficient needed by the downstream scaled Středa conductivity limit. -/
 theorem tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroadeningBoundary_disorder_zero
-    (v m probeEnergy hbar pMax : ℝ)
+    (v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
@@ -168,7 +168,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroade
   simp only [Pi.add_apply, Matrix.cons_val_zero] at hfixed
   apply sub_eq_iff_eq_add.mpr
   simpa only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
-    inPlaneLadderSolvedVector, if_pos hdet, add_comm] using hfixed
+    inPlaneLadderSolvedVector, ite_eq_left hdet, add_comm] using hfixed
 
 /-- The transverse component of the zero-broadening dressed-current vector carries the same first
 nonvanishing weak-disorder coefficient as the transverse ladder action. In the repository
@@ -176,7 +176,7 @@ nonvanishing weak-disorder coefficient as the transverse ladder action. In the r
 structure compared with Ado et al., EPL 111, 37004 (2015), Eq. (11). The retarded/advanced-order
 sign and disorder-normalization conversion to Ado's `F² B` convention remain downstream. -/
 theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero
-    (v m probeEnergy hbar pMax : ℝ)
+    (v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
@@ -243,7 +243,7 @@ the longitudinal feedback is quadratic in disorder and its transverse companion 
 linear. The constants come from the integrated rung, not from the target vertex.
 The curried filter removes the external width first at fixed positive disorder. -/
 theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
-    (v m E ℏ P : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
+    (v m E ℏ P : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let S (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonLadderSolvedVector v m E q.2 q.1 ℏ P
@@ -343,7 +343,7 @@ an operator-norm error of order `W`. After division by `W` only the perpendicula
 current survives (with opposite signs for the two source columns). This concerns the
 source vertex before insertion between Green functions, not the full Hall integral. -/
 theorem tendsto_bornDysonDressedSource_sub_longitudinal_div_disorder
-    (s : Fin 2) (e v m E ℏ P : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
+    (s : Fin 2) (e v m E ℏ P : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let Γ (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator

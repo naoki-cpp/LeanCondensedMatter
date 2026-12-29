@@ -210,7 +210,7 @@ theorem norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_l
 
 /-- At the target pole the regular factor is the inverse-gap-squared antisymmetric current block. -/
 theorem interbandPoleRegularFactor_zero
-    (gap : ℝ) (forward reverse : ℂ) :
+    (gap : ℝ) (forward reverse : ℂ) (_hg : gap ≠ 0) :
     interbandPoleRegularFactor gap forward reverse (0, 0) =
       (forward - reverse) / ((gap ^ 2 : ℝ) : ℂ) := by
   unfold interbandPoleRegularFactor spectralParameter spectralParameterOfRegulator
@@ -219,13 +219,13 @@ theorem interbandPoleRegularFactor_zero
 /-- Real part of the ordered pole coefficient for a real target weight, from the Bastin
 ordering in [Bonbien–Manchon, Eq. (5)](https://arxiv.org/pdf/2005.04678#page=2).
 This algebraic evaluation does not assert a coalescing-pole limit. -/
-theorem interbandPoleLimit_re (gap : ℝ) (forward reverse : ℂ) (occupation : ℝ) :
+theorem interbandPoleLimit_re (gap : ℝ) (forward reverse : ℂ) (occupation : ℝ) (hg : gap ≠ 0) :
     (((-2 * Complex.I) * (Real.pi • ((occupation : ℂ) *
       interbandPoleRegularFactor gap forward reverse (0, 0)))).re) =
       2 * Real.pi * ((forward - reverse).im / gap ^ 2) * occupation := by
   have him : (interbandPoleRegularFactor gap forward reverse (0, 0)).im =
       (forward - reverse).im / gap ^ 2 := by
-    rw [interbandPoleRegularFactor_zero, Complex.div_ofReal_im]
+    rw [interbandPoleRegularFactor_zero _ _ _ hg, Complex.div_ofReal_im]
   simp [Complex.mul_re, Complex.mul_im, him]
   ring
 
@@ -317,7 +317,8 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentere
     refine hoccupation.comp (continuous_const.add continuous_id).continuousOn ?_
     intro offset hoffset
     exact ⟨by linarith [hoffset.1], by linarith [hoffset.2]⟩
-  simpa only [Function.comp_def, weight, add_zero, interbandPoleLimit_re] using
+  have hg : target - source ≠ 0 := abs_pos.mp (hradiusPos.trans hradius)
+  simpa only [Function.comp_def, weight, add_zero, interbandPoleLimit_re _ _ _ _ hg] using
     Complex.continuous_re.continuousAt.tendsto.comp
       (tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered
         source target radius forward reverse weight hradiusPos hradius hweight)

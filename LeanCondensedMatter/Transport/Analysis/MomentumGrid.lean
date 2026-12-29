@@ -45,7 +45,7 @@ theorem tendsto_cutoffMomentumGrid_inverseFourier
 
 /-- For an `N × N` position lattice with spacing `a`, the momentum cell has
 physical weight `1/(Na)²`, not the unitary site's `1/N²`. -/
-theorem momentumMeasurePrefactor_mul_mesh_sq (hbar a : ℝ) (N : ℕ)
+theorem momentumMeasurePrefactor_mul_mesh_sq (hbar a : ℝ) [NeZero hbar] (N : ℕ)
     (hh : hbar ≠ 0) (ha : a ≠ 0) (hN : N ≠ 0) :
     momentumMeasurePrefactor hbar * (2 * Real.pi * hbar / (N * a)) ^ 2 =
       (1 / (N : ℝ) ^ 2) / a ^ 2 := by
@@ -54,7 +54,7 @@ theorem momentumMeasurePrefactor_mul_mesh_sq (hbar a : ℝ) (N : ℕ)
 
 /-- Continuity of a disk-truncated Fourier block in physical displacement. -/
 theorem continuous_finiteCutoffMomentumPolarInverseFourier
-    (hbar R : ℝ) (hR : 0 ≤ R) (field : (Fin 2 → ℝ) → ℂ) (hf : Continuous field) :
+    (hbar R : ℝ) [NeZero hbar] (hR : 0 ≤ R) (field : (Fin 2 → ℝ) → ℂ) (hf : Continuous field) :
     Continuous (finiteCutoffMomentumPolarInverseFourier hbar R
       (fun p θ => field (polarPoint2D p θ))) := by
   let F (r k : Fin 2 → ℝ) := Complex.exp (Complex.I * (((dotProduct k r / hbar : ℝ) : ℂ))) * field k
@@ -178,7 +178,7 @@ with the same Cartesian sum used in the regulated polar limit. The factor
 The field may be a propagator, the measured `A X R`, or the source `R Y A`
 without identifying those ordered matrix products. -/
 theorem kernel_cutoffSample {ι : Type*}
-    (N n : ℕ) [NeZero N] (hn : 0 < n) (R a ℏ : ℝ) (ha : a ≠ 0) (hℏ : ℏ ≠ 0)
+    (N n : ℕ) [NeZero N] (hn : 0 < n) (R a ℏ : ℝ) [NeZero ℏ] (ha : a ≠ 0) (hℏ : ℏ ≠ 0)
     (hmesh : (n : ℝ)⁻¹ = 2 * Real.pi * ℏ / ((N : ℝ) * a))
     (hNyquist : 2 * R * (n : ℝ) < (N : ℝ))
     (B : (Fin 2 → ℝ) → Matrix ι ι ℂ) (x y : ℤ) (i j : ι) :
@@ -252,7 +252,7 @@ def physicalCutoffKernel (M n : ℕ) [NeZero M] (R ℏ : ℝ)
 
 /-- Matrix-valued physical polar inverse Fourier transform at fixed momentum
 cutoff. The Fourier phase and measure are the entrywise canonical ones. -/
-def polarCutoffKernel (R ℏ : ℝ) (B : (Fin 2 → ℝ) → Matrix ι ι ℂ)
+def polarCutoffKernel (R ℏ : ℝ) [NeZero ℏ] (B : (Fin 2 → ℝ) → Matrix ι ι ℂ)
     (r : Fin 2 → ℝ) : Matrix ι ι ℂ :=
   fun i j => finiteCutoffMomentumPolarInverseFourier ℏ R
     (fun p θ => B (polarPoint2D p θ) i j) r
@@ -260,7 +260,7 @@ def polarCutoffKernel (R ℏ : ℝ) (B : (Fin 2 → ℝ) → Matrix ι ι ℂ)
 omit [Fintype ι] in
 /-- Physical normalization cancels the site-cell factor before taking the
 fixed-displacement momentum refinement. -/
-theorem tendsto_physicalCutoffKernel (M : ℕ) [NeZero M] (R ℏ : ℝ) (hR : 0 ≤ R)
+theorem tendsto_physicalCutoffKernel (M : ℕ) [NeZero M] (R ℏ : ℝ) [NeZero ℏ] (hR : 0 ≤ R)
     (hℏ : ℏ ≠ 0) (hNyquist : 2 * R < M)
     (B : (Fin 2 → ℝ) → Matrix ι ι ℂ) (hB : Continuous B) (z : ℤ × ℤ) :
     let a : ℝ := 2 * Real.pi * ℏ / (M : ℝ)

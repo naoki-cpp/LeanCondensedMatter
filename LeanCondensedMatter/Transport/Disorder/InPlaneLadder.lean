@@ -34,13 +34,13 @@ theorem inPlaneLadderSolvedVector_apply_x (rung : Fin 2 → ℂ)
     (hd : (1 - Matrix.planarRotationBlock rung).det ≠ 0) :
     inPlaneLadderSolvedVector rung 0 =
       (1 - rung 0) / (1 - Matrix.planarRotationBlock rung).det := by
-  rw [inPlaneLadderSolvedVector, if_pos hd]
+  rw [inPlaneLadderSolvedVector, ite_eq_left hd]
   exact congrFun (Matrix.inv_one_sub_planarRotationBlock_mulVec_first rung hd) 0
 
 theorem inPlaneLadderSolvedVector_apply_y (rung : Fin 2 → ℂ)
     (hd : (1 - Matrix.planarRotationBlock rung).det ≠ 0) :
     inPlaneLadderSolvedVector rung 1 = rung 1 / (1 - Matrix.planarRotationBlock rung).det := by
-  rw [inPlaneLadderSolvedVector, if_pos hd]
+  rw [inPlaneLadderSolvedVector, ite_eq_left hd]
   exact congrFun (Matrix.inv_one_sub_planarRotationBlock_mulVec_first rung hd) 1
 
 theorem tendsto_inPlaneLadderSolvedVector {ι : Type*} {l : Filter ι}
@@ -48,14 +48,15 @@ theorem tendsto_inPlaneLadderSolvedVector {ι : Type*} {l : Filter ι}
     (hr : Tendsto rung l (nhds target)) (hd : (1 - Matrix.planarRotationBlock target).det ≠ 0) :
     Tendsto (fun q => inPlaneLadderSolvedVector (rung q)) l
       (nhds (inPlaneLadderSolvedVector target)) := by
-  rw [inPlaneLadderSolvedVector target, if_pos hd]
+  rw [show inPlaneLadderSolvedVector target = (1 - Matrix.planarRotationBlock target)⁻¹ *ᵥ ![1, 0] by
+    rw [inPlaneLadderSolvedVector, ite_eq_left hd]]
   have hm := Matrix.continuous_planarRotationBlock.continuousAt.tendsto.comp hr
   have hM : Tendsto (fun q => 1 - Matrix.planarRotationBlock (rung q)) l
       (nhds (1 - Matrix.planarRotationBlock target)) := tendsto_const_nhds.sub hm
   have hv : Tendsto (fun _ : ι => (![1, 0] : Fin 2 → ℂ)) l (nhds ![1, 0]) := tendsto_const_nhds
   refine (Matrix.tendsto_inv_mulVec hM hv hd).congr' ?_
   filter_upwards [(Matrix.tendsto_det_one_sub_planarRotationBlock hr).eventually_ne hd] with q hq
-  rw [inPlaneLadderSolvedVector, if_pos hq]
+  rw [inPlaneLadderSolvedVector, ite_eq_left hq]
 
 /-- A normalized transverse rung limit passes to the dressed transverse
 coefficient by division by the limiting shifted-ladder determinant. Neither
@@ -69,6 +70,7 @@ theorem tendsto_inPlaneLadderSolvedVector_y_div
   refine (hy.div hdet hD).congr' ?_
   filter_upwards [hdet.eventually_ne hD, hscale] with q hd hq
   rw [inPlaneLadderSolvedVector_apply_y _ hd, div_right_comm]
+  rfl
 
 /-- Exact remainder after keeping the transverse coefficient once, as in
 Ado et al., arXiv:1504.03658, Eqs. (9)–(11). Use the signed transverse entry of

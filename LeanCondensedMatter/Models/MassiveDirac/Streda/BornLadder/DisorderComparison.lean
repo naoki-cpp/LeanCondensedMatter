@@ -41,7 +41,7 @@ variable (ensemble : FiniteDisorderEnsemble (H := DiracHilbert) (Ω := Ω))
 /-- Exact RA trace error, retaining the bare same-side remainder. -/
 theorem averagedTwoGreenTrace_sub_surfaceTrace_eq_residuals
     (measured source : Fin 2)
-    (e v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (e v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     let measuredCurrent := currentOperator measured e v
     let sourceCurrent := currentOperator source e v
     let retarded := finiteCutoffContinuumBornDysonGreenOperator
@@ -75,7 +75,7 @@ theorem averagedTwoGreenTrace_sub_surfaceTrace_eq_residuals
 /-- Pointwise trace bound in the two-component Dirac space at nonzero broadening. -/
 theorem norm_averagedTwoGreenTrace_sub_surfaceTrace_le_residuals
     (measured source : Fin 2)
-    (e v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (e v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) :
     let measuredCurrent := currentOperator measured e v
     let sourceCurrent := currentOperator source e v
@@ -149,7 +149,7 @@ theorem two_two_site_pairings_eq_terms_with_residuals
     (P : S → DiracHilbert →L[ℂ] DiracHilbert) (u : Ω → S → ℝ) (variance : ℝ)
     (hV : ∀ ω, (ensemble.impurityPotential ω).1 = ∑ a, (u ω a : ℂ) • P a)
     (hpair : ∀ a b, ensemble.scalarPairMoment u a b = if b = a then (variance : ℂ) else 0)
-    (measured source : Fin 2) (e v m px py energy η strength hbar pMax : ℝ)
+    (measured source : Fin 2) (e v m px py energy η strength hbar pMax : ℝ) [NeZero hbar]
     (hbase : ensemble.baseHamiltonian.1 = hamiltonianOperator v m px py)
     (hη : 0 < η) (hstrength : 0 ≤ strength) (hcut : 0 ≤ pMax)
     (hdet : (1 - Matrix.planarRotationBlock
@@ -223,7 +223,7 @@ must the finite rung preserve the in-plane span. The two tests include errors *o
 that span. A nonzero continuum determinant and strict finite contraction suffice.
 The factor `(1 - ‖L‖)⁻¹` is not a uniform DC or weak-disorder bound. -/
 theorem norm_resummedFreeLadder_sub_dressedSource_le_column_gaps
-    (source : Fin 2) (e v m energy η strength hbar pMax : ℝ)
+    (source : Fin 2) (e v m energy η strength hbar pMax : ℝ) [NeZero hbar]
     (hdet : (1 - Matrix.planarRotationBlock
       (finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax)).det ≠ 0) :
     let R := ensemble.freeGreenOfRegulator energy η

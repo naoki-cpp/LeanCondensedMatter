@@ -47,6 +47,8 @@ structure FieldResponse where
   strength : ℝ
   /-- Reduced Planck constant in the physical momentum measure. -/
   hbar : ℝ
+  /-- The physical momentum measure requires nonzero ℏ. -/
+  hbar_ne_zero : hbar ≠ 0
   /-- Radius of the disk used by both the equilibrium and field equations. -/
   cutoff : ℝ
   /-- Common spectral half-width η in E ± iη. -/
@@ -63,6 +65,8 @@ structure FieldResponse where
 namespace FieldResponse
 
 variable (D : FieldResponse)
+
+instance : NeZero D.hbar := ⟨D.hbar_ne_zero⟩
 
 /-- Select the adjoint branch of the supplied trial. -/
 def selfEnergy (s : SpectralSide) (E : ℝ) : PauliMatrix :=

@@ -29,16 +29,16 @@ open Filter QuantumTheory.Transport
 radial integral. The combined trace-and-momentum normalization attaches the trace factor and physical
 momentum measure exactly once; only the radial reduction's angular `2π` remains explicit here. -/
 def bastinCleanHallConductivityCutoff
-    (e hbar m εF Λ : ℝ) : ℝ :=
+    (e hbar m εF Λ : ℝ) [NeZero hbar] : ℝ :=
   (2 * Real.pi * bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar)) *
     zeroTemperatureOccupiedCleanInterbandBastinPairCutoff e m εF Λ
 
 /-- The canonical clean radial Bastin-pair integral has exactly the same finite-cutoff normalization
 as the canonical occupation-derived intrinsic Hall conductivity. -/
 theorem bastinCleanHallConductivityCutoff_eq_intrinsicHallConductivityCutoff
-    (e hbar m εF Λ : ℝ) (hhbar : hbar ≠ 0) :
+    (e hbar m εF Λ : ℝ) [NeZero hbar] (hhbar : hbar ≠ 0) :
     bastinCleanHallConductivityCutoff e hbar m εF Λ =
-      intrinsicHallConductivityCutoff e hbar m εF Λ := by
+      intrinsicHallConductivityCutoff e hbar m εF hhbar Λ := by
   unfold bastinCleanHallConductivityCutoff
   rw [zeroTemperatureOccupiedCleanInterbandBastinPairCutoff_eq]
   have hnorm : -(e ^ 2 / planckConstantFromReduced hbar) =
@@ -53,21 +53,21 @@ theorem bastinCleanHallConductivityCutoff_eq_intrinsicHallConductivityCutoff
 profile reproduces the clean metallic intrinsic Hall conductivity. This uses the already-proved
 cutoff limit; it is not a finite-broadening/momentum limit interchange. -/
 theorem tendsto_bastinCleanHallConductivityCutoff_atTop
-    (e hbar m εF : ℝ) (hhbar : hbar ≠ 0) (hmF : |m| ≤ εF) :
+    (e hbar m εF : ℝ) [NeZero hbar] (hhbar : hbar ≠ 0) (hmF : |m| ≤ εF) :
     Tendsto (bastinCleanHallConductivityCutoff e hbar m εF) atTop
-      (nhds (intrinsicHallConductivity e hbar m εF)) := by
-  refine (tendsto_intrinsicHallConductivityCutoff_atTop e hbar m εF hmF).congr' ?_
+      (nhds (intrinsicHallConductivity e hbar m εF hhbar)) := by
+  refine (tendsto_intrinsicHallConductivityCutoff_atTop e hbar m εF hhbar hmF).congr' ?_
   filter_upwards with Λ
   exact (bastinCleanHallConductivityCutoff_eq_intrinsicHallConductivityCutoff
     e hbar m εF Λ hhbar).symm
 
 /-- Closed massive-Dirac benchmark reached by the integrated clean Bastin-pair profile,
-`σxy = -(e²/2h) (m/εF)`, including the massless endpoint. -/
+`σxy = -(e²/2h) (m/εF)`, at nonzero Fermi energy. -/
 theorem tendsto_bastinCleanHallConductivityCutoff_atTop_massiveDirac
-    (e hbar m εF : ℝ) (hhbar : hbar ≠ 0) (hmF : |m| ≤ εF) :
+    (e hbar m εF : ℝ) [NeZero hbar] (hhbar : hbar ≠ 0) (hmF : |m| ≤ εF) (hF : εF ≠ 0) :
     Tendsto (bastinCleanHallConductivityCutoff e hbar m εF) atTop
       (nhds (-(e ^ 2 / (2 * planckConstantFromReduced hbar)) * (m / εF))) := by
-  rw [← intrinsicHallConductivity_eq_massiveDirac e hbar m εF]
+  rw [← intrinsicHallConductivity_eq_massiveDirac e hbar m εF hhbar hF]
   exact tendsto_bastinCleanHallConductivityCutoff_atTop e hbar m εF hhbar hmF
 
 end

@@ -32,7 +32,7 @@ namespace FiniteCutoffBornDyson.Longitudinal.ZeroBroadeningWeakDisorder
 /-- After the fixed-cutoff zero-broadening boundary is formed, multiplying the longitudinal Středa
 momentum integral by the disorder strength gives a finite weak-disorder limit. -/
 theorem tendsto_disorder_mul_momentum_integral
-    (e v m probeEnergy hbar pMax : ℝ)
+    (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
@@ -76,7 +76,7 @@ namespace FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder
 /-- The fixed-cutoff zero-broadening ordered source-`.y` Středa momentum-integral response has a
 finite one-sided weak-disorder limit. -/
 theorem tendsto_orderedXY_momentumIntegral
-    (e v m probeEnergy hbar pMax : ℝ)
+    (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :

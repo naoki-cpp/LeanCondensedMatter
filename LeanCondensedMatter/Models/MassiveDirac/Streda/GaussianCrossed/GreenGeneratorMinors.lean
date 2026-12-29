@@ -41,7 +41,7 @@ X Hall integrand, not the opposite sign.
 At fixed nonzero `ℏ`, broadening, and nonnegative disorder/cutoff
 these are algebraic consequences of the actual Born-Dyson propagator. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedXGreenMinors_eq_generators
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
     (hhbar : hbar ≠ 0)
     (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
@@ -160,7 +160,7 @@ two scalar Green generators and their derivatives, with all current
 Pauli coefficients unchanged. The equality is *pointwise in radius*
 and precedes the real-space integration. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_generator_amplitude
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
     (hhbar : hbar ≠ 0)
     (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :

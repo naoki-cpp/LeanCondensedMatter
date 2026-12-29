@@ -71,7 +71,7 @@ theorem tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
         (by rw [← min_sub_sub_right]; exact le_min (hlower _) (hlower _))
         (by rw [← max_add_add_right]; exact max_le (hupper _) (hupper _))
         (Complex.continuous_ofReal.comp hcont)
-      simpa only [Function.comp_def, interbandPoleLimit_re, L, w, ite_eq_right he, d, p, hweight, div_eq_mul_inv] using
+      simpa only [Function.comp_def, interbandPoleLimit_re _ _ _ _ (sub_ne_zero.mpr he), L, w, ite_eq_right he, d, p, hweight, div_eq_mul_inv] using
         Complex.continuous_re.continuousAt.tendsto.comp hf
   have hd (mn : ι × ι) : d (s mn) ^ 2 = d mn ^ 2 := by
     dsimp [s, d]
@@ -109,6 +109,8 @@ theorem tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
     unfold bastinStredaTraceConductivityPrefactor
     field_simp [Real.pi_ne_zero, volume.volume_pos.ne']
   rw [hnorm] at hn
+  have _hd (mn : ι × ι) (h : table.energy mn.1 ≠ table.energy mn.2) : d mn ≠ 0 :=
+    sub_ne_zero.mpr h
   have hcoeff : (∑ mn : ι × ι, (p mn - p (s mn)) * (F mn).im * w mn) =
       ∑ mn : ι × ι, if table.energy mn.1 = table.energy mn.2 then 0 else
         (p mn - p (s mn)) * (F mn).im / d mn ^ 2 := by

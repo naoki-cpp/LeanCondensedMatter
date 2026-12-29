@@ -58,11 +58,11 @@ theorem deviationFactor_basisState (twiceSpin : ℕ) (i : Mode) (n : Occupation 
 theorem spinPlus_basisState (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) (n : Occupation Mode) :
     spinPlus hbar twiceSpin i (basisState n) =
       ((hbar : ℂ) * (Real.sqrt (n i : ℝ) : ℂ) *
-        (Real.sqrt ((twiceSpin : ℝ) - (n i - 1 : ℕ)) : ℂ)) •
+        (Real.sqrt ((twiceSpin : ℝ) - removeOccupation i n i) : ℂ)) •
           basisState (removeOccupation i n) := by
   simp only [spinPlus, LinearMap.smul_apply, LinearMap.comp_apply,
     annihilate_basisState_eq, map_smul, deviationFactor_basisState,
-    removeOccupation_apply_same, smul_smul]
+    smul_smul]
   congr 1
   ring
 
@@ -119,7 +119,7 @@ theorem spinPlus_mem_physicalSubspace (hbar : ℝ) (twiceSpin : ℕ) (i j : Mode
   change removeOccupation i n j ≤ twiceSpin
   rcases eq_or_ne j i with rfl | hji
   · rw [removeOccupation_apply_same]
-    exact (Nat.sub_le _ _).trans hn
+    exact (loweredOccupation_le _).trans hn
   · rwa [removeOccupation_apply_ne hji]
 
 /-- Local spin lowering preserves every site's cap, vanishing at its own upper endpoint. -/
@@ -173,16 +173,7 @@ theorem comm_spinPlus_spinMinus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode)
     ?_ (by simpa only [physicalSubspace, Finsupp.supported_eq_span_single,
       basisState] using hψ)
   rintro _ ⟨n, hn, rfl⟩
-  have up (x : Occupation Mode) :
-      spinPlus hbar twiceSpin i (basisState x) =
-        ((hbar : ℂ) * (Real.sqrt (x i : ℝ) : ℂ) *
-          (Real.sqrt ((twiceSpin : ℝ) - removeOccupation i x i) : ℂ)) •
-            basisState (removeOccupation i x) := by
-    simp only [spinPlus, LinearMap.smul_apply, LinearMap.comp_apply,
-      annihilate_basisState_eq, map_smul, deviationFactor_basisState, smul_smul]
-    congr 1
-    ring
-  simp only [ScalarExchange.qCommutator_apply, spinMinus_basisState, up, map_smul,
+  simp only [ScalarExchange.qCommutator_apply, spinMinus_basisState, spinPlus_basisState, map_smul,
     createOccupation_apply_same, removeOccupation_createOccupation, Nat.cast_add, Nat.cast_one,
     LinearMap.smul_apply, spinZ_basisState, smul_smul]
   rw [← sq, ladder_weight_sq hbar twiceSpin (n i) hn]
@@ -217,7 +208,7 @@ theorem comm_spinZ_spinPlus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) :
       spinPlus_basisState_of_zero hbar twiceSpin i n hz, map_zero,
       spinZ_basisState, map_smul, smul_zero, sub_zero]
   · simp only [ScalarExchange.qCommutator_apply, spinPlus_basisState,
-      spinZ_basisState, map_smul, removeOccupation_apply_same,
+      spinZ_basisState, map_smul, removeOccupation_apply_same, loweredOccupation_of_ne_zero hz,
       smul_smul]
     have hpred : ((n i - 1 : ℕ) : ℂ) = (n i : ℂ) - 1 :=
       Nat.cast_pred (Nat.pos_of_ne_zero hz)

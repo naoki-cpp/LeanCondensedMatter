@@ -104,14 +104,14 @@ theorem peierlsBondHamiltonian_zero (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →
 one-particle hopping operator. The diagonal phases are mutually inverse.
 The arbitrary test f need not be a geometric coordinate or real-valued. -/
 noncomputable def peierlsDiagonalHamiltonian
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q A : ℂ) [NeZero ℏ] :
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q : ℂ) [NeZero ℏ] (A : ℂ) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
   Finsupp.diagonalOperator (fun x => peierlsPhase (-peierlsCoupling ℏ q) (f x * A)) *
     (K * Finsupp.diagonalOperator (fun x => peierlsPhase (peierlsCoupling ℏ q) (f x * A)))
 
 /-- The matrix entries of the exact-difference Peierls conjugation. -/
 theorem peierlsDiagonalHamiltonian_entry
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q A : ℂ) [NeZero ℏ]
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q : ℂ) [NeZero ℏ] (A : ℂ)
     (x y : Site) :
     K.peierlsDiagonalHamiltonian f ℏ q A (Finsupp.single y 1) x =
       peierlsPhase (peierlsCoupling ℏ q) ((f y - f x) * A) * K (Finsupp.single y 1) x := by
@@ -159,7 +159,7 @@ private theorem peierlsPhase_swap_difference (c a b A : ℂ) :
 Peierls link sum, including diagonal entries. Independent link sources are
 not assumed to admit such a scalar potential. -/
 theorem peierlsDiagonalHamiltonian_eq_bondSum [Fintype Site]
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q A : ℂ) [NeZero ℏ] :
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q : ℂ) [NeZero ℏ] (A : ℂ) :
     K.peierlsDiagonalHamiltonian f ℏ q A =
       (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
         K.peierlsBondHamiltonian ℏ q x y ((f y - f x) * A) := by
@@ -275,7 +275,7 @@ theorem hasAlgebraicDerivAt_peierlsBondHamiltonian
 /-- Computing the bond current of the conjugated hopping gives precisely
 the original source-dependent link current on exact differences. -/
 theorem peierlsDiagonalHamiltonian_bondCurrent
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q A : ℂ) [NeZero ℏ]
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q : ℂ) [NeZero ℏ] (A : ℂ)
     (x y : Site) :
     (K.peierlsDiagonalHamiltonian f ℏ q A).oneParticleBondCurrent ℏ q x y =
       K.peierlsBondCurrentOperator ℏ q x y ((f y - f x) * A) := by

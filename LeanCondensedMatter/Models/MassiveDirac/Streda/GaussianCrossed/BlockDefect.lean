@@ -54,7 +54,7 @@ theorem gaussianCrossedTraceKernel_eq_reference_add_defect (diagram : GaussianCr
 the actual finite-site Green and ordered current blocks. Each traced error term
 contains one explicit block difference. In Ψ the retarded block occurs twice. -/
 def finiteSiteGaussianCrossedBlockDefect (diagram : GaussianCrossedDiagram)
-    (v m μ η g hbar pMax : ℝ) (gR gA : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ)
+    (v m μ η g hbar pMax : ℝ) [NeZero hbar] (gR gA : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ)
     (J : Fin 2 → (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ) (r : Fin 2 → ℝ) : ℂ :=
   let R := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix .retarded v m μ η g hbar pMax
   let A := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix .advanced v m μ η g hbar pMax
@@ -68,7 +68,7 @@ the source-block residual compares the finite `R Y A` orientation with the
 model's Eq. (14) `A (F σy) R`; equal vertex order is not an input. Bare-to-Born,
 dressing and discretization discrepancies need not vanish. -/
 theorem finiteSiteGaussianCrossedTraceKernel_eq_model_add_blockDefect
-    (diagram : GaussianCrossedDiagram) (v m μ η g hbar pMax : ℝ)
+    (diagram : GaussianCrossedDiagram) (v m μ η g hbar pMax : ℝ) [NeZero hbar]
     (gR gA : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ)
     (J : Fin 2 → (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ) (r : Fin 2 → ℝ) :
     gaussianCrossedTraceKernel diagram gR gA J r =

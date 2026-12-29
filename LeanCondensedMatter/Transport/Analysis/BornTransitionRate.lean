@@ -35,8 +35,8 @@ theorem regularizedBornRate_eq_energyWidth
       (2 / hbar) * Lorentzian.spectralKernel gap (hbar * η) * weight := by
   have hd : η ^ 2 + (gap / hbar) ^ 2 ≠ 0 := by positivity
   have hd' : (hbar * η) ^ 2 + gap ^ 2 ≠ 0 := by positivity
-  simp only [regularizedBornRate, Lorentzian.spectralKernel, if_neg hη.ne',
-    if_neg (mul_pos hhbar hη).ne']
+  simp only [regularizedBornRate, Lorentzian.spectralKernel, ite_eq_right hη.ne',
+    ite_eq_right (mul_pos hhbar hη).ne']
   field_simp [hhbar.ne', hd, hd']
 
 /-- The rate is twice the switching rate times the squared resolvent magnitude and weight. -/
@@ -45,7 +45,7 @@ theorem regularizedBornRate_eq_inv_normSq
     regularizedBornRate hbar η hhbar.ne' (E' - E) w =
       2 * η * (Complex.normSq ((E : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I - (E' : ℂ)))⁻¹ * w := by
   rw [regularizedBornRate_eq_energyWidth _ _ _ _ hhbar hη]
-  simp only [Lorentzian.spectralKernel, if_neg (mul_pos hhbar hη).ne', Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
+  simp only [Lorentzian.spectralKernel, ite_eq_right (mul_pos hhbar hη).ne', Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
     show ((E : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I).re = E by simp,
     show ((E : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I).im = hbar * η by simp,
     Complex.ofReal_re, Complex.ofReal_im, sub_zero, ← pow_two]

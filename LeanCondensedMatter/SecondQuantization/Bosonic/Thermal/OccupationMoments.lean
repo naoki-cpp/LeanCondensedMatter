@@ -19,11 +19,11 @@ namespace SecondQuantization.Bosonic
 
 variable {Mode : Type*}
 
-open scoped Classical in
 private theorem modeDenominator_ne {β ε : ℝ} (h : 0 < β * ε) :
     1 - Real.exp (-β * ε) ≠ 0 :=
   (sub_pos.mpr (Real.exp_lt_one_iff.mpr (by rw [neg_mul]; exact neg_lt_zero.mpr h))).ne'
 
+open scoped Classical in
 /-- The unnormalized first moment of mode `j`, not the total particle number.
 Only the geometric series at `j` acquires a factor of the occupation. -/
 theorem hasSum_modeOccupation_boltzmannWeight [Fintype Mode] (ε : Mode → ℝ) (β : ℝ)

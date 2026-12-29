@@ -187,7 +187,7 @@ private theorem continuumBornRetardedAdvancedPauliXRadialIntegrand_eq_closed
 
 /-- Real-valued form of the normalized radial current-rung integrand in either output direction. -/
 def continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrandReal
-    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) : ℝ :=
+    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero hbar] : ℝ :=
   weightedMomentumMeasurePrefactor disorderStrength hbar * p *
     continuumBornRetardedAdvancedPauliXAngularNumerator output
       v m probeEnergy disorderStrength hbar *
@@ -196,7 +196,7 @@ def continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrandReal
 
 /-- The real normalized integrand agrees with the weighted complex Green-product kernel. -/
 private theorem continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrand_eq_closed
-    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) :
+    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero hbar] :
     (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ) *
         continuumBornRetardedAdvancedPauliXRadialIntegrand output
           v m p probeEnergy disorderStrength hbar =
@@ -216,7 +216,7 @@ noncomputable def finiteCutoffContinuumBornRetardedAdvancedPauliXRadialCoefficie
 /-- Finite-cutoff real coefficient of the fully normalized Born RA current rung in the selected
 output direction. -/
 noncomputable def finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient
-    (output : Fin 2) (v m probeEnergy disorderStrength hbar pMax : ℝ) : ℝ :=
+    (output : Fin 2) (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℝ :=
   ∫ p in (0 : ℝ)..pMax,
     continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrandReal output
       v m p probeEnergy disorderStrength hbar
@@ -239,7 +239,7 @@ noncomputable def finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoef
 /-- The external disorder-line / physical-measure prefactor is one power of the Born damping scale:
 `W /(2πℏ)² = γ v² / π²`. -/
 theorem continuumBornDisorderMeasurePrefactor_eq_dampingScale
-    (v disorderStrength hbar : ℝ) (hv : v ≠ 0) (hhbar : hbar ≠ 0) :
+    (v disorderStrength hbar : ℝ) [NeZero hbar] (hv : v ≠ 0) (hhbar : hbar ≠ 0) :
     weightedMomentumMeasurePrefactor disorderStrength hbar =
       continuumBornDampingScale v disorderStrength hbar * v ^ 2 / Real.pi ^ 2 := by
   unfold weightedMomentumMeasurePrefactor continuumBornDampingScale momentumMeasurePrefactor
@@ -256,7 +256,7 @@ def continuumBornRetardedAdvancedCurrentRungArctanPhase
 /-- Exact longitudinal endpoint formula with the disorder normalization already cancelled against
 the resonance width. This is the form adapted to the `disorderStrength → 0⁺` limit. -/
 theorem finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_eq_arctan_normalized
-    (v m probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hdisorder : disorderStrength ≠ 0)
     (hsum : probeEnergy ^ 2 + m ^ 2 ≠ 0) :
     finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient 0

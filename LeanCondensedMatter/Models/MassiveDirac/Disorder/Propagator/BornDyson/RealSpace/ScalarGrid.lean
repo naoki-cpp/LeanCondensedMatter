@@ -29,7 +29,7 @@ open PolarRadialKernels
 the complex Born-Dyson denominator uses its own fixed `pMax` cutoff. -/
 def finiteCutoffBornDysonRadialScalarGridKernel
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ) (_hhbar : hbar ≠ 0) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ) [NeZero hbar] (_hhbar : hbar ≠ 0) : ℂ :=
   (p : ℂ) *
     (finiteCutoffContinuumBornDysonDenominator
       side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
@@ -40,7 +40,7 @@ scalar Green generator, including the physical `d²p/(2πℏ)²` normalization.
 The Born cutoff and radial upper bound are both `pMax`; neither endpoint is sampled. -/
 def finiteCutoffBornDysonRadialScalarMidpointGrid
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) (hhbar : hbar ≠ 0)
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar] (hhbar : hbar ≠ 0)
     (count : ℕ) : ℂ :=
   if count = 0 then 0 else
     ((momentumMeasurePrefactor hbar : ℝ) : ℂ) *
@@ -53,7 +53,7 @@ def finiteCutoffBornDysonRadialScalarMidpointGrid
 /-- No sample points means that the numerical finite-grid value is zero. -/
 @[simp] theorem finiteCutoffBornDysonRadialScalarMidpointGrid_zero_count
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) (hhbar : hbar ≠ 0) :
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar] (hhbar : hbar ≠ 0) :
     finiteCutoffBornDysonRadialScalarMidpointGrid
       side v m probeEnergy broadening disorderStrength hbar pMax radius hhbar 0 = 0 := by
   rfl
@@ -62,7 +62,7 @@ def finiteCutoffBornDysonRadialScalarMidpointGrid
 the value of the complex spectral denominator at the endpoint. -/
 @[simp] theorem finiteCutoffBornDysonRadialScalarMidpointGrid_zero_cutoff
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar radius : ℝ) (hhbar : hbar ≠ 0)
+    (v m probeEnergy broadening disorderStrength hbar radius : ℝ) [NeZero hbar] (hhbar : hbar ≠ 0)
     (count : ℕ) :
     finiteCutoffBornDysonRadialScalarMidpointGrid
       side v m probeEnergy broadening disorderStrength hbar 0 radius hhbar count = 0 := by

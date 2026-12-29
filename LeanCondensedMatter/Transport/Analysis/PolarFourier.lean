@@ -31,7 +31,7 @@ open scoped Interval ComplexConjugate
 /-- Finite-cutoff inverse Fourier integral of a complex momentum field in polar coordinates,
 including the momentum measure `d²p / (2πℏ)²` exactly once. -/
 noncomputable def finiteCutoffMomentumPolarInverseFourier
-    (hbar pMax : ℝ) (field : ℝ → ℝ → ℂ) (r : Fin 2 → ℝ) : ℂ :=
+    (hbar pMax : ℝ) [NeZero hbar] (field : ℝ → ℝ → ℂ) (r : Fin 2 → ℝ) : ℂ :=
   (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
     ∫ p in (0 : ℝ)..pMax,
       ∫ θ in (0 : ℝ)..(2 * Real.pi),
@@ -42,7 +42,7 @@ noncomputable def finiteCutoffMomentumPolarInverseFourier
 position, reduced mode by mode on any finite frequency set. -/
 theorem finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics
     (s : Finset ℤ)
-    (hbar pMax radius angle : ℝ) (coefficients : ℝ → (ℤ →₀ ℂ)) :
+    (hbar pMax radius angle : ℝ) [NeZero hbar] (coefficients : ℝ → (ℤ →₀ ℂ)) :
     finiteCutoffMomentumPolarInverseFourier hbar pMax
         (fun p θ => (coefficients p).fourierSum s θ) (polarPoint2D radius angle) =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
@@ -70,7 +70,7 @@ theorem finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics
 Both the angular integrals and the integrated radial functions are integrable on the
 finite intervals; no linearity of an undefined Bochner integral is used. -/
 theorem finiteCutoffMomentumPolarInverseFourier_sub
-    (hbar P : ℝ) (r : Fin 2 → ℝ) (f g : ℝ → ℝ → ℂ)
+    (hbar P : ℝ) [NeZero hbar] (r : Fin 2 → ℝ) (f g : ℝ → ℝ → ℂ)
     (hf : Continuous (Function.uncurry f)) (hg : Continuous (Function.uncurry g)) :
     finiteCutoffMomentumPolarInverseFourier hbar P (fun p θ => f p θ - g p θ) r =
       finiteCutoffMomentumPolarInverseFourier hbar P f r -
@@ -102,7 +102,7 @@ theorem finiteCutoffMomentumPolarInverseFourier_sub
 /-- The Fourier phase has modulus one, so the same integrable radial envelope controls
 every displacement. The prefactor includes the full angular measure. -/
 theorem norm_finiteCutoffMomentumPolarInverseFourier_le_radialIntegral
-    (hbar P : ℝ) (f : ℝ → ℝ → ℂ) (b : ℝ → ℝ) (r : Fin 2 → ℝ)
+    (hbar P : ℝ) [NeZero hbar] (f : ℝ → ℝ → ℂ) (b : ℝ → ℝ) (r : Fin 2 → ℝ)
     (hP : 0 ≤ P) (hb : IntervalIntegrable (fun p => p * b p) volume 0 P)
     (hf : ∀ p ∈ Set.Icc 0 P, ∀ θ : ℝ, ‖f p θ‖ ≤ b p) :
     ‖finiteCutoffMomentumPolarInverseFourier hbar P f r‖ ≤

@@ -37,7 +37,7 @@ RA and same-side rungs act on complete dressed and bare in-plane source vectors;
 measured-current direction is the final projection. -/
 def radialCoefficient
     (measured source : Fin 2)
-    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   let q : ℂ := ((-e : ℝ) : ℂ) * (v : ℂ)
   let dressed :=
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
@@ -59,7 +59,7 @@ def radialCoefficient
 coefficient as an unconditional algebraic identity. -/
 theorem angularTraceIntegral_eq_radialCoefficient
     (measured source : Fin 2)
-    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     angularTraceIntegral measured source e v m p probeEnergy broadening disorderStrength hbar pMax =
       radialCoefficient measured source e v m p probeEnergy broadening disorderStrength hbar pMax := by
   let q : ℂ := ((-e : ℝ) : ℂ) * (v : ℂ)
@@ -135,7 +135,7 @@ theorem angularTraceIntegral_eq_radialCoefficient
 
 /-- Rotational closure gives the two in-plane tensor symmetries of the radial coefficient. -/
 private theorem radialCoefficient_symmetry
-    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     (radialCoefficient 1 0 e v m p probeEnergy broadening disorderStrength hbar pMax =
       -radialCoefficient 0 1 e v m p probeEnergy broadening disorderStrength hbar pMax) ∧
     (radialCoefficient 1 1 e v m p probeEnergy broadening disorderStrength hbar pMax =
@@ -152,7 +152,7 @@ private theorem radialCoefficient_symmetry
 
 /-- After radial integration, the finite-`η` ordered `yx` Středa response is the negative of `xy`. -/
 theorem momentumIntegral_yx_eq_neg_xy
-    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     momentumIntegral 1 0 e v m probeEnergy broadening disorderStrength hbar pMax =
       -momentumIntegral 0 1 e v m probeEnergy broadening disorderStrength hbar pMax := by
   have h p := (radialCoefficient_symmetry e v m p probeEnergy broadening disorderStrength hbar pMax).1
@@ -161,7 +161,7 @@ theorem momentumIntegral_yx_eq_neg_xy
 
 /-- After radial integration, the two finite-`η` diagonal Středa responses are equal. -/
 theorem momentumIntegral_yy_eq_xx
-    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     momentumIntegral 1 1 e v m probeEnergy broadening disorderStrength hbar pMax =
       momentumIntegral 0 0 e v m probeEnergy broadening disorderStrength hbar pMax := by
   have h p := (radialCoefficient_symmetry e v m p probeEnergy broadening disorderStrength hbar pMax).2

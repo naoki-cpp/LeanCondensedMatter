@@ -35,7 +35,7 @@ open QuantumTheory.Transport
 /-- Fixed-cutoff zero-broadening boundary of the finite-`η` Born-Dyson effective energy. -/
 def finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
     (side : SpectralSide)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   (probeEnergy : ℂ) -
     ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
       ((probeEnergy : ℂ) *
@@ -45,7 +45,7 @@ def finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
 /-- Fixed-cutoff zero-broadening boundary of the finite-`η` Born-Dyson effective mass. -/
 def finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
     (side : SpectralSide)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   (m : ℂ) +
     ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
       ((m : ℂ) *
@@ -55,7 +55,7 @@ def finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
 /-- Complex conjugation exchanges the retarded/advanced effective-energy boundary. -/
 theorem star_finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
     (side : SpectralSide)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) :
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     star (finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
       side v m probeEnergy disorderStrength hbar pMax) =
       finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
@@ -66,7 +66,7 @@ theorem star_finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
 /-- Complex conjugation exchanges the retarded/advanced effective-mass boundary. -/
 theorem star_finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
     (side : SpectralSide)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) :
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     star (finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
       side v m probeEnergy disorderStrength hbar pMax) =
       finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
@@ -77,7 +77,7 @@ theorem star_finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
 /-- The finite-`η` effective spectral energy converges to its full complex fixed-cutoff boundary. -/
 theorem tendsto_finiteCutoffContinuumBornEffectiveEnergy_broadening_zero
     (side : SpectralSide)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
@@ -111,7 +111,7 @@ theorem tendsto_finiteCutoffContinuumBornEffectiveEnergy_broadening_zero
 /-- The finite-`η` effective Dirac mass converges to its full complex fixed-cutoff boundary. -/
 theorem tendsto_finiteCutoffContinuumBornEffectiveMass_broadening_zero
     (side : SpectralSide)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
@@ -137,7 +137,7 @@ theorem tendsto_finiteCutoffContinuumBornEffectiveMass_broadening_zero
 /-- Fixed-momentum zero-broadening boundary of the finite-cutoff Born-Dyson quadratic denominator. -/
 def finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
     (side : SpectralSide)
-    (v m p probeEnergy disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
       side v m probeEnergy disorderStrength hbar pMax ^ 2 -
     finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
@@ -147,7 +147,7 @@ def finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
 /-- Complex conjugation exchanges the retarded/advanced Born-Dyson denominator boundary. -/
 theorem star_finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
     (side : SpectralSide)
-    (v m p probeEnergy disorderStrength hbar pMax : ℝ) :
+    (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     star (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
       side v m p probeEnergy disorderStrength hbar pMax) =
       finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
@@ -160,7 +160,7 @@ theorem star_finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
 fixed-cutoff zero-broadening boundary at fixed disorder strength. -/
 theorem tendsto_finiteCutoffContinuumBornDysonDenominator_broadening_zero
     (side : SpectralSide)
-    (v m p probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
@@ -188,7 +188,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonDenominator_broadening_zero
 /-- Fixed-cutoff zero-broadening boundary of the radial retarded-advanced Born-Dyson denominator
 product consumed by the Hall common-denominator form. -/
 def finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
-    (v m p probeEnergy disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
       .retarded v m p probeEnergy disorderStrength hbar pMax *
     finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
@@ -197,7 +197,7 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeni
 /-- The finite-`η` radial RA denominator product converges at fixed disorder strength to the product
 of the separately established retarded and advanced zero-broadening boundaries. -/
 theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_broadening_zero
-    (v m p probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
@@ -220,14 +220,14 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
 energy and mass. The real part is intentional here: this quantity tracks the real self-energy shift,
 not a conversion from a complex observable to a real one. -/
 def finiteCutoffContinuumBornBoundaryRealRenormalization
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) : ℝ :=
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℝ :=
   (disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
     (finiteCutoffContinuumBornDenominatorIntegralBoundaryValue
       .retarded v m probeEnergy pMax).re
 
 private theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_im_eq
     (side : SpectralSide)
-    (v m p probeEnergy disorderStrength hbar pMax : ℝ) :
+    (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
       side v m p probeEnergy disorderStrength hbar pMax).im =
       -2 * (disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
@@ -250,7 +250,7 @@ private theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_
 zero-broadening Born-Dyson denominator away from zero at every radial momentum. -/
 theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
     (side : SpectralSide)
-    (v m p probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hdisorder : 0 < disorderStrength) (hmetal : |m| < probeEnergy)
     (_hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
@@ -306,7 +306,7 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
 /-- Under the same propagator-boundary hypotheses, the retarded-advanced zero-broadening denominator
 product is nonzero at every radial momentum. -/
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary_ne_zero
-    (v m p probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hdisorder : 0 < disorderStrength) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)

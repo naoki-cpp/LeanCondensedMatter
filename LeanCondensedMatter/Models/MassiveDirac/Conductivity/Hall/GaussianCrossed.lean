@@ -29,7 +29,7 @@ physical current scale contributes `(e v)²`. Their Fourier transforms already c
 momentum measure, hence only `bastinStredaTraceConductivityPrefactor` is attached here. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
     (diagram : GaussianCrossedDiagram)
-    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) : ℂ :=
+    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar] : ℂ :=
   (((bastinStredaTraceConductivityPrefactor hbar * (e * v) ^ 2 : ℝ) : ℂ)) *
     finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral
       diagram v m probeEnergy broadening disorderStrength hbar pMax rMax
@@ -120,7 +120,7 @@ trace-only Bastin/current normalization.
 This is an exact finite-momentum/finite-radius/finite-broadening
 evaluation *boundary*. The final radial integral is not evaluated here. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_generator_radial_integral
-    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ)
+    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar]
     (hhbar : hbar ≠ 0)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
@@ -154,7 +154,7 @@ weak-disorder closed Ado benchmark.
 This exact massless statement is not an evaluation of the massive-metal
 X integral or its ultraviolet/broadening limits. -/
 @[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_zero_mass
-    (e v probeEnergy broadening disorderStrength hbar pMax rMax : ℝ)
+    (e v probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar]
     (hhbar : hbar ≠ 0)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
@@ -178,7 +178,7 @@ This is the precise real-space boundary immediately preceding any
 Hankel/Bessel representation; neither the UV limit nor the radial
 integral is evaluated. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_retardedGenerator_radial_integral
-    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ)
+    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar]
     (hhbar : hbar ≠ 0)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
@@ -326,7 +326,7 @@ through one additive boundary here. This keeps the `X` / `Psi` decomposition ava
 evaluation while giving downstream Hall consumers one object for the complete Gaussian crossed
 correction. No crossed topology is absorbed into the non-crossing ladder by this definition. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal
-    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) : ℂ :=
+    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar] : ℂ :=
   ∑ diagram : GaussianCrossedDiagram,
     finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
       diagram e v m probeEnergy broadening disorderStrength hbar pMax rMax
@@ -334,7 +334,7 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConducti
 /-- The total regulated crossed correction is exactly the sum of its `X` and `Psi` topology
 contributions. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal_eq_x_add_psi
-    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) :
+    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal
         e v m probeEnergy broadening disorderStrength hbar pMax rMax =
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
@@ -347,7 +347,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal_
 zero because the two explicit crossed disorder correlators supply a factor `disorderStrength²`. -/
 @[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_zero_disorder
     (diagram : GaussianCrossedDiagram)
-    (e v m probeEnergy broadening hbar pMax rMax : ℝ) :
+    (e v m probeEnergy broadening hbar pMax rMax : ℝ) [NeZero hbar] :
   finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
       diagram e v m probeEnergy broadening 0 hbar pMax rMax = 0 := by
   simp [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity,
@@ -355,7 +355,7 @@ zero because the two explicit crossed disorder correlators supply a factor `diso
 
 /-- The total regulated crossed correction vanishes at zero Gaussian disorder strength. -/
 @[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal_zero_disorder
-    (e v m probeEnergy broadening hbar pMax rMax : ℝ) :
+    (e v m probeEnergy broadening hbar pMax rMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal
       e v m probeEnergy broadening 0 hbar pMax rMax = 0 := by
   simp [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal]
@@ -363,7 +363,7 @@ zero because the two explicit crossed disorder correlators supply a factor `diso
 /-- The regulated `Psi` conductivity remains real because its trace-level Hermitian-conjugate
 partner is included upstream and the remaining physical normalization is real. -/
 @[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_im
-    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) :
+    (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar] :
     (finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
       .psi e v m probeEnergy broadening disorderStrength hbar pMax rMax).im = 0 := by
   unfold finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity

@@ -33,7 +33,7 @@ private theorem scale_difference (v p x a y z d : ℂ) (hv : v ≠ 0) (hp : p �
   field_simp
   ring
 
-private theorem scale_moment (v ℏ P p : ℝ) (hv : v ≠ 0) (hp : 0 < p) (hP : p < P)
+private theorem scale_moment (v ℏ P p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hp : 0 < p) (hP : p < P)
     (F f : ℝ → ℂ) (c : ℂ) (hf : ∀ x : ℝ, 0 ≤ x → F (v ^ 2 * x ^ 2) = c * f (x / p)) :
     finiteCutoffRetardedRadialShellMoment v ℏ P (v ^ 2 * p ^ 2) F =
       momentumMeasurePrefactor ℏ * c / (v : ℂ) ^ 2 *

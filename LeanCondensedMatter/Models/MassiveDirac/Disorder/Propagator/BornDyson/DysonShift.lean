@@ -29,7 +29,7 @@ open QuantumTheory.Transport
 finite-cutoff Born-Dyson shift `(z_s - Σ₀)I - vpₓσₓ - vpᵧσᵧ - (m + Σ_z)σ_z`. -/
 noncomputable def finiteCutoffContinuumBornDysonShiftMatrix
     (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) : Matrix2 :=
+    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : Matrix2 :=
   finiteCutoffContinuumBornEffectiveEnergy
       side v m probeEnergy broadening disorderStrength hbar pMax • (1 : Matrix2) -
     (((v * px : ℝ) : ℂ)) • sigmaX -
@@ -39,7 +39,7 @@ noncomputable def finiteCutoffContinuumBornDysonShiftMatrix
 
 theorem finiteCutoffContinuumBornDysonShiftMatrix_det
     (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     (finiteCutoffContinuumBornDysonShiftMatrix
       side v m px py probeEnergy broadening disorderStrength hbar pMax).det =
       finiteCutoffContinuumBornDysonDenominator
@@ -56,7 +56,7 @@ theorem finiteCutoffContinuumBornDysonShiftMatrix_det
 quadratic denominator is nonzero. -/
 theorem finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix
     (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hden : finiteCutoffContinuumBornDysonDenominator
       side v m px py probeEnergy broadening disorderStrength hbar pMax ≠ 0) :
     finiteCutoffContinuumBornDysonShiftMatrix
@@ -113,7 +113,7 @@ theorem finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix
 /-- Operator-level Dyson shift corresponding exactly to the existing finite-cutoff Born self-energy. -/
 noncomputable def finiteCutoffContinuumBornDysonShiftOperator
     (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     DiracHilbert →L[ℂ] DiracHilbert :=
   algebraMap ℂ (DiracHilbert →L[ℂ] DiracHilbert)
       (spectralParameter side probeEnergy broadening) -
@@ -124,7 +124,7 @@ noncomputable def finiteCutoffContinuumBornDysonShiftOperator
 /-- Adjointing the Born-Dyson shift exchanges the spectral side. -/
 theorem star_finiteCutoffContinuumBornDysonShiftOperator
     (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) :
     star (finiteCutoffContinuumBornDysonShiftOperator
       side v m px py probeEnergy broadening disorderStrength hbar pMax) =
@@ -139,7 +139,7 @@ theorem star_finiteCutoffContinuumBornDysonShiftOperator
 /-- The operator Dyson shift is exactly the bounded realization of the explicit Pauli shift matrix. -/
 theorem finiteCutoffContinuumBornDysonShiftOperator_eq_matrix
     (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) :
     finiteCutoffContinuumBornDysonShiftOperator
         side v m px py probeEnergy broadening disorderStrength hbar pMax =
@@ -159,7 +159,7 @@ theorem finiteCutoffContinuumBornDysonShiftOperator_eq_matrix
 /-- Complex conjugation exchanges finite-broadening Dyson spectral denominators. -/
 theorem star_finiteCutoffContinuumBornDysonDenominator
     (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) :
     star (finiteCutoffContinuumBornDysonDenominator
       side v m px py probeEnergy broadening disorderStrength hbar pMax) =
@@ -184,7 +184,7 @@ theorem star_finiteCutoffContinuumBornDysonDenominator
 candidate is a right inverse of the full finite-`η` Born-Dyson shift. -/
 theorem finiteCutoffContinuumBornDysonShiftOperator_mul_greenOperator
     (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0)
     (hden : finiteCutoffContinuumBornDysonDenominator
       side v m px py probeEnergy broadening disorderStrength hbar pMax ≠ 0) :
@@ -204,7 +204,7 @@ theorem finiteCutoffContinuumBornDysonShiftOperator_mul_greenOperator
 Born-Dyson propagator exchanges the spectral side. -/
 theorem star_finiteCutoffContinuumBornDysonGreenOperator
     (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0)
     (hden : finiteCutoffContinuumBornDysonDenominator
       side v m px py probeEnergy broadening disorderStrength hbar pMax ≠ 0) :

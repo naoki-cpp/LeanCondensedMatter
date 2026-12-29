@@ -22,12 +22,12 @@ noncomputable section
 open Filter QuantumTheory.Transport FiniteCutoffBornDyson
 open scoped Topology
 
-private theorem tendsto_surface_hall (e v m E ℏ P : ℝ) (hv : v ≠ 0)
+private theorem tendsto_surface_hall (e v m E ℏ P : ℝ) [NeZero ℏ] (hv : v ≠ 0)
     (hh : 0 < ℏ) (hmetal : |m| < E) (hP : 0 ≤ P) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ =>
       (surfaceTensor e v m E q.2 q.1 ℏ P).hallComponent 0 1)
-      (l.curry l) (𝓝 (nonCrossingHallConductivity e ℏ m E : ℂ)) := by
+      (l.curry l) (𝓝 (nonCrossingHallConductivity e ℏ m E hh.ne' (hallDenominator_ne_zero hmetal) : ℂ)) := by
   intro l
   have hN := Hall.ZeroBroadeningWeakDisorder.tendsto_hallComponent_nonCrossing
     e v m E ℏ P hv hh hmetal hcut
@@ -54,7 +54,7 @@ The tuple is `(R, P, W, η)`. The outer radius goes to infinity last. Each
 finite momentum cutoff encloses the shell eventually, and the weak-disorder
 limit is taken at that fixed cutoff after the external width goes to zero.
 No fixed-positive-disorder removal of the ultraviolet cutoff is used. -/
-theorem tendsto_gaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
+theorem tendsto_gaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0)
     (hh : 0 < ℏ) (hmetal : |m| < E) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ × ℝ × ℝ =>
@@ -65,7 +65,7 @@ theorem tendsto_gaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0
       (𝓝 ((-(8 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m ^ 3 / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
   intro l
-  let N := (nonCrossingHallConductivity e ℏ m E : ℂ)
+  let N := (nonCrossingHallConductivity e ℏ m E hh.ne' (hallDenominator_ne_zero hmetal) : ℂ)
   have hn : Tendsto (fun q : ℝ × ℝ × ℝ × ℝ =>
       (surfaceTensor e v m E q.2.2.2 q.2.2.1 ℏ q.2.1).hallComponent 0 1)
       (atTop.curry (atTop.curry (l.curry l))) (𝓝 N) := by
@@ -100,7 +100,7 @@ same leading conductivity as the diagonal-current expression, separately for
 X and Ψ. Both error bounds are used on each fixed disk, before either cutoff
 is removed. -/
 theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiagram)
-    (e v m E ℏ : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ) (hmetal : |m| < E) :
+    (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : 0 < ℏ) (hmetal : |m| < E) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let G (q : ℝ × ℝ × ℝ × ℝ) s :=
       finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2.2.2 q.2.2.1 ℏ q.2.1
@@ -184,7 +184,7 @@ theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiag
 current legs. The x current has the A–R orientation and y has R–A. The disk
 integral carries the physical displacement measure and exactly two scalar
 disorder correlators. -/
-theorem tendsto_fullGaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
+theorem tendsto_fullGaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0)
     (hh : 0 < ℏ) (hmetal : |m| < E) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let G (q : ℝ × ℝ × ℝ × ℝ) s :=

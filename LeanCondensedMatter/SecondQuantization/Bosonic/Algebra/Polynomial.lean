@@ -99,6 +99,7 @@ theorem polynomialEquiv_annihilate (i : Mode) (ψ : FockSpace Mode) :
   · simp [h]
   have hs := weight_step i (removeOccupation i n)
   rw [createOccupation_removeOccupation_of_pos h, removeOccupation_apply_same,
+    loweredOccupation_of_ne_zero h,
     ← Nat.cast_add_one, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr h)] at hs
   rw [smul_smul, ← hs, ← mul_assoc,
     sqrt_natCast_mul_self, mul_comm, ← smul_smul, smul_monomial, smul_eq_mul, mul_one]

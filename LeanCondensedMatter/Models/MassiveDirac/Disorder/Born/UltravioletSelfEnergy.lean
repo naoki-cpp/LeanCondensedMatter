@@ -30,7 +30,7 @@ the momentum cutoff increases. This is the sharp obstruction to taking
 an unrenormalized ultraviolet limit at fixed nonzero Born coupling. -/
 theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atBot
     (channel : BornSelfEnergyChannel) (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (henergy : probeEnergy ≠ 0) (hbroadening : broadening ≠ 0)
     (hfactor :
       ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
@@ -59,7 +59,7 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atB
 same divergent normalized real projection as the physical self-energy. -/
 theorem tendsto_finiteCutoffContinuumBornEffectiveEnergy_shift_normalized_re_atBot
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (henergy : probeEnergy ≠ 0) (hbroadening : broadening ≠ 0)
     (hfactor :
       ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
@@ -81,7 +81,7 @@ theorem tendsto_finiteCutoffContinuumBornEffectiveEnergy_shift_normalized_re_atB
 ultraviolet-divergent Born coefficient, with the channel factor removed. -/
 theorem tendsto_finiteCutoffContinuumBornEffectiveMass_shift_normalized_re_atBot
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (henergy : probeEnergy ≠ 0) (hbroadening : broadening ≠ 0)
     (hfactor :
       ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
@@ -104,7 +104,7 @@ normalized real projection without any additional prefactor hypothesis.
 The nonzero broadening guarantees its scalar spectral numerator is nonzero. -/
 theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_normalized_re_atBot
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (henergy : probeEnergy ≠ 0)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 < disorderStrength)
     (hhbar : 0 < hbar) :
@@ -128,7 +128,7 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_normalized
 projection when the bare mass is nonzero. -/
 theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_z_normalized_re_atBot
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (hm : m ≠ 0) (henergy : probeEnergy ≠ 0)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 < disorderStrength)
     (hhbar : 0 < hbar) :
@@ -150,7 +150,7 @@ reduces a hypothetical finite complex limit to a finite limit of the
 normalized real projection, contradicting its proved `atBot` behavior. -/
 theorem finiteCutoffContinuumBornSelfEnergyCoefficient_no_finite_uv_limit
     (channel : BornSelfEnergyChannel) (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (henergy : probeEnergy ≠ 0) (hbroadening : broadening ≠ 0)
     (hfactor :
       ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *

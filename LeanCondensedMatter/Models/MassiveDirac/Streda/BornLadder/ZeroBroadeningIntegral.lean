@@ -26,7 +26,7 @@ open Filter MeasureTheory QuantumTheory.Transport
 open scoped Interval
 
 private def momentumEndpoint
-    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ × ℂ :=
+    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ × ℂ :=
   let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
   let pref : ℂ :=
     (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ)
@@ -45,7 +45,7 @@ private def momentumEndpoint
 
 /-- Ordered (xx, xy) momentum integrals on the zero-width boundary at fixed disorder. -/
 def momentumBoundary
-    (e v m probeEnergy disorderStrength hbar pMax : ℝ) : ℂ × ℂ :=
+    (e v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ × ℂ :=
   let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
   let pref : ℂ :=
     (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ)
@@ -65,7 +65,7 @@ def momentumBoundary
 set_option maxHeartbeats 600000 in
 -- The two radial identities use separate denominator normalizations and ring reductions.
 private theorem momentumIntegral_eq_endpoint
-    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hpMax : 0 ≤ pMax) (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 < disorderStrength) :
     (momentumIntegral 0 0 e v m probeEnergy broadening disorderStrength hbar pMax,

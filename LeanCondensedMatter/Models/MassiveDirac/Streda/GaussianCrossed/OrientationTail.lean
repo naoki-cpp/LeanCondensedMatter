@@ -126,7 +126,7 @@ private theorem crossed_integrable_reflect (f : (Fin 2 → ℝ) → ℝ) (hf : I
   have he : MeasurePreserving e volume volume := Measure.measurePreserving_neg volume
   exact (he.integrable_comp_emb e.measurableEmbedding (g := f)).2 hf
 
-private theorem crossed_weighted_green_mass (v m E ℏ P : ℝ) (s : SpectralSide)
+private theorem crossed_weighted_green_mass (v m E ℏ P : ℝ) [NeZero ℏ] (s : SpectralSide)
     (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
@@ -166,7 +166,7 @@ private theorem crossed_weighted_green_mass (v m E ℏ P : ℝ) (s : SpectralSid
     (Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hqB i j) (by norm_num)
 
 private theorem crossed_weighted_green_pair_mass (d : GaussianCrossedDiagram)
-    (v m E ℏ P : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hmetal : |m| < E)
+    (v m E ℏ P : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let G (q : ℝ × ℝ) (s : SpectralSide) (x : Fin 2 → ℝ) :=
@@ -211,7 +211,7 @@ The estimate uses both the single-current exterior tightness and normalized
 Green-function Plancherel; it neither removes the momentum cutoff nor computes
 the common limiting crossed conductivity. -/
 theorem tendsto_integral_univ_weightedCrossedOrientationError (d : GaussianCrossedDiagram)
-    (v m E ℏ P : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ) (hP : 0 ≤ P)
+    (v m E ℏ P : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : 0 < ℏ) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => ∫ x, weightedCrossedOrientationError d v m E q.2 q.1 ℏ P x)
@@ -310,7 +310,7 @@ integrals tend to zero. The propagators and the sandwich orders on both legs
 are the same on both sides. This proves a dressing reduction, not removal of
 the momentum cutoff or a value for the surviving conductivity. -/
 theorem tendsto_integral_univ_weightedCrossedDressingError
-    (d : GaussianCrossedDiagram) (side : Fin 2 → SpectralSide) (v m E ℏ P : ℝ)
+    (d : GaussianCrossedDiagram) (side : Fin 2 → SpectralSide) (v m E ℏ P : ℝ) [NeZero ℏ]
     (hv : v ≠ 0) (hh : 0 < ℏ) (hP : 0 ≤ P) (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
@@ -532,7 +532,7 @@ local instance : MeasurableMul₂ Matrix2 :=
     Continuous (fun p : Matrix2 × Matrix2 => p.1 * p.2)).measurable⟩
 
 private theorem measurable_bornDysonCleanFourierGreen
-    (s : SpectralSide) (v m E ℏ P : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0)
+    (s : SpectralSide) (v m E ℏ P : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : ℏ ≠ 0)
     (hP : 0 ≤ P) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     Measurable (bornDysonCleanFourierGreen (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) s v m E ℏ P) := by
   letI : NeZero v := ⟨hv⟩
@@ -560,7 +560,7 @@ private theorem measurable_bornDysonCleanFourierGreen
     (hrad.measurable.comp hz.norm)).mul (hrot.measurable.comp (Complex.measurable_arg.comp hz).neg)
 
 private theorem tendsto_weightedFullCurrent_onShell
-    (side : Fin 2 → SpectralSide) (s : Fin 2) (v m E ℏ P : ℝ) (r : Fin 2 → ℝ)
+    (side : Fin 2 → SpectralSide) (s : Fin 2) (v m E ℏ P : ℝ) [NeZero ℏ] (r : Fin 2 → ℝ)
     (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
@@ -594,7 +594,7 @@ private theorem tendsto_weightedFullCurrent_onShell
   simp only [Matrix.smul_apply, smul_eq_mul, D, Matrix.sub_apply]
   ring
 
-private theorem eventually_norm_realSpaceGreen_disk (v m E ℏ P R : ℝ)
+private theorem eventually_norm_realSpaceGreen_disk (v m E ℏ P R : ℝ) [NeZero ℏ]
     (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hR : 0 ≤ R)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
@@ -625,7 +625,7 @@ private theorem eventually_norm_realSpaceGreen_disk (v m E ℏ P R : ℝ)
   exact (hq s ‖z‖ hr).trans (le_max_right _ _)
 
 private theorem eventually_norm_weightedFullCurrent_onPlane
-    (side : Fin 2 → SpectralSide) (v m E ℏ P : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
+    (side : Fin 2 → SpectralSide) (v m E ℏ P : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let J (q : ℝ × ℝ) i x := (q.1 : ℂ) • bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P x
@@ -677,7 +677,7 @@ unweighted, hard-cutoff Green matrices. The per-source `side` keeps the mixed
 ordering available; Ψ retains its conjugate trace. The momentum cutoff stays fixed,
 and the area and regulator limits are not interchanged. -/
 theorem tendsto_integral_disk_weightedBornDysonCrossed_ordered
-    (d : GaussianCrossedDiagram) (side : Fin 2 → SpectralSide) (v m E ℏ P R : ℝ)
+    (d : GaussianCrossedDiagram) (side : Fin 2 → SpectralSide) (v m E ℏ P R : ℝ) [NeZero ℏ]
     (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hR : 0 ≤ R)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
@@ -748,7 +748,7 @@ theorem tendsto_integral_disk_weightedBornDysonCrossed_ordered
 factor. In particular `side = ![.advanced, .retarded]` retains the mixed source
 order without replacing it by the same-side approximation. -/
 theorem tendsto_integral_disk_fullBornDysonCrossed_ordered
-    (d : GaussianCrossedDiagram) (side : Fin 2 → SpectralSide) (v m E ℏ P R : ℝ)
+    (d : GaussianCrossedDiagram) (side : Fin 2 → SpectralSide) (v m E ℏ P R : ℝ) [NeZero ℏ]
     (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hR : 0 ≤ R)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)

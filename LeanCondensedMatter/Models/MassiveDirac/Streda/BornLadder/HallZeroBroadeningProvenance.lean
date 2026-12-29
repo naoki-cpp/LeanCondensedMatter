@@ -31,7 +31,7 @@ noncomputable section
 open Filter QuantumTheory.Transport
 
 /-- The two ordered xy contributions, from r_y Γ_x and r_x Γ_y respectively. -/
-def hallMomentumTerms (e v m probeEnergy disorderStrength hbar pMax : ℝ) : Fin 2 → ℂ :=
+def hallMomentumTerms (e v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : Fin 2 → ℂ :=
   let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
   let pref : ℂ :=
     (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ)
@@ -44,7 +44,7 @@ def hallMomentumTerms (e v m probeEnergy disorderStrength hbar pMax : ℝ) : Fin
 
 /-- Exact decomposition at arbitrary disorder, before taking any limit. -/
 theorem momentumBoundary_snd_eq_rungSolvedProvenance
-    (e v m probeEnergy disorderStrength hbar pMax : ℝ) :
+    (e v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     (momentumBoundary e v m probeEnergy disorderStrength hbar pMax).2 =
       hallMomentumTerms e v m probeEnergy disorderStrength hbar pMax 0 +
       hallMomentumTerms e v m probeEnergy disorderStrength hbar pMax 1 := by
@@ -53,7 +53,7 @@ theorem momentumBoundary_snd_eq_rungSolvedProvenance
 
 /-- Joint weak-disorder limit of the two ordered xy contributions. -/
 theorem tendsto_hallMomentumTerms
-    (e v m probeEnergy hbar pMax : ℝ)
+    (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
