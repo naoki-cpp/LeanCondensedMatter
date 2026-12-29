@@ -325,8 +325,9 @@ an interaction vertex is externally supported exactly when it is reachable from 
 external vertex in the vertex graph. [Mixed-order vacuum splitting](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/MixedTimePairing/Vacuum.lean)
 preserves order within both sectors for any linearly ordered timestamps. The even widths
 of the complementary vertices make the inter-sector inversion count even.
-The interaction support is the general
-marked-graph construction `G.reachableSupport Sum.inl Sum.inr`. Paired legs have
+For the component quotient `q = G.connectedComponentMk`, the interaction support
+`G.reachableSupport Sum.inl Sum.inr` is the preimage of the range of `q ∘ Sum.inl`
+under `q ∘ Sum.inr`. An empty external family gives empty support. Paired legs have
 reachable incident vertices, so a support split is partner-invariant without a valence assumption.
 `G.componentPartitionAlong Sum.inl` pulls back full-graph reachability, retaining
 paths through internal vertices. Its blocks correspond to the marked components of

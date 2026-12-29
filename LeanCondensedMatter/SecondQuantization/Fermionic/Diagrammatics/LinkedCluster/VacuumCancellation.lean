@@ -373,13 +373,14 @@ theorem sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoe
           else 0 := by
     rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
   unfold sourceDysonCoefficient
-  rw [hfixed, VertexDiagram.EvenBlocks.sum_eq_sum_externalSupportFiber]
+  rw [hfixed, ← Fintype.sum_fiberwise
+    (fun d : WickDiagram Mode r E n => d.vertexGraph.reachableSupport Sum.inl Sum.inr)]
   have regroup (F : Finset (Fin n) → ℂ) :
-      (∑ T : {T : Finset (Fin n) // T ⊆ Finset.univ}, F T.1) =
+      (∑ T : Finset (Fin n), F T) =
         ∑ m ∈ Finset.range (n + 1),
           ∑ T ∈ Finset.powersetCard m (Finset.univ : Finset (Fin n)), F T := by
-    rw [← Finset.sum_subtype (p := fun T : Finset (Fin n) => T ⊆ Finset.univ)
-      ((Finset.univ : Finset (Fin n)).powerset) (fun T => by simp) F,
+    rw [show (Finset.univ : Finset (Finset (Fin n))) = (Finset.univ : Finset (Fin n)).powerset
+        from by ext T; simp,
       Finset.sum_powerset, Finset.card_univ, Fintype.card_fin]
   refine (regroup (fun T =>
     ∑ d : {d : WickDiagram Mode r E n // d.vertexGraph.reachableSupport Sum.inl Sum.inr = T},
