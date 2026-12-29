@@ -332,7 +332,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.Dyson.Series",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Dyson/Series.lean",
       "imports": [],
-      "externalImportCount": 11
+      "externalImportCount": 10
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Dyson.Volterra",
@@ -817,7 +817,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction"
       ],
-      "externalImportCount": 11
+      "externalImportCount": 12
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.PowerSeries.CoefficientSum",
@@ -3178,7 +3178,8 @@
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.Models.RashbaExchange.Operator",
         "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
-        "LeanCondensedMatter.Transport.Keldysh"
+        "LeanCondensedMatter.Transport.Keldysh",
+        "LeanCondensedMatter.Transport.Keldysh.Disk"
       ],
       "externalImportCount": 5
     },
@@ -3186,18 +3187,14 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Keldysh/Conductivity.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.PolarDisk",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadder",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge",
-        "LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature",
-        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Keldysh",
+        "LeanCondensedMatter.Transport.Keldysh.Disk",
         "LeanCondensedMatter.Transport.Resolvent.Basic",
-        "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
-        "LeanCondensedMatter.Transport.Streda.TraceKernel",
-        "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
+        "LeanCondensedMatter.Transport.Streda.TraceKernel"
       ],
       "externalImportCount": 0
     },
@@ -3209,7 +3206,8 @@
         "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Circular",
         "LeanCondensedMatter.Transport.Core.ConductivityScaling",
         "LeanCondensedMatter.Transport.Core.ConductivityTensor",
-        "LeanCondensedMatter.Transport.Disorder.TMatrix"
+        "LeanCondensedMatter.Transport.Disorder.TMatrix",
+        "LeanCondensedMatter.Transport.Keldysh.Disk"
       ],
       "externalImportCount": 4
     },
@@ -3246,10 +3244,10 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.PolarDisk",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-        "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Conductivity",
         "LeanCondensedMatter.Models.MassiveDirac.Keldysh.Skew",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Keldysh"
+        "LeanCondensedMatter.Transport.Keldysh",
+        "LeanCondensedMatter.Transport.Keldysh.Disk"
       ],
       "externalImportCount": 3
     },
@@ -8034,6 +8032,20 @@
       "externalImportCount": 4
     },
     {
+      "name": "LeanCondensedMatter.Transport.Keldysh.Disk",
+      "sourceFile": "LeanCondensedMatter/Transport/Keldysh/Disk.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.PolarDisk",
+        "LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature",
+        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
+        "LeanCondensedMatter.Transport.Keldysh",
+        "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
+        "LeanCondensedMatter.Transport.Streda.TraceKernel",
+        "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Transport.Keldysh",
       "sourceFile": "LeanCondensedMatter/Transport/Keldysh.lean",
       "imports": [
@@ -8312,6 +8324,7 @@
         "LeanCondensedMatter.Transport.FiniteConductivityTable",
         "LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis",
         "LeanCondensedMatter.Transport.Keldysh",
+        "LeanCondensedMatter.Transport.Keldysh.Disk",
         "LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime",
         "LeanCondensedMatter.Transport.LehmannResolvent",
         "LeanCondensedMatter.Transport.OnsagerCasimir",
