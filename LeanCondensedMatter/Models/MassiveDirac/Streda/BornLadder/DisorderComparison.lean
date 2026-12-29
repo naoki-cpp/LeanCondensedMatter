@@ -203,7 +203,7 @@ theorem two_two_site_pairings_eq_terms_with_residuals
     abel
   have hb : J b = Y := currentColumn_bare source e v
   have hc : c = b + K c :=
-    Matrix.inv_one_sub_mulVec_eq_add _ b (isUnit_iff_ne_zero.mpr hdet)
+    inPlaneLadderSolvedVector_eq_add _ hdet
   have h₀ := congrArg J hc
   have h₁ := congrArg (fun z => J (K z)) hc
   have h₂ := congrArg (fun z => J (K (K z))) hc
@@ -244,7 +244,7 @@ theorem norm_resummedFreeLadder_sub_dressedSource_le_column_gaps
   let b := (![1, 0] : Fin 2 → ℂ)
   let t := (![0, 1] : Fin 2 → ℂ)
   have hc : c = b + K c :=
-    Matrix.inv_one_sub_mulVec_eq_add _ b (isUnit_iff_ne_zero.mpr hdet)
+    inPlaneLadderSolvedVector_eq_add _ hdet
   have h := L.norm_inverse_one_sub_apply_sub_le hsmall (J b) (J c)
   have he : J c - (J b + L (J c)) = gap c := by
     conv_lhs => lhs; rw [hc, map_add]

@@ -165,13 +165,13 @@ theorem tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroade
     [eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff] with disorderStrength hdet
   have hfixed := congrArg (fun coefficients : (Fin 2 → ℂ) => coefficients 0)
-    (Matrix.inv_one_sub_mulVec_eq_add (Matrix.planarRotationBlock
+    (inPlaneLadderSolvedVector_eq_add
       (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
-        v m probeEnergy disorderStrength hbar pMax)) ![1, 0] (isUnit_iff_ne_zero.mpr hdet))
+        v m probeEnergy disorderStrength hbar pMax) hdet)
   simp only [Pi.add_apply, Matrix.cons_val_zero] at hfixed
   apply sub_eq_iff_eq_add.mpr
   simpa only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
-    inPlaneLadderSolvedVector, ite_eq_left hdet, add_comm] using hfixed
+    add_comm] using hfixed
 
 /-- The transverse component of the zero-broadening dressed-current vector carries the same first
 nonvanishing weak-disorder coefficient as the transverse ladder action. In the repository

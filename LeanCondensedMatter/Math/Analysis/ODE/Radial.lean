@@ -47,7 +47,7 @@ theorem exists_energy_bound_of_firstOrderSystem
     have hH' := (((hasDerivAt_id r).mul hE').sub (hxr.mul hyr)).add hquot
     convert hH' using 1
     · rfl
-    · simp only [E, H, hρeq r hr]
+    · simp only [Pi.add_apply, Pi.pow_apply, id_eq, hρeq r hr]
       field_simp [hrne]
       ring
   have hanti : AntitoneOn H (Set.Ici (2 : ℝ)) := by

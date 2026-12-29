@@ -30,6 +30,14 @@ def inPlaneLadderSolvedVector (rung : Fin 2 → ℂ) : Fin 2 → ℂ :=
     (1 - Matrix.planarRotationBlock rung)⁻¹ *ᵥ ![1, 0]
   else 0
 
+/-- The inverse column solves the ladder equation on the nonsingular domain. -/
+theorem inPlaneLadderSolvedVector_eq_add (rung : Fin 2 → ℂ)
+    (hd : (1 - Matrix.planarRotationBlock rung).det ≠ 0) :
+    inPlaneLadderSolvedVector rung =
+      ![1, 0] + Matrix.planarRotationBlock rung *ᵥ inPlaneLadderSolvedVector rung := by
+  rw [inPlaneLadderSolvedVector, ite_eq_left hd]
+  exact Matrix.inv_one_sub_mulVec_eq_add _ _ (isUnit_iff_ne_zero.mpr hd)
+
 theorem inPlaneLadderSolvedVector_apply_x (rung : Fin 2 → ℂ)
     (hd : (1 - Matrix.planarRotationBlock rung).det ≠ 0) :
     inPlaneLadderSolvedVector rung 0 =
