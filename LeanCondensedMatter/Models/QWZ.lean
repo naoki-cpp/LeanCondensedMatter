@@ -671,10 +671,13 @@ def mSineCircle (r t : ℝ) : ℝ × ℝ :=
   (π - arcsin (r * cos t), π - arcsin (r * sin t))
 
 private theorem hasDerivAt_pi_sub_arcsin {g : ℝ → ℝ} {t d : ℝ}
-    (hg : HasDerivAt g d t) (h₁ : g t ≠ -1) (h₂ : g t ≠ 1) :
+    (hg : HasDerivAt g d t) (h₁ : -1 < g t) (h₂ : g t < 1) :
+    have _hn : 0 < √(1 - (g t) ^ 2) :=
+      Real.sqrt_pos.mpr (sub_pos.mpr (by simpa using sq_lt_sq' h₁ h₂))
     HasDerivAt (fun u => π - arcsin (g u)) (-(1 / √(1 - (g t) ^ 2) * d)) t := by
+  intro hn
   have ha : HasDerivAt Real.arcsin (1 / √(1 - (g t) ^ 2)) (g t) :=
-    Real.hasDerivAt_arcsin h₁ h₂
+    Real.hasDerivAt_arcsin h₁.ne' h₂.ne
   simpa only [Function.comp_apply] using (ha.comp t hg).const_sub π
 
 set_option maxHeartbeats 400000 in
@@ -704,16 +707,18 @@ private theorem mSineCircle_transition_density (m r t : ℝ) (hr : 0 < r) (hr' :
     simp [mSineCircle, cos_pi_sub, cos_arcsin]
   have hcosy : cos (mSineCircle r t).2 = -√(1 - (r * sin t) ^ 2) := by
     simp [mSineCircle, cos_pi_sub, cos_arcsin]
+  have _hx : cos (mSineCircle r t).1 ≠ 0 := by rw [hcosx]; exact neg_ne_zero.mpr hcs.ne'
+  have _hy : cos (mSineCircle r t).2 ≠ 0 := by rw [hcosy]; exact neg_ne_zero.mpr hss.ne'
   have hdx : HasDerivAt (fun u : ℝ => r * cos u) (r * -sin t) t :=
     (Real.hasDerivAt_cos t).const_mul r
   have hdy : HasDerivAt (fun u : ℝ => r * sin u) (r * cos t) t :=
     (Real.hasDerivAt_sin t).const_mul r
   have hx : HasDerivAt (fun u : ℝ => π - arcsin (r * cos u))
       (-((1 / √(1 - (r * cos t) ^ 2)) * (r * -sin t))) t :=
-    hasDerivAt_pi_sub_arcsin hdx hc₁.ne' hc₂.ne
+    hasDerivAt_pi_sub_arcsin hdx hc₁ hc₂
   have hy : HasDerivAt (fun u : ℝ => π - arcsin (r * sin u))
       (-((1 / √(1 - (r * sin t) ^ 2)) * (r * cos t))) t :=
-    hasDerivAt_pi_sub_arcsin hdy hs₁.ne' hs₂.ne
+    hasDerivAt_pi_sub_arcsin hdy hs₁ hs₂
   have hd₁ : deriv (fun u => (mSineCircle r u).1) t =
       -sin (mSineCircle r t).2 / cos (mSineCircle r t).1 := by
     rw [hys, hcosx]

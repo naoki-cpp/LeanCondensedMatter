@@ -122,7 +122,7 @@ theorem tsum_modeOccupation_mul_canonicalBoltzmannWeight [Finite Mode]
 private theorem canonical_ne_zero [Finite Mode] (ε : Mode → ℝ) (β : ℝ) (N : ℕ) (i : Mode) :
     Z ε β N ≠ 0 := by
   letI : Nonempty (Sector N) := ⟨⟨Finsupp.single i N, particleNumber_single i N⟩⟩
-  exact (canonicalPartitionFunction_pos (Config := Occupation Mode) ε β N (summable_of_finite _)).ne'
+  exact (canonicalPartitionFunction_pos (Config := Occupation Mode) ε β N Summable.of_finite).ne'
 
 /-- The canonical mean occupation of mode `i` is the normalized sum of its
 occupation tails. The mode `i` witnesses nonemptiness of the sector. -/

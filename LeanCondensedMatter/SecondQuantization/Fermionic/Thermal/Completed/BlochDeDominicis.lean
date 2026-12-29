@@ -226,7 +226,7 @@ theorem hasSum_weightedCanonicalGibbsExpectation_eq_sum_pairing
     HasSum (fun N : ℕ =>
       if hN : Nonempty (Common.ParticleNumberSector Mode (Occupation Mode) N) then
         letI : Nonempty (Common.ParticleNumberSector Mode (Occupation Mode) N) := hN
-        (Common.grandCanonicalSectorProbability (Config := Occupation Mode) ε β μ N : ℂ) *
+        (Common.grandCanonicalSectorProbability (Config := Occupation Mode) ε β μ hsum N : ℂ) *
           (Common.canonicalFullGibbsDensityOperator (Config := Occupation Mode) ε β N
             (Common.canonicalGibbsSummable_of_grandCanonical ε β μ N hsum)).expectation
               (operatorProduct (List.ofFn C))

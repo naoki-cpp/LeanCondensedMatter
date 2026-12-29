@@ -28,6 +28,10 @@ theorem intervalAverage_mono {a b : ℝ} {f g : ℝ → ℝ}
 theorem Function.Periodic.intervalAverage_comp_add_right {T : ℝ} {f : ℝ → ℝ}
     (hf : Function.Periodic f T) (a : ℝ) :
     (⨍ x in (0 : ℝ)..T, f (x + a)) = (⨍ x in (0 : ℝ)..T, f x) := by
+  by_cases hT : T = 0
+  · subst T
+    simp [setAverage_eq]
+  have _ht : T - 0 ≠ 0 := by rwa [sub_zero]
   simp only [interval_average_eq_div, sub_zero]
   rw [intervalIntegral.integral_comp_add_right, zero_add, add_comm T a]
   simp only [zero_add, hf.intervalIntegral_add_eq a 0]
@@ -44,6 +48,14 @@ theorem Function.Periodic.intervalAverage_translate_sub_eq_zero {T : ℝ} {f : �
 theorem intervalAverage_swap {a b c d : ℝ} (F : ℝ → ℝ → ℝ)
     (hF : Continuous (Function.uncurry F)) :
     (⨍ x in a..b, ⨍ y in c..d, F x y) = (⨍ y in c..d, ⨍ x in a..b, F x y) := by
+  by_cases hab : a = b
+  · subst b
+    simp [setAverage_eq]
+  by_cases hcd : c = d
+  · subst d
+    simp [setAverage_eq]
+  have _h₁ := sub_ne_zero.mpr hab.symm
+  have _h₂ := sub_ne_zero.mpr hcd.symm
   simp_rw [interval_average_eq_div, div_eq_mul_inv, intervalIntegral.integral_mul_const]
   have h := hF.continuousOn.integrableOn_compact
     (μ := volume) (isCompact_uIcc.prod isCompact_uIcc :

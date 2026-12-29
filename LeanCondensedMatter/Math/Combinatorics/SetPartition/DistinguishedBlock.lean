@@ -144,12 +144,12 @@ theorem sum_blockContaining_card_mul
   · refine Finset.sum_congr rfl fun B _ => ?_
     have h := Finset.card_le_card B.2.2
     unfold w
-    rw [Finset.card_sdiff_of_subset B.2.2, if_pos h]
+    rw [Finset.card_sdiff_of_subset B.2.2, ite_eq_left h]
   rw [sum_blockContaining_card s a ha w]
   refine Finset.sum_congr rfl fun j hj => ?_
   have h : j + 1 ≤ s.card := Finset.mem_range.mp hj
   unfold w
-  rw [if_pos h, nsmul_eq_mul, mul_assoc]
+  rw [ite_eq_left h, nsmul_eq_mul, mul_assoc]
 
 private theorem partitionProduct_partsCardSuccEquiv_symm
     (m : Finset α → R) {s : Finset α} {a : α} (ha : a ∈ s) (k : ℕ)

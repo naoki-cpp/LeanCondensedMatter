@@ -576,6 +576,7 @@ private theorem halfPlaneNe {b : Bool} {x : ℝ}
 
 private def underFilter (fn src : Expr) : MetaM Expr := do
   let mut f := fn.consumeMData
+  if f.isAppOfArity `Set.ofPred 2 then f := f.appArg!.consumeMData
   if f.isAppOfArity `Function.comp 5 then
     let a := f.getAppArgs
     f ← withLocalDeclD `i a[0]! fun i => do
@@ -693,6 +694,20 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   if op == `Finset.smul_sum && e.getAppNumArgs == 8 then
     let a := e.getAppArgs
     return some (a.set! 6 (← onRange a[7]! a[6]!))
+  -- filter_upwards elaborates to modus ponens on two sets belonging
+  -- to the same filter. Only its set arguments are evaluated eventually.
+  if op == `Filter.mp_mem then
+    let a := e.getAppArgs
+    let t ← inferType e
+    if t.isAppOfArity `Membership.mem 5 && t.getAppArgs[1]!.isAppOf `Filter then
+      let src := t.appFn!.appArg!
+      let mut args := a
+      for i in [:a.size] do
+        let x := a[i]!
+        if x.isLambda || x.isAppOf `Set.ofPred then
+          if ← withReducibleAndInstances <| isDefEq (← inferType x) t.getAppArgs[0]! then
+            args := args.set! i (← underFilter x src)
+      return some args
   if op == `Filter.IsBoundedUnder && e.getAppNumArgs == 5 then
     let a := e.getAppArgs
     return some (a.set! 4 (← underFilter a[4]! a[3]!))
@@ -960,6 +975,10 @@ private theorem rewriteSafe (a b : ℝ) (h : a = b) (_ha : a ≠ 0) (_hb : b ≠
     1 / a = 1 / b := congrArg (fun x : ℝ => 1 / x) h
 private theorem rewriteMissing (a b : ℝ) (h : a = b) :
     1 / a = 1 / b := congrArg (fun x : ℝ => 1 / x) h
+private theorem tailRewrite :
+    Filter.Eventually (fun n : ℕ => (1 : ℝ) / n = 1 / n) Filter.atTop := by
+  filter_upwards [Filter.eventually_gt_atTop (0 : ℕ)] with n _
+  rfl
 private theorem commuteBound (n : ℕ) :
     (∑ i ∈ Finset.range n, ∑ j ∈ Finset.range n, (n - j) + i) =
     ∑ j ∈ Finset.range n, ∑ i ∈ Finset.range n, (n - j) + i := Finset.sum_comm
@@ -1027,7 +1046,7 @@ run_cmd do
       throwError "domain proof regression for {name}: {missing}"
   for (name, expected) in #[(``rewriteSafe, true), (``rewriteMissing, false),
       (``branchRewrite, true), (``wrongBranchRewrite, false),
-      (``commuteBound, true), (``commuteTooFar, false),
+      (``tailRewrite, true), (``commuteBound, true), (``commuteTooFar, false),
       (``sumRewrite, true), (``sumRewriteBad, false)] do
     let .thmInfo t ← getConstInfo name | throwError "missing fixture {name}"
     let missing ← liftTermElabM <| missingBound #[] t.value
