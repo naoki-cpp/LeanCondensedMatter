@@ -101,7 +101,7 @@ private theorem length_orbitOn (σ : Perm ↥S) :
   calc
     _ = Fintype.card ↥S - (orbitFinpartition σ).parts.card :=
       transposition_wordLength_eq_card_sub_card_orbitFinpartition σ
-    _ = _ := congrArg₂ (· - ·) (Fintype.card_coe S) h
+    _ = _ := by rw [Fintype.card_coe, h]
 
 private noncomputable def assemble (π : Finpartition S)
     (c : ∀ B : π.parts, SingleOrbitPerm B.1) : Perm ↥S :=

@@ -76,7 +76,8 @@ theorem tendsto_inPlaneLadderSolvedVector_y_div
     (hdet : Tendsto (fun q => (1 - Matrix.planarRotationBlock (rung q)).det) l (nhds D)) (hD : D ≠ 0) :
     Tendsto (fun q => inPlaneLadderSolvedVector (rung q) 1 / scale q) l (nhds (b / D)) := by
   refine (hy.div hdet hD).congr' ?_
-  filter_upwards [hdet.eventually_ne hD, hscale] with q hd hq
+  refine ((hdet.eventually_ne hD).and hscale).mono ?_
+  rintro q ⟨hd, hq⟩
   rw [inPlaneLadderSolvedVector_apply_y _ hd, div_right_comm]
   rfl
 

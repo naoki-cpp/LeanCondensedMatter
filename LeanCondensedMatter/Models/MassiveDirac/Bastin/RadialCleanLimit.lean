@@ -83,7 +83,7 @@ private def radialInterbandBastinDominatingConstant
   pMax * radialInterbandBastinPairUniformBound e v m radius
 
 /-- Joint strong measurability of the Lorentzian-weighted radial spectator integrand for every
-strictly positive broadening. -/
+real broadening. -/
 private theorem stronglyMeasurable_radialInterbandPoleIntegrand
     (band : TwoBand) (e v m broadening : ℝ) (hm : m ≠ 0) :
     StronglyMeasurable
@@ -94,11 +94,15 @@ private theorem stronglyMeasurable_radialInterbandPoleIntegrand
   have _hm (p : ℝ) : (↑√(v ^ 2 * p ^ 2 + m ^ 2) : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (by positivity)
   have _he (p : ℝ) : √(energySq v m p 0) ≠ 0 := (energy_pos_of_mass_ne_zero v m p 0 hm).ne'
+  by_cases hb : broadening = 0
+  · subst broadening
+    simp [Lorentzian.spectralKernel]
+  have _hd (x : ℝ) : broadening ^ 2 + x ^ 2 ≠ 0 := by positivity
   simp_rw [targetCenteredInterbandSpectatorCurrentFactor_radial_eq
     band e v m _ _ broadening (ne_of_gt (energy_pos_of_mass_ne_zero v m _ 0 hm))]
   apply Measurable.stronglyMeasurable
-  unfold Lorentzian.spectralKernel
-    radialInterbandCurrentAmplitude interbandEnergyGap bandEnergy energy energySq
+  simp only [Lorentzian.spectralKernel, ite_eq_right hb]
+  unfold radialInterbandCurrentAmplitude interbandEnergyGap bandEnergy energy energySq
   measurability
 
 /-- The radial target-centered Bastin pair is strongly measurable in radial momentum

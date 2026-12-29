@@ -381,7 +381,8 @@ private theorem retarded_radial_uniform_shell_data (v m E hbar P : ℝ) [NeZero 
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let a := E ^ 2 - m ^ 2
     let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
-    have _hne := eventually_retarded_shift_ne_zero v m E hbar P hP
+    have _hne : ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ p : ℝ, z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0 :=
+      eventually_retarded_shift_ne_zero v m E hbar P hP
     0 < a ∧ Tendsto z (l.curry l) (nhds (a : ℂ)) ∧
       (∀ᶠ q in l.curry l, 0 < (z q).im) ∧ Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l ∧
       (∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √q.1) ∧
@@ -542,7 +543,8 @@ private theorem exists_uniform_retarded_radial_moment
   let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
   have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
       v m p 0 E q.2 q.1 hbar P = D q p := by simp [D, z, finiteCutoffContinuumBornDysonDenominator]
-  have _hne := eventually_retarded_shift_ne_zero v m E hbar P hP
+  have _hne : ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ p : ℝ, z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0 :=
+      eventually_retarded_shift_ne_zero v m E hbar P hP
   obtain ⟨ha, hz, hs, hw, hc, hM⟩ :=
     retarded_radial_uniform_shell_data v m E hbar P hv hh hP hmetal hcut
   obtain ⟨L, hL, hlim⟩ := exists_uniform_radial_moment_of_derivative (l.curry l) v P a R z

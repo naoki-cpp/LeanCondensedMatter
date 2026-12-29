@@ -276,7 +276,11 @@ theorem tendsto_cutoffMomentumGrid_integral_of_tendsto {X : Type*} [TopologicalS
       Complex.norm_natCast, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
     rw [div_mul_eq_mul_div]
     exact div_le_div_of_nonneg_right hle (by positivity)
-  simpa using hdiff.add
+  have htotal := hdiff.add
     (tendsto_cutoffMomentumGrid_integral R (fun k => F (x₀, k)) (hF.comp (continuous_const.prodMk continuous_id)))
+  rw [zero_add] at htotal
+  refine htotal.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+  exact sub_add_cancel _ _
 
 end DiskGrid

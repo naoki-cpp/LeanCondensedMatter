@@ -624,8 +624,8 @@ private theorem hasDerivAt_chartQuotient {f g : ℝ → ℝ} {x a b : ℝ}
     (hf : HasDerivAt f a x) (hg : HasDerivAt g b x) (hn : g x ≠ 0) :
     HasDerivAt (fun t => chartQuotient (f t) (g t))
       ((a * g x - f x * b) / g x ^ 2) x := by
-  have hne := hg.continuousAt.eventually_ne hn
-  apply (hf.fun_div hg hn).congr_of_eventuallyEq
+  have hne : Filter.Eventually (fun y => g y ≠ 0) (nhds x) := hg.continuousAt.eventually_ne hn
+  apply (hf.div hg hn).congr_of_eventuallyEq
   exact hne.mono fun _ ht => chartQuotient_eq ht
 
 /-- The y component of the northern-chart connection. Its x component is the

@@ -160,7 +160,8 @@ theorem tendstoUniformlyOn_integral_radial_subtracted {ι U : Type*} {l : Filter
       (((ht.sub_const I).norm.const_mul L).add (hsmall.const_mul (C * K)))
   rw [Metric.tendstoUniformlyOn_iff]
   intro ε hε
-  filter_upwards [hd, hC, he.eventually (Iio_mem_nhds hε)] with q hq hc hεq
+  refine ((hd.and hC).and (he.eventually (Iio_mem_nhds hε))).mono ?_
+  rintro q ⟨⟨hq, hc⟩, hεq⟩
   intro u hu
   rw [dist_comm, dist_eq_norm]
   have hx := integral_radial_subtracted_eq v P a (z q) (f₀ u) (H u) (hH u hu) hq

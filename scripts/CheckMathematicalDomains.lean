@@ -360,6 +360,10 @@ private theorem univCardBound {α : Type*} [Fintype α] [Nonempty α] :
 private theorem interCardBound {α : Type*} [DecidableEq α] (S T : Finset α) :
     (S ∩ T).card ≤ T.card := Finset.card_le_card Finset.inter_subset_right
 
+private theorem memberCardBound {α : Type*} [DecidableEq α] {S : Finset α}
+    {π : Finpartition S} {B : Finset α} (h : B ∈ π.parts) : 1 ≤ B.card :=
+  Finset.one_le_card.mpr (π.nonempty_of_mem_parts h)
+
 private theorem partCardBound {α : Type*} [DecidableEq α] {S : Finset α}
     {π : Finpartition S} (B : π.parts) : 1 ≤ B.val.card :=
   Finset.one_le_card.mpr (π.nonempty_of_mem_parts B.property)
@@ -386,7 +390,7 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isAppOf `Norm.norm then rs := rs.push ``normNe
   if x.isAppOf `Real.sqrt then rs := rs.push ``sqrtNe
   if x.isAppOf `HAdd.hAdd && target.getAppArgs[0]!.isConstOf `Real then
-    rs := rs ++ #[``metallicSqSum, ``sqSumGap, ``weightedSqSumGap, ``sqSumLeft, ``sqSumRight, ``weightedSqSumLeft, ``sqAddNonneg]
+    rs := rs ++ #[``metallicSqSum, ``sqSumGap, ``weightedSqSumGap, ``sqSumRight, ``sqSumLeft, ``weightedSqSumLeft, ``sqAddNonneg]
   if x.isAppOf `HAdd.hAdd && target.getAppArgs[0]!.isConstOf `Complex then
     rs := rs ++ #[``fourAddSqNe, ``complexWeightedSqSumRightFactor, ``complexWeightedSqSumLeft, ``complexSqSumLeft, ``complexSqSumRight, ``complexProductWidthNe,
       ``realAddImagNe, ``regulatedNe, ``imagShiftNe, ``realAddComplexNe,
@@ -721,6 +725,10 @@ private def onRange (s fn : Expr) : MetaM Expr := do
   let s := s.consumeMData
   let f := fn.consumeMData.headBeta
   unless f.isLambda do return fn
+  if s.isAppOf `Finpartition.parts then
+    return ← withLocalDeclD `i f.bindingDomain! fun i => do
+      let mem ← mkAppM ``Membership.mem #[s, i]
+      withLocalDeclD `hPart mem fun h => mkLambdaFVars #[i, h] (mkApp f i).headBeta
   if s.isAppOfArity `Finset.filter 4 then
     let pred := s.getAppArgs[1]!
     return ← withLocalDeclD `i f.bindingDomain! fun i => do
@@ -752,6 +760,17 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         -- Keep every argument not already visited as part of a conditional.
         let rest := e.getAppArgs.filter fun a => !args.contains a
         return some (if rhs.isAppOfArity `ite 5 then rest ++ #[lhs, rhs] else rest.push lhs)
+  if #[`continuous_finsetSum, `Finset.prod_coe_sort].contains op then
+    let a := e.getAppArgs
+    for s in a do
+      if s.isAppOf `Finset.range || s.isAppOf `Finpartition.parts then
+        let mut args := a
+        for i in [:a.size] do
+          let x := a[i]!.consumeMData
+          if x.isLambda && (x.find? needsBound).isSome && !(← isProof x) &&
+              (← isDefEq x.bindingDomain! (← inferType s).appArg!) then
+            args := args.set! i (← onRange s x)
+        return some args
   -- The derivative summand is evaluated on exactly the set in the conclusion.
   if op == `HasDerivAt.fun_sum then
     let t ← inferType e
@@ -809,7 +828,16 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
       let rest := a.filter fun x => !(x.isAppOfArity `Filter.Tendsto 3 &&
         (t.find? (· == x)).isSome)
       if rest.size < a.size then return some (rest.push t)
-  if op == `Finset.sum_comm || op == `congrArg₂ then
+  if #[`Finset.sum_comm, `Finset.sum_range_diag_flip].contains op then
+    let t ← inferType e
+    if t.isAppOfArity `Eq 3 then
+      let a := e.getAppArgs
+      -- The final argument is the bivariate summand. Its applications on
+      -- both sides are checked under the binders of the two iterated sums.
+      if a.back!.consumeMData.isLambda && t.appArg!.isAppOf `Finset.sum &&
+          t.appFn!.appArg!.isAppOf `Finset.sum then
+        return some (a.pop.push t)
+  if op == `congrArg₂ then
     let t ← inferType e
     if t.isAppOfArity `Eq 3 then
       let a := e.getAppArgs
@@ -865,7 +893,7 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         if (x.find? needsBound).isSome then
           a := a.set! i (← underFilter x src)
       return some a
-  if #[`HasDerivAt.congr_of_eventuallyEq, `Filter.Eventually.mono].contains op then
+  if #[`HasDerivAt.congr_of_eventuallyEq, `Filter.Eventually.and, `Filter.Eventually.mono].contains op then
     let mut a := e.getAppArgs
     for h in e.getAppArgs.push e do
       let t ← inferType h
@@ -909,13 +937,14 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         mkLambdaFVars #[i] (mkApp a[3]! arg).headBeta
       return some (a.set! 3 composed)
   -- In a limit combinator, pair each function with its own Tendsto premise.
-  unless #[`squeeze_zero', `Filter.Tendsto.smul, `Filter.Tendsto.eventually,
+  unless #[`tendsto_nhds, `tendsto_nhds_of_tendsto_nhdsWithin, `squeeze_zero', `Filter.Tendsto.smul, `Filter.Tendsto.eventually,
       `Filter.Tendsto.eventually_ne, `Filter.Tendsto.comp, `Filter.Tendsto.const_mul, `Filter.Tendsto.mul,
       `Filter.Tendsto.add, `Filter.Tendsto.sub_const, `Filter.Tendsto.const_sub, `Filter.Tendsto.sub, `Filter.Tendsto.neg, `Filter.Tendsto.div,
       `Filter.Tendsto.div_const, `Filter.Tendsto.norm, `Filter.Tendsto.mul_const, `Filter.Tendsto.neg_mul_atTop, `Filter.Tendsto.isBoundedUnder_le].contains op do return none
   let mut a := e.getAppArgs
   for h in e.getAppArgs.push e do
     let t ← inferType h
+    let t := if t.isAppOfArity `Iff 2 then t.appFn!.appArg! else t
     if t.isAppOfArity `Filter.Tendsto 5 then
       let args := t.getAppArgs
       for i in [:a.size] do
@@ -960,6 +989,9 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Bool × 
         if let some hy ← evidence goal lemmas 8 then
           let pf ← mkAppM ``exceedsNonneg #[x, hy]
           return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit seen lemmas body
+      if ty.isAppOf `Membership.mem && ty.getAppArgs.any (·.isAppOf `Finpartition.parts) then
+        let pf ← mkAppM ``memberCardBound #[x]
+        return ← withLetDecl `hCard (← inferType pf) pf fun _ => visit seen lemmas body
       -- A pointwise congruence proof receives membership in its actual range.
       if ty.isAppOf `Membership.mem && ty.getAppArgs.any (·.isAppOfArity `Finset.range 1) then
         let pf? : Option Expr ← try
@@ -1023,7 +1055,7 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Bool × 
     if let some msg ← visit seen lemmas f then return some msg
     if let some msg ← visit seen lemmas x then
       if let some op := f.getAppFn.constName? then
-        if msg.length < 104 then return some s!"{msg} via {op}"
+        if msg.length < 450 then return some s!"{msg} via {op}"
       return some msg
     return none
   | _ => return none

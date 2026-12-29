@@ -158,11 +158,12 @@ density response tends to `1/(z + Dq²)`, with `D = v²/(2r)`.
 This is a positive-real Laplace statement and makes no claim about a real-frequency pole. -/
 theorem tendsto_uniformCircleDensityResponse_diffusive
     (r z q v : ℝ) (hr : 0 < r) (hz : 0 < z) :
+    have _hd : z + v ^ 2 / (2 * r) * q ^ 2 ≠ 0 := by positivity
     Tendsto (fun ε : ℝ => if h : 0 < ε then
       ε ^ 2 * uniformCircleDensityResponse r (ε ^ 2 * z) (ε * (q * v)) hr
         (mul_pos (sq_pos_of_pos h) hz) else 0)
       (𝓝[>] 0) (𝓝 (1 / (z + (v ^ 2 / (2 * r)) * q ^ 2))) := by
-  have _hz : z + v ^ 2 / (2 * r) * q ^ 2 ≠ 0 := by positivity
+  intro _hz
   let x : ℝ → ℝ := fun ε => ε ^ 2 * z + r
   let y : ℝ → ℝ := fun ε => ε * (q * v)
   have hxpos (ε : ℝ) : 0 < x ε := add_pos_of_nonneg_of_pos (mul_nonneg (sq_nonneg _) hz.le) hr
@@ -202,16 +203,18 @@ theorem tendsto_uniformCircleDensityResponse_diffusive
   filter_upwards [self_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))] with ε hε
   have he : ε ≠ 0 := (Set.mem_Ioi.mp hε).ne'
   rw [dite_eq_left (Set.mem_Ioi.mp hε)]
+  have hK : 0 ≤ A ε := le_trans (by positivity)
+    (circleStreamingMoment_bounds _ _ (add_pos_of_nonneg_of_pos (by positivity) hr)).1
+  have hdε : 0 < z + r * (q * v) ^ 2 * A ε :=
+    add_pos_of_pos_of_nonneg hz (mul_nonneg (mul_nonneg hr.le (sq_nonneg _)) hK)
+  have _hprod := mul_ne_zero (pow_ne_zero 2 he) hdε.ne'
+  have _hsum : ε ^ 2 * z + r * (ε * (q * v)) ^ 2 * A ε ≠ 0 := by positivity
   unfold uniformCircleDensityResponse
   change (1 - (ε * (q * v)) ^ 2 * A ε) / (z + r * (q * v) ^ 2 * A ε) =
     ε ^ 2 * ((1 - (ε * (q * v)) ^ 2 * A ε) /
       (ε ^ 2 * z + r * (ε * (q * v)) ^ 2 * A ε))
   rw [show ε ^ 2 * z + r * (ε * (q * v)) ^ 2 * A ε =
     ε ^ 2 * (z + r * (q * v) ^ 2 * A ε) by ring]
-  have hK : 0 ≤ A ε := le_trans (by positivity)
-    (circleStreamingMoment_bounds _ _ (add_pos_of_nonneg_of_pos (by positivity) hr)).1
-  have hdε : 0 < z + r * (q * v) ^ 2 * A ε :=
-    add_pos_of_pos_of_nonneg hz (mul_nonneg (mul_nonneg hr.le (sq_nonneg _)) hK)
   field_simp [he, hdε.ne']
 
 end

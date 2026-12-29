@@ -54,7 +54,7 @@ theorem star_dysonGreenMatrix (H : HamiltonianParameters) (z : ℂ) (S : PauliMa
   have hshift : star (z • (1 : PauliMatrix) - hamiltonian H px py - S) =
       star z • (1 : PauliMatrix) - hamiltonian H px py - star S := by
     rw [star_sub, star_sub, star_smul, star_one, (hamiltonian_isHermitian H px py).isSelfAdjoint.star_eq]
-  have _hu := h.star
+  have _hu : IsUnit (star z • (1 : PauliMatrix) - hamiltonian H px py - star S) := hshift ▸ h.star
   rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_nonsing_inv,
     ← Matrix.star_eq_conjTranspose, hshift]
 

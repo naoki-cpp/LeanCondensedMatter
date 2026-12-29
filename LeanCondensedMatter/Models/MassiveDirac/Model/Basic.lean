@@ -204,7 +204,10 @@ theorem berryCurvature_neg_mass (band : TwoBand) (v m px py : ℝ) :
       -berryCurvature band v m px py := by
   by_cases hE : energy v m px py = 0
   · have hn : energy v (-m) px py = 0 := (energy_neg_mass v m px py).trans hE
-    simp only [berryCurvature, ite_eq_left hn, ite_eq_left hE, neg_zero]
+    have hz (a : ℝ) (ha : energy v a px py = 0) : berryCurvature band v a px py = 0 := by
+      unfold berryCurvature
+      exact if_pos ha
+    rw [hz _ hn, hz _ hE, neg_zero]
   · have hn : energy v (-m) px py ≠ 0 := by rwa [energy_neg_mass]
     simp only [berryCurvature, ite_eq_right hn, ite_eq_right hE]
     simp [energy_neg_mass, neg_div]

@@ -100,10 +100,9 @@ theorem tendsto_longitudinal : Tendsto A.longitudinal l (𝓝[>] 0) := by
 
 private theorem eventually_log_longitudinal_ne_zero :
     ∀ᶠ x in l, log (A.longitudinal x) ≠ 0 := by
-  filter_upwards [(A.tendsto_log_longitudinal_div_barrier ht hp hP).eventually_ne
-    (by norm_num : (-1 : ℝ) ≠ 0), ht.eventually (eventually_gt_atTop 0)] with x hx ht'
-  intro h
-  exact hx (by rw [h, zero_div])
+  have h := tendsto_nhdsWithin_iff.mp (A.tendsto_longitudinal ht hp hP)
+  exact (h.2.and (h.1.eventually (Iio_mem_nhds zero_lt_one))).mono fun _ hx =>
+    (Real.log_neg hx.1 hx.2).ne
 
 /-- The limiting log ratio is `2 − c` for subexponential prefactors. The Hall
 signal must eventually be nonzero but need not keep a fixed sign. -/
@@ -121,7 +120,8 @@ theorem tendsto_log_anomalousHall_div_log_longitudinal
   rw [show (0 + A.enhancement * 0 + (2 - A.enhancement) * (-1)) / (-1) =
       2 - A.enhancement by ring] at h
   refine h.congr' ?_
-  filter_upwards [hp, hh, ht.eventually (eventually_gt_atTop 0), hn] with x px hx' tx hn'
+  refine (((hp.and hh).and (ht.eventually (eventually_gt_atTop 0))).and hn).mono ?_
+  rintro x ⟨⟨⟨px, hx'⟩, tx⟩, hn'⟩
   have lx : 0 < A.longitudinal x := mul_pos px (exp_pos _)
   have pm := Real.rpow_pos_of_pos px A.enhancement
   have lm := Real.rpow_pos_of_pos lx (2 - A.enhancement)

@@ -495,18 +495,18 @@ theorem tendsto_arctan_div_sub_arctan_div_nhdsGT_zero
       l (nhds Real.pi) := by
   have hpos :
       Tendsto (fun x => Real.arctan (f x / width x)) l (nhds (Real.pi / 2)) := by
-    change Tendsto (Real.arctan ∘ fun x => f x / width x) l (nhds (Real.pi / 2))
-    simpa only [div_eq_mul_inv, Function.comp_apply] using
-      tendsto_nhds_of_tendsto_nhdsWithin
+    refine (tendsto_nhds_of_tendsto_nhdsWithin
         (Real.tendsto_arctan_atTop.comp
-          (hf.pos_mul_atTop ha (tendsto_inv_nhdsGT_zero.comp hwidth)))
+          (hf.pos_mul_atTop ha (tendsto_inv_nhdsGT_zero.comp hwidth)))).congr' ?_
+    filter_upwards [hwidth.eventually self_mem_nhdsWithin] with x hx
+    simp only [Function.comp_apply, div_eq_mul_inv]
   have hneg :
       Tendsto (fun x => Real.arctan (g x / width x)) l (nhds (-(Real.pi / 2))) := by
-    change Tendsto (Real.arctan ∘ fun x => g x / width x) l (nhds (-(Real.pi / 2)))
-    simpa only [div_eq_mul_inv, Function.comp_apply] using
-      tendsto_nhds_of_tendsto_nhdsWithin
+    refine (tendsto_nhds_of_tendsto_nhdsWithin
         (Real.tendsto_arctan_atBot.comp
-          (hg.neg_mul_atTop hb (tendsto_inv_nhdsGT_zero.comp hwidth)))
+          (hg.neg_mul_atTop hb (tendsto_inv_nhdsGT_zero.comp hwidth)))).congr' ?_
+    filter_upwards [hwidth.eventually self_mem_nhdsWithin] with x hx
+    simp only [Function.comp_apply, div_eq_mul_inv]
   simpa only [show Real.pi / 2 - (-(Real.pi / 2)) = Real.pi by ring] using hpos.sub hneg
 
 /-- A quadratic Lorentzian whose center approaches a value inside the fixed radial
