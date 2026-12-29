@@ -27,7 +27,10 @@ Unless stated otherwise, numbering follows Stancil and Prabhakar,
   gives its product law with all other site labels fixed. The contraction
   `spinDot` therefore inherits the single-spin Casimir \(3\hbar^2 I/4\) at
   coincident sites (`spinDot_self`). At distinct sites `spinDot_eq_exchange`
-  gives \(\hbar^2(2P_{ij}-I)/4\), where \(P_{ij}\) swaps the two labels.
+  uses the [Pauli completeness relation](../../LeanCondensedMatter/Math/LinearAlgebra/Matrix/Pauli.lean)
+  to obtain \(\hbar^2(2P_{ij}-I)/4\), where \(P_{ij}\) swaps the two labels.
+  Reconstructing a matrix unit in the Pauli basis gives this relation via
+  Mathlib's `Matrix.trace_single_mul` and `Matrix.trace_mul_single`.
 - Site exchange uses `LinearIsometryEquiv.piLpCongrLeft`. The one-flip embedding
   uses `isometryOfOrthonormal` for the configurations with one down spin.
 - [Ladders](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CreationAnnihilation.lean),
