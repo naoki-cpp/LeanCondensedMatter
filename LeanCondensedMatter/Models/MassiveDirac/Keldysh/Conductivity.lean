@@ -97,10 +97,8 @@ theorem sigmaI_add_sigmaII_clean (i j : Fin 2) (a b μ hbar P : ℝ)
         regularizedStredaSurfacePrimitiveTrace (H (x, y)) (J i (x, y)) (J j (x, y)) a η) := by
   unfold sigmaI sigmaII diskConductivity
   rw [← mul_add, ← diskIntegral_add hI hII]
-  congr 1
-  apply congrArg (diskIntegral P)
-  funext x y
-  exact surfaceKernel_add_seaKernel_clean H J η i j a b μ (x, y) (hH (x, y)) hη hμ
+  exact congrArg (diskConductivity hbar P) (funext fun x => funext fun y =>
+    surfaceKernel_add_seaKernel_clean H J η i j a b μ (x, y) (hH (x, y)) hη hμ)
 
 /-- In the zero-disorder specialization the existing finite-broadening
 Born–Dyson tensor supplies precisely the surface part of the sum. -/
