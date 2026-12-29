@@ -127,8 +127,8 @@ theorem commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody
     hmean, LieRing.of_associative_ring_bracket]
   have h := Matrix.sum_weight_sub_mul_eq_sum_diagonal_reverseCommutator
     (fun i => -(n i : ℂ)) (c C) (c B)
-  simp only [c, Matrix.mul_apply, neg_sub_neg, ← Complex.ofReal_sub, neg_mul, ← mul_neg,
-    neg_sub] at h
+  simp only [Matrix.mul_apply, neg_sub_neg, ← Complex.ofReal_sub, neg_mul, ← mul_neg, neg_sub] at h
+  simp only [c, C] at h
   simp only [hdiag, sub_apply, inner_sub_right, OrthonormalBasis.inner_clm_mul_eq_sum,
     mul_comm _ (n _ : ℂ)]
   rw [← h, Finset.mul_sum]
@@ -137,7 +137,7 @@ theorem commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody
   simp only [finiteLehmannTableTransitionData, oneBodyLehmannTable,
     LehmannTransitionData.timeTerm, orderedLehmannTransitionData_weight,
     orderedLehmannTransitionData_energyGap, orderedLehmannTransitionWeight,
-    orderedLehmannEnergyGap, C,
+    orderedLehmannEnergyGap,
     inner_heisenbergEvolution_of_eigenvectors one (basis j) (basis i) (ε j) (ε i)
       (heigen j) (heigen i) A (t - s)]
   ac_rfl
