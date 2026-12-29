@@ -73,9 +73,12 @@ to characterize stationary densities, without an energy basis or a Gibbs assumpt
 `Frequency` owns the transform convention, real-valued harmonic profiles, convergence hypotheses
 and filter orders. `Lehmann.Transition` is scalar transition data independent of the operator
 realization. `Lehmann.Eigenbasis.Data` supplies the basis, energy and state data;
-`Lehmann.Eigenbasis.Dynamics` constructs the density state and free phases without importing
-frequency integrability. The time-domain and frequency-domain representation modules import the
-kernel and integrability owners at their actual use sites.
+`Lehmann.Eigenbasis.Dynamics` constructs the density state and proves the commutator
+expansion using Hilbert basis completeness and Mathlib’s `Equiv.hasSum_iff` and `HasSum.sub`.
+The ordered products are absolutely summable, so exchanging the indices in the reverse product
+gives the factor `pₘ − pₙ` without a finite-index assumption. The time-domain kernel uses
+the weights scaled by `i/ℏ`. The finite table uses the reverse commutator and hence `pₙ − pₘ`.
+The frequency-domain representation handles positive switching and time integration.
 
 The directories describe semantic responsibilities, not an assertion of a strict linear import
 order. A response kernel depends on free dynamics, while the Kubo theorem also depends on

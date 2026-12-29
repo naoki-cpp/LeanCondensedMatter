@@ -1,4 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Transition
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.TimeDomain
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Integrability
 
@@ -31,6 +32,16 @@ noncomputable section
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {ι : Type*}
 variable (system : BoundedFreeSystem H)
+
+/-- The eigenbasis Lehmann series converges at every positive switching rate. -/
+theorem summable_eigenbasisLehmannSeries_of_pos
+    (data : EnergyEigenbasisLehmannData system ι)
+    (A B : H →L[ℂ] H) (omega eta : ℝ) (heta : 0 < eta) :
+    Summable fun mn : ι × ι =>
+      (eigenbasisTransitionData system data A B mn).frequencyTerm omega eta :=
+  LehmannTransitionData.summable_frequencyTerm_of_pos omega eta
+    (eigenbasisTransitionData system data A B)
+    (summable_norm_eigenbasisTransitionWeight system data A B) heta
 
 /-- The fixed-positive-rate physical susceptibility equals the countable eigenbasis Lehmann
 resolvent series. -/

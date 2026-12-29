@@ -1,5 +1,6 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Data
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
 
@@ -71,16 +72,11 @@ theorem sum_transitionNumerator_eq_eigenbasisExpectation_reverse_commutator
     (∑ mn : ι × ι,
       (finiteLehmannTableOfEigenbasis system data A B).transitionNumerator mn.1 mn.2) =
       (eigenbasisDensityOperator system data).expectation (B * A - A * B) := by
-  rw [map_sub, eigenbasisExpectation_mul_eq_tsum, eigenbasisExpectation_mul_eq_tsum,
-    tsum_fintype, tsum_fintype]
-  have hswap :=
-    (Equiv.prodComm ι ι).sum_comp (eigenbasisForwardWeight system data B A)
-  rw [← hswap, ← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro mn _
+  rw [← neg_sub (A * B) (B * A), map_neg,
+    ← (hasSum_eigenbasisCommutator system data A B).tsum_eq, tsum_fintype,
+    ← Finset.sum_neg_distrib]
   simp only [FiniteLehmannTable.transitionNumerator, finiteLehmannTableOfEigenbasis,
-    eigenbasisForwardWeight, Equiv.prodComm_apply, Prod.swap, Complex.ofReal_sub]
-  ring
+    ← neg_mul, ← Complex.ofReal_neg, neg_sub]
 
 /-- The contact term preserves holomorphy in the open upper half-plane. -/
 theorem ResponseChannel.analyticOnNhd_finiteComplexEnergyResponse
