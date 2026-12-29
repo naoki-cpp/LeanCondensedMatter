@@ -161,7 +161,10 @@ theorem tendstoUniformlyOn_integral_radial_subtracted {ι U : Type*} {l : Filter
   rw [Metric.tendstoUniformlyOn_iff]
   intro ε hε
   refine ((hd.and hC).and (he.eventually (Iio_mem_nhds hε))).mono ?_
-  rintro q ⟨⟨hq, hc⟩, hεq⟩
+  intro q hdata
+  have hq := hdata.1.1
+  have hc := hdata.1.2
+  have hεq := hdata.2
   intro u hu
   rw [dist_comm, dist_eq_norm]
   have hx := integral_radial_subtracted_eq v P a (z q) (f₀ u) (H u) (hH u hu) hq

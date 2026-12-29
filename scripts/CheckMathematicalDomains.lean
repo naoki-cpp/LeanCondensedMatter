@@ -662,7 +662,8 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
       for i in [:a.size] do
         if (a[i]!.find? needsBound).isNone then continue
         let aty ← inferType a[i]!
-        if aty.isForall && (← withReducibleAndInstances <| isDefEq aty.bindingDomain! ty.bindingDomain!) then
+        unless aty.isForall do continue
+        if ← withReducibleAndInstances <| isDefEq aty.bindingDomain! ty.bindingDomain! then
           a := a.set! i (← underFilter a[i]! src)
       return mkAppN f.getAppFn a
   if f.isAppOfArity `Set.ofPred 2 then f := f.appArg!.consumeMData
@@ -767,8 +768,10 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         let mut args := a
         for i in [:a.size] do
           let x := a[i]!.consumeMData
-          if x.isLambda && (x.find? needsBound).isSome && !(← isProof x) &&
-              (← isDefEq x.bindingDomain! (← inferType s).appArg!) then
+          unless x.isLambda do continue
+          unless (x.find? needsBound).isSome do continue
+          if ← isProof x then continue
+          if ← isDefEq x.bindingDomain! (← inferType s).appArg! then
             args := args.set! i (← onRange s x)
         return some args
   -- The derivative summand is evaluated on exactly the set in the conclusion.
@@ -893,6 +896,16 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         if (x.find? needsBound).isSome then
           a := a.set! i (← underFilter x src)
       return some a
+  if op == `Filter.eventually_curry_iff then
+    let t ← inferType e
+    if t.isAppOfArity `Iff 2 then
+      let lhs := t.appFn!.appArg!
+      if lhs.isAppOfArity `Filter.Eventually 3 then
+        let mut a := e.getAppArgs
+        for i in [:a.size] do
+          if a[i]! == lhs.appFn!.appArg! then
+            a := a.set! i (← underFilter a[i]! lhs.appArg!)
+        return some a
   if #[`HasDerivAt.congr_of_eventuallyEq, `Filter.Eventually.and, `Filter.Eventually.mono].contains op then
     let mut a := e.getAppArgs
     for h in e.getAppArgs.push e do
@@ -937,7 +950,7 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         mkLambdaFVars #[i] (mkApp a[3]! arg).headBeta
       return some (a.set! 3 composed)
   -- In a limit combinator, pair each function with its own Tendsto premise.
-  unless #[`tendsto_nhds, `tendsto_nhds_of_tendsto_nhdsWithin, `squeeze_zero', `Filter.Tendsto.smul, `Filter.Tendsto.eventually,
+  unless #[`Filter.Tendsto.mono_right, `tendsto_nhds, `tendsto_nhds_of_tendsto_nhdsWithin, `squeeze_zero', `Filter.Tendsto.smul, `Filter.Tendsto.eventually,
       `Filter.Tendsto.eventually_ne, `Filter.Tendsto.comp, `Filter.Tendsto.const_mul, `Filter.Tendsto.mul,
       `Filter.Tendsto.add, `Filter.Tendsto.sub_const, `Filter.Tendsto.const_sub, `Filter.Tendsto.sub, `Filter.Tendsto.neg, `Filter.Tendsto.div,
       `Filter.Tendsto.div_const, `Filter.Tendsto.norm, `Filter.Tendsto.mul_const, `Filter.Tendsto.neg_mul_atTop, `Filter.Tendsto.isBoundedUnder_le].contains op do return none
