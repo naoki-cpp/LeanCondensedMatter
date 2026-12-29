@@ -240,7 +240,7 @@ theorem sourceVertexDysonCoefficient_eq_shiftedDispersion {r E : ℕ}
     (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
     sourceVertexDysonCoefficient ε β μ g externalLabel externalTime n =
-      insertionChemicalPotentialFactor μ externalLabel externalTime *
+      Common.insertionChemicalPotentialFactor μ externalLabel externalTime *
         sourceVertexDysonCoefficient
           (fun k => ε k - μ) β 0 g externalLabel externalTime n := by
   unfold sourceVertexDysonCoefficient sourceVertexDysonIntegrand
@@ -259,13 +259,13 @@ private theorem sourceVertexDysonIntegrand_eq_sum
     (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     sourceVertexDysonIntegrand ε β μ g externalLabel externalTime σ =
-      insertionChemicalPotentialFactor μ externalLabel externalTime *
+      Common.insertionChemicalPotentialFactor μ externalLabel externalTime *
         ∑ d : FixedWickDiagram Mode r E n externalLabel,
           d.1.dysonFixedTimeAmplitude (fun k => ε k - μ) β g externalTime σ := by
   classical
   unfold sourceVertexDysonIntegrand
   let δ : Mode → ℝ := fun k => ε k - μ
-  let c := insertionChemicalPotentialFactor μ externalLabel externalTime
+  let c := Common.insertionChemicalPotentialFactor μ externalLabel externalTime
   change _ = c * ∑ d : FixedWickDiagram Mode r E n externalLabel,
     d.1.dysonFixedTimeAmplitude δ β g externalTime σ
   simp only [WickDiagram.dysonFixedTimeAmplitude_eq_sign_mul, ← Finset.mul_sum,
@@ -299,7 +299,7 @@ theorem evenBlockDysonIntegrand_eq_sum_fixedTimeAmplitude
           (((stableEventOrder time σ).map fun e =>
             ((sourceEventBlock owner e).map
               (vertexEventOperator ε labels (time ∘ owner) q σ)).prod).prod) =
-      insertionChemicalPotentialFactor μ labels (time ∘ owner) *
+      Common.insertionChemicalPotentialFactor μ labels (time ∘ owner) *
         ∑ d : FixedWickDiagram Mode r E n labels,
           d.1.dysonFixedTimeAmplitude (fun i => ε i - μ) β g (time ∘ owner) σ := by
   simpa only [sourceVertexDysonIntegrand,
@@ -310,7 +310,7 @@ omit [LinearOrder Mode] [Fintype Mode] in
 private theorem insertionChemicalPotentialFactor_zero {E : ℕ}
     (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
-    insertionChemicalPotentialFactor 0 externalLabel externalTime = 1 :=
+    Common.insertionChemicalPotentialFactor 0 externalLabel externalTime = 1 :=
   Finset.prod_eq_one (fun i _ => by
     cases externalLabel i <;> simp [Common.ladderChemicalPotentialFactor])
 
@@ -368,7 +368,7 @@ theorem sourceVertexDysonSeries_eq_shiftedSourceDysonSeries {r E : ℕ}
     (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     sourceVertexDysonSeries ε β μ g externalLabel externalTime =
-      PowerSeries.C (insertionChemicalPotentialFactor μ externalLabel externalTime) *
+      PowerSeries.C (Common.insertionChemicalPotentialFactor μ externalLabel externalTime) *
         sourceDysonSeries (fun k => ε k - μ) β g externalLabel externalTime := by
   ext n
   simp only [PowerSeries.coeff_C_mul, sourceVertexDysonSeries, sourceDysonSeries,

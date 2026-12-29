@@ -21,6 +21,17 @@ noncomputable def heisenbergEvolve {E : Type*} [AddCommGroup E] [Module ℂ E]
     (U : ℝ → E ≃ₗ[ℂ] E) (τ : ℝ) : Module.End ℂ E ≃ₐ[ℂ] Module.End ℂ E :=
   (U τ).conjAlgEquiv ℂ
 
+/-- Pointwise exponential rescaling of an ordered operator product.
+The enumeration fixes the order of operators. Only the scalar exponent is summed
+over the unordered index type. -/
+theorem orderedProduct_eq_exp_sum_smul {ι A : Type*} [Fintype ι] [Semiring A] [Algebra ℂ A]
+    {n : ℕ} (order : Fin n ≃ ι) (X Y : ι → A) (z : ι → ℂ)
+    (h : ∀ i, X i = Complex.exp (z i) • Y i) :
+    ((List.ofFn order).map X).prod =
+      Complex.exp (∑ i, z i) • ((List.ofFn order).map Y).prod := by
+  simp only [List.map_ofFn, Function.comp_def, h]
+  rw [ScalarExchange.prod_ofFn_smul, ← Complex.exp_sum, Equiv.sum_comp order z]
+
 /-- A finite ordered product of eigenoperators evolves with the sum of their energy shifts.
 The operators need not commute, and the number of factors is arbitrary. -/
 theorem heisenbergEvolve_prod_ofFn_eq_smul
@@ -31,10 +42,12 @@ theorem heisenbergEvolve_prod_ofFn_eq_smul
       Complex.exp ((τ : ℂ) * (δ i : ℂ)) • A i) :
     α (List.ofFn A).prod =
       Complex.exp ((τ : ℂ) * ((∑ i, δ i : ℝ) : ℂ)) • (List.ofFn A).prod := by
-  simp only [map_list_prod, List.map_ofFn, Function.comp_def, h]
-  rw [ScalarExchange.prod_ofFn_smul, ← Complex.exp_sum, ← Finset.mul_sum]
+  have hp := orderedProduct_eq_exp_sum_smul (Equiv.refl (Fin n))
+    (fun i => α (A i)) A (fun i => (τ : ℂ) * (δ i : ℂ)) h
+  simp only [List.map_ofFn, Function.comp_def, Equiv.refl_apply, ← Finset.mul_sum] at hp
+  rw [map_list_prod, List.map_ofFn]
   push_cast
-  rfl
+  exact hp
 
 /-- On an invariant algebraic domain it suffices to differentiate scalar matrix
 elements. Neither the generator nor the observable needs an operator norm. -/

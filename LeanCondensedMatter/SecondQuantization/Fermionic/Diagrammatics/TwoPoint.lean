@@ -38,7 +38,7 @@ noncomputable def twoPointDysonCoefficient {n : ℕ}
 /-- The connected two-point coefficient, including the physical external insertion factor. -/
 noncomputable def connectedTwoPointDysonCoefficient (ε : Mode → ℝ) (β μ : ℝ)
     (g : NumberConservingVertexLabel Mode r → ℂ) (i j : Mode) (τ τ' : ℝ) (n : ℕ) : ℂ :=
-  twoPointChemicalPotentialFactor μ τ τ' *
+  Complex.exp ((μ : ℂ) * ((τ' : ℂ) - (τ : ℂ))) *
     connectedSourceDysonCoefficient (K := 1) (fun k => ε k - μ) β g
       (twoPointExternalLabels i j) (twoPointExternalTimes τ τ') n
 
@@ -51,7 +51,7 @@ noncomputable def twoPointDysonSeries (ε : Mode → ℝ) (β μ : ℝ)
 /-- The connected two-point series obtained from the general connected diagram sum. -/
 noncomputable def connectedTwoPointDysonSeries (ε : Mode → ℝ) (β μ : ℝ)
     (g : NumberConservingVertexLabel Mode r → ℂ) (i j : Mode) (τ τ' : ℝ) : PowerSeries ℂ :=
-  PowerSeries.C (twoPointChemicalPotentialFactor μ τ τ') *
+  PowerSeries.C (Complex.exp ((μ : ℂ) * ((τ' : ℂ) - (τ : ℂ)))) *
     connectedSourceDysonSeries (K := 1) (fun k => ε k - μ) β g
       (twoPointExternalLabels i j) (twoPointExternalTimes τ τ')
 
@@ -155,7 +155,7 @@ theorem coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries
   let w (d : D) := d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ')
   haveI : Nonempty ↥(Finset.univ : Finset (Fin 1)) := ⟨⟨0, Finset.mem_univ _⟩⟩
   simp only [unamputatedOneParticleIrreducibleTwoPointDysonSeries, PowerSeries.coeff_mk,
-    connectedTwoPointDysonCoefficient, twoPointChemicalPotentialFactor, Complex.ofReal_zero,
+    connectedTwoPointDysonCoefficient, Complex.ofReal_zero,
     zero_mul, Complex.exp_zero, one_mul, sub_zero, connectedSourceDysonCoefficient]
   calc
     _ = ∑ d : D, if V d then (if C d then w d else 0) else 0 := by

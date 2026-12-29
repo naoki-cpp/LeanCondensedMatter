@@ -216,11 +216,11 @@ theorem coeff_grandCanonicalGroupedSourceCumulant_eq_sum_preconnected
     PowerSeries.coeff n (Finpartition.cumulantFromMoment
       (fun C => grandCanonicalExternalSubsetMomentSeries ε β μ g labels times (C.sup id))
       (Finpartition.fibers group).parts) =
-      insertionChemicalPotentialFactor μ labels times *
+      Common.insertionChemicalPotentialFactor μ labels times *
         ∑ d : VacuumFreeFixedWickDiagram Mode r E n labels,
           if (d.1.1.vertexGraph.map (Sum.map group id)).Preconnected then
             d.1.1.dysonAmplitude (fun k => ε k - μ) β g times else 0 := by
-  unfold grandCanonicalExternalSubsetMomentSeries insertionChemicalPotentialFactor
+  unfold grandCanonicalExternalSubsetMomentSeries Common.insertionChemicalPotentialFactor
   rw [Finpartition.cumulantFromMoment_grouped_mul_elementWeights, ← map_prod, PowerSeries.coeff_C_mul,
     coeff_groupedSourceCumulant_eq_sum_preconnected group hs _ β hβ g labels times hE n heven hsep]
 
@@ -318,8 +318,8 @@ private theorem selectedMoment_mul_partition
     let u := Finset.restrictEvenOrder times ∅ heven
     rw [vacuumFreeSourceDysonSeries_no_slots (by simp : (∅ : Finset (Fin (2 * E))).card / 2 = 0)
       (fun k => ε k - μ) β hβ g x u]
-    have hf : insertionChemicalPotentialFactor μ x u = 1 := by
-      unfold insertionChemicalPotentialFactor
+    have hf : Common.insertionChemicalPotentialFactor μ x u = 1 := by
+      unfold Common.insertionChemicalPotentialFactor
       apply Finset.prod_of_isEmpty
     rw [hf]
     simp [grandCanonicalExternalSubsetMomentSeries, externalSubsetMomentSeries]

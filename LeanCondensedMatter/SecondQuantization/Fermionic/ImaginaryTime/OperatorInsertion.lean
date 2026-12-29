@@ -38,23 +38,6 @@ theorem evolvedLadderOperator_creation (ε : Mode → ℝ) (τ : ℝ) (i : Mode)
     evolvedLadderOperator ε ⟨τ, .creation i⟩ = imaginaryTimeEvolve ε τ (create i) :=
   rfl
 
-/-- Total physical-to-effective-dispersion scalar of a finite family of operator insertions. -/
-noncomputable def insertionChemicalPotentialFactor {ι : Type*} [Fintype ι]
-    (μ : ℝ) (labels : ι → Common.LadderLabel Mode) (times : ι → ℝ) : ℂ :=
-  ∏ i, Common.ladderChemicalPotentialFactor μ (times i) (labels i)
-
-/-- A uniform energy shift contributes the scalar of the operator's particle-number charge. -/
-theorem evolvedLadderOperator_eq_shiftedDispersion
-    (ε : Mode → ℝ) (μ τ : ℝ) (label : Common.LadderLabel Mode) :
-    evolvedLadderOperator ε ⟨τ, label⟩ =
-      Common.ladderChemicalPotentialFactor μ τ label •
-        evolvedLadderOperator (fun k => ε k - μ) ⟨τ, label⟩ := by
-  cases label <;>
-    simp only [Common.ladderChemicalPotentialFactor, Common.LadderLabel.energyShift,
-      Complex.ofReal_neg, mul_neg, ← neg_mul, evolvedLadderOperator_annihilation,
-      evolvedLadderOperator_creation, imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create,
-      smul_smul, ← Complex.exp_add, Complex.ofReal_sub, mul_sub, add_sub_cancel]
-
 /-- One operator insertion or one full number-conserving interaction-picture vertex. -/
 noncomputable def vertexEventOperator {E n k : ℕ}
     (ε : Mode → ℝ)
