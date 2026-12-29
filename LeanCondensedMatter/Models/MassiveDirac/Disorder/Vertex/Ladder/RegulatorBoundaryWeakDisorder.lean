@@ -310,6 +310,8 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
   refine ⟨?_, ?_⟩
   · have h := ((hB.pow 2).neg).div (hA.mul hD) (mul_ne_zero ha hd)
     rw [show a * a ^ 2 = a ^ 3 by ring] at h
+    have _hAD : ∀ᶠ q in l.curry l, A q * D q ≠ 0 :=
+      ((hA.eventually_ne ha).and (hD.eventually_ne hd)).mono fun _ hq => mul_ne_zero hq.1 hq.2
     apply h.congr'
     change ∀ᶠ q in l.curry l, -(R q 1 / (q.1 : ℂ)) ^ 2 / (A q * D q) =
       (S q 0 - F q) / (q.1 : ℂ) ^ 2
