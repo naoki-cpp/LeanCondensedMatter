@@ -28,6 +28,7 @@ private theorem exists_product_bound :
   intro s hs x y hx hy
   have hs' : 0 < s := by linarith
   have h (t : ℝ) (ht : s / 2 ≤ t) : ‖J₀ t‖ ^ 2 + ‖J₁ t‖ ^ 2 ≤ K / s := by
+    have _ht : 0 < t := by linarith
     refine (hC t (by linarith)).trans ?_
     apply (div_le_div_iff₀ (by linarith : 0 < t) hs').mpr
     unfold K

@@ -29,14 +29,14 @@ private theorem norm_besselJ_one_le_one (x : ℝ) : ‖J₁ x‖ ≤ 1 := by
 /-- Zero extension of the radial Jacobian times the resolvent off the unit shell.
 The assigned values at ±1 are excluded from both integration intervals. -/
 def radialResolventWeight (x : ℝ) : ℂ :=
-  if 1 - (x : ℂ)^2 = 0 then 0 else (x : ℂ) / (1 - (x : ℂ)^2)
+  if 1 - (x : ℂ) ^ 2 = 0 then 0 else (x : ℂ) / (1 - (x : ℂ) ^ 2)
 
-theorem radialResolventWeight_eq {x : ℝ} (hx : 1 - (x : ℂ)^2 ≠ 0) :
-    radialResolventWeight x = (x : ℂ) / (1 - (x : ℂ)^2) := ite_eq_right hx
+theorem radialResolventWeight_eq {x : ℝ} (hx : 1 - (x : ℂ) ^ 2 ≠ 0) :
+    radialResolventWeight x = (x : ℂ) / (1 - (x : ℂ) ^ 2) := ite_eq_right hx
 
 theorem continuousOn_radialResolventWeight {a b : ℝ} (hn : ∀ x ∈ Set.Icc a b, 1 - x ^ 2 ≠ 0) :
     ContinuousOn radialResolventWeight (Set.Icc a b) := by
-  have h (x) (hx : x ∈ Set.Icc a b) : 1 - (x : ℂ)^2 ≠ 0 := by exact_mod_cast hn x hx
+  have h (x) (hx : x ∈ Set.Icc a b) : 1 - (x : ℂ) ^ 2 ≠ 0 := by exact_mod_cast hn x hx
   exact (Complex.continuous_ofReal.continuousOn.div
     (continuous_const.sub (Complex.continuous_ofReal.pow 2)).continuousOn h).congr
       (fun x hx => radialResolventWeight_eq (h x hx))
@@ -45,17 +45,17 @@ private def numerator (s x : ℝ) : ℂ :=
   ((J₀ s - J₂ s) / 2) * (x * J₁ (s*x)) - J₁ s * J₀ (s*x)
 
 private def primitive (s x : ℝ) : ℂ :=
-  if 1 - (x : ℂ)^2 = 0 then 0 else
-  numerator s x / (1 - (x : ℂ)^2) + J₁ s * J₀ (s*x)
+  if 1 - (x : ℂ) ^ 2 = 0 then 0 else
+  numerator s x / (1 - (x : ℂ) ^ 2) + J₁ s * J₀ (s*x)
 
 private def correction (s x : ℝ) : ℂ :=
-  if 1 - (x : ℂ)^2 = 0 then 0 else
-  2 * (x : ℂ) * numerator s x / (1 - (x : ℂ)^2)^2
+  if 1 - (x : ℂ) ^ 2 = 0 then 0 else
+  2 * (x : ℂ) * numerator s x / (1 - (x : ℂ) ^ 2)^2
 
 private theorem derivative_primitive {s x : ℝ} (hs : 0 < s) (hx : 1 - x ^ 2 ≠ 0) :
     HasDerivAt (primitive s)
       (radialResolventWeight x * besselPair s x + correction s x) x := by
-  have hn : 1 - (x : ℂ)^2 ≠ 0 := by exact_mod_cast hx
+  have hn : 1 - (x : ℂ) ^ 2 ≠ 0 := by exact_mod_cast hx
   have h := (hasDerivAt_scaled_besselJ_zero s x).const_mul (J₁ s)
   have hq := ((hasDerivAt_mul_scaled_besselJ_one s x).const_mul
     ((J₀ s - J₂ s) / 2)).sub h
@@ -75,7 +75,7 @@ private theorem derivative_primitive {s x : ℝ} (hs : 0 < s) (hx : 1 - x ^ 2 �
     ring
   · filter_upwards [hc.continuousAt.eventually_ne hn] with t ht
     simp only [primitive, ite_eq_right ht, numerator, Pi.add_apply, Pi.div_apply, Pi.sub_apply,
-      Pi.pow_apply, Complex.ofReal_one]
+      Pi.pow_apply]
 
 /-- Sum of the absolute values of the two Bessel coefficients in the primitive.
 At positive radius these are the derivative of J₁ and J₁ itself. -/
@@ -85,6 +85,7 @@ theorem tendsto_besselPairCoefficientNorm : Tendsto besselPairCoefficientNorm at
   have h : Tendsto J₀ atTop (𝓝 0) := by simpa using tendsto_besselJ_nat 0
   have g : Tendsto J₁ atTop (𝓝 0) := by simpa using tendsto_besselJ_nat 1
   have k : Tendsto J₂ atTop (𝓝 0) := by simpa using tendsto_besselJ_nat 2
+  change Tendsto (fun t => besselPairCoefficientNorm t) _ _
   simpa [besselPairCoefficientNorm] using (((h.sub k).div_const 2).norm.add g.norm)
 
 private theorem size_nonneg (s : ℝ) : 0 ≤ besselPairCoefficientNorm s := add_nonneg (norm_nonneg _) (norm_nonneg _)
@@ -118,7 +119,7 @@ private theorem endpoint_bound {x δ : ℝ} (hx : 0 ≤ x) (hd : 0 < δ) (h : δ
 private theorem norm_primitive (s : ℝ) {x δ : ℝ} (hx : 0 ≤ x) (hd : 0 < δ) (h : δ ≤ |1 - x|) :
     ‖primitive s x‖ ≤ besselPairCoefficientNorm s * (1 / δ + 1) := by
   have hx' := gap_ne hx hd h
-  have hn : 1 - (x : ℂ)^2 ≠ 0 := by exact_mod_cast hx'
+  have hn : 1 - (x : ℂ) ^ 2 ≠ 0 := by exact_mod_cast hx'
   rw [primitive, ite_eq_right hn]
   refine (norm_add_le _ _).trans ?_
   rw [norm_div, norm_mul (J₁ s), ← Complex.ofReal_pow, ← Complex.ofReal_one, ← Complex.ofReal_sub,
@@ -135,7 +136,7 @@ private def majorant (s x : ℝ) : ℝ :=
 
 private theorem norm_correction (s x : ℝ) (hx : 0 ≤ x) (hn : 1 - x ^ 2 ≠ 0) :
     ‖correction s x‖ ≤ majorant s x := by
-  have hn' : 1 - (x : ℂ)^2 ≠ 0 := by exact_mod_cast hn
+  have hn' : 1 - (x : ℂ) ^ 2 ≠ 0 := by exact_mod_cast hn
   rw [correction, ite_eq_right hn', majorant, ite_eq_right hn]
   rw [norm_div, norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg hx, norm_pow,
     ← Complex.ofReal_pow, ← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real,
@@ -201,7 +202,7 @@ theorem norm_integral_besselPair_away (s a b δ : ℝ) (hs : 0 < s) (hab : a ≤
         (continuous_const.mul (continuous_besselJ_zero_real.comp
           ((continuous_const (y := s)).mul continuous_id)))
     apply ContinuousOn.intervalIntegrable_of_Icc hab
-    have hgap (x) (hx : x ∈ Set.Icc a b) : 1 - (x : ℂ)^2 ≠ 0 := by exact_mod_cast hn x hx
+    have hgap (x) (hx : x ∈ Set.Icc a b) : 1 - (x : ℂ) ^ 2 ≠ 0 := by exact_mod_cast hn x hx
     exact ((((continuous_const (y := (2 : ℂ))).mul Complex.continuous_ofReal).mul hn').continuousOn.div
       (((continuous_const (y := (1 : ℂ))).sub (Complex.continuous_ofReal.pow 2)).pow 2).continuousOn
         (fun x hx => pow_ne_zero 2 (hgap x hx))).congr (fun x hx => ite_eq_right (hgap x hx))

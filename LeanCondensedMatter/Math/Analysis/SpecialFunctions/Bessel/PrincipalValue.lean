@@ -20,19 +20,27 @@ open scoped ComplexConjugate Topology
 
 /-- Regular remainder after subtracting a pole at unit radial frequency. -/
 def shellRemainder (f : ℝ → ℂ) (x : ℝ) : ℂ :=
-  -((x : ℂ) / (1 + x)) * dslope f 1 x
+  if 1 + (x : ℂ) = 0 then 0 else -((x : ℂ) / (1 + x)) * dslope f 1 x
+
+private theorem radial_add_ne {x : ℝ} (hx : 0 ≤ x) : 1 + (x : ℂ) ≠ 0 := by
+  exact_mod_cast (show 1 + x ≠ 0 by positivity)
+
+theorem radial_gap_ne {x : ℝ} (hx : 0 ≤ x) (hne : x ≠ 1) : 1 - (x : ℂ) ^ 2 ≠ 0 := by
+  exact_mod_cast (show 1 - x^2 ≠ 0 by intro he; apply hne; nlinarith)
 
 /-- Principal value of the radial integral with weight `x/(1−x²)` at cutoff `L > 1`. -/
 def radialPV (L : ℝ) (f : ℝ → ℂ) : ℂ :=
   (∫ x in (0 : ℝ)..L, shellRemainder f x) - (Real.log (L ^ 2 - 1) : ℂ) / 2 * f 1
 
 theorem shellRemainder_eq (f : ℝ → ℂ) {x : ℝ} (hx : 0 ≤ x) (hne : x ≠ 1) :
+    have _hg := radial_gap_ne hx hne
     shellRemainder f x = (x : ℂ) * (f x - f 1) / (1 - (x : ℂ) ^ 2) := by
-  rw [shellRemainder, dslope_of_ne f hne, slope_def_module, Complex.real_smul,
+  intro _hg
+  have h₂ := radial_add_ne hx
+  rw [shellRemainder, ite_eq_right h₂, dslope_of_ne f hne, slope_def_module, Complex.real_smul,
     Complex.ofReal_inv, Complex.ofReal_sub, Complex.ofReal_one]
   have h₁ : (x : ℂ) - 1 ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast hne)
-  have h₂ : 1 + (x : ℂ) ≠ 0 := by exact_mod_cast (show (1 : ℝ) + x ≠ 0 by positivity)
-  rw [show 1 - (x : ℂ)^2 = -((x : ℂ) - 1) * (1 + x) by ring]
+  rw [show 1 - (x : ℂ) ^ 2 = -((x : ℂ) - 1) * (1 + x) by ring]
   field_simp
 
 theorem continuousOn_shellRemainder {f : ℝ → ℂ} (hc : Continuous f)
@@ -40,11 +48,10 @@ theorem continuousOn_shellRemainder {f : ℝ → ℂ} (hc : Continuous f)
     ContinuousOn (shellRemainder f) (Set.Ici 0) := by
   have h : Continuous (dslope f 1) := continuousOn_univ.mp
     ((continuousOn_dslope Filter.univ_mem).mpr ⟨hc.continuousOn, hd⟩)
-  refine (Complex.continuous_ofReal.continuousOn.div
-    (continuous_const.add Complex.continuous_ofReal).continuousOn ?_).neg.mul h.continuousOn
-  intro x hx
-  change 1 + (x : ℂ) ≠ 0
-  exact_mod_cast (show 1 + x ≠ 0 by linarith [Set.mem_Ici.mp hx])
+  have hc₀ := Complex.continuous_ofReal.continuousOn.div
+    ((continuous_const (y := (1 : ℂ))).add Complex.continuous_ofReal).continuousOn
+    (s := Set.Ici 0) (fun x hx => radial_add_ne (Set.mem_Ici.mp hx))
+  exact (hc₀.neg.mul h.continuousOn).congr (fun x hx => ite_eq_right (radial_add_ne hx))
 
 theorem intervalIntegrable_shellRemainder {f : ℝ → ℂ} (hc : Continuous f)
     (hd : DifferentiableAt ℝ f 1) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
@@ -62,6 +69,7 @@ theorem radialPV_linear (L : ℝ) (hL : 0 ≤ L) {f g : ℝ → ℂ}
     filter_upwards [(volume : Measure ℝ).ae_ne 1] with x hx
     rw [Set.uIoc_of_le hL]
     intro h
+    have _hg := radial_gap_ne h.1.le hx
     simp only [shellRemainder_eq _ h.1.le hx]
     ring
   unfold radialPV
@@ -80,6 +88,7 @@ theorem conj_radialPV {L : ℝ} (hL : 0 ≤ L) {f : ℝ → ℂ} (hf : ∀ x, co
   apply integral_congr_ae
   filter_upwards [ae_restrict_of_ae ((volume : Measure ℝ).ae_ne 1),
     ae_restrict_mem measurableSet_Ioc] with x hx h
+  have _hg := radial_gap_ne h.1.le hx
   simp only [shellRemainder_eq _ h.1.le hx, map_div₀, map_mul, map_sub, map_one, map_pow,
     Complex.conj_ofReal, hf]
 
@@ -120,12 +129,11 @@ theorem integral_radialPV_comm (L R : ℝ) (hL : 0 ≤ L) (hR : 0 ≤ R)
     (∫ s in (0 : ℝ)..R, radialPV L (F s)) = radialPV L (fun x => ∫ s in (0 : ℝ)..R, F s x) := by
   let U (s x : ℝ) := shellRemainder (F s) x
   have hu : ContinuousOn (Function.uncurry U) (Set.Icc 0 R ×ˢ Set.Icc 0 L) := by
-    refine (((Complex.continuous_ofReal.comp continuous_snd).continuousOn.div
-      (continuous_const.add (Complex.continuous_ofReal.comp continuous_snd)).continuousOn
-        ?_).neg.mul (continuous_dslope_param hd hdc).continuousOn)
-    intro z hz
-    change 1 + (z.2 : ℂ) ≠ 0
-    exact_mod_cast (show 1 + z.2 ≠ 0 by linarith [hz.2.1])
+    have hc' : Continuous (fun z : ℝ × ℝ => (z.2 : ℂ)) := Complex.continuous_ofReal.comp continuous_snd
+    have hw := hc'.continuousOn.div ((continuous_const (y := (1 : ℂ))).add hc').continuousOn
+      (s := Set.Icc 0 R ×ˢ Set.Icc 0 L) (fun z hz => radial_add_ne hz.2.1)
+    exact (hw.neg.mul (continuous_dslope_param hd hdc).continuousOn).congr
+      (fun z hz => ite_eq_right (radial_add_ne hz.2.1))
   have hi : Integrable (Function.uncurry U)
       ((volume.restrict (Set.Ioc 0 R)).prod (volume.restrict (Set.Ioc 0 L))) := by
     rw [Measure.prod_restrict]
@@ -145,6 +153,7 @@ theorem integral_radialPV_comm (L R : ℝ) (hL : 0 ≤ L) (hR : 0 ≤ R)
   apply integral_congr_ae
   filter_upwards [ae_restrict_mem measurableSet_Ioc,
     ae_restrict_of_ae ((volume : Measure ℝ).ae_ne 1)] with x h hx
+  have _hg := radial_gap_ne h.1.le hx
   simp only [shellRemainder_eq _ h.1.le hx]
   rw [integral_div, integral_const_mul, integral_sub
     ((hF x).integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self)

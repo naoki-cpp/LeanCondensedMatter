@@ -115,14 +115,17 @@ theorem besselJ_zero_sq_add_one_sq_tendsto_zero :
         Complex.besselJ 1 (r : ℂ) ^ 2)
       Filter.atTop (nhds (0 : ℂ)) := by
   obtain ⟨K, hK⟩ := exists_besselJ_energy_bound
-  apply tendsto_zero_iff_norm_tendsto_zero.mpr
-  refine squeeze_zero' (Filter.Eventually.of_forall fun _ => norm_nonneg _) ?_
-    ((Filter.tendsto_id : Filter.Tendsto (fun r : ℝ => r)
-      Filter.atTop Filter.atTop).const_div_atTop K)
-  filter_upwards [Filter.eventually_ge_atTop (2 : ℝ)] with r hr
-  apply (norm_add_le _ _).trans
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  filter_upwards [Filter.eventually_ge_atTop (2 : ℝ), Filter.eventually_gt_atTop (K / ε)]
+    with r hr hrε
+  have hr' : 0 < r := by linarith
+  rw [dist_zero_right]
+  refine (norm_add_le _ _).trans_lt ?_
   rw [norm_pow, norm_pow]
-  exact hK r hr
+  exact (hK r hr).trans_lt ((div_lt_iff₀ hr').mpr (by
+    rw [mul_comm]
+    exact (div_lt_iff₀ hε).mp hrε))
 
 /-- The large-cutoff limit of the finite-interval first-order Bessel radial
 moment is exactly one half. The result is stated as a limit of finite
