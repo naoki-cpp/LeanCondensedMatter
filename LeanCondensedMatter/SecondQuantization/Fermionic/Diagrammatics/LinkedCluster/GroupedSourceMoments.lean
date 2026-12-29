@@ -312,11 +312,11 @@ private theorem selectedMoment_mul_partition
   classical
   rcases eq_or_ne S ∅ with rfl | hn
   · rw [sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries ε β μ hβ]
-    let : IsEmpty (Fin (2 * ((∅ : Finset (Fin (2 * E))).card / 2))) :=
+    let : IsEmpty (Fin (2 * (∅ : Finset (Fin (2 * E))).halfCard heven)) :=
       inferInstanceAs (IsEmpty (Fin 0))
     let x := Finset.restrictEvenOrder labels ∅ heven
     let u := Finset.restrictEvenOrder times ∅ heven
-    rw [vacuumFreeSourceDysonSeries_no_slots (by simp : (∅ : Finset (Fin (2 * E))).card / 2 = 0)
+    rw [vacuumFreeSourceDysonSeries_no_slots (rfl : (∅ : Finset (Fin (2 * E))).halfCard heven = 0)
       (fun k => ε k - μ) β hβ g x u]
     have hf : Common.insertionChemicalPotentialFactor μ x u = 1 := by
       unfold Common.insertionChemicalPotentialFactor
