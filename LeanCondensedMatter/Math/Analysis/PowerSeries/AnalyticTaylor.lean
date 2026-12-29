@@ -26,13 +26,14 @@ convergence of a quotient is assumed.
 open scoped BigOperators Topology
 open MeasureTheory
 
-/-- Applying a continuous linear functional to a convergent vector power series
-gives the scalar series of its values on the coefficients. -/
-theorem HasSum.apply_pow_smul {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
-    [NormedAddCommGroup E] [NormedSpace 𝕜 E] {c : ℕ → E} {x : E} {z : 𝕜}
-    (h : HasSum (fun n => z ^ n • c n) x) (L : E →L[𝕜] 𝕜) :
-    HasSum (fun n => z ^ n * L (c n)) (L x) := by
-  simpa only [Function.comp_def, map_smul, smul_eq_mul] using h.map L L.continuous
+/-- A continuous linear map preserves a convergent weighted sum term by term. -/
+theorem HasSum.map_weighted {ι R E F : Type*} [Semiring R]
+    [AddCommMonoid E] [Module R E] [TopologicalSpace E]
+    [AddCommMonoid F] [Module R F] [TopologicalSpace F]
+    {w : ι → R} {c : ι → E} {x : E}
+    (h : HasSum (fun i => w i • c i) x) (L : E →L[R] F) :
+    HasSum (fun i => w i • L (c i)) (L x) := by
+  simpa only [Function.comp_def, map_smul] using h.map L L.continuous
 
 /-- A real or complex scalar power series summing to `f` everywhere has infinite radius.
 Summability at each nonnegative real argument gives the required norm bound. -/
