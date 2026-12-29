@@ -1,6 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws
 import LeanCondensedMatter.QuantumTheory.Dynamics.HeisenbergDerivation
 import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation
+import LeanCondensedMatter.Math.Analysis.ODE.Linear
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.SpecialFunctions.Exponential
@@ -52,6 +53,24 @@ theorem schrodingerEquation (ψ : H) (t : ℝ) :
   have h := evaluation.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_freePropagator system t)
   simpa [evaluation, Function.comp_def, schrodingerGenerator, mul_apply_eq_comp,
     smul_apply] using h
+
+/-- A continuous linear map intertwining bounded Hamiltonians at the same ℏ
+intertwines their Schrödinger evolutions. The map need not be surjective. -/
+theorem freePropagator_apply_intertwine {K : Type*}
+    [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
+    (target : BoundedFreeSystem K) (j : H →L[ℂ] K)
+    (hH : ∀ x, target.hamiltonian.1 (j x) = j (system.hamiltonian.1 x))
+    (hhbar : target.hbar = system.hbar) (t : ℝ) (x : H) :
+    freePropagator target t (j x) = j (freePropagator system t x) := by
+  let G := (schrodingerGenerator target).restrictScalars ℝ
+  have hj (s : ℝ) : HasDerivAt (fun r => j (freePropagator system r x))
+      (G (j (freePropagator system s x))) s := by
+    change HasDerivAt _ ((-(Complex.I / (target.hbar : ℂ))) •
+      target.hamiltonian.1 (j (freePropagator system s x))) s
+    rw [hhbar, hH, ← map_smul]
+    exact (j.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt s (schrodingerEquation system x s)
+  exact congrFun (NormedSpace.eq_of_hasDerivAt_linear (G := fun _ => G) continuous_const
+    (schrodingerEquation target (j x)) hj (s := 0) (by simp)) t
 
 /-- Explicit bounded Heisenberg equation
 `dA_H/dt = (i/ℏ) [H₀, A_H]`. -/

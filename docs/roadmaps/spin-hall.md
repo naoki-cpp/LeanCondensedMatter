@@ -150,8 +150,9 @@ alone omits them. No DC limit is taken.
 
 The [one-particle reduction](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/OneParticleResponse.lean)
 `displacementConductivity_oneParticleFock_eq_finiteLehmannTable` uses the
-isometric degree-one embedding, a single occupied eigenvector and the same
-`ℏ` under second quantization, not a full Fock eigenbasis.
+isometric degree-one embedding `j`, a single occupied eigenvector, matching
+`ℏ` and `H j = j h`. The Rashba hopping Hamiltonian satisfies this relation by
+`boundedOneBodyOperator_apply_oneParticle`.
 
 [`RectangleBenchmark`](../../LeanCondensedMatter/Models/RashbaExchange/RectangleBenchmark.lean)
 uses origin `(1/2,1)`, `ℏ = q = a = t = 1`, `S_z = σ_z/2`, onsite energy

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility
@@ -6,28 +7,27 @@ set_option linter.style.header false
 
 /-! # One-electron Kubo response in the full finite Fock space
 
-A normalized eigenvector of the one-body Hamiltonian defines a physical
-rank-one stationary state of the second-quantized Hamiltonian. The
-one-particle restriction of bounded second quantization and its Lie
-homomorphism property identify the full-Fock causal kernel with the
-one-particle kernel, with [Panhans–Ortmann, Eq. (3)](https://arxiv.org/pdf/2104.08608#page=2) written measured-first. For a finite energy eigenbasis with one
-occupied level, the existing Lehmann table evaluates this response.
-No diagonalization or thermodynamic limit is assumed.
+The Hamiltonian need only act as the prescribed one-body Hamiltonian on
+the embedded one-electron sector. The measured and source operators are
+one-body lifts and preserve this sector. Their two-time commutator uses
+the measured-first convention of [Panhans–Ortmann, Eq. (3)](https://arxiv.org/pdf/2104.08608#page=2).
+A normalized energy eigenvector gives a stationary state for the
+contact-inclusive displacement response.
 -/
 
 namespace SecondQuantization.Fermionic.Transport
 
 open QuantumTheory QuantumTheory.LinearResponse
-open _root_.SecondQuantization.Fermionic.AlgebraicFock (finiteSecondQuantization
-  finiteSecondQuantization_ofAlgebraic finiteSecondQuantization_lie
-  finiteSecondQuantization_apply_oneParticle inner_finiteSecondQuantization_oneParticle
-  finiteSecondQuantization_exp_conjugate)
+open _root_.SecondQuantization.Fermionic.AlgebraicFock
+  (finiteHilbertOneParticleEmbedding finiteSecondQuantization finiteSecondQuantization_apply_oneParticle)
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 noncomputable section
 
 variable {Site : Type*} [LinearOrder Site] [Fintype Site]
+
+local notation "j₁" => (finiteHilbertOneParticleEmbedding (EuclideanSpace.basisFun Site ℂ))
 
 /-- Free dynamics of a self-adjoint finite hopping Hamiltonian in Fock space. -/
 noncomputable def finiteHoppingFreeSystem
@@ -47,21 +47,10 @@ noncomputable def finiteHoppingOneParticleFreeSystem
     (hbar : ℝ) (hhbar : 0 < hbar) :
     BoundedFreeSystem (EuclideanSpace ℂ Site) where
   hamiltonian := ⟨Common.finiteHilbertOperatorAlgEquiv K, by
-    let A := Common.finiteHilbertOperatorAlgEquiv K
-    change IsSelfAdjoint A
-    have hA : IsSelfAdjoint (finiteSecondQuantization A) := by
-      rw [show finiteSecondQuantization A = boundedOneBodyOperator K from
-        finiteSecondQuantization_ofAlgebraic K]
-      exact hK
     apply ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr
     intro x y
-    let j := AlgebraicFock.finiteHilbertOneParticleEmbedding
-      (EuclideanSpace.basisFun Site ℂ)
-    have h := (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hA) (j x) (j y)
-    change inner ℂ (finiteSecondQuantization A (j x)) (j y) =
-      inner ℂ (j x) (finiteSecondQuantization A (j y)) at h
-    change inner ℂ (A x) y = inner ℂ x (A y)
-    simpa only [j, finiteSecondQuantization_apply_oneParticle,
+    have h := (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hK) (j₁ x) (j₁ y)
+    simpa only [ContinuousLinearMap.coe_coe, boundedOneBodyOperator_apply_oneParticle,
       LinearIsometry.inner_map_map] using h⟩
   hbar := hbar
   hbar_pos := hhbar
@@ -69,8 +58,7 @@ noncomputable def finiteHoppingOneParticleFreeSystem
 /-- The physical one-electron state in the actual finite lattice Fock space. -/
 def oneParticleFockState (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1)) :
     ↥(Metric.sphere (0 : Common.FiniteHilbertFock (Occupation Site)) 1) :=
-  ⟨AlgebraicFock.finiteHilbertOneParticleEmbedding
-      (EuclideanSpace.basisFun Site ℂ) ψ.1,
+  ⟨j₁ ψ.1,
     by simpa only [Metric.mem_sphere, dist_zero_right, LinearIsometry.norm_map] using
        norm_eq_of_mem_sphere ψ⟩
 
@@ -78,61 +66,36 @@ def oneParticleFockState (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1
 theorem isStationary_oneParticleFockState
     (one : BoundedFreeSystem (EuclideanSpace ℂ Site))
     (many : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
-    (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
+    (hH : ∀ v, many.hamiltonian.1 (j₁ v) = j₁ (one.hamiltonian.1 v))
     (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1)) (energy : ℝ)
     (hψ : one.hamiltonian.1 ψ.1 = (energy : ℂ) • ψ.1) :
     IsStationary (freePropagatorGroup many)
       (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site))
         (oneParticleFockState (Site := Site) ψ)).expectation := by
   apply isStationary_pure_of_eigenvector many _ energy
-  let j := AlgebraicFock.finiteHilbertOneParticleEmbedding
-    (EuclideanSpace.basisFun Site ℂ)
-  change many.hamiltonian.1 (j ψ.1) = (energy : ℂ) • j ψ.1
-  rw [hH, finiteSecondQuantization_apply_oneParticle, hψ, map_smul]
-
-/-- Bounded Heisenberg evolution of a second-quantized one-body observable
-is the second quantization of the original one-body evolution. -/
-theorem finiteSecondQuantization_heisenbergEvolution
-    (one : BoundedFreeSystem (EuclideanSpace ℂ Site))
-    (many : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
-    (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
-    (hhbar : many.hbar = one.hbar)
-    (A : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (t : ℝ) :
-    finiteSecondQuantization (heisenbergEvolution (freePropagatorGroup one) t A) =
-      heisenbergEvolution (freePropagatorGroup many) t (finiteSecondQuantization A) := by
-  have hgen : schrodingerGenerator many =
-      finiteSecondQuantization (schrodingerGenerator one) := by
-    simp only [schrodingerGenerator, hhbar, hH, map_smul]
-  simp only [heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp, hgen]
-  have htime (s : ℝ) :
-      ((s : ℂ) • schrodingerGenerator one = s • schrodingerGenerator one) ∧
-      ((s : ℂ) • finiteSecondQuantization (schrodingerGenerator one) =
-        s • finiteSecondQuantization (schrodingerGenerator one)) := by
-    constructor <;> exact (RCLike.real_smul_eq_coe_smul (K := ℂ) s _).symm
-  rw [(htime (-t)).1, (htime t).1, (htime (-t)).2, (htime t).2]
-  simpa only [neg_smul, neg_neg] using
-    finiteSecondQuantization_exp_conjugate (b := EuclideanSpace.basisFun Site ℂ)
-      (schrodingerGenerator one) A (-t)
+  change many.hamiltonian.1 (j₁ ψ.1) = (energy : ℂ) • j₁ ψ.1
+  rw [hH, hψ, map_smul]
 
 /-- The two-time commutator kernel restricts to the one-electron sector.
 This holds for any normalized initial vector, not only an energy eigenvector. -/
 theorem commutatorSusceptibility_oneParticleFock
     (one : BoundedFreeSystem (EuclideanSpace ℂ Site))
     (many : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
-    (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
+    (hH : ∀ v, many.hamiltonian.1 (j₁ v) = j₁ (one.hamiltonian.1 v))
     (hhbar : many.hbar = one.hbar) (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1))
     (A B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (t s : ℝ) :
     commutatorSusceptibility (freePropagatorGroup many) many.hbar
       (QuantumTheory.pure (oneParticleFockState ψ)).expectation
       (finiteSecondQuantization A) (finiteSecondQuantization B) t s =
     commutatorSusceptibility (freePropagatorGroup one) one.hbar (QuantumTheory.pure ψ).expectation A B t s := by
-  rw [commutatorSusceptibility, commutatorSusceptibility, hhbar,
-    ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar A t,
-    ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar B s,
-    ← finiteSecondQuantization_lie (b := EuclideanSpace.basisFun Site ℂ)]
-  simp only [DensityOperator.expectation_pure]
-  exact congrArg ((Complex.I / (one.hbar : ℂ)) * ·)
-    (inner_finiteSecondQuantization_oneParticle _ ψ.1 ψ.1)
+  have hU (r : ℝ) (v : EuclideanSpace ℂ Site) :
+      freePropagator many r (j₁ v) = j₁ (freePropagator one r v) :=
+    freePropagator_apply_intertwine one many (j₁).toContinuousLinearMap hH hhbar r v
+  simp only [commutatorSusceptibility, hhbar, DensityOperator.expectation_pure,
+    oneParticleFockState, LieRing.of_associative_ring_bracket, sub_apply,
+    heisenbergEvolution_freePropagatorGroup_apply, mul_apply_eq_comp, hU,
+    finiteSecondQuantization, finiteSecondQuantization_apply_oneParticle]
+  rw [← map_sub, LinearIsometry.inner_map_map]
 
 /-- The full-Fock susceptibility of any normalized one-particle state
 equals the original one-particle susceptibility. This is a pointwise
@@ -141,7 +104,7 @@ stationarity, or a positive-rate assumption on the totalized integral. -/
 theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock
     (one : BoundedFreeSystem (EuclideanSpace ℂ Site))
     (many : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
-    (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
+    (hH : ∀ v, many.hamiltonian.1 (j₁ v) = j₁ (one.hamiltonian.1 v))
     (hhbar : many.hbar = one.hbar)
     (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1))
     (A B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site)
@@ -164,7 +127,7 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannT
     {ι : Type*} [Fintype ι]
     (one : BoundedFreeSystem (EuclideanSpace ℂ Site))
     (many : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
-    (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
+    (hH : ∀ v, many.hamiltonian.1 (j₁ v) = j₁ (one.hamiltonian.1 v))
     (hhbar : many.hbar = one.hbar)
     (data : EnergyEigenbasisLehmannData one ι) (occupied : ι)
     (hoccupied : data.probability occupied = 1)
@@ -190,14 +153,13 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannT
 
 /-- For any one-body displacement and source, the stationary physical
 one-electron Fock conductivity is evaluated by the one-particle Lehmann
-table. The many-body Hamiltonian is the second quantization of the one-body
-Hamiltonian, with the same hbar; no lattice geometry or Peierls source is required. -/
+table. The two dynamics agree on the one-electron sector at the same ℏ. -/
 theorem displacementConductivity_oneParticleFock_eq_finiteLehmannTable
     {ι : Type*} [Fintype ι]
     (volume : QuantumTheory.Transport.PositiveVolume)
     (one : BoundedFreeSystem (EuclideanSpace ℂ Site))
     (many : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
-    (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
+    (hH : ∀ v, many.hamiltonian.1 (j₁ v) = j₁ (one.hamiltonian.1 v))
     (hhbar : many.hbar = one.hbar)
     (data : EnergyEigenbasisLehmannData one ι) (occupied : ι)
     (hoccupied : data.probability occupied = 1)
