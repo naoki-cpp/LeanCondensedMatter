@@ -69,7 +69,9 @@ theorem WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_compon
           (d.componentExternalTime externalTime B)
           (d.componentInteractionTime σ B)).pairEndpointEquiv)
       (fun B p => mixedShuffle.slotEquiv ⟨B, p⟩)
-      (fun B p => Or.inl (d.componentMixedPairEquiv_apply externalTime σ B p))
+      (fun B p => Or.inl (by
+        set_option maxRecDepth 4096 in
+          exact d.componentMixedPairEquiv_apply externalTime σ B p))
       blockOrder blockOrder.injective).trans ?_
     congr 1
     unfold FamilySlotShuffleTo.orderedBlockInversionCount
