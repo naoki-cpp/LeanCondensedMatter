@@ -45,21 +45,6 @@ theorem eq_one_sub_integral_of_hasDerivAt {V U : ℝ → A}
     _ = 1 + (-(lam • ∫ σ in (0 : ℝ)..τ, V σ * U σ)) := by rw [← hFTC]
     _ = _ := by abel
 
-omit [CompleteSpace A] in
-/-- Uniform pointwise norm control of every generic Volterra-integrand term on `[0, β]`. -/
-theorem norm_integrand_le_of_bound {V : ℝ → A} {β M σ : ℝ}
-    (hOne : ‖(1 : A)‖ ≤ 1)
-    (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
-    (hσ : σ ∈ Icc (0 : ℝ) β) (lam : ℂ) (n : ℕ) :
-    ‖lam • (V σ * (lam ^ n • coeff V n σ))‖ ≤
-      (‖lam‖ * M) * ((‖lam‖ * M * β) ^ n / n.factorial) := by
-  have hterm := norm_term_le_uniform_of_bound hOne h lam n hσ
-  rw [norm_smul, mul_assoc]
-  exact mul_le_mul_of_nonneg_left
-    ((norm_mul_le _ _).trans
-      (mul_le_mul (h σ hσ) hterm (norm_nonneg _) ((norm_nonneg _).trans (h σ hσ))))
-    (norm_nonneg lam)
-
 /-- The generic Volterra integrand series may be exchanged with the Bochner interval integral. -/
 theorem hasSum_intervalIntegral_integrand_of_continuousOn {V : ℝ → A} {β τ : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1) (hV : ContinuousOn V (Icc 0 β))
@@ -68,27 +53,34 @@ theorem hasSum_intervalIntegral_integrand_of_continuousOn {V : ℝ → A} {β τ
       (fun n => ∫ σ in (0 : ℝ)..τ, lam • (V σ * (lam ^ n • coeff V n σ)))
       (∫ σ in (0 : ℝ)..τ, lam • (V σ * evolution V lam σ)) := by
   obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hV
-  have hsub : uIoc (0 : ℝ) τ ⊆ Icc 0 β := by
-    intro s hs
-    have hs' : s ∈ Icc (0 : ℝ) τ := by
-      simpa [uIcc_of_le hτ.1] using (uIoc_subset_uIcc hs)
-    exact ⟨hs'.1, hs'.2.trans hτ.2⟩
-  apply intervalIntegral.hasSum_integral_of_dominated_convergence
-    (bound := fun n _ => (‖lam‖ * M) * ((‖lam‖ * M * β) ^ n / n.factorial))
-  · intro n
-    have hc : ContinuousOn (fun σ => lam • (V σ * (lam ^ n • coeff V n σ))) (Icc 0 β) :=
-      continuousOn_const.smul (hV.mul (continuousOn_const.smul
-        (continuousOn_coeff hV (left_mem_Icc.mpr (hτ.1.trans hτ.2)) n)))
-    exact (hc.mono hsub).aestronglyMeasurable measurableSet_uIoc
-  · intro n
-    exact Filter.Eventually.of_forall fun σ hσ =>
-      norm_integrand_le_of_bound hOne hM (hsub hσ) lam n
-  · exact Filter.Eventually.of_forall fun _ _ =>
-      (Real.summable_pow_div_factorial (‖lam‖ * M * β)).mul_left (‖lam‖ * M)
-  · exact intervalIntegrable_const
-  · exact Filter.Eventually.of_forall fun σ hσ => by
-      have hsum := hasSum_evolution_of_bound hOne hM lam (hsub hσ)
-      exact (hsum.mul_left (V σ)).const_smul lam
+  have hsub := uIcc_subset_Icc (show (0 : ℝ) ∈ Icc 0 β from ⟨le_rfl, hτ.1.trans hτ.2⟩) hτ
+  let F (n : ℕ) (σ : ℝ) := lam • (V σ * (lam ^ n • coeff V n σ))
+  have hc (n : ℕ) : ContinuousOn (F n) (uIcc 0 τ) :=
+    (continuousOn_const.smul (hV.mul (continuousOn_const.smul
+      (continuousOn_coeff hV (left_mem_Icc.mpr (hτ.1.trans hτ.2)) n)))).mono hsub
+  have hu := (hasSumUniformlyOn_evolution_of_bound hOne hM lam).tendstoUniformlyOn
+  have hlim : TendstoUniformlyOn (fun s : Finset ℕ => fun σ => ∑ n ∈ s, F n σ)
+      (fun σ => lam • (V σ * evolution V lam σ)) Filter.atTop (uIcc 0 τ) := by
+    have hM0 := (norm_nonneg _).trans (hM τ hτ)
+    apply Metric.tendstoUniformlyOn_iff.mpr
+    intro ε hε
+    filter_upwards [Metric.tendstoUniformlyOn_iff.mp hu
+      (ε / (‖lam‖ * M + 1)) (by positivity)] with s hs
+    intro σ hσ
+    have hd := hs σ (hsub hσ)
+    simp only [F, ← Finset.smul_sum, ← Finset.mul_sum, dist_eq_norm,
+      ← smul_sub, ← mul_sub, norm_smul]
+    rw [dist_eq_norm] at hd
+    refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left (norm_mul_le _ _) (norm_nonneg _)) ?_
+    rw [← mul_assoc]
+    exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right
+      ((mul_le_mul_of_nonneg_left (hM σ (hsub hσ)) (norm_nonneg lam)).trans
+        (le_add_of_nonneg_right zero_le_one)) (norm_nonneg _))
+      ((lt_div_iff₀' (by positivity)).mp hd)
+  refine (hlim.tendsto_intervalIntegral_of_continuousOn (μ := MeasureTheory.volume)
+    (Filter.Eventually.of_forall fun s => continuousOn_finsetSum s fun n _ => hc n)).congr' ?_
+  exact Filter.Eventually.of_forall fun s =>
+    intervalIntegral.integral_finsetSum (f := F) fun n _ => (hc n).intervalIntegrable
 
 omit [CompleteSpace A] in
 /-- Integrating the `n`th generic Volterra term gives the negative `(n+1)`st Dyson term. -/
