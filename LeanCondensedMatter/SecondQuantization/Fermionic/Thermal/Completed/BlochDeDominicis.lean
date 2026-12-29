@@ -1,13 +1,16 @@
+import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderExchange
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops
+import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
+import Mathlib.SetTheory.Cardinal.Order
 
 set_option linter.style.header false
 
@@ -285,6 +288,22 @@ theorem grandCanonicalGibbsDensityOperator_expectation_completedNumberOperator
       (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) := by
   simpa only [completedCreate_comp_completedAnnihilate_eq_numberOperator, ite_true] using
     grandCanonicalGibbsDensityOperator_expectation_create_comp_annihilate ε β μ hsum i i
+
+/-- Summing the Gibbs probabilities of configurations containing a mode gives
+its Fermi–Dirac occupation. Only the proof using the bounded number operator
+needs a choice of order on the modes. -/
+theorem hasSum_grandCanonicalGibbsProbability_occupation {ι : Type*} [DecidableEq ι]
+    (ε : ι → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
+      (Common.grandCanonicalEnergy (Config := Occupation ι) ε μ) β) (i : ι) :
+    HasSum (fun n : Occupation ι =>
+      if i ∈ n then eigenbasisGibbsProbability (Common.grandCanonicalEnergy ε μ) β n else 0)
+      (Common.thermalOccupation .fermion (fun j => ε j - μ) β i) := by
+  letI : LinearOrder ι := (exists_wellFoundedLT ι).choose
+  apply Complex.hasSum_ofReal.mp
+  rw [← grandCanonicalGibbsDensityOperator_expectation_completedNumberOperator ε β μ hsum i]
+  refine (hasSum_eigenbasisGibbsDensityOperator_expectation Common.completedHilbertBasis
+    (Common.grandCanonicalEnergy (Config := Occupation ι) ε μ) β hsum _).congr_fun fun n => ?_
+  by_cases hi : i ∈ n <;> simp [hi]
 
 end
 end Fermionic
