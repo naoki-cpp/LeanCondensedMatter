@@ -2,6 +2,7 @@ import LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Pole
 import LeanCondensedMatter.Math.Analysis.PolarDisk
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Circular
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Dilution
@@ -10,6 +11,7 @@ import LeanCondensedMatter.Models.RashbaExchange.Keldysh.TMatrix
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Vertex
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion
+import LeanCondensedMatter.Models.RashbaExchange.Model.Spectral
 import LeanCondensedMatter.Models.RashbaExchange.TMatrix
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Transport.Core.ConductivityScaling
@@ -19,6 +21,7 @@ import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
@@ -176,48 +179,42 @@ private theorem projected_upper (D : FieldResponse) (a μ : ℝ) :
   rw [mul_left_comm (D.upperSource μ)]
   exact congrArg (fun z : ℂ => (D.density : ℂ) * z) h
 
-/-- The actual upper entries determine all four circular coefficients. -/
-theorem canonical_moments (D : FieldResponse) (μ : ℝ) (sol : D.SolvesAt μ)
-    (hf : ∀ j, DiskIntegrable D.cutoff (D.surface j μ 0))
-    (hg : DiskIntegrable D.cutoff (D.pair μ raising)) :
-    let b := D.upperSource μ
-    let k := D.upperPair μ
-    ∀ j, D.CircularMoments j μ (![b, -Complex.I * b] j)
-      (-star (![b, -Complex.I * b] j)) k (star k) := by
-  obtain ⟨b, k, h⟩ := D.exists_circularMoments μ sol hf hg
-  have hb : D.upperSource μ = b := by
-    rw [upperSource, (h 0).source]
-    simp [raising, lowering]
-  have he : D.upperPair μ = k := by
-    rw [upperPair, (h 0).upper]
-    simp [raising]
-  rw [hb, he]
-  exact h
+/-- A supplied physical field on the occupied interval. Both local
+field equations are required and the in-plane solution is measured with
+integrable surface kernels. -/
+structure IsMetallicResponse (D : FieldResponse) (a μ : ℝ) : Prop where
+  equilibrium : ∀ E ∈ Set.uIcc a μ, D.SolvesAt E
+  response : ∀ E, ∀ hE : E ∈ Set.uIcc a μ, ∀ j, D.IsResponseAt (equilibrium E hE) j
+  plane : ∀ j, ∃ x y : ℂ, D.surfaceSelfEnergy j μ = x • raising + y • lowering
+  surface : ∀ j, DiskIntegrable D.cutoff (D.surface j μ 0)
+  pair : DiskIntegrable D.cutoff (D.pair μ raising)
+  measured : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0))
+  upper : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising))
 
 /-- The projection agrees with the physical tensor for an in-plane
 solution of the two field equations. -/
-theorem projected_eq_sheet (D : FieldResponse) (a μ : ℝ) (sol : D.SolvesAt μ)
-    (hn : 0 < D.density) (hq : D.charge ≠ 0)
-    (hr : ∀ j, D.IsResponseAt sol j)
-    (hu : ∀ j, ∃ x y : ℂ, D.surfaceSelfEnergy j μ = x • raising + y • lowering)
-    (hf : ∀ j, DiskIntegrable D.cutoff (D.surface j μ 0))
-    (hg : DiskIntegrable D.cutoff (D.pair μ raising))
-    (hf' : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0)))
-    (hg' : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising)))
+theorem IsMetallicResponse.projected_eq_sheet {D : FieldResponse} {a μ : ℝ}
+    (h : IsMetallicResponse D a μ) (hn : 0 < D.density) (hq : D.charge ≠ 0)
     (hk : 1 - D.weight μ * D.upperPair μ ≠ 0) (r : Fin 2) :
     (D.projected a μ).total r =
       D.sheet r (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
         D.response.sigmaII i j a μ D.hbar D.cutoff) := by
-  let k := D.upperPair μ
-  have h := D.canonical_moments μ sol hf hg
+  have sol := h.equilibrium μ Set.right_mem_uIcc
+  obtain ⟨b, k, hm⟩ := D.exists_circularMoments μ sol h.surface h.pair
+  have hb : D.upperSource μ = b := by
+    rw [upperSource, (hm 0).source]
+    simp [raising, lowering]
+  have he : D.upperPair μ = k := by
+    rw [upperPair, (hm 0).upper]
+    simp [raising]
+  rw [he] at hk
   have hl : 1 - star (D.weight μ) * star k ≠ 0 := by
-    have hd : star (1 - D.weight μ * k) = 1 - star (D.weight μ) * star k := by
-      rw [star_sub, star_one, star_mul, mul_comm]
-    rw [← hd]
+    rw [← show star (1 - D.weight μ * k) = 1 - star (D.weight μ) * star k by simp [mul_comm]]
     exact star_ne_zero.mpr hk
-  have hv := fun j => (h j).surfaceSelfEnergy_eq (hr j) hn hk hl (hu j)
-  unfold projected
-  exact (D.sheet_eq_total r a μ sol hq _ _ _ _ h hk hv hf' hg').symm
+  have hv := fun j => (hm j).surfaceSelfEnergy_eq
+    (h.response μ Set.right_mem_uIcc j) hn hk hl (h.plane j)
+  rw [projected, hb, he]
+  exact (D.sheet_eq_total r a μ sol hq _ _ _ _ hm hk hv h.measured h.upper).symm
 
 /-- Regularity at fixed positive density. The path can be extended
 continuously outside the regulator interval of interest. These are
@@ -318,14 +315,6 @@ private theorem tendsto_disk {D : ℝ → FieldResponse} {ρ : ℝ → ℝ → �
   apply h.tendsto.congr'
   filter_upwards [hρ] with n hn
   rw [hn.1, hn.2, hf, sub_zero]
-
-private theorem zero_bare (X : FieldResponse) (a μ : ℝ) (r : Fin 2) :
-    (({X with cutoff := 0} : FieldResponse).projected a μ).bare r = 0 := by
-  have hz : (fun i j => ({X with cutoff := 0} : FieldResponse).responseIntegral i
-      (({X with cutoff := 0} : FieldResponse).surface j μ 0)) = 0 := by
-    funext i j
-    simp [responseIntegral, diskConductivity, diskIntegral]
-  exact (congrArg (({X with cutoff := 0} : FieldResponse).sheet r) hz).trans (map_zero _)
 
 /-- A regular retarded loop in the same radial coordinate. Subtract
 the simple pole before passing to zero density. The regular remainder
@@ -477,11 +466,8 @@ theorem RegularCircle.limits {D : ℝ → FieldResponse} {a μ ν p q s i j : �
     (by intro X; simp [upperSource, moment, diskIntegral]) h.source
   have ht := tendsto_disk h.endpoints (fun X => X.upperTrace μ) (by
     intro X
-    have hz : (fun i (_ : Fin 2) => ({X with cutoff := 0} : FieldResponse).responseIntegral i
-        (({X with cutoff := 0} : FieldResponse).pair μ raising)) = 0 := by
-      funext i j
-      simp [responseIntegral, diskConductivity, diskIntegral]
-    rw [upperTrace, hz, map_zero]) h.trace
+    simpa only [upperTrace, responseIntegral, diskConductivity, diskIntegral,
+      intervalIntegral.integral_same, mul_zero] using map_zero (({X with cutoff := 0} : FieldResponse).sheet 0)) h.trace
   refine ⟨hw, ?_, ?_, ?_, ?_⟩
   · change Tendsto _ _ (𝓝 (K : ℂ))
     have he : (K : ℂ) = Real.pi * ((ν * p * q : ℝ) : ℂ) := by
@@ -502,7 +488,10 @@ theorem RegularCircle.limits {D : ℝ → FieldResponse} {a μ ν p q s i j : �
     exact hb.mul ht
   · intro r
     have hb' := tendsto_disk h.endpoints (fun X => (X.projected a μ).bare r)
-      (fun X => zero_bare X a μ r) (h.bare r)
+      (by intro X
+          simpa only [projected, moments, responseIntegral, diskConductivity, diskIntegral,
+            intervalIntegral.integral_same, mul_zero] using
+            map_zero (({X with cutoff := 0} : FieldResponse).sheet r)) (h.bare r)
     change Tendsto _ _ (𝓝 (![↑B, 0] r : ℂ))
     have he : (![↑B, 0] r : ℂ) = (Real.pi : ℂ) * ((![2 * ν * i * j, 0] r : ℝ) : ℂ) := by
       fin_cases r <;> simp [B, L]
@@ -511,11 +500,8 @@ theorem RegularCircle.limits {D : ℝ → FieldResponse} {a μ ν p q s i j : �
     exact hb'
   · intro r
     have hzero (X : FieldResponse) : (({X with cutoff := 0} : FieldResponse).projected a μ).sea r = 0 := by
-      have hz : (fun i j => ({X with cutoff := 0} : FieldResponse).response.sigmaII i j a μ
-          X.hbar 0) = 0 := by
-        funext i j
-        simp [LinearField.sigmaII, diskConductivity, diskIntegral]
-      exact (congrArg (({X with cutoff := 0} : FieldResponse).sheet r) hz).trans (map_zero _)
+      simpa only [projected, moments, LinearField.sigmaII, diskConductivity, diskIntegral,
+        intervalIntegral.integral_same, mul_zero] using map_zero (({X with cutoff := 0} : FieldResponse).sheet r)
     change Tendsto (fun n => ((D n).projected a μ).sea r) _ (𝓝 (0 : ℂ))
     apply (h.occupied r).tendsto.congr'
     filter_upwards [h.endpoints] with n hn
@@ -615,103 +601,65 @@ theorem optical_identity {ν N p q u : ℝ} {g₀ g₁ : ℂ} (hu : u ≠ 0) (hN
   apply mul_left_cancel₀ hN.ne'
   linear_combination hwidth
 
-/-- A supplied physical field on the occupied interval. Both local
-field equations are required and the in-plane solution is measured with
-integrable surface kernels. -/
-structure IsMetallicResponse (D : FieldResponse) (a μ : ℝ) : Prop where
-  equilibrium : ∀ E ∈ Set.uIcc a μ, D.SolvesAt E
-  response : ∀ E, ∀ hE : E ∈ Set.uIcc a μ, ∀ j, D.IsResponseAt (equilibrium E hE) j
-  plane : ∀ j, ∃ x y : ℂ, D.surfaceSelfEnergy j μ = x • raising + y • lowering
-  surface : ∀ j, DiskIntegrable D.cutoff (D.surface j μ 0)
-  pair : DiskIntegrable D.cutoff (D.pair μ raising)
-  measured : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0))
-  upper : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising))
-
 /-- Real component of the physical tensor times the density. -/
 def scaledResponse (D : FieldResponse) (a μ : ℝ) (r : Fin 2) : ℝ :=
   (D.sheet r (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
     D.response.sigmaII i j a μ D.hbar D.cutoff)).re
 
-/-- Physical parameters of a regular single-circle family. The Fermi
-radius r and its positive radial derivative v use the full dispersion.
-The lower-band diagonal weights are (E ∓ Δ)/(2E), with signed mixing
-−α_R r/(2E). The current factors and density of states refer to the same circle.
-The pole coordinate runs from zero momentum to the common cutoff P. -/
-structure MetallicBranch (D : ℝ → ℝ → FieldResponse) (params : HamiltonianParameters)
-    (a μ u e hbar P r v N p q s i j : ℝ) (ρ : ℝ → ℝ → ℝ) : Prop where
-  mass_pos : 0 < params.effectiveMass
-  resonance : |μ| < |params.exchangeSplitting|
-  occupied : a < μ
-  charge : e ≠ 0
-  planck : 0 < hbar
-  radius : 0 < r
-  cutoff : r < P
-  shell : bandEnergy params .lower r 0 = μ
-  velocity : HasDerivAt (fun x => bandEnergy params .lower x 0) v r
-  outward : 0 < v
-  densityOfStates : N * v = QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar * r
-  up : 2 * spinOrbitEnergy params r 0 * p =
-    spinOrbitEnergy params r 0 - params.exchangeSplitting
-  down : 2 * spinOrbitEnergy params r 0 * q =
-    spinOrbitEnergy params r 0 + params.exchangeSplitting
-  mixing : 2 * spinOrbitEnergy params r 0 * s = -params.rashbaVelocity * r
-  source : 2 * j = e * v
-  measured : 2 * e * i = hbar ^ 2 * v
-  center : Tendsto (fun n => ρ n 0) (𝓝[>] 0) (𝓝 r)
-  solutions : ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ᶠ η in 𝓝[>] (0 : ℝ), (D n η).IsMetallicResponse a μ
-  parameters : ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ η ≥ 0,
-    let X := D n η
-    X.params = params ∧ X.density = n ∧ X.strength = u ∧ X.charge = e ∧
-      X.hbar = hbar ∧ X.cutoff = P ∧ X.broadening = η
+open InternalSpace in
+private theorem lower_coherence (params : HamiltonianParameters) (r : ℝ)
+    (hE : spinOrbitEnergy params r 0 ≠ 0) :
+    let Q := bandProjector params .lower r 0
+    (Q 0 1).im ^ 2 = (Q 0 0).re * (Q 1 1).re := by
+  intro Q
+  have hQ : Q * Q = Q := (bandProjector_completeOrthogonalIdempotents params r 0 hE).idem .lower
+  have ht : Matrix.trace Q = 1 := trace_bandProjector params .lower r 0
+  rw [Matrix.trace_fin_two] at ht
+  have h := congrArg (fun A : PauliMatrix => (A 0 0).re) hQ
+  have ha : (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) := by simp
+  have hentries : (Q 0 0).im = 0 ∧ (Q 0 1).re = 0 ∧ (Q 1 0).im = -(Q 0 1).im := by
+    unfold Q bandProjector spinHamiltonian
+    rw [ha, pauliCombination_eq_components]
+    simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, Complex.re_ofReal_mul,
+      Complex.im_ofReal_mul]
+    simp [rashbaPauliCoefficients, pauliX, pauliY, pauliZ]
+  obtain ⟨h₀, h₁, h₂⟩ := hentries
+  simp only [Matrix.mul_apply, Fin.sum_univ_two, Complex.add_re, Complex.mul_re, h₀, h₁, h₂] at h
+  rw [show (Q 1 1).re = 1 - (Q 0 0).re by
+    have ht' := congrArg Complex.re ht
+    rw [Complex.add_re, Complex.one_re] at ht'
+    linarith]
+  linarith
 
-private theorem MetallicBranch.shell_factors
-    {D : ℝ → ℝ → FieldResponse} {params : HamiltonianParameters}
-    {a μ u e hbar P r v N p q s i j : ℝ} {ρ : ℝ → ℝ → ℝ}
-    (h : MetallicBranch D params a μ u e hbar P r v N p q s i j ρ) :
-    0 < N ∧ 0 < i * j ∧ s ^ 2 = p * q := by
-  have hv := h.outward
-  have hh := h.planck
-  have hN := mul_pos (QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor_pos
-    hbar hh.ne') h.radius
-  rw [← h.densityOfStates] at hN
-  have hj : 4 * (i * j) = hbar ^ 2 * v ^ 2 := by
-    linear_combination 2 * i * h.source + v * h.measured
-  refine ⟨?_, ?_, ?_⟩
-  · by_contra! hle
-    exact hN.not_ge (mul_nonpos_of_nonpos_of_nonneg hle hv.le)
-  · linarith [show 0 < hbar ^ 2 * v ^ 2 by positivity]
-  · let E := spinOrbitEnergy params r 0
-    have he : E ^ 2 = (-params.rashbaVelocity * r) ^ 2 + params.exchangeSplitting ^ 2 := by
-      simp [E, spinOrbitEnergy_sq, spinOrbitEnergySq, mul_pow]
-    have he' : E ≠ 0 := by
-      intro hz
-      rw [hz] at he
-      have hΔ := abs_pos.mp ((abs_nonneg μ).trans_lt h.resonance)
-      nlinarith [sq_pos_of_ne_zero hΔ]
-    apply mul_left_cancel₀ (pow_ne_zero 2 (mul_ne_zero two_ne_zero he'))
-    rw [← mul_pow, show (2 * E) ^ 2 * (p * q) = (2 * E * p) * (2 * E * q) by ring]
-    dsimp only [E]
-    rw [h.mixing, h.up, h.down]
-    dsimp only [E] at he
-    linarith
-
-/-- Ordered clean-limit Hall angle for a regular retarded family. The
-regular parts of the two retarded loops retain the common finite cutoff.
-S is determined by the transport rate, and the leading Hall coefficient
-is odd under the exchange of retarded and advanced scattering amplitudes
-at fixed propagators. -/
-theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N p q s i j : ℝ}
+/-- Ordered Hall angle on the unique lower-band Fermi circle. The radius,
+radial velocity and projector are fixed by the clean Hamiltonian. The supplied
+pole data use these same quantities. For a physical disk take the cutoff
+beyond the circle and center the radial coordinate on the moving shell. -/
+theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N : ℝ}
     {ρ : ℝ → ℝ → ℝ} {G₀ G₁ : ℝ}
-    {params : HamiltonianParameters} {e hbar P r v : ℝ}
-    (hbranch : MetallicBranch D params a μ u e hbar P r v N p q s i j ρ)
-    (hr : RegularCircle (fun n => D n 0) a μ ν p q s i j ρ)
-    (hν : 0 < ν) (hu : u ≠ 0)
+    {params : HamiltonianParameters} {e hbar P : ℝ}
+    (hm : 0 < params.effectiveMass) (hμ : |μ| < |params.exchangeSplitting|)
+    (he : e ≠ 0) (hh : 0 < hbar) (hν : 0 < ν) (hu : u ≠ 0)
+    (hparams : ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ η ≥ 0,
+      let X := D n η
+      X.params = params ∧ X.density = n ∧ X.strength = u ∧ X.charge = e ∧
+        X.hbar = hbar ∧ X.cutoff = P ∧ X.broadening = η)
+    (hsolutions : ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ᶠ η in 𝓝[>] (0 : ℝ), (D n η).IsMetallicResponse a μ)
     (hboundary : ∀ᶠ n in 𝓝[>] (0 : ℝ), (D n 0).SolvesAt μ)
-    (hloop₀ : HasLoopPole (fun n x =>
-      ({ D n 0 with cutoff := ρ n x } : FieldResponse).loop .retarded μ 0 0) (N * p) G₀)
-    (hloop₁ : HasLoopPole (fun n x =>
-      ({ D n 0 with cutoff := ρ n x } : FieldResponse).loop .retarded μ 1 1) (N * q) G₁)
     (hreg : ∀ᶠ n in 𝓝[>] (0 : ℝ), RegularBoundary (D n) a μ) :
+    let r := outerFermiRadius params μ
+    let v := deriv (fun x => bandEnergy params .lower x 0) r
+    let Q := bandProjector params .lower r 0
+    let p := (Q 0 0).re
+    let q := (Q 1 1).re
+    let i := hbar ^ 2 * v / (2 * e)
+    let j := e * v / 2
+    N * v = QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar * r →
+    RegularCircle (fun n => D n 0) a μ ν p q (Q 0 1).im i j ρ →
+    HasLoopPole (fun n x =>
+      ({ D n 0 with cutoff := ρ n x } : FieldResponse).loop .retarded μ 0 0) (N * p) G₀ →
+    HasLoopPole (fun n x =>
+      ({ D n 0 with cutoff := ρ n x } : FieldResponse).loop .retarded μ 1 1) (N * q) G₁ →
     let g₀ := (G₀ : ℂ) - ((N * p : ℝ) : ℂ) * Complex.I * Real.pi
     let g₁ := (G₁ : ℂ) - ((N * q : ℝ) : ℂ) * Complex.I * Real.pi
     1 - (u : ℂ) * g₀ ≠ 0 → 1 - (u : ℂ) * g₁ ≠ 0 →
@@ -729,27 +677,38 @@ theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N p
       Tendsto (dc 1 / dc 0) (𝓝[>] 0) (𝓝 S) ∧
       Tendsto (fun n => ((M n 0).total 1).re +
         (({M n 0 with w := star (M n 0).w} : Moments).total 1).re) (𝓝[>] 0) (𝓝 0) := by
-  intro g₀ g₁ d₀ d₁ hwidth w K M dc t
+  intro r v Q p q i j hN' hr hloop₀ hloop₁ g₀ g₁ d₀ d₁ hwidth w K M dc t
   have h₂ : (2 : ℝ) ≠ 0 := two_ne_zero
   have h₀ := tendsto_diagonal_loop hr.endpoints hloop₀
   have h₁ := tendsto_diagonal_loop hr.endpoints hloop₁
   have hi₀ : g₀.im = -Real.pi * N * p := by simp [g₀]; ring
   have hi₁ : g₁.im = -Real.pi * N * q := by simp [g₁]; ring
-  obtain ⟨hN, hij, hcoh⟩ := hbranch.shell_factors
+  obtain ⟨hd, hradius, hE, _, _, v', hv', hderiv, _⟩ := single_fermi_circle params hm hμ
+  have hv : 0 < v := by rw [show v = v' from hderiv.deriv]; exact hv'
+  have hN : 0 < N := by
+    apply pos_of_mul_pos_left _ hv.le
+    rw [hN']
+    exact mul_pos (QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor_pos hbar hh.ne') hradius
+  have hcoh := lower_coherence params r (by
+    rw [hE]
+    exact (add_pos_of_nonneg_of_pos (mul_nonneg hm.le (sq_nonneg _)) hd).ne')
   have hsol : ∀ᶠ n in 𝓝[>] (0 : ℝ), (D n 0).SolvesAt μ ∧
       (D n 0).density = n ∧ (D n 0).strength = u := by
-    filter_upwards [hbranch.parameters, hboundary] with n hn hbn
+    filter_upwards [hparams, hboundary] with n hn hbn
     exact ⟨hbn, (hn 0 le_rfl).2.1, (hn 0 le_rfl).2.2.1⟩
   let B := 2 * (Real.pi * ν) * i * j
   let C := B * K / 2
   let z := dressed w C K
   have hL := mul_pos Real.pi_pos hν
   have hB : 0 < B := by
+    have hij : i * j = (hbar * v / 2) ^ 2 := by
+      dsimp only [i, j]
+      field_simp <;> ring
     unfold B
-    rw [mul_assoc _ i j]
-    exact mul_pos (by positivity) hij
+    rw [mul_assoc _ i j, hij]
+    positivity
   have hopt := optical_identity hu hN d₀ d₁ hi₀ hi₁ hwidth
-  obtain ⟨hgap, hk, hk', hpos, he, hstar⟩ := single_circle_transport hL hB hopt
+  obtain ⟨hgap, hk, hk', hpos, hratio, hstar⟩ := single_circle_transport hL hB hopt
   have hw := tendsto_weight hsol h₀ h₁ d₀ d₁
   have hp := hr.limits hcoh hw
   have hη : ∀ᶠ n in 𝓝[>] (0 : ℝ), Moments.Limits
@@ -759,35 +718,18 @@ theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N p
   obtain ⟨hinner, houter⟩ := Moments.tendsto_dilution hη hp hk hpos
   have hd : B + 2 * z.re ≠ 0 := hpos.ne'
   refine ⟨hgap, ?_, 2 * z.im / (B + 2 * z.re), ?_, houter, ?_⟩
-  · have hdil : Tendsto (fun n => 1 - (M n 0).w * (M n 0).k)
-        (𝓝[>] 0) (𝓝 (1 - w * K)) :=
-      tendsto_const_nhds.sub (hp.weight.mul hp.pair)
-    filter_upwards [hinner, hη, hbranch.solutions, hbranch.parameters, hdil.eventually_ne hk,
-        self_mem_nhdsWithin] with n ht hrn hn hpars hne hn'
-    have hwidth' : Tendsto (fun η => 1 - (M n η).w * (M n η).k)
-        (𝓝[>] 0) (𝓝 (1 - (M n 0).w * (M n 0).k)) :=
-      tendsto_const_nhds.sub (hrn.weight.mul hrn.pair)
-    have heq : ∀ᶠ η in 𝓝[>] (0 : ℝ), ∀ r, ((M n η).total r).re = t n r η := by
-      filter_upwards [hn, hwidth'.eventually_ne hne, self_mem_nhdsWithin] with η hy hkη hη'
-      intro r
-      have hposη : 0 < η := hη'
-      obtain ⟨_, hden, _, hcharge, _⟩ := hpars η hposη.le
-      have hdn : 0 < (D n η).density := by rw [hden]; exact hn'
-      have hq : (D n η).charge ≠ 0 := by rw [hcharge]; exact hbranch.charge
-      have hμ : μ ∈ Set.uIcc a μ := Set.right_mem_uIcc
-      exact congrArg Complex.re ((D n η).projected_eq_sheet a μ (hy.equilibrium μ hμ)
-        hdn hq (hy.response μ hμ) hy.plane hy.surface hy.pair hy.measured hy.upper hkη r)
-    refine ⟨ht.1, ?_, ht.2.2.congr' ?_⟩
-    · filter_upwards [heq, ht.2.1] with η hη' hp'
-      rw [← hη' 0]
-      exact hp'
-    · filter_upwards [heq, ht.2.1] with η hη' hx
-      have hx' : ((M n η).total 0).re ≠ 0 := ne_of_gt hx
-      have ht' : t n 0 η ≠ 0 := (hη' 0) ▸ hx'
-      change ((M n η).total 1).re / ((M n η).total 0).re = t n 1 η / t n 0 η
-      rw [hη' 0, hη' 1]
+  · filter_upwards [hinner, hsolutions, hparams, self_mem_nhdsWithin] with n ht hn hpars hn'
+    have heq (r : Fin 2) : (fun η => ((M n η).total r).re) =ᶠ[𝓝[>] 0] t n r := by
+      filter_upwards [hn, ht.2.1, self_mem_nhdsWithin] with η hy hη hη'
+      obtain ⟨_, hden, _, hcharge, _⟩ := hpars η (le_of_lt hη')
+      exact congrArg Complex.re (hy.projected_eq_sheet
+        (by rw [hden]; exact hn') (by rw [hcharge]; exact he) hη.2 r)
+    refine ⟨ht.1, ?_, ht.2.2.congr' ((heq 1).div (heq 0))⟩
+    filter_upwards [heq 0, ht.2.1] with η heq' hx
+    rw [← heq']
+    exact hx.1
   · rw [← mul_div_assoc, div_eq_iff hd]
-    exact he
+    exact hratio
   · have hs : Moments.Limits (fun n => {M n 0 with w := star (M n 0).w}) (𝓝[>] 0)
         ⟨star w, K, C, ![B, 0], 0⟩ :=
       ⟨hw.star, hp.pair, hp.trace, hp.source, hp.occupied⟩
@@ -798,11 +740,8 @@ theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N p
         ((⟨star w, K, C, ![B, 0], 0⟩ : Moments).total 1).re = 0 := by
       simp only [Moments.total, hz]
       simp [z]
-    have hlim : Tendsto (fun n => ((M n 0).total 1).re +
-        (({M n 0 with w := star (M n 0).w} : Moments).total 1).re) (𝓝[>] 0)
-        (𝓝 (((⟨w, K, C, ![B, 0], 0⟩ : Moments).total 1).re +
-        ((⟨star w, K, C, ![B, 0], 0⟩ : Moments).total 1).re)) := ha.add hb
-    rwa [hsum] at hlim
+    conv_rhs => rw [← hsum]
+    exact ha.add hb
 
 end
 end QuantumTheory.Models.RashbaExchange.Keldysh.FieldResponse

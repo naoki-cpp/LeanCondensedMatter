@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Math.Analysis.PolarDisk
-import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Circular
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Dilution
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Metallic
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Skew
@@ -56,31 +55,27 @@ private theorem clear_weight {μ : ℝ} (sol : D.SolvesAt μ) (hn : 0 < D.densit
   let G := D.loop .retarded μ
   let u := (D.strength : ℂ)
   let A := (1 - u * G 0 0) * star (1 - u * G 1 1)
-  have ha : D.weight μ * A = u ^ 2 := (D.weight_mul sol hn).2.2
+  have ha : D.weight μ * A = u ^ 2 := by
+    obtain ⟨h₀, h₁, hw⟩ := D.weight_eq sol hn
+    unfold A
+    rw [hw, mul_mul_mul_comm, div_mul_cancel₀ _ h₀, mul_comm (star _), ← star_mul,
+      div_mul_cancel₀ _ h₁, show star (D.strength : ℂ) = D.strength by simp, sq]
   have he : D.transportDenominator μ k = (1 - D.weight μ * k) * A := by
     change A - u ^ 2 * k = _
     rw [← ha]
     ring
-  have hk : 1 - D.weight μ * k ≠ 0 := by
-    intro h
-    rw [he, h, zero_mul] at hd
-    exact hd rfl
+  rw [he] at hd
+  have hk := left_ne_zero_of_mul hd
   refine ⟨hk, fun c => ?_⟩
   rw [he, ← mul_assoc, dressed_mul c hk, mul_right_comm, ha]
 
 /-- At a positive density the extrinsic Hall response is the imaginary
 ladder correction plus only the occupied field insertions. The constants
 C, δ and S may be shared over a closed density interval. -/
-theorem hall_sub_intrinsic_le {a μ n₀ C δ S ε : ℝ} (sol : D.SolvesAt μ)
+theorem hall_sub_intrinsic_le {a μ n₀ C δ S ε : ℝ} (hM : D.IsMetallicResponse a μ)
     (hq : D.charge ≠ 0) (hn₀ : 0 < n₀) (hn : n₀ ≤ D.density)
-    {b c : Fin 2 → ℂ} {k l : ℂ}
-    (hm : ∀ j, D.CircularMoments j μ (b j) (c j) k l)
-    (hr : ∀ j, D.IsResponseAt sol j)
-    (hu : ∀ j, ∃ x y : ℂ, D.surfaceSelfEnergy j μ = x • raising + y • lowering)
-    (hf : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0)))
-    (hg : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising)))
-    (hδ : 0 < δ) (hd : δ ≤ ‖D.transportDenominator μ k‖)
-    (hC : ‖(D.moments a μ b k).upper‖ ≤ C)
+    (hδ : 0 < δ) (hd : δ ≤ ‖D.transportDenominator μ (D.upperPair μ)‖)
+    (hC : ‖(D.projected a μ).upper‖ ≤ C)
     (hε : 2 * D.strength ^ 2 * C ≤ ε * (δ * n₀))
     (hsea : ∀ i j, ‖D.response.sigmaII i j a μ D.hbar D.cutoff -
       D.response.intrinsic.sigmaII i j a μ D.hbar D.cutoff‖ ≤ S) :
@@ -89,41 +84,31 @@ theorem hall_sub_intrinsic_le {a μ n₀ C δ S ε : ℝ} (sol : D.SolvesAt μ)
       ε + ‖dimensionlessSheetConductivity D.charge D.hbar‖ * S := by
   have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
   have hn' := hn₀.trans_le hn
-  have hd' : D.transportDenominator μ k ≠ 0 := norm_pos_iff.mp (hδ.trans_le hd)
-  obtain ⟨hk, he⟩ := D.clear_weight sol hn' k hd'
-  have hl : 1 - star (D.weight μ) * l ≠ 0 := by
-    have h : star (1 - D.weight μ * k) = 1 - star (D.weight μ) * l := by
-      rw [star_sub, star_one, star_mul, mul_comm (star k), ← ((hm 0).adjoint sol).2]
-    rw [← h]
-    exact star_ne_zero.mpr hk
-  have hv := fun j => (hm j).surfaceSelfEnergy_eq (hr j) hn' hk hl (hu j)
-  let m := D.moments a μ b k
+  let k := D.upperPair μ
+  let m := D.projected a μ
+  obtain ⟨hk, he⟩ := D.clear_weight (hM.equilibrium μ Set.right_mem_uIcc) hn' k
+    (norm_pos_iff.mp (hδ.trans_le hd))
   let z := dressed (D.weight μ) m.upper k
   let L := dimensionlessSheetConductivity D.charge D.hbar
   let T := fun i j => D.response.sigmaII i j a μ D.hbar D.cutoff
   let T₀ := fun i j => D.response.intrinsic.sigmaII i j a μ D.hbar D.cutoff
   let H := fun f : Fin 2 → Fin 2 → ℂ => (L ((f 0 1 - f 1 0) / 2)).re
   let B := fun i j => D.responseIntegral i (D.surface j μ 0)
-  have add (f g : Fin 2 → Fin 2 → ℂ) : H (f + g) = H f + H g := by
-    unfold H
-    simp only [Pi.add_apply, ← Complex.add_re, ← map_add]
-    exact congrArg (fun z : ℂ => (L z).re) (by ring)
   have scaled (f : Fin 2 → Fin 2 → ℂ) : (D.sheet 1 f).re = D.density * H f := by
     change ((D.density : ℂ) * L ((f 0 1 - f 1 0) / 2)).re = _
     simp [H]
   let R := fun i j => D.response.sigmaI i j μ D.hbar D.cutoff
   have hx : D.density * (H (R + T) - H (B + T₀) - (H T - H T₀)) = 2 * z.im := by
-    have h := congrArg Complex.re (D.sheet_eq_total 1 a μ sol hq b c k l hm hk hv hf hg)
+    have h := congrArg Complex.re (hM.projected_eq_sheet hn' hq hk 1).symm
     change (D.sheet 1 (R + T)).re = (D.sheet 1 B + -I * z + star (-I * z) + D.sheet 1 T).re at h
+    have hb := congrArg Complex.re (map_add (D.sheet 1) B T₀)
     simp only [Complex.add_re, scaled, Complex.star_def, Complex.conj_re,
-      neg_mul, Complex.neg_re, Complex.I_mul_re, neg_neg] at h
-    rw [add B T₀]
-    linarith only [h]
+      neg_mul, Complex.neg_re, Complex.I_mul_re, neg_neg] at h hb
+    linarith only [h, hb]
   have hz : ‖z‖ * ‖D.transportDenominator μ k‖ = D.strength ^ 2 * ‖m.upper‖ := by
     dsimp only [z]
     rw [← norm_mul, he, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-  have hbound : |H (R + T) - H (B + T₀) - (H T - H T₀)| ≤
-      ε := by
+  have hbound : |H (R + T) - H (B + T₀) - (H T - H T₀)| ≤ ε := by
     apply le_of_mul_le_mul_right _ (mul_pos hδ hn₀)
     refine le_trans ?_ hε
     rw [mul_comm δ, ← mul_assoc]
@@ -144,12 +129,11 @@ theorem hall_sub_intrinsic_le {a μ n₀ C δ S ε : ℝ} (sol : D.SolvesAt μ)
 /-- Uniform estimates needed on a family of finite-width solutions.
 C controls the two undressed RA readouts, δ separates the transport
 denominator from zero and F bounds each same-side field insertion before
-integration. The occupation interval and the disk are shared. -/
+integration. The estimate holds on any common finite disk and oriented
+energy interval satisfying these bounds. For metallic transport take
+a < μ and a cutoff enclosing the Fermi circle. -/
 structure RegularResponse (D : FieldResponse) (a μ C δ F : ℝ) : Prop
     extends IsMetallicResponse D a μ where
-  occupied_interval : a < μ
-  cutoff : ∀ x y, bandEnergy D.params .lower x y = μ →
-    x ^ 2 + y ^ 2 < D.cutoff ^ 2
   gap : δ ≤ ‖D.transportDenominator μ (D.upperPair μ)‖
   contraction : ‖(D.projected a μ).upper‖ ≤ C
   total : ∀ i j, DiskIntegrable D.cutoff (fun x y => D.response.seaKernel i j a μ (x, y))
@@ -203,18 +187,14 @@ theorem intrinsic_window {X : ℝ → ℝ → FieldResponse} {params : Hamiltoni
   filter_upwards [hr n hn] with η h
   let Y := X n η
   obtain ⟨_, hq', hh, hP, hu, hd, _, hY⟩ := h
-  have he : μ ∈ Set.uIcc a μ := Set.right_mem_uIcc
-  have sol := hY.equilibrium μ he
-  have hy := hY.response μ he
   have hqY : Y.charge ≠ 0 := by rw [hq']; exact hq
   have hnY : n₀ ≤ Y.density := by rw [hd]; exact hn.1
   have heY : 2 * Y.strength ^ 2 * C ≤ ε * (δ * n₀) := by rw [hu]; exact hε
   have hsea := fun i j => Y.response.norm_sigmaII_sub_intrinsic_le i j
-    (hbar := Y.hbar) (hy 0).cutoff_pos (hY.total i j) (hY.reference i j)
+    (hbar := Y.hbar) (hY.response μ Set.right_mem_uIcc 0).cutoff_pos (hY.total i j) (hY.reference i j)
     (hY.occupied i j) (hY.field i j)
-  have hm := Y.canonical_moments μ sol hY.surface hY.pair
-  have hle := Y.hall_sub_intrinsic_le sol hqY hn₀ hnY hm hy hY.plane hY.measured
-    hY.upper hδ hY.gap hY.contraction heY hsea
+  have hle := Y.hall_sub_intrinsic_le hY.toIsMetallicResponse hqY hn₀ hnY hδ hY.gap
+    hY.contraction heY hsea
   rw [hq', hh, hP] at hle
   exact hle
 
