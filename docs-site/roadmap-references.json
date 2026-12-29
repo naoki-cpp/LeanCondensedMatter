@@ -783,9 +783,15 @@
     "NormedRing.inverse_add_norm_diff_nth_order",
     "ActivationLaw.power_bounds_iff",
     "Models.MassiveDirac.Conductivity.AnomalousHallScaling",
-    "Models.MassiveDirac.Model.Onoda",
+    "Models.Comparison.RashbaDirac",
     "Models.RashbaExchange.Model.Dispersion",
+    "Models.RashbaExchange.Model.Resonance",
     "Models.RashbaExchange.TMatrix",
+    "Models.RashbaExchange.Keldysh.TMatrix",
+    "Models.RashbaExchange.Keldysh.Circular",
+    "Models.RashbaExchange.Keldysh.Vertex",
+    "Models.RashbaExchange.Keldysh.Skew",
+    "Models.RashbaExchange.Keldysh.Dilution",
     "Transport.Disorder.TMatrix"
   ]
 }
