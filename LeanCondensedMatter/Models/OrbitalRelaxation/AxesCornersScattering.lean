@@ -1,4 +1,6 @@
 import LeanCondensedMatter.Models.OrbitalRelaxation.MicroscopicReduction
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors
+import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -93,58 +95,133 @@ noncomputable def axesCornersConstantMoments (m : ℝ) (hm : 0 ≤ m) :
     rw [← Finset.mul_sum, axesCorners_sum_second]
     split_ifs <;> ring
 
-private lemma mixH (data : AngularKernelMoments AxesCornersLabel)
-    (hd : data.direction = axesCornersDirection) (c₁ c₂ r : ℝ) (p : AxesCornersLabel)
-    (i j : Fin 3) :
+private noncomputable def directionProjector (n : Fin 3 → ℝ) : ComplexOrbitalMatrix :=
+  Matrix.vecMulVec (fun i => (n i : ℂ)) (fun i => (n i : ℂ))
+
+private lemma shellHamiltonian_entry (data : AngularKernelMoments AxesCornersLabel)
+    (c₁ c₂ r : ℝ) (p : AxesCornersLabel) (i j : Fin 3) :
     fixedRadiusOrbitalHamiltonian data c₁ c₂ r p i j =
-      match p with
-      | Sum.inl a => if i = j ∧ a.1.1 ≠ i then ((c₁ * r^2 : ℝ) : ℂ) else 0
-      | Sum.inr s => if i = j then ((2 * c₁ * r^2 / 3 : ℝ) : ℂ)
-          else ((-c₂ * r^2 / 3 * cornerSigns s.1 i * cornerSigns s.1 j : ℝ) : ℂ) := by
-  simp only [fixedRadiusOrbitalHamiltonian, Matrix.map_apply, hd]
-  rcases p with ⟨⟨a,s⟩, n⟩ | ⟨⟨a,b,c⟩, n⟩
-  · fin_cases a <;> fin_cases s <;> fin_cases i <;> fin_cases j <;>
-      norm_num [axesCornersDirection, signedAxisDirection, orbitalHamiltonian]
-  · have h : (Real.sqrt 3) ≠ 0 := by positivity
-    have hz : (↑(Real.sqrt 3) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr h
-    have hsq : (↑(Real.sqrt 3) : ℂ) ^ 2 = 3 := by exact_mod_cast sqrtThreeSq
-    fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;> fin_cases c <;>
-      norm_num [axesCornersDirection, cornerDirection, cornerSigns, cornerSign, orbitalHamiltonian] <;>
-      field_simp [hz, ← pow_two] <;> ring_nf <;> rw [hsq] <;> ring
+      if i = j then ((c₁ * r ^ 2 * (1 - data.direction p i ^ 2) : ℝ) : ℂ)
+      else ((-c₂ * r ^ 2 * (data.direction p i * data.direction p j) : ℝ) : ℂ) := by
+  have hu := data.unit_direction p
+  rw [Fin.sum_univ_three] at hu
+  rw [← hu]
+  fin_cases i <;> fin_cases j <;>
+    simp [fixedRadiusOrbitalHamiltonian, orbitalHamiltonian] <;> ring
 
+private lemma axisHamiltonian (data : AngularKernelMoments AxesCornersLabel)
+    (hd : data.direction = axesCornersDirection) (c₁ c₂ r : ℝ) (a : (Fin 3 × Fin 2) × Fin 8) :
+    fixedRadiusOrbitalHamiltonian data c₁ c₂ r (.inl a) =
+      ((c₁ * r ^ 2 : ℝ) : ℂ) • (1 : ComplexOrbitalMatrix) -
+        ((c₁ * r ^ 2 : ℝ) : ℂ) • directionProjector (axesCornersDirection (.inl a)) := by
+  ext i j
+  rw [shellHamiltonian_entry, hd]
+  simp only [axesCornersDirection, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
+    Matrix.one_apply, directionProjector, Matrix.vecMulVec_apply]
+  by_cases hij : i = j
+  · subst j; simp <;> ring
+  · by_cases ha : a.1.1 = i <;> simp [signedAxisDirection, ha, hij]
 
-private theorem twice_entry (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
-    (H X : ComplexOrbitalMatrix) (i j : Fin 3) :
-    (-orbitalPrecession ℏ H (orbitalPrecession ℏ H X)) i j =
-      (↑ℏ : ℂ)⁻¹ ^ 2 *
-        ∑ k, ∑ l, (H i k * H k l * X l j -
-          2 * H i k * X k l * H l j + X i k * H k l * H l j) := by
-  simp only [orbitalPrecession, Matrix.neg_apply, Matrix.smul_apply, smul_eq_mul,
-      Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_three, mul_inv_rev, Complex.inv_I]
-  ring_nf
-  simp [Complex.I_sq]
-  ring
+private lemma cornerHamiltonian (data : AngularKernelMoments AxesCornersLabel)
+    (hd : data.direction = axesCornersDirection) (c₁ c₂ r : ℝ)
+    (s : (Fin 2 × Fin 2 × Fin 2) × Fin 9) :
+    fixedRadiusOrbitalHamiltonian data c₁ c₂ r (.inr s) =
+      (((2 * c₁ + c₂) * r ^ 2 / 3 : ℝ) : ℂ) • (1 : ComplexOrbitalMatrix) -
+        ((c₂ * r ^ 2 : ℝ) : ℂ) • directionProjector (axesCornersDirection (.inr s)) := by
+  ext i j
+  rw [shellHamiltonian_entry, hd]
+  simp only [axesCornersDirection, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
+    Matrix.one_apply, directionProjector, Matrix.vecMulVec_apply, ← Complex.ofReal_mul]
+  by_cases hij : i = j
+  · subst j
+    simp only [ite_true, ← sq, corner_direction_sq, mul_one]
+    push_cast
+    ring
+  · simp [hij] <;> ring
 
-set_option maxHeartbeats 3000000 in
--- Expand the independent signed axis and corner sums for all Cartesian entries.
+private lemma sum_axisProjector :
+    (∑ a : (Fin 3 × Fin 2) × Fin 8, directionProjector (axesCornersDirection (.inl a))) =
+      (16 : ℂ) • (1 : ComplexOrbitalMatrix) := by
+  ext i j
+  simp only [Matrix.sum_apply, directionProjector, Matrix.vecMulVec_apply,
+    ← Complex.ofReal_mul, ← Complex.ofReal_sum, axesCornersDirection]
+  rw [Fintype.sum_prod_type]
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+    ← Finset.mul_sum, signedAxis_sum_direction_mul]
+  by_cases h : i = j <;> norm_num [Matrix.one_apply, h]
+
+private lemma sum_cornerProjector :
+    (∑ s : (Fin 2 × Fin 2 × Fin 2) × Fin 9, directionProjector (axesCornersDirection (.inr s))) =
+      (24 : ℂ) • (1 : ComplexOrbitalMatrix) := by
+  have h : (∑ p, directionProjector (axesCornersDirection p)) =
+      (40 : ℂ) • (1 : ComplexOrbitalMatrix) := by
+    ext i j
+    simp only [Matrix.sum_apply, directionProjector, Matrix.vecMulVec_apply,
+      ← Complex.ofReal_mul, ← Complex.ofReal_sum, axesCorners_sum_second]
+    by_cases hij : i = j <;> norm_num [Matrix.one_apply, hij]
+  rw [Fintype.sum_sum_type, sum_axisProjector] at h
+  rw [eq_sub_of_add_eq' h, ← sub_smul]
+  norm_num
+
+/-- Each family of directions with a scalar projector sum contributes a
+scalar multiple of the dipole. The scalar part of the Hamiltonian drops out. -/
+private theorem sum_neg_precession_twice {σ : Type*} [Fintype σ]
+    (data : AngularKernelMoments AxesCornersLabel) (axis : Fin 3)
+    (ℏ c₁ c₂ r : ℝ) [NeZero ℏ] (p : σ → AxesCornersLabel) (a b t : ℂ)
+    (hH : ∀ q, fixedRadiusOrbitalHamiltonian data c₁ c₂ r (p q) =
+      a • (1 : ComplexOrbitalMatrix) - b • directionProjector (axesCornersDirection (p q)))
+    (hs : ∑ q, directionProjector (axesCornersDirection (p q)) =
+      t • (1 : ComplexOrbitalMatrix)) :
+    (∑ q, -orbitalPrecession ℏ (fixedRadiusOrbitalHamiltonian data c₁ c₂ r (p q))
+      (orbitalDipolePrecessionProbe data axis ℏ c₁ c₂ r (p q))) =
+      (2 * t * (b / (ℏ : ℂ)) ^ 2) • cartesianAngularMomentum 1 axis := by
+  let L := cartesianAngularMomentum 1 axis
+  have hL : Lᵀ = -L := by
+    unfold L
+    rw [cartesianAngularMomentum_eq, Matrix.transpose_smul,
+      Matrix.cartesianRotationGenerator, Matrix.crossProduct_matrix_transpose, smul_neg]
+  have step (P X : ComplexOrbitalMatrix) :
+      orbitalPrecession ℏ (a • 1 - b • P) X =
+        (Complex.I * (b / (ℏ : ℂ))) • (P * X - X * P) := by
+    simp only [orbitalPrecession, sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm,
+      one_mul, mul_one, mul_inv_rev, Complex.inv_I, div_eq_mul_inv]
+    module
+  have twice (q : σ) :
+      -orbitalPrecession ℏ (fixedRadiusOrbitalHamiltonian data c₁ c₂ r (p q))
+        (orbitalDipolePrecessionProbe data axis ℏ c₁ c₂ r (p q)) =
+      (b / (ℏ : ℂ)) ^ 2 • (directionProjector (axesCornersDirection (p q)) * L +
+        L * directionProjector (axesCornersDirection (p q))) := by
+    let k := fun i => (axesCornersDirection (p q) i : ℂ)
+    have hk : k ⬝ᵥ k = 1 := by
+      simp only [k, dotProduct, ← Complex.ofReal_mul, ← Complex.ofReal_sum]
+      rw [show (∑ i, axesCornersDirection (p q) i * axesCornersDirection (p q) i) = 1 by
+        simpa only [sq] using axesCornersDirection_unit (p q), Complex.ofReal_one]
+    rw [orbitalDipolePrecessionProbe, hH, step, step, mul_smul_comm, smul_mul_assoc,
+      ← smul_sub, smul_smul, ← sq, mul_pow, Complex.I_sq, neg_one_mul, neg_smul, neg_neg]
+    exact congrArg ((b / (ℏ : ℂ)) ^ 2 • ·)
+      (CartesianProjectors.outer_double_commutator k hk L hL)
+  simp_rw [twice]
+  rw [← Finset.smul_sum, Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum,
+    hs, smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
+  unfold L
+  module
+
 /-- The exact matrix feedback is centered for the 120 equally weighted labels
 of the axes-and-corners quadrature, independently of the collision weights. -/
 theorem axesCorners_sum_shellFeedbackProbe (data : AngularKernelMoments AxesCornersLabel)
     (hd : data.direction = axesCornersDirection) (axis : Fin 3)
     (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ] :
     ∑ p, shellFeedbackProbe data axis ℏ c₁ c₂ r p = 0 := by
-  ext i j
-  simp only [Matrix.sum_apply, shellFeedbackProbe, orbitalDipolePrecessionProbe,
-    Matrix.sub_apply, Matrix.smul_apply, Complex.real_smul, twice_entry,
-    Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  rw [Fintype.sum_sum_type]
-  simp only [Fintype.sum_prod_type, mixH, hd, Finset.sum_const, Finset.card_univ,
-    Fintype.card_fin, nsmul_eq_mul]
-  fin_cases axis <;> fin_cases i <;> fin_cases j <;>
-    norm_num [Fin.sum_univ_three, Fin.sum_univ_two, cartesianAngularMomentum_eq,
-      Matrix.cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply,
-      orbitalRate_eq, cornerSigns, cornerSign, AxesCornersLabel, div_eq_mul_inv] <;>
-    simp only [← inv_pow] <;> ring
+  unfold shellFeedbackProbe
+  rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.sum_sum_type,
+    sum_neg_precession_twice data axis ℏ c₁ c₂ r Sum.inl _ _ _
+      (axisHamiltonian data hd c₁ c₂ r) sum_axisProjector,
+    sum_neg_precession_twice data axis ℏ c₁ c₂ r Sum.inr _ _ _
+      (cornerHamiltonian data hd c₁ c₂ r) sum_cornerProjector,
+    sub_eq_zero, ← add_smul, ← Nat.cast_smul_eq_nsmul ℂ, ← Complex.coe_smul, smul_smul]
+  congr 1
+  norm_num [AxesCornersLabel, orbitalRate_eq, div_eq_mul_inv]
+  ring
 
 /-- A concrete positive constant-rate shell has the exact matrix centering
 needed by the two-mode energy-drop estimate. -/
