@@ -49,9 +49,9 @@ The following remain because their statements match recurring project boundaries
 `Math/Analysis/InfiniteSum/` owns:
 
 - finite products of absolutely summable series indexed by `Finsupp` (`FinsuppProduct.lean`);
-- normalization of real families (`Normalization.lean`), including
-  absolute summability of `Real.normalizedWeight` for every input, unit mass under a nonzero total,
-  nonnegativity under nonnegative weights, and invariance under nonzero common scaling.
+- normalization of summable real families with nonzero total (`Normalization.lean`), including
+  absolute summability and unit mass of `Real.normalizedWeight`, nonnegativity under nonnegative
+  weights, and invariance under nonzero common scaling.
 
 Fiberwise sums use `Equiv.prodComm`, `Equiv.hasSum_iff`, and `HasSum.prod_fiberwise`
 directly. Strict comparison with a proper subseries uses Mathlib's subtype/complement sum

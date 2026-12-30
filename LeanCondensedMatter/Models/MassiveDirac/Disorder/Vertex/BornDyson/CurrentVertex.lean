@@ -110,23 +110,6 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator
     (finiteCutoffContinuumBornEffectiveMass
       .advanced v m probeEnergy broadening disorderStrength hbar pMax)) i j
 
-/-- The common finite-`η` RA denominator product is nonzero whenever the Born-Dyson invertibility
-hypotheses hold. -/
-theorem finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
-    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
-    (hpMax : 0 ≤ pMax) :
-    finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
-      v m p probeEnergy broadening disorderStrength hbar pMax ≠ 0 := by
-  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul]
-  exact mul_ne_zero
-    (finiteCutoffContinuumBornDysonDenominator_ne_zero
-      .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
-      hbroadening hdisorder hpMax)
-    (finiteCutoffContinuumBornDysonDenominator_ne_zero
-      .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
-      hbroadening hdisorder hpMax)
-
 /-- Closed common-denominator form of every entry `(i,j)` of the full-angle finite-`η` Born-Dyson
 retarded-advanced rung. Coordinate-specific consumers specialize `i` and `j`. -/
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm

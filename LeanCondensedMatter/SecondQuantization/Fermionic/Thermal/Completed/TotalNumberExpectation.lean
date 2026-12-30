@@ -38,7 +38,7 @@ normalizable. This uses the finite-subset product, not a general trace-class imp
 theorem grandCanonicalParticleNumberIntegrable_of_gibbsSummable
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) :
-    Common.GrandCanonicalParticleNumberIntegrable (Config := Occupation Mode) ε β μ := by
+    Common.GrandCanonicalParticleNumberIntegrable (Config := Occupation Mode) ε β μ hsum := by
   let ξ := fun i => ε i - μ
   have hmode : EigenbasisGibbsSummable ξ β :=
     (grandCanonicalGibbsSummable_iff_mode ε β μ).mp hsum
@@ -53,9 +53,12 @@ theorem grandCanonicalParticleNumberIntegrable_of_gibbsSummable
     rw [mul_comm]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast n.card.lt_two_pow_self.le)
       (Finset.prod_nonneg fun _ _ => eigenbasisBoltzmannWeight_nonneg _ _ _)
-  refine ⟨hsum, ?_⟩
-  simp only [eigenbasisGibbsProbability, funext (Common.grandCanonicalEnergy_eq_shifted ε μ),
-    mul_assoc]
+  unfold Common.GrandCanonicalParticleNumberIntegrable
+  simp only [eigenbasisGibbsProbability_eq _ _ hsum, mul_assoc]
+  simp only [funext (Common.grandCanonicalEnergy_eq_shifted ε μ)]
+  have _hs : EigenbasisGibbsSummable (fermionEnergy ξ) β :=
+    (Common.grandCanonicalGibbsSummable_iff_shifted ε β μ).mp hsum
+  have _hZ := (eigenbasisPartitionFunction_pos _ _ _hs).ne'
   exact (hN.mul_left (eigenbasisPartitionFunction (fermionEnergy ξ) β)⁻¹).congr
     fun n => by rw [← particleNumber_eq_card n]; rfl
 
@@ -71,10 +74,11 @@ theorem hasSum_grandCanonicalGibbsDensityOperator_totalNumber_diagonal
             (completedTotalNumberOperator
               ⟨Common.completedBasisState n,
                 Common.completedBasisState_mem_completedDiagonalDomain _ n⟩)))
-      (Common.grandCanonicalParticleNumberExpectation (Config := Occupation Mode) ε β μ : ℂ) := by
+      (Common.grandCanonicalParticleNumberExpectation (Config := Occupation Mode) ε β μ hsum
+        (grandCanonicalParticleNumberIntegrable_of_gibbsSummable ε β μ hsum) : ℂ) := by
   have hcast :=
     (Common.hasSum_grandCanonicalParticleNumberExpectation
-      (Config := Occupation Mode) ε β μ
+      (Config := Occupation Mode) ε β μ hsum
       (grandCanonicalParticleNumberIntegrable_of_gibbsSummable ε β μ hsum)).mapL Complex.ofRealCLM
   simp only [Complex.ofRealCLM_apply] at hcast
   exact HasSum.congr_fun hcast fun n => by

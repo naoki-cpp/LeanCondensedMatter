@@ -53,6 +53,7 @@ private theorem completedFreeModeTruncatedWeight_norm_summable (ε : Mode → �
 /-- Partition function of the Gibbs state restricted to the finite mode set `S`. -/
 noncomputable def completedFreeModeTruncatedPartitionFunction (ε : Mode → ℝ) (β μ : ℝ)
     (S : Finset Mode) : ℝ :=
+  have _hs := Summable.of_norm (completedFreeModeTruncatedWeight_norm_summable ε β μ S)
   ∑' n : Occupation Mode, completedFreeModeTruncatedWeight ε β μ S n
 
 /-- Every finite-mode truncated partition function is strictly positive because the vacuum survives
@@ -80,7 +81,11 @@ theorem tendsto_completedFreeModeTruncatedWeight (ε : Mode → ℝ) (β μ : �
 the union of its modes. This also applies to absolutely summable families of functionals. -/
 private theorem tendsto_modeRestriction {E : Type*} [NormedAddCommGroup E]
     (v : Occupation Mode → E) (hv : Summable v) :
+    have _hs (S : Finset Mode) : Summable (fun n => if n ⊆ S then v n else 0) :=
+      summable_of_ne_finset_zero (s := S.powerset) fun _ hn =>
+        ite_eq_right (mt Finset.mem_powerset.mpr hn)
     Tendsto (fun S : Finset Mode => ∑' n, if n ⊆ S then v n else 0) atTop (𝓝 (∑' n, v n)) := by
+  intro hs
   refine (hv.hasSum.comp tendsto_finset_powerset_atTop_atTop).congr' ?_
   filter_upwards [] with S
   rw [tsum_eq_sum (s := S.powerset) (fun n hn => ite_eq_right (mt Finset.mem_powerset.mpr hn))]
@@ -97,7 +102,9 @@ theorem tendsto_completedFreeModeTruncatedPartitionFunction
 /-- Normalized Gibbs probability in the finite-mode truncated state. -/
 noncomputable def completedFreeModeTruncatedGibbsProbability (ε : Mode → ℝ) (β μ : ℝ)
     (S : Finset Mode) (n : Occupation Mode) : ℝ :=
-  Real.normalizedWeight (completedFreeModeTruncatedWeight ε β μ S) n
+  Real.normalizedWeight (completedFreeModeTruncatedWeight ε β μ S)
+    (Summable.of_norm (completedFreeModeTruncatedWeight_norm_summable ε β μ S))
+    (completedFreeModeTruncatedPartitionFunction_pos ε β μ S).ne' n
 
 /-- Finite-mode truncated free Gibbs density operator, embedded in the full completed Fock space.
 Its existence is unconditional: the truncated weight is supported on the finite powerset of `S`. -/
@@ -131,6 +138,8 @@ theorem tendsto_completedFreeModeTruncatedGibbsProbability
     Tendsto (fun S : Finset Mode => completedFreeModeTruncatedGibbsProbability ε β μ S n)
       atTop (𝓝 (eigenbasisGibbsProbability (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β n)) := by
   have hZ := tendsto_completedFreeModeTruncatedPartitionFunction ε β μ hsum
+  have _hS (S : Finset Mode) := (completedFreeModeTruncatedPartitionFunction_pos ε β μ S).ne'
+  rw [eigenbasisGibbsProbability_eq _ _ hsum]
   exact (hZ.inv₀ (eigenbasisPartitionFunction_pos _ _ hsum).ne').mul
     (tendsto_completedFreeModeTruncatedWeight ε β μ n)
 
@@ -156,7 +165,8 @@ theorem tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation
     exact DensityOperator.norm_expectation_le _ _
   have repr (ρ : DensityOperator (CompletedFockSpace Mode)) (w : Occupation Mode → ℝ)
       (hw : Summable fun n => ‖w n‖)
-      (hd : ∀ n, ρ.op (b n) = (Real.normalizedWeight w n : ℂ) • b n) :
+      (hZ : (∑' n, w n) ≠ 0)
+      (hd : ∀ n, ρ.op (b n) = (Real.normalizedWeight w (Summable.of_norm hw) hZ n : ℂ) • b n) :
       ρ.expectation = (∑' n, w n)⁻¹ • (∑' n, w n • v n) := by
     ext A
     have h := ((hs w hw).hasSum.const_smul (∑' n, w n)⁻¹).mapL
@@ -167,13 +177,16 @@ theorem tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation
       Complex.ofReal_mul, mul_assoc] using h
   let E := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
   let w := eigenbasisBoltzmannWeight E β
-  rw [repr _ w hsum (Common.grandCanonicalGibbsDensityOperator_apply_basis
-    (Config := Occupation Mode) ε β μ hsum)]
+  have hw : (∑' n, w n) ≠ 0 := (eigenbasisPartitionFunction_pos E β hsum).ne'
+  have _hS (S : Finset Mode) := (completedFreeModeTruncatedPartitionFunction_pos ε β μ S).ne'
+  rw [repr _ w hsum hw
+    (Common.grandCanonicalGibbsDensityOperator_apply_basis (Config := Occupation Mode) ε β μ hsum)]
   have hZ := tendsto_completedFreeModeTruncatedPartitionFunction ε β μ hsum
   refine ((hZ.inv₀ (eigenbasisPartitionFunction_pos E β hsum).ne').smul
     (tendsto_modeRestriction _ (hs w hsum))).congr' ?_
   filter_upwards [] with S
   rw [repr _ _ (completedFreeModeTruncatedWeight_norm_summable ε β μ S)
+    (completedFreeModeTruncatedPartitionFunction_pos ε β μ S).ne'
     (completedFreeModeTruncatedGibbsDensityOperator_apply_basis ε β μ S)]
   simp only [completedFreeModeTruncatedPartitionFunction,
     completedFreeModeTruncatedWeight, ite_smul, zero_smul, w, E]

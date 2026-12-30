@@ -31,16 +31,20 @@ def cleanInterbandBastinPairRadialEnergyDensity
 
 /-- Clean interband Bastin-pair weight accumulated over one finite radial energy shell. -/
 def cleanInterbandBastinPairEnergyShellIntegral
-    (band : TwoBand) (e m energy₀ energy₁ : ℝ) : ℝ :=
+    (band : TwoBand) (e m energy₀ energy₁ : ℝ)
+    (ha : 0 < energy₀ ∨ m = 0) (hab : energy₀ ≤ energy₁) : ℝ :=
+  have _hi := (intervalIntegrable_radialBerryEnergyDensity band m energy₀ energy₁ ha hab).const_mul
+    (-2 * Real.pi * e ^ 2)
   ∫ energy in energy₀..energy₁,
     cleanInterbandBastinPairRadialEnergyDensity band e m energy
 
 /-- Radial integration of the clean pair profile factors into `-2π e²` times the corresponding
 Berry shell weight. -/
 theorem cleanInterbandBastinPairEnergyShellIntegral_eq
-    (band : TwoBand) (e m energy₀ energy₁ : ℝ) :
-    cleanInterbandBastinPairEnergyShellIntegral band e m energy₀ energy₁ =
-      (-2 * Real.pi * e ^ 2) * energyShellBerryWeight band m energy₀ energy₁ := by
+    (band : TwoBand) (e m energy₀ energy₁ : ℝ)
+    (ha : 0 < energy₀ ∨ m = 0) (hab : energy₀ ≤ energy₁) :
+    cleanInterbandBastinPairEnergyShellIntegral band e m energy₀ energy₁ ha hab =
+      (-2 * Real.pi * e ^ 2) * energyShellBerryWeight band m energy₀ energy₁ ha hab := by
   unfold cleanInterbandBastinPairEnergyShellIntegral
     cleanInterbandBastinPairRadialEnergyDensity energyShellBerryWeight
   rw [intervalIntegral.integral_const_mul]
@@ -49,8 +53,13 @@ theorem cleanInterbandBastinPairEnergyShellIntegral_eq
 Occupation acts on the signed band energy. This is a clean spectral weight, not a joint limit. -/
 def zeroTemperatureOccupiedCleanInterbandBastinPairCutoff
     (e m fermiEnergy Λ : ℝ) : ℝ :=
-  ∑ band : TwoBand, ∫ ε in |m|..Λ,
-    (-2 * Real.pi * e ^ 2) * zeroTemperatureOccupiedRadialBerryEnergyDensity band m fermiEnergy ε
+  if hΛ : |m| ≤ Λ then
+    ∑ band : TwoBand,
+      have _hi := (intervalIntegrable_occupiedBerryDensity band m fermiEnergy Λ hΛ).const_mul
+        (-2 * Real.pi * e ^ 2)
+      ∫ ε in |m|..Λ,
+        (-2 * Real.pi * e ^ 2) * zeroTemperatureOccupiedRadialBerryEnergyDensity band m fermiEnergy ε
+  else 0
 
 /-- The occupied clean Bastin-pair weight has the same cutoff and occupation as the Berry integral. -/
 theorem zeroTemperatureOccupiedCleanInterbandBastinPairCutoff_eq
@@ -58,7 +67,7 @@ theorem zeroTemperatureOccupiedCleanInterbandBastinPairCutoff_eq
     zeroTemperatureOccupiedCleanInterbandBastinPairCutoff e m fermiEnergy Λ =
       (-2 * Real.pi * e ^ 2) *
         zeroTemperatureOccupiedBerryWeightCutoff m fermiEnergy Λ := by
-  simp only [zeroTemperatureOccupiedCleanInterbandBastinPairCutoff,
+  by_cases hΛ : |m| ≤ Λ <;> simp [hΛ, zeroTemperatureOccupiedCleanInterbandBastinPairCutoff,
     zeroTemperatureOccupiedBerryWeightCutoff, zeroTemperatureOccupiedBandBerryWeightCutoff,
     intervalIntegral.integral_const_mul, Finset.mul_sum]
 

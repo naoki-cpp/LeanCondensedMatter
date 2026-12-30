@@ -51,7 +51,8 @@ theorem adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
     (A B : H →L[ℂ] H) (omega eta : ℝ) (hη : 0 < eta) :
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
         ((eigenbasisDensityOperator system data).expectation) A B omega eta =
-      eigenbasisLehmannSeries system data A B omega eta := by
+      eigenbasisLehmannSeries system data A B omega eta
+        (summable_eigenbasisLehmannSeries_of_pos system data A B omega eta hη) := by
   rw [adiabaticFrequencyDomainSusceptibility,
     integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero
       (freePropagatorGroup system) system.hbar

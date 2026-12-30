@@ -47,8 +47,23 @@ This is the result of combining `Ω_s(p) = -s m v²/(2E³)` with the radial Jaco
 def radialBerryEnergyDensity (band : TwoBand) (m ε : ℝ) : ℝ :=
   -(bandSign band * m / 2) * ε ^ (-2 : ℤ)
 
+/-- On an ordered shell the only pole is at zero. For zero mass the density vanishes. -/
+theorem intervalIntegrable_radialBerryEnergyDensity (band : TwoBand) (m a b : ℝ)
+    (ha : 0 < a ∨ m = 0) (hab : a ≤ b) :
+    IntervalIntegrable (radialBerryEnergyDensity band m) volume a b := by
+  rcases ha with ha | rfl
+  · have h : ContinuousOn (fun ε : ℝ => ε ^ (-2 : ℤ)) (uIcc a b) :=
+      continuousOn_id.zpow₀ (-2) fun ε hε => Or.inl (ha.trans_le
+        ((uIcc_of_le hab ▸ hε : ε ∈ Icc a b).1)).ne'
+    exact h.intervalIntegrable.const_mul _
+  · unfold radialBerryEnergyDensity
+    simp only [mul_zero, zero_div, neg_zero, zero_mul]
+    exact intervalIntegrable_const
+
 /-- Berry weight accumulated over a finite positive-energy shell. -/
-def energyShellBerryWeight (band : TwoBand) (m ε₀ ε₁ : ℝ) : ℝ :=
+def energyShellBerryWeight (band : TwoBand) (m ε₀ ε₁ : ℝ)
+    (ha : 0 < ε₀ ∨ m = 0) (hab : ε₀ ≤ ε₁) : ℝ :=
+  have _hi := intervalIntegrable_radialBerryEnergyDensity band m ε₀ ε₁ ha hab
   ∫ ε in ε₀..ε₁, radialBerryEnergyDensity band m ε
 
 /-- Exact finite-shell Berry-weight integral for `0 < ε₀ ≤ ε₁`.
@@ -57,7 +72,7 @@ The shell avoids the singularity at zero, so the `zpow` integral at exponent `-2
 without introducing a derivative/NormedSpace instance into the model layer. -/
 theorem energyShellBerryWeight_eq (band : TwoBand) (m ε₀ ε₁ : ℝ)
     (hε₀ : 0 < ε₀) (hord : ε₀ ≤ ε₁) :
-    energyShellBerryWeight band m ε₀ ε₁ =
+    energyShellBerryWeight band m ε₀ ε₁ (.inl hε₀) hord =
       (bandSign band * m / 2) * (ε₁⁻¹ - ε₀⁻¹) := by
   have hzero : 0 ∉ uIcc ε₀ ε₁ := by
     rw [uIcc_of_le hord]
@@ -81,12 +96,28 @@ def zeroTemperatureOccupiedRadialBerryEnergyDensity
   zeroTemperatureOccupation fermiEnergy (bandSign band * ε) *
     radialBerryEnergyDensity band m ε
 
+/-- The strict Fermi occupation restricts the integrable density to a measurable set. -/
+theorem intervalIntegrable_occupiedBerryDensity (band : TwoBand) (m εF Λ : ℝ)
+    (hΛ : |m| ≤ Λ) :
+    IntervalIntegrable (zeroTemperatureOccupiedRadialBerryEnergyDensity band m εF) volume |m| Λ := by
+  have h := intervalIntegrable_radialBerryEnergyDensity band m |m| Λ
+    (or_iff_not_imp_right.mpr abs_pos.mpr) hΛ
+  have hs : MeasurableSet {ε : ℝ | bandSign band * ε < εF} :=
+    measurableSet_lt (measurable_const.mul measurable_id) measurable_const
+  rw [intervalIntegrable_iff] at h ⊢
+  convert h.indicator hs using 1
+  funext ε
+  simp only [zeroTemperatureOccupiedRadialBerryEnergyDensity, zeroTemperatureOccupation,
+    ite_mul, one_mul, zero_mul, Set.indicator, Set.mem_ofPred_eq]
+
 /-- Zero-temperature occupied Berry weight of one band inside the common positive-energy cutoff
-interval `[|m|, Λ]`. -/
+interval `[|m|, Λ]`. Below the band edge the shell is empty. -/
 def zeroTemperatureOccupiedBandBerryWeightCutoff
     (band : TwoBand) (m fermiEnergy Λ : ℝ) : ℝ :=
-  ∫ ε in |m|..Λ,
-    zeroTemperatureOccupiedRadialBerryEnergyDensity band m fermiEnergy ε
+  if hΛ : |m| ≤ Λ then
+    have _hi := intervalIntegrable_occupiedBerryDensity band m fermiEnergy Λ hΛ
+    ∫ ε in |m|..Λ, zeroTemperatureOccupiedRadialBerryEnergyDensity band m fermiEnergy ε
+  else 0
 
 /-- Canonical zero-temperature occupied-state Berry weight at finite positive-energy cutoff. Both
 bands are integrated over the same cutoff interval; the generic spectral occupation selects the
@@ -100,14 +131,15 @@ throughout the finite cutoff interval, with the massless endpoint handled by the
 theorem zeroTemperatureOccupiedBandBerryWeightCutoff_lower_eq
     (m εF Λ : ℝ) (hmF : |m| ≤ εF) (hFΛ : εF ≤ Λ) :
     zeroTemperatureOccupiedBandBerryWeightCutoff .lower m εF Λ =
-      energyShellBerryWeight .lower m |m| Λ := by
+      energyShellBerryWeight .lower m |m| Λ (or_iff_not_imp_right.mpr abs_pos.mpr)
+        (hmF.trans hFΛ) := by
   by_cases hm : m = 0
   · simp [zeroTemperatureOccupiedBandBerryWeightCutoff,
       zeroTemperatureOccupiedRadialBerryEnergyDensity, energyShellBerryWeight,
       radialBerryEnergyDensity, hm]
   · have hmAbsPos : 0 < |m| := abs_pos.mpr hm
     have hmΛ : |m| ≤ Λ := hmF.trans hFΛ
-    unfold zeroTemperatureOccupiedBandBerryWeightCutoff energyShellBerryWeight
+    simp only [zeroTemperatureOccupiedBandBerryWeightCutoff, dite_eq_left hmΛ, energyShellBerryWeight]
     apply intervalIntegral.integral_congr
     intro ε hε
     rw [uIcc_of_le hmΛ] at hε
@@ -124,8 +156,8 @@ Lebesgue integration. -/
 theorem zeroTemperatureOccupiedBandBerryWeightCutoff_upper_eq
     (m εF Λ : ℝ) (hmF : |m| ≤ εF) (hFΛ : εF ≤ Λ) :
     zeroTemperatureOccupiedBandBerryWeightCutoff .upper m εF Λ =
-      energyShellBerryWeight .upper m |m| εF := by
-  unfold zeroTemperatureOccupiedBandBerryWeightCutoff energyShellBerryWeight
+      energyShellBerryWeight .upper m |m| εF (or_iff_not_imp_right.mpr abs_pos.mpr) hmF := by
+  simp only [zeroTemperatureOccupiedBandBerryWeightCutoff, dite_eq_left (hmF.trans hFΛ), energyShellBerryWeight]
   simpa only [zeroTemperatureOccupiedRadialBerryEnergyDensity,
     bandSign, one_mul, zeroTemperatureOccupation, ite_mul, zero_mul,
     Set.indicator, Set.mem_Iio] using

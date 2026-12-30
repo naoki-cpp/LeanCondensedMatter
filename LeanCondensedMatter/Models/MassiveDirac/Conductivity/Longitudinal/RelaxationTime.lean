@@ -51,8 +51,8 @@ physical-momentum measure `d²p/(2πℏ)²`.
 The strict metallic regime ensures both a positive Fermi radius and a nonzero radial slope. -/
 def upperBandFermiSurfaceDensityOfStates
     (hbar v m fermiEnergy : ℝ) [NeZero hbar] (hv : v ≠ 0) (hmF : |m| < fermiEnergy) : ℝ :=
-  radialDensityOfStates 2 (Real.pi * momentumMeasurePrefactor hbar) (metallicFermiRadius v m fermiEnergy hv)
-    (radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy hv)) (by norm_num)
+  radialDensityOfStates 2 (Real.pi * momentumMeasurePrefactor hbar) (metallicFermiRadius v m fermiEnergy hv hmF.le)
+    (radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy hv hmF.le)) (by norm_num)
     (radialEnergyDerivative_pos m hv (metallicFermiRadius_pos v m fermiEnergy hv hmF)).ne'
 
 /-- In the strict metallic regime `|m| < ε_F`, the Fermi-circle Jacobian gives the single-cone
@@ -67,7 +67,7 @@ theorem upperBandFermiSurfaceDensityOfStates_eq
       fermiEnergy / (2 * Real.pi * hbar ^ 2 * v ^ 2) := by
   have hF := (abs_nonneg m).trans_lt hmF
   have hp := metallicFermiRadius_pos v m fermiEnergy hv hmF
-  have _hE : energy v m (metallicFermiRadius v m fermiEnergy hv) 0 ≠ 0 := by
+  have _hE : energy v m (metallicFermiRadius v m fermiEnergy hv hmF.le) 0 ≠ 0 := by
     rw [energy_metallicFermiRadius v m fermiEnergy hv hmF.le]
     exact hF.ne'
   have _hnum := mul_ne_zero (pow_ne_zero 2 hv) hp.ne'
@@ -91,7 +91,7 @@ def zeroTemperatureRelaxationTimeLongitudinalConductivity
     (hv : v ≠ 0) (hmF : |m| < fermiEnergy) (transportLifetime : PositiveTransportLifetime) : ℝ :=
   fermiSurfaceRelaxationTimeConductivity e
     (upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy hv hmF)
-    (isotropicFermiSurfaceMeanSquareVelocityX v m fermiEnergy hv) transportLifetime
+    (isotropicFermiSurfaceMeanSquareVelocityX v m fermiEnergy hv hmF.le) transportLifetime
 
 /-- Closed single-cone zero-temperature massive-Dirac relaxation-time benchmark
 

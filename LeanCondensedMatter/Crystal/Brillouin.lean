@@ -41,6 +41,9 @@ noncomputable def blochPhase : K →+ AddChar K ℂ :=
 theorem blochPhase_apply (k R : K) :
     blochPhase k R = Complex.exp ((inner ℝ k R : ℂ) * Complex.I) := rfl
 
+theorem blochPhase_ne_zero (k R : K) : blochPhase k R ≠ 0 :=
+  ((blochPhase k).val_isUnit R).ne_zero
+
 theorem star_blochPhase (k R : K) : star (blochPhase k R) = blochPhase k (-R) := by
   simp [blochPhase_apply, ← Complex.exp_conj]
 
@@ -49,6 +52,7 @@ the real-discriminant bridge used by periodic-potential models. -/
 theorem blochPhase_add_inv_eq_two_cos (k R : K) :
     blochPhase k R + (blochPhase k R)⁻¹ =
       ((2 * Real.cos (inner ℝ k R) : ℝ) : ℂ) := by
+  have _hne := blochPhase_ne_zero k R
   rw [blochPhase_apply, ← Complex.exp_neg, ← neg_mul, ← Complex.two_cos]
   norm_cast
 

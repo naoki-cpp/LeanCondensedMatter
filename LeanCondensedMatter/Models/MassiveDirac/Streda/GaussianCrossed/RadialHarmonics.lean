@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel
+import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Green.RadialPauli
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RadialMoments
@@ -392,40 +393,49 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_ra_denominator_harmonics
       v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
+  have hkernel (n : ℕ) : Continuous (fun p : ℝ => polarFourierAngularKernel n (p * radius / hbar)) :=
+    (continuous_polarFourierAngularKernel n).comp (by fun_prop)
+  have hprod := continuous_finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_inv
+    v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have hmoment (n : ℕ) (u : ℝ → ℂ) (hu : Continuous u) :=
+    ((continuous_const (y := (2 : ℂ))).fun_mul Complex.continuous_ofReal).fun_mul
+      ((hkernel n).fun_mul ((hprod.fun_mul hu).fun_mul (continuous_const (y := factor))))
+  have _hm0 := hmoment 0 (fun _ => energyA * energyR - massA * massR) continuous_const
+  have _hm2 := hmoment 2 (fun p => (((v * p : ℝ) : ℂ) ^ 2)) (by fun_prop)
+  have hweight (n : ℕ) (u : ℝ → ℂ) (hu : Continuous u) :
+      IntervalIntegrable (fun p : ℝ =>
+        2 * (p : ℂ) * polarFourierAngularKernel n (p * radius / hbar) * (u p * factor))
+        volume 0 pMax := by
+    exact (((continuous_const.mul Complex.continuous_ofReal).mul (hkernel n)).mul
+      (hu.mul continuous_const)).intervalIntegrable _ _
+  have hw0 := hweight 0 (fun _ => energyA * energyR - massA * massR) continuous_const
+  have hw2 := hweight 2 (fun p => (((v * p : ℝ) : ℂ) ^ 2)) (by fun_prop)
+  dsimp only at hdiag
+  have hmul (x y d z f : ℂ) : x * (y * (d * z * f)) = x * y * (z * f) * d := by ring
+  simp_rw [hmul] at hdiag
+  have _hp0 := hw0.mul_continuousOn hprod.continuousOn
+  have _hp2 := hw2.mul_continuousOn hprod.continuousOn
+  simp only [polarFourierAngularKernel_eq_besselJ, Nat.cast_zero, Nat.cast_ofNat, pow_zero,
+    Complex.I_sq, mul_one, mul_neg_one, neg_mul ((2 * Real.pi : ℝ) : ℂ)] at hdiag hw0 hw2
+  have hc (s : SpectralSide) := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
+    s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have hdiff := (hc .retarded).fun_sub (hc .advanced)
+  have _hd0 := hw0.mul_continuousOn hdiff.continuousOn
+  have _hd2 := hw2.mul_continuousOn hdiff.continuousOn
+  have _hb0 := hw0.mul_continuousOn hprod.continuousOn
+  have _hb2 := hw2.mul_continuousOn hprod.continuousOn
   have hk0 :=
     finiteCutoffContinuumBornDysonRadial_ra_weighted_moment_mul_center_gap
       v m probeEnergy broadening disorderStrength hbar pMax
-      hbroadening hdisorder hpMax k0Weight
+      hbroadening hdisorder hpMax k0Weight hw0
   have hk2 :=
     finiteCutoffContinuumBornDysonRadial_ra_weighted_moment_mul_center_gap
       v m probeEnergy broadening disorderStrength hbar pMax
-      hbroadening hdisorder hpMax k2Weight
-  dsimp only at hdiag hk0 hk2 ⊢
-  simp only [polarFourierAngularKernel_eq_besselJ, Nat.cast_zero, Nat.cast_ofNat, pow_zero,
-    Complex.I_sq, mul_one, mul_neg_one, neg_mul ((2 * Real.pi : ℝ) : ℂ)] at hdiag
-  have hweight (kernel numerator : ℝ → ℂ) :
-      (∫ p in (0 : ℝ)..pMax,
-        2 * (p : ℂ) *
-          (kernel p *
-            ((finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
-              v m p probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
-                numerator p * factor))) =
-        ∫ p in (0 : ℝ)..pMax,
-          (2 * (p : ℂ) * kernel p * (numerator p * factor)) *
-            (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
-              v m p probeEnergy broadening disorderStrength hbar pMax)⁻¹ := by
-    apply intervalIntegral.integral_congr
-    intro p _
-    ring
-  have hweight0 := hweight
-    (fun p => (((2 * Real.pi : ℝ) : ℂ) * Complex.besselJ 0 ((p * radius / hbar : ℝ) : ℂ)))
-    (fun _ => energyA * energyR - massA * massR)
-  have hweight2 := hweight
-    (fun p => (-(((2 * Real.pi : ℝ) : ℂ) * Complex.besselJ 2 ((p * radius / hbar : ℝ) : ℂ))))
-    (fun p => (((v * p : ℝ) : ℂ) ^ 2))
+      hbroadening hdisorder hpMax k2Weight hw2
+  dsimp only at hk0 hk2 ⊢
   constructor
-  · rw [hdiag.1, hweight0, mul_left_comm gap, hk0]
-  · rw [hdiag.2, hweight2, mul_left_comm gap, hk2]
+  · rw [hdiag.1, mul_left_comm gap, hk0]
+  · rw [hdiag.2, mul_left_comm gap, hk2]
 
 /-- At zero real-space separation, rotational isotropy forces equality of the
 two diagonal in-plane crossed-current Pauli coefficients. This holds before any

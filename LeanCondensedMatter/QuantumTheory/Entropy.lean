@@ -145,15 +145,16 @@ variable [FiniteDimensional ℂ H]
 /-- The canonical von Neumann entropy is finite in finite dimensions. -/
 theorem DensityOperator.vonNeumannEntropy_ne_top (ρ : DensityOperator H) :
     vonNeumannEntropy ρ ≠ ⊤ := by
-  exact (vonNeumannEntropy_ne_top_and_toReal_eq_tsum ρ
-    (hasSum_negMulLog_eigenvalues ρ (isTraceClass_of_finiteDimensional (entropyOp ρ))).summable).1
+  exact vonNeumannEntropy_ne_top_of_summable ρ
+    (hasSum_negMulLog_eigenvalues ρ (isTraceClass_of_finiteDimensional (entropyOp ρ))).summable
 
 /-- In finite dimensions, the real value of the canonical entropy is the eigenvalue sum. -/
 theorem DensityOperator.vonNeumannEntropy_toReal_eq_tsum (ρ : DensityOperator H) :
+    have _hs := (hasSum_negMulLog_eigenvalues ρ (isTraceClass_of_finiteDimensional (entropyOp ρ))).summable
     (vonNeumannEntropy ρ).toReal =
       ∑' a : EigenvectorIndex ρ.isTraceClass.isCompact, Real.negMulLog a.1.1 := by
-  exact (vonNeumannEntropy_ne_top_and_toReal_eq_tsum ρ
-    (hasSum_negMulLog_eigenvalues ρ (isTraceClass_of_finiteDimensional (entropyOp ρ))).summable).2
+  intro hs
+  exact (vonNeumannEntropy_ne_top_and_toReal_eq_tsum ρ hs).2
 
 end FiniteDimensional
 

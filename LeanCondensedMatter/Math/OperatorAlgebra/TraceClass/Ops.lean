@@ -143,12 +143,12 @@ theorem trace_comp_comm {T : H →L[ℂ] H} (hT : IsTraceClass T) (W : H →L[�
       star (A * star W) * B = W * T := by
     rw [hAdjAW, mul_assoc, hfactor]
   calc
-    (hT.comp_right W).trace = innerHS d A (B * W) :=
+    (hT.comp_right W).trace = innerHS d hA (isHilbertSchmidt_comp_right hB W) :=
       by
         rw [← ((hT.comp_right W).hasSum_trace d).tsum_eq]
         simp only [innerHS, ← hfactorRight, mul_apply_eq_comp,
           ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
-    _ = innerHS d (A * star W) B :=
+    _ = innerHS d (isHilbertSchmidt_comp_right hA (star W)) hB :=
       innerHS_comp_right d hA hB W
     _ = (hT.comp_left W).trace :=
       by

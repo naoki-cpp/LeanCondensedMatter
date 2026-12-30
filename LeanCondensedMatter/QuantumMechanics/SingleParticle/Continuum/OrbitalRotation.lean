@@ -80,7 +80,7 @@ theorem symmetrizedPositionMomentumWedge_eq_rotationDerivative
     evaluate (LinearMap.symmetrizedProduct (K := ℂ) M
       (positionMomentumWedge X P ![u, v]) ψ) x =
       (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ =>
-        (Real.sqrt (PlanarRotation.localJacobian f x t) : ℂ) *
+        (Real.sqrt |PlanarRotation.localJacobian f x hf.differentiableAt t| : ℂ) *
           evaluate ψ (PlanarRotation.inverse (t * f x) x)) 0 := by
   have hmul : evaluate (M ψ) = f • evaluate ψ := by
     funext y
@@ -94,6 +94,11 @@ theorem symmetrizedPositionMomentumWedge_eq_rotationDerivative
     X P u v evaluate ψ x Dψ ℏ hψ hXu hXv hp.1 hp.2
   have hLM := orbitalAngularMomentum_eq_positionMomentumWedge
     X P u v evaluate (M ψ) x _ ℏ hMψ hXu hXv hmp.1 hmp.2
+  have _hrot := differentiableAt_inverseRotation hψ
+  have _hMrot := differentiableAt_inverseRotation hMψ
+  have _hproduct : DifferentiableAt ℝ
+      (fun t => f (PlanarRotation.inverse t x) • evaluate ψ (PlanarRotation.inverse t x)) 0 :=
+    differentiableAt_inverseRotation (hf.smul hψ)
   unfold physicalGenerator at hL hLM
   change (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => evaluate ψ (PlanarRotation.inverse t x)) 0 = _ at hL
   change (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => evaluate (M ψ) (PlanarRotation.inverse t x)) 0 = _ at hLM

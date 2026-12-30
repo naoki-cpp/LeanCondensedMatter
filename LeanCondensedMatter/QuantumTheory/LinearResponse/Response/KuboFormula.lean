@@ -138,19 +138,20 @@ theorem hasDerivAt_timeDependentPerturbedObservable_zero_of_bound
     {β M t : ℝ}
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
-    (ht : t ∈ Icc (0 : ℝ) β) :
+    (ht : t ∈ Icc (0 : ℝ) β)
+    (hInt : IntervalIntegrable (timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t) :
     HasDerivAt
       (fun lam : ℝ => timeDependentPerturbedObservable U hbar V (A lam) lam t)
-      (star (timeDependentPropagatorFirstVariation U hbar V t) *
+      (star (timeDependentPropagatorFirstVariation U hbar V t hInt) *
           heisenbergEvolution U t (A 0) + heisenbergEvolution U t A' +
         heisenbergEvolution U t (A 0) *
-          timeDependentPropagatorFirstVariation U hbar V t)
+          timeDependentPropagatorFirstVariation U hbar V t hInt)
       0 := by
   have hU : HasDerivAt
       (fun lam : ℝ => timeDependentInteractionPropagator U hbar V lam t)
-      (timeDependentPropagatorFirstVariation U hbar V t)
+      (timeDependentPropagatorFirstVariation U hbar V t hInt)
       0 :=
-    hasDerivAt_timeDependentInteractionPropagator_zero_of_bound U hbar hV ht
+    hasDerivAt_timeDependentInteractionPropagator_zero_of_bound U hbar hV ht hInt
   have hAi : HasDerivAt (fun lam => heisenbergEvolution U t (A lam))
       (heisenbergEvolution U t A') 0 := by
     simpa only [Unitary.conjStarAlgAut_star_apply] using
@@ -175,25 +176,33 @@ theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bou
     {A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H} (hA : HasDerivAt A A' 0)
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
-    (ht : t ∈ Icc (0 : ℝ) β) :
+    (ht : t ∈ Icc (0 : ℝ) β)
+    (hInt : IntervalIntegrable (timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t) :
     HasDerivAt
       (fun lam : ℝ =>
         timeDependentPerturbedExpectationFunctional U hbar expectation V lam t (A lam))
       (expectation
         ⁅heisenbergEvolution U t (A 0),
-          timeDependentPropagatorFirstVariation U hbar V t⁆ +
+          timeDependentPropagatorFirstVariation U hbar V t hInt⁆ +
         expectation (heisenbergEvolution U t A'))
       0 := by
   have h := (expectation.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0
-    (hasDerivAt_timeDependentPerturbedObservable_zero_of_bound U hbar hA hV ht)
-  -- The restricted scalar action and the ambient real module instance need not
-  -- be definitionally equal in HasDerivAt; compare their difference quotients.
-  rw [hasDerivAt_iff_tendsto]
-  rw [hasDerivAt_iff_tendsto] at h
+    (hasDerivAt_timeDependentPerturbedObservable_zero_of_bound U hbar hA hV ht hInt)
   have hK := star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint
-    U hbar V t (by rwa [uIoc_of_le ht.1])
+    U hbar V t hInt (by rwa [uIoc_of_le ht.1])
   rw [firstVariation_eq_commutator_add _ _ _ hK, map_add] at h
-  simpa [timeDependentPerturbedExpectationFunctional_apply, Function.comp_def] using h
+  simpa [timeDependentPerturbedExpectationFunctional_apply, Function.comp_def] using! h
+
+private theorem intervalIntegrable_expectation_commutator
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (A : H →L[ℂ] H)
+    {V : ℝ → H →L[ℂ] H} {t : ℝ}
+    (hInt : IntervalIntegrable (timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t) :
+    IntervalIntegrable
+      (fun s => expectation ⁅heisenbergEvolution U t A, timeDependentInteractionPerturbation U V s⁆)
+      MeasureTheory.volume 0 t := by
+  let L := expectation.comp
+    (ContinuousLinearMap.commutator ℂ (H →L[ℂ] H) (heisenbergEvolution U t A))
+  exact ⟨L.integrableOn_comp hInt.1, L.integrableOn_comp hInt.2⟩
 
 /-- The commutator with the first propagator variation is the interval integral of the
 instantaneous commutator response. -/
@@ -204,7 +213,7 @@ theorem expectation_commutator_firstVariation_eq_integral
       (timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t) :
     expectation
         ⁅heisenbergEvolution U t A,
-          timeDependentPropagatorFirstVariation U hbar V t⁆ =
+          timeDependentPropagatorFirstVariation U hbar V t hInt⁆ =
       (-(Complex.I / (hbar : ℂ))) •
         ∫ s in (0 : ℝ)..t,
           expectation
@@ -213,7 +222,10 @@ theorem expectation_commutator_firstVariation_eq_integral
   let L : (H →L[ℂ] H) →L[ℂ] ℂ :=
     expectation.comp
       (ContinuousLinearMap.commutator ℂ (H →L[ℂ] H) (heisenbergEvolution U t A))
-  change L (timeDependentPropagatorFirstVariation U hbar V t) =
+  have hcomm := intervalIntegrable_expectation_commutator U expectation A hInt
+  have _hL : IntervalIntegrable
+      (fun s => L (timeDependentInteractionPerturbation U V s)) MeasureTheory.volume 0 t := hcomm
+  change L (timeDependentPropagatorFirstVariation U hbar V t hInt) =
     (-(Complex.I / (hbar : ℂ))) • ∫ s in (0 : ℝ)..t, L (timeDependentInteractionPerturbation U V s)
   rw [timeDependentPropagatorFirstVariation, map_smul, L.intervalIntegral_comp_comm hInt]
 
@@ -240,9 +252,10 @@ theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bou
               timeDependentInteractionPerturbation U V s⁆) +
         expectation (heisenbergEvolution U t A'))
       0 := by
+  have _hcomm := intervalIntegrable_expectation_commutator U expectation (A 0) hInt
   have h :=
     hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint
-      U hbar expectation hVself hA hV ht
+      U hbar expectation hVself hA hV ht hInt
   rw [expectation_commutator_firstVariation_eq_integral
     U hbar expectation V (A 0) t hInt] at h
   exact h

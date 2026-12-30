@@ -227,7 +227,7 @@ theorem finiteRadialCleanInterbandBastinPairIntegral_eq_energyShell
     (band : TwoBand) (e v m pMax : ℝ) (hm : m ≠ 0) (hpMax : 0 ≤ pMax) :
     finiteRadialCleanInterbandBastinPairIntegral band e v m pMax =
       cleanInterbandBastinPairEnergyShellIntegral
-        band e m |m| (energy v m pMax 0) := by
+        band e m |m| (energy v m pMax 0) (.inl (abs_pos.mpr hm)) (abs_mass_le_energy _ _ _ _) := by
   unfold finiteRadialCleanInterbandBastinPairIntegral
   rw [MeasureTheory.integral_Icc_eq_integral_Ioc]
   rw [← intervalIntegral.integral_of_le hpMax]

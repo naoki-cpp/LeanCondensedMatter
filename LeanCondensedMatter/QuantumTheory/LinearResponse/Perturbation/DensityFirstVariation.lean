@@ -57,9 +57,10 @@ noncomputable def perturbedDensityOperator
 /-- The general first variation of `U_{I,λ} ρ₀ U_{I,λ}†` at zero coupling. -/
 noncomputable def densityOperatorFirstVariation
     (ρ : DensityOperator H) (V : ℝ → (H →L[ℂ] H))
-    (t : ℝ) : H →L[ℂ] H :=
-  timeDependentPropagatorFirstVariation U hbar V t * ρ.op +
-    ρ.op * star (timeDependentPropagatorFirstVariation U hbar V t)
+    (t : ℝ)
+    (hInt : IntervalIntegrable (timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t) : H →L[ℂ] H :=
+  timeDependentPropagatorFirstVariation U hbar V t hInt * ρ.op +
+    ρ.op * star (timeDependentPropagatorFirstVariation U hbar V t hInt)
 
 @[simp]
 theorem perturbedDensityOperator_zero_coupling
@@ -74,12 +75,13 @@ theorem hasDerivAt_perturbedDensityOperator_zero_of_bound
     {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
     (hV : ∀ s ∈ Set.Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
-    (ht : t ∈ Set.Icc (0 : ℝ) β) :
+    (ht : t ∈ Set.Icc (0 : ℝ) β)
+    (hInt : IntervalIntegrable (timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t) :
     HasDerivAt
       (fun lam : ℝ => perturbedDensityOperator U hbar ρ V lam t)
-      (densityOperatorFirstVariation U hbar ρ V t)
+      (densityOperatorFirstVariation U hbar ρ V t hInt)
       0 := by
-  have hU := hasDerivAt_timeDependentInteractionPropagator_zero_of_bound U hbar hV ht
+  have hU := hasDerivAt_timeDependentInteractionPropagator_zero_of_bound U hbar hV ht hInt
   simpa [perturbedDensityOperator, densityOperatorFirstVariation,
     ContinuousLinearMap.adjointConjugate] using
       ContinuousLinearMap.hasDerivAt_adjointConjugate hU (hasDerivAt_const (x := (0 : ℝ)) ρ.op)
@@ -88,29 +90,32 @@ theorem hasDerivAt_perturbedDensityOperator_zero_of_bound
 `ρ₀`. -/
 theorem densityOperatorFirstVariation_eq_lie_of_star_eq_neg
     (ρ : DensityOperator H) (V : ℝ → (H →L[ℂ] H)) (t : ℝ)
-    (hK : star (timeDependentPropagatorFirstVariation U hbar V t) =
-      -timeDependentPropagatorFirstVariation U hbar V t) :
-    densityOperatorFirstVariation U hbar ρ V t =
-      ⁅timeDependentPropagatorFirstVariation U hbar V t, ρ.op⁆ := by
+    (hInt : IntervalIntegrable (timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t)
+    (hK : star (timeDependentPropagatorFirstVariation U hbar V t hInt) =
+      -timeDependentPropagatorFirstVariation U hbar V t hInt) :
+    densityOperatorFirstVariation U hbar ρ V t hInt =
+      ⁅timeDependentPropagatorFirstVariation U hbar V t hInt, ρ.op⁆ := by
   rw [LieRing.of_associative_ring_bracket]
   simp only [densityOperatorFirstVariation, hK, mul_neg, sub_eq_add_neg]
 
 /-- The density variation is trace class, without any Hermiticity assumption. -/
 theorem isTraceClass_densityOperatorFirstVariation
-    (ρ : DensityOperator H) (V : ℝ → (H →L[ℂ] H)) (t : ℝ) :
-    ContinuousLinearMap.IsTraceClass (densityOperatorFirstVariation U hbar ρ V t) := by
+    (ρ : DensityOperator H) (V : ℝ → (H →L[ℂ] H)) (t : ℝ)
+    (hInt : IntervalIntegrable (timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t) :
+    ContinuousLinearMap.IsTraceClass (densityOperatorFirstVariation U hbar ρ V t hInt) := by
   exact (ContinuousLinearMap.traceClassSubmodule (H := H)).add_mem
     (ρ.isTraceClass.comp_left _) (ρ.isTraceClass.comp_right _)
 
 /-- Trace duality between the density first variation and the observable first variation.
 This is an identity of trace pairings, not a trace-norm differentiability claim. -/
 theorem trace_densityOperatorFirstVariation_comp_right
-    (ρ : DensityOperator H) (V : ℝ → (H →L[ℂ] H)) (t : ℝ) (A : H →L[ℂ] H) :
-    ((isTraceClass_densityOperatorFirstVariation U hbar ρ V t).comp_right A).trace =
+    (ρ : DensityOperator H) (V : ℝ → (H →L[ℂ] H)) (t : ℝ) (A : H →L[ℂ] H)
+    (hInt : IntervalIntegrable (timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t) :
+    ((isTraceClass_densityOperatorFirstVariation U hbar ρ V t hInt).comp_right A).trace =
       ρ.expectation
-        (A * timeDependentPropagatorFirstVariation U hbar V t +
-          star (timeDependentPropagatorFirstVariation U hbar V t) * A) := by
-  let K := timeDependentPropagatorFirstVariation U hbar V t
+        (A * timeDependentPropagatorFirstVariation U hbar V t hInt +
+          star (timeDependentPropagatorFirstVariation U hbar V t hInt) * A) := by
+  let K := timeDependentPropagatorFirstVariation U hbar V t hInt
   rw [map_add, DensityOperator.expectation_apply, DensityOperator.expectation_apply,
     ← ρ.isTraceClass.trace_comp_left_right K A, ← ContinuousLinearMap.IsTraceClass.trace_add]
   apply ContinuousLinearMap.IsTraceClass.trace_congr
@@ -120,11 +125,12 @@ theorem trace_densityOperatorFirstVariation_comp_right
 equals the expectation of the observable commutator with the first propagator variation. -/
 theorem trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint
     (ρ : DensityOperator H) (V : ℝ → (H →L[ℂ] H)) (t : ℝ) (A : H →L[ℂ] H)
+    (hInt : IntervalIntegrable (timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t)
     (hV : ∀ᵐ s ∂MeasureTheory.volume, s ∈ Set.uIoc 0 t → IsSelfAdjoint (V s)) :
-    ((isTraceClass_densityOperatorFirstVariation U hbar ρ V t).comp_right A).trace =
-      ρ.expectation ⁅A, timeDependentPropagatorFirstVariation U hbar V t⁆ := by
+    ((isTraceClass_densityOperatorFirstVariation U hbar ρ V t hInt).comp_right A).trace =
+      ρ.expectation ⁅A, timeDependentPropagatorFirstVariation U hbar V t hInt⁆ := by
   rw [trace_densityOperatorFirstVariation_comp_right,
-    star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint U hbar V t hV,
+    star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint U hbar V t hInt hV,
     neg_mul, LieRing.of_associative_ring_bracket, sub_eq_add_neg]
 
 end

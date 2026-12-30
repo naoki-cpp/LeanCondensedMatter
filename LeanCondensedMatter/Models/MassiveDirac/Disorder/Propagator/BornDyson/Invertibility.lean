@@ -110,6 +110,23 @@ theorem finiteCutoffContinuumBornDysonDenominator_ne_zero
     isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det M).mp hmatrixUnit)
   simpa only [M, finiteCutoffContinuumBornDysonShiftMatrix_det] using hdet
 
+/-- The common finite-`η` RA denominator product is nonzero whenever the Born-Dyson invertibility
+hypotheses hold. -/
+theorem finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
+    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
+    (hpMax : 0 ≤ pMax) :
+    finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
+      v m p probeEnergy broadening disorderStrength hbar pMax ≠ 0 := by
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul]
+  exact mul_ne_zero
+    (finiteCutoffContinuumBornDysonDenominator_ne_zero
+      .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
+      hbroadening hdisorder hpMax)
+    (finiteCutoffContinuumBornDysonDenominator_ne_zero
+      .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
+      hbroadening hdisorder hpMax)
+
 /-- The inverse finite-cutoff Born-Dyson denominator is continuous on the radial momentum axis. -/
 theorem continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
     (side : SpectralSide)
@@ -132,6 +149,21 @@ theorem continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
     unfold finiteCutoffContinuumBornDysonDenominator
     fun_prop
   exact hdenContinuous.inv₀ hden
+
+/-- The product of the two regulated radial resolvents is continuous in momentum. -/
+theorem continuous_finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_inv
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
+    (hpMax : 0 ≤ pMax) :
+    Continuous fun p : ℝ =>
+      (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
+        v m p probeEnergy broadening disorderStrength hbar pMax)⁻¹ := by
+  have hn (p : ℝ) := finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
+    v m p probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  refine Continuous.inv₀ ?_ hn
+  simp_rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul]
+  unfold finiteCutoffContinuumBornDysonDenominator
+  fun_prop
 
 /-- Advanced minus retarded quadratic spectral center, not a band gap.
 It is independent of the radial momentum, even though each Dyson

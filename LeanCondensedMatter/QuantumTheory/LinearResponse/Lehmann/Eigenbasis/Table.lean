@@ -48,7 +48,7 @@ theorem finiteLehmannTableResponse_ofEigenbasis
     (A B : H →L[ℂ] H) (omega eta : ℝ) :
     finiteLehmannTableResponse system.hbar omega eta
         (finiteLehmannTableOfEigenbasis system data A B) =
-      eigenbasisLehmannSeries system data A B omega eta := by
+      eigenbasisLehmannSeries system data A B omega eta Summable.of_finite := by
   rw [eigenbasisLehmannSeries_eq_finite_sum]
   simp [finiteLehmannTableResponse, LehmannTransitionData.frequencyTerm]
 

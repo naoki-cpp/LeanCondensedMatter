@@ -39,6 +39,7 @@ theorem vonNeumannEntropy_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
   letI : Nonempty (Fin (Module.finrank ℂ H)) :=
     ⟨⟨0, Module.finrank_pos (R := ℂ) (M := H)⟩⟩
   let hsum := eigenbasisGibbsSummable_of_finite E β
+  have _hZ := eigenbasisPartitionFunction_pos E β hsum
   simp only [gibbsState_eq_eigenbasisGibbsDensityOperator hamiltonian β bE.toHilbertBasis E hsum hEbE,
     gibbsPartitionFunction_eq_eigenbasisPartitionFunction hamiltonian β bE.toHilbertBasis E hEbE]
   have h := vonNeumannEntropy_eigenbasisGibbsDensityOperator bE.toHilbertBasis E β hsum
@@ -47,7 +48,7 @@ theorem vonNeumannEntropy_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     (eigenbasisGibbsDensityOperator bE.toHilbertBasis E β hsum) hamiltonian bE.toHilbertBasis
     (eigenbasisGibbsProbability E β) E
     (eigenbasisGibbsDensityOperator_apply_basis bE.toHilbertBasis E β hsum) hEbE).tsum_eq
-  change eigenbasisGibbsEnergyExpectation E β = _ at hmean
+  change eigenbasisGibbsEnergyExpectation E β hsum Summable.of_finite = _ at hmean
   simpa only [hmean, Observable.measurementExpectation_eq_real_expectation] using h
 
 /-- For nonzero inverse temperature, the normalized Gibbs state satisfies the exact Helmholtz
@@ -58,7 +59,8 @@ theorem gibbsState_helmholtzFreeEnergy_eq [Nontrivial H] [FiniteDimensional ℂ 
         (1 / β) * (vonNeumannEntropy
           (gibbsState hamiltonian β)).toReal =
       -(1 / β) * Real.log (gibbsPartitionFunction hamiltonian β) :=
-  (helmholtzFreeEnergy_eq_iff_entropy_eq hβ).mpr (vonNeumannEntropy_gibbsState hamiltonian β).2
+  (helmholtzFreeEnergy_eq_iff_entropy_eq hβ (gibbsPartitionFunction_pos hamiltonian β)).mpr
+    (vonNeumannEntropy_gibbsState hamiltonian β).2
 
 /-- Every density operator has Helmholtz free energy at least that of the normalized Gibbs state.
 
@@ -89,7 +91,7 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
     let d := eigenvectorFamily ρ.isTraceClass.isCompact
     obtain ⟨hqsum, hpq, hjensen⟩ :=
       (vonNeumannEntropy_le_gibbs_and_eq_components ρ hamiltonian β).2.2
-        ((helmholtzFreeEnergy_eq_iff_entropy_eq hβ).mp hfree)
+        ((helmholtzFreeEnergy_eq_iff_entropy_eq hβ (gibbsPartitionFunction_pos hamiltonian β)).mp hfree)
     have hd_orth : Orthonormal ℂ d :=
       orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric
     have hcomplete : (Submodule.span ℂ (Set.range d))ᗮ = ⊥ := by
@@ -102,7 +104,7 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
         exact (Real.exp_pos _).trans_le
           (spectral_jensen_exp_neg_mul hamiltonian.1 hamiltonian.2 β v hv)
       · rw [htrace.traceNorm_eq_realTrace hpos]
-        exact hqsum
+        exact hqsum.tsum_eq
     -- The saturating eigenfamily spans H, so compare the normalized weights on it.
     apply DensityOperator.ext
     apply ContinuousLinearMap.coe_injective

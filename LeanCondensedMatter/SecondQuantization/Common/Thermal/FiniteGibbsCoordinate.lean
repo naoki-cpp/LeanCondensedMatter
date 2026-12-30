@@ -41,7 +41,8 @@ theorem traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction [Finite Confi
     LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β)) =
       (eigenbasisPartitionFunction energy β : ℂ) := by
   letI := Fintype.ofFinite Config
-  rw [Finsupp.trace_eq_sum_diagonal, eigenbasisPartitionFunction, tsum_fintype, Complex.ofReal_sum]
+  unfold eigenbasisPartitionFunction
+  rw [Finsupp.trace_eq_sum_diagonal, tsum_fintype, Complex.ofReal_sum]
   change (∑ n : Config, matrixCoeff (diagonalEvolution energy (-β)) n n) = _
   simp only [matrixCoeff_diagonalEvolution_eq_ite, ite_true, eigenbasisBoltzmannWeight,
     Complex.ofReal_exp]
@@ -77,7 +78,8 @@ theorem finiteGibbsExpectation_eq_trace_div (energy : Config → ℝ) (β : ℝ)
     traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]
   change _ = (∑ n : Config, matrixCoeff (diagonalEvolution energy (-β) * A) n n) / _
   rw [div_eq_inv_mul, Finset.mul_sum]
-  simp only [matrixCoeff_diagonalEvolution_comp, eigenbasisGibbsProbability,
+  simp only [matrixCoeff_diagonalEvolution_comp,
+    eigenbasisGibbsProbability_eq _ _ (eigenbasisGibbsSummable_of_finite energy β),
     eigenbasisBoltzmannWeight, Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_exp, mul_assoc]
 
 /-- The finite density-state Gibbs expectation evaluates the common summable
@@ -103,8 +105,20 @@ theorem finiteGibbsExpectation_operatorIntervalIntegral
     (F : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (a b : ℝ)
     (hF : ∀ n : Config, IntervalIntegrable
       (fun τ => matrixCoeff (F τ) n n) MeasureTheory.volume a b) :
+    have _hint : IntervalIntegrable (fun τ => finiteGibbsExpectation energy β (F τ))
+        MeasureTheory.volume a b := by
+      have heq : (fun τ => finiteGibbsExpectation energy β (F τ)) =
+          ∑ n, fun τ => (eigenbasisGibbsProbability energy β n : ℂ) * matrixCoeff (F τ) n n := by
+        funext τ
+        simp only [Finset.sum_apply, finiteGibbsExpectation_eq_sum]
+      rw [heq]
+      exact IntervalIntegrable.sum Finset.univ fun n _ =>
+        (hF n).const_mul (eigenbasisGibbsProbability energy β n : ℂ)
     finiteGibbsExpectation energy β (operatorIntervalIntegral F a b) =
       ∫ τ in a..b, finiteGibbsExpectation energy β (F τ) := by
+  intro hint
+  have _hsum := hint
+  simp_rw [finiteGibbsExpectation_eq_sum] at _hsum
   simp_rw [finiteGibbsExpectation_eq_sum, matrixCoeff_operatorIntervalIntegral,
     ← intervalIntegral.integral_const_mul]
   exact (intervalIntegral.integral_finsetSum fun n _ =>

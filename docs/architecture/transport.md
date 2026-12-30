@@ -635,7 +635,8 @@ from the generic Born–Dyson denominator and radial-moment laws owned by `Disor
 the independent `Streda.GaussianCrossed` package.
 
 `Disorder.Propagator.BornDyson.RadialMoments` owns the finite-cutoff Born–Dyson single-pole
-logarithmic integral, the arbitrary-weight retarded–advanced double-pole spectral difference,
+logarithmic integral, the retarded–advanced double-pole spectral difference with a weight
+integrable on the cutoff interval,
 and its logarithmic specialization. These are model-level denominator identities independent
 of a particular response channel. The Gaussian-crossed K0/K2 current harmonics
 consume the common owner directly, rather than importing the longitudinal same-side

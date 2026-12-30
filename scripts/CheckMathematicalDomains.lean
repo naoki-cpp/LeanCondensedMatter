@@ -1,6 +1,7 @@
 import Lean
 import Lean.Util.FoldConsts
 import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.FieldSimp.Lemmas
 import LeanCondensedMatter
 
@@ -147,6 +148,22 @@ private theorem compactMultiplicity (hT : IsCompactOperator T) :
 
 variable [CompleteSpace H]
 
+omit [CompleteSpace H] in
+private theorem hsSeries {ι : Type*} (d : HilbertBasis ι ℂ H)
+    {S : H →L[ℂ] H} (hS : IsHilbertSchmidtWrt d S) (hT : IsHilbertSchmidtWrt d T) :
+    Summable fun i => inner ℂ (S (d i)) (T (d i)) :=
+  Summable.of_norm (summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
+    hS.hasSum hT.hasSum).1
+
+private theorem hsSeriesOfClass {ι : Type*} (d : HilbertBasis ι ℂ H)
+    {S : H →L[ℂ] H} (hS : IsHilbertSchmidt S) (hT : IsHilbertSchmidt T) :
+    Summable fun i => inner ℂ (S (d i)) (T (d i)) :=
+  hsSeries d (hS.hasSum_norm_sq_apply d).summable (hT.hasSum_norm_sq_apply d).summable
+
+private theorem traceSeries {ι : Type*} (d : HilbertBasis ι ℂ H) (hT : IsTraceClass T) :
+    Summable fun i => inner ℂ (d i) (T (d i)) :=
+  (hT.hasSum_trace d).summable
+
 private theorem traceMultiplicity (hT : IsTraceClass T) :
     Module.Finite ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)) :=
   compactMultiplicity (μ := μ) hT.isCompact
@@ -187,11 +204,17 @@ private theorem castPos {n : ℕ} (h : n ≠ 0) : 0 < (n : ℝ) :=
 private theorem sqGapNonneg {m E : ℝ} (h : |m| ≤ E) : 0 ≤ E ^ 2 - m ^ 2 :=
   sub_nonneg.mpr (sq_le_sq.mpr (h.trans (le_abs_self _)))
 
+private theorem realLowerPos {a b : ℝ} (hab : a ≤ b) (ha : 0 < a) : 0 < b :=
+  ha.trans_le hab
+
 private theorem expLowerPos {u q : ℝ} (h : Real.exp u ≤ q) : 0 < q :=
   (Real.exp_pos _).trans_le h
 
 private theorem normPositive {E : Type*} [NormedAddCommGroup E] {x : E} (h : x ≠ 0) :
     0 < ‖x‖ := norm_pos_iff.mpr h
+
+private theorem thermalGapNe {β ε : ℝ} (h : 0 < β * ε) : 1 - Real.exp (-β * ε) ≠ 0 :=
+  sub_ne_zero.mpr (ne_of_gt <| Real.exp_lt_one_iff.mpr (by rwa [neg_mul, neg_lt_zero]))
 
 private theorem realPosNe {x : ℝ} (h : 0 < x) : x ≠ 0 := h.ne'
 
@@ -224,6 +247,9 @@ private theorem puncturedMemberNe {K : Type*} [Zero K] {x : K}
 
 private theorem realCastNe {x : ℝ} (h : x ≠ 0) : (x : ℂ) ≠ 0 :=
   Complex.ofReal_ne_zero.mpr h
+
+private theorem algebraMapNe {x : ℝ} (h : x ≠ 0) : algebraMap ℝ ℂ x ≠ 0 :=
+  realCastNe h
 
 private theorem naturalCastNe {K : Type*} [Field K] [CharZero K] {n : ℕ}
     (h : n ≠ 0) : (n : K) ≠ 0 := Nat.cast_ne_zero.mpr h
@@ -413,6 +439,10 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
     if x.isAppOf `HDiv.hDiv then return #[`div_pos]
     if x.isAppOf `HMul.hMul then return #[`mul_pos]
     if x.isAppOf `Norm.norm then return #[``normPositive]
+    if x.isAppOf `SecondQuantization.Common.canonicalPartitionFunction then
+      return #[`SecondQuantization.Common.canonicalPartitionFunction_pos]
+    if x.isAppOf `SecondQuantization.Common.grandCanonicalPartitionFunction then
+      return #[`SecondQuantization.Common.grandCanonicalPartitionFunction_pos]
     if x.isAppOf `QuantumTheory.eigenbasisPartitionFunction then
       return #[`QuantumTheory.eigenbasisPartitionFunction_pos]
     if x.isAppOf `QuantumTheory.gibbsPartitionFunction then
@@ -429,7 +459,7 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if numeral? x == some 4 then rs := rs.push ``fourNe
   if x.isAppOf `Units.val then rs := rs.push `Units.ne_zero
   if x.isAppOf `Star.star then rs := rs.push ``starNe
-  if x.isAppOf `DFunLike.coe then rs := rs ++ #[``conjNe, ``normSqNe]
+  if x.isAppOf `DFunLike.coe then rs := rs ++ #[``conjNe, ``normSqNe, ``algebraMapNe]
   if x.isAppOf `Norm.norm then rs := rs.push ``normNe
   if x.isAppOf `Real.sqrt then rs := rs.push ``sqrtNe
   if x.isAppOf `HAdd.hAdd && target.getAppArgs[0]!.isConstOf `Real then
@@ -447,22 +477,26 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isAppOf `Neg.neg then rs := rs.push ``negNe
   if x.isAppOf `Mathlib.Tactic.FieldSimp.NF.eval then
     rs := rs ++ #[``nfEmptyNe, `Mathlib.Tactic.FieldSimp.NF.cons_ne_zero]
+  if x.isAppOf `Complex.exp then rs := rs.push `Complex.exp_ne_zero
+  if x.isAppOf `Real.exp then rs := rs.push `Real.exp_ne_zero
   if x.isAppOf `QuantumTheory.TwoBand.bandSign then rs := rs.push ``QuantumTheory.TwoBand.bandSign_ne_zero
   if x.isAppOf `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator then
     rs := rs.push ``QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero
+  if x.isAppOf `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct then
+    rs := rs.push ``QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
   if x.isAppOf `QuantumTheory.Models.MassiveDirac.interbandEnergyGap then
     rs := rs.push ``QuantumTheory.Models.MassiveDirac.interbandEnergyGap_ne_zero
   if x.isAppOf `QuantumTheory.Models.RashbaExchange.interbandEnergyGap then
     rs := rs.push ``QuantumTheory.Models.RashbaExchange.interbandEnergyGap_ne_zero
   if x.isAppOf `QuantumTheory.planckConstantFromReduced then rs := rs.push ``planckNe
-  if x.isAppOf `Complex.exp then rs := rs.push `Complex.exp_ne_zero
-  if x.isAppOf `Real.exp then rs := rs.push `Real.exp_ne_zero
   if x.isAppOf `OfNat.ofNat then rs := rs ++ #[`OfNat.ofNat_ne_zero, `one_ne_zero]
   if x.isAppOf `OfNat.ofNat || x.isFVar then rs := rs.push `NeZero.ne
   if x.isAppOf `HMul.hMul then rs := rs.push `mul_ne_zero
   if x.isAppOf `HPow.hPow then rs := rs.push `pow_ne_zero
   if x.isAppOf `HDiv.hDiv then rs := rs.push `div_ne_zero
-  if x.isAppOf `HSub.hSub then rs := rs ++ #[``diffNe, ``reversedDiffNe]
+  if x.isAppOf `HSub.hSub then
+    if x.appArg!.isAppOf `Real.exp then rs := rs.push ``thermalGapNe
+    rs := rs ++ #[``diffNe, ``reversedDiffNe]
   if x.isConstOf `Complex.I then rs := rs.push `Complex.I_ne_zero
   if x.isAppOf `Complex.ofReal then rs := rs.push ``realCastNe
   if x.isAppOf `Nat.cast then rs := rs ++ #[``castFactorialNe, ``castSizeNe, ``naturalCastNe]
@@ -485,7 +519,8 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
 -- apply integral_sub). Close each witness over its actual dependencies.
 -- A branch premise is retained and has to be proved at the use site.
 private def witnessKind (t : Expr) : Bool :=
-  analyticResult t || #[`HasSum, `HasProd, `HasDerivAt, `HasFDerivAt, `Continuous,
+  analyticResult t || t.isAppOf `MeasureTheory.IntegrableOn || (t.isAppOfArity `And 2 && analyticResult t.appFn!.appArg!) ||
+    #[`HasSum, `HasProd, `HasDerivAt, `HasFDerivAt, `Continuous,
     `ContinuousOn].contains (t.getAppFn.constName?.getD .anonymous)
 
 private partial def witnesses (env : Environment) (e : Expr) : Array Expr := Id.run do
@@ -530,21 +565,38 @@ private def fromWitnesses (goal : MVarId) (proofs : Array Expr) : MetaM Unit := 
     let saved ← saveState
     try
       let ty ← inferType pf
-      let head := ty.getForallBody.getAppFn.constName?
+      let pf ← if ty.getForallBody.isAppOf `And then
+          forallTelescope ty fun xs _ => do
+            mkLambdaFVars xs (← mkAppM ``And.left #[mkAppN pf xs])
+        else pure pf
+      let head := (← inferType pf).getForallBody.getAppFn.constName?
       let mut g := goal
       let mut pending := []
-      if head != target.getAppFn.constName? then
+      if head != target.getAppFn.constName? &&
+          !(head == some `MeasureTheory.IntegrableOn && target.isAppOf `MeasureTheory.Integrable) then
         let some r := rules.find? (fun n => some n.getPrefix == head) | continue
         let h :: rest ← g.applyConst r | continue
         g := h
         pending := rest
+      let sub ← if head == some `MeasureTheory.IntegrableOn then g.apply pf
+        else withReducibleAndInstances <| g.apply pf
       withReducibleAndInstances do
-        for p in (← g.apply pf) ++ pending do
+        for p in sub ++ pending do
           unless ← p.isAssigned do p.assumption
       unless (← instantiateMVars (mkMVar goal)).hasMVar do return
     catch _ => pure ()
     saved.restore
   failure
+
+open Mathlib.Meta.FunProp in
+private def byContinuity (goal : MVarId) : MetaM Unit := do
+  let env ← getEnv
+  let state : Mathlib.Meta.FunProp.State := {
+    morTheorems := morTheoremsExt.getState env
+    transitionTheorems := transitionTheoremsExt.getState env }
+  let ctx : Mathlib.Meta.FunProp.Context := { config := { maxSteps := 120 } }
+  let (some r, _) ← funProp (← goal.getType) ctx |>.run state | failure
+  goal.assign r.proof
 
 private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) (proofs : Array Expr := #[]) : MetaM (Option Expr) := do
   if fuel == 0 then return none
@@ -597,22 +649,33 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       if let some proof ← evidence unfolded lemmas (fuel - 1) then
         if fuel == 8 then checkWithKernel (mkExpectedPropHint proof target)
         return some proof
-  let rules := nonzeroRules target
+  let rules := if target.isAppOf `ContinuousLinearMap.IsHilbertSchmidt then
+      #[`ContinuousLinearMap.isHilbertSchmidt_adjoint, `ContinuousLinearMap.isHilbertSchmidt_comp_left,
+        `ContinuousLinearMap.isHilbertSchmidt_comp_right]
+    else if target.isAppOf `Summable && target.getAppArgs[4]!.isLambda &&
+        target.getAppArgs[4]!.bindingBody!.isAppOf `Inner.inner then
+      #[``hsSeries, ``hsSeriesOfClass, ``traceSeries]
+    else nonzeroRules target
   let ty := target.getAppArgs[0]?.getD (.sort .zero)
   let integral := ty.isConstOf `Nat || ty.isConstOf `Int
   let basic := if target.isAppOfArity `LT.lt 4 && ty.isConstOf `Real && target.appArg!.isFVar then
-      #[``expLowerPos]
+      #[``expLowerPos, ``realLowerPos]
     else if target.isAppOf `Module.Finite then
       #[``compactMultiplicity, ``traceMultiplicity, ``densityMultiplicity]
     else if target.isAppOf `IsUnit then #[``matrixUnit, ``matrixFieldUnit]
     else if target.isAppOf `Summable then
       #[`HasSum.summable, `Summable.of_finite, `ENNReal.summable, `Summable.of_norm,
-        `Summable.div_const, `Summable.mul_right, `Summable.mul_left]
+        `Summable.div_const, `Summable.mul_right, `Summable.mul_left,
+        `summable_of_hasFiniteSupport, `QuantumTheory.eigenbasisBoltzmannWeight_summable]
     else if target.isAppOf `Multipliable then #[`HasProd.multipliable, `Multipliable.of_finite]
     else if target.isAppOf `IntervalIntegrable then
-      #[`Continuous.intervalIntegrable, `ContinuousOn.intervalIntegrable, `IntervalIntegrable.symm]
+      #[`IntervalIntegrable.const_mul, `IntervalIntegrable.mul_const, `IntervalIntegrable.add,
+        `IntervalIntegrable.sub, `IntervalIntegrable.smul, `IntervalIntegrable.symm,
+        `Continuous.intervalIntegrable, `ContinuousOn.intervalIntegrable]
     else if target.isAppOf `MeasureTheory.Integrable then
-      #[`MeasureTheory.Integrable.mono_measure, `Continuous.integrable_of_hasCompactSupport]
+      #[`MeasureTheory.Integrable.add, `MeasureTheory.Integrable.sub,
+        `MeasureTheory.Integrable.const_mul, `MeasureTheory.Integrable.mul_const,
+        `MeasureTheory.Integrable.smul, `Continuous.integrable_of_hasCompactSupport]
     else if target.isAppOf `DifferentiableAt then
       #[`HasDerivAt.differentiableAt, `HasFDerivAt.differentiableAt, `Differentiable.differentiableAt]
     else if target.isAppOfArity `Ne 3 && ty.isConstOf `Complex then
@@ -649,8 +712,10 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   let localRules := if analyticResult target || target.isAppOf `Even || target.isAppOf `LE.le || target.isAppOf `Ne || target.isAppOf `LT.lt then #[`family] else #[]
   let numeral := if target.isAppOfArity `Ne 3 && (numeral? target.appFn!.appArg!).isSome then
       #[`normNum] else #[]
+  let subtype := if target.isAppOf `Summable && target.getAppArgs[1]!.isAppOf `Subtype then
+      #[`restrictSeries] else #[]
   let extracted := if analyticResult target && !proofs.isEmpty then #[`witness] else #[]
-  let order := #[`assumption] ++ extracted ++ numeral ++ basic ++ localRules ++ #[`instanceProof] ++
+  let order := #[`assumption] ++ subtype ++ extracted ++ numeral ++ basic ++ localRules ++ #[`instanceProof] ++
     rules ++ relevant ++ extra
   for rule in order do
     let ok : Option Expr ← withoutModifyingState do
@@ -662,6 +727,17 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
           if integral || target.isAppOf `MeasureTheory.Integrable || target.isAppOf `Module.Finite || (target.isAppOfArity `LT.lt 4 && (numeral? target.appArg!).getD 0 > 0) then
             goal.mvarId!.assumption
           else withReducibleAndInstances <| goal.mvarId!.assumption
+        else if rule == `restrictSeries then
+          let pred := target.getAppArgs[1]!.appArg!
+          for d in ← getLCtx do
+            unless d.type.isAppOf `Summable || d.type.isAppOf `ContinuousLinearMap.IsHilbertSchmidtWrt do
+              continue
+            try
+              let pf ← mkAppM `Summable.subtype #[d.toExpr, pred]
+              if ← isDefEq (← inferType pf) target then
+                goal.mvarId!.assign pf
+                break
+            catch _ => pure ()
         else if rule == `witness then
           fromWitnesses goal.mvarId! proofs
         else if rule == `family then
@@ -710,6 +786,12 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
               subgoal.assign sub
             else if relevant.contains rule && (localRhs || (← subgoal.getType).isAppOf `Membership.mem) then
               subgoal.assumption
+            else if target.isAppOf `IntervalIntegrable && rule == `Continuous.intervalIntegrable then
+              try withReducibleAndInstances <| subgoal.assumption
+              catch _ => byContinuity subgoal
+            else if analyticResult target && analyticResult (← subgoal.getType) && !proofs.isEmpty then
+              try withReducibleAndInstances <| subgoal.assumption
+              catch _ => fromWitnesses subgoal proofs
             else withReducibleAndInstances <| subgoal.assumption
         let proof ← instantiateMVars goal
         if proof.hasMVar || proof.hasSorry then return none

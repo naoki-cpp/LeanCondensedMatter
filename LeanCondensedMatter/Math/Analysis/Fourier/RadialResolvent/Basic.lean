@@ -37,13 +37,19 @@ theorem center_sub_mul_inv_mul (s t x : ℂ) (hs : s - x ≠ 0) (ht : t - x ≠ 
     (t - s) * ((s - x)⁻¹ * (t - x)⁻¹) = (s - x)⁻¹ - (t - x)⁻¹ := by
   simpa only [sub_sub_sub_cancel_right, div_eq_mul_inv, mul_inv] using (inv_sub_inv hs ht).symm
 
-/-- The first resolvent identity integrated against an arbitrary weight with a common shift.
-No continuity of the weight or division by the center difference is needed for this
-pointwise-to-integral identity; splitting the right-hand integral requires integrability. -/
+/-- The first resolvent identity with an interval-integrable weight. Both kernels
+are continuous on the integration interval, even when the two centers coincide. -/
 theorem center_sub_mul_integral_inv_mul (s t : ℂ) (a b : ℝ) (d f : ℝ → ℂ)
+    (hd : ContinuousOn d [[a, b]]) (hf : IntervalIntegrable f volume a b)
     (hs : ∀ p, s - d p ≠ 0) (ht : ∀ p, t - d p ≠ 0) :
     (t - s) * (∫ p in a..b, f p * ((s - d p)⁻¹ * (t - d p)⁻¹)) =
       ∫ p in a..b, f p * ((s - d p)⁻¹ - (t - d p)⁻¹) := by
+  have hc (u : ℂ) (hu : ∀ p, u - d p ≠ 0) :
+      ContinuousOn (fun p => (u - d p)⁻¹) [[a, b]] :=
+    (continuousOn_const.sub hd).inv₀ (fun p _ => hu p)
+  have hprod := hf.mul_continuousOn ((hc s hs).mul (hc t ht))
+  have _hscaled := hprod.const_mul (t - s)
+  have _hdiff := hf.mul_continuousOn ((hc s hs).sub (hc t ht))
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro p _

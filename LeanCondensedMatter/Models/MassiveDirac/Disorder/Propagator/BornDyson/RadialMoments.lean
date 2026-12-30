@@ -9,7 +9,7 @@ set_option linter.style.header false
 # Finite-regulator Born-Dyson radial moments
 
 Model-specific finite-cutoff radial integration laws for Born–Dyson denominators.
-The single-pole logarithmic primitive, arbitrary-weight retarded–advanced
+The single-pole logarithmic primitive, integrably weighted retarded–advanced
 double-pole difference, and its logarithmic specialization are independent of a
 particular conductivity or crossed diagram. The retarded–advanced moments are
 consumed by Gaussian-crossed current harmonics, while the longitudinal same-side
@@ -53,16 +53,22 @@ theorem finiteBroadeningBornDyson_singlePoleRadialIntegral_eq_log_of_center_re_p
     side v m probeEnergy broadening disorderStrength hbar pMax
   let mass := finiteCutoffContinuumBornEffectiveMass
     side v m probeEnergy broadening disorderStrength hbar pMax
+  have hkernel := Complex.continuous_ofReal.fun_mul
+    (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial side v m probeEnergy
+      broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)
   have hden : ∀ p : ℝ, massiveDiracRadialDenominator v p energy mass ≠ 0 := by
     intro p
     rw [finiteCutoffContinuumBornDysonDenominator_eq_radial]
     exact finiteCutoffContinuumBornDysonDenominator_ne_zero
       side v m p 0 probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdisorder hpMax
-  have him : (energy ^ 2 - mass ^ 2).im ≠ 0 :=
-    RadialResolvent.im_ne_zero_of_re_pos
-      v (energy ^ 2 - mass ^ 2) hvelocity hcenterRe
-      (fun p => by simpa only [massiveDiracRadialDenominator] using hden p)
+  unfold massiveDiracRadialDenominator at hden
+  have him := RadialResolvent.im_ne_zero_of_re_pos
+    v (energy ^ 2 - mass ^ 2) hvelocity hcenterRe hden
+  have _hradial : Continuous (fun p : ℝ =>
+      (p : ℂ) * (energy ^ 2 - mass ^ 2 - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) := by
+    simpa only [← finiteCutoffContinuumBornDysonDenominator_eq_radial,
+      massiveDiracRadialDenominator] using hkernel
   have hlog := RadialResolvent.integral_eq_log
     v pMax (energy ^ 2 - mass ^ 2) hvelocity him
   simpa only [← finiteCutoffContinuumBornDysonDenominator_eq_radial,
@@ -70,13 +76,13 @@ theorem finiteBroadeningBornDyson_singlePoleRadialIntegral_eq_log_of_center_re_p
 
 /-- Every finite-cutoff radial moment of the Born-Dyson RA double pole
 reduces, after multiplication by the momentum-independent spectral center gap,
-to a single-retarded-minus-single-advanced moment. This holds for arbitrary
-complex radial weights, including all Gaussian-crossed Fourier harmonics.
+to a single-retarded-minus-single-advanced moment. This holds for complex radial
+weights integrable on the cutoff interval, including the Gaussian-crossed Fourier harmonics.
 No division by the center gap or broadening/cutoff limit is used. -/
 theorem finiteCutoffContinuumBornDysonRadial_ra_weighted_moment_mul_center_gap
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
-    (hpMax : 0 ≤ pMax) (weight : ℝ → ℂ) :
+    (hpMax : 0 ≤ pMax) (weight : ℝ → ℂ) (hweight : IntervalIntegrable weight volume 0 pMax) :
     let energyR := finiteCutoffContinuumBornEffectiveEnergy
       .retarded v m probeEnergy broadening disorderStrength hbar pMax
     let energyA := finiteCutoffContinuumBornEffectiveEnergy
@@ -95,14 +101,30 @@ theorem finiteCutoffContinuumBornDysonRadial_ra_weighted_moment_mul_center_gap
          (finiteCutoffContinuumBornDysonDenominator
           .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹) := by
   dsimp only
-  have hn (s : SpectralSide) (p : ℝ) :=
-    finiteCutoffContinuumBornDysonDenominator_ne_zero s v m p 0 probeEnergy broadening
-      disorderStrength hbar pMax hbroadening hdisorder hpMax
-  simp only [finiteCutoffContinuumBornDysonDenominator, zero_pow (by decide : 2 ≠ 0), add_zero] at hn
+  have hc (s : SpectralSide) := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
+    s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have _hdiff := hweight.mul_continuousOn ((hc .retarded).fun_sub (hc .advanced)).continuousOn
+  have _hprod := hweight.mul_continuousOn
+    (continuous_finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_inv
+      v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax).continuousOn
+  let center := fun s => finiteCutoffContinuumBornEffectiveEnergy
+    s v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
+      finiteCutoffContinuumBornEffectiveMass s v m probeEnergy broadening disorderStrength hbar pMax ^ 2
+  let d (p : ℝ) := ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
+  have hn (s : SpectralSide) (p : ℝ) : center s - d p ≠ 0 := by
+    simpa only [center, d, finiteCutoffContinuumBornDysonDenominator,
+      zero_pow (by decide : 2 ≠ 0), add_zero] using
+      finiteCutoffContinuumBornDysonDenominator_ne_zero s v m p 0 probeEnergy broadening
+        disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have hd : Continuous d := by unfold d; fun_prop
+  have hr (s : SpectralSide) : Continuous (fun p => (center s - d p)⁻¹) :=
+    (continuous_const.sub hd).inv₀ (hn s)
+  have _hdiffRadial := hweight.mul_continuousOn ((hr .retarded).fun_sub (hr .advanced)).continuousOn
+  have _hprodRadial := hweight.mul_continuousOn ((hr .retarded).fun_mul (hr .advanced)).continuousOn
   simp only [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul, mul_inv,
     finiteCutoffContinuumBornDysonDenominator, zero_pow (by decide : 2 ≠ 0), add_zero]
-  exact RadialResolvent.center_sub_mul_integral_inv_mul _ _ 0 pMax
-    (fun p => ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) weight (hn .retarded) (hn .advanced)
+  exact RadialResolvent.center_sub_mul_integral_inv_mul _ _ 0 pMax d weight hd.continuousOn hweight
+    (hn .retarded) (hn .advanced)
 
 /-- At finite broadening and cutoff, the unweighted RA radial double-pole
 moment reduces to logarithmic boundary values of the retarded and advanced
@@ -151,14 +173,15 @@ theorem finiteCutoffContinuumBornDysonRadial_ra_pole_moment_mul_center_gap_eq_lo
     finiteCutoffContinuumBornDysonRadial_ra_weighted_moment_mul_center_gap
       v m probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdisorder hpMax (fun p : ℝ => (p : ℂ))
-  have hint (side : SpectralSide) : IntervalIntegrable
-      (fun p : ℝ => (p : ℂ) *
-        (finiteCutoffContinuumBornDysonDenominator
-          side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹)
-      volume 0 pMax := by
-    exact (Complex.continuous_ofReal.mul
-      (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial side v m probeEnergy
-        broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)).intervalIntegrable 0 pMax
+      (Complex.continuous_ofReal.intervalIntegrable 0 pMax)
+  have _hprod := Complex.continuous_ofReal.fun_mul
+    (continuous_finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_inv
+      v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)
+  have hc (s : SpectralSide) := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
+    s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have _hdiff := Complex.continuous_ofReal.fun_mul ((hc .retarded).fun_sub (hc .advanced))
+  have hint (s : SpectralSide) :=
+    (Complex.continuous_ofReal.fun_mul (hc s)).intervalIntegrable (μ := volume) 0 pMax
   have hR := finiteBroadeningBornDyson_singlePoleRadialIntegral_eq_log_of_center_re_pos
     .retarded v m probeEnergy broadening disorderStrength hbar pMax
     hvelocity hbroadening hdisorder hpMax hcenterR

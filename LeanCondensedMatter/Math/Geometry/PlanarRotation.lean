@@ -1,4 +1,5 @@
 import Mathlib.Algebra.Group.Action.End
+import Mathlib.Analysis.Calculus.Deriv.Abs
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
@@ -86,15 +87,20 @@ theorem hasDerivAt_pullback_zero {W : Type*}
     (l := ψ) (l' := D) (f := fun t : ℝ => inverse (t * speed) x)
     (f' := speed • (x.2, -x.1)) 0 hψ hpath hbase.symm
 
-/-- The signed Jacobian determinant of the local inverse rotation in Cartesian
-coordinates. Its columns are the derivatives along the two coordinate lines. -/
+/-- The signed Jacobian determinant of the local inverse rotation. Differentiability
+of the angular speed at `x` supplies both derivatives in each coordinate column. -/
 noncomputable def localJacobian (f : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ)
-    (t : ℝ) : ℝ :=
-  let curve (v : ℝ × ℝ) (r : ℝ) := inverse (t * f (x + r • v)) (x + r • v)
-  let a := curve (1, 0)
-  let b := curve (0, 1)
-  deriv (fun r => (a r).1) 0 * deriv (fun r => (b r).2) 0 -
-    deriv (fun r => (b r).1) 0 * deriv (fun r => (a r).2) 0
+    (hf : DifferentiableAt ℝ f x) (t : ℝ) : ℝ :=
+  let column (v : ℝ × ℝ) : ℝ × ℝ :=
+    let curve (r : ℝ) := inverse (t * f (x + r • v)) (x + r • v)
+    have h := affine_componentDerivatives x v
+      (HasDerivAt.const_mul t (hf.hasFDerivAt.hasLineDerivAt v))
+    have _h₁ : DifferentiableAt ℝ (fun r => (curve r).1) 0 := h.1.differentiableAt
+    have _h₂ : DifferentiableAt ℝ (fun r => (curve r).2) 0 := h.2.differentiableAt
+    (deriv (fun r => (curve r).1) 0, deriv (fun r => (curve r).2) 0)
+  let a := column (1, 0)
+  let b := column (0, 1)
+  a.1 * b.2 - b.1 * a.2
 
 /-- The local inverse rotation has exact Jacobian `1 + t * Df(Jx)`.
 Thus the first variation of the Jacobian is the divergence of the inverse
@@ -102,7 +108,7 @@ rotation vector field, rather than an operator-ordering assumption. -/
 theorem localJacobian_eq
     (f : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ) (Df : (ℝ × ℝ) →L[ℝ] ℝ)
     (hf : HasFDerivAt f Df x) (t : ℝ) :
-    localJacobian f x t = 1 + t * Df (x.2, -x.1) := by
+    localJacobian f x hf.differentiableAt t = 1 + t * Df (x.2, -x.1) := by
   have hangle (v : ℝ × ℝ) :
       HasDerivAt (fun r : ℝ => t * f (x + r • v)) (t * Df v) 0 := by
     exact HasDerivAt.const_mul t (hf.hasLineDerivAt v)
@@ -120,24 +126,27 @@ theorem localJacobian_eq
         (1 + t * (x.2 * Df (1, 0) - x.1 * Df (0, 1))) := by ring
     _ = _ := by rw [Real.sin_sq_add_cos_sq, one_mul]
 
-/-- The half-density pullback differentiates to the symmetric combination
-of multiplication by `f` and the constant-speed pullback derivative. -/
+/-- The half-density uses the absolute Jacobian. Its sign is positive near zero,
+so the derivative gives the symmetric combination of multiplication by `f` and
+the constant-speed pullback derivative. -/
 theorem hasDerivAt_halfDensityPullback_zero {W : Type*}
     [NormedAddCommGroup W] [NormedSpace ℝ W]
     (ψ : (ℝ × ℝ) → W) (f : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ)
     (Dψ : (ℝ × ℝ) →L[ℝ] W) (Df : (ℝ × ℝ) →L[ℝ] ℝ)
     (hψ : HasFDerivAt ψ Dψ x) (hf : HasFDerivAt f Df x) :
-    HasDerivAt (fun t : ℝ => Real.sqrt (localJacobian f x t) • ψ (inverse (t * f x) x))
+    HasDerivAt (fun t : ℝ => Real.sqrt |localJacobian f x hf.differentiableAt t| •
+        ψ (inverse (t * f x) x))
       ((1 / 2 : ℝ) • (f x • deriv (fun t : ℝ => ψ (inverse t x)) 0 +
         deriv (fun t : ℝ => f (inverse t x) • ψ (inverse t x)) 0)) 0 := by
   have hlin : HasDerivAt (fun t : ℝ => 1 + t * Df (x.2, -x.1))
       (Df (x.2, -x.1)) 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (Df (x.2, -x.1))).const_add 1
-  have hweight : HasDerivAt (fun t : ℝ => Real.sqrt (localJacobian f x t))
+  have hweight : HasDerivAt (fun t : ℝ => Real.sqrt |localJacobian f x hf.differentiableAt t|)
       (Df (x.2, -x.1) / 2) 0 := by
     simp only [localJacobian_eq f x Df hf]
-    have _hd : 2 * Real.sqrt (1 + 0 * Df (x.2, -x.1)) ≠ 0 := by simp
-    simpa using hlin.sqrt (by simp)
+    have habs := (hlin.hasFDerivAt.abs_of_pos (by simp)).hasDerivAt
+    have _hd : 2 * Real.sqrt |1 + 0 * Df (x.2, -x.1)| ≠ 0 := by simp
+    simpa using habs.sqrt (by simp)
   have hdψ : HasDerivAt (fun t : ℝ => ψ (inverse t x))
       (Dψ (x.2, -x.1)) 0 := by
     simpa using hasDerivAt_pullback_zero ψ x Dψ hψ 1

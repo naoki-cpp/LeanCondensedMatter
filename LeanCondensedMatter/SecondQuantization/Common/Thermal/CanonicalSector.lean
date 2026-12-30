@@ -94,7 +94,7 @@ theorem canonicalGibbsDensityOperator_shift_invariant
   simp only [completedHilbertBasis_apply]
   rw [canonicalGibbsDensityOperator_apply_basis,
     canonicalGibbsDensityOperator_apply_basis]
-  rw [canonicalSectorEnergy_shift_eq, eigenbasisGibbsProbability_add_const]
+  simp only [canonicalSectorEnergy_shift_eq, eigenbasisGibbsProbability_add_const _ _ _ hsum]
 
 end
 

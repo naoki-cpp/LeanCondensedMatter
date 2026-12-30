@@ -75,7 +75,7 @@ positive nonzero trace, are derived internally.
 `QuantumTheory.Gibbs.Boltzmann` owns the scalar Boltzmann weights, partition sum,
 normalized probabilities, and summability conditions; none requires a Hilbert space.
 For a complete energy eigenbasis, `QuantumTheory.Gibbs.Eigenbasis` constructs the density
-operator from these scalar data and a Hilbert basis. The canonical APIs are
+operator from these scalar data and a Hilbert basis. The canonical APIs are listed below.
 
 ```text
 eigenbasisBoltzmannWeight
@@ -84,10 +84,10 @@ eigenbasisGibbsProbability
 eigenbasisGibbsDensityOperator
 ```
 
-with `EigenbasisGibbsSummable` as the explicit state-existence hypothesis.
-The distribution-level Gibbs variational principle and equality characterization are owned by
-`QuantumTheory.Gibbs.DistributionVariational`;
-they require only energy levels and normalized probability weights. For a finite spectral index,
+The partition sum, probabilities and density operator require `EigenbasisGibbsSummable`.
+The distribution-level Gibbs variational principle and equality characterization in
+`QuantumTheory.Gibbs.DistributionVariational` use normalized distributions with finite
+absolute mean energy and finite Shannon entropy. For a finite spectral index,
 `eigenbasisGibbsSummable_of_finite` supplies the summability proof to the same
 `eigenbasisGibbsDensityOperator` constructor; no finite-only density-state wrapper is needed.
 

@@ -39,20 +39,21 @@ theorem strictMonoOn_energy_radial (v m : ℝ) (hv : v ≠ 0) :
 
 /-- Metallic upper-band Fermi radius for the massive-Dirac dispersion,
 `p_F = sqrt(ε_F² - m²) / |v|`. -/
-def metallicFermiRadius (v m fermiEnergy : ℝ) (_hv : v ≠ 0) : ℝ :=
+def metallicFermiRadius (v m fermiEnergy : ℝ) (_hv : v ≠ 0)
+    (_hmF : |m| ≤ fermiEnergy) : ℝ :=
   Real.sqrt (fermiEnergy ^ 2 - m ^ 2) / |v|
 
-/-- The expression used for the metallic Fermi radius is always nonnegative. -/
+/-- At or above the upper band edge the Fermi radius is nonnegative. -/
 theorem metallicFermiRadius_nonneg
-    (v m fermiEnergy : ℝ) (hv : v ≠ 0) :
-    0 ≤ metallicFermiRadius v m fermiEnergy hv := by
+    (v m fermiEnergy : ℝ) (hv : v ≠ 0) (hmF : |m| ≤ fermiEnergy) :
+    0 ≤ metallicFermiRadius v m fermiEnergy hv hmF := by
   unfold metallicFermiRadius
   exact div_nonneg (Real.sqrt_nonneg _) (abs_nonneg v)
 
 /-- Above the upper band edge the Fermi circle has strictly positive radius. -/
 theorem metallicFermiRadius_pos
     (v m fermiEnergy : ℝ) (hv : v ≠ 0) (hmF : |m| < fermiEnergy) :
-    0 < metallicFermiRadius v m fermiEnergy hv := by
+    0 < metallicFermiRadius v m fermiEnergy hv hmF.le := by
   have hgap : 0 < fermiEnergy ^ 2 - m ^ 2 :=
     sub_pos.mpr (sq_lt_sq.mpr (hmF.trans_le (le_abs_self _)))
   exact div_pos (Real.sqrt_pos.mpr hgap) (abs_pos.mpr hv)
@@ -61,7 +62,7 @@ theorem metallicFermiRadius_pos
 the Fermi energy lies at or above the mass magnitude. -/
 theorem metallicFermiRadius_sq
     (v m fermiEnergy : ℝ) (hv : v ≠ 0) (hmF : |m| ≤ fermiEnergy) :
-    metallicFermiRadius v m fermiEnergy hv ^ 2 =
+    metallicFermiRadius v m fermiEnergy hv hmF ^ 2 =
       (fermiEnergy ^ 2 - m ^ 2) / v ^ 2 := by
   have hrad : 0 ≤ fermiEnergy ^ 2 - m ^ 2 :=
     sub_nonneg.mpr (sq_le_sq.mpr (hmF.trans (le_abs_self _)))
@@ -71,7 +72,7 @@ theorem metallicFermiRadius_sq
 `|m| ≤ ε_F`. -/
 theorem energy_metallicFermiRadius
     (v m fermiEnergy : ℝ) (hv : v ≠ 0) (hmF : |m| ≤ fermiEnergy) :
-    energy v m (metallicFermiRadius v m fermiEnergy hv) 0 = fermiEnergy := by
+    energy v m (metallicFermiRadius v m fermiEnergy hv hmF) 0 = fermiEnergy := by
   refine (sq_eq_sq₀ (energy_nonneg _ _ _ _) ((abs_nonneg m).trans hmF)).mp ?_
   rw [energy_sq, energySq, zero_pow (by decide : 2 ≠ 0), add_zero,
     metallicFermiRadius_sq v m fermiEnergy hv hmF, mul_div_cancel₀ _ (pow_ne_zero 2 hv),
@@ -83,10 +84,10 @@ standard massive-Dirac Fermi-surface form
 theorem radialEnergyDerivative_sq_metallicFermiRadius
     (v m fermiEnergy : ℝ) (hv : v ≠ 0)
     (hmF : |m| ≤ fermiEnergy) (hfermi : fermiEnergy ≠ 0) :
-    radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy hv) ^ 2 =
+    radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy hv hmF) ^ 2 =
       v ^ 2 * (1 - m ^ 2 / fermiEnergy ^ 2) := by
   have hE := energy_metallicFermiRadius v m fermiEnergy hv hmF
-  have _hne : energy v m (metallicFermiRadius v m fermiEnergy hv) 0 ≠ 0 := fun h => hfermi (hE.symm.trans h)
+  have _hne : energy v m (metallicFermiRadius v m fermiEnergy hv hmF) 0 ≠ 0 := fun h => hfermi (hE.symm.trans h)
   rw [radialEnergyDerivative_eq _hne]
   rw [hE]
   rw [div_pow, mul_pow,
@@ -95,9 +96,10 @@ theorem radialEnergyDerivative_sq_metallicFermiRadius
 
 /-- Isotropic full-angle mean square of the `x` group-velocity component evaluated at the explicit
 upper-band Fermi radius. -/
-def isotropicFermiSurfaceMeanSquareVelocityX (v m fermiEnergy : ℝ) (hv : v ≠ 0) : ℝ :=
+def isotropicFermiSurfaceMeanSquareVelocityX (v m fermiEnergy : ℝ) (hv : v ≠ 0)
+    (hmF : |m| ≤ fermiEnergy) : ℝ :=
   (⨍ θ in (0 : ℝ)..(2 * Real.pi),
-    (radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy hv) * Real.cos θ) ^ 2)
+    (radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy hv hmF) * Real.cos θ) ^ 2)
 
 /-- In the metallic-or-band-edge regime, the isotropic Fermi-surface factor is
 
@@ -106,7 +108,7 @@ def isotropicFermiSurfaceMeanSquareVelocityX (v m fermiEnergy : ℝ) (hv : v ≠
 theorem isotropicFermiSurfaceMeanSquareVelocityX_eq
     (v m fermiEnergy : ℝ) (hv : v ≠ 0)
     (hmF : |m| ≤ fermiEnergy) (hfermi : fermiEnergy ≠ 0) :
-    isotropicFermiSurfaceMeanSquareVelocityX v m fermiEnergy hv =
+    isotropicFermiSurfaceMeanSquareVelocityX v m fermiEnergy hv hmF =
       v ^ 2 * (1 - m ^ 2 / fermiEnergy ^ 2) / 2 := by
   unfold isotropicFermiSurfaceMeanSquareVelocityX
   rw [AngularHarmonics.intervalAverage_mul_cos_sq,
@@ -117,7 +119,7 @@ strictly positive when `v ≠ 0`. -/
 theorem isotropicFermiSurfaceMeanSquareVelocityX_pos
     (v m fermiEnergy : ℝ) (hv : v ≠ 0)
     (hmF : |m| < fermiEnergy) :
-    0 < isotropicFermiSurfaceMeanSquareVelocityX v m fermiEnergy hv := by
+    0 < isotropicFermiSurfaceMeanSquareVelocityX v m fermiEnergy hv hmF.le := by
   unfold isotropicFermiSurfaceMeanSquareVelocityX
   rw [AngularHarmonics.intervalAverage_mul_cos_sq]
   exact div_pos (sq_pos_of_pos (radialEnergyDerivative_pos m hv
@@ -162,20 +164,20 @@ theorem coe_diracFactor_eq_projectorTrace
     (hmF : |m| ≤ fermiEnergy) (hfermiEnergy : fermiEnergy ≠ 0) :
     (diracFactor m fermiEnergy hfermiEnergy θ : ℂ) =
       Matrix.trace
-        (bandProjector .upper v m (metallicFermiRadius v m fermiEnergy hv) 0 *
+        (bandProjector .upper v m (metallicFermiRadius v m fermiEnergy hv hmF) 0 *
           bandProjector .upper v m
-            (metallicFermiRadius v m fermiEnergy hv * Real.cos θ)
-            (metallicFermiRadius v m fermiEnergy hv * Real.sin θ)) := by
+            (metallicFermiRadius v m fermiEnergy hv hmF * Real.cos θ)
+            (metallicFermiRadius v m fermiEnergy hv hmF * Real.sin θ)) := by
   have hE := energy_metallicFermiRadius v m fermiEnergy hv hmF
-  have hp : energy v m (metallicFermiRadius v m fermiEnergy hv) 0 ≠ 0 :=
+  have hp : energy v m (metallicFermiRadius v m fermiEnergy hv hmF) 0 ≠ 0 :=
     fun h => hfermiEnergy (hE.symm.trans h)
-  have hq : energy v m (metallicFermiRadius v m fermiEnergy hv * Real.cos θ)
-      (metallicFermiRadius v m fermiEnergy hv * Real.sin θ) ≠ 0 := by
+  have hq : energy v m (metallicFermiRadius v m fermiEnergy hv hmF * Real.cos θ)
+      (metallicFermiRadius v m fermiEnergy hv hmF * Real.sin θ) ≠ 0 := by
     rw [energy_polar_eq_radial]
     exact hp
   rw [upperBandProjectorOverlap_eq _ _ _ _ _ _ hp hq,
     energy_polar_eq_radial, hE, zero_mul, add_zero,
-    ← mul_assoc (metallicFermiRadius v m fermiEnergy hv), ← sq (metallicFermiRadius v m fermiEnergy hv),
+    ← mul_assoc (metallicFermiRadius v m fermiEnergy hv hmF), ← sq (metallicFermiRadius v m fermiEnergy hv hmF),
     metallicFermiRadius_sq v m fermiEnergy hv hmF]
   unfold diracFactor
   push_cast

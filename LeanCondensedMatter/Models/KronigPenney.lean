@@ -26,9 +26,8 @@ above-barrier substitution `κ₂ → i k₂` immediately below it.
 
 Transfer matrices act on the column state `(ψ, ∂ₓψ)` from left to right. With the cell starting at
 the well, the one-cell matrix is therefore `M_barrier * M_well`. The discriminant is explicitly
-normalized as one half of the one-cell trace. The Bloch phase itself is not redefined here:
-`cellBlochPhase` delegates to `Crystal.blochPhase`, preserving the repository convention
-`exp (i k · R)`.
+normalized as one half of the one-cell trace. The phase across one period is
+`Crystal.blochPhase k params.period` with the convention `exp (i k · R)`.
 
 The model is finite and convention-explicit. It does not introduce transport, Berry curvature,
 Chern data, an infinite-crystal limit, or a thermodynamic limit.
@@ -77,18 +76,20 @@ structure Parameters.IsRegular (params : Parameters) : Prop where
   barrier_below_energyMin : params.barrierHeight < params.energyMin
   energyMin_lt_energyMax : params.energyMin < params.energyMax
 
-/-- Membership in the finite energy interval carried by the benchmark. -/
+/-- The finite window of a regular cell lies strictly above both potentials. -/
 def inEnergyDomain (params : Parameters) (energy : ℝ) : Prop :=
-  energy ∈ Set.Icc params.energyMin params.energyMax
+  params.IsRegular ∧ energy ∈ Set.Icc params.energyMin params.energyMax
 
 /-- For a positive lattice period `a`, the closed first Brillouin zone is specified
 by the phase angle `-π ≤ k a ≤ π`. -/
 def inBlochDomain (params : Parameters) (k : ℝ) : Prop :=
   0 < params.period ∧ k * params.period ∈ Set.Icc (-Real.pi) Real.pi
 
-/-- Local real wave number in a constant-potential region. -/
+/-- The propagating component of the local wave number. It vanishes for a purely
+evanescent mode. The real transfer formula applies only for nonnegative kinetic energy. -/
 def waveNumber (params : Parameters) (potential energy : ℝ) : ℝ :=
-  Real.sqrt (2 * params.particleMass * (energy - potential)) / params.hbar
+  let momentumSq := 2 * params.particleMass * (energy - potential)
+  if 0 ≤ momentumSq then Real.sqrt momentumSq / params.hbar else 0
 
 /-- Wave number in the zero-potential well. -/
 def wellWaveNumber (params : Parameters) (energy : ℝ) : ℝ :=
@@ -100,14 +101,15 @@ def barrierWaveNumber (params : Parameters) (energy : ℝ) : ℝ :=
 
 /-- All constant potentials up to the barrier admit propagating modes in the regular window. -/
 theorem waveNumber_pos_of_le_barrier
-    (params : Parameters) (hregular : params.IsRegular) {energy : ℝ}
+    (params : Parameters) {energy : ℝ}
     (henergy : inEnergyDomain params energy) {potential : ℝ}
     (hpotential : potential ≤ params.barrierHeight) :
     0 < waveNumber params potential energy := by
-  have h := hpotential.trans_lt (hregular.barrier_below_energyMin.trans_le henergy.1)
-  exact div_pos (Real.sqrt_pos.2
-    (mul_pos (mul_pos (by norm_num) hregular.particleMass_pos) (sub_pos.mpr h)))
-    params.hbar_pos
+  have h := hpotential.trans_lt (henergy.1.barrier_below_energyMin.trans_le henergy.2.1)
+  have hp : 0 < 2 * params.particleMass * (energy - potential) :=
+    mul_pos (mul_pos (by norm_num) henergy.1.particleMass_pos) (sub_pos.mpr h)
+  simp only [waveNumber, ite_eq_left hp.le]
+  exact div_pos (Real.sqrt_pos.2 hp) params.hbar_pos
 
 /-- Left-to-right propagation of `(ψ, ∂ₓψ)` through a constant region with real wave number `q`.
 Inverting the right-to-left map in [Torres del Castillo and Rubalcava García](https://arxiv.org/abs/0706.1036),
@@ -153,18 +155,18 @@ theorem oneCellTransfer_det (params : Parameters) (energy : ℝ) :
 def discriminant (params : Parameters) (energy : ℝ) : ℝ :=
   (oneCellTransfer params energy).trace / 2
 
-private theorem waveDenominator_ne_zero (params : Parameters) (hregular : params.IsRegular)
+private theorem waveDenominator_ne_zero (params : Parameters)
     {energy : ℝ} (henergy : inEnergyDomain params energy) :
     2 * wellWaveNumber params energy * barrierWaveNumber params energy ≠ 0 :=
   mul_ne_zero (mul_ne_zero two_ne_zero
-    (waveNumber_pos_of_le_barrier params hregular henergy hregular.barrierHeight_nonneg).ne')
-    (waveNumber_pos_of_le_barrier params hregular henergy le_rfl).ne'
+    (waveNumber_pos_of_le_barrier params henergy henergy.1.barrierHeight_nonneg).ne')
+    (waveNumber_pos_of_le_barrier params henergy le_rfl).ne'
 
 /-- Closed form of the one-cell Kronig–Penney discriminant on the regular finite energy domain.
 Both local wave numbers are nonzero there, so this is the standard physical transfer-matrix
 dispersion formula rather than an artifact of totalized division. -/
 theorem discriminant_eq_closedForm
-    (params : Parameters) (hregular : params.IsRegular) {energy : ℝ}
+    (params : Parameters) {energy : ℝ}
     (henergy : inEnergyDomain params energy) :
     discriminant params energy =
       Real.cos (barrierWaveNumber params energy * params.barrierWidth) *
@@ -173,20 +175,15 @@ theorem discriminant_eq_closedForm
           (2 * wellWaveNumber params energy * barrierWaveNumber params energy)) *
           Real.sin (barrierWaveNumber params energy * params.barrierWidth) *
           Real.sin (wellWaveNumber params energy * params.wellWidth) := by
-  have _hden := waveDenominator_ne_zero params hregular henergy
+  have _hden := waveDenominator_ne_zero params henergy
   have hw : wellWaveNumber params energy ≠ 0 :=
-    (waveNumber_pos_of_le_barrier params hregular henergy hregular.barrierHeight_nonneg).ne'
+    (waveNumber_pos_of_le_barrier params henergy henergy.1.barrierHeight_nonneg).ne'
   have hb : barrierWaveNumber params energy ≠ 0 :=
-    (waveNumber_pos_of_le_barrier params hregular henergy le_rfl).ne'
+    (waveNumber_pos_of_le_barrier params henergy le_rfl).ne'
   simp [discriminant, oneCellTransfer, regionTransfer,
     Matrix.trace_fin_two, mul_sinc_eq_sin_div hw, mul_sinc_eq_sin_div hb]
   field_simp [hw, hb]
   ring
-
-/-- Bloch phase across one real-space period, using the canonical `Crystal.blochPhase`
-normalization and orientation. -/
-def cellBlochPhase (params : Parameters) (k : ℝ) : ℂ :=
-  blochPhase k params.period
 
 /-- Reciprocal-lattice shifts preserve the one-cell Bloch phase whenever the model period is a
 translation in the ambient real-space lattice. This is the bridge from the model coordinate to the
@@ -194,9 +191,8 @@ canonical `Crystal.reciprocalLattice`/Brillouin convention. -/
 theorem cellBlochPhase_add_eq_of_mem_reciprocalLattice
     (params : Parameters) {L : Submodule ℤ ℝ} {G k : ℝ}
     (hG : G ∈ reciprocalLattice L) (hperiod : params.period ∈ L) :
-    cellBlochPhase params (k + G) = cellBlochPhase params k := by
-  simpa [cellBlochPhase] using
-    (blochPhase_add_eq_of_mem_reciprocalLattice (L := L) k hG hperiod)
+    blochPhase (k + G) params.period = blochPhase k params.period :=
+  blochPhase_add_eq_of_mem_reciprocalLattice k hG hperiod
 
 /-- Bloch condition for the fixed left-to-right transfer convention.
 
@@ -211,9 +207,10 @@ def BlochCondition (params : Parameters) (energy k : ℝ) : Prop :=
 theorem BlochCondition.phase_form
     {params : Parameters} {energy k : ℝ} (h : BlochCondition params energy k) :
     (((2 * discriminant params energy : ℝ) : ℂ) =
-      cellBlochPhase params k + (cellBlochPhase params k)⁻¹) := by
+      blochPhase k params.period + (blochPhase k params.period)⁻¹) := by
+  have _hne := blochPhase_ne_zero k params.period
   rw [h]
-  simpa [cellBlochPhase, mul_comm] using
+  simpa [mul_comm] using
     (blochPhase_add_inv_eq_two_cos k params.period).symm
 
 /-- An energy in the finite model lies in an allowed band exactly when the normalized
@@ -221,17 +218,18 @@ discriminant has absolute value at most one. -/
 def AllowedBandEnergy (params : Parameters) (energy : ℝ) : Prop :=
   inEnergyDomain params energy ∧ |discriminant params energy| ≤ 1
 
-/-- For positive lattice period, the discriminant criterion is exactly existence of a Bloch
+/-- In the regular energy window, the discriminant criterion is exactly existence of a Bloch
 coordinate in the chosen first-Brillouin representative. The arccos witness has `0 ≤ kℓ ≤ π`,
 so it also respects the half-open zone in [Marsiglio and Pavelich](https://arxiv.org/abs/1706.09437),
 Eq. (13), despite our closed interval. -/
 theorem allowedBandEnergy_iff_exists_bloch
-    (params : Parameters) (hperiod : 0 < params.period) {energy : ℝ} :
+    (params : Parameters) {energy : ℝ} :
     AllowedBandEnergy params energy ↔
       inEnergyDomain params energy ∧
         ∃ k, inBlochDomain params k ∧ BlochCondition params energy k := by
-  refine and_congr_right fun _ => ⟨fun h => ?_, ?_⟩
-  · obtain ⟨hlower, hupper⟩ := abs_le.mp h
+  refine and_congr_right fun henergy => ⟨fun h => ?_, ?_⟩
+  · have hperiod := henergy.1.period_pos
+    obtain ⟨hlower, hupper⟩ := abs_le.mp h
     refine ⟨Real.arccos (discriminant params energy) / params.period, ⟨hperiod, ?_⟩, ?_⟩
     · rw [div_mul_cancel₀ _ hperiod.ne']
       exact ⟨(neg_nonpos.mpr Real.pi_pos.le).trans (Real.arccos_nonneg _), Real.arccos_le_pi _⟩
@@ -278,57 +276,50 @@ structure BandEdgeData (params : Parameters) where
   bloch_relation :
     (fun k => discriminant params (branchEnergy k)) =ᶠ[𝓝 blochCoordinate]
       (fun k => Real.cos (k * params.period))
-  branchDifferentiable :
-    ∀ᶠ k in 𝓝 blochCoordinate, DifferentiableAt ℝ branchEnergy k
-  discriminantDifferentiable :
-    ∀ᶠ k in 𝓝 blochCoordinate,
-      DifferentiableAt ℝ (discriminant params) (branchEnergy k)
-  stationary : HasDerivAt branchEnergy 0 blochCoordinate
-  secondDerivative :
-    HasDerivAt (fun k => deriv branchEnergy k) curvature blochCoordinate
+  /-- A local branch slope vanishes at the edge and has the stated curvature there. -/
+  branchDerivative :
+    ∃ v : ℝ → ℝ, (∀ᶠ k in 𝓝 blochCoordinate, HasDerivAt branchEnergy (v k) k) ∧
+      v blochCoordinate = 0 ∧ HasDerivAt v curvature blochCoordinate
+  /-- The discriminant has a local derivative differentiable at the edge energy. -/
   discriminantDerivative :
-    HasDerivAt (discriminant params) discriminantSlope energy
-  discriminantDerivativeDifferentiable :
-    DifferentiableAt ℝ (fun e => deriv (discriminant params) e) energy
+    ∃ (d : ℝ → ℝ) (d₂ : ℝ), (∀ᶠ e in 𝓝 energy, HasDerivAt (discriminant params) (d e) e) ∧
+      d energy = discriminantSlope ∧ HasDerivAt d d₂ energy
 
 private theorem cosine_derivative (period k : ℝ) :
     HasDerivAt (fun q => Real.cos (q * period)) (-Real.sin (k * period) * period) k := by
   simpa using ((hasDerivAt_id k).mul_const period).cos
 
+private theorem BandEdgeData.derivative_identities
+    {params : Parameters} (edge : BandEdgeData params) :
+    -Real.sin (edge.blochCoordinate * params.period) * params.period = 0 ∧
+      edge.discriminantSlope * edge.curvature =
+        -(params.period ^ 2 * Real.cos (edge.blochCoordinate * params.period)) := by
+  obtain ⟨v, hv, hv0, hv'⟩ := edge.branchDerivative
+  obtain ⟨d, _, hd, hd0, hd'⟩ := edge.discriminantDerivative
+  rw [← edge.energy_eq] at hd hd'
+  have hb := hv.self_of_nhds
+  have hs : (fun k => -Real.sin (k * params.period) * params.period) =ᶠ[𝓝 edge.blochCoordinate]
+      (fun k => d (edge.branchEnergy k) * v k) := by
+    filter_upwards [hv, hb.continuousAt.tendsto.eventually hd, edge.bloch_relation.eventuallyEq_nhds]
+      with k hbranch hdisc hbloch
+    exact (cosine_derivative params.period k).unique
+      ((hdisc.comp k hbranch).congr_of_eventuallyEq hbloch.symm)
+  refine ⟨by simpa only [hv0, mul_zero] using hs.eq_of_nhds, ?_⟩
+  have hp := (hd'.comp edge.blochCoordinate hb).mul hv'
+  have hc := (((hasDerivAt_id edge.blochCoordinate).mul_const params.period).sin.neg.mul_const
+    params.period)
+  simpa only [Function.comp_apply, hv0, mul_zero, zero_mul, zero_add, edge.energy_eq, hd0,
+    id_eq, one_mul, Pi.neg_apply, pow_two, neg_mul, mul_neg, mul_comm, mul_left_comm, mul_assoc]
+    using (hp.congr_of_eventuallyEq hs).unique hc
+
 /-- A stationary branch of the Bloch relation saturates the allowed-band inequality. -/
 theorem BandEdgeData.abs_discriminant_eq_one
     {params : Parameters} (edge : BandEdgeData params) :
     |discriminant params edge.energy| = 1 := by
-  have hd := edge.discriminantDerivative
-  rw [← edge.energy_eq] at hd
-  have hs := (cosine_derivative params.period edge.blochCoordinate).unique
-    ((hd.comp edge.blochCoordinate edge.stationary).congr_of_eventuallyEq
-      edge.bloch_relation.symm)
-  rw [mul_zero, mul_eq_zero_iff_right edge.bloch_mem.1.ne', neg_eq_zero] at hs
+  have hs := edge.derivative_identities.1
+  rw [mul_eq_zero_iff_right edge.bloch_mem.1.ne', neg_eq_zero] at hs
   rw [← edge.energy_eq, edge.bloch_relation.eq_of_nhds]
   rcases Real.sin_eq_zero_iff_cos_eq.mp hs with h | h <;> simp [h]
-
-private theorem BandEdgeData.composite_second_derivative
-    {params : Parameters} (edge : BandEdgeData params) :
-    HasDerivAt
-      (fun k => deriv (fun q => discriminant params (edge.branchEnergy q)) k)
-      (edge.discriminantSlope * edge.curvature) edge.blochCoordinate := by
-  have hdiscSecond := edge.discriminantDerivativeDifferentiable.hasDerivAt
-  rw [← edge.energy_eq] at hdiscSecond
-  have hproduct := (hdiscSecond.comp edge.blochCoordinate edge.stationary).mul edge.secondDerivative
-  simp only [Function.comp_apply, mul_zero, zero_mul, zero_add, edge.energy_eq,
-    edge.discriminantDerivative.deriv] at hproduct
-  apply hproduct.congr_of_eventuallyEq
-  filter_upwards [edge.branchDifferentiable, edge.discriminantDifferentiable] with k hbranch hdisc
-  exact deriv_comp k hdisc hbranch
-
-private theorem cosine_second_derivative (period k : ℝ) :
-    HasDerivAt
-      (fun x => deriv (fun q => Real.cos (q * period)) x)
-      (-(period ^ 2 * Real.cos (k * period))) k := by
-  simp_rw [(cosine_derivative period _).deriv]
-  simpa only [id_eq, one_mul, Pi.neg_apply, pow_two, neg_mul, mul_neg, mul_comm, mul_left_comm, mul_assoc]
-    using (((hasDerivAt_id k).mul_const period).sin.neg.mul_const period)
 
 /-- The second-order Bloch dispersion identity follows from the local Bloch relation and the
 explicit differentiability assumptions. -/
@@ -336,9 +327,7 @@ theorem BandEdgeData.discriminantSlope_mul_curvature
     {params : Parameters} (edge : BandEdgeData params) :
     edge.discriminantSlope * edge.curvature =
       -(params.period ^ 2 * Real.cos (edge.blochCoordinate * params.period)) :=
-  edge.composite_second_derivative.unique
-    ((cosine_second_derivative params.period edge.blochCoordinate).congr_of_eventuallyEq
-      edge.bloch_relation.deriv)
+  edge.derivative_identities.2
 
 private theorem BandEdgeData.discriminantSlope_mul_curvature_ne_zero
     {params : Parameters} (edge : BandEdgeData params) :

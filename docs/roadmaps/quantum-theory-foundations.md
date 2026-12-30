@@ -180,10 +180,10 @@ energy under the normalized weights yields the
 [entropy identity](../../LeanCondensedMatter/QuantumTheory/Gibbs/EigenbasisEntropy.lean).
 
 For `β > 0` consider [diagonal distributions](../../LeanCondensedMatter/QuantumTheory/Gibbs/DistributionVariational.lean)
-with `∑ᵢ pᵢ |Eᵢ| < ∞`, not arbitrary quantum states. Their Helmholtz free
-energy is bounded below **iff** `Z` converges: finite-support Gibbs laws
-test every finite partial sum. In that case all competitors have finite
-Shannon entropy, and the infimum is `−log Z/β`. It is attained **iff**
+with `∑ᵢ pᵢ |Eᵢ| < ∞` and finite Shannon entropy. Their real Helmholtz free
+energy is bounded below **iff** `Z` converges. Finite-support Gibbs laws
+test every finite partial sum. When `Z` converges, finite absolute mean energy
+already implies finite entropy and the infimum is `−log Z/β`. It is attained **iff**
 the Gibbs law itself has finite absolute mean energy, and then uniquely.
 For `β = 1` and `Eₙ = log(n log² n)`, `n ≥ 2`, the Gibbs mean energy diverges
 like `∑ 1/(n log n)` despite finite `Z`.

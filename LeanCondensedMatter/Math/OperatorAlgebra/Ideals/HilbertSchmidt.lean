@@ -40,6 +40,7 @@ noncomputable def normSq {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) : ℝ :=
   let hw : ∃ d : HilbertBasis w ℂ H, IsHilbertSchmidtWrt d T :=
     Classical.choose_spec hT
   let d : HilbertBasis w ℂ H := Classical.choose hw
+  have _hs : Summable (fun i => ‖T (d i)‖ ^ 2) := Classical.choose_spec hw
   ∑' i, ‖T (d i)‖ ^ 2
 
 /-- The squared Hilbert--Schmidt norm is nonnegative. -/
@@ -193,20 +194,25 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 Convergence for basis-independent Hilbert--Schmidt operators is exposed by
 `summable_norm_inner_and_tsum_le_of_hasSum_norm_sq`, and independence of the choice of `d` is
 `innerHS_eq_of_isHilbertSchmidt`. -/
-noncomputable def innerHS {ι : Type*} (d : HilbertBasis ι ℂ H) (S T : H →L[ℂ] H) : ℂ :=
+noncomputable def innerHS {ι : Type*} (d : HilbertBasis ι ℂ H) {S T : H →L[ℂ] H}
+    (hS : IsHilbertSchmidt S) (hT : IsHilbertSchmidt T) : ℂ :=
+  have _hs : Summable (fun i => inner ℂ (S (d i)) (T (d i))) :=
+    Summable.of_norm (summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
+      (hS.hasSum_norm_sq_apply d) (hT.hasSum_norm_sq_apply d)).1
   ∑' i, (inner ℂ (S (d i)) (T (d i)) : ℂ)
 
 /-- Taking adjoints reverses the Hilbert–Schmidt pairing, even across different bases. -/
 private theorem innerHS_eq_adjoint {ι κ : Type*} (d : HilbertBasis ι ℂ H)
     (f : HilbertBasis κ ℂ H) {S T : H →L[ℂ] H} (hS : IsHilbertSchmidt S)
-    (hT : IsHilbertSchmidt T) : innerHS d S T = innerHS f (star T) (star S) :=
+    (hT : IsHilbertSchmidt T) : innerHS d hS hT =
+      innerHS f (isHilbertSchmidt_adjoint hT) (isHilbertSchmidt_adjoint hS) :=
   (hasSum_inner_adjoint_apply d f (hS.hasSum_norm_sq_apply d).summable
     (hT.hasSum_norm_sq_apply d).summable).tsum_eq.symm
 
 /-- The Hilbert–Schmidt pairing is independent of the choice of Hilbert basis. -/
 theorem innerHS_eq_of_isHilbertSchmidt {ι κ : Type*} (d : HilbertBasis ι ℂ H)
     (f : HilbertBasis κ ℂ H) {S T : H →L[ℂ] H} (hS : IsHilbertSchmidt S)
-    (hT : IsHilbertSchmidt T) : innerHS d S T = innerHS f S T :=
+    (hT : IsHilbertSchmidt T) : innerHS d hS hT = innerHS f hS hT :=
   (innerHS_eq_adjoint d d hS hT).trans (innerHS_eq_adjoint f d hS hT).symm
 
 /-- Right composition can be transferred between the two Hilbert--Schmidt factors by taking the
@@ -215,11 +221,13 @@ adjoint:
 theorem innerHS_comp_right {ι : Type*} (d : HilbertBasis ι ℂ H)
     {S T : H →L[ℂ] H} (hS : IsHilbertSchmidt S) (hT : IsHilbertSchmidt T)
     (W : H →L[ℂ] H) :
-    innerHS d S (T * W) =
-      innerHS d (S * star W) T := by
+    innerHS d hS (isHilbertSchmidt_comp_right hT W) =
+      innerHS d (isHilbertSchmidt_comp_right hS (star W)) hT := by
   rw [innerHS_eq_adjoint d d hS (isHilbertSchmidt_comp_right hT W),
-    innerHS_eq_adjoint d d (isHilbertSchmidt_comp_right hS (star W)) hT,
-    star_mul, star_mul, star_star]
+    innerHS_eq_adjoint d d (isHilbertSchmidt_comp_right hS (star W)) hT]
+  unfold innerHS
+  dsimp only
+  rw [star_mul, star_mul, star_star]
   exact tsum_congr fun i => adjoint_inner_left W (star S (d i)) (star T (d i))
 
 end ContinuousLinearMap
