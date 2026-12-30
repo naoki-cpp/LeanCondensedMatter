@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Models.RashbaExchange.FiniteMomentumSpinResponse
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
 
 set_option linter.style.header false
@@ -54,7 +55,7 @@ theorem finiteRashbaMomentum_response_of_occupied_eigenbasis {ι : Type*} [Finty
         finiteLehmannTableResponse hbar (hscale := ⟨hhbar.ne'⟩) ω η (finiteLehmannTableOfEigenbasis one data (F J) (F B)) +
           ρ contact := by
   intro K one many ψ ρ J B F
-  have hH := (finiteSecondQuantization_ofAlgebraic K).symm
+  have hH := boundedOneBodyOperator_apply_oneParticle K
   refine ⟨isStationary_oneParticleFockState one many hH ψ (data.energy occupied)
     (data.hamiltonian_apply_basis occupied), ?_⟩
   have h := adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable

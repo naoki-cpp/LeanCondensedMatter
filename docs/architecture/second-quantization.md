@@ -56,11 +56,19 @@ strong continuity of a reference group alone is not a proof of operator-norm con
 observable orbits, or of all scalar response integrability conditions.
 
 Fermionic and bosonic layers supply their representations and statistics-specific results;
-`Models` supplies concrete Hamiltonians, states, and currents. A many-body-to-one-particle
-reduction is a separate result with its own hypotheses. For example,
-`Fermionic.Transport.OneParticleResponse` proves a finite-Fock, one-electron stationary-state
-reduction under a noninteracting second-quantized Hamiltonian; it is not a reduction theorem
-for every interacting state or general thermal state.
+`Models` supplies concrete Hamiltonians, states, and currents. For the isometric one-electron embedding
+`j`, `Fermionic.Transport.OneParticleResponse` requires `H j = j h` and matching ℏ for the
+two-time response. The measured and source operators are one-body lifts. Any normalized
+one-electron vector suffices for the kernel. The stationary conductivity formula uses an
+occupied eigenvector and positive broadening. A density interaction with `V i i = 0` for
+every mode annihilates this sector, so it can be added to `dΓ(h)` without changing the
+one-electron response. The full-space Heisenberg identity in
+`Fermionic.Transport.QuadraticResponse` still assumes `H = dΓ(h)`.
+
+Mathlib's `SemiconjBy.exp_right` works within one algebra. The embedding here connects
+different Hilbert spaces. [`freePropagator_apply_intertwine`](../../LeanCondensedMatter/QuantumTheory/Dynamics/EquationsOfMotion.lean)
+therefore applies uniqueness for the linear Schrödinger equation to the two evolutions
+of the same embedded vector.
 
 Unbounded measured observables, currents, and perturbations remain outside this bounded-operator
 Dyson interface. For an unbounded physical reference Hamiltonian, identifying the full perturbed

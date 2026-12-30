@@ -12,7 +12,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation
-import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
+import LeanCondensedMatter.Transport.FiniteConductivityTable
 import LeanCondensedMatter.Transport.Core.ConductivityNormalization
 import LeanCondensedMatter.Transport.Streda.LehmannLimit
 import Mathlib.Tactic.Ring
@@ -33,7 +33,8 @@ namespace SecondQuantization.Fermionic.Transport
 
 open QuantumTheory QuantumTheory.LinearResponse
 open _root_.SecondQuantization.Fermionic.AlgebraicFock
-  (finiteSecondQuantization finiteSecondQuantization_lie finiteHilbertDgamma_basisState_of_eigenbasis)
+  (finiteSecondQuantization finiteSecondQuantization_lie finiteSecondQuantization_exp_conjugate
+    finiteHilbertDgamma_basisState_of_eigenbasis)
 open scoped BigOperators
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -45,6 +46,25 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 local notation "OneBody" => EuclideanSpace ℂ Mode
 local notation "Fock" => Common.FiniteHilbertFock (Occupation Mode)
 local notation "basis" => (EuclideanSpace.basisFun Mode ℂ)
+
+/-- Bounded Heisenberg evolution of a second-quantized one-body observable
+is the second quantization of the original one-body evolution. -/
+theorem finiteSecondQuantization_heisenbergEvolution
+    (one : BoundedFreeSystem OneBody)
+    (many : BoundedFreeSystem Fock)
+    (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
+    (hhbar : many.hbar = one.hbar)
+    (A : OneBody →L[ℂ] OneBody) (t : ℝ) :
+    finiteSecondQuantization (heisenbergEvolution (freePropagatorGroup one) t A) =
+      heisenbergEvolution (freePropagatorGroup many) t (finiteSecondQuantization A) := by
+  have hgen : schrodingerGenerator many =
+      finiteSecondQuantization (schrodingerGenerator one) := by
+    simp only [schrodingerGenerator, hhbar, hH, map_smul]
+  simp only [heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp, hgen,
+    Complex.coe_smul]
+  simpa only [neg_smul, neg_neg] using
+    finiteSecondQuantization_exp_conjugate (b := basis)
+      (schrodingerGenerator one) A (-t)
 
 /-- Spectral weights are mean occupations, not normalized one-particle probabilities. -/
 def oneBodyLehmannTable (ε n : Mode → ℝ) (A B : OneBody →L[ℂ] OneBody) :
