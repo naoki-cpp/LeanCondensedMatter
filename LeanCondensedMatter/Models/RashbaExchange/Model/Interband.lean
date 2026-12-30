@@ -45,10 +45,10 @@ theorem interbandEnergyGap_ne_zero (params : HamiltonianParameters) (band : TwoB
 def forceMatrixBerryCurvature
     (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ)
     (_hE : spinOrbitEnergy params px py ≠ 0) : ℝ :=
-  2 * (Algebra.projectorBlockTrace Matrix.trace
+  BerryGeometry.interbandBerryWeight Matrix.trace
       (bandProjector params (oppositeBand band) px py) (velocityOperator params 0 px py)
-      (bandProjector params band px py) (velocityOperator params 1 px py)).im /
-    interbandEnergyGap params band px py ^ 2
+      (bandProjector params band px py) (velocityOperator params 1 px py)
+    _ (interbandEnergyGap_ne_zero params band px py _hE)
 
 /-- The gauge-independent force-matrix curvature equals the model's closed Berry-curvature formula
 away from the band degeneracy. -/
@@ -85,7 +85,8 @@ theorem forceMatrixBerryCurvature_eq_berryCurvature
     (px / params.effectiveMass) (py / params.effectiveMass) (bandSign_sq band) hE
   dsimp only at hcurv
   rw [hu] at hcurv
-  rw [forceMatrixBerryCurvature, Algebra.projectorBlockTrace,
+  rw [forceMatrixBerryCurvature, BerryGeometry.interbandBerryWeight,
+    Algebra.projectorBlockTrace,
     bandProjector_eq_pauliCombination, bandProjector_eq_pauliCombination,
     TwoBand.projectorCoefficient_eq _ hE, TwoBand.projectorCoefficient_eq _ hE,
     show interbandEnergyGap params band px py =

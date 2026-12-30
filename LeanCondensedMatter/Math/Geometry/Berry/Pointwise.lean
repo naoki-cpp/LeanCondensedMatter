@@ -292,6 +292,12 @@ theorem berryConnection_offDiagonal_eq (μ : κ) {m n : ι}
 
 end PointwiseEigenbasisData
 
+/-- Ordered Berry curvature contribution for intermediate projector P, selected projector Q,
+and Hamiltonian derivatives X and Y. The signed energy gap must be nonzero. -/
+noncomputable def interbandBerryWeight {A : Type*} [Mul A] (tr : A → ℂ)
+    (P X Q Y : A) (gap : ℝ) (_hgap : gap ≠ 0) : ℝ :=
+  2 * (Algebra.projectorBlockTrace tr P X Q Y).im / gap ^ 2
+
 /-- The real part of an interband numerator does not contribute to Berry
 curvature; the signed gap reduces using `s² = 1`. -/
 theorem signedInterbandBerryWeight_eq

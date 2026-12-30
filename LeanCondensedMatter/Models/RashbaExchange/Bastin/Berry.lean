@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Geometry.Berry.Pointwise
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Models.RashbaExchange.Model.OperatorSpectral
 import LeanCondensedMatter.QuantumTheory.TwoBand
@@ -48,7 +49,7 @@ theorem two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryC
     params 0 1]
   simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
   rw [← forceMatrixBerryCurvature_eq_berryCurvature params band px py hE]
-  unfold forceMatrixBerryCurvature
+  unfold forceMatrixBerryCurvature BerryGeometry.interbandBerryWeight
   ring
 
 /-- The antisymmetric imaginary current block for a target band, normalized
