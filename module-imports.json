@@ -958,15 +958,6 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant/GroupedGraph.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Product",
-        "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant/Independence.lean",
       "imports": [
@@ -1021,7 +1012,6 @@
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
@@ -1373,6 +1363,15 @@
       "externalImportCount": 4
     },
     {
+      "name": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GroupedGraph",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/SetPartition/GroupedGraph.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening",
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents"
+      ],
+      "externalImportCount": 1
+    },
+    {
       "name": "LeanCondensedMatter.Math.Combinatorics.SetPartition.MobiusFormula",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/SetPartition/MobiusFormula.lean",
       "imports": [
@@ -1422,6 +1421,7 @@
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.DistinguishedBlock",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.GroupedGraph",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.MobiusFormula",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Refinement",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing",
@@ -1571,11 +1571,12 @@
       "sourceFile": "LeanCondensedMatter/Math/Geometry/Berry/Pointwise.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
+        "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Math.Geometry.PlanarRotation",
@@ -7189,7 +7190,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/GroupedSourceMoments.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph",
+        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Product",
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.GroupedGraph",
         "LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.PartitionRefinement",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants"
       ],
@@ -7527,6 +7529,14 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.StaticRPA",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/StaticRPA.lean",
+      "imports": [
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Lindhard"
+      ],
+      "externalImportCount": 1
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContraction",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/ThermalContraction.lean",
       "imports": [
@@ -7552,6 +7562,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Lindhard",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.StaticRPA",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContraction"
       ],
       "externalImportCount": 0
