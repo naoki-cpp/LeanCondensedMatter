@@ -4032,12 +4032,13 @@
       "name": "LeanCondensedMatter.Models.RashbaExchange.Bastin.ResponseBridge",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Bastin/ResponseBridge.lean",
       "imports": [
-        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands",
         "LeanCondensedMatter.Models.RashbaExchange.Operator",
         "LeanCondensedMatter.Models.RashbaExchange.Response",
         "LeanCondensedMatter.QuantumTheory.TwoBand",
-        "LeanCondensedMatter.Transport.Streda.OperatorKernel"
+        "LeanCondensedMatter.Transport.Streda.PermutationDecomposition",
+        "LeanCondensedMatter.Transport.Streda.TraceKernel",
+        "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
       ],
       "externalImportCount": 0
     },
@@ -4054,12 +4055,15 @@
       "name": "LeanCondensedMatter.Models.RashbaExchange.CollinearGrid",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/CollinearGrid.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
         "LeanCondensedMatter.Models.RashbaExchange.HelicityGrid",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
-        "LeanCondensedMatter.Transport.FiniteConductivityTable"
+        "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
+        "LeanCondensedMatter.Transport.FiniteConductivityTable",
+        "LeanCondensedMatter.Transport.Resolvent.Basic"
       ],
       "externalImportCount": 0
     },
@@ -4140,7 +4144,8 @@
         "LeanCondensedMatter.Models.RashbaExchange.Operator",
         "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
         "LeanCondensedMatter.Transport.Keldysh",
-        "LeanCondensedMatter.Transport.Keldysh.Disk"
+        "LeanCondensedMatter.Transport.Keldysh.Disk",
+        "LeanCondensedMatter.Transport.Resolvent.Basic"
       ],
       "externalImportCount": 6
     },
@@ -4200,6 +4205,7 @@
         "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
         "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
+        "LeanCondensedMatter.Transport.Disorder.TMatrix",
         "LeanCondensedMatter.Transport.Keldysh",
         "LeanCondensedMatter.Transport.Keldysh.Disk"
       ],
@@ -7476,6 +7482,18 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Lindhard",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/Lindhard.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.OneBodyDensity",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FermiDirac",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/OneBodyExpectation.lean",
       "imports": [
@@ -7531,6 +7549,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FermiDirac",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalEntropy",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Lindhard",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContraction"
