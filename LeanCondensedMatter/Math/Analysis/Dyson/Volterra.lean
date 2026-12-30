@@ -175,15 +175,19 @@ theorem eqOn_of_volterra {V U W : ℝ → A} {β : ℝ}
     (hWEq : ∀ t ∈ Icc (0 : ℝ) β,
       W t = 1 - lam • ∫ σ in (0 : ℝ)..t, V σ * W σ) :
     EqOn U W (Icc (0 : ℝ) β) := by
-  let G (s : ℝ) := -(lam • (ContinuousLinearMap.mul ℝ A (V s)))
+  let G (s : ℝ) := ContinuousLinearMap.mul ℝ A (-(lam • V s))
   have hG : ContinuousOn G (Icc 0 β) :=
-    (continuousOn_const.smul ((ContinuousLinearMap.mul ℝ A).continuous.comp_continuousOn hVcont)).neg
+    (ContinuousLinearMap.mul ℝ A).continuous.comp_continuousOn
+      ((continuousOn_const (c := lam)).smul hVcont).neg
   obtain ⟨K, hK⟩ := NormedSpace.exists_lipschitzWith_of_isCompact isCompact_Icc hG
   intro t ht
   have h0 : (0 : ℝ) ∈ Icc 0 β := ⟨le_rfl, ht.1.trans ht.2⟩
   exact ODE_solution_unique_of_mem_Icc_right (K := K)
-    (v := fun s x => G s x) (s := fun _ => univ)
-    (fun s hs => (hK s (Ico_subset_Icc_self hs)).lipschitzOnWith)
+    (v := fun s x => -(lam • (V s * x))) (s := fun _ => univ)
+    (fun s hs => by
+      have hl : LipschitzWith K (fun x => (-(lam • V s)) * x) := hK s (Ico_subset_Icc_self hs)
+      simp only [neg_mul, smul_mul_assoc] at hl
+      exact hl.lipschitzOnWith)
     hU (fun s hs => hasDerivWithinAt_of_volterra hVcont hs lam hU hUEq) (fun _ _ => mem_univ _)
     hW (fun s hs => hasDerivWithinAt_of_volterra hVcont hs lam hW hWEq) (fun _ _ => mem_univ _)
     (by rw [hUEq 0 h0, hWEq 0 h0]; simp) ht

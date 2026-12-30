@@ -26,8 +26,8 @@ theorem exists_lipschitzWith_of_isCompact {ι E F : Type*} [TopologicalSpace ι]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     {s : Set ι} (hs : IsCompact s) {G : ι → E →L[ℝ] F} (hG : ContinuousOn G s) :
     ∃ K : NNReal, ∀ t ∈ s, LipschitzWith K (G t) := by
-  obtain ⟨K, hK⟩ := hs.bddAbove_image hG.nnnorm
-  exact ⟨K, fun t ht => (G t).lipschitz.weaken (hK (Set.mem_image_of_mem _ ht))⟩
+  obtain ⟨K, hK⟩ := hs.bddAbove_image hG.nnNorm
+  exact ⟨K, fun t ht => (G t).lipschitzWith.weaken (hK (Set.mem_image_of_mem _ ht))⟩
 
 /-- Uniqueness for a time-dependent linear equation, with arbitrary initial time. -/
 theorem eq_of_hasDerivAt_linear {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
