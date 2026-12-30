@@ -32,11 +32,9 @@ theorem currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator
         Algebra.projectorBlockTrace Matrix.trace
           (bandProjector params (oppositeBand band) px py) (velocityOperator params μ px py)
           (bandProjector params band px py) (velocityOperator params ν px py) := by
-  unfold currentBandBlockTrace Algebra.projectorBlockTrace bandProjectorOperator
-    currentBoundedOperator currentOperator
-  rw [← map_mul, ← map_mul, ← map_mul, finiteDimensionalOperatorTrace_toEuclideanCLM]
-  simp only [mul_smul_comm, smul_mul_assoc, smul_smul, Matrix.trace_smul, smul_eq_mul,
-    pow_two, Complex.ofReal_mul]
+  exact projectorBlockTrace_toEuclideanCLM_smul params.signedCharge
+    (bandProjector params (oppositeBand band) px py) (velocityOperator params μ px py)
+    (bandProjector params band px py) (velocityOperator params ν px py)
 
 /-- Normalizing the interband current block by the squared energy gap reproduces `q²` times the
 closed Rashba-exchange Berry curvature. -/

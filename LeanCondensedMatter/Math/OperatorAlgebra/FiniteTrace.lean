@@ -123,6 +123,20 @@ theorem finiteDimensionalOperatorTrace_toEuclideanCLM
     Matrix.toEuclideanLin_eq_toLin_orthonormal]
   exact Matrix.trace_toLin_eq M (EuclideanSpace.basisFun ι ℂ).toBasis
 
+/-- Scaling both vertices contributes the square of the scalar. No spectral
+or rank assumptions on the two blocks are needed. -/
+theorem projectorBlockTrace_toEuclideanCLM_smul
+    {ι : Type*} [Fintype ι] [DecidableEq ι] (q : ℝ) (P X Q Y : Matrix ι ι ℂ) :
+    let U := Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ)
+    Algebra.projectorBlockTrace finiteDimensionalOperatorTrace
+      (U P) (U ((q : ℂ) • X)) (U Q) (U ((q : ℂ) • Y)) =
+      ((q ^ 2 : ℝ) : ℂ) * Algebra.projectorBlockTrace Matrix.trace P X Q Y := by
+  intro U
+  unfold Algebra.projectorBlockTrace
+  rw [← map_mul, ← map_mul, ← map_mul, finiteDimensionalOperatorTrace_toEuclideanCLM]
+  simp only [mul_smul_comm, smul_mul_assoc, smul_smul, Matrix.trace_smul, smul_eq_mul,
+    pow_two, Complex.ofReal_mul]
+
 /-- Ordinary trace of an alternating cycle through four supplied insertions and intervening operators. -/
 def fourBlockTrace (P : S → H →L[ℂ] H) (B C D E : H →L[ℂ] H) (a b c d : S) : ℂ :=
   finiteDimensionalOperatorTrace (P a * B * P b * C * P c * D * P d * E)
