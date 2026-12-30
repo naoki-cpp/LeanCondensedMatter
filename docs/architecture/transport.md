@@ -551,14 +551,18 @@ of the upper source and measured current. Mathlib's `starₗᵢ`,
 two real integrals. The model supplies the spin rotation and the signs
 from the skew-adjoint source and the factor i in the measured trace.
 Thus a single complex ladder correction determines both sheet coordinates.
+Both comparisons use `IsMetallicResponse.moments_eq_sheet` in
+[`Keldysh.Dilution`](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Dilution.lean)
+to identify the finite-width moments with the physical tensor.
 
 The [single-circle calculation](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Metallic.lean)
 uses the same `FieldResponse.moments` for the Keldysh tensor and both limits.
 At fixed density, continuity of the disk kernels gives the regulator limit.
 For dilution, the [Lorentzian estimates](../../LeanCondensedMatter/Math/Analysis/Lorentzian/DoublePole.lean)
 separate the mixed pole from the two same-side poles. Reflection cancels
-the dispersive part of the retarded pole. Dominated convergence controls
-the occupied term under a pointwise bound.
+the dispersive part of the retarded pole. On \([-1,1]\), \(x^2\le |x|\)
+bounds the density-scaled occupied integrand by a Lorentzian of width
+\(\sqrt n\), giving an integral norm at most \(\pi |M|\sqrt n\).
 
 The [intrinsic reference](../../LeanCondensedMatter/Transport/Keldysh/Intrinsic.lean)
 keeps the equilibrium propagators and removes both field vertices. Energy

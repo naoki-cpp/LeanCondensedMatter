@@ -1,6 +1,8 @@
 import LeanCondensedMatter.Math.Analysis.PolarDisk
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Circular
+import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Skew
+import LeanCondensedMatter.Models.RashbaExchange.Keldysh.TMatrix
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Vertex
 import LeanCondensedMatter.Transport.Core.ConductivityScaling
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
@@ -249,6 +251,36 @@ theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) {q : ℝ} 
   rw [he, map_add, map_add, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, hv, hu',
     D.upper_contraction hq a μ b (h 0), ← (h 0).upperPair_eq]
   rfl
+
+/-- A supplied physical field on the occupied interval. Both local
+field equations are required and the in-plane solution is measured with
+integrable surface kernels. -/
+structure IsMetallicResponse (D : FieldResponse) (a μ : ℝ) : Prop where
+  equilibrium : ∀ E ∈ Set.uIcc a μ, D.SolvesAt E
+  response : ∀ E, ∀ hE : E ∈ Set.uIcc a μ, ∀ j, D.IsResponseAt (equilibrium E hE) j
+  plane : ∀ j, ∃ x y : ℂ, D.surfaceSelfEnergy j μ = x • raising + y • lowering
+  surface : ∀ j, DiskIntegrable D.cutoff (D.surface j μ 0)
+  pair : DiskIntegrable D.cutoff (D.pair μ raising)
+  measured : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0))
+  upper : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising))
+
+/-- The projection agrees with the physical tensor for an in-plane
+solution of the two field equations. -/
+theorem IsMetallicResponse.moments_eq_sheet {D : FieldResponse} {a μ : ℝ}
+    (h : IsMetallicResponse D a μ) (hn : 0 < D.density) {q : ℝ} (hq : q ≠ 0)
+    (hk : 1 - D.weight μ * D.upperPair μ ≠ 0) (r : Fin 2) :
+    (D.moments hq a μ).total r =
+      D.sheet hq r (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
+        D.response.sigmaII i j a μ D.hbar D.cutoff) := by
+  have sol := h.equilibrium μ Set.right_mem_uIcc
+  obtain ⟨b, k, hm⟩ := D.exists_circularMoments μ sol h.surface h.pair
+  rw [(hm 0).upperPair_eq] at hk
+  have hl : 1 - star (D.weight μ) * star k ≠ 0 := by
+    rw [← show star (1 - D.weight μ * k) = 1 - star (D.weight μ) * star k by simp [mul_comm]]
+    exact star_ne_zero.mpr hk
+  have hv := fun j => (hm j).surfaceSelfEnergy_eq
+    (h.response μ Set.right_mem_uIcc j) hn hk hl (h.plane j)
+  exact (D.sheet_eq_total r a μ sol hq _ _ _ _ hm hk hv h.measured h.upper).symm
 
 namespace Moments
 

@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Dilution
-import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Metallic
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Skew
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.TMatrix
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Vertex

@@ -4,7 +4,6 @@ import LeanCondensedMatter.Math.Analysis.Lorentzian.Pole
 import LeanCondensedMatter.Math.Analysis.PolarDisk
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
-import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Circular
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Dilution
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Skew
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.TMatrix
@@ -14,11 +13,11 @@ import LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion
 import LeanCondensedMatter.Models.RashbaExchange.Model.Spectral
 import LeanCondensedMatter.Models.RashbaExchange.TMatrix
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
-import LeanCondensedMatter.Transport.Core.ConductivityScaling
 import LeanCondensedMatter.Transport.Keldysh
 import LeanCondensedMatter.Transport.Keldysh.Disk
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
@@ -71,33 +70,23 @@ theorem HasRadialPole.tendsto {f : ℝ → ℝ → ℂ} {c : ℂ} (h : HasRadial
     Tendsto (fun n => f n 1 - f n (-1)) (𝓝[>] 0) (𝓝 ((Real.pi : ℂ) * c)) := by
   obtain ⟨ε, A, R, S, hε, hA, hR, hS, hc, hf⟩ := h
   have ha := Lorentzian.tendsto_integral_spectralKernel_mul A 1 one_pos ⟨ε, hε, hA⟩
-  have hr := Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero R 1 1
+  obtain ⟨hr, hir⟩ := Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero R 1 1
     (by norm_num) one_pos ⟨ε, hε, hR⟩
-  have hs := Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero S (-1) 1
+  obtain ⟨hs, his⟩ := Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero S (-1) 1
     (by norm_num) one_pos ⟨ε, hε, hS⟩
   rw [hc, Complex.real_smul] at ha
   have ht := (ha.add hr).add hs
   rw [add_zero, add_zero] at ht
   refine ht.congr' ?_
-  filter_upwards [Ioo_mem_nhdsGT hε] with n hn
-  have cont {g : ℝ × ℝ → ℂ} (hg : ContinuousOn g (Set.Icc (-1) 1 ×ˢ Set.Icc 0 ε)) :
-      ContinuousOn (fun x => g (x, n)) (Set.uIcc (-1 : ℝ) 1) := by
+  filter_upwards [Ioo_mem_nhdsGT hε, hir, his] with n hn ir is
+  have cont : ContinuousOn (fun x => A (x, n)) (Set.uIcc (-1 : ℝ) 1) := by
     rw [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
-    exact hg.comp (by fun_prop) (fun x hx => ⟨hx, hn.1.le, hn.2.le⟩)
+    exact hA.comp (by fun_prop) (fun x hx => ⟨hx, hn.1.le, hn.2.le⟩)
   have ia : IntervalIntegrable (fun x : ℝ => (Lorentzian.spectralKernel x n : ℂ) * A (x, n))
       volume (-1) 1 :=
     ((Complex.continuous_ofReal.comp
       (Lorentzian.continuous_spectralKernel_fixed_broadening n hn.1.ne')).continuousOn.mul
-        (cont hA)).intervalIntegrable
-  have same (s : ℝ) (hs : s ^ 2 = 1) {g : ℝ × ℝ → ℂ}
-      (hg : ContinuousOn g (Set.Icc (-1) 1 ×ˢ Set.Icc 0 ε)) :
-      IntervalIntegrable (fun x : ℝ =>
-        (n : ℂ) * (((x : ℂ) + ((s * n : ℝ) : ℂ) * Complex.I)⁻¹) ^ 2 * g (x, n))
-        volume (-1) 1 :=
-    ((Lorentzian.continuous_width_mul_inv_sq s n hs hn.1.ne').continuousOn.mul
-      (cont hg)).intervalIntegrable
-  have ir := same 1 (by norm_num) hR
-  have is := same (-1) (by norm_num) hS
+        cont).intervalIntegrable
   rw [← intervalIntegral.integral_add ia ir, ← intervalIntegral.integral_add (ia.add ir) is]
   exact intervalIntegral.integral_eq_sub_of_hasDerivAt (hf n hn) ((ia.add ir).add is)
 
@@ -110,71 +99,43 @@ def HasOccupiedBound (f : ℝ → ℝ → ℂ) : Prop :=
     ∀ x ∈ Set.uIcc (-1 : ℝ) 1, HasDerivAt (f n) (g n x) x ∧
       (n + |x|) * ‖g n x‖ ≤ n * M
 
-/-- The shell itself is null. Off it the occupied term vanishes after
-scaling by density, and a single constant dominates the entire interval. -/
+/-- On the normalized radial interval, x² ≤ |x|. A Lorentzian of width
+√n therefore bounds the scaled occupied integral even at the shell. -/
+theorem HasOccupiedBound.sqrt_bound {f : ℝ → ℝ → ℂ} (h : HasOccupiedBound f) :
+    ∃ M : ℝ, ∀ᶠ n in 𝓝[>] (0 : ℝ), ‖f n 1 - f n (-1)‖ ≤ |M| * Real.sqrt n * Real.pi := by
+  obtain ⟨M, g, hg⟩ := h
+  refine ⟨M, ?_⟩
+  filter_upwards [hg, self_mem_nhdsWithin] with n hn hn₀
+  change 0 < n at hn₀
+  have hs := (Real.sqrt_pos.mpr hn₀).ne'
+  rw [← intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x hx => (hn.2 x hx).1) hn.1]
+  refine (Lorentzian.norm_integral_le_mul_integral_spectralKernel (g n) (-1) 1
+    (Real.sqrt n) (|M| * Real.sqrt n) (by norm_num) hs ?_).trans
+    (mul_le_mul_of_nonneg_left (Lorentzian.integral_spectralKernel_symmetric_lt_pi 1 _ hs).le
+      (by positivity))
+  intro x hx
+  have hxx : x ^ 2 ≤ |x| := by
+    rw [← sq_abs, sq]
+    exact mul_le_of_le_one_right (abs_nonneg _) (abs_le.mpr ⟨hx.1.le, hx.2⟩)
+  have hxn := (hn.2 x (by
+    rw [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
+    exact Set.Ioc_subset_Icc_self hx)).2
+  have hd : 0 < n + x ^ 2 := by positivity
+  rw [Lorentzian.spectralKernel, ite_eq_right hs, Real.sq_sqrt hn₀.le, ← mul_div_assoc,
+    mul_assoc |M|, ← sq, Real.sq_sqrt hn₀.le, le_div_iff₀ hd, mul_comm, mul_comm |M|]
+  exact (mul_le_mul_of_nonneg_right (add_le_add (le_refl n) hxx) (norm_nonneg _)).trans
+    (hxn.trans (mul_le_mul_of_nonneg_left (le_abs_self M) hn₀.le))
+
+/-- The density-scaled occupied response vanishes in the dilute limit. -/
 theorem HasOccupiedBound.tendsto {f : ℝ → ℝ → ℂ} (h : HasOccupiedBound f) :
     Tendsto (fun n => f n 1 - f n (-1)) (𝓝[>] 0) (𝓝 0) := by
-  obtain ⟨M, g, hg⟩ := h
-  have hi : Tendsto (fun n : ℝ => n) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
-  have hlim : Tendsto (fun n => ∫ x in (-1 : ℝ)..1, g n x) (𝓝[>] 0)
-      (𝓝 (∫ _ in (-1 : ℝ)..1, (0 : ℂ))) := by
-    apply intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ => M)
-    · exact hg.mono fun _ hh => (intervalIntegrable_iff.mp hh.1).aestronglyMeasurable
-    · filter_upwards [hg, self_mem_nhdsWithin] with n hn hn'
-      refine Eventually.of_forall fun x hx => ?_
-      have h := (hn.2 x (Set.Ioc_subset_Icc_self hx)).2
-      apply le_of_mul_le_mul_left _ (show 0 < n from hn')
-      exact (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (abs_nonneg _))
-        (norm_nonneg _)).trans h
-    · exact intervalIntegrable_const
-    · have hzero : ∀ᵐ x : ℝ, x ≠ 0 := by simp [ae_iff]
-      filter_upwards [hzero] with x hx
-      intro hx'
-      have hpos := abs_pos.mpr hx
-      have hne := hpos.ne'
-      have ht : Tendsto (fun n : ℝ => n * M / |x|) (𝓝[>] 0) (𝓝 0) := by
-        simpa using (hi.mul_const M).div_const |x|
-      apply tendsto_zero_iff_norm_tendsto_zero.mpr
-      refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ ht
-      filter_upwards [hg, self_mem_nhdsWithin] with n hn hn'
-      rw [le_div_iff₀ hpos, mul_comm]
-      exact (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left (le_of_lt hn'))
-        (norm_nonneg _)).trans (hn.2 x (Set.Ioc_subset_Icc_self hx')).2
-  simp only [intervalIntegral.integral_zero] at hlim
-  exact hlim.congr' (hg.mono fun n hn =>
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x hx => (hn.2 x hx).1) hn.1)
+  obtain ⟨M, hM⟩ := h.sqrt_bound
+  apply tendsto_zero_iff_norm_tendsto_zero.mpr
+  refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) hM ?_
+  simpa using (((Real.continuous_sqrt.const_mul |M|).mul_const Real.pi).tendsto 0).mono_left
+    (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
 
 local notation "toOp" => (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
-
-/-- A supplied physical field on the occupied interval. Both local
-field equations are required and the in-plane solution is measured with
-integrable surface kernels. -/
-structure IsMetallicResponse (D : FieldResponse) (a μ : ℝ) : Prop where
-  equilibrium : ∀ E ∈ Set.uIcc a μ, D.SolvesAt E
-  response : ∀ E, ∀ hE : E ∈ Set.uIcc a μ, ∀ j, D.IsResponseAt (equilibrium E hE) j
-  plane : ∀ j, ∃ x y : ℂ, D.surfaceSelfEnergy j μ = x • raising + y • lowering
-  surface : ∀ j, DiskIntegrable D.cutoff (D.surface j μ 0)
-  pair : DiskIntegrable D.cutoff (D.pair μ raising)
-  measured : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0))
-  upper : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising))
-
-/-- The projection agrees with the physical tensor for an in-plane
-solution of the two field equations. -/
-theorem IsMetallicResponse.moments_eq_sheet {D : FieldResponse} {a μ : ℝ}
-    (h : IsMetallicResponse D a μ) (hn : 0 < D.density) {q : ℝ} (hq : q ≠ 0)
-    (hk : 1 - D.weight μ * D.upperPair μ ≠ 0) (r : Fin 2) :
-    (D.moments hq a μ).total r =
-      D.sheet hq r (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
-        D.response.sigmaII i j a μ D.hbar D.cutoff) := by
-  have sol := h.equilibrium μ Set.right_mem_uIcc
-  obtain ⟨b, k, hm⟩ := D.exists_circularMoments μ sol h.surface h.pair
-  rw [(hm 0).upperPair_eq] at hk
-  have hl : 1 - star (D.weight μ) * star k ≠ 0 := by
-    rw [← show star (1 - D.weight μ * k) = 1 - star (D.weight μ) * star k by simp [mul_comm]]
-    exact star_ne_zero.mpr hk
-  have hv := fun j => (hm j).surfaceSelfEnergy_eq
-    (h.response μ Set.right_mem_uIcc j) hn hk hl (h.plane j)
-  exact (D.sheet_eq_total r a μ sol hq _ _ _ _ hm hk hv h.measured h.upper).symm
 
 /-- Regularity at fixed positive density. The path can be extended
 continuously outside the regulator interval of interest. These are
