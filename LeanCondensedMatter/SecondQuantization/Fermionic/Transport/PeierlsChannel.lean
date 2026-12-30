@@ -75,7 +75,7 @@ theorem peierlsResponseChannel_eq_ofDisplacement (b : Module.Basis Mode ℂ (Sit
         (d ((q : ℂ) • X)) (d B) 1 := by
   intro d X B
   let c := PeierlsPhase.peierlsCoupling (hbar : ℂ) (q : ℂ)
-  have hc : ConservationLaw.heisenbergScale hbar * (q : ℂ) = c := by
+  have hc : (q : ℂ) * ConservationLaw.heisenbergScale hbar = c := by
     unfold ConservationLaw.heisenbergScale c PeierlsPhase.peierlsCoupling
     ring
   have hshift : ⁅K - (μ : ℂ) • LinearMap.id, X⁆ = ⁅K, X⁆ := by
@@ -83,8 +83,8 @@ theorem peierlsResponseChannel_eq_ofDisplacement (b : Module.Basis Mode ℂ (Sit
       commute_iff_lie_eq.mp (Commute.one_left X), smul_zero, sub_zero]
   change ResponseChannel.mk (d (c • ⁅K, X⁆)) (d B) (d (c • ⁅-B, X⁆)) = _
   change Commute V (d X) at hV
-  simp only [ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul, map_smul,
-    ConservationLaw.heisenbergDerivation_apply, lie_smul, smul_smul, hc, add_lie,
+  simp only [ResponseChannel.ofDisplacement, Complex.ofReal_one, one_mul, map_smul,
+    ConservationLaw.heisenbergDerivation_apply, smul_smul, hc, add_lie,
     commute_iff_lie_eq.mp hV, add_zero, ← d.map_lie, hshift, ← map_neg]
 
 /-- Static cancellation of the current correlation and mixed contact in a
@@ -115,7 +115,8 @@ theorem peierlsResponseChannel_static_eq_zero {ι : Type*} [Fintype ι]
   dsimp only at h
   rw [← finiteLehmannTableResponse_ofEigenbasis,
     finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ system.hbar_pos.ne'] at h
-  simpa only [Complex.ofReal_zero, mul_zero, zero_add] using h
+  simp only [Complex.ofReal_zero, mul_zero, zero_add] at h
+  exact h
 
 end
 end SecondQuantization.Fermionic.Transport

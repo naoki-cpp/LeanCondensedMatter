@@ -30,8 +30,9 @@ principle is in the coupling variable, not a continuation from discrete frequenc
 The order and spectral sign follow Rostami et al., arXiv:2102.04425, Eqs. (5), (7), (39)–(41)
 with the source convention `-F B`. The Peierls vertices retain the conventions of
 Nourafkan–Tremblay, arXiv:1807.03852, Eqs. (11), (12), (14). The quenched response averages already-normalized sample channels, and the
-affine inverse coefficients keep their ordered insertion and separate contact. No zero-index or
-zero-switching identity is part of the germ comparison.
+affine inverse coefficients keep their ordered insertion and separate contact.
+At zero Matsubara index the thermal series cancels directly under the position
+commutation hypothesis. This uses no Liouville inverse at zero.
 -/
 
 namespace SecondQuantization.Fermionic.Transport
