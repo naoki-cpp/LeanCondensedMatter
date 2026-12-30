@@ -129,17 +129,22 @@ noncomputable def interbandPoleRegularFactor
   let a := scalarResolventCoefficient (spectralParameter .advanced (gap + offsetBroadening.1) offsetBroadening.2) 0
   r ^ 2 * forward - a ^ 2 * reverse
 
+private theorem spectralParameter_ne_zero_of_gap_or_width (side : SpectralSide) {x γ : ℝ}
+    (h : x ≠ 0 ∨ γ ≠ 0) : spectralParameter side x γ ≠ 0 := by
+  intro he
+  rcases h with h | h
+  · exact h (by simpa using congrArg Complex.re he)
+  · exact side.regulator_ne_zero h (by simpa using congrArg Complex.im he)
+
 /-- With real separation or nonzero width, both source resolvents are off their poles. -/
 theorem interbandPoleRegularFactor_eq
     (gap offset width : ℝ) (forward reverse : ℂ) (h : gap + offset ≠ 0 ∨ width ≠ 0) :
     interbandPoleRegularFactor gap forward reverse (offset, width) =
       (spectralParameter .retarded (gap + offset) width)⁻¹ ^ 2 * forward -
       (spectralParameter .advanced (gap + offset) width)⁻¹ ^ 2 * reverse := by
+  have hs (side : SpectralSide) := spectralParameter_ne_zero_of_gap_or_width side h
   have hne (side : SpectralSide) : spectralParameter side (gap + offset) width - (↑(0 : ℝ) : ℂ) ≠ 0 := by
-    intro he
-    rcases h with h | h
-    · exact h (by simpa using congrArg Complex.re he)
-    · exact side.regulator_ne_zero h (by simpa using congrArg Complex.im he)
+    simpa only [Complex.ofReal_zero, sub_zero] using hs side
   simp only [interbandPoleRegularFactor, scalarResolventCoefficient_eq_inv _ _ (hne _),
     Complex.ofReal_zero, sub_zero]
 
@@ -154,10 +159,7 @@ theorem continuousAt_interbandPoleRegularFactor
     refine continuousAt_scalarResolventCoefficient (show Continuous (fun q : ℝ × ℝ => spectralParameter side (gap + q.1) q.2) by
       unfold spectralParameter spectralParameterOfRegulator SpectralSide.regulator
       fun_prop).continuousAt continuousAt_const ?_
-    intro e
-    rcases h with h | h
-    · exact h (by simpa using congrArg Complex.re e)
-    · exact side.regulator_ne_zero h (by simpa using congrArg Complex.im e)
+    simpa only [Complex.ofReal_zero, sub_zero] using spectralParameter_ne_zero_of_gap_or_width side h
   exact (((hside .retarded).pow 2).mul continuousAt_const).sub
     (((hside .advanced).pow 2).mul continuousAt_const)
 
@@ -172,8 +174,10 @@ theorem norm_interbandPoleRegularFactor_le
   have hsep : separation - radius ≤ |gap + offset| :=
     (sub_le_sub hgap (le_refl radius)).trans
       (abs_gap_sub_radius_le_abs_gap_add_offset gap offset radius hoffset)
-  rw [interbandPoleRegularFactor_eq _ _ _ _ _
-    (Or.inl (abs_pos.mp ((sub_pos.mpr hradius).trans_le hsep)))]
+  have hshift := abs_pos.mp ((sub_pos.mpr hradius).trans_le hsep)
+  have _hne (side : SpectralSide) : spectralParameter side (gap + offset) width ≠ 0 :=
+    spectralParameter_ne_zero_of_gap_or_width side (Or.inl hshift)
+  rw [interbandPoleRegularFactor_eq _ _ _ _ _ (Or.inl hshift)]
   have hterm (side : SpectralSide) (z : ℂ) (hz : ‖z‖ ≤ bound) :
       ‖(spectralParameter side (gap + offset) width)⁻¹ ^ 2 * z‖ ≤
         (separation - radius)⁻¹ ^ 2 * bound := by
@@ -314,9 +318,8 @@ theorem interbandPoleRegularFactor_zero
     (gap : ℝ) (forward reverse : ℂ) (_hg : gap ≠ 0) :
     interbandPoleRegularFactor gap forward reverse (0, 0) =
       (forward - reverse) / ((gap ^ 2 : ℝ) : ℂ) := by
-  have _hne (side : SpectralSide) : spectralParameter side (gap + 0) 0 ≠ 0 := by
-    intro h
-    exact _hg (by simpa using congrArg Complex.re h)
+  have _hne (side : SpectralSide) : spectralParameter side (gap + 0) 0 ≠ 0 :=
+    spectralParameter_ne_zero_of_gap_or_width side (Or.inl (by simpa using _hg))
   rw [interbandPoleRegularFactor_eq _ _ _ _ _ (Or.inl (by simpa using _hg))]
   unfold spectralParameter spectralParameterOfRegulator
   simp [SpectralSide.regulator, div_eq_mul_inv, sub_mul, mul_comm]

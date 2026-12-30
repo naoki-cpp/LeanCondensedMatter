@@ -1532,11 +1532,19 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
     let mut changed := false
     for arg in args do
       let t ← inferType arg
-      unless t.isAppOfArity `IntervalIntegrable 7 do continue
-      let a := t.getAppArgs
+      let (fn, lower, upper) ← if t.isAppOfArity `IntervalIntegrable 7 then
+          pure (t.getAppArgs[3]!, t.appFn!.appArg!, t.appArg!)
+        else if t.isAppOf `ContinuousOn && t.appArg!.isAppOf `Set.uIcc then
+          -- The continuous factor in mul_continuousOn and continuousOn_mul
+          -- has its own window, even if the integrable factor is constant.
+          pure (t.appFn!.appArg!, t.appArg!.appFn!.appArg!, t.appArg!.appArg!)
+        else continue
       for i in [:args.size] do
-        if args[i]! == a[3]! then
-          args := args.set! i (← onInterval args[i]! a[5]! a[6]!)
+        -- ContinuousOn.inv₀ produces the pointwise inverse g⁻¹, while
+        -- the product often uses the eta-expanded function x ↦ (g x)⁻¹.
+        if args[i]! == fn || (t.isAppOf `ContinuousOn && args[i]!.isLambda &&
+            (← withReducibleAndInstances <| isDefEq args[i]! fn)) then
+          args := args.set! i (← onInterval args[i]! lower upper)
           changed := true
     if changed then return some args
   -- The pointwise premise in a norm estimate quantifies over the same
@@ -1772,7 +1780,9 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   -- on the source filter. The implication proof keeps its own binders.
   if #[`Filter.Eventually.mono, `Filter.Eventually.mp, `Filter.Eventually.and].contains op then
     let mut a := e.getAppArgs
-    for h in e.getAppArgs do
+    -- A premise can name its filter with a let. In that case recover the
+    -- filter from the instantiated conclusion of the same application.
+    for h in e.getAppArgs.push e do
       let t ← inferType h
       unless t.isAppOfArity `Filter.Eventually 3 do continue
       let predTy ← inferType t.appFn!.appArg!
@@ -2400,6 +2410,18 @@ private noncomputable def goodDeriv (f : ℝ → ℝ) (x : ℝ) (_h : Differenti
 private noncomputable def wrongPoint (f : ℝ → ℝ) (x y : ℝ) (_h : DifferentiableAt ℝ f x) := deriv f y
 private noncomputable def goodFDeriv (f : ℝ → ℝ) (x : ℝ) (_h : DifferentiableAt ℝ f x) := fderiv ℝ f x
 private noncomputable def badFDeriv (f : ℝ → ℝ) (x : ℝ) := fderiv ℝ f x
+open MeasureTheory in
+private theorem productOnWindow (f g : ℝ → ℝ) (a b : ℝ)
+    (hf : IntervalIntegrable f volume a b) (hg : Continuous g)
+    (hne : ∀ x ∈ Set.uIcc a b, g x ≠ 0) :
+    IntervalIntegrable (fun x => f x * (g x)⁻¹) volume a b :=
+  hf.mul_continuousOn (hg.continuousOn.inv₀ hne)
+open MeasureTheory in
+private theorem productWithoutBound (f g : ℝ → ℝ) (a b c : ℝ)
+    (hf : IntervalIntegrable f volume a b) (_hne : ∀ x ∈ Set.uIcc a c, g x ≠ 0)
+    (hg : ContinuousOn (fun x => (g x)⁻¹) (Set.uIcc a b)) :
+    IntervalIntegrable (fun x => f x * (g x)⁻¹) volume a b :=
+  hf.mul_continuousOn hg
 private theorem usedNonzero (x y : ℝ) (h : x = y) (hy : y ≠ 0) : x⁻¹ = x⁻¹ := by
   have _hn : x ≠ 0 := h.trans_ne hy
   rfl
@@ -2503,6 +2525,7 @@ run_cmd do
   for (name, expected) in #[(``rewriteSafe, true), (``rewriteMissing, false),
       (``branchRewrite, true), (``wrongBranchRewrite, false),
       (``normWindow, true), (``wrongNormWindow, false),
+      (``productOnWindow, true), (``productWithoutBound, false),
       (``sumLimit, true), (``wrongSumLimit, false),
       (``tailRewrite, true), (``commuteBound, true), (``commuteTooFar, false),
       (``sumRewrite, true), (``sumRewriteBad, false)] do

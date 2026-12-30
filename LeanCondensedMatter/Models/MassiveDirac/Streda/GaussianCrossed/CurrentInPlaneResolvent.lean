@@ -555,7 +555,7 @@ private theorem gaussianCrossed_radialRAProduct_eq_realLorentzian
       ring
 
 private theorem intervalIntegrable_gaussianCrossed_K2
-    (v radius hbar a b : ℝ) [NeZero hbar] (z : ℂ) (hab : a ≤ b)
+    (v radius hbar a b : ℝ) [_hbar_ne : NeZero hbar] (z : ℂ) (hab : a ≤ b)
     (hn : ∀ p ∈ Set.Icc a b, (((z.re - v ^ 2 * p ^ 2) ^ 2 + z.im ^ 2 : ℝ) : ℂ) ≠ 0) :
     IntervalIntegrable (fun p : ℝ => (p : ℂ) ^ 3 * polarFourierAngularKernel 2 (p * radius / hbar) *
       (((z.re - v ^ 2 * p ^ 2) ^ 2 + z.im ^ 2 : ℝ) : ℂ)⁻¹) volume a b := by
@@ -845,12 +845,6 @@ theorem eventually_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanWindow_i
   dsimp only [A] at hA
   constructor <;> linarith
 
-private theorem cleanShell_sq_momentum_nonneg (E m v : ℝ) (hmetal : |m| < E) :
-    0 ≤ (E ^ 2 - m ^ 2) / v ^ 2 := by
-  apply div_nonneg _ (sq_nonneg _)
-  rw [← sq_abs m]
-  nlinarith [abs_nonneg m]
-
 /-- The actual positive Born-Dyson width, along the physical
 zero-external-broadening then weak-disorder trajectory, concentrates
 the nonconstant second Fourier harmonic in a fixed centered window.
@@ -914,7 +908,11 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWin
     (tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff).2.1
   have hResult := hPole.comp hWidth
-  have hpos : 0 ≤ E0 / v ^ 2 := cleanShell_sq_momentum_nonneg probeEnergy m v hmetal
+  have hpos : 0 ≤ E0 / v ^ 2 := by
+    apply div_nonneg _ (sq_pos_of_ne_zero hvelocity).le
+    unfold E0
+    rw [← sq_abs m]
+    nlinarith [abs_nonneg m]
   simpa only [factor, width, add_zero, max_eq_right hpos, Function.comp_def, mul_assoc] using hResult
 
 

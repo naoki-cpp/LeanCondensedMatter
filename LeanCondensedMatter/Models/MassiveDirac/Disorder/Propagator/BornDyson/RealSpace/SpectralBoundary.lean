@@ -166,8 +166,10 @@ private theorem eventually_integrable_retarded_moment (v m E hbar P : ℝ) [NeZe
   intro hne
   refine eventually_ordered_regulators_pos.mono ?_
   intro q hq
+  have hη : q.2 ≠ 0 := hq.1.ne'
+  have hW : 0 ≤ q.1 := hq.2
   have hi := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial .retarded
-    v m E q.2 q.1 hbar P hq.1.ne' hq.2 hP
+    v m E q.2 q.1 hbar P hη hW hP
   exact ((Complex.continuous_ofReal.mul hi).mul hF).intervalIntegrable _ _
 
 private theorem eventually_retarded_shift_ne_zero (v m E hbar P : ℝ) [NeZero hbar] (hP : 0 ≤ P) :
@@ -645,8 +647,10 @@ private theorem eventually_integrable_retarded_family (v m E hbar P : ℝ) [NeZe
   have _hne := eventually_retarded_denominator_ne_zero v m E hbar P hP
   refine eventually_ordered_regulators_pos.mono ?_
   intro q hq r
+  have hη : q.2 ≠ 0 := hq.1.ne'
+  have hW : 0 ≤ q.1 := hq.2
   have hi := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial .retarded
-    v m E q.2 q.1 hbar P hq.1.ne' hq.2 hP
+    v m E q.2 q.1 hbar P hη hW hP
   exact ((Complex.continuous_ofReal.mul hi).mul (hF.comp (by fun_prop))).intervalIntegrable _ _
 
 /-- The actual fixed-cutoff retarded Fourier moment has a uniform bounded-window
