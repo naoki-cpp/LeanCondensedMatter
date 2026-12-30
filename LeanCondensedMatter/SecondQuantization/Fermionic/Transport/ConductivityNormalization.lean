@@ -36,50 +36,6 @@ variable {Site E : Type*}
 variable [LinearOrder Site] [Fintype Site]
 variable [AddCommGroup E] [Module ℝ E]
 
-attribute [local instance 100] LieRing.ofAssociativeRing
-
-/-- The unit-source charge-current response is the proper-current response of
-the charge displacement `q • X`. Both the measured current and the
-Peierls contact agree, not just the retarded kernel. The identity uses the
-actual finite lattice position, not a momentum-diagonal position ansatz. -/
-theorem boundedChargeResponseData_eq_properCurrent
-    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hbar q : ℝ) [NeZero hbar] :
-    ({ measured := boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured
-       source := boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source
-       observableVariation := boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source } : ResponseChannel (Common.FiniteHilbertFock (Occupation Site))) =
-      ResponseChannel.ofDisplacement hbar (boundedOneBodyOperator K)
-        (boundedOneBodyOperator ((q : ℂ) • SiteGeometry.directionalPosition geometry measured))
-        (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source) 1 := by
-  let X := SiteGeometry.directionalPosition geometry measured
-  let F := boundedOneBodyOperator (Site := Site)
-  let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
-  let c := QuantumTheory.PeierlsPhase.peierlsCoupling (hbar : ℂ) (q : ℂ)
-  let z := QuantumTheory.ConservationLaw.heisenbergScale hbar
-  have hz : z * (q : ℂ) = c := by
-    dsimp [z, c, QuantumTheory.ConservationLaw.heisenbergScale,
-      QuantumTheory.PeierlsPhase.peierlsCoupling]
-    ring
-  have hJ (A : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
-      boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) A measured =
-        QuantumTheory.ConservationLaw.heisenbergDerivation hbar (F A) (F ((q : ℂ) • X)) := by
-    rw [← QuantumTheory.ConservationLaw.map_heisenbergDerivation F]
-    change F (c • ⁅A, X⁆) = F (z • ⁅A, (q : ℂ) • X⁆)
-    rw [lie_smul, smul_smul, hz]
-  have hC : boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source =
-      QuantumTheory.ConservationLaw.heisenbergDerivation hbar
-        (-boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source)
-        (F ((q : ℂ) • X)) := by
-    have hcontact : boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source =
-        boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) (-(J K source)) measured := rfl
-    have hsource : F (J K source) =
-        boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source := rfl
-    rw [hcontact, hJ, map_neg, hsource]
-  unfold ResponseChannel.ofDisplacement
-  simp only [Complex.ofReal_one, one_smul]
-  exact congrArg₂ (fun J C : Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site) =>
-    ResponseChannel.mk J (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source) C) (hJ K) hC
-
 /-- The normalized finite-time Gibbs charge conductivity in the coordinates
 of the direction families. The Peierls contact is the actual mixed variation
 for this hopping and geometry. Physical electric-field conversion requires

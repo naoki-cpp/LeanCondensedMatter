@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.PeierlsChannel
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion
@@ -39,14 +40,17 @@ noncomputable section
 
 variable {Site Mode E : Type*} [LinearOrder Mode] [Fintype Mode] [AddCommGroup E] [Module ℝ E] {r : ℕ}
 
-/-- Lift the two directional currents and the mixed source variation in one occupation basis. -/
-def peierlsResponseChannel (b : Module.Basis Mode ℂ (Site →₀ ℂ))
-    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hbar q : ℝ) [NeZero hbar] :
-    ResponseChannel (Common.FiniteHilbertFock (Occupation Mode)) :=
-  let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K
-  ⟨AlgebraicFock.finiteHilbertDgamma b (J measured), AlgebraicFock.finiteHilbertDgamma b (J source),
-    AlgebraicFock.finiteHilbertDgamma b (oneParticleMixedDirectionalContact geometry hbar q K measured source)⟩
+/-- The same interacting grand-canonical Hamiltonian as in the Peierls thermal trace,
+transported from the algebraic occupation representation to finite Hilbert operators. -/
+def peierlsCouplingHamiltonian (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (μ : ℝ)
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ) :
+    Common.FiniteHilbertFock (Occupation Mode) →L[ℂ] Common.FiniteHilbertFock (Occupation Mode) :=
+  Common.finiteHilbertOperatorAlgEquiv
+    (AlgebraicFock.occupationConjugate b
+      (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
+    lam • Common.ladderInteractionOn Finset.univ create annihilate
+      Common.NumberConservingVertexLabel.localLeg g)
 
 /-- The configuration-wise normalized Peierls thermal response at fixed
 one-body current and contact vertices. The interaction coupling varies while
@@ -84,10 +88,7 @@ theorem peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ)
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
-    (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
-      (AlgebraicFock.occupationConjugate b
-        (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
+    (hH : system.hamiltonian.1 = peierlsCouplingHamiltonian b K μ g lam)
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
     let channel := peierlsResponseChannel b geometry measured source K system.hbar q
@@ -105,7 +106,7 @@ theorem peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode
     · intro i
       simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, hK,
         Complex.ofReal_sub, sub_smul]
-  rw [hdiag] at hH
+  rw [peierlsCouplingHamiltonian, hdiag] at hH
   dsimp only [peierlsThermalResponse]
   simp only [AlgebraicFock.occupationConjugate_dGamma_eq_occupationDgamma]
   apply Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode
@@ -126,10 +127,7 @@ theorem integral_peierlsThermalTrace_eq_channelResponse
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ)
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
-    (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
-      (AlgebraicFock.occupationConjugate b
-        (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
+    (hH : system.hamiltonian.1 = peierlsCouplingHamiltonian b K μ g lam)
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
     let channel := peierlsResponseChannel b geometry measured source K system.hbar q
@@ -164,10 +162,7 @@ theorem finiteTime_peierlsResponse_add_shiftedTail_eq_peierlsThermalResponse
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ)
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
-    (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
-      (AlgebraicFock.occupationConjugate b
-        (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
+    (hH : system.hamiltonian.1 = peierlsCouplingHamiltonian b K μ g lam)
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m)
     {T : ℝ} (hT : 0 ≤ T) :
@@ -782,10 +777,7 @@ theorem finiteWeightedSum_peierlsThermalResponse_eq_complexEnergyResponse_add_ze
     (system : Ω → BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
     (hhbar : ∀ ω, (system ω).hbar = hbar)
     (hK : ∀ ω i, K ω (b ω i) = (ε ω i : ℂ) • b ω i)
-    (hH : ∀ ω, (system ω).hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
-      (AlgebraicFock.occupationConjugate (b ω)
-        (AlgebraicFock.dGamma (Site →₀ ℂ) (K ω - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg (g ω)))
+    (hH : ∀ ω, (system ω).hamiltonian.1 = peierlsCouplingHamiltonian (b ω) (K ω) μ (g ω) lam)
     (data : ∀ ω, EnergyEigenbasisLehmannData (system ω) ι)
     (hp : ∀ ω m, (data ω).probability m = eigenbasisGibbsProbability (data ω).energy β m) :
     let channel := fun ω => peierlsResponseChannel (b ω) geometry measured source (K ω) hbar q
@@ -818,10 +810,7 @@ theorem finiteWeightedSum_peierlsThermalResponse_eq_channelResponse
     (system : Ω → BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
     (hhbar : ∀ ω, (system ω).hbar = hbar)
     (hK : ∀ ω i, K ω (b ω i) = (ε ω i : ℂ) • b ω i)
-    (hH : ∀ ω, (system ω).hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
-      (AlgebraicFock.occupationConjugate (b ω)
-        (AlgebraicFock.dGamma (Site →₀ ℂ) (K ω - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg (g ω)))
+    (hH : ∀ ω, (system ω).hamiltonian.1 = peierlsCouplingHamiltonian (b ω) (K ω) μ (g ω) lam)
     (data : ∀ ω, EnergyEigenbasisLehmannData (system ω) ι)
     (hp : ∀ ω m, (data ω).probability m = eigenbasisGibbsProbability (data ω).energy β m) :
     let channel := fun ω => peierlsResponseChannel (b ω) geometry measured source (K ω) hbar q

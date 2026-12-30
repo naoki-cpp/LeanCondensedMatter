@@ -235,9 +235,18 @@ The explicit free occupation weights and the Bastin limit here require λ = 0.
 
 The common `ResponseChannel.ofDisplacement` uses `ConservationLaw.heisenbergDerivation` for both measured current and explicit source variation. It directly packages the lifted symmetrized
 displacement and the geometric source. For charge use the displacement `q • X`.
-`boundedChargeResponseData_eq_properCurrent` in the fermionic conductivity normalization module
-identifies all three bond-sum charge response fields with this specialization, including the mixed
-Peierls contact. The geometric current is the bounded lift of `LinearMap.oneParticleDirectionalCurrent`, bilinear in the Hamiltonian and direction. The mixed contact composes the same map with the negative source current before lifting, giving the double position commutator. Bond-sum identities give Peierls derivatives and covariance. The one-particle algebraic source `peierlsDiagonalHamiltonian f ℏ q A` uses the exact link difference `(f y - f x) A`: it is diagonal conjugation by mutually inverse phases. For physical real `f`, `A`, `q` and nonzero real `ℏ`, the phases have unit modulus; the complex algebraic API does not impose those conditions. Exact differences telescope around closed paths and do not encode arbitrary magnetic link flux. A general non-exact lattice gauge field and the time-dependent scalar-potential term in a change of gauge require separate model/response arguments. The zero-source link derivative is the negative bond current, and the current derivative supplies the contact; do not infer a physical gauge-equivalence or DC theorem merely from these identities. Frequency, switching-rate
+The [Peierls channel](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/PeierlsChannel.lean)
+is this displacement channel in any one-particle basis when the added interaction
+commutes with the measured position. The equality includes the mixed contact.
+In site coordinates the density-density interaction satisfies this condition by
+simultaneous diagonality. Mathlib's `Commute.map` transports that fact to Fock
+operators, and the Lie homomorphism `finiteHilbertDgamma` transports commutators.
+For equal populations within each energy eigenspace, the displacement sum rule
+cancels the static spectral response against the contact. The Laurent finite part
+already omits the zero-gap terms. The thermal covariance requires a separate
+check that one current vanishes on the full equal-energy block.
+
+The geometric current is the bounded lift of `LinearMap.oneParticleDirectionalCurrent`, bilinear in the Hamiltonian and direction. The mixed contact composes the same map with the negative source current before lifting, giving the double position commutator. Bond-sum identities give Peierls derivatives and covariance. The one-particle algebraic source `peierlsDiagonalHamiltonian f ℏ q A` uses the exact link difference `(f y - f x) A`: it is diagonal conjugation by mutually inverse phases. For physical real `f`, `A`, `q` and nonzero real `ℏ`, the phases have unit modulus; the complex algebraic API does not impose those conditions. Exact differences telescope around closed paths and do not encode arbitrary magnetic link flux. A general non-exact lattice gauge field and the time-dependent scalar-potential term in a change of gauge require separate model/response arguments. The zero-source link derivative is the negative bond current, and the current derivative supplies the contact; do not infer a physical gauge-equivalence or DC theorem merely from these identities. Frequency, switching-rate
 and volume limits remain distinct; the finite stationary lag identity requires nonnegative
 observation time.
 

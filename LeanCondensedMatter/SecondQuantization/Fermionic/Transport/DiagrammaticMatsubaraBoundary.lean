@@ -1,3 +1,6 @@
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Gibbs
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.PeierlsChannel
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse
 
 set_option linter.style.header false
@@ -7,11 +10,12 @@ set_option linter.style.header false
 
 The general equal-energy thermal term of
 [Watzenböck et al., Eqs. (27), (30)–(31)](https://arxiv.org/pdf/2112.02903#page=9)
-vanishes for a free exact-difference Peierls current in the matching hopping
-eigenbasis. This uses the current's energy factor, not the vanishing Lehmann
-residue. The mixed contact of
+vanishes when either Peierls current is a full-Hamiltonian position
+commutator. This includes interactions commuting with that position. The mixed contact of
 [Nourafkan–Tremblay, Eqs. (11)–(12), (14)](https://arxiv.org/pdf/1807.03852#page=4)
-is still present and cancels the static table response by a separate identity.
+cancels the static table response for a charge displacement derivative.
+This statement concerns a uniform source with exact coordinate differences.
+It does not take a DC or thermodynamic limit.
 
 At large positive Matsubara index:
 The equal-time commutator fixes the leading dispersive coefficient; the normalized
@@ -47,11 +51,7 @@ theorem peierlsThermalResponse_positiveMatsubara_highFrequency
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ)
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
-    (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
-      (AlgebraicFock.occupationConjugate b
-        (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.ladderInteractionOn Finset.univ create annihilate
-          Common.NumberConservingVertexLabel.localLeg g))
+    (hH : system.hamiltonian.1 = peierlsCouplingHamiltonian b K μ g lam)
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
     let channel := peierlsResponseChannel b geometry measured source K system.hbar q
@@ -164,51 +164,10 @@ theorem peierlsThermalResponse_zero_static_eq_zero
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-private theorem peierlsResponseChannel_source_eq_commutator
-    (b : Module.Basis Mode ℂ (Site →₀ ℂ))
-    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (μ hbar q : ℝ) [NeZero hbar] (lam : ℂ)
-    (V : Common.FiniteHilbertFock (Occupation Mode) →L[ℂ]
-      Common.FiniteHilbertFock (Occupation Mode))
-    (hV : Commute V
-      (AlgebraicFock.finiteHilbertDgamma b (SiteGeometry.directionalPosition geometry source))) :
-    let d := AlgebraicFock.finiteHilbertDgamma b
-    let P := d (SiteGeometry.directionalPosition geometry source)
-    let H := d (K - (μ : ℂ) • LinearMap.id) + lam • V
-    (peierlsResponseChannel b geometry measured source K hbar q).source =
-      PeierlsPhase.peierlsCoupling hbar q • (H * P - P * H) := by
-  let d := AlgebraicFock.finiteHilbertDgamma b
-  let X := SiteGeometry.directionalPosition geometry source
-  let L := K - (μ : ℂ) • LinearMap.id
-  let c := PeierlsPhase.peierlsCoupling (hbar : ℂ) (q : ℂ)
-  have hL : L * X - X * L = K * X - X * K := by
-    simp only [L, ← Module.End.one_eq_id, sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm,
-      one_mul, mul_one]
-    abel
-  have hd : d (L * X - X * L) = d L * d X - d X * d L :=
-    d.map_lie L X
-  have hJ : LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source =
-      c • (K * X - X * K) := rfl
-  have hsource : d (LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source) =
-      c • ((d L + lam • V) * d X - d X * (d L + lam • V)) := by
-    rw [hJ, map_smul, ← hL, hd]
-    change V * d X = d X * V at hV
-    rw [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, hV]
-    exact congrArg (c • ·) (by abel)
-  dsimp only [peierlsResponseChannel]
-  dsimp only [d, X, L, c] at hsource
-  exact hsource
-
-/-- A source-independent interaction that commutes with the lifted source
-position leaves the bare Peierls source equal to the full-Hamiltonian
-position commutator (compare [Giuliani–Mastropietro–Porta, Eq. (2.15)](https://arxiv.org/pdf/1511.04047#page=6)).
-Its entries on any equal-energy block are zero, including
-its diagonal mean, so the Matsubara covariance of
-[Watzenböck et al., Eqs. (30)–(31)](https://arxiv.org/pdf/2112.02903#page=9)
-vanishes. The separately normalized mixed contact remains in the finite
-complex-energy channel. Source-independence alone would not imply this,
-and no static Ward or DC conductivity limit is taken. -/
-theorem peierlsThermalResponse_eq_complexEnergyResponse_of_commute_sourcePosition
+/-- An interaction commuting with either lifted position leaves that current
+a full-Hamiltonian commutator. Its equal-energy block vanishes, so the static
+covariance drops out of the entire Matsubara grid, including index zero. -/
+theorem peierlsThermalResponse_eq_complexEnergyResponse_of_commute_position
     {ι : Type*} [Fintype ι] [Nonempty ι]
     (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
@@ -217,55 +176,77 @@ theorem peierlsThermalResponse_eq_complexEnergyResponse_of_commute_sourcePositio
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ)
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
-    (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
-      (AlgebraicFock.occupationConjugate b
-        (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
-    (hV : Commute (Common.finiteHilbertOperatorAlgEquiv
-      (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
-      (AlgebraicFock.finiteHilbertDgamma b (SiteGeometry.directionalPosition geometry source)))
+    (hH : system.hamiltonian.1 = peierlsCouplingHamiltonian b K μ g lam)
+    (hV : let V := Common.finiteHilbertOperatorAlgEquiv
+            (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
+          let X := fun d => AlgebraicFock.finiteHilbertDgamma b (SiteGeometry.directionalPosition geometry d)
+          Commute V (X measured) ∨ Commute V (X source))
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
     let channel := peierlsResponseChannel b geometry measured source K system.hbar q
     let ν := 2 * Real.pi * (n : ℝ) / β
     peierlsThermalResponse b geometry measured source K ε β μ q system.hbar hβ n g lam =
       channel.finiteComplexEnergyResponse system data (Complex.I * (ν : ℂ)) := by
-  classical
   let d := AlgebraicFock.finiteHilbertDgamma b
-  let X := d (SiteGeometry.directionalPosition geometry source)
   let V := Common.finiteHilbertOperatorAlgEquiv
     (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
   let channel := peierlsResponseChannel b geometry measured source K system.hbar q
   let T := finiteLehmannTableOfEigenbasis system data channel.measured channel.source
   have hfull : system.hamiltonian.1 = d (K - (μ : ℂ) • LinearMap.id) + lam • V := by
-    rw [hH, map_add, map_smul]
+    rw [hH, peierlsCouplingHamiltonian, map_add, map_smul]
     rfl
-  have hsource : channel.source = PeierlsPhase.peierlsCoupling system.hbar q •
-      (system.hamiltonian.1 * X - X * system.hamiltonian.1) := by
-    rw [hfull]
-    exact peierlsResponseChannel_source_eq_commutator
-      b geometry measured source K μ system.hbar q lam V hV
-  have hzero (i j : ι) (he : data.energy i = data.energy j) : T.matrixB i j = 0 := by
-    change inner ℂ (data.basis i) (channel.source (data.basis j)) = 0
-    rw [hsource, smul_apply, inner_smul_right,
-      EnergyEigenbasisLehmannData.hamiltonianCommutator_matrixEntry system data X i j,
+  have hzero (u : E →ₗ[ℝ] ℝ) (hu : Commute V (d (SiteGeometry.directionalPosition geometry u)))
+      (i j : ι) (he : data.energy i = data.energy j) :
+      inner ℂ (data.basis i) ((peierlsResponseChannel b geometry u source K system.hbar q).measured
+        (data.basis j)) = 0 := by
+    have hc := peierlsResponseChannel_eq_ofDisplacement b geometry u source K μ system.hbar q
+      (lam • V) (hu.smul_left lam)
+    dsimp only at hc
+    rw [← hfull] at hc
+    rw [hc, ResponseChannel.ofDisplacement]
+    simp only [ConservationLaw.heisenbergDerivation_apply, LieRing.of_associative_ring_bracket,
+      smul_apply, inner_smul_right, EnergyEigenbasisLehmannData.hamiltonianCommutator_matrixEntry system data,
       he, sub_self, Complex.ofReal_zero, zero_mul, mul_zero]
-  have hdiag (i : ι) : T.matrixB i i = 0 := hzero i i rfl
-  have hc : T.zeroModeCovariance = 0 := by
-    simp only [FiniteLehmannTable.zeroModeCovariance, hdiag, mul_zero, Finset.sum_const_zero,
-      sub_zero]
-    apply Finset.sum_eq_zero
-    rintro ⟨i, j⟩ _
-    split
-    next he =>
-      have he' : data.energy i = data.energy j := he
-      rw [hzero j i he'.symm, mul_zero]
-    next => rfl
+  have hc : T.zeroModeCovariance = 0 :=
+    T.zeroModeCovariance_eq_zero_of_vanishes_on_blocks
+      (hV.imp (hzero measured) (hzero source))
   dsimp only
   rw [peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode
     b geometry measured source K ε β μ q hβ n g lam system hK hH data hp]
   change _ + _ * T.zeroModeCovariance = _
   rw [hc, mul_zero, add_zero]
+
+/-- For a self-adjoint interacting Gibbs generator the zero Matsubara
+response vanishes when the interaction commutes with the measured position.
+The connected correlation and the mixed contact are both included. -/
+theorem peierlsThermalResponse_static_eq_zero_of_commute_position
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] (hβ : β ≠ 0) (hhbar : 0 < hbar)
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ)
+    (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
+    (hH : IsSelfAdjoint (peierlsCouplingHamiltonian b K μ g lam))
+    (hV : Commute (Common.finiteHilbertOperatorAlgEquiv
+      (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
+      (AlgebraicFock.finiteHilbertDgamma b (SiteGeometry.directionalPosition geometry measured))) :
+    peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ 0 g lam = 0 := by
+  let system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)) :=
+    ⟨⟨_, hH⟩, hbar, hhbar⟩
+  let data := EnergyEigenbasisLehmannData.ofGibbs system β
+  letI : Nonempty (Fin (Module.finrank ℂ (Common.FiniteHilbertFock (Occupation Mode)))) :=
+    ⟨⟨0, Module.finrank_pos⟩⟩
+  refine (peierlsThermalResponse_eq_complexEnergyResponse_of_commute_position
+    b geometry measured source K ε β μ q hβ 0 g lam system hK rfl (.inl hV) data (fun _ => rfl)).trans ?_
+  simp only [Int.cast_zero, mul_zero, zero_div, Complex.ofReal_zero]
+  refine peierlsResponseChannel_static_eq_zero b geometry measured source K μ q _
+    system ?_ (hV.smul_left lam) data ?_
+  · change peierlsCouplingHamiltonian b K μ g lam = _
+    rw [peierlsCouplingHamiltonian, map_add, map_smul]
+    rfl
+  · intro i j he
+    change eigenbasisGibbsProbability data.energy β i = eigenbasisGibbsProbability data.energy β j
+    simp only [eigenbasisGibbsProbability, eigenbasisBoltzmannWeight, he]
 
 end
 
