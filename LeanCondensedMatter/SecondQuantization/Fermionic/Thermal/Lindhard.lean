@@ -97,7 +97,7 @@ theorem neg_integral_densityMode_eq_lindhard (σ : Equiv.Perm M) (ν : ℝ)
         (imaginaryTimeEvolve ε τ (densityMode σ))
         (imaginaryTimeEvolve ε 0 (densityMode σ.symm)))) =
       if ν = 0 then (staticLindhard ε β μ σ : ℂ)
-      else ∑ j, ((f (σ j) - f j : ℝ) : ℂ) /
+      else ∑ j, Complex.simplePoleFinitePart ((f (σ j) - f j : ℝ) : ℂ)
         (((ε (σ j) - ε j : ℝ) : ℂ) + Complex.I * (ν : ℂ)) := by
   intro f
   unfold densityMode
@@ -131,7 +131,7 @@ theorem neg_integral_densityMode_eq_lindhard (σ : Equiv.Perm M) (ν : ℝ)
     · have hd : ((ε (σ j) - ε j : ℝ) : ℂ) + Complex.I * (ν : ℂ) ≠ 0 := by
         intro h
         exact hn (by simpa using congrArg Complex.im h)
-      rw [Complex.simplePoleFinitePart_eq_div _ _ hd]
+      rw [Complex.simplePoleFinitePart_eq_div _ _ hd, Complex.simplePoleFinitePart_eq_div _ _ hd]
       simp [f]
       ring
     · intro i _ hi
