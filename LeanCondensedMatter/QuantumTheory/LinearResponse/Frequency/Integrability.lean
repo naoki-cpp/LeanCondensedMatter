@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.Dynamics.Free
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.AdiabaticSwitching
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
@@ -69,14 +70,27 @@ theorem adiabaticIntegrable_iff
       (Filter.Eventually.of_forall fun τ =>
         norm_commutatorSusceptibility_le U hbar expectation A B τ 0)
 
+/-- At positive switching rate, bounded free dynamics give an integrable
+whole-line retarded integrand, without a separate measurability hypothesis. -/
+theorem adiabaticIntegrable_of_bounded_pos
+    (system : BoundedFreeSystem H) (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
+    (A B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
+    AdiabaticIntegrable (freePropagatorGroup system) system.hbar expectation A B ω η :=
+  (adiabaticIntegrable_iff _ _ _ _ _ _ _).mpr ⟨hη,
+    (continuous_commutatorSusceptibility _ _ (t := id) (s := fun _ : ℝ => 0) expectation A B
+      (continuous_heisenbergEvolution system A) continuous_const).aestronglyMeasurable⟩
+
 /-- Causality reduces the fixed-rate frequency integrand to the open positive half-line. -/
 theorem integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero
     (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
-    (A B : H →L[ℂ] H) (omega eta : ℝ) :
+    (A B : H →L[ℂ] H) (omega eta : ℝ)
+    (hInt : Integrable (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta)) :
     (∫ τ : ℝ,
         adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta τ) =
       ∫ τ : ℝ in Ioi 0,
         adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta τ := by
+  have hOpen := hInt.integrableOn (s := Ioi 0)
+  have hClosed := hInt.integrableOn (s := Ici 0)
   rw [← integral_Ici_eq_integral_Ioi]
   exact (setIntegral_eq_integral_of_forall_compl_eq_zero fun _ h =>
     adiabaticFrequencySusceptibilityIntegrand_eq_zero_of_neg

@@ -87,7 +87,7 @@ theorem exists_spinTensor_factor (hbar : ℝ) (d : ℕ) (i : Mode)
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h
     rcases h with rfl | rfl | rfl
     · refine tensor_shift d i _ (fun k => (hbar : ℂ) * Real.sqrt k.val *
-        Real.sqrt ((d : ℝ) - loweredOccupation k.val))
+        deviationWeight d (loweredOccupation k.val))
         (fun k => ⟨loweredOccupation k.val, lt_of_le_of_lt (loweredOccupation_le _) k.isLt⟩) ?_
       intro c
       rw [spinPlus_basisState, removeOccupation_apply_same]
@@ -97,7 +97,7 @@ theorem exists_spinTensor_factor (hbar : ℝ) (d : ℕ) (i : Mode)
       · simp [e, configurationEquivOccupation]
       · simp [e, configurationEquivOccupation, removeOccupation_apply_ne e]
     · refine tensor_shift d i _ (fun k => (hbar : ℂ) * Real.sqrt ((k.val : ℝ) + 1) *
-        Real.sqrt ((d : ℝ) - k.val)) (fun k => if h : k.val < d then ⟨k.val + 1, by omega⟩ else k) ?_
+        deviationWeight d k.val) (fun k => if h : k.val < d then ⟨k.val + 1, by omega⟩ else k) ?_
       intro c
       by_cases h : (c i).val < d
       · rw [spinMinus_basisState, dite_eq_left h]
@@ -105,7 +105,7 @@ theorem exists_spinTensor_factor (hbar : ℝ) (d : ℕ) (i : Mode)
         ext j
         by_cases e : j = i <;> simp [e, configurationEquivOccupation, createOccupation, singleOccupation]
       · have ht : (c i).val = d := by omega
-        simp [spinMinus_basisState, configurationEquivOccupation, ht]
+        simp [spinMinus_basisState, configurationEquivOccupation, ht, deviationWeight_eq_zero le_rfl]
     · refine tensor_shift d i _ (fun k => (hbar : ℂ) * ((d : ℂ) / 2 - k.val)) id ?_
       intro c; simp [spinZ_basisState, configurationEquivOccupation]
   | algebraMap r =>

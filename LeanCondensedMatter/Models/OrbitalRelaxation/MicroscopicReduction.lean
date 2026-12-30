@@ -54,7 +54,7 @@ theorem orbitalRate_eq_weightedShellDoubleCommutator (axis : Fin 3)
   ring
 
 /-- Dimensionless Cartesian orbital dipole moment of the angular matrix density. -/
-noncomputable def shellDipoleMoment (axis : Fin 3) (X : Ω → ComplexOrbitalMatrix) : ℝ :=
+noncomputable def shellDipoleMoment [Nonempty Ω] (axis : Fin 3) (X : Ω → ComplexOrbitalMatrix) : ℝ :=
   angularTraceMoment (fun _ => cartesianAngularMomentum 1 axis) X
 
 /-- The probe actually generated from the constant dipole by orbital precession.
@@ -65,7 +65,7 @@ noncomputable def orbitalDipolePrecessionProbe (data : AngularKernelMoments Ω) 
     (cartesianAngularMomentum 1 axis)
 
 /-- The moment of the precession-generated probe in the two-mode normalization. -/
-noncomputable def shellQuadrupoleMoment (data : AngularKernelMoments Ω) (axis : Fin 3)
+noncomputable def shellQuadrupoleMoment [Nonempty Ω] (data : AngularKernelMoments Ω) (axis : Fin 3)
     (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (_hA : orbitalRate axis ℏ 1 c₁ c₂ r ≠ 0) (X : Ω → ComplexOrbitalMatrix) : ℝ :=
   angularTraceMoment (orbitalDipolePrecessionProbe data axis ℏ c₁ c₂ r) X /
@@ -82,7 +82,7 @@ noncomputable def shellFeedbackProbe (data : AngularKernelMoments Ω) (axis : Fi
 probe with the constant Cartesian dipole times the sphere-averaged coupling.
 For a general finite angular sample this includes any discretization error in that
 replacement, as well as contributions from discarded angular and matrix modes. -/
-noncomputable def shellQuadrupoleFeedback (data : AngularKernelMoments Ω) (axis : Fin 3)
+noncomputable def shellQuadrupoleFeedback [Nonempty Ω] (data : AngularKernelMoments Ω) (axis : Fin 3)
     (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (_hA : orbitalRate axis ℏ 1 c₁ c₂ r ≠ 0) (X : Ω → ComplexOrbitalMatrix) : ℝ :=
   angularTraceMoment (shellFeedbackProbe data axis ℏ c₁ c₂ r) X /
@@ -91,7 +91,7 @@ noncomputable def shellQuadrupoleFeedback (data : AngularKernelMoments Ω) (axis
 /-- A trajectory of the specified matrix equation obeys the exact two scalar moment equations
 with the explicit quadrupole feedback. No smallness, vanishing residual, or invariant
 two-mode span is needed. -/
-theorem hasDerivAt_shellDipole_and_quadrupole_of_matrixKinetics
+theorem hasDerivAt_shellDipole_and_quadrupole_of_matrixKinetics [Nonempty Ω]
     (data : AngularKernelMoments Ω) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (hA : 0 < orbitalRate axis ℏ 1 c₁ c₂ r)
     (hsym : ∀ p q, data.kernel p q = data.kernel q p)
@@ -148,7 +148,7 @@ theorem hasDerivAt_shellDipole_and_quadrupole_of_matrixKinetics
 the homogeneous two-mode model at the existing Sohn coupling. The error bound is
 controlled on the stated window by the initial mismatch and the explicit residual;
 this theorem does not assert that the residual is small. -/
-theorem shellMoments_twoMode_error_le_of_matrixKinetics
+theorem shellMoments_twoMode_error_le_of_matrixKinetics [Nonempty Ω]
     (data : AngularKernelMoments Ω) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (hA : 0 < orbitalRate axis ℏ 1 c₁ c₂ r) (hd : 0 ≤ data.degreeTwoRate)
     (hsym : ∀ p q, data.kernel p q = data.kernel q p)
@@ -184,7 +184,7 @@ theorem shellMoments_twoMode_error_le_of_matrixKinetics
   rw [Real.sqrt_mul hA.le, Real.sqrt_sq_eq_abs]
   exact mul_le_mul_of_nonneg_left (hR s hs) (Real.sqrt_nonneg _)
 
-private theorem abs_angularTraceMoment_le_of_entry_norm (Z X : Ω → ComplexOrbitalMatrix)
+private theorem abs_angularTraceMoment_le_of_entry_norm [Nonempty Ω] (Z X : Ω → ComplexOrbitalMatrix)
     (M : ℝ) (hM : ∀ p i j, ‖X p i j‖ ≤ M) :
     |angularTraceMoment Z X| ≤
       (Fintype.card Ω : ℝ)⁻¹ * (∑ p, ∑ i, ∑ j, ‖Z p i j‖) * M := by
@@ -207,9 +207,11 @@ private theorem abs_angularTraceMoment_le_of_entry_norm (Z X : Ω → ComplexOrb
 the orbital Hamiltonian, and the angular sample. It does not assume a two-mode
 solution or a separate bound on the residual. This envelope need not be small on
 a long relaxation timescale. -/
-noncomputable def shellQuadrupoleFeedbackEnvelope (data : AngularKernelMoments Ω)
+noncomputable def shellQuadrupoleFeedbackEnvelope [Nonempty Ω] (data : AngularKernelMoments Ω)
     (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (_hA : orbitalRate axis ℏ 1 c₁ c₂ r ≠ 0) (X₀ : Ω → ComplexOrbitalMatrix) : ℝ :=
+  have _hcard : (Fintype.card Ω : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+  have _he := orbitalKineticEnergy_nonneg X₀
   (Fintype.card Ω : ℝ)⁻¹ *
       (∑ p, ∑ i, ∑ j, ‖shellFeedbackProbe data axis ℏ c₁ c₂ r p i j‖) *
       Real.sqrt (orbitalKineticEnergy X₀) / orbitalRate axis ℏ 1 c₁ c₂ r
@@ -227,7 +229,7 @@ private theorem fixedRadiusHamiltonian_adjoint (data : AngularKernelMoments Ω)
 the trajectory contractivity controls the residual by its explicit probe and initial
 full density. The linear-in-time bound is a finite-window estimate, not a derivation
 of the long-time microscopic relaxation rate. -/
-theorem shellMoments_twoMode_error_le_of_initialKineticEnergy
+theorem shellMoments_twoMode_error_le_of_initialKineticEnergy [Nonempty Ω]
     (data : AngularKernelMoments Ω) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) [_hbar_ne : NeZero ℏ]
     (hA : 0 < orbitalRate axis ℏ 1 c₁ c₂ r) (hd : 0 ≤ data.degreeTwoRate)
     (hsym : ∀ p q, data.kernel p q = data.kernel q p)
@@ -250,6 +252,7 @@ theorem shellMoments_twoMode_error_le_of_initialKineticEnergy
   have hE := orbitalKineticEnergy_antitoneOn_Icc ℏ data hsym
     (fixedRadiusOrbitalHamiltonian data c₁ c₂ r) (fixedRadiusHamiltonian_adjoint data c₁ c₂ r) ρ hρ
   have h0 : (0 : ℝ) ∈ Set.Icc 0 T := ⟨le_rfl, ht₀.trans htT⟩
+  have _he := orbitalKineticEnergy_nonneg (ρ 0)
   have hnorm (p : Ω) (i j : Fin 3) : ‖ρ s p i j‖ ≤ Real.sqrt (orbitalKineticEnergy (ρ 0)) :=
     (norm_matrixEntry_le_sqrt_orbitalKineticEnergy (ρ s) p i j).trans
       (Real.sqrt_le_sqrt (hE h0 hs hs.1))

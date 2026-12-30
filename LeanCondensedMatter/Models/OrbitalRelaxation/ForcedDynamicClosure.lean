@@ -113,7 +113,7 @@ theorem polarization_error_le_of_forced_continuousZonalDynamics
     (hs : 0 < volume (Function.support W ∩ Set.Ioo (-1 : ℝ) 1))
     (ht0 : 0 ≤ t) (htT : t ≤ T) :
     let A := orbitalRate axis ℏ 1 c₁ c₂ r
-    let d := continuousDegreeTwoRate W
+    let d := continuousDegreeTwoRate W (intervalIntegrable_degreeTwoLoss hint)
     let _hd : 0 < d := (continuousRates_pos_and_degreeTwoRate_lt W hint hn hs).2.1
     let Γ := orbitalRate axis ℏ d⁻¹ c₁ c₂ r
     0 < A →

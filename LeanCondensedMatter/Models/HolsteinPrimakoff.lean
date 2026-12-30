@@ -30,10 +30,26 @@ Stancil-Prabhakar, Section 2.7.1. -/
 def physicalSubspace (twiceSpin : ℕ) (i : Mode) : Submodule ℂ (FockSpace Mode) :=
   Finsupp.supported ℂ ℂ {n : Occupation Mode | n i ≤ twiceSpin}
 
+/-- Square root of the remaining capacity, extended by zero above the spin cap.
+The extension lets us compose operators on the ambient bosonic space. -/
+def deviationWeight (twiceSpin n : ℕ) : ℝ :=
+  have _hn := le_max_right ((twiceSpin : ℝ) - n) 0
+  Real.sqrt (max ((twiceSpin : ℝ) - n) 0)
+
+theorem deviationWeight_of_le {twiceSpin n : ℕ} (hn : n ≤ twiceSpin) :
+    deviationWeight twiceSpin n = Real.sqrt ((twiceSpin : ℝ) - n) := by
+  have hd : 0 ≤ (twiceSpin : ℝ) - n := sub_nonneg.mpr (by exact_mod_cast hn)
+  exact congrArg Real.sqrt (max_eq_left hd)
+
+theorem deviationWeight_eq_zero {twiceSpin n : ℕ} (hn : twiceSpin ≤ n) :
+    deviationWeight twiceSpin n = 0 := by
+  have hd : (twiceSpin : ℝ) - n ≤ 0 := sub_nonpos.mpr (by exact_mod_cast hn)
+  simp [deviationWeight, max_eq_right hd]
+
 /-- The square-root occupation factor sqrt(2s-N), diagonal in the occupation basis.
 Only its action on the capped physical sector is interpreted as a spin operator. -/
 def deviationFactor (twiceSpin : ℕ) (i : Mode) : FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
-  Finsupp.diagonalOperator (fun n : Occupation Mode => (Real.sqrt ((twiceSpin : ℝ) - n i) : ℂ))
+  Finsupp.diagonalOperator (fun n : Occupation Mode => (deviationWeight twiceSpin (n i) : ℂ))
 
 /-- Exact spin raising: sqrt(2s-N) acts after bosonic annihilation.
 Stancil-Prabhakar, Section 2.7.1, equation (2.149). -/
@@ -52,13 +68,13 @@ def spinZ (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) : FockSpace Mode →ₗ[ℂ]
 
 theorem deviationFactor_basisState (twiceSpin : ℕ) (i : Mode) (n : Occupation Mode) :
     deviationFactor twiceSpin i (basisState n) =
-      (Real.sqrt ((twiceSpin : ℝ) - n i) : ℂ) • basisState n := by
+      (deviationWeight twiceSpin (n i) : ℂ) • basisState n := by
   exact Finsupp.diagonalOperator_single _ n
 
 theorem spinPlus_basisState (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) (n : Occupation Mode) :
     spinPlus hbar twiceSpin i (basisState n) =
       ((hbar : ℂ) * (Real.sqrt (n i : ℝ) : ℂ) *
-        (Real.sqrt ((twiceSpin : ℝ) - removeOccupation i n i) : ℂ)) •
+        (deviationWeight twiceSpin (removeOccupation i n i) : ℂ)) •
           basisState (removeOccupation i n) := by
   simp only [spinPlus, LinearMap.smul_apply, LinearMap.comp_apply,
     annihilate_basisState_eq, map_smul, deviationFactor_basisState,
@@ -69,7 +85,7 @@ theorem spinPlus_basisState (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) (n : Occup
 theorem spinMinus_basisState (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) (n : Occupation Mode) :
     spinMinus hbar twiceSpin i (basisState n) =
       ((hbar : ℂ) * (Real.sqrt ((n i : ℝ) + 1) : ℂ) *
-        (Real.sqrt ((twiceSpin : ℝ) - n i) : ℂ)) • basisState (createOccupation i n) := by
+        (deviationWeight twiceSpin (n i) : ℂ)) • basisState (createOccupation i n) := by
   simp only [spinMinus, LinearMap.smul_apply, LinearMap.comp_apply,
     deviationFactor_basisState, map_smul, create_basisState_eq, smul_smul]
   congr 1
@@ -92,7 +108,7 @@ theorem spinPlus_basisState_of_zero (hbar : ℝ) (twiceSpin : ℕ) (i : Mode)
 theorem spinMinus_basisState_of_top (hbar : ℝ) (twiceSpin : ℕ) (i : Mode)
     (n : Occupation Mode) (hn : n i = twiceSpin) :
     spinMinus hbar twiceSpin i (basisState n) = 0 := by
-  simp [spinMinus_basisState, hn]
+  rw [spinMinus_basisState, deviationWeight_eq_zero hn.ge, Complex.ofReal_zero, mul_zero, zero_smul]
 
 private theorem preserves_physicalSubspace (twiceSpin : ℕ) (i : Mode)
     (A : FockSpace Mode →ₗ[ℂ] FockSpace Mode)
@@ -152,10 +168,10 @@ theorem spinZ_mem_physicalSubspace (hbar : ℝ) (twiceSpin : ℕ) (i j : Mode)
 -- Both directions across the edge n ↔ n+1 have the same HP matrix element.
 private theorem ladder_weight_sq (hbar : ℝ) (twiceSpin n : ℕ) (hn : n ≤ twiceSpin) :
     ((hbar : ℂ) * (Real.sqrt ((n : ℝ) + 1) : ℂ) *
-      (Real.sqrt ((twiceSpin : ℝ) - n) : ℂ)) ^ 2 =
+      (deviationWeight twiceSpin n : ℂ)) ^ 2 =
         (hbar : ℂ) ^ 2 * ((n : ℂ) + 1) * ((twiceSpin : ℂ) - n) := by
   have hd : 0 ≤ (twiceSpin : ℝ) - n := sub_nonneg.mpr (by exact_mod_cast hn)
-  rw [mul_pow, mul_pow, ← Complex.ofReal_pow (Real.sqrt _),
+  rw [deviationWeight_of_le hn, mul_pow, mul_pow, ← Complex.ofReal_pow (Real.sqrt _),
     ← Complex.ofReal_pow (Real.sqrt _), Real.sq_sqrt (by positivity), Real.sq_sqrt hd]
   push_cast
   rfl

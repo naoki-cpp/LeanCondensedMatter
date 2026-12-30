@@ -64,7 +64,8 @@ theorem finiteRashbaMomentum_response_of_occupied_eigenbasis {ι : Type*} [Finty
   dsimp only at h
   rw [finiteSecondQuantization_ofAlgebraic J, finiteSecondQuantization_ofAlgebraic B] at h
   rw [ResponseChannel.infiniteTimeAdiabaticResponse,
-    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility]
+    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility _ _ _ _ _ _ _
+      (adiabaticIntegrable_of_bounded_pos many ρ _ _ ω η hη).integrable]
   exact congrArg (· + ρ contact) h
 
 

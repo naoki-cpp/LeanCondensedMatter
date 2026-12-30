@@ -110,8 +110,10 @@ the operators need not agree before averaging. The point
 change the result. An explicit observable-variation contact term remains separate.
 
 `FourierLaplaceLagIntegrable` requires only that `exp((iω − η)τ) K(τ)` be Bochner
-integrable on `(0, ∞)`. For the commutator response, `AdiabaticIntegrable` additionally
-requires `η > 0` and uses the retarded extension on the whole line. Mathlib's
+integrable on `(0, ∞)`. Evaluating `adiabaticFrequencyDomainSusceptibility` requires a
+proof that the retarded extension is integrable on the whole line, even at zero rate.
+`AdiabaticIntegrable` also requires `η > 0`. For bounded free dynamics,
+`adiabaticIntegrable_of_bounded_pos` proves convergence at every positive rate. Mathlib's
 `integrable_indicator_iff` and `integrableOn_Ici_iff_integrableOn_Ioi` handle the support
 and endpoint. The observation-time limit at fixed `η` does not remove the regulator.
 

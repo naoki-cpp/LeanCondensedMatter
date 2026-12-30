@@ -216,11 +216,17 @@ private theorem ioiValueNe (x : Set.Ioi (0 : ℝ)) : (x : ℝ) ≠ 0 := x.2.ne'
 private theorem castPos {n : ℕ} (h : n ≠ 0) : 0 < (n : ℝ) :=
   Nat.cast_pos.mpr (Nat.pos_of_ne_zero h)
 
+private theorem remainingCastNonneg {m n : ℕ} (h : n ≤ m) : 0 ≤ (m : ℝ) - n :=
+  sub_nonneg.mpr (Nat.cast_le.mpr h)
+
 private theorem sqGapNonneg {m E : ℝ} (h : |m| ≤ E) : 0 ≤ E ^ 2 - m ^ 2 :=
   sub_nonneg.mpr (sq_le_sq.mpr (h.trans (le_abs_self _)))
 
 private theorem sqGapStrict {u v : ℝ} (h : |v| < |u|) : 0 ≤ u ^ 2 - v ^ 2 :=
   sub_nonneg.mpr (sq_lt_sq.mpr h).le
+
+private theorem sqGapAbove {m E : ℝ} (h : |m| < E) : 0 ≤ E ^ 2 - m ^ 2 :=
+  sqGapNonneg h.le
 
 private theorem sqGapOrdered {u v : ℝ} (hv : 0 ≤ v) (h : v < u) : 0 ≤ u ^ 2 - v ^ 2 :=
   sub_nonneg.mpr ((sq_le_sq₀ hv (hv.trans h.le)).mpr h.le)
@@ -488,7 +494,9 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if target.isAppOf `Dvd.dvd then return #[``evenDvd]
   if target.isAppOfArity `LE.le 4 && target.getAppArgs[0]!.isConstOf `Real then
     let x := target.appArg!
-    if x.isAppOf `HSub.hSub then return #[``sqGapStrict, ``sqGapOrdered, ``sqGapNonneg, `le_of_lt]
+    if x.isAppOf `HSub.hSub then
+      if x.appFn!.appArg!.isAppOf `Nat.cast then return #[``remainingCastNonneg, `le_of_lt]
+      return #[``sqGapStrict, ``sqGapOrdered, ``sqGapNonneg, ``sqGapAbove, `le_of_lt]
     if x.isAppOf `HDiv.hDiv then return #[`div_nonneg, `le_of_lt]
     if x.isAppOf `MeasureTheory.integral then return #[``sqIntegralNonneg, `MeasureTheory.integral_nonneg]
     if x.isAppOf `HMul.hMul then return #[`mul_nonneg, `le_of_lt]
@@ -712,7 +720,13 @@ private def analyticFacts (env : Environment) (modules : Array Bool) : MetaM (Di
     let some idx := env.const2ModIdx.get? n | continue
     unless modules[idx.toNat]?.getD false do continue
     facts ← withoutModifyingState do
-      let ty ← if (regularityRule? r).isSome then inferType (← regularityLemma n) else pure th.type
+      -- HasDerivAt can use a topological module with no compatible norm.
+      -- Only add a derived search hint if the projection typechecks. The audit
+      -- still visits the declaration and checks every use of deriv separately.
+      let mut ty := th.type
+      if (regularityRule? r).isSome then
+        let some pf ← observing? (regularityLemma n) | return facts
+        ty ← inferType pf
       let (_, _, conclusion) ← forallMetaTelescope ty
       if conclusion.isAppOf `MeasureTheory.IntegrableOn then
         let some t ← unfoldDefinition? conclusion | return facts
@@ -1225,8 +1239,41 @@ private def onInterval (fn a b : Expr) : MetaM Expr := do
     withLocalDeclD `hWindow (← mkAppM ``Membership.mem #[window, x]) fun h =>
       mkLambdaFVars #[x, h] (mkApp f x).headBeta
 
+-- Only the function is restricted. The set, its defining map and the
+-- integrability obligation are inspected in the original context.
+private def onSet (fn domain : Expr) : MetaM Expr := do
+  let f := fn.consumeMData.headBeta
+  unless f.isLambda && (f.find? needsBound).isSome do return fn
+  withLocalDeclD `x f.bindingDomain! fun x => do
+    let (y, s) := if domain.isAppOfArity `Set.preimage 4 then
+        ((mkApp domain.appFn!.appArg! x).headBeta, domain.appArg!)
+      else (x, domain)
+    let h ← mkAppM ``Membership.mem #[s, y]
+    if s.isAppOf `Set.Ioi && (← inferType y).isConstOf `Real then
+      let a := s.appArg!
+      let zero ← mkAppOptM ``OfNat.ofNat #[some (mkConst `Real), some (mkRawNatLit 0), none]
+      if let some ha ← evidence (← mkLE zero a) #[] 8 then
+        let hh ← mkAppM ``LT.lt #[a, y]
+        withLocalDeclD `hMem h fun mem => do
+          unless ← isDefEq h hh do return fn
+          let pf ← mkAppM ``lt_of_le_of_lt #[ha, mkExpectedPropHint mem hh]
+          checkWithKernel pf
+          withLocalDeclD `hPos (← inferType pf) fun pos =>
+            mkLambdaFVars #[x, pos] (mkApp f x).headBeta
+      else withLocalDeclD `hMem h fun mem => mkLambdaFVars #[x, mem] (mkApp f x).headBeta
+    else withLocalDeclD `hMem h fun mem => mkLambdaFVars #[x, mem] (mkApp f x).headBeta
+
 private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   let some op := e.getAppFn.constName? | return none
+  -- Restrict the two functions in an equality on a set to that set.
+  -- ContinuousOn and DifferentiableOn use their explicit set in the same way.
+  if #[`Set.EqOn, `ContinuousOn, `DifferentiableOn].contains op && (← isProp e) then
+    let mut a := e.getAppArgs
+    let last := a.size - 1
+    let s := a[last]!
+    for i in [last - (if op == `Set.EqOn then 2 else 1):last] do
+      a := a.set! i (← onSet a[i]! s)
+    return some a
   -- Congruence and interval conversion lemmas pass the integrand separately
   -- from its interval. Recover that interval from the instantiated conclusion.
   if #[`intervalIntegral.integral_congr, `intervalIntegral.integral_congr_ae,
@@ -1239,9 +1286,16 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
       let a := lhs.getAppArgs
       let j := if lhs.isAppOf `intervalIntegral then 4 else 5
       let mut args := e.getAppArgs
+      let mut functions := #[a[3]!]
+      if lhs.isAppOf `IntervalIntegrable then
+        for arg in args do
+          let ty ← inferType arg
+          if ty.isAppOfArity `IntervalIntegrable 7 && ty.getAppArgs[5]! == a[j]! &&
+              ty.getAppArgs[6]! == a[j+1]! then
+            functions := functions.push ty.getAppArgs[3]!
       for i in [:args.size] do
         let fn := args[i]!
-        if fn == a[3]! || (t.isAppOfArity `Eq 3 && t.appArg!.isAppOfArity `intervalIntegral 7 &&
+        if functions.contains fn || (t.isAppOfArity `Eq 3 && t.appArg!.isAppOfArity `intervalIntegral 7 &&
             fn == t.appArg!.getAppArgs[3]!) then
           args := args.set! i (← onInterval fn a[j]! a[j+1]!)
       return some args
@@ -1496,30 +1550,6 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         if (a[i]!.find? needsBound).isSome && a[i]! == e.getAppArgs[i]! && (← withReducibleAndInstances <| isDefEq a[i]! args[2]!) then
           a := a.set! i (← underFilter a[i]! args[3]!)
   return some a
-
--- Only the integrand is restricted. The set, its defining map and the
--- integrability obligation are inspected in the original context.
-private def onSet (fn domain : Expr) : MetaM Expr := do
-  let f := fn.consumeMData.headBeta
-  unless f.isLambda && (f.find? needsBound).isSome do return fn
-  withLocalDeclD `x f.bindingDomain! fun x => do
-    let (y, s) := if domain.isAppOfArity `Set.preimage 4 then
-        ((mkApp domain.appFn!.appArg! x).headBeta, domain.appArg!)
-      else (x, domain)
-    let h ← mkAppM ``Membership.mem #[s, y]
-    if s.isAppOf `Set.Ioi && (← inferType y).isConstOf `Real then
-      let a := s.appArg!
-      let zero ← mkAppOptM ``OfNat.ofNat #[some (mkConst `Real), some (mkRawNatLit 0), none]
-      if let some ha ← evidence (← mkLE zero a) #[] 8 then
-        let hh ← mkAppM ``LT.lt #[a, y]
-        withLocalDeclD `hMem h fun mem => do
-          unless ← isDefEq h hh do return fn
-          let pf ← mkAppM ``lt_of_le_of_lt #[ha, mkExpectedPropHint mem hh]
-          checkWithKernel pf
-          withLocalDeclD `hPos (← inferType pf) fun pos =>
-            mkLambdaFVars #[x, pos] (mkApp f x).headBeta
-      else withLocalDeclD `hMem h fun mem => mkLambdaFVars #[x, mem] (mkApp f x).headBeta
-    else withLocalDeclD `hMem h fun mem => mkLambdaFVars #[x, mem] (mkApp f x).headBeta
 
 -- Open binders one at a time. A later hypothesis, a sibling branch or a
 -- bound on different operands cannot certify an earlier occurrence.
@@ -1805,6 +1835,14 @@ private def eventualRatio {ι : Type} (l : Filter ι) (f : ι → ℝ)
 private def wrongEventual {ι : Type} (l : Filter ι) (f g : ι → ℝ)
     (_h : Filter.Eventually (fun i => f i ≠ 0) l) : Prop :=
   Filter.Tendsto (fun i => 1 / g i) l (nhds 0)
+private def eqOnPositive : Prop :=
+  Set.EqOn (fun x : ℝ => Real.log x) (fun _ => 0) (Set.Ioi 0)
+private def wrongEqOn : Prop :=
+  Set.EqOn (fun _ : ℝ => 0) (fun x => Real.log x) (Set.Ioi (-1))
+private def continuousOnPositive : Prop :=
+  ContinuousOn (fun x : ℝ => x⁻¹) (Set.Ioi 0)
+private def wrongContinuousOn : Prop :=
+  ContinuousOn (fun x : ℝ => x⁻¹) (Set.Ioi (-1))
 private def guardedTail {ι : Type*} (l : Filter ι) (f : ι → ℝ) : Prop :=
   Filter.Eventually (fun i => f i ≠ 0) l ∧ Filter.Tendsto (fun i => (f i)⁻¹) l (nhds 0)
 private def wrongGuardedTail {ι : Type*} (l k : Filter ι) (f : ι → ℝ) : Prop :=
@@ -1878,6 +1916,10 @@ private def l2Guard (f : ℝ → ℝ) : Prop :=
 open MeasureTheory in
 private def wrongL2Guard (f g : ℝ → ℝ) : Prop :=
   MemLp g 2 volume ∧ Real.sqrt (∫ x, ‖f x‖ ^ 2) ≤ 1
+private noncomputable def remaining (m n : ℕ) (_h : n ≤ m) :=
+  Real.sqrt ((m : ℝ) - n)
+private noncomputable def beyond (m n : ℕ) (_h : m ≤ n) :=
+  Real.sqrt ((m : ℝ) - n)
 private noncomputable def gapRoot (u v x : ℝ) (_h : |v| < |u|) :=
   Real.sqrt (x ^ 2 + (u ^ 2 - v ^ 2))
 private noncomputable def wrongGapRoot (u v x : ℝ) (_h : |u| < |v|) :=
@@ -1906,6 +1948,8 @@ run_cmd do
     unless (d.value.find? literalViolation).isSome == expected do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
+      (``eqOnPositive, true), (``wrongEqOn, false),
+      (``continuousOnPositive, true), (``wrongContinuousOn, false),
       (``guardedTail, true), (``wrongGuardedTail, false),
       (``pairedTail, true), (``swappedTail, false),
       (``divergent, true), (``wrongDivergent, false), (``eventualRatio, true), (``wrongEventual, false),
@@ -1929,6 +1973,7 @@ run_cmd do
     unless missing.isNone == expected do
       throwError "domain proof regression for {name}: {missing}"
   for (name, expected) in #[
+      (``remaining, true), (``beyond, false),
       (``l2Guard, true), (``wrongL2Guard, false), (``gapRoot, true), (``wrongGapRoot, false),
       (``positiveCoordinate, true), (``wrongCoordinate, false), (``mappedLimit, true), (``mappedZero, false),
       (``instRatio, true), (``gapComplex, true), (``gapComplexBad, false),
@@ -1986,6 +2031,22 @@ run_cmd do
 
 end Tests
 
+-- Show the full distribution in the Actions summary. The step log retains the
+-- declaration names, source positions, and the individual failed goals.
+private def reportDomains (count checked unresolved : Nat) (byModule : Std.HashMap String Nat) :
+    IO Unit := do
+  let some file ← IO.getEnv "GITHUB_STEP_SUMMARY" | return
+  IO.FS.withFile file .append fun h => do
+    h.putStrLn "### Mathematical domain obligations\n"
+    h.putStrLn s!"{count} declarations scanned, {checked} candidates, **{unresolved} unresolved** in {byModule.size} modules."
+    if byModule.isEmpty then return
+    h.putStrLn "\n| Module | Unresolved declarations |\n|---|---:|"
+    let rows := byModule.toList.mergeSort fun a b =>
+      if a.2 == b.2 then a.1 < b.1 else a.2 > b.2
+    for (mod, n) in rows do
+      let label := ((mod.replace "`" "").replace "|" "&#124;").replace "\n" " "
+      h.putStrLn s!"| `{label}` | {n} |"
+
 -- The audit traverses every imported project proof, independently of the diff.
 set_option maxHeartbeats 4000000 in
 run_cmd do
@@ -2007,6 +2068,7 @@ run_cmd do
   let mut count : Nat := 0
   let mut checked := 0
   let mut unresolved := 0
+  let mut byModule : Std.HashMap String Nat := {}
   for (name, info) in env.constants.toList do
     let some idx := env.const2ModIdx.get? name | continue
     unless modules[idx.toNat]?.getD false do continue
@@ -2050,6 +2112,8 @@ run_cmd do
         findings := findings.push s!"{part}: {msg}"
     if findings.isEmpty then continue
     unresolved := unresolved + 1
+    let mod := names[idx.toNat]!.toString
+    byModule := byModule.insert mod (byModule.getD mod 0 + 1)
     if let some base := base then
       let path := (names[idx.toNat]!.toString.replace "." "/") ++ ".lean"
       unless patches.contains path do
@@ -2061,6 +2125,7 @@ run_cmd do
         continue
     logError m!"{site}: {String.intercalate "; " findings.toList}"
   if count == 0 then throwError "no project declarations scanned"
+  reportDomains count checked unresolved byModule
   logInfo m!"Mathematical domains: scanned {count} declarations. Checked {checked} candidates, {unresolved} unresolved."
 
 end LeanCondensedMatter.DomainAudit

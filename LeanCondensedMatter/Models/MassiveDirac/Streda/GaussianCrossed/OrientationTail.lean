@@ -217,8 +217,9 @@ theorem tendsto_integral_univ_weightedCrossedOrientationError (d : GaussianCross
     (v m E ℏ P : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : 0 < ℏ) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
-    Tendsto (fun q : ℝ × ℝ => ∫ x, weightedCrossedOrientationError d v m E q.2 q.1 ℏ P x)
-      (l.curry l) (nhds 0) := by
+    (∀ᶠ q : ℝ × ℝ in l.curry l, Integrable (weightedCrossedOrientationError d v m E q.2 q.1 ℏ P)) ∧
+      Tendsto (fun q : ℝ × ℝ => ∫ x, weightedCrossedOrientationError d v m E q.2 q.1 ℏ P x)
+        (l.curry l) (nhds 0) := by
   letI : NeZero v := ⟨hv⟩
   intro l
   let U (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
@@ -263,11 +264,17 @@ theorem tendsto_integral_univ_weightedCrossedOrientationError (d : GaussianCross
   have hdefect : ∀ᶠ q in l.curry l, ∀ x, ‖H q 1 x‖ ≤ M := by
     filter_upwards [hMJ] with q h x
     exact crossed_rowNorm_le hc (fun i j => ((h x i j).2).trans (le_max_right _ _))
-  have eqInt : (fun q : ℝ × ℝ => ∫ x, K q x) =ᶠ[l.curry l]
-      (fun q : ℝ × ℝ => ∫ x, weightedCrossedOrientationError d v m E q.2 q.1 ℏ P x) := by
-    filter_upwards [crossed_eventually_pos] with q hq
-    exact integral_congr_ae (.of_forall fun x => (eqK q hq.1.le x).symm)
-  refine Filter.Tendsto.congr' eqInt ?_
+  suffices h : (∀ᶠ q in l.curry l, Integrable (K q)) ∧
+      Tendsto (fun q => ∫ x, K q x) (l.curry l) (nhds 0) by
+    have hEq : ∀ᶠ q in l.curry l,
+        K q = weightedCrossedOrientationError d v m E q.2 q.1 ℏ P := by
+      filter_upwards [crossed_eventually_pos] with q hq
+      exact funext fun x => (eqK q hq.1.le x).symm
+    refine ⟨?_, h.2.congr' ?_⟩
+    · filter_upwards [h.1, hEq] with q hi heq
+      exact heq ▸ hi
+    · filter_upwards [hEq] with q heq
+      rw [heq]
   apply tendsto_integral_gaussianCrossedTraceKernel_of_window_tail volume (l.curry l) d
     (fun q => G q .retarded) (fun q => G q .advanced) H D
     (fun n => (hD n).measurableSet) M B hM hB
@@ -318,8 +325,9 @@ theorem tendsto_integral_univ_weightedCrossedDressingError
     (hv : v ≠ 0) (hh : 0 < ℏ) (hP : 0 ≤ P) (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
-    Tendsto (fun q : ℝ × ℝ => ∫ x, weightedCrossedDressingError d side v m E q.2 q.1 ℏ P x)
-      (l.curry l) (nhds 0) := by
+    (∀ᶠ q : ℝ × ℝ in l.curry l, Integrable (weightedCrossedDressingError d side v m E q.2 q.1 ℏ P)) ∧
+      Tendsto (fun q : ℝ × ℝ => ∫ x, weightedCrossedDressingError d side v m E q.2 q.1 ℏ P x)
+        (l.curry l) (nhds 0) := by
   letI : NeZero v := ⟨hv⟩
   intro l
   let U (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P

@@ -70,7 +70,8 @@ theorem displacementConductivity_eq
           (freePropagatorGroup system)
           system.hbar expectation ω η) =
       -adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system)
-        system.hbar expectation D B ω η / (volume.volume : ℂ) := by
+        system.hbar expectation D B ω η
+        (adiabaticIntegrable_of_bounded_pos system _ _ _ _ _ hη).integrable / (volume.volume : ℂ) := by
   rw [ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement
     system expectation hstationary D B ω η hη,
     sub_eq_add_neg, add_comm (Complex.I * (ω : ℂ)), ← adiabaticElectricFieldFactor,
@@ -156,6 +157,7 @@ theorem hasSum_displacement_staticLehmann
       ConservationLaw.heisenbergDerivation_apply, LieRing.of_associative_ring_bracket,
       neg_mul, mul_neg, neg_sub_neg, map_smul, smul_eq_mul] using
       hasSum_eigenbasisTransitionWeight system data D B
+  have hdeg := hs.summable.subtype (fun mn => data.energy mn.1 = data.energy mn.2)
   rw [tsum_subtype _ (fun mn => (eigenbasisTransitionData system data D B mn).weight)]
   refine ((hs.summable.indicator _).hasSum.sub hs).congr_fun ?_
   intro mn
@@ -185,11 +187,15 @@ theorem displacement_staticLehmann_add_contact_eq_zero
     (∑' mn : ι × ι, if data.energy mn.1 = data.energy mn.2 then 0 else
       (eigenbasisTransitionData system data channel.measured B mn).frequencyTerm 0 0) +
       (eigenbasisDensityOperator system data).expectation channel.observableVariation = 0 := by
+  have hs := hasSum_displacement_staticLehmann system data D B
+  have hsum := hs.summable
+  have hdiag := (hasSum_eigenbasisTransitionWeight system data D B).summable.subtype
+    (fun mn => data.energy mn.1 = data.energy mn.2)
   have hw (mn : {mn : ι × ι | data.energy mn.1 = data.energy mn.2}) :
       (eigenbasisTransitionData system data D B mn.1).weight = 0 := by
     simp [eigenbasisTransitionData, hdeg _ _ mn.2]
   simpa only [hw, tsum_zero] using
-    eq_sub_iff_add_eq.mp (hasSum_displacement_staticLehmann system data D B).tsum_eq
+    eq_sub_iff_add_eq.mp hs.tsum_eq
 
 end
 end QuantumTheory.Transport

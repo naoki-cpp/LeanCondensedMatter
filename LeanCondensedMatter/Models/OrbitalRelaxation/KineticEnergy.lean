@@ -62,6 +62,11 @@ variable {Ω : Type*} [Fintype Ω]
 def orbitalKineticEnergy (X : Ω → ComplexOrbitalMatrix) : ℝ :=
   ∑ p, ∑ i, ∑ j, Complex.normSq (X p i j)
 
+theorem orbitalKineticEnergy_nonneg (X : Ω → ComplexOrbitalMatrix) :
+    0 ≤ orbitalKineticEnergy X :=
+  Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+    Finset.sum_nonneg fun _ _ => Complex.normSq_nonneg _
+
 private theorem orderedDiffProduct (b x : Ω → ℂ) (hb : ∑ p, b p = 0) :
     ∑ p, ∑ q, (b q - b p) * (x q - x p) =
       2 * (Fintype.card Ω : ℂ) * ∑ p, b p * x p := by
@@ -130,6 +135,7 @@ theorem angularTraceMoment_sq_le_of_centered [Nonempty Ω] (B X : Ω → Complex
 theorem norm_matrixEntry_le_sqrt_orbitalKineticEnergy
     (X : Ω → ComplexOrbitalMatrix) (p : Ω) (i j : Fin 3) :
     ‖X p i j‖ ≤ Real.sqrt (orbitalKineticEnergy X) := by
+  have _he := orbitalKineticEnergy_nonneg X
   apply Real.le_sqrt_of_sq_le
   rw [← Complex.normSq_eq_norm_sq]
   calc

@@ -50,13 +50,17 @@ theorem adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
     (data : EnergyEigenbasisLehmannData system ι)
     (A B : H →L[ℂ] H) (omega eta : ℝ) (hη : 0 < eta) :
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
-        ((eigenbasisDensityOperator system data).expectation) A B omega eta =
+        ((eigenbasisDensityOperator system data).expectation) A B omega eta
+        (adiabaticIntegrable_of_bounded_pos system _ _ _ _ _ hη).integrable =
       eigenbasisLehmannSeries system data A B omega eta
         (summable_eigenbasisLehmannSeries_of_pos system data A B omega eta hη) := by
+  have hi := (adiabaticIntegrable_of_bounded_pos system
+    (eigenbasisDensityOperator system data).expectation A B omega eta hη).integrable
+  have hhalf := hi.integrableOn (s := Ioi (0 : ℝ))
   rw [adiabaticFrequencyDomainSusceptibility,
     integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero
       (freePropagatorGroup system) system.hbar
-      ((eigenbasisDensityOperator system data).expectation) A B omega eta]
+      ((eigenbasisDensityOperator system data).expectation) A B omega eta hi]
   rw [eigenbasisLehmannSeries,
     ← LehmannTransitionData.integral_tsum_adiabaticTimeTerm_Ioi_zero
       (eigenbasisTransitionData system data A B) omega eta hη
@@ -75,7 +79,8 @@ theorem adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum
     (data : EnergyEigenbasisLehmannData system ι)
     (A B : H →L[ℂ] H) (omega eta : ℝ) (hη : 0 < eta) :
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
-        ((eigenbasisDensityOperator system data).expectation) A B omega eta =
+        ((eigenbasisDensityOperator system data).expectation) A B omega eta
+        (adiabaticIntegrable_of_bounded_pos system _ _ _ _ _ hη).integrable =
       ∑ mn : ι × ι,
         (eigenbasisTransitionData system data A B mn).frequencyTerm omega eta := by
   rw [adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries

@@ -50,13 +50,14 @@ theorem finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_l
         atTop
         (𝓝 (F omega eta)) := by
     intro omega eta hη
+    have hi := (adiabaticIntegrable_of_bounded_pos system
+      (eigenbasisDensityOperator system data).expectation A B omega eta hη).integrable
+    have hhalf := hi.integrableOn (s := Ioi (0 : ℝ))
     unfold F
     rw [← adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum
       system data A B omega eta hη, adiabaticFrequencyDomainSusceptibility,
-      integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero]
-    exact hasInfiniteObservationTimeLimit_finiteTimeAdiabaticTransform _ _ _
-      (adiabaticIntegrable_of_bounded_pos system ((eigenbasisDensityOperator system data).expectation)
-        A B omega eta hη).integrable.integrableOn
+      integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero _ _ _ _ _ _ _ hi]
+    exact hasInfiniteObservationTimeLimit_finiteTimeAdiabaticTransform _ _ _ hhalf
   rw [← finset_frequencyTerm_has_both_local_iterated_limits_iff Finset.univ system.hbar
     (eigenbasisTransitionData system data A B)]
   constructor

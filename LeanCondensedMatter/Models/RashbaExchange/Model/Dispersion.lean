@@ -229,10 +229,11 @@ theorem isLeast_lowerBandEnergy (hm : 0 < p.effectiveMass) :
     have hv : p.rashbaVelocity ^ 2 ≠ 0 := by
       intro hz
       simp [L, hz] at hLpos
+    have hrad : 0 ≤ (L ^ 2 - Δ ^ 2) / p.rashbaVelocity ^ 2 :=
+      div_nonneg (sub_nonneg.mpr ((sq_le_sq₀ hΔ hLpos.le).mpr hLt.le)) (sq_nonneg _)
     let r := Real.sqrt ((L ^ 2 - Δ ^ 2) / p.rashbaVelocity ^ 2)
     have hr : r ^ 2 = (L ^ 2 - Δ ^ 2) / p.rashbaVelocity ^ 2 :=
-      Real.sq_sqrt (div_nonneg (sub_nonneg.mpr ((sq_le_sq₀ hΔ hLpos.le).mpr hLt.le))
-        (sq_nonneg _))
+      Real.sq_sqrt hrad
     have hrE : E r 0 = L := (sq_eq_sq₀ (hE r 0) hLpos.le).mp (by
       unfold E
       rw [spinOrbitEnergy_sq]

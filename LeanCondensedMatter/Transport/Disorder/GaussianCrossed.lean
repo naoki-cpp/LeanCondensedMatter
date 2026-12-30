@@ -226,7 +226,8 @@ theorem tendsto_integral_gaussianCrossedTraceKernel_of_window_tail
       Filter.Tendsto (fun u => ∫ r in D n, K u r ∂μ) L (𝓝 0)) →
     (∀ δ > 0, ∃ n, ∀ᶠ u in L, ∀ᵐ r ∂(μ.restrict (D n)ᶜ),
       ‖J u 0 r‖ ≤ δ ∧ ‖J u 1 (t r)‖ ≤ M) →
-    Filter.Tendsto (fun u => ∫ r, K u r ∂μ) L (𝓝 0) := by
+    (∀ᶠ u in L, Integrable (K u) μ) ∧
+      Filter.Tendsto (fun u => ∫ r, K u r ∂μ) L (𝓝 0) := by
   intro K S t hG hlocal htail
   let k : ℝ := match d with | .x => 1 | .psi => 2
   have hk : 0 ≤ k := by cases d <;> norm_num [k]

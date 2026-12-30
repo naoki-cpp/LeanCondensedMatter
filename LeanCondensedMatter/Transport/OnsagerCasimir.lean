@@ -63,14 +63,15 @@ theorem displacementForceResponse_reverse
         adiabaticFrequencyDomainSusceptibility
           (freePropagatorGroup (data.system n)) (data.system n).hbar
           (data.density n).expectation
-          (data.observable n a).1 (data.observable n b).1 ω η) /
+          (data.observable n a).1 (data.observable n b).1 ω η
+          (adiabaticIntegrable_of_bounded_pos (data.system n) _ _ _ _ _ hη).integrable) /
         (volume.volume : ℂ) := by
     dsimp only [R]
     rw [ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement
       _ _ (isStationary_expectation_of_commute_hamiltonian
         (data.system n) (data.density n) (data.density_stationary n)) _ _ ω η hη]
   rw [hresponse m i j, hresponse (data.reverse m) j i,
-    data.adiabaticFrequencyDomainSusceptibility_reverse m i j ω η, mul_left_comm, mul_div_assoc]
+    data.adiabaticFrequencyDomainSusceptibility_reverse m i j ω η hη, mul_left_comm, mul_div_assoc]
 
 variable (contact : M → d → d → Observable H)
 
@@ -141,6 +142,18 @@ theorem conductivityFamily_reverse_iff
         ((data.parity i * data.parity j : ℝ) : ℂ) *
           (data.density (data.reverse m)).expectation (contact (data.reverse m) j i).1 ∨
       ω = 0 ∧ η = 0 := by
+  have hi (n : M) (a b : d) : IntervalIntegrable
+      (fun t => adiabaticFrequencyPhase ω η t * commutatorSusceptibility
+        (freePropagatorGroup (data.system n)) (data.system n).hbar
+        (data.density n).expectation (data.observable n a).1 (data.observable n b).1 t 0)
+      MeasureTheory.volume 0 T := by
+    have hp : Continuous (adiabaticFrequencyPhase ω η) := by unfold adiabaticFrequencyPhase; fun_prop
+    apply Continuous.intervalIntegrable
+    exact hp.mul (continuous_commutatorSusceptibility _ _ _ _ _
+      (continuous_heisenbergEvolution (data.system n) _) continuous_const)
+  have hf := hi m i j
+  have hr := hi (data.reverse m) j i
+  have hs := hr.const_mul ((data.parity i * data.parity j : ℝ) : ℂ)
   rw [← finiteVolumeConductivityNormalization_eq_zero_iff volume ω η]
   by_cases h : finiteVolumeConductivityNormalization volume ω η = 0
   · simp [conductivityFamily, finiteVolumeConductivityFromVectorPotential, h]

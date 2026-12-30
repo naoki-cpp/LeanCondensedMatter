@@ -85,7 +85,8 @@ private theorem twoModeFockLehmannTableResponse_eq_kubo
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup S) S.hbar
         ((eigenbasisDensityOperator S D).expectation)
         (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex A))
-        (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex B)) omega eta := by
+        (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex B)) omega eta
+        (adiabaticIntegrable_of_bounded_pos S _ _ _ _ _ heta).integrable := by
   simpa only [finiteLehmannTableResponse, finiteLehmannTableTransitionData,
     twoModeFockLehmannTable, eigenbasisTransitionData, twoModeFockEigenbasisData,
     OrthonormalBasis.coe_toHilbertBasis,
@@ -133,14 +134,16 @@ def twoModeFockHallKuboResponse (energy : Fin 2 → ℝ)
     (probability : Occupation (Fin 2) → ℝ)
     (A B : Matrix (Fin 2) (Fin 2) ℂ) (hbar : ℝ) (hhbar : 0 < hbar)
     (hpos : ∀ n, 0 ≤ probability n) (hsum : HasSum probability 1)
-    (eta : ℝ) (_heta : 0 < eta) : ℂ :=
+    (eta : ℝ) (heta : 0 < eta) : ℂ :=
   let S := twoModeFockSystem energy hbar hhbar
   let D := twoModeFockEigenbasisData energy probability hbar hhbar hpos hsum
   let omega := (eigenbasisDensityOperator S D).expectation
   let VA := Common.finiteHilbertOperatorAlgEquiv (twoModeVertex A)
   let VB := Common.finiteHilbertOperatorAlgEquiv (twoModeVertex B)
-  (adiabaticFrequencyDomainSusceptibility (freePropagatorGroup S) S.hbar omega VA VB 0 eta -
-    adiabaticFrequencyDomainSusceptibility (freePropagatorGroup S) S.hbar omega VB VA 0 eta) /
+  (adiabaticFrequencyDomainSusceptibility (freePropagatorGroup S) S.hbar omega VA VB 0 eta
+      (adiabaticIntegrable_of_bounded_pos S _ _ _ _ _ heta).integrable -
+    adiabaticFrequencyDomainSusceptibility (freePropagatorGroup S) S.hbar omega VB VA 0 eta
+      (adiabaticIntegrable_of_bounded_pos S _ _ _ _ _ heta).integrable) /
       (2 * (-(eta : ℂ)))
 
 /-- The antisymmetric four-state response is the corresponding one-body table
@@ -225,7 +228,7 @@ theorem twoModeFockHallKuboResponse_re
   simp only [Complex.mul_re, Complex.mul_im, Complex.neg_re, Complex.neg_im,
     Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
     mul_zero, zero_mul, sub_zero, one_mul, zero_add]
-  dsimp only [gap]
+  apply congrArg (· / (gap ^ 2 + (hbar * eta) ^ 2))
   ring
 
 /-- The clean density follows from the actual full-Fock Kubo theory for every normalized

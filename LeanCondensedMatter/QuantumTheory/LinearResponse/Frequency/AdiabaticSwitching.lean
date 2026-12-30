@@ -12,7 +12,7 @@ For complex frequency `z = ω + i η`, represented by its two real coordinates, 
 
 The causal kernel vanishes for negative lag. The transform at `η = 0` is the unswitched
 Fourier integral, while `η > 0` supplies exponential damping at positive lag.
-The integral is totalized; `AdiabaticIntegrable` requires both positive rate and integrability.
+Each evaluation requires convergence. `AdiabaticIntegrable` also requires a positive rate.
 No equality between evaluation at zero rate and the limit `η → 0⁺` is assumed.
 The real cosine and sine drives are the real and imaginary parts at lag `T - s`.
 Mathlib's `Complex.exp_re` and `Complex.exp_im` give their damped trigonometric forms.
@@ -102,18 +102,26 @@ theorem not_adiabaticIntegrable_zero_rate (ω : ℝ) :
     ¬ AdiabaticIntegrable U hbar expectation A B ω 0 := by
   simp [AdiabaticIntegrable]
 
-/-- Totalized Fourier–Laplace susceptibility, including the unswitched case at zero rate.
-Theorems using adiabatic convergence carry `AdiabaticIntegrable` explicitly. -/
-noncomputable def adiabaticFrequencyDomainSusceptibility (ω η : ℝ) : ℂ :=
+/-- Fourier–Laplace susceptibility at any rate where the switched kernel is integrable.
+The unswitched case at zero rate requires its own convergence proof. -/
+noncomputable def adiabaticFrequencyDomainSusceptibility (ω η : ℝ)
+    (_hInt : MeasureTheory.Integrable
+      (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η)) : ℂ :=
   ∫ τ : ℝ,
     adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η τ
 
-/-- At zero frequency, only the exponential damping remains. -/
-theorem adiabaticFrequencyDomainSusceptibility_zero_frequency (η : ℝ) :
-    adiabaticFrequencyDomainSusceptibility U hbar expectation A B 0 η =
+/-- At zero frequency, an integrable switched susceptibility has only exponential damping. -/
+theorem adiabaticFrequencyDomainSusceptibility_zero_frequency (η : ℝ)
+    (hInt : MeasureTheory.Integrable (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B 0 η)) :
+    adiabaticFrequencyDomainSusceptibility U hbar expectation A B 0 η hInt =
       ∫ τ : ℝ,
         Complex.exp (-(η : ℂ) * (τ : ℂ)) *
           retardedSusceptibility U hbar expectation A B τ 0 := by
+  have hdamped : MeasureTheory.Integrable (fun τ : ℝ =>
+      Complex.exp (-(η : ℂ) * (τ : ℂ)) * retardedSusceptibility U hbar expectation A B τ 0) := by
+    simpa only [adiabaticFrequencySusceptibilityIntegrand_zero_frequency] using
+      (show MeasureTheory.Integrable (fun τ =>
+        adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B 0 η τ) from hInt)
   simp only [adiabaticFrequencyDomainSusceptibility,
     adiabaticFrequencySusceptibilityIntegrand_zero_frequency]
 

@@ -46,7 +46,8 @@ private theorem sqrt_mass_restrict_le {R : Type*} [MeasurableSpace R] {μ : Meas
     (hF.integrable_norm_pow (p := 2) (by decide))
 
 /-- Vanishing integrals on measurable windows extend to the full space if the tails
-are bounded by arbitrarily small multiples of a product with bounded L² masses. -/
+are bounded by arbitrarily small multiples of a product with bounded L² masses.
+One such window already gives eventual integrability on the full space. -/
 theorem tendsto_integral_of_window_tail_le_mul_norm
     {R T E V : Type*} [MeasurableSpace R] [NormedAddCommGroup E]
     [NormedAddCommGroup V] [NormedSpace ℝ V] [_complete : CompleteSpace V]
@@ -60,15 +61,24 @@ theorem tendsto_integral_of_window_tail_le_mul_norm
       Filter.Tendsto (fun u => ∫ r in D n, K u r ∂μ) L (𝓝 0))
     (htail : ∀ δ > 0, ∃ n, ∀ᶠ u in L, ∀ᵐ r ∂(μ.restrict (D n)ᶜ),
       ‖K u r‖ ≤ δ * (‖G u r‖ * ‖A u r‖)) :
-    Filter.Tendsto (fun u => ∫ r, K u r ∂μ) L (𝓝 0) := by
+    (∀ᶠ u in L, Integrable (K u) μ) ∧
+      Filter.Tendsto (fun u => ∫ r, K u r ∂μ) L (𝓝 0) := by
+  have hfull : ∀ᶠ u in L, Integrable (K u) μ := by
+    obtain ⟨n, hn⟩ := htail 1 one_pos
+    filter_upwards [hG, (hlocal n).1, hn] with u hu hi hj
+    obtain ⟨hm, hR, hS, _⟩ := hu
+    have hc := (integrable_and_integral_norm_le_mul_sqrt_mass
+      zero_le_one hm.restrict (hR.restrict _) (hS.restrict _) hj).1
+    simpa only [Set.union_compl_self, integrableOn_univ] using hi.union hc
+  refine ⟨hfull, ?_⟩
   apply Metric.tendsto_nhds.mpr
   intro ε hε
   let δ := (ε / 2) / (B + 1)
   have hδ : 0 < δ := by dsimp [δ]; positivity
   obtain ⟨n, hn⟩ := htail δ hδ
   obtain ⟨hI, hlim⟩ := hlocal n
-  filter_upwards [hG, hI, Metric.tendsto_nhds.mp hlim (ε / 2) (half_pos hε), hn]
-    with u hu hi hsmall hj
+  filter_upwards [hG, hI, hfull, Metric.tendsto_nhds.mp hlim (ε / 2) (half_pos hε), hn]
+    with u hu hi hi' hsmall hj
   obtain ⟨hm, hR, hS, hmass⟩ := hu
   let μ' := μ.restrict (D n)ᶜ
   have hR' : MemLp (G u) 2 μ' := hR.restrict _
@@ -80,8 +90,6 @@ theorem tendsto_integral_of_window_tail_le_mul_norm
       (mul_le_mul_of_nonneg_left
         ((mul_le_mul (sqrt_mass_restrict_le hR _) (sqrt_mass_restrict_le hS _)
           (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)).trans hmass) hδ.le))
-  have hi' : Integrable (K u) μ := by
-    simpa only [Set.union_compl_self, integrableOn_univ] using hi.union hc
   rw [dist_zero_right, ← integral_add_compl (hD n) hi']
   apply (norm_add_le _ _).trans_lt
   rw [dist_zero_right] at hsmall

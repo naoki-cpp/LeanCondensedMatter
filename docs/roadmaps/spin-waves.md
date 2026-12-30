@@ -112,7 +112,9 @@ not a directed-neighbor sum.
 **Exact spin algebra.** The [Holstein–Primakoff operators](../../LeanCondensedMatter/Models/HolsteinPrimakoff.lean)
 `spinPlus`, `spinMinus` and `spinZ` preserve each site's cap \(n_i\le 2s\).
 The ordered ladder operators and `Finsupp.diagonalOperator` square roots give
-the basis actions, including endpoint annihilation. `comm_spinPlus_spinMinus` proves
+the basis actions, including endpoint annihilation. On the ambient Fock space the
+deviation weight is \(\sqrt{\max(2s-n_i,0)}\). It agrees with the spin weight
+up to the cap and vanishes above it. `comm_spinPlus_spinMinus` proves
 \([S^+,S^-]=2\hbar S^z\) on the local `physicalSubspace`;
 \([S^z,S^\pm]=\pm\hbar S^\pm\) holds on the entire algebraic space.
 

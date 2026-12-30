@@ -98,9 +98,8 @@ theorem commutatorSusceptibility_oneParticleFock
   rw [← map_sub, LinearIsometry.inner_map_map]
 
 /-- The full-Fock susceptibility of any normalized one-particle state
-equals the original one-particle susceptibility. This is a pointwise
-kernel identity and hence a transform identity, without an eigenbasis,
-stationarity, or a positive-rate assumption on the totalized integral. -/
+equals the original one-particle susceptibility at a positive switching rate.
+The pointwise kernel identity requires neither stationarity nor an eigenbasis. -/
 theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock
     (one : BoundedFreeSystem (EuclideanSpace ℂ Site))
     (many : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
@@ -108,13 +107,15 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock
     (hhbar : many.hbar = one.hbar)
     (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1))
     (A B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site)
-    (ω η : ℝ) :
+    (ω η : ℝ) (hη : 0 < η) :
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
       (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site))
         (oneParticleFockState (Site := Site) ψ)).expectation
-      (finiteSecondQuantization A) (finiteSecondQuantization B) ω η =
+      (finiteSecondQuantization A) (finiteSecondQuantization B) ω η
+      (adiabaticIntegrable_of_bounded_pos many _ _ _ _ _ hη).integrable =
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup one) one.hbar
-        (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).expectation A B ω η := by
+        (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).expectation A B ω η
+        (adiabaticIntegrable_of_bounded_pos one _ _ _ _ _ hη).integrable := by
   simp only [adiabaticFrequencyDomainSusceptibility, adiabaticFrequencySusceptibilityIntegrand,
     retardedSusceptibility, commutatorSusceptibility_oneParticleFock one many hH hhbar ψ A B]
 
@@ -139,13 +140,14 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannT
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
       (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site))
         (oneParticleFockState (Site := Site) ψ)).expectation
-      (finiteSecondQuantization A) (finiteSecondQuantization B) ω η =
+      (finiteSecondQuantization A) (finiteSecondQuantization B) ω η
+      (adiabaticIntegrable_of_bounded_pos many _ _ _ _ _ hη).integrable =
       finiteLehmannTableResponse one.hbar ω η (finiteLehmannTableOfEigenbasis one data A B) := by
   intro ψ
   have hρ : eigenbasisDensityOperator one data = QuantumTheory.pure ψ := by
     apply QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self
     simp only [ψ, eigenbasisDensityOperator_apply_basis, hoccupied, Complex.ofReal_one, one_smul]
-  rw [adiabaticFrequencyDomainSusceptibility_oneParticleFock one many hH hhbar,
+  rw [adiabaticFrequencyDomainSusceptibility_oneParticleFock one many hH hhbar ψ A B ω η hη,
     ← hρ,
     finiteLehmannTableResponse_ofEigenbasis]
   exact adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries

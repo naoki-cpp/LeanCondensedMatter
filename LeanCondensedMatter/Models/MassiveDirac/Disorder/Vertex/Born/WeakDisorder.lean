@@ -5,6 +5,7 @@ import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.Rung
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate
 import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
+import Mathlib.Topology.Order.AtTopBotIxx
 import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -41,16 +42,19 @@ open scoped Interval
 normalized Born RA current rung has a finite one-sided weak-disorder limit.
 
 The cutoff condition `probeEnergy² - m² < v² pMax²` is exactly what forces the two arctangent
-endpoints to lie on opposite sides of the resonance as the disorder broadening vanishes. -/
+endpoints to lie on opposite sides of the resonance as the disorder broadening vanishes.
+The filter `atBot` on positive strengths approaches zero from the right. -/
 theorem tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_disorder_zero
     (v m probeEnergy hbar pMax : ℝ) [NeZero v] [NeZero hbar]
     (hv : v ≠ 0) (hhbar : 0 < hbar) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
-      (fun disorderStrength : ℝ =>
+      (fun disorderStrength : Set.Ioi (0 : ℝ) =>
         finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient 0
-          v m probeEnergy disorderStrength hbar pMax)
-      (nhdsWithin 0 (Set.Ioi 0))
+          v m probeEnergy disorderStrength hbar pMax
+          (continuumBornRADenominatorWidth_ne_zero
+            (ne_of_gt disorderStrength.property) (sq_add_sq_ne_zero_of_metallic hmetal)))
+      atBot
       (nhds
         (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
           m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal))) := by
@@ -60,40 +64,31 @@ theorem tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoeffi
     nlinarith [abs_nonneg m]
   have hsum : 0 < probeEnergy ^ 2 + m ^ 2 := by positivity
   have hsumNe : probeEnergy ^ 2 + m ^ 2 ≠ 0 := ne_of_gt hsum
-  have hid : Tendsto (fun d : ℝ => d) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := nhdsWithin_le_nhds
-  have hgamma : Tendsto (fun d => continuumBornDampingScale v d hbar)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+  have hid : Tendsto (fun d : Set.Ioi (0 : ℝ) => (d : ℝ)) atBot (nhds 0) :=
+    (tendsto_comp_coe_Ioi_atBot (a := (0 : ℝ)) (f := id)).mpr nhdsWithin_le_nhds
+  have hgamma : Tendsto (fun d : Set.Ioi (0 : ℝ) => continuumBornDampingScale v d hbar)
+      atBot (nhds 0) := by
     simpa [continuumBornDampingScale] using
       hid.div_const
         (4 * hbar ^ 2 * v ^ 2)
-  have hwidth : Tendsto (fun d => continuumBornRADenominatorWidth v m probeEnergy d hbar)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhdsWithin 0 (Set.Ioi 0)) := by
+  have hwidth : Tendsto (fun d : Set.Ioi (0 : ℝ) => continuumBornRADenominatorWidth v m probeEnergy d hbar)
+      atBot (nhdsWithin 0 (Set.Ioi 0)) := by
     refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
     · simpa [continuumBornRADenominatorWidth] using
         (hgamma.const_mul 2).mul_const (probeEnergy ^ 2 + m ^ 2)
-    · filter_upwards [self_mem_nhdsWithin] with d hd
-      change 0 < d at hd
+    · filter_upwards with d
+      have hd : 0 < (d : ℝ) := d.property
       change 0 < continuumBornRADenominatorWidth v m probeEnergy d hbar
       unfold continuumBornRADenominatorWidth continuumBornDampingScale
       positivity
-  have hcenter (p : ℝ) : Tendsto (fun d => continuumBornRADenominatorCenter v m p probeEnergy d hbar)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds (probeEnergy ^ 2 - m ^ 2 - v ^ 2 * p ^ 2)) := by
+  have hcenter (p : ℝ) : Tendsto (fun d : Set.Ioi (0 : ℝ) => continuumBornRADenominatorCenter v m p probeEnergy d hbar)
+      atBot (nhds (probeEnergy ^ 2 - m ^ 2 - v ^ 2 * p ^ 2)) := by
     simpa [continuumBornRADenominatorCenter] using
       (((hgamma.pow 2).const_sub 1).mul_const (probeEnergy ^ 2 - m ^ 2)).sub_const (v ^ 2 * p ^ 2)
   have hcenter0 := hcenter 0
   simp only [zero_pow (by decide : 2 ≠ 0), mul_zero, sub_zero] at hcenter0
-  have hphaseDiff : Tendsto
-      (fun disorderStrength : ℝ =>
-        continuumBornRetardedAdvancedCurrentRungArctanPhase
-            v m 0 probeEnergy disorderStrength hbar -
-          continuumBornRetardedAdvancedCurrentRungArctanPhase
-            v m pMax probeEnergy disorderStrength hbar)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds Real.pi) := by
-    refine (Real.tendsto_arctan_div_sub_arctan_div_nhdsGT_zero
-      hcenter0 hdelta (hcenter pMax) (sub_neg.mpr hcutoff) hwidth).congr' ?_
-    filter_upwards [hwidth.eventually self_mem_nhdsWithin] with d hd
-    have hw : 0 < continuumBornRADenominatorWidth v m probeEnergy d hbar := hd
-    simp only [continuumBornRetardedAdvancedCurrentRungArctanPhase, ite_eq_right hw.ne']
+  have hphaseDiff := Real.tendsto_arctan_div_sub_arctan_div_nhdsGT_zero
+    hcenter0 hdelta (hcenter pMax) (sub_neg.mpr hcutoff) hwidth
   have hpref := (((hgamma.pow 2).const_add 1).mul_const (probeEnergy ^ 2 - m ^ 2)).div_const
     (2 * Real.pi * (probeEnergy ^ 2 + m ^ 2))
   simp only [zero_pow (by decide : 2 ≠ 0), add_zero, one_mul] at hpref
@@ -107,11 +102,11 @@ theorem tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoeffi
     field_simp [Real.pi_ne_zero, hsumNe]
   rw [htarget] at hclosed
   apply Tendsto.congr' ?_ hclosed
-  filter_upwards [self_mem_nhdsWithin] with disorderStrength hdisorder
+  filter_upwards with disorderStrength
   exact
     (finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_eq_arctan_normalized
       v m probeEnergy disorderStrength hbar pMax hv (ne_of_gt hhbar)
-      (ne_of_gt hdisorder) hsumNe).symm
+      (ne_of_gt disorderStrength.property) hsumNe).symm
 
 /-- The scalar ladder denominator generated by the weak-disorder current-rung coefficient has the
 same massive-Dirac angular factor that appears in the microscopic transport lifetime. -/
@@ -144,6 +139,16 @@ theorem continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq
   have hsum : probeEnergy ^ 2 + m ^ 2 ≠ 0 := by positivity
   field_simp [hsum]
 
+/-- The scalar ladder shift is nonzero wherever the weak-disorder coefficient is defined. -/
+theorem one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_ne_zero
+    (m probeEnergy : ℝ) (hsum : probeEnergy ^ 2 + m ^ 2 ≠ 0) :
+    1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m probeEnergy hsum ≠ 0 := by
+  rw [one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m probeEnergy hsum]
+  refine div_ne_zero ?_ (mul_ne_zero two_ne_zero hsum)
+  intro hz
+  apply hsum
+  nlinarith [sq_nonneg m, sq_nonneg probeEnergy]
+
 /-- Solving the scalar ladder equation gives the transport-over-single-particle lifetime factor. -/
 theorem inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
     (m probeEnergy : ℝ)
@@ -156,6 +161,7 @@ theorem inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCo
     intro hzero
     apply hden
     nlinarith [sq_nonneg probeEnergy, sq_nonneg m]
+  have _hshift := one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_ne_zero m probeEnergy hsum
   rw [one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
     m probeEnergy hsum]
   field_simp [hden, hsum]
@@ -174,6 +180,8 @@ theorem continuumBornUpperBandTransportLifetime_eq_weakDisorderCurrentRungFactor
         lifetimeOfDamping hbar (continuumBornUpperBandDampingEnergy
           v m fermiEnergy disorderStrength hbar hfermiEnergy) hhbar
             (continuumBornUpperBandDampingEnergy_ne_zero_of_transportRate_ne_zero hrate) := by
+  have _hshift := one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_ne_zero
+    m fermiEnergy (by positivity)
   rw [continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLifetime
     v m fermiEnergy disorderStrength hbar hv hhbar hfermiEnergy hrate]
   have hden : fermiEnergy ^ 2 + 3 * m ^ 2 ≠ 0 :=

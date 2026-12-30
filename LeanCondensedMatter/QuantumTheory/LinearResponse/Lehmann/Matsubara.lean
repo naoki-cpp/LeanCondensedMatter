@@ -61,6 +61,15 @@ def FiniteLehmannTable.zeroModeCovariance (table : FiniteLehmannTable ι) : ℂ 
     (∑ m, (table.probability m : ℂ) * table.matrixA m m) *
       (∑ n, (table.probability n : ℂ) * table.matrixB n n)
 
+private theorem intervalIntegrable_finiteLehmannTableConnectedEuclidean
+    (table : FiniteLehmannTable ι) (β ν : ℝ) :
+    IntervalIntegrable (fun τ : ℝ =>
+      Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) * finiteLehmannTableConnectedEuclidean table τ)
+      MeasureTheory.volume 0 β := by
+  apply Continuous.intervalIntegrable
+  unfold finiteLehmannTableConnectedEuclidean
+  fun_prop
+
 /-- Finite connected Matsubara decomposition for every periodic bosonic mode.
 Only transitions with nonzero vertex product need detailed balance.
 The scalar Lehmann response alone omits the static covariance at zero frequency.
@@ -98,6 +107,10 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response_add_zeroMode
     push_cast
     rw [add_mul, Complex.exp_add]
     ring
+  have hi := intervalIntegrable_finiteLehmannTableConnectedEuclidean table β ν
+  have hsplit := ((continuous_finsetSum Finset.univ fun mn _ => hf mn).sub (hc.mul_const c)).intervalIntegrable 0 β
+    (μ := MeasureTheory.volume)
+  have hphaseInt := hc.intervalIntegrable 0 β (μ := MeasureTheory.volume)
   simp_rw [hsum]
   rw [intervalIntegral.integral_sub
     ((continuous_finsetSum _ fun mn _ => hf mn).intervalIntegrable _ _)
@@ -191,6 +204,22 @@ theorem connectedCorrelation_imaginaryTime_eq_finiteLehmannTable
     (data.hamiltonian_apply_basis mn.2) (data.hamiltonian_apply_basis mn.1)]
   ring
 
+omit [Fintype ι] in
+private theorem intervalIntegrable_gibbs_connectedCorrelation_imaginaryTime
+    [Finite ι] [Nonempty ι] (system : BoundedFreeSystem H)
+    (data : EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) (β ν : ℝ)
+    (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
+    IntervalIntegrable (fun τ : ℝ => Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
+      connectedCorrelation
+        (fun X => (eigenbasisGibbsDensityOperator data.basis data.energy β
+          (eigenbasisGibbsSummable_of_finite data.energy β)).expectation X)
+        (imaginaryTimeEvolution system.hamiltonian τ A) B)
+      MeasureTheory.volume 0 β := by
+  let _ := Fintype.ofFinite ι
+  rw [← eigenbasisDensityOperator_eq_eigenbasisGibbsDensityOperator system data β hp]
+  simp_rw [connectedCorrelation_imaginaryTime_eq_finiteLehmannTable system data A B]
+  exact intervalIntegrable_finiteLehmannTableConnectedEuclidean _ _ _
+
 /-- In the Gibbs state the connected operator correlation splits into the regular
 Lehmann response and a static covariance on the full integer grid. At zero index
 the covariance includes all equal-energy pairs, not just identical basis vectors
@@ -211,9 +240,12 @@ theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMo
         (if n = 0 then (β : ℂ) else 0) *
           (finiteLehmannTableOfEigenbasis system data A B).zeroModeCovariance := by
   dsimp only
+  let ν := 2 * Real.pi * (n : ℝ) / β
+  have hi := intervalIntegrable_gibbs_connectedCorrelation_imaginaryTime system data A B β ν hp
+  have htable := intervalIntegrable_finiteLehmannTableConnectedEuclidean
+    (finiteLehmannTableOfEigenbasis system data A B) β ν
   rw [← eigenbasisDensityOperator_eq_eigenbasisGibbsDensityOperator system data β hp]
   simp_rw [connectedCorrelation_imaginaryTime_eq_finiteLehmannTable system data A B]
-  let ν := 2 * Real.pi * (n : ℝ) / β
   rw [integral_finiteLehmannTableConnectedEuclidean_eq_response_add_zeroMode
     (finiteLehmannTableOfEigenbasis system data A B) β ν
     (exp_bosonicMatsubaraEnergy_mul_beta β hβ n) (fun i j _ => by
@@ -240,11 +272,14 @@ theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility
           (eigenbasisGibbsSummable_of_finite data.energy β)).expectation X)
         (imaginaryTimeEvolution system.hamiltonian τ A) B) =
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
-        ((eigenbasisDensityOperator system data).expectation) A B 0 (ν / system.hbar) := by
+        ((eigenbasisDensityOperator system data).expectation) A B 0 (ν / system.hbar)
+        (adiabaticIntegrable_of_bounded_pos system _ _ _ 0 (ν / system.hbar)
+          (div_pos (by unfold ν; positivity) system.hbar_pos)).integrable := by
   let _ := Fintype.ofFinite ι
   dsimp only
   let ν := 2 * Real.pi * (n : ℝ) / β
   have hν : 0 < ν := by unfold ν; positivity
+  have hi := intervalIntegrable_gibbs_connectedCorrelation_imaginaryTime system data A B β ν hp
   rw [integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode
     system data A B β hβ.ne' n hp, ite_eq_right hn.ne', zero_mul, add_zero]
   have hresponse := finiteLehmannTableResponse_eq_complexEnergyResponse

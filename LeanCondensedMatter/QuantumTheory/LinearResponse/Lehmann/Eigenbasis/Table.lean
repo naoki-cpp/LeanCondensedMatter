@@ -100,7 +100,9 @@ theorem ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResp
       channel.finiteComplexEnergyResponse system data
         ((system.hbar : ℂ) * (ω : ℂ) + Complex.I * ((system.hbar : ℂ) * (η : ℂ))) := by
   rw [ResponseChannel.infiniteTimeAdiabaticResponse,
-    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility,
+    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility _ _ _ _ _ _ _
+      (adiabaticIntegrable_of_bounded_pos system (eigenbasisDensityOperator system data).expectation
+        channel.measured channel.source ω η hη).integrable,
     adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
       system data channel.measured channel.source ω η hη,
     ← finiteLehmannTableResponse_ofEigenbasis, finiteLehmannTableResponse_eq_complexEnergyResponse
