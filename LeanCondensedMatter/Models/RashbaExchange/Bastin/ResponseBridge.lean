@@ -1,9 +1,10 @@
 import LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands
-import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.QuantumTheory.TwoBand
-import LeanCondensedMatter.Transport.Streda.OperatorKernel
 import LeanCondensedMatter.Models.RashbaExchange.Operator
 import LeanCondensedMatter.Models.RashbaExchange.Response
+import LeanCondensedMatter.Transport.Streda.PermutationDecomposition
+import LeanCondensedMatter.Transport.Streda.TraceKernel
+import LeanCondensedMatter.Transport.Streda.TraceRepresentation
 
 set_option linter.style.header false
 
@@ -25,7 +26,6 @@ namespace QuantumTheory.Models.RashbaExchange
 noncomputable section
 
 open QuantumTheory.Transport QuantumTheory.TwoBand
-open ContinuousLinearMap
 
 /-- The physical clean ordered Bastin energy integral equals the weighted
 band-pair integral on any finite energy window. No limit interchange occurs. -/
@@ -39,12 +39,8 @@ theorem cleanBastinPointResponse_eq_integral_band_sum
           (∑ source : TwoBand, ∑ target : TwoBand,
             bastinBandPairContribution params μ ν source target
               px py probeEnergy params.broadening) := by
-  unfold cleanBastinPointResponse regularizedTracedBastinEnergyIntegral
-  apply intervalIntegral.integral_congr
-  intro probeEnergy _
-  dsimp only
-  rw [regularizedBastinTraceIntegrand_eq_band_sum
-    params μ ν px py probeEnergy params.broadening hE]
+  simp only [cleanBastinPointResponse, regularizedTracedBastinEnergyIntegral,
+    fun E => regularizedBastinTraceIntegrand_eq_band_sum params μ ν px py E params.broadening hE]
 
 /-- The weighted finite-window Bastin energy response retains diagonal and
 interband contributions separately, for any ordered current directions. -/
@@ -57,12 +53,8 @@ theorem cleanBastinPointResponse_eq_integral_diagonal_add_interband
         occupation probeEnergy *
           (diagonalBastinTraceContribution params μ ν px py probeEnergy params.broadening +
            interbandBastinTraceContribution params μ ν px py probeEnergy params.broadening) := by
-  unfold cleanBastinPointResponse regularizedTracedBastinEnergyIntegral
-  apply intervalIntegral.integral_congr
-  intro probeEnergy _
-  exact congrArg (occupation probeEnergy * ·)
-    (regularizedBastinTraceIntegrand_eq_diagonal_add_interband
-      params μ ν px py probeEnergy params.broadening hE)
+  simp only [cleanBastinPointResponse, regularizedTracedBastinEnergyIntegral,
+    fun E => regularizedBastinTraceIntegrand_eq_diagonal_add_interband params μ ν px py E params.broadening hE]
 
 /-- The antisymmetric clean Bastin response is exactly the difference of
 the two direction-ordered finite-window band-pair integrals. -/
@@ -104,30 +96,17 @@ theorem antisymmetricCleanBastinPointResponse_eq_integral_interband_sub
         occupation energy *
           (interbandBastinTraceContribution params μ ν px py energy params.broadening -
            interbandBastinTraceContribution params ν μ px py energy params.broadening)) := by
-  let H := hamiltonianOperator params px py
-  let J (i : Fin 2) := currentBoundedOperator params i px py
-  let B (i j : Fin 2) (energy : ℝ) : ℂ :=
-    regularizedBastinTraceIntegrand H (J i) (J j) energy params.broadening
-  have hB (i j : Fin 2) : Continuous (B i j) :=
-    (finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2))).continuous.comp
-      (continuous_regularizedBastinOperatorIntegrand_energy H
-        (hamiltonianOperator_isSelfAdjoint params px py) (J i) (J j) params.broadening hη)
-  have hi (i j : Fin 2) : IntervalIntegrable (fun energy => occupation energy * B i j energy)
-      MeasureTheory.volume lowerEnergy upperEnergy :=
-    hocc.mul_continuousOn (hB i j).continuousOn
-  change (1 / 2 : ℂ) *
-    ((∫ energy in lowerEnergy..upperEnergy, occupation energy * B μ ν energy) -
-     (∫ energy in lowerEnergy..upperEnergy, occupation energy * B ν μ energy)) = _
-  apply congrArg ((1 / 2 : ℂ) * ·)
-  rw [← intervalIntegral.integral_sub (hi μ ν) (hi ν μ)]
+  unfold antisymmetricCleanBastinPointResponse cleanBastinPointResponse
+  conv_lhs => rw [one_div, ← div_eq_inv_mul]
+  rw [regularizedTracedBastinEnergyIntegral_antisymm _ _ _ _ _ _ _
+    (hamiltonianOperator_isSelfAdjoint params px py) hη hocc, ← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro energy _
-  dsimp only [B, H, J]
-  rw [← mul_sub, regularizedBastinTraceIntegrand_eq_band_sum
-    params μ ν px py energy params.broadening hE,
-    regularizedBastinTraceIntegrand_eq_band_sum
-      params ν μ px py energy params.broadening hE,
-    antisymmetricBastinBandPairSum_eq_interband]
+  dsimp only
+  rw [← regularizedBastinTraceIntegrand_antisymm,
+    regularizedBastinTraceIntegrand_eq_band_sum params μ ν px py energy params.broadening hE,
+    regularizedBastinTraceIntegrand_eq_band_sum params ν μ px py energy params.broadening hE,
+    antisymmetricBastinBandPairSum_eq_interband, div_eq_inv_mul, one_div, mul_left_comm]
 
 end
 

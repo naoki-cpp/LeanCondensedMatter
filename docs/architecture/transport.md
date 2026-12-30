@@ -495,7 +495,11 @@ exact residual `n_imp v_imp² G² T`. This specializes [Onoda et al., Eqs. (12)�
 to a supplied loop, without solving the coupled Dyson equation (5).
 
 For real strength, `star_scalarImpurityTMatrix` transports the inverse and amplitude
-to the adjoint loop. The optical theorem uses the same identity.
+to the adjoint loop. The optical theorem `scalarImpurityTMatrix_sub_star`
+gives \(T-T^\dagger=T(G-G^\dagger)T^\dagger\). In each scalar channel
+of the [Rashba-exchange calculation](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Metallic.lean)
+this gives \(\operatorname{Im}t=|t|^2\operatorname{Im}g\) without dividing
+by the impurity strength.
 
 `Models.RashbaExchange.TMatrix` owns the dressed disk integral and axial equations
 for the quadratic Hamiltonian. For the fixed-\(p_z\) model of Onoda et al.,
@@ -558,7 +562,10 @@ same-side terms. See [Onoda et al., Eqs. (18)–(28)](https://arxiv.org/pdf/0712
 For a supplied axial solution, `Keldysh.Skew` computes the two circular
 weights from the diagonal T matrices. `Keldysh.Circular` uses Mathlib's
 periodic interval integral and the spin rotation diag(1,i) to reduce the
-source and RA pair on the disk. `Keldysh.Vertex` checks the solution by
+source and RA pair on the disk. The retarded and advanced shifts are
+adjoints, so they are singular together. The explicit zero extension there
+preserves the adjoint identity without a self-consistency hypothesis.
+`Keldysh.Vertex` checks the solution by
 substitution in the operator equation. Exchanging the two amplitudes leaves
 the RA pair fixed. Its odd part is half the difference of the two results.
 The two channel denominators suffice even if a conserved mode obstructs
