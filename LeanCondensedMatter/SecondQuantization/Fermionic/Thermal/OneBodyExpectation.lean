@@ -55,7 +55,8 @@ theorem oneBodyDensityMatrix_finiteGrandCanonicalGibbsDensityOperator
   by_cases hij : i = j
   · subst j
     simp [Common.freeThermalPairValue]
-  · simp only [Common.freeThermalPairValue, Matrix.diagonal_apply, if_neg hij, if_neg (Ne.symm hij)]
+  · simp only [Common.freeThermalPairValue, Matrix.diagonal_apply,
+      ite_eq_right hij, ite_eq_right (Ne.symm hij)]
 
 /-- The bare two-point mean selects the diagonal of a one-body kernel. -/
 theorem finiteGibbsExpectation_occupationDgamma
