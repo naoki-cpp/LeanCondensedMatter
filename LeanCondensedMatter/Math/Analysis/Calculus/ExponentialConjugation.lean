@@ -53,6 +53,11 @@ theorem exp_commutator_apply (𝕜 : Type*) [RCLike 𝕜] [NormedAlgebra 𝕜 A]
   have h (s : ℝ) : HasDerivAt (fun r : ℝ => exp (r • D) b)
       (a * exp (s • D) b - exp (s • D) b * a) s := by
     change HasDerivAt (fun r : ℝ => exp (r • D) b) ((D * exp (s • D)) b) s
+    let : NormedAlgebra ℝ (A →L[𝕜] A) :=
+      { (inferInstance : NormedSpace ℝ (A →L[𝕜] A)),
+        Algebra.ofModule (fun _ _ _ => rfl) (fun r f g => by
+          ext x
+          exact (f.restrictScalars ℝ).map_smul r (g x)) with }
     exact ev.hasFDerivAt.comp_hasDerivAt s (hasDerivAt_exp_smul_const' D s)
   simpa only [zero_smul, exp_zero, one_apply_eq_self] using
     eq_exp_conjugate_of_hasDerivAt a (fun r => exp (r • D) b) h t
@@ -65,10 +70,10 @@ theorem IsSelfAdjoint.im_eq_zero_of_mem_spectrum_commutator
   let +nondep : NormedAlgebra ℚ C := .restrictScalars ℚ ℂ C
   let D := ContinuousLinearMap.commutator ℂ C a
   have hle (w : ℂ) (hw : w ≠ 0) (hs : star w = -w) : (w * z).re ≤ 0 := by
-    have hm : exp (w * z) ∈ spectrum ℂ (exp (w • D)) := by
+    have hm : NormedSpace.exp (w * z) ∈ spectrum ℂ (NormedSpace.exp (w • D)) := by
       simpa only [Units.smul_def, Units.val_mk0, smul_eq_mul] using!
         spectrum.exp_mem_exp (Units.mk0 w hw • D) (spectrum.smul_mem_smul_iff.mpr hz)
-    have hb : ‖exp (w • D)‖ ≤ 1 := by
+    have hb : ‖NormedSpace.exp (w • D)‖ ≤ 1 := by
       refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => ?_
       have hu := ha.smul_mem_skewAdjoint hs
       have he := exp_commutator_apply ℂ (w • a) x 1
@@ -77,7 +82,7 @@ theorem IsSelfAdjoint.im_eq_zero_of_mem_spectrum_commutator
         (exp_mem_unitary_of_mem_skewAdjoint ((skewAdjoint C).neg_mem hu)),
         CStarRing.norm_mem_unitary_mul _ (exp_mem_unitary_of_mem_skewAdjoint hu)]
     have h := (spectrum.norm_le_norm_mul_of_mem hm).trans
-      (mul_le_one₀ hb (norm_nonneg _) ContinuousLinearMap.norm_id_le)
+      ((mul_le_of_le_one_left (norm_nonneg _) hb).trans ContinuousLinearMap.norm_id_le)
     simpa only [← Complex.exp_eq_exp_ℂ, Complex.norm_exp, Real.exp_le_one_iff] using h
   have h₁ := hle Complex.I Complex.I_ne_zero (by simp)
   have h₂ := hle (-Complex.I) (neg_ne_zero.mpr Complex.I_ne_zero) (by simp)
