@@ -17,7 +17,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The indefinite Bochner integral of an interval-integrable function is absolutely
 continuous. A pointwise bound on the integrand is not required. -/
-theorem IntervalIntegrable.absolutelyContinuousOnInterval_primitive [CompleteSpace E] {f : ℝ → E}
+theorem IntervalIntegrable.absolutelyContinuousOnInterval_primitive [_complete : CompleteSpace E] {f : ℝ → E}
     {a b c : ℝ} (hf : IntervalIntegrable f volume a b) (hc : c ∈ Set.uIcc a b) :
     AbsolutelyContinuousOnInterval (fun x => ∫ t in c..x, f t) a b := by
   have hnorm := hf.norm.absolutelyContinuousOnInterval_intervalIntegral hc

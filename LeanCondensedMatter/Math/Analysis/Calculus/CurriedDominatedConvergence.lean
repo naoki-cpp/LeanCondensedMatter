@@ -73,7 +73,7 @@ under an ordered pair of limits. This does not turn the two limits into a joint 
 theorem tendsto_integral_curry_of_norm_le_const
     {ι κ X E : Type*} [MeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
-    [SecondCountableTopology E] [CompleteSpace E]
+    [SecondCountableTopology E] [_complete : CompleteSpace E]
     (l : Filter ι) (k : Filter κ) [l.IsCountablyGenerated] [k.IsCountablyGenerated]
     [NeBot l] [NeBot k]
     (F : ι × κ → X → E) (f : X → E) (hf : Measurable f)

@@ -67,7 +67,7 @@ theorem finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics
 
 
 /-- Multiplication by the radial Jacobian and the Fourier phase preserves continuity. -/
-theorem continuous_polarFourierIntegrand (hbar : ℝ) [NeZero hbar]
+theorem continuous_polarFourierIntegrand (hbar : ℝ) [_hbar : NeZero hbar]
     (r : Fin 2 → ℝ) (f : ℝ → ℝ → ℂ) (hf : Continuous (Function.uncurry f)) :
     Continuous (Function.uncurry fun (p θ : ℝ) => (p : ℂ) * Complex.exp (Complex.I *
       ((dotProduct (polarPoint2D p θ) r / hbar : ℝ) : ℂ)) * f p θ) := by
