@@ -398,7 +398,8 @@ theorem intervalIntegrable_firstHarmonic (hbar pMax radius : ℝ) [NeZero hbar]
     IntervalIntegrable (fun p : ℝ => (p : ℂ) *
       (polarFourierAngularKernel 1 (p * radius / hbar) * f p)) volume 0 pMax := by
   have hk : Continuous (fun p : ℝ => polarFourierAngularKernel 1 (p * radius / hbar)) :=
-    (continuous_polarFourierAngularKernel 1).comp (by fun_prop)
+    (continuous_polarFourierAngularKernel 1).comp
+      ((continuous_id.mul continuous_const).div continuous_const fun _ => NeZero.ne hbar)
   exact (hf.continuousOn_mul hk.continuousOn).continuousOn_mul Complex.continuous_ofReal.continuousOn
 
 /-- The second radial moment of the difference of the zeroth and second
@@ -409,7 +410,8 @@ theorem intervalIntegrable_zerothSubSecondHarmonic (hbar pMax radius : ℝ) [NeZ
       ((polarFourierAngularKernel 0 (p * radius / hbar) -
         polarFourierAngularKernel 2 (p * radius / hbar)) * f p)) volume 0 pMax := by
   have hk (n : ℕ) : Continuous (fun p : ℝ => polarFourierAngularKernel n (p * radius / hbar)) :=
-    (continuous_polarFourierAngularKernel n).comp (by fun_prop)
+    (continuous_polarFourierAngularKernel n).comp
+      ((continuous_id.mul continuous_const).div continuous_const fun _ => NeZero.ne hbar)
   exact (hf.continuousOn_mul ((hk 0).fun_sub (hk 2)).continuousOn).continuousOn_mul
     (Complex.continuous_ofReal.pow 2).continuousOn
 

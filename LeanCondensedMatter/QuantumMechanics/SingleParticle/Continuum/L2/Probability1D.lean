@@ -57,6 +57,30 @@ theorem totalProbability1D_schwartz_eq_toLp_norm_sq (ψ : SchwartzMap ℝ ℂ) :
   exact integral_congr_ae ((SchwartzMap.coeFn_toLp ψ 2 (volume : Measure ℝ)).mono
     fun _ h => congrArg probabilityDensityValue h.symm)
 
+/-- Multiplication by an essentially bounded test preserves the integrability
+of the pointwise inner product of two square-integrable functions. -/
+theorem integrable_inner_realTest_mul (test : ℝ → ℝ)
+    (htest : MemLp (fun x => (test x : ℂ)) ∞ (volume : Measure ℝ))
+    (ψ φ : ContinuumL2Wavefunction1D) :
+    Integrable (fun x => inner ℂ (ψ x) (realLInfMultiplier1D test htest x * φ x)) := by
+  let f := realLInfMultiplier1D test htest
+  have hm : (l2MultiplicationOperator1D f φ : ℝ → ℂ) =ᵐ[volume]
+      fun x => f x * φ x := Lp.coeFn_lpSMul (r := (2 : ℝ≥0∞)) f φ
+  exact (MeasureTheory.L2.integrable_inner (𝕜 := ℂ) ψ
+    (l2MultiplicationOperator1D f φ)).congr (hm.mono fun x hx => congrArg (inner ℂ (ψ x)) hx)
+
+/-- A bounded test gives an integrable smeared density for every wavefunction in `L²`. -/
+theorem integrable_test_mul_probabilityDensityValue (test : ℝ → ℝ)
+    (htest : MemLp (fun x => (test x : ℂ)) ∞ (volume : Measure ℝ))
+    (ψ : ContinuumL2Wavefunction1D) :
+    Integrable (fun x => test x * probabilityDensityValue (ψ x)) := by
+  apply (integrable_inner_realTest_mul test htest ψ ψ).re.congr
+  filter_upwards [htest.coeFn_toLp] with x hx
+  change (inner ℂ (ψ x) (realLInfMultiplier1D test htest x * ψ x)).re = _
+  unfold realLInfMultiplier1D
+  rw [hx, inner_real_mul_self_eq_probabilityDensityValue]
+  simp
+
 /-- The expectation of multiplication by a bounded real test function is the complexification of
 its whole-space smeared probability density:
 
@@ -69,7 +93,10 @@ theorem inner_realTestMultiplicationOperator1D_eq_wholeSpaceSmearedProbabilityDe
     (htest : MemLp (fun x => (test x : ℂ)) ∞ (volume : Measure ℝ))
     (ψ : ContinuumL2Wavefunction1D) :
     inner ℂ ψ (l2MultiplicationOperator1D (realLInfMultiplier1D test htest) ψ) =
-      (wholeSpaceSmearedProbabilityDensity1D test (fun x => ψ x) : ℂ) := by
+      (wholeSpaceSmearedProbabilityDensity1D test (fun x => ψ x)
+        (integrable_test_mul_probabilityDensityValue test htest ψ) : ℂ) := by
+  have _hi := integrable_inner_realTest_mul test htest ψ ψ
+  have _hr := (integrable_test_mul_probabilityDensityValue test htest ψ).ofReal (𝕜 := ℂ)
   rw [L2Multiplication.inner_multiplicationOperator_eq_integral]
   unfold wholeSpaceSmearedProbabilityDensity1D
   rw [← integral_complex_ofReal]
@@ -95,10 +122,13 @@ theorem inner_l2ChargeDensityOperator1D_eq_wholeSpaceSmearedChargeDensity1D
     (htest : MemLp (fun x => (test x : ℂ)) ∞ (volume : Measure ℝ))
     (ψ : ContinuumL2Wavefunction1D) :
     inner ℂ ψ (l2ChargeDensityOperator1D q test htest ψ) =
-      (wholeSpaceSmearedChargeDensity1D q test (fun x => ψ x) : ℂ) := by
+      (wholeSpaceSmearedChargeDensity1D q test (fun x => ψ x)
+        (integrable_test_mul_chargeDensityValue q
+          (integrable_test_mul_probabilityDensityValue test htest ψ)) : ℂ) := by
   rw [l2ChargeDensityOperator1D, smul_apply, inner_smul_right,
     inner_realTestMultiplicationOperator1D_eq_wholeSpaceSmearedProbabilityDensity1D,
-    wholeSpaceSmearedChargeDensity1D_eq_charge_mul_probability, Complex.ofReal_mul]
+    wholeSpaceSmearedChargeDensity1D_eq_charge_mul_probability q test (fun x => ψ x)
+      (integrable_test_mul_probabilityDensityValue test htest ψ), Complex.ofReal_mul]
 
 end
 end Continuum

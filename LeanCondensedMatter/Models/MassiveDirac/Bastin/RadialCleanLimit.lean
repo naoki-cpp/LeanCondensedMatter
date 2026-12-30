@@ -297,7 +297,7 @@ private theorem continuousOn_cleanInterbandBastinPairRadialEnergyDensity_image
   have hBerry : ContinuousOn (fun x : ℝ =>
       -(bandSign band * m / 2) * x ^ (-2 : ℤ)) s :=
     (continuousOn_const (c := -(bandSign band * m / 2))).mul hpow
-  exact continuousOn_const.mul hBerry
+  exact (continuousOn_const (c := -2 * Real.pi * e ^ 2)).mul hBerry
 
 /-- The clean radial momentum integral equals the corresponding positive-energy shell integral.
 This is the explicit formal version of `p dp = E dE / v²`. -/

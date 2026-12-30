@@ -113,7 +113,7 @@ theorem intervalIntegrable_spectralKernel (lower upper broadening : ℝ) :
 
 /-- A pointwise Lorentzian majorant bounds the integral norm by the exact interval kernel mass. -/
 theorem norm_integral_le_mul_integral_spectralKernel
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [_complete : CompleteSpace E]
     (f : ℝ → E) (lower upper broadening C : ℝ)
     (hab : lower ≤ upper) (_hi : IntervalIntegrable f MeasureTheory.volume lower upper)
     (hbound : ∀ offset ∈ Set.Ioc lower upper, ‖f offset‖ ≤ C * spectralKernel offset broadening) :
@@ -454,7 +454,7 @@ open scoped Interval
 The substitution applies to any continuous normed-space-valued integrand and either
 orientation of the finite radial interval. -/
 theorem integral_radialQuadratic_smul_comp
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [_complete : CompleteSpace E]
     (v A pMax : ℝ) (g : ℝ → E) (hg : Continuous g) :
     (∫ p in (0 : ℝ)..pMax, (2 * v ^ 2 * p) • g (v ^ 2 * p ^ 2 - A)) =
       ∫ u in -A..(v ^ 2 * pMax ^ 2 - A), g u := by

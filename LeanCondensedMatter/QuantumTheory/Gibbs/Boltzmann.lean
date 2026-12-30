@@ -189,6 +189,7 @@ def EigenbasisGibbsEnergyIntegrable (E : ι → ℝ) (β : ℝ)
 /-- Thermal expectation of potentially unbounded pure-point energy data. -/
 noncomputable def eigenbasisGibbsEnergyExpectation [Nonempty ι] (E : ι → ℝ) (β : ℝ)
     (hsum : EigenbasisGibbsSummable E β) (hint : EigenbasisGibbsEnergyIntegrable E β hsum) : ℝ :=
+  have _hnormalized := hasSum_eigenbasisGibbsProbability E β hsum
   have _hs := Summable.of_norm hint
   ∑' i, eigenbasisGibbsProbability E β i * E i
 

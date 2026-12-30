@@ -150,7 +150,8 @@ theorem tendsto_integral_re_atBot (v : ℝ) (s : ℂ) (hv : v ≠ 0) (hs : s.im 
   rw [integral_eq_log v R s hv hs,
     show -(((2 : ℂ) * (v : ℂ) ^ 2)⁻¹) = ((-(((2 : ℝ) * v ^ 2)⁻¹) : ℝ) : ℂ)
       from by push_cast; rfl, Complex.re_ofReal_mul, Complex.sub_re, Complex.log_re, Complex.log_re]
-  simp [sub_eq_add_neg]
+  rw [zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero, Complex.ofReal_zero, sub_zero,
+    sub_eq_add_neg (Real.log _) (Real.log _)]
 
 /-- A pole-free quadratic radial denominator with positive real spectral
 parameter has nonzero imaginary part. This uses only the radial pole

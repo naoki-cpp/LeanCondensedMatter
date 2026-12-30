@@ -77,11 +77,22 @@ theorem isLeast_upperBandEnergy (hm : 0 < p.effectiveMass) :
     simpa only [bandEnergy, bandSign_upper, one_mul] using
       h.trans (le_add_of_nonneg_left (kineticEnergy_nonneg p hm x y))
 
-/-- Radius from the outer root of the kinetic-energy equation.
-In the open exchange gap this is the unique Fermi radius. -/
-def outerFermiRadius (μ : ℝ) : ℝ :=
+private theorem abs_lt_sqrt_sq_add {x y : ℝ} (hy : 0 < y) :
+    |x| < Real.sqrt (x ^ 2 + y) := by
+  have h : 0 < x ^ 2 + y := add_pos_of_nonneg_of_pos (sq_nonneg _) hy
+  rw [← sq_lt_sq₀ (abs_nonneg _) (Real.sqrt_nonneg _), sq_abs, Real.sq_sqrt h.le]
+  exact lt_add_of_pos_right _ hy
+
+/-- The outer root gives the unique Fermi radius in the open exchange gap. -/
+def outerFermiRadius (μ : ℝ) (hm : 0 < p.effectiveMass)
+    (hμ : |μ| < |p.exchangeSplitting|) : ℝ :=
   let L := p.effectiveMass * p.rashbaVelocity ^ 2
+  have hgap := sub_pos.mpr (sq_lt_sq.mpr hμ)
+  have _hd := add_nonneg (sq_nonneg (μ + L)) hgap.le
   let d := Real.sqrt ((μ + L) ^ 2 + (p.exchangeSplitting ^ 2 - μ ^ 2))
+  have hroot : |μ + L| < d := abs_lt_sqrt_sq_add hgap
+  have _hr : 0 ≤ 2 * p.effectiveMass * (μ + L + d) :=
+    (mul_pos (mul_pos two_pos hm) (by linarith [(abs_lt.mp hroot).1])).le
   Real.sqrt (2 * p.effectiveMass * (μ + L + d))
 
 /-- In the open exchange gap at zero momentum the only Fermi contour is
@@ -92,7 +103,7 @@ theorem single_fermi_circle (hm : 0 < p.effectiveMass) {μ : ℝ}
     (hμ : |μ| < |p.exchangeSplitting|) :
     let L := p.effectiveMass * p.rashbaVelocity ^ 2
     let d := Real.sqrt ((μ + L) ^ 2 + (p.exchangeSplitting ^ 2 - μ ^ 2))
-    let r := outerFermiRadius p μ
+    let r := outerFermiRadius p μ hm hμ
     0 < d ∧ 0 < r ∧ spinOrbitEnergy p r 0 = L + d ∧
     (∀ b x y, bandEnergy p b x y = μ ↔ b = .lower ∧ x ^ 2 + y ^ 2 = r ^ 2) ∧
     (∀ b x y, bandEnergy p b x y < μ ↔ b = .lower ∧ x ^ 2 + y ^ 2 < r ^ 2) ∧
@@ -100,12 +111,11 @@ theorem single_fermi_circle (hm : 0 < p.effectiveMass) {μ : ℝ}
       p.effectiveMass * (L + d) * v = r * d := by
   intro L d r
   have hgap := sub_pos.mpr (sq_lt_sq.mpr hμ)
+  have _hd := add_nonneg (sq_nonneg (μ + L)) hgap.le
   have hd : 0 < d := Real.sqrt_pos.mpr (by positivity)
   have hd2 : d ^ 2 = (μ + L) ^ 2 + (p.exchangeSplitting ^ 2 - μ ^ 2) :=
     Real.sq_sqrt (by positivity)
-  have hroot : |μ + L| < d := by
-    rw [← sq_lt_sq₀ (abs_nonneg _) hd.le, sq_abs, hd2]
-    exact lt_add_of_pos_right _ hgap
+  have hroot : |μ + L| < d := abs_lt_sqrt_sq_add hgap
   obtain ⟨hneg, hpos⟩ := abs_lt.mp hroot
   have ht : 0 < μ + L + d := by linarith
   have hm₂ := mul_pos two_pos hm

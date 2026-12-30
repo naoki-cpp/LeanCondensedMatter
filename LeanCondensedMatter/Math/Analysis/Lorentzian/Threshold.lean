@@ -41,6 +41,24 @@ def strictThresholdPoleWeight (cutoff center : ℝ) : ℝ :=
     strictThresholdPoleWeight cutoff cutoff = Real.pi / 2 := by
   simp [strictThresholdPoleWeight]
 
+private theorem intervalIntegrable_strictThreshold_spectralKernel
+    (a b center cutoff broadening : ℝ) :
+    IntervalIntegrable (fun energy => (if energy < cutoff then (1 : ℝ) else 0) *
+      spectralKernel (energy - center) broadening) volume a b := by
+  have h : IntervalIntegrable (fun x => spectralKernel (x - center) broadening) volume a b := by
+    by_cases hb : broadening = 0
+    · simp [spectralKernel, hb]
+    exact ((continuous_spectralKernel_fixed_broadening _ hb).comp
+      (continuous_id.sub continuous_const)).intervalIntegrable _ _
+  rw [intervalIntegrable_iff]
+  have heq : (fun x => (if x < cutoff then (1 : ℝ) else 0) *
+      spectralKernel (x - center) broadening) =
+      (Set.Iio cutoff).indicator (fun x => spectralKernel (x - center) broadening) := by
+    funext x
+    simp only [Set.indicator, Set.mem_Iio, ite_mul, one_mul, zero_mul]
+  rw [heq]
+  exact h.def'.indicator measurableSet_Iio
+
 /-- Unified strict-threshold finite-window pole extraction. -/
 theorem tendsto_strictThreshold_spectralKernel_finite_window
     (center cutoff radius : ℝ) (hradius : 0 < radius) :
@@ -61,6 +79,11 @@ theorem tendsto_strictThreshold_spectralKernel_finite_window
             spectralKernel (energy - center) broadening) =
         Real.arctan ((c - center) / broadening) +
           Real.arctan (radius / broadening) := by
+    have hshift (a b : ℝ) :
+        IntervalIntegrable (fun energy => spectralKernel (energy - center) broadening)
+          volume a b :=
+      ((continuous_spectralKernel_fixed_broadening _ hbroadening).comp
+        (continuous_id.sub continuous_const)).intervalIntegrable _ _
     calc
       _ = ∫ energy in center - radius..center + radius,
           (if energy < c then (1 : ℝ) else 0) *
@@ -80,8 +103,7 @@ theorem tendsto_strictThreshold_spectralKernel_finite_window
         simpa only [Set.indicator, Set.mem_Iio, ite_mul, one_mul, zero_mul] using
           (MeasureTheory.integral_indicator_Iio (μ := volume)
             (fun energy => spectralKernel (energy - center) broadening) hleft hright
-            (((continuous_spectralKernel_fixed_broadening _ hbroadening).comp
-              (continuous_id.sub continuous_const)).intervalIntegrable _ _))
+            (hshift _ _))
       _ = _ := by
         rw [intervalIntegral.integral_comp_sub_right
           (fun offset => spectralKernel offset broadening) center,

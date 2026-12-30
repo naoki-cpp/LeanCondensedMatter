@@ -32,7 +32,8 @@ theorem measurementExpectation_spectralOperatorIntegral (A : Observable H)
       (fun x => by
         letI := ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure A x
         exact MemLp.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC))
-    QuantumTheory.measurementExpectation (spectralPVM A).toPOVM ρ f = ρ.realExpectation B :=
+    QuantumTheory.measurementExpectation (spectralPVM A).toPOVM ρ f
+      (Integrable.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC)) = ρ.realExpectation B :=
   QuantumTheory.measurementExpectation_eq_real_expectation (spectralPVM A).toPOVM ρ f _
     (Integrable.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC))
     (spectralPVM_represents_integral A f _)
@@ -49,6 +50,7 @@ theorem integral_spectralMeasure (A : Observable H) (ρ : DensityOperator H)
 /-- The physical mean is the general measurement expectation of the spectral coordinate. -/
 def measurementExpectation (A : Observable H) (ρ : DensityOperator H) : ℝ :=
   QuantumTheory.measurementExpectation (spectralPVM A).toPOVM ρ Subtype.val
+    (continuous_subtype_val.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
 
 /-- The spectral measurement mean equals the bounded trace expectation. -/
 theorem measurementExpectation_eq_real_expectation (A : Observable H) (ρ : DensityOperator H) :
@@ -70,10 +72,14 @@ theorem eigenbasisPVM_bornMeasure_map (A : Observable H) (ρ : DensityOperator H
 /-- The finite eigenbasis measurement gives the same mean as the general scalar spectral measure. -/
 theorem measurementExpectation_eq_discrete (A : Observable H) (ρ : DensityOperator H) :
     A.measurementExpectation ρ =
-      QuantumTheory.measurementExpectation (eigenbasisPVM A).toPOVM ρ (spectralValue A) := by
-  unfold Observable.measurementExpectation
-  rw [← eigenbasisPVM_map_spectralPoint A]
-  exact measurementExpectation_map _ _ _ Measurable.of_discrete _ continuous_subtype_val.stronglyMeasurable
+      QuantumTheory.measurementExpectation (eigenbasisPVM A).toPOVM ρ (spectralValue A)
+        Integrable.of_finite := by
+  let mean (P : PVM H (spectrum ℝ A.1)) :=
+    QuantumTheory.measurementExpectation P.toPOVM ρ Subtype.val
+      (continuous_subtype_val.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+  exact (congrArg mean (eigenbasisPVM_map_spectralPoint A).symm).trans
+    (measurementExpectation_map (eigenbasisPVM A).toPOVM ρ (spectralPoint A)
+      Measurable.of_discrete Subtype.val continuous_subtype_val.stronglyMeasurable Integrable.of_finite)
 
 end Observable
 

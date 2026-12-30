@@ -64,53 +64,31 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFour
       axis side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   have hk (n : ℕ) : Continuous (fun p : ℝ => polarFourierAngularKernel n (p * radius / hbar)) :=
     (continuous_polarFourierAngularKernel n).comp (by fun_prop)
-  have hi {w f : ℝ → ℂ} (hw : Continuous w) (n : ℕ) (hf : Continuous f) :=
-    (hw.fun_mul ((hk n).fun_mul (hf.mul_const factor))).intervalIntegrable (μ := volume) 0 pMax
-  have _h0 := hi (Complex.continuous_ofReal.const_mul 2) 0
-    (((hs .advanced).fun_mul (hs .retarded)).fun_sub
-      ((hp .z .advanced).fun_mul (hp .z .retarded)))
-  have _h2 := hi (Complex.continuous_ofReal.const_mul 2) 2
-    ((hp .x .advanced).fun_mul (hp .x .retarded))
-  have _hX := hi Complex.continuous_ofReal 1
-    (((hs .retarded).fun_mul (hp .x .advanced)).fun_add
-      ((hs .advanced).fun_mul (hp .x .retarded)))
-  have _hY := hi Complex.continuous_ofReal 1
-    ((((hp .x .retarded).fun_mul (hp .z .advanced)).fun_sub
-      ((hp .x .advanced).fun_mul (hp .z .retarded))).const_mul (-Complex.I))
-  have _hT := hi Complex.continuous_ofReal 0
-    ((((hs .retarded).fun_mul (hp .z .advanced)).fun_sub
-      ((hs .advanced).fun_mul (hp .z .retarded))).const_mul Complex.I)
-  { isotropic :=
-      (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        ∫ p in (0 : ℝ)..pMax,
-          2 * (p : ℂ) *
-            (polarFourierAngularKernel 0 (p * radius / hbar) *
-              (((advanced p).scalar * (retarded p).scalar -
-                (advanced p).z * (retarded p).z) * factor))
-    anisotropic :=
-      (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        ∫ p in (0 : ℝ)..pMax,
-          2 * (p : ℂ) *
-            (polarFourierAngularKernel 2 (p * radius / hbar) *
-              ((advanced p).x * (retarded p).x * factor))
-    firstX :=
-      (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        ∫ p in (0 : ℝ)..pMax,
-          (p : ℂ) * (polarFourierAngularKernel 1 (p * radius / hbar) *
-            (((retarded p).scalar * (advanced p).x +
-              (advanced p).scalar * (retarded p).x) * factor))
-    firstY :=
-      (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        ∫ p in (0 : ℝ)..pMax,
-          (p : ℂ) * (polarFourierAngularKernel 1 (p * radius / hbar) *
-            ((-Complex.I * ((retarded p).x * (advanced p).z -
-              (advanced p).x * (retarded p).z)) * factor))
-    transverse :=
-      (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        ∫ p in (0 : ℝ)..pMax,
-          (p : ℂ) * (polarFourierAngularKernel 0 (p * radius / hbar) *
-            (Complex.I * ((retarded p).scalar * (advanced p).z -
-              (advanced p).scalar * (retarded p).z) * factor)) }
+  let moment (n : ℕ) (w f : ℝ → ℂ) (hw : Continuous w) (hf : Continuous f) : ℂ :=
+    have _hi := (hw.fun_mul ((hk n).fun_mul (hf.mul_const factor))).intervalIntegrable (μ := volume) 0 pMax
+    (momentumMeasurePrefactor hbar : ℂ) *
+      ∫ p in (0 : ℝ)..pMax, w p * (polarFourierAngularKernel n (p * radius / hbar) * (f p * factor))
+  let twiceMomentum (p : ℝ) := 2 * (p : ℂ)
+  have htwice : Continuous twiceMomentum := Complex.continuous_ofReal.const_mul 2
+  { isotropic := moment 0 twiceMomentum
+      (fun p => (advanced p).scalar * (retarded p).scalar - (advanced p).z * (retarded p).z)
+      htwice (((hs .advanced).fun_mul (hs .retarded)).fun_sub
+        ((hp .z .advanced).fun_mul (hp .z .retarded)))
+    anisotropic := moment 2 twiceMomentum
+      (fun p => (advanced p).x * (retarded p).x)
+      htwice ((hp .x .advanced).fun_mul (hp .x .retarded))
+    firstX := moment 1 Complex.ofReal
+      (fun p => (retarded p).scalar * (advanced p).x + (advanced p).scalar * (retarded p).x)
+      Complex.continuous_ofReal (((hs .retarded).fun_mul (hp .x .advanced)).fun_add
+        ((hs .advanced).fun_mul (hp .x .retarded)))
+    firstY := moment 1 Complex.ofReal
+      (fun p => -Complex.I * ((retarded p).x * (advanced p).z - (advanced p).x * (retarded p).z))
+      Complex.continuous_ofReal ((((hp .x .retarded).fun_mul (hp .z .advanced)).fun_sub
+        ((hp .x .advanced).fun_mul (hp .z .retarded))).const_mul (-Complex.I))
+    transverse := moment 0 Complex.ofReal
+      (fun p => Complex.I * ((retarded p).scalar * (advanced p).z - (advanced p).scalar * (retarded p).z))
+      Complex.continuous_ofReal ((((hs .retarded).fun_mul (hp .z .advanced)).fun_sub
+        ((hs .advanced).fun_mul (hp .z .retarded))).const_mul Complex.I) }
 
 /-- The four non-diagonal first-harmonic channels of the regulated Gaussian-crossed
 radial current are exact source-resolved scalar momentum integrals. The source-x and

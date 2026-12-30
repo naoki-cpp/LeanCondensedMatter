@@ -672,9 +672,11 @@ Středa trace adapters consume these results; the same-side remainder and conduc
 remain separate.
 
 `Disorder.Vertex.BornDyson.RegulatorBoundaryIntegral` owns the common radial
-factorization of the zero-broadening current-rung entries. The weak-disorder Lorentzian reduction
-and the scaled transverse limit consume that identity, while keeping their distinct limit arguments
-and assumptions local.
+factorization of the zero-broadening current-rung entries. It requires the RA denominator
+product to be nonzero on the radial integration interval. The Lorentzian reduction
+derives this from positive width. In the transverse limit the real renormalization
+eventually falls below one as the positive disorder strength tends to zero, which
+gives the same nonvanishing condition.
 
 The massive-Dirac continuum normalization keeps each physical factor at the narrowest owner.
 `Analysis.ContinuumMeasure` owns both the bare physical-momentum measure and its exact full-angle

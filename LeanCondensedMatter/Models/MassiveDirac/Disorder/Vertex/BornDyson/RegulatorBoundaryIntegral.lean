@@ -40,10 +40,13 @@ noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoeff
       i j v m p probeEnergy disorderStrength hbar pMax
 
 /-- All zero-broadening current-rung entries share the same radial integral; their angular
-numerators are independent of radial momentum. This total algebraic identity needs no regularity
-or metallic-domain hypothesis. -/
+numerators are independent of radial momentum. The denominator must be nonzero throughout
+the radial interval, including the endpoints. -/
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary_eq_angularNumerator_mul_integral
-    (i j : Fin 2) (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] :
+    (i j : Fin 2) (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hden : ∀ p ∈ [[(0 : ℝ), pMax]],
+      finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+        v m p probeEnergy disorderStrength hbar pMax ≠ 0) :
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary
         i j v m probeEnergy disorderStrength hbar pMax =
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
@@ -53,6 +56,22 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZero
             ((2 * Real.pi : ℝ) : ℂ) *
             (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
               v m p probeEnergy disorderStrength hbar pMax)⁻¹ := by
+  have hc : Continuous (fun p : ℝ =>
+      finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+        v m p probeEnergy disorderStrength hbar pMax) := by
+    unfold finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+      finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
+    fun_prop
+  have hinv := hc.continuousOn.inv₀ hden
+  have hw : ContinuousOn (fun p : ℝ =>
+      (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ) * (p : ℂ)) [[(0 : ℝ), pMax]] :=
+    (Complex.continuous_ofReal.const_mul _).continuousOn
+  have _hi := ((hw.mul (continuousOn_const (c := ((2 * Real.pi : ℝ) : ℂ)))).mul hinv).intervalIntegrable
+    (μ := volume)
+  have _hr : IntervalIntegrable (fun p : ℝ =>
+      finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary
+        i j v m p probeEnergy disorderStrength hbar pMax) volume 0 pMax :=
+    (hw.mul ((continuousOn_const.mul hinv).mul continuousOn_const)).intervalIntegrable
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr

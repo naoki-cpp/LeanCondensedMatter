@@ -114,6 +114,10 @@ private theorem tendsto_squareSum_of_continuous {a b : ℝ} (hab : a < b) (f : �
           ∫ y in p j.val..p (j.val + 1), f (x, y) := by
     rw [← hsplit _ (hfx a b)]
     refine Finset.sum_congr rfl fun i _ => ?_
+    have _hblocks : IntervalIntegrable
+        (fun x => ∑ j : Fin n, ∫ y in p j.val..p (j.val + 1), f (x, y))
+        volume (p i.val) (p (i.val + 1)) :=
+      (continuous_finsetSum _ fun j _ => hfx (p j.val) (p (j.val + 1))).intervalIntegrable _ _
     rw [← intervalIntegral.integral_finsetSum (s := (Finset.univ : Finset (Fin n))) (fun j _ =>
       (hfx (p j.val) (p (j.val + 1))).intervalIntegrable _ _)]
     exact intervalIntegral.integral_congr fun x _ => (hsplit _ (hfy x)).symm
@@ -166,6 +170,7 @@ theorem tendsto_squareSum {a b : ℝ} (hab : a < b) (f : ℝ × ℝ → ℝ)
     ((continuous_subtype_val.comp (continuous_projIcc.comp continuous_fst)).prodMk
       (continuous_subtype_val.comp (continuous_projIcc.comp continuous_snd)))
     (fun z => ⟨(p z.1).property, (p z.2).property⟩)
+  have _hi := (hg.continuousOn (s := Icc a b ×ˢ Icc a b)).integrableOn_Ico_prod_Ico
   have heq : EqOn g f (Icc a b ×ˢ Icc a b) := by
     rintro ⟨x, y⟩ ⟨hx, hy⟩
     simp only [g, p, Set.projIcc_of_mem _ hx, Set.projIcc_of_mem _ hy]

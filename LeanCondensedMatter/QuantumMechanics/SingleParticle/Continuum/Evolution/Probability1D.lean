@@ -52,7 +52,8 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_smearedProbabilityDensity1D
     (htest : MemLp (fun x => (test x : ℂ)) ∞ (volume : Measure ℝ)) :
     HasDerivAt
       (fun τ => wholeSpaceSmearedProbabilityDensity1D test
-        (fun x => evolution.propagator τ (ψ : ContinuumL2Wavefunction1D) x))
+        (fun x => evolution.propagator τ (ψ : ContinuumL2Wavefunction1D) x)
+        (integrable_test_mul_probabilityDensityValue test htest (evolution.propagator τ ψ.val)))
       ((2 / evolution.hbar) * (inner ℂ
         (l2MultiplicationOperator1D (realLInfMultiplier1D test htest)
           (evolution.propagator t ψ.val))
@@ -67,7 +68,8 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_smearedProbabilityDensity1D
       (evolution.propagator τ (ψ : ContinuumL2Wavefunction1D))
       (M (evolution.propagator τ (ψ : ContinuumL2Wavefunction1D)))).re) =
       (fun τ => wholeSpaceSmearedProbabilityDensity1D test
-        (fun x => evolution.propagator τ (ψ : ContinuumL2Wavefunction1D) x)) := by
+        (fun x => evolution.propagator τ (ψ : ContinuumL2Wavefunction1D) x)
+        (integrable_test_mul_probabilityDensityValue test htest (evolution.propagator τ ψ.val))) := by
     funext τ
     dsimp only [M]
     rw [inner_realTestMultiplicationOperator1D_eq_wholeSpaceSmearedProbabilityDensity1D]
@@ -103,6 +105,14 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_smearedProbabilityDensity1D
     Complex.I_re, Complex.I_im]
   ring
 
+private theorem differentiable_realTest_of_temperate {f : ℝ → ℝ}
+    (hf : (fun x => (f x : ℂ)).HasTemperateGrowth) : Differentiable ℝ f := by
+  intro x
+  have h := hf.1.differentiable (by simp) x
+  have he : (fun y => (f y : ℂ).re) = f := by funext y; simp
+  rw [← he]
+  exact Complex.reCLM.differentiableAt.comp x h
+
 /-- The imaginary part of the localized Hamiltonian form is its kinetic flux.
 The potential and the diagonal gradient term are real, even for a merely bounded
 real potential. -/
@@ -123,14 +133,11 @@ theorem localizedSchrodingerHamiltonian_im
   let F' := l2MultiplicationOperator1D (realLInfMultiplier1D (deriv f) hf'Lp)
   let V := l2MultiplicationOperator1D (realLInfMultiplier1D potential hV)
   let d := continuumH1Derivative1D u
+  have hfd := differentiable_realTest_of_temperate hf
+  have _hc := hf.1.differentiable (by simp)
   have hderiv : deriv (fun x => (f x : ℂ)) = fun x => ((deriv f x : ℝ) : ℂ) := by
     funext x
-    have hfd : DifferentiableAt ℝ f x := by
-      have h := (hf.1.differentiable (by simp) x)
-      have he : (fun y => (f y : ℂ).re) = f := by funext y; simp
-      rw [← he]
-      exact Complex.reCLM.differentiableAt.comp x h
-    exact (hfd.hasDerivAt.ofReal_comp).deriv
+    exact ((hfd x).hasDerivAt.ofReal_comp).deriv
   obtain ⟨hm, hv⟩ := continuumH1Derivative1D_multiplication u
     (fun x => (f x : ℂ)) (fun x => ((deriv f x : ℝ) : ℂ))
     hderiv hf hf' hfLp hf'Lp
@@ -153,6 +160,18 @@ theorem localizedSchrodingerHamiltonian_im
   rw [inner_add_right, inner_smul_right, hgreen, hv, inner_add_left]
   simp [Complex.mul_im, hdiag, hpot]
 
+private theorem integrable_test_mul_inner_im (test : ℝ → ℝ)
+    (htest : MemLp (fun x => (test x : ℂ)) ∞ (volume : Measure ℝ))
+    (ψ φ : ContinuumL2Wavefunction1D) :
+    Integrable (fun x => test x * (inner ℂ (ψ x) (φ x)).im) := by
+  apply (integrable_inner_realTest_mul test htest ψ φ).im.congr
+  filter_upwards [htest.coeFn_toLp] with x hx
+  change (inner ℂ (ψ x) (realLInfMultiplier1D test htest x * φ x)).im = _
+  unfold realLInfMultiplier1D
+  rw [hx]
+  simp [RCLike.inner_apply, Complex.mul_re, Complex.mul_im]
+  ring
+
 /-- Whole-line weak continuity of the actual Hilbert-space Schrödinger evolution.
 Only the initial Hamiltonian domain, a real bounded potential and a smooth bounded
 test multiplier with bounded first derivative are needed. The current uses the
@@ -165,13 +184,28 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_weak_continuity
     (hf'Lp : MemLp (fun x => ((deriv f x : ℝ) : ℂ)) ∞ (volume : Measure ℝ)) :
     HasDerivAt
       (fun τ => wholeSpaceSmearedProbabilityDensity1D f
-        (fun x => evolution.propagator τ ψ.val x))
+        (fun x => evolution.propagator τ ψ.val x)
+        (integrable_test_mul_probabilityDensityValue f hfLp (evolution.propagator τ ψ.val)))
       (∫ x, deriv f x * probabilityCurrentValue1D evolution.hbar κ evolution.hbar_ne_zero
         (evolution.propagator t ψ.val x)
         (continuumH1Derivative1D ⟨evolution.propagator t ψ.val,
           continuumH2Domain1D_le_H1 (evolution.preserves_domain t ψ)⟩ x)) t := by
   let u : continuumH2Domain1D :=
     ⟨evolution.propagator t ψ.val, evolution.preserves_domain t ψ⟩
+  have _hf := differentiable_realTest_of_temperate hf
+  have hi := integrable_test_mul_inner_im (deriv f) hf'Lp u.val
+    (continuumH1Derivative1D ⟨u.val, continuumH2Domain1D_le_H1 u.property⟩)
+  have _hscaled := hi.const_mul (2 / evolution.hbar * κ)
+  have _hflux : Integrable (fun x => deriv f x *
+      probabilityCurrentValue1D evolution.hbar κ evolution.hbar_ne_zero
+        (evolution.propagator t ψ.val x)
+        (continuumH1Derivative1D ⟨evolution.propagator t ψ.val,
+          continuumH2Domain1D_le_H1 (evolution.preserves_domain t ψ)⟩ x)) := by
+    apply _hscaled.congr
+    filter_upwards with x
+    simp only [u, probabilityCurrentValue1D, probabilityCurrentPairingValue, RCLike.inner_apply,
+      Complex.star_def, mul_comm (continuumH1Derivative1D _ x)]
+    ring
   have h := evolution.hasDerivAt_smearedProbabilityDensity1D t ψ f hfLp
   change HasDerivAt _ ((2 / evolution.hbar) * (inner ℂ
     (l2MultiplicationOperator1D (realLInfMultiplier1D f hfLp) u.val)

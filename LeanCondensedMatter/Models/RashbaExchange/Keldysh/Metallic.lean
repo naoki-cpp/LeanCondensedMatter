@@ -506,7 +506,7 @@ theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N :
     (hsolutions : ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ᶠ η in 𝓝[>] (0 : ℝ), (D n η).IsMetallicResponse a μ)
     (hboundary : ∀ᶠ n in 𝓝[>] (0 : ℝ), (D n 0).SolvesAt μ)
     (hreg : ∀ᶠ n in 𝓝[>] (0 : ℝ), RegularBoundary (D n) a μ) :
-    let r := outerFermiRadius params μ
+    let r := outerFermiRadius params μ hm hμ
     let v := deriv (fun x => bandEnergy params .lower x 0) r
     let Q := bandProjector params .lower r 0
     let p := (Q 0 0).re

@@ -98,7 +98,7 @@ private theorem currentRungBoundary_eq_lorentzianIntegral
     (output : Fin 2)
     (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero v] [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
-    (_hw : 0 < boundaryRAWidth v m probeEnergy disorderStrength hbar pMax) :
+    (hw : 0 < boundaryRAWidth v m probeEnergy disorderStrength hbar pMax) :
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary
         output 0 v m probeEnergy disorderStrength hbar pMax =
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
@@ -107,7 +107,23 @@ private theorem currentRungBoundary_eq_lorentzianIntegral
           (∫ p in (0 : ℝ)..pMax,
             p / ((boundaryRACenter v m probeEnergy disorderStrength hbar pMax - v ^ 2 * p ^ 2) ^ 2 +
               boundaryRAWidth v m probeEnergy disorderStrength hbar pMax ^ 2)) : ℝ) : ℂ) := by
-  rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary_eq_angularNumerator_mul_integral]
+  have hden : ∀ p ∈ [[(0 : ℝ), pMax]],
+      finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+        v m p probeEnergy disorderStrength hbar pMax ≠ 0 := by
+    intro p _
+    rw [boundaryRAProduct_eq v m p probeEnergy disorderStrength hbar pMax hvelocity hhbar]
+    exact Complex.ofReal_ne_zero.mpr (ne_of_gt (add_pos_of_nonneg_of_pos
+      (sq_nonneg _) (sq_pos_of_pos hw)))
+  have _hc : Continuous (fun p : ℝ =>
+      p / ((boundaryRACenter v m probeEnergy disorderStrength hbar pMax - v ^ 2 * p ^ 2) ^ 2 +
+        boundaryRAWidth v m probeEnergy disorderStrength hbar pMax ^ 2)) := by
+    have hD : Continuous (fun p : ℝ =>
+        (boundaryRACenter v m probeEnergy disorderStrength hbar pMax - v ^ 2 * p ^ 2) ^ 2 +
+        boundaryRAWidth v m probeEnergy disorderStrength hbar pMax ^ 2) := by fun_prop
+    exact continuous_id.div hD
+      (fun p => ne_of_gt (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hw)))
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary_eq_angularNumerator_mul_integral
+    output 0 v m probeEnergy disorderStrength hbar pMax hden]
   congr 1
   rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_ofReal]
   apply intervalIntegral.integral_congr
@@ -402,6 +418,18 @@ private theorem tendsto_ordered_of_boundaries {X : Type*} [TopologicalSpace X]
   filter_upwards [inner, outer (hs.mem_nhds hx)] with W hW hb
   exact hW (hs.mem_nhds hb)
 
+/-- The real part of the boundary self-energy shift vanishes with the disorder strength. -/
+theorem tendsto_finiteCutoffContinuumBornBoundaryRealRenormalization_disorder_zero
+    (v m E hbar P : ℝ) [NeZero hbar] :
+    Tendsto (fun W => finiteCutoffContinuumBornBoundaryRealRenormalization
+        v m E W hbar P) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+  have h : ContinuousAt (fun W => finiteCutoffContinuumBornBoundaryRealRenormalization
+      v m E W hbar P) 0 := by
+    unfold finiteCutoffContinuumBornBoundaryRealRenormalization
+    fun_prop
+  simpa [finiteCutoffContinuumBornBoundaryRealRenormalization] using
+    h.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
+
 /-- The longitudinal rung and the spectral coefficients which form the Dirac Fourier
 numerator have concrete metallic limits in the order `η→0⁺` at fixed `W`, then `W→0⁺`.
 In particular the retarded and advanced numerators become equal; this is not a hypothesis
@@ -422,11 +450,7 @@ theorem finiteCutoffBornDyson_ordered_fourierData
   have hl : l ≤ nhds 0 := inf_le_left
   constructor
   · let Rb W := finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary v m E W hbar P 0
-    have hren : Tendsto (fun W => finiteCutoffContinuumBornBoundaryRealRenormalization
-        v m E W hbar P) l (nhds 0) := by
-      have h : ContinuousAt (fun W => finiteCutoffContinuumBornBoundaryRealRenormalization
-          v m E W hbar P) 0 := by unfold finiteCutoffContinuumBornBoundaryRealRenormalization; fun_prop
-      simpa [finiteCutoffContinuumBornBoundaryRealRenormalization] using h.tendsto.mono_left hl
+    have hren := tendsto_finiteCutoffContinuumBornBoundaryRealRenormalization_disorder_zero v m E hbar P
     apply tendsto_ordered_of_boundaries (l := l) (b := Rb)
       (f := fun W η => finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar P 0)
     · filter_upwards [self_mem_nhdsWithin, hren.eventually (Iio_mem_nhds zero_lt_one)] with W hW hrenW

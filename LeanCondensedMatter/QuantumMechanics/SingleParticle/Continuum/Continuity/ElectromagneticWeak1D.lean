@@ -25,6 +25,22 @@ noncomputable section
 open MeasureTheory Set
 open scoped Interval
 
+/-- The minimally coupled probability current is continuous on the integration
+window, so pairing it with the integrable test derivative gives an integrable flux. -/
+theorem intervalIntegrable_electromagneticProbabilityFlux1D
+    (a b q ℏ mass : ℝ) (hℏ : ℏ ≠ 0) (hmass : mass ≠ 0)
+    {testDerivative vectorPotential vectorPotentialDerivative : ℝ → ℝ}
+    {ψ ψx ψxx : ℝ → ℂ}
+    (hA : ∀ x ∈ [[a, b]], HasDerivAt vectorPotential (vectorPotentialDerivative x) x)
+    (hψ : ∀ x ∈ [[a, b]], HasDerivAt ψ (ψx x) x)
+    (hψx : ∀ x ∈ [[a, b]], HasDerivAt ψx (ψxx x) x)
+    (hi : IntervalIntegrable testDerivative volume a b) :
+    IntervalIntegrable (fun x => testDerivative x * electromagneticProbabilityCurrentValue1D
+      q ℏ mass hℏ hmass (vectorPotential x) (ψ x) (ψx x)) volume a b :=
+  hi.mul_continuousOn (HasDerivAt.continuousOn fun x hx =>
+    hasDerivAt_electromagneticProbabilityCurrentValue1D
+      q ℏ mass hℏ hmass (hA x hx) (hψ x hx) (hψx x hx))
+
 /-- The minimally coupled Schrödinger equation gives the interval weak probability balance. -/
 theorem electromagnetic_schrodinger_weak_continuity_interval
     (a b q ℏ mass : ℝ) (hℏ : ℏ ≠ 0) (hmass : mass ≠ 0)
@@ -48,33 +64,34 @@ theorem electromagnetic_schrodinger_weak_continuity_interval
     (∫ x in a..b, test x * probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x)) =
       ConservationLaw.intervalWeakFlux (ContinuousLinearMap.mul ℝ ℝ) a b test testDerivative
         (fun x => electromagneticProbabilityCurrentValue1D
-          q ℏ mass hℏ hmass (vectorPotential x) (ψ x) (ψx x)) := by
+          q ℏ mass hℏ hmass (vectorPotential x) (ψ x) (ψx x))
+        (intervalIntegrable_electromagneticProbabilityFlux1D
+          a b q ℏ mass hℏ hmass hA hψ hψx htestIntegrable) := by
+  have hbalance (x : ℝ) (hx : x ∈ [[a, b]]) :=
+    electromagnetic_probability_continuity_balance_of_schrodinger
+      q ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x)
+      (ψ x) (ψt x) (ψx x) (ψxx x) hℏ hmass (hschrodinger x hx)
+  have _hi := intervalIntegrable_test_mul_rate hbalance hcurrentIntegrable
+    (HasDerivAt.continuousOn htest)
   have hcurrent (x : ℝ) (hx : x ∈ [[a, b]]) :=
     hasDerivAt_electromagneticProbabilityCurrentValue1D
       q ℏ mass hℏ hmass (hA x hx) (hψ x hx) (hψx x hx)
   exact ConservationLaw.weak_continuity_interval_of_pointwise
     (ContinuousLinearMap.mul ℝ ℝ) (a := a) (b := b)
     (densityTimeDerivative := fun x => probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x))
-    (fun x hx => electromagnetic_probability_continuity_balance_of_schrodinger
-      q ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x)
-      (ψ x) (ψt x) (ψx x) (ψxx x) hℏ hmass (hschrodinger x hx))
-    htest hcurrent
+    hbalance htest hcurrent
     (htestIntegrable.mul_continuousOn (HasDerivAt.continuousOn hcurrent))
     (hcurrentIntegrable.continuousOn_mul (HasDerivAt.continuousOn htest))
 
-/-- Under explicit dominated time-differentiation hypotheses, the electromagnetic Schrödinger
- equation gives the derivative of an interval-smeared probability density. -/
+/-- Each time slice defines a smeared probability density. Local domination and the
+electromagnetic Schrödinger equation give its derivative at the evaluation time. -/
 theorem hasDerivAt_intervalSmearedProbabilityDensity1D_of_electromagnetic_schrodinger
     (a b t q ℏ mass : ℝ) (hℏ : ℏ ≠ 0) (hmass : mass ≠ 0)
     {s : Set ℝ} {bound test testDerivative vectorPotential vectorPotentialDerivative : ℝ → ℝ}
     {ψ ψt : ℝ → ℝ → ℂ} {ψx ψxx : ℝ → ℂ} {scalarPotential : ℝ → ℝ}
     (hs : s ∈ nhds t)
-    (hDensityMeas : ∀ τ ∈ s,
-      AEStronglyMeasurable
-        (fun x => test x * probabilityDensityValue (ψ τ x))
-        (volume.restrict (uIoc a b)))
-    (hDensityIntegrable : IntervalIntegrable
-      (fun x => test x * probabilityDensityValue (ψ t x)) volume a b)
+    (hDensityIntegrable : ∀ τ, IntervalIntegrable
+      (fun x => test x * probabilityDensityValue (ψ τ x)) volume a b)
     (hDensityRateMeas : AEStronglyMeasurable
       (fun x => test x * probabilityDensityDirectionalDerivativeValue (ψ t x) (ψt t x))
       (volume.restrict (uIoc a b)))
@@ -99,12 +116,19 @@ theorem hasDerivAt_intervalSmearedProbabilityDensity1D_of_electromagnetic_schrod
         q ℏ mass hmass (vectorPotential x) (vectorPotentialDerivative x)
         (ψ t x) (ψx x) (ψxx x)) volume a b) :
     HasDerivAt
-      (fun τ => intervalSmearedProbabilityDensity1D a b test (ψ τ))
+      (fun τ => intervalSmearedProbabilityDensity1D a b test (ψ τ) (hDensityIntegrable τ))
       (ConservationLaw.intervalWeakFlux (ContinuousLinearMap.mul ℝ ℝ) a b test testDerivative
         (fun x => electromagneticProbabilityCurrentValue1D
-          q ℏ mass hℏ hmass (vectorPotential x) (ψ t x) (ψx x))) t := by
+          q ℏ mass hℏ hmass (vectorPotential x) (ψ t x) (ψx x))
+        (intervalIntegrable_electromagneticProbabilityFlux1D
+          a b q ℏ mass hℏ hmass hA hψ hψx htestIntegrable)) t := by
+  have _hi := intervalIntegrable_test_mul_rate (fun x hx =>
+    electromagnetic_probability_continuity_balance_of_schrodinger
+      q ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x)
+      (ψ t x) (ψt t x) (ψx x) (ψxx x) hℏ hmass (hschrodinger x hx))
+    hcurrentIntegrable (HasDerivAt.continuousOn htest)
   have hdensity := hasDerivAt_intervalSmearedProbabilityDensity1D
-    a b t hs hDensityMeas hDensityIntegrable hDensityRateMeas hBound hBoundIntegrable
+    a b t hs hDensityIntegrable hDensityRateMeas hBound hBoundIntegrable
       htime
   have hweak := electromagnetic_schrodinger_weak_continuity_interval
     a b q ℏ mass hℏ hmass htest hA hψ hψx hschrodinger
@@ -140,8 +164,17 @@ theorem electromagnetic_schrodinger_weak_continuity_wholeSpace
   have hInterval := electromagnetic_schrodinger_weak_continuity_interval
     a b q ℏ mass hℏ hmass (fun x _ => (htestDifferentiable x).hasDerivAt)
       hA hψ hψx hschrodinger htestDerivIntegrable hcurrentIntegrable
+  have hdensity := intervalIntegrable_test_mul_rate (fun x hx =>
+    electromagnetic_probability_continuity_balance_of_schrodinger
+      q ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x)
+      (ψ x) (ψt x) (ψx x) (ψxx x) hℏ hmass (hschrodinger x hx))
+    hcurrentIntegrable htestDifferentiable.continuous.continuousOn
+  have hflux := intervalIntegrable_electromagneticProbabilityFlux1D
+    a b q ℏ mass hℏ hmass hA hψ hψx htestDerivIntegrable
+  have _hρ := integrable_test_mul_of_support htestSupport hdensity
+  have _hj := integrable_test_mul_of_support (tsupport_deriv_subset.trans htestSupport) hflux
   exact ConservationLaw.weak_continuity_wholeSpace_of_interval
-    (ContinuousLinearMap.mul ℝ ℝ) a b htestSupport hInterval
+    (ContinuousLinearMap.mul ℝ ℝ) a b htestSupport htestDifferentiable hdensity hflux hInterval
 
 /-- Under the existing dominated time-differentiation hypotheses, the electromagnetic equation gives
 `d/dt ∫ test ρ = ∫ test' j` for a compactly supported spatial test function. -/
@@ -152,12 +185,8 @@ theorem hasDerivAt_wholeSpaceSmearedProbabilityDensity1D_of_electromagnetic_schr
     (htestSupport : tsupport test ⊆ Ioo a b)
     (htestDifferentiable : Differentiable ℝ test)
     (hs : s ∈ nhds t)
-    (hDensityMeas : ∀ τ ∈ s,
-      AEStronglyMeasurable
-        (fun x => test x * probabilityDensityValue (ψ τ x))
-        (volume.restrict (uIoc a b)))
-    (hDensityIntegrable : IntervalIntegrable
-      (fun x => test x * probabilityDensityValue (ψ t x)) volume a b)
+    (hDensityIntegrable : ∀ τ, IntervalIntegrable
+      (fun x => test x * probabilityDensityValue (ψ τ x)) volume a b)
     (hDensityRateMeas : AEStronglyMeasurable
       (fun x => test x * probabilityDensityDirectionalDerivativeValue (ψ t x) (ψt t x))
       (volume.restrict (uIoc a b)))
@@ -181,19 +210,23 @@ theorem hasDerivAt_wholeSpaceSmearedProbabilityDensity1D_of_electromagnetic_schr
         q ℏ mass hmass (vectorPotential x) (vectorPotentialDerivative x)
         (ψ t x) (ψx x) (ψxx x)) volume a b) :
     HasDerivAt
-      (fun τ => wholeSpaceSmearedProbabilityDensity1D test (ψ τ))
+      (fun τ => wholeSpaceSmearedProbabilityDensity1D test (ψ τ)
+        (integrable_test_mul_of_support htestSupport (hDensityIntegrable τ)))
       ((∫ x, deriv test x * electromagneticProbabilityCurrentValue1D
           q ℏ mass hℏ hmass (vectorPotential x) (ψ t x) (ψx x))) t := by
   have hInterval :=
     hasDerivAt_intervalSmearedProbabilityDensity1D_of_electromagnetic_schrodinger
-      a b t q ℏ mass hℏ hmass hs hDensityMeas hDensityIntegrable hDensityRateMeas
+      a b t q ℏ mass hℏ hmass hs hDensityIntegrable hDensityRateMeas
       hBound hBoundIntegrable htime
       (fun x _ => (htestDifferentiable x).hasDerivAt)
       hA hψ hψx hschrodinger htestDerivIntegrable hcurrentIntegrable
+  have hflux := intervalIntegrable_electromagneticProbabilityFlux1D
+    a b q ℏ mass hℏ hmass hA hψ hψx htestDerivIntegrable
+  have _hj := integrable_test_mul_of_support (tsupport_deriv_subset.trans htestSupport) hflux
   exact ConservationLaw.hasDerivAt_weak_continuity_wholeSpace_of_interval
     (ContinuousLinearMap.mul ℝ ℝ) a b t
     (density := fun τ x => probabilityDensityValue (ψ τ x))
-    htestSupport hInterval
+    htestSupport htestDifferentiable hDensityIntegrable hflux hInterval
 
 end
 end Continuum

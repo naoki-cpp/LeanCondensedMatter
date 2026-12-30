@@ -219,6 +219,29 @@ private theorem castPos {n : ℕ} (h : n ≠ 0) : 0 < (n : ℝ) :=
 private theorem sqGapNonneg {m E : ℝ} (h : |m| ≤ E) : 0 ≤ E ^ 2 - m ^ 2 :=
   sub_nonneg.mpr (sq_le_sq.mpr (h.trans (le_abs_self _)))
 
+private theorem sqGapStrict {u v : ℝ} (h : |v| < |u|) : 0 ≤ u ^ 2 - v ^ 2 :=
+  sub_nonneg.mpr (sq_lt_sq.mpr h).le
+
+private theorem sqGapOrdered {u v : ℝ} (hv : 0 ≤ v) (h : v < u) : 0 ≤ u ^ 2 - v ^ 2 :=
+  sub_nonneg.mpr ((sq_le_sq₀ hv (hv.trans h.le)).mpr h.le)
+
+open MeasureTheory in
+private theorem sqMass {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
+    {μ : Measure α} {f : α → E} (hf : MemLp f 2 μ) :
+    Integrable (fun x => ‖f x‖ ^ 2) μ :=
+  hf.integrable_norm_pow (by decide)
+
+open MeasureTheory in
+private theorem sqMassReal {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
+    {μ : Measure α} {f : α → E} (hf : MemLp f 2 μ) :
+    Integrable (fun x => ‖f x‖ ^ (2 : ℝ)) μ := by
+  simpa only [Real.rpow_two] using sqMass hf
+
+open MeasureTheory in
+private theorem sqIntegralNonneg {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → ℝ} :
+    0 ≤ ∫ x, f x ^ 2 ∂μ :=
+  integral_nonneg fun _ => sq_nonneg _
+
 private theorem realLowerPos {a b : ℝ} (hab : a ≤ b) (ha : 0 < a) : 0 < b :=
   ha.trans_le hab
 
@@ -465,7 +488,9 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if target.isAppOf `Dvd.dvd then return #[``evenDvd]
   if target.isAppOfArity `LE.le 4 && target.getAppArgs[0]!.isConstOf `Real then
     let x := target.appArg!
-    if x.isAppOf `HSub.hSub then return #[``sqGapNonneg, `le_of_lt]
+    if x.isAppOf `HSub.hSub then return #[``sqGapStrict, ``sqGapOrdered, ``sqGapNonneg, `le_of_lt]
+    if x.isAppOf `HDiv.hDiv then return #[`div_nonneg, `le_of_lt]
+    if x.isAppOf `MeasureTheory.integral then return #[``sqIntegralNonneg, `MeasureTheory.integral_nonneg]
     if x.isAppOf `HMul.hMul then return #[`mul_nonneg, `le_of_lt]
     if x.isAppOf `HAdd.hAdd then return #[`add_nonneg, `le_of_lt]
     if x.isAppOf `HPow.hPow then return #[`sq_nonneg, `pow_nonneg, `le_of_lt]
@@ -600,6 +625,17 @@ private partial def witnesses (env : Environment) (e : Expr) : Array Expr := Id.
     | _ => pure ()
   return out
 
+-- The result of a local proof need not determine all its inputs. Restore
+-- matching declaration binders before applying the proof, e.g. an auxiliary
+-- operator used to prove integrability but absent from the integrand.
+private partial def specializeWitness (p : Expr) : MetaM Expr := do
+  let .lam n t body bi := p.consumeMData | return p
+  let ctx ← getLCtx
+  let some d := ctx.findDecl? (fun d =>
+    if d.type == t && (d.userName == n || (bi.isInstImplicit && d.binderInfo.isInstImplicit))
+    then some d else none) | return p
+  specializeWitness (body.instantiate1 d.toExpr)
+
 private def fromWitnesses (goal : MVarId) (proofs : Array Expr) : MetaM Unit := do
   let target ← goal.getType
   let rules := if target.isAppOf `Summable then #[`HasSum.summable]
@@ -609,7 +645,8 @@ private def fromWitnesses (goal : MVarId) (proofs : Array Expr) : MetaM Unit := 
     else if target.isAppOf `IntervalIntegrable then
       #[`Continuous.intervalIntegrable, `ContinuousOn.intervalIntegrable]
     else #[]
-  for pf in proofs do
+  for original in proofs do
+    let pf ← specializeWitness original
     let saved ← saveState
     try
       let ty ← inferType pf
@@ -646,6 +683,23 @@ private def byContinuity (goal : MVarId) (disch : Expr → MetaM (Option Expr)) 
   let (some r, _) ← funProp (← goal.getType) ctx |>.run state | failure
   goal.assign r.proof
 
+-- A value for a derivative or the limit of a sum can be absent from the goal.
+-- Project the existence proof before indexing or applying such a theorem.
+private def regularityRule? (t : Expr) : Option Name :=
+  match t.getAppFn.constName? with
+  | some `HasSum => some `HasSum.summable
+  | some `HasProd => some `HasProd.multipliable
+  | some `HasDerivAt => some `HasDerivAt.differentiableAt
+  | some `HasFDerivAt => some `HasFDerivAt.differentiableAt
+  | _ => none
+
+private def regularityLemma (n : Name) : MetaM Expr := do
+  let c ← mkConstWithFreshMVarLevels n
+  let t ← inferType c
+  let some r := regularityRule? t.getForallBody | return c
+  forallTelescope t fun xs _ => do
+    mkLambdaFVars xs (← mkAppM r #[mkAppN c xs])
+
 -- Index analytic lemmas by the expression they certify. Each application must
 -- still match the actual function, measure, endpoints and local premises.
 private def analyticFacts (env : Environment) (modules : Array Bool) : MetaM (DiscrTree Name) := do
@@ -654,11 +708,12 @@ private def analyticFacts (env : Environment) (modules : Array Bool) : MetaM (Di
     let .thmInfo th := info | continue
     let r := th.type.getForallBody
     unless analyticResult r || r.isAppOf `Continuous || r.isAppOf `ContinuousOn ||
-        r.isAppOf `MeasureTheory.IntegrableOn do continue
+        r.isAppOf `MeasureTheory.IntegrableOn || (regularityRule? r).isSome do continue
     let some idx := env.const2ModIdx.get? n | continue
     unless modules[idx.toNat]?.getD false do continue
     facts ← withoutModifyingState do
-      let (_, _, conclusion) ← forallMetaTelescope th.type
+      let ty ← if (regularityRule? r).isSome then inferType (← regularityLemma n) else pure th.type
+      let (_, _, conclusion) ← forallMetaTelescope ty
       if conclusion.isAppOf `MeasureTheory.IntegrableOn then
         let some t ← unfoldDefinition? conclusion | return facts
         DiscrTree.insert facts t n
@@ -746,12 +801,11 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         `summable_of_hasFiniteSupport, `QuantumTheory.eigenbasisBoltzmannWeight_summable]
     else if target.isAppOf `Multipliable then #[`HasProd.multipliable, `Multipliable.of_finite]
     else if target.isAppOf `IntervalIntegrable then
-      #[`intervalIntegrable_const, `IntervalIntegrable.const_mul, `IntervalIntegrable.mul_const, `IntervalIntegrable.add,
+      #[`intervalIntegrable_const, `Continuous.intervalIntegrable, `IntervalIntegrable.norm, `IntervalIntegrable.const_mul, `IntervalIntegrable.mul_const, `IntervalIntegrable.add,
         `IntervalIntegrable.sub, `IntervalIntegrable.smul, `IntervalIntegrable.symm,
-        `ContinuousOn.intervalIntegrable_of_Icc, `ContinuousOn.intervalIntegrable,
-        `Continuous.intervalIntegrable]
+        `ContinuousOn.intervalIntegrable_of_Icc, `ContinuousOn.intervalIntegrable]
     else if target.isAppOf `MeasureTheory.Integrable then
-      #[`MeasureTheory.Integrable.add, `MeasureTheory.Integrable.sub,
+      #[``sqMass, ``sqMassReal, `MeasureTheory.Integrable.norm, `MeasureTheory.Integrable.add, `MeasureTheory.Integrable.sub,
         `MeasureTheory.Integrable.const_mul, `MeasureTheory.Integrable.mul_const,
         `MeasureTheory.Integrable.smul, `Continuous.integrable_of_hasCompactSupport]
     else if target.isAppOf `DifferentiableAt then
@@ -864,12 +918,17 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
           if target.hasFVar || target.hasMVar then return none
           goal.mvarId!.assign (← mkDecideProof target)
         else
-          let pending ← if (localRhs && relevant.contains rule) ||
-              (target.isAppOf `MeasureTheory.Integrable && indexed.contains rule) then
+          let pending ← if indexed.contains rule then
+              let pf ← regularityLemma rule
+              if target.isAppOf `MeasureTheory.Integrable then goal.mvarId!.apply pf
+              else withReducibleAndInstances <| goal.mvarId!.apply pf
+            else if localRhs && relevant.contains rule then
               goal.mvarId!.applyConst rule
             else withReducibleAndInstances <| goal.mvarId!.applyConst rule
           for subgoal in pending do
             if ← subgoal.isAssigned then continue
+            if indexed.contains rule && (← instantiateMVars (← subgoal.getType)) == target then
+              return none
             if (rules.contains rule && !(← instantiateMVars (← subgoal.getType)).hasMVar) || (target.isAppOf `IsUnit && basic.contains rule) ||
                 (relevant.contains rule && fuel > 5 && !(← instantiateMVars (← subgoal.getType)).hasMVar) then
               let some sub ← evidence (← instantiateMVars (← subgoal.getType)) lemmas (fuel - 1) proofs facts
@@ -997,6 +1056,16 @@ private theorem secondTail :
       ((nhdsWithin (0 : ℝ) (Set.Ioi 0)).curry (nhdsWithin 0 (Set.Ioi 0))) :=
   (Filter.tendsto_snd.mono_left Filter.curry_le_prod).eventually posTail
 
+private theorem firstPositive :
+    Filter.Eventually (fun q : ℝ × ℝ => 0 < q.1)
+      ((nhdsWithin (0 : ℝ) (Set.Ioi 0)).curry (nhdsWithin 0 (Set.Ioi 0))) :=
+  (Filter.tendsto_fst.mono_left Filter.curry_le_prod).eventually positiveTail
+
+private theorem secondPositive :
+    Filter.Eventually (fun q : ℝ × ℝ => 0 < q.2)
+      ((nhdsWithin (0 : ℝ) (Set.Ioi 0)).curry (nhdsWithin 0 (Set.Ioi 0))) :=
+  (Filter.tendsto_snd.mono_left Filter.curry_le_prod).eventually positiveTail
+
 private theorem widthTail {ι : Type*} {l : Filter ι} {w : ι → ℝ}
     (hw : Filter.Tendsto w l (nhdsWithin 0 (Set.Ioi 0))) :
     Filter.Eventually (fun i => w i ≠ 0) l :=
@@ -1039,6 +1108,16 @@ private def needsBound (e : Expr) : Bool :=
       `Module.finrank | `ENNReal.toReal | `Nat.div | `HDiv.hDiv | `Div.div => coreBound e
   | _ => false
 
+-- Separate a proved conjunction on this filter. In particular, a regularity
+-- fact remains available when the other conjunct itself contains a quotient.
+private partial def eventualFacts (p : Expr) : Array Expr :=
+  if p.isAppOfArity `And 2 then
+    eventualFacts p.appFn!.appArg! ++ eventualFacts p.appArg!
+  else if (p.find? needsBound).isNone && (boundResult p || p.isAppOf `ite ||
+      p.isForall || p.isAppOf `Continuous || p.isAppOf `ContinuousOn ||
+      p.isAppOf `MeasureTheory.IntegrableOn || p.isAppOf `MeasureTheory.MemLp) then #[p]
+  else #[]
+
 private partial def underFilter (fn src : Expr) : MetaM Expr := do
   let mut f := fn.consumeMData.headBeta
   if f.isAppOfArity `Set.preimage 4 then
@@ -1067,7 +1146,7 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
   let mut body := body
   for thm in #[``natTail, ``realTail, ``positiveAtTop, ``nonnegativeAtTop,
       ``negTail, ``posTail, ``positiveTail, ``realPunctured, ``complexPunctured,
-      ``firstTail, ``secondTail] do
+      ``firstTail, ``secondTail, ``firstPositive, ``secondPositive] do
     let t ← inferType (mkConst thm)
     if ← withReducibleAndInstances <| isDefEq src t.appArg! then
       let p := t.appFn!.appArg!
@@ -1083,8 +1162,8 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
       unless ← withReducibleAndInstances <| isDefEq src t.appArg! do continue
       unless ← withReducibleAndInstances <| isDefEq ty t.getAppArgs[0]! do continue
       let h := (mkApp t.appFn!.appArg! (.bvar 0)).headBeta
-      if (h.find? needsBound).isNone && (boundResult h || h.isAppOf `ite || h.isForall) then
-        body := .lam `hEventually h (body.liftLooseBVars 0 1) .default
+      for fact in eventualFacts h do
+        body := .lam `hEventually fact (body.liftLooseBVars 0 1) .default
       continue
     unless t.isAppOfArity `Filter.Tendsto 5 do continue
     unless ← withReducibleAndInstances <| isDefEq src t.getAppArgs[3]! do continue
@@ -1134,8 +1213,45 @@ private def onRange (s fn : Expr) : MetaM Expr := do
     let lt ← mkAppM ``LT.lt #[i, s.appArg!]
     withLocalDeclD `hRange lt fun h => mkLambdaFVars #[i, h] (mkApp f i).headBeta
 
+-- Restrict pointwise side conditions to the actual window. An ordinary ordered
+-- interval is available only after checking its orientation in the outer context.
+private def onInterval (fn a b : Expr) : MetaM Expr := do
+  let f := fn.consumeMData.headBeta
+  unless f.isLambda && (f.find? needsBound).isSome do return fn
+  let window ← if (← evidence (← mkLE a b) #[] 8).isSome then
+      mkAppM ``Set.Icc #[a, b]
+    else mkAppM ``Set.uIcc #[a, b]
+  withLocalDeclD f.bindingName! f.bindingDomain! fun x => do
+    withLocalDeclD `hWindow (← mkAppM ``Membership.mem #[window, x]) fun h =>
+      mkLambdaFVars #[x, h] (mkApp f x).headBeta
+
 private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   let some op := e.getAppFn.constName? | return none
+  -- Congruence and interval conversion lemmas pass the integrand separately
+  -- from its interval. Recover that interval from the instantiated conclusion.
+  if #[`intervalIntegral.integral_congr, `intervalIntegral.integral_congr_ae,
+      `IntervalIntegrable.congr, `IntervalIntegrable.congr_ae,
+      `intervalIntegrable_iff_integrableOn_Icc_of_le, `intervalIntegrable_iff_integrableOn_Ioc_of_le,
+      `intervalIntegrable_iff].contains op then
+    let t ← inferType e
+    let lhs := if t.isAppOfArity `Eq 3 || t.isAppOfArity `Iff 2 then t.appFn!.appArg! else t
+    if lhs.isAppOfArity `IntervalIntegrable 7 || lhs.isAppOfArity `intervalIntegral 7 then
+      let a := lhs.getAppArgs
+      let j := if lhs.isAppOf `intervalIntegral then 4 else 5
+      let mut args := e.getAppArgs
+      for i in [:args.size] do
+        let fn := args[i]!
+        if fn == a[3]! || (t.isAppOfArity `Eq 3 && t.appArg!.isAppOfArity `intervalIntegral 7 &&
+            fn == t.appArg!.getAppArgs[3]!) then
+          args := args.set! i (← onInterval fn a[j]! a[j+1]!)
+      return some args
+  -- A conjunction can state regularity before the quantity it bounds.
+  -- Check that premise independently and let it guard only its right operand.
+  if op == `And && e.getAppNumArgs == 2 then
+    let p := e.appFn!.appArg!
+    if analyticResult p || p.isAppOf `MeasureTheory.MemLp || p.isAppOf `MeasureTheory.IntegrableOn ||
+        p.isAppOf `Filter.Eventually then
+      return some #[p, mkLambda `hDomain .default p (e.appArg!.liftLooseBVars 0 1)]
   -- Use the two cases of ite in their respective branches. The condition
   -- and the decision procedure are still checked in the original context.
   if op == `ite && e.getAppNumArgs == 5 then
@@ -1276,6 +1392,11 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   if op == `Filter.map && e.getAppNumArgs == 4 then
     let a := e.getAppArgs
     return some (a.set! 2 (← underFilter a[2]! a[3]!))
+  -- Only the approximating family has the limit index. Its limit function
+  -- must be defined independently of any eventual assumptions on that index.
+  if e.isAppOfArity `TendstoUniformly 7 || e.isAppOfArity `TendstoUniformlyOn 8 then
+    let a := e.getAppArgs
+    return some (a.set! 4 (← underFilter a[4]! a[6]!))
   if op == `Filter.Tendsto && (e.getAppNumArgs == 5 || e.getAppNumArgs == 4) then
     let a := e.getAppArgs
     return some (a.set! 2 (← underFilter a[2]! a[3]!))
@@ -1375,18 +1496,6 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         if (a[i]!.find? needsBound).isSome && a[i]! == e.getAppArgs[i]! && (← withReducibleAndInstances <| isDefEq a[i]! args[2]!) then
           a := a.set! i (← underFilter a[i]! args[3]!)
   return some a
-
--- Restrict pointwise side conditions to the actual window. An ordinary ordered
--- interval is available only after checking its orientation in the outer context.
-private def onInterval (fn a b : Expr) : MetaM Expr := do
-  let f := fn.consumeMData.headBeta
-  unless f.isLambda && (f.find? needsBound).isSome do return fn
-  let window ← if (← evidence (← mkLE a b) #[] 8).isSome then
-      mkAppM ``Set.Icc #[a, b]
-    else mkAppM ``Set.uIcc #[a, b]
-  withLocalDeclD f.bindingName! f.bindingDomain! fun x => do
-    withLocalDeclD `hWindow (← mkAppM ``Membership.mem #[window, x]) fun h =>
-      mkLambdaFVars #[x, h] (mkApp f x).headBeta
 
 -- Only the integrand is restricted. The set, its defining map and the
 -- integrability obligation are inspected in the original context.
@@ -1637,6 +1746,12 @@ private def atWidth (w : ℕ → ℝ)
 private def wrongWidth (w : ℕ → ℝ)
     (_hw : Filter.Tendsto w Filter.atTop (nhdsWithin 0 (Set.Ioi 0))) : Prop :=
   Filter.Tendsto (fun n => 1 / w n) (pure 0) (nhds 0)
+private def uniformWidths : Prop :=
+  TendstoUniformly (fun q : ℝ × ℝ => fun x : ℝ => Real.sqrt q.1 * x) (fun _ => 0)
+    ((nhdsWithin (0 : ℝ) (Set.Ioi 0)).curry (nhdsWithin 0 (Set.Ioi 0)))
+private def badUniformLimit : Prop :=
+  TendstoUniformly (fun w : ℝ => fun x : ℝ => w * x) (fun x => Real.sqrt x)
+    (nhdsWithin 0 (Set.Ioi 0))
 private def onProduct : Prop :=
   Filter.Tendsto (fun q : ℝ × ℝ => 1 / (q.1 * q.2))
     ((nhdsWithin 0 (Set.Ioi 0)).curry (nhdsWithin 0 (Set.Ioi 0))) (nhds 0)
@@ -1690,6 +1805,16 @@ private def eventualRatio {ι : Type} (l : Filter ι) (f : ι → ℝ)
 private def wrongEventual {ι : Type} (l : Filter ι) (f g : ι → ℝ)
     (_h : Filter.Eventually (fun i => f i ≠ 0) l) : Prop :=
   Filter.Tendsto (fun i => 1 / g i) l (nhds 0)
+private def guardedTail {ι : Type*} (l : Filter ι) (f : ι → ℝ) : Prop :=
+  Filter.Eventually (fun i => f i ≠ 0) l ∧ Filter.Tendsto (fun i => (f i)⁻¹) l (nhds 0)
+private def wrongGuardedTail {ι : Type*} (l k : Filter ι) (f : ι → ℝ) : Prop :=
+  Filter.Eventually (fun i => f i ≠ 0) l ∧ Filter.Tendsto (fun i => (f i)⁻¹) k (nhds 0)
+private def pairedTail {ι : Type} (l : Filter ι) (f g : ι → ℝ)
+    (_h : Filter.Eventually (fun i => 0 < f i ∧ g i ≠ 0) l) : Prop :=
+  Filter.Tendsto (fun i => 1 / f i + 1 / g i) l (nhds 0)
+private def swappedTail {ι : Type} (l k : Filter ι) (f g : ι → ℝ)
+    (_h : Filter.Eventually (fun i => 0 < f i ∧ g i ≠ 0) k) : Prop :=
+  Filter.Tendsto (fun i => 1 / f i + 1 / g i) l (nhds 0)
 private def partialQuotient (a b : Nat) (_h : b ≠ 0) := a / b
 private def guardedInv {K : Type} [Field K] (x : K) (_h : x ≠ 0) := x⁻¹
 private def wrongInv {K : Type} [Field K] (x y : K) (_h : y ≠ 0) := x⁻¹
@@ -1722,6 +1847,16 @@ open MeasureTheory in
 private theorem unguardedIdentity (f : ℝ → ℝ) : (∫ x, f x) = ∫ x, f x := rfl
 
 open MeasureTheory in
+private theorem transportedIdentity (f g : ℝ → ℝ) (h : Integrable g) (he : g = f) :
+    (∫ x, f x) = ∫ x, f x := by
+  have _hi : Integrable f := he ▸ h
+  rfl
+open MeasureTheory in
+private theorem unrelatedIdentity (f g : ℝ → ℝ) (h : Integrable g) :
+    (∫ x, f x) = ∫ x, f x := by
+  have _hi : Integrable g := h
+  rfl
+open MeasureTheory in
 private noncomputable def guardedWindow (a b δ : ℝ) (f : ℝ → ℝ) (_hab : a ≤ b)
     (_hd : 0 < δ) (_hs : ∀ p ∈ Set.Icc a b, δ ≤ |f p|)
     (_hi : IntervalIntegrable (fun p => (f p)⁻¹) volume a b) := ∫ p in a..b, (f p)⁻¹
@@ -1737,6 +1872,16 @@ private def wrongRay : Prop :=
   MeasureTheory.IntegrableOn (fun x : ℝ => ((x - 2) ^ 2)⁻¹) (Set.Ioi 1)
 private def unsafeRay : Prop :=
   MeasureTheory.IntegrableOn (fun x : ℝ => (x ^ 2)⁻¹) (Set.Ioi (-1))
+open MeasureTheory in
+private def l2Guard (f : ℝ → ℝ) : Prop :=
+  MemLp f 2 volume ∧ Real.sqrt (∫ x, ‖f x‖ ^ 2) ≤ 1
+open MeasureTheory in
+private def wrongL2Guard (f g : ℝ → ℝ) : Prop :=
+  MemLp g 2 volume ∧ Real.sqrt (∫ x, ‖f x‖ ^ 2) ≤ 1
+private noncomputable def gapRoot (u v x : ℝ) (_h : |v| < |u|) :=
+  Real.sqrt (x ^ 2 + (u ^ 2 - v ^ 2))
+private noncomputable def wrongGapRoot (u v x : ℝ) (_h : |u| < |v|) :=
+  Real.sqrt (x ^ 2 + (u ^ 2 - v ^ 2))
 private noncomputable def goodDeriv (f : ℝ → ℝ) (x : ℝ) (_h : DifferentiableAt ℝ f x) := deriv f x
 private noncomputable def wrongPoint (f : ℝ → ℝ) (x y : ℝ) (_h : DifferentiableAt ℝ f x) := deriv f y
 private noncomputable def goodFDeriv (f : ℝ → ℝ) (x : ℝ) (_h : DifferentiableAt ℝ f x) := fderiv ℝ f x
@@ -1761,6 +1906,8 @@ run_cmd do
     unless (d.value.find? literalViolation).isSome == expected do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
+      (``guardedTail, true), (``wrongGuardedTail, false),
+      (``pairedTail, true), (``swappedTail, false),
       (``divergent, true), (``wrongDivergent, false), (``eventualRatio, true), (``wrongEventual, false),
       (``gapRatio, true), (``weightedGapRatio, true), (``unguardedGap, false), (``familyNorm, true), (``wrongFamily, false),
       (``sharedDenominator, true), (``separateBranches, false),
@@ -1782,9 +1929,11 @@ run_cmd do
     unless missing.isNone == expected do
       throwError "domain proof regression for {name}: {missing}"
   for (name, expected) in #[
+      (``l2Guard, true), (``wrongL2Guard, false), (``gapRoot, true), (``wrongGapRoot, false),
       (``positiveCoordinate, true), (``wrongCoordinate, false), (``mappedLimit, true), (``mappedZero, false),
       (``instRatio, true), (``gapComplex, true), (``gapComplexBad, false),
       (``filtered, true), (``filteredBad, false), (``atWidth, true), (``wrongWidth, false),
+      (``uniformWidths, true), (``badUniformLimit, false),
       (``onProduct, true), (``wrongProduct, false),
       (``guardedInv, true), (``wrongInv, false), (``invBranch, true),
       (``realRoot, true), (``negativeRoot, false), (``positiveLog, true), (``nonzeroLog, false),
@@ -1797,7 +1946,8 @@ run_cmd do
     let missing ← liftTermElabM <| missingBound #[] d.value
     unless missing.isNone == expected do
       throwError "domain proof regression for {name}: {missing}"
-  for (name, expected) in #[(``guardedIdentity, true), (``unguardedIdentity, false)] do
+  for (name, expected) in #[(``guardedIdentity, true), (``unguardedIdentity, false),
+      (``transportedIdentity, true), (``unrelatedIdentity, false)] do
     let .thmInfo t ← getConstInfo name | throwError "missing identity fixture {name}"
     let proofs := witnesses (← getEnv) t.value
     for term in #[t.type, t.value] do
@@ -1886,7 +2036,11 @@ run_cmd do
     let lemmas := (terms.foldl (fun acc (_, t) => acc ++ boundLemmas env t) #[]).toList.eraseDups.toArray
     let proofs := match info with
       | .thmInfo th => if terms.any (fun (_, t) => (t.find? analyticBound).isSome) then
-          (witnesses env th.value).toList.eraseDups.toArray else #[]
+          let ws := (witnesses env th.value).toList.eraseDups.toArray
+          if th.type.getForallBody.isAppOf `And && witnessKind th.type.getForallBody then
+            ws.push (mkConst name (th.levelParams.map Level.param))
+          else ws
+        else #[]
       | _ => #[]
     for (part, term) in terms do
       let failure ← liftTermElabM <| tryCatchRuntimeEx

@@ -39,10 +39,9 @@ instance bornMeasure_isProbabilityMeasure (P : POVM H Ω) (ρ : DensityOperator 
       ρ.hasSum_eigenvalues_eq_one.summable, ρ.hasSum_eigenvalues_eq_one.tsum_eq]
     simp
 
-/-- The real mean of a measured random variable. As for Mathlib's Bochner integral,
-physical use of this value requires integrability, expressed separately. -/
+/-- The real mean of a measured random variable with finite absolute first moment. -/
 def measurementExpectation (P : POVM H Ω) (ρ : DensityOperator H)
-    (f : Ω → ℝ) : ℝ :=
+    (f : Ω → ℝ) (_hf : Integrable f (bornMeasure P ρ)) : ℝ :=
   ∫ x, f x ∂(bornMeasure P ρ)
 
 /-- If an observable represents the scalar first moments, the integrable measurement mean
@@ -50,14 +49,18 @@ is exactly its real trace pairing in every density state. -/
 theorem measurementExpectation_eq_real_expectation
     (P : POVM H Ω) (ρ : DensityOperator H) (f : Ω → ℝ) (A : Observable H)
     (hf : Integrable f (bornMeasure P ρ)) (hA : P.RepresentsFirstMoment f A) :
-    measurementExpectation P ρ f = ρ.realExpectation A := by
+    measurementExpectation P ρ f hf = ρ.realExpectation A := by
   have hsum := ρ.hasSum_real_expectation A
   unfold measurementExpectation
-  unfold bornMeasure at *
-  rw [integral_sum_measure hf, ← hsum.tsum_eq]
-  apply tsum_congr
+  unfold bornMeasure at hf ⊢
+  have hi (a : EigenvectorIndex ρ.isTraceClass.isCompact) :=
+    hf.mono_measure (Measure.le_sum _ a)
+  apply (hasSum_integral_measure hf).unique
+  refine hsum.congr_fun ?_
   intro a
-  rw [integral_smul_measure, ENNReal.toReal_ofReal (eigenvalue_nonneg_of_isPositive ρ.isTraceClass.isCompact ρ.pos a), smul_eq_mul, (hA _).2]
+  obtain ⟨hfa, hval⟩ := hA (eigenvectorFamily ρ.isTraceClass.isCompact a)
+  rw [integral_smul_measure, ENNReal.toReal_ofReal (eigenvalue_nonneg_of_isPositive
+    ρ.isTraceClass.isCompact ρ.pos a), smul_eq_mul, hval]
 
 /-- The complex embedding of Born's probability is its defining trace. -/
 theorem coe_bornProbability (P : POVM H Ω) (ρ : DensityOperator H)
@@ -128,12 +131,22 @@ theorem bornMeasure_map {N : Type*} [MeasurableSpace N] (P : POVM H Ω)
   rw [Measure.map_sum hg.aemeasurable]
   exact congrArg Measure.sum (funext fun _ => (Measure.map_smul _ hg.aemeasurable).symm)
 
-/-- Relabeling outcomes commutes with the probabilistic mean. -/
-theorem measurementExpectation_map {N : Type*} [MeasurableSpace N] (P : POVM H Ω)
+/-- Relabeling transports the finite absolute first moment in either direction. -/
+theorem integrable_bornMeasure_map_iff {N : Type*} [MeasurableSpace N] (P : POVM H Ω)
     (ρ : DensityOperator H) (g : Ω → N) (hg : Measurable g)
     (f : N → ℝ) (hf : StronglyMeasurable f) :
-    measurementExpectation (P.map g hg) ρ f =
-      measurementExpectation P ρ (f ∘ g) := by
+    Integrable f (bornMeasure (P.map g hg) ρ) ↔ Integrable (f ∘ g) (bornMeasure P ρ) := by
+  rw [bornMeasure_map P ρ g hg]
+  exact integrable_map_measure hf.aestronglyMeasurable hg.aemeasurable
+
+/-- Relabeling outcomes commutes with the probabilistic mean of an integrable quantity. -/
+theorem measurementExpectation_map {N : Type*} [MeasurableSpace N] (P : POVM H Ω)
+    (ρ : DensityOperator H) (g : Ω → N) (hg : Measurable g)
+    (f : N → ℝ) (hf : StronglyMeasurable f) (hi : Integrable (f ∘ g) (bornMeasure P ρ)) :
+    measurementExpectation (P.map g hg) ρ f ((integrable_bornMeasure_map_iff P ρ g hg f hf).mpr hi) =
+      measurementExpectation P ρ (f ∘ g) hi := by
+  have hmap := (integrable_bornMeasure_map_iff P ρ g hg f hf).mpr hi
+  have hpush := (integrable_map_measure hf.aestronglyMeasurable hg.aemeasurable).mpr hi
   unfold measurementExpectation
   rw [bornMeasure_map P ρ g hg]
   exact integral_map_of_stronglyMeasurable hg hf

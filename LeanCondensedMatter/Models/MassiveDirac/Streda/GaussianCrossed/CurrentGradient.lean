@@ -132,7 +132,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq
 private theorem continuous_firstHarmonicRadialWeight (radius hbar : ℝ) [NeZero hbar] :
     Continuous (fun p : ℝ => (p : ℂ) ^ 2 * polarFourierAngularKernel 1 (p * radius / hbar)) :=
   (Complex.continuous_ofReal.pow 2).mul
-    ((continuous_polarFourierAngularKernel 1).comp (by fun_prop))
+    ((continuous_polarFourierAngularKernel 1).comp
+      ((continuous_id.mul continuous_const).div continuous_const fun _ => NeZero.ne hbar))
 
 /-- The physical RA first-harmonic *difference moment*, with exactly
 one radial physical momentum measure. It is the derivative kernel of
