@@ -1,0 +1,141 @@
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FermiDirac
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.OneBodyDensity
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
+
+set_option linter.style.header false
+
+/-!
+# Finite free-fermion density response
+
+A permutation σ represents k ↦ k + q on a periodic grid, preserving any spectator
+spin label. We use the extensive polarization and energy units of
+[Tafuri et al., Eqs. (10.180)–(10.183)](https://arxiv.org/pdf/2507.09229#page=315).
+The potential enters with a plus sign, hence the minus sign on the connected
+Euclidean correlation. At zero Matsubara energy the equilibrium response
+retains the equal-energy block. No retarded boundary limit is taken.
+-/
+
+namespace SecondQuantization.Fermionic
+
+open QuantumTheory.LinearResponse AlgebraicFock
+
+noncomputable section
+
+variable {M : Type*} [Fintype M] (ε : M → ℝ) (β μ : ℝ)
+
+/-- Static polarization with the Fermi derivative on the full degenerate block. -/
+def staticLindhard (σ : Equiv.Perm M) : ℝ :=
+  let f := Common.thermalOccupation .fermion (fun i => ε i - μ) β
+  ∑ j, if ε (σ j) = ε j then -(β * f j * (1 - f j))
+    else (f (σ j) - f j) / (ε (σ j) - ε j)
+
+theorem staticLindhard_nonpos (σ : Equiv.Perm M) (hβ : 0 ≤ β) :
+    staticLindhard ε β μ σ ≤ 0 := by
+  let f := Common.thermalOccupation .fermion (fun i => ε i - μ) β
+  have hf (i : M) : f i = (Real.exp (β * (ε i - μ)) + 1)⁻¹ := by
+    simp [f, Common.thermalOccupation]
+  have ha (i j : M) (h : ε i ≤ ε j) : f j ≤ f i := by
+    rw [hf, hf]
+    exact inv_anti₀ (by positivity)
+      (add_le_add (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (sub_le_sub_right h μ) hβ)) le_rfl)
+  unfold staticLindhard
+  dsimp only
+  apply Finset.sum_nonpos
+  intro j _
+  split
+  · have h₁ : f j ≤ 1 := by
+      rw [hf]
+      exact inv_le_one_of_one_le₀ (le_add_of_nonneg_left (Real.exp_pos _).le)
+    have h₀ : 0 ≤ f j := by rw [hf]; positivity
+    exact neg_nonpos.mpr (mul_nonneg (mul_nonneg hβ h₀) (sub_nonneg.mpr h₁))
+  next h =>
+    rcases lt_or_gt_of_ne h with hl | hl
+    · rw [← neg_div_neg_eq, neg_sub, neg_sub]
+      exact div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (ha _ _ hl.le)) (sub_nonneg.mpr hl.le)
+    · exact div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (ha _ _ hl.le)) (sub_nonneg.mpr hl.le)
+
+/-- At zero transfer the equilibrium polarization is minus the derivative
+of the mean particle number with respect to chemical potential. -/
+theorem hasDerivAt_sum_occupation_eq_neg_staticLindhard :
+    HasDerivAt (fun x => ∑ i, Common.thermalOccupation .fermion (fun j => ε j - x) β i)
+      (-staticLindhard ε β μ (Equiv.refl M)) μ := by
+  simp only [staticLindhard, Equiv.refl_apply, ↓reduceIte, ← Finset.sum_neg_distrib, neg_neg]
+  apply HasDerivAt.fun_sum
+  intro i _
+  have h := (hasDerivAt_fermiDiracOccupation β (ε i - μ)).comp μ
+    ((hasDerivAt_id' μ).const_sub (ε i))
+  apply h.congr_deriv
+  simp only [Common.thermalOccupation, Common.Statistics.zetaInt_fermion, Int.cast_neg,
+    Int.cast_one, sub_neg_eq_add, fermiDiracDerivativeProfile]
+  have hp : 0 < Real.exp (β * (ε i - μ)) + 1 := by positivity
+  field_simp
+  ring
+
+variable [LinearOrder M]
+
+/-- The real occupation sum is the expectation of the Fock number operator. -/
+theorem expectation_totalNumberOperator_grandCanonical :
+    (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation
+      (Common.finiteHilbertOperatorAlgEquiv (totalNumberOperator (Mode := M))) =
+        ((∑ i, Common.thermalOccupation .fermion (fun j => ε j - μ) β i : ℝ) : ℂ) := by
+  rw [← trace_oneBodyDensityMatrix, oneBodyDensityMatrix_finiteGrandCanonicalGibbsDensityOperator]
+  simp [Matrix.trace]
+
+/-- Fourier component of the number density, ∑ⱼ c†_{σ j} cⱼ. -/
+def densityMode (σ : Equiv.Perm M) : Module.End ℂ (OccupationFock M) :=
+  occupationDgamma (fun i j => if i = σ j then 1 else 0)
+
+/-- The finite Lindhard sum on the bosonic Matsubara grid, with the static
+term evaluated before any limit in momentum or frequency. -/
+theorem neg_integral_densityMode_eq_lindhard (σ : Equiv.Perm M) (ν : ℝ)
+    (hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1) :
+    let f := Common.thermalOccupation .fermion (fun i => ε i - μ) β
+    -(∫ τ in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
+      connectedCorrelation (Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β)
+        (imaginaryTimeEvolve ε τ (densityMode σ))
+        (imaginaryTimeEvolve ε 0 (densityMode σ.symm))) =
+      if ν = 0 then (staticLindhard ε β μ σ : ℂ)
+      else ∑ j, ((f (σ j) - f j : ℝ) : ℂ) /
+        (((ε (σ j) - ε j : ℝ) : ℂ) + Complex.I * (ν : ℂ)) := by
+  intro f
+  unfold densityMode
+  rw [integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode ε β μ ν hphase,
+    finiteLehmannTableComplexEnergyResponse, Fintype.sum_prod_type, freeBilinearZeroModeCovariance,
+    Finset.mul_sum, ← Finset.sum_add_distrib]
+  simp only [Finset.mul_sum, ← Finset.sum_add_distrib, FiniteLehmannTable.transitionNumerator]
+  rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
+  by_cases hn : ν = 0
+  · subst ν
+    rw [ite_eq_left rfl, staticLindhard]
+    simp only [Complex.ofReal_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [Finset.sum_eq_single (σ j)]
+    · simp only [Equiv.symm_apply_apply, ↓reduceIte, mul_one, Complex.ofReal_zero, mul_zero, add_zero]
+      by_cases he : ε (σ j) = ε j
+      · simp [he, f, Common.thermalOccupation]
+        <;> ring
+      · rw [Complex.simplePoleFinitePart_eq_div _ _ (Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr he))]
+        simp [he, f]
+        <;> ring
+    · intro i _ hi
+      simp [hi]
+    · simp
+  · rw [ite_eq_right hn]
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [Finset.sum_eq_single (σ j)]
+    · have hd : ((ε (σ j) - ε j : ℝ) : ℂ) + Complex.I * (ν : ℂ) ≠ 0 := by
+        intro h
+        exact hn (by simpa using congrArg Complex.im h)
+      rw [Complex.simplePoleFinitePart_eq_div _ _ hd]
+      simp [hn, f]
+      <;> ring
+    · intro i _ hi
+      simp [hi]
+    · simp
+
+end
+end SecondQuantization.Fermionic

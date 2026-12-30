@@ -171,6 +171,15 @@ derives cancellation of the actual static hopping contact, including degenerate
 energies, and `tendsto_freePeierlsConductivity_re_zero` gives zero real DC
 conductivity with commuting site positions at fixed finite volume.
 
+The [finite Lindhard sum](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/Lindhard.lean)
+specializes the connected free bubble to a momentum permutation and its inverse.
+Mathlib's finite sum reindexing and differentiation rules reduce the two vertices
+to one transition sum and differentiate the mean number. With a positive potential
+coupling the static polarization is nonpositive. Equal energies contribute
+`−β f(1−f)`, including at zero transfer, where the result is `−∂⟨N⟩/∂μ`.
+This is the extensive equilibrium response. RPA screening and a continuum
+long-wavelength limit require separate arguments.
+
 The [finite quenched Bastin comparison](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticResponse.lean)
 `tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin` sends positive
 switching rate and resolvent width to zero independently, at fixed finite volume,
