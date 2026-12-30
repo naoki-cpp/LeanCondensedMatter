@@ -72,13 +72,25 @@ to characterize stationary densities, without an energy basis or a Gibbs assumpt
 
 `Frequency` owns the transform convention, real-valued harmonic profiles, convergence hypotheses
 and filter orders. `Lehmann.Transition` is scalar transition data independent of the operator
-realization. `Lehmann.Eigenbasis.Data` supplies the basis, energy and state data;
+realization. `Lehmann.Eigenbasis.Data` uses Mathlib’s `eigenvectorBasis` and `eigenvalues`
+for any normalized nonnegative weights in finite dimension. A single occupied eigenvector and
+the Boltzmann weights in `Lehmann.Eigenbasis.Gibbs` use that same construction.
+The Gibbs density agrees with the heat operator normalized by its trace in any finite
+energy eigenbasis with those weights, including in degenerate eigenspaces.
 `Lehmann.Eigenbasis.Dynamics` constructs the density state and proves the commutator
 expansion using Hilbert basis completeness and Mathlib’s `Equiv.hasSum_iff` and `HasSum.sub`.
 The ordered products are absolutely summable, so exchanging the indices in the reverse product
 gives the factor `pₘ − pₙ` without a finite-index assumption. The time-domain kernel uses
 the weights scaled by `i/ℏ`. The finite table uses the reverse commutator and hence `pₙ − pₘ`.
 The frequency-domain representation handles positive switching and time integration.
+
+For a bounded self-adjoint Hamiltonian `K`, the shift `z • 1 − [K, ·]` is invertible
+when `Im z ≠ 0`, even on an infinite-dimensional Hilbert space. Mathlib’s
+`IsSelfAdjoint.im_eq_zero_of_mem_spectrum` applies to an element of a C⋆-algebra.
+The commutator acts on the Banach space of operators. Its real spectrum follows from
+`spectrum.exp_mem_exp` and the norm bound for unitary conjugation in both time directions
+(`Math.Analysis.Calculus.ExponentialConjugation`). This argument requires no state.
+The finite Lehmann sum and the Gibbs trace enter when evaluating the response.
 
 The directories describe semantic responsibilities, not an assertion of a strict linear import
 order. A response kernel depends on free dynamics, while the Kubo theorem also depends on

@@ -3,6 +3,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperat
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Gibbs
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara
 import LeanCondensedMatter.QuantumTheory.Gibbs.HeatOperator
@@ -128,8 +129,10 @@ theorem finiteComplexGibbsFunctional_apply (K A : ℱ →L[ℂ] ℱ) (β : ℝ) 
 functional to a compatible self-adjoint Hamiltonian. -/
 theorem finiteComplexGibbsFunctional_eq_gibbs_expectation
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    [FiniteDimensional ℂ H] [Nontrivial H] (K : Observable H) (β : ℝ) (A : H →L[ℂ] H) :
-    finiteComplexGibbsFunctional K.1 β A = (gibbsState K β).expectation A := by
+    [FiniteDimensional ℂ H] [Nontrivial H] (K : Observable H) (β : ℝ) :
+    finiteComplexGibbsFunctional K.1 β = (gibbsState K β).expectation := by
+  apply ContinuousLinearMap.ext
+  intro A
   rw [finiteComplexGibbsFunctional_apply, ← gibbsOp_eq_exp,
     gibbsState_expectation_eq_trace_mul_inv]
 
@@ -305,10 +308,8 @@ theorem integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexE
   have hc : analyticNormalizedOneInsertionTrace energy V (finiteContinuousOperatorAlgEquiv C) β lam =
       (eigenbasisDensityOperator system data).expectation channel.observableVariation := by
     rw [← finiteComplexGibbsFunctional_eq_analyticNormalizedOneInsertionTrace, ← hH, ← hC,
-      finiteComplexGibbsFunctional_eq_gibbs_expectation, gibbsState_eq_eigenbasisGibbsDensityOperator
-        system.hamiltonian β data.basis data.energy (eigenbasisGibbsSummable_of_finite data.energy β)
-        data.hamiltonian_apply_basis,
-      ← eigenbasisDensityOperator_eq_eigenbasisGibbsDensityOperator system data β hp]
+      finiteComplexGibbsFunctional_eq_gibbs_expectation,
+      gibbsState_eq_eigenbasisDensityOperator system data β hp]
   dsimp only
   simp_rw [analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation
     energy V A B β _ lam system.hamiltonian hH]
