@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping
-import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean
+import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Antiunitary
+import Mathlib.Analysis.CStarAlgebra.Matrix
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
 import LeanCondensedMatter.Transport.OnsagerCasimir
 
@@ -17,7 +18,7 @@ charge coupled to the scalar position force to one. See Shi et al.,
 -/
 
 namespace QuantumTheory.Models.RashbaExchange.ForceReciprocity
-open SpinfulModes LinearResponse Transport ContinuousLinearMap
+open SpinfulModes LinearResponse Transport
 open scoped BigOperators Matrix
 noncomputable section
 
@@ -106,8 +107,8 @@ private abbrev forward (M : Site → ℝ) : Matrix (Ix Site) (Ix Site) ℂ :=
 
 omit [Fintype Site] in
 private theorem forward_reverse (M : Site → ℝ) (i j : Ix Site) :
-    star (forward geometry bond onsite M (flip i) (flip j)) =
-      phase i * phase j * forward geometry bond onsite (-M) i j := by
+    phase i * star (forward geometry bond onsite M (flip i) (flip j)) =
+      forward geometry bond onsite (-M) i j * phase j := by
   obtain ⟨⟨u,a⟩,rfl⟩ := (toLex : Site × Fin 2 ≃ Ix Site).surjective i
   obtain ⟨⟨v,b⟩,rfl⟩ := (toLex : Site × Fin 2 ≃ Ix Site).surjective j
   by_cases huv : u = v
@@ -146,17 +147,9 @@ theorem realSpaceSystem_hamiltonian_eq_hopping (M : Site → ℝ) :
 private theorem hamiltonian_reverse (M : Site → ℝ) :
     (spinTimeReversal (Site := Site)).conjugateOperator (realSpaceSystem geometry bond onsite M).hamiltonian.1 =
       (realSpaceSystem geometry bond onsite (-M)).hamiltonian.1 := by
-  apply transform
-  intro i j
-  have h := forward_reverse geometry bond onsite M i j
-  have hr := congrArg star (forward_reverse geometry bond onsite M j i)
-  simp only [star_mul, star_star, star_phase] at hr
-  change phase i * star (forward geometry bond onsite M (flip i) (flip j) +
-    star (forward geometry bond onsite M (flip j) (flip i))) =
-    (forward geometry bond onsite (-M) i j + star (forward geometry bond onsite (-M) j i)) * phase j
-  rw [star_add, star_star, h, hr]
-  linear_combination ((phase j * forward geometry bond onsite (-M) i j) +
-    (phase j * star (forward geometry bond onsite (-M) j i))) * (phase_mul i)
+  have h := transform (forward geometry bond onsite M) (forward geometry bond onsite (-M))
+    (forward_reverse geometry bond onsite M)
+  simp only [realSpaceSystem, map_add, map_star, LinearIsometryEquiv.conjugateOperator_star, h]
 
 private def coordinate (i : Bool) (x : Ix Site) : ℝ :=
   if i then (geometry (ofLex x).1).2 * (if (ofLex x).2 = 0 then 1/2 else -1/2)
@@ -185,27 +178,6 @@ private theorem displacement_reverse (i : Bool) :
   · have nh : flip a ≠ flip b := fun e => h (by simpa using congrArg flip e)
     simp [Matrix.diagonal, Matrix.smul_apply, h, nh]
 
-private theorem gibbs_reverse {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [CompleteSpace H] [FiniteDimensional ℂ H] [Nontrivial H] (Θ : H ≃ₗᵢ⋆[ℂ] H)
-    (A B : Observable H) (β : ℝ) (h : Θ.conjugateOperator A.1 = B.1) :
-    Θ.conjugateOperator (gibbsState A β).op = (gibbsState B β).op := by
-  have he : Θ.conjugateOperator (gibbsOp A β) = gibbsOp B β := by
-    rw [gibbsOp_eq_exp, gibbsOp_eq_exp, Θ.conjugateOperator_exp]
-    exact congrArg NormedSpace.exp (by
-      calc
-        Θ.conjugateOperator ((-β) • A.1) = (-β) • Θ.conjugateOperator A.1 :=
-          Θ.conjugateOperatorReal.map_smul _ _
-        _ = _ := congrArg ((-β) • ·) h)
-  have hz : gibbsPartitionFunction B β = gibbsPartitionFunction A β := by
-    apply Complex.ofReal_injective
-    have e := Θ.conjugateOperator_trace (isTraceClass_of_finiteDimensional _)
-      (isTraceClass_of_finiteDimensional _) he
-    have id (K : Observable H) : (gibbsPartitionFunction K β : ℂ) =
-        (isTraceClass_of_finiteDimensional (gibbsOp K β)).trace := IsTraceClass.coe_realTrace _ _
-    simpa only [← id A, ← id B, Complex.star_def, Complex.conj_ofReal] using e
-  rw [gibbsState_op, gibbsState_op, hz]
-  exact (Θ.conjugateOperatorReal.map_smul _ _).trans (congrArg ((gibbsPartitionFunction A β)⁻¹ • ·) he)
-
 /-- The exchange texture is reversed at every site. Both displacement forces
 use the same finite Gibbs ensemble convention and volume normalization. -/
 def reciprocityData [Nonempty Site] (β : ℝ) :
@@ -218,7 +190,10 @@ def reciprocityData [Nonempty Site] (β : ℝ) :
   density_stationary M := commute_gibbsState_op _ β (Commute.refl _)
   timeReversal := spinTimeReversal
   hamiltonian_reverse := hamiltonian_reverse geometry bond onsite
-  density_reverse M := gibbs_reverse _ _ _ β (hamiltonian_reverse geometry bond onsite M)
+  density_reverse M := conjugateOperator_gibbsState_op (spinTimeReversal (Site := Site))
+    (realSpaceSystem geometry bond onsite M).hamiltonian
+    (realSpaceSystem geometry bond onsite (-M)).hamiltonian β
+    (hamiltonian_reverse geometry bond onsite M)
   observable _ := displacement geometry
   parity := parity
   parity_sign i := by cases i <;> simp [parity]

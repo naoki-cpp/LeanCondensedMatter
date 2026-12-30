@@ -1,8 +1,6 @@
 import LeanCondensedMatter.Transport.Topology
 import LeanCondensedMatter.Math.Geometry.Berry.Pointwise
 import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Antiunitary
-import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
-import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace
 import Mathlib.MeasureTheory.Group.Measure
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -63,11 +61,6 @@ theorem berryCurvature_timeReversed (k u v : K) :
     change Θ.conjugateOperatorReal ((fderiv ℝ P.projector (-k)) (-w)) = _
     rw [map_neg, map_neg]
     rfl
-  have ht (A : H →L[ℂ] H) : finiteDimensionalOperatorTrace (Θ.conjugateOperator A) =
-      star (finiteDimensionalOperatorTrace A) := by
-    simpa only [finiteDimensionalOperatorTrace_apply, IsTraceClass.trace_eq_linearMap_trace]
-      using Θ.conjugateOperator_trace (isTraceClass_of_finiteDimensional A)
-        (isTraceClass_of_finiteDimensional (Θ.conjugateOperator A)) rfl
   apply Complex.ofReal_injective
   rw [coe_berryCurvature, hd, hd, Complex.ofReal_neg]
   have h := congrArg (starRingEnd ℂ) (P.coe_berryCurvature (-k) u v)
@@ -76,7 +69,8 @@ theorem berryCurvature_timeReversed (k u v : K) :
   rw [h, neg_neg, BerryGeometry.projectorCurvatureComplex, neg_mul_neg, neg_mul_neg,
     show (P.timeReversed Θ).projector k =
       Θ.conjugateOperator (P.projector (-k)) from rfl,
-    ← Θ.conjugateOperator_mul, ← Θ.conjugateOperator_mul, ← map_sub, ← Θ.conjugateOperator_mul, ht]
+    ← Θ.conjugateOperator_mul, ← Θ.conjugateOperator_mul, ← map_sub, ← Θ.conjugateOperator_mul,
+    Θ.finiteDimensionalOperatorTrace_conjugateOperator]
   rfl
 
 /-- Time-reversed partners have opposite Chern integrals on any reciprocal

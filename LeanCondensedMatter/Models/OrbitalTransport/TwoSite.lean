@@ -363,9 +363,8 @@ noncomputable def reciprocityData (Δ t β : ℝ) :
   density_stationary := fun _ => commute_gibbsState_op _ β (Commute.refl _)
   timeReversal := EuclideanSpace.coordinateConjugation (Fin 4)
   hamiltonian_reverse := fun _ => hamiltonian_reverse Δ t
-  density_reverse := fun _ => gibbsState_op_fixed_of_hamiltonian_fixed (system Δ t).hamiltonian β
-    (EuclideanSpace.coordinateConjugation (Fin 4)).conjugateOperatorRingHom
-    (EuclideanSpace.coordinateConjugation (Fin 4)).conjugateOperator.continuous (hamiltonian_reverse Δ t)
+  density_reverse _ := conjugateOperator_gibbsState_op (EuclideanSpace.coordinateConjugation (Fin 4))
+    (system Δ t).hamiltonian (system Δ t).hamiltonian β (hamiltonian_reverse Δ t)
   observable := fun _ => displacement
   parity := fun i => if i = 0 then 1 else -1
   parity_sign := by intro i; split_ifs <;> simp

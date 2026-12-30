@@ -97,7 +97,7 @@ theorem finiteRashbaMomentum_singleOccupied_response
         finiteLehmannTableResponse hbar (hscale := ⟨hhbar.ne'⟩) ω η (finiteLehmannTableOfEigenbasis one data (F J) (F B)) +
           ρ contact := by
   exact finiteRashbaMomentum_response_of_occupied_eigenbasis params momentum hbar hhbar
-    (.ofSingleOccupied _ occupied) occupied (by simp [EnergyEigenbasisLehmannData.ofSingleOccupied])
+    (.ofSingleOccupied _ occupied) occupied (by simp)
     spinScale component measured source q contact ω η hη
 
 end

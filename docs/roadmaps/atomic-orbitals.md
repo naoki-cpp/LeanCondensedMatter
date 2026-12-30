@@ -121,7 +121,9 @@ For a supplied envelope invariant along the rotation orbit of the evaluation poi
 `cartesianOrbitalFunction_angularMomentum` identifies the pointwise pullback generator
 with the action of the Cartesian matrix on the coefficients. The invariant radial
 factor can be pulled through the derivative without differentiating the envelope.
-The coefficient matrices are Hermitian and their squared sum is 2ℏ² times the identity
+In the real Cartesian basis the coefficient matrices obey both `Lᵢ† = Lᵢ` and
+`Lᵢᵀ = −Lᵢ` (`transpose_cartesianAngularMomentum`). Thus complex conjugation reverses
+orbital angular momentum. Their squared sum is 2ℏ² times the identity
 (`sum_cartesianAngularMomentum_sq`).
 
 Remaining steps include checking H₀ and proving B is a basis of H₂.
