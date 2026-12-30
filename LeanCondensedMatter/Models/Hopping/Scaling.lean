@@ -80,6 +80,7 @@ include ht hp hP
 
 private theorem tendsto_log_longitudinal_div_barrier :
     Tendsto (fun x => log (A.longitudinal x) / A.barrier x) l (𝓝 (-1)) := by
+  have _ht : ∀ᶠ x in l, A.barrier x ≠ 0 := (ht.eventually (eventually_gt_atTop 0)).mono fun _ h => h.ne'
   have h := hP.sub_const 1
   rw [zero_sub] at h
   refine h.congr' ?_
@@ -89,6 +90,7 @@ private theorem tendsto_log_longitudinal_div_barrier :
 
 /-- A subexponential longitudinal prefactor preserves approach to zero from above. -/
 theorem tendsto_longitudinal : Tendsto A.longitudinal l (𝓝[>] 0) := by
+  have _ht : ∀ᶠ x in l, A.barrier x ≠ 0 := (ht.eventually (eventually_gt_atTop 0)).mono fun _ h => h.ne'
   have h := (A.tendsto_log_longitudinal_div_barrier ht hp hP).neg_mul_atTop
     (by norm_num) ht
   refine (Real.tendsto_exp_atBot_nhdsGT.comp h).congr' ?_
@@ -96,24 +98,42 @@ theorem tendsto_longitudinal : Tendsto A.longitudinal l (𝓝[>] 0) := by
   have hpos : 0 < A.longitudinal x := mul_pos hx (exp_pos _)
   rw [Function.comp_apply, div_mul_cancel₀ _ ht'.ne', exp_log hpos]
 
+private theorem eventually_log_longitudinal_ne_zero :
+    ∀ᶠ x in l, log (A.longitudinal x) ≠ 0 := by
+  have h := tendsto_nhdsWithin_iff.mp (A.tendsto_longitudinal ht hp hP)
+  exact (h.2.and (h.1.eventually (Iio_mem_nhds zero_lt_one))).mono fun _ hx =>
+    (Real.log_neg hx.1 hx.2).ne
+
 /-- The limiting log ratio is `2 − c` for subexponential prefactors. The Hall
 signal must eventually be nonzero but need not keep a fixed sign. -/
 theorem tendsto_log_anomalousHall_div_log_longitudinal
     (hh : ∀ᶠ x in l, A.hallPrefactor x ≠ 0)
     (hH : Tendsto (fun x => log |A.hallPrefactor x| / A.barrier x) l (𝓝 0)) :
+    have _hn := A.eventually_log_longitudinal_ne_zero ht hp hP
     Tendsto (fun x => log |A.anomalousHall x| / log (A.longitudinal x))
       l (𝓝 (2 - A.enhancement)) := by
+  intro hn
+  have _ht : ∀ᶠ x in l, A.barrier x ≠ 0 := (ht.eventually (eventually_gt_atTop 0)).mono fun _ h => h.ne'
   have hx := A.tendsto_log_longitudinal_div_barrier ht hp hP
   have h := ((hH.add (hP.const_mul A.enhancement)).add
     (hx.const_mul (2 - A.enhancement))).div hx (by norm_num)
   rw [show (0 + A.enhancement * 0 + (2 - A.enhancement) * (-1)) / (-1) =
       2 - A.enhancement by ring] at h
   refine h.congr' ?_
-  filter_upwards [hp, hh, ht.eventually (eventually_gt_atTop 0)] with x px hx' tx
+  change ∀ᶠ x in l, (log |A.hallPrefactor x| / A.barrier x +
+      A.enhancement * (log (A.prefactor x) / A.barrier x) +
+      (2 - A.enhancement) * (log (A.longitudinal x) / A.barrier x)) /
+      (log (A.longitudinal x) / A.barrier x) =
+    log |A.anomalousHall x| / log (A.longitudinal x)
+  refine (((hp.and hh).and (ht.eventually (eventually_gt_atTop 0))).and hn).mono ?_
+  intro x hdata
+  have px := hdata.1.1.1
+  have hx' := hdata.1.1.2
+  have tx := hdata.1.2
+  have hn' := hdata.2
   have lx : 0 < A.longitudinal x := mul_pos px (exp_pos _)
   have pm := Real.rpow_pos_of_pos px A.enhancement
   have lm := Real.rpow_pos_of_pos lx (2 - A.enhancement)
-  simp only [Pi.div_apply]
   rw [A.anomalousHall_eq_rpow px, abs_mul, abs_mul, abs_of_pos pm, abs_of_pos lm,
     log_mul (mul_ne_zero (abs_ne_zero.mpr hx') pm.ne') lm.ne',
     log_mul (abs_ne_zero.mpr hx') pm.ne', Real.log_rpow px, Real.log_rpow lx,

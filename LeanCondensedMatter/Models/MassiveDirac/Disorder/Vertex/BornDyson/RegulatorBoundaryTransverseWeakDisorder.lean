@@ -30,7 +30,7 @@ open Filter MeasureTheory QuantumTheory.Transport
 open scoped Interval
 
 private theorem currentRungBoundary_yx_mul_xxNumerator_eq_xx_mul_yxNumerator
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) :
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
         v m probeEnergy disorderStrength hbar pMax 1 *
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
@@ -46,7 +46,7 @@ private theorem currentRungBoundary_yx_mul_xxNumerator_eq_xx_mul_yxNumerator
 /-- At fixed cutoff beyond the metallic shell, the transverse zero-broadening current-rung
 coefficient divided by `W` has a finite one-sided weak-disorder limit. -/
 theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
-    (v m probeEnergy hbar pMax : ℝ)
+    (v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
@@ -59,6 +59,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
       (nhds
         (((Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m /
           (v ^ 2 * (probeEnergy ^ 2 + m ^ 2)) : ℝ) : ℂ))) := by
+  letI : NeZero v := ⟨hvelocity⟩
   let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
   let x := fun disorderStrength : ℝ =>
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
@@ -96,7 +97,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
   have hrx : Tendsto rx l
       (nhds (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-        m probeEnergy : ℂ)) := by
+        m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal) : ℂ)) := by
     simpa [rx, l, Matrix.cons_val_zero, Matrix.cons_val_one] using tendsto_pi_nhds.mp hrung 0
   have hx : Tendsto x l (nhds (((probeEnergy ^ 2 - m ^ 2 : ℝ) : ℂ))) := by
     have hcont : ContinuousAt x 0 := by
@@ -120,7 +121,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
   have htarget :
       c *
           ((continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-              m probeEnergy : ℂ) * (((probeEnergy ^ 2 - m ^ 2 : ℝ) : ℂ))⁻¹) =
+              m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal) : ℂ) * (((probeEnergy ^ 2 - m ^ 2 : ℝ) : ℂ))⁻¹) =
         (((Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m /
           (v ^ 2 * (probeEnergy ^ 2 + m ^ 2)) : ℝ) : ℂ)) := by
     dsimp [c]

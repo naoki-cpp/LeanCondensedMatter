@@ -161,8 +161,12 @@ private theorem localOrbitalMoment_entries (site : Fin 2) :
            0, 0, 0, -Complex.I;
            0, 0, Complex.I, 0] := by
   fin_cases site <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [localOrbitalMoment_apply, siteOrbitalBasis, finProdFinEquiv,
-      Fin.divNat, Fin.modNat, QuantumTheory.planarOrbitalMatrix_eq_pauliY,
+    simp [localOrbitalMoment_apply,
+      show siteOrbitalBasis.symm 0 = (0, 0) by decide,
+      show siteOrbitalBasis.symm 1 = (0, 1) by decide,
+      show siteOrbitalBasis.symm 2 = (1, 0) by decide,
+      show siteOrbitalBasis.symm 3 = (1, 1) by decide,
+      QuantumTheory.planarOrbitalMatrix_eq_pauliY,
       InternalSpace.pauliY]
 
 /-- The hopping preserves the total internal orbital angular momentum. -/

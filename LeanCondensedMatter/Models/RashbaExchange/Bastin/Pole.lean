@@ -124,6 +124,7 @@ theorem tendsto_antisymmetricCleanBastinPointResponse_targetCentered
     intro h
     have hp := hr.trans hgap
     simp [interbandEnergyGap, bandEnergy, h] at hp
+  have _hgap : e - other ≠ 0 := abs_pos.mp (hr.trans hgap)
   have hw : ContinuousOn (fun x => (f (e + x) : ℂ)) (Set.Icc (-radius) radius) := by
     apply Complex.continuous_ofReal.comp_continuousOn
     apply hf.comp (continuous_const.add continuous_id).continuousOn
@@ -197,7 +198,10 @@ theorem tendsto_antisymmetricCleanBastinPointResponse_bothBands
         (by rw [← max_add_add_right]; exact max_le (hhi _) (hhi _)) hw)
     have hbe : e b ∈ Set.Icc lower upper :=
       ⟨by dsimp [e]; linarith [hlo b], by dsimp [e]; linarith [hhi b]⟩
-    simp only [Function.comp_def, heq hbe, interbandPoleLimit_re] at ht
+    have hg : e b - e (oppositeBand b) ≠ 0 := by
+      rw [← abs_pos, abs_sub_comm]
+      exact lt_trans (by positivity) hsep
+    simp only [Function.comp_def, heq hbe, interbandPoleLimit_re _ _ _ _ hg] at ht
     change Tendsto (fun Γ : ℝ => (∫ E in lower..upper, w E * hallPair params b px py Γ E).re)
       _ (nhds (2 * Real.pi * ((hallBlock params b px py - -hallBlock params b px py).im /
         interbandEnergyGap params b px py ^ 2) * f (e b))) at ht

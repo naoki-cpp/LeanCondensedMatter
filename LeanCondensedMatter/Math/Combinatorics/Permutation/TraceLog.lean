@@ -83,14 +83,14 @@ theorem coeff_formalTraceLogOneSubSeries
     (ζ : R) (K : Matrix ι ι R) (m : ℕ) :
     PowerSeries.coeff m (formalTraceLogOneSubSeries ζ K) =
       (-ζ) ^ m * PowerSeries.coeff m (PowerSeries.log R) * Matrix.trace (K ^ m) := by
-  simp [formalTraceLogOneSubSeries]
+  rw [formalTraceLogOneSubSeries, PowerSeries.coeff_mk, PowerSeries.coeff_rescale]
 
 @[simp]
 theorem constantCoeff_formalTraceLogOneSubSeries
     (ζ : R) (K : Matrix ι ι R) :
     PowerSeries.constantCoeff (formalTraceLogOneSubSeries ζ K) = 0 := by
-  rw [← PowerSeries.coeff_zero_eq_constantCoeff]
-  simp
+  rw [← PowerSeries.coeff_zero_eq_constantCoeff, coeff_formalTraceLogOneSubSeries,
+    PowerSeries.coeff_zero_eq_constantCoeff, PowerSeries.constantCoeff_log, mul_zero, zero_mul]
 
 /-- Division-free formal trace-log identity for arbitrary exchange weight.
 
@@ -105,7 +105,9 @@ theorem smul_permutationConnectedCycleSeries_eq_neg_traceLog
   change ζ * PowerSeries.coeff m (permutationConnectedCycleSeries ζ K) =
     -PowerSeries.coeff m (formalTraceLogOneSubSeries ζ K)
   cases m with
-  | zero => simp [PowerSeries.coeff_zero_eq_constantCoeff]
+  | zero =>
+    simp only [PowerSeries.coeff_zero_eq_constantCoeff, constantCoeff_permutationConnectedCycleSeries,
+      constantCoeff_formalTraceLogOneSubSeries, mul_zero, neg_zero]
   | succ n =>
     rw [coeff_permutationConnectedCycleSeries_of_pos ζ K _ (Nat.succ_pos n),
       coeff_formalTraceLogOneSubSeries, PowerSeries.coeff_log,

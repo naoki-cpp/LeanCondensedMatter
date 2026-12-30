@@ -87,7 +87,7 @@ def continuumBornUpperBandFermiCircleRatePrefactor
 /-- The microscopic single-particle rate factorizes into the common Fermi-circle prefactor and the
 unweighted projector-overlap average. -/
 theorem continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight
-    (v m fermiEnergy disorderStrength hbar : ℝ)
+    (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hfermiEnergy : fermiEnergy ≠ 0) :
     continuumBornUpperBandSingleParticleScatteringRate
         v m fermiEnergy disorderStrength hbar hhbar hfermiEnergy =
@@ -151,7 +151,7 @@ theorem isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight
 
 /-- The rate comparison in multiplicative form, without dividing by a scattering rate. -/
 theorem continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate
-    (v m fermiEnergy disorderStrength hbar : ℝ)
+    (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hfermiEnergy : fermiEnergy ≠ 0) :
     continuumBornUpperBandTransportScatteringRate v m fermiEnergy disorderStrength hbar hv hhbar hfermiEnergy =
       (fermiEnergy ^ 2 + 3 * m ^ 2) / (2 * (fermiEnergy ^ 2 + m ^ 2)) *
@@ -164,7 +164,7 @@ theorem continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate
 
 /-- A nonzero transport rate rules out zero single-particle damping by the rate comparison. -/
 theorem continuumBornUpperBandDampingEnergy_ne_zero_of_transportRate_ne_zero
-    {v m fermiEnergy disorderStrength hbar : ℝ}
+    {v m fermiEnergy disorderStrength hbar : ℝ} [NeZero v] [NeZero hbar]
     {hv : v ≠ 0} {hhbar : hbar ≠ 0} {hF : fermiEnergy ≠ 0}
     (hrate : continuumBornUpperBandTransportScatteringRate
       v m fermiEnergy disorderStrength hbar hv hhbar hF ≠ 0) :
@@ -198,7 +198,7 @@ theorem continuumBornUpperBandTransportLifetime_pos
 
 /-- Transport lifetime as a vertex factor times the single-particle lifetime. -/
 theorem continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLifetime
-    (v m fermiEnergy disorderStrength hbar : ℝ)
+    (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hF : fermiEnergy ≠ 0)
     (hrate : continuumBornUpperBandTransportScatteringRate
       v m fermiEnergy disorderStrength hbar hv hhbar hF ≠ 0) :

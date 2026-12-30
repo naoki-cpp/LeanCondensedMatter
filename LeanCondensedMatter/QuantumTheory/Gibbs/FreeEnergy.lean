@@ -79,6 +79,7 @@ theorem helmholtzFreeEnergy_ge_and_entropy_ne_top [Nontrivial H] [FiniteDimensio
     vonNeumannEntropy ρ ≠ ⊤ ∧
       -(1 / β) * Real.log (gibbsPartitionFunction hamiltonian β) ≤
         hamiltonian.measurementExpectation ρ - (1 / β) * (vonNeumannEntropy ρ).toReal := by
+  have _hZ := (gibbsPartitionFunction_pos hamiltonian β).ne'
   obtain ⟨hEntropyNeTop, hfinal, _⟩ :=
     vonNeumannEntropy_le_gibbs_and_eq_components ρ hamiltonian β
   refine ⟨hEntropyNeTop, ?_⟩

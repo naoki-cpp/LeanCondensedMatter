@@ -29,7 +29,7 @@ open scoped Interval
 radial momentum for the requested measured/source pair. -/
 def angularTraceIntegral
     (measured source : Fin 2)
-    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   ∫ θ in (0 : ℝ)..(2 * Real.pi),
     surfaceTrace
       measured source e v m (p * Real.cos θ) (p * Real.sin θ)
@@ -39,14 +39,14 @@ def angularTraceIntegral
 polar-angle integral, including exactly one polar Jacobian factor `p`. -/
 def radialIntegrand
     (measured source : Fin 2)
-    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   (p : ℂ) * angularTraceIntegral measured source e v m p probeEnergy broadening disorderStrength hbar pMax
 
 /-- Finite-cutoff polar momentum integral of the finite-`η` pair-indexed Středa surface response
 before the Bastin/Středa trace prefactor and physical momentum-measure prefactor are attached. -/
 def momentumIntegral
     (measured source : Fin 2)
-    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   ∫ p in (0 : ℝ)..pMax,
     radialIntegrand measured source e v m p probeEnergy broadening disorderStrength hbar pMax
 

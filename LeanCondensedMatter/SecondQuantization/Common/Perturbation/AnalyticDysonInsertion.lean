@@ -403,6 +403,7 @@ theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
     intervalIntegral.orderedSimplexIntegral n β f =
       dysonTwoInsertionTraceCoeff energy V (finiteContinuousOperatorAlgEquiv A)
         (finiteContinuousOperatorAlgEquiv B) (β - d) (d - c) c n := by
+  have _hcut := fun σ : Fin n → ℝ => intervalIntegral.orderedSimplexAboveCutCount_antitone hcd σ
   let branch (k m : ℕ) (σ : Fin n → ℝ) :=
     let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
     ContinuousLinearMap.finiteDimensionalOperatorTrace

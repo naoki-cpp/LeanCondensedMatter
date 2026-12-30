@@ -36,7 +36,7 @@ open ContinuousLinearMap
 
 /-- Physical momentum measure times the magnitude of the imaginary radial limit. -/
 theorem continuumBornDampingScale_eq_selfEnergyPrefactor
-    (v disorderStrength hbar : ℝ) (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
+    (v disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
     continuumBornDampingScale v disorderStrength hbar =
       (disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
         (((2 : ℝ) * v ^ 2)⁻¹ * Real.pi) := by
@@ -49,7 +49,7 @@ theorem continuumBornDampingScale_eq_selfEnergyPrefactor
 surviving Pauli channel. -/
 theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_im_broadening_zero
     (channel : BornSelfEnergyChannel) (side : SpectralSide)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
@@ -72,41 +72,41 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_im_broadening_zer
 /-- Retarded continuum Born self-energy projected onto the upper-band Fermi-surface state through
 its gauge-independent rank-one projector. -/
 noncomputable def finiteCutoffContinuumBornRetardedUpperBandFermiProjection
-    (v m fermiEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m fermiEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] (hvelocity : v ≠ 0) : ℂ :=
   finiteDimensionalOperatorTrace
-    (bandProjectorOperator .upper v m (metallicFermiRadius v m fermiEnergy) 0 *
+    (bandProjectorOperator .upper v m (metallicFermiRadius v m fermiEnergy hvelocity) 0 *
       finiteCutoffContinuumBornSelfEnergy .retarded
         v m fermiEnergy broadening disorderStrength hbar pMax)
 
 /-- At nonzero broadening, the actual upper-band projector trace of the retarded Born self-energy
 reduces to the scalar Pauli coefficient plus `m / ε_F` times the `σ_z` coefficient. -/
 theorem finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq
-    (v m fermiEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m fermiEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hmF : |m| ≤ fermiEnergy) (hF : fermiEnergy ≠ 0)
     (hbroadening : broadening ≠ 0) :
     finiteCutoffContinuumBornRetardedUpperBandFermiProjection
-        v m fermiEnergy broadening disorderStrength hbar pMax =
+        v m fermiEnergy broadening disorderStrength hbar pMax hvelocity =
       finiteCutoffContinuumBornSelfEnergyCoefficient .scalar .retarded
           v m fermiEnergy broadening disorderStrength hbar pMax +
         (((m / fermiEnergy : ℝ) : ℂ) *
           finiteCutoffContinuumBornSelfEnergyCoefficient .z .retarded
             v m fermiEnergy broadening disorderStrength hbar pMax) := by
   have henergy := energy_metallicFermiRadius v m fermiEnergy hvelocity hmF
-  have _hne : energy v m (metallicFermiRadius v m fermiEnergy) 0 ≠ 0 :=
+  have _hne : energy v m (metallicFermiRadius v m fermiEnergy hvelocity) 0 ≠ 0 :=
     fun h => hF (henergy.symm.trans h)
   have htraceOne :
       finiteDimensionalOperatorTrace
-          (bandProjectorOperator .upper v m (metallicFermiRadius v m fermiEnergy) 0) = 1 := by
+          (bandProjectorOperator .upper v m (metallicFermiRadius v m fermiEnergy hvelocity) 0) = 1 := by
     rw [bandProjectorOperator, finiteDimensionalOperatorTrace_toEuclideanCLM,
       trace_bandProjector]
   have htraceZ :
       finiteDimensionalOperatorTrace
-          (bandProjectorOperator .upper v m (metallicFermiRadius v m fermiEnergy) 0 *
+          (bandProjectorOperator .upper v m (metallicFermiRadius v m fermiEnergy hvelocity) 0 *
             (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ) =
-        ((m / energy v m (metallicFermiRadius v m fermiEnergy) 0 : ℝ) : ℂ) := by
+        ((m / energy v m (metallicFermiRadius v m fermiEnergy hvelocity) 0 : ℝ) : ℂ) := by
     unfold bandProjectorOperator
     rw [← map_mul, finiteDimensionalOperatorTrace_toEuclideanCLM,
-      bandProjector_eq_pauliCombination, smul_mul_assoc, add_mul, one_mul]
+      bandProjector_eq_pauliCombination, TwoBand.projectorCoefficient_eq _ _hne, smul_mul_assoc, add_mul, one_mul]
     rw [show sigmaZ = InternalSpace.pauliBasis .z by rfl]
     rw [Matrix.trace_smul, Matrix.trace_add, Matrix.trace_mul_comm]
     simp [InternalSpace.trace_pauliBasis_mul_pauliCombination,
@@ -123,12 +123,12 @@ theorem finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq
 
 /-- Upper-band pole half-width from the quadratic denominator at the Fermi energy. -/
 def continuumBornUpperBandDampingEnergy
-    (v m fermiEnergy disorderStrength hbar : ℝ) (_hF : fermiEnergy ≠ 0) : ℝ :=
+    (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] (_hF : fermiEnergy ≠ 0) : ℝ :=
   continuumBornRADenominatorWidth v m fermiEnergy disorderStrength hbar / (2 * fermiEnergy)
 
 /-- The half-width has the scalar and mass contributions of the projector trace. -/
 theorem continuumBornUpperBandDampingEnergy_eq
-    (v m fermiEnergy disorderStrength hbar : ℝ) (hF : fermiEnergy ≠ 0) :
+    (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] (hF : fermiEnergy ≠ 0) :
     continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength hbar hF =
       continuumBornDampingScale v disorderStrength hbar *
         (fermiEnergy + m ^ 2 / fermiEnergy) := by
@@ -138,7 +138,7 @@ theorem continuumBornUpperBandDampingEnergy_eq
 /-- The upper-band Born damping energy is strictly positive for positive disorder strength in the
 strict metallic regime `|m| < εF`. -/
 theorem continuumBornUpperBandDampingEnergy_pos
-    (v m fermiEnergy disorderStrength hbar : ℝ)
+    (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) (hdisorder : 0 < disorderStrength)
     (hmF : |m| < fermiEnergy) :
     0 < continuumBornUpperBandDampingEnergy
@@ -153,13 +153,13 @@ theorem continuumBornUpperBandDampingEnergy_pos
 self-energy has the metallic zero-broadening imaginary limit before simplifying the continuum
 measure prefactor. -/
 theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_broadening_zero
-    (v m fermiEnergy disorderStrength hbar pMax : ℝ)
+    (v m fermiEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hmF : |m| < fermiEnergy)
     (hcutoff : fermiEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
       (fun broadening : ℝ =>
         (finiteCutoffContinuumBornRetardedUpperBandFermiProjection
-          v m fermiEnergy broadening disorderStrength hbar pMax).im)
+          v m fermiEnergy broadening disorderStrength hbar pMax hvelocity).im)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
         (-((disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
@@ -171,7 +171,7 @@ theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_bro
   have hsum := (hcoeff .scalar).add ((hcoeff .z).const_mul (m / fermiEnergy))
   convert hsum.congr' (f₂ := fun broadening =>
     (finiteCutoffContinuumBornRetardedUpperBandFermiProjection
-      v m fermiEnergy broadening disorderStrength hbar pMax).im) ?_ using 2
+      v m fermiEnergy broadening disorderStrength hbar pMax hvelocity).im) ?_ using 2
   · simp only [SpectralSide.sign, one_mul]
     ring
   · filter_upwards [self_mem_nhdsWithin] with broadening hbroadening
@@ -183,13 +183,13 @@ theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_bro
 /-- With the physical momentum measure simplified, the projected retarded self-energy approaches
 minus the positive Born damping energy. -/
 theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_dampingEnergy
-    (v m fermiEnergy disorderStrength hbar pMax : ℝ)
+    (v m fermiEnergy disorderStrength hbar pMax : ℝ) [NeZero v] [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) (hmF : |m| < fermiEnergy)
     (hcutoff : fermiEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
       (fun broadening : ℝ =>
         (finiteCutoffContinuumBornRetardedUpperBandFermiProjection
-          v m fermiEnergy broadening disorderStrength hbar pMax).im)
+          v m fermiEnergy broadening disorderStrength hbar pMax hvelocity).im)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (-continuumBornUpperBandDampingEnergy
         v m fermiEnergy disorderStrength hbar ((abs_nonneg m).trans_lt hmF).ne')) := by

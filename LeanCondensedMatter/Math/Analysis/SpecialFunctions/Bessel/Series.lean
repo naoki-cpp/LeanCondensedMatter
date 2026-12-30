@@ -35,6 +35,11 @@ theorem regularizedHGFunCoeff_zero_singleton_nat_add_one (k n : ℕ) :
       simp only [Nat.cast_add]
       ring]
     exact Complex.Gamma_nat_eq_factorial (n + k)
+  have hf : ((n + k).factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
+  have hg : Complex.Gamma (((k : ℂ) + 1) + (n : ℂ)) ≠ 0 := hgamma.trans_ne hf
+  have hg' : Complex.Gamma (((k + 1 : ℕ) : ℂ) + (n : ℂ)) ≠ 0 := by simpa using hg
+  have _hprod : (Multiset.map (fun z : ℂ => Complex.Gamma (z + n))
+      {((k + 1 : ℕ) : ℂ)}).prod ≠ 0 := by simpa only [Multiset.map_singleton, Multiset.prod_singleton] using hg'
   simp [Complex.regularizedHGFunCoeff, Nat.cast_add, hgamma]
 
 private theorem mul_factorial_succ_reciprocal (n m : ℕ) :

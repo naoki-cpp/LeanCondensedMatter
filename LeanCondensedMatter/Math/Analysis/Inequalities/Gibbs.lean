@@ -79,7 +79,7 @@ theorem negMulLog_eq_iff_of_neg_log_le {p q Z u : ℝ}
   exact eq_comm
 
 private theorem hasSum_gibbsComparison
-    {ι : Type*} (p q energy : ι → ℝ) (β Z : ℝ)
+    {ι : Type*} (p q energy : ι → ℝ) (β Z : ℝ) (_hZ : 0 < Z)
     (hp : HasSum p 1) (henergy : Summable fun i => p i * energy i) (hq : Summable q) :
     HasSum (fun i => β * (p i * energy i) + p i * Real.log Z - p i + q i / Z)
       (β * (∑' i, p i * energy i) + Real.log Z - 1 + ∑' i, q i / Z) := by
@@ -102,7 +102,7 @@ theorem summable_negMulLog_and_tsum_le_gibbs
     Summable (fun i => Real.negMulLog (p i)) ∧
       ∑' i, Real.negMulLog (p i) ≤
         β * (∑' i, p i * energy i) + Real.log Z := by
-  have hB := hasSum_gibbsComparison p q energy β Z hp_hasSum henergy hq_summable
+  have hB := hasSum_gibbsComparison p q energy β Z hZ hp_hasSum henergy hq_summable
   have hbound (i : ι) : Real.negMulLog (p i) ≤
       β * (p i * energy i) + p i * Real.log Z - p i + q i / Z := by
     simpa only [mul_left_comm (p i) β (energy i)] using
@@ -135,7 +135,7 @@ theorem tsum_negMulLog_eq_gibbs_iff
     (hlog : ∀ i, -Real.log (q i) ≤ β * energy i) :
     (∑' i, Real.negMulLog (p i)) = β * (∑' i, p i * energy i) + Real.log Z ↔
       (∑' i, q i) = Z ∧ ∀ i, p i = q i / Z ∧ -Real.log (q i) = β * energy i := by
-  have hB := hasSum_gibbsComparison p q energy β Z hp_hasSum henergy hq_summable
+  have hB := hasSum_gibbsComparison p q energy β Z hZ hp_hasSum henergy hq_summable
   obtain ⟨hentropy, _⟩ := summable_negMulLog_and_tsum_le_gibbs
     p q energy β Z hp_nonneg hp_hasSum henergy hq_summable hq_tsum_le hq_pos hZ hlog
   have hbound (i : ι) : Real.negMulLog (p i) ≤

@@ -56,9 +56,8 @@ def system : BoundedFreeSystem OneParticleSpace :=
 
 /-- The final index of the descending finite spectral ordering. -/
 def occupied : Fin (Module.finrank ℂ OneParticleSpace) :=
-  ⟨Module.finrank ℂ OneParticleSpace - 1, by
-    have h := Module.finrank_pos (R := ℂ) (M := OneParticleSpace)
-    omega⟩
+  have h : 1 ≤ Module.finrank ℂ OneParticleSpace := Module.finrank_pos
+  ⟨Module.finrank ℂ OneParticleSpace - 1, by omega⟩
 
 /-- The selected energy really is minimal among the entire one-particle spectrum. -/
 theorem occupied_energy_min (i : Fin (Module.finrank ℂ OneParticleSpace)) :

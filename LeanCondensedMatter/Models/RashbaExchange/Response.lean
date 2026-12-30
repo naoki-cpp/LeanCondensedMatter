@@ -35,7 +35,7 @@ open QuantumTheory.Transport
 open scoped Interval
 
 /-- The explicit momentum normalization equals the canonical physical-momentum measure. -/
-def UsesCanonicalMomentumMeasure (params : Parameters) : Prop :=
+def UsesCanonicalMomentumMeasure (params : Parameters) [NeZero params.hbar] : Prop :=
   params.momentumMeasureNormalization = momentumMeasurePrefactor params.hbar
 
 /-- Exact clean finite-broadening conventional Středa I primitive. -/

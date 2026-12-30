@@ -19,8 +19,8 @@ open scoped Interval
 
 /-- Exact change of angular basis at any split point. -/
 theorem splitIntegral_eq_besselJ
-    (v c a : ℝ) (center : ℂ) :
-    splitIntegral v c a center =
+    (v c a : ℝ) (center : ℂ) (hc : c ≠ 0) :
+    splitIntegral v c a center hc =
       (∫ p in (0 : ℝ)..a,
           (p : ℂ) *
             (((2 * Real.pi : ℝ) : ℂ) * Complex.besselJ 0 ((p * c : ℝ) : ℂ)) *
@@ -53,7 +53,7 @@ theorem tendsto_fourierBesselIntegral
             Complex.besselJ 0 ((p * c : ℝ) : ℂ)) *
           (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹)
       Filter.atTop
-      (nhds (fourierTransform v c center)) := by
+      (nhds (fourierTransform v c center hv hc)) := by
   simpa only [polarFourierAngularKernel_eq_besselJ, pow_zero, mul_one, Nat.cast_zero] using
     tendsto_fourierIntegral v c center hv hc hcenter
 

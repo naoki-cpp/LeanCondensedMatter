@@ -20,7 +20,7 @@ positive fraction of the integrated radial envelope, once the observation
 radius is sufficiently large. The threshold is independent of field and
 observation angle, including families concentrated at a moving momentum. -/
 theorem eventually_norm_polarInverseFourier_annulus_le
-    (s : Finset ℤ) (a ℏ ε : ℝ) (ha : 0 < a) (hh : 0 < ℏ) (hε : 0 < ε) :
+    (s : Finset ℤ) (a ℏ ε : ℝ) [NeZero ℏ] (ha : 0 < a) (hh : 0 < ℏ) (hε : 0 < ε) :
     ∀ᶠ R : ℝ in Filter.atTop, ∀ (P θ : ℝ) (f : ℝ → ℝ → ℂ) (d : ℝ → ℝ),
       a ≤ P → Continuous (Function.uncurry f) →
       (∃ c : ℝ → (ℤ →₀ ℂ), ∀ p t, f p t = (c p).fourierSum s t) →

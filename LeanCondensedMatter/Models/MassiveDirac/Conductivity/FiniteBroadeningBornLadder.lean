@@ -31,7 +31,7 @@ open QuantumTheory.Transport
 angle integral already supplies the angular measure, so the combined Středa conductivity
 normalization is attached without an additional `2π` factor. -/
 def surfaceTensor
-    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     ConductivityTensor (Fin 2) where
   component := fun measured source =>
     ((bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ) : ℂ) *

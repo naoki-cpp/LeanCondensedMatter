@@ -72,11 +72,13 @@ theorem eigenbasisGibbsSummable_of_eventually_log_le
     (E : ℕ → ℝ) (β : ℝ) {p : ℝ} (hp : 1 < p)
     (h : ∀ᶠ n : ℕ in Filter.atTop, p * Real.log (n : ℝ) ≤ β * E n) :
     EigenbasisGibbsSummable E β := by
-  refine Summable.of_norm_bounded_eventually_nat (Real.summable_one_div_nat_rpow.mpr hp) ?_
+  have hsum : Summable (fun n : ℕ => (n : ℝ) ^ (-p)) :=
+    Real.summable_nat_rpow.mpr (by linarith)
+  refine Summable.of_norm_bounded_eventually_nat hsum ?_
   filter_upwards [h, Filter.eventually_gt_atTop 0] with n hn hn₀
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn₀
   rw [norm_norm, Real.norm_of_nonneg (eigenbasisBoltzmannWeight_nonneg E β n),
-    eigenbasisBoltzmannWeight, neg_mul, one_div, Real.rpow_def_of_pos hn',
+    eigenbasisBoltzmannWeight, neg_mul, Real.rpow_neg hn'.le, Real.rpow_def_of_pos hn',
     ← Real.exp_neg, Real.exp_le_exp, neg_le_neg_iff, mul_comm (Real.log _)]
   exact hn
 

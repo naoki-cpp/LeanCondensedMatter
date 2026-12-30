@@ -85,7 +85,7 @@ theorem completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOper
   have hshift :=
     Common.mem_completedDiagonalDomain_add_const
       (fun n : Occupation Mode => (n i : ℂ)) 1 ψ.2
-  refine (Common.memℓp_iff_comp_of_vanishes_off_range (by norm_num)
+  refine (Common.memℓp_iff_comp_of_vanishes_off_range (by norm_num) (by norm_num)
     (createOccupation_injective i) (fun n hn => ?_)).2 ?_
   · have hn0 : n i = 0 := by
       by_contra h

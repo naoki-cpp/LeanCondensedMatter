@@ -22,7 +22,7 @@ open Filter QuantumTheory.Transport
 /-- The finite-broadening dressed Středa conductivity tensor has the planar-isotropic
 component structure proved by the angular and radial response identities. -/
 theorem surfaceTensor_isPlanarIsotropic
-    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     (surfaceTensor e v m probeEnergy broadening disorderStrength hbar pMax).IsPlanarIsotropic := by
   constructor
   · simp [surfaceTensor,
@@ -31,7 +31,7 @@ theorem surfaceTensor_isPlanarIsotropic
       momentumIntegral_yx_eq_neg_xy]
 
 /-- Zero-width RA surface tensor. Both independent entries include the momentum measure. -/
-def surfaceBoundary (e v m probeEnergy disorderStrength hbar pMax : ℝ) : ConductivityTensor (Fin 2) where
+def surfaceBoundary (e v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ConductivityTensor (Fin 2) where
   component :=
     let c : ℂ := (bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ)
     let row := momentumBoundary e v m probeEnergy disorderStrength hbar pMax

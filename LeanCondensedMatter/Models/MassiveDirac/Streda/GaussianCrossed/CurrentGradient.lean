@@ -38,7 +38,7 @@ inductive CrossedFirstHarmonicComponent where
 /-- Momentum-independent first-harmonic weight for either component and source direction. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight
     (component : CrossedFirstHarmonicComponent) (source : Fin 2)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   let eR := finiteCutoffContinuumBornEffectiveEnergy
     .retarded v m probeEnergy broadening disorderStrength hbar pMax
   let eA := finiteCutoffContinuumBornEffectiveEnergy
@@ -83,7 +83,7 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurr
 by the physical spectral-center difference, for either source direction. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq
     (component : CrossedFirstHarmonicComponent) (source : Fin 2)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ) [NeZero hbar]
     (_hhbar : hbar ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     let dR := finiteCutoffContinuumBornDysonDenominator
@@ -133,7 +133,7 @@ one radial physical momentum measure. It is the derivative kernel of
 the R/A scalar Fourier-generator difference (before the explicit
 derivative identification), not an independent reference Bessel model. -/
 noncomputable def finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) (_hhbar : hbar ≠ 0) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar] (_hhbar : hbar ≠ 0) : ℂ :=
   (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
     ∫ p in (0 : ℝ)..pMax,
       ((p : ℂ) ^ 2) *
@@ -146,7 +146,7 @@ noncomputable def finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
 /-- Each integrated first harmonic is its weight times the physical R/A difference moment. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq
     (component : CrossedFirstHarmonicComponent) (source : Fin 2)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
     (hhbar : hbar ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonRACenterDifference
@@ -192,7 +192,7 @@ moment after restoring the radial Fourier scale. This is a finite-cutoff
 theorem and does not exchange a derivative with an improper integral. -/
 private theorem finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
     (hhbar : hbar ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     (hbar : ℂ) *
@@ -235,7 +235,7 @@ the radial derivative of the **actual** retarded-minus-advanced scalar
 Born-Dyson Green generators. The imaginary Fourier phase and hbar are
 not discarded or absorbed into a new definition. -/
 theorem finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
     (hhbar : hbar ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     Complex.I * finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
@@ -282,7 +282,7 @@ theorem finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradien
 and both source directions, without dividing by the gap. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_gradient
     (component : CrossedFirstHarmonicComponent) (source : Fin 2)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
     (hhbar : hbar ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     Complex.I * (finiteCutoffContinuumBornDysonRACenterDifference

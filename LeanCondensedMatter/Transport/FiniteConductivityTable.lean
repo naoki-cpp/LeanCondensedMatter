@@ -131,6 +131,13 @@ private theorem tendsto_finiteConductivityTableRegularDC
       (nhds (finiteLehmannDCSpectralCoefficient volume hbar T)) := by
   unfold finiteLehmannDCSpectralCoefficient
   let d (mn : ι × ι) := T.energy mn.1 - T.energy mn.2
+  have _hd (mn : ι × ι) (h : T.energy mn.1 ≠ T.energy mn.2) : d mn ≠ 0 :=
+    sub_ne_zero.mpr h
+  have _hden (mn : ι × ι) (η : ℝ) (h : T.energy mn.1 ≠ T.energy mn.2) :
+      (d mn : ℂ) * ((d mn : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) ≠ 0 := by
+    refine mul_ne_zero (Complex.ofReal_ne_zero.mpr (_hd mn h)) ?_
+    intro he
+    exact _hd mn h (by simpa using congrArg Complex.re he)
   let N (mn : ι × ι) := Complex.I * (hbar : ℂ) * T.transitionNumerator mn.1 mn.2
   have hlim : Tendsto (fun η : ℝ => ∑ mn : ι × ι, if T.energy mn.1 = T.energy mn.2 then 0 else
       N mn / ((d mn : ℂ) * ((d mn : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)))))
@@ -138,10 +145,13 @@ private theorem tendsto_finiteConductivityTableRegularDC
     apply tendsto_finsetSum
     intro mn _
     by_cases he : T.energy mn.1 = T.energy mn.2
-    · simp only [ite_eq_left he]
-      exact tendsto_const_nhds
-    · simp only [ite_eq_right he]
-      exact tendsto_regularLehmannPair_zero_rate (d mn) hbar (N mn) (sub_ne_zero.mpr he)
+    · rw [ite_eq_left he]
+      refine tendsto_const_nhds.congr' ?_
+      exact Filter.Eventually.of_forall fun _ => (ite_eq_left he).symm
+    · rw [ite_eq_right he]
+      have _hn := _hden mn
+      refine (tendsto_regularLehmannPair_zero_rate (d mn) hbar (N mn) (sub_ne_zero.mpr he)).congr' ?_
+      exact Filter.Eventually.of_forall fun _ => (ite_eq_right he).symm
   have hreal := Complex.continuous_re.continuousAt.tendsto.comp
     (hlim.div_const (volume.volume : ℂ))
   have heq :

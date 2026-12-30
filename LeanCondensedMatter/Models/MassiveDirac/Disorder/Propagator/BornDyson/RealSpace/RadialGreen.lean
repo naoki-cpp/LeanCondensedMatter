@@ -31,7 +31,7 @@ open PolarRadialKernels
 momentum. -/
 theorem continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     Continuous fun p : ℝ =>
@@ -47,7 +47,7 @@ theorem continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial
 momentum. -/
 theorem continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
     (axis : PauliAxis) (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     Continuous fun p : ℝ =>

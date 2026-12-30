@@ -84,6 +84,7 @@ theorem eigenbasisGibbsSummable_freeEigenvalue_iff (ε : Mode → ℝ) (β : ℝ
   have hqsum : Summable q := eigenbasisBoltzmannWeight_summable ε β hmode
   have hsmall : ∀ᶠ i in Filter.cofinite, q i ≤ (1 / 2 : ℝ) :=
     hqsum.tendsto_cofinite_zero.eventually_le_const (by norm_num)
+  have _hden (i : Mode) : 1 - q i ≠ 0 := (sub_pos.mpr (hqlt i)).ne'
   have hratio : Summable (fun i : Mode => q i / (1 - q i)) := by
     apply (hqsum.mul_left (2 : ℝ)).of_norm_bounded_eventually
     filter_upwards [hsmall] with i hi

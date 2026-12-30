@@ -26,7 +26,7 @@ retarded/advanced complex effective energy and mass, before any cutoff
 or broadening limit. -/
 theorem finiteCutoffContinuumBornDysonRadialScalarKernel_by_parts
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax c a b : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax c a b : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let D := fun p : ℝ => finiteCutoffContinuumBornDysonDenominator

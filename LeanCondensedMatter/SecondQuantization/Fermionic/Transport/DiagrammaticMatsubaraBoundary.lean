@@ -22,6 +22,8 @@ Eqs. (5), (39)–(41) for the ordered spectral numerator.
 
 namespace SecondQuantization.Fermionic.Transport
 
+open scoped QuantumTheory.PeierlsPhase
+
 open QuantumTheory QuantumTheory.LinearResponse
 
 noncomputable section
@@ -97,7 +99,7 @@ theorem freePeierlsConductivityTable_zeroModeCovariance_eq_zero
     (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ε : Mode → ℝ) (β μ q hbar : ℝ)
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar]
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i) :
     let T := freePeierlsConductivityTable b geometry measured source K ε β μ q hbar
     freeBilinearZeroModeCovariance ε β μ T.lehmann.matrixA T.lehmann.matrixB = 0 := by
@@ -127,7 +129,7 @@ theorem peierlsThermalResponse_zero_eq_finiteTable_of_eigenbasis
     (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (m : ℤ)
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] (hβ : 0 < β) (m : ℤ)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ)
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i) :
     let T := freePeierlsConductivityTable b geometry measured source K ε β μ q hbar
@@ -147,7 +149,7 @@ theorem peierlsThermalResponse_zero_static_eq_zero
     (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (hhbar : hbar ≠ 0)
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] (hβ : 0 < β) (hhbar : hbar ≠ 0)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ)
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i) :
     peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' 0 g 0 = 0 := by
@@ -165,7 +167,7 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 private theorem peierlsResponseChannel_source_eq_commutator
     (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (μ hbar q : ℝ) (lam : ℂ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (μ hbar q : ℝ) [NeZero hbar] (lam : ℂ)
     (V : Common.FiniteHilbertFock (Occupation Mode) →L[ℂ]
       Common.FiniteHilbertFock (Occupation Mode))
     (hV : Commute V

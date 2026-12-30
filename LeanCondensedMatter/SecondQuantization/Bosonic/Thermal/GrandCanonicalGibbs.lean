@@ -47,10 +47,11 @@ theorem tsumTrace_diagonalEvolution_ne_zero (ε : Mode → ℝ) (β μ : ℝ)
 
 /-- Free Gibbs expectation on the domain of summable weighted diagonals. -/
 noncomputable def grandCanonicalGibbsExpectation (ε : Mode → ℝ) (β μ : ℝ)
-    (_hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β) :
+    (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β) :
     grandCanonicalGibbsDomain ε β μ →ₗ[ℂ] ℂ :=
   Finsupp.summableDiagonalTraceRatioLinear
     (Common.diagonalEvolution (freeEigenvalue (fun i => ε i - μ)) (-β))
+    (tsumTrace_diagonalEvolution_ne_zero ε β μ hs)
 
 /-- Normalization for any representative of the identity in the trace domain. -/
 theorem grandCanonicalGibbsExpectation_id (ε : Mode → ℝ) (β μ : ℝ)

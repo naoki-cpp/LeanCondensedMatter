@@ -26,13 +26,13 @@ noncomputable section
 This is the convention `1 / τ_sp = 2 Γ_Born / ℏ`. It is a model-specific microscopic output, not
 the phenomenological current-relaxation time `τ_tr`. -/
 def continuumBornUpperBandSingleParticleScatteringRate
-    (v m fermiEnergy disorderStrength hbar : ℝ) (hhbar : hbar ≠ 0) (hF : fermiEnergy ≠ 0) : ℝ :=
+    (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] (hhbar : hbar ≠ 0) (hF : fermiEnergy ≠ 0) : ℝ :=
   scatteringRateOfDamping hbar (continuumBornUpperBandDampingEnergy
     v m fermiEnergy disorderStrength hbar hF) hhbar
 
 /-- Closed physical-momentum expression for the upper-band Born single-particle scattering rate. -/
 theorem continuumBornUpperBandSingleParticleScatteringRate_eq
-    (v m fermiEnergy disorderStrength hbar : ℝ)
+    (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (_hv : v ≠ 0) (hhbar : hbar ≠ 0) (hF : fermiEnergy ≠ 0) :
     continuumBornUpperBandSingleParticleScatteringRate
         v m fermiEnergy disorderStrength hbar hhbar hF =
@@ -47,7 +47,7 @@ theorem continuumBornUpperBandSingleParticleScatteringRate_eq
 /-- The Born single-particle scattering rate is positive for positive `ℏ` and positive disorder
 strength in the strict metallic regime `|m| < εF`. -/
 theorem continuumBornUpperBandSingleParticleScatteringRate_pos
-    (v m fermiEnergy disorderStrength hbar : ℝ)
+    (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar) (hdisorder : 0 < disorderStrength)
     (hmF : |m| < fermiEnergy) :
     0 < continuumBornUpperBandSingleParticleScatteringRate

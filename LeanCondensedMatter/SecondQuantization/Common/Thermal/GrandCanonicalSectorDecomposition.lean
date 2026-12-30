@@ -53,7 +53,9 @@ theorem canonicalGibbsSummable_of_grandCanonical
 /-- Probability assigned by the grand-canonical distribution to the
 fixed-particle-number sector. It can be zero when the sector is empty. -/
 noncomputable def grandCanonicalSectorProbability
-    (ε : Mode → ℝ) (β μ : ℝ) (N : ℕ) : ℝ :=
+    (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
+      (grandCanonicalEnergy (Config := Config) ε μ) β) (N : ℕ) : ℝ :=
+  have _hZ := (grandCanonicalPartitionFunction_pos ε β μ hsum).ne'
   Real.exp (β * μ) ^ N *
     canonicalPartitionFunction (Config := Config) ε β N /
       grandCanonicalPartitionFunction (Config := Config) ε β μ
@@ -65,7 +67,8 @@ theorem grandCanonicalSectorProbability_pos
     [Nonempty (ParticleNumberSector Mode Config N)]
     (hsum : EigenbasisGibbsSummable
       (grandCanonicalEnergy (Config := Config) ε μ) β) :
-    0 < grandCanonicalSectorProbability (Config := Config) ε β μ N := by
+    0 < grandCanonicalSectorProbability (Config := Config) ε β μ hsum N := by
+  have _hZ := (grandCanonicalPartitionFunction_pos ε β μ hsum).ne'
   unfold grandCanonicalSectorProbability
   exact div_pos
     (mul_pos (pow_pos (Real.exp_pos _) N)
@@ -81,12 +84,13 @@ theorem grandCanonicalGibbsProbability_of_sector
       (grandCanonicalEnergy (Config := Config) ε μ) β)
     (n : ParticleNumberSector Mode Config N) :
     eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β n.val =
-      grandCanonicalSectorProbability (Config := Config) ε β μ N *
+      grandCanonicalSectorProbability (Config := Config) ε β μ hsum N *
         eigenbasisGibbsProbability
           (fun m : ParticleNumberSector Mode Config N => occupationEnergy ε m.val) β n := by
   let : Nonempty (ParticleNumberSector Mode Config N) := ⟨n⟩
   have hZN := (canonicalPartitionFunction_pos ε β N
     (canonicalGibbsSummable_of_grandCanonical ε β μ N hsum)).ne'
+  have _hZ := (grandCanonicalPartitionFunction_pos ε β μ hsum).ne'
   unfold canonicalPartitionFunction at hZN
   simp only [eigenbasisGibbsProbability, grandCanonicalBoltzmannWeight_of_sector,
     grandCanonicalSectorProbability, canonicalPartitionFunction, grandCanonicalPartitionFunction,
@@ -116,12 +120,14 @@ theorem hasSum_grandCanonicalPartitionFunction_sector
     (particleNumber (Mode := Mode) (Config := Config))).congr_fun
       fun N => (grandCanonicalBoltzmannWeight_tsum_sector ε β μ N).symm
 
-/-- Scalar regrouping identity, independent of normalizability. -/
+/-- Regroup the normalized Gibbs weights by particle number. -/
 private theorem grandCanonicalSectorProbability_eq_tsum
-    (ε : Mode → ℝ) (β μ : ℝ) (N : ℕ) :
-    grandCanonicalSectorProbability (Config := Config) ε β μ N =
+    (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
+      (grandCanonicalEnergy (Config := Config) ε μ) β) (N : ℕ) :
+    grandCanonicalSectorProbability (Config := Config) ε β μ hsum N =
       ∑' n : ParticleNumberSector Mode Config N,
         eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β n.val := by
+  have _hZ := (grandCanonicalPartitionFunction_pos ε β μ hsum).ne'
   rw [grandCanonicalSectorProbability, ← grandCanonicalBoltzmannWeight_tsum_sector,
     div_eq_inv_mul, ← tsum_mul_left]
   rfl
@@ -172,12 +178,14 @@ occupation basis makes energy and particle number simultaneously diagonal.
 See UCSD Physics 140A/B, *Lecture Notes on Thermodynamics and Statistical
 Mechanics*, §4.5, Eqs. (4.118), (4.120), (4.128)–(4.129) (trace sums only). -/
 theorem hasSum_grandCanonicalObservable_mul_sectorProbability
-    (ε : Mode → ℝ) (β μ : ℝ) (g : ℕ → ℝ) {s : ℝ}
+    (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
+      (grandCanonicalEnergy (Config := Config) ε μ) β)
+    (g : ℕ → ℝ) {s : ℝ}
     (h : HasSum (fun c : Config =>
       eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β c *
         g (particleNumber (Mode := Mode) c)) s) :
     HasSum (fun N : ℕ =>
-      g N * grandCanonicalSectorProbability (Config := Config) ε β μ N) s := by
+      g N * grandCanonicalSectorProbability (Config := Config) ε β μ hsum N) s := by
   refine (h.tsum_fiberwise (particleNumber (Mode := Mode) (Config := Config))).congr_fun ?_
   intro N
   rw [grandCanonicalSectorProbability_eq_tsum, ← tsum_mul_left]
@@ -190,16 +198,16 @@ The unbounded count requires integrability as well as normalization. -/
 theorem hasSum_grandCanonicalParticleNumber_sector
     (ε : Mode → ℝ) (β μ : ℝ)
     (hint : GrandCanonicalParticleNumberIntegrable (Config := Config) ε β μ) :
-    HasSum (fun N : ℕ => (N : ℝ) * grandCanonicalSectorProbability (Config := Config) ε β μ N)
+    HasSum (fun N : ℕ => (N : ℝ) * grandCanonicalSectorProbability (Config := Config) ε β μ hint.1 N)
       (grandCanonicalParticleNumberExpectation (Config := Config) ε β μ) :=
-  hasSum_grandCanonicalObservable_mul_sectorProbability ε β μ (fun N => (N : ℝ))
+  hasSum_grandCanonicalObservable_mul_sectorProbability ε β μ hint.1 (fun N => (N : ℝ))
     (hasSum_grandCanonicalParticleNumberExpectation ε β μ hint)
 
 /-- The grand-canonical sector probabilities sum to one, including empty sectors. -/
 theorem hasSum_grandCanonicalSectorProbability
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (grandCanonicalEnergy (Config := Config) ε μ) β) :
-    HasSum (grandCanonicalSectorProbability (Config := Config) ε β μ) 1 := by
+    HasSum (grandCanonicalSectorProbability (Config := Config) ε β μ hsum) 1 := by
   simpa only [grandCanonicalSectorProbability,
     div_self (grandCanonicalPartitionFunction_pos ε β μ hsum).ne'] using!
       (hasSum_grandCanonicalPartitionFunction_sector ε β μ hsum).div_const

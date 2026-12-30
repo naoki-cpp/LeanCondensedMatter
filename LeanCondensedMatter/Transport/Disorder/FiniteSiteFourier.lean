@@ -108,7 +108,7 @@ current `R Y A`, and the conjugate Ψ word. The input symbols are fixed.
 Here `w` is the scalar weight of the mixed contraction (e.g. `g²`);
 no endpoints, displacement refinement, or regulator limit is implied. -/
 theorem tendsto_crossed_finite_displacement_sum (d : GaussianCrossedDiagram)
-    (M : ℕ) [NeZero M] (R ℏ : ℝ) (hR : 0 ≤ R) (hℏ : ℏ ≠ 0) (hNyquist : 2 * R < M)
+    (M : ℕ) [NeZero M] (R ℏ : ℝ) [NeZero ℏ] (hR : 0 ≤ R) (hℏ : ℏ ≠ 0) (hNyquist : 2 * R < M)
     (X G Y A : (Fin 2 → ℝ) → Matrix ι ι ℂ)
     (hX : Continuous X) (hG : Continuous G) (hY : Continuous Y) (hA : Continuous A)
     (w : ℂ) (s : Finset (ℤ × ℤ)) :

@@ -73,8 +73,8 @@ private theorem weighted_trace_eq_radialTrace (d : GaussianCrossedDiagram)
       smul_mul_assoc, mul_smul_comm, ← smul_neg, ← smul_sub, smul_smul,
       Matrix.trace_smul, smul_eq_mul, map_mul, Complex.conj_ofReal] <;> ring
 
-private theorem continuous_shell_current (m E b k : ℝ) (i : Fin 2) :
-    Continuous fun r => onShellRadialCurrent m E b (k * r) i := by
+private theorem continuous_shell_current (m E b k : ℝ) (hE : 0 < E) (i : Fin 2) :
+    Continuous fun r => onShellRadialCurrent m E b (k * r) hE i := by
   have hJ (n : ℕ) : Continuous fun r : ℝ => Complex.besselJ n (↑(k * r) : ℂ) := by
     have hc : Continuous (fun x : ℝ => Complex.besselJ n x) :=
       continuous_iff_continuousAt.mpr fun x =>
@@ -99,19 +99,20 @@ set_option maxHeartbeats 600000 in
 -- Keep the compact bound and both ordered matrix limits in one dominated-convergence proof.
 /-- Ordered clean limit of the canonical conductivity at fixed cutoffs, for both
 topologies. Each of the two disorder correlators has been absorbed into a current. -/
-private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ P R : ℝ)
+private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ P R : ℝ) [NeZero ℏ]
     (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hR : 0 ≤ R) (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let p := √((E ^ 2 - m ^ 2) / v ^ 2)
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
       (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) s v m E ℏ P
-    let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ)
+    let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ) ((abs_nonneg m).trans_lt hmetal)
     Tendsto (fun q : ℝ × ℝ =>
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         d e v m E q.2 q.1 ℏ P R) (l.curry l)
       (𝓝 (((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * ∫ r in (0 : ℝ)..R,
         radialTrace d r (G .retarded r) (G .advanced r) (J r 0) (J r 1))) := by
+  letI : NeZero v := ⟨hv⟩
   letI : NeZero ℏ := ⟨hh⟩
   intro p l G J
   let g (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
@@ -129,7 +130,7 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
       hv hh hP hmetal hcut).2 s).continuousAt
       (Icc_mem_nhds (by linarith [neg_abs_le r]) (by linarith [le_abs_self r]))
   have hJ (i : Fin 2) : Continuous fun r => J r i := by
-    simpa only [J, div_mul_eq_mul_div] using continuous_shell_current m E (v * p) (p / ℏ) i
+    simpa only [J, div_mul_eq_mul_div] using continuous_shell_current m E (v * p) (p / ℏ) ((abs_nonneg m).trans_lt hmetal) i
   have hV : Continuous V :=
     continuous_id.prodMk ((hG _).prodMk ((hG _).prodMk ((hJ 0).prodMk (hJ 1))))
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
@@ -222,7 +223,7 @@ private theorem radialTrace_x (r : ℝ) (E m g h z t a u w : ℂ) :
 
 open BesselRadialMoments BesselHypergeometric
 
-private theorem normalize_x (e v m E ℏ p : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ)
+private theorem normalize_x (e v m E ℏ p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : 0 < ℏ)
     (hE : 0 < E) (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2)
     (j t H : ℂ) :
     let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
@@ -247,13 +248,13 @@ private theorem normalize_x (e v m E ℏ p : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ)
   simp [show Complex.I ^ 4 = 1 by norm_num [show (4 : ℕ) = 2 * 2 from rfl,
     pow_mul, Complex.I_sq]]
 
-private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ)
+private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ) [NeZero ℏ]
     (hv : v ≠ 0) (hh : 0 < ℏ) (hE : 0 < E) (hP : 0 ≤ P) (hp : 0 < p) (hr : 0 ≤ r)
     (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2) :
     let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
       (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P r
     let s := p * r / ℏ
-    let J := onShellRadialCurrent m E (v * p) s
+    let J := onShellRadialCurrent m E (v * p) s hE
     ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * radialTrace .x r (G .retarded) (G .advanced) (J 0) (J 1) =
       (((4 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ) *
@@ -300,7 +301,7 @@ in [Ado et al., Eq. (17)](https://arxiv.org/pdf/1504.03658#page=5).
 The tuple is `(R, P, W, η)`. The curried filter removes external broadening
 first, then disorder at fixed cutoffs, then momentum cutoff at fixed displacement
 radius, and finally the radius. -/
-theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
+theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0)
     (hh : 0 < ℏ) (hmetal : |m| < E) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ × ℝ × ℝ =>
@@ -309,6 +310,7 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
       (atTop.curry (atTop.curry (l.curry l)))
       (𝓝 (((4 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
+  letI : NeZero v := ⟨hv⟩
   letI : NeZero v := ⟨hv⟩
   letI : NeZero ℏ := ⟨hh.ne'⟩
   intro l
@@ -356,7 +358,7 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
   change Tendsto _ _ (𝓝 (C * ∫ s in (0 : ℝ)..k * R, f s))
   rw [← hs, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
   let G s := finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P
-  let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ)
+  let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ) ((abs_nonneg m).trans_lt hmetal)
   have heq : ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * (∫ r in (0 : ℝ)..R,
         radialTrace .x r (G .retarded r) (G .advanced r) (J r 0) (J r 1)) =
       (∫ r in (0 : ℝ)..R, C * ((k : ℂ) * f (k * r))) := by
@@ -390,7 +392,7 @@ private theorem radialTrace_psi (r : ℝ) (A : Matrix2) (E m g z a u w : ℂ) :
   rw [← he]
   rfl
 
-private theorem psi_real_part (E m b c D u w t g h : ℂ)
+private theorem psi_real_part (E m b c D u w t g h : ℂ) (_hD : D ≠ 0)
     (hE : conj E = E) (hm : conj m = m) (hb : conj b = b) (hc : conj c = c)
     (hD : conj D = D) (hu : conj u = u) (hw : conj w = w) (ht : conj t = t)
     (hg : conj g = g) (hh : conj h = h) :
@@ -432,7 +434,7 @@ private theorem psi_real_part (E m b c D u w t g h : ℂ)
   linear_combination (Real.pi * E * m * c ^ 2 * b ^ 4 * (u + t) * (8 : ℂ) / D ^ 2 *
     ((w ^ 2 + u * (u - t)) * g + u * w * h)) * Complex.I_sq
 
-private theorem normalize_psi (e v m E ℏ p r : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ)
+private theorem normalize_psi (e v m E ℏ p r : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : 0 < ℏ)
     (hE : 0 < E) (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2)
     (w T F : ℂ) (hw : 2 * w = ((p * r / ℏ : ℝ) : ℂ) * T) :
     let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
@@ -482,7 +484,7 @@ private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
     let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
       (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P r
     let s := p * r / ℏ
-    let J := onShellRadialCurrent m E (v * p) s
+    let J := onShellRadialCurrent m E (v * p) s hE
     ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * radialTrace .psi r (G .retarded) (G .advanced) (J 0) (J 1) =
       (-2 * (((4 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) *
@@ -535,7 +537,7 @@ private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
   have hh' : conj h = h := conj_radialPV hL (fun x => by
     rw [map_mul, Complex.conj_ofReal]
     exact congrArg ((x : ℂ) * ·) (by simpa using j 1 (x*s)))
-  have hreal := psi_real_part E m b c D u w t g h (Complex.conj_ofReal _)
+  have hreal := psi_real_part E m b c D u w t g h _hD (Complex.conj_ofReal _)
     (Complex.conj_ofReal _) (Complex.conj_ofReal _) (by simp [c, map_ofNat]) (by simp [D, map_ofNat]) hu hw ht hg hh'
   have hr : 2 * w = (s : ℂ) * (u + t) := by
     simpa [w, u, t] using besselJ_nat_recurrence 0 (s : ℂ)
@@ -551,13 +553,14 @@ private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
 order as X, as in [Ado et al., Eq. (17)](https://arxiv.org/pdf/1504.03658#page=5).
 The real part of the retarded moment is retained throughout the finite-radius
 calculation. No asymptotic boundary condition on a second-kind solution is needed. -/
-theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
+theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0)
     (hh : 0 < ℏ) (hmetal : |m| < E) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ × ℝ × ℝ =>
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         .psi e v m E q.2.2.2 q.2.2.1 ℏ q.2.1 q.1)
       (atTop.curry (atTop.curry (l.curry l))) (𝓝 0) := by
+  letI : NeZero v := ⟨hv⟩
   letI : NeZero v := ⟨hv⟩
   letI : NeZero ℏ := ⟨hh.ne'⟩
   intro l
@@ -597,7 +600,7 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
     unfold F
     rw [← hs, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
     let G s := finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P
-    let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ)
+    let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ) ((abs_nonneg m).trans_lt hmetal)
     have heq : ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * (∫ r in (0 : ℝ)..R,
           radialTrace .psi r (G .retarded r) (G .advanced r) (J r 0) (J r 1)) =
         (∫ r in (0 : ℝ)..R, C * ((k : ℂ) * f P (k * r))) := by

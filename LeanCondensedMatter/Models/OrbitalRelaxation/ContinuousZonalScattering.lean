@@ -123,7 +123,7 @@ private theorem continuousCollision_eq (W : ℝ → ℝ) (R : orthogonalGroup (F
   calc
     _ = sphericalAverage 1 (fun k => -(W (k 2) * (1 - P (k 2))) * f (R.1.col 2)) := by
       unfold continuousCollision sphericalAverage
-      congr 1
+      apply congrArg (fun a : ℝ => a / (4 * Real.pi))
       apply intervalIntegral.integral_congr
       intro θ _
       simp only [hp, hz]

@@ -38,7 +38,7 @@ private theorem norm_doublePole (s x η : ℝ) (hs : s ^ 2 = 1) (hη : 0 < η) :
   rw [show s * η * (s * η) = η ^ 2 by calc
     _ = s ^ 2 * η ^ 2 := by ring
     _ = _ := by rw [hs, one_mul]]
-  unfold spectralKernel
+  rw [spectralKernel, ite_eq_right hη.ne']
   rw [div_eq_mul_inv, add_comm]; ring_nf
 
 private theorem continuous_doublePole (s η : ℝ) (hs : s ^ 2 = 1) (hη : η ≠ 0) :
@@ -56,6 +56,8 @@ private theorem integral_doublePole (s radius η : ℝ) (hs : s ^ 2 = 1) (hη : 
   have hderiv (x : ℝ) : HasDerivAt (fun y => -(η : ℂ) * r y) (doublePole s x η) x := by
     have hd : HasDerivAt (fun y : ℝ => (y : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I) 1 x := by
       simpa using Complex.ofRealCLM.hasDerivAt.add_const (((s * η : ℝ) : ℂ) * Complex.I)
+    have _hn : (x : ℂ) + (s : ℂ) * η * Complex.I ≠ 0 := by
+      simpa only [Complex.ofReal_mul] using doublePole_den_ne_zero s x η hs hη
     have hi := (hd.inv (doublePole_den_ne_zero s x η hs hη)).const_mul (-(η : ℂ))
     convert hi using 1
     simp [doublePole, inv_pow, div_eq_mul_inv]

@@ -30,7 +30,7 @@ namespace FiniteCutoffBornDyson.Longitudinal.ZeroBroadeningWeakDisorder
 /-- The disorder-scaled fixed-cutoff zero-broadening Born-Dyson longitudinal conductivity tends to
 the finite Drude coefficient. -/
 theorem tendsto_disorder_mul_conductivity
-    (e v m probeEnergy hbar pMax : ℝ)
+    (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
@@ -42,6 +42,7 @@ theorem tendsto_disorder_mul_conductivity
       (nhds
         (((e ^ 2 * hbar * v ^ 2 * (probeEnergy ^ 2 - m ^ 2) /
           (Real.pi * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ))) := by
+  letI : NeZero v := ⟨hvelocity⟩
   have hhbarNe : hbar ≠ 0 := ne_of_gt hhbar
   have hmomentum :=
     tendsto_disorder_mul_momentum_integral
@@ -49,6 +50,8 @@ theorem tendsto_disorder_mul_conductivity
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by
     nlinarith [sq_pos_of_ne_zero (ne_of_gt hprobe), sq_nonneg m]
+  have _hd : ((Real.pi * (probeEnergy ^ 2 + m ^ 2 * 3) : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (by positivity)
   have htarget :
       (((bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ) : ℂ)) *
           (2 * ((((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))) ^ 2 *
@@ -70,7 +73,7 @@ theorem tendsto_disorder_mul_conductivity
 /-- The scaled Born-Dyson conductivity converges directly to the microscopic Born-RTA scaled
 benchmark evaluated at any positive reference disorder strength. -/
 theorem tendsto_disorder_mul_conductivity_born_rta
-    (e v m probeEnergy hbar pMax referenceDisorderStrength : ℝ)
+    (e v m probeEnergy hbar pMax referenceDisorderStrength : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar)
     (hdisorder : 0 < referenceDisorderStrength)
     (hmetal : |m| < probeEnergy)
@@ -83,7 +86,7 @@ theorem tendsto_disorder_mul_conductivity_born_rta
       (nhds
         (((referenceDisorderStrength *
           zeroTemperatureRelaxationTimeLongitudinalConductivity
-            e hbar v m probeEnergy
+            e hbar v m probeEnergy hvelocity hmetal
             (continuumBornUpperBandPositiveTransportLifetime
               v m probeEnergy referenceDisorderStrength hbar
               hvelocity hhbar hdisorder hmetal) : ℝ) : ℂ))) := by

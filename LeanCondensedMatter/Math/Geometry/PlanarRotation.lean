@@ -136,6 +136,7 @@ theorem hasDerivAt_halfDensityPullback_zero {W : Type*}
   have hweight : HasDerivAt (fun t : ℝ => Real.sqrt (localJacobian f x t))
       (Df (x.2, -x.1) / 2) 0 := by
     simp only [localJacobian_eq f x Df hf]
+    have _hd : 2 * Real.sqrt (1 + 0 * Df (x.2, -x.1)) ≠ 0 := by simp
     simpa using hlin.sqrt (by simp)
   have hdψ : HasDerivAt (fun t : ℝ => ψ (inverse t x))
       (Dψ (x.2, -x.1)) 0 := by

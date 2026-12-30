@@ -46,7 +46,7 @@ theorem bastinXYBandBlockTrace_opposite_source_radial
 
 /-- Common purely-imaginary current amplitude in the radial interband Bastin blocks. -/
 def radialInterbandCurrentAmplitude
-    (band : TwoBand) (e v m p : ℝ) : ℂ :=
+    (band : TwoBand) (e v m p : ℝ) (_hE : energy v m p 0 ≠ 0) : ℂ :=
   (((e ^ 2 : ℝ) : ℂ)) *
     (((bandSign band * m * v ^ 2 / energy v m p 0 : ℝ) : ℂ)) * Complex.I
 
@@ -61,7 +61,7 @@ theorem targetCenteredInterbandSpectatorCurrentFactor_radial_eq
           (broadening : ℂ) * Complex.I)⁻¹) ^ 2 +
         ((((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) -
           (broadening : ℂ) * Complex.I)⁻¹) ^ 2) *
-        radialInterbandCurrentAmplitude band e v m p := by
+        radialInterbandCurrentAmplitude band e v m p hE := by
   rw [targetCenteredInterbandSpectatorCurrentFactor]
   unfold interbandPoleRegularFactor spectralParameter spectralParameterOfRegulator
   have hxyOpp :=
@@ -79,7 +79,7 @@ theorem targetCenteredInterbandSpectatorCurrentFactor_radial_eq
 `e² v²`. -/
 theorem norm_radialInterbandCurrentAmplitude_le
     (band : TwoBand) (e v m p : ℝ) (hE : energy v m p 0 ≠ 0) :
-    ‖radialInterbandCurrentAmplitude band e v m p‖ ≤ e ^ 2 * v ^ 2 := by
+    ‖radialInterbandCurrentAmplitude band e v m p hE‖ ≤ e ^ 2 * v ^ 2 := by
   unfold radialInterbandCurrentAmplitude
   simp only [norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
     Real.norm_eq_abs, abs_of_nonneg (sq_nonneg e)]

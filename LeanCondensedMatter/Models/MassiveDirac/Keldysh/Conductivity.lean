@@ -32,7 +32,7 @@ The existing finite-width tensor supplies I. The additional spectral traces
 retain the Born–Dyson derivatives and both supplied field self-energies.
 This identity of candidates uses no cancellation of vertex corrections.
 The fixed-point interpretation requires a regular ladder and differentiable paths. -/
-theorem sigmaI_add_sigmaII_bornDyson (i j : Fin 2) (e v m a μ η W hbar P : ℝ)
+theorem sigmaI_add_sigmaII_bornDyson (i j : Fin 2) (e v m a μ η W hbar P : ℝ) [NeZero hbar]
     (hG : ∀ s x y, D.green s (x, y) = fun E =>
       finiteCutoffContinuumBornDysonGreenOperator s v m x y E η W hbar P)
     (hJ : ∀ k x y, D.current k (x, y) = currentOperator k e v)
@@ -61,7 +61,7 @@ theorem sigmaI_add_sigmaII_bornDyson (i j : Fin 2) (e v m a μ η W hbar P : ℝ
 
 /-- In the zero-disorder specialization the existing finite-broadening
 Born–Dyson tensor supplies precisely the surface part of the sum. -/
-theorem sigmaI_add_sigmaII_zero_disorder (i j : Fin 2) (e v m a μ hbar P : ℝ)
+theorem sigmaI_add_sigmaII_zero_disorder (i j : Fin 2) (e v m a μ hbar P : ℝ) [NeZero hbar]
     (hη : 0 < η) :
     let H := fun p : ℝ × ℝ => hamiltonianOperator v m p.1 p.2
     let J := fun k (_ : ℝ × ℝ) => currentOperator k e v

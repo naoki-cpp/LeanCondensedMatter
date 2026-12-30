@@ -132,14 +132,18 @@ theorem zeroTemperatureOccupiedBandBerryWeightCutoff_upper_eq
     (MeasureTheory.integral_indicator_Iio (μ := volume)
       (fun ε => radialBerryEnergyDensity .upper m ε) hmF hFΛ)
 
+/-- Metallic Berry weight, including the vanishing massless endpoint. -/
+def metallicBerryWeightUV (m εF : ℝ) : ℝ :=
+  if εF = 0 then 0 else m / (2 * εF)
+
 /-- The canonical occupation-derived finite-cutoff response keeps the single-cone regulator term
 explicit, including the massless endpoint where both sides vanish. -/
 theorem zeroTemperatureOccupiedBerryWeightCutoff_eq
     (m εF Λ : ℝ) (hmF : |m| ≤ εF) (hFΛ : εF ≤ Λ) :
     zeroTemperatureOccupiedBerryWeightCutoff m εF Λ =
-      m / (2 * εF) - m / (2 * Λ) := by
+      metallicBerryWeightUV m εF - metallicBerryWeightUV m Λ := by
   by_cases hm : m = 0
-  · simp [zeroTemperatureOccupiedBerryWeightCutoff,
+  · simp [metallicBerryWeightUV, zeroTemperatureOccupiedBerryWeightCutoff,
       zeroTemperatureOccupiedBandBerryWeightCutoff,
       zeroTemperatureOccupiedRadialBerryEnergyDensity, radialBerryEnergyDensity, hm]
   · have hmAbsPos : 0 < |m| := abs_pos.mpr hm
@@ -152,7 +156,7 @@ theorem zeroTemperatureOccupiedBerryWeightCutoff_eq
     have hmAbs0 : |m| ≠ 0 := ne_of_gt hmAbsPos
     have hF0 : εF ≠ 0 := ne_of_gt (lt_of_lt_of_le hmAbsPos hmF)
     have hΛ0 : Λ ≠ 0 := ne_of_gt (lt_of_lt_of_le hmAbsPos (hmF.trans hFΛ))
-    simp
+    simp [metallicBerryWeightUV, hF0, hΛ0]
     field_simp [hmAbs0, hF0, hΛ0]
     ring
 

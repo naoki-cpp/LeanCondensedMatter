@@ -20,11 +20,11 @@ local notation "J₀" => (fun x : ℝ => Complex.besselJ 0 x)
 local notation "J₁" => (fun x : ℝ => Complex.besselJ 1 x)
 
 private theorem scale_difference (v p x a y z d : ℂ) (hv : v ≠ 0) (hp : p ≠ 0)
-    (hx : x ^ 2 ≠ p ^ 2) (he : (v ^ 2 * x ^ 2 - v ^ 2 * p ^ 2) * d = a * y - a * z) :
+    (hn : 1 - (x / p) ^ 2 ≠ 0) (he : (v ^ 2 * x ^ 2 - v ^ 2 * p ^ 2) * d = a * y - a * z) :
     x * d = -a / (v ^ 2 * p) * (x / p * (y - z) / (1 - (x / p) ^ 2)) := by
-  have hn : 1 - (x / p) ^ 2 ≠ 0 := by
-    rw [div_pow, ne_eq, sub_eq_zero, eq_div_iff (pow_ne_zero 2 hp), one_mul]
-    exact Ne.symm hx
+  have hx : x ^ 2 ≠ p ^ 2 := by
+    rw [div_pow, ne_eq, sub_eq_zero, eq_div_iff (pow_ne_zero 2 hp), one_mul] at hn
+    exact Ne.symm hn
   have h : v ^ 2 * x ^ 2 - v ^ 2 * p ^ 2 ≠ 0 := by
     rw [← mul_sub]
     exact mul_ne_zero (pow_ne_zero 2 hv) (sub_ne_zero.mpr hx)
@@ -33,7 +33,7 @@ private theorem scale_difference (v p x a y z d : ℂ) (hv : v ≠ 0) (hp : p �
   field_simp
   ring
 
-private theorem scale_moment (v ℏ P p : ℝ) (hv : v ≠ 0) (hp : 0 < p) (hP : p < P)
+private theorem scale_moment (v ℏ P p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hp : 0 < p) (hP : p < P)
     (F f : ℝ → ℂ) (c : ℂ) (hf : ∀ x : ℝ, 0 ≤ x → F (v ^ 2 * x ^ 2) = c * f (x / p)) :
     finiteCutoffRetardedRadialShellMoment v ℏ P (v ^ 2 * p ^ 2) F =
       momentumMeasurePrefactor ℏ * c / (v : ℂ) ^ 2 *
@@ -56,9 +56,14 @@ private theorem scale_moment (v ℏ P p : ℝ) (hv : v ≠ 0) (hp : 0 < p) (hP :
     have hd := sub_smul_dslope F (v ^ 2 * p ^ 2) (v ^ 2 * x ^ 2)
     rw [Complex.real_smul, h₀, hf x hmem.1.le, Complex.ofReal_sub, Complex.ofReal_mul,
       Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_pow, Complex.ofReal_pow] at hd
+    have hgap : 1 - ((x : ℂ) / (p : ℂ)) ^ 2 ≠ 0 := by
+      rw [div_pow, ne_eq, sub_eq_zero, eq_div_iff (pow_ne_zero 2 hp'), one_mul]
+      exact Ne.symm hn
+    have _hcast : 1 - ((x / p : ℝ) : ℂ) ^ 2 ≠ 0 := by
+      rwa [Complex.ofReal_div]
     rw [shellRemainder_eq _ (div_nonneg hmem.1.le hp.le)
       (by rwa [ne_eq, div_eq_one_iff_eq hp.ne']), Complex.ofReal_div]
-    exact scale_difference _ _ _ _ _ _ _ hv' hp' hn hd
+    exact scale_difference _ _ _ _ _ _ _ hv' hp' hgap hd
   have ha : 0 < v ^ 2 * p ^ 2 := mul_pos (sq_pos_of_ne_zero hv) (by positivity)
   have hb : 0 < v ^ 2 * P ^ 2 - v ^ 2 * p ^ 2 := by
     rw [← mul_sub]

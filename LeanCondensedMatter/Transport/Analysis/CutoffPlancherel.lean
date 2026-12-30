@@ -19,7 +19,7 @@ namespace QuantumTheory.Transport
 open DiskGrid
 open MeasureTheory FourierTransform PolarRadialKernels
 
-private theorem cutoff_fourier_repr (h R : ℝ) (hh : h ≠ 0) (hR : 0 ≤ R)
+private theorem cutoff_fourier_repr (h R : ℝ) [NeZero h] (hh : h ≠ 0) (hR : 0 ≤ R)
     (f : (Fin 2 → ℝ) → ℂ) (hf : Continuous f) (w : ℂ) :
     let e := Complex.measurableEquivPi
     let F := (Metric.closedBall (0 : ℂ) R).indicator (fun z => f (e z))
@@ -50,7 +50,7 @@ private theorem cutoff_fourier_repr (h R : ℝ) (hh : h ≠ 0) (hR : 0 ≤ R)
 
 /-- Plancherel for the physical two-dimensional hard-disk inverse Fourier integral.
 The full position-space mass has one (not two) copies of the momentum measure prefactor. -/
-theorem integral_norm_sq_finiteCutoffMomentumPolarInverseFourier (h R : ℝ)
+theorem integral_norm_sq_finiteCutoffMomentumPolarInverseFourier (h R : ℝ) [NeZero h]
     (hh : h ≠ 0) (hR : 0 ≤ R) (f : (Fin 2 → ℝ) → ℂ) (hf : Continuous f) :
     Integrable (fun r => ‖finiteCutoffMomentumPolarInverseFourier h R (fun p θ => f (polarPoint2D p θ)) r‖^2) ∧
     (∫ r, ‖finiteCutoffMomentumPolarInverseFourier h R (fun p θ => f (polarPoint2D p θ)) r‖^2) =

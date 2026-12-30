@@ -91,13 +91,13 @@ theorem currentOperator_isSelfAdjoint
 
 /-- Predicate stating that the explicitly stored measure normalization is the canonical
 two-dimensional physical-momentum convention owned by `Transport.Analysis.ContinuumMeasure`. -/
-def UsesCanonicalMomentumMeasure (params : Parameters) : Prop :=
+def UsesCanonicalMomentumMeasure (params : Parameters) [NeZero params.hbar] : Prop :=
   params.momentumMeasureNormalization = momentumMeasurePrefactor params.hbar
 
 /-- Under the canonical physical-momentum convention, the stored measure followed by exact
 full-angle reduction is the shared radial measure prefactor. -/
 theorem UsesCanonicalMomentumMeasure.mul_two_pi_eq_fullAngleMomentumMeasurePrefactor
-    {params : Parameters} (hmeasure : UsesCanonicalMomentumMeasure params) :
+    {params : Parameters} [NeZero params.hbar] (hmeasure : UsesCanonicalMomentumMeasure params) :
     params.momentumMeasureNormalization * (2 * Real.pi) =
       fullAngleMomentumMeasurePrefactor params.hbar := by
   rw [hmeasure, mul_comm, fullAngleMomentumMeasurePrefactor]

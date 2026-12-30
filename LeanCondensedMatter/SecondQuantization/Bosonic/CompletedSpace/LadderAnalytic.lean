@@ -76,7 +76,7 @@ private theorem completedCreate_adjoint_domain_le_annihilateDomain (i : Mode) :
   intro y hy
   rw [Common.mem_completedDiagonalDomain_iff]
   let yAdj : (completedCreate i).adjoint.domain := ⟨y, hy⟩
-  refine (Common.memℓp_iff_comp_of_vanishes_off_range (by norm_num)
+  refine (Common.memℓp_iff_comp_of_vanishes_off_range (by norm_num) (by norm_num)
     (createOccupation_injective i) (fun n hn => ?_)).2 ?_
   · have hn0 : n i = 0 := by
       by_contra h

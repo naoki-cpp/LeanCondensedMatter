@@ -31,19 +31,19 @@ open Filter MeasureTheory QuantumTheory.Transport
 open scoped Interval
 
 private def boundaryRACenter
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) : ℝ :=
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℝ :=
   (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
     .retarded v m 0 probeEnergy disorderStrength hbar pMax).re
 
 private def boundaryRAWidth
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) : ℝ :=
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero v] [NeZero hbar] : ℝ :=
   2 * continuumBornDampingScale v disorderStrength hbar *
     (probeEnergy ^ 2 + m ^ 2 -
       finiteCutoffContinuumBornBoundaryRealRenormalization
         v m probeEnergy disorderStrength hbar pMax * (probeEnergy ^ 2 - m ^ 2))
 
 private theorem boundaryRetardedDenominator_im_eq_width
-    (v m probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero v] [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
     (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
       .retarded v m 0 probeEnergy disorderStrength hbar pMax).im =
@@ -61,7 +61,7 @@ private theorem boundaryRetardedDenominator_im_eq_width
   ring
 
 private theorem boundaryRAProduct_eq
-    (v m p probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero v] [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
     finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
         v m p probeEnergy disorderStrength hbar pMax =
@@ -96,8 +96,9 @@ private theorem boundaryRAProduct_eq
 
 private theorem currentRungBoundary_eq_lorentzianIntegral
     (output : Fin 2)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ)
-    (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero v] [NeZero hbar]
+    (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
+    (_hw : 0 < boundaryRAWidth v m probeEnergy disorderStrength hbar pMax) :
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary
         output 0 v m probeEnergy disorderStrength hbar pMax =
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
@@ -125,7 +126,7 @@ Lorentzian approximate identity to the *physical* crossed K2 current.
 It is a sequential weak-disorder statement; no simultaneous η/W or
 UV cutoff limit is claimed. -/
 theorem tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zero
-    (v m probeEnergy hbar pMax : ℝ)
+    (v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
@@ -138,6 +139,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zer
     Tendsto (fun W => (D0 W).im) l
       (nhdsWithin 0 (Set.Ioi 0)) ∧
     ∀ᶠ W in l, 0 < (D0 W).re ∧ (D0 W).re < v ^ 2 * pMax ^ 2 := by
+  letI : NeZero v := ⟨hvelocity⟩
   dsimp only
   let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
   let Q := fun disorderStrength : ℝ =>
@@ -204,7 +206,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zer
 /-- At fixed cutoff beyond the metallic shell, the canonical zero-broadening source-`x` rung tends
 as one in-plane vector to `(κ, 0)`. -/
 theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
-    (v m probeEnergy hbar pMax : ℝ)
+    (v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
@@ -215,7 +217,8 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
         ((![(continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-            m probeEnergy : ℂ), 0] : Fin 2 → ℂ))) := by
+            m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal) : ℂ), 0] : Fin 2 → ℂ))) := by
+  letI : NeZero v := ⟨hvelocity⟩
   let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
   let Q := fun disorderStrength : ℝ =>
     probeEnergy ^ 2 + m ^ 2 -
@@ -266,10 +269,15 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
           (pow_ne_zero 2 hvelocity))
     have hpref := continuumBornDisorderMeasurePrefactor_eq_dampingScale
       v disorderStrength hbar hvelocity hhbar
+    have _hq : Q disorderStrength ≠ 0 := (show 0 < Q disorderStrength from hQPos).ne'
+    dsimp [Q] at _hq
     dsimp [scale, width, Q]
     unfold boundaryRAWidth
     rw [hpref]
     field_simp [hvelocity, hgammaNe, ne_of_gt hQPos, Real.pi_ne_zero]
+  have _hden : ∀ᶠ x in l, ∀ p : ℝ, (center x - v ^ 2 * p ^ 2) ^ 2 + width x ^ 2 ≠ 0 :=
+    (hwidth.eventually self_mem_nhdsWithin).mono fun x hx _ =>
+      (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos (show 0 < width x from hx))).ne'
   have hkernel := Real.tendsto_scaled_integral_radialQuadraticLorentzian_nhdsGT_zero
     v pMax hvelocity hcenter0 hgap (by linarith) hwidth hscale
   rw [tendsto_pi_nhds]
@@ -323,7 +331,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
   have htarget :
       n0 * ((((2 * Real.pi * (probeEnergy ^ 2 + m ^ 2))⁻¹ * Real.pi : ℝ) : ℂ)) =
         (![(continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-            m probeEnergy : ℂ), 0] : Fin 2 → ℂ) output := by
+            m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal) : ℂ), 0] : Fin 2 → ℂ) output := by
     fin_cases output
     · dsimp [n0]
       unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
@@ -332,25 +340,31 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
     · simp [n0, Matrix.cons_val_one]
   rw [htarget] at hclosed
   apply Tendsto.congr' ?_ hclosed
-  filter_upwards with disorderStrength
-  simpa [finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary,
-    center, width, scale] using
-    (currentRungBoundary_eq_lorentzianIntegral
-      output v m probeEnergy disorderStrength hbar pMax hvelocity hhbar).symm
+  refine (hwidth.eventually self_mem_nhdsWithin).mono ?_
+  intro disorderStrength hw
+  have _hpos : 0 < width disorderStrength := hw
+  have _hpoint (p : ℝ) :
+      (center disorderStrength - v ^ 2 * p ^ 2) ^ 2 + width disorderStrength ^ 2 ≠ 0 :=
+    (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos _hpos)).ne'
+  exact (currentRungBoundary_eq_lorentzianIntegral
+      output v m probeEnergy disorderStrength hbar pMax hvelocity hhbar hw).symm
 
 /-- Positive radial mass controlling a finite-cutoff Fourier Green sandwich:
 one disorder line, the full angular measure, and the squared modulus of the actual
-retarded denominator. For `W,P ≥ 0` the density on `[0,P]` is nonnegative. -/
-def finiteCutoffBornDysonWeightedShellMass (v m E η W hbar P : ℝ) : ℝ :=
-  (2 * Real.pi * weightedMomentumMeasurePrefactor W hbar) *
-    ∫ p in (0 : ℝ)..P, p / Complex.normSq
-      (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P)
+retarded denominator. For `W,P ≥ 0` and `η ≠ 0` the density on `[0,P]` is nonnegative.
+Extend the regulated mass by zero outside this domain. -/
+def finiteCutoffBornDysonWeightedShellMass (v m E η W hbar P : ℝ) [NeZero hbar] : ℝ :=
+  if η ≠ 0 then if 0 ≤ W then if 0 ≤ P then
+    (2 * Real.pi * weightedMomentumMeasurePrefactor W hbar) *
+      ∫ p in (0 : ℝ)..P, p / Complex.normSq
+        (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P)
+  else 0 else 0 else 0
 
 /-- The normalized positive shell mass is fixed by the *computed* longitudinal rung,
 not an adjustable normalization or an assumed bound on a Fourier current. The
 undivided identity is valid even when the real numerator vanishes. -/
 theorem finiteCutoffBornDyson_longitudinalRung_eq_numerator_mul_shellMass
-    (v m E η W hbar P : ℝ) (hη : η ≠ 0) :
+    (v m E η W hbar P : ℝ) [NeZero hbar] (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
     finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar P 0 =
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator 0 0 v m E η W hbar P *
         (finiteCutoffBornDysonWeightedShellMass v m E η W hbar P : ℂ) := by
@@ -363,7 +377,7 @@ theorem finiteCutoffBornDyson_longitudinalRung_eq_numerator_mul_shellMass
     exact Complex.mul_conj _
   unfold finiteCutoffContinuumBornDysonCurrentRungVector
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient
-    finiteCutoffBornDysonWeightedShellMass
+  rw [finiteCutoffBornDysonWeightedShellMass, ite_eq_left hη, ite_eq_left hW, ite_eq_left hP]
   rw [Complex.ofReal_mul, ← intervalIntegral.integral_ofReal, ← mul_assoc,
     ← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
@@ -391,16 +405,17 @@ numerator have concrete metallic limits in the order `η→0⁺` at fixed `W`, t
 In particular the retarded and advanced numerators become equal; this is not a hypothesis
 on either dressed current. -/
 theorem finiteCutoffBornDyson_ordered_fourierData
-    (v m E hbar P : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (v m E hbar P : ℝ) [NeZero hbar] (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonCurrentRungVector
       v m E q.2 q.1 hbar P 0) (l.curry l)
-      (nhds (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E : ℂ)) ∧
+      (nhds (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal) : ℂ)) ∧
     ∀ s, Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornEffectiveEnergy
       s v m E q.2 q.1 hbar P) (l.curry l) (nhds (E : ℂ)) ∧
       Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornEffectiveMass
         s v m E q.2 q.1 hbar P) (l.curry l) (nhds (m : ℂ)) := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   have hl : l ≤ nhds 0 := inf_le_left
   constructor
@@ -442,14 +457,15 @@ first and then `W→0⁺`; the curried filter does **not** permit diagonal paths
 The limit is `κ/(E²−m²)` with `κ=(E²−m²)/(2(E²+m²))`, hence controls
 the total variation of the normalized Fourier weight even at the moving pole. -/
 theorem tendsto_finiteCutoffBornDysonWeightedShellMass_ordered
-    (v m E hbar P : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (v m E hbar P : ℝ) [NeZero hbar] (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P)
       (l.curry l) (nhds ((2 * (E ^ 2 + m ^ 2))⁻¹)) := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   let N η W := finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator 0 0 v m E η W hbar P
-  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
+  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)
   have hE : 0 < E := (abs_nonneg m).trans_lt hmetal
   have hgap : 0 < E ^ 2 - m ^ 2 := by
     rw [← sq_abs m]; nlinarith [abs_nonneg m]
@@ -466,12 +482,15 @@ theorem tendsto_finiteCutoffBornDysonWeightedShellMass_ordered
   have hmass : Tendsto (fun q : ℝ × ℝ => (finiteCutoffBornDysonWeightedShellMass
       v m E q.2 q.1 hbar P : ℂ)) (l.curry l) (nhds (κ / ((E ^ 2 - m ^ 2 : ℝ) : ℂ))) := by
     apply (hr.div hn hg).congr'
-    filter_upwards [hη, hn.eventually_ne hg] with q hηq hnq
+    have hw : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 :=
+      eventually_curry_iff.mpr ((show ∀ᶠ t : ℝ in l, 0 < t from self_mem_nhdsWithin).mono
+        fun _ ht => Eventually.of_forall fun _ => ht)
+    filter_upwards [hη, hn.eventually_ne hg, hw] with q hηq hnq hwq
     exact (div_eq_iff hnq).mpr (by
       rw [mul_comm]; exact finiteCutoffBornDyson_longitudinalRung_eq_numerator_mul_shellMass
-        v m E q.2 q.1 hbar P hηq.ne')
+        v m E q.2 q.1 hbar P hηq.ne' hwq.le hP)
   have he : κ / ((E ^ 2 - m ^ 2 : ℝ) : ℂ) = (((2 * (E ^ 2 + m ^ 2))⁻¹ : ℝ) : ℂ) := by
-    have hreal : continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E /
+    have hreal : continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal) /
         (E ^ 2 - m ^ 2) = (2 * (E ^ 2 + m ^ 2))⁻¹ := by
       unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
       field_simp [hgap.ne', hsum.ne']

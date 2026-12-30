@@ -118,7 +118,7 @@ theorem dressed_sub (w v b k : ℂ) (hw : 1 - w * k ≠ 0) (hv : 1 - v * k ≠ 0
     dressed w b k - dressed v b k =
       (w - v) * b / ((1 - w * k) * (1 - v * k)) := by
   rw [dressed_of_ne_zero b hw, dressed_of_ne_zero b hv, div_sub_div _ _ hw hv]
-  congr 1
+  apply congrArg (fun a : ℂ => a / ((1 - w * k) * (1 - v * k)))
   ring
 
 end FieldResponse

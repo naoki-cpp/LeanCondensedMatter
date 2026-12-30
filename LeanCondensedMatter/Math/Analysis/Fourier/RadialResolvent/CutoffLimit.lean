@@ -29,7 +29,7 @@ zeroth harmonic from zero to an auxiliary scale and integrating the first harmon
 by parts. The UV remainder is absolutely integrable under the hypotheses
 of the corresponding convergence theorem. -/
 def splitIntegral
-    (v c a : ℝ) (center : ℂ) : ℂ :=
+    (v c a : ℝ) (center : ℂ) (_hc : c ≠ 0) : ℂ :=
   (∫ p in (0 : ℝ)..a,
       (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
         (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) +
@@ -55,7 +55,7 @@ theorem tendsto_fourierIntegral_splitIntegral
         (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
           ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹)
       Filter.atTop (nhds
-        (splitIntegral v c a center)) := by
+        (splitIntegral v c a center hc)) := by
   let f : ℝ → ℂ := fun p =>
     (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
       ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹
@@ -91,8 +91,8 @@ theorem splitIntegral_eq_of_cutoffs
     (hden : ∀ p : ℝ, center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0)
     (ha : max (1 : ℝ) (2 * ‖center‖ / v ^ 2) ≤ a)
     (hb : max (1 : ℝ) (2 * ‖center‖ / v ^ 2) ≤ b) :
-    splitIntegral v c a center =
-      splitIntegral v c b center := by
+    splitIntegral v c a center hc =
+      splitIntegral v c b center hc := by
   exact tendsto_nhds_unique
     (tendsto_fourierIntegral_splitIntegral
       v c a center hv hc hden ha)
@@ -103,9 +103,9 @@ theorem splitIntegral_eq_of_cutoffs
 quadratic-dominance threshold. The resulting value does not depend
 on any other valid splitting scale. -/
 def fourierTransform
-    (v c : ℝ) (center : ℂ) : ℂ :=
+    (v c : ℝ) (center : ℂ) (_hv : v ≠ 0) (hc : c ≠ 0) : ℂ :=
   splitIntegral
-    v c (max (1 : ℝ) (2 * ‖center‖ / v ^ 2)) center
+    v c (max (1 : ℝ) (2 * ‖center‖ / v ^ 2)) center hc
 
 /-- The canonical UV Fourier value is the nonreal-center
 split-integral limit, without choosing a square-root branch. -/
@@ -116,7 +116,7 @@ theorem tendsto_fourierIntegral
       (fun b : ℝ => ∫ p in (0 : ℝ)..b,
         (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
           (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹)
-      Filter.atTop (nhds (fourierTransform v c center)) := by
+      Filter.atTop (nhds (fourierTransform v c center hv hc)) := by
   have hden (p : ℝ) := sub_ofReal_ne_zero center hcenter (v ^ 2 * p ^ 2)
   unfold fourierTransform
   exact tendsto_fourierIntegral_splitIntegral
@@ -127,8 +127,8 @@ a choice of square-root branch or a joint limit. -/
 theorem fourierTransform_neg
     (v c : ℝ) (center : ℂ)
     (hv : v ≠ 0) (hc : c ≠ 0) (hcenter : center.im ≠ 0) :
-    fourierTransform v (-c) center =
-      fourierTransform v c center := by
+    fourierTransform v (-c) center hv (neg_ne_zero.mpr hc) =
+      fourierTransform v c center hv hc := by
   have hneg := tendsto_fourierIntegral
     v (-c) center hv (neg_ne_zero.mpr hc) hcenter
   have hpos := tendsto_fourierIntegral
@@ -157,8 +157,8 @@ the symmetry of its finite-cutoff Fourier integrals. -/
 theorem fourierTransform_conj
     (v c : ℝ) (center : ℂ)
     (hv : v ≠ 0) (hc : c ≠ 0) (hcenter : center.im ≠ 0) :
-    conj (fourierTransform v c center) =
-      fourierTransform v c (conj center) := by
+    conj (fourierTransform v c center hv hc) =
+      fourierTransform v c (conj center) hv hc := by
   have hcenterStar : (conj center).im ≠ 0 := by
     rw [Complex.conj_im]
     exact neg_ne_zero.mpr hcenter

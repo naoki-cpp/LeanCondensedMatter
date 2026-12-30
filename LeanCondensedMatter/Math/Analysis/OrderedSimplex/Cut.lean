@@ -316,7 +316,8 @@ theorem orderedSimplexIntegral_eq_sum_twoCut_of_eq (n : ℕ) {c d β : ℝ}
       (hm : m ∈ Finset.range (n - k + 1)) : MeasurableLocallyBounded (sector k m) :=
     measurableLocallyBounded_cut
       (measurableLocallyBounded_cut (hbranch k m (feasible k hk m hm)) c (k + m)) d k
-  let upper (k : ℕ) (σ : Fin n → ℝ) := ∑ m ∈ Finset.range (n - k + 1), sector k m σ
+  let upper (k : ℕ) (σ : Fin n → ℝ) :=
+    if k ≤ n then ∑ m ∈ Finset.range (n - k + 1), sector k m σ else 0
   calc
     _ = orderedSimplexIntegral n β (fun σ => ∑ k ∈ Finset.range (n + 1), upper k σ) := by
       apply orderedSimplexIntegral_congr_of_strictAnti (s := {c, d})
@@ -331,14 +332,16 @@ theorem orderedSimplexIntegral_eq_sum_twoCut_of_eq (n : ℕ) {c d β : ℝ}
             Finset.range (n - orderedSimplexAboveCutCount d σ + 1) := Finset.mem_range.mpr (by omega)
         have he (m : ℕ) : orderedSimplexAboveCutCount c σ = orderedSimplexAboveCutCount d σ + m ↔
             m = orderedSimplexAboveCutCount c σ - orderedSimplexAboveCutCount d σ := by omega
-        simp [upper, sector, he, hm]
+        simp [upper, aboveCutCount_le d σ, sector, he, hm]
       · intro k _ hne
         simp [upper, sector, Ne.symm hne]
     _ = _ := by
-      rw [orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded _ n β upper
-        (fun k hk => MeasurableLocallyBounded.finsetSum _ (sector k) (hs k hk))]
+      have hu (k : ℕ) (hk : k ∈ Finset.range (n + 1)) : MeasurableLocallyBounded (upper k) := by
+        simpa only [upper, ite_eq_left (Nat.le_of_lt_succ (Finset.mem_range.mp hk))] using
+          MeasurableLocallyBounded.finsetSum _ (sector k) (hs k hk)
+      rw [orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded _ n β upper hu]
       refine Finset.sum_congr rfl fun k hk => ?_
-      unfold upper
+      simp only [upper, ite_eq_left (Nat.le_of_lt_succ (Finset.mem_range.mp hk))]
       rw [orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded _ n β (sector k) (hs k hk)]
       exact Finset.sum_congr rfl fun m hm => orderedSimplexIntegral_twoCut_eq n k m hc hcd hdβ _
         (hbranch k m (feasible k hk m hm))

@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
+import LeanCondensedMatter.Math.OperatorTheory.MatrixInverse
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -22,30 +23,68 @@ noncomputable section
 open Filter
 open scoped Matrix
 
-/-- First column of the totalized inverse shift. The fixed-point interpretation
-requires a nonzero shifted determinant. -/
+/-- First column of the inverse shift. At a singular shift we retain the zero
+convention, which does not give a solution of the ladder equation. -/
 def inPlaneLadderSolvedVector (rung : Fin 2 → ℂ) : Fin 2 → ℂ :=
-  (1 - Matrix.planarRotationBlock rung)⁻¹ *ᵥ ![1, 0]
+  if (1 - Matrix.planarRotationBlock rung).det ≠ 0 then
+    (1 - Matrix.planarRotationBlock rung)⁻¹ *ᵥ ![1, 0]
+  else 0
 
-@[simp] theorem inPlaneLadderSolvedVector_apply_x (rung : Fin 2 → ℂ) :
+/-- The inverse column solves the ladder equation on the nonsingular domain. -/
+theorem inPlaneLadderSolvedVector_eq_add (rung : Fin 2 → ℂ)
+    (hd : (1 - Matrix.planarRotationBlock rung).det ≠ 0) :
+    inPlaneLadderSolvedVector rung =
+      ![1, 0] + Matrix.planarRotationBlock rung *ᵥ inPlaneLadderSolvedVector rung := by
+  rw [inPlaneLadderSolvedVector, ite_eq_left hd]
+  exact Matrix.inv_one_sub_mulVec_eq_add _ _ (isUnit_iff_ne_zero.mpr hd)
+
+theorem inPlaneLadderSolvedVector_apply_x (rung : Fin 2 → ℂ)
+    (hd : (1 - Matrix.planarRotationBlock rung).det ≠ 0) :
     inPlaneLadderSolvedVector rung 0 =
-      (1 - rung 0) / (1 - Matrix.planarRotationBlock rung).det :=
-  congrFun (Matrix.inv_one_sub_planarRotationBlock_mulVec_first rung) 0
+      (1 - rung 0) / (1 - Matrix.planarRotationBlock rung).det := by
+  rw [inPlaneLadderSolvedVector, ite_eq_left hd]
+  exact congrFun (Matrix.inv_one_sub_planarRotationBlock_mulVec_first rung hd) 0
 
-@[simp] theorem inPlaneLadderSolvedVector_apply_y (rung : Fin 2 → ℂ) :
-    inPlaneLadderSolvedVector rung 1 = rung 1 / (1 - Matrix.planarRotationBlock rung).det :=
-  congrFun (Matrix.inv_one_sub_planarRotationBlock_mulVec_first rung) 1
+theorem inPlaneLadderSolvedVector_apply_y (rung : Fin 2 → ℂ)
+    (hd : (1 - Matrix.planarRotationBlock rung).det ≠ 0) :
+    inPlaneLadderSolvedVector rung 1 = rung 1 / (1 - Matrix.planarRotationBlock rung).det := by
+  rw [inPlaneLadderSolvedVector, ite_eq_left hd]
+  exact congrFun (Matrix.inv_one_sub_planarRotationBlock_mulVec_first rung hd) 1
+
+theorem tendsto_inPlaneLadderSolvedVector {ι : Type*} {l : Filter ι}
+    {rung : ι → Fin 2 → ℂ} {target : Fin 2 → ℂ}
+    (hr : Tendsto rung l (nhds target)) (hd : (1 - Matrix.planarRotationBlock target).det ≠ 0) :
+    Tendsto (fun q => inPlaneLadderSolvedVector (rung q)) l
+      (nhds (inPlaneLadderSolvedVector target)) := by
+  rw [show inPlaneLadderSolvedVector target = (1 - Matrix.planarRotationBlock target)⁻¹ *ᵥ ![1, 0] by
+    rw [inPlaneLadderSolvedVector, ite_eq_left hd]]
+  have hm := Matrix.continuous_planarRotationBlock.continuousAt.tendsto.comp hr
+  have hM : Tendsto (fun q => 1 - Matrix.planarRotationBlock (rung q)) l
+      (nhds (1 - Matrix.planarRotationBlock target)) := tendsto_const_nhds.sub hm
+  have hv : Tendsto (fun _ : ι => (![1, 0] : Fin 2 → ℂ)) l (nhds ![1, 0]) := tendsto_const_nhds
+  refine (Matrix.tendsto_inv_mulVec hM hv hd).congr' ?_
+  filter_upwards [(Matrix.tendsto_det_one_sub_planarRotationBlock hr).eventually_ne hd] with q hq
+  rw [inPlaneLadderSolvedVector, ite_eq_left hq]
 
 /-- A normalized transverse rung limit passes to the dressed transverse
 coefficient by division by the limiting shifted-ladder determinant. Neither
 the normalization scale nor the bare rung needs a separate nonzero limit. -/
 theorem tendsto_inPlaneLadderSolvedVector_y_div
     {ι : Type*} {l : Filter ι} {rung : ι → (Fin 2 → ℂ)} {scale : ι → ℂ}
-    {b D : ℂ} (hy : Tendsto (fun q => rung q 1 / scale q) l (nhds b))
+    {b D : ℂ} (hscale : ∀ᶠ q in l, scale q ≠ 0)
+    (hy : Tendsto (fun q => rung q 1 / scale q) l (nhds b))
     (hdet : Tendsto (fun q => (1 - Matrix.planarRotationBlock (rung q)).det) l (nhds D)) (hD : D ≠ 0) :
     Tendsto (fun q => inPlaneLadderSolvedVector (rung q) 1 / scale q) l (nhds (b / D)) := by
-  simp only [inPlaneLadderSolvedVector_apply_y]
-  exact (hy.div hdet hD).congr' (.of_forall fun _ => div_right_comm _ _ _)
+  have hdetNe : ∀ᶠ q in l, (1 - Matrix.planarRotationBlock (rung q)).det ≠ 0 :=
+    hdet.eventually_ne hD
+  refine (hy.div hdet hD).congr' ?_
+  change ∀ᶠ q in l, rung q 1 / scale q / (1 - Matrix.planarRotationBlock (rung q)).det =
+    inPlaneLadderSolvedVector (rung q) 1 / scale q
+  refine (hdetNe.and hscale).mono ?_
+  intro q hdata
+  have hd := hdata.1
+  have _hq := hdata.2
+  rw [inPlaneLadderSolvedVector_apply_y _ hd, div_right_comm]
 
 /-- Exact remainder after keeping the transverse coefficient once, as in
 Ado et al., arXiv:1504.03658, Eqs. (9)–(11). Use the signed transverse entry of
@@ -60,17 +99,20 @@ theorem inPlaneLadderSolvedVector_sub_firstOrder
   intro F
   funext i
   fin_cases i <;>
-    simp [F, Matrix.cons_val_zero, Matrix.cons_val_one] <;>
+    simp [F, inPlaneLadderSolvedVector_apply_x _ hdet, inPlaneLadderSolvedVector_apply_y _ hdet, Matrix.cons_val_zero, Matrix.cons_val_one] <;>
     field_simp [hx, hdet] <;> simp only [Matrix.det_one_sub_planarRotationBlock] <;> ring
 
-/-- With no transverse mixing, the explicit formula reduces to the scalar longitudinal
-factor. At `x = 1` both expressions are totalized to zero, not a solution of the
-singular ladder equation. -/
-theorem inPlaneLadderSolvedVector_zero_transverse (x : ℂ) :
+/-- Without transverse mixing a nonsingular ladder reduces to the scalar factor. -/
+theorem inPlaneLadderSolvedVector_zero_transverse (x : ℂ)
+    (hd : (1 - Matrix.planarRotationBlock (![x, 0] : Fin 2 → ℂ)).det ≠ 0) :
     inPlaneLadderSolvedVector ((![x, 0] : Fin 2 → ℂ)) =
       (![(1 - x)⁻¹, 0] : Fin 2 → ℂ) := by
+  have _hx : (1 - x) * (1 - x) ≠ 0 := by
+    simpa [Matrix.det_one_sub_planarRotationBlock, pow_two] using hd
   funext direction
-  fin_cases direction <;> simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.det_one_sub_planarRotationBlock, pow_two]
+  fin_cases direction <;>
+    simp [inPlaneLadderSolvedVector_apply_x _ hd, inPlaneLadderSolvedVector_apply_y _ hd,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.det_one_sub_planarRotationBlock, pow_two]
 
 end
 

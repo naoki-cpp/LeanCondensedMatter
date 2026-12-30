@@ -36,7 +36,12 @@ theorem integral_radialCubic_mul_spectralKernel
     field_simp [pow_ne_zero 2 hv]
     ring
   have hd : B ^ 2 + (v ^ 2 * p ^ 2 - A) ^ 2 = (A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2 := by ring
+  have hn : (A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2 ≠ 0 :=
+    (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero hB)).ne'
+  have _hc : ((A : ℂ) - (v : ℂ) ^ 2 * (p : ℂ) ^ 2) ^ 2 + (B : ℂ) ^ 2 ≠ 0 := by
+    exact_mod_cast hn
   dsimp [g, spectralKernel]
+  rw [ite_eq_right hB]
   rw [hs, Real.sqrt_sq_eq_abs, abs_of_nonneg hi.1, hd]
   push_cast
   ring

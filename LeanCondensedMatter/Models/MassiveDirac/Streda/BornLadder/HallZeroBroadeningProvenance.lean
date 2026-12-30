@@ -31,7 +31,7 @@ noncomputable section
 open Filter QuantumTheory.Transport
 
 /-- The two ordered xy contributions, from r_y Γ_x and r_x Γ_y respectively. -/
-def hallMomentumTerms (e v m probeEnergy disorderStrength hbar pMax : ℝ) : Fin 2 → ℂ :=
+def hallMomentumTerms (e v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : Fin 2 → ℂ :=
   let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
   let pref : ℂ :=
     (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ)
@@ -44,7 +44,7 @@ def hallMomentumTerms (e v m probeEnergy disorderStrength hbar pMax : ℝ) : Fin
 
 /-- Exact decomposition at arbitrary disorder, before taking any limit. -/
 theorem momentumBoundary_snd_eq_rungSolvedProvenance
-    (e v m probeEnergy disorderStrength hbar pMax : ℝ) :
+    (e v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     (momentumBoundary e v m probeEnergy disorderStrength hbar pMax).2 =
       hallMomentumTerms e v m probeEnergy disorderStrength hbar pMax 0 +
       hallMomentumTerms e v m probeEnergy disorderStrength hbar pMax 1 := by
@@ -53,7 +53,7 @@ theorem momentumBoundary_snd_eq_rungSolvedProvenance
 
 /-- Joint weak-disorder limit of the two ordered xy contributions. -/
 theorem tendsto_hallMomentumTerms
-    (e v m probeEnergy hbar pMax : ℝ)
+    (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
@@ -65,6 +65,7 @@ theorem tendsto_hallMomentumTerms
             (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)), (((-8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
             (probeEnergy ^ 2 - m ^ 2) /
             (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 : ℝ) : ℂ))] : Fin 2 → ℂ))) := by
+  letI : NeZero v := ⟨hvelocity⟩
   unfold hallMomentumTerms
   let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
   let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
@@ -103,8 +104,11 @@ theorem tendsto_hallMomentumTerms
     apply Tendsto.congr' ?_ (by
       rw [← htargetReal]
       dsimp only [q, measure] at hscaled
-      push_cast at hscaled ⊢
-      simpa only [neg_mul, mul_neg, neg_sq] using hscaled)
+      apply hscaled.mono_right
+      apply le_of_eq
+      apply congrArg nhds
+      push_cast
+      ring)
     filter_upwards [self_mem_nhdsWithin] with disorderStrength hdisorder
     have hdisorderC : (disorderStrength : ℂ) ≠ 0 := by
       exact_mod_cast ne_of_gt hdisorder
@@ -123,7 +127,7 @@ theorem tendsto_hallMomentumTerms
     have htargetReal :
         (-2 : ℝ) * ((-e) * v) ^ 2 * (momentumMeasurePrefactor hbar)⁻¹ *
             (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-                m probeEnergy *
+                m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal) *
               (4 * Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m *
                 (probeEnergy ^ 2 + m ^ 2) /
                 (v ^ 2 * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2))) =
@@ -136,8 +140,11 @@ theorem tendsto_hallMomentumTerms
     apply Tendsto.congr' ?_ (by
       rw [← htargetReal]
       dsimp only [q, measure] at hscaled
-      push_cast at hscaled ⊢
-      simpa only [neg_mul, mul_neg, neg_sq] using hscaled)
+      apply hscaled.mono_right
+      apply le_of_eq
+      apply congrArg nhds
+      push_cast
+      ring)
     filter_upwards [self_mem_nhdsWithin] with disorderStrength hdisorder
     have hdisorderC : (disorderStrength : ℂ) ≠ 0 := by
       exact_mod_cast ne_of_gt hdisorder

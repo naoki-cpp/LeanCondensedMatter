@@ -11,8 +11,8 @@ set_option linter.style.header false
 The first-harmonic angular kernel is uniformly bounded by the angular
 integration interval. This permits differentiation with respect to a signed
 radial parameter through a **finite** radial integral for any
-continuous complex radial weight. The interval endpoint and the Fourier scale are
-arbitrary real parameters; no improper integral is differentiated.
+continuous complex radial weight. The endpoint is arbitrary and the Fourier scale is nonzero.
+No improper integral is differentiated.
 
 The angular recurrences are the unnormalized Fourier versions of the standard
 Bessel recurrences and derivative identities (NIST DLMF §10.6,
@@ -54,7 +54,7 @@ private theorem hasDerivAt_integral_scaled_kernel
     (hK' : Continuous K')
     (hderivK : ∀ z, HasDerivAt K (K' z) z)
     (C : ℝ) (hboundK : ∀ z, ‖K' z‖ ≤ C)
-    (pMax scale radius : ℝ) :
+    (pMax scale radius : ℝ) [_hscale : NeZero scale] :
     HasDerivAt
       (fun r : ℝ => ∫ p in (0 : ℝ)..pMax, weight p * K (p * r / scale))
       (∫ p in (0 : ℝ)..pMax,
@@ -112,7 +112,7 @@ including the scale factor. In particular, this
 theorem does not interchange a derivative with an improper integral. -/
 theorem hasDerivAt_integral_polarFourierZerothAngularKernel
     (weight : ℝ → ℂ) (hweight : Continuous weight)
-    (pMax scale radius : ℝ) :
+    (pMax scale radius : ℝ) [_hscale : NeZero scale] :
     HasDerivAt
       (fun r : ℝ => ∫ p in (0 : ℝ)..pMax,
         weight p * polarFourierAngularKernel 0 (p * r / scale))
@@ -136,7 +136,7 @@ traceless K2 angular harmonics. No improper-integral differentiation or
 nonzero-radius assumption is used. -/
 theorem hasDerivAt_integral_polarFourierFirstCosineAngularKernel
     (weight : ℝ → ℂ) (hweight : Continuous weight)
-    (pMax scale radius : ℝ) :
+    (pMax scale radius : ℝ) [_hscale : NeZero scale] :
     HasDerivAt
       (fun r : ℝ => ∫ p in (0 : ℝ)..pMax,
         weight p * polarFourierAngularKernel 1 (p * r / scale))
@@ -177,7 +177,7 @@ theorem hasDerivAt_integral_polarFourierFirstCosineAngularKernel
 complex radial weight and constant prefactor. -/
 theorem hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel
     (weight : ℝ → ℂ) (hweight : Continuous weight)
-    (prefactor : ℂ) (pMax scale radius : ℝ) :
+    (prefactor : ℂ) (pMax scale radius : ℝ) [_hscale : NeZero scale] :
     HasDerivAt
       (deriv (fun r : ℝ => prefactor * ∫ p in (0 : ℝ)..pMax,
         weight p * polarFourierAngularKernel 0 (p * r / scale)))
@@ -238,6 +238,7 @@ theorem prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian
           weight p * polarFourierAngularKernel 0 (p * r / scale)) radius) =
       -(radius : ℂ) * prefactor * ∫ p in (0 : ℝ)..pMax,
         (p : ℂ) ^ 2 * polarFourierAngularKernel 2 (p * radius / scale) * weight p := by
+  letI : NeZero scale := ⟨hscale⟩
   let ratio : ℝ → ℂ := fun p => ((p / scale : ℝ) : ℂ)
   let k0 : ℝ → ℂ := fun p => polarFourierAngularKernel 0 (p * radius / scale)
   let k1 : ℝ → ℂ := fun p => polarFourierAngularKernel 1 (p * radius / scale)

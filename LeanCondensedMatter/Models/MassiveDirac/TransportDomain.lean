@@ -42,6 +42,10 @@ structure FixedCutoffMetallicBornRegime where
   /-- The cutoff contains the metallic shell. -/
   cutoff_shell : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2
 
+instance (r : FixedCutoffMetallicBornRegime) : NeZero r.v := ⟨r.velocity_ne_zero⟩
+
+instance (r : FixedCutoffMetallicBornRegime) : NeZero r.hbar := ⟨r.hbar_ne_zero⟩
+
 end
 
 end QuantumTheory.Models.MassiveDirac

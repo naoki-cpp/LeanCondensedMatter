@@ -76,7 +76,7 @@ private theorem norm_weighted_crossed_sub_le {R : Type*} [Neg R] (d : GaussianCr
 /-- The impurity-weighted error from replacing the mixed source orientation by the
 same AR orientation in either diagonal-dressed crossed trace. -/
 def weightedCrossedOrientationError (d : GaussianCrossedDiagram)
-    (v m E η W ℏ P : ℝ) (r : Fin 2 → ℝ) : ℂ :=
+    (v m E η W ℏ P : ℝ) [NeZero ℏ] (r : Fin 2 → ℝ) : ℂ :=
   let G s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E η W ℏ P
   let F := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W ℏ P
   let J s i := finiteCutoffContinuumBornDysonFourierVertex s
@@ -89,11 +89,12 @@ def weightedCrossedOrientationError (d : GaussianCrossedDiagram)
 uniformly to zero at fixed momentum cutoff. Uniformity alone does not imply an
 all-space integrated limit. -/
 theorem tendstoUniformly_weightedCrossedOrientationError (d : GaussianCrossedDiagram)
-    (v m E ℏ P : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
+    (v m E ℏ P : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     TendstoUniformly (fun q : ℝ × ℝ => weightedCrossedOrientationError d v m E q.2 q.1 ℏ P)
       (fun _ => 0) (l.curry l) := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   let G (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
   let F (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1 ℏ P
@@ -164,6 +165,7 @@ private theorem tendsto_integral_polar_of_tendstoUniformly_zero {Q : Type*} {l :
       (ρ : ℂ) * f q (polarPoint2D ρ θ)) l (nhds 0) := by
   rw [Metric.tendsto_nhds]
   intro ε hε
+  have _hc : R * (2 * Real.pi) * R + 1 ≠ 0 := by positivity
   let c := ε / (R * (2 * Real.pi) * R + 1)
   have hc : 0 < c := by dsimp [c]; positivity
   filter_upwards [Metric.tendstoUniformly_iff.mp hu c hc] with q hq
@@ -177,12 +179,13 @@ private theorem tendsto_integral_polar_of_tendstoUniformly_zero {Q : Type*} {l :
 vanishes after the ordered regulator limits. No estimate uniform in disk radius, no
 ultraviolet cutoff removal, and no weak-disorder value of the surviving term is asserted. -/
 theorem tendsto_integral_weightedCrossedOrientationError (d : GaussianCrossedDiagram)
-    (v m E ℏ P R : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hR : 0 ≤ R)
+    (v m E ℏ P R : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hR : 0 ≤ R)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => ∫ ρ in (0 : ℝ)..R, ∫ θ in (0 : ℝ)..2 * Real.pi,
       (ρ : ℂ) * weightedCrossedOrientationError d v m E q.2 q.1 ℏ P (polarPoint2D ρ θ))
       (l.curry l) (nhds 0) := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   have hu := tendstoUniformly_weightedCrossedOrientationError d v m E ℏ P hv hh hP hmetal hcut
   exact tendsto_integral_polar_of_tendstoUniformly_zero hR hu
@@ -195,14 +198,14 @@ private def inPlaneLadderPauliSource (S : Fin 2 → ℂ) (i : Fin 2) : Matrix2 :
 The chosen spectral side orders the two sandwich propagators; it does not change
 the rung from which the local vertex is obtained. -/
 def bornDysonFullDressedFourierCurrent (s : SpectralSide) (i : Fin 2)
-    (v m E η W ℏ P : ℝ) : (Fin 2 → ℝ) → Matrix2 :=
+    (v m E η W ℏ P : ℝ) [NeZero ℏ] : (Fin 2 → ℝ) → Matrix2 :=
   finiteCutoffContinuumBornDysonFourierVertex s
     (inPlaneLadderPauliSource (finiteCutoffContinuumBornDysonLadderSolvedVector v m E η W ℏ P) i)
     v m E η W ℏ P
 
 /-- Fourier sandwich with only the diagonal ladder factor, in the same side convention. -/
 def bornDysonDiagonalDressedFourierCurrent (s : SpectralSide) (i : Fin 2)
-    (v m E η W ℏ P : ℝ) : (Fin 2 → ℝ) → Matrix2 :=
+    (v m E η W ℏ P : ℝ) [NeZero ℏ] : (Fin 2 → ℝ) → Matrix2 :=
   finiteCutoffContinuumBornDysonFourierVertex s
     (finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W ℏ P •
       InternalSpace.inPlanePauli i) v m E η W ℏ P
@@ -211,7 +214,7 @@ def bornDysonDiagonalDressedFourierCurrent (s : SpectralSide) (i : Fin 2)
 approximations while keeping the same ordering on each Fourier current leg. The
 choice of spectral side per source permits either the mixed or same-AR pair. -/
 def weightedCrossedDressingError (d : GaussianCrossedDiagram) (side : Fin 2 → SpectralSide)
-    (v m E η W ℏ P : ℝ) (r : Fin 2 → ℝ) : ℂ :=
+    (v m E η W ℏ P : ℝ) [NeZero ℏ] (r : Fin 2 → ℝ) : ℂ :=
   let G s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E η W ℏ P
   (W : ℂ)^2 * (gaussianCrossedTraceKernel d (G .retarded) (G .advanced)
     (fun i => bornDysonFullDressedFourierCurrent (side i) i v m E η W ℏ P) r -
@@ -254,13 +257,14 @@ private theorem norm_inPlaneLadderPauliSource_le (x y : ℂ) (i : Fin 2) :
 eventually bounded uniformly in displacement. The local dressing correction is O(W)
 and cancels the O(1/W) bound for the two-propagator Fourier map. -/
 theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
-    (side : Fin 2 → SpectralSide) (v m E ℏ P : ℝ)
+    (side : Fin 2 → SpectralSide) (v m E ℏ P : ℝ) [NeZero ℏ]
     (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     ∃ b : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ i r j k,
       ‖bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P r j k -
         bornDysonDiagonalDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P r j k‖ ≤ b := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   let S (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonLadderSolvedVector v m E q.2 q.1 ℏ P
   let F (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1 ℏ P
@@ -323,12 +327,13 @@ error tends uniformly to zero in displacement. Here the transverse vertex
 remainder stays bounded after the two-Green Fourier transform; it is the two
 square-root-disorder Green factors that force the local trace error to zero. -/
 theorem tendstoUniformly_weightedCrossedDressingError (d : GaussianCrossedDiagram)
-    (side : Fin 2 → SpectralSide) (v m E ℏ P : ℝ)
+    (side : Fin 2 → SpectralSide) (v m E ℏ P : ℝ) [NeZero ℏ]
     (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     TendstoUniformly (fun q : ℝ × ℝ => weightedCrossedDressingError d side v m E q.2 q.1 ℏ P)
       (fun _ => 0) (l.curry l) := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   let G (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
   let D (q : ℝ × ℝ) i := bornDysonDiagonalDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P
@@ -397,12 +402,13 @@ vanishes. Their current orientations are identical on each leg. This justifies
 the vertex reduction used in Ado et al., Eq. (14), on bounded displacements;
 it neither evaluates the surviving conductivity nor removes either cutoff. -/
 theorem tendsto_integral_weightedCrossedDressingError (d : GaussianCrossedDiagram)
-    (side : Fin 2 → SpectralSide) (v m E ℏ P R : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0)
+    (side : Fin 2 → SpectralSide) (v m E ℏ P R : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : ℏ ≠ 0)
     (hP : 0 ≤ P) (hR : 0 ≤ R) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => ∫ ρ in (0 : ℝ)..R, ∫ θ in (0 : ℝ)..2 * Real.pi,
       (ρ : ℂ) * weightedCrossedDressingError d side v m E q.2 q.1 ℏ P (polarPoint2D ρ θ))
       (l.curry l) (nhds 0) := by
+  letI : NeZero v := ⟨hv⟩
   intro l
   exact tendsto_integral_polar_of_tendstoUniformly_zero hR
     (tendstoUniformly_weightedCrossedDressingError d side v m E ℏ P hv hh hP hmetal hcut)
