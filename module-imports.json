@@ -5098,7 +5098,7 @@
         "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Stationarity"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
@@ -6873,6 +6873,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderLabel",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationEquivalence",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian"
       ],
@@ -6915,6 +6916,19 @@
       "externalImportCount": 3
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.OneBodyDensity",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Algebra/OneBodyDensity.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian"
+      ],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Algebra.lean",
       "imports": [
@@ -6923,7 +6937,8 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.OneBodyDensity"
       ],
       "externalImportCount": 0
     },
@@ -7469,9 +7484,10 @@
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.OneBodyDensity",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContraction"
       ],
       "externalImportCount": 0
@@ -7537,10 +7553,16 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticLiouville.lean",
       "imports": [
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Gibbs",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Liouville",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.LiouvilleTaylor",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse"
       ],
       "externalImportCount": 1
@@ -7621,6 +7643,7 @@
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.OneBodyDensity",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
         "LeanCondensedMatter.Transport.FiniteConductivityTable",
