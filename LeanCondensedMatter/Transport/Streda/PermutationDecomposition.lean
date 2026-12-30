@@ -23,6 +23,24 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 variable (hamiltonian J K : H →L[ℂ] H) (broadening lowerEnergy upperEnergy : ℝ)
 
+/-- Antisymmetrizing the regularized trace preserves integrability for an
+interval-integrable occupation, even across a jump in the occupation. -/
+theorem intervalIntegrable_weighted_regularizedBastinTraceIntegrand_antisymm
+    (occupation : ℝ → ℂ)
+    (hself : IsSelfAdjoint hamiltonian) (hη : 0 < broadening)
+    (hocc : IntervalIntegrable occupation volume lowerEnergy upperEnergy) :
+    IntervalIntegrable (fun energy =>
+      occupation energy * ((1 / 2 : ℂ) * finiteDimensionalOperatorTrace
+        ((J * ((retardedResolvent hamiltonian energy broadening) ^ 2 +
+          (advancedResolvent hamiltonian energy broadening) ^ 2) * K -
+          K * ((retardedResolvent hamiltonian energy broadening) ^ 2 +
+            (advancedResolvent hamiltonian energy broadening) ^ 2) * J) *
+          retardedAdvancedResolventDifference hamiltonian energy broadening)))
+      volume lowerEnergy upperEnergy := by
+  simp_rw [← regularizedBastinTraceIntegrand_antisymm, ← mul_div_assoc, mul_sub]
+  exact ((intervalIntegrable_weighted_regularizedBastinTraceIntegrand J K hself hη hocc).sub
+    (intervalIntegrable_weighted_regularizedBastinTraceIntegrand K J hself hη hocc)).div_const 2
+
 /-- The antisymmetric projection gives the overlap-free sea integral (Bonbien–Manchon,
 arXiv:2005.04678, Eq. (10)). An integrable occupation, including a step, suffices:
 neither its derivative nor an integration-by-parts boundary term enters. -/
@@ -39,6 +57,8 @@ theorem regularizedTracedBastinEnergyIntegral_antisymm
             K * ((retardedResolvent hamiltonian energy broadening) ^ 2 +
               (advancedResolvent hamiltonian energy broadening) ^ 2) * J) *
             retardedAdvancedResolventDifference hamiltonian energy broadening)) := by
+  have _hanti := intervalIntegrable_weighted_regularizedBastinTraceIntegrand_antisymm
+    hamiltonian J K broadening lowerEnergy upperEnergy occupation hself hη hocc
   let B (k l : H →L[ℂ] H) (energy : ℝ) :=
     regularizedBastinTraceIntegrand hamiltonian k l energy broadening
   have hi (k l : H →L[ℂ] H) : IntervalIntegrable (fun energy => occupation energy * B k l energy)
@@ -46,12 +66,12 @@ theorem regularizedTracedBastinEnergyIntegral_antisymm
     intervalIntegrable_weighted_regularizedBastinTraceIntegrand k l hself hη hocc
   change ((∫ energy in lowerEnergy..upperEnergy, occupation energy * B J K energy) -
     (∫ energy in lowerEnergy..upperEnergy, occupation energy * B K J energy)) / 2 = _
-  rw [← intervalIntegral.integral_sub (hi J K) (hi K J), div_eq_mul_inv,
-    ← intervalIntegral.integral_mul_const]
+  have _hi := ((hi J K).sub (hi K J)).div_const (2 : ℂ)
+  rw [← intervalIntegral.integral_sub (hi J K) (hi K J), ← intervalIntegral.integral_div]
   apply intervalIntegral.integral_congr
   intro energy _
   dsimp only [B]
-  rw [← mul_sub, mul_assoc, ← div_eq_mul_inv, regularizedBastinTraceIntegrand_antisymm]
+  rw [← mul_sub, mul_div_assoc, regularizedBastinTraceIntegrand_antisymm]
 
 /-- The symmetric projection gives the surface integral in Eq. (9) plus the
 projected cutoff term. The two ordered endpoint mismatches can cancel each other. -/

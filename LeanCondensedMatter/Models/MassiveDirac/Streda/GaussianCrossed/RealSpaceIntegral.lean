@@ -465,10 +465,18 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
   let A : Matrix (Fin 2) (Fin 2) ℂ :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
       diagram v m probeEnergy broadening disorderStrength hbar pMax radius
+  have hθ : IntervalIntegrable (fun angle =>
+      finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel diagram v m probeEnergy broadening
+        disorderStrength hbar pMax (polarPoint2D radius angle)) volume 0 (2 * Real.pi) :=
+    ((continuous_finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel diagram v m probeEnergy
+      broadening disorderStrength hbar pMax hbroadening hdisorder hpMax).comp
+        (continuous_polarPoint2D continuous_const continuous_id)).intervalIntegrable _ _
+  dsimp only
+  rw [intervalIntegral.integral_const_mul]
   simp_rw [fun angle =>
     finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor
       diagram v m probeEnergy broadening disorderStrength hbar pMax radius angle
-      hbroadening hdisorder hpMax, intervalIntegral.integral_const_mul]
+      hbroadening hdisorder hpMax] at hθ ⊢
   rw [mul_left_comm ((2 * Real.pi : ℝ) : ℂ)]
   congr 1
   have h := integral_rotation_conjugation A 0 1
@@ -480,6 +488,9 @@ private theorem intervalIntegral_im_zero {a b : ℝ} {f : ℝ → ℂ}
     (hf : IntervalIntegrable f volume a b) (h : ∀ r, (f r).im = 0) :
     (∫ r in a..b, f r).im = 0 := by
   have him : (fun r => RCLike.im (f r)) = (fun _ => (0 : ℝ)) := funext h
+  have _hi : IntervalIntegrable (fun r => RCLike.im (f r)) volume a b := by
+    rw [him]
+    exact intervalIntegrable_const
   rw [← RCLike.im_eq_complex_im, ← intervalIntegral.intervalIntegral_im hf, him,
     intervalIntegral.integral_zero]
 

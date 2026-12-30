@@ -1,10 +1,12 @@
+import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Models.RashbaExchange.HelicityGrid
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
-
+import LeanCondensedMatter.Transport.Core.ConductivityNormalization
 import LeanCondensedMatter.Transport.FiniteConductivityTable
+import LeanCondensedMatter.Transport.Resolvent.Basic
 
 set_option linter.style.header false
 
@@ -205,56 +207,48 @@ theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
     Transport.finiteConductivityTableValue V hbar (hscale := ⟨hh.ne'⟩) 0 η (Or.inr hη.ne') ⟨table m α q h p f, 0⟩ =
       ∑ k, ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
         (V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ) := by
-  have hz (d : ℝ) : (d : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)) ≠ 0 := by
-    intro hzero
-    have hi := congrArg Complex.im hzero
-    simp [Complex.mul_im] at hi
-    exact hi.elim hh.ne' hη.ne'
+  have hΓ := (mul_pos hh hη).ne'
+  have hz (d : ℝ) : (d : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I ≠ 0 := by
+    simpa [Transport.spectralParameterOfRegulator] using
+      Transport.spectralParameterOfRegulator_sub_real_ne_zero d (hbar * η) 0 hΓ
   rw [Transport.finiteConductivityTableValue, add_zero,
     finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hh.ne',
-    Complex.ofReal_zero, mul_zero, zero_add,
+    Complex.ofReal_zero, mul_zero, zero_add, ← Complex.ofReal_mul, mul_comm Complex.I,
     spectralResponse m α q h p f _ (fun _ _ => hz _)]
-  simp only [Transport.finiteVolumeConductivityFromVectorPotential, Finset.sum_mul,
-    Transport.finiteVolumeConductivityNormalization, Transport.adiabaticElectricFieldFactor,
-    Complex.ofReal_zero, mul_zero, add_zero]
+  rw [Transport.finiteVolumeConductivityFromVectorPotential, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro k _
   let g : ℝ := 2 * α * p k
   let c : ℝ := (f (k, 0) - f (k, 1)) * (p k / m) * h * q * α
-  change (Complex.I * ((c / 2 : ℝ) : ℂ) /
-    (-(g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) +
-    Complex.I * ((c / 2 : ℝ) : ℂ) /
-    ((g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)))) *
-    ((V.volume : ℂ) * -(η : ℂ))⁻¹ =
-    ((-hbar * c / (V.volume * (g ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ)
-  have hm : -(g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)) ≠ 0 := by
+  let r := Complex.I * ((c / 2 : ℝ) : ℂ)
+  have hm : -(g : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I ≠ 0 := by
     simpa only [Complex.ofReal_neg] using hz (-g)
-  have hp := hz g
-  have he : (η : ℂ) ≠ 0 := by exact_mod_cast hη.ne'
-  rw [div_add_div _ _ hm hp]
-  have hprod : (-(g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) *
-      ((g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) =
-        -((g : ℂ) ^ 2 + ((hbar : ℂ) * (η : ℂ)) ^ 2) := by
-    linear_combination ((hbar : ℂ) * (η : ℂ)) ^ 2 * Complex.I_sq
-  rw [hprod]
-  have hnum : Complex.I * ((c / 2 : ℝ) : ℂ) *
-        ((g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) +
-      (-(g : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) *
-        (Complex.I * ((c / 2 : ℝ) : ℂ)) =
-      -((c : ℂ) * (hbar : ℂ) * (η : ℂ)) := by
+  have _hp := hz g
+  have _hd : g ^ 2 + (hbar * η) ^ 2 ≠ 0 := by positivity
+  have _hd' : (hbar * η) ^ 2 + g ^ 2 ≠ 0 := (add_comm _ _).trans_ne _hd
+  have hr : r * (-2 * Complex.I) = (c : ℂ) := by
+    dsimp [r]
     push_cast
-    linear_combination ((c : ℂ) * (hbar : ℂ) * (η : ℂ)) * Complex.I_sq
-  rw [hnum]
-  push_cast
-  simp only [neg_div, div_neg, neg_neg]
-  rw [← div_eq_mul_inv, div_div]
-  let D : ℂ := (g : ℂ) ^ 2 + ((hbar : ℂ) * (η : ℂ)) ^ 2
-  have _hD : D ≠ 0 := neg_ne_zero.mp (hprod.symm.trans_ne (mul_ne_zero hm hp))
-  change (c : ℂ) * (hbar : ℂ) * (η : ℂ) / (D * ((V.volume : ℂ) * -(η : ℂ))) =
-    (-(hbar : ℂ) * (c : ℂ)) / ((V.volume : ℂ) * D)
-  rw [show D * ((V.volume : ℂ) * -(η : ℂ)) =
-    -(((V.volume : ℂ) * D) * (η : ℂ)) by ring, div_neg, mul_div_mul_right _ _ he,
-    neg_mul, neg_div, mul_comm (c : ℂ)]
+    linear_combination -(c : ℂ) * Complex.I_sq
+  change (r / (-(g : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I) +
+    r / ((g : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I)) *
+    Transport.finiteVolumeConductivityNormalization V 0 η (Or.inr hη.ne') =
+    ((-hbar * c / (V.volume * (g ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ)
+  have hneg : -(g : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I =
+      -((g : ℂ) - ((hbar * η : ℝ) : ℂ) * Complex.I) := by ring
+  have _ha := neg_ne_zero.mp (hneg.symm.trans_ne hm)
+  rw [hneg, div_neg, add_comm, ← sub_eq_add_neg, div_eq_mul_inv r, div_eq_mul_inv r, ← mul_sub,
+    Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel g _ hΓ, ← mul_assoc, hr]
+  have hresponse : (c : ℂ) * Lorentzian.spectralKernel g (hbar * η) =
+      Transport.adiabaticElectricFieldFactor 0 η * ((-hbar * c / (g ^ 2 + (hbar * η) ^ 2) : ℝ) : ℂ) := by
+    rw [Lorentzian.spectralKernel, ite_eq_right hΓ, add_comm ((hbar * η) ^ 2),
+      Transport.adiabaticElectricFieldFactor]
+    simp only [Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_zero, Complex.ofReal_neg,
+      mul_zero, add_zero, ← mul_div_assoc]
+    congr 1
+    ring
+  rw [hresponse, Transport.finiteVolumeConductivityNormalization_cancel_factor V 0 η (Or.inr hη.ne'),
+    ← Complex.ofReal_div, div_div, mul_comm _ V.volume]
 
 /-- At fixed zero driving frequency the finite clean table has a complex limit as the
 switching rate decreases to zero. An exactly degenerate block has zero residue and

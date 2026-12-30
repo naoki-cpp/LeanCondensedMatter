@@ -130,14 +130,13 @@ theorem tendsto_zero_frequency_conductivity :
       Transport.finiteConductivityTableValue ⟨1, by norm_num⟩ 1 0 η.1 (Or.inr (ne_of_gt η.2))
         ⟨table, 0⟩)
       (comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) (nhds (-1 / 4 : ℂ)) := by
-  have _hd (η : ℝ) : ((4 + η ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
-  have hc : ContinuousAt (fun η : ℝ => ((-1 / (4 + η ^ 2) : ℝ) : ℂ)) 0 := by
-    fun_prop (disch := norm_num)
-  have ht : Tendsto (fun η : ℝ => ((-1 / (4 + η ^ 2) : ℝ) : ℂ))
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds (-1 / 4 : ℂ)) := by
-    simpa using hc.continuousWithinAt (s := Set.Ioi 0) |>.tendsto
-  exact (ht.comp tendsto_comap).congr'
-    (Eventually.of_forall fun η => (zero_frequency_conductivity η.1 η.2).symm)
+  have h := CollinearGrid.tendsto_conductivity_zero_frequency ⟨1, by norm_num⟩
+    1 1 1 1 1 py occupation one_pos
+  have hg₀ : 2 * (1 : ℝ) * py 0 = 0 := by norm_num [py]
+  have hg₁ : 2 * (1 : ℝ) * py 1 ≠ 0 := by norm_num [py]
+  rw [Fin.sum_univ_two, dite_eq_left hg₀, dite_eq_right hg₁, zero_add] at h
+  norm_num [show py 1 = 1 by norm_num [py], occupation, table] at h ⊢
+  exact h
 
 end
 end QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark

@@ -203,9 +203,14 @@ X integral or its ultraviolet/broadening limits. -/
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_generator_radial_integral
     e v 0 probeEnergy broadening disorderStrength hbar pMax rMax
     hhbar hbroadening hdisorder hpMax]
-  simp_rw [fun radius => finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_zero_mass
-    v probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax]
-  simp
+  have hzero : (fun radius : ℝ => (radius : ℂ) *
+      finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude
+        v 0 probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax) =
+      fun _ => 0 := by
+    funext radius
+    rw [finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_zero_mass,
+      mul_zero]
+  rw [hzero, intervalIntegral.integral_zero, mul_zero]
 
 /-- The complete, physically normalized finite-regulator X Hall
 conductivity is a radial integral depending on **one causal scalar

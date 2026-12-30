@@ -287,6 +287,22 @@ private theorem integral_fermiDirac_sum_eq_response_add_zeroMode
   rw [integral_const_mul_periodic_complex_exp_mode β ν _ _ _ hphase hw]
   simp [d, sub_eq_zero, w, f, QuantumTheory.LinearResponse.FiniteLehmannTable.transitionNumerator]
 
+/-- The finite-mode particle-hole correlation is integrable with any real
+Fourier frequency, including the static mode and degenerate transitions. -/
+theorem intervalIntegrable_exp_mul_connectedCorrelation
+    (ε : Mode → ℝ) (β μ ν : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    IntervalIntegrable (fun τ => Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
+      connectedCorrelation
+        (Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β)
+        (imaginaryTimeEvolve ε τ (occupationDgamma leftKernel))
+        (imaginaryTimeEvolve ε 0 (occupationDgamma rightKernel)))
+      MeasureTheory.volume 0 β := by
+  simp_rw [connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
+    ε β μ leftKernel rightKernel]
+  apply Continuous.intervalIntegrable
+  apply Continuous.mul (by fun_prop)
+  exact continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ => by fun_prop
+
 /-- Every periodic bosonic Fourier mode of the connected free-fermion bubble gives the
 complex-energy Lehmann response plus `β C` only at zero frequency. The static term is
 the free bilinear specialization of Watzenböck et al., arXiv:2112.02903, Eqs. (30)–(31).
@@ -307,17 +323,7 @@ theorem integral_connectedCorrelation_bilinearObservableInsertion_eq_response_ad
           matrixA := leftKernel
           matrixB := rightKernel } (Complex.I * (ν : ℂ)) +
         (if ν = 0 then (β : ℂ) else 0) * freeBilinearZeroModeCovariance ε β μ leftKernel rightKernel := by
-  have _hint : IntervalIntegrable (fun τ => Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
-      connectedCorrelation
-        (Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β)
-        (imaginaryTimeEvolve ε τ (occupationDgamma leftKernel))
-        (imaginaryTimeEvolve ε 0 (occupationDgamma rightKernel)))
-      MeasureTheory.volume 0 β := by
-    simp_rw [connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
-      ε β μ leftKernel rightKernel]
-    apply Continuous.intervalIntegrable
-    apply Continuous.mul (by fun_prop)
-    exact continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ => by fun_prop
+  have _hint := intervalIntegrable_exp_mul_connectedCorrelation ε β μ ν leftKernel rightKernel
   have _hraw := intervalIntegrable_fermiDirac_sum ε β μ ν leftKernel rightKernel
   refine Eq.trans ?_ (integral_fermiDirac_sum_eq_response_add_zeroMode
     ε β μ ν hphase leftKernel rightKernel)

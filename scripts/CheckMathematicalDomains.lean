@@ -1394,7 +1394,7 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
       let window := (f.find? fun e => e.isAppOfArity `intervalIntegral 7 &&
         e.getAppArgs[4]! == a).isSome
       let ray := ctx.any fun d => d.type.isForall &&
-        (d.type.find? fun e => e.isAppOf `Set.Ici && e.appArg! == a).isSome
+        (d.type.find? fun e => e.isAppOfArity `Set.Ici 3 && e.appArg! == a).isSome
       unless window || ray do continue
       if ray then
         let t ← inferType (mkApp (mkConst ``eventuallyClosedRay) a)
@@ -1625,7 +1625,8 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         return some args
   -- Congruence and interval conversion lemmas pass the integrand separately
   -- from its interval. Recover that interval from the instantiated conclusion.
-  if #[`intervalIntegral.integral_smul, `intervalIntegral.integral_add, `intervalIntegral.integral_sub,
+  if #[`intervalIntegral.integral_same, `intervalIntegral.integral_smul,
+      `intervalIntegral.integral_add, `intervalIntegral.integral_sub,
       `intervalIntegral.integral_neg, `intervalIntegral.integral_mul_const, `intervalIntegral.integral_const_mul,
       `intervalIntegral.integral_div, `intervalIntegral.integral_congr, `intervalIntegral.integral_congr_ae,
       `IntervalIntegrable.congr, `IntervalIntegrable.congr_ae,
@@ -2483,6 +2484,15 @@ private noncomputable def wrongPoint (f : ℝ → ℝ) (x y : ℝ) (_h : Differe
 private noncomputable def goodFDeriv (f : ℝ → ℝ) (x : ℝ) (_h : DifferentiableAt ℝ f x) := fderiv ℝ f x
 private noncomputable def badFDeriv (f : ℝ → ℝ) (x : ℝ) := fderiv ℝ f x
 open MeasureTheory in
+private theorem singletonWindow (a : ℝ) (f : ℝ → ℝ)
+    (_h : ∀ x ∈ Set.uIcc a a, f x ≠ 0) :
+    (∫ x in a..a, (f x)⁻¹) = 0 :=
+  intervalIntegral.integral_same
+private theorem otherSingleton (a b : ℝ) (f : ℝ → ℝ)
+    (_h : ∀ x ∈ Set.uIcc b b, f x ≠ 0) :
+    (∫ x in a..a, (f x)⁻¹) = 0 :=
+  intervalIntegral.integral_same
+open MeasureTheory in
 private theorem productOnWindow (f g : ℝ → ℝ) (a b : ℝ)
     (hf : IntervalIntegrable f volume a b) (hg : Continuous g)
     (hne : ∀ x ∈ Set.uIcc a b, g x ≠ 0) :
@@ -2600,6 +2610,7 @@ run_cmd do
   for (name, expected) in #[(``rewriteSafe, true), (``rewriteMissing, false),
       (``branchRewrite, true), (``wrongBranchRewrite, false),
       (``normWindow, true), (``wrongNormWindow, false),
+      (``singletonWindow, true), (``otherSingleton, false),
       (``productOnWindow, true), (``productWithoutBound, false),
       (``sumLimit, true), (``wrongSumLimit, false),
       (``tailRewrite, true), (``commuteBound, true), (``commuteTooFar, false),
