@@ -80,7 +80,7 @@ theorem hasFPowerSeriesOnBall_evolution_of_bound
   · intro x _
     rw [zero_add]
     refine (hasSum_evolution_of_bound hOne h ((x : ℂ) * κ) hτ).congr_fun fun n => ?_
-    change ((x : ℂ) * κ) ^ n • coeff V n τ = (∏ _ : Fin n, x) • (κ ^ n • coeff V n τ)
+    change (∏ _ : Fin n, x) • (κ ^ n • coeff V n τ) = ((x : ℂ) * κ) ^ n • coeff V n τ
     simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     rw [← IsScalarTower.smul_assoc, Complex.real_smul, Complex.ofReal_pow, mul_pow]
 
