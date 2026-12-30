@@ -88,18 +88,19 @@ theorem peierlsCouplingHamiltonian_eq_sub
   rw [map_sub, map_smul, sub_add_eq_add_sub]
 
 /-- Removing the real chemical-potential shift preserves self-adjointness. -/
-theorem isSelfAdjoint_peierlsCouplingHamiltonian_zero_mu
+theorem isSelfAdjoint_peierlsCouplingHamiltonian_iff
     {b : Module.Basis Mode ℂ (Site →₀ ℂ)} {K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)}
-    {μ : ℝ} {g : Common.NumberConservingVertexLabel Mode r → ℂ} {lam : ℂ}
-    (ht : IsSelfAdjoint (peierlsCouplingHamiltonian b K μ g lam)) :
-    IsSelfAdjoint (peierlsCouplingHamiltonian b K 0 g lam) := by
+    {μ : ℝ} {g : Common.NumberConservingVertexLabel Mode r → ℂ} {lam : ℂ} :
+    IsSelfAdjoint (peierlsCouplingHamiltonian b K μ g lam) ↔
+      IsSelfAdjoint (peierlsCouplingHamiltonian b K 0 g lam) := by
   have hN : IsSelfAdjoint (finiteHilbertDgamma b LinearMap.id) := by
     rw [isSelfAdjoint_iff]
     exact AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix b LinearMap.id LinearMap.id
       (by intro i j; simp [Module.Basis.repr_self, Finsupp.single_apply, eq_comm])
-  have hμ : IsSelfAdjoint (μ : ℂ) := by simp [isSelfAdjoint_iff, Complex.star_def]
-  rw [peierlsCouplingHamiltonian_eq_sub] at ht
-  simpa only [sub_add_cancel] using ht.add (hμ.smul hN)
+  have hμ : IsSelfAdjoint (μ : ℂ) := by simp [isSelfAdjoint_iff]
+  rw [peierlsCouplingHamiltonian_eq_sub]
+  refine ⟨fun h => ?_, fun h => h.sub (hμ.smul hN)⟩
+  simpa only [sub_add_cancel] using h.add (hμ.smul hN)
 
 private theorem number_commutes_oneBody
     (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
@@ -149,7 +150,7 @@ theorem peierlsLiouvilleResponse_ofReal_eq_causal
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (t ω η : ℝ) (hη : 0 < η)
     (ht : IsSelfAdjoint (peierlsCouplingHamiltonian b K μ g (t : ℂ))) :
     let physical : BoundedFreeSystem Fock :=
-      ⟨⟨_, isSelfAdjoint_peierlsCouplingHamiltonian_zero_mu ht⟩, hbar, hhbar⟩
+      ⟨⟨_, isSelfAdjoint_peierlsCouplingHamiltonian_iff.mp ht⟩, hbar, hhbar⟩
     let channel := peierlsResponseChannel b geometry measured source K hbar q
     peierlsLiouvilleResponse b geometry measured source K β μ q hbar g
         (Complex.ofReal (hbar * ω) + Complex.I * Complex.ofReal (hbar * η)) (t : ℂ) =
@@ -273,7 +274,7 @@ theorem finiteWeightedSum_peierlsLiouvilleConductivity_ofReal_eq_causal
     (g : Ω → Common.NumberConservingVertexLabel Mode r → ℂ) (t ω η : ℝ)
     (hη : 0 < η) (ht : ∀ s, IsSelfAdjoint (peierlsCouplingHamiltonian (b s) (K s) μ (g s) (t : ℂ))) :
     let physical (s : Ω) : BoundedFreeSystem Fock :=
-      ⟨⟨_, isSelfAdjoint_peierlsCouplingHamiltonian_zero_mu (ht s)⟩, hbar, hhbar⟩
+      ⟨⟨_, isSelfAdjoint_peierlsCouplingHamiltonian_iff.mp (ht s)⟩, hbar, hhbar⟩
     let channel := fun s => peierlsResponseChannel (b s) geometry measured source (K s) hbar q
     let z := Complex.ofReal (hbar * ω) + Complex.I * Complex.ofReal (hbar * η)
     let σ := QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η

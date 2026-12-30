@@ -70,8 +70,7 @@ theorem peierlsLiouvilleResponse_zero_eq_grandCanonicalCausal
     (g : Common.NumberConservingVertexLabel Mode r → ℂ)
     (unshifted : BoundedFreeSystem Fock)
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
-    (hH : unshifted.hamiltonian.1 = finiteHilbertDgamma b K)
-    (h₀ : IsSelfAdjoint (peierlsCouplingHamiltonian b K μ g 0)) :
+    (hH : unshifted.hamiltonian.1 = finiteHilbertDgamma b K) :
     let hbar := unshifted.hbar
     let channel := peierlsResponseChannel b geometry measured source K hbar q
     peierlsLiouvilleResponse b geometry measured source K β μ q hbar g
@@ -83,13 +82,15 @@ theorem peierlsLiouvilleResponse_zero_eq_grandCanonicalCausal
       finiteHilbertDgamma b (K - (ν : ℂ) • LinearMap.id) := by
     simp only [peierlsCouplingHamiltonian, zero_smul, add_zero]
     rfl
+  have hphys : peierlsCouplingHamiltonian b K 0 g 0 = unshifted.hamiltonian.1 := by
+    rw [hquad, Complex.ofReal_zero, zero_smul, sub_zero, hH]
+  have h₀ : IsSelfAdjoint (peierlsCouplingHamiltonian b K μ g 0) := by
+    rw [isSelfAdjoint_peierlsCouplingHamiltonian_iff, hphys]
+    exact unshifted.hamiltonian.2
   have hstate := gibbsState_eq_finiteGrandCanonicalGibbsDensityOperator b K ε β μ hK
     ⟨_, h₀⟩ (hquad μ)
-  have hphysical : (⟨_, isSelfAdjoint_peierlsCouplingHamiltonian_zero_mu h₀⟩ : Observable Fock) =
-      unshifted.hamiltonian := by
-    apply Subtype.ext
-    change peierlsCouplingHamiltonian b K 0 g 0 = _
-    rw [hquad, Complex.ofReal_zero, zero_smul, sub_zero, hH]
+  have hphysical : (⟨_, isSelfAdjoint_peierlsCouplingHamiltonian_iff.mp h₀⟩ : Observable Fock) =
+      unshifted.hamiltonian := Subtype.ext hphys
   have hf := peierlsLiouvilleResponse_ofReal_eq_causal b geometry measured source K
     β μ q hbar unshifted.hbar_pos g 0 ω η hη (by simpa only [Complex.ofReal_zero] using h₀)
   simp only [Complex.ofReal_zero] at hf
@@ -119,7 +120,6 @@ theorem tendsto_finiteWeightedSum_peierlsLiouvilleConstantCoeff_sub_bastin
     (hMany : ∀ s, (many s).hamiltonian.1 = AlgebraicFock.finiteHilbertDgamma (b s) (K s))
     (hh : ∀ s, (many s).hbar = (one s).hbar)
     (g : Ω → Common.NumberConservingVertexLabel Mode r → ℂ)
-    (h₀ : ∀ s, IsSelfAdjoint (peierlsCouplingHamiltonian (b s) (K s) μ (g s) 0))
     (hr : 0 < radius) (hgap : ∀ s i j, ε s i ≠ ε s j → 2 * radius < |ε s i - ε s j|)
     (hl : ∀ s i, lower ≤ ε s i - radius) (hu : ∀ s i, ε s i + radius ≤ upper) :
     let j (s : Ω) (d : E →ₗ[ℝ] ℝ) := Common.finiteHilbertOperatorAlgEquiv
@@ -146,7 +146,7 @@ theorem tendsto_finiteWeightedSum_peierlsLiouvilleConstantCoeff_sub_bastin
   refine Finset.sum_congr rfl fun s _ => ?_
   have hrep := peierlsLiouvilleResponse_zero_eq_grandCanonicalCausal
     (b s) geometry measured source (K s) (ε s) β μ q 0 (η x) hx' (g s)
-    (many s) (hK s) (hMany s) (h₀ s)
+    (many s) (hK s) (hMany s)
   dsimp only at hrep
   simp only [PowerSeries.constantCoeff_taylorSeries, ← hh s, hrep, j]
 
