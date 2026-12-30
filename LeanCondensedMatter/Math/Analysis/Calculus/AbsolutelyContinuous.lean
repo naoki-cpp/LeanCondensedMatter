@@ -16,7 +16,7 @@ open MeasureTheory
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-private theorem absContinuous_integrable_primitive [CompleteSpace E] {f : ℝ → E}
+private theorem absContinuous_integrable_primitive [_complete : CompleteSpace E] {f : ℝ → E}
     (hf : Integrable f) {a b c : ℝ} (hc : c ∈ Set.uIcc a b) :
     AbsolutelyContinuousOnInterval (fun x => ∫ t in c..x, f t) a b := by
   have hi (x y : ℝ) : IntervalIntegrable f volume x y := hf.intervalIntegrable
