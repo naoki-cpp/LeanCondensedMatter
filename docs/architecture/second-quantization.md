@@ -70,6 +70,18 @@ different Hilbert spaces. [`freePropagator_apply_intertwine`](../../LeanCondense
 therefore applies uniqueness for the linear Schrödinger equation to the two evolutions
 of the same embedded vector.
 
+For any finite-mode fermionic Fock density operator `ρ`, the
+[one-body density matrix](../../LeanCondensedMatter/SecondQuantization/Fermionic/Algebra/OneBodyDensity.lean)
+has entries `γᵢⱼ = ⟨cⱼ† cᵢ⟩ρ`. It is Hermitian and satisfies
+`⟨dΓ(A)⟩ρ = tr(Aγ)` in the chosen coordinates. Taking `A = I` gives
+`tr γ = ⟨N⟩ρ`, so `γ` is an ordinary matrix whose trace can differ from one.
+These identities use all occupation sectors and require no Hamiltonian.
+Mathlib provides `LinearMap.toMatrix` for the coordinates of `A` and
+`Matrix.trace_single_mul` to recover individual entries. Using these,
+`oneBodyDensityMatrix_eq_diagonal_iff` shows that `γ = diag(n)` is equivalent
+to the diagonal mean formula for every one-body observable. The quadratic response uses this condition for both the commutator
+and the explicit contact.
+
 Unbounded measured observables, currents, and perturbations remain outside this bounded-operator
 Dyson interface. For an unbounded physical reference Hamiltonian, identifying the full perturbed
 Schrödinger evolution with H₀ + λV(t) also needs domain and evolution arguments beyond the

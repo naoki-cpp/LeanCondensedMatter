@@ -11,6 +11,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.OneBodyDensity
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation
 import LeanCondensedMatter.Transport.FiniteConductivityTable
 import LeanCondensedMatter.Transport.Core.ConductivityNormalization
@@ -23,8 +24,8 @@ set_option linter.style.header false
 # Quadratic Fock response with diagonal one-particle density
 
 For `H = dΓ(h)`, the commutator of two one-body observables is again one-body.
-Only its one-particle mean is needed, not Wick factorization or stationarity
-of the full state. Compare Panhans and Ortmann (arXiv:2104.08608, Eqs. (1)–(3))
+A diagonal one-body density matrix suffices, even for correlated occupations
+and without stationarity of the full state. Compare Panhans and Ortmann (arXiv:2104.08608, Eqs. (1)–(3))
 for the source `−F B`. The grand-canonical specialization uses `H − μN`
 only for the weights, as distinguished in [Sasagawa–Tanaka, Eqs. (14), (19)](https://arxiv.org/pdf/1105.1423#page=3).
 -/
@@ -109,8 +110,7 @@ theorem commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody
     (hhbar : many.hbar = one.hbar)
     (ε : Mode → ℝ) (heigen : ∀ i, one.hamiltonian.1 (basis i) = (ε i : ℂ) • basis i)
     (ρ : DensityOperator Fock) (n : Mode → ℝ)
-    (hmean : ∀ X, ρ.expectation (finiteSecondQuantization X) =
-      ∑ i, inner ℂ (basis i) (X (basis i)) * (n i : ℂ))
+    (hγ : oneBodyDensityMatrix ρ = Matrix.diagonal (fun i => (n i : ℂ)))
     (A B : OneBody →L[ℂ] OneBody) (t s : ℝ) :
     commutatorSusceptibility (freePropagatorGroup many) many.hbar
       ρ.expectation (finiteSecondQuantization A) (finiteSecondQuantization B) t s =
@@ -129,7 +129,7 @@ theorem commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody
     ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar A t,
     ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar B s,
     ← finiteSecondQuantization_lie (b := basis), lie_heisenbergEvolution_eq_relativeTime,
-    hmean, LieRing.of_associative_ring_bracket]
+    (oneBodyDensityMatrix_eq_diagonal_iff ρ basis n).mp hγ, LieRing.of_associative_ring_bracket]
   have h := Matrix.sum_weight_sub_mul_eq_sum_diagonal_reverseCommutator
     (fun i => -(n i : ℂ)) (c C) (c B)
   simp only [Matrix.mul_apply, neg_sub_neg, ← Complex.ofReal_sub, neg_mul, ← mul_neg, neg_sub] at h
@@ -157,8 +157,7 @@ theorem infiniteTimeAdiabaticResponse_eq_finiteLehmannTable_of_diagonal_oneBody
     (hhbar : many.hbar = one.hbar)
     (ε : Mode → ℝ) (heigen : ∀ i, one.hamiltonian.1 (basis i) = (ε i : ℂ) • basis i)
     (ρ : DensityOperator Fock) (n : Mode → ℝ)
-    (hmean : ∀ X, ρ.expectation (finiteSecondQuantization X) =
-      ∑ i, inner ℂ (basis i) (X (basis i)) * (n i : ℂ))
+    (hγ : oneBodyDensityMatrix ρ = Matrix.diagonal (fun i => (n i : ℂ)))
     (A B V : OneBody →L[ℂ] OneBody) (ω η : ℝ) (hη : 0 < η) :
     (⟨finiteSecondQuantization A, finiteSecondQuantization B, finiteSecondQuantization V⟩
         : ResponseChannel Fock).infiniteTimeAdiabaticResponse (freePropagatorGroup many)
@@ -167,11 +166,11 @@ theorem infiniteTimeAdiabaticResponse_eq_finiteLehmannTable_of_diagonal_oneBody
       ∑ i, inner ℂ (basis i) (V (basis i)) * (n i : ℂ) := by
   unfold ResponseChannel.infiniteTimeAdiabaticResponse
   dsimp only
-  rw [hmean]
+  rw [(oneBodyDensityMatrix_eq_diagonal_iff ρ basis n).mp hγ]
   refine congrArg (· + _) ?_
   let T := finiteLehmannTableTransitionData one.hbar (oneBodyLehmannTable ε n A B)
   simp only [infiniteTimeAdiabaticTransform,
-    commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody one many hH hhbar ε heigen ρ n hmean,
+    commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody one many hH hhbar ε heigen ρ n hγ,
     sub_zero,
     finiteLehmannTableResponse, Finset.mul_sum]
   change (∫ t : ℝ in Set.Ioi 0, ∑ p : Mode × Mode, (T p).adiabaticTimeTerm ω η t) =
@@ -199,8 +198,9 @@ theorem finiteVolumeConductivity_finiteGrandCanonicalGibbs_eq_finiteTable
         (Common.thermalOccupation .fermion (fun j => ε j - μ) β i : ℂ)⟩ := by
   rw [QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential,
     infiniteTimeAdiabaticResponse_eq_finiteLehmannTable_of_diagonal_oneBody
-      one many hH hhbar ε heigen _ _
-      (finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization ε β μ) A B V ω η hη]
+      one many hH hhbar ε heigen (finiteGrandCanonicalGibbsDensityOperator ε β μ)
+      (Common.thermalOccupation .fermion (fun i => ε i - μ) β)
+      (oneBodyDensityMatrix_finiteGrandCanonicalGibbsDensityOperator ε β μ) A B V ω η hη]
   rfl
 
 open Filter QuantumTheory.Transport

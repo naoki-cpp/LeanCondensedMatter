@@ -100,8 +100,9 @@ For linearly ordered modes put `ξᵢ = εᵢ − μ` and `fᵢ = 1/(exp(βξᵢ
 - **Finite modes.** `grandCanonicalFiniteGibbsExpectation_pair` applies the
   finite trace exchange identity directly. The contraction
   `⟨cⱼ† cᵢ⟩ = δᵢⱼ fᵢ` gives
-  `finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization`
-  by expansion into mode bilinears. `Fermionic.Thermal.GrandCanonicalEntropy` uses the
+  [`oneBodyDensityMatrix_finiteGrandCanonicalGibbsDensityOperator`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/OneBodyExpectation.lean).
+  The general trace identity `⟨dΓ(A)⟩ = tr(Aγ)` then gives `∑ᵢ fᵢ Aᵢᵢ`.
+  `Fermionic.Thermal.GrandCanonicalEntropy` uses the
   effective energy to obtain the full-Fock sum of binary entropies, not a
   fixed-number entropy.
 - **Arbitrary modes.** Under [occupation summability](completed-space-and-infinite-mode.md#thermal-boundary),
