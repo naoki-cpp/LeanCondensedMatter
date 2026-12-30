@@ -256,6 +256,7 @@ theorem regularizedBornCollisionIntegral_decouples_iff
   classical
   let d := fun i j => (η : ℂ) + Complex.I * (((energy i - energy j) / hbar : ℝ) : ℂ)
   have hd (i j) : 0 < (d i j).re := by simpa [d] using hη
+  have _hd (i j) : d i j ≠ 0 := fun h => (hd i j).ne' (by rw [h]; rfl)
   let c := fun m l n =>
     inner ℂ (b m) (ensemble.secondMoment (InnerProductSpace.rankOne ℂ (b n) (b n)) (b l))
   have hscale : ((1 / hbar ^ 2 : ℝ) : ℂ) ≠ 0 := by

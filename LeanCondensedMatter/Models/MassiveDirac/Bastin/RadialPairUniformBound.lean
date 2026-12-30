@@ -62,8 +62,9 @@ theorem targetCenteredInterbandSpectatorCurrentFactor_radial_eq
         ((((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) -
           (broadening : ℂ) * Complex.I)⁻¹) ^ 2) *
         radialInterbandCurrentAmplitude band e v m p hE := by
-  rw [targetCenteredInterbandSpectatorCurrentFactor]
-  unfold interbandPoleRegularFactor spectralParameter spectralParameterOfRegulator
+  rw [targetCenteredInterbandSpectatorCurrentFactor,
+    interbandPoleRegularFactor_eq _ _ _ _ _ (Or.inr _hb)]
+  unfold spectralParameter spectralParameterOfRegulator
   have hxyOpp :=
     bastinXYBandBlockTrace_opposite_source_radial (oppositeBand band) e v m p hE
   simp only [oppositeBand_oppositeBand, bandSign_oppositeBand] at hxyOpp
@@ -135,7 +136,7 @@ theorem norm_targetCenteredInterbandBastinPairIntegral_radial_le
     (hoccupation : ∀ offset ∈ Set.Ioc (-radius) radius,
       ‖(occupation (bandEnergy band v m p 0 + offset) : ℂ)‖ ≤ 1) :
     ‖targetCenteredInterbandBastinPairIntegral
-        band e v m p 0 radius broadening occupation‖ ≤
+        band e v m p 0 radius broadening occupation hi‖ ≤
       radialInterbandBastinPairUniformBound e v m radius hradius := by
   exact norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_le
     (bandEnergy (oppositeBand band) v m p 0) (bandEnergy band v m p 0)

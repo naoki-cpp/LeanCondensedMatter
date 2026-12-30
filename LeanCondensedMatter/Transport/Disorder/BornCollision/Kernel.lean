@@ -147,6 +147,17 @@ noncomputable def regularizedBornCollisionIntegral
   ((1 / hbar ^ 2 : ℝ) : ℂ) • ensemble.average (fun ω =>
     ∫ τ in Set.Ioi (0 : ℝ), ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ)
 
+/-- Positive switching rate also gives integrability after disorder averaging. -/
+theorem integrable_regularizedBornCollisionKernel
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (hη : 0 < η) (A : Op) :
+    Integrable (ensemble.regularizedBornCollisionKernel hbar hbar_pos η A)
+      (volume.restrict (Set.Ioi 0)) := by
+  change Integrable (fun τ => ensemble.regularizedBornCollisionKernel hbar hbar_pos η A τ) _
+  simp_rw [← ensemble.average_configurationBornCollisionKernel_eq]
+  simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply]
+  apply integrable_finsetSum
+  exact fun ω _ => (ensemble.integrable_configurationBornCollisionKernel hbar hbar_pos η hη ω A).smul (ensemble.law.weights ω : ℂ)
+
 /-- At positive switching rate the half-line collision integral is the integral
 of the same second-moment kernel as the finite-time collision. -/
 theorem regularizedBornCollisionIntegral_eq_integral_kernel
@@ -160,10 +171,7 @@ theorem regularizedBornCollisionIntegral_eq_integral_kernel
   simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply]
   rw [MeasureTheory.integral_finsetSum]
   · simp only [MeasureTheory.integral_smul]
-  · intro ω _
-    let L : Op →L[ℂ] Op := (ensemble.law.weights ω : ℂ) • ContinuousLinearMap.id ℂ Op
-    exact L.integrable_comp
-      (ensemble.integrable_configurationBornCollisionKernel hbar hbar_pos η hη ω A)
+  · exact fun ω _ => (ensemble.integrable_configurationBornCollisionKernel hbar hbar_pos η hη ω A).smul (ensemble.law.weights ω : ℂ)
 
 /-- The switched half-line integral transports the same double commutator
 through the backward Heisenberg Laplace transform. -/

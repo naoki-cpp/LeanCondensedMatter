@@ -139,9 +139,12 @@ theorem finiteCutoffRetardedRadialShellMoment_minor
     intervalIntegrable_radialShellDifference v a P D hreg₁.1 hreg₁.2
   let f := besselMinor s
   obtain ⟨hminor, hprojection⟩ := integral_bessel_minor (P / p) s (div_nonneg hP0 hp.le) hr
+  have _hdiv : IntervalIntegrable f volume (0 / p) (P / p) := by
+    rwa [zero_div]
   have _hscaled : IntervalIntegrable (fun x => f (x / p)) volume 0 P := by
     simpa only [div_inv_eq_mul, zero_mul, div_mul_cancel₀ _ hp.ne', ← div_eq_mul_inv] using
       hminor.comp_mul_right (c := p⁻¹)
+  have _hminor := ((hi₀.const_mul (k * J₁ s)).add (hi₁.const_mul (J₀ s))).neg
   have _ha : 0 < a := hshell.1
   have _hb : 0 < v ^ 2 * P ^ 2 - a := sub_pos.mpr hshell.2
   have he : -(k * J₁ s * (∫ x in (0 : ℝ)..P, g F x) + J₀ s * (∫ x in (0 : ℝ)..P, g D x)) =

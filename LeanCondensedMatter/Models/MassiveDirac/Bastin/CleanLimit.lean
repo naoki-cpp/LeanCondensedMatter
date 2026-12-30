@@ -67,7 +67,8 @@ theorem zeroTemperatureOccupiedCleanInterbandBastinPairCutoff_eq
     zeroTemperatureOccupiedCleanInterbandBastinPairCutoff e m fermiEnergy Λ =
       (-2 * Real.pi * e ^ 2) *
         zeroTemperatureOccupiedBerryWeightCutoff m fermiEnergy Λ := by
-  by_cases hΛ : |m| ≤ Λ <;> simp [hΛ, zeroTemperatureOccupiedCleanInterbandBastinPairCutoff,
+  by_cases hΛ : |m| ≤ Λ <;> simp only [hΛ, dite_true, dite_false, Finset.sum_const_zero, mul_zero,
+    zeroTemperatureOccupiedCleanInterbandBastinPairCutoff,
     zeroTemperatureOccupiedBerryWeightCutoff, zeroTemperatureOccupiedBandBerryWeightCutoff,
     intervalIntegral.integral_const_mul, Finset.mul_sum]
 

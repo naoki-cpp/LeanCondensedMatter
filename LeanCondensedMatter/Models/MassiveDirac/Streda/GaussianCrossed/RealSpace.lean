@@ -231,7 +231,12 @@ theorem finiteCutoffContinuumBornDysonFourierVertex_smul
     (continuous_bornDyson_polar_sandwich side side.opposite V v m E η W hbar pMax i j hη hW hP)
   have _hr := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
     (μ := volume) hc 0 (2 * Real.pi)
-  have _ha (p : ℝ) := hc.comp ((continuous_const (y := p)).prodMk continuous_id)
+  let G := fun u p θ => finiteCutoffContinuumBornDysonGreenMatrix u v m
+    (p * Real.cos θ) (p * Real.sin θ) E η W hbar pMax
+  have _ha (p : ℝ) : IntervalIntegrable (fun θ => (p : ℂ) *
+      Complex.exp (Complex.I * ((dotProduct (polarPoint2D p θ) r / hbar : ℝ) : ℂ)) *
+      (G side p θ * V * G side.opposite p θ) i j) volume 0 (2 * Real.pi) :=
+    (hc.comp ((continuous_const (y := p)).prodMk continuous_id)).intervalIntegrable _ _
   simp only [finiteCutoffContinuumBornDysonFourierVertex, finiteCutoffMomentumPolarInverseFourier,
     mul_smul_comm, smul_mul_assoc, Matrix.smul_apply, smul_eq_mul]
   simp_rw [mul_left_comm _ c, intervalIntegral.integral_const_mul]
@@ -250,6 +255,8 @@ theorem clean_zeroMomentum_yCurrent_orientation_defect
   let D := fun s => finiteCutoffContinuumBornDysonDenominator s v m 0 0 E η 0 hbar pMax
   have _hd (s : SpectralSide) : D s ≠ 0 :=
     finiteCutoffContinuumBornDysonDenominator_ne_zero s v m 0 0 E η 0 hbar pMax hη le_rfl hP
+  have _hclean (s : SpectralSide) : pauliGreenDenominator s v m 0 0 E η ≠ 0 :=
+    pauliGreenDenominatorOfRegulator_ne_zero v m 0 0 E _ (s.regulator_ne_zero hη)
   let N := fun s => spectralParameter s E η • (1 : Matrix2) + (m : ℂ) • sigmaZ
   have hG (s : SpectralSide) :
       finiteCutoffContinuumBornDysonGreenMatrix s v m 0 0 E η 0 hbar pMax = (D s)⁻¹ • N s := by

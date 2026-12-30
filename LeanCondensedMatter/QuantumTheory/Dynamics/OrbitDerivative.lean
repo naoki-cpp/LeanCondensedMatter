@@ -83,7 +83,9 @@ theorem smul_deriv_exp {A W : Type*} [NormedRing A]
     (e : A →L[ℂ] W) :
     (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => e (NormedSpace.exp ((t : ℂ) • G))) 0 =
       (Complex.I * (ℏ : ℂ)) • e G := by
-  exact congrArg ((Complex.I * (ℏ : ℂ)) • ·)
-    ((e.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0 (hasDerivAt_exp_orbit_zero G)).deriv
+  have h := (e.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0 (hasDerivAt_exp_orbit_zero G)
+  have _hd : DifferentiableAt ℝ (fun t : ℝ => e (NormedSpace.exp ((t : ℂ) • G))) 0 :=
+    h.differentiableAt
+  exact congrArg ((Complex.I * (ℏ : ℂ)) • ·) h.deriv
 
 end QuantumTheory

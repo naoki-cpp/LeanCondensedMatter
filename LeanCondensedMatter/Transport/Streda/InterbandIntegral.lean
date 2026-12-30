@@ -31,20 +31,27 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentere
     (source target radius : ℝ) (forward reverse : ℂ) (weight : ℝ → ℂ)
     (hradius : 0 < radius) (hgap : radius < |source - target|)
     (hweight : ContinuousOn weight (Set.Icc (-radius) radius)) :
-    Tendsto (fun Γ : ℝ => ∫ x in -radius..radius, weight x *
+    Tendsto (fun Γ : ℝ =>
+      have _hi : IntervalIntegrable (fun x => weight x *
+          scalarBastinBandPairContribution source target (source + x) Γ forward reverse)
+          MeasureTheory.volume (-radius) radius :=
+        (hweight.mul ((continuous_scalarBastinBandPairContribution_fixed_width
+        source target Γ forward reverse).comp
+          ((continuous_const (y := source)).add continuous_id)).continuousOn).intervalIntegrable_of_Icc
+            (μ := MeasureTheory.volume) (by linarith)
+      ∫ x in -radius..radius, weight x *
         scalarBastinBandPairContribution source target (source + x) Γ forward reverse)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
   let gap := source - target
-  let D (p : ℝ × ℝ) : ℝ := p.2 ^ 2 + (gap + p.1) ^ 2
+  -- Extend the denominator continuously outside the source window using
+  -- the same strict lower bound that holds throughout the window.
+  let D (p : ℝ × ℝ) : ℝ := p.2 ^ 2 + max ((|gap| - radius) ^ 2) ((gap + p.1) ^ 2)
+  have hD (p : ℝ × ℝ) : (D p : ℂ) ≠ 0 := by
+    apply Complex.ofReal_ne_zero.mpr
+    exact (add_pos_of_nonneg_of_pos (sq_nonneg _) (lt_of_lt_of_le
+      (sq_pos_of_pos (sub_pos.mpr hgap)) (le_max_left _ _))).ne'
   let F (p : ℝ × ℝ) : ℂ := weight p.1 * (-2 * Complex.I) * ((D p : ℂ)⁻¹)
   let rect := Set.Icc (-radius) radius ×ˢ Set.Icc (0 : ℝ) 1
-  have hD (p : ℝ × ℝ) (hp : p ∈ rect) : D p ≠ 0 := by
-    have hsep := abs_gap_sub_radius_le_abs_gap_add_offset gap p.1 radius (abs_le.mpr hp.1)
-    have hpole : gap + p.1 ≠ 0 := by
-      intro hz
-      rw [hz, abs_zero] at hsep
-      exact (not_le_of_gt (sub_pos.mpr hgap)) hsep
-    exact ne_of_gt (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero hpole))
   have hDc : Continuous (fun p => (D p : ℂ)) := by
     unfold D
     fun_prop
@@ -52,7 +59,7 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentere
     have hw : ContinuousOn (fun p : ℝ × ℝ => weight p.1) rect :=
       hweight.comp continuous_fst.continuousOn (fun _ hp => hp.1)
     exact (hw.mul continuousOn_const).mul
-      (hDc.continuousOn.inv₀ (fun p hp => Complex.ofReal_ne_zero.mpr (hD p hp)))
+      (hDc.inv₀ hD).continuousOn
   have hterm (s : ℝ) (hs : s ^ 2 = 1) (z : ℂ) :=
     Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero
       (fun p => F p * z) s radius hs hradius ⟨1, zero_lt_one, hF.mul continuousOn_const⟩
@@ -64,16 +71,23 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentere
   filter_upwards [hfi, hri, self_mem_nhdsWithin] with Γ h₁ h₂ hΓ
   rw [← intervalIntegral.integral_sub h₁ h₂]
   apply intervalIntegral.integral_congr
-  intro x _
+  intro x hx
+  rw [Set.uIcc_of_le (by linarith : -radius ≤ radius)] at hx
+  have hmax : max ((|gap| - radius) ^ 2) ((gap + x) ^ 2) = (gap + x) ^ 2 := by
+    apply max_eq_right
+    rw [← sq_abs (gap + x)]
+    exact pow_le_pow_left₀ (sub_pos.mpr hgap).le
+      (abs_gap_sub_radius_le_abs_gap_add_offset gap x radius (abs_le.mpr hx)) 2
   unfold scalarBastinBandPairContribution
   dsimp only
   simp only [scalarSpectralDifferenceCoefficient_eq_lorentzian _ _ _ (show 0 < Γ from hΓ).ne',
     scalarResolventCoefficient_spectralParameter _ _ _ _ (show 0 < Γ from hΓ).ne',
     show source + x - source = x by ring]
   simp only [spectralParameter, spectralParameterOfRegulator, SpectralSide.regulator,
-    SpectralSide.sign, F, D, gap,
+    SpectralSide.sign, F, D, hmax,
     one_mul, neg_one_mul, Lorentzian.spectralKernel, ite_eq_right (show 0 < Γ from hΓ).ne', Complex.ofReal_div, Complex.ofReal_add,
     Complex.ofReal_pow, Complex.ofReal_neg]
+  dsimp only [gap]
   have _hne : (Γ : ℂ) ^ 2 + ((source : ℂ) - (target : ℂ) + (x : ℂ)) ^ 2 ≠ 0 := by
     have hpos : 0 < Γ := hΓ
     exact_mod_cast (show Γ ^ 2 + (source - target + x) ^ 2 ≠ 0 by positivity)
@@ -90,7 +104,11 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero
     (htarget : ∀ E ∈ Set.Icc lower upper, δ ≤ |E - target|)
     (hsource : ∀ E ∈ Set.Icc lower upper, E ≠ source)
     (hweight : ContinuousOn weight (Set.Icc lower upper)) :
-    Tendsto (fun Γ : ℝ => ∫ E in lower..upper, weight E *
+    Tendsto (fun Γ : ℝ =>
+      have _hi := (hweight.mul (continuous_scalarBastinBandPairContribution_fixed_width
+        source target Γ forward reverse).continuousOn).intervalIntegrable_of_Icc
+          (μ := MeasureTheory.volume) hab
+      ∫ E in lower..upper, weight E *
         scalarBastinBandPairContribution source target E Γ forward reverse)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
   let rect := Set.Icc lower upper ×ˢ Set.Icc (0 : ℝ) 1
@@ -170,6 +188,13 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_interband
     rwa [max_sub_min_eq_abs, abs_sub_comm]
   have hsr : radius < |source - target| := by linarith
   have htr : radius < |target - source| := by rwa [abs_sub_comm]
+  have _hi (Γ a b : ℝ) : IntervalIntegrable (f Γ) MeasureTheory.volume a b :=
+    (hweight.mul (continuous_scalarBastinBandPairContribution_fixed_width
+      source target Γ forward reverse)).intervalIntegrable a b
+  have _hshift (Γ center : ℝ) : IntervalIntegrable (fun x => f Γ (center + x))
+      MeasureTheory.volume (-radius) radius :=
+    ((hweight.mul (continuous_scalarBastinBandPairContribution_fixed_width
+      source target Γ forward reverse)).comp (continuous_const.add continuous_id)).intervalIntegrable _ _
   have hS := tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentered_zero
     source target radius forward reverse (fun x => weight (source + x))
     hradius hsr (hweight.comp (continuous_const.add continuous_id)).continuousOn

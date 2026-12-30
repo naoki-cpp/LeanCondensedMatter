@@ -82,6 +82,8 @@ theorem spectralProfile_decay :
     Tendsto (fun frequency : ℝ => ‖frequency‖ * spectralProfile frequency)
       (cobounded ℝ) (𝓝 0) := by
   have _hne : ∀ᶠ x : ℝ in cobounded ℝ, x ≠ 0 := eventually_ne_cobounded 0
+  have _habs : ∀ᶠ x : ℝ in cobounded ℝ, |x| ≠ 0 :=
+    _hne.mono fun _ hx => abs_ne_zero.mpr hx
   have hbound : ∀ᶠ x : ℝ in cobounded ℝ,
       ‖x‖ * spectralProfile x ≤ (2 / Real.pi) * ‖x⁻¹‖ := by
     filter_upwards [(tendsto_norm_cobounded_atTop (E := ℝ)).eventually (eventually_gt_atTop 0)]
@@ -165,7 +167,7 @@ theorem tendsto_scaled_spectralProfile
     have hcont : Continuous (fun x : ℝ => t * spectralProfile (t * x)) := by
       simp only [spectralProfile, norm_timeIntegral_sq]
       exact continuous_const.mul ((continuous_const.mul
-        ((Real.continuous_sinc.comp (by fun_prop)).pow 2)).div_const _)
+        ((Real.continuous_sinc.comp (by fun_prop)).pow 2)).div_const (2 * Real.pi))
     apply hDensity.bdd_mul (c := ‖t‖ * (1 / (2 * Real.pi))) hcont.aestronglyMeasurable
     refine Eventually.of_forall fun x => ?_
     rw [norm_mul, Real.norm_eq_abs (spectralProfile _), abs_of_nonneg (spectralProfile_nonneg _)]

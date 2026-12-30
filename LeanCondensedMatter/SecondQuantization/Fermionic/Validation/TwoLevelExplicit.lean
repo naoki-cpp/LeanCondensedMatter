@@ -63,6 +63,7 @@ theorem twoLevel_scalarCurrent_spectralTraceSum
     simpa using spectralParameterOfRegulator_sub_real_ne_zero energy (-broadening) 0 (neg_ne_zero.mpr _hb)
   simp [regularizedBastinSpectralTraceSum, scalarBastinBandPairContribution,
     scalarSpectralDifferenceCoefficient, Fintype.sum_prod_type, scalarResolventCoefficient,
+    Complex.simplePoleFinitePart_eq_div _ _ hr, Complex.simplePoleFinitePart_eq_div _ _ ha, one_div,
     twoLevelScalarCurrent, orthonormal_iff_ite.mp basis.orthonormal]
   ring
 

@@ -41,7 +41,9 @@ private theorem shell_sandwich (m E b s : ℝ) (i j k : Fin 2) (hb : b ^ 2 = E ^
       else ((b : ℂ) ^ 2 * (Complex.besselJ 0 s + Complex.besselJ 2 s)) • sigmaY) j k := by
   intro N
   have hN : Continuous N := by unfold N polarPauliMatrix; fun_prop
-  have _hi := ((continuous_polarFourierRadialPhase (continuous_const (y := s)) continuous_id).mul
+  have _hi : IntervalIntegrable (fun θ => polarFourierRadialPhase s θ *
+      (N θ * inPlanePauli i * N θ) j k) volume 0 (2 * Real.pi) :=
+    ((continuous_polarFourierRadialPhase (continuous_const (y := s)) continuous_id).mul
     (((hN.mul (continuous_const (y := inPlanePauli i))).mul hN).matrix_elem j k)).intervalIntegrable
       (μ := volume) 0 (2 * Real.pi)
   let c : Fin 2 → ℂ := fun l => if l = i then 1 else 0
@@ -96,6 +98,10 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
       unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
       field_simp
       ring
+    have _hd : ((1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+        m E (sq_add_sq_ne_zero_of_metallic hmetal) : ℝ) : ℂ) ≠ 0 := by
+      rw [Complex.ofReal_sub, Complex.ofReal_one]
+      exact _hk
     unfold κ
     rw [← Complex.ofReal_one, ← Complex.ofReal_sub, hd]
     norm_cast

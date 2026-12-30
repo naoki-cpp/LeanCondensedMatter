@@ -39,7 +39,7 @@ factor `p` is the two-dimensional radial Jacobian; the angular factor remains ou
 def radialInterbandBastinPairDensity
     (band : TwoBand) (e v m radius p broadening : ℝ) : ℝ :=
   p * (targetCenteredInterbandBastinPairIntegral
-    band e v m p 0 radius broadening (fun _ => 1)).re
+    band e v m p 0 radius broadening (fun _ => 1) intervalIntegrable_const).re
 
 /-- Radial momentum density of the already-extracted clean interband Bastin-pair limit. -/
 def radialCleanInterbandBastinPairLimitDensity
@@ -118,7 +118,7 @@ private theorem stronglyMeasurable_targetCenteredInterbandBastinPairIntegral_rad
     StronglyMeasurable
       (fun p : ℝ =>
         targetCenteredInterbandBastinPairIntegral
-          band e v m p 0 radius broadening (fun _ => 1)) := by
+          band e v m p 0 radius broadening (fun _ => 1) intervalIntegrable_const) := by
   have hab : -radius ≤ radius := by linarith
   have hfactor (p : ℝ) : Continuous (fun offset : ℝ =>
       targetCenteredInterbandSpectatorCurrentFactor band e v m p 0 (offset, broadening)) :=
@@ -171,7 +171,7 @@ private theorem norm_radialInterbandBastinPairDensity_le_dominatingConstant
     intervalIntegrable_const (fun _ _ => by simp)
   have hre := Complex.abs_re_le_norm
     (targetCenteredInterbandBastinPairIntegral
-      band e v m p 0 radius broadening (fun _ => 1))
+      band e v m p 0 radius broadening (fun _ => 1) intervalIntegrable_const)
   unfold radialInterbandBastinPairDensity radialInterbandBastinDominatingConstant
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hp.1]
   exact mul_le_mul hp.2 (hre.trans hpair) (abs_nonneg _) (hp.1.trans hp.2)

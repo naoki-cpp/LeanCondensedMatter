@@ -47,11 +47,14 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj
       .advanced v m probeEnergy broadening disorderStrength hbar pMax radius := by
   have _hD (s : SpectralSide) (p : ℝ) := finiteCutoffContinuumBornDysonDenominator_ne_zero
     s v m p 0 probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
-  have _hc (s : SpectralSide) := (Complex.continuous_ofReal.mul
-    (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
-      s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)).mul
-    ((continuous_polarFourierAngularKernel 0).comp
-      (show Continuous (fun p : ℝ => p * radius / hbar) by fun_prop))
+  have hc (s : SpectralSide) := continuous_bornDysonRadialGeneratorIntegrand
+    s v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
+  have _hi (s : SpectralSide) := (hc s).intervalIntegrable (μ := volume) 0 pMax
+  have _hconj : IntervalIntegrable (fun p : ℝ => conj ((p : ℂ) *
+      (finiteCutoffContinuumBornDysonDenominator
+        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
+      polarFourierAngularKernel 0 (p * radius / hbar))) volume 0 pMax :=
+    (Complex.continuous_conj.comp (hc .retarded)).intervalIntegrable _ _
   simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
     dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
   rw [map_mul]
@@ -111,8 +114,10 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj
     funext r
     exact (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj
       v m probeEnergy broadening disorderStrength hbar pMax r hbroadening hdisorder hpMax).symm
+  have hd := differentiableAt_bornDysonRadialGenerator
+    .retarded v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   rw [hfun]
-  exact deriv.star
+  exact hd.hasDerivAt.star.deriv
 
 
 /-- The radial Pauli-x retarded/advanced Green components are
@@ -128,6 +133,8 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauli_x_conj_eq_neg_advanced
       -finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient (_hbar_ne := ⟨hhbar⟩) .x
         .advanced v m probeEnergy broadening disorderStrength hbar pMax radius := by
   letI : NeZero hbar := ⟨hhbar⟩
+  have _hd (s : SpectralSide) := differentiableAt_bornDysonRadialGenerator
+    s v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   rw [finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_eq_deriv_generator
     .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
     hhbar hbroadening hdisorder hpMax,

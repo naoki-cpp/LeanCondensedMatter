@@ -299,7 +299,9 @@ private theorem bandProjector_derivative_has_pauli_form
     hr.differentiable (by simp) k
   have hc' := (hc.hasFDerivAt.comp_hasDerivAt 0 hline).ofReal_comp
   have hb := ((hc'.fun_smul (hasDerivAt_hamiltonian_line m k u)).const_add (1 : BlochOperator)).fun_const_smul (1 / 2 : ℂ)
-  have h := ((bandProjector hgap b).smooth.differentiable (by simp) k).hasFDerivAt.comp_hasDerivAt_of_eq
+  have hd : DifferentiableAt ℝ (bandProjector hgap b).projector k :=
+    (bandProjector hgap b).smooth.differentiable (by simp) k
+  have h := hd.hasFDerivAt.comp_hasDerivAt_of_eq
     0 hline (by simp)
   let r : ℂ := ((fderiv ℝ c (k + (0 : ℝ) • u)) u : ℝ)
   refine ⟨r, h.unique ?_⟩

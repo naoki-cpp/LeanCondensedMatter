@@ -85,16 +85,25 @@ theorem finiteCutoffContinuumBornDysonRadialScalarKernel_by_parts
         side v m probeEnergy broadening disorderStrength hbar pMax) ^ 2 -
       ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0 := by
     simpa only [massiveDiracRadialDenominator] using hden p
-  have h := RadialResolvent.integral_fourierKernel_by_parts
-    v c a b
-    ((finiteCutoffContinuumBornEffectiveEnergy
+  let center := (finiteCutoffContinuumBornEffectiveEnergy
       side v m probeEnergy broadening disorderStrength hbar pMax) ^ 2 -
-      (finiteCutoffContinuumBornEffectiveMass
-        side v m probeEnergy broadening disorderStrength hbar pMax) ^ 2)
-    (fun p _ => hcenter p)
+    (finiteCutoffContinuumBornEffectiveMass
+      side v m probeEnergy broadening disorderStrength hbar pMax) ^ 2
+  have _hi : IntervalIntegrable (fun p : ℝ => (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
+      (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) volume a b := by
+    simpa only [← finiteCutoffContinuumBornDysonDenominator_eq_radial,
+      massiveDiracRadialDenominator, center] using intervalIntegrable_radialScalarKernel
+        side v m probeEnergy broadening disorderStrength hbar pMax c a b hbroadening hdisorder hpMax
+  have _hir : IntervalIntegrable (fun p : ℝ => (p : ℂ) * polarFourierAngularKernel 1 (p * c) *
+      ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) * (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ ^ 2))
+      volume a b := by
+    simpa only [← finiteCutoffContinuumBornDysonDenominator_eq_radial,
+      massiveDiracRadialDenominator, center] using intervalIntegrable_radialScalarRemainder
+        side v m probeEnergy broadening disorderStrength hbar pMax c a b hbroadening hdisorder hpMax
+  have h := RadialResolvent.integral_fourierKernel_by_parts v c a b center (fun p _ => hcenter p)
   dsimp only
   simpa only [← finiteCutoffContinuumBornDysonDenominator_eq_radial,
-    massiveDiracRadialDenominator] using h
+    massiveDiracRadialDenominator, center] using h
 
 end
 
