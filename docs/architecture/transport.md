@@ -221,6 +221,18 @@ either from explicit lag integrability or from a positive switching rate for bou
 The observation-time source value is factored out; real harmonic quadratures retain their own
 source-dependent contact factors.
 
+For a finite Peierls system write `Hλ = dΓ(K) + λV` and `N = dΓ(1)`.
+The Gibbs state uses `Hλ − μN` for both the lag kernel and the contact term.
+At any real coupling with a self-adjoint generator and positive switching,
+`peierlsLiouvilleResponse_ofReal_eq_causal` evolves the measured current with `Hλ`.
+The same identity holds sample by sample before taking a weighted conductivity sum.
+Each interaction vertex has equal numbers of creation and annihilation operators, so
+`[N,V] = 0`. The measured one-body current also commutes with `N`.
+Mathlib's `Commute.map`, `NormedSpace.exp_add_of_commute` and
+`SemiconjBy.exp_neg_mul_mul_exp_eq_self` transport these relations and cancel the
+shift in the Heisenberg orbit. The current and contact vertices stay fixed as λ varies.
+The explicit free occupation weights and the Bastin limit here require λ = 0.
+
 The common `ResponseChannel.ofDisplacement` uses `ConservationLaw.heisenbergDerivation` for both measured current and explicit source variation. It directly packages the lifted symmetrized
 displacement and the geometric source. For charge use the displacement `q • X`.
 `boundedChargeResponseData_eq_properCurrent` in the fermionic conductivity normalization module

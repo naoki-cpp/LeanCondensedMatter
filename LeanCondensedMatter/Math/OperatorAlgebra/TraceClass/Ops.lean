@@ -134,27 +134,11 @@ theorem trace_comp_comm {T : H →L[ℂ] H} (hT : IsTraceClass T) (W : H →L[�
   obtain ⟨A, B, hA, hB, hfactor⟩ :=
     (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
   obtain ⟨ι, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  have hfactorRight :
-      star A * (B * W) = T * W := by
-    rw [← mul_assoc, hfactor]
-  have hAdjAW : star (A * star W) = W * star A := by
-    simp only [star_mul, star_star]
-  have hfactorLeft :
-      star (A * star W) * B = W * T := by
-    rw [hAdjAW, mul_assoc, hfactor]
-  calc
-    (hT.comp_right W).trace = innerHS d hA (isHilbertSchmidt_comp_right hB W) :=
-      by
-        rw [← ((hT.comp_right W).hasSum_trace d).tsum_eq]
-        simp only [innerHS, ← hfactorRight, mul_apply_eq_comp,
-          ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
-    _ = innerHS d (isHilbertSchmidt_comp_right hA (star W)) hB :=
-      innerHS_comp_right d hA hB W
-    _ = (hT.comp_left W).trace :=
-      by
-        rw [← ((hT.comp_left W).hasSum_trace d).tsum_eq]
-        simp only [innerHS, ← hfactorLeft, mul_apply_eq_comp,
-          ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
+  rw [← ((hT.comp_right W).hasSum_trace d).tsum_eq,
+    ← ((hT.comp_left W).hasSum_trace d).tsum_eq, ← hfactor]
+  simp only [mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint,
+    ← ContinuousLinearMap.adjoint_inner_left W, ContinuousLinearMap.adjoint_inner_right]
+  exact innerHS_comp_right d hA hB W
 
 /-- Cyclic trace pairing with a trace-class middle factor and two bounded factors. -/
 theorem trace_comp_left_right {T : H →L[ℂ] H} (hT : IsTraceClass T) (L R : H →L[ℂ] H) :

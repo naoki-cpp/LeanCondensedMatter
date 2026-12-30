@@ -2,6 +2,7 @@ import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationEquivalence
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderLabel
 
 set_option linter.style.header false
 
@@ -123,6 +124,38 @@ theorem lie_totalNumberOperator_annihilate (i : Mode) :
       (carriesParticleNumberCharge_annihilate i).map (Int.castAddHom ℂ)
   simpa [totalNumberOperator] using
     (Finsupp.carriesShift_iff_lie_diagonalOperator _ _ _).mp hs
+
+open Common in
+/-- An interaction with equally many creation and annihilation operators at each
+vertex preserves particle number, for any finite support and arbitrary coefficients. -/
+theorem totalNumberOperator_commutes_ladderInteractionOn {r : ℕ}
+    (s : Finset (NumberConservingVertexLabel Mode r))
+    (g : NumberConservingVertexLabel Mode r → ℂ) :
+    Commute (totalNumberOperator (Mode := Mode))
+      (ladderInteractionOn s create annihilate NumberConservingVertexLabel.localLeg g) := by
+  let N := totalNumberOperator (Mode := Mode)
+  have hleg (l : LadderLabel Mode) :
+      ⁅N, l.ladderOperator create annihilate⁆ =
+        (l.energyShift (fun _ => 1) : ℂ) • l.ladderOperator create annihilate := by
+    cases l <;> simp [N, lie_totalNumberOperator_create, lie_totalNumberOperator_annihilate]
+  have hword {n : ℕ} (f : Fin n → LadderLabel Mode) :
+      ⁅N, ladderProduct create annihilate (List.ofFn f)⁆ =
+        (LadderLabel.totalEnergyShift (fun _ => 1) f : ℂ) •
+          ladderProduct create annihilate (List.ofFn f) := by
+    induction n with
+    | zero => simp [ladderProduct, LadderLabel.totalEnergyShift, Ring.lie_def]
+    | succ n ih =>
+      have hmul (x y : Module.End ℂ (OccupationFock Mode)) :
+          ⁅N, x * y⁆ = ⁅N, x⁆ * y + x * ⁅N, y⁆ := by
+        simp only [Ring.lie_def, sub_mul, mul_sub, mul_assoc, sub_add_sub_cancel]
+      simp only [ladderProduct, List.ofFn_succ, List.map_cons, List.prod_cons] at ih ⊢
+      rw [hmul, hleg, ih, smul_mul_assoc, mul_smul_comm, ← add_smul, ← Complex.ofReal_add]
+      simp only [LadderLabel.totalEnergyShift, Fin.sum_univ_succ]
+  unfold ladderInteractionOn
+  apply Commute.sum_right
+  intro q _
+  apply Commute.smul_right
+  rw [commute_iff_lie_eq, hword, q.totalEnergyShift_const, Complex.ofReal_zero, zero_smul]
 
 end Fermionic
 end SecondQuantization
