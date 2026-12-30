@@ -2688,7 +2688,7 @@ run_cmd do
   let base ← if (← IO.getEnv "CI").isSome then pure none else IO.getEnv "DOMAIN_BASE"
   let mut patches : Std.HashMap String String := {}
   let mut count : Nat := 0
-  let mut checked := 0
+  let mut pending := #[]
   let mut unresolved := 0
   let mut byModule : Std.HashMap String Nat := {}
   for (name, info) in env.constants.toList do
@@ -2703,7 +2703,6 @@ run_cmd do
     | .thmInfo t => terms := terms.push ("proof", t.value)
     | _ => pure ()
     let site := s!"{names[idx.toNat]!}:{loc.range.pos.line} {name}"
-    let mut findings : Array String := #[]
     for (part, term) in terms do
       -- Literal violations are unconditional, even in proofs outside the diff.
       if let some bad := term.find? literalViolation then
@@ -2716,38 +2715,48 @@ run_cmd do
         logError m!"{site} [{part}] forbidden domain dependencies: {deps}"
     let checkBounds := terms.any fun (_, e) => (e.find? needsBound).isSome
     unless checkBounds do continue
-    checked := checked + 1
-    let lemmas := (terms.foldl (fun acc (_, t) => acc ++ boundLemmas env t) #[]).toList.eraseDups.toArray
-    let proofs := match info with
-      | .thmInfo th => if terms.any (fun (_, t) => (t.find? analyticBound).isSome) then
-          let ws := (witnesses env th.value).toList.eraseDups.toArray
-          if th.type.getForallBody.isAppOf `And && witnessKind th.type.getForallBody then
-            ws.push (mkConst name (th.levelParams.map Level.param))
-          else ws
-        else #[]
-      | _ => #[]
-    let nonzero : Thunk (Array Expr) := Thunk.mk fun _ =>
-      match info with
-      | .thmInfo th => (witnesses env th.value (·.isAppOf `Ne)).toList.eraseDups.toArray
-      | _ => #[]
-    for (part, term) in terms do
-      -- Bound the whole traversal as well as each goal. A large generated proof
-      -- must fail its own check without consuming the time for the entire library.
-      let failure ← liftTermElabM <| tryCatchRuntimeEx
-        (withCurrHeartbeats <| withTheReader Core.Context
-          (fun ctx => { ctx with maxHeartbeats := 1000000000 }) <|
-            missingBound lemmas term proofs facts nonzero)
-        (fun ex => do
-          if ex.isMaxHeartbeat then return some "audit failed: traversal heartbeat limit exceeded"
-          return some s!"audit failed: {← ex.toMessageData.toString}")
-      if let some msg := failure then
-        findings := findings.push s!"{part}: {msg}"
+    -- Share the library-wide index, but give each candidate its own elaborator
+    -- state. Lean's worker pool (-j) bounds concurrent proof searches.
+    let worker ← Command.wrapAsync (cancelTk? := (← read).cancelTk?) fun () => do
+      modify fun s => { s with messages := {} }
+      let mut findings : Array String := #[]
+      let lemmas := (terms.foldl (fun acc (_, t) => acc ++ boundLemmas env t) #[]).toList.eraseDups.toArray
+      let proofs := match info with
+        | .thmInfo th => if terms.any (fun (_, t) => (t.find? analyticBound).isSome) then
+            let ws := (witnesses env th.value).toList.eraseDups.toArray
+            if th.type.getForallBody.isAppOf `And && witnessKind th.type.getForallBody then
+              ws.push (mkConst name (th.levelParams.map Level.param))
+            else ws
+          else #[]
+        | _ => #[]
+      let nonzero : Thunk (Array Expr) := Thunk.mk fun _ =>
+        match info with
+        | .thmInfo th => (witnesses env th.value (·.isAppOf `Ne)).toList.eraseDups.toArray
+        | _ => #[]
+      for (part, term) in terms do
+        -- Bound the whole traversal as well as each goal. A large generated proof
+        -- must fail its own check without consuming the time for the entire library.
+        let failure ← liftTermElabM <| tryCatchRuntimeEx
+          (withCurrHeartbeats <| withTheReader Core.Context
+            (fun ctx => { ctx with maxHeartbeats := 1000000000 }) <|
+              missingBound lemmas term proofs facts nonzero)
+          (fun ex => do
+            if ex.isMaxHeartbeat then return some "audit failed: traversal heartbeat limit exceeded"
+            return some s!"audit failed: {← ex.toMessageData.toString}")
+        if let some msg := failure then
+          findings := findings.push s!"{part}: {msg}"
+      return (findings, (← get).messages)
+    pending := pending.push (names[idx.toNat]!.toString, loc, site, ← (worker ()).asTask)
+  -- Join in declaration order, preserving diagnostics and propagating exceptions.
+  let checked := pending.size
+  for (mod, loc, site, task) in pending do
+    let (findings, msgs) ← MonadExcept.ofExcept (← IO.wait task)
+    modify fun s => { s with messages := s.messages ++ msgs }
     if findings.isEmpty then continue
     unresolved := unresolved + 1
-    let mod := names[idx.toNat]!.toString
     byModule := byModule.insert mod (byModule.getD mod 0 + 1)
     if let some base := base then
-      let path := (names[idx.toNat]!.toString.replace "." "/") ++ ".lean"
+      let path := (mod.replace "." "/") ++ ".lean"
       unless patches.contains path do
         let patch ← IO.Process.run {cmd := "git", args := #["diff", "--no-color", "--no-renames",
           "--no-ext-diff", "--no-textconv", "-U0", base, "--", path]}
