@@ -104,8 +104,7 @@ theorem finiteGibbsExpectation_eq_summableDiagonalTraceRatioLinear
 theorem finiteGibbsExpectation_operatorIntervalIntegral
     (energy : Config → ℝ) (β : ℝ)
     (F : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (a b : ℝ)
-    (hF : ∀ n : Config, IntervalIntegrable
-      (fun τ => matrixCoeff (F τ) n n) MeasureTheory.volume a b) :
+    (hF : ∀ m n, IntervalIntegrable (fun τ => matrixCoeff (F τ) m n) MeasureTheory.volume a b) :
     have _hint : IntervalIntegrable (fun τ => finiteGibbsExpectation energy β (F τ))
         MeasureTheory.volume a b := by
       have heq : (fun τ => finiteGibbsExpectation energy β (F τ)) =
@@ -114,8 +113,8 @@ theorem finiteGibbsExpectation_operatorIntervalIntegral
         simp only [Finset.sum_apply, finiteGibbsExpectation_eq_sum]
       rw [heq]
       exact IntervalIntegrable.sum Finset.univ fun n _ =>
-        (hF n).const_mul (eigenbasisGibbsProbability energy β n : ℂ)
-    finiteGibbsExpectation energy β (operatorIntervalIntegral F a b) =
+        (hF n n).const_mul (eigenbasisGibbsProbability energy β n : ℂ)
+    finiteGibbsExpectation energy β (operatorIntervalIntegral F a b hF) =
       ∫ τ in a..b, finiteGibbsExpectation energy β (F τ) := by
   intro hint
   have _hsum : IntervalIntegrable (fun τ => ∑ n, (eigenbasisGibbsProbability energy β n : ℂ) *
@@ -124,7 +123,7 @@ theorem finiteGibbsExpectation_operatorIntervalIntegral
   simp_rw [finiteGibbsExpectation_eq_sum, matrixCoeff_operatorIntervalIntegral,
     ← intervalIntegral.integral_const_mul]
   exact (intervalIntegral.integral_finsetSum fun n _ =>
-    (hF n).const_mul (eigenbasisGibbsProbability energy β n : ℂ)).symm
+    (hF n n).const_mul (eigenbasisGibbsProbability energy β n : ℂ)).symm
 
 end Common
 end SecondQuantization

@@ -63,6 +63,10 @@ omit [CompleteSpace H] [FiniteDimensional ℂ H] in
 private theorem frameConnection_periodic (ψ : K → H) (hψ : ContDiff ℝ 2 ψ)
     (hper : ∀ (G : L) (k : K), ψ (G +ᵥ k) = ψ k) (u : K) (G : L) (k : K) :
     frameConnection ψ hψ u (G +ᵥ k) = frameConnection ψ hψ u k := by
+  have hdiff := hψ.differentiable (by norm_num)
+  have _ht : DifferentiableAt ℝ (fun x => ψ ((G : K) + x)) k := by
+    rw [show (fun x => ψ ((G : K) + x)) = ψ from funext (hper G)]
+    exact hdiff k
   have hd : fderiv ℝ ψ (G +ᵥ k) = fderiv ℝ ψ k := by
     change fderiv ℝ ψ ((G : K) + k) = _
     rw [← fderiv_comp_add_left]
@@ -78,6 +82,9 @@ private theorem berryCurvature_eq_frameCurl (ψ : K → H) (hψ : ContDiff ℝ 2
     P.berryCurvature k u v =
       fderiv ℝ (frameConnection ψ hψ v) k u - fderiv ℝ (frameConnection ψ hψ u) k v := by
   have hdiff : DifferentiableAt ℝ ψ k := hψ.differentiable (by norm_num) k
+  have _hc (w : K) : DifferentiableAt ℝ (frameConnection ψ hψ w) k :=
+    (frameConnection_contDiff ψ hψ w).differentiable one_ne_zero k
+  have _hn := hdiff.inner ℂ hdiff
   have hunit : (fun q => ⟪ψ q, ψ q⟫_ℂ) = fun _ => 1 := by
     funext q
     rw [inner_self_eq_norm_sq_to_K, hnorm q]
@@ -147,6 +154,10 @@ theorem chernIntegral_eq_zero_of_periodicFrame
   have hader (x y : ℝ) : HasDerivAt (A ∘ fun t : ℝ => (x, t)) (g (x, y)) y := by
     exact (hA.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt y
       ((hasDerivAt_const y x).prodMk (hasDerivAt_id y))
+  have _hcurl : IntegrableOn (fun p => f p - g p) (Ico a b ×ˢ Ico c d) :=
+    ((hf.sub hg).continuousOn (s := Icc a b ×ˢ Icc c d)).integrableOn_Ico_prod_Ico
+  have _hsum : IntegrableOn (fun p => f p + -g p) (Ico a b ×ˢ Ico c d) := by
+    simpa only [sub_eq_add_neg] using _hcurl
   have hboundary := setIntegral_prod_Ico_deriv_add_eq_boundary
     (A := B) (B := fun k => -A k) (f := f) (g := fun k => -g k) hab hcd
     hf.continuousOn hg.neg.continuousOn

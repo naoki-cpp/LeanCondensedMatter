@@ -266,6 +266,8 @@ theorem tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
   obtain ⟨hF, hdF⟩ := radialShellZeroth_regular v hbar r hv ha
   apply (tendsto_retarded_radial_moment v m E hbar P hv hh hP hmetal hcut _ hF hdF).congr'
   filter_upwards [eventually_ordered_regulators_pos] with q hq
+  simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
+    dite_eq_left hq.1.ne', dite_eq_left hq.2, dite_eq_left hP]
   apply congrArg (_ * ·)
   apply intervalIntegral.integral_congr
   intro p hp
@@ -352,7 +354,7 @@ theorem tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
     | advanced =>
       apply (Complex.continuous_conj.continuousAt.tendsto.comp h).congr'
       filter_upwards [eventually_ordered_regulators_pos] with q hq
-      exact finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj v m E q.2 q.1 hbar P r hq.1.ne'
+      exact finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj v m E q.2 q.1 hbar P r hq.1.ne' hq.2 hP
   have _hd := eventually_differentiable_radial_generator v m E hbar P hP
   have hd : Tendsto (fun q => deriv (G side q) r) (l.curry l) (nhds (select M₁)) := by
     have h : Tendsto (fun q => deriv (G .retarded q) r) (l.curry l) (nhds M₁) :=
@@ -363,7 +365,7 @@ theorem tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
       apply (Complex.continuous_conj.continuousAt.tendsto.comp h).congr'
       filter_upwards [eventually_ordered_regulators_pos] with q hq
       exact (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj
-        v m E q.2 q.1 hbar P r hq.1.ne').symm
+        v m E q.2 q.1 hbar P r hq.1.ne' hq.2 hP).symm
   obtain ⟨_, heff⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hh hP hmetal hcut
   have h0 := ((heff side).1.mul hs).smul (tendsto_const_nhds (x := (1 : Matrix2)))
   have hx := (hd.const_mul (-Complex.I * (((hbar * v : ℝ) : ℂ)))).smul
@@ -749,7 +751,14 @@ private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : �
     v m E hbar P R hv hh hP hmetal hcut _ _ hF₁ hd₁ h₁
   let μ : ℂ := momentumMeasurePrefactor hbar
   refine ⟨fun r => μ * L₀ r, fun r => μ * L₁ r, hL₀.const_mul μ, hL₁.const_mul μ, ?_, ?_⟩
-  · exact ((uniformContinuous_id : UniformContinuous (id : ℂ → ℂ)).const_mul' μ).comp_tendstoUniformlyOn hU₀
+  · have h := ((uniformContinuous_id : UniformContinuous (id : ℂ → ℂ)).const_mul' μ).comp_tendstoUniformlyOn hU₀
+    rw [Metric.tendstoUniformlyOn_iff] at h ⊢
+    intro ε hε
+    filter_upwards [h ε hε, eventually_ordered_regulators_pos] with q hq hpos
+    intro r hr
+    simp only [G, finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
+      dite_eq_left hpos.1.ne', dite_eq_left hpos.2, dite_eq_left hP]
+    exact hq r hr
   · have h := ((uniformContinuous_id : UniformContinuous (id : ℂ → ℂ)).const_mul' μ).comp_tendstoUniformlyOn hU₁
     rw [Metric.tendstoUniformlyOn_iff] at h ⊢
     intro ε hε
@@ -810,10 +819,10 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
       constructor
       · apply (Complex.continuous_conj.continuousAt.tendsto.comp (hU₀.tendsto_at hr)).congr'
         filter_upwards [eventually_ordered_regulators_pos] with q hq
-        exact finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj v m E q.2 q.1 hbar P r hq.1.ne'
+        exact finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj v m E q.2 q.1 hbar P r hq.1.ne' hq.2 hP
       · apply (Complex.continuous_conj.continuousAt.tendsto.comp (hU₁.tendsto_at hr)).congr'
         filter_upwards [eventually_ordered_regulators_pos] with q hq
-        exact (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj v m E q.2 q.1 hbar P r hq.1.ne').symm
+        exact (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj v m E q.2 q.1 hbar P r hq.1.ne' hq.2 hP).symm
   constructor
   · obtain ⟨C₀, hC₀⟩ := (isCompact_Icc (a := -R) (b := R)).bddAbove_image hL₀.norm.continuousOn
     obtain ⟨C₁, hC₁⟩ := (isCompact_Icc (a := -R) (b := R)).bddAbove_image hL₁.norm.continuousOn
@@ -837,9 +846,9 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
       | retarded => exact ⟨h0', h1'⟩
       | advanced =>
         rw [show G .advanced q r = conj (G .retarded q r) from
-          (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj v m E q.2 q.1 hbar P r hpos.1.ne').symm,
+          (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 hP).symm,
           show deriv (G .advanced q) r = conj (deriv (G .retarded q) r) from
-          finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj v m E q.2 q.1 hbar P r hpos.1.ne',
+          finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 hP,
           Complex.norm_conj, Complex.norm_conj]
         exact ⟨h0', h1'⟩
     rw [finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator

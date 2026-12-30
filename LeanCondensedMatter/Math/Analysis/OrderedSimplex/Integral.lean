@@ -91,6 +91,15 @@ theorem orderedSimplexIntegral_const (n : ℕ) (β : ℝ) (c : ℂ) :
   induction n generalizing β with
   | zero => simp
   | succ n ih =>
+    have hpow : Continuous (fun τ : ℝ => τ ^ n / n.factorial) :=
+      (continuous_id.pow n).div_const _
+    have _hi := (Complex.continuous_ofReal.comp hpow).intervalIntegrable (μ := volume) 0 β
+    have _hc : IntervalIntegrable (fun τ : ℝ => ((τ ^ n / n.factorial : ℝ) : ℂ) * c) volume 0 β :=
+      _hi.mul_const c
+    have _hconst : IntervalIntegrable
+        (fun τ => orderedSimplexIntegral n τ (fun _ => c)) volume 0 β := by
+      simp_rw [ih]
+      exact _hc
     rw [orderedSimplexIntegral_succ]
     simp_rw [ih]
     rw [show (fun τ : ℝ => (τ ^ n / n.factorial : ℝ) * c) =
@@ -478,6 +487,10 @@ theorem orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded {ι : Type*
         orderedSimplexIntegral n t (fun rest => ∑ i ∈ s, f i (Fin.cons t rest)) =
           ∑ i ∈ s, orderedSimplexIntegral n t (fun rest => f i (Fin.cons t rest)) := fun t =>
       ih t (fun i rest => f i (Fin.cons t rest)) (hcons t)
+    have hsum := (MeasurableLocallyBounded.finsetSum s f hf).intervalIntegrable_orderedSimplexIntegral_boundary β
+    have _hint : IntervalIntegrable
+        (fun t => ∑ i ∈ s, orderedSimplexIntegral n t (fun rest => f i (Fin.cons t rest))) volume 0 β :=
+      hsum.congr (fun t _ => heq t)
     rw [orderedSimplexIntegral_succ]
     simp_rw [heq]
     rw [intervalIntegral.integral_finsetSum]

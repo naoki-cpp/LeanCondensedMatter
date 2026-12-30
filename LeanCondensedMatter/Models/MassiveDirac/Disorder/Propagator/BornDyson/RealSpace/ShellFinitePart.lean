@@ -41,6 +41,9 @@ private theorem scale_moment (v ℏ P p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hp :
       momentumMeasurePrefactor ℏ * c / (v : ℂ) ^ 2 *
         (radialPV (P / p) f ((one_lt_div hp).mpr hP) hi - Complex.I * Real.pi / 2 * f 1) := by
   have _hi := intervalIntegrable_radialShellDifference v (v ^ 2 * p ^ 2) P F hreg.1 hreg.2
+  have _hscaled : IntervalIntegrable (fun x => shellRemainder f (x / p)) volume 0 P := by
+    simpa only [div_inv_eq_mul, zero_mul, div_mul_cancel₀ _ hp.ne', ← div_eq_mul_inv] using
+      hi.comp_mul_right (c := p⁻¹)
   have h₀ := hf p hp.le
   rw [div_self hp.ne'] at h₀
   have hp' := Complex.ofReal_ne_zero.mpr hp.ne'

@@ -120,10 +120,10 @@ theorem integral_continuous_swap (f : ℝ → ℝ → ℂ) (hc : Continuous (Fun
   exact integral_integral_swap hi
 
 /-- Removal of the coincident-frequency pole by the two-frequency Bessel identity.
-In particular the result still holds when the cutoff crosses the pole. -/
+The minor is integrable even when the cutoff crosses the pole. -/
 theorem integral_bessel_minor (L s : ℝ) (hL : 0 ≤ L) (hs : 0 ≤ s) :
-    (s : ℂ) * (∫ p in (0 : ℝ)..L, besselMinor s p) =
-      hankelShellProjection L s := by
+    IntervalIntegrable (besselMinor s) volume 0 L ∧
+      (s : ℂ) * (∫ p in (0 : ℝ)..L, besselMinor s p) = hankelShellProjection L s := by
   let f (p t : ℝ) := (p : ℂ) * ((t : ℂ) * J₀ t * J₀ (p * t))
   have hc : Continuous (Function.uncurry f) :=
     (Complex.continuous_ofReal.comp continuous_fst).mul
@@ -148,7 +148,7 @@ theorem integral_bessel_minor (L s : ℝ) (hL : 0 ≤ L) (hs : 0 ≤ s) :
     simp only [besselMinor, ite_eq_right hn, f, intervalIntegral.integral_const_mul (p : ℂ)]
     field_simp
     linear_combination -p * lommel_integral p s
-  have _hm : IntervalIntegrable (besselMinor s) volume 0 L := by
+  have hm : IntervalIntegrable (besselMinor s) volume 0 L := by
     by_cases hz : s = 0
     · subst s
       rw [show besselMinor 0 = fun _ => 0 from by
@@ -158,6 +158,7 @@ theorem integral_bessel_minor (L s : ℝ) (hL : 0 ≤ L) (hs : 0 ≤ s) :
     have hn := Complex.ofReal_ne_zero.mpr hz
     simpa only [← mul_assoc, inv_mul_cancel₀ hn, one_mul] using
       (hi.congr_ae he.symm).const_mul (s : ℂ)⁻¹
+  refine ⟨hm, ?_⟩
   calc
     _ = ∫ p in (0 : ℝ)..L, ∫ t in (0 : ℝ)..s, f p t := by
       rw [← intervalIntegral.integral_const_mul]

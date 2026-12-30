@@ -108,6 +108,12 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 :=
     ne_of_gt (by positivity)
+  have _hk : 1 - κ ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m probeEnergy hmetal
+  have _hreal : 1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+      m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal) ≠ 0 := by
+    apply Complex.ofReal_ne_zero.mp
+    rw [Complex.ofReal_sub, Complex.ofReal_one]
+    exact _hk
   have hfactorReal :=
     inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
       m probeEnergy hden
@@ -221,6 +227,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
     filter_upwards [self_mem_nhdsWithin] with w hw
     exact Complex.ofReal_ne_zero.mpr (show 0 < w from hw).ne'
   have hclosed := tendsto_inPlaneLadderSolvedVector_y_div hscale hslope hdet hdet0
+  have _hk : 1 - (κ : ℂ) ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m probeEnergy hmetal
   have hdetInv :
       ((1 - Matrix.planarRotationBlock targetRung).det)⁻¹ =
         (((2 * (probeEnergy ^ 2 + m ^ 2) / (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)) ^ 2 := by
@@ -321,7 +328,7 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
     have hAq := hdata.1.2
     have hDq := hdata.2
     rw [show S q 0 = A q / D q from inPlaneLadderSolvedVector_apply_x (R q) hDq]
-    change -(R q 1 / (q.1 : ℂ)) ^ 2 / (A q * D q) = (A q / D q - (A q)⁻¹) / (q.1 : ℂ) ^ 2
+    rw [show F q = (A q)⁻¹ from ite_eq_left hAq]
     field_simp [hAq, hDq, Complex.ofReal_ne_zero.mpr hq.ne']
     simp only [D, Matrix.det_one_sub_planarRotationBlock, A]
     ring

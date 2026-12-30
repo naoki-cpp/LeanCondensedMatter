@@ -67,8 +67,9 @@ theorem hasSum_pow_smul_cauchy {f g : ℕ → A} {F G : A} (lam : R)
   let x := fun k : ℕ => lam ^ k • f k
   let y := fun k : ℕ => lam ^ k • g k
   simp_rw [pow_smul_convolution lam f g]
-  have hs := hasSum_sum_range_mul_of_summable_norm' (f := x) (g := y)
-    hf.2 hf.1.summable hg.2 hg.1.summable
+  have hxs : Summable x := hf.1.summable
+  have hys : Summable y := hg.1.summable
+  have hs := hasSum_sum_range_mul_of_summable_norm' (f := x) (g := y) hf.2 hxs hg.2 hys
   have hx : ∑' k, x k = F := hf.1.tsum_eq
   have hy : ∑' k, y k = G := hg.1.tsum_eq
   rw [hx, hy] at hs
@@ -300,6 +301,12 @@ theorem analyticAt_and_coeff_taylorSeries_intervalIntegral {a b : ℝ} (hab : a 
     exact MeasureTheory.norm_integral_le_of_norm_le_const
       (Filter.Eventually.of_forall (ContinuousMap.norm_coe_le_norm g)))
   let W : C(T, ℂ) := ⟨fun t => w t, hw.comp continuous_subtype_val⟩
+  have _hweighted (z : ℂ) : MeasureTheory.Integrable (fun t : T => w t * f z t) μ :=
+    (MeasureTheory.integrableOn_iff_comap_subtypeVal measurableSet_Icc).mp (_hfcc z)
+  have _hcoeff : MeasureTheory.Integrable
+      (fun t : T => w t * coeff n (taylorSeries (fun z => f z t))) μ :=
+    (MeasureTheory.integrableOn_iff_comap_subtypeVal measurableSet_Icc).mp _hccc
+  have _hmap (g : C(T, ℂ)) : MeasureTheory.Integrable (fun t : T => w t * g t) μ := hint (W * g)
   let Iw := I.comp ((ContinuousLinearMap.mul ℂ C(T, ℂ)) W)
   have hInt (z : ℂ) : (∫ t in a..b, w t * f z t) = Iw (F z) := by
     rw [intervalIntegral.integral_of_le hab, ← MeasureTheory.integral_Icc_eq_integral_Ioc,

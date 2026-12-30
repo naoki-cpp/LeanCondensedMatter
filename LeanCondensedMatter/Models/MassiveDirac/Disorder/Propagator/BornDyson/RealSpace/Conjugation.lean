@@ -40,12 +40,20 @@ includes the momentum measure and the cutoff-dependent self-energy at the
 *same* cutoff, rather than freezing spectral parameters. -/
 theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ)
-    (hbroadening : broadening ≠ 0) :
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     conj (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
       .retarded v m probeEnergy broadening disorderStrength hbar pMax radius) =
     finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
       .advanced v m probeEnergy broadening disorderStrength hbar pMax radius := by
-  unfold finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+  have _hD (s : SpectralSide) (p : ℝ) := finiteCutoffContinuumBornDysonDenominator_ne_zero
+    s v m p 0 probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have _hc (s : SpectralSide) := (Complex.continuous_ofReal.mul
+    (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
+      s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)).mul
+    ((continuous_polarFourierAngularKernel 0).comp
+      (show Continuous (fun p : ℝ => p * radius / hbar) by fun_prop))
+  simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
+    dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
   rw [map_mul]
   simp only [Complex.conj_ofReal]
   have hmove :
@@ -87,7 +95,7 @@ domain field: this is *not* complex differentiation of a nonholomorphic
 conjugate function. -/
 theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ)
-    (hbroadening : broadening ≠ 0) :
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     deriv (fun r : ℝ =>
       finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
         .advanced v m probeEnergy broadening disorderStrength hbar pMax r) radius =
@@ -102,7 +110,7 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj
           .retarded v m probeEnergy broadening disorderStrength hbar pMax r)) := by
     funext r
     exact (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj
-      v m probeEnergy broadening disorderStrength hbar pMax r hbroadening).symm
+      v m probeEnergy broadening disorderStrength hbar pMax r hbroadening hdisorder hpMax).symm
   rw [hfun]
   exact deriv.star
 
@@ -128,7 +136,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauli_x_conj_eq_neg_advanced
     hhbar hbroadening hdisorder hpMax]
   simp only [map_mul, map_neg, Complex.conj_I, Complex.conj_ofReal]
   rw [← finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj
-    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening]
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax]
   ring
 
 end

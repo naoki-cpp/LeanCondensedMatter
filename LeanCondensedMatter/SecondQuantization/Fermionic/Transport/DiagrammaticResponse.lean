@@ -484,9 +484,9 @@ theorem freePeierlsConductivityTable_static_add_contact
   intro T
   let M := LinearMap.toMatrixAlgEquiv b
   let c := PeierlsPhase.peierlsCoupling (hbar : ℂ) (q : ℂ)
-  let X := SiteGeometry.directionalPosition geometry measured
+  let X : Module.End ℂ (Site →₀ ℂ) := SiteGeometry.directionalPosition geometry measured
   let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
-  let B := J K source
+  let B : Module.End ℂ (Site →₀ ℂ) := J K source
   let n := Common.thermalOccupation .fermion (fun j => ε j - μ) β
   have hA := peierlsCurrent_energy_entry b geometry measured K ε hbar q hK
   have hC (i : Mode) : b.repr

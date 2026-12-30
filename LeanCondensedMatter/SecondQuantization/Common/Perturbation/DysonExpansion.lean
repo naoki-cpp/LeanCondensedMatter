@@ -31,15 +31,56 @@ namespace Common
 
 variable {Config : Type*}
 
-/-- The canonical finite-order Dyson coefficient on an arbitrary configuration type.
-Each successor integrates the individual matrix coordinates on its finite reachable support. -/
+-- The induction invariant supplies integrability *before* the next integral is formed.
+-- Finite column support turns left multiplication into a fixed finite sum.
+private theorem continuous_interaction_mul (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    {D : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config} {S : Config → Finset Config}
+    (hs : ∀ t n, (D t (basisState n)).support ⊆ S n)
+    (hc : ∀ m n, Continuous (fun t => matrixCoeff (D t) m n)) (m n : Config) :
+    Continuous (fun t => matrixCoeff (interactionPicture energy V t * D t) m n) := by
+  refine (continuous_finsetSum (S n) (fun j _ =>
+    (continuous_matrixCoeff_interactionPicture energy V m j).mul (hc j n))).congr ?_
+  intro t
+  exact (Finsupp.linearMap_apply_eq_finsetSum_of_support_subset
+    (interactionPicture energy V t) (D t (basisState n)) (S n) (hs t n) m).symm
+
+private noncomputable def dysonFamily (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (k : ℕ) :
+    {D : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config //
+      (∀ t n, (D t (basisState n)).support ⊆ Finsupp.reachableSupport V k n) ∧
+      ∀ m n, Continuous (fun t => matrixCoeff (D t) m n)} := by
+  induction k with
+  | zero =>
+      exact ⟨fun _ => LinearMap.id, fun _ _ => by simp [basisState, Finsupp.reachableSupport],
+        fun _ _ => continuous_const⟩
+  | succ k prev =>
+      let F := fun t => interactionPicture energy V t * prev.val t
+      have hc : ∀ m n, Continuous (fun t => matrixCoeff (F t) m n) :=
+        continuous_interaction_mul energy V prev.property.1 prev.property.2
+      have hs (t : ℝ) (n : Config) :
+          (F t (basisState n)).support ⊆ Finsupp.reachableSupport V (k + 1) n :=
+        Finsupp.support_apply_subset_reachableSupport_succ (interactionPicture energy V t) V
+          (fun j => (support_interactionPicture_basisState energy V t j).subset)
+          k n _ (prev.property.1 t n)
+      refine ⟨fun t => -operatorIntervalIntegralOn (Finsupp.reachableSupport V (k + 1)) F 0 t
+        (fun m n => (hc m n).intervalIntegrable 0 t), ?_, ?_⟩
+      · intro t n
+        rw [LinearMap.neg_apply, operatorIntervalIntegralOn_basisState, Finsupp.support_neg]
+        apply Finsupp.support_indicator_subset
+      · intro m n
+        refine (intervalIntegral.continuous_primitive
+          (μ := MeasureTheory.volume) (hc m n).intervalIntegrable 0).neg.congr ?_
+        intro t
+        exact congrArg Neg.neg (matrixCoeff_operatorIntervalIntegralOn
+          (fun i j => (hc i j).intervalIntegrable 0 t) (fun s _ => hs s) m n).symm
+
+/-- Finite-order Dyson coefficient on an arbitrary configuration type. Each step
+integrates continuous matrix coordinates on the finite reachable support. -/
 noncomputable def dysonCoeff (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
-    ℕ → ℝ → (AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-  | 0, _ => LinearMap.id
-  | order + 1, τ =>
-      -operatorIntervalIntegralOn (Finsupp.reachableSupport V (order + 1))
-        (fun σ => interactionPicture energy V σ * dysonCoeff energy V order σ) 0 τ
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (k : ℕ) :
+    ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
+  (dysonFamily energy V k).val
 
 @[simp]
 theorem dysonCoeff_zero (energy : Config → ℝ)
@@ -50,13 +91,31 @@ theorem dysonCoeff_zero (energy : Config → ℝ)
 theorem support_dysonCoeff_basisState_subset_reachableSupport (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (order : ℕ) (τ : ℝ) (n : Config) :
-    (dysonCoeff energy V order τ (basisState n)).support ⊆ Finsupp.reachableSupport V order n := by
-  cases order with
-  | zero => simp [basisState, Finsupp.reachableSupport]
-  | succ order =>
-      rw [dysonCoeff, LinearMap.neg_apply, operatorIntervalIntegralOn_basisState,
-        Finsupp.support_neg]
-      apply Finsupp.support_indicator_subset
+    (dysonCoeff energy V order τ (basisState n)).support ⊆ Finsupp.reachableSupport V order n :=
+  (dysonFamily energy V order).property.1 τ n
+
+/-- Each matrix entry is continuous without any finiteness assumption on the ambient space. -/
+theorem continuous_matrixCoeff_dysonCoeff (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (order : ℕ) (m n : Config) :
+    Continuous (fun τ : ℝ => matrixCoeff (dysonCoeff energy V order τ) m n) :=
+  (dysonFamily energy V order).property.2 m n
+
+/-- Continuity of the integrand follows from the uniform column support at this order. -/
+theorem continuous_matrixCoeff_interactionPicture_mul_dysonCoeff
+    (energy : Config → ℝ) (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (order : ℕ) (m n : Config) :
+    Continuous (fun τ : ℝ =>
+      matrixCoeff (interactionPicture energy V τ * dysonCoeff energy V order τ) m n) :=
+  continuous_interaction_mul energy V (support_dysonCoeff_basisState_subset_reachableSupport energy V order)
+    (continuous_matrixCoeff_dysonCoeff energy V order) m n
+
+theorem dysonCoeff_succ (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (order : ℕ) (τ : ℝ) :
+    dysonCoeff energy V (order + 1) τ =
+      -operatorIntervalIntegralOn (Finsupp.reachableSupport V (order + 1))
+        (fun σ => interactionPicture energy V σ * dysonCoeff energy V order σ) 0 τ
+        (fun m n =>
+          (continuous_matrixCoeff_interactionPicture_mul_dysonCoeff energy V order m n).intervalIntegrable 0 τ) := rfl
 
 theorem support_interactionPicture_mul_dysonCoeff (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (order : ℕ) (σ : ℝ) (n : Config) :
@@ -72,53 +131,13 @@ theorem dysonCoeff_succ_basisState_apply (energy : Config → ℝ)
     (order : ℕ) (τ : ℝ) (m n : Config) :
     dysonCoeff energy V (order + 1) τ (basisState n) m =
       - ∫ σ in (0 : ℝ)..τ,
-          interactionPicture energy V σ
-            (dysonCoeff energy V order σ (basisState n)) m := by
-  rw [dysonCoeff, LinearMap.neg_apply, Finsupp.neg_apply]
+          matrixCoeff (interactionPicture energy V σ * dysonCoeff energy V order σ) m n := by
+  rw [dysonCoeff_succ, LinearMap.neg_apply, Finsupp.neg_apply]
   exact congrArg Neg.neg (matrixCoeff_operatorIntervalIntegralOn
     (F := fun σ => interactionPicture energy V σ * dysonCoeff energy V order σ)
     (S := Finsupp.reachableSupport V (order + 1)) (a := 0) (b := τ)
+    (fun i j => (continuous_matrixCoeff_interactionPicture_mul_dysonCoeff energy V order i j).intervalIntegrable 0 τ)
     (fun σ _ => support_interactionPicture_mul_dysonCoeff energy V order σ) m n)
-
-private theorem continuous_matrixCoeff_dysonCoeff_and_mul
-    (energy : Config → ℝ) (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (order : ℕ) :
-    (∀ m n, Continuous (fun τ : ℝ => matrixCoeff (dysonCoeff energy V order τ) m n)) ∧
-      (∀ m n, Continuous (fun τ : ℝ => matrixCoeff
-        (interactionPicture energy V τ * dysonCoeff energy V order τ) m n)) := by
-  induction order with
-  | zero =>
-      refine ⟨fun _ _ => continuous_const, fun m n => ?_⟩
-      simpa only [dysonCoeff_zero, ← Module.End.one_eq_id, mul_one] using
-        continuous_matrixCoeff_interactionPicture energy V m n
-  | succ order ih =>
-      have hc (m n : Config) :
-          Continuous (fun τ : ℝ => matrixCoeff (dysonCoeff energy V (order + 1) τ) m n) := by
-        simp only [matrixCoeff, dysonCoeff_succ_basisState_apply]
-        exact (intervalIntegral.continuous_primitive (ih.2 m n).intervalIntegrable 0).neg
-      refine ⟨hc, fun m n => ?_⟩
-      let S := Finsupp.reachableSupport V (order + 1) n
-      refine (continuous_finsetSum S (fun j _ =>
-        (continuous_matrixCoeff_interactionPicture energy V m j).mul (hc j n))).congr ?_
-      intro τ
-      exact (Finsupp.linearMap_apply_eq_finsetSum_of_support_subset
-        (interactionPicture energy V τ) (dysonCoeff energy V (order + 1) τ (basisState n)) S
-        (support_dysonCoeff_basisState_subset_reachableSupport energy V (order + 1) τ n) m).symm
-
-/-- Every matrix coefficient of a finite-order Dyson coefficient is continuous in imaginary time,
-without requiring a finite ambient configuration type. -/
-theorem continuous_matrixCoeff_dysonCoeff (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (order : ℕ) (m n : Config) :
-    Continuous (fun τ : ℝ => matrixCoeff (dysonCoeff energy V order τ) m n) :=
-  (continuous_matrixCoeff_dysonCoeff_and_mul energy V order).1 m n
-
-/-- Each matrix coefficient of the Dyson recursion integrand is continuous. The column only
-uses the finite reachable support at this order; the configuration type may be infinite. -/
-theorem continuous_matrixCoeff_interactionPicture_mul_dysonCoeff
-    (energy : Config → ℝ) (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (order : ℕ) (m n : Config) :
-    Continuous (fun τ : ℝ =>
-      matrixCoeff (interactionPicture energy V τ * dysonCoeff energy V order τ) m n) :=
-  (continuous_matrixCoeff_dysonCoeff_and_mul energy V order).2 m n
 
 /-! ## Finite sums with scalar interaction-picture evolution -/
 
@@ -144,11 +163,16 @@ private theorem continuous_dysonSequenceCoeff {n : ℕ}
 /-- Prepending a vertex gives the outer-time recursion for a fixed-sequence Dyson coefficient. -/
 private theorem dysonSequenceCoeff_cons {n : ℕ}
     (f : Label → ℝ → ℂ) (g : Label → ℂ)
-    (q0 : Label) (q : Fin n → Label) (t : ℝ) :
+    (hf : ∀ a, Continuous (f a)) (q0 : Label) (q : Fin n → Label) (t : ℝ) :
     dysonSequenceCoeff f g (Fin.cons q0 q) t =
       -∫ σ in (0 : ℝ)..t,
         (g q0 * f q0 σ) *
           dysonSequenceCoeff f g q σ := by
+  have _hboundary := (intervalIntegral.Continuous.measurableLocallyBounded
+    (continuous_sequenceTimeFactor f hf (Fin.cons q0 q))).intervalIntegrable_orderedSimplexIntegral_boundary t
+  have _hi := (((continuous_const (y := g q0)).mul (hf q0)).mul
+    (continuous_dysonSequenceCoeff f g hf q)).intervalIntegrable (μ := MeasureTheory.volume) 0 t
+  unfold dysonSequenceCoeff at _hi
   simp only [dysonSequenceCoeff, intervalIntegral.orderedSimplexIntegral_succ,
     Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
   rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_neg]
@@ -202,19 +226,25 @@ theorem dysonCoeff_eq_sum_sequences [Fintype Label]
       intro m k
       change dysonCoeff energy V (n + 1) t (basisState k) m = _
       rw [dysonCoeff_succ_basisState_apply]
+      have _hi := (continuous_matrixCoeff_interactionPicture_mul_dysonCoeff energy V n m k).intervalIntegrable
+        (μ := MeasureTheory.volume) 0 t
       change -∫ σ in (0 : ℝ)..t,
           matrixCoeffLinear m k (interactionPicture energy V σ * dysonCoeff energy V n σ) =
         matrixCoeffLinear m k _
       simp only [hcomp, map_sum, map_smul, smul_eq_mul, matrixCoeffLinear_apply]
-      rw [intervalIntegral.integral_finsetSum, ← Finset.sum_neg_distrib]
-      · refine Finset.sum_congr rfl fun q _ => ?_
-        have hcoeff := dysonSequenceCoeff_cons f g (q 0) (Fin.tail q) t
-        rw [Fin.cons_self_tail] at hcoeff
-        rw [intervalIntegral.integral_mul_const, hcoeff, neg_mul]
-      · intro q _
-        exact (((continuous_const.mul (hf (q 0))).mul
+      have hq (q : Fin (n + 1) → Label) : IntervalIntegrable (fun σ =>
+          g (q 0) * f (q 0) σ * dysonSequenceCoeff f g (Fin.tail q) σ *
+            matrixCoeff (List.ofFn fun i => A (q i)).prod m k) MeasureTheory.volume 0 t :=
+        (((continuous_const.mul (hf (q 0))).mul
           (continuous_dysonSequenceCoeff f g hf (Fin.tail q))).mul
           continuous_const).intervalIntegrable 0 t
+      have _hsum := IntervalIntegrable.sum Finset.univ (fun q _ => hq q)
+      rw [intervalIntegral.integral_finsetSum, ← Finset.sum_neg_distrib]
+      · refine Finset.sum_congr rfl fun q _ => ?_
+        have hcoeff := dysonSequenceCoeff_cons f g hf (q 0) (Fin.tail q) t
+        rw [Fin.cons_self_tail] at hcoeff
+        rw [intervalIntegral.integral_mul_const, hcoeff, neg_mul]
+      · exact fun q _ => hq q
 
 /-- Finite scalar-weighted sums of eigenoperators satisfy the sequence expansion. -/
 theorem dysonCoeff_sum_smul_eq_sum_sequences [Fintype Label]

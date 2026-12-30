@@ -70,46 +70,55 @@ private theorem continuumBornPauliGreenDenominator_ne_zero_of_product
   | retarded => exact left_ne_zero_of_mul hn
   | advanced => exact right_ne_zero_of_mul hn
 
+private theorem continuumBornPauliGreenDenominator_polar_eq
+    (side : SpectralSide)
+    (v m p θ probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] :
+    continuumBornPauliGreenDenominator side v m
+        (p * Real.cos θ) (p * Real.sin θ) probeEnergy disorderStrength hbar =
+      continuumBornPauliGreenDenominator side v m p 0 probeEnergy disorderStrength hbar := by
+  unfold continuumBornPauliGreenDenominator
+  rw [mul_pow, mul_pow, ← mul_add, add_comm (Real.cos θ ^ 2), Real.sin_sq_add_cos_sq]
+  simp
+
 /-- Proof-local bounded-operator realization of the Cartesian Born-dressed Pauli coefficients. -/
 private noncomputable def continuumBornPauliGreenOperator
     (side : SpectralSide)
-    (v m px py probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] :
+    (v m p θ probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
+    (hd : continuumBornRADenominatorProduct v m p probeEnergy disorderStrength hbar ≠ 0) :
     DiracHilbert →L[ℂ] DiracHilbert :=
+  let px := p * Real.cos θ
+  let py := p * Real.sin θ
+  have hden := ne_of_eq_of_ne
+    (continuumBornPauliGreenDenominator_polar_eq side v m p θ probeEnergy disorderStrength hbar)
+    (continuumBornPauliGreenDenominator_ne_zero_of_product side hd)
   (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
     (continuumBornPauliGreenScalarCoefficient
-        side v m px py probeEnergy disorderStrength hbar • (1 : Matrix2) +
+        side v m px py probeEnergy disorderStrength hbar hden • (1 : Matrix2) +
       continuumBornPauliGreenPauliCoefficient .x
-        side v m px py probeEnergy disorderStrength hbar • sigmaX +
+        side v m px py probeEnergy disorderStrength hbar hden • sigmaX +
       continuumBornPauliGreenPauliCoefficient .y
-        side v m px py probeEnergy disorderStrength hbar • sigmaY +
+        side v m px py probeEnergy disorderStrength hbar hden • sigmaY +
       continuumBornPauliGreenPauliCoefficient .z
-        side v m px py probeEnergy disorderStrength hbar • sigmaZ)
+        side v m px py probeEnergy disorderStrength hbar hden • sigmaZ)
 
 /-- At a regular radius the Cartesian propagator reduces to the shared polar Pauli form. -/
 private theorem continuumBornPauliGreenOperator_polar_eq
     (side : SpectralSide)
     (v m p θ probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (hd : continuumBornRADenominatorProduct v m p probeEnergy disorderStrength hbar ≠ 0) :
-    continuumBornPauliGreenOperator side v m
-        (p * Real.cos θ) (p * Real.sin θ) probeEnergy disorderStrength hbar =
+    continuumBornPauliGreenOperator side v m p θ probeEnergy disorderStrength hbar hd =
       polarPauliOperator
         (continuumBornPauliGreenScalarCoefficient
-          side v m p 0 probeEnergy disorderStrength hbar)
+          side v m p 0 probeEnergy disorderStrength hbar
+            (continuumBornPauliGreenDenominator_ne_zero_of_product side hd))
         (continuumBornPauliGreenPauliCoefficient .x
-          side v m p 0 probeEnergy disorderStrength hbar)
+          side v m p 0 probeEnergy disorderStrength hbar
+            (continuumBornPauliGreenDenominator_ne_zero_of_product side hd))
         (continuumBornPauliGreenPauliCoefficient .z
-          side v m p 0 probeEnergy disorderStrength hbar) θ := by
-  have hradial :
-      (p * Real.cos θ) ^ 2 + (p * Real.sin θ) ^ 2 = p ^ 2 + 0 ^ 2 := by
-    rw [mul_pow, mul_pow, ← mul_add, add_comm (Real.cos θ ^ 2), Real.sin_sq_add_cos_sq]
-    simp
-  have hden :
-      continuumBornPauliGreenDenominator side v m
-          (p * Real.cos θ) (p * Real.sin θ) probeEnergy disorderStrength hbar =
-        continuumBornPauliGreenDenominator
-          side v m p 0 probeEnergy disorderStrength hbar := by
-    unfold continuumBornPauliGreenDenominator
-    rw [hradial]
+          side v m p 0 probeEnergy disorderStrength hbar
+            (continuumBornPauliGreenDenominator_ne_zero_of_product side hd)) θ := by
+  have hden := continuumBornPauliGreenDenominator_polar_eq
+    side v m p θ probeEnergy disorderStrength hbar
   have _hradialNe := continuumBornPauliGreenDenominator_ne_zero_of_product side hd
   have _hpolarNe := ne_of_eq_of_ne hden _hradialNe
   simpa [continuumBornPauliGreenOperator,
@@ -117,7 +126,7 @@ private theorem continuumBornPauliGreenOperator_polar_eq
     continuumBornPauliGreenPauliCoefficient, InternalSpace.pauliAxisComponent, hden] using
     (toEuclideanCLM_eq_polarPauliOperator
       (continuumBornPauliGreenDenominator
-        side v m p 0 probeEnergy disorderStrength hbar)
+        side v m p 0 probeEnergy disorderStrength hbar)⁻¹
       (continuumBornEffectiveEnergy side v probeEnergy disorderStrength hbar)
       (continuumBornEffectiveMass side v m disorderStrength hbar)
       v p θ)
@@ -125,26 +134,29 @@ private theorem continuumBornPauliGreenOperator_polar_eq
 /-- Direction-indexed coefficient vector after the full polar-angle integral of the Born-dressed
 `Gᴿ σₓ Gᴬ` rung. The transverse sign is specific to this retarded/advanced ordering. -/
 def continuumBornRetardedAdvancedPauliXAngularCoefficient
-    (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] : Fin 2 → ℂ :=
+    (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
+    (hd : continuumBornRADenominatorProduct v m p probeEnergy disorderStrength hbar ≠ 0) : Fin 2 → ℂ :=
   integratedPauliSandwichCoefficients
     (continuumBornPauliGreenScalarCoefficient
-      .retarded v m p 0 probeEnergy disorderStrength hbar)
+      .retarded v m p 0 probeEnergy disorderStrength hbar
+        (continuumBornPauliGreenDenominator_ne_zero_of_product .retarded hd))
     (continuumBornPauliGreenScalarCoefficient
-      .advanced v m p 0 probeEnergy disorderStrength hbar)
+      .advanced v m p 0 probeEnergy disorderStrength hbar
+        (continuumBornPauliGreenDenominator_ne_zero_of_product .advanced hd))
     (continuumBornPauliGreenPauliCoefficient .z
-      .retarded v m p 0 probeEnergy disorderStrength hbar)
+      .retarded v m p 0 probeEnergy disorderStrength hbar
+        (continuumBornPauliGreenDenominator_ne_zero_of_product .retarded hd))
     (continuumBornPauliGreenPauliCoefficient .z
-      .advanced v m p 0 probeEnergy disorderStrength hbar)
+      .advanced v m p 0 probeEnergy disorderStrength hbar
+        (continuumBornPauliGreenDenominator_ne_zero_of_product .advanced hd))
 
 private theorem continuous_continuumBornPauliXSandwich
     (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (hd : continuumBornRADenominatorProduct v m p probeEnergy disorderStrength hbar ≠ 0) :
     Continuous (fun θ : ℝ =>
-      continuumBornPauliGreenOperator .retarded v m
-          (p * Real.cos θ) (p * Real.sin θ) probeEnergy disorderStrength hbar *
+      continuumBornPauliGreenOperator .retarded v m p θ probeEnergy disorderStrength hbar hd *
         (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX *
-        continuumBornPauliGreenOperator .advanced v m
-          (p * Real.cos θ) (p * Real.sin θ) probeEnergy disorderStrength hbar) := by
+        continuumBornPauliGreenOperator .advanced v m p θ probeEnergy disorderStrength hbar hd) := by
   simp_rw [fun side θ => continuumBornPauliGreenOperator_polar_eq
     side v m p θ probeEnergy disorderStrength hbar hd]
   exact ((continuous_polarPauliOperator _ _ _).fun_mul continuous_const).fun_mul
@@ -159,11 +171,9 @@ noncomputable def continuumBornAngularRetardedAdvancedPauliXIntegral
   have _hi := (continuous_continuumBornPauliXSandwich
     v m p probeEnergy disorderStrength hbar hd).intervalIntegrable (μ := volume) 0 (2 * Real.pi)
   ∫ θ in (0 : ℝ)..(2 * Real.pi),
-    continuumBornPauliGreenOperator .retarded v m
-        (p * Real.cos θ) (p * Real.sin θ) probeEnergy disorderStrength hbar *
+    continuumBornPauliGreenOperator .retarded v m p θ probeEnergy disorderStrength hbar hd *
       (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX *
-      continuumBornPauliGreenOperator .advanced v m
-        (p * Real.cos θ) (p * Real.sin θ) probeEnergy disorderStrength hbar
+      continuumBornPauliGreenOperator .advanced v m p θ probeEnergy disorderStrength hbar hd
 
 /-- The full Born-dressed Green-product `x`-current rung closes exactly in the in-plane Pauli span. -/
 theorem continuumBornAngularRetardedAdvancedPauliXIntegral_eq
@@ -173,7 +183,7 @@ theorem continuumBornAngularRetardedAdvancedPauliXIntegral_eq
         v m p probeEnergy disorderStrength hbar hd =
       inPlanePauliOperator
         (continuumBornRetardedAdvancedPauliXAngularCoefficient
-          v m p probeEnergy disorderStrength hbar) := by
+          v m p probeEnergy disorderStrength hbar hd) := by
   have hbare : (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX = inPlanePauliOperator (![1, 0] : Fin 2 → ℂ) := by
     rw [inPlanePauliOperator_eq_toEuclideanCLM]
     simp [Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -203,7 +213,7 @@ private theorem continuumBornRetardedAdvancedPauliXAngularCoefficient_eq_inverse
     (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (hd : continuumBornRADenominatorProduct v m p probeEnergy disorderStrength hbar ≠ 0) :
     continuumBornRetardedAdvancedPauliXAngularCoefficient
-        v m p probeEnergy disorderStrength hbar output =
+        v m p probeEnergy disorderStrength hbar hd output =
       (continuumBornRetardedAdvancedPauliXAngularNumerator output
           v m probeEnergy disorderStrength hbar : ℂ) *
         (continuumBornPauliGreenDenominator
@@ -223,16 +233,17 @@ private theorem continuumBornRetardedAdvancedPauliXAngularCoefficient_eq_inverse
 /-- Radial Green-product integrand in the selected output direction after angular reduction,
 including only the polar Jacobian `p dp`. -/
 def continuumBornRetardedAdvancedPauliXRadialIntegrand
-    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] : ℂ :=
+    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
+    (hd : continuumBornRADenominatorProduct v m p probeEnergy disorderStrength hbar ≠ 0) : ℂ :=
   (p : ℂ) * continuumBornRetardedAdvancedPauliXAngularCoefficient
-    v m p probeEnergy disorderStrength hbar output
+    v m p probeEnergy disorderStrength hbar hd output
 
 /-- Closed real-denominator form of the direction-indexed radial Green-product integrand. -/
 private theorem continuumBornRetardedAdvancedPauliXRadialIntegrand_eq_closed
     (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (hd : continuumBornRADenominatorProduct v m p probeEnergy disorderStrength hbar ≠ 0) :
     continuumBornRetardedAdvancedPauliXRadialIntegrand output
-        v m p probeEnergy disorderStrength hbar =
+        v m p probeEnergy disorderStrength hbar hd =
       ((p * continuumBornRetardedAdvancedPauliXAngularNumerator output
           v m probeEnergy disorderStrength hbar : ℝ) : ℂ) *
         (continuumBornRADenominatorProduct
@@ -260,7 +271,7 @@ private theorem continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrand_eq
     (hd : continuumBornRADenominatorProduct v m p probeEnergy disorderStrength hbar ≠ 0) :
     (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ) *
         continuumBornRetardedAdvancedPauliXRadialIntegrand output
-          v m p probeEnergy disorderStrength hbar =
+          v m p probeEnergy disorderStrength hbar hd =
       (continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrandReal output
         v m p probeEnergy disorderStrength hbar hd : ℂ) := by
   have _hcast := Complex.ofReal_ne_zero.mpr hd
@@ -277,13 +288,15 @@ theorem continuous_continuumBornRARadialQuotient
   have hc : Continuous (fun p : ℝ => continuumBornRADenominatorProduct v m p probeEnergy disorderStrength hbar) := by
     unfold continuumBornRADenominatorProduct continuumBornRADenominatorCenter
     fun_prop
-  exact continuous_id.div hc (continuumBornRADenominatorProduct_ne_zero hw)
+  exact Continuous.div (f := fun p : ℝ => p)
+    (g := fun p => continuumBornRADenominatorProduct v m p probeEnergy disorderStrength hbar)
+    continuous_id hc (continuumBornRADenominatorProduct_ne_zero hw)
 
 private theorem continuous_continuumBornPauliXRadialIntegrand
     (output : Fin 2) {v m probeEnergy disorderStrength hbar : ℝ} [NeZero v] [NeZero hbar]
     (hw : continuumBornRADenominatorWidth v m probeEnergy disorderStrength hbar ≠ 0) :
     Continuous (fun p : ℝ => continuumBornRetardedAdvancedPauliXRadialIntegrand
-      output v m p probeEnergy disorderStrength hbar) := by
+      output v m p probeEnergy disorderStrength hbar (continuumBornRADenominatorProduct_ne_zero hw p)) := by
   have hden := continuumBornRADenominatorProduct_ne_zero hw
   have _hcast (p : ℝ) := Complex.ofReal_ne_zero.mpr (hden p)
   apply ((Complex.continuous_ofReal.comp (continuous_continuumBornRARadialQuotient hw)).mul_const
@@ -317,7 +330,7 @@ noncomputable def finiteCutoffContinuumBornRetardedAdvancedPauliXRadialCoefficie
     output hw).intervalIntegrable (μ := volume) 0 pMax
   ∫ p in (0 : ℝ)..pMax,
     continuumBornRetardedAdvancedPauliXRadialIntegrand output
-      v m p probeEnergy disorderStrength hbar
+      v m p probeEnergy disorderStrength hbar (continuumBornRADenominatorProduct_ne_zero hw p)
 
 /-- Finite-cutoff real coefficient of the fully normalized Born RA current rung in the selected
 output direction. -/
@@ -335,7 +348,7 @@ noncomputable def finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoef
     (v p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (hd : continuumBornRADenominatorProduct v 0 p probeEnergy disorderStrength hbar ≠ 0) :
     continuumBornRetardedAdvancedPauliXRadialIntegrand 1
-      v 0 p probeEnergy disorderStrength hbar = 0 := by
+      v 0 p probeEnergy disorderStrength hbar hd = 0 := by
   have _hcast := Complex.ofReal_ne_zero.mpr hd
   rw [continuumBornRetardedAdvancedPauliXRadialIntegrand_eq_closed
     1 v 0 p probeEnergy disorderStrength hbar hd]

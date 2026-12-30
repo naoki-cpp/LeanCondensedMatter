@@ -167,6 +167,8 @@ theorem directionalDerivative_isSelfAdjoint {Lstar : Submodule ℤ K}
     IsSelfAdjoint (data.directionalDerivative k direction) := by
   have hstar : (fun q => star (data.projector q)) = data.projector :=
     funext fun q => (data.isStarProjection q).isSelfAdjoint
+  have hd := data.smooth.differentiable (by simp) k
+  have _hs : DifferentiableAt ℝ (fun q => star (data.projector q)) k := hstar.symm ▸ hd
   have h := fderiv_star (𝕜 := ℝ) (f := data.projector) (x := k)
   rw [hstar] at h
   exact DFunLike.congr_fun h.symm direction
@@ -175,6 +177,11 @@ theorem directionalDerivative_isSelfAdjoint {Lstar : Submodule ℤ K}
 theorem fderiv_projector_periodic {Lstar : Submodule ℤ K}
     (data : PeriodicBlochProjector (H := H) Lstar) (G : Lstar) (k : K) :
     fderiv ℝ data.projector (G +ᵥ k) = fderiv ℝ data.projector k := by
+  have _hd := data.smooth.differentiable (by simp) (G +ᵥ k)
+  have hk := data.smooth.differentiable (by simp) k
+  have _ht : DifferentiableAt ℝ (fun q => data.projector ((G : K) + q)) k := by
+    rw [show (fun q => data.projector ((G : K) + q)) = data.projector from funext (data.periodic G)]
+    exact hk
   change fderiv ℝ data.projector ((G : K) + k) = _
   rw [← fderiv_comp_add_left]
   exact congrArg (fun f : K → H →L[ℂ] H => fderiv ℝ f k) (funext (data.periodic G))
@@ -194,8 +201,11 @@ def orthogonalSum (hPQ : ∀ k, P.projector k * Q.projector k = 0) :
 private theorem mul_directionalDerivative_of_orthogonal
     (hPQ : ∀ k, P.projector k * Q.projector k = 0) (k u : K) :
     P.projector k * Q.directionalDerivative k u = -(P.directionalDerivative k u * Q.projector k) := by
-  have h := fderiv_fun_mul' (P.smooth.differentiable (by simp) k)
-    (Q.smooth.differentiable (by simp) k)
+  have hp := P.smooth.differentiable (by simp) k
+  have hq := Q.smooth.differentiable (by simp) k
+  have _hzero : DifferentiableAt ℝ (fun _ : K => (0 : H →L[ℂ] H)) k := differentiableAt_const _
+  have _hpq := hp.mul hq
+  have h := fderiv_fun_mul' hp hq
   rw [funext hPQ, fderiv_const_apply] at h
   exact eq_neg_of_add_eq_zero_left (DFunLike.congr_fun h.symm u)
 
@@ -278,8 +288,10 @@ theorem berryCurvature_orthogonalSum {Lstar : Submodule ℤ K}
       using congrArg star (hPQ x)
   have h (w : K) : (P.orthogonalSum Q hPQ).directionalDerivative k w =
       P.directionalDerivative k w + Q.directionalDerivative k w := by
-    exact DFunLike.congr_fun (fderiv_fun_add (P.smooth.differentiable (by simp) k)
-      (Q.smooth.differentiable (by simp) k)) w
+    have hp := P.smooth.differentiable (by simp) k
+    have hq := Q.smooth.differentiable (by simp) k
+    have _hs := hp.add hq
+    exact DFunLike.congr_fun (fderiv_fun_add hp hq) w
   have block (R S : PeriodicBlochProjector (H := H) Lstar)
       (hrs : ∀ x, R.projector x * S.projector x = 0)
       (hsr : ∀ x, S.projector x * R.projector x = 0) (x y : K) :=
@@ -419,9 +431,11 @@ where their separate curvatures are integrable. -/
 theorem chernIntegral_orthogonalSum (hPQ : ∀ k, P.projector k * Q.projector k = 0)
     {F : Set (ℝ × ℝ)} (hP : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1)) F)
     (hQ : IntegrableOn (fun k => Q.berryCurvature k (1, 0) (0, 1)) F) :
-    (P.orthogonalSum Q hPQ).chernIntegral F (by
+    have hi : IntegrableOn (fun k => (P.orthogonalSum Q hPQ).berryCurvature k (1, 0) (0, 1)) F := by
       simp only [berryCurvature_orthogonalSum]
-      exact hP.add hQ) = P.chernIntegral F hP + Q.chernIntegral F hQ := by
+      exact hP.add hQ
+    (P.orthogonalSum Q hPQ).chernIntegral F hi = P.chernIntegral F hP + Q.chernIntegral F hQ := by
+  intro hi
   simp only [chernIntegral, berryCurvature_orthogonalSum]
   rw [integral_add hP hQ]
   ring
@@ -523,6 +537,8 @@ theorem interbandHallWeightInBasis_eq_neg_berryCurvature (k u v : K)
   have hdP := Q.smooth.differentiable (by simp) k
   have hdT := S.blochHamiltonian.smooth.differentiable (by simp) k
   have hdComm (w : K) : V w * P + T * D w = D w * T + P * V w := by
+    have _htp := hdT.mul hdP
+    have _hpt := hdP.mul hdT
     have h₁ := fderiv_fun_mul' hdT hdP
     have h₂ := fderiv_fun_mul' hdP hdT
     rw [funext S.occupied_commutes, h₂] at h₁

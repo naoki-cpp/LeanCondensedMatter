@@ -33,6 +33,10 @@ private theorem shell_moment_jump (v ℏ P p : ℝ) [NeZero ℏ] (hv : v ≠ 0) 
   have _hb := sub_pos.mpr hshell.2
   have _hint := intervalIntegrable_radialShellDifference v a P F hreg.1 hreg.2
   let g (x : ℝ) := (x : ℂ) * dslope F a (v ^ 2 * x ^ 2)
+  have _hg : Integrable g (volume.restrict (Set.Ioc 0 P)) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hP).mp _hint
+  have _hconj : Integrable (fun x => conj (g x)) (volume.restrict (Set.Ioc 0 P)) :=
+    (@RCLike.conjLIE ℂ _).integrable_comp_iff.mpr _hg
   have hi : conj (∫ x in (0 : ℝ)..P, g x) = ∫ x in (0 : ℝ)..P, g x := by
     rw [intervalIntegral.integral_of_le hP, ← integral_conj]
     apply integral_congr_ae
@@ -134,6 +138,12 @@ theorem finiteCutoffRetardedRadialShellMoment_minor
   have hi₁ : IntervalIntegrable (g D) volume 0 P :=
     intervalIntegrable_radialShellDifference v a P D hreg₁.1 hreg₁.2
   let f := besselMinor s
+  obtain ⟨hminor, hprojection⟩ := integral_bessel_minor (P / p) s (div_nonneg hP0 hp.le) hr
+  have _hscaled : IntervalIntegrable (fun x => f (x / p)) volume 0 P := by
+    simpa only [div_inv_eq_mul, zero_mul, div_mul_cancel₀ _ hp.ne', ← div_eq_mul_inv] using
+      hminor.comp_mul_right (c := p⁻¹)
+  have _ha : 0 < a := hshell.1
+  have _hb : 0 < v ^ 2 * P ^ 2 - a := sub_pos.mpr hshell.2
   have he : -(k * J₁ s * (∫ x in (0 : ℝ)..P, g F x) + J₀ s * (∫ x in (0 : ℝ)..P, g D x)) =
       τ * (ℏ : ℂ)⁻¹ / (v : ℂ) ^ 2 * ((p : ℂ) * (∫ x in (0 : ℝ)..P/p, f x)) := by
     have hscale := intervalIntegral.integral_comp_div (a := 0) (b := P) f hp.ne'
@@ -171,7 +181,7 @@ theorem finiteCutoffRetardedRadialShellMoment_minor
     let z := -(2 * (v : ℂ) ^ 2)⁻¹ * Complex.mk (Real.log (v ^ 2 * P ^ 2 - a) - Real.log a) Real.pi
     have hM₀ : M₀ = μ * (τ * J₀ s * z - ∫ x in (0 : ℝ)..P, g F x) := by rw [← hFa]; rfl
     have hM₁ : M₁ = μ * (-k * τ * J₁ s * z - ∫ x in (0 : ℝ)..P, g D x) := by rw [← hDa]; rfl
-    rw [hM₀, hM₁, ← integral_bessel_minor (P / p) s (div_nonneg hP0 hp.le) hr]
+    rw [hM₀, hM₁, ← hprojection]
     change _ = τ * μ / (v : ℂ) ^ 2 * ((s : ℂ) * (∫ x in (0 : ℝ)..P/p, f x))
     have hs : (s : ℂ) = (p : ℂ) * r * (ℏ : ℂ)⁻¹ := by unfold s; rw [Complex.ofReal_div,
       Complex.ofReal_mul, div_eq_mul_inv]

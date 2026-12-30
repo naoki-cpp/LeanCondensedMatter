@@ -12,8 +12,8 @@ set_option linter.style.header false
 
 The signed Green kernels and their integrals require `γ ≠ 0`. At nonzero broadening
 `η`, the physical channel formulas agree with those integrals at `γ = side.regulator η`.
-The channel formulas use the common denominator integral. Evaluating them at `η = 0`
-does not compute a boundary value.
+The physical-side channel formulas extend by zero at `η = 0` for use in one-sided limits.
+The boundary values are defined separately.
 
 The radial integral keeps the `p dp` Jacobian explicit, and the continuum prefactor keeps the
 physical-momentum measure `d²p/(2πℏ)²`. The two surviving isotropic Pauli channels are represented
@@ -127,26 +127,69 @@ noncomputable def finiteCutoffContinuumBornGreenIntegralOfRegulator
   ∫ p in (0 : ℝ)..pMax,
     continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator hregulator p
 
-/-- Common radial denominator integrand at an arbitrary signed regulator, including the polar
-Jacobian `p`. -/
+/-- The radial denominator is the Cartesian Pauli determinant on the momentum axis. -/
+theorem massiveDiracRadialDenominator_eq_pauliGreenDenominatorOfRegulator
+    (v m probeEnergy regulator p : ℝ) :
+    massiveDiracRadialDenominator v p (spectralParameterOfRegulator probeEnergy regulator) (m : ℂ) =
+      pauliGreenDenominatorOfRegulator v m p 0 probeEnergy regulator := by
+  simp [massiveDiracRadialDenominator, pauliGreenDenominatorOfRegulator, energySq]
+  ring
+
+/-- Radial denominator integrand at a nonzero signed regulator, including the polar Jacobian. -/
 noncomputable def continuumBornRadialDenominatorIntegrandOfRegulator
-    (v m probeEnergy regulator p : ℝ) : ℂ :=
-  massiveDiracRadialDenominatorKernel v p
-    (spectralParameterOfRegulator probeEnergy regulator) (m : ℂ)
+    (v m probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) (p : ℝ) : ℂ :=
+  have _hn := ne_of_eq_of_ne
+    (massiveDiracRadialDenominator_eq_pauliGreenDenominatorOfRegulator v m probeEnergy regulator p)
+    (pauliGreenDenominatorOfRegulator_ne_zero v m p 0 probeEnergy regulator hregulator)
+  (p : ℂ) * (massiveDiracRadialDenominator v p
+    (spectralParameterOfRegulator probeEnergy regulator) (m : ℂ))⁻¹
 
-/-- Finite-cutoff interval integral of the common radial denominator integrand at an arbitrary
-signed regulator. -/
+private theorem continuumBornRadialDenominatorIntegrandOfRegulator_eq
+    (v m probeEnergy regulator p : ℝ) (hregulator : regulator ≠ 0) :
+    have _hn := pauliGreenDenominatorOfRegulator_ne_zero v m p 0 probeEnergy regulator hregulator
+    continuumBornRadialDenominatorIntegrandOfRegulator v m probeEnergy regulator hregulator p =
+      (p : ℂ) * (pauliGreenDenominatorOfRegulator v m p 0 probeEnergy regulator)⁻¹ := by
+  intro hn
+  have _hd := ne_of_eq_of_ne
+    (massiveDiracRadialDenominator_eq_pauliGreenDenominatorOfRegulator v m probeEnergy regulator p) hn
+  simp only [continuumBornRadialDenominatorIntegrandOfRegulator,
+    massiveDiracRadialDenominator_eq_pauliGreenDenominatorOfRegulator]
+
+/-- For a nonzero regulator the denominator integrand is a continuous radial resolvent. -/
+theorem continuous_continuumBornRadialDenominatorIntegrandOfRegulator
+    (v m probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) :
+    Continuous (continuumBornRadialDenominatorIntegrandOfRegulator
+      v m probeEnergy regulator hregulator) := by
+  have _hn (p : ℝ) := pauliGreenDenominatorOfRegulator_ne_zero v m p 0 probeEnergy regulator hregulator
+  exact (Complex.continuous_ofReal.mul
+    (continuous_inv_pauliGreenDenominatorOfRegulator_radial v m probeEnergy regulator hregulator)).congr
+      (fun p => (continuumBornRadialDenominatorIntegrandOfRegulator_eq v m probeEnergy regulator p hregulator).symm)
+
+/-- Finite-cutoff common radial denominator integral at a nonzero signed regulator. -/
 noncomputable def finiteCutoffContinuumBornDenominatorIntegralOfRegulator
-    (v m probeEnergy regulator pMax : ℝ) : ℂ :=
+    (v m probeEnergy regulator pMax : ℝ) (hregulator : regulator ≠ 0) : ℂ :=
+  have _hi := (continuous_continuumBornRadialDenominatorIntegrandOfRegulator
+    v m probeEnergy regulator hregulator).intervalIntegrable (μ := volume) 0 pMax
   ∫ p in (0 : ℝ)..pMax,
-    continuumBornRadialDenominatorIntegrandOfRegulator
-      v m probeEnergy regulator p
+    continuumBornRadialDenominatorIntegrandOfRegulator v m probeEnergy regulator hregulator p
 
-/-- Physical-side common denominator integral. -/
+/-- The physical-side denominator integral is extended by zero at zero broadening.
+Its one-sided limit only uses the nonzero branch. -/
 noncomputable def finiteCutoffContinuumBornDenominatorIntegral
     (side : SpectralSide) (v m probeEnergy broadening pMax : ℝ) : ℂ :=
-  finiteCutoffContinuumBornDenominatorIntegralOfRegulator
-    v m probeEnergy (side.regulator broadening) pMax
+  if h : broadening ≠ 0 then
+    finiteCutoffContinuumBornDenominatorIntegralOfRegulator
+      v m probeEnergy (side.regulator broadening) pMax (side.regulator_ne_zero h)
+  else 0
+
+/-- For nonzero broadening the side selects the sign of the regulator. -/
+theorem finiteCutoffContinuumBornDenominatorIntegral_eq_ofRegulator
+    (side : SpectralSide) (v m probeEnergy broadening pMax : ℝ)
+    (hbroadening : broadening ≠ 0) :
+    finiteCutoffContinuumBornDenominatorIntegral side v m probeEnergy broadening pMax =
+      finiteCutoffContinuumBornDenominatorIntegralOfRegulator
+        v m probeEnergy (side.regulator broadening) pMax (side.regulator_ne_zero hbroadening) := by
+  rw [finiteCutoffContinuumBornDenominatorIntegral, dite_eq_left hbroadening]
 
 /-- Channel numerator times the common radial denominator integral. At nonzero broadening
 `finiteCutoffContinuumBornIntegral_eq_ofRegulator` identifies this product with the convergent
@@ -156,30 +199,6 @@ noncomputable def finiteCutoffContinuumBornIntegral
     (v m probeEnergy broadening pMax : ℝ) : ℂ :=
   bornSelfEnergyChannelWeight channel side m probeEnergy broadening *
     finiteCutoffContinuumBornDenominatorIntegral side v m probeEnergy broadening pMax
-
-private theorem continuumBornRadialDenominatorIntegrandOfRegulator_eq
-    (v m probeEnergy regulator p : ℝ) (hregulator : regulator ≠ 0) :
-    have _hn := pauliGreenDenominatorOfRegulator_ne_zero v m p 0 probeEnergy regulator hregulator
-    continuumBornRadialDenominatorIntegrandOfRegulator v m probeEnergy regulator p =
-      (p : ℂ) * (pauliGreenDenominatorOfRegulator v m p 0 probeEnergy regulator)⁻¹ := by
-  intro hn
-  have he : massiveDiracRadialDenominator v p
-      (spectralParameterOfRegulator probeEnergy regulator) (m : ℂ) =
-      pauliGreenDenominatorOfRegulator v m p 0 probeEnergy regulator := by
-    simp [massiveDiracRadialDenominator, pauliGreenDenominatorOfRegulator, energySq]
-    ring
-  have _hd := ne_of_eq_of_ne he hn
-  unfold continuumBornRadialDenominatorIntegrandOfRegulator massiveDiracRadialDenominatorKernel
-  rw [he]
-
-/-- For a nonzero regulator the denominator integrand is a continuous radial resolvent. -/
-theorem continuous_continuumBornRadialDenominatorIntegrandOfRegulator
-    (v m probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) :
-    Continuous (continuumBornRadialDenominatorIntegrandOfRegulator v m probeEnergy regulator) := by
-  have _hn (p : ℝ) := pauliGreenDenominatorOfRegulator_ne_zero v m p 0 probeEnergy regulator hregulator
-  exact (Complex.continuous_ofReal.mul
-    (continuous_inv_pauliGreenDenominatorOfRegulator_radial v m probeEnergy regulator hregulator)).congr
-      (fun p => (continuumBornRadialDenominatorIntegrandOfRegulator_eq v m probeEnergy regulator p hregulator).symm)
 
 /-- At nonzero broadening the channel factorization agrees with the ordinary convergent integral. -/
 theorem finiteCutoffContinuumBornIntegral_eq_ofRegulator
@@ -195,8 +214,10 @@ theorem finiteCutoffContinuumBornIntegral_eq_ofRegulator
   have _hc := (continuous_continuumBornRadialIntegrandOfRegulator channel v m probeEnergy _ hreg
     ).intervalIntegrable (μ := volume) 0 pMax
   unfold finiteCutoffContinuumBornIntegral finiteCutoffContinuumBornIntegralOfRegulator
-    finiteCutoffContinuumBornDenominatorIntegral
-    finiteCutoffContinuumBornDenominatorIntegralOfRegulator bornSelfEnergyChannelWeight
+    bornSelfEnergyChannelWeight
+  rw [finiteCutoffContinuumBornDenominatorIntegral_eq_ofRegulator _ _ _ _ _ _ hbroadening]
+  unfold finiteCutoffContinuumBornDenominatorIntegralOfRegulator
+  dsimp only
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro p _

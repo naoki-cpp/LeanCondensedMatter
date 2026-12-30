@@ -31,6 +31,12 @@ theorem fourier_ae_eq_L2 (f : E → ℂ) (h1 : Integrable f) (h2 : MemLp f 2) :
   intro g hg hgc
   let t := (hgc.comp_left (show Complex.ofRealCLM 0 = 0 by simp)).toSchwartzMap
     (show ContDiff ℝ ∞ (Complex.ofRealCLM ∘ g) by fun_prop)
+  have _htu : Integrable (fun x => 𝓕 t x • u x) := (𝓕 t).memLp 2 |>.integrable_mul (Lp.memLp u)
+  have _htv : Integrable (fun x => t x • v x) := (t.memLp 2).integrable_mul (Lp.memLp v)
+  have _hft : Integrable (fun x => f x * 𝓕 t x) := h2.integrable_mul ((𝓕 t).memLp 2)
+  have _htf : Integrable (fun x => 𝓕 f x * t x) :=
+    (hc.mul t.continuous).integrable_of_hasCompactSupport
+      (HasCompactSupport.mul_left (by exact hgc.comp_left (show Complex.ofRealCLM 0 = 0 by simp)))
   have test := congrArg (fun D : 𝓢'(E, ℂ) => D t) (Lp.fourier_toTemperedDistribution_eq u)
   simp only [TemperedDistribution.fourier_apply, Lp.toTemperedDistribution_apply] at test
   change (∫ x, (𝓕 t x) • u x) = ∫ x, t x • v x at test
@@ -51,6 +57,8 @@ theorem fourier_ae_eq_L2 (f : E → ℂ) (h1 : Integrable f) (h2 : MemLp f 2) :
 
 private theorem integral_norm_sq (u : Lp ℂ 2 (volume : Measure E)) :
     (∫ x, ‖u x‖^2) = ‖u‖^2 := by
+  have _hu := (Lp.memLp u).norm.integrable_sq
+  have _hi := L2.integrable_inner (𝕜 := ℂ) u u
   have h := L2.inner_def (𝕜 := ℂ) u u
   simp only [inner_self_eq_norm_sq_to_K] at h
   exact_mod_cast h.symm
@@ -59,6 +67,11 @@ private theorem integral_norm_sq (u : Lp ℂ 2 (volume : Measure E)) :
 theorem integral_norm_fourier_sq (f : E → ℂ) (h1 : Integrable f) (h2 : MemLp f 2) :
     (∫ x, ‖𝓕 f x‖^2) = ∫ x, ‖f x‖^2 := by
   have ha := fourier_ae_eq_L2 f h1 h2
+  have _hf := h2.norm.integrable_sq
+  have _hu := (Lp.memLp (h2.toLp f)).norm.integrable_sq
+  have hF := Lp.memLp (𝓕 (h2.toLp f) : Lp ℂ 2 (volume : Measure E))
+  have _hF := hF.norm.integrable_sq
+  have _hFourier := ((memLp_congr_ae ha).mpr hF).norm.integrable_sq
   calc
     _ = ∫ x, ‖(𝓕 (h2.toLp f) : Lp ℂ 2 (volume : Measure E)) x‖^2 := by
       apply integral_congr_ae

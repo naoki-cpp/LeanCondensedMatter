@@ -71,8 +71,8 @@ theorem exists_energy_bound_of_firstOrderSystem
       nlinarith [sq_nonneg (x r - y r)]
     have hmul : 0 ≤ (r - 1) * E r :=
       mul_nonneg (by linarith) (hE_nonneg r)
-    have hterm : 0 ≤ x r ^ 2 / (2 * r) :=
-      div_nonneg (sq_nonneg _) (by linarith)
+    have hden : 0 < 2 * r := by linarith
+    have hterm : 0 ≤ x r ^ 2 / (2 * r) := div_nonneg (sq_nonneg _) hden.le
     have hlower : r * E r ≤ 2 * H r := by
       simp only [H, hρeq r hr]
       nlinarith [hxy, hmul, hterm]

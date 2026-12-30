@@ -146,7 +146,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
           v m p probeEnergy disorderStrength hbar pMax hvelocity hhbar
           hdisorder hmetal hcutoff hrenorm)
   have hy := finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary_yx_eq_disorder_mul
-    v m probeEnergy disorderStrength hbar pMax hvelocity
+    v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
   rw [hy] at hcross
   have hcross' :
       ry disorderStrength * x disorderStrength =

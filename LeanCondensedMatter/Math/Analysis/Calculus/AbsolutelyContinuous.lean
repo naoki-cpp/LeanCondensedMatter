@@ -17,7 +17,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The indefinite Bochner integral of an interval-integrable function is absolutely
 continuous. A pointwise bound on the integrand is not required. -/
-theorem IntervalIntegrable.absolutelyContinuousOnInterval_primitive {f : ℝ → E}
+theorem IntervalIntegrable.absolutelyContinuousOnInterval_primitive [CompleteSpace E] {f : ℝ → E}
     {a b c : ℝ} (hf : IntervalIntegrable f volume a b) (hc : c ∈ Set.uIcc a b) :
     AbsolutelyContinuousOnInterval (fun x => ∫ t in c..x, f t) a b := by
   have hnorm := hf.norm.absolutelyContinuousOnInterval_intervalIntegral hc
@@ -40,6 +40,9 @@ theorem AbsolutelyContinuousOnInterval.integral_eq_sub_of_ae_hasDerivAt [Complet
     (∫ x in a..b, F' x) = F b - F a := by
   refine (SeparatingDual.eq_iff_forall_dual_eq (R := ℝ)).2 fun g => ?_
   have hac := g.lipschitzWith.comp_absolutelyContinuousOnInterval hF
+  have _hproj : IntervalIntegrable (fun x => g (F' x)) volume a b :=
+    ⟨g.integrable_comp hF'.1, g.integrable_comp hF'.2⟩
+  have _hderiv := hac.intervalIntegrable_deriv
   rw [← g.intervalIntegral_comp_comm hF', g.map_sub]
   refine Eq.trans (intervalIntegral.integral_congr_ae (g := deriv (g ∘ F)) ?_) hac.integral_deriv_eq_sub
   filter_upwards [hderiv] with x hx hmem

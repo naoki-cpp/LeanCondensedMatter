@@ -100,6 +100,7 @@ theorem finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix
               side v m probeEnergy broadening disorderStrength hbar pMax • sigmaZ) := by
     unfold finiteCutoffContinuumBornDysonShiftMatrix
     module
+  have hnormal := ne_of_eq_of_ne hdenEq hden
   rw [hgreen, ← hdenEq, hshift]
   simpa [smul_add, smul_smul, add_assoc] using
     (InternalSpace.pauliShiftMatrix_mul_closedInverse
@@ -108,7 +109,7 @@ theorem finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix
       (((v * px : ℝ) : ℂ)) (((v * py : ℝ) : ℂ))
       (finiteCutoffContinuumBornEffectiveMass
         side v m probeEnergy broadening disorderStrength hbar pMax)
-      (by rw [hdenEq]; exact hden))
+      hnormal)
 
 /-- Operator-level Dyson shift corresponding exactly to the existing finite-cutoff Born self-energy. -/
 noncomputable def finiteCutoffContinuumBornDysonShiftOperator

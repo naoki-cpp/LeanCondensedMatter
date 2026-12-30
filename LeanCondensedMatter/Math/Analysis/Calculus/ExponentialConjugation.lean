@@ -103,8 +103,9 @@ theorem exp_conjugate_eq_initial_add_integral_of_forced_commutator
   have he (s : ℝ) (x : A) : exp ((-s) • D) x =
       exp (s • (-a)) * x * exp (s • a) := by
     simpa only [D, neg_smul, smul_neg, neg_neg] using exp_commutator_apply ℝ a x (-s)
-  have h := exp_neg_apply_eq_initial_add_integral_of_hasDerivAt D X F t₀ t
-    (fun s => hX s) (by simpa only [he] using hF)
+  have hD : IntervalIntegrable (fun s : ℝ => exp ((-s) • D) (F s)) MeasureTheory.volume t₀ t :=
+    by simpa only [he] using hF
+  have h := exp_neg_apply_eq_initial_add_integral_of_hasDerivAt D X F t₀ t (fun s => hX s) hD
   simpa only [he] using h
 
 /-- Intertwining commutators with fixed generators implies intertwining their exponential

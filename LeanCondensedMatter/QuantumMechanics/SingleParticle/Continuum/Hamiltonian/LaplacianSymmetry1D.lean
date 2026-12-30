@@ -40,10 +40,15 @@ private theorem ae_eq_mul_of_l2ToTemperedDistribution_eq_smulLeft
       (isOpen_univ.isLocallyClosed)
   apply ae_eq_of_integral_contDiff_smul_eq huLoc hgvLoc
   intro test htest hsupp
+  have _htu := huLoc.integrable_smul_left_of_hasCompactSupport htest.continuous hsupp
+  have _htv := hgvLoc.integrable_smul_left_of_hasCompactSupport htest.continuous hsupp
   let testC : ℝ → ℂ := Complex.ofRealCLM ∘ test
   have htestC_support : HasCompactSupport testC := hsupp.comp_left rfl
   let testS : SchwartzMap ℝ ℂ :=
     htestC_support.toSchwartzMap (Complex.ofRealCLM.contDiff.comp htest)
+  have _hu : Integrable (fun x => testS x • u x) := (testS.memLp 2).integrable_mul (Lp.memLp u)
+  have _hv : Integrable (fun x => (SchwartzMap.smulLeftCLM ℂ g testS) x • v x) :=
+    ((SchwartzMap.smulLeftCLM ℂ g testS).memLp 2).integrable_mul (Lp.memLp v)
   calc
     ∫ x, test x • u x = l2ToTemperedDistribution1D u testS := by
       simp [l2ToTemperedDistribution1D, testS, testC]

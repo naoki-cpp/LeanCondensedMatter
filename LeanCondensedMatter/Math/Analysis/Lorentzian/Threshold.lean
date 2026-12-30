@@ -84,6 +84,11 @@ theorem tendsto_strictThreshold_spectralKernel_finite_window
           volume a b :=
       ((continuous_spectralKernel_fixed_broadening _ hbroadening).comp
         (continuous_id.sub continuous_const)).intervalIntegrable _ _
+    have _hstep : IntervalIntegrable
+        (fun energy => if energy < c then spectralKernel (energy - center) broadening else 0)
+        volume (center - radius) (center + radius) := by
+      simpa only [ite_mul, one_mul, zero_mul] using intervalIntegrable_strictThreshold_spectralKernel
+        (center - radius) (center + radius) center c broadening
     calc
       _ = ∫ energy in center - radius..center + radius,
           (if energy < c then (1 : ℝ) else 0) *

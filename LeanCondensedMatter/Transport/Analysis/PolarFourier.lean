@@ -66,6 +66,16 @@ theorem finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics
     integral_polarFourierRadialPhase_fourierSum]
 
 
+/-- Multiplication by the radial Jacobian and the Fourier phase preserves continuity. -/
+theorem continuous_polarFourierIntegrand (hbar : ℝ) [NeZero hbar]
+    (r : Fin 2 → ℝ) (f : ℝ → ℝ → ℂ) (hf : Continuous (Function.uncurry f)) :
+    Continuous (Function.uncurry fun (p θ : ℝ) => (p : ℂ) * Complex.exp (Complex.I *
+      ((dotProduct (polarPoint2D p θ) r / hbar : ℝ) : ℂ)) * f p θ) := by
+  refine Continuous.mul ?_ hf
+  simp only [dotProduct, Fin.sum_univ_two, polarPoint2D,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  fun_prop
+
 /-- Subtraction commutes with the finite polar Fourier integral for continuous symbols.
 Both the angular integrals and the integrated radial functions are integrable on the
 finite intervals; no linearity of an undefined Bochner integral is used. -/
@@ -77,12 +87,9 @@ theorem finiteCutoffMomentumPolarInverseFourier_sub
         finiteCutoffMomentumPolarInverseFourier hbar P g r := by
   let a (p θ : ℝ) := (p : ℂ) * Complex.exp (Complex.I *
     ((dotProduct (polarPoint2D p θ) r / hbar : ℝ) : ℂ))
-  have ha : Continuous (Function.uncurry a) := by
-    simp only [a, dotProduct, Fin.sum_univ_two, polarPoint2D,
-      Matrix.cons_val_zero, Matrix.cons_val_one]
-    fun_prop
   have hc (k : ℝ → ℝ → ℂ) (hk : Continuous (Function.uncurry k)) :
-      Continuous (Function.uncurry fun p θ => a p θ * k p θ) := ha.mul hk
+      Continuous (Function.uncurry fun p θ => a p θ * k p θ) :=
+    continuous_polarFourierIntegrand hbar r k hk
   have houter (k : ℝ → ℝ → ℂ) (hk : Continuous (Function.uncurry k)) :
       IntervalIntegrable (fun p => ∫ θ in (0 : ℝ)..2 * Real.pi, a p θ * k p θ)
         volume 0 P :=
@@ -103,12 +110,18 @@ theorem finiteCutoffMomentumPolarInverseFourier_sub
 every displacement. The prefactor includes the full angular measure. -/
 theorem norm_finiteCutoffMomentumPolarInverseFourier_le_radialIntegral
     (hbar P : ℝ) [NeZero hbar] (f : ℝ → ℝ → ℂ) (b : ℝ → ℝ) (r : Fin 2 → ℝ)
-    (hP : 0 ≤ P) (hb : IntervalIntegrable (fun p => p * b p) volume 0 P)
+    (hP : 0 ≤ P) (hc : Continuous (Function.uncurry f))
+    (hb : IntervalIntegrable (fun p => p * b p) volume 0 P)
     (hf : ∀ p ∈ Set.Icc 0 P, ∀ θ : ℝ, ‖f p θ‖ ≤ b p) :
     ‖finiteCutoffMomentumPolarInverseFourier hbar P f r‖ ≤
       fullAngleMomentumMeasurePrefactor hbar * ∫ p in (0 : ℝ)..P, p * b p := by
   let g (p θ : ℝ) := ((p : ℂ) * Complex.exp
     (Complex.I * ((dotProduct (polarPoint2D p θ) r / hbar : ℝ) : ℂ))) * f p θ
+  have hg : Continuous (Function.uncurry g) := continuous_polarFourierIntegrand hbar r f hc
+  have _hθ (p : ℝ) : IntervalIntegrable (g p) volume 0 (2 * Real.pi) :=
+    (hg.comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _
+  have _hr := (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+    (μ := volume) hg 0 (2 * Real.pi)).intervalIntegrable (μ := volume) 0 P
   have hμ : 0 ≤ momentumMeasurePrefactor hbar := by unfold momentumMeasurePrefactor; positivity
   have ha (p : ℝ) (hp : p ∈ Set.Ioc 0 P) :
       ‖∫ θ in (0 : ℝ)..2 * Real.pi, g p θ‖ ≤ (2 * Real.pi) * (p * b p) := by

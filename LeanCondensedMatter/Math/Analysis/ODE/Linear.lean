@@ -108,6 +108,10 @@ theorem hasDerivAt_apply_add_iff_exp_add_integral {E : Type*}
     rfl
   have hcont : Continuous (fun s : ℝ => exp ((-s) • A) (F s)) :=
     (exp_continuous.comp (continuous_neg.smul continuous_const)).clm_apply hF
+  have _hkernel (t : ℝ) : IntervalIntegrable (fun s => exp ((t - s) • A) (F s))
+      MeasureTheory.volume t₀ t :=
+    ((exp_continuous.comp ((continuous_const.sub continuous_id).smul continuous_const)).clm_apply
+      hF).intervalIntegrable t₀ t
   let J (t : ℝ) := ∫ s in t₀..t, exp ((-s) • A) (F s)
   let Y (t : ℝ) := exp (t • A) (exp ((-t₀) • A) x₀ + J t)
   have hformula (t : ℝ) : Y t = exp ((t - t₀) • A) x₀ +

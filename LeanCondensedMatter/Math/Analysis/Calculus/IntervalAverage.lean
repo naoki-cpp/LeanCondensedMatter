@@ -20,6 +20,7 @@ theorem intervalAverage_mono {a b : ℝ} {f g : ℝ → ℝ}
     (hab : a ≠ b) (hf : IntervalIntegrable f volume a b) (hg : IntervalIntegrable g volume a b)
     (h : ∀ x ∈ Set.uIoc a b, f x ≤ g x) :
     (⨍ x in a..b, f x) ≤ (⨍ x in a..b, g x) := by
+  have _hfinite : volume (Set.uIoc a b) ≠ ⊤ := by rw [Real.volume_uIoc]; exact ENNReal.ofReal_ne_top
   have _hm : volume.real (Set.uIoc a b) ≠ 0 := by
     simp [Measure.real, Real.volume_uIoc, sub_ne_zero.mpr hab.symm]
   have _hi := hf.def'

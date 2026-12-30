@@ -44,7 +44,9 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadening
 /-- The zero-broadening transverse yx angular numerator is exactly linear in the disorder
 strength. This is a fixed-disorder boundary identity, not a weak-disorder limit. -/
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary_yx_eq_disorder_mul
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] (hvelocity : v ≠ 0) :
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
+    (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
         1 0 v m probeEnergy disorderStrength hbar pMax =
       (disorderStrength : ℂ) *
@@ -58,7 +60,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroade
   have hj : jR - jA = -Complex.I * (((Real.pi / v ^ 2 : ℝ) : ℂ)) := by
     simpa [jR, jA] using
       finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_retarded_sub_advanced
-        v m probeEnergy pMax hvelocity
+        v m probeEnergy pMax hvelocity hmetal hcutoff
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
   simp only [Matrix.planarRotationBlock_apply_one_zero, InternalSpace.pauliSandwichInPlaneCoefficients]
   unfold finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
@@ -121,16 +123,20 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator_b
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
       Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients] using hX
 
-/-- Fixed-`p` zero-broadening boundary of normalized output/input current-rung entry `(i,j)`. -/
+/-- Fixed-`p` zero-broadening boundary of normalized output/input current-rung entry `(i,j)`.
+Extend by zero at poles. Only regular radii enter the boundary limit. -/
 def finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary
     (i j : Fin 2)
     (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
-  (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ) * (p : ℂ) *
-    ((((2 * Real.pi : ℝ) : ℂ)) *
-      (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
-        v m p probeEnergy disorderStrength hbar pMax)⁻¹ *
-      finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
-        i j v m probeEnergy disorderStrength hbar pMax)
+  if finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+      v m p probeEnergy disorderStrength hbar pMax ≠ 0 then
+    (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ) * (p : ℂ) *
+      ((((2 * Real.pi : ℝ) : ℂ)) *
+        (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+          v m p probeEnergy disorderStrength hbar pMax)⁻¹ *
+        finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
+          i j v m probeEnergy disorderStrength hbar pMax)
+  else 0
 
 /-- Every normalized radial current-rung entry has the corresponding fixed-`p` positive-broadening
 boundary. -/
@@ -155,6 +161,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialI
   have hnum :=
     tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator_broadening_zero
       i j v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+  have hevent := hdenLimit.eventually_ne hden
   have hclosed :=
     ((hdenLimit.inv₀ hden).const_mul (((2 * Real.pi : ℝ) : ℂ))).mul hnum
   have hcoefficient :
@@ -170,11 +177,12 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialI
             finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
               i j v m probeEnergy disorderStrength hbar pMax)) := by
     apply Tendsto.congr' ?_ hclosed
-    filter_upwards [hdenLimit.eventually_ne hden] with broadening hne
+    filter_upwards [hevent] with broadening hne
     rw [finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm
       i j v m p probeEnergy broadening disorderStrength hbar pMax hne]
   simpa [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
-    finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary] using
+    finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary,
+    hden] using
     hcoefficient.const_mul
       ((weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ) * (p : ℂ))
 

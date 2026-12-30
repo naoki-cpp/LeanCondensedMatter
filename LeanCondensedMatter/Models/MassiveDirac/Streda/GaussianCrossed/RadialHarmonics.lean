@@ -274,8 +274,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
 single finite-broadening RA Dyson denominator. Their K0 numerator is the
 effective-energy product minus the effective-mass product, while the K2
 numerator is the squared in-plane Dirac momentum. The Fourier momentum
-measure and disorder/current factor are unchanged. No denominator is
-assumed nonzero and no regulator limit is taken. -/
+measure and disorder/current factor are unchanged. The finite regulator
+ensures nonvanishing of the product throughout the momentum window. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_ra_denominator_harmonics
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
     (pMax radius : ℝ)
@@ -310,6 +310,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
           2 * (p : ℂ) *
             (polarFourierAngularKernel 2 (p * radius / hbar) *
               ((denominator p)⁻¹ * (((v * p : ℝ) : ℂ) ^ 2) * factor))) := by
+  have hden (p : ℝ) := finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
+    v m p probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   have h :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_harmonics
       v m probeEnergy broadening disorderStrength hbar pMax radius
@@ -321,13 +323,15 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
     apply intervalIntegral.integral_congr
     intro p _
     dsimp only [finiteCutoffContinuumBornDysonRadialPauliData]
-    rw [finiteCutoffContinuumBornDysonRadial_ra_scalar_sub_z_product_eq]
+    rw [finiteCutoffContinuumBornDysonRadial_ra_scalar_sub_z_product_eq
+      v m p probeEnergy broadening disorderStrength hbar pMax (hden p)]
   · rw [h.2]
     apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
     apply intervalIntegral.integral_congr
     intro p _
     dsimp only [finiteCutoffContinuumBornDysonRadialPauliData]
-    rw [finiteCutoffContinuumBornDysonRadial_ra_x_product_eq]
+    rw [finiteCutoffContinuumBornDysonRadial_ra_x_product_eq
+      v m p probeEnergy broadening disorderStrength hbar pMax (hden p)]
 
 /-- The two physical diagonal crossed-current harmonics, after multiplication
 by the finite-regulator RA spectral-center gap, become differences of

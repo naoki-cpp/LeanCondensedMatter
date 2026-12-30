@@ -132,8 +132,9 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_zero_disorder_t
       side v m probeEnergy broadening 0 hbar 0 radius
       hv hhbar hradius hbroadening (le_refl (0 : ℝ)) (le_refl (0 : ℝ))
   apply hlimit.congr'
-  refine Filter.Eventually.of_forall fun pMax => ?_
-  unfold finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+  filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with pMax hpMax
+  simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator, dite_eq_left hbroadening,
+    dite_eq_left (le_refl (0 : ℝ)), dite_eq_left hpMax]
   apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
   apply intervalIntegral.integral_congr
   intro p _

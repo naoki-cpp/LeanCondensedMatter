@@ -52,7 +52,8 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atB
   convert hJ using 1
   funext pMax
   rw [finiteCutoffContinuumBornSelfEnergyCoefficient_eq_denominatorIntegral,
-    mul_div_cancel_left₀ _ hfactor]
+    mul_div_cancel_left₀ _ hfactor,
+    finiteCutoffContinuumBornDenominatorIntegral_eq_ofRegulator _ _ _ _ _ _ hbroadening]
   rfl
 
 /-- The scalar Born shift of the Dyson effective energy inherits the

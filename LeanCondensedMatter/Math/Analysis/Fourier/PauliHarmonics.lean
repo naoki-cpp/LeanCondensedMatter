@@ -31,6 +31,10 @@ theorem integral_polarPauliOperator_inPlane_sandwich
         polarPauliOperator aA bA dA θ) =
       inPlanePauliOperator
         ((Matrix.planarRotationBlock (integratedPauliSandwichCoefficients aR aA dR dA)).mulVec coefficients) := by
+  have _hint : IntervalIntegrable (fun θ => polarPauliOperator aR bR dR θ *
+      inPlanePauliOperator coefficients * polarPauliOperator aA bA dA θ) volume 0 (2 * Real.pi) :=
+    (((continuous_polarPauliOperator aR bR dR).mul continuous_const).mul
+      (continuous_polarPauliOperator aA bA dA)).intervalIntegrable _ _
   let H := polarPauliInPlaneHarmonics aR bR dR aA bA dA coefficients
   let L := (Matrix.toEuclideanCLM : PauliMatrix ≃⋆ₐ[ℂ] PauliOperator).toAlgEquiv.toLinearEquiv.toLinearMap
   calc
@@ -73,6 +77,14 @@ theorem integral_trace_polarPauliOperator_inPlane_sandwich
   let L : PauliOperator →L[ℂ] ℂ :=
     finiteDimensionalOperatorTrace.comp
       (ContinuousLinearMap.mul ℂ PauliOperator (q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (inPlanePauli measured)))
+  have _hL : IntervalIntegrable (fun θ => L (rung θ)) volume 0 (2 * Real.pi) :=
+    ⟨L.integrable_comp hrungIntegrable.1, L.integrable_comp hrungIntegrable.2⟩
+  have _htrace : IntervalIntegrable (fun θ => finiteDimensionalOperatorTrace
+      ((q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (inPlanePauli measured)) *
+        polarPauliOperator aL bL dL θ * inPlanePauliOperator coefficients *
+        polarPauliOperator aR bR dR θ)) volume 0 (2 * Real.pi) := by
+    simpa only [L, rung, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply', mul_assoc]
+      using _hL
   convert L.intervalIntegral_comp_comm hrungIntegrable using 1
   · simp only [L, rung, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply', mul_assoc]
   · dsimp only [rung]

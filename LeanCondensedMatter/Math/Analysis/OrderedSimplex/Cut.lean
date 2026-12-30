@@ -170,10 +170,16 @@ theorem orderedSimplexIntegral_cut_eq (n k : ℕ) {c β : ℝ}
               _ = 0 := by simp
           rw [hhigh, add_zero]
       | succ k =>
+          have hhigh : Set.EqOn G
+              (fun t => orderedSimplexCutIntegral n k c t (fun rest => f (Fin.cons t rest)))
+              (Set.Ioc c β) := by
+            intro t ht
+            simpa [G, F, aboveCutCount_cons, ht.1] using ih k ht.1.le _ (hf.finCons t)
+          have _hint : IntervalIntegrable
+              (fun t => orderedSimplexCutIntegral n k c t (fun rest => f (Fin.cons t rest)))
+              volume c β := hGcb.congr (by simpa only [Set.uIoc_of_le hcb] using hhigh)
           simp only [Nat.succ_ne_zero, ite_false, zero_add, orderedSimplexCutIntegral]
-          apply integral_congr_Ioo_of_le hcb
-          intro t ht
-          simpa [G, F, aboveCutCount_cons, ht.1] using ih k ht.1.le _ (hf.finCons t)
+          exact integral_congr_Ioo_of_le hcb fun _ ht => hhigh (Set.Ioo_subset_Ioc_self ht)
 
 /-- A piecewise integrand may be replaced in each cut sector by its
 corresponding branch. Agreement is only required on the strict ordered

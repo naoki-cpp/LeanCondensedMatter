@@ -67,10 +67,12 @@ theorem inner_multiplicationOperator_eq_integral
     (μ : Measure α) (f : Lp ℂ ∞ μ) (ψ : Lp ℂ 2 μ) :
     inner ℂ ψ (multiplicationOperator μ f ψ) =
       ∫ x, inner ℂ (ψ x) (f x * ψ x) ∂μ := by
-  rw [MeasureTheory.L2.inner_def]
-  apply integral_congr_ae
-  filter_upwards [multiplicationOperator_coeFn μ f ψ] with x hx
-  rw [hx]
+  have he : (fun x => inner ℂ (ψ x) ((multiplicationOperator μ f ψ) x)) =ᵐ[μ]
+      fun x => inner ℂ (ψ x) (f x * ψ x) := by
+    filter_upwards [multiplicationOperator_coeFn μ f ψ] with x hx
+    rw [hx]
+  have _hi := (L2.integrable_inner (𝕜 := ℂ) ψ (multiplicationOperator μ f ψ)).congr he
+  rw [L2.inner_def, integral_congr_ae he]
 
 /-- Multiplication by a bounded real function is symmetric on complex `L²`. -/
 theorem realMultiplicationOperator_symmetric
@@ -102,12 +104,15 @@ theorem inner_realMultiplicationOperator_im
   change (∫ x, (inner ℂ (v x) (w x)).im ∂μ) =
     (∫ x, inner ℂ (v x) (w x) ∂μ).im at hi
   rw [MeasureTheory.L2.inner_def, ← hi]
-  apply integral_congr_ae
-  filter_upwards [multiplicationOperator_coeFn μ (hf.toLp (fun x => (f x : ℂ))) u,
-    hf.coeFn_toLp] with x hv hf'
-  change v x = _ at hv
-  rw [hv, hf']
-  simp [RCLike.inner_apply, Complex.mul_re, Complex.mul_im]; ring
+  have he : (fun x => (inner ℂ (v x) (w x)).im) =ᵐ[μ]
+      fun x => f x * (inner ℂ (u x) (w x)).im := by
+    filter_upwards [multiplicationOperator_coeFn μ (hf.toLp (fun x => (f x : ℂ))) u,
+      hf.coeFn_toLp] with x hv hf'
+    change v x = _ at hv
+    rw [hv, hf']
+    simp [RCLike.inner_apply, Complex.mul_re, Complex.mul_im]; ring
+  have _hint := (L2.integrable_inner (𝕜 := ℂ) v w).im.congr he
+  exact integral_congr_ae he
 
 /-- The inner product of two real multipliers applied to the same vector is real. -/
 theorem inner_realMultiplicationOperators_im_eq_zero
@@ -116,15 +121,18 @@ theorem inner_realMultiplicationOperators_im_eq_zero
     (u : Lp ℂ 2 μ) :
     (inner ℂ (multiplicationOperator μ (hf.toLp (fun x => (f x : ℂ))) u)
       (multiplicationOperator μ (hg.toLp (fun x => (g x : ℂ))) u)).im = 0 := by
-  rw [inner_realMultiplicationOperator_im, ← integral_zero α]
-  apply integral_congr_ae
-  filter_upwards [multiplicationOperator_coeFn μ (hg.toLp (fun x => (g x : ℂ))) u,
-    hg.coeFn_toLp] with x hx hg'
-  rw [hx, hg']
-  change f x * (inner ℂ (u x) ((g x : ℂ) • u x)).im = 0
-  have h : (inner ℂ (u x) (u x)).im = 0 := inner_self_im (𝕜 := ℂ) (u x)
-  simp only [inner_smul_right, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-    h, mul_zero, zero_mul, add_zero]
+  rw [inner_realMultiplicationOperator_im]
+  have he : (fun x => f x * (inner ℂ (u x)
+      ((multiplicationOperator μ (hg.toLp (fun x => (g x : ℂ))) u) x)).im) =ᵐ[μ] 0 := by
+    filter_upwards [multiplicationOperator_coeFn μ (hg.toLp (fun x => (g x : ℂ))) u,
+      hg.coeFn_toLp] with x hx hg'
+    rw [hx, hg']
+    change f x * (inner ℂ (u x) ((g x : ℂ) • u x)).im = 0
+    have h : (inner ℂ (u x) (u x)).im = 0 := inner_self_im (𝕜 := ℂ) (u x)
+    simp only [inner_smul_right, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+      h, mul_zero, zero_mul, add_zero]
+  have _hi := (integrable_zero α ℝ μ).congr he.symm
+  exact integral_eq_zero_of_ae he
 
 /-- Multiplication on complex `L²` depends complex-linearly on the `L∞` multiplier, after
 forgetting continuity of each individual operator. -/

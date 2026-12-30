@@ -67,7 +67,8 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_im_broadening_zer
     simpa [Function.comp_def, bornSelfEnergyChannelWeight,
       bornSelfEnergyChannelWeightOfRegulator, SpectralSide.regulator,
       spectralParameterOfRegulator, Complex.mul_im,
-      finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_im] using h
+      finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_im
+        side v m probeEnergy pMax hvelocity hmetal hcutoff] using h
 
 /-- Retarded continuum Born self-energy projected onto the upper-band Fermi-surface state through
 its gauge-independent rank-one projector. -/

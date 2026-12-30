@@ -131,7 +131,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
         ∫ radius in (0 : ℝ)..rMax,
           (radius : ℂ) *
             finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude (_hbar_ne := ⟨hhbar⟩)
-              v m probeEnergy broadening disorderStrength hbar pMax radius := by
+              v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax := by
   letI : NeZero hbar := ⟨hhbar⟩
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     .x e v m probeEnergy broadening disorderStrength hbar pMax rMax
@@ -189,13 +189,13 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
         ∫ radius in (0 : ℝ)..rMax,
           (radius : ℂ) *
             finiteCutoffContinuumBornDysonGaussianCrossedXRetardedGeneratorRadialAmplitude (_hbar_ne := ⟨hhbar⟩)
-              v m probeEnergy broadening disorderStrength hbar pMax radius := by
+              v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax := by
   letI : NeZero hbar := ⟨hhbar⟩
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_generator_radial_integral
     e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hhbar hbroadening hdisorder hpMax]
   simp_rw [fun radius => finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_eq_retarded
-    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening]
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax]
 
 /-- The regulated physical X Hall radial integrand is expressed solely in the
 canonical K0/K1/K2 momentum moments, with the remaining retarded/advanced

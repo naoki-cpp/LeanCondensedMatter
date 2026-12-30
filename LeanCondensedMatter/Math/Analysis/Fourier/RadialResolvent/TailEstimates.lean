@@ -22,14 +22,11 @@ noncomputable section
 
 open PolarRadialKernels
 
-/-- The reciprocal quadratic resolvent norm is bounded by the
-inverse half-dispersion beyond the center-dependent UV threshold. -/
-theorem norm_inv_le_inv_half_sq
+private theorem half_sq_le_norm
     (v p : ℝ) (center : ℂ) (hv : v ≠ 0)
     (hp : max (1 : ℝ)
         (2 * ‖center‖ / v ^ 2) ≤ p) :
-    ‖(center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹‖ ≤
-      (v ^ 2 * p ^ 2 / 2)⁻¹ := by
+    v ^ 2 * p ^ 2 / 2 ≤ ‖center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)‖ := by
   have hv2 : 0 < v ^ 2 := sq_pos_of_ne_zero hv
   have hp1 : 1 ≤ p := (le_max_left _ _).trans hp
   have hpA : 2 * ‖center‖ / v ^ 2 ≤ p :=
@@ -53,14 +50,26 @@ theorem norm_inv_le_inv_half_sq
   have htri :=
     norm_sub_le (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) center
   rw [hdiff, norm_neg, hnorm] at htri
-  have hden : v ^ 2 * p ^ 2 / 2 ≤
-      ‖center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)‖ := by
-    linarith
-  have hpos : 0 < v ^ 2 * p ^ 2 / 2 := by positivity
-  have hnormpos : 0 < ‖center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)‖ :=
-    lt_of_lt_of_le hpos hden
-  rw [norm_inv, inv_le_inv₀ hnormpos hpos]
-  exact hden
+  linarith
+
+private theorem denominator_ne_of_large (v p : ℝ) (center : ℂ) (hv : v ≠ 0)
+    (hp : max (1 : ℝ) (2 * ‖center‖ / v ^ 2) ≤ p) :
+    center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0 := by
+  have hpos : 0 < p := zero_lt_one.trans_le ((le_max_left _ _).trans hp)
+  exact norm_pos_iff.mp ((show 0 < v ^ 2 * p ^ 2 / 2 by positivity).trans_le
+    (half_sq_le_norm v p center hv hp))
+
+/-- The reciprocal quadratic resolvent norm is bounded by the
+inverse half-dispersion beyond the center-dependent UV threshold. -/
+theorem norm_inv_le_inv_half_sq
+    (v p : ℝ) (center : ℂ) (hv : v ≠ 0)
+    (hp : max (1 : ℝ) (2 * ‖center‖ / v ^ 2) ≤ p) :
+    ‖(center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹‖ ≤
+      (v ^ 2 * p ^ 2 / 2)⁻¹ := by
+  have hn := denominator_ne_of_large v p center hv hp
+  have hpos : 0 < p := zero_lt_one.trans_le ((le_max_left _ _).trans hp)
+  rw [norm_inv, inv_le_inv₀ (norm_pos_iff.mpr hn) (by positivity)]
+  exact half_sq_le_norm v p center hv hp
 
 /-- The ultraviolet boundary term in the radial Fourier integration-by-parts
 identity vanishes for a quadratic spectral-center denominator with nonzero
@@ -68,18 +77,23 @@ velocity. The proof uses only the explicit quadratic resolvent bound and
 the uniform `2π` bound on the first angular harmonic, not Bessel asymptotics. -/
 theorem tendsto_firstHarmonicBoundary_zero
     (v c : ℝ) (center : ℂ) (hv : v ≠ 0) :
+    (∀ᶠ p : ℝ in Filter.atTop, center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0) ∧
     Filter.Tendsto
       (fun p : ℝ => (p : ℂ) *
         polarFourierAngularKernel 1 (p * c) *
           ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹)
       Filter.atTop (nhds 0) := by
   let cutoff : ℝ := max 1 (2 * ‖center‖ / v ^ 2)
+  have hden : ∀ᶠ p : ℝ in Filter.atTop, center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0 :=
+    (Filter.eventually_ge_atTop cutoff).mono fun p hp => denominator_ne_of_large v p center hv hp
+  refine ⟨hden, ?_⟩
   let coeff : ℝ := 4 * Real.pi / v ^ 2
   have hv2 : 0 < v ^ 2 := sq_pos_of_ne_zero hv
   have hpoint (p : ℝ) (hp : cutoff ≤ p) (hp0 : 0 < p) :
       ‖(p : ℂ) * polarFourierAngularKernel 1 (p * c) *
           ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹‖ ≤
         coeff / p := by
+    have _hne := denominator_ne_of_large v p center hv hp
     have hK := (polarFourierAngularKernel_norm_le 1) (p * c)
     have hD := norm_inv_le_inv_half_sq
       v p (center) hv hp
@@ -111,7 +125,7 @@ theorem tendsto_firstHarmonicBoundary_zero
           ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹‖)
       Filter.atTop (nhds 0) := by
     apply squeeze_zero'
-    · exact Filter.Eventually.of_forall fun p => norm_nonneg _
+    · exact hden.mono fun p _ => norm_nonneg _
     · refine (Filter.eventually_ge_atTop cutoff).mono fun p hp => ?_
       exact hpoint p hp (zero_lt_one.trans_le ((le_max_left _ _).trans hp))
     · exact hlimit
@@ -131,6 +145,7 @@ theorem norm_fourierRemainder_le
       (16 * Real.pi / v ^ 2) * p ^ (-2 : ℝ) := by
   have hp1 : 1 ≤ p := (le_max_left _ _).trans hp
   have hp0 : 0 < p := by linarith
+  have _hne := denominator_ne_of_large v p center hv hp
   have hv2 : 0 < v ^ 2 := sq_pos_of_ne_zero hv
   have hK := (polarFourierAngularKernel_norm_le 1) (p * c)
   have hD := norm_inv_le_inv_half_sq
@@ -160,8 +175,7 @@ theorem norm_fourierRemainder_le
       ring
 
 /-- Integrability on any ultraviolet half-line beyond the explicit
-quadratic-dominance threshold. The denominator may vanish below the cutoff: the totalized
-inverse is measurable everywhere and ordinary inversion is valid on the estimated tail. -/
+quadratic-dominance threshold. The denominator is separated from zero there. -/
 theorem integrableOn_fourierRemainder
     (v c a : ℝ) (center : ℂ) (hv : v ≠ 0)
     (ha : max (1 : ℝ)
@@ -172,6 +186,8 @@ theorem integrableOn_fourierRemainder
           ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
             ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2))
       (Set.Ioi a) := by
+  have hne (p : ℝ) (hp : p ∈ Set.Ioi a) :=
+    denominator_ne_of_large v p center hv (ha.trans hp.le)
   have ha1 : 1 ≤ a := (le_max_left _ _).trans ha
   have ha0 : 0 < a := by linarith
   have hpow : IntegrableOn (fun p : ℝ => p ^ (-2 : ℝ)) (Set.Ioi a) :=
@@ -180,9 +196,14 @@ theorem integrableOn_fourierRemainder
       IntegrableOn (fun p : ℝ =>
         (16 * Real.pi / v ^ 2) * p ^ (-2 : ℝ)) (Set.Ioi a) :=
     hpow.const_mul _
-  have hK : Measurable (fun p : ℝ => polarFourierAngularKernel 1 (p * c)) :=
-    ((continuous_polarFourierAngularKernel 1).comp (continuous_id.mul continuous_const)).measurable
-  apply hmajor.mono' (Measurable.aestronglyMeasurable (by fun_prop))
+  have hK : Continuous (fun p : ℝ => polarFourierAngularKernel 1 (p * c)) :=
+    (continuous_polarFourierAngularKernel 1).comp (continuous_id.mul continuous_const)
+  have hd : Continuous (fun p : ℝ => center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) := by fun_prop
+  apply hmajor.mono'
+  · refine ContinuousOn.aestronglyMeasurable ?_ measurableSet_Ioi
+    exact (Complex.continuous_ofReal.mul hK).continuousOn.mul
+      ((continuous_const.mul Complex.continuous_ofReal).continuousOn.mul
+        ((hd.continuousOn.inv₀ hne).pow 2))
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with p hp
   exact norm_fourierRemainder_le v c p center hv
     (ha.trans hp.le)

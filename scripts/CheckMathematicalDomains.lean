@@ -278,6 +278,23 @@ private theorem conjNe {x : ℂ} (h : x ≠ 0) : starRingEnd ℂ x ≠ 0 :=
 private theorem rawNe {K : Type*} [Field K] [CharZero K] {n : ℕ} (h : n ≠ 0) :
     (Nat.rawCast n : K) ≠ 0 := Nat.cast_ne_zero.mpr h
 
+-- Normalization by ring and field_simp uses raw casts even for small
+-- constants. The characteristic can be arbitrary when the instance is given.
+private theorem rawTwoNe {K : Type*} [Field K] [NeZero (2 : K)] :
+    (Nat.rawCast 2 : K) ≠ 0 := by
+  change ((2 : ℕ) : K) ≠ 0
+  simpa using (NeZero.ne (2 : K))
+
+private theorem rawOneNe {K : Type*} [Field K] :
+    (Nat.rawCast 1 : K) ≠ 0 := by
+  change ((1 : ℕ) : K) ≠ 0
+  simp
+
+private theorem rawNegOneNe {K : Type*} [Field K] :
+    (Int.rawCast (Int.negOfNat 1) : K) ≠ 0 := by
+  change ((-1 : ℤ) : K) ≠ 0
+  simp
+
 private theorem castFactorialNe {K : Type*} [Field K] [CharZero K] (n : ℕ) :
     (n.factorial : K) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
 
@@ -289,6 +306,10 @@ private theorem positiveMemberNe {x : ℝ} (h : x ∈ Set.Ioi (0 : ℝ)) : x ≠
 
 private theorem puncturedMemberNe {K : Type*} [Zero K] {x : K}
     (h : x ∈ ({0} : Set K)ᶜ) : x ≠ 0 := h
+
+-- Real arithmetic can be unfolded to its Cauchy completion in a proof.
+private theorem cauchyNe {x : ℝ} (h : x ≠ 0) : x.cauchy ≠ 0 :=
+  fun e => h (Real.ext_cauchy e)
 
 private theorem realCastNe {x : ℝ} (h : x ≠ 0) : (x : ℂ) ≠ 0 :=
   Complex.ofReal_ne_zero.mpr h
@@ -570,7 +591,11 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isAppOf `Complex.im then
     rs := rs ++ #[``conjImagNe, ``widthImagNe, ``imagRealMulNe, ``imagProductNe, ``productImagNe, ``imagOffsetNe]
   if x.isAppOf `HAdd.hAdd && numeral? x.appArg! == some 1 then rs := rs.push ``castNatSuccNe
-  if x.isAppOf `Nat.rawCast then rs := rs.push ``rawNe
+  if x.isAppOf `Nat.rawCast then rs := rs ++ #[``rawOneNe, ``rawTwoNe, ``rawNe]
+  if x.isAppOf `Int.rawCast then rs := rs.push ``rawNegOneNe
+  if x.isAppOf `Inv.inv then rs := rs.push `inv_ne_zero
+  if x.isAppOf `QuantumTheory.Transport.SpectralSide.regulator then
+    rs := rs.push `QuantumTheory.Transport.SpectralSide.regulator_ne_zero
   if x.isAppOf `Neg.neg then rs := rs.push ``negNe
   if x.isAppOf `Mathlib.Tactic.FieldSimp.NF.eval then
     rs := rs ++ #[``nfEmptyNe, `Mathlib.Tactic.FieldSimp.NF.cons_ne_zero]
@@ -601,6 +626,7 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
     if x.appArg!.isAppOf `Real.exp then rs := rs.push ``thermalGapNe
     rs := rs ++ #[``diffNe, ``reversedDiffNe]
   if x.isConstOf `Complex.I then rs := rs.push `Complex.I_ne_zero
+  if x.isAppOf `Real.cauchy then rs := rs.push ``cauchyNe
   if x.isAppOf `Complex.ofReal then rs := rs.push ``realCastNe
   if x.isAppOf `Nat.cast then rs := rs ++ #[``castFactorialNe, ``castSizeNe, ``naturalCastNe]
   if x.isAppOf `Subtype.val || x.isProj then rs := rs.push ``ioiValueNe
@@ -671,7 +697,7 @@ private partial def specializeWitness (p : Expr) : MetaM Expr := do
 
 -- Project the regularity claim before applying the witness. The value of
 -- a sum or derivative need not occur in the goal, even for a local family.
-private def fromWitnesses (goal : MVarId) (proofs : Array Expr) : MetaM Unit := do
+private def fromWitnesses (goal : MVarId) (proofs : Array Expr) (unfold : Bool := false) : MetaM Unit := do
   let target ← instantiateMVars (← goal.getType)
   let rules := if target.isAppOf `Summable then #[`HasSum.summable]
     else if target.isAppOf `Multipliable then #[`HasProd.multipliable]
@@ -705,9 +731,7 @@ private def fromWitnesses (goal : MVarId) (proofs : Array Expr) : MetaM Unit := 
         else
           proof ← forallTelescope t fun xs _ => do
             mkLambdaFVars xs (← mkAppM r #[mkAppN pf xs])
-      let sub ← if head == some `MeasureTheory.IntegrableOn || target.isAppOf `DifferentiableAt then
-          g.apply proof
-        else withReducibleAndInstances <| g.apply proof
+      let sub ← if unfold then g.apply proof else withReducibleAndInstances <| g.apply proof
       for p in sub ++ pending do
         unless ← p.isAssigned do
           if (← p.getType).isAppOf `Membership.mem then p.assumption
@@ -766,6 +790,7 @@ private def byContinuity (goal : MVarId) (disch : Expr → MetaM (Option Expr)) 
 -- Project the existence proof before indexing or applying such a theorem.
 private def regularityRule? (t : Expr) : Option Name :=
   match t.getAppFn.constName? with
+  | some `MeasureTheory.IntegrableOn => some `MeasureTheory.IntegrableOn.integrable
   | some `HasSum => some `HasSum.summable
   | some `HasProd => some `HasProd.multipliable
   | some `HasDerivAt => some `HasDerivAt.differentiableAt
@@ -814,10 +839,7 @@ private def analyticFacts (env : Environment) (modules : Array Bool) : MetaM (Di
         let some pf ← observing? (regularityLemma n) | return facts
         ty ← inferType pf
       let (_, _, conclusion) ← forallMetaTelescope ty
-      if conclusion.isAppOf `MeasureTheory.IntegrableOn then
-        let some t ← unfoldDefinition? conclusion | return facts
-        DiscrTree.insert facts t n
-      else DiscrTree.insert facts conclusion n
+      DiscrTree.insert facts conclusion n
   return facts
 
 private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) (proofs : Array Expr := #[])
@@ -872,6 +894,14 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       let proof := decl.toExpr
       if fuel == 8 then checkWithKernel (mkExpectedPropHint proof target)
       return some proof
+  -- A value extracted from a dependent pair retains the subtype predicate,
+  -- even if the pair itself was introduced under a different binder.
+  if target.isAppOfArity `Ne 3 && target.appFn!.appArg!.isAppOf `Subtype.val then
+    let x := target.appFn!.appArg!.appArg!
+    if let some pf ← observing? (mkAppM ``Subtype.property #[x]) then
+      if ← withReducibleAndInstances <| isDefEq (← inferType pf).headBeta target then
+        if fuel == 8 then checkWithKernel (mkExpectedPropHint pf target)
+        return some pf
   if target.isAppOfArity `Ne 3 && target.appFn!.appArg!.isFVar then
     let x := target.appFn!.appArg!
     if let some val := (← x.fvarId!.getDecl).value? then
@@ -908,7 +938,8 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         `IntervalIntegrable.symm,
         `ContinuousOn.intervalIntegrable_of_Icc, `ContinuousOn.intervalIntegrable]
     else if target.isAppOf `MeasureTheory.Integrable then
-      #[``sqMass, ``sqMassReal, `MeasureTheory.Integrable.norm, `MeasureTheory.Integrable.add, `MeasureTheory.Integrable.sub,
+      #[`CompactlySupportedContinuousMap.integrable, `MeasureTheory.L2.integrable_inner, `MeasureTheory.integrable_const, `MeasureTheory.integrable_zero,
+        ``sqMass, ``sqMassReal, `MeasureTheory.Integrable.norm, `MeasureTheory.Integrable.add, `MeasureTheory.Integrable.sub,
         `MeasureTheory.Integrable.const_mul, `MeasureTheory.Integrable.mul_const,
         `MeasureTheory.Integrable.smul, `MeasureTheory.Integrable.neg, `MeasureTheory.Integrable.ofReal,
         `Continuous.integrable_of_hasCompactSupport]
@@ -958,7 +989,6 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   let smooth := if (target.isAppOf `DifferentiableAt || target.isAppOf `Continuous ||
       target.isAppOf `ContinuousOn) && fuel ≥ 6 then #[`funProp] else #[]
   -- Elementary continuous functions often occur inside large rewrites.
-  -- Try their direct proof before specializing unrelated local witnesses.
   let elementary := if fuel == 8 && target.isAppOf `IntervalIntegrable &&
       target.getAppArgs[3]!.isLambda then #[`continuousIntegral] else #[]
   let family := if analyticResult target then #[`localWitness] else #[]
@@ -967,8 +997,12 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   let product := if target.isAppOf `IntervalIntegrable && fuel ≥ 7 &&
       target.getAppArgs[3]!.isLambda && target.getAppArgs[3]!.bindingBody!.isAppOf `HMul.hMul then
       #[`IntervalIntegrable.mul_continuousOn, `IntervalIntegrable.continuousOn_mul] else #[]
-  let order := #[`assumption] ++ subtype ++ localRules ++ family ++ elementary ++ indexed ++ extracted ++ summands ++ numeral ++ basic ++ #[`instanceProof] ++
-    rules ++ referenced ++ extra ++ smooth ++ product
+  let retry := if analyticResult target && fuel == 8 then #[`unfoldWitness] else #[]
+  -- Applying a general integrability lemma or unfolding a derivative can
+  -- consume the budget before reaching a direct proof in the same theorem.
+  let order := #[`assumption] ++ subtype ++ localRules ++ family ++ extracted ++ indexed ++
+    elementary ++ summands ++ numeral ++ basic ++ #[`instanceProof] ++
+    rules ++ referenced ++ extra ++ smooth ++ product ++ retry
   for rule in order do
     let ok : Option Expr ← withoutModifyingState do
       try
@@ -976,7 +1010,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         if rule == `assumption then
           -- Coercions can hide bounds such as a contraction factor below one.
           -- Avoid unfolding arbitrary expressions in the ubiquitous sign tests.
-          if integral || target.isAppOf `MeasureTheory.Integrable || target.isAppOf `Module.Finite || (target.isAppOfArity `LT.lt 4 && (numeral? target.appArg!).getD 0 > 0) then
+          if integral || target.isAppOf `Module.Finite || (target.isAppOfArity `LT.lt 4 && (numeral? target.appArg!).getD 0 > 0) then
             goal.mvarId!.assumption
           else withReducibleAndInstances <| goal.mvarId!.assumption
         else if rule == `restrictSeries then
@@ -992,6 +1026,9 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
                 goal.mvarId!.assign pf
                 break
             catch _ => pure ()
+        else if rule == `unfoldWitness then
+          try goal.mvarId!.assumption
+          catch _ => fromWitnesses goal.mvarId! ((← localWitnesses target) ++ proofs) true
         else if rule == `localWitness then
           fromWitnesses goal.mvarId! (← localWitnesses target)
         else if rule == `integralSum then
@@ -1047,8 +1084,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         else
           let pending ← if indexed.contains rule then
               let pf ← regularityLemma rule
-              if target.isAppOf `MeasureTheory.Integrable then goal.mvarId!.apply pf
-              else withReducibleAndInstances <| goal.mvarId!.apply pf
+              withReducibleAndInstances <| goal.mvarId!.apply pf
             else if localRhs && relevant.contains rule then
               goal.mvarId!.applyConst rule
             else withReducibleAndInstances <| goal.mvarId!.applyConst rule
@@ -1242,6 +1278,8 @@ private partial def eventualFacts (p : Expr) : Array Expr :=
     eventualFacts p.appFn!.appArg! ++ eventualFacts p.appArg!
   else if (p.find? needsBound).isNone && (boundResult p || p.isAppOf `ite ||
       p.isForall || p.isAppOf `Continuous || p.isAppOf `ContinuousOn ||
+      p.isAppOf `Measurable || p.isAppOf `MeasureTheory.AEStronglyMeasurable ||
+      p.isAppOf `Filter.Eventually ||
       p.isAppOf `MeasureTheory.IntegrableOn || p.isAppOf `MeasureTheory.MemLp) then #[p]
   else #[]
 
@@ -2012,6 +2050,14 @@ private def mappedLimit : Prop :=
 private def mappedZero : Prop :=
   (Filter.map (fun x : ℝ => 1 / x) (pure 0)).NeBot
 private noncomputable def instRatio (x : ℝ) [_h : NeZero x] := 1 / (x : ℂ)
+private noncomputable def cauchyDiv (x : ℝ) (_h : x ≠ 0) := x.cauchy⁻¹
+private noncomputable def otherCauchy (x y : ℝ) (_h : y ≠ 0) := x.cauchy⁻¹
+private noncomputable def nestedSubtype (p : ℕ × {x : ℝ // x ≠ 0}) := p.2.val⁻¹
+private noncomputable def otherSubtype (p : ℕ × {x : ℝ // x ≠ 1}) := p.2.val⁻¹
+private noncomputable def invInv (x : ℝ) (_hx : x ≠ 0) := (x⁻¹)⁻¹
+private noncomputable def invInvBad (x y : ℝ) (_hy : y ≠ 0) := (x⁻¹)⁻¹
+private def castTwo {K : Type*} [Field K] [NeZero (2 : K)] := (Nat.rawCast 2 : K)⁻¹
+private def badCastTwo {K : Type*} [Field K] := (Nat.rawCast 2 : K)⁻¹
 private noncomputable def gapComplex (x y : ℝ) (_h : |y| < x) :=
   1 / ((x : ℂ) ^ 2 + 3 * (y : ℂ) ^ 2)
 private noncomputable def gapComplexBad (x y : ℂ) (_h : x ≠ 0) := 1 / (x ^ 2 + 3 * y ^ 2)
@@ -2267,6 +2313,18 @@ private noncomputable def restrictedFamily (f : ℕ → ℝ → ℝ) (s : Set �
 open MeasureTheory in
 private noncomputable def otherRestriction (f : ℕ → ℝ → ℝ) (s t : Set ℝ) (i : ℕ)
     (_h : ∀ j, IntegrableOn (f j) s) := ∫ x in t, f i x
+open MeasureTheory in
+private theorem onUnit (f : ℝ → ℝ) (h : Continuous f) :
+    IntegrableOn f (Set.Icc 0 1) volume := h.integrableOn_Icc
+open MeasureTheory in
+private noncomputable def unitIntegral (f : ℝ → ℝ) (_h : Continuous f) :=
+  ∫ x in Set.Icc (0 : ℝ) 1, f x
+open MeasureTheory in
+private noncomputable def otherSetIntegral (f : ℝ → ℝ) (_h : Continuous f) :=
+  ∫ x in Set.Icc (0 : ℝ) 2, f x
+open MeasureTheory in
+private noncomputable def otherMeasureIntegral (f : ℝ → ℝ) (_h : Continuous f) (μ : Measure ℝ) :=
+  ∫ x in Set.Icc (0 : ℝ) 1, f x ∂μ
 private noncomputable def goodDeriv (f : ℝ → ℝ) (x : ℝ) (_h : DifferentiableAt ℝ f x) := deriv f x
 private noncomputable def wrongPoint (f : ℝ → ℝ) (x y : ℝ) (_h : DifferentiableAt ℝ f x) := deriv f y
 private noncomputable def goodFDeriv (f : ℝ → ℝ) (x : ℝ) (_h : DifferentiableAt ℝ f x) := fderiv ℝ f x
@@ -2334,6 +2392,9 @@ run_cmd do
       (``remaining, true), (``beyond, false),
       (``l2Guard, true), (``wrongL2Guard, false), (``gapRoot, true), (``wrongGapRoot, false),
       (``positiveCoordinate, true), (``wrongCoordinate, false), (``mappedLimit, true), (``mappedZero, false),
+      (``cauchyDiv, true), (``otherCauchy, false),
+      (``nestedSubtype, true), (``otherSubtype, false),
+      (``invInv, true), (``invInvBad, false), (``castTwo, true), (``badCastTwo, false),
       (``instRatio, true), (``gapComplex, true), (``gapComplexBad, false),
       (``filtered, true), (``filteredBad, false), (``atWidth, true), (``wrongWidth, false),
       (``uniformWidths, true), (``badUniformLimit, false),
@@ -2375,6 +2436,16 @@ run_cmd do
     let missing ← liftTermElabM <| missingBound #[] t.value
     unless missing.isNone == expected do
       throwError "domain rewrite regression for {name}: {missing}"
+  for (name, expected) in #[(``unitIntegral, true), (``otherSetIntegral, false),
+      (``otherMeasureIntegral, false)] do
+    let .defnInfo d ← getConstInfo name | throwError "missing fixture {name}"
+    let missing ← liftTermElabM do
+      let pf ← regularityLemma ``onUnit
+      let (_, _, conclusion) ← forallMetaTelescope (← inferType pf)
+      let facts ← DiscrTree.insert ({} : DiscrTree Name) conclusion ``onUnit
+      missingBound #[] d.value #[] facts
+    unless missing.isNone == expected do
+      throwError "indexed restricted integral regression for {name}: {missing}"
   let .defnInfo diff ← getConstInfo ``doubleDiff | throwError "missing difference fixture"
   let lemmas := boundLemmas (← getEnv) (mkConst ``doubleBound)
   unless (← liftTermElabM <| missingBound lemmas diff.value).isNone do

@@ -218,7 +218,7 @@ theorem finiteCutoffContinuumBornDysonGreenOperator_polar_eq
     finiteCutoffContinuumBornDysonPauliCoefficient, InternalSpace.pauliAxisComponent, hden] using
     (toEuclideanCLM_eq_polarPauliOperator
       (finiteCutoffContinuumBornDysonDenominator
-        side v m p 0 probeEnergy broadening disorderStrength hbar pMax)
+        side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹
       (finiteCutoffContinuumBornEffectiveEnergy
         side v m probeEnergy broadening disorderStrength hbar pMax)
       (finiteCutoffContinuumBornEffectiveMass

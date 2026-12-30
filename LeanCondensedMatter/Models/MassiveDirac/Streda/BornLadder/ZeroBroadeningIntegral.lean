@@ -106,6 +106,9 @@ private theorem momentumIntegral_eq_endpoint
       v m p probeEnergy broadening disorderStrength hbar pMax ≠ 0 :=
     finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
       v m p probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder.le hpMax
+  have hreg (i : Fin 2) :=
+    finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_eq_integral
+      i 0 v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder.le hpMax
   apply Prod.ext
   · change momentumIntegral 0 0 e v m probeEnergy broadening disorderStrength hbar pMax = _
     have hpointwise : ∀ p : ℝ,
@@ -155,7 +158,7 @@ private theorem momentumIntegral_eq_endpoint
     rw [hrrEq, haaEq]
     simp only [Matrix.planarRotationBlock_mulVec_zero, q, pref, solved, radialRung, momentumEndpoint,
         finiteCutoffContinuumBornDysonCurrentRungVector,
-        finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient]
+        hreg]
   · change momentumIntegral 0 1 e v m probeEnergy broadening disorderStrength hbar pMax = _
     have hpointwise : ∀ p : ℝ,
         radialIntegrand 0 1 e v m p probeEnergy broadening disorderStrength hbar pMax =
@@ -185,7 +188,7 @@ private theorem momentumIntegral_eq_endpoint
     rw [intervalIntegral.integral_const_mul, hActionEq]
     simp only [Matrix.planarRotationBlock_mulVec_one, q, pref, solved, radialRung, momentumEndpoint,
       finiteCutoffContinuumBornDysonCurrentRungVector,
-      finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient]
+      hreg]
 
 /-- At fixed cutoff and positive disorder the ordered xx and xy integrals converge together. -/
 theorem tendsto_momentumIntegral

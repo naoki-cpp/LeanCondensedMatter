@@ -96,8 +96,7 @@ theorem tendsto_fourierIntegral_splitIntegral
       v c a center hc (fun p _ => hden p)
       (integrableOn_fourierRemainder
         v c a center hv ha)
-      (tendsto_firstHarmonicBoundary_zero
-        v c center hv)
+      (tendsto_firstHarmonicBoundary_zero v c center hv).2
   have hf : Continuous f := continuous_fourierIntegrand v c center hden
   refine (htail.const_add (∫ p in (0 : ℝ)..a, f p)).congr' ?_
   exact Filter.Eventually.of_forall fun b =>

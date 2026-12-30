@@ -40,11 +40,6 @@ def massiveDiracRetardedAdvancedRadialDenominatorProduct
   massiveDiracRadialDenominator v p retardedEnergy retardedMass *
     massiveDiracRadialDenominator v p advancedEnergy advancedMass
 
-/-- Polar Jacobian divided by one radial massive-Dirac denominator. -/
-def massiveDiracRadialDenominatorKernel
-    (v p : ℝ) (effectiveEnergy effectiveMass : ℂ) : ℂ :=
-  (p : ℂ) * (massiveDiracRadialDenominator v p effectiveEnergy effectiveMass)⁻¹
-
 /-- Common quadratic denominator `z² - E²` at an arbitrary signed regulator. -/
 def pauliGreenDenominatorOfRegulator
     (v m px py probeEnergy regulator : ℝ) : ℂ :=

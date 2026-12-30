@@ -197,6 +197,8 @@ theorem integral_fullPeriod_eq_zero_of_reflection_neg
   have _hi : IntervalIntegrable (fun θ => f (2 * Real.pi - θ)) volume 0 (2 * Real.pi) := by
     simp_rw [hneg]
     exact hf.neg
+  have _hreflected : IntervalIntegrable f volume
+      (2 * Real.pi - 2 * Real.pi) (2 * Real.pi - 0) := by simpa using hf
   have hsub :
       (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f (2 * Real.pi - θ)) =
         ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f θ := by

@@ -207,6 +207,10 @@ theorem continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLife
         lifetimeOfDamping hbar (continuumBornUpperBandDampingEnergy
           v m fermiEnergy disorderStrength hbar hF) hhbar
             (continuumBornUpperBandDampingEnergy_ne_zero_of_transportRate_ne_zero hrate) := by
+  have hprod := hrate
+  rw [continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate] at hprod
+  have _hfactor := left_ne_zero_of_mul hprod
+  have _hsingle := right_ne_zero_of_mul hprod
   unfold continuumBornUpperBandTransportLifetime
   rw [continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate _ _ _ _ _ hv hhbar hF,
     mul_inv, inv_div]

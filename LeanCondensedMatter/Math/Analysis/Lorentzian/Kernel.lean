@@ -213,10 +213,16 @@ theorem inv_add_I_sub_inv_sub_I_eq_spectralKernel
 
 /-- Exact finite-interval mass of the Lorentzian kernel at nonzero broadening. -/
 theorem integral_spectralKernel
-    (lower upper broadening : ℝ) (_hbroadening : broadening ≠ 0) :
+    (lower upper broadening : ℝ) (hbroadening : broadening ≠ 0) :
     (∫ offset in lower..upper, spectralKernel offset broadening) =
       Real.arctan (upper / broadening) - Real.arctan (lower / broadening) := by
-  simpa [spectralKernel, _hbroadening, add_comm] using
+  have hi : IntervalIntegrable (fun x => broadening / (broadening ^ 2 + x ^ 2))
+      MeasureTheory.volume lower upper := by
+    simpa only [spectralKernel, ite_eq_right hbroadening] using
+      intervalIntegrable_spectralKernel lower upper broadening
+  have _hi' : IntervalIntegrable (fun x => broadening / (x ^ 2 + broadening ^ 2))
+      MeasureTheory.volume lower upper := by simpa only [add_comm] using hi
+  simpa [spectralKernel, hbroadening, add_comm] using
     (integral_div_sq_add_sq (a := lower) (b := upper) (c := broadening))
 
 /-- On a symmetric interval the Lorentzian mass is `2 arctan(radius / η)`. -/
@@ -358,20 +364,21 @@ noncomputable section
 
 open Filter MeasureTheory
 
+private theorem intervalIntegrable_shifted_kernel (a b center broadening : ℝ) :
+    IntervalIntegrable (fun x => spectralKernel (x - center) broadening) volume a b := by
+  by_cases h : broadening = 0
+  · simp [spectralKernel, h]
+  exact ((continuous_spectralKernel_fixed_broadening _ h).comp
+    (continuous_id.sub continuous_const)).intervalIntegrable _ _
+
 private theorem intervalIntegrable_weight_spectralKernel
     (weight : ℝ → ℝ) (center value radius broadening : ℝ)
     (hweight : ∀ᵐ energy ∂(volume : Measure ℝ),
       energy ∈ Set.uIcc (center - radius) (center + radius) → weight energy = value) :
     IntervalIntegrable (fun energy => weight energy * spectralKernel (energy - center) broadening)
       volume (center - radius) (center + radius) := by
-  have hkernel : IntervalIntegrable (fun x => value * spectralKernel (x - center) broadening)
-      volume (center - radius) (center + radius) := by
-    apply IntervalIntegrable.const_mul
-    by_cases h : broadening = 0
-    · simp [spectralKernel, h]
-    exact ((continuous_spectralKernel_fixed_broadening _ h).comp
-      (continuous_id.sub continuous_const)).intervalIntegrable _ _
-  apply hkernel.congr_ae
+  apply ((intervalIntegrable_shifted_kernel (center - radius) (center + radius)
+    center broadening).const_mul value).congr_ae
   apply (ae_restrict_iff' measurableSet_uIoc).mpr
   filter_upwards [hweight] with x hx hmem
   rw [hx (Set.uIoc_subset_uIcc hmem)]
@@ -386,6 +393,9 @@ theorem integral_weight_mul_spectralKernel_of_ae_eq_const_on
         weight energy * spectralKernel (energy - center) broadening) =
       value * (∫ offset in -radius..radius,
         spectralKernel offset broadening) := by
+  have _hi (a b : ℝ) := (intervalIntegrable_spectralKernel a b broadening).const_mul value
+  have _hshift := (intervalIntegrable_shifted_kernel (center - radius) (center + radius)
+    center broadening).const_mul value
   calc
     (∫ energy in center - radius..center + radius,
         weight energy * spectralKernel (energy - center) broadening) =
@@ -488,6 +498,13 @@ theorem integral_radialQuadraticLorentzian_eq_arctan
     nlinarith [sq_pos_of_ne_zero hB, sq_nonneg u]
   have hg : Continuous (fun u : ℝ => (B ^ 2 + u ^ 2)⁻¹) :=
     ((continuous_const.add (continuous_id.pow 2))).inv₀ hden
+  have _hjac : IntervalIntegrable
+      (fun p : ℝ => (B ^ 2 + (v ^ 2 * p ^ 2 - A) ^ 2)⁻¹ * (2 * v ^ 2 * p))
+      MeasureTheory.volume 0 pMax := by
+    apply Continuous.intervalIntegrable
+    exact (hg.comp (show Continuous (fun p : ℝ => v ^ 2 * p ^ 2 - A) by fun_prop)).mul
+      (continuous_const.mul continuous_id)
+  have _hjac' := _hjac.const_mul (2 * v ^ 2)⁻¹
   have hsub :
       (∫ p in (0 : ℝ)..pMax,
         (B ^ 2 + (v ^ 2 * p ^ 2 - A) ^ 2)⁻¹ * (2 * v ^ 2 * p)) =

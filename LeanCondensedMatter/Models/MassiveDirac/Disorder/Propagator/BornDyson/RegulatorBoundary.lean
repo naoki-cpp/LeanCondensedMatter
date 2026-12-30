@@ -253,7 +253,7 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
     (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hdisorder : 0 < disorderStrength) (hmetal : |m| < probeEnergy)
-    (_hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
+    (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hrenorm :
       finiteCutoffContinuumBornBoundaryRealRenormalization
         v m probeEnergy disorderStrength hbar pMax < 1) :
@@ -273,10 +273,10 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
     (disorderStrength * fullAngleMomentumMeasurePrefactor hbar) * J.re
   have hlambda : lambda < 1 := by
     dsimp [lambda, J]
-    -- At zero broadening both sides have the same real part.
-    simpa [finiteCutoffContinuumBornBoundaryRealRenormalization,
-      finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_re,
-      pauliGreenDenominator, SpectralSide.regulator] using hrenorm
+    unfold finiteCutoffContinuumBornBoundaryRealRenormalization at hrenorm
+    unfold finiteCutoffContinuumBornDenominatorIntegralBoundaryValue at hrenorm ⊢
+    rw [dite_eq_left ⟨hvelocity, hmetal, hcutoff⟩] at hrenorm ⊢
+    exact hrenorm
   have hlambdaGap :
       lambda * (probeEnergy ^ 2 - m ^ 2) < probeEnergy ^ 2 - m ^ 2 := by
     simpa using mul_lt_mul_of_pos_right hlambda hgap
@@ -285,7 +285,8 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
     nlinarith [hlambdaGap, sq_nonneg m]
   have hJim : J.im ≠ 0 := by
     dsimp [J]
-    rw [finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_im]
+    rw [finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_im
+      side v m probeEnergy pMax hvelocity hmetal hcutoff]
     have hsign : side.sign ≠ 0 := by cases side <;> simp [SpectralSide.sign]
     exact mul_ne_zero (neg_ne_zero.mpr (inv_ne_zero (mul_ne_zero two_ne_zero
       (pow_ne_zero 2 hvelocity)))) (mul_ne_zero hsign Real.pi_ne_zero)

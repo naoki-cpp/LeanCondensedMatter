@@ -189,6 +189,43 @@ noncomputable def finiteCutoffContinuumBornDysonRadialGreenPauliKernel
   | .y => 0
   | .z => (p : ℂ) * (k0 * data.z)
 
+/-- The scalar radial kernel is integrable on the regulated momentum window. -/
+theorem intervalIntegrable_finiteCutoffContinuumBornDysonRadialGreenScalarKernel
+    (side : SpectralSide)
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
+    (hpMax : 0 ≤ pMax) :
+    IntervalIntegrable (fun p =>
+      finiteCutoffContinuumBornDysonRadialGreenScalarKernel
+        side v m probeEnergy broadening disorderStrength hbar pMax radius p)
+      MeasureTheory.volume 0 pMax := by
+  have ha := continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial
+    side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have harg : Continuous (fun p : ℝ => p * radius / hbar) :=
+    (continuous_id.mul continuous_const).div_const _
+  have hk := (continuous_polarFourierAngularKernel 0).comp harg
+  exact (Complex.continuous_ofReal.mul (hk.mul ha)).intervalIntegrable _ _
+
+/-- All three Pauli channels are integrable at fixed nonzero broadening. -/
+theorem intervalIntegrable_finiteCutoffContinuumBornDysonRadialGreenPauliKernel
+    (axis : PauliAxis) (side : SpectralSide)
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
+    (hpMax : 0 ≤ pMax) :
+    IntervalIntegrable (fun p =>
+      finiteCutoffContinuumBornDysonRadialGreenPauliKernel
+        axis side v m probeEnergy broadening disorderStrength hbar pMax radius p)
+      MeasureTheory.volume 0 pMax := by
+  have ha := continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
+    axis side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have harg : Continuous (fun p : ℝ => p * radius / hbar) :=
+    (continuous_id.mul continuous_const).div_const _
+  have hk (n : ℕ) := (continuous_polarFourierAngularKernel n).comp harg
+  cases axis
+  · exact (Complex.continuous_ofReal.mul ((hk 1).mul ha)).intervalIntegrable _ _
+  · exact intervalIntegrable_const
+  · exact (Complex.continuous_ofReal.mul ((hk 0).mul ha)).intervalIntegrable _ _
+
 /-- The pointwise radial Green entry kernel has exactly the scalar coefficient carried by the
 zeroth angular Fourier channel. -/
 theorem finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliScalarCoefficient

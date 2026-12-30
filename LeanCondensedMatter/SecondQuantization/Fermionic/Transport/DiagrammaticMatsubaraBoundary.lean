@@ -244,7 +244,8 @@ theorem peierlsThermalResponse_static_eq_zero_of_commute_position
     rfl
   · intro i j he
     change eigenbasisGibbsProbability data.energy β i = eigenbasisGibbsProbability data.energy β j
-    simp only [eigenbasisGibbsProbability, eigenbasisBoltzmannWeight, he]
+    simpa only [he, sub_self, zero_mul, Real.exp_zero, one_mul] using
+      eigenbasisGibbsProbability_eq_exp_gap_mul data.energy β j i
 
 end
 

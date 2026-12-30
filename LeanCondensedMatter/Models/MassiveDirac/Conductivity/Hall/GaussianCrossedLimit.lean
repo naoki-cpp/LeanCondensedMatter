@@ -178,7 +178,8 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
   have hlim : Tendsto (fun q => ∫ r in (0 : ℝ)..R, T (U q r)) (l.curry l)
       (𝓝 (∫ r in (0 : ℝ)..R, T (V r))) := by
     simp only [intervalIntegral.integral_of_le hR]
-    apply tendsto_integral_curry_of_norm_le_const l l _ _ (hT.comp hV).measurable C
+    refine (tendsto_integral_curry_of_norm_le_const l l (fun q r => T (U q r))
+      (fun r => T (V r)) (hT.comp hV).measurable C ?_ ?_).2.2
     · filter_upwards [hc, hB, hX, hY] with q hq hb hx hy
       refine ⟨(hT.comp hq).measurable, ?_⟩
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with r hr

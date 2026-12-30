@@ -81,6 +81,7 @@ The estimate uses the nonresonant sine formula; no Fourier transform is needed. 
 theorem spectralProfile_decay :
     Tendsto (fun frequency : ℝ => ‖frequency‖ * spectralProfile frequency)
       (cobounded ℝ) (𝓝 0) := by
+  have _hne : ∀ᶠ x : ℝ in cobounded ℝ, x ≠ 0 := eventually_ne_cobounded 0
   have hbound : ∀ᶠ x : ℝ in cobounded ℝ,
       ‖x‖ * spectralProfile x ≤ (2 / Real.pi) * ‖x⁻¹‖ := by
     filter_upwards [(tendsto_norm_cobounded_atTop (E := ℝ)).eventually (eventually_gt_atTop 0)]
@@ -106,6 +107,16 @@ theorem integral_spectralProfile : (∫ ω : ℝ, spectralProfile ω) = 1 := by
   have hfin : volume S ≠ ⊤ := by simp [S, Real.volume_Ioc]
   have h₁ : Integrable f := (integrable_indicator_iff hS).2 (integrableOn_const hfin)
   have h₂ : MemLp f 2 := memLp_indicator_const 2 hS.nullMeasurableSet 1 (.inr hfin)
+  have _hphase (w : ℝ) : Integrable (fun v : ℝ =>
+      Complex.exp (↑(-2 * Real.pi * v * w) * Complex.I) • f v) := by
+    simp only [smul_eq_mul]
+    apply h₁.bdd_mul (c := 1)
+    · exact Continuous.aestronglyMeasurable (by fun_prop)
+    · exact Eventually.of_forall fun v => (Complex.norm_exp_ofReal_mul_I _).le
+  have _hwin (w : ℝ) : IntegrableOn
+      (fun v : ℝ => Complex.exp (Complex.I * ↑(w * v))) S :=
+    Continuous.integrableOn_Ioc (by fun_prop)
+  have _hind (w : ℝ) := (integrable_indicator_iff hS).2 (_hwin w)
   have hF (w : ℝ) : 𝓕 f w = timeIntegral (-2 * Real.pi * w) 1 := by
     rw [Real.fourier_real_eq_integral_exp_smul, timeIntegral,
       intervalIntegral.integral_of_le zero_le_one, ← integral_indicator hS]
@@ -117,6 +128,16 @@ theorem integral_spectralProfile : (∫ ω : ℝ, spectralProfile ω) = 1 := by
       push_cast
       ring
     · simp [f, Set.indicator_of_notMem hx]
+  have _hf := h₂.norm.integrable_sq
+  have hFourier : MemLp (𝓕 f) 2 :=
+    (memLp_congr_ae (FourierPlancherel.fourier_ae_eq_L2 f h₁ h₂)).mpr (Lp.memLp _)
+  have hscaled : Integrable (fun w => ‖timeIntegral (-2 * Real.pi * w) 1‖ ^ 2) := by
+    simpa only [hF] using hFourier.norm.integrable_sq
+  have htime := (integrable_comp_mul_left_iff (fun ω => ‖timeIntegral ω 1‖ ^ 2)
+    (show -2 * Real.pi ≠ 0 by positivity)).mp hscaled
+  have _hprofile : Integrable spectralProfile := htime.div_const (2 * Real.pi)
+  have _hS : Integrable (S.indicator (fun _ => (1 : ℝ))) :=
+    (integrable_indicator_iff hS).2 (integrableOn_const hfin)
   have hnorm : (∫ x, ‖f x‖ ^ 2) = 1 := by
     have he : (fun x => ‖f x‖ ^ 2) = S.indicator (fun _ => (1 : ℝ)) := by
       funext x
@@ -139,6 +160,22 @@ theorem tendsto_scaled_spectralProfile
       (fun time : ℝ => ∫ energy : ℝ,
         (time * spectralProfile (time * energy)) * density energy)
       atTop (𝓝 (density 0)) := by
+  have hscaled (t : ℝ) : Integrable
+      (fun x : ℝ => t * spectralProfile (t * x) * density x) := by
+    have hcont : Continuous (fun x : ℝ => t * spectralProfile (t * x)) := by
+      simp only [spectralProfile, norm_timeIntegral_sq]
+      exact continuous_const.mul ((continuous_const.mul
+        ((Real.continuous_sinc.comp (by fun_prop)).pow 2)).div_const _)
+    apply hDensity.bdd_mul (c := ‖t‖ * (1 / (2 * Real.pi))) hcont.aestronglyMeasurable
+    refine Eventually.of_forall fun x => ?_
+    rw [norm_mul, Real.norm_eq_abs (spectralProfile _), abs_of_nonneg (spectralProfile_nonneg _)]
+    apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
+    simp only [spectralProfile, norm_timeIntegral_sq, one_pow, mul_one, one_mul]
+    exact div_le_div_of_nonneg_right
+      ((sq_le_one_iff_abs_le_one _).2 (Real.abs_sinc_le_one _)) (by positivity)
+  have _hsmul (t : ℝ) : Integrable (fun x : ℝ =>
+      (t ^ Module.finrank ℝ ℝ * spectralProfile (t • x)) • density x) := by
+    simpa only [Module.finrank_self, pow_one, smul_eq_mul] using hscaled t
   have h := tendsto_integral_comp_smul_smul_of_integrable
     (φ := spectralProfile) spectralProfile_nonneg integral_spectralProfile
     (by simpa using spectralProfile_decay) hDensity hContinuous

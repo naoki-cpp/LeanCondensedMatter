@@ -89,9 +89,10 @@ theorem integral_exp_smul_eq_initial_of_hasDerivAt [CompleteSpace E]
     module
   have hcont : Continuous (fun t : ℝ => Complex.exp (t • c) • g t) :=
     (Complex.continuous_exp.comp (continuous_id.smul continuous_const)).smul hg
-  have hint := integrableOn_of_norm_le_exp_mul _ Cg (c.re + ω) hc
-    hcont.aestronglyMeasurable (fun t ht => norm_exp_smul_le_of_norm_le_exp_mul
-      c (g t) Cg ω t (hgb t ht))
+  have hint : Integrable (fun t : ℝ => Complex.exp (t • c) • g t) (volume.restrict (Ioi 0)) :=
+    integrableOn_of_norm_le_exp_mul _ Cg (c.re + ω) hc
+      hcont.aestronglyMeasurable (fun t ht => norm_exp_smul_le_of_norm_le_exp_mul
+        c (g t) Cg ω t (hgb t ht))
   have hlim := tendsto_zero_of_norm_le_exp_mul _ Cf (c.re + ω) hc
     (fun t ht => norm_exp_smul_le_of_norm_le_exp_mul c (f t) Cf ω t (hfb t ht))
   have hi := integral_Ioi_of_hasDerivAt_of_tendsto
