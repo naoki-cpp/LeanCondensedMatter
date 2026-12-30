@@ -4,6 +4,8 @@ import LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum
 import LeanCondensedMatter.Models.OrbitalRelaxation.Finite
 import Mathlib.Algebra.Algebra.Spectrum.Basic
 import Mathlib.Data.Matrix.Basic
+import Mathlib.Data.Matrix.Diagonal
+import Mathlib.LinearAlgebra.Matrix.Defs
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.LinearCombination
@@ -52,12 +54,19 @@ theorem resolvent_t2gHamiltonian (t r : ℝ) (k : Fin 3 → ℝ) (z : ℂ)
   simp only [hH, he]
   exact Algebra.resolvent_smul_one_add_of_mul_self_eq_smul h _ z ht hr
 
-private theorem complex_outer_add_transverse (k : Fin 3 → ℝ) :
-    (Matrix.vecMulVec k k).map Complex.ofReal + (transverse k).map Complex.ofReal =
-      ((k ⬝ᵥ k : ℝ) : ℂ) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
-  let M : OrbitalMatrix →ₐ[ℝ] Matrix (Fin 3) (Fin 3) ℂ := (Algebra.ofId ℝ ℂ).mapMatrix
-  change M (Matrix.vecMulVec k k) + M (transverse k) = _
-  rw [← map_add, outer_add_transverse, map_smul, map_one, ← Complex.coe_smul]
+private theorem resolvent_t2gHamiltonian_eq_correction (t r : ℝ) {k : Fin 3 → ℝ} (hk : k ≠ 0) (z : ℂ)
+    (ht : z - ↑(t * (k ⬝ᵥ k)) ≠ 0) (hr : z - ↑((t + r) * (k ⬝ᵥ k)) ≠ 0) :
+    let q := k ⬝ᵥ k
+    let u := z - ↑(t * q)
+    let v := z - ↑((t + r) * q)
+    resolvent ((t2gHamiltonian t r k).map Complex.ofReal) z =
+      u⁻¹ • (1 : Matrix (Fin 3) (Fin 3) ℂ) +
+        (v⁻¹ - u⁻¹) • ((↑q : ℂ)⁻¹ • (transverse k).map Complex.ofReal) := by
+  intro q u v
+  have he : u - v = (r : ℂ) * ↑q := by dsimp [u, v]; push_cast; ring
+  rw [(resolvent_t2gHamiltonian t r k z ht hr).2, Matrix.map_smul' _ _ _ Complex.ofReal_mul,
+    smul_add, inv_sub_inv' hr ht, he, mul_comm _ u⁻¹, mul_smul, mul_smul, mul_smul,
+    smul_inv_smul₀ (Complex.ofReal_ne_zero.mpr (mt dotProduct_self_eq_zero.mp hk))]
 
 /-- For nonzero momentum, the longitudinal and transverse contributions
 carry the two denominators of Manchon et al., arXiv:2512.06355v1, Eq. (4).
@@ -68,22 +77,14 @@ theorem resolvent_t2gHamiltonian_eq_projectors (t r : ℝ) {k : Fin 3 → ℝ} (
       ((k ⬝ᵥ k : ℝ) : ℂ)⁻¹ •
         ((z - ↑(t * (k ⬝ᵥ k)))⁻¹ • (Matrix.vecMulVec k k).map Complex.ofReal +
          (z - ↑((t + r) * (k ⬝ᵥ k)))⁻¹ • (transverse k).map Complex.ofReal) := by
-  let M : OrbitalMatrix →ₐ[ℝ] Matrix (Fin 3) (Fin 3) ℂ := (Algebra.ofId ℝ ℂ).mapMatrix
-  let q : ℂ := ↑(k ⬝ᵥ k)
-  let u : ℂ := z - ↑(t * (k ⬝ᵥ k))
-  let v : ℂ := z - ↑((t + r) * (k ⬝ᵥ k))
-  have hsum : M (Matrix.vecMulVec k k) + M (transverse k) = q • 1 := complex_outer_add_transverse k
-  have hdiff : q * (u⁻¹ * (v⁻¹ * ↑r)) = v⁻¹ - u⁻¹ := by
-    have he : u - v = ↑r * q := by dsimp [u, v, q]; push_cast; ring
-    rw [inv_sub_inv' hr ht, he]
-    ring
-  rw [(resolvent_t2gHamiltonian t r k z ht hr).2]
-  apply (eq_inv_smul_iff₀ (Complex.ofReal_ne_zero.mpr (mt dotProduct_self_eq_zero.mp hk))).mpr
-  change q • (u⁻¹ • (1 + v⁻¹ • M (r • transverse k))) =
-    u⁻¹ • M (Matrix.vecMulVec k k) + v⁻¹ • M (transverse k)
-  rw [map_smul, ← Complex.coe_smul, smul_add, smul_add, smul_comm q u⁻¹, ← hsum, smul_add,
-    smul_smul v⁻¹, smul_smul u⁻¹, smul_smul q, hdiff, sub_smul]
-  abel
+  have hq := Complex.ofReal_ne_zero.mpr (mt dotProduct_self_eq_zero.mp hk)
+  have hsum := congrArg (Matrix.map · Complex.ofReal) (outer_add_transverse k)
+  rw [Matrix.map_add _ Complex.ofReal_add, Matrix.map_smul' _ _ _ Complex.ofReal_mul,
+    Matrix.map_one _ Complex.ofReal_zero Complex.ofReal_one] at hsum
+  rw [resolvent_t2gHamiltonian_eq_correction t r hk z ht hr]
+  apply (eq_inv_smul_iff₀ hq).mpr
+  rw [smul_add, smul_comm _ (_⁻¹ : ℂ), smul_comm _ (_ - _ : ℂ), smul_inv_smul₀ hq,
+    ← hsum, smul_add, sub_smul, add_assoc, add_sub_cancel]
 
 /-- The longitudinal and transverse weights in the trace are one and two.
 The formula includes coincident energies, even at zero momentum. -/
@@ -124,8 +125,6 @@ theorem mul_advanced_sub_retarded_mul_t2gHamiltonian
         ((zA - ↑((t + r) * q))⁻¹ - (zA - ↑(t * q))⁻¹) • (X * P) -
         ((zR - ↑((t + r) * q))⁻¹ - (zR - ↑(t * q))⁻¹) • (P * X) := by
   let q := k ⬝ᵥ k
-  let P := (↑q : ℂ)⁻¹ • (transverse k).map Complex.ofReal
-  let Q := (↑q : ℂ)⁻¹ • (Matrix.vecMulVec k k).map Complex.ofReal
   let zR : ℂ := ε + (Γ : ℂ) * Complex.I
   let zA : ℂ := ε - (Γ : ℂ) * Complex.I
   have hR (e : ℝ) : zR - ↑e ≠ 0 := by
@@ -134,11 +133,6 @@ theorem mul_advanced_sub_retarded_mul_t2gHamiltonian
   have hA (e : ℝ) : zA - ↑e ≠ 0 := by
     intro h; apply hΓ
     simpa [zA, Complex.mul_im] using congrArg Complex.im h
-  have hQP : Q + P = 1 := by
-    change (↑q : ℂ)⁻¹ • (Matrix.vecMulVec k k).map Complex.ofReal +
-      (↑q : ℂ)⁻¹ • (transverse k).map Complex.ofReal = 1
-    rw [← smul_add, complex_outer_add_transverse]
-    exact inv_smul_smul₀ (Complex.ofReal_ne_zero.mpr (mt dotProduct_self_eq_zero.mp hk)) _
   have hs := Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel (ε - t * q) Γ
   have he : (zA - ↑(t * q))⁻¹ - (zR - ↑(t * q))⁻¹ =
       2 * Complex.I * (Lorentzian.spectralKernel (ε - t * q) Γ : ℂ) := by
@@ -148,15 +142,10 @@ theorem mul_advanced_sub_retarded_mul_t2gHamiltonian
       dsimp [zR]; push_cast; ring
     rw [ha, hr, ← neg_sub, hs]
     ring
-  have hG (z : ℂ) (ht : z - ↑(t * q) ≠ 0) (hr : z - ↑((t + r) * q) ≠ 0) :
-      resolvent ((t2gHamiltonian t r k).map Complex.ofReal) z =
-        (z - ↑(t * q))⁻¹ • Q + (z - ↑((t + r) * q))⁻¹ • P := by
-    rw [resolvent_t2gHamiltonian_eq_projectors t r hk z ht hr, smul_add,
-      smul_comm (↑q : ℂ)⁻¹ ((z - ↑(t * q))⁻¹),
-      smul_comm (↑q : ℂ)⁻¹ ((z - ↑((t + r) * q))⁻¹)]
-  change X * resolvent _ zA - resolvent _ zR * X = _ + _ • (X * P) - _ • (P * X)
-  rw [hG zA (hA _) (hA _), hG zR (hR _) (hR _), eq_sub_of_add_eq hQP, ← he]
-  simp only [mul_add, add_mul, mul_smul_comm, smul_mul_assoc, mul_sub, sub_mul, mul_one, one_mul]
+  dsimp only
+  rw [resolvent_t2gHamiltonian_eq_correction t r hk zA (hA _) (hA _),
+    resolvent_t2gHamiltonian_eq_correction t r hk zR (hR _) (hR _), ← he]
+  simp only [mul_add, add_mul, mul_smul_comm, smul_mul_assoc, mul_one, one_mul]
   module
 
 end QuantumTheory.Models.OrbitalRelaxation
