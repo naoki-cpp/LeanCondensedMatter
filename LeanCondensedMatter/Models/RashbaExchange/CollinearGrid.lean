@@ -245,7 +245,7 @@ theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
       Transport.adiabaticElectricFieldFactor]
     simp only [Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_zero, Complex.ofReal_neg,
       mul_zero, add_zero, ← mul_div_assoc]
-    congr 1
+    apply congrArg (fun z : ℂ => z / ((g ^ 2 + (hbar * η) ^ 2 : ℝ) : ℂ))
     ring
   rw [hresponse, Transport.finiteVolumeConductivityNormalization_cancel_factor V 0 η (Or.inr hη.ne'),
     ← Complex.ofReal_div, div_div, mul_comm _ V.volume]

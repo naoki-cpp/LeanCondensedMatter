@@ -130,8 +130,7 @@ theorem neg_integral_densityMode_eq_lindhard (σ : Equiv.Perm M) (ν : ℝ)
         simp [he, hocc]
         ring
       · rw [Complex.simplePoleFinitePart_eq_div _ _ (Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr he))]
-        simp [he]
-        ring
+        simp [he, ← neg_div, neg_sub]
     · intro i _ hi
       simp [hi]
     · simp
@@ -143,8 +142,7 @@ theorem neg_integral_densityMode_eq_lindhard (σ : Equiv.Perm M) (ν : ℝ)
         intro h
         exact hn (by simpa using congrArg Complex.im h)
       rw [Complex.simplePoleFinitePart_eq_div _ _ hd, Complex.simplePoleFinitePart_eq_div _ _ hd]
-      simp [f]
-      ring
+      simp [f, ← neg_div, neg_sub]
     · intro i _ hi
       simp [hi]
     · simp
