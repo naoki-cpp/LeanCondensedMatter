@@ -1,5 +1,9 @@
 import LeanCondensedMatter.Models.RashbaExchange.Model
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -72,6 +76,102 @@ theorem isLeast_upperBandEnergy (hm : 0 < p.effectiveMass) :
         exact le_add_of_nonneg_left (by positivity))
     simpa only [bandEnergy, bandSign_upper, one_mul] using
       h.trans (le_add_of_nonneg_left (kineticEnergy_nonneg p hm x y))
+
+/-- Radius from the outer root of the kinetic-energy equation.
+In the open exchange gap this is the unique Fermi radius. -/
+def outerFermiRadius (μ : ℝ) : ℝ :=
+  let L := p.effectiveMass * p.rashbaVelocity ^ 2
+  let d := Real.sqrt ((μ + L) ^ 2 + (p.exchangeSplitting ^ 2 - μ ^ 2))
+  Real.sqrt (2 * p.effectiveMass * (μ + L + d))
+
+/-- In the open exchange gap at zero momentum the only Fermi contour is
+a simple circle on the lower band. The strict Fermi sea is its interior.
+Here `d` is half the separation of the two roots in kinetic energy and
+`m (L + d) v = r d` gives the radial group velocity without a quotient. -/
+theorem single_fermi_circle (hm : 0 < p.effectiveMass) {μ : ℝ}
+    (hμ : |μ| < |p.exchangeSplitting|) :
+    let L := p.effectiveMass * p.rashbaVelocity ^ 2
+    let d := Real.sqrt ((μ + L) ^ 2 + (p.exchangeSplitting ^ 2 - μ ^ 2))
+    let r := outerFermiRadius p μ
+    0 < d ∧ 0 < r ∧ spinOrbitEnergy p r 0 = L + d ∧
+    (∀ b x y, bandEnergy p b x y = μ ↔ b = .lower ∧ x ^ 2 + y ^ 2 = r ^ 2) ∧
+    (∀ b x y, bandEnergy p b x y < μ ↔ b = .lower ∧ x ^ 2 + y ^ 2 < r ^ 2) ∧
+    ∃ v : ℝ, 0 < v ∧ HasDerivAt (fun x => bandEnergy p .lower x 0) v r ∧
+      p.effectiveMass * (L + d) * v = r * d := by
+  intro L d r
+  have hgap := sub_pos.mpr (sq_lt_sq.mpr hμ)
+  have hd : 0 < d := Real.sqrt_pos.mpr (by positivity)
+  have hd2 : d ^ 2 = (μ + L) ^ 2 + (p.exchangeSplitting ^ 2 - μ ^ 2) :=
+    Real.sq_sqrt (by positivity)
+  have hroot : |μ + L| < d := by
+    rw [← sq_lt_sq₀ (abs_nonneg _) hd.le, sq_abs, hd2]
+    exact lt_add_of_pos_right _ hgap
+  obtain ⟨hneg, hpos⟩ := abs_lt.mp hroot
+  have ht : 0 < μ + L + d := by linarith
+  have hm₂ := mul_pos two_pos hm
+  have hrad := mul_pos hm₂ ht
+  have hr : 0 < r := Real.sqrt_pos.mpr hrad
+  have hr2 : r ^ 2 = 2 * p.effectiveMass * (μ + L + d) := Real.sq_sqrt hrad.le
+  have hL : 0 ≤ L := mul_nonneg hm.le (sq_nonneg _)
+  have he : 0 < L + d := by positivity
+  have hm' := hm₂.ne'
+  have hupper (x y : ℝ) : μ < bandEnergy p .upper x y :=
+    ((le_abs_self μ).trans_lt hμ).trans_le
+      ((isLeast_upperBandEnergy p hm).2 ⟨(x, y), rfl⟩)
+  have factor (x y : ℝ) :
+      (bandEnergy p .lower x y - μ) * (bandEnergy p .upper x y - μ) =
+      (kineticEnergy p x y - (μ + L + d)) * (kineticEnergy p x y - (μ + L - d)) := by
+    have h := spinOrbitEnergy_sq_eq p hm x y
+    rw [sq_abs] at h
+    simp only [bandEnergy, bandSign_lower, bandSign_upper, neg_one_mul, one_mul]
+    change spinOrbitEnergy p x y ^ 2 = 2 * L * kineticEnergy p x y + _ at h
+    linear_combination hd2 - h
+  have signs (x y : ℝ) :
+      (bandEnergy p .lower x y = μ ↔ x ^ 2 + y ^ 2 = r ^ 2) ∧
+      (bandEnergy p .lower x y < μ ↔ x ^ 2 + y ^ 2 < r ^ 2) := by
+    have hu := sub_pos.mpr (hupper x y)
+    have hn : 0 < kineticEnergy p x y - (μ + L - d) := by
+      linarith [kineticEnergy_nonneg p hm x y]
+    have neg {a b : ℝ} (hb : 0 < b) : a * b < 0 ↔ a < 0 := by
+      simp [mul_neg_iff, hb, hb.not_gt]
+    have eq := congrArg (· = (0 : ℝ)) (factor x y)
+    have lt := congrArg (· < (0 : ℝ)) (factor x y)
+    simp only [mul_eq_zero, hu.ne', hn.ne', or_false] at eq
+    simp only [neg hu, neg hn] at lt
+    rw [hr2, mul_comm (2 * p.effectiveMass)]
+    simpa only [sub_eq_zero, sub_neg, kineticEnergy, div_eq_iff hm', div_lt_iff₀ hm₂]
+      using And.intro (iff_of_eq eq) (iff_of_eq lt)
+  have hE : spinOrbitEnergy p r 0 = L + d := by
+    have h := (signs r 0).1.mpr (by simp)
+    have ht' : kineticEnergy p r 0 = μ + L + d := by
+      rw [kineticEnergy, div_eq_iff hm', hr2]
+      simp [mul_comm]
+    rw [bandEnergy, bandSign_lower, ht', neg_one_mul] at h
+    linarith
+  refine ⟨hd, hr, hE, ?_, ?_, ?_⟩
+  · intro b x y
+    cases b <;> simp [(signs x y).1, (hupper x y).ne']
+  · intro b x y
+    cases b <;> simp [(signs x y).2, (hupper x y).not_gt]
+  · have hp : HasDerivAt (fun x : ℝ => x ^ 2) (2 * r) r := by
+      simpa using hasDerivAt_pow 2 r
+    simp only [spinOrbitEnergy, spinOrbitEnergySq, zero_pow (by decide : 2 ≠ 0), add_zero] at hE
+    have hs := Real.sqrt_pos.mp (he.trans_eq hE.symm)
+    have hs' := (mul_pos two_pos (Real.sqrt_pos.mpr hs)).ne'
+    have hv := (hp.div_const (2 * p.effectiveMass)).sub
+      (((hp.const_mul (p.rashbaVelocity ^ 2)).add_const (p.exchangeSplitting ^ 2)).sqrt hs.ne')
+    rw [hE] at hv
+    have hden : 2 * (L + d) ≠ 0 := by positivity
+    let v := 2 * r / (2 * p.effectiveMass) - p.rashbaVelocity ^ 2 * (2 * r) / (2 * (L + d))
+    have hv' : p.effectiveMass * (L + d) * v = r * d := by
+      dsimp only [v]
+      field_simp [hm.ne', he.ne']
+      dsimp only [L]
+      ring
+    refine ⟨v, ?_, ?_, hv'⟩
+    · exact (mul_pos_iff_of_pos_left (mul_pos hm he)).mp (hv'.symm ▸ mul_pos hr hd)
+    simpa only [bandEnergy, bandSign_lower, neg_one_mul, ← sub_eq_add_neg, kineticEnergy,
+      spinOrbitEnergy, spinOrbitEnergySq, zero_pow (by decide : 2 ≠ 0), add_zero, v] using! hv
 
 /-- The lower-band minimum for positive effective mass, in the energy convention
 of the unshifted model. A sufficiently strong linear term moves it to a ring. -/

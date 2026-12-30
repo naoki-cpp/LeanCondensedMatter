@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -22,6 +23,15 @@ variable (p : HamiltonianParameters)
 /-- The upper edge at zero momentum measured from the lower-band bottom. -/
 def resonanceEnergy : ℝ :=
   |p.exchangeSplitting| - lowerBandMinimum p
+
+/-- Measuring energy from the lower-band minimum sends the open exchange gap
+to the resonance interval. The endpoints correspond to states at zero momentum. -/
+theorem mem_resonance_iff (μ : ℝ) :
+    μ - lowerBandMinimum p ∈
+      Set.Ioo (resonanceEnergy p - 2 * |p.exchangeSplitting|) (resonanceEnergy p) ↔
+    |μ| < |p.exchangeSplitting| := by
+  rw [Set.mem_Ioo, resonanceEnergy, abs_lt]
+  constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
 
 /-- The lower minimum lies at the origin or on a circle, with the equality
 case in the first branch. -/

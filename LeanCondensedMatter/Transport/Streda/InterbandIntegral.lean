@@ -53,31 +53,16 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentere
       hweight.comp continuous_fst.continuousOn (fun _ hp => hp.1)
     exact (hw.mul continuousOn_const).mul
       (hDc.continuousOn.inv₀ (fun p hp => Complex.ofReal_ne_zero.mpr (hD p hp)))
-  let K (s x Γ : ℝ) : ℂ :=
-    (Γ : ℂ) * (((x : ℂ) + ((s * Γ : ℝ) : ℂ) * Complex.I)⁻¹) ^ 2
-  have hterm (s : ℝ) (hs : s ^ 2 = 1) (z : ℂ) :
-      Tendsto (fun Γ : ℝ => ∫ x in -radius..radius, K s x Γ * (F (x, Γ) * z))
-        (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) :=
+  have hterm (s : ℝ) (hs : s ^ 2 = 1) (z : ℂ) :=
     Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero
       (fun p => F p * z) s radius hs hradius ⟨1, zero_lt_one, hF.mul continuousOn_const⟩
-  have hsum := (hterm 1 (by norm_num) forward).sub (hterm (-1) (by norm_num) reverse)
+  obtain ⟨hf, hfi⟩ := hterm 1 (by norm_num) forward
+  obtain ⟨hr, hri⟩ := hterm (-1) (by norm_num) reverse
+  have hsum := hf.sub hr
   rw [sub_self] at hsum
   apply hsum.congr'
-  filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0),
-    nhdsWithin_le_nhds (Iio_mem_nhds (show (0 : ℝ) < 1 by norm_num))]
-    with Γ hΓ hsmall
-  have hslice : ContinuousOn (fun x : ℝ => F (x, Γ)) (Set.uIcc (-radius) radius) := by
-    rw [Set.uIcc_of_le (by linarith : -radius ≤ radius)]
-    exact hF.comp (by fun_prop) (fun x hx => ⟨hx, hΓ.le, hsmall.le⟩)
-  have hK (s : ℝ) (hs : s ≠ 0) : Continuous (fun x : ℝ => K s x Γ) := by
-    unfold K
-    refine continuous_const.mul (((Complex.continuous_ofReal.add continuous_const).inv₀ ?_).pow 2)
-    intro x hz
-    exact mul_ne_zero hs hΓ.ne' (by simpa using congrArg Complex.im hz)
-  have hi (s : ℝ) (hs : s ≠ 0) (z : ℂ) :
-      IntervalIntegrable (fun x => K s x Γ * (F (x, Γ) * z)) MeasureTheory.volume (-radius) radius :=
-    ((hK s hs).continuousOn.mul (hslice.mul continuousOn_const)).intervalIntegrable
-  rw [← intervalIntegral.integral_sub (hi 1 one_ne_zero forward) (hi (-1) (by norm_num) reverse)]
+  filter_upwards [hfi, hri, self_mem_nhdsWithin] with Γ h₁ h₂ hΓ
+  rw [← intervalIntegral.integral_sub h₁ h₂]
   apply intervalIntegral.integral_congr
   intro x _
   unfold scalarBastinBandPairContribution
@@ -86,7 +71,7 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentere
     scalarResolventCoefficient_spectralParameter,
     show source + x - source = x by ring]
   simp only [spectralParameter, spectralParameterOfRegulator, SpectralSide.regulator,
-    SpectralSide.sign, K, F, D, gap,
+    SpectralSide.sign, F, D, gap,
     one_mul, neg_one_mul, Lorentzian.spectralKernel, ite_eq_right (show 0 < Γ from hΓ).ne', Complex.ofReal_div, Complex.ofReal_add,
     Complex.ofReal_pow, Complex.ofReal_neg]
   have _hne : (Γ : ℂ) ^ 2 + ((source : ℂ) - (target : ℂ) + (x : ℂ)) ^ 2 ≠ 0 := by
