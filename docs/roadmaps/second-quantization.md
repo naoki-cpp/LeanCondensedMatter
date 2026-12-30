@@ -31,7 +31,9 @@ including for the two-point quotient.
 
 For finite modes, the [two-time commutator](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticResponse.lean)
 of one-body observables under `dΓ(h)` depends only on the time lag if the
-one-particle density is diagonal in the energy basis. The Lie property of
+[one-body density matrix](../../LeanCondensedMatter/SecondQuantization/Fermionic/Algebra/OneBodyDensity.lean)
+is diagonal in the energy basis. By `oneBodyDensityMatrix_eq_diagonal_iff`,
+this is equivalent to `⟨dΓ(A)⟩ = ∑ᵢ nᵢ Aᵢᵢ` for every `A`. The Lie property of
 `dΓ` gives weights `(i/ℏ)(nᵢ−nⱼ) Aᵢⱼ Bⱼᵢ` at gaps `εᵢ−εⱼ` without full-state
 stationarity or Wick factorization. At positive switching rate, add the
 occupation-weighted mean of the supplied contact.
