@@ -341,17 +341,17 @@ theorem norm_bornScatteringTerm_sub_le
     (hm : Continuous m) (hn : Continuous n)
     (M D : ℝ) (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
     (t : ℝ) (hD : ∀ s ∈ Set.uIoc 0 t, ‖m s - n s‖ ≤ D) :
-    ‖ensemble.bornScatteringTerm hbar hbar_pos m t -
-      ensemble.bornScatteringTerm hbar hbar_pos n t‖ ≤
+    ‖ensemble.bornScatteringTerm hbar hbar_pos m hm t -
+      ensemble.bornScatteringTerm hbar hbar_pos n hn t‖ ≤
       4 * ‖Complex.I / (hbar : ℂ)‖ ^ 2 * M ^ 2 * D * |t| := by
   let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
   let E := heisenbergEvolution (freePropagatorGroup system)
   let c : ℂ := -(Complex.I / (hbar : ℂ))
-  let F (p : ℝ → Op) (ω : Ω) : Op :=
+  let F (p : ℝ → Op) (_hp : Continuous p) (ω : Ω) : Op :=
     ⁅(ensemble.impurityPotential ω).1, E (-t) (∫ s in (0 : ℝ)..t,
       E s ⁅(ensemble.impurityPotential ω).1, p s⁆)⁆
   let d : ℝ → Op := fun s => m s - n s
-  have hF (ω : Ω) : F m ω - F n ω = F d ω := by
+  have hF (ω : Ω) : F m hm ω - F n hn ω = F d (hm.sub hn) ω := by
     let C := commutator ℂ Op (ensemble.impurityPotential ω).1
     have him : IntervalIntegrable (fun s => E s ⁅(ensemble.impurityPotential ω).1, m s⁆)
         MeasureTheory.volume 0 t :=
@@ -367,12 +367,12 @@ theorem norm_bornScatteringTerm_sub_le
     dsimp only [F]
     simp_rw [hsplit]
     rw [intervalIntegral.integral_sub him hin, map_sub, lie_sub]
-  change ‖c • (c • ensemble.average (F m)) -
-    c • (c • ensemble.average (F n))‖ ≤ _
+  change ‖c • (c • ensemble.average (F m hm)) -
+    c • (c • ensemble.average (F n hn))‖ ≤ _
   rw [← smul_sub, ← smul_sub, ← map_sub]
-  have heq : F m - F n = F d := funext hF
+  have heq : F m hm - F n hn = F d (hm.sub hn) := funext hF
   rw [heq, norm_smul, norm_smul]
-  have hbound (ω : Ω) : ‖F d ω‖ ≤ 2 * M * ((2 * M * D) * |t|) := by
+  have hbound (ω : Ω) : ‖F d (hm.sub hn) ω‖ ≤ 2 * M * ((2 * M * D) * |t|) := by
     apply norm_lie_le_of_le _ _ (hpotential ω)
     simp only [E, norm_heisenbergEvolution]
     simpa only [sub_zero] using intervalIntegral.norm_integral_le_of_norm_le_const
@@ -380,7 +380,7 @@ theorem norm_bornScatteringTerm_sub_le
       (f := fun s => E s ⁅(ensemble.impurityPotential ω).1, d s⁆) (fun s hs => by
         simp only [E, norm_heisenbergEvolution]
         exact norm_lie_le_of_le _ _ (hpotential ω) (hD s hs))
-  have havg := ensemble.law.norm_finiteWeightedAverage_le_of_forall (F d)
+  have havg := ensemble.law.norm_finiteWeightedAverage_le_of_forall (F d (hm.sub hn))
     (2 * M * ((2 * M * D) * |t|)) hbound
   calc
     _ ≤ ‖c‖ * (‖c‖ * (2 * M * ((2 * M * D) * |t|))) :=
@@ -402,7 +402,9 @@ theorem norm_deriv_average_sub_born_le
     let m := fun s => ensemble.average (fun ξ => X ξ s)
     let c : ℂ := -(Complex.I / (hbar : ℂ))
     ‖deriv m t - (c • ⁅ensemble.baseHamiltonian.1, m t⁆ +
-      ensemble.bornScatteringTerm hbar hbar_pos m t)‖ ≤
+      ensemble.bornScatteringTerm hbar hbar_pos m
+        (LinearMap.continuous_finiteWeightedAverage ensemble.law.weights X
+          (fun ξ => continuous_iff_continuousAt.2 fun s => (hX s ξ).continuousAt)) t)‖ ≤
       48 * ‖c‖ ^ 3 * M ^ 3 * ‖X₀‖ * |t| ^ 2 := by
   intro m c
   let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
@@ -570,16 +572,16 @@ theorem norm_deriv_average_add_collisionIntegral_le
       _ = D := by dsimp only [D]; ring
   have hlocal := ensemble.norm_bornScatteringTerm_sub_le hbar hbar_pos m n
     hm hn M D hpotential t hD
-  have heq : ensemble.bornScatteringTerm hbar hbar_pos n t =
+  have heq : ensemble.bornScatteringTerm hbar hbar_pos n hn t =
       -ensemble.finiteTimeRegularizedBornCollisionIntegral hbar hbar_pos 0 t (m t) :=
     ensemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral hbar hbar_pos t (m t)
   rw [heq, sub_neg_eq_add, abs_of_nonneg ht] at hlocal
   have hborn := ensemble.norm_deriv_average_sub_born_le hcentered hbar hbar_pos
     X hX X₀ hinit M hpotential t
   change ‖deriv m t - (c • ⁅ensemble.baseHamiltonian.1, m t⁆ +
-      ensemble.bornScatteringTerm hbar hbar_pos m t)‖ ≤ _ at hborn
+      ensemble.bornScatteringTerm hbar hbar_pos m hm t)‖ ≤ _ at hborn
   rw [abs_of_nonneg ht] at hborn
-  let P := ensemble.bornScatteringTerm hbar hbar_pos m t
+  let P := ensemble.bornScatteringTerm hbar hbar_pos m hm t
   let J := ensemble.finiteTimeRegularizedBornCollisionIntegral hbar hbar_pos 0 t (m t)
   let Q := c • ⁅ensemble.baseHamiltonian.1, m t⁆
   change ‖deriv m t - Q + J‖ ≤ _

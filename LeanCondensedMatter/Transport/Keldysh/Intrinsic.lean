@@ -80,7 +80,7 @@ structure SeaBound (i j : ι) (a μ P F : ℝ) : Prop where
 /-- Integrate the field insertion bound over the occupied window and disk. -/
 theorem norm_sigmaII_sub_intrinsic_le (i j : ι) {a μ hbar P F : ℝ} [NeZero hbar]
     (hP : 0 < P) (h : D.SeaBound i j a μ P F) :
-    ‖D.sigmaII i j a μ hbar P - D.intrinsic.sigmaII i j a μ hbar P‖ ≤
+    ‖D.sigmaII i j a μ hbar P h.total - D.intrinsic.sigmaII i j a μ hbar P h.reference‖ ≤
       |bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar)| *
         (P * (2 * F * |μ - a| * (2 * Real.pi)) * P) := by
   obtain ⟨h₁, h₂, hint, hfield⟩ := h
@@ -113,19 +113,21 @@ theorem norm_sigmaII_sub_intrinsic_le (i j : ι) {a μ hbar P F : ℝ} [NeZero h
 variable (R : LinearField V (ℝ × ℝ) (Fin 2))
 
 /-- Real, antisymmetric sheet response on the occupied interval [a, μ]. -/
-def hall (a μ q hbar P : ℝ) [NeZero hbar] (hq : q ≠ 0) : ℝ :=
+def hall (a μ q hbar P : ℝ) [NeZero hbar] (hq : q ≠ 0)
+    (hI : R.SurfaceIntegrable μ P) (hII : R.SeaIntegrable a μ P) : ℝ :=
   let σ : ConductivityTensor (Fin 2) := ⟨fun i j =>
-    R.sigmaI i j μ hbar P + R.sigmaII i j a μ hbar P⟩
+    R.sigmaI i j μ hbar P (hI i j) + R.sigmaII i j a μ hbar P (hII i j)⟩
   (σ.dimensionlessPair q hbar hq).sxy.re
 
 /-- A common bound on the two ordered sea corrections controls their
 antisymmetric combination in units of the conductance quantum. -/
 theorem hall_sea_le (q : ℝ) (hq : q ≠ 0) {a μ hbar P S : ℝ} [NeZero hbar]
-    (h : ∀ i j, ‖R.sigmaII i j a μ hbar P -
-      R.intrinsic.sigmaII i j a μ hbar P‖ ≤ S) :
+    (ht : R.SeaIntegrable a μ P) (hr : R.intrinsic.SeaIntegrable a μ P)
+    (h : ∀ i j, ‖R.sigmaII i j a μ hbar P (ht i j) -
+      R.intrinsic.sigmaII i j a μ hbar P (hr i j)‖ ≤ S) :
     let L := dimensionlessSheetConductivity q hbar hq
-    let T := fun i j => R.sigmaII i j a μ hbar P
-    let T₀ := fun i j => R.intrinsic.sigmaII i j a μ hbar P
+    let T := fun i j => R.sigmaII i j a μ hbar P (ht i j)
+    let T₀ := fun i j => R.intrinsic.sigmaII i j a μ hbar P (hr i j)
     |(L ((T 0 1 - T 1 0) / 2)).re - (L ((T₀ 0 1 - T₀ 1 0) / 2)).re| ≤ ‖L‖ * S := by
   intro L T T₀
   have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero

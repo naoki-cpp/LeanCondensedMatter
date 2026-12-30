@@ -47,7 +47,8 @@ theorem infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable
     (channel : ResponseChannel H) (ω η : ℝ) (hη : 0 < η) :
     finiteVolumeConductivityFromVectorPotential volume ω η
       (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
-        system.hbar ((eigenbasisDensityOperator system data).expectation) ω η) =
+        system.hbar ((eigenbasisDensityOperator system data).expectation) ω η
+          (adiabaticIntegrable_of_bounded_pos system _ _ _ ω η hη).lag) =
       finiteConductivityTableValue volume system.hbar ω η
         (finiteConductivityTableOfEigenbasis system data channel) := by
   rw [ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse
@@ -68,7 +69,8 @@ theorem displacementConductivity_eq
       (ResponseChannel.infiniteTimeAdiabaticResponse
           (ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1)
           (freePropagatorGroup system)
-          system.hbar expectation ω η) =
+          system.hbar expectation ω η
+          (adiabaticIntegrable_of_bounded_pos system _ _ _ ω η hη).lag) =
       -adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system)
         system.hbar expectation D B ω η
         (adiabaticIntegrable_of_bounded_pos system _ _ _ _ _ hη).integrable / (volume.volume : ℂ) := by
@@ -100,7 +102,8 @@ theorem properCurrentConductivity_eq_transport_add_sourceMoment
     let σ := fun channel : ResponseChannel H =>
       finiteVolumeConductivityFromVectorPotential volume ω η
         (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
-          system.hbar expectation ω η)
+          system.hbar expectation ω η
+          (adiabaticIntegrable_of_bounded_pos system _ _ _ ω η hη).lag)
     σ (ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1
       (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) (F B) 1) =
       σ { measured := j h, source := F B, observableVariation := j (-B) } +
@@ -129,13 +132,22 @@ theorem displacementConductivity_eq_finiteLehmannTable
       (ResponseChannel.infiniteTimeAdiabaticResponse
           (ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1)
           (freePropagatorGroup system)
-          system.hbar ((eigenbasisDensityOperator system data).expectation) ω η) =
+          system.hbar ((eigenbasisDensityOperator system data).expectation) ω η
+          (adiabaticIntegrable_of_bounded_pos system _ _ _ ω η hη).lag) =
       -finiteLehmannTableResponse system.hbar ω η
         (finiteLehmannTableOfEigenbasis system data D B) / (volume.volume : ℂ) := by
   rw [displacementConductivity_eq volume system _
     (isStationary_eigenbasisDensityOperator system data) D B ω η hη,
     finiteLehmannTableResponse_ofEigenbasis,
     adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries _ _ _ _ _ _ hη]
+
+private theorem summable_zeroGapTransitionWeights
+    (system : BoundedFreeSystem H) (data : EnergyEigenbasisLehmannData system ι)
+    (D B : H →L[ℂ] H) :
+    Summable (fun mn : {mn : ι × ι | data.energy mn.1 = data.energy mn.2} =>
+      (eigenbasisTransitionData system data D B mn.1).weight) :=
+  (hasSum_eigenbasisTransitionWeight system data D B).summable.subtype
+    (fun mn => data.energy mn.1 = data.energy mn.2)
 
 /-- For a bounded displacement the nonzero-gap static Lehmann terms sum to
 the zero-gap displacement weights minus the contact. The equal-time sign
@@ -157,7 +169,7 @@ theorem hasSum_displacement_staticLehmann
       ConservationLaw.heisenbergDerivation_apply, LieRing.of_associative_ring_bracket,
       neg_mul, mul_neg, neg_sub_neg, map_smul, smul_eq_mul] using
       hasSum_eigenbasisTransitionWeight system data D B
-  have hdeg := hs.summable.subtype (fun mn => data.energy mn.1 = data.energy mn.2)
+  have hdeg := summable_zeroGapTransitionWeights system data D B
   rw [tsum_subtype _ (fun mn => (eigenbasisTransitionData system data D B mn).weight)]
   refine ((hs.summable.indicator _).hasSum.sub hs).congr_fun ?_
   intro mn
@@ -189,8 +201,7 @@ theorem displacement_staticLehmann_add_contact_eq_zero
       (eigenbasisDensityOperator system data).expectation channel.observableVariation = 0 := by
   have hs := hasSum_displacement_staticLehmann system data D B
   have hsum := hs.summable
-  have hdiag := (hasSum_eigenbasisTransitionWeight system data D B).summable.subtype
-    (fun mn => data.energy mn.1 = data.energy mn.2)
+  have hdiag := summable_zeroGapTransitionWeights system data D B
   have hw (mn : {mn : ι × ι | data.energy mn.1 = data.energy mn.2}) :
       (eigenbasisTransitionData system data D B mn.1).weight = 0 := by
     simp [eigenbasisTransitionData, hdeg _ _ mn.2]

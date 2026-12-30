@@ -110,6 +110,15 @@ noncomputable def adiabaticFrequencyDomainSusceptibility (ω η : ℝ)
   ∫ τ : ℝ,
     adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η τ
 
+/-- Integrability of the zero-frequency integrand written with its real damping exponent. -/
+theorem integrable_adiabaticFrequencySusceptibilityIntegrand_zero_frequency (η : ℝ)
+    (hInt : MeasureTheory.Integrable (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B 0 η)) :
+    MeasureTheory.Integrable (fun τ : ℝ =>
+      Complex.exp (-(η : ℂ) * (τ : ℂ)) * retardedSusceptibility U hbar expectation A B τ 0) := by
+  simpa only [adiabaticFrequencySusceptibilityIntegrand_zero_frequency] using
+    (show MeasureTheory.Integrable (fun τ =>
+      adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B 0 η τ) from hInt)
+
 /-- At zero frequency, an integrable switched susceptibility has only exponential damping. -/
 theorem adiabaticFrequencyDomainSusceptibility_zero_frequency (η : ℝ)
     (hInt : MeasureTheory.Integrable (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B 0 η)) :
@@ -117,11 +126,8 @@ theorem adiabaticFrequencyDomainSusceptibility_zero_frequency (η : ℝ)
       ∫ τ : ℝ,
         Complex.exp (-(η : ℂ) * (τ : ℂ)) *
           retardedSusceptibility U hbar expectation A B τ 0 := by
-  have hdamped : MeasureTheory.Integrable (fun τ : ℝ =>
-      Complex.exp (-(η : ℂ) * (τ : ℂ)) * retardedSusceptibility U hbar expectation A B τ 0) := by
-    simpa only [adiabaticFrequencySusceptibilityIntegrand_zero_frequency] using
-      (show MeasureTheory.Integrable (fun τ =>
-        adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B 0 η τ) from hInt)
+  have hdamped := integrable_adiabaticFrequencySusceptibilityIntegrand_zero_frequency
+    U hbar expectation A B η hInt
   simp only [adiabaticFrequencyDomainSusceptibility,
     adiabaticFrequencySusceptibilityIntegrand_zero_frequency]
 

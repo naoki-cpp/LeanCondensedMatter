@@ -70,8 +70,8 @@ private theorem eventually_pole_drift_le_sqrt
   exact ((h.sub_const ((E ^ 2 - m ^ 2 : ℝ) : ℂ)).norm.eventually (Iio_mem_nhds hb)).mono
     fun _ hη => le_of_lt hη
 
--- Only nonnegative squared momenta enter the integrals. The even extension provides
--- continuous real-line test functions and agrees with the positive root near the shell.
+/-- Even extension of the radial square root from nonnegative squared momenta.
+It gives continuous real-line test functions and agrees with the positive root near the shell. -/
 def radialShellRoot (x : ℝ) : ℝ := √|x|
 
 theorem continuous_radialShellRoot : Continuous radialShellRoot :=
@@ -96,7 +96,7 @@ theorem radialShell_metallic {m E : ℝ} (h : |m| < E) : 0 < E ^ 2 - m ^ 2 := by
   rw [← sq_abs m]
   nlinarith [abs_nonneg m]
 
-theorem radialShellZeroth_regular (v hbar r : ℝ) [NeZero hbar] (hv : v ≠ 0)
+theorem radialShellZeroth_regular (v hbar r : ℝ) [_hbar : NeZero hbar] (hv : v ≠ 0)
     {a : ℝ} (ha : 0 < a) :
     let F := fun x => polarFourierAngularKernel 0 (radialShellRoot x / |v| * r / hbar)
     Continuous F ∧ DifferentiableAt ℝ F a := by
@@ -106,7 +106,7 @@ theorem radialShellZeroth_regular (v hbar r : ℝ) [NeZero hbar] (hv : v ≠ 0)
     (polarFourierZerothAngularKernel_hasDerivAt _).differentiableAt.comp a
       ((((differentiableAt_radialShellRoot ha).div_const |v|).mul_const r).div_const hbar)⟩
 
-theorem radialShellFirst_regular (v hbar r : ℝ) [NeZero hbar] (hv : v ≠ 0)
+theorem radialShellFirst_regular (v hbar r : ℝ) [_hbar : NeZero hbar] (hv : v ≠ 0)
     {a : ℝ} (ha : 0 < a) :
     let F := fun x => Complex.I * ((radialShellRoot x / |v| / hbar : ℝ) : ℂ) *
       polarFourierAngularKernel 1 (radialShellRoot x / |v| * r / hbar)

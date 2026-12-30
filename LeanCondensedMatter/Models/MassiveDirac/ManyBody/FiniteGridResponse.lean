@@ -140,7 +140,7 @@ potential enters only the normalized Fock Gibbs state. -/
 def finiteGridFockConductivity (vol : PositiveVolume) (b : OrthonormalBasis Mode ℂ Spinor)
     (ε : Mode → ℝ) (px py : Grid → ℝ) (e v m β μ : ℝ)
     (V C : Operator) (hV : IsSelfAdjoint V) (measured source : Fin 2)
-    (hbar : ℝ) (hhbar : 0 < hbar) (ω η : ℝ) : ℂ :=
+    (hbar : ℝ) (hhbar : 0 < hbar) (ω η : ℝ) (hη : 0 < η) : ℂ :=
   let one := energySystem b (finiteGridHamiltonian px py v m V)
     (finiteGridHamiltonian_isSelfAdjoint px py v m V hV) hbar hhbar
   let many := quadraticSystem one
@@ -149,7 +149,8 @@ def finiteGridFockConductivity (vol : PositiveVolume) (b : OrthonormalBasis Mode
     ⟨Q (finiteGridCurrent measured e v), Q (finiteGridCurrent source e v), Q C⟩
   finiteVolumeConductivityFromVectorPotential vol ω η
     (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) many.hbar
-      (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation ω η)
+      (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation ω η
+      (adiabaticIntegrable_of_bounded_pos many _ _ _ ω η hη).lag)
 
 /-- The finite massive-Dirac quadratic-Fock current response reduces sample
 by sample to the existing physical conductivity table. This keeps the
@@ -162,7 +163,7 @@ theorem finiteGridFockConductivity_eq_finiteTable
     (hε : ∀ i, finiteGridHamiltonian px py v m V (b i) = (ε i : ℂ) • b i)
     (measured source : Fin 2) (hbar : ℝ) (hhbar : 0 < hbar)
     (ω η : ℝ) (hη : 0 < η) :
-    finiteGridFockConductivity vol b ε px py e v m β μ V C hV measured source hbar hhbar ω η =
+    finiteGridFockConductivity vol b ε px py e v m β μ V C hV measured source hbar hhbar ω η hη =
       finiteConductivityTableValue vol hbar (hscale := ⟨hhbar.ne'⟩) ω η
         (finiteGridConductivityTable b ε measured source e v β μ C) := by
   let H := finiteGridHamiltonian px py v m V
@@ -198,7 +199,7 @@ theorem finiteGridFockConductivity_quenched_eq_finiteTable
     (measured source : Fin 2) (hbar : ℝ) (hhbar : 0 < hbar)
     (ω η : ℝ) (hη : 0 < η) :
     (∑ s, (w s : ℂ) * finiteGridFockConductivity vol (b s) (ε s) px py e v m β μ
-      (V s) (C s) (hV s) measured source hbar hhbar ω η) =
+      (V s) (C s) (hV s) measured source hbar hhbar ω η hη) =
       ∑ s, (w s : ℂ) * finiteConductivityTableValue vol hbar (hscale := ⟨hhbar.ne'⟩) ω η
         (finiteGridConductivityTable (b s) (ε s) measured source e v β μ (C s)) := by
   apply Finset.sum_congr rfl
@@ -216,7 +217,7 @@ switching and spectral widths are independent; nothing identifies the
 exact sample average with a Born or ladder trace. -/
 theorem tendsto_finiteGridFockConductivity_quenched_sub_bastin
     {Sample α : Type*} [Fintype Sample] (L : Filter α) (η Γ : α → ℝ)
-    (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0)))
+    (hpos : ∀ x, 0 < η x) (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0)))
     (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
     (vol : PositiveVolume) (w : Sample → ℝ)
     (b : Sample → OrthonormalBasis Mode ℂ Spinor) (ε : Sample → Mode → ℝ)
@@ -233,7 +234,7 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_bastin
       finiteLehmannTableResponse hbar (hscale := ⟨hhbar.ne'⟩) 0 0 T.lehmann + T.contact = 0) :
     Tendsto (fun x => ∑ s, w s *
       ((finiteGridFockConductivity vol (b s) (ε s) px py e v m β μ
-        (V s) (C s) (hV s) measured source hbar hhbar 0 (η x)).re -
+        (V s) (C s) (hV s) measured source hbar hhbar 0 (η x) (hpos x)).re -
         bastinStredaTraceConductivityPrefactor hbar / vol.volume *
           (regularizedTracedBastinEnergyIntegral
             ((b s).repr.conjStarAlgEquiv (finiteGridHamiltonian px py v m (V s)))
@@ -255,7 +256,7 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_bastin
     rw [show A s = (b s).repr.conjStarAlgEquiv (finiteGridCurrent measured e v) by rfl,
       inner_energyCoordinates]
     exact hblock s i j hij
-  refine tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin L η Γ hη hΓ vol w
+  refine tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin L η Γ hpos hη hΓ vol w
     β μ lower upper radius one (fun s => quadraticSystem (one s))
     (fun _ => rfl) (fun _ => rfl) ε hdiag A B D hb hr hgap hl hu ?_
   intro s

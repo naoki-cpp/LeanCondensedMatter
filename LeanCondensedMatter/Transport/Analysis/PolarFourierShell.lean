@@ -56,7 +56,7 @@ theorem eventually_norm_polarInverseFourier_annulus_le
     simpa only [inner, mul_div_assoc] using
       finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics s ℏ b R θ c
   have h₀ := hZ (R/ℏ) ((le_div_iff₀ hh).2 hR) P θ c (fun p => N * (p * d p)) hP
-    (hd.const_mul N) (by
+    (hd.const_mul N) (hi.intervalIntegrable a P) (by
       intro p hp
       have hb (t : ℝ) : ‖(c p).fourierSum s t‖ ≤ d p := hc p t ▸ hen p hp t
       rw [mul_left_comm N]

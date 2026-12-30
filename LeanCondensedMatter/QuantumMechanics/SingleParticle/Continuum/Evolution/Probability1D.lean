@@ -40,8 +40,9 @@ variable (evolution : ContinuumSchrodingerEvolution1D κ potential hpotential)
 /-- The `L²` Born probability is preserved by the abstract continuum Schrödinger propagator. -/
 theorem ContinuumSchrodingerEvolution1D.totalProbability1D_l2_propagator
     (t : ℝ) (ψ : ContinuumL2Wavefunction1D) :
-    totalProbability1D (fun x => evolution.propagator t ψ x) =
-      totalProbability1D (fun x => ψ x) := by
+    totalProbability1D (fun x => evolution.propagator t ψ x)
+      (integrable_probabilityDensityValue (Lp.memLp (evolution.propagator t ψ))) =
+      totalProbability1D (fun x => ψ x) (integrable_probabilityDensityValue (Lp.memLp ψ)) := by
   rw [totalProbability1D_l2_coe_eq_norm_sq, totalProbability1D_l2_coe_eq_norm_sq]
   rw [evolution.norm_propagator_apply]
 
@@ -106,8 +107,7 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_smearedProbabilityDensity1D
   ring
 
 private theorem differentiable_realTest_of_temperate {f : ℝ → ℝ}
-    (hf : (fun x => (f x : ℂ)).HasTemperateGrowth) : Differentiable ℝ f := by
-  intro x
+    (hf : (fun x => (f x : ℂ)).HasTemperateGrowth) (x : ℝ) : DifferentiableAt ℝ f x := by
   have h := hf.1.differentiable (by simp) x
   have he : (fun y => (f y : ℂ).re) = f := by funext y; simp
   rw [← he]

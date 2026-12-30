@@ -39,7 +39,7 @@ finite-grid Fock comparison. This requires control of the connected insertion
 as well as the two mean Green functions. No thermodynamic limit is taken. -/
 theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder
     {α : Type*} (L : Filter α) (η Γ : α → ℝ)
-    (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0)))
+    (hpos : ∀ x, 0 < η x) (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0)))
     (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
     (vol : PositiveVolume) (D : Ensemble)
     (b : Ω → OrthonormalBasis Mode ℂ Spinor) (ε : Ω → Mode → ℝ)
@@ -78,9 +78,11 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder
     Tendsto (fun x =>
       (D.average (fun s => finiteGridFockConductivity vol (b s) (ε s) px py e v m β μ
         (D.impurityPotential s).1 (C s) (D.impurityPotential s).2 measured source hbar hhbar 0
-        (η x))).re - pref * (bastin x + correction x).re)
+        (η x) (hpos x))).re - pref * (bastin x + correction x).re)
       L (nhds 0) := by
   intro X Y f f' R A Z bound correction bastin pref hint hsmall
+  have hf (E : ℝ) : DifferentiableAt ℝ f E :=
+    SecondQuantization.Fermionic.Transport.differentiableAt_fermiWeight β μ E
   have hc : Tendsto correction L (nhds 0) := by
     apply tendsto_zero_iff_norm_tendsto_zero.mpr
     apply squeeze_zero' (.of_forall fun _ => norm_nonneg _) _ hsmall
@@ -91,7 +93,7 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder
     change D.baseHamiltonian.1 + (D.impurityPotential s).1 = _
     rw [hbase]
     simp [finiteGridHamiltonian]
-  have h := tendsto_finiteGridFockConductivity_quenched_sub_bastin L η Γ hη hΓ vol
+  have h := tendsto_finiteGridFockConductivity_quenched_sub_bastin L η Γ hpos hη hΓ vol
     D.law.weights b ε px py e v m β μ (fun s => (D.impurityPotential s).1) C
     (fun s => (D.impurityPotential s).2) (fun s i => by rw [← hs]; exact hε s i)
     measured source hbar hhbar a d radius hr hgap hl hu hblock hstatic

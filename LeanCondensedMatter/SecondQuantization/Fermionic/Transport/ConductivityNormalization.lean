@@ -96,6 +96,7 @@ noncomputable def finiteTimeGeometricConductivity
     (fun i j => boundedMixedDirectionalContact geometry (system.hbar : ℂ) (q : ℂ) K (direction i) (direction j))
     volume system.hbar ω η T
     (QuantumTheory.gibbsState system.hamiltonian β).expectation
+    (fun _ _ => intervalIntegrable_finiteTimeRetardedIntegrand_all system _ _ _ ω η T)
 
 /-- A finite affine site symmetry preserving the hopping amplitudes constrains
 the physically normalized Gibbs Kubo conductivity, including the mixed Peierls

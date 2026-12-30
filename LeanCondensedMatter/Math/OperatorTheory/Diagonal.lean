@@ -16,7 +16,8 @@ This module constructs the bounded operator
 
 `∑' i, a i • |b i⟩⟨b i|`
 
-from a Hilbert basis `b` and an absolutely summable scalar family `a`. This neutral operator layer
+from a Hilbert basis `b` and an operator-norm convergent series. Absolute summability of
+the scalar family `a` suffices. This neutral operator layer
 is reused by Fredholm, density-state, and Gibbs constructions. It also records positivity for
 summable nonnegative real coefficients, while trace-class and spectral consequences remain downstream.
 -/
@@ -63,32 +64,36 @@ theorem hasSum_diagonalTerm_compression (b : HilbertBasis ι ℂ H)
   · by_cases hi : P i <;> by_cases hj : P j <;>
       simp [diagonalTerm, InnerProductSpace.rankOne_apply, hQ, hi, hj, b.orthonormal.2 hij]
 
-/-- The totalized diagonal operator series with coefficients `a` in the Hilbert basis `b`.
-Analytic results about its action and compactness state absolute summability explicitly. -/
-def diagonalOp (b : HilbertBasis ι ℂ H) (a : ι → ℂ) : H →L[ℂ] H :=
+/-- The operator-norm sum of a convergent diagonal series. -/
+def diagonalOp (b : HilbertBasis ι ℂ H) (a : ι → ℂ)
+    (_ha : Summable (b.diagonalTerm a)) : H →L[ℂ] H :=
   ∑' i, diagonalTerm b a i
 
 /-- The diagonal series converges in operator norm inside the closed submodule of compact
 operators. No trace-class factorization is needed. -/
 theorem isCompactOperator_diagonalOp (b : HilbertBasis ι ℂ H) (a : ι → ℂ)
-    (ha : Summable fun i => ‖a i‖) : IsCompactOperator (b.diagonalOp a) := by
-  change b.diagonalOp a ∈ compactOperator (RingHom.id ℂ) H H
-  refine (b.summable_diagonalTerm a ha).hasSum.mem
+    (ha : Summable (b.diagonalTerm a)) : IsCompactOperator (b.diagonalOp a ha) := by
+  change b.diagonalOp a ha ∈ compactOperator (RingHom.id ℂ) H H
+  refine ha.hasSum.mem
     (s := compactOperator (RingHom.id ℂ) H H) isClosed_setOfPred_isCompactOperator ?_
   exact fun i => (InnerProductSpace.isCompactOperator_rankOne (𝕜 := ℂ) (b i) (b i)).smul (a i)
 
+omit [CompleteSpace H] in
 /-- The diagonal operator acts on each basis vector by its corresponding coefficient. -/
 theorem diagonalOp_apply_basis (b : HilbertBasis ι ℂ H) (a : ι → ℂ)
-    (ha : Summable fun i => ‖a i‖) (j : ι) :
-    diagonalOp b a (b j) = a j • b j := by
-  classical
-  simpa [diagonalOp, diagonalTerm, orthonormal_iff_ite.mp b.orthonormal, ite_smul, smul_ite]
-    using (ContinuousLinearMap.apply ℂ H (b j)).map_tsum (b.summable_diagonalTerm a ha)
+    (ha : Summable (b.diagonalTerm a)) (j : ι) :
+    diagonalOp b a ha (b j) = a j • b j := by
+  have h := ha.hasSum.mapL (ContinuousLinearMap.apply ℂ H (b j))
+  refine h.unique ?_
+  have hs := hasSum_single j (f := fun i => b.diagonalTerm a i (b j)) fun i hi => by
+    simp [diagonalTerm, InnerProductSpace.rankOne_apply, b.orthonormal.2 hi]
+  simpa [diagonalTerm, InnerProductSpace.rankOne_apply, b.orthonormal.1 j] using hs
 
 /-- A diagonal operator with summable real nonnegative coefficients is positive. -/
 theorem diagonalOp_isPositive (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
     (ha : Summable fun i => ‖a i‖) (ha_nonneg : ∀ i, 0 ≤ a i) :
-    (diagonalOp b (fun i => (a i : ℂ))).IsPositive := by
+    (diagonalOp b (fun i => (a i : ℂ))
+      (b.summable_diagonalTerm _ (by simpa using ha))).IsPositive := by
   apply ContinuousLinearMap.nonneg_iff_isPositive.mp
   refine (summable_diagonalTerm b _ (by simpa using ha)).hasSum.nonneg fun i => ?_
   exact ContinuousLinearMap.nonneg_iff_isPositive.mpr

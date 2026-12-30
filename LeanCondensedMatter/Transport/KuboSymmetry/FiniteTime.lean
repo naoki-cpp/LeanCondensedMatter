@@ -22,7 +22,7 @@ a vector-potential source, retaining the contact contribution.
 The normalized tensor is a physical conductivity when the supplied operators
 realize the physical current, vector-potential coupling and contact variation,
 the observation time is nonnegative, and the driving frequency and switching
-rate are not both zero. The algebraic definition remains total; no zero-rate,
+rate are not both zero. The tensor requires integrability of every component. No zero-rate,
 DC or thermodynamic limit is asserted. For bounded finite-dimensional Gibbs dynamics,
 Hamiltonian invariance supplies both dynamical and state invariance; nonnegative
 observation time supplies interval integrability.
@@ -52,12 +52,17 @@ noncomputable def finiteTimeVectorPotentialConductivityTensor
     (measured source : I → (H →L[ℂ] H))
     (variation : I → I → (H →L[ℂ] H))
     (volume : PositiveVolume)
-    (hbar ω η T : ℝ) [NeZero hbar] (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) :
+    (hbar ω η T : ℝ) [NeZero hbar] (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
+    (hIntegrable : ∀ i j,
+      IntervalIntegrable
+        (fun s : ℝ => adiabaticFrequencyPhase ω η (T - s) *
+          retardedSusceptibility U hbar expectation (measured i) (source j) T s)
+        MeasureTheory.volume 0 T) :
     ConductivityTensor I where
   component i j := finiteVolumeConductivityFromVectorPotential volume ω η
     (({ measured := measured i, source := source j,
         observableVariation := variation i j } : ResponseChannel H).finiteTimeAdiabaticResponse
-      U hbar expectation ω η T)
+      U hbar expectation ω η T (hIntegrable i j))
 
 /-- Microscopic unitary covariance and interval integrability imply
 the two-sided matrix constraint on the *normalized* finite-volume tensor.
@@ -86,9 +91,9 @@ theorem finiteTimeVectorPotentialConductivityTensor_linearMixing
     (i j : I) :
     (∑ k, ∑ l, (R i k * S j l) *
       (finiteTimeVectorPotentialConductivityTensor U measured source variation
-        volume hbar ω η T expectation).component k l) =
+        volume hbar ω η T expectation hIntegrable).component k l) =
       (finiteTimeVectorPotentialConductivityTensor U measured source variation
-        volume hbar ω η T expectation).component i j := by
+        volume hbar ω η T expectation hIntegrable).component i j := by
   simpa only [finiteTimeVectorPotentialConductivityTensor,
     finiteVolumeConductivityFromVectorPotential, Finset.sum_mul, mul_assoc] using
     congrArg (· * finiteVolumeConductivityNormalization volume ω η)
@@ -130,14 +135,14 @@ theorem finiteTimeVectorPotentialConductivityTensor_exists_intertwiningMap
     ∃ F : Representation.IntertwiningMap ρin ρout,
       F.toLinearMap = Matrix.toLin'
         (finiteTimeVectorPotentialConductivityTensor U measured source variation
-          volume hbar ω η T expectation).component := by
+          volume hbar ω η T expectation hIntegrable).component := by
   obtain ⟨F, hF⟩ := ResponseChannel.finiteTimeAdiabaticResponse_exists_intertwiningMap
     U ρin ρout symmetry measured source variation hU hbar expectation
     hω hMeasured hSource hVariation ω η T hIntegrable
   let X : Matrix I I ℂ := fun i j =>
     ({ measured := measured i, source := source j,
        observableVariation := variation i j } : ResponseChannel H).finiteTimeAdiabaticResponse
-      U hbar expectation ω η T
+      U hbar expectation ω η T (hIntegrable i j)
   change F.toLinearMap = Matrix.toLin' X at hF
   let n := finiteVolumeConductivityNormalization volume ω η
   refine ⟨n • F, ?_⟩
@@ -169,6 +174,8 @@ theorem finiteTimeGibbsConductivity_linearMixing
     let σ := finiteTimeVectorPotentialConductivityTensor (freePropagatorGroup system)
       measured source variation volume system.hbar ω η T
       (QuantumTheory.gibbsState system.hamiltonian β).expectation
+      (fun i j => intervalIntegrable_finiteTimeRetardedIntegrand
+        system _ (measured i) (source j) ω η T hT)
     (∑ k, ∑ l, (R i k * S j l) * σ.component k l) = σ.component i j := by
   let ρ := QuantumTheory.gibbsState system.hamiltonian β
   have hρ : W.conjStarAlgEquiv ρ.op = ρ.op :=

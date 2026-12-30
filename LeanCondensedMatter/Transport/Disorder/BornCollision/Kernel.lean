@@ -90,6 +90,33 @@ private theorem average_configurationBornCollisionKernel_eq
   rw [ensemble.average_doubleCommutator_eq_secondMoment P Q A]
   rfl
 
+private theorem continuous_configurationBornCollisionKernel
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (ω : Ω) (A : Op) :
+    Continuous (ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A) := by
+  let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+  apply (ensemble.bornCollisionLinearMap ω A).continuous.comp
+  exact (by fun_prop : Continuous (fun τ : ℝ => Complex.exp (-(η : ℂ) * (τ : ℂ)))).smul
+    ((continuous_heisenbergEvolution system (ensemble.impurityPotential ω).1).comp continuous_neg)
+
+private theorem integrable_configurationBornCollisionKernel
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (hη : 0 < η) (ω : Ω) (A : Op) :
+    Integrable (ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A)
+      (volume.restrict (Set.Ioi 0)) :=
+  (ensemble.bornCollisionLinearMap ω A).integrable_comp
+    (integrableOn_backwardHeisenbergLaplaceIntegrand
+      ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩ η hη (ensemble.impurityPotential ω).1)
+
+/-- The averaged collision kernel is integrable on each finite time window, even at zero rate. -/
+theorem intervalIntegrable_regularizedBornCollisionKernel
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (A : Op) (t : ℝ) :
+    IntervalIntegrable (ensemble.regularizedBornCollisionKernel hbar hbar_pos η A) volume 0 t := by
+  have hc : Continuous (ensemble.regularizedBornCollisionKernel hbar hbar_pos η A) := by
+    change Continuous (fun τ => ensemble.regularizedBornCollisionKernel hbar hbar_pos η A τ)
+    simp_rw [← ensemble.average_configurationBornCollisionKernel_eq]
+    exact LinearMap.continuous_finiteWeightedAverage ensemble.law.weights _
+      (fun ω => ensemble.continuous_configurationBornCollisionKernel hbar hbar_pos η ω A)
+  exact hc.intervalIntegrable 0 t
+
 /-- Finite upper-time-cutoff version of the Born collision integral, with switching
 rate `η` in inverse time units. Set `η = 0` for the unswitched finite-time equation.
 The upper time cutoff is not part of the half-line integral in Culcer et al., Eq. (24). -/
@@ -110,18 +137,13 @@ private theorem finiteTimeRegularizedBornCollisionIntegral_eq_average
   rw [intervalIntegral.integral_finsetSum]
   · simp only [intervalIntegral.integral_smul]
   · intro ω _
-    let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
-    have hc : Continuous (backwardHeisenbergLaplaceIntegrand system η (ensemble.impurityPotential ω).1) := by
-      unfold backwardHeisenbergLaplaceIntegrand
-      exact (by fun_prop : Continuous (fun τ : ℝ => Complex.exp (-(η : ℂ) * (τ : ℂ)))).smul
-        ((continuous_heisenbergEvolution system (ensemble.impurityPotential ω).1).comp continuous_neg)
-    exact (((ensemble.bornCollisionLinearMap ω A).continuous.comp hc).const_smul
+    exact ((ensemble.continuous_configurationBornCollisionKernel hbar hbar_pos η ω A).const_smul
       (ensemble.law.weights ω : ℂ)).intervalIntegrable 0 t
 
 /-- Exponentially regularized half-line collision integral. This is not
 a claim of existence of the unregularized Markov limit. -/
 noncomputable def regularizedBornCollisionIntegral
-    (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (A : Op) : Op :=
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (_hη : 0 < η) (A : Op) : Op :=
   ((1 / hbar ^ 2 : ℝ) : ℂ) • ensemble.average (fun ω =>
     ∫ τ in Set.Ioi (0 : ℝ), ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ)
 
@@ -129,7 +151,7 @@ noncomputable def regularizedBornCollisionIntegral
 of the same second-moment kernel as the finite-time collision. -/
 theorem regularizedBornCollisionIntegral_eq_integral_kernel
     (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (hη : 0 < η) (A : Op) :
-    ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A =
+    ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A =
       ((1 / hbar ^ 2 : ℝ) : ℂ) •
         ∫ τ in Set.Ioi (0 : ℝ), ensemble.regularizedBornCollisionKernel hbar hbar_pos η A τ := by
   unfold regularizedBornCollisionIntegral
@@ -140,19 +162,18 @@ theorem regularizedBornCollisionIntegral_eq_integral_kernel
   · simp only [MeasureTheory.integral_smul]
   · intro ω _
     let L : Op →L[ℂ] Op := (ensemble.law.weights ω : ℂ) • ContinuousLinearMap.id ℂ Op
-    exact L.integrable_comp ((ensemble.bornCollisionLinearMap ω A).integrable_comp
-      (integrableOn_backwardHeisenbergLaplaceIntegrand
-        ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩ η hη (ensemble.impurityPotential ω).1))
+    exact L.integrable_comp
+      (ensemble.integrable_configurationBornCollisionKernel hbar hbar_pos η hη ω A)
 
 /-- The switched half-line integral transports the same double commutator
 through the backward Heisenberg Laplace transform. -/
 theorem regularizedBornCollisionIntegral_eq_laplaceTransform
     (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (hη : 0 < η) (A : Op) :
     let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
-    ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A =
+    ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A =
       ((1 / hbar ^ 2 : ℝ) : ℂ) • ensemble.average (fun ω =>
         ⁅(ensemble.impurityPotential ω).1,
-          (⁅backwardHeisenbergLaplaceTransform system η
+          (⁅backwardHeisenbergLaplaceTransform system η hη
             (ensemble.impurityPotential ω).1, A⁆)⁆) := by
   intro system
   unfold regularizedBornCollisionIntegral
@@ -167,7 +188,7 @@ including coherences. Cyclicity kills the outer commutator in each configuration
 before averaging. This does not imply that diagonal inputs remain diagonal. -/
 theorem trace_regularizedBornCollisionIntegral_eq_zero [FiniteDimensional ℂ H]
     (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (hη : 0 < η) (A : Op) :
-    finiteDimensionalOperatorTrace (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A) = 0 := by
+    finiteDimensionalOperatorTrace (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A) = 0 := by
   let T := finiteDimensionalOperatorTrace (H := H)
   have hz (B C : Op) : T ⁅B, C⁆ = 0 := by
     change T (B * C - C * B) = 0
@@ -187,7 +208,7 @@ theorem tendsto_finiteTimeRegularizedBornCollisionIntegral
     Filter.Tendsto
       (fun t : ℝ => ensemble.finiteTimeRegularizedBornCollisionIntegral hbar hbar_pos η t A)
       Filter.atTop
-      (nhds (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A)) := by
+      (nhds (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A)) := by
   simp_rw [ensemble.finiteTimeRegularizedBornCollisionIntegral_eq_average]
   let f := fun ω => ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A
   have hω (ω : Ω) : Filter.Tendsto
@@ -195,17 +216,23 @@ theorem tendsto_finiteTimeRegularizedBornCollisionIntegral
       Filter.atTop (nhds (∫ τ in Set.Ioi (0 : ℝ), f ω τ)) :=
     MeasureTheory.intervalIntegral_tendsto_integral_Ioi
       (μ := MeasureTheory.volume) (f := f ω) (b := fun t : ℝ => t) 0
-      ((ensemble.bornCollisionLinearMap ω A).integrable_comp
-        (integrableOn_backwardHeisenbergLaplaceIntegrand
-          ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩ η hη (ensemble.impurityPotential ω).1))
+      (ensemble.integrable_configurationBornCollisionKernel hbar hbar_pos η hη ω A)
       Filter.tendsto_id
   exact tendsto_const_nhds.smul
     (LinearMap.tendsto_finiteWeightedAverage ensemble.law.weights hω)
 
+/-- A continuous operator history gives an integrable interaction-picture commutator. -/
+theorem intervalIntegrable_heisenberg_impurity_commutator
+    (system : BoundedFreeSystem H) (V : Op) (m : ℝ → Op) (hm : Continuous m) (t : ℝ) :
+    IntervalIntegrable (fun s => heisenbergEvolution (freePropagatorGroup system) s ⁅V, m s⁆)
+      volume 0 t :=
+  (continuous_heisenbergEvolution_of_continuous system _
+    ((commutator ℂ Op V).continuous.comp hm)).intervalIntegrable 0 t
+
 /-- Second-order Born scattering contribution to the Schrödinger-picture
 mean equation, with the entire earlier operator trajectory retained. -/
 noncomputable def bornScatteringTerm (hbar : ℝ) (hbar_pos : 0 < hbar)
-    (m : ℝ → Op) (t : ℝ) : Op :=
+    (m : ℝ → Op) (_hm : Continuous m) (t : ℝ) : Op :=
   let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
   let c : ℂ := -(Complex.I / (hbar : ℂ))
   let E := heisenbergEvolution (freePropagatorGroup system)
@@ -221,7 +248,8 @@ theorem bornScatteringTerm_free_backward_eq_neg_collisionIntegral
     (hbar : ℝ) (hbar_pos : 0 < hbar) (t : ℝ) (A : Op) :
     let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
     let E := heisenbergEvolution (freePropagatorGroup system)
-    ensemble.bornScatteringTerm hbar hbar_pos (fun s => E (t - s) A) t =
+    ensemble.bornScatteringTerm hbar hbar_pos (fun s => E (t - s) A)
+        ((continuous_heisenbergEvolution system A).comp (continuous_const.sub continuous_id)) t =
       -ensemble.finiteTimeRegularizedBornCollisionIntegral hbar hbar_pos 0 t A := by
   intro system E
   let c : ℂ := -(Complex.I / (hbar : ℂ))

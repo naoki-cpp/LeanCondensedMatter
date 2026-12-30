@@ -34,8 +34,9 @@ theorem orderedSimplexIntegral_map_prod (V : ℝ → A) (hV : Continuous V)
       have hInt : IntervalIntegrable (fun t => V t * coeff V n t)
           MeasureTheory.volume 0 β :=
         (hV.mul (continuous_coeff hV n)).intervalIntegrable 0 β
-      have hmap := (L.continuous.comp (hV.mul (continuous_coeff hV n))).intervalIntegrable
-        0 β (μ := MeasureTheory.volume)
+      have hmap : IntervalIntegrable (fun x => L (V x * coeff V n x))
+          MeasureTheory.volume 0 β :=
+        (L.continuous.comp (hV.mul (continuous_coeff hV n))).intervalIntegrable 0 β
       have boundary (t : ℝ) :
           orderedSimplexIntegral n t (fun rest =>
             L ((List.ofFn (fun i => -V ((Fin.cons t rest : Fin (n + 1) → ℝ) i))).prod)) =
@@ -63,9 +64,10 @@ private theorem integral_map_shifted_coeff_succ (V : ℝ → A) (hV : Continuous
   have hi := hc.intervalIntegrable 0 (β - c) (μ := MeasureTheory.volume)
   have hs := (hc.comp (continuous_id.sub (continuous_const (y := c)))).intervalIntegrable c β
     (μ := MeasureTheory.volume)
-  have hl := (L.continuous.comp (hV.neg.mul (((continuous_coeff hW n).comp
-    (continuous_id.sub (continuous_const (y := c)))).mul_const C))).intervalIntegrable c β
-      (μ := MeasureTheory.volume)
+  have hl : IntervalIntegrable
+      (fun t => L (-V t * (coeff (fun s => V (c + s)) n (t - c) * C))) MeasureTheory.volume c β :=
+    (L.continuous.comp (hV.neg.mul (((continuous_coeff hW n).comp
+      (continuous_id.sub (continuous_const (y := c)))).mul_const C))).intervalIntegrable c β
   calc
     _ = ∫ t in c..β, F (t - c) := by
       apply intervalIntegral.integral_congr
@@ -77,6 +79,9 @@ private theorem integral_map_shifted_coeff_succ (V : ℝ → A) (hV : Continuous
       have hInt : IntervalIntegrable (fun t => W t * coeff W n t)
           MeasureTheory.volume 0 (β - c) :=
         (hW.mul (continuous_coeff hW n)).intervalIntegrable 0 (β - c)
+      have _hmap : IntervalIntegrable (fun t => M (W t * coeff W n t))
+          MeasureTheory.volume 0 (β - c) :=
+        (M.continuous.comp (hW.mul (continuous_coeff hW n))).intervalIntegrable 0 (β - c)
       rw [coeff_succ _ _ _ (Admissible.of_continuousOn hW.continuousOn), map_neg, ← M.intervalIntegral_comp_comm hInt,
         ← intervalIntegral.integral_neg]
       apply intervalIntegral.integral_congr

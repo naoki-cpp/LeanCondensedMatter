@@ -250,6 +250,7 @@ theorem polarization_eq_two_exponentials_of_overdamped_continuousZonalDynamics
     let hd : 0 < d := (continuousRates_pos_and_degreeTwoRate_lt W hint hn hsupport).2.1
     let Γ := orbitalRate axis ℏ d⁻¹ c₁ c₂ r
     ∀ (hA : 0 < A) (hdisc : 4 * A < d ^ 2),
+    have _hgap : 0 ≤ d ^ 2 - 4 * A := sub_nonneg.mpr hdisc.le
     let gap := Real.sqrt (d ^ 2 - 4 * A)
     let slow := (d - gap) / 2
     let fast := (d + gap) / 2
@@ -265,7 +266,7 @@ theorem polarization_eq_two_exponentials_of_overdamped_continuousZonalDynamics
         P t = cSlow * Real.exp (-(slow * t)) + cFast * Real.exp (-(fast * t)) ∧
         A * Q t = slow * cSlow * Real.exp (-(slow * t)) +
           fast * cFast * Real.exp (-(fast * t)) := by
-  intro A d hd Γ hA hdisc gap slow fast _hsep cSlow cFast hP hQ
+  intro A d hd Γ hA hdisc hgap gap slow fast _hsep cSlow cFast hP hQ
   have hΓ : Γ = A / d := by
     simp only [Γ, A, orbitalRate_eq, mul_one, div_eq_mul_inv]
   obtain ⟨hsum, hprod, hsf, hΓlt, heq, hbound⟩ := overdamped_rate_facts hA hd hdisc

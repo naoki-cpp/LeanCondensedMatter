@@ -105,7 +105,8 @@ theorem ResponseChannel.infiniteTimeAdiabaticResponse_eq_liouvilleResponse
     (system : BoundedFreeSystem H) (data : EnergyEigenbasisLehmannData system ι)
     (ω η : ℝ) (hη : 0 < η) :
     channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
-        ((eigenbasisDensityOperator system data).expectation) ω η =
+        ((eigenbasisDensityOperator system data).expectation) ω η
+        (adiabaticIntegrable_of_bounded_pos system _ _ _ ω η hη).lag =
       channel.liouvilleResponse system.hamiltonian.1
         ((eigenbasisDensityOperator system data).expectation)
         ((system.hbar : ℂ) * (ω : ℂ) + Complex.I * ((system.hbar : ℂ) * (η : ℂ))) := by

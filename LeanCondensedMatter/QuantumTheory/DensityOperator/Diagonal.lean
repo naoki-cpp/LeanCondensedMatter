@@ -24,7 +24,7 @@ def diagonalDensityOperator (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
   let p := Real.normalizedWeight a ha hZ.ne'
   have hp := Real.summable_norm_normalizedWeight a ha hZ.ne'
   have hpc : Summable fun i => ‖(p i : ℂ)‖ := by simpa only [Complex.norm_real] using hp
-  have hdiag := b.diagonalOp_apply_basis (fun i => (p i : ℂ)) hpc
+  have hdiag := b.diagonalOp_apply_basis (fun i => (p i : ℂ)) (b.summable_diagonalTerm _ hpc)
   have ht := (isTraceClass_iff_summable_diagonal_weights b _ hdiag).2 hpc
   refine ⟨_, b.diagonalOp_isPositive p hp (Real.normalizedWeight_nonneg a ha_nonneg ha hZ.ne'), ht, ?_⟩
   apply (ht.hasSum_complex_diagonal_weights b _ hdiag).unique
@@ -73,6 +73,7 @@ theorem diagonalDensityOperator_apply_basis (b : HilbertBasis ι ℂ H) (a : ι 
     (diagonalDensityOperator b a ha_nonneg ha hZ).op (b i) =
       (Real.normalizedWeight a ha hZ.ne' i : ℂ) • b i :=
   b.diagonalOp_apply_basis (fun j => (Real.normalizedWeight a ha hZ.ne' j : ℂ))
-    (by simpa only [Complex.norm_real] using Real.summable_norm_normalizedWeight a ha hZ.ne') i
+    (b.summable_diagonalTerm _ (by
+      simpa only [Complex.norm_real] using Real.summable_norm_normalizedWeight a ha hZ.ne')) i
 
 end QuantumTheory

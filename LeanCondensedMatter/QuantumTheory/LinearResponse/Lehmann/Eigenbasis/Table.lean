@@ -96,11 +96,12 @@ theorem ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResp
     (system : BoundedFreeSystem H)
     (data : EnergyEigenbasisLehmannData system ι) (ω η : ℝ) (hη : 0 < η) :
     channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
-        ((eigenbasisDensityOperator system data).expectation) ω η =
+        ((eigenbasisDensityOperator system data).expectation) ω η
+        (adiabaticIntegrable_of_bounded_pos system _ _ _ ω η hη).lag =
       channel.finiteComplexEnergyResponse system data
         ((system.hbar : ℂ) * (ω : ℂ) + Complex.I * ((system.hbar : ℂ) * (η : ℂ))) := by
-  rw [ResponseChannel.infiniteTimeAdiabaticResponse,
-    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility _ _ _ _ _ _ _
+  unfold ResponseChannel.infiniteTimeAdiabaticResponse
+  rw [infiniteTimeAdiabaticTransform_commutator_eq_susceptibility _ _ _ _ _ _ _
       (adiabaticIntegrable_of_bounded_pos system (eigenbasisDensityOperator system data).expectation
         channel.measured channel.source ω η hη).integrable,
     adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries

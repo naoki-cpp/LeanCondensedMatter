@@ -124,10 +124,11 @@ complex trace; completeness remains a separate downstream result.
 infinite product as a Fredholm determinant for explicit diagonal data:
 
 ```lean
-Fredholm.diagonalDet coeff = ∏' i, (1 + coeff i).
+Fredholm.diagonalDet coeff hcoeff = ∏' i, (1 + coeff i).
 ```
 
-For absolutely summable `coeff` and `A = HilbertBasis.diagonalOp b coeff`, this is `det(I + A)`.
+For `hcoeff : Summable (fun i => ‖coeff i‖)` and `A = b.diagonalOp coeff (b.summable_diagonalTerm coeff hcoeff)`,
+this is `det(I + A)`.
 The eigenvalue of `I + A` on `b i` is `1 + coeff i`, so `coeff i = -1` gives a nonzero kernel vector.
 On finite bases, `Matrix.det_diagonal` and `LinearMap.det_toLin` identify the product with
 `ContinuousLinearMap.det` by comparing the two maps on basis vectors.

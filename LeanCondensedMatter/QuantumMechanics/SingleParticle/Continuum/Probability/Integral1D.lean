@@ -1,4 +1,5 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Probability.Basic1D
+import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 set_option linter.style.header false
@@ -57,8 +58,14 @@ theorem wholeSpaceSmearedChargeDensity1D_eq_charge_mul_probability
   simp only [wholeSpaceSmearedChargeDensity1D, wholeSpaceSmearedProbabilityDensity1D,
     chargeDensityValue, mul_left_comm _ q, integral_const_mul]
 
-/-- Total probability of a one-dimensional wavefunction. -/
-def totalProbability1D (ψ : ℝ → ℂ) : ℝ :=
+/-- Square integrability of a wavefunction gives an integrable Born density. -/
+theorem integrable_probabilityDensityValue {ψ : ℝ → ℂ} (hψ : MemLp ψ 2 volume) :
+    Integrable (fun x => probabilityDensityValue (ψ x)) := by
+  simpa only [probabilityDensityValue_eq_norm_sq] using
+    (memLp_two_iff_integrable_sq_norm hψ.aestronglyMeasurable).mp hψ
+
+/-- Total probability for a wavefunction with integrable Born density. -/
+def totalProbability1D (ψ : ℝ → ℂ) (_hi : Integrable (fun x => probabilityDensityValue (ψ x))) : ℝ :=
   ∫ x, probabilityDensityValue (ψ x)
 
 end

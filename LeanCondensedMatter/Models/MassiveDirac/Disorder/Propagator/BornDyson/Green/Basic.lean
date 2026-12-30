@@ -265,10 +265,20 @@ denominator. -/
 massive-Dirac Pauli Green operator. -/
 @[simp] theorem finiteCutoffContinuumBornDysonGreenOperator_zero_disorder
     (side : SpectralSide)
-    (v m px py probeEnergy broadening hbar pMax : ℝ) [NeZero hbar] :
+    (v m px py probeEnergy broadening hbar pMax : ℝ) [NeZero hbar]
+    (hbroadening : broadening ≠ 0) :
     finiteCutoffContinuumBornDysonGreenOperator
         side v m px py probeEnergy broadening 0 hbar pMax =
-      pauliGreenOperator side v m px py probeEnergy broadening := by
+      pauliGreenOperator side v m px py probeEnergy broadening hbroadening := by
+  have _hclean : pauliGreenDenominator side v m px py probeEnergy broadening ≠ 0 :=
+    pauliGreenDenominatorOfRegulator_ne_zero v m px py probeEnergy _ (side.regulator_ne_zero hbroadening)
+  have _hexplicit : spectralParameterOfRegulator probeEnergy (side.regulator broadening) ^ 2 -
+      (energySq v m px py : ℂ) ≠ 0 := _hclean
+  have _hd : finiteCutoffContinuumBornDysonDenominator side v m px py probeEnergy broadening 0 hbar pMax ≠ 0 := by
+    rw [finiteCutoffContinuumBornDysonDenominator_zero_disorder]
+    exact _hclean
+  have _hn := pauliGreenDenominatorOfRegulator_ne_zero v m px py probeEnergy (side.regulator broadening)
+    (side.regulator_ne_zero hbroadening)
   unfold finiteCutoffContinuumBornDysonGreenOperator
     finiteCutoffContinuumBornDysonGreenMatrix
     finiteCutoffContinuumBornDysonScalarCoefficient

@@ -120,9 +120,11 @@ theorem infiniteTimeAdiabaticResponse_eq_lehmannResolvent
     (channel : ResponseChannel H)
     (omega eta : ℝ) (heta : 0 < eta) :
     channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
-        ((eigenbasisDensityOperator system data).expectation) omega eta =
+        ((eigenbasisDensityOperator system data).expectation) omega eta
+        (adiabaticIntegrable_of_bounded_pos system _ _ _ omega eta heta).lag =
       finiteLehmannResolventResponse system data channel omega eta := by
-  rw [ResponseChannel.infiniteTimeAdiabaticResponse, finiteLehmannResolventResponse,
+  unfold ResponseChannel.infiniteTimeAdiabaticResponse
+  rw [finiteLehmannResolventResponse,
     infiniteTimeAdiabaticTransform_commutator_eq_susceptibility _ _ _ _ _ _ _
       (adiabaticIntegrable_of_bounded_pos system (eigenbasisDensityOperator system data).expectation
         channel.measured channel.source omega eta heta).integrable,

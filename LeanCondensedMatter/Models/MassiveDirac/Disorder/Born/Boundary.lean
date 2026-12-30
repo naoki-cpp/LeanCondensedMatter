@@ -325,9 +325,7 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_broadening_zero
   have hchannel :=
     tendsto_finiteCutoffContinuumBornIntegral_broadening_zero
       channel side v m probeEnergy pMax hvelocity hmetal hcutoff
-  simpa [finiteCutoffContinuumBornSelfEnergyCoefficient,
-    finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator,
-    finiteCutoffContinuumBornIntegral] using
+  simpa only [finiteCutoffContinuumBornSelfEnergyCoefficient] using
     hchannel.const_mul ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ)
 
 end

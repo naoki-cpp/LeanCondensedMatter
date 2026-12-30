@@ -211,7 +211,8 @@ theorem spinChargeForceResponse_eq_neg_chargeSpinForceResponse
     let R := fun m i j =>
       (ResponseChannel.ofDisplacement 1 (D.system m).hamiltonian.1
         (D.observable m i).1 (D.observable m j).1 1).infiniteTimeAdiabaticResponse
-        (freePropagatorGroup (D.system m)) 1 (D.density m).expectation ω η /
+        (freePropagatorGroup (D.system m)) 1 (D.density m).expectation ω η
+        (adiabaticIntegrable_of_bounded_pos (D.system m) _ _ _ ω η hη).lag /
         (volume.volume : ℂ)
     R M true false = -R (-M) false true := by
   intro D R

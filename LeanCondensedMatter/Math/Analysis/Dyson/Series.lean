@@ -176,7 +176,12 @@ theorem coeff_reflect (V : ℝ → A) (n : ℕ) (u : ℝ) (h : Admissible V (-u)
   | succ n ih =>
     have hi := h.integrable_coeff n
     have hr := h.reflect.integrable_coeff n
+    have _hreflect : IntervalIntegrable (fun x => V (-x) * coeff V n (-x)) volume 0 u := by
+      simpa only [neg_zero, neg_neg] using (IntervalIntegrable.iff_comp_neg (by simp)).mp hi
     rw [coeff_succ _ _ _ h.reflect, coeff_succ _ _ _ h]
+    have _hrev : IntervalIntegrable (fun x => V x * coeff V n x) volume (-u) (-0) := by
+      rw [neg_zero]
+      exact hi.symm
     have hneg := intervalIntegral.integral_comp_neg (a := 0) (b := u)
       (fun r => V r * coeff V n r)
     rw [neg_zero, intervalIntegral.integral_symm 0 (-u)] at hneg
@@ -391,6 +396,10 @@ theorem continuousOn_coeff {V : ℝ → A} {a b : ℝ} (hV : ContinuousOn V (Icc
     have hab := h0.1.trans h0.2
     have hi : IntervalIntegrable (fun t => V t * coeff V n t) volume a b :=
       (hV.mul ih).intervalIntegrable_of_Icc hab
+    have _hs (s : ℝ) (hs : s ∈ Icc a b) :
+        IntervalIntegrable (fun x => V x * coeff V n x) volume 0 s :=
+      ((hV.mul ih).mono (uIcc_subset_Icc h0 hs)).intervalIntegrable
+    have _hs' (s : ℝ) (hs : s ∈ uIcc a b) := _hs s (by rwa [uIcc_of_le hab] at hs)
     have hp := intervalIntegral.continuousOn_primitive_interval' hi
       (show (0 : ℝ) ∈ uIcc a b by rwa [uIcc_of_le hab])
     rw [uIcc_of_le hab] at hp
@@ -429,8 +438,8 @@ theorem coeff_conj (V : ℝ → A) (u : Aˣ) (n : ℕ) (τ : ℝ) (hv : Continuo
         ((continuous_const.mul hv).mul continuous_const).continuousOn
         (V := fun t => ↑u * V t * ↑(u⁻¹))
       have hi := h.integrable_coeff n
-      have hq := (Q.continuous.comp (hv.mul (continuous_coeff hv n))).intervalIntegrable 0 τ
-        (μ := volume)
+      have hq : IntervalIntegrable (fun t => Q (V t * coeff V n t)) volume 0 τ :=
+        (Q.continuous.comp (hv.mul (continuous_coeff hv n))).intervalIntegrable 0 τ
       calc
         _ = -∫ t in (0 : ℝ)..τ, Q (V t * coeff V n t) := by
           rw [coeff_succ _ _ _ hc]
@@ -441,7 +450,7 @@ theorem coeff_conj (V : ℝ → A) (u : Aˣ) (n : ℕ) (τ : ℝ) (hv : Continuo
           simp [mul_assoc]
         _ = Q (coeff V (n + 1) τ) := by
           rw [coeff_succ _ _ _ h, map_neg]
-          simp only [intervalIntegral, Q.integral_comp_comm, map_sub]
+          exact congrArg Neg.neg (Q.toContinuousLinearMap.intervalIntegral_comp_comm hi)
         _ = _ := hQ _
 
 private theorem exists_summable_majorant {V : ℝ → A} {β : ℝ}

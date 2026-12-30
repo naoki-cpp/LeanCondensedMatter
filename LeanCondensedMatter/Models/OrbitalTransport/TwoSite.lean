@@ -394,7 +394,8 @@ theorem orbitalChargeForceResponse_eq_neg_reverse
     let R := fun i j =>
       (ResponseChannel.ofDisplacement sys.hbar sys.hamiltonian.1
         (data.observable () i).1 (data.observable () j).1 1).infiniteTimeAdiabaticResponse
-        (freePropagatorGroup sys) sys.hbar (data.density ()).expectation ω η /
+        (freePropagatorGroup sys) sys.hbar (data.density ()).expectation ω η
+        (adiabaticIntegrable_of_bounded_pos sys _ _ _ ω η hη).lag /
           (volume.volume : ℂ)
     R 1 0 = -R 0 1 := by
   intro data sys R
@@ -496,7 +497,8 @@ theorem orbitalChargeForceResponse_eq_zero
     let R := fun i j =>
       (ResponseChannel.ofDisplacement sys.hbar sys.hamiltonian.1
         (data.observable () i).1 (data.observable () j).1 1).infiniteTimeAdiabaticResponse
-        (freePropagatorGroup sys) sys.hbar (data.density ()).expectation ω η /
+        (freePropagatorGroup sys) sys.hbar (data.density ()).expectation ω η
+        (adiabaticIntegrable_of_bounded_pos sys _ _ _ ω η hη).lag /
           (volume.volume : ℂ)
     R 1 0 = 0 ∧ R 0 1 = 0 := by
   intro data sys R

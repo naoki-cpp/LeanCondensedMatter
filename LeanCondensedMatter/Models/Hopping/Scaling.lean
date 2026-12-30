@@ -76,10 +76,16 @@ variable (ht : Tendsto A.barrier l atTop)
   (hp : ∀ᶠ x in l, 0 < A.prefactor x)
   (hP : Tendsto (fun x => log (A.prefactor x) / A.barrier x) l (𝓝 0))
 
+private theorem eventually_longitudinal_pos (h : ∀ᶠ x in l, 0 < A.prefactor x) :
+    ∀ᶠ x in l, 0 < A.longitudinal x :=
+  h.mono fun _ hx => mul_pos hx (exp_pos _)
+
 include ht hp hP
 
 private theorem tendsto_log_longitudinal_div_barrier :
+    have _hl := A.eventually_longitudinal_pos hp
     Tendsto (fun x => log (A.longitudinal x) / A.barrier x) l (𝓝 (-1)) := by
+  intro hl
   have _ht : ∀ᶠ x in l, A.barrier x ≠ 0 := (ht.eventually (eventually_gt_atTop 0)).mono fun _ h => h.ne'
   have h := hP.sub_const 1
   rw [zero_sub] at h
@@ -90,6 +96,7 @@ private theorem tendsto_log_longitudinal_div_barrier :
 
 /-- A subexponential longitudinal prefactor preserves approach to zero from above. -/
 theorem tendsto_longitudinal : Tendsto A.longitudinal l (𝓝[>] 0) := by
+  have _hl := A.eventually_longitudinal_pos hp
   have _ht : ∀ᶠ x in l, A.barrier x ≠ 0 := (ht.eventually (eventually_gt_atTop 0)).mono fun _ h => h.ne'
   have h := (A.tendsto_log_longitudinal_div_barrier ht hp hP).neg_mul_atTop
     (by norm_num) ht
@@ -99,7 +106,9 @@ theorem tendsto_longitudinal : Tendsto A.longitudinal l (𝓝[>] 0) := by
   rw [Function.comp_apply, div_mul_cancel₀ _ ht'.ne', exp_log hpos]
 
 private theorem eventually_log_longitudinal_ne_zero :
+    have _hl := A.eventually_longitudinal_pos hp
     ∀ᶠ x in l, log (A.longitudinal x) ≠ 0 := by
+  intro hl
   have h := tendsto_nhdsWithin_iff.mp (A.tendsto_longitudinal ht hp hP)
   exact (h.2.and (h.1.eventually (Iio_mem_nhds zero_lt_one))).mono fun _ hx =>
     (Real.log_neg hx.1 hx.2).ne
@@ -109,10 +118,13 @@ signal must eventually be nonzero but need not keep a fixed sign. -/
 theorem tendsto_log_anomalousHall_div_log_longitudinal
     (hh : ∀ᶠ x in l, A.hallPrefactor x ≠ 0)
     (hH : Tendsto (fun x => log |A.hallPrefactor x| / A.barrier x) l (𝓝 0)) :
-    have _hn := A.eventually_log_longitudinal_ne_zero ht hp hP
+    have _hl := A.eventually_longitudinal_pos hp
+    have _ha : ∀ᶠ x in l, A.anomalousHall x ≠ 0 := (_hl.and hh).mono fun _ hx =>
+      mul_ne_zero (mul_ne_zero hx.2 (pow_ne_zero 2 hx.1.ne')) (exp_pos _).ne'
+    have _hn : ∀ᶠ x in l, log (A.longitudinal x) ≠ 0 := A.eventually_log_longitudinal_ne_zero ht hp hP
     Tendsto (fun x => log |A.anomalousHall x| / log (A.longitudinal x))
       l (𝓝 (2 - A.enhancement)) := by
-  intro hn
+  intro hl ha hn
   have _ht : ∀ᶠ x in l, A.barrier x ≠ 0 := (ht.eventually (eventually_gt_atTop 0)).mono fun _ h => h.ne'
   have hx := A.tendsto_log_longitudinal_div_barrier ht hp hP
   have h := ((hH.add (hP.const_mul A.enhancement)).add

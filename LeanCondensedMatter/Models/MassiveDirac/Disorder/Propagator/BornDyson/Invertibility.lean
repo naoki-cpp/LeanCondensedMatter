@@ -44,10 +44,10 @@ theorem finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative
     regulator *
       (inner ℂ ψ
         (finiteCutoffContinuumBornSelfEnergyOfRegulator
-          v m probeEnergy regulator disorderStrength hbar pMax ψ)).im ≤ 0 := by
+          v m probeEnergy regulator disorderStrength hbar pMax hregulator ψ)).im ≤ 0 := by
   have hpoint (p : ℝ) :
       regulator * (inner ℂ ψ (pauliGreenOperatorOfRegulator
-        v m p 0 probeEnergy regulator ψ)).im ≤ 0 := by
+        v m p 0 probeEnergy regulator hregulator ψ)).im ≤ 0 := by
     rw [← resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator
       v m p 0 probeEnergy regulator hregulator]
     have h := QuantumTheory.signed_im_inner_rightInverse_nonpos
@@ -102,7 +102,9 @@ theorem finiteCutoffContinuumBornDysonDenominator_ne_zero
     · rw [spectralParameter_im]
       exact side.regulator_ne_zero hbroadening
     · intro ψ
-      simpa [spectralParameter_im, finiteCutoffContinuumBornSelfEnergy] using
+      rw [finiteCutoffContinuumBornSelfEnergy_eq_ofRegulator
+        side v m probeEnergy broadening disorderStrength hbar pMax hbroadening]
+      simpa only [spectralParameter_im] using
         finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative
           v m probeEnergy (side.regulator broadening) disorderStrength hbar pMax
           (side.regulator_ne_zero hbroadening) hdisorder hpMax ψ

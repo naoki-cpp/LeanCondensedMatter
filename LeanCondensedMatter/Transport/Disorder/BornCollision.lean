@@ -72,7 +72,7 @@ theorem inner_regularizedBornCollisionIntegral_scalarOrbitalBlock
     (hA : ∀ p q i j, inner ℂ (b (p, i)) (A (b (q, j))) =
       if p = q then ρ q i j else 0)
     (p : P) (i j : I) :
-    inner ℂ (b (p, i)) (ensemble.regularizedBornCollisionIntegral hbar hhbar η A (b (p, j))) =
+    inner ℂ (b (p, i)) (ensemble.regularizedBornCollisionIntegral hbar hhbar η hη A (b (p, j))) =
       -(finiteCollision
         (fun a c => (ensemble.regularizedBornTransitionRate hbar η hhbar.ne' b (energy ∘ Prod.fst)
           (a, i) (c, i) : ℂ))
@@ -244,11 +244,11 @@ theorem regularizedBornCollisionIntegral_decouples_iff
     (η : ℝ) (hη : 0 < η) (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
     (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i) :
     ((∀ (A : Op) (f : ι → ℝ), (∀ i, A (b i) = (f i : ℂ) • b i) → ∀ l,
-      ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l) =
+      ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A (b l) =
         -((finiteCollision (ensemble.regularizedBornTransitionRate hbar η hbar_pos.ne' b energy) f l : ℝ) : ℂ) •
           b l) ∧
       (∀ A : Op, (∀ i, inner ℂ (b i) (A (b i)) = 0) → ∀ l,
-        inner ℂ (b l) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l)) = 0)) ↔
+        inner ℂ (b l) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A (b l)) = 0)) ↔
       ∀ m l : ι, m ≠ l →
         let c := fun n =>
           inner ℂ (b m) (ensemble.secondMoment (InnerProductSpace.rankOne ℂ (b n) (b n)) (b l))
@@ -261,7 +261,7 @@ theorem regularizedBornCollisionIntegral_decouples_iff
   have hscale : ((1 / hbar ^ 2 : ℝ) : ℂ) ≠ 0 := by
     exact_mod_cast (by positivity : (1 / hbar ^ 2 : ℝ) ≠ 0)
   have hentry (A : Op) (f : ι → ℝ) (hA : ∀ i, A (b i) = (f i : ℂ) • b i) (m l : ι) :
-      inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l)) = 0 ↔
+      inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A (b l)) = 0 ↔
         ∑ n, c m l n * (((f l : ℂ) - f n) * (d n l)⁻¹ -
           ((f n : ℂ) - f m) * (d m n)⁻¹) = 0 := by
     rw [ensemble.inner_regularizedBornCollisionIntegral_of_diagonal hbar hbar_pos η hη
@@ -279,7 +279,7 @@ theorem regularizedBornCollisionIntegral_decouples_iff
   · intro h
     constructor
     · intro A f hA l
-      rw [← b.sum_repr' (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l)),
+      rw [← b.sum_repr' (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A (b l)),
         Finset.sum_eq_single_of_mem l (Finset.mem_univ l) ?_]
       · rw [ensemble.inner_regularizedBornCollisionIntegral_diag hbar hbar_pos η hη
           b energy heigen A f hA l]
@@ -378,7 +378,7 @@ theorem inner_regularizedBornCollisionIntegral_eq_zero_of_phase
       phase i * inner ℂ (b i) ((ensemble.impurityPotential ω).1 (b j)))
     (A : Op) (hA : ∀ i j, phase i ≠ phase j → inner ℂ (b i) (A (b j)) = 0)
     (m l : ι) (hml : phase m ≠ phase l) :
-    inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l)) = 0 := by
+    inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A (b l)) = 0 := by
   rw [ensemble.inner_regularizedBornCollisionIntegral hbar hbar_pos η hη b energy heigen A m l]
   apply mul_eq_zero_of_right
   exact phase_average_nested_commutator_eq_zero ensemble.law.weights ensemble.average
@@ -407,7 +407,7 @@ theorem inner_regularizedBornCollisionIntegral_eq_zero_of_onsiteTranslation
         ∑ x, (onsite ω x : ℂ) * (momentum i x * momentum j (-x)))
     (A : Op) (hA : ∀ i j, momentum i ≠ momentum j → inner ℂ (b i) (A (b j)) = 0)
     (m l : ι) (hml : momentum m ≠ momentum l) :
-    inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l)) = 0 := by
+    inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A (b l)) = 0 := by
   obtain ⟨g, hg⟩ : ∃ g, momentum m g ≠ momentum l g := by
     by_contra! h
     exact hml (DFunLike.ext _ _ h)

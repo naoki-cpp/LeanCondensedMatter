@@ -55,7 +55,7 @@ theorem inner_backwardHeisenbergLaplaceTransform_of_eigenvectors
     (hinitial : system.hamiltonian.1 initial = (energyInitial : ℂ) • initial)
     (hfinal : system.hamiltonian.1 final = (energyFinal : ℂ) • final)
     (A : H →L[ℂ] H) (η : ℝ) (hη : 0 < η) :
-    inner ℂ final (backwardHeisenbergLaplaceTransform system η A initial) =
+    inner ℂ final (backwardHeisenbergLaplaceTransform system η hη A initial) =
       ((η : ℂ) + Complex.I * (((energyFinal - energyInitial) / system.hbar : ℝ) : ℂ))⁻¹ *
         inner ℂ final (A initial) := by
   let z : ℂ := (η : ℂ) +

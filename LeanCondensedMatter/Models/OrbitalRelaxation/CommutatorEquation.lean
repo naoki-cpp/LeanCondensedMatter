@@ -29,22 +29,31 @@ theorem t2g_commutator_equation_solution
     let q := k ⬝ᵥ k
     let δ : ℂ := ↑(r * q)
     let Ω : ℂ := ω + (2 * Γ : ℂ) * Complex.I
+    have _hq : (↑q : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (mt dotProduct_self_eq_zero.mp hk)
     let P := (↑q : ℂ)⁻¹ • (transverse k).map Complex.ofReal
     let Q := 1 - P
     let H := (t2gHamiltonian t r k).map Complex.ofReal
+    have _hw : Ω ≠ 0 := by
+      intro h
+      apply hΓ
+      simpa [Ω, Complex.mul_im] using congrArg Complex.im h
+    have _hm : Ω - δ ≠ 0 := by
+      intro h
+      apply hΓ
+      simpa [Ω, δ, Complex.mul_im] using congrArg Complex.im h
+    have _hp : Ω + δ ≠ 0 := by
+      intro h
+      apply hΓ
+      simpa [Ω, δ, Complex.mul_im] using congrArg Complex.im h
     let Y := Ω⁻¹ • (P * X * P + Q * X * Q) +
       (Ω - δ)⁻¹ • (P * X * Q) + (Ω + δ)⁻¹ • (Q * X * P)
     Ω • Y - (H * Y - Y * H) = X ∧
       ∀ Z : Matrix (Fin 3) (Fin 3) ℂ, Ω • Z - (H * Z - Z * H) = X → Z = Y := by
-  let q := k ⬝ᵥ k
-  let δ : ℂ := ↑(r * q)
-  let Ω : ℂ := ω + (2 * Γ : ℂ) * Complex.I
+  intro q δ Ω hq P Q H hw hm hp Y
   let M : OrbitalMatrix →ₐ[ℝ] Matrix (Fin 3) (Fin 3) ℂ := (Algebra.ofId ℝ ℂ).mapMatrix
-  let P := (↑q : ℂ)⁻¹ • M (transverse k)
-  have hq : (↑q : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (mt dotProduct_self_eq_zero.mp hk)
   have hP : P * P = P := by
-    dsimp [P]
+    change ((q : ℂ)⁻¹ • M (transverse k)) * ((q : ℂ)⁻¹ • M (transverse k)) =
+      (q : ℂ)⁻¹ • M (transverse k)
     rw [smul_mul_assoc, mul_smul_comm, ← map_mul, transverse_mul_self,
       map_smul, ← Complex.coe_smul, inv_smul_smul₀ hq]
   have hH : M (t2gHamiltonian t r k) =
@@ -61,18 +70,7 @@ theorem t2g_commutator_equation_solution
     rw [hH]
     simp only [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, mul_one, one_mul]
     module
-  have hw : Ω ≠ 0 := by
-    intro h
-    apply hΓ
-    simpa [Ω, Complex.mul_im] using congrArg Complex.im h
-  have hm : Ω - δ ≠ 0 := by
-    intro h
-    apply hΓ
-    simpa [Ω, δ, Complex.mul_im] using congrArg Complex.im h
-  have hp : Ω + δ ≠ 0 := by
-    intro h
-    apply hΓ
-    simpa [Ω, δ, Complex.mul_im] using congrArg Complex.im h
+  unfold Y H
   change Ω • _ - (M (t2gHamiltonian t r k) * _ - _ * M (t2gHamiltonian t r k)) = X ∧
     ∀ Z : Matrix (Fin 3) (Fin 3) ℂ,
       Ω • Z - (M (t2gHamiltonian t r k) * Z - Z * M (t2gHamiltonian t r k)) = X → _

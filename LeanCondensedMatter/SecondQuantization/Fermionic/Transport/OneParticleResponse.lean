@@ -116,8 +116,17 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup one) one.hbar
         (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).expectation A B ω η
         (adiabaticIntegrable_of_bounded_pos one _ _ _ _ _ hη).integrable := by
-  simp only [adiabaticFrequencyDomainSusceptibility, adiabaticFrequencySusceptibilityIntegrand,
-    retardedSusceptibility, commutatorSusceptibility_oneParticleFock one many hH hhbar ψ A B]
+  have hm := (adiabaticIntegrable_of_bounded_pos many
+    (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site))
+      (oneParticleFockState (Site := Site) ψ)).expectation
+    (finiteSecondQuantization A) (finiteSecondQuantization B) ω η hη).integrable
+  have ho := (adiabaticIntegrable_of_bounded_pos one
+    (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).expectation A B ω η hη).integrable
+  unfold adiabaticFrequencyDomainSusceptibility
+  apply MeasureTheory.integral_congr_ae
+  filter_upwards with t
+  simp only [adiabaticFrequencySusceptibilityIntegrand, retardedSusceptibility,
+    commutatorSusceptibility_oneParticleFock one many hH hhbar ψ A B]
 
 /-- The full-Fock fixed-rate mixed susceptibility of a single-electron
 state is the existing finite one-particle Lehmann table, for a supplied
@@ -176,7 +185,8 @@ theorem displacementConductivity_oneParticleFock_eq_finiteLehmannTable
           (finiteSecondQuantization D) (finiteSecondQuantization B) 1)
         (freePropagatorGroup many) many.hbar
         (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site))
-          (oneParticleFockState (Site := Site) ψ)).expectation ω η) =
+          (oneParticleFockState (Site := Site) ψ)).expectation ω η
+        (adiabaticIntegrable_of_bounded_pos many _ _ _ ω η hη).lag) =
       -finiteLehmannTableResponse one.hbar ω η (finiteLehmannTableOfEigenbasis one data D B) /
         (volume.volume : ℂ) := by
   intro ψ

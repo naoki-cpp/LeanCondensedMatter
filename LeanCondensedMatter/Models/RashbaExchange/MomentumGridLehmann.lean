@@ -51,7 +51,8 @@ theorem finiteRashbaMomentum_response_of_occupied_eigenbasis {ι : Type*} [Finty
     let F := Common.finiteHilbertOperatorAlgEquiv (Config := Mode)
     IsStationary (freePropagatorGroup many) ρ ∧
       (finiteRashbaMomentumSpinChargeChannel params momentum spinScale component measured source q contact
-        ).infiniteTimeAdiabaticResponse (freePropagatorGroup many) many.hbar ρ ω η =
+        ).infiniteTimeAdiabaticResponse (freePropagatorGroup many) many.hbar ρ ω η
+          (adiabaticIntegrable_of_bounded_pos many ρ _ _ ω η hη).lag =
         finiteLehmannTableResponse hbar (hscale := ⟨hhbar.ne'⟩) ω η (finiteLehmannTableOfEigenbasis one data (F J) (F B)) +
           ρ contact := by
   intro K one many ψ ρ J B F
@@ -63,8 +64,8 @@ theorem finiteRashbaMomentum_response_of_occupied_eigenbasis {ι : Type*} [Finty
     (F J) (F B) ω η hη
   dsimp only at h
   rw [finiteSecondQuantization_ofAlgebraic J, finiteSecondQuantization_ofAlgebraic B] at h
-  rw [ResponseChannel.infiniteTimeAdiabaticResponse,
-    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility _ _ _ _ _ _ _
+  unfold ResponseChannel.infiniteTimeAdiabaticResponse
+  rw [infiniteTimeAdiabaticTransform_commutator_eq_susceptibility _ _ _ _ _ _ _
       (adiabaticIntegrable_of_bounded_pos many ρ _ _ ω η hη).integrable]
   exact congrArg (· + ρ contact) h
 
@@ -94,7 +95,8 @@ theorem finiteRashbaMomentum_singleOccupied_response
     let F := Common.finiteHilbertOperatorAlgEquiv (Config := Mode)
     IsStationary (freePropagatorGroup many) ρ ∧
       (finiteRashbaMomentumSpinChargeChannel params momentum spinScale component measured source q contact
-        ).infiniteTimeAdiabaticResponse (freePropagatorGroup many) many.hbar ρ ω η =
+        ).infiniteTimeAdiabaticResponse (freePropagatorGroup many) many.hbar ρ ω η
+          (adiabaticIntegrable_of_bounded_pos many ρ _ _ ω η hη).lag =
         finiteLehmannTableResponse hbar (hscale := ⟨hhbar.ne'⟩) ω η (finiteLehmannTableOfEigenbasis one data (F J) (F B)) +
           ρ contact := by
   exact finiteRashbaMomentum_response_of_occupied_eigenbasis params momentum hbar hhbar

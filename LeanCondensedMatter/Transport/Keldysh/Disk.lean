@@ -26,22 +26,32 @@ open MeasureTheory
 
 /-- Polar disk integration of a charge-weighted trace with ℏ/(2π) and
 one physical momentum measure. -/
-def diskConductivity (hbar P : ℝ) [NeZero hbar] (f : ℝ → ℝ → ℂ) : ℂ :=
+def diskConductivity (hbar P : ℝ) [NeZero hbar] (f : ℝ → ℝ → ℂ) (hf : DiskIntegrable P f) : ℂ :=
   (bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℂ) *
-    diskIntegral P f
+    diskIntegral P f hf
 
 namespace LinearField
 
 variable {V ι : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [FiniteDimensional ℂ V]
 variable (D : LinearField V (ℝ × ℝ) ι)
 
+/-- Existence of each surface trace integral on the disk. -/
+def SurfaceIntegrable (μ P : ℝ) : Prop :=
+  ∀ i j, DiskIntegrable P (fun x y => D.surfaceKernel i j μ (x, y))
+
+/-- Existence of each occupied trace integral on the disk. -/
+def SeaIntegrable (a μ P : ℝ) : Prop :=
+  ∀ i j, DiskIntegrable P (fun x y => D.seaKernel i j a μ (x, y))
+
 /-- Ordered surface conductivity at the Fermi energy. -/
-def sigmaI (i j : ι) (μ hbar P : ℝ) [NeZero hbar] : ℂ :=
-  diskConductivity hbar P (fun x y => D.surfaceKernel i j μ (x, y))
+def sigmaI (i j : ι) (μ hbar P : ℝ) [NeZero hbar]
+    (hi : DiskIntegrable P (fun x y => D.surfaceKernel i j μ (x, y))) : ℂ :=
+  diskConductivity hbar P (fun x y => D.surfaceKernel i j μ (x, y)) hi
 
 /-- Ordered sea conductivity, retaining the lower energy cutoff. -/
-def sigmaII (i j : ι) (a μ hbar P : ℝ) [NeZero hbar] : ℂ :=
-  diskConductivity hbar P (fun x y => D.seaKernel i j a μ (x, y))
+def sigmaII (i j : ι) (a μ hbar P : ℝ) [NeZero hbar]
+    (hi : DiskIntegrable P (fun x y => D.seaKernel i j a μ (x, y))) : ℂ :=
+  diskConductivity hbar P (fun x y => D.seaKernel i j a μ (x, y)) hi
 
 /-- Full finite-regulator comparison for the strict step. Bastin integrates
 from a to b, so the lower endpoint must be restored to recover I + II. -/
@@ -51,14 +61,19 @@ theorem sigmaI_add_sigmaII_clean [CompleteSpace V]
     (hH : ∀ p, IsSelfAdjoint (H p)) (hη : 0 < η) (hμ : μ ∈ Set.Icc a b)
     (hI : DiskIntegrable P (fun x y => (clean H J η).surfaceKernel i j μ (x, y)))
     (hII : DiskIntegrable P (fun x y => (clean H J η).seaKernel i j a μ (x, y))) :
-    sigmaI (clean H J η) i j μ hbar P + sigmaII (clean H J η) i j a μ hbar P =
+    sigmaI (clean H J η) i j μ hbar P hI + sigmaII (clean H J η) i j a μ hbar P hII =
       diskConductivity hbar P (fun x y =>
         regularizedTracedBastinEnergyIntegral (H (x, y)) (J i (x, y)) (J j (x, y)) η a b
           (fun E => (zeroTemperatureOccupation μ E : ℂ)) +
-        regularizedStredaSurfacePrimitiveTrace (H (x, y)) (J i (x, y)) (J j (x, y)) a η) := by
+        regularizedStredaSurfacePrimitiveTrace (H (x, y)) (J i (x, y)) (J j (x, y)) a η)
+        (by
+          convert hI.add hII using 1
+          exact funext fun x => funext fun y =>
+            (surfaceKernel_add_seaKernel_clean H J η i j a b μ (x, y) (hH (x, y)) hη hμ).symm) := by
   unfold sigmaI sigmaII diskConductivity
   rw [← mul_add, ← diskIntegral_add hI hII]
-  exact congrArg (diskConductivity hbar P) (funext fun x => funext fun y =>
+  apply congrArg (_ * ·)
+  exact diskIntegral_congr _ _ (funext fun x => funext fun y =>
     surfaceKernel_add_seaKernel_clean H J η i j a b μ (x, y) (hH (x, y)) hη hμ)
 
 end LinearField

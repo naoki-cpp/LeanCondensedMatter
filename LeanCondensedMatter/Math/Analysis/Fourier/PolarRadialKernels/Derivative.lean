@@ -27,9 +27,9 @@ noncomputable section
 open MeasureTheory
 open scoped Interval
 
-/-- A unit-bounded angular integrand has full-period integral norm at most `2π`. -/
+/-- An integrable, unit-bounded angular integrand has full-period integral norm at most `2π`. -/
 private theorem norm_fullAngleIntegral_le (f : ℝ → ℂ)
-    (hf : ∀ θ, ‖f θ‖ ≤ 1) :
+    (_hi : IntervalIntegrable f volume 0 (2 * Real.pi)) (hf : ∀ θ, ‖f θ‖ ≤ 1) :
     ‖∫ θ in (0 : ℝ)..(2 * Real.pi), f θ‖ ≤ 2 * Real.pi := by
   simpa only [one_mul, sub_zero,
     abs_of_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) Real.pi_pos.le)] using
@@ -41,7 +41,7 @@ private theorem norm_fullAngleIntegral_le (f : ℝ → ℂ)
 theorem polarFourierAngularKernel_norm_le (n : ℕ) (z : ℝ) :
     ‖polarFourierAngularKernel n z‖ ≤ 2 * Real.pi := by
   unfold polarFourierAngularKernel
-  apply norm_fullAngleIntegral_le
+  apply norm_fullAngleIntegral_le _ (intervalIntegrable_polarFourierRadialPhase_mul_cos n z)
   intro θ
   simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs,
     norm_polarFourierRadialPhase, one_mul]
@@ -239,6 +239,14 @@ theorem prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian
       -(radius : ℂ) * prefactor * ∫ p in (0 : ℝ)..pMax,
         (p : ℂ) ^ 2 * polarFourierAngularKernel 2 (p * radius / scale) * weight p := by
   letI : NeZero scale := ⟨hscale⟩
+  have _hi (r : ℝ) : IntervalIntegrable (fun p => weight p *
+      polarFourierAngularKernel 0 (p * r / scale)) volume 0 pMax := by
+    apply Continuous.intervalIntegrable
+    fun_prop
+  have _hi₂ : IntervalIntegrable (fun p : ℝ => (p : ℂ) ^ 2 *
+      polarFourierAngularKernel 2 (p * radius / scale) * weight p) volume 0 pMax := by
+    apply Continuous.intervalIntegrable
+    fun_prop
   let ratio : ℝ → ℂ := fun p => ((p / scale : ℝ) : ℂ)
   let k0 : ℝ → ℂ := fun p => polarFourierAngularKernel 0 (p * radius / scale)
   let k1 : ℝ → ℂ := fun p => polarFourierAngularKernel 1 (p * radius / scale)

@@ -68,6 +68,8 @@ def peierlsThermalResponse
   let B := lift (J K source)
   let D := lift C
   let ν := 2 * Real.pi * (m : ℝ) / β
+  have _hint := Common.intervalIntegrable_analyticConnectedTwoInsertionTrace energy V A B β
+    (fun t : ℝ => Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ))) (by fun_prop) z
   (∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
     Common.analyticConnectedTwoInsertionTrace energy V A B β t 0 z) +
     Common.analyticNormalizedOneInsertionTrace energy V D β z
@@ -106,6 +108,12 @@ theorem peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode
       simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, hK,
         Complex.ofReal_sub, sub_smul]
   rw [hdiag] at hH
+  have hint (A B : Common.FiniteContinuousOperator (Occupation Mode)) :=
+    Common.intervalIntegrable_analyticConnectedTwoInsertionTrace
+      (fermionEnergy (fun k => ε k - μ))
+      (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
+      A B β (fun t : ℝ => Complex.exp (Complex.I * ((2 * Real.pi * (n : ℝ) / β : ℝ) : ℂ) *
+        (t : ℂ))) (by fun_prop) lam
   dsimp only [peierlsThermalResponse]
   simp only [AlgebraicFock.occupationConjugate_dGamma_eq_occupationDgamma]
   apply Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode
@@ -136,7 +144,9 @@ theorem integral_peierlsThermalTrace_eq_channelResponse
     let ν := 2 * Real.pi * (n : ℝ) / β
     peierlsThermalResponse b geometry measured source K ε β μ q system.hbar hβ.ne' n g lam =
       channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
-        ((eigenbasisDensityOperator system data).expectation) 0 (ν / system.hbar) := by
+        ((eigenbasisDensityOperator system data).expectation) 0 (ν / system.hbar)
+        (adiabaticIntegrable_of_bounded_pos system _ _ _ 0 _
+          (div_pos (show 0 < ν by dsimp only [ν]; positivity) system.hbar_pos)).lag := by
   let _ := Fintype.ofFinite ι
   dsimp only
   rw [peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode
@@ -175,11 +185,14 @@ theorem finiteTime_peierlsResponse_add_shiftedTail_eq_peierlsThermalResponse
     let U := freePropagatorGroup system
     let η := (2 * Real.pi * (n : ℝ) / β) / system.hbar
     let state := (eigenbasisDensityOperator system data).expectation
-    channel.finiteTimeAdiabaticResponse U system.hbar state 0 η T +
+    channel.finiteTimeAdiabaticResponse U system.hbar state 0 η T
+        (intervalIntegrable_finiteTimeRetardedIntegrand system state _ _ 0 η T hT) +
       adiabaticFrequencyPhase 0 η T *
         ResponseChannel.infiniteTimeAdiabaticResponse
           (ResponseChannel.fixed (heisenbergEvolution U T channel.measured) channel.source)
-          U system.hbar state 0 η =
+          U system.hbar state 0 η
+          (adiabaticIntegrable_of_bounded_pos system _ _ _ 0 η
+            (by dsimp only [η]; exact div_pos (by positivity) system.hbar_pos)).lag =
       peierlsThermalResponse b geometry measured source K ε β μ q system.hbar hβ.ne' n g lam := by
   intro channel U η state
   have hη : 0 < η := by
@@ -226,6 +239,8 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
   have hw : Continuous w := by
     dsimp [w]
     fun_prop
+  have hint := Common.intervalIntegrable_analyticConnectedTwoInsertionTrace energy V A B β w hw
+  have hc := intervalIntegrable_weightedGroupedSourceCumulantSeries_pair ε β μ hβ.le g a c w hw n
   let f := fun z : ℂ => ∫ t in (0 : ℝ)..β, w t *
     Common.analyticConnectedTwoInsertionTrace energy V A B β t 0 z
   let h := Common.analyticNormalizedOneInsertionTrace energy V D β
@@ -250,6 +265,21 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
       ε β μ hβ.le g a c w hw n)
     (congrArg (fun S : PowerSeries ℂ => PowerSeries.coeff n S)
       (PowerSeries.hasFPowerSeriesAt_coeff_iff.mp hh).2)
+
+/-- The Peierls response defines an analytic germ for a positive inverse temperature. -/
+theorem analyticAt_peierlsThermalResponse
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] (hβ : 0 < β) (m : ℤ)
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) :
+    AnalyticAt ℂ (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' m g) 0 := by
+  have hi (a c : Mode → Mode → ℂ) :=
+    intervalIntegrable_weightedGroupedSourceCumulantSeries_pair ε β μ hβ.le g a c
+      (fun t : ℝ => Complex.exp (Complex.I * ((2 * Real.pi * (m : ℝ) / β : ℝ) : ℂ) * (t : ℂ)))
+      (by fun_prop) 0
+  exact (analyticAt_and_coeff_taylorSeries_peierlsThermalResponse b geometry measured source
+    K ε β μ q hbar hβ m g 0).1
 
 open Classical in
 /-- The finite Peierls coefficient selects original Wick amplitudes by
@@ -280,6 +310,19 @@ theorem coeff_taylorSeries_peierlsThermalResponse_eq_sum_preconnected
       PowerSeries.coeff n (normalizedWeightedSourceDysonSeries (E := 1) ε β μ g
         creationAnnihilationSourceLabels (fun _ => 0) (fun p => d p.1 p.2)) := by
   intro J C a c d w
+  have hw : Continuous w := by dsimp [w]; fun_prop
+  have hc := intervalIntegrable_weightedGroupedSourceCumulantSeries_pair ε β μ hβ.le g a c w hw n
+  have hpre : IntervalIntegrable (fun t => w t *
+        ∑ p : (Mode × Mode) × (Mode × Mode), (a p.1.1 p.1.2 * c p.2.1 p.2.2) *
+          ∑ D : VacuumFreeFixedWickDiagram Mode r 2 n (pairedObservableExternalLabels p),
+            if (D.1.1.vertexGraph.map (Sum.map Common.pairedExternalOwner id)).Preconnected then
+              D.1.1.dysonAmplitude (fun i => ε i - μ) β g (Common.pairedExternalTimes t 0)
+            else 0) MeasureTheory.volume 0 β := by
+    refine hc.congr ?_
+    intro t _
+    exact congrArg (fun z : ℂ => w t * z)
+      (coeff_weightedGroupedSourceCumulantSeries_pair_eq_sum_preconnected
+        (fun i => ε i - μ) β t 0 hβ.le g a c n)
   rw [(analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
       b geometry measured source K ε β μ q hbar hβ m g n).2]
   congr 1
@@ -325,6 +368,22 @@ theorem peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
   let c := fun i j => b.repr (J K source (b j)) i
   let d := fun i j => b.repr (oneParticleMixedDirectionalContact geometry hbar q K measured source (b j)) i
   let ν := 2 * Real.pi * (m : ℝ) / β
+  let w := fun t : ℝ => Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ))
+  have hw : Continuous w := by dsimp [w]; fun_prop
+  have hc := intervalIntegrable_weightedGroupedSourceCumulantSeries_pair ε β μ hβ.le g a c w hw 0
+  have hconst := hc
+  simp only [PowerSeries.coeff_zero_eq_constantCoeff] at hconst
+  have hcorr : IntervalIntegrable (fun t => w t * connectedCorrelation
+      (Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β)
+      (imaginaryTimeEvolve ε t (occupationDgamma a)) (imaginaryTimeEvolve ε 0 (occupationDgamma c)))
+      MeasureTheory.volume 0 β := by
+    refine hconst.congr ?_
+    intro t ht
+    rw [Set.uIoc_of_le hβ.le] at ht
+    dsimp only
+    rw [constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs ε β μ t 0 hβ.le g a c,
+      ite_eq_right (not_lt_of_ge ht.1.le)]
+    rfl
   have h := (analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
     b geometry measured source K ε β μ q hbar hβ m g 0).2
   simp only [PowerSeries.coeff_zero_eq_constantCoeff, PowerSeries.constantCoeff_taylorSeries] at h
@@ -451,7 +510,8 @@ theorem freePeierlsConductivityTable_static_add_contact
     rw [show M B j i = b.repr (B (b i)) j from LinearMap.toMatrixAlgEquiv_apply ..,
       show M X i j = b.repr (X (b j)) i from LinearMap.toMatrixAlgEquiv_apply ..]
     by_cases h : ε i = ε j
-    · have h' : n i = n j := by simp [n, Common.thermalOccupation, h]
+    · have h' : n i = n j :=
+        congrArg (fun x : ℝ => Common.thermalOccupation .fermion id β x) (congrArg (· - μ) h)
       simp [h']
     · have hd := sub_ne_zero.mpr (Complex.ofReal_injective.ne h)
       rw [Complex.simplePoleFinitePart_eq_div _ _ hd, hA]
@@ -567,7 +627,8 @@ theorem finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable
     (hh : many.hbar = one.hbar) :
     QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential vol ω η
       ((peierlsResponseChannel b geometry measured source K one.hbar q).infiniteTimeAdiabaticResponse
-        (freePropagatorGroup many) many.hbar (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation ω η) =
+        (freePropagatorGroup many) many.hbar (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation ω η
+        (adiabaticIntegrable_of_bounded_pos many _ _ _ ω η hη).lag) =
     QuantumTheory.Transport.finiteConductivityTableValue vol one.hbar ω η
       (freePeierlsConductivityTable b geometry measured source K ε β μ q one.hbar) := by
   let U := peierlsEnergyCoordinates b
@@ -597,7 +658,7 @@ thermodynamic limit is needed. The integration window contains the stated
 isolated spectral neighborhoods, and retains the full Bastin trace. -/
 theorem tendsto_finiteWeightedSum_freePeierlsConductivity_sub_bastin
     {Ω α : Type*} [Fintype Ω] (L : Filter α) (η Γ : α → ℝ)
-    (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0))) (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
+    (hpos : ∀ x, 0 < η x) (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0))) (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
     (vol : PositiveVolume) (w : Ω → ℝ) (β μ q lower upper radius : ℝ)
     (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
@@ -619,7 +680,8 @@ theorem tendsto_finiteWeightedSum_freePeierlsConductivity_sub_bastin
         (ResponseChannel.infiniteTimeAdiabaticResponse
           (peierlsResponseChannel (b s) geometry measured source (K s) (one s).hbar q)
           (freePropagatorGroup (many s)) (many s).hbar
-          (finiteGrandCanonicalGibbsDensityOperator (ε s) β μ).expectation 0 (η x))).re -
+          (finiteGrandCanonicalGibbsDensityOperator (ε s) β μ).expectation 0 (η x)
+          (adiabaticIntegrable_of_bounded_pos (many s) _ _ _ 0 (η x) (hpos x)).lag)).re -
         bastinStredaTraceConductivityPrefactor (one s).hbar / vol.volume *
           (regularizedTracedBastinEnergyIntegral (one s).hamiltonian.1
             (j s measured) (j s source) (Γ x) lower upper
@@ -657,7 +719,7 @@ theorem tendsto_finiteWeightedSum_freePeierlsConductivity_sub_bastin
     rw [← freePeierlsConductivityTable_eq_quadraticCoordinates (b s) geometry measured source
       (K s) (ε s) β μ q (one s).hbar] at h
     exact h
-  have h := tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin L η Γ hη hΓ vol w β μ lower
+  have h := tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin L η Γ hpos hη hΓ vol w β μ lower
     upper radius one many hd hh ε he (fun s => j s measured) (fun s => j s source) c
     hblock hr hgap hl hu hstatic
   simpa only [show ∀ s d, j s d = peierlsEnergyCoordinates (b s)
@@ -680,12 +742,13 @@ theorem tendsto_freePeierlsConductivity_re_zero
     (hOne : one.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv (b.repr.conjAlgEquiv ℂ K))
     (hMany : many.hamiltonian.1 = AlgebraicFock.finiteHilbertDgamma b K)
     (hh : many.hbar = one.hbar) :
-    Filter.Tendsto (fun η : ℝ =>
-      (QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential vol 0 η
+    Filter.Tendsto (fun η : Set.Ioi (0 : ℝ) =>
+      (QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential vol 0 η.1
         ((peierlsResponseChannel b geometry measured source K one.hbar q).infiniteTimeAdiabaticResponse
           (freePropagatorGroup many) many.hbar
-          (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation 0 η)).re)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+          (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation 0 η.1
+          (adiabaticIntegrable_of_bounded_pos many _ _ _ 0 η.1 η.2).lag)).re)
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) (nhds 0) := by
   classical
   let T := freePeierlsConductivityTable b geometry measured source K ε β μ q one.hbar
   have hres := T.lehmann.residueAt_zero_of_equalEnergy (fun _ _ h =>
@@ -725,10 +788,9 @@ theorem tendsto_freePeierlsConductivity_re_zero
     ⟨ε, fun i => f (ε i), _, _⟩)) at ht
   simp_rw [hm] at ht
   rw [hzero] at ht
-  apply ht.congr'
-  filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with η hη
-  rw [finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable vol b geometry measured source K
-    ε β μ q 0 η hη one many hK hOne hMany hh]
+  refine (ht.comp tendsto_comap).congr' (Eventually.of_forall fun η => ?_)
+  exact congrArg Complex.re (finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable
+    vol b geometry measured source K ε β μ q 0 η.1 η.2 one many hK hOne hMany hh).symm
 
 /-- At every coupling order, the Taylor coefficient of the finite quenched
 Peierls response is the weighted sum of the integrated connected diagram
@@ -757,7 +819,10 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse
             (fun p => (a ω) p.1.1 p.1.2 * (c ω) p.2.1 p.2.2))) +
         PowerSeries.coeff n (normalizedWeightedSourceDysonSeries (E := 1) (ε ω) β μ (g ω)
           creationAnnihilationSourceLabels (fun _ => 0) (fun p => d ω p.1 p.2))) := by
-  dsimp only
+  intro J a c d w
+  have hw : Continuous w := by dsimp [w]; fun_prop
+  have hc (ω : Ω) := intervalIntegrable_weightedGroupedSourceCumulantSeries_pair
+    (ε ω) β μ hβ.le (g ω) (a ω) (c ω) w hw n
   let F (ω : Ω) := peierlsThermalResponse (b ω) geometry measured source
     (K ω) (ε ω) β μ q hbar hβ.ne' m (g ω)
   have h (ω : Ω) := analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
@@ -830,7 +895,9 @@ theorem finiteWeightedSum_peierlsThermalResponse_eq_channelResponse
       peierlsThermalResponse (b ω) geometry measured source (K ω) (ε ω) β μ q hbar hβ.ne' n (g ω) lam) =
       LinearMap.finiteWeightedSum weight (fun ω =>
         (channel ω).infiniteTimeAdiabaticResponse (freePropagatorGroup (system ω)) (system ω).hbar
-          ((eigenbasisDensityOperator (system ω) (data ω)).expectation) 0 (ν / (system ω).hbar)) := by
+          ((eigenbasisDensityOperator (system ω) (data ω)).expectation) 0 (ν / (system ω).hbar)
+          (adiabaticIntegrable_of_bounded_pos (system ω) _ _ _ 0 _
+            (div_pos (show 0 < ν by dsimp only [ν]; positivity) (system ω).hbar_pos)).lag) := by
   dsimp only
   apply congrArg (LinearMap.finiteWeightedSum weight (E := ℂ))
   funext ω

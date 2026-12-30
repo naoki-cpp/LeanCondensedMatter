@@ -128,41 +128,51 @@ local notation "toOp" => (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
 /-- Upper-channel source and propagation coefficients read directly from
 the two disk integrals. The cutoff can vary here without changing the
 self-energy functions. -/
-def upperSource (μ : ℝ) : ℂ :=
-  ((toOp).symm (D.moment (D.surface 0 μ 0))) 0 1
+def upperSource (μ : ℝ) (hf : DiskIntegrable D.cutoff (D.surface 0 μ 0)) : ℂ :=
+  ((toOp).symm (D.moment (D.surface 0 μ 0) hf)) 0 1
 
 /-- Upper propagation coefficient of the density-scaled RA pair. -/
-def upperPair (μ : ℝ) : ℂ :=
-  ((toOp).symm (D.moment (D.pair μ raising))) 0 1
+def upperPair (μ : ℝ) (hf : DiskIntegrable D.cutoff (D.pair μ raising)) : ℂ :=
+  ((toOp).symm (D.moment (D.pair μ raising) hf)) 0 1
 
 /-- Scaled measured upper trace before multiplication by the source. -/
-def upperTrace {e : ℝ} (he : e ≠ 0) (μ : ℝ) : ℂ :=
-  D.sheet he 0 (fun _ _ => D.responseIntegral 0 (D.pair μ raising))
+def upperTrace {e : ℝ} (he : e ≠ 0) (μ : ℝ)
+    (hf : DiskIntegrable D.cutoff (D.measured 0 (D.pair μ raising))) : ℂ :=
+  D.sheet he 0 (fun _ _ => D.responseIntegral 0 (D.pair μ raising) hf)
 
 theorem CircularMoments.upperPair_eq {X : FieldResponse} {j : Fin 2} {μ : ℝ} {b c k l : ℂ}
-    (h : X.CircularMoments j μ b c k l) : X.upperPair μ = k := by
+    (h : X.CircularMoments j μ b c k l) : X.upperPair μ h.raising_integrable = k := by
   rw [upperPair, h.upper]
   simp [raising]
 
+/-- Integrability of precisely the profiles used by the reduced tensor. -/
+structure MomentIntegrable (D : FieldResponse) (a μ : ℝ) : Prop where
+  source : DiskIntegrable D.cutoff (D.surface 0 μ 0)
+  pair : DiskIntegrable D.cutoff (D.pair μ raising)
+  trace : DiskIntegrable D.cutoff (D.measured 0 (D.pair μ raising))
+  bare : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0))
+  sea : D.response.SeaIntegrable a μ D.cutoff
+
 /-- Project the independent trace integrals before ladder resummation.
 The lower channel and the transverse current vertex are reconstructed by symmetry. -/
-def moments {q : ℝ} (hq : q ≠ 0) (a μ : ℝ) : Moments where
+def moments {q : ℝ} (hq : q ≠ 0) (a μ : ℝ) (hm : D.MomentIntegrable a μ) : Moments where
   w := D.weight μ
-  k := D.upperPair μ
-  upper := D.upperSource μ * D.upperTrace hq μ
-  bare r := D.sheet hq r (fun i j => D.responseIntegral i (D.surface j μ 0))
-  sea r := D.sheet hq r (fun i j => sigmaII D.response i j a μ D.hbar D.cutoff)
+  k := D.upperPair μ hm.pair
+  upper := D.upperSource μ hm.source * D.upperTrace hq μ hm.trace
+  bare r := D.sheet hq r (fun i j => D.responseIntegral i (D.surface j μ 0) (hm.bare i j))
+  sea r := D.sheet hq r (fun i j => sigmaII D.response i j a μ D.hbar D.cutoff (hm.sea i j))
 
 private theorem upper_contraction {q : ℝ} (hq : q ≠ 0) (a μ : ℝ)
+    (hm : D.MomentIntegrable a μ) (hi : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising)))
     (b : Fin 2 → ℂ) {c k l : ℂ} (h : D.CircularMoments 0 μ (b 0) c k l) :
-    D.sheet hq 0 (fun i j => b j * D.responseIntegral i (D.pair μ raising)) =
-      (D.moments hq a μ).upper := by
-  have hb : D.upperSource μ = b 0 := by
+    D.sheet hq 0 (fun i j => b j * D.responseIntegral i (D.pair μ raising) (hi i)) =
+      (D.moments hq a μ hm).upper := by
+  have hb : D.upperSource μ hm.source = b 0 := by
     rw [upperSource, h.source]
     simp [raising, lowering]
   let L := dimensionlessSheetConductivity q D.hbar hq
-  let J := D.responseIntegral 0 (D.pair μ raising)
-  change (D.density : ℂ) * L (b 0 * J) = D.upperSource μ * ((D.density : ℂ) * L J)
+  let J := D.responseIntegral 0 (D.pair μ raising) (hi 0)
+  change (D.density : ℂ) * L (b 0 * J) = D.upperSource μ hm.source * ((D.density : ℂ) * L J)
   rw [hb, mul_left_comm (b 0)]
   exact congrArg (fun z : ℂ => (D.density : ℂ) * z) (map_smul L (b 0) J)
 
@@ -171,9 +181,10 @@ counterpart. The lower contraction is its complex conjugate in each coordinate.
 Both signs use the antisymmetric projection, including its factor of one half. -/
 theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) {q : ℝ} (hq : q ≠ 0)
     (b c : Fin 2 → ℂ) (k l : ℂ)
-    (h : ∀ j, D.CircularMoments j μ (b j) (c j) k l) :
-    let F := fun i j => b j * D.responseIntegral i (D.pair μ raising)
-    let G := fun i j => c j * D.responseIntegral i (D.pair μ lowering)
+    (h : ∀ j, D.CircularMoments j μ (b j) (c j) k l)
+    (hi : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising))) :
+    let F := fun i j => b j * D.responseIntegral i (D.pair μ raising) (hi i)
+    let G := fun i j => c j * D.responseIntegral i (D.pair μ lowering) (D.measured_lower_integrable μ sol i (hi i))
     D.sheet hq 1 F = -I * D.sheet hq 0 F ∧ ∀ r, D.sheet hq r G = star (D.sheet hq r F) := by
   intro F G
   have hq₂ : q ^ 2 ≠ 0 := pow_ne_zero _ hq
@@ -183,7 +194,7 @@ theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) {q : ℝ} (hq : q ≠ 0)
   · have hh : (F 0 1 - F 1 0) / 2 = -I * F 0 0 := by
       apply (div_eq_iff h₂).mpr
       dsimp only [F]
-      rw [D.source_quarter μ h, D.responseIntegral_quarter μ]
+      rw [D.source_quarter μ h, D.responseIntegral_quarter μ hi]
       ring
     change (D.density : ℂ) * L ((F 0 1 - F 1 0) / 2) = -I * ((D.density : ℂ) * L (F 0 0))
     rw [hh, mul_left_comm (-I) (D.density : ℂ) (L (F 0 0))]
@@ -191,7 +202,7 @@ theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) {q : ℝ} (hq : q ≠ 0)
   · have he : G = fun i j => star (F i j) := by
       funext i j
       dsimp only [F, G]
-      rw [((h j).adjoint sol).1, D.responseIntegral_adjoint μ sol, star_mul, neg_mul_neg, mul_comm]
+      rw [((h j).adjoint sol).1, D.responseIntegral_adjoint μ sol i (hi i), star_mul, neg_mul_neg, mul_comm]
     intro r
     rw [he]
     fin_cases r <;>
@@ -210,32 +221,41 @@ theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) {q : ℝ} 
     (h : ∀ j, D.CircularMoments j μ (b j) (c j) k l)
     (hk : 1 - D.weight μ * k ≠ 0)
     (hu : ∀ j, D.surfaceSelfEnergy j μ = vertex (D.weight μ) (b j) (c j) k l)
-    (hf : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0)))
+    (hm : D.MomentIntegrable a μ) (hI : D.response.SurfaceIntegrable μ D.cutoff)
     (hg : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising))) :
-    D.sheet hq r (fun i j => sigmaI D.response i j μ D.hbar D.cutoff +
-      sigmaII D.response i j a μ D.hbar D.cutoff) = (D.moments hq a μ).total r := by
+    D.sheet hq r (fun i j => sigmaI D.response i j μ D.hbar D.cutoff (hI i j) +
+      sigmaII D.response i j a μ D.hbar D.cutoff (hm.sea i j)) = (D.moments hq a μ hm).total r := by
   let w := D.weight μ
   have hd : star (1 - w * k) = 1 - star w * l := by
     rw [star_sub, star_one, star_mul, mul_comm (star k), ← ((h 0).adjoint sol).2]
   have hl : 1 - star w * l ≠ 0 := by
     rw [← hd]
     exact star_ne_zero.mpr hk
-  have he : (fun i j => sigmaI D.response i j μ D.hbar D.cutoff +
-      sigmaII D.response i j a μ D.hbar D.cutoff) =
-      (fun i j => D.responseIntegral i (D.surface j μ 0)) +
-      dressed w 1 k • (fun i j => b j * D.responseIntegral i (D.pair μ raising)) +
-      dressed (star w) 1 l • (fun i j => c j * D.responseIntegral i (D.pair μ lowering)) +
-      (fun i j => sigmaII D.response i j a μ D.hbar D.cutoff) := by
+  have he : (fun i j => sigmaI D.response i j μ D.hbar D.cutoff (hI i j) +
+      sigmaII D.response i j a μ D.hbar D.cutoff (hm.sea i j)) =
+      (fun i j => D.responseIntegral i (D.surface j μ 0) (hm.bare i j)) +
+      dressed w 1 k • (fun i j => b j * D.responseIntegral i (D.pair μ raising) (hg i)) +
+      dressed (star w) 1 l • (fun i j => c j * D.responseIntegral i (D.pair μ lowering) (D.measured_lower_integrable μ sol i (hg i))) +
+      (fun i j => sigmaII D.response i j a μ D.hbar D.cutoff (hm.sea i j)) := by
     funext i j
-    change D.responseIntegral i (D.surface j μ (D.surfaceSelfEnergy j μ)) + _ = _
-    rw [hu, vertex, D.responseIntegral_surface i (hf i j) (hg i)
+    have heq : sigmaI D.response i j μ D.hbar D.cutoff (hI i j) =
+        D.responseIntegral i (D.surface j μ (vertex w (b j) (c j) k l))
+          (D.measured_surface_integrable i (hm.bare i j) (hg i)
+            (D.measured_lower_integrable μ sol i (hg i)) _ _) := by
+      unfold sigmaI responseIntegral QuantumTheory.Transport.Keldysh.diskConductivity
+      apply congrArg (_ * ·)
+      apply diskIntegral_congr
+      exact congrArg (fun U => D.measured i (D.surface j μ U)) (hu j)
+    rw [heq]
+    delta vertex
+    rw [D.responseIntegral_surface i (hm.bare i j) (hg i)
       (D.measured_lower_integrable μ sol i (hg i))]
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     rw [dressed_scale (b j) hk, dressed_scale (c j) hl,
       mul_assoc (dressed w 1 k) (b j), mul_assoc (dressed (star w) 1 l) (c j)]
-  let F := fun i j => b j * D.responseIntegral i (D.pair μ raising)
-  let G := fun i j => c j * D.responseIntegral i (D.pair μ lowering)
-  obtain ⟨hF, hG⟩ := D.sheet_channels μ sol hq b c k l h
+  let F := fun i j => b j * D.responseIntegral i (D.pair μ raising) (hg i)
+  let G := fun i j => c j * D.responseIntegral i (D.pair μ lowering) (D.measured_lower_integrable μ sol i (hg i))
+  obtain ⟨hF, hG⟩ := D.sheet_channels μ sol hq b c k l h hg
   have hs : star (dressed w 1 k) = dressed (star w) 1 l := by
     apply mul_right_cancel₀ hl
     rw [dressed_mul 1 hl, ← hd, mul_comm, ← star_mul, dressed_mul 1 hk, mul_one, mul_one]
@@ -249,7 +269,7 @@ theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) {q : ℝ} 
   have hv : dressed (star w) 1 l * D.sheet hq r G = star (dressed w 1 k * D.sheet hq r F) := by
     rw [star_mul, hs, mul_comm, show D.sheet hq r G = star (D.sheet hq r F) from hG r]
   rw [he, map_add, map_add, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, hv, hu',
-    D.upper_contraction hq a μ b (h 0), ← (h 0).upperPair_eq]
+    D.upper_contraction hq a μ hm hg b (h 0), ← (h 0).upperPair_eq]
   rfl
 
 /-- A supplied physical field on the occupied interval. Both local
@@ -264,14 +284,31 @@ structure IsMetallicResponse (D : FieldResponse) (a μ : ℝ) : Prop where
   measured : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0))
   upper : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising))
 
+/-- Integrability of the solved surface follows from the in-plane ansatz. -/
+theorem IsMetallicResponse.surfaceIntegrable {D : FieldResponse} {a μ : ℝ}
+    (h : IsMetallicResponse D a μ) : D.response.SurfaceIntegrable μ D.cutoff := by
+  intro i j
+  change DiskIntegrable D.cutoff (D.measured i (D.surface j μ (D.surfaceSelfEnergy j μ)))
+  obtain ⟨x, y, he⟩ := h.plane j
+  rw [he]
+  exact D.measured_surface_integrable i (h.measured i j) (h.upper i)
+    (D.measured_lower_integrable μ (h.equilibrium μ Set.right_mem_uIcc) i (h.upper i)) x y
+
+/-- The reduced tensor uses the same occupied trace as the physical response. -/
+theorem IsMetallicResponse.momentIntegrable {D : FieldResponse} {a μ : ℝ}
+    (h : IsMetallicResponse D a μ) (hsea : D.response.SeaIntegrable a μ D.cutoff) :
+    D.MomentIntegrable a μ :=
+  ⟨h.surface 0, h.pair, h.upper 0, h.measured, hsea⟩
+
 /-- The projection agrees with the physical tensor for an in-plane
 solution of the two field equations. -/
 theorem IsMetallicResponse.moments_eq_sheet {D : FieldResponse} {a μ : ℝ}
     (h : IsMetallicResponse D a μ) (hn : 0 < D.density) {q : ℝ} (hq : q ≠ 0)
-    (hk : 1 - D.weight μ * D.upperPair μ ≠ 0) (r : Fin 2) :
-    (D.moments hq a μ).total r =
-      D.sheet hq r (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
-        D.response.sigmaII i j a μ D.hbar D.cutoff) := by
+    (hsea : D.response.SeaIntegrable a μ D.cutoff)
+    (hk : 1 - D.weight μ * D.upperPair μ h.pair ≠ 0) (r : Fin 2) :
+    (D.moments hq a μ (h.momentIntegrable hsea)).total r =
+      D.sheet hq r (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff (h.surfaceIntegrable i j) +
+        D.response.sigmaII i j a μ D.hbar D.cutoff (hsea i j)) := by
   have sol := h.equilibrium μ Set.right_mem_uIcc
   obtain ⟨b, k, hm⟩ := D.exists_circularMoments μ sol h.surface h.pair
   rw [(hm 0).upperPair_eq] at hk
@@ -280,7 +317,7 @@ theorem IsMetallicResponse.moments_eq_sheet {D : FieldResponse} {a μ : ℝ}
     exact star_ne_zero.mpr hk
   have hv := fun j => (hm j).surfaceSelfEnergy_eq
     (h.response μ Set.right_mem_uIcc j) hn hk hl (h.plane j)
-  exact (D.sheet_eq_total r a μ sol hq _ _ _ _ hm hk hv h.measured h.upper).symm
+  exact (D.sheet_eq_total r a μ sol hq _ _ _ _ hm hk hv (h.momentIntegrable hsea) h.surfaceIntegrable h.upper).symm
 
 namespace Moments
 

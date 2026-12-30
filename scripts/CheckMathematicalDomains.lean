@@ -1,5 +1,6 @@
 import Lean
 import Lean.Util.FoldConsts
+import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.FieldSimp.Lemmas
@@ -615,7 +616,7 @@ private partial def witnesses (env : Environment) (e : Expr) : Array Expr := Id.
     match t with
     | .lam .. | .letE .. =>
       if let .letE _ ty v _ _ := t then
-        if witnessKind ty.getForallBody then out := out.push v
+        if witnessKind ty.getForallBody then out := out.push (mkExpectedPropHint v ty)
         todo := todo.push v
       let body := if t.isLet then t.letBody! else t.bindingBody!
       for w in witnesses env body do
@@ -671,7 +672,7 @@ private def fromWitnesses (goal : MVarId) (proofs : Array Expr) : MetaM Unit := 
         let h :: rest ← g.applyConst r | continue
         g := h
         pending := rest
-      let sub ← if head == some `MeasureTheory.IntegrableOn then g.apply pf
+      let sub ← if head == some `MeasureTheory.IntegrableOn || target.isAppOf `DifferentiableAt then g.apply pf
         else withReducibleAndInstances <| g.apply pf
       withReducibleAndInstances do
         for p in sub ++ pending do
@@ -708,17 +709,30 @@ private def regularityLemma (n : Name) : MetaM Expr := do
   forallTelescope t fun xs _ => do
     mkLambdaFVars xs (← mkAppM r #[mkAppN c xs])
 
+-- Index sign theorems only for a named project function. Avoid matching
+-- arbitrary arithmetic, variables, and implications about a different bound.
+private def namedSign? (t : Expr) : Option Name := do
+  if t.isAppOfArity `Ne 3 && numeral? t.appArg! == some 0 then
+    t.appFn!.appArg!.getAppFn.constName?
+  else if (t.isAppOfArity `LT.lt 4 || t.isAppOfArity `LE.le 4) &&
+      numeral? t.appFn!.appArg! == some 0 then
+    t.appArg!.getAppFn.constName?
+  else none
+
 -- Index analytic lemmas by the expression they certify. Each application must
 -- still match the actual function, measure, endpoints and local premises.
 private def analyticFacts (env : Environment) (modules : Array Bool) : MetaM (DiscrTree Name) := do
   let mut facts : DiscrTree Name := {}
   for (n, info) in env.constants.toList do
     let .thmInfo th := info | continue
-    let r := th.type.getForallBody
-    unless analyticResult r || r.isAppOf `Continuous || r.isAppOf `ContinuousOn ||
-        r.isAppOf `MeasureTheory.IntegrableOn || (regularityRule? r).isSome do continue
     let some idx := env.const2ModIdx.get? n | continue
     unless modules[idx.toNat]?.getD false do continue
+    let r := th.type.getForallBody
+    unless analyticResult r || r.isAppOf `Continuous || r.isAppOf `ContinuousOn ||
+        r.isAppOf `MeasureTheory.IntegrableOn || (regularityRule? r).isSome do
+      let some op := namedSign? r | continue
+      let some i := env.const2ModIdx.get? op | continue
+      unless modules[i.toNat]?.getD false do continue
     facts ← withoutModifyingState do
       -- HasDerivAt can use a topological module with no compatible norm.
       -- Only add a derived search hint if the projection typechecks. The audit
@@ -813,7 +827,8 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       #[`summable_zero, `HasSum.summable, `Summable.of_finite, `ENNReal.summable, `Summable.of_norm,
         `Summable.div_const, `Summable.mul_right, `Summable.mul_left,
         `summable_of_hasFiniteSupport, `QuantumTheory.eigenbasisBoltzmannWeight_summable]
-    else if target.isAppOf `Multipliable then #[`HasProd.multipliable, `Multipliable.of_finite]
+    else if target.isAppOf `Multipliable then
+      #[`HasProd.multipliable, `Multipliable.of_finite, `multipliable_one_add_of_summable]
     else if target.isAppOf `IntervalIntegrable then
       #[`intervalIntegrable_const, `Continuous.intervalIntegrable, `IntervalIntegrable.norm, `IntervalIntegrable.const_mul, `IntervalIntegrable.mul_const, `IntervalIntegrable.add,
         `IntervalIntegrable.sub, `IntervalIntegrable.smul, `IntervalIntegrable.symm,
@@ -831,7 +846,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       else #[]
     else if !integral then #[] else
     #[`decide, `Nat.le_refl, `Nat.zero_le, `Nat.le_of_lt, `Nat.le_of_lt_succ, `Nat.le_of_eq, ``indexBound, ``cardBound, ``interCardBound, ``univCardBound, ``partCardBound, `Finset.card_le_univ, `Finset.card_inter_le_right, `Finset.card_inter_le_left]
-  let extra := if target.isAppOfArity `LE.le 4 && ty.isConstOf `Real &&
+  let extra := if (target.isAppOfArity `LE.le 4 || target.isAppOfArity `LT.lt 4) && ty.isConstOf `Real &&
       (numeral? target.appArg!).isSome then #[`positivity]
     else if fuel != 8 then #[] else if integral then #[`omega]
     else if target.isAppOf `Ne || (ty.isConstOf `Real &&
@@ -842,7 +857,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   let ctx ← getLCtx
   let localRhs := target.isAppOfArity `LT.lt 4 && target.appArg!.isFVar &&
     ((ctx.find? target.appArg!.fvarId!).any fun d => d.isLet)
-  let indexed ← if analyticResult target || target.isAppOf `Continuous ||
+  let indexed ← if analyticResult target || (namedSign? target).isSome || target.isAppOf `Continuous ||
       target.isAppOf `ContinuousOn || target.isAppOf `MeasureTheory.IntegrableOn then
       facts.getMatch target else pure #[]
   let referenced := lemmas.filter fun n =>
@@ -870,7 +885,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   -- Try their direct proof before specializing unrelated local witnesses.
   let elementary := if fuel == 8 && target.isAppOf `IntervalIntegrable &&
       target.getAppArgs[3]!.isLambda then #[`continuousIntegral] else #[]
-  let order := #[`assumption] ++ subtype ++ elementary ++ extracted ++ indexed ++ numeral ++ basic ++ localRules ++ #[`instanceProof] ++
+  let order := #[`assumption] ++ subtype ++ localRules ++ elementary ++ extracted ++ indexed ++ numeral ++ basic ++ #[`instanceProof] ++
     rules ++ referenced ++ extra ++ smooth
   for rule in order do
     let ok : Option Expr ← withoutModifyingState do
@@ -1174,6 +1189,20 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
       if ← isDefEq ty (← inferType p).bindingDomain! then
         let h := (mkApp p (.bvar 0)).headBeta
         body := .lam `hTail h (body.liftLooseBVars 0 1) .default
+  -- At +∞ the variable upper endpoint eventually exceeds each fixed lower
+  -- endpoint. Check the filter before introducing an ordered interval.
+  if ty.isConstOf `Real && (← withReducibleAndInstances <|
+      isDefEq src (← inferType (mkConst ``realTail)).appArg!) then
+    for decl in ← getLCtx do
+      unless decl.type.isConstOf `Real do continue
+      let a := decl.toExpr
+      unless (f.find? fun e => e.isAppOfArity `intervalIntegral 7 &&
+          e.getAppArgs[4]! == a).isSome do continue
+      let pf ← mkAppM ``Filter.eventually_ge_atTop #[a]
+      let t ← inferType pf
+      unless ← withReducibleAndInstances <| isDefEq src t.appArg! do continue
+      let h := (mkApp t.appFn!.appArg! (.bvar 0)).headBeta
+      body := .lam `hUpper h (body.liftLooseBVars 0 1) .default
   -- Pull back nonvanishing along a width tending to zero from above on the same filter.
   for decl in ← getLCtx do
     let hyp := decl.toExpr
@@ -1215,6 +1244,12 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
       if (h.find? needsBound).isSome then continue
       body := .lam `hWidth h (body.liftLooseBVars 0 1) .default
   return .lam n ty body bi
+
+private theorem ofIoc {a b x : ℝ} (hx : x ∈ Set.Ioc a b) : x ∈ Set.Icc a b :=
+  Set.Ioc_subset_Icc_self hx
+
+private theorem ofIco {a b x : ℝ} (hx : x ∈ Set.Ico a b) : x ∈ Set.Icc a b :=
+  Set.Ico_subset_Icc_self hx
 
 -- Restrict only a function used as a summand or factor on the specified range.
 private def onRange (s fn : Expr) : MetaM Expr := do
@@ -1281,6 +1316,26 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
     for i in [last - (if op == `Set.EqOn then 2 else 1):last] do
       a := a.set! i (← onSet a[i]! s)
     return some a
+  -- A derivative within a set also uses the value at the base point, which
+  -- need not itself belong to the set.
+  if #[`HasDerivWithinAt, `HasFDerivWithinAt].contains op && (← isProp e) then
+    let a := e.getAppArgs
+    let i := a.size - 4
+    let fn := a[i]!
+    let atPoint := (mkApp fn a[i+3]!).headBeta
+    return some ((a.set! i (← onSet fn a[i+2]!)).push atPoint)
+  -- Both functions in a continuous-on congruence are used on its set.
+  if op == `ContinuousOn.congr then
+    let t ← inferType e
+    if t.isAppOf `ContinuousOn then
+      let mut a := e.getAppArgs
+      for h in a do
+        let eq ← inferType h
+        unless eq.isAppOf `Set.EqOn && eq.appArg! == t.appArg! do continue
+        let fs := #[eq.appFn!.appArg!, eq.appFn!.appFn!.appArg!]
+        for i in [:a.size] do
+          if fs.contains a[i]! then a := a.set! i (← onSet a[i]! t.appArg!)
+        return some a
   -- Congruence and interval conversion lemmas pass the integrand separately
   -- from its interval. Recover that interval from the instantiated conclusion.
   if #[`intervalIntegral.integral_congr, `intervalIntegral.integral_congr_ae,
@@ -1596,6 +1651,12 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr) (seen :
         if let some hy ← evidence goal lemmas 8 then
           let pf ← mkAppM ``exceedsNonneg #[x, hy]
           return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit facts proofs seen lemmas body
+      if ty.isAppOfArity `Membership.mem 5 && ty.getAppArgs[0]!.isConstOf `Real then
+        let s := ty.appFn!.appArg!
+        if s.isAppOf `Set.Ioc || s.isAppOf `Set.Ico then
+          let pf ← mkAppM (if s.isAppOf `Set.Ioc then ``ofIoc else ``ofIco) #[x]
+          return ← withLetDecl `hClosed (← inferType pf) pf fun _ =>
+            visit facts proofs seen lemmas body
       if ty.isAppOf `Membership.mem && ty.getAppArgs.any (·.isAppOf `Finpartition.parts) then
         let pf ← mkAppM ``memberCardBound #[x]
         return ← withLetDecl `hCard (← inferType pf) pf fun _ => visit facts proofs seen lemmas body
@@ -1742,6 +1803,14 @@ private noncomputable def puncturedPoint (x : ℝ) (_hx : x ∈ ({0} : Set ℝ)�
 private noncomputable def wrongPuncture (x : ℝ) (_hx : x ∈ ({1} : Set ℝ)ᶜ) := 1 / x ^ 2
 private def puncturedTail : Prop :=
   Filter.Tendsto (fun x : ℝ => 1 / x ^ 2) (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds 0)
+open MeasureTheory in
+private def growingWindow (a : ℝ) (f : ℝ → ℝ)
+    (_h : ∀ b, a ≤ b → IntervalIntegrable f volume a b) : Prop :=
+  Filter.Tendsto (fun b => ∫ x in a..b, f x) Filter.atTop (nhds 0)
+open MeasureTheory in
+private def wrongEnd (a : ℝ) (f : ℝ → ℝ)
+    (_h : ∀ b, a ≤ b → IntervalIntegrable f volume a b) : Prop :=
+  Filter.Tendsto (fun b => ∫ x in a..b, f x) Filter.atBot (nhds 0)
 private def onTail : Prop :=
   Filter.Tendsto (fun n : ℕ => (1 : ℂ) / n) Filter.atTop (nhds 0)
 private def atZero : Prop :=
@@ -1843,10 +1912,20 @@ private def eventualRatio {ι : Type} (l : Filter ι) (f : ι → ℝ)
 private def wrongEventual {ι : Type} (l : Filter ι) (f g : ι → ℝ)
     (_h : Filter.Eventually (fun i => f i ≠ 0) l) : Prop :=
   Filter.Tendsto (fun i => 1 / g i) l (nhds 0)
+private def withinPositive (x : ℝ) (_hx : 0 < x) : Prop :=
+  HasDerivWithinAt (fun t : ℝ => t⁻¹) (0 : ℝ) (Set.Ioi 0) x
+private def outsidePoint (x : ℝ) : Prop :=
+  HasDerivWithinAt (fun t : ℝ => t⁻¹) (0 : ℝ) (Set.Ioi 0) x
 private def eqOnPositive : Prop :=
   Set.EqOn (fun x : ℝ => Real.log x) (fun _ => 0) (Set.Ioi 0)
 private def wrongEqOn : Prop :=
   Set.EqOn (fun _ : ℝ => 0) (fun x => Real.log x) (Set.Ioi (-1))
+private def halfOpenInterval (f : ℝ → ℝ) (a b : ℝ)
+    (_h : ∀ x ∈ Set.Icc a b, f x ≠ 0) : Prop :=
+  Set.EqOn (fun x => (f x)⁻¹) f (Set.Ioc a b)
+private def otherInterval (f : ℝ → ℝ) (a b c : ℝ)
+    (_h : ∀ x ∈ Set.Icc a b, f x ≠ 0) : Prop :=
+  Set.EqOn (fun x => (f x)⁻¹) f (Set.Ico a c)
 private def continuousOnPositive : Prop :=
   ContinuousOn (fun x : ℝ => x⁻¹) (Set.Ioi 0)
 private def wrongContinuousOn : Prop :=
@@ -1872,6 +1951,11 @@ private noncomputable def nonzeroLog (x : ℝ) (_h : x ≠ 0) := Real.log x
 private noncomputable def goodSum (f : ℕ → ℝ) (_h : Summable f) := ∑' i, f i
 private noncomputable def wrongSum (f g : ℕ → ℝ) (_h : Summable g) := ∑' i, f i
 private noncomputable def goodProd (f : ℕ → ℝ) (_h : Multipliable f) := ∏' i, f i
+private noncomputable def detProduct (f : ℕ → ℂ) (_h : Summable fun i => ‖f i‖) :=
+  ∏' i, (1 + f i)
+private noncomputable def wrongDetProduct (f g : ℕ → ℂ) (_h : Summable fun i => ‖g i‖) :=
+  ∏' i, (1 + f i)
+private noncomputable def invNorm := (Real.sqrt 3 : ℂ)⁻¹
 private noncomputable def badProd (f : ℕ → ℝ) := ∏' i, f i
 open MeasureTheory in
 private noncomputable def goodIntegral (f : ℝ → ℝ) (_h : Integrable f) := ∫ x, f x
@@ -1961,7 +2045,10 @@ run_cmd do
     unless (d.value.find? literalViolation).isSome == expected do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
+      (``withinPositive, true), (``outsidePoint, false),
       (``eqOnPositive, true), (``wrongEqOn, false),
+      (``growingWindow, true), (``wrongEnd, false),
+      (``halfOpenInterval, true), (``otherInterval, false),
       (``continuousOnPositive, true), (``wrongContinuousOn, false),
       (``guardedTail, true), (``wrongGuardedTail, false),
       (``pairedTail, true), (``swappedTail, false),
@@ -1996,7 +2083,9 @@ run_cmd do
       (``guardedInv, true), (``wrongInv, false), (``invBranch, true),
       (``realRoot, true), (``negativeRoot, false), (``positiveLog, true), (``nonzeroLog, false),
       (``goodSum, true), (``wrongSum, false), (``goodProd, true), (``badProd, false),
-      (``goodIntegral, true), (``wrongMeasure, false), (``incompleteCodomain, false), (``smoothInterval, true), (``arbitraryMeasure, false), (``goodInterval, true), (``wrongInterval, false),
+      (``detProduct, true), (``wrongDetProduct, false), (``invNorm, true),
+      (``goodIntegral, true), (``wrongMeasure, false), (``incompleteCodomain, false),
+      (``smoothInterval, true), (``arbitraryMeasure, false), (``goodInterval, true), (``wrongInterval, false),
       (``guardedWindow, true), (``wrongWindow, false),
       (``positiveRay, true), (``translatedRay, true), (``wrongRay, false), (``unsafeRay, false),
       (``goodDeriv, true), (``wrongPoint, false), (``goodFDeriv, true), (``badFDeriv, false)] do
@@ -2122,7 +2211,7 @@ run_cmd do
       -- must fail its own check without consuming the time for the entire library.
       let failure ← liftTermElabM <| tryCatchRuntimeEx
         (withCurrHeartbeats <| withTheReader Core.Context
-          (fun ctx => { ctx with maxHeartbeats := 80000000 }) <|
+          (fun ctx => { ctx with maxHeartbeats := 1000000000 }) <|
             missingBound lemmas term proofs facts)
         (fun ex => do
           if ex.isMaxHeartbeat then return some "audit failed: traversal heartbeat limit exceeded"

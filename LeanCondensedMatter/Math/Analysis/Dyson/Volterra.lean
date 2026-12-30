@@ -59,6 +59,9 @@ theorem hasSum_intervalIntegral_integrand_of_continuousOn {V : ℝ → A} {β τ
       (continuousOn_coeff hV (left_mem_Icc.mpr (hτ.1.trans hτ.2)) n)))).mono hsub
   have hi := hV.intervalIntegrable_of_Icc (μ := MeasureTheory.volume) (hτ.1.trans hτ.2)
   have hInt (n : ℕ) := (hc n).intervalIntegrable (μ := MeasureTheory.volume)
+  have _hfin (s : Finset ℕ) : IntervalIntegrable (fun x => ∑ i ∈ s, F i x)
+      MeasureTheory.volume 0 τ :=
+    (continuousOn_finsetSum s fun i _ => hc i).intervalIntegrable
   have hIntU := ((hV.mul (continuousOn_evolution hOne hV lam)).mono hsub).intervalIntegrable
     (μ := MeasureTheory.volume)
   have hscaled := hIntU.smul lam
@@ -111,6 +114,10 @@ theorem hasSum_tail_of_continuousOn {V : ℝ → A} {β τ : ℝ}
   have hi := hv.integrable.mul_continuousOn
     ((continuousOn_evolution hOne hV lam).mono (uIcc_subset_Icc ⟨le_rfl, hτ.1.trans hτ.2⟩ hτ))
   have hs := hi.smul lam
+  have _hterm (n : ℕ) : IntervalIntegrable (fun x => lam • (V x * (lam ^ n • coeff V n x)))
+      MeasureTheory.volume 0 τ :=
+    (hv.integrable.mul_continuousOn
+      ((continuousOn_const (c := lam ^ n)).smul (hv.continuousOn_coeff n))).smul lam
   simpa only [neg_neg] using
     (HasSum.congr_fun
       (hasSum_intervalIntegral_integrand_of_continuousOn hOne hV hτ lam)
@@ -154,16 +161,16 @@ theorem hasDerivWithinAt_of_volterra {V U : ℝ → A} {β τ : ℝ}
     (hEq : ∀ u ∈ Icc (0 : ℝ) β,
       U u = 1 - lam • ∫ σ in (0 : ℝ)..u, V σ * U σ) :
     HasDerivWithinAt U (-(lam • (V τ * U τ))) (Ici τ) τ := by
+  have hi (u : ℝ) (hu : u ∈ Icc 0 β) :
+      IntervalIntegrable (fun σ => V σ * U σ) MeasureTheory.volume 0 u :=
+    ((hV.mul hU).mono (uIcc_subset_Icc ⟨le_rfl, hu.1.trans hu.2⟩ hu)).intervalIntegrable
   let g : ℝ → A := fun σ => V σ * U σ
   have hg : ContinuousOn g (Icc 0 β) := hV.mul hU
-  have hi (u : ℝ) (hu : u ∈ Icc 0 β) :=
-    (hg.mono (uIcc_subset_Icc ⟨le_rfl, hu.1.trans hu.2⟩ hu)).intervalIntegrable
-      (μ := MeasureTheory.volume)
   have ht : τ ∈ Icc 0 β := ⟨hτ.1, hτ.2.le⟩
   have : Fact (τ ∈ Icc 0 β) := ⟨ht⟩
   have hd : HasDerivWithinAt (fun u => ∫ σ in (0 : ℝ)..u, g σ) (g τ) (Icc 0 β) τ :=
     intervalIntegral.integral_hasDerivWithinAt_right
-      ((hg.mono (uIcc_subset_Icc ⟨le_rfl, ht.1.trans ht.2⟩ ht)).intervalIntegrable)
+      (hi τ ht)
       (hg.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc τ) (hg τ ht)
   have hrhs : HasDerivWithinAt (fun u => 1 - lam • ∫ σ in (0 : ℝ)..u, g σ)
       (-(lam • g τ)) (Icc 0 β) τ := (hd.const_smul lam).const_sub 1
@@ -264,6 +271,12 @@ theorem hasDerivAt_evolution {V : ℝ → A} (hOne : ‖(1 : A)‖ ≤ 1)
       1 - lam • ∫ r in (0 : ℝ)..u, V r * evolution V lam r := by
     rcases le_total 0 u with hu | hu
     · exact evolution_eq_one_sub_integral_of_continuousOn hOne hV.continuousOn ⟨hu, le_rfl⟩ lam
+    have hwc : Continuous (evolution W lam) := by
+      rw [show evolution W lam = fun r => evolution V lam (-r) from
+        funext fun r => evolution_reflect V lam r hV]
+      exact hc.comp continuous_neg
+    have _hint : IntervalIntegrable (fun σ => W σ * evolution W lam σ)
+        MeasureTheory.volume 0 (-u) := (hw.mul hwc).intervalIntegrable _ _
     have h := evolution_eq_one_sub_integral_of_continuousOn hOne hw.continuousOn
       (show -u ∈ Icc (0 : ℝ) (-u) from ⟨neg_nonneg.mpr hu, le_rfl⟩) lam
     have hi := intervalIntegral.integral_comp_neg (a := 0) (b := -u)
@@ -300,9 +313,16 @@ theorem propagator_eq_one_sub_integral {s t : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
     he.comp (continuous_id.sub continuous_const).continuousOn
       (fun _ hu => ⟨sub_nonneg.mpr hu.1, sub_le_sub_right hu.2 s⟩)
   have hInt := (hV.mul hp).intervalIntegrable_of_Icc (μ := MeasureTheory.volume) ht
+  have _htrans : IntervalIntegrable (fun x => V (s + x) * propagator V lam s (s + x))
+      MeasureTheory.volume 0 (t - s) := by
+    simpa only [sub_self, Pi.mul_apply] using hInt.comp_add_left s
   have h := evolution_eq_one_sub_integral_of_continuousOn hOne
     (hV.comp hshift.continuousOn hm)
     (right_mem_Icc.mpr (sub_nonneg.mpr ht)) lam
+  have _hends : IntervalIntegrable (fun x => V x * propagator V lam s x)
+      MeasureTheory.volume (s + 0) (s + (t - s)) := by
+    rw [add_zero, show s + (t - s) = t by abel]
+    exact hInt
   have hi := intervalIntegral.integral_comp_add_left (a := 0) (b := t - s)
     (fun u => V u * propagator V lam s u) s
   rw [add_zero, show s + (t - s) = t by abel] at hi

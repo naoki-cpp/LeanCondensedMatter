@@ -53,16 +53,16 @@ theorem surfaceTrace_zero_disorder
   rw [regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen]
   simp only [surfaceTrace, suppliedGreenStredaIPrimitiveTraceKernel,
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder,
-    finiteCutoffContinuumBornDysonGreenOperator_zero_disorder]
+    finiteCutoffContinuumBornDysonGreenOperator_zero_disorder _ _ _ _ _ _ _ _ _ hbroadening.ne']
   have hret :
       retardedResolvent (hamiltonianOperator v m px py) probeEnergy broadening =
-        pauliGreenOperator .retarded v m px py probeEnergy broadening := by
+        pauliGreenOperator .retarded v m px py probeEnergy broadening hbroadening.ne' := by
     simpa [retardedResolvent, pauliGreenOperator] using
       resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator
         v m px py probeEnergy broadening (ne_of_gt hbroadening)
   have hadv :
       advancedResolvent (hamiltonianOperator v m px py) probeEnergy broadening =
-        pauliGreenOperator .advanced v m px py probeEnergy broadening := by
+        pauliGreenOperator .advanced v m px py probeEnergy broadening hbroadening.ne' := by
     simpa [advancedResolvent, pauliGreenOperator] using
       resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator
         v m px py probeEnergy (-broadening)

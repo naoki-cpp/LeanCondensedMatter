@@ -184,9 +184,9 @@ def lesserI (j : ι) (p : P) (E : ℝ) : Op :=
   surfaceGreen (D.green .retarded p E) (D.green .advanced p E)
     (D.current j p) (D.surfaceSelfEnergy j E)
 
-/-- Field correction on one spectral side. Its derivative interpretation
-requires differentiability of the supplied energy path at E. -/
-def field (s : SpectralSide) (j : ι) (p : P) (E : ℝ) : Op :=
+/-- Field correction on a spectral side at a regular energy of the propagator. -/
+def field (s : SpectralSide) (j : ι) (p : P) (E : ℝ)
+    (_hd : DifferentiableAt ℝ (D.green s p) E) : Op :=
   fieldGreen (D.green s p E) (deriv (D.green s p) E)
     (D.current j p) (D.fieldSelfEnergy s j E)
 
@@ -199,10 +199,10 @@ def lesserII (j : ι) (p : P) (E : ℝ) : Op :=
 /-- Eqs. (18) and (20) with a supplied occupation and its energy derivative.
 The zero-temperature step is handled separately by cutting the energy window. -/
 theorem lesser_eq (j : ι) (p : P) (E : ℝ) {f : ℝ → ℂ} {slope : ℂ}
-    (hf : HasDerivAt f slope E) :
+    (hf : HasDerivAt f slope E) (hd : ∀ s, DifferentiableAt ℝ (D.green s p) E) :
     deriv f E • D.lesserI j p E + f E • D.lesserII j p E =
       slope • D.lesserI j p E +
-        f E • (D.field .advanced j p E - D.field .retarded j p E) := by
+        f E • (D.field .advanced j p E (hd .advanced) - D.field .retarded j p E (hd .retarded)) := by
   rw [hf.deriv, lesserII, seaGreen_eq]
   rfl
 
@@ -250,12 +250,13 @@ theorem seaKernel_clean [CompleteSpace V]
   unfold seaKernel
   apply intervalIntegral.integral_congr
   intro E _
-  have hd (s : SpectralSide) :
-      deriv ((clean H J η).green s p) E = -(spectralResolvent s (H p) E η ^ 2) :=
-    (hasDerivAt_resolvent_spectralParameterOfRegulator_energy (H p) hH E
-      (s.regulator η) (s.regulator_ne_zero hη.ne')).deriv
+  have hd (s : SpectralSide) : HasDerivAt ((clean H J η).green s p)
+      (-(spectralResolvent s (H p) E η ^ 2)) E :=
+    hasDerivAt_resolvent_spectralParameterOfRegulator_energy (H p) hH E
+      (s.regulator η) (s.regulator_ne_zero hη.ne')
+  have _hdiff (s : SpectralSide) := (hd s).differentiableAt
   dsimp only
-  rw [lesserII, hd, hd]
+  rw [lesserII, (hd .retarded).deriv, (hd .advanced).deriv]
   exact trace_seaGreen_clean (H p) (J i p) (J j p) E η
 
 /-- At fixed momentum and positive width, the zero-temperature clean response

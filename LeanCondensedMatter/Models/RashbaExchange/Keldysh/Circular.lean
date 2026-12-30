@@ -139,26 +139,51 @@ private theorem current_half (j : Fin 2) (x y : ℝ) :
       neg_div, Complex.ofReal_neg] <;> module
 
 private theorem disk_quarter {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
-    (P : ℝ) (f : ℝ → ℝ → W) :
-    diskIntegral P f = diskIntegral P (fun x y => f (-y) x) := by
-  unfold diskIntegral
-  apply intervalIntegral.integral_congr
-  intro p _
+    [CompleteSpace W] {P : ℝ} {f : ℝ → ℝ → W} (hf : DiskIntegrable P f) :
+    ∃ hr : DiskIntegrable P (fun x y => f (-y) x),
+      diskIntegral P f hf = diskIntegral P (fun x y => f (-y) x) hr := by
   have h₂ : (2 : ℝ) ≠ 0 := two_ne_zero
-  let g := fun θ : ℝ => f (p * Real.cos θ) (p * Real.sin θ)
-  have hg : Function.Periodic g (2 * Real.pi) := by
+  let g (p θ : ℝ) := f (p * Real.cos θ) (p * Real.sin θ)
+  have hg (p : ℝ) : Function.Periodic (g p) (2 * Real.pi) := by
     intro θ
     simp only [g, Real.cos_add_two_pi, Real.sin_add_two_pi]
-  have h : (∫ θ in (0 : ℝ)..(2 * Real.pi), g θ) =
-      ∫ θ in (0 : ℝ)..(2 * Real.pi), g (θ + Real.pi / 2) := by
-    rw [intervalIntegral.integral_comp_add_right, add_comm (2 * Real.pi)]
-    simpa only [zero_add] using hg.intervalIntegral_add_eq 0 (Real.pi / 2)
-  simpa only [g, Real.cos_add_pi_div_two, Real.sin_add_pi_div_two, mul_neg] using
-    congrArg (fun z : W => (p : ℂ) • z) h
+  have hi (p : ℝ) (hp : p ∈ Set.uIcc 0 P) (a b : ℝ) :
+      IntervalIntegrable (g p) volume a b :=
+    (hg p).intervalIntegrable₀ (mul_ne_zero h₂ Real.pi_ne_zero) (hf.angular p hp) a b
+  have ht (p : ℝ) (hp : p ∈ Set.uIcc 0 P) :
+      IntervalIntegrable (fun θ => g p (θ + Real.pi / 2)) volume 0 (2 * Real.pi) :=
+    (IntervalIntegrable.comp_add_right_iff).mpr (hi p hp _ _)
+  have he (p : ℝ) (hp : p ∈ Set.uIcc 0 P) :
+      (p : ℂ) • (∫ θ in (0 : ℝ)..(2 * Real.pi), g p θ) =
+        (p : ℂ) • (∫ θ in (0 : ℝ)..(2 * Real.pi), f (-(p * Real.sin θ)) (p * Real.cos θ)) := by
+    have _hi := ht p hp
+    have h : (∫ θ in (0 : ℝ)..(2 * Real.pi), g p θ) =
+        ∫ θ in (0 : ℝ)..(2 * Real.pi), g p (θ + Real.pi / 2) := by
+      rw [intervalIntegral.integral_comp_add_right, add_comm (2 * Real.pi)]
+      simpa only [zero_add] using (hg p).intervalIntegral_add_eq 0 (Real.pi / 2)
+    simpa only [g, Real.cos_add_pi_div_two, Real.sin_add_pi_div_two, mul_neg] using
+      congrArg (fun z : W => (p : ℂ) • z) h
+  have hr : DiskIntegrable P (fun x y => f (-y) x) := by
+    refine ⟨fun p hp => ?_, hf.radial.congr fun p hp => he p (Set.Ioc_subset_Icc_self hp)⟩
+    simpa only [g, Real.cos_add_pi_div_two, Real.sin_add_pi_div_two, mul_neg] using ht p hp
+  exact ⟨hr, intervalIntegral.integral_congr he⟩
 
 private theorem moment_map (L : PauliOperator →L[ℂ] PauliOperator) {f : ℝ → ℝ → PauliOperator}
     (hf : DiskIntegrable D.cutoff f) :
-    L (D.moment f) = D.moment (fun x y => L (f x y)) := by
+    ∃ hg : DiskIntegrable D.cutoff (fun x y => L (f x y)),
+      L (D.moment f hf) = D.moment (fun x y => L (f x y)) hg := by
+  have hi {a b : ℝ} {g : ℝ → PauliOperator} (h : IntervalIntegrable g volume a b) :
+      IntervalIntegrable (fun x => L (g x)) volume a b :=
+    ⟨L.integrable_comp h.1, L.integrable_comp h.2⟩
+  have _hangle (p : ℝ) (hp : p ∈ Set.uIcc 0 D.cutoff) := hi (hf.angular p hp)
+  have _hradial : IntervalIntegrable (fun p : ℝ => (p : ℂ) •
+      ∫ θ in (0 : ℝ)..(2 * Real.pi), L (f (p * Real.cos θ) (p * Real.sin θ)))
+      volume 0 D.cutoff := by
+    apply (hi hf.radial).congr
+    intro p hp
+    dsimp only
+    rw [map_smul, L.intervalIntegral_comp_comm (hf.angular p (Set.Ioc_subset_Icc_self hp))]
+  refine ⟨⟨_hangle, _hradial⟩, ?_⟩
   unfold moment diskIntegral
   rw [map_smul, map_smul, ← L.intervalIntegral_comp_comm hf.2]
   congr 2
@@ -185,10 +210,11 @@ private theorem offdiag (X : PauliOperator) (h : turn (turn X) = -X) :
   · linear_combination h1 / 2
 
 private theorem source_form (j : Fin 2) (hf : DiskIntegrable D.cutoff (D.surface j E 0)) :
-    ∃ b c : ℂ, D.moment (D.surface j E 0) = b • raising + c • lowering := by
+    ∃ b c : ℂ, D.moment (D.surface j E 0) hf = b • raising + c • lowering := by
   apply offdiag
-  change (turn.comp turn) (D.moment (D.surface j E 0)) = _
-  rw [D.moment_map _ hf]
+  change (turn.comp turn) (D.moment (D.surface j E 0) hf) = _
+  obtain ⟨hm, hmap⟩ := D.moment_map (turn.comp turn) hf
+  rw [hmap]
   have he : (fun x y => (turn.comp turn) (D.surface j E 0 x y)) =
       fun x y => -(D.surface j E 0 (-x) (-y)) := by
     funext x y
@@ -199,29 +225,27 @@ private theorem source_form (j : Fin 2) (hf : DiskIntegrable D.cutoff (D.surface
       turn_mul, map_add, map_neg, map_smul, smul_neg, neg_mul, mul_neg,
       zero_sub, neg_neg, ← neg_add]
     rw [neg_add, neg_neg]
-  rw [he]
   unfold moment
-  conv_rhs =>
-    rw [disk_quarter, disk_quarter]
-  simp only [diskIntegral, intervalIntegral.integral_neg, smul_neg]
+  obtain ⟨hr, h₁⟩ := disk_quarter hf
+  obtain ⟨hs, h₂⟩ := disk_quarter hr
+  rw [diskIntegral_congr hm hs.neg he, h₁, h₂, diskIntegral_neg hs, smul_neg, smul_neg]
 
 private theorem pair_form {X : PauliOperator} {z : ℂ} (hz : z ^ 2 = -1) (ht : turn X = z • X)
     (hf : DiskIntegrable D.cutoff (D.pair E X)) :
-    ∃ b c : ℂ, D.moment (D.pair E X) = b • raising + c • lowering ∧
+    ∃ b c : ℂ, D.moment (D.pair E X) hf = b • raising + c • lowering ∧
       -I * b = z * b ∧ I * c = z * c := by
-  have he : turn (D.moment (D.pair E X)) = z • D.moment (D.pair E X) := by
-    rw [D.moment_map turn hf]
-    conv_rhs =>
-      unfold moment
-      rw [disk_quarter]
+  have he : turn (D.moment (D.pair E X) hf) = z • D.moment (D.pair E X) hf := by
+    obtain ⟨hm, hmap⟩ := D.moment_map turn hf
+    obtain ⟨hr, hrot⟩ := disk_quarter hf
+    rw [hmap]
     have h : (fun x y => turn (D.pair E X x y)) =
         fun x y => z • D.pair E X (-y) x := by
       funext x y
       simp only [pair, D.green_turn, turn_mul, ht, mul_smul_comm, smul_mul_assoc]
-    rw [h]
-    unfold moment diskIntegral
-    simp only [intervalIntegral.integral_smul, smul_comm _ z]
-  obtain ⟨b, c, h⟩ := offdiag (D.moment (D.pair E X)) (by
+    unfold moment
+    rw [diskIntegral_congr hm (hr.smul z) h, hrot, diskIntegral_smul hr, smul_comm _ z,
+      smul_comm _ z]
+  obtain ⟨b, c, h⟩ := offdiag (D.moment (D.pair E X) hf) (by
     rw [he, map_smul, he, smul_smul, ← sq, hz, neg_one_smul])
   refine ⟨b, c, h, ?_⟩
   obtain ⟨_, _, _, _, hr, hl⟩ := turn_spin
@@ -236,12 +260,18 @@ private theorem trace_turn (X : PauliOperator) :
   rw [show turn X = toOp U * X * toOp V from rfl, finiteDimensionalOperatorTrace_mul_comm,
     ← mul_assoc, ← map_mul, VU, map_one, one_mul]
 
-private theorem source_turn (hf : DiskIntegrable D.cutoff (D.surface 0 E 0)) :
-    D.moment (D.surface 1 E 0) = turn (D.moment (D.surface 0 E 0)) := by
+private theorem source_turn (hf : DiskIntegrable D.cutoff (D.surface 0 E 0))
+    (hg : DiskIntegrable D.cutoff (D.surface 1 E 0)) :
+    D.moment (D.surface 1 E 0) hg = turn (D.moment (D.surface 0 E 0) hf) := by
   have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
-  rw [D.moment_map turn hf]
+  obtain ⟨hm, hmap⟩ := D.moment_map turn hf
+  obtain ⟨hr, hrot⟩ := disk_quarter hg
+  rw [hmap]
   unfold moment
-  rw [disk_quarter]
+  rw [hrot]
+  apply congrArg (_ • ·)
+  apply congrArg (_ • ·)
+  apply diskIntegral_congr
   simp only [surface, surfaceGreen, D.green_turn, D.current_turn, turn_mul,
     map_add, map_sub, map_zero, map_smul]
 
@@ -249,7 +279,7 @@ private theorem source_turn (hf : DiskIntegrable D.cutoff (D.surface 0 E 0)) :
 theorem source_quarter {b c : Fin 2 → ℂ} {k l : ℂ}
     (h : ∀ j, D.CircularMoments j E (b j) (c j) k l) :
     b 1 = -I * b 0 := by
-  have ht := D.source_turn E (h 0).source_integrable
+  have ht := D.source_turn E (h 0).source_integrable (h 1).source_integrable
   obtain ⟨_, _, _, _, hr, hl⟩ := turn_spin
   rw [(h 1).source, (h 0).source, map_add, map_smul, map_smul, hr, hl] at ht
   simp only [raising, lowering, ← map_smul, ← map_add] at ht
@@ -257,8 +287,9 @@ theorem source_quarter {b c : Fin 2 → ℂ} {k l : ℂ}
 
 /-- The measured current has the opposite phase because the trace pairs
 the upper insertion with the lower entry of the current. -/
-theorem responseIntegral_quarter :
-    D.responseIntegral 1 (D.pair E raising) = I * D.responseIntegral 0 (D.pair E raising) := by
+theorem responseIntegral_quarter
+    (hi : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair E raising))) :
+    D.responseIntegral 1 (D.pair E raising) (hi 1) = I * D.responseIntegral 0 (D.pair E raising) (hi 0) := by
   have ht : (fun x y => D.measured 1 (D.pair E raising) (-y) x) =
       fun x y => I * D.measured 0 (D.pair E raising) x y := by
     funext x y
@@ -270,29 +301,20 @@ theorem responseIntegral_quarter :
     ring_nf
     simp
   unfold responseIntegral diskConductivity
-  rw [disk_quarter, ht]
-  unfold diskIntegral
-  rw [mul_left_comm I, ← intervalIntegral.integral_const_mul I]
-  congr 1
-  apply intervalIntegral.integral_congr
-  intro p _
-  dsimp only
-  rw [intervalIntegral.integral_const_mul, smul_eq_mul, smul_eq_mul, mul_left_comm]
+  obtain ⟨hr, hrot⟩ := disk_quarter (hi 1)
+  rw [hrot, diskIntegral_congr hr ((hi 0).smul I) ht, mul_left_comm I]
+  exact congrArg (_ * ·) (diskIntegral_smul (hi 0) I)
 
 section Adjoint
 
 variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
   [StarAddMonoid W] [NormedStarGroup W] [StarModule ℝ W] [CompleteSpace W]
 
-private theorem interval_star (u v : ℝ) (g : ℝ → W) :
+private theorem interval_star {u v : ℝ} {g : ℝ → W} (_hi : IntervalIntegrable g volume u v) :
     star (∫ t in u..v, g t) = ∫ t in u..v, star (g t) :=
   ((starₗᵢ ℝ : W ≃ₗᵢ[ℝ] W).toLinearIsometry.intervalIntegral_comp_comm g).symm
 
 variable [StarModule ℂ W]
-
-private theorem disk_star (P : ℝ) (f : ℝ → ℝ → W) :
-    star (diskIntegral P f) = diskIntegral P (fun x y => star (f x y)) := by
-  simp only [diskIntegral, interval_star, star_smul, show ∀ p : ℝ, star (p : ℂ) = p from by simp]
 
 private theorem diskIntegrable_star {P : ℝ} {f : ℝ → ℝ → W} (hf : DiskIntegrable P f) :
     DiskIntegrable P (fun x y => star (f x y)) := by
@@ -301,17 +323,31 @@ private theorem diskIntegrable_star {P : ℝ} {f : ℝ → ℝ → W} (hf : Disk
     let L : W ≃ₗᵢ[ℝ] W := starₗᵢ ℝ
     exact ⟨L.integrable_comp_iff.mpr h.1, L.integrable_comp_iff.mpr h.2⟩
   refine ⟨fun p hp => hs (hf.1 p hp), ?_⟩
-  simpa only [interval_star, star_smul, show ∀ p : ℝ, star (p : ℂ) = p from by simp] using
-    hs hf.2
+  apply (hs hf.radial).congr
+  intro p hp
+  dsimp only
+  rw [star_smul, interval_star (hf.angular p (Set.Ioc_subset_Icc_self hp))]
+  simp
+
+private theorem disk_star {P : ℝ} {f : ℝ → ℝ → W} (hf : DiskIntegrable P f) :
+    star (diskIntegral P f hf) = diskIntegral P (fun x y => star (f x y)) (diskIntegrable_star hf) := by
+  have _hi := (diskIntegrable_star hf).radial
+  have _ha := (diskIntegrable_star hf).angular
+  unfold diskIntegral
+  rw [interval_star hf.radial]
+  apply intervalIntegral.integral_congr
+  intro p hp
+  dsimp only
+  rw [star_smul, interval_star (hf.angular p hp)]
+  simp
 
 end Adjoint
 
 private theorem on_disk {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
-    (sol : D.SolvesAt E) (f g : ℝ → ℝ → W)
+    [CompleteSpace W] (sol : D.SolvesAt E) (f g : ℝ → ℝ → W) (hf : DiskIntegrable D.cutoff f)
     (he : ∀ x y, IsUnit (D.shift .retarded x y E) →
       IsUnit (D.shift .advanced x y E) → f x y = g x y) :
-    diskIntegral D.cutoff f = diskIntegral D.cutoff g ∧
-      (DiskIntegrable D.cutoff f → DiskIntegrable D.cutoff g) := by
+    ∃ hg : DiskIntegrable D.cutoff g, diskIntegral D.cutoff f hf = diskIntegral D.cutoff g hg := by
   have h (p : ℝ) (hp : p ∈ Set.uIcc 0 D.cutoff) (θ : ℝ) :
       f (p * Real.cos θ) (p * Real.sin θ) = g (p * Real.cos θ) (p * Real.sin θ) :=
     he _ _ ((D.equilibrium sol .retarded).1 p hp θ) ((D.equilibrium sol .advanced).1 p hp θ)
@@ -319,7 +355,7 @@ private theorem on_disk {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
       (p : ℂ) • (∫ θ in (0 : ℝ)..(2 * Real.pi), f (p * Real.cos θ) (p * Real.sin θ)) =
       (p : ℂ) • (∫ θ in (0 : ℝ)..(2 * Real.pi), g (p * Real.cos θ) (p * Real.sin θ)) := by
     simp_rw [h p hp]
-  refine ⟨intervalIntegral.integral_congr radial, fun hf => ⟨?_, ?_⟩⟩
+  refine ⟨⟨?_, ?_⟩, intervalIntegral.integral_congr radial⟩
   · exact fun p hp => (hf.1 p hp).congr (fun θ _ => h p hp θ)
   · exact hf.2.congr (fun p hp => radial p (Set.Ioc_subset_Icc_self hp))
 
@@ -381,24 +417,30 @@ private theorem star_surface (j : Fin 2) (x y : ℝ)
   abel
 
 private theorem star_moment (sol : D.SolvesAt E) (f g : ℝ → ℝ → PauliOperator)
+    (hf : DiskIntegrable D.cutoff f)
     (he : ∀ x y, IsUnit (D.shift .retarded x y E) →
       IsUnit (D.shift .advanced x y E) → star (f x y) = g x y) :
-    star (D.moment f) = D.moment g := by
-  have h := (D.on_disk E sol (fun x y => star (f x y)) g he).1
-  simp only [moment, star_smul, disk_star, h, show ∀ p : ℝ, star (p : ℂ) = p from by simp]
+    ∃ hg : DiskIntegrable D.cutoff g, star (D.moment f hf) = D.moment g hg := by
+  obtain ⟨hg, h⟩ := D.on_disk E sol (fun x y => star (f x y)) g (diskIntegrable_star hf) he
+  refine ⟨hg, ?_⟩
+  simp only [moment, star_smul, disk_star hf, h, show ∀ p : ℝ, star (p : ℂ) = p from by simp]
 
 /-- The source is skew-adjoint and the RA kernel preserves adjoints. -/
 theorem CircularMoments.adjoint {D : FieldResponse} {j : Fin 2} {E : ℝ} {b c k l : ℂ}
     (h : D.CircularMoments j E b c k l) (sol : D.SolvesAt E) : c = -star b ∧ l = star k := by
   have hn : star lowering = raising := by rw [← star_raising, star_star]
   have hs := congrArg star h.source
-  rw [D.star_moment E sol _ (fun x y => -D.surface j E 0 x y) (D.star_surface E j),
+  obtain ⟨_, hs'⟩ := D.star_moment E sol _ (fun x y => -D.surface j E 0 x y) h.source_integrable
+    (D.star_surface E j)
+  rw [hs',
     star_add, star_smul, star_smul, star_raising, hn] at hs
-  have hneg (f : ℝ → ℝ → PauliOperator) : D.moment (fun x y => -f x y) = -D.moment f := by
-    simp only [moment, diskIntegral, intervalIntegral.integral_neg, smul_neg]
+  have hneg : D.moment (fun x y => -D.surface j E 0 x y) h.source_integrable.neg =
+      -D.moment (D.surface j E 0) h.source_integrable := by
+    rw [moment, moment, diskIntegral_neg h.source_integrable, smul_neg, smul_neg]
   rw [hneg, h.source] at hs
   have hp := congrArg star h.upper
-  rw [D.star_moment E sol _ (D.pair E lowering) (D.star_pair E),
+  obtain ⟨_, hp'⟩ := D.star_moment E sol _ (D.pair E lowering) h.raising_integrable (D.star_pair E)
+  rw [hp',
     h.lower, star_smul, star_raising] at hp
   simp only [raising, lowering, ← map_smul, ← map_add, ← map_neg] at hs hp
   constructor
@@ -422,11 +464,10 @@ theorem exists_circularMoments (sol : D.SolvesAt E)
     rw [neg_mul] at ha
     exact (mul_eq_zero.mp (show I * a = 0 by linear_combination ha / 2)).resolve_left
       Complex.I_ne_zero
-  have hu : D.moment (D.pair E raising) = k • raising := by simpa [ha'] using hk
-  have hh := (D.on_disk E sol (fun x y => star (D.pair E raising x y))
-    (D.pair E lowering) (D.star_pair E)).2 (diskIntegrable_star hg)
+  have hu : D.moment (D.pair E raising) hg = k • raising := by simpa [ha'] using hk
+  obtain ⟨hh, hstar⟩ := D.star_moment E sol _ (D.pair E lowering) hg (D.star_pair E)
   have hl := congrArg star hu
-  rw [D.star_moment E sol _ (D.pair E lowering) (D.star_pair E), star_smul, star_raising] at hl
+  rw [hstar, star_smul, star_raising] at hl
   have hm (j) : D.CircularMoments j E (b j) (c j) k (star k) :=
     ⟨hf j, hg, hh, h j, hu, hl⟩
   refine ⟨b 0, k, fun j => ?_⟩
@@ -450,21 +491,19 @@ private theorem measured_lower (i : Fin 2) (x y : ℝ)
 theorem measured_lower_integrable (sol : D.SolvesAt E) (i : Fin 2)
     (h : DiskIntegrable D.cutoff (D.measured i (D.pair E raising))) :
     DiskIntegrable D.cutoff (D.measured i (D.pair E lowering)) := by
-  apply (D.on_disk E sol (fun x y => -star (D.measured i (D.pair E raising) x y))
-    (D.measured i (D.pair E lowering)) (D.measured_lower E i)).2
   have hs := diskIntegrable_star h
-  refine ⟨fun p hp => (hs.1 p hp).neg, ?_⟩
-  simp only [intervalIntegral.integral_neg, smul_neg]
-  exact hs.2.neg
+  obtain ⟨hl, _⟩ := D.on_disk E sol _ _ hs.neg (D.measured_lower E i)
+  exact hl
 
 /-- The factor i in the measured surface trace changes sign under the adjoint. -/
-theorem responseIntegral_adjoint (sol : D.SolvesAt E) (i : Fin 2) :
-    D.responseIntegral i (D.pair E lowering) = -star (D.responseIntegral i (D.pair E raising)) := by
-  have h := (D.on_disk E sol (fun x y => -star (D.measured i (D.pair E raising) x y))
-    (D.measured i (D.pair E lowering)) (D.measured_lower E i)).1
+theorem responseIntegral_adjoint (sol : D.SolvesAt E) (i : Fin 2)
+    (hi : DiskIntegrable D.cutoff (D.measured i (D.pair E raising))) :
+    D.responseIntegral i (D.pair E lowering) (D.measured_lower_integrable E sol i hi) =
+      -star (D.responseIntegral i (D.pair E raising) hi) := by
+  have hs := diskIntegrable_star hi
+  obtain ⟨_, h⟩ := D.on_disk E sol _ _ hs.neg (D.measured_lower E i)
   unfold responseIntegral diskConductivity
-  rw [← h, star_mul, disk_star]
-  simp only [diskIntegral, intervalIntegral.integral_neg, smul_neg, mul_neg,
+  rw [← h, star_mul, disk_star hi, diskIntegral_neg hs, mul_neg,
     show ∀ p : ℝ, star (p : ℂ) = p from by simp]
   ring
 

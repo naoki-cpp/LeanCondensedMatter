@@ -43,23 +43,49 @@ def FourierLaplaceLagIntegrable (kernel : ℝ → ℂ) (ω η : ℝ) : Prop :=
 
 /-- The half-infinite adiabatic transform at fixed frequency and switching rate. -/
 noncomputable def infiniteTimeAdiabaticTransform
-    (kernel : ℝ → ℂ) (ω η : ℝ) : ℂ :=
+    (kernel : ℝ → ℂ) (ω η : ℝ)
+    (hInt : FourierLaplaceLagIntegrable kernel ω η) : ℂ :=
+  have _hi : MeasureTheory.Integrable (fun τ => adiabaticFrequencyPhase ω η τ * kernel τ)
+      (MeasureTheory.volume.restrict (Set.Ioi (0 : ℝ))) := hInt
   ∫ τ in Set.Ioi (0 : ℝ), adiabaticFrequencyPhase ω η τ * kernel τ
 
+/-- Restrict a half-line integrability proof to a finite positive observation window. -/
+theorem FourierLaplaceLagIntegrable.interval {kernel : ℝ → ℂ} {ω η T : ℝ}
+    (h : FourierLaplaceLagIntegrable kernel ω η) (hT : 0 ≤ T) :
+    IntervalIntegrable (fun τ => adiabaticFrequencyPhase ω η τ * kernel τ)
+      MeasureTheory.volume 0 T :=
+  (intervalIntegrable_iff_integrableOn_Ioc_of_le hT).mpr
+    (MeasureTheory.IntegrableOn.mono_set h Set.Ioc_subset_Ioi_self)
+
 /-- Integrability of the weighted positive-lag kernel is sufficient for the observation-time
-limit of the finite-time adiabatic transform. -/
+limit of the finite-time adiabatic transform. Projecting the upper endpoint onto the
+nonnegative half-line uses only the available positive-lag hypothesis and leaves all
+nonnegative observation windows unchanged. -/
 theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticTransform
     (kernel : ℝ → ℂ) (ω η : ℝ)
     (hInt : FourierLaplaceLagIntegrable kernel ω η) :
     HasInfiniteObservationTimeLimit
-      (finiteTimeAdiabaticTransform kernel ω η)
-      (infiniteTimeAdiabaticTransform kernel ω η) :=
-  MeasureTheory.intervalIntegral_tendsto_integral_Ioi (b := id) (0 : ℝ) hInt Filter.tendsto_id
+      (fun T => finiteTimeAdiabaticTransform kernel ω η (max 0 T)
+        (hInt.interval (le_max_left _ _)))
+      (infiniteTimeAdiabaticTransform kernel ω η hInt) :=
+  MeasureTheory.intervalIntegral_tendsto_integral_Ioi (b := fun T => max 0 T) (0 : ℝ) hInt
+    (Filter.tendsto_atTop_mono (fun T => le_max_right 0 T) Filter.tendsto_id)
 
 open Set MeasureTheory Filter Topology
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
+
+/-- Restrict an integrable causal susceptibility to the positive-lag commutator.
+No positivity of the rate is needed for this restriction. -/
+theorem fourierLaplaceLagIntegrable_of_integrable
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (A B : H →L[ℂ] H) (ω η : ℝ)
+    (hInt : Integrable (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η)) :
+    FourierLaplaceLagIntegrable
+      (fun τ => commutatorSusceptibility U hbar expectation A B τ 0) ω η :=
+  hInt.integrableOn.congr_fun
+    (adiabaticFrequencySusceptibilityIntegrand_eqOn_Ioi U hbar expectation A B ω η)
+    measurableSet_Ioi
 
 /-- On the causal half-line the commutator lag transform equals the whole-line retarded
 susceptibility when the switched kernel is integrable. The rate is kept fixed. -/
@@ -68,7 +94,8 @@ theorem infiniteTimeAdiabaticTransform_commutator_eq_susceptibility
     (hInt : Integrable (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η)) :
     infiniteTimeAdiabaticTransform
         (fun τ => commutatorSusceptibility U hbar
-          expectation A B τ 0) ω η =
+          expectation A B τ 0) ω η
+        (fourierLaplaceLagIntegrable_of_integrable U hbar expectation A B ω η hInt) =
       adiabaticFrequencyDomainSusceptibility U hbar expectation A B ω η hInt := by
   have hi := hInt.integrableOn (s := Ioi (0 : ℝ))
   have hlag := hi.congr_fun
@@ -98,9 +125,21 @@ theorem AdiabaticIntegrable.lag
     (h : AdiabaticIntegrable U hbar expectation A B ω η) :
     FourierLaplaceLagIntegrable
       (fun τ => commutatorSusceptibility U hbar expectation A B τ 0) ω η :=
-  h.integrable.integrableOn.congr_fun
-    (adiabaticFrequencySusceptibilityIntegrand_eqOn_Ioi U hbar expectation A B ω η)
-    measurableSet_Ioi
+  fourierLaplaceLagIntegrable_of_integrable U hbar expectation A B ω η h.integrable
+
+/-- Stationarity transfers a positive-lag convergence proof to every finite response.
+At negative endpoints the causal integrand vanishes almost everywhere. -/
+theorem intervalIntegrable_retarded_of_stationary
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (hstationary : IsStationary U expectation)
+    (A B : H →L[ℂ] H) (ω η T : ℝ)
+    (hInt : FourierLaplaceLagIntegrable
+      (fun τ => commutatorSusceptibility U hbar expectation A B τ 0) ω η) :
+    IntervalIntegrable (fun s => adiabaticFrequencyPhase ω η (T - s) *
+      retardedSusceptibility U hbar expectation A B T s) volume 0 T := by
+  rcases le_total 0 T with hT | hT
+  · exact intervalIntegrable_retarded_of_stationaryLag U hbar expectation hstationary
+      A B ω η hT (hInt.interval hT)
+  · exact intervalIntegrable_finiteTimeRetardedIntegrand_of_nonpos _ _ _ _ _ _ _ hT
 
 namespace ResponseChannel
 
@@ -108,10 +147,13 @@ namespace ResponseChannel
 contact expectation. Its interpretation as an observation-time limit requires stationarity. -/
 noncomputable def infiniteTimeAdiabaticResponse
     (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
-    [_hbar_ne : NeZero hbar] (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (ω η : ℝ) : ℂ :=
+    [_hbar_ne : NeZero hbar] (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (ω η : ℝ)
+    (hInt : FourierLaplaceLagIntegrable
+      (fun τ => commutatorSusceptibility U hbar expectation
+        channel.measured channel.source τ 0) ω η) : ℂ :=
   infiniteTimeAdiabaticTransform
       (fun τ => commutatorSusceptibility U hbar expectation
-        channel.measured channel.source τ 0) ω η +
+        channel.measured channel.source τ 0) ω η hInt +
     expectation channel.observableVariation
 
 /-- Integrate a family of linear forms whose evaluation on each observable is integrable. -/
@@ -144,14 +186,16 @@ noncomputable def infiniteTimeAdiabaticResponseMeasuredLinearMap
     (adiabaticIntegrable_of_bounded_pos system expectation A B ω η hη).integrable
   let L := integratedMeasuredKernel K hInt
   have eval (A V : H →L[ℂ] H) :
-      infiniteTimeAdiabaticResponse ⟨A, B, V⟩ U system.hbar expectation ω η =
+      infiniteTimeAdiabaticResponse ⟨A, B, V⟩ U system.hbar expectation ω η
+          (adiabaticIntegrable_of_bounded_pos system expectation A B ω η hη).lag =
         L A + expectation V := by
     have hi := (adiabaticIntegrable_of_bounded_pos system expectation A B ω η hη).integrable
-    rw [infiniteTimeAdiabaticResponse,
-      infiniteTimeAdiabaticTransform_commutator_eq_susceptibility _ _ _ _ _ _ _ hi]
+    unfold infiniteTimeAdiabaticResponse
+    rw [infiniteTimeAdiabaticTransform_commutator_eq_susceptibility _ _ _ _ _ _ _ hi]
     rfl
   refine
     { toFun := fun p => infiniteTimeAdiabaticResponse ⟨p.1, B, p.2⟩ U system.hbar expectation ω η
+        (adiabaticIntegrable_of_bounded_pos system expectation p.1 B ω η hη).lag
       map_add' := ?_
       map_smul' := ?_ }
   · rintro ⟨A, V⟩ ⟨C, W⟩
@@ -171,16 +215,19 @@ theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationar
       (fun τ => commutatorSusceptibility U hbar expectation
         channel.measured channel.source τ 0) ω η) :
     HasInfiniteObservationTimeLimit
-      (channel.finiteTimeAdiabaticResponse U hbar expectation ω η)
-      (channel.infiniteTimeAdiabaticResponse U hbar expectation ω η) := by
+      (fun T => channel.finiteTimeAdiabaticResponse U hbar expectation ω η T
+        (intervalIntegrable_retarded_of_stationary U hbar expectation hstationary
+          _ _ ω η T hInt))
+      (channel.infiniteTimeAdiabaticResponse U hbar expectation ω η hInt) := by
   have h := hasInfiniteObservationTimeLimit_finiteTimeAdiabaticTransform
     (fun τ => commutatorSusceptibility U hbar expectation
       channel.measured channel.source τ 0) ω η hInt
   unfold HasInfiniteObservationTimeLimit at h ⊢
   apply (h.add tendsto_const_nhds).congr'
   filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with T hT
+  simp only [max_eq_right hT]
   exact (channel.finiteTimeAdiabaticResponse_eq_stationaryLag
-    U hbar expectation hstationary ω η hT).symm
+    U hbar expectation hstationary ω η hT (hInt.interval hT)).symm
 
 /-- Almost everywhere strong measurability of the commutator at positive lags suffices for the
 stationary observation-time limit at fixed positive rate. This is not a rate or volume limit. -/
@@ -191,11 +238,14 @@ theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationar
     (hMeas : AEStronglyMeasurable (fun τ => commutatorSusceptibility U hbar expectation
       channel.measured channel.source τ 0) (volume.restrict (Ioi (0 : ℝ)))) :
     HasInfiniteObservationTimeLimit
-      (channel.finiteTimeAdiabaticResponse U hbar expectation ω η)
-      (channel.infiniteTimeAdiabaticResponse U hbar expectation ω η) := by
-  apply channel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary
+      (fun T => channel.finiteTimeAdiabaticResponse U hbar expectation ω η T
+        (intervalIntegrable_retarded_of_stationary U hbar expectation hstationary _ _ ω η T
+          ((adiabaticIntegrable_iff U hbar expectation _ _ ω η).mpr ⟨hη, hMeas⟩).lag))
+      (channel.infiniteTimeAdiabaticResponse U hbar expectation ω η
+        ((adiabaticIntegrable_iff U hbar expectation _ _ ω η).mpr ⟨hη, hMeas⟩).lag) := by
+  exact channel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary
     U hbar expectation hstationary ω η
-  exact ((adiabaticIntegrable_iff U hbar expectation _ _ ω η).mpr ⟨hη, hMeas⟩).lag
+    ((adiabaticIntegrable_iff U hbar expectation _ _ ω η).mpr ⟨hη, hMeas⟩).lag
 
 /-- For a bounded free system the lag kernel is automatically measurable, so
 stationarity and positive switching rate alone give the observation-time limit
@@ -206,10 +256,11 @@ theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_s
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
     (ω η : ℝ) (hη : 0 < η) :
     HasInfiniteObservationTimeLimit
-      (channel.finiteTimeAdiabaticResponse (freePropagatorGroup system)
-        system.hbar expectation ω η)
+      (fun T => channel.finiteTimeAdiabaticResponse (freePropagatorGroup system)
+        system.hbar expectation ω η T
+        (intervalIntegrable_finiteTimeRetardedIntegrand_all system expectation _ _ ω η T))
       (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
-        system.hbar expectation ω η) :=
+        system.hbar expectation ω η (adiabaticIntegrable_of_bounded_pos system expectation _ _ ω η hη).lag) :=
   channel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary
     (freePropagatorGroup system) system.hbar expectation hstationary ω η
     (adiabaticIntegrable_of_bounded_pos system expectation _ _ ω η hη).lag
@@ -224,21 +275,25 @@ theorem finiteTimeAdiabaticResponse_add_shiftedTail
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
     (ω η : ℝ) (hη : 0 < η) {T : ℝ} (hT : 0 ≤ T) :
     let U := freePropagatorGroup system
-    channel.finiteTimeAdiabaticResponse U system.hbar expectation ω η T +
+    channel.finiteTimeAdiabaticResponse U system.hbar expectation ω η T
+        (intervalIntegrable_finiteTimeRetardedIntegrand system expectation _ _ ω η T hT) +
       adiabaticFrequencyPhase ω η T *
         infiniteTimeAdiabaticResponse
-          (fixed (heisenbergEvolution U T channel.measured) channel.source) U system.hbar expectation ω η =
-      channel.infiniteTimeAdiabaticResponse U system.hbar expectation ω η := by
+          (fixed (heisenbergEvolution U T channel.measured) channel.source) U system.hbar expectation ω η
+            (adiabaticIntegrable_of_bounded_pos system expectation _ _ ω η hη).lag =
+      channel.infiniteTimeAdiabaticResponse U system.hbar expectation ω η
+        (adiabaticIntegrable_of_bounded_pos system expectation _ _ ω η hη).lag := by
   let U := freePropagatorGroup system
   let f (t : ℝ) := adiabaticFrequencyPhase ω η t *
     commutatorSusceptibility U system.hbar expectation channel.measured channel.source t 0
   have hf : IntegrableOn f (Ioi 0) :=
     (adiabaticIntegrable_of_bounded_pos system expectation channel.measured channel.source
       ω η hη).lag
-  have htailInt : IntegrableOn f (Ioi T) := hf.mono_set (Ioi_subset_Ioi hT)
+  have htailInt : Integrable (fun t => f t) (volume.restrict (Ioi T)) :=
+    hf.mono_set (Ioi_subset_Ioi hT)
   have hpre := ((measurePreserving_add_right (volume : Measure ℝ) T).integrableOn_comp_preimage
     (Homeomorph.addRight T).isClosedEmbedding.measurableEmbedding).mpr htailInt
-  have hshiftInt : IntegrableOn (fun t => f (t + T)) (Ioi 0) := by
+  have hshiftInt : Integrable (fun t => f (t + T)) (volume.restrict (Ioi 0)) := by
     rw [preimage_add_const_Ioi, sub_self] at hpre
     exact hpre
   have hinterval : IntervalIntegrable f volume 0 T :=
@@ -255,7 +310,8 @@ theorem finiteTimeAdiabaticResponse_add_shiftedTail
       (∫ t in Ioi T, f t) =
         adiabaticFrequencyPhase ω η T *
           infiniteTimeAdiabaticResponse
-            (fixed (heisenbergEvolution U T channel.measured) channel.source) U system.hbar expectation ω η := by
+            (fixed (heisenbergEvolution U T channel.measured) channel.source) U system.hbar expectation ω η
+              (adiabaticIntegrable_of_bounded_pos system expectation _ _ ω η hη).lag := by
     simp only [infiniteTimeAdiabaticResponse, infiniteTimeAdiabaticTransform, fixed, map_zero, add_zero]
     rw [hshift, ← integral_const_mul]
     apply setIntegral_congr_fun measurableSet_Ioi
@@ -265,7 +321,7 @@ theorem finiteTimeAdiabaticResponse_add_shiftedTail
     ring
   dsimp only
   rw [finiteTimeAdiabaticResponse_eq_stationaryLag channel U system.hbar expectation
-    hstationary ω η hT, ← htail, infiniteTimeAdiabaticResponse]
+    hstationary ω η hT hinterval, ← htail, infiniteTimeAdiabaticResponse]
   change ((∫ t in (0 : ℝ)..T, f t) + expectation channel.observableVariation) +
     (∫ t in Ioi T, f t) = (∫ t in Ioi (0 : ℝ), f t) + expectation channel.observableVariation
   rw [add_right_comm, intervalIntegral.integral_interval_add_Ioi hf htailInt]
@@ -280,16 +336,19 @@ theorem infiniteTimeAdiabaticResponse_eq_of_displacement_boundary
     (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
     (D : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η)
-    (hfinite : ∀ T : ℝ, 0 ≤ T →
+    (hfinite : ∀ (T : ℝ) (hT : 0 ≤ T),
       let K := fun τ => commutatorSusceptibility (freePropagatorGroup system)
         system.hbar expectation D channel.source τ 0
       channel.finiteTimeAdiabaticResponse (freePropagatorGroup system)
-        system.hbar expectation ω η T =
+        system.hbar expectation ω η T
+          (intervalIntegrable_finiteTimeRetardedIntegrand system expectation _ _ ω η T hT) =
         adiabaticFrequencyPhase ω η T * K T -
           (Complex.I * (ω : ℂ) - (η : ℂ)) *
-            finiteTimeAdiabaticTransform K ω η T) :
+            finiteTimeAdiabaticTransform K ω η T
+              (intervalIntegrable_finiteTimeCommutatorIntegrand system expectation D channel.source ω η T)) :
     channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
-      system.hbar expectation ω η =
+      system.hbar expectation ω η
+          (adiabaticIntegrable_of_bounded_pos system expectation _ _ ω η hη).lag =
       -(Complex.I * (ω : ℂ) - (η : ℂ)) *
         adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system)
           system.hbar expectation D channel.source ω η
@@ -315,6 +374,7 @@ theorem infiniteTimeAdiabaticResponse_eq_of_displacement_boundary
   rw [zero_sub] at h
   apply h.congr'
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with T hT
+  simp only [max_eq_right hT]
   exact (hfinite T hT).symm
 
 /-- The full stationary response of a bounded displacement derivative, with
@@ -326,7 +386,8 @@ theorem infiniteTimeAdiabaticResponse_of_displacement
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
     (D B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
     (ofDisplacement system.hbar system.hamiltonian.1 D B 1).infiniteTimeAdiabaticResponse
-      (freePropagatorGroup system) system.hbar expectation ω η =
+      (freePropagatorGroup system) system.hbar expectation ω η
+        (adiabaticIntegrable_of_bounded_pos system expectation _ _ ω η hη).lag =
       -(Complex.I * (ω : ℂ) - (η : ℂ)) *
         adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system)
           system.hbar expectation D B ω η

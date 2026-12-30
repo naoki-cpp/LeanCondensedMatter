@@ -55,7 +55,8 @@ theorem displacementForceResponse_reverse
       (ResponseChannel.ofDisplacement (data.system n).hbar (data.system n).hamiltonian.1
         (data.observable n a).1 (data.observable n b).1 1).infiniteTimeAdiabaticResponse
           (freePropagatorGroup (data.system n)) (data.system n).hbar
-          (data.density n).expectation ω η / (volume.volume : ℂ)
+          (data.density n).expectation ω η
+          (adiabaticIntegrable_of_bounded_pos (data.system n) _ _ _ ω η hη).lag / (volume.volume : ℂ)
     R m i j = ((data.parity i * data.parity j : ℝ) : ℂ) * R (data.reverse m) j i := by
   intro R
   have hresponse (n : M) (a b : d) :
@@ -104,7 +105,9 @@ noncomputable def conductivityFamily
               (freePropagatorGroup (data.system m)) (data.system m).hbar
               (data.density m).expectation
               (data.observable m i).1 (data.observable m j).1 t 0)
-            omega eta duration + (data.density m).expectation (contact m i j).1) }
+            omega eta duration
+            (intervalIntegrable_finiteTimeCommutatorIntegrand (data.system m)
+              (data.density m).expectation _ _ omega eta duration) + (data.density m).expectation (contact m i j).1) }
 
 /-- On a nonnegative observation window each stationary Onsager component is
 exactly the normalized causal `ResponseChannel` evaluation with the same
@@ -117,7 +120,9 @@ theorem conductivityFamily_component_eq_finiteTimeAdiabaticResponse
         ((⟨(data.observable m i).1, (data.observable m j).1, (contact m i j).1⟩ :
           ResponseChannel H).finiteTimeAdiabaticResponse
           (freePropagatorGroup (data.system m)) (data.system m).hbar
-          (data.density m).expectation ω η T) := by
+          (data.density m).expectation ω η T
+          (intervalIntegrable_finiteTimeRetardedIntegrand (data.system m)
+            (data.density m).expectation _ _ ω η T hT)) := by
   let channel : ResponseChannel H :=
     ⟨(data.observable m i).1, (data.observable m j).1, (contact m i j).1⟩
   have h := channel.finiteTimeAdiabaticResponse_eq_stationaryLag
@@ -125,6 +130,8 @@ theorem conductivityFamily_component_eq_finiteTimeAdiabaticResponse
     (data.density m).expectation
     (isStationary_expectation_of_commute_hamiltonian
       (data.system m) (data.density m) (data.density_stationary m)) ω η hT
+    (intervalIntegrable_finiteTimeCommutatorIntegrand (data.system m)
+      (data.density m).expectation _ _ ω η T)
   exact congrArg (finiteVolumeConductivityFromVectorPotential volume ω η) h.symm
 
 /-- At a nonzero field normalization, signed Onsager–Casimir exchange holds

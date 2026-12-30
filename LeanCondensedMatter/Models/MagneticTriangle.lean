@@ -218,6 +218,8 @@ theorem eventually_causal_hallComponent_ne_zero_and_reverse_pi_div_six
         (fun i j => (contact w i j).1)
         volume (reciprocityData.system w).hbar ω η T
         (reciprocityData.density w).expectation
+        (fun _ _ => QuantumTheory.LinearResponse.intervalIntegrable_finiteTimeRetardedIntegrand_all
+          (reciprocityData.system w) _ _ _ ω η T)
       (σ z).hallComponent 0 1 ≠ 0 ∧
         (σ z).hallComponent 0 1 = -(σ (star z)).hallComponent 0 1 := by
   intro z

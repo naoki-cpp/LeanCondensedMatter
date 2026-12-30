@@ -38,10 +38,12 @@ private theorem inner_real_mul_self_eq_probabilityDensityValue (r : ℝ) (z : �
 /-- The whole-space probability integral of the canonical representative of an `L²` wavefunction
 is its squared Hilbert norm. -/
 theorem totalProbability1D_l2_coe_eq_norm_sq (ψ : ContinuumL2Wavefunction1D) :
-    totalProbability1D (fun x => ψ x) = ‖ψ‖ ^ 2 := by
+    totalProbability1D (fun x => ψ x) (integrable_probabilityDensityValue (Lp.memLp ψ)) = ‖ψ‖ ^ 2 := by
+  have _hinner := MeasureTheory.L2.integrable_inner (𝕜 := ℂ) ψ ψ
+  have _hdensity := (integrable_probabilityDensityValue (Lp.memLp ψ)).ofReal (𝕜 := ℂ)
   apply Complex.ofReal_injective
   calc
-    (totalProbability1D (fun x => ψ x) : ℂ) = inner ℂ ψ ψ := by
+    (totalProbability1D (fun x => ψ x) (integrable_probabilityDensityValue (Lp.memLp ψ)) : ℂ) = inner ℂ ψ ψ := by
       rw [MeasureTheory.L2.inner_def, totalProbability1D, ← integral_complex_ofReal]
       exact integral_congr_ae (Filter.Eventually.of_forall fun x => by
         simpa only [Complex.ofReal_one, one_mul] using
@@ -51,7 +53,7 @@ theorem totalProbability1D_l2_coe_eq_norm_sq (ψ : ContinuumL2Wavefunction1D) :
 /-- For a Schwartz wavefunction, the pointwise probability integral is exactly the squared norm of
 its canonical `L²` image. -/
 theorem totalProbability1D_schwartz_eq_toLp_norm_sq (ψ : SchwartzMap ℝ ℂ) :
-    totalProbability1D (fun x => ψ x) =
+    totalProbability1D (fun x => ψ x) (integrable_probabilityDensityValue (ψ.memLp 2)) =
       ‖ψ.toLp 2 (volume : Measure ℝ)‖ ^ 2 := by
   rw [← totalProbability1D_l2_coe_eq_norm_sq]
   exact integral_congr_ae ((SchwartzMap.coeFn_toLp ψ 2 (volume : Measure ℝ)).mono

@@ -184,7 +184,8 @@ at the benchmark volume, frequency and positive switching rate. -/
 def channelConductivity (channel : ResponseChannel Fock) : ℂ :=
   QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential
     ⟨6, by norm_num⟩ (7 / 10) (1 / 5)
-    (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1 occupiedExpectation (7 / 10) (1 / 5))
+    (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1 occupiedExpectation (7 / 10) (1 / 5)
+      (adiabaticIntegrable_of_bounded_pos many _ _ _ _ _ (by norm_num)).lag)
 
 /-- Proper spin conductivity for y flow, z spin and x electric source, including
 the Peierls contact term. -/

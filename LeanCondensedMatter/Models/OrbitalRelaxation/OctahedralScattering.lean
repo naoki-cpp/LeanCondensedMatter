@@ -108,10 +108,14 @@ theorem octahedral_polarization_eq_exp (W : ℝ → ℝ)
     (closure : QuasistationaryOrbitalKineticClosure
       (octahedralMoments W hplus hminus horth) axis i i ℏ c₁ c₂ r)
     (t : ℝ) :
+    have _hr : 0 < 6 * W 0 := by
+      simpa only [octahedral_degreeTwoRate] using closure.degreeTwoRate_pos
     closure.polarization t =
       closure.polarization 0 *
         Real.exp (-(orbitalRate axis ℏ ((6 * W 0)⁻¹) c₁ c₂ r
           (_hbar_ne := ⟨closure.hbar_pos.ne'⟩) * t)) := by
+  intro hr
+  have _hdegree := closure.degreeTwoRate_pos
   rw [closure.polarization_eq_exp, octahedral_degreeTwoRate]
 
 /-! ## Centering and size of the microscopic feedback -/

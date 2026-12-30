@@ -81,7 +81,10 @@ theorem sphericalAverage_zonal (f : ℝ → ℝ) (hi : IntervalIntegrable f volu
     sphericalAverage 1 (fun k => f (k 2)) (sphericalIntegrable_zonal hi) =
       polarCosineAverage f hi := by
   have _hφ := (sphericalIntegrable_zonal hi).latitude
-  have _hθ := (sphericalIntegrable_zonal hi).polar
+  have _hθ : IntervalIntegrable (fun θ =>
+      (∫ φ in (0 : ℝ)..(2 * Real.pi), f (sphericalMomentum 1 θ φ 2)) * Real.sin θ)
+      volume 0 Real.pi := (sphericalIntegrable_zonal hi).polar
+  have _hpolar := (sphericalIntegrable_zonal hi).polar
   have _hsubst := intervalIntegrable_cos_mul_neg_sin hi
   unfold sphericalAverage latitudeIntegral polarCosineAverage
   have hφ (θ : ℝ) :
@@ -89,10 +92,13 @@ theorem sphericalAverage_zonal (f : ℝ → ℝ) (hi : IntervalIntegrable f volu
         f ((sphericalMomentum 1 θ φ) 2)) =
         (2 * Real.pi) * f (Real.cos θ) := by
     simp [sphericalMomentum, intervalIntegral.integral_const]
+  have _htrig : IntervalIntegrable (fun θ => 2 * Real.pi * f (Real.cos θ) * Real.sin θ)
+      volume 0 Real.pi := by simpa only [hφ] using _hθ
   simp_rw [hφ]
   have hpoint (θ : ℝ) :
       ((2 * Real.pi) * f (Real.cos θ)) * Real.sin θ =
         (-2 * Real.pi) * (f (Real.cos θ) * (-Real.sin θ)) := by ring
+  have _hconst := _hsubst.const_mul (-2 * Real.pi)
   simp_rw [hpoint]
   rw [intervalIntegral.integral_const_mul]
   have hsubst :
@@ -155,6 +161,11 @@ theorem continuousZonalCollisionAtNorth_P2 (W : ℝ → ℝ)
   have _hneg := hi.neg
   unfold continuousZonalCollisionAtNorth continuousDegreeTwoRate polarCosineAverage
   have hp : legendreP2 1 = 1 := by norm_num [legendreP2]
+  have _hint : IntervalIntegrable (fun μ => W μ * (legendreP2 μ - 1)) volume (-1) 1 := by
+    simpa only [hp] using intervalIntegrable_P2_collision hi
+  have _hpolar : IntervalIntegrable (fun μ => W μ * -(1 - legendreP2 μ)) volume (-1) 1 := by
+    simp only [mul_neg]
+    exact hi.neg
   simp_rw [hp, ← neg_sub (1 : ℝ) (legendreP2 _), mul_neg]
   rw [intervalIntegral.integral_neg, neg_div]
 
@@ -269,12 +280,19 @@ theorem continuousCollision_quadrupole (W : ℝ → ℝ) (R : orthogonalGroup (F
         (sphericalIntegrable_collision hW R (continuous_quadrupoleMode i j)) =
       -continuousDegreeTwoRate W (intervalIntegrable_degreeTwoLoss hW) *
         quadrupoleMode id i j (R.1.col 2) := by
+  have _hslice := intervalIntegrable_latitude 1
+    (f := fun k => quadrupoleMode id i j (R.1 *ᵥ k) - quadrupoleMode id i j (R.1.col 2))
+    (((continuous_quadrupoleMode i j).comp (continuous_frame R)).sub continuous_const)
   refine continuousCollision_eq W R _ legendreP2 hW (continuous_quadrupoleMode i j)
     (intervalIntegrable_degreeTwoLoss hW) ?_
   intro θ
   have hR : R.1 i ⬝ᵥ R.1 j = if i = j then 1 else 0 := by
     change (R.1 * R.1ᵀ) i j = _
     rw [(mem_orthogonalGroup_iff (Fin 3) ℝ).mp R.2, Matrix.one_apply]
+  have hprod := (continuous_latitude R θ i).mul (continuous_latitude R θ j)
+  have _hsub (a : ℝ) : IntervalIntegrable (fun φ =>
+      (R.1 *ᵥ sphericalMomentum 1 θ φ) i * (R.1 *ᵥ sphericalMomentum 1 θ φ) j - a)
+      volume 0 (2 * Real.pi) := (hprod.sub continuous_const).intervalIntegrable _ _
   simp only [quadrupoleMode, id_eq, sub_sub_sub_cancel_right]
   rw [intervalIntegral.integral_sub
     (f := fun φ => (R.1 *ᵥ sphericalMomentum 1 θ φ) i * (R.1 *ᵥ sphericalMomentum 1 θ φ) j)
@@ -312,6 +330,8 @@ theorem continuousRates_pos_and_degreeTwoRate_lt (W : ℝ → ℝ)
     pos (fun μ => 1 - legendreP2 μ) (by unfold legendreP2; fun_prop) fun μ hμ => by
       unfold legendreP2
       nlinarith [mul_pos (sub_pos.mpr hμ.1) (sub_pos.mpr hμ.2)]
+  have _hiGap : IntervalIntegrable (fun μ => W μ * (3 * (1 - μ) - (1 - legendreP2 μ)))
+      volume (-1) 1 := hint.mul_continuousOn (by unfold legendreP2; fun_prop)
   have gap := pos (fun μ => 3 * (1 - μ) - (1 - legendreP2 μ))
     (by unfold legendreP2; fun_prop) fun μ hμ => by
       unfold legendreP2
@@ -320,6 +340,9 @@ theorem continuousRates_pos_and_degreeTwoRate_lt (W : ℝ → ℝ)
         3 * continuousMomentumRate W (intervalIntegrable_momentumLoss hint) := by
     have h (μ : ℝ) : W μ * (3 * (1 - μ) - (1 - legendreP2 μ)) =
         3 * (W μ * (1 - μ)) - W μ * (1 - legendreP2 μ) := by ring
+    have _hgap : IntervalIntegrable
+        (fun μ => 3 * (W μ * (1 - μ)) - W μ * (1 - legendreP2 μ)) volume (-1) 1 :=
+      ((intervalIntegrable_momentumLoss hint).const_mul 3).sub (intervalIntegrable_degreeTwoLoss hint)
     unfold polarCosineAverage at gap
     simp_rw [h] at gap
     rw [intervalIntegral.integral_sub
