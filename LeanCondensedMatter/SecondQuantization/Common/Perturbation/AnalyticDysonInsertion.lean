@@ -308,7 +308,8 @@ theorem orderedSimplexCutIntegral_interactionPicture_trace
   refine (Dyson.orderedSimplexCutIntegral_map_prod _ (continuous_continuousInteractionPicture energy V)
     (freeWeightedTrace energy β) (continuousInteractionPicture energy A c) n k hk c β).trans ?_
   simp only [freeWeightedTrace, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
-    continuousInteractionPicture_eq_conj, dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff,
+    continuousInteractionPicture_eq_conj energy A c,
+    dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff,
     mul_assoc, Dyson.coeff_shift_mul _ _ (continuousDiagonalEvolution_zero energy)
       (continuousDiagonalEvolution_add energy) (continuousInteractionPicture_add energy V)]
 
@@ -334,7 +335,8 @@ theorem orderedSimplexTwoCutIntegral_interactionPicture_trace
     (freeWeightedTrace energy β) (continuousInteractionPicture energy A d)
     (continuousInteractionPicture energy B c) n k m hkm c d β).trans ?_
   simp only [freeWeightedTrace, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
-    continuousInteractionPicture_eq_conj, dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff,
+    continuousInteractionPicture_eq_conj energy A d, continuousInteractionPicture_eq_conj energy B c,
+    dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff,
     mul_assoc, Dyson.coeff_shift_mul _ _ (continuousDiagonalEvolution_zero energy)
       (continuousDiagonalEvolution_add energy) (continuousInteractionPicture_add energy V)]
 
