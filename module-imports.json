@@ -1964,7 +1964,7 @@
         "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
         "LeanCondensedMatter.Math.OperatorAlgebra.Ideals.Compact"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation",
@@ -3896,7 +3896,7 @@
         "LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum",
         "LeanCondensedMatter.Models.OrbitalRelaxation.Finite"
       ],
-      "externalImportCount": 7
+      "externalImportCount": 9
     },
     {
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.SphereMoments",
@@ -4260,6 +4260,7 @@
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/MomentumGridLehmann.lean",
       "imports": [
         "LeanCondensedMatter.Models.RashbaExchange.FiniteMomentumSpinResponse",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse"
       ],
       "externalImportCount": 0
@@ -4290,6 +4291,7 @@
         "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
         "LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping",
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse"
       ],
       "externalImportCount": 0
@@ -5059,6 +5061,7 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/EquationsOfMotion.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
+        "LeanCondensedMatter.Math.Analysis.ODE.Linear",
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws",
         "LeanCondensedMatter.QuantumTheory.Dynamics.HeisenbergDerivation"
       ],
@@ -5957,13 +5960,14 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Perturbation/InteractionExpansion.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FreeHamiltonian",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.FreeEvolution",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.LadderProducts",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderLabel",
+        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion"
       ],
@@ -5997,10 +6001,11 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BlochDeDominicis/FreeFirstPair.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace",
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.FreeEvolution",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.LadderProducts",
+        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation"
       ],
       "externalImportCount": 2
@@ -6332,7 +6337,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/ImaginaryTime/LadderProduct.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderLabel",
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution"
+        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.Heisenberg"
       ],
       "externalImportCount": 0
     },
@@ -6745,7 +6750,8 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian"
       ],
       "externalImportCount": 4
     },
@@ -6995,10 +7001,12 @@
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
+        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContraction"
@@ -7025,7 +7033,6 @@
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedInsertions",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion",
@@ -7199,11 +7206,10 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/ImaginaryTimeEvolution.lean",
       "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
@@ -7213,6 +7219,7 @@
         "LeanCondensedMatter.Math.Combinatorics.Order.StableEvents",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion"
       ],
       "externalImportCount": 0
@@ -7224,9 +7231,10 @@
         "LeanCondensedMatter.Math.Algebra.ConnectedCorrelation",
         "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderExchange",
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct",
+        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TimeOrdering",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution"
       ],
       "externalImportCount": 1
@@ -7515,6 +7523,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/OneParticleResponse.lean",
       "imports": [
+        "LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
         "LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis"
@@ -7539,8 +7548,8 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse",
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
+        "LeanCondensedMatter.Transport.FiniteConductivityTable",
         "LeanCondensedMatter.Transport.Streda.LehmannLimit"
       ],
       "externalImportCount": 1
@@ -7929,7 +7938,8 @@
       "name": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/InPlaneLadder.lean",
       "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly"
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
+        "LeanCondensedMatter.Math.OperatorTheory.MatrixInverse"
       ],
       "externalImportCount": 4
     },
