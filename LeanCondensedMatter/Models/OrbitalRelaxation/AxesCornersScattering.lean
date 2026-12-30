@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Models.OrbitalRelaxation.MicroscopicReduction
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors
+import LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -178,10 +179,6 @@ private theorem sum_neg_precession_twice {σ : Type*} [Fintype σ]
       (orbitalDipolePrecessionProbe data axis ℏ c₁ c₂ r (p q))) =
       (2 * t * (b / (ℏ : ℂ)) ^ 2) • cartesianAngularMomentum 1 axis := by
   let L := cartesianAngularMomentum 1 axis
-  have hL : Lᵀ = -L := by
-    unfold L
-    rw [cartesianAngularMomentum_eq, Matrix.transpose_smul,
-      Matrix.cartesianRotationGenerator, Matrix.crossProduct_matrix_transpose, smul_neg]
   have step (P X : ComplexOrbitalMatrix) :
       orbitalPrecession ℏ (a • 1 - b • P) X =
         (Complex.I * (b / (ℏ : ℂ))) • (P * X - X * P) := by
@@ -201,7 +198,7 @@ private theorem sum_neg_precession_twice {σ : Type*} [Fintype σ]
     rw [orbitalDipolePrecessionProbe, hH, step, step, mul_smul_comm, smul_mul_assoc,
       ← smul_sub, smul_smul, ← sq, mul_pow, Complex.I_sq, neg_one_mul, neg_smul, neg_neg]
     exact congrArg ((b / (ℏ : ℂ)) ^ 2 • ·)
-      (CartesianProjectors.outer_double_commutator k hk L hL)
+      (CartesianProjectors.outer_double_commutator k hk L (transpose_cartesianAngularMomentum 1 axis))
   simp_rw [twice]
   rw [← Finset.smul_sum, Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum,
     hs, smul_mul_assoc, mul_smul_comm, one_mul, mul_one]

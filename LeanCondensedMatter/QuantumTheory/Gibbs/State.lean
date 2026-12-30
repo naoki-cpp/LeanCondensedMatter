@@ -1,5 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Basic
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Finite
+import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Antiunitary
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
@@ -59,15 +61,16 @@ theorem gibbsOp_apply_eigenvector (hamiltonian : Observable H) (β : ℝ) {v : H
     (cfc_apply_eigenvector (T := hamiltonian.1) hamiltonian.2 hv
       (f := fun x : ℝ => Real.exp (-β * x)) (by fun_prop))
 
-/-- A continuous unital ring endomorphism fixing a bounded Hamiltonian fixes its heat
-operator. Real inverse temperature permits both unitary and antiunitary conjugation. -/
-theorem gibbsOp_fixed_of_hamiltonian_fixed
-    (hamiltonian : Observable H) (β : ℝ) {F : Type*}
-    [FunLike F (H →L[ℂ] H) (H →L[ℂ] H)] [RingHomClass F (H →L[ℂ] H) (H →L[ℂ] H)]
-    (Φ : F) (hΦ : Continuous Φ) (hH : Φ hamiltonian.1 = hamiltonian.1) :
-    Φ (gibbsOp hamiltonian β) = gibbsOp hamiltonian β := by
+/-- A continuous unital ring homomorphism carrying one bounded Hamiltonian to another
+also transports their heat operators. Real inverse temperature allows conjugate-linear maps. -/
+theorem map_gibbsOp {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
+    (A : Observable H) (B : Observable K) (β : ℝ) {F : Type*}
+    [FunLike F (H →L[ℂ] H) (K →L[ℂ] K)] [RingHomClass F (H →L[ℂ] H) (K →L[ℂ] K)]
+    (Φ : F) (hΦ : Continuous Φ) (h : Φ A.1 = B.1) :
+    Φ (gibbsOp A β) = gibbsOp B β := by
   letI : NormedAlgebra ℚ (H →L[ℂ] H) := NormedAlgebra.restrictScalars ℚ ℂ _
-  rw [gibbsOp_eq_exp, NormedSpace.map_exp Φ hΦ, map_real_smul Φ hΦ, hH]
+  letI : NormedAlgebra ℚ (K →L[ℂ] K) := NormedAlgebra.restrictScalars ℚ ℂ _
+  rw [gibbsOp_eq_exp, gibbsOp_eq_exp, NormedSpace.map_exp Φ hΦ, map_real_smul Φ hΦ, h]
 
 /-- For bounded Hamiltonians, compactness of the Gibbs operator forces finite dimension. -/
 theorem finiteDimensional_of_gibbsOp_isCompact (hamiltonian : Observable H) (β : ℝ)
@@ -116,7 +119,7 @@ theorem gibbsState_op_fixed_of_hamiltonian_fixed
     [FunLike F (H →L[ℂ] H) (H →L[ℂ] H)] [RingHomClass F (H →L[ℂ] H) (H →L[ℂ] H)]
     (Φ : F) (hΦ : Continuous Φ) (hH : Φ hamiltonian.1 = hamiltonian.1) :
     Φ (gibbsState hamiltonian β).op = (gibbsState hamiltonian β).op := by
-  rw [gibbsState_op, map_real_smul Φ hΦ, gibbsOp_fixed_of_hamiltonian_fixed hamiltonian β Φ hΦ hH]
+  rw [gibbsState_op, map_real_smul Φ hΦ, map_gibbsOp hamiltonian hamiltonian β Φ hΦ hH]
 
 /-- Any bounded operator commuting with the Hamiltonian commutes with its normalized Gibbs
 state. In particular the Hamiltonian itself does, independently of time-reversal symmetry. -/
@@ -144,6 +147,21 @@ theorem finiteDimensionalOperatorTrace_gibbsOp [FiniteDimensional ℂ H]
       (gibbsPartitionFunction hamiltonian β : ℂ) := by
   rw [gibbsPartitionFunction, IsTraceClass.coe_realTrace,
     IsTraceClass.trace_eq_linearMap_trace, finiteDimensionalOperatorTrace_apply]
+
+/-- An antiunitary carrying `A` to `B` also carries the normalized Gibbs density to that of
+`B`. The heat trace is real, so the partition functions agree even when `A ≠ B`. -/
+theorem conjugateOperator_gibbsState_op [Nontrivial H] [FiniteDimensional ℂ H]
+    (Θ : H ≃ₗᵢ⋆[ℂ] H) (A B : Observable H) (β : ℝ) (h : Θ.conjugateOperator A.1 = B.1) :
+    Θ.conjugateOperator (gibbsState A β).op = (gibbsState B β).op := by
+  have he : Θ.conjugateOperator (gibbsOp A β) = gibbsOp B β :=
+    map_gibbsOp A B β Θ.conjugateOperatorRingHom Θ.conjugateOperator.continuous h
+  have hz : gibbsPartitionFunction B β = gibbsPartitionFunction A β := by
+    apply Complex.ofReal_injective
+    rw [← finiteDimensionalOperatorTrace_gibbsOp, ← he,
+      Θ.finiteDimensionalOperatorTrace_conjugateOperator, finiteDimensionalOperatorTrace_gibbsOp,
+      Complex.star_def, Complex.conj_ofReal]
+  simp only [gibbsState_op, hz, ← Complex.coe_smul, Θ.conjugateOperator.map_smulₛₗ,
+    Complex.conj_ofReal, he]
 
 /-- Gibbs expectations in a finite Hilbert space are the normalized ordinary
 trace with the heat operator on the left. -/

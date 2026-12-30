@@ -139,6 +139,14 @@ For a bounded self-adjoint Hamiltonian `hamiltonian`, `gibbsOp hamiltonian β` i
 calculus as `exp (-β hamiltonian)`. The public bounded `gibbsState` API assumes a nonzero finite-dimensional
 space; compactness, spectral summability, and strictly positive trace are derived internally.
 
+For real `β`, `map_gibbsOp` transports the heat operator along a continuous unital ring
+homomorphism carrying one bounded Hamiltonian to another. This works even between
+different Hilbert spaces. For an antiunitary on a finite-dimensional space, the trace
+is conjugated and the real partition function is preserved. On a nonzero space
+`conjugateOperator_gibbsState_op` therefore transports the normalized density, including
+when time reversal changes an external control parameter. No condition on the square of
+the antiunitary or the multiplicity of the energy levels is needed.
+
 `Gibbs/Boltzmann.lean` owns real energy-level weights, probabilities, mean energy, and the
 Shannon entropy sum independently of Hilbert spaces; `Gibbs/Eigenbasis.lean` constructs density
 operators from those scalar data on a nonempty basis with explicit Boltzmann summability.
