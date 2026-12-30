@@ -70,9 +70,10 @@ theorem sum_spectralWeight : ∑ mn : ι × ι, spectralWeight data mn = 1 := by
       eigenbasisForwardWeight K data (finiteHilbertCreate j) (finiteHilbertAnnihilate i) mn.swap := by
     simp only [spectralWeight_apply, eigenbasisForwardWeight, Prod.swap, Complex.ofReal_add]
     ring
+  have hf := eigenbasisExpectation_mul_eq_tsum K data (finiteHilbertAnnihilate i) (finiteHilbertCreate j)
+  rw [tsum_fintype, expectation_annihilate_create] at hf
   simp only [Matrix.sum_apply, h, Finset.sum_add_distrib]
-  rw [sum_reverseWeight, ← tsum_fintype, ← eigenbasisExpectation_mul_eq_tsum,
-    expectation_annihilate_create, Matrix.sub_apply, sub_add_cancel]
+  rw [← hf, sum_reverseWeight, Matrix.sub_apply, sub_add_cancel]
 
 /-- The Fermi-weighted spectral sum recovers the full Gibbs one-body density.
 Detailed balance also covers zero energy gaps and `β = 0`. -/
