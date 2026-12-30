@@ -59,6 +59,8 @@ private def forbiddenDependency (n : Name) : Bool :=
     `Nat.zero_sub, `Nat.zero_sub_one, `Nat.pred_zero, `div_zero, `inv_zero,
     `Filter.tendsto_bot, `Real.log_zero, `Real.sqrt_eq_zero_of_nonpos,
     `ENNReal.toReal_top, `MeasureTheory.integral_undef, `Matrix.nonsing_inv_apply_not_isUnit,
+    `tprod_eq_one_of_not_multipliable, `intervalIntegral.integral_undef,
+    `MeasureTheory.integral_of_not_completeSpace, `fderiv_zero_of_not_differentiableAt,
     `deriv_zero_of_not_differentiableAt, `getElem!, `List.get!, `Array.get!].contains n
 
 private def review (e : Expr) : Array Name :=
@@ -82,7 +84,12 @@ private def edited (patch : String) (first last : Nat) : IO Bool := do
 
 -- Use referenced theorems and proof fields of structures already present.
 -- A projection must mention the accessed field in its conclusion.
+private def analyticResult (t : Expr) : Bool :=
+  #[`Summable, `Multipliable, `MeasureTheory.Integrable, `IntervalIntegrable,
+    `DifferentiableAt].contains (t.getAppFn.constName?.getD .anonymous)
+
 private def boundResult (t : Expr) : Bool :=
+  analyticResult t ||
   #[`LE.le, `Nat.le, `Ne, `LT.lt, `Even, `Dvd.dvd, `IsUnit, `Module.Finite].contains (t.getAppFn.constName?.getD .anonymous)
 
 private def boundLemmas (env : Environment) (e : Expr) : Array Name :=
@@ -493,6 +500,12 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   let basic := if target.isAppOf `Module.Finite then
       #[``compactMultiplicity, ``traceMultiplicity, ``densityMultiplicity]
     else if target.isAppOf `IsUnit then #[``matrixUnit, ``matrixFieldUnit]
+    else if target.isAppOf `Summable then
+      #[`HasSum.summable, `Summable.of_finite, `ENNReal.summable, `Summable.of_norm]
+    else if target.isAppOf `Multipliable then #[`HasProd.multipliable, `Multipliable.of_finite]
+    else if target.isAppOf `IntervalIntegrable then #[`Continuous.intervalIntegrable]
+    else if target.isAppOf `DifferentiableAt then
+      #[`HasDerivAt.differentiableAt, `HasFDerivAt.differentiableAt, `Differentiable.differentiableAt]
     else if target.isAppOfArity `Ne 3 && ty.isConstOf `Complex then
       let x := target.appFn!.appArg!
       if x.isAppOf `HSub.hSub then #[``subPoleNe]
@@ -503,7 +516,9 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   let extra := if target.isAppOfArity `LE.le 4 && ty.isConstOf `Real &&
       (numeral? target.appArg!).isSome then #[`positivity]
     else if fuel != 8 then #[] else if integral then #[`omega]
-    else if target.isAppOf `Ne then #[`positivity] else #[]
+    else if target.isAppOf `Ne || (ty.isConstOf `Real &&
+        (target.isAppOf `LE.le || target.isAppOf `LT.lt) && numeral? target.appFn!.appArg! == some 0)
+      then #[`positivity] else #[]
   let env ← getEnv
   -- A named local value can hide a projection such as a positive parameter.
   let ctx ← getLCtx
@@ -522,7 +537,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         if lhs.isSome && lhs != target.appFn!.appArg!.getAppFn.constName? then return false
       return true
     | none => false
-  let localRules := if target.isAppOf `Even || target.isAppOf `LE.le || target.isAppOf `Ne || target.isAppOf `LT.lt then #[`family] else #[]
+  let localRules := if analyticResult target || target.isAppOf `Even || target.isAppOf `LE.le || target.isAppOf `Ne || target.isAppOf `LT.lt then #[`family] else #[]
   let numeral := if target.isAppOfArity `Ne 3 && (numeral? target.appFn!.appArg!).isSome then
       #[`normNum] else #[]
   let order := #[`assumption] ++ numeral ++ basic ++ localRules ++ #[`instanceProof] ++
@@ -534,7 +549,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         if rule == `assumption then
           -- Coercions can hide bounds such as a contraction factor below one.
           -- Avoid unfolding arbitrary expressions in the ubiquitous sign tests.
-          if integral || target.isAppOf `Module.Finite || (target.isAppOfArity `LT.lt 4 && (numeral? target.appArg!).getD 0 > 0) then
+          if integral || target.isAppOf `MeasureTheory.Integrable || target.isAppOf `Module.Finite || (target.isAppOfArity `LT.lt 4 && (numeral? target.appArg!).getD 0 > 0) then
             goal.mvarId!.assumption
           else withReducibleAndInstances <| goal.mvarId!.assumption
         else if rule == `family then
@@ -586,13 +601,42 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
     if ok.isSome then return ok
   return none
 
-private def needsBound (e : Expr) : Bool :=
+private def coreBound (e : Expr) : Bool :=
   natSub e || e.isAppOfArity `Nat.pred 1 || e.isAppOfArity `Int.toNat 1 ||
     e.isAppOfArity `Nat.card 1 || e.isAppOfArity `Module.finrank 5 ||
     e.isAppOfArity `ENNReal.toReal 1 ||
     (e.isAppOfArity `Inv.inv 3 && e.getAppArgs[0]!.isAppOf `Matrix) ||
     e.isAppOfArity `Nat.div 2 ||
     e.isAppOfArity `HDiv.hDiv 6 || e.isAppOfArity `Div.div 4
+
+private def scalarBound (e : Expr) : Bool :=
+  (e.isAppOfArity `Inv.inv 3 && !e.getAppArgs[0]!.isAppOf `Matrix) ||
+    e.isAppOfArity `Real.sqrt 1 || e.isAppOfArity `Real.log 1
+
+private def analyticBound (e : Expr) : Bool :=
+  e.isAppOfArity `tsum 6 || e.isAppOfArity `tprod 6 ||
+    e.isAppOfArity `MeasureTheory.integral 7 || e.isAppOfArity `intervalIntegral 7 ||
+    e.isAppOfArity `deriv 8 || e.isAppOfArity `fderiv 12
+
+-- Keep the summation filter, restricted measure, interval endpoints and point of
+-- evaluation. Evidence for another function or another domain cannot discharge these.
+private def analyticGoals (e : Expr) : MetaM (Array Expr) := do
+  let a := e.getAppArgs
+  if e.isAppOf `tsum || e.isAppOf `tprod then
+    let pred := if e.isAppOf `tsum then ``Summable else ``Multipliable
+    return #[mkAppN (mkConst pred e.getAppFn.constLevels!) a]
+  if e.isAppOf `deriv || e.isAppOf `fderiv then
+    return #[← mkAppM ``DifferentiableAt #[a[0]!, e.appFn!.appArg!, e.appArg!]]
+  let goal ← if e.isAppOf `intervalIntegral then
+      mkAppM ``IntervalIntegrable #[a[3]!, a[6]!, a[4]!, a[5]!]
+    else mkAppM ``MeasureTheory.Integrable #[e.appArg!, e.appFn!.appArg!]
+  return #[goal, ← mkAppOptM ``CompleteSpace #[some (← inferType e), none]]
+
+private def fieldNonzero (x : Expr) : MetaM (Array Expr) := do
+  let α ← inferType x
+  if (← synthInstance? (← mkAppM ``Field #[α])).isNone then return #[]
+  let zero ← mkAppOptM ``OfNat.ofNat #[some α, some (mkNatLit 0), none]
+  return #[← mkAppM ``Ne #[x, zero]]
 
 -- An eventual bound belongs to the input of a limit, never to its target
 -- or to an unrestricted function on the same type.
@@ -604,6 +648,9 @@ private theorem realTail : Filter.Eventually (fun x : ℝ => x ≠ 0) Filter.atT
 
 private theorem negTail : Filter.Eventually (fun x : ℝ => x ≠ 0) Filter.atBot :=
   (Filter.eventually_lt_atBot (0 : ℝ)).mono fun _ h => h.ne
+
+private theorem positiveTail : Filter.Eventually (fun x : ℝ => 0 < x)
+    (nhdsWithin 0 (Set.Ioi 0)) := self_mem_nhdsWithin
 
 private theorem posTail : Filter.Eventually (fun x : ℝ => x ≠ 0)
     (nhdsWithin 0 (Set.Ioi 0)) :=
@@ -648,6 +695,9 @@ private theorem matrixTail {K n ι : Type*} [NontriviallyNormedField K] [Fintype
   have hc : Continuous (fun B : Matrix n n K => B.det) := continuous_id.matrix_det
   exact (hm.eventually (hc.continuousAt.eventually_ne hd)).mono fun _ h => matrixFieldUnit h
 
+private def needsBound (e : Expr) : Bool :=
+  coreBound e || scalarBound e || analyticBound e
+
 private partial def underFilter (fn src : Expr) : MetaM Expr := do
   let mut f := fn.consumeMData.headBeta
   if f.isAppOfArity `Set.preimage 4 then
@@ -674,7 +724,7 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
   let .lam n ty body bi := f | return fn
   if (body.find? needsBound).isNone then return fn
   let mut body := body
-  for thm in #[``natTail, ``realTail, ``negTail, ``posTail, ``realPunctured, ``complexPunctured,
+  for thm in #[``natTail, ``realTail, ``negTail, ``posTail, ``positiveTail, ``realPunctured, ``complexPunctured,
       ``firstTail, ``secondTail] do
     let t ← inferType (mkConst thm)
     if ← withReducibleAndInstances <| isDefEq src t.appArg! then
@@ -1056,13 +1106,15 @@ private partial def visit (seen : IO.Ref (Std.HashSet (Option FVarId × Bool × 
         else if e.isAppOf `ENNReal.toReal then
           let top ← mkAppOptM `Top.top #[some (← inferType x), none]
           pure #[← mkAppM ``Ne #[x, top]]
-        else if e.isAppOf `Inv.inv then pure #[← mkAppM `IsUnit #[x]]
+        else if analyticBound e then analyticGoals e
+        else if e.isAppOf `Real.sqrt || e.isAppOf `Real.log then do
+          let zero ← mkAppOptM ``OfNat.ofNat #[some (mkConst `Real), some (mkNatLit 0), none]
+          pure #[← mkAppM (if e.isAppOf `Real.sqrt then ``LE.le else ``LT.lt) #[zero, x]]
+        else if e.isAppOf `Inv.inv then
+          if e.getAppArgs[0]!.isAppOf `Matrix then pure #[← mkAppM `IsUnit #[x]]
+          else fieldNonzero x
         else if !e.getAppArgs[0]!.isConstOf `Nat then do
-          let α ← inferType x
-          if !(← isDefEq α (← inferType f.appArg!)) then pure #[]
-          else if (← synthInstance? (← mkAppM ``Field #[α])).isSome then
-            let zero ← mkAppOptM ``OfNat.ofNat #[some α, some (mkNatLit 0), none]
-            pure #[← mkAppM ``Ne #[x, zero]]
+          if ← isDefEq (← inferType x) (← inferType f.appArg!) then fieldNonzero x
           else pure #[]
         else pure #[← mkAppM ``Ne #[x, mkNatLit 0], ← mkAppM ``Dvd.dvd #[x, f.appArg!]]
       -- Different numerators can share a denominator. Reuse only kernel-checked
@@ -1234,6 +1286,32 @@ private def wrongEventual {ι : Type} (l : Filter ι) (f g : ι → ℝ)
     (_h : Filter.Eventually (fun i => f i ≠ 0) l) : Prop :=
   Filter.Tendsto (fun i => 1 / g i) l (nhds 0)
 private def partialQuotient (a b : Nat) (_h : b ≠ 0) := a / b
+private def guardedInv {K : Type} [Field K] (x : K) (_h : x ≠ 0) := x⁻¹
+private def wrongInv {K : Type} [Field K] (x y : K) (_h : y ≠ 0) := x⁻¹
+private noncomputable def invBranch (x : ℝ) := if x = 0 then 0 else x⁻¹
+private noncomputable def realRoot (x : ℝ) (_h : 0 ≤ x) := Real.sqrt x
+private noncomputable def negativeRoot (x : ℝ) (_h : x < 0) := Real.sqrt x
+private noncomputable def positiveLog (x : ℝ) (_h : 0 < x) := Real.log x
+private noncomputable def nonzeroLog (x : ℝ) (_h : x ≠ 0) := Real.log x
+private noncomputable def goodSum (f : ℕ → ℝ) (_h : Summable f) := ∑' i, f i
+private noncomputable def wrongSum (f g : ℕ → ℝ) (_h : Summable g) := ∑' i, f i
+private noncomputable def goodProd (f : ℕ → ℝ) (_h : Multipliable f) := ∏' i, f i
+private noncomputable def badProd (f : ℕ → ℝ) := ∏' i, f i
+open MeasureTheory in
+private noncomputable def goodIntegral (f : ℝ → ℝ) (_h : Integrable f) := ∫ x, f x
+open MeasureTheory in
+private noncomputable def wrongMeasure (μ ν : Measure ℝ) (f : ℝ → ℝ)
+    (_h : Integrable f μ) := ∫ x, f x ∂ν
+open MeasureTheory in
+private noncomputable def goodInterval (a b : ℝ) (f : ℝ → ℝ)
+    (_h : IntervalIntegrable f volume a b) := ∫ x in a..b, f x
+open MeasureTheory in
+private noncomputable def wrongInterval (a b c : ℝ) (f : ℝ → ℝ)
+    (_h : IntervalIntegrable f volume a b) := ∫ x in a..c, f x
+private noncomputable def goodDeriv (f : ℝ → ℝ) (x : ℝ) (_h : DifferentiableAt ℝ f x) := deriv f x
+private noncomputable def wrongPoint (f : ℝ → ℝ) (x y : ℝ) (_h : DifferentiableAt ℝ f x) := deriv f y
+private noncomputable def goodFDeriv (f : ℝ → ℝ) (x : ℝ) (_h : DifferentiableAt ℝ f x) := fderiv ℝ f x
+private noncomputable def badFDeriv (f : ℝ → ℝ) (x : ℝ) := fderiv ℝ f x
 private theorem proofZeroDiv (n : Nat) : ∃ _ : Nat, True := ⟨n / 0, True.intro⟩
 private theorem proofUnderflow : ∃ _ : Nat, True := ⟨(0 : Nat) - 1, True.intro⟩
 private theorem proofSigned : ∃ _ : Int, True := ⟨(0 : Int) - 1, True.intro⟩
@@ -1274,6 +1352,16 @@ run_cmd do
     let missing ← liftTermElabM <| missingBound #[] d.value
     unless missing.isNone == expected do
       throwError "domain proof regression for {name}: {missing}"
+  for (name, expected) in #[
+      (``guardedInv, true), (``wrongInv, false), (``invBranch, true),
+      (``realRoot, true), (``negativeRoot, false), (``positiveLog, true), (``nonzeroLog, false),
+      (``goodSum, true), (``wrongSum, false), (``goodProd, true), (``badProd, false),
+      (``goodIntegral, true), (``wrongMeasure, false), (``goodInterval, true), (``wrongInterval, false),
+      (``goodDeriv, true), (``wrongPoint, false), (``goodFDeriv, true), (``badFDeriv, false)] do
+    let .defnInfo d ← getConstInfo name | throwError "missing fixture {name}"
+    let missing ← liftTermElabM <| missingBound #[] d.value
+    unless missing.isNone == expected do
+      throwError "domain proof regression for {name}: {missing}"
   for (name, expected) in #[(``rewriteSafe, true), (``rewriteMissing, false),
       (``branchRewrite, true), (``wrongBranchRewrite, false),
       (``tailRewrite, true), (``commuteBound, true), (``commuteTooFar, false),
@@ -1295,7 +1383,9 @@ run_cmd do
   for n in #[``Nat.sub_eq_zero_of_le, ``Real.log_neg_eq_log, ``Real.log_abs,
       ``tsum_eq_zero_of_not_summable, ``Function.invFun, ``Filter.limUnder,
       ``div_zero, ``inv_zero, ``ENNReal.toReal_top, ``MeasureTheory.integral_undef,
-      ``Matrix.nonsing_inv_apply_not_isUnit] do
+      ``Matrix.nonsing_inv_apply_not_isUnit, ``intervalIntegral.integral_undef,
+      ``MeasureTheory.integral_of_not_completeSpace, ``tprod_eq_one_of_not_multipliable,
+      ``fderiv_zero_of_not_differentiableAt] do
     unless ((review (mkConst n)).any forbiddenDependency) do
       throwError "missed unconditional domain dependency {n}"
   let .thmInfo t ← getConstInfo ``boundary | throwError "missing theorem fixture"
@@ -1308,6 +1398,7 @@ end Tests
 set_option maxHeartbeats 4000000 in
 run_cmd do
   let env ← getEnv
+  let names := env.header.moduleNames
   let modules := env.allImportedModuleNames.map fun n => n.getRoot == `LeanCondensedMatter
   let base ← IO.getEnv "DOMAIN_BASE"
   let mut patches : Std.HashMap String String := {}
@@ -1325,7 +1416,7 @@ run_cmd do
     | .opaqueInfo d => terms := terms.push ("opaque", d.value)
     | .thmInfo t => terms := terms.push ("proof", t.value)
     | _ => pure ()
-    let site := s!"{env.header.moduleNames[idx.toNat]!}:{loc.range.pos.line} {name}"
+    let site := s!"{names[idx.toNat]!}:{loc.range.pos.line} {name}"
     let mut findings : Array String := #[]
     for (part, term) in terms do
       -- Literal violations are unconditional, even in proofs outside the diff.
@@ -1347,7 +1438,7 @@ run_cmd do
     if findings.isEmpty then continue
     unresolved := unresolved + 1
     if let some base := base then
-      let path := (env.header.moduleNames[idx.toNat]!.toString.replace "." "/") ++ ".lean"
+      let path := (names[idx.toNat]!.toString.replace "." "/") ++ ".lean"
       unless patches.contains path do
         let patch ← IO.Process.run {cmd := "git", args := #["diff", "--no-color", "--no-renames",
           "--no-ext-diff", "--no-textconv", "-U0", base, "--", path]}
