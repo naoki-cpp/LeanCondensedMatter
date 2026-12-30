@@ -179,9 +179,9 @@ theorem trace_rankOne {x y : H}
     (hT : IsTraceClass (InnerProductSpace.rankOne ℂ x y)) :
     hT.trace = inner ℂ y x := by
   obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  rw [← (hT.hasSum_trace d).tsum_eq]
+  apply (hT.hasSum_trace d).unique
   simpa only [InnerProductSpace.rankOne_apply, inner_smul_right] using
-    d.tsum_inner_mul_inner y x
+    d.hasSum_inner_mul_inner y x
 
 /-- The canonical trace depends only on the underlying operator, not on the supplied
 trace-class witnesses. -/
@@ -195,12 +195,8 @@ theorem trace_congr {T R : H →L[ℂ] H}
 theorem trace_adjoint {T : H →L[ℂ] H} (hT : IsTraceClass T) :
     hT.adjoint.trace = star hT.trace := by
   obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  rw [← (hT.adjoint.hasSum_trace d).tsum_eq, ← (hT.hasSum_trace d).tsum_eq]
-  change (∑' i, inner ℂ (d i) (star T (d i))) =
-    starRingEnd ℂ (∑' i, inner ℂ (d i) (T (d i)))
-  rw [Complex.conj_tsum]
-  apply tsum_congr
-  intro i
+  refine (hT.adjoint.hasSum_trace d).unique
+    ((Complex.hasSum_conj'.mpr (hT.hasSum_trace d)).congr_fun fun i => ?_)
   rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
   exact (inner_conj_symm _ _).symm
 
@@ -240,18 +236,16 @@ end IsTraceClass
 /-- A rank-one operator is trace class, with no equality or normalization of its
 defining vectors. Factor it through the one-dimensional span of its left vector. -/
 theorem isTraceClass_rankOne (x y : H) : IsTraceClass (InnerProductSpace.rankOne ℂ x y) := by
-  let z := (inner ℂ x x)⁻¹ • x
+  obtain ⟨z, hz⟩ : ∃ z : H, inner ℂ x z • x = x := by
+    by_cases hx : x = 0
+    · exact ⟨0, by simp [hx]⟩
+    have hxx := (inner_self_ne_zero (𝕜 := ℂ)).mpr hx
+    exact ⟨(inner ℂ x x)⁻¹ • x, by rw [inner_smul_right, inv_mul_cancel₀ hxx, one_smul]⟩
   refine isTraceClass_iff_exists_hilbertSchmidt_factorization.mpr
     ⟨InnerProductSpace.rankOne ℂ x x, InnerProductSpace.rankOne ℂ z y,
       isHilbertSchmidt_rankOne x x, isHilbertSchmidt_rankOne z y, ?_⟩
   rw [star_eq_adjoint, InnerProductSpace.adjoint_rankOne, mul_def,
-    InnerProductSpace.rankOne_comp_rankOne]
-  by_cases hx : x = 0
-  · subst x
-    ext w
-    simp
-  · rw [show inner ℂ x z = 1 by
-      simp only [z, inner_smul_right, inv_mul_cancel₀ ((inner_self_ne_zero (𝕜 := ℂ)).mpr hx)], one_smul]
+    InnerProductSpace.comp_rankOne, InnerProductSpace.rankOne_apply, hz]
 
 /-! ## Positive trace-class operators -/
 

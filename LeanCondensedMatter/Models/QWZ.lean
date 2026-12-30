@@ -440,17 +440,9 @@ private theorem fundamentalDomain_angleCell (a b : ℝ) :
   simp only [Set.mem_prod, add_comm _ x, add_comm _ y]
   exact ⟨(i, j), ⟨hi, hj⟩, fun n hn => Prod.ext (hi' n.1 hn.1) (hj' n.2 hn.2)⟩
 
-/-- The curvature is integrable on the half-open angle cell; the cover need
-not admit a global periodic eigenvector. -/
-theorem integrableOn_berryCurvature (band : TwoBand) :
-    IntegrableOn (fun k => (bandProjector hgap band).berryCurvature k (1, 0) (0, 1))
-      (Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π)) := by
-  have h := (bandProjector hgap band).continuous_berryCurvature (1, 0) (0, 1)
-  exact (h.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
-    (Set.prod_mono Set.Ico_subset_Icc_self Set.Ico_subset_Icc_self)
-
 private def interbandCurrentTrace (k u v : ℝ × ℝ) : ℂ :=
   let H := (blochHamiltonian m).hamiltonian
+  have _hd : DifferentiableAt ℝ H k := (blochHamiltonian m).smooth.differentiable (by simp) k
   let X := fderiv ℝ H k u
   let Y := fderiv ℝ H k v
   let P := (bandProjector hgap .lower).projector k
@@ -474,6 +466,7 @@ not a definition in terms of projector curvature. -/
 def interbandHallWeight (k u v : ℝ × ℝ) : ℂ :=
   have _hE := (energy_pos hgap k).ne'
   let H := (blochHamiltonian m).hamiltonian
+  have _hd : DifferentiableAt ℝ H k := (blochHamiltonian m).smooth.differentiable (by simp) k
   let X := fderiv ℝ H k u
   let Y := fderiv ℝ H k v
   let P := (bandProjector hgap .lower).projector k
@@ -586,8 +579,11 @@ theorem chernIntegral_neg_mass (hneg : (blochHamiltonian (-m)).IsFermiGapped 0) 
     (fun k => P.berryCurvature k (1, 0) (0, 1)) F
   simp only [hc] at hi
   calc
-    _ = Q.chernIntegral ((fun k => c + k) ⁻¹' F) := by simp only [PeriodicBlochProjector.chernIntegral, hi]
+    _ = Q.chernIntegral ((fun k => c + k) ⁻¹' F)
+        (Q.integrableOn_berryCurvature_of_isAddFundamentalDomain hF hpre
+          Q.integrableOn_berryCurvature_Ico) := by simp only [PeriodicBlochProjector.chernIntegral, hi]
     _ = Q.chernIntegral F := Q.chernIntegral_eq_of_isAddFundamentalDomain hpre hF
+      Q.integrableOn_berryCurvature_Ico
     _ = _ := by
       change (bandProjector hgap TwoBand.lower.oppositeBand).chernIntegral F = _
       simp only [PeriodicBlochProjector.chernIntegral, bandProjector_oppositeBand_eq_complement,
@@ -1468,6 +1464,8 @@ theorem bhz_chernIntegrals :
   have h : C' = -C := (gappedBlochSystem hgap).occupiedProjector.chernIntegral_timeReversed
     (EuclideanSpace.coordinateConjugation (Fin 2)) (by
       simpa only [F, zero_add] using fundamentalDomain_angleCell 0 0)
+    (by apply PeriodicBlochProjector.integrableOn_berryCurvature_Ico)
+    (by apply PeriodicBlochProjector.integrableOn_berryCurvature_Ico)
   rw [h]
   constructor <;> ring
 

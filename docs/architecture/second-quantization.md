@@ -523,14 +523,16 @@ The disconnected part has already been removed; the occupation weights are not
 a normalized one-particle Gibbs state to which a second mean subtraction applies.
 `SecondQuantization.Common.Thermal.Occupation` owns `thermalOccupation` and the
 statistics-indexed `freeThermalPairValue`, with weights `f = 1/(exp(βξ)-ζ)` and
-`1+ζf`. For finite fermionic modes, `grandCanonicalFiniteGibbsExpectation_pair`
+`1+ζf`. The scalar occupation excludes `βξ = 0` for bosons. The pair kernel needs
+a nonzero scaled energy shift for the rotated bosonic field. Fermions satisfy the
+denominator condition at every real energy. For finite fermionic modes, `grandCanonicalFiniteGibbsExpectation_pair`
 identifies the two bare orderings with `f` and `1-f` on the diagonal.
 `grandCanonicalContraction_eq_freeThermalPairValue` then attaches
 the two physical-H field phases without changing the thermal occupation.
 The bosonic Bloch–de Dominicis recursion uses the `.boson` specialization under its
-existing positive-exponent and summability hypotheses. Differentiation away from the
-zero denominator is also shared; the normalized Fermi derivative peak limit remains
-fermionic. The Fourier calculation reuses the periodic exponential
+existing positive-exponent and summability hypotheses. The common derivative theorem
+holds for every extension agreeing with the occupation at regular energies. It leaves
+the value at a bosonic pole unspecified. The normalized derivative peak limit is fermionic. The Fourier calculation reuses the periodic exponential
 integral in `LinearResponse.Lehmann.Matsubara`; it ignores equal-time endpoints only by
 interval-integral congruence. The one-particle occupations are not normalized Gibbs
 probabilities. This establishes the frequency response after evaluating the free bubble,

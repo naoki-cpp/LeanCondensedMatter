@@ -119,6 +119,21 @@ private theorem diffNe {K : Type*} [Field K] {x y : K} (h : x ≠ y) : x - y ≠
 private theorem reversedDiffNe {K : Type*} [Field K] {x y : K} (h : y ≠ x) : x - y ≠ 0 :=
   sub_ne_zero.mpr h.symm
 
+open QuantumTheory.Transport in
+private theorem parameterNe (s : SpectralSide) (x : ℝ) {γ : ℝ} (h : γ ≠ 0) :
+    spectralParameter s x γ ≠ 0 := by
+  intro he
+  exact s.regulator_ne_zero h (by simpa using congrArg Complex.im he)
+
+open QuantumTheory.Transport in
+private theorem shiftedParameterNe (s : SpectralSide) (x y : ℝ) {γ : ℝ} (h : γ ≠ 0) :
+    spectralParameter s x γ - (y : ℂ) ≠ 0 :=
+  spectralParameterOfRegulator_sub_real_ne_zero x _ y (s.regulator_ne_zero h)
+
+private theorem scatteringRateNe {ħ γ : ℝ} (hħ : ħ ≠ 0) (hγ : γ ≠ 0) :
+    QuantumTheory.scatteringRateOfDamping ħ γ hħ ≠ 0 :=
+  div_ne_zero (mul_ne_zero two_ne_zero hγ) hħ
+
 private theorem planckNe {x : ℝ} (hx : x ≠ 0) :
     QuantumTheory.planckConstantFromReduced x ≠ 0 :=
   mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) hx
@@ -320,6 +335,26 @@ private theorem fourAddSqNe (x : ℝ) : 4 + (x : ℂ) ^ 2 ≠ 0 := by
 private theorem sqAddNonneg {x y : ℝ} (hx : 0 < x) (hy : 0 ≤ y) :
     x ^ 2 + y ≠ 0 := (add_pos_of_pos_of_nonneg (sq_pos_of_pos hx) hy).ne'
 
+private theorem rateAddNe {x y : ℝ} (h : x ≠ 0) :
+    (x : ℂ) + Complex.I * (y : ℂ) ≠ 0 := by
+  intro he
+  exact h (by simpa using congrArg Complex.re he)
+
+private theorem rateSubNe {x y : ℝ} (h : x ≠ 0) :
+    (x : ℂ) - Complex.I * (y : ℂ) ≠ 0 := by
+  intro he
+  exact h (by simpa using congrArg Complex.re he)
+
+private theorem widthAddNe {x y : ℝ} (h : y ≠ 0) :
+    (x : ℂ) + (y : ℂ) * Complex.I ≠ 0 := by
+  intro he
+  exact h (by simpa using congrArg Complex.im he)
+
+private theorem widthSubNe {x y : ℝ} (h : y ≠ 0) :
+    (x : ℂ) - (y : ℂ) * Complex.I ≠ 0 := by
+  intro he
+  exact h (by simpa using congrArg Complex.im he)
+
 private theorem realAddINe (d : ℝ) : (d : ℂ) + Complex.I ≠ 0 := by
   intro h
   simpa using congrArg Complex.im h
@@ -466,10 +501,10 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
     rs := rs ++ #[``metallicSqSum, ``sqSumGap, ``weightedSqSumGap, ``sqSumRight, ``sqSumLeft, ``weightedSqSumLeft, ``sqAddNonneg]
   if x.isAppOf `HAdd.hAdd && target.getAppArgs[0]!.isConstOf `Complex then
     rs := rs ++ #[``fourAddSqNe, ``complexWeightedSqSumRightFactor, ``complexWeightedSqSumLeft, ``complexSqSumLeft, ``complexSqSumRight, ``complexProductWidthNe,
-      ``realAddImagNe, ``regulatedNe, ``imagShiftNe, ``realAddComplexNe,
+      ``rateAddNe, ``widthAddNe, ``realAddImagNe, ``regulatedNe, ``imagShiftNe, ``realAddComplexNe,
       ``negRealAddComplexNe, ``diffAddComplexNe, ``realAddINe]
   if x.isAppOf `HSub.hSub && target.getAppArgs[0]!.isConstOf `Complex then
-    rs := rs ++ #[``complexSubRealNe, ``realCastSubNe]
+    rs := rs ++ #[``rateSubNe, ``widthSubNe, ``complexSubRealNe, ``realCastSubNe]
   if x.isAppOf `Complex.im then
     rs := rs ++ #[``imagRealMulNe, ``imagProductNe, ``productImagNe, ``imagOffsetNe]
   if x.isAppOf `HAdd.hAdd && numeral? x.appArg! == some 1 then rs := rs.push ``castNatSuccNe
@@ -479,6 +514,9 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
     rs := rs ++ #[``nfEmptyNe, `Mathlib.Tactic.FieldSimp.NF.cons_ne_zero]
   if x.isAppOf `Complex.exp then rs := rs.push `Complex.exp_ne_zero
   if x.isAppOf `Real.exp then rs := rs.push `Real.exp_ne_zero
+  if x.isAppOf `QuantumTheory.Transport.spectralParameter then rs := rs.push ``parameterNe
+  if x.isAppOf `HSub.hSub && x.appFn!.appArg!.isAppOf `QuantumTheory.Transport.spectralParameter then
+    rs := rs.push ``shiftedParameterNe
   if x.isAppOf `QuantumTheory.TwoBand.bandSign then rs := rs.push ``QuantumTheory.TwoBand.bandSign_ne_zero
   if x.isAppOf `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator then
     rs := rs.push ``QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero
@@ -488,6 +526,7 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
     rs := rs.push ``QuantumTheory.Models.MassiveDirac.interbandEnergyGap_ne_zero
   if x.isAppOf `QuantumTheory.Models.RashbaExchange.interbandEnergyGap then
     rs := rs.push ``QuantumTheory.Models.RashbaExchange.interbandEnergyGap_ne_zero
+  if x.isAppOf `QuantumTheory.scatteringRateOfDamping then rs := rs.push ``scatteringRateNe
   if x.isAppOf `QuantumTheory.planckConstantFromReduced then rs := rs.push ``planckNe
   if x.isAppOf `OfNat.ofNat then rs := rs ++ #[`OfNat.ofNat_ne_zero, `one_ne_zero]
   if x.isAppOf `OfNat.ofNat || x.isFVar then rs := rs.push `NeZero.ne
@@ -589,16 +628,36 @@ private def fromWitnesses (goal : MVarId) (proofs : Array Expr) : MetaM Unit := 
   failure
 
 open Mathlib.Meta.FunProp in
-private def byContinuity (goal : MVarId) : MetaM Unit := do
+private def byContinuity (goal : MVarId) (disch : Expr → MetaM (Option Expr)) : MetaM Unit := do
   let env ← getEnv
   let state : Mathlib.Meta.FunProp.State := {
     morTheorems := morTheoremsExt.getState env
     transitionTheorems := transitionTheoremsExt.getState env }
-  let ctx : Mathlib.Meta.FunProp.Context := { config := { maxSteps := 120 } }
+  let ctx : Mathlib.Meta.FunProp.Context := { config := { maxSteps := 40, maxTransitionDepth := 0 }, disch }
   let (some r, _) ← funProp (← goal.getType) ctx |>.run state | failure
   goal.assign r.proof
 
-private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) (proofs : Array Expr := #[]) : MetaM (Option Expr) := do
+-- Index analytic lemmas by the expression they certify. Each application must
+-- still match the actual function, measure, endpoints and local premises.
+private def analyticFacts (env : Environment) (modules : Array Bool) : MetaM (DiscrTree Name) := do
+  let mut facts : DiscrTree Name := {}
+  for (n, info) in env.constants.toList do
+    let .thmInfo th := info | continue
+    let r := th.type.getForallBody
+    unless analyticResult r || r.isAppOf `Continuous || r.isAppOf `ContinuousOn ||
+        r.isAppOf `MeasureTheory.IntegrableOn do continue
+    let some idx := env.const2ModIdx.get? n | continue
+    unless modules[idx.toNat]?.getD false do continue
+    facts ← withoutModifyingState do
+      let (_, _, conclusion) ← forallMetaTelescope th.type
+      if conclusion.isAppOf `MeasureTheory.IntegrableOn then
+        let some t ← unfoldDefinition? conclusion | return facts
+        DiscrTree.insert facts t n
+      else DiscrTree.insert facts conclusion n
+  return facts
+
+private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) (proofs : Array Expr := #[])
+    (facts : DiscrTree Name := {}) : MetaM (Option Expr) := do
   if fuel == 0 then return none
   -- Closed natural numeral inequalities do not depend on a diagram's local instances.
   -- Decide them before scanning the context and check the resulting proof in the kernel.
@@ -664,12 +723,12 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       #[``compactMultiplicity, ``traceMultiplicity, ``densityMultiplicity]
     else if target.isAppOf `IsUnit then #[``matrixUnit, ``matrixFieldUnit]
     else if target.isAppOf `Summable then
-      #[`HasSum.summable, `Summable.of_finite, `ENNReal.summable, `Summable.of_norm,
+      #[`summable_zero, `HasSum.summable, `Summable.of_finite, `ENNReal.summable, `Summable.of_norm,
         `Summable.div_const, `Summable.mul_right, `Summable.mul_left,
         `summable_of_hasFiniteSupport, `QuantumTheory.eigenbasisBoltzmannWeight_summable]
     else if target.isAppOf `Multipliable then #[`HasProd.multipliable, `Multipliable.of_finite]
     else if target.isAppOf `IntervalIntegrable then
-      #[`IntervalIntegrable.const_mul, `IntervalIntegrable.mul_const, `IntervalIntegrable.add,
+      #[`intervalIntegrable_const, `IntervalIntegrable.const_mul, `IntervalIntegrable.mul_const, `IntervalIntegrable.add,
         `IntervalIntegrable.sub, `IntervalIntegrable.smul, `IntervalIntegrable.symm,
         `Continuous.intervalIntegrable, `ContinuousOn.intervalIntegrable]
     else if target.isAppOf `MeasureTheory.Integrable then
@@ -696,7 +755,10 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   let ctx ← getLCtx
   let localRhs := target.isAppOfArity `LT.lt 4 && target.appArg!.isFVar &&
     ((ctx.find? target.appArg!.fvarId!).any fun d => d.isLet)
-  let relevant := lemmas.filter fun n =>
+  let indexed ← if analyticResult target || target.isAppOf `Continuous ||
+      target.isAppOf `ContinuousOn || target.isAppOf `MeasureTheory.IntegrableOn then
+      facts.getMatch target else pure #[]
+  let referenced := lemmas.filter fun n =>
     match env.find? n with
     | some t => Id.run do
       let r := t.type.getForallBody
@@ -709,14 +771,16 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         if lhs.isSome && lhs != target.appFn!.appArg!.getAppFn.constName? then return false
       return true
     | none => false
+  let relevant := indexed ++ referenced
   let localRules := if analyticResult target || target.isAppOf `Even || target.isAppOf `LE.le || target.isAppOf `Ne || target.isAppOf `LT.lt then #[`family] else #[]
   let numeral := if target.isAppOfArity `Ne 3 && (numeral? target.appFn!.appArg!).isSome then
       #[`normNum] else #[]
-  let subtype := if target.isAppOf `Summable && target.getAppArgs[1]!.isAppOf `Subtype then
-      #[`restrictSeries] else #[]
+  let index ← if target.isAppOf `Summable then whnf target.getAppArgs[1]! else pure (.sort .zero)
+  let subtype := if index.isAppOf `Subtype then #[`restrictSeries] else #[]
   let extracted := if analyticResult target && !proofs.isEmpty then #[`witness] else #[]
-  let order := #[`assumption] ++ subtype ++ extracted ++ numeral ++ basic ++ localRules ++ #[`instanceProof] ++
-    rules ++ relevant ++ extra
+  let smooth := if target.isAppOf `DifferentiableAt && fuel ≥ 6 then #[`funProp] else #[]
+  let order := #[`assumption] ++ subtype ++ extracted ++ indexed ++ numeral ++ basic ++ localRules ++ #[`instanceProof] ++
+    rules ++ referenced ++ extra ++ smooth
   for rule in order do
     let ok : Option Expr ← withoutModifyingState do
       try
@@ -728,16 +792,22 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
             goal.mvarId!.assumption
           else withReducibleAndInstances <| goal.mvarId!.assumption
         else if rule == `restrictSeries then
-          let pred := target.getAppArgs[1]!.appArg!
+          let pred := index.appArg!
           for d in ← getLCtx do
-            unless d.type.isAppOf `Summable || d.type.isAppOf `ContinuousLinearMap.IsHilbertSchmidtWrt do
-              continue
+            let t := d.type.consumeMData
+            unless t.isAppOf `Summable || t.isAppOf `HasSum ||
+                t.isAppOf `ContinuousLinearMap.IsHilbertSchmidtWrt do continue
             try
-              let pf ← mkAppM `Summable.subtype #[d.toExpr, pred]
+              let h ← if t.isAppOf `HasSum then mkAppM `HasSum.summable #[d.toExpr] else pure d.toExpr
+              let pf ← mkAppM `Summable.subtype #[h, pred]
               if ← isDefEq (← inferType pf) target then
                 goal.mvarId!.assign pf
                 break
             catch _ => pure ()
+        else if rule == `funProp then
+          byContinuity goal.mvarId! fun t => do
+            if t.hasMVar then return none
+            evidence t lemmas (fuel - 2) #[] facts
         else if rule == `witness then
           fromWitnesses goal.mvarId! proofs
         else if rule == `family then
@@ -775,23 +845,37 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
           if target.hasFVar || target.hasMVar then return none
           goal.mvarId!.assign (← mkDecideProof target)
         else
-          let pending ← if localRhs && relevant.contains rule then goal.mvarId!.applyConst rule
+          let pending ← if (localRhs && relevant.contains rule) ||
+              (target.isAppOf `MeasureTheory.Integrable && indexed.contains rule) then
+              goal.mvarId!.applyConst rule
             else withReducibleAndInstances <| goal.mvarId!.applyConst rule
           for subgoal in pending do
             if ← subgoal.isAssigned then continue
             if (rules.contains rule && !(← instantiateMVars (← subgoal.getType)).hasMVar) || (target.isAppOf `IsUnit && basic.contains rule) ||
                 (relevant.contains rule && fuel > 5 && !(← instantiateMVars (← subgoal.getType)).hasMVar) then
-              let some sub ← evidence (← instantiateMVars (← subgoal.getType)) lemmas (fuel - 1)
+              let some sub ← evidence (← instantiateMVars (← subgoal.getType)) lemmas (fuel - 1) proofs facts
                 | return none
               subgoal.assign sub
             else if relevant.contains rule && (localRhs || (← subgoal.getType).isAppOf `Membership.mem) then
               subgoal.assumption
             else if target.isAppOf `IntervalIntegrable && rule == `Continuous.intervalIntegrable then
               try withReducibleAndInstances <| subgoal.assumption
-              catch _ => byContinuity subgoal
-            else if analyticResult target && analyticResult (← subgoal.getType) && !proofs.isEmpty then
-              try withReducibleAndInstances <| subgoal.assumption
-              catch _ => fromWitnesses subgoal proofs
+              catch _ =>
+                let cond ← instantiateMVars (← subgoal.getType)
+                if let some pf ← evidence cond lemmas (fuel - 1) proofs facts then
+                  subgoal.assign pf
+                else
+                  byContinuity subgoal fun t => do
+                    if t.hasMVar || fuel ≤ 2 then return none
+                    evidence t lemmas (fuel - 2) #[] facts
+            else if analyticResult target && analyticResult (← subgoal.getType) then
+              let t ← instantiateMVars (← subgoal.getType)
+              if fuel ≥ 7 && !t.hasMVar && rule != `IntervalIntegrable.symm && t != target then
+                let some pf ← evidence t lemmas (fuel - 1) proofs facts | return none
+                subgoal.assign pf
+              else
+                try withReducibleAndInstances <| subgoal.assumption
+                catch _ => fromWitnesses subgoal proofs
             else withReducibleAndInstances <| subgoal.assumption
         let proof ← instantiateMVars goal
         if proof.hasMVar || proof.hasSorry then return none
@@ -859,6 +943,12 @@ private theorem natTail : Filter.Eventually (fun n : ℕ => n ≠ 0) Filter.atTo
 
 private theorem realTail : Filter.Eventually (fun x : ℝ => x ≠ 0) Filter.atTop :=
   (Filter.eventually_gt_atTop (0 : ℝ)).mono fun _ h => h.ne'
+
+private theorem positiveAtTop : Filter.Eventually (fun x : ℝ => 0 < x) Filter.atTop :=
+  Filter.eventually_gt_atTop _
+
+private theorem nonnegativeAtTop : Filter.Eventually (fun x : ℝ => 0 ≤ x) Filter.atTop :=
+  Filter.eventually_ge_atTop _
 
 private theorem negTail : Filter.Eventually (fun x : ℝ => x ≠ 0) Filter.atBot :=
   (Filter.eventually_lt_atBot (0 : ℝ)).mono fun _ h => h.ne
@@ -944,7 +1034,8 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
   let .lam n ty body bi := f | return fn
   if (body.find? needsBound).isNone then return fn
   let mut body := body
-  for thm in #[``natTail, ``realTail, ``negTail, ``posTail, ``positiveTail, ``realPunctured, ``complexPunctured,
+  for thm in #[``natTail, ``realTail, ``positiveAtTop, ``nonnegativeAtTop,
+      ``negTail, ``posTail, ``positiveTail, ``realPunctured, ``complexPunctured,
       ``firstTail, ``secondTail] do
     let t ← inferType (mkConst thm)
     if ← withReducibleAndInstances <| isDefEq src t.appArg! then
@@ -1251,7 +1342,7 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
 
 -- Open binders one at a time. A later hypothesis, a sibling branch or a
 -- bound on different operands cannot certify an earlier occurrence.
-private partial def visit (proofs : Array Expr) (seen : IO.Ref (Std.HashSet (Option FVarId × Bool × Expr)))
+private partial def visit (facts : DiscrTree Name) (proofs : Array Expr) (seen : IO.Ref (Std.HashSet (Option FVarId × Bool × Expr)))
     (lemmas : Array Name) (e : Expr) : MetaM (Option String) := do
   if (e.find? needsBound).isNone then return none
   let ctx ← getLCtx
@@ -1261,22 +1352,22 @@ private partial def visit (proofs : Array Expr) (seen : IO.Ref (Std.HashSet (Opt
   seen.modify (·.insert key)
   match e with
   | .forallE n ty body bi | .lam n ty body bi =>
-    if let some msg ← visit proofs seen lemmas ty then return some msg
+    if let some msg ← visit facts proofs seen lemmas ty then return some msg
     withLocalDecl n bi ty fun x => do
       let body := body.instantiate1 x
       if ty.isAppOfArity `ite 5 then
         let pf? ← try pure (some (← mkAppM ``halfPlaneNe #[x])) catch _ => pure none
         if let some pf := pf? then
-          return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit proofs seen lemmas body
+          return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit facts proofs seen lemmas body
       if ty.isAppOfArity `Subtype 2 then
         let pf ← mkAppM ``Subtype.property #[x]
         let prop := (← inferType pf).headBeta
         if boundResult prop then
-          return ← withLetDecl `hSubtype prop pf fun _ => visit proofs seen lemmas body
+          return ← withLetDecl `hSubtype prop pf fun _ => visit facts proofs seen lemmas body
       if ty.isAppOfArity `LT.lt 4 && ty.getAppArgs[0]!.isConstOf `Real &&
           ty.appFn!.appArg!.isAppOf `abs then
         let pf ← mkAppM ``absLtNe #[x]
-        return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit proofs seen lemmas body
+        return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit facts proofs seen lemmas body
       -- In the other branch of x ≤ y, a nonnegative threshold gives x > 0.
       if ty.isAppOfArity `Not 1 && ty.appArg!.isAppOfArity `LE.le 4 &&
           ty.appArg!.getAppArgs[0]!.isConstOf `Real then
@@ -1285,10 +1376,10 @@ private partial def visit (proofs : Array Expr) (seen : IO.Ref (Std.HashSet (Opt
         let goal ← mkAppM ``LE.le #[zero, y]
         if let some hy ← evidence goal lemmas 8 then
           let pf ← mkAppM ``exceedsNonneg #[x, hy]
-          return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit proofs seen lemmas body
+          return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit facts proofs seen lemmas body
       if ty.isAppOf `Membership.mem && ty.getAppArgs.any (·.isAppOf `Finpartition.parts) then
         let pf ← mkAppM ``memberCardBound #[x]
-        return ← withLetDecl `hCard (← inferType pf) pf fun _ => visit proofs seen lemmas body
+        return ← withLetDecl `hCard (← inferType pf) pf fun _ => visit facts proofs seen lemmas body
       -- A pointwise congruence proof receives membership in its actual range.
       if ty.isAppOf `Membership.mem && ty.getAppArgs.any (·.isAppOfArity `Finset.range 1) then
         let pf? : Option Expr ← try
@@ -1296,23 +1387,23 @@ private partial def visit (proofs : Array Expr) (seen : IO.Ref (Std.HashSet (Opt
           pure (some pf)
         catch _ => pure none
         if let some pf := pf? then
-          return ← withLetDecl `hRange (← inferType pf) pf fun _ => visit proofs seen lemmas body
-      visit proofs seen lemmas body
+          return ← withLetDecl `hRange (← inferType pf) pf fun _ => visit facts proofs seen lemmas body
+      visit facts proofs seen lemmas body
   | .letE n ty val body _ =>
-    if let some msg ← visit proofs seen lemmas ty then return some msg
-    if let some msg ← visit proofs seen lemmas val then return some msg
-    withLetDecl n ty val fun x => visit proofs seen lemmas (body.instantiate1 x)
-  | .mdata _ body | .proj _ _ body => visit proofs seen lemmas body
+    if let some msg ← visit facts proofs seen lemmas ty then return some msg
+    if let some msg ← visit facts proofs seen lemmas val then return some msg
+    withLetDecl n ty val fun x => visit facts proofs seen lemmas (body.instantiate1 x)
+  | .mdata _ body | .proj _ _ body => visit facts proofs seen lemmas body
   | .app f x =>
     -- A redex checks the argument and the body with that actual argument,
     -- so an applied function is not mistaken for a universally quantified one.
     if e.getAppFn.consumeMData.isLambda then
       for arg in e.getAppArgs do
-        if let some msg ← visit proofs seen lemmas arg then return some msg
-      return ← visit proofs seen lemmas (mkAppN e.getAppFn.consumeMData e.getAppArgs).headBeta
+        if let some msg ← visit facts proofs seen lemmas arg then return some msg
+      return ← visit facts proofs seen lemmas (mkAppN e.getAppFn.consumeMData e.getAppArgs).headBeta
     if let some args ← scopedArgs? e then
       for i in [:args.size] do
-        if let some msg ← visit proofs seen lemmas args[i]! then
+        if let some msg ← visit facts proofs seen lemmas args[i]! then
           return some s!"{msg} in {e.getAppFn.constName?.getD .anonymous} argument {i}"
       return none
     if needsBound e then
@@ -1345,23 +1436,23 @@ private partial def visit (proofs : Array Expr) (seen : IO.Ref (Std.HashSet (Opt
         let result ← tryCatchRuntimeEx
           (withCurrHeartbeats <| withTheReader Core.Context
             (fun ctx => { ctx with maxHeartbeats := 3500000 }) do
-              return some (← evidence goal lemmas 8 proofs))
+              return some (← evidence goal lemmas 8 proofs facts))
           (fun _ => pure none)
         let some result := result | return some s!"incomplete search for {← ppExpr goal}"
         if result.isNone then
           return some s!"missing proof of {← ppExpr goal}"
         seen.modify (·.insert certified)
-    if let some msg ← visit proofs seen lemmas f then return some msg
-    if let some msg ← visit proofs seen lemmas x then
+    if let some msg ← visit facts proofs seen lemmas f then return some msg
+    if let some msg ← visit facts proofs seen lemmas x then
       if let some op := f.getAppFn.constName? then
         if msg.length < 450 then return some s!"{msg} via {op}"
       return some msg
     return none
   | _ => return none
 
-private def missingBound (lemmas : Array Name) (e : Expr) (proofs : Array Expr := #[]) :
-    MetaM (Option String) := do
-  visit proofs (← IO.mkRef ∅) lemmas e
+private def missingBound (lemmas : Array Name) (e : Expr) (proofs : Array Expr := #[])
+    (facts : DiscrTree Name := {}) : MetaM (Option String) := do
+  visit facts proofs (← IO.mkRef ∅) lemmas e
 
 section Tests
 
@@ -1529,6 +1620,14 @@ private noncomputable def goodInterval (a b : ℝ) (f : ℝ → ℝ)
 open MeasureTheory in
 private noncomputable def wrongInterval (a b c : ℝ) (f : ℝ → ℝ)
     (_h : IntervalIntegrable f volume a b) := ∫ x in a..c, f x
+open MeasureTheory in
+private noncomputable def incompleteCodomain {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (f : ℝ → E) (_h : Integrable f) := ∫ x, f x
+open MeasureTheory in
+private theorem guardedIdentity (f : ℝ → ℝ) (_h : Integrable f) : (∫ x, f x) = ∫ x, f x := rfl
+open MeasureTheory in
+private theorem unguardedIdentity (f : ℝ → ℝ) : (∫ x, f x) = ∫ x, f x := rfl
+
 private noncomputable def goodDeriv (f : ℝ → ℝ) (x : ℝ) (_h : DifferentiableAt ℝ f x) := deriv f x
 private noncomputable def wrongPoint (f : ℝ → ℝ) (x y : ℝ) (_h : DifferentiableAt ℝ f x) := deriv f y
 private noncomputable def goodFDeriv (f : ℝ → ℝ) (x : ℝ) (_h : DifferentiableAt ℝ f x) := fderiv ℝ f x
@@ -1574,15 +1673,26 @@ run_cmd do
     unless missing.isNone == expected do
       throwError "domain proof regression for {name}: {missing}"
   for (name, expected) in #[
+      (``positiveCoordinate, true), (``wrongCoordinate, false), (``mappedLimit, true), (``mappedZero, false),
+      (``instRatio, true), (``gapComplex, true), (``gapComplexBad, false),
+      (``filtered, true), (``filteredBad, false), (``atWidth, true), (``wrongWidth, false),
+      (``onProduct, true), (``wrongProduct, false),
       (``guardedInv, true), (``wrongInv, false), (``invBranch, true),
       (``realRoot, true), (``negativeRoot, false), (``positiveLog, true), (``nonzeroLog, false),
       (``goodSum, true), (``wrongSum, false), (``goodProd, true), (``badProd, false),
-      (``goodIntegral, true), (``wrongMeasure, false), (``goodInterval, true), (``wrongInterval, false),
+      (``goodIntegral, true), (``wrongMeasure, false), (``incompleteCodomain, false), (``goodInterval, true), (``wrongInterval, false),
       (``goodDeriv, true), (``wrongPoint, false), (``goodFDeriv, true), (``badFDeriv, false)] do
     let .defnInfo d ← getConstInfo name | throwError "missing fixture {name}"
     let missing ← liftTermElabM <| missingBound #[] d.value
     unless missing.isNone == expected do
       throwError "domain proof regression for {name}: {missing}"
+  for (name, expected) in #[(``guardedIdentity, true), (``unguardedIdentity, false)] do
+    let .thmInfo t ← getConstInfo name | throwError "missing identity fixture {name}"
+    let proofs := witnesses (← getEnv) t.value
+    for term in #[t.type, t.value] do
+      let missing ← liftTermElabM <| missingBound #[] term proofs
+      unless missing.isNone == expected do
+        throwError "domain identity regression for {name}: {missing}"
   for (name, expected) in #[(``rewriteSafe, true), (``rewriteMissing, false),
       (``branchRewrite, true), (``wrongBranchRewrite, false),
       (``tailRewrite, true), (``commuteBound, true), (``commuteTooFar, false),
@@ -1621,6 +1731,16 @@ run_cmd do
   let env ← getEnv
   let names := env.header.moduleNames
   let modules := env.allImportedModuleNames.map fun n => n.getRoot == `LeanCondensedMatter
+  -- An unimported source file would otherwise evade both the build and this scan.
+  if (← IO.getEnv "CI").isSome then
+    let sources ← IO.Process.run { cmd := "git", args := #["ls-files", "--",
+      "LeanCondensedMatter.lean", "LeanCondensedMatter/*.lean"] }
+    let imported := Std.HashSet.ofList names.toList
+    for path in sources.splitOn "\n" do
+      unless path.endsWith ".lean" do continue
+      let mod := ((path.dropEnd 5).toString.replace "/" ".").toName
+      unless imported.contains mod do logError m!"unscanned project module: {path}"
+  let facts ← liftTermElabM <| withCurrHeartbeats <| analyticFacts env modules
   let base ← if (← IO.getEnv "CI").isSome then pure none else IO.getEnv "DOMAIN_BASE"
   let mut patches : Std.HashMap String String := {}
   let mut count : Nat := 0
@@ -1659,7 +1779,7 @@ run_cmd do
       | _ => #[]
     for (part, term) in terms do
       let failure ← liftTermElabM <| tryCatchRuntimeEx
-        (withCurrHeartbeats <| missingBound lemmas term proofs)
+        (withCurrHeartbeats <| missingBound lemmas term proofs facts)
         (fun ex => do return some s!"audit failed: {← ex.toMessageData.toString}")
       if let some msg := failure then
         findings := findings.push s!"{part}: {msg}"

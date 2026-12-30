@@ -277,7 +277,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Nonempty basis and summable Boltzmann weights; for β > 0 and integrable Gibbs energy, a unique free-energy minimum among energy-integrable distributions"
+          "scope": "Nonempty basis and summable Boltzmann weights; for β > 0 and integrable Gibbs energy, a unique free-energy minimum among distributions with finite absolute mean energy and finite entropy"
         }
       ],
       "details": {

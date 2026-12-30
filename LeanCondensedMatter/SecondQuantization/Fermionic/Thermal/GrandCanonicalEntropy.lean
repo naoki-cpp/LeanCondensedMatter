@@ -38,15 +38,17 @@ private theorem binaryEntropy_fermiDiracOccupation
     simp only [Common.thermalOccupation, Common.Statistics.zetaInt_fermion,
       Int.cast_neg, Int.cast_one, sub_neg_eq_add, neg_mul, Real.exp_neg]
     field_simp [Real.exp_ne_zero]
-  have _hfpos : 0 < Common.thermalOccupation .fermion ε β i :=
-    hf.symm ▸ div_pos (Real.exp_pos _) hpos
-  have _hcomp : 0 < 1 - Common.thermalOccupation .fermion ε β i := by
-    rw [hf, one_sub_div hden, add_sub_cancel_right]
-    exact div_pos one_pos hpos
+  have hratio := div_pos (Real.exp_pos (-β * ε i)) hpos
+  have _hfpos : 0 < Common.thermalOccupation .fermion ε β i := hf.symm ▸ hratio
+  have hcomp : 1 - Common.thermalOccupation .fermion ε β i =
+      (1 + Real.exp (-β * ε i))⁻¹ := by
+    rw [hf, one_sub_div hden, add_sub_cancel_right, one_div]
+  have _hcomp : 0 < 1 - Common.thermalOccupation .fermion ε β i :=
+    hcomp.symm ▸ inv_pos.mpr hpos
   have hlog :
       Real.log (1 - Common.thermalOccupation .fermion ε β i) =
         -Real.log (1 + Real.exp (-β * ε i)) := by
-    rw [hf, one_sub_div hden, add_sub_cancel_right, one_div, Real.log_inv]
+    rw [hcomp, Real.log_inv]
   rw [Real.negMulLog, Real.negMulLog, hlog, hf,
     Real.log_div (Real.exp_ne_zero _) hden, Real.log_exp]
   ring

@@ -123,12 +123,14 @@ def radialInterbandBastinPairUniformBound
     (e v m radius : ℝ) : ℝ :=
   2 * (radialInterbandSpectatorUniformBound e v m radius * Real.pi)
 
-/-- Radial domination needs only a bounded occupation on the integration window.
+/-- Radial domination uses a bounded, integrable occupation on the integration window.
 This includes the strict zero-temperature Fermi step, even at the target. Unlike the
 continuous-weight pole limit, this estimate alone does not identify its edge value. -/
 theorem norm_targetCenteredInterbandBastinPairIntegral_radial_le
     (band : TwoBand) (e v m p radius broadening : ℝ) (occupation : ℝ → ℝ)
     (hradiusNonneg : 0 ≤ radius) (hradius : radius < 2 * |m|) (hbroadening : 0 < broadening)
+    (hi : IntervalIntegrable (fun offset => (occupation (bandEnergy band v m p 0 + offset) : ℂ))
+      MeasureTheory.volume (-radius) radius)
     (hoccupation : ∀ offset ∈ Set.Ioc (-radius) radius,
       ‖(occupation (bandEnergy band v m p 0 + offset) : ℂ)‖ ≤ 1) :
     ‖targetCenteredInterbandBastinPairIntegral
@@ -141,7 +143,7 @@ theorem norm_targetCenteredInterbandBastinPairIntegral_radial_le
     (bandCurrentBlockTrace 1 0 band (oppositeBand band) e v m p 0)
     (fun offset => (occupation (bandEnergy band v m p 0 + offset) : ℂ))
     hradiusNonneg hbroadening (by unfold radialInterbandSpectatorUniformBound; positivity)
-    hoccupation (fun offset hoffset =>
+    hi hoccupation (fun offset hoffset =>
       norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
         band e v m p offset radius broadening hradius
         (abs_le.mpr ⟨le_of_lt hoffset.1, hoffset.2⟩))

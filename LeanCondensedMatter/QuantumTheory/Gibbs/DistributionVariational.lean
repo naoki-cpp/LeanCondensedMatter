@@ -188,6 +188,8 @@ private theorem sum_boltzmannWeight_le_of_lowerBound (E : ι → ℝ) (β : ℝ)
       entropySummable := summable_of_ne_finset_zero (s := s) fun i hi => by simp [pout i hi] }
     have _he : Summable fun i => p i * E i := Summable.of_norm q.energyIntegrable
     have _hs : Summable fun i => Real.negMulLog (p i) := q.entropySummable
+    have _hge : Summable fun i : s => g.probability i * E i := Summable.of_norm g.energyIntegrable
+    have _hgs := g.entropySummable
     have heq : q.helmholtzFreeEnergy β hβ.ne' = g.helmholtzFreeEnergy β hβ.ne' := by
       unfold GibbsVariationalDistribution.helmholtzFreeEnergy
         GibbsVariationalDistribution.energy GibbsVariationalDistribution.entropy

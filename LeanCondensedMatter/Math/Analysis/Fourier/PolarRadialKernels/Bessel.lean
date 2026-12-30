@@ -186,6 +186,7 @@ theorem polarFourierZerothAngularKernel_eq_tsum_exp_integrals (z : ℝ) :
         (Complex.exp (Complex.I * (((z * Real.cos θ : ℝ) : ℂ))))
       rw [Complex.exp_eq_exp_ℂ]
       exact NormedSpace.expSeries_div_hasSum_exp _
+  have _hs := hseries.summable
   simpa only [angularKernel_mode_zero, term] using hseries.tsum_eq.symm
 
 /-- Integral exponential coefficients are the corresponding real cosine moments,
@@ -255,6 +256,8 @@ private theorem polarFourierZerothAngularKernel_eq_besselJ (z : ℝ) :
     (Complex.I * (z : ℂ)) ^ n / (Nat.factorial n : ℂ) *
       (fullAngleCosineMoment n : ℂ)
   have hf : Summable f := polarFourierZerothMoments_summable z
+  have hs := summable_regularizedHGFun_zero {(1 : ℂ)} (-((z : ℂ) / 2) ^ 2)
+  have _hscaled := hs.mul_left ((2 * Real.pi : ℝ) : ℂ)
   have he : Summable (fun n : ℕ => f (2 * n)) :=
     hf.comp_injective (by intro a b hab; omega)
   have ho : Summable (fun n : ℕ => f (2 * n + 1)) :=
@@ -370,12 +373,34 @@ theorem integral_fourierSum_eq_sum_besselJ (s : Finset ℤ) (c : ℤ →₀ ℂ)
   rw [integral_polarFourierRadialPhase_fourierSum]
   simp only [polarFourierSum, polarFourierAngularKernel_eq_besselJ]
 
+/-- An integrable radial weight remains integrable after multiplication by
+the first-harmonic kernel and the radial Jacobian. -/
+theorem intervalIntegrable_firstHarmonic (hbar pMax radius : ℝ) [NeZero hbar]
+    {f : ℝ → ℂ} (hf : IntervalIntegrable f volume 0 pMax) :
+    IntervalIntegrable (fun p : ℝ => (p : ℂ) *
+      (polarFourierAngularKernel 1 (p * radius / hbar) * f p)) volume 0 pMax := by
+  have hk : Continuous (fun p : ℝ => polarFourierAngularKernel 1 (p * radius / hbar)) :=
+    (continuous_polarFourierAngularKernel 1).comp (by fun_prop)
+  exact (hf.continuousOn_mul hk.continuousOn).continuousOn_mul Complex.continuous_ofReal.continuousOn
+
+/-- The second radial moment of the difference of the zeroth and second
+harmonics exists for each integrable radial weight on the finite interval. -/
+theorem intervalIntegrable_zerothSubSecondHarmonic (hbar pMax radius : ℝ) [NeZero hbar]
+    {f : ℝ → ℂ} (hf : IntervalIntegrable f volume 0 pMax) :
+    IntervalIntegrable (fun p : ℝ => (p : ℂ) ^ 2 *
+      ((polarFourierAngularKernel 0 (p * radius / hbar) -
+        polarFourierAngularKernel 2 (p * radius / hbar)) * f p)) volume 0 pMax := by
+  have hk (n : ℕ) : Continuous (fun p : ℝ => polarFourierAngularKernel n (p * radius / hbar)) :=
+    (continuous_polarFourierAngularKernel n).comp (by fun_prop)
+  exact (hf.continuousOn_mul ((hk 0).fun_sub (hk 2)).continuousOn).continuousOn_mul
+    (Complex.continuous_ofReal.pow 2).continuousOn
+
 /-- The unnormalized first-harmonic recurrence also holds after finite radial
-momentum integration. This reduces any weighted K1 moment to K0/K2 moments
-with one additional radial power, without division by the Fourier argument,
-a regulator limit, or any assumption on the weight. -/
+momentum integration. For an integrable weight this reduces a K1 moment to a
+K0/K2 difference with one additional radial power, without dividing by the radius. -/
 theorem integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second
-    (hbar pMax radius : ℝ) [_hbar_ne : NeZero hbar] (f : ℝ → ℂ) :
+    (hbar pMax radius : ℝ) [_hbar_ne : NeZero hbar] (f : ℝ → ℂ)
+    (hf : IntervalIntegrable f volume 0 pMax) :
     2 * (∫ p in (0 : ℝ)..pMax,
       (p : ℂ) *
         (polarFourierAngularKernel 1 (p * radius / hbar) * f p)) =
@@ -384,6 +409,10 @@ theorem integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_seco
           (p : ℂ) ^ 2 *
             ((polarFourierAngularKernel 0 (p * radius / hbar) -
                 polarFourierAngularKernel 2 (p * radius / hbar)) * f p) := by
+  have hfirst := intervalIntegrable_firstHarmonic hbar pMax radius hf
+  have hdiff := intervalIntegrable_zerothSubSecondHarmonic hbar pMax radius hf
+  have _hleft := hfirst.const_mul (2 : ℂ)
+  have _hright := hdiff.const_mul (Complex.I * (((radius / hbar : ℝ) : ℂ)))
   rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro p _

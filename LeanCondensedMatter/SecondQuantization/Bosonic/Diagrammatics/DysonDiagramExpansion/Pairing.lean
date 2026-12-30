@@ -37,12 +37,15 @@ variable {Mode : Type*} [DecidableEq Mode]
 noncomputable def dysonThermalAmplitude
     {Label : Type*} {width : Label → ℕ}
     (legs : ∀ q, Fin (width q) → Common.LadderLabel Mode)
-    (ε : Mode → ℝ) (β μ : ℝ) (g : Label → ℂ)
+    (ε : Mode → ℝ) (β μ : ℝ)
+    (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
+    (g : Label → ℂ)
     {N : ℕ} {S : Finset (Fin N)}
     (d : VertexDiagram (fun q => Fin (width q)) S) (t : ℝ) : ℂ :=
   Common.vertexDysonAmplitude g (Common.vertexTimeFactor ε legs)
     .boson (fun q l (_ : ℝ) => legs q l)
-    (Common.freeThermalPairValue .boson (fun i => ε i - μ) β) d t
+    (fun C D => Common.freeThermalPairValue .boson (fun i => ε i - μ) β C D
+      (fun _ => scaled_energyShift_ne_zero_of_gibbsSummable hs C)) d t
 
 /-- The convergence-aware Gibbs expectation of a finite-order interaction-vertex Dyson coefficient is a finite
 sum over support-valued vertex sequences and bosonic pairings. The scalar
@@ -65,7 +68,8 @@ theorem grandCanonicalGibbsDysonCoeff_ladderInteractionOn_eq_sum_pairingEvaluati
             p.evaluation (p.weight .boson)
               (fun a b => Common.freeThermalPairValue .boson (fun i => ε i - μ) β
                 (legs (q (ofLex a).1 : Label) (ofLex a).2)
-                (legs (q (ofLex b).1 : Label) (ofLex b).2)) := by
+                (legs (q (ofLex b).1 : Label) (ofLex b).2)
+                (fun _ => scaled_energyShift_ne_zero_of_gibbsSummable hs _)) := by
   classical
   let word (l : List (Common.LadderLabel Mode)) : grandCanonicalGibbsDomain ε β μ :=
     ⟨Common.ladderProduct create annihilate l,
@@ -102,7 +106,7 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_ladderInteraction_eq_sum_dys
           (Common.ladderInteractionOn Finset.univ create annihilate legs g) S.card t
           (dysonCoeff_ladderInteractionOn_mem_grandCanonicalGibbsDomain legs Finset.univ ε β μ hs g S.card t) =
       ∑ d : VertexDiagram (fun q => Fin (width q)) S,
-        dysonThermalAmplitude legs ε β μ g d t := by
+        dysonThermalAmplitude legs ε β μ hs g d t := by
   classical
   let e : (Fin S.card → ↥(Finset.univ : Finset Label)) ≃ (Fin S.card → Label) :=
     Equiv.arrowCongr (Equiv.refl _) (Equiv.subtypeUnivEquiv (fun x => Finset.mem_univ x))

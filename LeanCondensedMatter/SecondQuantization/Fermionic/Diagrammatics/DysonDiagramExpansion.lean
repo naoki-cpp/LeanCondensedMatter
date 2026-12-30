@@ -44,7 +44,7 @@ theorem sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
         intervalIntegral.orderedSimplexIntegral k β
           (orderedVacuumPairingEvaluation legs ε β x)) =
       PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff
-        (Common.dysonTraceSeries (fermionEnergy ε) β
+        (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β
           (Common.ladderInteractionOn Finset.univ create annihilate legs g))) := by
   rw [Common.coeff_normalizeByConstantCoeff_dysonTraceSeries_eq_finiteGibbsExpectation]
   have h := finiteGibbsExpectation_dysonCoeff_ladderInteraction_eq_sum_pairing_explicitMu
@@ -103,7 +103,8 @@ theorem dysonPartitionSeriesMoment_eq_momentFromCumulant
     (S : Finset (Fin N)) :
     PowerSeries.egfCoeff
       (PowerSeries.normalizeByConstantCoeff
-        (Common.dysonTraceSeries (fermionEnergy ε) β (Common.ladderInteractionOn Finset.univ create annihilate legs g)))
+        (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β
+          (Common.ladderInteractionOn Finset.univ create annihilate legs g)))
       S.card =
       Finpartition.momentFromCumulant
         ((VertexDiagram.connectedDecomposition (α := Fin N) (fun q => Fin (width q))).connectedSum

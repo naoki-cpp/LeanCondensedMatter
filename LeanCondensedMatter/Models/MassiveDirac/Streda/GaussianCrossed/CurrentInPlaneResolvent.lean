@@ -585,6 +585,10 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_i
     (fun _ p => (p : ℂ) ^ 3 * polarFourierAngularKernel 2 (p * radius / hbar))
     (fun t p => (D0 t).re - v ^ 2 * p ^ 2) (fun t => (D0 t).im)
     a b δ (pMax ^ 3 * (2 * Real.pi)) hab hδ hwidth
+    (Filter.Eventually.of_forall fun _ =>
+      ((Complex.continuous_ofReal.pow 3).mul ((continuous_polarFourierAngularKernel 2).comp
+        ((continuous_id.mul continuous_const).div_const hbar))).intervalIntegrable a b)
+    (Filter.Eventually.of_forall fun _ => by fun_prop)
     (Filter.Eventually.of_forall fun _ p hp => by
       have hp0 : 0 ≤ p := ha.trans hp.1
       have hpUpper : p ≤ pMax := hp.2.trans hb

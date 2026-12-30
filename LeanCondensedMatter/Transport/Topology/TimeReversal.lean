@@ -84,9 +84,11 @@ fundamental domain. Momentum inversion preserves the planar orientation, not
 necessarily the cell. No integrality is asserted. -/
 theorem chernIntegral_timeReversed {L : Submodule ℤ (ℝ × ℝ)} [Countable L]
     (Q : PeriodicBlochProjector (H := H) L) {F : Set (ℝ × ℝ)}
-    (hF : IsAddFundamentalDomain L F volume) :
-    (Q.timeReversed Θ).chernIntegral F =
-      -Q.chernIntegral F := by
+    (hF : IsAddFundamentalDomain L F volume)
+    (hQ : IntegrableOn (fun k => Q.berryCurvature k (1, 0) (0, 1)) F)
+    (hR : IntegrableOn (fun k => (Q.timeReversed Θ).berryCurvature k (1, 0) (0, 1)) F) :
+    (Q.timeReversed Θ).chernIntegral F hR =
+      -Q.chernIntegral F hQ := by
   have hm : MeasurePreserving (Neg.neg : ℝ × ℝ → ℝ × ℝ) volume volume :=
     Measure.measurePreserving_neg ((volume : Measure ℝ).prod (volume : Measure ℝ))
   have hneg : IsAddFundamentalDomain L (Neg.neg ⁻¹' F) volume :=
@@ -96,10 +98,11 @@ theorem chernIntegral_timeReversed {L : Submodule ℤ (ℝ × ℝ)} [Countable L
     (fun k => Q.berryCurvature (-k) (1, 0) (0, 1)) F
   simp only [neg_neg] at h
   calc
-    _ = -Q.chernIntegral (Neg.neg ⁻¹' F) := by
+    _ = -Q.chernIntegral (Neg.neg ⁻¹' F)
+        (Q.integrableOn_berryCurvature_of_isAddFundamentalDomain hF hneg hQ) := by
       simp only [chernIntegral, berryCurvature_timeReversed, integral_neg, neg_neg, neg_div]
       rw [← h]
-    _ = _ := congrArg Neg.neg (Q.chernIntegral_eq_of_isAddFundamentalDomain hneg hF)
+    _ = _ := congrArg Neg.neg (Q.chernIntegral_eq_of_isAddFundamentalDomain hneg hF hQ)
 
 end PeriodicBlochProjector
 

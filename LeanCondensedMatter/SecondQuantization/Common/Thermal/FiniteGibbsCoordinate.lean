@@ -117,8 +117,9 @@ theorem finiteGibbsExpectation_operatorIntervalIntegral
     finiteGibbsExpectation energy β (operatorIntervalIntegral F a b) =
       ∫ τ in a..b, finiteGibbsExpectation energy β (F τ) := by
   intro hint
-  have _hsum := hint
-  simp_rw [finiteGibbsExpectation_eq_sum] at _hsum
+  have _hsum : IntervalIntegrable (fun τ => ∑ n, (eigenbasisGibbsProbability energy β n : ℂ) *
+      matrixCoeff (F τ) n n) MeasureTheory.volume a b := by
+    simpa only [finiteGibbsExpectation_eq_sum] using hint
   simp_rw [finiteGibbsExpectation_eq_sum, matrixCoeff_operatorIntervalIntegral,
     ← intervalIntegral.integral_const_mul]
   exact (intervalIntegral.integral_finsetSum fun n _ =>

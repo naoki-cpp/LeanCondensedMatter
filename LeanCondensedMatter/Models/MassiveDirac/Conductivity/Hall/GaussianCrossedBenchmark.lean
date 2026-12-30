@@ -140,10 +140,14 @@ theorem whiteNoiseSkewBenchmark_neg_mass
 
 /-- The X reference integral in Ado et al., Eq. (16a), tends to Eq. (17).
 The Bessel moment has limit `1/π`, cancelling the extra `π` in Eq. (16a).
+Any representative agreeing with the Y₁ series at positive radii gives
+the same limit, independently of its value at the pole.
 This does not identify the reference integral with the regulated X trace. -/
 theorem adoCrossedXConcreteBesselReference_tendsto_benchmark
     (e hbar m probeEnergy : ℝ) (_hhbar : hbar ≠ 0)
-    (_hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0) :
+    (_hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0)
+    (Y₁ : ℝ → ℂ) (hY₁ : ∀ r : ℝ, ∀ hr : 0 < r,
+      Y₁ r = besselY1Series (r : ℂ) (by exact_mod_cast hr.ne')) :
     let factor : ℂ := ↑((4 * e ^ 2 / planckConstantFromReduced hbar) *
       (probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) / (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ)
     Filter.Tendsto
@@ -151,18 +155,25 @@ theorem adoCrossedXConcreteBesselReference_tendsto_benchmark
           (∫ r in (0 : ℝ)..R,
             Complex.besselJ 1 (r : ℂ) ^ 2 *
               (Complex.besselJ 1 (r : ℂ) * besselY0Series (r : ℂ) -
-                Complex.besselJ 0 (r : ℂ) * besselY1Series (r : ℂ))))
+                Complex.besselJ 0 (r : ℂ) * Y₁ r)))
       Filter.atTop (nhds factor) := by
   intro factor
   have hfactor : (Real.pi : ℂ) * factor * ((1 / Real.pi : ℝ) : ℂ) = factor := by
     rw [mul_right_comm, ← Complex.ofReal_mul, mul_one_div_cancel Real.pi_ne_zero,
       Complex.ofReal_one, one_mul]
-  simpa only [hfactor] using
-    (tendsto_integral_wronskianBesselIntegrand_one_div_pi
-      (fun r => Complex.besselJ 1 (r : ℂ) * besselY0Series (r : ℂ) -
-        Complex.besselJ 0 (r : ℂ) * besselY1Series (r : ℂ))
-      (fun r hr => besselY0Y1Series_wronskian (r : ℂ) (by exact_mod_cast hr.ne'))).const_mul
-        ((Real.pi : ℂ) * factor)
+  let W (r : ℝ) := Complex.besselJ 1 (r : ℂ) * besselY0Series (r : ℂ) -
+    Complex.besselJ 0 (r : ℂ) * Y₁ r
+  have hW (r : ℝ) (hr : 0 < r) : W r = ((2 / Real.pi : ℝ) : ℂ) * (r : ℂ)⁻¹ := by
+    unfold W
+    rw [hY₁ r hr]
+    exact besselY0Y1Series_wronskian (r : ℂ) (by exact_mod_cast hr.ne')
+  have _hweighted (R : ℝ) (hR : 0 ≤ R) :=
+    intervalIntegrable_wronskianBesselIntegrand W R (by
+      rw [Set.uIcc_of_le hR]
+      exact fun r hr hne => hW r (lt_of_le_of_ne hr.1 (Ne.symm hne)))
+  simpa only [hfactor, W] using
+    (tendsto_integral_wronskianBesselIntegrand_one_div_pi W hW).const_mul
+      ((Real.pi : ℂ) * factor)
 
 open Filter BesselHypergeometric
 open scoped Topology

@@ -177,13 +177,14 @@ theorem tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation
       Complex.ofReal_mul, mul_assoc] using h
   let E := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
   let w := eigenbasisBoltzmannWeight E β
+  have hv := hs w hsum
   have hw : (∑' n, w n) ≠ 0 := (eigenbasisPartitionFunction_pos E β hsum).ne'
   have _hS (S : Finset Mode) := (completedFreeModeTruncatedPartitionFunction_pos ε β μ S).ne'
   rw [repr _ w hsum hw
     (Common.grandCanonicalGibbsDensityOperator_apply_basis (Config := Occupation Mode) ε β μ hsum)]
   have hZ := tendsto_completedFreeModeTruncatedPartitionFunction ε β μ hsum
   refine ((hZ.inv₀ (eigenbasisPartitionFunction_pos E β hsum).ne').smul
-    (tendsto_modeRestriction _ (hs w hsum))).congr' ?_
+    (tendsto_modeRestriction _ hv)).congr' ?_
   filter_upwards [] with S
   rw [repr _ _ (completedFreeModeTruncatedWeight_norm_summable ε β μ S)
     (completedFreeModeTruncatedPartitionFunction_pos ε β μ S).ne'

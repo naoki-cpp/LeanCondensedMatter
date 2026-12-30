@@ -69,20 +69,21 @@ theorem regularizedHGFunCoeff_parameter_shift (k n : ℕ) :
     regularizedHGFunCoeff_zero_singleton_nat_add_one k n]
   exact mul_factorial_succ_reciprocal (n + k) n
 
-/-- The regularized hypergeometric function with empty upper parameters is its scalar series. -/
-theorem regularizedHGFun_zero_eq_tsum (b : Multiset ℂ) (w : ℂ) :
-    Complex.regularizedHGFun 0 b w =
-      ∑' n : ℕ, Complex.regularizedHGFunCoeff 0 b n * w ^ n := by
-  rw [Complex.regularizedHGFun, Complex.regularizedHGFunSeries,
-    ← FormalMultilinearSeries.ofScalarsSum, FormalMultilinearSeries.ofScalars_sum_eq]
-  simp only [smul_eq_mul]
-
 /-- The scalar series with empty upper parameters is summable at every complex argument. -/
 theorem summable_regularizedHGFun_zero (b : Multiset ℂ) (w : ℂ) :
     Summable (fun n : ℕ => Complex.regularizedHGFunCoeff 0 b n * w ^ n) := by
   simpa only [Complex.regularizedHGFunSeries,
     FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul] using
     (Complex.regularizedHGFunSeries 0 b).summable (by simp)
+
+/-- The regularized hypergeometric function with empty upper parameters is its scalar series. -/
+theorem regularizedHGFun_zero_eq_tsum (b : Multiset ℂ) (w : ℂ) :
+    Complex.regularizedHGFun 0 b w =
+      ∑' n : ℕ, Complex.regularizedHGFunCoeff 0 b n * w ^ n := by
+  have _hs := summable_regularizedHGFun_zero b w
+  rw [Complex.regularizedHGFun, Complex.regularizedHGFunSeries,
+    ← FormalMultilinearSeries.ofScalarsSum, FormalMultilinearSeries.ofScalars_sum_eq]
+  simp only [smul_eq_mul]
 
 /-! ## Three-term recurrence -/
 
@@ -100,6 +101,7 @@ theorem besselJ_nat_eq_tsum (k : ℕ) (z : ℂ) :
     Complex.besselJ (k : ℂ) z =
       (z / 2) ^ k * ∑' n : ℕ, Complex.regularizedHGFunCoeff 0 {((k + 1 : ℕ) : ℂ)} n *
         (-(z / 2) ^ 2) ^ n := by
+  have _hs := summable_regularizedHGFun_zero {((k + 1 : ℕ) : ℂ)} (-(z / 2) ^ 2)
   rw [besselJ_nat_eq, regularizedHGFun_zero_eq_tsum]
 
 /-- Adjacent positive integer lower parameters satisfy the contiguous relation
@@ -127,6 +129,9 @@ private theorem regularizedHGFun_zero_singleton_nat_recurrence (k : ℕ) (w : �
     summable_regularizedHGFun_zero {((k + 1 : ℕ) : ℂ)} w
   have hs2 : Summable (fun n : ℕ => c2 n * w ^ n) :=
     summable_regularizedHGFun_zero {((k + 2 : ℕ) : ℂ)} w
+  have hs3 : Summable (fun n : ℕ => c3 n * w ^ n) :=
+    summable_regularizedHGFun_zero {((k + 3 : ℕ) : ℂ)} w
+  have _hscaled := hs3.mul_left w
   rw [regularizedHGFun_zero_eq_tsum {((k + 1 : ℕ) : ℂ)},
     regularizedHGFun_zero_eq_tsum {((k + 2 : ℕ) : ℂ)},
     regularizedHGFun_zero_eq_tsum {((k + 3 : ℕ) : ℂ)}]
@@ -134,6 +139,7 @@ private theorem regularizedHGFun_zero_singleton_nat_recurrence (k : ℕ) (w : �
       ((k + 1 : ℕ) : ℂ) * (∑' n : ℕ, c2 n * w ^ n) =
         w * ∑' n : ℕ, c3 n * w ^ n
   have hs2' := hs2.mul_left ((k + 1 : ℕ) : ℂ)
+  have _htail := (summable_nat_add_iff 1).2 (hs1.sub hs2')
   calc
     _ = ∑' n : ℕ, (c1 n * w ^ n - ((k + 1 : ℕ) : ℂ) * (c2 n * w ^ n)) := by
       rw [hs1.tsum_sub hs2', tsum_mul_left]
@@ -181,6 +187,8 @@ theorem regularizedHGFun_zero_singleton_nat_hasDerivAt (k : ℕ) (w : ℂ) :
     simp [p]
   have hsummable : Summable (fun n : ℕ => p.derivSeries n (fun _ => w)) :=
     p.derivSeries.summable (by simpa using hradius.trans_le p.radius_le_radius_derivSeries)
+  have _heval := summable_apply hsummable (1 : ℂ)
+  have _hshift := summable_regularizedHGFun_zero {((k + 2 : ℕ) : ℂ)} w
   have hsum : (p.derivSeries.sum w) (1 : ℂ) =
       Complex.regularizedHGFun 0 {((k + 2 : ℕ) : ℂ)} w := by
     refine (tsum_apply hsummable 1).trans ?_
@@ -212,6 +220,7 @@ theorem besselJ_nat_hasDerivAt (k : ℕ) (w : ℂ) :
   have hp : HasDerivAt (fun t : ℂ => (t / 2) ^ k)
       (deriv (fun t : ℂ => (t / 2) ^ k) w) w :=
     (((hasDerivAt_id' w).div_const (2 : ℂ)).differentiableAt.pow k).hasDerivAt
+  have _hpow := (hasDerivAt_id' w).differentiableAt.pow k |>.mul_const ((1 / 2 : ℂ) ^ k)
   have hh : HasDerivAt
       (fun t : ℂ => Complex.regularizedHGFun 0 {((k + 1 : ℕ) : ℂ)} (-(t / 2) ^ 2))
       (Complex.regularizedHGFun 0 {((k + 2 : ℕ) : ℂ)} (-(w / 2) ^ 2) * (-(w / 2))) w :=
@@ -227,6 +236,8 @@ theorem besselJ_nat_ofReal_re (k : ℕ) (r : ℝ) :
     ((Complex.besselJ (k : ℂ) (r : ℂ)).re : ℂ) =
       Complex.besselJ (k : ℂ) (r : ℂ) := by
   apply Complex.conj_eq_iff_re.mp
+  have _hs := summable_regularizedHGFun_zero {((k + 1 : ℕ) : ℂ)} (-((r : ℂ) / 2) ^ 2)
+  have _hconj := Complex.summable_conj.mpr _hs
   have hcoeff (n : ℕ) :
       starRingEnd ℂ (Complex.regularizedHGFunCoeff 0 {((k + 1 : ℕ) : ℂ)} n) =
         Complex.regularizedHGFunCoeff 0 {((k + 1 : ℕ) : ℂ)} n := by
@@ -239,6 +250,7 @@ theorem besselJ_nat_ofReal_re (k : ℕ) (r : ℝ) :
 /-- The derivative of the zeroth Bessel function. -/
 theorem besselJ_zero_hasDerivAt (z : ℂ) :
     HasDerivAt (Complex.besselJ 0) (-Complex.besselJ 1 z) z := by
+  have _hd := ((hasDerivAt_id' z).div_const (2 : ℂ)).differentiableAt.pow 0
   simpa using besselJ_nat_hasDerivAt 0 z
 
 /-- The derivative of the first Bessel function, without division by the argument. -/
@@ -250,6 +262,7 @@ theorem besselJ_one_hasDerivAt (z : ℂ) :
         Complex.besselJ 2 z) z := by
     have hd : deriv (fun t : ℂ => t / 2) z = 1 / 2 :=
       ((hasDerivAt_id' z).div_const (2 : ℂ)).deriv
+    have _hpow := ((hasDerivAt_id' z).div_const (2 : ℂ)).differentiableAt.pow 1
     have h₁ := besselJ_nat_hasDerivAt 1 z
     simp only [pow_one, hd] at h₁
     simpa using h₁
@@ -364,12 +377,14 @@ theorem summable_besselY0HarmonicTerm (z : ℂ) :
 second-kind Bessel function. The logarithmic singularity is not part
 of this correction. -/
 noncomputable def besselY0HarmonicCorrection (z : ℂ) : ℂ :=
+  have _hs := summable_besselY0HarmonicTerm z
   ∑' n : ℕ, besselY0HarmonicTerm z n
 
 /-- The power-series correction vanishes at zero; the nonanalytic
 part of the physical Y₀ comes solely from its logarithm. -/
 @[simp] theorem besselY0HarmonicCorrection_zero :
     besselY0HarmonicCorrection 0 = 0 := by
+  have _hs := summable_besselY0HarmonicTerm 0
   have hterm (n : ℕ) : besselY0HarmonicTerm 0 n = 0 := by
     cases n <;> simp [besselY0HarmonicTerm]
   simp only [besselY0HarmonicCorrection, hterm, tsum_zero]
@@ -458,11 +473,11 @@ theorem summable_besselY1HarmonicTerm (z : ℂ) :
 
 /-- The analytic correction for the order-one Bessel Y function. -/
 noncomputable def besselY1HarmonicCorrection (z : ℂ) : ℂ :=
+  have _hs := summable_besselY1HarmonicTerm z
   ∑' n : ℕ, besselY1HarmonicTerm z n
 
-/-- DLMF 10.8.1 specialized to order one, including the full
-negative `2/(π z)` pole and the correct `z/(2π)` series prefactor. -/
-noncomputable def besselY1Series (z : ℂ) : ℂ :=
+/-- DLMF 10.8.1 at order one, defined away from the pole at the origin. -/
+noncomputable def besselY1Series (z : ℂ) (_hz : z ≠ 0) : ℂ :=
   (((2 / Real.pi : ℝ) : ℂ)) *
     (-(z⁻¹) +
       (Complex.log (z / 2) + (Real.eulerMascheroniConstant : ℂ)) *

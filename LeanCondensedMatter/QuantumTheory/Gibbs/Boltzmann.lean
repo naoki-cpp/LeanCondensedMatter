@@ -75,7 +75,7 @@ theorem eigenbasisGibbsSummable_of_eventually_log_le
   have hsum : Summable (fun n : ℕ => (n : ℝ) ^ (-p)) :=
     Real.summable_nat_rpow.mpr (by linarith)
   refine Summable.of_norm_bounded_eventually_nat hsum ?_
-  filter_upwards [h, Filter.eventually_gt_atTop 0] with n hn hn₀
+  filter_upwards [Filter.eventually_gt_atTop 0, h] with n hn₀ hn
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn₀
   rw [norm_norm, Real.norm_of_nonneg (eigenbasisBoltzmannWeight_nonneg E β n),
     eigenbasisBoltzmannWeight, neg_mul, Real.rpow_neg hn'.le, Real.rpow_def_of_pos hn',
@@ -182,7 +182,7 @@ theorem hasSum_eigenbasisGibbsProbability [Nonempty ι] (E : ι → ℝ) (β : �
 
 /-- Absolute integrability of energy with respect to the Gibbs probabilities. Existence of the
 normalized probabilities alone does not imply finite mean energy. -/
-def EigenbasisGibbsEnergyIntegrable [Nonempty ι] (E : ι → ℝ) (β : ℝ)
+def EigenbasisGibbsEnergyIntegrable (E : ι → ℝ) (β : ℝ)
     (_hsum : EigenbasisGibbsSummable E β) : Prop :=
   Summable fun i => ‖eigenbasisGibbsProbability E β i * E i‖
 

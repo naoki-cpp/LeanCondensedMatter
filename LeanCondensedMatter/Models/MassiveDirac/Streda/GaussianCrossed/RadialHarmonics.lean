@@ -4,6 +4,7 @@ import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Green.RadialPauli
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RadialMoments
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.RadialGreen
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Ring
@@ -45,7 +46,8 @@ structure GaussianCrossedRadialCurrentFourierMoments where
 /-- Current Fourier moments shared by the X and Psi Gaussian-crossed radial traces. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
-    (pMax radius : ℝ) :
+    (pMax radius : ℝ)
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     GaussianCrossedRadialCurrentFourierMoments :=
   let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
     v m probeEnergy broadening disorderStrength hbar pMax
@@ -55,6 +57,29 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFour
   let retarded := fun p : ℝ =>
     finiteCutoffContinuumBornDysonRadialPauliData
       .retarded v m p probeEnergy broadening disorderStrength hbar pMax
+  have hs (side : SpectralSide) := continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial
+    side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have hp (axis : InternalSpace.PauliAxis) (side : SpectralSide) :=
+    continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
+      axis side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have hk (n : ℕ) : Continuous (fun p : ℝ => polarFourierAngularKernel n (p * radius / hbar)) :=
+    (continuous_polarFourierAngularKernel n).comp (by fun_prop)
+  have hi {w f : ℝ → ℂ} (hw : Continuous w) (n : ℕ) (hf : Continuous f) :=
+    (hw.fun_mul ((hk n).fun_mul (hf.mul_const factor))).intervalIntegrable (μ := volume) 0 pMax
+  have _h0 := hi (Complex.continuous_ofReal.const_mul 2) 0
+    (((hs .advanced).fun_mul (hs .retarded)).fun_sub
+      ((hp .z .advanced).fun_mul (hp .z .retarded)))
+  have _h2 := hi (Complex.continuous_ofReal.const_mul 2) 2
+    ((hp .x .advanced).fun_mul (hp .x .retarded))
+  have _hX := hi Complex.continuous_ofReal 1
+    (((hs .retarded).fun_mul (hp .x .advanced)).fun_add
+      ((hs .advanced).fun_mul (hp .x .retarded)))
+  have _hY := hi Complex.continuous_ofReal 1
+    ((((hp .x .retarded).fun_mul (hp .z .advanced)).fun_sub
+      ((hp .x .advanced).fun_mul (hp .z .retarded))).const_mul (-Complex.I))
+  have _hT := hi Complex.continuous_ofReal 0
+    ((((hs .retarded).fun_mul (hp .z .advanced)).fun_sub
+      ((hs .advanced).fun_mul (hp .z .retarded))).const_mul Complex.I)
   { isotropic :=
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
@@ -626,7 +651,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let moments := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
-      v m probeEnergy broadening disorderStrength hbar pMax radius
+      v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
     let jxx := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
           .x 0 v m probeEnergy broadening disorderStrength hbar pMax radius
     let jyy := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
@@ -654,7 +679,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagon
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let moments := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
-      v m probeEnergy broadening disorderStrength hbar pMax radius
+      v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
     let transverse :=
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
         .y 0 v m probeEnergy broadening disorderStrength hbar pMax radius

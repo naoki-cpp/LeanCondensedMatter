@@ -40,6 +40,7 @@ theorem hasDerivAt_fermiDiracOccupation (β ξ : ℝ) :
     simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, sub_neg_eq_add]
     positivity
   have h := Common.hasDerivAt_thermalOccupation .fermion β ξ hn
+    (Common.thermalOccupation .fermion (fun x : ℝ => x) β) (fun _ _ => rfl)
   simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
     sub_neg_eq_add] at h
   convert h using 1

@@ -214,7 +214,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
         ∫ radius in (0 : ℝ)..rMax,
           (radius : ℂ) *
             (finiteCutoffContinuumBornDysonGaussianCrossedXFourierMomentKernel
-              v m probeEnergy broadening disorderStrength hbar pMax radius) := by
+              v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax) := by
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     .x e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]
@@ -312,7 +312,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_e
         ∫ radius in (0 : ℝ)..rMax,
           (radius : ℂ) *
             (finiteCutoffContinuumBornDysonGaussianCrossedPsiFourierMomentKernel
-              v m probeEnergy broadening disorderStrength hbar pMax radius) := by
+              v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax) := by
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     .psi e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]

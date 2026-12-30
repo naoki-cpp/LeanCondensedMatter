@@ -82,7 +82,7 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentere
   intro x _
   unfold scalarBastinBandPairContribution
   dsimp only
-  simp only [scalarSpectralDifferenceCoefficient_eq_lorentzian,
+  simp only [scalarSpectralDifferenceCoefficient_eq_lorentzian _ _ _ (show 0 < Γ from hΓ).ne',
     scalarResolventCoefficient_spectralParameter,
     show source + x - source = x by ring]
   simp only [spectralParameter, spectralParameterOfRegulator, SpectralSide.regulator,
@@ -132,6 +132,14 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero
       filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0),
         nhdsWithin_le_nhds (Iio_mem_nhds (show (0 : ℝ) < 1 by norm_num))]
         with Γ hΓ hsmall
+      apply ContinuousOn.intervalIntegrable_of_Icc hab
+      exact hF.comp (continuous_id.prodMk continuous_const).continuousOn
+        (fun _ hx => ⟨hx, hΓ.le, hsmall.le⟩))
+    (Eventually.of_forall fun _ => (continuous_id.sub continuous_const).continuousOn)
+    (by
+      filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0),
+        nhdsWithin_le_nhds (Iio_mem_nhds (show (0 : ℝ) < 1 by norm_num))]
+        with Γ hΓ hsmall
       exact fun x hx => hC (x, Γ) ⟨hx, hΓ.le, hsmall.le⟩)
     (Eventually.of_forall fun _ => htarget)
   apply hlim.congr'
@@ -141,7 +149,7 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero
   apply intervalIntegral.integral_congr
   intro E _
   have h := scalarBastinBandPairContribution_targetCentered
-    source target (E-target) Γ forward reverse
+    source target (E-target) Γ forward reverse hΓ.ne'
   rw [show target + (E-target) = E by ring] at h
   dsimp only
   rw [h]

@@ -292,7 +292,7 @@ theorem inner_regularizedBornCollisionIntegral_diag
   simp only [ite_mul, one_mul, zero_mul, Fintype.sum_ite_eq]
   rw [← neg_sub (energy n) (energy m), neg_div, Complex.ofReal_neg, mul_neg,
     ← sub_eq_add_neg, ← neg_sub (occupation m : ℂ) (occupation n : ℂ), neg_mul,
-    sub_neg_eq_add, ← mul_add, Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel]
+    sub_neg_eq_add, ← mul_add, Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel _ _ hη.ne']
   push_cast
   ring
 

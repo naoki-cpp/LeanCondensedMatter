@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid
 import LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail
@@ -469,25 +470,20 @@ def bornDysonCleanFourierGreen (s : SpectralSide) (v m E ℏ : ℝ)
     finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P ‖z‖ *
     InternalSpace.inPlaneSpinRotation (-z.arg)
 
-private def onShellSpinor (v m E : ℝ) (_hv : v ≠ 0) (_hmetal : |m| < E) (θ : ℝ) : Matrix2 :=
-  let p₀ := Real.sqrt ((E ^ 2 - m ^ 2) / v ^ 2)
+private def onShellMomentum (v m E : ℝ) (hv : v ≠ 0) (hmetal : |m| < E) : ℝ :=
+  have _hp : 0 ≤ (E ^ 2 - m ^ 2) / v ^ 2 :=
+    (div_pos (sub_pos.mpr (sq_lt_sq.mpr (hmetal.trans_le (le_abs_self _)))) (sq_pos_of_ne_zero hv)).le
+  Real.sqrt ((E ^ 2 - m ^ 2) / v ^ 2)
+
+private def onShellSpinor (v m E : ℝ) (hv : v ≠ 0) (hmetal : |m| < E) (θ : ℝ) : Matrix2 :=
+  let p₀ := onShellMomentum v m E hv hmetal
   (E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ +
     (((v * p₀ * Real.cos θ : ℝ) : ℂ) • sigmaX + ((v * p₀ * Real.sin θ : ℝ) : ℂ) • sigmaY)
 
-private def onShellFourierPhase (v m E ℏ : ℝ) (_hv : v ≠ 0) (_hh : ℏ ≠ 0)
-    (_hmetal : |m| < E) (r : Fin 2 → ℝ) (θ : ℝ) : ℂ :=
-  let p₀ := Real.sqrt ((E ^ 2 - m ^ 2) / v ^ 2)
+private def onShellFourierPhase (v m E ℏ : ℝ) (hv : v ≠ 0) (_hh : ℏ ≠ 0)
+    (hmetal : |m| < E) (r : Fin 2 → ℝ) (θ : ℝ) : ℂ :=
+  let p₀ := onShellMomentum v m E hv hmetal
   Complex.exp (Complex.I * (((dotProduct (polarPoint2D p₀ θ) r / ℏ : ℝ) : ℂ)))
-
-/-- The common RA and AR angular mean of the on-shell weighted current. The shell mass
-and the clean diagonal ladder factor are already included. -/
-def bornDysonOnShellFourierCurrent (v m E ℏ : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0)
-    (hmetal : |m| < E) (s : Fin 2) (r : Fin 2 → ℝ) : Matrix2 :=
-  let N := onShellSpinor v m E hv hmetal
-  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)
-  fun i j => ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
-    ∫ θ in (0 : ℝ)..(2 * Real.pi),
-      onShellFourierPhase v m E ℏ hv hh hmetal r θ * (N θ * ((1 - κ)⁻¹ • InternalSpace.inPlanePauli s) * N θ) i j)
 
 private theorem continuous_onShellSpinor (v m E : ℝ) (hv : v ≠ 0) (hmetal : |m| < E) :
     Continuous (onShellSpinor v m E hv hmetal) := by
@@ -505,22 +501,55 @@ private theorem continuous_onShellFourierPhase (v m E ℏ : ℝ) (hv : v ≠ 0) 
   simp only [dotProduct, Fin.sum_univ_two, polarPoint2D, Matrix.cons_val_zero, Matrix.cons_val_one]
   fun_prop
 
+private theorem continuous_onShellCurrentEntry (v m E ℏ : ℝ)
+    (hv : v ≠ 0) (hh : ℏ ≠ 0) (hmetal : |m| < E) (V : Matrix2) (i j : Fin 2) :
+    let N := onShellSpinor v m E hv hmetal
+    Continuous (fun x : (Fin 2 → ℝ) × ℝ =>
+      onShellFourierPhase v m E ℏ hv hh hmetal x.1 x.2 * (N x.2 * V * N x.2) i j) := by
+  intro N
+  have hn : Continuous (fun x : (Fin 2 → ℝ) × ℝ => N x.2) :=
+    (continuous_onShellSpinor v m E hv hmetal).comp continuous_snd
+  have hm : Continuous (fun x : (Fin 2 → ℝ) × ℝ => N x.2 * V * N x.2) :=
+    (hn.matrix_mul continuous_const).matrix_mul hn
+  exact (continuous_onShellFourierPhase v m E ℏ hv hh hmetal).mul (hm.matrix_elem i j)
+
+/-- The common RA and AR angular mean of the on-shell weighted current. The shell mass
+and the clean diagonal ladder factor are already included. -/
+def bornDysonOnShellFourierCurrent (v m E ℏ : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0)
+    (hmetal : |m| < E) (s : Fin 2) (r : Fin 2 → ℝ) : Matrix2 :=
+  let N := onShellSpinor v m E hv hmetal
+  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+    m E (sq_add_sq_ne_zero_of_metallic hmetal)
+  have _hκ : 1 - κ ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
+  have _hE : 2 * (E ^ 2 + m ^ 2) ≠ 0 := mul_ne_zero two_ne_zero (sq_add_sq_ne_zero_of_metallic hmetal)
+  let V : Matrix2 := (1 - κ)⁻¹ • InternalSpace.inPlanePauli s
+  fun i j =>
+    have hc := continuous_onShellCurrentEntry v m E ℏ hv hh hmetal V i j
+    have _hi : IntervalIntegrable (fun θ =>
+        onShellFourierPhase v m E ℏ hv hh hmetal r θ * (N θ * V * N θ) i j)
+        volume 0 (2 * Real.pi) :=
+      (hc.comp ((continuous_const (y := r)).prodMk continuous_id)).intervalIntegrable _ _
+    ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
+      ∫ θ in (0 : ℝ)..(2 * Real.pi),
+        onShellFourierPhase v m E ℏ hv hh hmetal r θ * (N θ * V * N θ) i j)
+
 private theorem continuous_bornDysonOnShellFourierCurrent (v m E ℏ : ℝ)
     (hv : v ≠ 0) (hh : ℏ ≠ 0) (hmetal : |m| < E) (s : Fin 2) :
     Continuous (bornDysonOnShellFourierCurrent v m E ℏ hv hh hmetal s) := by
   apply continuous_matrix
   intro i j
   let N := onShellSpinor v m E hv hmetal
-  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)
+  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+    m E (sq_add_sq_ne_zero_of_metallic hmetal)
+  have _hκ : 1 - κ ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
+  have _hE : 2 * (E ^ 2 + m ^ 2) ≠ 0 := mul_ne_zero two_ne_zero (sq_add_sq_ne_zero_of_metallic hmetal)
   let V : Matrix2 := (1 - κ)⁻¹ • InternalSpace.inPlanePauli s
   let A (r : Fin 2 → ℝ) (θ : ℝ) :=
     onShellFourierPhase v m E ℏ hv hh hmetal r θ * (N θ * V * N θ) i j
-  have hn : Continuous (fun x : (Fin 2 → ℝ) × ℝ => N x.2) :=
-    (continuous_onShellSpinor v m E hv hmetal).comp continuous_snd
-  have hm : Continuous (fun x : (Fin 2 → ℝ) × ℝ => N x.2 * V * N x.2) :=
-    (hn.matrix_mul continuous_const).matrix_mul hn
   have hA : Continuous (Function.uncurry A) :=
-    (continuous_onShellFourierPhase v m E ℏ hv hh hmetal).mul (hm.matrix_elem i j)
+    continuous_onShellCurrentEntry v m E ℏ hv hh hmetal V i j
+  have _hi (r : Fin 2 → ℝ) : IntervalIntegrable (A r) volume 0 (2 * Real.pi) :=
+    (hA.comp ((continuous_const (y := r)).prodMk continuous_id)).intervalIntegrable _ _
   change Continuous (fun r : Fin 2 → ℝ => ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
     ∫ θ in (0 : ℝ)..(2 * Real.pi), A r θ))
   exact (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'

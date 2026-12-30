@@ -133,7 +133,7 @@ theorem mul_advanced_sub_retarded_mul_t2gHamiltonian
   have hA (e : ℝ) : zA - ↑e ≠ 0 := by
     intro h; apply hΓ
     simpa [zA, Complex.mul_im] using congrArg Complex.im h
-  have hs := Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel (ε - t * q) Γ
+  have hs := Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel (ε - t * q) Γ hΓ
   have he : (zA - ↑(t * q))⁻¹ - (zR - ↑(t * q))⁻¹ =
       2 * Complex.I * (Lorentzian.spectralKernel (ε - t * q) Γ : ℂ) := by
     have ha : zA - ↑(t * q) = (↑(ε - t * q) : ℂ) - (Γ : ℂ) * Complex.I := by

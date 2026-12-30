@@ -156,6 +156,7 @@ def complement {Lstar : Submodule ℤ K}
 noncomputable def directionalDerivative {Lstar : Submodule ℤ K}
     (data : PeriodicBlochProjector (H := H) Lstar) (k direction : K) :
     H →L[ℂ] H :=
+  have _hd : DifferentiableAt ℝ data.projector k := data.smooth.differentiable (by simp) k
   (fderiv ℝ data.projector k) direction
 
 /-- Directional derivatives of a smooth orthogonal-projector family remain
@@ -372,18 +373,41 @@ open MeasureTheory Real
 variable {Lstar : Submodule ℤ (ℝ × ℝ)}
     (P Q : PeriodicBlochProjector (H := H) Lstar)
 
+/-- Smoothness gives integrability of the curvature on every half-open rectangular cell. -/
+theorem integrableOn_berryCurvature_Ico {a b c d : ℝ} :
+    IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1)) (Set.Ico a b ×ˢ Set.Ico c d) :=
+  ((P.continuous_berryCurvature (1, 0) (0, 1)).continuousOn.integrableOn_compact
+    (isCompact_Icc.prod isCompact_Icc)).mono_set
+    (Set.prod_mono Set.Ico_subset_Icc_self Set.Ico_subset_Icc_self)
+
+/-- Periodicity transfers integrability between measurable fundamental domains. -/
+theorem integrableOn_berryCurvature_of_isAddFundamentalDomain [Countable Lstar]
+    {F G : Set (ℝ × ℝ)} (hF : IsAddFundamentalDomain Lstar F volume)
+    (hG : IsAddFundamentalDomain Lstar G volume)
+    (h : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1)) F) :
+    IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1)) G := by
+  have : VAddInvariantMeasure Lstar (ℝ × ℝ) volume :=
+    ⟨fun g s _ => measure_preimage_add ((volume : Measure ℝ).prod (volume : Measure ℝ)) (g : ℝ × ℝ) s⟩
+  exact (hF.integrableOn_iff hG (f := fun k => P.berryCurvature k (1, 0) (0, 1))
+    (fun g k => P.berryCurvature_periodic g k (1, 0) (0, 1))).mp h
+
 /-- Signed projector integral in ordered Cartesian wave-vector coordinates.
 With `Ω = i Tr(P [∂ₓP, ∂ᵧP])`, the normalization of
 [Monaco et al., Eq. (2.2)](https://arxiv.org/pdf/1612.09552#page=7)
-is `−Ω/(2π)`. The physical cell is a reciprocal fundamental domain; this
-real-valued integral alone does not assert integrability or quantization. -/
-def chernIntegral (F : Set (ℝ × ℝ)) : ℝ :=
+is `−Ω/(2π)`. The curvature must be integrable on the cell.
+Quantization is a separate statement. -/
+def chernIntegral (F : Set (ℝ × ℝ))
+    (_hi : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1)) F := by
+      first | apply PeriodicBlochProjector.integrableOn_berryCurvature_Ico | assumption) : ℝ :=
   -(∫ k in F, P.berryCurvature k (1, 0) (0, 1)) / (2 * π)
 
 /-- Changing the reciprocal cell does not change the integral. -/
 theorem chernIntegral_eq_of_isAddFundamentalDomain [Countable Lstar]
     {F G : Set (ℝ × ℝ)} (hF : IsAddFundamentalDomain Lstar F volume)
-    (hG : IsAddFundamentalDomain Lstar G volume) : P.chernIntegral F = P.chernIntegral G := by
+    (hG : IsAddFundamentalDomain Lstar G volume)
+    (hi : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1)) G) :
+    P.chernIntegral F (P.integrableOn_berryCurvature_of_isAddFundamentalDomain hG hF hi) =
+      P.chernIntegral G hi := by
   unfold chernIntegral
   have : VAddInvariantMeasure Lstar (ℝ × ℝ) volume :=
     ⟨fun g s _ => measure_preimage_add ((volume : Measure ℝ).prod (volume : Measure ℝ)) (g : ℝ × ℝ) s⟩
@@ -395,7 +419,9 @@ where their separate curvatures are integrable. -/
 theorem chernIntegral_orthogonalSum (hPQ : ∀ k, P.projector k * Q.projector k = 0)
     {F : Set (ℝ × ℝ)} (hP : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1)) F)
     (hQ : IntegrableOn (fun k => Q.berryCurvature k (1, 0) (0, 1)) F) :
-    (P.orthogonalSum Q hPQ).chernIntegral F = P.chernIntegral F + Q.chernIntegral F := by
+    (P.orthogonalSum Q hPQ).chernIntegral F (by
+      simp only [berryCurvature_orthogonalSum]
+      exact hP.add hQ) = P.chernIntegral F hP + Q.chernIntegral F hQ := by
   simp only [chernIntegral, berryCurvature_orthogonalSum]
   rw [integral_add hP hQ]
   ring
@@ -413,6 +439,8 @@ variable {Lstar : Submodule ℤ K} (S : GappedBlochSystem (H := H) Lstar)
 
 /-- Wave-vector derivative of the Bloch Hamiltonian, before current normalization. -/
 def hamiltonianDerivative (k u : K) : H →L[ℂ] H :=
+  have _hd : DifferentiableAt ℝ S.blochHamiltonian.hamiltonian k :=
+    S.blochHamiltonian.smooth.differentiable (by simp) k
   fderiv ℝ S.blochHamiltonian.hamiltonian k u
 
 private theorem occupied_commutes (k : K) :
@@ -564,10 +592,14 @@ the square of two pi. This is not an integrality statement or a limit of
 an interacting response. -/
 theorem interbandHallIntegral_eq_chernIntegral
     {L : Submodule ℤ (ℝ × ℝ)} (B : GappedBlochSystem (H := H) L)
-    (F : Set (ℝ × ℝ)) (e hbar : ℝ) (hhbar : 0 < hbar) :
+    (F : Set (ℝ × ℝ)) (e hbar : ℝ) (hhbar : 0 < hbar)
+    (hi : MeasureTheory.IntegrableOn (fun k => B.occupiedProjector.berryCurvature k (1, 0) (0, 1)) F) :
     (e ^ 2 / hbar) * (∫ k in F, B.interbandHallWeight k (1, 0) (0, 1)) /
         (2 * Real.pi) ^ 2 =
-      (e ^ 2 / planckConstantFromReduced hbar) * B.occupiedProjector.chernIntegral F := by
+      (e ^ 2 / planckConstantFromReduced hbar) * B.occupiedProjector.chernIntegral F hi := by
+  have _hW : MeasureTheory.IntegrableOn (fun k => B.interbandHallWeight k (1, 0) (0, 1)) F := by
+    simp only [interbandHallWeight_eq_neg_berryCurvature]
+    exact hi.neg
   simp only [interbandHallWeight_eq_neg_berryCurvature,
     MeasureTheory.integral_neg, PeriodicBlochProjector.chernIntegral, planckConstantFromReduced]
   field_simp [Real.pi_ne_zero, hhbar.ne']

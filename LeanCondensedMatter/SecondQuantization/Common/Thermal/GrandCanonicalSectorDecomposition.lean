@@ -148,6 +148,8 @@ private theorem grandCanonicalSectorProbability_eq_tsum
       ∑' n : ParticleNumberSector Mode Config N,
         eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β n.val := by
   intro hs
+  letI : Nonempty Config := ⟨OccupationBasis.vacuum Mode⟩
+  have _hΞ := (eigenbasisPartitionFunction_pos _ _ hsum).ne'
   have _hZ := (grandCanonicalPartitionFunction_pos ε β μ hsum).ne'
   have _hw : Summable fun n : ParticleNumberSector Mode Config N =>
       eigenbasisBoltzmannWeight (grandCanonicalEnergy ε μ) β n.val :=
@@ -215,6 +217,10 @@ theorem hasSum_grandCanonicalObservable_mul_sectorProbability
   have _hs := h.summable
   refine (h.tsum_fiberwise (particleNumber (Mode := Mode) (Config := Config))).congr_fun ?_
   intro N
+  letI : Nonempty Config := ⟨OccupationBasis.vacuum Mode⟩
+  have _hp : Summable fun n : ParticleNumberSector Mode Config N =>
+      eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β n.val :=
+    (hasSum_eigenbasisGibbsProbability _ _ hsum).summable.comp_injective Subtype.val_injective
   rw [grandCanonicalSectorProbability_eq_tsum, ← tsum_mul_left]
   apply tsum_congr
   intro n

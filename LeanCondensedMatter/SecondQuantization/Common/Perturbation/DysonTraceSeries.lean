@@ -62,16 +62,16 @@ theorem constantCoeff_dysonTraceSeries_ne_zero [Finite Config] (energy : Config 
 constant term one. -/
 theorem constantCoeff_normalizeByConstantCoeff_dysonTraceSeries [Finite Config]
     {energy : Config → ℝ} {β : ℝ} {V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config} :
-    constantCoeff (normalizeByConstantCoeff (dysonTraceSeries energy β V)) = 1 :=
+    constantCoeff (normalizeByConstantCoeff (constantCoeff_dysonTraceSeries_ne_zero energy β V)) = 1 :=
   constantCoeff_normalizeByConstantCoeff (constantCoeff_dysonTraceSeries_ne_zero energy β V)
 
 /-- Division by the normalized partition series is equivalent to the product factorization. -/
 theorem mul_inv_normalizedDysonTraceSeries_eq_iff [Finite Config]
     {energy : Config → ℝ} {β : ℝ} {V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config}
     {D Y : PowerSeries ℂ} :
-    D * (normalizeByConstantCoeff (dysonTraceSeries energy β V))⁻¹ = Y ↔
-      D = Y * normalizeByConstantCoeff (dysonTraceSeries energy β V) := by
-  let P := normalizeByConstantCoeff (dysonTraceSeries energy β V)
+    D * (normalizeByConstantCoeff (constantCoeff_dysonTraceSeries_ne_zero energy β V))⁻¹ = Y ↔
+      D = Y * normalizeByConstantCoeff (constantCoeff_dysonTraceSeries_ne_zero energy β V) := by
+  let P := normalizeByConstantCoeff (constantCoeff_dysonTraceSeries_ne_zero energy β V)
   have hP : constantCoeff P ≠ 0 :=
     constantCoeff_normalizeByConstantCoeff_dysonTraceSeries.trans_ne one_ne_zero
   exact (eq_comm (a := D * P⁻¹)).trans ((eq_mul_inv_iff_mul_eq hP).trans eq_comm)
@@ -84,8 +84,9 @@ theorem coeff_normalizeByConstantCoeff_dysonTraceSeries_eq_finiteGibbsExpectatio
     (energy : Config → ℝ) (β : ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (n : ℕ) :
     PowerSeries.coeff n
-        (PowerSeries.normalizeByConstantCoeff (dysonTraceSeries energy β V)) =
+        (PowerSeries.normalizeByConstantCoeff (constantCoeff_dysonTraceSeries_ne_zero energy β V)) =
       finiteGibbsExpectation energy β (dysonCoeff energy V n β) := by
+  have _hcoeff := constantCoeff_dysonTraceSeries_ne_zero energy β V
   have _hZ := traceFock_diagonalEvolution_ne_zero energy β
   have _hp : (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) ≠ 0 := by
     rw [← traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]

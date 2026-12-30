@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
 import Mathlib.Tactic.Ring
@@ -128,12 +129,23 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq
       push_cast
       ring
 
+private theorem continuous_firstHarmonicRadialWeight (radius hbar : ℝ) [NeZero hbar] :
+    Continuous (fun p : ℝ => (p : ℂ) ^ 2 * polarFourierAngularKernel 1 (p * radius / hbar)) :=
+  (Complex.continuous_ofReal.pow 2).mul
+    ((continuous_polarFourierAngularKernel 1).comp (by fun_prop))
+
 /-- The physical RA first-harmonic *difference moment*, with exactly
 one radial physical momentum measure. It is the derivative kernel of
 the R/A scalar Fourier-generator difference (before the explicit
 derivative identification), not an independent reference Bessel model. -/
 noncomputable def finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar] (_hhbar : hbar ≠ 0) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
+    (_hhbar : hbar ≠ 0) (hbroadening : broadening ≠ 0)
+    (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) : ℂ :=
+  have hc (s : SpectralSide) := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
+    s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have _hi := ((continuous_firstHarmonicRadialWeight radius hbar).fun_mul
+    ((hc .retarded).fun_sub (hc .advanced))).intervalIntegrable (μ := MeasureTheory.volume) 0 pMax
   (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
     ∫ p in (0 : ℝ)..pMax,
       ((p : ℂ) ^ 2) *
@@ -156,7 +168,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq
       finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight
         component source v m probeEnergy broadening disorderStrength hbar pMax *
       finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
-        v m probeEnergy broadening disorderStrength hbar pMax radius hhbar := by
+        v m probeEnergy broadening disorderStrength hbar pMax radius hhbar hbroadening hdisorder hpMax := by
   letI : NeZero hbar := ⟨hhbar⟩
   have hIntegral :
       finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent
@@ -239,7 +251,7 @@ theorem finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradien
     (hhbar : hbar ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     Complex.I * finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
-      v m probeEnergy broadening disorderStrength hbar pMax radius hhbar =
+      v m probeEnergy broadening disorderStrength hbar pMax radius hhbar hbroadening hdisorder hpMax =
       (hbar : ℂ) *
         (deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
           (_hbar_ne := ⟨hhbar⟩)
@@ -253,9 +265,17 @@ theorem finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradien
       polarFourierAngularKernel 1 (p * radius / hbar) *
       (finiteCutoffContinuumBornDysonDenominator
         side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹
+  have _hderiv (side : SpectralSide) :=
+    finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
+      side v m probeEnergy broadening disorderStrength hbar pMax radius
+      hbroadening hdisorder hpMax
+  have _hcont (side : SpectralSide) : Continuous (moment side) :=
+    (continuous_firstHarmonicRadialWeight radius hbar).mul
+      (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial side v m probeEnergy
+        broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)
   have hmoment :
       finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
-        v m probeEnergy broadening disorderStrength hbar pMax radius hhbar =
+        v m probeEnergy broadening disorderStrength hbar pMax radius hhbar hbroadening hdisorder hpMax =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ((∫ p in (0 : ℝ)..pMax, moment .retarded p) -
          (∫ p in (0 : ℝ)..pMax, moment .advanced p)) := by
@@ -264,8 +284,7 @@ theorem finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradien
     exact finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub
       v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
       (fun p : ℝ => (p : ℂ) ^ 2 * polarFourierAngularKernel 1 (p * radius / hbar))
-      ((Complex.continuous_ofReal.pow 2).mul
-        ((continuous_polarFourierAngularKernel 1).comp (by fun_prop)))
+      (continuous_firstHarmonicRadialWeight radius hbar)
   have hR :=
     finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv
       .retarded v m probeEnergy broadening disorderStrength hbar pMax radius

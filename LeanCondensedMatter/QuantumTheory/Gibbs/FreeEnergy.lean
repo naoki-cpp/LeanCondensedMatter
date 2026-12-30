@@ -57,9 +57,10 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
   have hph_hasSum := ρ.hasSum_real_expectation hamiltonian
   rw [← hamiltonian.measurementExpectation_eq_real_expectation ρ] at hph_hasSum
   have hGibbs := isTraceClass_of_finiteDimensional (gibbsOp hamiltonian β)
+  have hqs : Summable q :=
+    (hGibbs.sum_diagonalExpectationValue_le_traceNorm (gibbsOp_isPositive hamiltonian β) hd).1
   have hq := hGibbs.sum_diagonalExpectationValue_le_traceNorm
     (gibbsOp_isPositive hamiltonian β) hd
-  have hqs : Summable q := hq.1
   rw [hGibbs.traceNorm_eq_realTrace (gibbsOp_isPositive hamiltonian β)] at hq
   obtain ⟨hsum, hbound⟩ := Real.summable_negMulLog_and_tsum_le_gibbs
     p q h β Z hp hp_hasSum hph_hasSum.summable hqs hq.2 hqpos hZpos hlog

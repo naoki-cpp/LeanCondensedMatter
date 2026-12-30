@@ -928,11 +928,11 @@ using a zero-consumer signal as grounds for changing its retention.
 - `PVM.orthogonalIdempotents` — With measurable singleton outcomes, sharp effects are idempotent and have zero product at distinct outcomes. No finiteness or countability assumption is needed.
 - `PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_moments` — Identifies the zeroth Fourier kernel with its real cosine-moment expansion before comparison with a special function.
 - `PolarRadialKernels.polarFourierZerothMoments_summable` — Establishes absolute summability of the Fourier moment series for every real argument, independently of the Bessel identification.
-- `PowerSeries.coefficientSum_C_mul` — Multiplication by a constant commutes with the total coefficient sum even for nonsummable coefficient sequences.
-- `PowerSeries.coefficientSum_X_mul` — The vanishing constant coefficient makes the successor shift valid for the total sum even without convergence.
-- `PowerSeries.coefficientSum_one` — The total coefficient sum of the unit series is one at every field element, independently of an evaluation homomorphism.
+- `PowerSeries.coefficientSum_C_mul` — Multiplication by a constant scales the coefficient sum at any point of convergence.
+- `PowerSeries.coefficientSum_X_mul` — Shifting a convergent coefficient series by one degree scales its sum by the evaluation point.
+- `PowerSeries.coefficientSum_one` — The unit series converges to one at every field element.
 - `PowerSeries.egfCoeff_C_mul` — Extracts a left scalar from a factorial-scaled coefficient over any semiring using centrality of natural casts, without requiring the scalar to commute with the series.
-- `PowerSeries.hasSum_coefficientSum_X_mul` — The successor shift supplies a new convergence witness for multiplication by X rather than just equality of total sums.
+- `PowerSeries.hasSum_coefficientSum_X_mul` — The successor shift supplies a convergence witness for multiplication by X.
 - `PowerSeries.hasSum_coefficientSum_mul` — Transfers formal multiplication to the Cauchy product under explicit norm summability and sum witnesses, without completeness of the coefficient field.
 - `QuantumMechanics.SingleParticle.Continuum.symmetrizedPositionMomentumWedge_eq_rotationDerivative` — Under the Cartesian position and momentum realization hypotheses, the symmetrized local orbital operator is the pointwise derivative of the half-density-weighted inverse rotation, with factor iℏ. This is not a global unitary flow.
 - `PlanarRotation.hasDerivAt_halfDensityPullback_zero` — The half-density pullback has the symmetrized derivative at zero for functions valued in a real normed space.

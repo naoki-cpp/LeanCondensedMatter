@@ -100,7 +100,7 @@ theorem inner_regularizedBornCollisionIntegral_scalarOrbitalBlock
   have hr (q : P) : r p q + r q p = ((2 * D q : ℝ) : ℂ) := by
     have hflip : (energy q - energy p) / hbar = -((energy p - energy q) / hbar) := by ring
     simp only [r, hflip, Complex.ofReal_neg, mul_neg, ← sub_eq_add_neg, D]
-    exact Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel _ _
+    exact Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel _ _ hη.ne'
   have houter (ω : Ω) :
       (∑ n : P × I, (v ω (p, i) n * k ω n (p, j) - k ω (p, i) n * v ω n (p, j))) =
         ∑ q, ((2 * D q * ‖u ω p q‖ ^ 2 : ℝ) : ℂ) * (ρ p i j - ρ q i j) := by
