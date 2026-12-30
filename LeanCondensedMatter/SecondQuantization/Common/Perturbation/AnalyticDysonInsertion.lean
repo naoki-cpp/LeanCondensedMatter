@@ -289,12 +289,6 @@ private theorem continuous_orderedInteractionProduct (energy : Config → ℝ)
   continuous_list_prod l fun i _ =>
     ((continuous_continuousInteractionPicture energy V).comp (continuous_apply i)).neg
 
-private theorem continuousDiagonalEvolution_mul_assoc (energy : Config → ℝ)
-    (s t : ℝ) (X : FiniteContinuousOperator Config) :
-    continuousDiagonalEvolution energy s * (continuousDiagonalEvolution energy t * X) =
-      continuousDiagonalEvolution energy (s + t) * X := by
-  rw [← mul_assoc, continuousDiagonalEvolution_add]
-
 /-- A one-insertion time-order sector of the unnormalized free-weighted
 interaction-picture trace is the corresponding ordered product of the
 interacting propagator coefficients. The fixed observable is transported
@@ -313,11 +307,10 @@ theorem orderedSimplexCutIntegral_interactionPicture_trace
           dysonPropagatorCoeff energy V c (n - k)) := by
   refine (Dyson.orderedSimplexCutIntegral_map_prod _ (continuous_continuousInteractionPicture energy V)
     (freeWeightedTrace energy β) (continuousInteractionPicture energy A c) n k hk c β).trans ?_
-  rw [dysonCoeff_continuousInteractionPicture_add]
   simp only [freeWeightedTrace, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
-    continuousInteractionPicture_eq_conj, dysonPropagatorCoeff,
-    finiteContinuousOperator_dysonCoeff_eq_coeff, mul_assoc, continuousDiagonalEvolution_mul_assoc,
-    neg_add_cancel, continuousDiagonalEvolution_zero, one_mul, show -β + c = -(β - c) by ring]
+    continuousInteractionPicture_eq_conj, dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff,
+    mul_assoc, Dyson.coeff_shift_mul _ _ (continuousDiagonalEvolution_zero energy)
+      (continuousDiagonalEvolution_add energy) (continuousInteractionPicture_add energy V)]
 
 /-- A two-insertion time-order sector gives the unnormalized thermal
 trace of three propagator coefficients separated by the fixed observables,
@@ -340,12 +333,10 @@ theorem orderedSimplexTwoCutIntegral_interactionPicture_trace
   refine (Dyson.orderedSimplexTwoCutIntegral_map_prod _ (continuous_continuousInteractionPicture energy V)
     (freeWeightedTrace energy β) (continuousInteractionPicture energy A d)
     (continuousInteractionPicture energy B c) n k m hkm c d β).trans ?_
-  simp only [dysonCoeff_continuousInteractionPicture_add]
   simp only [freeWeightedTrace, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
-    continuousInteractionPicture_eq_conj, dysonPropagatorCoeff,
-    finiteContinuousOperator_dysonCoeff_eq_coeff, mul_assoc, continuousDiagonalEvolution_mul_assoc,
-    neg_add_cancel, continuousDiagonalEvolution_zero, one_mul,
-    show -β + d = -(β - d) by ring, show -d + c = -(d - c) by ring]
+    continuousInteractionPicture_eq_conj, dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff,
+    mul_assoc, Dyson.coeff_shift_mul _ _ (continuousDiagonalEvolution_zero energy)
+      (continuousDiagonalEvolution_add energy) (continuousInteractionPicture_add energy V)]
 
 /-- Agreement with the one-insertion trace away from the cut in the open chamber suffices
 to identify the thermal trace coefficient. -/
