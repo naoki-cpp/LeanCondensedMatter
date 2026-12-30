@@ -1,3 +1,9 @@
+import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Gibbs
@@ -10,8 +16,10 @@ set_option linter.style.header false
 /-!
 # The finite Peierls coupling germ at nonreal energy
 
-For the same affine grand-canonical Hamiltonian, the actual finite Peierls response with its
-mixed contact is represented by the Liouville resolvent and the normalized complex Gibbs trace.
+The finite Peierls response with its mixed contact is represented by the Liouville
+resolvent and the normalized complex Gibbs trace of `Hλ − μN`. For real coupling the
+number-conserving interaction allows the current to evolve with `Hλ` while the
+thermal state retains the chemical potential.
 Real-coupling self-adjointness suffices: the eigenbasis used to check equality need not vary
 analytically. At a positive Matsubara energy the resulting Taylor series is the existing
 integrated grouped Dyson coefficient series plus the normalized contact series. The identity
@@ -30,6 +38,7 @@ open scoped QuantumTheory.PeierlsPhase
 
 open QuantumTheory QuantumTheory.LinearResponse ContinuousLinearMap Filter
 open scoped Topology BigOperators
+open AlgebraicFock (finiteHilbertDgamma)
 
 noncomputable section
 
@@ -67,6 +76,53 @@ def peierlsCouplingHamiltonian (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     lam • Common.ladderInteractionOn Finset.univ create annihilate
       Common.NumberConservingVertexLabel.localLeg g)
 
+/-- The chemical potential shifts the generator by `−μN` at every coupling. -/
+theorem peierlsCouplingHamiltonian_eq_sub
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (μ : ℝ) (g : Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ) :
+    peierlsCouplingHamiltonian b K μ g lam =
+      peierlsCouplingHamiltonian b K 0 g lam - (μ : ℂ) • finiteHilbertDgamma b LinearMap.id := by
+  simp only [peierlsCouplingHamiltonian, Complex.ofReal_zero, zero_smul, sub_zero, map_add]
+  change finiteHilbertDgamma b (K - (μ : ℂ) • LinearMap.id) + _ =
+    finiteHilbertDgamma b K + _ - _
+  rw [map_sub, map_smul, sub_add_eq_add_sub]
+
+/-- Removing the real chemical-potential shift preserves self-adjointness. -/
+theorem isSelfAdjoint_peierlsCouplingHamiltonian_iff
+    {b : Module.Basis Mode ℂ (Site →₀ ℂ)} {K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)}
+    {μ : ℝ} {g : Common.NumberConservingVertexLabel Mode r → ℂ} {lam : ℂ} :
+    IsSelfAdjoint (peierlsCouplingHamiltonian b K μ g lam) ↔
+      IsSelfAdjoint (peierlsCouplingHamiltonian b K 0 g lam) := by
+  have hN : IsSelfAdjoint (finiteHilbertDgamma b LinearMap.id) := by
+    rw [isSelfAdjoint_iff]
+    exact AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix b LinearMap.id LinearMap.id
+      (by intro i j; simp [Module.Basis.repr_self, Finsupp.single_apply, eq_comm])
+  have hμ : IsSelfAdjoint (μ : ℂ) := by simp [isSelfAdjoint_iff]
+  rw [peierlsCouplingHamiltonian_eq_sub]
+  refine ⟨fun h => ?_, fun h => h.sub (hμ.smul hN)⟩
+  simpa only [sub_add_cancel] using h.add (hμ.smul hN)
+
+private theorem number_commutes_oneBody
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
+    Commute (finiteHilbertDgamma b LinearMap.id) (finiteHilbertDgamma b X) :=
+  (commute_iff_lie_eq.mpr (AlgebraicFock.totalNumberOperator_commutes_dGamma _ X)).map
+    (AlgebraicFock.finiteHilbertOperatorAlgEquiv b)
+
+/-- Every interaction in the Peierls family preserves total particle number. -/
+theorem number_commutes_peierlsCouplingHamiltonian
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (μ : ℝ) (g : Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ) :
+    Commute (finiteHilbertDgamma b LinearMap.id) (peierlsCouplingHamiltonian b K μ g lam) := by
+  have hN : finiteHilbertDgamma b LinearMap.id =
+      Common.finiteHilbertOperatorAlgEquiv (totalNumberOperator (Mode := Mode)) :=
+    congrArg (fun T => Common.finiteHilbertOperatorAlgEquiv T)
+      (AlgebraicFock.occupationConjugate_totalNumberOperator b)
+  rw [peierlsCouplingHamiltonian, map_add, map_smul]
+  refine (number_commutes_oneBody b (K - (μ : ℂ) • LinearMap.id)).add_right ?_
+  rw [hN]
+  exact ((totalNumberOperator_commutes_ladderInteractionOn Finset.univ g).map
+    Common.finiteHilbertOperatorAlgEquiv).smul_right lam
+
 /-- The single finite Peierls germ evaluated at the chosen complex energy.
 Its current and contact vertices stay fixed as the interaction coupling varies. -/
 def peierlsLiouvilleResponse (b : Module.Basis Mode ℂ (Site →₀ ℂ))
@@ -84,31 +140,46 @@ private def realPeierlsSystem (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     BoundedFreeSystem Fock :=
   ⟨⟨_, ht⟩, hbar, hhbar⟩
 
-/-- For a real coupling, the Liouville expression at finite positive switching is the actual
-causal Peierls channel with its normalized Gibbs state and unchanged mixed contact. -/
+/-- At real coupling and positive switching the causal current evolves under the
+physical interacting Hamiltonian. The Gibbs state uses `Hλ − μN` for both the
+commutator and the mixed contact. -/
 theorem peierlsLiouvilleResponse_ofReal_eq_causal
     (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)
     (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (β μ q hbar : ℝ) [NeZero hbar] (hhbar : 0 < hbar)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (t ω η : ℝ) (hη : 0 < η)
     (ht : IsSelfAdjoint (peierlsCouplingHamiltonian b K μ g (t : ℂ))) :
-    let system : BoundedFreeSystem Fock := ⟨⟨_, ht⟩, hbar, hhbar⟩
+    let physical : BoundedFreeSystem Fock :=
+      ⟨⟨_, isSelfAdjoint_peierlsCouplingHamiltonian_iff.mp ht⟩, hbar, hhbar⟩
     let channel := peierlsResponseChannel b geometry measured source K hbar q
     peierlsLiouvilleResponse b geometry measured source K β μ q hbar g
         (Complex.ofReal (hbar * ω) + Complex.I * Complex.ofReal (hbar * η)) (t : ℂ) =
-      channel.infiniteTimeAdiabaticResponse (_hbar_ne := ⟨hhbar.ne'⟩) (freePropagatorGroup system) hbar
-        (gibbsState system.hamiltonian β).expectation ω η := by
+      channel.infiniteTimeAdiabaticResponse (_hbar_ne := ⟨hhbar.ne'⟩) (freePropagatorGroup physical) hbar
+        (gibbsState ⟨_, ht⟩ β).expectation ω η := by
+  intro physical channel
   let system := realPeierlsSystem b K μ hbar hhbar g t ht
-  let channel := peierlsResponseChannel b geometry measured source K hbar q
+  let C := -((μ : ℂ) • finiteHilbertDgamma b LinearMap.id)
+  have hshift : system.hamiltonian.1 = physical.hamiltonian.1 + C :=
+    (peierlsCouplingHamiltonian_eq_sub b K μ g t).trans (sub_eq_add_neg _ _)
+  have hCH : Commute C physical.hamiltonian.1 :=
+    ((number_commutes_peierlsCouplingHamiltonian b K 0 g t).smul_left (μ : ℂ)).neg_left
+  have hCA : Commute C channel.measured :=
+    ((number_commutes_oneBody b
+      (LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured)).smul_left
+        (μ : ℂ)).neg_left
+  have horbit := heisenbergEvolution_eq_of_commutingShift system physical rfl C channel.measured
+    hshift hCH hCA
   change channel.liouvilleResponse system.hamiltonian.1
       (Common.finiteComplexGibbsFunctional system.hamiltonian.1 β) _ =
-    channel.infiniteTimeAdiabaticResponse (_hbar_ne := ⟨hhbar.ne'⟩) (freePropagatorGroup system) hbar
+    channel.infiniteTimeAdiabaticResponse (freePropagatorGroup physical) system.hbar
       (gibbsState system.hamiltonian β).expectation ω η
   let data := EnergyEigenbasisLehmannData.ofGibbs system β
   rw [Common.finiteComplexGibbsFunctional_eq_gibbs_expectation,
     gibbsState_eq_eigenbasisDensityOperator system data β (fun _ => rfl),
     Complex.ofReal_mul, Complex.ofReal_mul]
-  exact (channel.infiniteTimeAdiabaticResponse_eq_liouvilleResponse system data ω η hη).symm
+  refine (channel.infiniteTimeAdiabaticResponse_eq_liouvilleResponse system data ω η hη).symm.trans ?_
+  simp only [ResponseChannel.infiniteTimeAdiabaticResponse, commutatorSusceptibility,
+    horbit, heisenbergEvolution_zero]
 
 private theorem analyticAt_peierlsCouplingHamiltonian
     (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
@@ -202,16 +273,17 @@ theorem finiteWeightedSum_peierlsLiouvilleConductivity_ofReal_eq_causal
     (β μ q hbar : ℝ) [NeZero hbar] (hhbar : 0 < hbar)
     (g : Ω → Common.NumberConservingVertexLabel Mode r → ℂ) (t ω η : ℝ)
     (hη : 0 < η) (ht : ∀ s, IsSelfAdjoint (peierlsCouplingHamiltonian (b s) (K s) μ (g s) (t : ℂ))) :
-    let system (s : Ω) : BoundedFreeSystem Fock := ⟨⟨_, ht s⟩, hbar, hhbar⟩
+    let physical (s : Ω) : BoundedFreeSystem Fock :=
+      ⟨⟨_, isSelfAdjoint_peierlsCouplingHamiltonian_iff.mp (ht s)⟩, hbar, hhbar⟩
     let channel := fun s => peierlsResponseChannel (b s) geometry measured source (K s) hbar q
     let z := Complex.ofReal (hbar * ω) + Complex.I * Complex.ofReal (hbar * η)
     let σ := QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η
     LinearMap.finiteWeightedSum weight (fun s =>
       σ (peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q hbar (g s) z (t : ℂ))) =
     LinearMap.finiteWeightedSum weight (fun s =>
-      σ ((channel s).infiniteTimeAdiabaticResponse (_hbar_ne := ⟨hhbar.ne'⟩) (freePropagatorGroup (system s)) hbar
-        (gibbsState (system s).hamiltonian β).expectation ω η)) := by
-  intro system channel z σ
+      σ ((channel s).infiniteTimeAdiabaticResponse (_hbar_ne := ⟨hhbar.ne'⟩) (freePropagatorGroup (physical s)) hbar
+        (gibbsState ⟨_, ht s⟩ β).expectation ω η)) := by
+  intro physical channel z σ
   apply congrArg (LinearMap.finiteWeightedSum weight (E := ℂ))
   funext s
   exact congrArg σ (peierlsLiouvilleResponse_ofReal_eq_causal (b s) geometry measured source
