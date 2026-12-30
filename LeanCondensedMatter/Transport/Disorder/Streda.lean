@@ -111,19 +111,24 @@ theorem average_regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders
 
 /-- Signed correction to the Bastin integral for a supplied RA trace. -/
 def retardedAdvancedCorrection (Γ : ℝ) (X Y : H →L[ℂ] H)
-    (a d : ℝ) (f' trace : ℝ → ℂ) : ℂ :=
+    (a d : ℝ) (f' trace : ℝ → ℂ)
+    (_hi : IntervalIntegrable (fun E => f' E *
+      (D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y - trace E)) volume a d) : ℂ :=
   ∫ E in a..d, f' E *
     (D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y - trace E)
 
 /-- Integrated residual estimate for any supplied propagators and dressed vertex. -/
 theorem norm_retardedAdvancedCorrection_le (Γ : ℝ) (hΓ : Γ ≠ 0)
     (X Y : H →L[ℂ] H) (a d : ℝ) (had : a ≤ d) (f' : ℝ → ℂ)
-    (R Z A : ℝ → H →L[ℂ] H) :
+    (R Z A : ℝ → H →L[ℂ] H)
+    (hi : IntervalIntegrable (fun E => f' E *
+      (D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y -
+        twoGreenVertexTraceKernel X (R E) (Z E) (A E))) volume a d) :
     let bound := fun E => ‖f' E‖ * (((Module.finrank ℂ H : ℝ) * ‖X‖) *
-      D.twoGreenInsertionResidualBound E Γ E (-Γ) Y (R E) (Z E) (A E))
+      D.twoGreenInsertionResidualBound E Γ E (-Γ) (neg_ne_zero.mpr hΓ) Y (R E) (Z E) (A E))
     IntervalIntegrable bound volume a d →
       ‖D.retardedAdvancedCorrection Γ X Y a d f'
-        (fun E => twoGreenVertexTraceKernel X (R E) (Z E) (A E))‖ ≤ ∫ E in a..d, bound E := by
+        (fun E => twoGreenVertexTraceKernel X (R E) (Z E) (A E)) hi‖ ≤ ∫ E in a..d, bound E := by
   intro bound hint
   unfold retardedAdvancedCorrection
   refine intervalIntegral.norm_integral_le_of_norm_le had (.of_forall ?_) hint
@@ -145,7 +150,9 @@ theorem average_bastin_add_retardedAdvancedCorrection
     (hmodel : IntervalIntegrable (fun E => f' E * trace E) volume a d) :
     D.average (fun s => regularizedTracedBastinEnergyIntegral
       (D.configurationHamiltonian s).1 X Y Γ a d f) +
-      D.retardedAdvancedCorrection Γ X Y a d f' trace =
+      D.retardedAdvancedCorrection Γ X Y a d f' trace (by
+        simp only [mul_sub]
+        exact (D.integral_weightedAveragedRetardedAdvanced Γ a d hΓ.ne' f' hfi X Y).1.sub hmodel) =
     -(∫ E in a..d, f' E * trace E) +
       D.average (fun s =>
         let H := (D.configurationHamiltonian s).1

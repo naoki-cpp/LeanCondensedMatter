@@ -159,7 +159,7 @@ theorem circleCollision_fourier (W : ℝ → ℝ) (hW : IntervalIntegrable W vol
   rw [circleCollision_eq_gain_sub W _ hW (by simp only [AngularHarmonics.fourier_two_pi_apply]; fun_prop),
     circleGain,
     AngularHarmonics.intervalAverage_mul_fourier_translate W hW, sub_mul, map_sub,
-    ← AngularHarmonics.intervalAverage_eq_fourierCoeffOn_zero, ← Complex.real_smul,
+    ← AngularHarmonics.intervalAverage_eq_fourierCoeffOn_zero W hW, ← Complex.real_smul,
     map_smul, smul_eq_mul]
 
 /-- The relaxation rate is the real part of the loss-minus-gain multiplier.

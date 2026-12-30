@@ -22,10 +22,16 @@ open scoped Topology Pointwise
 def momentumDisk (R : ℝ) : Set (Fin 2 → ℝ) :=
   Complex.measurableEquivPi '' Metric.closedBall (0 : ℂ) R
 
-/-- Cartesian momenta in a fixed disk whose two coordinates are multiples of `1/n`. -/
+/-- Cartesian momenta in a fixed disk whose two coordinates are multiples of `1/n`.
+The grid is empty when there is no positive mesh index. -/
 def cutoffMomentumGrid (R : ℝ) (n : ℕ) : Set (Fin 2 → ℝ) :=
-  momentumDisk R ∩ (n : ℝ)⁻¹ •
-    (Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 2))) : Set (Fin 2 → ℝ))
+  momentumDisk R ∩ (if n = 0 then ∅ else (n : ℝ)⁻¹ •
+    (Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 2))) : Set (Fin 2 → ℝ)))
+
+theorem cutoffMomentumGrid_eq (R : ℝ) {n : ℕ} (hn : n ≠ 0) :
+    cutoffMomentumGrid R n = momentumDisk R ∩ (n : ℝ)⁻¹ •
+      (Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 2))) : Set (Fin 2 → ℝ)) := by
+  rw [cutoffMomentumGrid, ite_eq_right hn]
 
 /-- Centered Cartesian coordinates of a torus momentum label, in units of the
 mesh spacing `1/n`. At the Nyquist tie the positive representative is used. -/
@@ -48,6 +54,7 @@ private theorem abs_coord_le_of_mem_disk {p : Fin 2 → ℝ} {R : ℝ} (hp : p �
 
 private theorem centered_mem_grid {N : ℕ} (n : ℕ) (hn : 0 < n) (R : ℝ) (k : ZMod N × ZMod N)
     (hk : centeredMomentum n hn k ∈ momentumDisk R) : centeredMomentum n hn k ∈ cutoffMomentumGrid R n := by
+  rw [cutoffMomentumGrid_eq R hn.ne']
   refine ⟨hk, ?_⟩
   have h : ![(k.1.valMinAbs : ℝ), (k.2.valMinAbs : ℝ)] ∈
       Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 2))) := by
@@ -71,6 +78,7 @@ private theorem centered_injective {N : ℕ} {n : ℕ} (hn : 0 < n) :
 private theorem exists_centered_of_mem_grid {N n : ℕ} [NeZero N] (hn : 0 < n) {R : ℝ}
     (hNyquist : 2 * R * (n : ℝ) < (N : ℝ)) {p : Fin 2 → ℝ}
     (hp : p ∈ cutoffMomentumGrid R n) : ∃ k : ZMod N × ZMod N, centeredMomentum n hn k = p := by
+  rw [cutoffMomentumGrid_eq R hn.ne'] at hp
   obtain ⟨v, hv, he⟩ := hp.2
   choose q hq using (mem_integer_span v).mp hv
   have coord (j : Fin 2) : (q j : ℝ) / n = p j := by
@@ -121,16 +129,31 @@ private theorem volume_frontier_momentumDisk (R : ℝ) : volume (frontier (momen
     (Complex.volume_preserving_equiv_pi.symm _).measure_preimage_equiv]
   exact measure_mono_null Metric.frontier_closedBall_subset_sphere (Measure.addHaar_sphere _ _ _)
 
-/-- The cutoff grid is finite, since every scalar dilation of the lattice has finite intersection with the disk. -/
-theorem finite_cutoffMomentumGrid (R : ℝ) (n : ℕ) :
-    (cutoffMomentumGrid R n).Finite := by
-  unfold cutoffMomentumGrid
-  generalize (n : ℝ)⁻¹ = c
+theorem integrableOn_momentumDisk {E : Type*} [NormedAddCommGroup E]
+    {f : (Fin 2 → ℝ) → E} (hf : Continuous f) (R : ℝ) :
+    IntegrableOn f (momentumDisk R) :=
+  hf.continuousOn.integrableOn_compact (isCompact_momentumDisk R)
+
+/-- A scalar dilation of the integer lattice meets a bounded disk in a finite set. -/
+instance (R c : ℝ) : Finite ↥(momentumDisk R ∩ c •
+    (Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 2))) : Set (Fin 2 → ℝ))) := by
+  apply Set.Finite.to_subtype
   by_cases hc : c = 0
   · rw [hc]
     exact (Set.subsingleton_zero_smul_set _).finite.subset Set.inter_subset_right
   rw [← Submodule.coe_pointwise_smul, ZSpan.smul _ hc]
   exact ZSpan.setFinite_inter _ (isCompact_momentumDisk R).isBounded
+
+/-- Every cutoff grid is finite. -/
+theorem finite_cutoffMomentumGrid (R : ℝ) (n : ℕ) :
+    (cutoffMomentumGrid R n).Finite := by
+  by_cases hn : n = 0
+  · simp [cutoffMomentumGrid, hn]
+  rw [cutoffMomentumGrid_eq R hn]
+  exact Set.finite_coe_iff.mp inferInstance
+
+instance (R : ℝ) (n : ℕ) : Finite (cutoffMomentumGrid R n) :=
+  (finite_cutoffMomentumGrid R n).to_subtype
 
 /-- With cell area `1/n²`, an unweighted complex-valued disk mesh converges to
 the two-dimensional Lebesgue integral. The same result applies in displacement coordinates. -/
@@ -147,6 +170,8 @@ theorem tendsto_cutoffMomentumGrid_integral (R : ℝ) (f : (Fin 2 → ℝ) → �
   rw [← setIntegral_re_add_im (hf.continuousOn.integrableOn_compact hs)]
   apply h.congr'
   filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+  simp only [Function.comp_apply]
+  rw [← cutoffMomentumGrid_eq R hn.ne']
   letI := (finite_cutoffMomentumGrid R n).fintype
   have hsum := (hasSum_fintype (fun k : cutoffMomentumGrid R n => f k)).summable
   change ((↑((∑' k : cutoffMomentumGrid R n, (f k).re) / (n : ℝ) ^ Fintype.card (Fin 2)) : ℂ) +

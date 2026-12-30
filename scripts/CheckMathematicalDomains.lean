@@ -638,6 +638,8 @@ private partial def witnesses (env : Environment) (e : Expr) : Array Expr := Id.
 -- matching declaration binders before applying the proof, e.g. an auxiliary
 -- operator used to prove integrability but absent from the integrand.
 private partial def specializeWitness (p : Expr) : MetaM Expr := do
+  if let .letE _ _ v body _ := p.consumeMData then
+    return ← specializeWitness (body.instantiate1 v)
   let .lam n t body bi := p.consumeMData | return p
   let ctx ← getLCtx
   let some d := ctx.findDecl? (fun d =>
@@ -645,42 +647,88 @@ private partial def specializeWitness (p : Expr) : MetaM Expr := do
     then some d else none) | return p
   specializeWitness (body.instantiate1 d.toExpr)
 
+-- Project the regularity claim before applying the witness. The value of
+-- a sum or derivative need not occur in the goal, even for a local family.
 private def fromWitnesses (goal : MVarId) (proofs : Array Expr) : MetaM Unit := do
-  let target ← goal.getType
+  let target ← instantiateMVars (← goal.getType)
   let rules := if target.isAppOf `Summable then #[`HasSum.summable]
     else if target.isAppOf `Multipliable then #[`HasProd.multipliable]
     else if target.isAppOf `DifferentiableAt then
       #[`HasDerivAt.differentiableAt, `HasFDerivAt.differentiableAt]
     else if target.isAppOf `IntervalIntegrable then
       #[`Continuous.intervalIntegrable, `ContinuousOn.intervalIntegrable]
+    else if target.isAppOf `MeasureTheory.Integrable then
+      #[`MeasureTheory.IntegrableOn.integrable]
     else #[]
   for original in proofs do
-    let pf ← specializeWitness original
     let saved ← saveState
     try
+      let pf ← specializeWitness original
       let ty ← inferType pf
       let pf ← if ty.getForallBody.isAppOf `And then
           forallTelescope ty fun xs _ => do
             mkLambdaFVars xs (← mkAppM ``And.left #[mkAppN pf xs])
         else pure pf
-      let head := (← inferType pf).getForallBody.getAppFn.constName?
+      let t ← inferType pf
+      let head := t.getForallBody.getAppFn.constName?
       let mut g := goal
       let mut pending := []
-      if head != target.getAppFn.constName? &&
-          !(head == some `MeasureTheory.IntegrableOn && target.isAppOf `MeasureTheory.Integrable) then
-        let some r := rules.find? (fun n => some n.getPrefix == head) | continue
-        let h :: rest ← g.applyConst r | continue
-        g := h
-        pending := rest
-      let sub ← if head == some `MeasureTheory.IntegrableOn || target.isAppOf `DifferentiableAt then g.apply pf
-        else withReducibleAndInstances <| g.apply pf
-      withReducibleAndInstances do
-        for p in sub ++ pending do
-          unless ← p.isAssigned do p.assumption
+      let mut proof := pf
+      if head != target.getAppFn.constName? then
+        let some r := rules.find? (fun n => some n.getPrefix == head) | failure
+        if target.isAppOf `IntervalIntegrable then
+          let h :: rest ← g.applyConst r | failure
+          g := h
+          pending := rest
+        else
+          proof ← forallTelescope t fun xs _ => do
+            mkLambdaFVars xs (← mkAppM r #[mkAppN pf xs])
+      let sub ← if head == some `MeasureTheory.IntegrableOn || target.isAppOf `DifferentiableAt then
+          g.apply proof
+        else withReducibleAndInstances <| g.apply proof
+      for p in sub ++ pending do
+        unless ← p.isAssigned do
+          if (← p.getType).isAppOf `Membership.mem then p.assumption
+          else withReducibleAndInstances <| p.assumption
       unless (← instantiateMVars (mkMVar goal)).hasMVar do return
     catch _ => pure ()
     saved.restore
   failure
+
+-- A bound may be a field of a bundled hypothesis, e.g. angular
+-- integrability at each radius in a disk. Keep its entire telescope.
+private def localWitnesses (target : Expr) : MetaM (Array Expr) := do
+  let env ← getEnv
+  let mut out := #[]
+  for d in ← getLCtx do
+    let t := d.type.consumeMData
+    if witnessKind t.getForallBody then
+      if t.isForall || t.getAppFn != target.getAppFn then out := out.push d.toExpr
+      continue
+    let some s := t.getAppFn.constName? | continue
+    let some idx := env.const2ModIdx.get? s | continue
+    unless env.header.moduleNames[idx.toNat]!.getRoot == `LeanCondensedMatter do continue
+    let some info := getStructureInfo? env s | continue
+    for field in info.fieldNames do
+      let some proj := getProjFnForField? env s field | continue
+      let some c := env.find? proj | continue
+      unless witnessKind c.type.getForallBody do continue
+      let pf := mkApp (mkAppN (mkConst proj t.getAppFn.constLevels!) t.getAppArgs) d.toExpr
+      out := out.push pf
+  return out
+
+open MeasureTheory in
+private theorem intervalSum {ι E : Type*} [NormedAddCommGroup E]
+    {a b : ℝ} {μ : Measure ℝ} (s : Finset ι) {f : ι → ℝ → E}
+    (h : ∀ i ∈ s, IntervalIntegrable (f i) μ a b) :
+    IntervalIntegrable (fun x => ∑ i ∈ s, f i x) μ a b := by
+  simpa only [← Finset.sum_apply] using IntervalIntegrable.sum s h
+
+open MeasureTheory in
+private theorem intervalOfReal {a b : ℝ} {μ : Measure ℝ} {f : ℝ → ℝ}
+    (h : IntervalIntegrable f μ a b) :
+    IntervalIntegrable (fun x => (f x : ℂ)) μ a b :=
+  ⟨h.1.ofReal, h.2.ofReal⟩
 
 open Mathlib.Meta.FunProp in
 private def byContinuity (goal : MVarId) (disch : Expr → MetaM (Option Expr)) : MetaM Unit := do
@@ -804,7 +852,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
     let x := target.appFn!.appArg!
     if let some val := (← x.fvarId!.getDecl).value? then
       let unfolded := mkApp2 target.appFn!.appFn! val target.appArg!
-      if let some proof ← evidence unfolded lemmas (fuel - 1) then
+      if let some proof ← evidence unfolded lemmas (fuel - 1) proofs facts then
         if fuel == 8 then checkWithKernel (mkExpectedPropHint proof target)
         return some proof
   let rules := if target.isAppOf `ContinuousLinearMap.IsHilbertSchmidt then
@@ -831,12 +879,15 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       #[`HasProd.multipliable, `Multipliable.of_finite, `multipliable_one_add_of_summable]
     else if target.isAppOf `IntervalIntegrable then
       #[`intervalIntegrable_const, `Continuous.intervalIntegrable, `IntervalIntegrable.norm, `IntervalIntegrable.const_mul, `IntervalIntegrable.mul_const, `IntervalIntegrable.add,
-        `IntervalIntegrable.sub, `IntervalIntegrable.smul, `IntervalIntegrable.symm,
+        `IntervalIntegrable.sub, `IntervalIntegrable.smul, `IntervalIntegrable.neg,
+        ``intervalOfReal,
+        `IntervalIntegrable.symm,
         `ContinuousOn.intervalIntegrable_of_Icc, `ContinuousOn.intervalIntegrable]
     else if target.isAppOf `MeasureTheory.Integrable then
       #[``sqMass, ``sqMassReal, `MeasureTheory.Integrable.norm, `MeasureTheory.Integrable.add, `MeasureTheory.Integrable.sub,
         `MeasureTheory.Integrable.const_mul, `MeasureTheory.Integrable.mul_const,
-        `MeasureTheory.Integrable.smul, `Continuous.integrable_of_hasCompactSupport]
+        `MeasureTheory.Integrable.smul, `MeasureTheory.Integrable.neg, `MeasureTheory.Integrable.ofReal,
+        `Continuous.integrable_of_hasCompactSupport]
     else if target.isAppOf `DifferentiableAt then
       #[`HasDerivAt.differentiableAt, `HasFDerivAt.differentiableAt, `Differentiable.differentiableAt]
     else if target.isAppOfArity `Ne 3 && ty.isConstOf `Complex then
@@ -885,8 +936,14 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   -- Try their direct proof before specializing unrelated local witnesses.
   let elementary := if fuel == 8 && target.isAppOf `IntervalIntegrable &&
       target.getAppArgs[3]!.isLambda then #[`continuousIntegral] else #[]
-  let order := #[`assumption] ++ subtype ++ localRules ++ elementary ++ extracted ++ indexed ++ numeral ++ basic ++ #[`instanceProof] ++
-    rules ++ referenced ++ extra ++ smooth
+  let family := if analyticResult target then #[`localWitness] else #[]
+  let summands := if (target.isAppOf `IntervalIntegrable || target.isAppOf `MeasureTheory.Integrable) &&
+      (target.find? (·.isAppOf `Finset.sum)).isSome then #[`integralSum] else #[]
+  let product := if target.isAppOf `IntervalIntegrable && fuel ≥ 7 &&
+      target.getAppArgs[3]!.isLambda && target.getAppArgs[3]!.bindingBody!.isAppOf `HMul.hMul then
+      #[`IntervalIntegrable.mul_continuousOn, `IntervalIntegrable.continuousOn_mul] else #[]
+  let order := #[`assumption] ++ subtype ++ localRules ++ family ++ elementary ++ indexed ++ extracted ++ summands ++ numeral ++ basic ++ #[`instanceProof] ++
+    rules ++ referenced ++ extra ++ smooth ++ product
   for rule in order do
     let ok : Option Expr ← withoutModifyingState do
       try
@@ -910,6 +967,15 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
                 goal.mvarId!.assign pf
                 break
             catch _ => pure ()
+        else if rule == `localWitness then
+          fromWitnesses goal.mvarId! (← localWitnesses target)
+        else if rule == `integralSum then
+          let n := if target.isAppOf `IntervalIntegrable then ``intervalSum else `MeasureTheory.integrable_finsetSum
+          let [sub] ← withReducibleAndInstances <| goal.mvarId!.applyConst n | return none
+          let cond ← instantiateMVars (← sub.getType)
+          if cond.hasMVar then return none
+          let some pf ← evidence cond lemmas (fuel - 1) proofs facts | return none
+          sub.assign pf
         else if rule == `continuousIntegral then
           let [sub] ← goal.mvarId!.applyConst `Continuous.intervalIntegrable | return none
           byContinuity sub fun _ => pure none
@@ -1245,6 +1311,12 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
       body := .lam `hWidth h (body.liftLooseBVars 0 1) .default
   return .lam n ty body bi
 
+private theorem ofUIoc {a b x : ℝ} (hx : x ∈ Set.uIoc a b) : x ∈ Set.uIcc a b :=
+  Set.uIoc_subset_uIcc hx
+
+private theorem ofIcc {a b x : ℝ} (hx : x ∈ Set.Icc a b) : x ∈ Set.uIcc a b :=
+  Set.Icc_subset_uIcc hx
+
 private theorem ofIoc {a b x : ℝ} (hx : x ∈ Set.Ioc a b) : x ∈ Set.Icc a b :=
   Set.Ioc_subset_Icc_self hx
 
@@ -1336,9 +1408,27 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         for i in [:a.size] do
           if fs.contains a[i]! then a := a.set! i (← onSet a[i]! t.appArg!)
         return some a
+  -- The function arguments to the algebraic closure lemmas are guarded
+  -- by their own integrability premises, including in nested integrals.
+  if #[`IntervalIntegrable.add, `IntervalIntegrable.sub, `IntervalIntegrable.smul,
+      `IntervalIntegrable.neg, `IntervalIntegrable.mul_const, `IntervalIntegrable.const_mul,
+      `IntervalIntegrable.mul_continuousOn, `IntervalIntegrable.continuousOn_mul].contains op then
+    let mut args := e.getAppArgs
+    let mut changed := false
+    for arg in args do
+      let t ← inferType arg
+      unless t.isAppOfArity `IntervalIntegrable 7 do continue
+      let a := t.getAppArgs
+      for i in [:args.size] do
+        if args[i]! == a[3]! && args[i]!.isLambda then
+          args := args.set! i (← onInterval args[i]! a[5]! a[6]!)
+          changed := true
+    if changed then return some args
   -- Congruence and interval conversion lemmas pass the integrand separately
   -- from its interval. Recover that interval from the instantiated conclusion.
-  if #[`intervalIntegral.integral_congr, `intervalIntegral.integral_congr_ae,
+  if #[`intervalIntegral.integral_smul, `intervalIntegral.integral_add, `intervalIntegral.integral_sub,
+      `intervalIntegral.integral_neg, `intervalIntegral.integral_mul_const, `intervalIntegral.integral_const_mul,
+      `intervalIntegral.integral_div, `intervalIntegral.integral_congr, `intervalIntegral.integral_congr_ae,
       `IntervalIntegrable.congr, `IntervalIntegrable.congr_ae,
       `intervalIntegrable_iff_integrableOn_Icc_of_le, `intervalIntegrable_iff_integrableOn_Ioc_of_le,
       `intervalIntegrable_iff].contains op then
@@ -1355,6 +1445,13 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
           if ty.isAppOfArity `IntervalIntegrable 7 && ty.getAppArgs[5]! == a[j]! &&
               ty.getAppArgs[6]! == a[j+1]! then
             functions := functions.push ty.getAppArgs[3]!
+      if t.isAppOfArity `Eq 3 then
+        let rhs := t.appArg!
+        for arg in args do
+          if arg.isLambda && (rhs.find? fun r =>
+              r.isAppOfArity `intervalIntegral 7 && r.getAppArgs[3]! == arg &&
+              r.getAppArgs[4]! == a[j]! && r.getAppArgs[5]! == a[j+1]!).isSome then
+            functions := functions.push arg
       for i in [:args.size] do
         let fn := args[i]!
         if functions.contains fn || (t.isAppOfArity `Eq 3 && t.appArg!.isAppOfArity `intervalIntegral 7 &&
@@ -1653,6 +1750,10 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr) (seen :
           return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit facts proofs seen lemmas body
       if ty.isAppOfArity `Membership.mem 5 && ty.getAppArgs[0]!.isConstOf `Real then
         let s := ty.appFn!.appArg!
+        if s.isAppOf `Set.uIoc || s.isAppOf `Set.Icc then
+          let pf ← mkAppM (if s.isAppOf `Set.uIoc then ``ofUIoc else ``ofIcc) #[x]
+          return ← withLetDecl `hWindow (← inferType pf) pf fun _ =>
+            visit facts proofs seen lemmas body
         if s.isAppOf `Set.Ioc || s.isAppOf `Set.Ico then
           let pf ← mkAppM (if s.isAppOf `Set.Ioc then ``ofIoc else ``ofIco) #[x]
           return ← withLetDecl `hClosed (← inferType pf) pf fun _ =>
@@ -1681,6 +1782,28 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr) (seen :
       for arg in e.getAppArgs do
         if let some msg ← visit facts proofs seen lemmas arg then return some msg
       return ← visit facts proofs seen lemmas (mkAppN e.getAppFn.consumeMData e.getAppArgs).headBeta
+    -- In a pointwise scalar multiple the operand is used at the
+    -- supplied argument. Verify the pointwise action before specializing.
+    if e.isAppOfArity `HSMul.hSMul 7 then
+      let fn := f.appArg!.consumeMData
+      if fn.isLambda && (fn.find? needsBound).isSome then
+        let applied := (mkApp fn x).headBeta
+        let value? ← observing? (mkAppM ``HSMul.hSMul #[f.appFn!.appArg!, applied])
+        if let some value := value? then
+          if ← withReducibleAndInstances <| isDefEq e value then
+            for arg in e.getAppArgs.set! 5 applied do
+              if let some msg ← visit facts proofs seen lemmas arg then return some msg
+            return none
+    if e.isAppOf `Pi.smul_apply then
+      let t ← inferType e
+      if t.isAppOfArity `Eq 3 then
+        let args := e.getAppArgs
+        for arg in args do
+          if arg.isLambda && (t.appArg!.find? (· == arg)).isSome then
+            for other in args do
+              unless other == arg do
+                if let some msg ← visit facts proofs seen lemmas other then return some msg
+            return ← visit facts proofs seen lemmas t.appArg!
     if let some args ← scopedArgs? e then
       for i in [:args.size] do
         if let some msg ← visit facts proofs seen lemmas args[i]! then
@@ -2021,6 +2144,28 @@ private noncomputable def gapRoot (u v x : ℝ) (_h : |v| < |u|) :=
   Real.sqrt (x ^ 2 + (u ^ 2 - v ^ 2))
 private noncomputable def wrongGapRoot (u v x : ℝ) (_h : |u| < |v|) :=
   Real.sqrt (x ^ 2 + (u ^ 2 - v ^ 2))
+private noncomputable def familyDeriv (f : ℕ → ℝ → ℝ) (x : ℝ)
+    (_h : ∀ i, HasDerivAt (f i) 1 x) (i : ℕ) := deriv (f i) x
+private noncomputable def otherDeriv (f : ℕ → ℝ → ℝ) (x y : ℝ)
+    (_h : ∀ i, HasDerivAt (f i) 1 x) (i : ℕ) := deriv (f i) y
+private noncomputable def familySeries (f : ℕ → ℕ → ℝ) (s : ℕ → ℝ)
+    (_h : ∀ i, HasSum (f i) (s i)) (i : ℕ) := ∑' j, f i j
+private noncomputable def otherSeries (f g : ℕ → ℕ → ℝ) (s : ℕ → ℝ)
+    (_h : ∀ i, HasSum (f i) (s i)) (i : ℕ) := ∑' j, g i j
+open MeasureTheory in
+private noncomputable def sumIntegral (f : ℕ → ℝ → ℝ) (s : Finset ℕ) (a b : ℝ)
+    (_h : ∀ i ∈ s, IntervalIntegrable (f i) volume a b) :=
+  ∫ x in a..b, ∑ i ∈ s, f i x
+open MeasureTheory in
+private noncomputable def wrongSumIntegral (f : ℕ → ℝ → ℝ) (s t : Finset ℕ) (a b : ℝ)
+    (_h : ∀ i ∈ s, IntervalIntegrable (f i) volume a b) :=
+  ∫ x in a..b, ∑ i ∈ t, f i x
+open MeasureTheory in
+private noncomputable def restrictedFamily (f : ℕ → ℝ → ℝ) (s : Set ℝ) (i : ℕ)
+    (_h : ∀ j, IntegrableOn (f j) s) := ∫ x in s, f i x
+open MeasureTheory in
+private noncomputable def otherRestriction (f : ℕ → ℝ → ℝ) (s t : Set ℝ) (i : ℕ)
+    (_h : ∀ j, IntegrableOn (f j) s) := ∫ x in t, f i x
 private noncomputable def goodDeriv (f : ℝ → ℝ) (x : ℝ) (_h : DifferentiableAt ℝ f x) := deriv f x
 private noncomputable def wrongPoint (f : ℝ → ℝ) (x y : ℝ) (_h : DifferentiableAt ℝ f x) := deriv f y
 private noncomputable def goodFDeriv (f : ℝ → ℝ) (x : ℝ) (_h : DifferentiableAt ℝ f x) := fderiv ℝ f x
@@ -2073,6 +2218,9 @@ run_cmd do
     unless missing.isNone == expected do
       throwError "domain proof regression for {name}: {missing}"
   for (name, expected) in #[
+      (``familyDeriv, true), (``otherDeriv, false), (``familySeries, true), (``otherSeries, false),
+      (``sumIntegral, true), (``wrongSumIntegral, false),
+      (``restrictedFamily, true), (``otherRestriction, false),
       (``remaining, true), (``beyond, false),
       (``l2Guard, true), (``wrongL2Guard, false), (``gapRoot, true), (``wrongGapRoot, false),
       (``positiveCoordinate, true), (``wrongCoordinate, false), (``mappedLimit, true), (``mappedZero, false),

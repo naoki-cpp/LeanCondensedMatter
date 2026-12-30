@@ -67,9 +67,12 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder
     let Z := fun x E => (↑((hunit x E).unit⁻¹) : Op →L[ℂ] Op) Y
     let bound := fun x E => ‖f' E‖ *
       (((Module.finrank ℂ Spinor : ℝ) * ‖X‖) *
-        D.twoGreenInsertionResidualBound E (Γ x) E (-(Γ x)) Y (R x E) (Z x E) (A x E))
-    let correction := fun x => D.retardedAdvancedCorrection (Γ x) X Y a d f'
-      (fun E => twoGreenVertexTraceKernel X (R x E) (Z x E) (A x E))
+        D.twoGreenInsertionResidualBound E (Γ x) E (-(Γ x))
+          (neg_ne_zero.mpr (S x E).broadening_pos.ne') Y (R x E) (Z x E) (A x E))
+    let trace := fun x E => twoGreenVertexTraceKernel X (R x E) (Z x E) (A x E)
+    ∀ hi : ∀ x, IntervalIntegrable (fun E => f' E *
+      (D.averagedTwoGreenVertexTraceKernelOfRegulators E (Γ x) E (-(Γ x)) X Y - trace x E)) volume a d,
+    let correction := fun x => D.retardedAdvancedCorrection (Γ x) X Y a d f' (trace x) (hi x)
     let bastin := fun x => D.average (fun s => regularizedTracedBastinEnergyIntegral
       (D.configurationHamiltonian s).1 X Y (Γ x) a d (fun E => (f E : ℂ)))
     let pref := bastinStredaTraceConductivityPrefactor hbar / vol.volume
@@ -80,14 +83,14 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder
         (D.impurityPotential s).1 (C s) (D.impurityPotential s).2 measured source hbar hhbar 0
         (η x) (hpos x))).re - pref * (bastin x + correction x).re)
       L (nhds 0) := by
-  intro X Y f f' R A Z bound correction bastin pref hint hsmall
+  intro X Y f f' R A Z bound trace hi correction bastin pref hint hsmall
   have hf (E : ℝ) : DifferentiableAt ℝ f E :=
     SecondQuantization.Fermionic.Transport.differentiableAt_fermiWeight β μ E
   have hc : Tendsto correction L (nhds 0) := by
     apply tendsto_zero_iff_norm_tendsto_zero.mpr
     apply squeeze_zero' (.of_forall fun _ => norm_nonneg _) _ hsmall
     exact .of_forall fun x => D.norm_retardedAdvancedCorrection_le (Γ x)
-      (S x a).broadening_pos.ne' X Y a d had f' (R x) (Z x) (A x) (hint x)
+      (S x a).broadening_pos.ne' X Y a d had f' (R x) (Z x) (A x) (hi x) (hint x)
   have hs (s : Ω) : (D.configurationHamiltonian s).1 =
       finiteGridHamiltonian px py v m (D.impurityPotential s).1 := by
     change D.baseHamiltonian.1 + (D.impurityPotential s).1 = _

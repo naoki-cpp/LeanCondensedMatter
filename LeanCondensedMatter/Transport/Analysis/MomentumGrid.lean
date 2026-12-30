@@ -243,7 +243,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Position-cell normalized Fourier block at an integer displacement on the
 square torus of side `M(n+1)`, with momentum spacing `1/(n+1)`. -/
-def physicalCutoffKernel (M n : ℕ) [NeZero M] (R ℏ : ℝ)
+def physicalCutoffKernel (M n : ℕ) [NeZero M] (R ℏ : ℝ) [NeZero ℏ]
     (B : (Fin 2 → ℝ) → Matrix ι ι ℂ) (z : ℤ × ℤ) : Matrix ι ι ℂ :=
   let a : ℝ := 2 * Real.pi * ℏ / (M : ℝ)
   let N := M * (n + 1)

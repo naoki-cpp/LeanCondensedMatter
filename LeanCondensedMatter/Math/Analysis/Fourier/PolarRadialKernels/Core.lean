@@ -29,6 +29,14 @@ open scoped Interval ComplexConjugate
 def polarPoint2D (radius angle : ℝ) : Fin 2 → ℝ :=
   ![radius * Real.cos angle, radius * Real.sin angle]
 
+@[fun_prop]
+theorem continuous_polarPoint2D {X : Type*} [TopologicalSpace X] {r θ : X → ℝ}
+    (hr : Continuous r) (hθ : Continuous θ) :
+    Continuous (fun x => polarPoint2D (r x) (θ x)) := by
+  apply continuous_pi
+  intro i
+  fin_cases i <;> simp only [polarPoint2D] <;> fun_prop
+
 /-- Negating the radius negates a two-dimensional polar point at fixed angle. -/
 theorem neg_polarPoint2D (radius angle : ℝ) :
     -(polarPoint2D radius angle) = polarPoint2D (-radius) angle := by
@@ -47,6 +55,13 @@ theorem dotProduct_polarPoint2D (r θ s φ : ℝ) :
 the polar axis. -/
 def polarFourierRadialPhase (z θ : ℝ) : ℂ :=
   Complex.exp (Complex.I * (((z * Real.cos θ : ℝ) : ℂ)))
+
+@[fun_prop]
+theorem continuous_polarFourierRadialPhase {X : Type*} [TopologicalSpace X] {z θ : X → ℝ}
+    (hz : Continuous z) (hθ : Continuous θ) :
+    Continuous (fun x => polarFourierRadialPhase (z x) (θ x)) := by
+  unfold polarFourierRadialPhase
+  fun_prop
 
 /-- Each full-period cosine coefficient integrates a continuous angular function. -/
 theorem intervalIntegrable_polarFourierRadialPhase_mul_cos (n : ℕ) (z : ℝ) :

@@ -117,7 +117,7 @@ def stredaI (i j : PauliAxis) : ℂ :=
     ∫ q in p.window ×ˢ p.window ×ˢ p.window, p.stredaIKernel i j q
 
 private theorem integrableOn_z (f : ℝ × ℝ × ℝ → ℂ) (hf : Continuous f) (x y : ℝ) :
-    IntegrableOn (fun z => f (x, y, z)) p.window :=
+    Integrable (fun z => f (x, y, z)) (volume.restrict p.window) :=
   (hf.comp (show Continuous fun z : ℝ => (x, y, z) by fun_prop)).continuousOn.integrableOn_compact
     isCompact_Icc
 
@@ -142,10 +142,11 @@ theorem stredaI_eq_iterated (i j : PauliAxis) :
     have _hz := p.integrableOn_z f hc
     have hg : Continuous (fun q : ℝ × ℝ => ∫ z in p.window, f (q.1, q.2, z)) :=
       p.continuous_integral_z f hc
-    have _hy (x : ℝ) : IntegrableOn (fun y => ∫ z in p.window, f (x, y, z)) p.window :=
+    have _hy (x : ℝ) : Integrable (fun y => ∫ z in p.window, f (x, y, z)) (volume.restrict p.window) :=
       (hg.comp (show Continuous fun y : ℝ => (x, y) by fun_prop)).continuousOn.integrableOn_compact
         isCompact_Icc
-    have _hx : IntegrableOn (fun x => ∫ y in p.window, ∫ z in p.window, f (x, y, z)) p.window :=
+    have _hx : Integrable (fun x => ∫ y in p.window, ∫ z in p.window, f (x, y, z))
+        (volume.restrict p.window) :=
       (continuous_parametric_integral_of_continuous
         (f := fun x y : ℝ => ∫ z in p.window, f (x, y, z)) (μ := volume)
         hg (show IsCompact p.window from isCompact_Icc)).continuousOn.integrableOn_compact isCompact_Icc

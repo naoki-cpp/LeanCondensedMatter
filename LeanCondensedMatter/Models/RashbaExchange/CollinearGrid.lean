@@ -253,8 +253,8 @@ theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
   change (c : ℂ) * (hbar : ℂ) * (η : ℂ) / (D * ((V.volume : ℂ) * -(η : ℂ))) =
     (-(hbar : ℂ) * (c : ℂ)) / ((V.volume : ℂ) * D)
   rw [show D * ((V.volume : ℂ) * -(η : ℂ)) =
-    -(((V.volume : ℂ) * D) * (η : ℂ)) by ring, div_neg, mul_div_mul_right _ _ he]
-  ring
+    -(((V.volume : ℂ) * D) * (η : ℂ)) by ring, div_neg, mul_div_mul_right _ _ he,
+    neg_mul, neg_div, mul_comm (c : ℂ)]
 
 /-- At fixed zero driving frequency the finite clean table has a complex limit as the
 switching rate decreases to zero. An exactly degenerate block has zero residue and

@@ -223,6 +223,9 @@ theorem finiteTimeAdiabaticResponse_fixed
         adiabaticFrequencyPhase ω η (T - s) *
           retardedSusceptibility U hbar
             expectation measured source T s := by
+  have hi : IntervalIntegrable (fun s => adiabaticFrequencyPhase ω η (T - s) *
+      (fixed measured source).retardedKernel U hbar expectation T s)
+      MeasureTheory.volume 0 T := hInt
   unfold finiteTimeAdiabaticResponse
   rw [fixed_contactExpectation]
   simp [retardedKernel, fixed]
@@ -245,8 +248,10 @@ theorem finiteTimeAdiabaticResponse_eq_stationaryLag
           (fun τ => commutatorSusceptibility U hbar expectation
             channel.measured channel.source τ 0) ω η T hInt +
         expectation channel.observableVariation := by
-  have hi := intervalIntegrable_retarded_of_stationaryLag U hbar expectation hstationary
-    channel.measured channel.source ω η hT hInt
+  have hi : IntervalIntegrable (fun s => adiabaticFrequencyPhase ω η (T - s) *
+      channel.retardedKernel U hbar expectation T s) MeasureTheory.volume 0 T :=
+    intervalIntegrable_retarded_of_stationaryLag U hbar expectation hstationary
+      channel.measured channel.source ω η hT hInt
   have hcomp := (hInt.comp_sub_left T).symm
   rw [sub_self, sub_zero] at hcomp
   unfold finiteTimeAdiabaticResponse
@@ -346,14 +351,20 @@ theorem finiteTimeAdiabaticResponse_linearMixing
           observableVariation := variation i j } : ResponseChannel H).finiteTimeAdiabaticResponse
         U hbar expectation ω η T (hIntegrable i j)) := by
   have hcomponent (k : I) (l : J) := (hIntegrable k l).const_mul (R i k * S j l)
-  have htotal := IntervalIntegrable.sum Finset.univ (fun (p : I × J) _ => hcomponent p.1 p.2)
+  have htotal : IntervalIntegrable (fun s => ∑ p : I × J, R i p.1 * S j p.2 *
+      (adiabaticFrequencyPhase ω η (T - s) *
+        retardedSusceptibility U hbar expectation (measured p.1) (source p.2) T s))
+      MeasureTheory.volume 0 T := by
+    refine (IntervalIntegrable.sum Finset.univ (fun (p : I × J) _ => hcomponent p.1 p.2)).congr ?_
+    intro s _
+    simp only [Finset.sum_apply]
   have hdouble : IntervalIntegrable (fun s => ∑ k, ∑ l, R i k * S j l *
       (adiabaticFrequencyPhase ω η (T - s) *
         retardedSusceptibility U hbar expectation (measured k) (source l) T s))
       MeasureTheory.volume 0 T := by
     refine htotal.congr ?_
     intro s _
-    simp only [Fintype.sum_prod_type, Finset.sum_apply]
+    simp only [Fintype.sum_prod_type]
   simp only [finiteTimeAdiabaticResponse, retardedKernel, contactExpectation, mul_add,
     Finset.sum_add_distrib]
   refine congrArg₂ (· + ·) ?_ (expectation_heisenbergEvolution_linearMixing U Φ

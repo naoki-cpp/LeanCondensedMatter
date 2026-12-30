@@ -178,7 +178,9 @@ private def displacementIndex (M : ℕ) (q : Fin 2 → ℝ) : ℤ × ℤ :=
 
 private theorem displacementIndex_spec (c R : ℝ) (M : ℕ) (hM : M ≠ 0) (q : cutoffMomentumGrid R M) :
     ![c / M * ((displacementIndex M q).1 : ℝ), c / M * ((displacementIndex M q).2 : ℝ)] = c • q.val := by
-  obtain ⟨v, hv, he⟩ := q.property.2
+  have hqmem := q.property
+  rw [cutoffMomentumGrid_eq R hM] at hqmem
+  obtain ⟨v, hv, he⟩ := hqmem.2
   have hq : ∀ j, ∃ z : ℤ, (z : ℝ) = v j := by
     simpa only [Pi.basisFun_repr, Set.mem_range, algebraMap_int_eq, Int.coe_castRingHom] using
       ((Pi.basisFun ℝ (Fin 2)).mem_span_iff_repr_mem ℤ v).mp hv

@@ -203,20 +203,20 @@ variable [Field R] [AddCommGroup V] [Module R V]
 When two is invertible and both pair data and flux are antisymmetric, the half
 factor removes double counting of opposite orientations. For general pair data
 this is just a weighted sum, not an assertion of antisymmetry or locality. -/
-noncomputable def pairFlux [Fintype I] (B : I → I → V) :
+noncomputable def pairFlux [NeZero (2 : R)] [Fintype I] (B : I → I → V) :
     (I → I → R) →ₗ[R] V :=
   (2 : R)⁻¹ • ∑ x : I, ∑ y : I,
     ((LinearMap.proj y : (I → R) →ₗ[R] R).comp
       (LinearMap.proj x : (I → I → R) →ₗ[R] (I → R))).smulRight (B x y)
 
-theorem pairFlux_apply [Fintype I] (B : I → I → V) (a : I → I → R) :
+theorem pairFlux_apply [NeZero (2 : R)] [Fintype I] (B : I → I → V) (a : I → I → R) :
     pairFlux B a = (2 : R)⁻¹ • ∑ x : I, ∑ y : I, a x y • B x y := by
   simp only [pairFlux, LinearMap.smul_apply, LinearMap.sum_apply,
     LinearMap.smulRight_apply, LinearMap.comp_apply, LinearMap.proj_apply]
 
 /-- A relabeling of both pair arguments transports the weighted flux.
 The target module and linear realization need not carry operator or spatial structure. -/
-theorem map_pairFlux_of_equiv {W : Type*} [AddCommGroup W] [Module R W]
+theorem map_pairFlux_of_equiv [NeZero (2 : R)] {W : Type*} [AddCommGroup W] [Module R W]
     [Fintype I] (e : Equiv.Perm I) (T : V →ₗ[R] W)
     (B : I → I → V) (C : I → I → W) (a b : I → I → R)
     (hB : ∀ x y, T (B x y) = C (e x) (e y))

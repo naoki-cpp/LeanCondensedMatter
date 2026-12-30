@@ -32,7 +32,8 @@ norm `c`, so the two current tables use precisely the normalized matrix elements
 theorem table_eigenframe (k : Fin 2) :
     let p : ℝ := if k = 0 then 0 else 1
     let h : HamiltonianParameters := ⟨1, 1, 0, one_ne_zero⟩
-    ∃ (S : PauliMatrix) (c : ℝ), 0 < c ∧
+    ∃ (S : PauliMatrix) (c : ℝ) (hc : 0 < c),
+      have _hc : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hc.ne'
       S.conjTranspose * S = (c : ℂ) • 1 ∧
       hamiltonian h 0 p * S = S * Matrix.diagonal (fun b => (table.energy (k, b) : ℂ)) ∧
       (∀ a b, table.matrixA (k, a) (k, b) =
@@ -41,7 +42,9 @@ theorem table_eigenframe (k : Fin 2) :
       (∀ a b, table.matrixB (k, a) (k, b) =
         ((c : ℂ)⁻¹ • (S.conjTranspose * velocityOperator h 0 0 p * S)) a b) := by
   obtain ⟨S, hS, hH, hJ, hB⟩ := CollinearGrid.table_eigenframe 1 1 1 1 py occupation k
-  refine ⟨S, 2, by norm_num, ?_, ?_, ?_, ?_⟩
+  refine ⟨S, 2, by norm_num, ?_⟩
+  intro hc
+  refine ⟨?_, ?_, ?_, ?_⟩
   · simpa using hS
   · exact hH
   · simpa [table, py, one_div] using hJ
@@ -81,7 +84,7 @@ theorem spectralResponse (z : ℂ)
   have g1 : ((2 * 1 * py 1 : ℝ) : ℂ) = 2 := by norm_num [py]
   simp only [Fin.sum_univ_two, g0, g1]
   norm_num [py, occupation]
-  ring
+  rw [show Complex.I * (1 / 2) = Complex.I / 2 by ring]
 
 /-- At `ω = η = ℏ = V = 1`, the retarded response and its electric-field
 normalization are nonzero. No contact or multiplicity factor is added. -/

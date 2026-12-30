@@ -57,6 +57,11 @@ theorem adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
   have hi := (adiabaticIntegrable_of_bounded_pos system
     (eigenbasisDensityOperator system data).expectation A B omega eta hη).integrable
   have hhalf := hi.integrableOn (s := Ioi (0 : ℝ))
+  have hw := summable_norm_eigenbasisTransitionWeight system data A B
+  have hseries := LehmannTransitionData.integrableOn_tsum_adiabaticTimeTerm_Ioi_zero
+    (eigenbasisTransitionData system data A B) omega eta hη hw
+  have hs (t : ℝ) := LehmannTransitionData.summable_adiabaticTimeTerm
+    (eigenbasisTransitionData system data A B) omega eta t hw
   rw [adiabaticFrequencyDomainSusceptibility,
     integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero
       (freePropagatorGroup system) system.hbar
@@ -67,6 +72,10 @@ theorem adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
       (summable_norm_eigenbasisTransitionWeight system data A B)]
   apply setIntegral_congr_fun measurableSet_Ioi
   intro τ hτ
+  have ht : Summable (eigenbasisTimeDomainTerm system data A B τ) := by
+    apply Summable.of_norm
+    simpa only [eigenbasisTimeDomainTerm, LehmannTransitionData.norm_timeTerm] using hw
+  have hswitched := ht.mul_left (Complex.exp ((Complex.I * (omega : ℂ) - (eta : ℂ)) * (τ : ℂ)))
   rw [adiabaticFrequencySusceptibilityIntegrand,
     retardedSusceptibility_eigenbasis_eq_timeDomainSeries_of_le
       system data A B (le_of_lt hτ), sub_zero, eigenbasisTimeDomainSeries, ← tsum_mul_left]

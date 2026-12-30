@@ -86,6 +86,10 @@ theorem sphericalAverage_zonal (f : ℝ → ℝ) (hi : IntervalIntegrable f volu
       volume 0 Real.pi := (sphericalIntegrable_zonal hi).polar
   have _hpolar := (sphericalIntegrable_zonal hi).polar
   have _hsubst := intervalIntegrable_cos_mul_neg_sin hi
+  have _hcomp : IntervalIntegrable (fun x => (f ∘ Real.cos) x * -Real.sin x)
+      volume 0 Real.pi := _hsubst
+  have _hcos : IntervalIntegrable f volume (Real.cos 0) (Real.cos Real.pi) := by
+    simpa only [Real.cos_zero, Real.cos_pi] using hi.symm
   unfold sphericalAverage latitudeIntegral polarCosineAverage
   have hφ (θ : ℝ) :
       (∫ φ in (0 : ℝ)..(2 * Real.pi),
@@ -290,13 +294,16 @@ theorem continuousCollision_quadrupole (W : ℝ → ℝ) (R : orthogonalGroup (F
     change (R.1 * R.1ᵀ) i j = _
     rw [(mem_orthogonalGroup_iff (Fin 3) ℝ).mp R.2, Matrix.one_apply]
   have hprod := (continuous_latitude R θ i).mul (continuous_latitude R θ j)
+  have hi : IntervalIntegrable (fun φ =>
+      (R.1 *ᵥ sphericalMomentum 1 θ φ) i * (R.1 *ᵥ sphericalMomentum 1 θ φ) j)
+      volume 0 (2 * Real.pi) := hprod.intervalIntegrable _ _
   have _hsub (a : ℝ) : IntervalIntegrable (fun φ =>
       (R.1 *ᵥ sphericalMomentum 1 θ φ) i * (R.1 *ᵥ sphericalMomentum 1 θ φ) j - a)
       volume 0 (2 * Real.pi) := (hprod.sub continuous_const).intervalIntegrable _ _
   simp only [quadrupoleMode, id_eq, sub_sub_sub_cancel_right]
   rw [intervalIntegral.integral_sub
     (f := fun φ => (R.1 *ᵥ sphericalMomentum 1 θ φ) i * (R.1 *ᵥ sphericalMomentum 1 θ φ) j)
-    (((continuous_latitude R θ i).mul (continuous_latitude R θ j)).intervalIntegrable _ _)
+    hi
     (continuous_const.intervalIntegrable _ _), intervalIntegral.integral_const]
   simp only [mulVec, integral_dotProduct_sphericalMomentum_mul, hR, col_apply,
     sub_zero, smul_eq_mul, legendreP2]

@@ -63,6 +63,8 @@ theorem continuous_diskIntegral {V : Type*} [NormedAddCommGroup V] [NormedSpace 
       (f := fun (z : ℝ × ℝ) θ => f z.1 (z.2 * Real.cos θ) (z.2 * Real.sin θ))
       (hf.comp (show Continuous (fun z : (ℝ × ℝ) × ℝ =>
         ((z.1.1, z.1.2 * Real.cos z.2), z.1.2 * Real.sin z.2)) by fun_prop)) _ _
+  have _ha (t p : ℝ) : IntervalIntegrable (fun θ => f t (p * Real.cos θ) (p * Real.sin θ))
+      volume 0 (2 * Real.pi) := _hangle (t, p)
   have _hradial (t : ℝ) : IntervalIntegrable (fun p : ℝ => (p : ℂ) •
       ∫ θ in (0 : ℝ)..2 * Real.pi, f t (p * Real.cos θ) (p * Real.sin θ)) volume 0 P :=
     (Complex.continuous_ofReal.smul

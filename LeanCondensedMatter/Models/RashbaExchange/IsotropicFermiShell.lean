@@ -34,13 +34,15 @@ namespace QuantumTheory.Models.RashbaExchange
 open QuantumTheory.TwoBand InternalSpace
 noncomputable section
 
-private def shellScale (m a ε : ℝ) := Real.sqrt (2 * m * ε + (m * a) ^ 2)
+private def shellScale (m a ε : ℝ) (_hm : 0 < m) (_hε : 0 < ε) :=
+  Real.sqrt (2 * m * ε + (m * a) ^ 2)
 
-private def radius (m a ε : ℝ) (b : TwoBand) := shellScale m a ε - bandSign b * m * a
+private def radius (m a ε : ℝ) (hm : 0 < m) (hε : 0 < ε) (b : TwoBand) :=
+  shellScale m a ε hm hε - bandSign b * m * a
 
 private theorem radius_pos (m a ε : ℝ) (hm : 0 < m) (ha : 0 < a) (hε : 0 < ε)
-    (b : TwoBand) : 0 < radius m a ε b := by
-  have hk : m * a < shellScale m a ε := by
+    (b : TwoBand) : 0 < radius m a ε hm hε b := by
+  have hk : m * a < shellScale m a ε hm hε := by
     apply (sq_lt_sq₀ (by positivity) (Real.sqrt_nonneg _)).mp
     rw [Real.sq_sqrt (by positivity)]
     linarith [show 0 < 2 * m * ε by positivity]
@@ -60,8 +62,8 @@ theorem metallicFermiShell (m a ε : ℝ) (hm : 0 < m) (ha : 0 < a) (hε : 0 < �
     let r := K - bandSign b * m * a
     0 < r ∧ bandEnergy ⟨m, a, 0, hm.ne'⟩ b r 0 = ε ∧
       HasDerivAt (fun x : ℝ => x ^ 2 / (2 * m) + bandSign b * a * x) (K / m) r := by
-  let K := shellScale m a ε
-  let r := radius m a ε b
+  let K := shellScale m a ε hm hε
+  let r := radius m a ε hm hε b
   have hr : 0 < r := radius_pos m a ε hm ha hε b
   have hk2 : K ^ 2 = 2 * m * ε + (m * a)^2 := Real.sq_sqrt (by positivity)
   have hd : r / m + bandSign b * a = K / m := by
@@ -143,12 +145,12 @@ theorem projectedFermiShellVelocity (m a r c : ℝ) (hm : m ≠ 0) (ha : 0 < a) 
   simp [vertex, velocityOperator, mul_div_right_comm]
 
 private def density (m a ε : ℝ) (hm : 0 < m) (hε : 0 < ε) (b : TwoBand) : ℝ :=
-  have _hK : 0 < shellScale m a ε := Real.sqrt_pos.2 (by positivity)
-  radius m a ε b / (shellScale m a ε / m)
+  have _hK : 0 < shellScale m a ε hm hε := Real.sqrt_pos.2 (by positivity)
+  radius m a ε hm hε b / (shellScale m a ε hm hε / m)
 
 private theorem density_sum (m a ε : ℝ) (hm : 0 < m) (hε : 0 < ε) :
     density m a ε hm hε .upper + density m a ε hm hε .lower = 2 * m := by
-  have hk : 0 < shellScale m a ε := Real.sqrt_pos.2 (by positivity)
+  have hk : 0 < shellScale m a ε hm hε := Real.sqrt_pos.2 (by positivity)
   simp only [density, radius, bandSign_upper, bandSign_lower]
   field_simp [hm.ne', hk.ne']
   ring
@@ -160,18 +162,18 @@ def isotropicFermiShellRung (m a ε c : ℝ) (hm : 0 < m) (hε : 0 < ε) : Pauli
     (density_sum m a ε hm hε).trans_ne (mul_ne_zero two_ne_zero hm.ne')
   ((2 / (density m a ε hm hε .upper + density m a ε hm hε .lower) : ℝ) : ℂ) •
     ((density m a ε hm hε .upper : ℂ) •
-      angularRung 1 (radius m a ε .upper / m) c +
+      angularRung 1 (radius m a ε hm hε .upper / m) c +
     (density m a ε hm hε .lower : ℂ) •
-      angularRung (-1) (radius m a ε .lower / m) c)
+      angularRung (-1) (radius m a ε hm hε .lower / m) c)
 
 private theorem rung_eq (m a ε c : ℝ) (hm : 0 < m) (hε : 0 < ε) :
     isotropicFermiShellRung m a ε c hm hε = (((2*a-c)/2 : ℝ) : ℂ) • pauliY := by
-  have hk : 0 < shellScale m a ε := Real.sqrt_pos.2 (by positivity)
+  have hk : 0 < shellScale m a ε hm hε := Real.sqrt_pos.2 (by positivity)
   have hw := density_sum m a ε hm hε
   have _hw : density m a ε hm hε .upper + density m a ε hm hε .lower ≠ 0 :=
     hw.trans_ne (mul_ne_zero two_ne_zero hm.ne')
-  have hplus := angularRung_eq .upper (radius m a ε .upper / m) c
-  have hminus := angularRung_eq .lower (radius m a ε .lower / m) c
+  have hplus := angularRung_eq .upper (radius m a ε hm hε .upper / m) c
+  have hminus := angularRung_eq .lower (radius m a ε hm hε .lower / m) c
   simp only [bandSign_upper, bandSign_lower] at hplus hminus
   rw [isotropicFermiShellRung, hplus, hminus]
   simp only [smul_smul, ← add_smul]

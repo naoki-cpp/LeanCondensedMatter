@@ -71,6 +71,8 @@ theorem eigenbasisDensityOperator_apply_basis
     (data : EnergyEigenbasisLehmannData system ι) (i : ι) :
     (eigenbasisDensityOperator system data).op (data.basis i) =
       (data.probability i : ℂ) • data.basis i := by
+  have hZ : (∑' j, data.probability j) ≠ 0 :=
+    data.probability_hasSum.tsum_eq.trans_ne one_ne_zero
   simpa [eigenbasisDensityOperator, Real.normalizedWeight,
     data.probability_hasSum.tsum_eq] using
     diagonalDensityOperator_apply_basis data.basis data.probability
@@ -94,8 +96,8 @@ theorem eigenbasisDensityOperator_expectation_apply
     (eigenbasisDensityOperator system data).expectation A =
       ∑' i, (data.probability i : ℂ) *
         inner ℂ (data.basis i) (A (data.basis i)) := by
-  exact (eigenbasisDensityOperator system data).expectation_eq_tsum_diagonal
-    A data.basis data.probability (eigenbasisDensityOperator_apply_basis system data)
+  exact ((eigenbasisDensityOperator system data).hasSum_expectation_diagonal
+    A data.basis data.probability (eigenbasisDensityOperator_apply_basis system data)).tsum_eq.symm
 
 /-- Expand the expectation of an arbitrary ordered operator product in the
 energy basis. No time evolution or self-adjointness of the factors is required. -/
@@ -104,16 +106,16 @@ theorem eigenbasisExpectation_mul_eq_tsum
     (A B : H →L[ℂ] H) :
     (eigenbasisDensityOperator system data).expectation (A * B) =
       ∑' mn : ι × ι, eigenbasisForwardWeight system data A B mn := by
-  rw [eigenbasisDensityOperator_expectation_apply]
   have hs := Summable.of_norm (summable_norm_eigenbasisForwardWeight system data A B)
-  rw [hs.tsum_prod]
-  apply tsum_congr
+  have hdiag := (eigenbasisDensityOperator system data).hasSum_expectation_diagonal
+    (A * B) data.basis data.probability (eigenbasisDensityOperator_apply_basis system data)
+  refine hdiag.unique (hs.hasSum.prod_fiberwise ?_)
   intro m
   simp only [mul_apply_eq_comp]
   have hinner := data.basis.hasSum_inner_mul_inner
     ((ContinuousLinearMap.adjoint A) (data.basis m)) (B (data.basis m))
   simpa only [ContinuousLinearMap.adjoint_inner_left, eigenbasisForwardWeight, mul_assoc]
-    using (hinner.mul_left (data.probability m : ℂ)).tsum_eq.symm
+    using hinner.mul_left (data.probability m : ℂ)
 
 /-- The commutator in a diagonal state has a convergent spectral expansion.
 The index set may be infinite and the energies may be degenerate. -/

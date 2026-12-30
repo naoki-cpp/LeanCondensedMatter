@@ -105,7 +105,8 @@ theorem eigenbasisGibbsSummable_freeEigenvalue_iff (ε : Mode → ℝ) (β : ℝ
       (∑' k : ℕ, g (i, k)) = q i / (1 - q i) := by
     have _htail : Summable fun k : ℕ => g (i, k + 1) :=
       (hrow i).comp_injective Nat.succ_injective
-    have _hgeo := summable_geometric_of_lt_one (hqpos i) (hqlt i)
+    have hgeo := summable_geometric_of_lt_one (hqpos i) (hqlt i)
+    have hshift := hgeo.mul_right (q i)
     rw [(hrow i).tsum_eq_zero_add]
     simp [g, pow_succ, tsum_mul_right, tsum_geometric_of_lt_one (hqpos i) (hqlt i),
       div_eq_inv_mul]

@@ -90,28 +90,28 @@ private theorem tendsto_log_longitudinal_div_barrier :
   have h := hP.sub_const 1
   rw [zero_sub] at h
   refine h.congr' ?_
-  filter_upwards [hp, ht.eventually (eventually_gt_atTop 0)] with x hx ht'
+  refine ((hp.and hl).and _ht).mono ?_
+  rintro x ⟨⟨hx, hlx⟩, ht'⟩
+  change log (A.prefactor x) / A.barrier x - 1 = log (A.longitudinal x) / A.barrier x
   rw [longitudinal, log_mul hx.ne' (exp_pos _).ne', log_exp, ← sub_eq_add_neg,
-    sub_div, div_self ht'.ne']
+    sub_div, div_self ht']
 
 /-- A subexponential longitudinal prefactor preserves approach to zero from above. -/
 theorem tendsto_longitudinal : Tendsto A.longitudinal l (𝓝[>] 0) := by
   have _hl := A.eventually_longitudinal_pos hp
   have _ht : ∀ᶠ x in l, A.barrier x ≠ 0 := (ht.eventually (eventually_gt_atTop 0)).mono fun _ h => h.ne'
-  have h := (A.tendsto_log_longitudinal_div_barrier ht hp hP).neg_mul_atTop
-    (by norm_num) ht
+  have h := (hP.sub_const 1).neg_mul_atTop (by norm_num) ht
   refine (Real.tendsto_exp_atBot_nhdsGT.comp h).congr' ?_
-  filter_upwards [hp, ht.eventually (eventually_gt_atTop 0)] with x hx ht'
-  have hpos : 0 < A.longitudinal x := mul_pos hx (exp_pos _)
-  rw [Function.comp_apply, div_mul_cancel₀ _ ht'.ne', exp_log hpos]
+  refine (hp.and _ht).mono ?_
+  rintro x ⟨hx, ht'⟩
+  rw [Function.comp_apply, sub_mul, div_mul_cancel₀ _ ht', one_mul, sub_eq_add_neg, exp_add,
+    exp_log hx]
+  rfl
 
-private theorem eventually_log_longitudinal_ne_zero :
-    have _hl := A.eventually_longitudinal_pos hp
-    ∀ᶠ x in l, log (A.longitudinal x) ≠ 0 := by
-  intro hl
-  have h := tendsto_nhdsWithin_iff.mp (A.tendsto_longitudinal ht hp hP)
-  exact (h.2.and (h.1.eventually (Iio_mem_nhds zero_lt_one))).mono fun _ hx =>
-    (Real.log_neg hx.1 hx.2).ne
+private theorem eventually_longitudinal_ne_one :
+    ∀ᶠ x in l, A.longitudinal x ≠ 1 :=
+  ((tendsto_nhdsWithin_iff.mp (A.tendsto_longitudinal ht hp hP)).1.eventually
+    (Iio_mem_nhds zero_lt_one)).mono fun _ hx => (show _ < (1 : ℝ) from hx).ne
 
 /-- The limiting log ratio is `2 − c` for subexponential prefactors. The Hall
 signal must eventually be nonzero but need not keep a fixed sign. -/
@@ -121,7 +121,7 @@ theorem tendsto_log_anomalousHall_div_log_longitudinal
     have _hl := A.eventually_longitudinal_pos hp
     have _ha : ∀ᶠ x in l, A.anomalousHall x ≠ 0 := (_hl.and hh).mono fun _ hx =>
       mul_ne_zero (mul_ne_zero hx.2 (pow_ne_zero 2 hx.1.ne')) (exp_pos _).ne'
-    have _hn : ∀ᶠ x in l, log (A.longitudinal x) ≠ 0 := A.eventually_log_longitudinal_ne_zero ht hp hP
+    have _hn := A.eventually_longitudinal_ne_one ht hp hP
     Tendsto (fun x => log |A.anomalousHall x| / log (A.longitudinal x))
       l (𝓝 (2 - A.enhancement)) := by
   intro hl ha hn
@@ -142,8 +142,8 @@ theorem tendsto_log_anomalousHall_div_log_longitudinal
   have px := hdata.1.1.1
   have hx' := hdata.1.1.2
   have tx := hdata.1.2
-  have hn' := hdata.2
   have lx : 0 < A.longitudinal x := mul_pos px (exp_pos _)
+  have _hn' := Real.log_ne_zero_of_pos_of_ne_one lx hdata.2
   have pm := Real.rpow_pos_of_pos px A.enhancement
   have lm := Real.rpow_pos_of_pos lx (2 - A.enhancement)
   rw [A.anomalousHall_eq_rpow px, abs_mul, abs_mul, abs_of_pos pm, abs_of_pos lm,

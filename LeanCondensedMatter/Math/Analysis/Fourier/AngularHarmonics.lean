@@ -131,6 +131,13 @@ theorem integral_fourierSum_mode (c : ℤ → E) (s : Finset ℤ) {k : ℤ} (hk 
 
 end AngularHarmonics
 
+@[fun_prop]
+theorem Finsupp.continuous_fourierSum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (c : ℤ →₀ E) (s : Finset ℤ) : Continuous (c.fourierSum s) := by
+  unfold Finsupp.fourierSum
+  simp only [AngularHarmonics.fourier_two_pi_apply]
+  fun_prop
+
 /-- The angular integral is the zero-frequency coefficient times the period. -/
 theorem Finsupp.integral_fourierSum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [CompleteSpace E] (c : ℤ →₀ E) {s : Finset ℤ} (hs : 0 ∈ s) :

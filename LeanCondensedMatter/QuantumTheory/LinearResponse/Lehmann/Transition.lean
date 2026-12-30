@@ -258,7 +258,9 @@ theorem integrableOn_tsum_adiabaticTimeTerm_Ioi_zero
   have hn (t : ℝ) : Summable fun j => ‖(transition j).timeTerm t‖ := by
     simpa only [norm_timeTerm] using hweight
   have hu (t : ℝ) := (hn t).of_norm
-  have hs (t : ℝ) := summable_adiabaticTimeTerm transition omega eta t hweight
+  have hs (t : ℝ) : Summable fun j =>
+      Complex.exp ((Complex.I * (omega : ℂ) - (eta : ℂ)) * (t : ℂ)) * (transition j).timeTerm t :=
+    (hu t).mul_left _
   have hc : Continuous (fun t => ∑' j, (transition j).timeTerm t) :=
     continuous_tsum (fun j => by unfold timeTerm; fun_prop)
       hweight (fun j t => (norm_timeTerm _ _).le)
@@ -280,11 +282,15 @@ theorem integral_tsum_adiabaticTimeTerm_Ioi_zero
   have hnorm (j : κ) := (hInt j).norm
   have hi := integrableOn_tsum_adiabaticTimeTerm_Ioi_zero transition omega eta hη hweight
   have hs (t : ℝ) := summable_adiabaticTimeTerm transition omega eta t hweight
-  have hfreq := summable_frequencyTerm_of_pos omega eta transition hweight hη
-  simp_rw [← integral_adiabaticTimeTerm_Ioi_zero _ _ _ hη]
-  apply (integral_tsum_of_summable_integral_norm hInt _).symm
-  simp_rw [integral_norm_adiabaticTimeTerm_Ioi_zero _ _ _ hη]
-  exact hweight.mul_left (1 / eta)
+  have hnormSum : Summable fun j =>
+      ∫ t in Ioi (0 : ℝ), ‖(transition j).adiabaticTimeTerm omega eta t‖ := by
+    simp_rw [integral_norm_adiabaticTimeTerm_Ioi_zero _ _ _ hη]
+    exact hweight.mul_left (1 / eta)
+  have hsum : HasSum (fun j => (transition j).frequencyTerm omega eta)
+      (∫ t in Ioi (0 : ℝ), ∑' j, (transition j).adiabaticTimeTerm omega eta t) := by
+    refine (hasSum_integral_of_summable_integral_norm hInt hnormSum).congr_fun ?_
+    exact fun j => ((transition j).integral_adiabaticTimeTerm_Ioi_zero omega eta hη).symm
+  exact hsum.tsum_eq.symm
 
 end LehmannTransitionData
 
