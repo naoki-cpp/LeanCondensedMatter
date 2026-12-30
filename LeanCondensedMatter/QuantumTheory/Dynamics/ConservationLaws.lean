@@ -2,6 +2,7 @@ import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 import LeanCondensedMatter.QuantumTheory.Dynamics.Free
 import LeanCondensedMatter.QuantumTheory.Dynamics.Stationarity
 import LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate
+import Mathlib.Analysis.Normed.Algebra.Exponential
 
 set_option linter.style.header false
 
@@ -38,6 +39,32 @@ theorem heisenbergEvolution_eq_self_of_commute_hamiltonian
   exact (commute_unitary_iff_star_left_conjugate
     ((freePropagatorGroup system) (Multiplicative.ofAdd t)).property).mp
       (commute_freePropagator_of_commute_hamiltonian system A hA t)
+
+open NormedSpace in
+/-- Adding a conserved term to the Hamiltonian leaves the Heisenberg orbit of
+each operator commuting with that term unchanged. -/
+theorem heisenbergEvolution_eq_of_commutingShift
+    (shifted unshifted : BoundedFreeSystem H)
+    (hbar : shifted.hbar = unshifted.hbar) (C A : H →L[ℂ] H)
+    (hH : shifted.hamiltonian.1 = unshifted.hamiltonian.1 + C)
+    (hCH : Commute C unshifted.hamiltonian.1) (hCA : Commute C A) (t : ℝ) :
+    heisenbergEvolution (freePropagatorGroup shifted) t A =
+      heisenbergEvolution (freePropagatorGroup unshifted) t A := by
+  let +nondep : NormedAlgebra ℚ (H →L[ℂ] H) := .restrictScalars ℚ ℂ _
+  let c := (t : ℂ) * (-(Complex.I / (unshifted.hbar : ℂ)))
+  let B := c • unshifted.hamiltonian.1
+  let D := c • C
+  have hBD : Commute B D := (hCH.symm.smul_left c).smul_right c
+  have hAD : Commute A D := hCA.symm.smul_right c
+  simp only [heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp,
+    Complex.ofReal_neg, neg_smul]
+  simp only [schrodingerGenerator, hbar, hH, smul_smul, smul_add]
+  change exp (-(B + D)) * A * exp (B + D) = exp (-B) * A * exp B
+  rw [neg_add, exp_add_of_commute hBD.neg_left.neg_right, add_comm B D,
+    exp_add_of_commute hBD.symm]
+  calc
+    _ = exp (-B) * (exp (-D) * A * exp D) * exp B := by simp only [mul_assoc]
+    _ = _ := by rw [SemiconjBy.exp_neg_mul_mul_exp_eq_self hAD]
 
 /-- An observable commuting with the Hamiltonian is fixed as a bundled Heisenberg observable. -/
 theorem heisenbergObservable_eq_self_of_commute_hamiltonian
