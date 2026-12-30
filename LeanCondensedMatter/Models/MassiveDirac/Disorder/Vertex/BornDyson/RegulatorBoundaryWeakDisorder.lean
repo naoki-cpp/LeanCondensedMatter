@@ -384,7 +384,9 @@ theorem finiteCutoffBornDyson_longitudinalRung_eq_numerator_mul_shellMass
   intro p _
   dsimp only
   rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
-    finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm, hd]
+    finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm
+      0 0 v m p E η W hbar P (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
+        v m p E η W hbar P hη hW hP), hd]
   dsimp [D]
   push_cast
   ring

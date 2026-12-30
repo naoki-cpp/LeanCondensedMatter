@@ -69,12 +69,11 @@ theorem tsumTrace_diagonalEvolution_comp_peel
     (l.map Prod.fst).prod C1 hC1 hRotate
   have hdiff := hfront.hasSum.sub (hrot.mul_left (ζ ^ l.length))
   rw [sub_mul, one_mul, mul_assoc]
-  symm
-  unfold Finsupp.tsumTrace
-  apply HasSum.tsum_eq
-  refine hdiff.congr_fun fun n => ?_
-  rw [← sub_eq_iff_eq_add.mpr hex, mul_sub, mul_smul_comm]
-  rfl
+  have hpeel := hdiff.congr_fun (g := fun n => matrixCoeff (diagonalEvolution energy (-β) *
+      ScalarExchange.peelSum Prod.fst Prod.snd ζ l) n n) (fun n => by
+    rw [← sub_eq_iff_eq_add.mpr hex, mul_sub, mul_smul_comm]
+    rfl)
+  exact hpeel.tsum_eq.symm
 
 /-- Normalize the peel with nonzero partition trace and exchange denominator. -/
 theorem normalizedTsumTrace_eq_peel_div

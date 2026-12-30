@@ -89,6 +89,8 @@ theorem integral_exp_smul_eq_resolvent {A : Type*} [NormedRing A]
     (hasDerivAt_exp_smul_const' b t).continuousAt
   have hint := integrableOn_of_norm_le_exp_mul F C (ω - z.re) (sub_neg.mpr hz)
     hcont.aestronglyMeasurable hnorm
+  have _hi : IntegrableOn (fun t : ℝ => Complex.exp (-z * (t : ℂ)) • exp (t • a)) (Ioi 0) :=
+    hint.congr_fun (fun t _ => hsplit t) measurableSet_Ioi
   have hlim := tendsto_zero_of_norm_le_exp_mul F C (ω - z.re) (sub_neg.mpr hz) hnorm
   let G : A := ∫ t : ℝ in Ioi 0, F t
   have hl := integral_Ioi_of_hasDerivAt_of_tendsto'

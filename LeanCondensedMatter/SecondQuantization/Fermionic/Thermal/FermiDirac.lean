@@ -45,24 +45,49 @@ theorem hasDerivAt_fermiDiracOccupation (β ξ : ℝ) :
     sub_neg_eq_add] at h
   convert h using 1
   unfold fermiDiracDerivativeProfile
-  ring
+  rw [← mul_div_assoc, mul_comm β, neg_div]
 
 theorem fermiDiracDerivativeProfile_nonneg (x : ℝ) :
     0 ≤ fermiDiracDerivativeProfile x := by
   unfold fermiDiracDerivativeProfile
   positivity
 
+private theorem integrableOn_shifted_rpow :
+    IntegrableOn (fun y : ℝ => (y + 1) ^ ((-2 : ℤ) : ℝ)) ((fun x => x + 1) ⁻¹' Set.Ioi 1) :=
+  ((measurePreserving_add_right volume (1 : ℝ)).integrableOn_comp_preimage
+    (Homeomorph.addRight (1 : ℝ)).measurableEmbedding).mpr
+    (integrableOn_Ioi_rpow_of_lt (by norm_num) zero_lt_one)
+
+private theorem profile_eq_exp_rpow :
+    fermiDiracDerivativeProfile =
+      fun x : ℝ => Real.exp x • (Real.exp x + 1) ^ ((-2 : ℤ) : ℝ) := by
+  funext x
+  simp only [fermiDiracDerivativeProfile, smul_eq_mul, Real.rpow_intCast, zpow_neg]
+  norm_num [div_eq_mul_inv]
+
+/-- The derivative profile is integrable by the substitution `y = exp x + 1`. -/
+theorem integrable_fermiDiracDerivativeProfile :
+    Integrable fermiDiracDerivativeProfile := by
+  have hs := integrableOn_shifted_rpow
+  rw [Set.preimage_add_const_Ioi, sub_self] at hs
+  rw [profile_eq_exp_rpow]
+  exact (integrable_comp_exp (fun y => (y + 1) ^ ((-2 : ℤ) : ℝ))).mpr hs
+
 /-- The substitution `y = exp x + 1` gives the unit-mass integral of `y⁻²` on `(1, ∞)`. -/
 theorem integral_fermiDiracDerivativeProfile :
     (∫ x : ℝ, fermiDiracDerivativeProfile x) = 1 := by
+  have _hi := integrable_fermiDiracDerivativeProfile
+  have _hpow := integrableOn_Ioi_rpow_of_lt (a := ((-2 : ℤ) : ℝ)) (by norm_num) zero_lt_one
+  have hs := integrableOn_shifted_rpow
+  rw [Set.preimage_add_const_Ioi, sub_self] at hs
+  have _hexp := (integrable_comp_exp (fun y => (y + 1) ^ ((-2 : ℤ) : ℝ))).mpr hs
   have shift := (measurePreserving_add_right volume (1 : ℝ)).setIntegral_preimage_emb
-    (Homeomorph.addRight (1 : ℝ)).measurableEmbedding (fun y => (y ^ 2)⁻¹) (Set.Ioi 1)
+    (Homeomorph.addRight (1 : ℝ)).measurableEmbedding (fun y => y ^ ((-2 : ℤ) : ℝ)) (Set.Ioi 1)
   rw [Set.preimage_add_const_Ioi, sub_self] at shift
-  refine (integral_comp_exp (fun y => ((y + 1) ^ 2)⁻¹)).trans (shift.trans ?_)
-  have h := integral_Ioi_rpow_of_lt (a := ((-2 : ℤ) : ℝ)) (by norm_num) zero_lt_one
-  simp only [Real.rpow_intCast, zpow_neg] at h
-  norm_num at h
-  exact h
+  rw [profile_eq_exp_rpow]
+  refine (integral_comp_exp (fun y => (y + 1) ^ ((-2 : ℤ) : ℝ))).trans (shift.trans ?_)
+  rw [integral_Ioi_rpow_of_lt (by norm_num) zero_lt_one]
+  norm_num
 
 private theorem fermiDiracDerivativeProfile_neg (x : ℝ) :
     fermiDiracDerivativeProfile (-x) = fermiDiracDerivativeProfile x := by
@@ -92,6 +117,25 @@ private theorem fermiDiracDerivativeProfile_decay :
   field_simp
   exact pow_le_pow_left₀ (Real.exp_pos _).le (le_add_of_nonneg_right zero_le_one) 2
 
+/-- Multiplication by a fixed thermal weight preserves integrability. -/
+theorem integrable_neg_deriv_fermiDiracOccupation_smul
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (μ β : ℝ) (kernel : ℝ → E) (hk : Integrable kernel) :
+    Integrable fun energy : ℝ =>
+      (-deriv (Common.thermalOccupation .fermion (fun x : ℝ => x) β) (energy - μ)) •
+        kernel energy := by
+  simp_rw [(hasDerivAt_fermiDiracOccupation β _).deriv, neg_neg]
+  refine hk.bdd_smul (φ := fun x => β * fermiDiracDerivativeProfile (β * (x - μ))) ‖β‖ ?_ ?_
+  · apply Continuous.aestronglyMeasurable
+    unfold fermiDiracDerivativeProfile
+    fun_prop (disch := intro x; positivity)
+  · filter_upwards [] with x
+    rw [norm_mul, Real.norm_of_nonneg (fermiDiracDerivativeProfile_nonneg _)]
+    apply mul_le_of_le_one_right (norm_nonneg _)
+    unfold fermiDiracDerivativeProfile
+    rw [div_le_iff₀ (by positivity), one_mul]
+    nlinarith [Real.exp_pos (β * (x - μ))]
+
 /-- At fixed chemical potential the negative derivative of the Fermi occupation
 localizes at that energy as inverse temperature tends to infinity.
 This is a weak integral statement for integrable test kernels continuous
@@ -103,15 +147,22 @@ theorem tendsto_integral_neg_deriv_fermiDiracOccupation_smul
     Tendsto (fun β : ℝ => ∫ energy : ℝ,
       (-deriv (Common.thermalOccupation .fermion (fun x : ℝ => x) β) (energy - μ)) • kernel energy)
       atTop (𝓝 (kernel μ)) := by
+  have _hi (β : ℝ) := integrable_neg_deriv_fermiDiracOccupation_smul μ β kernel hk
+  have _hpeak (c : ℝ) : Integrable fun x =>
+      (c ^ Module.finrank ℝ ℝ * fermiDiracDerivativeProfile (c • (μ - x))) • kernel x := by
+    simpa only [Module.finrank_self, pow_one, smul_eq_mul,
+      show ∀ x, μ - x = -(x - μ) from fun x => (neg_sub x μ).symm,
+      mul_neg, fermiDiracDerivativeProfile_neg, (hasDerivAt_fermiDiracOccupation c _).deriv,
+      neg_neg] using _hi c
   have h := tendsto_integral_comp_smul_smul_of_integrable'
     (φ := fermiDiracDerivativeProfile) fermiDiracDerivativeProfile_nonneg
     integral_fermiDiracDerivativeProfile
     (by simpa only [Module.finrank_self, pow_one] using fermiDiracDerivativeProfile_decay)
     hk hc
-  convert h using 1
-  funext β
-  congr 1
-  funext energy
+  apply h.congr'
+  filter_upwards [] with β
+  apply integral_congr_ae
+  filter_upwards [] with energy
   rw [(hasDerivAt_fermiDiracOccupation β (energy - μ)).deriv, neg_neg]
   simp only [Module.finrank_self, pow_one, smul_eq_mul]
   rw [show β * (μ - energy) = -(β * (energy - μ)) by ring,

@@ -65,6 +65,12 @@ theorem constantCoeff_normalizeByConstantCoeff_dysonTraceSeries [Finite Config]
     constantCoeff (normalizeByConstantCoeff (constantCoeff_dysonTraceSeries_ne_zero energy β V)) = 1 :=
   constantCoeff_normalizeByConstantCoeff (constantCoeff_dysonTraceSeries_ne_zero energy β V)
 
+/-- The normalized Dyson partition series has invertible constant term. -/
+theorem constantCoeff_normalizeByConstantCoeff_dysonTraceSeries_ne_zero [Finite Config]
+    {energy : Config → ℝ} {β : ℝ} {V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config} :
+    constantCoeff (normalizeByConstantCoeff (constantCoeff_dysonTraceSeries_ne_zero energy β V)) ≠ 0 :=
+  constantCoeff_normalizeByConstantCoeff_dysonTraceSeries.trans_ne one_ne_zero
+
 /-- Division by the normalized partition series is equivalent to the product factorization. -/
 theorem mul_inv_normalizedDysonTraceSeries_eq_iff [Finite Config]
     {energy : Config → ℝ} {β : ℝ} {V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config}
@@ -72,8 +78,7 @@ theorem mul_inv_normalizedDysonTraceSeries_eq_iff [Finite Config]
     D * (normalizeByConstantCoeff (constantCoeff_dysonTraceSeries_ne_zero energy β V))⁻¹ = Y ↔
       D = Y * normalizeByConstantCoeff (constantCoeff_dysonTraceSeries_ne_zero energy β V) := by
   let P := normalizeByConstantCoeff (constantCoeff_dysonTraceSeries_ne_zero energy β V)
-  have hP : constantCoeff P ≠ 0 :=
-    constantCoeff_normalizeByConstantCoeff_dysonTraceSeries.trans_ne one_ne_zero
+  have hP : constantCoeff P ≠ 0 := constantCoeff_normalizeByConstantCoeff_dysonTraceSeries_ne_zero
   exact (eq_comm (a := D * P⁻¹)).trans ((eq_mul_inv_iff_mul_eq hP).trans eq_comm)
 
 variable [Fintype Config]

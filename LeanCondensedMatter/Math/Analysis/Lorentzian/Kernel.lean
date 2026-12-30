@@ -57,7 +57,7 @@ theorem inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel
   apply Complex.ext
   · rw [Complex.ofReal_re]
     simp [Complex.inv_re, Complex.normSq_apply, spectralKernel, hr]
-    ring
+    rw [← sq, ← sq, div_eq_mul_inv, ← two_mul]
   · rw [Complex.ofReal_im]
     simp [Complex.inv_im, Complex.normSq_apply, neg_div]
 
@@ -359,6 +359,24 @@ noncomputable section
 
 open Filter MeasureTheory
 
+private theorem intervalIntegrable_weight_spectralKernel
+    (weight : ℝ → ℝ) (center value radius broadening : ℝ)
+    (hweight : ∀ᵐ energy ∂(volume : Measure ℝ),
+      energy ∈ Set.uIcc (center - radius) (center + radius) → weight energy = value) :
+    IntervalIntegrable (fun energy => weight energy * spectralKernel (energy - center) broadening)
+      volume (center - radius) (center + radius) := by
+  have hkernel : IntervalIntegrable (fun x => value * spectralKernel (x - center) broadening)
+      volume (center - radius) (center + radius) := by
+    apply IntervalIntegrable.const_mul
+    by_cases h : broadening = 0
+    · simp [spectralKernel, h]
+    exact ((continuous_spectralKernel_fixed_broadening _ h).comp
+      (continuous_id.sub continuous_const)).intervalIntegrable _ _
+  apply hkernel.congr_ae
+  apply (ae_restrict_iff' measurableSet_uIoc).mpr
+  filter_upwards [hweight] with x hx hmem
+  rw [hx (Set.uIoc_subset_uIcc hmem)]
+
 /-- If a weight is almost everywhere constant on the centered integration window, it factors out
 exactly and the remaining energy integral is the centered Lorentzian mass. -/
 theorem integral_weight_mul_spectralKernel_of_ae_eq_const_on
@@ -369,19 +387,6 @@ theorem integral_weight_mul_spectralKernel_of_ae_eq_const_on
         weight energy * spectralKernel (energy - center) broadening) =
       value * (∫ offset in -radius..radius,
         spectralKernel offset broadening) := by
-  have hkernel : IntervalIntegrable (fun x => value * spectralKernel (x - center) broadening)
-      volume (center - radius) (center + radius) := by
-    apply IntervalIntegrable.const_mul
-    by_cases h : broadening = 0
-    · simp [spectralKernel, h]
-    exact ((continuous_spectralKernel_fixed_broadening _ h).comp
-      (continuous_id.sub continuous_const)).intervalIntegrable _ _
-  have _hi : IntervalIntegrable (fun energy => weight energy * spectralKernel (energy - center) broadening)
-      volume (center - radius) (center + radius) := by
-    apply hkernel.congr_ae
-    apply (ae_restrict_iff' measurableSet_uIoc).mpr
-    filter_upwards [hweight] with x hx hmem
-    rw [hx (Set.uIoc_subset_uIcc hmem)]
   calc
     (∫ energy in center - radius..center + radius,
         weight energy * spectralKernel (energy - center) broadening) =
@@ -463,6 +468,14 @@ theorem integral_radialQuadratic_smul_comp
       (a := (0 : ℝ)) (b := pMax) (f := fun p : ℝ => v ^ 2 * p ^ 2 - A)
       (f' := fun p : ℝ => 2 * v ^ 2 * p) (g := g)
       (fun p _ => hderiv p) (by fun_prop) hg)
+
+private theorem intervalIntegrable_radialQuadraticLorentzian
+    (v A B pMax : ℝ) (hB : B ≠ 0) :
+    IntervalIntegrable (fun p => p / ((A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2)) volume 0 pMax := by
+  have hc : Continuous (fun p : ℝ => (A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2) := by fun_prop
+  refine (continuous_id.div hc ?_).intervalIntegrable _ _
+  intro x
+  exact (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero hB)).ne'
 
 /-- Exact finite-interval value of the radial quadratic Lorentzian integral. This is a
 quadratic change of variables followed by Mathlib's integral of `(B² + u²)⁻¹`. -/

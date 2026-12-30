@@ -197,6 +197,8 @@ theorem norm_resolvent_spectralParameterOfRegulator_le
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
     ‖resolvent hamiltonian (spectralParameterOfRegulator energy regulator)‖ ≤
       |regulator|⁻¹ := by
+  have _him : (spectralParameterOfRegulator energy regulator).im ≠ 0 := by
+    simpa using hregulator
   simpa only [spectralParameterOfRegulator_im] using
     (QuantumTheory.norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one
       hamiltonian 0 (resolvent hamiltonian (spectralParameterOfRegulator energy regulator))
@@ -297,6 +299,8 @@ theorem spectralResolvent_eq_integral_boundedEvolution
       (-Complex.I * (side.sign : ℂ)) • ∫ t : ℝ in Set.Ioi 0,
         Complex.exp (Complex.I * spectralParameter side energy broadening * ↑(side.sign * t)) •
           LinearPMap.boundedEvolution hamiltonian (side.sign * t) := by
+  have _hi := LinearPMap.integrableOn_exp_smul_boundedEvolution hamiltonian hself
+    (spectralParameter side energy broadening) side.sign (by cases side <;> simpa using hη)
   cases side with
   | retarded =>
     simpa [spectralResolvent] using LinearPMap.resolvent_eq_integral_boundedEvolution

@@ -45,7 +45,8 @@ theorem hasDerivAt_thermalOccupation (s : Statistics) (β ξ : ℝ)
       (-(Real.exp (β * ξ) * β) / (Real.exp (β * ξ) - (s.zetaInt : ℝ)) ^ 2) ξ := by
   have hlin : HasDerivAt (fun x : ℝ => β * x) β ξ := by
     simpa only [id, mul_one] using (hasDerivAt_id ξ).const_mul β
-  have hexp := (Real.hasDerivAt_exp (β * ξ)).comp ξ hlin
+  have hexp : HasDerivAt (fun x => Real.exp (β * x)) (Real.exp (β * ξ) * β) ξ :=
+    (Real.hasDerivAt_exp (β * ξ)).comp ξ hlin
   have hd := hexp.sub_const (s.zetaInt : ℝ)
   apply (hd.inv h).congr_of_eventuallyEq
   filter_upwards [hd.continuousAt.eventually_ne h] with x hx
@@ -91,6 +92,7 @@ theorem exp_mul_thermalOccupation {Mode : Type*} (s : Statistics) (ε : Mode →
     (β : ℝ) (i : Mode) (h : s = .boson → β * ε i ≠ 0) :
     Complex.exp ((β * ε i : ℝ) : ℂ) * (thermalOccupation s ε β i h : ℂ) =
       1 + (s.zetaInt : ℂ) * (thermalOccupation s ε β i h : ℂ) := by
+  have _hreal := (thermalOccupation_den_ne_zero_iff s β (ε i)).mpr h
   have hne := (LadderLabel.kmsFactor_ne_zetaInt_iff s ε β (.annihilation i)).mpr
     (by simpa only [LadderLabel.energyShift, mul_neg, neg_ne_zero] using h)
   have _hden : Complex.exp ((β : ℂ) * (ε i : ℂ)) - (s.zetaInt : ℂ) ≠ 0 := by

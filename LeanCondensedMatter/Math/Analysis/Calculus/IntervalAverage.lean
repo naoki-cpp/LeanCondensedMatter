@@ -15,45 +15,40 @@ theorem intervalAverage_const {a b : ℝ} (hab : a ≠ b) (c : ℝ) :
     (⨍ _ in a..b, c) = c :=
   setAverage_const (by simpa using sub_ne_zero.mpr (Ne.symm hab)) (by simp) c
 
-/-- Averaging preserves inequalities on the interval, in either endpoint order. -/
+/-- Averaging preserves inequalities on the interval, for distinct endpoints in either order. -/
 theorem intervalAverage_mono {a b : ℝ} {f g : ℝ → ℝ}
-    (hf : IntervalIntegrable f volume a b) (hg : IntervalIntegrable g volume a b)
+    (hab : a ≠ b) (hf : IntervalIntegrable f volume a b) (hg : IntervalIntegrable g volume a b)
     (h : ∀ x ∈ Set.uIoc a b, f x ≤ g x) :
     (⨍ x in a..b, f x) ≤ (⨍ x in a..b, g x) := by
+  have _hm : volume.real (Set.uIoc a b) ≠ 0 := by
+    simp [Measure.real, Real.volume_uIoc, sub_ne_zero.mpr hab.symm]
+  have _hi := hf.def'
+  have _hj := hg.def'
   simp only [setAverage_eq, smul_eq_mul]
   exact mul_le_mul_of_nonneg_left
     (setIntegral_mono_on hf.def' hg.def' measurableSet_uIoc h) (by positivity)
 
 /-- Translation preserves the average over a period. -/
 theorem Function.Periodic.intervalAverage_comp_add_right {T : ℝ} {f : ℝ → ℝ}
-    (hf : Function.Periodic f T) (a : ℝ) :
+    (hf : Function.Periodic f T) (_hc : Continuous f) (hT : 0 ≠ T) (a : ℝ) :
     (⨍ x in (0 : ℝ)..T, f (x + a)) = (⨍ x in (0 : ℝ)..T, f x) := by
-  by_cases hT : T = 0
-  · subst T
-    simp
-  have _ht : T - 0 ≠ 0 := by rwa [sub_zero]
+  have _ht := sub_ne_zero.mpr hT.symm
   simp only [interval_average_eq_div, sub_zero]
   rw [intervalIntegral.integral_comp_add_right, zero_add, add_comm T a]
   simp only [zero_add, hf.intervalIntegral_add_eq a 0]
 
 /-- A periodic increment has zero average over one period. -/
 theorem Function.Periodic.intervalAverage_translate_sub_eq_zero {T : ℝ} {f : ℝ → ℝ}
-    (hp : Function.Periodic f T) (hf : Continuous f) (a : ℝ) :
+    (hp : Function.Periodic f T) (hf : Continuous f) (hT : 0 ≠ T) (a : ℝ) :
     (⨍ x in (0 : ℝ)..T, f (x + a) - f x) = 0 := by
   rw [setAverage_fun_sub (f := fun x => f (x + a))
     (Continuous.integrableOn_uIoc (by fun_prop)) hf.integrableOn_uIoc,
-    hp.intervalAverage_comp_add_right, sub_self]
+    hp.intervalAverage_comp_add_right hf hT, sub_self]
 
 /-- Iterated averages of a continuous function commute on any rectangle. -/
 theorem intervalAverage_swap {a b c d : ℝ} (F : ℝ → ℝ → ℝ)
-    (hF : Continuous (Function.uncurry F)) :
+    (hab : a ≠ b) (hcd : c ≠ d) (hF : Continuous (Function.uncurry F)) :
     (⨍ x in a..b, ⨍ y in c..d, F x y) = (⨍ y in c..d, ⨍ x in a..b, F x y) := by
-  by_cases hab : a = b
-  · subst b
-    simp [setAverage_eq]
-  by_cases hcd : c = d
-  · subst d
-    simp [setAverage_eq]
   have _h₁ := sub_ne_zero.mpr (Ne.symm hab)
   have _h₂ := sub_ne_zero.mpr (Ne.symm hcd)
   simp_rw [interval_average_eq_div, div_eq_mul_inv, intervalIntegral.integral_mul_const]

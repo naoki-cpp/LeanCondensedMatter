@@ -67,7 +67,7 @@ theorem fullAngleCosineMoment_even (n : ℕ) :
       have hindex : 2 * (n + 1) = 2 * n + 2 := by omega
       rw [hindex, fullAngleCosineMoment_add_two, ih, Finset.prod_range_succ]
       push_cast
-      ring
+      ac_rfl
 
 /-- The even full-angle cosine moment in factorial form, ready for the
 coefficient comparison with Mathlib's regularized hypergeometric Bessel series. -/
@@ -132,14 +132,19 @@ noncomputable section
 open MeasureTheory
 open scoped Interval
 
-/-- Expand the radial Fourier phase in its exponential series and commute the
-uniformly dominated series with integration over the finite angular interval.
-This is the analytic step in the Fourier--Bessel integral representation. -/
-theorem polarFourierZerothAngularKernel_eq_tsum_exp_integrals (z : ℝ) :
-    polarFourierAngularKernel 0 z =
-      ∑' n : ℕ, ∫ θ in (0 : ℝ)..(2 * Real.pi),
+private theorem intervalIntegrable_polarFourierRadialPhase (z : ℝ) :
+    IntervalIntegrable (polarFourierRadialPhase z) volume 0 (2 * Real.pi) := by
+  apply Continuous.intervalIntegrable
+  unfold polarFourierRadialPhase
+  fun_prop
+
+/-- The termwise integrals of the uniformly dominated exponential series
+converge to the zeroth Fourier kernel. -/
+private theorem polarFourierZerothAngularKernel_hasSum_exp_integrals (z : ℝ) :
+    HasSum (fun n : ℕ => ∫ θ in (0 : ℝ)..(2 * Real.pi),
         (Complex.I * (((z * Real.cos θ : ℝ) : ℂ))) ^ n /
-          (Nat.factorial n : ℂ) := by
+          (Nat.factorial n : ℂ)) (polarFourierAngularKernel 0 z) := by
+  have _hi := intervalIntegrable_polarFourierRadialPhase z
   let term : ℕ → ℝ → ℂ := fun n θ =>
     (Complex.I * (((z * Real.cos θ : ℝ) : ℂ))) ^ n /
       (Nat.factorial n : ℂ)
@@ -186,8 +191,15 @@ theorem polarFourierZerothAngularKernel_eq_tsum_exp_integrals (z : ℝ) :
         (Complex.exp (Complex.I * (((z * Real.cos θ : ℝ) : ℂ))))
       rw [Complex.exp_eq_exp_ℂ]
       exact NormedSpace.expSeries_div_hasSum_exp _
-  have _hs := hseries.summable
-  simpa only [angularKernel_mode_zero, term] using hseries.tsum_eq.symm
+  simpa only [angularKernel_mode_zero, term] using hseries
+
+/-- Expand the radial Fourier phase and integrate its series over a full turn. -/
+theorem polarFourierZerothAngularKernel_eq_tsum_exp_integrals (z : ℝ) :
+    polarFourierAngularKernel 0 z =
+      ∑' n : ℕ, ∫ θ in (0 : ℝ)..(2 * Real.pi),
+        (Complex.I * (((z * Real.cos θ : ℝ) : ℂ))) ^ n /
+          (Nat.factorial n : ℂ) :=
+  (polarFourierZerothAngularKernel_hasSum_exp_integrals z).tsum_eq.symm
 
 /-- Integral exponential coefficients are the corresponding real cosine moments,
 multiplied by the scalar Fourier coefficient. -/
@@ -195,9 +207,10 @@ theorem polarFourierZerothAngularKernel_eq_tsum_moments (z : ℝ) :
     polarFourierAngularKernel 0 z =
       ∑' n : ℕ, (Complex.I * (z : ℂ)) ^ n / (Nat.factorial n : ℂ) *
         (fullAngleCosineMoment n : ℂ) := by
+  have _hs := (polarFourierZerothAngularKernel_hasSum_exp_integrals z).summable
   rw [polarFourierZerothAngularKernel_eq_tsum_exp_integrals]
-  congr 1
-  funext n
+  apply tsum_congr
+  intro n
   unfold fullAngleCosineMoment
   rw [← intervalIntegral.integral_ofReal, ← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
@@ -370,6 +383,11 @@ theorem integral_fourierSum_eq_sum_besselJ (s : Finset ℤ) (c : ℤ →₀ ℂ)
       ∑ k ∈ s, ((2 * Real.pi : ℝ) : ℂ) * Complex.I ^ k.natAbs *
         Complex.besselJ (k.natAbs : ℂ) (z : ℂ) *
         (fourier k (angle : AddCircle (2 * Real.pi)) * c k) := by
+  have _hi : IntervalIntegrable (fun θ => polarFourierRadialPhase z (θ - angle) *
+      c.fourierSum s θ) volume 0 (2 * Real.pi) := by
+    apply Continuous.intervalIntegrable
+    simp only [polarFourierRadialPhase, Finsupp.fourierSum, AngularHarmonics.fourier_two_pi_apply]
+    fun_prop
   rw [integral_polarFourierRadialPhase_fourierSum]
   simp only [polarFourierSum, polarFourierAngularKernel_eq_besselJ]
 
@@ -443,9 +461,21 @@ theorem integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_seco
 /-- Even modes are real and odd modes are purely imaginary. -/
 @[simp] theorem polarFourierAngularKernel_conj (n : ℕ) (z : ℝ) :
     conj (polarFourierAngularKernel n z) = (-1 : ℂ) ^ n * polarFourierAngularKernel n z := by
+  have hc (t : ℝ) : Continuous (fun θ : ℝ =>
+      polarFourierRadialPhase t θ * (Real.cos (n * θ) : ℂ)) := by
+    unfold polarFourierRadialPhase
+    fun_prop
+  have _hi := (hc z).intervalIntegrable (μ := volume) 0 (2 * Real.pi)
+  have _hneg := (hc (-z)).intervalIntegrable (μ := volume) 0 (2 * Real.pi)
+  have _hconj : IntervalIntegrable (fun θ : ℝ =>
+      conj (polarFourierRadialPhase z θ * (Real.cos (n * θ) : ℂ))) volume 0 (2 * Real.pi) :=
+    (hc z).star.intervalIntegrable 0 (2 * Real.pi)
   refine Eq.trans ?_ (polarFourierAngularKernel_neg n z)
-  simp only [polarFourierAngularKernel, ← intervalIntegral.intervalIntegral_conj,
-    map_mul, Complex.conj_ofReal, polarFourierRadialPhase_conj]
+  unfold polarFourierAngularKernel
+  rw [← intervalIntegral.intervalIntegral_conj]
+  apply intervalIntegral.integral_congr
+  intro θ _
+  simp only [map_mul, Complex.conj_ofReal, polarFourierRadialPhase_conj]
 
 end
 end PolarRadialKernels

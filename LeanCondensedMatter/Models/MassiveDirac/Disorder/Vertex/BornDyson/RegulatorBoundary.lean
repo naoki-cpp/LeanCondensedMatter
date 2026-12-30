@@ -170,8 +170,9 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialI
             finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
               i j v m probeEnergy disorderStrength hbar pMax)) := by
     apply Tendsto.congr' ?_ hclosed
-    filter_upwards with broadening
-    rw [finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm]
+    filter_upwards [hdenLimit.eventually_ne hden] with broadening hne
+    rw [finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm
+      i j v m p probeEnergy broadening disorderStrength hbar pMax hne]
   simpa [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary] using
     hcoefficient.const_mul

@@ -30,7 +30,9 @@ open QuantumTheory.Transport
 first term is the dressed RA contribution; the second retains the bare RR/AA same-side remainder
 with the retarded and advanced denominators kept separate. -/
 theorem radialCoefficient_xx_eq_denominatorForm
-    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
+    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hden : finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
+      v m p probeEnergy broadening disorderStrength hbar pMax ≠ 0) :
     radialCoefficient 0 0 e v m p probeEnergy broadening disorderStrength hbar pMax =
       let q : ℂ := ((-e : ℝ) : ℂ) * (v : ℂ);
       let solved :=
@@ -50,6 +52,8 @@ theorem radialCoefficient_xx_eq_denominatorForm
             ((energy R * energy A - mass R * mass A) * solved 0 -
               Complex.I * (energy A * mass R - energy R * mass A) * solved 1) -
           (1 / 2 : ℂ) * (same R + same A)) := by
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul] at hden
+  obtain ⟨_hretarded, _hadvanced⟩ := mul_ne_zero_iff.mp hden
   unfold radialCoefficient
   dsimp only
   simp only [Matrix.planarRotationBlock_mulVec_zero, Matrix.transpose_apply,
@@ -77,7 +81,9 @@ def hallRadialNumerator
 /-- The ordered `xy` radial Hall-surface integrand is the measured-`x`, source-`y` Středa radial
 response in explicit common RA Born-Dyson denominator form. -/
 theorem radialIntegrand_xy_eq_denominatorForm
-    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
+    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hden : finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
+      v m p probeEnergy broadening disorderStrength hbar pMax ≠ 0) :
     radialIntegrand 0 1 e v m p probeEnergy broadening disorderStrength hbar pMax =
       let q : ℂ := ((-e : ℝ) : ℂ) * (v : ℂ);
       (p : ℂ) *
@@ -111,7 +117,8 @@ theorem radialIntegrand_xy_eq_denominatorForm
       ring
     _ = _ := by
       dsimp only
-      simp only [finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm,
+      simp only [fun i => finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm
+        i 0 v m p probeEnergy broadening disorderStrength hbar pMax hden,
         hallRadialNumerator]
       push_cast
       ring

@@ -149,7 +149,8 @@ theorem continuous_finiteBroadeningBornCurrentRungRadialIntegrand
           v m p probeEnergy broadening disorderStrength hbar pMax)⁻¹) :=
     hdenContinuous.inv₀ hdenNe
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand
-  simp_rw [finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm]
+  simp_rw [fun p => finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm
+    i j v m p probeEnergy broadening disorderStrength hbar pMax (hdenNe p)]
   exact (continuous_const.mul (Complex.continuous_ofReal.comp continuous_id)).mul
     ((continuous_const.mul hinv).mul continuous_const)
 
@@ -310,8 +311,10 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoeffic
     dsimp only [numerator] at hnumBound
     have hpNorm : ‖(p : ℂ)‖ ≤ pMax := by
       simpa only [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hp.1] using hp.2
+    have hne := norm_pos_iff.mp (lt_of_lt_of_le hcDen hproductLower)
     rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
-      finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm]
+      finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm
+        i j v m p probeEnergy broadening disorderStrength hbar pMax hne]
     simp only [norm_mul]
     dsimp [boundValue]
     simp only [← mul_assoc]

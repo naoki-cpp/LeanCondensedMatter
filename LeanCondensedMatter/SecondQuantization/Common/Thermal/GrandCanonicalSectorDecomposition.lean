@@ -221,6 +221,7 @@ theorem hasSum_grandCanonicalObservable_mul_sectorProbability
   have _hp : Summable fun n : ParticleNumberSector Mode Config N =>
       eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β n.val :=
     (hasSum_eigenbasisGibbsProbability _ _ hsum).summable.comp_injective Subtype.val_injective
+  have _hgp := _hp.mul_left (g N)
   rw [grandCanonicalSectorProbability_eq_tsum, ← tsum_mul_left]
   apply tsum_congr
   intro n

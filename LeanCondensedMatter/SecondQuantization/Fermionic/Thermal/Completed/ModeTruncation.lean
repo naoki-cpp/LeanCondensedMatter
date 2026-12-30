@@ -165,11 +165,12 @@ theorem tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation
     exact DensityOperator.norm_expectation_le _ _
   have repr (ρ : DensityOperator (CompletedFockSpace Mode)) (w : Occupation Mode → ℝ)
       (hw : Summable fun n => ‖w n‖)
+      (hwv : Summable fun n => w n • v n)
       (hZ : (∑' n, w n) ≠ 0)
       (hd : ∀ n, ρ.op (b n) = (Real.normalizedWeight w (Summable.of_norm hw) hZ n : ℂ) • b n) :
       ρ.expectation = (∑' n, w n)⁻¹ • (∑' n, w n • v n) := by
     ext A
-    have h := ((hs w hw).hasSum.const_smul (∑' n, w n)⁻¹).mapL
+    have h := (hwv.hasSum.const_smul (∑' n, w n)⁻¹).mapL
       (ContinuousLinearMap.apply ℂ ℂ A)
     apply (ρ.hasSum_expectation_diagonal A b _ hd).unique
     simpa only [ContinuousLinearMap.apply_apply, smul_apply,
@@ -178,15 +179,20 @@ theorem tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation
   let E := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
   let w := eigenbasisBoltzmannWeight E β
   have hv := hs w hsum
+  have _hclip (S : Finset Mode) : Summable fun n => if n ⊆ S then w n • v n else 0 :=
+    summable_of_ne_finset_zero (s := S.powerset) fun _ hn =>
+      ite_eq_right (mt Finset.mem_powerset.mpr hn)
   have hw : (∑' n, w n) ≠ 0 := (eigenbasisPartitionFunction_pos E β hsum).ne'
   have _hS (S : Finset Mode) := (completedFreeModeTruncatedPartitionFunction_pos ε β μ S).ne'
-  rw [repr _ w hsum hw
+  rw [repr _ w hsum hv hw
     (Common.grandCanonicalGibbsDensityOperator_apply_basis (Config := Occupation Mode) ε β μ hsum)]
   have hZ := tendsto_completedFreeModeTruncatedPartitionFunction ε β μ hsum
   refine ((hZ.inv₀ (eigenbasisPartitionFunction_pos E β hsum).ne').smul
     (tendsto_modeRestriction _ hv)).congr' ?_
   filter_upwards [] with S
-  rw [repr _ _ (completedFreeModeTruncatedWeight_norm_summable ε β μ S)
+  have ht := completedFreeModeTruncatedWeight_norm_summable ε β μ S
+  have htv := hs _ ht
+  rw [repr _ _ ht htv
     (completedFreeModeTruncatedPartitionFunction_pos ε β μ S).ne'
     (completedFreeModeTruncatedGibbsDensityOperator_apply_basis ε β μ S)]
   simp only [completedFreeModeTruncatedPartitionFunction,

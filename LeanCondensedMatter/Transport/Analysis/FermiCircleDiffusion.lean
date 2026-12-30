@@ -29,7 +29,7 @@ private theorem circleCollision_uniform (r : ℝ) (f : ℝ → ℝ) (hf : Contin
     circleCollision (fun _ => r) f φ = r * ((⨍ θ in (0 : ℝ)..(2 * Real.pi), f θ) - f φ) := by
   rw [circleCollision_eq_gain_sub _ _ (continuous_const.intervalIntegrable _ _) hf, circleGain,
     average_const_mul, intervalAverage_const Real.two_pi_pos.ne]
-  simp only [add_comm φ, hp.intervalAverage_comp_add_right, mul_sub]
+  simp only [add_comm φ, hp.intervalAverage_comp_add_right hf Real.two_pi_pos.ne, mul_sub]
 
 private theorem shellDen_pos (a b θ : ℝ) (ha : 0 < a) :
     0 < a ^ 2 + b ^ 2 * Real.cos θ ^ 2 :=
@@ -55,7 +55,7 @@ theorem circleStreamingMoment_bounds (a b : ℝ) (ha : 0 < a) :
   change _ ≤ (⨍ θ in (0 : ℝ)..(2 * Real.pi), f θ) ∧ (⨍ θ in (0 : ℝ)..(2 * Real.pi), f θ) ≤ _
   have h₁ := intervalAverage_mono (a := 0) (b := 2 * Real.pi)
     (f := fun θ => (1 / (a ^ 2 + b ^ 2)) * Real.cos θ ^ 2)
-    (g := f) ((continuous_const.mul hc₂).intervalIntegrable _ _)
+    (g := f) Real.two_pi_pos.ne ((continuous_const.mul hc₂).intervalIntegrable _ _)
     (hf.intervalIntegrable _ _) (fun θ _ => by
       dsimp [f]
       rw [one_div, mul_comm, ← div_eq_mul_inv]
@@ -63,7 +63,7 @@ theorem circleStreamingMoment_bounds (a b : ℝ) (ha : 0 < a) :
         (shellDen_pos a b θ ha)
         (add_le_add le_rfl (mul_le_of_le_one_right (sq_nonneg b) (Real.cos_sq_le_one θ))))
   have h₂ := intervalAverage_mono (a := 0) (b := 2 * Real.pi) (f := f)
-    (g := fun θ => (1 / a ^ 2) * Real.cos θ ^ 2) (hf.intervalIntegrable _ _)
+    (g := fun θ => (1 / a ^ 2) * Real.cos θ ^ 2) Real.two_pi_pos.ne (hf.intervalIntegrable _ _)
     ((continuous_const.mul hc₂).intervalIntegrable _ _) (fun θ _ => by
       dsimp [f]
       rw [one_div, mul_comm (a ^ 2)⁻¹, ← div_eq_mul_inv]
@@ -128,7 +128,7 @@ theorem uniformCircleDensityResponse_realization (r s b : ℝ) (hr : 0 < r) (hs 
     dsimp [a]
     linear_combination -hM
   have mg : (⨍ θ in (0 : ℝ)..(2 * Real.pi), g θ) = 0 := by
-    have htrans := pg.intervalAverage_comp_add_right Real.pi
+    have htrans := pg.intervalAverage_comp_add_right hg Real.two_pi_pos.ne Real.pi
     have hneg (θ : ℝ) : g (θ + Real.pi) = (-1) * g θ := by
       simp only [g, d, Real.cos_add_pi, neg_sq]
       ring

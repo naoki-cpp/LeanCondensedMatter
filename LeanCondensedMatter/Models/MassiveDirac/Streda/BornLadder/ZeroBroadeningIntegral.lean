@@ -95,6 +95,10 @@ private theorem momentumIntegral_eq_endpoint
     (continuous_finiteBroadeningBornCurrentRungRadialIntegrand
       output 0 v m probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdisorder.le hpMax).intervalIntegrable (μ := volume) 0 pMax
+  have hdenp (p : ℝ) : finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
+      v m p probeEnergy broadening disorderStrength hbar pMax ≠ 0 :=
+    finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
+      v m p probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder.le hpMax
   apply Prod.ext
   · change momentumIntegral 0 0 e v m probeEnergy broadening disorderStrength hbar pMax = _
     have hpointwise : ∀ p : ℝ,
@@ -102,14 +106,17 @@ private theorem momentumIntegral_eq_endpoint
           2 * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock (radialRung p)).mulVec solved) 0 -
             (((2 * Real.pi : ℝ) : ℂ)) * q ^ 2 * (same .retarded p + same .advanced p) := by
       intro p
-      rw [radialIntegrand, angularTraceIntegral_eq_radialCoefficient, radialCoefficient_xx_eq_denominatorForm]
+      rw [radialIntegrand, angularTraceIntegral_eq_radialCoefficient,
+        radialCoefficient_xx_eq_denominatorForm e v m p probeEnergy broadening disorderStrength hbar pMax (hdenp p)]
       simp only [Matrix.planarRotationBlock_mulVec_zero, finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
         Matrix.transpose_apply, Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero]
       dsimp [q, solved, radialRung, same]
       rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
         finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
-        finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm,
-        finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm]
+        finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm
+          0 0 v m p probeEnergy broadening disorderStrength hbar pMax (hdenp p),
+        finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm
+          1 0 v m p probeEnergy broadening disorderStrength hbar pMax (hdenp p)]
       simp only [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
         Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero,
         InternalSpace.pauliSandwichInPlaneCoefficients]
@@ -147,25 +154,21 @@ private theorem momentumIntegral_eq_endpoint
         radialIntegrand 0 1 e v m p probeEnergy broadening disorderStrength hbar pMax =
           (-2 : ℂ) * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock (radialRung p)).mulVec solved) 1 := by
       intro p
-      rw [radialIntegrand_xy_eq_denominatorForm]
+      rw [radialIntegrand_xy_eq_denominatorForm e v m p probeEnergy broadening disorderStrength hbar pMax (hdenp p)]
       simp only [Matrix.planarRotationBlock_mulVec_one]
       dsimp [q, pref, solved, radialRung]
       rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
         finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
-        finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm,
-        finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm]
+        finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm
+          0 0 v m p probeEnergy broadening disorderStrength hbar pMax (hdenp p),
+        finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm
+          1 0 v m p probeEnergy broadening disorderStrength hbar pMax (hdenp p)]
       unfold hallRadialNumerator
       dsimp only
       simp only [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
         Matrix.transpose_apply, Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero]
       dsimp only [pref] at hpref ⊢
-      have hdenp :
-          finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
-            v m p probeEnergy broadening disorderStrength hbar pMax ≠ 0 :=
-        finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
-          v m p probeEnergy broadening disorderStrength hbar pMax
-          hbroadening hdisorder.le hpMax
-      field_simp [hpref, hdenp]
+      field_simp [hpref, hdenp p]
       push_cast
       ring_nf
     obtain ⟨_, hActionEq⟩ := Matrix.planarRotationBlock_mulVec_intervalIntegrable_and_integral_eq (μ := volume)

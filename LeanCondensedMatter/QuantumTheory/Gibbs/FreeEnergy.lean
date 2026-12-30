@@ -21,13 +21,6 @@ open scoped ComplexOrder
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The real trace of a finite-dimensional Gibbs operator is strictly positive. -/
-theorem gibbsPartitionFunction_pos [Nontrivial H] [FiniteDimensional ℂ H]
-    (hamiltonian : Observable H) (β : ℝ) :
-    0 < gibbsPartitionFunction hamiltonian β := by
-  let htrace := isTraceClass_of_finiteDimensional (gibbsOp hamiltonian β)
-  exact htrace.realTrace_pos (gibbsOp_isPositive hamiltonian β) (gibbsOp_ne_zero hamiltonian β)
-
 /-- The Gibbs entropy bound and its saturation conditions, without a sign restriction on
 the inverse temperature. Both follow from the same diagonal scalar comparison. -/
 theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimensional ℂ H]
@@ -57,13 +50,14 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
   have hph_hasSum := ρ.hasSum_real_expectation hamiltonian
   rw [← hamiltonian.measurementExpectation_eq_real_expectation ρ] at hph_hasSum
   have hGibbs := isTraceClass_of_finiteDimensional (gibbsOp hamiltonian β)
-  have hqs : Summable q :=
-    (hGibbs.sum_diagonalExpectationValue_le_traceNorm (gibbsOp_isPositive hamiltonian β) hd).1
+  letI : Finite (EigenvectorIndex ρ.isTraceClass.isCompact) := hd.linearIndependent.finite
+  have hqs : Summable q := Summable.of_finite
   have hq := hGibbs.sum_diagonalExpectationValue_le_traceNorm
     (gibbsOp_isPositive hamiltonian β) hd
   rw [hGibbs.traceNorm_eq_realTrace (gibbsOp_isPositive hamiltonian β)] at hq
-  obtain ⟨hsum, hbound⟩ := Real.summable_negMulLog_and_tsum_le_gibbs
-    p q h β Z hp hp_hasSum hph_hasSum.summable hqs hq.2 hqpos hZpos hlog
+  have hsum : Summable (fun i => Real.negMulLog (p i)) := Summable.of_finite
+  have hbound := (Real.summable_negMulLog_and_tsum_le_gibbs
+    p q h β Z hp hp_hasSum hph_hasSum.summable hqs hq.2 hqpos hZpos hlog).2
   obtain ⟨hfinite, hentropy⟩ := vonNeumannEntropy_ne_top_and_toReal_eq_tsum ρ hsum
   rw [hentropy, ← hph_hasSum.tsum_eq]
   refine ⟨hfinite, hbound, fun heq => ?_⟩

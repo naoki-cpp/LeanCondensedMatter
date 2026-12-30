@@ -162,7 +162,7 @@ theorem scalarBastinBandPairContribution_targetCentered
   unfold scalarBastinBandPairContribution interbandPoleRegularFactor
   dsimp
   simp only [scalarSpectralDifferenceCoefficient_eq_lorentzian _ _ _ hb,
-    scalarResolventCoefficient_spectralParameter,
+    scalarResolventCoefficient_spectralParameter _ _ _ _ hb,
     show targetEnergy + offset - targetEnergy = offset by ring,
     show targetEnergy + offset - sourceEnergy = targetEnergy - sourceEnergy + offset by ring]
   ring

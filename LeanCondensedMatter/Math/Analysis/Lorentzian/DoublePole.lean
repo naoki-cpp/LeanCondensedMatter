@@ -18,9 +18,6 @@ open Filter Topology MeasureTheory
 
 noncomputable section
 
-private def doublePole (s x η : ℝ) : ℂ :=
-  (η : ℂ) * (((x : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I)⁻¹) ^ 2
-
 private theorem doublePole_den_ne_zero (s x η : ℝ) (hs : s ^ 2 = 1) (hη : η ≠ 0) :
     (x : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I ≠ 0 := by
   intro h
@@ -28,32 +25,34 @@ private theorem doublePole_den_ne_zero (s x η : ℝ) (hs : s ^ 2 = 1) (hη : η
   have hs' : s ≠ 0 := by intro e; simp [e] at hs
   exact (mul_ne_zero hs' hη) hz
 
+private def doublePole (s x η : ℝ) (hs : s ^ 2 = 1) (hη : η ≠ 0) : ℂ :=
+  have _hd := doublePole_den_ne_zero s x η hs hη
+  (η : ℂ) * (((x : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I)⁻¹) ^ 2
+
 private theorem norm_doublePole (s x η : ℝ) (hs : s ^ 2 = 1) (hη : 0 < η) :
-    ‖doublePole s x η‖ = spectralKernel x η := by
-  rw [doublePole, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hη,
-    norm_pow, norm_inv, inv_pow, Complex.sq_norm, Complex.normSq_apply]
-  simp only [Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
-    Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im, mul_zero, mul_one,
-    sub_zero, add_zero, zero_add]
-  rw [show s * η * (s * η) = η ^ 2 by calc
-    _ = s ^ 2 * η ^ 2 := by ring
-    _ = _ := by rw [hs, one_mul]]
-  rw [spectralKernel, ite_eq_right hη.ne']
-  rw [div_eq_mul_inv, add_comm]; ring_nf
+    ‖doublePole s x η hs hη.ne'‖ = spectralKernel x η := by
+  have hn : ‖(x : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I‖ ^ 2 = η ^ 2 + x ^ 2 := by
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    simp only [Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im, mul_zero, mul_one,
+      sub_zero, add_zero, zero_add]
+    rw [← sq, ← sq, mul_pow, hs, one_mul, add_comm]
+  simp only [doublePole, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hη,
+    norm_pow, norm_inv, inv_pow, hn, spectralKernel, ite_eq_right hη.ne', div_eq_mul_inv]
 
 private theorem continuous_doublePole (s η : ℝ) (hs : s ^ 2 = 1) (hη : η ≠ 0) :
-    Continuous (fun x : ℝ => doublePole s x η) := by
-  unfold doublePole
+    Continuous (fun x : ℝ => doublePole s x η hs hη) := by
+  simp only [doublePole]
   exact continuous_const.mul
     (((Complex.continuous_ofReal.add continuous_const).inv₀
       (fun x => doublePole_den_ne_zero s x η hs hη)).pow 2)
 
 private theorem integral_doublePole (s radius η : ℝ) (hs : s ^ 2 = 1) (hη : η ≠ 0) :
-    (∫ x in -radius..radius, doublePole s x η) =
+    (∫ x in -radius..radius, doublePole s x η hs hη) =
       (η : ℂ) * (((( -radius : ℝ) : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I)⁻¹ -
         ((radius : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I)⁻¹) := by
   let r (x : ℝ) : ℂ := ((x : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I)⁻¹
-  have hderiv (x : ℝ) : HasDerivAt (fun y => -(η : ℂ) * r y) (doublePole s x η) x := by
+  have hderiv (x : ℝ) : HasDerivAt (fun y => -(η : ℂ) * r y) (doublePole s x η hs hη) x := by
     have hd : HasDerivAt (fun y : ℝ => (y : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I) 1 x := by
       simpa using Complex.ofRealCLM.hasDerivAt.add_const (((s * η : ℝ) : ℂ) * Complex.I)
     have _hn : (x : ℂ) + (s : ℂ) * η * Complex.I ≠ 0 := by
@@ -64,12 +63,11 @@ private theorem integral_doublePole (s radius η : ℝ) (hs : s ^ 2 = 1) (hη : 
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hderiv x)
     ((continuous_doublePole s η hs hη).intervalIntegrable (-radius) radius)]
   change -(η : ℂ) * r radius - (-(η : ℂ) * r (-radius)) = _
-  dsimp [r]
-  ring
+  rw [neg_mul, neg_mul, neg_sub_neg, ← mul_sub]
 
 private theorem tendsto_integral_doublePole_zero (s radius : ℝ)
     (hs : s ^ 2 = 1) (hradius : 0 < radius) :
-    Tendsto (fun η : ℝ => ∫ x in -radius..radius, doublePole s x η)
+    Tendsto (fun η : ℝ => ∫ x in -radius..radius, (η : ℂ) * (((x : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I)⁻¹) ^ 2)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
   have hcont (x : ℝ) (hx : x ≠ 0) :
       ContinuousAt (fun η : ℝ => ((x : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I)⁻¹) 0 := by
@@ -106,8 +104,8 @@ theorem tendsto_integral_width_mul_inv_sq_mul_zero
       radius hradius ⟨ηMax, hηMax, (hfactor.sub continuousOn_const).norm⟩
     simpa only [RCLike.ofReal_real_eq_id, id_eq, sub_self, norm_zero, smul_zero] using h
   have herror : Tendsto (fun η : ℝ => (∫ x in -radius..radius,
-      doublePole s x η * factor (x, η)) -
-        (∫ x in -radius..radius, doublePole s x η) * factor (0, 0))
+      (η : ℂ) * (((x : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I)⁻¹) ^ 2 * factor (x, η)) -
+        (∫ x in -radius..radius, (η : ℂ) * (((x : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I)⁻¹) ^ 2) * factor (0, 0))
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
     apply tendsto_zero_iff_norm_tendsto_zero.mpr
     refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ hbound
@@ -116,12 +114,14 @@ theorem tendsto_integral_width_mul_inv_sq_mul_zero
     have hsli : ContinuousOn (fun x : ℝ => factor (x, η)) (Set.uIcc (-radius) radius) := by
       rw [Set.uIcc_of_le (by linarith : -radius ≤ radius)]
       exact hfactor.comp (by fun_prop) (fun x hx => ⟨hx, hη.le, hsmall.le⟩)
-    have hi : ContinuousOn (fun x : ℝ => doublePole s x η) (Set.uIcc (-radius) radius) :=
+    have hi : ContinuousOn (fun x : ℝ => doublePole s x η hs hη.ne') (Set.uIcc (-radius) radius) :=
       (continuous_doublePole s η hs hη.ne').continuousOn
-    have h₁ : IntervalIntegrable (fun x => doublePole s x η * factor (x, η))
+    have h₁ : IntervalIntegrable (fun x => doublePole s x η hs hη.ne' * factor (x, η))
         volume (-radius) radius := (hi.mul hsli).intervalIntegrable
-    have h₂ : IntervalIntegrable (fun x => doublePole s x η * factor (0, 0))
+    have h₂ : IntervalIntegrable (fun x => doublePole s x η hs hη.ne' * factor (0, 0))
         volume (-radius) radius := (hi.mul continuousOn_const).intervalIntegrable
+    change ‖(∫ x in -radius..radius, doublePole s x η hs hη.ne' * factor (x, η)) -
+      (∫ x in -radius..radius, doublePole s x η hs hη.ne') * factor (0, 0)‖ ≤ _
     rw [← intervalIntegral.integral_mul_const, ← intervalIntegral.integral_sub h₁ h₂]
     apply intervalIntegral.norm_integral_le_of_norm_le (by linarith)
     · filter_upwards with x hx
@@ -129,7 +129,7 @@ theorem tendsto_integral_width_mul_inv_sq_mul_zero
     · exact ((continuous_spectralKernel_fixed_broadening η hη.ne').continuousOn.mul
         (hsli.sub continuousOn_const).norm).intervalIntegrable
   have hconst := (tendsto_integral_doublePole_zero s radius hs hradius).mul_const (factor (0, 0))
-  simpa only [sub_add_cancel, zero_mul, add_zero, doublePole] using herror.add hconst
+  simpa only [sub_add_cancel, zero_mul, add_zero] using herror.add hconst
 
 end
 end Lorentzian

@@ -80,20 +80,35 @@ private theorem stronglyMeasurable_radialInterbandPoleIntegrand
         (Lorentzian.spectralKernel z.2 broadening : ℂ) *
           targetCenteredInterbandSpectatorCurrentFactor
             band e v m z.1 0 (z.2, broadening)) := by
-  have _hm (p : ℝ) : (↑√(v ^ 2 * p ^ 2 + m ^ 2) : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (by positivity)
-  have _he (p : ℝ) : √(energySq v m p 0) ≠ 0 := (energy_pos_of_mass_ne_zero v m p 0 hm).ne'
   by_cases hb : broadening = 0
   · subst broadening
     simpa [Lorentzian.spectralKernel] using
       (stronglyMeasurable_const : StronglyMeasurable (fun _ : ℝ × ℝ => (0 : ℂ)))
-  have _hd (x : ℝ) : broadening ^ 2 + x ^ 2 ≠ 0 := by positivity
+  have hE (p : ℝ) := (energy_pos_of_mass_ne_zero v m p 0 hm).ne'
+  have henergy : Continuous (fun p : ℝ => energy v m p 0) :=
+    continuous_iff_continuousAt.mpr fun p =>
+      (hasDerivAt_energy_radial v m p (hE p)).continuousAt
+  have hg : Continuous (fun z : ℝ × ℝ =>
+      ((interbandEnergyGap band v m z.1 0 + z.2 : ℝ) : ℂ)) := by
+    unfold interbandEnergyGap bandEnergy
+    fun_prop
+  have hp (x : ℝ) : (x : ℂ) + broadening * Complex.I ≠ 0 :=
+    fun h => hb (by simpa using congrArg Complex.im h)
+  have hn (x : ℝ) : (x : ℂ) - broadening * Complex.I ≠ 0 :=
+    fun h => hb (by simpa using congrArg Complex.im h)
+  have ha : Continuous (fun z : ℝ × ℝ =>
+      radialInterbandCurrentAmplitude band e v m z.1 (hE z.1)) := by
+    unfold radialInterbandCurrentAmplitude
+    exact (continuous_const.mul (Complex.continuous_ofReal.comp
+      (continuous_const.div (henergy.comp continuous_fst) (fun z => hE z.1)))).mul continuous_const
   simp_rw [targetCenteredInterbandSpectatorCurrentFactor_radial_eq
-    band e v m _ _ broadening (ne_of_gt (energy_pos_of_mass_ne_zero v m _ 0 hm))]
-  apply Measurable.stronglyMeasurable
-  simp only [Lorentzian.spectralKernel, ite_eq_right hb]
-  unfold radialInterbandCurrentAmplitude interbandEnergyGap bandEnergy energy energySq
-  measurability
+    band e v m _ _ broadening (hE _)]
+  have hk : Continuous (fun z : ℝ × ℝ => (Lorentzian.spectralKernel z.2 broadening : ℂ)) :=
+    Complex.continuous_ofReal.comp
+      ((Lorentzian.continuous_spectralKernel_fixed_broadening broadening hb).comp continuous_snd)
+  have hR := (hg.add_const ((broadening : ℂ) * Complex.I)).inv₀ fun _ => hp _
+  have hA := (hg.fun_sub (continuous_const (y := (broadening : ℂ) * Complex.I))).inv₀ fun _ => hn _
+  exact (hk.mul (((hR.pow 2).add (hA.pow 2)).mul ha)).stronglyMeasurable
 
 /-- At positive width the offset kernel is continuous and its integral is strongly
 measurable in radial momentum. -/
@@ -281,7 +296,7 @@ private theorem continuousOn_cleanInterbandBastinPairRadialEnergyDensity_image
       exact ne_of_gt (energy_pos_of_mass_ne_zero v m p 0 hm))
   have hBerry : ContinuousOn (fun x : ℝ =>
       -(bandSign band * m / 2) * x ^ (-2 : ℤ)) s :=
-    continuousOn_const.mul hpow
+    (continuousOn_const (c := -(bandSign band * m / 2))).mul hpow
   exact continuousOn_const.mul hBerry
 
 /-- The clean radial momentum integral equals the corresponding positive-energy shell integral.

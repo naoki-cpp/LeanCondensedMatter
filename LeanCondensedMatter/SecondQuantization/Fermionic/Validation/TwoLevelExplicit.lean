@@ -47,7 +47,7 @@ theorem twoLevel_zeroCurrent_streda_sum_zero
 toy. Both levels have the same zero energy, so the outer trace contributes the explicit factor two. -/
 theorem twoLevel_scalarCurrent_spectralTraceSum
     (basis : OrthonormalBasis (Fin 2) ℂ (EuclideanSpace ℂ (Fin 2)))
-    (energy broadening : ℝ) :
+    (energy broadening : ℝ) (_hb : broadening ≠ 0) :
     regularizedBastinSpectralTraceSum
         basis (fun _ => 0)
         twoLevelScalarCurrent twoLevelScalarCurrent energy broadening =
@@ -72,7 +72,7 @@ theorem twoLevel_scalarCurrent_spectralTraceSum_one_one
     norm_num [QuantumTheory.Transport.spectralParameterOfRegulator, Complex.normSq_apply]
   have _hd' : Complex.normSq (QuantumTheory.Transport.spectralParameterOfRegulator 1 (-1)) ≠ 0 := by
     norm_num [QuantumTheory.Transport.spectralParameterOfRegulator, Complex.normSq_apply]
-  rw [twoLevel_scalarCurrent_spectralTraceSum]
+  rw [twoLevel_scalarCurrent_spectralTraceSum _ _ _ one_ne_zero]
   apply Complex.ext <;> norm_num [Complex.normSq, pow_two]
 
 /-- The canonical ordinary-trace Bastin integrand has the same explicit nonzero value. -/

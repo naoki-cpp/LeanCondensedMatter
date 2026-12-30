@@ -66,10 +66,27 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient
     (finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector
       v m p probeEnergy broadening disorderStrength hbar pMax) i j
 
+private theorem continuous_angularInPlaneRung
+    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (coefficients : Fin 2 → ℂ) :
+    Continuous (fun θ : ℝ =>
+      finiteCutoffContinuumBornDysonGreenOperator
+          .retarded v m (p * Real.cos θ) (p * Real.sin θ)
+          probeEnergy broadening disorderStrength hbar pMax *
+        inPlanePauliOperator coefficients *
+        finiteCutoffContinuumBornDysonGreenOperator
+          .advanced v m (p * Real.cos θ) (p * Real.sin θ)
+          probeEnergy broadening disorderStrength hbar pMax) := by
+  simp_rw [finiteCutoffContinuumBornDysonGreenOperator_polar_eq]
+  exact ((continuous_polarPauliOperator _ _ _).fun_mul continuous_const).fun_mul
+    (continuous_polarPauliOperator _ _ _)
+
 /-- Full polar-angle finite-`η` Born-Dyson action on an arbitrary in-plane Pauli vertex. -/
 noncomputable def finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction
     (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (coefficients : Fin 2 → ℂ) : DiracHilbert →L[ℂ] DiracHilbert :=
+  have _hi := (continuous_angularInPlaneRung v m p probeEnergy broadening disorderStrength
+    hbar pMax coefficients).intervalIntegrable (μ := MeasureTheory.volume) 0 (2 * Real.pi)
   ∫ θ in (0 : ℝ)..(2 * Real.pi),
     finiteCutoffContinuumBornDysonGreenOperator
         .retarded v m (p * Real.cos θ) (p * Real.sin θ)
@@ -88,9 +105,12 @@ theorem finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction_e
       inPlanePauliOperator
         (((Matrix.planarRotationBlock (finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector
             v m p probeEnergy broadening disorderStrength hbar pMax)).mulVec coefficients)) := by
+  have hc := continuous_angularInPlaneRung v m p probeEnergy broadening disorderStrength
+    hbar pMax coefficients
   unfold finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector
-  simp_rw [finiteCutoffContinuumBornDysonGreenOperator_polar_eq]
+  simp_rw [finiteCutoffContinuumBornDysonGreenOperator_polar_eq] at hc ⊢
+  have _hi := hc.intervalIntegrable (μ := MeasureTheory.volume) 0 (2 * Real.pi)
   rw [integral_polarPauliOperator_inPlane_sandwich]
 
 /-! ## Common denominator form -/
@@ -114,7 +134,9 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator
 retarded-advanced rung. Coordinate-specific consumers specialize `i` and `j`. -/
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm
     (i j : Fin 2)
-    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
+    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hden : finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
+      v m p probeEnergy broadening disorderStrength hbar pMax ≠ 0) :
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient
         i j v m p probeEnergy broadening disorderStrength hbar pMax =
       (((2 * Real.pi : ℝ) : ℂ)) *
@@ -122,7 +144,8 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_deno
           v m p probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
         finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator
           i j v m probeEnergy broadening disorderStrength hbar pMax := by
-  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul]
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul] at hden ⊢
+  obtain ⟨_hretarded, _hadvanced⟩ := mul_ne_zero_iff.mp hden
   fin_cases i <;> fin_cases j <;>
     simp [finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
@@ -159,6 +182,12 @@ noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoeff
     (i j : Fin 2) (v m probeEnergy broadening hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient
       i j v m probeEnergy broadening 0 hbar pMax = 0 := by
+  have _hi : IntervalIntegrable (fun p =>
+      finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand
+        i j v m p probeEnergy broadening 0 hbar pMax) MeasureTheory.volume 0 pMax := by
+    simp only [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
+      weightedMomentumMeasurePrefactor, zero_mul, Complex.ofReal_zero]
+    exact intervalIntegrable_const
   simp [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient,
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
     weightedMomentumMeasurePrefactor]

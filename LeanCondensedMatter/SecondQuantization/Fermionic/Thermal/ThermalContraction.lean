@@ -100,7 +100,8 @@ theorem continuous_grandCanonicalPairingEvaluation
   simp only [PairingOn.evaluation]
   exact continuous_const.mul (continuous_finsetProd _ fun pr _ => by
     simp only [grandCanonicalContraction_eq_freeThermalPairValue]
-    exact ((hphase pr.1).mul (hphase pr.2)).mul continuous_const)
+    exact ((hphase pr.1).mul (hphase pr.2)).mul (continuous_const
+      (y := Common.freeThermalPairValue .fermion (fun i => ε i - μ) β (label pr.1) (label pr.2))))
 
 /-- Grand-canonical free-fermion Wick expansion on an arbitrary finite ordered
 position type of even cardinality. The physical evolution uses `ε`, while

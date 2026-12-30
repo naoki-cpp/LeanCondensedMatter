@@ -74,8 +74,11 @@ theorem iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_co
         (FormalMultilinearSeries.ofScalars ℂ (dysonTraceCoeff energy β V)).coeff m =
       PowerSeries.coeff m
         (PowerSeries.normalizeByConstantCoeff (constantCoeff_dysonTraceSeries_ne_zero energy β V))
+    have hcoeff : PowerSeries.coeff m (dysonTraceSeries energy β V) =
+        dysonTraceCoeff energy β V m := by
+      rw [dysonTraceSeries, PowerSeries.coeff_mk]
     rw [FormalMultilinearSeries.coeff_ofScalars, PowerSeries.normalizeByConstantCoeff,
-      PowerSeries.coeff_C_mul, dysonTraceSeries, PowerSeries.coeff_mk]
+      PowerSeries.coeff_C_mul, hcoeff]
   rw [← PowerSeries.egfCoeff_taylorSeries, PowerSeries.taylorSeries_clog hseries.analyticAt
     (normalizedAnalyticDysonPartitionFunction_zero energy β V), hTaylor, PowerSeries.egfCoeff]
 

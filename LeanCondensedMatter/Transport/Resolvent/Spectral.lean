@@ -28,7 +28,7 @@ variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- A real scalar spectral value shifts only the real part of the inverse denominator. -/
 theorem scalarResolventCoefficient_spectralParameter
-    (side : SpectralSide) (energy eigenvalue broadening : ℝ) :
+    (side : SpectralSide) (energy eigenvalue broadening : ℝ) (_hb : broadening ≠ 0) :
     scalarResolventCoefficient (spectralParameter side energy broadening) eigenvalue =
       (spectralParameter side (energy - eigenvalue) broadening)⁻¹ := by
   unfold scalarResolventCoefficient
@@ -40,6 +40,9 @@ theorem norm_inv_spectralParameter_le_inv
     (side : SpectralSide) (energy broadening margin : ℝ)
     (hmargin : 0 < margin) (hsep : margin ≤ |energy|) :
     ‖(spectralParameter side energy broadening)⁻¹‖ ≤ margin⁻¹ := by
+  have _hne : spectralParameter side energy broadening ≠ 0 := by
+    intro he
+    exact (abs_pos.mp (hmargin.trans_le hsep)) (by simpa using congrArg Complex.re he)
   have hden : margin ≤ ‖spectralParameter side energy broadening‖ :=
     hsep.trans (by simpa using Complex.abs_re_le_norm (spectralParameter side energy broadening))
   rw [norm_inv]

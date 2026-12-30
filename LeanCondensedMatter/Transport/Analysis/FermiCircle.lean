@@ -75,10 +75,10 @@ theorem intervalAverage_circleCollision_eq_zero
     (⨍ φ in (0 : ℝ)..(2 * Real.pi), circleCollision W f φ) = 0 := by
   change (⨍ φ in (0 : ℝ)..(2 * Real.pi),
     (⨍ θ in (0 : ℝ)..(2 * Real.pi), W θ * (f (φ + θ) - f φ))) = 0
-  rw [intervalAverage_swap _ (by unfold Function.uncurry; fun_prop)]
+  rw [intervalAverage_swap _ Real.two_pi_pos.ne Real.two_pi_pos.ne (by unfold Function.uncurry; fun_prop)]
   have hθ (θ : ℝ) : (⨍ φ in (0 : ℝ)..(2 * Real.pi), W θ * (f (φ + θ) - f φ)) = 0 := by
     rw [average_const_mul,
-      hperiod.intervalAverage_translate_sub_eq_zero hf θ, mul_zero]
+      hperiod.intervalAverage_translate_sub_eq_zero hf Real.two_pi_pos.ne θ, mul_zero]
   simp_rw [hθ, average_zero]
 
 /-- The collision has a negative quadratic form. Periodicity of the profile
@@ -91,7 +91,7 @@ theorem intervalAverage_mul_circleCollision_eq
       -(1 / 2 : ℝ) * (⨍ θ in (0 : ℝ)..(2 * Real.pi), W θ *
         (⨍ φ in (0 : ℝ)..(2 * Real.pi), (f (φ + θ) - f φ) ^ 2)) := by
   conv_lhs => simp only [circleCollision, ← average_const_mul]
-  rw [intervalAverage_swap _ (by unfold Function.uncurry; fun_prop)]
+  rw [intervalAverage_swap _ Real.two_pi_pos.ne Real.two_pi_pos.ne (by unfold Function.uncurry; fun_prop)]
   have hθ (θ : ℝ) :
       (⨍ φ in (0 : ℝ)..(2 * Real.pi), f φ * (W θ * (f (φ + θ) - f φ))) =
       -(1 / 2 : ℝ) * (W θ * (⨍ φ in (0 : ℝ)..(2 * Real.pi), (f (φ + θ) - f φ) ^ 2)) := by
@@ -104,7 +104,7 @@ theorem intervalAverage_mul_circleCollision_eq
       (by apply Continuous.integrableOn_uIoc; fun_prop)
       (by apply Continuous.integrableOn_uIoc; fun_prop),
       Function.Periodic.intervalAverage_translate_sub_eq_zero (f := fun x => f x ^ 2)
-        (fun x => congrArg (fun y : ℝ => y ^ 2) (hperiod x)) (by fun_prop) θ]
+        (fun x => congrArg (fun y : ℝ => y ^ 2) (hperiod x)) (by fun_prop) Real.two_pi_pos.ne θ]
     ring
   simp_rw [hθ]
   exact average_const_mul _ _ _
@@ -137,8 +137,11 @@ def circleHarmonicRate (W : ℝ → ℝ) (n : ℤ) : ℝ :=
 /-- A nonnegative differential scattering kernel has nonnegative harmonic
 loss rates. This uses no reflection assumption. -/
 theorem circleHarmonicRate_nonneg (W : ℝ → ℝ) (n : ℤ)
+    (hi : IntervalIntegrable W volume 0 (2 * Real.pi))
     (hW : ∀ θ ∈ Set.Icc 0 (2 * Real.pi), 0 ≤ W θ) :
     0 ≤ circleHarmonicRate W n := by
+  have _hi : IntervalIntegrable (fun θ => W θ * (1 - Real.cos ((n : ℝ) * θ)))
+      volume 0 (2 * Real.pi) := hi.mul_continuousOn (by fun_prop)
   rw [circleHarmonicRate, interval_average_eq_div, sub_zero]
   exact div_nonneg
     (intervalIntegral.integral_nonneg (by positivity) (fun θ hθ =>
@@ -165,6 +168,8 @@ theorem circleHarmonicRate_eq_fourierCoeffOn (W : ℝ → ℝ) (hW : IntervalInt
     circleHarmonicRate W n =
       (fourierCoeffOn Real.two_pi_pos (fun θ => (W θ : ℂ)) 0 -
         fourierCoeffOn Real.two_pi_pos (fun θ => (W θ : ℂ)) (-n)).re := by
+  have _hi : IntervalIntegrable (fun θ => W θ * (Real.cos ((n : ℝ) * θ) - 1))
+      volume 0 (2 * Real.pi) := hW.mul_continuousOn (by fun_prop)
   rw [← neg_sub, Complex.neg_re]
   have h := circleCollision_fourier W hW n Complex.reCLM 0
   simp only [circleCollision, zero_add, AddCircle.coe_zero, fourier_eval_zero, mul_one,
@@ -183,6 +188,8 @@ theorem circleCollision_harmonic (W : ℝ → ℝ) (hW : IntervalIntegrable W vo
       -circleHarmonicRate W n * (a * Real.cos ((n : ℝ) * φ) + b * Real.sin ((n : ℝ) * φ)) := by
   let K := fun θ => (W θ : ℂ)
   have him : (fourierCoeffOn Real.two_pi_pos K (-n) - fourierCoeffOn Real.two_pi_pos K 0).im = 0 := by
+    have _hi : IntervalIntegrable (fun θ => W θ * Real.sin ((n : ℝ) * θ))
+        volume 0 (2 * Real.pi) := hW.mul_continuousOn (by fun_prop)
     have h := circleCollision_fourier W hW n Complex.imCLM 0
     simp only [circleCollision, zero_add, AddCircle.coe_zero, fourier_eval_zero, mul_one,
       AngularHarmonics.fourier_two_pi_apply, Complex.imCLM_apply, Complex.one_im, sub_zero,

@@ -83,7 +83,7 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentere
   unfold scalarBastinBandPairContribution
   dsimp only
   simp only [scalarSpectralDifferenceCoefficient_eq_lorentzian _ _ _ (show 0 < Γ from hΓ).ne',
-    scalarResolventCoefficient_spectralParameter,
+    scalarResolventCoefficient_spectralParameter _ _ _ _ (show 0 < Γ from hΓ).ne',
     show source + x - source = x by ring]
   simp only [spectralParameter, spectralParameterOfRegulator, SpectralSide.regulator,
     SpectralSide.sign, K, F, D, gap,

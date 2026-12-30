@@ -71,6 +71,11 @@ theorem hasDerivAt_denominator (v p : ℝ) (s : ℂ) :
   push_cast
   ring
 
+private theorem continuous_radialResolvent (v : ℝ) (s : ℂ) (hs : s.im ≠ 0) :
+    Continuous (fun p : ℝ => (p : ℂ) * (s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) := by
+  have hd : Continuous (fun p : ℝ => s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) := by fun_prop
+  exact Complex.continuous_ofReal.mul (hd.inv₀ fun p => sub_ofReal_ne_zero s hs _)
+
 /-- The path stays off the principal logarithm's cut when the spectral parameter is nonreal. -/
 theorem integral_eq_log
     (v pMax : ℝ) (s : ℂ)
@@ -80,14 +85,7 @@ theorem integral_eq_log
       -(((2 : ℂ) * (v : ℂ) ^ 2)⁻¹) *
         (Complex.log (s - ((v ^ 2 * pMax ^ 2 : ℝ) : ℂ)) -
           Complex.log (s - ((v ^ 2 * 0 ^ 2 : ℝ) : ℂ))) := by
-  have hdenNe (p : ℝ) := sub_ofReal_ne_zero s hcenter (v ^ 2 * p ^ 2)
-  have hdenCont :
-      Continuous (fun p : ℝ => (s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) := by
-    fun_prop
-  have hkernelCont :
-      Continuous (fun p : ℝ => ((p : ℂ) * (s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹)) := by
-    exact (Complex.continuous_ofReal.comp continuous_id).mul
-      (hdenCont.inv₀ hdenNe)
+  have hkernelCont := continuous_radialResolvent v s hcenter
   have hlogDeriv (p : ℝ) :
       HasDerivAt
         (fun q : ℝ => Complex.log (s - ((v ^ 2 * q ^ 2 : ℝ) : ℂ)))
@@ -100,8 +98,7 @@ theorem integral_eq_log
       simpa only [Complex.sub_im, Complex.ofReal_im, sub_zero] using hcenter
     have hlog := (hasDerivAt_denominator v p s).clog_real hslit
     convert hlog using 1
-    rw [div_eq_mul_inv]
-    ring
+    simp only [div_eq_mul_inv, mul_assoc]
   have hint : IntervalIntegrable
       (fun p : ℝ =>
         ((-2 : ℂ) * (v : ℂ) ^ 2) *
@@ -131,6 +128,10 @@ theorem tendsto_integral_re_atBot (v : ℝ) (s : ℂ) (hv : v ≠ 0) (hs : s.im 
     Tendsto (fun R : ℝ =>
       (∫ p in (0 : ℝ)..R, (p : ℂ) * (s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹).re)
       atTop atBot := by
+  have _hk := continuous_radialResolvent v s hs
+  have _hns : 0 < ‖s‖ := norm_pos_iff.mpr fun h => hs (by simp [h])
+  have _hnd (p : ℝ) : 0 < ‖s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)‖ :=
+    norm_pos_iff.mpr (sub_ofReal_ne_zero s hs _)
   have hsq : Tendsto (fun p : ℝ => v ^ 2 * p ^ 2) atTop atTop :=
     (tendsto_pow_atTop (by norm_num)).const_mul_atTop (sq_pos_of_ne_zero hv)
   have hnorm : Tendsto (fun p : ℝ => ‖s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)‖) atTop atTop := by

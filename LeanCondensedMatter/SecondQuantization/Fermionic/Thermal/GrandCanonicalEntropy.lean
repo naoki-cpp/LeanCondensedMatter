@@ -51,6 +51,7 @@ private theorem binaryEntropy_fermiDiracOccupation
     rw [hcomp, Real.log_inv]
   rw [Real.negMulLog, Real.negMulLog, hlog, hf,
     Real.log_div (Real.exp_ne_zero _) hden, Real.log_exp]
+  generalize Real.exp (-β * ε i) / (1 + Real.exp (-β * ε i)) = p
   ring
 
 variable [Fintype Mode]
