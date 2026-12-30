@@ -232,7 +232,13 @@ theorem RegularBoundary.limits {X : ℝ → FieldResponse} {a μ e : ℝ}
     exact continuous_const.mul (continuous_diskIntegral P f hf)
   have hw : Continuous (fun η => (X η).weight μ) := by
     have hd : ((X 0).density : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hn.ne'
-    simp only [weight, h.density, ite_eq_left hn.ne']
+    have hw : (fun η => (X η).weight μ) = fun η =>
+        (((X η).scalar μ + (X η).axial μ) / (X 0).density) *
+          star (((X η).scalar μ - (X η).axial μ) / (X 0).density) := by
+      funext η
+      have hη : ((X η).density : ℂ) ≠ 0 := by rw [h.density η]; exact hd
+      rw [weight, h.density η, ite_eq_left hn.ne']
+    rw [hw]
     exact ((h.scalar.add h.axial).div_const _).mul ((h.scalar.sub h.axial).div_const _).star
   have hb : Continuous (fun η => (X η).upperSource μ) :=
     hm (fun η => (X η).surface 0 μ 0) h.source
