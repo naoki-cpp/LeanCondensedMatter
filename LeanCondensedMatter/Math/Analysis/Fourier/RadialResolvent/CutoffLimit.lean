@@ -173,8 +173,14 @@ private theorem fourierIntegral_conj
   have _hcc : (conj center).im ≠ 0 := by simpa using hcenter
   have _hf := continuous_fourierIntegrand v c center (radialDenominator_ne v hcenter)
   have _hg := continuous_fourierIntegrand v c _ (radialDenominator_ne v _hcc)
-  simp only [← intervalIntegral.intervalIntegral_conj, map_mul, Complex.conj_inv,
-    Complex.conj_ofReal, polarFourierAngularKernel_conj, pow_zero, one_mul, map_sub]
+  have _hconj : IntervalIntegrable (fun p : ℝ => conj ((p : ℂ) *
+      polarFourierAngularKernel 0 (p * c) * (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹))
+      volume 0 b := (Complex.continuous_conj.comp _hf).intervalIntegrable 0 b
+  rw [← intervalIntegral.intervalIntegral_conj]
+  apply intervalIntegral.integral_congr
+  intro p _
+  simp only [map_mul, Complex.conj_inv, Complex.conj_ofReal,
+    polarFourierAngularKernel_conj, pow_zero, one_mul, map_sub]
 
 /-- The center-only UV value conjugates under Z ↦ conj Z, using
 the symmetry of its finite-cutoff Fourier integrals. -/

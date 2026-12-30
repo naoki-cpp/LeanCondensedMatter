@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Basic
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.IntegrationByParts
 import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -30,8 +29,7 @@ private theorem hasDerivWithinAt_inv
       ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
         ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2) s p := by
   apply ((hasDerivAt_denominator v p center).hasDerivWithinAt.inv (hden p hp)).congr_deriv
-  rw [div_eq_mul_inv, inv_pow]
-  ring
+  simp only [div_eq_mul_inv, inv_pow, neg_mul, neg_neg]
 
 private theorem continuousOn_derivative (v : ℝ) (center : ℂ) (s : Set ℝ)
     (hden : ∀ p ∈ s, center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0) :
@@ -39,8 +37,8 @@ private theorem continuousOn_derivative (v : ℝ) (center : ℂ) (s : Set ℝ)
       (2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
         ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2) s := by
   have h : Continuous (fun p : ℝ => center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) := by fun_prop
-  exact fun p hp => (continuous_const.mul Complex.continuous_ofReal).continuousWithinAt.mul
-    ((h.continuousWithinAt.inv₀ (hden p hp)).pow 2)
+  exact (continuous_const.mul Complex.continuous_ofReal).continuousOn.mul
+    ((h.continuousOn.inv₀ hden).pow 2)
 
 /-- Integration by parts moves the radial derivative onto the resolvent. -/
 theorem integral_fourierKernel_by_parts

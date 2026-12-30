@@ -15,7 +15,7 @@ attaches the common static Bastin/Středa conductivity prefactor and physical tw
 momentum-measure normalization exactly once and packages the ordered components in the canonical
 `ConductivityTensor (Fin 2)` representation.
 
-The value is a total Born-Dyson candidate; ladder regularity is a separate condition for interpreting
+The regulated disk integral uses nonnegative disorder strength and cutoff; ladder regularity is a separate condition for interpreting
 the solved vertex coefficients as the physical fixed point. No disorder, broadening, ultraviolet,
 thermodynamic, or simultaneous limit is taken, and the candidate is not identified with an exact
 disorder average.
@@ -31,12 +31,14 @@ open QuantumTheory.Transport
 angle integral already supplies the angular measure, so the combined Středa conductivity
 normalization is attached without an additional `2π` factor. -/
 def surfaceTensor
-    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
+    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     ConductivityTensor (Fin 2) where
   component := fun measured source =>
     ((bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ) : ℂ) *
       momentumIntegral
         measured source e v m probeEnergy broadening disorderStrength hbar pMax
+        hbroadening hdisorder hpMax
 
 end
 

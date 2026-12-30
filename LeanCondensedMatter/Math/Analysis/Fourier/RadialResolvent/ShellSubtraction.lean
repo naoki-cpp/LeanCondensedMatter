@@ -50,9 +50,9 @@ private theorem tendsto_log_sub_endpoint {ι : Type*} {l : Filter ι} (z : ι �
       ring
     have hr := hd.norm.log (norm_ne_zero_iff.mpr hn)
     rw [e] at hr
-    have h := hr.ofReal.add (harg.ofReal.mul_const Complex.I)
     have he (x y : ℝ) : (x : ℂ) + (y : ℂ) * Complex.I = Complex.mk x y := by apply Complex.ext <;> simp
-    simpa only [← Complex.log_re, ← Complex.log_im, Complex.re_add_im, he] using h
+    rw [← he]
+    exact hr.ofReal.add (harg.ofReal.mul_const Complex.I)
   have h0 := (continuousAt_clog (show (a : ℂ) ∈ Complex.slitPlane from
     Complex.mem_slitPlane_iff.mpr (Or.inl ha))).tendsto.comp hz
   have hf := hlog.sub h0
@@ -92,6 +92,9 @@ private theorem integral_radial_subtracted_eq (v P a : ℝ) (z f₀ : ℂ) (H : 
   have hDc : Continuous D := by dsimp [D]; fun_prop
   let k (p : ℝ) := (p : ℂ) * (D p)⁻¹
   let b (p : ℝ) := (p : ℂ) * H p
+  have _hfull : IntervalIntegrable (fun p : ℝ =>
+      (p : ℂ) * (f₀ + (((v ^ 2 * p ^ 2 : ℝ) : ℂ) - a) * H p) * (D p)⁻¹) volume 0 P :=
+    (Continuous.mul (by fun_prop) (hDc.inv₀ hq)).intervalIntegrable _ _
   have hk : Continuous k := Complex.continuous_ofReal.mul (hDc.inv₀ hq)
   have hb : Continuous b := Complex.continuous_ofReal.mul hH
   have hi : IntervalIntegrable (fun p => f₀ * k p - b p) volume 0 P :=
@@ -111,6 +114,12 @@ private theorem integral_radial_subtracted_eq (v P a : ℝ) (z f₀ : ℂ) (H : 
   field_simp [hn]
   ring
 
+private theorem intervalIntegrable_radial_pair (v P : ℝ) (z : ℂ) (hz : z.im ≠ 0) :
+    IntervalIntegrable (fun p : ℝ => p / Complex.normSq (z - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))
+      volume 0 P := by
+  have hd : Continuous (fun p : ℝ => z - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) := by fun_prop
+  exact (continuous_id.div (Complex.continuous_normSq.comp hd)
+    (fun p => (Complex.normSq_pos.mpr (sub_ofReal_ne_zero z hz _)).ne')).intervalIntegrable 0 P
 
 /-- Shell subtraction is uniform over any collection of test functions with common
 bounds for their on-shell values and divided differences. -/

@@ -76,10 +76,10 @@ set_option maxHeartbeats 600000 in
 -- The two radial identities use separate denominator normalizations and ring reductions.
 private theorem momentumIntegral_eq_endpoint
     (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hpMax : 0 ≤ pMax) (hvelocity : v ≠ 0)
+    (hpMax : 0 ≤ pMax)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 < disorderStrength) :
-    (momentumIntegral 0 0 e v m probeEnergy broadening disorderStrength hbar pMax,
-     momentumIntegral 0 1 e v m probeEnergy broadening disorderStrength hbar pMax) =
+    (momentumIntegral 0 0 e v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder.le hpMax,
+     momentumIntegral 0 1 e v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder.le hpMax) =
       momentumEndpoint e v m probeEnergy broadening disorderStrength hbar pMax hdisorder.ne' := by
   let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
   let pref : ℂ :=
@@ -89,6 +89,10 @@ private theorem momentumIntegral_eq_endpoint
   let radialRung : ℝ → (Fin 2 → ℂ) := fun p output =>
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand
       output 0 v m p probeEnergy broadening disorderStrength hbar pMax
+  have _hden (side : SpectralSide) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator
+      side v m p 0 probeEnergy broadening disorderStrength hbar pMax ≠ 0 :=
+    finiteCutoffContinuumBornDysonDenominator_ne_zero
+      side v m p 0 probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder.le hpMax
   let same : SpectralSide → ℝ → ℂ := fun side p =>
     (p : ℂ) * (finiteCutoffContinuumBornDysonDenominator
       side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ ^ 2 *
@@ -110,7 +114,7 @@ private theorem momentumIntegral_eq_endpoint
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_eq_integral
       i 0 v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder.le hpMax
   apply Prod.ext
-  · change momentumIntegral 0 0 e v m probeEnergy broadening disorderStrength hbar pMax = _
+  · change momentumIntegral 0 0 e v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder.le hpMax = _
     have hpointwise : ∀ p : ℝ,
         radialIntegrand 0 0 e v m p probeEnergy broadening disorderStrength hbar pMax =
           2 * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock (radialRung p)).mulVec solved) 0 -
@@ -145,10 +149,10 @@ private theorem momentumIntegral_eq_endpoint
       radialRung solved 0 pMax hRadialRung 0
     obtain ⟨hrr, hrrEq⟩ := sameSide_integrable_and_integral_eq_endpoint
       .retarded v m probeEnergy broadening disorderStrength hbar pMax
-      hvelocity hbroadening hdisorder.le hpMax
+      hbroadening hdisorder.le hpMax
     obtain ⟨haa, haaEq⟩ := sameSide_integrable_and_integral_eq_endpoint
       .advanced v m probeEnergy broadening disorderStrength hbar pMax
-      hvelocity hbroadening hdisorder.le hpMax
+      hbroadening hdisorder.le hpMax
     unfold momentumIntegral
     simp_rw [hpointwise]
     rw [intervalIntegral.integral_sub (hActionInt.const_mul (2 * q ^ 2 * pref⁻¹))
@@ -159,7 +163,7 @@ private theorem momentumIntegral_eq_endpoint
     simp only [Matrix.planarRotationBlock_mulVec_zero, q, pref, solved, radialRung, momentumEndpoint,
         finiteCutoffContinuumBornDysonCurrentRungVector,
         hreg]
-  · change momentumIntegral 0 1 e v m probeEnergy broadening disorderStrength hbar pMax = _
+  · change momentumIntegral 0 1 e v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder.le hpMax = _
     have hpointwise : ∀ p : ℝ,
         radialIntegrand 0 1 e v m p probeEnergy broadening disorderStrength hbar pMax =
           (-2 : ℂ) * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock (radialRung p)).mulVec solved) 1 := by
@@ -197,12 +201,12 @@ theorem tendsto_momentumIntegral
       regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax < 1)
     (hdet : finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary
       regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax ≠ 0) :
-    Tendsto (fun η =>
-      (momentumIntegral 0 0 e regime.v regime.m regime.probeEnergy η regime.disorderStrength
-        regime.hbar regime.pMax,
-       momentumIntegral 0 1 e regime.v regime.m regime.probeEnergy η regime.disorderStrength
-        regime.hbar regime.pMax))
-      (nhdsWithin 0 (Set.Ioi 0))
+    Tendsto (fun η : Set.Ioi (0 : ℝ) =>
+      (momentumIntegral 0 0 e regime.v regime.m regime.probeEnergy η.1 regime.disorderStrength
+        regime.hbar regime.pMax (show 0 < η.1 from η.2).ne' regime.disorder_pos.le regime.cutoff_nonneg,
+       momentumIntegral 0 1 e regime.v regime.m regime.probeEnergy η.1 regime.disorderStrength
+        regime.hbar regime.pMax (show 0 < η.1 from η.2).ne' regime.disorder_pos.le regime.cutoff_nonneg))
+      atBot
       (nhds (momentumBoundary e regime.v regime.m regime.probeEnergy regime.disorderStrength
         regime.hbar regime.pMax regime.disorder_pos.ne')) := by
   have hRung :=
@@ -221,17 +225,18 @@ theorem tendsto_momentumIntegral
       hvelocity hhbar hdisorder hmetal hcutoff hrenorm
   have same (side : SpectralSide) := tendsto_sameSideEndpoint
     side v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
-    (hden side 0) (hden side pMax)
+    (hden side pMax)
   let q : ℂ := ((-e : ℝ) : ℂ) * (v : ℂ)
   let pref : ℂ := weightedMomentumMeasurePrefactor disorderStrength hbar
   have _hpref : pref ≠ 0 := weightedPrefactor_ne hdisorder.ne'
   have hxx := ((tendsto_pi_nhds.mp hAction 0).const_mul (2 * q ^ 2 * pref⁻¹)).sub
     (((same .retarded).add (same .advanced)).const_mul (((2 * Real.pi : ℝ) : ℂ) * q ^ 2))
   have hxy := (tendsto_pi_nhds.mp hAction 1).const_mul ((-2 : ℂ) * q ^ 2 * pref⁻¹)
-  apply Tendsto.congr' ?_ (hxx.prodMk_nhds hxy)
-  filter_upwards [self_mem_nhdsWithin] with η hη
+  apply Tendsto.congr' ?_ ((tendsto_comp_coe_Ioi_atBot (a := (0 : ℝ))).mpr (hxx.prodMk_nhds hxy))
+  refine Eventually.of_forall fun η => ?_
+  have hη : 0 < η.1 := η.2
   exact (momentumIntegral_eq_endpoint e v m probeEnergy η disorderStrength hbar pMax
-    hpMax hvelocity (ne_of_gt hη) hdisorder).symm
+    hpMax (ne_of_gt hη) hdisorder).symm
 
 end
 

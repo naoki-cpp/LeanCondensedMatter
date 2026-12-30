@@ -47,10 +47,10 @@ theorem integral_weighted_resolvent_rescale
   have _hs := hi.mul_continuousOn (ContinuousOn.inv₀ (by fun_prop) hscaled)
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
-  intro p _
+  intro p hp
   dsimp only
   rw [hden, mul_inv_rev]
-  ring
+  ac_rfl
 
 /-- Nonreal spectral centers stay nonreal when divided by a
 nonzero real squared velocity; the sign of their imaginary part is
@@ -84,6 +84,11 @@ theorem fourierTransform_rescale
   apply tendsto_nhds_unique hvel
   refine (hunit.const_mul (((v : ℂ) ^ 2)⁻¹)).congr' (Filter.Eventually.of_forall ?_)
   intro b
+  have _hi : IntervalIntegrable (fun p : ℝ => (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
+      (center / (v : ℂ) ^ 2 - ((p ^ 2 : ℝ) : ℂ))⁻¹) volume 0 b := by
+    simpa only [one_pow, one_mul] using
+      (continuous_fourierIntegrand 1 c _ (radialDenominator_ne 1 hcenter')).intervalIntegrable
+        (μ := volume) 0 b
   simpa only [one_pow, one_mul] using
     (integral_weighted_resolvent_rescale
       (fun p => (p : ℂ) * polarFourierAngularKernel 0 (p * c)) 0 b v center hv

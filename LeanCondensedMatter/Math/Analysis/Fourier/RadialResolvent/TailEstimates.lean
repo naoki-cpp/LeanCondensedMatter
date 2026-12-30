@@ -133,6 +133,13 @@ theorem tendsto_firstHarmonicBoundary_zero
 
 open MeasureTheory
 
+private theorem remainder_majorant_eq (v p : ℝ) (hv : v ≠ 0) (hp : 0 < p) :
+    (p * (2 * Real.pi)) * (2 * v ^ 2 * p) * ((v ^ 2 * p ^ 2 / 2)⁻¹) ^ 2 =
+      (16 * Real.pi / v ^ 2) * p ^ (-2 : ℝ) := by
+  rw [Real.rpow_neg hp.le, Real.rpow_two]
+  field_simp [hp.ne', pow_ne_zero 2 hv]
+  ring
+
 /-- The differentiated resolvent remainder is at most
 `16π/(v²p²)` beyond the explicit quadratic-dominance threshold. -/
 theorem norm_fourierRemainder_le
@@ -159,8 +166,7 @@ theorem norm_fourierRemainder_le
         ‖((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹‖ ^ 2 := by
     simp only [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs,
       abs_of_pos hp0, Complex.norm_two]
-    rw [sq_abs]
-    ring
+    rw [sq_abs, ← mul_assoc]
   rw [hnorm]
   calc
     (p * ‖polarFourierAngularKernel 1 (p * c)‖) *
@@ -169,10 +175,7 @@ theorem norm_fourierRemainder_le
       (p * (2 * Real.pi)) * (2 * v ^ 2 * p) *
         ((v ^ 2 * p ^ 2 / 2)⁻¹) ^ 2 := by
       gcongr
-    _ = (16 * Real.pi / v ^ 2) * p ^ (-2 : ℝ) := by
-      rw [Real.rpow_neg hp0.le, Real.rpow_two]
-      field_simp [ne_of_gt hp0, pow_ne_zero 2 hv]
-      ring
+    _ = (16 * Real.pi / v ^ 2) * p ^ (-2 : ℝ) := remainder_majorant_eq v p hv hp0
 
 /-- Integrability on any ultraviolet half-line beyond the explicit
 quadratic-dominance threshold. The denominator is separated from zero there. -/

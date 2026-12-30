@@ -55,7 +55,7 @@ theorem tendsto_disorder_mul_momentum_integral
       (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) (nhdsWithin 0 (Set.Ioi 0)) :=
     Filter.tendsto_comap
   have same (side : SpectralSide) := tendsto_disorder_mul_sameSideBoundary
-    side v m probeEnergy hbar pMax hmetal hcutoff
+    side v m probeEnergy hbar pMax hcutoff
   have haction :=
     tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroadeningBoundary_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
@@ -107,7 +107,8 @@ theorem tendsto_orderedXY_momentumIntegral
         (((-16 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
           (probeEnergy ^ 2 + m ^ 2) /
           (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 : ℝ) : ℂ)) := by
-    push_cast
+    rw [← Complex.ofReal_add]
+    congr 1
     field_simp [hden]
     ring
   rw [htarget] at total

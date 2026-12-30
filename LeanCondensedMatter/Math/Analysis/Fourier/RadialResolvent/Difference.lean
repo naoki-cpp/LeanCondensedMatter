@@ -76,21 +76,19 @@ theorem fourierIntegral_sub
       (t - s) *
         (∫ p in (0 : ℝ)..b,
           resolventProductKernel c s t hs ht p) := by
-  have _hc := continuous_resolventProductKernel c s t hs ht
-  have _hprod := (continuous_radialWeight c).fun_mul
-    ((continuous_unitResolvent s hs).fun_mul (continuous_unitResolvent t ht))
-  have _hdiff := (continuous_radialWeight c).fun_mul
-    ((continuous_unitResolvent s hs).fun_sub (continuous_unitResolvent t ht))
+  have hp := (continuous_resolventProductKernel c s t hs ht).intervalIntegrable (μ := volume) 0 b
+  have _hscaled := hp.const_mul (t - s)
   have hi (u : ℂ) (hu : u.im ≠ 0) : IntervalIntegrable
       (fun p => (p : ℂ) * polarFourierAngularKernel 0 (p * c) * (u - ((p ^ 2 : ℝ) : ℂ))⁻¹)
       volume 0 b :=
     ((continuous_radialWeight c).fun_mul (continuous_unitResolvent u hu)).intervalIntegrable 0 b
-  rw [← intervalIntegral.integral_sub (hi s hs) (hi t ht)]
-  simp_rw [← mul_sub]
-  exact (center_sub_mul_integral_inv_mul s t 0 b (fun p => ((p ^ 2 : ℝ) : ℂ))
-    (fun p => (p : ℂ) * polarFourierAngularKernel 0 (p * c))
-    (by fun_prop) ((continuous_radialWeight c).intervalIntegrable 0 b)
-    (fun p => sub_ofReal_ne_zero s hs (p ^ 2)) (fun p => sub_ofReal_ne_zero t ht (p ^ 2))).symm
+  have _hdiff := (hi s hs).sub (hi t ht)
+  rw [← intervalIntegral.integral_sub (hi s hs) (hi t ht), ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro p _
+  dsimp only [resolventProductKernel]
+  rw [← mul_sub, mul_left_comm (t - s), center_sub_mul_inv_mul s t _
+    (sub_ofReal_ne_zero s hs _) (sub_ofReal_ne_zero t ht _)]
 
 /-- The already-proved Fourier UV limits show that the
 difference of two centers converges to a *single* two-resolvent integral

@@ -257,6 +257,9 @@ private theorem sqIntegralNonneg {α : Type*} [MeasurableSpace α] {μ : Measure
 private theorem realLowerPos {a b : ℝ} (hab : a ≤ b) (ha : 0 < a) : 0 < b :=
   ha.trans_le hab
 
+private theorem maxOneLowerPos {a b : ℝ} (h : max 1 a ≤ b) : 0 < b :=
+  zero_lt_one.trans_le ((le_max_left _ _).trans h)
+
 private theorem expLowerPos {u q : ℝ} (h : Real.exp u ≤ q) : 0 < q :=
   (Real.exp_pos _).trans_le h
 
@@ -952,7 +955,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   let ty := target.getAppArgs[0]?.getD (.sort .zero)
   let integral := ty.isConstOf `Nat || ty.isConstOf `Int
   let basic := if target.isAppOfArity `LT.lt 4 && ty.isConstOf `Real && target.appArg!.isFVar then
-      #[``expLowerPos, ``realLowerPos]
+      #[``expLowerPos, ``maxOneLowerPos, ``realLowerPos]
     else if target.isAppOf `Ne && ty.isConstOf `Real && target.appFn!.appArg!.isApp &&
         target.appFn!.appArg!.appArg!.isFVar then #[``separatedNe]
     else if target.isAppOf `Module.Finite then
@@ -1228,6 +1231,15 @@ private theorem realTail : Filter.Eventually (fun x : ℝ => x ≠ 0) Filter.atT
 private theorem positiveAtTop : Filter.Eventually (fun x : ℝ => 0 < x) Filter.atTop :=
   Filter.eventually_gt_atTop _
 
+open MeasureTheory in
+private theorem aeOpenRay (μ : Measure ℝ) (a : ℝ) :
+    Filter.Eventually (fun x => x ∈ Set.Ioi a) (ae (μ.restrict (Set.Ioi a))) :=
+  ae_restrict_mem measurableSet_Ioi
+
+private theorem eventuallyClosedRay (a : ℝ) :
+    Filter.Eventually (fun x => x ∈ Set.Ici a) Filter.atTop :=
+  Filter.eventually_ge_atTop a
+
 private theorem nonnegativeAtTop : Filter.Eventually (fun x : ℝ => 0 ≤ x) Filter.atTop :=
   Filter.eventually_ge_atTop _
 
@@ -1359,15 +1371,36 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
       if ← isDefEq ty (← inferType p).bindingDomain! then
         let h := (mkApp p (.bvar 0)).headBeta
         body := .lam `hTail h (body.liftLooseBVars 0 1) .default
-  -- At +∞ the variable upper endpoint eventually exceeds each fixed lower
-  -- endpoint. Check the filter before introducing an ordered interval.
+  -- A restricted measure supports the pointwise estimate on its own ray.
+  if ty.isConstOf `Real && src.isAppOf `MeasureTheory.ae &&
+      src.appArg!.isAppOf `MeasureTheory.Measure.restrict then
+    let μ := src.appArg!.appFn!.appArg!
+    let s := src.appArg!.appArg!
+    if s.isAppOf `Set.Ioi then
+      let pf := mkApp2 (mkConst ``aeOpenRay) μ s.appArg!
+      let t ← inferType pf
+      if ← withReducibleAndInstances <| isDefEq src t.appArg! then
+        checkWithKernel pf
+        let h := (mkApp t.appFn!.appArg! (.bvar 0)).headBeta
+        body := .lam `hRay h (body.liftLooseBVars 0 1) .default
+  -- At +∞ the upper endpoint eventually exceeds each fixed lower endpoint.
+  -- A bound on a closed ray also applies eventually on this same filter.
   if ty.isConstOf `Real && (← withReducibleAndInstances <|
       isDefEq src (← inferType (mkConst ``realTail)).appArg!) then
-    for decl in ← getLCtx do
+    let ctx ← getLCtx
+    for decl in ctx do
       unless decl.type.isConstOf `Real do continue
       let a := decl.toExpr
-      unless (f.find? fun e => e.isAppOfArity `intervalIntegral 7 &&
-          e.getAppArgs[4]! == a).isSome do continue
+      let window := (f.find? fun e => e.isAppOfArity `intervalIntegral 7 &&
+        e.getAppArgs[4]! == a).isSome
+      let ray := ctx.any fun d => d.type.isForall &&
+        (d.type.find? fun e => e.isAppOf `Set.Ici && e.appArg! == a).isSome
+      unless window || ray do continue
+      if ray then
+        let t ← inferType (mkApp (mkConst ``eventuallyClosedRay) a)
+        let h := (mkApp t.appFn!.appArg! (.bvar 0)).headBeta
+        body := .lam `hRay h (body.liftLooseBVars 0 1) .default
+      unless window do continue
       let pf ← mkAppM ``Filter.eventually_ge_atTop #[a]
       let t ← inferType pf
       unless ← withReducibleAndInstances <| isDefEq src t.appArg! do continue
@@ -1493,14 +1526,39 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
     for i in [last - (if op == `Set.EqOn then 2 else 1):last] do
       a := a.set! i (← onSet a[i]! s)
     return some a
-  -- A derivative within a set also uses the value at the base point, which
-  -- need not itself belong to the set.
-  if #[`HasDerivWithinAt, `HasFDerivWithinAt].contains op && (← isProp e) then
+  -- Continuity and derivatives within a set also use the value at the
+  -- base point, which need not itself belong to the set.
+  if #[`HasDerivWithinAt, `HasFDerivWithinAt, `ContinuousWithinAt,
+      `DifferentiableWithinAt].contains op && (← isProp e) then
     let a := e.getAppArgs
-    let i := a.size - 4
+    let last := a.size - 1
+    let i := last - (if op == `HasDerivWithinAt || op == `HasFDerivWithinAt then 3 else 2)
     let fn := a[i]!
-    let atPoint := (mkApp fn a[i+3]!).headBeta
-    return some ((a.set! i (← onSet fn a[i+2]!)).push atPoint)
+    let atPoint := (mkApp fn a[last]!).headBeta
+    return some ((a.set! i (← onSet fn a[last - 1]!)).push atPoint)
+  -- Closure under pointwise operations preserves the domain of each
+  -- continuous factor. Only transfer the scope to the matching function.
+  if #[`ContinuousOn.add, `ContinuousOn.sub, `ContinuousOn.mul, `ContinuousOn.pow,
+      `ContinuousOn.inv₀, `ContinuousOn.div, `ContinuousOn.aestronglyMeasurable,
+      `ContinuousOn.intervalIntegrable, `ContinuousWithinAt.mul,
+      `ContinuousWithinAt.add, `ContinuousWithinAt.sub, `ContinuousWithinAt.pow,
+      `ContinuousWithinAt.inv₀, `HasDerivWithinAt.const_sub].contains op then
+    let mut a := e.getAppArgs
+    let mut points := #[]
+    for arg in e.getAppArgs do
+      let t ← inferType arg
+      let within := t.isAppOf `ContinuousWithinAt || t.isAppOf `HasDerivWithinAt
+      unless within || t.isAppOf `ContinuousOn do continue
+      let s := if within then t.appFn!.appArg! else t.appArg!
+      let fn := if t.isAppOf `HasDerivWithinAt then t.appFn!.appFn!.appFn!.appArg!
+        else if within then t.appFn!.appFn!.appArg! else t.appFn!.appArg!
+      for i in [:a.size] do
+        let g := a[i]!
+        unless g.isLambda && (g.find? needsBound).isSome do continue
+        if g == fn || (← withReducibleAndInstances <| isDefEq g fn) then
+          a := a.set! i (← onSet g s)
+          if within then points := points.push (mkApp g t.appArg!).headBeta
+    return some (a ++ points)
   -- Both functions in a continuous-on congruence are used on its set.
   if op == `ContinuousOn.congr then
     let t ← inferType e
@@ -2247,6 +2305,20 @@ private def openRay (f : ℝ → ℝ) (a : ℝ) (_h : ∀ x ∈ Set.Ici a, f x �
   Set.EqOn (fun x => (f x)⁻¹) f (Set.Ioi a)
 private def otherRayStart (f : ℝ → ℝ) (a b : ℝ) (_h : ∀ x ∈ Set.Ici a, f x ≠ 0) : Prop :=
   Set.EqOn (fun x => (f x)⁻¹) f (Set.Ioi b)
+open MeasureTheory in
+private def restrictedRay (a : ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ Set.Ici a, f x ≠ 0) : Prop :=
+  ∀ᵐ x ∂volume.restrict (Set.Ioi a), (f x)⁻¹ ≠ 0
+open MeasureTheory in
+private def otherRestrictedRay (a b : ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ Set.Ici a, f x ≠ 0) : Prop :=
+  ∀ᵐ x ∂volume.restrict (Set.Ioi b), (f x)⁻¹ ≠ 0
+private def closedRayTail (a : ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ Set.Ici a, f x ≠ 0) : Prop :=
+  Filter.Tendsto (fun x => (f x)⁻¹) Filter.atTop (nhds 0)
+private def wrongRayTail (a : ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ Set.Ici a, f x ≠ 0) : Prop :=
+  Filter.Tendsto (fun x => (f x)⁻¹) Filter.atBot (nhds 0)
+private def continuousWithinPositive (x : ℝ) (_hx : 0 < x) : Prop :=
+  ContinuousWithinAt (fun t : ℝ => t⁻¹) (Set.Ioi 0) x
+private def continuousOutsidePoint (x : ℝ) : Prop :=
+  ContinuousWithinAt (fun t : ℝ => t⁻¹) (Set.Ioi 0) x
 private def withinPositive (x : ℝ) (_hx : 0 < x) : Prop :=
   HasDerivWithinAt (fun t : ℝ => t⁻¹) (0 : ℝ) (Set.Ioi 0) x
 private def outsidePoint (x : ℝ) : Prop :=
@@ -2449,6 +2521,9 @@ run_cmd do
     unless (d.value.find? literalViolation).isSome == expected do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
+      (``restrictedRay, true), (``otherRestrictedRay, false),
+      (``closedRayTail, true), (``wrongRayTail, false),
+      (``continuousWithinPositive, true), (``continuousOutsidePoint, false),
       (``withinPositive, true), (``outsidePoint, false),
       (``eqOnPositive, true), (``wrongEqOn, false),
       (``growingWindow, true), (``wrongEnd, false),

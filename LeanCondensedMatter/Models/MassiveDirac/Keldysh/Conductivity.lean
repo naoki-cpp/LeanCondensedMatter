@@ -29,11 +29,12 @@ open MeasureTheory
 variable (D : LinearField DiracHilbert (ℝ × ℝ) (Fin 2))
 
 private theorem surface_eq (i j : Fin 2) (e v m μ η W hbar P : ℝ) [NeZero hbar]
+    (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P)
     (hi : DiskIntegrable P (fun x y => D.surfaceKernel i j μ (x, y)))
     (he : (fun x y => D.surfaceKernel i j μ (x, y)) = fun x y =>
       FiniteCutoffBornDyson.surfaceTrace i j e v m x y μ η W hbar P) :
     sigmaI D i j μ hbar P hi =
-      (FiniteCutoffBornDyson.surfaceTensor e v m μ η W hbar P).component i j := by
+      (FiniteCutoffBornDyson.surfaceTensor e v m μ η W hbar P hη hW hP).component i j := by
   let f := fun x y => FiniteCutoffBornDyson.surfaceTrace i j e v m x y μ η W hbar P
   have hf : DiskIntegrable P f := (congrArg (DiskIntegrable P) he).mp hi
   change diskConductivity hbar P _ hi = diskConductivity hbar P f hf
@@ -41,12 +42,13 @@ private theorem surface_eq (i j : Fin 2) (e v m μ η W hbar P : ℝ) [NeZero hb
   apply congrArg (_ * ·)
   exact diskIntegral_congr _ _ he
 
-/-- At arbitrary Born strength W the solved RA vertex Γ fixes U = −i(Γ − J).
+/-- At nonnegative Born strength W the solved RA vertex Γ fixes U = −i(Γ − J).
 The existing finite-width tensor supplies I. The additional spectral traces
 retain the Born–Dyson derivatives and both supplied field self-energies.
 This identity of candidates uses no cancellation of vertex corrections.
 The derivative witnesses are required only on the integration window. -/
 theorem sigmaI_add_sigmaII_bornDyson (i j : Fin 2) (e v m a μ η W hbar P : ℝ) [NeZero hbar]
+    (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P)
     (hG : ∀ s x y, D.green s (x, y) = fun E =>
       finiteCutoffContinuumBornDysonGreenOperator s v m x y E η W hbar P)
     (hJ : ∀ k x y, D.current k (x, y) = currentOperator k e v)
@@ -63,7 +65,7 @@ theorem sigmaI_add_sigmaII_bornDyson (i j : Fin 2) (e v m a μ η W hbar P : ℝ
     ∀ (_he : ∀ x y, IntervalIntegrable (fun E => sided x y .retarded E - sided x y .advanced E)
         volume a μ),
     sigmaI D i j μ hbar P hI + sigmaII D i j a μ hbar P hII =
-      (FiniteCutoffBornDyson.surfaceTensor e v m μ η W hbar P).component i j +
+      (FiniteCutoffBornDyson.surfaceTensor e v m μ η W hbar P hη hW hP).component i j +
         diskConductivity hbar P (fun x y =>
           ∫ E in a..μ, sided x y .retarded E - sided x y .advanced E)
           (by
@@ -75,7 +77,7 @@ theorem sigmaI_add_sigmaII_bornDyson (i j : Fin 2) (e v m a μ η W hbar P : ℝ
             simp only [sided, occupied, dite_eq_left hE, lesserII, trace_seaGreen, hG, hJ, G,
               ← (hd x y .retarded E hE).deriv, ← (hd x y .advanced E hE).deriv]) := by
   intro G dG hd sided _he
-  refine congrArg₂ (· + ·) (surface_eq D i j e v m μ η W hbar P hI ?_) ?_
+  refine congrArg₂ (· + ·) (surface_eq D i j e v m μ η W hbar P hη hW hP hI ?_) ?_
   · funext x y
     rw [surfaceKernel, lesserI, hU, hJ, hJ, hG, hG, trace_surfaceGreen_dressed,
       FiniteCutoffBornDyson.surfaceTrace]
@@ -92,14 +94,14 @@ theorem sigmaI_add_sigmaII_bornDyson (i j : Fin 2) (e v m a μ η W hbar P : ℝ
 /-- In the zero-disorder specialization the existing finite-broadening
 Born–Dyson tensor supplies precisely the surface part of the sum. -/
 theorem sigmaI_add_sigmaII_zero_disorder (i j : Fin 2) (e v m a μ hbar P : ℝ) [NeZero hbar]
-    (hη : 0 < η) :
+    (hη : 0 < η) (hP : 0 ≤ P) :
     let H := fun p : ℝ × ℝ => hamiltonianOperator v m p.1 p.2
     let J := fun k (_ : ℝ × ℝ) => currentOperator k e v
     let C := clean H J η
     ∀ (hI : DiskIntegrable P (fun x y => C.surfaceKernel i j μ (x, y)))
       (hII : C.SeaDiskIntegrable i j a μ P),
     sigmaI C i j μ hbar P hI + sigmaII C i j a μ hbar P hII =
-      (FiniteCutoffBornDyson.surfaceTensor e v m μ η 0 hbar P).component i j +
+      (FiniteCutoffBornDyson.surfaceTensor e v m μ η 0 hbar P hη.ne' le_rfl hP).component i j +
         diskConductivity hbar P (fun x y =>
           ∫ E in a..μ, regularizedStredaIITraceKernel
             (H (x, y)) (J i (x, y)) (J j (x, y)) E η)
@@ -113,7 +115,7 @@ theorem sigmaI_add_sigmaII_zero_disorder (i j : Fin 2) (e v m a μ hbar P : ℝ)
     (continuous_regularizedStredaIITraceKernel_energy
       (H (x, y)) (hamiltonianOperator_isSelfAdjoint v m x y)
       (J i (x, y)) (J j (x, y)) η hη).intervalIntegrable a μ
-  refine congrArg₂ (· + ·) (surface_eq C i j e v m μ η 0 hbar P hI ?_) ?_
+  refine congrArg₂ (· + ·) (surface_eq C i j e v m μ η 0 hbar P hη.ne' le_rfl hP hI ?_) ?_
   · funext x y
     unfold C
     rw [surfaceKernel_clean]
