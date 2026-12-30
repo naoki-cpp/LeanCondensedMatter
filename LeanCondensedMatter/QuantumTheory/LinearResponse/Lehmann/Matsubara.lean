@@ -61,6 +61,27 @@ def FiniteLehmannTable.zeroModeCovariance (table : FiniteLehmannTable ι) : ℂ 
     (∑ m, (table.probability m : ℂ) * table.matrixA m m) *
       (∑ n, (table.probability n : ℂ) * table.matrixB n n)
 
+/-- An observable vanishing on every equal-energy block removes the static
+covariance, on either side of the connected correlation. -/
+theorem FiniteLehmannTable.zeroModeCovariance_eq_zero_of_vanishes_on_blocks
+    (T : FiniteLehmannTable ι)
+    (h : (∀ i j, T.energy i = T.energy j → T.matrixA i j = 0) ∨
+         (∀ i j, T.energy i = T.energy j → T.matrixB i j = 0)) :
+    T.zeroModeCovariance = 0 := by
+  rw [zeroModeCovariance, sub_eq_zero]
+  trans 0
+  · apply Finset.sum_eq_zero
+    rintro ⟨i, j⟩ _
+    split
+    next he =>
+      rcases h with h | h
+      · rw [h i j he, mul_zero, zero_mul]
+      · rw [h j i he.symm, mul_zero]
+    next => rfl
+  · rcases h with h | h
+    · simp [show ∀ i, T.matrixA i i = 0 from fun i => h i i rfl]
+    · simp [show ∀ i, T.matrixB i i = 0 from fun i => h i i rfl]
+
 /-- Finite connected Matsubara decomposition for every periodic bosonic mode.
 Only transitions with nonzero vertex product need detailed balance.
 The scalar Lehmann response alone omits the static covariance at zero frequency.

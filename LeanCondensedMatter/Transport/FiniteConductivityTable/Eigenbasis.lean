@@ -144,7 +144,7 @@ theorem hasSum_displacement_staticLehmann
     (system : BoundedFreeSystem H) (data : EnergyEigenbasisLehmannData system ι)
     (D B : H →L[ℂ] H) :
     let channel := ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1
-    HasSum (fun mn : ι × ι => if data.energy mn.1 = data.energy mn.2 then 0 else
+    HasSum (fun mn : ι × ι =>
       (eigenbasisTransitionData system data channel.measured B mn).frequencyTerm 0 0)
       ((∑' mn : {mn : ι × ι | data.energy mn.1 = data.energy mn.2},
         (eigenbasisTransitionData system data D B mn.1).weight) -
@@ -163,7 +163,7 @@ theorem hasSum_displacement_staticLehmann
     orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _ system.hbar_pos.ne',
     Complex.ofReal_zero, mul_zero, add_zero, orderedLehmannTransitionData_weight]
   by_cases he : data.energy mn.1 = data.energy mn.2
-  · simp only [ite_eq_left he, sub_self]
+  · simp [he]
   have hgap := Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr he)
   simp only [ite_eq_right he, zero_sub, channel, ResponseChannel.ofDisplacement,
     ConservationLaw.heisenbergDerivation_apply, ConservationLaw.heisenbergScale,
@@ -182,13 +182,12 @@ theorem displacement_staticLehmann_add_contact_eq_zero
     (hdeg : ∀ m n, data.energy m = data.energy n →
       data.probability m = data.probability n) :
     let channel := ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1
-    (∑' mn : ι × ι, if data.energy mn.1 = data.energy mn.2 then 0 else
-      (eigenbasisTransitionData system data channel.measured B mn).frequencyTerm 0 0) +
+    eigenbasisLehmannSeries system data channel.measured B 0 0 +
       (eigenbasisDensityOperator system data).expectation channel.observableVariation = 0 := by
   have hw (mn : {mn : ι × ι | data.energy mn.1 = data.energy mn.2}) :
       (eigenbasisTransitionData system data D B mn.1).weight = 0 := by
     simp [eigenbasisTransitionData, hdeg _ _ mn.2]
-  simpa only [hw, tsum_zero] using
+  simpa only [hw, tsum_zero, eigenbasisLehmannSeries] using
     eq_sub_iff_add_eq.mp (hasSum_displacement_staticLehmann system data D B).tsum_eq
 
 end

@@ -144,6 +144,19 @@ expectation of `BA − AB` (source `B`, measured current `A`); the error is boun
 the first absolute gap moment divided by `ν`. These are estimates on the actual
 finite response, not an interchange of the high-frequency limit with the coupling
 Taylor series or disorder/volume limits.
+
+At zero Matsubara index, `peierlsThermalResponse_static_eq_zero_of_commute_position`
+proves cancellation for a self-adjoint finite Gibbs generator when the interaction
+commutes with the measured position. The measured and source directions can differ.
+The position commutator kills the equal-energy covariance, and the
+[displacement sum rule](../../LeanCondensedMatter/Transport/FiniteConductivityTable/Eigenbasis.lean)
+cancels the remaining correlation against the mixed contact.
+For positive inverse temperature and self-adjointness near zero real coupling,
+`taylorSeries_peierlsThermalResponse_static_eq_zero` gives the same cancellation
+at each order of the connected expansion. Individual diagrams can be nonzero.
+These statements use exact coordinate differences and concern the response to
+a static vector potential, before conversion to an electric field.
+
 At zero coupling, `peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode` reduces
 the diagram response to the canonical finite one-particle conductivity table with
 Fermi occupations, the normalized one-body contact and the free particle-hole
