@@ -1,3 +1,5 @@
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticMatsubaraBoundary
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.PeierlsChannel
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
@@ -28,8 +30,9 @@ principle is in the coupling variable, not a continuation from discrete frequenc
 The order and spectral sign follow Rostami et al., arXiv:2102.04425, Eqs. (5), (7), (39)–(41)
 with the source convention `-F B`. The Peierls vertices retain the conventions of
 Nourafkan–Tremblay, arXiv:1807.03852, Eqs. (11), (12), (14). The quenched response averages already-normalized sample channels, and the
-affine inverse coefficients keep their ordered insertion and separate contact. No zero-index or
-zero-switching identity is part of the germ comparison.
+affine inverse coefficients keep their ordered insertion and separate contact.
+At zero Matsubara index the thermal series cancels directly under the position
+commutation hypothesis. This uses no Liouville inverse at zero.
 -/
 
 namespace SecondQuantization.Fermionic.Transport
@@ -64,17 +67,6 @@ variable {Site Mode E : Type*} [LinearOrder Mode] [Fintype Mode] [AddCommGroup E
 
 local notation "Fock" => Common.FiniteHilbertFock (Occupation Mode)
 local notation "Op" => (Fock →L[ℂ] Fock)
-
-/-- The same interacting grand-canonical Hamiltonian as in the Peierls thermal trace,
-transported from the algebraic occupation representation to finite Hilbert operators. -/
-def peierlsCouplingHamiltonian (b : Module.Basis Mode ℂ (Site →₀ ℂ))
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (μ : ℝ)
-    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ) : Op :=
-  Common.finiteHilbertOperatorAlgEquiv
-    (AlgebraicFock.occupationConjugate b
-      (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-    lam • Common.ladderInteractionOn Finset.univ create annihilate
-      Common.NumberConservingVertexLabel.localLeg g)
 
 /-- The chemical potential shifts the generator by `−μN` at every coupling. -/
 theorem peierlsCouplingHamiltonian_eq_sub
@@ -223,6 +215,32 @@ theorem analyticAt_peierlsLiouvilleResponse
     (analyticAt_peierlsCouplingHamiltonian b K μ g)
     (analyticAt_peierlsCouplingGibbsFunctional b K β μ g h₀) z
     (isUnit_liouvilleShift h₀ hz)
+
+/-- Static cancellation holds at each order of the coupling expansion.
+The coefficient formula in `coeff_taylorSeries_peierlsThermalResponse_eq_sum_preconnected`
+then pairs the sum of connected current diagrams with the normalized contact.
+Only the real-coupling Hamiltonians near the origin must be self-adjoint. -/
+theorem taylorSeries_peierlsThermalResponse_static_eq_zero
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)
+    (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] (hβ : 0 < β) (hhbar : 0 < hbar)
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
+    (hreal : ∀ᶠ t : ℝ in 𝓝 0, IsSelfAdjoint (peierlsCouplingHamiltonian b K μ g (t : ℂ)))
+    (hV : Commute (Common.finiteHilbertOperatorAlgEquiv
+      (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
+      (finiteHilbertDgamma b (SiteGeometry.directionalPosition geometry measured))) :
+    PowerSeries.taylorSeries
+      (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' 0 g) = 0 := by
+  trans PowerSeries.taylorSeries (fun _ => 0)
+  · apply taylorSeries_eq_of_eventually_eq_real
+      (analyticAt_and_coeff_taylorSeries_peierlsThermalResponse b geometry measured source
+        K ε β μ q hbar hβ 0 g 0).1 analyticAt_const
+    filter_upwards [hreal] with t ht
+    exact peierlsThermalResponse_static_eq_zero_of_commute_position b geometry measured source
+      K ε β μ q hbar hβ.ne' hhbar g t hK ht hV
+  · ext n
+    rw [PowerSeries.taylorSeries, PowerSeries.coeff_mk, iteratedDeriv_const]
+    cases n <;> simp
 
 /-- At strictly positive Matsubara energy, the Peierls Liouville germ has exactly the
 Taylor series of the thermally normalized grouped Dyson response. Combining this equality
