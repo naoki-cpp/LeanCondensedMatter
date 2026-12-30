@@ -454,10 +454,10 @@ theorem optical_identity {ν N p q u : ℝ} {g₀ g₁ : ℂ} (hN : 0 < N)
       rw [scalarImpurityTMatrix, ← Ring.inverse_of_isUnit h, Ring.inverse_eq_inv']
       exact (div_eq_mul_inv _ _).symm
     have e := scalarImpurityTMatrix_sub_star u g h
-    simp only [ht] at e
-    rw [mul_right_comm, Complex.star_def t, Complex.mul_conj] at e
+    simp only [ht, Complex.star_def] at e
+    rw [mul_right_comm, Complex.mul_conj] at e
     have hi := congrArg Complex.im e
-    simp only [Complex.sub_im, Complex.star_def, Complex.conj_im, Complex.im_ofReal_mul] at hi
+    simp only [Complex.sub_im, Complex.conj_im, Complex.im_ofReal_mul] at hi
     linarith only [hi]
   rw [him g₀ d₀, him g₁ d₁, hi₀, hi₁] at hwidth
   dsimp only
