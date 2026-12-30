@@ -145,8 +145,8 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
     congr 1
     push_cast
     ring
-  rw [← hp]
-  simp [mul_ite, ite_mul]
+  simp only [mul_ite_zero, Finset.sum_ite_irrel, Finset.sum_const_zero, Fintype.sum_ite_eq]
+  simp only [ite_zero_mul, mul_ite_zero, Fintype.sum_ite_eq, ← hp]
   ring
 
 /-- A single free level at `ε = μ = 0) is a regression for two different meanings
