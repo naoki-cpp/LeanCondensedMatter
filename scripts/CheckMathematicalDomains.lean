@@ -688,7 +688,7 @@ private def byContinuity (goal : MVarId) (disch : Expr → MetaM (Option Expr)) 
     morTheorems := morTheoremsExt.getState env
     transitionTheorems := transitionTheoremsExt.getState env }
   let ctx : Mathlib.Meta.FunProp.Context := { config := { maxSteps := 40, maxTransitionDepth := 0 }, disch }
-  let (some r, _) ← funProp (← goal.getType) ctx |>.run state | failure
+  let (some r, _) ← funProp (← instantiateMVars (← goal.getType)) ctx |>.run state | failure
   goal.assign r.proof
 
 -- A value for a derivative or the limit of a sum can be absent from the goal.
@@ -866,7 +866,11 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   let subtype := if index.isAppOf `Subtype then #[`restrictSeries] else #[]
   let extracted := if analyticResult target && !proofs.isEmpty then #[`witness] else #[]
   let smooth := if target.isAppOf `DifferentiableAt && fuel ≥ 6 then #[`funProp] else #[]
-  let order := #[`assumption] ++ subtype ++ extracted ++ indexed ++ numeral ++ basic ++ localRules ++ #[`instanceProof] ++
+  -- Elementary continuous functions often occur inside large rewrites.
+  -- Try their direct proof before specializing unrelated local witnesses.
+  let elementary := if fuel == 8 && target.isAppOf `IntervalIntegrable &&
+      target.getAppArgs[3]!.isLambda then #[`continuousIntegral] else #[]
+  let order := #[`assumption] ++ subtype ++ elementary ++ extracted ++ indexed ++ numeral ++ basic ++ localRules ++ #[`instanceProof] ++
     rules ++ referenced ++ extra ++ smooth
   for rule in order do
     let ok : Option Expr ← withoutModifyingState do
@@ -891,6 +895,9 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
                 goal.mvarId!.assign pf
                 break
             catch _ => pure ()
+        else if rule == `continuousIntegral then
+          let [sub] ← goal.mvarId!.applyConst `Continuous.intervalIntegrable | return none
+          byContinuity sub fun _ => pure none
         else if rule == `funProp then
           byContinuity goal.mvarId! fun t => do
             if t.hasMVar then return none
@@ -1561,6 +1568,7 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr) (seen :
   let key := (scope, false, e)
   if (← seen.get).contains key then return none
   seen.modify (·.insert key)
+  if (← seen.get).size % 1024 == 0 then Core.checkSystem "domain traversal"
   match e with
   | .forallE n ty body bi | .lam n ty body bi =>
     if let some msg ← visit facts proofs seen lemmas ty then return some msg
@@ -1873,6 +1881,11 @@ private noncomputable def wrongMeasure (μ ν : Measure ℝ) (f : ℝ → ℝ)
 open MeasureTheory in
 private noncomputable def goodInterval (a b : ℝ) (f : ℝ → ℝ)
     (_h : IntervalIntegrable f volume a b) := ∫ x in a..b, f x
+private noncomputable def smoothInterval (a b : ℝ) :=
+  ∫ x in a..b, Real.sin x ^ 2 * Real.cos x ^ 2
+open MeasureTheory in
+private noncomputable def arbitraryMeasure (μ : Measure ℝ) (a b : ℝ) :=
+  ∫ x in a..b, Real.sin x ^ 2 ∂μ
 open MeasureTheory in
 private noncomputable def wrongInterval (a b c : ℝ) (f : ℝ → ℝ)
     (_h : IntervalIntegrable f volume a b) := ∫ x in a..c, f x
@@ -1983,7 +1996,7 @@ run_cmd do
       (``guardedInv, true), (``wrongInv, false), (``invBranch, true),
       (``realRoot, true), (``negativeRoot, false), (``positiveLog, true), (``nonzeroLog, false),
       (``goodSum, true), (``wrongSum, false), (``goodProd, true), (``badProd, false),
-      (``goodIntegral, true), (``wrongMeasure, false), (``incompleteCodomain, false), (``goodInterval, true), (``wrongInterval, false),
+      (``goodIntegral, true), (``wrongMeasure, false), (``incompleteCodomain, false), (``smoothInterval, true), (``arbitraryMeasure, false), (``goodInterval, true), (``wrongInterval, false),
       (``guardedWindow, true), (``wrongWindow, false),
       (``positiveRay, true), (``translatedRay, true), (``wrongRay, false), (``unsafeRay, false),
       (``goodDeriv, true), (``wrongPoint, false), (``goodFDeriv, true), (``badFDeriv, false)] do
@@ -2105,9 +2118,15 @@ run_cmd do
         else #[]
       | _ => #[]
     for (part, term) in terms do
+      -- Bound the whole traversal as well as each goal. A large generated proof
+      -- must fail its own check without consuming the time for the entire library.
       let failure ← liftTermElabM <| tryCatchRuntimeEx
-        (withCurrHeartbeats <| missingBound lemmas term proofs facts)
-        (fun ex => do return some s!"audit failed: {← ex.toMessageData.toString}")
+        (withCurrHeartbeats <| withTheReader Core.Context
+          (fun ctx => { ctx with maxHeartbeats := 80000000 }) <|
+            missingBound lemmas term proofs facts)
+        (fun ex => do
+          if ex.isMaxHeartbeat then return some "audit failed: traversal heartbeat limit exceeded"
+          return some s!"audit failed: {← ex.toMessageData.toString}")
       if let some msg := failure then
         findings := findings.push s!"{part}: {msg}"
     if findings.isEmpty then continue

@@ -36,6 +36,7 @@ private theorem intervalIntegrable_rectangle_outer
     rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
     exact (hg.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
       (prod_mono (Subset.refl _) Ioc_subset_Icc_self)
+  have _ha := _hinner a (left_mem_Icc.mpr hab)
   rw [intervalIntegrable_iff_integrableOn_Icc_of_le hab]
   simp only [intervalIntegral.integral_of_le hcd]
   exact hp.integral_prod_left
@@ -48,9 +49,19 @@ theorem setIntegral_prod_Ico_eq_intervalIntegral
     (∫ p in Ico a b ×ˢ Ico c d, g p) = ∫ x in a..b, ∫ y in c..d, g (x, y) := by
   have _hinner (x : ℝ) (hx : x ∈ Icc a b) := intervalIntegrable_rectangle_slice hcd hg hx
   have _houter := intervalIntegrable_rectangle_outer hab hcd hg
-  rw [Measure.volume_eq_prod, setIntegral_prod g hg.integrableOn_Ico_prod_Ico]
-  simp only [intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le hcd,
-    integral_Ico_eq_integral_Ioc]
+  have heq : (volume : Measure (ℝ × ℝ)).restrict (Ico a b ×ˢ Ico c d) =
+      (volume.restrict (Ioc a b)).prod (volume.restrict (Ioc c d)) := by
+    rw [Measure.volume_eq_prod, ← Measure.prod_restrict, restrict_Ico_eq_restrict_Ioc,
+      restrict_Ico_eq_restrict_Ioc]
+  have hp : Integrable g ((volume.restrict (Ioc a b)).prod (volume.restrict (Ioc c d))) := by
+    rw [← heq]
+    exact hg.integrableOn_Ico_prod_Ico
+  have _hslice (x : ℝ) (hx : x ∈ Ioc a b) := _hinner x (Ioc_subset_Icc_self hx)
+  have _ht (x : ℝ) (hx : x ∈ Ioc a b) := (_hslice x hx).1
+  have _hit := hp.integral_prod_left
+  have _hinterval := _houter.1
+  rw [heq, integral_prod g hp, intervalIntegral.integral_of_le hab]
+  exact setIntegral_congr_fun measurableSet_Ioc fun _ _ => (intervalIntegral.integral_of_le hcd).symm
 
 private theorem integral_rectangle_slice_eq_boundary
     {a b c d : ℝ} {f g : ℝ × ℝ → ℝ} (hcd : c ≤ d)
@@ -85,6 +96,8 @@ theorem setIntegral_prod_Ico_eq_boundary_snd
   have _hboundary := intervalIntegrable_boundary_snd hab hcd hg hderiv
   have _hinner (x : ℝ) (hx : x ∈ Icc a b) := intervalIntegrable_rectangle_slice hcd hg hx
   have _houter := intervalIntegrable_rectangle_outer hab hcd hg
+  have _hslice (x : ℝ) (hx : x ∈ uIcc a b) :=
+    _hinner x (by simpa [uIcc_of_le hab] using hx)
   rw [setIntegral_prod_Ico_eq_intervalIntegral hab hcd hg]
   apply intervalIntegral.integral_congr
   rw [uIcc_of_le hab]
@@ -107,6 +120,7 @@ theorem setIntegral_prod_Ico_eq_boundary_fst
     (hderiv : ∀ x ∈ Icc a b, ∀ y ∈ Icc c d, HasDerivAt (fun t => f (t, y)) (g (x, y)) x) :
     (∫ p in Ico a b ×ˢ Ico c d, g p) = ∫ y in c..d, (f (b, y) - f (a, y)) := by
   have _hboundary := intervalIntegrable_boundary_fst hab hcd hg hderiv
+  have _hp : IntegrableOn g (Ico a b ×ˢ Ico c d) (volume.prod volume) := hg.integrableOn_Ico_prod_Ico
   have _hswap := (hg.comp continuous_swap.continuousOn
     (s := Icc c d ×ˢ Icc a b) (fun _ h => ⟨h.2, h.1⟩)).integrableOn_Ico_prod_Ico
   rw [Measure.volume_eq_prod, ← setIntegral_prod_swap (Ico a b) (Ico c d) g,

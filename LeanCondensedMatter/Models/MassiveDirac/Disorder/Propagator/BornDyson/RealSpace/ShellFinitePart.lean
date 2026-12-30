@@ -34,10 +34,12 @@ private theorem scale_difference (v p x a y z d : ℂ) (hv : v ≠ 0) (hp : p �
   ring
 
 private theorem scale_moment (v ℏ P p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hp : 0 < p) (hP : p < P)
-    (F f : ℝ → ℂ) (c : ℂ) (hf : ∀ x : ℝ, 0 ≤ x → F (v ^ 2 * x ^ 2) = c * f (x / p)) :
-    finiteCutoffRetardedRadialShellMoment v ℏ P (v ^ 2 * p ^ 2) F =
+    (F f : ℝ → ℂ) (c : ℂ) (hreg : Continuous F ∧ DifferentiableAt ℝ F (v ^ 2 * p ^ 2))
+    (hf : ∀ x : ℝ, 0 ≤ x → F (v ^ 2 * x ^ 2) = c * f (x / p)) :
+    finiteCutoffRetardedRadialShellMoment v ℏ P (v ^ 2 * p ^ 2) hv (radialShell_interior hv hp hP) F hreg =
       momentumMeasurePrefactor ℏ * c / (v : ℂ) ^ 2 *
         (radialPV (P / p) f - Complex.I * Real.pi / 2 * f 1) := by
+  have _hi := intervalIntegrable_radialShellDifference v (v ^ 2 * p ^ 2) P F hreg.1 hreg.2
   have h₀ := hf p hp.le
   rw [div_self hp.ne'] at h₀
   have hp' := Complex.ofReal_ne_zero.mpr hp.ne'
@@ -82,33 +84,35 @@ private theorem scale_moment (v ℏ P p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hp :
 /-- Both radial moments of the physical retarded propagator with their
 Fourier measure and momentum derivative, before the UV limit. -/
 theorem finiteCutoffRetardedRadialShellMoment_pv (v ℏ : ℝ) [_hbar_ne : NeZero ℏ] (P p r : ℝ)
-    (hv : v ≠ 0) (hp : 0 < p) (hP : p < P) :
-    let moment := finiteCutoffRetardedRadialShellMoment v ℏ P (v ^ 2 * p ^ 2)
+    (hv : v ≠ 0) (hp : 0 < p) (hP : p < P) (a' : ℝ) (hsp : v ^ 2 * p ^ 2 = a') :
+    let hshell : a' ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2) :=
+      by rw [← hsp]; exact radialShell_interior hv hp hP
+    let moment := finiteCutoffRetardedRadialShellMoment v ℏ P a' hv hshell
     let s := p * r / ℏ
     let c := ((2 * Real.pi : ℝ) : ℂ) * momentumMeasurePrefactor ℏ / (v : ℂ) ^ 2
-    moment (fun x => polarFourierAngularKernel 0 (√x / |v| * r / ℏ)) =
+    moment _ (radialShellZeroth_regular v ℏ r hv hshell.1) =
       c * (radialPV (P/p) (fun x => J₀ (x*s)) - Complex.I * Real.pi / 2 * J₀ s) ∧
-    moment (fun x => Complex.I * ((√x / |v| / ℏ : ℝ) : ℂ) *
-      polarFourierAngularKernel 1 (√x / |v| * r / ℏ)) =
+    moment _ (radialShellFirst_regular v ℏ r hv hshell.1) =
       -((p / ℏ : ℝ) : ℂ) * c *
         (radialPV (P/p) (fun x => (x : ℂ) * J₁ (x*s)) - Complex.I * Real.pi / 2 * J₁ s) := by
-  intro moment s c
+  subst a'
+  intro _ moment s c
   let τ := ((2 * Real.pi : ℝ) : ℂ)
-  have hroot (x : ℝ) (hx : 0 ≤ x) : √(v ^ 2 * x ^ 2) / |v| = x := by
-    rw [Real.sqrt_mul (sq_nonneg v), Real.sqrt_sq_eq_abs, Real.sqrt_sq hx,
-      mul_div_cancel_left₀ _ (abs_ne_zero.mpr hv)]
+  have hroot (x : ℝ) (hx : 0 ≤ x) := radialShellRoot_sq v x hv hx
   have he (x : ℝ) : x / p * s = x * r / ℏ := by
     unfold s
     rw [← mul_div_assoc, ← mul_assoc, div_mul_cancel₀ _ hp.ne']
   constructor
   · unfold moment
-    rw [scale_moment v ℏ P p hv hp hP _ (fun x => J₀ (x*s)) τ]
+    rw [scale_moment v ℏ P p hv hp hP _ (fun x => J₀ (x*s)) τ
+      (radialShellZeroth_regular v ℏ r hv (radialShell_interior hv hp hP).1)]
     · simp only [one_mul, c, τ]
       ring
     · intro x hx
       rw [hroot x hx, he, polarFourierAngularKernel_eq_besselJ, pow_zero, mul_one, Nat.cast_zero]
   · unfold moment
-    rw [scale_moment v ℏ P p hv hp hP _ (fun x => (x : ℂ) * J₁ (x*s)) (-((p / ℏ : ℝ) : ℂ) * τ)]
+    rw [scale_moment v ℏ P p hv hp hP _ (fun x => (x : ℂ) * J₁ (x*s)) (-((p / ℏ : ℝ) : ℂ) * τ)
+      (radialShellFirst_regular v ℏ r hv (radialShell_interior hv hp hP).1)]
     · simp only [one_mul, Complex.ofReal_one, c, τ]
       ring
     · intro x hx

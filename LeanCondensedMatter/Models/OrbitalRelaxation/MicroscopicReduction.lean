@@ -422,14 +422,20 @@ theorem shellDipole_exp_error_sq_le [Nonempty Ω]
       apply le_of_mul_le_mul_left (a := d) _ hd'
       dsimp only [V']; rw [mul_zero]
       have hcancel : d * (A/d) = A := by field_simp
-      nlinarith only [hb, mul_nonneg hA'.le (sq_nonneg (d*y s - g s)),
-        mul_nonneg hA'.le (sq_nonneg (d*y s - k*u s)), hcancel]
+      rw [mul_sub d, ← mul_assoc d (A / d), hcancel]
+      linear_combination hb + mul_nonneg hA'.le (sq_nonneg (d*y s - g s)) +
+        mul_nonneg hA'.le (sq_nonneg (d*y s - k*u s))
   have h := anti (Set.left_mem_Icc.mpr hat) (Set.right_mem_Icc.mpr hat) hat
   have hua : u a = P a := by simp [u]
-  dsimp only [V, x, y] at h
-  rw [hua, sub_self, zero_pow (by decide : 2 ≠ 0), zero_add] at h
-  change (P t - u t)^2 ≤ A * (Q a - P a / d)^2 + C * (E a - E t) + k^2/2*(P a)^2
-  nlinarith only [h, mul_nonneg hA'.le (sq_nonneg (Q t - u t / d)),
-    mul_nonneg (by positivity : 0 ≤ k^2 / 2) (sq_nonneg (u t))]
+  have hxa : x a = 0 := by simp [x, hua]
+  have hya : y a = Q a - P a / d := by simp [y, hua]
+  dsimp only [V] at h
+  rw [hxa, zero_pow (by decide : 2 ≠ 0), zero_add, hya, hua] at h
+  have hdrop := (add_le_add
+    (le_add_of_nonneg_right (mul_nonneg hA'.le (sq_nonneg (y t))) : x t ^ 2 ≤ _) (le_refl (C * E t))).trans
+    ((le_add_of_nonneg_right (mul_nonneg (by positivity : 0 ≤ k^2 / 2) (sq_nonneg (u t)))).trans h)
+  change (x t)^2 ≤ A * (Q a - P a / d)^2 + C * (E a - E t) + k^2/2*(P a)^2
+  rw [mul_sub, ← add_sub_assoc, sub_add_eq_add_sub]
+  exact le_sub_iff_add_le.mpr hdrop
 
 end QuantumTheory.Models.OrbitalRelaxation

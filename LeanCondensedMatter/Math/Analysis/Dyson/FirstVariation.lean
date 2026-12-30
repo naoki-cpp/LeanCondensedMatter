@@ -36,23 +36,25 @@ corresponding tail of the factorial majorant. -/
 theorem norm_evolution_sub_partialSum_le_of_bound
     {V : ℝ → A} {β M : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
-    (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) (p : ℕ) :
+    (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) (p : ℕ)
+    (hi : IntervalIntegrable V MeasureTheory.volume 0 τ) :
     ‖evolution V lam τ - ∑ n ∈ Finset.range p, lam ^ n • coeff V n τ‖ ≤
       ∑' n : ℕ, (‖lam‖ * M * τ) ^ (n + p) / (n + p).factorial := by
-  have htail := (hasSum_nat_add_iff' p).2 (hasSum_evolution_of_bound hOne h lam hτ)
+  have htail := (hasSum_nat_add_iff' p).2 (hasSum_evolution_of_bound hOne h lam hτ hi)
   have hmajorant := (summable_nat_add_iff p).2 (Real.summable_pow_div_factorial (‖lam‖ * M * τ))
   exact htail.norm_le_of_bounded hmajorant.hasSum fun n =>
-    norm_term_le_of_bound hOne h lam (n + p) hτ
+    norm_term_le_of_bound hOne h lam (n + p) hτ hi
 
 /-- On the unit coupling ball, the remainder after degrees less than `p` is bounded
 by the coupling norm to power `p` times a coupling-independent factorial tail. -/
 theorem norm_evolution_sub_partialSum_le_pow_mul_of_bound
     {V : ℝ → A} {β M : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
-    (lam : ℂ) (hlam : ‖lam‖ ≤ 1) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) (p : ℕ) :
+    (lam : ℂ) (hlam : ‖lam‖ ≤ 1) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) (p : ℕ)
+    (hi : IntervalIntegrable V MeasureTheory.volume 0 τ) :
     ‖evolution V lam τ - ∑ n ∈ Finset.range p, lam ^ n • coeff V n τ‖ ≤
       ‖lam‖ ^ p * ∑' n : ℕ, (M * τ) ^ (n + p) / (n + p).factorial := by
-  refine (norm_evolution_sub_partialSum_le_of_bound hOne h lam hτ p).trans ?_
+  refine (norm_evolution_sub_partialSum_le_of_bound hOne h lam hτ p hi).trans ?_
   have hleft := (summable_nat_add_iff p).2 (Real.summable_pow_div_factorial (‖lam‖ * M * τ))
   have hbase := (summable_nat_add_iff p).2 (Real.summable_pow_div_factorial (M * τ))
   rw [← tsum_mul_left]
@@ -69,12 +71,15 @@ linear coupling constant. -/
 theorem hasDerivAt_evolution_linear_coupling_zero_of_bound
     {V : ℝ → A} {β M τ : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
-    (hτ : τ ∈ Icc (0 : ℝ) β) (κ : ℂ) :
+    (hτ : τ ∈ Icc (0 : ℝ) β) (κ : ℂ)
+    (hi : IntervalIntegrable V MeasureTheory.volume 0 τ) :
     HasDerivAt
       (fun lam : ℝ => evolution V ((lam : ℂ) * κ) τ)
       ((-κ) • ∫ σ in (0 : ℝ)..τ, V σ)
       0 := by
-  rw [hasDerivAt_iff_tendsto]
+  rw [hasDerivAt_iff_isLittleO, Asymptotics.isLittleO_iff]
+  intro ε hε
+  have htail := (summable_nat_add_iff 2).2 (Real.summable_pow_div_factorial (M * τ))
   let C : ℝ := ∑' n : ℕ, (M * τ) ^ (n + 2) / (n + 2).factorial
   have habs : Tendsto (fun lam : ℝ => |lam|) (𝓝 0) (𝓝 0) := by
     simpa [Real.norm_eq_abs] using (continuous_norm.tendsto (0 : ℝ))
@@ -82,44 +87,32 @@ theorem hasDerivAt_evolution_linear_coupling_zero_of_bound
     simpa using habs.mul_const ‖κ‖
   have hsmall : ∀ᶠ lam : ℝ in 𝓝 0, |lam| * ‖κ‖ ≤ 1 :=
     hscaled (Iic_mem_nhds zero_lt_one)
-  refine squeeze_zero'
-    (g := fun lam : ℝ => |lam| * (‖κ‖ ^ 2 * C)) ?_ ?_ ?_
-  · exact Filter.Eventually.of_forall fun lam =>
-      mul_nonneg (inv_nonneg.mpr (norm_nonneg _)) (norm_nonneg _)
-  · filter_upwards [hsmall] with lam hlam
-    have hlam' : ‖((lam : ℂ) * κ)‖ ≤ 1 := by
-      simpa using hlam
-    have hrem := norm_evolution_sub_partialSum_le_pow_mul_of_bound
-      hOne h ((lam : ℂ) * κ) hlam' hτ 2
-    have hscalar : lam • (-κ) = -((lam : ℂ) * κ) := by
-      simpa [Algebra.smul_def] using (mul_neg (lam : ℂ) κ)
-    have hlin :
-        lam • ((-κ) • ∫ σ in (0 : ℝ)..τ, V σ) =
-          ((lam : ℂ) * κ) • coeff V 1 τ := by
-      rw [← IsScalarTower.smul_assoc, hscalar, coeff_one, smul_neg, neg_smul]
-    have hrem' :
-        ‖evolution V ((lam : ℂ) * κ) τ -
-            evolution V (((0 : ℝ) : ℂ) * κ) τ -
-            lam • ((-κ) • ∫ σ in (0 : ℝ)..τ, V σ)‖ ≤
-          (|lam| * ‖κ‖) ^ 2 * C := by
-      rw [hlin]
-      simpa [C, Finset.sum_range_succ, sub_eq_add_neg, add_comm, add_left_comm, add_assoc]
-        using hrem
-    by_cases hlam0 : lam = 0
-    · generalize ‖lam - 0‖⁻¹ = r
-      simp [hlam0]
-    · have habs0 : |lam| ≠ 0 := abs_ne_zero.mpr hlam0
-      calc
-        ‖lam - 0‖⁻¹ *
-            ‖evolution V ((lam : ℂ) * κ) τ -
-              evolution V (((0 : ℝ) : ℂ) * κ) τ -
-              (lam - 0) • ((-κ) • ∫ σ in (0 : ℝ)..τ, V σ)‖ ≤
-            |lam|⁻¹ * ((|lam| * ‖κ‖) ^ 2 * C) := by
-          simpa [Real.norm_eq_abs] using
-            mul_le_mul_of_nonneg_left hrem' (inv_nonneg.mpr (abs_nonneg lam))
-        _ = |lam| * (‖κ‖ ^ 2 * C) := by
-          field_simp [habs0]
-  · simpa using habs.mul_const (‖κ‖ ^ 2 * C)
+  have hlimit : Tendsto (fun lam : ℝ => |lam| * (‖κ‖ ^ 2 * C)) (𝓝 0) (𝓝 0) := by
+    simpa using habs.mul_const (‖κ‖ ^ 2 * C)
+  filter_upwards [hsmall, hlimit (Iic_mem_nhds hε)] with lam hlam hbound
+  have hlam' : ‖((lam : ℂ) * κ)‖ ≤ 1 := by
+    simpa using hlam
+  have hrem := norm_evolution_sub_partialSum_le_pow_mul_of_bound
+    hOne h ((lam : ℂ) * κ) hlam' hτ 2 hi
+  have hscalar : lam • (-κ) = -((lam : ℂ) * κ) := by
+    simpa [Algebra.smul_def] using (mul_neg (lam : ℂ) κ)
+  have hlin :
+      lam • ((-κ) • ∫ σ in (0 : ℝ)..τ, V σ) =
+        ((lam : ℂ) * κ) • coeff V 1 τ := by
+    rw [← IsScalarTower.smul_assoc, hscalar, coeff_one V τ (Admissible.of_bound h hτ hi), smul_neg, neg_smul]
+  have hrem' :
+      ‖evolution V ((lam : ℂ) * κ) τ -
+          evolution V (((0 : ℝ) : ℂ) * κ) τ -
+          lam • ((-κ) • ∫ σ in (0 : ℝ)..τ, V σ)‖ ≤
+        (|lam| * ‖κ‖) ^ 2 * C := by
+    rw [hlin]
+    simpa [C, Finset.sum_range_succ, sub_eq_add_neg, add_comm, add_left_comm, add_assoc]
+      using hrem
+  simp only [sub_zero, Real.norm_eq_abs]
+  refine hrem'.trans ?_
+  calc
+    (|lam| * ‖κ‖) ^ 2 * C = |lam| * (‖κ‖ ^ 2 * C) * |lam| := by ring
+    _ ≤ ε * |lam| := mul_le_mul_of_nonneg_right hbound (abs_nonneg lam)
 
 end
 end Dyson

@@ -142,6 +142,9 @@ theorem continuousOperatorIntervalIntegral_eq
       (ContinuousLinearMap.apply ℂ (FiniteAnalyticFock Config) (finiteAnalyticBasis n))
   have hInt := (continuous_finiteContinuousOperator F hF).intervalIntegrable
     (μ := MeasureTheory.volume) a b
+  have hm := (hF m n).intervalIntegrable a b (μ := MeasureTheory.volume)
+  have hcoeff := (coeff.continuous.comp (continuous_finiteContinuousOperator F hF)).intervalIntegrable
+    a b (μ := MeasureTheory.volume)
   rw [finiteContinuousOperator_basis_apply, matrixCoeff_operatorIntervalIntegralOn hS]
   change (∫ τ in a..b, matrixCoeff (F τ) m n) =
     coeff (∫ τ in a..b, finiteContinuousOperatorAlgEquiv (F τ))
@@ -242,6 +245,7 @@ theorem dysonCoeff_continuousInteractionPicture_add (energy : Config → ℝ)
   exact Dyson.coeff_conj _
     ⟨continuousDiagonalEvolution energy s, continuousDiagonalEvolution energy (-s),
       continuousDiagonalEvolution_comp_neg energy s, continuousDiagonalEvolution_neg_comp energy s⟩ n t
+    (continuous_continuousInteractionPicture energy V)
 
 /-! ## Finite-configuration Dyson coefficient bridge -/
 
@@ -256,10 +260,18 @@ theorem finiteContinuousOperator_dysonCoeff_eq_coeff (energy : Config → ℝ)
   | zero =>
       rw [dysonCoeff_zero, ← Module.End.one_eq_id, map_one, Dyson.coeff_zero]
   | succ n ih =>
+      have hv := continuous_continuousInteractionPicture energy V
+      have hi := (hv.mul (Dyson.continuous_coeff hv n)).intervalIntegrable
+        0 τ (μ := MeasureTheory.volume)
+      have ht := (continuous_finiteContinuousOperator _
+        (continuous_matrixCoeff_interactionPicture_mul_dysonCoeff energy V n)).intervalIntegrable
+          0 τ (μ := MeasureTheory.volume)
       rw [dysonCoeff, map_neg, continuousOperatorIntervalIntegral_eq _
         (continuous_matrixCoeff_interactionPicture_mul_dysonCoeff energy V n) 0 τ
         (S := Finsupp.reachableSupport V (n + 1))
-        (fun σ _ => support_interactionPicture_mul_dysonCoeff energy V n σ), Dyson.coeff_succ]
+        (fun σ _ => support_interactionPicture_mul_dysonCoeff energy V n σ),
+        Dyson.coeff_succ _ _ _ (Dyson.Admissible.of_continuousOn
+          (continuous_continuousInteractionPicture energy V).continuousOn)]
       simp only [map_mul, ih, continuousInteractionPicture]
 
 end

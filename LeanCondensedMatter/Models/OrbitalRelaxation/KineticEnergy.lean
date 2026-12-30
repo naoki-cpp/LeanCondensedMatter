@@ -253,6 +253,10 @@ theorem angularSpread_integral_le_energy_drop (ℏ : ℝ) [_hbar_ne : NeZero ℏ
   have hc (p : Ω) (i j : Fin 3) : ContinuousOn (fun s => ρ s p i j) (Set.uIcc a b) := by
     rw [Set.uIcc_of_le hab]
     exact fun t ht => (hρ t ht p i j).continuousAt.continuousWithinAt
+  have _hD : IntervalIntegrable (fun s => orbitalAngularDissipation data (ρ s)) MeasureTheory.volume a b := by
+    unfold orbitalAngularDissipation
+    apply ContinuousOn.intervalIntegrable
+    fun_prop (disch := assumption)
   rw [← integral_orbitalAngularDissipation ℏ data hK H hH ρ hab hρ,
     ← intervalIntegral.integral_const_mul]
   unfold orbitalAngularDissipation

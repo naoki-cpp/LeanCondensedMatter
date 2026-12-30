@@ -138,7 +138,8 @@ theorem norm_timeDependentInteractionPropagator_sub_partialSum_le_of_bound
     {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
-    (ht : t ∈ Icc (0 : ℝ) β) (lam : ℝ) (p : ℕ) :
+    (ht : t ∈ Icc (0 : ℝ) β) (lam : ℝ) (p : ℕ)
+    (hInt : IntervalIntegrable (timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t) :
     ‖timeDependentInteractionPropagator U hbar V lam t -
         ∑ n ∈ Finset.range p, timeDependentPhysicalDysonCoupling hbar lam ^ n •
           Dyson.coeff (timeDependentInteractionPerturbation U V) n t‖ ≤
@@ -150,7 +151,7 @@ theorem norm_timeDependentInteractionPropagator_sub_partialSum_le_of_bound
   simpa only [timeDependentInteractionPropagator, norm_timeDependentPhysicalDysonCoupling] using
     Dyson.norm_evolution_sub_partialSum_le_of_bound
       ContinuousLinearMap.norm_id_le hV
-      (timeDependentPhysicalDysonCoupling hbar lam) ht p
+      (timeDependentPhysicalDysonCoupling hbar lam) ht p hInt
 
 /-- On `|λ| / |ℏ| ≤ 1`, the physical remainder beyond degrees less than `p` is of order
 `(|λ| / |ℏ|)^p`, with an explicit coupling-independent tail. -/
@@ -159,7 +160,8 @@ theorem norm_timeDependentInteractionPropagator_sub_partialSum_le_pow_mul_of_bou
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β) (lam : ℝ)
-    (hlam : |lam| / |hbar| ≤ 1) (p : ℕ) :
+    (hlam : |lam| / |hbar| ≤ 1) (p : ℕ)
+    (hInt : IntervalIntegrable (timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t) :
     ‖timeDependentInteractionPropagator U hbar V lam t -
         ∑ n ∈ Finset.range p, timeDependentPhysicalDysonCoupling hbar lam ^ n •
           Dyson.coeff (timeDependentInteractionPerturbation U V) n t‖ ≤
@@ -169,7 +171,7 @@ theorem norm_timeDependentInteractionPropagator_sub_partialSum_le_pow_mul_of_bou
     Dyson.norm_evolution_sub_partialSum_le_pow_mul_of_bound
       ContinuousLinearMap.norm_id_le hV
       (timeDependentPhysicalDysonCoupling hbar lam)
-      (by simpa only [norm_timeDependentPhysicalDysonCoupling] using hlam) ht p
+      (by simpa only [norm_timeDependentPhysicalDysonCoupling] using hlam) ht p hInt
 
 /-- For a bounded, interval-integrable interaction, the first variation is the derivative
 of the propagator at zero physical coupling. -/
@@ -187,7 +189,7 @@ theorem hasDerivAt_timeDependentInteractionPropagator_zero_of_bound
     timeDependentPropagatorFirstVariation] using
     Dyson.hasDerivAt_evolution_linear_coupling_zero_of_bound
       ContinuousLinearMap.norm_id_le hV ht
-      (Complex.I / (hbar : ℂ))
+      (Complex.I / (hbar : ℂ)) hInt
 
 
 /-! ## Self-adjoint perturbations and skew-adjoint first variation -/

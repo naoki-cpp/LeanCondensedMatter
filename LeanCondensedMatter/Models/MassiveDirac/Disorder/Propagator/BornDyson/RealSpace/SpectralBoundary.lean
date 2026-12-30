@@ -2,6 +2,7 @@ import LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.ShellSubtractio
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Conjugation
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Green
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder
+import Mathlib.Analysis.Calculus.Deriv.Abs
 import Mathlib.Analysis.Calculus.DSlope
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
@@ -32,7 +33,7 @@ private theorem eventually_pole_drift_le_sqrt
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     ∀ᶠ q : ℝ × ℝ in l.curry l,
       ‖finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P -
-        ((E ^ 2 - m ^ 2 : ℝ) : ℂ)‖ ≤ √q.1 := by
+        ((E ^ 2 - m ^ 2 : ℝ) : ℂ)‖ ≤ √|q.1| := by
   intro l
   let μ := fullAngleMomentumMeasurePrefactor hbar
   let j := finiteCutoffContinuumBornDenominatorIntegralBoundaryValue .retarded v m E P
@@ -47,14 +48,17 @@ private theorem eventually_pole_drift_le_sqrt
       mul_zero, Complex.ofReal_zero, sub_zero, Complex.ofReal_sub, Complex.ofReal_pow,
       Complex.ofReal_mul]
     exact quadratic_pole_shift E m j μ W
-  have hcont : Continuous (fun W => √W * ‖b W‖) := Real.continuous_sqrt.mul
+  have hcont : Continuous (fun W => √|W| * ‖b W‖) := (Real.continuous_sqrt.comp continuous_abs).mul
     (continuous_const.add ((Complex.continuous_ofReal.mul_const _).mul_const _)).norm
-  have hlim : Tendsto (fun W => √W * ‖b W‖) l (nhds 0) := by
-    simpa only [Real.sqrt_zero, zero_mul] using (hcont.continuousAt (x := 0)).tendsto.mono_left
+  have hlim : Tendsto (fun W => √|W| * ‖b W‖) l (nhds 0) := by
+    simpa only [abs_zero, Real.sqrt_zero, zero_mul] using (hcont.continuousAt (x := 0)).tendsto.mono_left
       (show l ≤ nhds 0 from inf_le_left)
   rw [eventually_curry_iff]
   filter_upwards [self_mem_nhdsWithin, hlim.eventually (Iio_mem_nhds zero_lt_one)] with W hW hh
   have hpos : 0 < W := hW
+  change √|W| * ‖b W‖ < 1 at hh
+  rw [abs_of_pos hpos] at hh
+  simp only [abs_of_pos hpos]
   have hb : ‖Db W - ((E ^ 2 - m ^ 2 : ℝ) : ℂ)‖ < √W := by
     rw [hDb, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hpos]
     calc
@@ -66,26 +70,115 @@ private theorem eventually_pole_drift_le_sqrt
   exact ((h.sub_const ((E ^ 2 - m ^ 2 : ℝ) : ℂ)).norm.eventually (Iio_mem_nhds hb)).mono
     fun _ hη => le_of_lt hη
 
+-- Only nonnegative squared momenta enter the integrals. The even extension provides
+-- continuous real-line test functions and agrees with the positive root near the shell.
+def radialShellRoot (x : ℝ) : ℝ := √|x|
+
+theorem continuous_radialShellRoot : Continuous radialShellRoot :=
+  Real.continuous_sqrt.comp continuous_abs
+
+theorem differentiableAt_radialShellRoot {a : ℝ} (ha : 0 < a) :
+    DifferentiableAt ℝ radialShellRoot a :=
+  (Real.hasDerivAt_sqrt (abs_ne_zero.mpr ha.ne')).differentiableAt.comp a
+    (hasDerivAt_abs_pos ha).differentiableAt
+
+theorem radialShellRoot_sq (v x : ℝ) (hv : v ≠ 0) (hx : 0 ≤ x) :
+    radialShellRoot (v ^ 2 * x ^ 2) / |v| = x := by
+  rw [radialShellRoot, abs_of_nonneg (by positivity), Real.sqrt_mul (sq_nonneg v),
+    Real.sqrt_sq_eq_abs, Real.sqrt_sq hx, mul_div_cancel_left₀ _ (abs_ne_zero.mpr hv)]
+
+theorem radialShell_interior {v p P : ℝ} (hv : v ≠ 0) (hp : 0 < p) (hP : p < P) :
+    v ^ 2 * p ^ 2 ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2) :=
+  ⟨mul_pos (sq_pos_of_ne_zero hv) (sq_pos_of_pos hp),
+    mul_lt_mul_of_pos_left (by nlinarith) (sq_pos_of_ne_zero hv)⟩
+
+theorem radialShell_metallic {m E : ℝ} (h : |m| < E) : 0 < E ^ 2 - m ^ 2 := by
+  rw [← sq_abs m]
+  nlinarith [abs_nonneg m]
+
+theorem radialShellZeroth_regular (v hbar r : ℝ) [NeZero hbar] (hv : v ≠ 0)
+    {a : ℝ} (ha : 0 < a) :
+    let F := fun x => polarFourierAngularKernel 0 (radialShellRoot x / |v| * r / hbar)
+    Continuous F ∧ DifferentiableAt ℝ F a := by
+  have _hne := abs_ne_zero.mpr hv
+  exact ⟨(continuous_polarFourierAngularKernel 0).comp
+    (((continuous_radialShellRoot.div_const |v|).mul_const r).div_const hbar),
+    (polarFourierZerothAngularKernel_hasDerivAt _).differentiableAt.comp a
+      ((((differentiableAt_radialShellRoot ha).div_const |v|).mul_const r).div_const hbar)⟩
+
+theorem radialShellFirst_regular (v hbar r : ℝ) [NeZero hbar] (hv : v ≠ 0)
+    {a : ℝ} (ha : 0 < a) :
+    let F := fun x => Complex.I * ((radialShellRoot x / |v| / hbar : ℝ) : ℂ) *
+      polarFourierAngularKernel 1 (radialShellRoot x / |v| * r / hbar)
+    Continuous F ∧ DifferentiableAt ℝ F a := by
+  have _hne := abs_ne_zero.mpr hv
+  have hu := continuous_radialShellRoot.div_const |v|
+  have hdu := (differentiableAt_radialShellRoot ha).div_const |v|
+  exact ⟨(continuous_const.mul (Complex.continuous_ofReal.comp (hu.div_const hbar))).mul
+      ((continuous_polarFourierAngularKernel 1).comp ((hu.mul_const r).div_const hbar)),
+    ((Complex.ofRealCLM.differentiableAt.comp _ (hdu.div_const hbar)).const_mul Complex.I).mul
+      ((polarFourierFirstCosineAngularKernel_hasDerivAt _).differentiableAt.comp a
+        ((hdu.mul_const r).div_const hbar))⟩
+
+theorem intervalIntegrable_radialShellDifference (v a P : ℝ) (F : ℝ → ℂ)
+    (hc : Continuous F) (hd : DifferentiableAt ℝ F a) :
+    IntervalIntegrable (fun x => (x : ℂ) * dslope F a (v ^ 2 * x ^ 2)) volume 0 P := by
+  have h : Continuous (dslope F a) := continuousOn_univ.mp
+    ((continuousOn_dslope Filter.univ_mem).mpr ⟨hc.continuousOn, hd⟩)
+  exact (Complex.continuous_ofReal.mul (h.comp (by fun_prop))).intervalIntegrable _ _
+
 /-- The physical retarded radial moment of a test function of squared momentum, evaluated on the
 clean shell. The regular integral uses the continuous divided difference at an interior shell. -/
-def finiteCutoffRetardedRadialShellMoment (v hbar P a : ℝ) [NeZero hbar] (F : ℝ → ℂ) : ℂ :=
+def finiteCutoffRetardedRadialShellMoment (v hbar P a : ℝ) [NeZero hbar]
+    (hv : v ≠ 0) (ha : a ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2))
+    (F : ℝ → ℂ) (hF : Continuous F ∧ DifferentiableAt ℝ F a) : ℂ :=
+  have _hv := mul_ne_zero (two_ne_zero : (2 : ℂ) ≠ 0) (pow_ne_zero 2 (Complex.ofReal_ne_zero.mpr hv))
+  have _ha := ha.1
+  have _hb := sub_pos.mpr ha.2
+  have _hi := intervalIntegrable_radialShellDifference v a P F hF.1 hF.2
   (momentumMeasurePrefactor hbar : ℂ) *
     (F a * (-(((2 : ℂ) * (v : ℂ) ^ 2)⁻¹) *
       Complex.mk (Real.log (v ^ 2 * P ^ 2 - a) - Real.log a) Real.pi) -
     ∫ p in (0 : ℝ)..P, (p : ℂ) * dslope F a (v ^ 2 * p ^ 2))
+
+private theorem eventually_ordered_regulators_pos :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.2 ∧ 0 ≤ q.1 := by
+  intro l
+  rw [eventually_curry_iff]
+  filter_upwards [self_mem_nhdsWithin] with W (hW : 0 < W)
+  filter_upwards [self_mem_nhdsWithin] with η hη
+  exact ⟨hη, hW.le⟩
+
+private theorem eventually_radial_moment_regular (v m E hbar P : ℝ) [NeZero hbar] (hP : 0 ≤ P) :
+    ∀ᶠ q : ℝ × ℝ in (nhdsWithin (0 : ℝ) (Set.Ioi 0)).curry (nhdsWithin (0 : ℝ) (Set.Ioi 0)),
+      (∀ p : ℝ, finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P ≠ 0) ∧
+      ∀ F : ℝ → ℂ, Continuous F → IntervalIntegrable (fun p : ℝ => (p : ℂ) *
+        (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)⁻¹ * F p)
+        volume 0 P := by
+  filter_upwards [eventually_ordered_regulators_pos] with q hq
+  refine ⟨fun p => finiteCutoffContinuumBornDysonDenominator_ne_zero .retarded
+    v m p 0 E q.2 q.1 hbar P hq.1.ne' hq.2 hP, ?_⟩
+  intro F hF
+  have hi := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial .retarded
+    v m E q.2 q.1 hbar P hq.1.ne' hq.2 hP
+  exact ((Complex.continuous_ofReal.mul hi).mul hF).intervalIntegrable _ _
 
 private theorem tendsto_retarded_radial_moment
     (v m E hbar P : ℝ) [NeZero hbar] (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2)
     (F : ℝ → ℂ) (hF : Continuous F) (hdF : DifferentiableAt ℝ F (E ^ 2 - m ^ 2)) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    have _hreg := eventually_radial_moment_regular v m E hbar P hP
+    have _hfc : Continuous (fun p : ℝ => F (v ^ 2 * p ^ 2)) := hF.comp (by fun_prop)
     Tendsto (fun q : ℝ × ℝ => (momentumMeasurePrefactor hbar : ℂ) *
       ∫ p in (0 : ℝ)..P, (p : ℂ) *
         (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)⁻¹ *
         F (v ^ 2 * p ^ 2)) (l.curry l)
-      (nhds (finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) F)) := by
+      (nhds (finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) hv
+        ⟨radialShell_metallic hmetal, hcut⟩ F ⟨hF, hdF⟩)) := by
   letI : NeZero v := ⟨hv⟩
-  intro l
+  intro l hreg hfc
   let a := E ^ 2 - m ^ 2
   let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
   let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
@@ -130,15 +223,16 @@ private theorem tendsto_retarded_radial_moment
     hmass q hq.1 hq.2)).isBoundedUnder_le
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l := tendsto_fst.mono_left curry_le_prod
   have hc : ∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √q.1 := by
-    simpa only [one_mul] using eventually_pole_drift_le_sqrt v m E hbar P hv hmetal hcut
+    filter_upwards [hpos, eventually_pole_drift_le_sqrt v m E hbar P hv hmetal hcut] with q hq h
+    simpa only [one_mul, abs_of_pos hq.1] using h
   have hdsl : Continuous (dslope F a) := continuousOn_univ.mp
     ((continuousOn_dslope Filter.univ_mem).mpr ⟨hF.continuousOn, hdF⟩)
   let H (p : ℝ) := dslope F a (v ^ 2 * p ^ 2)
   have hH : Continuous H := hdsl.comp (by fun_prop)
   have hlim := RadialResolvent.tendsto_integral_radial_subtracted v P a z _ hv hP ha hcut hz
     true hs hw 1 hc hM (F a) H hH
-  apply (hlim.const_mul (momentumMeasurePrefactor hbar : ℂ)).congr
-  intro q
+  apply (hlim.const_mul (momentumMeasurePrefactor hbar : ℂ)).congr'
+  filter_upwards [hne] with q hq
   apply congrArg (_ * ·)
   apply intervalIntegral.integral_congr
   intro p _
@@ -148,19 +242,12 @@ private theorem tendsto_retarded_radial_moment
   rw [← heq, show (↑(v ^ 2 * p ^ 2 : ℝ) - (a : ℂ)) * H p = F (v ^ 2 * p ^ 2) - F a from hsub]
   ring
 
-private theorem sqrt_squared_momentum (v p : ℝ) (hv : v ≠ 0) (hp : 0 ≤ p) :
-    √(v ^ 2 * p ^ 2) / |v| = p := by
-  rw [Real.sqrt_mul (sq_nonneg v), Real.sqrt_sq_eq_abs, Real.sqrt_sq hp,
-    mul_div_cancel_left₀ p (abs_ne_zero.mpr hv)]
-
-private theorem eventually_ordered_regulators_pos :
-    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
-    ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.2 ∧ 0 ≤ q.1 := by
-  intro l
-  rw [eventually_curry_iff]
-  filter_upwards [self_mem_nhdsWithin] with W (hW : 0 < W)
-  filter_upwards [self_mem_nhdsWithin] with η hη
-  exact ⟨hη, hW.le⟩
+private theorem eventually_differentiable_radial_generator (v m E hbar P : ℝ) [_hbar_ne : NeZero hbar] (hP : 0 ≤ P) :
+    ∀ᶠ q : ℝ × ℝ in (nhdsWithin (0 : ℝ) (Set.Ioi 0)).curry (nhdsWithin (0 : ℝ) (Set.Ioi 0)), ∀ (s : SpectralSide) (r : ℝ), DifferentiableAt ℝ
+      (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator s v m E q.2 q.1 hbar P) r := by
+  filter_upwards [eventually_ordered_regulators_pos] with q hq s r
+  exact (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
+    s v m E q.2 q.1 hbar P r hq.1.ne' hq.2 hP).differentiableAt
 
 /-- The fixed-radius retarded scalar generator in the ordered clean limit, at a finite
 momentum cutoff. The subtracted kernel is the zeroth angular harmonic. -/
@@ -170,23 +257,20 @@ theorem tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hh⟩)
       .retarded v m E q.2 q.1 hbar P r) (l.curry l)
-      (nhds (finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2)
-        (fun x => polarFourierAngularKernel 0 (√x / |v| * r / hbar)))) := by
+      (nhds (finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) hv
+        ⟨radialShell_metallic hmetal, hcut⟩ _
+        (radialShellZeroth_regular v hbar r hv (radialShell_metallic hmetal)))) := by
   letI : NeZero v := ⟨hv⟩
   intro l
   have ha : 0 < E ^ 2 - m ^ 2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]
-  have hF := (continuous_polarFourierAngularKernel 0).comp
-    (((Real.continuous_sqrt.div_const |v|).mul_const r).div_const hbar)
-  have hdF :=
-    (polarFourierZerothAngularKernel_hasDerivAt _).differentiableAt.comp (E ^ 2 - m ^ 2)
-      ((((Real.hasDerivAt_sqrt ha.ne').differentiableAt.div_const |v|).mul_const r).div_const hbar)
-  apply (tendsto_retarded_radial_moment v m E hbar P hv hh hP hmetal hcut _ hF hdF).congr
-  intro q
+  obtain ⟨hF, hdF⟩ := radialShellZeroth_regular v hbar r hv ha
+  apply (tendsto_retarded_radial_moment v m E hbar P hv hh hP hmetal hcut _ hF hdF).congr'
+  filter_upwards [eventually_ordered_regulators_pos] with q hq
   apply congrArg (_ * ·)
   apply intervalIntegral.integral_congr
   intro p hp
   dsimp only [Function.comp_apply]
-  rw [sqrt_squared_momentum v p hv ((Set.uIcc_of_le hP ▸ hp).1)]
+  rw [radialShellRoot_sq v p hv ((Set.uIcc_of_le hP ▸ hp).1)]
 
 /-- The ordered boundary of the radial derivative at fixed radius. Its numerator
 is the first cosine harmonic with the Fourier chain-rule factor `i p/ℏ`; convergence
@@ -196,25 +280,19 @@ theorem tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let F := fun x : ℝ =>
-      Complex.I * ((√x / |v| / hbar : ℝ) : ℂ) *
-        polarFourierAngularKernel 1 (√x / |v| * r / hbar)
+      Complex.I * ((radialShellRoot x / |v| / hbar : ℝ) : ℂ) *
+        polarFourierAngularKernel 1 (radialShellRoot x / |v| * r / hbar)
+    have _hd := eventually_differentiable_radial_generator v m E hbar P hP
     Tendsto (fun q : ℝ × ℝ => deriv
       (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hh⟩) .retarded v m E q.2 q.1 hbar P) r)
-        (l.curry l) (nhds (finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) F)) := by
+        (l.curry l) (nhds (finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) hv
+          ⟨radialShell_metallic hmetal, hcut⟩ F
+          (radialShellFirst_regular v hbar r hv (radialShell_metallic hmetal)))) := by
   letI : NeZero v := ⟨hv⟩
   letI : NeZero hbar := ⟨hh⟩
-  intro l F
+  intro l F hreg
   have ha : 0 < E ^ 2 - m ^ 2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]
-  have hcos : Differentiable ℝ (polarFourierAngularKernel 1) := fun x =>
-    (polarFourierFirstCosineAngularKernel_hasDerivAt x).differentiableAt
-  have hu : Continuous (fun x : ℝ => √x / |v|) := Real.continuous_sqrt.div_const _
-  have hdu : DifferentiableAt ℝ (fun x : ℝ => √x / |v|) (E ^ 2 - m ^ 2) :=
-    (Real.hasDerivAt_sqrt ha.ne').differentiableAt.div_const _
-  have hF : Continuous F := (continuous_const.mul
-      (Complex.continuous_ofReal.comp (hu.div_const hbar))).mul
-    (hcos.continuous.comp ((hu.mul_const r).div_const hbar))
-  have hdF : DifferentiableAt ℝ F (E ^ 2 - m ^ 2) :=
-    ((Complex.ofRealCLM.differentiableAt.comp _ (hdu.div_const hbar)).const_mul Complex.I).mul ((hcos _).comp _ ((hdu.mul_const r).div_const hbar))
+  obtain ⟨hF, hdF⟩ := radialShellFirst_regular v hbar r hv ha
   apply (tendsto_retarded_radial_moment v m E hbar P hv hh hP hmetal hcut F hF hdF).congr'
   filter_upwards [eventually_ordered_regulators_pos] with q hq
   rw [(finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
@@ -223,22 +301,22 @@ theorem tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
   apply intervalIntegral.integral_congr
   intro p hp
   dsimp only [F]
-  rw [sqrt_squared_momentum v p hv ((Set.uIcc_of_le hP ▸ hp).1)]
+  rw [radialShellRoot_sq v p hv ((Set.uIcc_of_le hP ▸ hp).1)]
 
 /-- The full radial clean boundary uses two physical Fourier moments. The advanced
 moments conjugate the retarded moments, but the first Pauli component keeps its own
 factor `-i ℏ v` and hence is **anti**-conjugate at the same signed radius. -/
 def finiteCutoffBornDysonRadialGreenCleanBoundary
     (side : SpectralSide) (v m E hbar : ℝ) [_hv_ne : NeZero v] [_hbar_ne : NeZero hbar]
-    (P r : ℝ) : Matrix2 :=
+    (P : ℝ) (hshell : E ^ 2 - m ^ 2 ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2))
+    (r : ℝ) : Matrix2 :=
   let moment := finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2)
+    (NeZero.ne v) hshell
   let select (z : ℂ) := match side with
     | .retarded => z
     | .advanced => conj z
-  let M₀ := select (moment (fun x => polarFourierAngularKernel 0 (√x / |v| * r / hbar)))
-  let M₁ := select (moment (fun x =>
-    Complex.I * ((√x / |v| / hbar : ℝ) : ℂ) *
-      polarFourierAngularKernel 1 (√x / |v| * r / hbar)))
+  let M₀ := select (moment _ (radialShellZeroth_regular v hbar r (NeZero.ne v) hshell.1))
+  let M₁ := select (moment _ (radialShellFirst_regular v hbar r (NeZero.ne v) hshell.1))
   ((E : ℂ) * M₀) • (1 : Matrix2) +
     ((-Complex.I * (((hbar * v : ℝ) : ℂ))) * M₁) • InternalSpace.pauliX +
     ((m : ℂ) * M₀) • InternalSpace.pauliZ
@@ -253,15 +331,14 @@ theorem tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
     Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix (_hbar_ne := ⟨hh⟩)
       side v m E q.2 q.1 hbar P r) (l.curry l)
       (nhds (finiteCutoffBornDysonRadialGreenCleanBoundary
-        (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) side v m E hbar P r)) := by
+        (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) side v m E hbar P ⟨radialShell_metallic hmetal, hcut⟩ r)) := by
   letI : NeZero v := ⟨hv⟩
   letI : NeZero hbar := ⟨hh⟩
   intro l
   let moment := finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2)
-  let M₀ := moment (fun x => polarFourierAngularKernel 0 (√x / |v| * r / hbar))
-  let M₁ := moment (fun x =>
-    Complex.I * ((√x / |v| / hbar : ℝ) : ℂ) *
-      polarFourierAngularKernel 1 (√x / |v| * r / hbar))
+    hv ⟨radialShell_metallic hmetal, hcut⟩
+  let M₀ := moment _ (radialShellZeroth_regular v hbar r hv (radialShell_metallic hmetal))
+  let M₁ := moment _ (radialShellFirst_regular v hbar r hv (radialShell_metallic hmetal))
   let select (z : ℂ) := match side with
     | .retarded => z
     | .advanced => conj z
@@ -276,6 +353,7 @@ theorem tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
       apply (Complex.continuous_conj.continuousAt.tendsto.comp h).congr'
       filter_upwards [eventually_ordered_regulators_pos] with q hq
       exact finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj v m E q.2 q.1 hbar P r hq.1.ne'
+  have _hd := eventually_differentiable_radial_generator v m E hbar P hP
   have hd : Tendsto (fun q => deriv (G side q) r) (l.curry l) (nhds (select M₁)) := by
     have h : Tendsto (fun q => deriv (G .retarded q) r) (l.curry l) (nhds M₁) :=
       tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered v m E hbar P r hv hh hP hmetal hcut
@@ -306,7 +384,7 @@ theorem tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered
       side v m E q.2 q.1 hbar P (polarPoint2D r θ)) (l.curry l)
       (nhds (InternalSpace.inPlaneSpinRotation θ *
         finiteCutoffBornDysonRadialGreenCleanBoundary
-          (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) side v m E hbar P r *
+          (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) side v m E hbar P ⟨radialShell_metallic hmetal, hcut⟩ r *
         InternalSpace.inPlaneSpinRotation (-θ))) := by
   letI : NeZero v := ⟨hv⟩
   letI : NeZero hbar := ⟨hh⟩
@@ -321,13 +399,16 @@ theorem tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered
 
 /-- Removing the simple pole leaves a continuous quotient in the actual momentum variable.
 The integral of the momentum derivative supplies its value on the shell. -/
-private def radialShellDifference (v p₀ : ℝ) (_hv : v ≠ 0) (_hp₀ : 0 < p₀) (dF : ℝ × ℝ → ℂ) (r p : ℝ) : ℂ :=
+private def radialShellDifference (v p₀ : ℝ) (_hv : v ≠ 0) (_hp₀ : 0 < p₀) (dF : ℝ × ℝ → ℂ)
+    (hdF : Continuous dF) (r p : ℝ) : ℂ :=
+  have hc : Continuous (fun t : ℝ => dF (r, p₀ + t * (p - p₀))) := hdF.comp (by fun_prop)
+  have _hi := hc.intervalIntegrable (μ := volume) 0 1
   have _hn := mul_ne_zero (pow_ne_zero 2 _hv) (add_pos_of_nonneg_of_pos (abs_nonneg p) _hp₀).ne'
   (∫ t in (0 : ℝ)..1, dF (r, p₀ + t * (p - p₀))) / ((v ^ 2 * (|p| + p₀) : ℝ) : ℂ)
 
 private theorem continuous_radialShellDifference (v p₀ : ℝ) (hv : v ≠ 0) (hp₀ : 0 < p₀)
     (dF : ℝ × ℝ → ℂ) (hdF : Continuous dF) :
-    Continuous (fun z : ℝ × ℝ => radialShellDifference v p₀ hv hp₀ dF z.1 z.2) := by
+    Continuous (fun z : ℝ × ℝ => radialShellDifference v p₀ hv hp₀ dF hdF z.1 z.2) := by
   have hc : Continuous (fun z : (ℝ × ℝ) × ℝ =>
       dF (z.1.1, p₀ + z.2 * (z.1.2 - p₀))) := hdF.comp (by fun_prop)
   have hn := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' (μ := volume)
@@ -341,7 +422,7 @@ private theorem radialShellDifference_eq (v a p₀ : ℝ) (hv : v ≠ 0) (hp₀ 
     (hd : ∀ r p, HasDerivAt (fun t => F (r, t)) (dF (r, p)) p)
     (r p : ℝ) (hp : 0 ≤ p) :
     F (r, p) = F (r, p₀) +
-      ((((v ^ 2 * p ^ 2 : ℝ) : ℂ)) - a) * radialShellDifference v p₀ hv hp₀ dF r p := by
+      ((((v ^ 2 * p ^ 2 : ℝ) : ℂ)) - a) * radialShellDifference v p₀ hv hp₀ dF hdF r p := by
   have hder (t : ℝ) : HasDerivAt (fun u => F (r, p₀ + u * (p - p₀)))
       ((p - p₀) • dF (r, p₀ + t * (p - p₀))) t := by
     have h := (hd r (p₀ + t * (p - p₀))).scomp t
@@ -376,6 +457,15 @@ private theorem eventually_retarded_shift_ne_zero (v m E hbar P : ℝ) [NeZero h
   simpa [finiteCutoffContinuumBornDysonDenominator] using
     finiteCutoffContinuumBornDysonDenominator_ne_zero .retarded v m p 0 E q.2 q.1 hbar P hq.2.ne' hq.1.le hP
 
+private theorem eventually_radial_mass_regular {Q : Type*} {l : Filter Q}
+    (v P : ℝ) (z : Q → ℂ) (hne : ∀ᶠ q in l, ∀ p : ℝ, z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0) :
+    ∀ᶠ q in l, IntervalIntegrable
+      (fun p : ℝ => p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) volume 0 P := by
+  filter_upwards [hne] with q hq
+  have hc : Continuous (fun p : ℝ => z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) := by fun_prop
+  exact (continuous_id.div (Complex.continuous_normSq.comp hc)
+    (fun p => (Complex.normSq_pos.mpr (hq p)).ne')).intervalIntegrable _ _
+
 private theorem retarded_radial_uniform_shell_data (v m E hbar P : ℝ) [NeZero hbar] (hv : v ≠ 0)
     (hh : hbar ≠ 0) (hP : 0 ≤ P) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
@@ -383,13 +473,14 @@ private theorem retarded_radial_uniform_shell_data (v m E hbar P : ℝ) [NeZero 
     let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
     have _hne : ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ p : ℝ, z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0 :=
       eventually_retarded_shift_ne_zero v m E hbar P hP
+    have _hi := eventually_radial_mass_regular v P z _hne
     0 < a ∧ Tendsto z (l.curry l) (nhds (a : ℂ)) ∧
       (∀ᶠ q in l.curry l, 0 < (z q).im) ∧ Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l ∧
-      (∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √q.1) ∧
+      (∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √|q.1|) ∧
       (l.curry l).IsBoundedUnder (· ≤ ·) (fun q => q.1 *
         ∫ p in (0 : ℝ)..P, p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) := by
   letI : NeZero v := ⟨hv⟩
-  intro l a z hneShift
+  intro l a z hneShift hiShift
   let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
   have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
       v m p 0 E q.2 q.1 hbar P = D q p := by simp [D, z, finiteCutoffContinuumBornDysonDenominator]
@@ -431,21 +522,16 @@ private theorem retarded_radial_uniform_shell_data (v m E hbar P : ℝ) [NeZero 
   have hM := ((hm.div_const μ).congr' ((hpos.and hne).mono fun q hq =>
     hmass q hq.1 hq.2)).isBoundedUnder_le
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l := tendsto_fst.mono_left curry_le_prod
-  have hc : ∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √q.1 := by
+  have hc : ∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √|q.1| := by
     simpa only [one_mul] using eventually_pole_drift_le_sqrt v m E hbar P hv hmetal hcut
   exact ⟨ha, hz, hs, hw, hc, hM⟩
 
 
-private def retardedLogMoment (v P a : ℝ) : ℂ :=
-  -(((2 : ℂ) * (v : ℂ) ^ 2)⁻¹) * Complex.mk (Real.log (v ^ 2 * P ^ 2 - a) - Real.log a) Real.pi
-
-private def subtractedRadialMoment {Q : Type*} (v P a : ℝ) (z : Q → ℂ)
-    (f₀ : ℝ → ℂ) (H : ℝ → ℝ → ℂ) (q : Q) (r : ℝ) : ℂ :=
-  ∫ p in (0 : ℝ)..P, (p : ℂ) * (f₀ r + (((v ^ 2 * p ^ 2 : ℝ) : ℂ) - a) * H r p) *
-    (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹
-
-private def subtractedRadialBoundary (v P a : ℝ) (f₀ : ℝ → ℂ) (H : ℝ → ℝ → ℂ) (r : ℝ) : ℂ :=
-  f₀ r * retardedLogMoment v P a - ∫ p in (0 : ℝ)..P, (p : ℂ) * H r p
+private def retardedLogMoment (v P a : ℝ) (hv : v ≠ 0) (_ha : 0 < a)
+    (hcut : a < v ^ 2 * P ^ 2) : ℂ :=
+  have _hv := mul_ne_zero (two_ne_zero : (2 : ℂ) ≠ 0) (pow_ne_zero 2 (Complex.ofReal_ne_zero.mpr hv))
+  have _hb := sub_pos.mpr hcut
+  (-(((2 : ℂ) * (v : ℂ) ^ 2)⁻¹)) * Complex.mk (Real.log (v ^ 2 * P ^ 2 - a) - Real.log a) Real.pi
 
 private theorem continuous_radial_family_slice (H : ℝ → ℝ → ℂ)
     (hH : Continuous (Function.uncurry H)) (r : ℝ) : Continuous (H r) := by
@@ -453,9 +539,18 @@ private theorem continuous_radial_family_slice (H : ℝ → ℝ → ℂ)
   change Continuous ((Function.uncurry H) ∘ (fun p : ℝ => (r, p)))
   exact hH.comp hpair
 
-private theorem continuous_subtractedRadialBoundary (v P a : ℝ) (f₀ : ℝ → ℂ) (H : ℝ → ℝ → ℂ)
+private def subtractedRadialBoundary (v P a : ℝ) (hv : v ≠ 0) (ha : 0 < a)
+    (hcut : a < v ^ 2 * P ^ 2) (f₀ : ℝ → ℂ) (H : ℝ → ℝ → ℂ)
+    (hH : Continuous (Function.uncurry H)) (r : ℝ) : ℂ :=
+  have hc : Continuous (fun p : ℝ => (p : ℂ) * H r p) :=
+    Complex.continuous_ofReal.mul (continuous_radial_family_slice H hH r)
+  have _hi := hc.intervalIntegrable (μ := volume) 0 P
+  f₀ r * retardedLogMoment v P a hv ha hcut - ∫ p in (0 : ℝ)..P, (p : ℂ) * H r p
+
+private theorem continuous_subtractedRadialBoundary (v P a : ℝ) (hv : v ≠ 0)
+    (ha : 0 < a) (hcut : a < v ^ 2 * P ^ 2) (f₀ : ℝ → ℂ) (H : ℝ → ℝ → ℂ)
     (hf₀ : Continuous f₀) (hH : Continuous (Function.uncurry H)) :
-    Continuous (subtractedRadialBoundary v P a f₀ H) := by
+    Continuous (subtractedRadialBoundary v P a hv ha hcut f₀ H hH) := by
   have ht : Continuous (Function.uncurry fun r : ℝ => fun p : ℝ => (p : ℂ) * H r p) :=
     (Complex.continuous_ofReal.comp continuous_snd).mul hH
   exact (hf₀.mul_const _).sub (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
@@ -475,53 +570,83 @@ private theorem compact_subtractedRadialMoment_data (P R : ℝ) (f₀ : ℝ → 
 
 private theorem subtractedRadialMoment_eq_of_derivative {Q : Type*} (v P a p₀ : ℝ) (z : Q → ℂ)
     (hv : v ≠ 0) (hP : 0 ≤ P) (hp₀ : 0 < p₀) (ha : v ^ 2 * p₀ ^ 2 = a)
-    (F dF : ℝ × ℝ → ℂ) (hdF : Continuous dF)
-    (hdF' : ∀ r p, HasDerivAt (fun t => F (r, t)) (dF (r, p)) p) (q : Q) (r : ℝ) :
-    subtractedRadialMoment v P a z (fun r => F (r, p₀)) (radialShellDifference v p₀ hv hp₀ dF) q r =
+    (F dF : ℝ × ℝ → ℂ) (hF : Continuous F) (hdF : Continuous dF)
+    (hdF' : ∀ r p, HasDerivAt (fun t => F (r, t)) (dF (r, p)) p) (q : Q) (r : ℝ)
+    (hne : ∀ p : ℝ, z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0) :
+    (∫ p in (0 : ℝ)..P, (p : ℂ) * (F (r, p₀) + (((v ^ 2 * p ^ 2 : ℝ) : ℂ) - a) *
+      radialShellDifference v p₀ hv hp₀ dF hdF r p) * (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) =
       ∫ p in (0 : ℝ)..P, (p : ℂ) * (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ * F (r, p) := by
+  have hc : Continuous (fun p : ℝ => z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) := by fun_prop
+  have hi := hc.inv₀ hne
+  have hH := continuous_radial_family_slice (radialShellDifference v p₀ hv hp₀ dF hdF)
+    (continuous_radialShellDifference v p₀ hv hp₀ dF hdF) r
+  have hA : Continuous (fun p : ℝ => (p : ℂ) * (F (r, p₀) + (((v ^ 2 * p ^ 2 : ℝ) : ℂ) - a) *
+      radialShellDifference v p₀ hv hp₀ dF hdF r p) * (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) :=
+    (Complex.continuous_ofReal.mul (continuous_const.add (Continuous.mul (by fun_prop) hH))).mul hi
+  have hB : Continuous (fun p : ℝ => (p : ℂ) * (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ * F (r, p)) :=
+    (Complex.continuous_ofReal.mul hi).mul (hF.comp (by fun_prop))
+  have _hA := hA.intervalIntegrable (μ := volume) 0 P
+  have _hB := hB.intervalIntegrable (μ := volume) 0 P
   apply intervalIntegral.integral_congr
   intro p hp
   have hp' : 0 ≤ p := (Set.uIcc_of_le hP ▸ hp).1
   have e := radialShellDifference_eq v a p₀ hv hp₀ ha F dF hdF hdF' r p hp'
   change (p : ℂ) * (F (r, p₀) + (((v ^ 2 * p ^ 2 : ℝ) : ℂ) - a) *
-    radialShellDifference v p₀ hv hp₀ dF r p) * (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ =
+    radialShellDifference v p₀ hv hp₀ dF hdF r p) * (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ =
       (p : ℂ) * (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ * F (r, p)
   rw [← e, mul_right_comm]
 
+
+private theorem eventually_shifted_radial_integrable {Q : Type*} {l : Filter Q}
+    (v P : ℝ) (z : Q → ℂ) (hne : ∀ᶠ q in l, ∀ p : ℝ, z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0)
+    (F : ℝ × ℝ → ℂ) (hF : Continuous F) :
+    ∀ᶠ q in l, ∀ r : ℝ, IntervalIntegrable (fun p : ℝ => (p : ℂ) *
+      (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ * F (r, p)) volume 0 P := by
+  filter_upwards [hne] with q hq r
+  have hc : Continuous (fun p : ℝ => z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) := by fun_prop
+  have hfr : Continuous (fun p : ℝ => F (r, p)) := hF.comp (by fun_prop)
+  exact ((Complex.continuous_ofReal.mul (hc.inv₀ hq)).mul hfr).intervalIntegrable _ _
 
 private theorem exists_uniform_radial_moment_of_derivative
     {Q : Type*} (l : Filter Q) (v P a R : ℝ) (z : Q → ℂ) (w : Q → ℝ)
     (hv : v ≠ 0) (hP : 0 ≤ P) (ha : 0 < a) (hcut : a < v ^ 2 * P ^ 2)
     (hz : Tendsto z l (nhds (a : ℂ))) (hs : ∀ᶠ q in l, 0 < (z q).im)
     (hw : Tendsto w l (nhdsWithin 0 (Set.Ioi 0))) (C : ℝ)
-    (hc : ∀ᶠ q in l, ‖z q - a‖ ≤ C * √(w q))
+    (hc : ∀ᶠ q in l, ‖z q - a‖ ≤ C * √|w q|)
+    (hne : ∀ᶠ q in l, ∀ p : ℝ, z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0)
+    (_hmi : ∀ᶠ q in l, IntervalIntegrable
+      (fun p : ℝ => p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) volume 0 P)
     (hM : l.IsBoundedUnder (· ≤ ·) (fun q => w q *
       ∫ p in (0 : ℝ)..P, p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))))
     (F dF : ℝ × ℝ → ℂ) (hF : Continuous F) (hdF : Continuous dF)
     (hdF' : ∀ r p, HasDerivAt (fun t => F (r, t)) (dF (r, p)) p) :
+    have _hi := eventually_shifted_radial_integrable v P z hne F hF
     ∃ L : ℝ → ℂ, Continuous L ∧
       TendstoUniformlyOn (fun q r => ∫ p in (0 : ℝ)..P, (p : ℂ) *
         (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ * F (r, p))
         L l (Set.Icc (-R) R) := by
+  intro hi
   let p₀ := √(a / v ^ 2)
   have hp₀ : 0 < p₀ := Real.sqrt_pos.mpr (div_pos ha (sq_pos_of_ne_zero hv))
   have ha₀ : v ^ 2 * p₀ ^ 2 = a := by
     dsimp only [p₀]
     rw [Real.sq_sqrt (by positivity), mul_div_cancel₀ _ (pow_ne_zero _ hv)]
-  let H := radialShellDifference v p₀ hv hp₀ dF
+  let H := radialShellDifference v p₀ hv hp₀ dF hdF
   let f₀ (r : ℝ) := F (r, p₀)
   have hH : Continuous (Function.uncurry H) := continuous_radialShellDifference v p₀ hv hp₀ dF hdF
   have hpair : Continuous (fun r : ℝ => (r, p₀)) := continuous_id.prodMk continuous_const
   have hf₀ : Continuous f₀ := hF.comp hpair
   obtain ⟨L, K, hL, hK⟩ := compact_subtractedRadialMoment_data P R f₀ H hf₀ hH
   have hHr := continuous_radial_family_slice H hH
-  have h : TendstoUniformlyOn (subtractedRadialMoment v P a z f₀ H)
-      (subtractedRadialBoundary v P a f₀ H) l (Set.Icc (-R) R) :=
-    RadialResolvent.tendstoUniformlyOn_integral_radial_subtracted (Set.Icc (-R) R)
-      v P a z w hv hP ha hcut hz true hs hw C hc hM f₀ H (fun r _ => hHr r) L K hL hK
-  exact ⟨subtractedRadialBoundary v P a f₀ H, continuous_subtractedRadialBoundary v P a f₀ H hf₀ hH,
-    h.congr (.of_forall fun q r _ => subtractedRadialMoment_eq_of_derivative
-      v P a p₀ z hv hP hp₀ ha₀ F dF hdF hdF' q r)⟩
+  have hc' : ∀ᶠ q in l, ‖z q - a‖ ≤ C * √(w q) := by
+    filter_upwards [hc, (tendsto_nhdsWithin_iff.mp hw).2] with q hq (hpos : 0 < w q)
+    simpa only [abs_of_pos hpos] using hq
+  have h := RadialResolvent.tendstoUniformlyOn_integral_radial_subtracted (Set.Icc (-R) R)
+    v P a z w hv hP ha hcut hz true hs hw C hc' hM f₀ H (fun r _ => hHr r) L K hL hK
+  refine ⟨subtractedRadialBoundary v P a hv ha hcut f₀ H hH,
+    continuous_subtractedRadialBoundary v P a hv ha hcut f₀ H hf₀ hH, h.congr ?_⟩
+  filter_upwards [hne] with q hq r _
+  exact subtractedRadialMoment_eq_of_derivative v P a p₀ z hv hP hp₀ ha₀ F dF hF hdF hdF' q r hq
 
 /-- The actual fixed-cutoff retarded Fourier moment has a uniform bounded-window
 limit when its numerator and momentum derivative are jointly continuous. -/
@@ -531,13 +656,15 @@ private theorem exists_uniform_retarded_radial_moment
     (F dF : ℝ × ℝ → ℂ) (hF : Continuous F) (hdF : Continuous dF)
     (hdF' : ∀ r p, HasDerivAt (fun t => F (r, t)) (dF (r, p)) p) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    have _hreg := eventually_radial_moment_regular v m E hbar P hP
+    have _hfc (r : ℝ) : Continuous (fun p : ℝ => F (r, p)) := hF.comp (by fun_prop)
     ∃ L : ℝ → ℂ, Continuous L ∧
       TendstoUniformlyOn (fun (q : ℝ × ℝ) r =>
         ∫ p in (0 : ℝ)..P, (p : ℂ) *
           (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)⁻¹ * F (r, p))
         L (l.curry l) (Set.Icc (-R) R) := by
   letI : NeZero v := ⟨hv⟩
-  intro l
+  intro l hreg hfc
   let a := E ^ 2 - m ^ 2
   let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
   let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
@@ -548,8 +675,9 @@ private theorem exists_uniform_retarded_radial_moment
   obtain ⟨ha, hz, hs, hw, hc, hM⟩ :=
     retarded_radial_uniform_shell_data v m E hbar P hv hh hP hmetal hcut
   obtain ⟨L, hL, hlim⟩ := exists_uniform_radial_moment_of_derivative (l.curry l) v P a R z
-    (fun q => q.1) hv hP ha hcut hz hs hw 1 hc hM F dF hF hdF hdF'
-  refine ⟨L, hL, hlim.congr (.of_forall fun q r _ => ?_)⟩
+    (fun q => q.1) hv hP ha hcut hz hs hw 1 hc _hne (eventually_radial_mass_regular v P z _hne) hM F dF hF hdF hdF'
+  refine ⟨L, hL, hlim.congr ?_⟩
+  filter_upwards [_hne] with q hq r _
   apply intervalIntegral.integral_congr
   intro p _
   change (p : ℂ) * (D q p)⁻¹ * F (r, p) =
@@ -607,12 +735,13 @@ private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : �
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let G (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hh⟩)
       .retarded v m E q.2 q.1 hbar P
+    have _hd := eventually_differentiable_radial_generator (_hbar_ne := ⟨hh⟩) v m E hbar P hP
     ∃ L₀ L₁ : ℝ → ℂ, Continuous L₀ ∧ Continuous L₁ ∧
       TendstoUniformlyOn G L₀ (l.curry l) (Set.Icc (-R) R) ∧
       TendstoUniformlyOn (fun q r => deriv (G q) r) L₁ (l.curry l) (Set.Icc (-R) R) := by
   letI : NeZero v := ⟨hv⟩
   letI : NeZero hbar := ⟨hh⟩
-  intro l G
+  intro l G hreg
   obtain ⟨d₀, d₁, hF₀, hF₁, hd₀, hd₁, h₀, h₁⟩ := continuous_radial_test_data hbar hh
   obtain ⟨L₀, hL₀, hU₀⟩ := exists_uniform_retarded_radial_moment
     v m E hbar P R hv hh hP hmetal hcut _ _ hF₀ hd₀ h₀
@@ -641,10 +770,11 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
     (∃ C : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ s r, r ∈ Set.Icc (-R) R →
       ‖finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix (_hbar_ne := ⟨hh⟩) s v m E q.2 q.1 hbar P r‖ ≤ C) ∧
     ∀ s, ContinuousOn (finiteCutoffBornDysonRadialGreenCleanBoundary
-      (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) s v m E hbar P) (Set.Icc (-R) R) := by
+      (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) s v m E hbar P ⟨radialShell_metallic hmetal, hcut⟩) (Set.Icc (-R) R) := by
   letI : NeZero v := ⟨hv⟩
   letI : NeZero hbar := ⟨hh⟩
   intro l
+  have hdreg := eventually_differentiable_radial_generator v m E hbar P hP
   obtain ⟨L₀, L₁, hL₀, hL₁, hU₀, hU₁⟩ := exists_uniform_retarded_generator_and_deriv
     v m E hbar P R hv hh hP hmetal hcut
   let S := Set.Icc (-R) R
@@ -693,7 +823,7 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
       (‖k‖ * b₁) * ‖InternalSpace.pauliX‖ + ((‖(m : ℂ)‖ + 1) * b₀) * ‖InternalSpace.pauliZ‖
     refine ⟨C, ?_⟩
     filter_upwards [hall, Metric.tendstoUniformlyOn_iff.mp hU₀ 1 zero_lt_one,
-      Metric.tendstoUniformlyOn_iff.mp hU₁ 1 zero_lt_one, eventually_ordered_regulators_pos] with q hq h0 h1 hpos
+      Metric.tendstoUniformlyOn_iff.mp hU₁ 1 zero_lt_one, eventually_ordered_regulators_pos, hdreg] with q hq h0 h1 hpos hreg
     intro s r hr
     have hnorm : ∀ s, ‖G s q r‖ ≤ b₀ ∧ ‖deriv (G s q) r‖ ≤ b₁ := by
       have hG₀ := (norm_le_of_mem_closedBall (show G .retarded q r ∈ Metric.closedBall (L₀ r) 1 from

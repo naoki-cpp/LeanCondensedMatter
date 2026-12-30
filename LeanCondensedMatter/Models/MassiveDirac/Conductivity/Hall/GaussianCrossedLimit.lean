@@ -105,7 +105,7 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
     let p := √((E ^ 2 - m ^ 2) / v ^ 2)
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
-      (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) s v m E ℏ P
+      (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) s v m E ℏ P ⟨radialShell_metallic hmetal, hcut⟩
     let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ) ((abs_nonneg m).trans_lt hmetal)
     Tendsto (fun q : ℝ × ℝ =>
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
@@ -249,10 +249,11 @@ private theorem normalize_x (e v m E ℏ p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (h
     pow_mul, Complex.I_sq]]
 
 private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ) [NeZero ℏ]
-    (hv : v ≠ 0) (hh : 0 < ℏ) (hE : 0 < E) (hP : 0 ≤ P) (hp : 0 < p) (hr : 0 ≤ r)
+    (hv : v ≠ 0) (hh : 0 < ℏ) (hE : 0 < E) (hP : p < P) (hp : 0 < p) (hr : 0 ≤ r)
     (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2) :
     let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
-      (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P r
+      (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P
+        (by rw [← ha]; exact radialShell_interior hv hp hP) r
     let s := p * r / ℏ
     let J := onShellRadialCurrent m E (v * p) s hE
     ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * radialTrace .x r (G .retarded) (G .advanced) (J 0) (J 1) =
@@ -278,11 +279,13 @@ private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ) [NeZero ℏ]
     simp only [J, onShellRadialCurrent, one_ne_zero, ite_false, Nat.cast_zero, Nat.cast_ofNat]
     rfl
   have hm := finiteCutoffRetardedRadialShellMoment_minor v ℏ P p r hv hh.ne' hP hp (by positivity)
-  rw [ha] at hm
-  let M := finiteCutoffRetardedRadialShellMoment v ℏ P (E ^ 2 - m ^ 2)
-  let g := M (fun x => polarFourierAngularKernel 0 (√x / |v| * r / ℏ))
-  let z := M (fun x => Complex.I * ((√x / |v| / ℏ : ℝ) : ℂ) *
-    polarFourierAngularKernel 1 (√x / |v| * r / ℏ))
+    (E ^ 2 - m ^ 2) ha
+  have hshell : E ^ 2 - m ^ 2 ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2) := by
+    rw [← ha]
+    exact radialShell_interior hv hp hP
+  let M := finiteCutoffRetardedRadialShellMoment v ℏ P (E ^ 2 - m ^ 2) hv hshell
+  let g := M _ (radialShellZeroth_regular v ℏ r hv hshell.1)
+  let z := M _ (radialShellFirst_regular v ℏ r hv hshell.1)
   let c := ((2 * Real.pi : ℝ) : ℂ) * momentumMeasurePrefactor ℏ / (v : ℂ) ^ 2
   let d := ((ℏ * v : ℝ) : ℂ)
   have hd : (r : ℂ) * (g * (-Complex.I * d * conj z) - conj g * (-Complex.I * d * z)) =
@@ -358,6 +361,7 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : 
   change Tendsto _ _ (𝓝 (C * ∫ s in (0 : ℝ)..k * R, f s))
   rw [← hs, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
   let G s := finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P
+      ⟨radialShell_metallic hmetal, hinside⟩
   let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ) ((abs_nonneg m).trans_lt hmetal)
   have heq : ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * (∫ r in (0 : ℝ)..R,
         radialTrace .x r (G .retarded r) (G .advanced r) (J r 0) (J r 1)) =
@@ -369,7 +373,7 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : 
     have hkr : k * r = p * r / ℏ := div_mul_eq_mul_div p ℏ r
     dsimp only
     rw [hkr]
-    exact clean_radialTrace_x e v m E ℏ P p r hv hh hE hP'.le hp hr.1 hpsq
+    exact clean_radialTrace_x e v m E ℏ P p r hv hh hE hP hp hr.1 hpsq
   rw [← heq]
   exact h
 
@@ -482,7 +486,8 @@ private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
     (hv : v ≠ 0) (hh : 0 < ℏ) (hE : 0 < E) (hP : p < P) (hp : 0 < p)
     (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2) :
     let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
-      (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P r
+      (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P
+        (by rw [← ha]; exact radialShell_interior hv hp hP) r
     let s := p * r / ℏ
     let J := onShellRadialCurrent m E (v * p) s hE
     ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * radialTrace .psi r (G .retarded) (G .advanced) (J 0) (J 1) =
@@ -514,12 +519,13 @@ private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
   let g := radialPV L (fun x => Complex.besselJ 0 (↑(x*s) : ℂ))
   let h := radialPV L (fun x => (x : ℂ) * Complex.besselJ 1 (↑(x*s) : ℂ))
   let c := ((2 * Real.pi : ℝ) : ℂ) * momentumMeasurePrefactor ℏ / (v : ℂ) ^ 2
-  let M := finiteCutoffRetardedRadialShellMoment v ℏ P (E ^ 2 - m ^ 2)
-  let M₀ := M (fun x => polarFourierAngularKernel 0 (√x / |v| * r / ℏ))
-  let M₁ := M (fun x => Complex.I * ((√x / |v| / ℏ : ℝ) : ℂ) *
-    polarFourierAngularKernel 1 (√x / |v| * r / ℏ))
-  have hM := finiteCutoffRetardedRadialShellMoment_pv v ℏ P p r hv hp hP
-  rw [ha] at hM
+  have hshell : E ^ 2 - m ^ 2 ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2) := by
+    rw [← ha]
+    exact radialShell_interior hv hp hP
+  let M := finiteCutoffRetardedRadialShellMoment v ℏ P (E ^ 2 - m ^ 2) hv hshell
+  let M₀ := M _ (radialShellZeroth_regular v ℏ r hv hshell.1)
+  let M₁ := M _ (radialShellFirst_regular v ℏ r hv hshell.1)
+  have hM := finiteCutoffRetardedRadialShellMoment_pv v ℏ P p r hv hp hP (E ^ 2 - m ^ 2) ha
   have h₀ : M₀ = c * (g - Complex.I * Real.pi / 2 * u) := hM.1
   have h₁ : -Complex.I * ((ℏ * v : ℝ) : ℂ) * M₁ =
       Complex.I * b * c * (h - Complex.I * Real.pi / 2 * w) := by
@@ -600,6 +606,7 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv 
     unfold F
     rw [← hs, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
     let G s := finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P
+      ⟨radialShell_metallic hmetal, hinside⟩
     let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ) ((abs_nonneg m).trans_lt hmetal)
     have heq : ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * (∫ r in (0 : ℝ)..R,
           radialTrace .psi r (G .retarded r) (G .advanced r) (J r 0) (J r 1)) =
