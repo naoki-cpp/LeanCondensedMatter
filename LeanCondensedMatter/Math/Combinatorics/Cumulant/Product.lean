@@ -115,7 +115,7 @@ theorem cumulantFromMoment_pair (m : Finset α → R) {a b : α} (hab : a ≠ b)
   have huniv : (Finset.univ : Finset (Finpartition ({a, b} : Finset α))) = {⊥, ⊤} := by
     ext π
     simp only [Finset.mem_univ, true_iff, Finset.mem_insert, Finset.mem_singleton]
-    exact (eq_or_ne π ⊥).imp_right fun h => hcoat.2 (bot_lt_iff_ne_bot.mpr h)
+    exact (eq_or_ne π ⊥).imp_right fun h => hcoat.2 π (bot_lt_iff_ne_bot.mpr h)
   have h := momentFromCumulant_cumulantFromMoment m (S := {a, b}) (by simp)
   rw [momentFromCumulant_eq_sum, huniv,
     Finset.sum_insert (show (⊥ : Finpartition ({a, b} : Finset α)) ∉ {⊤} by simp [hcoat.1]),
