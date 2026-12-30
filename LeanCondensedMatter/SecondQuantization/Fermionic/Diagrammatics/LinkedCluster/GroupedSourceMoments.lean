@@ -1,4 +1,5 @@
-import LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph
+import LeanCondensedMatter.Math.Combinatorics.Cumulant.Product
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.GroupedGraph
 import LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.PartitionRefinement
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants
 

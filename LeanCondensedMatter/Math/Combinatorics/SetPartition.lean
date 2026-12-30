@@ -7,6 +7,7 @@ import LeanCondensedMatter.Math.Combinatorics.SetPartition.MobiusFormula
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.GroupedGraph
 
 set_option linter.style.header false
 

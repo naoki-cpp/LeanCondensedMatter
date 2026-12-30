@@ -342,7 +342,7 @@ words contribute the identity. This holds at arbitrary chemical potential and
 nonnegative inverse temperature, including source/interaction ties.
 
 **Proved for the full grouped graph at each finite interaction order.**
-[`map_inl_preconnected_iff_connectedOver`](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/GroupedGraph.lean)
+[`map_inl_preconnected_iff_connectedOver`](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/GroupedGraph.lean)
 identifies the partition join condition with preconnectedness after identifying
 source slots in the same group. Every group must be represented, every original
 component must meet a source, and interaction vertices are not identified.
