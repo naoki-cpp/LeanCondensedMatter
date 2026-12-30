@@ -1155,7 +1155,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks",

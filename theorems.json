@@ -9912,16 +9912,16 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.assembleDiagram_injective",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.assembleDiagram_injective",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct"
     ],
     "compiledConsumerCount": 3,
@@ -9974,8 +9974,8 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.ComponentAssembly.componentPartition_assembleDiagram",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.assembleDiagram_injective",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.assembleDiagram_injective"
     ],
     "dependencies": [
       "Combinatorics.VertexDiagram.EvenBlocks.pairing_equivData_symm"
@@ -9984,8 +9984,8 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.ComponentAssembly.componentPartition_assembleDiagram",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.assembleDiagram_injective",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.assembleDiagram_injective"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -10036,15 +10036,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.assembleDiagram_injective",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.assembleDiagram_injective"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.assembleDiagram_injective",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.assembleDiagram_injective"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -10097,7 +10097,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram"
     ],
     "dependencies": [
       "Combinatorics.FiniteIndex.singletonBlockFamilyEquiv_blockIndex",
@@ -10107,7 +10107,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -10204,7 +10204,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N)) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition =\n      Finpartition.fibers (π.extendPart fun v => σ.owner ↑v) →\n    ∀ (C : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts) (B : ↥π.parts),\n      (↑C).toLeft = ↑B →\n        ∀ (P : Combinatorics.Pairing (r * (S ∩ σ.blockSlotSet B).card + (↑B).halfCard ⋯))\n          (hcards :\n            r * (Combinatorics.rightSubtypeSector ↑C).card + d.externalPairCount C =\n              r * (S ∩ σ.blockSlotSet B).card + (↑B).halfCard ⋯),\n          (∀ (i : Fin (2 * (r * (S ∩ σ.blockSlotSet B).card + (↑B).halfCard ⋯))),\n              ↑d.pairing ((Combinatorics.ComponentAssembly.legEquiv π heven σ S).symm ⟨B, i⟩) =\n                (Combinatorics.ComponentAssembly.legEquiv π heven σ S).symm ⟨B, ↑P i⟩) →\n            Combinatorics.PairingOn.transport (d.restrictComponent C).pairing (finCongr ⋯).symm = P",
+    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {M : Type u_3}\n  (eval :\n    (A : Finset (Fin (2 * E))) →\n      (h : Even A.card) →\n        (m : ℕ) → Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel (A.halfCard h) m Finset.univ → M)\n  (S : Finset (Fin N))\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel ((↑B).halfCard ⋯) N (S ∩ σ.blockSlotSet B)),\n  (Combinatorics.VertexDiagram.Data.vertexGraph\n          (Combinatorics.ComponentAssembly.assembleDiagram π heven σ S F)).componentPartition =\n      Finpartition.fibers (π.extendPart fun v => σ.owner ↑v) →\n    ∀\n      (C :\n        ↥(Combinatorics.VertexDiagram.Data.vertexGraph\n                (Combinatorics.ComponentAssembly.assembleDiagram π heven σ S F)).componentPartition.parts)\n      (B : ↥π.parts),\n      (↑C).toLeft = ↑B →\n        ∀ {m : ℕ} (hm : (S ∩ σ.blockSlotSet B).card = m),\n          let d := Combinatorics.ComponentAssembly.assembleDiagram π heven σ S F;\n          eval (↑C).toLeft ⋯ (Combinatorics.rightSubtypeSector ↑C).card\n              ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv\n                  (Combinatorics.standardSlotEquiv (Combinatorics.rightSubtypeSector ↑C) ⋯))\n                (d.restrictComponent C)) =\n            eval ↑B ⋯ m\n              ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv\n                  (Combinatorics.standardSlotEquiv (S ∩ σ.blockSlotSet B) hm))\n                (F B))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10223,7 +10223,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
+    "name": "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents",
     "hypotheses": [
       {
@@ -10239,7 +10239,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hpart",
-        "index": 11,
+        "index": 13,
         "implicit": false
       },
       {
@@ -10247,41 +10247,43 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hB",
-        "index": 14,
+        "index": 16,
         "implicit": false
       },
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hcards",
-        "index": 16,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hpartner",
-        "index": 17,
+        "name": "hm",
+        "index": 18,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "The component pairing agrees with the local pairing in canonical block coordinates.",
+    "docString": "Restricting an assembled diagram to the component over an external block recovers\nthe labelled local diagram in standard slot order. Any evaluation depending on the\nexternal sector and the standardized diagram is preserved, including for empty slots.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [
+      "Combinatorics.ComponentAssembly.assembleDiagram_externalLabel",
+      "Combinatorics.ComponentAssembly.assembleDiagram_pairing",
+      "Combinatorics.ComponentAssembly.assembleDiagram_vertexLabel",
       "Combinatorics.ComponentAssembly.blockLegEmbedding_strictMono",
+      "Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet",
       "Combinatorics.FamilySlotShuffleTo.slotEquiv_eq_of_strictMono_of_owner",
       "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
+      "Combinatorics.PairingOn.sigmaCongrRight_transport_partner",
       "Combinatorics.PairingOn.transport_partner",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_restrictComponent_partner",
+      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
+      "Combinatorics.rightSubtypeSector_eq_filter",
       "Finpartition.mem_iff_extendPart",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.vertexEquiv_fst"
+      "Finset.halfCard_congr",
+      "Finset.restrictEvenOrder_eq_of_eq",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.vertexEquiv_fst",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.weight_congr"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -11156,16 +11158,18 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial_mul_signedProduct"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial_mul_signedProduct"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -11474,11 +11478,11 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "Finpartition.mem_shuffleOfIncreasingOrder_blockSlotSet",
       "Finpartition.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv",
       "SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts",
-      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.owner_slotEquiv"
@@ -11486,11 +11490,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "Finpartition.mem_shuffleOfIncreasingOrder_blockSlotSet",
       "Finpartition.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv",
       "SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts",
-      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -12259,7 +12263,7 @@
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
       "Combinatorics.FamilySlotShuffleTo.slotEquiv_eq_of_strictMono_of_owner",
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
       "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
@@ -12307,7 +12311,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram"
     ],
     "dependencies": [
       "StrictMono.eq_of_fin_range_subset"
@@ -12315,7 +12319,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -13458,16 +13462,18 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.ComponentAssembly.blockLegEmbedding_strictMono",
-      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex"
+      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.ComponentAssembly.blockLegEmbedding_strictMono",
-      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex"
+      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13508,16 +13514,18 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.ComponentAssembly.blockLegEmbedding_strictMono",
-      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex"
+      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_singleton"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.ComponentAssembly.blockLegEmbedding_strictMono",
-      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex"
+      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_singleton"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13558,7 +13566,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.ComponentAssembly.componentPartition_assembleDiagram",
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram"
     ],
     "dependencies": [
       "Combinatorics.FiniteIndex.singletonBlockFamilyEquiv_blockIndex",
@@ -13571,7 +13579,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.ComponentAssembly.componentPartition_assembleDiagram",
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -14085,7 +14093,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {m n : ℕ} (h : m = n) (P : Combinatorics.Pairing m),\n  (Equiv.cast ⋯) P = Combinatorics.PairingOn.transport P (finCongr ⋯).symm",
     "standardAxioms": [
       "Classical.choice",
@@ -14093,19 +14101,12 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "Combinatorics.Pairing.cast_eq_transport",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
-    ],
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
+      "retainedReaudit"
     ],
     "retainedRationale": "Reconciles equality transport of a pair count with relabeling its flattened finite positions in external diagram assembly.",
     "retainedNeedsReview": true,
@@ -14127,16 +14128,12 @@
     "docString": "Casting a pair count is transport along the induced equality of flattened positions.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18573,9 +18570,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "Combinatorics.VertexDiagram.reassemble_componentPartition",
-      "Combinatorics.VertexDiagram.restrictComponent_reassemble",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "Combinatorics.VertexDiagram.restrictComponent_reassemble"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.sigmaCongrRight_partner",
@@ -18584,9 +18581,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "Combinatorics.VertexDiagram.reassemble_componentPartition",
-      "Combinatorics.VertexDiagram.restrictComponent_reassemble",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "Combinatorics.VertexDiagram.restrictComponent_reassemble"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -19182,7 +19179,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "Combinatorics.PairingOn.evaluation_pow_crossingCount_transport_eq_of_orderIso",
       "Combinatorics.PairingOn.ofSplit_partner_inl",
       "Combinatorics.PairingOn.ofSplit_partner_inr",
@@ -19200,7 +19197,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "Combinatorics.PairingOn.evaluation_pow_crossingCount_transport_eq_of_orderIso",
       "Combinatorics.PairingOn.ofSplit_partner_inl",
       "Combinatorics.PairingOn.ofSplit_partner_inr",
@@ -19657,7 +19654,6 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.isSplit_of_vertex_reachable_closed",
-      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentLeg_mem_iff"
     ],
@@ -19666,11 +19662,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.isSplit_of_vertex_reachable_closed",
-      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentLeg_mem_iff"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -21605,19 +21600,20 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "Combinatorics.VertexDiagram.EvenBlocks.pairingInMixedOrder_partner_componentMixedPositionShuffle"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.restrictAlongEquiv_partner_symm_val",
       "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
       "Combinatorics.VertexDiagram.EvenBlocks.pairing_equivData_symm",
+      "Combinatorics.VertexDiagram.EvenBlocks.vertexGraph_eq_ordered",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "Combinatorics.VertexDiagram.EvenBlocks.pairingInMixedOrder_partner_componentMixedPositionShuffle"
     ],
     "compiledConsumerCount": 2,
@@ -21864,7 +21860,7 @@
     "dependents": [
       "Combinatorics.VertexDiagram.EvenBlocks.ext_iff",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.assembleDiagram_injective",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.weight_congr"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -21872,7 +21868,7 @@
     "compiledConsumers": [
       "Combinatorics.VertexDiagram.EvenBlocks.ext_iff",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.assembleDiagram_injective",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.weight_congr"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -21960,6 +21956,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_restrictComponent_partner",
       "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
@@ -21967,18 +21964,16 @@
       "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
       "SecondQuantization.Fermionic.fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock",
       "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_connected_two",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_singleton",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_singleton"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.vertexGraph_reachable_partner",
       "Combinatorics.VertexDiagram.Data.even_sum_card",
-      "SimpleGraph.componentPartition_part_eq_iff_reachable"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "Combinatorics.VertexDiagram.EvenBlocks.componentExternalShuffle",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_restrictComponent_partner",
@@ -21989,12 +21984,9 @@
       "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
       "SecondQuantization.Fermionic.fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock",
       "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_connected_two",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_singleton",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_singleton"
     ],
-    "compiledConsumerCount": 14,
+    "compiledConsumerCount": 12,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -22587,9 +22579,9 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.ComponentAssembly.componentPartition_assembleDiagram",
+      "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_restrictComponent_partner",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_isConnected",
       "SecondQuantization.Fermionic.coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
     ],
     "dependencies": [
@@ -22599,9 +22591,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.ComponentAssembly.componentPartition_assembleDiagram",
+      "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_restrictComponent_partner",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_isConnected",
       "SecondQuantization.Fermionic.coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
     ],
     "compiledConsumerCount": 5,
@@ -26567,9 +26559,10 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
       "Combinatorics.rightSubtypeSector_eq_filter",
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
       "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
@@ -26601,7 +26594,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram"
     ],
     "dependencies": [
       "Combinatorics.mem_rightSubtypeSector"
@@ -26609,7 +26602,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -26664,7 +26657,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_isConnected",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.componentInteractionEquiv"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentVertexEquiv"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -47792,10 +47785,20 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleConsumerChain": [
+      "Finpartition.mem_iff_extendPart",
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
+    ],
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -47825,8 +47828,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram"
     ],
     "dependencies": [
       "Finpartition.mem_fibers_part"
@@ -47834,10 +47836,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -51309,17 +51310,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "Finset.restrictEvenOrder_eq_of_eq",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.weight_congr"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "Finset.restrictEvenOrder_eq_of_eq",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.weight_congr"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -51341,9 +51344,10 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
       "Finset.restrictEvenOrder_eq_of_eq",
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
       "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
@@ -51391,7 +51395,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram"
     ],
     "dependencies": [
       "Finset.halfCard_congr"
@@ -51399,7 +51403,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -285204,7 +285208,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentLeg_mem_iff"
     ],
@@ -285214,11 +285217,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentLeg_mem_iff"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -295833,7 +295835,7 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block.0.Combinatorics.FiniteIndex.blockIndex_lt_of_subset",
       "Combinatorics.FiniteIndex.singletonBlockMap_strictMono",
       "Combinatorics.ComponentAssembly.blockLegEmbedding_strictMono",
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
       "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
@@ -296700,16 +296702,133 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.ComponentAssembly.componentPartition_assembleDiagram",
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.ComponentAssembly.componentPartition_assembleDiagram",
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq"
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {r E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {M : Type u_3}\n  (w :\n    (A : Finset (Fin (2 * E))) →\n      (h : Even A.card) →\n        (T : Finset (Fin N)) →\n          Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel (A.halfCard h) N T → M)\n  {A A' : Finset (Fin (2 * E))} {T T' : Finset (Fin N)} (h : Even A.card) (h' : Even A'.card)\n  (x : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel (A.halfCard h) N T)\n  (y : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel (A'.halfCard h') N T') (ha : A = A')\n  (ht : T = T'),\n  (∀ (i : Fin (2 * A'.halfCard h')), x.externalLabel ((finCongr ⋯).symm i) = y.externalLabel i) →\n    (∀ (v : ↥T'), x.vertexLabel ⟨↑v, ⋯⟩ = y.vertexLabel v) →\n      Combinatorics.PairingOn.transport x.pairing (finCongr ⋯).symm = y.pairing → w A h T x = w A' h' T' y",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.weight_congr",
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.ComponentAssembly.weight_congr",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 11,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h'",
+        "index": 12,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ha",
+        "index": 15,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ht",
+        "index": 16,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "he",
+        "index": 17,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hv",
+        "index": 18,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hp",
+        "index": 19,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram"
+    ],
+    "dependencies": [
+      "Combinatorics.VertexDiagram.EvenBlocks.ext",
+      "Finset.halfCard_congr"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -296754,7 +296873,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_blockIndex"
     ],
     "dependencies": [
-      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
+      "Combinatorics.FiniteIndex.singletonBlockFamilyEquiv_blockIndex",
       "Combinatorics.rightSubtypeSector_subset"
     ],
     "crossModuleDirectWrapper": false,
@@ -296807,6 +296926,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_singletonIndex"
     ],
     "dependencies": [
+      "Combinatorics.FiniteIndex.singletonBlockFamilyEquiv_singletonIndex",
       "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even"
     ],
     "crossModuleDirectWrapper": false,
@@ -296830,7 +296950,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts) (p : Fin (2 * (r * S.card + E))),\n  Combinatorics.FiniteIndex.singletonBlockVertex p ∈ ↑B ↔\n    Combinatorics.FiniteIndex.singletonBlockVertex (↑d.pairing p) ∈ ↑B",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts) {L : Type u_3}\n  {P : Combinatorics.PairingOn L} {f : L → Fin (2 * E) ⊕ ↥S},\n  Combinatorics.VertexDiagram.Data.vertexGraph d = P.vertexGraph f → ∀ (p : L), f p ∈ ↑B ↔ f (↑P p) ∈ ↑B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -296848,25 +296968,34 @@
     "projectAxioms": [],
     "name": "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents",
-    "hypotheses": [],
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 11,
+        "implicit": false
+      }
+    ],
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_restrictComponent_partner",
+      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_isConnected"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.vertexGraph_reachable_partner",
-      "Combinatorics.VertexDiagram.EvenBlocks.vertexGraph_eq_ordered",
       "SimpleGraph.componentPartition_part_eq_iff_reachable"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_restrictComponent_partner",
-      "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent",
+      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_isConnected"
     ],
     "compiledConsumerCount": 3,
@@ -341154,24 +341283,14 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct"
     ],
     "dependencies": [
-      "Combinatorics.ComponentAssembly.assembleDiagram_externalLabel",
-      "Combinatorics.ComponentAssembly.assembleDiagram_pairing",
-      "Combinatorics.ComponentAssembly.assembleDiagram_vertexLabel",
       "Combinatorics.ComponentAssembly.componentPartition_assembleDiagram",
-      "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
-      "Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet",
-      "Combinatorics.PairingOn.sigmaCongrRight_transport_partner",
-      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
-      "Combinatorics.rightSubtypeSector_eq_filter",
+      "Combinatorics.ComponentAssembly.restrictComponent_assembleDiagram",
+      "Combinatorics.FamilySlotShuffleTo.card_blockSlotSet",
       "Combinatorics.surjective_componentMk_inl_of_extendPart",
       "Finpartition.fiberPartsEquivAlong_inl",
       "Finpartition.fibers_eq_extendPart_iff",
-      "Finpartition.mem_iff_extendPart",
-      "Finset.halfCard_congr",
-      "Finset.restrictEvenOrder_eq_of_eq",
       "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
-      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq"
+      "SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -341194,7 +341313,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (labels : Fin (2 * E) → SecondQuantization.Common.LadderLabel Mode) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (times : Fin (2 * E) → ℝ),\n      (∑ τ,\n          Finpartition.koszulSign ℂ π *\n            ∑ F,\n              ∏ B,\n                if (↑(F B)).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  ∑ order,\n                    SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                      ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv\n                          (Combinatorics.standardSlotEquiv (Finset.univ ∩ τ.blockSlotSet B) ⋯))\n                        ↑(F B))\n                      ε β g (Finset.restrictEvenOrder times ↑B ⋯) order\n                else 0) =\n        ↑n.factorial *\n          (Finpartition.koszulSign ℂ π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (labels : Fin (2 * E) → SecondQuantization.Common.LadderLabel Mode) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (times : Fin (2 * E) → ℝ),\n      (∑ _τ,\n          Finpartition.koszulSign ℂ π *\n            ∑ F,\n              ∏ B,\n                if\n                    Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑(F B) =\n                      Finset.restrictEvenOrder labels ↑B ⋯ then\n                  ∑ order, (↑(F B)).orderedDysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯) order\n                else 0) =\n        ↑n.factorial *\n          (Finpartition.koszulSign ℂ π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -341245,7 +341364,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct"
     ],
     "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.card_blockSlotSet",
       "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr"
     ],
     "crossModuleDirectWrapper": false,
@@ -341379,6 +341497,7 @@
     ],
     "dependencies": [
       "Combinatorics.ComponentAssembly.assembleDiagram_externalLabel",
+      "Combinatorics.FamilySlotShuffleTo.card_blockSlotSet",
       "Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial_mul_signedProduct",
@@ -341453,108 +341572,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r p q n : ℕ} {S T : Finset (Fin n)}\n  (d₁ :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.LadderLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) p n S)\n  (d₂ :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.LadderLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) q n T)\n  (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (hp : p = q) (hST : S = T),\n  (∀ (i : Fin (2 * q)), d₁.externalLabel ((finCongr ⋯).symm i) = d₂.externalLabel i) →\n    (∀ (v : ↥T), d₁.vertexLabel ⟨↑v, ⋯⟩ = d₂.vertexLabel v) →\n      Combinatorics.PairingOn.transport d₁.pairing (finCongr ⋯).symm = d₂.pairing →\n        (∀ (i : Fin (2 * q)), t₁ ((finCongr ⋯).symm i) = t₂ i) →\n          ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv (Combinatorics.standardSlotEquiv S ⋯)) d₁) ε β g\n                t₁ order =\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv (Combinatorics.standardSlotEquiv T ⋯)) d₂) ε β g\n                t₂ order",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hp",
-        "index": 16,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hST",
-        "index": 17,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "he",
-        "index": 18,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hv",
-        "index": 19,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hpair",
-        "index": 20,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "ht",
-        "index": 21,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
-    ],
-    "dependencies": [
-      "Combinatorics.Pairing.cast_eq_transport",
-      "Combinatorics.VertexDiagram.EvenBlocks.ext"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
