@@ -217,9 +217,12 @@ theorem integral_momentumDisk_eq_polar (R : ℝ) (hR : 0 ≤ R)
   have hprod : Integrable g (volume.restrict (Set.Ioc (0 : ℝ) R ×ˢ Set.Ioo (-Real.pi) Real.pi)) := by
     apply (hg.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
     exact Set.prod_mono Set.Ioc_subset_Icc_self Set.Ioo_subset_Icc_self
-  have hgcut : Integrable (cut.indicator g) (volume.restrict polarCoord.target) := by
-    rw [integrable_indicator_iff hcut, IntegrableOn, Measure.restrict_restrict hcut, Set.inter_comm, hh]
+  have hinter : Integrable g (volume.restrict (polarCoord.target ∩ cut)) := by
+    rw [hh]
     exact hprod
+  have hgcut : Integrable (cut.indicator g) (volume.restrict polarCoord.target) := by
+    rw [integrable_indicator_iff hcut, IntegrableOn, Measure.restrict_restrict hcut, Set.inter_comm]
+    exact hinter
   have _hp : Integrable (fun q : ℝ × ℝ =>
       q.1 • B.indicator (fun x => f (Complex.measurableEquivPi x)) (Complex.polarCoord.symm q))
       (volume.restrict polarCoord.target) :=
@@ -230,6 +233,8 @@ theorem integral_momentumDisk_eq_polar (R : ℝ) (hR : 0 ≤ R)
     apply Continuous.intervalIntegrable
     apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
     exact hg
+  have _hradialIoc := _hradial.1
+  have _hangleIoc (p : ℝ) := (_hangle p (-Real.pi) Real.pi).1
   have _hin (p : ℝ) : Integrable (fun θ => g (p, θ)) (volume.restrict (Set.Ioo (-Real.pi) Real.pi)) :=
     ((hg.comp (continuous_const.prodMk continuous_id)).integrableOn_Icc).mono_set Set.Ioo_subset_Icc_self
   have _ho : Integrable (fun p => ∫ θ in Set.Ioo (-Real.pi) Real.pi, g (p, θ))

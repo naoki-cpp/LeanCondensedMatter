@@ -715,7 +715,7 @@ theorem heatOperator_apply_of_eigenvector
   have ha : a < m := sub_one_lt m
   have hEa : 0 < E - a := sub_pos.mpr (ha.trans_le (hm.le_of_eigenvector x E hx hzero))
   let R := lowerResolvent A hA ha hm
-  have hRx := lowerResolvent_apply_of_eigenvector hA ha hm x E hx
+  have hRx := lowerResolvent_apply_of_eigenvector hA ha hm x E hx hEa.ne'
   have hR := (lowerResolvent_isPositive hA ha hm).isSelfAdjoint
   have he := cfc_apply_eigenvector hR
     (c := (E - a)⁻¹) hRx
@@ -762,19 +762,29 @@ theorem heatOperator_eq_cfc_of_boundedRealization
     (B : H →L[ℂ] H) (hAB : ∀ x : A.domain, A x = B (x : H)) :
     heatOperator A hA hm hβ = cfc (fun E : ℝ => Real.exp (-β * E)) B := by
   let a := m - 1
-  let f : ℝ → ℝ := fun E => (E - a)⁻¹
+  -- Extend the reciprocal constantly below the lower spectral bound.
+  have hne (E : ℝ) : max E m - a ≠ 0 :=
+    (sub_pos.mpr ((sub_one_lt m).trans_le (le_max_right E m))).ne'
+  let f : ℝ → ℝ := fun E => (max E m - a)⁻¹
   have hB := isSelfAdjoint_of_boundedRealization A hA B hAB
   have hpos (E : ℝ) (hE : E ∈ spectrum ℝ B) : 0 < E - a :=
     sub_pos.mpr ((sub_one_lt m).trans_le (boundedRealization_spectrum_ge hA hm B hAB hE))
   have hf : ContinuousOn f (spectrum ℝ B) :=
-    (continuous_id.sub continuous_const).continuousOn.inv₀ fun E hE => (hpos E hE).ne'
+    (((continuous_id.max continuous_const).sub continuous_const).inv₀ hne).continuousOn
+  have hfE (E : ℝ) (hE : E ∈ spectrum ℝ B) : f E = (E - a)⁻¹ := by
+    have _he := (hpos E hE).ne'
+    unfold f
+    rw [max_eq_left (boundedRealization_spectrum_ge hA hm B hAB hE)]
   have hsub : cfc (fun E : ℝ => E - a) B = B - algebraMap ℝ (H →L[ℂ] H) a := by
     rw [cfc_sub (fun E : ℝ => E) (fun _ => a) B continuousOn_id continuousOn_const,
       cfc_id' ℝ B hB, cfc_const a B hB]
   have hleft : cfc f B * (B - algebraMap ℝ (H →L[ℂ] H) a) = 1 := by
-    rw [← hsub]
-    exact (cfcUnits (fun E : ℝ => E - a) B (fun E hE => (hpos E hE).ne')
-      (continuous_id.sub continuous_const).continuousOn hB).inv_val
+    rw [← hsub, ← cfc_mul f (fun E : ℝ => E - a) B hf (continuous_id.sub continuous_const).continuousOn,
+      ← cfc_one ℝ B]
+    apply cfc_congr
+    intro E hE
+    have he := (hpos E hE).ne'
+    exact (congrArg (· * (E - a)) (hfE E hE)).trans (inv_mul_cancel₀ he)
   let R := lowerResolvent A hA (sub_one_lt m) hm
   have hR : R = cfc f B := by
     ext x
@@ -791,8 +801,9 @@ theorem heatOperator_eq_cfc_of_boundedRealization
   rw [hR, ← cfc_comp _ _ B hB (continuous_heatResolventFunction a hβ).continuousOn hf]
   apply cfc_congr
   intro E hE
-  change heatResolventFunction a hβ ((E - a)⁻¹) = _
-  rw [heatResolventFunction_of_pos _ hβ (inv_pos.mpr (hpos E hE)), inv_inv,
+  have _he := (hpos E hE).ne'
+  change heatResolventFunction a hβ (f E) = _
+  rw [hfE E hE, heatResolventFunction_of_pos _ hβ (inv_pos.mpr (hpos E hE)), inv_inv,
     show a + (E - a) = E by ring]
 
 /-- Positive times add under multiplication, without an exponential

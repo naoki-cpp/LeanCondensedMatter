@@ -74,8 +74,11 @@ theorem sigmaI_add_sigmaII_bornDyson (i j : Fin 2) (e v m a μ η W hbar P : ℝ
             unfold seaKernel
             apply intervalIntegral.integral_congr
             intro E hE
-            simp only [sided, occupied, dite_eq_left hE, lesserII, trace_seaGreen, hG, hJ, G,
-              ← (hd x y .retarded E hE).deriv, ← (hd x y .advanced E hE).deriv]) := by
+            have hD (s : SpectralSide) : HasDerivAt (D.green s (x, y)) (dG x y s E) E := by
+              rw [hG]
+              exact hd x y s E hE
+            rw [occupied, dite_eq_left hE, lesserII, (hD .retarded).deriv, (hD .advanced).deriv,
+              trace_seaGreen, hG, hG, hJ, hJ]) := by
   intro G dG hd sided _he
   refine congrArg₂ (· + ·) (surface_eq D i j e v m μ η W hbar P hη hW hP hI ?_) ?_
   · funext x y
@@ -88,8 +91,11 @@ theorem sigmaI_add_sigmaII_bornDyson (i j : Fin 2) (e v m a μ η W hbar P : ℝ
     unfold seaKernel
     apply intervalIntegral.integral_congr
     intro E hE
-    simp only [sided, occupied, dite_eq_left hE, lesserII, trace_seaGreen, hG, hJ, G,
-      ← (hd x y .retarded E hE).deriv, ← (hd x y .advanced E hE).deriv]
+    have hD (s : SpectralSide) : HasDerivAt (D.green s (x, y)) (dG x y s E) E := by
+      rw [hG]
+      exact hd x y s E hE
+    rw [occupied, dite_eq_left hE, lesserII, (hD .retarded).deriv, (hD .advanced).deriv,
+      trace_seaGreen, hG, hG, hJ, hJ]
 
 /-- In the zero-disorder specialization the existing finite-broadening
 Born–Dyson tensor supplies precisely the surface part of the sum. -/

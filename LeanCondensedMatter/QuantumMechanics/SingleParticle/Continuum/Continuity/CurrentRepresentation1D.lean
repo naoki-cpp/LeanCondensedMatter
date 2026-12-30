@@ -44,6 +44,18 @@ theorem probabilityCurrentValue1D_eq_velocityExpectation
   simp [div_eq_mul_inv, ← Complex.ofReal_inv, Complex.mul_re, Complex.mul_im]
   ring
 
+/-- For Schwartz data the divergence is integrable as the imaginary part of the
+pairing of the wavefunction with its second derivative. -/
+theorem integrable_probabilityCurrentDivergenceValue1D_of_schwartz
+    (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ : SchwartzMap ℝ ℂ) :
+    Integrable (fun x => probabilityCurrentDivergenceValue1D ℏ κ hℏ (ψ x)
+      (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x)) volume := by
+  let u := ψ.postcompCLM (Complex.conjCLE : ℂ →L[ℝ] ℂ)
+  let ψxx := SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ)
+  have h : Integrable (fun x => u x * ψxx x) volume :=
+    (SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℂ) u ψxx).integrable
+  exact (Complex.imCLM.integrable_comp h).const_mul (2 * κ / ℏ)
+
 /-- The integrated classical divergence vanishes by Schwartz integration by parts.
 The imaginary part of the diagonal first-derivative pairing vanishes. No bundled
 Schwartz current or auxiliary current-density representation is required. -/
@@ -59,11 +71,21 @@ theorem integral_probabilityCurrentDivergenceValue1D_of_schwartz_eq_zero
   have hint : Integrable (fun x => u x * deriv w x) volume :=
     (SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℂ) u
       (SchwartzMap.derivCLM ℝ ℂ w)).integrable
+  have _hi := integrable_probabilityCurrentDivergenceValue1D_of_schwartz ℏ κ hℏ ψ
+  have _him : Integrable (fun x => (u x * deriv w x).im) volume := Complex.imCLM.integrable_comp hint
+  have _hprod : Integrable (fun x => deriv u x * w x) volume :=
+    (SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℂ) (SchwartzMap.derivCLM ℝ ℂ u) w).integrable
+  have _hsq : Integrable (fun x => Complex.normSq (w x)) volume := by
+    simpa only [Complex.normSq_eq_norm_sq] using (w.memLp 2).integrable_norm_pow (by norm_num)
   change (∫ x, (2 * κ / ℏ) * (u x * deriv w x).im) = 0
   rw [integral_const_mul, ← RCLike.im_eq_complex_im, integral_im hint, RCLike.im_eq_complex_im,
     SchwartzMap.integral_mul_deriv_eq_neg_deriv_mul u w]
   have hreal (x : ℝ) : star (w x) * w x = (Complex.normSq (w x) : ℂ) := by
     rw [mul_comm, Complex.star_def, Complex.mul_conj]
+  have hpair : Integrable (fun x => star (w x) * w x) volume :=
+    _hprod.congr (Filter.Eventually.of_forall fun x => congrArg (· * w x) (hu x))
+  have _hre : Integrable (fun x => (Complex.normSq (w x) : ℂ)) volume :=
+    hpair.congr (Filter.Eventually.of_forall hreal)
   simp_rw [hu, hreal]
   rw [integral_complex_ofReal]
   simp
@@ -81,8 +103,11 @@ theorem integral_probabilityDensityTimeDerivative_of_schrodinger_schwartz_eq_zer
   have hpointwise (x : ℝ) := eq_neg_of_add_eq_zero_left <|
     probability_continuity_balance_of_schrodinger ℏ κ (potential x) (ψ x) (ψt x)
       (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x) hℏ (hschrodinger x)
-  simp_rw [hpointwise, integral_neg, integral_probabilityCurrentDivergenceValue1D_of_schwartz_eq_zero,
-    neg_zero]
+  have hi := integrable_probabilityCurrentDivergenceValue1D_of_schwartz ℏ κ hℏ ψ
+  have _hρ : Integrable (fun x => probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x))
+      volume := hi.neg.congr (Filter.Eventually.of_forall fun x => (hpointwise x).symm)
+  rw [MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall hpointwise), integral_neg,
+    integral_probabilityCurrentDivergenceValue1D_of_schwartz_eq_zero, neg_zero]
 
 end
 end Continuum

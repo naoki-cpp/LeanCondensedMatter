@@ -483,20 +483,25 @@ theorem orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded {ι : Type*
     have hcons : ∀ (t : ℝ), ∀ i ∈ s,
         MeasurableLocallyBounded (fun rest : Fin n → ℝ => f i (Fin.cons t rest)) :=
       fun t i hi => (hf i hi).finCons t
-    have heq : ∀ t : ℝ,
+    -- Index by the actual summands, each of which has the boundary regularity.
+    have hi (i : s) : IntervalIntegrable
+        (fun t => orderedSimplexIntegral n t (fun rest => f i (Fin.cons t rest))) volume 0 β :=
+      (hf i i.property).intervalIntegrable_orderedSimplexIntegral_boundary β
+    have heq (t : ℝ) :
         orderedSimplexIntegral n t (fun rest => ∑ i ∈ s, f i (Fin.cons t rest)) =
-          ∑ i ∈ s, orderedSimplexIntegral n t (fun rest => f i (Fin.cons t rest)) := fun t =>
-      ih t (fun i rest => f i (Fin.cons t rest)) (hcons t)
+          ∑ i : s, orderedSimplexIntegral n t (fun rest => f i (Fin.cons t rest)) := by
+      rw [ih t (fun i rest => f i (Fin.cons t rest)) (hcons t)]
+      exact (Finset.sum_attach s (fun i => orderedSimplexIntegral n t
+        (fun rest => f i (Fin.cons t rest)))).symm
     have hsum := (MeasurableLocallyBounded.finsetSum s f hf).intervalIntegrable_orderedSimplexIntegral_boundary β
     have _hint : IntervalIntegrable
-        (fun t => ∑ i ∈ s, orderedSimplexIntegral n t (fun rest => f i (Fin.cons t rest))) volume 0 β :=
+        (fun t => ∑ i : s, orderedSimplexIntegral n t (fun rest => f i (Fin.cons t rest))) volume 0 β :=
       hsum.congr (fun t _ => heq t)
     rw [orderedSimplexIntegral_succ]
     simp_rw [heq]
-    rw [intervalIntegral.integral_finsetSum]
-    · exact Finset.sum_congr rfl fun i _ => (orderedSimplexIntegral_succ n β (f i)).symm
-    · intro i hi
-      exact (hf i hi).intervalIntegrable_orderedSimplexIntegral_boundary β
+    rw [intervalIntegral.integral_finsetSum (fun i _ => hi i)]
+    exact (Finset.sum_congr rfl (fun i _ => (orderedSimplexIntegral_succ n β (f (i : s))).symm)).trans
+      (Finset.sum_attach s (fun i => orderedSimplexIntegral (n + 1) β (f i)))
 
 /-- A finite sum commutes with `orderedSimplexIntegral` when every summand is continuous. -/
 theorem orderedSimplexIntegral_finsetSum {ι : Type*} (s : Finset ι) (n : ℕ) (β : ℝ)

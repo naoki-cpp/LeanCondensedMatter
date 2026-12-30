@@ -193,7 +193,11 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisym
     finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKernel_integral
       .z side v m probeEnergy broadening disorderStrength hbar pMax (-radius)
       hbroadening hdisorder hpMax
-  have hux :=
+  have hux : finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
+      .y 0 v m probeEnergy broadening disorderStrength hbar pMax radius =
+      (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
+        v m probeEnergy broadening disorderStrength hbar pMax radius
+        hbroadening hdisorder hpMax).transverse :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
       .y 0 v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
@@ -204,10 +208,6 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisym
     finiteCutoffContinuumBornDysonRadialPauliData] at hscalar
   dsimp only [finiteCutoffContinuumBornDysonRadialGreenPauliKernel,
     finiteCutoffContinuumBornDysonRadialPauliData] at hz
-  dsimp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel] at hux
-  simp only [ite_true] at hux
-  dsimp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments,
-    gaussianCrossedZerothRadialMoment, gaussianCrossedZerothSubSecondRadialMoment] at ⊢
   rw [hscalar .retarded, hscalar .advanced, hz .retarded, hz .advanced, hux]
   ring
 

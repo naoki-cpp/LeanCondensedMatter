@@ -109,7 +109,7 @@ theorem gapProjection_apply_of_eigenvector (hA : IsSelfAdjoint A) (ha : a < m)
   · simp [hx₀]
   have hE := sub_pos.mpr (ha.trans_le (hm.le_of_eigenvector x E hx hx₀))
   have hRx : (-lowerResolvent A hA ha hm) (x : H) = ((-((E - a)⁻¹) : ℝ) : ℂ) • (x : H) := by
-    rw [_root_.neg_apply, lowerResolvent_apply_of_eigenvector hA ha hm x E hx,
+    rw [_root_.neg_apply, lowerResolvent_apply_of_eigenvector hA ha hm x E hx hE.ne',
       Complex.ofReal_neg, neg_smul]
   have he := cfc_apply_eigenvector_of_continuousOn (lowerResolvent_isPositive hA ha hm).isSelfAdjoint.neg
     hRx (ContinuousLinearMap.continuousOn_belowGap hg)
@@ -127,7 +127,7 @@ private theorem gapProjection_change_anchor (hA : IsSelfAdjoint A) {b n : ℝ}
   let R := lowerResolvent A hA ha hm
   let S := lowerResolvent A hA hb hn
   let g := anchorCoordinate hba
-  let f := fun (t s : ℝ) => if s < -((μ - t)⁻¹) then (1 : ℝ) else 0
+  let f := fun (t s : ℝ) => if s < -t then (1 : ℝ) else 0
   have hR := (lowerResolvent_isPositive hA ha hm).isSelfAdjoint
   have hR₀ := ContinuousLinearMap.nonneg_iff_isPositive.mpr (lowerResolvent_isPositive hA ha hm)
   have hd (r : ℝ) (hr : r ∈ spectrum ℝ R) : 0 < 1 + (a - b) * r :=
@@ -136,21 +136,21 @@ private theorem gapProjection_change_anchor (hA : IsSelfAdjoint A) {b n : ℝ}
   have hc : ContinuousOn g (spectrum ℝ R) := (continuous_anchorCoordinate hba).continuousOn
   have hS : cfc (fun r => -(g r)) R = -S := by
     rw [cfc_neg, ← lowerResolvent_eq_cfc_of_anchor_le hA ha hm hb hn hba]
-  have hSc : ContinuousOn (f b) ((fun r => -(g r)) '' spectrum ℝ R) := by
+  have hSc : ContinuousOn (f ((μ - b)⁻¹)) ((fun r => -(g r)) '' spectrum ℝ R) := by
     rw [← cfc_map_spectrum (fun r => -(g r)) R hR hc.neg, hS]
     exact ContinuousLinearMap.continuousOn_belowGap hg'
-  have hRc : ContinuousOn (f a) ((-·) '' spectrum ℝ R) := by
+  have hRc : ContinuousOn (f ((μ - a)⁻¹)) ((-·) '' spectrum ℝ R) := by
     rw [← cfc_map_spectrum _ R hR continuous_neg.continuousOn, cfc_neg_id (R := ℝ) R hR]
     exact ContinuousLinearMap.continuousOn_belowGap hg
-  change cfc (f b) (-S) = cfc (f a) (-R)
-  rw [← hS, ← cfc_comp (f b) (fun r => -(g r)) R hR hSc hc.neg, ← cfc_comp_neg _ R hRc hR]
+  change cfc (f ((μ - b)⁻¹)) (-S) = cfc (f ((μ - a)⁻¹)) (-R)
+  rw [← hS, ← cfc_comp (f ((μ - b)⁻¹)) (fun r => -(g r)) R hR hSc hc.neg, ← cfc_comp_neg _ R hRc hR]
   apply cfc_congr
   intro r hr
   have hiff : (μ - b)⁻¹ < g r ↔ (μ - a)⁻¹ < r := by
     have _hd := hd r hr
     rw [show g r = _ from anchorCoordinate_eq hba (spectrum_nonneg_of_nonneg hR₀ hr),
       lt_div_iff₀ (hd r hr)]
-    rw [show (μ - b)⁻¹ * (1 + (a - b) * r) = (1 + (a - b) * r) / (μ - b) by ring,
+    rw [show (μ - b)⁻¹ * (1 + (a - b) * r) = (1 + (a - b) * r) / (μ - b) by rw [mul_comm, div_eq_mul_inv],
       div_lt_iff₀ (sub_pos.mpr hbμ), ← one_div, div_lt_iff₀ (sub_pos.mpr hμ)]
     constructor <;> intro h <;> nlinarith only [h]
   simp only [Function.comp_apply, f, neg_lt_neg_iff, hiff]
@@ -181,13 +181,14 @@ theorem gapProjection_shiftedEnergy (hA : IsSelfAdjoint A) (ha : a < m)
   let R := lowerResolvent A hA ha hm
   let c := -((μ - a)⁻¹)
   let f := fun s : ℝ => if s < c then (1 : ℝ) else 0
-  let g := fun s : ℝ => -(min s c)⁻¹ * f s
   have hc : c < 0 := neg_neg_of_pos (inv_pos.mpr (sub_pos.mpr hμ))
+  have hmin (s : ℝ) : min s c ≠ 0 := ((min_le_right s c).trans_lt hc).ne
+  let g := fun s : ℝ => -(min s c)⁻¹ * f s
   have hf : ContinuousOn f (spectrum ℝ (-R)) := ContinuousLinearMap.continuousOn_belowGap hg
   have hg' : ContinuousOn g (spectrum ℝ (-R)) := by
     apply ContinuousOn.mul _ hf
     exact ((continuous_id.min continuous_const).continuousOn.inv₀
-      fun s _ => ((min_le_right s c).trans_lt hc).ne).neg
+      fun s _ => hmin s).neg
   have hfac : R * cfc g (-R) = cfc f (-R) := by
     have hid : cfc (fun s : ℝ => -s) (-R) = R := by
       rw [cfc_neg_id (R := ℝ) (-R) (lowerResolvent_isPositive hA ha hm).isSelfAdjoint.neg, neg_neg]

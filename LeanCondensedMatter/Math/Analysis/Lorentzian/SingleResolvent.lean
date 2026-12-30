@@ -25,7 +25,7 @@ private theorem sqrt_div_le_smoothed_shell
   have hxd : 0 < x ^ 2 + δ ^ 2 := by positivity
   by_cases h : δ ≤ |x|
   · exact (div_le_div_of_nonneg_left (Real.sqrt_nonneg _) hδ (h.trans hx)).trans
-      (by linarith [show 0 ≤ t * (w / d ^ 2) by positivity, show 0 ≤ δ ^ 2 / (t * (x ^ 2 + δ ^ 2)) by positivity])
+      (le_add_of_nonneg_left (add_nonneg (by positivity) (by positivity)))
   · have ha : x ^ 2 ≤ δ ^ 2 := by
       rw [← sq_abs x]
       exact pow_le_pow_left₀ (abs_nonneg _) (le_of_not_ge h) 2
@@ -36,7 +36,8 @@ private theorem sqrt_div_le_smoothed_shell
     have hy : √w / d ≤ t * (w / d ^ 2) + 1 / (2 * t) := by
       field_simp [hd.ne', ht.ne']
       nlinarith [sq_nonneg (t * √w - d), sq_nonneg (t * √w), he]
-    linarith [div_nonneg (Real.sqrt_nonneg w) hδ.le]
+    exact hy.trans ((add_le_add le_rfl hq).trans
+      (le_add_of_nonneg_right (div_nonneg (Real.sqrt_nonneg w) hδ.le)))
 
 private theorem radial_auxiliary_mass_le (v A δ P : ℝ) (hv : v ≠ 0) (hδ : 0 < δ) :
     (∫ p in (0 : ℝ)..P, p / ((A - v ^ 2 * p ^ 2) ^ 2 + δ ^ 2)) ≤

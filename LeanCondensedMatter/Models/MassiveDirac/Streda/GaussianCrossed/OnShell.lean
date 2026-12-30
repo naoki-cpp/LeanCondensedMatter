@@ -90,6 +90,9 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
     rw [show b = v * p from rfl, mul_pow, Real.sq_sqrt (div_nonneg ha.le (sq_nonneg v)),
       mul_div_cancel₀ _ (pow_ne_zero 2 hv)]
   have _hk : 1 - κ ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
+  have _hD : (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2 ≠ 0 := by
+    have hE := (abs_nonneg m).trans_lt hmetal
+    exact_mod_cast (show E ^ 2 + 3 * m ^ 2 ≠ 0 by positivity)
   have hc : ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
       (1 - κ)⁻¹) * ((2 * Real.pi : ℝ) : ℂ) = ((E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2)⁻¹ := by
     have hE := (abs_nonneg m).trans_lt hmetal
@@ -110,9 +113,6 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
   intro j
   apply tendsto_pi_nhds.mpr
   intro k
-  have ht := tendsto_weightedFourier_current_onShell_ordered v m E ℏ P i j k .advanced
-    (polarPoint2D r 0) hv hh hP hmetal hcut
-  dsimp only at ht
   have hn (θ : ℝ) : (E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ +
       (((v * p * Real.cos θ : ℝ) : ℂ) • sigmaX + ((v * p * Real.sin θ : ℝ) : ℂ) • sigmaY) =
       N θ := by
@@ -122,6 +122,27 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
       ((dotProduct (polarPoint2D p θ) (polarPoint2D r 0) / ℏ : ℝ) : ℂ)) =
       polarFourierRadialPhase s θ := by
     rw [dotProduct_polarPoint2D, sub_zero, polarFourierRadialPhase, mul_div_right_comm]
+  have hN : Continuous N := by unfold N polarPauliMatrix; fun_prop
+  have hphase := continuous_polarFourierRadialPhase (continuous_const (y := s)) continuous_id
+  have hi (M : Matrix2) : IntervalIntegrable (fun θ => polarFourierRadialPhase s θ *
+      (N θ * M * N θ) j k) volume 0 (2 * Real.pi) :=
+    (hphase.mul (((hN.mul (continuous_const (y := M))).mul hN).matrix_elem j k)).intervalIntegrable _ _
+  have _hi := hi (inPlanePauli i)
+  have _hκ := hi ((1 - κ)⁻¹ • inPlanePauli i)
+  have _hscaled := _hi.const_mul (1 - κ)⁻¹
+  have _hshell : IntervalIntegrable (fun θ =>
+      Complex.exp (Complex.I * ((dotProduct (polarPoint2D p θ) (polarPoint2D r 0) / ℏ : ℝ) : ℂ)) *
+      (((E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ +
+          (((v * p * Real.cos θ : ℝ) : ℂ) • sigmaX + ((v * p * Real.sin θ : ℝ) : ℂ) • sigmaY)) *
+        ((1 - κ)⁻¹ • inPlanePauli i) *
+        ((E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ +
+          (((v * p * Real.cos θ : ℝ) : ℂ) • sigmaX + ((v * p * Real.sin θ : ℝ) : ℂ) • sigmaY))) j k)
+      volume 0 (2 * Real.pi) := by
+    simp_rw [hph, hn]
+    exact _hκ
+  have ht := tendsto_weightedFourier_current_onShell_ordered v m E ℏ P i j k .advanced
+    (polarPoint2D r 0) hv hh hP hmetal hcut
+  dsimp only at ht
   change Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) *
     finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock i v m E q.2 q.1 ℏ P r j k)
     _ (𝓝 (onShellRadialCurrent m E b s ((abs_nonneg m).trans_lt hmetal) i j k))
@@ -133,13 +154,23 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
   simp only [show √((E ^ 2 - m ^ 2) / v ^ 2) = p from rfl,
     show (↑(continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)) : ℂ) =
       κ from rfl] at ht
-  simp_rw [hph, hn, heq] at ht
+  have entry (θ : ℝ) :
+      Complex.exp (Complex.I * ((dotProduct (polarPoint2D p θ) (polarPoint2D r 0) / ℏ : ℝ) : ℂ)) *
+      (((E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ +
+          (((v * p * Real.cos θ : ℝ) : ℂ) • sigmaX + ((v * p * Real.sin θ : ℝ) : ℂ) • sigmaY)) *
+        ((1 - κ)⁻¹ • inPlanePauli i) *
+        ((E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ +
+          (((v * p * Real.cos θ : ℝ) : ℂ) • sigmaX + ((v * p * Real.sin θ : ℝ) : ℂ) • sigmaY))) j k =
+      (1 - κ)⁻¹ * (polarFourierRadialPhase s θ * (N θ * inPlanePauli i * N θ) j k) := by
+    rw [hph, hn, heq]
+  simp_rw [entry] at ht
   rw [intervalIntegral.integral_const_mul, shell_sandwich m E b s i j k hb,
     ← mul_assoc, ← mul_assoc, hc] at ht
   convert ht using 2
   · congr 1
   unfold onShellRadialCurrent
-  split <;> simp [Matrix.smul_apply, Matrix.add_apply] <;> ring
+  split <;> simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, div_eq_mul_inv] <;>
+    generalize ((E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2)⁻¹ = prefactor <;> ring
 
 end
 end QuantumTheory.Models.MassiveDirac

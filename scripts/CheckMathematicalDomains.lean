@@ -777,6 +777,13 @@ private def fromWitnesses (goal : MVarId) (proofs : Array Expr) (unfold : Bool :
     saved.restore
   failure
 
+open MeasureTheory in
+private theorem onSubinterval {E : Type*} [NormedAddCommGroup E]
+    {μ : Measure ℝ} {a b : ℝ} {f : ℝ → E} (h : IntervalIntegrable f μ a b)
+    (c d : ℝ) (hc : c ∈ Set.uIcc a b) (hd : d ∈ Set.uIcc a b) :
+    IntervalIntegrable f μ c d :=
+  h.mono_set (Set.uIcc_subset_uIcc hc hd)
+
 -- A bound may be a field of a bundled hypothesis, e.g. angular
 -- integrability at each radius in a disk. Keep its entire telescope.
 private def localWitnesses (target : Expr) : MetaM (Array Expr) := do
@@ -784,6 +791,11 @@ private def localWitnesses (target : Expr) : MetaM (Array Expr) := do
   let mut out := #[]
   for d in ← getLCtx do
     let t := d.type.consumeMData
+    -- Keep the same function and measure. Both endpoints of the smaller
+    -- interval must be certified by the local membership hypotheses.
+    if t.isAppOfArity `IntervalIntegrable 7 && target.isAppOfArity `IntervalIntegrable 7 then
+      if ← withReducibleAndInstances <| isDefEq t.appFn!.appFn! target.appFn!.appFn! then
+        out := out.push (← mkAppM ``onSubinterval #[d.toExpr, target.appFn!.appArg!, target.appArg!])
     if witnessKind t.getForallBody then
       if t.isForall || t.getAppFn != target.getAppFn then out := out.push d.toExpr
       continue
@@ -1566,6 +1578,14 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
           a := a.set! i (← onSet g s)
           if within then points := points.push (mkApp g t.appArg!).headBeta
     return some (a ++ points)
+  -- The source and target functions in absolute continuity congruence
+  -- agree only on the given closed interval, in either orientation.
+  if e.isAppOfArity `AbsolutelyContinuousOnInterval.congr 8 then
+    let a := e.getAppArgs
+    let s ← mkAppM ``Set.uIcc #[a[4]!, a[5]!]
+    let f ← onSet a[2]! s
+    let g ← onSet a[3]! s
+    return some ((a.set! 2 f).set! 3 g)
   -- Both functions in a continuous-on congruence are used on its set.
   if op == `ContinuousOn.congr then
     let t ← inferType e
@@ -2281,6 +2301,17 @@ private theorem branchRewrite (x : ℝ) (h : x = 0) :
     (if x = 0 then 0 else 1 / x) = 0 := ite_eq_left h
 private theorem wrongBranchRewrite (x y : ℝ) (h : x = 0) :
     (if x = 0 then 0 else 1 / y) = 0 := ite_eq_left h
+private theorem primitiveCongr (a b : ℝ) (f g : ℝ → ℝ)
+    (hf : AbsolutelyContinuousOnInterval f a b) (_h : ∀ x ∈ Set.uIcc a b, g x ≠ 0)
+    (heq : Set.EqOn f (fun x => (g x)⁻¹) (Set.uIcc a b)) :
+    AbsolutelyContinuousOnInterval (fun x => (g x)⁻¹) a b :=
+  hf.congr heq
+private theorem wrongPrimitiveCongr (a b c : ℝ) (f g : ℝ → ℝ)
+    (hf : AbsolutelyContinuousOnInterval f a b) (_h : ∀ x ∈ Set.uIcc a c, g x ≠ 0)
+    (heq : Set.EqOn f (fun x => (g x)⁻¹) (Set.uIcc a b)) :
+    AbsolutelyContinuousOnInterval (fun x => (g x)⁻¹) a b :=
+  hf.congr heq
+
 private theorem rewriteSafe (a b : ℝ) (h : a = b) (_ha : a ≠ 0) (_hb : b ≠ 0) :
     1 / a = 1 / b := congrArg (fun x : ℝ => 1 / x) h
 private theorem rewriteMissing (a b : ℝ) (h : a = b) :
@@ -2422,6 +2453,18 @@ private noncomputable def wrongMeasure (μ ν : Measure ℝ) (f : ℝ → ℝ)
 open MeasureTheory in
 private noncomputable def goodInterval (a b : ℝ) (f : ℝ → ℝ)
     (_h : IntervalIntegrable f volume a b) := ∫ x in a..b, f x
+open MeasureTheory in
+private noncomputable def goodSubinterval (a b c d : ℝ) (f : ℝ → ℝ)
+    (_h : IntervalIntegrable f volume a b) (_hc : c ∈ Set.uIcc a b) (_hd : d ∈ Set.uIcc a b) :=
+  ∫ x in d..c, f x
+open MeasureTheory in
+private noncomputable def wrongSubinterval (a b c d e : ℝ) (f : ℝ → ℝ)
+    (_h : IntervalIntegrable f volume a b) (_hc : c ∈ Set.uIcc a b) (_hd : d ∈ Set.uIcc a e) :=
+  ∫ x in c..d, f x
+open MeasureTheory in
+private noncomputable def wrongSubintervalMeasure (μ ν : Measure ℝ) (a b c d : ℝ) (f : ℝ → ℝ)
+    (_h : IntervalIntegrable f μ a b) (_hc : c ∈ Set.uIcc a b) (_hd : d ∈ Set.uIcc a b) :=
+  ∫ x in c..d, f x ∂ν
 private noncomputable def smoothInterval (a b : ℝ) :=
   ∫ x in a..b, Real.sin x ^ 2 * Real.cos x ^ 2
 open MeasureTheory in
@@ -2643,6 +2686,7 @@ run_cmd do
       (``goodSum, true), (``wrongSum, false), (``goodProd, true), (``badProd, false),
       (``detProduct, true), (``wrongDetProduct, false), (``invNorm, true),
       (``goodIntegral, true), (``wrongMeasure, false), (``incompleteCodomain, false),
+      (``goodSubinterval, true), (``wrongSubinterval, false), (``wrongSubintervalMeasure, false),
       (``smoothInterval, true), (``arbitraryMeasure, false), (``goodInterval, true), (``wrongInterval, false),
       (``guardedWindow, true), (``wrongWindow, false),
       (``positiveRay, true), (``translatedRay, true), (``wrongRay, false), (``unsafeRay, false),
@@ -2668,6 +2712,7 @@ run_cmd do
       unless missing.isNone == expected do
         throwError "domain identity regression for {name}: {missing}"
   for (name, expected) in #[(``rewriteSafe, true), (``rewriteMissing, false),
+      (``primitiveCongr, true), (``wrongPrimitiveCongr, false),
       (``branchRewrite, true), (``wrongBranchRewrite, false),
       (``normWindow, true), (``wrongNormWindow, false),
       (``singletonWindow, true), (``otherSingleton, false),

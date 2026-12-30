@@ -49,13 +49,11 @@ theorem orderedSimplexIntegral_succ_mul_succ_of_intervalIntegrable
   let w : ℝ → ℂ := fun t => u t * v t
   let w' : ℝ → ℂ := fun t => u' t * v t + u t * v' t
   have hwAC : AbsolutelyContinuousOnInterval w 0 β := huAC.smul hvAC
-  have _hu (c x : ℝ) (hc : c ∈ Set.uIcc 0 β) (hx : x ∈ Set.uIcc 0 β) :
-      IntervalIntegrable u' volume c x := huInt.mono_set' (by grind [Set.uIcc, Set.uIoc])
-  have _hv (c x : ℝ) (hc : c ∈ Set.uIcc 0 β) (hx : x ∈ Set.uIcc 0 β) :
-      IntervalIntegrable v' volume c x := hvInt.mono_set' (by grind [Set.uIcc, Set.uIoc])
+  have huD := huInt.ae_hasDerivAt_of_eq_primitive (F := u) (c := 0) (by simp) (fun _ _ => rfl)
+  have hvD := hvInt.ae_hasDerivAt_of_eq_primitive (F := v) (c := 0) (by simp) (fun _ _ => rfl)
   have hwDeriv : ∀ᵐ t, t ∈ Set.uIcc (0 : ℝ) β → HasDerivAt w (w' t) t := by
-    filter_upwards [huInt.ae_hasDerivAt_integral, hvInt.ae_hasDerivAt_integral] with t ht hs hmem
-    exact (ht hmem 0 (by simp)).mul (hs hmem 0 (by simp))
+    filter_upwards [huD, hvD] with t ht hs hmem
+    exact (ht hmem).mul (hs hmem)
   have hwInt : IntervalIntegrable w' volume 0 β :=
     (huInt.mul_continuousOn hvAC.continuousOn).add (hvInt.continuousOn_mul huAC.continuousOn)
   have hw0 : w 0 = 0 := by

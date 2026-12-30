@@ -125,6 +125,22 @@ theorem norm_integral_le_mul_integral_spectralKernel
     exact hbound offset
   · exact (intervalIntegrable_spectralKernel lower upper broadening).const_mul C
 
+private theorem intervalIntegrable_offShell
+    (weight : ℝ → ℂ) (offset : ℝ → ℝ) (a b width : ℝ)
+    (hi : IntervalIntegrable weight MeasureTheory.volume a b)
+    (hc : ContinuousOn offset (Set.uIcc a b))
+    (hsep : ∀ p ∈ Set.uIcc a b, offset p ≠ 0) :
+    IntervalIntegrable (fun p => weight p * (((offset p ^ 2 + width ^ 2 : ℝ) : ℂ))⁻¹)
+      MeasureTheory.volume a b := by
+  have hne (p : ℝ) (hp : p ∈ Set.uIcc a b) :
+      ((offset p ^ 2 + width ^ 2 : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr
+      (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero (hsep p hp)) (sq_nonneg width)).ne'
+  have hg : ContinuousOn (fun p => (((offset p ^ 2 + width ^ 2 : ℝ) : ℂ))⁻¹) (Set.uIcc a b) :=
+    (Complex.continuous_ofReal.comp_continuousOn
+      ((hc.pow 2).add continuousOn_const)).inv₀ hne
+  exact hi.mul_continuousOn hg
+
 /-- A bounded complex weight separated from the pole has a width-linear integral bound.
 An integrable weight and a continuous offset suffice even when the width vanishes. -/
 theorem norm_width_mul_integral_offShell_le
@@ -137,15 +153,11 @@ theorem norm_width_mul_integral_offShell_le
     ‖(width : ℂ) * ∫ p in a..b,
       weight p * (((offset p ^ 2 + width ^ 2 : ℝ) : ℂ))⁻¹‖ ≤
       (b - a) * (|width| * C / δ ^ 2) := by
-  have _hi : IntervalIntegrable (fun p =>
-      weight p * (((offset p ^ 2 + width ^ 2 : ℝ) : ℂ))⁻¹) MeasureTheory.volume a b := by
-    apply hi.mul_continuousOn
-    rw [Set.uIcc_of_le hab]
-    apply ContinuousOn.inv₀ (Complex.continuous_ofReal.comp_continuousOn
-      ((hc.pow 2).add continuousOn_const))
-    intro p hp
-    have h : offset p ≠ 0 := abs_pos.mp (hδ.trans_le (hsep p hp))
-    exact Complex.ofReal_ne_zero.mpr (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero h) (sq_nonneg width)).ne'
+  have _hi := intervalIntegrable_offShell weight offset a b width hi
+    (by rwa [Set.uIcc_of_le hab]) (by
+      rw [Set.uIcc_of_le hab]
+      exact fun p hp => abs_pos.mp (hδ.trans_le (hsep p hp)))
+  have _hscaled := _hi.const_mul (width : ℂ)
   rw [← intervalIntegral.integral_const_mul]
   have hpoint (p : ℝ) (hp : p ∈ Set.Icc a b) :
       ‖(width : ℂ) * (weight p * (((offset p ^ 2 + width ^ 2 : ℝ) : ℂ))⁻¹)‖ ≤
@@ -504,12 +516,16 @@ theorem integral_radialQuadraticLorentzian_eq_arctan
     apply Continuous.intervalIntegrable
     exact (hg.comp (show Continuous (fun p : ℝ => v ^ 2 * p ^ 2 - A) by fun_prop)).mul
       (continuous_const.mul continuous_id)
+  have _hsmul : IntervalIntegrable
+      (fun p : ℝ => (2 * v ^ 2 * p) • (B ^ 2 + (v ^ 2 * p ^ 2 - A) ^ 2)⁻¹)
+      MeasureTheory.volume 0 pMax := by
+    simpa only [smul_eq_mul, mul_comm (2 * v ^ 2 * _)] using _hjac
   have _hjac' := _hjac.const_mul (2 * v ^ 2)⁻¹
   have hsub :
       (∫ p in (0 : ℝ)..pMax,
         (B ^ 2 + (v ^ 2 * p ^ 2 - A) ^ 2)⁻¹ * (2 * v ^ 2 * p)) =
       ∫ u in -A..(v ^ 2 * pMax ^ 2 - A), (B ^ 2 + u ^ 2)⁻¹ := by
-    simpa only [smul_eq_mul, mul_comm] using
+    simpa only [smul_eq_mul, mul_comm (2 * v ^ 2 * _)] using
       (integral_radialQuadratic_smul_comp v A pMax
         (fun u : ℝ => (B ^ 2 + u ^ 2)⁻¹) hg)
   calc

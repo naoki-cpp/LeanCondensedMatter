@@ -65,10 +65,23 @@ private theorem integral_doublePole (s radius η : ℝ) (hs : s ^ 2 = 1) (hη : 
   change -(η : ℂ) * r radius - (-(η : ℂ) * r (-radius)) = _
   rw [neg_mul, neg_mul, neg_sub_neg, ← mul_sub]
 
+private theorem intervalIntegrable_doublePole (s radius η : ℝ)
+    (hs : s ^ 2 = 1) (hη : 0 < η) :
+    IntervalIntegrable (fun x => (η : ℂ) * (((x : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I)⁻¹) ^ 2)
+      volume (-radius) radius :=
+  (continuous_doublePole s η hs hη.ne').intervalIntegrable _ _
+
 private theorem tendsto_integral_doublePole_zero (s radius : ℝ)
     (hs : s ^ 2 = 1) (hradius : 0 < radius) :
+    have _hi (η : ℝ) (hη : 0 < η) := intervalIntegrable_doublePole s radius η hs hη
     Tendsto (fun η : ℝ => ∫ x in -radius..radius, (η : ℂ) * (((x : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I)⁻¹) ^ 2)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+  intro _hi
+  have _hn (x : ℝ) (hx : x ≠ 0) (η : ℝ) :
+      (x : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I ≠ 0 := by
+    intro h
+    exact hx (by simpa using congrArg Complex.re h)
+  have _hneg := neg_ne_zero.mpr hradius.ne'
   have hcont (x : ℝ) (hx : x ≠ 0) :
       ContinuousAt (fun η : ℝ => ((x : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I)⁻¹) 0 := by
     apply ContinuousAt.inv₀
@@ -82,8 +95,8 @@ private theorem tendsto_integral_doublePole_zero (s radius : ℝ)
   have h := hC.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
   simp only [Complex.ofReal_zero, zero_mul] at h
   apply h.congr'
-  filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with η hη
-  exact (integral_doublePole s radius η hs (ne_of_gt hη)).symm
+  exact (show ∀ᶠ η : ℝ in 𝓝[>] (0 : ℝ), 0 < η from self_mem_nhdsWithin).mono
+    fun η hη => (integral_doublePole s radius η hs hη.ne').symm
 
 /-- On either spectral side the weighted double pole is integrable for all
 sufficiently small positive widths and its integral tends to zero. -/
