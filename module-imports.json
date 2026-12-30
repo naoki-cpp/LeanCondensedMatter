@@ -318,7 +318,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Dyson.Series"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Dyson.OrderedSimplex",
@@ -992,7 +992,7 @@
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant/Product.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
-        "LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening"
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.Stirling"
       ],
       "externalImportCount": 1
     },
@@ -4007,6 +4007,7 @@
       "name": "LeanCondensedMatter.Models.RashbaExchange.Bastin.Berry",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Bastin/Berry.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.RashbaExchange.Current",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Interband",
@@ -8160,6 +8161,7 @@
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
+        "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced"
       ],
       "externalImportCount": 2
