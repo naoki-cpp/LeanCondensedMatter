@@ -41959,7 +41959,8 @@
       "Dyson.eqOn_evolution_of_volterra_of_continuousOn"
     ],
     "dependencies": [
-      "Dyson.hasDerivWithinAt_of_volterra"
+      "Dyson.hasDerivWithinAt_of_volterra",
+      "NormedSpace.exists_lipschitzWith_of_isCompact"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -88510,19 +88511,88 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "Uniqueness for a time-dependent linear equation, with arbitrary initial time.\nReparametrizing the segment by [0,1] treats both directions of time at once.",
+    "docString": "Uniqueness for a time-dependent linear equation, with arbitrary initial time.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "Dyson.eq_propagator_mul",
       "QuantumTheory.LinearResponse.freePropagator_apply_intertwine"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "NormedSpace.exists_lipschitzWith_of_isCompact"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Dyson.eq_propagator_mul",
       "QuantumTheory.LinearResponse.freePropagator_apply_intertwine"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} {E : Type u_2} {F : Type u_3} [inst : TopologicalSpace ι] [inst_1 : NormedAddCommGroup E]\n  [inst_2 : NormedSpace ℝ E] [inst_3 : NormedAddCommGroup F] [inst_4 : NormedSpace ℝ F] {s : Set ι},\n  IsCompact s → ∀ {G : ι → E →L[ℝ] F}, ContinuousOn G s → ∃ K, ∀ t ∈ s, LipschitzWith K ⇑(G t)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "NormedSpace.exists_lipschitzWith_of_isCompact",
+    "module": "LeanCondensedMatter.Math.Analysis.ODE.Linear",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hs",
+        "index": 9,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hG",
+        "index": 11,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A continuous family of bounded linear maps has a common Lipschitz constant\non a compact parameter set.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Dyson.eqOn_of_volterra",
+      "NormedSpace.eq_of_hasDerivAt_linear"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Dyson.eqOn_of_volterra",
+      "NormedSpace.eq_of_hasDerivAt_linear"
     ],
     "compiledConsumerCount": 2,
     "axioms": [

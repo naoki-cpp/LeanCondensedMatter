@@ -342,7 +342,7 @@
         "LeanCondensedMatter.Math.Analysis.Dyson.Series",
         "LeanCondensedMatter.Math.Analysis.ODE.Linear"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Dyson",
@@ -719,7 +719,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.ODE.Linear",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/ODE/Linear.lean",
       "imports": [],
-      "externalImportCount": 16
+      "externalImportCount": 15
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.ODE.Radial",
