@@ -40,14 +40,17 @@ open scoped Interval
 /-- Finite-cutoff real radial denominator integral shared by both in-plane current-rung outputs.
 This contains the `p dp` Jacobian but no numerator or continuum prefactor. -/
 private noncomputable def finiteCutoffContinuumBornRARadialIntegral
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) : ℝ :=
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero v] [NeZero hbar]
+    (hw : continuumBornRADenominatorWidth v m probeEnergy disorderStrength hbar ≠ 0) : ℝ :=
+  have _hd := continuumBornRADenominatorProduct_ne_zero hw
   ∫ p in (0 : ℝ)..pMax,
     p / continuumBornRADenominatorProduct
       v m p probeEnergy disorderStrength hbar
 
 /-- Infinite-cutoff value of the convergent Born RA radial denominator integral at positive width. -/
 private def continuumBornRARadialIntegralUVLimit
-    (v m probeEnergy disorderStrength hbar : ℝ) : ℝ :=
+    (v m probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
+    (_hw : continuumBornRADenominatorWidth v m probeEnergy disorderStrength hbar ≠ 0) : ℝ :=
   (2 * v ^ 2 *
       continuumBornRADenominatorWidth v m probeEnergy disorderStrength hbar)⁻¹ *
     (Real.pi / 2 +
@@ -59,17 +62,18 @@ private def continuumBornRARadialIntegralUVLimit
 /-- For nonzero velocity and positive Born RA width, the finite radial integral converges as the
 cutoff tends to `+∞` to its explicit arctangent value. -/
 private theorem tendsto_finiteCutoffContinuumBornRARadialIntegral_atTop
-    (v m probeEnergy disorderStrength hbar : ℝ)
+    (v m probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (hvelocity : v ≠ 0)
     (hwidth : 0 < continuumBornRADenominatorWidth
       v m probeEnergy disorderStrength hbar) :
     Tendsto
       (fun pMax : ℝ =>
         finiteCutoffContinuumBornRARadialIntegral
-          v m probeEnergy disorderStrength hbar pMax)
+          v m probeEnergy disorderStrength hbar pMax hwidth.ne')
       atTop
       (nhds (continuumBornRARadialIntegralUVLimit
-        v m probeEnergy disorderStrength hbar)) := by
+        v m probeEnergy disorderStrength hbar hwidth.ne')) := by
+  have _hd := continuumBornRADenominatorProduct_ne_zero hwidth.ne'
   unfold finiteCutoffContinuumBornRARadialIntegral continuumBornRARadialIntegralUVLimit
   simpa [continuumBornRADenominatorProduct, continuumBornRADenominatorCenter] using
     Real.tendsto_integral_radialQuadraticLorentzian_atTop
@@ -82,14 +86,16 @@ private theorem tendsto_finiteCutoffContinuumBornRARadialIntegral_atTop
 /-- Each normalized finite-cutoff in-plane output coefficient factors through the same real radial
 denominator integral. -/
 private theorem finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_eq_radialIntegral
-    (output : Fin 2) (v m probeEnergy disorderStrength hbar pMax : ℝ) :
+    (output : Fin 2) (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero v] [NeZero hbar]
+    (hw : continuumBornRADenominatorWidth v m probeEnergy disorderStrength hbar ≠ 0) :
     finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient output
         v m probeEnergy disorderStrength hbar pMax =
       (weightedMomentumMeasurePrefactor disorderStrength hbar *
         continuumBornRetardedAdvancedPauliXAngularNumerator output
           v m probeEnergy disorderStrength hbar) *
         finiteCutoffContinuumBornRARadialIntegral
-          v m probeEnergy disorderStrength hbar pMax := by
+          v m probeEnergy disorderStrength hbar pMax hw := by
+  have _hd := continuumBornRADenominatorProduct_ne_zero hw
   unfold finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient
     continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrandReal
     finiteCutoffContinuumBornRARadialIntegral
@@ -111,18 +117,22 @@ private theorem finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoeffi
     ring]
   rw [intervalIntegral.integral_const_mul]
 
-/-- Infinite-cutoff full one-rung coefficient in the selected in-plane output direction. -/
+/-- Infinite-cutoff full one-rung coefficient in the selected in-plane output direction.
+At zero width the bare rung is assigned zero. The weak-disorder limit below
+is taken through positive widths and need not agree with this assignment. -/
 def continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV
-    (output : Fin 2) (v m probeEnergy disorderStrength hbar : ℝ) : ℝ :=
-  (weightedMomentumMeasurePrefactor disorderStrength hbar *
+    (output : Fin 2) (v m probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] : ℝ :=
+  if hw : continuumBornRADenominatorWidth v m probeEnergy disorderStrength hbar ≠ 0 then
+    (weightedMomentumMeasurePrefactor disorderStrength hbar *
     continuumBornRetardedAdvancedPauliXAngularNumerator output
       v m probeEnergy disorderStrength hbar) *
-    continuumBornRARadialIntegralUVLimit v m probeEnergy disorderStrength hbar
+      continuumBornRARadialIntegralUVLimit v m probeEnergy disorderStrength hbar hw
+  else 0
 
 /-- At fixed positive Born width, every in-plane output coefficient converges to its indexed
 infinite-cutoff value. -/
 theorem tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_atTop
-    (output : Fin 2) (v m probeEnergy disorderStrength hbar : ℝ)
+    (output : Fin 2) (v m probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (hvelocity : v ≠ 0)
     (hwidth : 0 < continuumBornRADenominatorWidth
       v m probeEnergy disorderStrength hbar) :
@@ -135,14 +145,14 @@ theorem tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoeffi
         v m probeEnergy disorderStrength hbar)) := by
   have hradial := tendsto_finiteCutoffContinuumBornRARadialIntegral_atTop
     v m probeEnergy disorderStrength hbar hvelocity hwidth
-  simpa [continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV] using
+  simpa [continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV, hwidth.ne'] using
     (tendsto_const_nhds.mul hradial).congr' (Eventually.of_forall fun pMax =>
       (finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_eq_radialIntegral
-        output v m probeEnergy disorderStrength hbar pMax).symm)
+        output v m probeEnergy disorderStrength hbar pMax hwidth.ne').symm)
 
 /-- Under `W(γ) = 4 γ ℏ² v²`, the RA denominator width is `2γ(ε²+m²)`. -/
 theorem continuumBornRADenominatorWidth_weakDisorderStrength
-    (v m probeEnergy hbar gamma : ℝ) (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
+    (v m probeEnergy hbar gamma : ℝ) [NeZero v] [NeZero hbar] (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
     continuumBornRADenominatorWidth v m probeEnergy
         (continuumBornDisorderStrengthOfDampingScale v hbar gamma) hbar =
       2 * gamma * (probeEnergy ^ 2 + m ^ 2) := by
@@ -153,10 +163,11 @@ theorem continuumBornRADenominatorWidth_weakDisorderStrength
 /-- Under the weak-disorder parameterization the canonical disorder-measure prefactor is
 `γ v² / π²`. -/
 theorem continuumBornDisorderMeasurePrefactor_weakDisorderStrength
-    (v hbar gamma : ℝ) (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
+    (v hbar gamma : ℝ) [NeZero hbar] (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
     weightedMomentumMeasurePrefactor
         (continuumBornDisorderStrengthOfDampingScale v hbar gamma) hbar =
       gamma * v ^ 2 / Real.pi ^ 2 := by
+  letI : NeZero v := ⟨hvelocity⟩
   rw [continuumBornDisorderMeasurePrefactor_eq_dampingScale
     v (continuumBornDisorderStrengthOfDampingScale v hbar gamma) hbar hvelocity hhbar]
   rw [continuumBornDampingScale_disorderStrengthOfDampingScale
@@ -164,7 +175,8 @@ theorem continuumBornDisorderMeasurePrefactor_weakDisorderStrength
 
 /-- Arctangent mass controlling the infinite-cutoff metallic weak-disorder limit. -/
 private def continuumBornRAWeakDisorderArctanMass
-    (m probeEnergy gamma : ℝ) : ℝ :=
+    (m probeEnergy : ℝ) (_hmetal : m ^ 2 < probeEnergy ^ 2) (gamma : ℝ) : ℝ :=
+  if gamma = 0 then Real.pi else
   Real.pi / 2 +
     Real.arctan
       (((1 - gamma ^ 2) * (probeEnergy ^ 2 - m ^ 2)) /
@@ -172,19 +184,23 @@ private def continuumBornRAWeakDisorderArctanMass
 
 /-- Exact infinite-cutoff longitudinal coefficient under the weak-disorder parameterization. -/
 private theorem continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV_x_weakDisorderStrength_eq
-    (v m probeEnergy hbar gamma : ℝ)
+    (v m probeEnergy hbar gamma : ℝ) [NeZero v] [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) (hgamma : gamma ≠ 0)
     (hmetal : m ^ 2 < probeEnergy ^ 2) :
     continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV 0
         v m probeEnergy (continuumBornDisorderStrengthOfDampingScale v hbar gamma) hbar =
       ((1 + gamma ^ 2) * (probeEnergy ^ 2 - m ^ 2) /
         (2 * Real.pi * (probeEnergy ^ 2 + m ^ 2))) *
-        continuumBornRAWeakDisorderArctanMass m probeEnergy gamma := by
+        continuumBornRAWeakDisorderArctanMass m probeEnergy hmetal gamma := by
   have hsum : 0 < probeEnergy ^ 2 + m ^ 2 := by
     nlinarith [sq_nonneg m]
-  unfold continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV
-    continuumBornRetardedAdvancedPauliXAngularNumerator
-    continuumBornRARadialIntegralUVLimit continuumBornRAWeakDisorderArctanMass
+  have hw : continuumBornRADenominatorWidth v m probeEnergy
+      (continuumBornDisorderStrengthOfDampingScale v hbar gamma) hbar ≠ 0 := by
+    rw [continuumBornRADenominatorWidth_weakDisorderStrength v m probeEnergy hbar gamma hvelocity hhbar]
+    exact mul_ne_zero (mul_ne_zero two_ne_zero hgamma) hsum.ne'
+  rw [continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV, dite_eq_left hw,
+    continuumBornRAWeakDisorderArctanMass, ite_eq_right hgamma]
+  unfold continuumBornRetardedAdvancedPauliXAngularNumerator continuumBornRARadialIntegralUVLimit
   simp only [Matrix.cons_val_zero]
   rw [continuumBornDisorderMeasurePrefactor_weakDisorderStrength
       v hbar gamma hvelocity hhbar,
@@ -197,19 +213,23 @@ private theorem continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV_x_we
 /-- Exact infinite-cutoff transverse coefficient in repository orientation `Gᴿ σₓ Gᴬ` under the
 weak-disorder parameterization. -/
 private theorem continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV_y_weakDisorderStrength_eq
-    (v m probeEnergy hbar gamma : ℝ)
+    (v m probeEnergy hbar gamma : ℝ) [NeZero v] [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) (hgamma : gamma ≠ 0)
     (hmetal : m ^ 2 < probeEnergy ^ 2) :
     continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV 1
         v m probeEnergy (continuumBornDisorderStrengthOfDampingScale v hbar gamma) hbar =
       (2 * gamma * probeEnergy * m /
         (Real.pi * (probeEnergy ^ 2 + m ^ 2))) *
-        continuumBornRAWeakDisorderArctanMass m probeEnergy gamma := by
+        continuumBornRAWeakDisorderArctanMass m probeEnergy hmetal gamma := by
   have hsum : 0 < probeEnergy ^ 2 + m ^ 2 := by
     nlinarith [sq_nonneg m]
-  unfold continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV
-    continuumBornRetardedAdvancedPauliXAngularNumerator
-    continuumBornRARadialIntegralUVLimit continuumBornRAWeakDisorderArctanMass
+  have hw : continuumBornRADenominatorWidth v m probeEnergy
+      (continuumBornDisorderStrengthOfDampingScale v hbar gamma) hbar ≠ 0 := by
+    rw [continuumBornRADenominatorWidth_weakDisorderStrength v m probeEnergy hbar gamma hvelocity hhbar]
+    exact mul_ne_zero (mul_ne_zero two_ne_zero hgamma) hsum.ne'
+  rw [continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV, dite_eq_left hw,
+    continuumBornRAWeakDisorderArctanMass, ite_eq_right hgamma]
+  unfold continuumBornRetardedAdvancedPauliXAngularNumerator continuumBornRARadialIntegralUVLimit
   simp only [Matrix.cons_val_one, Matrix.cons_val_zero]
   rw [continuumBornDisorderMeasurePrefactor_weakDisorderStrength
       v hbar gamma hvelocity hhbar,
@@ -223,7 +243,7 @@ private theorem continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV_y_we
 private theorem tendsto_continuumBornRAWeakDisorderArctanMass_zero
     (m probeEnergy : ℝ) (hmetal : m ^ 2 < probeEnergy ^ 2) :
     Tendsto
-      (continuumBornRAWeakDisorderArctanMass m probeEnergy)
+      (continuumBornRAWeakDisorderArctanMass m probeEnergy hmetal)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds Real.pi) := by
   have hsum : 0 < probeEnergy ^ 2 + m ^ 2 := by
     nlinarith [sq_nonneg m]
@@ -266,19 +286,16 @@ private theorem tendsto_continuumBornRAWeakDisorderArctanMass_zero
       tendsto_nhds_of_tendsto_nhdsWithin (Real.tendsto_arctan_atTop.comp harg)
   have hhalf : Tendsto (fun _gamma : ℝ => Real.pi / 2)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds (Real.pi / 2)) := tendsto_const_nhds
-  change Tendsto
-    (fun gamma : ℝ =>
-      Real.pi / 2 +
-        Real.arctan
-          (((1 - gamma ^ 2) * (probeEnergy ^ 2 - m ^ 2)) /
-            (2 * gamma * (probeEnergy ^ 2 + m ^ 2))))
-    (nhdsWithin 0 (Set.Ioi 0)) (nhds Real.pi)
-  simpa only [show Real.pi / 2 + Real.pi / 2 = Real.pi by ring] using hhalf.add harctan
+  have hlim := hhalf.add harctan
+  rw [show Real.pi / 2 + Real.pi / 2 = Real.pi by ring] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with gamma hg
+  rw [continuumBornRAWeakDisorderArctanMass, ite_eq_right (show 0 < gamma from hg).ne']
 
 /-- Metallic weak-disorder limit of the infinite-cutoff longitudinal one-rung coefficient. The
 limit is the canonical scalar rung coefficient already used by the fixed-cutoff transport bridge. -/
 theorem tendsto_continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV_x_weakDisorder
-    (v m probeEnergy hbar : ℝ)
+    (v m probeEnergy hbar : ℝ) [NeZero v] [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hmetal : m ^ 2 < probeEnergy ^ 2) :
     Tendsto
@@ -287,7 +304,7 @@ theorem tendsto_continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV_x_we
           v m probeEnergy (continuumBornDisorderStrengthOfDampingScale v hbar gamma) hbar)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-        m probeEnergy)) := by
+        m probeEnergy (by nlinarith [sq_nonneg m]))) := by
   unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
   have hsum : 0 < probeEnergy ^ 2 + m ^ 2 := by
     nlinarith [sq_nonneg m]
@@ -320,7 +337,7 @@ theorem tendsto_continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV_x_we
 transverse coefficient is `O(γ)`; the limit below exposes its positive repository-orientation
 coefficient. -/
 theorem tendsto_continuumBornRetardedAdvancedPauliXCurrentRungCoefficientUV_y_div_gamma_weakDisorder
-    (v m probeEnergy hbar : ℝ)
+    (v m probeEnergy hbar : ℝ) [NeZero v] [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hmetal : m ^ 2 < probeEnergy ^ 2) :
     Tendsto

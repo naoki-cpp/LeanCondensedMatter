@@ -42,7 +42,7 @@ theorem continuous_crossedTrace (diagram : GaussianCrossedDiagram)
 
 /-- A regulated Born–Dyson Green matrix at finite momentum cutoff is continuous in displacement. -/
 theorem continuous_bornDysonRealSpaceGreen
-    (side : SpectralSide) (v m μ η g hbar pMax : ℝ)
+    (side : SpectralSide) (v m μ η g hbar pMax : ℝ) [NeZero hbar]
     (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
     Continuous (finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax) := by
   apply continuous_matrix
@@ -74,7 +74,7 @@ theorem tendsto_massiveDiracGreenEntry_cutoffMomentumGrid
 
 /-- An ordered finite-cutoff current Fourier block is continuous in displacement. -/
 theorem continuous_finiteCutoffContinuumBornDysonFourierVertex
-    (side : SpectralSide) (V : Matrix2) (v m μ η g hbar pMax : ℝ)
+    (side : SpectralSide) (V : Matrix2) (v m μ η g hbar pMax : ℝ) [NeZero hbar]
     (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
     Continuous (finiteCutoffContinuumBornDysonFourierVertex side V v m μ η g hbar pMax) := by
   let f (s : SpectralSide) (p : Fin 2 → ℝ) :=
@@ -92,7 +92,7 @@ theorem continuous_finiteCutoffContinuumBornDysonFourierVertex
 /-- The massive-Dirac crossed trace is continuous in Cartesian displacement
 at finite momentum cutoff and nonzero broadening. -/
 theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
-    (diagram : GaussianCrossedDiagram) (v m μ η g hbar pMax : ℝ)
+    (diagram : GaussianCrossedDiagram) (v m μ η g hbar pMax : ℝ) [NeZero hbar]
     (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
     Continuous (finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
       diagram v m μ η g hbar pMax) := by
@@ -115,7 +115,7 @@ correlators; the outer Jacobian is the ordinary displacement cell area
 `1/n²`. This step follows the separate momentum limits and asserts no
 joint refinement of an underlying torus, DC limit or cutoff removal. -/
 theorem tendsto_gaussianCrossedDisplacementGrid_weightedRealSpaceIntegral
-    (diagram : GaussianCrossedDiagram) (v m μ η g hbar pMax rMax : ℝ)
+    (diagram : GaussianCrossedDiagram) (v m μ η g hbar pMax rMax : ℝ) [NeZero hbar]
     (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) (hrMax : 0 ≤ rMax) :
     Tendsto (fun n : ℕ => ((g ^ 2 : ℝ) : ℂ) *
       ((∑' r : cutoffMomentumGrid rMax n,
@@ -132,14 +132,14 @@ theorem tendsto_gaussianCrossedDisplacementGrid_weightedRealSpaceIntegral
   exact h
 
 private def mixedBornDysonTrace (d : GaussianCrossedDiagram) (Vx Vy : Matrix2)
-    (v m μ η g ℏ P : ℝ) : (Fin 2 → ℝ) → ℂ :=
+    (v m μ η g ℏ P : ℝ) [NeZero ℏ] : (Fin 2 → ℝ) → ℂ :=
   let G s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m μ η g ℏ P
   gaussianCrossedTraceKernel d (G .retarded) (G .advanced)
     (fun axis => finiteCutoffContinuumBornDysonFourierVertex
       (if axis = 0 then .advanced else .retarded) (if axis = 0 then Vx else Vy) v m μ η g ℏ P)
 
 private theorem continuous_mixedBornDysonTrace
-    (d : GaussianCrossedDiagram) (Vx Vy : Matrix2) (v m μ η g ℏ P : ℝ)
+    (d : GaussianCrossedDiagram) (Vx Vy : Matrix2) (v m μ η g ℏ P : ℝ) [NeZero ℏ]
     (hη : η ≠ 0) (hg : 0 ≤ g) (hP : 0 ≤ P) :
     Continuous (mixedBornDysonTrace d Vx Vy v m μ η g ℏ P) := by
   let G (s : SpectralSide) := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m μ η g ℏ P
@@ -156,7 +156,7 @@ vertex lies between Gᴬ and Gᴿ, and the y vertex between Gᴿ and Gᴬ.
 The target is the regulated polar displacement integral of that very trace,
 not an identification with the same-order diagonal model. -/
 theorem tendsto_gaussianCrossedMixedDisplacementGrid_integral
-    (diagram : GaussianCrossedDiagram) (Vx Vy : Matrix2) (v m μ η g hbar pMax rMax : ℝ)
+    (diagram : GaussianCrossedDiagram) (Vx Vy : Matrix2) (v m μ η g hbar pMax rMax : ℝ) [NeZero hbar]
     (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) (hrMax : 0 ≤ rMax) :
     let G (side : SpectralSide) :=
       finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax
@@ -198,7 +198,7 @@ The dimensionless coordinate `q` runs over the integer mesh in the disk of radiu
 `rMax/(2πℏ)`, so the physical displacement is `(2πℏ) q`. Integer offsets are lifted to this window and
 evaluated periodically; this is not a sum over all distinct torus displacements. -/
 def finiteSiteMixedCrossedDisplacementSum (d : GaussianCrossedDiagram) (Vx Vy : Matrix2)
-    (v m μ η g ℏ P rMax : ℝ) (_hℏ : 0 < ℏ) (M n : ℕ) : ℂ :=
+    (v m μ η g ℏ P rMax : ℝ) [NeZero ℏ] (_hℏ : 0 < ℏ) (M n : ℕ) : ℂ :=
   let c : ℝ := 2 * Real.pi * ℏ
   let a : ℝ := c / ((M + 1 : ℕ) : ℝ)
   let G (s : SpectralSide) (p : Fin 2 → ℝ) :=
@@ -210,7 +210,7 @@ def finiteSiteMixedCrossedDisplacementSum (d : GaussianCrossedDiagram) (Vx Vy : 
       (displacementIndex (M+1) q)
 
 private theorem inner_finiteSiteMixedCrossedDisplacementSum
-    (d : GaussianCrossedDiagram) (Vx Vy : Matrix2) (v m μ η g ℏ P rMax : ℝ)
+    (d : GaussianCrossedDiagram) (Vx Vy : Matrix2) (v m μ η g ℏ P rMax : ℝ) [NeZero ℏ]
     (hη : η ≠ 0) (hg : 0 ≤ g) (hℏ : 0 < ℏ) (hP : 0 ≤ P)
     (M : ℕ) (hM : 2 * P < ((M + 1 : ℕ) : ℝ)) :
     let c : ℝ := 2 * Real.pi * ℏ
@@ -262,7 +262,7 @@ is A X R, the source R Y A; the second limit refines displacement *after* the fi
 limit. Inner convergence holds for sufficiently fine outer grids.
 Neither an unbounded-displacement nor a weak-disorder/DC limit is asserted. -/
 theorem tendsto_finiteSiteMixedCrossedDisplacementSum_iterated
-    (d : GaussianCrossedDiagram) (Vx Vy : Matrix2) (v m μ η g ℏ P rMax : ℝ)
+    (d : GaussianCrossedDiagram) (Vx Vy : Matrix2) (v m μ η g ℏ P rMax : ℝ) [NeZero ℏ]
     (hη : η ≠ 0) (hg : 0 ≤ g) (hℏ : 0 < ℏ) (hP : 0 ≤ P) (hr : 0 ≤ rMax) :
     let G s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m μ η g ℏ P
     let T := gaussianCrossedTraceKernel d (G .retarded) (G .advanced)

@@ -37,7 +37,7 @@ open scoped Interval
 theorem nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark
     (e hbar m probeEnergy : ℝ) (_hhbar : hbar ≠ 0)
     (_hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0) :
-    nonCrossingHallConductivity e hbar m probeEnergy +
+    nonCrossingHallConductivity e hbar m probeEnergy _hhbar _hden +
         (4 * e ^ 2 / planckConstantFromReduced hbar) *
           (probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
             (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) =
@@ -91,7 +91,7 @@ theorem nonCrossingSkew_mul_whiteNoiseSkew_neg
 theorem intrinsic_add_sideJump_add_skew_eq_whiteNoiseHallBenchmark
     (e hbar m probeEnergy : ℝ) (hhbar : hbar ≠ 0)
     (hprobe : probeEnergy ≠ 0) :
-    intrinsicHallConductivity e hbar m probeEnergy +
+    intrinsicHallConductivity e hbar m probeEnergy hhbar +
         (-(e ^ 2 / planckConstantFromReduced hbar) *
           (2 * m * (probeEnergy ^ 2 - m ^ 2) /
             (probeEnergy * (probeEnergy ^ 2 + 3 * m ^ 2)))) +
@@ -180,7 +180,7 @@ or a condition on the integral. No limit or regulator is involved. -/
 theorem integral_adoPsiBesselIntegrand (Y₀ Y₁ : ℝ → ℂ) (a b : ℝ)
     (ha : 0 < a) (hb : 0 < b)
     (h₀ : ∀ s ∈ Set.uIcc a b, HasDerivAt Y₀ (-Y₁ s) s)
-    (h₁ : ∀ s ∈ Set.uIcc a b, HasDerivAt Y₁ (Y₀ s - Y₁ s / (s : ℂ)) s) :
+    (h₁ : ∀ s ∈ Set.uIcc a b, 0 < s → HasDerivAt Y₁ (Y₀ s - Y₁ s / (s : ℂ)) s) :
     let J := fun (n : ℕ) (s : ℝ) => Complex.besselJ n (s : ℂ)
     let F := fun s : ℝ =>
       ((s : ℂ) * ((J 0 s) ^ 2 + (J 1 s) ^ 2) - J 0 s * J 1 s) *
@@ -202,7 +202,7 @@ theorem integral_adoPsiBesselIntegrand (Y₀ Y₁ : ℝ → ℂ) (a b : ℝ)
     have hJ₁' : HasDerivAt (J 1) (J 0 s - J 1 s / (s : ℂ)) s :=
       hJ₁.congr_deriv (by field_simp [hn]; linear_combination hrec)
     have hA := (hr.mul ((hJ₀.pow 2).add (hJ₁'.pow 2))).sub (hJ₀.mul hJ₁')
-    have hB := (hr.mul ((hJ₀.mul (h₀ s hs)).add (hJ₁'.mul (h₁ s hs)))).sub (hJ₁'.mul (h₀ s hs))
+    have hB := (hr.mul ((hJ₀.mul (h₀ s hs)).add (hJ₁'.mul (h₁ s hs ((lt_min ha hb).trans_le hs.1))))).sub (hJ₁'.mul (h₀ s hs))
     have dA := hA.congr_deriv (show _ = J 0 s * J 1 s / (s : ℂ) by
       simp only [Pi.add_apply, Pi.pow_apply]
       field_simp
@@ -220,10 +220,11 @@ theorem integral_adoPsiBesselIntegrand (Y₀ Y₁ : ℝ → ℂ) (a b : ℝ)
   apply intervalIntegral.integral_eq_sub_of_hasDerivAt deriv
   apply ContinuousOn.intervalIntegrable
   intro s hs
+  have _hs : 0 < s := (lt_min ha hb).trans_le hs.1
   have j (n : ℕ) := (besselJ_nat_hasDerivAt n (s : ℂ)).comp_ofReal.continuousAt.continuousWithinAt
     (s := Set.uIcc a b)
   exact (((j 1).pow 2).mul (((j 1).mul (h₀ s hs).continuousAt.continuousWithinAt).add
-    ((j 0).mul (h₁ s hs).continuousAt.continuousWithinAt))).add
+    ((j 0).mul (h₁ s hs ((lt_min ha hb).trans_le hs.1)).continuousAt.continuousWithinAt))).add
     ((((j 0).mul (j 1)).mul (h₀ s hs).continuousAt.continuousWithinAt).mul ((j 0).sub (j 2)))
 
 /-- The actual zero-width NCA Hall tensor plus the two *reference* Bessel
@@ -232,7 +233,7 @@ the Ψ result additionally needs the Neumann recurrences and independent endpoin
 data, not an assumed integral value. The auxiliary Bessel cutoffs are not the
 physical momentum cutoff or a proof of replacing the regulated crossed trace. -/
 theorem tendsto_bornLadder_add_adoBesselReferences
-    (e v m μ hbar pMax : ℝ) (hv : v ≠ 0) (hh : 0 < hbar) (hm : |m| < μ)
+    (e v m μ hbar pMax : ℝ) [NeZero hbar] (hv : v ≠ 0) (hh : 0 < hbar) (hm : |m| < μ)
     (hp : μ ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (Y₀ Y₁ : ℝ → ℂ)
     (hW : ∀ r : ℝ, 0 < r → Complex.besselJ 1 (r : ℂ) * Y₀ r -
@@ -273,7 +274,7 @@ theorem tendsto_bornLadder_add_adoBesselReferences
     have hpos (s : ℝ) (hs : s ∈ Set.uIcc (lo n) (hi n)) : 0 < s :=
       lt_of_lt_of_le (lt_min hn htop) hs.1
     exact (integral_adoPsiBesselIntegrand Y₀ Y₁ (lo n) (hi n) hn htop
-      (fun s hs => h₀ s (hpos s hs)) (fun s hs => h₁ s (hpos s hs))).symm
+      (fun s hs => h₀ s (hpos s hs)) (fun s _ hs => h₁ s hs)).symm
   have hx := ((tendsto_integral_wronskianBesselIntegrand_one_div_pi
     (fun r => Complex.besselJ 1 (r : ℂ) * Y₀ r - Complex.besselJ 0 (r : ℂ) * Y₁ r) hW).comp hu).const_mul
     ((Real.pi : ℂ) * X)
@@ -284,7 +285,7 @@ theorem tendsto_bornLadder_add_adoBesselReferences
   have hN := (FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder.tendsto_hallComponent_nonCrossing
     e v m μ hbar pMax hv hh hm hp).comp hw
   have H := (hN.add hx).add (hΨ.const_mul ((Real.pi : ℂ) * X / 2))
-  have ht : (nonCrossingHallConductivity e hbar m μ : ℂ) + X =
+  have ht : (nonCrossingHallConductivity e hbar m μ hh.ne' (hallDenominator_ne_zero hm) : ℂ) + X =
       ((-(8 * e ^ 2 / planckConstantFromReduced hbar) * (μ * m ^ 3 / (μ ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ) := by
     dsimp only [X]
     rw [← Complex.ofReal_add]

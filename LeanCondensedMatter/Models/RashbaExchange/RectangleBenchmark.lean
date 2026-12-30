@@ -1,6 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
 import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
 import LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
 import LeanCondensedMatter.Math.Geometry.SiteCoordinates
 
@@ -55,9 +56,8 @@ def system : BoundedFreeSystem OneParticleSpace :=
 
 /-- The final index of the descending finite spectral ordering. -/
 def occupied : Fin (Module.finrank ℂ OneParticleSpace) :=
-  ⟨Module.finrank ℂ OneParticleSpace - 1, by
-    have h := Module.finrank_pos (R := ℂ) (M := OneParticleSpace)
-    omega⟩
+  have h : 1 ≤ Module.finrank ℂ OneParticleSpace := Module.finrank_pos
+  ⟨Module.finrank ℂ OneParticleSpace - 1, by omega⟩
 
 /-- The selected energy really is minimal among the entire one-particle spectrum. -/
 theorem occupied_energy_min (i : Fin (Module.finrank ℂ OneParticleSpace)) :
@@ -218,7 +218,7 @@ theorem conductivityYX_eq_finiteLehmannTable :
       (finiteLehmannTableOfEigenbasis system data (F spinDisplacementY) (F chargeSourceX)) / 6 := by
   intro F data
   have h := displacementConductivity_oneParticleFock_eq_finiteLehmannTable
-    ⟨6, by norm_num⟩ system many (finiteSecondQuantization_ofAlgebraic hopping).symm rfl data occupied
+    ⟨6, by norm_num⟩ system many (boundedOneBodyOperator_apply_oneParticle hopping) rfl data occupied
     (by simp [data, EnergyEigenbasisLehmannData.ofSingleOccupied])
     (F spinDisplacementY) (F chargeSourceX) (7 / 10) (1 / 5) (by norm_num)
   have lift (A : Module.End ℂ (SpinfulMode Site →₀ ℂ)) :

@@ -26,14 +26,15 @@ def radialStateCount (d : ℕ) (coefficient radius : ℝ) : ℝ :=
 
 /-- Density-of-states factor of a single regular radial shell.
 Physical use assumes a positive dimension and radius and nonzero slope. -/
-def radialDensityOfStates (d : ℕ) (coefficient radius slope : ℝ) : ℝ :=
+def radialDensityOfStates (d : ℕ) (coefficient radius slope : ℝ)
+    (_hd : 0 < d) (_hslope : slope ≠ 0) : ℝ :=
   coefficient * ((d : ℝ) * radius ^ (d - 1) / |slope|)
 
 /-- The radial DOS is positive for positive geometric factors and nonzero slope. -/
 theorem radialDensityOfStates_pos (d : ℕ) (coefficient radius slope : ℝ)
     (hd : 0 < d) (hcoefficient : 0 < coefficient)
     (hradius : 0 < radius) (hslope : slope ≠ 0) :
-    0 < radialDensityOfStates d coefficient radius slope :=
+    0 < radialDensityOfStates d coefficient radius slope hd hslope :=
   mul_pos hcoefficient
     (div_pos (mul_pos (Nat.cast_pos.mpr hd) (pow_pos hradius _))
       (abs_pos.mpr hslope))
@@ -41,10 +42,10 @@ theorem radialDensityOfStates_pos (d : ℕ) (coefficient radius slope : ℝ)
 /-- On an increasing inverse branch the DOS is the energy derivative of the
 normalized radial state count, in arbitrary natural dimension. -/
 theorem hasDerivAt_radialStateCount_of_inverseSlope
-    (d : ℕ) (coefficient μ slope : ℝ) (radius : ℝ → ℝ) (hslope : 0 < slope)
+    (d : ℕ) (hd : 0 < d) (coefficient μ slope : ℝ) (radius : ℝ → ℝ) (hslope : 0 < slope)
     (hradius : HasDerivAt radius slope⁻¹ μ) :
     HasDerivAt (fun E => radialStateCount d coefficient (radius E))
-      (radialDensityOfStates d coefficient (radius μ) slope) μ := by
+      (radialDensityOfStates d coefficient (radius μ) slope hd hslope.ne') μ := by
   rw [radialDensityOfStates, abs_of_pos hslope, div_eq_mul_inv]
   exact (hradius.pow d).const_mul coefficient
 

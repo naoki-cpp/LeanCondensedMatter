@@ -1,7 +1,8 @@
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity
-import LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.FreeEvolution
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.LadderProducts
 import Mathlib.Algebra.Module.LinearMap.End
 import Mathlib.Tactic.Module
@@ -48,17 +49,16 @@ private theorem grandCanonicalGibbsExpectation_operator_comp_rotate
     (hR : A.comp (C.ladderOperator create annihilate) ∈ grandCanonicalGibbsDomain ε β μ) :
     grandCanonicalGibbsExpectation ε β μ hsum ⟨(C.ladderOperator create annihilate).comp A, hL⟩ =
       C.kmsFactor (fun i => ε i - μ) β * grandCanonicalGibbsExpectation ε β μ hsum ⟨A.comp (C.ladderOperator create annihilate), hR⟩ := by
+  classical
   let ξ : Mode → ℝ := fun i => ε i - μ
   let W := Common.diagonalEvolution (freeEigenvalue ξ) (-β)
-  have hs : Finsupp.CarriesShift (freeEigenvalue ξ) (C.ladderOperator create annihilate) (C.energyShift ξ) := by
-    cases C with
-    | annihilation i => exact carriesEnergyShift_annihilate ξ i
-    | creation i => exact carriesEnergyShift_create ξ i
   have hmove : W.comp (C.ladderOperator create annihilate) = C.kmsFactor ξ β • (C.ladderOperator create annihilate).comp W := by
     simpa only [W, Module.End.mul_eq_comp, LadderLabel.kmsFactor,
       neg_mul, Complex.ofReal_mul, Complex.ofReal_neg] using
       Common.diagonalEvolution_comp_of_carriesShift (freeEigenvalue ξ) (C.energyShift ξ) (-β)
-        (C.ladderOperator create annihilate) hs
+        (C.ladderOperator create annihilate)
+        ((exchangeAlgebra (Mode := Mode)).carriesShift_ladderOperator
+          numberOperator_eq_diagonalOperator ξ C)
   have hcyclic : Finsupp.tsumTrace ((C.ladderOperator create annihilate).comp (W.comp A)) =
       Finsupp.tsumTrace ((W.comp A).comp (C.ladderOperator create annihilate)) := by
     cases C with

@@ -109,26 +109,21 @@ theorem zeroTemperatureOccupation_eq_dirac (b : TwoBand) (px py μ : ℝ) :
   simp only [zeroTemperatureOccupation, lt_sub_iff_add_lt']
 
 /-- Away from degeneracy the scalar dispersion leaves the band projectors unchanged. -/
-theorem bandProjector_eq_dirac (b : TwoBand) (px py : ℝ) (hE : spinOrbitEnergy p px py ≠ 0) :
+theorem bandProjector_eq_dirac (b : TwoBand) (px py : ℝ) (_hE : spinOrbitEnergy p px py ≠ 0) :
     bandProjector p b px py =
       MassiveDirac.bandProjector b (-p.rashbaVelocity) p.exchangeSplitting (-py) px := by
-  have hD : MassiveDirac.energy (-p.rashbaVelocity) p.exchangeSplitting (-py) px ≠ 0 := by
-    rwa [← spinOrbitEnergy_eq_dirac]
-  have hs : bandSign b / spinOrbitEnergy p px py =
-      bandSign b / MassiveDirac.energy (-p.rashbaVelocity) p.exchangeSplitting (-py) px := by
-    rw [div_eq_div_iff hE hD, spinOrbitEnergy_eq_dirac]
-  rw [bandProjector, MassiveDirac.bandProjector, spinHamiltonian_eq_dirac, hs]
+  rw [bandProjector, MassiveDirac.bandProjector, spinHamiltonian_eq_dirac, spinOrbitEnergy_eq_dirac]
 
 /-- The scalar velocities drop out of the interband trace. The momentum
 rotation preserves orientation, so the signed Dirac mass is Δ. -/
 theorem forceMatrixBerryCurvature_eq_dirac (b : TwoBand) (px py : ℝ)
     (hE : spinOrbitEnergy p px py ≠ 0) :
-    forceMatrixBerryCurvature p b px py =
+    forceMatrixBerryCurvature p b px py hE =
       MassiveDirac.berryCurvature b (-p.rashbaVelocity) p.exchangeSplitting (-py) px := by
   have hD : MassiveDirac.energy (-p.rashbaVelocity) p.exchangeSplitting (-py) px ≠ 0 := by
     rwa [← spinOrbitEnergy_eq_dirac]
   rw [forceMatrixBerryCurvature_eq_berryCurvature _ _ _ _ hE, berryCurvature,
-    MassiveDirac.berryCurvature, neg_sq]
+    MassiveDirac.berryCurvature, ite_eq_right hE, ite_eq_right hD, neg_sq]
   have h2 : (2 : ℝ) ≠ 0 := by norm_num
   rw [div_eq_div_iff (mul_ne_zero h2 (pow_ne_zero 3 hE)) (mul_ne_zero h2 (pow_ne_zero 3 hD)),
     spinOrbitEnergy_eq_dirac]

@@ -76,12 +76,10 @@ theorem tendsto_firstHarmonicBoundary_zero
   let cutoff : ℝ := max 1 (2 * ‖center‖ / v ^ 2)
   let coeff : ℝ := 4 * Real.pi / v ^ 2
   have hv2 : 0 < v ^ 2 := sq_pos_of_ne_zero hv
-  have hpoint (p : ℝ) (hp : cutoff ≤ p) :
+  have hpoint (p : ℝ) (hp : cutoff ≤ p) (hp0 : 0 < p) :
       ‖(p : ℂ) * polarFourierAngularKernel 1 (p * c) *
           ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹‖ ≤
         coeff / p := by
-    have hp1 : 1 ≤ p := (le_max_left _ _).trans hp
-    have hp0 : 0 < p := by linarith
     have hK := (polarFourierAngularKernel_norm_le 1) (p * c)
     have hD := norm_inv_le_inv_half_sq
       v p (center) hv hp
@@ -114,8 +112,8 @@ theorem tendsto_firstHarmonicBoundary_zero
       Filter.atTop (nhds 0) := by
     apply squeeze_zero'
     · exact Filter.Eventually.of_forall fun p => norm_nonneg _
-    · filter_upwards [Filter.eventually_ge_atTop cutoff] with p hp
-      exact hpoint p hp
+    · refine (Filter.eventually_ge_atTop cutoff).mono fun p hp => ?_
+      exact hpoint p hp (zero_lt_one.trans_le ((le_max_left _ _).trans hp))
     · exact hlimit
   exact (tendsto_zero_iff_norm_tendsto_zero).2 hnorm
 

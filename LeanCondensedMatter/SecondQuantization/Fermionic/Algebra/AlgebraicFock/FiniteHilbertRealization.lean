@@ -3,6 +3,7 @@ import Mathlib.Analysis.Matrix.Hermitian
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.LinearMap
@@ -98,6 +99,25 @@ def finiteHilbertDgamma (b : Module.Basis Mode ℂ V) :
         finiteHilbertOperatorAlgEquiv b (dGamma V T)⁆
     rw [← dGamma_lie]
     simp only [LieRing.of_associative_ring_bracket, map_sub, map_mul]
+
+/-- In occupation coordinates the lift uses the one-particle matrix in the chosen basis. -/
+theorem finiteHilbertDgamma_eq_occupationDgamma (b : Module.Basis Mode ℂ V) (A : V →ₗ[ℂ] V) :
+    finiteHilbertDgamma b A = Common.finiteHilbertOperatorAlgEquiv
+      (occupationDgamma (fun i j => b.repr (A (b j)) i)) :=
+  congrArg (fun T => Common.finiteHilbertOperatorAlgEquiv T)
+    (occupationConjugate_dGamma_eq_occupationDgamma b A)
+
+/-- In an eigenbasis, each occupied mode contributes its eigenvalue once. -/
+theorem finiteHilbertDgamma_basisState_of_eigenbasis
+    (b : Module.Basis Mode ℂ V) (A : V →ₗ[ℂ] V) (a : Mode → ℂ)
+    (ha : ∀ i, A (b i) = a i • b i) (n : Occupation Mode) :
+    finiteHilbertDgamma b A (Common.finiteHilbertBasisState n) =
+      (∑ i ∈ n, a i) • Common.finiteHilbertBasisState n := by
+  change Common.finiteHilbertOperatorAlgEquiv (occupationConjugate b (dGamma V A))
+    (Common.finiteHilbertBasisState n) = _
+  rw [occupationConjugate_dGamma_eq_diagonalOperator b A a ha,
+    Common.finiteHilbertOperator_basisState, Finsupp.diagonalOperator_single, map_smul,
+    Common.finiteHilbertFockEquiv_basisState]
 
 /-- The finite-Hilbert operator realization acts on the corresponding vector coordinates. -/
 theorem finiteHilbertOperator_apply (b : Module.Basis Mode ℂ V)
@@ -228,6 +248,19 @@ theorem finiteHilbertOneParticleEmbedding_apply (b : OrthonormalBasis Mode ℂ H
     (v : H) :
     finiteHilbertOneParticleEmbedding b v =
       finiteHilbertEquiv b.toBasis (oneParticle H v) := rfl
+
+/-- A density interaction between distinct modes vanishes on the entire
+one-particle sector. Equal-mode terms would act as one-body potentials. -/
+theorem densityDensityInteractionHamiltonian_apply_oneParticle
+    (b : OrthonormalBasis Mode ℂ H) (V : Mode → Mode → ℝ)
+    (hV : ∀ i, V i i = 0) (v : H) :
+    Common.finiteHilbertOperatorAlgEquiv (densityDensityInteractionHamiltonian V)
+      (finiteHilbertOneParticleEmbedding b v) = 0 := by
+  rw [← b.toBasis.sum_repr v]
+  simp only [map_sum, map_smul, finiteHilbertOneParticleEmbedding_apply,
+    finiteHilbertEquiv_oneParticle_basis, Common.finiteHilbertOperator_basisState,
+    densityDensityInteractionHamiltonian_basisState]
+  simp [hV]
 
 /-! ## Continuous second quantization -/
 
@@ -415,6 +448,18 @@ abbrev boundedOneBodyOperator :
       (Common.FiniteHilbertFock (Occupation Site) →L[ℂ]
         Common.FiniteHilbertFock (Occupation Site)) :=
   AlgebraicFock.finiteHilbertDgamma Finsupp.basisSingleOne
+
+/-- The hopping operator in occupation coordinates intertwines the canonical
+one-particle embedding with the original hopping in Hilbert coordinates. -/
+theorem boundedOneBodyOperator_apply_oneParticle
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (v : EuclideanSpace ℂ Site) :
+    boundedOneBodyOperator K
+        (AlgebraicFock.finiteHilbertOneParticleEmbedding (EuclideanSpace.basisFun Site ℂ) v) =
+      AlgebraicFock.finiteHilbertOneParticleEmbedding (EuclideanSpace.basisFun Site ℂ)
+        (Common.finiteHilbertOperatorAlgEquiv K v) := by
+  rw [← show AlgebraicFock.finiteSecondQuantization (Common.finiteHilbertOperatorAlgEquiv K) =
+    boundedOneBodyOperator K from AlgebraicFock.finiteSecondQuantization_ofAlgebraic K]
+  exact AlgebraicFock.finiteSecondQuantization_apply_oneParticle _ _
 
 /-- A Hermitian one-particle matrix lifts to a self-adjoint finite-Fock operator. -/
 theorem isSelfAdjoint_boundedOneBodyOperator

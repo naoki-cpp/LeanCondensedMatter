@@ -16,8 +16,8 @@ namespace QuantumTheory.Transport
 noncomputable section
 
 /-- Rescale an already-normalized sheet conductivity by `h/e²`. The physical
-unit requires nonzero charge and positive ℏ; the algebraic map is total. -/
-def dimensionlessSheetConductivity (e hbar : ℝ) : ℂ →L[ℂ] ℂ :=
+unit requires nonzero charge and positive ℏ. -/
+def dimensionlessSheetConductivity (e hbar : ℝ) (_he : e ≠ 0) : ℂ →L[ℂ] ℂ :=
   ((planckConstantFromReduced hbar / e ^ 2 : ℝ) : ℂ) • ContinuousLinearMap.id ℂ ℂ
 
 /-- Dimensionless longitudinal and antisymmetric Hall coordinates. -/
@@ -28,10 +28,10 @@ structure DimensionlessConductivityPair where
   sxy : ℂ
 
 /-- Extract `σxx` and `(σxy − σyx)/2`, not the unprojected off-diagonal entry. -/
-def ConductivityTensor.dimensionlessPair (e hbar : ℝ) (σ : ConductivityTensor (Fin 2)) :
+def ConductivityTensor.dimensionlessPair (e hbar : ℝ) (he : e ≠ 0) (σ : ConductivityTensor (Fin 2)) :
     DimensionlessConductivityPair :=
-  ⟨dimensionlessSheetConductivity e hbar (σ.longitudinal 0),
-    dimensionlessSheetConductivity e hbar (σ.hallComponent 0 1)⟩
+  ⟨dimensionlessSheetConductivity e hbar he (σ.longitudinal 0),
+    dimensionlessSheetConductivity e hbar he (σ.hallComponent 0 1)⟩
 
 end
 end QuantumTheory.Transport

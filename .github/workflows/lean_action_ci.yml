@@ -201,10 +201,8 @@ jobs:
       - name: Check mathematical domains
         if: ${{ !cancelled() && steps.lean-build.outcome == 'success' && needs.changes.outputs.lean == 'true' }}
         timeout-minutes: 15
-        env:
-          # A pull request checkout is a merge commit with the target branch as first parent.
-          DOMAIN_BASE: HEAD^1
-        run: lake env lean scripts/CheckMathematicalDomains.lean
+        # Report the full backlog even when it exceeds Lean’s default of 100 errors.
+        run: lake env lean -DmaxErrors=10000 scripts/CheckMathematicalDomains.lean
 
       - name: Report operator normal-form candidates (advisory)
         if: ${{ !cancelled() && steps.lean-build.outcome == 'success' && needs.changes.outputs.lean == 'true' }}

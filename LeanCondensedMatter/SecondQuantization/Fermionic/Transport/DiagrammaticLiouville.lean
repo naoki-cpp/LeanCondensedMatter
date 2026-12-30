@@ -23,6 +23,8 @@ zero-switching identity is part of the germ comparison.
 
 namespace SecondQuantization.Fermionic.Transport
 
+open scoped QuantumTheory.PeierlsPhase
+
 open QuantumTheory QuantumTheory.LinearResponse ContinuousLinearMap Filter
 open scoped Topology BigOperators
 
@@ -114,7 +116,7 @@ def peierlsCouplingHamiltonian (b : Module.Basis Mode ℂ (Site →₀ ℂ))
 Its current and contact vertices stay fixed as the interaction coupling varies. -/
 def peierlsLiouvilleResponse (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (β μ q hbar : ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (β μ q hbar : ℝ) [NeZero hbar]
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (z lam : ℂ) : ℂ :=
   let H := peierlsCouplingHamiltonian b K μ g lam
   (peierlsResponseChannel b geometry measured source K hbar q).liouvilleResponse
@@ -132,7 +134,7 @@ causal Peierls channel with its normalized Gibbs state and unchanged mixed conta
 theorem peierlsLiouvilleResponse_ofReal_eq_causal
     (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)
     (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (β μ q hbar : ℝ) (hhbar : 0 < hbar)
+    (β μ q hbar : ℝ) [NeZero hbar] (hhbar : 0 < hbar)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (t ω η : ℝ) (hη : 0 < η)
     (ht : IsSelfAdjoint (peierlsCouplingHamiltonian b K μ g (t : ℂ))) :
     let system : BoundedFreeSystem Fock := ⟨⟨_, ht⟩, hbar, hhbar⟩
@@ -184,7 +186,7 @@ self-adjoint center rather than being supplied as independent numerical conditio
 theorem analyticAt_peierlsLiouvilleResponse
     (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)
     (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (β μ q hbar : ℝ) (hhbar : 0 < hbar)
+    (β μ q hbar : ℝ) [NeZero hbar] (hhbar : 0 < hbar)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) {z : ℂ} (hz : z.im ≠ 0)
     (h₀ : IsSelfAdjoint (peierlsCouplingHamiltonian b K μ g 0)) :
     AnalyticAt ℂ (peierlsLiouvilleResponse b geometry measured source K β μ q hbar g z) 0 := by
@@ -202,7 +204,7 @@ connected coefficient plus its one-insertion contact coefficient. -/
 theorem taylorSeries_peierlsLiouvilleResponse_at_matsubara
     (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)
     (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (hhbar : 0 < hbar) (m : ℤ) (hm : 0 < m)
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] (hβ : 0 < β) (hhbar : 0 < hbar) (m : ℤ) (hm : 0 < m)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
     (hreal : ∀ᶠ t : ℝ in 𝓝 0, IsSelfAdjoint (peierlsCouplingHamiltonian b K μ g (t : ℂ))) :
     let ν := 2 * Real.pi * (m : ℝ) / β
@@ -241,7 +243,7 @@ theorem finiteWeightedSum_peierlsLiouvilleConductivity_ofReal_eq_causal
     {Ω : Type*} [Fintype Ω] (weight : Ω → ℂ) (volume : QuantumTheory.Transport.PositiveVolume)
     (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)
     (measured source : E →ₗ[ℝ] ℝ) (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (β μ q hbar : ℝ) (hhbar : 0 < hbar)
+    (β μ q hbar : ℝ) [NeZero hbar] (hhbar : 0 < hbar)
     (g : Ω → Common.NumberConservingVertexLabel Mode r → ℂ) (t ω η : ℝ)
     (hη : 0 < η) (ht : ∀ s, IsSelfAdjoint (peierlsCouplingHamiltonian (b s) (K s) μ (g s) (t : ℂ))) :
     let system (s : Ω) : BoundedFreeSystem Fock := ⟨⟨_, ht s⟩, hbar, hhbar⟩
@@ -267,7 +269,7 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse
     {Ω : Type*} [Fintype Ω] (weight : Ω → ℂ)
     (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)
     (measured source : E →ₗ[ℝ] ℝ) (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (β μ q hbar : ℝ) (hhbar : 0 < hbar)
+    (β μ q hbar : ℝ) [NeZero hbar] (hhbar : 0 < hbar)
     (g : Ω → Common.NumberConservingVertexLabel Mode r → ℂ) {z : ℂ} (hz : z.im ≠ 0)
     (h₀ : ∀ s, IsSelfAdjoint (peierlsCouplingHamiltonian (b s) (K s) μ (g s) 0)) :
     let H := fun s => peierlsCouplingHamiltonian (b s) (K s) μ (g s)
@@ -321,7 +323,7 @@ theorem taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara
     {Ω : Type*} [Fintype Ω] (weight : Ω → ℂ)
     (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)
     (measured source : E →ₗ[ℝ] ℝ) (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (hhbar : 0 < hbar)
+    (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] (hβ : 0 < β) (hhbar : 0 < hbar)
     (m : ℤ) (hm : 0 < m) (g : Ω → Common.NumberConservingVertexLabel Mode r → ℂ)
     (hK : ∀ s i, K s (b s i) = (ε s i : ℂ) • b s i)
     (hreal : ∀ s, ∀ᶠ t : ℝ in 𝓝 0,

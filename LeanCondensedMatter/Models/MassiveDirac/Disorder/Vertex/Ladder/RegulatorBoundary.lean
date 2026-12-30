@@ -26,13 +26,13 @@ open Filter
 
 /-- Zero-broadening boundary of the determinant of the normalized in-plane Born-Dyson ladder. -/
 noncomputable def finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   (1 - Matrix.planarRotationBlock (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
       v m probeEnergy disorderStrength hbar pMax)).det
 
 /-- Canonical zero-broadening boundary of the solved in-plane ladder for a bare `σₓ` source. -/
 noncomputable def finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) : Fin 2 → ℂ :=
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : Fin 2 → ℂ :=
   inPlaneLadderSolvedVector
     (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
       v m probeEnergy disorderStrength hbar pMax)
@@ -105,11 +105,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVector_broadening_zero
       (1 - Matrix.planarRotationBlock (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
           regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax)).det ≠ 0 := by
     simpa [finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary] using hdet
-  simp only [finiteCutoffContinuumBornDysonLadderSolvedVector,
-    finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
-    inPlaneLadderSolvedVector]
-  refine Matrix.tendsto_inv_mulVec (tendsto_const_nhds.sub ?_) tendsto_const_nhds hdet'
-  exact Matrix.continuous_planarRotationBlock.continuousAt.tendsto.comp hrung
+  exact tendsto_inPlaneLadderSolvedVector hrung hdet'
 
 end
 

@@ -48,7 +48,7 @@ theorem integral_weighted_resolvent_rescale
 nonzero real squared velocity; the sign of their imaginary part is
 also preserved. -/
 theorem im_div_ofReal_sq
-    (v : ℝ) (center : ℂ) :
+    (v : ℝ) (center : ℂ) (_hv : v ≠ 0) :
     (center / (v : ℂ) ^ 2).im = center.im / v ^ 2 := by
   rw [show (v : ℂ) ^ 2 = ((v ^ 2 : ℝ) : ℂ) by norm_cast]
   exact Complex.div_ofReal_im center (v ^ 2)
@@ -61,12 +61,12 @@ is required. -/
 theorem fourierTransform_rescale
     (v c : ℝ) (center : ℂ) (hv : v ≠ 0) (hc : c ≠ 0)
     (hcenter : center.im ≠ 0) :
-    fourierTransform v c center =
+    fourierTransform v c center hv hc =
       ((v : ℂ) ^ 2)⁻¹ *
-        fourierTransform 1 c (center / (v : ℂ) ^ 2) := by
+        fourierTransform 1 c (center / (v : ℂ) ^ 2) one_ne_zero hc := by
   have hcenter' :
       (center / (v : ℂ) ^ 2).im ≠ 0 := by
-    rw [im_div_ofReal_sq]
+    rw [im_div_ofReal_sq _ _ hv]
     exact div_ne_zero hcenter (pow_ne_zero 2 hv)
   have hvel := tendsto_fourierIntegral
     v c center hv hc hcenter
@@ -82,7 +82,7 @@ theorem fourierTransform_rescale
 open scoped ComplexOrder
 
 /-- Principal square root under rescaling by a real square. -/
-private theorem sqrt_div_ofReal_sq (v : ℝ) (center : ℂ) :
+private theorem sqrt_div_ofReal_sq (v : ℝ) (center : ℂ) (_hv : v ≠ 0) :
     Complex.sqrt (center / (v : ℂ) ^ 2) = Complex.sqrt center / (|v| : ℝ) := by
   have hn : 0 ≤ (v ^ 2)⁻¹ := inv_nonneg.mpr (sq_nonneg _)
   have harg : center.arg + (((v ^ 2)⁻¹ : ℝ) : ℂ).arg ∈ Set.Ioc (-Real.pi) Real.pi := by
@@ -101,12 +101,12 @@ two-dimensional resolvent formula. The hypothesis remains unproved.
 With full angular measure and the denominator s − v²p² the coefficient
 is −iπ²/v², see [Alexander, Cor. 2.2.13](https://angusalexander.me/pdf/thesis.pdf#page=29). -/
 theorem fourierTransform_eq_hankel_of_one
-    (hunit : ∀ (r : ℝ) (z : ℂ), 0 < r → 0 < z.im →
-      fourierTransform 1 r z =
+    (hunit : ∀ (r : ℝ) (z : ℂ), ∀ hr : 0 < r, 0 < z.im →
+      fourierTransform 1 r z one_ne_zero hr.ne' =
         -(Complex.I * (Real.pi : ℂ) ^ 2) * Complex.hankelH1Zero (Complex.sqrt z * r))
     (v : ℝ) (hv : v ≠ 0) :
-    ∀ (c : ℝ) (s : ℂ), c ≠ 0 → s.im ≠ 0 →
-      fourierTransform v c s =
+    ∀ (c : ℝ) (s : ℂ), ∀ hc : c ≠ 0, s.im ≠ 0 →
+      fourierTransform v c s hv hc =
         if 0 < s.im then
           -(Complex.I * ((Real.pi : ℂ) ^ 2 / (v : ℂ) ^ 2)) *
             Complex.hankelH1Zero (Complex.sqrt s * ((|c| / |v| : ℝ) : ℂ))
@@ -117,10 +117,10 @@ theorem fourierTransform_eq_hankel_of_one
       Complex.hankelH1Zero (Complex.sqrt z * ((r / |v| : ℝ) : ℂ)))).mpr ?_
   intro r s hr hs
   have him : 0 < (s / (v : ℂ) ^ 2).im := by
-    rw [im_div_ofReal_sq]
+    rw [im_div_ofReal_sq _ _ hv]
     exact div_pos hs (sq_pos_of_ne_zero hv)
   rw [fourierTransform_rescale v r s hv hr.ne' hs.ne', hunit r _ hr him,
-    sqrt_div_ofReal_sq, Complex.ofReal_div,
+    sqrt_div_ofReal_sq _ _ hv, Complex.ofReal_div,
     show Complex.sqrt s / (|v| : ℝ) * (r : ℂ) =
       Complex.sqrt s * ((r : ℂ) / (|v| : ℝ)) by ring]
   ring

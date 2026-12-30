@@ -79,21 +79,6 @@ theorem spectral_jensen_exp_neg_mul (T : H →L[ℂ] H) (hT : IsSelfAdjoint T) (
   rw [hexp]
   linarith only [mul_le_mul_of_nonneg_left h (Real.exp_pos (-β * x₀)).le]
 
-/-- In finite dimension, the lossless diagonal expectation of a self-adjoint operator is the
-weighted sum of the eigenvalues in any supplied orthonormal eigenbasis, with squared basis
-coordinates as weights. -/
-private theorem diagonalExpectationValue_eq_sum_orthonormal_eigenbasis
-    {ι : Type*} [Fintype ι] (T : H →L[ℂ] H) (hT : IsSelfAdjoint T)
-    (b : OrthonormalBasis ι ℂ H) (E : ι → ℝ)
-    (hE : ∀ i, (T : H →ₗ[ℂ] H) (b i) = (E i : ℂ) • b i) (x : H) :
-    diagonalExpectationValue T hT x =
-      ∑ i, E i * ‖b.repr x i‖ ^ 2 := by
-  apply Complex.ofReal_injective
-  rw [coe_diagonalExpectationValue_right, Complex.ofReal_sum]
-  change inner ℂ x ((T : H →ₗ[ℂ] H) x) = _
-  rw [b.inner_map_eq_sum_of_diagonal (T : H →ₗ[ℂ] H) (fun i => (E i : ℂ)) hE x]
-  simp only [Complex.ofReal_mul, b.repr_apply_apply]
-
 /-- For `β ≠ 0`, a unit vector saturates the finite-dimensional exponential Jensen bound
 exactly when its spectral weight is concentrated at a single eigenvalue. -/
 theorem spectral_jensen_exp_neg_mul_eq_iff_eigenvector [FiniteDimensional ℂ H]
@@ -119,42 +104,30 @@ theorem spectral_jensen_exp_neg_mul_eq_iff_eigenvector [FiniteDimensional ℂ H]
       simpa [G] using
         (cfc_apply_eigenvector (T := T) hT (hTb i)
           (f := fun x : ℝ => Real.exp (-β * x)) (by fun_prop))
-    have hw_nonneg (i : Fin (Module.finrank ℂ H)) : 0 ≤ w i := by
-      exact sq_nonneg _
     have hw_sum : ∑ i, w i = 1 := by
-      have hnorm := (EuclideanSpace.norm_sq_eq (b.repr e)).symm
-      simpa [w, he] using hnorm
-    have hmean : ∑ i, w i * E i = x₀ := by
-      simpa only [w, mul_comm] using
-        (diagonalExpectationValue_eq_sum_orthonormal_eigenbasis T hT b E hTb e).symm
-    have hGsum : diagonalExpectationValue G hG e =
-        ∑ i, Real.exp (-β * E i) * w i := by
-      simpa [w] using
-        (diagonalExpectationValue_eq_sum_orthonormal_eigenbasis
-          G hG b (fun i => Real.exp (-β * E i)) hGb e)
+      simpa [w, he] using (EuclideanSpace.norm_sq_eq (b.repr e)).symm
+    have mean (A : H →L[ℂ] H) (hA : IsSelfAdjoint A) (d : Fin (Module.finrank ℂ H) → ℝ)
+        (h : ∀ i, A.toLinearMap (b i) = (d i : ℂ) • b i) :
+        diagonalExpectationValue A hA e = ∑ i, w i * d i := by
+      apply Complex.ofReal_injective
+      simpa only [w, Complex.ofReal_sum, Complex.ofReal_mul, b.repr_apply_apply,
+        coe_diagonalExpectationValue_right, ContinuousLinearMap.coe_coe, mul_comm] using
+        b.inner_map_eq_sum_of_diagonal A.toLinearMap (fun i => (d i : ℂ)) h e
     have hscaled : ∑ i, w i * (-β * E i) = -β * x₀ := by
-      rw [← hmean, Finset.mul_sum]
+      rw [show x₀ = _ from mean T hT E hTb, Finset.mul_sum]
       exact Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _
     have hj := strictConvexOn_exp.map_sum_eq_iff' (p := fun i => -β * E i)
-      (fun i _ => hw_nonneg i) hw_sum (fun _ _ => Set.mem_univ _)
+      (w := w) (fun _ _ => sq_nonneg _) hw_sum (fun _ _ => Set.mem_univ _)
     simp only [smul_eq_mul, hscaled] at hj
     change Real.exp (-β * x₀) = diagonalExpectationValue G hG e at heq
-    have hsupport := hj.mp (heq.trans (hGsum.trans
-      (Finset.sum_congr rfl fun _ _ => mul_comm _ _)))
-    apply b.repr.injective
-    ext i
-    have hcoord := hT.isSymmetric.eigenvectorBasis_apply_self_apply rfl e i
-    change b.repr (T e) i = b.repr ((x₀ : ℂ) • e) i
-    rw [show b.repr (T e) i = (E i : ℂ) * b.repr e i by
-      simpa [E, b] using hcoord]
-    simp only [map_smul]
-    change (E i : ℂ) * b.repr e i = (x₀ : ℂ) * b.repr e i
-    by_cases hcoordzero : b.repr e i = 0
-    · simp [hcoordzero]
-    · have hwpos : 0 < w i := by
-        dsimp [w]
-        exact sq_pos_of_pos (norm_pos_iff.mpr hcoordzero)
-      rw [mul_left_cancel₀ (neg_ne_zero.mpr hβ) (hsupport i (Finset.mem_univ i) hwpos.ne')]
+    have hsupport := hj.mp (heq.trans (mean G hG (fun i => Real.exp (-β * E i)) hGb))
+    change (T : H →ₗ[ℂ] H) e = (x₀ : ℂ) • e
+    rw [← b.sum_repr e, map_sum, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    by_cases h : b.repr e i = 0
+    · simp [h]
+    rw [map_smul, hTb, mul_left_cancel₀ (neg_ne_zero.mpr hβ)
+      (hsupport i (Finset.mem_univ i) (pow_ne_zero 2 (norm_ne_zero_iff.mpr h))), smul_comm]
   · intro heigen
     have hcfc :
         cfc (R := ℝ) (fun x => Real.exp (-β * x)) T e =

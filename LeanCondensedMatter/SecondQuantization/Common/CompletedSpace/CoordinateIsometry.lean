@@ -29,7 +29,7 @@ variable {Config Config' : Type*}
 /-- A family vanishing off an injected range is in ℓᵖ exactly when its reindexed
 coordinates are, for any finite positive exponent. -/
 theorem memℓp_iff_comp_of_vanishes_off_range {E : Type*} [NormedAddCommGroup E]
-    {p : ℝ≥0∞} (hp : 0 < p.toReal) {f : Config → Config'} (hf : Function.Injective f)
+    {p : ℝ≥0∞} (_hpfin : p ≠ ⊤) (hp : 0 < p.toReal) {f : Config → Config'} (hf : Function.Injective f)
     {x : Config' → E} (hx : ∀ c ∉ Set.range f, x c = 0) :
     Memℓp x p ↔ Memℓp (x ∘ f) p := by
   rw [memℓp_gen_iff hp, memℓp_gen_iff hp]

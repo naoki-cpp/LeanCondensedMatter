@@ -69,15 +69,11 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentere
   have hslice : ContinuousOn (fun x : ℝ => F (x, Γ)) (Set.uIcc (-radius) radius) := by
     rw [Set.uIcc_of_le (by linarith : -radius ≤ radius)]
     exact hF.comp (by fun_prop) (fun x hx => ⟨hx, hΓ.le, hsmall.le⟩)
-  have hK (s : ℝ) (hs : s ≠ 0) : Continuous (fun x : ℝ => K s x Γ) := by
-    unfold K
-    refine continuous_const.mul (((Complex.continuous_ofReal.add continuous_const).inv₀ ?_).pow 2)
-    intro x hz
-    exact mul_ne_zero hs hΓ.ne' (by simpa using congrArg Complex.im hz)
-  have hi (s : ℝ) (hs : s ≠ 0) (z : ℂ) :
+  have hi (s : ℝ) (hs : s ^ 2 = 1) (z : ℂ) :
       IntervalIntegrable (fun x => K s x Γ * (F (x, Γ) * z)) MeasureTheory.volume (-radius) radius :=
-    ((hK s hs).continuousOn.mul (hslice.mul continuousOn_const)).intervalIntegrable
-  rw [← intervalIntegral.integral_sub (hi 1 one_ne_zero forward) (hi (-1) (by norm_num) reverse)]
+    ((Lorentzian.continuous_width_mul_inv_sq s Γ hs hΓ.ne').continuousOn.mul
+      (hslice.mul continuousOn_const)).intervalIntegrable
+  rw [← intervalIntegral.integral_sub (hi 1 (by norm_num) forward) (hi (-1) (by norm_num) reverse)]
   apply intervalIntegral.integral_congr
   intro x _
   unfold scalarBastinBandPairContribution
@@ -87,8 +83,11 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentere
     show source + x - source = x by ring]
   simp only [spectralParameter, spectralParameterOfRegulator, SpectralSide.regulator,
     SpectralSide.sign, K, F, D, gap,
-    one_mul, neg_one_mul, Lorentzian.spectralKernel, Complex.ofReal_div, Complex.ofReal_add,
+    one_mul, neg_one_mul, Lorentzian.spectralKernel, ite_eq_right (show 0 < Γ from hΓ).ne', Complex.ofReal_div, Complex.ofReal_add,
     Complex.ofReal_pow, Complex.ofReal_neg]
+  have _hne : (Γ : ℂ) ^ 2 + ((source : ℂ) - (target : ℂ) + (x : ℂ)) ^ 2 ≠ 0 := by
+    have hpos : 0 < Γ := hΓ
+    exact_mod_cast (show Γ ^ 2 + (source - target + x) ^ 2 ≠ 0 by positivity)
   rw [show source + x - target = source - target + x by ring]
   push_cast
   ring
@@ -132,7 +131,8 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero
       exact fun x hx => hC (x, Γ) ⟨hx, hΓ.le, hsmall.le⟩)
     (Eventually.of_forall fun _ => htarget)
   apply hlim.congr'
-  filter_upwards [] with Γ
+  filter_upwards [self_mem_nhdsWithin] with Γ hΓ
+  change 0 < Γ at hΓ
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro E _
@@ -141,7 +141,7 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero
   rw [show target + (E-target) = E by ring] at h
   dsimp only
   rw [h]
-  simp only [F, shift, R, Lorentzian.spectralKernel, Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_pow]
+  simp only [F, shift, R, Lorentzian.spectralKernel, ite_eq_right hΓ.ne', Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_pow]
   rw [add_comm (((E-target : ℝ) : ℂ) ^ 2) ((Γ : ℂ) ^ 2)]
   ring
 

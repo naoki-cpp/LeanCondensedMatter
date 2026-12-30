@@ -36,9 +36,15 @@ def interbandEnergyGap
       -interbandEnergyGap params band px py := by
   simp only [interbandEnergyGap, oppositeBand_oppositeBand, neg_sub]
 
+theorem interbandEnergyGap_ne_zero (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ)
+    (hE : spinOrbitEnergy params px py ≠ 0) :
+    interbandEnergyGap params band px py ≠ 0 :=
+  sub_ne_zero.mpr ((bandEnergy_injective params px py hE).ne (ne_oppositeBand band))
+
 /-- The force-matrix expression for the x-y Berry curvature. -/
 def forceMatrixBerryCurvature
-    (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) : ℝ :=
+    (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ)
+    (_hE : spinOrbitEnergy params px py ≠ 0) : ℝ :=
   2 * (Algebra.projectorBlockTrace Matrix.trace
       (bandProjector params (oppositeBand band) px py) (velocityOperator params 0 px py)
       (bandProjector params band px py) (velocityOperator params 1 px py)).im /
@@ -49,7 +55,7 @@ away from the band degeneracy. -/
 theorem forceMatrixBerryCurvature_eq_berryCurvature
     (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ)
     (hE : spinOrbitEnergy params px py ≠ 0) :
-    forceMatrixBerryCurvature params band px py =
+    forceMatrixBerryCurvature params band px py hE =
       berryCurvature params band px py := by
   let h : InternalSpace.PauliAxis → ℝ := fun a =>
     InternalSpace.pauliAxisComponent a (params.rashbaVelocity * py)
@@ -81,6 +87,7 @@ theorem forceMatrixBerryCurvature_eq_berryCurvature
   rw [hu] at hcurv
   rw [forceMatrixBerryCurvature, Algebra.projectorBlockTrace,
     bandProjector_eq_pauliCombination, bandProjector_eq_pauliCombination,
+    TwoBand.projectorCoefficient_eq _ hE, TwoBand.projectorCoefficient_eq _ hE,
     show interbandEnergyGap params band px py =
       2 * bandSign band * spinOrbitEnergy params px py from
         TwoBand.shiftedEnergy_sub_oppositeBand band
@@ -89,7 +96,7 @@ theorem forceMatrixBerryCurvature_eq_berryCurvature
     map_neg, ← sub_eq_add_neg]
   rw [← hx, ← hy]
   convert hcurv using 1
-  simp [berryCurvature, h, v, w, InternalSpace.pauliAxisComponent]
+  simp [berryCurvature, hE, h, v, w, InternalSpace.pauliAxisComponent]
   ring
 
 end

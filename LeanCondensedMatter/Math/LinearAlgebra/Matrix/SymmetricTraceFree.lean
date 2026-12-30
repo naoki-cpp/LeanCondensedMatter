@@ -45,6 +45,9 @@ def symmetricTraceFreeCoords : symmetricTraceFree K ≃ₗ[K] (Fin 5 → K) wher
     linear_combination -ht
   right_inv q := by funext i; fin_cases i <;> rfl
 
+instance : Module.Finite K (symmetricTraceFree K) :=
+  Module.Finite.equiv (symmetricTraceFreeCoords K).symm
+
 theorem finrank_symmetricTraceFree [StrongRankCondition K] :
     Module.finrank K (symmetricTraceFree K) = 5 := by
   rw [(symmetricTraceFreeCoords K).finrank_eq, Module.finrank_pi, Fintype.card_fin]

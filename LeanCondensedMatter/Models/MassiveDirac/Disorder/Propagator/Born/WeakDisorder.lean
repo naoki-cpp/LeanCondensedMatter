@@ -38,7 +38,7 @@ def continuumBornDisorderStrengthOfDampingScale (v hbar gamma : ℝ) : ℝ :=
 
 /-- The parameterization `W(γ) = 4 γ ℏ² v²` exactly inverts the Born damping scale. -/
 theorem continuumBornDampingScale_disorderStrengthOfDampingScale
-    (v hbar gamma : ℝ) (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
+    (v hbar gamma : ℝ) [NeZero v] [NeZero hbar] (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
     continuumBornDampingScale v
         (continuumBornDisorderStrengthOfDampingScale v hbar gamma) hbar = gamma := by
   unfold continuumBornDampingScale continuumBornDisorderStrengthOfDampingScale
@@ -47,7 +47,7 @@ theorem continuumBornDampingScale_disorderStrengthOfDampingScale
 /-- Quadratic denominator of the Born-dressed two-band propagator. -/
 def continuumBornPauliGreenDenominator
     (side : SpectralSide)
-    (v m px py probeEnergy disorderStrength hbar : ℝ) : ℂ :=
+    (v m px py probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] : ℂ :=
   continuumBornEffectiveEnergy side v probeEnergy disorderStrength hbar ^ 2 -
     continuumBornEffectiveMass side v m disorderStrength hbar ^ 2 -
     ((v ^ 2 * (px ^ 2 + py ^ 2) : ℝ) : ℂ)
@@ -55,7 +55,7 @@ def continuumBornPauliGreenDenominator
 /-- Identity coefficient of the Born-dressed Pauli propagator. -/
 def continuumBornPauliGreenScalarCoefficient
     (side : SpectralSide)
-    (v m px py probeEnergy disorderStrength hbar : ℝ) : ℂ :=
+    (v m px py probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] : ℂ :=
   (continuumBornPauliGreenDenominator
       side v m px py probeEnergy disorderStrength hbar)⁻¹ *
     continuumBornEffectiveEnergy side v probeEnergy disorderStrength hbar
@@ -63,7 +63,7 @@ def continuumBornPauliGreenScalarCoefficient
 /-- Direction-indexed Pauli-vector coefficient of the Born-dressed propagator. -/
 def continuumBornPauliGreenPauliCoefficient
     (axis : PauliAxis) (side : SpectralSide)
-    (v m px py probeEnergy disorderStrength hbar : ℝ) : ℂ :=
+    (v m px py probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] : ℂ :=
   (continuumBornPauliGreenDenominator
       side v m px py probeEnergy disorderStrength hbar)⁻¹ *
     InternalSpace.pauliAxisComponent axis
@@ -75,7 +75,7 @@ def continuumBornPauliGreenPauliCoefficient
 rung. Its real part is even in the spectral side, while its imaginary part changes sign. -/
 theorem continuumBornPauliGreenDenominator_eq_closedForm
     (side : SpectralSide)
-    (v m px py probeEnergy disorderStrength hbar : ℝ) :
+    (v m px py probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] :
     continuumBornPauliGreenDenominator
         side v m px py probeEnergy disorderStrength hbar =
       (((1 - continuumBornDampingScale v disorderStrength hbar ^ 2) *
@@ -94,7 +94,7 @@ theorem continuumBornPauliGreenDenominator_eq_closedForm
 
 /-- The radial Cartesian Born denominators multiply to the canonical real weak-Born RA product. -/
 theorem continuumBornPauliGreenDenominator_retarded_mul_advanced_radial_eq
-    (v m p probeEnergy disorderStrength hbar : ℝ) :
+    (v m p probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] :
     continuumBornPauliGreenDenominator
         .retarded v m p 0 probeEnergy disorderStrength hbar *
       continuumBornPauliGreenDenominator

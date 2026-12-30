@@ -38,13 +38,14 @@ private theorem norm_doublePole (s x η : ℝ) (hs : s ^ 2 = 1) (hη : 0 < η) :
   rw [show s * η * (s * η) = η ^ 2 by calc
     _ = s ^ 2 * η ^ 2 := by ring
     _ = _ := by rw [hs, one_mul]]
-  unfold spectralKernel
+  rw [spectralKernel, ite_eq_right hη.ne']
   rw [div_eq_mul_inv, add_comm]; ring_nf
 
-private theorem continuous_doublePole (s η : ℝ) (hs : s ^ 2 = 1) (hη : η ≠ 0) :
-    Continuous (fun x : ℝ => doublePole s x η) := by
-  unfold doublePole
-  exact continuous_const.mul
+/-- At nonzero width the two signed double poles are continuous on the real axis. -/
+theorem continuous_width_mul_inv_sq (s η : ℝ) (hs : s ^ 2 = 1) (hη : η ≠ 0) :
+    Continuous (fun x : ℝ =>
+      (η : ℂ) * (((x : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I)⁻¹) ^ 2) :=
+  continuous_const.mul
     (((Complex.continuous_ofReal.add continuous_const).inv₀
       (fun x => doublePole_den_ne_zero s x η hs hη)).pow 2)
 
@@ -56,11 +57,13 @@ private theorem integral_doublePole (s radius η : ℝ) (hs : s ^ 2 = 1) (hη : 
   have hderiv (x : ℝ) : HasDerivAt (fun y => -(η : ℂ) * r y) (doublePole s x η) x := by
     have hd : HasDerivAt (fun y : ℝ => (y : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I) 1 x := by
       simpa using Complex.ofRealCLM.hasDerivAt.add_const (((s * η : ℝ) : ℂ) * Complex.I)
+    have _hn : (x : ℂ) + (s : ℂ) * η * Complex.I ≠ 0 := by
+      simpa only [Complex.ofReal_mul] using doublePole_den_ne_zero s x η hs hη
     have hi := (hd.inv (doublePole_den_ne_zero s x η hs hη)).const_mul (-(η : ℂ))
     convert hi using 1
     simp [doublePole, inv_pow, div_eq_mul_inv]
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hderiv x)
-    ((continuous_doublePole s η hs hη).intervalIntegrable (-radius) radius)]
+    ((continuous_width_mul_inv_sq s η hs hη).intervalIntegrable (-radius) radius)]
   change -(η : ℂ) * r radius - (-(η : ℂ) * r (-radius)) = _
   dsimp [r]
   ring
@@ -115,7 +118,7 @@ theorem tendsto_integral_width_mul_inv_sq_mul_zero
       rw [Set.uIcc_of_le (by linarith : -radius ≤ radius)]
       exact hfactor.comp (by fun_prop) (fun x hx => ⟨hx, hη.le, hsmall.le⟩)
     have hi : ContinuousOn (fun x : ℝ => doublePole s x η) (Set.uIcc (-radius) radius) :=
-      (continuous_doublePole s η hs hη.ne').continuousOn
+      (continuous_width_mul_inv_sq s η hs hη.ne').continuousOn
     have h₁ : IntervalIntegrable (fun x => doublePole s x η * factor (x, η))
         volume (-radius) radius := (hi.mul hsli).intervalIntegrable
     have h₂ : IntervalIntegrable (fun x => doublePole s x η * factor (0, 0))

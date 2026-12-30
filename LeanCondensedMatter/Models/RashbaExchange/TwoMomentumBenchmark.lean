@@ -127,10 +127,15 @@ theorem tendsto_zero_frequency_conductivity :
     Tendsto (fun η : ℝ =>
       Transport.finiteConductivityTableValue ⟨1, by norm_num⟩ 1 0 η ⟨table, 0⟩)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds (-1 / 4 : ℂ)) := by
-  have ht := CollinearGrid.tendsto_conductivity_zero_frequency
-    ⟨1, by norm_num⟩ 1 1 1 1 1 py occupation (by norm_num)
-  norm_num [table, py, occupation, Fin.sum_univ_two] at ht ⊢
-  exact ht
+  have _hd (η : ℝ) : ((4 + η ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
+  have hc : ContinuousAt (fun η : ℝ => ((-1 / (4 + η ^ 2) : ℝ) : ℂ)) 0 := by
+    fun_prop (disch := norm_num)
+  have ht : Tendsto (fun η : ℝ => ((-1 / (4 + η ^ 2) : ℝ) : ℂ))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (-1 / 4 : ℂ)) := by
+    simpa using hc.continuousWithinAt (s := Set.Ioi 0) |>.tendsto
+  refine ht.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with η hη
+  exact (zero_frequency_conductivity η hη).symm
 
 end
 end QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark

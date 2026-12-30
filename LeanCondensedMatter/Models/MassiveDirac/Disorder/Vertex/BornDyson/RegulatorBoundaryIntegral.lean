@@ -34,7 +34,7 @@ open scoped Interval
 /-- Zero-broadening boundary of normalized finite-cutoff current-rung entry `(i,j)`. -/
 noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary
     (i j : Fin 2)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   ∫ p in (0 : ℝ)..pMax,
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary
       i j v m p probeEnergy disorderStrength hbar pMax
@@ -43,7 +43,7 @@ noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoeff
 numerators are independent of radial momentum. This total algebraic identity needs no regularity
 or metallic-domain hypothesis. -/
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary_eq_angularNumerator_mul_integral
-    (i j : Fin 2) (v m probeEnergy disorderStrength hbar pMax : ℝ) :
+    (i j : Fin 2) (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary
         i j v m probeEnergy disorderStrength hbar pMax =
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
@@ -62,7 +62,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZero
 
 /-- Canonical zero-broadening boundary of the source-`σₓ` current rung. -/
 noncomputable def finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) : Fin 2 → ℂ :=
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : Fin 2 → ℂ :=
   fun output =>
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary
       output 0 v m probeEnergy disorderStrength hbar pMax
@@ -72,7 +72,7 @@ once one integrable radial bound, eventual strong measurability, and nonvanishin
 denominator on the compact radial interval are supplied. -/
 private theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_broadening_zero_of_dominated
     (i j : Fin 2)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hpMax : 0 ≤ pMax)
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
@@ -124,7 +124,7 @@ private theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRun
 
 theorem continuous_finiteBroadeningBornCurrentRungRadialIntegrand
     (i j : Fin 2)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     Continuous (fun p : ℝ =>
@@ -155,7 +155,7 @@ theorem continuous_finiteBroadeningBornCurrentRungRadialIntegrand
 
 private theorem eventually_norm_finiteCutoffContinuumBornDysonDenominator_lower_bound
     (side : SpectralSide)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hpMax : 0 ≤ pMax) (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hden : ∀ p ∈ Set.Icc (0 : ℝ) pMax,
@@ -224,7 +224,7 @@ interval, the normalized finite-cutoff current-rung integral converges as `η �
 callers to supply separate measurability or domination hypotheses. -/
 theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_broadening_zero_of_boundary_denominator_nonzero
     (i j : Fin 2)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hpMax : 0 ≤ pMax) (hdisorder : 0 ≤ disorderStrength)
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
@@ -343,6 +343,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_
   intro output
   rcases regime with ⟨v, m, probeEnergy, disorderStrength, hbar, pMax, hpMax, hvelocity, hhbar,
     hdisorder, hmetal, hcutoff⟩
+  letI : NeZero hbar := ⟨hhbar⟩
   apply
     tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_broadening_zero_of_boundary_denominator_nonzero
       output 0 v m probeEnergy disorderStrength hbar pMax hpMax hdisorder.le

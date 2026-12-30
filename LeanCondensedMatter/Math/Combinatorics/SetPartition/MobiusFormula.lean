@@ -95,7 +95,8 @@ theorem mu_bot_top_eq_factorial_ite (S : Finset α) :
     mu ℤ (⊥ : Finpartition S) ⊤ =
       if S = ∅ then 1 else (-1 : ℤ) ^ (S.card - 1) * (S.card - 1).factorial := by
   by_cases hS : S = ∅
-  · subst S
+  · rw [ite_eq_left hS]
+    subst S
     have hbotTop : (⊥ : Finpartition (⊥ : Finset α)) = ⊤ := Subsingleton.elim _ _
     simp [hbotTop]
   · have hpos := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hS)
@@ -110,6 +111,10 @@ theorem mu_to_top_eq_factorial {S : Finset α} (π : Finpartition S) :
         (-1 : ℤ) ^ (π.parts.card - 1) * (π.parts.card - 1).factorial := by
   rw [mu_to_top_eq_mu_bot_top_parts, mu_bot_top_eq_factorial_ite]
 
+private theorem restrict_parts_card_pos {S : Finset α} (π σ : Finpartition S) (B : σ.parts) :
+    1 ≤ (π.restrict (σ.le B.2)).parts.card :=
+  Finset.one_le_card.mpr ((π.restrict (σ.le B.2)).parts_nonempty (σ.ne_bot B.2))
+
 /-- Explicit product formula for every interval in a finite set-partition lattice. -/
 theorem mu_eq_prod_factorial {S : Finset α} {π σ : Finpartition S} (hπσ : π ≤ σ) :
     mu ℤ π σ =
@@ -118,6 +123,7 @@ theorem mu_eq_prod_factorial {S : Finset α} {π σ : Finpartition S} (hπσ : �
           ((π.restrict (σ.le B.2)).parts.card - 1).factorial := by
   rw [mu_eq_prod_restrict (R := ℤ) hπσ]
   refine Fintype.prod_congr _ _ fun B => ?_
+  have _hb := restrict_parts_card_pos π σ B
   rw [mu_to_top_eq_factorial, ite_eq_right
     ((π.restrict (σ.le B.2)).parts_nonempty (σ.ne_bot B.2)).ne_empty]
 

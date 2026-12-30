@@ -48,12 +48,12 @@ theorem spinHamiltonian_mul_self (params : HamiltonianParameters) (px py : ℝ) 
   simp [rashbaPauliCoefficients, spinOrbitEnergySq]
   ring
 
-/-- Gauge-independent projector onto one Rashba-exchange band. -/
+/-- Gauge-independent band projector off the crossing, with equal weights at the crossing. -/
 def bandProjector (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) :
     InternalSpace.PauliMatrix :=
   (1 / 2 : ℂ) •
     ((1 : InternalSpace.PauliMatrix) +
-      (((bandSign band / spinOrbitEnergy params px py : ℝ) : ℂ)) •
+      (projectorCoefficient band (spinOrbitEnergy params px py) : ℂ) •
         spinHamiltonian params px py)
 
 /-- Pauli/Bloch form of the band projector. -/
@@ -63,7 +63,7 @@ theorem bandProjector_eq_pauliCombination
       (1 / 2 : ℂ) •
         ((1 : InternalSpace.PauliMatrix) +
           InternalSpace.pauliCombination
-            ((((bandSign band / spinOrbitEnergy params px py : ℝ) : ℂ)) •
+            ((projectorCoefficient band (spinOrbitEnergy params px py) : ℂ) •
               rashbaPauliCoefficients params px py)) := by
   simp [bandProjector, spinHamiltonian]
 
@@ -89,7 +89,7 @@ theorem hamiltonian_mul_bandProjector
     hamiltonian params px py * bandProjector params band px py =
       (((bandEnergy params band px py : ℝ) : ℂ)) •
         bandProjector params band px py := by
-  simpa [hamiltonian, spinHamiltonian, bandProjector, bandEnergy] using
+  simpa [hamiltonian, spinHamiltonian, bandProjector, projectorCoefficient_eq _ hE, bandEnergy] using
     shifted_mul_quadraticProjector (spinHamiltonian params px py) (kineticEnergy params px py)
       (spinOrbitEnergy params px py) band hE (by rw [spinOrbitEnergy_sq, spinHamiltonian_mul_self])
 
@@ -100,6 +100,7 @@ theorem bandProjector_completeOrthogonalIdempotents
     (hE : spinOrbitEnergy params px py ≠ 0) :
     CompleteOrthogonalIdempotents
       (fun band : TwoBand => bandProjector params band px py) := by
+  simp only [bandProjector, projectorCoefficient_eq _ hE]
   exact TwoBand.quadraticProjector_completeOrthogonalIdempotents
     (spinHamiltonian params px py) (spinOrbitEnergy params px py) hE
     (by rw [spinOrbitEnergy_sq, spinHamiltonian_mul_self])

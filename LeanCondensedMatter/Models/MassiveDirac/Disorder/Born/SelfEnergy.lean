@@ -166,7 +166,7 @@ private theorem star_finiteCutoffContinuumBornGreenIntegralOfRegulator
 regulator. -/
 noncomputable def finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator
     (channel : BornSelfEnergyChannel)
-    (v m probeEnergy regulator disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m probeEnergy regulator disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   (((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
     finiteCutoffContinuumBornIntegralOfRegulator
       channel v m probeEnergy regulator pMax)
@@ -174,13 +174,13 @@ noncomputable def finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator
 /-- Physical-side finite-cutoff coefficient of either surviving Born self-energy channel. -/
 noncomputable def finiteCutoffContinuumBornSelfEnergyCoefficient
     (channel : BornSelfEnergyChannel) (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator
     channel v m probeEnergy (side.regulator broadening) disorderStrength hbar pMax
 
 @[simp] theorem finiteCutoffContinuumBornSelfEnergyCoefficient_zero_disorder
     (channel : BornSelfEnergyChannel) (side : SpectralSide)
-    (v m probeEnergy broadening hbar pMax : ℝ) :
+    (v m probeEnergy broadening hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornSelfEnergyCoefficient
       channel side v m probeEnergy broadening 0 hbar pMax = 0 := by
   simp [finiteCutoffContinuumBornSelfEnergyCoefficient,
@@ -191,14 +191,14 @@ noncomputable def finiteCutoffContinuumBornSelfEnergyCoefficient
 `disorderStrength` is a continuum coupling parameter. It is intentionally not identified with the
 finite-ensemble `scalarSecondMomentStrength` from `Transport.Disorder.Finite`. -/
 noncomputable def finiteCutoffContinuumBornSelfEnergyOfRegulator
-    (v m probeEnergy regulator disorderStrength hbar pMax : ℝ) :
+    (v m probeEnergy regulator disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     DiracHilbert →L[ℂ] DiracHilbert :=
   ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) •
     finiteCutoffContinuumBornGreenIntegralOfRegulator v m probeEnergy regulator pMax
 
 /-- Physical-side specialization of the finite-cutoff continuum Born self-energy. -/
 noncomputable def finiteCutoffContinuumBornSelfEnergy
-    (side : SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (side : SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     DiracHilbert →L[ℂ] DiracHilbert :=
   finiteCutoffContinuumBornSelfEnergyOfRegulator
     v m probeEnergy (side.regulator broadening) disorderStrength hbar pMax
@@ -206,7 +206,7 @@ noncomputable def finiteCutoffContinuumBornSelfEnergy
 /-- Physical-side channel decomposition, retained because it is consumed by downstream transport
 calculations. -/
 theorem finiteCutoffContinuumBornSelfEnergy_eq
-    (side : SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (side : SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) :
     finiteCutoffContinuumBornSelfEnergy
         side v m probeEnergy broadening disorderStrength hbar pMax =
@@ -222,7 +222,7 @@ theorem finiteCutoffContinuumBornSelfEnergy_eq
 /-- Physical-side adjunction, retained for downstream Born-Dyson consumers. -/
 theorem star_finiteCutoffContinuumBornSelfEnergy
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) :
     star (finiteCutoffContinuumBornSelfEnergy
       side v m probeEnergy broadening disorderStrength hbar pMax) =
@@ -297,7 +297,7 @@ theorem finiteCutoffContinuumBornIntegral_eq_weight_mul_denominatorIntegral
 /-- Channel dependence enters only through the numerator; the measure occurs once. -/
 theorem finiteCutoffContinuumBornSelfEnergyCoefficient_eq_denominatorIntegral
     (channel : BornSelfEnergyChannel) (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornSelfEnergyCoefficient channel side
       v m probeEnergy broadening disorderStrength hbar pMax =
     ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
@@ -310,7 +310,7 @@ theorem finiteCutoffContinuumBornSelfEnergyCoefficient_eq_denominatorIntegral
 /-- The scalar and z channels share one radial integral, even before taking limits. -/
 theorem finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_z_balance
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     (m : ℂ) *
         finiteCutoffContinuumBornSelfEnergyCoefficient .scalar
           side v m probeEnergy broadening disorderStrength hbar pMax =
@@ -326,7 +326,7 @@ theorem finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_z_balance
 /-- Scalar Born disorder cannot generate a mass term at zero bare mass. -/
 @[simp] theorem finiteCutoffContinuumBornSelfEnergyCoefficient_z_zero_mass
     (side : SpectralSide)
-    (v probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (v probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornSelfEnergyCoefficient
       .z side v 0 probeEnergy broadening disorderStrength hbar pMax = 0 := by
   rw [finiteCutoffContinuumBornSelfEnergyCoefficient_eq_denominatorIntegral]

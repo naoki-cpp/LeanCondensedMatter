@@ -78,6 +78,7 @@ theorem expectation_reverse (m : M) (A : H →L[ℂ] H) :
 theorem transform_schrodingerGenerator (m : M) :
     data.timeReversal.conjugateOperator (schrodingerGenerator (data.system m)) =
       -(schrodingerGenerator (data.system (data.reverse m))) := by
+  have _hbar : data.hbar ≠ 0 := data.system_hbar m ▸ (data.system m).hbar_pos.ne'
   simp only [schrodingerGenerator, data.timeReversal.conjugateOperator.map_smulₛₗ,
     data.hamiltonian_reverse, data.system_hbar]
   simp [neg_div, neg_smul]

@@ -53,6 +53,14 @@ This follows the number-operator convention of Dereziński,
 Sect. 5.2. It is an algebraic identity; equality of unbounded completed operators also requires
 control of their domains.
 
+For finitely many modes, `AlgebraicFock.finiteHilbertDgamma_basisState_of_eigenbasis`
+gives the eigenvalue of `dΓ(A)` on each occupation state as the sum of the occupied
+one-particle eigenvalues, which may be complex. The stationarity proof applies this to
+`h`, and the grand-canonical Gibbs state uses `h − μI`. For a general observable,
+`AlgebraicFock.finiteHilbertDgamma_eq_occupationDgamma` gives its occupation coordinates.
+The static one-body mean then follows from the bare two-point expectation
+`⟨cᵢ† cⱼ⟩ = δᵢⱼ f(εᵢ − μ)` in the energy basis.
+
 The sharp-`N` configuration type `Common.ParticleNumberSector` indexes basis states, not
 vectors in the entire particle-number subspace. The theorem `Fermionic.eigenspace_totalNumberOperator`
 identifies that subspace with the range of the existing `Finsupp.fiberProjection` for the

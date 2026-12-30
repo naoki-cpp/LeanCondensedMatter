@@ -89,11 +89,20 @@ private theorem part_eq_iff_cycle (σ : Perm ↥S) (x y : ↥S) :
 private theorem length_orbitOn (σ : Perm ↥S) :
     (transpositionGenerators ↥S).wordLength σ = S.card - (orbitOn σ).parts.card := by
   classical
-  rw [transposition_wordLength_eq_card_sub_card_orbitFinpartition, Fintype.card_coe]
+  have _ho := (orbitOn σ).card_parts_le_card
+  have _hu := (orbitFinpartition σ).card_parts_le_card
+  have _hc := _hu
+  rw [Finset.card_univ] at _hc
+  have _hs := _hc
+  rw [Fintype.card_coe] at _hs
   have h := Fintype.card_congr
     (Finpartition.reindexUnivPartsEquiv S (Equiv.refl ↥S) (orbitFinpartition σ))
   simp only [Fintype.card_coe] at h
-  exact congrArg (S.card - ·) h
+  change (orbitFinpartition σ).parts.card = (orbitOn σ).parts.card at h
+  calc
+    _ = Fintype.card ↥S - (orbitFinpartition σ).parts.card :=
+      transposition_wordLength_eq_card_sub_card_orbitFinpartition σ
+    _ = _ := by rw [Fintype.card_coe, h]
 
 private noncomputable def assemble (π : Finpartition S)
     (c : ∀ B : π.parts, SingleOrbitPerm B.1) : Perm ↥S :=
@@ -209,7 +218,9 @@ There is no cycle on empty support. -/
 noncomputable def singleCycleContribution {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) (S : Finset α) : R :=
   (permutationConnectedDecomposition α).connectedSum
-    (fun {T} σ => ζ ^ (T.card - 1) * ∏ i : T, K i (σ.1 i)) S
+    (fun {T} (σ : SingleOrbitPerm T) =>
+      have _h : 1 ≤ T.card := Finset.one_le_card.mpr σ.2.2
+      ζ ^ (T.card - 1) * ∏ i : T, K i (σ.1 i)) S
 
 /-- There is no single cycle on the empty support. -/
 @[simp] theorem singleCycleContribution_empty {R : Type*} [CommSemiring R]
@@ -238,7 +249,9 @@ theorem permutationSum_eq_momentFromCumulant {R : Type*} [CommSemiring R]
   refine @ConnectedDecomposition.sum_eq_momentFromCumulant _ _ _ _
     (permutationConnectedDecomposition α) S (inferInstance : Fintype (Perm ↥S))
     (fun (σ : Perm ↥S) => ζ ^ (transpositionGenerators ↥S).wordLength σ * ∏ i : S, K i (σ i))
-    (fun {T} (σ : SingleOrbitPerm T) => ζ ^ (T.card - 1) * ∏ i : T, K i (σ.1 i)) ?_
+    (fun {T} (σ : SingleOrbitPerm T) =>
+      have _h : 1 ≤ T.card := Finset.one_le_card.mpr σ.2.2
+      ζ ^ (T.card - 1) * ∏ i : T, K i (σ.1 i)) ?_
   intro σ
   change Perm ↥S at σ
   change ζ ^ (transpositionGenerators ↥S).wordLength σ * (∏ i : S, K i (σ i)) =
@@ -249,7 +262,12 @@ theorem permutationSum_eq_momentFromCumulant {R : Type*} [CommSemiring R]
   change ζ ^ (transpositionGenerators ↥S).wordLength (assemble π c) *
     (∏ i : S, K i (assemble π c i)) = _
   apply congrArg₂ (· * ·)
-  · rw [length_orbitOn, orbitOn_assemble, Finset.prod_coe_sort π.parts
+  · have _hc := (orbitOn (assemble π c)).card_parts_le_card
+    have _hp := π.card_parts_le_card
+    have _hs : (∑ _ ∈ π.parts, 1 : ℕ) ≤ S.card := by simpa using _hp
+    have _ht : (∑ _ ∈ π.parts, 1 : ℕ) ≤ ∑ B ∈ π.parts, B.card :=
+      Finset.sum_le_sum fun B hB => Finset.one_le_card.mpr (π.nonempty_of_mem_parts hB)
+    rw [length_orbitOn, orbitOn_assemble, Finset.prod_coe_sort π.parts
       (fun B : Finset α => ζ ^ (B.card - 1)), Finset.prod_pow_eq_pow_sum,
       Finset.sum_tsub_distrib π.parts (f := fun B => B.card) (g := fun _ => 1)
         (fun B hB => Finset.one_le_card.mpr (π.nonempty_of_mem_parts hB)), π.sum_card_parts]
@@ -322,6 +340,10 @@ theorem permutationSum_univ_eq_sum_perm {R : Type*} [CommSemiring R]
       ← (orbitFinpartition σ).mem_part_iff_part_eq_part (mem_univ y) (mem_univ x),
       mem_part_orbitFinpartition_iff]
     exact ⟨SameCycle.symm, SameCycle.symm⟩
+  have _ho := (orbitOn (e.permCongr σ)).card_parts_le_card
+  have _hu := (orbitFinpartition σ).card_parts_le_card
+  have _hc := _hu
+  rw [Finset.card_univ] at _hc
   rw [length_orbitOn, hp, Finset.card_univ, transposition_wordLength_eq_card_sub_card_orbitFinpartition]
   apply congrArg (_ * ·)
   refine Fintype.prod_equiv e _ _ ?_

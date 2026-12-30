@@ -28,22 +28,22 @@ noncomputable section
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {A : H →ₗ.[ℂ] H} {m β : ℝ}
 
-private def heatResolventFunction (a β r : ℝ) : ℝ :=
+private def heatResolventFunction (a : ℝ) {β : ℝ} (_hβ : 0 < β) (r : ℝ) : ℝ :=
   Real.exp (-β * a) * expNegInvGlue (r / β)
 
-private theorem continuous_heatResolventFunction (a β : ℝ) :
-    Continuous (heatResolventFunction a β) :=
+private theorem continuous_heatResolventFunction (a : ℝ) {β : ℝ} (hβ : 0 < β) :
+    Continuous (heatResolventFunction a hβ) :=
   continuous_const.mul ((expNegInvGlue.contDiff (n := 0)).continuous.comp (continuous_id.div_const _))
 
 private theorem heatResolventFunction_of_pos (a : ℝ) (hβ : 0 < β) {r : ℝ} (hr : 0 < r) :
-    heatResolventFunction a β r = Real.exp (-β * (a + r⁻¹)) := by
+    heatResolventFunction a hβ r = Real.exp (-β * (a + r⁻¹)) := by
   rw [heatResolventFunction, expNegInvGlue, ite_eq_right (div_pos hr hβ).not_ge,
     ← Real.exp_add, inv_div, div_eq_mul_inv]
   congr 1
   ring
 
 private theorem heatResolventFunction_of_nonpos (a : ℝ) (hβ : 0 < β)
-    {r : ℝ} (hr : r ≤ 0) : heatResolventFunction a β r = 0 := by
+    {r : ℝ} (hr : r ≤ 0) : heatResolventFunction a hβ r = 0 := by
   rw [heatResolventFunction, expNegInvGlue.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg hr hβ.le),
     mul_zero]
 
@@ -52,8 +52,8 @@ private theorem sub_one_lt (m : ℝ) : m - 1 < m := sub_lt_self m zero_lt_one
 /-- Bounded heat operator at positive inverse temperature for a self-adjoint
 partial operator with explicit form lower bound. -/
 def heatOperator (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A)
-    {m β : ℝ} (hm : HasFormLowerBound A m) (_hβ : 0 < β) : H →L[ℂ] H :=
-  cfc (heatResolventFunction (m - 1) β) (lowerResolvent A hA (sub_one_lt m) hm)
+    {m β : ℝ} (hm : HasFormLowerBound A m) (hβ : 0 < β) : H →L[ℂ] H :=
+  cfc (heatResolventFunction (m - 1) hβ) (lowerResolvent A hA (sub_one_lt m) hm)
 
 /-- Transport the heat multiplier from the smaller resolvent anchor to the
 larger one using the first resolvent identity. See [Teschl, §2.4, Eq. (2.81)](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=87). -/
@@ -61,43 +61,43 @@ private theorem heat_cfc_change_anchor
     (hA : IsSelfAdjoint A) (hβ : 0 < β) {a b n : ℝ}
     (ha : a < m) (hm : HasFormLowerBound A m)
     (hb : b < n) (hn : HasFormLowerBound A n) (hba : b ≤ a) :
-    cfc (heatResolventFunction b β) (lowerResolvent A hA hb hn) =
-      cfc (heatResolventFunction a β) (lowerResolvent A hA ha hm) := by
+    cfc (heatResolventFunction b hβ) (lowerResolvent A hA hb hn) =
+      cfc (heatResolventFunction a hβ) (lowerResolvent A hA ha hm) := by
   let R := lowerResolvent A hA ha hm
   let S := lowerResolvent A hA hb hn
   let d : ℝ → ℝ := fun r => 1 + (a - b) * r
-  let g : ℝ → ℝ := fun r => r / d r
+  let g := anchorCoordinate hba
   have hR0 := ContinuousLinearMap.nonneg_iff_isPositive.mpr (lowerResolvent_isPositive hA ha hm)
   have hR := hR0.isSelfAdjoint
-  have hd : Continuous d := continuous_const.add (continuous_const.mul continuous_id)
   have hdpos (r : ℝ) (hr : r ∈ spectrum ℝ R) : 0 < d r :=
     add_pos_of_pos_of_nonneg zero_lt_one
       (mul_nonneg (sub_nonneg.mpr hba) (spectrum_nonneg_of_nonneg hR0 hr))
   have hS : S = cfc g R := lowerResolvent_eq_cfc_of_anchor_le hA ha hm hb hn hba
-  change cfc (heatResolventFunction b β) S = cfc (heatResolventFunction a β) R
-  rw [hS, ← cfc_comp (heatResolventFunction b β) g R hR (continuous_heatResolventFunction _ _).continuousOn
-    (continuousOn_id.div hd.continuousOn fun r hr => (hdpos r hr).ne')]
+  change cfc (heatResolventFunction b hβ) S = cfc (heatResolventFunction a hβ) R
+  rw [hS, ← cfc_comp (heatResolventFunction b hβ) g R hR (continuous_heatResolventFunction _ hβ).continuousOn
+    (continuous_anchorCoordinate hba).continuousOn]
   apply cfc_congr
   intro r hr
   obtain hz | hp := (spectrum_nonneg_of_nonneg hR0 hr).eq_or_lt
   · subst r
-    change heatResolventFunction b β (g 0) = heatResolventFunction a β 0
-    rw [show g 0 = 0 by simp [g], heatResolventFunction_of_nonpos _ hβ le_rfl,
+    change heatResolventFunction b hβ (g 0) = heatResolventFunction a hβ 0
+    rw [show g 0 = 0 by simp [g, anchorCoordinate], heatResolventFunction_of_nonpos _ hβ le_rfl,
       heatResolventFunction_of_nonpos _ hβ le_rfl]
-  · have hpos : 0 < g r := div_pos hp (hdpos r hr)
+  · have hg : g r = r / d r := anchorCoordinate_eq hba hp.le
+    have hpos : 0 < g r := hg.symm ▸ div_pos hp (hdpos r hr)
     have he : b + (g r)⁻¹ = a + r⁻¹ := by
-      dsimp only [g, d]
-      rw [inv_div]
+      rw [hg, inv_div]
+      dsimp only [d]
       field_simp [hp.ne']
       ring
-    change heatResolventFunction b β (g r) = heatResolventFunction a β r
+    change heatResolventFunction b hβ (g r) = heatResolventFunction a hβ r
     rw [heatResolventFunction_of_pos _ hβ hpos, heatResolventFunction_of_pos _ hβ hp, he]
 
 private theorem heatOperator_eq_cfc_heatResolventFunction
     (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (hβ : 0 < β)
     {b n : ℝ} (hb : b < n) (hn : HasFormLowerBound A n) :
     heatOperator A hA hm hβ =
-      cfc (heatResolventFunction b β) (lowerResolvent A hA hb hn) := by
+      cfc (heatResolventFunction b hβ) (lowerResolvent A hA hb hn) := by
   rcases le_total b (m - 1) with hab | hab
   · exact (heat_cfc_change_anchor hA hβ (sub_one_lt m) hm hb hn hab).symm
   · exact heat_cfc_change_anchor hA hβ hb hn (sub_one_lt m) hm hab
@@ -144,7 +144,7 @@ theorem heatOperator_le
   have hR := (lowerResolvent_isPositive hA (sub_one_lt m) hm).isSelfAdjoint
   have hb : ‖R‖ ≤ 1 := norm_lowerResolvent_sub_one_le hA hm
   have hs (r : ℝ) (hr : r ∈ spectrum ℝ R) :
-      heatResolventFunction (m - 1) β r ≤ Real.exp (-β * m) := by
+      heatResolventFunction (m - 1) hβ r ≤ Real.exp (-β * m) := by
     by_cases hp : 0 < r
     · have hnr := quasispectrum.norm_le_norm_of_mem (spectrum_subset_quasispectrum ℝ R hr)
       have hrl : r ≤ 1 := (Real.le_norm_self _).trans (hnr.trans hb)
@@ -156,7 +156,7 @@ theorem heatOperator_le
     · rw [heatResolventFunction_of_nonpos _ hβ (le_of_not_gt hp)]
       exact Real.exp_nonneg _
   rw [heatOperator, ← Algebra.algebraMap_eq_smul_one]
-  exact cfc_le_algebraMap _ _ R hs (continuous_heatResolventFunction _ _).continuousOn hR
+  exact cfc_le_algebraMap _ _ R hs (continuous_heatResolventFunction _ hβ).continuousOn hR
 
 /-- The heat discarded by a sharp occupied-energy cutoff is at most the Boltzmann
 factor at the cut in operator norm. No compactness, basis or trace assumption is used.
@@ -176,11 +176,11 @@ theorem norm_heatOperator_mul_one_sub_gapProjection_le
   have hfn : ContinuousOn (fun r : ℝ => f (-r)) (spectrum ℝ R) :=
     hf.comp continuous_neg.continuousOn (Set.mapsTo_image _ _)
   rw [heatOperator_eq_cfc_heatResolventFunction hA hm hβ ha hm]
-  change ‖cfc (heatResolventFunction a β) R * (1 - cfc f (-R))‖ ≤ _
+  change ‖cfc (heatResolventFunction a hβ) R * (1 - cfc f (-R))‖ ≤ _
   rw [← cfc_comp_neg f R hf hR, ← cfc_one ℝ R, ← cfc_sub (1 : ℝ → ℝ) (fun r => f (-r)) R continuousOn_const hfn]
   simp only [Pi.one_apply]
-  rw [← cfc_mul (heatResolventFunction a β) (fun r : ℝ => 1 - f (-r)) R
-      (continuous_heatResolventFunction a β).continuousOn (continuousOn_const.sub hfn)]
+  rw [← cfc_mul (heatResolventFunction a hβ) (fun r : ℝ => 1 - f (-r)) R
+      (continuous_heatResolventFunction a hβ).continuousOn (continuousOn_const.sub hfn)]
   apply norm_cfc_le (Real.exp_nonneg _)
   intro r _
   by_cases hr : 0 < r
@@ -201,9 +201,9 @@ private theorem norm_heatOperator_mul_lowerResolvent_sub_le
         lowerResolvent A hA (sub_one_lt m) hm‖ ≤ ‖Real.exp (-β * (m - 1)) - 1‖ + β := by
   let a := m - 1
   let R := lowerResolvent A hA (sub_one_lt m) hm
-  let f := heatResolventFunction a β
+  let f := heatResolventFunction a hβ
   have hR := (lowerResolvent_isPositive hA (sub_one_lt m) hm).isSelfAdjoint
-  have hf : Continuous f := continuous_heatResolventFunction _ _
+  have hf : Continuous f := continuous_heatResolventFunction _ hβ
   have hb : ‖R‖ ≤ 1 := norm_lowerResolvent_sub_one_le hA hm
   change ‖cfc f R * R - R‖ ≤ _
   have heq : cfc f R * R - R = cfc (fun r : ℝ => f r * r - r) R := calc
@@ -323,8 +323,9 @@ theorem continuousOn_heatOperator
       (Set.Ioi 0) := by
   let R := lowerResolvent A hA (sub_one_lt m) hm
   have hR : IsSelfAdjoint R := (lowerResolvent_isPositive hA (sub_one_lt m) hm).isSelfAdjoint
+  have _ht (z : Set.Ioi (0 : ℝ) × spectrum ℝ R) : z.1.val ≠ 0 := z.1.2.ne'
   let f : C(Set.Ioi (0 : ℝ) × spectrum ℝ R, ℝ) :=
-    ⟨fun z => heatResolventFunction (m - 1) z.1 z.2, by
+    ⟨fun z => heatResolventFunction (m - 1) z.1.2 z.2, by
       have ht : Continuous (fun z : Set.Ioi (0 : ℝ) × spectrum ℝ R => (z.1 : ℝ)) :=
         continuous_subtype_val.comp continuous_fst
       have hr : Continuous (fun z : Set.Ioi (0 : ℝ) × spectrum ℝ R => (z.2 : ℝ)) :=
@@ -337,7 +338,7 @@ theorem continuousOn_heatOperator
   funext t
   change (if ht : 0 < (t : ℝ) then heatOperator A hA hm ht else 1) = cfcHom hR (f.curry t)
   rw [dite_eq_left (show 0 < (t : ℝ) from t.2)]
-  exact cfc_apply _ R hR (continuous_heatResolventFunction _ _).continuousOn
+  exact cfc_apply _ R hR (continuous_heatResolventFunction _ t.2).continuousOn
 
 /-- With the identity at zero, each heat orbit is continuous on the closed
 nonnegative time ray. This uses norm continuity only at strictly positive times. -/
@@ -365,9 +366,9 @@ theorem one_le_norm_heatOperator_sub_one_of_zero_mem_lowerResolvent_spectrum
     (hz : (0 : ℝ) ∈ spectrum ℝ (lowerResolvent A hA ha hn)) :
     1 ≤ ‖heatOperator A hA hm hβ - 1‖ := by
   let R := lowerResolvent A hA ha hn
-  let f := heatResolventFunction a β
+  let f := heatResolventFunction a hβ
   have hR : IsSelfAdjoint R := (lowerResolvent_isPositive hA ha hn).isSelfAdjoint
-  have hf : ContinuousOn f (spectrum ℝ R) := (continuous_heatResolventFunction _ _).continuousOn
+  have hf : ContinuousOn f (spectrum ℝ R) := (continuous_heatResolventFunction _ hβ).continuousOn
   rw [heatOperator_eq_cfc_heatResolventFunction hA hm hβ ha hn]
   change 1 ≤ ‖cfc f R - 1‖
   have hsub : cfc f R - 1 = cfc (fun r : ℝ => f r - 1) R := by
@@ -418,7 +419,7 @@ theorem continuousWithinAt_heatOperator_zero_iff
       (cfcHom_continuous hR0.isSelfAdjoint).comp f.curry.continuous
     refine hc.continuousAt.continuousWithinAt.congr (fun t ht => ?_) ?_
     · rw [hKt t ht, heatOperator_eq_cfc_heatResolventFunction hA hm ht ha hn,
-        cfc_apply _ R hR0.isSelfAdjoint (continuous_heatResolventFunction _ _).continuousOn]
+        cfc_apply _ R hR0.isSelfAdjoint (continuous_heatResolventFunction _ ht).continuousOn]
       congr 1
       ext r
       exact heatResolventFunction_of_pos _ ht
@@ -443,7 +444,7 @@ private theorem abs_exp_sub_one_sub_id_le_of_le_one {z : ℝ} (hz : z ≤ 1) :
 
 private theorem heatGeneratorSymbol_mul_bound {a t r : ℝ}
     (ht : 0 < t) (hsmall : t * (|a| + 1) ≤ 1) (hr : 0 ≤ r) (hr₁ : r ≤ 1) :
-    ‖(t⁻¹ * (heatResolventFunction a t r * r - r) + (a * r + 1)) * r‖ ≤
+    ‖(t⁻¹ * (heatResolventFunction a ht r * r - r) + (a * r + 1)) * r‖ ≤
       t * (|a| + 1) ^ 2 := by
   obtain rfl | hr₀ := hr.eq_or_lt
   · simp only [mul_zero, norm_zero]
@@ -524,13 +525,13 @@ private theorem norm_heatGeneratorError_mul_lowerResolvent_le
       t * (|m - 1| + 1) ^ 2 := by
   let a := m - 1
   let R := lowerResolvent A hA (sub_one_lt m) hm
-  let f := heatResolventFunction a t
+  let f := heatResolventFunction a ht
   let d : ℝ → ℝ := fun r => f r * r - r
   let g : ℝ → ℝ := fun r => t⁻¹ * d r + (a * r + 1)
   have hR0 : 0 ≤ R :=
     ContinuousLinearMap.nonneg_iff_isPositive.mpr (lowerResolvent_isPositive hA (sub_one_lt m) hm)
   have hR := hR0.isSelfAdjoint
-  have hf : Continuous f := continuous_heatResolventFunction _ _
+  have hf : Continuous f := continuous_heatResolventFunction _ ht
   have hfr : Continuous (fun r : ℝ => f r * r) := hf.mul continuous_id
   have hd : Continuous d := hfr.sub continuous_id
   have ha : Continuous (fun r : ℝ => a * r) := continuous_const.mul continuous_id
@@ -666,7 +667,7 @@ theorem tendsto_heatOperator_differenceQuotient_zero_iff
     let y : A.domain := ⟨R x, lowerResolvent_mem_domain hA (sub_one_lt m) hm x⟩
     have hR : IsSelfAdjoint R := (lowerResolvent_isPositive hA (sub_one_lt m) hm).isSelfAdjoint
     have hcomm (t : ℝ) (ht : 0 < t) : Commute R (heatOperator A hA hm ht) := by
-      let f := heatResolventFunction a t
+      let f := heatResolventFunction a ht
       change Commute R (cfc f R)
       nth_rewrite 1 [← cfc_id' ℝ R hR]
       exact cfc_commute_cfc id f R
@@ -718,8 +719,8 @@ theorem heatOperator_apply_of_eigenvector
   have hR := (lowerResolvent_isPositive hA ha hm).isSelfAdjoint
   have he := cfc_apply_eigenvector hR
     (c := (E - a)⁻¹) hRx
-    (continuous_heatResolventFunction a β)
-  change cfc (heatResolventFunction a β) R (x : H) = _
+    (continuous_heatResolventFunction a hβ)
+  change cfc (heatResolventFunction a hβ) R (x : H) = _
   rw [he, heatResolventFunction_of_pos _ hβ (inv_pos.mpr hEa), inv_inv, show a + (E - a) = E by ring]
 
 private theorem boundedRealization_spectrum_ge
@@ -786,11 +787,11 @@ theorem heatOperator_eq_cfc_of_boundedRealization
       R x = (cfc f B * (B - algebraMap ℝ (H →L[ℂ] H) a)) (R x) := by
         rw [hleft, one_apply_eq_self]
       _ = cfc f B x := by rw [mul_apply_eq_comp, hRx]
-  change cfc (heatResolventFunction a β) R = _
-  rw [hR, ← cfc_comp _ _ B hB (continuous_heatResolventFunction a β).continuousOn hf]
+  change cfc (heatResolventFunction a hβ) R = _
+  rw [hR, ← cfc_comp _ _ B hB (continuous_heatResolventFunction a hβ).continuousOn hf]
   apply cfc_congr
   intro E hE
-  change heatResolventFunction a β ((E - a)⁻¹) = _
+  change heatResolventFunction a hβ ((E - a)⁻¹) = _
   rw [heatResolventFunction_of_pos _ hβ (inv_pos.mpr (hpos E hE)), inv_inv,
     show a + (E - a) = E by ring]
 
@@ -802,8 +803,8 @@ theorem heatOperator_add
     heatOperator A hA hm (add_pos hβ hγ) =
       heatOperator A hA hm hβ * heatOperator A hA hm hγ := by
   unfold heatOperator
-  rw [← cfc_mul _ _ _ (continuous_heatResolventFunction _ _).continuousOn
-    (continuous_heatResolventFunction _ _).continuousOn]
+  rw [← cfc_mul _ _ _ (continuous_heatResolventFunction _ hβ).continuousOn
+    (continuous_heatResolventFunction _ hγ).continuousOn]
   apply cfc_congr
   intro r _
   by_cases hp : 0 < r
@@ -826,7 +827,7 @@ theorem heatOperator_injective
   apply (injective_iff_map_eq_zero _).mpr
   intro x hx
   have hz := (ContinuousLinearMap.cfc_apply_eq_zero_iff hR.isSelfAdjoint x
-    (continuous_heatResolventFunction (m - 1) β).continuousOn).mp hx
+    (continuous_heatResolventFunction (m - 1) hβ).continuousOn).mp hx
   have hid := ContinuousLinearMap.cfc_apply_eq_zero_iff hR.isSelfAdjoint x
     (f := fun t => t) continuousOn_id
   rw [cfc_id' ℝ R hR.isSelfAdjoint] at hid

@@ -26,7 +26,7 @@ open MeasureTheory
 
 /-- Polar disk integration of a charge-weighted trace with ℏ/(2π) and
 one physical momentum measure. -/
-def diskConductivity (hbar P : ℝ) (f : ℝ → ℝ → ℂ) : ℂ :=
+def diskConductivity (hbar P : ℝ) [NeZero hbar] (f : ℝ → ℝ → ℂ) : ℂ :=
   (bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℂ) *
     diskIntegral P f
 
@@ -36,18 +36,18 @@ variable {V ι : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [Finite
 variable (D : LinearField V (ℝ × ℝ) ι)
 
 /-- Ordered surface conductivity at the Fermi energy. -/
-def sigmaI (i j : ι) (μ hbar P : ℝ) : ℂ :=
+def sigmaI (i j : ι) (μ hbar P : ℝ) [NeZero hbar] : ℂ :=
   diskConductivity hbar P (fun x y => D.surfaceKernel i j μ (x, y))
 
 /-- Ordered sea conductivity, retaining the lower energy cutoff. -/
-def sigmaII (i j : ι) (a μ hbar P : ℝ) : ℂ :=
+def sigmaII (i j : ι) (a μ hbar P : ℝ) [NeZero hbar] : ℂ :=
   diskConductivity hbar P (fun x y => D.seaKernel i j a μ (x, y))
 
 /-- Full finite-regulator comparison for the strict step. Bastin integrates
 from a to b, so the lower endpoint must be restored to recover I + II. -/
 theorem sigmaI_add_sigmaII_clean [CompleteSpace V]
     (H : ℝ × ℝ → V →L[ℂ] V) (J : ι → ℝ × ℝ → V →L[ℂ] V) (η : ℝ)
-    (i j : ι) (a b μ hbar P : ℝ)
+    (i j : ι) (a b μ hbar P : ℝ) [NeZero hbar]
     (hH : ∀ p, IsSelfAdjoint (H p)) (hη : 0 < η) (hμ : μ ∈ Set.Icc a b)
     (hI : DiskIntegrable P (fun x y => (clean H J η).surfaceKernel i j μ (x, y)))
     (hII : DiskIntegrable P (fun x y => (clean H J η).seaKernel i j a μ (x, y))) :

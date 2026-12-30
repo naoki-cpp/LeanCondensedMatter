@@ -90,7 +90,9 @@ Hamiltonian derivative. The diagonal basis component is fixed to zero; every off
 component is the first-order nondegenerate perturbation quotient. -/
 private noncomputable def simpleSpectrumEigenvectorDerivative [DecidableEq ι]
     (eigenbasis : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
+    (energy_injective : Function.Injective energy)
     (hamiltonianDerivative : κ → H →L[ℂ] H) (μ : κ) (n : ι) : H :=
+  have _hgap (m : ι) (h : m ≠ n) : energy n ≠ energy m := energy_injective.ne h.symm
   ∑ m : ι,
     (if m = n then 0 else
       inner ℂ (eigenbasis m) (hamiltonianDerivative μ (eigenbasis n)) /
@@ -99,12 +101,15 @@ private noncomputable def simpleSpectrumEigenvectorDerivative [DecidableEq ι]
 omit [CompleteSpace H] in
 private theorem inner_simpleSpectrumEigenvectorDerivative [DecidableEq ι]
     (eigenbasis : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
+    (energy_injective : Function.Injective energy)
     (hamiltonianDerivative : κ → H →L[ℂ] H) (μ : κ) (n k : ι) :
+    have _hgap (m : ι) (h : m ≠ n) : energy n ≠ energy m := energy_injective.ne h.symm
     inner ℂ (eigenbasis k)
-        (simpleSpectrumEigenvectorDerivative eigenbasis energy hamiltonianDerivative μ n) =
+        (simpleSpectrumEigenvectorDerivative eigenbasis energy energy_injective hamiltonianDerivative μ n) =
       if k = n then 0 else
         inner ℂ (eigenbasis k) (hamiltonianDerivative μ (eigenbasis n)) /
           (((energy n - energy k : ℝ) : ℂ)) := by
+  intro hgap
   rw [simpleSpectrumEigenvectorDerivative]
   exact eigenbasis.orthonormal.inner_right_fintype
     (fun m : ι =>
@@ -132,7 +137,7 @@ noncomputable def ofSimpleSpectrum
     PointwiseEigenbasisData κ ι H := by
   classical
   let eigenvectorDerivative : κ → ι → H :=
-    simpleSpectrumEigenvectorDerivative eigenbasis energy hamiltonianDerivative
+    simpleSpectrumEigenvectorDerivative eigenbasis energy energy_injective hamiltonianDerivative
   let energyDerivative : κ → ι → ℝ := fun μ n =>
     ContinuousLinearMap.diagonalExpectationValue
       (hamiltonianDerivative μ) (hamiltonianDerivative_selfAdjoint μ) (eigenbasis n)
@@ -278,6 +283,7 @@ theorem berryConnection_offDiagonal_eq (μ : κ) {m n : ι}
     data.berryConnection μ m n =
       Complex.I * data.hamiltonianDerivativeMatrixElement μ m n /
         (((data.energy n - data.energy m : ℝ) : ℂ)) := by
+  have _hne := henergy.symm
   rw [berryConnection, data.inner_eigenvectorDerivative_eq_div μ henergy]
   ring
 

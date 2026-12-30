@@ -87,12 +87,15 @@ theorem exists_spinTensor_factor (hbar : ℝ) (d : ℕ) (i : Mode)
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h
     rcases h with rfl | rfl | rfl
     · refine tensor_shift d i _ (fun k => (hbar : ℂ) * Real.sqrt k.val *
-        Real.sqrt ((d : ℝ) - (k.val - 1 : ℕ))) (fun k => ⟨k.val - 1, by omega⟩) ?_
+        Real.sqrt ((d : ℝ) - loweredOccupation k.val))
+        (fun k => ⟨loweredOccupation k.val, lt_of_le_of_lt (loweredOccupation_le _) k.isLt⟩) ?_
       intro c
-      rw [spinPlus_basisState]
+      rw [spinPlus_basisState, removeOccupation_apply_same]
       congr 2
       ext j
-      by_cases e : j = i <;> simp [e, configurationEquivOccupation, removeOccupation, singleOccupation]
+      by_cases e : j = i
+      · simp [e, configurationEquivOccupation]
+      · simp [e, configurationEquivOccupation, removeOccupation_apply_ne e]
     · refine tensor_shift d i _ (fun k => (hbar : ℂ) * Real.sqrt ((k.val : ℝ) + 1) *
         Real.sqrt ((d : ℝ) - k.val)) (fun k => if h : k.val < d then ⟨k.val + 1, by omega⟩ else k) ?_
       intro c

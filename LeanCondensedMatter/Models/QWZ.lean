@@ -395,7 +395,7 @@ private theorem bandProjector_oppositeBand_eq_complement (band : TwoBand) :
   congr 1
   funext k
   have h := TwoBand.sum_quadraticProjector_eq_one ((blochHamiltonian m).hamiltonian k)
-    √(energySq m k)
+    √(energySq m k) (energy_pos hgap k).ne'
   rw [TwoBand.sum_band_eq_add_oppositeBand _ band] at h
   exact eq_sub_of_add_eq' h
 
@@ -460,10 +460,11 @@ private def interbandCurrentTrace (k u v : ℝ × ℝ) : ℂ :=
 /-- The two interband terms of the half-filled current correlator, at complex
 energy transfer `z` (retarded for `0 < z.im`). The minus sign on the reversed
 transition is its occupation difference; cyclicity puts both traces in
-occupied-projector-first order. See Qi–Wu–Zhang Eq. (A2). -/
+occupied-projector-first order. Each term is extended by zero at its own pole. See Qi–Wu–Zhang Eq. (A2). -/
 def interbandCurrentCorrelator (k u v : ℝ × ℝ) (z : ℂ) : ℂ :=
   let d : ℂ := ((2 * √(energySq m k) : ℝ) : ℂ)
-  interbandCurrentTrace hgap k u v / (z - d) - interbandCurrentTrace hgap k v u / (z + d)
+  (if z - d = 0 then 0 else interbandCurrentTrace hgap k u v / (z - d)) -
+    (if z + d = 0 then 0 else interbandCurrentTrace hgap k v u / (z + d))
 
 /-- Dimensionless clean interband dc Hall weight at half filling, with measured
 direction `u` first. The two Hamiltonian derivatives are the current vertices
@@ -602,17 +603,42 @@ private theorem northMass_pos (hm : 2 < m) (k : ℝ × ℝ) : 0 < northMass m k 
   unfold northMass
   linarith [Real.neg_one_le_cos k.1, Real.neg_one_le_cos k.2]
 
+-- Extend a local chart expression by zero off its chart. Differentiation
+-- and continuity below are asserted only where the denominator is nonzero.
+private def chartQuotient (a d : ℝ) : ℝ := if d = 0 then 0 else a / d
+
+private theorem chartQuotient_eq {a d : ℝ} (hd : d ≠ 0) : chartQuotient a d = a / d :=
+  ite_eq_right hd
+
+@[simp] private theorem zero_chartQuotient (d : ℝ) : chartQuotient 0 d = 0 := by
+  by_cases hd : d = 0
+  · exact ite_eq_left hd
+  · rw [chartQuotient_eq hd, zero_div]
+
+private theorem continuousOn_chartQuotient {X : Type*} [TopologicalSpace X]
+    {s : Set X} {f g : X → ℝ} (hf : ContinuousOn f s) (hg : ContinuousOn g s)
+    (hn : ∀ x ∈ s, g x ≠ 0) : ContinuousOn (fun x => chartQuotient (f x) (g x)) s :=
+  (hf.div hg hn).congr fun x hx => chartQuotient_eq (hn x hx)
+
+private theorem hasDerivAt_chartQuotient {f g : ℝ → ℝ} {x a b : ℝ}
+    (hf : HasDerivAt f a x) (hg : HasDerivAt g b x) (hn : g x ≠ 0) :
+    HasDerivAt (fun t => chartQuotient (f t) (g t))
+      ((a * g x - f x * b) / g x ^ 2) x := by
+  have hne : Filter.Eventually (fun y => g y ≠ 0) (nhds x) := hg.continuousAt.eventually_ne hn
+  apply (hf.div hg hn).congr_of_eventuallyEq
+  exact hne.mono fun _ ht => chartQuotient_eq ht
+
 /-- The y component of the northern-chart connection. Its x component is the
 negative of this function at exchanged coordinates. -/
 def northConnectionY (m : ℝ) (k : ℝ × ℝ) : ℝ :=
   let e := √(energySq m k)
-  sin k.1 * cos k.2 / (2 * e * (e + northMass m k))
+  chartQuotient (sin k.1 * cos k.2) (2 * e * (e + northMass m k))
 
 /-- The y component of the occupied southern connection, with x component
 `-southConnectionY m k.swap`. Its denominator is nonzero at M for `m < 2`. -/
 def southConnectionY (m : ℝ) (k : ℝ × ℝ) : ℝ :=
   let e := √(energySq m k)
-  (-(sin k.1 * cos k.2) / (2 * e * (e - northMass m k)))
+  chartQuotient (-(sin k.1 * cos k.2)) (2 * e * (e - northMass m k))
 
 /-- On the chart overlap, the difference of the occupied connection forms is the
 angular differential in the transverse coordinates `(sin k.1, sin k.2)`.
@@ -639,6 +665,9 @@ theorem northConnectionY_sub_southConnectionY (m : ℝ) (k : ℝ × ℝ)
     intro hh
     rw [sub_eq_zero.mp hh] at he
     linarith
+  rw [northConnectionY, southConnectionY,
+    chartQuotient_eq (mul_ne_zero (mul_ne_zero two_ne_zero he0) hplus),
+    chartQuotient_eq (mul_ne_zero (mul_ne_zero two_ne_zero he0) hminus)]
   change sin k.1 * cos k.2 / (2 * e * (e + z)) -
     -(sin k.1 * cos k.2) / (2 * e * (e - z)) = _
   have hfactor : (e + z) * (e - z) = sin k.1 ^ 2 + sin k.2 ^ 2 := by
@@ -659,6 +688,7 @@ theorem gaugeTransition_apply_sineAngularVelocity (m : ℝ) (k : ℝ × ℝ)
       (northConnectionY m k - southConnectionY m k) * (sin k.1 / cos k.2) = 1 := by
   have hs : sin k.swap.1 ^ 2 + sin k.swap.2 ^ 2 ≠ 0 := by
     simpa [add_comm] using h
+  have _hs : sin k.2 ^ 2 + sin k.1 ^ 2 ≠ 0 := hs
   rw [northConnectionY_sub_southConnectionY m k.swap hs,
     northConnectionY_sub_southConnectionY m k h]
   simp only [Prod.fst_swap, Prod.snd_swap]
@@ -671,10 +701,13 @@ def mSineCircle (r t : ℝ) : ℝ × ℝ :=
   (π - arcsin (r * cos t), π - arcsin (r * sin t))
 
 private theorem hasDerivAt_pi_sub_arcsin {g : ℝ → ℝ} {t d : ℝ}
-    (hg : HasDerivAt g d t) (h₁ : g t ≠ -1) (h₂ : g t ≠ 1) :
+    (hg : HasDerivAt g d t) (h₁ : -1 < g t) (h₂ : g t < 1) :
+    have _hn : 0 < √(1 - (g t) ^ 2) :=
+      Real.sqrt_pos.mpr (sub_pos.mpr (by simpa using sq_lt_sq' h₁ h₂))
     HasDerivAt (fun u => π - arcsin (g u)) (-(1 / √(1 - (g t) ^ 2) * d)) t := by
+  intro hn
   have ha : HasDerivAt Real.arcsin (1 / √(1 - (g t) ^ 2)) (g t) :=
-    Real.hasDerivAt_arcsin h₁ h₂
+    Real.hasDerivAt_arcsin h₁.ne' h₂.ne
   simpa only [Function.comp_apply] using (ha.comp t hg).const_sub π
 
 set_option maxHeartbeats 400000 in
@@ -694,6 +727,12 @@ private theorem mSineCircle_transition_density (m r t : ℝ) (hr : 0 < r) (hr' :
     exact (mul_le_of_le_one_right hr.le (abs_sin_le_one t)).trans_lt hr'
   obtain ⟨hc₁, hc₂⟩ := abs_lt.mp hc
   obtain ⟨hs₁, hs₂⟩ := abs_lt.mp hs
+  have _hc : √(1 - r ^ 2 * cos t ^ 2) ≠ 0 := by
+    rw [← mul_pow]
+    exact (Real.sqrt_pos.2 (sub_pos.mpr (by simpa using sq_lt_sq' hc₁ hc₂))).ne'
+  have _hs : √(1 - r ^ 2 * sin t ^ 2) ≠ 0 := by
+    rw [← mul_pow]
+    exact (Real.sqrt_pos.2 (sub_pos.mpr (by simpa using sq_lt_sq' hs₁ hs₂))).ne'
   have hxc : sin (mSineCircle r t).1 = r * cos t := by
     simp [mSineCircle, sin_pi_sub, sin_arcsin hc₁.le hc₂.le]
   have hys : sin (mSineCircle r t).2 = r * sin t := by
@@ -704,16 +743,18 @@ private theorem mSineCircle_transition_density (m r t : ℝ) (hr : 0 < r) (hr' :
     simp [mSineCircle, cos_pi_sub, cos_arcsin]
   have hcosy : cos (mSineCircle r t).2 = -√(1 - (r * sin t) ^ 2) := by
     simp [mSineCircle, cos_pi_sub, cos_arcsin]
+  have _hx : cos (mSineCircle r t).1 ≠ 0 := by rw [hcosx]; exact neg_ne_zero.mpr hcs.ne'
+  have _hy : cos (mSineCircle r t).2 ≠ 0 := by rw [hcosy]; exact neg_ne_zero.mpr hss.ne'
   have hdx : HasDerivAt (fun u : ℝ => r * cos u) (r * -sin t) t :=
     (Real.hasDerivAt_cos t).const_mul r
   have hdy : HasDerivAt (fun u : ℝ => r * sin u) (r * cos t) t :=
     (Real.hasDerivAt_sin t).const_mul r
   have hx : HasDerivAt (fun u : ℝ => π - arcsin (r * cos u))
       (-((1 / √(1 - (r * cos t) ^ 2)) * (r * -sin t))) t :=
-    hasDerivAt_pi_sub_arcsin hdx hc₁.ne' hc₂.ne
+    hasDerivAt_pi_sub_arcsin hdx hc₁ hc₂
   have hy : HasDerivAt (fun u : ℝ => π - arcsin (r * sin u))
       (-((1 / √(1 - (r * sin t) ^ 2)) * (r * cos t))) t :=
-    hasDerivAt_pi_sub_arcsin hdy hs₁.ne' hs₂.ne
+    hasDerivAt_pi_sub_arcsin hdy hs₁ hs₂
   have hd₁ : deriv (fun u => (mSineCircle r u).1) t =
       -sin (mSineCircle r t).2 / cos (mSineCircle r t).1 := by
     rw [hys, hcosx]
@@ -751,8 +792,8 @@ theorem gaugeTransition_circulation_M (m r : ℝ) (hr : 0 < r) (hr' : r < 1) :
 private def northConnectionDerivativeX (m : ℝ) (k : ℝ × ℝ) : ℝ :=
   let e := √(energySq m k)
   let z := northMass m k
-  (cos k.1 * cos k.2 * e ^ 2 * (e + z) +
-      sin k.1 ^ 2 * cos k.2 * ((2 * e + z) * (m + cos k.2) + e ^ 2)) /
+  chartQuotient (cos k.1 * cos k.2 * e ^ 2 * (e + z) +
+      sin k.1 ^ 2 * cos k.2 * ((2 * e + z) * (m + cos k.2) + e ^ 2))
     (2 * e ^ 3 * (e + z) ^ 2)
 
 private theorem hasDerivAt_northConnectionY
@@ -788,7 +829,9 @@ private theorem hasDerivAt_northConnectionY
     simpa only [mul_zero, add_zero] using
       (Real.hasDerivAt_sin x).fun_mul (hasDerivAt_const x (cos y))
   have hDnz : 2 * e * (e + z) ≠ 0 := mul_ne_zero (mul_ne_zero two_ne_zero he.ne') hp
-  convert hN.fun_div hD hDnz using 1
+  rw [northConnectionDerivativeX,
+    chartQuotient_eq (mul_ne_zero (mul_ne_zero two_ne_zero (pow_ne_zero 3 he.ne')) (pow_ne_zero 2 hp))]
+  convert hasDerivAt_chartQuotient hN hD hDnz using 1
   · rfl
   · change (cos x * cos y * e ^ 2 * (e + z) +
           sin x ^ 2 * cos y * ((2 * e + z) * (m + cos y) + e ^ 2)) /
@@ -816,7 +859,8 @@ private theorem continuous_northConnectionDerivativeX
     fun_prop
   have hden : Continuous (fun k : ℝ × ℝ => 2 * E k ^ 3 * (E k + Z k) ^ 2) := by
     fun_prop
-  refine hnum.div hden fun k => ?_
+  apply continuousOn_univ.mp
+  refine continuousOn_chartQuotient hnum.continuousOn hden.continuousOn fun k _ => ?_
   have he := energy_pos hg k
   exact mul_ne_zero (mul_ne_zero two_ne_zero (pow_ne_zero _ he.ne'))
     (pow_ne_zero _ (add_pos he (northMass_pos hm k)).ne')
@@ -839,7 +883,9 @@ private theorem berryCurvature_lower_eq_northCurl
     simp only [Prod.fst_swap, Prod.snd_swap]
     ring
   simp only [northConnectionDerivativeX, hswapE, hswapZ, Prod.fst_swap, Prod.snd_swap]
-  rw [← add_div]
+  have hd : 2 * √(energySq m k) ^ 3 * (√(energySq m k) + northMass m k) ^ 2 ≠ 0 :=
+    mul_ne_zero (mul_ne_zero two_ne_zero (pow_ne_zero 3 (energy_pos hgap k).ne')) (pow_ne_zero 2 hchart)
+  rw [chartQuotient_eq hd, chartQuotient_eq hd, ← add_div]
   let e := √(energySq m k)
   let z := northMass m k
   let s := sin k.1
@@ -991,7 +1037,9 @@ private theorem mass_halfShift (m : ℝ) (k : ℝ × ℝ) :
 private theorem south_via_north (m : ℝ) (k : ℝ × ℝ) :
     southConnectionY m k = -northConnectionY (-m) (halfShift k) := by
   simp only [southConnectionY, northConnectionY, energy_halfShift, mass_halfShift]
-  simp only [halfShift, sin_add_pi, cos_add_pi, neg_mul_neg, ← sub_eq_add_neg, neg_div]
+  simp only [halfShift, sin_add_pi, cos_add_pi, neg_mul_neg, ← sub_eq_add_neg]
+  unfold chartQuotient
+  split <;> simp [neg_div]
 
 private theorem regular_north_quarter (hm₀ : 0 < m) (hm₂ : m < 2)
     {k : ℝ × ℝ} (hx : k.1 ∈ Set.Icc 0 π) (hy : k.2 ∈ Set.Icc 0 π)
@@ -1033,7 +1081,7 @@ private theorem continuousOn_northDx {s : Set (ℝ × ℝ)}
   let D (k : ℝ × ℝ) := 2 * E k ^ 3 * (E k + Z k) ^ 2
   have hA : Continuous A := by dsimp [A, E, Z, energySq, northMass]; fun_prop
   have hD : Continuous D := by dsimp [D, E, Z, energySq, northMass]; fun_prop
-  exact hA.continuousOn.div hD.continuousOn fun k hk =>
+  exact continuousOn_chartQuotient hA.continuousOn hD.continuousOn fun k hk =>
     mul_ne_zero (mul_ne_zero two_ne_zero (pow_ne_zero 3 (energy_pos hgap k).ne'))
       (pow_ne_zero 2 (h k hk))
 
@@ -1054,6 +1102,7 @@ private theorem lower_eq_southCurl (hn : (blochHamiltonian (-m)).IsFermiGapped 0
       southDx m k + southDx m k.swap := by
   have hc := berryCurvature_lower_eq_northCurl hn (halfShift k) (by
     simpa only [energy_halfShift, mass_halfShift, ← sub_eq_add_neg] using h)
+  have _he := energy_pos hgap k
   rw [berryCurvature_xy_eq] at hc ⊢
   rw [energy_halfShift] at hc
   change _ = -northConnectionDerivativeX (-m) (halfShift k) +
@@ -1111,7 +1160,7 @@ private theorem continuousOn_northY {s : Set (ℝ × ℝ)}
       2 * √(energySq m k) * (√(energySq m k) + northMass m k)) := by
     unfold energySq northMass
     fun_prop
-  exact hN.continuousOn.div hD.continuousOn fun k hk =>
+  exact continuousOn_chartQuotient hN.continuousOn hD.continuousOn fun k hk =>
     mul_ne_zero (mul_ne_zero two_ne_zero (energy_pos hgap k).ne') (h k hk)
 
 private abbrev curv (hgap : (blochHamiltonian m).IsFermiGapped 0) :=
@@ -1212,14 +1261,17 @@ private theorem chart_edge_jump (hm₂ : m < 2) (hm₀ : 0 < m) :
         (√(energySq m (p, y)) - northMass m (p, y))) := by
       unfold energySq northMass
       fun_prop
-    exact hA.continuousOn.div hD.continuousOn fun y hy =>
+    exact continuousOn_chartQuotient hA.continuousOn hD.continuousOn fun y hy =>
       mul_ne_zero (mul_ne_zero two_ne_zero (energy_pos hgap _).ne')
         (regular_south_quarter hm₂ (k := (p, y)) ⟨le_rfl, hp⟩ hy)
   unfold edge
   rw [← intervalIntegral.integral_sub (hN.intervalIntegrable_of_Icc hp) (hS.intervalIntegrable_of_Icc hp)]
   have eqn (y : ℝ) : northConnectionY m (π / 2, y) - southConnectionY m (π / 2, y) =
       cos y / (1 + sin y ^ 2) := by
-    rw [northConnectionY_sub_southConnectionY m (π / 2, y) (by simp only [sin_pi_div_two, one_pow]; positivity)]
+    have htr : sin (π / 2) ^ 2 + sin y ^ 2 ≠ 0 := by
+      simp only [sin_pi_div_two, one_pow]
+      positivity
+    rw [northConnectionY_sub_southConnectionY m (π / 2, y) htr]
     simp
   change (∫ y in (π / 2)..π, northConnectionY m (π / 2, y) - southConnectionY m (π / 2, y)) = _
   simp_rw [eqn]
@@ -1261,6 +1313,8 @@ theorem chernIntegral_eq_one_of_pos_of_lt_two (hm₀ : 0 < m) (hm₂ : m < 2) :
     have hj : edge (northConnectionY m) p p π - edge (southConnectionY m) p p π = -(π / 4) :=
       chart_edge_jump hgap hm₂ hm₀
     linarith only [hj]
+  have _he (x y : ℝ) : 0 < √(sin x ^ 2 + sin y ^ 2 + (m + cos x + cos y) ^ 2) :=
+    energy_pos hgap (x, y)
   have e₁ (x y : ℝ) : curv hgap (-x, y) = curv hgap (x, y) := by
     simp only [curv, berryCurvature_xy_eq, energySq, sin_neg, cos_neg, even_two.neg_pow]
   have e₂ (x y : ℝ) : curv hgap (x, -y) = curv hgap (x, y) := by
@@ -1583,8 +1637,10 @@ theorem tendsto_finiteCleanHall_hallComponent_zero_of_two_lt_abs
 /-- Midpoint sum of the antisymmetric half-filled interband current formula,
 at complex energy transfer `z`. For a retarded regulator take `0 < z.im`.
 It uses the vertices in Qi–Wu–Zhang [Eq. (A2)](https://arxiv.org/pdf/cond-mat/0505308#page=7)
-and the same charge and wave-vector measure as the dc grid benchmark. -/
-def regularizedFiniteInterbandHall (e hbar : ℝ) (n : ℕ) (z : ℂ) : ℂ :=
+and the same charge and wave-vector measure as the dc grid benchmark.
+At zero transfer we use the removable dc value. -/
+def regularizedFiniteInterbandHall (e hbar : ℝ) (hhbar : hbar ≠ 0) (n : ℕ) (z : ℂ) : ℂ :=
+  if z = 0 then (finiteCleanHall hgap e hbar hhbar n).hallComponent 0 1 else
   (((e ^ 2 / hbar) * (midpointCellArea n / (2 * π) ^ 2) : ℝ) : ℂ) *
     ∑ ij : Fin n × Fin n, Complex.I / (2 * z) *
       (interbandCurrentCorrelator hgap (midpointMomentum ij) (1, 0) (0, 1) z -
@@ -1616,7 +1672,19 @@ private theorem interband_sub_dc (k u v : ℝ × ℝ) (z : ℂ)
         (z ^ 2 / (((2 * √(energySq m k) : ℝ) : ℂ) ^ 2 - z ^ 2)) := by
   have hd : ((2 * √(energySq m k) : ℝ) : ℂ) ≠ 0 := by
     exact_mod_cast (mul_pos zero_lt_two (energy_pos hgap k)).ne'
-  simp only [interbandHallWeight, map_sub, interbandCurrentCorrelator]
+  let d := ((2 * √(energySq m k) : ℝ) : ℂ)
+  have hminus : z - d ≠ 0 := by
+    intro h
+    apply hden
+    rw [sub_eq_zero.mp h]
+    exact sub_self _
+  have hplus : z + d ≠ 0 := by
+    intro h
+    apply hden
+    rw [eq_neg_of_add_eq_zero_left h, neg_sq]
+    exact sub_self _
+  dsimp only [d] at hminus hplus
+  simp only [interbandHallWeight, map_sub, interbandCurrentCorrelator, ite_eq_right hminus, ite_eq_right hplus]
   exact pole_sub_dc _ _ _ z hd hz hden
 
 /-- Quadratic regulator error uniform over the grid size, including the empty grid.
@@ -1625,7 +1693,7 @@ below by half the least squared interband splitting. No bound uniform in the mas
 as the gap closes is asserted. -/
 theorem exists_norm_regularizedFiniteInterbandHall_sub_le (e hbar : ℝ) (hhbar : hbar ≠ 0) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (n : ℕ) (z : ℂ), z ≠ 0 → ‖z‖ ^ 2 ≤ 2 * minimumEnergySq m →
-      ‖regularizedFiniteInterbandHall hgap e hbar n z -
+      ‖regularizedFiniteInterbandHall hgap e hbar hhbar n z -
         (finiteCleanHall hgap e hbar hhbar n).hallComponent 0 1‖ ≤ C * ‖z‖ ^ 2 := by
   have hL : 0 < minimumEnergySq m := by
     obtain ⟨k, hk⟩ := (isLeast_energySq m).1
@@ -1641,16 +1709,16 @@ theorem exists_norm_regularizedFiniteInterbandHall_sub_le (e hbar : ℝ) (hhbar 
   intro n z hz hzL
   cases n with
   | zero =>
-    rw [regularizedFiniteInterbandHall, finiteCleanHall_hallComponent_eq_interbandSum]
+    rw [regularizedFiniteInterbandHall, ite_eq_right hz, finiteCleanHall_hallComponent_eq_interbandSum]
     simp only [Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_pow, Complex.ofReal_ofNat,
       Finset.univ_eq_empty, Finset.sum_empty, mul_zero, sub_self, norm_zero]
     positivity
   | succ n =>
     let N := n + 1
-    change ‖regularizedFiniteInterbandHall hgap e hbar N z -
+    change ‖regularizedFiniteInterbandHall hgap e hbar hhbar N z -
       (finiteCleanHall hgap e hbar hhbar N).hallComponent 0 1‖ ≤ C * ‖z‖ ^ 2
     have hN : (N : ℝ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
-    rw [regularizedFiniteInterbandHall, finiteCleanHall_hallComponent_eq_interbandSum,
+    rw [regularizedFiniteInterbandHall, ite_eq_right hz, finiteCleanHall_hallComponent_eq_interbandSum,
       ← mul_sub, ← Finset.sum_sub_distrib, norm_mul]
     have hcoef : (e ^ 2 / hbar) * (midpointCellArea N / (2 * π) ^ 2) =
         (e ^ 2 / hbar) / (N : ℝ) ^ 2 := by
@@ -1703,7 +1771,7 @@ theorem exists_norm_regularizedFiniteInterbandHall_sub_le (e hbar : ℝ) (hhbar 
 
 private theorem tendsto_regularizedFiniteInterbandHall_sub_dc {α : Type*} {l : Filter α}
     (e hbar : ℝ) (hhbar : hbar ≠ 0) (n : α → ℕ) {z : α → ℂ} (hz : Tendsto z l (𝓝[≠] 0)) :
-    Tendsto (fun x => regularizedFiniteInterbandHall hgap e hbar (n x) (z x) -
+    Tendsto (fun x => regularizedFiniteInterbandHall hgap e hbar hhbar (n x) (z x) -
       (finiteCleanHall hgap e hbar hhbar (n x)).hallComponent 0 1) l (𝓝 0) := by
   obtain ⟨C, _, hC⟩ := exists_norm_regularizedFiniteInterbandHall_sub_le hgap e hbar hhbar
   rw [tendsto_iff_norm_sub_tendsto_zero]
@@ -1728,8 +1796,11 @@ theorem tendsto_interbandCurrentCorrelator_sum (e hbar : ℝ) (hhbar : hbar ≠ 
         (interbandCurrentCorrelator hgap (midpointMomentum ij) (1, 0) (0, 1) z -
          interbandCurrentCorrelator hgap (midpointMomentum ij) (0, 1) (1, 0) z))
       (𝓝[≠] 0) (𝓝 ((finiteCleanHall hgap e hbar hhbar n).hallComponent 0 1)) := by
-  change Tendsto (regularizedFiniteInterbandHall hgap e hbar n) (𝓝[≠] 0)
-    (𝓝 ((finiteCleanHall hgap e hbar hhbar n).hallComponent 0 1))
+  suffices ht : Tendsto (regularizedFiniteInterbandHall hgap e hbar hhbar n) (𝓝[≠] 0)
+      (𝓝 ((finiteCleanHall hgap e hbar hhbar n).hallComponent 0 1)) by
+    refine ht.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with z hz
+    rw [regularizedFiniteInterbandHall, ite_eq_right (show z ≠ 0 from hz)]
   have hc : Tendsto (fun _ : ℂ => (finiteCleanHall hgap e hbar hhbar n).hallComponent 0 1)
       (𝓝[≠] 0) (𝓝 ((finiteCleanHall hgap e hbar hhbar n).hallComponent 0 1)) := tendsto_const_nhds
   have h := (tendsto_regularizedFiniteInterbandHall_sub_dc hgap e hbar hhbar
@@ -1743,7 +1814,7 @@ many-body Kubo transport or a gap-closing limit. -/
 theorem tendsto_regularizedFiniteInterbandHall {α : Type*} {l : Filter α}
     (e hbar : ℝ) (hhbar : 0 < hbar) {n : α → ℕ} (hn : Tendsto n l atTop)
     {z : α → ℂ} (hz : Tendsto z l (𝓝[≠] 0)) :
-    Tendsto (fun x => regularizedFiniteInterbandHall hgap e hbar (n x) (z x)) l
+    Tendsto (fun x => regularizedFiniteInterbandHall hgap e hbar hhbar.ne' (n x) (z x)) l
       (𝓝 (((e ^ 2 / planckConstantFromReduced hbar) *
         (gappedBlochSystem hgap).occupiedProjector.chernIntegral
           (Set.Ico (-π) π ×ˢ Set.Ico (-π) π) : ℝ) : ℂ)) := by
@@ -1756,7 +1827,7 @@ times the sign of the mass. The ordered response is x measured, y source. -/
 theorem tendsto_regularizedFiniteInterbandHall_inner {α : Type*} {l : Filter α}
     (hm : |m| < 2) (e hbar : ℝ) (hhbar : 0 < hbar) {n : α → ℕ} (hn : Tendsto n l atTop)
     {z : α → ℂ} (hz : Tendsto z l (𝓝[≠] 0)) :
-    Tendsto (fun x => regularizedFiniteInterbandHall hgap e hbar (n x) (z x)) l
+    Tendsto (fun x => regularizedFiniteInterbandHall hgap e hbar hhbar.ne' (n x) (z x)) l
       (𝓝 ((e ^ 2 / planckConstantFromReduced hbar * (if 0 < m then 1 else -1) : ℝ) : ℂ)) := by
   have hg := (isFermiGapped_iff m).mp hgap
   have hc : (gappedBlochSystem hgap).occupiedProjector.chernIntegral

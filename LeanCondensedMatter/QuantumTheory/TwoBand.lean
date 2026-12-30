@@ -96,9 +96,21 @@ theorem shiftedEnergy_sub_oppositeBand (band : TwoBand) (ε E : ℝ) :
   rw [bandSign_oppositeBand]
   ring
 
-/-- Signed quadratic half-sums resolve the identity, including at zero splitting. -/
+theorem bandSign_ne_zero (band : TwoBand) : bandSign band ≠ 0 := by
+  cases band <;> simp
+
+/-- At a degeneracy the two band weights are taken equal, giving half the
+identity on each branch. The projector identities require nonzero splitting. -/
+noncomputable def projectorCoefficient (band : TwoBand) (E : ℝ) : ℝ :=
+  if E = 0 then 0 else bandSign band / E
+
+theorem projectorCoefficient_eq (band : TwoBand) {E : ℝ} (hE : E ≠ 0) :
+    projectorCoefficient band E = bandSign band / E :=
+  ite_eq_right hE
+
+/-- Signed quadratic half-sums resolve the identity away from degeneracy. -/
 theorem sum_quadraticProjector_eq_one {A : Type*} [Ring A] [Algebra ℂ A]
-    (H : A) (E : ℝ) :
+    (H : A) (E : ℝ) (_hE : E ≠ 0) :
     ∑ band : TwoBand, (1 / 2 : ℂ) • ((1 : A) + ((bandSign band / E : ℝ) : ℂ) • H) = 1 := by
   have h := Algebra.half_sum_add_neg (K := ℂ) (((-1 : ℂ) / (E : ℂ)) • H)
   simpa only [sum_band, bandSign_lower, bandSign_upper, Complex.ofReal_div,
@@ -122,7 +134,7 @@ theorem quadraticProjector_completeOrthogonalIdempotents {A : Type*} [Ring A] [A
       (fun band : TwoBand => (1 / 2 : ℂ) • ((1 : A) + ((bandSign band / E : ℝ) : ℂ) • H)) := by
   refine Algebra.involution_half_sums_completeOrthogonalIdempotents (K := ℂ)
     (fun band : TwoBand => ((bandSign band / E : ℝ) : ℂ) • H) ?_ ?_
-    (sum_quadraticProjector_eq_one H E)
+    (sum_quadraticProjector_eq_one H E hE)
   · intro band
     rw [Complex.ofReal_div]
     exact Algebra.signed_normalization_mul_self H (E : ℂ) (bandSign band : ℂ)

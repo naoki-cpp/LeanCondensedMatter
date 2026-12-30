@@ -66,7 +66,7 @@ theorem forceMatrixTraceNumerator_eq_hamiltonianDerivativeMatrixElements
 
 /-- The real two-band force-matrix Berry-curvature expression obtained from the Hall component of
 the generic formula `2 Im(Fˣ_mn Fʸ_nm)/(E_n-E_m)²` after using that the energy denominator is real. -/
-def forceMatrixBerryCurvature (band : TwoBand) (v m px py : ℝ) : ℝ :=
+def forceMatrixBerryCurvature (band : TwoBand) (v m px py : ℝ) (_hE : energy v m px py ≠ 0) : ℝ :=
   2 * (Algebra.projectorBlockTrace Matrix.trace
     (bandProjector (oppositeBand band) v m px py) (velocity 0 v)
     (bandProjector band v m px py) (velocity 1 v)).im /
@@ -77,12 +77,13 @@ model projector/force-matrix curvature away from the Dirac degeneracy. -/
 theorem pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature
     (band : TwoBand) (v m px py : ℝ) (hE : energy v m px py ≠ 0) :
     (pointwiseEigenbasisData v m px py hE).berryCurvature 0 1 band =
-      forceMatrixBerryCurvature band v m px py := by
+      forceMatrixBerryCurvature band v m px py hE := by
   classical
   let data := pointwiseEigenbasisData v m px py hE
   have hnondegenerate :
       ∀ source, source ≠ band → data.energy source ≠ data.energy band :=
     fun _ hsource => (bandEnergy_injective v m px py hE).ne hsource
+  have _hd := sub_ne_zero.mpr (hnondegenerate _ (ne_oppositeBand band).symm).symm
   unfold forceMatrixBerryCurvature
   rw [forceMatrixTraceNumerator_eq_hamiltonianDerivativeMatrixElements
     0 1 band v m px py hE]
@@ -99,10 +100,10 @@ theorem pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature
 from the band degeneracy. -/
 theorem forceMatrixBerryCurvature_eq_berryCurvature (band : TwoBand) (v m px py : ℝ)
     (hE : energy v m px py ≠ 0) :
-    forceMatrixBerryCurvature band v m px py = berryCurvature band v m px py := by
+    forceMatrixBerryCurvature band v m px py hE = berryCurvature band v m px py := by
   rw [forceMatrixBerryCurvature, forceMatrixTraceNumerator_xy_eq band v m px py hE,
     interbandEnergyGap_eq]
-  simpa only [berryCurvature, Complex.ofReal_neg, mul_assoc] using
+  simpa only [berryCurvature, ite_eq_right hE, Complex.ofReal_neg, mul_assoc] using
     (BerryGeometry.signedInterbandBerryWeight_eq
       (-(v ^ 4 * (px * py) / energy v m px py ^ 2))
       (bandSign band) (energy v m px py) (m * v ^ 2) (bandSign_sq band) hE)

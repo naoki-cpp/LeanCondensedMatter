@@ -19,6 +19,10 @@ namespace SecondQuantization.Bosonic
 
 variable {Mode : Type*}
 
+private theorem modeDenominator_ne {β ε : ℝ} (h : 0 < β * ε) :
+    1 - Real.exp (-β * ε) ≠ 0 :=
+  (sub_pos.mpr (Real.exp_lt_one_iff.mpr (by rw [neg_mul]; exact neg_lt_zero.mpr h))).ne'
+
 open scoped Classical in
 /-- The unnormalized first moment of mode `j`, not the total particle number.
 Only the geometric series at `j` acquires a factor of the occupation. -/
@@ -27,6 +31,7 @@ theorem hasSum_modeOccupation_boltzmannWeight [Fintype Mode] (ε : Mode → ℝ)
     HasSum (fun n : Occupation Mode => (n j : ℝ) * boltzmannWeight ε β n)
       (Real.exp (-β * ε j) / (1 - Real.exp (-β * ε j)) ^ 2 *
         ∏ i ∈ Finset.univ.erase j, (1 - Real.exp (-β * ε i))⁻¹) := by
+  have _hden (i : Mode) := modeDenominator_ne (hpos i)
   let g (i : Mode) (k : ℕ) :=
     (if i = j then (k : ℝ) else 1) * oneModeBoltzmannWeight β (ε i) k
   let b := Function.update (fun i => (1 - Real.exp (-β * ε i))⁻¹) j

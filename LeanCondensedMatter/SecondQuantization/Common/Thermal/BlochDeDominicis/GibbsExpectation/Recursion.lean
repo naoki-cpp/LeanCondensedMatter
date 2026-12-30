@@ -46,7 +46,8 @@ theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : �
           finiteGibbsExpectation energy β (List.prod ((l.eraseIdx j).map Prod.fst))) /
         (1 - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ)) := by
   have h := normalizedTsumTrace_eq_peel_div energy β q1 ζ C1 l hC1 hcomm
-    Summable.of_finite hne
+    Summable.of_finite (finite_tsumTrace_diagonalEvolution_ne_zero energy β) hne
+  have _hZ := traceFock_diagonalEvolution_ne_zero energy β
   simpa only [tsumTrace_eq_traceFock, ← finiteGibbsExpectation_eq_trace_div,
     ScalarExchange.peelSum, map_sum, map_smul, smul_eq_mul] using h
 
@@ -60,8 +61,12 @@ theorem finiteGibbsExpectation_comp_eq_div_of_qCommutator (energy : Config → �
     (hne : (1 : ℂ) - ζ * Complex.exp ((q1 * β : ℝ) : ℂ) ≠ 0) :
     finiteGibbsExpectation energy β (C1 * Cj) =
       c1j / (1 - ζ * Complex.exp ((q1 * β : ℝ) : ℂ)) := by
+  have _hne : (1 : ℂ) - ζ * Complex.exp ((q1 : ℂ) * (β : ℂ)) ≠ 0 := by
+    rwa [← Complex.ofReal_mul]
+  have hs : (1 : ℂ) - ζ ^ [(Cj, c1j)].length * Complex.exp ((q1 * β : ℝ) : ℂ) ≠ 0 := by
+    simpa using hne
   have h := finiteGibbsExpectation_peel_indexed energy β q1 ζ C1 [(Cj, c1j)]
-    hC1 (by simpa using hcomm) (by simpa using hne)
+    hC1 (by simpa using hcomm) hs
   simpa [Fin.sum_univ_one, show finiteGibbsExpectation energy β 1 = 1 from
     finiteGibbsExpectation_id energy β] using h
 
@@ -77,8 +82,10 @@ private theorem finiteGibbsExpectation_firstPair {m : ℕ} (energy : Config → 
       ∑ j : Fin (m + 1), ζ ^ (j : ℕ) * finiteGibbsExpectation energy β (A * tail j) *
         finiteGibbsExpectation energy β (List.ofFn (fun i => tail (j.succAbove i))).prod := by
   let t := fun i => (tail i, c i)
+  have hs : (1 : ℂ) - ζ ^ (List.ofFn t).length * Complex.exp ((q * β : ℝ) : ℂ) ≠ 0 := by
+    simpa only [List.length_ofFn, hz] using hne
   have h := finiteGibbsExpectation_peel_indexed energy β q ζ A (List.ofFn t) hA
-    (List.forall_mem_ofFn_iff.mpr hc) (by simpa only [List.length_ofFn, hz] using hne)
+    (List.forall_mem_ofFn_iff.mpr hc) hs
   rw [show ζ ^ (List.ofFn t).length = ζ by simpa using hz, div_eq_inv_mul] at h
   apply Eq.trans (by simpa only [List.map_ofFn, Function.comp_def, t] using h)
   simpa only [List.map_ofFn, Function.comp_def, t] using!

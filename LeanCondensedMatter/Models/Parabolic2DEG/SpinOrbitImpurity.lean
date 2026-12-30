@@ -58,8 +58,9 @@ theorem skewWeight (u a g d : ℝ) :
 
 /-- The y component of minus the phase differential in the constant spin frame.
 The common y translation differentiates in both momenta, not just the outgoing momentum. -/
-def shiftY (u a : ℝ) (p k : ℝ × ℝ) : ℝ :=
+def shiftY (u a : ℝ) (hu : u ≠ 0) (p k : ℝ × ℝ) : ℝ :=
   let v := fun t : ℝ => amplitude u a (p.1, p.2 + t) (k.1, k.2 + t)
+  have _hv : v 0 ≠ 0 := fun h => hu (congrArg Complex.re h)
   show ℝ from -((v 0).re * deriv (fun t => (v t).im) 0 -
     (v 0).im * deriv (fun t => (v t).re) 0) / Complex.normSq (v 0)
 
@@ -67,17 +68,21 @@ def shiftY (u a : ℝ) (p k : ℝ × ℝ) : ℝ :=
 by their first-Born weights gives their combined transverse displacement per incoming state.
 This is quadratic in strength, unlike the cubic skew weight. -/
 theorem sideJump (u a : ℝ) (hu : u ≠ 0) :
-    (∀ d : ℝ, d ^ 2 = 1 → shiftY u a (0,d) (1,0) = a / (1 + a ^ 2)) ∧
+    (∀ d : ℝ, d ^ 2 = 1 → shiftY u a hu (0,d) (1,0) = a / (1 + a ^ 2)) ∧
     (∑ d ∈ ({-1, 1} : Finset ℝ), Complex.normSq (amplitude u a (0,d) (1,0)) *
-      shiftY u a (0,d) (1,0)) = 2 * a * u ^ 2 := by
+      shiftY u a hu (0,d) (1,0)) = 2 * a * u ^ 2 := by
   classical
-  have h (d : ℝ) (hd : d ^ 2 = 1) : shiftY u a (0,d) (1,0) = a / (1 + a ^ 2) := by
+  have h (d : ℝ) (hd : d ^ 2 = 1) : shiftY u a hu (0,d) (1,0) = a / (1 + a ^ 2) := by
     have hD : deriv (fun t : ℝ => u * a * (0 * (0 + t) - (d + t) * 1)) 0 = -(u*a) := by
       simp only [zero_mul, zero_sub, mul_one]
       simp
     have hn : u * u + (u * a * -d) * (u * a * -d) = u ^ 2 * (1 + a ^ 2) := by
       linear_combination u ^ 2 * a ^ 2 * hd
     have hp : 0 < 1 + a ^ 2 := by positivity
+    have _hden : u * u + (u * a * -d) * (u * a * -d) ≠ 0 := by rw [hn]; positivity
+    have _hd (t : ℝ) : u * u + t * t ≠ 0 := by
+      rw [← sq, ← sq]
+      positivity
     unfold shiftY
     dsimp only [amplitude, Complex.normSq_apply]
     rw [hD, deriv_const]

@@ -71,11 +71,16 @@ private theorem lommel_integral (p s : ℝ) :
   simp only [F, Complex.ofReal_zero, zero_mul, mul_zero]
   ring
 
+/-- Off-shell Bessel minor, extended by zero on the measure-zero set `p² = 1`.
+The integral below is independent of this choice of representative. -/
+def besselMinor (s p : ℝ) : ℂ :=
+  if 1 - (p : ℂ) ^ 2 = 0 then 0 else
+    (p : ℂ) * (J₁ s * J₀ (p * s) - (p : ℂ) * J₀ s * J₁ (p * s)) / (1 - (p : ℂ) ^ 2)
+
 /-- Removal of the coincident-frequency pole by the two-frequency Bessel identity.
 In particular the result still holds when the cutoff crosses the pole. -/
 theorem integral_bessel_minor (L s : ℝ) (hL : 0 ≤ L) (hs : 0 ≤ s) :
-    (s : ℂ) * (∫ p in (0 : ℝ)..L, (p : ℂ) *
-      (J₁ s * J₀ (p * s) - (p : ℂ) * J₀ s * J₁ (p * s)) / (1 - (p : ℂ) ^ 2)) =
+    (s : ℂ) * (∫ p in (0 : ℝ)..L, besselMinor s p) =
       hankelShellProjection L s := by
   let f (p t : ℝ) := (p : ℂ) * ((t : ℂ) * J₀ t * J₀ (p * t))
   have hc : Continuous (Function.uncurry f) :=
@@ -99,7 +104,7 @@ theorem integral_bessel_minor (L s : ℝ) (hL : 0 ≤ L) (hs : 0 ≤ s) :
           intro h
           apply hp
           nlinarith [hp'.1])
-      simp only [f, intervalIntegral.integral_const_mul (p : ℂ)]
+      simp only [besselMinor, ite_eq_right hn, f, intervalIntegral.integral_const_mul (p : ℂ)]
       field_simp
       linear_combination -p * lommel_integral p s
     _ = ∫ t in (0 : ℝ)..s, ∫ p in (0 : ℝ)..L, f p t := by

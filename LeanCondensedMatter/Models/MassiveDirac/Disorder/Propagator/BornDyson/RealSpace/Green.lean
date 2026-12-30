@@ -38,7 +38,7 @@ open PolarRadialKernels
 /-- Finite-cutoff finite-`η` real-space Born-Dyson Green matrix. -/
 noncomputable def finiteCutoffContinuumBornDysonRealSpaceGreenMatrix
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (r : Fin 2 → ℝ) : Matrix2 :=
   fun i j =>
     finiteCutoffMomentumPolarInverseFourier hbar pMax
@@ -53,7 +53,7 @@ This is pointwise in radial momentum and precedes any Fourier integration.
 The radial-axis reference is the same regulated Green matrix at momentum `(p, 0)`. -/
 theorem finiteCutoffContinuumBornDysonGreenMatrix_polar_spinRotation
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax p angle : ℝ) :
+    (v m probeEnergy broadening disorderStrength hbar pMax p angle : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonGreenMatrix
         side v m (p * Real.cos angle) (p * Real.sin angle)
         probeEnergy broadening disorderStrength hbar pMax =

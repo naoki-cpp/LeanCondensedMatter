@@ -72,9 +72,9 @@ noncomputable def summableDiagonalTraceDomain
     simpa only [mul_smul_comm, LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul] using h
 
 /-- Trace ratio as a linear functional on its summability domain.
-A nonzero, summable denominator is needed before interpreting this as a normalized state. -/
+The denominator must be nonzero, and summability of its diagonal is needed for a state. -/
 noncomputable def summableDiagonalTraceRatioLinear
-    (B : (Config →₀ R) →ₗ[R] (Config →₀ R)) :
+    (B : (Config →₀ R) →ₗ[R] (Config →₀ R)) (_hB : tsumTrace B ≠ 0) :
     summableDiagonalTraceDomain B →ₗ[R] R where
   toFun := fun A => tsumTrace (B * A.1) / tsumTrace B
   map_add' := by

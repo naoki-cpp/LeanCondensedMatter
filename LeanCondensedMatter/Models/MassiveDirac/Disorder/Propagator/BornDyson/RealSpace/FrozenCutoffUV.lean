@@ -41,13 +41,14 @@ The physical factor `momentumMeasurePrefactor hbar` occurs exactly once.
 The split between zeroth and first harmonics is an auxiliary analytic device. -/
 noncomputable def finiteCutoffContinuumBornDysonRadialFrozenUVValue
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ) (_hhbar : hbar ≠ 0) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ) [NeZero hbar] (hhbar : hbar ≠ 0)
+    (hv : v ≠ 0) (hradius : radius ≠ 0) : ℂ :=
   let energy := finiteCutoffContinuumBornEffectiveEnergy
     side v m probeEnergy broadening disorderStrength hbar pRef
   let mass := finiteCutoffContinuumBornEffectiveMass
     side v m probeEnergy broadening disorderStrength hbar pRef
   (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-    RadialResolvent.fourierTransform v (radius / hbar) (energy ^ 2 - mass ^ 2)
+    RadialResolvent.fourierTransform v (radius / hbar) (energy ^ 2 - mass ^ 2) hv (div_ne_zero hradius hhbar)
 
 /-- At a frozen physical Born cutoff, the exact scalar Fourier Green
 kernel converges to an **explicit** UV split-integral expression,
@@ -55,7 +56,7 @@ including its momentum measure. No `η -> 0`, `W -> 0`, self-energy
 UV limit, or simultaneous cutoff limit is taken. -/
 theorem finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hradius : radius ≠ 0)
     (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpRef : 0 ≤ pRef) :
@@ -67,7 +68,7 @@ theorem finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
               side v m p 0 probeEnergy broadening disorderStrength hbar pRef)⁻¹)
       Filter.atTop (nhds
         (finiteCutoffContinuumBornDysonRadialFrozenUVValue
-          side v m probeEnergy broadening disorderStrength hbar pRef radius hhbar)) := by
+          side v m probeEnergy broadening disorderStrength hbar pRef radius hhbar hv hradius)) := by
   let energy := finiteCutoffContinuumBornEffectiveEnergy
     side v m probeEnergy broadening disorderStrength hbar pRef
   let mass := finiteCutoffContinuumBornEffectiveMass
@@ -107,7 +108,7 @@ The conclusion is for nonzero real-space Fourier scale `radius / hbar`
 and nonzero external broadening. It makes no claim for finite disorder. -/
 theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_zero_disorder_tendsto_atTop
     (side : SpectralSide)
-    (v m probeEnergy broadening hbar radius : ℝ)
+    (v m probeEnergy broadening hbar radius : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hradius : radius ≠ 0)
     (hbroadening : broadening ≠ 0) :
     ∃ value : ℂ, Filter.Tendsto
@@ -115,7 +116,7 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_zero_disorder_t
         side v m probeEnergy broadening 0 hbar pMax radius)
       Filter.atTop (nhds value) := by
   let value := finiteCutoffContinuumBornDysonRadialFrozenUVValue
-    side v m probeEnergy broadening 0 hbar 0 radius hhbar
+    side v m probeEnergy broadening 0 hbar 0 radius hhbar hv hradius
   refine ⟨value, ?_⟩
   have hlimit :=
     finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
@@ -175,7 +176,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenScalarZ_zero_disorder_tendsto_a
 /-- The same frozen-cutoff limit in the order-zero Fourier–Bessel basis. -/
 theorem finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hradius : radius ≠ 0)
     (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpRef : 0 ≤ pRef) :
@@ -188,7 +189,7 @@ theorem finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue
               side v m p 0 probeEnergy broadening disorderStrength hbar pRef)⁻¹)
       Filter.atTop (nhds
         (finiteCutoffContinuumBornDysonRadialFrozenUVValue
-          side v m probeEnergy broadening disorderStrength hbar pRef radius hhbar)) := by
+          side v m probeEnergy broadening disorderStrength hbar pRef radius hhbar hv hradius)) := by
   simpa only [polarFourierAngularKernel_eq_besselJ, pow_zero, mul_one, Nat.cast_zero] using
     finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
       side v m probeEnergy broadening disorderStrength hbar pRef radius

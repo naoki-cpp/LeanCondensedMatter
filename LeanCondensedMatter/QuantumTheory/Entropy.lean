@@ -74,11 +74,19 @@ private theorem vonNeumannEntropy_eq_ofReal_tsum (ρ : DensityOperator H)
       (le_hasSum ρ.hasSum_eigenvalues_eq_one a (fun j _ => eigenvalue_nonneg_of_isPositive ρ.isTraceClass.isCompact ρ.pos j)))
     hsum).symm
 
+theorem vonNeumannEntropy_ne_top_of_summable (ρ : DensityOperator H)
+    (hsum : Summable (fun a : EigenvectorIndex ρ.isTraceClass.isCompact => Real.negMulLog a.1.1)) :
+    vonNeumannEntropy ρ ≠ ⊤ := by
+  rw [vonNeumannEntropy_eq_ofReal_tsum ρ hsum]
+  exact ENNReal.ofReal_ne_top
+
 /-- Entropy is finite with real value the entropy `tsum` whenever that sum converges. -/
 theorem vonNeumannEntropy_ne_top_and_toReal_eq_tsum (ρ : DensityOperator H)
     (hsum : Summable (fun a : EigenvectorIndex ρ.isTraceClass.isCompact => Real.negMulLog a.1.1)) :
+    have _hne := vonNeumannEntropy_ne_top_of_summable ρ hsum
     vonNeumannEntropy ρ ≠ ⊤ ∧
       (vonNeumannEntropy ρ).toReal = ∑' a : EigenvectorIndex ρ.isTraceClass.isCompact, Real.negMulLog a.1.1 := by
+  intro hne
   rw [vonNeumannEntropy_eq_ofReal_tsum ρ hsum]
   exact ⟨ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal (tsum_nonneg fun a =>
     Real.negMulLog_nonneg (eigenvalue_nonneg_of_isPositive ρ.isTraceClass.isCompact ρ.pos a)
@@ -94,18 +102,35 @@ theorem vonNeumannEntropy_eq_ofReal_entropyOp_realTrace (ρ : DensityOperator H)
 
 /-! ## Diagonal-state formula -/
 
+/-- A convergent diagonal Shannon-entropy series gives finite von Neumann entropy for a diagonal density operator. -/
+theorem DensityOperator.vonNeumannEntropy_ne_top_of_hasSum_diagonal
+    {ι : Type*} (ρ : DensityOperator H) (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
+    (happly : ∀ i, ρ.op (b i) = (w i : ℂ) • b i) {S : ℝ}
+    (hsum : HasSum (fun i => Real.negMulLog (w i)) S) :
+    vonNeumannEntropy ρ ≠ ⊤ := by
+    have hdiag (i : ι) : entropyOp ρ (b i) = (Real.negMulLog (w i) : ℂ) • b i :=
+      entropyOp_apply_eigenvector ρ (happly i)
+    have htrace : IsTraceClass (entropyOp ρ) :=
+      (isTraceClass_iff_summable_diagonal_weights b _ hdiag).2 (by
+        simpa using hsum.summable.norm)
+    exact vonNeumannEntropy_ne_top_of_summable ρ
+      (hasSum_negMulLog_eigenvalues ρ htrace).summable
+
 /-- A convergent diagonal Shannon-entropy series gives finite von Neumann entropy with
 the same real value. Trace-classness of the entropy operator is derived internally. -/
 theorem DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal
     {ι : Type*} (ρ : DensityOperator H) (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
     (happly : ∀ i, ρ.op (b i) = (w i : ℂ) • b i) {S : ℝ}
     (hsum : HasSum (fun i => Real.negMulLog (w i)) S) :
+    have hdiag (i : ι) : entropyOp ρ (b i) = (Real.negMulLog (w i) : ℂ) • b i :=
+      entropyOp_apply_eigenvector ρ (happly i)
+    have htrace : IsTraceClass (entropyOp ρ) :=
+      (isTraceClass_iff_summable_diagonal_weights b _ hdiag).2 (by
+        simpa using hsum.summable.norm)
+    have _hne := vonNeumannEntropy_ne_top_of_summable ρ
+      (hasSum_negMulLog_eigenvalues ρ htrace).summable
     vonNeumannEntropy ρ ≠ ⊤ ∧ (vonNeumannEntropy ρ).toReal = S := by
-  have hdiag (i : ι) : entropyOp ρ (b i) = (Real.negMulLog (w i) : ℂ) • b i :=
-    entropyOp_apply_eigenvector ρ (happly i)
-  have htrace : IsTraceClass (entropyOp ρ) :=
-    (isTraceClass_iff_summable_diagonal_weights b _ hdiag).2 (by
-      simpa using hsum.summable.norm)
+  intro hdiag htrace hne
   have hs := hasSum_negMulLog_eigenvalues ρ htrace
   have htrace_eq := (htrace.hasSum_diagonal_weights (entropyOp_isSelfAdjoint ρ) b _ hdiag).unique hsum
   simpa only [hs.tsum_eq, htrace_eq] using

@@ -56,11 +56,19 @@ strong continuity of a reference group alone is not a proof of operator-norm con
 observable orbits, or of all scalar response integrability conditions.
 
 Fermionic and bosonic layers supply their representations and statistics-specific results;
-`Models` supplies concrete Hamiltonians, states, and currents. A many-body-to-one-particle
-reduction is a separate result with its own hypotheses. For example,
-`Fermionic.Transport.OneParticleResponse` proves a finite-Fock, one-electron stationary-state
-reduction under a noninteracting second-quantized Hamiltonian; it is not a reduction theorem
-for every interacting state or general thermal state.
+`Models` supplies concrete Hamiltonians, states, and currents. For the isometric one-electron embedding
+`j`, `Fermionic.Transport.OneParticleResponse` requires `H j = j h` and matching ℏ for the
+two-time response. The measured and source operators are one-body lifts. Any normalized
+one-electron vector suffices for the kernel. The stationary conductivity formula uses an
+occupied eigenvector and positive broadening. A density interaction with `V i i = 0` for
+every mode annihilates this sector, so it can be added to `dΓ(h)` without changing the
+one-electron response. The full-space Heisenberg identity in
+`Fermionic.Transport.QuadraticResponse` still assumes `H = dΓ(h)`.
+
+Mathlib's `SemiconjBy.exp_right` works within one algebra. The embedding here connects
+different Hilbert spaces. [`freePropagator_apply_intertwine`](../../LeanCondensedMatter/QuantumTheory/Dynamics/EquationsOfMotion.lean)
+therefore applies uniqueness for the linear Schrödinger equation to the two evolutions
+of the same embedded vector.
 
 Unbounded measured observables, currents, and perturbations remain outside this bounded-operator
 Dyson interface. For an unbounded physical reference Hamiltonian, identifying the full perturbed
@@ -398,9 +406,11 @@ pairing expansion.
 The fermionic `DysonDiagramExpansion.Amplitude` module supplies `WickDiagram`,
 mixed-time Wick weights and single-diagram integrals for interaction vertices of width `2 * r`. The vertex Dyson weight `−g`
 belongs to the interaction, not to an external insertion.
-`DysonDiagramExpansion.VertexCoefficients` gives the stable, fixed-time Wick expansion
-for arbitrary event widths of even total size. Its integrated source series uses number-conserving
-interactions of arbitrary even width and keeps the chemical-potential factor of the physical fields explicit.
+`DysonDiagramExpansion.Pairing` gives the fixed-time Wick expansion for an ordered sequence
+of vertices with arbitrary widths and an even total number of legs.
+`DysonDiagramExpansion.VertexCoefficients` orders external insertions and number-conserving
+vertices of width `2 * r` stably, including ties. It accounts for the fermionic permutation
+sign and keeps the chemical-potential factor of the physical fields explicit.
 `DysonDiagramExpansion.Series` defines the formal source series and its vacuum-normalized form.
 
 - `Finpartition.koszulSign` in `Math.Combinatorics.Shuffle.FinpartitionOrderShuffle` gives
@@ -591,6 +601,13 @@ the basis weights are exp(τ Eₙ). Imaginary times act by algebra automorphisms
 conjugations adding their parameters. Conjugation preserves the support of each basis column
 because exp(τ(Eₘ−Eₙ)) never vanishes. This does not assert support preservation for general
 superpositions or boundedness on completed space.
+
+For both CAR and CCR, `ExchangeAlgebra.carriesShift_ladderOperator` uses the diagonal
+mode-number identity to obtain the shift `ΔE` recorded by `LadderLabel.energyShift`.
+Creation adds `εᵢ` and annihilation subtracts it. The resulting conjugation law
+`ExchangeAlgebra.heisenbergEvolve_ladderOperator` gives the factor `exp(τ ΔE)`.
+`heisenbergEvolve_ladderProduct` accepts this single-operator law for any algebra
+automorphism and adds the shifts while preserving the order of the factors.
 
 This algebraic coordinate layer is dimension-independent. Ordinary `LinearMap.trace` is only used
 for finite configuration types; possibly infinite occupation bases use `Finsupp.tsumTrace` together with

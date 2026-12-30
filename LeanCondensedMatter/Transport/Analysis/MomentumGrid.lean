@@ -28,7 +28,7 @@ open DiskGrid
 existing physical polar inverse transform. The field (and hence any regulator)
 is fixed and continuous; `ℏ ≠ 0` is the physical regime. -/
 theorem tendsto_cutoffMomentumGrid_inverseFourier
-    (hbar R : ℝ) (hR : 0 ≤ R) (field : (Fin 2 → ℝ) → ℂ) (hf : Continuous field)
+    (hbar R : ℝ) [_hbar_ne : NeZero hbar] (hR : 0 ≤ R) (field : (Fin 2 → ℝ) → ℂ) (hf : Continuous field)
     (r : Fin 2 → ℝ) :
     Tendsto (fun n : ℕ => (momentumMeasurePrefactor hbar : ℂ) *
       ((∑' k : cutoffMomentumGrid R n,
@@ -45,7 +45,7 @@ theorem tendsto_cutoffMomentumGrid_inverseFourier
 
 /-- For an `N × N` position lattice with spacing `a`, the momentum cell has
 physical weight `1/(Na)²`, not the unitary site's `1/N²`. -/
-theorem momentumMeasurePrefactor_mul_mesh_sq (hbar a : ℝ) (N : ℕ)
+theorem momentumMeasurePrefactor_mul_mesh_sq (hbar a : ℝ) [NeZero hbar] (N : ℕ)
     (hh : hbar ≠ 0) (ha : a ≠ 0) (hN : N ≠ 0) :
     momentumMeasurePrefactor hbar * (2 * Real.pi * hbar / (N * a)) ^ 2 =
       (1 / (N : ℝ) ^ 2) / a ^ 2 := by
@@ -54,7 +54,7 @@ theorem momentumMeasurePrefactor_mul_mesh_sq (hbar a : ℝ) (N : ℕ)
 
 /-- Continuity of a disk-truncated Fourier block in physical displacement. -/
 theorem continuous_finiteCutoffMomentumPolarInverseFourier
-    (hbar R : ℝ) (hR : 0 ≤ R) (field : (Fin 2 → ℝ) → ℂ) (hf : Continuous field) :
+    (hbar R : ℝ) [NeZero hbar] (hR : 0 ≤ R) (field : (Fin 2 → ℝ) → ℂ) (hf : Continuous field) :
     Continuous (finiteCutoffMomentumPolarInverseFourier hbar R
       (fun p θ => field (polarPoint2D p θ))) := by
   let F (r k : Fin 2 → ℝ) := Complex.exp (Complex.I * (((dotProduct k r / hbar : ℝ) : ℂ))) * field k
@@ -78,7 +78,7 @@ theorem continuous_finiteCutoffMomentumPolarInverseFourier
 /-- The sampled site may approach the target through physical lattice positions.
 Neither the momentum cutoff nor the regulator is removed. -/
 theorem tendsto_cutoffMomentumGrid_inverseFourier_of_tendsto
-    (hbar R : ℝ) (hR : 0 ≤ R) (field : (Fin 2 → ℝ) → ℂ) (hf : Continuous field)
+    (hbar R : ℝ) [_hbar_ne : NeZero hbar] (hR : 0 ≤ R) (field : (Fin 2 → ℝ) → ℂ) (hf : Continuous field)
     {r : ℕ → Fin 2 → ℝ} {r₀ : Fin 2 → ℝ} (hr : Tendsto r atTop (𝓝 r₀)) :
     Tendsto (fun n : ℕ => (momentumMeasurePrefactor hbar : ℂ) *
       ((∑' k : cutoffMomentumGrid R n,
@@ -139,16 +139,16 @@ noncomputable section
 /-- Sample a Cartesian matrix field on the square torus, setting all momentum
 labels outside the given disk to zero. This truncates the symbol being
 transformed, not individual factors of a matrix product. -/
-def cutoffSample {ι : Type*} (R : ℝ) (n : ℕ) {N : ℕ}
+def cutoffSample {ι : Type*} (R : ℝ) (n : ℕ) (hn : 0 < n) {N : ℕ}
     (B : (Fin 2 → ℝ) → Matrix ι ι ℂ) (k : ZMod N × ZMod N) : Matrix ι ι ℂ :=
-  (momentumDisk R).indicator B (centeredMomentum n k)
+  (momentumDisk R).indicator B (centeredMomentum n hn k)
 
 private theorem centeredPhase (N n : ℕ) [NeZero N] (hn : 0 < n)
     (a ℏ : ℝ) (ha : a ≠ 0) (hℏ : ℏ ≠ 0)
     (hmesh : (n : ℝ)⁻¹ = 2 * Real.pi * ℏ / ((N : ℝ) * a))
     (x y : ℤ) (k : ZMod N × ZMod N) :
     ZMod.rectangularFourierEquiv N N ((x : ZMod N), (y : ZMod N)) k =
-      Complex.exp (Complex.I * ((dotProduct (centeredMomentum n k)
+      Complex.exp (Complex.I * ((dotProduct (centeredMomentum n hn k)
         ![a * (x : ℝ), a * (y : ℝ)] / ℏ : ℝ) : ℂ)) := by
   have hN : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne _)
   have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
@@ -163,7 +163,7 @@ private theorem centeredPhase (N n : ℕ) [NeZero N] (hn : 0 < n)
       2 * Real.pi * ((u : ℝ) * v / N) := by
     rw [scale]
     field_simp [hn', hN, hℏ]
-  rw [show dotProduct (centeredMomentum n k) ![a * (x : ℝ), a * (y : ℝ)] / ℏ =
+  rw [show dotProduct (centeredMomentum n hn k) ![a * (x : ℝ), a * (y : ℝ)] / ℏ =
       ((k.1.valMinAbs : ℝ) / n * (a * (x : ℝ))) / ℏ +
       ((k.2.valMinAbs : ℝ) / n * (a * (y : ℝ))) / ℏ from by
         simp [dotProduct, Fin.sum_univ_two, centeredMomentum, add_div]]
@@ -178,11 +178,11 @@ with the same Cartesian sum used in the regulated polar limit. The factor
 The field may be a propagator, the measured `A X R`, or the source `R Y A`
 without identifying those ordered matrix products. -/
 theorem kernel_cutoffSample {ι : Type*}
-    (N n : ℕ) [NeZero N] (hn : 0 < n) (R a ℏ : ℝ) (ha : a ≠ 0) (hℏ : ℏ ≠ 0)
+    (N n : ℕ) [NeZero N] (hn : 0 < n) (R a ℏ : ℝ) [NeZero ℏ] (ha : a ≠ 0) (hℏ : ℏ ≠ 0)
     (hmesh : (n : ℝ)⁻¹ = 2 * Real.pi * ℏ / ((N : ℝ) * a))
     (hNyquist : 2 * R * (n : ℝ) < (N : ℝ))
     (B : (Fin 2 → ℝ) → Matrix ι ι ℂ) (x y : ℤ) (i j : ι) :
-    inverseFourierCoeff (cutoffSample (N := N) R n B)
+    inverseFourierCoeff (cutoffSample (N := N) R n hn B)
         (ZMod.rectangularFourierEquiv N N ((x : ZMod N), (y : ZMod N))) i j =
       (a : ℂ) ^ 2 * (momentumMeasurePrefactor ℏ : ℂ) *
         ((∑' p : cutoffMomentumGrid R n, Complex.exp (Complex.I *
@@ -193,10 +193,10 @@ theorem kernel_cutoffSample {ι : Type*}
     ((dotProduct p ![a * (x : ℝ), a * (y : ℝ)] / ℏ : ℝ) : ℂ))
   let f (p : Fin 2 → ℝ) := phase p * B p i j
   let e := centeredCutoffEquiv N n hn R hNyquist
-  let good : Set (ZMod N × ZMod N) := {k | centeredMomentum n k ∈ momentumDisk R}
-  have sums : (∑ k : ZMod N × ZMod N, good.indicator (fun k => f (centeredMomentum n k)) k) =
+  let good : Set (ZMod N × ZMod N) := {k | centeredMomentum n hn k ∈ momentumDisk R}
+  have sums : (∑ k : ZMod N × ZMod N, good.indicator (fun k => f (centeredMomentum n hn k)) k) =
       ∑' p : cutoffMomentumGrid R n, f p := by
-    let g := fun k : ZMod N × ZMod N => f (centeredMomentum n k)
+    let g := fun k : ZMod N × ZMod N => f (centeredMomentum n hn k)
     calc
       _ = ∑' k, good.indicator g k := (tsum_fintype _).symm
       _ = ∑' k : good, g k := (tsum_subtype good g).symm
@@ -214,12 +214,12 @@ theorem kernel_cutoffSample {ι : Type*}
     field_simp [Nat.cast_ne_zero.mpr hn.ne', hℏ, Real.pi_ne_zero]
   simp only [inverseFourierCoeff, Matrix.smul_apply, smul_eq_mul, Matrix.sum_apply]
   rw [show (∑ k : ZMod N × ZMod N,
-      ZMod.rectangularFourierEquiv N N ((x : ZMod N), (y : ZMod N)) k * cutoffSample R n B k i j) =
+      ZMod.rectangularFourierEquiv N N ((x : ZMod N), (y : ZMod N)) k * cutoffSample R n hn B k i j) =
       ∑' p : cutoffMomentumGrid R n, f p from by
     rw [← sums]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [centeredPhase N n hn a ℏ ha hℏ hmesh]
-    by_cases hk : centeredMomentum n k ∈ momentumDisk R
+    by_cases hk : centeredMomentum n hn k ∈ momentumDisk R
     · rw [cutoffSample, Set.indicator_of_mem hk, Set.indicator_of_mem (show k ∈ good from hk)]
     · rw [cutoffSample, Set.indicator_of_notMem hk, Set.indicator_of_notMem (show k ∉ good from hk)]
       simp only [Matrix.zero_apply, mul_zero]]
@@ -228,11 +228,11 @@ theorem kernel_cutoffSample {ι : Type*}
 /-- Zero-padding commutes with the ordered pointwise product. This permits
 `A X R` and `R Y A` to be formed either before or after sampling, but does
 not commute their matrix factors. -/
-theorem cutoffSample_mul {ι : Type*} [Fintype ι] (R : ℝ) (n : ℕ) {N : ℕ}
+theorem cutoffSample_mul {ι : Type*} [Fintype ι] (R : ℝ) (n : ℕ) (hn : 0 < n) {N : ℕ}
     (B C : (Fin 2 → ℝ) → Matrix ι ι ℂ) :
-    cutoffSample (N := N) R n (B * C) = cutoffSample R n B * cutoffSample R n C := by
+    cutoffSample (N := N) R n hn (B * C) = cutoffSample R n hn B * cutoffSample R n hn C := by
   funext k
-  exact congrFun (Set.indicator_mul (momentumDisk R) B C) (centeredMomentum n k)
+  exact congrFun (Set.indicator_mul (momentumDisk R) B C) (centeredMomentum n hn k)
 
 section FixedDisplacement
 
@@ -247,12 +247,12 @@ def physicalCutoffKernel (M n : ℕ) [NeZero M] (R ℏ : ℝ)
     (B : (Fin 2 → ℝ) → Matrix ι ι ℂ) (z : ℤ × ℤ) : Matrix ι ι ℂ :=
   let a : ℝ := 2 * Real.pi * ℏ / (M : ℝ)
   let N := M * (n + 1)
-  ((a : ℂ) ^ 2)⁻¹ • inverseFourierCoeff (cutoffSample (N := N) R (n + 1) B)
+  ((a : ℂ) ^ 2)⁻¹ • inverseFourierCoeff (cutoffSample (N := N) R (n + 1) (Nat.succ_pos _) B)
     (ZMod.rectangularFourierEquiv N N ((z.1 : ZMod N), (z.2 : ZMod N)))
 
 /-- Matrix-valued physical polar inverse Fourier transform at fixed momentum
 cutoff. The Fourier phase and measure are the entrywise canonical ones. -/
-def polarCutoffKernel (R ℏ : ℝ) (B : (Fin 2 → ℝ) → Matrix ι ι ℂ)
+def polarCutoffKernel (R ℏ : ℝ) [NeZero ℏ] (B : (Fin 2 → ℝ) → Matrix ι ι ℂ)
     (r : Fin 2 → ℝ) : Matrix ι ι ℂ :=
   fun i j => finiteCutoffMomentumPolarInverseFourier ℏ R
     (fun p θ => B (polarPoint2D p θ) i j) r
@@ -260,7 +260,7 @@ def polarCutoffKernel (R ℏ : ℝ) (B : (Fin 2 → ℝ) → Matrix ι ι ℂ)
 omit [Fintype ι] in
 /-- Physical normalization cancels the site-cell factor before taking the
 fixed-displacement momentum refinement. -/
-theorem tendsto_physicalCutoffKernel (M : ℕ) [NeZero M] (R ℏ : ℝ) (hR : 0 ≤ R)
+theorem tendsto_physicalCutoffKernel (M : ℕ) [NeZero M] (R ℏ : ℝ) [NeZero ℏ] (hR : 0 ≤ R)
     (hℏ : ℏ ≠ 0) (hNyquist : 2 * R < M)
     (B : (Fin 2 → ℝ) → Matrix ι ι ℂ) (hB : Continuous B) (z : ℤ × ℤ) :
     let a : ℝ := 2 * Real.pi * ℏ / (M : ℝ)
@@ -274,6 +274,7 @@ theorem tendsto_physicalCutoffKernel (M : ℕ) [NeZero M] (R ℏ : ℝ) (hR : 0 
   intro i
   apply tendsto_pi_nhds.2
   intro j
+  letI : NeZero ℏ := ⟨hℏ⟩
   have h := (tendsto_cutoffMomentumGrid_inverseFourier ℏ R hR (fun p => B p i j)
     (hB.matrix_elem i j) ![a * (z.1 : ℝ), a * (z.2 : ℝ)]).comp (Filter.tendsto_add_atTop_nat 1)
   apply h.congr'

@@ -18,7 +18,7 @@ open scoped Matrix.Norms.Operator Topology
 
 /-- The disorder-weighted radial Fourier current on the clean shell, with
 momentum energy `b = v p_F` and dimensionless separation `s = p_F r / ℏ`. -/
-def onShellRadialCurrent (m E b s : ℝ) (i : Fin 2) : Matrix2 :=
+def onShellRadialCurrent (m E b s : ℝ) (_hE : 0 < E) (i : Fin 2) : Matrix2 :=
   let J (n : ℕ) := Complex.besselJ n (s : ℂ)
   let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
   if i = 0 then
@@ -70,13 +70,14 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
     Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) •
       finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock (_hbar_ne := ⟨hh⟩)
         i v m E q.2 q.1 ℏ P r) (l.curry l)
-      (𝓝 (onShellRadialCurrent m E (v * p) (p * r / ℏ) i)) := by
+      (𝓝 (onShellRadialCurrent m E (v * p) (p * r / ℏ) ((abs_nonneg m).trans_lt hmetal) i)) := by
+  letI : NeZero v := ⟨hv⟩
   letI : NeZero ℏ := ⟨hh⟩
   intro p l
   let b := v * p
   let s := p * r / ℏ
   let N := polarPauliMatrix E b m
-  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
+  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)
   have ha : 0 < E ^ 2 - m ^ 2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]
   have hb : b ^ 2 = E ^ 2 - m ^ 2 := by
     rw [show b = v * p from rfl, mul_pow, Real.sq_sqrt (div_nonneg ha.le (sq_nonneg v)),
@@ -84,7 +85,7 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
   have hc : ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
       (1 - κ)⁻¹) * ((2 * Real.pi : ℝ) : ℂ) = ((E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2)⁻¹ := by
     have hE := (abs_nonneg m).trans_lt hmetal
-    have hd : 1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E =
+    have hd : 1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal) =
         (E ^ 2 + 3 * m ^ 2) / (2 * (E ^ 2 + m ^ 2)) := by
       unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
       field_simp
@@ -111,14 +112,14 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
     rw [dotProduct_polarPoint2D, sub_zero, polarFourierRadialPhase, mul_div_right_comm]
   change Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) *
     finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock i v m E q.2 q.1 ℏ P r j k)
-    _ (𝓝 (onShellRadialCurrent m E b s i j k))
+    _ (𝓝 (onShellRadialCurrent m E b s ((abs_nonneg m).trans_lt hmetal) i j k))
   simp_rw [← finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq]
   have heq (θ : ℝ) : polarFourierRadialPhase s θ *
       (N θ * ((1 - κ)⁻¹ • inPlanePauli i) * N θ) j k =
       (1 - κ)⁻¹ * (polarFourierRadialPhase s θ * (N θ * inPlanePauli i * N θ) j k) := by
     rw [mul_smul_comm, smul_mul_assoc, Matrix.smul_apply, smul_eq_mul, mul_left_comm]
   simp only [show √((E ^ 2 - m ^ 2) / v ^ 2) = p from rfl,
-    show (↑(continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E) : ℂ) =
+    show (↑(continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)) : ℂ) =
       κ from rfl] at ht
   simp_rw [hph, hn, heq] at ht
   rw [intervalIntegral.integral_const_mul, shell_sandwich m E b s i j k hb,

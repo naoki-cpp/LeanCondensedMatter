@@ -37,6 +37,7 @@ theorem taylorSeries_clog {F : ℂ → ℂ} (hF : AnalyticAt ℂ F 0) (hF0 : F 0
   have hderiv : deriv G * F =ᶠ[𝓝 (0 : ℂ)] deriv F := by
     filter_upwards [hF.eventually_analyticAt.mono (fun _ h => h.differentiableAt),
       hF.continuousAt.eventually (Complex.isOpen_slitPlane.mem_nhds hslit)] with z hz hs
+    have _hne := Complex.slitPlane_ne_zero hs
     exact (congrArg (· * F z) (hz.hasDerivAt.clog hs).deriv).trans
       (div_mul_cancel₀ _ (Complex.slitPlane_ne_zero hs))
   have hlog : derivative (taylorSeries G) = derivative (logOf (taylorSeries F)) := by

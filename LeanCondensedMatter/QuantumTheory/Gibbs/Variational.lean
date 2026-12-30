@@ -48,8 +48,7 @@ theorem vonNeumannEntropy_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     (eigenbasisGibbsProbability E β) E
     (eigenbasisGibbsDensityOperator_apply_basis bE.toHilbertBasis E β hsum) hEbE).tsum_eq
   change eigenbasisGibbsEnergyExpectation E β = _ at hmean
-  rw [hmean] at h
-  simpa only [Observable.measurementExpectation_eq_real_expectation] using h
+  simpa only [hmean, Observable.measurementExpectation_eq_real_expectation] using h
 
 /-- For nonzero inverse temperature, the normalized Gibbs state satisfies the exact Helmholtz
 free-energy identity. -/
@@ -84,6 +83,7 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
     hamiltonian.measurementExpectation ρ - (1 / β) * (vonNeumannEntropy ρ).toReal =
         -(1 / β) * Real.log (gibbsPartitionFunction hamiltonian β) ↔
       ρ = gibbsState hamiltonian β := by
+  have _hZ := (gibbsPartitionFunction_pos hamiltonian β).ne'
   constructor
   · intro hfree
     let d := eigenvectorFamily ρ.isTraceClass.isCompact

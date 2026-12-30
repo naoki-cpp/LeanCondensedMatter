@@ -10,10 +10,9 @@ import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperat
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation
-import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
+import LeanCondensedMatter.Transport.FiniteConductivityTable
 import LeanCondensedMatter.Transport.Core.ConductivityNormalization
 import LeanCondensedMatter.Transport.Streda.LehmannLimit
 import Mathlib.Tactic.Ring
@@ -34,7 +33,8 @@ namespace SecondQuantization.Fermionic.Transport
 
 open QuantumTheory QuantumTheory.LinearResponse
 open _root_.SecondQuantization.Fermionic.AlgebraicFock
-  (finiteSecondQuantization finiteSecondQuantization_lie finiteSecondQuantization_ofAlgebraic)
+  (finiteSecondQuantization finiteSecondQuantization_lie finiteSecondQuantization_exp_conjugate
+    finiteHilbertDgamma_basisState_of_eigenbasis)
 open scoped BigOperators
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -46,6 +46,25 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 local notation "OneBody" => EuclideanSpace ℂ Mode
 local notation "Fock" => Common.FiniteHilbertFock (Occupation Mode)
 local notation "basis" => (EuclideanSpace.basisFun Mode ℂ)
+
+/-- Bounded Heisenberg evolution of a second-quantized one-body observable
+is the second quantization of the original one-body evolution. -/
+theorem finiteSecondQuantization_heisenbergEvolution
+    (one : BoundedFreeSystem OneBody)
+    (many : BoundedFreeSystem Fock)
+    (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
+    (hhbar : many.hbar = one.hbar)
+    (A : OneBody →L[ℂ] OneBody) (t : ℝ) :
+    finiteSecondQuantization (heisenbergEvolution (freePropagatorGroup one) t A) =
+      heisenbergEvolution (freePropagatorGroup many) t (finiteSecondQuantization A) := by
+  have hgen : schrodingerGenerator many =
+      finiteSecondQuantization (schrodingerGenerator one) := by
+    simp only [schrodingerGenerator, hhbar, hH, map_smul]
+  simp only [heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp, hgen,
+    Complex.coe_smul]
+  simpa only [neg_smul, neg_neg] using
+    finiteSecondQuantization_exp_conjugate (b := basis)
+      (schrodingerGenerator one) A (-t)
 
 /-- Spectral weights are mean occupations, not normalized one-particle probabilities. -/
 def oneBodyLehmannTable (ε n : Mode → ℝ) (A B : OneBody →L[ℂ] OneBody) :
@@ -66,26 +85,12 @@ theorem isStationary_finiteGrandCanonicalGibbsDensityOperator
   apply isStationary_expectation_of_commute_hamiltonian
   let E := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
   let bF := (EuclideanSpace.basisFun (Occupation Mode) ℂ).toHilbertBasis
-  obtain ⟨K, hK⟩ := Common.finiteHilbertOperatorAlgEquiv.surjective one.hamiltonian.1
-  have hdiag : many.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv (freeHamiltonian ε) := by
-    rw [hH, ← hK, finiteSecondQuantization_ofAlgebraic]
-    change Common.finiteHilbertOperatorAlgEquiv
-      (AlgebraicFock.occupationConjugate Finsupp.basisSingleOne (AlgebraicFock.dGamma _ K)) = _
-    congr 1
-    rw [AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator
-      Finsupp.basisSingleOne _ (fun i => (ε i : ℂ))]
-    · simp only [freeHamiltonian, fermionEnergy_eq_sum, Complex.ofReal_sum]
-    · intro i
-      apply (Common.finiteHilbertFockEquiv (Config := Mode)).injective
-      change Common.finiteHilbertFockEquiv (K (Common.basisState i)) =
-        Common.finiteHilbertFockEquiv ((ε i : ℂ) • Common.basisState i)
-      rw [← Common.finiteHilbertOperator_basisState, hK, map_smul, Common.finiteHilbertFockEquiv_basisState]
-      exact heigen i
   have hamiltonian (n : Occupation Mode) :
       many.hamiltonian.1 (bF n) = (fermionEnergy ε n : ℂ) • bF n := by
-    simp only [hdiag, bF, OrthonormalBasis.coe_toHilbertBasis,
-      ← Common.finiteHilbertBasisState.eq_def, Common.finiteHilbertOperator_basisState,
-      freeHamiltonian_basisState, map_smul, Common.finiteHilbertFockEquiv_basisState]
+    simp only [hH, bF, OrthonormalBasis.coe_toHilbertBasis, ← Common.finiteHilbertBasisState.eq_def,
+      fermionEnergy_eq_sum, Complex.ofReal_sum]
+    exact finiteHilbertDgamma_basisState_of_eigenbasis (EuclideanSpace.basisFun Mode ℂ).toBasis
+      one.hamiltonian.1.toLinearMap (fun i => (ε i : ℂ)) heigen n
   change many.hamiltonian.1 * (finiteGrandCanonicalGibbsDensityOperator ε β μ).op =
     (finiteGrandCanonicalGibbsDensityOperator ε β μ).op * many.hamiltonian.1
   symm

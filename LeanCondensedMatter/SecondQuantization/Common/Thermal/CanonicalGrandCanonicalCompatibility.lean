@@ -45,7 +45,7 @@ theorem grandCanonicalGibbsDensityOperator_compress_sector
     completedCoordinateProjection (fun c : Config => particleNumber (Mode := Mode) c = N) *
       ((grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum).op *
         completedCoordinateProjection (fun c : Config => particleNumber (Mode := Mode) c = N)) =
-      (grandCanonicalSectorProbability (Config := Config) ε β μ N : ℂ) •
+      (grandCanonicalSectorProbability (Config := Config) ε β μ hsum N : ℂ) •
         (canonicalFullGibbsDensityOperator (Config := Config) ε β N
           (canonicalGibbsSummable_of_grandCanonical ε β μ N hsum)).op := by
   classical
@@ -95,7 +95,7 @@ theorem hasSum_grandCanonicalGibbsDensityOperator_op_canonical
     HasSum (fun N : ℕ =>
       if hN : Nonempty (ParticleNumberSector Mode Config N) then
         letI : Nonempty (ParticleNumberSector Mode Config N) := hN
-        (grandCanonicalSectorProbability (Config := Config) ε β μ N : ℂ) •
+        (grandCanonicalSectorProbability (Config := Config) ε β μ hsum N : ℂ) •
           (canonicalFullGibbsDensityOperator (Config := Config) ε β N
             (canonicalGibbsSummable_of_grandCanonical ε β μ N hsum)).op
       else 0)
@@ -131,7 +131,7 @@ theorem hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical
     HasSum (fun N : ℕ =>
       if hN : Nonempty (ParticleNumberSector Mode Config N) then
         letI : Nonempty (ParticleNumberSector Mode Config N) := hN
-        (grandCanonicalSectorProbability (Config := Config) ε β μ N : ℂ) *
+        (grandCanonicalSectorProbability (Config := Config) ε β μ hsum N : ℂ) *
           (canonicalFullGibbsDensityOperator (Config := Config) ε β N
             (canonicalGibbsSummable_of_grandCanonical ε β μ N hsum)).expectation A
       else 0)
@@ -145,7 +145,7 @@ theorem hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical
   have hsector := hasSum_canonicalFullGibbsDensityOperator_expectation_sector ε β N
     (canonicalGibbsSummable_of_grandCanonical ε β μ N hsum) A
   refine (hsector.mul_left
-    (grandCanonicalSectorProbability (Config := Config) ε β μ N : ℂ)).congr_fun ?_
+    (grandCanonicalSectorProbability (Config := Config) ε β μ hsum N : ℂ)).congr_fun ?_
   intro n
   simp only [completedHilbertBasis_apply, grandCanonicalGibbsProbability_of_sector ε β μ N hsum n,
     Complex.ofReal_mul, mul_assoc]

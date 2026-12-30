@@ -35,7 +35,7 @@ open QuantumTheory.Transport Filter
 /-- Source-indexed finite-cutoff finite-`η` Born-Dyson dressed in-plane coefficient vector. -/
 noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
     (source : Fin 2)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : Fin 2 → ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : Fin 2 → ℂ :=
   Matrix.transpose (Matrix.planarRotationBlock
     (finiteCutoffContinuumBornDysonLadderSolvedVector
       v m probeEnergy broadening disorderStrength hbar pMax)) source
@@ -43,7 +43,7 @@ noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCur
 /-- Source-indexed finite-cutoff finite-`η` Born-Dyson dressed current insertion. -/
 noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
     (source : Fin 2)
-    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     DiracHilbert →L[ℂ] DiracHilbert :=
   inPlaneCurrentOperator e v
     (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
@@ -52,10 +52,12 @@ noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCur
 /-! ## Algebraic and physical-fixed-point bridge -/
 
 /-- Both source directions use the rotated inverse action on the first source.
-The identity of totalized inverses also holds at a singular shift. -/
+The shifted ladder must be invertible. -/
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_eq_rotatedResummed
     (source : Fin 2)
-    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hd : (1 - Matrix.planarRotationBlock (finiteCutoffContinuumBornDysonCurrentRungVector
+      v m probeEnergy broadening disorderStrength hbar pMax)).det ≠ 0) :
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
         source e v m probeEnergy broadening disorderStrength hbar pMax =
       inPlaneCurrentOperator e v
@@ -67,11 +69,11 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperat
   rw [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator,
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
     finiteCutoffContinuumBornDysonLadderSolvedVector,
-    inPlaneLadderSolvedVector, Matrix.inv_mulVec_eq_ringInverse_apply, map_sub, map_one]
+    inPlaneLadderSolvedVector, ite_eq_left hd, Matrix.inv_mulVec_eq_ringInverse_apply _ _ hd, map_sub, map_one]
 
 @[simp]
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder
-    (source : Fin 2) (e v m probeEnergy broadening hbar pMax : ℝ) :
+    (source : Fin 2) (e v m probeEnergy broadening hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
       source e v m probeEnergy broadening 0 hbar pMax = currentOperator source e v := by
   fin_cases source <;>
@@ -85,7 +87,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperat
 /-- Fixed-cutoff zero-broadening boundary of the source-indexed RA dressed current operator. -/
 noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperatorZeroBroadeningBoundary
     (source : Fin 2)
-    (e v m probeEnergy disorderStrength hbar pMax : ℝ) :
+    (e v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     DiracHilbert →L[ℂ] DiracHilbert :=
   let solved := finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary
     v m probeEnergy disorderStrength hbar pMax
@@ -131,13 +133,13 @@ This is `(1 - A)⁻¹` for the longitudinal source-`x` rung. It is intentionally
 full two-component dressed current insertion above.
 -/
 noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   (1 - finiteCutoffContinuumBornDysonCurrentRungVector
     v m probeEnergy broadening disorderStrength hbar pMax 0)⁻¹
 
 @[simp]
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor_zero_disorder
-    (v m probeEnergy broadening hbar pMax : ℝ) :
+    (v m probeEnergy broadening hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor
       v m probeEnergy broadening 0 hbar pMax = 1 := by
   simp [finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor,

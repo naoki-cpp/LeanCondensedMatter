@@ -38,7 +38,7 @@ open scoped Interval
 physicists' quadratic-form orientation `⟪ψ,Σψ⟫`, its imaginary part has sign opposite to the signed
 spectral regulator. -/
 theorem finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative
-    (v m probeEnergy regulator disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy regulator disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hregulator : regulator ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) (ψ : DiracHilbert) :
     regulator *
@@ -83,7 +83,7 @@ theorem finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative
 finite-cutoff Born-Dyson quadratic denominator is nonzero at every momentum. -/
 theorem finiteCutoffContinuumBornDysonDenominator_ne_zero
     (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonDenominator
@@ -113,7 +113,7 @@ theorem finiteCutoffContinuumBornDysonDenominator_ne_zero
 /-- The inverse finite-cutoff Born-Dyson denominator is continuous on the radial momentum axis. -/
 theorem continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     Continuous fun p : ℝ =>
@@ -137,7 +137,7 @@ theorem continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
 It is independent of the radial momentum, even though each Dyson
 spectral parameter depends on the fixed Born reference cutoff. -/
 noncomputable def finiteCutoffContinuumBornDysonRACenterDifference
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   (finiteCutoffContinuumBornEffectiveEnergy
     .advanced v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
     finiteCutoffContinuumBornEffectiveMass
@@ -151,7 +151,7 @@ noncomputable def finiteCutoffContinuumBornDysonRACenterDifference
 difference of single Dyson resolvents. This equation stays valid even
 if the center difference itself vanishes, because it is not divided out. -/
 theorem finiteCutoffContinuumBornDysonRACenterDifference_mul_inv_product
-    (v m probeEnergy broadening disorderStrength hbar pMax p : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax p : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonRACenterDifference
@@ -175,7 +175,7 @@ be a pole at real momentum. Dyson invertibility excludes that pole; spectral
 conjugation then makes the advanced-minus-retarded center gap nonzero.
 No zero-broadening, disorder, or cutoff limit is taken. -/
 theorem finiteCutoffContinuumBornDysonRACenterDifference_ne_zero_of_re_pos
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax)
     (hcenterR : 0 <
@@ -214,7 +214,7 @@ theorem finiteCutoffContinuumBornDysonRACenterDifference_ne_zero_of_re_pos
 
 /-- The regulated finite-cutoff Born–Dyson Green matrix is continuous in Cartesian momentum. -/
 theorem continuous_finiteCutoffContinuumBornDysonGreenMatrix
-    (side : SpectralSide) (v m μ η g hbar pMax : ℝ)
+    (side : SpectralSide) (v m μ η g hbar pMax : ℝ) [NeZero hbar]
     (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
     Continuous (fun p : Fin 2 → ℝ =>
       finiteCutoffContinuumBornDysonGreenMatrix side v m (p 0) (p 1) μ η g hbar pMax) := by

@@ -104,10 +104,10 @@ def Moments.total (m : Moments) (r : Fin 2) : ℂ :=
 variable (D : FieldResponse)
 
 /-- Density times the longitudinal (r = 0) or antisymmetric Hall (r = 1)
-projection in units of e²/h. -/
-def sheet (r : Fin 2) : (Fin 2 → Fin 2 → ℂ) →ₗ[ℂ] ℂ where
+projection in units of q²/h. The normalization can be fixed along a family. -/
+def sheet {q : ℝ} (hq : q ≠ 0) (r : Fin 2) : (Fin 2 → Fin 2 → ℂ) →ₗ[ℂ] ℂ where
   toFun f :=
-    let p := (⟨f⟩ : ConductivityTensor (Fin 2)).dimensionlessPair D.charge D.hbar
+    let p := (⟨f⟩ : ConductivityTensor (Fin 2)).dimensionlessPair q D.hbar hq
     (D.density : ℂ) * (if r = 0 then p.sxx else p.sxy)
   map_add' := by
     intro f g
@@ -122,12 +122,12 @@ def sheet (r : Fin 2) : (Fin 2 → Fin 2 → ℂ) →ₗ[ℂ] ℂ where
 
 /-- Project the independent trace integrals before ladder resummation.
 The lower channel and the transverse current vertex are reconstructed by symmetry. -/
-def moments (a μ : ℝ) (b : Fin 2 → ℂ) (k : ℂ) : Moments where
+def moments {q : ℝ} (hq : q ≠ 0) (a μ : ℝ) (b : Fin 2 → ℂ) (k : ℂ) : Moments where
   w := D.weight μ
   k := k
-  upper := D.sheet 0 (fun i j => b j * D.responseIntegral i (D.pair μ raising))
-  bare r := D.sheet r (fun i j => D.responseIntegral i (D.surface j μ 0))
-  sea r := D.sheet r (fun i j => sigmaII D.response i j a μ D.hbar D.cutoff)
+  upper := D.sheet hq 0 (fun i j => b j * D.responseIntegral i (D.pair μ raising))
+  bare r := D.sheet hq r (fun i j => D.responseIntegral i (D.surface j μ 0))
+  sea r := D.sheet hq r (fun i j => sigmaII D.response i j a μ D.hbar D.cutoff)
 
 /-- At finite width the upper Hall contraction is −i times its longitudinal
 counterpart. The lower contraction is its complex conjugate in each coordinate.
@@ -137,11 +137,11 @@ theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) (hq : D.charge ≠ 0)
     (h : ∀ j, D.CircularMoments j μ (b j) (c j) k l) :
     let F := fun i j => b j * D.responseIntegral i (D.pair μ raising)
     let G := fun i j => c j * D.responseIntegral i (D.pair μ lowering)
-    D.sheet 1 F = -I * D.sheet 0 F ∧ ∀ r, D.sheet r G = star (D.sheet r F) := by
+    D.sheet hq 1 F = -I * D.sheet hq 0 F ∧ ∀ r, D.sheet hq r G = star (D.sheet hq r F) := by
   intro F G
   have hq₂ : D.charge ^ 2 ≠ 0 := pow_ne_zero _ hq
   have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
-  let L := dimensionlessSheetConductivity D.charge D.hbar
+  let L := dimensionlessSheetConductivity D.charge D.hbar hq
   constructor
   · have hh : (F 0 1 - F 1 0) / 2 = -I * F 0 0 := by
       apply (div_eq_iff h₂).mpr
@@ -184,8 +184,8 @@ theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) (hq : D.ch
     (hu : ∀ j, D.surfaceSelfEnergy j μ = vertex (D.weight μ) (b j) (c j) k l)
     (hf : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0)))
     (hg : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising))) :
-    D.sheet r (fun i j => sigmaI D.response i j μ D.hbar D.cutoff +
-      sigmaII D.response i j a μ D.hbar D.cutoff) = (D.moments a μ b k).total r := by
+    D.sheet hq r (fun i j => sigmaI D.response i j μ D.hbar D.cutoff +
+      sigmaII D.response i j a μ D.hbar D.cutoff) = (D.moments hq a μ b k).total r := by
   let w := D.weight μ
   have hd : star (1 - w * k) = 1 - star w * l := by
     rw [star_sub, star_one, star_mul, mul_comm (star k), ← ((h 0).adjoint sol).2]
@@ -211,15 +211,15 @@ theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) (hq : D.ch
   have hs : star (dressed w 1 k) = dressed (star w) 1 l := by
     apply mul_right_cancel₀ hl
     rw [dressed_mul 1 hl, ← hd, mul_comm, ← star_mul, dressed_mul 1 hk, mul_one, mul_one]
-  have hu' : dressed w 1 k * D.sheet r F =
-      if r = 0 then dressed w (D.sheet 0 F) k else -I * dressed w (D.sheet 0 F) k := by
-    rw [dressed_scale (D.sheet 0 F) hk]
+  have hu' : dressed w 1 k * D.sheet hq r F =
+      if r = 0 then dressed w (D.sheet hq 0 F) k else -I * dressed w (D.sheet hq 0 F) k := by
+    rw [dressed_scale (D.sheet hq 0 F) hk]
     fin_cases r
     · rfl
-    · change dressed w 1 k * D.sheet 1 F = -I * (dressed w 1 k * D.sheet 0 F)
-      rw [show D.sheet 1 F = -I * D.sheet 0 F from hF, mul_left_comm]
-  have hv : dressed (star w) 1 l * D.sheet r G = star (dressed w 1 k * D.sheet r F) := by
-    rw [star_mul, hs, mul_comm, show D.sheet r G = star (D.sheet r F) from hG r]
+    · change dressed w 1 k * D.sheet hq 1 F = -I * (dressed w 1 k * D.sheet hq 0 F)
+      rw [show D.sheet hq 1 F = -I * D.sheet hq 0 F from hF, mul_left_comm]
+  have hv : dressed (star w) 1 l * D.sheet hq r G = star (dressed w 1 k * D.sheet hq r F) := by
+    rw [star_mul, hs, mul_comm, show D.sheet hq r G = star (D.sheet hq r F) from hG r]
   rw [he, map_add, map_add, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, hv, hu']
   rfl
 
@@ -234,17 +234,21 @@ structure Limits {α : Type*} (m : α → Moments) (F : Filter α) (p : Moments)
   source : ∀ r, Tendsto (fun x => (m x).bare r) F (𝓝 (p.bare r))
   occupied : ∀ r, Tendsto (fun x => (m x).sea r) F (𝓝 (p.sea r))
 
+/-- Continuity of the common ladder denominator at either limit. -/
+theorem Limits.denominator {α : Type*} {m : α → Moments} {F : Filter α} {p : Moments}
+    (h : Limits m F p) :
+    Tendsto (fun x => 1 - (m x).w * (m x).k) F (𝓝 (1 - p.w * p.k)) :=
+  tendsto_const_nhds.sub (h.weight.mul h.pair)
+
 /-- One regular complex denominator controls the two sheet coordinates. -/
 theorem Limits.tendsto_total {α : Type*} {m : α → Moments} {F : Filter α} {p : Moments}
     (h : Limits m F p) (hk : 1 - p.w * p.k ≠ 0) (r : Fin 2) :
     Tendsto (fun x => (m x).total r) F (𝓝 (p.total r)) := by
   have hz : Tendsto (fun x => dressed (m x).w (m x).upper (m x).k) F
       (𝓝 (dressed p.w p.upper p.k)) := by
-    have hd : Tendsto (fun x => 1 - (m x).w * (m x).k) F (𝓝 (1 - p.w * p.k)) :=
-      tendsto_const_nhds.sub (h.weight.mul h.pair)
     rw [dressed_of_ne_zero _ hk]
-    refine ((h.weight.mul h.trace).div hd hk).congr' ?_
-    filter_upwards [hd.eventually_ne hk] with x hx
+    refine ((h.weight.mul h.trace).div h.denominator hk).congr' ?_
+    filter_upwards [h.denominator.eventually_ne hk] with x hx
     exact (dressed_of_ne_zero (m x).upper hx).symm
   by_cases hr : r = 0
   · simp only [total, hr, ite_true]
@@ -266,7 +270,8 @@ theorem tendsto_dilution {M : ℝ → ℝ → Moments} {p : ℝ → Moments}
     let z := dressed w C K
     let s := fun r => (fun n => ((p n).total r).re) / (id : ℝ → ℝ)
     let t := fun n r η => ((M n η).total r).re
-    (∀ᶠ n in 𝓝[>] (0 : ℝ), 0 < s 0 n ∧ (∀ᶠ η in 𝓝[>] 0, 0 < t n 0 η) ∧
+    (∀ᶠ n in 𝓝[>] (0 : ℝ), 0 < s 0 n ∧ (∀ᶠ η in 𝓝[>] 0,
+        0 < t n 0 η ∧ 1 - (M n η).w * (M n η).k ≠ 0) ∧
       Tendsto (t n 1 / t n 0) (𝓝[>] 0) (𝓝 ((s 1 / s 0) n))) ∧
       Tendsto (s 1 / s 0) (𝓝[>] 0) (𝓝 (2 * z.im / (B + 2 * z.re))) := by
   intro z s t
@@ -284,8 +289,6 @@ theorem tendsto_dilution {M : ℝ → ℝ → Moments} {p : ℝ → Moments}
   have hy : Tendsto (u 1) (𝓝[>] (0 : ℝ)) (𝓝 (2 * z.im)) := by
     rw [← ey]
     exact (Complex.continuous_re.tendsto _).comp (hp.tendsto_total hk 1)
-  have hd : Tendsto (fun n => 1 - (p n).w * (p n).k) (𝓝[>] 0) (𝓝 (1 - w * K)) :=
-    tendsto_const_nhds.sub (hp.weight.mul hp.pair)
   have he : u 1 / u 0 =ᶠ[𝓝[>] (0 : ℝ)] s 1 / s 0 := by
     filter_upwards [hx.eventually (Ioi_mem_nhds hpos), self_mem_nhdsWithin] with n h hn
     have hn' : n ≠ 0 := ne_of_gt hn
@@ -293,14 +296,14 @@ theorem tendsto_dilution {M : ℝ → ℝ → Moments} {p : ℝ → Moments}
     have hs : u 0 n / n ≠ 0 := div_ne_zero hx' hn'
     exact (div_div_div_cancel_right₀ hn' (u 1 n) (u 0 n)).symm
   constructor
-  · filter_upwards [hη, hd.eventually_ne hk, hx.eventually (Ioi_mem_nhds hpos),
+  · filter_upwards [hη, hp.denominator.eventually_ne hk, hx.eventually (Ioi_mem_nhds hpos),
       self_mem_nhdsWithin, he] with n hn hreg hxn hn' hen
     have hxη : Tendsto (t n 0) (𝓝[>] (0 : ℝ)) (𝓝 (u 0 n)) :=
       (Complex.continuous_re.tendsto _).comp (hn.tendsto_total hreg 0)
     have hyη : Tendsto (t n 1) (𝓝[>] (0 : ℝ)) (𝓝 (u 1 n)) :=
       (Complex.continuous_re.tendsto _).comp (hn.tendsto_total hreg 1)
     have h : 0 < u 0 n := hxn
-    refine ⟨div_pos h hn', hxη.eventually (Ioi_mem_nhds h), ?_⟩
+    refine ⟨div_pos h hn', (hxη.eventually (Ioi_mem_nhds h)).and (hn.denominator.eventually_ne hreg), ?_⟩
     rw [← hen]
     exact hyη.div hxη h.ne'
   · have hr : Tendsto (u 1 / u 0) (𝓝[>] (0 : ℝ)) (𝓝 (2 * z.im / (B + 2 * z.re))) :=

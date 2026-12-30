@@ -37,7 +37,7 @@ namespace FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder
 /-- The fixed-cutoff Hall projection has the same one-sided weak-disorder limit as the ordered `xy`
 endpoint and is the antisymmetric projection of the conductivity tensor. -/
 theorem tendsto_hallComponent
-    (e v m probeEnergy hbar pMax : ℝ)
+    (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
@@ -48,6 +48,7 @@ theorem tendsto_hallComponent
       (nhds
         (((-2 * e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 + m ^ 2) /
           (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ))) := by
+  letI : NeZero v := ⟨hvelocity⟩
   have hhbarNe : hbar ≠ 0 := ne_of_gt hhbar
   have hresponse :=
     tendsto_orderedXY_momentumIntegral

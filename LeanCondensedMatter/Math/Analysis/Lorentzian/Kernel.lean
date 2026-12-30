@@ -35,9 +35,10 @@ noncomputable section
 
 open Filter
 
-/-- Real Lorentzian kernel carrying the scalar retarded-minus-advanced spectral weight. -/
+/-- Real Lorentzian kernel carrying the scalar retarded-minus-advanced spectral weight.
+At zero width the pointwise kernel is set to zero. The delta mass is obtained only by a limit. -/
 def spectralKernel (offset broadening : ℝ) : ℝ :=
-  broadening / (broadening ^ 2 + offset ^ 2)
+  if broadening = 0 then 0 else broadening / (broadening ^ 2 + offset ^ 2)
 
 /-- The sum of the two oppositely detuned Laplace denominators is twice the
 real Lorentzian. Both sides use the same totalized inverse convention. -/
@@ -46,9 +47,19 @@ theorem inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel
     ((rate : ℂ) + Complex.I * (offset : ℂ))⁻¹ +
       ((rate : ℂ) - Complex.I * (offset : ℂ))⁻¹ =
       ((2 * spectralKernel offset rate : ℝ) : ℂ) := by
+  by_cases hr : rate = 0
+  · subst rate
+    simp [spectralKernel]
+  have _hp : Complex.normSq ((rate : ℂ) + Complex.I * (offset : ℂ)) ≠ 0 :=
+    (Complex.normSq_pos.mpr (fun h => hr (by simpa using congrArg Complex.re h))).ne'
+  have _hm : Complex.normSq ((rate : ℂ) - Complex.I * (offset : ℂ)) ≠ 0 :=
+    (Complex.normSq_pos.mpr (fun h => hr (by simpa using congrArg Complex.re h))).ne'
+  have _hd : rate * rate + offset * offset ≠ 0 := by
+    rw [← sq, ← sq]
+    positivity
   apply Complex.ext
   · rw [Complex.ofReal_re]
-    simp [Complex.inv_re, Complex.normSq_apply, spectralKernel]
+    simp [Complex.inv_re, Complex.normSq_apply, spectralKernel, hr]
     ring
   · rw [Complex.ofReal_im]
     simp [Complex.inv_im, Complex.normSq_apply, neg_div]
@@ -62,7 +73,8 @@ theorem spectralKernel_sub_eq_iff
     nlinarith [sq_pos_of_ne_zero hΓ, sq_nonneg (ε - a)]
   have hdb : Γ ^ 2 + (ε - b) ^ 2 ≠ 0 := by
     nlinarith [sq_pos_of_ne_zero hΓ, sq_nonneg (ε - b)]
-  rw [spectralKernel, spectralKernel, div_eq_div_iff hda hdb, mul_right_inj' hΓ]
+  simp only [spectralKernel, ite_eq_right hΓ]
+  rw [div_eq_div_iff hda hdb, mul_right_inj' hΓ]
   rw [← sub_eq_zero, show Γ ^ 2 + (ε - b) ^ 2 - (Γ ^ 2 + (ε - a) ^ 2) =
     (a - b) * (2 * ε - (a + b)) by ring, mul_eq_zero, sub_eq_zero, sub_eq_zero]
 
@@ -71,7 +83,7 @@ theorem spectralKernel_nonneg
     (offset broadening : ℝ) (hbroadening : 0 ≤ broadening) :
     0 ≤ spectralKernel offset broadening := by
   unfold spectralKernel
-  positivity
+  split <;> positivity
 
 /-- Multiplication by the nonnegative Lorentzian kernel preserves a complex norm majorant. -/
 theorem norm_spectralKernel_mul_le
@@ -90,7 +102,7 @@ theorem continuous_spectralKernel_fixed_broadening
   have hden : ∀ offset : ℝ, broadening ^ 2 + offset ^ 2 ≠ 0 := by
     intro offset
     nlinarith [sq_pos_of_ne_zero hbroadening]
-  unfold spectralKernel
+  simp only [spectralKernel, ite_eq_right hbroadening]
   exact continuous_const.div
     ((continuous_const.pow 2).add (continuous_id.pow 2)) hden
 
@@ -196,7 +208,7 @@ theorem integral_spectralKernel
     (lower upper broadening : ℝ) (_hbroadening : broadening ≠ 0) :
     (∫ offset in lower..upper, spectralKernel offset broadening) =
       Real.arctan (upper / broadening) - Real.arctan (lower / broadening) := by
-  simpa [spectralKernel, add_comm] using
+  simpa [spectralKernel, _hbroadening, add_comm] using
     (integral_div_sq_add_sq (a := lower) (b := upper) (c := broadening))
 
 /-- On a symmetric interval the Lorentzian mass is `2 arctan(radius / η)`. -/
@@ -483,18 +495,18 @@ theorem tendsto_arctan_div_sub_arctan_div_nhdsGT_zero
       l (nhds Real.pi) := by
   have hpos :
       Tendsto (fun x => Real.arctan (f x / width x)) l (nhds (Real.pi / 2)) := by
-    change Tendsto (Real.arctan ∘ fun x => f x / width x) l (nhds (Real.pi / 2))
-    simpa only [div_eq_mul_inv, Function.comp_apply] using
-      tendsto_nhds_of_tendsto_nhdsWithin
+    refine (tendsto_nhds_of_tendsto_nhdsWithin
         (Real.tendsto_arctan_atTop.comp
-          (hf.pos_mul_atTop ha (tendsto_inv_nhdsGT_zero.comp hwidth)))
+          (hf.pos_mul_atTop ha (tendsto_inv_nhdsGT_zero.comp hwidth)))).congr' ?_
+    filter_upwards [hwidth.eventually self_mem_nhdsWithin] with x hx
+    simp only [Function.comp_apply, div_eq_mul_inv]
   have hneg :
       Tendsto (fun x => Real.arctan (g x / width x)) l (nhds (-(Real.pi / 2))) := by
-    change Tendsto (Real.arctan ∘ fun x => g x / width x) l (nhds (-(Real.pi / 2)))
-    simpa only [div_eq_mul_inv, Function.comp_apply] using
-      tendsto_nhds_of_tendsto_nhdsWithin
+    refine (tendsto_nhds_of_tendsto_nhdsWithin
         (Real.tendsto_arctan_atBot.comp
-          (hg.neg_mul_atTop hb (tendsto_inv_nhdsGT_zero.comp hwidth)))
+          (hg.neg_mul_atTop hb (tendsto_inv_nhdsGT_zero.comp hwidth)))).congr' ?_
+    filter_upwards [hwidth.eventually self_mem_nhdsWithin] with x hx
+    simp only [Function.comp_apply, div_eq_mul_inv]
   simpa only [show Real.pi / 2 - (-(Real.pi / 2)) = Real.pi by ring] using hpos.sub hneg
 
 /-- A quadratic Lorentzian whose center approaches a value inside the fixed radial

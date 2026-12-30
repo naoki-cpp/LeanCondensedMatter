@@ -79,8 +79,20 @@ theorem hamiltonian_mul_self (k : PauliAxis → ℝ) :
     Real.sq_sqrt (by positivity)]
   simp only [sq, Complex.ofReal_add, Complex.ofReal_mul]
 
+theorem energy_ne_zero (k : {k // k ≠ n.position}) : n.energy k ≠ 0 :=
+  mt (n.energy_eq_zero_iff k).mp k.property
+
+private theorem gap_ne_zero (k : {k // k ≠ n.position}) (b : TwoBand) :
+    n.bandEnergy k b - n.bandEnergy k (oppositeBand b) ≠ 0 := by
+  apply sub_ne_zero.mpr
+  intro he
+  apply ne_oppositeBand b
+  apply shiftedEnergy_injective 0 (n.energy k) (n.energy_ne_zero k)
+  simpa only [bandEnergy, zero_add] using he
+
 /-- The signed spectral projectors are defined only where the two energies differ. -/
 def bandProjector (k : {k // k ≠ n.position}) (b : TwoBand) : PauliMatrix :=
+  have _hE := n.energy_ne_zero k
   (1 / 2 : ℂ) • ((1 : PauliMatrix) + ((bandSign b / n.energy k : ℝ) : ℂ) • n.hamiltonian k)
 
 theorem bandProjector_completeOrthogonalIdempotents (k : {k // k ≠ n.position}) :
@@ -91,6 +103,7 @@ theorem bandProjector_completeOrthogonalIdempotents (k : {k // k ≠ n.position}
 theorem hamiltonian_mul_bandProjector (k : {k // k ≠ n.position}) (b : TwoBand) :
     n.hamiltonian k * n.bandProjector k b =
       (n.bandEnergy k b : ℂ) • n.bandProjector k b := by
+  have _hE := n.energy_ne_zero k
   simpa [bandProjector, bandEnergy] using shifted_mul_quadraticProjector (n.hamiltonian k)
     0 (n.energy k) b (mt (n.energy_eq_zero_iff k).mp k.property) (n.hamiltonian_mul_self k)
 
@@ -125,6 +138,7 @@ private def cyclic (i : PauliAxis) : PauliAxis := pauliAxisComponent i .y .z .x
 Putting the opposite projector first gives +2 Im rather than −2 Im
 ([Xiao, Chang and Niu, Eq. (1.13)](https://doi.org/10.1103/RevModPhys.82.1959)). -/
 def berryCurvature (k : {k // k ≠ n.position}) (b : TwoBand) (i : PauliAxis) : ℝ :=
+  have _hgap := n.gap_ne_zero k b
   2 * (Algebra.projectorBlockTrace Matrix.trace
     (n.bandProjector k (oppositeBand b)) (n.hamiltonianDerivative (cyclic i))
     (n.bandProjector k b) (n.hamiltonianDerivative (cyclic (cyclic i)))).im /
@@ -134,9 +148,13 @@ def berryCurvature (k : {k // k ≠ n.position}) (b : TwoBand) (i : PauliAxis) :
 [Yang, Pan and Zhang, after Eq. (6)](https://arxiv.org/pdf/1504.00732#page=3),
 where the energy in the cubic denominator is signed. -/
 theorem berryCurvature_eq (k : {k // k ≠ n.position}) (b : TwoBand) (i : PauliAxis) :
+    have _hE := n.energy_ne_zero k
     n.berryCurvature k b i =
       -(bandSign b * ((n.chirality : ℝ) * |n.slope .x * n.slope .y * n.slope .z|) *
         (k.val i - n.position i)) / (2 * n.energy k ^ 3) := by
+  intro hE
+  have _hgap := n.gap_ne_zero k b
+  have _hs : bandSign b ≠ 0 := by cases b <;> simp
   let d (j : PauliAxis) : PauliAxis → ℝ := Pi.single j (n.slope j)
   have hd (j : PauliAxis) : pauliCombination (fun a => (d j a : ℂ)) =
       n.hamiltonianDerivative j := pauliCombination_realSingle j (n.slope j)

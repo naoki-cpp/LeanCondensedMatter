@@ -30,7 +30,7 @@ open QuantumTheory.Transport
 first term is the dressed RA contribution; the second retains the bare RR/AA same-side remainder
 with the retarded and advanced denominators kept separate. -/
 theorem radialCoefficient_xx_eq_denominatorForm
-    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     radialCoefficient 0 0 e v m p probeEnergy broadening disorderStrength hbar pMax =
       let q : ℂ := ((-e : ℝ) : ℂ) * (v : ℂ);
       let solved :=
@@ -65,7 +65,7 @@ theorem radialCoefficient_xx_eq_denominatorForm
 /-- Numerator multiplying the common finite-`η` RA Born-Dyson denominator in the ordered `xy`
 surface trace. -/
 def hallRadialNumerator
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   let solved :=
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
       0 v m probeEnergy broadening disorderStrength hbar pMax
@@ -77,7 +77,7 @@ def hallRadialNumerator
 /-- The ordered `xy` radial Hall-surface integrand is the measured-`x`, source-`y` Středa radial
 response in explicit common RA Born-Dyson denominator form. -/
 theorem radialIntegrand_xy_eq_denominatorForm
-    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     radialIntegrand 0 1 e v m p probeEnergy broadening disorderStrength hbar pMax =
       let q : ℂ := ((-e : ℝ) : ℂ) * (v : ℂ);
       (p : ℂ) *

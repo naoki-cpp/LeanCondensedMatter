@@ -32,7 +32,7 @@ imaginary part of that center; no additional log-branch assumption is made.
 This is before broadening and disorder limits. -/
 theorem finiteBroadeningBornDyson_singlePoleRadialIntegral_eq_log_of_center_re_pos
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax)
     (hcenterRe : 0 <
@@ -74,7 +74,7 @@ to a single-retarded-minus-single-advanced moment. This holds for arbitrary
 complex radial weights, including all Gaussian-crossed Fourier harmonics.
 No division by the center gap or broadening/cutoff limit is used. -/
 theorem finiteCutoffContinuumBornDysonRadial_ra_weighted_moment_mul_center_gap
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) (weight : ℝ → ℂ) :
     let energyR := finiteCutoffContinuumBornEffectiveEnergy
@@ -112,7 +112,7 @@ parts of both spectral centers ensure the log-branch hypotheses by finite-η
 Dyson invertibility. This is a radial building block, not an evaluation
 of the nonzero-radius K0/K2 Fourier moments or an X/Psi conductivity. -/
 theorem finiteCutoffContinuumBornDysonRadial_ra_pole_moment_mul_center_gap_eq_log
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax)
     (hcenterR : 0 <

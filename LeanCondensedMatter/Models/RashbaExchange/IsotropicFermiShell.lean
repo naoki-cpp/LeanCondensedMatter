@@ -104,7 +104,7 @@ private theorem proj_eq_bandProjector (m a r : ℝ) (hm : m ≠ 0) (ha : 0 < a) 
     rw [← mul_pow, Real.sqrt_sq (by positivity)]
   have _hE : spinOrbitEnergy ⟨m, a, 0, hm⟩ (r * cs q) (r * sn q) ≠ 0 :=
     hE.trans_ne (mul_ne_zero ha.ne' hr.ne')
-  rw [bandProjector_eq_pauliCombination, hE, pauliCombination_eq_components]
+  rw [bandProjector_eq_pauliCombination, TwoBand.projectorCoefficient_eq _ _hE, hE, pauliCombination_eq_components]
   have hX : (↑(bandSign b) / ↑(a*r) : ℂ) * ↑(a*(r*sn q)) = ↑(bandSign b*sn q) := by
     exact_mod_cast (show (bandSign b / (a*r)) * (a*(r*sn q)) = bandSign b*sn q by
       field_simp [ha.ne', hr.ne'])

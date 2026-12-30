@@ -32,7 +32,7 @@ structure FiniteCutoffBornDysonRadialPauliData where
 propagator at fixed spectral side, momentum, cutoff, and broadening. -/
 noncomputable def finiteCutoffContinuumBornDysonRadialPauliData
     (side : SpectralSide)
-    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     FiniteCutoffBornDysonRadialPauliData where
   scalar := finiteCutoffContinuumBornDysonScalarCoefficient
     side v m p 0 probeEnergy broadening disorderStrength hbar pMax
@@ -46,7 +46,7 @@ coefficient product has the common physical Dyson denominator. This is a
 pointwise algebraic identity; no denominator nonvanishing or regulator limit
 is assumed. -/
 theorem finiteCutoffContinuumBornDysonRadial_ra_scalar_sub_z_product_eq
-    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonScalarCoefficient
         .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax *
       finiteCutoffContinuumBornDysonScalarCoefficient
@@ -75,7 +75,7 @@ theorem finiteCutoffContinuumBornDysonRadial_ra_scalar_sub_z_product_eq
 /-- The radial RA in-plane Pauli product has the same common Dyson
 denominator and its numerator is the squared Dirac momentum. -/
 theorem finiteCutoffContinuumBornDysonRadial_ra_x_product_eq
-    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonPauliCoefficient .x
         .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax *
       finiteCutoffContinuumBornDysonPauliCoefficient .x

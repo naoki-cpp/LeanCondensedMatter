@@ -309,7 +309,7 @@ theorem tendsto_finiteCutoffContinuumBornIntegral_broadening_zero
 metallic positive-broadening boundary value. -/
 theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_broadening_zero
     (channel : BornSelfEnergyChannel) (side : SpectralSide)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ)
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto

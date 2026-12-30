@@ -132,7 +132,6 @@ theorem tendstoUniformlyOn_integral_radial_subtracted {ι U : Type*} {l : Filter
       (fun u => f₀ u * I - ∫ p in (0 : ℝ)..P, (p : ℂ) * H u p) l S := by
   intro I
   let D q (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
-  let A q := ∫ p in (0 : ℝ)..P, p / ‖D q p‖
   let B q u := ∫ p in (0 : ℝ)..P, (p : ℂ) * H u p * (D q p)⁻¹
   have hd : ∀ᶠ q in l, ∀ p, D q p ≠ 0 := by
     filter_upwards [hs] with q hq p
@@ -143,8 +142,8 @@ theorem tendstoUniformlyOn_integral_radial_subtracted {ι U : Type*} {l : Filter
   have hsmall := Lorentzian.tendsto_sqrt_mul_radialSingleResolvent_of_bounded_shell
     v P w z hv hP hw hd hM
   have hDc (q : ι) : Continuous (D q) := by dsimp [D]; fun_prop
-  have hB (q : ι) (u) (hu : u ∈ S) (hq : ∀ p, D q p ≠ 0) : ‖B q u‖ ≤ K * A q := by
-    rw [show K * A q = ∫ p in (0 : ℝ)..P, K * (p / ‖D q p‖) from
+  have hB (q : ι) (u) (hu : u ∈ S) (hq : ∀ p, D q p ≠ 0) : ‖B q u‖ ≤ K * (∫ p in (0 : ℝ)..P, p / ‖D q p‖) := by
+    rw [show K * (∫ p in (0 : ℝ)..P, p / ‖D q p‖) = ∫ p in (0 : ℝ)..P, K * (p / ‖D q p‖) from
       (intervalIntegral.integral_const_mul _ _).symm]
     apply intervalIntegral.norm_integral_le_of_norm_le hP _ (((continuous_id.div (hDc q).norm
       (fun p => norm_ne_zero_iff.mpr (hq p))).const_mul K).intervalIntegrable _ _)
@@ -156,13 +155,17 @@ theorem tendstoUniformlyOn_integral_radial_subtracted {ι U : Type*} {l : Filter
       (mul_le_mul_of_nonneg_left (hK u hu p ⟨hp.1.le, hp.2⟩) hp.1.le) (inv_nonneg.mpr (norm_nonneg _))
   let T q := ∫ p in (0 : ℝ)..P, (p : ℂ) * (D q p)⁻¹
   have ht : Tendsto T l (nhds I) := tendsto_integral_radial_constant_interior v P a z hv ha hcut hz upper hs
-  have he : Tendsto (fun q => L * ‖T q - I‖ + (C * K) * (√(w q) * A q)) l (nhds 0) := by
+  have he : Tendsto (fun q => L * ‖T q - I‖ + (C * K) * (√(w q) * (∫ p in (0 : ℝ)..P, p / ‖D q p‖))) l (nhds 0) := by
     simpa only [sub_self, norm_zero, mul_zero, zero_add] using
       (((ht.sub_const I).norm.const_mul L).add (hsmall.const_mul (C * K)))
   rw [Metric.tendstoUniformlyOn_iff]
   intro ε hε
-  filter_upwards [hd, hC, he.eventually (Iio_mem_nhds hε)] with q hq hc hεq
-  intro u hu
+  refine (he.eventually (Iio_mem_nhds hε)).mp ?_
+  refine (hd.and hC).mono ?_
+  intro q hdata
+  have hq := hdata.1
+  have hc := hdata.2
+  intro hεq u hu
   rw [dist_comm, dist_eq_norm]
   have hx := integral_radial_subtracted_eq v P a (z q) (f₀ u) (H u) (hH u hu) hq
   change f₀ u * T q - (∫ p in (0 : ℝ)..P, (p : ℂ) * H u p) + (z q - a) * B q u = _ at hx
@@ -170,7 +173,8 @@ theorem tendstoUniformlyOn_integral_radial_subtracted {ι U : Type*} {l : Filter
       (f₀ u * I - ∫ p in (0 : ℝ)..P, (p : ℂ) * H u p) =
         f₀ u * (T q - I) + (z q - a) * B q u by ring]
   apply lt_of_le_of_lt (norm_add_le _ _) (lt_of_le_of_lt ?_ hεq)
-  rw [norm_mul, norm_mul, show (C * K) * (√(w q) * A q) = (C * √(w q)) * (K * A q) by ring]
+  rw [norm_mul, norm_mul, show (C * K) * (√(w q) * (∫ p in (0 : ℝ)..P, p / ‖D q p‖)) =
+    (C * √(w q)) * (K * (∫ p in (0 : ℝ)..P, p / ‖D q p‖)) by ring]
   exact add_le_add (mul_le_mul_of_nonneg_right (hL u hu) (norm_nonneg _))
     (mul_le_mul hc (hB q u hu hq) (norm_nonneg _) ((norm_nonneg _).trans hc))
 

@@ -80,7 +80,7 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
     (hX : ∀ k, (X k).IsHermitian) (hY : ∀ k, (Y k).IsHermitian)
     (lift : AddChar K ℂ → (Fin 2 → ℝ)) (hinj : Function.Injective lift)
     (hneg : ∀ s, lift (-s) = -lift s)
-    (a v m μ η g hbar pMax : ℝ) (ha : a ≠ 0) :
+    (a v m μ η g hbar pMax : ℝ) [NeZero hbar] (ha : a ≠ 0) :
     let A := fun k => (R k).conjTranspose
     let J := ![inverseFourierCoeff (fun k => A k * X k * R k), inverseFourierCoeff (fun k => R k * Y k * A k)]
     let phys := fun (F : AddChar K ℂ → Matrix (Fin 2) (Fin 2) ℂ) r =>

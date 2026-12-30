@@ -87,6 +87,7 @@ theorem stableEventOrder_prod_two_eq_cut
       let m := orderedSimplexAboveCutCount (t 1) σ - k
       (xs.take k).prod * ext 0 *
         (((xs.drop k).take m).prod * ext 1 * (xs.drop (k + m)).prod) := by
+  have _hcut := orderedSimplexAboveCutCount_antitone hcd σ
   rw [stableEventOrder_two_eq_cut t hcd σ hσ]
   simp only [List.map_append, List.map_cons, List.map_take, List.map_drop,
     List.map_ofFn, Function.comp_def, Sum.elim_inr, Sum.elim_inl,

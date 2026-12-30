@@ -84,8 +84,10 @@ def velocityOperator (params : HamiltonianParameters) (direction : Fin 2) (px py
       ((params.rashbaVelocity : ℝ) : ℂ) • InternalSpace.pauliX
 
 /-- Berry curvature in physical-momentum coordinates. For the stated Rashba convention,
-`Ω_b = -s_b Δ α_R² / (2 |d|³)`. -/
+`Ω_b = -s_b Δ α_R² / (2 |d|³)` away from crossings. Use zero at a crossing
+as an integration convention. -/
 def berryCurvature (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) : ℝ :=
+  if spinOrbitEnergy params px py = 0 then 0 else
   -(bandSign band * params.exchangeSplitting * params.rashbaVelocity ^ 2) /
     (2 * spinOrbitEnergy params px py ^ 3)
 
@@ -93,20 +95,21 @@ theorem berryCurvature_exchange_zero
     (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ)
     (hDelta : params.exchangeSplitting = 0) :
     berryCurvature params band px py = 0 := by
-  simp [berryCurvature, hDelta]
+  by_cases hE : spinOrbitEnergy params px py = 0 <;> simp [berryCurvature, hE, hDelta]
 
 theorem berryCurvature_rashba_zero
     (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ)
     (hAlpha : params.rashbaVelocity = 0) :
     berryCurvature params band px py = 0 := by
-  simp [berryCurvature, hAlpha]
+  by_cases hE : spinOrbitEnergy params px py = 0 <;> simp [berryCurvature, hE, hAlpha]
 
-/-- Opposite bands carry opposite Berry curvature wherever the totalized closed formula is used. -/
+/-- Opposite bands carry opposite Berry curvature including the zero extension. -/
 theorem berryCurvature_oppositeBand
     (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) :
     berryCurvature params (oppositeBand band) px py =
       -berryCurvature params band px py := by
-  simp [berryCurvature, bandSign_oppositeBand]
+  by_cases hE : spinOrbitEnergy params px py = 0 <;>
+    simp [berryCurvature, hE, bandSign_oppositeBand]
   ring
 
 end
