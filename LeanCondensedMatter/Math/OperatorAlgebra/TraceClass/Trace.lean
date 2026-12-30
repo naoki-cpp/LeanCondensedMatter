@@ -32,13 +32,15 @@ theorem summable_norm_inner_left_and_tsum_le_of_factorization
       ∑' i, ‖inner ℂ (W (d i)) (T (d i))‖ ≤
         Real.sqrt hA.normSq * Real.sqrt hB.normSq := by
   have hAW : IsHilbertSchmidt (A * W) := isHilbertSchmidt_comp_right hA W
-  simp_rw [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
   have hpair := summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
     (hAW.hasSum_norm_sq_apply d) (hB.hasSum_norm_sq_apply d)
-  exact ⟨hpair.1, hpair.2.trans
-    (mul_le_mul_of_nonneg_right
-      (Real.sqrt_le_sqrt (hA.normSq_comp_right_le_of_norm_le_one W hW))
-      (Real.sqrt_nonneg _))⟩
+  have heq (i : ι) : ‖inner ℂ ((A * W) (d i)) (B (d i))‖ = ‖inner ℂ (W (d i)) (T (d i))‖ := by
+    rw [← hfactor, mul_apply_eq_comp, mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint,
+      ContinuousLinearMap.adjoint_inner_right]
+  refine ⟨hpair.1.congr heq, ?_⟩
+  rw [← tsum_congr heq]
+  exact hpair.2.trans (mul_le_mul_of_nonneg_right
+    (Real.sqrt_le_sqrt (hA.normSq_comp_right_le_of_norm_le_one W hW)) (Real.sqrt_nonneg _))
 
 namespace IsTraceClass
 
@@ -159,20 +161,28 @@ noncomputable def trace {T : H →L[ℂ] H} (hT : IsTraceClass T) : ℂ :=
   let d : HilbertBasis w ℂ H := Classical.choose hw
   ∑' i, inner ℂ (d i) (T (d i))
 
+/-- The diagonal series of a factored operator sums to the Hilbert–Schmidt pairing. -/
+theorem hasSum_diagonal_of_factorization {T A B : H →L[ℂ] H}
+    (hA : IsHilbertSchmidt A) (hB : IsHilbertSchmidt B) (hfactor : star A * B = T)
+    {ι : Type*} (d : HilbertBasis ι ℂ H) :
+    HasSum (fun i => inner ℂ (d i) (T (d i))) (innerHS d hA hB) := by
+  have hs := Summable.of_norm (summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
+    (hA.hasSum_norm_sq_apply d) (hB.hasSum_norm_sq_apply d)).1
+  refine hs.hasSum.congr_fun fun i => ?_
+  rw [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint,
+    ContinuousLinearMap.adjoint_inner_right]
+
 /-- The absolutely convergent diagonal series sums to the trace in every Hilbert basis. -/
 theorem hasSum_trace {T : H →L[ℂ] H} (hT : IsTraceClass T)
     {ι : Type*} (d : HilbertBasis ι ℂ H) :
     HasSum (fun i => inner ℂ (d i) (T (d i))) hT.trace := by
   obtain ⟨A, B, hA, hB, hfactor⟩ :=
     (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
-  have heq : hT.trace = ∑' i, inner ℂ (d i) (T (d i)) := by
-    unfold trace
-    simp_rw [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
-    exact innerHS_eq_of_isHilbertSchmidt _ d hA hB
-  rw [heq]
-  exact (Summable.of_norm (by simpa only [id_apply] using
-    (summable_norm_inner_left_and_tsum_le_of_factorization hA hB hfactor
-      (ContinuousLinearMap.id ℂ H) norm_id_le d).1)).hasSum
+  let b := Classical.choose (Classical.choose_spec hT)
+  have hb : hT.trace = innerHS b hA hB :=
+    (hasSum_diagonal_of_factorization hA hB hfactor b).tsum_eq
+  rw [hb, innerHS_eq_of_isHilbertSchmidt b d hA hB]
+  exact hasSum_diagonal_of_factorization hA hB hfactor d
 
 /-- The trace of a rank-one operator is the inner product of its defining vectors. -/
 theorem trace_rankOne {x y : H}

@@ -53,8 +53,10 @@ theorem eventually_norm_polarInverseFourier_annulus_le
   have hfP (b : ℝ) : finiteCutoffMomentumPolarInverseFourier ℏ b f (polarPoint2D R θ) =
       (momentumMeasurePrefactor ℏ : ℂ) * ∫ p in (0 : ℝ)..b, inner p := by
     rw [show f = (fun p t => (c p).fourierSum s t) from funext (fun p => funext (hc p))]
+    rw [finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics_extended]
     simpa only [inner, mul_div_assoc] using
-      finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics s ℏ b R θ c
+      congrArg ((momentumMeasurePrefactor ℏ : ℂ) * ·)
+        (polarIntegral_eq_integral (hi.intervalIntegrable (μ := volume) 0 b))
   have h₀ := hZ (R/ℏ) ((le_div_iff₀ hh).2 hR) P θ c (fun p => N * (p * d p)) hP
     (hd.const_mul N) (hi.intervalIntegrable a P) (by
       intro p hp

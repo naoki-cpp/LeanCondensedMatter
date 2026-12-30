@@ -197,6 +197,21 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt_deri
     (Complex.continuous_ofReal.mul hc)
     (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) pMax hbar radius
 
+/-- The first derivative of the regulated radial generator is differentiable
+at every signed radius. -/
+theorem differentiableAt_deriv_bornDysonRadialGenerator
+    (side : SpectralSide) (v m E η W hbar P r : ℝ) [NeZero hbar]
+    (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
+    DifferentiableAt ℝ
+      (deriv (fun x => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m E η W hbar P x)) r := by
+  have hc := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
+    side v m E η W hbar P hη hW hP
+  simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
+    dite_eq_left hη, dite_eq_left hW, dite_eq_left hP]
+  exact (hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel _
+    (Complex.continuous_ofReal.mul hc) (momentumMeasurePrefactor hbar : ℂ)
+      P hbar r).differentiableAt
+
 /-- The traceless radial Hessian of the actual Dyson scalar generator
 is precisely its K2 Fourier harmonic. Multiplication by the signed
 radius avoids an artificial r ≠ 0 hypothesis; no asymptotic radial or
@@ -212,9 +227,8 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessia
       (continuous_polarFourierAngularKernel 2).comp (by fun_prop)
     have _hi := (((Complex.continuous_ofReal.pow 3).mul hk).mul hc).intervalIntegrable
       (μ := volume) 0 pMax
-    have _hd := (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt_deriv
-      side v m probeEnergy broadening disorderStrength hbar pMax radius
-      hbroadening hdisorder hpMax).differentiableAt
+    have _hd := differentiableAt_deriv_bornDysonRadialGenerator
+      side v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
     (hbar : ℂ) ^ 2 *
       ((radius : ℂ) *
           deriv (deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hhbar⟩)
@@ -227,6 +241,14 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessia
             (finiteCutoffContinuumBornDysonDenominator
               side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ := by
   intro hc hk hi hd
+  have _hd₁ := ((hasDerivAt_integral_polarFourierZerothAngularKernel _
+    (Complex.continuous_ofReal.mul hc) pMax hbar radius).const_mul
+      ((momentumMeasurePrefactor hbar : ℝ) : ℂ)).differentiableAt
+  have _hd₂ := (hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel _
+    (Complex.continuous_ofReal.mul hc) (momentumMeasurePrefactor hbar : ℂ)
+      pMax hbar radius).differentiableAt
+  have _hi₂ := (((Complex.continuous_ofReal.pow 2).mul hk).mul
+    (Complex.continuous_ofReal.mul hc)).intervalIntegrable (μ := volume) 0 pMax
   simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
     dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
   have h := prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian
@@ -295,6 +317,8 @@ theorem finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_generator
   dsimp [finiteCutoffContinuumBornDysonRadialGreenScalarKernel,
     finiteCutoffContinuumBornDysonRadialPauliData,
     finiteCutoffContinuumBornDysonScalarCoefficient]
+  rw [bornDysonReciprocal_of_ne_zero (finiteCutoffContinuumBornDysonDenominator_ne_zero
+    side v m p 0 probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)]
   ring
 
 /-- The z-Pauli Green component is the effective Dyson mass times the
@@ -320,6 +344,8 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_z_eq_generator
     finiteCutoffContinuumBornDysonRadialPauliData,
     finiteCutoffContinuumBornDysonPauliCoefficient,
     InternalSpace.pauliAxisComponent]
+  rw [bornDysonReciprocal_of_ne_zero (finiteCutoffContinuumBornDysonDenominator_ne_zero
+    side v m p 0 probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)]
   ring
 
 /-- At finite broadening and finite momentum cutoff, the in-plane radial
@@ -365,7 +391,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_eq_deriv_gen
       finiteCutoffContinuumBornDysonRadialPauliData,
       finiteCutoffContinuumBornDysonPauliCoefficient,
       InternalSpace.pauliAxisComponent]
-    rw [show (((v * p : ℝ) : ℂ)) =
+    rw [bornDysonReciprocal_of_ne_zero (_hD p), show (((v * p : ℝ) : ℂ)) =
       (((hbar * v : ℝ) : ℂ)) * ((p / hbar : ℝ) : ℂ) from (hratio p).symm]
     ring_nf
     simp only [Complex.I_sq]

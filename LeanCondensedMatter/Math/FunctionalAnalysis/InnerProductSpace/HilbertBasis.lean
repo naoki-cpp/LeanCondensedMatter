@@ -34,13 +34,17 @@ theorem summable_norm_inner_and_tsum_le_of_hasSum_norm_sq
     (hx : HasSum (fun i => ‖x i‖ ^ 2) a) (hy : HasSum (fun i => ‖y i‖ ^ 2) b) :
     Summable (fun i => ‖inner 𝕜 (x i) (y i)‖) ∧
       ∑' i, ‖inner 𝕜 (x i) (y i)‖ ≤ Real.sqrt a * Real.sqrt b := by
+  have _ha : 0 ≤ a := hx.nonneg fun _ => sq_nonneg _
+  have _hb : 0 ≤ b := hy.nonneg fun _ => sq_nonneg _
+  have hxs := hx.summable
+  have hys := hy.summable
   obtain ⟨hsum, hC⟩ :=
     Real.summable_and_inner_le_Lp_mul_Lq_tsum_of_nonneg (p := 2) (q := 2)
       (f := fun i => ‖x i‖) (g := fun i => ‖y i‖)
       (by rw [Real.holderConjugate_iff]; norm_num)
       (fun _ => norm_nonneg _) (fun _ => norm_nonneg _)
-      (by simpa only [Real.rpow_two] using hx.summable)
-      (by simpa only [Real.rpow_two] using hy.summable)
+      (by simpa only [Real.rpow_two] using hxs)
+      (by simpa only [Real.rpow_two] using hys)
   have hle (i : ι) : ‖inner 𝕜 (x i) (y i)‖ ≤ ‖x i‖ * ‖y i‖ :=
     norm_inner_le_norm (𝕜 := 𝕜) (x i) (y i)
   have hinner : Summable (fun i => ‖inner 𝕜 (x i) (y i)‖) :=
@@ -104,6 +108,7 @@ theorem OrthogonalIdempotents.exists_orthonormalBasis_rankOne
     obtain ⟨x, hx⟩ : ∃ x : H, P i x ≠ 0 := by
       by_contra! h
       exact hne i (ContinuousLinearMap.ext h)
+    have _hn : (‖P i x‖ : 𝕜) ≠ 0 := RCLike.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hx)
     refine ⟨(‖P i x‖ : 𝕜)⁻¹ • P i x, ?_, ?_⟩
     · rw [norm_smul, norm_inv, RCLike.norm_ofReal, abs_of_nonneg (norm_nonneg _),
         inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx)]

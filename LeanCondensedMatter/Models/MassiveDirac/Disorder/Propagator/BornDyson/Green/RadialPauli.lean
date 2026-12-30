@@ -72,6 +72,7 @@ theorem finiteCutoffContinuumBornDysonRadial_ra_scalar_sub_z_product_eq
   have _hA := right_ne_zero_of_mul hproduct
   simp only [finiteCutoffContinuumBornDysonScalarCoefficient,
     finiteCutoffContinuumBornDysonPauliCoefficient,
+    bornDysonReciprocal_of_ne_zero _hR, bornDysonReciprocal_of_ne_zero _hA,
     InternalSpace.pauliAxisComponent,
     finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul,
     mul_inv_rev]
@@ -95,6 +96,7 @@ theorem finiteCutoffContinuumBornDysonRadial_ra_x_product_eq
   have _hR := left_ne_zero_of_mul hproduct
   have _hA := right_ne_zero_of_mul hproduct
   simp only [finiteCutoffContinuumBornDysonPauliCoefficient,
+    bornDysonReciprocal_of_ne_zero _hR, bornDysonReciprocal_of_ne_zero _hA,
     InternalSpace.pauliAxisComponent,
     finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul,
     mul_inv_rev]

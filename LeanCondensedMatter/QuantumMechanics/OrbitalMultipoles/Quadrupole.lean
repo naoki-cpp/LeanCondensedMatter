@@ -63,8 +63,13 @@ theorem cartesianOrbitalQuadrupole_eq_generator (i j a b : Fin 3) :
     cartesianOrbitalQuadrupole i j a b =
       (Complex.I * ((1 : ℝ) : ℂ)) • deriv (fun t : ℝ =>
         (NormedSpace.exp ((t : ℂ) • cartesianQuadrupoleDirection i j)) a b) 0 := by
-  exact (smul_deriv_exp 1 (cartesianQuadrupoleDirection i j)
-    (Matrix.entryLinearMap ℂ ℂ a b).toContinuousLinearMap).symm
+  have hd : HasDerivAt (fun t : ℝ =>
+      (NormedSpace.exp ((t : ℂ) • cartesianQuadrupoleDirection i j)) a b)
+      (cartesianQuadrupoleDirection i j a b) 0 :=
+    ((Matrix.entryLinearMap ℂ ℂ a b).toContinuousLinearMap.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt
+      0 (hasDerivAt_exp_orbit_zero (cartesianQuadrupoleDirection i j))
+  rw [hd.deriv]
+  rfl
 
 /-- Five independent OAP directions in the order of the real entries
 `xx, yy, yz, zx, xy`. Tracelessness fixes the remaining diagonal entry. -/

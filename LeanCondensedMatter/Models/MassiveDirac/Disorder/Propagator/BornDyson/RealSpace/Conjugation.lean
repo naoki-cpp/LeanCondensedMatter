@@ -55,6 +55,10 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj
         .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
       polarFourierAngularKernel 0 (p * radius / hbar))) volume 0 pMax :=
     (Complex.continuous_conj.comp (hc .retarded)).intervalIntegrable _ _
+  have _hlin : IntervalIntegrable (fun p : ℝ => Complex.conjLIE.toLinearIsometry ((p : ℂ) *
+      (finiteCutoffContinuumBornDysonDenominator
+        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
+      polarFourierAngularKernel 0 (p * radius / hbar))) volume 0 pMax := _hconj
   simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
     dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
   rw [map_mul]
@@ -70,7 +74,7 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj
             (finiteCutoffContinuumBornDysonDenominator
               .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
             polarFourierAngularKernel 0 (p * radius / hbar)) := by
-    simpa using
+    exact
       ((Complex.conjLIE.toLinearIsometry).intervalIntegral_comp_comm
         (f := fun p : ℝ =>
           (p : ℂ) *

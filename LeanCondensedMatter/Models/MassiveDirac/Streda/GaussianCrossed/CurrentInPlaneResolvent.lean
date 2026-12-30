@@ -210,6 +210,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Gr
     finiteCutoffContinuumBornDysonScalarCoefficient,
     finiteCutoffContinuumBornDysonPauliCoefficient,
     InternalSpace.pauliAxisComponent]
+  have hinv (s : SpectralSide) := bornDysonReciprocal_of_ne_zero
+    (finiteCutoffContinuumBornDysonDenominator_ne_zero s v m p 0 probeEnergy broadening
+      disorderStrength hbar pMax hbroadening hdisorder hpMax)
+  simp only [hinv]
   rw [← hgap]
   push_cast
   ring
@@ -400,6 +404,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_d
     finiteCutoffContinuumBornDysonScalarCoefficient,
     finiteCutoffContinuumBornDysonPauliCoefficient,
     InternalSpace.pauliAxisComponent]
+  have hinv (s : SpectralSide) := bornDysonReciprocal_of_ne_zero
+    (finiteCutoffContinuumBornDysonDenominator_ne_zero s v m p 0 probeEnergy broadening
+      disorderStrength hbar pMax hbroadening hdisorder hpMax)
+  simp only [hinv]
   rw [← hgap]
   ring
 
@@ -430,6 +438,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
       (_hbar_ne := ⟨hhbar⟩) .retarded v m probeEnergy broadening disorderStrength hbar pMax r
     let FA := fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
       (_hbar_ne := ⟨hhbar⟩) .advanced v m probeEnergy broadening disorderStrength hbar pMax r
+    have _hd (s : SpectralSide) := differentiableAt_deriv_bornDysonRadialGenerator s v m
+      probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
     (radius : ℂ) * gap * (jxx - jyy) =
       -2 * (v : ℂ) ^ 2 * factor * (hbar : ℂ) ^ 2 *
         ((radius : ℂ) * (deriv (deriv FR) radius - deriv (deriv FA) radius) -
@@ -460,8 +470,21 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
     s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   have _hR := (hweight.mul (hInv .retarded)).intervalIntegrable (μ := volume) 0 pMax
   have _hA := (hweight.mul (hInv .advanced)).intervalIntegrable (μ := volume) 0 pMax
+  have _hsub := (hweight.mul ((hInv .retarded).sub (hInv .advanced))).intervalIntegrable
+    (μ := volume) 0 pMax
   let momentR : ℂ := ∫ p in (0 : ℝ)..pMax, (p : ℂ) ^ 3 * k2 p * invR p
   let momentA : ℂ := ∫ p in (0 : ℝ)..pMax, (p : ℂ) ^ 3 * k2 p * invA p
+  have _hi0 (a : ℂ) : IntervalIntegrable (fun p : ℝ =>
+      2 * (p : ℂ) * (((2 * Real.pi : ℝ) : ℂ) * Complex.besselJ 0 ((p * radius / hbar : ℝ) : ℂ)) *
+        (a * factor) * (invR p - invA p)) volume 0 pMax := by
+    have hk : Continuous (fun p : ℝ => (((2 * Real.pi : ℝ) : ℂ) *
+        Complex.besselJ 0 ((p * radius / hbar : ℝ) : ℂ))) := by
+      simpa only [Function.comp_def, polarFourierAngularKernel_eq_besselJ, Nat.cast_zero,
+        pow_zero, mul_one] using
+        (continuous_polarFourierAngularKernel 0).comp
+          (show Continuous (fun p : ℝ => p * radius / hbar) by fun_prop)
+    exact ((((Complex.continuous_ofReal.const_mul (2 : ℂ)).mul hk).mul_const
+      (a * factor)).mul ((hInv .retarded).sub (hInv .advanced))).intervalIntegrable _ _
   have _hi2 : IntervalIntegrable (fun p : ℝ =>
       2 * (p : ℂ) * (-(((2 * Real.pi : ℝ) : ℂ) * Complex.besselJ 2 ((p * radius / hbar : ℝ) : ℂ))) *
         (((v * p : ℝ) : ℂ) ^ 2 * factor) * (invR p - invA p)) volume 0 pMax := by
@@ -610,6 +633,17 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian
     exact finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
       v m p probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   have _hi := intervalIntegrable_gaussianCrossed_K2 v radius hbar 0 pMax D0 hpMax (fun p _ => hne p)
+  have hprod := continuous_finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_inv
+    v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have hk (n : ℕ) : Continuous (fun p : ℝ => polarFourierAngularKernel n (p * radius / hbar)) :=
+    (continuous_polarFourierAngularKernel n).comp (by fun_prop)
+  have _hkernel₀ (a : ℂ) := ((Complex.continuous_ofReal.const_mul (2 : ℂ)).fun_mul
+    ((hk 0).fun_mul ((hprod.mul_const a).mul_const factor))).intervalIntegrable (μ := volume) 0 pMax
+  have _hkernel₂ := ((Complex.continuous_ofReal.const_mul (2 : ℂ)).fun_mul
+    ((hk 2).fun_mul ((hprod.fun_mul (show Continuous (fun p : ℝ => ((v * p : ℝ) : ℂ) ^ 2)
+      by fun_prop)).mul_const factor))).intervalIntegrable (μ := volume) 0 pMax
+  have _hleft := _hkernel₂.const_mul measure
+  have _hright := _hi.const_mul (2 * measure * (v : ℂ) ^ 2 * factor)
   have hdiag :=
     (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_ra_denominator_harmonics
       v m probeEnergy broadening disorderStrength hbar pMax radius
@@ -622,6 +656,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian
   dsimp only
   rw [gaussianCrossed_radialRAProduct_eq_realLorentzian
     v m probeEnergy broadening disorderStrength hbar pMax p hbroadening]
+  generalize (((D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2 : ℝ) : ℂ)⁻¹ = c
   push_cast
   ring
 
@@ -780,18 +815,13 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_width_eq_energySh
           (Lorentzian.spectralKernel offset D0.im : ℂ) *
             ((D0.re + offset : ℝ) : ℂ) *
             (polarFourierAngularKernel 2)
-              (Real.sqrt ((D0.re + offset) / v ^ 2) * radius / hbar) := by
+              (Real.sqrt (max 0 ((D0.re + offset) / v ^ 2)) * radius / hbar) := by
   dsimp only
   let D0 := finiteCutoffContinuumBornDysonDenominator
     .retarded v m 0 0 probeEnergy broadening disorderStrength hbar pMax
-  have _hsq (offset : ℝ) (ho : offset ∈ Set.uIcc (-D0.re) (v ^ 2 * pMax ^ 2 - D0.re)) :
-      0 ≤ (D0.re + offset) / v ^ 2 := by
-    rw [Set.uIcc_of_le (by linarith [mul_nonneg (sq_nonneg v) (sq_nonneg pMax)] :
-      -D0.re ≤ v ^ 2 * pMax ^ 2 - D0.re)] at ho
-    exact div_nonneg (by linarith [ho.1]) (sq_nonneg _)
   have _hi : IntervalIntegrable (fun offset : ℝ =>
       (Lorentzian.spectralKernel offset D0.im : ℂ) * ((D0.re + offset : ℝ) : ℂ) *
-        polarFourierAngularKernel 2 (Real.sqrt ((D0.re + offset) / v ^ 2) * radius / hbar))
+        polarFourierAngularKernel 2 (Real.sqrt (max 0 ((D0.re + offset) / v ^ 2)) * radius / hbar))
       volume (-D0.re) (v ^ 2 * pMax ^ 2 - D0.re) := by
     apply Continuous.intervalIntegrable
     exact ((Complex.continuous_ofReal.comp
@@ -874,7 +904,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWin
       (nhds (Real.pi •
         ((E0 : ℂ) *
           (polarFourierAngularKernel 2)
-            (Real.sqrt (E0 / v ^ 2) * radius / hbar)))) := by
+            (Real.sqrt ((probeEnergy ^ 2 - m ^ 2) / v ^ 2) * radius / hbar)))) := by
   letI : NeZero v := ⟨hvelocity⟩
   dsimp only
   let E0 : ℝ := probeEnergy ^ 2 - m ^ 2
@@ -901,6 +931,13 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWin
   have hrectangle : ∃ etaMax : ℝ, 0 < etaMax ∧ ContinuousOn factor
       (Set.Icc (-windowRadius) windowRadius ×ˢ Set.Icc (0 : ℝ) etaMax) :=
     ⟨1, by norm_num, hfactor.continuousOn⟩
+  have _hint (η : ℝ) : IntervalIntegrable (fun x =>
+      (Lorentzian.spectralKernel x η : ℂ) * factor (x, η)) volume (-windowRadius) windowRadius := by
+    by_cases hη : η = 0
+    · simp [Lorentzian.spectralKernel, hη]
+    exact ((Complex.continuous_ofReal.comp
+      (Lorentzian.continuous_spectralKernel_fixed_broadening η hη)).mul
+      (hfactor.comp (continuous_id.prodMk continuous_const))).intervalIntegrable _ _
   have hPole := Lorentzian.tendsto_integral_spectralKernel_mul
     factor windowRadius hwindowPos hrectangle
   have hWidth : Tendsto width
@@ -1051,7 +1088,7 @@ private theorem greenMatrix_eq_split_numerator (s : SpectralSide) (v m E η W hb
   rw [finiteCutoffContinuumBornDysonGreenMatrix_polar_eq]
   simp only [InternalSpace.polarPauliMatrix, finiteCutoffBornDysonZeroMomentumNumerator, momentumSpinorPart,
     finiteCutoffContinuumBornDysonScalarCoefficient, finiteCutoffContinuumBornDysonPauliCoefficient,
-    InternalSpace.pauliAxisComponent, smul_add, smul_smul, Complex.ofReal_mul]
+    bornDysonReciprocal_of_ne_zero _hd, InternalSpace.pauliAxisComponent, smul_add, smul_smul, Complex.ofReal_mul]
   module
 
 private theorem momentumSpinorPart_norm_le (v p θ P : ℝ) (hp : p ∈ Set.Icc 0 P) :
@@ -1148,8 +1185,10 @@ theorem disorder_mul_integral_norm_sq_realSpaceGreen_le_shellMass
   have _hψ := integrableOn_momentumDisk hψ P
   have hz : finiteCutoffMomentumPolarInverseFourier hbar P (fun p θ => ψ (polarPoint2D p θ)) 0 =
       ((momentumMeasurePrefactor hbar * ∫ k in momentumDisk P, ‖f k‖ ^ 2 : ℝ) : ℂ) := by
-    rw [Complex.ofReal_mul, ← integral_complex_ofReal]
-    simp only [finiteCutoffMomentumPolarInverseFourier, dotProduct_zero, zero_div, Complex.ofReal_zero,
+    rw [Complex.ofReal_mul, ← integral_complex_ofReal,
+      finiteCutoffMomentumPolarInverseFourier_eq_integral _ _ (fun p θ => ψ (polarPoint2D p θ)) _
+        (hψ.comp (continuous_polarPoint2D continuous_fst continuous_snd))]
+    simp only [dotProduct_zero, zero_div, Complex.ofReal_zero,
       mul_zero, Complex.exp_zero, mul_one]
     congr 1
     exact (integral_momentumDisk_eq_polar P hP ψ hψ).symm
@@ -1184,12 +1223,17 @@ theorem isBoundedUnder_disorder_mul_integral_norm_sq_realSpaceGreen_ordered
     ((((hN s).1.smul (tendsto_const_nhds (x := (1 : Matrix2)))).add
       ((hN s).2.smul (tendsto_const_nhds (x := sigmaZ)))).norm.add_const _)
   have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hv hh hP hmetal hcut
-  apply ((hc.pow 2).mul hm).isBoundedUnder_le.mono_le
-  rw [Filter.EventuallyLE, eventually_curry_iff]
-  filter_upwards [self_mem_nhdsWithin] with W hW
-  filter_upwards [self_mem_nhdsWithin] with η hη
-  exact disorder_mul_integral_norm_sq_realSpaceGreen_le_shellMass s v m E η W hbar P i j
-    (show 0 < η from hη).ne' (show 0 < W from hW).le hh hP
+  obtain ⟨K, hK⟩ := ((hc.pow 2).mul hm).isBoundedUnder_le
+  refine ⟨K, ?_⟩
+  change ∀ᶠ q : ℝ × ℝ in l.curry l,
+    q.1 * (∫ r, ‖finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 hbar P r i j‖ ^ 2) ≤ K
+  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
+    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
+    exact (h.prod_mk h).filter_mono curry_le_prod
+  exact ((eventually_map.mp hK).and hpos).mono fun q hq =>
+    have _hireg := _hiG q hq.2.1 hq.2.2
+    (disorder_mul_integral_norm_sq_realSpaceGreen_le_shellMass s v m E q.2 q.1 hbar P i j
+      hq.2.2.ne' hq.2.1.le hh hP).trans hq.1
 
 private theorem continuous_bornDyson_polar_entry (s : SpectralSide)
     (v m E η W hbar P : ℝ) [NeZero hbar] (i j : Fin 2)
@@ -1256,6 +1300,10 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
     ring
   have hM := ((hm.div_const μ).congr' ((hpos.and hne).mono fun q hq =>
     hmass q hq.1 hq.2)).isBoundedUnder_le
+  have _hiSingle (q : ℝ × ℝ) (hd : ∀ p : ℝ, D q p ≠ 0) :
+      IntervalIntegrable (fun p => p / ‖z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)‖) volume 0 P := by
+    have hc : Continuous (D q) := by unfold D; fun_prop
+    exact (continuous_id.div hc.norm (fun p => norm_ne_zero_iff.mpr (hd p))).intervalIntegrable _ _
   have hsmall := Lorentzian.tendsto_sqrt_mul_radialSingleResolvent_of_bounded_shell v P _ z hv hP hw hne hM
   let N (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator s v m E q.2 q.1 hbar P
   let C (q : ℝ × ℝ) := ‖N q‖ + |v| * P * (‖sigmaX‖ + ‖sigmaY‖)
@@ -1629,6 +1677,7 @@ theorem eventually_uniformly_bounded_fourier_current_and_orientation
   let B := fun q : ℝ × ℝ => ((‖ex .retarded q‖ + c) * ‖V q‖ * (‖ex .advanced q‖ + c)) * M q
   have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hv hh hP hmetal hcut
   have hjump := tendsto_disorderInv_smul_zeroMomentumNumerator_jump v m E hbar P hv hmetal hcut
+  dsimp only at hjump
   have hb : Tendsto B (l.curry l) (nhds _) :=
     (((((hx .retarded).norm.add_const c).mul hV.norm).mul ((hx .advanced).norm.add_const c)).mul hm)
   have hb' : Tendsto (fun q : ℝ × ℝ =>
@@ -1919,21 +1968,25 @@ theorem tendsto_weightedFourier_current_onShell_ordered
     have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
     exact (h.prod_mk h).filter_mono curry_le_prod
   have hcρ (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) : Continuous (ρ q) := by
-    simp only [ρ, hdensity q ⟨hW, hη⟩, ite_false]
+    have hreg (p : ℝ) := hdensity q ⟨hW, hη⟩ p
+    simp only [ρ, hreg, ite_false]
     have hd : Continuous (D q) := by unfold D finiteCutoffContinuumBornDysonDenominator; fun_prop
     exact (continuous_id.div (Complex.continuous_normSq.comp hd) (hdensity q ⟨hW, hη⟩)).const_mul _
   have hρ : ∀ᶠ q in l.curry l, Continuous (ρ q) ∧ ∀ p ∈ Set.Icc 0 P, 0 ≤ ρ q p := by
     filter_upwards [hpos] with q hq
     refine ⟨hcρ q hq.1 hq.2, ?_⟩
-    simp only [ρ, hdensity q hq, ite_false]
+    have hreg (p : ℝ) := hdensity q hq p
+    simp only [ρ, hreg, ite_false]
     exact fun p hp => mul_nonneg (mul_nonneg hq.1.le hμ) (div_nonneg hp.1 (Complex.normSq_nonneg _))
   have hmass_eq (q : ℝ × ℝ) (hq : 0 < q.1 ∧ 0 < q.2) :
       finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 ℏ P / (2 * Real.pi) =
         ∫ p in (0 : ℝ)..P, ρ q p := by
+    have _hreg (p : ℝ) := hdensity q hq p
     have _hi := (hcρ q hq.1 hq.2).intervalIntegrable (μ := volume) 0 P
     have hd : Continuous (D q) := by unfold D finiteCutoffContinuumBornDysonDenominator; fun_prop
     have _hiD : IntervalIntegrable (fun p => p / Complex.normSq (D q p)) volume 0 P :=
       (continuous_id.div (Complex.continuous_normSq.comp hd) (hdensity q hq)).intervalIntegrable _ _
+    have _hiMul := _hiD.const_mul (q.1 * μ)
     rw [finiteCutoffBornDysonWeightedShellMass, ite_eq_left hq.2.ne', ite_eq_left hq.1.le, ite_eq_left hP]
     simp only [weightedMomentumMeasurePrefactor, ρ, hdensity q hq, ite_false]
     rw [intervalIntegral.integral_const_mul]
@@ -1982,11 +2035,14 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   let phase (p θ : ℝ) := Complex.exp (Complex.I * (((dotProduct (polarPoint2D p θ) r / ℏ : ℝ) : ℂ)))
   let g (z : (Matrix2 × Matrix2 × Matrix2) × ℝ) (θ : ℝ) :=
     phase z.2 θ * ((z.1.1 + momentumSpinorPart v z.2 θ) * z.1.2.1 * (z.1.2.2 + momentumSpinorPart v z.2 θ)) i j
-  let f (z : (Matrix2 × Matrix2 × Matrix2) × ℝ) := ∫ θ in (0 : ℝ)..(2 * Real.pi), g z θ
   have hg : Continuous (Function.uncurry g) := by
     simp only [g, phase, momentumSpinorPart, dotProduct, Fin.sum_univ_two,
       polarPoint2D, Matrix.cons_val_zero, Matrix.cons_val_one]
     fun_prop
+  have _hint (z : (Matrix2 × Matrix2 × Matrix2) × ℝ) :
+      IntervalIntegrable (g z) volume 0 (2 * Real.pi) :=
+    (hg.comp ((continuous_const (y := z)).prodMk continuous_id)).intervalIntegrable _ _
+  let f (z : (Matrix2 × Matrix2 × Matrix2) × ℝ) := ∫ θ in (0 : ℝ)..(2 * Real.pi), g z θ
   have hf : Continuous f :=
     intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hg 0 (2 * Real.pi)
   have _hi : IntervalIntegrable (fun θ => phase p₀ θ * (S θ * V₀ * S θ) i j) volume 0 (2 * Real.pi) :=
@@ -1996,12 +2052,16 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   apply H.congr'
   filter_upwards [hpos] with q hq
   symm
-  unfold finiteCutoffMomentumPolarInverseFourier
+  rw [finiteCutoffMomentumPolarInverseFourier_eq_integral ℏ P
+    (fun p θ => (G q t p θ * V q * G q t.opposite p θ) i j) r
+    (continuous_bornDyson_polar_sandwich t t.opposite (V q) v m E q.2 q.1 ℏ P i j
+      hq.2.ne' hq.1.le hP)]
   rw [← mul_assoc, ← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro p _
   change (q.1 : ℂ) * (μ : ℂ) * (∫ θ in (0 : ℝ)..(2 * Real.pi),
     ((p : ℂ) * phase p θ) * (G q t p θ * V q * G q t.opposite p θ) i j) = _
+  have _hreg := hdensity q hq p
   have ha (θ : ℝ) : ((p : ℂ) * phase p θ) * (G q t p θ * V q * G q t.opposite p θ) i j =
       ((p : ℂ) / (Complex.normSq (D q p) : ℂ)) * g (u q,p) θ := by
     rw [show G q t p θ * V q * G q t.opposite p θ = _ from

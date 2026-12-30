@@ -41,7 +41,9 @@ theorem tendsto_cutoffMomentumGrid_inverseFourier
     fun_prop (disch := assumption)
   have h := (tendsto_cutoffMomentumGrid_integral R f hc).const_mul (momentumMeasurePrefactor hbar : ℂ)
   rw [integral_momentumDisk_eq_polar R hR f hc] at h
-  simpa only [finiteCutoffMomentumPolarInverseFourier, f, mul_assoc] using h
+  rw [finiteCutoffMomentumPolarInverseFourier_eq_integral _ _ (fun p θ => field (polarPoint2D p θ)) _
+    (hf.comp (continuous_polarPoint2D continuous_fst continuous_snd))]
+  simpa only [f, mul_assoc] using h
 
 /-- For an `N × N` position lattice with spacing `a`, the momentum cell has
 physical weight `1/(Na)²`, not the unitary site's `1/N²`. -/
@@ -73,7 +75,9 @@ theorem continuous_finiteCutoffMomentumPolarInverseFourier
   ext1 r
   change _ = (momentumMeasurePrefactor hbar : ℂ) * ∫ k in momentumDisk R, F r k
   rw [integral_momentumDisk_eq_polar R hR _ (hc r)]
-  simp only [finiteCutoffMomentumPolarInverseFourier, F, mul_assoc]
+  rw [finiteCutoffMomentumPolarInverseFourier_eq_integral _ _ (fun p θ => field (polarPoint2D p θ)) _
+    (hf.comp (continuous_polarPoint2D continuous_fst continuous_snd))]
+  simp only [F, mul_assoc]
 
 /-- The sampled site may approach the target through physical lattice positions.
 Neither the momentum cutoff nor the regulator is removed. -/
@@ -91,7 +95,9 @@ theorem tendsto_cutoffMomentumGrid_inverseFourier_of_tendsto
   have h := (tendsto_cutoffMomentumGrid_integral_of_tendsto R F hF hr).const_mul
     (momentumMeasurePrefactor hbar : ℂ)
   rw [integral_momentumDisk_eq_polar R hR (fun k => F (r₀, k)) (hF.comp (continuous_const.prodMk continuous_id))] at h
-  simpa only [finiteCutoffMomentumPolarInverseFourier, F, mul_assoc] using h
+  rw [finiteCutoffMomentumPolarInverseFourier_eq_integral _ _ (fun p θ => field (polarPoint2D p θ)) _
+    (hf.comp (continuous_polarPoint2D continuous_fst continuous_snd))]
+  simpa only [F, mul_assoc] using h
 
 end QuantumTheory.Transport
 

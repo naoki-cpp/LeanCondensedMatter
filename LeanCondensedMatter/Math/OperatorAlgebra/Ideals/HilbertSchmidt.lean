@@ -92,10 +92,12 @@ private theorem hasSum_inner_adjoint_apply {ι κ : Type*} (d : HilbertBasis ι 
   set g : ι × κ → ℂ :=
     fun p => (inner ℂ (S (d p.1)) (f p.2) : ℂ) * (inner ℂ (f p.2) (T (d p.1)) : ℂ) with hg_def
   have hg_summable : Summable g := by
+    obtain ⟨_, hs⟩ := hSd
+    obtain ⟨_, ht⟩ := hTd
     have hS := f.hasSum_weighted_norm_sq_inner (fun _ : ι => 1) (fun _ => zero_le_one)
-      (fun i => S (d i)) (by simpa only [one_mul] using hSd.hasSum)
+      (fun i => S (d i)) (by simpa only [one_mul] using hs)
     have hT := f.hasSum_weighted_norm_sq_inner (fun _ : ι => 1) (fun _ => zero_le_one)
-      (fun i => T (d i)) (by simpa only [one_mul] using hTd.hasSum)
+      (fun i => T (d i)) (by simpa only [one_mul] using ht)
     simp only [one_mul] at hS hT
     have h := summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ) hS hT
     simpa only [hg_def, RCLike.inner_apply, inner_conj_symm, mul_comm] using

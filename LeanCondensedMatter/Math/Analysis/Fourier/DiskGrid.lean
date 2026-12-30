@@ -189,35 +189,64 @@ theorem integral_momentumDisk_eq_polar (R : ℝ) (hR : 0 ≤ R)
   have hg : Continuous g := by
     dsimp [g, polarPoint2D]
     fun_prop (disch := assumption)
-  rw [momentumDisk, Complex.volume_preserving_equiv_pi.setIntegral_image_emb
-    Complex.measurableEquivPi.measurableEmbedding, ← integral_indicator Metric.isClosed_closedBall.measurableSet,
-    ← Complex.integral_comp_polarCoord_symm]
+  let B := Metric.closedBall (0 : ℂ) R
+  have _hdisk : Integrable f (volume.restrict (Complex.measurableEquivPi '' B)) :=
+    integrableOn_momentumDisk hf R
+  have he : Continuous Complex.measurableEquivPi :=
+    Complex.basisOneI.equivFun.toContinuousLinearEquiv.continuous
+  have hB : Integrable (fun z => f (Complex.measurableEquivPi z)) (volume.restrict B) :=
+    (hf.comp he).continuousOn.integrableOn_compact (isCompact_closedBall _ _)
+  have _hi := (integrable_indicator_iff Metric.isClosed_closedBall.measurableSet).2 hB
   let cut : Set (ℝ × ℝ) := {q | q.1 ≤ R}
   have hcut : MeasurableSet cut := measurable_fst measurableSet_Iic
   have hh : polarCoord.target ∩ cut = Set.Ioc (0 : ℝ) R ×ˢ Set.Ioo (-Real.pi) Real.pi := by
     ext q
     simp [polarCoord_target, cut, and_assoc, and_comm, and_left_comm]
+  have heq (q : ℝ × ℝ) (hq : q ∈ polarCoord.target) :
+      q.1 • B.indicator (fun x => f (Complex.measurableEquivPi x)) (Complex.polarCoord.symm q) =
+        cut.indicator g q := by
+    have hpos : 0 < q.1 := hq.1
+    have hmem : Complex.polarCoord.symm q ∈ Metric.closedBall (0 : ℂ) R ↔ q.1 ≤ R := by
+      simp [Metric.mem_closedBall, abs_of_pos hpos]
+    by_cases hc : q.1 ≤ R
+    · rw [Set.indicator_of_mem (hmem.mpr hc), Set.indicator_of_mem (show q ∈ cut from hc)]
+      change q.1 • f (polarPoint2D q.1 q.2) = (q.1 : ℂ) * f (polarPoint2D q.1 q.2)
+      exact RCLike.real_smul_eq_coe_mul _ _
+    · rw [Set.indicator_of_notMem (mt hmem.mp hc),
+        Set.indicator_of_notMem (show q ∉ cut from hc), smul_zero]
+  have hprod : Integrable g (volume.restrict (Set.Ioc (0 : ℝ) R ×ˢ Set.Ioo (-Real.pi) Real.pi)) := by
+    apply (hg.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
+    exact Set.prod_mono Set.Ioc_subset_Icc_self Set.Ioo_subset_Icc_self
+  have hgcut : Integrable (cut.indicator g) (volume.restrict polarCoord.target) := by
+    rw [integrable_indicator_iff hcut, IntegrableOn, Measure.restrict_restrict hcut, Set.inter_comm, hh]
+    exact hprod
+  have _hp : Integrable (fun q : ℝ × ℝ =>
+      q.1 • B.indicator (fun x => f (Complex.measurableEquivPi x)) (Complex.polarCoord.symm q))
+      (volume.restrict polarCoord.target) :=
+    hgcut.congr ((ae_restrict_mem polarCoord.open_target.measurableSet).mono fun q hq => (heq q hq).symm)
+  have _hangle (p a b : ℝ) : IntervalIntegrable (fun θ => g (p, θ)) volume a b :=
+    (hg.comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _
+  have _hradial : IntervalIntegrable (fun p => ∫ θ in (0 : ℝ)..(2 * Real.pi), g (p, θ)) volume 0 R := by
+    apply Continuous.intervalIntegrable
+    apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+    exact hg
+  have _hin (p : ℝ) : Integrable (fun θ => g (p, θ)) (volume.restrict (Set.Ioo (-Real.pi) Real.pi)) :=
+    ((hg.comp (continuous_const.prodMk continuous_id)).integrableOn_Icc).mono_set Set.Ioo_subset_Icc_self
+  have _ho : Integrable (fun p => ∫ θ in Set.Ioo (-Real.pi) Real.pi, g (p, θ))
+      (volume.restrict (Set.Ioc (0 : ℝ) R)) := by
+    apply Integrable.integral_prod_left (f := g)
+    rw [Measure.prod_restrict]
+    exact hprod
+  rw [momentumDisk, Complex.volume_preserving_equiv_pi.setIntegral_image_emb
+    Complex.measurableEquivPi.measurableEmbedding, ← integral_indicator Metric.isClosed_closedBall.measurableSet,
+    ← Complex.integral_comp_polarCoord_symm]
   calc
-    _ = ∫ q in polarCoord.target, cut.indicator g q := by
-      apply setIntegral_congr_fun polarCoord.open_target.measurableSet
-      intro q hq
-      change q.1 • (Metric.closedBall (0 : ℂ) R).indicator
-        (fun x => f (Complex.measurableEquivPi x)) (Complex.polarCoord.symm q) = cut.indicator g q
-      have hpos : 0 < q.1 := hq.1
-      have hmem : Complex.polarCoord.symm q ∈ Metric.closedBall (0 : ℂ) R ↔ q.1 ≤ R := by
-        simp [Metric.mem_closedBall, abs_of_pos hpos]
-      by_cases hc : q.1 ≤ R
-      · rw [Set.indicator_of_mem (hmem.mpr hc), Set.indicator_of_mem (show q ∈ cut from hc)]
-        change q.1 • f (polarPoint2D q.1 q.2) = (q.1 : ℂ) * f (polarPoint2D q.1 q.2)
-        exact RCLike.real_smul_eq_coe_mul _ _
-      · rw [Set.indicator_of_notMem (mt hmem.mp hc),
-          Set.indicator_of_notMem (show q ∉ cut from hc), smul_zero]
+    _ = ∫ q in polarCoord.target, cut.indicator g q :=
+      setIntegral_congr_fun polarCoord.open_target.measurableSet heq
     _ = ∫ q in Set.Ioc (0 : ℝ) R ×ˢ Set.Ioo (-Real.pi) Real.pi, g q := by
       rw [setIntegral_indicator hcut, hh]
     _ = ∫ p in Set.Ioc (0 : ℝ) R, ∫ θ in Set.Ioo (-Real.pi) Real.pi, g (p, θ) := by
-      apply setIntegral_prod
-      apply (hg.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
-      exact Set.prod_mono Set.Ioc_subset_Icc_self Set.Ioo_subset_Icc_self
+      exact setIntegral_prod g hprod
     _ = _ := by
       rw [intervalIntegral.integral_of_le hR]
       apply setIntegral_congr_fun measurableSet_Ioc

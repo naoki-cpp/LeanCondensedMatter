@@ -260,7 +260,9 @@ theorem continuous_finiteCutoffContinuumBornDysonGreenMatrix
   have hn (p : Fin 2 → ℝ) : D p ≠ 0 :=
     finiteCutoffContinuumBornDysonDenominator_ne_zero
       side v m (p 0) (p 1) μ η g hbar pMax hη hg hpMax
-  have hi : Continuous (fun p => (D p)⁻¹) := hd.inv₀ hn
+  have hi : Continuous (fun p => bornDysonReciprocal (D p)) := by
+    simp only [bornDysonReciprocal_of_ne_zero (hn _)]
+    exact hd.inv₀ hn
   have hx : Continuous (fun p : Fin 2 → ℝ => ((v * p 0 : ℝ) : ℂ)) :=
     Complex.continuous_ofReal.comp (continuous_const.mul (continuous_apply 0))
   have hy : Continuous (fun p : Fin 2 → ℝ => ((v * p 1 : ℝ) : ℂ)) :=

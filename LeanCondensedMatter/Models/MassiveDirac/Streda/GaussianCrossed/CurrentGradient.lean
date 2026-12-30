@@ -105,6 +105,9 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq
   have hgap := finiteCutoffContinuumBornDysonRACenterDifference_mul_inv_product
     v m probeEnergy broadening disorderStrength hbar pMax p
     hbroadening hdisorder hpMax
+  have hinv (s : SpectralSide) := bornDysonReciprocal_of_ne_zero
+    (finiteCutoffContinuumBornDysonDenominator_ne_zero s v m p 0 probeEnergy broadening
+      disorderStrength hbar pMax hbroadening hdisorder hpMax)
   cases component
   case' scalar =>
     simp only [finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight,
@@ -117,7 +120,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq
   all_goals
     simp only [finiteCutoffContinuumBornDysonRadialPauliData,
       finiteCutoffContinuumBornDysonScalarCoefficient,
-      finiteCutoffContinuumBornDysonPauliCoefficient,
+      finiteCutoffContinuumBornDysonPauliCoefficient, hinv,
       InternalSpace.pauliAxisComponent]
     by_cases hs : source = 0
     · simp only [ite_eq_left hs]

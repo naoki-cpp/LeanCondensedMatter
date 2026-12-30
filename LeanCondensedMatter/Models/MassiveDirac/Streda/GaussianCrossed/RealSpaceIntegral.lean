@@ -319,12 +319,9 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
       -InternalSpace.pauliVectorCoefficient Jy .x at hxy
     rw [hxy, neg_neg]
   have hsym : GR 0 1 = GR 1 0 := by
-    dsimp only [GR]
-    rw [finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_apply_eq_entryKernel_integral,
-      finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_apply_eq_entryKernel_integral]
-    apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
-    apply intervalIntegral.integral_congr
-    intro p _
+    dsimp only [GR, finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix]
+    apply congrArg (fun f => (momentumMeasurePrefactor hbar : ℂ) * polarIntegral pMax f)
+    funext p
     simp [finiteCutoffContinuumBornDysonRadialGreenEntryKernel]
   refine (finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq
     .psi v m probeEnergy broadening disorderStrength hbar pMax radius).trans ?_
@@ -471,12 +468,14 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
     ((continuous_finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel diagram v m probeEnergy
       broadening disorderStrength hbar pMax hbroadening hdisorder hpMax).comp
         (continuous_polarPoint2D continuous_const continuous_id)).intervalIntegrable _ _
-  dsimp only
-  rw [intervalIntegral.integral_const_mul]
-  simp_rw [fun angle =>
+  have hrot (angle : ℝ) :=
     finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor
       diagram v m probeEnergy broadening disorderStrength hbar pMax radius angle
-      hbroadening hdisorder hpMax] at hθ ⊢
+      hbroadening hdisorder hpMax
+  have _hrot := hθ.congr fun {angle} _ => hrot angle
+  dsimp only
+  rw [intervalIntegral.integral_const_mul]
+  simp_rw [hrot]
   rw [mul_left_comm ((2 * Real.pi : ℝ) : ℂ)]
   congr 1
   have h := integral_rotation_conjugation A 0 1

@@ -185,10 +185,12 @@ theorem spinMatrix_eq_rotationDerivative (ℏ : ℝ) (n : SpinSpace) (speed : �
     (speed : ℂ) • spinMatrix ℏ n =
       (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ =>
         (spinRotation n (Multiplicative.ofAdd (speed * t))).val) 0 := by
-  let U := fun t : ℝ => (spinRotation n (Multiplicative.ofAdd t)).val
-  change (speed : ℂ) • ((Complex.I * (ℏ : ℂ)) • deriv (fun t => U t * 1) 0) = _
-  simp only [mul_one]
-  rw [deriv_comp_mul_left speed U, mul_zero, Complex.coe_smul, smul_comm]
+  have hd : HasDerivAt (fun t : ℝ => (spinRotation n (Multiplicative.ofAdd (speed * t))).val)
+      (speed • spinorGenerator n) 0 := by
+    have hs : HasDerivAt (fun t : ℝ => speed * t) speed 0 := by
+      simpa using (hasDerivAt_id' (0 : ℝ)).const_mul speed
+    exact (hasDerivAt_exp_orbit_zero (spinorGenerator n)).scomp_of_eq 0 hs (mul_zero speed).symm
+  rw [hd.deriv, spinMatrix, LinearMap.copy_eq, LinearMap.smul_apply, Complex.coe_smul, smul_comm]
 
 /-- Pauli coordinates of the spin generator for any real component vector. -/
 theorem spinMatrix_eq_pauliForm (ℏ : ℝ) (n : SpinSpace) :

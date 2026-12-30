@@ -731,6 +731,13 @@ private def membership (g : MVarId) : MetaM Unit := do
       catch _ => saved.restore
     failure
 
+-- HasDerivAt is stated for topological modules. Keep those exact instances
+-- when the codomain has several norms (for example, a matrix space).
+private theorem differentiableOfDeriv {K E : Type*} [NontriviallyNormedField K]
+    [AddCommGroup E] [Module K E] [TopologicalSpace E] [ContinuousSMul K E]
+    {f : K → E} {v : E} {x : K} (h : HasDerivAt f v x) : DifferentiableAt K f x :=
+  ⟨_, h⟩
+
 -- Project the regularity claim before applying the witness. The value of
 -- a sum or derivative need not occur in the goal, even for a local family.
 private def fromWitnesses (goal : MVarId) (proofs : Array Expr) (unfold : Bool := false) : MetaM Unit := do
@@ -738,7 +745,7 @@ private def fromWitnesses (goal : MVarId) (proofs : Array Expr) (unfold : Bool :
   let rules := if target.isAppOf `Summable then #[`HasSum.summable]
     else if target.isAppOf `Multipliable then #[`HasProd.multipliable]
     else if target.isAppOf `DifferentiableAt then
-      #[`HasDerivAt.differentiableAt, `HasFDerivAt.differentiableAt]
+      #[`HasFDerivAt.differentiableAt]
     else if target.isAppOf `IntervalIntegrable then
       #[`Continuous.intervalIntegrable, `ContinuousOn.intervalIntegrable]
     else if target.isAppOf `MeasureTheory.Integrable then
@@ -759,7 +766,9 @@ private def fromWitnesses (goal : MVarId) (proofs : Array Expr) (unfold : Bool :
       let mut pending := []
       let mut proof := pf
       if head != target.getAppFn.constName? then
-        let some r := rules.find? (fun n => some n.getPrefix == head) | failure
+        let some r := if target.isAppOf `DifferentiableAt && head == some `HasDerivAt then
+            some ``differentiableOfDeriv
+          else rules.find? (fun n => some n.getPrefix == head) | failure
         if target.isAppOf `IntervalIntegrable then
           let h :: rest ← g.applyConst r | failure
           g := h
@@ -829,7 +838,7 @@ private def regularityRule? (t : Expr) : Option Name :=
   | some `MeasureTheory.IntegrableOn => some `MeasureTheory.IntegrableOn.integrable
   | some `HasSum => some `HasSum.summable
   | some `HasProd => some `HasProd.multipliable
-  | some `HasDerivAt => some `HasDerivAt.differentiableAt
+  | some `HasDerivAt => some ``differentiableOfDeriv
   | some `HasFDerivAt => some `HasFDerivAt.differentiableAt
   | _ => none
 
@@ -867,9 +876,7 @@ private def analyticFacts (env : Environment) (modules : Array Bool) : MetaM (Di
       let some i := env.const2ModIdx.get? op | continue
       unless modules[i.toNat]?.getD false do continue
     facts ← withoutModifyingState do
-      -- HasDerivAt can use a topological module with no compatible norm.
-      -- Only add a derived search hint if the projection typechecks. The audit
-      -- still visits the declaration and checks every use of deriv separately.
+      -- Index the projected regularity only if its type can be reconstructed.
       let mut ty := th.type
       if (regularityRule? r).isSome || r.isAppOf `And then
         let some pf ← observing? (regularityLemma n) | return facts
@@ -980,7 +987,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         `MeasureTheory.Integrable.smul, `MeasureTheory.Integrable.neg, `MeasureTheory.Integrable.ofReal,
         `Continuous.integrable_of_hasCompactSupport]
     else if target.isAppOf `DifferentiableAt then
-      #[`HasDerivAt.differentiableAt, `HasFDerivAt.differentiableAt, `Differentiable.differentiableAt]
+      #[``differentiableOfDeriv, `HasFDerivAt.differentiableAt, `Differentiable.differentiableAt]
     else if target.isAppOfArity `Ne 3 && ty.isConstOf `Complex then
       let x := target.appFn!.appArg!
       if x.isAppOf `HSub.hSub then #[``subPoleNe]
@@ -1407,7 +1414,10 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
       let h := (mkApp t.appFn!.appArg! (.bvar 0)).headBeta
       body := .lam `hUpper h (body.liftLooseBVars 0 1) .default
   -- Pull back nonvanishing along a width tending to zero from above on the same filter.
-  for decl in ← getLCtx do
+  -- Prepending binders in reverse preserves the order of the premises.
+  -- A later integrability witness can depend on an earlier bound.
+  for id in (← getLCtx).getFVarIds.reverse do
+    let decl ← id.getDecl
     let hyp := decl.toExpr
     let t := decl.type.consumeMData
     -- An eventual premise only certifies values on its own filter.
@@ -1415,7 +1425,7 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
       unless ← withReducibleAndInstances <| isDefEq src t.appArg! do continue
       unless ← withReducibleAndInstances <| isDefEq ty t.getAppArgs[0]! do continue
       let h := (mkApp t.appFn!.appArg! (.bvar 0)).headBeta
-      for fact in eventualFacts h do
+      for fact in (eventualFacts h).reverse do
         body := .lam `hEventually fact (body.liftLooseBVars 0 1) .default
       continue
     unless t.isAppOfArity `Filter.Tendsto 5 do continue
@@ -1517,6 +1527,10 @@ private def onSet (fn domain : Expr) : MetaM Expr := do
 
 private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   let some op := e.getAppFn.constName? | return none
+  if op == `AbsolutelyContinuousOnInterval && e.getAppNumArgs ≥ 3 && (← isProp e) then
+    let a := e.getAppArgs
+    let i := a.size - 3
+    return some (a.set! i (← onInterval a[i]! a[i+1]! a[i+2]!))
   -- Restrict the two functions in an equality on a set to that set.
   -- ContinuousOn and DifferentiableOn use their explicit set in the same way.
   if #[`Set.EqOn, `ContinuousOn, `DifferentiableOn].contains op && (← isProp e) then
@@ -1805,11 +1819,31 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
   if op == `Filter.map && e.getAppNumArgs == 4 then
     let a := e.getAppArgs
     return some (a.set! 2 (← underFilter a[2]! a[3]!))
-  -- Only the approximating family has the limit index. Its limit function
-  -- must be defined independently of any eventual assumptions on that index.
-  if e.isAppOfArity `TendstoUniformly 7 || e.isAppOfArity `TendstoUniformlyOn 8 then
-    let a := e.getAppArgs
-    return some (a.set! 4 (← underFilter a[4]! a[6]!))
+  -- Recover each family and its own source filter from its uniform limit.
+  -- In a congruence or composition, inspect both the premise and conclusion.
+  let uniformRule := #[`TendstoUniformlyOn.congr, `UniformContinuous.comp_tendstoUniformlyOn].contains op
+  if uniformRule || #[`TendstoUniformly, `TendstoUniformlyOn, `Metric.tendstoUniformly_iff,
+      `Metric.tendstoUniformlyOn_iff].contains op then
+    let ts ← if op == `TendstoUniformly || op == `TendstoUniformlyOn then pure #[e]
+      else if uniformRule then (e.getAppArgs.push e).mapM inferType
+      else pure #[← inferType e]
+    let mut args := e.getAppArgs
+    for t in ts do
+      let t := if t.isAppOfArity `Iff 2 then t.appFn!.appArg! else t
+      unless t.isAppOfArity `TendstoUniformly 7 || t.isAppOfArity `TendstoUniformlyOn 8 do continue
+      let a := t.getAppArgs
+      for i in [:args.size] do
+        if args[i]! == a[4]! then
+          let f := a[4]!.consumeMData.headBeta
+          let family ← if a.size == 8 && f.isLambda then
+              withLocalDeclD f.bindingName! f.bindingDomain! fun q => do
+                mkLambdaFVars #[q] (← onSet (f.bindingBody!.instantiate1 q) a[7]!)
+            else pure f
+          args := args.set! i (← underFilter family a[6]!)
+        -- Only the approximating family can use eventual facts about its index.
+        else if a.size == 8 && args[i]! == a[5]! then
+          args := args.set! i (← onSet a[5]! a[7]!)
+    return some args
   if op == `Filter.Tendsto && (e.getAppNumArgs == 5 || e.getAppNumArgs == 4) then
     let a := e.getAppArgs
     return some (a.set! 2 (← underFilter a[2]! a[3]!))
@@ -1927,7 +1961,7 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
 -- Open binders one at a time. A later hypothesis, a sibling branch or a
 -- bound on different operands cannot certify an earlier occurrence.
 private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
-    (nonzero : Thunk (Array Expr)) (seen : IO.Ref (Std.HashSet (Option FVarId × Bool × Expr)))
+    (certificates : Name → Array Expr) (seen : IO.Ref (Std.HashSet (Option FVarId × Bool × Expr)))
     (lemmas : Array Name) (e : Expr) : MetaM (Option String) := do
   if (e.find? needsBound).isNone then return none
   let ctx ← getLCtx
@@ -1938,22 +1972,22 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
   if (← seen.get).size % 1024 == 0 then Core.checkSystem "domain traversal"
   match e with
   | .forallE n ty body bi | .lam n ty body bi =>
-    if let some msg ← visit facts proofs nonzero seen lemmas ty then return some msg
+    if let some msg ← visit facts proofs certificates seen lemmas ty then return some msg
     withLocalDecl n bi ty fun x => do
       let body := body.instantiate1 x
       if ty.isAppOfArity `ite 5 then
         let pf? ← try pure (some (← mkAppM ``halfPlaneNe #[x])) catch _ => pure none
         if let some pf := pf? then
-          return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit facts proofs nonzero seen lemmas body
+          return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit facts proofs certificates seen lemmas body
       if ty.isAppOfArity `Subtype 2 then
         let pf ← mkAppM ``Subtype.property #[x]
         let prop := (← inferType pf).headBeta
         if boundResult prop then
-          return ← withLetDecl `hSubtype prop pf fun _ => visit facts proofs nonzero seen lemmas body
+          return ← withLetDecl `hSubtype prop pf fun _ => visit facts proofs certificates seen lemmas body
       if ty.isAppOfArity `LT.lt 4 && ty.getAppArgs[0]!.isConstOf `Real &&
           ty.appFn!.appArg!.isAppOf `abs then
         let pf ← mkAppM ``absLtNe #[x]
-        return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit facts proofs nonzero seen lemmas body
+        return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit facts proofs certificates seen lemmas body
       -- In the other branch of x ≤ y, a nonnegative threshold gives x > 0.
       if ty.isAppOfArity `Not 1 && ty.appArg!.isAppOfArity `LE.le 4 &&
           ty.appArg!.getAppArgs[0]!.isConstOf `Real then
@@ -1962,20 +1996,20 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
         let goal ← mkAppM ``LE.le #[zero, y]
         if let some hy ← evidence goal lemmas 8 then
           let pf ← mkAppM ``exceedsNonneg #[x, hy]
-          return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit facts proofs nonzero seen lemmas body
+          return ← withLetDecl `hNonzero (← inferType pf) pf fun _ => visit facts proofs certificates seen lemmas body
       if ty.isAppOfArity `Membership.mem 5 && ty.getAppArgs[0]!.isConstOf `Real then
         let s := ty.appFn!.appArg!
         if s.isAppOf `Set.uIoc || s.isAppOf `Set.Icc then
           let pf ← mkAppM (if s.isAppOf `Set.uIoc then ``ofUIoc else ``ofIcc) #[x]
           return ← withLetDecl `hWindow (← inferType pf) pf fun _ =>
-            visit facts proofs nonzero seen lemmas body
+            visit facts proofs certificates seen lemmas body
         if s.isAppOf `Set.Ioc || s.isAppOf `Set.Ico then
           let pf ← mkAppM (if s.isAppOf `Set.Ioc then ``ofIoc else ``ofIco) #[x]
           return ← withLetDecl `hClosed (← inferType pf) pf fun _ =>
-            visit facts proofs nonzero seen lemmas body
+            visit facts proofs certificates seen lemmas body
       if ty.isAppOf `Membership.mem && ty.getAppArgs.any (·.isAppOf `Finpartition.parts) then
         let pf ← mkAppM ``memberCardBound #[x]
-        return ← withLetDecl `hCard (← inferType pf) pf fun _ => visit facts proofs nonzero seen lemmas body
+        return ← withLetDecl `hCard (← inferType pf) pf fun _ => visit facts proofs certificates seen lemmas body
       -- A pointwise congruence proof receives membership in its actual range.
       if ty.isAppOf `Membership.mem && ty.getAppArgs.any (·.isAppOfArity `Finset.range 1) then
         let pf? : Option Expr ← try
@@ -1983,20 +2017,20 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
           pure (some pf)
         catch _ => pure none
         if let some pf := pf? then
-          return ← withLetDecl `hRange (← inferType pf) pf fun _ => visit facts proofs nonzero seen lemmas body
-      visit facts proofs nonzero seen lemmas body
+          return ← withLetDecl `hRange (← inferType pf) pf fun _ => visit facts proofs certificates seen lemmas body
+      visit facts proofs certificates seen lemmas body
   | .letE n ty val body _ =>
-    if let some msg ← visit facts proofs nonzero seen lemmas ty then return some msg
-    if let some msg ← visit facts proofs nonzero seen lemmas val then return some msg
-    withLetDecl n ty val fun x => visit facts proofs nonzero seen lemmas (body.instantiate1 x)
-  | .mdata _ body | .proj _ _ body => visit facts proofs nonzero seen lemmas body
+    if let some msg ← visit facts proofs certificates seen lemmas ty then return some msg
+    if let some msg ← visit facts proofs certificates seen lemmas val then return some msg
+    withLetDecl n ty val fun x => visit facts proofs certificates seen lemmas (body.instantiate1 x)
+  | .mdata _ body | .proj _ _ body => visit facts proofs certificates seen lemmas body
   | .app f x =>
     -- A redex checks the argument and the body with that actual argument,
     -- so an applied function is not mistaken for a universally quantified one.
     if e.getAppFn.consumeMData.isLambda then
       for arg in e.getAppArgs do
-        if let some msg ← visit facts proofs nonzero seen lemmas arg then return some msg
-      return ← visit facts proofs nonzero seen lemmas (mkAppN e.getAppFn.consumeMData e.getAppArgs).headBeta
+        if let some msg ← visit facts proofs certificates seen lemmas arg then return some msg
+      return ← visit facts proofs certificates seen lemmas (mkAppN e.getAppFn.consumeMData e.getAppArgs).headBeta
     -- In a pointwise scalar multiple the operand is used at the
     -- supplied argument. Verify the pointwise action before specializing.
     if e.isAppOfArity `HSMul.hSMul 7 then
@@ -2007,11 +2041,11 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
         if let some value := value? then
           if ← withReducibleAndInstances <| isDefEq e value then
             for arg in e.getAppArgs.set! 5 applied do
-              if let some msg ← visit facts proofs nonzero seen lemmas arg then return some msg
+              if let some msg ← visit facts proofs certificates seen lemmas arg then return some msg
             return none
     if let some args ← scopedArgs? e then
       for i in [:args.size] do
-        if let some msg ← visit facts proofs nonzero seen lemmas args[i]! then
+        if let some msg ← visit facts proofs certificates seen lemmas args[i]! then
           return some s!"{msg} in {e.getAppFn.constName?.getD .anonymous} argument {i}"
       return none
     if needsBound e then
@@ -2046,16 +2080,16 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
             (fun ctx => { ctx with maxHeartbeats := 3500000 }) do
               return some (← evidence goal lemmas 8 proofs facts))
           (fun _ => pure none)
-        -- A normalization proof may already contain a nonvanishing
-        -- certificate for the exact polynomial in its denominator. Extract
-        -- these only on demand, retaining local hypotheses and branch guards.
+        -- Local proofs can also certify a denominator, radicand or logarithm
+        -- argument in the statement. Retain their branch guards and check
+        -- the certificate against the actual operand.
         if result.join.isNone then
-          let recovered ← if goal.isAppOf `Ne then
+          let recovered ← if goal.isAppOf `Ne || goal.isAppOf `LE.le || goal.isAppOf `LT.lt then
             tryCatchRuntimeEx
               (withCurrHeartbeats <| withTheReader Core.Context
                 (fun ctx => { ctx with maxHeartbeats := 3500000 }) do
                   let g ← mkFreshExprSyntheticOpaqueMVar goal
-                  fromWitnesses g.mvarId! nonzero.get
+                  fromWitnesses g.mvarId! (certificates goal.getAppFn.constName!)
                   let proof ← instantiateMVars g
                   if proof.hasMVar || proof.hasSorry then return false
                   checkWithKernel (mkExpectedPropHint proof goal)
@@ -2075,7 +2109,7 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
         else (5, x.appArg!)
       let fn ← onSet args[i]! domain
       for arg in args.set! i fn do
-        if let some msg ← visit facts proofs nonzero seen lemmas arg then return some msg
+        if let some msg ← visit facts proofs certificates seen lemmas arg then return some msg
       return none
     -- Check the integral itself above before adding a bound for its integrand.
     if e.isAppOfArity `intervalIntegral 7 ||
@@ -2085,10 +2119,10 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
       let j := if e.isAppOf `intervalIntegral then k + 1 else k + 2
       let fn ← onInterval args[k]! args[j]! args[j+1]!
       for arg in args.set! k fn do
-        if let some msg ← visit facts proofs nonzero seen lemmas arg then return some msg
+        if let some msg ← visit facts proofs certificates seen lemmas arg then return some msg
       return none
-    if let some msg ← visit facts proofs nonzero seen lemmas f then return some msg
-    if let some msg ← visit facts proofs nonzero seen lemmas x then
+    if let some msg ← visit facts proofs certificates seen lemmas f then return some msg
+    if let some msg ← visit facts proofs certificates seen lemmas x then
       if let some op := f.getAppFn.constName? then
         if msg.length < 450 then return some s!"{msg} via {op}"
       return some msg
@@ -2096,8 +2130,8 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
   | _ => return none
 
 private def missingBound (lemmas : Array Name) (e : Expr) (proofs : Array Expr := #[])
-    (facts : DiscrTree Name := {}) (nonzero : Thunk (Array Expr) := Thunk.mk fun _ => #[]) : MetaM (Option String) := do
-  visit facts proofs nonzero (← IO.mkRef ∅) lemmas e
+    (facts : DiscrTree Name := {}) (certificates : Name → Array Expr := fun _ => #[]) : MetaM (Option String) := do
+  visit facts proofs certificates (← IO.mkRef ∅) lemmas e
 
 section Tests
 
@@ -2208,6 +2242,26 @@ private def wrongWidth (w : ℕ → ℝ)
 private def uniformWidths : Prop :=
   TendstoUniformly (fun q : ℝ × ℝ => fun x : ℝ => Real.sqrt q.1 * x) (fun _ => 0)
     ((nhdsWithin (0 : ℝ) (Set.Ioi 0)).curry (nhdsWithin 0 (Set.Ioi 0)))
+private def acOnWindow (a b : ℝ) (f : ℝ → ℝ) (_hn : ∀ x ∈ Set.uIcc a b, f x ≠ 0) : Prop :=
+  AbsolutelyContinuousOnInterval (fun x => (f x)⁻¹) a b
+private def wrongAcWindow (a b c : ℝ) (f : ℝ → ℝ) (_hn : ∀ x ∈ Set.uIcc a c, f x ≠ 0) : Prop :=
+  AbsolutelyContinuousOnInterval (fun x => (f x)⁻¹) a b
+private def uniformOnPositive : Prop :=
+  TendstoUniformlyOn (fun q : ℝ => fun x : ℝ => 1 / (q * x)) (fun x => 1 / x)
+    (nhdsWithin 0 (Set.Ioi 0)) (Set.Ioi 0)
+private def wrongUniformSet : Prop :=
+  TendstoUniformlyOn (fun _ : ℝ => fun x : ℝ => 1 / x) (fun _ => 0)
+    Filter.atTop (Set.Ici 0)
+open Filter MeasureTheory in
+private def orderedBounds (l : Filter ℝ) (D : ℝ → ℝ → ℝ)
+    (_hn : ∀ᶠ q in l, ∀ p, D q p ≠ 0)
+    (_hi : ∀ᶠ q in l, IntervalIntegrable (fun p => 1 / D q p) volume 0 1) : Prop :=
+  ∀ᶠ q in l, (∫ p in (0 : ℝ)..1, 1 / D q p) = 0
+open Filter MeasureTheory in
+private def wrongBoundFilter (l k : Filter ℝ) (D : ℝ → ℝ → ℝ)
+    (_hn : ∀ᶠ q in k, ∀ p, D q p ≠ 0)
+    (_hi : ∀ᶠ q in l, IntervalIntegrable (fun p => 1 / D q p) volume 0 1) : Prop :=
+  ∀ᶠ q in l, (∫ p in (0 : ℝ)..1, 1 / D q p) = 0
 private def badUniformLimit : Prop :=
   TendstoUniformly (fun w : ℝ => fun x : ℝ => w * x) (fun x => Real.sqrt x)
     (nhdsWithin 0 (Set.Ioi 0))
@@ -2511,6 +2565,12 @@ private theorem unrelatedNonzero (x y : ℝ) (h : x ≠ y) (hy : y ≠ 0) : x⁻
   have _hn : y ≠ 0 := hy
   have _hne := h.symm
   rfl
+private theorem usedRadicand (x y : ℝ) (h : x = y) (hy : 0 ≤ y) : Real.sqrt x = Real.sqrt x := by
+  have _hx : 0 ≤ x := h.symm ▸ hy
+  rfl
+private theorem wrongRadicand (x y : ℝ) (hy : 0 ≤ y) : Real.sqrt x = Real.sqrt x := by
+  have _hy := hy
+  rfl
 private theorem proofZeroDiv (n : Nat) : ∃ _ : Nat, True := ⟨n / 0, True.intro⟩
 private theorem proofUnderflow : ∃ _ : Nat, True := ⟨(0 : Nat) - 1, True.intro⟩
 private theorem proofSigned : ∃ _ : Int, True := ⟨(0 : Int) - 1, True.intro⟩
@@ -2579,6 +2639,9 @@ run_cmd do
       (``instRatio, true), (``gapComplex, true), (``gapComplexBad, false),
       (``filtered, true), (``filteredBad, false), (``atWidth, true), (``wrongWidth, false),
       (``uniformWidths, true), (``badUniformLimit, false),
+      (``orderedBounds, true), (``wrongBoundFilter, false),
+      (``acOnWindow, true), (``wrongAcWindow, false),
+      (``uniformOnPositive, true), (``wrongUniformSet, false),
       (``onProduct, true), (``wrongProduct, false),
       (``guardedInv, true), (``wrongInv, false), (``invBranch, true),
       (``realRoot, true), (``negativeRoot, false), (``positiveLog, true), (``nonzeroLog, false),
@@ -2593,12 +2656,14 @@ run_cmd do
     let missing ← liftTermElabM <| missingBound #[] d.value
     unless missing.isNone == expected do
       throwError "domain proof regression for {name}: {missing}"
-  for (name, expected) in #[(``usedNonzero, true), (``unrelatedNonzero, false)] do
-    let .thmInfo t ← getConstInfo name | throwError "missing denominator fixture {name}"
-    let ws := witnesses (← getEnv) t.value (·.isAppOf `Ne)
-    let missing ← liftTermElabM <| missingBound #[] t.type (nonzero := Thunk.mk fun _ => ws)
+  for (name, expected) in #[(``usedNonzero, true), (``unrelatedNonzero, false),
+      (``usedRadicand, true), (``wrongRadicand, false)] do
+    let .thmInfo t ← getConstInfo name | throwError "missing scalar fixture {name}"
+    let env ← getEnv
+    let missing ← liftTermElabM <| missingBound #[] t.type
+      (certificates := fun kind => witnesses env t.value (·.isAppOf kind))
     unless missing.isNone == expected do
-      throwError "denominator proof regression for {name}: {missing}"
+      throwError "scalar proof regression for {name}: {missing}"
   for (name, expected) in #[(``guardedIdentity, true), (``unguardedIdentity, false),
       (``transportedIdentity, true), (``unrelatedIdentity, false)] do
     let .thmInfo t ← getConstInfo name | throwError "missing identity fixture {name}"
@@ -2729,17 +2794,21 @@ run_cmd do
             else ws
           else #[]
         | _ => #[]
-      let nonzero : Thunk (Array Expr) := Thunk.mk fun _ =>
+      let collect (kind : Name) : Thunk (Array Expr) := Thunk.mk fun _ =>
         match info with
-        | .thmInfo th => (witnesses env th.value (·.isAppOf `Ne)).toList.eraseDups.toArray
+        | .thmInfo th => (witnesses env th.value (·.isAppOf kind)).toList.eraseDups.toArray
         | _ => #[]
+      let ne := collect `Ne
+      let le := collect `LE.le
+      let lt := collect `LT.lt
+      let certificates := fun kind => (if kind == `Ne then ne else if kind == `LE.le then le else lt).get
       for (part, term) in terms do
         -- Bound the whole traversal as well as each goal. A large generated proof
         -- must fail its own check without consuming the time for the entire library.
         let failure ← liftTermElabM <| tryCatchRuntimeEx
           (withCurrHeartbeats <| withTheReader Core.Context
             (fun ctx => { ctx with maxHeartbeats := 1000000000 }) <|
-              missingBound lemmas term proofs facts nonzero)
+              missingBound lemmas term proofs facts certificates)
           (fun ex => do
             if ex.isMaxHeartbeat then return some "audit failed: traversal heartbeat limit exceeded"
             return some s!"audit failed: {← ex.toMessageData.toString}")

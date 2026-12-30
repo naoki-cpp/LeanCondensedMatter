@@ -88,7 +88,7 @@ theorem finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix
     simp [finiteCutoffContinuumBornDysonGreenMatrix,
       finiteCutoffContinuumBornDysonScalarCoefficient,
       finiteCutoffContinuumBornDysonPauliCoefficient, InternalSpace.pauliAxisComponent,
-      smul_add, smul_smul]
+      bornDysonReciprocal_of_ne_zero hden, smul_add, smul_smul]
   have hshift :
       finiteCutoffContinuumBornDysonShiftMatrix
           side v m px py probeEnergy broadening disorderStrength hbar pMax =
@@ -102,7 +102,7 @@ theorem finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix
     module
   have hnormal := ne_of_eq_of_ne hdenEq hden
   rw [hgreen, ← hdenEq, hshift]
-  simpa [smul_add, smul_smul, add_assoc] using
+  simpa only [add_assoc] using
     (InternalSpace.pauliShiftMatrix_mul_closedInverse
       (finiteCutoffContinuumBornEffectiveEnergy
         side v m probeEnergy broadening disorderStrength hbar pMax)
