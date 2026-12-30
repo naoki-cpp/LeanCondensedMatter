@@ -4,6 +4,7 @@ import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasi
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.InnerProductSpace.Spectrum
+import Mathlib.Topology.Algebra.InfiniteSum.Basic
 
 set_option linter.style.header false
 
@@ -35,12 +36,10 @@ structure EnergyEigenbasisLehmannData
   probability_nonneg : ∀ i, 0 ≤ probability i
   probability_hasSum : HasSum probability 1
 
-/-- In finite dimension the spectral theorem supplies an actual normalized
-eigenbasis state with all probability on a selected eigenvector. No
-nondegeneracy or supplied eigenbasis is required. -/
-noncomputable def EnergyEigenbasisLehmannData.ofSingleOccupied
+/-- Equip the spectral theorem's eigenbasis with any normalized nonnegative weights. -/
+noncomputable def EnergyEigenbasisLehmannData.ofFinite
     [FiniteDimensional ℂ H] (system : BoundedFreeSystem H)
-    (occupied : Fin (Module.finrank ℂ H)) :
+    (p : Fin (Module.finrank ℂ H) → ℝ) (hp : ∀ i, 0 ≤ p i) (hsum : HasSum p 1) :
     EnergyEigenbasisLehmannData system (Fin (Module.finrank ℂ H)) where
   basis := (system.hamiltonian.2.isSymmetric.eigenvectorBasis rfl).toHilbertBasis
   energy := system.hamiltonian.2.isSymmetric.eigenvalues rfl
@@ -48,16 +47,25 @@ noncomputable def EnergyEigenbasisLehmannData.ofSingleOccupied
     intro i
     simp only [OrthonormalBasis.coe_toHilbertBasis]
     exact system.hamiltonian.2.isSymmetric.apply_eigenvectorBasis rfl i
-  probability := fun i => if i = occupied then 1 else 0
-  probability_nonneg := by
-    intro i
-    split <;> norm_num
-  probability_hasSum := by
-    have h : HasSum
-        (fun i : Fin (Module.finrank ℂ H) => if i = occupied then (1 : ℝ) else 0)
-        (if occupied = occupied then (1 : ℝ) else 0) :=
-      hasSum_single occupied (fun i hi => ite_eq_right hi)
-    simpa using h
+  probability := p
+  probability_nonneg := hp
+  probability_hasSum := hsum
+
+/-- In finite dimension the spectral theorem supplies an actual normalized
+eigenbasis state with all probability on a selected eigenvector. No
+nondegeneracy or supplied eigenbasis is required. -/
+noncomputable def EnergyEigenbasisLehmannData.ofSingleOccupied
+    [FiniteDimensional ℂ H] (system : BoundedFreeSystem H)
+    (occupied : Fin (Module.finrank ℂ H)) :
+    EnergyEigenbasisLehmannData system (Fin (Module.finrank ℂ H)) :=
+  .ofFinite system (fun i => if i = occupied then 1 else 0)
+    (by intro i; split <;> norm_num) (hasSum_ite_eq occupied 1)
+
+@[simp]
+theorem EnergyEigenbasisLehmannData.ofSingleOccupied_probability
+    [FiniteDimensional ℂ H] (system : BoundedFreeSystem H) (occupied i : Fin (Module.finrank ℂ H)) :
+    (EnergyEigenbasisLehmannData.ofSingleOccupied system occupied).probability i =
+      if i = occupied then 1 else 0 := rfl
 
 variable {ι : Type*} (system : BoundedFreeSystem H)
 

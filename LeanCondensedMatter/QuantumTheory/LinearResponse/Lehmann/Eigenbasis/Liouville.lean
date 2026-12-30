@@ -1,7 +1,8 @@
-import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
+import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation
 import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
 import Mathlib.Analysis.Analytic.Constructions
+import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 
 set_option linter.style.header false
 
@@ -33,6 +34,13 @@ def liouvilleShift (K : Op) (z : ℂ) : Op →L[ℂ] Op :=
     liouvilleShift K z X = z • X - (K * X - X * K) :=
   rfl
 
+/-- A bounded self-adjoint Hamiltonian has an invertible gap shift off the real axis,
+independently of the state and the spectral type of the Hamiltonian. -/
+theorem isUnit_liouvilleShift {K : Op} (hK : IsSelfAdjoint K) {z : ℂ} (hz : z.im ≠ 0) :
+    IsUnit (liouvilleShift K z) := by
+  rw [liouvilleShift, ← Algebra.algebraMap_eq_smul_one, ← spectrum.notMem_iff]
+  exact fun h => hz (hK.im_eq_zero_of_mem_spectrum_commutator h)
+
 private theorem liouvilleShift_matrixEntry (system : BoundedFreeSystem H)
     (data : EnergyEigenbasisLehmannData system ι) (z : ℂ) (X : Op) (n m : ι) :
     inner ℂ (data.basis n) (liouvilleShift system.hamiltonian.1 z X (data.basis m)) =
@@ -48,33 +56,14 @@ private theorem liouvilleDenominator_ne_zero (e : ℝ) {z : ℂ} (hz : z.im ≠ 
   intro h
   exact hz (by simpa using congrArg Complex.im h)
 
-/-- At a nonreal energy, the finite Hamiltonian gap shift is invertible even
-in the presence of coincident energies. -/
-theorem isUnit_liouvilleShift [FiniteDimensional ℂ H] (system : BoundedFreeSystem H)
-    (data : EnergyEigenbasisLehmannData system ι) {z : ℂ} (hz : z.im ≠ 0) :
-    IsUnit (liouvilleShift system.hamiltonian.1 z) := by
-  rw [ContinuousLinearMap.isUnit_iff_bijective]
-  have hinj : Function.Injective (liouvilleShift system.hamiltonian.1 z) :=
-    (injective_iff_map_eq_zero _).mpr fun X hX => by
-      apply data.basis.ext_continuousLinearMap
-      intro m
-      apply data.basis.repr.injective
-      ext n
-      have h := liouvilleShift_matrixEntry system data z X n m
-      rw [hX, zero_apply, inner_zero_right] at h
-      simpa only [HilbertBasis.repr_apply_apply, zero_apply, map_zero, lp.coeFn_zero, Pi.zero_apply]
-        using (mul_eq_zero.mp h.symm).resolve_left (liouvilleDenominator_ne_zero _ hz)
-  exact ⟨hinj, (LinearMap.injective_iff_surjective
-    (f := (liouvilleShift system.hamiltonian.1 z).toLinearMap)).mp hinj⟩
-
-private theorem liouvilleInverse_matrixEntry [FiniteDimensional ℂ H]
+private theorem liouvilleInverse_matrixEntry
     (system : BoundedFreeSystem H) (data : EnergyEigenbasisLehmannData system ι)
     {z : ℂ} (hz : z.im ≠ 0) (B : Op) (n m : ι) :
     inner ℂ (data.basis n)
         (Ring.inverse (liouvilleShift system.hamiltonian.1 z) B (data.basis m)) =
       inner ℂ (data.basis n) (B (data.basis m)) /
         (((data.energy m - data.energy n : ℝ) : ℂ) + z) := by
-  have hu := Ring.mul_inverse_cancel _ (isUnit_liouvilleShift system data hz)
+  have hu := Ring.mul_inverse_cancel _ (isUnit_liouvilleShift system.hamiltonian.2 hz)
   have he : liouvilleShift system.hamiltonian.1 z
       (Ring.inverse (liouvilleShift system.hamiltonian.1 z) B) = B :=
     DFunLike.congr_fun hu B
@@ -93,7 +82,7 @@ def ResponseChannel.liouvilleResponse (channel : ResponseChannel H) (K : Op)
 including the same independent contact. No choice of eigenbasis is needed
 on the resolvent side. Evaluation at spectral poles is excluded. -/
 theorem ResponseChannel.liouvilleResponse_eq_finiteComplexEnergyResponse
-    [FiniteDimensional ℂ H] [Fintype ι] (channel : ResponseChannel H)
+    [Fintype ι] (channel : ResponseChannel H)
     (system : BoundedFreeSystem H) (data : EnergyEigenbasisLehmannData system ι)
     {z : ℂ} (hz : z.im ≠ 0) :
     channel.liouvilleResponse system.hamiltonian.1
@@ -112,7 +101,7 @@ theorem ResponseChannel.liouvilleResponse_eq_finiteComplexEnergyResponse
 /-- The causal channel at strictly positive switching is the same resolvent evaluation.
 This does not include a static Ward subtraction or a zero-rate limit. -/
 theorem ResponseChannel.infiniteTimeAdiabaticResponse_eq_liouvilleResponse
-    [FiniteDimensional ℂ H] [Finite ι] (channel : ResponseChannel H)
+    [Finite ι] (channel : ResponseChannel H)
     (system : BoundedFreeSystem H) (data : EnergyEigenbasisLehmannData system ι)
     (ω η : ℝ) (hη : 0 < η) :
     channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar

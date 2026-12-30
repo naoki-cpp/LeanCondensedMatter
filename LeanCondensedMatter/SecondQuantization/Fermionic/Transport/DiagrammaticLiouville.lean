@@ -1,4 +1,7 @@
+import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Gibbs
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Liouville
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.LiouvilleTaylor
 import Mathlib.Analysis.Analytic.IsolatedZeros
 
@@ -46,54 +49,6 @@ private theorem taylorSeries_eq_of_eventually_eq_real {f g : ℂ → ℂ}
   obtain ⟨p, hp⟩ := hf
   rw [PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hp,
     PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt (hp.congr hevent)]
-
-private def finiteGibbsData {H : Type*}
-    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    [FiniteDimensional ℂ H] [Nontrivial H]
-    (system : BoundedFreeSystem H) (β : ℝ) :
-    EnergyEigenbasisLehmannData system (Fin (Module.finrank ℂ H)) := by
-  letI : Nonempty (Fin (Module.finrank ℂ H)) := ⟨⟨0, Module.finrank_pos⟩⟩
-  let h := system.hamiltonian.2.isSymmetric
-  let E := h.eigenvalues rfl
-  exact {
-    basis := (h.eigenvectorBasis rfl).toHilbertBasis
-    energy := E
-    hamiltonian_apply_basis := by
-      intro i
-      simp only [OrthonormalBasis.coe_toHilbertBasis]
-      change (system.hamiltonian.1 : H →ₗ[ℂ] H) ((h.eigenvectorBasis rfl) i) =
-        (E i : ℂ) • (h.eigenvectorBasis rfl) i
-      exact h.apply_eigenvectorBasis rfl i
-    probability := eigenbasisGibbsProbability E β
-    probability_nonneg := eigenbasisGibbsProbability_nonneg E β
-    probability_hasSum := hasSum_eigenbasisGibbsProbability E β (eigenbasisGibbsSummable_of_finite E β)
-  }
-
-private theorem finiteGibbsData_density_expectation {H : Type*}
-    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    [FiniteDimensional ℂ H] [Nontrivial H]
-    (system : BoundedFreeSystem H) (β : ℝ) :
-    (gibbsState system.hamiltonian β).expectation =
-      (eigenbasisDensityOperator system (finiteGibbsData system β)).expectation := by
-  letI : Nonempty (Fin (Module.finrank ℂ H)) := ⟨⟨0, Module.finrank_pos⟩⟩
-  let d := finiteGibbsData system β
-  change (gibbsState system.hamiltonian β).expectation =
-    (eigenbasisDensityOperator system d).expectation
-  rw [gibbsState_eq_eigenbasisGibbsDensityOperator system.hamiltonian β d.basis d.energy
-    (eigenbasisGibbsSummable_of_finite d.energy β) d.hamiltonian_apply_basis,
-    eigenbasisDensityOperator_eq_eigenbasisGibbsDensityOperator system d β (fun _ => rfl)]
-
-private theorem finiteGibbsData_expectation {H : Type*}
-    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    [FiniteDimensional ℂ H] [Nontrivial H]
-    (system : BoundedFreeSystem H) (β : ℝ) :
-    Common.finiteComplexGibbsFunctional system.hamiltonian.1 β =
-      ((eigenbasisDensityOperator system (finiteGibbsData system β)).expectation) := by
-  ext A
-  change Common.finiteComplexGibbsFunctional system.hamiltonian.1 β A =
-    (eigenbasisDensityOperator system (finiteGibbsData system β)).expectation A
-  rw [← finiteGibbsData_density_expectation]
-  exact Common.finiteComplexGibbsFunctional_eq_gibbs_expectation system.hamiltonian β A
 
 variable {Site Mode E : Type*} [LinearOrder Mode] [Fintype Mode] [AddCommGroup E] [Module ℝ E]
   {r : ℕ}
@@ -149,10 +104,11 @@ theorem peierlsLiouvilleResponse_ofReal_eq_causal
       (Common.finiteComplexGibbsFunctional system.hamiltonian.1 β) _ =
     channel.infiniteTimeAdiabaticResponse (_hbar_ne := ⟨hhbar.ne'⟩) (freePropagatorGroup system) hbar
       (gibbsState system.hamiltonian β).expectation ω η
-  rw [finiteGibbsData_expectation, finiteGibbsData_density_expectation,
+  let data := EnergyEigenbasisLehmannData.ofGibbs system β
+  rw [Common.finiteComplexGibbsFunctional_eq_gibbs_expectation,
+    gibbsState_eq_eigenbasisDensityOperator system data β (fun _ => rfl),
     Complex.ofReal_mul, Complex.ofReal_mul]
-  exact (channel.infiniteTimeAdiabaticResponse_eq_liouvilleResponse system
-    (finiteGibbsData system β) ω η hη).symm
+  exact (channel.infiniteTimeAdiabaticResponse_eq_liouvilleResponse system data ω η hη).symm
 
 private theorem analyticAt_peierlsCouplingHamiltonian
     (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
@@ -186,16 +142,14 @@ self-adjoint center rather than being supplied as independent numerical conditio
 theorem analyticAt_peierlsLiouvilleResponse
     (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)
     (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (β μ q hbar : ℝ) [NeZero hbar] (hhbar : 0 < hbar)
+    (β μ q hbar : ℝ) [NeZero hbar]
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) {z : ℂ} (hz : z.im ≠ 0)
     (h₀ : IsSelfAdjoint (peierlsCouplingHamiltonian b K μ g 0)) :
     AnalyticAt ℂ (peierlsLiouvilleResponse b geometry measured source K β μ q hbar g z) 0 := by
-  let H := peierlsCouplingHamiltonian b K μ g
-  let system : BoundedFreeSystem Fock := ⟨⟨H 0, h₀⟩, hbar, hhbar⟩
   exact (peierlsResponseChannel b geometry measured source K hbar q).analyticAt_liouvilleResponse
     (analyticAt_peierlsCouplingHamiltonian b K μ g)
     (analyticAt_peierlsCouplingGibbsFunctional b K β μ g h₀) z
-    (isUnit_liouvilleShift system (finiteGibbsData system β) hz)
+    (isUnit_liouvilleShift h₀ hz)
 
 /-- At strictly positive Matsubara energy, the Peierls Liouville germ has exactly the
 Taylor series of the thermally normalized grouped Dyson response. Combining this equality
@@ -217,13 +171,13 @@ theorem taylorSeries_peierlsLiouvilleResponse_at_matsubara
   have h₀ : IsSelfAdjoint (peierlsCouplingHamiltonian b K μ g 0) := by
     simpa only [Complex.ofReal_zero] using hreal.self_of_nhds
   apply taylorSeries_eq_of_eventually_eq_real
-    (analyticAt_peierlsLiouvilleResponse b geometry measured source K β μ q hbar hhbar g hz h₀)
+    (analyticAt_peierlsLiouvilleResponse b geometry measured source K β μ q hbar g hz h₀)
     (analyticAt_and_coeff_taylorSeries_peierlsThermalResponse b geometry measured source
       K ε β μ q hbar hβ m g 0).1
   filter_upwards [hreal] with t ht
   let system := realPeierlsSystem b K μ hbar hhbar g t ht
   let channel := peierlsResponseChannel b geometry measured source K hbar q
-  let data := finiteGibbsData system β
+  let data := EnergyEigenbasisLehmannData.ofGibbs system β
   letI : Nonempty (Fin (Module.finrank ℂ Fock)) := ⟨⟨0, Module.finrank_pos⟩⟩
   have hthermal := peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode b geometry measured
     source K ε β μ q hβ.ne' m g (t : ℂ) system hK rfl data (fun _ => rfl)
@@ -231,7 +185,9 @@ theorem taylorSeries_peierlsLiouvilleResponse_at_matsubara
   rw [ite_eq_right hm.ne', zero_mul, add_zero] at hthermal
   change channel.liouvilleResponse system.hamiltonian.1
       (Common.finiteComplexGibbsFunctional system.hamiltonian.1 β) (Complex.I * (ν : ℂ)) = _
-  rw [finiteGibbsData_expectation, channel.liouvilleResponse_eq_finiteComplexEnergyResponse system data hz]
+  rw [Common.finiteComplexGibbsFunctional_eq_gibbs_expectation,
+    gibbsState_eq_eigenbasisDensityOperator system data β (fun _ => rfl),
+    channel.liouvilleResponse_eq_finiteComplexEnergyResponse system data hz]
   exact hthermal.symm
 
 /-- At arbitrary real frequency and positive switching rate, the finite sample
@@ -269,7 +225,7 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse
     {Ω : Type*} [Fintype Ω] (weight : Ω → ℂ)
     (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)
     (measured source : E →ₗ[ℝ] ℝ) (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (β μ q hbar : ℝ) [NeZero hbar] (hhbar : 0 < hbar)
+    (β μ q hbar : ℝ) [NeZero hbar]
     (g : Ω → Common.NumberConservingVertexLabel Mode r → ℂ) {z : ℂ} (hz : z.im ≠ 0)
     (h₀ : ∀ s, IsSelfAdjoint (peierlsCouplingHamiltonian (b s) (K s) μ (g s) 0)) :
     let H := fun s => peierlsCouplingHamiltonian (b s) (K s) μ (g s)
@@ -298,11 +254,10 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse
       (fun t => LinearMap.finiteWeightedSum weight (fun s => F s t))) = _
   rw [PowerSeries.taylorSeries_finiteWeightedSum weight F (fun s =>
     analyticAt_peierlsLiouvilleResponse (b s) geometry measured source (K s)
-      β μ q hbar hhbar (g s) hz (h₀ s)), LinearMap.map_finiteWeightedSum]
+      β μ q hbar (g s) hz (h₀ s)), LinearMap.map_finiteWeightedSum]
   apply congrArg (LinearMap.finiteWeightedSum weight (E := ℂ))
   funext s
-  let system : BoundedFreeSystem Fock := ⟨⟨H s 0, h₀ s⟩, hbar, hhbar⟩
-  have hs := isUnit_liouvilleShift system (finiteGibbsData system β) hz
+  have hs := isUnit_liouvilleShift (h₀ s) hz
   have ha (t : ℂ) : H s t = H s 0 + t • V s := by
     simp only [H, V, peierlsCouplingHamiltonian, map_add, map_smul, zero_smul, add_zero]
   have hF :
@@ -342,7 +297,7 @@ theorem taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara
   have hν : 0 < ν := by unfold ν; positivity
   have hz : (Complex.I * (ν : ℂ)).im ≠ 0 := by simpa [Complex.mul_im] using hν.ne'
   have hf (s : Ω) : AnalyticAt ℂ (F s) 0 :=
-    analyticAt_peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q hbar hhbar (g s) hz
+    analyticAt_peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q hbar (g s) hz
       (by simpa only [Complex.ofReal_zero] using (hreal s).self_of_nhds)
   have hg (s : Ω) : AnalyticAt ℂ (G s) 0 :=
     (analyticAt_and_coeff_taylorSeries_peierlsThermalResponse (b s) geometry measured source

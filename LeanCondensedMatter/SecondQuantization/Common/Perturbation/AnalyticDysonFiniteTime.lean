@@ -195,8 +195,8 @@ theorem finiteComplexGibbsAdiabaticResponse_eq_finiteTimeAdiabaticResponse
   let U := freePropagatorGroup system
   let ρ := (gibbsState system.hamiltonian β).expectation
   have hC : finiteComplexGibbsFunctional system.hamiltonian.1 β channel.observableVariation =
-      ρ channel.observableVariation :=
-    finiteComplexGibbsFunctional_eq_gibbs_expectation system.hamiltonian β channel.observableVariation
+      ρ channel.observableVariation := by
+    rw [finiteComplexGibbsFunctional_eq_gibbs_expectation]
   have hLag : finiteTimeAdiabaticTransform
       (finiteComplexGibbsLagKernel system.hamiltonian.1 β system.hbar system.hbar_pos.ne' channel) ω η T =
       finiteTimeAdiabaticTransform

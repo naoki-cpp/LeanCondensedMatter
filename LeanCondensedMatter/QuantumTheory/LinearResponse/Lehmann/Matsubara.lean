@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Gibbs
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
@@ -190,19 +190,6 @@ theorem connectedCorrelation_imaginaryTime_eq_finiteLehmannTable
   rw [inner_imaginaryTimeEvolution_of_eigenvectors _ _ _ _ _
     (data.hamiltonian_apply_basis mn.2) (data.hamiltonian_apply_basis mn.1)]
   ring
-
-omit [Fintype ι] in
-/-- Gibbs probabilities identify the two normalized diagonal density operators. -/
-theorem eigenbasisDensityOperator_eq_eigenbasisGibbsDensityOperator
-    [Finite ι] [Nonempty ι] (system : BoundedFreeSystem H)
-    (data : EnergyEigenbasisLehmannData system ι) (β : ℝ)
-    (hp : ∀ i, data.probability i = eigenbasisGibbsProbability data.energy β i) :
-    eigenbasisDensityOperator system data =
-      eigenbasisGibbsDensityOperator data.basis data.energy β
-        (eigenbasisGibbsSummable_of_finite data.energy β) := by
-  apply DensityOperator.ext
-  refine data.basis.ext_continuousLinearMap fun i => ?_
-  rw [eigenbasisDensityOperator_apply_basis, eigenbasisGibbsDensityOperator_apply_basis, hp]
 
 /-- In the Gibbs state the connected operator correlation splits into the regular
 Lehmann response and a static covariance on the full integer grid. At zero index
