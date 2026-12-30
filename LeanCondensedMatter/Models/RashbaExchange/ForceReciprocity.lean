@@ -190,7 +190,9 @@ def reciprocityData [Nonempty Site] (β : ℝ) :
   density_stationary M := commute_gibbsState_op _ β (Commute.refl _)
   timeReversal := spinTimeReversal
   hamiltonian_reverse := hamiltonian_reverse geometry bond onsite
-  density_reverse M := conjugateOperator_gibbsState_op spinTimeReversal _ _ β
+  density_reverse M := conjugateOperator_gibbsState_op (spinTimeReversal (Site := Site))
+    (realSpaceSystem geometry bond onsite M).hamiltonian
+    (realSpaceSystem geometry bond onsite (-M)).hamiltonian β
     (hamiltonian_reverse geometry bond onsite M)
   observable _ := displacement geometry
   parity := parity
