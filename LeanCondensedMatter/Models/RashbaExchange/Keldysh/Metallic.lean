@@ -13,6 +13,7 @@ import LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion
 import LeanCondensedMatter.Models.RashbaExchange.Model.Spectral
 import LeanCondensedMatter.Models.RashbaExchange.TMatrix
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import LeanCondensedMatter.Transport.Disorder.TMatrix
 import LeanCondensedMatter.Transport.Keldysh
 import LeanCondensedMatter.Transport.Keldysh.Disk
 import Mathlib.Analysis.Complex.Basic
@@ -431,25 +432,12 @@ theorem single_circle_transport {a b L B : ℝ} {t u : ℂ}
     rw [dressed_mul _ hk', ← hs, mul_comm (star z), ← star_mul, hz]
     simp [w, mul_comm]
 
-private theorem amplitude_im {u : ℝ} {g : ℂ} (hu : u ≠ 0)
-    (hd : 1 - (u : ℂ) * g ≠ 0) :
-    let t := (u : ℂ) / (1 - u * g)
-    t.im = g.im * Complex.normSq t := by
-  intro t
-  have he : t * (1 - u * g) = u := div_mul_cancel₀ _ hd
-  have hre := congrArg Complex.re he
-  have him := congrArg Complex.im he
-  simp only [Complex.mul_re, Complex.mul_im, Complex.sub_re, Complex.sub_im,
-    Complex.ofReal_re, Complex.ofReal_im, Complex.one_re, Complex.one_im] at hre him
-  rw [Complex.normSq_apply]
-  apply mul_left_cancel₀ hu
-  linear_combination t.re * him - t.im * hre
-
+open QuantumTheory.Transport in
 /-- For the single Fermi circle the two local spectral densities are the
 projector weights times the same density of states N. The half-width
 per impurity is the imaginary part of the projected retarded T matrix
 with reversed sign. These two inputs imply the optical identity. -/
-theorem optical_identity {ν N p q u : ℝ} {g₀ g₁ : ℂ} (hu : u ≠ 0) (hN : 0 < N)
+theorem optical_identity {ν N p q u : ℝ} {g₀ g₁ : ℂ} (hN : 0 < N)
     (d₀ : 1 - (u : ℂ) * g₀ ≠ 0) (d₁ : 1 - (u : ℂ) * g₁ ≠ 0)
     (hi₀ : g₀.im = -Real.pi * N * p) (hi₁ : g₁.im = -Real.pi * N * q)
     (hwidth : ν * -(p * ((u : ℂ) / (1 - u * g₀)).im +
@@ -457,7 +445,21 @@ theorem optical_identity {ν N p q u : ℝ} {g₀ g₁ : ℂ} (hu : u ≠ 0) (hN
     let t := (u : ℂ) / (1 - u * g₀)
     let v := (u : ℂ) / (1 - u * g₁)
     Real.pi * ν * (p ^ 2 * Complex.normSq t + q ^ 2 * Complex.normSq v) = 1 := by
-  rw [amplitude_im hu d₀, amplitude_im hu d₁, hi₀, hi₁] at hwidth
+  have him (g : ℂ) (hd : 1 - (u : ℂ) * g ≠ 0) :
+      let t := (u : ℂ) / (1 - u * g)
+      t.im = g.im * Complex.normSq t := by
+    intro t
+    have h : IsUnit (1 - (u : ℂ) • g) := isUnit_iff_ne_zero.mpr hd
+    have ht : scalarImpurityTMatrix u g h = t := by
+      rw [scalarImpurityTMatrix, ← Ring.inverse_of_isUnit h, Ring.inverse_eq_inv']
+      exact (div_eq_mul_inv _ _).symm
+    have e := scalarImpurityTMatrix_sub_star u g h
+    simp only [ht] at e
+    rw [mul_right_comm, Complex.star_def t, Complex.mul_conj] at e
+    have hi := congrArg Complex.im e
+    simp only [Complex.sub_im, Complex.star_def, Complex.conj_im, Complex.im_ofReal_mul] at hi
+    linarith only [hi]
+  rw [him g₀ d₀, him g₁ d₁, hi₀, hi₁] at hwidth
   dsimp only
   apply mul_left_cancel₀ hN.ne'
   linear_combination hwidth
@@ -498,7 +500,7 @@ theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N :
     {ρ : ℝ → ℝ → ℝ} {G₀ G₁ : ℝ}
     {params : HamiltonianParameters} {e hbar P : ℝ}
     (hm : 0 < params.effectiveMass) (hμ : |μ| < |params.exchangeSplitting|)
-    (he : e ≠ 0) (hh : 0 < hbar) (hν : 0 < ν) (hu : u ≠ 0)
+    (he : e ≠ 0) (hh : 0 < hbar) (hν : 0 < ν)
     (hparams : ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ η ≥ 0,
       let X := D n η
       X.params = params ∧ X.density = n ∧ X.strength = u ∧ X.charge = e ∧
@@ -568,7 +570,7 @@ theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N :
     unfold B
     rw [mul_assoc _ i j, hij]
     positivity
-  have hopt := optical_identity hu hN d₀ d₁ hi₀ hi₁ hwidth
+  have hopt := optical_identity hN d₀ d₁ hi₀ hi₁ hwidth
   obtain ⟨hgap, hk, hk', hpos, hratio, hstar⟩ := single_circle_transport hL hB hopt
   have hw := tendsto_weight hsol h₀ h₁ d₀ d₁
   have hp := hr.limits hcoh hw

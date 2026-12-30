@@ -60,15 +60,10 @@ theorem weight_eq (D : FieldResponse) {E : ℝ} (sol : D.SolvesAt E) (hn : 0 < D
   intro G u
   obtain ⟨h, hs⟩ := (D.equilibrium sol .retarded).2
   let S := D.selfEnergy .retarded E
-  let T := scalarImpurityTMatrix u G h
-  have he : S = (D.density : ℂ) • T := hs
-  have hf : S = (D.density : ℂ) • (u • (1 : PauliMatrix)) + u • (G * S) := by
-    calc
-      S = (D.density : ℂ) • (u • (1 : PauliMatrix) + u • (G * T)) :=
-        he.trans (congrArg (fun M : PauliMatrix => (D.density : ℂ) • M)
-          (scalarImpurityTMatrix_fixedPoint u G h))
-      _ = _ := by
-        rw [he, smul_add, mul_smul_comm, smul_comm (D.density : ℂ) u (G * T)]
+  have he : S = (D.density : ℂ) • scalarImpurityTMatrix u G h := hs
+  have hf := congrArg (fun M : PauliMatrix => (D.density : ℂ) • M)
+    (scalarImpurityTMatrix_fixedPoint u G h)
+  rw [smul_add, smul_comm (D.density : ℂ) u (G * _), ← mul_smul_comm, ← he] at hf
   have hs' : S = D.scalar E • (1 : PauliMatrix) + D.axial E • pauliZ := rfl
   have h0 : D.scalar E + D.axial E = D.density * u +
       u * (G 0 0 * (D.scalar E + D.axial E)) := by
@@ -169,7 +164,7 @@ private theorem upper_contraction {q : ℝ} (hq : q ≠ 0) (a μ : ℝ)
 /-- At finite width the upper Hall contraction is −i times its longitudinal
 counterpart. The lower contraction is its complex conjugate in each coordinate.
 Both signs use the antisymmetric projection, including its factor of one half. -/
-theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) {q : ℝ} (hq : q ≠ 0)
+theorem sheet_channels (μ : ℝ) {q : ℝ} (hq : q ≠ 0)
     (b c : Fin 2 → ℂ) (k l : ℂ)
     (h : ∀ j, D.CircularMoments j μ (b j) (c j) k l) :
     let F := fun i j => b j * D.responseIntegral i (D.pair μ raising)
@@ -191,7 +186,7 @@ theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) {q : ℝ} (hq : q ≠ 0)
   · have he : G = fun i j => star (F i j) := by
       funext i j
       dsimp only [F, G]
-      rw [((h j).adjoint sol).1, D.responseIntegral_adjoint μ sol, star_mul, neg_mul_neg, mul_comm]
+      rw [(h j).adjoint.1, D.responseIntegral_adjoint μ, star_mul, neg_mul_neg, mul_comm]
     intro r
     rw [he]
     fin_cases r <;>
@@ -205,7 +200,7 @@ private theorem dressed_scale {w k : ℂ} (b : ℂ) (hk : 1 - w * k ≠ 0) :
 
 /-- Substituting the circular solution into the actual Keldysh tensor.
 Only the surface vertex at μ is fixed. The sea is unchanged. -/
-theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) {q : ℝ} (hq : q ≠ 0)
+theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) {q : ℝ} (hq : q ≠ 0)
     (b c : Fin 2 → ℂ) (k l : ℂ)
     (h : ∀ j, D.CircularMoments j μ (b j) (c j) k l)
     (hk : 1 - D.weight μ * k ≠ 0)
@@ -216,7 +211,7 @@ theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) {q : ℝ} 
       sigmaII D.response i j a μ D.hbar D.cutoff) = (D.moments hq a μ).total r := by
   let w := D.weight μ
   have hd : star (1 - w * k) = 1 - star w * l := by
-    rw [star_sub, star_one, star_mul, mul_comm (star k), ← ((h 0).adjoint sol).2]
+    rw [star_sub, star_one, star_mul, mul_comm (star k), ← (h 0).adjoint.2]
   have hl : 1 - star w * l ≠ 0 := by
     rw [← hd]
     exact star_ne_zero.mpr hk
@@ -229,13 +224,13 @@ theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) {q : ℝ} 
     funext i j
     change D.responseIntegral i (D.surface j μ (D.surfaceSelfEnergy j μ)) + _ = _
     rw [hu, vertex, D.responseIntegral_surface i (hf i j) (hg i)
-      (D.measured_lower_integrable μ sol i (hg i))]
+      (D.measured_lower_integrable μ i (hg i))]
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     rw [dressed_scale (b j) hk, dressed_scale (c j) hl,
       mul_assoc (dressed w 1 k) (b j), mul_assoc (dressed (star w) 1 l) (c j)]
   let F := fun i j => b j * D.responseIntegral i (D.pair μ raising)
   let G := fun i j => c j * D.responseIntegral i (D.pair μ lowering)
-  obtain ⟨hF, hG⟩ := D.sheet_channels μ sol hq b c k l h
+  obtain ⟨hF, hG⟩ := D.sheet_channels μ hq b c k l h
   have hs : star (dressed w 1 k) = dressed (star w) 1 l := by
     apply mul_right_cancel₀ hl
     rw [dressed_mul 1 hl, ← hd, mul_comm, ← star_mul, dressed_mul 1 hk, mul_one, mul_one]
@@ -272,15 +267,14 @@ theorem IsMetallicResponse.moments_eq_sheet {D : FieldResponse} {a μ : ℝ}
     (D.moments hq a μ).total r =
       D.sheet hq r (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
         D.response.sigmaII i j a μ D.hbar D.cutoff) := by
-  have sol := h.equilibrium μ Set.right_mem_uIcc
-  obtain ⟨b, k, hm⟩ := D.exists_circularMoments μ sol h.surface h.pair
+  obtain ⟨b, k, hm⟩ := D.exists_circularMoments μ h.surface h.pair
   rw [(hm 0).upperPair_eq] at hk
   have hl : 1 - star (D.weight μ) * star k ≠ 0 := by
     rw [← show star (1 - D.weight μ * k) = 1 - star (D.weight μ) * star k by simp [mul_comm]]
     exact star_ne_zero.mpr hk
   have hv := fun j => (hm j).surfaceSelfEnergy_eq
     (h.response μ Set.right_mem_uIcc j) hn hk hl (h.plane j)
-  exact (D.sheet_eq_total r a μ sol hq _ _ _ _ hm hk hv h.measured h.upper).symm
+  exact (D.sheet_eq_total r a μ hq _ _ _ _ hm hk hv h.measured h.upper).symm
 
 namespace Moments
 
