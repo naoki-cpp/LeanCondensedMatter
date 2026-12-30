@@ -172,8 +172,8 @@ private theorem dysonSequenceCoeff_cons {n : ℕ}
     (continuous_sequenceTimeFactor f hf (Fin.cons q0 q))).intervalIntegrable_orderedSimplexIntegral_boundary t
   have _hi := (((continuous_const (y := g q0)).mul (hf q0)).mul
     (continuous_dysonSequenceCoeff f g hf q)).intervalIntegrable (μ := MeasureTheory.volume) 0 t
-  unfold dysonSequenceCoeff at _hi
-  simp only [dysonSequenceCoeff, intervalIntegral.orderedSimplexIntegral_succ,
+  conv_lhs => unfold dysonSequenceCoeff
+  simp only [intervalIntegral.orderedSimplexIntegral_succ,
     Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
   rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_neg]
   apply intervalIntegral.integral_congr
@@ -184,7 +184,7 @@ private theorem dysonSequenceCoeff_cons {n : ℕ}
     funext rest
     simp [sequenceTimeFactor, Fin.prod_univ_succ]
   dsimp only
-  rw [hfactor, intervalIntegral.orderedSimplexIntegral_smul]
+  rw [hfactor, intervalIntegral.orderedSimplexIntegral_smul, dysonSequenceCoeff]
   ring
 
 /-- If the interaction-picture operator is a finite sum of fixed operators with
@@ -228,17 +228,26 @@ theorem dysonCoeff_eq_sum_sequences [Fintype Label]
       rw [dysonCoeff_succ_basisState_apply]
       have _hi := (continuous_matrixCoeff_interactionPicture_mul_dysonCoeff energy V n m k).intervalIntegrable
         (μ := MeasureTheory.volume) 0 t
+      have _hlinear : IntervalIntegrable (fun σ =>
+          matrixCoeffLinear m k (interactionPicture energy V σ * dysonCoeff energy V n σ))
+          MeasureTheory.volume 0 t := _hi
       change -∫ σ in (0 : ℝ)..t,
           matrixCoeffLinear m k (interactionPicture energy V σ * dysonCoeff energy V n σ) =
         matrixCoeffLinear m k _
-      simp only [hcomp, map_sum, map_smul, smul_eq_mul, matrixCoeffLinear_apply]
+      have hscalar (q : Fin (n + 1) → Label) : IntervalIntegrable (fun σ =>
+          g (q 0) * f (q 0) σ * dysonSequenceCoeff f g (Fin.tail q) σ) MeasureTheory.volume 0 t :=
+        ((continuous_const.mul (hf (q 0))).mul
+          (continuous_dysonSequenceCoeff f g hf (Fin.tail q))).intervalIntegrable 0 t
       have hq (q : Fin (n + 1) → Label) : IntervalIntegrable (fun σ =>
           g (q 0) * f (q 0) σ * dysonSequenceCoeff f g (Fin.tail q) σ *
             matrixCoeff (List.ofFn fun i => A (q i)).prod m k) MeasureTheory.volume 0 t :=
-        (((continuous_const.mul (hf (q 0))).mul
-          (continuous_dysonSequenceCoeff f g hf (Fin.tail q))).mul
-          continuous_const).intervalIntegrable 0 t
-      have _hsum := IntervalIntegrable.sum Finset.univ (fun q _ => hq q)
+        (hscalar q).mul_const _
+      have _hsum : IntervalIntegrable (fun σ => ∑ q : Fin (n + 1) → Label,
+          g (q 0) * f (q 0) σ * dysonSequenceCoeff f g (Fin.tail q) σ *
+            matrixCoeff (List.ofFn fun i => A (q i)).prod m k) MeasureTheory.volume 0 t := by
+        exact ⟨MeasureTheory.integrable_finsetSum _ (fun q _ => (hq q).1),
+          MeasureTheory.integrable_finsetSum _ (fun q _ => (hq q).2)⟩
+      simp only [hcomp, map_sum, map_smul, smul_eq_mul, matrixCoeffLinear_apply]
       rw [intervalIntegral.integral_finsetSum, ← Finset.sum_neg_distrib]
       · refine Finset.sum_congr rfl fun q _ => ?_
         have hcoeff := dysonSequenceCoeff_cons f g hf (q 0) (Fin.tail q) t

@@ -208,7 +208,11 @@ theorem tendsto_integral_weightedCrossedOrientationError (d : GaussianCrossedDia
   have hJ (s : SpectralSide) (i : Fin 2) : Continuous (J s i) :=
     continuous_finiteCutoffContinuumBornDysonFourierVertex s _ v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le hP
   have hC := continuous_crossedTrace d G ![J .advanced 0, J .retarded 1] hG
-    (by intro i; fin_cases i; exact hJ .advanced 0; exact hJ .retarded 1)
+    (by
+      intro i
+      fin_cases i
+      · exact hJ .advanced 0
+      · exact hJ .retarded 1)
   exact (hC.sub (continuous_finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
     d v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le hP)).const_mul _
 

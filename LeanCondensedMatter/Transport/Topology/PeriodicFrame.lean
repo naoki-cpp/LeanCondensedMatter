@@ -158,6 +158,12 @@ theorem chernIntegral_eq_zero_of_periodicFrame
     ((hf.sub hg).continuousOn (s := Icc a b ×ˢ Icc c d)).integrableOn_Ico_prod_Ico
   have _hsum : IntegrableOn (fun p => f p + -g p) (Ico a b ×ˢ Ico c d) := by
     simpa only [sub_eq_add_neg] using _hcurl
+  have _hx : IntervalIntegrable (fun y => B (b, y) - B (a, y)) volume c d := by
+    simp only [hBface, sub_self]
+    exact intervalIntegrable_const
+  have _hy : IntervalIntegrable (fun x => -A (x, d) - -A (x, c)) volume a b := by
+    simp only [hAface, sub_self]
+    exact intervalIntegrable_const
   have hboundary := setIntegral_prod_Ico_deriv_add_eq_boundary
     (A := B) (B := fun k => -A k) (f := f) (g := fun k => -g k) hab hcd
     hf.continuousOn hg.neg.continuousOn
