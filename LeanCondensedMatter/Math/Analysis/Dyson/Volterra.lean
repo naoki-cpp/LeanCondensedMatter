@@ -2,7 +2,6 @@ import LeanCondensedMatter.Math.Analysis.ODE.Linear
 import LeanCondensedMatter.Math.Analysis.Dyson.Series
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
-import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 set_option linter.style.header false
@@ -176,26 +175,22 @@ theorem eqOn_of_volterra {V U W : ℝ → A} {β : ℝ}
     (hWEq : ∀ t ∈ Icc (0 : ℝ) β,
       W t = 1 - lam • ∫ σ in (0 : ℝ)..t, V σ * W σ) :
     EqOn U W (Icc (0 : ℝ) β) := by
-  obtain ⟨M, hV⟩ := isCompact_Icc.exists_bound_of_continuousOn hVcont
+  let G (s : ℝ) := ContinuousLinearMap.mul ℝ A (-(lam • V s))
+  have hG : ContinuousOn G (Icc 0 β) :=
+    (ContinuousLinearMap.mul ℝ A).continuous.comp_continuousOn
+      ((continuousOn_const (c := lam)).smul hVcont).neg
+  obtain ⟨K, hK⟩ := NormedSpace.exists_lipschitzWith_of_isCompact isCompact_Icc hG
   intro t ht
-  let v (t : ℝ) (x : A) := -(lam • (V t * x))
-  have h0 : (0 : ℝ) ∈ Icc (0 : ℝ) β := ⟨le_rfl, ht.1.trans ht.2⟩
-  have hM : 0 ≤ M := (norm_nonneg _).trans (hV 0 h0)
-  have hLip (t : ℝ) (ht : t ∈ Ico (0 : ℝ) β) :
-      LipschitzOnWith (‖lam‖₊ * ⟨M, hM⟩) (v t) univ := by
-    apply LipschitzWith.lipschitzOnWith
-    apply LipschitzWith.of_dist_le_mul
-    intro x y
-    change dist (-(lam • (V t * x))) (-(lam • (V t * y))) ≤ (‖lam‖ * M) * dist x y
-    rw [dist_neg_neg, dist_eq_norm, dist_eq_norm, ← smul_sub, ← mul_sub, norm_smul, mul_assoc]
-    exact mul_le_mul_of_nonneg_left ((norm_mul_le _ _).trans
-      (mul_le_mul_of_nonneg_right (hV t (Ico_subset_Icc_self ht)) (norm_nonneg _))) (norm_nonneg _)
-  have hinit : dist (U 0) (W 0) ≤ 0 := by rw [hUEq 0 h0, hWEq 0 h0]; simp
-  have hdist := dist_le_of_trajectories_ODE_of_mem hLip hU
-    (fun s hs => hasDerivWithinAt_of_volterra hVcont hs lam hU hUEq) (fun _ _ => mem_univ _)
-    hW (fun s hs => hasDerivWithinAt_of_volterra hVcont hs lam hW hWEq)
-    (fun _ _ => mem_univ _) hinit t ht
-  simpa only [zero_mul, dist_le_zero] using hdist
+  have h0 : (0 : ℝ) ∈ Icc 0 β := ⟨le_rfl, ht.1.trans ht.2⟩
+  exact ODE_solution_unique_of_mem_Icc_right (K := K)
+    (v := fun s x => -(lam • (V s * x))) (s := fun _ => univ)
+    (fun s hs => by
+      have hl : LipschitzWith K (fun x => (-(lam • V s)) * x) := hK s (Ico_subset_Icc_self hs)
+      simp only [neg_mul, smul_mul_assoc] at hl
+      exact hl.lipschitzOnWith)
+    hU (fun s hs => hasDerivWithinAt_of_volterra hVcont hs lam hU hUEq) (fun _ _ => mem_univ _)
+    hW (fun s hs => hasDerivWithinAt_of_volterra hVcont hs lam hW hWEq) (fun _ _ => mem_univ _)
+    (by rw [hUEq 0 h0, hWEq 0 h0]; simp) ht
 
 /-- The generic Dyson evolution is the unique continuous solution of its bounded Volterra equation
 on `[0, β]`. -/
