@@ -115,15 +115,15 @@ theorem neg_integral_densityMode_eq_lindhard (σ : Equiv.Perm M) (ν : ℝ)
     rw [Finset.sum_eq_single (σ j)]
     · simp only [Equiv.symm_apply_apply, ↓reduceIte, mul_one, Complex.ofReal_zero, mul_zero, add_zero]
       by_cases he : ε (σ j) = ε j
-      · simp [he, f, Common.thermalOccupation]
+      · simp [he, Common.thermalOccupation]
         <;> ring
       · rw [Complex.simplePoleFinitePart_eq_div _ _ (Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr he))]
-        simp [he, f]
+        simp [he]
         <;> ring
     · intro i _ hi
       simp [hi]
     · simp
-  · rw [ite_eq_right hn]
+  · simp only [ite_eq_right hn, zero_mul, add_zero]
     apply Finset.sum_congr rfl
     intro j _
     rw [Finset.sum_eq_single (σ j)]
@@ -131,7 +131,7 @@ theorem neg_integral_densityMode_eq_lindhard (σ : Equiv.Perm M) (ν : ℝ)
         intro h
         exact hn (by simpa using congrArg Complex.im h)
       rw [Complex.simplePoleFinitePart_eq_div _ _ hd]
-      simp [hn, f]
+      simp [f]
       <;> ring
     · intro i _ hi
       simp [hi]
