@@ -89,11 +89,16 @@ theorem HasRadialPole.tendsto {f : ℝ → ℝ → ℂ} {c : ℂ} (h : HasRadial
     ((Complex.continuous_ofReal.comp
       (Lorentzian.continuous_spectralKernel_fixed_broadening n hn.1.ne')).continuousOn.mul
         (cont hA)).intervalIntegrable
-  have ir := ((Lorentzian.continuous_width_mul_inv_sq 1 n (by norm_num) hn.1.ne').continuousOn.mul
-    (cont hR)).intervalIntegrable (μ := volume)
-  have is := ((Lorentzian.continuous_width_mul_inv_sq (-1) n (by norm_num) hn.1.ne').continuousOn.mul
-    (cont hS)).intervalIntegrable (μ := volume)
-  erw [← intervalIntegral.integral_add ia ir, ← intervalIntegral.integral_add (ia.add ir) is]
+  have same (s : ℝ) (hs : s ^ 2 = 1) {g : ℝ × ℝ → ℂ}
+      (hg : ContinuousOn g (Set.Icc (-1) 1 ×ˢ Set.Icc 0 ε)) :
+      IntervalIntegrable (fun x : ℝ =>
+        (n : ℂ) * (((x : ℂ) + ((s * n : ℝ) : ℂ) * Complex.I)⁻¹) ^ 2 * g (x, n))
+        volume (-1) 1 :=
+    ((Lorentzian.continuous_width_mul_inv_sq s n hs hn.1.ne').continuousOn.mul
+      (cont hg)).intervalIntegrable
+  have ir := same 1 (by norm_num) hR
+  have is := same (-1) (by norm_num) hS
+  rw [← intervalIntegral.integral_add ia ir, ← intervalIntegral.integral_add (ia.add ir) is]
   exact intervalIntegral.integral_eq_sub_of_hasDerivAt (hf n hn) ((ia.add ir).add is)
 
 /-- A same-side occupied trace may have a simple pole after the energy
