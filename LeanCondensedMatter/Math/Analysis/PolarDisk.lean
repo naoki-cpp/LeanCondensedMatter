@@ -100,7 +100,9 @@ theorem DiskIntegrable.smul (hf : DiskIntegrable P f) (a : ℂ) :
   apply (hf.radial.smul a).congr
   intro p _
   dsimp only
-  rw [Pi.smul_apply, intervalIntegral.integral_smul, smul_comm (p : ℂ) a]
+  change a • ((p : ℂ) • ∫ θ in (0 : ℝ)..(2 * Real.pi),
+    f (p * Real.cos θ) (p * Real.sin θ)) = _
+  rw [intervalIntegral.integral_smul, smul_comm (p : ℂ) a]
 
 /-- Pull a scalar through the two integrals of an integrable profile. -/
 theorem diskIntegral_smul (hf : DiskIntegrable P f) (a : ℂ) :

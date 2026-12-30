@@ -9,8 +9,8 @@ set_option linter.style.header false
 # Bosonic ladder-operator diagonal-trace cyclicity
 
 This file owns the occupation-basis reindexing needed to move one bosonic creation or annihilation
-operator across `Finsupp.tsumTrace`. These are identities of diagonal sums, not assertions
-of summability or Hilbert-space trace class. No Gibbs or KMS hypothesis is used.
+operator across `Finsupp.tsumTrace`. Convergence on one side gives convergence on the
+other side with the same sum. No Hilbert-space trace class or Gibbs hypothesis is used.
 -/
 
 namespace SecondQuantization
@@ -26,7 +26,8 @@ variable {Mode : Type*}
 private theorem annihilate_apply_coord (i : Mode) (x : FockSpace Mode) (n : Occupation Mode) :
     annihilate i x n =
       (Real.sqrt (n i + 1 : ℝ) : ℂ) * x (createOccupation i n) := by
-  rw [Finsupp.linearMap_apply_eq_tsum, tsum_eq_single (createOccupation i n)]
+  rw [(Finsupp.hasSum_linearMap_apply (annihilate i) x n).unique
+    (hasSum_single (createOccupation i n) ?_)]
   · change Common.matrixCoeff (annihilate i) n (createOccupation i n) * _ = _
     simp [matrixCoeff_annihilate, removeOccupation_createOccupation]
   · intro a ha
@@ -42,7 +43,8 @@ private theorem annihilate_apply_coord (i : Mode) (x : FockSpace Mode) (n : Occu
 private theorem create_apply_coord (i : Mode) (x : FockSpace Mode) (n : Occupation Mode) :
     create i x n =
       (Real.sqrt (n i : ℝ) : ℂ) * x (removeOccupation i n) := by
-  rw [Finsupp.linearMap_apply_eq_tsum, tsum_eq_single (removeOccupation i n)]
+  rw [(Finsupp.hasSum_linearMap_apply (create i) x n).unique
+    (hasSum_single (removeOccupation i n) ?_)]
   · change Common.matrixCoeff (create i) n (removeOccupation i n) * _ = _
     by_cases hi : n i = 0
     · have hne : n ≠ createOccupation i (removeOccupation i n) :=
@@ -59,18 +61,21 @@ private theorem create_apply_coord (i : Mode) (x : FockSpace Mode) (n : Occupati
     rw [matrixCoeff_create, ite_eq_right hne, zero_mul]
 
 /-- Reindex a diagonal supported on the image of the creation shift. -/
-private theorem tsum_createOccupation (i : Mode) (f : Occupation Mode → ℂ)
+private theorem hasSum_createOccupation_iff (i : Mode) (f : Occupation Mode → ℂ) {z : ℂ}
     (hz : ∀ n : Occupation Mode, n i = 0 → f n = 0) :
-    ∑' n, f (createOccupation i n) = ∑' n, f n := by
-  apply (createOccupation_injective i).tsum_eq
+    HasSum (fun n => f (createOccupation i n)) z ↔ HasSum f z := by
+  apply (createOccupation_injective i).hasSum_iff
   intro n hn
-  exact ⟨_, createOccupation_removeOccupation_of_pos fun hi => hn (hz n hi)⟩
+  exact hz n (by
+    by_contra hi
+    exact hn ⟨_, createOccupation_removeOccupation_of_pos hi⟩)
 
 /-- Diagonal `Finsupp.tsumTrace` cyclicity for one annihilation operator, proved by occupation reindexing. -/
-theorem tsumTrace_annihilate_comp (i : Mode)
-    (A : FockSpace Mode →ₗ[ℂ] FockSpace Mode) :
-    Finsupp.tsumTrace ((annihilate i).comp A) =
-      Finsupp.tsumTrace (A.comp (annihilate i)) := by
+theorem hasSum_diagonal_annihilate_comp (i : Mode)
+    (A : FockSpace Mode →ₗ[ℂ] FockSpace Mode)
+    (hA : Summable fun n => Common.matrixCoeff (A.comp (annihilate i)) n n) :
+    HasSum (fun n => Common.matrixCoeff ((annihilate i).comp A) n n)
+      (Finsupp.tsumTrace (A.comp (annihilate i)) hA) := by
   let f : Occupation Mode → ℂ := fun n =>
     Common.matrixCoeff (A.comp (annihilate i)) n n
   have hpoint : ∀ n : Occupation Mode,
@@ -82,7 +87,7 @@ theorem tsumTrace_annihilate_comp (i : Mode)
     rw [annihilate_apply_coord, annihilate_basisState_eq, removeOccupation_createOccupation,
       createOccupation_apply_same]
     simp only [map_smul, Finsupp.smul_apply, smul_eq_mul, Nat.cast_add, Nat.cast_one]
-  refine (tsum_congr hpoint).trans (tsum_createOccupation i f ?_)
+  refine ((hasSum_createOccupation_iff i f ?_).mpr hA.hasSum).congr_fun hpoint
   intro n hi
   unfold f Common.matrixCoeff
   change (A (annihilate i (basisState n))) n = 0
@@ -90,10 +95,11 @@ theorem tsumTrace_annihilate_comp (i : Mode)
   rfl
 
 /-- Diagonal `Finsupp.tsumTrace` cyclicity for one creation operator, proved by occupation reindexing. -/
-theorem tsumTrace_create_comp (i : Mode)
-    (A : FockSpace Mode →ₗ[ℂ] FockSpace Mode) :
-    Finsupp.tsumTrace ((create i).comp A) =
-      Finsupp.tsumTrace (A.comp (create i)) := by
+theorem hasSum_diagonal_create_comp (i : Mode)
+    (A : FockSpace Mode →ₗ[ℂ] FockSpace Mode)
+    (hA : Summable fun n => Common.matrixCoeff (A.comp (create i)) n n) :
+    HasSum (fun n => Common.matrixCoeff ((create i).comp A) n n)
+      (Finsupp.tsumTrace (A.comp (create i)) hA) := by
   let f : Occupation Mode → ℂ := fun n =>
     Common.matrixCoeff ((create i).comp A) n n
   have hpoint : ∀ n : Occupation Mode,
@@ -105,8 +111,8 @@ theorem tsumTrace_create_comp (i : Mode)
     rw [create_basisState_eq, map_smul, Finsupp.smul_apply, create_apply_coord,
       removeOccupation_createOccupation, createOccupation_apply_same]
     simp only [smul_eq_mul, Nat.cast_add, Nat.cast_one]
-  symm
-  refine (tsum_congr hpoint).trans (tsum_createOccupation i f ?_)
+  refine (hasSum_createOccupation_iff i f ?_).mp
+    (hA.hasSum.congr_fun fun n => (hpoint n).symm)
   intro n hi
   unfold f Common.matrixCoeff
   change create i (A (basisState n)) n = 0

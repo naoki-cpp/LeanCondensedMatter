@@ -230,6 +230,16 @@ theorem finiteTimeAdiabaticResponse_fixed
   rw [fixed_contactExpectation]
   simp [retardedKernel, fixed]
 
+private theorem integral_comp_sub_window {g : ℝ → ℂ} {T : ℝ}
+    (hg : IntervalIntegrable g MeasureTheory.volume 0 T)
+    (_hcomp : IntervalIntegrable (fun s => g (T - s)) MeasureTheory.volume 0 T) :
+    (∫ s in (0 : ℝ)..T, g (T - s)) = ∫ s in (0 : ℝ)..T, g s := by
+  have hright : IntervalIntegrable g MeasureTheory.volume 0 (T - 0) := by
+    rwa [sub_zero]
+  have hreverse : IntervalIntegrable g MeasureTheory.volume (T - T) (T - 0) := by
+    rwa [sub_self]
+  rw [intervalIntegral.integral_comp_sub_left, sub_self, sub_zero]
+
 /-- In a stationary state, a nonnegative observation interval is a lag transform plus the
 stationary observable-variation expectation. The source value at observation time is factored out. -/
 theorem finiteTimeAdiabaticResponse_eq_stationaryLag
@@ -260,6 +270,7 @@ theorem finiteTimeAdiabaticResponse_eq_stationaryLag
   apply congrArg (fun z : ℂ => z + expectation channel.observableVariation)
   let g := fun τ => adiabaticFrequencyPhase ω η τ *
     commutatorSusceptibility U hbar expectation channel.measured channel.source τ 0
+  have hg : IntervalIntegrable (fun s => g (T - s)) MeasureTheory.volume 0 T := hcomp
   refine Eq.trans (b := ∫ s in (0 : ℝ)..T, g (T - s)) ?_ ?_
   · apply intervalIntegral.integral_congr
     intro s hs
@@ -268,8 +279,7 @@ theorem finiteTimeAdiabaticResponse_eq_stationaryLag
       U hbar expectation channel.measured channel.source hs.2,
       commutatorSusceptibility_eq_timeDifference_of_stationary U hbar expectation
         hstationary channel.measured channel.source T s, g]
-  · rw [intervalIntegral.integral_comp_sub_left, sub_self, sub_zero]
-    rfl
+  · exact integral_comp_sub_window hInt hg
 
 /-- For a fixed displacement D, the channel measuring its time derivative
 has an explicit source variation (i/ℏ)[-B,D]. In a stationary state, its

@@ -1,4 +1,5 @@
 import Mathlib.MeasureTheory.Integral.IntervalAverage
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import LeanCondensedMatter.Math.Analysis.Fourier.Character
 import LeanCondensedMatter.Math.Analysis.Calculus.IntervalAverage
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
@@ -117,12 +118,20 @@ theorem intervalAverage_mul_circleCollision_nonpos
     (hW₀ : ∀ θ ∈ Set.Icc 0 (2 * Real.pi), 0 ≤ W θ) :
     (⨍ φ in (0 : ℝ)..(2 * Real.pi), f φ * circleCollision W f φ) ≤ 0 := by
   rw [intervalAverage_mul_circleCollision_eq W f hW hf hperiod]
-  have hmean {g : ℝ → ℝ} (hg : ∀ θ ∈ Set.Icc 0 (2 * Real.pi), 0 ≤ g θ) :
+  have hmean {g : ℝ → ℝ} (_hc : Continuous g)
+      (hg : ∀ θ ∈ Set.Icc 0 (2 * Real.pi), 0 ≤ g θ) :
       0 ≤ (⨍ θ in (0 : ℝ)..(2 * Real.pi), g θ) := by
     rw [interval_average_eq_div, sub_zero]
     exact div_nonneg (intervalIntegral.integral_nonneg (by positivity) hg) (by positivity)
+  have hs : Continuous (fun θ : ℝ =>
+      ⨍ φ in (0 : ℝ)..(2 * Real.pi), (f (φ + θ) - f φ) ^ 2) := by
+    simp only [interval_average_eq_div]
+    exact (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+      (f := fun θ φ => (f (φ + θ) - f φ) ^ 2)
+      (by unfold Function.uncurry; fun_prop) _ _).div_const _
   exact mul_nonpos_of_nonpos_of_nonneg (by norm_num)
-    (hmean fun θ hθ => mul_nonneg (hW₀ θ hθ) (hmean fun _ _ => sq_nonneg _))
+    (hmean (hW.mul hs) fun θ hθ => mul_nonneg (hW₀ θ hθ)
+      (hmean (by fun_prop) fun _ _ => sq_nonneg _))
 
 /-- The loss rate of an integer angular harmonic. The zero harmonic has zero
 rate; the first harmonic is the transport rate. -/
@@ -170,6 +179,8 @@ theorem circleHarmonicRate_eq_fourierCoeffOn (W : ℝ → ℝ) (hW : IntervalInt
         fourierCoeffOn Real.two_pi_pos (fun θ => (W θ : ℂ)) (-n)).re := by
   have _hi : IntervalIntegrable (fun θ => W θ * (Real.cos ((n : ℝ) * θ) - 1))
       volume 0 (2 * Real.pi) := hW.mul_continuousOn (by fun_prop)
+  have _hn : IntervalIntegrable (fun θ => -(W θ * (Real.cos ((n : ℝ) * θ) - 1)))
+      volume 0 (2 * Real.pi) := _hi.neg
   rw [← neg_sub, Complex.neg_re]
   have h := circleCollision_fourier W hW n Complex.reCLM 0
   simp only [circleCollision, zero_add, AddCircle.coe_zero, fourier_eval_zero, mul_one,
@@ -194,7 +205,8 @@ theorem circleCollision_harmonic (W : ℝ → ℝ) (hW : IntervalIntegrable W vo
     simp only [circleCollision, zero_add, AddCircle.coe_zero, fourier_eval_zero, mul_one,
       AngularHarmonics.fourier_two_pi_apply, Complex.imCLM_apply, Complex.one_im, sub_zero,
       Complex.exp_ofReal_mul_I_im] at h
-    rw [← h, interval_average_eq_div, sub_zero, AngularHarmonics.integral_fullPeriod_eq_zero_of_reflection_neg, zero_div]
+    rw [← h, interval_average_eq_div, sub_zero,
+      AngularHarmonics.integral_fullPeriod_eq_zero_of_reflection_neg _ _hi, zero_div]
     intro θ
     simp only [hsym θ, mul_sub, Real.sin_int_mul_two_pi_sub, mul_neg]
   have hmul : fourierCoeffOn Real.two_pi_pos K (-n) - fourierCoeffOn Real.two_pi_pos K 0 =

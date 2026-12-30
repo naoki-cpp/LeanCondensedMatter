@@ -95,15 +95,29 @@ theorem ResponseChannel.causalResponse_symmetry
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
     (hbar : ℝ) [NeZero hbar] (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
-    (f : ℝ → ℝ) (t : ℝ) :
+    (f : ℝ → ℝ) (t : ℝ)
+    (hInt : IntervalIntegrable (fun s => (f s : ℂ) * channel.retardedKernel U hbar expectation t s)
+      MeasureTheory.volume 0 t) :
+    have hi : IntervalIntegrable (fun s => (f s : ℂ) *
+      ({ measured := Φ channel.measured, source := Φ channel.source,
+         observableVariation := Φ channel.observableVariation } : ResponseChannel H).retardedKernel
+        U hbar expectation t s) MeasureTheory.volume 0 t := by
+      refine hInt.congr ?_
+      intro s _
+      exact congrArg ((f s : ℂ) * ·)
+        (retardedSusceptibility_symmetry U Φ hU hbar expectation hω _ _ t s).symm
     ({ measured := Φ channel.measured,
        source := Φ channel.source,
        observableVariation := Φ channel.observableVariation } : ResponseChannel H).causalResponse
-         U hbar expectation f t =
-      channel.causalResponse U hbar expectation f t := by
-  simp only [causalResponse, retardedKernel, contactExpectation,
-    retardedSusceptibility_symmetry U Φ hU hbar expectation hω,
-    expectation_heisenbergEvolution_symmetry U Φ hU expectation hω]
+         U hbar expectation f t hi =
+      channel.causalResponse U hbar expectation f t hInt := by
+  intro hi
+  unfold causalResponse
+  refine congrArg₂ (· + ·) (intervalIntegral.integral_congr ?_)
+    (expectation_heisenbergEvolution_symmetry U Φ hU expectation hω _ _)
+  intro s _
+  exact congrArg ((f s : ℂ) * ·)
+    (retardedSusceptibility_symmetry U Φ hU hbar expectation hω _ _ t s)
 
 /-- A microscopic spatial symmetry mixing the measured and source operators
 linearly induces the corresponding two-index transformation law for the

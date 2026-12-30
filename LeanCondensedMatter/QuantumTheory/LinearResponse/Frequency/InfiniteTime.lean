@@ -265,6 +265,29 @@ theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_s
     (freePropagatorGroup system) system.hbar expectation hstationary ω η
     (adiabaticIntegrable_of_bounded_pos system expectation _ _ ω η hη).lag
 
+private theorem integral_interval_add_shifted_Ioi {f g : ℝ → ℂ} {T : ℝ} (hT : 0 ≤ T)
+    (c : ℂ) (hf : IntegrableOn f (Ioi 0)) (hg : IntegrableOn g (Ioi 0))
+    (_hinterval : IntervalIntegrable f volume 0 T) (heq : ∀ t, f (t + T) = c * g t) :
+    (∫ t in (0 : ℝ)..T, f t) + c * (∫ t in Ioi (0 : ℝ), g t) =
+      ∫ t in Ioi (0 : ℝ), f t := by
+  have htailInt : IntegrableOn f (Ioi T) := hf.mono_set (Ioi_subset_Ioi hT)
+  have hpre := ((measurePreserving_add_right (volume : Measure ℝ) T).integrableOn_comp_preimage
+    (Homeomorph.addRight T).isClosedEmbedding.measurableEmbedding).mpr htailInt
+  have hshifted : IntegrableOn (fun t => f (t + T)) (Ioi (T - T)) := by
+    rw [preimage_add_const_Ioi] at hpre
+    exact hpre
+  have hshiftInt : IntegrableOn (fun t => f (t + T)) (Ioi 0) := by
+    rwa [sub_self] at hshifted
+  have hphase := hg.const_mul c
+  have hshift : (∫ t in Ioi T, f t) = ∫ t in Ioi (0 : ℝ), f (t + T) := by
+    rw [← (measurePreserving_add_right (volume : Measure ℝ) T).setIntegral_preimage_emb
+      (Homeomorph.addRight T).isClosedEmbedding.measurableEmbedding f (Ioi T),
+      preimage_add_const_Ioi, sub_self]
+  have htail : (∫ t in Ioi (0 : ℝ), f (t + T)) = c * ∫ t in Ioi (0 : ℝ), g t := by
+    rw [← integral_const_mul]
+    exact setIntegral_congr_fun measurableSet_Ioi fun t _ => heq t
+  rw [← htail, ← hshift, intervalIntegral.integral_interval_add_Ioi hf htailInt]
+
 /-- The exact missing causal tail at a nonnegative observation time is the switched
 half-line response of the evolved measured vertex, with the original source and
 no contact. Stationarity keeps the original contact unchanged; it is not added
@@ -289,42 +312,22 @@ theorem finiteTimeAdiabaticResponse_add_shiftedTail
   have hf : IntegrableOn f (Ioi 0) :=
     (adiabaticIntegrable_of_bounded_pos system expectation channel.measured channel.source
       ω η hη).lag
-  have htailInt : Integrable (fun t => f t) (volume.restrict (Ioi T)) :=
-    hf.mono_set (Ioi_subset_Ioi hT)
-  have hpre := ((measurePreserving_add_right (volume : Measure ℝ) T).integrableOn_comp_preimage
-    (Homeomorph.addRight T).isClosedEmbedding.measurableEmbedding).mpr htailInt
-  have hshiftInt : Integrable (fun t => f (t + T)) (volume.restrict (Ioi 0)) := by
-    rw [preimage_add_const_Ioi, sub_self] at hpre
-    exact hpre
   have hinterval : IntervalIntegrable f volume 0 T :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hT).mpr (hf.mono_set Ioc_subset_Ioi_self)
   have hfree := (adiabaticIntegrable_of_bounded_pos system expectation
     (heisenbergEvolution U T channel.measured) channel.source ω η hη).lag
   unfold FourierLaplaceLagIntegrable at hfree
-  have hphase := hfree.const_mul (adiabaticFrequencyPhase ω η T)
-  have hshift : (∫ t in Ioi T, f t) = ∫ t in Ioi (0 : ℝ), f (t + T) := by
-    rw [← (measurePreserving_add_right (volume : Measure ℝ) T).setIntegral_preimage_emb
-      (Homeomorph.addRight T).isClosedEmbedding.measurableEmbedding f (Ioi T),
-      preimage_add_const_Ioi, sub_self]
-  have htail :
-      (∫ t in Ioi T, f t) =
-        adiabaticFrequencyPhase ω η T *
-          infiniteTimeAdiabaticResponse
-            (fixed (heisenbergEvolution U T channel.measured) channel.source) U system.hbar expectation ω η
-              (adiabaticIntegrable_of_bounded_pos system expectation _ _ ω η hη).lag := by
-    simp only [infiniteTimeAdiabaticResponse, infiniteTimeAdiabaticTransform, fixed, map_zero, add_zero]
-    rw [hshift, ← integral_const_mul]
-    apply setIntegral_congr_fun measurableSet_Ioi
-    intro t _
-    simp only [f, adiabaticFrequencyPhase, Complex.ofReal_add, mul_add, Complex.exp_add,
-      commutatorSusceptibility, heisenbergEvolution_heisenbergEvolution, add_comm T t]
-    ring
   dsimp only
   rw [finiteTimeAdiabaticResponse_eq_stationaryLag channel U system.hbar expectation
-    hstationary ω η hT hinterval, ← htail, infiniteTimeAdiabaticResponse]
-  change ((∫ t in (0 : ℝ)..T, f t) + expectation channel.observableVariation) +
-    (∫ t in Ioi T, f t) = (∫ t in Ioi (0 : ℝ), f t) + expectation channel.observableVariation
-  rw [add_right_comm, intervalIntegral.integral_interval_add_Ioi hf htailInt]
+    hstationary ω η hT hinterval]
+  simp only [infiniteTimeAdiabaticResponse, fixed, map_zero, add_zero]
+  rw [add_right_comm]
+  refine congrArg (fun z => z + expectation channel.observableVariation)
+    (integral_interval_add_shifted_Ioi hT (adiabaticFrequencyPhase ω η T) hf hfree hinterval ?_)
+  intro t
+  simp only [adiabaticFrequencyPhase, Complex.ofReal_add, mul_add, Complex.exp_add,
+    commutatorSusceptibility, heisenbergEvolution_heisenbergEvolution, add_comm T t]
+  ring
 
 /-- A stationary bounded response satisfying the finite displacement boundary
 identity has a fixed-positive-rate infinite-time value equal to minus the

@@ -92,7 +92,8 @@ theorem norm_radialInterbandCurrentAmplitude_le
 
 /-- Explicit uniform bound for the regular radial spectator/current factor. -/
 def radialInterbandSpectatorUniformBound
-    (e v m radius : ℝ) : ℝ :=
+    (e v m radius : ℝ) (hradius : radius < 2 * |m|) : ℝ :=
+  have _hne := sub_ne_zero.mpr hradius.ne'
   2 * (2 * |m| - radius)⁻¹ ^ 2 * (e ^ 2 * v ^ 2)
 
 /-- The regular radial spectator/current factor is uniformly bounded throughout the fixed target
@@ -102,7 +103,7 @@ theorem norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
     (hradius : radius < 2 * |m|) (hoffset : |offset| ≤ radius) :
     ‖targetCenteredInterbandSpectatorCurrentFactor
         band e v m p 0 (offset, broadening)‖ ≤
-      radialInterbandSpectatorUniformBound e v m radius := by
+      radialInterbandSpectatorUniformBound e v m radius hradius := by
   have hm : m ≠ 0 := by
     rintro rfl
     simp at hradius
@@ -120,8 +121,8 @@ theorem norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
 
 /-- Uniform norm bound for the complete energy-integrated radial Bastin pair. -/
 def radialInterbandBastinPairUniformBound
-    (e v m radius : ℝ) : ℝ :=
-  2 * (radialInterbandSpectatorUniformBound e v m radius * Real.pi)
+    (e v m radius : ℝ) (hradius : radius < 2 * |m|) : ℝ :=
+  2 * (radialInterbandSpectatorUniformBound e v m radius hradius * Real.pi)
 
 /-- Radial domination uses a bounded, integrable occupation on the integration window.
 This includes the strict zero-temperature Fermi step, even at the target. Unlike the
@@ -135,10 +136,10 @@ theorem norm_targetCenteredInterbandBastinPairIntegral_radial_le
       ‖(occupation (bandEnergy band v m p 0 + offset) : ℂ)‖ ≤ 1) :
     ‖targetCenteredInterbandBastinPairIntegral
         band e v m p 0 radius broadening occupation‖ ≤
-      radialInterbandBastinPairUniformBound e v m radius := by
+      radialInterbandBastinPairUniformBound e v m radius hradius := by
   exact norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_le
     (bandEnergy (oppositeBand band) v m p 0) (bandEnergy band v m p 0)
-    radius broadening (radialInterbandSpectatorUniformBound e v m radius)
+    radius broadening (radialInterbandSpectatorUniformBound e v m radius hradius)
     (bandCurrentBlockTrace 0 1 band (oppositeBand band) e v m p 0)
     (bandCurrentBlockTrace 1 0 band (oppositeBand band) e v m p 0)
     (fun offset => (occupation (bandEnergy band v m p 0 + offset) : ℂ))

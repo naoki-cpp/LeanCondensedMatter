@@ -30,9 +30,10 @@ variable {Config : Type*}
 trace. This is not a Hilbert-space trace-class assertion. -/
 theorem tsumTrace_eq_traceFock [Finite Config]
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
-    Finsupp.tsumTrace A = LinearMap.trace ℂ (AlgebraicFock Config) A := by
+    Finsupp.tsumTrace A Summable.of_finite = LinearMap.trace ℂ (AlgebraicFock Config) A := by
   letI := Fintype.ofFinite Config
-  rw [Finsupp.tsumTrace, tsum_fintype, Finsupp.trace_eq_sum_diagonal]
+  unfold Finsupp.tsumTrace
+  rw [tsum_fintype, Finsupp.trace_eq_sum_diagonal]
 
 /-- The free trace is the real partition function `Z₀ = Tr exp(-βH₀)` cast to `ℂ`.
 See Shnirman, *Statistical Physics (Part II)*, §II, after (12). -/
@@ -57,7 +58,7 @@ theorem traceFock_diagonalEvolution_ne_zero [Finite Config] (energy : Config →
     (eigenbasisPartitionFunction_pos energy β (eigenbasisGibbsSummable_of_finite energy β)))
 
 theorem finite_tsumTrace_diagonalEvolution_ne_zero [Finite Config] (energy : Config → ℝ) (β : ℝ) :
-    Finsupp.tsumTrace (diagonalEvolution energy (-β)) ≠ 0 := by
+    Finsupp.tsumTrace (diagonalEvolution energy (-β)) Summable.of_finite ≠ 0 := by
   rw [tsumTrace_eq_traceFock]
   exact traceFock_diagonalEvolution_ne_zero energy β
 
@@ -88,12 +89,12 @@ theorem finiteGibbsExpectation_eq_summableDiagonalTraceRatioLinear
     (energy : Config → ℝ) (β : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     finiteGibbsExpectation energy β A =
-      Finsupp.summableDiagonalTraceRatioLinear (diagonalEvolution energy (-β))
+      Finsupp.summableDiagonalTraceRatioLinear (diagonalEvolution energy (-β)) Summable.of_finite
         (finite_tsumTrace_diagonalEvolution_ne_zero energy β)
         ⟨A, Summable.of_finite⟩ := by
   change finiteGibbsExpectation energy β A =
-    Finsupp.tsumTrace (diagonalEvolution energy (-β) * A) /
-      Finsupp.tsumTrace (diagonalEvolution energy (-β))
+    Finsupp.tsumTrace (diagonalEvolution energy (-β) * A) Summable.of_finite /
+      Finsupp.tsumTrace (diagonalEvolution energy (-β)) Summable.of_finite
   have _hZ := finite_tsumTrace_diagonalEvolution_ne_zero energy β
   have _ht := traceFock_diagonalEvolution_ne_zero energy β
   rw [tsumTrace_eq_traceFock, tsumTrace_eq_traceFock]

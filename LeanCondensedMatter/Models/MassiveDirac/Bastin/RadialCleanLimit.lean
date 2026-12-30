@@ -68,8 +68,8 @@ private theorem tendsto_radialInterbandBastinPairDensity
 
 /-- Constant dominating function after attaching the radial Jacobian on `0 ≤ p ≤ pMax`. -/
 private def radialInterbandBastinDominatingConstant
-    (e v m radius pMax : ℝ) : ℝ :=
-  pMax * radialInterbandBastinPairUniformBound e v m radius
+    (e v m radius pMax : ℝ) (hradius : radius < 2 * |m|) : ℝ :=
+  pMax * radialInterbandBastinPairUniformBound e v m radius hradius
 
 /-- Joint strong measurability of the Lorentzian-weighted radial spectator integrand for every
 real broadening. -/
@@ -165,7 +165,7 @@ private theorem norm_radialInterbandBastinPairDensity_le_dominatingConstant
     (hp : p ∈ Set.Icc (0 : ℝ) pMax) (hbroadening : 0 < broadening) :
     ‖radialInterbandBastinPairDensity
         band e v m radius p broadening‖ ≤
-      radialInterbandBastinDominatingConstant e v m radius pMax := by
+      radialInterbandBastinDominatingConstant e v m radius pMax hradius := by
   have hpair := norm_targetCenteredInterbandBastinPairIntegral_radial_le
     band e v m p radius broadening (fun _ => 1) hradiusPos.le hradius hbroadening
     intervalIntegrable_const (fun _ _ => by simp)
@@ -193,7 +193,7 @@ private theorem integrableOn_radialInterbandBastinPairDensity
     band e v m radius broadening (mass_ne_zero_of_radial_window hradiusPos hradius)
     hradiusPos hbroadening
   have hbound : IntegrableOn
-      (fun _ : ℝ => radialInterbandBastinDominatingConstant e v m radius pMax) (Set.Icc 0 pMax) :=
+      (fun _ : ℝ => radialInterbandBastinDominatingConstant e v m radius pMax hradius) (Set.Icc 0 pMax) :=
     integrableOn_const isCompact_Icc.measure_lt_top.ne
   apply hbound.mono' (stronglyMeasurable_id.mul
     (Complex.continuous_re.comp_stronglyMeasurable hpair)).aestronglyMeasurable
@@ -252,7 +252,7 @@ theorem tendsto_finiteRadialInterbandBastinPairIntegral
       (a := 0) (b := pMax) (μ := volume)
   unfold finiteRadialInterbandBastinPairIntegral finiteRadialCleanInterbandBastinPairIntegral
   apply tendsto_integral_filter_of_dominated_convergence
-    (fun _ : ℝ => radialInterbandBastinDominatingConstant e v m radius pMax)
+    (fun _ : ℝ => radialInterbandBastinDominatingConstant e v m radius pMax hradius)
   · exact Eventually.of_forall fun b => (hi b).aestronglyMeasurable
   · exact Eventually.of_forall fun b =>
       MeasureTheory.ae_restrict_of_forall_mem measurableSet_Icc (fun p hp =>

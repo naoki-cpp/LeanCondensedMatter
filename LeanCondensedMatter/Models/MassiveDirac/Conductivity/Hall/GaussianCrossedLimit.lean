@@ -133,6 +133,8 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
     simpa only [J, div_mul_eq_mul_div] using continuous_shell_current m E (v * p) (p / ℏ) ((abs_nonneg m).trans_lt hmetal) i
   have hV : Continuous V :=
     continuous_id.prodMk ((hG _).prodMk ((hG _).prodMk ((hJ 0).prodMk (hJ 1))))
+  have _hi : IntervalIntegrable (fun r => radialTrace d r (G .retarded r) (G .advanced r)
+      (J r 0) (J r 1)) volume 0 R := (hT.comp hV).intervalIntegrable _ _
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
     have hp : ∀ᶠ x : ℝ in l, 0 < x := self_mem_nhdsWithin
     exact (hp.prod_mk hp).filter_mono curry_le_prod
@@ -243,6 +245,7 @@ private theorem normalize_x (e v m E ℏ p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (h
   rw [← ha]
   unfold c b D momentumMeasurePrefactor planckConstantFromReduced
   push_cast
+  generalize (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2 = d at hD ⊢
   field_simp
   ring_nf
   simp [show Complex.I ^ 4 = 1 by norm_num [show (4 : ℕ) = 2 * 2 from rfl,
@@ -274,7 +277,7 @@ private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ) [NeZero ℏ]
   have hX : J 0 = (a * E) • (1 : Matrix2) + u • sigmaX + (a * m) • sigmaZ := by
     simp only [J, onShellRadialCurrent, ite_true, Nat.cast_one, Nat.cast_zero, Nat.cast_ofNat]
     dsimp only [a, b, u, D]
-    congr 3 <;> ring
+    congr 3 <;> rw [div_mul_eq_mul_div, mul_right_comm]
   have hY : J 1 = w • sigmaY := by
     simp only [J, onShellRadialCurrent, one_ne_zero, ite_false, Nat.cast_zero, Nat.cast_ofNat]
     rfl
@@ -334,6 +337,8 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : 
     have hc := (hj 1).mul ((hj 0).add (hj 2))
     simp only [Nat.cast_one, Nat.cast_zero, Nat.cast_ofNat] at hc
     exact hc
+  have _hproj (P R : ℝ) := (hg.mul (continuous_hankelShellProjection (P / p))).intervalIntegrable
+    (μ := volume) 0 (k * R)
   have hlarge : Tendsto (fun R => C * ∫ s in (0 : ℝ)..k * R, g s) atTop (𝓝 C) := by
     have h := (tendsto_integral_besselJ_one_sq_div.comp (tendsto_id.const_mul_atTop hk)).const_mul
       (2 * C)
@@ -457,16 +462,17 @@ private theorem normalize_psi (e v m E ℏ p r : ℝ) [NeZero ℏ] (hv : v ≠ 0
   rw [← ha, show w = ((p * r / ℏ : ℝ) : ℂ) * T / 2 by linear_combination hw / 2]
   unfold c b D momentumMeasurePrefactor planckConstantFromReduced
   push_cast
+  generalize (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2 = d at hD ⊢
   field_simp
   ring
 
-private theorem mixed_moment (s L : ℝ) (hL : 0 ≤ L) :
+private theorem mixed_moment (s L : ℝ) (hL : 1 < L) :
     let u := Complex.besselJ 0 s
     let w := Complex.besselJ 1 s
     let t := Complex.besselJ 2 s
-    let g := radialPV L (fun x => Complex.besselJ 0 (↑(x*s) : ℂ))
-    let h := radialPV L (fun x => (x : ℂ) * Complex.besselJ 1 (↑(x*s) : ℂ))
-    radialPV L (mixedBesselKernel s) = w * ((w ^ 2 + u * (u - t)) * g + u * w * h) := by
+    let g := radialPV L (fun x => Complex.besselJ 0 (↑(x*s) : ℂ)) hL (intervalIntegrable_shellJ₀ s hL)
+    let h := radialPV L (fun x => (x : ℂ) * Complex.besselJ 1 (↑(x*s) : ℂ)) hL (intervalIntegrable_shellJ₁ s hL)
+    radialPV L (mixedBesselKernel s) hL (intervalIntegrable_shellMixed s hL) = w * ((w ^ 2 + u * (u - t)) * g + u * w * h) := by
   intro u w t g h
   let f (x : ℝ) := Complex.besselJ 0 (↑(x*s) : ℂ)
   let j (x : ℝ) := (x : ℂ) * Complex.besselJ 1 (↑(x*s) : ℂ)
@@ -493,7 +499,8 @@ private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
     ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * radialTrace .psi r (G .retarded) (G .advanced) (J 0) (J 1) =
       (-2 * (((4 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) *
-        (((p / ℏ : ℝ) : ℂ) * radialPV (P / p) (mixedBesselKernel s)) := by
+        (((p / ℏ : ℝ) : ℂ) * radialPV (P / p) (mixedBesselKernel s)
+          ((one_lt_div hp).mpr hP) (intervalIntegrable_shellMixed s ((one_lt_div hp).mpr hP))) := by
   letI : NeZero ℏ := ⟨hh.ne'⟩
   intro G s J
   let b := ((v * p : ℝ) : ℂ)
@@ -510,14 +517,14 @@ private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
   have hX : J 0 = (a * E) • (1 : Matrix2) + U • sigmaX + (a * m) • sigmaZ := by
     simp only [J, onShellRadialCurrent, ite_true, Nat.cast_one, Nat.cast_zero, Nat.cast_ofNat]
     dsimp only [a, b, U, D, u, w, t]
-    congr 3 <;> ring
+    congr 3 <;> rw [div_mul_eq_mul_div, mul_right_comm]
   have hY : J 1 = Y • sigmaY := by
     simp only [J, onShellRadialCurrent, one_ne_zero, ite_false, Nat.cast_zero, Nat.cast_ofNat]
     rfl
   let L := P / p
-  have hL : 0 ≤ L := div_nonneg (hp.trans hP).le hp.le
-  let g := radialPV L (fun x => Complex.besselJ 0 (↑(x*s) : ℂ))
-  let h := radialPV L (fun x => (x : ℂ) * Complex.besselJ 1 (↑(x*s) : ℂ))
+  have hL : 1 < L := (one_lt_div hp).mpr hP
+  let g := radialPV L (fun x => Complex.besselJ 0 (↑(x*s) : ℂ)) hL (intervalIntegrable_shellJ₀ s hL)
+  let h := radialPV L (fun x => (x : ℂ) * Complex.besselJ 1 (↑(x*s) : ℂ)) hL (intervalIntegrable_shellJ₁ s hL)
   let c := ((2 * Real.pi : ℝ) : ℂ) * momentumMeasurePrefactor ℏ / (v : ℂ) ^ 2
   have hshell : E ^ 2 - m ^ 2 ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2) := by
     rw [← ha]
@@ -539,8 +546,9 @@ private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
   have hu : conj u = u := by simpa [u] using j 0 s
   have hw : conj w = w := by simpa [w] using j 1 s
   have ht : conj t = t := by simpa [t] using j 2 s
-  have hg : conj g = g := conj_radialPV hL (fun x => by simpa using j 0 (x*s))
-  have hh' : conj h = h := conj_radialPV hL (fun x => by
+  have hg : conj g = g :=
+    conj_radialPV hL (intervalIntegrable_shellJ₀ s hL) (fun x => by simpa using j 0 (x*s))
+  have hh' : conj h = h := conj_radialPV hL (intervalIntegrable_shellJ₁ s hL) (fun x => by
     rw [map_mul, Complex.conj_ofReal]
     exact congrArg ((x : ℂ) * ·) (by simpa using j 1 (x*s)))
   have hreal := psi_real_part E m b c D u w t g h _hD (Complex.conj_ofReal _)
@@ -577,7 +585,10 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv 
   have hE := (abs_nonneg m).trans_lt hmetal
   have ha : 0 < E ^ 2 - m ^ 2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]
   have hp : 0 < p := Real.sqrt_pos.mpr (div_pos ha (sq_pos_of_ne_zero hv))
-  let f (P s : ℝ) := radialPV (P / p) (mixedBesselKernel s)
+  let f (P s : ℝ) := radialPV (max 2 (P / p)) (mixedBesselKernel s)
+    (one_lt_shellCutoff _) (intervalIntegrable_shellMixed s (one_lt_shellCutoff _))
+  have _hi (R P : ℝ) : IntervalIntegrable (f P) volume 0 (k * R) :=
+    intervalIntegrable_radialPV_mixed _ _ (one_lt_shellCutoff _)
   let F (R P : ℝ) := C * ∫ s in (0 : ℝ)..k * R, f P s
   have hk : 0 < k := div_pos hp hh
   have hpsq : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2 := by
@@ -594,13 +605,17 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv 
   have hlarge : Tendsto (fun q : ℝ × ℝ => F q.1 q.2) (atTop.curry atTop) (𝓝 0) := by
     have h := (tendsto_integral_mixedBesselKernel_pv.comp hrescale).const_mul C
     rwa [mul_zero] at h
-  have hinner (R P : ℝ) (hR : 0 ≤ R) (hP : p < P) :
+  have hinner (R P : ℝ) (hR : 0 ≤ R) (hP : p < P) (hcut : 2 ≤ P / p) :
       Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         .psi e v m E q.2 q.1 ℏ P R) (l.curry l) (𝓝 (F R P)) := by
     have hinside : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 := by
       rw [← hpsq]
       exact mul_lt_mul_of_pos_left (by nlinarith) (sq_pos_of_ne_zero hv)
     have h := tendsto_crossed_radial .psi e v m E ℏ P R hv hh.ne' (hp.trans hP).le hR hmetal hinside
+    have hcutEq (s : ℝ) : f P s = radialPV (P / p) (mixedBesselKernel s)
+        ((one_lt_div hp).mpr hP) (intervalIntegrable_shellMixed s ((one_lt_div hp).mpr hP)) := by
+      unfold f radialPV
+      rw [max_eq_right hcut]
     have hs := intervalIntegral.smul_integral_comp_mul_left (a := 0) (b := R) (f P) k
     rw [mul_zero, Complex.real_smul] at hs
     unfold F
@@ -616,6 +631,7 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv 
       intro r _
       dsimp only
       rw [show k * r = p * r / ℏ from div_mul_eq_mul_div p ℏ r]
+      rw [hcutEq]
       exact clean_radialTrace_psi e v m E ℏ P p r hv hh hE hP hp hpsq
     rw [← heq]
     exact h
@@ -627,8 +643,9 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv 
   rw [mem_curry_iff]
   filter_upwards [h, eventually_ge_atTop (0 : ℝ)] with R hr hR
   rw [eventually_curry_iff]
-  filter_upwards [hr, eventually_gt_atTop p] with P hf hP
-  exact (hinner R P hR hP).eventually (mem_of_superset (hu.mem_nhds hf) hUS)
+  filter_upwards [hr, eventually_gt_atTop p,
+    hP'.eventually (eventually_ge_atTop (2 : ℝ))] with P hf hP hcut
+  exact (hinner R P hR hP hcut).eventually (mem_of_superset (hu.mem_nhds hf) hUS)
 
 end
 end QuantumTheory.Models.MassiveDirac

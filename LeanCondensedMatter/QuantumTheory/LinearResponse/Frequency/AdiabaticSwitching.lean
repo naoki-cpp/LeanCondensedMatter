@@ -122,12 +122,13 @@ theorem integrable_adiabaticFrequencySusceptibilityIntegrand_zero_frequency (η 
 /-- At zero frequency, an integrable switched susceptibility has only exponential damping. -/
 theorem adiabaticFrequencyDomainSusceptibility_zero_frequency (η : ℝ)
     (hInt : MeasureTheory.Integrable (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B 0 η)) :
+    have _hdamped := integrable_adiabaticFrequencySusceptibilityIntegrand_zero_frequency
+      U hbar expectation A B η hInt
     adiabaticFrequencyDomainSusceptibility U hbar expectation A B 0 η hInt =
       ∫ τ : ℝ,
         Complex.exp (-(η : ℂ) * (τ : ℂ)) *
           retardedSusceptibility U hbar expectation A B τ 0 := by
-  have hdamped := integrable_adiabaticFrequencySusceptibilityIntegrand_zero_frequency
-    U hbar expectation A B η hInt
+  intro hdamped
   simp only [adiabaticFrequencyDomainSusceptibility,
     adiabaticFrequencySusceptibilityIntegrand_zero_frequency]
 

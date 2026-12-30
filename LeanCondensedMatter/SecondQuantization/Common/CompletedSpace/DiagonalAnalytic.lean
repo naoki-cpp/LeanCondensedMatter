@@ -30,8 +30,9 @@ theorem completedBoundedDiagonalOperator_isPositive_of_nonneg
     ContinuousLinearMap.isPositive_one.smul_of_nonneg
       ((RCLike.ofReal_nonneg (K := ℂ)).mpr (hnonneg c))
   refine (ContinuousLinearMap.isPositive_iff_complex _).2 fun x => ?_
-  rw [lp.inner_eq_tsum]
-  have h := tsum_nonneg (L := .unconditional Config) fun c => (hp c).inner_nonneg_left (x c)
+  have hs := lp.hasSum_inner (𝕜 := ℂ)
+    (completedBoundedDiagonalOperator (fun c => (w c : ℂ)) hC hbound x) x
+  have h := hasSum_le (fun c => (hp c).inner_nonneg_left (x c)) hasSum_zero hs
   exact ⟨(Complex.eq_re_of_ofReal_le (r := 0) h).symm, (Complex.nonneg_iff.mp h).1⟩
 
 /-- The maximal diagonal operator is densely defined for every scalar configuration weight. -/
@@ -46,8 +47,11 @@ private theorem completedDiagonalOperator_isFormalAdjoint_conj (w : Config → �
     (completedDiagonalOperator w).IsFormalAdjoint
       (completedDiagonalOperator fun c => star (w c)) := by
   intro x y
-  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
-  exact tsum_congr fun c => by simp [mul_assoc, mul_left_comm]
+  have hl := lp.hasSum_inner (𝕜 := ℂ) (completedDiagonalOperator w x) y.val
+  have hr := lp.hasSum_inner (𝕜 := ℂ) x.val (completedDiagonalOperator (fun c => star (w c)) y)
+  refine hl.unique (hr.congr_fun ?_)
+  intro c
+  simp [mul_assoc, mul_left_comm]
 
 /-- The adjoint of a maximal diagonal multiplication operator is exactly multiplication by the
 complex-conjugated weight on its maximal weighted `ℓ²` domain. -/

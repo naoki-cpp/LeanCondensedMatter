@@ -59,19 +59,30 @@ private theorem grandCanonicalGibbsExpectation_operator_comp_rotate
         (C.ladderOperator create annihilate)
         ((exchangeAlgebra (Mode := Mode)).carriesShift_ladderOperator
           numberOperator_eq_diagonalOperator ξ C)
-  have hcyclic : Finsupp.tsumTrace ((C.ladderOperator create annihilate).comp (W.comp A)) =
-      Finsupp.tsumTrace ((W.comp A).comp (C.ladderOperator create annihilate)) := by
+  have hr : Summable (fun n => Common.matrixCoeff
+      ((W.comp A).comp (C.ladderOperator create annihilate)) n n) := hR
+  have hcyclic : HasSum (fun n =>
+      Common.matrixCoeff ((C.ladderOperator create annihilate).comp (W.comp A)) n n)
+      (Finsupp.tsumTrace ((W.comp A).comp (C.ladderOperator create annihilate)) hr) := by
     cases C with
-    | annihilation i => exact tsumTrace_annihilate_comp i _
-    | creation i => exact tsumTrace_create_comp i _
-  have hW : Finsupp.tsumTrace W ≠ 0 :=
-    tsumTrace_diagonalEvolution_ne_zero ε β μ hsum
-  change Finsupp.tsumTrace (W.comp ((C.ladderOperator create annihilate).comp A)) / Finsupp.tsumTrace W =
-    C.kmsFactor ξ β * (Finsupp.tsumTrace (W.comp (A.comp (C.ladderOperator create annihilate))) / Finsupp.tsumTrace W)
-  apply (div_eq_iff hW).2
-  rw [mul_assoc, div_mul_cancel₀ _ hW, ← LinearMap.comp_assoc, hmove, LinearMap.smul_comp,
-    Finsupp.tsumTrace_smul, LinearMap.comp_assoc, hcyclic,
-    LinearMap.comp_assoc]
+    | annihilation i => exact hasSum_diagonal_annihilate_comp i _ hr
+    | creation i => exact hasSum_diagonal_create_comp i _ hr
+  have hw := (hasSum_diagonalEvolution_grandCanonicalPartitionFunction ε β μ hsum).summable
+  have hW : Finsupp.tsumTrace W hw ≠ 0 := tsumTrace_diagonalEvolution_ne_zero ε β μ hsum
+  change Finsupp.tsumTrace (W.comp ((C.ladderOperator create annihilate).comp A)) hL /
+    Finsupp.tsumTrace W hw =
+    C.kmsFactor ξ β * (Finsupp.tsumTrace ((W.comp A).comp (C.ladderOperator create annihilate)) hr /
+      Finsupp.tsumTrace W hw)
+  rw [← mul_div_assoc]
+  apply congrArg (· / Finsupp.tsumTrace W hw)
+  have hsumL : HasSum (fun n => Common.matrixCoeff
+      (W.comp ((C.ladderOperator create annihilate).comp A)) n n)
+      (C.kmsFactor ξ β * Finsupp.tsumTrace ((W.comp A).comp (C.ladderOperator create annihilate)) hr) := by
+    refine (hcyclic.mul_left (C.kmsFactor ξ β)).congr_fun ?_
+    intro n
+    rw [← LinearMap.comp_assoc, hmove, LinearMap.smul_comp, LinearMap.comp_assoc]
+    rfl
+  exact hsumL.tsum_eq
 
 variable [DecidableEq Mode]
 

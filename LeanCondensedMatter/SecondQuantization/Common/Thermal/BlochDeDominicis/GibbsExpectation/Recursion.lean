@@ -45,8 +45,8 @@ theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : �
       (∑ j : Fin l.length, ζ ^ (j : ℕ) * (l[(j : ℕ)]'j.isLt).2 *
           finiteGibbsExpectation energy β (List.prod ((l.eraseIdx j).map Prod.fst))) /
         (1 - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ)) := by
-  have h := normalizedTsumTrace_eq_peel_div energy β q1 ζ C1 l hC1 hcomm
-    Summable.of_finite (finite_tsumTrace_diagonalEvolution_ne_zero energy β) hne
+  obtain ⟨_, _, h⟩ := normalizedTsumTrace_eq_peel_div energy β q1 ζ C1 l hC1 hcomm
+    Summable.of_finite Summable.of_finite (finite_tsumTrace_diagonalEvolution_ne_zero energy β) hne
   have _hZ := traceFock_diagonalEvolution_ne_zero energy β
   simpa only [tsumTrace_eq_traceFock, ← finiteGibbsExpectation_eq_trace_div,
     ScalarExchange.peelSum, map_sum, map_smul, smul_eq_mul] using h

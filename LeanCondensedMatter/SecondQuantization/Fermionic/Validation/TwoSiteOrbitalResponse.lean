@@ -128,14 +128,11 @@ theorem orbitalChargeResponseChannel_retardedKernel_eq_zero
     expectation channel.measured channel.source τ s else 0) = 0
   rw [hz, ite_self]
 
-/-- In the full Gibbs state the symmetry is derived from the actual
-one-particle Hamiltonian. The fixed measurement has no contact by definition;
-the separately modeled displacement contacts are treated in the one-particle model. -/
-theorem orbitalChargeResponseChannel_causalResponse_gibbs_eq_zero
-    (Δ t β : ℝ) (f : ℝ → ℝ) (τ : ℝ) :
+private theorem orbitalChargeResponseChannel_retardedKernel_gibbs_eq_zero
+    (Δ t β τ s : ℝ) :
     let sys := orbitalFreeSystem Δ t
-    (orbitalChargeResponseChannel t).causalResponse (freePropagatorGroup sys) sys.hbar
-      (QuantumTheory.gibbsState sys.hamiltonian β).expectation f τ = 0 := by
+    (orbitalChargeResponseChannel t).retardedKernel (freePropagatorGroup sys) sys.hbar
+      (QuantumTheory.gibbsState sys.hamiltonian β).expectation τ s = 0 := by
   intro sys
   let ρ := QuantumTheory.gibbsState sys.hamiltonian β
   have hρ : orbitalFockParity.conjStarAlgEquiv ρ.op = ρ.op :=
@@ -143,14 +140,28 @@ theorem orbitalChargeResponseChannel_causalResponse_gibbs_eq_zero
       orbitalFockParity.conjStarAlgEquiv
       orbitalFockParity.toContinuousLinearEquiv.conjContinuousAlgEquiv.continuous
       (orbitalFockParity_hamiltonian Δ t)
-  have hK (s : ℝ) :
-      (orbitalChargeResponseChannel t).retardedKernel (freePropagatorGroup sys) sys.hbar
-        ρ.expectation τ s = 0 :=
-    orbitalChargeResponseChannel_retardedKernel_eq_zero Δ t ρ.expectation
-      (ρ.expectation_conjStarAlgEquiv_of_fixed orbitalFockParity hρ) τ s
-  change (orbitalChargeResponseChannel t).causalResponse (freePropagatorGroup sys) sys.hbar
-    ρ.expectation f τ = 0
-  rw [ResponseChannel.causalResponse]
+  exact orbitalChargeResponseChannel_retardedKernel_eq_zero Δ t ρ.expectation
+    (ρ.expectation_conjStarAlgEquiv_of_fixed orbitalFockParity hρ) τ s
+
+/-- In the full Gibbs state the symmetry is derived from the actual
+one-particle Hamiltonian. The fixed measurement has no contact by definition;
+the separately modeled displacement contacts are treated in the one-particle model. -/
+theorem orbitalChargeResponseChannel_causalResponse_gibbs_eq_zero
+    (Δ t β : ℝ) (f : ℝ → ℝ) (τ : ℝ) :
+    let sys := orbitalFreeSystem Δ t
+    have hK : ∀ s, (orbitalChargeResponseChannel t).retardedKernel (freePropagatorGroup sys)
+        sys.hbar (QuantumTheory.gibbsState sys.hamiltonian β).expectation τ s = 0 :=
+      orbitalChargeResponseChannel_retardedKernel_gibbs_eq_zero Δ t β τ
+    have hi : IntervalIntegrable (fun s => (f s : ℂ) *
+        (orbitalChargeResponseChannel t).retardedKernel (freePropagatorGroup sys) sys.hbar
+          (QuantumTheory.gibbsState sys.hamiltonian β).expectation τ s) MeasureTheory.volume 0 τ := by
+      refine (intervalIntegrable_const (c := (0 : ℂ))).congr ?_
+      intro s _
+      simp only [hK, mul_zero]
+    (orbitalChargeResponseChannel t).causalResponse (freePropagatorGroup sys) sys.hbar
+      (QuantumTheory.gibbsState sys.hamiltonian β).expectation f τ hi = 0 := by
+  intro sys hK hi
+  unfold ResponseChannel.causalResponse
   simp only [hK, mul_zero, intervalIntegral.integral_zero, zero_add]
   exact ResponseChannel.fixed_contactExpectation _ _ _ _ _
 

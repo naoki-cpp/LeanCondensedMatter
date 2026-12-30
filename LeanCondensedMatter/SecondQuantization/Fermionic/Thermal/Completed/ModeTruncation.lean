@@ -182,7 +182,8 @@ theorem tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation
   let w := eigenbasisBoltzmannWeight E β
   have hv := hs w hsum
   have hw : (∑' n, w n) ≠ 0 := (eigenbasisPartitionFunction_pos E β hsum).ne'
-  have _hS (S : Finset Mode) := (completedFreeModeTruncatedPartitionFunction_pos ε β μ S).ne'
+  have hS (S : Finset Mode) : (∑' n, completedFreeModeTruncatedWeight ε β μ S n) ≠ 0 :=
+    (completedFreeModeTruncatedPartitionFunction_pos ε β μ S).ne'
   rw [repr _ w hsum hv hw
     (Common.grandCanonicalGibbsDensityOperator_apply_basis (Config := Occupation Mode) ε β μ hsum)]
   have hZ := tendsto_completedFreeModeTruncatedPartitionFunction ε β μ hsum
@@ -191,8 +192,7 @@ theorem tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation
   filter_upwards [] with S
   have ht := completedFreeModeTruncatedWeight_norm_summable ε β μ S
   have htv := hs _ ht
-  rw [repr _ _ ht htv
-    (completedFreeModeTruncatedPartitionFunction_pos ε β μ S).ne'
+  rw [repr _ _ ht htv (hS S)
     (completedFreeModeTruncatedGibbsDensityOperator_apply_basis ε β μ S)]
   have hrestrict : (∑' n, completedFreeModeTruncatedWeight ε β μ S n • v n) =
       ∑ n ∈ S.powerset, w n • v n := by

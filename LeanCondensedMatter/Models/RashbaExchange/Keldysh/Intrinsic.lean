@@ -38,8 +38,8 @@ variable (D : FieldResponse)
 
 /-- Common denominator after clearing both single-impurity factors in the
 upper circular channel. The diagonal loop is evaluated at the actual density. -/
-def transportDenominator (μ : ℝ) (k : ℂ) : ℂ :=
-  let G := D.loop .retarded μ
+def transportDenominator (μ : ℝ) (k : ℂ) (hr : D.LoopRegular .retarded μ) : ℂ :=
+  let G := D.loop .retarded μ hr
   let u := (D.strength : ℂ)
   (1 - u * G 0 0) * star (1 - u * G 1 1) - u ^ 2 * k
 
@@ -50,7 +50,7 @@ theorem hall_sub_intrinsic_le {a μ n₀ C δ S ε : ℝ} (hM : D.IsMetallicResp
     (hq : D.charge ≠ 0) (hn₀ : 0 < n₀) (hn : n₀ ≤ D.density)
     (hs : D.response.SeaIntegrable a μ D.cutoff)
     (hr : D.response.intrinsic.SeaIntegrable a μ D.cutoff)
-    (hδ : 0 < δ) (hd : δ ≤ ‖D.transportDenominator μ (D.upperPair μ hM.pair)‖)
+    (hδ : 0 < δ) (hd : δ ≤ ‖D.transportDenominator μ (D.upperPair μ hM.pair) (D.loopRegular (hM.equilibrium μ Set.right_mem_uIcc) .retarded)‖)
     (hC : ‖(D.moments hq a μ (hM.momentIntegrable hs)).upper‖ ≤ C)
     (hε : 2 * D.strength ^ 2 * C ≤ ε * (δ * n₀))
     (hsea : ∀ i j, ‖D.response.sigmaII i j a μ D.hbar D.cutoff (hs i j) -
@@ -62,7 +62,7 @@ theorem hall_sub_intrinsic_le {a μ n₀ C δ S ε : ℝ} (hM : D.IsMetallicResp
   have hn' := hn₀.trans_le hn
   let k := D.upperPair μ hM.pair
   let m := D.moments hq a μ (hM.momentIntegrable hs)
-  let G := D.loop .retarded μ
+  let G := D.loop .retarded μ (D.loopRegular (hM.equilibrium μ Set.right_mem_uIcc) .retarded)
   let u := (D.strength : ℂ)
   let A := (1 - u * G 0 0) * star (1 - u * G 1 1)
   have ha : D.weight μ * A = u ^ 2 := by
@@ -70,10 +70,10 @@ theorem hall_sub_intrinsic_le {a μ n₀ C δ S ε : ℝ} (hM : D.IsMetallicResp
     unfold A
     rw [hw, mul_mul_mul_comm, div_mul_cancel₀ _ h₀, mul_comm (star _), ← star_mul,
       div_mul_cancel₀ _ h₁, show star (D.strength : ℂ) = D.strength by simp, sq]
-  have he : D.transportDenominator μ k = (1 - D.weight μ * k) * A := by
+  have he : D.transportDenominator μ k (D.loopRegular (hM.equilibrium μ Set.right_mem_uIcc) .retarded) = (1 - D.weight μ * k) * A := by
     change A - u ^ 2 * k = _
     rw [sub_mul, one_mul, mul_right_comm (D.weight μ), ha]
-  have hd' : D.transportDenominator μ k ≠ 0 := norm_pos_iff.mp (hδ.trans_le hd)
+  have hd' : D.transportDenominator μ k (D.loopRegular (hM.equilibrium μ Set.right_mem_uIcc) .retarded) ≠ 0 := norm_pos_iff.mp (hδ.trans_le hd)
   rw [he] at hd'
   have hk := left_ne_zero_of_mul hd'
   let z := dressed (D.weight μ) m.upper k
@@ -93,7 +93,7 @@ theorem hall_sub_intrinsic_le {a μ n₀ C δ S ε : ℝ} (hM : D.IsMetallicResp
     simp only [Complex.add_re, scaled, Complex.star_def, Complex.conj_re,
       neg_mul, Complex.neg_re, Complex.I_mul_re, neg_neg] at h hb
     linarith only [h, hb]
-  have hz : ‖z‖ * ‖D.transportDenominator μ k‖ = D.strength ^ 2 * ‖m.upper‖ := by
+  have hz : ‖z‖ * ‖D.transportDenominator μ k (D.loopRegular (hM.equilibrium μ Set.right_mem_uIcc) .retarded)‖ = D.strength ^ 2 * ‖m.upper‖ := by
     dsimp only [z]
     rw [← norm_mul, he, ← mul_assoc, dressed_mul m.upper hk, mul_right_comm, ha]
     unfold u
@@ -132,7 +132,7 @@ theorem intrinsic_window {X : ℝ → ℝ → FieldResponse} {params : Hamiltoni
       D.strength = u ∧ D.density = n ∧ D.broadening = η ∧
       ∃ hM : D.IsMetallicResponse a μ,
       ∃ hF : ∀ i j, D.response.SeaBound i j a μ D.cutoff F,
-      δ ≤ ‖D.transportDenominator μ (D.upperPair μ hM.pair)‖ ∧
+      δ ≤ ‖D.transportDenominator μ (D.upperPair μ hM.pair) (D.loopRegular (hM.equilibrium μ Set.right_mem_uIcc) .retarded)‖ ∧
       ‖(D.moments hq a μ (hM.momentIntegrable fun i j => (hF i j).total)).upper‖ ≤ C)
     (ht : ∀ n ∈ Set.Icc n₀ n₁, ∃ f : ℝ → ℝ, Tendsto f (𝓝[>] 0) (𝓝 (total n)) ∧
       ∀ᶠ η in 𝓝[>] (0 : ℝ), ∃ hI hII,

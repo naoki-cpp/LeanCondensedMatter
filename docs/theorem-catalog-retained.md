@@ -635,9 +635,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Bosonic.eigenbasisGibbsSummable_freeEigenvalue_iff_of_finite` — For finite modes and positive inverse temperature, every energy must be strictly positive, and this suffices.
 - `SecondQuantization.Bosonic.eigenbasisGibbsSummable_grandCanonicalEnergy_iff` — For arbitrary modes this characterizes convergence by strict scaled gaps and shifted one-particle summability.
 - `SecondQuantization.Bosonic.eigenbasisGibbsSummable_grandCanonicalEnergy_iff_of_finite` — For finite modes and positive inverse temperature, convergence is equivalent to the chemical potential lying below every energy.
-- `SecondQuantization.Bosonic.tsumTrace_diagonalEvolution_eq_grandCanonicalPartitionFunction` — For summable Boltzmann weights, the free-boson heat diagonal sums to the real grand partition function.
-- `SecondQuantization.Bosonic.tsumTrace_annihilate_comp` — Reindexing occupation states moves annihilation across the algebraic diagonal tsum. The equality neither supplies summability nor makes either product trace class on completed Fock space.
-- `SecondQuantization.Bosonic.tsumTrace_create_comp` — Reindexing occupation states moves creation across the algebraic diagonal tsum, as used in KMS rotation. This does not assert convergence of the diagonal sum or trace class on completed Fock space.
+- `SecondQuantization.Bosonic.hasSum_diagonalEvolution_grandCanonicalPartitionFunction` — For summable Boltzmann weights, the free-boson heat diagonal sums to the real grand partition function.
+- `SecondQuantization.Bosonic.hasSum_diagonal_annihilate_comp` — When the diagonal sum with the annihilation operator on the right converges, reindexing occupations gives the same sum with the operator on the left.
+- `SecondQuantization.Bosonic.hasSum_diagonal_create_comp` — When the diagonal sum with the creation operator on the right converges, reindexing occupations gives the same sum with the operator on the left.
 - `SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_boson` — Normalizes every bosonic pairing weight to one without counting crossings.
 - `SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_fermion` — Exposes the fermionic crossing sign for the grand-canonical Gibbs pairing sum.
 - `SecondQuantization.Common.BlochDeDominicis.four_position_pairings_and_weights` — Checks exhaustiveness and the adjacent, crossing and nested weights (1, ζ, 1) in the four-point formula.

@@ -81,7 +81,10 @@ theorem integral_fermiDiracDerivativeProfile :
     (∫ x : ℝ, fermiDiracDerivativeProfile x) = 1 := by
   have _hi := integrable_fermiDiracDerivativeProfile
   have _hpow := integrableOn_Ioi_rpow_of_lt (a := ((-2 : ℤ) : ℝ)) (by norm_num) zero_lt_one
+  have hpre := integrableOn_shifted_rpow
   have hs := integrableOn_shifted_rpow_Ioi
+  have hshift : IntegrableOn (fun y : ℝ => (y + 1) ^ ((-2 : ℤ) : ℝ))
+      (Set.Ioi (1 - 1)) := by rwa [sub_self]
   have _hexp := (integrable_comp_exp (fun y => (y + 1) ^ ((-2 : ℤ) : ℝ))).mpr hs
   have shift := (measurePreserving_add_right volume (1 : ℝ)).setIntegral_preimage_emb
     (Homeomorph.addRight (1 : ℝ)).measurableEmbedding (fun y => y ^ ((-2 : ℤ) : ℝ)) (Set.Ioi 1)

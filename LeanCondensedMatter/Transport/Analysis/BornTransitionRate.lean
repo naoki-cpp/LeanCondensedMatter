@@ -59,6 +59,18 @@ theorem tendsto_integral_regularizedBornRate
     Tendsto (fun η : ℝ => ∫ gap in -radius..radius,
       regularizedBornRate hbar η hhbar.ne' gap (weight gap))
       (nhdsWithin 0 (Set.Ioi 0)) (nhds ((2 * Real.pi / hbar) * weight 0)) := by
+  have horder : -radius ≤ radius := neg_le_self hradius.le
+  have hw (γ : ℝ) (hγ : 0 < γ) : IntervalIntegrable
+      (fun gap => Lorentzian.spectralKernel gap γ * weight gap) volume (-radius) radius :=
+    ((Lorentzian.continuous_spectralKernel_fixed_broadening γ hγ.ne').continuousOn.mul
+      hweight).intervalIntegrable_of_Icc horder
+  have hscaled (η : ℝ) (hη : 0 < η) : IntervalIntegrable
+      (fun gap => Lorentzian.spectralKernel gap (hbar * η) * weight gap) volume (-radius) radius :=
+    hw _ (mul_pos hhbar hη)
+  have _hi (η : ℝ) (hη : 0 < η) : IntervalIntegrable
+      (fun gap => regularizedBornRate hbar η hhbar.ne' gap (weight gap)) volume (-radius) radius := by
+    simp_rw [regularizedBornRate_eq_energyWidth _ _ _ _ hhbar hη, mul_assoc]
+    exact (hscaled η hη).const_mul _
   have h := Lorentzian.tendsto_integral_spectralKernel_mul_rclike (fun p => weight p.1)
     radius hradius
     ⟨1, by norm_num, hweight.comp continuous_fst.continuousOn (fun _ hp => hp.1)⟩
@@ -98,6 +110,15 @@ theorem tendsto_radial_integral_regularizedBornRate
         (radialDensityOfStates d coefficient pF (slope pF) hd (hslopePos pF hpF).ne' * weight pF))) := by
   have hc : ContinuousOn gap (Set.Icc a b) :=
     fun x hx => (hderiv x hx).continuousAt.continuousWithinAt
+  have _hi (η : ℝ) (hη : 0 < η) : IntervalIntegrable (fun p =>
+      regularizedBornRate hbar η hhbar.ne' (gap p) (weight p) *
+        (coefficient * ((d : ℝ) * p ^ (d - 1)))) volume a b := by
+    have hker := (Lorentzian.continuous_spectralKernel_fixed_broadening η hη.ne').comp_continuousOn
+      (hc.div_const hbar)
+    exact (((continuousOn_const.mul hker).mul hweight).mul
+      (continuousOn_const.mul (continuousOn_const.mul (continuousOn_id.pow _)))).intervalIntegrable_of_Icc hab
+  have _hd (x : ℝ) (hx : x ∈ interior (Set.Icc a b)) :=
+    (hderiv x (interior_subset hx)).differentiableAt
   have hmono := strictMonoOn_of_deriv_pos (convex_Icc a b) hc fun x hx =>
     (hderiv x (interior_subset hx)).deriv.symm ▸ hslopePos x (interior_subset hx)
   have himage := hc.image_Icc_of_monotoneOn hab hmono.monotoneOn

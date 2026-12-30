@@ -83,6 +83,15 @@ theorem tendsto_integral_weighted_targetCenteredBastinBandPairContribution_re_be
     simp [interbandEnergyGap, bandEnergy, h] at hgap
   let target := bandEnergy params band px py
   let source := bandEnergy params (oppositeBand band) px py
+  have _hgap : (target - source) ^ 2 ≠ 0 :=
+    pow_ne_zero 2 (abs_pos.mp (hradiusPos.trans hradius))
+  have _hscalar (Γ : ℝ) (hΓ : 0 < Γ) (u v : ℂ) :
+      IntervalIntegrable (fun x => (occupation (target + x) : ℂ) *
+        scalarBastinBandPairContribution source target (target + x) Γ u v)
+        MeasureTheory.volume (-radius) radius :=
+    (occupation_offset hradiusPos hoccupation).mul_continuousOn
+      ((continuous_scalarBastinBandPairContribution_energy _ _ _ _ _ hΓ.ne').comp
+        (continuous_const.add continuous_id)).continuousOn
   rw [neg_mul, neg_mul, ← mul_neg,
     ← interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
       params band px py hE]
@@ -168,6 +177,13 @@ theorem tendsto_antisymmetricCleanBastinPointResponse_targetCentered
     intro x hx
     change e - radius ≤ e + x ∧ e + x ≤ e + radius
     exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  have _hscalar (Γ : ℝ) (hΓ : 0 < Γ) (y z : ℝ) (u v : ℂ) :
+      IntervalIntegrable (fun x => (f (e + x) : ℂ) *
+        scalarBastinBandPairContribution y z (e + x) Γ u v)
+        MeasureTheory.volume (-radius) radius :=
+    (occupation_offset hr hf).mul_continuousOn
+      ((continuous_scalarBastinBandPairContribution_energy _ _ _ _ _ hΓ.ne').comp
+        (continuous_const.add continuous_id)).continuousOn
   have _hi (Γ : ℝ) (hΓ : 0 < Γ) (a : TwoBand) : IntervalIntegrable
       (fun x => (f (e+x) : ℂ) * hallPair params a px py Γ (e+x))
       MeasureTheory.volume (-radius) radius :=
@@ -189,6 +205,8 @@ theorem tendsto_antisymmetricCleanBastinPointResponse_targetCentered
   rw [hallBlock_gap params b px py hE] at ht
   rw [show ∀ z : ℝ, 2 * Real.pi * -z = -2 * Real.pi * z by intro z; ring] at ht
   simp only [Function.comp_def, Complex.zero_re] at hs
+  have _hpos (Γ : Set.Ioi (0 : ℝ)) (a : TwoBand) := _hi Γ Γ.property a
+  have _hpos' (Γ : Set.Ioi (0 : ℝ)) (a : TwoBand) := _hj Γ Γ.property a
   have ha (Γ : Set.Ioi (0 : ℝ)) (a : TwoBand) : (∫ x in -radius..radius,
       (f (e + x) : ℂ) * hallPair params a px py Γ (e+x)) =
         ∫ E in e-radius..e+radius, (f E : ℂ) * hallPair params a px py Γ E := by
@@ -262,7 +280,11 @@ theorem tendsto_antisymmetricCleanBastinPointResponse_bothBands
     rw [hallBlock_gap params b px py hE] at ht
     rw [show ∀ z : ℝ, 2 * Real.pi * -z = -2 * Real.pi * z by intro z; ring] at ht
     apply ht.congr'
-    filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with Γ hΓ
+    have hpos : ∀ᶠ Γ in nhdsWithin (0 : ℝ) (Set.Ioi 0), 0 < Γ := self_mem_nhdsWithin
+    refine hpos.mono ?_
+    intro Γ hΓ
+    have _hw' := _hw Γ hΓ b
+    have _hi' := _hi Γ hΓ b
     apply congrArg Complex.re
     apply intervalIntegral.integral_congr
     intro x hx
@@ -275,10 +297,13 @@ theorem tendsto_antisymmetricCleanBastinPointResponse_bothBands
     rw [sum_band]
     dsimp [e]
     ring]
-  apply (((hb .lower).add (hb .upper)).comp tendsto_width).congr'
+  have _hpos (Γ : Set.Ioi (0 : ℝ)) (a : TwoBand) := _hi Γ Γ.property a
+  have ht := ((hb .lower).add (hb .upper)).comp tendsto_width
+  simp only [Function.comp_def] at ht
+  apply ht.congr'
   refine Eventually.of_forall fun Γ => ?_
   have hΓ : 0 < (Γ : ℝ) := Γ.property
-  simp only [Function.comp_apply]
+  dsimp only
   rw [pointResponse_eq_pairIntegrals params .lower _ _ _ _ _ _ hE hΓ hab hf, Complex.add_re, oppositeBand_lower]
 
 end

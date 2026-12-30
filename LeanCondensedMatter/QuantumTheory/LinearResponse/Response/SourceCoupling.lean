@@ -138,14 +138,20 @@ theorem ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retard
     (hInt : IntervalIntegrable
       (timeDependentInteractionPerturbation U
         (sourceCoupledPerturbation f channel.source)) MeasureTheory.volume 0 t) :
+    have hr : IntervalIntegrable (fun s => (f s : ℂ) *
+        channel.retardedKernel U hbar expectation t s) MeasureTheory.volume 0 t := by
+      have hc := intervalIntegrable_sourceCoupled_commutator U expectation f channel.source channel.measured hInt
+      have heq := sourceCoupled_response_eqOn U hbar expectation f channel.source channel.measured ht.1
+      exact (intervalIntegrable_congr (heq.mono uIoc_subset_uIcc)).mp
+        (hc.smul (-(Complex.I / (hbar : ℂ))))
     HasDerivAt
       (fun lam : ℝ => timeDependentPerturbedExpectationFunctional U hbar expectation
         (sourceCoupledPerturbation f channel.source) lam t (A lam))
-      (channel.causalResponse U hbar expectation f t) 0 := by
-  have hc := intervalIntegrable_sourceCoupled_commutator U expectation f channel.source channel.measured hInt
-  have heq := sourceCoupled_response_eqOn U hbar expectation f channel.source channel.measured ht.1
-  have hr := (intervalIntegrable_congr (heq.mono uIoc_subset_uIcc)).mp
-    (hc.smul (-(Complex.I / (hbar : ℂ))))
+      (channel.causalResponse U hbar expectation f t hr) 0 := by
+  intro hr
+  have hret : IntervalIntegrable (fun s => (f s : ℂ) *
+      retardedSusceptibility U hbar expectation channel.measured channel.source t s)
+      MeasureTheory.volume 0 t := hr
   have hc₀ := intervalIntegrable_sourceCoupled_commutator U expectation f channel.source (A 0) hInt
   have h := hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_kubo
     U hbar expectation (V := sourceCoupledPerturbation f channel.source)

@@ -103,16 +103,19 @@ def SolvesAt (E : ℝ) : Prop :=
   IsAxialTMatrixSolution D.params D.density D.strength D.hbar D.cutoff
     (spectralParameter .retarded E D.broadening) (D.scalar E) (D.axial E)
 
-/-- Momentum integral in the self-consistent impurity denominator. -/
-def loop (s : SpectralSide) (E : ℝ) : PauliMatrix :=
-  localGreenMatrix D.params (spectralParameter s E D.broadening)
-    (D.selfEnergy s E) D.hbar D.cutoff
+/-- The angular propagator has an inverse throughout the physical radial interval. -/
+def LoopRegular (s : SpectralSide) (E : ℝ) : Prop :=
+  ∀ p ∈ Set.uIcc 0 D.cutoff, ∀ θ : ℝ,
+    IsUnit (D.shift s (p * Real.cos θ) (p * Real.sin θ) E)
 
-/-- Inverse conditions and self-energy equation on either spectral side. -/
-theorem equilibrium {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
-    let G := D.loop s E
-    (∀ p ∈ Set.uIcc 0 D.cutoff, ∀ θ : ℝ,
-      IsUnit (D.shift s (p * Real.cos θ) (p * Real.sin θ) E)) ∧
+/-- Momentum integral in the self-consistent impurity denominator. -/
+def loop (s : SpectralSide) (E : ℝ) (h : D.LoopRegular s E) : PauliMatrix :=
+  localGreenMatrix D.params (spectralParameter s E D.broadening)
+    (D.selfEnergy s E) D.hbar D.cutoff h
+
+private theorem loop_equation {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
+    ∃ hr : D.LoopRegular s E,
+    let G := D.loop s E hr
     ∃ h : IsUnit (1 - (D.strength : ℂ) • G),
       D.selfEnergy s E = scalarImpuritySelfEnergy D.density D.strength G h := by
   unfold SolvesAt at sol
@@ -120,10 +123,23 @@ theorem equilibrium {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
   · exact (selfConsistentTMatrix_iff _ _ _ _ _ _ _ _).mpr sol
   · exact (selfConsistentTMatrix_iff _ _ _ _ _ _ _ _).mpr sol.opposite
 
+/-- Either spectral side is regular at a solution of the retarded equations. -/
+theorem loopRegular {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) : D.LoopRegular s E :=
+  (D.loop_equation sol s).choose
+
+/-- Inverse conditions and self-energy equation on either spectral side. -/
+theorem equilibrium {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
+    let G := D.loop s E (D.loopRegular sol s)
+    (∀ p ∈ Set.uIcc 0 D.cutoff, ∀ θ : ℝ,
+      IsUnit (D.shift s (p * Real.cos θ) (p * Real.sin θ) E)) ∧
+    ∃ h : IsUnit (1 - (D.strength : ℂ) • G),
+      D.selfEnergy s E = scalarImpuritySelfEnergy D.density D.strength G h :=
+  ⟨D.loopRegular sol s, (D.loop_equation sol s).choose_spec⟩
+
 /-- Single-impurity amplitude on either side with its inverse supplied by
 the retarded solution and adjoint transport. -/
 def amplitude {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) : PauliOperator :=
-  toOp (scalarImpurityTMatrix (D.strength : ℂ) (D.loop s E) (by
+  toOp (scalarImpurityTMatrix (D.strength : ℂ) (D.loop s E (D.loopRegular sol s)) (by
     obtain ⟨h, _⟩ := (D.equilibrium sol s).2
     exact h))
 

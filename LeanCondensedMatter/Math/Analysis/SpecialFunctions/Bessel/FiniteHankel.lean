@@ -49,14 +49,27 @@ theorem hasDerivAt_mul_scaled_besselJ_one (p t : ℝ) :
     Complex.ofReal_mul] at *
   linear_combination hr / 2
 
+theorem intervalIntegrable_hankelIntegrand (L s : ℝ) :
+    IntervalIntegrable (fun t => J₀ t * ((L : ℂ) * J₁ (L * t))) volume 0 s :=
+  (continuous_besselJ_zero_real.mul (continuous_const.mul
+    (continuous_besselJ_one_real.comp (continuous_const.mul continuous_id)))).intervalIntegrable _ _
+
 /-- The finite order-zero Hankel projection of the unit-frequency shell,
 multiplied by the radius. -/
 def hankelShellProjection (L s : ℝ) : ℂ :=
+  have _hi := intervalIntegrable_hankelIntegrand L s
   ∫ t in (0 : ℝ)..s, J₀ t * ((L : ℂ) * J₁ (L * t))
+
+theorem continuous_hankelShellProjection (L : ℝ) : Continuous (hankelShellProjection L) :=
+  intervalIntegral.continuous_primitive (continuous_besselJ_zero_real.mul (continuous_const.mul
+    (continuous_besselJ_one_real.comp (continuous_const.mul continuous_id)))).intervalIntegrable 0
 
 private theorem lommel_integral (p s : ℝ) :
     (1 - (p : ℂ) ^ 2) * (∫ t in (0 : ℝ)..s, (t : ℂ) * J₀ t * J₀ (p * t)) =
       (s : ℂ) * (J₁ s * J₀ (p * s) - (p : ℂ) * J₀ s * J₁ (p * s)) := by
+  have hi : IntervalIntegrable (fun t : ℝ => (t : ℂ) * J₀ t * J₀ (p * t)) volume 0 s :=
+    ((Complex.continuous_ofReal.mul continuous_besselJ_zero_real).mul
+      (continuous_besselJ_zero_real.comp (continuous_const.mul continuous_id))).intervalIntegrable _ _
   let F (t : ℝ) := (t : ℂ) * J₁ t * J₀ (p * t) - (p : ℂ) * J₀ t * (t * J₁ (p * t))
   have hd (t : ℝ) : HasDerivAt F ((1 - (p : ℂ) ^ 2) * (t * J₀ t * J₀ (p * t))) t := by
     have h₁ : HasDerivAt (fun x : ℝ => (x : ℂ) * J₁ x) (t * J₀ t) t := by
@@ -66,8 +79,7 @@ private theorem lommel_integral (p s : ℝ) :
         (hasDerivAt_mul_scaled_besselJ_one p t))).congr_deriv
     ring
   rw [← intervalIntegral.integral_const_mul, intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun t _ => hd t) ((continuous_const.mul ((Complex.continuous_ofReal.mul continuous_besselJ_zero_real).mul
-      (continuous_besselJ_zero_real.comp (continuous_const.mul continuous_id)))).intervalIntegrable _ _)]
+    (fun t _ => hd t) (hi.const_mul _)]
   simp only [F, Complex.ofReal_zero, zero_mul, mul_zero]
   ring
 
@@ -92,21 +104,39 @@ theorem integral_bessel_minor (L s : ℝ) (hL : 0 ≤ L) (hs : 0 ≤ s) :
     rw [Measure.prod_restrict]
     exact (hc.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
       (Set.prod_mono Set.Ioc_subset_Icc_self Set.Ioc_subset_Icc_self)
+  have _hweight (p : ℝ) : IntervalIntegrable (fun t : ℝ => (t : ℂ) * J₀ t * J₀ (p * t))
+      volume 0 s :=
+    ((Complex.continuous_ofReal.mul continuous_besselJ_zero_real).mul
+      (continuous_besselJ_zero_real.comp (continuous_const.mul continuous_id))).intervalIntegrable _ _
+  have hi : IntervalIntegrable (fun p => ∫ t in (0 : ℝ)..s, f p t) volume 0 L :=
+    (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hc 0 s).intervalIntegrable _ _
+  have he : (fun p => (s : ℂ) * besselMinor s p) =ᵐ[volume.restrict (Set.uIoc 0 L)]
+      (fun p => ∫ t in (0 : ℝ)..s, f p t) := by
+    rw [Set.uIoc_of_le hL]
+    filter_upwards [ae_restrict_of_ae ((volume : Measure ℝ).ae_ne 1),
+      ae_restrict_mem measurableSet_Ioc] with p hp hp'
+    have hn : 1 - (p : ℂ) ^ 2 ≠ 0 := by
+      exact_mod_cast (show 1 - p ^ 2 ≠ 0 by
+        intro h
+        apply hp
+        nlinarith [hp'.1])
+    simp only [besselMinor, ite_eq_right hn, f, intervalIntegral.integral_const_mul (p : ℂ)]
+    field_simp
+    linear_combination -p * lommel_integral p s
+  have _hm : IntervalIntegrable (besselMinor s) volume 0 L := by
+    by_cases hz : s = 0
+    · subst s
+      rw [show besselMinor 0 = fun _ => 0 from by
+        funext p
+        simp [besselMinor, Complex.besselJ_zero]]
+      exact intervalIntegrable_const
+    have hn := Complex.ofReal_ne_zero.mpr hz
+    simpa only [← mul_assoc, inv_mul_cancel₀ hn, one_mul] using
+      (hi.congr_ae he.symm).const_mul (s : ℂ)⁻¹
   calc
     _ = ∫ p in (0 : ℝ)..L, ∫ t in (0 : ℝ)..s, f p t := by
       rw [← intervalIntegral.integral_const_mul]
-      apply intervalIntegral.integral_congr_ae
-      filter_upwards [(volume : Measure ℝ).ae_ne 1] with p hp
-      rw [Set.uIoc_of_le hL]
-      intro hp'
-      have hn : 1 - (p : ℂ) ^ 2 ≠ 0 := by
-        exact_mod_cast (show 1 - p ^ 2 ≠ 0 by
-          intro h
-          apply hp
-          nlinarith [hp'.1])
-      simp only [besselMinor, ite_eq_right hn, f, intervalIntegral.integral_const_mul (p : ℂ)]
-      field_simp
-      linear_combination -p * lommel_integral p s
+      exact intervalIntegral.integral_congr_ae_restrict he
     _ = ∫ t in (0 : ℝ)..s, ∫ p in (0 : ℝ)..L, f p t := by
       simp only [intervalIntegral.integral_of_le hL, intervalIntegral.integral_of_le hs]
       exact integral_integral_swap hint
@@ -126,6 +156,11 @@ theorem integral_bessel_minor (L s : ℝ) (hL : 0 ≤ L) (hs : 0 ≤ s) :
 private theorem projection_by_parts (L s : ℝ) :
     hankelShellProjection L s = 1 - J₀ s * J₀ (L * s) -
       ∫ t in (0 : ℝ)..s, J₁ t * J₀ (L * t) := by
+  have _hi : IntervalIntegrable (fun t => J₁ t * J₀ (L * t)) volume 0 s :=
+    (continuous_besselJ_one_real.mul
+      (continuous_besselJ_zero_real.comp (continuous_const.mul continuous_id))).intervalIntegrable _ _
+  have _hneg : IntervalIntegrable (fun t => -J₁ t * -J₀ (L * t)) volume 0 s := by
+    simpa only [neg_mul_neg] using _hi
   have h := intervalIntegral.integral_mul_deriv_eq_deriv_mul
     (a := 0) (b := s) (u := J₀) (v := fun t => -J₀ (L * t))
     (u' := fun t => -J₁ t) (v' := fun t => (L : ℂ) * J₁ (L * t))
@@ -158,10 +193,13 @@ theorem tendsto_integral_mul_hankelShellProjection (R : ℝ) (hR : 0 ≤ R) (g :
     (hg : IntervalIntegrable g volume 0 R) :
     Tendsto (fun L => ∫ s in (0 : ℝ)..R, g s * hankelShellProjection L s) atTop
       (𝓝 (∫ s in (0 : ℝ)..R, g s)) := by
+  have _hi (L : ℝ) : IntervalIntegrable (fun s => g s * hankelShellProjection L s) volume 0 R :=
+    hg.mul_continuousOn (continuous_hankelShellProjection L).continuousOn
   obtain ⟨B, hB⟩ := (isCompact_Icc (a := 0) (b := R)).exists_bound_of_continuousOn
     continuous_besselJ_one_real.continuousOn
   have hF (L : ℝ) : Continuous (fun t => J₁ t * J₀ (L * t)) :=
     continuous_besselJ_one_real.mul (continuous_besselJ_zero_real.comp (continuous_const.mul continuous_id))
+  have _hF (L s : ℝ) := (hF L).intervalIntegrable (μ := volume) 0 s
   have hb (L t : ℝ) (ht : t ∈ Set.Icc 0 R) : ‖J₁ t * J₀ (L * t)‖ ≤ B := by
     rw [norm_mul]
     exact (mul_le_of_le_one_right (norm_nonneg _) (norm_besselJ_zero_le_one _)).trans (hB t ht)

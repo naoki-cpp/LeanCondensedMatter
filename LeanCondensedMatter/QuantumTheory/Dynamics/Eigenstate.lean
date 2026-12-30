@@ -89,7 +89,8 @@ theorem inner_backwardHeisenbergLaplaceTransform_of_eigenvectors
   have _hz : z ≠ 0 := fun h => by simp [h] at hz
   have _hne : -z ≠ 0 := fun h => by simp [h] at hz
   rw [show (∫ τ : ℝ in Set.Ioi 0, Complex.exp (-z * (τ : ℂ))) = z⁻¹ by
-    simpa using integral_exp_mul_complex_Ioi (a := -z) hz 0]
+    simpa only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, neg_div_neg_eq, one_div] using
+      integral_exp_mul_complex_Ioi (a := -z) hz 0]
 
 end
 end QuantumTheory.LinearResponse

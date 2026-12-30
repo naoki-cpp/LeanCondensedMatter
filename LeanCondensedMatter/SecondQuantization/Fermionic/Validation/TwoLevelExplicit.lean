@@ -57,6 +57,10 @@ theorem twoLevel_scalarCurrent_spectralTraceSum
         (((spectralParameter .retarded energy broadening)⁻¹) ^ 2 -
           ((spectralParameter .advanced energy broadening)⁻¹) ^ 2) := by
   classical
+  have hr : spectralParameterOfRegulator energy broadening ≠ 0 := by
+    simpa using spectralParameterOfRegulator_sub_real_ne_zero energy broadening 0 _hb
+  have ha : spectralParameterOfRegulator energy (-broadening) ≠ 0 := by
+    simpa using spectralParameterOfRegulator_sub_real_ne_zero energy (-broadening) 0 (neg_ne_zero.mpr _hb)
   simp [regularizedBastinSpectralTraceSum, scalarBastinBandPairContribution,
     scalarSpectralDifferenceCoefficient, Fintype.sum_prod_type, scalarResolventCoefficient,
     twoLevelScalarCurrent, orthonormal_iff_ite.mp basis.orthonormal]
@@ -68,6 +72,10 @@ theorem twoLevel_scalarCurrent_spectralTraceSum_one_one
     regularizedBastinSpectralTraceSum
         basis (fun _ => 0)
         twoLevelScalarCurrent twoLevelScalarCurrent 1 1 = -2 := by
+  have hr : spectralParameterOfRegulator 1 1 ≠ 0 := by
+    simpa using spectralParameterOfRegulator_sub_real_ne_zero 1 1 0 one_ne_zero
+  have ha : spectralParameterOfRegulator 1 (-1) ≠ 0 := by
+    simpa using spectralParameterOfRegulator_sub_real_ne_zero 1 (-1) 0 (neg_ne_zero.mpr one_ne_zero)
   have _hd : Complex.normSq (QuantumTheory.Transport.spectralParameterOfRegulator 1 1) ≠ 0 := by
     norm_num [QuantumTheory.Transport.spectralParameterOfRegulator, Complex.normSq_apply]
   have _hd' : Complex.normSq (QuantumTheory.Transport.spectralParameterOfRegulator 1 (-1)) ≠ 0 := by

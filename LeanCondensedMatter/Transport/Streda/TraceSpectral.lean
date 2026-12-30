@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Transport.Streda.TraceRepresentation
+import LeanCondensedMatter.Transport.Streda.InterbandPole
 import LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin
 import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 
@@ -11,8 +12,9 @@ The ordinary trace runs over an orthonormal eigenbasis, counting degeneracies.
 It is not a normalized expectation. Occupation weights only the energy integral;
 see García, Covaci and Rappoport, arXiv:1410.8140v2, Eq. (1) and the spectral
 resolution (8). We use the exact finite sum, not their Chebyshev approximation.
-Positive width gives the physical retarded/advanced convention; changing its sign
-exchanges the two sides. At literal zero the difference vanishes, not its one-sided limit. This is the rank-one specialization of the finite-projector
+Positive width gives the physical retarded/advanced convention. Changing its sign
+exchanges the two sides. The energy integral requires nonzero width.
+This is the rank-one specialization of the finite-projector
 Bastin trace, with vertex order from Bonbien–Manchon, Eq. (5).
 
 No contact cancellation, physical normalization or zero-broadening limit is assumed.
@@ -22,7 +24,7 @@ namespace QuantumTheory
 namespace Transport
 
 open scoped BigOperators
-open ContinuousLinearMap
+open ContinuousLinearMap MeasureTheory
 
 noncomputable section
 
@@ -40,11 +42,21 @@ noncomputable def regularizedBastinSpectralTraceSum
   ∑ p : ι × ι, scalarBastinBandPairContribution (eigenvalue p.2) (eigenvalue p.1)
     energy broadening (F p.1 p.2) (F p.2 p.1)
 
+/-- With nonzero width the spectral sum is continuous, including at repeated eigenvalues. -/
+theorem continuous_regularizedBastinSpectralTraceSum (Γ : ℝ) (hΓ : Γ ≠ 0) :
+    Continuous (fun E => regularizedBastinSpectralTraceSum basis eigenvalue current₁ current₂ E Γ) := by
+  unfold regularizedBastinSpectralTraceSum
+  exact continuous_finsetSum _ fun _ _ =>
+    continuous_scalarBastinBandPairContribution_energy _ _ _ _ _ hΓ
+
 /-- Occupation-weighted finite eigenbasis spectral energy integral associated with the canonical
 ordinary-trace Bastin kernel. -/
 noncomputable def regularizedBastinSpectralEnergyIntegral
     (broadening lowerEnergy upperEnergy : ℝ)
-    (occupation : ℝ → ℂ) : ℂ :=
+    (occupation : ℝ → ℂ) (hΓ : broadening ≠ 0)
+    (hf : IntervalIntegrable occupation volume lowerEnergy upperEnergy) : ℂ :=
+  have _hi := hf.mul_continuousOn
+    (continuous_regularizedBastinSpectralTraceSum basis eigenvalue current₁ current₂ broadening hΓ).continuousOn
   ∫ energy in lowerEnergy..upperEnergy,
     occupation energy *
       regularizedBastinSpectralTraceSum
@@ -79,16 +91,25 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
   ring
 
 /-- The finite-window occupation-weighted integral obeys the same exact spectral identity
-for every fixed real width, independently of any limiting procedure. -/
+at every fixed nonzero width for an interval-integrable occupation. -/
 theorem regularizedTracedBastinEnergyIntegral_eq_spectral
     (broadening lowerEnergy upperEnergy : ℝ)
-    (occupation : ℝ → ℂ) :
+    (occupation : ℝ → ℂ) (hΓ : broadening ≠ 0)
+    (hf : IntervalIntegrable occupation volume lowerEnergy upperEnergy) :
     regularizedTracedBastinEnergyIntegral
         hamiltonian current₁ current₂ broadening
           lowerEnergy upperEnergy occupation =
       regularizedBastinSpectralEnergyIntegral
         basis eigenvalue current₁ current₂ broadening
-          lowerEnergy upperEnergy occupation := by
+          lowerEnergy upperEnergy occupation hΓ hf := by
+  have hi := hf.mul_continuousOn
+    (continuous_regularizedBastinSpectralTraceSum basis eigenvalue current₁ current₂ broadening hΓ).continuousOn
+  have _ht : IntervalIntegrable (fun E => occupation E *
+      regularizedBastinTraceIntegrand hamiltonian current₁ current₂ E broadening)
+      volume lowerEnergy upperEnergy := by
+    simp_rw [regularizedBastinTraceIntegrand_eq_spectral_sum
+      basis eigenvalue current₁ current₂ hself hdiag _ broadening]
+    exact hi
   unfold regularizedTracedBastinEnergyIntegral
     regularizedBastinSpectralEnergyIntegral
   simp_rw [regularizedBastinTraceIntegrand_eq_spectral_sum

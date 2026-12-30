@@ -58,19 +58,24 @@ private theorem translated_diff (s z K : ℝ) (hs : 4 ≤ s) (hz : 0 ≤ z) (hz'
     (h : ∀ x y : ℝ, s / 2 ≤ x → s / 2 ≤ y → ‖J₁ x * J₁ y‖ ≤ K / s) :
     ‖translatedPair z s - translatedPair z (s - z)‖ ≤ K / s * (4 / s) * z := by
   have hs' : 0 < s := by linarith
+  have ht_ne (t : ℝ) (ht : s / 2 ≤ t) : (t : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (show 0 < t by linarith).ne'
   have hb (t : ℝ) (ht : s / 2 ≤ t) : ‖(t : ℂ)⁻¹‖ ≤ 2 / s := by
     have ht' : 0 < t := by linarith
     rw [norm_inv, Complex.norm_real, Real.norm_of_nonneg ht'.le, ← one_div]
     exact (div_le_div_iff₀ ht' hs').2 (by linarith)
-  have he := (convex_Ici (s / 2)).norm_image_sub_le_of_norm_hasDerivWithin_le
-    (f := translatedPair z)
-    (f' := fun t => -(J₁ t * J₁ (t + z)) * ((t : ℂ)⁻¹ + ((t + z : ℝ) : ℂ)⁻¹))
-    (C := K / s * (4 / s))
-    (fun t (ht : s / 2 ≤ t) => (translated_deriv z t (by linarith) (by linarith)).hasDerivWithinAt)
+  have hd (t : ℝ) (ht : s / 2 ≤ t) : DifferentiableAt ℝ (translatedPair z) t :=
+    have _ht := ht_ne t ht
+    have _htz := ht_ne (t + z) (by linarith)
+    (translated_deriv z t (by linarith) (by linarith)).differentiableAt
+  have he := (convex_Ici (s / 2)).norm_image_sub_le_of_norm_deriv_le
+    (f := translatedPair z) (C := K / s * (4 / s)) hd
     (by
       intro t ht
       change s / 2 ≤ t at ht
-      rw [norm_mul, norm_neg]
+      have _ht := ht_ne t ht
+      have _htz := ht_ne (t + z) (by linarith)
+      rw [(translated_deriv z t (by linarith) (by linarith)).deriv, norm_mul, norm_neg]
       apply mul_le_mul (h t (t+z) ht (by linarith)) _ (norm_nonneg _)
         ((norm_nonneg _).trans (h t t ht ht))
       exact (norm_add_le _ _).trans ((add_le_add (hb t ht) (hb (t+z) (by linarith))).trans

@@ -21,8 +21,8 @@ No transport, current-density, conductivity, Kubo–Bastin, or Středa semantics
 Those remain downstream specializations.
 
 Channel evaluation takes a one-parameter unitary group and a nonzero `hbar`, rather than a
-bounded Hamiltonian. The contact expectation only uses the group. This evaluation does not itself
-derive a perturbative response or assert integrability; those hypotheses remain with the callers.
+bounded Hamiltonian. The contact expectation only uses the group. Evaluation of the causal
+response requires integrability of the source-weighted retarded kernel on the observation interval.
 -/
 
 namespace QuantumTheory
@@ -90,7 +90,9 @@ noncomputable def causalResponse
     (channel : ResponseChannel H)
     (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
     (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
-    (f : ℝ → ℝ) (t : ℝ) : ℂ :=
+    (f : ℝ → ℝ) (t : ℝ)
+    (_hInt : IntervalIntegrable (fun s => (f s : ℂ) * channel.retardedKernel U hbar expectation t s)
+      MeasureTheory.volume 0 t) : ℂ :=
   (∫ s in (0 : ℝ)..t, (f s : ℂ) * channel.retardedKernel U hbar expectation t s) +
     channel.contactExpectation U expectation t
 
@@ -105,11 +107,17 @@ theorem fixed_contactExpectation
 theorem fixed_causalResponse_eq
     (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) [NeZero hbar]
     (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
-    (measured source : H →L[ℂ] H) (f : ℝ → ℝ) (t : ℝ) :
-    (fixed measured source).causalResponse U hbar expectation f t =
+    (measured source : H →L[ℂ] H) (f : ℝ → ℝ) (t : ℝ)
+    (hInt : IntervalIntegrable (fun s => (f s : ℂ) *
+      retardedSusceptibility U hbar expectation measured source t s) MeasureTheory.volume 0 t) :
+    (fixed measured source).causalResponse U hbar expectation f t hInt =
       ∫ s in (0 : ℝ)..t,
         (f s : ℂ) * retardedSusceptibility U hbar expectation measured source t s := by
-  simp [causalResponse, retardedKernel, contactExpectation, fixed]
+  have hi : IntervalIntegrable (fun s => (f s : ℂ) *
+      (fixed measured source).retardedKernel U hbar expectation t s) MeasureTheory.volume 0 t := hInt
+  unfold causalResponse
+  rw [fixed_contactExpectation, add_zero]
+  rfl
 
 end ResponseChannel
 

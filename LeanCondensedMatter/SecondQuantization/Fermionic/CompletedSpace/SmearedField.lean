@@ -42,9 +42,11 @@ private theorem createFieldCore_anticomm (v w : Mode →₀ ℂ) :
   simp_rw [LinearMap.map_sum₂, map_sum,
     LinearMap.map_smul₂, map_smul, smul_smul, completedAnticomm_annihilate_create,
     smul_ite, smul_zero, Finset.sum_ite_eq]
-  rw [lp.inner_eq_tsum, tsum_eq_sum (s := v.support) (fun i hi => by
+  have hs := lp.hasSum_inner (𝕜 := ℂ)
+    (Common.algebraicToCompleted v) (Common.algebraicToCompleted w)
+  rw [hs.unique (hasSum_sum_of_ne_finset_zero (s := v.support) (fun i hi => by
     change inner ℂ (v i) (w i) = 0
-    rw [Finsupp.notMem_support_iff.mp hi, inner_zero_left]), Finset.sum_smul]
+    rw [Finsupp.notMem_support_iff.mp hi, inner_zero_left])), Finset.sum_smul]
   refine Finset.sum_congr rfl fun i _ => ?_
   change _ = inner ℂ (v i) (w i) • _
   by_cases hi : i ∈ w.support
@@ -149,9 +151,11 @@ theorem norm_completedCreateField (v : Common.CompletedFock Mode) :
   apply le_antisymm
   · exact norm_le_of_mixed_car (completedAnticomm_adjoint_createField v v)
   · have hv := (completedCreateField v).le_opNorm (completedBasisState vacuum)
-    rw [Common.norm_completedBasisState, mul_one, @norm_eq_sqrt_re_inner ℂ,
-      inner_completedCreateField_vacuum, ← @norm_eq_sqrt_re_inner ℂ] at hv
-    exact hv
+    rw [Common.norm_completedBasisState, mul_one] at hv
+    have heq : ‖completedCreateField v (completedBasisState vacuum)‖ = ‖v‖ := by
+      apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+      rw [@norm_sq_eq_re_inner ℂ, inner_completedCreateField_vacuum, @norm_sq_eq_re_inner ℂ]
+    exact heq.symm.le.trans hv
 
 end
 

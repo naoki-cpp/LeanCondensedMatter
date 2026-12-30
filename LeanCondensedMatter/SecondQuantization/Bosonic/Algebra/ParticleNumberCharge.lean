@@ -109,6 +109,11 @@ theorem norm_matrixCoeff_quarticVertexOperator_le (q : NumberConservingVertexLab
   have hd : (w l : ℝ) + 1 ≤ N := by
     have := occupation_le_particleNumber w l
     exact_mod_cast (show w l + 1 ≤ N by omega)
+  have hN : 0 ≤ (N : ℝ) := Nat.cast_nonneg _
+  have hu' : 0 ≤ (particleNumber u : ℝ) := Nat.cast_nonneg _
+  have hck : 0 ≤ ((removeOccupation j (removeOccupation i n)) k : ℝ) + 1 := by positivity
+  have hcl : 0 ≤ ((createOccupation k (removeOccupation j (removeOccupation i n))) l : ℝ) + 1 :=
+    by positivity
   simp only [annihilate_basisState_eq, map_smul, create_basisState_eq, smul_smul,
     Finsupp.smul_apply, smul_eq_mul, basisState, Finsupp.single_apply]
   split

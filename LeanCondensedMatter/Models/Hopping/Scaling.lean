@@ -91,7 +91,10 @@ private theorem tendsto_log_longitudinal_div_barrier :
   rw [zero_sub] at h
   refine h.congr' ?_
   refine ((hp.and hl).and _ht).mono ?_
-  rintro x ⟨⟨hx, hlx⟩, ht'⟩
+  intro x hdata
+  have hx := hdata.1.1
+  have _hlx := hdata.1.2
+  have ht' := hdata.2
   change log (A.prefactor x) / A.barrier x - 1 = log (A.longitudinal x) / A.barrier x
   rw [longitudinal, log_mul hx.ne' (exp_pos _).ne', log_exp, ← sub_eq_add_neg,
     sub_div, div_self ht']
@@ -103,8 +106,11 @@ theorem tendsto_longitudinal : Tendsto A.longitudinal l (𝓝[>] 0) := by
   have h := (hP.sub_const 1).neg_mul_atTop (by norm_num) ht
   refine (Real.tendsto_exp_atBot_nhdsGT.comp h).congr' ?_
   refine (hp.and _ht).mono ?_
-  rintro x ⟨hx, ht'⟩
-  rw [Function.comp_apply, sub_mul, div_mul_cancel₀ _ ht', one_mul, sub_eq_add_neg, exp_add,
+  intro x hdata
+  have hx := hdata.1
+  have ht' := hdata.2
+  change exp ((log (A.prefactor x) / A.barrier x - 1) * A.barrier x) = A.longitudinal x
+  rw [sub_mul, div_mul_cancel₀ _ ht', one_mul, sub_eq_add_neg, exp_add,
     exp_log hx]
   rfl
 
@@ -130,7 +136,7 @@ theorem tendsto_log_anomalousHall_div_log_longitudinal
   have h := ((hH.add (hP.const_mul A.enhancement)).add
     (hx.const_mul (2 - A.enhancement))).div hx (by norm_num)
   rw [show (0 + A.enhancement * 0 + (2 - A.enhancement) * (-1)) / (-1) =
-      2 - A.enhancement by ring] at h
+      2 - A.enhancement by simp [div_neg]] at h
   refine h.congr' ?_
   change ∀ᶠ x in l, (log |A.hallPrefactor x| / A.barrier x +
       A.enhancement * (log (A.prefactor x) / A.barrier x) +
@@ -144,6 +150,8 @@ theorem tendsto_log_anomalousHall_div_log_longitudinal
   have tx := hdata.1.2
   have lx : 0 < A.longitudinal x := mul_pos px (exp_pos _)
   have _hn' := Real.log_ne_zero_of_pos_of_ne_one lx hdata.2
+  have _hHA : 0 < |A.anomalousHall x| :=
+    abs_pos.mpr (mul_ne_zero (mul_ne_zero hx' (pow_ne_zero 2 lx.ne')) (exp_pos _).ne')
   have pm := Real.rpow_pos_of_pos px A.enhancement
   have lm := Real.rpow_pos_of_pos lx (2 - A.enhancement)
   rw [A.anomalousHall_eq_rpow px, abs_mul, abs_mul, abs_of_pos pm, abs_of_pos lm,

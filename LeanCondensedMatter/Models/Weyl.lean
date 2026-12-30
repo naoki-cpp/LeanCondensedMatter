@@ -155,14 +155,29 @@ theorem stredaI_eq_iterated (i j : PauliAxis) :
         ∫ qx in p.window, ∫ qy in p.window, ∫ qz in p.window, f (qx, qy, qz) := by
   intro f hc hz hg hy hx
   have h := p.integrableOn_stredaIKernel i j
+  have hp := h
+  rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict] at hp
+  have _hy : Integrable (fun x => ∫ y in p.window ×ˢ p.window, p.stredaIKernel i j (x, y))
+      (volume.restrict p.window) := hp.integral_prod_left
+  have _hslice (x : ℝ) : Integrable (fun y : ℝ × ℝ => p.stredaIKernel i j (x, y))
+      (volume.restrict (p.window ×ˢ p.window)) :=
+    ((p.continuous_stredaIKernel i j).comp
+      (show Continuous fun y : ℝ × ℝ => (x, y) by fun_prop)).continuousOn.integrableOn_compact
+        (isCompact_Icc.prod isCompact_Icc)
   rw [stredaI, Measure.volume_eq_prod, setIntegral_prod _ h]
   congr 1
   apply integral_congr_ae
-  rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict] at h
-  filter_upwards [h.prod_right_ae] with x hx
-  rw [Measure.volume_eq_prod, setIntegral_prod _ hx]
-  simp only [f, regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen, stredaIKernel, green,
-    retardedResolvent, advancedResolvent]
+  refine Filter.Eventually.of_forall fun x => ?_
+  have he : (fun y : ℝ × ℝ => p.stredaIKernel i j (x, y)) = fun y => f (x, y) := by
+    funext y
+    simp only [f, regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen, stredaIKernel, green,
+      retardedResolvent, advancedResolvent]
+  have hh := _hslice x
+  rw [he] at hh
+  have _hint : Integrable (fun y : ℝ × ℝ => f (x, y))
+      (volume.restrict (p.window ×ˢ p.window)) := hh
+  dsimp only
+  rw [he, Measure.volume_eq_prod, setIntegral_prod _ hh]
 
 end Parameters
 end

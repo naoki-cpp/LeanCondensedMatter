@@ -624,13 +624,16 @@ Creation adds `εᵢ` and annihilation subtracts it. The resulting conjugation l
 automorphism and adds the shifts while preserving the order of the factors.
 
 This algebraic coordinate layer is dimension-independent. Ordinary `LinearMap.trace` is only used
-for finite configuration types; possibly infinite occupation bases use `Finsupp.tsumTrace` together with
-explicit summability hypotheses.
+for finite configuration types. On arbitrary occupation bases, `Finsupp.tsumTrace` takes
+a proof of summability of the diagonal. Rotation of a product proves convergence of both
+diagonals from the summable double series. For a single bosonic ladder operator,
+occupation reindexing transfers convergence from the right product to the left.
 
 KMS trace rotation and the scalar-exchange peel live in
 `Common/Thermal/BlochDeDominicis/GibbsTracePeel.lean`. Diagonal
 evolution supplies the energy shift; the summable double series licenses the trace
-interchange. The ratio identity additionally requires a nonzero exchange denominator.
+interchange. The ratio identity requires a convergent, nonzero partition trace
+and a nonzero exchange denominator.
 It normalizes the whole peel before using linearity. For finite configurations
 the indexed form follows by linearity, and the singleton tail gives the two-point formula.
 Concrete bosonic contractions instead use ladder trace cyclicity and summability

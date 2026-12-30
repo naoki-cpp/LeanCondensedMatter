@@ -53,7 +53,7 @@ private theorem diagonal_amplitude {n u g z : ℂ} (hn : n ≠ 0)
 /-- The two pole factors and their exact dependence on the impurity strength.
 The loop itself is evaluated on the self-consistent branch. -/
 theorem weight_eq (D : FieldResponse) {E : ℝ} (sol : D.SolvesAt E) (hn : 0 < D.density) :
-    let G := D.loop .retarded E
+    let G := D.loop .retarded E (D.loopRegular sol .retarded)
     let u := (D.strength : ℂ)
     ∃ _ : 1 - u * G 0 0 ≠ 0, ∃ _ : 1 - u * G 1 1 ≠ 0,
       D.weight E = (u / (1 - u * G 0 0)) * star (u / (1 - u * G 1 1)) := by

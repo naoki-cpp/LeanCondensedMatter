@@ -35,10 +35,11 @@ private theorem scale_difference (v p x a y z d : ℂ) (hv : v ≠ 0) (hp : p �
 
 private theorem scale_moment (v ℏ P p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hp : 0 < p) (hP : p < P)
     (F f : ℝ → ℂ) (c : ℂ) (hreg : Continuous F ∧ DifferentiableAt ℝ F (v ^ 2 * p ^ 2))
+    (hi : IntervalIntegrable (shellRemainder f) volume 0 (P / p))
     (hf : ∀ x : ℝ, 0 ≤ x → F (v ^ 2 * x ^ 2) = c * f (x / p)) :
     finiteCutoffRetardedRadialShellMoment v ℏ P (v ^ 2 * p ^ 2) hv (radialShell_interior hv hp hP) F hreg =
       momentumMeasurePrefactor ℏ * c / (v : ℂ) ^ 2 *
-        (radialPV (P / p) f - Complex.I * Real.pi / 2 * f 1) := by
+        (radialPV (P / p) f ((one_lt_div hp).mpr hP) hi - Complex.I * Real.pi / 2 * f 1) := by
   have _hi := intervalIntegrable_radialShellDifference v (v ^ 2 * p ^ 2) P F hreg.1 hreg.2
   have h₀ := hf p hp.le
   rw [div_self hp.ne'] at h₀
@@ -70,6 +71,7 @@ private theorem scale_moment (v ℏ P p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hp :
   have hb : 0 < v ^ 2 * P ^ 2 - v ^ 2 * p ^ 2 := by
     rw [← mul_sub]
     exact mul_pos (sq_pos_of_ne_zero hv) (by nlinarith)
+  have _hlog : 0 < (P / p) ^ 2 - 1 := by nlinarith [(one_lt_div hp).mpr hP]
   have hlog : Real.log (v ^ 2 * P ^ 2 - v ^ 2 * p ^ 2) - Real.log (v ^ 2 * p ^ 2) =
       Real.log ((P / p) ^ 2 - 1) := by
     rw [← Real.log_div hb.ne' ha.ne']
@@ -91,10 +93,12 @@ theorem finiteCutoffRetardedRadialShellMoment_pv (v ℏ : ℝ) [_hbar_ne : NeZer
     let s := p * r / ℏ
     let c := ((2 * Real.pi : ℝ) : ℂ) * momentumMeasurePrefactor ℏ / (v : ℂ) ^ 2
     moment _ (radialShellZeroth_regular v ℏ r hv hshell.1) =
-      c * (radialPV (P/p) (fun x => J₀ (x*s)) - Complex.I * Real.pi / 2 * J₀ s) ∧
+      c * (radialPV (P/p) (fun x => J₀ (x*s)) ((one_lt_div hp).mpr hP)
+        (intervalIntegrable_shellJ₀ s ((one_lt_div hp).mpr hP)) - Complex.I * Real.pi / 2 * J₀ s) ∧
     moment _ (radialShellFirst_regular v ℏ r hv hshell.1) =
       -((p / ℏ : ℝ) : ℂ) * c *
-        (radialPV (P/p) (fun x => (x : ℂ) * J₁ (x*s)) - Complex.I * Real.pi / 2 * J₁ s) := by
+        (radialPV (P/p) (fun x => (x : ℂ) * J₁ (x*s)) ((one_lt_div hp).mpr hP)
+          (intervalIntegrable_shellJ₁ s ((one_lt_div hp).mpr hP)) - Complex.I * Real.pi / 2 * J₁ s) := by
   subst a'
   intro _ moment s c
   let τ := ((2 * Real.pi : ℝ) : ℂ)
@@ -105,14 +109,16 @@ theorem finiteCutoffRetardedRadialShellMoment_pv (v ℏ : ℝ) [_hbar_ne : NeZer
   constructor
   · unfold moment
     rw [scale_moment v ℏ P p hv hp hP _ (fun x => J₀ (x*s)) τ
-      (radialShellZeroth_regular v ℏ r hv (radialShell_interior hv hp hP).1)]
+      (radialShellZeroth_regular v ℏ r hv (radialShell_interior hv hp hP).1)
+      (intervalIntegrable_shellJ₀ s ((one_lt_div hp).mpr hP))]
     · simp only [one_mul, c, τ]
       ring
     · intro x hx
       rw [hroot x hx, he, polarFourierAngularKernel_eq_besselJ, pow_zero, mul_one, Nat.cast_zero]
   · unfold moment
     rw [scale_moment v ℏ P p hv hp hP _ (fun x => (x : ℂ) * J₁ (x*s)) (-((p / ℏ : ℝ) : ℂ) * τ)
-      (radialShellFirst_regular v ℏ r hv (radialShell_interior hv hp hP).1)]
+      (radialShellFirst_regular v ℏ r hv (radialShell_interior hv hp hP).1)
+      (intervalIntegrable_shellJ₁ s ((one_lt_div hp).mpr hP))]
     · simp only [one_mul, Complex.ofReal_one, c, τ]
       ring
     · intro x hx

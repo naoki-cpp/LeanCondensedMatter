@@ -131,8 +131,9 @@ private theorem norm_completedExterior_map
   have h := AlgebraicFock.inner_realization_map_eq completedExterior completedExterior
     e.toLinearIsometry inner_completedExterior_create inner_completedExterior_create
     (norm_completedExterior_one.trans norm_completedExterior_one.symm) x x
-  rw [norm_eq_sqrt_re_inner (𝕜 := ℂ), norm_eq_sqrt_re_inner (𝕜 := ℂ) (completedExterior x)]
-  exact congrArg (fun z : ℂ => Real.sqrt (RCLike.re z)) h
+  apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+  rw [@norm_sq_eq_re_inner ℂ, @norm_sq_eq_re_inner ℂ]
+  exact congrArg (fun z : ℂ => RCLike.re z) h
 
 /-- The fermionic Fock lift of a one-particle unitary on ℓ² modes, extended isometrically from
 finite exterior expressions. The mode type need not be finite or countable. -/

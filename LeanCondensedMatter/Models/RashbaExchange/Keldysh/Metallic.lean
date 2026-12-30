@@ -47,6 +47,17 @@ open QuantumTheory.Transport.Keldysh
 open InternalSpace (PauliOperator)
 open scoped Topology
 
+private theorem shifted_energy_ne_zero (x n s : ℝ) (hn : n ≠ 0) (hs : s ≠ 0) :
+    (x : ℂ) + ((s * n : ℝ) : ℂ) * Complex.I ≠ 0 := by
+  intro h
+  exact mul_ne_zero hs hn (by simpa only [Complex.add_im, Complex.ofReal_im, Complex.mul_I_im,
+    Complex.ofReal_re, zero_add, Complex.zero_im] using congrArg Complex.im h)
+
+private theorem retarded_energy_ne_zero (x n : ℝ) (hn : n ≠ 0) :
+    (x : ℂ) - (n : ℂ) * Complex.I ≠ 0 := by
+  intro h
+  exact hn (by simpa using congrArg Complex.im h)
+
 /-- A regular simple pole on a moving radial coordinate x. The derivative
 of the cumulative, density-scaled disk integral has one mixed and two
 same-side products. The regular factors include the radial Jacobian and
@@ -58,7 +69,9 @@ def HasRadialPole (f : ℝ → ℝ → ℂ) (c : ℂ) : Prop :=
     ContinuousOn R (Set.Icc (-1) 1 ×ˢ Set.Icc 0 ε) ∧
     ContinuousOn S (Set.Icc (-1) 1 ×ˢ Set.Icc 0 ε) ∧
     A (0, 0) = c ∧
-    ∀ n ∈ Set.Ioo 0 ε, ∀ x ∈ Set.uIcc (-1 : ℝ) 1,
+    ∀ n, ∀ hn : n ∈ Set.Ioo 0 ε, ∀ x ∈ Set.uIcc (-1 : ℝ) 1,
+      have _hR := shifted_energy_ne_zero x n 1 hn.1.ne' one_ne_zero
+      have _hA := shifted_energy_ne_zero x n (-1) hn.1.ne' (neg_ne_zero.mpr one_ne_zero)
       HasDerivAt (f n)
         ((Lorentzian.spectralKernel x n : ℂ) * A (x, n) +
           (n : ℂ) * (((x : ℂ) + (((1 : ℝ) * n : ℝ) : ℂ) * Complex.I)⁻¹) ^ 2 * R (x, n) +
@@ -69,6 +82,31 @@ the mixed term tends to π times its on-shell numerator. -/
 theorem HasRadialPole.tendsto {f : ℝ → ℝ → ℂ} {c : ℂ} (h : HasRadialPole f c) :
     Tendsto (fun n => f n 1 - f n (-1)) (𝓝[>] 0) (𝓝 ((Real.pi : ℂ) * c)) := by
   obtain ⟨ε, A, R, S, hε, hA, hR, hS, hc, hf⟩ := h
+  have _he : ∀ᶠ n in 𝓝[>] (0 : ℝ), n < ε :=
+    nhdsWithin_le_nhds (Iio_mem_nhds hε)
+  have _hi (n : ℝ) (hn : 0 < n) (hεn : n < ε) :
+      IntervalIntegrable (fun x : ℝ => (Lorentzian.spectralKernel x n : ℂ) * A (x, n))
+        volume (-1) 1 := by
+    have cont : ContinuousOn (fun x => A (x, n)) (Set.uIcc (-1 : ℝ) 1) := by
+      rw [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
+      exact hA.comp (by fun_prop) (fun x hx => ⟨hx, hn.le, hεn.le⟩)
+    exact ((Complex.continuous_ofReal.comp
+      (Lorentzian.continuous_spectralKernel_fixed_broadening n hn.ne')).continuousOn.mul
+        cont).intervalIntegrable
+  have doublePole (F : ℝ × ℝ → ℂ)
+      (hF : ContinuousOn F (Set.Icc (-1) 1 ×ˢ Set.Icc 0 ε))
+      (s : ℝ) (hs : s ≠ 0) (n : ℝ) (hn : 0 < n) (hεn : n < ε) :
+      IntervalIntegrable (fun x : ℝ => (n : ℂ) *
+        (((x : ℂ) + ((s * n : ℝ) : ℂ) * Complex.I)⁻¹) ^ 2 * F (x, n)) volume (-1) 1 := by
+    have hc : Continuous (fun x : ℝ => ((x : ℂ) + ((s * n : ℝ) : ℂ) * Complex.I)⁻¹) :=
+      (Complex.continuous_ofReal.add continuous_const).inv₀
+        (fun x => shifted_energy_ne_zero x n s hn.ne' hs)
+    have hFn : ContinuousOn (fun x => F (x, n)) (Set.uIcc (-1 : ℝ) 1) := by
+      rw [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
+      exact hF.comp (by fun_prop) (fun x hx => ⟨hx, hn.le, hεn.le⟩)
+    exact ((continuous_const.mul (hc.pow 2)).continuousOn.mul hFn).intervalIntegrable
+  have _hR := doublePole R hR 1 one_ne_zero
+  have _hS := doublePole S hS (-1) (neg_ne_zero.mpr one_ne_zero)
   have ha := Lorentzian.tendsto_integral_spectralKernel_mul A 1 one_pos ⟨ε, hε, hA⟩
   obtain ⟨hr, hir⟩ := Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero R 1 1
     (by norm_num) one_pos ⟨ε, hε, hR⟩
@@ -79,14 +117,7 @@ theorem HasRadialPole.tendsto {f : ℝ → ℝ → ℂ} {c : ℂ} (h : HasRadial
   rw [add_zero, add_zero] at ht
   refine ht.congr' ?_
   filter_upwards [Ioo_mem_nhdsGT hε, hir, his] with n hn ir is
-  have cont : ContinuousOn (fun x => A (x, n)) (Set.uIcc (-1 : ℝ) 1) := by
-    rw [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
-    exact hA.comp (by fun_prop) (fun x hx => ⟨hx, hn.1.le, hn.2.le⟩)
-  have ia : IntervalIntegrable (fun x : ℝ => (Lorentzian.spectralKernel x n : ℂ) * A (x, n))
-      volume (-1) 1 :=
-    ((Complex.continuous_ofReal.comp
-      (Lorentzian.continuous_spectralKernel_fixed_broadening n hn.1.ne')).continuousOn.mul
-        cont).intervalIntegrable
+  have ia := _hi n hn.1 hn.2
   rw [← intervalIntegral.integral_add ia ir, ← intervalIntegral.integral_add (ia.add ir) is]
   exact intervalIntegral.integral_eq_sub_of_hasDerivAt (hf n hn) ((ia.add ir).add is)
 
@@ -105,8 +136,10 @@ theorem HasOccupiedBound.sqrt_bound {f : ℝ → ℝ → ℂ} (h : HasOccupiedBo
     ∃ M : ℝ, ∀ᶠ n in 𝓝[>] (0 : ℝ), ‖f n 1 - f n (-1)‖ ≤ |M| * Real.sqrt n * Real.pi := by
   obtain ⟨M, g, hg⟩ := h
   refine ⟨M, ?_⟩
-  filter_upwards [hg, self_mem_nhdsWithin] with n hn hn₀
-  change 0 < n at hn₀
+  refine (hg.and self_mem_nhdsWithin).mono ?_
+  intro n hdata
+  have hn := hdata.1
+  have hn₀ : 0 < n := hdata.2
   have hs := (Real.sqrt_pos.mpr hn₀).ne'
   rw [← intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x hx => (hn.2 x hx).1) hn.1]
   refine (Lorentzian.norm_integral_le_mul_integral_spectralKernel (g n) (-1) 1
@@ -132,8 +165,11 @@ theorem HasOccupiedBound.tendsto {f : ℝ → ℝ → ℂ} (h : HasOccupiedBound
   obtain ⟨M, hM⟩ := h.sqrt_bound
   apply tendsto_zero_iff_norm_tendsto_zero.mpr
   refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) hM ?_
-  simpa using (((Real.continuous_sqrt.const_mul |M|).mul_const Real.pi).tendsto 0).mono_left
-    (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
+  have hs : Tendsto Real.sqrt (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+    have hid : Tendsto (fun n : ℝ => n) (𝓝[>] 0) (𝓝 0) :=
+      tendsto_id.mono_left nhdsWithin_le_nhds
+    simpa only [Real.sqrt_zero] using hid.sqrt
+  simpa using (hs.const_mul |M|).mul_const Real.pi
 
 local notation "toOp" => (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
 
@@ -168,6 +204,15 @@ theorem RegularBoundary.momentIntegrable {X : ℝ → FieldResponse} {a μ : ℝ
   sea i j := diskIntegrable_of_continuous _
     (fun t x y => (X t).response.seaKernel i j a μ (x, y)) (h.sea i j) η
 
+private theorem diskIntegral_cutoff {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+    [CompleteSpace V] (F : ℝ → ℝ → ℝ → V)
+    (hF : Continuous (fun z : (ℝ × ℝ) × ℝ => F z.1.1 z.1.2 z.2)) (t : ℝ)
+    {P Q : ℝ} (he : P = Q) :
+    diskIntegral P (F t) (diskIntegrable_of_continuous P F hF t) =
+      diskIntegral Q (F t) (diskIntegrable_of_continuous Q F hF t) := by
+  subst Q
+  rfl
+
 /-- Positive-density boundary values follow by continuity on the finite disk.
 There is no bound uniform in density in this step. -/
 theorem RegularBoundary.limits {X : ℝ → FieldResponse} {a μ e : ℝ}
@@ -195,7 +240,7 @@ theorem RegularBoundary.limits {X : ℝ → FieldResponse} {a μ e : ℝ}
       (toOp).symm.toAlgEquiv.toLinearEquiv.toLinearMap.continuous_of_finiteDimensional
     have hM : Continuous (fun η => (X η).moment (f η)
           (diskIntegrable_of_continuous _ f hf η)) := by
-      simp only [moment, diskIntegral, h.cutoff, h.density, hmeasure]
+      simp only [moment, h.density, hmeasure, diskIntegral_cutoff f hf _ (h.cutoff _)]
       exact (continuous_const (y := ((X 0).density : ℂ))).smul
         ((continuous_const (y := (QuantumTheory.Transport.momentumMeasurePrefactor
           (X 0).hbar : ℂ))).smul (continuous_diskIntegral P f hf))
@@ -204,7 +249,7 @@ theorem RegularBoundary.limits {X : ℝ → FieldResponse} {a μ e : ℝ}
       (hf : Continuous (fun z : (ℝ × ℝ) × ℝ => f z.1.1 z.1.2 z.2)) :
       Continuous (fun η => diskConductivity (X η).hbar (X η).cutoff (f η)
         (diskIntegrable_of_continuous _ f hf η)) := by
-    simp only [diskConductivity, diskIntegral, hmeasure, h.hbar, h.cutoff]
+    simp only [diskConductivity, hmeasure, h.hbar, diskIntegral_cutoff f hf _ (h.cutoff _)]
     exact continuous_const.mul (continuous_diskIntegral P f hf)
   have hw : Continuous (fun η => (X η).weight μ) := by
     have hd : ((X 0).density : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hn.ne'
@@ -232,21 +277,38 @@ theorem RegularBoundary.limits {X : ℝ → FieldResponse} {a μ e : ℝ}
         ((h.momentIntegrable η).sea i j))
       (fun i j => hc (fun η x y => (X η).response.seaKernel i j a μ (x, y)) (h.sea i j))).continuousWithinAt
 
-private theorem tendsto_disk {D : ℝ → FieldResponse} {ρ : ℝ → ℝ → ℝ}
+/-- A radial primitive represents the actual retarded diagonal loop at every
+moving cutoff on the physical interval, eventually along the density limit. -/
+def RepresentsLoopProfile (D : ℝ → FieldResponse) (ρ : ℝ → ℝ → ℝ) (μ : ℝ) (j : Fin 2)
+    (f : ℝ → ℝ → ℂ) : Prop :=
+  ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ x ∈ Set.uIcc (-1 : ℝ) 1,
+    let X := { D n with cutoff := ρ n x }
+    ∃ h : X.LoopRegular .retarded μ, f n x = X.loop .retarded μ h j j
+
+private theorem loop_endpoints {D : ℝ → FieldResponse} {ρ : ℝ → ℝ → ℝ} {μ : ℝ}
+    {j : Fin 2} {f : ℝ → ℝ → ℂ}
     (hρ : ∀ᶠ n in 𝓝[>] (0 : ℝ), ρ n (-1) = 0 ∧ ρ n 1 = (D n).cutoff)
-    (f : FieldResponse → ℂ) (hf : ∀ X : FieldResponse, f {X with cutoff := 0} = 0)
-    {c : ℂ} (h : Tendsto (fun n => f {D n with cutoff := ρ n 1} - f {D n with cutoff := ρ n (-1)})
-      (𝓝[>] 0) (𝓝 c)) :
-    Tendsto (fun n => f (D n)) (𝓝[>] 0) (𝓝 c) := by
-  apply h.congr'
-  filter_upwards [hρ] with n hn
-  rw [hn.1, hn.2, hf, sub_zero]
+    (hf : RepresentsLoopProfile D ρ μ j f) :
+    ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ h, f n 1 - f n (-1) = (D n).loop .retarded μ h j j := by
+  filter_upwards [hρ, hf] with n hn h
+  obtain ⟨rfl₀, rfl₁⟩ := hn
+  have h₀ := h (-1) Set.left_mem_uIcc
+  have h₁ := h 1 Set.right_mem_uIcc
+  rw [rfl₀] at h₀
+  rw [rfl₁] at h₁
+  obtain ⟨hr₀, he₀⟩ := h₀
+  obtain ⟨hr₁, he₁⟩ := h₁
+  intro hr
+  rw [he₀, he₁]
+  simp [loop, RashbaExchange.localGreenMatrix]
 
 /-- A regular retarded loop in the same radial coordinate. Subtract
 the simple pole before passing to zero density. The regular remainder
 determines the real principal value at the chosen finite cutoff. -/
 def HasLoopPole (f : ℝ → ℝ → ℂ) (weight G : ℝ) : Prop :=
-  ∃ (A : ℝ → ℂ) (R : ℝ × ℝ → ℂ), Continuous A ∧ Continuous R ∧
+  ∃ (A : ℝ → ℂ) (R : ℝ × ℝ → ℂ) (_hA : Continuous A) (hR : Continuous R),
+    have _hi : IntervalIntegrable (fun x => R (0, x)) volume (-1) 1 :=
+      (hR.comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _
     A 0 = weight ∧
     (∫ x in (-1 : ℝ)..1, R (0, x)) = (G : ℂ) ∧
     ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ x ∈ Set.uIcc (-1 : ℝ) 1,
@@ -256,6 +318,17 @@ private theorem integrate_retarded_pole {n : ℝ} (hn : n ≠ 0)
     (hc : Continuous (fun x : ℝ => ((x : ℂ) - n * Complex.I)⁻¹)) :
     (∫ x in (-1 : ℝ)..1, ((x : ℂ) - n * Complex.I)⁻¹) =
       Complex.I * ((∫ x in (-1 : ℝ)..1, Lorentzian.spectralKernel x n : ℝ) : ℂ) := by
+  have _hd (x : ℝ) := retarded_energy_ne_zero x n hn
+  have _hp (x : ℝ) : (x : ℂ) + n * Complex.I ≠ 0 := by
+    simpa only [one_mul] using shifted_energy_ne_zero x n 1 hn one_ne_zero
+  have _hnx (x : ℝ) : -(x : ℂ) - n * Complex.I ≠ 0 := by
+    simpa only [Complex.ofReal_neg] using _hd (-x)
+  have _hLor : IntervalIntegrable (fun x => Lorentzian.spectralKernel x n)
+      volume (-1) 1 := (Lorentzian.continuous_spectralKernel_fixed_broadening n hn).intervalIntegrable
+    (μ := volume) (-1) 1
+  have _hC := (Complex.continuous_ofReal.comp
+    (Lorentzian.continuous_spectralKernel_fixed_broadening n hn)).intervalIntegrable
+    (μ := volume) (-1) 1
   let h := fun x : ℝ => ((x : ℂ) - n * Complex.I)⁻¹
   change Continuous h at hc
   have hsym : (∫ x in (-1 : ℝ)..1, h (-x)) = ∫ x in (-1 : ℝ)..1, h x := by
@@ -274,7 +347,9 @@ private theorem integrate_retarded_pole {n : ℝ} (hn : n ≠ 0)
   dsimp only [h]
   rw [Complex.ofReal_neg, show -(x : ℂ) - n * Complex.I = -((x : ℂ) + n * Complex.I) by ring,
     inv_neg]
-  linear_combination -(Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel x n hn)
+  rw [← sub_eq_add_neg, ← neg_sub,
+    Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel x n hn]
+  ring
 
 /-- The real regular part and the spectral weight give the full complex
 loop limit with the retarded sign. -/
@@ -283,6 +358,8 @@ theorem HasLoopPole.tendsto {f : ℝ → ℝ → ℂ} {weight G : ℝ}
     Tendsto (fun n => f n 1 - f n (-1)) (𝓝[>] 0)
       (𝓝 ((G : ℂ) - weight * Complex.I * Real.pi)) := by
   obtain ⟨A, R, hA, hR, hA₀, hR₀, hf⟩ := h
+  have _hi (n : ℝ) : IntervalIntegrable (fun x => R (n, x)) volume (-1) 1 :=
+    (hR.comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _
   have hr : Continuous (fun n => ∫ x in (-1 : ℝ)..1, R (n, x)) :=
     intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
       (f := fun n x => R (n, x)) hR _ _
@@ -292,11 +369,15 @@ theorem HasLoopPole.tendsto {f : ℝ → ℝ → ℂ} {weight G : ℝ}
     (((hA.tendsto 0).mono_left nhdsWithin_le_nhds).mul (hπ.const_mul Complex.I))
   rw [hR₀, hA₀, ← mul_assoc] at ht
   apply ht.congr'
-  filter_upwards [hf, self_mem_nhdsWithin] with n hfn hn
+  have hnpos : ∀ᶠ n in 𝓝[>] (0 : ℝ), 0 < n := self_mem_nhdsWithin
+  refine (hnpos.and hf).mono ?_
+  intro n hdata
+  have hn : 0 < n := hdata.1
+  have _hd (x : ℝ) := retarded_energy_ne_zero x n hn.ne'
+  have hfn := hdata.2
   have hc : Continuous (fun x : ℝ => ((x : ℂ) - n * Complex.I)⁻¹) := by
     refine (Complex.continuous_ofReal.sub continuous_const).inv₀ ?_
-    intro x hx
-    exact (show 0 < n from hn).ne' (by simpa using congrArg Complex.im hx)
+    exact fun x => retarded_energy_ne_zero x n (show 0 < n from hn).ne'
   have hi : IntervalIntegrable (fun x => R (n, x)) volume (-1) 1 :=
     (hR.comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _
   have hj := (hc.intervalIntegrable (μ := volume) (-1) 1).const_mul (A n)
@@ -311,8 +392,10 @@ the two *self-consistent* diagonal loops away from their impurity poles. -/
 theorem tendsto_weight {D : ℝ → FieldResponse} {μ u : ℝ} {g₀ g₁ : ℂ}
     (hs : ∀ᶠ n in 𝓝[>] (0 : ℝ), (D n).SolvesAt μ ∧
       (D n).density = n ∧ (D n).strength = u)
-    (h₀ : Tendsto (fun n => (D n).loop .retarded μ 0 0) (𝓝[>] 0) (𝓝 g₀))
-    (h₁ : Tendsto (fun n => (D n).loop .retarded μ 1 1) (𝓝[>] 0) (𝓝 g₁))
+    {L₀ L₁ : ℝ → ℂ}
+    (h₀ : Tendsto L₀ (𝓝[>] 0) (𝓝 g₀)) (h₁ : Tendsto L₁ (𝓝[>] 0) (𝓝 g₁))
+    (e₀ : ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ h, L₀ n = (D n).loop .retarded μ h 0 0)
+    (e₁ : ∀ᶠ n in 𝓝[>] (0 : ℝ), ∀ h, L₁ n = (D n).loop .retarded μ h 1 1)
     (d₀ : 1 - (u : ℂ) * g₀ ≠ 0) (d₁ : 1 - (u : ℂ) * g₁ ≠ 0) :
     Tendsto (fun n => (D n).weight μ) (𝓝[>] 0)
       (𝓝 (((u : ℂ) / (1 - u * g₀)) * star ((u : ℂ) / (1 - u * g₁)))) := by
@@ -322,10 +405,30 @@ theorem tendsto_weight {D : ℝ → FieldResponse} {μ u : ℝ} {g₀ g₁ : ℂ
     exact congrArg Complex.ofReal hn.2.2.symm
   have h := (hu.div (tendsto_const_nhds.sub (hu.mul h₀)) d₀).mul
     (hu.div (tendsto_const_nhds.sub (hu.mul h₁)) d₁).star
+  have _he₀ : ∀ᶠ n in 𝓝[>] (0 : ℝ), 1 - ((D n).strength : ℂ) * L₀ n ≠ 0 :=
+    (tendsto_const_nhds.sub (hu.mul h₀)).eventually_ne d₀
+  have _he₁ : ∀ᶠ n in 𝓝[>] (0 : ℝ), 1 - ((D n).strength : ℂ) * L₁ n ≠ 0 :=
+    (tendsto_const_nhds.sub (hu.mul h₁)).eventually_ne d₁
   apply h.congr'
-  filter_upwards [hs, self_mem_nhdsWithin] with n hn hn'
+  refine ((((hs.and self_mem_nhdsWithin).and e₀).and e₁).and (_he₀.and _he₁)).mono ?_
+  intro n hn'
+  have _hd₀ := hn'.2.1
+  have _hd₁ := hn'.2.2
+  have hn' := hn'.1
+  have hn := hn'.1.1.1
+  have h₀ := hn'.1.2
+  have h₁ := hn'.2
+  have hn' : 0 < n := hn'.1.1.2
   obtain ⟨_, _, hw⟩ := (D n).weight_eq hn.1 (by rw [hn.2.1]; exact hn')
+  rw [← h₀ ((D n).loopRegular hn.1 .retarded), ← h₁ ((D n).loopRegular hn.1 .retarded)] at hw
   exact hw.symm
+
+private theorem diskIntegral_at_zero {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [SMul ℂ V] [CompleteSpace V] (f : ℝ → ℝ → V) (hf : DiskIntegrable 0 f) :
+    diskIntegral 0 f hf = 0 := by
+  have _ha := hf.angular
+  have _hr := hf.radial
+  simp only [diskIntegral, intervalIntegral.integral_same]
 
 /-- On the physical radial interval, the primitive must be an actual integral
 at the prescribed moving cutoff. Its values away from the interval do not
@@ -394,13 +497,12 @@ theorem RegularCircle.limits {D : ℝ → FieldResponse} {e : ℝ} {he : e ≠ 0
   obtain ⟨b, hb, hpb⟩ := h.source
   obtain ⟨t, ht, hpt⟩ := h.trace
   have hk' := disk_increment h.endpoints (a := a) (μ := μ) (fun X h => X.upperPair μ h.pair)
-    (by intro X hi; simp [upperPair, moment, diskIntegral]) hk
+    (by intro X hi; simp [upperPair, moment, diskIntegral_at_zero]) hk
   have hb' := disk_increment h.endpoints (a := a) (μ := μ) (fun X h => X.upperSource μ h.source)
-    (by intro X hi; simp [upperSource, moment, diskIntegral]) hb
+    (by intro X hi; simp [upperSource, moment, diskIntegral_at_zero]) hb
   have ht' := disk_increment h.endpoints (a := a) (μ := μ) (fun X h => X.upperTrace he μ h.trace) (by
     intro X hi
-    simpa only [upperTrace, responseIntegral, diskConductivity, diskIntegral,
-      intervalIntegral.integral_same, mul_zero] using!
+    simpa only [upperTrace, responseIntegral, diskConductivity, diskIntegral_at_zero, mul_zero] using!
         map_zero (({X with cutoff := 0} : FieldResponse).sheet he 0)) ht
   refine ⟨hw.congr' ?_, ?_, ?_, ?_, ?_⟩
   · filter_upwards [hM] with n hn
@@ -432,8 +534,7 @@ theorem RegularCircle.limits {D : ℝ → FieldResponse} {e : ℝ} {he : e ≠ 0
     obtain ⟨f, hf, hpf⟩ := h.bare r
     have hf' := disk_increment h.endpoints (fun X hi => (X.moments he a μ hi).bare r)
       (by intro X hi
-          simpa only [moments, responseIntegral, diskConductivity, diskIntegral,
-            intervalIntegral.integral_same, mul_zero] using!
+          simpa only [moments, responseIntegral, diskConductivity, diskIntegral_at_zero, mul_zero] using!
             map_zero (({X with cutoff := 0} : FieldResponse).sheet he r)) hf
     change Tendsto _ _ (𝓝 (![↑B, 0] r : ℂ))
     have hbare : (![↑B, 0] r : ℂ) = (Real.pi : ℂ) * ((![2 * ν * i * j, 0] r : ℝ) : ℂ) := by
@@ -449,8 +550,7 @@ theorem RegularCircle.limits {D : ℝ → FieldResponse} {e : ℝ} {he : e ≠ 0
     obtain ⟨f, hf, hpf⟩ := h.occupied r
     have hf' := disk_increment h.endpoints (fun X hi => (X.moments he a μ hi).sea r) (by
       intro X hi
-      simpa only [moments, LinearField.sigmaII, diskConductivity, diskIntegral,
-        intervalIntegral.integral_same, mul_zero] using!
+      simpa only [moments, LinearField.sigmaII, diskConductivity, diskIntegral_at_zero, mul_zero] using!
           map_zero (({X with cutoff := 0} : FieldResponse).sheet he r)) hf
     apply hpf.tendsto.congr'
     filter_upwards [hf', hM] with n hfn hn
@@ -587,6 +687,9 @@ theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N :
     (hreg : ∀ᶠ n in 𝓝[>] (0 : ℝ), ∃ h : RegularBoundary (D n) a μ,
       M n = fun η => (D n η).moments he a μ (h.momentIntegrable η)) :
     let r := outerFermiRadius params μ hm hμ
+    have _hderiv : DifferentiableAt ℝ (fun x => bandEnergy params .lower x 0) r := by
+      obtain ⟨_, _, _, _, _, _, _, hv, _⟩ := single_fermi_circle params hm hμ
+      exact hv.differentiableAt
     let v := deriv (fun x => bandEnergy params .lower x 0) r
     let Q := bandProjector params .lower r 0
     let p := (Q 0 0).re
@@ -595,10 +698,8 @@ theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N :
     let j := e * v / 2
     N * v = @QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar ⟨hh.ne'⟩ * r →
     RegularCircle (fun n => D n 0) he a μ ν p q (Q 0 1).im i j ρ →
-    HasLoopPole (fun n x =>
-      ({ D n 0 with cutoff := ρ n x } : FieldResponse).loop .retarded μ 0 0) (N * p) G₀ →
-    HasLoopPole (fun n x =>
-      ({ D n 0 with cutoff := ρ n x } : FieldResponse).loop .retarded μ 1 1) (N * q) G₁ →
+    (∃ f, RepresentsLoopProfile (fun n => D n 0) ρ μ 0 f ∧ HasLoopPole f (N * p) G₀) →
+    (∃ f, RepresentsLoopProfile (fun n => D n 0) ρ μ 1 f ∧ HasLoopPole f (N * q) G₁) →
     let g₀ := (G₀ : ℂ) - ((N * p : ℝ) : ℂ) * Complex.I * Real.pi
     let g₁ := (G₁ : ℂ) - ((N * q : ℝ) : ℂ) * Complex.I * Real.pi
     1 - (u : ℂ) * g₀ ≠ 0 → 1 - (u : ℂ) * g₁ ≠ 0 →
@@ -614,12 +715,12 @@ theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N :
       Tendsto (dc 1 / dc 0) (𝓝[>] 0) (𝓝 S) ∧
       Tendsto (fun n => ((M n 0).total 1).re +
         (({M n 0 with w := star (M n 0).w} : Moments).total 1).re) (𝓝[>] 0) (𝓝 0) := by
-  intro r v Q p q i j hN' hr hloop₀ hloop₁ g₀ g₁ d₀ d₁ hwidth w K dc
+  intro r hdiff v Q p q i j hN' hr hloop₀ hloop₁ g₀ g₁ d₀ d₁ hwidth w K dc
   have h₂ : (2 : ℝ) ≠ 0 := two_ne_zero
-  have h₀ := tendsto_disk hr.endpoints (fun X => X.loop .retarded μ 0 0)
-    (by intro X; simp [loop, RashbaExchange.localGreenMatrix]) hloop₀.tendsto
-  have h₁ := tendsto_disk hr.endpoints (fun X => X.loop .retarded μ 1 1)
-    (by intro X; simp [loop, RashbaExchange.localGreenMatrix]) hloop₁.tendsto
+  obtain ⟨f₀, he₀, ht₀⟩ := hloop₀
+  obtain ⟨f₁, he₁, ht₁⟩ := hloop₁
+  have h₀ := ht₀.tendsto
+  have h₁ := ht₁.tendsto
   have hi₀ : g₀.im = -Real.pi * N * p := by simp [g₀]; ring
   have hi₁ : g₁.im = -Real.pi * N * q := by simp [g₁]; ring
   obtain ⟨hd, hradius, hE, _, _, v', hv', hderiv, _⟩ := single_fermi_circle params hm hμ
@@ -648,7 +749,8 @@ theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N :
     positivity
   have hopt := optical_identity hu hN d₀ d₁ hi₀ hi₁ hwidth
   obtain ⟨hgap, hk, hk', hpos, hratio, hstar⟩ := single_circle_transport hL hB hopt
-  have hw := tendsto_weight hsol h₀ h₁ d₀ d₁
+  have hw := tendsto_weight hsol h₀ h₁
+    (loop_endpoints hr.endpoints he₀) (loop_endpoints hr.endpoints he₁) d₀ d₁
   have hM : ∀ᶠ n in 𝓝[>] (0 : ℝ), ∃ hi, M n 0 = (D n 0).moments he a μ hi := by
     filter_upwards [hreg] with n hn
     obtain ⟨h, hmn⟩ := hn

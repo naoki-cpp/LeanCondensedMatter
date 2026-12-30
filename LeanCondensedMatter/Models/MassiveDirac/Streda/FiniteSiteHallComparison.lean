@@ -32,11 +32,22 @@ private def scaleHamiltonian (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω))
     (t : ℝ) (ω : Ω) : H →L[ℂ] H :=
   ens.baseHamiltonian.1 + t • (ens.impurityPotential ω).1
 
-private def hallCutoffSea (K X Y : H →L[ℂ] H) (μ η lo : ℝ) : ℂ :=
-  -(regularizedStredaSurfacePrimitiveTrace K X Y lo η -
+omit [FiniteDimensional ℂ H] in
+private theorem scaleHamiltonian_selfAdjoint (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω))
+    (t : ℝ) (ω : Ω) : IsSelfAdjoint (scaleHamiltonian ens t ω) :=
+  ens.baseHamiltonian.2.add
+    (IsSelfAdjoint.smul (show IsSelfAdjoint t from rfl) (ens.impurityPotential ω).2)
+
+private def hallCutoffSea (K X Y : H →L[ℂ] H) (μ η lo : ℝ)
+    (hK : IsSelfAdjoint K) (hη : 0 < η) : ℂ :=
+  have _hxy := (continuous_regularizedStredaIITraceKernel_energy K hK X Y η hη).intervalIntegrable
+    (μ := MeasureTheory.volume) lo μ
+  have _hyx := (continuous_regularizedStredaIITraceKernel_energy K hK Y X η hη).intervalIntegrable
+    (μ := MeasureTheory.volume) lo μ
+  (-(regularizedStredaSurfacePrimitiveTrace K X Y lo η -
     regularizedStredaSurfacePrimitiveTrace K Y X lo η) / 2 +
   ((∫ E in lo..μ, regularizedStredaIITraceKernel K X Y E η) -
-    (∫ E in lo..μ, regularizedStredaIITraceKernel K Y X E η)) / 2
+    (∫ E in lo..μ, regularizedStredaIITraceKernel K Y X E η)) / 2)
 
 private theorem zeroTemperatureBastin_hall_eq_RA_add_cutoff_sea (K X Y : H →L[ℂ] H)
     (hK : IsSelfAdjoint K) (μ η lo hi : ℝ) (hη : 0 < η) (hμ : μ ∈ Set.Icc lo hi) :
@@ -45,7 +56,7 @@ private theorem zeroTemperatureBastin_hall_eq_RA_add_cutoff_sea (K X Y : H →L[
       regularizedTracedBastinEnergyIntegral K Y X η lo hi f) / 2 =
       (twoGreenVertexTraceKernel X (retardedResolvent K μ η) Y (advancedResolvent K μ η) -
         twoGreenVertexTraceKernel Y (retardedResolvent K μ η) X (advancedResolvent K μ η)) / 2 +
-      hallCutoffSea K X Y μ η lo := by
+      hallCutoffSea K X Y μ η lo hK hη := by
   dsimp only
   rw [regularizedTracedBastinEnergyIntegral_zeroTemperatureOccupation hK hη hμ X Y,
     regularizedTracedBastinEnergyIntegral_zeroTemperatureOccupation hK hη hμ Y X]
@@ -62,7 +73,7 @@ has the stated fourth-order coefficient. The same configuration average
 is used for the response and every lower-order term. -/
 def HasFiniteSiteBastinHallRAFourthCoefficient
     (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω)) (μ η lo hi : ℝ)
-    (X Y : H →L[ℂ] H) (coefficient : ℂ) : Prop :=
+    (hη : 0 < η) (X Y : H →L[ℂ] H) (coefficient : ℂ) : Prop :=
   let R := ens.freeGreenOfRegulator μ η
   let A := ens.freeGreenOfRegulator μ (-η)
   let low := fun (t : ℝ) B D => ens.average (fun ω =>
@@ -76,7 +87,7 @@ def HasFiniteSiteBastinHallRAFourthCoefficient
         let f := fun E => (zeroTemperatureOccupation μ E : ℂ)
         (regularizedTracedBastinEnergyIntegral K X Y η lo hi f -
           regularizedTracedBastinEnergyIntegral K Y X η lo hi f) / 2 -
-          hallCutoffSea K X Y μ η lo) =
+          hallCutoffSea K X Y μ η lo (scaleHamiltonian_selfAdjoint ens t ω) hη) =
       (low t X Y - low t Y X) / 2 + (t : ℂ)^4 * rem t
 
 /-- The finite ordered Born, two-rung ladder, remaining noncrossing placements,
@@ -120,7 +131,7 @@ theorem finiteSiteBastinHall_fourthOrder_of_site_wick
     let C := ens.scalarPairMoment u
     let W := fun a b c d => (quarticTwoGreenSiteWord P X R Y A a b c d -
       quarticTwoGreenSiteWord P Y R X A a b c d) / 2
-    HasFiniteSiteBastinHallRAFourthCoefficient ens μ η lo hi X Y
+    HasFiniteSiteBastinHallRAFourthCoefficient ens μ η lo hi hη X Y
       ((∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) * W a b c d) +
         ∑ a, ∑ b, (variance : ℂ)^2 * W a b a b) := by
   obtain ⟨rx, hcx, hx₀, hx⟩ := ens.averagedTwoGreenTrace_fourthOrder_of_site_wick
@@ -133,11 +144,8 @@ theorem finiteSiteBastinHall_fourthOrder_of_site_wick
     rw [hx₀, hy₀, add_sub_add_comm, add_div]
     simp only [← mul_div_assoc, mul_sub]
     simp_rw [← Finset.sum_sub_distrib, Finset.sum_div]
-  · have hh (ω : Ω) :
-        IsSelfAdjoint (scaleHamiltonian ens t ω) :=
-      ens.baseHamiltonian.2.add
-        (IsSelfAdjoint.smul (show IsSelfAdjoint t from rfl) (ens.impurityPotential ω).2)
-    simp_rw [zeroTemperatureBastin_hall_eq_RA_add_cutoff_sea _ _ _ (hh _) μ η lo hi hη hμ,
+  · simp_rw [zeroTemperatureBastin_hall_eq_RA_add_cutoff_sea _ _ _
+      (scaleHamiltonian_selfAdjoint ens t _) μ η lo hi hη hμ,
       add_sub_cancel_right]
     simp only [retardedResolvent, advancedResolvent, spectralResolvent_retarded_ofRegulator,
       spectralResolvent_advanced_ofRegulator, scaleHamiltonian]
@@ -210,7 +218,7 @@ theorem finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed
     let all := fun (s : Bool) =>
       finiteSiteOrderedRAFourthTopology ens P C variance μ η
         (if s then Y else X) (if s then X else Y) (cross s)
-    HasFiniteSiteBastinHallRAFourthCoefficient ens μ η lo hi X Y ((all false - all true) / 2) := by
+    HasFiniteSiteBastinHallRAFourthCoefficient ens μ η lo hi hη X Y ((all false - all true) / 2) := by
   intro P C cross all
   let R := ens.freeGreenOfRegulator μ η
   let A := ens.freeGreenOfRegulator μ (-η)
@@ -338,7 +346,7 @@ theorem finiteSiteBastinHall_fourthOrder_eq_massiveDirac_add_blockDefects
     let model := fun s d r => gaussianCrossedTraceKernel d R A (j s) r +
       gaussianCrossedBlockDefect d gR gA R A (J s) (j s) r
     let cross := fun s => ∑ a, ∑ b, (model s .x (sep a b) + model s .psi (sep a b))
-    HasFiniteSiteBastinHallRAFourthCoefficient ens μ η lo hi X Y
+    HasFiniteSiteBastinHallRAFourthCoefficient ens μ η lo hi hη X Y
       ((finiteSiteOrderedRAFourthTopology ens P C variance μ η X Y (cross false) -
         finiteSiteOrderedRAFourthTopology ens P C variance μ η Y X (cross true)) / 2) := by
   intro P C R A j model cross
@@ -347,7 +355,7 @@ theorem finiteSiteBastinHall_fourthOrder_eq_massiveDirac_add_blockDefects
       gaussianCrossedTraceKernel .psi gR gA (J s) (sep a b))
   have hfinite := finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed
     ens embed proj hP u variance hV hpair hfour μ η lo hi hη hμ X Y hX hY sep hsep gR gA J hr ha hm hs
-  change HasFiniteSiteBastinHallRAFourthCoefficient ens μ η lo hi X Y
+  change HasFiniteSiteBastinHallRAFourthCoefficient ens μ η lo hi hη X Y
     ((finiteSiteOrderedRAFourthTopology ens P C variance μ η X Y (finite false) -
       finiteSiteOrderedRAFourthTopology ens P C variance μ η Y X (finite true)) / 2) at hfinite
   have hmodel (s : Bool) (d : GaussianCrossedDiagram) (r : Fin 2 → ℝ) :

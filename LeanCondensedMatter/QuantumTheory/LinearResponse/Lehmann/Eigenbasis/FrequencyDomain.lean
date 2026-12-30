@@ -75,7 +75,7 @@ theorem adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
   have ht : Summable (eigenbasisTimeDomainTerm system data A B τ) := by
     apply Summable.of_norm
     simpa only [eigenbasisTimeDomainTerm, LehmannTransitionData.norm_timeTerm] using hw
-  have hswitched := ht.mul_left (Complex.exp ((Complex.I * (omega : ℂ) - (eta : ℂ)) * (τ : ℂ)))
+  have hswitched := ht.mul_left (adiabaticFrequencyPhase omega eta τ)
   rw [adiabaticFrequencySusceptibilityIntegrand,
     retardedSusceptibility_eigenbasis_eq_timeDomainSeries_of_le
       system data A B (le_of_lt hτ), sub_zero, eigenbasisTimeDomainSeries, ← tsum_mul_left]

@@ -206,7 +206,10 @@ at zero rate alone does not establish a boundary limit.
 ## Stationary channel response
 
 For a real-valued external profile, the derivative theorem in `LinearResponse.Response.SourceCoupling`
-uses `ResponseChannel.causalResponse` directly. Its `observableVariation` is the actual derivative
+uses `ResponseChannel.causalResponse` directly. Evaluating the channel requires interval
+integrability of the profile times the retarded kernel. The derivative theorem derives
+this from integrability of the interaction-picture perturbation on the observation interval.
+The channel's `observableVariation` is the actual derivative
 `A₁ = A'(0)` of the measured observable; the channel does not multiply it by the external profile again. A geometric
 current with contact operator `C` supplies `A₁ = f(t) C`. At observation time the normalized cosine
 profile gives `A₁ = C`, while the sine profile gives `A₁ = 0`, using the generic profile computation

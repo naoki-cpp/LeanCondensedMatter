@@ -229,12 +229,9 @@ theorem analyticAt_finiteLehmannTableComplexEnergyResponse_iff_residueAt_eq_zero
     have ha : AnalyticAt ℂ (fun z : ℂ =>
         ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z) pole :=
       analyticAt_const.fun_add analyticAt_id
-    have hf : AnalyticAt ℂ (fun z : ℂ => table.transitionNumerator mn.1 mn.2 *
-        (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z)⁻¹) pole :=
-      analyticAt_const.fun_mul (ha.inv hn)
-    apply hf.congr
+    refine ((analyticAt_const (v := table.transitionNumerator mn.1 mn.2)).div ha hn).congr ?_
     filter_upwards [ha.continuousAt.eventually_ne hn] with z hz
-    simp only [Complex.simplePoleFinitePart, ite_eq_right hz, div_eq_mul_inv]
+    exact (Complex.simplePoleFinitePart_eq_div _ _ hz).symm
   refine ⟨fun h => ?_, fun h => ?_⟩
   · have hcont : ContinuousAt (fun z => (z - pole) *
         (finiteLehmannTableComplexEnergyResponse table z - R z)) pole :=
@@ -277,15 +274,11 @@ theorem hasDerivAt_finiteLehmannTableComplexEnergyResponse
   intro mn hm
   have hn := (Finset.mem_filter.mp hm).2
   have ha := (hasDerivAt_id' z).const_add ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)
-  have hf := (ha.inv hn).const_mul (table.transitionNumerator mn.1 mn.2)
-  have he : HasDerivAt (fun w : ℂ => table.transitionNumerator mn.1 mn.2 *
-      (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + w)⁻¹)
-      (-table.transitionNumerator mn.1 mn.2 /
-        (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z) ^ 2) z := by
-    simpa only [neg_div, mul_neg, mul_one_div, Pi.inv_apply] using hf
-  apply he.congr_of_eventuallyEq
+  have hf := (hasDerivAt_const z (table.transitionNumerator mn.1 mn.2)).div ha hn
+  simp only [zero_mul, mul_one, zero_sub] at hf
+  apply hf.congr_of_eventuallyEq
   filter_upwards [ha.continuousAt.eventually_ne hn] with w hw
-  simp only [Complex.simplePoleFinitePart, ite_eq_right hw, div_eq_mul_inv]
+  exact Complex.simplePoleFinitePart_eq_div _ _ hw
 
 /-- Constant Laurent coefficient at zero, excluding the entire zero-gap sector. -/
 def FiniteLehmannTable.regularStatic {ι : Type*} [Fintype ι]
@@ -353,8 +346,9 @@ theorem finiteLehmannTableResponse_sub_static
       ring
     simp only [add_assoc]
     rw [div_sub_div _ _ hz hd, mul_comm (d + z) d, mul_comm (d + z),
-      ← mul_sub, sub_add_cancel_left, hfactor]
-    ring
+      ← mul_sub, sub_add_cancel_left, hfactor, ← mul_div_assoc]
+    apply congrArg (fun a : ℂ => a / (d * (d + z)))
+    ac_rfl
 
 end
 end LinearResponse

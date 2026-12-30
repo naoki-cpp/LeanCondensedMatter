@@ -24,12 +24,44 @@ open MeasureTheory
 open PolarRadialKernels
 open scoped Interval
 
+/-- A nonreal center avoids the whole radial spectrum. -/
+theorem radialDenominator_ne (v : ℝ) {center : ℂ} (h : center.im ≠ 0) (p : ℝ) :
+    center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0 :=
+  sub_ofReal_ne_zero center h _
+
+theorem continuous_fourierIntegrand (v c : ℝ) (center : ℂ)
+    (hden : ∀ p : ℝ, center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0) :
+    Continuous (fun p : ℝ => (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
+      (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) := by
+  exact (Complex.continuous_ofReal.mul ((continuous_polarFourierAngularKernel 0).comp
+    (continuous_id.mul continuous_const))).mul (Continuous.inv₀ (by fun_prop) hden)
+
+/-- Once there are no poles, the tail can start at any finite split point. -/
+theorem integrableOn_fourierRemainder_of_ne (v c a : ℝ) (center : ℂ) (hv : v ≠ 0)
+    (hden : ∀ p : ℝ, center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0) :
+    IntegrableOn (fun p : ℝ => (p : ℂ) * polarFourierAngularKernel 1 (p * c) *
+      ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
+        (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ ^ 2)) (Set.Ioi a) := by
+  let R := max (1 : ℝ) (2 * ‖center‖ / v ^ 2)
+  have ht := integrableOn_fourierRemainder v c R center hv le_rfl
+  have hc : Continuous (fun p : ℝ => (p : ℂ) * polarFourierAngularKernel 1 (p * c) *
+      ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
+        (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ ^ 2)) := by
+    fun_prop (disch := exact hden _)
+  apply ((hc.integrableOn_Icc (a := a) (b := R)).union ht).mono_set
+  intro p hp
+  exact (le_or_gt p R).imp (fun h => ⟨(Set.mem_Ioi.mp hp).le, h⟩) id
+
 /-- The exact split-integral value obtained by integrating the oscillatory
 zeroth harmonic from zero to an auxiliary scale and integrating the first harmonic tail
 by parts. The UV remainder is absolutely integrable under the hypotheses
 of the corresponding convergence theorem. -/
 def splitIntegral
-    (v c a : ℝ) (center : ℂ) (_hc : c ≠ 0) : ℂ :=
+    (v c a : ℝ) (center : ℂ) (hv : v ≠ 0) (_hc : c ≠ 0)
+    (hden : ∀ p : ℝ, center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0) : ℂ :=
+  have _hi := (continuous_fourierIntegrand v c center hden).intervalIntegrable
+    (μ := volume) 0 a
+  have _ht := integrableOn_fourierRemainder_of_ne v c a center hv hden
   (∫ p in (0 : ℝ)..a,
       (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
         (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) +
@@ -55,7 +87,7 @@ theorem tendsto_fourierIntegral_splitIntegral
         (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
           ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹)
       Filter.atTop (nhds
-        (splitIntegral v c a center hc)) := by
+        (splitIntegral v c a center hv hc hden)) := by
   let f : ℝ → ℂ := fun p =>
     (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
       ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹
@@ -66,18 +98,7 @@ theorem tendsto_fourierIntegral_splitIntegral
         v c a center hv ha)
       (tendsto_firstHarmonicBoundary_zero
         v c center hv)
-  have hDcont :
-      Continuous (fun p : ℝ => (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) := by
-    fun_prop
-  have hInvCont :
-      Continuous (fun p : ℝ => ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹) :=
-    hDcont.inv₀ hden
-  have hKcont :
-      Continuous (fun p : ℝ => polarFourierAngularKernel 0 (p * c)) :=
-    (continuous_polarFourierAngularKernel 0).comp
-      (continuous_id.mul continuous_const)
-  have hf : Continuous f :=
-    ((Complex.continuous_ofReal.comp continuous_id).mul hKcont).mul hInvCont
+  have hf : Continuous f := continuous_fourierIntegrand v c center hden
   refine (htail.const_add (∫ p in (0 : ℝ)..a, f p)).congr' ?_
   exact Filter.Eventually.of_forall fun b =>
     intervalIntegral.integral_add_adjacent_intervals
@@ -91,8 +112,8 @@ theorem splitIntegral_eq_of_cutoffs
     (hden : ∀ p : ℝ, center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0)
     (ha : max (1 : ℝ) (2 * ‖center‖ / v ^ 2) ≤ a)
     (hb : max (1 : ℝ) (2 * ‖center‖ / v ^ 2) ≤ b) :
-    splitIntegral v c a center hc =
-      splitIntegral v c b center hc := by
+    splitIntegral v c a center hv hc hden =
+      splitIntegral v c b center hv hc hden := by
   exact tendsto_nhds_unique
     (tendsto_fourierIntegral_splitIntegral
       v c a center hv hc hden ha)
@@ -103,9 +124,10 @@ theorem splitIntegral_eq_of_cutoffs
 quadratic-dominance threshold. The resulting value does not depend
 on any other valid splitting scale. -/
 def fourierTransform
-    (v c : ℝ) (center : ℂ) (_hv : v ≠ 0) (hc : c ≠ 0) : ℂ :=
+    (v c : ℝ) (center : ℂ) (hv : v ≠ 0) (hc : c ≠ 0)
+    (hden : ∀ p : ℝ, center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0) : ℂ :=
   splitIntegral
-    v c (max (1 : ℝ) (2 * ‖center‖ / v ^ 2)) center hc
+    v c (max (1 : ℝ) (2 * ‖center‖ / v ^ 2)) center hv hc hden
 
 /-- The canonical UV Fourier value is the nonreal-center
 split-integral limit, without choosing a square-root branch. -/
@@ -116,7 +138,7 @@ theorem tendsto_fourierIntegral
       (fun b : ℝ => ∫ p in (0 : ℝ)..b,
         (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
           (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹)
-      Filter.atTop (nhds (fourierTransform v c center hv hc)) := by
+      Filter.atTop (nhds (fourierTransform v c center hv hc (radialDenominator_ne v hcenter))) := by
   have hden (p : ℝ) := sub_ofReal_ne_zero center hcenter (v ^ 2 * p ^ 2)
   unfold fourierTransform
   exact tendsto_fourierIntegral_splitIntegral
@@ -127,8 +149,8 @@ a choice of square-root branch or a joint limit. -/
 theorem fourierTransform_neg
     (v c : ℝ) (center : ℂ)
     (hv : v ≠ 0) (hc : c ≠ 0) (hcenter : center.im ≠ 0) :
-    fourierTransform v (-c) center hv (neg_ne_zero.mpr hc) =
-      fourierTransform v c center hv hc := by
+    fourierTransform v (-c) center hv (neg_ne_zero.mpr hc) (radialDenominator_ne v hcenter) =
+      fourierTransform v c center hv hc (radialDenominator_ne v hcenter) := by
   have hneg := tendsto_fourierIntegral
     v (-c) center hv (neg_ne_zero.mpr hc) hcenter
   have hpos := tendsto_fourierIntegral
@@ -142,13 +164,16 @@ open scoped ComplexConjugate
 /-- Each finite-cutoff Fourier integral conjugates under conjugation
 of its quadratic spectral center. -/
 private theorem fourierIntegral_conj
-    (v c b : ℝ) (center : ℂ) :
+    (v c b : ℝ) (center : ℂ) (hcenter : center.im ≠ 0) :
     conj (∫ p in (0 : ℝ)..b,
       (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
         (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) =
       ∫ p in (0 : ℝ)..b,
         (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
           (conj center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ := by
+  have _hcc : (conj center).im ≠ 0 := by simpa using hcenter
+  have _hf := continuous_fourierIntegrand v c center (radialDenominator_ne v hcenter)
+  have _hg := continuous_fourierIntegrand v c _ (radialDenominator_ne v _hcc)
   simp only [← intervalIntegral.intervalIntegral_conj, map_mul, Complex.conj_inv,
     Complex.conj_ofReal, polarFourierAngularKernel_conj, pow_zero, one_mul, map_sub]
 
@@ -157,8 +182,9 @@ the symmetry of its finite-cutoff Fourier integrals. -/
 theorem fourierTransform_conj
     (v c : ℝ) (center : ℂ)
     (hv : v ≠ 0) (hc : c ≠ 0) (hcenter : center.im ≠ 0) :
-    conj (fourierTransform v c center hv hc) =
-      fourierTransform v c (conj center) hv hc := by
+    conj (fourierTransform v c center hv hc (radialDenominator_ne v hcenter)) =
+      fourierTransform v c (conj center) hv hc (radialDenominator_ne v
+        (by rw [Complex.conj_im]; exact neg_ne_zero.mpr hcenter)) := by
   have hcenterStar : (conj center).im ≠ 0 := by
     rw [Complex.conj_im]
     exact neg_ne_zero.mpr hcenter
@@ -169,7 +195,7 @@ theorem fourierTransform_conj
   have hconj := (Complex.continuous_conj.tendsto _).comp hret
   exact tendsto_nhds_unique
     (hconj.congr' (Filter.Eventually.of_forall fun b =>
-      fourierIntegral_conj v c b center)) hadv
+      fourierIntegral_conj v c b center hcenter)) hadv
 
 end
 

@@ -379,6 +379,8 @@ theorem integral_polarFourierRadialPhase_fourier (k : ℤ) (z : ℝ) :
   have hs : (∫ θ in (0 : ℝ)..(2 * Real.pi),
       polarFourierRadialPhase z θ * ((Real.sin (k * θ) : ℂ) * Complex.I)) = 0 := by
     apply integral_fullPeriod_eq_zero_of_reflection_neg
+    · apply Continuous.intervalIntegrable
+      fun_prop
     intro θ
     rw [show (k : ℝ) * (2 * Real.pi - θ) = -(k * θ) + k * (2 * Real.pi) by ring,
       Real.sin_add_int_mul_two_pi, Real.sin_neg]

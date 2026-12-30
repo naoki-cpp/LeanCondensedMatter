@@ -297,6 +297,10 @@ theorem continuousCollision_quadrupole (W : ℝ → ℝ) (R : orthogonalGroup (F
   have hi : IntervalIntegrable (fun φ =>
       (R.1 *ᵥ sphericalMomentum 1 θ φ) i * (R.1 *ᵥ sphericalMomentum 1 θ φ) j)
       volume 0 (2 * Real.pi) := hprod.intervalIntegrable _ _
+  have _hdot : IntervalIntegrable (fun φ =>
+      ((fun a => R.1 i a) ⬝ᵥ sphericalMomentum 1 θ φ) *
+        ((fun a => R.1 j a) ⬝ᵥ sphericalMomentum 1 θ φ))
+      volume 0 (2 * Real.pi) := hi
   have _hsub (a : ℝ) : IntervalIntegrable (fun φ =>
       (R.1 *ᵥ sphericalMomentum 1 θ φ) i * (R.1 *ᵥ sphericalMomentum 1 θ φ) j - a)
       volume 0 (2 * Real.pi) := (hprod.sub continuous_const).intervalIntegrable _ _

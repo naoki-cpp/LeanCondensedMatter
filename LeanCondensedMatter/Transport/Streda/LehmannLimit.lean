@@ -122,7 +122,11 @@ theorem tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
 
 private def bastinPairIntegral {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [Fintype ι] (b : OrthonormalBasis ι ℂ H) (ε : ι → ℝ) (A B : H →L[ℂ] H)
-    (f : ℝ → ℝ) (Γ lower upper : ℝ) (p : ι × ι) : ℝ :=
+    (f : ℝ → ℝ) (Γ lower upper : ℝ) (hf : Continuous f) (hΓ : 0 < Γ) (p : ι × ι) : ℝ :=
+  have _hi := ((Complex.continuous_ofReal.comp hf).mul
+    (continuous_scalarBastinBandPairContribution_energy (ε p.2) (ε p.1) Γ
+      (inner ℂ (b p.1) (A (b p.2)) * inner ℂ (b p.2) (B (b p.1)))
+      (inner ℂ (b p.2) (A (b p.1)) * inner ℂ (b p.1) (B (b p.2))) hΓ.ne')).intervalIntegrable (μ := MeasureTheory.volume) lower upper
   (∫ E in lower..upper, (f E : ℂ) * scalarBastinBandPairContribution (ε p.2) (ε p.1) E Γ
     (inner ℂ (b p.1) (A (b p.2)) * inner ℂ (b p.2) (B (b p.1)))
     (inner ℂ (b p.2) (A (b p.1)) * inner ℂ (b p.1) (B (b p.2)))).re
@@ -134,15 +138,18 @@ private theorem tracedBastin_re_eq_sum_pairs {H ι : Type*}
     (hK : IsSelfAdjoint K) (he : ∀ i, K (b i) = (ε i : ℂ) • b i)
     (hf : Continuous f) (Γ lower upper : ℝ) (hΓ : 0 < Γ) :
     (regularizedTracedBastinEnergyIntegral K A B Γ lower upper (fun E => (f E : ℂ))).re =
-      ∑ p, bastinPairIntegral b ε A B f Γ lower upper p := by
-  rw [regularizedTracedBastinEnergyIntegral_eq_spectral b ε A B hK he _ _ _ _]
+      ∑ p, bastinPairIntegral b ε A B f Γ lower upper hf hΓ p := by
+  have hfi : IntervalIntegrable (fun E => (f E : ℂ)) MeasureTheory.volume lower upper :=
+    (Complex.continuous_ofReal.comp hf).intervalIntegrable _ _
+  rw [regularizedTracedBastinEnergyIntegral_eq_spectral b ε A B hK he _ _ _ _ hΓ.ne' hfi]
   let F (i j : ι) := inner ℂ (b i) (A (b j)) * inner ℂ (b j) (B (b i))
   let g (p : ι × ι) (E : ℝ) := (f E : ℂ) *
     scalarBastinBandPairContribution (ε p.2) (ε p.1) E Γ (F p.1 p.2) (F p.2 p.1)
   have hg (p : ι × ι) : Continuous (g p) := by
     exact (Complex.continuous_ofReal.comp hf).mul
       (continuous_scalarBastinBandPairContribution_energy _ _ _ _ _ hΓ.ne')
-  have htrace : regularizedBastinSpectralEnergyIntegral b ε A B Γ lower upper (fun E => (f E : ℂ)) =
+  have htrace : regularizedBastinSpectralEnergyIntegral b ε A B Γ lower upper
+      (fun E => (f E : ℂ)) hΓ.ne' hfi =
       ∑ p : ι × ι, ∫ E in lower..upper, g p E := by
     rw [← intervalIntegral.integral_finsetSum (fun p _ => (hg p).intervalIntegrable _ _)]
     apply intervalIntegral.integral_congr
@@ -207,11 +214,7 @@ theorem tendsto_regularizedTracedBastinEnergyIntegral_sub_swap
         finiteLehmannDCSpectralCoefficient vol hbar (T B A))) := by
   classical
   intro T
-  let P (X Y : H →L[ℂ] H) (Γ : ℝ) := bastinPairIntegral b ε X Y f Γ lower upper
-  have hlim (X Y : H →L[ℂ] H) :
-      Tendsto (fun Γ => bastinStredaTraceConductivityPrefactor hbar / vol.volume *
-        ∑ p : ι × ι, if ε p.1 = ε p.2 then 0 else P X Y Γ p)
-        (nhdsWithin 0 (Set.Ioi 0)) (nhds (finiteLehmannDCSpectralCoefficient vol hbar (T X Y))) :=
+  have hlim (X Y : H →L[ℂ] H) :=
     tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient vol hbar lower upper radius
       (T X Y) f (fun _ => rfl) hf hr hgap hl hu
   apply ((hlim A B).sub (hlim B A)).congr'
@@ -219,9 +222,10 @@ theorem tendsto_regularizedTracedBastinEnergyIntegral_sub_swap
   rw [← mul_sub, tracedBastin_re_eq_sum_pairs b K A B ε f hK he hf Γ lower upper hΓ,
     tracedBastin_re_eq_sum_pairs b K B A ε f hK he hf Γ lower upper hΓ]
   congr 1
-  let D (X Y : H →L[ℂ] H) (p : ι × ι) := if ε p.1 = ε p.2 then P X Y Γ p else 0
-  have hcut (X Y : H →L[ℂ] H) : (∑ p : ι × ι, if ε p.1 = ε p.2 then 0 else P X Y Γ p) =
-      (∑ p, P X Y Γ p) - ∑ p, D X Y p := by
+  let P (X Y : H →L[ℂ] H) := bastinPairIntegral b ε X Y f Γ lower upper hf hΓ
+  let D (X Y : H →L[ℂ] H) (p : ι × ι) := if ε p.1 = ε p.2 then P X Y p else 0
+  have hcut (X Y : H →L[ℂ] H) : (∑ p : ι × ι, if ε p.1 = ε p.2 then 0 else P X Y p) =
+      (∑ p, P X Y p) - ∑ p, D X Y p := by
     rw [← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun p _ => by by_cases h : ε p.1 = ε p.2 <;> simp [D, h]
   have hswap : (∑ p, D A B p) = ∑ p, D B A p := by
@@ -234,6 +238,8 @@ theorem tendsto_regularizedTracedBastinEnergyIntegral_sub_swap
         · simp [D, P, bastinPairIntegral, h, mul_comm]
         · simp [D, h, Ne.symm h]
       _ = _ := Equiv.sum_comp (Equiv.prodComm ι ι) (D B A)
+  change (∑ p : ι × ι, if ε p.1 = ε p.2 then 0 else P A B p) -
+    (∑ p : ι × ι, if ε p.1 = ε p.2 then 0 else P B A p) = _
   rw [hcut, hcut, hswap]
   dsimp only [P]
   ring
