@@ -230,19 +230,6 @@ theorem continuousInteractionPicture_add (energy : Config → ℝ)
   rw [← heisenbergEvolve_add, heisenbergEvolve_eq_comp energy s, map_mul, map_mul, ← mul_assoc]
   rfl
 
-/-- The Dyson coefficient on a translated interval is the free
-similarity transform of the coefficient on an interval starting at zero. -/
-theorem dysonCoeff_continuousInteractionPicture_add (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (s t : ℝ) (n : ℕ) :
-    Dyson.coeff (fun u => continuousInteractionPicture energy V (s + u)) n t =
-      continuousDiagonalEvolution energy s *
-        Dyson.coeff (continuousInteractionPicture energy V) n t *
-        continuousDiagonalEvolution energy (-s) := by
-  simp only [continuousInteractionPicture_add]
-  exact Dyson.coeff_conj _
-    ⟨continuousDiagonalEvolution energy s, continuousDiagonalEvolution energy (-s),
-      continuousDiagonalEvolution_comp_neg energy s, continuousDiagonalEvolution_neg_comp energy s⟩ n t
-
 /-! ## Finite-configuration Dyson coefficient bridge -/
 
 /-- On finite configurations, the algebraic Dyson coefficient transported to the
