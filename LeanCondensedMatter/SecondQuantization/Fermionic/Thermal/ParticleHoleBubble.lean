@@ -145,18 +145,9 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
     congr 1
     push_cast
     ring
-  rw [Finset.sum_eq_single j]
-  · rw [Finset.sum_eq_single i]
-    · rw [ite_eq_left rfl, ite_eq_left rfl, ← hp]
-      ring
-    · intro l _ hl
-      simp [Ne.symm hl]
-    · simp
-  · intro k _ hk
-    apply Finset.sum_eq_zero
-    intro l _
-    simp [Ne.symm hk]
-  · simp
+  rw [← hp]
+  simp [mul_ite, ite_mul]
+  ring
 
 /-- A single free level at `ε = μ = 0) is a regression for two different meanings
 of connectedness. The signed truncated four-point moment vanishes, but the two
