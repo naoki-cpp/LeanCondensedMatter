@@ -138,11 +138,10 @@ private def cyclic (i : PauliAxis) : PauliAxis := pauliAxisComponent i .y .z .x
 Putting the opposite projector first gives +2 Im rather than −2 Im
 ([Xiao, Chang and Niu, Eq. (1.13)](https://doi.org/10.1103/RevModPhys.82.1959)). -/
 def berryCurvature (k : {k // k ≠ n.position}) (b : TwoBand) (i : PauliAxis) : ℝ :=
-  have _hgap := n.gap_ne_zero k b
-  2 * (Algebra.projectorBlockTrace Matrix.trace
+  BerryGeometry.interbandBerryWeight Matrix.trace
     (n.bandProjector k (oppositeBand b)) (n.hamiltonianDerivative (cyclic i))
-    (n.bandProjector k b) (n.hamiltonianDerivative (cyclic (cyclic i)))).im /
-    (n.bandEnergy k b - n.bandEnergy k (oppositeBand b)) ^ 2
+    (n.bandProjector k b) (n.hamiltonianDerivative (cyclic (cyclic i)))
+    _ (n.gap_ne_zero k b)
 
 /-- The monopole field reverses with either band or chirality. Compare
 [Yang, Pan and Zhang, after Eq. (6)](https://arxiv.org/pdf/1504.00732#page=3),
@@ -171,7 +170,8 @@ theorem berryCurvature_eq (k : {k // k ≠ n.position}) (b : TwoBand) (i : Pauli
   have hgap : n.bandEnergy k b - n.bandEnergy k (oppositeBand b) =
       2 * bandSign b * n.energy k := by
     simpa only [bandEnergy, zero_add] using shiftedEnergy_sub_oppositeBand b 0 (n.energy k)
-  rw [berryCurvature, Algebra.projectorBlockTrace, hgap, chirality, sign_mul_abs]
+  rw [berryCurvature, BerryGeometry.interbandBerryWeight, Algebra.projectorBlockTrace,
+    hgap, chirality, sign_mul_abs]
   simp only [bandProjector, hamiltonian, bandSign_oppositeBand, neg_div,
     Complex.ofReal_neg, neg_smul, ← sub_eq_add_neg]
   refine h.trans ?_
