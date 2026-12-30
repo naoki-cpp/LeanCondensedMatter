@@ -494,6 +494,48 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pa
   ring_nf
   simp
 
+private theorem continuous_radialCurrentEntryMatrix
+    (source : Fin 2)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
+    (pMax radius : ℝ)
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
+    Continuous (fun p : ℝ => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
+      source v m probeEnergy broadening disorderStrength hbar pMax radius p) :=
+  continuous_matrix fun i j =>
+    continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
+      source v m probeEnergy broadening disorderStrength hbar pMax radius
+      hbroadening hdisorder hpMax i j
+
+/-- The scalar projection of the regulated radial current kernel is continuous in momentum. -/
+theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarKernel
+    (source : Fin 2)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
+    (pMax radius : ℝ)
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
+    Continuous (fun p : ℝ => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarKernel
+      source v m probeEnergy broadening disorderStrength hbar pMax radius p) := by
+  let L := InternalSpace.pauliScalarCoefficient
+  have hentry := continuous_radialCurrentEntryMatrix
+    source v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
+  exact (L.continuous_of_finiteDimensional.comp hentry).congr fun q =>
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliScalarCoefficient
+      source v m probeEnergy broadening disorderStrength hbar pMax radius q
+
+/-- The pauli projection of the regulated radial current kernel is continuous in momentum. -/
+theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
+    (axis : PauliAxis) (source : Fin 2)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
+    (pMax radius : ℝ)
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
+    Continuous (fun p : ℝ => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
+      axis source v m probeEnergy broadening disorderStrength hbar pMax radius p) := by
+  let L := (LinearMap.proj axis).comp InternalSpace.pauliVectorCoefficient
+  have hentry := continuous_radialCurrentEntryMatrix
+    source v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
+  exact (L.continuous_of_finiteDimensional.comp hentry).congr fun q =>
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliVectorCoefficient
+      axis source v m probeEnergy broadening disorderStrength hbar pMax radius q
+
 /-- Each entry of the Gaussian-crossed radial current block is the physical momentum-measure
 prefactor times the integral of its scalar radial kernel. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_apply_eq_entryKernel_integral
@@ -930,6 +972,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoeffici
         ∫ p in (0 : ℝ)..pMax,
           finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarKernel
             source v m probeEnergy broadening disorderStrength hbar pMax radius p := by
+  have _hc := continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarKernel
+    source v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   exact LinearMap.prefactor_entrywise_intervalIntegral
     (L := InternalSpace.pauliScalarCoefficient)
     (prefactor := (((momentumMeasurePrefactor hbar : ℝ) : ℂ)))
@@ -956,6 +1000,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
         ∫ p in (0 : ℝ)..pMax,
           finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
             axis source v m probeEnergy broadening disorderStrength hbar pMax radius p := by
+  have _hc := continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
+    axis source v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   exact LinearMap.prefactor_entrywise_intervalIntegral
     (L := (LinearMap.proj axis).comp InternalSpace.pauliVectorCoefficient)
     (prefactor := (((momentumMeasurePrefactor hbar : ℝ) : ℂ)))

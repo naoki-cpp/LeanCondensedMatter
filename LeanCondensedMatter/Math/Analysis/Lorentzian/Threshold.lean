@@ -79,7 +79,9 @@ theorem tendsto_strictThreshold_spectralKernel_finite_window
           spectralKernel (energy - center) broadening := by
         simpa only [Set.indicator, Set.mem_Iio, ite_mul, one_mul, zero_mul] using
           (MeasureTheory.integral_indicator_Iio (μ := volume)
-            (fun energy => spectralKernel (energy - center) broadening) hleft hright)
+            (fun energy => spectralKernel (energy - center) broadening) hleft hright
+            (((continuous_spectralKernel_fixed_broadening _ hbroadening).comp
+              (continuous_id.sub continuous_const)).intervalIntegrable _ _))
       _ = _ := by
         rw [intervalIntegral.integral_comp_sub_right
           (fun offset => spectralKernel offset broadening) center,

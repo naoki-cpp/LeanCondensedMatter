@@ -77,6 +77,16 @@ private theorem hilbertTransport_exp
       gibbsOp H t := by
   rw [hilbertTransport_exp_interacting, gibbsOp_eq_exp, hH]
 
+private theorem partitionFunction_ne_zero_of_observable [Nonempty Config]
+    (energy : Config → ℝ) (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (β : ℝ) (lam : ℂ) (H : Observable (FiniteHilbertFock Config))
+    (hH : H.1 = finiteHilbertOperatorAlgEquiv
+      (Finsupp.diagonalOperator (fun c => (energy c : ℂ)) + lam • V)) :
+    analyticDysonPartitionFunction energy β V lam ≠ 0 := by
+  rw [analyticDysonPartitionFunction, trace_eq_trace_hilbertTransport,
+    hilbertTransport_exp energy V lam H hH, finiteDimensionalOperatorTrace_gibbsOp]
+  exact Complex.ofReal_ne_zero.mpr (gibbsPartitionFunction_pos H β).ne'
+
 /-- The connected thermal trace with the source at zero time is the
 canonical Gibbs connected correlation of the corresponding Hilbert operators.
 Self-adjointness is required of the supplied interacting Hamiltonian;
@@ -94,9 +104,12 @@ theorem analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation
       connectedCorrelation (fun X => (gibbsState H β).expectation X)
         (imaginaryTimeEvolution H τ (finiteHilbertOperatorAlgEquiv A))
         (finiteHilbertOperatorAlgEquiv B) := by
+  have hZ := partitionFunction_ne_zero_of_observable energy V β lam H hH
+  have htr := gibbsState_expectation_eq_trace_mul_inv.trace_ne_zero H β
   have hcompose : gibbsOp H β * gibbsOp H (-τ) = gibbsOp H (β - τ) := by
     rw [gibbsOp_mul, sub_eq_add_neg]
-  simp only [analyticConnectedTwoInsertionTrace, analyticDysonPartitionFunction,
+  simp only [analyticConnectedTwoInsertionTrace, gibbsGermWeight_of_ne_zero hZ]
+  simp only [analyticDysonPartitionFunction,
     sub_zero, neg_zero, zero_smul, NormedSpace.exp_zero, mul_one, trace_eq_trace_hilbertTransport,
     map_mul, hilbertTransport_exp energy V lam H hH, hilbertTransport_apply,
     connectedCorrelation, imaginaryTimeEvolution, gibbsState_expectation_eq_trace_mul_inv,
@@ -107,23 +120,30 @@ section ComplexTime
 variable {ℱ : Type*} [NormedAddCommGroup ℱ] [NormedSpace ℂ ℱ] [CompleteSpace ℱ]
   [FiniteDimensional ℂ ℱ]
 
-/-- The ordinary finite Gibbs trace functional of a possibly complex Hamiltonian.
-At a zero of the partition function the scalar inverse is totalized; no normalized
-state is asserted there. -/
+/-- Ambient representative of the Gibbs functional for holomorphic families.
+A zero partition trace lies outside the normalization domain. The representative
+there is the zero functional, and is excluded by the regular evaluation lemma. -/
 def finiteComplexGibbsFunctional (K : ℱ →L[ℂ] ℱ) (β : ℝ) :
     (ℱ →L[ℂ] ℱ) →L[ℂ] ℂ :=
   let W := NormedSpace.exp ((-β) • K)
-  (finiteDimensionalOperatorTrace W)⁻¹ •
+  gibbsGermWeight (finiteDimensionalOperatorTrace W) •
     finiteDimensionalOperatorTrace.comp ((ContinuousLinearMap.mul ℂ _) W)
 
 omit [CompleteSpace ℱ] in
-theorem finiteComplexGibbsFunctional_apply (K A : ℱ →L[ℂ] ℱ) (β : ℝ) :
+theorem finiteComplexGibbsFunctional_apply_germ (K A : ℱ →L[ℂ] ℱ) (β : ℝ) :
+    finiteComplexGibbsFunctional K β A =
+      finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K) * A) *
+        gibbsGermWeight (finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K))) :=
+  mul_comm _ _
+
+omit [CompleteSpace ℱ] in
+/-- Ordinary complex Gibbs normalization requires a nonzero partition trace. -/
+theorem finiteComplexGibbsFunctional_apply (K A : ℱ →L[ℂ] ℱ) (β : ℝ)
+    (hZ : finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K)) ≠ 0) :
     finiteComplexGibbsFunctional K β A =
       finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K) * A) *
         (finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K)))⁻¹ := by
-  change (finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K)))⁻¹ *
-    finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K) * A) = _
-  exact mul_comm _ _
+  rw [finiteComplexGibbsFunctional_apply_germ, gibbsGermWeight_of_ne_zero hZ]
 
 /-- The Gibbs state really is the restriction of the ordinary complex Gibbs
 functional to a compatible self-adjoint Hamiltonian. -/
@@ -133,8 +153,9 @@ theorem finiteComplexGibbsFunctional_eq_gibbs_expectation
     finiteComplexGibbsFunctional K.1 β = (gibbsState K β).expectation := by
   apply ContinuousLinearMap.ext
   intro A
-  rw [finiteComplexGibbsFunctional_apply, ← gibbsOp_eq_exp,
-    gibbsState_expectation_eq_trace_mul_inv]
+  have htr := gibbsState_expectation_eq_trace_mul_inv.trace_ne_zero K β
+  rw [finiteComplexGibbsFunctional_apply_germ, ← gibbsOp_eq_exp,
+    gibbsGermWeight_of_ne_zero htr, gibbsState_expectation_eq_trace_mul_inv]
 
 /-- For a holomorphic Hamiltonian family, normalized Gibbs expectation is
 holomorphic as a continuous linear functional wherever its partition trace
@@ -152,22 +173,25 @@ theorem analyticAt_finiteComplexGibbsFunctional
     have hA : AnalyticAt ℂ (fun w => ((-β : ℝ) : ℂ) • K w) lam := hc.fun_smul hK
     simpa only [RCLike.real_smul_eq_coe_smul (K := ℂ), RCLike.ofReal_eq_complex_ofReal,
       Function.comp_def] using (NormedSpace.exp_analytic _).comp hA
-  exact (((tr.analyticAt _).comp hW).inv hZ).fun_smul ((F.analyticAt _).comp hW)
+  exact (analyticAt_gibbsGermWeight ((tr.analyticAt _).comp hW) hZ).fun_smul ((F.analyticAt _).comp hW)
 
 /-- The actual complex Gibbs functional on the finite Hilbert realization is
-the normalized Dyson insertion trace on the same operator. This is an
-pointwise identity of totalized trace expressions, including at zeros of
-the partition function. At those zeros it does not define a normalized
-state or imply analyticity. -/
+the normalized Dyson insertion trace on the same operator whenever the
+partition function is nonzero. -/
 theorem finiteComplexGibbsFunctional_eq_analyticNormalizedOneInsertionTrace
     (energy : Config → ℝ) (V A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (β : ℝ) (lam : ℂ) :
+    (β : ℝ) (lam : ℂ) (hZ : analyticDysonPartitionFunction energy β V lam ≠ 0) :
     finiteComplexGibbsFunctional (finiteHilbertOperatorAlgEquiv
       (Finsupp.diagonalOperator (fun c => (energy c : ℂ)) + lam • V)) β
       (finiteHilbertOperatorAlgEquiv A) =
       analyticNormalizedOneInsertionTrace energy V (finiteContinuousOperatorAlgEquiv A) β lam := by
-  simp only [finiteComplexGibbsFunctional_apply, analyticNormalizedOneInsertionTrace,
-    analyticDysonPartitionFunction, trace_eq_trace_hilbertTransport, map_mul,
+  have htr : finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • finiteHilbertOperatorAlgEquiv
+      (Finsupp.diagonalOperator (fun c => (energy c : ℂ)) + lam • V))) ≠ 0 := by
+    rwa [analyticDysonPartitionFunction, trace_eq_trace_hilbertTransport,
+      hilbertTransport_exp_interacting] at hZ
+  rw [finiteComplexGibbsFunctional_apply _ _ _ htr, analyticNormalizedOneInsertionTrace,
+    gibbsGermWeight_of_ne_zero hZ]
+  simp only [analyticDysonPartitionFunction, trace_eq_trace_hilbertTransport, map_mul,
     hilbertTransport_exp_interacting, hilbertTransport_apply]
 
 /-- Each fixed-operator insertion in the actual affine finite Gibbs functional,
@@ -184,9 +208,10 @@ theorem hasFPowerSeriesAt_finiteComplexGibbsFunctional_affine_apply [Nonempty Co
     HasFPowerSeriesAt (fun lam => finiteComplexGibbsFunctional (finiteHilbertOperatorAlgEquiv
       (Finsupp.diagonalOperator (fun c => (energy c : ℂ)) + lam • V)) β
       (finiteHilbertOperatorAlgEquiv A)) (.ofScalars ℂ fun n => PowerSeries.coeff n S) 0 := by
-  simp only [finiteComplexGibbsFunctional_eq_analyticNormalizedOneInsertionTrace]
-  exact hasFPowerSeriesAt_analyticNormalizedOneInsertionTrace energy V
-    (finiteContinuousOperatorAlgEquiv A) hβ
+  refine (hasFPowerSeriesAt_analyticNormalizedOneInsertionTrace energy V
+    (finiteContinuousOperatorAlgEquiv A) hβ).congr ?_
+  filter_upwards [eventually_analyticDysonPartitionFunction_ne_zero energy hβ V] with z hz
+  exact (finiteComplexGibbsFunctional_eq_analyticNormalizedOneInsertionTrace energy V A β z hz).symm
 
 private def complexTimeOrbit (K A : ℱ →L[ℂ] ℱ) (z : ℂ) : ℱ →L[ℂ] ℱ :=
   NormedSpace.exp (z • K) * A * NormedSpace.exp ((-z) • K)
@@ -305,9 +330,15 @@ theorem integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexE
       channel.finiteComplexEnergyResponse system data (Complex.I * (ν : ℂ)) +
         (if n = 0 then (β : ℂ) else 0) *
           (finiteLehmannTableOfEigenbasis system data channel.measured channel.source).zeroModeCovariance := by
+  have hZ := partitionFunction_ne_zero_of_observable energy V β lam system.hamiltonian hH
+  let ν := 2 * Real.pi * (n : ℝ) / β
+  have _hi := intervalIntegrable_analyticConnectedTwoInsertionTrace energy V
+    (finiteContinuousOperatorAlgEquiv A) (finiteContinuousOperatorAlgEquiv B) β
+    (fun τ => Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ))) (by fun_prop) lam
   have hc : analyticNormalizedOneInsertionTrace energy V (finiteContinuousOperatorAlgEquiv C) β lam =
       (eigenbasisDensityOperator system data).expectation channel.observableVariation := by
-    rw [← finiteComplexGibbsFunctional_eq_analyticNormalizedOneInsertionTrace, ← hH, ← hC,
+    rw [← finiteComplexGibbsFunctional_eq_analyticNormalizedOneInsertionTrace
+      energy V C β lam hZ, ← hH, ← hC,
       finiteComplexGibbsFunctional_eq_gibbs_expectation,
       gibbsState_eq_eigenbasisDensityOperator system data β hp]
   dsimp only

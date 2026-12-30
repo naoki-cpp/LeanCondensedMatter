@@ -27,6 +27,9 @@ theorem integrable_and_integral_norm_le_mul_sqrt_mass
   have hi : Integrable (fun r => ‖G r‖ * ‖A r‖) μ := hG.norm.integrable_mul hA.norm
   have hiC := hi.const_mul C
   have hI := hiC.mono' hm hb
+  have _hk := hI.norm
+  have _hg := hG.integrable_norm_pow (p := 2) (by decide)
+  have _ha := hA.integrable_norm_pow (p := 2) (by decide)
   refine ⟨hI, (integral_mono_ae hI.norm hiC hb).trans ?_⟩
   rw [integral_const_mul]
   apply mul_le_mul_of_nonneg_left _ hC
@@ -37,6 +40,7 @@ theorem integrable_and_integral_norm_le_mul_sqrt_mass
 private theorem sqrt_mass_restrict_le {R : Type*} [MeasurableSpace R] {μ : Measure R}
     {E : Type*} [NormedAddCommGroup E] {F : R → E} (hF : MemLp F 2 μ) (s : Set R) :
     Real.sqrt (∫ r in s, ‖F r‖ ^ 2 ∂μ) ≤ Real.sqrt (∫ r, ‖F r‖ ^ 2 ∂μ) := by
+  have _hi := (hF.restrict s).integrable_norm_pow (p := 2) (by decide)
   apply Real.sqrt_le_sqrt
   exact integral_mono_measure Measure.restrict_le_self (.of_forall fun _ => sq_nonneg _)
     (hF.integrable_norm_pow (p := 2) (by decide))
@@ -45,7 +49,7 @@ private theorem sqrt_mass_restrict_le {R : Type*} [MeasurableSpace R] {μ : Meas
 are bounded by arbitrarily small multiples of a product with bounded L² masses. -/
 theorem tendsto_integral_of_window_tail_le_mul_norm
     {R T E V : Type*} [MeasurableSpace R] [NormedAddCommGroup E]
-    [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V]
     (μ : Measure R) (L : Filter T) (K : T → R → V) (G A : T → R → E)
     (D : ℕ → Set R) (hD : ∀ n, MeasurableSet (D n))
     (B : ℝ) (hB : 0 ≤ B)

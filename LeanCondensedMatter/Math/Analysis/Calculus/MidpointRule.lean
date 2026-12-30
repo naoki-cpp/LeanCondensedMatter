@@ -47,6 +47,7 @@ noncomputable def squareSum (a b : ℝ) (f : ℝ × ℝ → ℝ) (n : ℕ) : ℝ
 private theorem tendsto_squareSum_of_continuous {a b : ℝ} (hab : a < b) (f : ℝ × ℝ → ℝ) (hf : Continuous f) :
     Tendsto (squareSum a b f) atTop
       (𝓝 (∫ k in Ico a b ×ˢ Ico a b, f k)) := by
+  have _hi := (hf.continuousOn (s := Icc a b ×ˢ Icc a b)).integrableOn_Ico_prod_Ico
   rw [setIntegral_prod_Ico_eq_intervalIntegral hab.le hab.le hf.continuousOn]
   refine Metric.tendsto_atTop.mpr fun ε hε => ?_
   have hba := sub_pos.mpr hab

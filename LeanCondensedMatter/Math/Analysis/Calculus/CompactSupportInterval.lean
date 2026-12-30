@@ -18,12 +18,19 @@ noncomputable section
 open Set
 open scoped Interval
 
-/-- A strict cutoff truncates an interval integral for a measure vanishing on singletons,
-with no integrability assumption on the integrand. -/
-theorem integral_indicator_Iio {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+/-- A strict cutoff truncates an integrable function on an interval for a measure
+vanishing on singletons. -/
+theorem integral_indicator_Iio {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     {μ : Measure ℝ} [NullSingletonClass μ] {a b c : ℝ} (f : ℝ → E)
-    (ha : a ≤ c) (hb : c ≤ b) :
+    (ha : a ≤ c) (hb : c ≤ b) (hf : IntervalIntegrable f μ a b) :
     (∫ x in a..b, (Iio c).indicator f x ∂μ) = ∫ x in a..c, f x ∂μ := by
+  have _hcut : IntervalIntegrable ((Iio c).indicator f) μ a b := by
+    rw [intervalIntegrable_iff]
+    exact hf.def'.indicator measurableSet_Iio
+  have _hleft : IntervalIntegrable f μ a c := by
+    refine hf.mono_set ?_
+    rw [uIcc_of_le ha, uIcc_of_le (ha.trans hb)]
+    exact Icc_subset_Icc le_rfl hb
   refine Eq.trans ?_ (intervalIntegral.integral_indicator (f := f) ⟨ha, hb⟩)
   have h : (Iio c).indicator f =ᵐ[μ] (Iic c).indicator f :=
     indicator_ae_eq_of_ae_eq_set Iio_ae_eq_Iic
@@ -56,9 +63,11 @@ theorem integrable_orientedIntervalIntegrand {E : Type*} [NormedAddCommGroup E]
     (hf.2.integrable_indicator measurableSet_Ioc)
 
 theorem integral_orientedIntervalIntegrand {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E]
     {μ : Measure ℝ} (f : ℝ → E) (a b : ℝ) (hf : IntervalIntegrable f μ a b) :
     (∫ energy : ℝ, orientedIntervalIntegrand f a b energy ∂μ) =
       ∫ energy in a..b, f energy ∂μ := by
+  have _hi := integrable_orientedIntervalIntegrand f a b hf
   unfold orientedIntervalIntegrand
   rw [MeasureTheory.integral_sub
     (hf.1.integrable_indicator measurableSet_Ioc)

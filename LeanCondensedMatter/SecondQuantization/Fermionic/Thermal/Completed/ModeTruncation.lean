@@ -81,15 +81,8 @@ theorem tendsto_completedFreeModeTruncatedWeight (ε : Mode → ℝ) (β μ : �
 the union of its modes. This also applies to absolutely summable families of functionals. -/
 private theorem tendsto_modeRestriction {E : Type*} [NormedAddCommGroup E]
     (v : Occupation Mode → E) (hv : Summable v) :
-    have _hs (S : Finset Mode) : Summable (fun n => if n ⊆ S then v n else 0) :=
-      summable_of_ne_finset_zero (s := S.powerset) fun _ hn =>
-        ite_eq_right (mt Finset.mem_powerset.mpr hn)
-    Tendsto (fun S : Finset Mode => ∑' n, if n ⊆ S then v n else 0) atTop (𝓝 (∑' n, v n)) := by
-  intro hs
-  refine (hv.hasSum.comp tendsto_finset_powerset_atTop_atTop).congr' ?_
-  filter_upwards [] with S
-  rw [tsum_eq_sum (s := S.powerset) (fun n hn => ite_eq_right (mt Finset.mem_powerset.mpr hn))]
-  exact Finset.sum_congr rfl fun n hn => (ite_eq_left (Finset.mem_powerset.mp hn)).symm
+    Tendsto (fun S : Finset Mode => ∑ n ∈ S.powerset, v n) atTop (𝓝 (∑' n, v n)) :=
+  hv.hasSum.comp tendsto_finset_powerset_atTop_atTop
 
 /-- Finite-mode partition functions converge to the full pure-point partition function. -/
 theorem tendsto_completedFreeModeTruncatedPartitionFunction
@@ -97,7 +90,16 @@ theorem tendsto_completedFreeModeTruncatedPartitionFunction
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) :
     Tendsto (fun S : Finset Mode => completedFreeModeTruncatedPartitionFunction ε β μ S)
       atTop (𝓝 (eigenbasisPartitionFunction (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)) := by
-  exact tendsto_modeRestriction _ (Summable.of_norm hsum)
+  let E := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
+  have hv := eigenbasisBoltzmannWeight_summable E β hsum
+  refine (tendsto_modeRestriction (eigenbasisBoltzmannWeight E β) hv).congr' ?_
+  filter_upwards [] with S
+  have _hs := Summable.of_norm (completedFreeModeTruncatedWeight_norm_summable ε β μ S)
+  rw [completedFreeModeTruncatedPartitionFunction, tsum_eq_sum (s := S.powerset) (fun n hn => by
+    rw [completedFreeModeTruncatedWeight, ite_eq_right (mt Finset.mem_powerset.mpr hn)])]
+  apply Finset.sum_congr rfl
+  intro n hn
+  rw [completedFreeModeTruncatedWeight, ite_eq_left (Finset.mem_powerset.mp hn)]
 
 /-- Normalized Gibbs probability in the finite-mode truncated state. -/
 noncomputable def completedFreeModeTruncatedGibbsProbability (ε : Mode → ℝ) (β μ : ℝ)
@@ -179,9 +181,6 @@ theorem tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation
   let E := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
   let w := eigenbasisBoltzmannWeight E β
   have hv := hs w hsum
-  have _hclip (S : Finset Mode) : Summable fun n => if n ⊆ S then w n • v n else 0 :=
-    summable_of_ne_finset_zero (s := S.powerset) fun _ hn =>
-      ite_eq_right (mt Finset.mem_powerset.mpr hn)
   have hw : (∑' n, w n) ≠ 0 := (eigenbasisPartitionFunction_pos E β hsum).ne'
   have _hS (S : Finset Mode) := (completedFreeModeTruncatedPartitionFunction_pos ε β μ S).ne'
   rw [repr _ w hsum hv hw
@@ -195,8 +194,15 @@ theorem tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation
   rw [repr _ _ ht htv
     (completedFreeModeTruncatedPartitionFunction_pos ε β μ S).ne'
     (completedFreeModeTruncatedGibbsDensityOperator_apply_basis ε β μ S)]
-  simp only [completedFreeModeTruncatedPartitionFunction,
-    completedFreeModeTruncatedWeight, ite_smul, zero_smul, w, E]
+  have hrestrict : (∑' n, completedFreeModeTruncatedWeight ε β μ S n • v n) =
+      ∑ n ∈ S.powerset, w n • v n := by
+    rw [tsum_eq_sum (s := S.powerset) (fun n hn => by
+      rw [completedFreeModeTruncatedWeight, ite_eq_right (mt Finset.mem_powerset.mpr hn), zero_smul])]
+    apply Finset.sum_congr rfl
+    intro n hn
+    rw [completedFreeModeTruncatedWeight, ite_eq_left (Finset.mem_powerset.mp hn)]
+  rw [hrestrict]
+  rfl
 
 end
 end Fermionic

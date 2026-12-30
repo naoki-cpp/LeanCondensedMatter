@@ -9,16 +9,21 @@ namespace MeasureTheory
 
 open Set
 
+/-- Closed-rectangle continuity suffices for integration over the half-open rectangle. -/
+theorem _root_.ContinuousOn.integrableOn_Ico_prod_Ico
+    {E : Type*} [NormedAddCommGroup E] {a b c d : ℝ} {g : ℝ × ℝ → E}
+    (hg : ContinuousOn g (Icc a b ×ˢ Icc c d)) :
+    IntegrableOn g (Ico a b ×ˢ Ico c d) :=
+  (hg.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
+    (prod_mono Ico_subset_Icc_self Ico_subset_Icc_self)
+
 /-- The product integral over a half-open rectangle equals the iterated oriented interval integral
 for ordered endpoints. Continuity on the closed rectangle suffices. -/
 theorem setIntegral_prod_Ico_eq_intervalIntegral
     {a b c d : ℝ} {g : ℝ × ℝ → ℝ} (hab : a ≤ b) (hcd : c ≤ d)
     (hg : ContinuousOn g (Icc a b ×ˢ Icc c d)) :
     (∫ p in Ico a b ×ˢ Ico c d, g p) = ∫ x in a..b, ∫ y in c..d, g (x, y) := by
-  have hi : IntegrableOn g (Ico a b ×ˢ Ico c d) :=
-    (hg.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
-      (prod_mono Ico_subset_Icc_self Ico_subset_Icc_self)
-  rw [Measure.volume_eq_prod, setIntegral_prod g hi]
+  rw [Measure.volume_eq_prod, setIntegral_prod g hg.integrableOn_Ico_prod_Ico]
   simp only [intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le hcd,
     integral_Ico_eq_integral_Ioc]
 
@@ -62,11 +67,8 @@ theorem setIntegral_prod_Ico_deriv_add_eq_boundary
     (hy : ∀ x ∈ Icc a b, ∀ y ∈ Icc c d, HasDerivAt (fun t => B (x, t)) (g (x, y)) y) :
     (∫ p in Ico a b ×ˢ Ico c d, f p + g p) =
       (∫ y in c..d, A (b, y) - A (a, y)) + ∫ x in a..b, B (x, d) - B (x, c) := by
-  have hi {q : ℝ × ℝ → ℝ} (hq : ContinuousOn q (Icc a b ×ˢ Icc c d)) :
-      IntegrableOn q (Ico a b ×ˢ Ico c d) :=
-    (hq.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
-      (prod_mono Ico_subset_Icc_self Ico_subset_Icc_self)
-  rw [integral_add (hi hf) (hi hg), setIntegral_prod_Ico_eq_boundary_fst hab hcd hf hx,
+  rw [integral_add hf.integrableOn_Ico_prod_Ico hg.integrableOn_Ico_prod_Ico,
+    setIntegral_prod_Ico_eq_boundary_fst hab hcd hf hx,
     setIntegral_prod_Ico_eq_boundary_snd hab hcd hg hy]
 
 end MeasureTheory

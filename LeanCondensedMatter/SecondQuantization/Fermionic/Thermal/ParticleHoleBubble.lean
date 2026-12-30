@@ -226,6 +226,18 @@ noncomputable def freeBilinearZeroModeCovariance
     (leftKernel i j * rightKernel j i) * (f i * (1 - f j)) else 0
 
 omit [LinearOrder Mode] in
+private theorem intervalIntegrable_fermiDirac_sum
+    (ε : Mode → ℝ) (β μ ν : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    IntervalIntegrable (fun τ : ℝ => ∑ i : Mode, ∑ j : Mode,
+      (leftKernel i j * rightKernel j i) *
+        (((Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) *
+          (1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β j : ℂ))) *
+          Complex.exp ((((ε i - ε j : ℝ) : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ))))
+      MeasureTheory.volume 0 β := by
+  apply Continuous.intervalIntegrable
+  exact continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ => by fun_prop
+
+omit [LinearOrder Mode] in
 /-- Scalar Fourier evaluation of the free transition sum, kept separate from
 Fock operators so elaboration need not unfold the Gibbs functional. -/
 private theorem integral_fermiDirac_sum_eq_response_add_zeroMode
@@ -252,13 +264,11 @@ private theorem integral_fermiDirac_sum_eq_response_add_zeroMode
   have hg (i j : Mode) : Continuous (g i j) := by unfold g; fun_prop
   have _hint := (continuous_finsetSum Finset.univ fun i _ =>
     continuous_finsetSum Finset.univ fun j _ => hg i j).intervalIntegrable 0 β (μ := MeasureTheory.volume)
-  have _hraw : IntervalIntegrable (fun τ => ∑ i : Mode, ∑ j : Mode,
-      (leftKernel i j * rightKernel j i) *
-        ((f i * (1 - f j)) * Complex.exp (((d i j : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ))))
-      MeasureTheory.volume 0 β := by
-    simpa only [g, w, mul_assoc] using _hint
+  have _hraw := intervalIntegrable_fermiDirac_sum ε β μ ν leftKernel rightKernel
   refine Eq.trans (b := ∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode, g i j τ) ?_ ?_
-  · simp only [g, w, f, d, mul_assoc]
+  · apply intervalIntegral.integral_congr
+    intro τ _
+    simp only [g, w, f, d, mul_assoc]
   rw [intervalIntegral.integral_finsetSum (fun i _ =>
     (continuous_finsetSum _ fun j _ => hg i j).intervalIntegrable _ _),
     QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse,
@@ -317,6 +327,7 @@ theorem integral_connectedCorrelation_bilinearObservableInsertion_eq_response_ad
     apply Continuous.intervalIntegrable
     apply Continuous.mul (by fun_prop)
     exact continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ => by fun_prop
+  have _hraw := intervalIntegrable_fermiDirac_sum ε β μ ν leftKernel rightKernel
   refine Eq.trans ?_ (integral_fermiDirac_sum_eq_response_add_zeroMode
     ε β μ ν hphase leftKernel rightKernel)
   apply intervalIntegral.integral_congr

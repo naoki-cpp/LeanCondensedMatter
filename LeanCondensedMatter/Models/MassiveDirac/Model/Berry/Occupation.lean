@@ -162,7 +162,9 @@ theorem zeroTemperatureOccupiedBandBerryWeightCutoff_upper_eq
     bandSign, one_mul, zeroTemperatureOccupation, ite_mul, zero_mul,
     Set.indicator, Set.mem_Iio] using
     (MeasureTheory.integral_indicator_Iio (μ := volume)
-      (fun ε => radialBerryEnergyDensity .upper m ε) hmF hFΛ)
+      (fun ε => radialBerryEnergyDensity .upper m ε) hmF hFΛ
+      (intervalIntegrable_radialBerryEnergyDensity .upper m |m| Λ
+        (or_iff_not_imp_right.mpr abs_pos.mpr) (hmF.trans hFΛ)))
 
 /-- Metallic Berry weight, including the vanishing massless endpoint. -/
 def metallicBerryWeightUV (m εF : ℝ) : ℝ :=

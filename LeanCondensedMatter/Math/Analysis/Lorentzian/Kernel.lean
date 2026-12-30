@@ -56,8 +56,7 @@ theorem inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel
     positivity
   apply Complex.ext
   · rw [Complex.ofReal_re]
-    simp [Complex.inv_re, Complex.normSq_apply, spectralKernel, hr]
-    rw [← sq, ← sq, div_eq_mul_inv, ← two_mul]
+    simp [Complex.inv_re, Complex.normSq_apply, spectralKernel, hr, sq, two_mul, div_eq_mul_inv]
   · rw [Complex.ofReal_im]
     simp [Complex.inv_im, Complex.normSq_apply, neg_div]
 

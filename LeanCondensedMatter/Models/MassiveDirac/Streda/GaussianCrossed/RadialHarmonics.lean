@@ -210,6 +210,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
         .y 0 v m probeEnergy broadening disorderStrength hbar pMax radius =
       -finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
         .x 1 v m probeEnergy broadening disorderStrength hbar pMax radius := by
+  have _hc (axis : PauliAxis) (source : Fin 2) := continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
+    axis source v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   rw [
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
       .y 0 v m probeEnergy broadening disorderStrength hbar pMax radius
@@ -255,27 +257,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
           2 * (p : ℂ) *
             (polarFourierAngularKernel 2 (p * radius / hbar) *
               ((advanced p).x * (retarded p).x * factor))) := by
-  have hkernel (axis : PauliAxis) (source : Fin 2) :
-      IntervalIntegrable
-        (fun p : ℝ =>
-          finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
-            axis source v m probeEnergy broadening disorderStrength hbar pMax radius p)
-        volume 0 pMax := by
-    let L := (LinearMap.proj axis).comp InternalSpace.pauliVectorCoefficient
-    have hentry : Continuous (fun p : ℝ =>
-        finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
-          source v m probeEnergy broadening disorderStrength hbar pMax radius p) :=
-      continuous_matrix fun i j =>
-        continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
-          source v m probeEnergy broadening disorderStrength hbar pMax radius
-          hbroadening hdisorder hpMax i j
-    have hcoeff : Continuous (fun p : ℝ => L
-        (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
-          source v m probeEnergy broadening disorderStrength hbar pMax radius p)) :=
-      L.continuous_of_finiteDimensional.comp hentry
-    exact (hcoeff.congr fun p =>
-      finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliVectorCoefficient
-        axis source v m probeEnergy broadening disorderStrength hbar pMax radius p).intervalIntegrable 0 pMax
+  have hkernel (axis : PauliAxis) (source : Fin 2) :=
+    (continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
+      axis source v m probeEnergy broadening disorderStrength hbar pMax radius
+      hbroadening hdisorder hpMax).intervalIntegrable (μ := volume) 0 pMax
   have hxx := hkernel .x 0
   have hyy := hkernel .y 1
   have hxxEq :=
@@ -609,7 +594,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
       .retarded v m probeEnergy broadening disorderStrength hbar pMax
     let massA := finiteCutoffContinuumBornEffectiveMass
       .advanced v m probeEnergy broadening disorderStrength hbar pMax
-    let gap := energyA ^ 2 - massA ^ 2 - (energyR ^ 2 - massR ^ 2)
+    let gap := finiteCutoffContinuumBornDysonRACenterDifference
+      v m probeEnergy broadening disorderStrength hbar pMax
     let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
       v m probeEnergy broadening disorderStrength hbar pMax
     let logDiff :=

@@ -638,8 +638,11 @@ at the result boundaries that consume them; the regime package is not a replacem
 domain or for generic denominator APIs.
 
 The Hall and longitudinal Středa radial integrals use the shared integration law for
-the action of `Matrix.planarRotationBlock` via `Matrix.mulVec`. Their fixed-disorder zero-broadening proofs use
-the existing full-vector convergence law for the same action. The ordered Hall sign and the
+the action of `Matrix.planarRotationBlock` via `Matrix.mulVec`. The finite-broadening
+denominator identities require a nonzero retarded–advanced product at each momentum.
+The endpoint proof derives this from nonzero broadening, positive disorder strength,
+and a nonnegative cutoff. The fixed-disorder zero-broadening proofs use the existing
+full-vector convergence law for the same action. The ordered Hall sign and the
 longitudinal bare RR/AA remainder remain with their respective response constructions.
 
 `MassiveDirac.Streda.BornLadder` groups the finite-broadening trace bridge, radial

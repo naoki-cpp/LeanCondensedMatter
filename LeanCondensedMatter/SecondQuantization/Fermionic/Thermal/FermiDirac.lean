@@ -58,6 +58,10 @@ private theorem integrableOn_shifted_rpow :
     (Homeomorph.addRight (1 : ℝ)).measurableEmbedding).mpr
     (integrableOn_Ioi_rpow_of_lt (by norm_num) zero_lt_one)
 
+private theorem integrableOn_shifted_rpow_Ioi :
+    IntegrableOn (fun y : ℝ => (y + 1) ^ ((-2 : ℤ) : ℝ)) (Set.Ioi 0) := by
+  simpa only [Set.preimage_add_const_Ioi, sub_self] using integrableOn_shifted_rpow
+
 private theorem profile_eq_exp_rpow :
     fermiDiracDerivativeProfile =
       fun x : ℝ => Real.exp x • (Real.exp x + 1) ^ ((-2 : ℤ) : ℝ) := by
@@ -68,8 +72,7 @@ private theorem profile_eq_exp_rpow :
 /-- The derivative profile is integrable by the substitution `y = exp x + 1`. -/
 theorem integrable_fermiDiracDerivativeProfile :
     Integrable fermiDiracDerivativeProfile := by
-  have hs := integrableOn_shifted_rpow
-  rw [Set.preimage_add_const_Ioi, sub_self] at hs
+  have hs := integrableOn_shifted_rpow_Ioi
   rw [profile_eq_exp_rpow]
   exact (integrable_comp_exp (fun y => (y + 1) ^ ((-2 : ℤ) : ℝ))).mpr hs
 
@@ -78,8 +81,7 @@ theorem integral_fermiDiracDerivativeProfile :
     (∫ x : ℝ, fermiDiracDerivativeProfile x) = 1 := by
   have _hi := integrable_fermiDiracDerivativeProfile
   have _hpow := integrableOn_Ioi_rpow_of_lt (a := ((-2 : ℤ) : ℝ)) (by norm_num) zero_lt_one
-  have hs := integrableOn_shifted_rpow
-  rw [Set.preimage_add_const_Ioi, sub_self] at hs
+  have hs := integrableOn_shifted_rpow_Ioi
   have _hexp := (integrable_comp_exp (fun y => (y + 1) ^ ((-2 : ℤ) : ℝ))).mpr hs
   have shift := (measurePreserving_add_right volume (1 : ℝ)).setIntegral_preimage_emb
     (Homeomorph.addRight (1 : ℝ)).measurableEmbedding (fun y => y ^ ((-2 : ℤ) : ℝ)) (Set.Ioi 1)

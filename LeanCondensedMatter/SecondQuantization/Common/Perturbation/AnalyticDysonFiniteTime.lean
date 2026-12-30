@@ -119,7 +119,7 @@ theorem analyticAt_and_coeff_finiteComplexGibbsAdiabaticResponse
   let tr : Op →L[ℂ] ℂ := finiteDimensionalOperatorTrace
   let Wc : Op →L[ℂ] C(I, Op) := timeSmulCLM (ContinuousMap.const I 1)
   let F (z : ℂ) : C(I, ℂ) :=
-    ((Complex.I / (hbar : ℂ)) * (tr (W z))⁻¹) •
+    ((Complex.I / (hbar : ℂ)) * gibbsGermWeight (tr (W z))) •
       (tr.compLeftContinuous ℂ I) (Wc (W z) * (O z * B - B * O z))
   have hJ : AnalyticAt ℂ (fun z => j (K z)) 0 := (j.analyticAt _).comp hK
   have hG : AnalyticAt ℂ G 0 := (NormedSpace.exp_analytic _).comp hJ
@@ -133,13 +133,14 @@ theorem analyticAt_and_coeff_finiteComplexGibbsAdiabaticResponse
   have hF : AnalyticAt ℂ F 0 := by
     have hWO : AnalyticAt ℂ (fun z => Wc (W z) * (O z * B - B * O z)) 0 :=
       ((Wc.analyticAt _).comp hW).mul ((hO.mul analyticAt_const).sub (analyticAt_const.mul hO))
-    have hn : AnalyticAt ℂ (fun z => (tr (W z))⁻¹) 0 := ((tr.analyticAt _).comp hW).inv hZ
+    have hn : AnalyticAt ℂ (fun z => gibbsGermWeight (tr (W z))) 0 :=
+      analyticAt_gibbsGermWeight ((tr.analyticAt _).comp hW) hZ
     have hphase : AnalyticAt ℂ (fun _ : ℂ => Complex.I / (hbar : ℂ)) 0 := analyticAt_const
     exact (hphase.fun_mul hn).fun_smul
       (((tr.compLeftContinuous ℂ I).analyticAt _).comp hWO)
   have hMatch (z : ℂ) (t : I) : F z t = finiteComplexGibbsLagKernel (K z) β hbar hhbar channel t := by
-    rw [finiteComplexGibbsLagKernel_eq_trace, finiteComplexGibbsFunctional_apply]
-    change ((Complex.I / (hbar : ℂ)) * (tr (W z))⁻¹) *
+    rw [finiteComplexGibbsLagKernel_eq_trace, finiteComplexGibbsFunctional_apply_germ]
+    change ((Complex.I / (hbar : ℂ)) * gibbsGermWeight (tr (W z))) *
       tr ((Wc (W z)) t *
         ((G z t * A t * R z t) * B t - B t * (G z t * A t * R z t))) = _
     have hWc : Wc (W z) t = W z := by
@@ -153,13 +154,17 @@ theorem analyticAt_and_coeff_finiteComplexGibbsAdiabaticResponse
           change NormedSpace.exp (-(c t • K z)) = NormedSpace.exp ((-c t) • K z)
           rw [neg_smul]
     rw [hWc, hG', hR']
-    change ((Complex.I / (hbar : ℂ)) * (tr (W z))⁻¹) *
+    change ((Complex.I / (hbar : ℂ)) * gibbsGermWeight (tr (W z))) *
       tr (W z * ((NormedSpace.exp (c t • K z) * channel.measured *
         NormedSpace.exp ((-c t) • K z)) * channel.source - channel.source *
         (NormedSpace.exp (c t • K z) * channel.measured * NormedSpace.exp ((-c t) • K z)))) = _
     simp only [c, ContinuousMap.coe_mk, tr, W]
     ring
   have hw : Continuous (adiabaticFrequencyPhase ω η) := by unfold adiabaticFrequencyPhase; fun_prop
+  have _hint := PowerSeries.intervalIntegrable_of_continuousMap hT _ hw
+    (fun z => finiteComplexGibbsLagKernel (K z) β hbar hhbar channel) F hMatch
+  have _hcoef := PowerSeries.intervalIntegrable_taylorSeries_coeff hT _ hw
+    (fun z => finiteComplexGibbsLagKernel (K z) β hbar hhbar channel) F hF hMatch n
   have hi := PowerSeries.analyticAt_and_coeff_taylorSeries_intervalIntegral hT _ hw _ F hF hMatch n
   have hc : AnalyticAt ℂ
       (fun z => finiteComplexGibbsFunctional (K z) β channel.observableVariation) 0 :=

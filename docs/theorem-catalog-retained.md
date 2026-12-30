@@ -295,10 +295,11 @@ using a zero-consumer signal as grounds for changing its retention.
   The finite-broadening bare-source same-side radial integrand is integrable and evaluates to the
   canonical endpoint.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialIntegrand_xy_eq_denominatorForm` —
-  The ordered `xy` radial Hall-surface integrand is the measured-`x`, source-`y` Středa radial
-  response in explicit common RA Born-Dyson denominator form.
+  At momenta with nonzero RA denominator product, the ordered `xy` Hall-surface integrand
+  uses a common denominator for the measured-`x`, source-`y` Středa response.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient_xx_eq_denominatorForm` —
-  The ordered `xx` finite-`η` dressed Středa angular coefficient in explicit denominator form.
+  The ordered `xx` finite-`η` dressed Středa angular coefficient separates the RA and
+  same-side terms when both retarded and advanced denominators are nonzero.
 - `QuantumTheory.Models.MassiveDirac.norm_targetCenteredInterbandBastinPairIntegral_radial_le` —
   Uniform radial bound for any occupation bounded by one on the energy window, including a strict Fermi step.
 - `QuantumTheory.Models.MassiveDirac.radius_lt_abs_interbandEnergyGap_of_lt_two_mul_abs_mass` —

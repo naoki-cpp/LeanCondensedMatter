@@ -236,6 +236,11 @@ theorem regularizedTracedBastinEnergyIntegral_zeroTemperatureOccupation
         regularizedStredaSurfacePrimitiveTrace hamiltonian X Y a broadening +
       (∫ E in a..μ, regularizedStredaIITraceKernel hamiltonian X Y E broadening) := by
   let B (E : ℝ) := regularizedBastinTraceIntegrand hamiltonian X Y E broadening
+  have hi : IntervalIntegrable B volume a b := by
+    simp only [B, regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII]
+    exact ((continuous_regularizedStredaSurfacePrimitiveTraceDerivative_energy
+      hamiltonian hself X Y broadening hη).add
+      (continuous_regularizedStredaIITraceKernel_energy hamiltonian hself X Y broadening hη)).intervalIntegrable _ _
   have data : TracedStredaKernelFacts hamiltonian broadening a μ (fun _ => 1) (fun _ => 0) :=
     ⟨hself, hη, continuousOn_const, fun E _ => hasDerivAt_const E (1 : ℂ), intervalIntegrable_const⟩
   unfold regularizedTracedBastinEnergyIntegral
@@ -244,7 +249,7 @@ theorem regularizedTracedBastinEnergyIntegral_zeroTemperatureOccupation
       apply intervalIntegral.integral_congr
       intro E _
       by_cases h : E < μ <;> simp [B, zeroTemperatureOccupation, Set.indicator, h]
-    _ = ∫ E in a..μ, B E := integral_indicator_Iio B hμ.1 hμ.2
+    _ = ∫ E in a..μ, B E := integral_indicator_Iio B hμ.1 hμ.2 hi
     _ = _ := by
       simpa only [regularizedTracedBastinEnergyIntegral, regularizedTracedStredaBoundaryTerm,
         one_mul, B] using

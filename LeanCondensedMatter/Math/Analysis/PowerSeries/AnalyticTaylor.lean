@@ -230,6 +230,40 @@ theorem taylorSeries_finiteWeightedSum {Ω : Type*} [Fintype Ω]
   unfold egfCoeff
   ring
 
+/-- A continuous representative on the compact interval gives integrability
+of the weighted integrand at every parameter value. -/
+theorem intervalIntegrable_of_continuousMap {a b : ℝ} (hab : a ≤ b)
+    (w : ℝ → ℂ) (hw : Continuous w) (f : ℂ → ℝ → ℂ)
+    (F : ℂ → C(Set.Icc a b, ℂ))
+    (heq : ∀ z (t : Set.Icc a b), F z t = f z t) (z : ℂ) :
+    IntervalIntegrable (fun t => w t * f z t) volume a b := by
+  have hc : ContinuousOn (f z) (Set.Icc a b) := by
+    rw [continuousOn_iff_continuous_domRestrict]
+    convert (F z).continuous using 1
+    exact funext fun t => (heq z t).symm
+  exact (hw.continuousOn.mul hc).intervalIntegrable_of_Icc hab
+
+/-- A Taylor coefficient of a family analytic in the supremum norm is
+continuous in time. In particular it is integrable against continuous weights. -/
+theorem intervalIntegrable_taylorSeries_coeff {a b : ℝ} (hab : a ≤ b)
+    (w : ℝ → ℂ) (hw : Continuous w) (f : ℂ → ℝ → ℂ)
+    (F : ℂ → C(Set.Icc a b, ℂ)) (hF : AnalyticAt ℂ F 0)
+    (heq : ∀ z (t : Set.Icc a b), F z t = f z t) (n : ℕ) :
+    IntervalIntegrable (fun t => w t * coeff n (taylorSeries (fun z => f z t))) volume a b := by
+  obtain ⟨p, r, hp⟩ := hF
+  have hc : ContinuousOn (fun t => coeff n (taylorSeries (fun z => f z t))) (Set.Icc a b) := by
+    rw [continuousOn_iff_continuous_domRestrict]
+    convert (p.coeff n).continuous using 1
+    funext t
+    let e : C(Set.Icc a b, ℂ) →L[ℂ] ℂ := ContinuousMap.evalCLM ℂ t
+    have hEval : HasFPowerSeriesAt (fun z => f z t) (e.compFormalMultilinearSeries p) 0 := by
+      rw [show (fun z => f z t) = e ∘ F from funext fun z => (heq z t).symm]
+      exact ⟨r, e.comp_hasFPowerSeriesOnBall hp⟩
+    change coeff n (taylorSeries (fun z => f z t)) = _
+    rw [taylorSeries_eq_mk_of_hasFPowerSeriesAt hEval, coeff_mk]
+    rfl
+  exact (hw.continuousOn.mul hc).intervalIntegrable_of_Icc hab
+
 /-- Integration against a continuous weight on a compact interval commutes
 with Taylor coefficient extraction when the integrand is analytic in the
 supremum-norm space of continuous functions on that interval. Pointwise
@@ -242,6 +276,12 @@ theorem analyticAt_and_coeff_taylorSeries_intervalIntegral {a b : ℝ} (hab : a 
     coeff n (taylorSeries (fun z => ∫ t in a..b, w t * f z t)) =
       ∫ t in a..b, w t * coeff n (taylorSeries (fun z => f z t)) := by
   classical
+  have _hf := intervalIntegrable_of_continuousMap hab w hw f F heq
+  have _hc := intervalIntegrable_taylorSeries_coeff hab w hw f F hF heq n
+  have _hfoc (z : ℂ) := (intervalIntegrable_iff_integrableOn_Ioc_of_le hab).mp (_hf z)
+  have _hfcc (z : ℂ) := (intervalIntegrable_iff_integrableOn_Icc_of_le hab).mp (_hf z)
+  have _hcoc := (intervalIntegrable_iff_integrableOn_Ioc_of_le hab).mp _hc
+  have _hccc := (intervalIntegrable_iff_integrableOn_Icc_of_le hab).mp _hc
   let T := Set.Icc a b
   let μ : MeasureTheory.Measure T := MeasureTheory.Measure.comap Subtype.val MeasureTheory.volume
   letI : MeasureTheory.IsFiniteMeasureOnCompacts μ :=
