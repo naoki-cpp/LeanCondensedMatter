@@ -47,11 +47,9 @@ def dOrbitalAngularMomentum (ℏ : ℝ) (axis : Fin 3) : Module.End ℂ (symmetr
     intro Q hQ
     rw [LieAlgebra.ad_apply, Ring.lie_def, mem_symmetricTraceFree]
     rw [mem_symmetricTraceFree] at hQ
-    have hs : (cartesianAngularMomentum ℏ axis)ᵀ = -cartesianAngularMomentum ℏ axis := by
-      rw [cartesianAngularMomentum_eq, transpose_smul, cartesianRotationGenerator,
-        crossProduct_matrix_transpose, smul_neg]
     constructor
-    · rw [transpose_sub, transpose_mul, transpose_mul, hs, hQ.1, mul_neg, neg_mul, neg_sub_neg]
+    · rw [transpose_sub, transpose_mul, transpose_mul, transpose_cartesianAngularMomentum,
+        hQ.1, mul_neg, neg_mul, neg_sub_neg]
     · rw [trace_sub, trace_mul_comm, sub_self])
 
 theorem dOrbitalAngularMomentum_apply (ℏ : ℝ) (axis : Fin 3) (Q : symmetricTraceFree ℂ) :

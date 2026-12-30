@@ -85,6 +85,13 @@ theorem cartesianAngularMomentum_eq (ℏ : ℝ) (axis : Fin 3) :
   change _ • (_ ⬝ᵥ _ *ᵥ (fun k => eval _ (pderiv k (linearForm (Pi.single j (1 : ℂ)))))) = _
   simp [pderiv_linearForm]
 
+/-- In the real Cartesian basis the Hermitian angular momentum matrices are skew under
+ordinary transposition, as required for spinless time reversal. -/
+theorem transpose_cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
+    (cartesianAngularMomentum ℏ axis)ᵀ = -cartesianAngularMomentum ℏ axis := by
+  rw [cartesianAngularMomentum_eq, transpose_smul, cartesianRotationGenerator,
+    crossProduct_matrix_transpose, smul_neg]
+
 /-- A radial envelope times a linear coordinate function, in any finite dimension. -/
 def cartesianOrbitalFunction {n : Type*} [Fintype n]
     (radial : (n → ℂ) → ℂ) (c x : n → ℂ) : ℂ :=

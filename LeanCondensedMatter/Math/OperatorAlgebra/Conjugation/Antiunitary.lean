@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace
 import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.Antiunitary
 import Mathlib.Analysis.Normed.Algebra.Exponential
@@ -51,18 +52,23 @@ theorem conjugateOperator_apply (A : H →L[ℂ] H) (x : H) :
     Θ.conjugateOperator A (Θ x) = Θ (A x) :=
   congrArg (Θ ∘ A) (Θ.symm_apply_apply x)
 
-/-- Antiunitary conjugation preserves self-adjointness. -/
-theorem conjugateOperator_isSelfAdjoint [CompleteSpace H]
-    {A : H →L[ℂ] H} (h : IsSelfAdjoint A) : IsSelfAdjoint (Θ.conjugateOperator A) := by
-  rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric] at h ⊢
+/-- Antiunitary conjugation commutes with taking the Hilbert adjoint. -/
+theorem conjugateOperator_star [CompleteSpace H] (A : H →L[ℂ] H) :
+    Θ.conjugateOperator (star A) = star (Θ.conjugateOperator A) := by
+  simp only [ContinuousLinearMap.star_eq_adjoint]
+  apply (ContinuousLinearMap.eq_adjoint_iff
+    (Θ.conjugateOperator (ContinuousLinearMap.adjoint A)) (Θ.conjugateOperator A)).2
   intro x y
   obtain ⟨x, rfl⟩ := Θ.surjective x
   obtain ⟨y, rfl⟩ := Θ.surjective y
-  change inner ℂ (Θ.conjugateOperator A (Θ x)) (Θ y) =
-    inner ℂ (Θ x) (Θ.conjugateOperator A (Θ y))
   rw [Θ.conjugateOperator_apply, Θ.conjugateOperator_apply,
-    SemilinearIsometryClass.inner_map_map_eq_star, SemilinearIsometryClass.inner_map_map_eq_star]
-  exact congrArg star (h x y)
+    SemilinearIsometryClass.inner_map_map_eq_star, SemilinearIsometryClass.inner_map_map_eq_star,
+    ContinuousLinearMap.adjoint_inner_left]
+
+/-- Antiunitary conjugation preserves self-adjointness. -/
+theorem conjugateOperator_isSelfAdjoint [CompleteSpace H]
+    {A : H →L[ℂ] H} (h : IsSelfAdjoint A) : IsSelfAdjoint (Θ.conjugateOperator A) :=
+  (Θ.conjugateOperator_star A).symm.trans (congrArg Θ.conjugateOperator h.star_eq)
 
 /-- Antiunitary conjugation commutes with bounded-operator exponentiation
 on any complete complex inner-product space. -/
@@ -88,6 +94,14 @@ theorem conjugateOperator_trace [CompleteSpace H] {A B : H →L[ℂ] H}
   refine (hB.hasSum_trace b').unique ?_
   simpa only [hb', Θ.conjugateOperator_apply,
     SemilinearIsometryClass.inner_map_map_eq_star Θ] using (hA.hasSum_trace b).star
+
+/-- In finite dimensions, the ordinary trace transforms by complex conjugation. -/
+theorem finiteDimensionalOperatorTrace_conjugateOperator [FiniteDimensional ℂ H] (A : H →L[ℂ] H) :
+    finiteDimensionalOperatorTrace (Θ.conjugateOperator A) = star (finiteDimensionalOperatorTrace A) := by
+  letI : CompleteSpace H := FiniteDimensional.completeSpace ℂ H
+  simpa only [finiteDimensionalOperatorTrace_apply, IsTraceClass.trace_eq_linearMap_trace] using
+    Θ.conjugateOperator_trace (isTraceClass_of_finiteDimensional A)
+      (isTraceClass_of_finiteDimensional (Θ.conjugateOperator A)) rfl
 
 end LinearIsometryEquiv
 
