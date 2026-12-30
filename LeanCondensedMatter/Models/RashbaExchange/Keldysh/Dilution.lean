@@ -151,6 +151,19 @@ def moments {q : ℝ} (hq : q ≠ 0) (a μ : ℝ) : Moments where
   bare r := D.sheet hq r (fun i j => D.responseIntegral i (D.surface j μ 0))
   sea r := D.sheet hq r (fun i j => sigmaII D.response i j a μ D.hbar D.cutoff)
 
+private theorem upper_contraction {q : ℝ} (hq : q ≠ 0) (a μ : ℝ)
+    (b : Fin 2 → ℂ) {c k l : ℂ} (h : D.CircularMoments 0 μ (b 0) c k l) :
+    D.sheet hq 0 (fun i j => b j * D.responseIntegral i (D.pair μ raising)) =
+      (D.moments hq a μ).upper := by
+  have hb : D.upperSource μ = b 0 := by
+    rw [upperSource, h.source]
+    simp [raising, lowering]
+  let L := dimensionlessSheetConductivity q D.hbar hq
+  let J := D.responseIntegral 0 (D.pair μ raising)
+  change (D.density : ℂ) * L (b 0 * J) = D.upperSource μ * ((D.density : ℂ) * L J)
+  rw [hb, mul_left_comm (b 0)]
+  exact congrArg (fun z : ℂ => (D.density : ℂ) * z) (map_smul L (b 0) J)
+
 /-- At finite width the upper Hall contraction is −i times its longitudinal
 counterpart. The lower contraction is its complex conjugate in each coordinate.
 Both signs use the antisymmetric projection, including its factor of one half. -/
@@ -181,7 +194,7 @@ theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) {q : ℝ} (hq : q ≠ 0)
     rw [he]
     fin_cases r <;>
       simp [sheet, ConductivityTensor.dimensionlessPair, ConductivityTensor.longitudinal,
-        ConductivityTensor.hallComponent, dimensionlessSheetConductivity, Complex.star_def]
+        ConductivityTensor.hallComponent, dimensionlessSheetConductivity]
 
 private theorem dressed_scale {w k : ℂ} (b : ℂ) (hk : 1 - w * k ≠ 0) :
     dressed w b k = dressed w 1 k * b := by
@@ -233,13 +246,9 @@ theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) {q : ℝ} 
       rw [show D.sheet hq 1 F = -I * D.sheet hq 0 F from hF, mul_left_comm]
   have hv : dressed (star w) 1 l * D.sheet hq r G = star (dressed w 1 k * D.sheet hq r F) := by
     rw [star_mul, hs, mul_comm, show D.sheet hq r G = star (D.sheet hq r F) from hG r]
-  have hb : D.upperSource μ = b 0 := by
-    rw [upperSource, (h 0).source]
-    simp [raising, lowering]
-  have htrace : D.sheet hq 0 F = b 0 * D.upperTrace hq μ :=
-    map_smul (D.sheet hq 0) (b 0) (fun _ _ => D.responseIntegral 0 (D.pair μ raising))
-  rw [he, map_add, map_add, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, hv, hu', htrace]
-  simp only [Moments.total, moments, hb, (h 0).upperPair_eq, w]
+  rw [he, map_add, map_add, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, hv, hu',
+    D.upper_contraction hq a μ b (h 0), ← (h 0).upperPair_eq]
+  rfl
 
 namespace Moments
 
