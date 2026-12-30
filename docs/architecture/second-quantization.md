@@ -72,7 +72,11 @@ of the same embedded vector.
 
 For any finite-mode fermionic Fock density operator `ρ`, the
 [one-body density matrix](../../LeanCondensedMatter/SecondQuantization/Fermionic/Algebra/OneBodyDensity.lean)
-has entries `γᵢⱼ = ⟨cⱼ† cᵢ⟩ρ`. It is Hermitian and satisfies
+has entries `γᵢⱼ = ⟨cⱼ† cᵢ⟩ρ`. The [Gram matrix of operator expectations](../../LeanCondensedMatter/QuantumTheory/DensityOperator/Gram.lean)
+is positive semidefinite for any family of bounded operators. For annihilators
+it equals `γᵀ`, and for creators the CAR give `I − γ`. This proves the Pauli
+bounds `0 ≤ γ ≤ I` in Mathlib's `MatrixOrder` (Löwner order).
+The Hermitian matrix `γ` satisfies
 `⟨dΓ(A)⟩ρ = tr(Aγ)` in the chosen coordinates. Taking `A = I` gives
 `tr γ = ⟨N⟩ρ`, so `γ` is an ordinary matrix whose trace can differ from one.
 These identities use all occupation sectors and require no Hamiltonian.
@@ -81,6 +85,16 @@ Mathlib provides `LinearMap.toMatrix` for the coordinates of `A` and
 `oneBodyDensityMatrix_eq_diagonal_iff` shows that `γ = diag(n)` is equivalent
 to the diagonal mean formula for every one-body observable. The quadratic response uses this condition for both the commutator
 and the explicit contact.
+
+In a finite Fock energy eigenbasis with probabilities `pₘ`, the
+[spectral weights](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/SpectralWeight.lean)
+are `Wₘₙ = (pₘ + pₙ) v v†` with `vᵢ = ⟨m|cᵢ|n⟩`. Mathlib's
+`Matrix.posSemidef_vecMulVec_self_star` gives positivity. The two ordered
+products in `eigenbasisExpectation_mul_eq_tsum` sum to the CAR, hence `∑ Wₘₙ = I`.
+For Gibbs probabilities, `fβ(Eₙ − Eₘ)(pₘ + pₙ) = pₙ` selects the occupied
+part and gives `γ = ∑ fβ(Eₙ − Eₘ) Wₘₙ`, including all off-diagonal entries.
+The eigenvalues here are many-body energies of the Gibbs generator, including
+the chemical potential when it is `H − μN`.
 
 Unbounded measured observables, currents, and perturbations remain outside this bounded-operator
 Dyson interface. For an unbounded physical reference Hamiltonian, identifying the full perturbed

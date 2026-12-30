@@ -4,15 +4,16 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalEn
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.SpectralWeight
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed
 
 set_option linter.style.header false
 
 /-!
-# Free fermionic thermal theory
+# Fermionic thermal theory
 
 Finite and completed free Gibbs states and expectations, grand-canonical partition functions,
 Fermi–Dirac occupation and entropy, Green functions and contractions, KMS and Wick identities,
-and finite-mode Gibbs convergence.
+finite-mode Gibbs convergence, and spectral sum rules for interacting finite systems.
 -/

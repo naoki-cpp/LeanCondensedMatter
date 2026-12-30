@@ -27,6 +27,15 @@ Their comparison requires `β ≥ 0` only for even subsets with at least four fi
 The operator normalization identity requires a nonempty even subset and `β ≥ 0`,
 including for the two-point quotient.
 
+### Finite fermionic one-body density
+
+The Pauli bounds hold for every finite Fock density operator. In a diagonal
+ensemble the positive [Lehmann weights](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/SpectralWeight.lean)
+sum to the identity. Gibbs weights give the full one-body density by Fermi
+weighting the transitions, even for interacting Hamiltonians. These are discrete
+matrix versions of [Tafuri et al., Eqs. (6.270), (6.272)](https://arxiv.org/pdf/2507.09229#page=213).
+A continuous spectral measure and the thermodynamic limit remain outside this result.
+
 ### Quadratic Fock response
 
 For finite modes, the [two-time commutator](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticResponse.lean)

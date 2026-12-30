@@ -1,9 +1,12 @@
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Gram
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
+import Mathlib.Analysis.Matrix.Order
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.Matrix.ToLin
 
@@ -19,6 +22,7 @@ namespace SecondQuantization.Fermionic
 
 open AlgebraicFock (occupationDgamma occupationDgamma_eq_sum finiteHilbertDgamma
   finiteHilbertDgamma_eq_occupationDgamma finiteHilbertSecondQuantization)
+open scoped ComplexOrder MatrixOrder
 
 noncomputable section
 
@@ -29,11 +33,37 @@ variable (ρ : QuantumTheory.DensityOperator (Common.FiniteHilbertFock (Occupati
 def oneBodyDensityMatrix : Matrix Mode Mode ℂ :=
   Matrix.of fun i j => ρ.expectation (finiteHilbertCreate j * finiteHilbertAnnihilate i)
 
-theorem oneBodyDensityMatrix_isHermitian : (oneBodyDensityMatrix ρ).IsHermitian := by
-  apply Matrix.IsHermitian.ext
+/-- The transpose of γ is the Gram matrix of the annihilators. -/
+theorem oneBodyDensityMatrix_nonneg : 0 ≤ oneBodyDensityMatrix ρ := by
+  rw [Matrix.nonneg_iff_posSemidef]
+  have h := (ρ.posSemidef_expectation_star_mul (finiteHilbertAnnihilate (Mode := Mode))).transpose
+  simp only [star_finiteHilbertAnnihilate] at h
+  exact h
+
+theorem oneBodyDensityMatrix_isHermitian : (oneBodyDensityMatrix ρ).IsHermitian :=
+  (Matrix.nonneg_iff_posSemidef.mp (oneBodyDensityMatrix_nonneg ρ)).isHermitian
+
+/-- The CAR identify the hole density with the complement of the particle density. -/
+theorem expectation_annihilate_create (i j : Mode) :
+    ρ.expectation (finiteHilbertAnnihilate i * finiteHilbertCreate j) =
+      (1 - oneBodyDensityMatrix ρ) i j := by
+  have h := anticomm_annihilate_create i j
+  rw [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add] at h
+  rw [Matrix.sub_apply, eq_sub_iff_add_eq, oneBodyDensityMatrix, Matrix.of_apply,
+    ← map_add, finiteHilbertAnnihilate, finiteHilbertCreate, ← map_mul, ← map_mul,
+    ← map_add, h, Matrix.one_apply]
+  split
+  · rw [← Module.End.one_eq_id, map_one]
+    exact ρ.expectation_id
+  · rw [map_zero, map_zero]
+
+/-- Pauli's upper bound in the Löwner order holds in every Fock state. -/
+theorem oneBodyDensityMatrix_le_one : oneBodyDensityMatrix ρ ≤ 1 := by
+  rw [Matrix.le_iff]
+  convert ρ.posSemidef_expectation_star_mul (finiteHilbertCreate (Mode := Mode)) using 1
+  apply Matrix.ext
   intro i j
-  simp only [oneBodyDensityMatrix, Matrix.of_apply, ← ρ.expectation_star, star_mul,
-    star_finiteHilbertAnnihilate, star_finiteHilbertCreate]
+  rw [Matrix.of_apply, star_finiteHilbertCreate, expectation_annihilate_create]
 
 /-- The expectation of a lifted kernel is its trace pairing with the one-body density. -/
 theorem expectation_occupationDgamma (K : Mode → Mode → ℂ) :
