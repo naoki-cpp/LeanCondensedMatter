@@ -129,7 +129,10 @@ theorem tendsto_zero_frequency_conductivity :
       (nhdsWithin 0 (Set.Ioi 0)) (nhds (-1 / 4 : ℂ)) := by
   have h := CollinearGrid.tendsto_conductivity_zero_frequency ⟨1, by norm_num⟩
     1 1 1 1 1 py occupation one_pos
-  norm_num [Fin.sum_univ_two, py, occupation, table] at h ⊢
+  have hg₀ : 2 * (1 : ℝ) * py 0 = 0 := by norm_num [py]
+  have hg₁ : 2 * (1 : ℝ) * py 1 ≠ 0 := by norm_num [py]
+  rw [Fin.sum_univ_two, dite_eq_left hg₀, dite_eq_right hg₁, zero_add] at h
+  norm_num [show py 1 = 1 by norm_num [py], occupation, table] at h ⊢
   exact h
 
 end

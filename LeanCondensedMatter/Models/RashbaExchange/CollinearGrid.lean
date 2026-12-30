@@ -221,7 +221,7 @@ theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
   let g : ℝ := 2 * α * p k
   let c : ℝ := (f (k, 0) - f (k, 1)) * (p k / m) * h * q * α
   let r := Complex.I * ((c / 2 : ℝ) : ℂ)
-  have _hm : -(g : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I ≠ 0 := by
+  have hm : -(g : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I ≠ 0 := by
     simpa only [Complex.ofReal_neg] using hz (-g)
   have _hp := hz g
   have _hd : g ^ 2 + (hbar * η) ^ 2 ≠ 0 := by positivity
@@ -233,9 +233,10 @@ theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
     r / ((g : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I)) *
     Transport.finiteVolumeConductivityNormalization V 0 η =
     ((-hbar * c / (V.volume * (g ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ)
-  rw [show -(g : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I =
-        -((g : ℂ) - ((hbar * η : ℝ) : ℂ) * Complex.I) by ring,
-    div_neg, add_comm, ← sub_eq_add_neg, div_eq_mul_inv r, div_eq_mul_inv r, ← mul_sub,
+  have hneg : -(g : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I =
+      -((g : ℂ) - ((hbar * η : ℝ) : ℂ) * Complex.I) := by ring
+  have _ha := neg_ne_zero.mp (hneg.symm.trans_ne hm)
+  rw [hneg, div_neg, add_comm, ← sub_eq_add_neg, div_eq_mul_inv r, div_eq_mul_inv r, ← mul_sub,
     Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel, ← mul_assoc, hr]
   have hresponse : (c : ℂ) * Lorentzian.spectralKernel g (hbar * η) =
       Transport.adiabaticElectricFieldFactor 0 η * ((-hbar * c / (g ^ 2 + (hbar * η) ^ 2) : ℝ) : ℂ) := by
