@@ -234,21 +234,17 @@ structure Limits {α : Type*} (m : α → Moments) (F : Filter α) (p : Moments)
   source : ∀ r, Tendsto (fun x => (m x).bare r) F (𝓝 (p.bare r))
   occupied : ∀ r, Tendsto (fun x => (m x).sea r) F (𝓝 (p.sea r))
 
-/-- Continuity of the common ladder denominator at either limit. -/
-theorem Limits.denominator {α : Type*} {m : α → Moments} {F : Filter α} {p : Moments}
-    (h : Limits m F p) :
-    Tendsto (fun x => 1 - (m x).w * (m x).k) F (𝓝 (1 - p.w * p.k)) :=
-  tendsto_const_nhds.sub (h.weight.mul h.pair)
-
 /-- One regular complex denominator controls the two sheet coordinates. -/
 theorem Limits.tendsto_total {α : Type*} {m : α → Moments} {F : Filter α} {p : Moments}
     (h : Limits m F p) (hk : 1 - p.w * p.k ≠ 0) (r : Fin 2) :
     Tendsto (fun x => (m x).total r) F (𝓝 (p.total r)) := by
   have hz : Tendsto (fun x => dressed (m x).w (m x).upper (m x).k) F
       (𝓝 (dressed p.w p.upper p.k)) := by
+    have hd : Tendsto (fun x => 1 - (m x).w * (m x).k) F (𝓝 (1 - p.w * p.k)) :=
+      tendsto_const_nhds.sub (h.weight.mul h.pair)
     rw [dressed_of_ne_zero _ hk]
-    refine ((h.weight.mul h.trace).div h.denominator hk).congr' ?_
-    filter_upwards [h.denominator.eventually_ne hk] with x hx
+    refine ((h.weight.mul h.trace).div hd hk).congr' ?_
+    filter_upwards [hd.eventually_ne hk] with x hx
     exact (dressed_of_ne_zero (m x).upper hx).symm
   by_cases hr : r = 0
   · simp only [total, hr, ite_true]
@@ -270,8 +266,7 @@ theorem tendsto_dilution {M : ℝ → ℝ → Moments} {p : ℝ → Moments}
     let z := dressed w C K
     let s := fun r => (fun n => ((p n).total r).re) / (id : ℝ → ℝ)
     let t := fun n r η => ((M n η).total r).re
-    (∀ᶠ n in 𝓝[>] (0 : ℝ), 0 < s 0 n ∧ (∀ᶠ η in 𝓝[>] 0,
-        0 < t n 0 η ∧ 1 - (M n η).w * (M n η).k ≠ 0) ∧
+    (∀ᶠ n in 𝓝[>] (0 : ℝ), 0 < s 0 n ∧ (∀ᶠ η in 𝓝[>] 0, 0 < t n 0 η) ∧
       Tendsto (t n 1 / t n 0) (𝓝[>] 0) (𝓝 ((s 1 / s 0) n))) ∧
       Tendsto (s 1 / s 0) (𝓝[>] 0) (𝓝 (2 * z.im / (B + 2 * z.re))) := by
   intro z s t
@@ -289,6 +284,8 @@ theorem tendsto_dilution {M : ℝ → ℝ → Moments} {p : ℝ → Moments}
   have hy : Tendsto (u 1) (𝓝[>] (0 : ℝ)) (𝓝 (2 * z.im)) := by
     rw [← ey]
     exact (Complex.continuous_re.tendsto _).comp (hp.tendsto_total hk 1)
+  have hd : Tendsto (fun n => 1 - (p n).w * (p n).k) (𝓝[>] 0) (𝓝 (1 - w * K)) :=
+    tendsto_const_nhds.sub (hp.weight.mul hp.pair)
   have he : u 1 / u 0 =ᶠ[𝓝[>] (0 : ℝ)] s 1 / s 0 := by
     filter_upwards [hx.eventually (Ioi_mem_nhds hpos), self_mem_nhdsWithin] with n h hn
     have hn' : n ≠ 0 := ne_of_gt hn
@@ -296,14 +293,14 @@ theorem tendsto_dilution {M : ℝ → ℝ → Moments} {p : ℝ → Moments}
     have hs : u 0 n / n ≠ 0 := div_ne_zero hx' hn'
     exact (div_div_div_cancel_right₀ hn' (u 1 n) (u 0 n)).symm
   constructor
-  · filter_upwards [hη, hp.denominator.eventually_ne hk, hx.eventually (Ioi_mem_nhds hpos),
+  · filter_upwards [hη, hd.eventually_ne hk, hx.eventually (Ioi_mem_nhds hpos),
       self_mem_nhdsWithin, he] with n hn hreg hxn hn' hen
     have hxη : Tendsto (t n 0) (𝓝[>] (0 : ℝ)) (𝓝 (u 0 n)) :=
       (Complex.continuous_re.tendsto _).comp (hn.tendsto_total hreg 0)
     have hyη : Tendsto (t n 1) (𝓝[>] (0 : ℝ)) (𝓝 (u 1 n)) :=
       (Complex.continuous_re.tendsto _).comp (hn.tendsto_total hreg 1)
     have h : 0 < u 0 n := hxn
-    refine ⟨div_pos h hn', (hxη.eventually (Ioi_mem_nhds h)).and (hn.denominator.eventually_ne hreg), ?_⟩
+    refine ⟨div_pos h hn', hxη.eventually (Ioi_mem_nhds h), ?_⟩
     rw [← hen]
     exact hyη.div hxη h.ne'
   · have hr : Tendsto (u 1 / u 0) (𝓝[>] (0 : ℝ)) (𝓝 (2 * z.im / (B + 2 * z.re))) :=

@@ -1,6 +1,4 @@
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Tactic.FunProp
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.Complex.Basic
 
@@ -25,23 +23,6 @@ def diskIntegral {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [SMul �
     (P : ℝ) (f : ℝ → ℝ → V) : V :=
   ∫ p in (0 : ℝ)..P, (p : ℂ) •
     ∫ θ in (0 : ℝ)..(2 * Real.pi), f (p * Real.cos θ) (p * Real.sin θ)
-
-/-- Continuity of a parameter-dependent polar disk integral. Only the
-integrand is varied. -/
-theorem continuous_diskIntegral {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
-    (P : ℝ) (f : ℝ → ℝ → ℝ → V)
-    (hf : Continuous (fun z : (ℝ × ℝ) × ℝ => f z.1.1 z.1.2 z.2)) :
-    Continuous (fun t => diskIntegral P (f t)) := by
-  have hθ : Continuous (fun z : ℝ × ℝ => ∫ θ in (0 : ℝ)..2 * Real.pi,
-      f z.1 (z.2 * Real.cos θ) (z.2 * Real.sin θ)) :=
-    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-      (f := fun (z : ℝ × ℝ) θ => f z.1 (z.2 * Real.cos θ) (z.2 * Real.sin θ))
-      (hf.comp (show Continuous (fun z : (ℝ × ℝ) × ℝ =>
-        ((z.1.1, z.1.2 * Real.cos z.2), z.1.2 * Real.sin z.2)) by fun_prop)) _ _
-  exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-    (f := fun t p => (p : ℂ) • ∫ θ in (0 : ℝ)..2 * Real.pi,
-      f t (p * Real.cos θ) (p * Real.sin θ))
-    ((Complex.continuous_ofReal.comp continuous_snd).smul hθ) 0 P
 
 /-- Additivity when both iterated integrals exist. -/
 theorem diskIntegral_add {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]

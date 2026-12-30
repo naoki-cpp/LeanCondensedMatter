@@ -792,9 +792,6 @@
     "Models.RashbaExchange.Keldysh.Vertex",
     "Models.RashbaExchange.Keldysh.Skew",
     "Models.RashbaExchange.Keldysh.Dilution",
-    "Models.RashbaExchange.Keldysh.Metallic",
-    "Models.RashbaExchange.Keldysh.Intrinsic",
-    "Transport.Keldysh.Intrinsic",
     "Transport.Disorder.TMatrix"
   ]
 }

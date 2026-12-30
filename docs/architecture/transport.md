@@ -551,36 +551,8 @@ of the upper source and measured current. Mathlib's `starₗᵢ`,
 two real integrals. The model supplies the spin rotation and the signs
 from the skew-adjoint source and the factor i in the measured trace.
 Thus a single complex ladder correction determines both sheet coordinates.
-
-The [single-circle calculation](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Metallic.lean)
-reads both channel coefficients directly from the corresponding operator
-integrals. At positive density Mathlib's continuity theorem for parametric
-interval integrals controls the regulator boundary for continuous kernels.
-On that boundary the radius used in a partial disk integral varies at
-fixed self-energy. The radial coordinate follows the pole as the density
-changes. The derivative of the cumulative integral splits into a mixed pole
-and two same-side double poles with continuous numerators. The project’s
-Lorentzian integration theorems evaluate each of them. A separate pointwise
-simple-pole bound on the occupied term permits dominated convergence off
-the single shell, which has zero measure. The retarded loop is treated by
-subtracting its simple pole. Reflection on the symmetric interval cancels
-the dispersive part and fixes the sign of the spectral term. The regular
-principal values, pole factors and projected width characterize the assumed
-solution branch.
-
-The two diagonal amplitudes obey the scalar optical identity. Together with
-the rank-one lower-band projector this bounds the real part of the first
-angular harmonic by one half and gives positive Drude weight. Exchanging
-the scattering amplitudes reverses the leading Hall response.
-
-The [intrinsic reference](../../LeanCondensedMatter/Transport/Keldysh/Intrinsic.lean)
-retains the equilibrium propagators and removes both electric-field vertices.
-The derivative terms cancel in the difference before energy integration.
-Mathlib's interval-integral norm estimate bounds the remaining occupied
-contribution in energy, angle and radius. The
-[Rashba-exchange window estimate](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Intrinsic.lean)
-uses independent uniform bounds on the surface contraction, the transport
-denominator and the two same-side insertions.
+The zero-width boundary, real dilute residues and separate bare and occupied
+trace limits still require estimates for the chosen band and disorder family.
 
 ## Concrete models
 

@@ -234,7 +234,7 @@ with \(m_\mathrm{eff}=m>0\), \(\alpha_R=-v\) and \(\Delta=-\Delta_0\) for
    surface primitive at a. An explicitly field-dependent measured current
    would add a contact term. The [pure-cone Born–Dyson tensor](../../LeanCondensedMatter/Models/MassiveDirac/Keldysh/Conductivity.lean)
    supplies only I.
-   The same-side field equations require a supplied solution on the occupied interval.
+   The same-side field equations and control of the occupied response remain open.
 4. **Surface vertex.** For a retarded axial solution at positive density, disk
    [rotation symmetry](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Circular.lean)
    determines both directions from one complex source amplitude \(b\)
@@ -253,7 +253,7 @@ with \(m_\mathrm{eff}=m>0\), \(\alpha_R=-v\) and \(\Delta=-\Delta_0\) for
    surface response is half the resulting conductivity difference.
    The [weight difference](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Skew.lean)
    probes the relative scattering phase. It vanishes at scalar Born order.
-5. **Metallic regimes.** The [dilution criterion](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Dilution.lean)
+5. **Regimes.** The [dilution criterion](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Dilution.lean)
    uses one set of moments for both sheet coordinates. At finite width
    the upper longitudinal contraction \(c\) fixes the Hall contraction
    \(-ic\). With \(z=wc/(1-wk)\), the vertex corrections to the scaled
@@ -267,41 +267,10 @@ with \(m_\mathrm{eff}=m>0\), \(\alpha_R=-v\) and \(\Delta=-\Delta_0\) for
    With bare longitudinal residue \(B\), vanishing bare Hall and sea residues,
    and \(B+2\operatorname{Re} z>0\), the real longitudinal response is
    eventually positive and the Hall ratio tends to
-   \(2\operatorname{Im} z/(B+2\operatorname{Re} z)\).
-
-   The [single-circle result](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Metallic.lean)
-   uses the diagonal boundary loops \(g_i\), \(t_i=u/(1-u g_i)\),
-   \(w=t_0\overline{t_1}\), and the diagonal weights \(p,q\) of the
-   lower-band projector. For pole weight \(\pi\nu>0\), the common RA
-   integral has residue \(K=\pi\nu pq\). The bare longitudinal residue is
-   \(B=\pi\nu(\hbar v_F)^2/2\). Integrating the source and measured current
-   separately gives \(C=BK/2\). The optical identity implies
-   \(2K\operatorname{Re}w\le1\) and positive longitudinal residue.
-   The total Hall ratio therefore tends to
-   \[
-     S(u)=\frac{K\operatorname{Im}w}{1-K\operatorname{Re}w}.
-   \]
-   Exchanging the scattering amplitudes at fixed propagators reverses the
-   leading Hall term.
-
-   The [intrinsic reference](../../LeanCondensedMatter/Transport/Keldysh/Intrinsic.lean)
-   keeps both equilibrium propagators and removes the two field vertices
-   as in [Fig. 2(b)](https://arxiv.org/pdf/cond-mat/0605580#page=3).
-   In the [Rashba-exchange comparison](../../LeanCondensedMatter/Models/RashbaExchange/Keldysh/Intrinsic.lean),
-   varying \(n\in[n_0,n_1]\) with \(0<n_0<n_1\) and \(u\ne0\) gives
-   a nonempty interval of [Born scattering scales](https://arxiv.org/pdf/0712.0210#page=10)
-   \(\gamma_{\rm Born}=m n u^2/\hbar^2\). An upper bound \(C_*\) on the
-   scaled undressed contraction and a lower bound \(\delta>0\) on the
-   modulus of the cleared transport denominator give a surface error at most
-   \(2u^2 C_*/(\delta n_0)\). A separate bound controls the same-side
-   insertion traces over the occupied window and disk. The estimate passes
-   to existing DC limits at each density.
-
-   These results assume a supplied solution family. The dilution limit requires
-   regular radial factors for the loops and surface kernels, a projected width
-   relation and a bound on the occupied integrand. The intrinsic comparison
-   requires uniform kernel bounds across the density interval. A small error
-   for a particular scattering window requires quantitative estimates.
+   \(2\operatorname{Im} z/(B+2\operatorname{Re} z)\). Prove those moment
+   estimates, including the RR/AA subtraction, for a specified metallic
+   solution family. Separately bound the deviation from the intrinsic
+   response on specified resonance and scattering windows.
 6. **Hopping.** A separate localized network uses the [activated form of Liu, Liu and Sinova](https://arxiv.org/pdf/1104.1473#page=10):
    `sₓₓ = P exp(−t)`, `sᴬᴴ = H sₓₓ² exp(c t)`, with `t = βξc → ∞` and fixed conductivity units.
    For eventually positive `P` and nonzero signed `H` with both log magnitudes sublinear in `t`,

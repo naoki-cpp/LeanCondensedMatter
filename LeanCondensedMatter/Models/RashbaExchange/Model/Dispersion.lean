@@ -77,13 +77,6 @@ theorem isLeast_upperBandEnergy (hm : 0 < p.effectiveMass) :
     simpa only [bandEnergy, bandSign_upper, one_mul] using
       h.trans (le_add_of_nonneg_left (kineticEnergy_nonneg p hm x y))
 
-/-- Radius from the outer root of the kinetic-energy equation.
-In the open exchange gap this is the unique Fermi radius. -/
-def outerFermiRadius (μ : ℝ) : ℝ :=
-  let L := p.effectiveMass * p.rashbaVelocity ^ 2
-  let d := Real.sqrt ((μ + L) ^ 2 + (p.exchangeSplitting ^ 2 - μ ^ 2))
-  Real.sqrt (2 * p.effectiveMass * (μ + L + d))
-
 /-- In the open exchange gap at zero momentum the only Fermi contour is
 a simple circle on the lower band. The strict Fermi sea is its interior.
 Here `d` is half the separation of the two roots in kinetic energy and
@@ -92,7 +85,7 @@ theorem single_fermi_circle (hm : 0 < p.effectiveMass) {μ : ℝ}
     (hμ : |μ| < |p.exchangeSplitting|) :
     let L := p.effectiveMass * p.rashbaVelocity ^ 2
     let d := Real.sqrt ((μ + L) ^ 2 + (p.exchangeSplitting ^ 2 - μ ^ 2))
-    let r := outerFermiRadius p μ
+    let r := Real.sqrt (2 * p.effectiveMass * (μ + L + d))
     0 < d ∧ 0 < r ∧ spinOrbitEnergy p r 0 = L + d ∧
     (∀ b x y, bandEnergy p b x y = μ ↔ b = .lower ∧ x ^ 2 + y ^ 2 = r ^ 2) ∧
     (∀ b x y, bandEnergy p b x y < μ ↔ b = .lower ∧ x ^ 2 + y ^ 2 < r ^ 2) ∧
@@ -110,9 +103,8 @@ theorem single_fermi_circle (hm : 0 < p.effectiveMass) {μ : ℝ}
     exact lt_add_of_pos_right _ hgap
   obtain ⟨hneg, hpos⟩ := abs_lt.mp hroot
   have ht : 0 < μ + L + d := by linarith
-  have hrad := mul_pos (mul_pos two_pos hm) ht
-  have hr : 0 < r := Real.sqrt_pos.mpr hrad
-  have hr2 : r ^ 2 = 2 * p.effectiveMass * (μ + L + d) := Real.sq_sqrt hrad.le
+  have hr : 0 < r := Real.sqrt_pos.mpr (by positivity)
+  have hr2 : r ^ 2 = 2 * p.effectiveMass * (μ + L + d) := Real.sq_sqrt (by positivity)
   have hL : 0 ≤ L := mul_nonneg hm.le (sq_nonneg _)
   have he : 0 < L + d := by positivity
   have hm₂ : 0 < 2 * p.effectiveMass := by positivity
