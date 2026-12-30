@@ -148,9 +148,7 @@ modules.
 
 `Math/Analysis/Dyson/` owns the generic Banach-algebra Dyson recursion, factorial estimates, convergence,
 Volterra equation, uniqueness, and constant-generator exponential theorem. Finite and quantum
-specializations reuse this layer. `Dyson.Volterra` also owns `Dyson.eq_one_sub_integral_of_hasDerivAt`,
-which converts the globally differentiable interaction-picture initial-value problem to its integral
-equation for either sign of the endpoint, independently of the nonnegative-interval majorant.
+specializations reuse this layer.
 
 ## Special functions and formal Wronskians
 

@@ -453,6 +453,23 @@ theorem coeff_conj (V : ℝ → A) (u : Aˣ) (n : ℕ) (τ : ℝ) (hv : Continuo
           exact congrArg Neg.neg (Q.toContinuousLinearMap.intervalIntegral_comp_comm hi)
         _ = _ := hQ _
 
+/-- Across an insertion at s, the free evolution cancels the change of
+interaction picture. The remaining ordered product X is arbitrary. -/
+theorem coeff_shift_mul (U V : ℝ → A) (hv : Continuous V) (h0 : U 0 = 1)
+    (hadd : ∀ a b, U a * U b = U (a + b))
+    (hV : ∀ s t, V (s + t) = U s * V t * U (-s))
+    (b s t : ℝ) (n : ℕ) (X : A) :
+    U (-b) * (coeff (fun u => V (s + u)) n t * (U s * X)) =
+      U (-(b - s)) * (coeff V n t * X) := by
+  have hc : coeff (fun u => V (s + u)) n t = U s * coeff V n t * U (-s) := by
+    simp only [hV]
+    exact coeff_conj V ⟨U s, U (-s), by rw [hadd, add_neg_cancel, h0],
+      by rw [hadd, neg_add_cancel, h0]⟩ n t hv
+  rw [hc]
+  simp only [mul_assoc]
+  rw [← mul_assoc (U (-s)), hadd, neg_add_cancel, h0, one_mul,
+    ← mul_assoc (U (-b)), hadd, show -b + s = -(b - s) by abel]
+
 private theorem exists_summable_majorant {V : ℝ → A} {β : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1) (hV : ContinuousOn V (Icc 0 β)) (lam : ℂ) :
     ∃ u : ℕ → ℝ, Summable u ∧ ∀ n τ, τ ∈ Icc 0 β → ‖lam ^ n • coeff V n τ‖ ≤ u n := by

@@ -85,6 +85,16 @@ coefficients. Multiplicative component weights give the ordinary forward moment
 formula over a commutative semiring; identifying the connected contribution by
 cumulant inversion requires a commutative ring.
 
+For a fixed external partition into even blocks, the
+[even-block decomposition](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/EvenBlockComponents.lean)
+first excludes components without an external vertex. Mathlib's `Finset.piAntidiag`
+indexes the distributions of the internal vertices among the blocks, including
+zero counts. For each distribution, the shuffle records the positions and
+`Equiv.piCongrRight` transports the connected diagrams to standard local slots.
+The [Dyson factorization](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/PartitionFactorization.lean)
+uses this product after summing over orders, so its local sums depend only on
+the counts. The Koszul sign depends on the external partition.
+
 ## Formal-log bridge
 
 For a formal series `Z` over a commutative ℚ-algebra with `Z(0) = 1`, the

@@ -12,8 +12,8 @@ set_option linter.style.header false
 This module exchanges the generic Dyson series with its Bochner interval integral and proves the
 interaction-picture Volterra equation. The quantitative and continuity obligations are supplied
 through the canonical bounded-interaction hypotheses on a compact nonnegative time interval.
-Continuous solutions satisfy the right-derivative initial-value problem; a homogeneous Grönwall
-estimate proves uniqueness on that interval.
+Continuous solutions satisfy the right-derivative initial-value problem, so mathlib's ODE
+uniqueness theorem applies on that interval.
 -/
 
 namespace Dyson
@@ -23,26 +23,6 @@ open Set
 noncomputable section
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
-
-/-- A solution of the interaction-picture differential equation with unit initial value
-satisfies the Volterra integral equation. This uses only the Banach-algebra structure and
-continuity of the interaction; the endpoint can have either sign. -/
-theorem eq_one_sub_integral_of_hasDerivAt {V U : ℝ → A}
-    (hV : Continuous V) (lam : ℂ) (hzero : U 0 = 1)
-    (hderiv : ∀ t : ℝ, HasDerivAt U (-(lam • (V t * U t))) t)
-    (τ : ℝ) :
-    U τ = 1 - lam • ∫ σ in (0 : ℝ)..τ, V σ * U σ := by
-  have hU : Continuous U :=
-    continuous_iff_continuousAt.2 fun t => (hderiv t).continuousAt
-  have hf : Continuous (fun σ : ℝ => -(lam • (V σ * U σ))) :=
-    (continuous_const.smul (hV.mul hU)).neg
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun σ _ => hderiv σ) (hf.intervalIntegrable 0 τ)
-  rw [hzero, intervalIntegral.integral_neg, intervalIntegral.integral_smul] at hFTC
-  calc
-    U τ = 1 + (U τ - 1) := by abel
-    _ = 1 + (-(lam • ∫ σ in (0 : ℝ)..τ, V σ * U σ)) := by rw [← hFTC]
-    _ = _ := by abel
 
 /-- The generic Volterra integrand series may be exchanged with the Bochner interval integral. -/
 theorem hasSum_intervalIntegral_integrand_of_continuousOn {V : ℝ → A} {β τ : ℝ}
@@ -223,22 +203,6 @@ theorem eqOn_of_volterra {V U W : ℝ → A} {β : ℝ}
     hU (fun s hs => hasDerivWithinAt_of_volterra hVcont hs lam hU hUEq) (fun _ _ => mem_univ _)
     hW (fun s hs => hasDerivWithinAt_of_volterra hVcont hs lam hW hWEq) (fun _ _ => mem_univ _)
     (by rw [hUEq 0 h0, hWEq 0 h0]; simp) ht
-
-/-- The generic Dyson evolution is the unique continuous solution of its bounded Volterra equation
-on `[0, β]`. -/
-theorem eqOn_evolution_of_volterra_of_continuousOn {V U : ℝ → A}
-    {β : ℝ} (hOne : ‖(1 : A)‖ ≤ 1) (hV : ContinuousOn V (Icc 0 β)) (lam : ℂ)
-    (hU : ContinuousOn U (Icc (0 : ℝ) β))
-    (hUEq : ∀ t ∈ Icc (0 : ℝ) β,
-      U t = 1 - lam • ∫ σ in (0 : ℝ)..t, V σ * U σ) :
-    EqOn U (fun t => evolution V lam t) (Icc (0 : ℝ) β) := by
-  have hiU (t : ℝ) (ht : t ∈ Icc 0 β) :=
-    ((hV.mul hU).mono (uIcc_subset_Icc ⟨le_rfl, ht.1.trans ht.2⟩ ht)).intervalIntegrable
-      (μ := MeasureTheory.volume)
-  apply eqOn_of_volterra hV lam hU
-    (continuousOn_evolution hOne hV lam) hUEq
-  intro t ht
-  exact evolution_eq_one_sub_integral_of_continuousOn hOne hV ht lam
 
 /-- Reversing time reverses the generator sign and the integration limits. -/
 theorem evolution_reflect (V : ℝ → A) (lam : ℂ) (t : ℝ) (hV : Continuous V) :
