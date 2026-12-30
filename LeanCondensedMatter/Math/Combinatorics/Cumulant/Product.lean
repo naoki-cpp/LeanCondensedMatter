@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion
-import LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.Stirling
 import Mathlib.Data.Finset.Grade
 
 set_option linter.style.header false
@@ -96,46 +96,6 @@ theorem cumulantFromMoment_product_eq_sum_connectedOver
   rw [sum_Iic_partitionProduct_eq]
   exact ρ.prod_parts_coarseningsOrderIsoBlockPartitions_symm q (momentFromCumulant κ)
 
-
-/-- A common coarsening of a two-block partition is either unchanged or top. -/
-theorem eq_or_eq_top_of_le_of_parts_pair {ρ σ : Finpartition S} {A B : Finset α}
-    (hparts : ρ.parts = {A, B}) (h : ρ ≤ σ) : σ = ρ ∨ σ = ⊤ := by
-  classical
-  have hA : A ∈ ρ.parts := by rw [hparts]; simp
-  have hB : B ∈ ρ.parts := by rw [hparts]; simp
-  obtain ⟨U, hU, hAU⟩ := h hA
-  obtain ⟨V, hV, hBV⟩ := h hB
-  have hcover : S = A ∪ B := by
-    rw [← ρ.sup_parts, hparts, Finset.sup_insert, Finset.sup_singleton]
-    rfl
-  by_cases huv : U = V
-  · right
-    apply top_unique
-    intro C hC
-    have hCS := Finset.mem_singleton.mp ((parts_top_subset S) hC)
-    refine ⟨U, hU, ?_⟩
-    subst V
-    rw [hCS, hcover]
-    exact Finset.union_subset hAU hBV
-  · left
-    have hUA : U ≤ A := by
-      intro x hx
-      have hs : x ∈ A ∪ B := hcover ▸ σ.le hU hx
-      exact (Finset.mem_union.mp hs).resolve_right fun hb =>
-        huv (σ.eq_of_mem_parts hU hV hx (hBV hb))
-    have hVB : V ≤ B := by
-      intro x hx
-      have hs : x ∈ A ∪ B := hcover ▸ σ.le hV hx
-      exact (Finset.mem_union.mp hs).resolve_left fun ha =>
-        huv (σ.eq_of_mem_parts hU hV (hAU ha) hx)
-    apply le_antisymm ?_ h
-    intro W hW
-    obtain ⟨x, hx⟩ := σ.nonempty_of_mem_parts hW
-    have hs : x ∈ A ∪ B := hcover ▸ σ.le hW hx
-    rcases Finset.mem_union.mp hs with ha | hb
-    · exact ⟨A, hA, (σ.eq_of_mem_parts hW hU hx (hAU ha)).le.trans hUA⟩
-    · exact ⟨B, hB, (σ.eq_of_mem_parts hW hV hx (hBV hb)).le.trans hVB⟩
-
 /-- The ordinary cumulant on two distinct arguments is their covariance. -/
 theorem cumulantFromMoment_pair (m : Finset α → R) {a b : α} (hab : a ≠ b) :
     cumulantFromMoment m {a, b} = m {a, b} - m {a} * m {b} := by
@@ -150,21 +110,15 @@ theorem cumulantFromMoment_pair (m : Finset α → R) {a b : α} (hab : a ≠ b)
     exact h
   have hparts : (⊥ : Finpartition ({a, b} : Finset α)).parts = {{a}, {b}} := by
     simp
-  have hne : (⊥ : Finpartition ({a, b} : Finset α)) ≠ ⊤ := by
-    intro h
-    have ha : ({a} : Finset α) ∈ (⊤ : Finpartition ({a, b} : Finset α)).parts := by
-      rw [← h, hparts]
-      simp
-    have he := Finset.mem_singleton.mp ((parts_top_subset _) ha)
-    have hb : b ∈ ({a} : Finset α) := by rw [he]; simp
-    exact hab (Finset.mem_singleton.mp hb).symm
+  have hcoat : IsCoatom (⊥ : Finpartition ({a, b} : Finset α)) :=
+    isCoatom_of_card_parts_eq_two (by rw [card_bot]; simp [hab])
   have huniv : (Finset.univ : Finset (Finpartition ({a, b} : Finset α))) = {⊥, ⊤} := by
     ext π
     simp only [Finset.mem_univ, true_iff, Finset.mem_insert, Finset.mem_singleton]
-    exact eq_or_eq_top_of_le_of_parts_pair hparts bot_le
+    exact (eq_or_ne π ⊥).imp_right fun h => hcoat.2 π (bot_lt_iff_ne_bot.mpr h)
   have h := momentFromCumulant_cumulantFromMoment m (S := {a, b}) (by simp)
   rw [momentFromCumulant_eq_sum, huniv,
-    Finset.sum_insert (show (⊥ : Finpartition ({a, b} : Finset α)) ∉ {⊤} by simp [hne]),
+    Finset.sum_insert (show (⊥ : Finpartition ({a, b} : Finset α)) ∉ {⊤} by simp [hcoat.1]),
     Finset.sum_singleton, partitionProduct_top (S := {a, b}) (by simp), partitionProduct, hparts,
     Finset.prod_insert (show ({a} : Finset α) ∉ ({{b}} : Finset (Finset α)) by simp [hab]),
     Finset.prod_singleton] at h
