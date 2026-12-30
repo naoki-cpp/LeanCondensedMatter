@@ -319,26 +319,19 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
       sum_vacuumFreeFixedWickDiagram_partition π labels amplitude
     _ = ∑ z : Y, localWeight z.1.1 z.2.2 := by
       symm
-      refine Fintype.sum_equiv (show Y ≃ P from e.symm) (fun z => localWeight z.1.1 z.2.2) weight ?_
+      refine Fintype.sum_equiv e.symm _ _ ?_
       rintro ⟨s, τ, F⟩
       let std := ComponentAssembly.standardizeBlocks (r := r)
         (ExternalLabel := Common.LadderLabel Mode)
         (InternalLabel := NumberConservingVertexLabel Mode r) π heven τ
-      -- Compute the inverse once, then factor an arbitrary family on its assigned slots.
-      have he : (e.symm ⟨s, τ, F⟩).1.1 =
-          ComponentAssembly.assembleDiagram π heven τ S (fun B => (std.symm F B).1) := rfl
-      unfold weight
-      rw [he]
-      refine (congrArg (localWeight s.1) (std.apply_symm_apply F).symm).trans ?_
-      generalize std.symm F = G
-      let D := fun B => (G B).1
+      let D := fun B => (std.symm F B).1
       let d := ComponentAssembly.assembleDiagram π heven τ S D
-      change localWeight s.1 (std G) = if d.externalLabel = labels then amplitude d else 0
+      change localWeight s.1 F = if d.externalLabel = labels then amplitude d else 0
+      conv_lhs => rw [← std.apply_symm_apply F]
       unfold localWeight amplitude
-      rw [Fintype.prod_ite_zero, mul_ite, mul_zero,
-        ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes
-          π heven τ D (fun B => (G B).2.preconnected) ε β g times]
-      refine if_congr ?_ rfl rfl
+      rw [Fintype.prod_ite_zero, mul_ite]
+      refine if_congr ?_ (ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes
+        π heven τ D (fun B => (std.symm F B).2.preconnected) ε β g times).symm (mul_zero _)
       symm
       change d.externalLabel = labels ↔ ∀ B : π.parts, (D B).externalLabel =
         fun i => labels ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩)
@@ -347,9 +340,7 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
     _ = ∑ s : ↥sizes, ∑ _τ : Combinatorics.FamilySlotShuffleTo s.1 n,
           ∑ F : family s.1, localWeight s.1 F := by
       rw [Fintype.sum_sigma]
-      refine Finset.sum_congr rfl fun s _ => ?_
-      exact Fintype.sum_prod_type (fun z : Combinatorics.FamilySlotShuffleTo s.1 n × family s.1 =>
-        localWeight s.1 z.2)
+      exact Finset.sum_congr rfl fun _ _ => Fintype.sum_prod_type _
     _ = _ := by
       conv_rhs => rw [← Finset.sum_coe_sort]
       apply Finset.sum_congr rfl
