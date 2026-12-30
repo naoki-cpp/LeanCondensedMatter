@@ -92,10 +92,10 @@ term evaluated before any limit in momentum or frequency. -/
 theorem neg_integral_densityMode_eq_lindhard (σ : Equiv.Perm M) (ν : ℝ)
     (hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1) :
     let f := Common.thermalOccupation .fermion (fun i => ε i - μ) β
-    -(∫ τ in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
+    (-(∫ τ in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
       connectedCorrelation (Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β)
         (imaginaryTimeEvolve ε τ (densityMode σ))
-        (imaginaryTimeEvolve ε 0 (densityMode σ.symm))) =
+        (imaginaryTimeEvolve ε 0 (densityMode σ.symm)))) =
       if ν = 0 then (staticLindhard ε β μ σ : ℂ)
       else ∑ j, ((f (σ j) - f j : ℝ) : ℂ) /
         (((ε (σ j) - ε j : ℝ) : ℂ) + Complex.I * (ν : ℂ)) := by
@@ -108,7 +108,7 @@ theorem neg_integral_densityMode_eq_lindhard (σ : Equiv.Perm M) (ν : ℝ)
   rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
   by_cases hn : ν = 0
   · subst ν
-    rw [ite_eq_left rfl, staticLindhard]
+    rw [ite_eq_left (rfl : (0 : ℝ) = 0), staticLindhard]
     simp only [Complex.ofReal_sum]
     apply Finset.sum_congr rfl
     intro j _
