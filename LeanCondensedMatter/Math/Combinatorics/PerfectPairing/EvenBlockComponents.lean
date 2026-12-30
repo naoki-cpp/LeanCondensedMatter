@@ -27,26 +27,20 @@ variable {ExternalLabel InternalLabel : Type*} {r E N : ℕ} {S : Finset (Fin N)
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts)
 
-private theorem mem_component_iff_partner
-    (p : Fin (2 * (r * S.card + E))) :
-    (FiniteIndex.singletonBlockVertex (r := r)) p ∈ B.1 ↔
-      (FiniteIndex.singletonBlockVertex (r := r)) (d.pairing.val p) ∈ B.1 := by
-  have h := d.pairing.vertexGraph_reachable_partner
-    (FiniteIndex.singletonBlockVertex (r := r)) p
-  rw [← d.vertexGraph_eq_ordered] at h
+private theorem mem_component_iff_partner {L : Type*} {P : PairingOn L}
+    {f : L → Fin (2 * E) ⊕ ↥S} (h : d.vertexGraph = P.vertexGraph f) (p : L) :
+    f p ∈ B.1 ↔ f (P.val p) ∈ B.1 := by
+  have hp := P.vertexGraph_reachable_partner f p
+  rw [← h] at hp
   simp only [← d.vertexGraph.componentPartition.part_eq_iff_mem B.2,
-    (d.vertexGraph.componentPartition_part_eq_iff_reachable _ _).2 h.symm]
+    (d.vertexGraph.componentPartition_part_eq_iff_reachable _ _).2 hp.symm]
 
 /-- Every connected component contains an even number of external insertions. -/
 theorem externalSector_card_even :
     Even B.1.toLeft.card := by
   classical
   letI : Fintype (↥(↑B.1 : Set (Fin (2 * E) ⊕ ↥S))) := inferInstanceAs (Fintype ↥B.1)
-  have h := d.even_sum_card (↑B.1) (fun p => by
-    change p.1 ∈ B.1 ↔ (d.2.val p).1 ∈ B.1
-    simp only [← d.vertexGraph.componentPartition.part_eq_iff_mem B.2,
-      (d.vertexGraph.componentPartition_part_eq_iff_reachable _ _).2
-        (d.2.vertexGraph_reachable_partner Sigma.fst p).symm])
+  have h := d.even_sum_card (↑B.1) (d.mem_component_iff_partner B (P := d.2) (f := Sigma.fst) rfl)
   simp only [Fintype.card_fin] at h
   change Even (∑ v : ↥B.1, FiniteIndex.singletonBlockSize (2 * r) v.1) at h
   rw [← Equiv.sum_comp (componentVertexEquiv B.1).symm, Fintype.sum_sum_type] at h
@@ -141,7 +135,8 @@ noncomputable def restrictComponent :
   VertexDiagram.EvenBlocks.equivData.symm
     (((fun e => d.externalLabel ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1),
     (fun v => d.vertexLabel ⟨v.1, rightSubtypeSector_subset B.1 v.2⟩)),
-    (d.pairing.restrictAlongEquiv _ (d.mem_component_iff_partner B) (d.componentBlockLegEquiv B).symm))
+    d.pairing.restrictAlongEquiv _ (d.mem_component_iff_partner B d.vertexGraph_eq_ordered)
+      (d.componentBlockLegEquiv B).symm)
 
 /-- The restricted component pairing partner, transported back to ambient flattened-leg
 coordinates, agrees with the ambient pairing partner. -/
@@ -152,7 +147,7 @@ theorem componentLegShuffle_restrictComponent_partner
       d.pairing.val (d.componentLegShuffle.slotEquiv ⟨B, p⟩) := by
   change (d.componentBlockLegEquiv B _).1 = d.pairing.val (d.componentBlockLegEquiv B p).1
   simpa only [VertexDiagram.EvenBlocks.restrictComponent, pairing_equivData_symm, Equiv.symm_symm] using
-    d.pairing.restrictAlongEquiv_partner_symm_val _ (d.mem_component_iff_partner B)
+    d.pairing.restrictAlongEquiv_partner_symm_val _ (d.mem_component_iff_partner B d.vertexGraph_eq_ordered)
       (d.componentBlockLegEquiv B).symm p
 
 /-- A component remains connected in local coordinates, even for a pure vacuum block. -/
@@ -175,7 +170,7 @@ theorem restrictComponent_isConnected :
       VertexDiagram.EvenBlocks.restrictComponent, pairing_equivData_symm]
     exact d.pairing.vertexGraphRestrictAlongEquivIso
       (s := (↑B.1 : Set ((Fin (2 * E) ⊕ ↥S)))) (FiniteIndex.singletonBlockVertex (r := r))
-      (FiniteIndex.singletonBlockVertex (r := r)) (d.mem_component_iff_partner B)
+      (FiniteIndex.singletonBlockVertex (r := r)) (d.mem_component_iff_partner B d.vertexGraph_eq_ordered)
       (d.componentBlockLegEquiv B).symm vEquiv (fun p => (hv p).symm)
   obtain ⟨v, -, hvB⟩ := d.vertexGraph.componentPartition.part_surjOn B.2
   exact iso.connected_iff.mpr
@@ -425,32 +420,39 @@ private theorem ComponentAssembly.weight_congr
       (show r * T.card + A.halfCard h = r * T'.card + A'.halfCard h' by
         rw [ht, Finset.halfCard_congr h h' ha]))).symm = y.pairing) :
     w A h T x = w A' h' T' y := by
-  rw [← Pairing.cast_eq_transport _ x.pairing] at hp
   subst A' T'
-  rw [VertexDiagram.EvenBlocks.ext (funext he) (funext hv) hp]
+  have hxy : x = y := VertexDiagram.EvenBlocks.ext (funext he) (funext hv) hp
+  rw [hxy]
 
 /-- Restricting an assembled diagram to the component over an external block recovers
-the local diagram. Evaluating an arbitrary function of the two supports and the labelled
-diagram lets the result carry its own support-dependent coordinates. -/
+the labelled local diagram in standard slot order. Any evaluation depending on the
+external sector and the standardized diagram is preserved, including for empty slots. -/
 theorem ComponentAssembly.restrictComponent_assembleDiagram
+    (eval : ∀ A : Finset (Fin (2 * E)), ∀ h : Even A.card, ∀ m : ℕ,
+      VertexDiagram.EvenBlocks r ExternalLabel InternalLabel (A.halfCard h) m Finset.univ → M)
     (S : Finset (Fin N))
     (F : ∀ B : π.parts, VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
       (B.1.halfCard (heven B)) N (S ∩ σ.blockSlotSet B))
     (hpart : (ComponentAssembly.assembleDiagram π heven σ S F).vertexGraph.componentPartition =
       Finpartition.fibers (π.extendPart (fun v : ↥S => σ.owner v.1)))
     (C : (ComponentAssembly.assembleDiagram π heven σ S F).vertexGraph.componentPartition.parts)
-    (B : π.parts) (hB : C.1.toLeft = B.1) :
+    (B : π.parts) (hB : C.1.toLeft = B.1)
+    {m : ℕ} (hm : (S ∩ σ.blockSlotSet B).card = m) :
     let d := ComponentAssembly.assembleDiagram π heven σ S F
-    w C.1.toLeft (d.externalSector_card_even C) (rightSubtypeSector C.1) (d.restrictComponent C) =
-      w B.1 (heven B) (S ∩ σ.blockSlotSet B) (F B) := by
+    eval C.1.toLeft (d.externalSector_card_even C) (rightSubtypeSector C.1).card
+        (VertexDiagram.EvenBlocks.slotCongrEquiv (standardSlotEquiv _ rfl) (d.restrictComponent C)) =
+      eval B.1 (heven B) m (VertexDiagram.EvenBlocks.slotCongrEquiv (standardSlotEquiv _ hm) (F B)) := by
   classical
+  subst m
   let d := ComponentAssembly.assembleDiagram π heven σ S F
   have hsector : rightSubtypeSector C.1 = S ∩ σ.blockSlotSet B := by
     rw [rightSubtypeSector_eq_filter C.1 (fun v => σ.owner v = B)
       (fun v => π.mem_iff_extendPart _ d.vertexGraph.componentPartition hpart C B hB (.inr v))]
     ext v
     simp only [Finset.mem_filter, Finset.mem_inter, σ.mem_blockSlotSet]
-  refine ComponentAssembly.weight_congr w (d.externalSector_card_even C) (heven B)
+  refine ComponentAssembly.weight_congr
+    (fun A h T x => eval A h T.card (VertexDiagram.EvenBlocks.slotCongrEquiv (standardSlotEquiv T rfl) x))
+    (d.externalSector_card_even C) (heven B)
     (d.restrictComponent C) (F B) hB hsector ?_ ?_ ?_
   · intro i
     exact (Finset.restrictEvenOrder_eq_of_eq d.externalLabel (d.externalSector_card_even C)

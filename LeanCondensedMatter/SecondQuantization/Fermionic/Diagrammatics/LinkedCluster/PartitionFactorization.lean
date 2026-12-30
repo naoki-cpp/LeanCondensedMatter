@@ -51,8 +51,8 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
       Finpartition.koszulSign ℂ π *
         ∏ B : π.parts,
           ∑ order, WickDiagram.orderedDysonAmplitude
-            (slotCongrEquiv (Combinatorics.standardSlotEquiv
-              ((Finset.univ : Finset (Fin n)) ∩ σ.blockSlotSet B) rfl) (F B))
+            (slotCongrEquiv (Combinatorics.standardSlotEquiv (m := size B)
+              ((Finset.univ : Finset (Fin n)) ∩ σ.blockSlotSet B) (by simp)) (F B))
             ε β g (Finset.restrictEvenOrder externalTime
               (B : Finset (Fin (2 * E))) (heven B)) order := by
   classical
@@ -79,10 +79,9 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
   apply congrArg (fun z : ℂ => Finpartition.koszulSign ℂ π * z)
   refine Fintype.prod_equiv reindex _ _ fun C => ?_
   exact ComponentAssembly.restrictComponent_assembleDiagram π heven σ
-    (fun A h T x => ∑ order, WickDiagram.orderedDysonAmplitude
-      (slotCongrEquiv (Combinatorics.standardSlotEquiv T rfl) x)
-      ε β g (Finset.restrictEvenOrder externalTime A h) order)
-    S F hfull C (reindex C) (hblock C).symm
+    (fun A h _ x => ∑ order, WickDiagram.orderedDysonAmplitude
+      x ε β g (Finset.restrictEvenOrder externalTime A h) order)
+    S F hfull C (reindex C) (hblock C).symm (m := size (reindex C)) (by simp [S])
 
 open Classical in
 /-- Sum over the connected families of a given size. The count of owner
@@ -333,23 +332,12 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
       rw [Fintype.prod_ite_zero, mul_ite, mul_zero,
         ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes
           π heven τ D (fun B => (std.symm F B).2.preconnected) ε β g times]
-      refine if_congr ?_ (congrArg (Finpartition.koszulSign ℂ π * ·) ?_) rfl
-      · symm
-        change d.externalLabel = labels ↔ ∀ B : π.parts, (D B).externalLabel =
-          fun i => labels ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩)
-        rw [funext_iff, (ComponentAssembly.sourceEquiv π heven).forall_congr_left, Sigma.forall]
-        simp only [d, ComponentAssembly.assembleDiagram_externalLabel, funext_iff]
-      · refine Finset.prod_congr rfl fun B _ => ?_
-        have aux (m : ℕ) (h : (S ∩ τ.blockSlotSet B).card = m) :
-            (∑ order, WickDiagram.orderedDysonAmplitude
-              (slotCongrEquiv (Combinatorics.standardSlotEquiv _ h) (D B)) ε β g
-              (Finset.restrictEvenOrder times B.1 (heven B)) order) =
-            ∑ order, WickDiagram.orderedDysonAmplitude
-              (slotCongrEquiv (Combinatorics.standardSlotEquiv _ rfl) (D B)) ε β g
-              (Finset.restrictEvenOrder times B.1 (heven B)) order := by
-          subst m
-          rfl
-        exact aux (s.1 B) (by simp [S])
+      refine if_congr ?_ rfl rfl
+      symm
+      change d.externalLabel = labels ↔ ∀ B : π.parts, (D B).externalLabel =
+        fun i => labels ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩)
+      rw [funext_iff, (ComponentAssembly.sourceEquiv π heven).forall_congr_left, Sigma.forall]
+      simp only [d, ComponentAssembly.assembleDiagram_externalLabel, funext_iff]
     _ = ∑ s : ↥sizes, ∑ _τ : Combinatorics.FamilySlotShuffleTo s.1 n,
           ∑ F : family s.1, localWeight s.1 F := by
       rw [Fintype.sum_sigma]
