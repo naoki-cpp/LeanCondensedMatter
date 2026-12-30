@@ -1,5 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
@@ -45,7 +47,8 @@ theorem finiteGibbsExpectation_dysonCoeff_ladderInteraction
   intro n t
   have hevolve (τ : ℝ) (a : Label) := Common.heisenbergEvolve_ladderProduct
     (Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy ε)) τ) ε create annihilate legs a τ
-    (imaginaryTimeEvolve_create ε τ) (imaginaryTimeEvolve_annihilate ε τ)
+    ((exchangeAlgebra (Mode := Mode)).heisenbergEvolve_ladderOperator
+      create_comp_annihilate_eq_numberOperator ε τ)
   unfold Common.ladderInteractionOn
   rw [Common.dysonCoeff_sum_smul_eq_sum_sequences _ _ _ _
     (Common.continuous_vertexTimeFactor ε legs) hevolve, map_sum, Finset.mul_sum]

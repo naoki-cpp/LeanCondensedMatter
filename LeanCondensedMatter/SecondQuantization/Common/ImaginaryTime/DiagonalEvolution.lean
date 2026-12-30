@@ -248,37 +248,6 @@ theorem carriesShift_occupationEnergy {Mode : Type*} [DecidableEq Mode]
   have hj : j ∈ S := by simp [S]
   simp [ite_mul, hj]
 
-section
-
-variable {Mode : Type*} [DecidableEq Mode] [OccupationBasis Mode Config] {s : Statistics}
-    (a : ExchangeAlgebra s Mode (Module.End ℂ (AlgebraicFock Config)))
-    (hN : ∀ i, a.create i * a.annihilate i = Finsupp.diagonalOperator
-      (fun n : Config => (OccupationBasis.occupation n i : ℂ)))
-
-include hN in
-/-- Energy raised by creation, derived from the exchange relations. -/
-theorem ExchangeAlgebra.carriesShift_create (ε : Mode → ℝ) (j : Mode) :
-    Finsupp.CarriesShift (occupationEnergy ε) (a.create j) (ε j) := by
-  simpa only [one_mul] using carriesShift_occupationEnergy ε j 1 (a.create j) (by
-    intro i
-    rw [← hN i]
-    rw [Ring.lie_def]
-    rw [a.number_create]
-    split <;> simp)
-
-include hN in
-/-- Energy lowered by annihilation, derived from the exchange relations. -/
-theorem ExchangeAlgebra.carriesShift_annihilate (ε : Mode → ℝ) (j : Mode) :
-    Finsupp.CarriesShift (occupationEnergy ε) (a.annihilate j) (-ε j) := by
-  simpa only [neg_one_mul] using carriesShift_occupationEnergy ε j (-1) (a.annihilate j) (by
-    intro i
-    rw [← hN i]
-    rw [Ring.lie_def]
-    rw [a.number_annihilate]
-    split <;> simp)
-
-end
-
 /-- A real energy shift gives the free Hamiltonian commutator on the algebraic domain. -/
 theorem lie_diagonalOperator_of_carriesShift {energy : Config → ℝ} {q : ℝ}
     {A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config}
@@ -318,6 +287,46 @@ theorem heisenbergEvolve_eq_smul_of_lie
   exact eval_evolve_of_lie (heisenbergEvolve (diagonalEvolutionEquiv energy)) _ A
     (matrixCoeffLinear m n) (q : ℂ) (heisenbergEvolve_zero energy A) hA
     (hasDerivAt_matrixCoeff_heisenbergEvolve energy A m n) τ
+
+section
+
+variable {Mode : Type*} [DecidableEq Mode] [OccupationBasis Mode Config] {s : Statistics}
+    (a : ExchangeAlgebra s Mode (Module.End ℂ (AlgebraicFock Config)))
+    (hN : ∀ i, a.create i * a.annihilate i = Finsupp.diagonalOperator
+      (fun n : Config => (OccupationBasis.occupation n i : ℂ)))
+
+include hN in
+/-- The mode-number commutators give the signed energy shift of either ladder operator.
+Only the occupied modes of the two configurations and the affected mode enter the sum. -/
+theorem ExchangeAlgebra.carriesShift_ladderOperator (ε : Mode → ℝ) (C : LadderLabel Mode) :
+    Finsupp.CarriesShift (occupationEnergy ε)
+      (C.ladderOperator a.create a.annihilate) (C.energyShift ε) := by
+  cases C with
+  | creation j =>
+    simpa only [LadderLabel.ladderOperator, LadderLabel.energyShift, one_mul] using
+      carriesShift_occupationEnergy ε j 1 (a.create j) (by
+        intro i
+        rw [← hN i, Ring.lie_def, a.number_create]
+        split <;> simp)
+  | annihilation j =>
+    simpa only [LadderLabel.ladderOperator, LadderLabel.energyShift, neg_one_mul] using
+      carriesShift_occupationEnergy ε j (-1) (a.annihilate j) (by
+        intro i
+        rw [← hN i, Ring.lie_def, a.number_annihilate]
+        split <;> simp)
+
+include hN in
+/-- Free conjugation multiplies a ladder operator by `exp(τ ΔE)` for both CAR and CCR.
+Creation has ΔE = εᵢ and annihilation has ΔE = −εᵢ. -/
+theorem ExchangeAlgebra.heisenbergEvolve_ladderOperator
+    (ε : Mode → ℝ) (τ : ℝ) (C : LadderLabel Mode) :
+    heisenbergEvolve (diagonalEvolutionEquiv (occupationEnergy ε)) τ
+        (C.ladderOperator a.create a.annihilate) =
+      Complex.exp ((τ : ℂ) * (C.energyShift ε : ℂ)) • C.ladderOperator a.create a.annihilate :=
+  heisenbergEvolve_eq_smul_of_lie (occupationEnergy ε) (C.energyShift ε) τ _
+    (lie_diagonalOperator_of_carriesShift (a.carriesShift_ladderOperator hN ε C))
+
+end
 
 /-- If H = K + D in a common eigenbasis, an eigenoperator of conjugation by
 exp(τD) acquires just its scalar factor when changing from K to H.

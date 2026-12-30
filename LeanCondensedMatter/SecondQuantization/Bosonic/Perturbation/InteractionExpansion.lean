@@ -2,7 +2,8 @@ import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderLabel
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FreeHamiltonian
-import LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.FreeEvolution
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable
@@ -48,6 +49,7 @@ theorem dysonCoeff_ladderInteractionOn_eq_sum
               (fun i => (q i : Label)) t •
             Common.ladderProduct create annihilate
               (List.ofFn fun i => List.ofFn (legs (q i : Label))).flatten := by
+  classical
   intro n t
   simpa only [ladderInteractionOn, Common.ladderProduct, List.map_flatten,
     List.prod_flatten, List.map_ofFn, Function.comp_def] using
@@ -58,7 +60,8 @@ theorem dysonCoeff_ladderInteractionOn_eq_sum
       (fun τ q => Common.heisenbergEvolve_ladderProduct
         (Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (freeEigenvalue ε)) τ) ε
         create annihilate legs q τ
-        (imaginaryTimeEvolve_create ε τ) (imaginaryTimeEvolve_annihilate ε τ)) n t
+        ((exchangeAlgebra (Mode := Mode)).heisenbergEvolve_ladderOperator
+          numberOperator_eq_diagonalOperator ε τ)) n t
 
 /-- Every finitely supported bosonic operator interaction belongs to the free-Gibbs domain. -/
 theorem ladderInteractionOn_mem_grandCanonicalGibbsDomain

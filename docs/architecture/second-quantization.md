@@ -398,9 +398,11 @@ pairing expansion.
 The fermionic `DysonDiagramExpansion.Amplitude` module supplies `WickDiagram`,
 mixed-time Wick weights and single-diagram integrals for interaction vertices of width `2 * r`. The vertex Dyson weight `−g`
 belongs to the interaction, not to an external insertion.
-`DysonDiagramExpansion.VertexCoefficients` gives the stable, fixed-time Wick expansion
-for arbitrary event widths of even total size. Its integrated source series uses number-conserving
-interactions of arbitrary even width and keeps the chemical-potential factor of the physical fields explicit.
+`DysonDiagramExpansion.Pairing` gives the fixed-time Wick expansion for an ordered sequence
+of vertices with arbitrary widths and an even total number of legs.
+`DysonDiagramExpansion.VertexCoefficients` orders external insertions and number-conserving
+vertices of width `2 * r` stably, including ties. It accounts for the fermionic permutation
+sign and keeps the chemical-potential factor of the physical fields explicit.
 `DysonDiagramExpansion.Series` defines the formal source series and its vacuum-normalized form.
 
 - `Finpartition.koszulSign` in `Math.Combinatorics.Shuffle.FinpartitionOrderShuffle` gives
@@ -591,6 +593,13 @@ the basis weights are exp(τ Eₙ). Imaginary times act by algebra automorphisms
 conjugations adding their parameters. Conjugation preserves the support of each basis column
 because exp(τ(Eₘ−Eₙ)) never vanishes. This does not assert support preservation for general
 superpositions or boundedness on completed space.
+
+For both CAR and CCR, `ExchangeAlgebra.carriesShift_ladderOperator` uses the diagonal
+mode-number identity to obtain the shift `ΔE` recorded by `LadderLabel.energyShift`.
+Creation adds `εᵢ` and annihilation subtracts it. The resulting conjugation law
+`ExchangeAlgebra.heisenbergEvolve_ladderOperator` gives the factor `exp(τ ΔE)`.
+`heisenbergEvolve_ladderProduct` accepts this single-operator law for any algebra
+automorphism and adds the shifts while preserving the order of the factors.
 
 This algebraic coordinate layer is dimension-independent. Ordinary `LinearMap.trace` is only used
 for finite configuration types; possibly infinite occupation bases use `Finsupp.tsumTrace` together with

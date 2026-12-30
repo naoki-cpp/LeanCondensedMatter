@@ -844,7 +844,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Formal partition-normalized two-point identity for number-conserving quartic vertices, β ≥ 0 and real μ; unamputated 1PI selection defined"
+          "scope": "Formal partition-normalized two-point identity for number-conserving vertices of any fixed even width, β ≥ 0 and real μ. The 1PI selection retains the external propagators."
         },
         {
           "status": "idea",
@@ -931,7 +931,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Arbitrary modes with a convergent free grand partition sum; finite family of even-width vertices, all orders including zero"
+          "scope": "Arbitrary modes with a convergent free grand partition sum and a finite family of vertices of arbitrary widths, at all orders including zero"
         }
       ],
       "details": {

@@ -2,6 +2,7 @@ import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
 import LeanCondensedMatter.Math.Combinatorics.Order.LegOrder
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion
 
 set_option linter.style.header false
@@ -79,6 +80,8 @@ theorem sourceVertexProduct_eq_shiftedDispersion {E n k : ℕ}
     simp only [fermionEnergy, Common.occupationEnergy, D, mul_sub,
       Finset.sum_sub_distrib, sub_add_cancel]
   let α := Common.heisenbergEvolve (Common.diagonalEvolutionEquiv (fermionEnergy D))
+  have hevolve := (exchangeAlgebra (Mode := Mode)).heisenbergEvolve_ladderOperator
+    create_comp_annihilate_eq_numberOperator D
   let a : (Fin (2 * E) ⊕ Fin n) → ℂ
     | .inl e => Common.ladderChemicalPotentialFactor μ (externalTime e) (externalLabel e)
     | .inr _ => 1
@@ -89,13 +92,10 @@ theorem sourceVertexProduct_eq_shiftedDispersion {E n k : ℕ}
     cases e with
     | inl e =>
         exact Common.heisenbergEvolve_of_split _ _ _ (externalTime e) _ _ splitEnergy
-          (Common.heisenbergEvolve_ladderOperator (α (externalTime e)) D create annihilate
-            (externalTime e) (externalLabel e) (imaginaryTimeEvolve_create D (externalTime e))
-            (imaginaryTimeEvolve_annihilate D (externalTime e)))
+          (hevolve (externalTime e) (externalLabel e))
     | inr v =>
         have h := Common.heisenbergEvolve_ladderProduct (α (σ v)) D create annihilate
-          NumberConservingVertexLabel.localLeg (q v) (σ v)
-          (imaginaryTimeEvolve_create D (σ v)) (imaginaryTimeEvolve_annihilate D (σ v))
+          NumberConservingVertexLabel.localLeg (q v) (σ v) (hevolve (σ v))
         simp only [Common.vertexTimeFactor, D, NumberConservingVertexLabel.totalEnergyShift_const,
           Complex.ofReal_zero, mul_zero, Complex.exp_zero] at h
         exact Common.heisenbergEvolve_of_split _ _ _ (σ v) _ 1 splitEnergy h

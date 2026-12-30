@@ -2,7 +2,6 @@ import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedInsert
 import LeanCondensedMatter.Math.Combinatorics.Order.StableEventProduct
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
@@ -119,30 +118,6 @@ end VertexProduct
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-! ## Fixed-time Wick expansion -/
-
-/-- Stable ordering of two event families with arbitrary leg counts. Only the total
-number of legs must be even. The operator product is already in event order. -/
-theorem finiteGibbsExpectation_mixedEventSequence_eq_sum_pairingOn
-    {k n m : ℕ} (size : (Fin k ⊕ Fin n) → ℕ)
-    (legs : ∀ e, Fin (size e) → Common.LadderLabel Mode)
-    (ε : Mode → ℝ) (β μ : ℝ)
-    (leftTime : Fin k → ℝ) (σ : Fin n → ℝ)
-    (h : (∑ e, size e) = 2 * m) :
-    let order := Combinatorics.stableEventEquiv leftTime σ
-    let t := Sum.elim leftTime σ ∘ order
-    Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-      (Common.sequenceInteractionPicture (fermionEnergy ε)
-        (fun v => Common.ladderProduct create annihilate (List.ofFn (legs v))) order t) =
-      ∑ p : PairingOn (Lex (Σ i : Fin (k + n), Fin (size (order i)))),
-        p.evaluation (p.weight .fermion)
-          (fun a b => grandCanonicalContraction ε β μ
-            ⟨t (ofLex a).1, legs (order (ofLex a).1) (ofLex a).2⟩
-            ⟨t (ofLex b).1, legs (order (ofLex b).1) (ofLex b).2⟩) := by
-  intro order t
-  exact finiteGibbsExpectation_sequenceInteractionPicture_eq_sum_pairingOn
-    legs ε β μ order
-    (FiniteIndex.dependentBlockOrderIso (fun i => size (order i))
-      ((Equiv.sum_comp order size).trans h)) t
 
 /-- Reindex a fixed-external diagram by its interaction-label sequence and its
 pairing in the actual mixed-time atomic operator order. -/

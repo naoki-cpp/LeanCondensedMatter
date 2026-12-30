@@ -21,10 +21,11 @@ allows a finite family of even-width vertices. The connected sum equals
 for `β ≥ 0`. Even width implies neither number conservation nor Hermiticity.
 
 The [finite-mode formal source theorem](linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants)
-uses number-conserving **quartic** vertices, real `μ` and `β ≥ 0`. Signed moments
-and cumulants cover all subsets of `2E` fields; the operator normalization identity
-requires a nonempty even subset. The direct two-label cumulant comparison
-holds for any real `β`, unlike the theorem for the partition-normalized quotient.
+uses number-conserving vertices of any fixed even width `2r` and real `μ`.
+Signed moments and cumulants cover all subsets of `2E` fields.
+Their comparison requires `β ≥ 0` only for even subsets with at least four fields.
+The operator normalization identity requires a nonempty even subset and `β ≥ 0`,
+including for the two-point quotient.
 
 ### Quadratic Fock response
 
@@ -48,11 +49,11 @@ nor a static Kubo–Bastin identification or disorder limit follows.
 
 For arbitrary modes with a convergent free grand partition sum, [fixed-order Gibbs summability](../../LeanCondensedMatter/SecondQuantization/Bosonic/Perturbation/InteractionExpansion.lean)
 allows finite label support, arbitrary widths and any imaginary-time endpoint `τ ∈ ℝ`. The [connected logarithm](../../LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/LinkedCluster.lean)
-uses a finite label type, even widths and `τ = β`. For the normalized formal
+uses a finite label type, arbitrary widths and `τ = β`. For the normalized formal
 series `Z`, the connected sum equals `n! [λⁿ] log Z` even at order zero.
 [Dyson evolution](../../LeanCondensedMatter/SecondQuantization/Bosonic/Perturbation/DysonGibbsSeries.lean)
-uses `H₀` while the Gibbs weight uses `H₀ − μN`. Even width alone does not
-give number conservation. No interacting partition function or
+uses `H₀` while the Gibbs weight uses `H₀ − μN`. The interaction need not
+conserve particle number. No interacting partition function or
 [convergence in the coupling](completed-space-and-infinite-mode.md#interacting-fock-domains-and-convergence)
 follows from the formal logarithm.
 
