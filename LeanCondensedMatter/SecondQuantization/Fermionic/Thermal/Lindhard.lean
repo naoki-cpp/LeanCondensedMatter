@@ -107,8 +107,9 @@ theorem neg_integral_densityMode_eq_lindhard (σ : Equiv.Perm M) (ν : ℝ)
   simp only [Finset.mul_sum, ← Finset.sum_add_distrib, FiniteLehmannTable.transitionNumerator]
   rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
   by_cases hn : ν = 0
-  · subst ν
-    rw [ite_eq_left (rfl : (0 : ℝ) = 0), staticLindhard]
+  · simp only [ite_eq_left hn]
+    subst ν
+    rw [staticLindhard]
     simp only [Complex.ofReal_sum]
     apply Finset.sum_congr rfl
     intro j _
