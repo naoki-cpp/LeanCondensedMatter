@@ -50,7 +50,7 @@ C, δ and S may be shared over a closed density interval. -/
 theorem hall_sub_intrinsic_le {a μ n₀ C δ S ε : ℝ} (hM : D.IsMetallicResponse a μ)
     (hq : D.charge ≠ 0) (hn₀ : 0 < n₀) (hn : n₀ ≤ D.density)
     (hδ : 0 < δ) (hd : δ ≤ ‖D.transportDenominator μ (D.upperPair μ)‖)
-    (hC : ‖(D.projected D.charge hq a μ).upper‖ ≤ C)
+    (hC : ‖(D.moments hq a μ).upper‖ ≤ C)
     (hε : 2 * D.strength ^ 2 * C ≤ ε * (δ * n₀))
     (hsea : ∀ i j, ‖D.response.sigmaII i j a μ D.hbar D.cutoff -
       D.response.intrinsic.sigmaII i j a μ D.hbar D.cutoff‖ ≤ S) :
@@ -60,7 +60,7 @@ theorem hall_sub_intrinsic_le {a μ n₀ C δ S ε : ℝ} (hM : D.IsMetallicResp
   have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
   have hn' := hn₀.trans_le hn
   let k := D.upperPair μ
-  let m := D.projected D.charge hq a μ
+  let m := D.moments hq a μ
   let G := D.loop .retarded μ
   let u := (D.strength : ℂ)
   let A := (1 - u * G 0 0) * star (1 - u * G 1 1)
@@ -86,7 +86,7 @@ theorem hall_sub_intrinsic_le {a μ n₀ C δ S ε : ℝ} (hM : D.IsMetallicResp
     simp [H]
   let R := fun i j => D.response.sigmaI i j μ D.hbar D.cutoff
   have hx : D.density * (H (R + T) - H (B + T₀) - (H T - H T₀)) = 2 * z.im := by
-    have h := congrArg Complex.re (hM.projected_eq_sheet hn' hq hk 1).symm
+    have h := congrArg Complex.re (hM.moments_eq_sheet hn' hq hk 1).symm
     change (D.sheet hq 1 (R + T)).re = (D.sheet hq 1 B + -I * z + star (-I * z) + D.sheet hq 1 T).re at h
     have hb := congrArg Complex.re (map_add (D.sheet hq 1) B T₀)
     simp only [Complex.add_re, scaled, Complex.star_def, Complex.conj_re,
@@ -130,7 +130,7 @@ theorem intrinsic_window {X : ℝ → ℝ → FieldResponse} {params : Hamiltoni
       D.params = params ∧ D.charge = q ∧ D.hbar = hbar ∧ D.cutoff = P ∧
       D.strength = u ∧ D.density = n ∧ D.broadening = η ∧ D.IsMetallicResponse a μ ∧
       δ ≤ ‖D.transportDenominator μ (D.upperPair μ)‖ ∧
-      ‖(D.projected q hq a μ).upper‖ ≤ C ∧
+      ‖(D.moments hq a μ).upper‖ ≤ C ∧
       ∀ i j, D.response.SeaBound i j a μ D.cutoff F)
     (ht : ∀ n ∈ Set.Icc n₀ n₁, Tendsto
       (fun η => (X n η).response.hall a μ q hbar P hq) (𝓝[>] 0) (𝓝 (total n)))

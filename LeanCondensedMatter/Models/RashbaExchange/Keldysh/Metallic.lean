@@ -93,7 +93,7 @@ theorem HasRadialPole.tendsto {f : ℝ → ℝ → ℂ} {c : ℂ} (h : HasRadial
     (cont hR)).intervalIntegrable (μ := volume)
   have is := ((Lorentzian.continuous_width_mul_inv_sq (-1) n (by norm_num) hn.1.ne').continuousOn.mul
     (cont hS)).intervalIntegrable (μ := volume)
-  rw [← intervalIntegral.integral_add ia ir, ← intervalIntegral.integral_add (ia.add ir) is]
+  erw [← intervalIntegral.integral_add ia ir, ← intervalIntegral.integral_add (ia.add ir) is]
   exact intervalIntegral.integral_eq_sub_of_hasDerivAt (hf n hn) ((ia.add ir).add is)
 
 /-- A same-side occupied trace may have a simple pole after the energy
@@ -141,35 +141,6 @@ theorem HasOccupiedBound.tendsto {f : ℝ → ℝ → ℂ} (h : HasOccupiedBound
 
 local notation "toOp" => (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
 
-/-- Upper-channel source and propagation coefficients read directly from
-the two disk integrals. The cutoff can vary here without changing the
-self-energy functions. -/
-def upperSource (D : FieldResponse) (μ : ℝ) : ℂ :=
-  ((toOp).symm (D.moment (D.surface 0 μ 0))) 0 1
-
-/-- Upper propagation coefficient of the density-scaled RA pair. -/
-def upperPair (D : FieldResponse) (μ : ℝ) : ℂ :=
-  ((toOp).symm (D.moment (D.pair μ raising))) 0 1
-
-/-- Scaled measured upper trace before multiplication by the source. -/
-def upperTrace (D : FieldResponse) {e : ℝ} (he : e ≠ 0) (μ : ℝ) : ℂ :=
-  D.sheet he 0 (fun _ _ => D.responseIntegral 0 (D.pair μ raising))
-
-/-- The projected moments computed from the field, with no free channel coefficients. -/
-def projected (D : FieldResponse) (e : ℝ) (he : e ≠ 0) (a μ : ℝ) : Moments :=
-  let b := D.upperSource μ
-  D.moments he a μ ![b, -Complex.I * b] (D.upperPair μ)
-
-private theorem projected_upper (D : FieldResponse) {e : ℝ} (he : e ≠ 0) (a μ : ℝ) :
-    (D.projected e he a μ).upper = D.upperSource μ * D.upperTrace he μ := by
-  let L := QuantumTheory.Transport.dimensionlessSheetConductivity e D.hbar he
-  let J := D.responseIntegral 0 (D.pair μ raising)
-  change (D.density : ℂ) * L (D.upperSource μ * J) =
-    D.upperSource μ * ((D.density : ℂ) * L J)
-  have h := map_smul L (D.upperSource μ) J
-  rw [mul_left_comm (D.upperSource μ)]
-  exact congrArg (fun z : ℂ => (D.density : ℂ) * z) h
-
 /-- A supplied physical field on the occupied interval. Both local
 field equations are required and the in-plane solution is measured with
 integrable surface kernels. -/
@@ -184,27 +155,20 @@ structure IsMetallicResponse (D : FieldResponse) (a μ : ℝ) : Prop where
 
 /-- The projection agrees with the physical tensor for an in-plane
 solution of the two field equations. -/
-theorem IsMetallicResponse.projected_eq_sheet {D : FieldResponse} {a μ : ℝ}
-    (h : IsMetallicResponse D a μ) (hn : 0 < D.density) (hq : D.charge ≠ 0)
+theorem IsMetallicResponse.moments_eq_sheet {D : FieldResponse} {a μ : ℝ}
+    (h : IsMetallicResponse D a μ) (hn : 0 < D.density) {q : ℝ} (hq : q ≠ 0)
     (hk : 1 - D.weight μ * D.upperPair μ ≠ 0) (r : Fin 2) :
-    (D.projected D.charge hq a μ).total r =
+    (D.moments hq a μ).total r =
       D.sheet hq r (fun i j => D.response.sigmaI i j μ D.hbar D.cutoff +
         D.response.sigmaII i j a μ D.hbar D.cutoff) := by
   have sol := h.equilibrium μ Set.right_mem_uIcc
   obtain ⟨b, k, hm⟩ := D.exists_circularMoments μ sol h.surface h.pair
-  have hb : D.upperSource μ = b := by
-    rw [upperSource, (hm 0).source]
-    simp [raising, lowering]
-  have he : D.upperPair μ = k := by
-    rw [upperPair, (hm 0).upper]
-    simp [raising]
-  rw [he] at hk
+  rw [(hm 0).upperPair_eq] at hk
   have hl : 1 - star (D.weight μ) * star k ≠ 0 := by
     rw [← show star (1 - D.weight μ * k) = 1 - star (D.weight μ) * star k by simp [mul_comm]]
     exact star_ne_zero.mpr hk
   have hv := fun j => (hm j).surfaceSelfEnergy_eq
     (h.response μ Set.right_mem_uIcc j) hn hk hl (h.plane j)
-  rw [projected, hb, he]
   exact (D.sheet_eq_total r a μ sol hq _ _ _ _ hm hk hv h.measured h.upper).symm
 
 /-- Regularity at fixed positive density. The path can be extended
@@ -230,15 +194,15 @@ structure RegularBoundary (X : ℝ → FieldResponse) (a μ : ℝ) : Prop where
 There is no bound uniform in density in this step. -/
 theorem RegularBoundary.limits {X : ℝ → FieldResponse} {a μ e : ℝ}
     (h : RegularBoundary X a μ) (he : e ≠ 0) (hn : 0 < (X 0).density) :
-    Moments.Limits (fun η => (X η).projected e he a μ) (𝓝[>] 0)
-      ((X 0).projected e he a μ) := by
+    Moments.Limits (fun η => (X η).moments he a μ) (𝓝[>] 0)
+      ((X 0).moments he a μ) := by
   let P := (X 0).cutoff
   have hs (r : Fin 2) (f : ℝ → Fin 2 → Fin 2 → ℂ)
       (hf : ∀ i j, Continuous (fun η => f η i j)) :
       Continuous (fun η => (X η).sheet he r (f η)) := by
     have heq (η : ℝ) : (X η).sheet he r = (X 0).sheet he r := by
       ext1 g
-      simp only [sheet, LinearMap.coe_mk, AddHom.coe_mk, h.density, h.hbar]
+      simp only [sheet, h.density, h.hbar]
     simp only [heq]
     exact ((X 0).sheet he r).continuous_of_finiteDimensional.comp
       (continuous_pi fun i => continuous_pi fun j => hf i j)
@@ -248,14 +212,14 @@ theorem RegularBoundary.limits {X : ℝ → FieldResponse} {a μ e : ℝ}
   have hm (f : ℝ → ℝ → ℝ → PauliOperator)
       (hf : Continuous (fun z : (ℝ × ℝ) × ℝ => f z.1.1 z.1.2 z.2)) :
       Continuous (fun η => ((toOp).symm ((X η).moment (f η))) 0 1) := by
-    have he : Continuous (toOp).symm :=
+    have hop : Continuous (toOp).symm :=
       (toOp).symm.toAlgEquiv.toLinearEquiv.toLinearMap.continuous_of_finiteDimensional
     have hM : Continuous (fun η => (X η).moment (f η)) := by
       simp only [moment, h.cutoff, h.density, hmeasure]
       exact (continuous_const (y := ((X 0).density : ℂ))).smul
         ((continuous_const (y := (QuantumTheory.Transport.momentumMeasurePrefactor
           (X 0).hbar : ℂ))).smul (continuous_diskIntegral P f hf))
-    exact (continuous_apply 1).comp ((continuous_apply 0).comp (he.comp hM))
+    exact (continuous_apply 1).comp ((continuous_apply 0).comp (hop.comp hM))
   have hc (f : ℝ → ℝ → ℝ → ℂ)
       (hf : Continuous (fun z : (ℝ × ℝ) × ℝ => f z.1.1 z.1.2 z.2)) :
       Continuous (fun η => diskConductivity (X η).hbar (X η).cutoff (f η)) := by
@@ -269,8 +233,7 @@ theorem RegularBoundary.limits {X : ℝ → FieldResponse} {a μ e : ℝ}
     hm (fun η => (X η).surface 0 μ 0) h.source
   have hk : Continuous (fun η => (X η).upperPair μ) :=
     hm (fun η => (X η).pair μ raising) h.pair
-  have hu : Continuous (fun η => ((X η).projected e he a μ).upper) := by
-    simp only [projected_upper]
+  have hu : Continuous (fun η => ((X η).moments he a μ).upper) := by
     exact hb.mul (hs 0 (fun η _ _ => (X η).responseIntegral 0 ((X η).pair μ raising))
       (fun _ _ => hc (fun η => (X η).measured 0 ((X η).pair μ raising)) h.trace))
   refine ⟨hw.continuousWithinAt, hk.continuousWithinAt, hu.continuousWithinAt, ?_, ?_⟩
@@ -391,10 +354,10 @@ structure RegularCircle (D : ℝ → FieldResponse) {e : ℝ} (he : e ≠ 0) (a 
   trace : HasRadialPole (fun n x => ({D n with cutoff := ρ n x} : FieldResponse).upperTrace he μ)
     (ν * i * s : ℝ)
   bare : ∀ r : Fin 2, HasRadialPole
-    (fun n x => (({D n with cutoff := ρ n x} : FieldResponse).projected e he a μ).bare r)
+    (fun n x => (({D n with cutoff := ρ n x} : FieldResponse).moments he a μ).bare r)
     (![2 * ν * i * j, 0] r : ℝ)
   occupied : ∀ r, HasOccupiedBound
-    (fun n x => (({D n with cutoff := ρ n x} : FieldResponse).projected e he a μ).sea r)
+    (fun n x => (({D n with cutoff := ρ n x} : FieldResponse).moments he a μ).sea r)
 
 /-- The source and the measured trace are integrated separately. Their
 product is BK/2 from the rank-one identity s² = pq. The antisymmetric bare
@@ -406,7 +369,7 @@ theorem RegularCircle.limits {D : ℝ → FieldResponse} {e : ℝ} {he : e ≠ 0
     let L := Real.pi * ν
     let K := L * p * q
     let B := 2 * L * i * j
-    Moments.Limits (fun n => (D n).projected e he a μ) (𝓝[>] 0)
+    Moments.Limits (fun n => (D n).moments he a μ) (𝓝[>] 0)
       ⟨w, K, (B * K / 2 : ℝ), ![B, 0], 0⟩ := by
   intro L K B
   have h₂ : (2 : ℝ) ≠ 0 := two_ne_zero
@@ -418,41 +381,36 @@ theorem RegularCircle.limits {D : ℝ → FieldResponse} {e : ℝ} {he : e ≠ 0
   have ht := tendsto_disk h.endpoints (fun X => X.upperTrace he μ) (by
     intro X
     simpa only [upperTrace, responseIntegral, diskConductivity, diskIntegral,
-      intervalIntegral.integral_same, mul_zero] using! map_zero (({X with cutoff := 0} : FieldResponse).sheet he 0)) h.trace.tendsto
+      intervalIntegral.integral_same, mul_zero] using!
+        map_zero (({X with cutoff := 0} : FieldResponse).sheet he 0)) h.trace.tendsto
   refine ⟨hw, ?_, ?_, ?_, ?_⟩
-  · change Tendsto _ _ (𝓝 (K : ℂ))
-    have he : (K : ℂ) = Real.pi * ((ν * p * q : ℝ) : ℂ) := by
-      dsimp only [K, L]
-      push_cast
-      ring
-    rw [he]
-    exact hk
-  · change Tendsto (fun n => ((D n).projected e he a μ).upper) _ (𝓝 ((B * K / 2 : ℝ) : ℂ))
-    have he : ((B * K / 2 : ℝ) : ℂ) =
+  · change Tendsto (fun n => (D n).upperPair μ) _ (𝓝 (K : ℂ))
+    simpa only [K, L, Complex.ofReal_mul, mul_assoc] using hk
+  · change Tendsto (fun n => ((D n).moments he a μ).upper) _ (𝓝 ((B * K / 2 : ℝ) : ℂ))
+    have hprod : ((B * K / 2 : ℝ) : ℂ) =
         ((Real.pi : ℂ) * ((ν * j * s : ℝ) : ℂ)) * ((Real.pi : ℂ) * ((ν * i * s : ℝ) : ℂ)) := by
       have hsq : (s : ℂ) ^ 2 = (p : ℂ) * q := by exact_mod_cast hcoh
       dsimp only [B, K, L]
       push_cast
       linear_combination -((Real.pi : ℂ) ^ 2 * ν ^ 2 * i * j) * hsq
-    rw [he]
-    simp only [projected_upper]
+    rw [hprod]
     exact hb.mul ht
   · intro r
-    have hb' := tendsto_disk h.endpoints (fun X => (X.projected e he a μ).bare r)
+    have hb' := tendsto_disk h.endpoints (fun X => (X.moments he a μ).bare r)
       (by intro X
-          simpa only [projected, moments, responseIntegral, diskConductivity, diskIntegral,
+          simpa only [moments, responseIntegral, diskConductivity, diskIntegral,
             intervalIntegral.integral_same, mul_zero] using!
             map_zero (({X with cutoff := 0} : FieldResponse).sheet he r)) (h.bare r).tendsto
     change Tendsto _ _ (𝓝 (![↑B, 0] r : ℂ))
-    have he : (![↑B, 0] r : ℂ) = (Real.pi : ℂ) * ((![2 * ν * i * j, 0] r : ℝ) : ℂ) := by
+    have hbare : (![↑B, 0] r : ℂ) = (Real.pi : ℂ) * ((![2 * ν * i * j, 0] r : ℝ) : ℂ) := by
       fin_cases r <;> simp [B, L]
       ring
-    rw [he]
+    rw [hbare]
     exact hb'
   · intro r
-    exact tendsto_disk h.endpoints (fun X => (X.projected e he a μ).sea r) (by
+    exact tendsto_disk h.endpoints (fun X => (X.moments he a μ).sea r) (by
       intro X
-      simpa only [projected, moments, LinearField.sigmaII, diskConductivity, diskIntegral,
+      simpa only [moments, LinearField.sigmaII, diskConductivity, diskIntegral,
         intervalIntegral.integral_same, mul_zero] using!
           map_zero (({X with cutoff := 0} : FieldResponse).sheet he r)) (h.occupied r).tendsto
 
@@ -596,7 +554,7 @@ theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N :
         q * ((u : ℂ) / (1 - u * g₁)).im) = N →
     let w := ((u : ℂ) / (1 - u * g₀)) * star ((u : ℂ) / (1 - u * g₁))
     let K := Real.pi * ν * p * q
-    let M := fun n η => (D n η).projected e he a μ
+    let M := fun n η => (D n η).moments he a μ
     let dc := fun r => (fun n => ((M n 0).total r).re) / (id : ℝ → ℝ)
     let t := fun n r η => (D n η).scaledResponse he a μ r
     2 * (K * w.re) ≤ 1 ∧
@@ -643,7 +601,7 @@ theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N :
   have hw := tendsto_weight hsol h₀ h₁ d₀ d₁
   have hp := hr.limits hcoh hw
   have hη : ∀ᶠ n in 𝓝[>] (0 : ℝ), Moments.Limits
-      (fun η => (D n η).projected e he a μ) (𝓝[>] 0) ((D n 0).projected e he a μ) := by
+      (fun η => (D n η).moments he a μ) (𝓝[>] 0) ((D n 0).moments he a μ) := by
     filter_upwards [hreg, hsol, self_mem_nhdsWithin] with n hn hs hn'
     exact hn.limits he (by rw [hs.2.1]; exact hn')
   obtain ⟨hinner, houter⟩ := Moments.tendsto_dilution hη hp hk hpos
@@ -652,11 +610,8 @@ theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N :
   · filter_upwards [hinner, hsolutions, hparams, self_mem_nhdsWithin] with n ht hn hpars hn'
     have heq (r : Fin 2) : (fun η => ((M n η).total r).re) =ᶠ[𝓝[>] 0] t n r := by
       filter_upwards [hn, ht.2.1, self_mem_nhdsWithin] with η hy hη hη'
-      obtain ⟨_, hden, _, hcharge, _⟩ := hpars η (le_of_lt hη')
-      have hq : (D n η).charge ≠ 0 := by rw [hcharge]; exact he
-      have h := hy.projected_eq_sheet (by rw [hden]; exact hn') hq hη.2 r
-      simp only [hcharge] at h
-      exact congrArg Complex.re h
+      have hdensity := (hpars η (le_of_lt hη')).2.1
+      exact congrArg Complex.re (hy.moments_eq_sheet (by rw [hdensity]; exact hn') he hη.2 r)
     refine ⟨ht.1, ?_, ht.2.2.congr' ((heq 1).div (heq 0))⟩
     filter_upwards [heq 0, ht.2.1] with η heq' hx
     rw [← heq']

@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.Analysis.PolarDisk
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Circular
+import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Vertex
 import LeanCondensedMatter.Transport.Core.ConductivityScaling
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
 import LeanCondensedMatter.Transport.Disorder.TMatrix
@@ -120,28 +121,49 @@ def sheet {q : ℝ} (hq : q ≠ 0) (r : Fin 2) : (Fin 2 → Fin 2 → ℂ) →�
       simp [ConductivityTensor.dimensionlessPair, ConductivityTensor.longitudinal,
         ConductivityTensor.hallComponent, dimensionlessSheetConductivity] <;> ring
 
+local notation "toOp" => (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
+
+/-- Upper-channel source and propagation coefficients read directly from
+the two disk integrals. The cutoff can vary here without changing the
+self-energy functions. -/
+def upperSource (μ : ℝ) : ℂ :=
+  ((toOp).symm (D.moment (D.surface 0 μ 0))) 0 1
+
+/-- Upper propagation coefficient of the density-scaled RA pair. -/
+def upperPair (μ : ℝ) : ℂ :=
+  ((toOp).symm (D.moment (D.pair μ raising))) 0 1
+
+/-- Scaled measured upper trace before multiplication by the source. -/
+def upperTrace {e : ℝ} (he : e ≠ 0) (μ : ℝ) : ℂ :=
+  D.sheet he 0 (fun _ _ => D.responseIntegral 0 (D.pair μ raising))
+
+theorem CircularMoments.upperPair_eq {X : FieldResponse} {j : Fin 2} {μ : ℝ} {b c k l : ℂ}
+    (h : X.CircularMoments j μ b c k l) : X.upperPair μ = k := by
+  rw [upperPair, h.upper]
+  simp [raising]
+
 /-- Project the independent trace integrals before ladder resummation.
 The lower channel and the transverse current vertex are reconstructed by symmetry. -/
-def moments {q : ℝ} (hq : q ≠ 0) (a μ : ℝ) (b : Fin 2 → ℂ) (k : ℂ) : Moments where
+def moments {q : ℝ} (hq : q ≠ 0) (a μ : ℝ) : Moments where
   w := D.weight μ
-  k := k
-  upper := D.sheet hq 0 (fun i j => b j * D.responseIntegral i (D.pair μ raising))
+  k := D.upperPair μ
+  upper := D.upperSource μ * D.upperTrace hq μ
   bare r := D.sheet hq r (fun i j => D.responseIntegral i (D.surface j μ 0))
   sea r := D.sheet hq r (fun i j => sigmaII D.response i j a μ D.hbar D.cutoff)
 
 /-- At finite width the upper Hall contraction is −i times its longitudinal
 counterpart. The lower contraction is its complex conjugate in each coordinate.
 Both signs use the antisymmetric projection, including its factor of one half. -/
-theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) (hq : D.charge ≠ 0)
+theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) {q : ℝ} (hq : q ≠ 0)
     (b c : Fin 2 → ℂ) (k l : ℂ)
     (h : ∀ j, D.CircularMoments j μ (b j) (c j) k l) :
     let F := fun i j => b j * D.responseIntegral i (D.pair μ raising)
     let G := fun i j => c j * D.responseIntegral i (D.pair μ lowering)
     D.sheet hq 1 F = -I * D.sheet hq 0 F ∧ ∀ r, D.sheet hq r G = star (D.sheet hq r F) := by
   intro F G
-  have hq₂ : D.charge ^ 2 ≠ 0 := pow_ne_zero _ hq
+  have hq₂ : q ^ 2 ≠ 0 := pow_ne_zero _ hq
   have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
-  let L := dimensionlessSheetConductivity D.charge D.hbar hq
+  let L := dimensionlessSheetConductivity q D.hbar hq
   constructor
   · have hh : (F 0 1 - F 1 0) / 2 = -I * F 0 0 := by
       apply (div_eq_iff h₂).mpr
@@ -155,20 +177,11 @@ theorem sheet_channels (μ : ℝ) (sol : D.SolvesAt μ) (hq : D.charge ≠ 0)
       funext i j
       dsimp only [F, G]
       rw [((h j).adjoint sol).1, D.responseIntegral_adjoint μ sol, star_mul, neg_mul_neg, mul_comm]
-    have hr (z : ℂ) : (D.density : ℂ) * L (star z) = star ((D.density : ℂ) * L z) := by
-      simp only [L, dimensionlessSheetConductivity, smul_apply,
-        ContinuousLinearMap.id_apply, smul_eq_mul, star_mul,
-        show ∀ t : ℝ, star (t : ℂ) = t from by simp]
-      ring
     intro r
     rw [he]
-    fin_cases r
-    · exact hr (F 0 0)
-    · change (D.density : ℂ) * L ((star (F 0 1) - star (F 1 0)) / 2) =
-        star ((D.density : ℂ) * L ((F 0 1 - F 1 0) / 2))
-      have hhalf := congrArg star (div_mul_cancel₀ (F 0 1 - F 1 0) h₂)
-      rw [star_mul, show star (2 : ℂ) = 2 by simp, mul_comm, star_sub] at hhalf
-      rw [(div_eq_iff h₂).mpr hhalf.symm, hr]
+    fin_cases r <;>
+      simp [sheet, ConductivityTensor.dimensionlessPair, ConductivityTensor.longitudinal,
+        ConductivityTensor.hallComponent, dimensionlessSheetConductivity, Complex.star_def]
 
 private theorem dressed_scale {w k : ℂ} (b : ℂ) (hk : 1 - w * k ≠ 0) :
     dressed w b k = dressed w 1 k * b := by
@@ -177,7 +190,7 @@ private theorem dressed_scale {w k : ℂ} (b : ℂ) (hk : 1 - w * k ≠ 0) :
 
 /-- Substituting the circular solution into the actual Keldysh tensor.
 Only the surface vertex at μ is fixed. The sea is unchanged. -/
-theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) (hq : D.charge ≠ 0)
+theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) {q : ℝ} (hq : q ≠ 0)
     (b c : Fin 2 → ℂ) (k l : ℂ)
     (h : ∀ j, D.CircularMoments j μ (b j) (c j) k l)
     (hk : 1 - D.weight μ * k ≠ 0)
@@ -185,7 +198,7 @@ theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) (hq : D.ch
     (hf : ∀ i j, DiskIntegrable D.cutoff (D.measured i (D.surface j μ 0)))
     (hg : ∀ i, DiskIntegrable D.cutoff (D.measured i (D.pair μ raising))) :
     D.sheet hq r (fun i j => sigmaI D.response i j μ D.hbar D.cutoff +
-      sigmaII D.response i j a μ D.hbar D.cutoff) = (D.moments hq a μ b k).total r := by
+      sigmaII D.response i j a μ D.hbar D.cutoff) = (D.moments hq a μ).total r := by
   let w := D.weight μ
   have hd : star (1 - w * k) = 1 - star w * l := by
     rw [star_sub, star_one, star_mul, mul_comm (star k), ← ((h 0).adjoint sol).2]
@@ -220,8 +233,13 @@ theorem sheet_eq_total (r : Fin 2) (a μ : ℝ) (sol : D.SolvesAt μ) (hq : D.ch
       rw [show D.sheet hq 1 F = -I * D.sheet hq 0 F from hF, mul_left_comm]
   have hv : dressed (star w) 1 l * D.sheet hq r G = star (dressed w 1 k * D.sheet hq r F) := by
     rw [star_mul, hs, mul_comm, show D.sheet hq r G = star (D.sheet hq r F) from hG r]
-  rw [he, map_add, map_add, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, hv, hu']
-  rfl
+  have hb : D.upperSource μ = b 0 := by
+    rw [upperSource, (h 0).source]
+    simp [raising, lowering]
+  have htrace : D.sheet hq 0 F = b 0 * D.upperTrace hq μ :=
+    map_smul (D.sheet hq 0) (b 0) (fun _ _ => D.responseIntegral 0 (D.pair μ raising))
+  rw [he, map_add, map_add, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, hv, hu', htrace]
+  simp only [Moments.total, moments, hb, (h 0).upperPair_eq, w]
 
 namespace Moments
 

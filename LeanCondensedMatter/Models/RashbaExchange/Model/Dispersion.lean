@@ -99,9 +99,7 @@ theorem single_fermi_circle (hm : 0 < p.effectiveMass) {μ : ℝ}
     ∃ v : ℝ, 0 < v ∧ HasDerivAt (fun x => bandEnergy p .lower x 0) v r ∧
       p.effectiveMass * (L + d) * v = r * d := by
   intro L d r
-  have hgap : 0 < p.exchangeSplitting ^ 2 - μ ^ 2 := by
-    rw [sub_pos, ← sq_abs μ, ← sq_abs p.exchangeSplitting]
-    exact (sq_lt_sq₀ (abs_nonneg _) (abs_nonneg _)).mpr hμ
+  have hgap := sub_pos.mpr (sq_lt_sq.mpr hμ)
   have hd : 0 < d := Real.sqrt_pos.mpr (by positivity)
   have hd2 : d ^ 2 = (μ + L) ^ 2 + (p.exchangeSplitting ^ 2 - μ ^ 2) :=
     Real.sq_sqrt (by positivity)
@@ -110,12 +108,12 @@ theorem single_fermi_circle (hm : 0 < p.effectiveMass) {μ : ℝ}
     exact lt_add_of_pos_right _ hgap
   obtain ⟨hneg, hpos⟩ := abs_lt.mp hroot
   have ht : 0 < μ + L + d := by linarith
-  have hrad := mul_pos (mul_pos two_pos hm) ht
+  have hm₂ := mul_pos two_pos hm
+  have hrad := mul_pos hm₂ ht
   have hr : 0 < r := Real.sqrt_pos.mpr hrad
   have hr2 : r ^ 2 = 2 * p.effectiveMass * (μ + L + d) := Real.sq_sqrt hrad.le
   have hL : 0 ≤ L := mul_nonneg hm.le (sq_nonneg _)
   have he : 0 < L + d := by positivity
-  have hm₂ : 0 < 2 * p.effectiveMass := by positivity
   have hm' := hm₂.ne'
   have hupper (x y : ℝ) : μ < bandEnergy p .upper x y :=
     ((le_abs_self μ).trans_lt hμ).trans_le
@@ -134,16 +132,15 @@ theorem single_fermi_circle (hm : 0 < p.effectiveMass) {μ : ℝ}
     have hu := sub_pos.mpr (hupper x y)
     have hn : 0 < kineticEnergy p x y - (μ + L - d) := by
       linarith [kineticEnergy_nonneg p hm x y]
+    have neg {a b : ℝ} (hb : 0 < b) : a * b < 0 ↔ a < 0 := by
+      simp [mul_neg_iff, hb, hb.not_gt]
     have eq := congrArg (· = (0 : ℝ)) (factor x y)
     have lt := congrArg (· < (0 : ℝ)) (factor x y)
     simp only [mul_eq_zero, hu.ne', hn.ne', or_false] at eq
-    simp only [sub_eq_zero, kineticEnergy, div_eq_iff hm'] at eq
-    have neg {a b : ℝ} (hb : 0 < b) : a * b < 0 ↔ a < 0 := by
-      simp [mul_neg_iff, hb, hb.not_gt]
     simp only [neg hu, neg hn] at lt
-    simp only [sub_neg, kineticEnergy, div_lt_iff₀ hm₂] at lt
     rw [hr2, mul_comm (2 * p.effectiveMass)]
-    exact ⟨iff_of_eq eq, iff_of_eq lt⟩
+    simpa only [sub_eq_zero, sub_neg, kineticEnergy, div_eq_iff hm', div_lt_iff₀ hm₂]
+      using And.intro (iff_of_eq eq) (iff_of_eq lt)
   have hE : spinOrbitEnergy p r 0 = L + d := by
     have h := (signs r 0).1.mpr (by simp)
     have ht' : kineticEnergy p r 0 = μ + L + d := by
@@ -153,23 +150,16 @@ theorem single_fermi_circle (hm : 0 < p.effectiveMass) {μ : ℝ}
     linarith
   refine ⟨hd, hr, hE, ?_, ?_, ?_⟩
   · intro b x y
-    cases b
-    · simpa using (signs x y).1
-    · simp [(hupper x y).ne']
+    cases b <;> simp [(signs x y).1, (hupper x y).ne']
   · intro b x y
-    cases b
-    · simpa using (signs x y).2
-    · simp [(hupper x y).not_gt]
+    cases b <;> simp [(signs x y).2, (hupper x y).not_gt]
   · have hp : HasDerivAt (fun x : ℝ => x ^ 2) (2 * r) r := by
       simpa using hasDerivAt_pow 2 r
-    have hs : 0 < p.rashbaVelocity ^ 2 * r ^ 2 + p.exchangeSplitting ^ 2 := by
-      have hΔ : 0 < p.exchangeSplitting ^ 2 := by linarith [sq_nonneg μ]
-      positivity
-    have hs' : 2 * Real.sqrt (p.rashbaVelocity ^ 2 * r ^ 2 + p.exchangeSplitting ^ 2) ≠ 0 :=
-      (mul_pos two_pos (Real.sqrt_pos.mpr hs)).ne'
+    simp only [spinOrbitEnergy, spinOrbitEnergySq, zero_pow (by decide : 2 ≠ 0), add_zero] at hE
+    have hs := Real.sqrt_pos.mp (he.trans_eq hE.symm)
+    have hs' := (mul_pos two_pos (Real.sqrt_pos.mpr hs)).ne'
     have hv := (hp.div_const (2 * p.effectiveMass)).sub
       (((hp.const_mul (p.rashbaVelocity ^ 2)).add_const (p.exchangeSplitting ^ 2)).sqrt hs.ne')
-    simp only [spinOrbitEnergy, spinOrbitEnergySq, zero_pow (by decide : 2 ≠ 0), add_zero] at hE
     rw [hE] at hv
     have hden : 2 * (L + d) ≠ 0 := by positivity
     let v := 2 * r / (2 * p.effectiveMass) - p.rashbaVelocity ^ 2 * (2 * r) / (2 * (L + d))
@@ -179,9 +169,7 @@ theorem single_fermi_circle (hm : 0 < p.effectiveMass) {μ : ℝ}
       dsimp only [L]
       ring
     refine ⟨v, ?_, ?_, hv'⟩
-    · by_contra! hv₀
-      have h := mul_nonpos_of_nonneg_of_nonpos (mul_pos hm he).le hv₀
-      exact (mul_pos hr hd).not_ge (hv' ▸ h)
+    · exact (mul_pos_iff_of_pos_left (mul_pos hm he)).mp (hv'.symm ▸ mul_pos hr hd)
     simpa only [bandEnergy, bandSign_lower, neg_one_mul, ← sub_eq_add_neg, kineticEnergy,
       spinOrbitEnergy, spinOrbitEnergySq, zero_pow (by decide : 2 ≠ 0), add_zero, v] using! hv
 
