@@ -1788,6 +1788,7 @@
       "sourceFile": "LeanCondensedMatter/Math/OperatorAlgebra/Conjugation/Antiunitary.lean",
       "imports": [
         "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.Antiunitary",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace"
       ],
       "externalImportCount": 2
@@ -3783,7 +3784,8 @@
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/AxesCornersScattering.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors",
-        "LeanCondensedMatter.Models.OrbitalRelaxation.MicroscopicReduction"
+        "LeanCondensedMatter.Models.OrbitalRelaxation.MicroscopicReduction",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital"
       ],
       "externalImportCount": 4
     },
@@ -4098,12 +4100,12 @@
       "name": "LeanCondensedMatter.Models.RashbaExchange.ForceReciprocity",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/ForceReciprocity.lean",
       "imports": [
-        "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Antiunitary",
         "LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping",
         "LeanCondensedMatter.QuantumTheory.Gibbs.State",
         "LeanCondensedMatter.Transport.OnsagerCasimir"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange.HelicityGrid",
@@ -5223,6 +5225,8 @@
       "name": "LeanCondensedMatter.QuantumTheory.Gibbs.State",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Gibbs/State.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Antiunitary",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Basic",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Finite"
@@ -8322,8 +8326,6 @@
       "imports": [
         "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
         "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Antiunitary",
-        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-        "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace",
         "LeanCondensedMatter.Transport.Topology"
       ],
       "externalImportCount": 3
